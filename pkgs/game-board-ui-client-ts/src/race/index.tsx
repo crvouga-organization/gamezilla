@@ -18,6 +18,7 @@ import {
   trailCrashes,
   trailRiders,
 } from './model';
+import styles from './race.module.css';
 
 export { trailRiders } from './model';
 
@@ -262,9 +263,11 @@ function RaceInstructions(props: {
 }) {
   return (
     <>
-      <Phrase purpose="metadata">
-        {gestureHint(props.showKeys, props.controlled.length > 0)}
-      </Phrase>
+      <div class={styles['hint']}>
+        <Phrase purpose="metadata">
+          {gestureHint(props.showKeys, props.controlled.length > 0)}
+        </Phrase>
+      </div>
       <Show when={props.showKeys}>
         <SteeringKeys
           sides={props.controlled}

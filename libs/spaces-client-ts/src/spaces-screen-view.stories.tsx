@@ -395,3 +395,26 @@ export const CreatingSpace: Story = {
     );
   },
 };
+
+/**
+ * Spaces home with a live space docked above the bottom tab bar and an iPhone
+ * safe-area inset: the footer action and docked pill share the 16px column.
+ */
+export const WithMinimizedSpace: Story = {
+  parameters: { minimizedSpace: 'live', safeArea: 'iphone' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pill = await canvas.findByTestId('space-miniplayer');
+    await expect(pill).toBeVisible();
+    if (canvasElement.ownerDocument.documentElement.clientWidth < 768) {
+      await expect(pill.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+        16
+      );
+      for (const safeBody of canvasElement.querySelectorAll(
+        '[data-tab-viewport] .safeBottom'
+      )) {
+        await expect(getComputedStyle(safeBody).paddingBottom).toBe('0px');
+      }
+    }
+  },
+};

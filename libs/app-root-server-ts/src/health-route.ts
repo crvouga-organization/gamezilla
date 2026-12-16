@@ -1,15 +1,17 @@
 import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { Hono } from 'hono';
+import { PUBSUB_HEALTH_TOPIC } from './pubsub-route';
 
 export const READINESS_CHECK_TIMEOUT_MS = 3_000;
 
 export type HealthStatus = 'pass' | 'fail';
 
 export type HealthCheckResult = {
-  readonly componentType: 'datastore';
+  readonly componentType: 'datastore' | 'component';
   readonly observedValue: number;
   readonly observedUnit: 'ms';
   readonly status: HealthStatus;
@@ -25,6 +27,7 @@ export type ReadinessBody = {
 export type HealthAppDeps = {
   readonly clock: Clock;
   readonly timers: Timers;
+  readonly pubsub?: PubSub | null;
 };
 
 function errorMessage(error: unknown): string {
@@ -87,12 +90,49 @@ export async function probePostgres(
   };
 }
 
+export async function probePubSub(
+  deps: Pick<HealthAppDeps, 'clock' | 'timers'>,
+  pubsub: PubSub
+): Promise<HealthCheckResult> {
+  const started = deps.clock.now();
+  let status: HealthStatus = 'pass';
+  let output: string | undefined;
+  try {
+    await withDeadline(
+      deps.timers,
+      pubsub.publish(PUBSUB_HEALTH_TOPIC, { ok: true }),
+      'pubsub'
+    );
+  } catch (error) {
+    status = 'fail';
+    output = errorMessage(error);
+  }
+  const finished = deps.clock.now();
+  return {
+    componentType: 'component',
+    observedValue: finished - started,
+    observedUnit: 'ms',
+    status,
+    time: new Date(finished).toISOString(),
+    ...(output === undefined ? {} : { output }),
+  };
+}
+
 export async function readiness(
   deps: HealthAppDeps,
   db: SqlClient
 ): Promise<ReadinessBody> {
-  const postgres = await probePostgres(deps, db);
-  const checks = { 'postgres:responseTime': [postgres] };
+  const pubsub = deps.pubsub;
+  const [postgres, hub] = await Promise.all([
+    probePostgres(deps, db),
+    pubsub === undefined || pubsub === null
+      ? Promise.resolve(undefined)
+      : probePubSub(deps, pubsub),
+  ]);
+  const checks: Record<string, readonly HealthCheckResult[]> = {
+    'postgres:responseTime': [postgres],
+    ...(hub === undefined ? {} : { 'pubsub:responseTime': [hub] }),
+  };
   const failed = Object.values(checks)
     .flat()
     .some((check) => check.status === 'fail');

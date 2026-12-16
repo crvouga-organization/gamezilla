@@ -56,3 +56,16 @@ export function fillStoryViewport(canvas: HTMLElement, layout: unknown): void {
   canvas.style.flexDirection = fill ? 'column' : '';
   canvas.style.minHeight = fill ? '100dvh' : '';
 }
+
+export function applyStorySafeArea(
+  canvas: HTMLElement,
+  safeArea: unknown
+): () => void {
+  const root = canvas.ownerDocument.documentElement;
+  if (safeArea === 'iphone') {
+    root.style.setProperty('--ui-safe-area-bottom', '34px');
+    return () => root.style.removeProperty('--ui-safe-area-bottom');
+  }
+  root.style.removeProperty('--ui-safe-area-bottom');
+  return () => undefined;
+}

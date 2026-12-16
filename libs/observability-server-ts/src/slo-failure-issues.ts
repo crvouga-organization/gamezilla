@@ -6,9 +6,11 @@ export const SLO_FAILURE_LABEL = 'slo-failure';
 
 export const FACTORY_READY_LABEL = 'agent-ready';
 
-export const MAX_OPEN_SLO_ISSUES = 5;
+export const MAX_OPEN_SLO_ISSUES = 12;
 
 export const RESOLVED_COOLDOWN_MS = 3 * 86_400_000;
+
+export const ACTIVE_ALERT_COOLDOWN_MS = 2 * 3_600_000;
 
 const BODY_LIMIT = 60_000;
 const MARKER = /<!-- slo-failure:(\S+) -->/;
@@ -56,7 +58,7 @@ export function formatSloIssue(input: {
     `<!-- slo-failure:${item.id} -->`,
     `<!-- slo-failure-since:${sinceOf(input.previous, input.generatedAt)} -->`,
     '',
-    `The daily Health run found an objective failing in **${item.environment}**. Run: ${run.url} (commit \`${run.sha}\`).`,
+    `Production SLO monitoring found a failing objective or alert in **${item.environment}**. Run: ${run.url} (commit \`${run.sha}\`).`,
     '',
     'Find why real traffic is bad, fix the cause in the product on one pull request, and pin it with a regression test. Do not loosen the objective, its target, its window or its alert policy to make it pass. Objectives measure a window, so a correct fix can take days to show; when the Evidence below shows the cause is already fixed on `main`, close this issue as fixed with that evidence. This issue is closed automatically once Health sees the objective met.',
     '',
@@ -67,15 +69,22 @@ export function formatSloIssue(input: {
 
 function recentlyClosed(
   closed: readonly SloIssue[],
-  id: string,
+  item: WorkItem,
   nowMs: number
 ): boolean {
+  const cooldownMs = item.checks.some((check) => check.kind === 'alert')
+    ? ACTIVE_ALERT_COOLDOWN_MS
+    : RESOLVED_COOLDOWN_MS;
   return closed.some(
     (issue) =>
-      sloIssueId(issue.body) === id &&
+      sloIssueId(issue.body) === item.id &&
       issue.closedAtMs !== null &&
-      nowMs - issue.closedAtMs < RESOLVED_COOLDOWN_MS
+      nowMs - issue.closedAtMs < cooldownMs
   );
+}
+
+function itemPriority(item: WorkItem): number {
+  return item.checks.some((check) => check.severity === 'page') ? 0 : 1;
 }
 
 export function planSloIssues(input: {
@@ -98,9 +107,11 @@ export function planSloIssues(input: {
   });
   const fresh = document.items.filter((item) => !openById.has(item.id));
   const recentlyResolved = fresh.filter((item) =>
-    recentlyClosed(input.closed, item.id, nowMs)
+    recentlyClosed(input.closed, item, nowMs)
   );
-  const wanted = fresh.filter((item) => !recentlyResolved.includes(item));
+  const wanted = fresh
+    .filter((item) => !recentlyResolved.includes(item))
+    .sort((a, b) => itemPriority(a) - itemPriority(b));
   const close = [...openById]
     .filter(([id]) => !failingIds.has(id))
     .filter(([id]) => document.environments.includes(id.split(':')[0] ?? ''))

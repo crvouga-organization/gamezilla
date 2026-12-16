@@ -18,7 +18,12 @@ import { isObjectiveFailure } from '@pkgs/openslo-shared-ts/failure';
 import type { ObsOutcome } from '../src/alert-evidence';
 import { buildWorkItemsDocument } from '../src/alert-evidence';
 import { alertObsCommand } from '../src/alert-obs-command';
-import { redact } from '../src/alert-work-items';
+import {
+  missingEvidence,
+  redact,
+  type WorkItem,
+  type WorkItemsDocument,
+} from '../src/alert-work-items';
 import {
   encodeLogBlock,
   renderEvidence,
@@ -107,11 +112,61 @@ function main(): void {
   process.stdout.write(`${markdown}\n${encodeLogBlock(doc)}\n`);
 }
 
+function writeErrorFallback(error: unknown): void {
+  const dir = dirArg(process.argv.slice(2));
+  const environment = process.env['SECRETS_ENV']?.trim() || 'prd';
+  const message = error instanceof Error ? error.message : String(error);
+  const generatedAt = new Date(wallClock.now()).toISOString();
+  const fallbackItem: WorkItem = {
+    id: `${environment}:alert:health-alerts-error`,
+    environment,
+    slo: 'alert:health-alerts-error',
+    title: `Health alert collection failed in ${environment}`,
+    specUri: 'libs/observability-server-ts/scripts/health-alerts.ts',
+    whatIsBroken: `Health failed while collecting alert work items in ${environment}: ${redact(message)}`,
+    owner: 'observability',
+    runbook: 'libs/observability-server-ts/scripts/health-alerts.ts',
+    investigate: `bun obs last --since 1h --source prod --env ${environment}`,
+    checks: [
+      {
+        id: 'alert:health-alerts-error',
+        kind: 'alert',
+        name: 'Health alert evidence collection failed',
+        severity: 'page',
+        detail: redact(message),
+      },
+    ],
+    numbers: {
+      window: 'instant',
+      target: null,
+      observed: null,
+      considered: 1,
+      budgetRemaining: null,
+      burnRates: [],
+    },
+    evidence: missingEvidence(null, 'unavailable', message),
+    inspect: ['Check OBS_TEMPO_URL / OBS_LOKI_URL / OBS_TEMPO_TOKEN'],
+    provesFixed: ['health-alerts.ts completes without error'],
+  };
+  const doc: WorkItemsDocument = {
+    version: 1,
+    generatedAt,
+    environments: [environment],
+    items: [fallbackItem],
+  };
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    join(dir, 'work-items.json'),
+    `${JSON.stringify(doc, null, 2)}\n`
+  );
+  process.stdout.write(
+    `::error::health alerts: the work items failed: ${redact(message)}\n`
+  );
+  process.exitCode = 1;
+}
+
 try {
   main();
 } catch (error) {
-  const message = error instanceof Error ? error.message : String(error);
-  process.stdout.write(
-    `::warning::health alerts: the work items were not written: ${redact(message)}\n`
-  );
+  writeErrorFallback(error);
 }

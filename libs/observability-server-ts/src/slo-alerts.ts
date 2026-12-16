@@ -131,7 +131,7 @@ const HEALTH_JOB: AlertNotificationTarget = {
   name: 'health-job-failure',
   displayName: null,
   description:
-    'The hourly Health run fails its objectives job, and GitHub notifies the people watching the repository. Works with no dashboard service.',
+    'The daily Health run and 15-minute SLO Watch open slo-failure + agent-ready GitHub issues when production objectives or alerts fire, queueing automatic software-factory fixes.',
   target: 'github-actions',
 };
 

@@ -3,6 +3,7 @@ import { compileMessage } from '@lingui/message-utils/compileMessage';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import {
+  applyStorySafeArea,
   ExampleHost,
   fillStoryViewport,
   ProductExample,
@@ -43,6 +44,8 @@ function createStoryRouter(): ScenarioRouter {
 
 type ProductShell = (props: {
   spaceViewpoint: unknown;
+  minimizedSpace?: unknown;
+  safeArea?: unknown;
   story: () => JSX.Element;
   id: string;
   route: unknown;
@@ -57,6 +60,8 @@ function isProductShell(annotation: unknown): annotation is ProductShell {
 type ShellStory = {
   readonly id: string;
   readonly spaceViewpoint: unknown;
+  readonly minimizedSpace: unknown;
+  readonly safeArea: unknown;
   readonly args: unknown;
 };
 
@@ -79,6 +84,8 @@ function withOptionalRouter(
             route={parameters['storyRoute']}
             table={parameters['table']}
             spaceViewpoint={shellStory.spaceViewpoint}
+            minimizedSpace={shellStory.minimizedSpace}
+            safeArea={shellStory.safeArea}
             args={shellStory.args}
           />
         </ProductExample>
@@ -87,7 +94,31 @@ function withOptionalRouter(
   );
 }
 
+function advanceTimeOnEvent(
+  canvasElement: HTMLElement,
+  advanceBy: (ms: number) => void,
+  timeStep: () => unknown
+): void {
+  const advance = (event: Event): void => {
+    const ms: unknown = 'detail' in event ? event.detail : undefined;
+    if (typeof ms === 'number' && Number.isFinite(ms) && ms >= 0) advanceBy(ms);
+  };
+  canvasElement.addEventListener('advance-story-time', advance);
+  onCleanup(() =>
+    canvasElement.removeEventListener('advance-story-time', advance)
+  );
+  createEffect(
+    () => Number(timeStep() ?? 0),
+    (ms) => {
+      if (Number.isFinite(ms) && ms > 0) advanceBy(ms);
+    }
+  );
+}
+
 const withProviders = createJSXDecorator((Story, context) => {
+  const safeArea =
+    context.parameters['safeArea'] ?? context.globals['safeArea'] ?? 'none';
+  onCleanup(applyStorySafeArea(context.canvasElement, safeArea));
   if (context.viewMode === 'story') {
     fillStoryViewport(context.canvasElement, context.parameters['layout']);
     onCleanup(
@@ -99,20 +130,10 @@ const withProviders = createJSXDecorator((Story, context) => {
     );
   }
   const harness = createHarnessClock({ startMs: 1_700_000_000_000 });
-  const advance = (event: Event): void => {
-    const ms: unknown = 'detail' in event ? event.detail : undefined;
-    if (typeof ms === 'number' && Number.isFinite(ms) && ms >= 0)
-      harness.clock.advance(ms);
-  };
-  context.canvasElement.addEventListener('advance-story-time', advance);
-  onCleanup(() =>
-    context.canvasElement.removeEventListener('advance-story-time', advance)
-  );
-  createEffect(
-    () => Number(context.globals['timeStep'] ?? 0),
-    (ms) => {
-      if (Number.isFinite(ms) && ms > 0) harness.clock.advance(ms);
-    }
+  advanceTimeOnEvent(
+    context.canvasElement,
+    harness.clock.advance,
+    () => context.globals['timeStep']
   );
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
   i18n.setMessagesCompiler(compileMessage);
@@ -132,6 +153,11 @@ const withProviders = createJSXDecorator((Story, context) => {
             {
               id: context.id,
               spaceViewpoint: context.globals[SPACE_STORY_VIEWPOINT_GLOBAL],
+              minimizedSpace:
+                context.parameters['minimizedSpace'] ??
+                context.globals['minimizedSpace'] ??
+                'none',
+              safeArea,
               args: context.args,
             },
             () => (
@@ -162,6 +188,8 @@ export default {
     theme: 'dark',
     spaceGame: 'light-cycles',
     [SPACE_STORY_VIEWPOINT_GLOBAL]: 'host',
+    minimizedSpace: 'none',
+    safeArea: 'none',
     motion: 'reduced',
     timeStep: '0',
     backgrounds: { value: 'canvas', grid: false },
@@ -206,6 +234,28 @@ export default {
           { value: 'hearts', title: 'Hearts' },
           { value: 'battleship', title: 'Battleship' },
           { value: 'word-tiles', title: 'Word Tiles' },
+        ],
+      },
+    },
+    minimizedSpace: {
+      description: 'Show a minimized live space dock or bar pill in the shell',
+      toolbar: {
+        icon: 'bottombar',
+        items: [
+          { value: 'none', title: 'No minimized space' },
+          { value: 'live', title: 'Live space' },
+          { value: 'reconnecting', title: 'Reconnecting space' },
+          { value: 'multiple', title: 'Multiple live spaces' },
+        ],
+      },
+    },
+    safeArea: {
+      description: 'Simulate device bottom safe-area inset',
+      toolbar: {
+        icon: 'mobile',
+        items: [
+          { value: 'none', title: 'No bottom inset' },
+          { value: 'iphone', title: 'iPhone safe area (34px)' },
         ],
       },
     },

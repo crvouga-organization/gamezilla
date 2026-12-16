@@ -52,7 +52,7 @@
   }
 }
 
-@container puzzle-frame (width < 880px) {
+@container game-column (width < 880px) {
   .info [data-puzzle-topics] {
     display: none;
   }

@@ -1,0 +1,4 @@
+.hint {
+  padding-inline: var(--ui-space-4);
+  text-align: center;
+}

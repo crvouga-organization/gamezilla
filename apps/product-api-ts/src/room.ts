@@ -8,6 +8,10 @@ import type { RoomServerEnv } from '@libs/room-app-shared-ts/room-server-env';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
+import {
+  createAggregateMetricExporter,
+  METRICS_AGGREGATE_NAME,
+} from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
 import type { WorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
 import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
 import { deploymentTelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
@@ -15,12 +19,14 @@ import { otlpAuthorization } from '@pkgs/observability-root-shared-ts/otlp-auth'
 import { createOnceCell } from './once-cell';
 import {
   collector,
+  deployedMetricsAggregate,
   localMetricsCollector,
   ROOM_SERVICE_NAME,
 } from './worker-telemetry';
 
 type RoomWorkerEnv = {
   readonly ROOM?: RoomNamespace;
+  readonly PUBSUB_HUB?: RoomNamespace;
   readonly BUILD_SHA?: string;
   readonly OBSERVABILITY_COLLECTOR_TOKEN?: string;
   readonly OBSERVABILITY_COLLECTOR_URL?: string;
@@ -42,7 +48,12 @@ function ensureWorkerTelemetry(env: RoomWorkerEnv): RoomTelemetryRuntime {
 
 function buildRoomTelemetry(env: RoomWorkerEnv): RoomTelemetryRuntime {
   const collectorUrl = collector(env, env.OBSERVABILITY_COLLECTOR_URL);
-  if (collectorUrl === undefined) return { flushWith: () => undefined };
+  const aggregate = deployedMetricsAggregate(env);
+  if (
+    env.OBSERVABILITY_ENABLED?.trim() === '0' ||
+    (collectorUrl === undefined && aggregate === undefined)
+  )
+    return { flushWith: () => undefined };
   const buildSha = env.BUILD_SHA?.trim() || 'development';
   const authorization = otlpAuthorization({
     user: env.OBSERVABILITY_COLLECTOR_USER,
@@ -62,9 +73,19 @@ function buildRoomTelemetry(env: RoomWorkerEnv): RoomTelemetryRuntime {
     serviceVersion: buildSha,
     environment: deploymentTelemetryEnvironment(env.DEPLOYMENT_ENVIRONMENT),
     buildSha,
-    otlpUrl: collectorUrl,
+    ...(collectorUrl === undefined ? {} : { otlpUrl: collectorUrl }),
     ...(logsUrl === undefined ? {} : { logsUrl }),
-    ...(metricsUrl === undefined ? {} : { metricsUrl }),
+    ...(aggregate !== undefined
+      ? {
+          metricExporter: createAggregateMetricExporter((req) =>
+            aggregate
+              .get(aggregate.idFromName(METRICS_AGGREGATE_NAME))
+              .fetch(req)
+          ),
+        }
+      : metricsUrl === undefined
+        ? {}
+        : { metricsUrl }),
     ...(authorization === undefined
       ? {}
       : { otlpHeaders: { Authorization: authorization } }),

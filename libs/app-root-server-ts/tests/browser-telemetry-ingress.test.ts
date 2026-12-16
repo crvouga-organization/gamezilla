@@ -222,6 +222,80 @@ test('browser spans are stated in the deployment that served them, whatever the 
   });
 });
 
+const BROWSER_METRICS_PAYLOAD = JSON.stringify({
+  resourceMetrics: [
+    {
+      resource: {
+        attributes: [
+          {
+            key: 'service.instance.id',
+            value: { stringValue: '11111111-1111-4111-8111-111111111111' },
+          },
+        ],
+      },
+      scopeMetrics: [
+        {
+          metrics: [
+            {
+              name: 'sync.work.outcomes',
+              unit: '{outcome}',
+              sum: {
+                aggregationTemporality: 2,
+                isMonotonic: true,
+                dataPoints: [],
+              },
+            },
+          ],
+        },
+      ],
+    },
+  ],
+});
+
+function buildBrowserMetricsEnv(ingested: ArrayBuffer[]): BrowserTelemetryEnv {
+  return {
+    serverUrl: 'https://api.example.com',
+    protection: 'production',
+    fetch: async () => new Response(null, { status: 500 }),
+    ingestBrowserMetrics: async (payload) => {
+      ingested.push(payload);
+      return new Response(null, { status: 204 });
+    },
+    observabilityCollectorUrl: 'https://otlp.example/v1/traces',
+    observabilityLogsUrl: 'https://otlp.example/v1/logs',
+    observabilityMetricsUrl: null,
+    observabilityEnvironment: 'prd',
+    observabilityCollectorUser: 'u',
+    observabilityCollectorToken: 't',
+    now: () => 1_750_000_000_000,
+  };
+}
+
+test('browser metrics route through ingestBrowserMetrics when provided and allow mobile origins in production', async () => {
+  const ingested: ArrayBuffer[] = [];
+  const app = new Hono<ApiHonoEnv<AuthContext>>();
+  mountBrowserTelemetryIngress(app, buildBrowserMetricsEnv(ingested));
+  const nativeRes = await app.request('/observability/v1/metrics', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      origin: 'capacitor://localhost',
+    },
+    body: BROWSER_METRICS_PAYLOAD,
+  });
+  expect(nativeRes.status).toBe(200);
+  expect(ingested).toHaveLength(1);
+  const evilRes = await app.request('/observability/v1/metrics', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      origin: 'https://evil.example',
+    },
+    body: BROWSER_METRICS_PAYLOAD,
+  });
+  expect(evilRes.status).toBe(403);
+});
+
 test('browser telemetry rejects protobuf/encoded traces, caps payloads at 512 KB, accepts apex/capacitor origins, and rate limits bursts', async () => {
   const calls: TelemetryCall[] = [];
   const env: BrowserTelemetryEnv = {

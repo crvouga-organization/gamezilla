@@ -17,3 +17,9 @@ Feature: Reaching the app
 
     Scenario: The address without "www" still leads people to the app
       Then the address without "www" leads people to the app
+
+    Scenario: The app tells crawlers what they may visit
+      Then the app tells crawlers what they may visit
+
+    Scenario: Devices can ask for the newest version of the app
+      Then devices can ask for the newest version of the app

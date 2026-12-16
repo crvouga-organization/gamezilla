@@ -110,3 +110,42 @@ export const LiveSpace: Story = {
     );
   },
 };
+
+/** A minimized space whose connection is recovering shows its amber indicator. */
+export const LiveSpaceReconnecting: Story = {
+  render: (args) => (
+    <AppTabBarView
+      tabs={args.tabs}
+      pathname={args.pathname}
+      onSelect={args.onSelect}
+      ongoing={
+        <Resume
+          status="reconnecting"
+          title="Chess"
+          detail="reconnecting"
+          label="Return to Chess, reconnecting"
+          open={fn()}
+        />
+      }
+    />
+  ),
+};
+
+/** Several minimized spaces collapse into one docked pill above the tab bar. */
+export const MultipleLiveSpaces: Story = {
+  render: (args) => (
+    <AppTabBarView
+      tabs={args.tabs}
+      pathname={args.pathname}
+      onSelect={args.onSelect}
+      ongoing={
+        <Resume
+          title="4 live spaces"
+          detail="Chess and 3 others"
+          label="Show your 4 live spaces"
+          open={fn()}
+        />
+      }
+    />
+  ),
+};

@@ -4,7 +4,7 @@ import {
   CopyToClipboardField,
 } from '@pkgs/ui-root-client-ts/copy-to-clipboard-field';
 import { FormField } from '@pkgs/ui-root-client-ts/form-field';
-import { SearchIcon } from '@pkgs/ui-root-client-ts/icons';
+import { MailIcon, SearchIcon } from '@pkgs/ui-root-client-ts/icons';
 import { useScreenActive } from '@pkgs/ui-root-client-ts/screen-focus';
 import { Text } from '@pkgs/ui-root-client-ts/text';
 import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
@@ -451,7 +451,11 @@ export function Credential(props: CredentialProps): JSX.Element {
       behavior="read"
       title={props.name}
       identity={
-        <Show when={props.method === 'email' ? undefined : props.method} keyed>
+        <Show
+          when={props.method === 'email' ? undefined : props.method}
+          fallback={<MailIcon size="md" color="icon" />}
+          keyed
+        >
           {(provider) => <BrandIcon name={provider} size="md" />}
         </Show>
       }
