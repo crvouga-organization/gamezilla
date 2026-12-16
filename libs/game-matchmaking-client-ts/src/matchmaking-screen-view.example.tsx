@@ -406,7 +406,6 @@ export function StoryPlaces(
       status={props.status}
       setup={props.setup}
       result={props.result}
-      leaving={props.leaving}
       manyPlayers={props.manyPlayers}
       onConfirm={props.onConfirm}
       commands={{

@@ -27,8 +27,7 @@ test.each([null, 'abort', 'resign'] as const)(
         };
         const plan = matchPlan(facts, capacity);
         expect(plan.direct.length).toBeLessThanOrEqual(capacity);
-        if (!plan.menu)
-          expect(plan.direct).toEqual(['flip', 'moves', 'browse']);
+        if (!plan.menu) expect(plan.direct).toEqual(['flip', 'moves']);
         if (draw === 'answer' && plan.menu) expect(plan.leave).toBeNull();
         else expect(plan.leave).toBe(leave);
         expect(matchPlan({ ...facts, choosing: true }, capacity).menu).toBe(

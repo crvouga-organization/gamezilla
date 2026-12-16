@@ -388,7 +388,6 @@ export function MatchDecisions(props: {
   facts: MatchFacts;
   flip: JSX.Element;
   moves: JSX.Element;
-  browse: JSX.Element;
   response: (state: {
     leave: MatchFacts['leave'];
     more: boolean;
@@ -401,7 +400,6 @@ export function MatchDecisions(props: {
     <>
       <Show when={choices().direct.includes('flip')}>{props.flip}</Show>
       <Show when={choices().direct.includes('moves')}>{props.moves}</Show>
-      <Show when={choices().direct.includes('browse')}>{props.browse}</Show>
       {props.response({
         get leave() {
           return choices().leave;

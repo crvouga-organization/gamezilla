@@ -291,7 +291,6 @@ export function matchPlan(game: MatchFacts, capacity: number) {
   const tools = [
     ...(game.canFlip ? ['flip'] : []),
     ...(game.recorded ? ['moves'] : []),
-    'browse',
   ];
   const menu = slots < used + tools.length + Number(answering && !!game.leave);
   return {
