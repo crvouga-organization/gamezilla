@@ -7880,6 +7880,33 @@
         "typescript": "catalog:",
       },
     },
+    "pkgs/sql-cli-prod-server-ts": {
+      "name": "@pkgs/sql-cli-prod-server-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/clock-shared-ts": "workspace:*",
+        "@pkgs/fs-server-ts": "workspace:*",
+        "@pkgs/object-store-node-fs-server-ts": "workspace:*",
+        "@pkgs/object-store-root-shared-ts": "workspace:*",
+        "@pkgs/sql-cli-prod-shared-ts": "workspace:*",
+        "@pkgs/sql-client-postgres-server-ts": "workspace:*",
+        "@pkgs/sql-client-root-shared-ts": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "pkgs/sql-cli-prod-shared-ts": {
+      "name": "@pkgs/sql-cli-prod-shared-ts",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "pkgs/sql-cli-shared-ts": {
       "name": "@pkgs/sql-cli-shared-ts",
       "version": "0.0.0",
@@ -10443,6 +10470,10 @@
     "@pkgs/space-ui-client-ts": ["@pkgs/space-ui-client-ts@workspace:pkgs/space-ui-client-ts"],
 
     "@pkgs/sql-cli-harness-ts": ["@pkgs/sql-cli-harness-ts@workspace:pkgs/sql-cli-harness-ts"],
+
+    "@pkgs/sql-cli-prod-server-ts": ["@pkgs/sql-cli-prod-server-ts@workspace:pkgs/sql-cli-prod-server-ts"],
+
+    "@pkgs/sql-cli-prod-shared-ts": ["@pkgs/sql-cli-prod-shared-ts@workspace:pkgs/sql-cli-prod-shared-ts"],
 
     "@pkgs/sql-cli-shared-ts": ["@pkgs/sql-cli-shared-ts@workspace:pkgs/sql-cli-shared-ts"],
 

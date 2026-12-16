@@ -1,0 +1,64 @@
+#!/usr/bin/env bun
+// @io-wall-ok process
+import { tmpdir } from 'node:os';
+import { wallTimers } from '@pkgs/clock-shared-ts/wall';
+import {
+  PROD_SQL_HELP,
+  parseProdSqlOptions,
+} from '@pkgs/sql-cli-prod-shared-ts/cli-options';
+import {
+  type ClientPorts,
+  queryProduction,
+  rotateRunnerKey,
+} from '@pkgs/sql-cli-prod-shared-ts/client';
+import { renderProdSqlResult } from '@pkgs/sql-cli-prod-shared-ts/render';
+import { artifactDownloader } from './artifact-io';
+import { gh } from './gh-io';
+
+const ports: ClientPorts = {
+  gh,
+  webCrypto: globalThis.crypto,
+  sleep: (ms) =>
+    new Promise((resolve) => {
+      wallTimers.setTimeout(resolve, ms);
+    }),
+  downloadArtifact: artifactDownloader(gh, tmpdir()),
+  progress: (line) => process.stderr.write(`${line}\n`),
+};
+
+async function main(): Promise<number> {
+  const options = parseProdSqlOptions(process.argv.slice(2));
+  if (options.help) {
+    process.stdout.write(`${PROD_SQL_HELP}\n`);
+    return 0;
+  }
+  if (options.rotate) {
+    const publicKey = await rotateRunnerKey(ports);
+    process.stdout.write(
+      `Stored the runner private key. Commit this public key in pkgs/sql-cli-prod-shared-ts/src/runner-key.ts:\n${publicKey}\n`
+    );
+    return 0;
+  }
+  const sql = options.sql;
+  if (sql === undefined || sql.trim() === '') {
+    process.stderr.write(`${PROD_SQL_HELP}\n`);
+    return 2;
+  }
+  const result = await queryProduction(ports, {
+    sql,
+    maxRows: options.maxRows,
+  });
+  process.stdout.write(
+    `${renderProdSqlResult(result, options.json ? 'json' : 'table')}\n`
+  );
+  return result.ok ? 0 : 1;
+}
+
+try {
+  process.exitCode = await main();
+} catch (error) {
+  process.stderr.write(
+    `prod-sql: ${error instanceof Error ? error.message : String(error)}\n`
+  );
+  process.exitCode = 1;
+}
