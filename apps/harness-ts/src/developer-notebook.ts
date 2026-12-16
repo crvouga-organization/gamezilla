@@ -90,7 +90,7 @@ export const editNotebookQuestion = scenarioAction({
       | 'edit-spaces'
       | 'move-spaces-ahead'
       | 'move-friends-ahead',
-    cellId: string = 'original'
+    cellId = 'original'
   ) => {
     const state = tools(s);
     const doc = state.notebook;
