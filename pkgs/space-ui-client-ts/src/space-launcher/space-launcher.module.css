@@ -30,6 +30,7 @@
   flex-direction: row;
   align-items: center;
   justify-content: center;
+  min-block-size: 2lh;
   gap: var(--ui-space-2);
 }
 .games {

@@ -28,23 +28,33 @@ import { createMemo } from 'solid-js';
 import type { Candidate } from './word-tiles-candidate';
 
 function squareName(square: Bonus): string {
-  return {
-    DL: t`double letter`,
-    TL: t`triple letter`,
-    DW: t`double word`,
-    TW: t`triple word`,
-    start: t`start, double word`,
-  }[square];
+  switch (square) {
+    case 'DL':
+      return t`double letter`;
+    case 'TL':
+      return t`triple letter`;
+    case 'DW':
+      return t`double word`;
+    case 'TW':
+      return t`triple word`;
+    case 'start':
+      return t`start, double word`;
+  }
 }
 
 function squareTitle(square: Bonus): string {
-  return {
-    DL: t`Double letter`,
-    TL: t`Triple letter`,
-    DW: t`Double word`,
-    TW: t`Triple word`,
-    start: t`Start · Double word`,
-  }[square];
+  switch (square) {
+    case 'DL':
+      return t`Double letter`;
+    case 'TL':
+      return t`Triple letter`;
+    case 'DW':
+      return t`Double word`;
+    case 'TW':
+      return t`Triple word`;
+    case 'start':
+      return t`Start · Double word`;
+  }
 }
 
 function squareOf(cell: number): Bonus | null {
