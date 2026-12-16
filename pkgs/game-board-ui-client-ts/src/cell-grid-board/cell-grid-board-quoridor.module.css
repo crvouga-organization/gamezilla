@@ -173,13 +173,8 @@
   [data-quoridor-tools="true"] :global(.btn[data-size="sm"]) svg {
     display: none;
   }
-}
-@media (max-width: 359px) {
   [data-quoridor-coordinates] :global(.inputTrigger) {
-    padding: 0 var(--ui-space-2);
-    & p {
-      font-size: var(--ui-text-caption-size);
-    }
+    padding: 0;
   }
 }
 @media (max-width: 879px) {
