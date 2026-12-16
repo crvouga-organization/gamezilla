@@ -28,7 +28,7 @@ test('a device meta pair caps its value without an invalid inline max-width', ()
   }
   const value = container.querySelector('[data-testid="meta-value"]');
   expect(value).not.toBeNull();
-  const capped = value?.closest('.max-w-9\\/20');
+  const capped = value?.closest('.max-w-3\\/5');
   expect(capped).not.toBeNull();
   expect(capped?.textContent).toContain('2026-10-21 09:41');
 });

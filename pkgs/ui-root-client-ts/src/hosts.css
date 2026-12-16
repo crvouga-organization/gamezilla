@@ -547,7 +547,10 @@
   }
 
   .safeBottom {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-bottom: var(
+      --ui-safe-area-bottom,
+      env(safe-area-inset-bottom, 0px)
+    );
   }
 
   .boxNone {

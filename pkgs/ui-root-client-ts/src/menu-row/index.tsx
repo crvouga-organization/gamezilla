@@ -151,7 +151,7 @@ function MenuRowValue(props: {
           props.chevron ? '-me-1' : '',
           props.arrives
             ? `${styles['arrives']} flex-row items-center justify-end text text-text-secondary shrink-0 w-2/5`
-            : 'justify-center items-end shrink max-w-9/20',
+            : 'justify-center items-end shrink max-w-3/5',
         ]}
       >
         <Show

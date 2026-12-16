@@ -119,12 +119,13 @@
     overflow: auto hidden;
     scrollbar-width: none;
     & :global(.btn) {
-      min-width: 2.5rem;
+      flex: 1 0 auto;
+      min-width: 3.75rem;
       container: game-action / inline-size;
       & > span > div {
         gap: 0;
       }
-      padding-inline: var(--ui-space-0);
+      padding-inline: var(--ui-space-1);
       & > span > div > p {
         max-width: 100%;
         white-space: normal;
@@ -144,8 +145,7 @@
     .row {
     gap: 0;
     & :global(.btn) {
-      min-width: 2.25rem;
-      padding-inline: 0;
+      padding-inline: var(--ui-space-1);
     }
   }
 }
