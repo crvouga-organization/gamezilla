@@ -21,6 +21,7 @@ import {
   designSystemViteSetup,
 } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 import { devFastReload } from '@pkgs/vite-workspace-resolver-server-ts/dev-fast-reload';
+import { freshLandingHtml } from '@pkgs/vite-workspace-resolver-server-ts/fresh-landing';
 import { linguiMacro } from '@pkgs/vite-workspace-resolver-server-ts/lingui-macro';
 import { offlinePlay } from '@pkgs/vite-workspace-resolver-server-ts/offline-play';
 import { openingChunks } from '@pkgs/vite-workspace-resolver-server-ts/opening-chunks';
@@ -76,6 +77,12 @@ function devPlugins(): PluginOption[] {
     compileDesignSystem(),
     linguiMacro({ descriptorFields: 'all', linguiConfig }),
     solid(),
+    freshLandingHtml({
+      repoRoot,
+      preload: resolve(consoleDir, 'scripts/fresh-landing-css-preload.ts'),
+      entry: resolve(consoleDir, 'src/print-fresh-landing.ts'),
+      env: process.env,
+    }),
   ];
 }
 

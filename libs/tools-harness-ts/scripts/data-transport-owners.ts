@@ -58,7 +58,7 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     reason: WALL,
   },
   {
-    path: 'apps/product-ts/src/root.ts',
+    path: 'apps/product-ts/src/boot.ts',
     category: 'OBSERVABILITY',
     reason: 'startup bug-report endpoint before the app exists',
   },
