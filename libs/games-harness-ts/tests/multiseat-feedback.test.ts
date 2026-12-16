@@ -72,9 +72,11 @@ test('a four-seat listener hears the active person and the actual winner', async
         text?.includes(`${name} won the multiplayer game.`) === true,
     }
   );
-  expect(
-    await s.read(shownMultiplayerText, listener, 'multiplayer-new-opponent')
-  ).toContain('New players');
+  await s.until(
+    (world) =>
+      shownMultiplayerText(world, listener, 'multiplayer-new-opponent'),
+    { pred: (text) => text?.includes('New players') === true }
+  );
 }, 180_000);
 
 // regression: multiseat-resign-confirmation
