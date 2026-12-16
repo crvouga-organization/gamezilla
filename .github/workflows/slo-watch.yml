@@ -1,0 +1,72 @@
+name: SLO Watch
+
+run-name: "SLO Watch · ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}"
+
+permissions:
+  contents: read
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: slo-watch
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  slo-watch:
+    name: slo-watch
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: production
+    permissions:
+      contents: read
+      issues: write # queue failing production SLOs and alerts as factory issues
+    env:
+      SECRETS_ENV: prd
+      OBS_PROMETHEUS_URL: ${{ vars.OBS_PROMETHEUS_URL }}
+      OBS_PROMETHEUS_USER: ${{ vars.OBS_PROMETHEUS_USER }}
+      OBS_TEMPO_TOKEN: ${{ secrets.OBS_TEMPO_TOKEN }}
+      OBS_TEMPO_URL: ${{ vars.OBS_TEMPO_URL }}
+      OBS_TEMPO_USER: ${{ vars.OBS_TEMPO_USER }}
+      OBS_LOKI_URL: ${{ vars.OBS_LOKI_URL }}
+      OBS_LOKI_USER: ${{ vars.OBS_LOKI_USER }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun gh
+          generate: runtime
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+
+      - name: Evaluate production SLOs and alerts
+        run: bun run libs/observability-server-ts/scripts/eval-prod-alerts.ts --env prd --out .cache/health-alerts/work-items.json
+
+      - name: Queue failing SLOs and alerts as factory issues
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
+        run: bun run libs/observability-server-ts/scripts/slo-failure-issues.ts
+
+      - name: Upload SLO watch work items
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: slo-watch-alerts-${{ github.run_id }}
+          path: .cache/health-alerts
+          retention-days: 3
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore

@@ -49,11 +49,6 @@ describe('every bounded context in specs/', () => {
   });
 
   test('leaves only these contexts unwatched', () => {
-    expect(unwatchedContexts()).toEqual([
-      'friends',
-      'observatory',
-      'profile',
-      'synthetic-population',
-    ]);
+    expect(unwatchedContexts()).toEqual([]);
   });
 });

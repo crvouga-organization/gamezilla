@@ -50,6 +50,7 @@ const EXPECTED_WORKFLOW_FILES = [
   'numberlink-android.yml',
   'populate.yml',
   'production-diagnostics.yml',
+  'slo-watch.yml',
   'typecheck-cache.yml',
   'verify-full.yml',
   'verify-merge-queue.yml',

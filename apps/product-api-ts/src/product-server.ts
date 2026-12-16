@@ -478,9 +478,9 @@ const workerImplementation = {
       log.error('outbox cron drain failed', { error: err });
       if (!hidesErrorDetail(env)) throw err;
     } finally {
-      telemetry.flushWith(ctx.waitUntil.bind(ctx));
-      if (scheduledMetrics !== undefined)
-        ctx.waitUntil(scheduledMetrics.forceFlush());
+      ctx.waitUntil(
+        telemetry.forceFlush().then(() => scheduledMetrics?.forceFlush())
+      );
     }
   },
 } satisfies ExportedHandler<ApiWorkerEnv>;

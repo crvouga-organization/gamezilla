@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { buildWorkItemsDocument } from '@libs/observability-server-ts/alert-evidence';
 import type { WorkItemsDocument } from '@libs/observability-server-ts/alert-work-items';
 import {
+  ACTIVE_ALERT_COOLDOWN_MS,
   formatSloIssue,
   MAX_OPEN_SLO_ISSUES,
   planSloIssues,
@@ -275,4 +276,108 @@ describe('limiting slo failure issues', () => {
     expect(plan.update).toHaveLength(MAX_OPEN_SLO_ISSUES);
     expect(plan.overflow).toHaveLength(1);
   });
+});
+
+function sampleAlertWorkItem(
+  id: string,
+  severity: 'page' | 'ticket',
+  kind: 'alert' | 'objective'
+): WorkItemsDocument['items'][number] {
+  return {
+    id,
+    environment: 'prd',
+    slo: id.replace(/^prd:/, ''),
+    title: id,
+    specUri: 'specs/runtime/healthy-devices.openslo.yaml',
+    whatIsBroken: 'broken',
+    owner: 'runtime',
+    runbook: null,
+    investigate: null,
+    checks: [
+      {
+        id: `${id}:check`,
+        kind,
+        name: id,
+        severity: kind === 'alert' ? severity : null,
+        detail: 'detail',
+      },
+    ],
+    numbers: {
+      window: '7d',
+      target: 0.999,
+      observed: 0.99,
+      considered: 100,
+      budgetRemaining: 0,
+      burnRates: [],
+    },
+    evidence: {
+      command: null,
+      status: 'skipped',
+      note: null,
+      routes: [],
+      messages: [],
+      traces: [],
+      truncated: [],
+    },
+    inspect: [],
+    provesFixed: [],
+  };
+}
+
+test('raises open issue cap to 12 and prioritizes page severity over ticket items', () => {
+  expect(MAX_OPEN_SLO_ISSUES).toBe(12);
+  const items = Array.from({ length: 14 }, (_, i) =>
+    sampleAlertWorkItem(
+      `prd:slo-${String(i).padStart(2, '0')}`,
+      i >= 10 ? 'page' : 'ticket',
+      'alert'
+    )
+  );
+  const plan = planSloIssues({
+    document: {
+      version: 1,
+      generatedAt: '2026-01-01T00:00:00Z',
+      environments: ['prd'],
+      items,
+    },
+    open: [],
+    closed: [],
+    nowMs: 10_000_000,
+  });
+  expect(plan.create).toHaveLength(12);
+  const createdIds = plan.create.map((i) => i.id);
+  for (let i = 10; i < 14; i++) {
+    expect(createdIds).toContain(`prd:slo-${String(i).padStart(2, '0')}`);
+  }
+});
+
+test('re-queues active alert items after ACTIVE_ALERT_COOLDOWN_MS while holding objective items for RESOLVED_COOLDOWN_MS', () => {
+  const now = 500_000_000;
+  const alertItem = sampleAlertWorkItem('prd:alert-item', 'page', 'alert');
+  const objItem = sampleAlertWorkItem('prd:obj-item', 'ticket', 'objective');
+  const closed: SloIssue[] = [
+    {
+      number: 1,
+      body: '<!-- slo-failure:prd:alert-item -->',
+      closedAtMs: now - ACTIVE_ALERT_COOLDOWN_MS - 60_000,
+    },
+    {
+      number: 2,
+      body: '<!-- slo-failure:prd:obj-item -->',
+      closedAtMs: now - ACTIVE_ALERT_COOLDOWN_MS - 60_000,
+    },
+  ];
+  const plan = planSloIssues({
+    document: {
+      version: 1,
+      generatedAt: '2026-01-01T00:00:00Z',
+      environments: ['prd'],
+      items: [alertItem, objItem],
+    },
+    open: [],
+    closed,
+    nowMs: now,
+  });
+  expect(plan.create.map((i) => i.id)).toEqual(['prd:alert-item']);
+  expect(plan.recentlyResolved.map((i) => i.id)).toEqual(['prd:obj-item']);
 });
