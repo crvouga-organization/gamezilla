@@ -118,8 +118,16 @@ function searchMoveChild(
   return score;
 }
 
+function isNonStalemateDraw(board: Chess): boolean {
+  return (
+    board.isDrawByFiftyMoves() ||
+    board.isInsufficientMaterial() ||
+    board.isThreefoldRepetition()
+  );
+}
+
 function baseLeaf(board: Chess, frame: SearchFrame): number {
-  if (frame.ply > 0 && board.isDraw()) return 0;
+  if (frame.ply > 0 && isNonStalemateDraw(board)) return 0;
   if (board.isCheckmate()) return -MATE_SCORE + frame.ply;
   return evaluateBoard(board);
 }
@@ -127,7 +135,7 @@ function baseLeaf(board: Chess, frame: SearchFrame): number {
 function stepQuiescence(next: NodeEvaluator): NodeEvaluator {
   return (board, frame) => {
     if (board.isCheckmate()) return -MATE_SCORE + frame.ply;
-    if (board.isDraw()) return 0;
+    if (frame.ply > 0 && isNonStalemateDraw(board)) return 0;
     const standPat = evaluateBoard(board);
     if (frame.budget.nodes >= frame.budget.maxNodes) return standPat;
     if (standPat >= frame.beta) return frame.beta;
@@ -142,25 +150,37 @@ function stepQuiescence(next: NodeEvaluator): NodeEvaluator {
   };
 }
 
+function searchNegamaxMoves(
+  board: Chess,
+  moves: readonly Move[],
+  frame: SearchFrame,
+  next: NodeEvaluator
+): number {
+  let alpha = frame.alpha;
+  let best = -INF_SCORE;
+  for (const move of moves) {
+    if (frame.budget.nodes >= frame.budget.maxNodes && best > -INF_SCORE) {
+      break;
+    }
+    const score = searchMoveChild(board, move, { ...frame, alpha }, next);
+    best = Math.max(best, score);
+    alpha = Math.max(alpha, score);
+    if (alpha >= frame.beta) break;
+  }
+  return best;
+}
+
 function stepNegamax(next: NodeEvaluator): NodeEvaluator {
   return (board, frame) => {
-    if (frame.ply > 0 && board.isDraw()) return 0;
+    if (frame.ply > 0 && isNonStalemateDraw(board)) return 0;
+    if (frame.budget.nodes >= frame.budget.maxNodes) {
+      return baseLeaf(board, frame);
+    }
     const moves = orderedMoves(board);
     if (moves.length === 0) {
       return board.isCheck() ? -MATE_SCORE + frame.ply : 0;
     }
-    let alpha = frame.alpha;
-    let best = -INF_SCORE;
-    for (const move of moves) {
-      if (frame.budget.nodes >= frame.budget.maxNodes && best > -INF_SCORE) {
-        break;
-      }
-      const score = searchMoveChild(board, move, { ...frame, alpha }, next);
-      best = Math.max(best, score);
-      alpha = Math.max(alpha, score);
-      if (alpha >= frame.beta) break;
-    }
-    return best;
+    return searchNegamaxMoves(board, moves, frame, next);
   };
 }
 
@@ -186,9 +206,9 @@ const DIFFICULTY_PROFILE: Readonly<
     }
   >
 > = {
-  easy: { depth: 1, qDepth: 0, maxNodes: 120, jitterCp: 220 },
-  medium: { depth: 2, qDepth: 1, maxNodes: 700, jitterCp: 8 },
-  hard: { depth: 3, qDepth: 2, maxNodes: 1800, jitterCp: 0 },
+  easy: { depth: 1, qDepth: 0, maxNodes: 60, jitterCp: 220 },
+  medium: { depth: 2, qDepth: 1, maxNodes: 200, jitterCp: 8 },
+  hard: { depth: 3, qDepth: 1, maxNodes: 450, jitterCp: 0 },
 };
 
 type ScoredMove = { readonly uci: string; readonly score: number };
@@ -222,11 +242,13 @@ export function chooseChessBotMove(
   for (const move of moves) {
     board.move(move);
     const immediateMate = board.isCheckmate();
+    const rootAlpha =
+      bestScore > -INF_SCORE ? bestScore - profile.jitterCp - 1 : -INF_SCORE;
     const score = immediateMate
       ? MATE_SCORE - 1
       : -evaluateChild(board, {
           alpha: -INF_SCORE,
-          beta: INF_SCORE,
+          beta: -rootAlpha,
           ply: 1,
           budget,
         });
