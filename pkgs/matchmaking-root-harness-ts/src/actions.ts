@@ -33,9 +33,9 @@ export const leave = defineAction({
   name: 'leave',
   pool: false,
   act: async (s: MatchmakingHarness, target: ParticipantTarget) => {
-    s.last.leave = await mmOf(s, target.replicaId).leave(
-      targetRequest(s, target)
-    );
+    const request = targetRequest(s, target);
+    s.last.leave = await mmOf(s, target.replicaId).leave(request);
+    s.last.leavePerson = request.ownerId;
   },
 });
 
@@ -92,10 +92,12 @@ export const updateFormulas = defineAction({
   name: 'updateFormulas',
   pool: false,
   act: async (s: MatchmakingHarness, on: UpdateFormulasSpec) => {
+    const request = targetRequest(s, on);
     s.last.update = await mmOf(s, on.replicaId).updateFormulas(
-      targetRequest(s, on),
+      request,
       on.formulas
     );
+    s.last.updatePerson = request.ownerId;
   },
 });
 

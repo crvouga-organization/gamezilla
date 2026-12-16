@@ -34,6 +34,7 @@ export type EnsureAnonUserResult = {
   readonly userId: string;
   readonly isAnon: true;
   readonly leftAccountIds: readonly string[];
+  readonly changed: boolean;
 };
 
 export async function isGuestUser(
@@ -78,6 +79,7 @@ export class AnonUserService {
             userId: boundUserId,
             isAnon: true as const,
             leftAccountIds: [],
+            changed: false,
           };
         }
       }
@@ -92,7 +94,7 @@ export class AnonUserService {
       now,
       createId,
     });
-    return { userId, isAnon: true as const, leftAccountIds };
+    return { userId, isAnon: true as const, leftAccountIds, changed: true };
   }
 
   private async resolveMintUserId(

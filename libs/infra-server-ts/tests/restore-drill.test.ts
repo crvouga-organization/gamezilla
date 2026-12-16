@@ -92,6 +92,20 @@ describe('the restore drill verdict: copies', () => {
     ).toEqual([]);
   });
 
+  test('a later row cannot hide the loss of an earlier saved row', () => {
+    expect(
+      restoreProblems({
+        production,
+        restored: {
+          ...honestCopy,
+          rows: { ...honestCopy.rows, spaces: { total: 10, createdBefore: 9 } },
+        },
+        coreTables: CORE,
+      })
+    ).toEqual([
+      "the copy's spaces holds 9 of 10 rows created before the backup started",
+    ]);
+  });
   test('a copy that holds no tables fails', () => {
     expect(
       restoreProblems({

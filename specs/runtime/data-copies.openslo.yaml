@@ -33,6 +33,7 @@ metadata:
   name: a-fresh-copy-is-always-kept
   displayName: A fresh copy of everyone's data is always kept
   labels:
+    evidence-schedule: daily
     tier: "1"
 spec:
   description: >-
@@ -84,6 +85,7 @@ metadata:
   name: the-latest-copy-can-be-brought-back
   displayName: The latest copy can be brought back
   labels:
+    evidence-schedule: two-days-per-week
     tier: "1"
 spec:
   description: >-

@@ -196,3 +196,21 @@ test('dangling references to removed docs are detected in non-test sources', () 
     'libs/a/src/a.ts:8: dangling reference to removed doc "See README.md"',
   ]);
 });
+
+test('the BDD publication has a finite file list and budgets', () => {
+  expect(forbiddenPath('docs/audits/bdd/summary.md')).toBe(false);
+  expect(forbiddenPath('docs/audits/bdd/evidence/clauses.tsv')).toBe(false);
+  for (const suffix of [
+    'AGENTS.md',
+    'draft.md',
+    'evidence/private.tsv',
+    'evidence/notes.md',
+  ])
+    expect(forbiddenPath('docs/audits/bdd/' + suffix)).toBe(true);
+  expect(byteBudgetErrors(new Map([['docs/BDD.md', 12289]]))).toHaveLength(1);
+  expect(
+    danglingDocReferenceErrors([
+      { path: 'libs/a/src/a.ts', text: 'docs/BDD.md' },
+    ])
+  ).toEqual([]);
+});

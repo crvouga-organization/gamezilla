@@ -33,6 +33,7 @@ metadata:
   name: people-can-pay
   displayName: People can pay
   labels:
+    evidence-schedule: daily
     tier: "1"
 spec:
   description: >-

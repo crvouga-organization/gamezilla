@@ -1,6 +1,8 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
 import type { SpaceJoinSnapshot } from '@libs/spaces-shared-ts/resolve-space-join-snapshot';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
 import { useReturn } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
@@ -16,6 +18,7 @@ import { useSpaceCan } from './use-space-can';
 import { useSpaceCardData } from './use-space-card-data';
 import { useKnownSpaceTitle } from './use-space-display-title';
 import { useSpaceHostConnection } from './use-space-host-connection';
+import { useSpaceHostUsername } from './use-space-host-username';
 import { useSpaceJoinSnapshot } from './use-space-join-snapshot';
 
 export type SpaceJoinPromptProps = {
@@ -56,6 +59,36 @@ function joinScreenStatus(snapshot: SpaceJoinSnapshot): SpaceJoinStatus | null {
   return snapshot.status === 'stopped' ? null : snapshot.status;
 }
 
+function useSpaceInvitation(
+  spaceId: () => string,
+  connection: ReturnType<typeof useSpaceHostConnection>
+) {
+  const space = useSpaceCardData(spaceId);
+  const engine = useSyncEngine();
+  const hostAnswered = useSyncedProfiles(() => {
+    const host = space().host;
+    return host === null ? [] : [host.id];
+  });
+  const syncedHost = useSpaceHostUsername(() =>
+    hostAnswered() && space().hostUsername === null ? spaceId() : ''
+  );
+  return () => {
+    const card = space();
+    if (card.loading) return null;
+    if (
+      card.host !== null &&
+      card.hostUsername === null &&
+      connection() === 'ready' &&
+      engine.status().lastError === null &&
+      (!hostAnswered() ||
+        syncedHost.isLoading() ||
+        syncedHost.username() !== null)
+    )
+      return null;
+    return card;
+  };
+}
+
 /** `/space/:id` for a space the viewer is not in: wires `SpaceJoinScreenView`. */
 export function SpaceJoinPrompt(props: SpaceJoinPromptProps): JSX.Element {
   const leave = useReturn('/');
@@ -65,7 +98,7 @@ export function SpaceJoinPrompt(props: SpaceJoinPromptProps): JSX.Element {
   );
   const [joinOffline, setJoinOffline] = createSignal(false);
   const connection = useSpaceHostConnection();
-  const space = useSpaceCardData(() => props.spaceId);
+  const invitation = useSpaceInvitation(() => props.spaceId, connection);
   const title = useKnownSpaceTitle(() => props.spaceId);
   const retry = useRetryConnection();
   const canLeave = useSpaceCan(() => props.spaceId, PERMISSION.spacesLeave);
@@ -90,7 +123,7 @@ export function SpaceJoinPrompt(props: SpaceJoinPromptProps): JSX.Element {
             status={status()}
             connection={connection()}
             needsConnection={joinOffline() || connection() === 'offline'}
-            space={space().loading ? null : space()}
+            space={invitation()}
             canLeave={canLeave()}
             joinPending={join.pending()}
             joinDisabled={props.spaceId.length === 0}

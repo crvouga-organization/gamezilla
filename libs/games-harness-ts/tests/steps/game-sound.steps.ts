@@ -71,8 +71,8 @@ Then(
 );
 
 Then(
-  "{actor} hears the sounds the game gives {actor}'s first move",
-  async (w, listener: Actor, _mover: Actor) => {
+  "{actor} hears the sounds the game gives Bob's first move",
+  async (w, listener: Actor) => {
     const expected = [...cuesOfMove(w, 1), 'your-turn'];
     await w.s.until(heardNow(w, listener), {
       maxMs: SETTLE_MS,

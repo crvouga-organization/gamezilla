@@ -32,9 +32,8 @@ function secondsShown(w: HarnessWorld, side: GameSessionSide): Promise<number> {
 }
 
 Given(
-  '{actor} and {actor} have a game session under way played at {word}',
-  async (w, _first: string, _second: string, clock: string) =>
-    setupGameSession(w, { clock: clockChoice(clock) })
+  'Alice and Bob have a game session under way played at {word}',
+  async (w, clock: string) => setupGameSession(w, { clock: clockChoice(clock) })
 );
 Given('{int} seconds have passed', async (w, seconds: number) => {
   if (inMatchedGame(w)) {

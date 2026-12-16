@@ -16,6 +16,7 @@ import { type Accessor, createSignal } from 'solid-js';
 
 export type OptimisticSearchRow = {
   readonly search_id: string;
+  readonly match_id?: string | null;
   readonly standing: string;
   readonly time_control: string | null;
   readonly joined_at_ms: number | null;
@@ -92,14 +93,16 @@ export type OptimisticGamePatch =
       readonly side: MultiplayerSide;
     };
 
-function isNewOngoingGame(
+function hasNewMatch(
+  search: OptimisticSearchRow | null,
   rawGame: MultiplayerGame | null,
   previousGameId: string | null
 ): boolean {
   return (
     rawGame !== null &&
-    rawGame.outcome === 'ongoing' &&
-    rawGame.id !== previousGameId
+    rawGame.id !== previousGameId &&
+    (rawGame.outcome === 'ongoing' ||
+      (search?.standing === 'matched' && search.match_id === rawGame.id))
   );
 }
 
@@ -116,7 +119,7 @@ export function isOptimisticSearchSettled(
     ) {
       return true;
     }
-    return isNewOngoingGame(rawGame, optimistic.previousGameId);
+    return hasNewMatch(rawSearch, rawGame, optimistic.previousGameId);
   }
   if (rawSearch?.standing !== 'waiting') return true;
   return (
@@ -139,7 +142,7 @@ export function applyOptimisticSearch(
       : rawSearch;
   }
   if (optimistic.kind === 'stopping') return null;
-  if (isNewOngoingGame(rawGame, optimistic.previousGameId)) return null;
+  if (hasNewMatch(rawSearch, rawGame, optimistic.previousGameId)) return null;
   return {
     search_id: `pending:${optimistic.requestId}`,
     standing: 'waiting',

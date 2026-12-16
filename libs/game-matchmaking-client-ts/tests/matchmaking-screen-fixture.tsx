@@ -129,7 +129,6 @@ function Screen(props: {
       commands={props.screen.commands}
       result={props.screen.result}
       confirming={props.screen.confirming}
-      leaving={props.screen.leaving}
       manyPlayers={props.screen.manyPlayers}
       onConfirm={props.screen.onConfirm}
       onCloseConfirm={props.screen.onCloseConfirm}
@@ -151,7 +150,12 @@ function Screen(props: {
         </Playfield>
       )}
       status={<Observation testId="slot-status">status</Observation>}
-      setup={{ board: <Observation testId="slot-setup">setup</Observation> }}
+      setup={{
+        get pending() {
+          return props.screen.setup?.pending ?? false;
+        },
+        board: <Observation testId="slot-setup">setup</Observation>,
+      }}
     />
   );
 }

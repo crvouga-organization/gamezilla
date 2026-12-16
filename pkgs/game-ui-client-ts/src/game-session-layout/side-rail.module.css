@@ -25,7 +25,7 @@
 ) {
   [data-game-column]:has(> .railed)
     > :is([data-game-heading], [data-screen-intro]):first-child:not(.railed) {
-    flex: 0 0 3.5rem;
+    flex: 0 0 var(--game-heading-room, 3.5rem);
     min-height: 0;
     padding-block: 0;
     align-content: center;
@@ -42,6 +42,12 @@
     }
     gap: var(--ui-space-1) var(--ui-space-3);
     justify-content: center;
+    @container game-column (width < 550px) and (aspect-ratio <= 0.58) {
+      &[data-game-heading] {
+        flex-flow: column nowrap;
+        align-items: flex-start;
+      }
+    }
     & [data-component="GameWatcherCount"] {
       margin-block: calc(-1 * var(--ui-space-2));
     }
@@ -111,6 +117,51 @@
   }
   [data-game-slot="companion"] [data-component="SpeakingAvatar"] {
     padding-inline: 0;
+  }
+  [data-game-column]
+    [data-game-information].band[data-has-history="true"]:not(
+      :has([data-record-outline])
+    ) {
+    & > .status {
+      flex-grow: 3;
+    }
+    & > [data-game-slot="history"] {
+      flex-grow: 2;
+      min-width: 9rem;
+    }
+    &
+      .line
+      > [data-turn-pill]
+      [data-turn-pill-body]
+      > [data-turn-pill-words]
+      > [data-turn-pill-line] {
+      flex: none;
+      --turn-words-ink-room: calc(2 * var(--ui-space-hairline));
+      padding: var(--turn-words-ink-room) var(--turn-words-ink-room)
+        var(--ui-space-0);
+    }
+  }
+  [data-game-information].band[data-has-history="true"]:has(
+    .line > [data-component="P"] + [data-turn-pill][data-spoken-only="false"]
+  ):not(:has([data-record-outline])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    height: auto;
+    & > .status,
+    & > .status > :global(.scroll),
+    & > .status :global(.scrollContent),
+    & .line {
+      display: contents;
+    }
+    & .line > [data-component="P"] {
+      grid-column: 1 / -1;
+      padding-block-start: var(--ui-space-1);
+      text-align: center;
+    }
+    & .line > [data-turn-pill],
+    & > [data-game-slot="history"] {
+      height: 40px;
+    }
   }
 }
 @container game-column (width < 880px) or (height < 540px) {
@@ -272,7 +323,7 @@
       flex: none;
       width: 100%;
       min-width: 0;
-      height: 2.75rem;
+      height: auto;
       min-height: 2.75rem;
       padding-block: var(--ui-space-0);
       padding-inline: var(--ui-space-2);
@@ -308,59 +359,6 @@
       white-space: nowrap;
     }
   }
-}
-@container game-column (width < 550px) or (
-  (width < 880px) and (height >= 440px)
-) {
-  [data-game-column]
-    [data-game-information].band[data-has-history="true"]:not(
-      :has([data-record-outline])
-    ) {
-    & > .status {
-      flex-grow: 3;
-    }
-    & > [data-game-slot="history"] {
-      flex-grow: 2;
-      min-width: 9rem;
-    }
-    &
-      .line
-      > [data-turn-pill]
-      [data-turn-pill-body]
-      > [data-turn-pill-words]
-      > [data-turn-pill-line] {
-      flex: none;
-      --turn-words-ink-room: calc(2 * var(--ui-space-hairline));
-      padding: var(--turn-words-ink-room) var(--turn-words-ink-room)
-        var(--ui-space-0);
-    }
-  }
-  [data-game-information].band[data-has-history="true"]:has(
-    .line > [data-component="P"] + [data-turn-pill][data-spoken-only="false"]
-  ):not(:has([data-record-outline])) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    height: auto;
-    & > .status,
-    & > .status > :global(.scroll),
-    & > .status :global(.scrollContent),
-    & .line {
-      display: contents;
-    }
-    & .line > [data-component="P"] {
-      grid-column: 1 / -1;
-      padding-block-start: var(--ui-space-1);
-      text-align: center;
-    }
-    & .line > [data-turn-pill],
-    & > [data-game-slot="history"] {
-      height: 40px;
-    }
-  }
-}
-@container game-column (width >= 880px) or (
-  (width >= 550px) and (height < 440px)
-) {
   .line:has(
     > [data-component="P"] + [data-turn-pill][data-spoken-only="false"]
   ) {
@@ -487,7 +485,7 @@
       }
       & :global(.btn) {
         flex: 1 1 0;
-        min-width: 2.5rem;
+        min-width: max-content;
         padding-inline: var(--ui-space-1);
       }
       & :global(.btn) > span > div {

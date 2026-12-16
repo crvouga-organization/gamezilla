@@ -35,7 +35,7 @@ Feature: Play a game session in a space
       When Bob accepts Black in the game session
       Then Black is Bob in the game session
       When Alice and Bob become ready for the game session
-      Then The game session is startable
+      Then the host can start the game session
 
     Scenario: Two people play a move and finish by resignation
       Given Alice is hosting a space that Bob joined from the link

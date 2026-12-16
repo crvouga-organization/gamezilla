@@ -36,8 +36,7 @@ export type MenuRowSubmit = {
 export type MenuRowProps = {
   title: JSX.Element;
   /**
-   * Lines the `title` may wrap to before it ends in an ellipsis. Default
-   * `1`; a row that is a sentence (a plan's benefit) takes more.
+   * Optional line limit for the title. By default the full title wraps.
    */
   titleLines?: TextLines | undefined;
   caption?: JSX.Element | undefined;
@@ -205,13 +204,29 @@ function MenuRowTrailing(props: {
   );
 }
 
+function MenuRowCaption(props: MenuRowProps): JSX.Element {
+  const caption = createScreenSlot(() => props.caption);
+  return (
+    <Show when={caption.present()}>
+      <div
+        class={[
+          'text textCaption w-full max-w-full',
+          { holdsLines2: props.captionUpdates === true },
+        ]}
+        aria-live={props.captionUpdates ? 'polite' : undefined}
+      >
+        {caption.content()}
+      </div>
+    </Show>
+  );
+}
+
 function MenuRowBody(
   props: MenuRowProps & { interactive: boolean }
 ): JSX.Element {
   const selected = () => props.selected === true;
   const destructive = () => props.tone === 'destructive';
   const leading = createScreenSlot(() => props.leading);
-  const caption = createScreenSlot(() => props.caption);
   return (
     <div class="box flex-row items-stretch pl-4 min-h-13">
       <Show when={leading.present()}>
@@ -229,7 +244,10 @@ function MenuRowBody(
         <div class="box flex-1 min-w-0 items-start">
           <div
             class={[
-              `text textBody textRowTitle max-w-full ${textStyleClass({ lines: props.titleLines ?? 1 })}`,
+              'text textBody textRowTitle max-w-full',
+              props.titleLines === undefined
+                ? 'controlLabel'
+                : textStyleClass({ lines: props.titleLines }),
               {
                 'text-tint': selected(),
                 'text-destructive': !selected() && destructive(),
@@ -239,17 +257,7 @@ function MenuRowBody(
           >
             {props.title}
           </div>
-          <Show when={caption.present()}>
-            <div
-              class={[
-                'text textCaption w-full max-w-full',
-                { holdsLines2: props.captionUpdates === true },
-              ]}
-              aria-live={props.captionUpdates ? 'polite' : undefined}
-            >
-              {caption.content()}
-            </div>
-          </Show>
+          <MenuRowCaption {...props} />
         </div>
         <MenuRowTrailing
           value={props.value}

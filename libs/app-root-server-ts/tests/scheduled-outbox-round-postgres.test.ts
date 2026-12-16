@@ -88,9 +88,10 @@ async function openScheduledOutbox() {
         (id, type, payload, available_at, causation_id, created_at, updated_at, deleted_at)
         VALUES (${id}, ${Ping.type}, ${JSON.stringify({ n })}, ${iso}, ${null}, ${iso}, ${iso}, ${null})`);
     },
-    round: (client: SqlClient = db) =>
+    round: (client: SqlClient = db, shouldYield?: () => boolean) =>
       runScheduledOutboxRound({
         db: client,
+        ...(shouldYield ? { shouldYield } : {}),
         clock,
         createId,
         consumerRegistry: registry,
@@ -308,6 +309,22 @@ test('a recurring consumer runs once in each of its periods, however often round
     h.advance(10 * 60_000);
     await round();
     expect(slots).toEqual([start, start + 10 * 60_000]);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('a busy round releases unstarted deliveries for the next round in order', async () => {
+  const h = await openScheduledOutbox();
+  try {
+    await h.round();
+    for (let index = 0; index < 4; index++) {
+      await h.send(h.db, 'busy-' + String(index), index);
+      h.advance(1);
+    }
+    expect(await h.round(h.db, () => h.seen.length >= 2)).toBe(2);
+    expect(await h.round()).toBe(2);
+    expect(h.seen).toEqual(['ping-0', 'ping-1', 'ping-2', 'ping-3']);
   } finally {
     await h.db.disconnect();
   }

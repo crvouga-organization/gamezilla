@@ -169,11 +169,15 @@ export function lastTickAll(s: MatchmakingHarness): JsonValue {
   return asJson(s.last.tickAll);
 }
 
-export function lastLeave(s: MatchmakingHarness): JsonValue {
+export function lastLeave(s: MatchmakingHarness, person: string): JsonValue {
+  if (person !== s.last.leavePerson)
+    throw new Error(`No leave result for ${person}`);
   return asJson(s.last.leave);
 }
 
-export function lastUpdate(s: MatchmakingHarness): JsonValue {
+export function lastUpdate(s: MatchmakingHarness, person: string): JsonValue {
+  if (person !== s.last.updatePerson)
+    throw new Error(`No update result for ${person}`);
   return asJson(s.last.update);
 }
 

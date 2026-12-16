@@ -1,0 +1,329 @@
+import { expect } from 'bun:test';
+import {
+  observeMembership,
+  openBilling,
+  providerEvent,
+  switchPlusInterval,
+} from '@libs/billing-harness-ts/billing-actions';
+import {
+  backOnBilling,
+  dismissPlusWelcome,
+  payOnCheckoutPage,
+  pressBillingButton,
+  STRIPE_PAGE as stripe,
+} from '@libs/billing-harness-ts/billing-gestures';
+import { paymentFacts } from '@libs/billing-harness-ts/billing-payment-facts';
+import {
+  billingTier,
+  currentPlan,
+  type MembershipShown,
+  membershipShown,
+  serverMembershipRow,
+} from '@libs/billing-harness-ts/billing-reads';
+import { returnFromPortal } from '@libs/billing-harness-ts/checkout-actions';
+import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
+import { sleepThroughTime } from '@libs/harness-ts/actions';
+import {
+  signInWithGoogle,
+  signInWithGoogleAsAccount,
+} from '@libs/harness-ts/auth-actions';
+import { signedInAccountOf } from '@libs/harness-ts/identity';
+import { backToTabs, openSettings } from '@libs/harness-ts/shell-actions';
+import { closeSpaceScreen } from '@libs/spaces-harness-ts/space-actions';
+import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+import { existing, original } from './journey-account';
+import { type Device, device, newSpace } from './journey-app';
+import type { AppWorld, Path, Transition } from './journey-route';
+import { via } from './journey-route';
+
+const day = 86400000;
+const monthly = 'subscription_monthly';
+const annual = 'subscription_yearly';
+export async function state(
+  d: Device,
+  status: string,
+  where: (m: MembershipShown) => boolean = () => true
+) {
+  const m = await d.w.s.until((s) => membershipShown(s, d.id), {
+    pred: (x) => x?.state === status && where(x),
+    maxMs: 30000,
+  });
+  if (!m) throw new Error('Membership is missing');
+  return m;
+}
+export async function tier(d: Device, expected: string) {
+  await d.w.s.until((s) => billingTier(s, d.id), {
+    pred: (x) => x === expected,
+    maxMs: 15000,
+  });
+}
+export function viewPlans(d: Device): Transition[] {
+  return [
+    via('Opens Settings', 'App: Settings', async () => {
+      await d.w.s.apply(backToTabs, d.id);
+      await d.w.s.apply(openSettings, d.id);
+      await d.see(H.settingsBilling);
+    }),
+    via('Opens billing plans', 'App: Billing', async () => {
+      await d.hit(H.settingsBilling);
+      await d.see(H.billingScreen);
+    }),
+  ];
+}
+export function checkout(d: Device): Transition[] {
+  return [
+    via(
+      'Chooses Plus with an account and an available provider',
+      'Billing: Opening checkout',
+      async () => {
+        await pressBillingButton(d.s, d.id, 'subscribe');
+      }
+    ),
+    via('Provider opens checkout', 'Billing: At checkout', async () => {
+      await d.see(stripe.checkoutCard);
+      await d.see(stripe.checkoutPay);
+    }),
+    via('Provider confirms the seven-day trial', 'Billing: Trial', async () => {
+      const now = d.s.harness.clock.now();
+      await payOnCheckoutPage(d.s, d.id);
+      await backOnBilling(d.s, d.id);
+      const trial = await state(d, 'trialing');
+      expect(Math.round(((trial.periodEndMs ?? 0) - now) / day)).toBe(7);
+      await dismissPlusWelcome(d.s, d.id);
+    }),
+  ];
+}
+export async function paid(d: Device, owner: string) {
+  await d.w.s.apply(observeMembership, owner, 'period_end');
+  await state(d, 'active');
+  await tier(d, 'paid');
+}
+async function switchPlan(d: Device, plan: string) {
+  await d.w.s.apply(switchPlusInterval, d.id, plan);
+  await d.w.s.until((s) => currentPlan(s, d.id, [monthly, annual]), {
+    pred: (x) => x === plan,
+    maxMs: 30000,
+  });
+}
+function startAnnualPlan(d: Device): Transition[] {
+  const w = d.w;
+  return [
+    via('PaidAccessStarted', 'Access: Paid access', async () => {
+      await w.s.apply(openBilling, d.id);
+      for (const step of checkout(d)) await step[2]();
+      await paid(d, d.id);
+      await switchPlan(d, annual);
+      await tier(d, 'paid');
+      await w.s.apply(backToTabs, d.id);
+    }),
+    ...viewPlans(d),
+    via(
+      'Current billing information shows an active membership',
+      'Billing: Active membership',
+      async () => {
+        await state(d, 'active');
+        expect(await currentPlan(d.s, d.id, [monthly, annual])).toBe(annual);
+      }
+    ),
+  ];
+}
+
+export async function credit(w: AppWorld): Promise<Path> {
+  const d = await device(w);
+  let account = '';
+  let due = 0;
+  return {
+    steps: [
+      via('SignedIn', 'Identity: Account signed in', async () => {
+        await w.s.apply(signInWithGoogle, d.id);
+        account = (await signedInAccountOf(d.s, d.id)) ?? '';
+        expect(account).toBeTruthy();
+      }),
+      ...startAnnualPlan(d),
+      via(
+        'Switches from yearly to monthly and keeps unused Plus credit',
+        'Billing: Plus credit available',
+        async () => {
+          await switchPlan(d, monthly);
+          const m = await state(d, 'active', (v) => v.creditCents > 0);
+          due = m.periodEndMs ?? 0;
+          expect(due).toBeGreaterThan(d.s.harness.clock.now());
+          expect((await paymentFacts(d.s, account)).credit).toBe(m.creditCents);
+        }
+      ),
+      via(
+        'Plus credit covers renewal despite an expired card',
+        'Billing: Active membership',
+        async () => {
+          await w.s.apply(providerEvent, d.id, 'expire_card');
+          const before = await paymentFacts(d.s, account);
+          expect(before.expired).toBe(true);
+          await w.s.apply(observeMembership, d.id, 'period_end');
+          const m = await state(d, 'active', (v) => (v.periodEndMs ?? 0) > due);
+          const after = await paymentFacts(d.s, account);
+          expect(after.credit).toBeLessThan(before.credit);
+          expect(m.creditCents).toBe(after.credit);
+        }
+      ),
+    ],
+    ends: {
+      'Access: Paid access': () => tier(d, 'paid'),
+      'Billing: Active membership': async () => {
+        const m = await state(d, 'active');
+        expect(m.periodEndMs).toBeGreaterThan(due);
+      },
+    },
+  };
+}
+export async function unlock(w: AppWorld): Promise<Path> {
+  const { steps, d, signed } = await existing(w);
+  let first = '';
+  return {
+    steps: [
+      ...steps,
+      via('Opens Spaces', 'App: Spaces', async () => {
+        for (const t of newSpace(d)) await t[2]();
+        first = await w.journey.spaceLink();
+        await w.s.apply(closeSpaceScreen, d.id);
+        await d.see(H.spaceStart);
+      }),
+      via(
+        'Creates at the hosting limit',
+        'Spaces: Hosting limit reached',
+        async () => {
+          await d.hit(H.spaceStart);
+          await d.see(H.spacesHostingLimit);
+        }
+      ),
+      via('Opens Plus from the hosting limit', 'App: Billing', async () => {
+        await d.hit(H.spacesHostingLimit + '-action');
+        await d.see(H.billingScreen);
+      }),
+      ...checkout(d),
+      via(
+        'PaidAccessStarted',
+        ['Access: Paid access', 'Billing: Trial'],
+        async () => {
+          await tier(d, 'paid');
+          await state(d, 'trialing');
+          await w.s.apply(backToTabs, d.id);
+        }
+      ),
+      ...newSpace(d),
+    ],
+    ends: {
+      'Identity: Account signed in': signed,
+      'Spaces: Hosting a space': async () => {
+        await d.see(H.spaceStop);
+        expect(await w.journey.spaceLink()).not.toBe(first);
+      },
+    },
+  };
+}
+function enterBillingPortal(d: Device): Transition[] {
+  return [
+    via(
+      'Trial ends with successful payment',
+      'Billing: Active membership',
+      async () => {
+        await paid(d, original);
+      }
+    ),
+    via(
+      'Opens membership management',
+      'Billing: Opening the portal',
+      async () => {
+        await pressBillingButton(d.s, d.id, 'manage');
+      }
+    ),
+    via('Provider opens the portal', 'Billing: At the portal', async () => {
+      await d.see(stripe.portalReturn);
+      await d.see(stripe.portalCancelPlan);
+    }),
+  ];
+}
+
+function loseAccessAfterGrace(
+  d: Device,
+  account: string,
+  periodEnd: () => number
+): Transition[] {
+  const w = d.w;
+  return [
+    via(
+      'The paid period ends',
+      'Billing: Ended membership in grace',
+      async () => {
+        await w.s.apply(observeMembership, original, 'period_end');
+        await state(d, 'ended');
+        await sleepThroughTime(
+          d.s,
+          periodEnd() - d.s.harness.clock.now() - 1000
+        );
+        await w.s.advanceTime(2000);
+        expect((await serverMembershipRow(d.s, account))?.status).toBe('ended');
+        await revisit(d, account);
+        await tier(d, 'paid');
+      }
+    ),
+    via(
+      'Grace expires after the deadline',
+      'Billing: Free access',
+      async () => {
+        const remaining = periodEnd() + 7 * day - d.s.harness.clock.now();
+        expect(remaining).toBeGreaterThan(1);
+        await sleepThroughTime(d.s, remaining - 60000);
+        await w.s.advanceTime(1000);
+        await tier(d, 'paid');
+        await w.s.advanceTime(61000);
+        await revisit(d, account);
+        await tier(d, 'free');
+      }
+    ),
+  ];
+}
+
+export async function cancel(w: AppWorld): Promise<Path> {
+  const { steps, d, account } = await existing(w);
+  let end = 0;
+  return {
+    steps: [
+      ...steps,
+      ...viewPlans(d),
+      ...checkout(d),
+      ...enterBillingPortal(d),
+      via(
+        'Provider schedules cancellation at period end',
+        'Billing: Scheduled cancellation',
+        async () => {
+          await d.hit(stripe.portalCancelPlan);
+          const reason = PLUS_MEMBERSHIP_OFFER.portal.cancellationReasons[0];
+          if (reason) await d.hit(stripe.portalCancelReason(reason));
+          await d.hit(stripe.portalCancelConfirm);
+          await d.see(stripe.portalNotice);
+          await w.s.apply(returnFromPortal, d.id);
+          const m = await state(d, 'canceling');
+          end = m.periodEndMs ?? 0;
+          expect(end).toBeGreaterThan(d.s.harness.clock.now());
+          await tier(d, 'paid');
+        }
+      ),
+      ...loseAccessAfterGrace(d, account, () => end),
+    ],
+    ends: {
+      'Billing: Free access': async () => {
+        expect(d.s.harness.clock.now()).toBeGreaterThan(end + 7 * day);
+        await tier(d, 'free');
+      },
+    },
+  };
+}
+
+async function revisit(d: Device, account: string) {
+  if ((await signedInAccountOf(d.s, d.id)) !== account) {
+    await d.w.s.apply(backToTabs, d.id);
+    await d.w.s.apply(signInWithGoogleAsAccount, d.id, original);
+    await d.w.s.apply(openBilling, d.id);
+  }
+  expect(await signedInAccountOf(d.s, d.id)).toBe(account);
+}

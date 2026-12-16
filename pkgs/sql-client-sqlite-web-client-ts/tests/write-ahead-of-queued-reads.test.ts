@@ -31,7 +31,19 @@ function recording(client: SqlClient, log: string[]): SqlClient {
       log.push(query.sql);
       return client.run(query);
     },
-    prepare: (query) => client.prepare(query),
+    prepare: (query) => {
+      const stmt = client.prepare(query);
+      return {
+        query: (params) => {
+          log.push(query.sql);
+          return stmt.query(params);
+        },
+        run: (params) => {
+          log.push(query.sql);
+          return stmt.run(params);
+        },
+      };
+    },
     transaction: (fn) => client.transaction(fn),
   };
 }
@@ -127,6 +139,36 @@ describe('a change the person makes while screens are reading', () => {
     const writes = ['1', '2', '3', '4', '5', '6'].map((name) => db.write(name));
     await Promise.all([read, ...writes]);
     expect(statementsOf(db.log)).toEqual(['1', '2', '3', '4', 'a', '5', '6']);
+    await db.close();
+  });
+
+  test('does not stall behind queued WITH CTE screen reads or prepared read queries', async () => {
+    const db = await openRuntime();
+    const prepared = await db.send('prepare', {
+      sql: "SELECT 'prep' AS name",
+      values: [],
+    });
+    if (
+      !prepared.ok ||
+      typeof prepared.result !== 'object' ||
+      prepared.result === null ||
+      !('stmtId' in prepared.result) ||
+      typeof prepared.result.stmtId !== 'string'
+    ) {
+      throw new Error('prepare returned no statement id');
+    }
+    db.log.length = 0;
+    const cteRead = db.send('query', {
+      sql: "WITH cte AS (SELECT 'cte' AS name) SELECT name FROM cte",
+      values: [],
+    });
+    const stmtRead = db.send('stmtQuery', {
+      stmtId: prepared.result.stmtId,
+      params: [],
+    });
+    const plainRead = db.read('plain');
+    await Promise.all([cteRead, stmtRead, plainRead, db.write('move')]);
+    expect(statementsOf(db.log)).toEqual(['move', 'cte', 'prep', 'plain']);
     await db.close();
   });
 });

@@ -135,7 +135,7 @@ for (const sample of [
     story: 'stage--connection-needed',
     says: 'Moves in this game need a connection.',
   },
-  { story: 'stage--offline-local', says: null },
+  { story: 'stage--offline-local', says: 'Your turn.' },
   { story: 'stage--move-waiting', says: 'when the connection returns' },
   { story: 'stage--stopped', says: 'Game stopped.' },
   { story: 'stage--earlier-move', says: 'Move 3 of 8, Red circle' },
@@ -157,6 +157,24 @@ for (const sample of [
         await expect(
           page.getByText(sample.says, { exact: false }).first()
         ).toBeVisible();
+      if (
+        sample.story === 'stage--offline-local' ||
+        sample.story === 'stage--connection-needed'
+      ) {
+        await expect(
+          page.getByRole('status', {
+            name: 'On this device. Changes sync when connected.',
+          })
+        ).toBeVisible();
+      }
+      if (sample.story === 'stage--offline-local') {
+        await expect(
+          page.getByRole('button', { name: /^Drop in column 1,/ })
+        ).toBeEnabled();
+        await expect(
+          page.getByTestId('game-session-connection-needed')
+        ).toHaveCount(0);
+      }
       if (sample.story.startsWith('stage--earlier-')) {
         await expect(
           page.getByTestId('game-session-back-to-live')

@@ -1,0 +1,440 @@
+line	state	parent	initial_or_type	description	confidence	appearances	status	findings
+2	product		Product	Explore the product: choose an action, read its outcome and rules, or find a route to any capability. Everything runs from the product model, without the application server.	assumed	618	FAIL	M01 M02
+926	Product	product	parallel	The person keeps their identity and current access while this device moves through the app.	assumed	618	FAIL	M01 M02
+946	Current person	Product	Identity: Guest	The device keeps its own current person while the person explores the app.	assumed	618	FAIL	M01
+964	Identity: Guest	Current person	leaf	A guest explores with free access and the guest allowance; an account is needed for paid access.	assumed	347	FAIL	M01
+979	Identity: Account signed in	Current person	Access: Access being confirmed	The signed-in account’s own access stays explicit across navigation and follows permission policy.	assumed	268	FAIL	M01
+994	Access: Free access	Identity: Account signed in	leaf	The current person has free limits; ordinary multiplayer and Game Sessions are not governed by paid access.	assumed	0	FAIL	M01
+1012	Access: Paid access	Identity: Account signed in	leaf	The current person’s confirmed paid access applies across their permitted features.	assumed	122	FAIL	M01
+1030	Access: Access being confirmed	Identity: Account signed in	leaf	The changed account’s own access is being confirmed; another person’s paid access cannot carry over.	assumed	146	FAIL	M01
+1067	Identity: Deleted account	Current person	leaf	The deleted account has no usable identity or paid access and cannot regain its erased personal data.	assumed	3	FAIL	M01
+1087	This device	Product	App: Open	This device starts at Spaces and keeps its own place while the person visits the product’s capabilities.	assumed	618	FAIL	M01
+1104	App: Open	This device	App: Spaces	The app is open on this device; its tabs and Settings remain reachable.	assumed	617	FAIL	M01
+1118	App: Spaces	App: Open	Spaces: Lobby	People create, join, share, rename, leave and stop spaces, with clear limits and recovery.	assumed	148	FAIL	M01
+1157	Spaces: Lobby	App: Spaces	leaf	Spaces lists hosted, joined and discoverable friends’ open spaces.	assumed	83	FAIL	M01
+1208	Spaces: Starting a space	App: Spaces	leaf	Starting a space shows progress before an outcome.	assumed	16	FAIL	M01 M02
+1242	Spaces: Creation failed	App: Spaces	leaf	Space creation failed with a retry available.	assumed	0	FAIL	M01
+1276	Spaces: Hosting limit reached	App: Spaces	leaf	The current permission decision explains the hosting limit and its available unlocks.	assumed	1	FAIL	M01
+1313	Spaces: Connection required	App: Spaces	leaf	Creating or joining requires a connection.	assumed	0	FAIL	M01
+1347	Spaces: Joining a space	App: Spaces	leaf	The link identifies an open space and joining is in progress.	assumed	3	FAIL	M01
+1365	Spaces: Unknown space	App: Spaces	leaf	The supplied space link has never identified a space.	assumed	0	FAIL	M01
+1399	Spaces: Hosting a space	App: Spaces	leaf	The host sees the space’s people and choices and can play.	assumed	28	FAIL	M01 M02
+1450	Spaces: Joined a space	App: Spaces	leaf	The person joined an open space and can watch its game.	assumed	3	FAIL	M01
+1499	Spaces: Sharing a link	App: Spaces	leaf	The space link can be shared without changing who hosts it.	assumed	1	FAIL	M01
+1533	Spaces: Editing a name	App: Spaces	leaf	The host edits the name while the saved name stays visible elsewhere.	assumed	2	FAIL	M01
+1573	Spaces: Name refused	App: Spaces	leaf	The refused name leaves the previous space name intact.	assumed	1	FAIL	M01
+1607	Spaces: Confirming stopping	App: Spaces	leaf	Stopping the space requires the host’s confirmation.	assumed	1	FAIL	M01
+1644	Spaces: Stopping a space	App: Spaces	leaf	Ending is in progress and no completion is claimed yet.	assumed	1	FAIL	M01
+1681	Spaces: Stopping failed	App: Spaces	leaf	Ending failed with another attempt available.	assumed	0	FAIL	M01
+1715	Spaces: Confirming leaving	App: Spaces	leaf	The participant chooses whether to leave the open space.	assumed	2	FAIL	M01
+1738	Spaces: Leaving a space	App: Spaces	leaf	Leaving is in progress; this person's departure does not stop another person's open space.	assumed	2	FAIL	M01
+1760	Spaces: Left space	App: Spaces	leaf	The successful departure remains visible in the space view. An open space offers joining again; a stopped space removes that offer.	assumed	2	FAIL	M01
+1784	Spaces: Offline host	App: Spaces	leaf	The host keeps the last known space and puzzle while offline.	assumed	0	FAIL	M01
+1821	Spaces: Stopped space	App: Spaces	leaf	The space has stopped; its link cannot reopen it or continue play.	assumed	2	FAIL	M01
+1840	App: Profile	App: Open	Profile: Viewing the profile	The person edits their public profile while refused edits leave the saved profile intact.	assumed	26	FAIL	M01
+1859	Profile: Viewing the profile	App: Profile	leaf	The current username, avatar and profile are shown.	assumed	18	FAIL	M01
+1901	Profile: Account devices	App: Profile	leaf	Only this account's signed-in devices are listed and this device is identified. A device disappears from this list when it signs out.	assumed	1	FAIL	M01
+1927	Profile: Devices need sign-in	App: Profile	leaf	A guest is asked to sign in before seeing account devices; no account's device list is exposed.	assumed	0	FAIL	M01
+1942	Profile: Signing out everywhere	App: Profile	leaf	Signing out everywhere ends this account's device sessions. Other devices are signed out within one hundred fifty seconds; saved account data remains with the account.	assumed	1	FAIL	M01
+1957	Profile: Stand-in name	App: Profile	leaf	The saved username is retained privately while the profile and public surfaces show a stand-in name, including on a device without a connection.	assumed	0	FAIL	M01
+1983	Profile: Confirming sign out	App: Profile	leaf	The person chooses whether to sign this device out.	assumed	1	FAIL	M01
+2007	Profile: Signing out	App: Profile	leaf	Signing out this device is in progress.	assumed	1	FAIL	M01
+2031	Profile: Sign-out failed	App: Profile	leaf	Signing out failed visibly and can be tried again.	assumed	0	FAIL	M01
+2052	Profile: Editing the profile	App: Profile	leaf	The person previews an avatar and supplies a username.	assumed	2	FAIL	M01
+2099	Profile: Profile saved	App: Profile	leaf	The saved profile appears on this person’s devices and permitted public surfaces.	assumed	1	FAIL	M01
+2122	Profile: Username taken	App: Profile	leaf	Someone else owns the chosen username; the saved profile is unchanged.	assumed	1	FAIL	M01
+2143	Profile: Username refused	App: Profile	leaf	The chosen username is not allowed; the saved profile is unchanged.	assumed	0	FAIL	M01
+2164	Profile: Rename wait required	App: Profile	leaf	The next rename is refused until the documented waiting period ends.	assumed	0	FAIL	M01
+2185	Profile: Connection required	App: Profile	leaf	Saving the profile needs a connection; the current profile remains visible.	assumed	0	FAIL	M01
+2208	App: Signing in	App: Open	Sign In: Choosing a method	Google and Apple identify the person; account matching always preserves the person’s choice.	assumed	48	FAIL	M01
+2237	Sign In: Choosing a method	App: Signing in	leaf	Available sign-in methods are offered with the current profile preserved.	assumed	12	FAIL	M01
+2272	Sign In: At Google or Apple	App: Signing in	leaf	The chosen provider is identifying the person.	assumed	12	FAIL	M01
+2314	Sign In: Confirming an account match	App: Signing in	leaf	The person may prove the matching account or keep the accounts separate.	assumed	0	FAIL	M01
+2343	Sign In: Account proof refused	App: Signing in	leaf	The proof belongs to another account; the accounts remain separate.	assumed	0	FAIL	M01
+2373	Sign In: Match expired	App: Signing in	leaf	The chance to confirm this match has expired.	assumed	0	FAIL	M01
+2400	Sign In: Provider failed	App: Signing in	leaf	Signing in failed plainly and left the previous profile intact.	assumed	0	FAIL	M01
+2421	Sign In: Sign-in refused	App: Signing in	leaf	Invalid or stolen proof gives no access to another person’s account.	assumed	0	FAIL	M01
+2436	Sign In: Connection required	App: Signing in	leaf	Signing in needs a connection and leaves the current profile intact.	assumed	0	FAIL	M01
+2463	Sign In: Method unavailable	App: Signing in	leaf	The unavailable method cannot be chosen in this environment.	assumed	0	FAIL	M01
+2490	Sign In: Sign-in completed	App: Signing in	leaf	The proven account is ready and preserves the applicable profile.	assumed	24	FAIL	M01
+2526	Sign In: Sign-in abandoned	App: Signing in	leaf	The person keeps the profile they had before signing in.	assumed	0	FAIL	M01
+2546	App: Sign-in methods	App: Open	Sign In Methods: Connected methods	A person connects and removes sign-in methods without losing the last way into the account.	assumed	3	FAIL	M01
+2561	Sign In Methods: Connected methods	App: Sign-in methods	leaf	The account’s connected methods are shown.	assumed	2	FAIL	M01
+2590	Sign In Methods: Connecting a method	App: Sign-in methods	leaf	The chosen provider is proving the new method for this account.	assumed	1	FAIL	M01
+2611	Sign In Methods: Proof required	App: Sign-in methods	leaf	Connecting a method needs recent proof of the current account.	assumed	0	FAIL	M01
+2626	Sign In Methods: Method refused	App: Sign-in methods	leaf	A method cannot move between accounts or replace the same provider’s method.	assumed	0	FAIL	M01
+2641	Sign In Methods: Confirming method removal	App: Sign-in methods	leaf	Removing this method requires confirmation and another connected method.	assumed	0	FAIL	M01
+2659	Sign In Methods: Last method required	App: Sign-in methods	leaf	The last sign-in method stays connected so the person can return.	assumed	0	FAIL	M01
+2676	App: Settings	App: Open	Settings: Settings home	Device preferences survive closing the app; account and product choices remain reachable from Settings.	assumed	29	FAIL	M01
+2694	Settings: Settings home	App: Settings	leaf	Settings offers preferences, About and permitted account and product choices.	assumed	28	FAIL	M01 M02
+2729	Settings: About	App: Settings	leaf	About identifies the version of the app on this device.	assumed	1	FAIL	M01
+2752	App: Privacy	App: Open	Privacy: Account privacy	A person proves their account before exporting personal data or confirming permanent deletion.	assumed	15	FAIL	M01
+2770	Privacy: Account privacy	App: Privacy	leaf	Export and deletion choices are available according to account permission.	assumed	4	FAIL	M01
+2804	Privacy: Recent proof required	App: Privacy	leaf	Privacy actions need proof of this account less than ten minutes old.	assumed	0	FAIL	M01
+2824	Privacy: Account required	App: Privacy	leaf	A guest cannot export or delete an account they do not own.	assumed	0	FAIL	M01
+2844	Privacy: Connection required	App: Privacy	leaf	Privacy actions need a connection and leave personal data intact.	assumed	0	FAIL	M01
+2863	Privacy: Confirming deletion	App: Privacy	leaf	The person is choosing whether to permanently delete their account.	assumed	1	FAIL	M01
+2885	Privacy: Deleting the account	App: Privacy	leaf	Deletion is in progress; no success is claimed before confirmation.	assumed	1	FAIL	M01
+2908	Privacy: Deletion failed	App: Privacy	leaf	Deletion failed visibly and the person can try again.	assumed	0	FAIL	M01
+2928	Privacy: Deletion confirmed	App: Privacy	leaf	Personal data is erased and the account cannot return; retained legal records give no access.	assumed	1	FAIL	M01
+2951	Privacy: Cancellation pending	App: Privacy	leaf	Future membership charges must stop; the provider cancellation remains pending.	assumed	1	FAIL	M01
+2971	Privacy: Cancellation complete	App: Privacy	leaf	The provider cancellation is complete and the deleted account remains unusable.	assumed	1	FAIL	M01
+2991	Privacy: Preparing an export	App: Privacy	leaf	The owned personal-data export is being prepared.	assumed	2	FAIL	M01
+3013	Privacy: Export ready	App: Privacy	leaf	Only the owning account with recent proof can download this complete export.	assumed	2	FAIL	M01
+3043	Privacy: Download refused	App: Privacy	leaf	Another person cannot download this account’s export.	assumed	0	FAIL	M01
+3063	Privacy: Export downloaded	App: Privacy	leaf	The person has their complete export without receiving another person’s data.	assumed	2	FAIL	M01
+3083	Privacy: Export failed	App: Privacy	leaf	The failed export has an explanation and allows another attempt.	assumed	0	FAIL	M01
+3103	Privacy: Export expired	App: Privacy	leaf	An expired export cannot be downloaded.	assumed	0	FAIL	M01
+3125	App: Billing	App: Open	Billing: Plans	Plus checkout, renewals, cancellation, grace and refunds determine the person’s paid access.	assumed	24	FAIL	M01 M02
+3160	Billing: Plans	App: Billing	leaf	Monthly and yearly Plus plans show their price and trial before purchase.	assumed	4	FAIL	M01
+3207	Billing: Account required	App: Billing	leaf	Buying Plus needs an account.	assumed	0	FAIL	M01 M02
+3225	Billing: Payments unavailable	App: Billing	leaf	Payments are unavailable here and no charge is claimed.	assumed	0	FAIL	M01
+3243	Billing: Opening checkout	App: Billing	leaf	The selected provider is opening checkout.	assumed	3	FAIL	M01 M02
+3280	Billing: At checkout	App: Billing	leaf	The person can inspect the purchase and choose whether to continue.	assumed	3	FAIL	M01 M02
+3320	Billing: Checkout failed	App: Billing	leaf	Checkout failed with another attempt available.	assumed	0	FAIL	M01 M02
+3354	Billing: Trial	App: Billing	leaf	The seven-day trial grants access under the chosen interval.	assumed	5	FAIL	M01 M02
+3398	Billing: Active membership	App: Billing	Billing: Current payment terms	The live membership grants the account paid access on its devices and stays with its original payment provider after the team changes providers.	assumed	4	FAIL	M01
+3416	Billing: Current payment terms	Billing: Active membership	leaf	The active membership shows the chosen monthly or yearly plan and its current renewal date.	assumed	3	FAIL	M01
+3428	Billing: Plus credit available	Billing: Active membership	leaf	Switching from yearly to monthly keeps the unused yearly value as Plus credit. A renewal uses this credit before charging the card.	assumed	1	FAIL	M01
+3481	Billing: Opening the portal	App: Billing	leaf	The provider is opening membership management.	assumed	1	FAIL	M01
+3499	Billing: Portal failed	App: Billing	leaf	Membership management failed with another attempt available.	assumed	0	FAIL	M01 M02
+3533	Billing: At the portal	App: Billing	leaf	The person manages the current membership with the provider.	assumed	1	FAIL	M01 M02
+3570	Billing: Scheduled cancellation	App: Billing	leaf	Access continues through the paid period; future renewal is cancelled.	assumed	1	FAIL	M01 M02
+3607	Billing: Declined renewal	App: Billing	leaf	Payment is declined and paid access is kept only through the allowed grace.	assumed	0	FAIL	M01
+3631	Billing: Ended membership in grace	App: Billing	leaf	The membership ended and temporary grace is still in force.	assumed	1	FAIL	M01 M02
+3668	Billing: Offline paid access	App: Billing	leaf	The last known paid access lasts at most the documented offline grace.	assumed	0	FAIL	M01
+3688	Billing: Offline free access	App: Billing	leaf	Old offline confirmation gives no paid access.	assumed	0	FAIL	M01 M02
+3725	Billing: Refund confirmed	App: Billing	leaf	The refund ends paid access immediately and keeps its payment record.	assumed	0	FAIL	M01 M02
+3759	Billing: Free access	App: Billing	leaf	Free limits apply; completed payment records remain owned by the payer.	assumed	1	FAIL	M01 M02
+3796	Billing: Payment records	App: Billing	leaf	Only the payer sees their permitted payment and credit records.	assumed	0	FAIL	M01 M02
+3833	Billing: Payment records refused	App: Billing	leaf	Another person’s payment records cannot be read.	assumed	0	FAIL	M01 M02
+3869	App: Friends	App: Open	Friends: People and friends	Searching, asking, accepting, declining, cancelling, removing and blocking keep relationships explicit.	assumed	12	FAIL	M01 M02
+3898	Friends: People and friends	App: Friends	leaf	The friends list and people search show only people the person may find.	assumed	3	FAIL	M01
+3942	Friends: Account required	App: Friends	leaf	Friend actions need an account under the current permission decision.	assumed	0	FAIL	M01
+3963	Friends: Connection required	App: Friends	leaf	Social changes need a connection and leave the relationship unchanged.	assumed	0	FAIL	M01
+3982	Friends: Search results	App: Friends	leaf	Matching visible people appear; blocked or deleted accounts cannot be found.	assumed	1	FAIL	M01 M02
+4015	Friends: No matching people	App: Friends	leaf	No permitted person matches the supplied search.	assumed	0	FAIL	M01 M02
+4045	Friends: Person to ask	App: Friends	leaf	The person may send an allowed friend request or block this person.	assumed	2	FAIL	M01 M02
+4079	Friends: Outgoing request	App: Friends	leaf	A sent request waits for the other person’s choice.	assumed	1	FAIL	M01 M02
+4115	Friends: Incoming request	App: Friends	leaf	An incoming request can be accepted, declined or blocked.	assumed	1	FAIL	M01 M02
+4154	Friends: Accepting a request	App: Friends	leaf	The request is being accepted.	assumed	1	FAIL	M01 M02
+4187	Friends: Request refused	App: Friends	leaf	The request cannot proceed for the reason given; the relationship stays intact.	assumed	0	FAIL	M01 M02
+4217	Friends: Declined request wait	App: Friends	leaf	A declined request cannot be sent again during the documented one-day wait.	assumed	0	FAIL	M01 M02
+4253	Friends: Friend	App: Friends	leaf	The current friendship and a discoverable friend’s open space are shown.	assumed	2	FAIL	M01
+4293	Friends: Last known relationship	App: Friends	leaf	The offline list keeps the last relationships known to this device.	assumed	0	FAIL	M01
+4318	Friends: Confirming removal	App: Friends	leaf	Removing the friendship needs confirmation.	assumed	1	FAIL	M01
+4342	Friends: Removing friend	App: Friends	leaf	The confirmed removal is in progress; completion ends the friendship for both people and updates both friend counts.	assumed	0	FAIL	M01
+4357	Friends: Blocked person	App: Friends	leaf	Blocking ends the relationship and its requests and prevents discovery between the two people.	assumed	0	FAIL	M01 M02
+4392	App: Notifications	App: Open	Inbox: Inbox	Inbox notices preserve an explicit choice and show when the underlying request has ended.	assumed	12	FAIL	M01 M02
+4407	Inbox: Inbox	App: Notifications	leaf	The person sees their current inbox and available choices.	assumed	3	FAIL	M01 M02
+4439	Inbox: Unread notice	App: Notifications	leaf	This owned notice is unread and its current action is shown.	assumed	2	FAIL	M01 M02
+4463	Inbox: Read notice	App: Notifications	leaf	Reading a notice does not invent an outcome for its request.	assumed	2	FAIL	M01 M02
+4487	Inbox: Accepting an inbox request	App: Notifications	leaf	The current request is being accepted once for this person.	assumed	2	FAIL	M01 M02
+4508	Inbox: Action failed	App: Notifications	leaf	The failed inbox action has an explanation without losing the notice.	assumed	1	FAIL	M01 M02
+4523	Inbox: Ended request	App: Notifications	leaf	An ended or expired request cannot still be accepted.	assumed	1	FAIL	M01 M02
+4544	Inbox: Archive	App: Notifications	leaf	Archived notices keep their history and do not revive ended requests.	assumed	1	FAIL	M01 M02
+4561	App: Games	App: Open	Games: Choose a game	The host chooses a registered game; participants play or watch according to their permission.	assumed	24	FAIL	M01
+4576	Games: Chess choices	App: Games	leaf	The space offers chess puzzles and the choices every game offers, according to the person’s role and permission.	assumed	24	FAIL	M01
+4612	Games: Game choice refused	App: Games	leaf	Only the host changes the space’s selected game.	assumed	0	FAIL	M01 M02
+4629	Games: Choose a game	App: Games	leaf	The host chooses among the registered games for this space.	assumed	0	FAIL	M01
+4677	Games: Connect Four choices	App: Games	leaf	Connect Four offers game sessions, opponents, instructions, history and replay, as every game does.	assumed	0	FAIL	M01
+4724	Games: Battleship choices	App: Games	leaf	Battleship offers game sessions, opponents, instructions, history and replay, as every game does, each player first choosing a private fleet.	assumed	0	FAIL	M01
+4774	Games: Pong	App: Games	Pong: Pong choices	Pong offers local play on one device against another person or a Pong bot, game sessions, finding an opponent and its history. Each person guides their own paddle, and the first to reach the target score wins.	assumed	0	FAIL	M01
+4800	Pong: Pong choices	Games: Pong	leaf	Pong offers local play, game sessions, finding an opponent and its history. Both paddles can be guided at once, so Pong offers no move list.	assumed	0	FAIL	M01
+4838	Pong: Local Pong ready	Games: Pong	leaf	Local Pong is ready to start on this device, against another person sharing it or a Pong bot. Starting needs no connection, and losing or getting back the connection or closing and reopening the app keeps it ready.	assumed	0	FAIL	M01
+4865	Pong: Local Pong under way	Games: Pong	Pong: Counting down for a serve	Local Pong is under way on this device. Against another person each guides their own paddle; against a Pong bot the person guides only the left paddle. A connection change or reopening the app keeps every point.	assumed	0	FAIL	M01
+4879	Pong: Counting down for a serve	Pong: Local Pong under way	leaf	Pong counts down before each serve. The countdown ends with a serve and awards no point.	assumed	0	FAIL	M01
+4903	Pong: Ball in play	Pong: Local Pong under way	leaf	The ball is in play. A ball passing a paddle awards one point to the other person and Pong counts down for the next serve.	assumed	0	FAIL	M01
+4940	Pong: Local Pong finished	Games: Pong	leaf	The first to reach the target score wins local Pong, against a Pong bot too without a connection. The ball has stopped, neither paddle can be guided, and the score never changes, after reopening the app too.	assumed	0	FAIL	M01
+4970	Pong: Watching Pong	Games: Pong	leaf	A person in the space with no paddle sees the current court, of local Pong or of Pong played from separate devices, without controlling either paddle and without a move list.	assumed	0	FAIL	M01
+4994	Pong: Watcher cannot guide a paddle	Games: Pong	leaf	The watcher cannot guide either paddle because neither belongs to them; the court is unchanged.	assumed	0	FAIL	M01
+5012	Pong: Earlier court kept	Games: Pong	leaf	Without a connection, the watcher keeps the court last shown on their device while play goes on. When the connection returns they see the current court, still without a paddle.	assumed	0	FAIL	M01
+5030	Pong: Finding a Pong opponent	Games: Pong	leaf	A person with an account seeks an opponent for Pong. Pong offers no clock choice, so the search shows only how long the person has waited; seeking again keeps the same search.	assumed	0	FAIL	M01
+5057	Pong: Last known Pong search	Games: Pong	leaf	Without a connection, the person keeps the search they were shown and is told finding an opponent needs a connection. Coming back online shows the same search, or the matched game agreed while they were away.	assumed	0	FAIL	M01
+5077	Pong: Paired for Pong	Games: Pong	leaf	The pair see each other's Pong rating and their sides, with no clock choice. Before play begins either may abort with no result. A Synthetic User opponent is identified as automated, a person never is.	assumed	0	FAIL	M01
+5105	Pong: Resigning needs play under way	Games: Pong	leaf	Resigning before play begins is refused, and the person is told to abort instead.	assumed	0	FAIL	M01
+5122	Pong: Aborting needs a connection	Games: Pong	leaf	Without a connection, the person keeps the matched game they last saw and cannot abort it until the connection returns.	assumed	0	FAIL	M01
+5139	Pong: Playing Pong from separate devices	Games: Pong	leaf	Each person guides their own paddle between the edges of the court, and both see the same court. Aborting is refused once play is under way; resigning gives the opponent the victory. A Synthetic User opponent keeps playing to a multiplayer result and stays identified as automated.	assumed	0	FAIL	M01
+5181	Pong: Paddle belongs to the other person	Games: Pong	leaf	The person cannot guide the other person's paddle because it belongs to them; it stays where it was.	assumed	0	FAIL	M01
+5198	Pong: Aborting is over	Games: Pong	leaf	Aborting is refused once play is under way; the person may resign instead.	assumed	0	FAIL	M01
+5215	Pong: Paddles wait for the missing player	Games: Pong	leaf	While a player has no connection, neither player can guide a paddle. The person without a connection keeps the last court shown, keeps the game unfinished and cannot resign until the connection returns.	assumed	0	FAIL	M01
+5240	Pong: Pong won	Games: Pong	leaf	Pong is won by the first to the target score or by the opponent of a person who resigned. The result lasts: time passing adds no point, aborting or resigning again changes nothing, and either person may offer a rematch.	assumed	0	FAIL	M01
+5269	Pong: Aborted Pong	Games: Pong	leaf	An aborted Pong game has no result and stays aborted: aborting again changes nothing and it cannot be resigned.	assumed	0	FAIL	M01
+5289	Pong: Pong rematch offered	Games: Pong	leaf	Accepting the rematch starts a new Pong game with the paddles swapped, both scores at zero and the same target score.	assumed	0	FAIL	M01
+5312	Games: Numberlink	App: Games	Numberlink: Numberlink choices	Numberlink offers published Numberlink puzzles and packs and authoring a person’s own. A person joins each matching pair of endpoints with a continuous path, and completion follows the puzzle’s chosen coverage.	assumed	0	FAIL	M01
+5329	Numberlink: Numberlink choices	Games: Numberlink	leaf	Numberlink offers published Numberlink puzzles and packs, and authoring a person’s own.	assumed	0	FAIL	M01
+5356	Numberlink: Drawing paths	Games: Numberlink	leaf	A path starts at either matching endpoint and joins neighboring cells horizontally or vertically. It never revisits a cell, overlaps another path or passes another pair's endpoint, and it ends at its matching endpoint. Redrawing or removing one path keeps the others; clearing the board keeps every endpoint and the chosen coverage.	assumed	0	FAIL	M01
+5389	Numberlink: Path refused	Games: Numberlink	leaf	A path cannot start between endpoints, jump over a cell, step diagonally, revisit its own cell, cross another path, pass another pair's endpoint or continue beyond its matching endpoint; the drawing is unchanged.	assumed	0	FAIL	M01
+5404	Numberlink: Numberlink puzzle complete	Games: Numberlink	leaf	With full-board coverage every pair is connected and every cell covered; with endpoint-only coverage every pair is connected and uncovered cells are allowed. A partial drawing never counts as complete.	assumed	0	FAIL	M01
+5429	Games: Puzzle content	App: Games	Puzzles: Puzzle library	Puzzle games share private drafts, validation, playtests, stable published editions, ordered packs, personal attempts and pack progress, for every kind of person and without a connection where the work allows.	assumed	0	FAIL	M01
+5456	Puzzles: Puzzle library	Games: Puzzle content	leaf	The person discovers the chosen game's published puzzles and packs and reads their own private drafts. Anyone, a guest too, may create a puzzle or pack draft.	assumed	0	FAIL	M01
+5497	Puzzles: Private puzzle draft	Games: Puzzle content	leaf	A new puzzle belongs to its author and stays private. Saving keeps incomplete work, the title, description and difficulty, with or without a connection. Undo and redo restore draft edits until a different edit replaces the redo choice; reopening keeps the draft with fresh undo and redo choices. Different edits made from an earlier draft on two devices both remain as kept copies.	assumed	0	FAIL	M01
+5547	Puzzles: Draft needs correcting	Games: Puzzle content	leaf	Validation explains which required puzzle details are missing; the draft is kept as it was.	assumed	0	FAIL	M01
+5562	Puzzles: Playtesting a puzzle draft	Games: Puzzle content	leaf	Only the author plays the private draft, with the puzzle's own rules. Completing the playtest leaves ordinary progress unchanged.	assumed	0	FAIL	M01
+5583	Puzzles: Publication refused	Games: Puzzle content	leaf	A missing title or missing puzzle details refuse publication without losing the drawing.	assumed	0	FAIL	M01
+5598	Puzzles: Published puzzle edition	Games: Puzzle content	leaf	Other people discover and play the published edition. Draft edits do not change it until the author republishes; publishing the same saved draft again keeps one edition, and an earlier publication cannot replace a later one.	assumed	0	FAIL	M01
+5631	Puzzles: Withdrawn puzzle	Games: Puzzle content	leaf	Only the author withdraws a puzzle. It is no longer discovered and cannot enter a newly published pack, while saved attempts stay playable. Repeating an earlier publication cannot undo withdrawal; a new valid draft can be published.	assumed	0	FAIL	M01
+5653	Puzzles: Belongs to someone else	Games: Puzzle content	leaf	Another person's draft, pack or attempt stays theirs alone: the person is told it belongs to someone else and cannot change, choose a kept copy of, playtest, publish, withdraw or read it.	assumed	0	FAIL	M01
+5675	Puzzles: Puzzle not available	Games: Puzzle content	leaf	A private draft cannot be started as a public puzzle, and a puzzle never available on the device without a connection explains how to continue.	assumed	0	FAIL	M01
+5693	Puzzles: Playing a puzzle attempt	Games: Puzzle content	leaf	Starting a published puzzle creates the person's own attempt at its chosen edition. Accepted play is kept automatically and resumes at the same position after reopening the app, on another device and without a connection; undo and redo follow the game's history; restarting begins another attempt and keeps earlier attempts and completion. Later publication and withdrawal keep the attempt at its edition, and different continuations on two devices are both kept.	assumed	0	FAIL	M01
+5741	Puzzles: Pack progress	Games: Puzzle content	leaf	A pack reports each chosen puzzle edition's progress, counting a completed puzzle once. Continuing returns to the last active unfinished puzzle, and puzzles may be played in any order.	assumed	0	FAIL	M01
+5765	Puzzles: Pack complete	Games: Puzzle content	leaf	Completing every chosen edition completes the pack, so it offers no unfinished puzzle to continue; repeating a completed puzzle never increases its completion count.	assumed	0	FAIL	M01
+5785	Puzzles: Pack draft	Games: Puzzle content	leaf	A pack keeps an ordered collection of distinct puzzles of its game. Adding appends a published puzzle once; reordering or removing changes only the working pack; a new puzzle can be authored from the pack. Pack edits undo and redo, with or without a connection, and different orders saved on two devices both remain.	assumed	0	FAIL	M01
+5835	Puzzles: Pack change refused	Games: Puzzle content	leaf	A puzzle of another game cannot enter the pack; the pack is unchanged.	assumed	0	FAIL	M01
+5850	Puzzles: Pack publication refused	Games: Puzzle content	leaf	An empty pack, an unpublished puzzle or a withdrawn puzzle keeps the pack a private draft, with the explanation kept after reopening. Correcting the puzzle never publishes the refused pack on its own; the author publishes again.	assumed	0	FAIL	M01
+5871	Puzzles: Pack publication waiting	Games: Puzzle content	leaf	A private pack chosen for publication without a connection waits without losing its draft; publishing again or reopening keeps it waiting and private. When the connection returns it is published only if its chosen puzzles are still available.	assumed	0	FAIL	M01
+5898	Puzzles: Published pack	Games: Puzzle content	leaf	The pack is discovered with its ordered puzzles and keeps its chosen editions: revising or withdrawing a puzzle and reordering the working draft leave it unchanged until the author republishes. Publishing the same saved pack draft again keeps one edition.	assumed	0	FAIL	M01
+5930	Puzzles: Withdrawn pack	Games: Puzzle content	leaf	Only the author withdraws a pack. It is hidden without erasing a saved attempt, and repeating its publication cannot undo withdrawal.	assumed	0	FAIL	M01
+5945	Puzzles: Edition under earlier rules	Games: Puzzle content	leaf	An edition published before a rules change is not started under the changed rules. Republishing after the rules change makes an edition that can be started.	assumed	0	FAIL	M01
+5963	Puzzles: Attempt kept under earlier rules	Games: Puzzle content	leaf	A rules change during play stops the play and keeps the attempt; a saved attempt whose edition's rules changed is kept but not resumed.	assumed	0	FAIL	M01
+5980	Games: Word Tiles choices	App: Games	leaf	Word Tiles offers game sessions for two to four, an opponent for two, instructions, history, replay and one-move challenges, as every game does, each player seeing only their own rack.	assumed	0	FAIL	M01
+6021	Games: Hearts choices	App: Games	leaf	Hearts offers four players game sessions with people or bots, instructions, history and replay, and nobody is paired up for it. Each player passes three cards in secret, a stand-in plays for a player who is away, and players tied for the lowest score share the victory.	assumed	0	FAIL	M01
+6060	Games: Sokoban	App: Games	Sokoban: Sokoban choices	Sokoban offers its starter pack, published Sokoban puzzles and packs, and building a person’s own boards. The worker pushes every crate onto a goal, and a board is published only after its author completed a playtest of exactly that board.	assumed	0	FAIL	M01
+6083	Sokoban: Sokoban choices	Games: Sokoban	leaf	Sokoban offers its starter pack to everyone, a guest too and without a connection, published Sokoban puzzles and packs, and building a new board.	assumed	0	FAIL	M01
+6119	Sokoban: Playing a Sokoban puzzle	Games: Sokoban	leaf	The worker steps one square up, down, left or right onto empty floor or a goal and pushes the one crate in front of it one square. Every move counts one move and a push also one push. Undo returns to the position before the last move, redo makes it again until a new move replaces it, and restarting returns to the starting position. The attempt is kept, on another device too.	assumed	0	FAIL	M01
+6171	Sokoban: Move refused	Games: Sokoban	leaf	A blocked step or push, or undo before the first move, leaves the position, the moves and the pushes unchanged; a crate is never pulled.	assumed	0	FAIL	M01
+6189	Sokoban: Sokoban puzzle complete	Games: Sokoban	leaf	Every crate stands on a goal. The puzzle counts as completed once, however often its crates reach the goals, and undoing, redoing or restarting keeps the completion. Completing a starter or pack puzzle offers the first unfinished one in the pack's order; a completion made without a connection reaches the person's other device when it returns.	assumed	0	FAIL	M01
+6224	Sokoban: No unfinished starter puzzle	Games: Sokoban	leaf	Every starter puzzle is complete, so no unfinished puzzle is offered.	assumed	0	FAIL	M01
+6239	Sokoban: Sokoban draft	Games: Sokoban	Sokoban: Board needs correcting	The author builds a private Sokoban board of at most 20 columns and 20 rows by painting walls, floor, goals and outside squares and placing the worker and crates, with or without a connection. Board edits undo and redo until a new board edit replaces the redo choice, and the preview shows the board as built.	assumed	0	FAIL	M01
+6257	Sokoban: Board needs correcting	Sokoban: Sokoban draft	leaf	The builder lists what must be corrected: a missing worker, no crates, or different numbers of crates and goals. The board is kept as a draft and reopens as it was, with no undo or redo choices, and cannot be playtested yet.	assumed	0	FAIL	M01
+6289	Sokoban: Board has nothing to correct	Sokoban: Sokoban draft	leaf	The board has its worker, at least one crate and as many goals as crates, so it can be playtested. It is not proven until its author completes a playtest of exactly this board.	assumed	0	FAIL	M01
+6330	Sokoban: Playtest needs nothing to correct	Sokoban: Sokoban draft	leaf	Only a board with nothing to correct can be playtested; the builder lists what the board still needs.	assumed	0	FAIL	M01
+6347	Sokoban: Playtesting a Sokoban draft	Sokoban: Sokoban draft	leaf	The author plays the private draft with Sokoban’s rules, with or without a connection. Completing the playtest proves the board without counting as an ordinary completion; stopping before completion keeps the board unproven, and the playtest can be begun again. A rules change stops the playtest.	assumed	0	FAIL	M01
+6370	Sokoban: Playtest needed before publication	Sokoban: Sokoban draft	leaf	The author is told to complete a playtest of this board before publication, and nobody else can play it.	assumed	0	FAIL	M01
+6387	Sokoban: Proven board	Sokoban: Sokoban draft	leaf	The author completed a playtest of exactly this board under Sokoban’s current rules, so it can be published. Changing only the details keeps the proof; a board edit or a rules change takes it away.	assumed	0	FAIL	M01
+6425	Sokoban: Playtesting a proven board	Sokoban: Sokoban draft	leaf	Playtesting a proven board again keeps its proof.	assumed	0	FAIL	M01
+6448	Sokoban: Publication waits for a connection	Sokoban: Sokoban draft	leaf	The author is told publication waits for her connection; publishing again keeps it waiting, and nobody else can play the puzzle yet. When the connection returns the puzzle is published.	assumed	0	FAIL	M01
+6469	Sokoban: Published Sokoban puzzle	Sokoban: Sokoban draft	leaf	Everyone can play the published Sokoban puzzle. Editing the board afterwards keeps the published puzzle as it was until another completed playtest and publication. The puzzle can join an ordered pack.	assumed	0	FAIL	M01
+6503	Games: Quoridor choices	App: Games	leaf	Quoridor offers game sessions, finding players, instructions and game history. The host chooses the mode when setting up a game or a search.	assumed	0	FAIL	M01
+6542	Games: Light Cycles choices	App: Games	leaf	Light Cycles offers game sessions, finding players, instructions and game history. The host chooses the mode when setting up a game or a search.	assumed	0	FAIL	M01
+6587	App: Puzzles	App: Open	Puzzles: Opening puzzles	The current puzzle stays connected to moves, hints, review, results, limits and offline watching.	assumed	46	FAIL	M01 M02
+6644	Puzzles: Opening puzzles	App: Puzzles	leaf	A permitted start waits for the selected puzzle; unavailable starts explain why.	assumed	14	FAIL	M01
+6713	Puzzles: Solving	App: Puzzles	leaf	Only the host drives this puzzle and is rated for it; its assistant, sound and visible remaining allowance belong to this attempt.	assumed	17	FAIL	M01 M02
+6793	Puzzles: Piece selected	App: Puzzles	leaf	Legal destinations and the selected piece belong to the current board.	assumed	0	FAIL	M01 M02
+6859	Puzzles: Promotion choice	App: Puzzles	leaf	The solver chooses Queen, Rook, Bishop or Knight before the promotion move proceeds.	assumed	0	FAIL	M01 M02
+6922	Puzzles: Wrong move	App: Puzzles	leaf	A legal wrong move is explained and the attempt's first failed result remains recorded. Retrying allows further play without replacing that first result.	assumed	3	FAIL	M01
+6949	Puzzles: First hint	App: Puzzles	leaf	The first hint identifies the relevant piece on the current puzzle.	assumed	1	FAIL	M01
+6972	Puzzles: Second hint	App: Puzzles	leaf	The second hint shows a solution move without claiming an unassisted solve.	assumed	1	FAIL	M01
+6995	Puzzles: Reviewing	App: Puzzles	leaf	Review shows only positions already reached and guidance belongs to that position.	assumed	1	FAIL	M01
+7016	Puzzles: Solved	App: Puzzles	leaf	The attempt is solved and its result, rating and statistics reflect how it was solved.	assumed	5	FAIL	M01 M02
+7091	Puzzles: Skipped	App: Puzzles	leaf	The skipped attempt is recorded without awarding a solve.	assumed	0	FAIL	M01 M02
+7151	Puzzles: Solution shown	App: Puzzles	leaf	Showing the full solution records that outcome and permits review or practice.	assumed	0	FAIL	M01 M02
+7214	Puzzles: Reviewing the solution	App: Puzzles	leaf	Earlier reached solution positions remain a shown-solution result.	assumed	0	FAIL	M01 M02
+7271	Puzzles: Daily allowance reached	App: Puzzles	leaf	A guest who used twenty rated starts can finish an already started puzzle but cannot start another today.	assumed	1	FAIL	M01
+7299	Puzzles: No matching puzzle	App: Puzzles	leaf	The feed has no eligible puzzle and explains the missing choice.	assumed	0	FAIL	M01
+7320	Puzzles: Connection required	App: Puzzles	leaf	A puzzle that never reached the device needs a connection.	assumed	0	FAIL	M01
+7335	Puzzles: Solving offline	App: Puzzles	leaf	The saved unfinished puzzle can be played offline and its result remains attached to the attempt.	assumed	0	FAIL	M01 M02
+7386	Puzzles: Watching	App: Puzzles	leaf	The watcher sees the host’s current board and cannot play the host’s moves.	assumed	2	FAIL	M01 M02
+7452	Puzzles: Suggested move	App: Puzzles	leaf	A watcher’s suggestion is visible to the host without moving a piece; the host’s next move clears it.	assumed	0	FAIL	M01 M02
+7512	Puzzles: Watcher move refused	App: Puzzles	leaf	Only the solver controls this puzzle; the watched position remains intact.	assumed	0	FAIL	M01
+7527	Puzzles: Stale watched board	App: Puzzles	leaf	The offline watcher keeps the board last received from the host.	assumed	1	FAIL	M01 M02
+7591	App: Puzzle feed	App: Open	Puzzle Feed: Saved feed	Feed edits preview eligible choices; saving applies them and cancelling keeps the saved feed.	assumed	8	FAIL	M01 M02
+7611	Puzzle Feed: Saved feed	App: Puzzle feed	leaf	Saved feed choices select history, target, theme and auto-advance for the next puzzle.	assumed	2	FAIL	M01
+7639	Puzzle Feed: Editing the feed	App: Puzzle feed	leaf	Unsaved choices preview the target and matching pool without replacing the saved choices.	assumed	3	FAIL	M01 M02
+7672	Puzzle Feed: Target boundary	App: Puzzle feed	leaf	The rating offset stays from minus 400 to plus 400 and the custom target from 400 to 3000.	assumed	1	FAIL	M01 M02
+7693	Puzzle Feed: Feed permission required	App: Puzzle feed	leaf	The current permission decision explains why feed customization is unavailable.	assumed	0	FAIL	M01 M02
+7717	Puzzle Feed: Feed saved	App: Puzzle feed	leaf	The saved choices govern the next puzzle and survive returning to the app.	assumed	2	FAIL	M01 M02
+7741	Puzzle Feed: Feed saved offline	App: Puzzle feed	leaf	Offline choices stay on this device and reach the account when the connection returns.	assumed	0	FAIL	M01
+7766	App: Puzzle links	App: Open	Puzzle Links: Opening a puzzle link	A shared puzzle link opens that puzzle with the permitted rated or practice behavior.	assumed	4	FAIL	M01
+7781	Puzzle Links: Opening a puzzle link	App: Puzzle links	leaf	The link identifies one puzzle and the current allowance determines how it opens.	assumed	2	FAIL	M01
+7815	Puzzle Links: Rated linked puzzle	App: Puzzle links	leaf	This linked puzzle counts under the person’s rated allowance.	assumed	0	FAIL	M01
+7833	Puzzle Links: Practice linked puzzle	App: Puzzle links	leaf	This linked puzzle is practice and does not consume another rated start.	assumed	2	FAIL	M01
+7851	Puzzle Links: Sharing a puzzle link	App: Puzzle links	leaf	The shareable link identifies this puzzle rather than the next puzzle in a feed.	assumed	0	FAIL	M01
+7866	Puzzle Links: Linked puzzle allowance reached	App: Puzzle links	leaf	An unseen linked puzzle cannot start after the guest used twenty rated starts today.	assumed	0	FAIL	M01
+7884	Puzzle Links: Link needs connection	App: Puzzle links	leaf	The link cannot load an unseen puzzle while offline.	assumed	0	FAIL	M01
+7899	Puzzle Links: Puzzle link unavailable	App: Puzzle links	leaf	A removed puzzle cannot be revived through its old link.	assumed	0	FAIL	M01
+7921	App: Puzzle history	App: Open	Puzzle History: Puzzle results	Puzzle history and statistics show the person’s recorded attempts and skill without changing earlier outcomes.	assumed	7	FAIL	M01
+7942	Puzzle History: Puzzle results	App: Puzzle history	leaf	The person sees their own puzzle statistics, recorded outcomes and current rating.	assumed	4	FAIL	M01
+7974	Puzzle History: Reviewing an attempt	App: Puzzle history	leaf	A recorded attempt keeps its original result while its reached positions are reviewed.	assumed	3	FAIL	M01
+8000	Puzzle History: No attempts yet	App: Puzzle history	leaf	A new person has the documented starting rating and no invented attempts.	assumed	0	FAIL	M01
+8024	Puzzle History: Erased progress	App: Puzzle history	leaf	Deleted account progress cannot reappear after returning to the app.	assumed	0	FAIL	M01 M02
+8049	App: Multiplayer	App: Open	Multiplayer: Opening own multiplayer	A private multiplayer game joins opponent search, timed play, results and rematch into one continuous flow.	assumed	29	FAIL	M01
+8106	Multiplayer: Opening own multiplayer	App: Multiplayer	leaf	Opening observes the account's accepted search, current game or lasting result. These records belong to the account across devices and are not restarted by navigation.	assumed	6	FAIL	M01
+8155	Multiplayer: Choosing a time control	App: Multiplayer	leaf	Before finding players, the host can choose a mode and a clock from those the game offers.	assumed	0	FAIL	M01 M02
+8206	Multiplayer: Finding an opponent	App: Multiplayer	leaf	The person sees their wait and may cancel it while keeping the chosen time control. With nobody else looking for the same game, an available Synthetic User becomes the opponent within 30 seconds; with none available, the person keeps looking and is told so.	assumed	4	FAIL	M01 M02
+8245	Multiplayer: Multiplayer account required	App: Multiplayer	leaf	A guest past today's matched game allowance is invited to sign in to play more.	assumed	0	FAIL	M01 M02
+8284	Multiplayer: Multiplayer connection required	App: Multiplayer	leaf	Starting multiplayer search needs a connection.	assumed	0	FAIL	M01
+8328	Multiplayer: Search refused	App: Multiplayer	leaf	Another unfinished game or competing wait prevents starting this search.	assumed	0	FAIL	M01
+8372	Multiplayer: Playing multiplayer	App: Multiplayer	leaf	Both participants see the assigned colours, whose turn it is, and the agreed clocks. A Synthetic User opponent thinks between 2 and 20 seconds over each move, like a person.	assumed	8	FAIL	M01
+8459	Multiplayer: Move refused	App: Multiplayer	leaf	Illegal, wrong-turn and spectator moves leave the current game unchanged.	assumed	0	FAIL	M01
+8503	Multiplayer: Multiplayer promotion	App: Multiplayer	leaf	The participant chooses a permitted promotion piece before finishing the move.	assumed	0	FAIL	M01
+8547	Multiplayer: Draw offered	App: Multiplayer	leaf	The other participant may accept, decline or offer back to accept the draw. Their legal move declines it; its sender's legal move keeps it. Play and clocks continue.	assumed	3	FAIL	M01
+8609	Multiplayer: No draw offer	App: Multiplayer	leaf	Accepting or declining is refused because no draw offer is waiting; the game remains unfinished.	assumed	0	FAIL	M01
+8627	Multiplayer: Early resignation refused	App: Multiplayer	leaf	Before both participants have moved, resignation is refused and the person is told to abort instead. Their unfinished game remains intact.	assumed	0	FAIL	M01
+8651	Multiplayer: Abort refused	App: Multiplayer	leaf	Once the permitted opening has passed the game continues under its clocks.	assumed	0	FAIL	M01
+8695	Multiplayer: Offline multiplayer	App: Multiplayer	leaf	The last known board stays visible; reconnection shows the current game and elapsed clock.	assumed	1	FAIL	M01
+8723	Multiplayer: Finished multiplayer	App: Multiplayer	Multiplayer: Recorded result	The result and the rating change for its speed are recorded once; other speeds’ ratings stay intact and both people can review the game.	assumed	5	FAIL	M01
+8739	Multiplayer: Recorded result	Multiplayer: Finished multiplayer	leaf	The recorded winner or draw, result reason and move list remain visible on the participant's devices.	assumed	2	FAIL	M01
+8751	Multiplayer: Won result	Multiplayer: Finished multiplayer	leaf	The winner and result reason are shown, with the rating change for this game's speed applied once.	assumed	2	FAIL	M01
+8764	Multiplayer: Drawn result	Multiplayer: Finished multiplayer	leaf	Both people see the draw and its reason. Agreement, a drawn position or an expired clock against an opponent unable to checkmate completes the game as a draw.	assumed	1	FAIL	M01
+8797	Multiplayer: Reviewing multiplayer	App: Multiplayer	leaf	The finished game’s moves and result remain visible without restarting the game.	assumed	1	FAIL	M01
+8841	Multiplayer: Rematch offered	App: Multiplayer	leaf	The other participant can accept the offer, which starts a new game with swapped colours. A Synthetic User answers within 20 seconds and plays at most 3 games in a row against the same opponent.	assumed	1	FAIL	M01
+8873	Multiplayer: Rematch refused	App: Multiplayer	leaf	An aborted game, ended offer or competing game prevents the rematch for the stated reason.	assumed	0	FAIL	M01
+8917	Multiplayer: Aborted multiplayer	App: Multiplayer	leaf	The game was aborted and offers no rematch; another search remains available.	assumed	0	FAIL	M01
+8966	App: Game session	App: Open	Game Session: Opening current Game Session	A host configures people or bots, gets readiness for the current choices, then plays and reviews an unrated Game Session.	assumed	44	FAIL	M01
+9012	Game Session: Opening current Game Session	App: Game session	leaf	Opening observes the space's existing game, choices, moves and result. Navigation never creates a game or resets one already in progress.	assumed	6	FAIL	M01 M02
+9058	Game Session: No unfinished Game Session	App: Game session	leaf	The host sees the seats, chooses a mode when the game offers several, and can open any seat to invite a person or add a bot.	assumed	0	FAIL	M01
+9106	Game Session: Game Session connection required	App: Game session	leaf	Game Session changes need a connection and cannot be queued to happen later on their own.	assumed	0	FAIL	M01 M02
+9131	Game Session: Creator required	App: Game session	leaf	Only the space’s host may create this Game Session.	assumed	0	FAIL	M01
+9152	Game Session: Configuring	App: Game session	leaf	The creator chooses White, Black, people or bots and the clock; choices clear previous readiness.	assumed	8	FAIL	M01 M02
+9211	Game Session: Invitation pending	App: Game session	leaf	The invited person chooses whether to take the offered side.	assumed	1	FAIL	M01
+9262	Game Session: Invitation refused	App: Game session	leaf	Only the current invited person may accept a live invitation for its open side.	assumed	0	FAIL	M01
+9289	Game Session: Side choice refused	App: Game session	leaf	Side choices cannot duplicate a person or bypass the creator’s authority.	assumed	0	FAIL	M01
+9308	Game Session: Partly ready	App: Game session	leaf	Some participants agreed to the current choices; the remaining people must agree too.	assumed	4	FAIL	M01
+9362	Game Session: Ready to start	App: Game session	leaf	Both sides are filled and every person is ready for these choices.	assumed	4	FAIL	M01
+9394	Game Session: Start refused	App: Game session	leaf	Starting explains the missing people, readiness, authority or changed choices and keeps the game intact.	assumed	0	FAIL	M01
+9436	Game Session: Playing	App: Game session	leaf	The agreed Game Session is active from the standard position with White first; it is unrated and the current participant controls the same side on their connected devices.	assumed	9	FAIL	M01
+9535	Game Session: Away claim refused	App: Game session	leaf	Only a participant may claim a win after the opponent has stayed away for at least sixty seconds; an earlier claim keeps the game active.	assumed	1	FAIL	M01
+9559	Game Session: Move refused	App: Game session	leaf	A refused move does not advance the board, clock or turn.	assumed	0	FAIL	M01
+9601	Game Session: Choosing promotion	App: Game session	leaf	The participant chooses Queen, Rook, Bishop or Knight for the promotion.	assumed	0	FAIL	M01
+9643	Game Session: Draw offered	App: Game session	leaf	Only the other participant may accept or decline the live draw offer. Play and clocks continue; a legal move clears it and an illegal move preserves it.	assumed	3	FAIL	M01
+9700	Game Session: Draw unavailable	App: Game session	leaf	Draw agreement needs two people; an offer against a bot is refused and play continues.	assumed	0	FAIL	M01
+9717	Game Session: Waiting to offer again	App: Game session	leaf	The declined offer is gone. Its sender must make their next legal move before offering again; the other participant's move does not end that wait.	assumed	2	FAIL	M01
+9756	Game Session: Playing offline	App: Game session	leaf	The board preserves the last known game and prevents unauthorised offline moves.	assumed	0	FAIL	M01
+9810	Game Session: Replacement refused	App: Game session	leaf	The unfinished game must finish or be cancelled before another is created.	assumed	0	FAIL	M01 M02
+9832	Game Session: Finished	App: Game session	Game Session: Recorded result	The final result and move list remain visible without changing puzzle ratings; further moves or claims cannot replace the outcome.	assumed	5	FAIL	M01
+9870	Game Session: Recorded result	Game Session: Finished	leaf	The recorded winner or draw and its reason remain attached to this finished game.	assumed	4	FAIL	M01
+9883	Game Session: Won result	Game Session: Finished	leaf	The winner and reason are shown. Checkmate wins; time, resignation or an away claim can win only when that side has mating material.	assumed	0	FAIL	M01
+9897	Game Session: Drawn result	Game Session: Finished	leaf	The game ends as a draw by agreement or position, or when time, resignation or an away claim cannot award a possible mating win.	assumed	1	FAIL	M01
+9928	Game Session: Reviewing	App: Game session	leaf	The reached move list remains attached to the finished game on each device.	assumed	1	FAIL	M01
+9970	Game Session: Cancelled	App: Game session	leaf	Cancellation is recorded and cannot restart the cancelled game.	assumed	0	FAIL	M01
+10022	App: Stopped space	App: Open	leaf	The current space stopped; it cannot continue play.	assumed	1	FAIL	M01
+10040	App: Unknown address	App: Open	leaf	An unknown app address gives a clear way back.	assumed	0	FAIL	M01
+10060	App: Bug report	App: Open	Bug report: Draft	The person describes a bug, chooses its screenshots and sends it with debug info, or discards the draft; a bug report that cannot be sent yet is kept and sent later, and the team gets it once.	assumed	9	FAIL	M01
+10084	Bug report: Draft	App: Bug report	leaf	An open bug report starts with a screenshot, says it includes debug info, and keeps its description and screenshots as a draft until it is sent or discarded.	assumed	2	FAIL	M01 M02
+10134	Bug report: Ready to send	App: Bug report	leaf	The bug report has a description and the screenshots the person chose.	assumed	2	FAIL	M01
+10158	Bug report: Description needed	App: Bug report	leaf	The person is told to describe the bug before sending.	assumed	0	FAIL	M01
+10173	Bug report: Sending	App: Bug report	leaf	The bug report is on its way to the team with its debug info.	assumed	2	FAIL	M01
+10201	Bug report: Waiting to be sent	App: Bug report	leaf	The bug report is kept on the device and sent for the person once it can reach the team.	assumed	1	FAIL	M01 M02
+10220	Bug report: Sent	App: Bug report	leaf	The person is told the team has the bug report.	assumed	2	FAIL	M01
+10238	Bug report: Daily limit reached	App: Bug report	leaf	The daily bug report limit is reached; the bug report is kept on the device and reaches the team once the limit starts again.	assumed	0	FAIL	M01
+10258	App: Tools	App: Open	Tools: Tool home	The testing tool reaches test worlds, notebooks, release evidence and the framework example apps.	assumed	124	FAIL	M01 M02
+10275	Tools: Tool home	App: Tools	leaf	The team can choose a test world, evidence or an independent framework example.	assumed	37	FAIL	M01 M02
+10323	Tools: Inspection scope	App: Tools	Inspectors: Contract inventory	Device and component inspection surfaces are visible in the product map, including where their complete observable contract still needs definition.		2	FAIL	M01 M02
+10340	Inspectors: Contract inventory	Tools: Inspection scope	leaf	The device inspection surfaces are part of the inventory. Choose one to see its purpose, address and missing contract rather than silently omitting it from the map.		1	FAIL	M01 M02
+10369	Inspectors: Sync inspection	Tools: Inspection scope	leaf	Connection status shows whether the app is connected, what still works offline and where to check changes waiting to be shared.		1	FAIL	M01
+10394	Inspectors: Client configuration	Tools: Inspection scope	leaf	The read-only client configuration surface is at /more/client-config. Connected services have contracts; the inspection screen's loading, missing configuration and failure outcomes still need a complete contract.		0	FAIL	M01 M02
+10411	Inspectors: Performance inspection	Tools: Inspection scope	leaf	The device performance surface is at /more/performance. Its live monitor and metric meanings are present in the implementation but have no complete observable product contract yet.		0	FAIL	M01 M02
+10427	Inspectors: Individual device	Tools: Inspection scope	leaf	An individual account device has address /more/account/device/:deviceId. The owned device list is specified; this detail screen's separate choices and outcomes still need a complete contract.		0	FAIL	M01 M02
+10446	Inspectors: Client event placeholder	Tools: Inspection scope	leaf	The /client/events surface is currently a placeholder pointing towards the testing tool. Investigation trails are separately specified; this placeholder has no completed event-inspection workflow to simulate.		0	FAIL	M01 M02
+10470	Tools: Test worlds	App: Tools	Test Worlds: Selected device	The team selects independent devices and saves or restores compatible checkpoints.	assumed	10	FAIL	M01
+10486	Test Worlds: Selected device	Tools: Test worlds	leaf	The selected person’s app is shown while other devices keep their own places.	assumed	3	FAIL	M01
+10510	Test Worlds: Checkpoints	Tools: Test worlds	leaf	Saved checkpoints identify the test worlds they can restore.	assumed	5	FAIL	M01
+10542	Test Worlds: Restored world	Tools: Test worlds	leaf	The compatible checkpoint restored the saved people and their apps.	assumed	1	FAIL	M01
+10559	Test Worlds: Incompatible checkpoint	Tools: Test worlds	leaf	This version of the app cannot restore the selected checkpoint.	assumed	1	FAIL	M01
+10577	Test Worlds: Confirming checkpoint deletion	Tools: Test worlds	leaf	Removing selected checkpoints requires confirmation.	assumed	0	FAIL	M01
+10605	Tools: Data notebook	App: Tools	Notebook: Notebook	Each selected device keeps its notebook questions and their answers.	assumed	10	FAIL	M01
+10620	Notebook: Notebook	Tools: Data notebook	leaf	The selected device’s saved questions remain separate from another device’s notebook.	assumed	3	FAIL	M01
+10657	Notebook: Copied question	Tools: Data notebook	leaf	The separate copy sits immediately after its original and waits to be answered.	assumed	1	FAIL	M01
+10677	Notebook: Last question retained	Tools: Data notebook	leaf	A notebook keeps at least one question, so its final question cannot be removed.	assumed	0	FAIL	M01
+10694	Notebook: Answering a question	Tools: Data notebook	leaf	The selected notebook question is being answered.	assumed	3	FAIL	M01
+10714	Notebook: Answer available	Tools: Data notebook	leaf	The answer belongs to its question on this device’s notebook.	assumed	2	FAIL	M01
+10731	Notebook: Answer failed	Tools: Data notebook	leaf	The failed answer explains why without losing the supplied question.	assumed	1	FAIL	M01
+10755	Tools: Release check	App: Tools	Release: Release evidence	Release decisions require a current automated pass for every obligation of the same edition.	assumed	9	FAIL	M01
+10770	Release: Release evidence	Tools: Release check	leaf	The edition’s obligations and their evidence are available to inspect.	assumed	3	FAIL	M01
+10787	Release: Checking release	Tools: Release check	leaf	The release check evaluates current automated evidence for this edition.	assumed	3	FAIL	M01
+10811	Release: Release permitted	Tools: Release check	leaf	The passing verdict identifies the edition approved by complete current automated evidence.	assumed	2	FAIL	M01
+10828	Release: Release refused	Tools: Release check	leaf	Release is refused for the failed or unproven obligation; no manual sign-off replaces evidence.	assumed	1	FAIL	M01
+10852	Tools: Environment	App: Tools	Environment: Declared environment	The team keeps each declared environment reachable, isolated, observable and recoverable without exposing personal data.	assumed	4	FAIL	M01
+10880	Environment: Declared environment	Tools: Environment	leaf	The environment’s declared resources, connected services and protected data are inspectable by the team.	assumed	3	FAIL	M01
+10915	Environment: Rebuilt environment	Tools: Environment	leaf	A rebuilt environment keeps its declared behavior and protected data.	assumed	0	FAIL	M01
+10939	Environment: Investigation trail	Tools: Environment	leaf	Permitted investigation records explain the person’s trouble and obey privacy and retention.	assumed	1	FAIL	M01
+10967	Environment: Private material refused	Tools: Environment	leaf	Unauthorised investigation material remains unavailable.	assumed	0	FAIL	M01
+10991	Environment: Reachability outcome	Tools: Environment	leaf	The app’s measured reach and answers belong to the checked environment.	assumed	0	FAIL	M01
+11017	Environment: Connected services	Tools: Environment	leaf	The environment’s declared service choices and their visible failures can be inspected.	assumed	0	FAIL	M01
+11041	Environment: Stored file	Tools: Environment	leaf	Only the permitted person can obtain the stored file and unavailable files are explained.	assumed	0	FAIL	M01
+11063	Tools: Notes example	App: Tools	Notes: Notes	The framework example keeps owned and shared notes across offline work, conflicts, deletion and refused edits.	assumed	8	FAIL	M01
+11092	Notes: Notes	Tools: Notes example	leaf	The person sees notes within their own or permitted shared scope.	assumed	2	FAIL	M01 M02
+11125	Notes: Saved note	Tools: Notes example	leaf	The latest allowed note is visible across the person’s permitted devices.	assumed	2	FAIL	M01 M02
+11169	Notes: Offline note	Tools: Notes example	leaf	The person sees their allowed offline writing without waiting for another device.	assumed	2	FAIL	M01
+11204	Notes: Removed note	Tools: Notes example	leaf	Removed notes do not reappear through late changes, another device or an app update.	assumed	2	FAIL	M01
+11238	Notes: Edit refused	Tools: Notes example	leaf	The refusal explains why the attempted edit cannot become shared truth.	assumed	0	FAIL	M01
+11269	Notes: Connection required	Tools: Notes example	leaf	This action needs a connection; ordinary permitted offline writing remains available.	assumed	0	FAIL	M01
+11300	Notes: Scope ended	Tools: Notes example	leaf	Leaving or losing shared membership prevents later shared notes being seen.	assumed	0	FAIL	M01
+11324	Tools: Room example	App: Tools	Room: Unowned room	The framework example joins room ownership, presence, a shared tally and a timed match.	assumed	8	FAIL	M01
+11343	Room: Unowned room	Tools: Room example	leaf	The example room has no owner yet.	assumed	2	FAIL	M01
+11364	Room: Owned room	Tools: Room example	leaf	The owner and permitted people see presence and the shared tally.	assumed	4	FAIL	M01
+11412	Room: Ownership refused	Tools: Room example	leaf	Only the current owner may turn another person away; nobody may claim an already owned room or turn the owner away.	assumed	0	FAIL	M01
+11431	Room: Offline tally	Tools: Room example	leaf	The maker sees their offline tally change at once and the acknowledged change counts once after returning.	assumed	0	FAIL	M01
+11452	Room: Turned away	Tools: Room example	leaf	The owner turned this person away; their changes cannot alter the tally or match.	assumed	0	FAIL	M01
+11476	Room: Timed match	Tools: Room example	leaf	The example match has started and its current turn and clock are visible.	assumed	1	FAIL	M01
+11505	Room: Match over	Tools: Room example	leaf	Both people see the lasting winner without restarting the completed match.	assumed	1	FAIL	M01
+11533	Tools: Matchmaking example	App: Tools	Matchmaking: Not waiting	A person maintains one wait, compatible rating ranges and a durable complete-group outcome.	assumed	8	FAIL	M01
+11558	Matchmaking: Not waiting	Tools: Matchmaking example	leaf	No matchmaking wait is active for this person.	assumed	2	FAIL	M01
+11589	Matchmaking: Waiting	Tools: Matchmaking example	leaf	The current wait has the chosen search identity and compatible rating range; a second request cannot replace it.	assumed	4	FAIL	M01
+11652	Matchmaking: Last known wait	Tools: Matchmaking example	leaf	Losing connection keeps the device’s last known wait and does not stop the accepted wait.	assumed	0	FAIL	M01
+11677	Matchmaking: Wait refused	Tools: Matchmaking example	leaf	A missing permission, connection or competing game prevents this wait.	assumed	0	FAIL	M01
+11697	Matchmaking: Range refused	Tools: Matchmaking example	leaf	An invalid range leaves the current wait unchanged.	assumed	0	FAIL	M01
+11724	Matchmaking: Complete match	Tools: Matchmaking example	leaf	Every required participant has the same lasting complete match; no partial group is claimed.	assumed	2	FAIL	M01
+11758	Tools: Chessboard example	App: Tools	Chess Board: Settled board	Board controls support selecting, dragging, keyboard play, promotion, marks, sounds and independent boards.	assumed	14	FAIL	M01
+11786	Chess Board: Settled board	Tools: Chessboard example	leaf	The position, facing and legal controls belong to this board alone.	assumed	6	FAIL	M01
+11840	Chess Board: Selected piece	Tools: Chessboard example	leaf	Selection shows permitted destinations and move feedback for this board.	assumed	2	FAIL	M01
+11868	Chess Board: Held piece	Tools: Chessboard example	leaf	A held piece follows the pointer while keeping its starting position until a legal move.	assumed	1	FAIL	M01
+11893	Chess Board: Keyboard destination	Tools: Chessboard example	leaf	Keyboard focus and destinations provide the same permitted moves as pointer play.	assumed	0	FAIL	M01
+11925	Chess Board: Moving pieces	Tools: Chessboard example	leaf	Motion shows the accepted move; the confirmed position stays authoritative.	assumed	2	FAIL	M01 M02
+11951	Chess Board: Promotion piece	Tools: Chessboard example	leaf	Queen, Rook, Bishop and Knight are offered for the side making the promotion.	assumed	1	FAIL	M01
+11983	Chess Board: Drawing a mark	Tools: Chessboard example	leaf	The person draws a personal arrow or square without playing a move.	assumed	1	FAIL	M01
+12007	Chess Board: Personal marks	Tools: Chessboard example	leaf	Personal marks belong to this board and do not change the game or another board.	assumed	1	FAIL	M01
+12034	Chess Board: Premove queued	Tools: Chessboard example	leaf	An allowed planned move waits for the person’s turn and is discarded if it becomes illegal.	assumed	0	FAIL	M01
+12063	Chess Board: Watching board	Tools: Chessboard example	leaf	The spectator sees the authoritative position with move controls unavailable.	assumed	0	FAIL	M01
+12096	Chess Board: Hidden board	Tools: Chessboard example	leaf	Hiding cancels unfinished gestures without inventing a move.	assumed	0	FAIL	M01
+12126	Chess Board: Closed board	Tools: Chessboard example	leaf	Closing cancels this board’s gestures and leaves another board intact.	assumed	0	FAIL	M01
+12163	Tools: Database maintenance	App: Tools	Database Maintenance: Maintenance evidence	The maintenance contract tracks planned, interrupted and retired work without creating a player-facing feature.	assumed	14	FAIL	M01
+12183	Database Maintenance: Maintenance evidence	Tools: Database maintenance	leaf	The team can inspect ownership and the budget for automatic maintenance.	assumed	4	FAIL	M01 M02
+12213	Database Maintenance: Planned maintenance	Tools: Database maintenance	leaf	Planned work has the required ownership and budget.	assumed	3	FAIL	M01
+12234	Database Maintenance: Running maintenance	Tools: Database maintenance	leaf	Maintenance is in progress and its interruption does not silently claim completion.	assumed	3	FAIL	M01
+12257	Database Maintenance: Interrupted maintenance	Tools: Database maintenance	leaf	Incomplete, invalid and completed work are distinguished when maintenance resumes.	assumed	1	FAIL	M01
+12276	Database Maintenance: Completed maintenance	Tools: Database maintenance	leaf	Completed maintenance is accounted for before further work is planned.	assumed	2	FAIL	M01
+12298	Database Maintenance: Deferred maintenance	Tools: Database maintenance	leaf	Deferred work does not bypass ownership or the declared budget.	assumed	0	FAIL	M01
+12320	Database Maintenance: Failed maintenance	Tools: Database maintenance	leaf	Failed work is recorded as failed rather than complete.	assumed	0	FAIL	M01
+12342	Database Maintenance: Retiring maintenance	Tools: Database maintenance	leaf	Only owned unused indexes may retire; active or unowned work is preserved.	assumed	1	FAIL	M01
+12370	App: Opening without connection	App: Open	Connection: Fresh device offline	Opening offline distinguishes a device with saved app data from a fresh device, and recovery preserves the person’s place.	assumed	4	FAIL	M01
+12390	Connection: Fresh device offline	App: Opening without connection	leaf	A fresh device needs a connection for its first web visit.	assumed	1	FAIL	M01
+12408	Connection: Saved app offline	App: Opening without connection	leaf	The installed app opens Spaces, bot games and starter packs from this device. A connection adds shared play and sync without interrupting a turn.	assumed	1	FAIL	M01
+12434	Connection: Device data unusable	App: Opening without connection	leaf	A device whose saved app data cannot be used still opens the app onto the tabs.	assumed	0	FAIL	M01
+12452	Connection: Update available	App: Opening without connection	leaf	An app update can be applied without silently losing the person’s saved work.	assumed	1	FAIL	M01
+12478	Connection: Upgrade required	App: Opening without connection	leaf	The old app must update before continuing; its local data is not erased.	assumed	1	FAIL	M01
+12541	App: App closed	This device	leaf	Closing the app preserves saved account data and device preferences.	assumed	1	FAIL	M01
+12559	Administration	This device	Administration: Checking access	The team opens the administration pages inside the app.	assumed	0	FAIL	M01
+12570	Administration: Checking access	Administration	leaf	Sign in with an account marked as an administrator to reach the dashboard.	assumed	0	FAIL	M01
+12588	Administration: Permission required	Administration	leaf	This account cannot use administration. The person can sign in with another account.	assumed	0	FAIL	M01
+12603	Administration: Dashboard	Administration	leaf	The team can open the User Observatory, manage Synthetic Users and load chess puzzles.	assumed	0	FAIL	M01
+12621	Tools: User Observatory	Administration	Observatory: User Observatory	An authorized person sees who is online now, watches someone live and looks after the Synthetic Population from its panel.	assumed	0	FAIL	M01
+12643	Observatory: User Observatory	Tools: User Observatory	leaf	An authorized person sees whoever is online now, each with its activity and whether it is a person or a Synthetic User, and may show only people or only Synthetic Users. Only a Synthetic User is offered a control panel.	assumed	0	FAIL	M01
+12676	Observatory: Watching live	Tools: User Observatory	leaf	The authorized person sees the watched person's place in the app, or a Synthetic User's ongoing game as it sees it, and follows them around the app, never seeing a person's private details.	assumed	0	FAIL	M01
+12701	Observatory: Permission required	Tools: User Observatory	leaf	A person without permission is told that permission is required and sees nobody online now, no one live and no Synthetic User activity.	assumed	0	FAIL	M01
+12718	Observatory: Synthetic Population panel	Tools: User Observatory	leaf	An authorized person sees the desired synthetic population and each Synthetic User's activity. Synthetic Users keep a daily rhythm within the desired synthetic population, each with a persona of its own, and with no person looking they play each other to a multiplayer result.	assumed	0	FAIL	M01
+12767	Observatory: Synthetic User	Tools: User Observatory	leaf	One Synthetic User's persona, kept for good: its username, skill level and favorite games, with its current activity.	assumed	0	FAIL	M01
+12797	Observatory: Desired synthetic population	Tools: User Observatory	leaf	An authorized person changes the desired synthetic population; a person with observation permission is told that permission is required and the number stays as it was.	assumed	0	FAIL	M01
+12825	Observatory: Control panel	Tools: User Observatory	leaf	An authorized person pauses, resumes or restarts one Synthetic User or every one at once. A paused Synthetic User finishes its ongoing game and starts no new activity; a restarted one keeps its account, persona and ongoing game. A person with observation permission is told that permission is required.	assumed	0	FAIL	M01
+12849	App: Adding puzzles	Administration	Puzzle loading: Checking access	The team chooses a game that offers a puzzle file, provides that game's first complete shared puzzle file and uses it to add puzzles to one environment. All file and addition states remain distinct.	assumed	0	FAIL	M01
+12872	Puzzle loading: Checking access	App: Adding puzzles	leaf	The person waits for the permission decision before seeing the shared file or making changes.	assumed	0	FAIL	M01
+12893	Puzzle loading: Team access	App: Adding puzzles	parallel	The shared-file choice, current addition, stop confirmation and connection are independent visible parts of the same flow.	assumed	0	FAIL	M01
+12913	Puzzle loading: Shared file	Puzzle loading: Team access	Lichess file: Checking	The same complete Lichess file supplies every environment. Choosing, saving and checking are independent of an environment addition.	assumed	0	FAIL	M01
+12926	Lichess file: Checking	Puzzle loading: Shared file	leaf	The team sees checking in progress and keeps any complete file already seen. An unanswered or failed check never means the file is missing.	assumed	0	FAIL	M01
+12953	Lichess file: Missing	Puzzle loading: Shared file	leaf	The team is asked to choose the first Lichess file. Saving and adding puzzles are unavailable until a file is chosen and saved.	assumed	0	FAIL	M01
+12974	Lichess file: Chosen	Puzzle loading: Shared file	leaf	The chosen file can be saved by the connected team. Choosing alone adds no puzzles.	assumed	0	FAIL	M01
+12998	Lichess file: Saving	Puzzle loading: Shared file	leaf	Saving progress is visible. Another file cannot be chosen or saved, and unfinished material cannot supply another environment.	assumed	0	FAIL	M01
+13028	Lichess file: Confirm stopping save	Puzzle loading: Shared file	leaf	Saving continues until the team confirms stopping. Cancelling or dismissing keeps the same save running.	assumed	0	FAIL	M01
+13055	Lichess file: Save failed	Puzzle loading: Shared file	leaf	The team sees why saving failed and may try the chosen file again, choose a different file, or check whether another environment has saved one.	assumed	0	FAIL	M01
+13079	Lichess file: Save stopped	Puzzle loading: Shared file	leaf	An unfinished save is not shared. A later save can use the chosen file again.	assumed	0	FAIL	M01
+13103	Lichess file: Saved	Puzzle loading: Shared file	leaf	The complete shared file is offered for adding puzzles in this environment. Another file is not requested. Saving the file does not start adding puzzles.	assumed	0	FAIL	M01
+13124	Lichess file: Check failed	Puzzle loading: Shared file	leaf	The team sees that checking failed and can check again. A previously seen saved file is retained; an unknown file is never assumed missing.	assumed	0	FAIL	M01
+13145	Lichess file: Needs connection	Puzzle loading: Shared file	leaf	Without a first answer, the team is told checking needs a connection. No new file is requested on that assumption.	assumed	0	FAIL	M01
+13171	Puzzle loading: Current result	Puzzle loading: Team access	Puzzle loading result: Checking	Every environment owns its own addition and puzzle pool. Returning or coming online shows its current result.	assumed	0	FAIL	M01
+13185	Puzzle loading result: Checking	Puzzle loading: Current result	leaf	The team waits for the current addition result before starting another.	assumed	0	FAIL	M01
+13216	Puzzle loading result: Ready	Puzzle loading: Current result	leaf	The team can start from the complete saved file with permission and a connection.	assumed	0	FAIL	M01
+13235	Puzzle loading result: Adding	Puzzle loading: Current result	leaf	Accepted, updated, broken and duplicate puzzle counts explain progress. Only one addition runs in this environment; leaving does not stop it.	assumed	0	FAIL	M01
+13260	Puzzle loading result: Finished	Puzzle loading: Current result	leaf	Final counts and the saved source remain available. Existing puzzles and player progress remain. Reusing the source updates earlier puzzles.	assumed	0	FAIL	M01
+13279	Puzzle loading result: Failed	Puzzle loading: Current result	leaf	The reason and completed progress remain visible. Earlier puzzles, player progress and the shared file are kept; the team can start again.	assumed	0	FAIL	M01
+13298	Puzzle loading result: Stopped	Puzzle loading: Current result	leaf	Accepted puzzles and completed progress remain. No later work from this addition may change the pool; the shared file is kept.	assumed	0	FAIL	M01
+13328	Puzzle loading: Stop choice	Puzzle loading: Team access	Puzzle loading stop: Idle	The stop choice can overlap with progress or completion; it never rewrites an already finished result.	assumed	0	FAIL	M01
+13340	Puzzle loading stop: Idle	Puzzle loading: Stop choice	leaf	Only the connected team following an ongoing addition is offered stopping.	assumed	0	FAIL	M01
+13357	Puzzle loading stop: Confirming	Puzzle loading: Stop choice	leaf	The team must confirm stopping. Cancelling or dismissing leaves the addition running.	assumed	0	FAIL	M01
+13377	Puzzle loading stop: Stopping	Puzzle loading: Stop choice	leaf	The team sees stopping in progress and cannot submit the same choice again.	assumed	0	FAIL	M01
+13397	Puzzle loading stop: Failed	Puzzle loading: Stop choice	leaf	The stop failure is explained and can be tried again. The current addition result remains honest.	assumed	0	FAIL	M01
+13417	Puzzle loading stop: Succeeded	Puzzle loading: Stop choice	leaf	The team sees the result of the stop, keeping accepted puzzles. A finished addition stays finished even if confirmation came later.	assumed	0	FAIL	M01
+13437	Puzzle loading: Connection	Puzzle loading: Team access	Puzzle loading connection: Online	Offline the last known file and addition remain visible; saving, starting and confirming a stop need a connection.	assumed	0	FAIL	M01
+13450	Puzzle loading connection: Online	Puzzle loading: Connection	leaf	The connected team can check, save, add puzzles and confirm stopping when the corresponding choice is available.	assumed	0	FAIL	M01
+13468	Puzzle loading connection: Offline	Puzzle loading: Connection	leaf	The last result is retained. Trying to save, start or stop explains that a connection is needed and cannot silently start work later.	assumed	0	FAIL	M01
+13500	Puzzle loading: Access refused	App: Adding puzzles	leaf	A person without an account or outside the team sees the permission reason and no file or save choices.	assumed	0	FAIL	M01

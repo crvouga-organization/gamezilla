@@ -206,6 +206,8 @@ function registerLayerTest(input: {
             id,
             layer: 'implementation',
             status: 'pass',
+            cases: result.cases,
+            outputs: result.outputs,
             detail: `${String(checked)} cases`,
           }
         : {

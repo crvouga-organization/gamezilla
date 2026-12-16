@@ -72,7 +72,7 @@ When(
 );
 
 Then(
-  '{actor} cannot assign a bot to the {gameSide}',
+  '{actor} cannot assign a bot to the second side',
   async (w, actor: string) =>
     toldOf(w, actor, 'choose Play Bots to play against a bot')
 );

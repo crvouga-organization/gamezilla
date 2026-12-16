@@ -4,8 +4,11 @@ import { expect } from 'bun:test';
 import { resolve4, resolve6 } from 'node:dns/promises';
 import { connect } from 'node:tls';
 import { envHostnames } from '@libs/infra-shared-ts/env-file';
+import { openSignInOptions } from '@libs/runtime-harness-ts/anonymous-gestures';
+import { expectVisible } from '@libs/runtime-harness-ts/journey-gestures';
 import { waitForHttp } from '@libs/secrets-server-ts/wait-for-http';
 import { googleRedirectUri } from '@libs/secrets-shared-ts/google-oauth-client';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import { Then, WARMUP_MS, When } from './define';
 
@@ -106,7 +109,7 @@ Then(
     for (const host of envHostnames(w.deployed())) {
       const daysLeft =
         ((await certificateValidTo(host)) - wallClock.now()) / DAY_MS;
-      if (daysLeft <= minDays) {
+      if (daysLeft < minDays) {
         expiring.push(`${host}: ${daysLeft.toFixed(1)} days left`);
       }
     }
@@ -114,46 +117,76 @@ Then(
   }
 );
 
-Then('the app answers people', async (w) => {
-  const result = await waitForHttp(`${w.origins.api}/api/health`, {
-    label: 'API /api/health',
-    maxWaitMs: WARMUP_MS,
-  });
-  expect(result.status).toBe(200);
-});
+Then(
+  'the running app answers the team’s health check successfully',
+  async (w) => {
+    const result = await waitForHttp(`${w.origins.api}/api/health`, {
+      label: 'API /api/health',
+      maxWaitMs: WARMUP_MS,
+    });
+    expect(result.status).toBe(200);
+    expect(JSON.parse(result.body ?? '{}')).toMatchObject({ status: 'ok' });
+  }
+);
 
-Then('everything the app needs to answer people is ready', async (w) => {
-  const result = await waitForHttp(`${w.origins.api}/api/health/ready`, {
-    label: 'API /api/health/ready',
-    maxWaitMs: WARMUP_MS,
-  });
-  const body = readinessBody(result.body);
-  expect(failingChecks(body), 'failing readiness checks').toEqual([]);
-  expect(result.status).toBe(200);
-  expect(body.status).toBe('pass');
-});
+Then(
+  'the app reports ready and confirms it can read from the store of saved records',
+  async (w) => {
+    const result = await waitForHttp(`${w.origins.api}/api/health/ready`, {
+      label: 'API /api/health/ready',
+      maxWaitMs: WARMUP_MS,
+    });
+    const body = readinessBody(result.body);
+    expect(body.checks['postgres:responseTime']?.length ?? 0).toBeGreaterThan(
+      0
+    );
+    for (const checks of Object.values(body.checks))
+      expect(checks.length).toBeGreaterThan(0);
+    expect(failingChecks(body), 'failing readiness checks').toEqual([]);
+    expect(result.status).toBe(200);
+    expect(body.status).toBe('pass');
+  }
+);
 
-When('a person on the web finishes signing in', async (w) => {
-  const res = await w.http.fetch(`${w.origins.api}/api/auth/session`, {
-    method: 'POST',
-    headers: { origin: w.origins.web, 'content-type': 'application/json' },
-    body: JSON.stringify({ code: `health-${w.env.env}` }),
-  });
-  await res.body?.cancel();
-  w.memo.set(SIGN_IN_ANSWER, res);
-});
+When(
+  'a person returns to the web app with a sign-in code that was never issued',
+  async (w) => {
+    const res = await w.http.fetch(`${w.origins.api}/api/auth/session`, {
+      method: 'POST',
+      headers: { origin: w.origins.web, 'content-type': 'application/json' },
+      body: JSON.stringify({ code: `health-${w.env.env}` }),
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: 'invalid_code' });
+    w.memo.set(SIGN_IN_ANSWER, res);
+  }
+);
 
-Then('the app on the web knows whether they are signed in', (w) => {
-  const res = w.memo.get(SIGN_IN_ANSWER);
-  if (!(res instanceof Response))
-    throw new Error('the sign-in exchange was not recorded');
-  expect(res.status, 'the API did not answer the exchange').toBeLessThan(500);
-  expect(res.headers.get('access-control-allow-origin')).toBe(w.origins.web);
-  expect(res.headers.get('access-control-allow-credentials')).toBe('true');
-  expect(res.headers.get('access-control-expose-headers') ?? '').toContain(
-    'set-auth-token'
-  );
-});
+Then(
+  'the web app receives a refusal for the invalid code and offers sign-in again',
+  async (w) => {
+    const res = w.memo.get(SIGN_IN_ANSWER);
+    if (!(res instanceof Response))
+      throw new Error('the sign-in exchange was not recorded');
+    expect(res.status).toBe(400);
+    await w.journey.open('anonymous');
+    const callback = new URL('/sso-callback', w.origins.web);
+    callback.searchParams.set('code', 'health-' + w.env.env);
+    await w.journey.openLink(callback.href);
+    await w.journey.act(
+      'sign-in remains available after refusal',
+      async (ui) => {
+        await openSignInOptions(ui);
+        await expectVisible(ui, Handles.authMethodGoogle);
+      }
+    );
+    expect(res.headers.get('access-control-allow-origin')).toBe(w.origins.web);
+    expect(res.headers.get('access-control-allow-credentials')).toBe('true');
+    expect(res.headers.get('access-control-expose-headers') ?? '').toContain(
+      'set-auth-token'
+    );
+  }
+);
 
 Then(
   'starting a Google sign-in hands the person to Google with the way back to the app',

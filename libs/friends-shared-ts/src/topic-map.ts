@@ -2,6 +2,7 @@ import type { ForeignTopicMap } from '@libs/sub-shared-ts/manifest';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type {
+  CompanionFanoutRows,
   TopicMap,
   TopicMapCtx,
 } from '@pkgs/sync-engine-shared-ts/topic-map';
@@ -70,6 +71,64 @@ export const FRIENDS_FOREIGN_TOPICS = {
   },
 } satisfies ForeignTopicMap;
 
+function liveFriendshipPairs(rows: readonly QueryRow[]): FriendshipPair[] {
+  const pairs: FriendshipPair[] = [];
+  for (const row of rows) {
+    if (row['deleted_at'] != null) continue;
+    const low = row['user_low'];
+    const high = row['user_high'];
+    if (typeof low !== 'string' || typeof high !== 'string') continue;
+    if (low.length === 0 || high.length === 0 || low === high) continue;
+    pairs.push({ user_low: low, user_high: high });
+  }
+  return pairs;
+}
+
+function attachPeerProfile(
+  out: Map<string, { profile: QueryRow[] }>,
+  recipientId: string,
+  peer: QueryRow | undefined
+): void {
+  if (peer === undefined) return;
+  const topic = `user:${recipientId}`;
+  const existing = out.get(topic);
+  if (existing === undefined) {
+    out.set(topic, { profile: [peer] });
+    return;
+  }
+  if (!existing.profile.some((row) => row['id'] === peer['id'])) {
+    existing.profile.push(peer);
+  }
+}
+
+async function friendshipPeerProfiles(args: {
+  readonly rows: readonly QueryRow[];
+  readonly db: MutationDb;
+}): Promise<CompanionFanoutRows> {
+  const pairs = liveFriendshipPairs(args.rows);
+  if (pairs.length === 0) return new Map();
+  const ids: readonly string[] = [
+    ...new Set(pairs.flatMap((p) => [p.user_low, p.user_high])),
+  ];
+  const profiles = await args.db.query(sql<QueryRow>`
+    SELECT id, created_at, username, username_norm, avatar_config,
+      username_changed_at, account_kind, deleted_at
+    FROM profile
+    WHERE id IN (${join(ids)})
+  `);
+  const byId = new Map<string, QueryRow>();
+  for (const row of profiles) {
+    const id = row['id'];
+    if (typeof id === 'string' && id.length > 0) byId.set(id, row);
+  }
+  const out = new Map<string, { profile: QueryRow[] }>();
+  for (const pair of pairs) {
+    attachPeerProfile(out, pair.user_low, byId.get(pair.user_high));
+    attachPeerProfile(out, pair.user_high, byId.get(pair.user_low));
+  }
+  return out;
+}
+
 export const FRIENDS_TOPIC_MAP = {
   friends_friendships: {
     topics(row) {
@@ -77,6 +136,9 @@ export const FRIENDS_TOPIC_MAP = {
         `user:${String(row['user_low'])}`,
         `user:${String(row['user_high'])}`,
       ];
+    },
+    rowImage: {
+      companionRows: friendshipPeerProfiles,
     },
   },
   friends_requests: {

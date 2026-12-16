@@ -136,6 +136,12 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await arena.press('ArrowRight');
     await expect(preview).toBeVisible();
     await arena.press('ArrowRight');
+    await expect(preview).toBeVisible();
+    await page.locator('#storybook-root').evaluate((root) => {
+      root.dispatchEvent(
+        new CustomEvent('advance-story-time', { detail: 1000 / 30 })
+      );
+    });
     await expect(
       arena.getByTestId('game-session-board-arena-rider-0')
     ).toHaveAttribute('data-heading', 'up');

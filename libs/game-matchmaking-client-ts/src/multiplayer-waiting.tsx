@@ -150,12 +150,15 @@ function WaitingElapsed(props: {
   readonly search: MultiplayerSearchView;
   readonly offline: boolean;
 }): JSX.Element {
-  const tick = createMemo(() => ({ seconds: props.search.seconds }));
+  const tick = createMemo(() => ({
+    seconds: props.search.seconds,
+    offline: props.offline,
+  }));
   return (
     <Show when={tick()} keyed>
       {(shown) => (
-        <Phrase purpose="reference">
-          <ElapsedWords seconds={shown.seconds} offline={props.offline} />
+        <Phrase purpose="citation">
+          <ElapsedWords seconds={shown.seconds} offline={shown.offline} />
         </Phrase>
       )}
     </Show>
@@ -175,7 +178,7 @@ function ElapsedWords(props: {
       <Switch
         fallback={
           <>
-            <Phrase purpose="citation" testId="multiplayer-waiting-seconds">
+            <Phrase purpose="reference" testId="multiplayer-waiting-seconds">
               {seconds()}
             </Phrase>{' '}
             <Plural value={seconds()} one="second" other="seconds" />

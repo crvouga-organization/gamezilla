@@ -4,7 +4,7 @@ import { passQuoridorTurn } from '@libs/quoridor-harness-ts/quoridor-model';
 import { quoridorBefore, setupQuoridor, viewQuoridor } from './quoridor-world';
 
 Given(
-  '{actor} has a King of the Hill game with South on e2, West on e3 and North on e4',
+  'Alice has a King of the Hill game with South on e2, West on e3 and North on e4',
   (w) => setupQuoridor(w, { mode: 'hill', fixture: 'pass-corridor' })
 );
 Given(

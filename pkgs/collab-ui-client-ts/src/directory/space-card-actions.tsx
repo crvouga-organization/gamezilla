@@ -57,6 +57,9 @@ export function SpaceCardFacts(props: {
   return (
     <Show when={game() !== null || startedAt() !== null}>
       <Section purpose="identity">
+        <Show when={startedAt()} keyed>
+          {(at) => <SpaceStartedFact spaceId={props.space.spaceId} at={at} />}
+        </Show>
         <Show when={game()} keyed>
           {(title) => (
             <Narrative
@@ -66,9 +69,6 @@ export function SpaceCardFacts(props: {
               {title}
             </Narrative>
           )}
-        </Show>
-        <Show when={startedAt()} keyed>
-          {(at) => <SpaceStartedFact spaceId={props.space.spaceId} at={at} />}
         </Show>
       </Section>
     </Show>

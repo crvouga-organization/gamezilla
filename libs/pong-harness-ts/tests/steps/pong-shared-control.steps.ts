@@ -13,7 +13,7 @@ import {
 import type { PongPaddle } from '@libs/pong-harness-ts/pong-view';
 
 Given(
-  '{actor} and {actor} were paired up for Pong with {actor} at the left paddle',
+  'Alice and Bob were paired up for Pong with Alice at the left paddle',
   (w) => w.s.apply(establishSharedPong)
 );
 Given(
@@ -75,7 +75,16 @@ Then(
 );
 Then(
   '{actor} cannot guide their paddle while {actor} has no connection',
-  async (w, actor: string) => {
+  async (w, actor: string, offline: string) => {
+    expect(
+      await w.s.read(
+        (s) =>
+          s.actors.get(offline)?.network.isOffline() === true ||
+          s.session.network
+            .partitions()
+            .some((pair) => pair[0] === offline || pair[1] === offline)
+      )
+    ).toBe(true);
     expect(
       (
         await w.s.until((s) => pongSharedView(s, actor), {

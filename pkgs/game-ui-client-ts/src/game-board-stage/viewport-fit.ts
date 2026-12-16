@@ -23,14 +23,23 @@ export function compositeScale(
   );
 }
 
+function workspaceFillState(
+  content: HTMLElement
+): 'pending' | 'filled' | 'none' {
+  const workspace = content.querySelector('[data-word-tile-workspace]');
+  if (workspace === null) return 'none';
+  return workspace.hasAttribute('data-fill') ? 'filled' : 'pending';
+}
+
 function fitContents(box: HTMLElement, content: HTMLElement) {
   let width = 0;
   let height = 0;
   let scale = 1;
   let fills = false;
   return () => {
-    const filling =
-      content.querySelector('[data-word-tile-workspace][data-fill]') !== null;
+    const state = workspaceFillState(content);
+    if (state === 'pending') return scale;
+    const filling = state === 'filled';
     if (
       filling !== fills ||
       width !== box.clientWidth ||
@@ -41,6 +50,7 @@ function fitContents(box: HTMLElement, content: HTMLElement) {
       height = box.clientHeight;
       scale = 1;
       content.style.removeProperty('zoom');
+      return undefined;
     }
     if (box.scrollHeight <= height && box.scrollWidth <= width) return scale;
     const next = compositeScale(

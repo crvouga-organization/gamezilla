@@ -60,6 +60,8 @@ function quietJourneyHost(clock: {
       anotherSignedInDevice: unused,
     },
     spaceLink: unused,
+    copiedSpaceLink: unused,
+    guestMember: unused,
     openLink: unused,
     openGuest: unused,
     offline: async () => undefined,

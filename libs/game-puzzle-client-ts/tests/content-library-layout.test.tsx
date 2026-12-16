@@ -10,6 +10,7 @@ import {
   OWN,
   PLACES,
   PUBLISHED_PUZZLE,
+  renderLibrary,
   renderPlace,
   renderWide,
   VIEW,
@@ -56,6 +57,37 @@ test('playing, building and looking back never share a screen', () => {
     ).toBe(`puzzle-packs-home-${place}`);
     cleanup();
   }
+});
+
+test('Play waits for the first pack list and keeps it visible during later updates', () => {
+  const [syncing, setSyncing] = createSignal(true);
+  const [completed, setCompleted] = createSignal(2);
+  renderLibrary(
+    mergeProps(VIEW, {
+      get bundledPacks() {
+        const progress = { completed: completed(), total: 5 };
+        return VIEW.bundledPacks.map((pack) => ({ ...pack, progress }));
+      },
+      get syncing() {
+        return syncing();
+      },
+    })
+  );
+  const packs = () => screen.queryByTestId('content-starter-packs');
+  expect(packs()).toBeNull();
+  expect(screen.getByRole('status').getAttribute('aria-label')).toBe(
+    'Loading more puzzles and packs'
+  );
+  setSyncing(false);
+  flush();
+  expect(packs()?.textContent).toContain('Starter pack');
+  const card = screen.getByTestId('content-bundled-bundled-1');
+  setSyncing(true);
+  setCompleted(3);
+  flush();
+  expect(packs()?.textContent).toContain('Starter pack');
+  expect(screen.getByTestId('content-bundled-bundled-1')).toBe(card);
+  expect(card.textContent).toContain('3 of 5 solved');
 });
 
 test('Play lists the named packs first, each with how far along it is', () => {

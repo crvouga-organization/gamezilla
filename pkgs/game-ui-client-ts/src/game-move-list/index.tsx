@@ -330,6 +330,10 @@ function syncMarkedMoveView(root: HTMLElement): void {
   clearCustomProperty(root, '--strip-end');
   const rows = root.querySelector<HTMLElement>(`:scope > .${styles['turns']}`);
   if (rows !== null) clearCustomProperty(rows, '--rows-end');
+  if (rows === null || rows.childElementCount === 0) {
+    setDataFlag(root, 'moreAfter', false);
+    return;
+  }
   const strip = measureStrip(root);
   scrollMarkedIntoView(root, rows, strip);
   alignAndMarkStrip(root, strip);

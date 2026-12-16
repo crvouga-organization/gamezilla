@@ -168,20 +168,22 @@ Then(
     expect(await w.run.read(lettersBetween, at, at)).toBe(letter.toLowerCase());
   }
 );
-Then('{actor} has the turn', async (w, actor: string) => {
+Then("it is {actor}'s turn", async (w, actor: string) => {
   expect((await w.run.read(viewOf, actor)).position.turn).toBe(
     SEATS.indexOf(actor)
   );
 });
 Then(
   '{actor} is told {wordTilesRefusal}',
-  async (w, _actor: string, refusal: string) => {
-    expect(await w.run.read(lastRefusal)).toBe(REFUSALS[refusal] ?? refusal);
+  async (w, actor: string, refusal: string) => {
+    expect(await w.run.read(lastRefusal, actor)).toBe(
+      REFUSALS[refusal] ?? refusal
+    );
   }
 );
 Then(
-  '{actor} is told {tileWord} is not in the word list',
-  async (w, _actor: string, word: string) => {
+  'Alice is told {tileWord} is not in the word list',
+  async (w, word: string) => {
     expect(await w.run.read(lastRefusal)).toBe(`not in the word list: ${word}`);
   }
 );
@@ -204,12 +206,9 @@ Then('{actor} holds seven tiles without Q or Z', async (w, actor: string) => {
 Then('the bag holds {int} tiles', async (w, count: number) => {
   expect((await w.run.read(viewOf, 'alice')).position.bag).toBe(count);
 });
-Then(
-  '{actor} scores {int} points',
-  async (w, _actor: string, points: number) => {
-    expect((await w.run.read(lastScore))?.score).toBe(points);
-  }
-);
+Then('Alice scores {int} points', async (w, points: number) => {
+  expect((await w.run.read(lastScore))?.score).toBe(points);
+});
 Then(
   'Alice scores {int} points for {tileWord} and {tileWord}',
   async (w, points: number, a: string, b: string) => {

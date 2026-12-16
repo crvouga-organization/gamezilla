@@ -157,8 +157,11 @@ export function publishedBoard(s: SokobanHarness, title: string): string {
 }
 
 export async function privatePlaytestOpens(
-  s: SokobanHarness
+  s: SokobanHarness,
+  title?: string
 ): Promise<boolean> {
+  if (title !== undefined && s.editors.get(ALICE)?.body.title !== title)
+    return false;
   const attemptId = await newestPlaytest(s);
   if (attemptId === null) return false;
   const view = await openAttemptOnScreen(s, ALICE, attemptId);

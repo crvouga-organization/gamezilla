@@ -229,3 +229,55 @@ test('resettable SQL factory resets every opened database name and clears tracki
   await factory.resetLocalSql();
   expect(resetCalls).toEqual(['main-db', 'aux-db']);
 });
+
+test('runs a transaction ahead of queued SELECT and WITH reads without starving reads or overtaking writes', async () => {
+  const base = createFakeNativePlugin();
+  const seen: string[] = [];
+  const plugin: NativeSqlitePlugin = {
+    ...base,
+    async execute(options) {
+      if (options.sql !== 'BEGIN' && options.sql !== 'COMMIT') {
+        seen.push(options.sql);
+      }
+      return base.execute(options);
+    },
+  };
+  const client = createNativeSqliteClient('lane-test', plugin);
+  await client.connect();
+  await client.run(sql`CREATE TABLE moves (id TEXT)`);
+  seen.length = 0;
+
+  const firstRead = client.query<{ name: string }>(sql`SELECT 'r1' AS name`);
+  const cteRead = client.query<{ name: string }>(
+    sql`WITH cte AS (SELECT 'r2' AS name) SELECT name FROM cte`
+  );
+  const thirdRead = client.query<{ name: string }>(sql`SELECT 'r3' AS name`);
+  const writeTx = client.transaction(async (tx) => {
+    await tx.run(sql`INSERT INTO moves VALUES (${'move'})`);
+  });
+  await Promise.all([firstRead, cteRead, thirdRead, writeTx]);
+  const labels = seen.map((text) =>
+    text.includes('INSERT INTO moves')
+      ? 'move'
+      : (/SELECT '(r\d)'/.exec(text)?.[1] ?? text)
+  );
+  expect(labels).toEqual(['move', 'r1', 'r2', 'r3']);
+
+  seen.length = 0;
+  await Promise.all([
+    client.query<{ name: string }>(sql`SELECT 'r1' AS name`),
+    client.run(sql`INSERT INTO moves VALUES (${'earlier'})`),
+    client.query<{ name: string }>(sql`SELECT 'r2' AS name`),
+    client.transaction(async (tx) => {
+      await tx.run(sql`INSERT INTO moves VALUES (${'later'})`);
+    }),
+  ]);
+  expect(
+    seen.map((text) =>
+      text.includes('INSERT INTO moves')
+        ? 'write'
+        : (/SELECT '(r\d)'/.exec(text)?.[1] ?? text)
+    )
+  ).toEqual(['r1', 'write', 'write', 'r2']);
+  await client.disconnect();
+});

@@ -12,6 +12,10 @@ import {
   signedInAccountKey,
 } from '@libs/harness-ts/spec-world';
 import {
+  nameEveryoneSeesOf,
+  profileIdOf,
+} from '@libs/profile-harness-ts/profile-ui-reads';
+import {
   closeSpaceMembers,
   openSpaceLink,
   openSpaceMembers,
@@ -23,6 +27,8 @@ import {
   readSpaceLink,
   readSpacePresenceCount,
   spaceEndedShown,
+  spaceMemberName,
+  spaceMemberRowText,
 } from '@libs/spaces-harness-ts/spaces-ui-reads';
 
 Then(
@@ -56,7 +62,7 @@ Given(
     await w.s.apply(confirmDeletion, actor);
   }
 );
-When("{actor} opens {actor}'s space link", async (w, actor: Actor) => {
+When("{actor} opens Alice's space link", async (w, actor: Actor) => {
   await w.s.apply(openSpaceLink, actor, String(recall(w, 'spaceLink')));
 });
 Then(
@@ -68,12 +74,32 @@ Then(
 );
 Then(
   '{actor} sees only {actor} in the space within {int} seconds',
-  async (w, observer: Actor, _remaining: Actor, seconds: number) => {
+  async (w, observer: Actor, remaining: Actor, seconds: number) => {
+    const member = await w.s.read(profileIdOf, remaining);
+    if (member === null)
+      throw new Error(`${remaining} has no profile to identify`);
+    const self = member === (await w.s.read(profileIdOf, observer));
+    const expected = self
+      ? 'You'
+      : await w.s.read(nameEveryoneSeesOf, remaining);
+    if (expected === null) throw new Error(`${remaining} has no public name`);
     await w.s.apply(openSpaceMembers, observer);
-    await w.s.until((s) => readSpacePresenceCount(s, observer), {
-      maxMs: seconds * 1_000,
-      pred: (count) => count === 1,
-    });
+    await w.s.until(
+      async (s) => ({
+        count: await readSpacePresenceCount(s, observer),
+        label: self
+          ? await spaceMemberRowText(s, observer, member)
+          : await spaceMemberName(s, observer, member),
+      }),
+      {
+        maxMs: seconds * 1_000,
+        pred: (row) =>
+          row.count === 1 &&
+          (self
+            ? row.label?.includes(expected) === true
+            : row.label === expected),
+      }
+    );
     await w.s.apply(closeSpaceMembers, observer);
   }
 );
@@ -90,14 +116,14 @@ import {
 } from '@libs/friends-harness-ts/deleted-device';
 
 When(
-  "{actor}'s other device attempts to join {actor}'s open space as the deleted account",
-  async (w, actor: Actor, _host: Actor) => {
+  "{actor}'s other device attempts to join Bob's open space as the deleted account",
+  async (w, actor: Actor) => {
     await w.s.apply(tryDeletedDeviceJoin, actor);
   }
 );
 Then(
-  '{actor} is told to sign in again because the account was deleted',
-  async (w, _actor: Actor) => {
+  'Alice is told to sign in again because the account was deleted',
+  async (w) => {
     const reply = await w.s.read(deletedDeviceReply);
     expect(reply?.status).toBe(401);
     expect<unknown>(reply?.body).toEqual({

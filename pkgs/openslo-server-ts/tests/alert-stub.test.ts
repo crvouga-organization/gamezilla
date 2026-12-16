@@ -57,6 +57,23 @@ const ALERTS = [DRIFT, DAILY, FAST, SLOW];
 
 // regression: slo-alerts-absent-while-grafana-archived
 describe('alerts through the generated stub', () => {
+  test('no measurements cannot certify an objective or its alerts', () => {
+    const run = runStub('openslo-empty');
+    expect(run.status).not.toBe(0);
+    const alerts = run.obligations.filter((o) => o.id.startsWith('alert:'));
+    expect(alerts.map((o) => [o.id, o.status])).toEqual(
+      ALERTS.map((id) => [id, 'fail'])
+    );
+    const objectives = run.obligations.filter((o) =>
+      o.id.startsWith('objective:')
+    );
+    expect(objectives.length).toBeGreaterThan(0);
+    for (const check of objectives) {
+      expect(check.status).toBe('fail');
+      expect(check.detail).toContain('no evidence');
+    }
+  }, 30_000);
+
   test('stay quiet for a counter that meets its objective', () => {
     const run = runStub('openslo');
     expect(run.status, run.output).toBe(0);

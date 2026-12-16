@@ -33,6 +33,7 @@ metadata:
   name: outside-services-answer
   displayName: The services the app relies on answer
   labels:
+    evidence-schedule: daily
     tier: "1"
 spec:
   description: >-

@@ -46,15 +46,15 @@ Given(
 );
 
 Then(
-  "{actor}'s app says the note {string} is still saving",
-  async (w, actor: string, _title: string) => {
+  '{actor}\'s app says the note "Groceries" is still saving',
+  async (w, actor: string) => {
     expect(await w.s.read(lastMutationSettled, actor)).toBe(false);
   }
 );
 
 Then(
-  "{actor}'s app says the note {string} is saved",
-  async (w, actor: string, _title: string) => {
+  '{actor}\'s app says the note "Groceries" is saved',
+  async (w, actor: string) => {
     await answer(w, actor);
     expect(await w.s.read(lastMutationOk, actor)).toBe(true);
     const id = await w.s.read(lastMutationId, actor);
@@ -75,8 +75,8 @@ Then(
 );
 
 Then(
-  "{actor}'s app says the note {string} was refused",
-  async (w, actor: string, _title: string) => {
+  '{actor}\'s app says the note "Groceries" was refused',
+  async (w, actor: string) => {
     await answer(w, actor);
     expect(await w.s.read(lastMutationOk, actor)).toBe(false);
     expect(await w.s.read(lastMutationFailures, actor)).toContain('REFUSED');

@@ -186,6 +186,7 @@ export function RelayFloor(props: Relay) {
       boardTheme="warehouse"
       label={t`Co-op warehouse`}
       testId="relay-board"
+      size="fill"
       disabled={props.disabled}
       columns={board().width}
       rows={board().floor.length / board().width}

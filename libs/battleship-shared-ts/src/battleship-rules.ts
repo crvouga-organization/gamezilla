@@ -90,6 +90,14 @@ export const battleshipSetupRules: PrivateSetupRules = {
   accept: acceptFleet,
   random: randomFleet,
   resolve: resolveBattleshipShot,
+  rejection(position, proposal) {
+    const board = readBattleshipPosition(position);
+    const choice = parseProposal(proposal);
+    if (!board || choice?.round !== 'single') return undefined;
+    if (board.shots[board.turn].some((entry) => entry.cell === choice.cell))
+      return 'already chosen: ' + choice.cell.toUpperCase();
+    return undefined;
+  },
 };
 function played(
   next: BattleshipPosition,

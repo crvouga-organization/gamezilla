@@ -1,5 +1,4 @@
 import { expect, test } from 'bun:test';
-import { FrameConfirmDialog } from '@libs/game-session-client-ts/game-frame-shell';
 import { useLeavePlay } from '@libs/game-session-client-ts/game-session-screen';
 import { useGameSessionChoices } from '@libs/game-session-client-ts/use-game-session-choices';
 import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
@@ -46,15 +45,15 @@ function mountBack(first: GameSession) {
         return null;
       },
     });
-    const { confirm, leave } = useLeavePlay(
+    const { Dialog, back } = useLeavePlay(
       { current, myId: () => 'alice', ...choices },
       () => true,
       (personal) => exits.push(personal)
     );
     return (
       <>
-        <SampleAction run={leave}>Back</SampleAction>
-        <FrameConfirmDialog confirm={confirm} onChoose={choices.choose} />
+        <SampleAction run={back}>Back</SampleAction>
+        <Dialog />
       </>
     );
   }
@@ -69,7 +68,7 @@ function mountBack(first: GameSession) {
   return { current, setCurrent, sent, exits };
 }
 
-test('confirming Back after a new round starts closes the dialog and leaves that round active', async () => {
+test('starting a new round during Back confirmation closes the dialog and leaves that round active', async () => {
   const roundA = activeGame('round-a');
   const roundB = activeGame('round-b');
   const { current, setCurrent, sent, exits } = mountBack(roundA);
@@ -79,7 +78,6 @@ test('confirming Back after a new round starts closes the dialog and leaves that
 
   setCurrent(roundB);
   flush();
-  fireEvent.click(screen.getByTestId('game-back-confirm'));
 
   await waitFor(() => expect(screen.queryAllByRole('dialog').length).toBe(0));
   expect(sent).toEqual([]);
@@ -87,7 +85,7 @@ test('confirming Back after a new round starts closes the dialog and leaves that
   expect(exits).toEqual([]);
 });
 
-test('Keep playing leaves the round active, and a new Back confirmation can resign it', async () => {
+test('Keep playing leaves the round active, and confirming a later resignation keeps the friend setup open', async () => {
   const round = activeGame('round-a');
   const { current, setCurrent, sent, exits } = mountBack(round);
 
@@ -108,7 +106,7 @@ test('Keep playing leaves the round active, and a new Back confirmation can resi
     { operation: 'resign', gameId: round.id, revision: 1 },
   ]);
   expect(current().status).toBe('completed');
-  expect(exits).toEqual([true]);
+  expect(exits).toEqual([]);
 });
 
 test('resigning with Back against a bot stays in the setup for that game', async () => {

@@ -133,8 +133,9 @@ export function StoryProductShell(props: {
   readonly id: string;
   readonly route?: StoryRoute;
   readonly args?: unknown;
+  readonly table?: unknown;
 }): JSX.Element {
-  const cause = untrack(() => storyConnectionCause(props.args));
+  const cause = untrack(() => storyConnectionCause(props.args, props.table));
   const admin = untrack(
     () =>
       props.id.startsWith('screens-admin-') ||

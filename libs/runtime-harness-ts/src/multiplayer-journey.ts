@@ -35,13 +35,15 @@ export async function openMultiplayerJourney(ui: Driver): Promise<void> {
       !(await ui.get('multiplayer-game').isVisible()))
   ) {
     await hostSpace(ui);
-    await tap(ui, 'game-menu-chess');
   } else if (await ui.get('game-choice-multiplayer-settings').isVisible()) {
     await pressBackUntilVisible(ui, 'game-menu-chess', JOURNEY_WAIT_MS);
-    await tap(ui, 'game-menu-chess');
   } else {
     return;
   }
+  await ui
+    .get('game-menu-chess')
+    .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
+  await tap(ui, 'game-menu-chess');
   await tap(ui, 'game-choice-multiplayer-settings');
 }
 

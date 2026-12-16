@@ -1,0 +1,572 @@
+journey_line	ordinal	event	before_leaf_states	edge_lines	after_leaf_states	step_applicability
+3	1	SignedIn	Identity: Guest, Spaces: Lobby	973	Access: Access being confirmed, Spaces: Lobby	UNVERIFIED
+3	2	Returns to a hosted open space	Access: Access being confirmed, Spaces: Lobby	1190	Access: Access being confirmed, Spaces: Hosting a space	UNVERIFIED
+3	3	Opens chess choices	Access: Access being confirmed, Spaces: Hosting a space	1432	Access: Access being confirmed, Games: Chess choices	UNVERIFIED
+3	4	Opens multiplayer chess	Access: Access being confirmed, Games: Chess choices	4591	Access: Access being confirmed, Multiplayer: Opening own multiplayer	UNVERIFIED
+3	5	Returns to a multiplayer game with a waiting draw offer	Access: Access being confirmed, Multiplayer: Opening own multiplayer	8128	Access: Access being confirmed, Multiplayer: Draw offered	UNVERIFIED
+3	6	The offering participant plays a legal multiplayer move	Access: Access being confirmed, Multiplayer: Draw offered	8579	Access: Access being confirmed, Multiplayer: Draw offered	UNVERIFIED
+3	7	The offered participant plays a legal multiplayer move	Access: Access being confirmed, Multiplayer: Draw offered	8582	Access: Access being confirmed, Multiplayer: Playing multiplayer	UNVERIFIED
+17	1	SignedIn	Identity: Guest, Spaces: Lobby	973	Access: Access being confirmed, Spaces: Lobby	UNVERIFIED
+17	2	Returns to a hosted open space	Access: Access being confirmed, Spaces: Lobby	1190	Access: Access being confirmed, Spaces: Hosting a space	UNVERIFIED
+17	3	Opens chess choices	Access: Access being confirmed, Spaces: Hosting a space	1432	Access: Access being confirmed, Games: Chess choices	UNVERIFIED
+17	4	Opens multiplayer chess	Access: Access being confirmed, Games: Chess choices	4591	Access: Access being confirmed, Multiplayer: Opening own multiplayer	UNVERIFIED
+17	5	Returns to a multiplayer game with a waiting draw offer	Access: Access being confirmed, Multiplayer: Opening own multiplayer	8128	Access: Access being confirmed, Multiplayer: Draw offered	UNVERIFIED
+17	6	Offers the multiplayer draw back	Access: Access being confirmed, Multiplayer: Draw offered	8564	Access: Access being confirmed, Multiplayer: Drawn result	UNVERIFIED
+30	1	Returns to a hosted open space	Identity: Guest, Spaces: Lobby	1190	Identity: Guest, Spaces: Hosting a space	UNVERIFIED
+30	2	Opens chess choices	Identity: Guest, Spaces: Hosting a space	1432	Games: Chess choices, Identity: Guest	UNVERIFIED
+30	3	Opens a Game Session	Games: Chess choices, Identity: Guest	4594	Game Session: Opening current Game Session, Identity: Guest	UNVERIFIED
+30	4	Returns to an active Game Session	Game Session: Opening current Game Session, Identity: Guest	9037	Game Session: Playing, Identity: Guest	UNVERIFIED
+30	5	Offers a Game Session draw	Game Session: Playing, Identity: Guest	9460	Game Session: Draw offered, Identity: Guest	UNVERIFIED
+30	6	The other participant declines the Game Session draw	Game Session: Draw offered, Identity: Guest	9661	Game Session: Waiting to offer again, Identity: Guest	UNVERIFIED
+30	7	Offers the declined Game Session draw again before moving	Game Session: Waiting to offer again, Identity: Guest	9729	Game Session: Waiting to offer again, Identity: Guest	UNVERIFIED
+30	8	The offering participant plays their next legal Game Session move	Game Session: Waiting to offer again, Identity: Guest	9732	Game Session: Playing, Identity: Guest	UNVERIFIED
+30	9	Offers a Game Session draw	Game Session: Playing, Identity: Guest	9460	Game Session: Draw offered, Identity: Guest	UNVERIFIED
+46	1	Returns to a hosted open space	Identity: Guest, Spaces: Lobby	1190	Identity: Guest, Spaces: Hosting a space	UNVERIFIED
+46	2	Opens chess choices	Identity: Guest, Spaces: Hosting a space	1432	Games: Chess choices, Identity: Guest	UNVERIFIED
+46	3	Opens a Game Session	Games: Chess choices, Identity: Guest	4594	Game Session: Opening current Game Session, Identity: Guest	UNVERIFIED
+46	4	Returns to an active Game Session	Game Session: Opening current Game Session, Identity: Guest	9037	Game Session: Playing, Identity: Guest	UNVERIFIED
+46	5	Offers a Game Session draw	Game Session: Playing, Identity: Guest	9460	Game Session: Draw offered, Identity: Guest	UNVERIFIED
+46	6	A Game Session clock expires against a side unable to mate	Game Session: Draw offered, Identity: Guest	9685	Game Session: Drawn result, Identity: Guest	UNVERIFIED
+60	1	Returns to a hosted open space	Identity: Guest, Spaces: Lobby	1190	Identity: Guest, Spaces: Hosting a space	UNVERIFIED
+60	2	Opens chess choices	Identity: Guest, Spaces: Hosting a space	1432	Games: Chess choices, Identity: Guest	UNVERIFIED
+60	3	Opens chess puzzles	Games: Chess choices, Identity: Guest	4588	Identity: Guest, Puzzles: Opening puzzles	UNVERIFIED
+60	4	The puzzle becomes ready	Identity: Guest, Puzzles: Opening puzzles	6674	Identity: Guest, Puzzles: Solving	UNVERIFIED
+60	5	Plays a legal wrong move	Identity: Guest, Puzzles: Solving	6742	Identity: Guest, Puzzles: Wrong move	UNVERIFIED
+60	6	Opens Profile	Identity: Guest, Puzzles: Wrong move	12499	Identity: Guest, Profile: Viewing the profile	UNVERIFIED
+60	7	Opens Spaces	Identity: Guest, Profile: Viewing the profile	12496	Identity: Guest, Spaces: Lobby	UNVERIFIED
+60	8	Returns to a hosted open space	Identity: Guest, Spaces: Lobby	1190	Identity: Guest, Spaces: Hosting a space	UNVERIFIED
+60	9	Opens chess choices	Identity: Guest, Spaces: Hosting a space	1432	Games: Chess choices, Identity: Guest	UNVERIFIED
+60	10	Opens chess puzzles	Games: Chess choices, Identity: Guest	4588	Identity: Guest, Puzzles: Opening puzzles	UNVERIFIED
+60	11	The saved attempt has a wrong-move result	Identity: Guest, Puzzles: Opening puzzles	6683	Identity: Guest, Puzzles: Wrong move	UNVERIFIED
+78	1	SignedIn	Identity: Guest, Spaces: Lobby	973	Access: Access being confirmed, Spaces: Lobby	UNVERIFIED
+78	2	PaidAccessStarted	Access: Access being confirmed, Spaces: Lobby	1039	Access: Paid access, Spaces: Lobby	UNVERIFIED
+78	3	Opens Settings	Access: Paid access, Spaces: Lobby	12502	Access: Paid access, Settings: Settings home	UNVERIFIED
+78	4	Opens billing plans	Access: Paid access, Settings: Settings home	2720	Access: Paid access, Billing: Plans	UNVERIFIED
+78	5	Current billing information shows an active membership	Access: Paid access, Billing: Plans	3186	Access: Paid access, Billing: Current payment terms	UNVERIFIED
+78	6	Switches from yearly to monthly and keeps unused Plus credit	Access: Paid access, Billing: Current payment terms	3469	Access: Paid access, Billing: Plus credit available	UNVERIFIED
+78	7	Plus credit covers renewal despite an expired card	Access: Paid access, Billing: Plus credit available	3441	Access: Paid access, Billing: Current payment terms	UNVERIFIED
+93	1	SignedIn	Identity: Guest, Spaces: Lobby	973	Access: Access being confirmed, Spaces: Lobby	UNVERIFIED
+93	2	Opens Profile	Access: Access being confirmed, Spaces: Lobby	12499	Access: Access being confirmed, Profile: Viewing the profile	UNVERIFIED
+93	3	Opens account devices while signed in	Access: Access being confirmed, Profile: Viewing the profile	1883	Access: Access being confirmed, Profile: Account devices	UNVERIFIED
+93	4	Signs out everywhere	Access: Access being confirmed, Profile: Account devices	1918	Access: Access being confirmed, Profile: Signing out everywhere	UNVERIFIED
+93	5	SignedOut	Access: Access being confirmed, Profile: Signing out everywhere	1055,1951	Identity: Guest, Profile: Viewing the profile	UNVERIFIED
+107	1	Opens an open space link	Identity: Guest, Spaces: Lobby	1181	Identity: Guest, Spaces: Joining a space	UNVERIFIED
+107	2	PersonJoined	Identity: Guest, Spaces: Joining a space	1356	Identity: Guest, Spaces: Joined a space	UNVERIFIED
+107	3	Chooses to leave the space	Identity: Guest, Spaces: Joined a space	1478	Identity: Guest, Spaces: Confirming leaving	UNVERIFIED
+107	4	Confirms leaving the space	Identity: Guest, Spaces: Confirming leaving	1729	Identity: Guest, Spaces: Leaving a space	UNVERIFIED
+107	5	PersonLeft	Identity: Guest, Spaces: Leaving a space	1751	Identity: Guest, Spaces: Left space	UNVERIFIED
+107	6	Joins the open space again	Identity: Guest, Spaces: Left space	1772	Identity: Guest, Spaces: Joining a space	UNVERIFIED
+107	7	PersonJoined	Identity: Guest, Spaces: Joining a space	1356	Identity: Guest, Spaces: Joined a space	UNVERIFIED
+131	1	Starts signing in	Identity: Guest, Spaces: Lobby	12511	Identity: Guest, Sign In: Choosing a method	UNVERIFIED
+131	2	Chooses Google online	Identity: Guest, Sign In: Choosing a method	2254	Identity: Guest, Sign In: At Google or Apple	UNVERIFIED
+131	3	Provider proves an existing account	Identity: Guest, Sign In: At Google or Apple	2290	Identity: Guest, Sign In: Sign-in completed	UNVERIFIED
+131	4	SignedIn	Identity: Guest, Sign In: Sign-in completed	973,2511	Access: Access being confirmed, Sign In: Sign-in completed	UNVERIFIED
+131	5	Returns to their profile after signing in	Access: Access being confirmed, Sign In: Sign-in completed	2514	Access: Access being confirmed, Profile: Viewing the profile	UNVERIFIED
+146	1	Starts signing in	Identity: Guest, Spaces: Lobby	12511	Identity: Guest, Sign In: Choosing a method	UNVERIFIED
+146	2	Chooses Google online	Identity: Guest, Sign In: Choosing a method	2254	Identity: Guest, Sign In: At Google or Apple	UNVERIFIED
+146	3	Provider proves an existing account	Identity: Guest, Sign In: At Google or Apple	2290	Identity: Guest, Sign In: Sign-in completed	UNVERIFIED
+146	4	SignedIn	Identity: Guest, Sign In: Sign-in completed	973,2511	Access: Access being confirmed, Sign In: Sign-in completed	UNVERIFIED
+146	5	Returns to their profile after signing in	Access: Access being confirmed, Sign In: Sign-in completed	2514	Access: Access being confirmed, Profile: Viewing the profile	UNVERIFIED
+146	6	Chooses to sign out	Access: Access being confirmed, Profile: Viewing the profile	1877	Access: Access being confirmed, Profile: Confirming sign out	UNVERIFIED
+146	7	Confirms signing out	Access: Access being confirmed, Profile: Confirming sign out	2001	Access: Access being confirmed, Profile: Signing out	UNVERIFIED
+146	8	SignedOut	Access: Access being confirmed, Profile: Signing out	1055,2022	Identity: Guest, Profile: Viewing the profile	UNVERIFIED
+164	1	Opens Profile	Identity: Guest, Spaces: Lobby	12499	Identity: Guest, Profile: Viewing the profile	UNVERIFIED
+164	2	Starts editing the profile	Identity: Guest, Profile: Viewing the profile	1880	Identity: Guest, Profile: Editing the profile	UNVERIFIED
+164	3	Saves a taken username	Identity: Guest, Profile: Editing the profile	2081	Identity: Guest, Profile: Username taken	UNVERIFIED
+164	4	Changes the refused username	Identity: Guest, Profile: Username taken	2137	Identity: Guest, Profile: Editing the profile	UNVERIFIED
+164	5	Saves an allowed profile	Identity: Guest, Profile: Editing the profile	2078	Identity: Guest, Profile: Profile saved	UNVERIFIED
+164	6	Returns to their profile	Identity: Guest, Profile: Profile saved	2116	Identity: Guest, Profile: Viewing the profile	UNVERIFIED
+179	1	Opens Spaces	Identity: Guest, Spaces: Lobby	12496	Identity: Guest, Spaces: Lobby	UNVERIFIED
+179	2	Creates below the hosting limit online	Identity: Guest, Spaces: Lobby	1172	Identity: Guest, Spaces: Starting a space	UNVERIFIED
+179	3	SpaceOpened	Identity: Guest, Spaces: Starting a space	1233	Identity: Guest, Spaces: Hosting a space	UNVERIFIED
+179	4	Shares the space link	Identity: Guest, Spaces: Hosting a space	1420	Identity: Guest, Spaces: Sharing a link	UNVERIFIED
+179	5	Closes space sharing	Identity: Guest, Spaces: Sharing a link	1527	Identity: Guest, Spaces: Hosting a space	UNVERIFIED
+179	6	Renames the space	Identity: Guest, Spaces: Hosting a space	1423	Identity: Guest, Spaces: Editing a name	UNVERIFIED
+179	7	Saves a refused space name	Identity: Guest, Spaces: Editing a name	1564	Identity: Guest, Spaces: Name refused	UNVERIFIED
+179	8	Edits the space name again	Identity: Guest, Spaces: Name refused	1601	Identity: Guest, Spaces: Editing a name	UNVERIFIED
+179	9	Saves an allowed space name	Identity: Guest, Spaces: Editing a name	1561	Identity: Guest, Spaces: Hosting a space	UNVERIFIED
+179	10	Chooses to stop the space	Identity: Guest, Spaces: Hosting a space	1426	Identity: Guest, Spaces: Confirming stopping	UNVERIFIED
+179	11	Confirms stopping the space	Identity: Guest, Spaces: Confirming stopping	1638	Identity: Guest, Spaces: Stopping a space	UNVERIFIED
+179	12	SpaceEnded	Identity: Guest, Spaces: Stopping a space	1672	Identity: Guest, Spaces: Stopped space	UNVERIFIED
+179	13	Returns to Spaces	Identity: Guest, Spaces: Stopped space	1832	Identity: Guest, Spaces: Lobby	UNVERIFIED
+202	1	Opens an open space link	Identity: Guest, Spaces: Lobby	1181	Identity: Guest, Spaces: Joining a space	UNVERIFIED
+202	2	PersonJoined	Identity: Guest, Spaces: Joining a space	1356	Identity: Guest, Spaces: Joined a space	UNVERIFIED
+202	3	Chooses to leave the space	Identity: Guest, Spaces: Joined a space	1478	Identity: Guest, Spaces: Confirming leaving	UNVERIFIED
+202	4	Confirms leaving the space	Identity: Guest, Spaces: Confirming leaving	1729	Identity: Guest, Spaces: Leaving a space	UNVERIFIED
+202	5	PersonLeft	Identity: Guest, Spaces: Leaving a space	1751	Identity: Guest, Spaces: Left space	UNVERIFIED
+215	1	Opens a stopped space link	Identity: Guest, Spaces: Lobby	1187	Identity: Guest, Spaces: Stopped space	UNVERIFIED
+215	2	Returns to Spaces	Identity: Guest, Spaces: Stopped space	1832	Identity: Guest, Spaces: Lobby	UNVERIFIED
+226	1	Opens Spaces	Identity: Guest, Spaces: Lobby	12496	Identity: Guest, Spaces: Lobby	UNVERIFIED
+226	2	Creates below the hosting limit online	Identity: Guest, Spaces: Lobby	1172	Identity: Guest, Spaces: Starting a space	UNVERIFIED
+226	3	SpaceOpened	Identity: Guest, Spaces: Starting a space	1233	Identity: Guest, Spaces: Hosting a space	UNVERIFIED
+226	4	Opens chess choices	Identity: Guest, Spaces: Hosting a space	1432	Games: Chess choices, Identity: Guest	UNVERIFIED
+226	5	Opens chess puzzles	Games: Chess choices, Identity: Guest	4588	Identity: Guest, Puzzles: Opening puzzles	UNVERIFIED
+226	6	The puzzle becomes ready	Identity: Guest, Puzzles: Opening puzzles	6674	Identity: Guest, Puzzles: Solving	UNVERIFIED
+226	7	Solves the puzzle	Identity: Guest, Puzzles: Solving	6754	Identity: Guest, Puzzles: Solved	UNVERIFIED
+226	8	Moves to another puzzle within the allowance	Identity: Guest, Puzzles: Solved	7073	Identity: Guest, Puzzles: Opening puzzles	UNVERIFIED
+226	9	The puzzle becomes ready	Identity: Guest, Puzzles: Opening puzzles	6674	Identity: Guest, Puzzles: Solving	UNVERIFIED
+244	1	Opens Spaces	Identity: Guest, Spaces: Lobby	12496	Identity: Guest, Spaces: Lobby	UNVERIFIED
+244	2	Creates below the hosting limit online	Identity: Guest, Spaces: Lobby	1172	Identity: Guest, Spaces: Starting a space	UNVERIFIED
+244	3	SpaceOpened	Identity: Guest, Spaces: Starting a space	1233	Identity: Guest, Spaces: Hosting a space	UNVERIFIED
+244	4	Opens chess choices	Identity: Guest, Spaces: Hosting a space	1432	Games: Chess choices, Identity: Guest	UNVERIFIED
+244	5	Opens chess puzzles	Games: Chess choices, Identity: Guest	4588	Identity: Guest, Puzzles: Opening puzzles	UNVERIFIED
+244	6	The puzzle becomes ready	Identity: Guest, Puzzles: Opening puzzles	6674	Identity: Guest, Puzzles: Solving	UNVERIFIED
+244	7	Plays a legal wrong move	Identity: Guest, Puzzles: Solving	6742	Identity: Guest, Puzzles: Wrong move	UNVERIFIED
+244	8	Tries the same puzzle again	Identity: Guest, Puzzles: Wrong move	6934	Identity: Guest, Puzzles: Solving	UNVERIFIED
+244	9	Asks for the first hint	Identity: Guest, Puzzles: Solving	6772	Identity: Guest, Puzzles: First hint	UNVERIFIED
+244	10	Asks for the second hint	Identity: Guest, Puzzles: First hint	6963	Identity: Guest, Puzzles: Second hint	UNVERIFIED
+244	11	Plays a correct continuation	Identity: Guest, Puzzles: Second hint	6986	Identity: Guest, Puzzles: Solving	UNVERIFIED
+244	12	Reviews an earlier reached position	Identity: Guest, Puzzles: Solving	6775	Identity: Guest, Puzzles: Reviewing	UNVERIFIED
+244	13	Returns to the current puzzle position	Identity: Guest, Puzzles: Reviewing	7004	Identity: Guest, Puzzles: Solving	UNVERIFIED
+244	14	Solves the puzzle	Identity: Guest, Puzzles: Solving	6754	Identity: Guest, Puzzles: Solved	UNVERIFIED
+267	1	Opens Spaces	Identity: Guest, Spaces: Lobby	12496	Identity: Guest, Spaces: Lobby	UNVERIFIED
+267	2	Creates below the hosting limit online	Identity: Guest, Spaces: Lobby	1172	Identity: Guest, Spaces: Starting a space	UNVERIFIED
+267	3	SpaceOpened	Identity: Guest, Spaces: Starting a space	1233	Identity: Guest, Spaces: Hosting a space	UNVERIFIED
+267	4	Opens chess choices	Identity: Guest, Spaces: Hosting a space	1432	Games: Chess choices, Identity: Guest	UNVERIFIED
+267	5	Opens chess puzzles	Games: Chess choices, Identity: Guest	4588	Identity: Guest, Puzzles: Opening puzzles	UNVERIFIED
+267	6	The puzzle becomes ready	Identity: Guest, Puzzles: Opening puzzles	6674	Identity: Guest, Puzzles: Solving	UNVERIFIED
+267	7	Solves the puzzle	Identity: Guest, Puzzles: Solving	6754	Identity: Guest, Puzzles: Solved	UNVERIFIED
+267	8	Requests another rated puzzle past the guest allowance	Identity: Guest, Puzzles: Solved	7076	Identity: Guest, Puzzles: Daily allowance reached	UNVERIFIED
+267	9	SignedIn	Identity: Guest, Puzzles: Daily allowance reached	973,7290	Access: Access being confirmed, Puzzles: Opening puzzles	UNVERIFIED
+267	10	The puzzle becomes ready	Access: Access being confirmed, Puzzles: Opening puzzles	6674	Access: Access being confirmed, Puzzles: Solving	UNVERIFIED
+287	1	Opens Spaces	Identity: Guest, Spaces: Lobby	12496	Identity: Guest, Spaces: Lobby	UNVERIFIED
+287	2	Creates below the hosting limit online	Identity: Guest, Spaces: Lobby	1172	Identity: Guest, Spaces: Starting a space	UNVERIFIED
+287	3	SpaceOpened	Identity: Guest, Spaces: Starting a space	1233	Identity: Guest, Spaces: Hosting a space	UNVERIFIED
+287	4	Opens chess choices	Identity: Guest, Spaces: Hosting a space	1432	Games: Chess choices, Identity: Guest	UNVERIFIED
+287	5	Opens chess puzzles	Games: Chess choices, Identity: Guest	4588	Identity: Guest, Puzzles: Opening puzzles	UNVERIFIED
+287	6	Joins to watch the host’s puzzle	Identity: Guest, Puzzles: Opening puzzles	6701	Identity: Guest, Puzzles: Watching	UNVERIFIED
+287	7	The watcher loses connection	Identity: Guest, Puzzles: Watching	7443	Identity: Guest, Puzzles: Stale watched board	UNVERIFIED
+287	8	Connection returns to the open space	Identity: Guest, Puzzles: Stale watched board	7578	Identity: Guest, Puzzles: Watching	UNVERIFIED
+287	9	SpaceEnded	Identity: Guest, Puzzles: Watching	7585	App: Stopped space, Identity: Guest	UNVERIFIED
+287	10	Returns to Spaces	App: Stopped space, Identity: Guest	10034	Identity: Guest, Spaces: Lobby	UNVERIFIED
+307	1	Starts signing in	Identity: Guest, Spaces: Lobby	12511	Identity: Guest, Sign In: Choosing a method	UNVERIFIED
+307	2	Chooses Google online	Identity: Guest, Sign In: Choosing a method	2254	Identity: Guest, Sign In: At Google or Apple	UNVERIFIED
+307	3	Provider proves an existing account	Identity: Guest, Sign In: At Google or Apple	2290	Identity: Guest, Sign In: Sign-in completed	UNVERIFIED
+307	4	SignedIn	Identity: Guest, Sign In: Sign-in completed	973,2511	Access: Access being confirmed, Sign In: Sign-in completed	UNVERIFIED
+307	5	Returns to their profile after signing in	Access: Access being confirmed, Sign In: Sign-in completed	2514	Access: Access being confirmed, Profile: Viewing the profile	UNVERIFIED
+307	6	Opens Spaces	Access: Access being confirmed, Profile: Viewing the profile	12496	Access: Access being confirmed, Spaces: Lobby	UNVERIFIED
+307	7	Creates below the hosting limit online	Access: Access being confirmed, Spaces: Lobby	1172	Access: Access being confirmed, Spaces: Starting a space	UNVERIFIED
+307	8	SpaceOpened	Access: Access being confirmed, Spaces: Starting a space	1233	Access: Access being confirmed, Spaces: Hosting a space	UNVERIFIED
+307	9	Opens chess choices	Access: Access being confirmed, Spaces: Hosting a space	1432	Access: Access being confirmed, Games: Chess choices	UNVERIFIED
+307	10	Opens chess puzzles	Access: Access being confirmed, Games: Chess choices	4588	Access: Access being confirmed, Puzzles: Opening puzzles	UNVERIFIED
+307	11	The puzzle becomes ready	Access: Access being confirmed, Puzzles: Opening puzzles	6674	Access: Access being confirmed, Puzzles: Solving	UNVERIFIED
+307	12	Opens puzzle feed choices	Access: Access being confirmed, Puzzles: Solving	6784	Access: Access being confirmed, Puzzle Feed: Saved feed	UNVERIFIED
+307	13	Edits the feed with permission	Access: Access being confirmed, Puzzle Feed: Saved feed	7630	Access: Access being confirmed, Puzzle Feed: Editing the feed	UNVERIFIED
+307	14	Raises or lowers a feed target beyond its bounds	Access: Access being confirmed, Puzzle Feed: Editing the feed	7657	Access: Access being confirmed, Puzzle Feed: Target boundary	UNVERIFIED
+307	15	Changes the feed target within its bounds	Access: Access being confirmed, Puzzle Feed: Target boundary	7687	Access: Access being confirmed, Puzzle Feed: Editing the feed	UNVERIFIED
+307	16	Saves permitted feed choices online	Access: Access being confirmed, Puzzle Feed: Editing the feed	7660	Access: Access being confirmed, Puzzle Feed: Feed saved	UNVERIFIED
+307	17	Returns to puzzles after saving the feed	Access: Access being confirmed, Puzzle Feed: Feed saved	7732	Access: Access being confirmed, Puzzles: Opening puzzles	UNVERIFIED
+307	18	The puzzle becomes ready	Access: Access being confirmed, Puzzles: Opening puzzles	6674	Access: Access being confirmed, Puzzles: Solving	UNVERIFIED
+334	1	Opens Spaces	Identity: Guest, Spaces: Lobby	12496	Identity: Guest, Spaces: Lobby	UNVERIFIED
+334	2	Creates below the hosting limit online	Identity: Guest, Spaces: Lobby	1172	Identity: Guest, Spaces: Starting a space	UNVERIFIED
+334	3	SpaceOpened	Identity: Guest, Spaces: Starting a space	1233	Identity: Guest, Spaces: Hosting a space	UNVERIFIED
+334	4	Opens chess choices	Identity: Guest, Spaces: Hosting a space	1432	Games: Chess choices, Identity: Guest	UNVERIFIED
+334	5	Opens a shared puzzle link	Games: Chess choices, Identity: Guest	4600	Identity: Guest, Puzzle Links: Opening a puzzle link	UNVERIFIED
+334	6	The linked puzzle opens for practice	Identity: Guest, Puzzle Links: Opening a puzzle link	7800	Identity: Guest, Puzzle Links: Practice linked puzzle	UNVERIFIED
+334	7	Practices the linked puzzle	Identity: Guest, Puzzle Links: Practice linked puzzle	7842	Identity: Guest, Puzzles: Solving	UNVERIFIED
+349	1	Opens Spaces	Identity: Guest, Spaces: Lobby	12496	Identity: Guest, Spaces: Lobby	UNVERIFIED
+349	2	Creates below the hosting limit online	Identity: Guest, Spaces: Lobby	1172	Identity: Guest, Spaces: Starting a space	UNVERIFIED
+349	3	SpaceOpened	Identity: Guest, Spaces: Starting a space	1233	Identity: Guest, Spaces: Hosting a space	UNVERIFIED
+349	4	Opens chess choices	Identity: Guest, Spaces: Hosting a space	1432	Games: Chess choices, Identity: Guest	UNVERIFIED
+349	5	Opens chess puzzles	Games: Chess choices, Identity: Guest	4588	Identity: Guest, Puzzles: Opening puzzles	UNVERIFIED
+349	6	The puzzle becomes ready	Identity: Guest, Puzzles: Opening puzzles	6674	Identity: Guest, Puzzles: Solving	UNVERIFIED
+349	7	Solves the puzzle	Identity: Guest, Puzzles: Solving	6754	Identity: Guest, Puzzles: Solved	UNVERIFIED
+349	8	Opens the puzzle’s history	Identity: Guest, Puzzles: Solved	7082	Identity: Guest, Puzzle History: Puzzle results	UNVERIFIED
+349	9	Opens a recorded puzzle attempt	Identity: Guest, Puzzle History: Puzzle results	7959	Identity: Guest, Puzzle History: Reviewing an attempt	UNVERIFIED
+349	10	Moves through the recorded attempt	Identity: Guest, Puzzle History: Reviewing an attempt	7988	Identity: Guest, Puzzle History: Reviewing an attempt	UNVERIFIED
+349	11	Returns to puzzle results	Identity: Guest, Puzzle History: Reviewing an attempt	7991	Identity: Guest, Puzzle History: Puzzle results	UNVERIFIED
+369	1	Starts signing in	Identity: Guest, Spaces: Lobby	12511	Identity: Guest, Sign In: Choosing a method	UNVERIFIED
+369	2	Chooses Google online	Identity: Guest, Sign In: Choosing a method	2254	Identity: Guest, Sign In: At Google or Apple	UNVERIFIED
+369	3	Provider proves an existing account	Identity: Guest, Sign In: At Google or Apple	2290	Identity: Guest, Sign In: Sign-in completed	UNVERIFIED
+369	4	SignedIn	Identity: Guest, Sign In: Sign-in completed	973,2511	Access: Access being confirmed, Sign In: Sign-in completed	UNVERIFIED
+369	5	Returns to their profile after signing in	Access: Access being confirmed, Sign In: Sign-in completed	2514	Access: Access being confirmed, Profile: Viewing the profile	UNVERIFIED
+369	6	Opens Spaces	Access: Access being confirmed, Profile: Viewing the profile	12496	Access: Access being confirmed, Spaces: Lobby	UNVERIFIED
+369	7	Creates at the hosting limit	Access: Access being confirmed, Spaces: Lobby	1175	Access: Access being confirmed, Spaces: Hosting limit reached	UNVERIFIED
+369	8	Opens Plus from the hosting limit	Access: Access being confirmed, Spaces: Hosting limit reached	1304	Access: Access being confirmed, Billing: Plans	UNVERIFIED
+369	9	Chooses Plus with an account and an available provider	Access: Access being confirmed, Billing: Plans	3195	Access: Access being confirmed, Billing: Opening checkout	UNVERIFIED
+369	10	Provider opens checkout	Access: Access being confirmed, Billing: Opening checkout	3271	Access: Access being confirmed, Billing: At checkout	UNVERIFIED
+369	11	Provider confirms the seven-day trial	Access: Access being confirmed, Billing: At checkout	3311	Access: Access being confirmed, Billing: Trial	UNVERIFIED
+369	12	PaidAccessStarted	Access: Access being confirmed, Billing: Trial	1039,3392	Access: Paid access, Billing: Trial	UNVERIFIED
+369	13	Opens Spaces	Access: Paid access, Billing: Trial	12496	Access: Paid access, Spaces: Lobby	UNVERIFIED
+369	14	Creates below the hosting limit online	Access: Paid access, Spaces: Lobby	1172	Access: Paid access, Spaces: Starting a space	UNVERIFIED
+369	15	SpaceOpened	Access: Paid access, Spaces: Starting a space	1233	Access: Paid access, Spaces: Hosting a space	UNVERIFIED
+395	1	Starts signing in	Identity: Guest, Spaces: Lobby	12511	Identity: Guest, Sign In: Choosing a method	UNVERIFIED
+395	2	Chooses Google online	Identity: Guest, Sign In: Choosing a method	2254	Identity: Guest, Sign In: At Google or Apple	UNVERIFIED
+395	3	Provider proves an existing account	Identity: Guest, Sign In: At Google or Apple	2290	Identity: Guest, Sign In: Sign-in completed	UNVERIFIED
+395	4	SignedIn	Identity: Guest, Sign In: Sign-in completed	973,2511	Access: Access being confirmed, Sign In: Sign-in completed	UNVERIFIED
+395	5	Returns to their profile after signing in	Access: Access being confirmed, Sign In: Sign-in completed	2514	Access: Access being confirmed, Profile: Viewing the profile	UNVERIFIED
+395	6	Opens Settings	Access: Access being confirmed, Profile: Viewing the profile	12502	Access: Access being confirmed, Settings: Settings home	UNVERIFIED
+395	7	Opens billing plans	Access: Access being confirmed, Settings: Settings home	2720	Access: Access being confirmed, Billing: Plans	UNVERIFIED
+395	8	Chooses Plus with an account and an available provider	Access: Access being confirmed, Billing: Plans	3195	Access: Access being confirmed, Billing: Opening checkout	UNVERIFIED
+395	9	Provider opens checkout	Access: Access being confirmed, Billing: Opening checkout	3271	Access: Access being confirmed, Billing: At checkout	UNVERIFIED
+395	10	Provider confirms the seven-day trial	Access: Access being confirmed, Billing: At checkout	3311	Access: Access being confirmed, Billing: Trial	UNVERIFIED
+395	11	Trial ends with successful payment	Access: Access being confirmed, Billing: Trial	3383	Access: Access being confirmed, Billing: Current payment terms	UNVERIFIED
+395	12	Opens membership management	Access: Access being confirmed, Billing: Current payment terms	3451	Access: Access being confirmed, Billing: Opening the portal	UNVERIFIED
+395	13	Provider opens the portal	Access: Access being confirmed, Billing: Opening the portal	3490	Access: Access being confirmed, Billing: At the portal	UNVERIFIED
+395	14	Provider schedules cancellation at period end	Access: Access being confirmed, Billing: At the portal	3561	Access: Access being confirmed, Billing: Scheduled cancellation	UNVERIFIED
+395	15	The paid period ends	Access: Access being confirmed, Billing: Scheduled cancellation	3601	Access: Access being confirmed, Billing: Ended membership in grace	UNVERIFIED
+395	16	Grace expires after the deadline	Access: Access being confirmed, Billing: Ended membership in grace	3662	Access: Access being confirmed, Billing: Free access	UNVERIFIED
+420	1	Starts signing in	Identity: Guest, Spaces: Lobby	12511	Identity: Guest, Sign In: Choosing a method	UNVERIFIED
+420	2	Chooses Google online	Identity: Guest, Sign In: Choosing a method	2254	Identity: Guest, Sign In: At Google or Apple	UNVERIFIED
+420	3	Provider proves an existing account	Identity: Guest, Sign In: At Google or Apple	2290	Identity: Guest, Sign In: Sign-in completed	UNVERIFIED
+420	4	SignedIn	Identity: Guest, Sign In: Sign-in completed	973,2511	Access: Access being confirmed, Sign In: Sign-in completed	UNVERIFIED
+420	5	Returns to their profile after signing in	Access: Access being confirmed, Sign In: Sign-in completed	2514	Access: Access being confirmed, Profile: Viewing the profile	UNVERIFIED
+420	6	Opens Settings	Access: Access being confirmed, Profile: Viewing the profile	12502	Access: Access being confirmed, Settings: Settings home	UNVERIFIED
+420	7	Opens account privacy	Access: Access being confirmed, Settings: Settings home	2717	Access: Access being confirmed, Privacy: Account privacy	UNVERIFIED
+420	8	Requests an export with recent proof online	Access: Access being confirmed, Privacy: Account privacy	2792	Access: Access being confirmed, Privacy: Preparing an export	UNVERIFIED
+420	9	The complete export becomes ready within twenty-four hours	Access: Access being confirmed, Privacy: Preparing an export	3004	Access: Access being confirmed, Privacy: Export ready	UNVERIFIED
+420	10	Downloads the owned export with recent proof online	Access: Access being confirmed, Privacy: Export ready	3031	Access: Access being confirmed, Privacy: Export downloaded	UNVERIFIED
+420	11	Returns to account privacy	Access: Access being confirmed, Privacy: Export downloaded	3077	Access: Access being confirmed, Privacy: Account privacy	UNVERIFIED
+420	12	Requests deletion with recent proof online	Access: Access being confirmed, Privacy: Account privacy	2786	Access: Access being confirmed, Privacy: Confirming deletion	UNVERIFIED
+420	13	Confirms permanent account deletion	Access: Access being confirmed, Privacy: Confirming deletion	2876	Access: Access being confirmed, Privacy: Deleting the account	UNVERIFIED
+420	14	AccountDeletionConfirmed	Access: Access being confirmed, Privacy: Deleting the account	1061,2899	Identity: Deleted account, Privacy: Deletion confirmed	UNVERIFIED
+420	15	Membership cancellation remains pending	Identity: Deleted account, Privacy: Deletion confirmed	2942	Identity: Deleted account, Privacy: Cancellation pending	UNVERIFIED
+420	16	Membership cancellation completes	Identity: Deleted account, Privacy: Cancellation pending	2965	Identity: Deleted account, Privacy: Cancellation complete	UNVERIFIED
+420	17	Opens the app as a new guest	Identity: Deleted account, Privacy: Cancellation complete	1079,2985	Identity: Guest, Spaces: Lobby	UNVERIFIED
+449	1	Starts signing in	Identity: Guest, Spaces: Lobby	12511	Identity: Guest, Sign In: Choosing a method	UNVERIFIED
+449	2	Chooses Google online	Identity: Guest, Sign In: Choosing a method	2254	Identity: Guest, Sign In: At Google or Apple	UNVERIFIED
+449	3	Provider proves an existing account	Identity: Guest, Sign In: At Google or Apple	2290	Identity: Guest, Sign In: Sign-in completed	UNVERIFIED
+449	4	SignedIn	Identity: Guest, Sign In: Sign-in completed	973,2511	Access: Access being confirmed, Sign In: Sign-in completed	UNVERIFIED
+449	5	Returns to their profile after signing in	Access: Access being confirmed, Sign In: Sign-in completed	2514	Access: Access being confirmed, Profile: Viewing the profile	UNVERIFIED
+449	6	Opens people search	Access: Access being confirmed, Profile: Viewing the profile	12508	Access: Access being confirmed, Friends: People and friends	UNVERIFIED
+449	7	Receives a friend request	Access: Access being confirmed, Friends: People and friends	3930	Access: Access being confirmed, Friends: Incoming request	UNVERIFIED
+449	8	Accepts the friend request	Access: Access being confirmed, Friends: Incoming request	4139	Access: Access being confirmed, Friends: Accepting a request	UNVERIFIED
+449	9	BecameFriends	Access: Access being confirmed, Friends: Accepting a request	4178	Access: Access being confirmed, Friends: Friend	UNVERIFIED
+449	10	Chooses to remove this friend	Access: Access being confirmed, Friends: Friend	4266	Access: Access being confirmed, Friends: Confirming removal	UNVERIFIED
+449	11	FriendshipEnded	Access: Access being confirmed, Friends: Confirming removal	4336	Access: Access being confirmed, Friends: Person to ask	UNVERIFIED
+449	12	Returns to the people list	Access: Access being confirmed, Friends: Person to ask	4064	Access: Access being confirmed, Friends: People and friends	UNVERIFIED
+470	1	Starts signing in	Identity: Guest, Spaces: Lobby	12511	Identity: Guest, Sign In: Choosing a method	UNVERIFIED
+470	2	Chooses Google online	Identity: Guest, Sign In: Choosing a method	2254	Identity: Guest, Sign In: At Google or Apple	UNVERIFIED
+470	3	Provider proves an existing account	Identity: Guest, Sign In: At Google or Apple	2290	Identity: Guest, Sign In: Sign-in completed	UNVERIFIED
+470	4	SignedIn	Identity: Guest, Sign In: Sign-in completed	973,2511	Access: Access being confirmed, Sign In: Sign-in completed	UNVERIFIED
+470	5	Returns to their profile after signing in	Access: Access being confirmed, Sign In: Sign-in completed	2514	Access: Access being confirmed, Profile: Viewing the profile	UNVERIFIED
+470	6	Opens Notifications	Access: Access being confirmed, Profile: Viewing the profile	12505	Access: Access being confirmed, Inbox: Inbox	UNVERIFIED
+470	7	Opens an unread notice	Access: Access being confirmed, Inbox: Inbox	4418	Access: Access being confirmed, Inbox: Unread notice	UNVERIFIED
+470	8	Accepts the notice’s current request	Access: Access being confirmed, Inbox: Unread notice	4451	Access: Access being confirmed, Inbox: Accepting an inbox request	UNVERIFIED
+470	9	The inbox action fails	Access: Access being confirmed, Inbox: Accepting an inbox request	4499	Access: Access being confirmed, Inbox: Action failed	UNVERIFIED
+470	10	Tries the inbox action again	Access: Access being confirmed, Inbox: Action failed	4517	Access: Access being confirmed, Inbox: Accepting an inbox request	UNVERIFIED
+470	11	BecameFriends	Access: Access being confirmed, Inbox: Accepting an inbox request	4496	Access: Access being confirmed, Inbox: Read notice	UNVERIFIED
+470	12	The notice’s request ends	Access: Access being confirmed, Inbox: Read notice	4481	Access: Access being confirmed, Inbox: Ended request	UNVERIFIED
+470	13	Archives the ended notice	Access: Access being confirmed, Inbox: Ended request	4535	Access: Access being confirmed, Inbox: Archive	UNVERIFIED
+470	14	Returns to the inbox	Access: Access being confirmed, Inbox: Archive	4553	Access: Access being confirmed, Inbox: Inbox	UNVERIFIED
+492	1	Opens Spaces	Identity: Guest, Spaces: Lobby	12496	Identity: Guest, Spaces: Lobby	UNVERIFIED
+492	2	Creates below the hosting limit online	Identity: Guest, Spaces: Lobby	1172	Identity: Guest, Spaces: Starting a space	UNVERIFIED
+492	3	SpaceOpened	Identity: Guest, Spaces: Starting a space	1233	Identity: Guest, Spaces: Hosting a space	UNVERIFIED
+492	4	Opens chess choices	Identity: Guest, Spaces: Hosting a space	1432	Games: Chess choices, Identity: Guest	UNVERIFIED
+492	5	Opens multiplayer chess	Games: Chess choices, Identity: Guest	4591	Identity: Guest, Multiplayer: Opening own multiplayer	UNVERIFIED
+492	6	Finds an opponent as a guest	Identity: Guest, Multiplayer: Opening own multiplayer	8140	Identity: Guest, Multiplayer: Finding an opponent	UNVERIFIED
+508	1	Starts signing in	Identity: Guest, Spaces: Lobby	12511	Identity: Guest, Sign In: Choosing a method	UNVERIFIED
+508	2	Chooses Google online	Identity: Guest, Sign In: Choosing a method	2254	Identity: Guest, Sign In: At Google or Apple	UNVERIFIED
+508	3	Provider proves an existing account	Identity: Guest, Sign In: At Google or Apple	2290	Identity: Guest, Sign In: Sign-in completed	UNVERIFIED
+508	4	SignedIn	Identity: Guest, Sign In: Sign-in completed	973,2511	Access: Access being confirmed, Sign In: Sign-in completed	UNVERIFIED
+508	5	Returns to their profile after signing in	Access: Access being confirmed, Sign In: Sign-in completed	2514	Access: Access being confirmed, Profile: Viewing the profile	UNVERIFIED
+508	6	Opens Spaces	Access: Access being confirmed, Profile: Viewing the profile	12496	Access: Access being confirmed, Spaces: Lobby	UNVERIFIED
+508	7	Creates below the hosting limit online	Access: Access being confirmed, Spaces: Lobby	1172	Access: Access being confirmed, Spaces: Starting a space	UNVERIFIED
+508	8	SpaceOpened	Access: Access being confirmed, Spaces: Starting a space	1233	Access: Access being confirmed, Spaces: Hosting a space	UNVERIFIED
+508	9	Opens chess choices	Access: Access being confirmed, Spaces: Hosting a space	1432	Access: Access being confirmed, Games: Chess choices	UNVERIFIED
+508	10	Opens multiplayer chess	Access: Access being confirmed, Games: Chess choices	4591	Access: Access being confirmed, Multiplayer: Opening own multiplayer	UNVERIFIED
+508	11	Finds an opponent with an account online	Access: Access being confirmed, Multiplayer: Opening own multiplayer	8137	Access: Access being confirmed, Multiplayer: Finding an opponent	UNVERIFIED
+508	12	MatchFormed	Access: Access being confirmed, Multiplayer: Finding an opponent	8230	Access: Access being confirmed, Multiplayer: Playing multiplayer	UNVERIFIED
+508	13	Plays a legal multiplayer move on their turn	Access: Access being confirmed, Multiplayer: Playing multiplayer	8411	Access: Access being confirmed, Multiplayer: Playing multiplayer	UNVERIFIED
+508	14	A multiplayer player resigns	Access: Access being confirmed, Multiplayer: Playing multiplayer	8429	Access: Access being confirmed, Multiplayer: Won result	UNVERIFIED
+508	15	Offers a permitted multiplayer rematch	Access: Access being confirmed, Multiplayer: Won result	8782	Access: Access being confirmed, Multiplayer: Rematch offered	UNVERIFIED
+508	16	The other participant accepts the multiplayer rematch	Access: Access being confirmed, Multiplayer: Rematch offered	8855	Access: Access being confirmed, Multiplayer: Playing multiplayer	UNVERIFIED
+508	17	Plays a legal multiplayer move on their turn	Access: Access being confirmed, Multiplayer: Playing multiplayer	8411	Access: Access being confirmed, Multiplayer: Playing multiplayer	UNVERIFIED
+534	1	Starts signing in	Identity: Guest, Spaces: Lobby	12511	Identity: Guest, Sign In: Choosing a method	UNVERIFIED
+534	2	Chooses Google online	Identity: Guest, Sign In: Choosing a method	2254	Identity: Guest, Sign In: At Google or Apple	UNVERIFIED
+534	3	Provider proves an existing account	Identity: Guest, Sign In: At Google or Apple	2290	Identity: Guest, Sign In: Sign-in completed	UNVERIFIED
+534	4	SignedIn	Identity: Guest, Sign In: Sign-in completed	973,2511	Access: Access being confirmed, Sign In: Sign-in completed	UNVERIFIED
+534	5	Returns to their profile after signing in	Access: Access being confirmed, Sign In: Sign-in completed	2514	Access: Access being confirmed, Profile: Viewing the profile	UNVERIFIED
+534	6	Opens Spaces	Access: Access being confirmed, Profile: Viewing the profile	12496	Access: Access being confirmed, Spaces: Lobby	UNVERIFIED
+534	7	Creates below the hosting limit online	Access: Access being confirmed, Spaces: Lobby	1172	Access: Access being confirmed, Spaces: Starting a space	UNVERIFIED
+534	8	SpaceOpened	Access: Access being confirmed, Spaces: Starting a space	1233	Access: Access being confirmed, Spaces: Hosting a space	UNVERIFIED
+534	9	Opens chess choices	Access: Access being confirmed, Spaces: Hosting a space	1432	Access: Access being confirmed, Games: Chess choices	UNVERIFIED
+534	10	Opens multiplayer chess	Access: Access being confirmed, Games: Chess choices	4591	Access: Access being confirmed, Multiplayer: Opening own multiplayer	UNVERIFIED
+534	11	Finds an opponent with an account online	Access: Access being confirmed, Multiplayer: Opening own multiplayer	8137	Access: Access being confirmed, Multiplayer: Finding an opponent	UNVERIFIED
+534	12	MatchFormed	Access: Access being confirmed, Multiplayer: Finding an opponent	8230	Access: Access being confirmed, Multiplayer: Playing multiplayer	UNVERIFIED
+534	13	A multiplayer participant loses connection	Access: Access being confirmed, Multiplayer: Playing multiplayer	8450	Access: Access being confirmed, Multiplayer: Offline multiplayer	UNVERIFIED
+534	14	Connection returns to a finished multiplayer game	Access: Access being confirmed, Multiplayer: Offline multiplayer	8717	Access: Access being confirmed, Multiplayer: Recorded result	UNVERIFIED
+534	15	Reviews the multiplayer moves	Access: Access being confirmed, Multiplayer: Recorded result	8791	Access: Access being confirmed, Multiplayer: Reviewing multiplayer	UNVERIFIED
+534	16	Returns to the multiplayer result	Access: Access being confirmed, Multiplayer: Reviewing multiplayer	8835	Access: Access being confirmed, Multiplayer: Recorded result	UNVERIFIED
+559	1	Opens Spaces	Identity: Guest, Spaces: Lobby	12496	Identity: Guest, Spaces: Lobby	UNVERIFIED
+559	2	Creates below the hosting limit online	Identity: Guest, Spaces: Lobby	1172	Identity: Guest, Spaces: Starting a space	UNVERIFIED
+559	3	SpaceOpened	Identity: Guest, Spaces: Starting a space	1233	Identity: Guest, Spaces: Hosting a space	UNVERIFIED
+559	4	Opens chess choices	Identity: Guest, Spaces: Hosting a space	1432	Games: Chess choices, Identity: Guest	UNVERIFIED
+559	5	Opens a Game Session	Games: Chess choices, Identity: Guest	4594	Game Session: Opening current Game Session, Identity: Guest	UNVERIFIED
+559	6	The host creates a Game Session	Game Session: Opening current Game Session, Identity: Guest	9046	Game Session: Configuring, Identity: Guest	UNVERIFIED
+559	7	Assigns a permitted person or bot to a side	Game Session: Configuring, Identity: Guest	9172	Game Session: Configuring, Identity: Guest	UNVERIFIED
+559	8	A participant confirms readiness	Game Session: Configuring, Identity: Guest	9196	Game Session: Partly ready, Identity: Guest	UNVERIFIED
+559	9	Both sides are filled and every person is ready for the current choices	Game Session: Partly ready, Identity: Guest	9344	Game Session: Ready to start, Identity: Guest	UNVERIFIED
+559	10	The creator starts the agreed game	Game Session: Ready to start, Identity: Guest	9379	Game Session: Playing, Identity: Guest	UNVERIFIED
+559	11	Plays a legal Game Session move on their turn	Game Session: Playing, Identity: Guest	9451	Game Session: Playing, Identity: Guest	UNVERIFIED
+559	12	A participant resigns the Game Session	Game Session: Playing, Identity: Guest	9469	Game Session: Recorded result, Identity: Guest	UNVERIFIED
+559	13	Reviews the Game Session’s moves	Game Session: Recorded result, Identity: Guest	9913	Game Session: Reviewing, Identity: Guest	UNVERIFIED
+559	14	Returns to the Game Session result	Game Session: Reviewing, Identity: Guest	9964	Game Session: Recorded result, Identity: Guest	UNVERIFIED
+583	1	Opens Spaces	Identity: Guest, Spaces: Lobby	12496	Identity: Guest, Spaces: Lobby	UNVERIFIED
+583	2	Creates below the hosting limit online	Identity: Guest, Spaces: Lobby	1172	Identity: Guest, Spaces: Starting a space	UNVERIFIED
+583	3	SpaceOpened	Identity: Guest, Spaces: Starting a space	1233	Identity: Guest, Spaces: Hosting a space	UNVERIFIED
+583	4	Opens chess choices	Identity: Guest, Spaces: Hosting a space	1432	Games: Chess choices, Identity: Guest	UNVERIFIED
+583	5	Opens a Game Session	Games: Chess choices, Identity: Guest	4594	Game Session: Opening current Game Session, Identity: Guest	UNVERIFIED
+583	6	The host creates a Game Session	Game Session: Opening current Game Session, Identity: Guest	9046	Game Session: Configuring, Identity: Guest	UNVERIFIED
+583	7	Invites a permitted person to an open side	Game Session: Configuring, Identity: Guest	9178	Game Session: Invitation pending, Identity: Guest	UNVERIFIED
+583	8	The invited person accepts a current invitation	Game Session: Invitation pending, Identity: Guest	9247	Game Session: Configuring, Identity: Guest	UNVERIFIED
+583	9	A participant confirms readiness	Game Session: Configuring, Identity: Guest	9196	Game Session: Partly ready, Identity: Guest	UNVERIFIED
+583	10	Both sides are filled and every person is ready for the current choices	Game Session: Partly ready, Identity: Guest	9344	Game Session: Ready to start, Identity: Guest	UNVERIFIED
+583	11	The creator starts the agreed game	Game Session: Ready to start, Identity: Guest	9379	Game Session: Playing, Identity: Guest	UNVERIFIED
+604	1	Opens Spaces	Identity: Guest, Spaces: Lobby	12496	Identity: Guest, Spaces: Lobby	UNVERIFIED
+604	2	Creates below the hosting limit online	Identity: Guest, Spaces: Lobby	1172	Identity: Guest, Spaces: Starting a space	UNVERIFIED
+604	3	SpaceOpened	Identity: Guest, Spaces: Starting a space	1233	Identity: Guest, Spaces: Hosting a space	UNVERIFIED
+604	4	Opens chess choices	Identity: Guest, Spaces: Hosting a space	1432	Games: Chess choices, Identity: Guest	UNVERIFIED
+604	5	Opens a Game Session	Games: Chess choices, Identity: Guest	4594	Game Session: Opening current Game Session, Identity: Guest	UNVERIFIED
+604	6	The host creates a Game Session	Game Session: Opening current Game Session, Identity: Guest	9046	Game Session: Configuring, Identity: Guest	UNVERIFIED
+604	7	Assigns a permitted person or bot to a side	Game Session: Configuring, Identity: Guest	9172	Game Session: Configuring, Identity: Guest	UNVERIFIED
+604	8	A participant confirms readiness	Game Session: Configuring, Identity: Guest	9196	Game Session: Partly ready, Identity: Guest	UNVERIFIED
+604	9	Both sides are filled and every person is ready for the current choices	Game Session: Partly ready, Identity: Guest	9344	Game Session: Ready to start, Identity: Guest	UNVERIFIED
+604	10	The creator starts the agreed game	Game Session: Ready to start, Identity: Guest	9379	Game Session: Playing, Identity: Guest	UNVERIFIED
+604	11	Claims a win after the opponent was away for only fifty-nine seconds	Game Session: Playing, Identity: Guest	9496	Game Session: Away claim refused, Identity: Guest	UNVERIFIED
+604	12	Returns to the Game Session board	Game Session: Away claim refused, Identity: Guest	9553	Game Session: Playing, Identity: Guest	UNVERIFIED
+604	13	Claims a win after the opponent was away for sixty seconds	Game Session: Playing, Identity: Guest	9490	Game Session: Recorded result, Identity: Guest	UNVERIFIED
+625	1	Opens a bug report	Identity: Guest, Spaces: Lobby	12514	Bug report: Draft, Identity: Guest	UNVERIFIED
+625	2	Describes the bug	Bug report: Draft, Identity: Guest	10119	Bug report: Ready to send, Identity: Guest	UNVERIFIED
+625	3	Sends the described bug report	Bug report: Ready to send, Identity: Guest	10146	Bug report: Sending, Identity: Guest	UNVERIFIED
+625	4	The bug report cannot reach the team yet	Bug report: Sending, Identity: Guest	10192	Bug report: Waiting to be sent, Identity: Guest	UNVERIFIED
+625	5	The kept bug report reaches the team	Bug report: Waiting to be sent, Identity: Guest	10214	Bug report: Sent, Identity: Guest	UNVERIFIED
+639	1	Opens a fresh device offline	Identity: Guest, Spaces: Lobby	12529	Connection: Fresh device offline, Identity: Guest	UNVERIFIED
+639	2	Connection returns	Connection: Fresh device offline, Identity: Guest	12402	Identity: Guest, Spaces: Lobby	UNVERIFIED
+639	3	Opens an app update notice	Identity: Guest, Spaces: Lobby	12526	Connection: Update available, Identity: Guest	UNVERIFIED
+639	4	An unsupported old app is refused	Connection: Update available, Identity: Guest	12472	Connection: Upgrade required, Identity: Guest	UNVERIFIED
+639	5	Applies the required app update	Connection: Upgrade required, Identity: Guest	12487	Identity: Guest, Spaces: Lobby	UNVERIFIED
+639	6	Opens Settings	Identity: Guest, Spaces: Lobby	12502	Identity: Guest, Settings: Settings home	UNVERIFIED
+654	1	Starts signing in	Identity: Guest, Spaces: Lobby	12511	Identity: Guest, Sign In: Choosing a method	UNVERIFIED
+654	2	Chooses Google online	Identity: Guest, Sign In: Choosing a method	2254	Identity: Guest, Sign In: At Google or Apple	UNVERIFIED
+654	3	Provider proves an existing account	Identity: Guest, Sign In: At Google or Apple	2290	Identity: Guest, Sign In: Sign-in completed	UNVERIFIED
+654	4	SignedIn	Identity: Guest, Sign In: Sign-in completed	973,2511	Access: Access being confirmed, Sign In: Sign-in completed	UNVERIFIED
+654	5	Returns to their profile after signing in	Access: Access being confirmed, Sign In: Sign-in completed	2514	Access: Access being confirmed, Profile: Viewing the profile	UNVERIFIED
+654	6	Opens Settings	Access: Access being confirmed, Profile: Viewing the profile	12502	Access: Access being confirmed, Settings: Settings home	UNVERIFIED
+654	7	Opens sound preferences	Access: Access being confirmed, Settings: Settings home		Access: Access being confirmed, Settings: Settings home	FAIL
+654	8	Changes the sound preference	Access: Access being confirmed, Settings: Settings home	2711	Access: Access being confirmed, Settings: Settings home	UNVERIFIED
+654	9	Returns to Settings	Access: Access being confirmed, Settings: Settings home		Access: Access being confirmed, Settings: Settings home	FAIL
+654	10	Closes the app	Access: Access being confirmed, Settings: Settings home	12523	Access: Access being confirmed, App: App closed	UNVERIFIED
+654	11	Reopens the app	Access: Access being confirmed, App: App closed	12553	Access: Access being confirmed, Spaces: Lobby	UNVERIFIED
+654	12	Opens Settings	Access: Access being confirmed, Spaces: Lobby	12502	Access: Access being confirmed, Settings: Settings home	UNVERIFIED
+654	13	Opens About	Access: Access being confirmed, Settings: Settings home	2714	Access: Access being confirmed, Settings: About	UNVERIFIED
+676	1	Opens the testing tool	Identity: Guest, Spaces: Lobby	12517	Identity: Guest, Tools: Tool home	UNVERIFIED
+676	2	Opens test worlds	Identity: Guest, Tools: Tool home	10290	Identity: Guest, Test Worlds: Selected device	UNVERIFIED
+676	3	Opens test checkpoints	Identity: Guest, Test Worlds: Selected device	10504	Identity: Guest, Test Worlds: Checkpoints	UNVERIFIED
+676	4	Saves the current test world as a checkpoint	Identity: Guest, Test Worlds: Checkpoints	10524	Identity: Guest, Test Worlds: Checkpoints	UNVERIFIED
+676	5	Selects an incompatible checkpoint	Identity: Guest, Test Worlds: Checkpoints	10530	Identity: Guest, Test Worlds: Incompatible checkpoint	UNVERIFIED
+676	6	Returns to test checkpoints	Identity: Guest, Test Worlds: Incompatible checkpoint	10571	Identity: Guest, Test Worlds: Checkpoints	UNVERIFIED
+676	7	Restores a compatible checkpoint	Identity: Guest, Test Worlds: Checkpoints	10527	Identity: Guest, Test Worlds: Restored world	UNVERIFIED
+676	8	Returns to the selected test device	Identity: Guest, Test Worlds: Restored world	10553	Identity: Guest, Test Worlds: Selected device	UNVERIFIED
+693	1	Opens the testing tool	Identity: Guest, Spaces: Lobby	12517	Identity: Guest, Tools: Tool home	UNVERIFIED
+693	2	Opens the User Observatory	Identity: Guest, Tools: Tool home		Identity: Guest, Tools: Tool home	FAIL
+693	3	Watches someone live	Identity: Guest, Tools: Tool home		Identity: Guest, Tools: Tool home	FAIL
+693	4	The watched person moves around the app	Identity: Guest, Tools: Tool home		Identity: Guest, Tools: Tool home	FAIL
+693	5	Returns to the User Observatory	Identity: Guest, Tools: Tool home		Identity: Guest, Tools: Tool home	FAIL
+693	6	Opens the Synthetic Population panel	Identity: Guest, Tools: Tool home		Identity: Guest, Tools: Tool home	FAIL
+693	7	Opens a Synthetic User	Identity: Guest, Tools: Tool home		Identity: Guest, Tools: Tool home	FAIL
+693	8	Returns to the Synthetic Population panel	Identity: Guest, Tools: Tool home		Identity: Guest, Tools: Tool home	FAIL
+693	9	Opens the desired synthetic population	Identity: Guest, Tools: Tool home		Identity: Guest, Tools: Tool home	FAIL
+693	10	Changes the desired synthetic population	Identity: Guest, Tools: Tool home		Identity: Guest, Tools: Tool home	FAIL
+693	11	Returns to the Synthetic Population panel	Identity: Guest, Tools: Tool home		Identity: Guest, Tools: Tool home	FAIL
+693	12	Opens the control panel	Identity: Guest, Tools: Tool home		Identity: Guest, Tools: Tool home	FAIL
+693	13	Pauses, resumes or restarts Synthetic Users	Identity: Guest, Tools: Tool home		Identity: Guest, Tools: Tool home	FAIL
+717	1	Opens the testing tool	Identity: Guest, Spaces: Lobby	12517	Identity: Guest, Tools: Tool home	UNVERIFIED
+717	2	Opens data notebooks	Identity: Guest, Tools: Tool home	10293	Identity: Guest, Notebook: Notebook	UNVERIFIED
+717	3	Duplicates a notebook question	Identity: Guest, Notebook: Notebook	10639	Identity: Guest, Notebook: Copied question	UNVERIFIED
+717	4	Runs the copied notebook question	Identity: Guest, Notebook: Copied question	10668	Identity: Guest, Notebook: Answering a question	UNVERIFIED
+717	5	The notebook answer fails	Identity: Guest, Notebook: Answering a question	10708	Identity: Guest, Notebook: Answer failed	UNVERIFIED
+717	6	Runs the failed notebook question again	Identity: Guest, Notebook: Answer failed	10742	Identity: Guest, Notebook: Answering a question	UNVERIFIED
+717	7	The notebook answer succeeds	Identity: Guest, Notebook: Answering a question	10705	Identity: Guest, Notebook: Answer available	UNVERIFIED
+717	8	Returns to the notebook	Identity: Guest, Notebook: Answer available	10725	Identity: Guest, Notebook: Notebook	UNVERIFIED
+733	1	Opens the testing tool	Identity: Guest, Spaces: Lobby	12517	Identity: Guest, Tools: Tool home	UNVERIFIED
+733	2	Opens release evidence	Identity: Guest, Tools: Tool home	10296	Identity: Guest, Release: Release evidence	UNVERIFIED
+733	3	Runs the release check	Identity: Guest, Release: Release evidence	10781	Identity: Guest, Release: Checking release	UNVERIFIED
+733	4	Any evidence is missing, unknown, skipped, stale, manual or for another edition	Identity: Guest, Release: Checking release	10805	Identity: Guest, Release: Release refused	UNVERIFIED
+733	5	Supplies new automated evidence and checks again	Identity: Guest, Release: Release refused	10839	Identity: Guest, Release: Release evidence	UNVERIFIED
+733	6	Runs the release check	Identity: Guest, Release: Release evidence	10781	Identity: Guest, Release: Checking release	UNVERIFIED
+733	7	Every required obligation has a current automated pass	Identity: Guest, Release: Checking release	10799	Identity: Guest, Release: Release permitted	UNVERIFIED
+748	1	Opens the testing tool	Identity: Guest, Spaces: Lobby	12517	Identity: Guest, Tools: Tool home	UNVERIFIED
+748	2	Opens the notes example	Identity: Guest, Tools: Tool home	10302	Identity: Guest, Notes: Notes	UNVERIFIED
+748	3	Writes an allowed note offline	Identity: Guest, Notes: Notes	11110	Identity: Guest, Notes: Offline note	UNVERIFIED
+748	4	Connection returns and accepts the note	Identity: Guest, Notes: Offline note	11186	Identity: Guest, Notes: Saved note	UNVERIFIED
+748	5	Removes the note	Identity: Guest, Notes: Saved note	11154	Identity: Guest, Notes: Removed note	UNVERIFIED
+748	6	An earlier copy arrives	Identity: Guest, Notes: Removed note	11232	Identity: Guest, Notes: Removed note	UNVERIFIED
+763	1	Opens the testing tool	Identity: Guest, Spaces: Lobby	12517	Identity: Guest, Tools: Tool home	UNVERIFIED
+763	2	Opens the room example	Identity: Guest, Tools: Tool home	10305	Identity: Guest, Room: Unowned room	UNVERIFIED
+763	3	Claims the unowned example room	Identity: Guest, Room: Unowned room	11358	Identity: Guest, Room: Owned room	UNVERIFIED
+763	4	Changes the shared tally	Identity: Guest, Room: Owned room	11382	Identity: Guest, Room: Owned room	UNVERIFIED
+763	5	Starts the example timed match	Identity: Guest, Room: Owned room	11406	Identity: Guest, Room: Timed match	UNVERIFIED
+763	6	The example match clock expires	Identity: Guest, Room: Timed match	11496	Identity: Guest, Room: Match over	UNVERIFIED
+763	7	Returns to the example room	Identity: Guest, Room: Match over	11520	Identity: Guest, Room: Owned room	UNVERIFIED
+780	1	Opens the testing tool	Identity: Guest, Spaces: Lobby	12517	Identity: Guest, Tools: Tool home	UNVERIFIED
+780	2	Opens the matchmaking example	Identity: Guest, Tools: Tool home	10308	Identity: Guest, Matchmaking: Not waiting	UNVERIFIED
+780	3	Starts an allowed matchmaking wait	Identity: Guest, Matchmaking: Not waiting	11580	Identity: Guest, Matchmaking: Waiting	UNVERIFIED
+780	4	Changes a valid matchmaking range	Identity: Guest, Matchmaking: Waiting	11610	Identity: Guest, Matchmaking: Waiting	UNVERIFIED
+780	5	Only an incomplete group is available	Identity: Guest, Matchmaking: Waiting	11634	Identity: Guest, Matchmaking: Waiting	UNVERIFIED
+780	6	MatchFormed	Identity: Guest, Matchmaking: Waiting	11631	Identity: Guest, Matchmaking: Complete match	UNVERIFIED
+780	7	Opens the matched chess game	Identity: Guest, Matchmaking: Complete match	11739	Identity: Guest, Multiplayer: Playing multiplayer	UNVERIFIED
+796	1	Opens the testing tool	Identity: Guest, Spaces: Lobby	12517	Identity: Guest, Tools: Tool home	UNVERIFIED
+796	2	Opens the chessboard example	Identity: Guest, Tools: Tool home	10311	Chess Board: Settled board, Identity: Guest	UNVERIFIED
+796	3	Holds a movable chess piece	Chess Board: Settled board, Identity: Guest	11810	Chess Board: Held piece, Identity: Guest	UNVERIFIED
+796	4	Drops on an illegal destination	Chess Board: Held piece, Identity: Guest	11884	Chess Board: Settled board, Identity: Guest	UNVERIFIED
+796	5	Selects a movable chess piece	Chess Board: Settled board, Identity: Guest	11807	Chess Board: Selected piece, Identity: Guest	UNVERIFIED
+796	6	Moves a pawn to promotion	Chess Board: Selected piece, Identity: Guest	11862	Chess Board: Promotion piece, Identity: Guest	UNVERIFIED
+796	7	Chooses Knight	Chess Board: Promotion piece, Identity: Guest	11974	Chess Board: Moving pieces, Identity: Guest	UNVERIFIED
+796	8	The board settles after the move	Chess Board: Moving pieces, Identity: Guest	11939	Chess Board: Settled board, Identity: Guest	UNVERIFIED
+796	9	Draws a board arrow	Chess Board: Settled board, Identity: Guest	11816	Chess Board: Drawing a mark, Identity: Guest	UNVERIFIED
+796	10	Finishes a personal board mark	Chess Board: Drawing a mark, Identity: Guest	11998	Chess Board: Personal marks, Identity: Guest	UNVERIFIED
+796	11	Clears personal board marks	Chess Board: Personal marks, Identity: Guest	12025	Chess Board: Settled board, Identity: Guest	UNVERIFIED
+817	1	Opens Settings	Identity: Guest, Spaces: Lobby	12502	Identity: Guest, Settings: Settings home	UNVERIFIED
+817	2	Opens puzzle import	Identity: Guest, Settings: Settings home		Identity: Guest, Settings: Settings home	FAIL
+817	3	Team access is allowed	Identity: Guest, Settings: Settings home		Identity: Guest, Settings: Settings home	FAIL
+817	4	A complete file is found	Identity: Guest, Settings: Settings home		Identity: Guest, Settings: Settings home	FAIL
+817	5	The current addition is ready	Identity: Guest, Settings: Settings home		Identity: Guest, Settings: Settings home	FAIL
+817	6	Starts adding puzzles from the saved file	Identity: Guest, Settings: Settings home		Identity: Guest, Settings: Settings home	FAIL
+817	7	Adding puzzles fails	Identity: Guest, Settings: Settings home		Identity: Guest, Settings: Settings home	FAIL
+817	8	Starts adding puzzles again	Identity: Guest, Settings: Settings home		Identity: Guest, Settings: Settings home	FAIL
+817	9	Adding puzzles finishes	Identity: Guest, Settings: Settings home		Identity: Guest, Settings: Settings home	FAIL
+834	1	Opens the testing tool	Identity: Guest, Spaces: Lobby	12517	Identity: Guest, Tools: Tool home	UNVERIFIED
+834	2	Opens environment information	Identity: Guest, Tools: Tool home	10299	Environment: Declared environment, Identity: Guest	UNVERIFIED
+834	3	Opens maintenance evidence	Environment: Declared environment, Identity: Guest	10909	Database Maintenance: Maintenance evidence, Identity: Guest	UNVERIFIED
+834	4	Eligible index work is planned	Database Maintenance: Maintenance evidence, Identity: Guest	12201	Database Maintenance: Planned maintenance, Identity: Guest	UNVERIFIED
+834	5	Index work begins	Database Maintenance: Planned maintenance, Identity: Guest	12225	Database Maintenance: Running maintenance, Identity: Guest	UNVERIFIED
+834	6	Index work is interrupted	Database Maintenance: Running maintenance, Identity: Guest	12248	Database Maintenance: Interrupted maintenance, Identity: Guest	UNVERIFIED
+834	7	Maintenance resumes from its persisted outcome	Database Maintenance: Interrupted maintenance, Identity: Guest	12270	Database Maintenance: Planned maintenance, Identity: Guest	UNVERIFIED
+834	8	Index work begins	Database Maintenance: Planned maintenance, Identity: Guest	12225	Database Maintenance: Running maintenance, Identity: Guest	UNVERIFIED
+834	9	Index work completes	Database Maintenance: Running maintenance, Identity: Guest	12245	Database Maintenance: Completed maintenance, Identity: Guest	UNVERIFIED
+834	10	Another maintenance cycle begins	Database Maintenance: Completed maintenance, Identity: Guest	12292	Database Maintenance: Maintenance evidence, Identity: Guest	UNVERIFIED
+834	11	Unused owned indexes are selected for retirement	Database Maintenance: Maintenance evidence, Identity: Guest	12207	Database Maintenance: Retiring maintenance, Identity: Guest	UNVERIFIED
+834	12	Owned unused indexes finish retiring	Database Maintenance: Retiring maintenance, Identity: Guest	12355	Database Maintenance: Maintenance evidence, Identity: Guest	UNVERIFIED
+855	1	Starts signing in	Identity: Guest, Spaces: Lobby	12511	Identity: Guest, Sign In: Choosing a method	UNVERIFIED
+855	2	Chooses Google online	Identity: Guest, Sign In: Choosing a method	2254	Identity: Guest, Sign In: At Google or Apple	UNVERIFIED
+855	3	Provider proves an existing account	Identity: Guest, Sign In: At Google or Apple	2290	Identity: Guest, Sign In: Sign-in completed	UNVERIFIED
+855	4	SignedIn	Identity: Guest, Sign In: Sign-in completed	973,2511	Access: Access being confirmed, Sign In: Sign-in completed	UNVERIFIED
+855	5	Returns to their profile after signing in	Access: Access being confirmed, Sign In: Sign-in completed	2514	Access: Access being confirmed, Profile: Viewing the profile	UNVERIFIED
+855	6	Opens Settings	Access: Access being confirmed, Profile: Viewing the profile	12502	Access: Access being confirmed, Settings: Settings home	UNVERIFIED
+855	7	Opens connected sign-in methods	Access: Access being confirmed, Settings: Settings home	2723	Access: Access being confirmed, Sign In Methods: Connected methods	UNVERIFIED
+855	8	Connects a different provider with recent account proof	Access: Access being confirmed, Sign In Methods: Connected methods	2572	Access: Access being confirmed, Sign In Methods: Connecting a method	UNVERIFIED
+855	9	Provider confirms the connected method	Access: Access being confirmed, Sign In Methods: Connecting a method	2599	Access: Access being confirmed, Sign In Methods: Connected methods	UNVERIFIED
+855	10	Opens Settings	Access: Access being confirmed, Sign In Methods: Connected methods	12502	Access: Access being confirmed, Settings: Settings home	UNVERIFIED
+855	11	Opens account privacy	Access: Access being confirmed, Settings: Settings home	2717	Access: Access being confirmed, Privacy: Account privacy	UNVERIFIED
+855	12	Requests an export with recent proof online	Access: Access being confirmed, Privacy: Account privacy	2792	Access: Access being confirmed, Privacy: Preparing an export	UNVERIFIED
+855	13	The complete export becomes ready within twenty-four hours	Access: Access being confirmed, Privacy: Preparing an export	3004	Access: Access being confirmed, Privacy: Export ready	UNVERIFIED
+855	14	Downloads the owned export with recent proof online	Access: Access being confirmed, Privacy: Export ready	3031	Access: Access being confirmed, Privacy: Export downloaded	UNVERIFIED
+855	15	Returns to account privacy	Access: Access being confirmed, Privacy: Export downloaded	3077	Access: Access being confirmed, Privacy: Account privacy	UNVERIFIED
+855	16	Opens Settings	Access: Access being confirmed, Privacy: Account privacy	12502	Access: Access being confirmed, Settings: Settings home	UNVERIFIED
+855	17	Opens billing plans	Access: Access being confirmed, Settings: Settings home	2720	Access: Access being confirmed, Billing: Plans	UNVERIFIED
+855	18	Chooses Plus with an account and an available provider	Access: Access being confirmed, Billing: Plans	3195	Access: Access being confirmed, Billing: Opening checkout	UNVERIFIED
+855	19	Provider opens checkout	Access: Access being confirmed, Billing: Opening checkout	3271	Access: Access being confirmed, Billing: At checkout	UNVERIFIED
+855	20	Provider confirms the seven-day trial	Access: Access being confirmed, Billing: At checkout	3311	Access: Access being confirmed, Billing: Trial	UNVERIFIED
+855	21	PaidAccessStarted	Access: Access being confirmed, Billing: Trial	1039,3392	Access: Paid access, Billing: Trial	UNVERIFIED
+855	22	Opens people search	Access: Paid access, Billing: Trial	12508	Access: Paid access, Friends: People and friends	UNVERIFIED
+855	23	Searches people with an account online	Access: Paid access, Friends: People and friends	3915	Access: Paid access, Friends: Search results	UNVERIFIED
+855	24	Opens a matching person	Access: Paid access, Friends: Search results	4006	Access: Paid access, Friends: Person to ask	UNVERIFIED
+855	25	Sends an allowed friend request	Access: Paid access, Friends: Person to ask	4067	Access: Paid access, Friends: Outgoing request	UNVERIFIED
+855	26	BecameFriends	Access: Paid access, Friends: Outgoing request	4106	Access: Paid access, Friends: Friend	UNVERIFIED
+855	27	Opens Notifications	Access: Paid access, Friends: Friend	12505	Access: Paid access, Inbox: Inbox	UNVERIFIED
+855	28	Opens an unread notice	Access: Paid access, Inbox: Inbox	4418	Access: Paid access, Inbox: Unread notice	UNVERIFIED
+855	29	Reads the notice	Access: Paid access, Inbox: Unread notice	4448	Access: Paid access, Inbox: Read notice	UNVERIFIED
+855	30	Opens Spaces	Access: Paid access, Inbox: Read notice	12496	Access: Paid access, Spaces: Lobby	UNVERIFIED
+855	31	Creates below the hosting limit online	Access: Paid access, Spaces: Lobby	1172	Access: Paid access, Spaces: Starting a space	UNVERIFIED
+855	32	SpaceOpened	Access: Paid access, Spaces: Starting a space	1233	Access: Paid access, Spaces: Hosting a space	UNVERIFIED
+855	33	Opens chess choices	Access: Paid access, Spaces: Hosting a space	1432	Access: Paid access, Games: Chess choices	UNVERIFIED
+855	34	Opens chess puzzles	Access: Paid access, Games: Chess choices	4588	Access: Paid access, Puzzles: Opening puzzles	UNVERIFIED
+855	35	The puzzle becomes ready	Access: Paid access, Puzzles: Opening puzzles	6674	Access: Paid access, Puzzles: Solving	UNVERIFIED
+855	36	Solves the puzzle	Access: Paid access, Puzzles: Solving	6754	Access: Paid access, Puzzles: Solved	UNVERIFIED
+855	37	Opens the puzzle’s history	Access: Paid access, Puzzles: Solved	7082	Access: Paid access, Puzzle History: Puzzle results	UNVERIFIED
+855	38	Opens a recorded puzzle attempt	Access: Paid access, Puzzle History: Puzzle results	7959	Access: Paid access, Puzzle History: Reviewing an attempt	UNVERIFIED
+855	39	Returns to puzzle results	Access: Paid access, Puzzle History: Reviewing an attempt	7991	Access: Paid access, Puzzle History: Puzzle results	UNVERIFIED
+855	40	Opens Spaces	Access: Paid access, Puzzle History: Puzzle results	12496	Access: Paid access, Spaces: Lobby	UNVERIFIED
+855	41	Returns to a hosted open space	Access: Paid access, Spaces: Lobby	1190	Access: Paid access, Spaces: Hosting a space	UNVERIFIED
+855	42	Opens chess choices	Access: Paid access, Spaces: Hosting a space	1432	Access: Paid access, Games: Chess choices	UNVERIFIED
+855	43	Opens chess puzzles	Access: Paid access, Games: Chess choices	4588	Access: Paid access, Puzzles: Opening puzzles	UNVERIFIED
+855	44	The puzzle becomes ready	Access: Paid access, Puzzles: Opening puzzles	6674	Access: Paid access, Puzzles: Solving	UNVERIFIED
+855	45	Opens puzzle feed choices	Access: Paid access, Puzzles: Solving	6784	Access: Paid access, Puzzle Feed: Saved feed	UNVERIFIED
+855	46	Edits the feed with permission	Access: Paid access, Puzzle Feed: Saved feed	7630	Access: Paid access, Puzzle Feed: Editing the feed	UNVERIFIED
+855	47	Saves permitted feed choices online	Access: Paid access, Puzzle Feed: Editing the feed	7660	Access: Paid access, Puzzle Feed: Feed saved	UNVERIFIED
+855	48	Returns to puzzles after saving the feed	Access: Paid access, Puzzle Feed: Feed saved	7732	Access: Paid access, Puzzles: Opening puzzles	UNVERIFIED
+855	49	The puzzle becomes ready	Access: Paid access, Puzzles: Opening puzzles	6674	Access: Paid access, Puzzles: Solving	UNVERIFIED
+855	50	Opens Spaces	Access: Paid access, Puzzles: Solving	12496	Access: Paid access, Spaces: Lobby	UNVERIFIED
+855	51	Returns to a hosted open space	Access: Paid access, Spaces: Lobby	1190	Access: Paid access, Spaces: Hosting a space	UNVERIFIED
+855	52	Opens chess choices	Access: Paid access, Spaces: Hosting a space	1432	Access: Paid access, Games: Chess choices	UNVERIFIED
+855	53	Opens a shared puzzle link	Access: Paid access, Games: Chess choices	4600	Access: Paid access, Puzzle Links: Opening a puzzle link	UNVERIFIED
+855	54	The linked puzzle opens for practice	Access: Paid access, Puzzle Links: Opening a puzzle link	7800	Access: Paid access, Puzzle Links: Practice linked puzzle	UNVERIFIED
+855	55	Practices the linked puzzle	Access: Paid access, Puzzle Links: Practice linked puzzle	7842	Access: Paid access, Puzzles: Solving	UNVERIFIED
+855	56	Opens Spaces	Access: Paid access, Puzzles: Solving	12496	Access: Paid access, Spaces: Lobby	UNVERIFIED
+855	57	Returns to a hosted open space	Access: Paid access, Spaces: Lobby	1190	Access: Paid access, Spaces: Hosting a space	UNVERIFIED
+855	58	Opens chess choices	Access: Paid access, Spaces: Hosting a space	1432	Access: Paid access, Games: Chess choices	UNVERIFIED
+855	59	Opens a Game Session	Access: Paid access, Games: Chess choices	4594	Access: Paid access, Game Session: Opening current Game Session	UNVERIFIED
+855	60	The host creates a Game Session	Access: Paid access, Game Session: Opening current Game Session	9046	Access: Paid access, Game Session: Configuring	UNVERIFIED
+855	61	Assigns a permitted person or bot to a side	Access: Paid access, Game Session: Configuring	9172	Access: Paid access, Game Session: Configuring	UNVERIFIED
+855	62	A participant confirms readiness	Access: Paid access, Game Session: Configuring	9196	Access: Paid access, Game Session: Partly ready	UNVERIFIED
+855	63	Both sides are filled and every person is ready for the current choices	Access: Paid access, Game Session: Partly ready	9344	Access: Paid access, Game Session: Ready to start	UNVERIFIED
+855	64	The creator starts the agreed game	Access: Paid access, Game Session: Ready to start	9379	Access: Paid access, Game Session: Playing	UNVERIFIED
+855	65	A participant resigns the Game Session	Access: Paid access, Game Session: Playing	9469	Access: Paid access, Game Session: Recorded result	UNVERIFIED
+855	66	Opens Spaces	Access: Paid access, Game Session: Recorded result	12496	Access: Paid access, Spaces: Lobby	UNVERIFIED
+855	67	Returns to a hosted open space	Access: Paid access, Spaces: Lobby	1190	Access: Paid access, Spaces: Hosting a space	UNVERIFIED
+855	68	Opens chess choices	Access: Paid access, Spaces: Hosting a space	1432	Access: Paid access, Games: Chess choices	UNVERIFIED
+855	69	Opens multiplayer chess	Access: Paid access, Games: Chess choices	4591	Access: Paid access, Multiplayer: Opening own multiplayer	UNVERIFIED
+855	70	Finds an opponent with an account online	Access: Paid access, Multiplayer: Opening own multiplayer	8137	Access: Paid access, Multiplayer: Finding an opponent	UNVERIFIED
+855	71	MatchFormed	Access: Paid access, Multiplayer: Finding an opponent	8230	Access: Paid access, Multiplayer: Playing multiplayer	UNVERIFIED
+855	72	A multiplayer player resigns	Access: Paid access, Multiplayer: Playing multiplayer	8429	Access: Paid access, Multiplayer: Won result	UNVERIFIED
+855	73	Opens a bug report	Access: Paid access, Multiplayer: Won result	12514	Access: Paid access, Bug report: Draft	UNVERIFIED
+855	74	Describes the bug	Access: Paid access, Bug report: Draft	10119	Access: Paid access, Bug report: Ready to send	UNVERIFIED
+855	75	Sends the described bug report	Access: Paid access, Bug report: Ready to send	10146	Access: Paid access, Bug report: Sending	UNVERIFIED
+855	76	The team has the bug report	Access: Paid access, Bug report: Sending	10189	Access: Paid access, Bug report: Sent	UNVERIFIED
+855	77	Opens a returning device offline	Access: Paid access, Bug report: Sent	12532	Access: Paid access, Connection: Saved app offline	UNVERIFIED
+855	78	Connection returns	Access: Paid access, Connection: Saved app offline	12428	Access: Paid access, Spaces: Lobby	UNVERIFIED
+855	79	Opens Settings	Access: Paid access, Spaces: Lobby	12502	Access: Paid access, Settings: Settings home	UNVERIFIED
+855	80	Opens puzzle import	Access: Paid access, Settings: Settings home		Access: Paid access, Settings: Settings home	FAIL
+855	81	Team access is allowed	Access: Paid access, Settings: Settings home		Access: Paid access, Settings: Settings home	FAIL
+855	82	A complete file is found	Access: Paid access, Settings: Settings home		Access: Paid access, Settings: Settings home	FAIL
+855	83	The current addition is ready	Access: Paid access, Settings: Settings home		Access: Paid access, Settings: Settings home	FAIL
+855	84	Starts adding puzzles from the saved file	Access: Paid access, Settings: Settings home		Access: Paid access, Settings: Settings home	FAIL
+855	85	Adding puzzles finishes	Access: Paid access, Settings: Settings home		Access: Paid access, Settings: Settings home	FAIL
+855	86	Opens the testing tool	Access: Paid access, Settings: Settings home	12517	Access: Paid access, Tools: Tool home	UNVERIFIED
+855	87	Opens test worlds	Access: Paid access, Tools: Tool home	10290	Access: Paid access, Test Worlds: Selected device	UNVERIFIED
+855	88	Opens test checkpoints	Access: Paid access, Test Worlds: Selected device	10504	Access: Paid access, Test Worlds: Checkpoints	UNVERIFIED
+855	89	Saves the current test world as a checkpoint	Access: Paid access, Test Worlds: Checkpoints	10524	Access: Paid access, Test Worlds: Checkpoints	UNVERIFIED
+855	90	Returns to the testing tool	Access: Paid access, Test Worlds: Checkpoints	10599	Access: Paid access, Tools: Tool home	UNVERIFIED
+855	91	Opens data notebooks	Access: Paid access, Tools: Tool home	10293	Access: Paid access, Notebook: Notebook	UNVERIFIED
+855	92	Runs a notebook question	Access: Paid access, Notebook: Notebook	10648	Access: Paid access, Notebook: Answering a question	UNVERIFIED
+855	93	The notebook answer succeeds	Access: Paid access, Notebook: Answering a question	10705	Access: Paid access, Notebook: Answer available	UNVERIFIED
+855	94	Returns to the testing tool	Access: Paid access, Notebook: Answer available	10749	Access: Paid access, Tools: Tool home	UNVERIFIED
+855	95	Opens release evidence	Access: Paid access, Tools: Tool home	10296	Access: Paid access, Release: Release evidence	UNVERIFIED
+855	96	Runs the release check	Access: Paid access, Release: Release evidence	10781	Access: Paid access, Release: Checking release	UNVERIFIED
+855	97	Every required obligation has a current automated pass	Access: Paid access, Release: Checking release	10799	Access: Paid access, Release: Release permitted	UNVERIFIED
+855	98	Returns to the testing tool	Access: Paid access, Release: Release permitted	10846	Access: Paid access, Tools: Tool home	UNVERIFIED
+855	99	Opens environment information	Access: Paid access, Tools: Tool home	10299	Access: Paid access, Environment: Declared environment	UNVERIFIED
+855	100	Investigates app trouble	Access: Paid access, Environment: Declared environment	10897	Access: Paid access, Environment: Investigation trail	UNVERIFIED
+855	101	Returns to environment information	Access: Paid access, Environment: Investigation trail	10961	Access: Paid access, Environment: Declared environment	UNVERIFIED
+855	102	Returns to the testing tool	Access: Paid access, Environment: Declared environment	11057	Access: Paid access, Tools: Tool home	UNVERIFIED
+855	103	Opens the notes example	Access: Paid access, Tools: Tool home	10302	Access: Paid access, Notes: Notes	UNVERIFIED
+855	104	Writes an allowed note offline	Access: Paid access, Notes: Notes	11110	Access: Paid access, Notes: Offline note	UNVERIFIED
+855	105	Connection returns and accepts the note	Access: Paid access, Notes: Offline note	11186	Access: Paid access, Notes: Saved note	UNVERIFIED
+855	106	Returns to the testing tool	Access: Paid access, Notes: Saved note	11318	Access: Paid access, Tools: Tool home	UNVERIFIED
+855	107	Opens the room example	Access: Paid access, Tools: Tool home	10305	Access: Paid access, Room: Unowned room	UNVERIFIED
+855	108	Claims the unowned example room	Access: Paid access, Room: Unowned room	11358	Access: Paid access, Room: Owned room	UNVERIFIED
+855	109	Returns to the testing tool	Access: Paid access, Room: Owned room	11527	Access: Paid access, Tools: Tool home	UNVERIFIED
+855	110	Opens the matchmaking example	Access: Paid access, Tools: Tool home	10308	Access: Paid access, Matchmaking: Not waiting	UNVERIFIED
+855	111	Starts an allowed matchmaking wait	Access: Paid access, Matchmaking: Not waiting	11580	Access: Paid access, Matchmaking: Waiting	UNVERIFIED
+855	112	MatchFormed	Access: Paid access, Matchmaking: Waiting	11631	Access: Paid access, Matchmaking: Complete match	UNVERIFIED
+855	113	Opens the testing tool	Access: Paid access, Matchmaking: Complete match	12517	Access: Paid access, Tools: Tool home	UNVERIFIED
+855	114	Opens the chessboard example	Access: Paid access, Tools: Tool home	10311	Access: Paid access, Chess Board: Settled board	UNVERIFIED
+855	115	Selects a movable chess piece	Access: Paid access, Chess Board: Settled board	11807	Access: Paid access, Chess Board: Selected piece	UNVERIFIED
+855	116	Plays a legal destination	Access: Paid access, Chess Board: Selected piece	11853	Access: Paid access, Chess Board: Moving pieces	UNVERIFIED
+855	117	The board settles after the move	Access: Paid access, Chess Board: Moving pieces	11939	Access: Paid access, Chess Board: Settled board	UNVERIFIED
+855	118	Returns to the testing tool	Access: Paid access, Chess Board: Settled board	12157	Access: Paid access, Tools: Tool home	UNVERIFIED
+855	119	Opens database maintenance evidence	Access: Paid access, Tools: Tool home	10314	Access: Paid access, Database Maintenance: Maintenance evidence	UNVERIFIED
+855	120	Eligible index work is planned	Access: Paid access, Database Maintenance: Maintenance evidence	12201	Access: Paid access, Database Maintenance: Planned maintenance	UNVERIFIED
+855	121	Index work begins	Access: Paid access, Database Maintenance: Planned maintenance	12225	Access: Paid access, Database Maintenance: Running maintenance	UNVERIFIED
+855	122	Index work completes	Access: Paid access, Database Maintenance: Running maintenance	12245	Access: Paid access, Database Maintenance: Completed maintenance	UNVERIFIED
+855	123	Returns to the testing tool	Access: Paid access, Database Maintenance: Completed maintenance	12362	Access: Paid access, Tools: Tool home	UNVERIFIED
+855	124	Opens the User Observatory	Access: Paid access, Tools: Tool home		Access: Paid access, Tools: Tool home	FAIL
+855	125	Watches someone live	Access: Paid access, Tools: Tool home		Access: Paid access, Tools: Tool home	FAIL
+855	126	Returns to the User Observatory	Access: Paid access, Tools: Tool home		Access: Paid access, Tools: Tool home	FAIL
+855	127	Opens the Synthetic Population panel	Access: Paid access, Tools: Tool home		Access: Paid access, Tools: Tool home	FAIL
+855	128	Opens the control panel	Access: Paid access, Tools: Tool home		Access: Paid access, Tools: Tool home	FAIL
+855	129	Returns to the testing tool	Access: Paid access, Tools: Tool home		Access: Paid access, Tools: Tool home	FAIL
+855	130	Reads device inspection scope	Access: Paid access, Tools: Tool home	10317	Access: Paid access, Inspectors: Contract inventory	UNVERIFIED
+855	131	Reads sync inspection scope	Access: Paid access, Inspectors: Contract inventory	10351	Access: Paid access, Inspectors: Sync inspection	UNVERIFIED
+855	132	Opens Spaces	Access: Paid access, Inspectors: Sync inspection	12496	Access: Paid access, Spaces: Lobby	UNVERIFIED

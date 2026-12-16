@@ -280,3 +280,65 @@ describe('timeslices', () => {
     expect(result).toMatchObject({ met: true, observed: 1, considered: 3 });
   });
 });
+
+const day = 24 * HOUR;
+function scheduled(schedule: string | string[], ages: readonly number[]) {
+  return evaluate({
+    slo: slo({
+      budgetingMethod: 'Timeslices',
+      labels: {
+        'evidence-schedule':
+          typeof schedule === 'string' ? [schedule] : schedule,
+      },
+      window: { duration: '7d', isRolling: true, calendar: null },
+    }),
+    objective: objective({
+      timeSliceWindow: '1h',
+      timeSliceTarget: 1,
+      target: 1,
+    }),
+    measurement: {
+      kind: 'events',
+      events: ages.map((age) => at(NOW - age, true)),
+    },
+  });
+}
+describe('scheduled checks in a rolling week', () => {
+  test('a schedule must identify exactly one obligation', () => {
+    expect(() => scheduled(['every-slice', 'daily'], [0])).toThrow(
+      'Invalid evidence schedule'
+    );
+    expect(() => scheduled([], [0])).toThrow('Invalid evidence schedule');
+  });
+  test('seven readings in one day cannot replace seven daily checks', () => {
+    const offsets = [0, 1, 2, 3, 4, 5, 6];
+    expect(
+      scheduled(
+        'daily',
+        offsets.map((i) => (i + 0.5) * day)
+      ).met
+    ).toBe(true);
+    expect(
+      scheduled(
+        'daily',
+        offsets.map((i) => i * HOUR)
+      )
+    ).toMatchObject({
+      met: false,
+      noEvidence: true,
+    });
+  });
+  test('a second drill on a different day completes the week', () => {
+    expect(scheduled('two-days-per-week', [0, HOUR]).met).toBe(false);
+    expect(scheduled('two-days-per-week', [0, 3 * day]).met).toBe(true);
+  });
+  test('missing reports consume the budget and the end adds no extra slice', () => {
+    expect(scheduled('every-slice', [0, 1]).observed).toBe(1 / 168);
+    expect(
+      scheduled(
+        'every-slice',
+        Array.from({ length: 168 }, (_, i) => (i + 0.5) * HOUR)
+      ).met
+    ).toBe(true);
+  });
+});

@@ -13,7 +13,7 @@ import {
   untrack,
 } from 'solid-js';
 import type { FloatingMenuPlacement } from '../floating-menu-position';
-import { computeFloatingMenuPosition } from '../floating-menu-position';
+import { floatingMenuBounds } from '../floating-menu-position';
 import { observeElementResize } from '../observe-element-resize';
 import { OnColorReset } from '../on-color-context/index';
 import type { LayoutRect } from '../portal-host-frame';
@@ -117,24 +117,14 @@ function popoverGeometry(args: {
   readonly width: number;
   readonly maxHeight: number;
 } {
-  const width = Math.min(
-    args.requestedWidth,
-    Math.max(0, args.viewport.width - 16)
-  );
-  const position = computeFloatingMenuPosition({
+  return floatingMenuBounds({
     anchor: args.anchor,
     menuHeight: args.menuHeight,
-    menuWidth: width,
+    menuWidth: args.requestedWidth,
     insets: NO_INSETS,
     placement: args.placement,
     viewport: args.viewport,
   });
-  return {
-    top: position.top,
-    left: position.left,
-    width,
-    maxHeight: Math.max(0, args.viewport.height - 16),
-  };
 }
 
 function popoverStyle(geometry: {

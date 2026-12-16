@@ -46,14 +46,14 @@ const LINEUPS: Readonly<
 };
 
 Given(
-  '{actor} has a game session with {gameParticipants}',
-  async (w, _actor: string, participants: string) => {
+  'Alice has a game session with {gameParticipants}',
+  async (w, participants: string) => {
     const lineup = LINEUPS[participants];
     if (lineup === undefined) throw new Error(`Unknown lineup ${participants}`);
     await setupGameSession(w, { ...lineup, active: false });
   }
 );
-Given('{actor} has a game session with an open second side', async (w) =>
+Given('Alice has a game session with an open second side', async (w) =>
   setupGameSession(w, { second: 'open', active: false })
 );
 When('{actor} starts the game session', async (w, actor: string) =>
@@ -69,16 +69,15 @@ Then(
   }
 );
 
-Given('{actor} and {actor} have a game session under way', async (w) => {
+Given('Alice and Bob have a game session under way', async (w) => {
   const game = gameOf(w);
   const dealt =
     isTurnHarnessGame(game) && game.fixtures.knownDeal !== undefined;
   await setupGameSession(w, dealt ? { draws: [] } : {});
 });
 Given(
-  '{actor} and {actor} have a game session under way watched by {actor}',
-  async (w, _a: string, _b: string, watcher: string) =>
-    setupGameSession(w, { watchers: [watcher] })
+  'Alice and Bob have a game session under way watched by {actor}',
+  async (w, watcher: string) => setupGameSession(w, { watchers: [watcher] })
 );
 When('{actor} resigns the game session', async (w, actor: string) => {
   await w.s.apply(attemptGameSession, actor, { operation: 'resign' });
@@ -97,7 +96,7 @@ Then('{actor} is told she is not a participant', async (w, actor: string) => {
   expect((await view(w, actor)).error).toBe('not a participant');
 });
 
-Given('{actor} has a finished game session', async (w) => {
+Given('Alice has a finished game session', async (w) => {
   const game = gameOf(w);
   if (isTurnHarnessGame(game)) {
     await setupGameSession(w, { moves: game.fixtures.firstSideVictory });

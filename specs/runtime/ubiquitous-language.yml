@@ -1,5 +1,5 @@
 # The App context's ubiquitous language. Terms other contexts own are borrowed
-# (from: <domain>); the shared kernel needs no borrowing. See the context map.
+# (from: <domain>); the shared kernel needs no borrowing. See the context map in “Product behavior and evidence”.
 context: App
 purpose: >-
   The app opens from the device, keeps each person's place and choices,
@@ -7,6 +7,9 @@ purpose: >-
   quiet as the connection changes.
 
 terms:
+  - term: opening screen
+    definition: What a person sees while the app is getting ready, before the tabs are available.
+
   - term: chess
     from: chess
   - term: board
@@ -390,3 +393,36 @@ terms:
       The privacy policy and terms of service that anyone can read from
       About in Settings, including a guest or a person without a connection.
     forms: [legal document]
+
+  - term: board
+    from: chess
+
+  - term: friend
+    from: friends
+
+  - term: friends list
+    from: friends
+
+  - term: game session
+    from: games
+
+  - term: inbox
+    from: friends
+
+  - term: lobby
+    from: spaces
+
+  - term: multiplayer result
+    from: chess
+
+  - term: personal-data export
+    from: profile
+
+  - term: rematch
+    from: games
+
+  - term: sign out
+    from: profile
+
+  - term: solve
+    from: chess

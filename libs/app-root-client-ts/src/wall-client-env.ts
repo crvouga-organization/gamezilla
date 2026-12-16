@@ -82,7 +82,7 @@ function pageHasBeenActivated(): boolean {
   );
 }
 
-function wallWebAudioPort(
+export function wallWebAudioPort(
   fetch: WebAudioPlaybackOptions['fetch']
 ): AudioPlaybackPort {
   const playback = createWebAudioPlaybackPort({
@@ -93,16 +93,6 @@ function wallWebAudioPort(
   return {
     ...playback,
     canPlayCues: pageHasBeenActivated,
-    prepareForInteraction: () => {
-      const warm = (): void => {
-        try {
-          playback.prepareContext();
-        } catch {
-          return;
-        }
-      };
-      globalThis.setTimeout(warm, 0);
-    },
   };
 }
 

@@ -37,8 +37,8 @@ Then('{actor} sees their lobby', async (w, actor: Actor) => {
 });
 
 Then(
-  "{actor} is not told they joined {actor}'s space",
-  async (w, actor: Actor, _host: Actor) => {
+  "{actor} is not told they joined Alice's space",
+  async (w, actor: Actor) => {
     await w.s.until((s) => joinClaimShown(s, actor, rememberedSpaceLink(w)), {
       pred: (claimed) => !claimed,
     });

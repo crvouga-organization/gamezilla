@@ -1,20 +1,24 @@
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { Preferences } from './preferences';
-import { SoundAuditionExample } from './sound-audition.example';
+import { SoundAuditionHost } from './sound-audition';
+import { AuditionDeck } from './sound-audition.example';
 
 const meta = {
   id: 'foundations-sound-audition',
   title: 'Foundations/SoundAudition',
-  component: Preferences,
+  component: SoundAuditionHost,
   tags: ['autodocs'],
-} satisfies Meta<typeof Preferences>;
+} satisfies Meta<typeof SoundAuditionHost>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 export const Console: Story = {
-  render: () => <SoundAuditionExample />,
+  render: () => (
+    <SoundAuditionHost>
+      {(theme, change) => <AuditionDeck theme={theme} onThemeChange={change} />}
+    </SoundAuditionHost>
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(

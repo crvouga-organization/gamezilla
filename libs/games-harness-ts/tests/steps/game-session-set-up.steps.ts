@@ -64,7 +64,7 @@ Given(
     await inSpace(w, second);
   }
 );
-Given("{actor} is outside {actor}'s space", async (w, person: string) => {
+Given("{actor} is outside Alice's space", async (w, person: string) => {
   await w.s.apply(focusActor, person);
   expect(await w.s.read(readGameSessionProbe, person)).toBeNull();
 });

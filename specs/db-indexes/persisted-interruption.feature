@@ -6,9 +6,11 @@ Feature: Recover from every persisted-write boundary
   Rule: Recovery re-inspects durable state after any write prefix
     No counter-example: recovery requires faults to stop and sufficient budget.
 
+    Background:
+      Given notes need author and owner indexes, the unused title and author indexes began retiring 31 days ago, and the body and manually created title indexes remain
+
     Scenario Outline: Interruption before any persisted write remains recoverable — write <position>
-      Given the indexing fixture is "mixed reconciliation"
-      And a run was interrupted before write <position>
+      Given a run was interrupted before write <position>
       When a fresh reconciler runs
       Then the mixed reconciliation has converged
       And every protected index is unchanged
@@ -22,8 +24,7 @@ Feature: Recover from every persisted-write boundary
         | 5        |
 
     Scenario Outline: Interruption after any committed write remains recoverable — write <position>
-      Given the indexing fixture is "mixed reconciliation"
-      And a run was interrupted after write <position>
+      Given a run was interrupted after write <position>
       When a fresh reconciler runs
       Then the mixed reconciliation has converged
       And every protected index is unchanged

@@ -26,7 +26,7 @@ export function fontPreloadTags(args: {
         crossorigin: true,
         href: `${args.base}${output.fileName}`,
       },
-      injectTo: 'head' as const,
+      injectTo: 'body' as const,
     }));
 }
 

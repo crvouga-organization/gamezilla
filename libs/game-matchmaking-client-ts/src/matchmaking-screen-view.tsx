@@ -1,6 +1,9 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  type DenialView,
+  Loading,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
@@ -86,6 +89,7 @@ export type MatchmakingScreenViewProps = {
   /** The person's own private setup for the matched game. */
   readonly setup?:
     | {
+        readonly pending?: boolean;
         readonly board?: JSX.Element;
         readonly status?: JSX.Element;
         readonly actions?: JSX.Element;
@@ -95,8 +99,6 @@ export type MatchmakingScreenViewProps = {
   readonly result?: MultiplayerResultShown | undefined;
   /** The confirmation open now, if any. */
   readonly confirming: MultiplayerConfirm | null;
-  /** That confirmation was asked by Back, on the way off the game. */
-  readonly leaving?: boolean | undefined;
   /** The game seats more than two: resigning draws the round for everyone. */
   readonly manyPlayers: boolean;
   /** Carries out the confirmed command. */
@@ -109,7 +111,7 @@ type Props = MatchmakingScreenViewProps;
 type ConfirmationRequest = {
   readonly match: Pick<
     Props,
-    'confirming' | 'onCloseConfirm' | 'manyPlayers' | 'onConfirm' | 'leaving'
+    'confirming' | 'onCloseConfirm' | 'manyPlayers' | 'onConfirm'
   >;
 };
 /** The resign and abort confirmation, which outlives the screen under it. */
@@ -140,16 +142,7 @@ export function MatchmakingConfirmView(
         </Switch>
       }
       operation={() => props.match.onConfirm()}
-      submitLabel={
-        <Show when={props.match.leaving} fallback={<Trans>Confirm</Trans>}>
-          <Show
-            when={props.match.confirming === 'abort'}
-            fallback={<Trans>Resign game</Trans>}
-          >
-            <Trans>Abort game</Trans>
-          </Show>
-        </Show>
-      }
+      submitLabel={<Trans>Confirm</Trans>}
       cancelLabel={<Trans>Keep playing</Trans>}
       successTitle={
         <Show
@@ -159,15 +152,9 @@ export function MatchmakingConfirmView(
           <Trans>Game aborted</Trans>
         </Show>
       }
-      submitDataSet={{
-        testid: props.match.leaving
-          ? 'game-back-confirm'
-          : 'multiplayer-confirm',
-      }}
+      submitDataSet={{ testid: 'multiplayer-confirm' }}
       dismissDataSet={{ testid: 'multiplayer-dismiss' }}
-      cancelDataSet={{
-        testid: props.match.leaving ? 'game-back-stay' : 'multiplayer-cancel',
-      }}
+      cancelDataSet={{ testid: 'multiplayer-cancel' }}
       errorDataSet={{ testid: 'multiplayer-confirm-error' }}
     />
   );
@@ -277,7 +264,6 @@ function GameSheets(props: {
         commands={props.match.commands}
         onMoves={() => props.onSheet('moves')}
         onClose={() => props.onSheet(null)}
-        onBrowse={props.match.onLeave}
         offline={!props.match.online}
       />
       <MultiplayerMovesView
@@ -328,7 +314,6 @@ function PlayPlace(
         goal={props.match.goal}
         menuOpen={sheet() === 'commands'}
         movesOpen={sheet() === 'moves'}
-        onBrowse={props.match.onLeave}
         stage={props.match.stage}
         clock={props.match.game?.timeControl}
         target={props.match.game?.target}
@@ -436,6 +421,11 @@ export function MatchmakingPlayView(props: {
       <Match when={props.match.game}>
         {(game) => (
           <Switch>
+            <Match
+              when={props.match.stage === 'setup' && props.match.setup?.pending}
+            >
+              <Loading scope="page" />
+            </Match>
             <Match when={props.match.stage === 'setup'}>
               <PrivateSetupPlace match={props.match} game={game()} />
             </Match>

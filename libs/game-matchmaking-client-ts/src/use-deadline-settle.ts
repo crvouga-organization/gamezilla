@@ -1,7 +1,7 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { createTimedValue, useTimers } from '@pkgs/clock-client-ts/solid';
-import { type Accessor, createEffect } from 'solid-js';
+import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
 import {
   multiplayerSettleDue,
   unrecordedLiveResult,
@@ -26,43 +26,38 @@ export function useDeadlineSettle(args: {
       return multiplayerDeadlineMs(game);
     }
   );
-  createEffect(
-    () => (args.online() ? due() : null),
-    (gameId) => {
-      if (gameId === null) return;
-      let active = true;
-      let wakeRetry: (() => void) | undefined;
-      const reconcile = async (): Promise<void> => {
-        await args.settle(gameId);
-        if (
-          active &&
-          unrecordedLiveResult(args.game(), args.stored()) === gameId
-        )
-          await args.refresh();
-      };
-      const retryPending = (): boolean =>
-        active && due() === gameId && args.online();
-      const waitForRetry = (): Promise<void> =>
-        new Promise((resolve) => {
-          const timer = timers.setTimeout(() => resolve(), RETRY_MS);
-          wakeRetry = () => {
-            timers.clearTimeout(timer);
-            resolve();
-          };
-        });
-      const settleRounds = async (): Promise<void> => {
-        for (let round = 0; round < MAX_SETTLE_ROUNDS; round++) {
-          if (round > 0) await waitForRetry();
-          if (!active) return;
-          await reconcile().catch(() => undefined);
-          if (!retryPending()) return;
-        }
-      };
-      void settleRounds();
-      return () => {
-        active = false;
-        wakeRetry?.();
-      };
-    }
-  );
+  const pending = createMemo(() => (args.online() ? due() : null));
+  createEffect(pending, (gameId) => {
+    if (gameId === null) return;
+    let active = true;
+    let wakeRetry: (() => void) | undefined;
+    const reconcile = async (): Promise<void> => {
+      await args.settle(gameId);
+      if (active && unrecordedLiveResult(args.game(), args.stored()) === gameId)
+        await args.refresh();
+    };
+    const retryPending = (): boolean =>
+      active && due() === gameId && args.online();
+    const waitForRetry = (): Promise<void> =>
+      new Promise((resolve) => {
+        const timer = timers.setTimeout(() => resolve(), RETRY_MS);
+        wakeRetry = () => {
+          timers.clearTimeout(timer);
+          resolve();
+        };
+      });
+    const settleRounds = async (): Promise<void> => {
+      for (let round = 0; round < MAX_SETTLE_ROUNDS; round++) {
+        if (round > 0) await waitForRetry();
+        if (!active) return;
+        await reconcile().catch(() => undefined);
+        if (!retryPending()) return;
+      }
+    };
+    void untrack(settleRounds);
+    return () => {
+      active = false;
+      wakeRetry?.();
+    };
+  });
 }

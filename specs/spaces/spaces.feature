@@ -7,5 +7,7 @@ Feature: Spaces
     No counter-example: the team checks this from outside, and nothing a person does is refused.
 
     Scenario: People can host and join spaces in this environment
-      Then spaces can open in this environment
-      And the app can take people into a space
+      Given Alice opens a space in this environment
+      When Bob joins using the link Alice shares
+      Then Bob is in the space Alice opened
+      And the space service is available to the app

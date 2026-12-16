@@ -421,11 +421,12 @@ export const askForNextPuzzleTwice = scenarioAction({
   name: 'askForNextPuzzleTwice',
   act: async (s, actorId: string) => {
     const ui = await actorUi(s, actorId);
-    await ui
-      .get(await nextPuzzleControl(s, actorId))
-      .tap({ timeoutMs: WAIT_MS });
-    const again = ui.get(await nextPuzzleControl(s, actorId));
-    if (await again.isVisible()) await again.tap({ timeoutMs: WAIT_MS });
+    const next = ui.get(await nextPuzzleControl(s, actorId));
+    await next.expect.visible({ timeoutMs: WAIT_MS });
+    await Promise.all([
+      next.tap({ timeoutMs: WAIT_MS }),
+      next.tap({ timeoutMs: WAIT_MS }),
+    ]);
     await waitNextPuzzle(s, actorId);
   },
 });

@@ -256,9 +256,11 @@ test('the offline phone board accepts taps on all four corners above its command
 }) => {
   await page.setViewportSize({ width: 414, height: 706 });
   await openChessStory(page, 'screens-games-chess-board--offline-mobile');
-  await expect(page.getByTestId('game-session-status')).toBeInViewport({
-    ratio: 1,
-  });
+  await expect(
+    page.getByRole('status', {
+      name: 'On this device. Changes sync when connected.',
+    })
+  ).toBeInViewport({ ratio: 1 });
   await expect(page.getByTestId('game-session-connection-needed')).toHaveCount(
     0
   );
@@ -288,4 +290,14 @@ test('the offline phone board accepts taps on all four corners above its command
       )
       .toBe(true);
   }
+  const pawn = await squareCenter(page, 'e2');
+  await page.touchscreen.tap(pawn.x, pawn.y);
+  await expect(
+    page.getByRole('button', { name: 'e4, empty, Legal destination' })
+  ).toBeVisible();
+  const destination = await squareCenter(page, 'e4');
+  await page.touchscreen.tap(destination.x, destination.y);
+  await expect(
+    page.getByRole('button', { name: 'e4, White pawn' })
+  ).toBeVisible();
 });

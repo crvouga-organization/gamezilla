@@ -139,6 +139,7 @@ When(
 When(
   '{actor} tries to sign in with {provider}',
   async (w, actor: string, provider: OauthProviderId) => {
+    w.tried.set(actor, provider);
     await w.s.apply(signIn, onDevice(w, actor, provider));
   }
 );
@@ -564,7 +565,8 @@ Given('{provider} has recovered', async (w, provider: OauthProviderId) => {
 
 Then(
   '{actor} is told signing in with {provider} failed',
-  async (w, actor: string, _provider: OauthProviderId) => {
+  async (w, actor: string, provider: OauthProviderId) => {
+    expect(w.tried.get(actor)).toBe(provider);
     await expectTold(w, actor, AUTH_ERROR.providerFailed);
   }
 );

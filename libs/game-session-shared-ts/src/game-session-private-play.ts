@@ -117,8 +117,14 @@ function move(
 ): HandleResult {
   const { game, ctx, rules, state } = decision;
   const legal = rules.turnsForPosition(game.fen)?.legal(game.fen) ?? [];
-  if (game.status !== 'active' || !legal.includes(choice.uci))
-    return refuseGameSession('move is illegal');
+  if (game.status !== 'active') return refuseGameSession('move is illegal');
+  if (!legal.includes(choice.uci)) {
+    const reason = gameSessionSetupRules(game, rules)?.rejection?.(
+      game.fen,
+      choice.uci
+    );
+    return refuseGameSession(reason ?? 'move is illegal');
+  }
   if (!ctx.authority) return { ok: true, events: [] };
   const action = publicGameSessionMove(state, game, choice.uci, rules);
   if (action === null) return refuseGameSession('move is illegal');

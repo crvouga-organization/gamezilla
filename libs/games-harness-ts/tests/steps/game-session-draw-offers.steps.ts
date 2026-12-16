@@ -10,7 +10,7 @@ Given(
     setupGameSession(w, { first: actor, second: 'bot' })
 );
 Given(
-  '{actor} has offered {actor} a draw in their game session',
+  '{actor} has offered Bob a draw in their game session',
   async (w, offerer: string) => chosen(w, offerer, { operation: 'offer' })
 );
 Given(

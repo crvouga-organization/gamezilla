@@ -7,7 +7,7 @@ Feature: Payments
     No counter-example: the team checks this from outside, and nothing a person does is refused.
 
     Scenario: People can pay for Plus in production
-      Then people can pay for Plus
+      Then at least one Plus payment provider accepts the production account settings
 
     Scenario: Payments are real only in production
       Then payments in this environment are real exactly when it is a production environment

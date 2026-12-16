@@ -22,6 +22,7 @@ import {
   DefineBackButton,
   useGameChoicesName,
 } from '@libs/spaces-client-ts/spaces-nav-context';
+import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
 import { RoomPuzzleStage } from '@pkgs/game-ui-client-ts/game-activity';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
@@ -52,8 +53,12 @@ import {
 } from './content-subscription-plan';
 import { isTransientConnectionError } from './content-sync-error';
 import type { RoomPuzzlePack } from './puzzle-content-client';
+import { usePuzzleExit } from './puzzle-exit';
 import { useContentAttempts } from './use-content-attempts';
-import { useContentLibrary } from './use-content-library';
+import {
+  useContentLibrary,
+  usePlatformPacksReady,
+} from './use-content-library';
 import { useContentSubscriptions } from './use-content-subscriptions';
 import { useContentTrailState } from './use-content-trail-state';
 
@@ -110,11 +115,39 @@ function ContentBack(props: {
   );
 }
 
+function useAttemptExit(
+  subject: Accessor<ContentSubject>,
+  section: Accessor<ContentSection>,
+  play: ReturnType<typeof useContentAttempts>
+) {
+  return usePuzzleExit(
+    createMemo(() => {
+      const item = subject();
+      if (section() !== 'play' || item.kind !== 'attempt') return null;
+      const attempt = play
+        .library()
+        .attempts.find((row) => row.id === item.attemptId);
+      const complete =
+        !attempt ||
+        play
+          .library()
+          .completions.some(
+            (row) =>
+              row.attempt_id === attempt.id &&
+              row.position_id === attempt.current_position_id
+          );
+      return { id: item.attemptId, complete };
+    })
+  );
+}
+
 function useContentNavigation(
   gameId: Accessor<string>,
   section: Accessor<ContentSection>,
+  play: ReturnType<typeof useContentAttempts>,
   onBack: () => void
 ) {
+  const visit = useModeVisit();
   const trailState = useContentTrailState(gameId);
   const trail = createMemo(() =>
     decodeContentTrail(section(), trailState.value())
@@ -130,20 +163,40 @@ function useContentNavigation(
     useNavigationState('puzzle-place')
   );
   const confirm = useConfirmNavigation();
+  const exit = useAttemptExit(subject, section, play);
   const show = (next: readonly ContentSubject[]): void =>
     confirm(() => {
       setTrail(next);
       nav.home();
     });
-  const open = (next: ContentSubject): void =>
-    show(openContentSubject(trail(), next));
+  const open = (next: ContentSubject): void => {
+    const go = () => {
+      if (next.kind === 'library' || next.kind === 'edition') visit.showSetup();
+      show(openContentSubject(trail(), next));
+    };
+    if (next.kind === 'attempt') go();
+    else exit.request(go);
+  };
   const back = (): void => {
     if (nav.back()) return;
     const current = trail();
     if (current.length <= 1) onBack();
-    else show(current.slice(0, -1));
+    else
+      exit.request((destination) => {
+        if (destination === 'menu' && current.length === 2) {
+          setTrail([]);
+          onBack();
+        } else show(current.slice(0, -1));
+      });
   };
-  return { subject, place: nav.place, openPlace: nav.open, open, back };
+  return {
+    subject,
+    place: nav.place,
+    openPlace: nav.open,
+    open,
+    back,
+    Dialog: exit.Dialog,
+  };
 }
 
 type ContentNavigation = ReturnType<typeof useContentNavigation>;
@@ -217,6 +270,7 @@ function useContentStart(input: {
     contentSubscriptionPlan(selection())
   );
   useContentSubscriptions(() => contentPreloadPlan(selection()));
+  const packsReady = usePlatformPacksReady(gameId, ready, content.library);
   const syncError = (): string | null => {
     const error = engine.status().lastError;
     return isTransientConnectionError(error) ? null : error;
@@ -231,7 +285,7 @@ function useContentStart(input: {
       syncError() !== null
   );
   const fetching = () =>
-    !ready() && engine.status().online && syncError() === null;
+    !packsReady() && engine.status().online && syncError() === null;
   return { started, fetching };
 }
 
@@ -244,6 +298,7 @@ function useExperienceState(props: ContentExperienceProps) {
   const nav = useContentNavigation(
     () => props.gameId,
     () => props.section,
+    play,
     () => props.onBack()
   );
   const pages = useContentPages(content.library, play.library, nav.subject);
@@ -292,6 +347,8 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
   const takeStart = usePuzzleLaunch(nav, rooms);
   return (
     <ContentGameProvider value={game}>
+      <nav.Dialog />
+      <rooms.Dialog />
       <ContentLibraryProvider
         value={{
           content: content.library,
@@ -356,17 +413,32 @@ function useRoomNavigation(
     setVisiting(true);
     if (active.seat < 0 && !active.disabled) active.take();
   };
+  const exit = usePuzzleExit(
+    createMemo(() => {
+      const active = current();
+      return active
+        ? {
+            id: String(active.selected),
+            complete: active.seat < 0 || active.complete,
+          }
+        : null;
+    })
+  );
   const back = () => {
     const active = current();
     if (!active) {
       nav.back();
       return;
     }
-    setVisiting(false);
-    if (active.seat >= 0 && !active.disabled) active.leave();
+    exit.request((destination) => {
+      setVisiting(false);
+      if (active.seat >= 0 && !active.disabled) active.leave();
+      if (destination === 'menu') props.onBack();
+    });
   };
   return {
     room: () => (engine.status().online ? room() : undefined),
+    Dialog: exit.Dialog,
     current,
     openRoom,
     back,

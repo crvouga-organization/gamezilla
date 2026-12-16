@@ -65,21 +65,18 @@ Then('only disclosed retention exceptions can remain', async (w) => {
     await w.s.read(retainedForPurpose, accountId, 'ordinary account use')
   ).toEqual([]);
 });
-When(
-  "{actor} looks for {actor}'s profile",
-  async (w, _observer: Actor, person: Actor) => {
-    remember(
-      w,
-      'profile-found',
-      await w.s.read(
-        profileVisibleToPeople,
-        String(recall(w, signedInAccountKey(person)))
-      )
-    );
-  }
-);
+When("Bob looks for {actor}'s profile", async (w, person: Actor) => {
+  remember(
+    w,
+    'profile-found',
+    await w.s.read(
+      profileVisibleToPeople,
+      String(recall(w, signedInAccountKey(person)))
+    )
+  );
+});
 Then(
-  '{actor} cannot find the deleted profile because {actor} deleted the account',
+  'Bob cannot find the deleted profile because Alice deleted the account',
   async (w) => {
     expect(recall(w, 'profile-found')).toBeNull();
   }
@@ -121,7 +118,7 @@ Given(
   '{actor} has an account with personal data and has not asked for account deletion',
   personalAccount
 );
-Given('{actor} has not used the app for 2 years', async (w) => {
+Given('Alice has not used the app for 2 years', async (w) => {
   await w.s.apply(privacyTimePasses, 2 * 365 * 86_400_000);
 });
 Then(

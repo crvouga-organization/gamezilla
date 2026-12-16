@@ -242,26 +242,33 @@ function launchDestination(choice: string) {
   return { screen: choice, action: 'play' as const };
 }
 
-function useMenuLaunch(navigation: VisitedGameScreen) {
+function useMenuLaunch(navigation: VisitedGameScreen, game: () => string) {
+  const visit = useModeVisit();
   const setup = useContext(GameSetupModeContext);
   const session = useSpaceSessionUi();
   const canShow = useSpaceCan(
     () => session.spaceId,
     PERMISSION.spacesShowScreen
   );
-  let requested = untrack(() => setup?.takeShortcut?.());
+  const shortcut = untrack(() => setup?.takeShortcut?.());
+  let requested = shortcut
+    ? { ...launchDestination(shortcut), settings: false }
+    : undefined;
   const takeStart = (screen: string) => {
-    const choice = requested;
+    const target = requested;
     requested = undefined;
-    if (!choice) return undefined;
-    const target = launchDestination(choice);
-    return target.screen === screen ? target.action : undefined;
+    if (!target || target.screen !== screen) return undefined;
+    const entry = untrack(() =>
+      visit.launch(game(), screen, target.settings ? 'configure' : 'quickPlay')
+    );
+    return entry.startImmediately ? target.action : undefined;
   };
   const takePuzzleStart = () =>
     takeStart(SHARED_GAME_SCREEN.puzzlesHome) === 'play';
   const onChoose = (screen: string, settings?: boolean) => {
-    requested = settings || !canShow() ? undefined : screen;
-    navigation.show(launchDestination(screen).screen);
+    const target = launchDestination(screen);
+    requested = { ...target, settings: settings === true || !canShow() };
+    navigation.show(target.screen);
   };
   return { onChoose, takeStart, takePuzzleStart };
 }
@@ -308,7 +315,10 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
     navigation,
     () => offers('matchmaking')
   );
-  const { onChoose, takeStart, takePuzzleStart } = useMenuLaunch(navigation);
+  const { onChoose, takeStart, takePuzzleStart } = useMenuLaunch(
+    navigation,
+    () => props.menu.game.shared.id
+  );
   const screens = createMemo(
     () =>
       new Map(

@@ -1,9 +1,12 @@
 import type { ProductHarness } from '@libs/harness-ts/harness';
+import { membershipStatusOf } from '@pkgs/billing-stripe-shared-ts/membership-status';
 import {
+  billingProviders,
   customerAt,
   membershipProviderOf,
   membershipStripe,
   providerSubscriptions,
+  subscriptionsEverywhere,
 } from './billing-provider-driver';
 
 export async function paymentFacts(
@@ -12,10 +15,12 @@ export async function paymentFacts(
 ): Promise<{
   readonly credit: number;
   readonly cardDeclines: boolean;
+  readonly expired: boolean;
 }> {
   const provider = await membershipProviderOf(s, accountId);
   const customerId = await customerAt(s, accountId, provider);
-  if (customerId === null) return { credit: 0, cardDeclines: false };
+  if (customerId === null)
+    return { credit: 0, cardDeclines: false, expired: false };
   const stripe = membershipStripe(s, provider);
   const customer = await stripe.customers.retrieve(customerId);
   if (customer.deleted)
@@ -30,6 +35,46 @@ export async function paymentFacts(
       : method;
   return {
     credit: Math.max(0, -customer.balance),
-    cardDeclines: paymentMethod?.card?.last4 === '0341',
+    expired: paymentMethod?.card?.last4 === '0069',
+    cardDeclines: ['0341', '0069'].includes(paymentMethod?.card?.last4 ?? ''),
   };
+}
+
+export async function newestOpenCheckout(
+  s: ProductHarness,
+  accountId: string
+): Promise<string | null> {
+  const provider = billingProviders(s).checkout();
+  const customer = await customerAt(s, accountId, provider);
+  if (customer === null) return null;
+  const open = await provider.stripe.checkout.sessions.list({
+    customer,
+    status: 'open',
+    limit: 100,
+  });
+  const newest = [...open.data].sort((a, b) => b.created - a.created)[0];
+  return newest?.id ?? null;
+}
+
+export async function checkoutTakesPayment(
+  s: ProductHarness,
+  checkoutId: string
+): Promise<boolean> {
+  for (const provider of billingProviders(s).all()) {
+    const found = await provider.stripe.checkout.sessions
+      .retrieve(checkoutId)
+      .catch(() => null);
+    if (found !== null) return found.status === 'open';
+  }
+  throw new Error(`billing: no provider holds checkout ${checkoutId}`);
+}
+
+export async function membershipsCharged(
+  s: ProductHarness,
+  accountId: string
+): Promise<number> {
+  const everywhere = await subscriptionsEverywhere(s, accountId);
+  return everywhere
+    .flatMap((at) => at.subscriptions)
+    .filter((sub) => membershipStatusOf(sub.status) !== 'ended').length;
 }

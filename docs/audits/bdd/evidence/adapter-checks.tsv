@@ -1,0 +1,161 @@
+path	id	layer	result	detail
+specs/billing/access.dmn	agree:access:application decision	implementation	PASS	108 cases
+specs/billing/access.dmn	consistent:access	specification	PASS	no input combination is answered twice
+specs/billing/access.dmn	agree:access:client gating	implementation	PASS	108 cases
+specs/billing/access.dmn	bound	implementation	PASS	3 layers over access
+specs/billing/access.dmn	complete:access	specification	PASS	every input combination has an answer
+specs/billing/access.dmn	agree:access:server enforcement	implementation	PASS	102 cases
+specs/billing/access.dmn	valid	specification	PASS	decisions: access
+specs/chess/assistant-observation.dmn	consistent:assistant-observation	specification	PASS	no input combination is answered twice
+specs/chess/assistant-observation.dmn	bound	implementation	PASS	1 layers over assistant-observation
+specs/chess/assistant-observation.dmn	complete:assistant-observation	specification	PASS	every input combination has an answer
+specs/chess/assistant-observation.dmn	valid	specification	PASS	decisions: assistant-observation
+specs/chess/assistant-observation.dmn	agree:assistant-observation:semantic observation	implementation	PASS	96 cases
+specs/friends/friend-request-reach.dmn	agree:friend-request-reach:server enforcement	implementation	PASS	72 cases
+specs/friends/friend-request-reach.dmn	bound	implementation	PASS	2 layers over friend-request-reach
+specs/friends/friend-request-reach.dmn	agree:friend-request-reach:application decision	implementation	PASS	72 cases
+specs/friends/friend-request-reach.dmn	consistent:friend-request-reach	specification	PASS	no input combination is answered twice
+specs/friends/friend-request-reach.dmn	complete:friend-request-reach	specification	PASS	every input combination has an answer
+specs/friends/friend-request-reach.dmn	valid	specification	PASS	decisions: friend-request-reach
+specs/friends/friend-request-roles.dmn	consistent:friend-request-roles	specification	PASS	no input combination is answered twice
+specs/friends/friend-request-roles.dmn	complete:friend-request-roles	specification	PASS	every input combination has an answer
+specs/friends/friend-request-roles.dmn	bound	implementation	PASS	2 layers over friend-request-roles
+specs/friends/friend-request-roles.dmn	agree:friend-request-roles:application decision	implementation	PASS	18 cases
+specs/friends/friend-request-roles.dmn	agree:friend-request-roles:server enforcement	implementation	PASS	18 cases
+specs/friends/friend-request-roles.dmn	valid	specification	PASS	decisions: friend-request-roles
+specs/games/daily-matched-game-limit.dmn	agree:daily-matched-game-limit:server enforcement in Classic Quoridor	implementation	PASS	54 cases
+specs/games/daily-matched-game-limit.dmn	agree:daily-matched-game-limit:server enforcement in chess	implementation	PASS	54 cases
+specs/games/daily-matched-game-limit.dmn	bound	implementation	PASS	9 layers over daily-matched-game-limit
+specs/games/daily-matched-game-limit.dmn	complete:daily-matched-game-limit	specification	PASS	every input combination has an answer
+specs/games/daily-matched-game-limit.dmn	agree:daily-matched-game-limit:server enforcement in Word Tiles	implementation	PASS	54 cases
+specs/games/daily-matched-game-limit.dmn	agree:daily-matched-game-limit:server enforcement in Battleship	implementation	PASS	54 cases
+specs/games/daily-matched-game-limit.dmn	agree:daily-matched-game-limit:application decision	implementation	PASS	54 cases
+specs/games/daily-matched-game-limit.dmn	agree:daily-matched-game-limit:server enforcement in secret pick	implementation	PASS	54 cases
+specs/games/daily-matched-game-limit.dmn	agree:daily-matched-game-limit:server enforcement in Connect Four	implementation	PASS	54 cases
+specs/games/daily-matched-game-limit.dmn	agree:daily-matched-game-limit:server enforcement in Light Cycles Duel	implementation	PASS	54 cases
+specs/games/daily-matched-game-limit.dmn	valid	specification	PASS	decisions: daily-matched-game-limit
+specs/games/daily-matched-game-limit.dmn	consistent:daily-matched-game-limit	specification	PASS	no input combination is answered twice
+specs/games/daily-matched-game-limit.dmn	agree:daily-matched-game-limit:server enforcement in Pong	implementation	PASS	54 cases
+specs/games/daily-puzzle-limit.dmn	agree:daily-puzzle-limit:client gating	implementation	PASS	54 cases
+specs/games/daily-puzzle-limit.dmn	agree:daily-puzzle-limit:server enforcement	implementation	PASS	54 cases
+specs/games/daily-puzzle-limit.dmn	bound	implementation	PASS	6 layers over daily-puzzle-limit
+specs/games/daily-puzzle-limit.dmn	agree:daily-puzzle-limit:server enforcement of the rated result in solo count	implementation	PASS	54 cases
+specs/games/daily-puzzle-limit.dmn	agree:daily-puzzle-limit:application decision	implementation	PASS	54 cases
+specs/games/daily-puzzle-limit.dmn	complete:daily-puzzle-limit	specification	PASS	every input combination has an answer
+specs/games/daily-puzzle-limit.dmn	agree:daily-puzzle-limit:server enforcement of the rated result in chess	implementation	PASS	54 cases
+specs/games/daily-puzzle-limit.dmn	valid	specification	PASS	decisions: daily-puzzle-limit
+specs/games/daily-puzzle-limit.dmn	agree:daily-puzzle-limit:server enforcement of the rated result in counting race	implementation	PASS	54 cases
+specs/games/daily-puzzle-limit.dmn	consistent:daily-puzzle-limit	specification	PASS	no input combination is answered twice
+specs/games/game-session-access.dmn	agree:game-session-access:server enforcement	implementation	PASS	90 cases
+specs/games/game-session-access.dmn	agree:game-session-access:client gating	implementation	PASS	90 cases
+specs/games/game-session-access.dmn	bound	implementation	PASS	3 layers over game-session-access
+specs/games/game-session-access.dmn	consistent:game-session-access	specification	PASS	no input combination is answered twice
+specs/games/game-session-access.dmn	agree:game-session-access:application decision	implementation	PASS	90 cases
+specs/games/game-session-access.dmn	valid	specification	PASS	decisions: game-session-access
+specs/games/game-session-access.dmn	complete:game-session-access	specification	PASS	every input combination has an answer
+specs/games/game-session-delivery.openslo.yaml	objective:game-session-choices-arrive-promptly:Almost every choice arrives within five seconds	implementation	PASS	observed 1 (108/108 samples lte 5) vs target 0.99 over [2026-08-31T12:00:00.000Z, 2026-09-28T12:00:00.000Z]: met; 108 considered
+specs/games/game-session-delivery.openslo.yaml	bound	implementation	PASS	every indicator used has a measure
+specs/games/game-session-delivery.openslo.yaml	valid	specification	PASS	1 SLIs, 1 SLOs
+specs/games/matched-game-ready.openslo.yaml	objective:matched-games-become-ready-quickly:Nearly every compatible pair can play within five seconds	implementation	PASS	observed 1 (6/6 samples lte 5000) vs target 0.99 over [2026-09-04T00:00:00.000Z, 2026-10-02T00:00:00.000Z]: met; 6 considered
+specs/games/matched-game-ready.openslo.yaml	bound	implementation	PASS	every indicator used has a measure
+specs/games/matched-game-ready.openslo.yaml	valid	specification	PASS	1 SLIs, 1 SLOs
+specs/games/matched-game-watch-access.dmn	agree:matched-game-watch-access:application decision	implementation	PASS	9 cases
+specs/games/matched-game-watch-access.dmn	consistent:matched-game-watch-access	specification	PASS	no input combination is answered twice
+specs/games/matched-game-watch-access.dmn	bound	implementation	PASS	10 layers over matched-game-watch-access
+specs/games/matched-game-watch-access.dmn	complete:matched-game-watch-access	specification	PASS	every input combination has an answer
+specs/games/matched-game-watch-access.dmn	agree:matched-game-watch-access:server enforcement in Pong	implementation	PASS	9 cases
+specs/games/matched-game-watch-access.dmn	agree:matched-game-watch-access:server enforcement in chess	implementation	PASS	9 cases
+specs/games/matched-game-watch-access.dmn	agree:matched-game-watch-access:server enforcement in secret pick	implementation	PASS	9 cases
+specs/games/matched-game-watch-access.dmn	agree:matched-game-watch-access:server enforcement in Connect Four	implementation	PASS	9 cases
+specs/games/matched-game-watch-access.dmn	agree:matched-game-watch-access:server enforcement in Battleship	implementation	PASS	9 cases
+specs/games/matched-game-watch-access.dmn	agree:matched-game-watch-access:server enforcement in Classic Quoridor	implementation	PASS	9 cases
+specs/games/matched-game-watch-access.dmn	agree:matched-game-watch-access:server enforcement in Word Tiles	implementation	PASS	9 cases
+specs/games/matched-game-watch-access.dmn	agree:matched-game-watch-access:client gating	implementation	PASS	9 cases
+specs/games/matched-game-watch-access.dmn	valid	specification	PASS	decisions: matched-game-watch-access
+specs/games/matched-game-watch-access.dmn	agree:matched-game-watch-access:server enforcement in Light Cycles Duel	implementation	PASS	9 cases
+specs/games/puzzle-management-access.dmn	agree:puzzle-management-access:server enforcement	implementation	PASS	4 cases
+specs/games/puzzle-management-access.dmn	agree:puzzle-management-access:client gating	implementation	PASS	4 cases
+specs/games/puzzle-management-access.dmn	consistent:puzzle-management-access	specification	PASS	no input combination is answered twice
+specs/games/puzzle-management-access.dmn	bound	implementation	PASS	3 layers over puzzle-management-access
+specs/games/puzzle-management-access.dmn	complete:puzzle-management-access	specification	PASS	every input combination has an answer
+specs/games/puzzle-management-access.dmn	agree:puzzle-management-access:application decision	implementation	PASS	4 cases
+specs/games/puzzle-management-access.dmn	valid	specification	PASS	decisions: puzzle-management-access
+specs/games/puzzle-ready.openslo.yaml	objective:next-puzzle-is-ready-quickly:Nearly every next puzzle is on the board within one second	implementation	PASS	observed 1 (60/60 samples lte 1) vs target 0.99 over [2026-09-07T12:00:00.000Z, 2026-10-05T12:00:00.000Z]: met; 60 considered
+specs/games/puzzle-ready.openslo.yaml	bound	implementation	PASS	every indicator used has a measure
+specs/games/puzzle-ready.openslo.yaml	valid	specification	PASS	1 SLIs, 1 SLOs
+specs/games/unfinished-game-limit.dmn	agree:unfinished-game-limit:server enforcement in chess	implementation	PASS	18 cases
+specs/games/unfinished-game-limit.dmn	complete:unfinished-game-limit	specification	PASS	every input combination has an answer
+specs/games/unfinished-game-limit.dmn	agree:unfinished-game-limit:server enforcement in Word Tiles	implementation	PASS	18 cases
+specs/games/unfinished-game-limit.dmn	agree:unfinished-game-limit:server enforcement in Pong	implementation	PASS	18 cases
+specs/games/unfinished-game-limit.dmn	bound	implementation	PASS	10 layers over unfinished-game-limit
+specs/games/unfinished-game-limit.dmn	agree:unfinished-game-limit:server enforcement in secret pick	implementation	PASS	18 cases
+specs/games/unfinished-game-limit.dmn	consistent:unfinished-game-limit	specification	PASS	no input combination is answered twice
+specs/games/unfinished-game-limit.dmn	agree:unfinished-game-limit:server enforcement in Battleship	implementation	PASS	18 cases
+specs/games/unfinished-game-limit.dmn	agree:unfinished-game-limit:server enforcement in Connect Four	implementation	PASS	18 cases
+specs/games/unfinished-game-limit.dmn	agree:unfinished-game-limit:server enforcement in Classic Quoridor	implementation	PASS	18 cases
+specs/games/unfinished-game-limit.dmn	agree:unfinished-game-limit:application decision	implementation	PASS	18 cases
+specs/games/unfinished-game-limit.dmn	agree:unfinished-game-limit:server enforcement in Light Cycles Duel	implementation	PASS	18 cases
+specs/games/unfinished-game-limit.dmn	valid	specification	PASS	decisions: unfinished-game-limit
+specs/games/unfinished-game-limit.dmn	agree:unfinished-game-limit:client gating	implementation	PASS	18 cases
+specs/light-cycles/light-cycles-smooth-riding.openslo.yaml	objective:light-cycles-riders-move-evenly:Almost every cell is entered on time	implementation	PASS	observed 1 (936/936 samples lte 0.016) vs target 0.99 over [2023-10-17T22:13:40.983Z, 2023-11-14T22:13:40.983Z]: met; 936 considered
+specs/light-cycles/light-cycles-smooth-riding.openslo.yaml	bound	implementation	PASS	every indicator used has a measure
+specs/light-cycles/light-cycles-smooth-riding.openslo.yaml	valid	specification	PASS	1 SLIs, 1 SLOs
+specs/observatory/observatory-access.dmn	agree:observatory-access:application decision	implementation	PASS	6 cases
+specs/observatory/observatory-access.dmn	bound	implementation	PASS	1 layers over observatory-access
+specs/observatory/observatory-access.dmn	complete:observatory-access	specification	PASS	every input combination has an answer
+specs/observatory/observatory-access.dmn	consistent:observatory-access	specification	PASS	no input combination is answered twice
+specs/observatory/observatory-access.dmn	valid	specification	PASS	decisions: observatory-access
+specs/pong/pong-smooth-play.openslo.yaml	objective:pong-court-is-current:Nearly every refresh is at most 0.075 seconds old	implementation	PASS	observed 1 (10548/10548 samples lte 0.075) vs target 0.95 over [2023-10-17T22:13:41.000Z, 2023-11-14T22:13:41.000Z]: met; 10548 considered
+specs/pong/pong-smooth-play.openslo.yaml	objective:pong-paddle-answers-at-once:Almost every paddle moves by the next refresh	implementation	PASS	observed 1 (560/560 samples lte 0.017) vs target 0.99 over [2023-10-17T22:13:40.800Z, 2023-11-14T22:13:40.800Z]: met; 560 considered
+specs/pong/pong-smooth-play.openslo.yaml	objective:pong-own-paddle-moves-smoothly:Almost every refresh moves the paddle at its pace	implementation	PASS	observed 1 (3239/3239 samples lte 0.5) vs target 0.995 over [2023-10-17T22:13:41.000Z, 2023-11-14T22:13:41.000Z]: met; 3239 considered
+specs/pong/pong-smooth-play.openslo.yaml	objective:pong-ball-touches-what-it-bounces-off:Almost every bounce is shown touching	implementation	PASS	observed 1 (164/164 samples lte 1) vs target 0.99 over [2023-10-17T22:13:40.633Z, 2023-11-14T22:13:40.633Z]: met; 164 considered
+specs/pong/pong-smooth-play.openslo.yaml	bound	implementation	PASS	every indicator used has a measure
+specs/pong/pong-smooth-play.openslo.yaml	objective:pong-ball-moves-smoothly:Almost every refresh moves the ball at its pace	implementation	PASS	observed 0.999904 (10374/10375 samples lte 0.5) vs target 0.995 over [2023-10-17T22:13:41.000Z, 2023-11-14T22:13:41.000Z]: met; 10375 considered
+specs/pong/pong-smooth-play.openslo.yaml	objective:pong-court-is-current:Almost every refresh is at most 0.1 seconds old	implementation	PASS	observed 1 (10548/10548 samples lte 0.1) vs target 0.99 over [2023-10-17T22:13:41.000Z, 2023-11-14T22:13:41.000Z]: met; 10548 considered
+specs/pong/pong-smooth-play.openslo.yaml	valid	specification	PASS	5 SLIs, 5 SLOs
+specs/profile/privacy-access.dmn	consistent:privacy-access	specification	PASS	no input combination is answered twice
+specs/profile/privacy-access.dmn	bound	implementation	PASS	1 layers over privacy-access
+specs/profile/privacy-access.dmn	complete:privacy-access	specification	PASS	every input combination has an answer
+specs/profile/privacy-access.dmn	agree:privacy-access:application decision	implementation	PASS	24 cases
+specs/profile/privacy-access.dmn	valid	specification	PASS	decisions: privacy-access
+specs/profile/profile-audience.dmn	consistent:profile-audience	specification	PASS	no input combination is answered twice
+specs/profile/profile-audience.dmn	bound	implementation	PASS	2 layers over profile-audience
+specs/profile/profile-audience.dmn	complete:profile-audience	specification	PASS	every input combination has an answer
+specs/profile/profile-audience.dmn	agree:profile-audience:application decision	implementation	PASS	432 cases
+specs/profile/profile-audience.dmn	valid	specification	PASS	decisions: profile-audience
+specs/profile/profile-audience.dmn	agree:profile-audience:server enforcement	implementation	PASS	432 cases
+specs/puzzles/puzzle-content-access.dmn	agree:puzzle-content-access:application decision	implementation	PASS	36 cases
+specs/puzzles/puzzle-content-access.dmn	bound	implementation	PASS	3 layers over puzzle-content-access
+specs/puzzles/puzzle-content-access.dmn	consistent:puzzle-content-access	specification	PASS	no input combination is answered twice
+specs/puzzles/puzzle-content-access.dmn	agree:puzzle-content-access:server enforcement	implementation	PASS	36 cases
+specs/puzzles/puzzle-content-access.dmn	complete:puzzle-content-access	specification	PASS	every input combination has an answer
+specs/puzzles/puzzle-content-access.dmn	agree:puzzle-content-access:client gating	implementation	PASS	36 cases
+specs/puzzles/puzzle-content-access.dmn	valid	specification	PASS	decisions: puzzle-content-access
+specs/spaces/hosting-limit.dmn	agree:hosting-limit:client gating	implementation	PASS	12 cases
+specs/spaces/hosting-limit.dmn	bound	implementation	PASS	3 layers over hosting-limit
+specs/spaces/hosting-limit.dmn	agree:hosting-limit:server enforcement	implementation	PASS	12 cases
+specs/spaces/hosting-limit.dmn	complete:hosting-limit	specification	PASS	every input combination has an answer
+specs/spaces/hosting-limit.dmn	agree:hosting-limit:application decision	implementation	PASS	12 cases
+specs/spaces/hosting-limit.dmn	consistent:hosting-limit	specification	PASS	no input combination is answered twice
+specs/spaces/hosting-limit.dmn	valid	specification	PASS	decisions: hosting-limit
+specs/spaces/space-invite-reach.dmn	agree:space-invite-reach:server enforcement	implementation	PASS	36 cases
+specs/spaces/space-invite-reach.dmn	bound	implementation	PASS	2 layers over space-invite-reach
+specs/spaces/space-invite-reach.dmn	complete:space-invite-reach	specification	PASS	every input combination has an answer
+specs/spaces/space-invite-reach.dmn	consistent:space-invite-reach	specification	PASS	no input combination is answered twice
+specs/spaces/space-invite-reach.dmn	agree:space-invite-reach:application decision	implementation	PASS	36 cases
+specs/spaces/space-invite-reach.dmn	valid	specification	PASS	decisions: space-invite-reach
+specs/spaces/space-roles.dmn	agree:space-roles:client gating	implementation	PASS	108 cases
+specs/spaces/space-roles.dmn	agree:space-roles:application decision	implementation	PASS	108 cases
+specs/spaces/space-roles.dmn	consistent:space-roles	specification	PASS	no input combination is answered twice
+specs/spaces/space-roles.dmn	bound	implementation	PASS	3 layers over space-roles
+specs/spaces/space-roles.dmn	complete:space-roles	specification	PASS	every input combination has an answer
+specs/spaces/space-roles.dmn	agree:space-roles:server enforcement	implementation	PASS	81 cases
+specs/spaces/space-roles.dmn	valid	specification	PASS	decisions: space-roles
+specs/sync-engine/note-delivery.openslo.yaml	objective:notes-arrive-quickly:Nearly every note arrives within a fifth of a second	implementation	PASS	observed 1 (200/200 samples lte 200) vs target 0.95 over [2026-08-31T12:00:00.000Z, 2026-09-28T12:00:00.000Z]: met; 200 considered
+specs/sync-engine/note-delivery.openslo.yaml	bound	implementation	PASS	every indicator used has a measure
+specs/sync-engine/note-delivery.openslo.yaml	valid	specification	PASS	1 SLIs, 1 SLOs
+specs/synthetic-population/synthetic-population-access.dmn	consistent:synthetic-population-access	specification	PASS	no input combination is answered twice
+specs/synthetic-population/synthetic-population-access.dmn	complete:synthetic-population-access	specification	PASS	every input combination has an answer
+specs/synthetic-population/synthetic-population-access.dmn	agree:synthetic-population-access:application decision	implementation	PASS	10 cases
+specs/synthetic-population/synthetic-population-access.dmn	bound	implementation	PASS	1 layers over synthetic-population-access
+specs/synthetic-population/synthetic-population-access.dmn	valid	specification	PASS	decisions: synthetic-population-access

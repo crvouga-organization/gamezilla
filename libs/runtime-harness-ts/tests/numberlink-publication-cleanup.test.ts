@@ -35,6 +35,8 @@ test('publication cleanup withdraws from the current library without reloading i
     },
     actAsGuest: unused,
     spaceLink: unused,
+    copiedSpaceLink: unused,
+    guestMember: unused,
     openLink: unused,
     openGuest: unused,
     offline: unused,

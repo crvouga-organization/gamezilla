@@ -1,8 +1,23 @@
 import { expect, test } from 'bun:test';
 import {
   parseReleasePart,
+  releaseSpecs,
   splitReleaseSpecs,
 } from '../scripts/release-selection';
+
+test('the release browser measures every opening contract exactly once', () => {
+  const parts = splitReleaseSpecs(releaseSpecs(), 3, () => 1);
+  for (const opening of [
+    'first-opening',
+    'reopening',
+    'every-screen-opening',
+  ]) {
+    const suffix = '/specs/journeys/' + opening + '.feature';
+    expect(parts.flat().filter((path) => path.endsWith(suffix))).toHaveLength(
+      1
+    );
+  }
+});
 
 const WEIGHTS: Record<string, number> = {
   'specs/journeys/numberlink-packs.feature': 4,

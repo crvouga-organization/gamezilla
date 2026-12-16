@@ -35,7 +35,7 @@ export async function gameSessionBeforeDeletion(
   remember(w, DELETED_LINK, await spaceLinkOf(w));
 }
 
-Given("{actor}'s deleted account had a game session", async (w) => {
+Given("Alice's deleted account had a game session", async (w) => {
   expect(recall(w, DELETED_GAME)).toBeString();
   expect(recall(w, DELETED_LINK)).toBeString();
 });
@@ -76,7 +76,7 @@ Then(
   }
 );
 Then(
-  "{actor}'s personal-data export cannot include {actor}'s game session",
+  "{actor}'s personal-data export cannot include Alice's game session",
   async (w, actor: string) => {
     expect(await w.s.read(readExportedGameSessions, actor)).toEqual([]);
   }

@@ -36,11 +36,15 @@ Given(
   "{actor}'s matched game with {actor} was won by {actor} after {actor} resigned",
   async (
     w,
-    ...[first, second, , opponent]: [string, string, string, string]
+    ...[first, second, winner, opponent]: [string, string, string, string]
   ) => {
+    expect([winner, opponent].sort()).toEqual([first, second].sort());
     await pairedAt(w, first, second);
     await underWay(w);
     expect((await resignation(w, opponent)).result.ok).toBe(true);
+    await w.s.until((s) => multiplayerEndingView(s, winner), {
+      pred: (view) => view.result === `${winner} won`,
+    });
   }
 );
 Given(

@@ -30,8 +30,8 @@ Given(
 );
 
 When(
-  '{actor} acknowledges the notice about the note {string}',
-  async (w, actor: string, _title: string) => {
+  '{actor} acknowledges the notice about the note "Groceries"',
+  async (w, actor: string) => {
     const [notice] = await w.s.read(rejections, actor);
     if (notice === undefined) throw new Error(`${actor} has no notice`);
     await w.s.apply(mutate, actor, acknowledgeWriteRejectionMutation, {
@@ -41,8 +41,8 @@ When(
 );
 
 Then(
-  '{actor} has a notice that deleting the note {string} was refused',
-  async (w, actor: string, _title: string) => {
+  '{actor} has a notice that deleting the note "Groceries" was refused',
+  async (w, actor: string) => {
     const list = await w.s.until((s) => rejections(s, actor), {
       maxMs: SETTLE_MS,
       pred: (found) => found.length > 0,

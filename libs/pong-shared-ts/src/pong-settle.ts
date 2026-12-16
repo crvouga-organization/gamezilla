@@ -1,0 +1,59 @@
+import type { PongConfig } from './pong-config';
+import type { PongState } from './pong-state';
+
+function samePlay(a: PongState, b: PongState): boolean {
+  return (
+    a.phase === b.phase &&
+    a.feedback.points === b.feedback.points &&
+    a.feedback.serves === b.feedback.serves
+  );
+}
+
+const within = (value: number, low: number, high: number) =>
+  Math.max(low, Math.min(high, value));
+
+export function createPongSettle(config: PongConfig) {
+  const half = config.paddleHeight / 2;
+  const r = config.ballRadius;
+  return (
+    state: PongState,
+    shown: PongState,
+    corrected: PongState,
+    weight: number
+  ): PongState => {
+    const shift = (now: number, before: number, after: number) =>
+      now + (before - after) * weight;
+    const paddle = (side: 'left' | 'right') => ({
+      ...state.paddles[side],
+      y: within(
+        shift(
+          state.paddles[side].y,
+          shown.paddles[side].y,
+          corrected.paddles[side].y
+        ),
+        half,
+        config.height - half
+      ),
+    });
+    const paddles = { left: paddle('left'), right: paddle('right') };
+    if (!samePlay(state, shown) || !samePlay(state, corrected))
+      return { ...state, paddles };
+    return {
+      ...state,
+      paddles,
+      ball: {
+        ...state.ball,
+        x: within(
+          shift(state.ball.x, shown.ball.x, corrected.ball.x),
+          -r,
+          config.width + r
+        ),
+        y: within(
+          shift(state.ball.y, shown.ball.y, corrected.ball.y),
+          r,
+          config.height - r
+        ),
+      },
+    };
+  };
+}

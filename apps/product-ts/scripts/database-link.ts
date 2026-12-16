@@ -22,6 +22,7 @@ export type DatabaseLinkOptions = {
   readonly waitMs: number;
   readonly port?: number;
   readonly statementSample?: number;
+  readonly emulatesSingleWriter?: boolean;
 };
 
 export type ConnectionBill = {
@@ -55,8 +56,8 @@ const SESSION_STATEMENT =
   /^\s*(SET\b|SHOW\b|SELECT current_schema|BEGIN\b|COMMIT\b|ROLLBACK\b|SAVEPOINT\b|RELEASE\b)/i;
 
 type SessionPool = {
-  tryTake(): boolean;
-  release(): void;
+  tryTake(writer: boolean): boolean;
+  release(writer: boolean): void;
   enqueue(resume: () => boolean): void;
   forget(resume: () => boolean): void;
   peak(): number;
@@ -64,6 +65,7 @@ type SessionPool = {
 
 function createSessionPool(sessions: number): SessionPool {
   let inUse = 0;
+  let writing = false;
   let peak = 0;
   const waiting: Array<() => boolean> = [];
   const wake = (): void => {
@@ -72,17 +74,21 @@ function createSessionPool(sessions: number): SessionPool {
       let woken = 0;
       woken < queued && waiting.length > 0 && inUse < sessions;
       woken++
-    )
-      waiting.shift()?.();
+    ) {
+      const resume = waiting.shift();
+      if (resume && !resume()) waiting.push(resume);
+    }
   };
   return {
-    tryTake() {
-      if (inUse >= sessions) return false;
+    tryTake(writer: boolean) {
+      if (inUse >= sessions || (writer && writing)) return false;
+      if (writer) writing = true;
       inUse += 1;
       peak = Math.max(peak, inUse);
       return true;
     },
-    release() {
+    release(writer: boolean) {
+      if (writer) writing = false;
       inUse -= 1;
       wake();
     },
@@ -110,6 +116,7 @@ class LinkConnection {
   private readonly outbox: Frame[] = [];
   private ready = false;
   private holding = false;
+  private writing = false;
   private closed = false;
   private blind = false;
   private holdSince = 0;
@@ -211,24 +218,33 @@ class LinkConnection {
       );
   }
 
+  private writer(): boolean {
+    if (!this.args.options.emulatesSingleWriter) return false;
+    const first = this.outbox[0];
+    return (
+      !!first &&
+      /^(?:BEGIN\b[^;]*\bSERIALIZABLE|INSERT|DELETE|UPDATE|WITH\b[^;]*\b(?:UPDATE|DELETE|INSERT)|TRUNCATE)/i.test(
+        (statementOf(first) ?? '').trim()
+      )
+    );
+  }
+
   private takeSession(): boolean {
-    if (this.args.pool.tryTake()) {
+    if (this.waitSince !== null) return false;
+    this.writing = this.writer();
+    if (this.args.pool.tryTake(this.writing)) {
       this.beginHold();
       return true;
     }
-    if (this.waitSince === null) {
-      this.waitSince = this.args.now();
-      this.args.pool.enqueue(this.resume);
-      this.waitTimer = setTimeout(
-        () => this.refuse(),
-        this.args.options.waitMs
-      );
-    }
+    this.waitSince = this.args.now();
+    this.args.pool.enqueue(this.resume);
+    this.waitTimer = setTimeout(() => this.refuse(), this.args.options.waitMs);
     return false;
   }
 
   private takeAndPump(): boolean {
-    if (this.closed || !this.args.pool.tryTake()) return false;
+    if (this.closed) return true;
+    if (!this.args.pool.tryTake(this.writing)) return false;
     this.beginHold();
     this.pump();
     return true;
@@ -256,7 +272,7 @@ class LinkConnection {
       this.holdRoundTrips
     );
     this.holdRoundTrips = 0;
-    this.args.pool.release();
+    this.args.pool.release(this.writing);
   }
 
   private refuse(): void {

@@ -1,3 +1,4 @@
+import type { Launch } from './play-navigation';
 import { SpaceVisit } from './space-visit';
 
 export class GameScreenHistory {
@@ -15,6 +16,18 @@ export class GameScreenHistory {
   visit(space: string, game: string, screen: string): void {
     const visit = this.space(space);
     visit.enter(game, screen);
+  }
+
+  launch(space: string, game: string, screen: string, event: Launch): void {
+    this.space(space).launch(game, screen, event);
+  }
+
+  launchEvent(space: string): Launch {
+    return this.space(space).launchEvent();
+  }
+
+  showSetup(space: string): void {
+    this.space(space).showSetup();
   }
 
   openLinked(space: string, game: string, screen: string): void {

@@ -25,15 +25,15 @@ test('a player chip leaves room for its name and one line of facts, badge or non
     rule(read('pkgs/ui-root-client-ts/skin.css'), '.badge')
   )?.[1];
   expect(badge).toBeDefined();
-  expect(rule(sheet, '.chipFacts')).toContain(`height: ${badge ?? ''};`);
+  expect(rule(sheet, '.chipFacts')).toContain(`min-height: ${badge ?? ''};`);
 });
 
 // regression: player-chip-grows-when-a-badge-appears
 test("a chip's facts keep one line, no sliver of the next", () => {
   const facts = rule(read(SHEET), '.chipFacts');
-  expect(facts).toContain('flex-wrap: wrap;');
-  expect(facts).toContain('row-gap: var(--ui-space-xl);');
-  expect(facts).toContain('overflow: hidden;');
+  expect(facts).toContain('flex-wrap: nowrap;');
+  expect(facts).toContain('overflow-x: auto;');
+  expect(facts).not.toContain('overflow: hidden;');
 });
 
 test('compact tablet and short-phone chipFrame rules reserve avatar border-box height when timed hides avatars', () => {

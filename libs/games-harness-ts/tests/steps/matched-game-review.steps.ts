@@ -97,7 +97,7 @@ Given(
   reviewingFirstMove
 );
 Given(
-  "{actor} was reviewing the earlier position after the first move when {actor}'s next move was accepted",
+  "{actor} was reviewing the earlier position after the first move when Alice's next move was accepted",
   async (w, person: string) => {
     await reviewingFirstMove(w, person);
     const { revision } = await matchedGameOf(w, pairOf(w)[0]);
@@ -150,7 +150,7 @@ Then(
   (w, person: string) => currentSeen(w, person)
 );
 Then(
-  "{actor}'s board shows the current position with {actor}'s next move",
+  "{actor}'s board shows the current position with Alice's next move",
   (w, person: string) => currentSeen(w, person, 3)
 );
 Then('{actor} cannot review an earlier position', (w, person: string) =>

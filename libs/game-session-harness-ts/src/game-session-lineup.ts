@@ -240,7 +240,7 @@ async function startGameSession(
   if (refused !== '') throw new Error(`could not establish start: ${refused}`);
 }
 
-async function playHistory(
+export async function playHistory(
   s: ProductHarness,
   history: {
     readonly label: string;

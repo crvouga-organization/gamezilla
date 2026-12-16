@@ -17,8 +17,17 @@ export async function showPuzzleSetup(
 ): Promise<void> {
   const ui = await actorUi(s, actorId);
   if (await ui.get(Handles.chessPuzzleSetup).isVisible()) return;
-  if (await ui.get(Handles.chessPuzzlePlayScreen).isVisible())
+  if (await ui.get(Handles.chessPuzzlePlayScreen).isVisible()) {
     await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
+    await s.session.waitForIdle();
+    const exit = ui.get('game-back-confirm');
+    if (await exit.isVisible()) {
+      await exit.tap({ timeoutMs: WAIT_MS });
+      await s.session.waitForIdle();
+    }
+  }
+  const settings = ui.get(Handles.gameChoiceSettings('puzzle'));
+  if (await settings.isVisible()) await settings.tap({ timeoutMs: WAIT_MS });
   await ui.get(Handles.chessPuzzleSetup).expect.visible({ timeoutMs: WAIT_MS });
 }
 

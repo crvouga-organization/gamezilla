@@ -97,6 +97,23 @@ async function chooseClock(driver: Driver, clock: string): Promise<boolean> {
   return (await choice.attribute('aria-pressed')) === 'true';
 }
 
+export async function stopSearch(
+  driver: Driver
+): Promise<'idle' | 'stopped' | 'matched' | 'unavailable'> {
+  const waiting = driver.get('multiplayer-waiting');
+  if (!(await waiting.isVisible())) return 'idle';
+  const stop = driver.get('multiplayer-stop');
+  if (!(await stop.isVisible())) return 'unavailable';
+  await stop.tap();
+  await waiting.wait('hidden');
+  await driver.get('multiplayer-find').wait('visible', {
+    visibleOr: [FIND_AN_OPPONENT, 'multiplayer-game'],
+  });
+  return (await driver.get('multiplayer-game').isVisible())
+    ? 'matched'
+    : 'stopped';
+}
+
 export async function findOpponentFor(
   driver: Driver,
   demand: OpponentDemand

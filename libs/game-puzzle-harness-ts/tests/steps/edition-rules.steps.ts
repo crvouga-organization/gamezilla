@@ -26,8 +26,8 @@ Given(
 );
 
 Given(
-  "the game's rules have changed since {string} was published",
-  async (w, _title: string) => {
+  'the game\'s rules have changed since "River" was published',
+  async (w) => {
     await w.run.apply(changeGameRules);
   }
 );
@@ -36,7 +36,7 @@ When("the game's rules change", async (w) => {
   await w.run.apply(changeGameRules);
 });
 
-When('Bob resumes his saved attempt at {string}', async (w, _title: string) => {
+When('Bob resumes his saved attempt at "River"', async (w) => {
   await w.run.apply(resumeAttemptThroughScreen, 'bob:phone');
 });
 

@@ -4,6 +4,7 @@ import type { AfterUserChangeCommitted } from '@pkgs/auth-root-shared-ts/auth-pr
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+import { createMonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { drainAndNotifyOutbox, requestOutboxRegistry } from './outbox-drain';
 
@@ -11,7 +12,10 @@ export function changedAuthUserOutbox(ports: {
   readonly outboxConsumers: OutboxConsumerRegistry;
   readonly clock: Clock;
   readonly createId: CreateId;
+  readonly nextCheckpoint?: () => string;
 }) {
+  const nextCheckpoint =
+    ports.nextCheckpoint ?? createMonotonicCheckpoint(ports.clock.now).next;
   return async (
     externalUserId: string,
     tx: SqlTx
@@ -26,6 +30,7 @@ export function changedAuthUserOutbox(ports: {
         objectStore: store.objectStore,
         consumerRegistry: requestOutboxRegistry(ports.outboxConsumers),
         eventIds: [eventId],
+        nextCheckpoint,
       });
     };
   };

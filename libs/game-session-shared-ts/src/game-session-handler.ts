@@ -48,6 +48,7 @@ import type { GameSession, GameSessions } from './game-session-state';
 import {
   GameSessionsAttr,
   gameSessionBotPlays,
+  gameSessionPersonSide,
   newGameSession,
 } from './game-session-state';
 
@@ -204,6 +205,13 @@ export function handleGameSessionChoice(
     awaySince: (person) => gameSessionAwaySince(state, person),
     now: ctx.ts,
   });
+  if (game !== null && reason === 'only the participant to move may play') {
+    const explain = rules.turnsForPosition(game.fen)?.turnRejection;
+    if (explain)
+      return refuseGameSession(
+        explain(game.turn, gameSessionPersonSide(game, ctx.identity))
+      );
+  }
   if (reason !== '') return refuseGameSession(reason);
   if (choice.operation === 'create' || choice.operation === 'rematch')
     return createChoiceResult(state, ctx, choice, {

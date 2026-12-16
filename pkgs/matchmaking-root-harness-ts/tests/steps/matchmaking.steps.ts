@@ -73,14 +73,18 @@ export async function expectMatchedWith(
   ]);
 }
 
-async function leaveResult(w: MatchmakingWorld): Promise<LeaveResult> {
-  return expectLeave(await w.harness.read(lastLeave));
+async function leaveResult(
+  w: MatchmakingWorld,
+  person: string
+): Promise<LeaveResult> {
+  return expectLeave(await w.harness.read(lastLeave, person));
 }
 
 async function updateResult(
-  w: MatchmakingWorld
+  w: MatchmakingWorld,
+  person: string
 ): Promise<UpdateFormulasResult> {
-  return expectUpdate(await w.harness.read(lastUpdate));
+  return expectUpdate(await w.harness.read(lastUpdate, person));
 }
 
 Given('{actor} is waiting for a match', async (w, person: string) => {
@@ -114,7 +118,7 @@ Given(
 Given('{actor} has stopped waiting', async (w, person: string) => {
   await waitsForMatch(w, person);
   await w.harness.apply(stopWaiting, { person });
-  if (!(await leaveResult(w)).removed) {
+  if (!(await leaveResult(w, person)).removed) {
     throw new Error(`setup: ${person} did not stop waiting`);
   }
 });
@@ -123,7 +127,7 @@ Given(
   '{actor} has widened her/his range to {int} points',
   async (w, person: string, range: number) => {
     await w.harness.apply(changeRange, { person, range });
-    if (!(await updateResult(w)).updated) {
+    if (!(await updateResult(w, person)).updated) {
       throw new Error(`setup: ${person}'s range did not change`);
     }
   }
@@ -165,20 +169,20 @@ Then(
   }
 );
 
-Then('{actor} is told she/he is already waiting', async (w) => {
+Then('Alice is told she/he is already waiting', async (w) => {
   expect(await w.harness.read(lastWait)).toBe('alreadyWaiting');
 });
 
-Then('{actor} sees she/he stopped waiting', async (w) => {
-  expect((await leaveResult(w)).removed).toBe(true);
+Then('Alice sees she/he stopped waiting', async (w) => {
+  expect((await leaveResult(w, 'alice')).removed).toBe(true);
 });
 
 Then('{actor} is not waiting( for a match)', async (w, person: string) => {
   expect(await standing(w, person)).toBeNull();
 });
 
-Then('{actor} is told there was nothing to stop', async (w) => {
-  expect((await leaveResult(w)).removed).toBe(false);
+Then('{actor} is told there was nothing to stop', async (w, person: string) => {
+  expect((await leaveResult(w, person)).removed).toBe(false);
 });
 
 Then(
@@ -188,10 +192,13 @@ Then(
   }
 );
 
-Then('{actor} sees her/his change counted', async (w) => {
-  expect((await updateResult(w)).updated).toBe(true);
+Then('Alice sees her/his change counted', async (w) => {
+  expect((await updateResult(w, 'alice')).updated).toBe(true);
 });
 
-Then('{actor} is told her/his change did not count', async (w) => {
-  expect((await updateResult(w)).updated).toBe(false);
-});
+Then(
+  '{actor} is told her/his change did not count',
+  async (w, person: string) => {
+    expect((await updateResult(w, person)).updated).toBe(false);
+  }
+);

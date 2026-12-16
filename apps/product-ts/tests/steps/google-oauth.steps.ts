@@ -50,7 +50,7 @@ async function authorize(
 }
 
 Then(
-  'Google agrees to send people back to the app after they sign in',
+  'Google accepts this environment’s return address for sign-in',
   async (w) => {
     const callback = googleRedirectUri(w.env);
     const verdict = await authorize(
@@ -68,7 +68,7 @@ Then(
 );
 
 Then(
-  'Google recognises the app when it finishes signing a person in',
+  'Google recognises the app even when the sign-in code was never issued',
   async (w) => {
     const verdict = await exchangeUnissuedGoogleCode({
       http: w.http,

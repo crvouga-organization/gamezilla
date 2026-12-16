@@ -14,7 +14,7 @@ import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-contex
 import type { GameFrameBoardProps } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { JSX } from '@solidjs/web';
-import { createEffect, For } from 'solid-js';
+import { createEffect, createMemo, For } from 'solid-js';
 import { MultiplayerFrameBoard } from './multiplayer-frame-board';
 import type { MultiplayerViewer } from './multiplayer-seat';
 import { MultiplayerSeat } from './multiplayer-seat';
@@ -223,10 +223,18 @@ export function MultiplayerBoard(props: BoardProps): JSX.Element {
     () => props.game,
     () => props.myId
   );
+  const gameId = createMemo(() => props.game.id);
+  const position = createMemo(() =>
+    simulation.active() ? simulation.position() : null
+  );
   createEffect(
-    () => (simulation.active() ? simulation.position() : null),
-    (position) => {
-      props.onSimulation?.({ gameId: props.game.id, position });
+    () => ({
+      report: props.onSimulation,
+      gameId: gameId(),
+      position: position(),
+    }),
+    ({ report, gameId, position }) => {
+      report?.({ gameId, position });
     }
   );
   const canMove = () =>

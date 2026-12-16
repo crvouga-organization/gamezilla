@@ -225,6 +225,7 @@ metadata:
   name: queued-work-never-sits-stuck
   displayName: Queued work never sits stuck
   labels:
+    evidence-schedule: every-slice
     tier: "1"
 spec:
   description: >-

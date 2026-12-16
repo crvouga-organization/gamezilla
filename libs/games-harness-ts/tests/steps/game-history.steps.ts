@@ -21,7 +21,7 @@ import {
   view,
 } from './game-world';
 
-Given('{actor} has won a game session', async (w) =>
+Given('Alice has won a game session', async (w) =>
   setupGameSession(w, { moves: turnGameOf(w).fixtures.firstSideVictory })
 );
 Given(

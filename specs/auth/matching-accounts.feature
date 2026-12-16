@@ -49,9 +49,21 @@ Feature: Confirming a matching account
       When Carol confirms the matching account with Google
       Then Carol is signed into the same account
 
+    Scenario: Confirming 10 minutes after being asked is too late
+      Given Carol was asked to confirm the matching account with Google 10 minutes ago
+      When Carol confirms the matching account with Google
+      Then Carol is told the chance to confirm has lapsed
+      And Carol is signed out
+
     Scenario: Confirming 11 minutes after being asked is too late
       Given Carol was asked to confirm the matching account with Google 11 minutes ago
       When Carol confirms the matching account with Google
+      Then Carol is told the chance to confirm has lapsed
+      And Carol is signed out
+
+    Scenario: Keeping the accounts separate 10 minutes after being asked is too late
+      Given Carol was asked to confirm the matching account with Google 10 minutes ago
+      When Carol keeps the accounts separate
       Then Carol is told the chance to confirm has lapsed
       And Carol is signed out
 

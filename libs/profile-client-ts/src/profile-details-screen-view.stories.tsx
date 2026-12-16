@@ -120,7 +120,7 @@ export const LocationDenied: Story = {
     );
     await expect(
       await within(canvasElement.ownerDocument.body).findByText(
-        'Could not access your location. Check browser permissions.'
+        'Could not access your location. Check location permissions.'
       )
     ).toBeVisible();
   },

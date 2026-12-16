@@ -2,7 +2,7 @@
 # person is to the product. Other contexts borrow the published terms (guest,
 # account, sign in, sign out, sign-in method, username, avatar, profile, no
 # longer allowed, stand-in name, stop allowing, start allowing) with
-# `from: profile`; see the context map.
+# `from: profile`; see the context map in “Product behavior and evidence”.
 context: Identity
 purpose: >-
   Who a person is to the product: a guest with a username and avatar from
@@ -259,7 +259,6 @@ terms:
     definition: >-
       Change one's own username ("Alice renames themselves to @alice_w").
     forms: [renames themselves, renamed themselves, renaming themselves, rename oneself]
-    published: true
 
   - term: username change
     definition: >-

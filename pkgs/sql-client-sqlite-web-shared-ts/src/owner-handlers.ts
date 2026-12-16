@@ -6,6 +6,7 @@ import type {
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Value } from '@pkgs/sql-root-shared-ts/sql';
 import type { OwnerLane, RunExclusive } from './owner-queue';
+import { readLaneOfSql } from './owner-queue';
 import type { RpcRequest, RpcResponse, SqlWire } from './rpc';
 import { RPC_ERROR_TX_ABORTED, serializeError, withErrorCode } from './rpc';
 import { isSqlWire, sqlBatchFromWire, sqlFromWire } from './sql-wire';
@@ -52,8 +53,13 @@ function isBytesPayload(
 }
 
 function laneOf(sql: SqlWire): OwnerLane | undefined {
-  return /^\s*SELECT\b/i.test(sql.sql) ? 'read' : undefined;
+  return readLaneOfSql(sql.sql);
 }
+
+const preparedStatementLanes = new WeakMap<
+  PreparedStatement<Record<string, unknown>>,
+  OwnerLane | undefined
+>();
 
 function requestOrigin(request: RpcRequest): string | undefined {
   return request.origin ?? request.from;
@@ -203,9 +209,11 @@ async function handlePrepare(
   deps: OwnerHandlerDeps,
   request: RpcRequest
 ): Promise<RpcResponse> {
+  const wire = checkedPayload(request, isSqlWire);
   const stmtId = await deps.runExclusive(async () => {
     const c = await deps.ensureOpen();
-    const stmt = c.prepare(sqlFromWire(checkedPayload(request, isSqlWire)));
+    const stmt = c.prepare(sqlFromWire(wire));
+    preparedStatementLanes.set(stmt, laneOf(wire));
     const id = deps.nextStmtId();
     deps.stmts.set(id, stmt);
     return id;
@@ -218,10 +226,13 @@ async function handleStmtQuery(
   request: RpcRequest
 ): Promise<RpcResponse> {
   const payload = checkedPayload(request, isStmtPayload);
+  const prepared = deps.stmts.get(payload.stmtId);
+  const lane =
+    prepared === undefined ? undefined : preparedStatementLanes.get(prepared);
   const rows = await deps.runExclusive(async () => {
     const stmt = lookupStmt(deps, payload.stmtId);
     return stmt.query([...payload.params]);
-  });
+  }, lane);
   return { id: request.id, ok: true, result: rows };
 }
 

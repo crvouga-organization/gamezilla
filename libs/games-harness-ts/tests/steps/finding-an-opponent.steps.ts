@@ -273,12 +273,11 @@ Then(
       await told(w, actor, 'OFFLINE');
   }
 );
-Then(
-  '{actor} is told {word} is not an offered clock choice',
-  (w, actor: string) => told(w, actor, 'CHESS_TIME_CONTROL_NOT_OFFERED')
+Then('{actor} is told 4+0 is not an offered clock choice', (w, actor: string) =>
+  told(w, actor, 'CHESS_TIME_CONTROL_NOT_OFFERED')
 );
 Then(
-  '{actor} is told {int} day(s) per move is not an offered clock choice',
+  '{actor} is told 8 day(s) per move is not an offered clock choice',
   (w, actor: string) => told(w, actor, 'CHESS_TIME_CONTROL_NOT_OFFERED')
 );
 Then(

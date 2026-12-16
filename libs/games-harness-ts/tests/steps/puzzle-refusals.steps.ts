@@ -51,8 +51,8 @@ When(
 );
 
 Then(
-  "{actor}'s choice is refused because {puzzleRefusal}",
-  async (w, _actor: Actor, reason: string) => {
+  "Alice's choice is refused because {puzzleRefusal}",
+  async (w, reason: string) => {
     const outcome = await w.s.read(readLastPuzzleCommandOutcome);
     expect(outcome.kind).toBe('refused');
     expect(await w.s.read(readLastPuzzleRefusal)).toBe(reason);

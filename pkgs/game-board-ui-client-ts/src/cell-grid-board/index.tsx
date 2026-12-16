@@ -10,13 +10,13 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { GameSurfaceName } from '@pkgs/ui-root-shared-ts/css-vars';
 import type { JSX } from '@solidjs/web';
 import { definePrimitive } from '@ui-sdk/core';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createParts } from '@ui-sdk/solid/primitive';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import {
   type BattleshipShipOverlayItem,
   BattleshipShipsLayer,
 } from '../battleship-ships/index';
+import { createCellButtonRef } from '../board-cell-button';
 import styles from './cell-grid-board.module.css';
 import battleship from './cell-grid-board-battleship.module.css';
 import quoridor from './cell-grid-board-quoridor.module.css';
@@ -259,6 +259,7 @@ function clearCellHover(target: {
 
 function CellButton(props: {
   board: CellGridBoardProps;
+  cue: UiCuePort;
   index: number;
   crosshair: boolean;
   focusable: boolean;
@@ -266,11 +267,11 @@ function CellButton(props: {
   onHoverCell: (id: string | null) => void;
   onKey: (event: KeyboardEvent, index: number) => void;
 }): JSX.Element {
-  const cue = useUiCue();
   const cell = createMemo(() => props.board.cells[props.index]);
   const id = () => cell()?.id ?? '';
   return (
-    <SdkButton
+    <button
+      ref={createCellButtonRef()}
       type="button"
       class={`${styles['cell']} ${battleship['cell']}`}
       data-index={props.index}
@@ -299,10 +300,10 @@ function CellButton(props: {
       onPointerEnter={(event) => handleCellPointerEnter(event, props, id())}
       onPointerLeave={() => clearCellHover(props)}
       onKeyDown={(event) => props.onKey(event, props.index)}
-      onClick={() => pressCell(props.board, cell(), cue)}
+      onClick={() => pressCell(props.board, cell(), props.cue)}
     >
       <CellGlyph cell={cell()} />
-    </SdkButton>
+    </button>
   );
 }
 
@@ -329,6 +330,7 @@ function CellCoordinate(props: {
 
 function GridCell(props: {
   board: CellGridBoardProps;
+  cue: UiCuePort;
   index: number;
   coordinates?: CellCoordinates | undefined;
   rowActive: boolean;
@@ -343,6 +345,7 @@ function GridCell(props: {
     <span class={`${styles['tile']} ${battleship['tile']}`}>
       <CellButton
         board={props.board}
+        cue={props.cue}
         index={props.index}
         crosshair={props.crosshair}
         focusable={props.focusable}
@@ -458,6 +461,7 @@ function GridCellsMatrix(props: {
   onHoverCell: (id: string | null) => void;
   onKey: (event: KeyboardEvent, index: number) => void;
 }): JSX.Element {
+  const cue = useUiCue();
   return (
     <For each={props.rows}>
       {(row) => (
@@ -475,6 +479,7 @@ function GridCellsMatrix(props: {
             return (
               <GridCell
                 board={props.board}
+                cue={cue}
                 index={index()}
                 coordinates={cellCoordinates(props.board, row, column)}
                 rowActive={rowHit()}

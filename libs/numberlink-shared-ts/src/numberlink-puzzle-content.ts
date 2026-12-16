@@ -9,6 +9,7 @@ import { parseNumberlinkAction } from './numberlink-action';
 import { crossroads } from './numberlink-crossroads';
 import { decodeNumberlinkDefinition } from './numberlink-definition';
 import { solveNumberlink } from './numberlink-solver';
+import { findNumberlinkSolution } from './numberlink-solver-fast';
 import {
   applyNumberlinkAction,
   connectedPairs,
@@ -204,6 +205,15 @@ function createWitnessStore() {
 
 type WitnessStore = ReturnType<typeof createWitnessStore>;
 
+const HINT_NODE_BUDGET = 400;
+
+function solveForHint(board: NumberlinkDefinition): NumberlinkState | null {
+  const quick = findNumberlinkSolution(board, HINT_NODE_BUDGET);
+  if (quick !== null) return quick;
+  const result = solveNumberlink(board);
+  return result.status === 'solved' ? result.solution : null;
+}
+
 function hint(
   memo: NumberlinkMemo,
   witnesses: WitnessStore,
@@ -216,9 +226,9 @@ function hint(
   if (!progress.valid) return null;
   let paths = witnesses.get(definition);
   if (paths === undefined) {
-    const result = solveNumberlink(board.value);
-    if (result.status !== 'solved') return null;
-    paths = result.solution.paths;
+    const solution = solveForHint(board.value);
+    if (solution === null) return null;
+    paths = solution.paths;
     witnesses.remember(definition, paths);
   }
   const next = paths.find((path: NumberlinkPath) => {

@@ -12,6 +12,7 @@ test('presentation runs ahead of the latest snapshot, never falls behind what it
     'continuousRaceGame.registration.simulation'
   );
   const replica = new SimulationReplica({
+    watching: () => false,
     simulation,
     clock: time.clock,
     send: () => null,
@@ -64,6 +65,7 @@ test('a game that runs on this device is presented where it is, not predicted ah
     'continuousRaceGame.registration.simulation'
   );
   const replica = new SimulationReplica({
+    watching: () => false,
     simulation,
     clock: time.clock,
     send: () => null,

@@ -83,8 +83,8 @@ Then(
   }
 );
 Then(
-  "{actor} hears {actor}'s shot at {word} on her own board",
-  async (w, actor: string, _shooter: string, cell: string) => {
+  "{actor} hears Bob's shot at {word} on her own board",
+  async (w, actor: string, cell: string) => {
     const words = `(missed at|hit at) ${escaped(cell)}\\. Your turn\\.`;
     await hears(w, actor, new RegExp(words, 'i'));
   }

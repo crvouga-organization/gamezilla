@@ -24,3 +24,8 @@ body {
 .msh-chrome > .msh-switcher:not([style]) {
   visibility: hidden;
 }
+
+.msh-bar [role="group"] button {
+  min-width: 24px;
+  min-height: 24px;
+}

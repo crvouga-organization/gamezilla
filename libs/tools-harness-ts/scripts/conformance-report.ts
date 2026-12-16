@@ -1,9 +1,11 @@
 #!/usr/bin/env bun
+
 // @io-wall-ok filesystem process environment platform
 
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { requiredRoutes } from '@libs/harness-ts/product-journey';
 import {
   readEvidence,
   readVariantRequirements,
@@ -13,12 +15,14 @@ import type { EvidenceRecord } from '@pkgs/conformance-shared-ts/evidence';
 import { sha256 } from '@pkgs/conformance-shared-ts/evidence';
 import type { VariantRequirements } from '@pkgs/conformance-shared-ts/variants';
 import { specVariants } from '@pkgs/conformance-shared-ts/variants';
+import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { modelTemporalProperties } from '@pkgs/quint-server-ts/temporal';
 import type { ReportInput, ReportSpec } from '../conformance/evaluate';
 import { evaluateLines, evaluateVariantCells } from '../conformance/evaluate';
 import { EVIDENCE_MAP, RELEASE_GATE_TASKS } from '../conformance/evidence-map';
 import { gateVerdicts } from '../conformance/gate-verdicts';
+import { requiredEvidence } from '../conformance/required-evidence';
 import { variantSummary } from '../conformance/variant-evidence';
 import type { ConformanceReport } from '../conformance/verdict';
 import {
@@ -62,10 +66,21 @@ const scenarios = new Map(
     )
   )
 );
+const policies = parseOpenSlo(
+  readFileSync(
+    join(
+      REPO_ROOT,
+      'libs/observability-server-ts/slo-alert-policies.openslo.yaml'
+    ),
+    'utf8'
+  )
+);
+if (!policies.ok) throw new Error(policies.issues.join('\n'));
 const reportSpecs: ReportSpec[] = specs.map((spec) => {
   const source = readFileSync(join(REPO_ROOT, spec.path), 'utf8');
   return {
     ...spec,
+    required: requiredEvidence(spec, source, policies.doc.alertPolicies),
     sha256: sha256(source),
     accessibility: EVIDENCE_MAP.accessibility.includes(spec.path),
     scenarios: scenarios.get(spec.path) ?? [],
@@ -91,6 +106,10 @@ const decisionSpec = new Map(
 );
 const input: ReportInput = {
   specs: reportSpecs,
+  routes: requiredRoutes(
+    readFileSync(join(REPO_ROOT, 'specs/product.machine.json'), 'utf8'),
+    readFileSync(join(REPO_ROOT, 'specs/journeys.yaml'), 'utf8')
+  ),
   records,
   malformed,
   variants: specVariants(declared),

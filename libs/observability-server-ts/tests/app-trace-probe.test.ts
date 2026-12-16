@@ -120,13 +120,13 @@ test('the database request carries the investigation id to a route that opens th
     fetch: async (input, init) => {
       seen.url = String(input);
       seen.traceparent = new Headers(init?.headers).get('traceparent');
-      return Response.json(null);
+      return Response.json({ status: 'pass' });
     },
   };
   expect(await requestDatabaseTrace(http, 'https://app.example/', probe)).toBe(
     true
   );
-  expect(seen.url).toBe('https://app.example/api/auth/session');
+  expect(seen.url).toBe('https://app.example/api/health/ready');
   expect(seen.traceparent).toBe(`00-${probe.traceId}-${probe.spanId}-01`);
   const failing: HttpClient = {
     fetch: async () => new Response('down', { status: 503 }),

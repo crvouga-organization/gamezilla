@@ -15,6 +15,7 @@ import type {
   LightCyclesRider,
   LightCyclesState,
 } from '@libs/light-cycles-shared-ts/light-cycles-state';
+import { lightCyclesGlide } from '@libs/light-cycles-shared-ts/light-cycles-step';
 import { TrailRace } from '@pkgs/game-board-ui-client-ts/race';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -233,7 +234,10 @@ function Arena(props: ArenaProps): JSX.Element {
   useArenaCues(props, controlled, cues);
   return (
     <TrailRace
-      state={props.state}
+      state={{
+        ...props.state,
+        glide: lightCyclesGlide(props.state, config.movementTicks),
+      }}
       names={LIGHT_CYCLES_RIDERS}
       controls={controlled()}
       activity={activity()}

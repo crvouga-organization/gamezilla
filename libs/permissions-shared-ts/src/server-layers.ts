@@ -4,7 +4,8 @@ import type { MutationAuthorize } from '@pkgs/sync-engine-shared-ts/mutations-ty
 import { grantKeyOf } from './capabilities';
 import { consumeQuotaMutation } from './consume-quota-mutation';
 import { capabilityOf, identityFor, personOf } from './people';
-import { ACTION } from './permission-catalog';
+import { ACTION, PERMISSION } from './permission-catalog';
+import { permissionPolicyForAdmins } from './permission-policy';
 import { insertStarted, startedEntries } from './puzzle-ledger';
 import { DAILY_PUZZLE_LIMIT_REASONS } from './reasons';
 import type { ServerCase, ServerOperation } from './server';
@@ -12,7 +13,9 @@ import {
   allOperations,
   authorizeOperation,
   mutationsDeclaring,
+  queryGuardOperation,
   replayOperation,
+  routeGuardOperation,
   serverEnforcementLayer,
 } from './server';
 import type { AppPolicy } from './world';
@@ -68,4 +71,37 @@ export function dailyPuzzleLimitServerLayer(options: {
       }),
     operationFor: () => consume,
   });
+}
+
+export function administrationServerLayer(
+  tables: readonly TableDef[]
+): DecisionLayer {
+  const identity = identityFor('free account');
+  const routes = {
+    'open the administration site': routeGuardOperation(PERMISSION.adminAccess),
+    'view the User Observatory': queryGuardOperation(
+      PERMISSION.observatoryView
+    ),
+    'watch someone live': queryGuardOperation(PERMISSION.observatoryWatch),
+    'view the Synthetic Population panel': queryGuardOperation(
+      PERMISSION.syntheticPopulationView
+    ),
+    'inspect a Synthetic User': queryGuardOperation(
+      PERMISSION.syntheticPopulationInspect
+    ),
+  };
+  return {
+    observes: ['answer'],
+    decide(input, context) {
+      const policy = permissionPolicyForAdmins(
+        input['authorized for this capability'] === 'yes'
+          ? [identity.actorId]
+          : []
+      );
+      return accessServerLayer({ tables, policy, routes }).decide(
+        { ...input, 'who is asking': 'free account' },
+        context
+      );
+    },
+  };
 }
