@@ -71,16 +71,15 @@ test('a bubble that grows with its words needs nothing to open', () => {
   expect(screen.queryByRole('button')).toBeNull();
 });
 
-test('during speech the recording leads and the latest board detail remains expandable', () => {
-  const [caption, setCaption] = createSignal<string | null>(
-    'What could they take?'
-  );
-  const [text, setText] = createSignal(WRONG_MOVE);
+test('during speech the bubble displays one synchronized caption and stays expandable', () => {
+  const [caption, setCaption] = createSignal<string | null>(WRONG_MOVE);
+  const [text, setText] = createSignal('Check the open file.');
   renderUi(
     () => (
       <SpeechBubble
         text={text()}
         caption={caption()}
+        speaking={caption() !== null}
         numberOfLines={1}
         header="Your turn"
         fixedHeight
@@ -89,24 +88,24 @@ test('during speech the recording leads and the latest board detail remains expa
     { width: 320, height: 560 }
   );
   const words = screen.getByRole('status');
-  const spoken = screen.getByText('What could they take?');
+  const spoken = screen.getByText(WRONG_MOVE);
   expect(spoken).toHaveAttribute('data-speech-caption');
-  expect(screen.getByText(WRONG_MOVE)).toHaveAttribute('data-speech-detail');
+  expect(document.querySelector('[data-speech-detail]')).toBeNull();
+  expect(
+    document.querySelector('[data-component="SpeechBubble"]')
+  ).toHaveAttribute('data-speaking', 'true');
   layOut(words, 96);
   fireEvent.click(screen.getByRole('button', WHOLE));
   flush();
   expect(words.style.overflow).not.toBe('hidden');
-  setText('Check the open file.');
+  setText('Take the open file cleanly.');
   flush();
-  expect(screen.getByText('What could they take?')).toBe(spoken);
-  expect(screen.getByText('Check the open file.')).toHaveAttribute(
-    'data-speech-detail'
-  );
+  expect(screen.getByText(WRONG_MOVE)).toBe(spoken);
   expect(screen.getByText('Your turn')).toBeVisible();
   setCaption(null);
   flush();
-  expect(screen.queryByText('What could they take?')).toBeNull();
-  expect(screen.getByText('Check the open file.')).toBe(words);
+  expect(screen.queryByText(WRONG_MOVE)).toBeNull();
+  expect(screen.getByText('Take the open file cleanly.')).toBe(words);
 });
 
 // regression: speech-bubble-toggle-shifts

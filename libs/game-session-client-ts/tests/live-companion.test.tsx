@@ -231,7 +231,11 @@ describe('the companion in a game against a bot', () => {
     live.to(botGame(['a']));
     expect(live.line().message).toBe('hello');
     live.settle();
-    expect(live.line()).toMatchObject({ message: QUIET, hushed: true });
+    expect(live.line()).toMatchObject({
+      message: QUIET,
+      hushed: true,
+      prompt: { query: { concept: 'observing' } },
+    });
     expect(live.line().move).toBeUndefined();
   });
 
@@ -260,7 +264,9 @@ describe('the companion in a game against a bot', () => {
     live.play('a');
     live.play('a', 'b', 'c');
     expect(live.line()).toMatchObject({ mood: 'pleased' });
-    expect(live.line().message).toContain('Back on track');
+    expect(live.line().message).toContain(
+      'Nice recovery. Back on steady ground.'
+    );
     live.play('a', 'b', 'c', 'd', 'e');
     expect(live.line().message).toBe('two');
     live.play('a', 'b', 'c', 'd', 'e', 'f', 'g');
@@ -327,7 +333,7 @@ describe('asking the companion in a game against a bot', () => {
     live.companion().onHint();
     flush();
     live.play('a', 'b', 'best');
-    expect(live.line().message).toContain('You found it');
+    expect(live.line().message).toContain("That's the one. Nicely spotted.");
   });
 
   test('a game between people has no companion', async () => {

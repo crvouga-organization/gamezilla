@@ -110,13 +110,13 @@ describe('turbo verify/deploy graph invariants', () => {
     );
     for (const task of ['src', 'tc'])
       expect(present(tools.tasks[task], task).inputs).toContain(
-        '!scripts/verify-task-costs.json'
+        '!scripts/verify-task-costs*.json'
       );
     expect(present(tools.tasks['lint'], 'lint').inputs).not.toContain(
-      '!scripts/verify-task-costs.json'
+      '!scripts/verify-task-costs*.json'
     );
     expect(present(tools.tasks['test'], 'test').inputs).not.toContain(
-      '!scripts/verify-task-costs.json'
+      '!scripts/verify-task-costs*.json'
     );
   });
 });

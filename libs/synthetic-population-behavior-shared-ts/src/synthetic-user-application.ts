@@ -215,6 +215,7 @@ export class SyntheticUserApplication {
     draws: readonly number[],
     preferred: readonly string[]
   ): Promise<boolean> {
+    if (inputs.hasActiveMatch) return true;
     if (selected.activity === 'loggingOut') {
       this.transition({ type: 'LOG_OUT' });
       await logOutThroughUi(this.driver);

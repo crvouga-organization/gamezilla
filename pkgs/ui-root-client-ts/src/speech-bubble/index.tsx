@@ -17,6 +17,8 @@ export type SpeechBubbleProps = {
   text: string;
   /** Verbatim recording. Context stays available even if the board moves on. */
   caption?: string | null | undefined;
+  /** Whether the companion is actively speaking this bubble right now. */
+  speaking?: boolean | undefined;
   /**
    * Optional strip rendered above the message body. Use null to keep the
    * strip empty, so the words stay put when a header arrives later.
@@ -138,17 +140,9 @@ function BubbleWords(
   return (
     <Show when={props.caption} fallback={props.text}>
       {(words) => (
-        <>
-          <span class={styles['caption']} data-speech-caption>
-            {words()}
-          </span>
-          <Show when={props.text && props.text !== words()}>
-            <br />
-            <span class={styles['detail']} data-speech-detail>
-              {props.text}
-            </span>
-          </Show>
-        </>
+        <span class={styles['caption']} data-speech-caption>
+          {words()}
+        </span>
       )}
     </Show>
   );
@@ -230,6 +224,18 @@ function SpeechBubbleHeader(props: {
   );
 }
 
+function SpeechBubbleTail(): JSX.Element {
+  return (
+    <div
+      class={[
+        'box relative z-1 size-4 -me-2 rotate-45 rounded-sm bg-surface-elevated border-b border-l border-border',
+        styles['tail'],
+      ]}
+      aria-hidden="true"
+    />
+  );
+}
+
 /** What someone says, as an elevated speech bubble adapting to the active theme.
  *
  * Words stay readable while speech loads. The live region remains mounted
@@ -242,7 +248,7 @@ export function SpeechBubble(props: SpeechBubbleProps): JSX.Element {
   const [words, setWords] = createSignal<HTMLElement | undefined>();
   const cut = createWordsCut({
     words,
-    text: () => `${props.caption ?? ''}\n${props.text}`,
+    text: () => props.caption ?? props.text,
     room: () => (fixed() ? lines() * BUBBLE_LINE_HEIGHT : null),
   });
   const [opened, setOpened] = createSignal(() => {
@@ -259,13 +265,16 @@ export function SpeechBubble(props: SpeechBubbleProps): JSX.Element {
       class="box flex-1 flex-row items-center min-w-0"
       data-component="SpeechBubble"
       data-has-heading={header.present() ? 'true' : undefined}
+      data-speaking={props.speaking || props.caption ? 'true' : undefined}
       style={{ filter: 'var(--ui-drop-piece)' }}
     >
+      <SpeechBubbleTail />
       <div
-        class="box relative z-1 size-4 -me-2 rotate-45 rounded-sm bg-surface-elevated border-b border-l border-border"
-        aria-hidden="true"
-      />
-      <div class="box flex-1 min-w-0 rounded-card border border-border bg-surface-elevated px-3 py-2">
+        class={[
+          'box flex-1 min-w-0 rounded-card border border-border bg-surface-elevated px-3 py-2',
+          styles['card'],
+        ]}
+      >
         <Show when={props.header !== undefined}>
           <SpeechBubbleHeader content={header.content()} />
         </Show>

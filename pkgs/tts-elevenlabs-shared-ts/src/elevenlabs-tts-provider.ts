@@ -21,9 +21,22 @@ export type ElevenLabsTtsProviderOptions = {
   readonly baseUrl?: string;
 };
 
-function outputFormatFor(format: TtsSynthesizeInput['format']): string {
-  if (format === 'mp3') return 'mp3_44100_128';
-  return 'pcm_44100';
+const OUTPUT_FORMATS = {
+  mp3High: 'mp3_44100_192',
+  mp3Standard: 'mp3_44100_128',
+  wav: 'pcm_44100',
+} as const;
+
+function outputFormatsFor(
+  format: TtsSynthesizeInput['format']
+): readonly string[] {
+  if (format === 'mp3')
+    return [OUTPUT_FORMATS.mp3High, OUTPUT_FORMATS.mp3Standard];
+  return [OUTPUT_FORMATS.wav];
+}
+
+function shouldFallbackFormat(status: number): boolean {
+  return status === 400 || status === 403;
 }
 
 function contentTypeFor(format: TtsSynthesizeInput['format']): string {
@@ -47,20 +60,16 @@ export class ElevenLabsTtsProvider implements TtsProvider {
     this.baseUrl = options.baseUrl ?? ELEVEN_LABS_BASE_URL;
   }
 
-  async synthesize(input: TtsSynthesizeInput): Promise<TtsSynthesizeOutput> {
-    assert.equals(
-      input.voice.provider,
-      'eleven-labs',
-      'ElevenLabsTtsProvider only handles eleven-labs voices',
-      { received: input.voice.provider, voiceName: input.voice.name }
-    );
-
+  private requestSynthesis(
+    input: TtsSynthesizeInput,
+    outputFormat: string
+  ): Promise<Response> {
     const url = new URL(
       `${this.baseUrl}/text-to-speech/${encodeURIComponent(input.voice.voiceId)}`
     );
-    url.searchParams.set('output_format', outputFormatFor(input.format));
+    url.searchParams.set('output_format', outputFormat);
 
-    const response = await this.fetchFn(url.toString(), {
+    return this.fetchFn(url.toString(), {
       method: 'POST',
       headers: {
         'xi-api-key': this.apiKey,
@@ -79,16 +88,40 @@ export class ElevenLabsTtsProvider implements TtsProvider {
         },
       }),
     });
+  }
 
-    if (!response.ok) {
-      const detail = await response.text().catch(() => '');
-      throw new TtsProviderError(
-        `ElevenLabs returned ${response.status}: ${detail.slice(0, 256)}`,
-        this.id,
-        response.status
-      );
+  private async requestWithFallback(
+    input: TtsSynthesizeInput
+  ): Promise<Response> {
+    const formats = outputFormatsFor(input.format);
+    let response: Response | undefined;
+    for (let i = 0; i < formats.length; i++) {
+      const outputFormat = formats[i];
+      if (!outputFormat) continue;
+      response = await this.requestSynthesis(input, outputFormat);
+      if (response.ok) return response;
+      const canRetry =
+        i + 1 < formats.length && shouldFallbackFormat(response.status);
+      if (!canRetry) break;
     }
+    const status = response?.status ?? 500;
+    const detail = response ? await response.text().catch(() => '') : '';
+    throw new TtsProviderError(
+      `ElevenLabs returned ${status}: ${detail.slice(0, 256)}`,
+      this.id,
+      status
+    );
+  }
 
+  async synthesize(input: TtsSynthesizeInput): Promise<TtsSynthesizeOutput> {
+    assert.equals(
+      input.voice.provider,
+      'eleven-labs',
+      'ElevenLabsTtsProvider only handles eleven-labs voices',
+      { received: input.voice.provider, voiceName: input.voice.name }
+    );
+
+    const response = await this.requestWithFallback(input);
     const buffer = await response.arrayBuffer();
     if (
       buffer.byteLength === 0 ||

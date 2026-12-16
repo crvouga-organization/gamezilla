@@ -114,12 +114,16 @@ test('looking at Play Bots and going back leaves no set-up for the next game', a
   expect(seen.history).toEqual([]);
 }, 120_000);
 
-test('a game with a fleet to arrange opens its set-up before it can start', async () => {
+test('a game with a fleet to arrange shows its fleet to shuffle before any game exists', async () => {
   await using s = await openPlayBots('battleship');
   const ui = await s.read((world) => actorUi(world, 'alice'));
+  await ui.get('game-session-setup-random').expect.visible();
+  await ui.get('game-session-start').expect.visible();
   await ui
     .get('game-session-create')
-    .expect.text('Set up bot game', { exact: true });
-  expect(await ui.get('game-session-start').isVisible()).toBe(false);
+    .expect.text('Change options', { exact: true });
+  await s.apply(tap, 'game-session-setup-random');
   expect((await s.read(gameSessionView, 'alice')).current).toBeNull();
+  await s.apply(tap, 'game-session-start');
+  expect((await underWay(s)).mode).toBe('vs-bot');
 }, 120_000);

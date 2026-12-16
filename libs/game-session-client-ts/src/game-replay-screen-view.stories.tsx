@@ -259,6 +259,8 @@ export const FollowingDevice: Story = {
     await userEvent.keyboard('{Enter}');
     await expect(focus).toHaveAttribute('aria-pressed', 'true');
     await expect(heading).not.toBeVisible();
+    const board = canvasElement.querySelector('[data-game-board]');
+    await expect(board?.getBoundingClientRect().height).toBeGreaterThan(200);
     await userEvent.keyboard(' ');
     await expect(focus).toHaveAttribute('aria-pressed', 'false');
     await expect(heading).toBeVisible();

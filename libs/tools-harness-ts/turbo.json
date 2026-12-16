@@ -69,11 +69,11 @@
       "env": []
     },
     "src": {
-      "inputs": ["$TURBO_EXTENDS$", "!scripts/verify-task-costs.json"],
+      "inputs": ["$TURBO_EXTENDS$", "!scripts/verify-task-costs*.json"],
       "dependsOn": []
     },
     "tc": {
-      "inputs": ["$TURBO_EXTENDS$", "!scripts/verify-task-costs.json"]
+      "inputs": ["$TURBO_EXTENDS$", "!scripts/verify-task-costs*.json"]
     },
     "docs:ci-load": {
       "cache": false

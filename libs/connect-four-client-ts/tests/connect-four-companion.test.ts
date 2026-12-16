@@ -20,7 +20,7 @@ test('an immediate win outranks a block, and only the side to play sees it', () 
 test('a playable fork and a drop that supports an opposing win get different tips', () => {
   expect(connectFourCompanionTip('c4:1:1121', 'white')?.topic).toBe('discFork');
   expect(connectFourCompanionTip('c4:1:0100122', 'black')?.message).toContain(
-    'column 4'
+    'Column 4'
   );
 });
 
@@ -29,7 +29,7 @@ test('distinguish a safe forcing move from an early central stack', () => {
     'row 3'
   );
   expect(connectFourCompanionTip('c4:1:0605', 'white')?.message).toContain(
-    'defend column 1'
+    'Column 1 creates a direct threat'
   );
 });
 

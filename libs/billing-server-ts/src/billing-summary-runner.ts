@@ -22,6 +22,7 @@ import {
 import { nullableChangeSchema } from './membership-change-schema';
 
 type StoredRow = {
+  readonly provider: string | null;
   readonly status: string | null;
   readonly price_key: string | null;
   readonly current_period_end: string | null;
@@ -51,6 +52,7 @@ function amountOrNull(value: unknown): number | string | null {
 function storedRowOf(row: QueryRow): StoredRow {
   const periodEnd = momentOrNull(row['current_period_end']);
   return {
+    provider: textOrNull(row['provider']),
     status: textOrNull(row['status']),
     price_key: textOrNull(row['price_key']),
     current_period_end:
@@ -80,6 +82,7 @@ function timestamp(value: string | Date | null): string | null {
 
 function materializedRow(row: StoredRow): SummaryRow {
   return {
+    provider: row.provider,
     status: row.status,
     price_key: row.price_key,
     current_period_end: row.current_period_end,
@@ -92,6 +95,7 @@ function materializedRow(row: StoredRow): SummaryRow {
 function providerRow(live: LiveMembership): SummaryRow {
   const { change } = live;
   return {
+    provider: change.provider,
     status: change.membership.status,
     price_key: change.offerPriceKey,
     current_period_end:
@@ -157,7 +161,7 @@ export function billingSummaryRunner(
     authorize: queryRequires(PERMISSION.billingManage),
     async compose(ctx): Promise<BillingSummaryValue> {
       const found = await ctx.db.query(sql<QueryRow>`
-        SELECT status, price_key, current_period_end, cancel_at_period_end, credit_cents, confirmed_at
+        SELECT provider, status, price_key, current_period_end, cancel_at_period_end, credit_cents, confirmed_at
         FROM billing_subscriptions
         WHERE account_id = ${ctx.env.actorId} AND deleted_at IS NULL
         ORDER BY updated_at DESC, id ASC

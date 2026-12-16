@@ -147,12 +147,12 @@ test('time passing in a puzzle or lesson never has a line', () => {
     expect(selectResponseRule({ concept })).toBeNull();
 });
 
-test('a hint offer is made at most once every two minutes', () => {
+test('a hint offer is made at most once every three minutes', () => {
   const say = createCompanionDialogue();
   const stuck = { concept: 'puzzleStuck', game: 'chess' };
   expect(say(stuck, 0).response).toBe('stuck');
   expect(say(stuck, 60_000).text).toBeNull();
-  expect(say(stuck, 125_000).response).toBe('stuck');
+  expect(say(stuck, 185_000).response).toBe('stuck');
 });
 
 test('a nudge to a harder level is offered once per session', () => {
@@ -203,9 +203,9 @@ test('chatter waits its turn while threats, hints and results always get through
   const threat = { ...move, topic: 'threat', viewerToMove: true };
   expect(say(threat, 5000).response).toBe('threat');
   expect(say({ concept: 'hint' }, 5200).response).toBe('hint');
-  expect(say({ ...move, topic: 'forks' }, 21_000).response).toBe('fork');
-  expect(say({ ...move, topic: 'pins' }, 40_000).reason).toBe('rate limit');
-  expect(say({ concept: 'gameEnded', outcome: 'win' }, 40_100).response).toBe(
+  expect(say({ ...move, topic: 'forks' }, 24_000).response).toBe('fork');
+  expect(say({ ...move, topic: 'pins' }, 45_000).reason).toBe('rate limit');
+  expect(say({ concept: 'gameEnded', outcome: 'win' }, 45_100).response).toBe(
     'win'
   );
   expect(say({ ...move, topic: 'pins' }, 82_000).response).toBe('pin');
@@ -215,15 +215,13 @@ test('strategy tips and idle nudges stay rare', () => {
   const say = createCompanionDialogue();
   const tip = (topic: string, at: number) =>
     say({ concept: 'board', topic, urgent: false }, at);
-  expect(tip('discCenter', 0).response).toBe('discCenter');
-  expect(tip('discBuild', 10_000).reason).toBe('global cooldown');
-  expect(tip('discBuild', 26_000).response).toBe('discBuild');
-  expect(tip('discThreat', 52_000).reason).toBe('rate limit');
-  expect(tip('discCenter', 90_000).reason).toBe('group cooldown');
-  expect(tip('discThreat', 90_000).response).toBe('discThreat');
+  expect(tip('wordStart', 0).response).toBe('wordStart');
+  expect(tip('wordEndgame', 20_000).reason).toBe('rate limit');
+  expect(tip('wordStart', 61_000).reason).toBe('group cooldown');
+  expect(tip('wordEndgame', 61_000).response).toBe('wordEndgame');
   const idle = { concept: 'botIdle', family: 'connect-four' };
-  expect(say(idle, 120_000).reason).toBe('rate limit');
-  expect(say(idle, 151_000).response).toBe('connectFourIdle');
+  expect(say(idle, 80_000).reason).toBe('rate limit');
+  expect(say(idle, 122_000).response).toBe('connectFourIdle');
   expect(say(idle, 400_000).reason).toBe('group cooldown');
   expect(
     say({ concept: 'board', topic: 'discBlock', urgent: true }, 400_500)
@@ -233,16 +231,16 @@ test('strategy tips and idle nudges stay rare', () => {
 
 test('a sustained run of review prompts leaves openings for explicit actions', () => {
   const say = createCompanionDialogue();
-  for (let index = 0; index < 8; index++) {
+  for (let index = 0; index < 4; index++) {
     const result = say(
       index % 2 === 0 ? review : { concept: 'replayStep' },
-      index * 6100
+      index * 16_000
     );
     expect(result.text).toBeTruthy();
   }
   expect(say({ concept: 'reviewEnded' }, 49_000).reason).toBe('rate limit');
   expect(say({ concept: 'lessonCompleted' }, 49_500).text).toBeTruthy();
-  expect(say({ concept: 'reviewEnded' }, 62_000).text).toBeTruthy();
+  expect(say({ concept: 'reviewEnded' }, 65_000).text).toBeTruthy();
 });
 
 test('wording rotates through a bank from a start that varies by session', () => {
@@ -253,7 +251,7 @@ test('wording rotates through a bank from a start that varies by session', () =>
       (_, i) =>
         say(
           { concept: 'board', topic: 'discBlock', urgent: true },
-          start + i * 13_000
+          start + i * 19_000
         ).text
     );
   };
@@ -266,4 +264,36 @@ test('wording rotates through a bank from a start that varies by session', () =>
   expect(new Set(lines(2000).slice(0, -1))).toEqual(
     new Set(companionScript.discBlock)
   );
+});
+
+test('prefers verbatim text when recorded and blocks generic fallback under exactOnly', () => {
+  const recorded = new Set<string>([
+    ...companionScript.threat,
+    "They're attacking the rook on a1.",
+    'Move your knight on b1.',
+  ]);
+  const say = createCompanionDialogue((line) => recorded.has(line));
+  const query = { ...move, topic: 'threat', viewerToMove: true };
+
+  expect(say(query, 0, 'They’re attacking the rook on a1.', true)).toEqual({
+    text: 'They’re attacking the rook on a1.',
+    response: 'threat',
+    reason: null,
+  });
+
+  expect(say(query, 1000, 'Move your knight on b1.', true).reason).toBe(
+    'global cooldown'
+  );
+
+  expect(say(query, 25_000, 'An unrecorded coordinate tip.', true)).toEqual({
+    text: null,
+    response: null,
+    reason: 'exact text unrecorded',
+  });
+
+  expect(say(query, 26_000, 'An unrecorded coordinate tip.', false)).toEqual({
+    text: companionScript.threat[0],
+    response: 'threat',
+    reason: null,
+  });
 });
