@@ -1,0 +1,4 @@
+{
+  "summary": "The opening waits briefly for both text faces but only the display face was preloaded. The body face was first asked for when the route mounted, so on a slow phone the route appeared in fallback text and moved when the face arrived.",
+  "regressionTest": "pkgs/ui-root-shared-ts/tests/opening-font-preload.test.ts"
+}

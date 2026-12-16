@@ -263,7 +263,6 @@ type TurnFacts =
       actor: NextActor;
       answerRequired: boolean;
       lowTime: boolean;
-      won: boolean;
     };
 
 type Treatment = {
@@ -303,7 +302,7 @@ export function turnPlan(facts: TurnFacts): Treatment {
 }
 
 function matchUpdate(facts: Extract<TurnFacts, { event: 'match' }>): Treatment {
-  const tone = facts.lowTime ? 'warning' : facts.won ? 'success' : 'neutral';
+  const tone = facts.lowTime ? 'warning' : 'neutral';
   return {
     tone,
     emphasis: facts.answerRequired ? 'yours' : actorSignal[facts.actor],

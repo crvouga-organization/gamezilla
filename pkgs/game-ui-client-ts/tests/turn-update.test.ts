@@ -42,22 +42,19 @@ test.each(actors)(
   'a required answer takes precedence over the next actor %s',
   (actor) => {
     for (const lowTime of flags)
-      for (const won of flags)
-        for (const answerRequired of flags) {
-          const plan = turnPlan({
-            event: 'match',
-            actor,
-            answerRequired,
-            lowTime,
-            won,
-          });
-          expect(plan.spokenOnly).toBe(false);
-          expect(plan.emphasis === 'yours').toBe(
-            answerRequired || actor === 'viewer'
-          );
-          expect(plan.tone === 'warning').toBe(lowTime);
-          expect(plan.tone === 'success').toBe(won && !lowTime);
-        }
+      for (const answerRequired of flags) {
+        const plan = turnPlan({
+          event: 'match',
+          actor,
+          answerRequired,
+          lowTime,
+        });
+        expect(plan.spokenOnly).toBe(false);
+        expect(plan.emphasis === 'yours').toBe(
+          answerRequired || actor === 'viewer'
+        );
+        expect(plan.tone).toBe(lowTime ? 'warning' : 'neutral');
+      }
   }
 );
 
