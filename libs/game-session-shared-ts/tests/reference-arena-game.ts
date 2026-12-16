@@ -80,6 +80,11 @@ export const arenaSimulation = defineSimulation<ArenaState, ArenaCommand>(
   arenaCodec,
   { ...simulationOptions, snapshotRate: 20 },
   {
+    presentation: {
+      interpolate: (previous, current, fraction) =>
+        fraction < 1 ? previous : current,
+      settle: (state) => state,
+    },
     bots: { input: (state) => ({ round: state.round, turn: 'left' }) },
     input: { mode: 'commands', maxPendingPerPlayer: 2, maxAgeTicks: 10 },
     rounds: {

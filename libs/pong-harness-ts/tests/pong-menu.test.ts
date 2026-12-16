@@ -44,7 +44,12 @@ test('reopening immediately after the serve preserves a one-point match', async 
   await s.apply(establishLocalPong, true, 1);
   await s.apply(finishPongCountdown);
   await s.apply(restartApp, 'alice');
-  expect(await s.read(pongScoreboard)).toMatchObject({
+  const reopened = await s.until(pongScoreboard, {
+    maxMs: 1000,
+    stepMs: 20,
+    pred: (board) => board?.stage === 'playing',
+  });
+  expect(reopened).toMatchObject({
     stage: 'playing',
     targetScore: 1,
     score: { left: 0, right: 0 },

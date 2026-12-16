@@ -40,7 +40,8 @@ export type SimulationCommands<S> = {
 };
 export type SimulationPresentation<S> = {
   canPresentPrediction?(confirmed: S, predicted: S): boolean;
-  interpolate?(previous: S, current: S, fraction: number): S;
+  interpolate(previous: S, current: S, fraction: number): S;
+  settle(state: S, shown: S, corrected: S, weight: number): S;
   predictionError?(
     predicted: S,
     authoritative: S,
@@ -83,7 +84,7 @@ export type RegisteredSimulation = {
   resetInputs?(state: unknown): unknown;
   readonly bots?: SimulationBotInputs<unknown, unknown>;
   readonly commands?: SimulationCommands<unknown>;
-  readonly presentation?: SimulationPresentation<unknown>;
+  readonly presentation: SimulationPresentation<unknown>;
   readonly input?: SimulationInputPolicy;
   readonly rounds?: SimulationRounds<unknown, unknown>;
   readonly disconnection?: SimulationDisconnection<unknown>;
@@ -134,16 +135,20 @@ export function defineSimulation<S, I>(
   features: {
     readonly bots?: SimulationBotInputs<S, I>;
     readonly commands?: SimulationCommands<S>;
-    readonly presentation?: SimulationPresentation<S>;
+    readonly presentation: SimulationPresentation<S>;
     readonly input?: SimulationInputPolicy;
     readonly rounds?: SimulationRounds<S, I>;
     readonly disconnection?: SimulationDisconnection<S>;
-  } = {}
+  }
 ): RegisteredSimulation {
   assertSimulationOptions({ ...timing, seed: 'registration' });
   assertExecutionFeatures(features);
   if (!(timing.snapshotRate > 0 && timing.snapshotRate <= timing.tickRate))
     throw new Error('invalid simulation snapshot rate');
+  if (typeof features.presentation?.interpolate !== 'function')
+    throw new Error('a realtime simulation must interpolate between ticks');
+  if (typeof features.presentation.settle !== 'function')
+    throw new Error('a realtime simulation must settle its corrections');
   return {
     timing: Object.freeze({ ...timing }),
     ...erasedCore(mechanics, codec),
@@ -238,23 +243,21 @@ function erasedCommands<S>(
 }
 
 function erasedPresentation<S>(
-  presentation: SimulationPresentation<S> | undefined
+  presentation: SimulationPresentation<S>
 ): Pick<RegisteredSimulation, 'presentation'> {
-  if (presentation === undefined) return {};
-  const { canPresentPrediction, interpolate, predictionError } = presentation;
+  const { canPresentPrediction, interpolate, predictionError, settle } =
+    presentation;
   return {
     presentation: {
+      interpolate: (previous: S, current: S, fraction: number) =>
+        interpolate(previous, current, fraction),
+      settle: (state: S, shown: S, corrected: S, weight: number) =>
+        settle(state, shown, corrected, weight),
       ...(canPresentPrediction === undefined
         ? {}
         : {
             canPresentPrediction: (confirmed: S, predicted: S) =>
               canPresentPrediction(confirmed, predicted),
-          }),
-      ...(interpolate === undefined
-        ? {}
-        : {
-            interpolate: (previous: S, current: S, fraction: number) =>
-              interpolate(previous, current, fraction),
           }),
       ...(predictionError === undefined
         ? {}

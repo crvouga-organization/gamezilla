@@ -31,3 +31,13 @@ export function startsNewPlayback(
     previous?.epoch !== snapshot.epoch || previous.paused !== snapshot.paused
   );
 }
+
+export function arrivalIntervalMs(
+  previous: SimulationSnapshotPayload | null,
+  snapshot: SimulationSnapshotPayload,
+  sinceLastArrivalMs: number
+): number | null {
+  return previous?.epoch === snapshot.epoch && !snapshot.paused
+    ? sinceLastArrivalMs
+    : null;
+}

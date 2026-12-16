@@ -31,6 +31,7 @@ export function connectRaceCourt(time: HarnessTime, options: RaceCourtOptions) {
     roomChanged: () => {},
   };
   const connection = connectSimulationPresentation({
+    watching: () => false,
     simulation:
       options.simulation ??
       present(
