@@ -84,21 +84,26 @@ function listenForRequests(args: {
 }
 
 function flushWhenOnlineOrVisible(
+  window: Window,
   document: Document,
   connection: ConnectionPort,
   controller: BugReportController
 ): () => void {
-  const unsub = connection.subscribe(() => {
+  const tryFlush = (): void => {
     if (connection.online()) void controller.flush();
-  });
+  };
+  const unsub = connection.subscribe(tryFlush);
   const onVisible = (): void => {
-    if (document.visibilityState === 'visible' && connection.online())
-      void controller.flush();
+    if (document.visibilityState === 'visible') tryFlush();
   };
   document.addEventListener('visibilitychange', onVisible);
+  window.addEventListener('focus', tryFlush);
+  window.addEventListener('pageshow', tryFlush);
   return () => {
     unsub();
     document.removeEventListener('visibilitychange', onVisible);
+    window.removeEventListener('focus', tryFlush);
+    window.removeEventListener('pageshow', tryFlush);
   };
 }
 
@@ -235,7 +240,7 @@ function installRuntime(args: {
         ? { applicationErrorEvent: options.applicationErrorEvent }
         : {}),
     }),
-    flushWhenOnlineOrVisible(document, options.connection, controller),
+    flushWhenOnlineOrVisible(window, document, options.connection, controller),
     registerBugReports(document, { controller }),
     surface.dispose,
     () => subjectActions?.dispose(),

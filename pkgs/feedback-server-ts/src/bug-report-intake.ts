@@ -106,10 +106,14 @@ async function alreadyReceived(
   store: BugReportStore,
   submission: BugReportSubmission
 ): Promise<IntakeOutcome | null> {
-  const sender = (await store.records.find(submission.id))?.reporterId ?? null;
+  const [found, kept] = await Promise.all([
+    store.records.find(submission.id),
+    keptSender(store, submission.id),
+  ]);
+  const sender = found?.reporterId ?? null;
   if (sender === submission.reporterId)
     return { status: 200, id: submission.id };
-  const used = sender ?? (await keptSender(store, submission.id));
+  const used = sender ?? kept;
   return used !== null && used !== submission.reporterId
     ? { status: 409, error: 'Bug report id already used' }
     : null;
