@@ -91,7 +91,7 @@ function BottomTabBarItemFace(props: { item: BottomTabBarItem }): JSX.Element {
       >
         <span
           class={[
-            'text textCaption line-clamp-1 max-w-full transition-colors',
+            'text textCaption controlLabel transition-colors',
             {
               'text-text font-semibold': props.item.current,
               'text-text-secondary': !props.item.current,

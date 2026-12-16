@@ -1,0 +1,108 @@
+{
+  "id": "play",
+  "initial": "menu",
+  "context": { "origin": "setup", "id": null, "action": null },
+  "on": {
+    "board.setup": ".setup",
+    "board.searching": { "target": ".searching", "actions": "clearRound" },
+    "board.watching": { "target": ".watching", "actions": "clearRound" },
+    "board.locked": { "target": ".locked", "actions": "clearRound" },
+    "board.playing": { "target": ".playing", "actions": "rememberRound" },
+    "board.finished": { "target": ".finished", "actions": "rememberRound" }
+  },
+  "states": {
+    "menu": {
+      "tags": ["menu"],
+      "entry": "reset",
+      "on": {
+        "board.*": {},
+        "quickPlay": { "target": "launching", "actions": "fromMenu" },
+        "configure": "setup"
+      }
+    },
+    "launching": {
+      "tags": ["setup"],
+      "on": {
+        "board.setup": {},
+        "back": { "target": "menu", "actions": "menu" }
+      }
+    },
+    "setup": {
+      "tags": ["setup"],
+      "entry": "reset",
+      "on": { "back": { "target": "menu", "actions": "menu" } }
+    },
+    "searching": {
+      "tags": ["play"],
+      "on": {
+        "back": { "target": "stopping", "actions": "stop" },
+        "stop": { "target": "stopping", "actions": "stop" }
+      }
+    },
+    "stopping": {
+      "tags": ["play", "locked"],
+      "on": {
+        "board.searching": {},
+        "board.setup": {},
+        "success": "stopped",
+        "failure": "searching"
+      }
+    },
+    "stopped": {
+      "tags": ["play", "locked"],
+      "on": { "board.searching": {}, "board.setup": "returning" }
+    },
+    "watching": {
+      "tags": ["play"],
+      "on": { "back": { "target": "menu", "actions": "personal" } }
+    },
+    "locked": { "tags": ["play", "locked"] },
+    "playing": {
+      "tags": ["play", "locked"],
+      "on": { "back": "confirming" }
+    },
+    "confirming": {
+      "tags": ["play", "locked", "dialog"],
+      "on": {
+        "board.playing": { "guard": "sameChoice" },
+        "back": "playing",
+        "cancel": "playing",
+        "confirm": [
+          { "guard": "localExit", "target": "returning" },
+          { "target": "submitting", "actions": "submit" }
+        ]
+      }
+    },
+    "submitting": {
+      "tags": ["play", "locked", "dialog"],
+      "on": {
+        "board.playing": { "guard": "sameRound" },
+        "board.finished": { "guard": "sameRound" },
+        "board.locked": {},
+        "board.setup": {},
+        "success": "accepted",
+        "failure": "confirming",
+        "refused": "playing"
+      }
+    },
+    "accepted": {
+      "tags": ["play", "locked"],
+      "on": {
+        "board.playing": { "guard": "sameRound" },
+        "board.locked": {},
+        "board.finished": { "guard": "sameRound", "target": "returning" },
+        "board.setup": "returning"
+      }
+    },
+    "finished": {
+      "tags": ["play"],
+      "on": { "back": "returning" }
+    },
+    "returning": {
+      "always": [
+        { "guard": "startedFromMenu", "target": "menu", "actions": "return" },
+        { "target": "setup", "actions": "return" }
+      ]
+    }
+  }
+}

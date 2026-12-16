@@ -93,11 +93,12 @@ function useCopy(props: SpaceLauncherProps) {
       return host() ? picking() : choosing();
     },
     hint: () => {
+      if (host()) return undefined;
       if (session?.paused)
         return t`Game choices will update when the space reconnects.`;
       if (session?.following)
         return t`The game will appear here when it starts.`;
-      return host() ? undefined : guestHint();
+      return guestHint();
     },
     showActions: host,
     section: () => (host() || !suggests() ? t`Games` : t`Suggest a game`),
@@ -178,7 +179,7 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
             <Show when={!props.can.chooseGame}>
               <Spinner size="sm" decorative />
             </Show>
-            {copy.hint()}
+            <SwapText>{copy.hint()}</SwapText>
           </p>
         </Show>
       </section>

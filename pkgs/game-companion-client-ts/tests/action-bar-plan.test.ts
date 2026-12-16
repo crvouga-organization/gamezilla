@@ -92,12 +92,12 @@ import {
 } from '../src/companion-policy';
 
 test.each(['lesson', 'puzzle'] as const)(
-  'preserves room during %s feedback on compact screens',
+  'reserves %s feedback space according to the layout',
   (subject) => {
     const compact = instructionPlan(subject, 'compact');
     const wide = instructionPlan(subject, 'wide');
     expect(compact.reserve).toBe(true);
-    expect(wide.reserve).toBe(false);
+    expect(wide.reserve).toBe(subject === 'puzzle');
     expect(compact.lines).toBe(wide.lines);
   }
 );

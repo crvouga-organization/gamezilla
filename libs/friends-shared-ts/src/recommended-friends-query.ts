@@ -48,6 +48,16 @@ export const recommendedFriends = defineQuery({
   }),
   sampleParams: { limit: 8 },
   entryChannel: false,
+  sources: [
+    'profile',
+    'profile_details',
+    'profile_privacy_settings',
+    'friends_friendships',
+    'friends_blocks',
+    'friends_requests',
+    'spaces_users',
+    'client_config',
+  ],
   result: recommendedFriendsResultSchema,
 });
 

@@ -1,3 +1,8 @@
+import {
+  getRequestReadScope,
+  type RequestReadScope,
+  requestReadVersion,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql, SqlFragment } from '@pkgs/sql-root-shared-ts/sql';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { SpacePresenceRole } from './permission-catalog';
@@ -259,10 +264,60 @@ function relationFrom(row: Row, isSelf: boolean): PersonRelation {
   return flagOf(row['is_friend']) ? 'friend' : 'other';
 }
 
-export async function readPersonScope(
+const PERSON_SCOPE_CACHE_KEY = 'access';
+
+type PersonScopeCacheEntry = {
+  readonly version: number;
+  readonly byPair: Map<string, Promise<PersonScope>>;
+};
+
+const personScopeCaches = new WeakMap<
+  RequestReadScope,
+  PersonScopeCacheEntry
+>();
+
+function personScopeBucketFor(
+  scope: RequestReadScope,
+  version: number
+): Map<string, Promise<PersonScope>> {
+  const existing = personScopeCaches.get(scope);
+  if (existing !== undefined && existing.version === version) {
+    return existing.byPair;
+  }
+  const fresh: PersonScopeCacheEntry = { version, byPair: new Map() };
+  personScopeCaches.set(scope, fresh);
+  return fresh.byPair;
+}
+
+async function readSelfPrivacy(
+  db: AccessReader,
+  targetId: string
+): Promise<Row> {
+  const rows = await rowsOrEmpty(
+    db,
+    sql<Row>`
+      SELECT ${PRIVACY_COLUMNS}
+      FROM profile_privacy_settings AS ps
+      WHERE ps.owner_id = ${targetId} AND ps.deleted_at IS NULL
+      ORDER BY ps.id ASC
+      LIMIT 1
+    `
+  );
+  return rows[0] ?? {};
+}
+
+async function queryPersonScope(
   db: AccessReader,
   args: { readonly viewerId: string; readonly targetId: string }
 ): Promise<PersonScope> {
+  if (args.viewerId === args.targetId) {
+    const row = await readSelfPrivacy(db, args.targetId);
+    return {
+      relation: 'self',
+      friendInCommon: false,
+      ...privacyOf(row),
+    };
+  }
   const row = await readFacts(
     db,
     personFactsOf(args.viewerId, args.targetId),
@@ -270,8 +325,29 @@ export async function readPersonScope(
     args.targetId
   );
   return {
-    relation: relationFrom(row, args.viewerId === args.targetId),
+    relation: relationFrom(row, false),
     friendInCommon: flagOf(row['has_friend_in_common']),
     ...privacyOf(row),
   };
+}
+
+export async function readPersonScope(
+  db: AccessReader,
+  args: { readonly viewerId: string; readonly targetId: string }
+): Promise<PersonScope> {
+  const scope = getRequestReadScope(db);
+  if (scope === undefined) return queryPersonScope(db, args);
+  const byPair = personScopeBucketFor(
+    scope,
+    requestReadVersion(scope, PERSON_SCOPE_CACHE_KEY)
+  );
+  const key = `${args.viewerId}\0${args.targetId}`;
+  const cached = byPair.get(key);
+  if (cached !== undefined) return cached;
+  const promise = queryPersonScope(db, args).catch((error: unknown) => {
+    if (byPair.get(key) === promise) byPair.delete(key);
+    throw error;
+  });
+  byPair.set(key, promise);
+  return promise;
 }

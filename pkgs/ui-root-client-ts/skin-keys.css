@@ -164,7 +164,7 @@
   }
 
   .clickable.fab {
-    height: var(--ui-control-size-lg);
+    max-width: 100%;
     min-height: var(--ui-control-size-lg);
     min-width: var(--ui-control-size-lg);
     border-radius: var(--ui-radius-full);
@@ -173,6 +173,7 @@
   }
 
   .fab[data-extended="false"] {
+    height: var(--ui-control-size-lg);
     width: var(--ui-control-size-lg);
   }
 

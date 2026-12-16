@@ -7,7 +7,7 @@ import { Show } from 'solid-js';
 import { useUiCue } from '../theme-context/index';
 
 export const CHIP_CLASS =
-  'clickable clickableTint hitTarget chip self-start flex-row items-center justify-center gap-2';
+  'clickable clickableTint hitTarget chip max-w-full self-start flex-row items-center justify-center gap-2';
 
 export function ChipFace(props: {
   label: JSX.Element;
@@ -18,7 +18,7 @@ export function ChipFace(props: {
       <Show when={props.startIcon !== undefined}>
         <div class="box h-4 items-center justify-center">{props.startIcon}</div>
       </Show>
-      <span class="text textLabel line-clamp-1">{props.label}</span>
+      <span class="text textLabel controlLabel text-center">{props.label}</span>
     </>
   );
 }
@@ -46,7 +46,7 @@ export type ChipProps = {
 /**
  * `Chip` -- compact tag / filter / choice element.
  *
- * A 32px tag with control corners (`skin.css` `.chip`), caption-size semibold, with a
+ * A tag at least 32px tall with control corners (`skin.css` `.chip`), caption-size semibold, with a
  * 44px hit area (`.hitTarget`):
  *   - Unselected is transparent inside the 3:1 `outline` edge with an ink
  *     label; on hover the edge darkens to the secondary ink.

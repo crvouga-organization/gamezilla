@@ -236,3 +236,14 @@ test('selecting a tab can mount it immediately while background loading is pendi
   flush();
   expect(app.mounts()).toEqual({ home: 1, search: 1 });
 });
+
+test('PersistentTabDeck does not eagerly mount /more before the user visits Settings', async () => {
+  const app = mountKeepAliveTabs({
+    persistent: true,
+    prewarmReady: () => true,
+  });
+  await waitFor(() => expect(paneActive('/')).toBe('true'));
+  app.advance(1000);
+  flush();
+  expect(paneActive('/more')).toBeNull();
+});

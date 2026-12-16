@@ -48,17 +48,12 @@ function asReactionEmoji(raw: unknown): ReactionEmoji | null {
   return null;
 }
 
-async function attachReactions(
-  db: QueryDb,
+function applyReactionsToItems(
+  items: readonly ActivityFeedItem[],
   viewerId: string,
-  items: readonly ActivityFeedItem[]
-): Promise<ActivityFeedItem[]> {
+  rows: readonly Record<string, unknown>[]
+): ActivityFeedItem[] {
   if (items.length === 0) return [];
-  const keys = items.map((item) => item.targetKey);
-  const rows = await db.query(sql`
-    SELECT target_key, user_id, emoji FROM profile_activity_reactions
-    WHERE target_key IN (${join(keys)}) AND deleted_at IS NULL
-  `);
   const countsByKey = new Map<string, Map<ReactionEmoji, number>>();
   const mineByKey = new Map<string, ReactionEmoji>();
   for (const row of rows) {
@@ -86,6 +81,23 @@ async function attachReactions(
       myReaction: mineByKey.get(item.targetKey) ?? null,
     };
   });
+}
+
+async function attachReactions(
+  db: QueryDb,
+  viewerId: string,
+  items: readonly ActivityFeedItem[]
+): Promise<ActivityFeedItem[]> {
+  if (items.length === 0) return [];
+  const keys = items.map((item) => item.targetKey);
+  const rows = await rowsOrEmpty(
+    db,
+    sql`
+      SELECT target_key, user_id, emoji FROM profile_activity_reactions
+      WHERE target_key IN (${join(keys)}) AND deleted_at IS NULL
+    `
+  );
+  return applyReactionsToItems(items, viewerId, rows);
 }
 
 function matchResultOf(
@@ -221,75 +233,135 @@ function feedCoreSql(
 
 function matchActivityRows() {
   return sql`UNION ALL
-    SELECT 'match', 'match', id, created_at, NULL, NULL, NULL, NULL, NULL,
+    SELECT id, 'match', 'match', created_at, NULL, NULL, NULL, NULL, NULL,
       outcome, white_id, black_id, red_id, blue_id
     FROM match_activity`;
 }
 
-function activityFeedSql(userId: string, flags: ActivityFlags) {
+function activityFeedWithMatchesSql(userId: string, flags: ActivityFlags) {
   const lessons = userLessonsSql(userId);
   const puzzles = userPuzzlesSql(userId);
-  if (flags.canMatches) {
-    return sql`
-      WITH core_activity AS (${feedCoreSql(userId, flags)}),
-        lesson_activity AS (${lessons}),
-        puzzle_activity AS (${puzzles}),
-        match_activity AS (${userMatchesSql(userId)})
-      SELECT 'core' AS activity_source, src, id, created_at, related_id, related_name,
-        NULL AS game_id, NULL AS lesson_id, NULL AS title,
-        NULL AS outcome, NULL AS white_id, NULL AS black_id, NULL AS red_id, NULL AS blue_id
-      FROM core_activity
-      UNION ALL
-      SELECT 'lesson', 'lesson', id, created_at, NULL, NULL, game_id, lesson_id, NULL,
-        NULL, NULL, NULL, NULL, NULL
-      FROM lesson_activity
-      UNION ALL
-      SELECT 'puzzle', src, id, created_at, NULL, NULL, game_id, NULL, title,
-        NULL, NULL, NULL, NULL, NULL
-      FROM puzzle_activity
-      ${matchActivityRows()}
-    `;
-  }
   return sql`
     WITH core_activity AS (${feedCoreSql(userId, flags)}),
       lesson_activity AS (${lessons}),
-      puzzle_activity AS (${puzzles})
-    SELECT 'core' AS activity_source, src, id, created_at, related_id, related_name,
+      puzzle_activity AS (${puzzles}),
+      match_activity AS (${userMatchesSql(userId)}),
+      feed_items AS (
+        SELECT id, 'core' AS activity_source, src, created_at, related_id, related_name,
+          NULL AS game_id, NULL AS lesson_id, NULL AS title,
+          NULL AS outcome, NULL AS white_id, NULL AS black_id, NULL AS red_id, NULL AS blue_id
+        FROM core_activity
+        UNION ALL
+        SELECT id, 'lesson', 'lesson', created_at, NULL, NULL, game_id, lesson_id, NULL,
+          NULL, NULL, NULL, NULL, NULL
+        FROM lesson_activity
+        UNION ALL
+        SELECT id, 'puzzle', src, created_at, NULL, NULL, game_id, NULL, title,
+          NULL, NULL, NULL, NULL, NULL
+        FROM puzzle_activity
+        ${matchActivityRows()}
+      ),
+      feed_keys AS (
+        SELECT (src || ':' || id) AS target_key
+        FROM feed_items
+      )
+    SELECT id, activity_source, src, created_at, related_id, related_name,
+      game_id, lesson_id, title, outcome, white_id, black_id, red_id, blue_id
+    FROM feed_items
+    UNION ALL
+    SELECT r.target_key AS id, 'reaction' AS activity_source, r.emoji AS src, r.created_at,
+      r.user_id AS related_id, NULL AS related_name,
       NULL AS game_id, NULL AS lesson_id, NULL AS title,
       NULL AS outcome, NULL AS white_id, NULL AS black_id, NULL AS red_id, NULL AS blue_id
-    FROM core_activity
-    UNION ALL
-    SELECT 'lesson', 'lesson', id, created_at, NULL, NULL, game_id, lesson_id, NULL,
-      NULL, NULL, NULL, NULL, NULL
-    FROM lesson_activity
-    UNION ALL
-    SELECT 'puzzle', src, id, created_at, NULL, NULL, game_id, NULL, title,
-      NULL, NULL, NULL, NULL, NULL
-    FROM puzzle_activity
+    FROM profile_activity_reactions AS r
+    WHERE r.target_key IN (SELECT target_key FROM feed_keys)
+      AND r.deleted_at IS NULL
   `;
 }
+
+function activityFeedWithoutMatchesSql(userId: string, flags: ActivityFlags) {
+  const lessons = userLessonsSql(userId);
+  const puzzles = userPuzzlesSql(userId);
+  return sql`
+    WITH core_activity AS (${feedCoreSql(userId, flags)}),
+      lesson_activity AS (${lessons}),
+      puzzle_activity AS (${puzzles}),
+      feed_items AS (
+        SELECT id, 'core' AS activity_source, src, created_at, related_id, related_name,
+          NULL AS game_id, NULL AS lesson_id, NULL AS title,
+          NULL AS outcome, NULL AS white_id, NULL AS black_id, NULL AS red_id, NULL AS blue_id
+        FROM core_activity
+        UNION ALL
+        SELECT id, 'lesson', 'lesson', created_at, NULL, NULL, game_id, lesson_id, NULL,
+          NULL, NULL, NULL, NULL, NULL
+        FROM lesson_activity
+        UNION ALL
+        SELECT id, 'puzzle', src, created_at, NULL, NULL, game_id, NULL, title,
+          NULL, NULL, NULL, NULL, NULL
+        FROM puzzle_activity
+      ),
+      feed_keys AS (
+        SELECT (src || ':' || id) AS target_key
+        FROM feed_items
+      )
+    SELECT id, activity_source, src, created_at, related_id, related_name,
+      game_id, lesson_id, title, outcome, white_id, black_id, red_id, blue_id
+    FROM feed_items
+    UNION ALL
+    SELECT r.target_key AS id, 'reaction' AS activity_source, r.emoji AS src, r.created_at,
+      r.user_id AS related_id, NULL AS related_name,
+      NULL AS game_id, NULL AS lesson_id, NULL AS title,
+      NULL AS outcome, NULL AS white_id, NULL AS black_id, NULL AS red_id, NULL AS blue_id
+    FROM profile_activity_reactions AS r
+    WHERE r.target_key IN (SELECT target_key FROM feed_keys)
+      AND r.deleted_at IS NULL
+  `;
+}
+
+function activityFeedSql(userId: string, flags: ActivityFlags) {
+  return flags.canMatches
+    ? activityFeedWithMatchesSql(userId, flags)
+    : activityFeedWithoutMatchesSql(userId, flags);
+}
+
+type ActivitySourcesResult = {
+  readonly coreRows: readonly Record<string, unknown>[];
+  readonly lessons: readonly Record<string, unknown>[];
+  readonly puzzles: readonly Record<string, unknown>[];
+  readonly matches: readonly Record<string, unknown>[];
+  readonly reactions: readonly Record<string, unknown>[] | null;
+};
 
 async function fetchActivitySources(
   db: QueryDb,
   userId: string,
   flags: ActivityFlags
-) {
+): Promise<ActivitySourcesResult> {
   try {
     const rows = await db.query(activityFeedSql(userId, flags));
-    return [
-      rows.filter((row) => row['activity_source'] === 'core'),
-      rows.filter((row) => row['activity_source'] === 'lesson'),
-      rows.filter((row) => row['activity_source'] === 'puzzle'),
-      rows.filter((row) => row['activity_source'] === 'match'),
-    ] as const;
+    const reactionRows = rows
+      .filter((row) => row['activity_source'] === 'reaction')
+      .map((row) => ({
+        target_key: row['id'],
+        user_id: row['related_id'],
+        emoji: row['src'],
+      }));
+    return {
+      coreRows: rows.filter((row) => row['activity_source'] === 'core'),
+      lessons: rows.filter((row) => row['activity_source'] === 'lesson'),
+      puzzles: rows.filter((row) => row['activity_source'] === 'puzzle'),
+      matches: rows.filter((row) => row['activity_source'] === 'match'),
+      reactions: reactionRows,
+    };
   } catch (err) {
     if (!isMissingRelation(err)) throw err;
-    return Promise.all([
+    const [coreRows, lessons, puzzles, matches] = await Promise.all([
       db.query(coreSocialActivitySql(userId, flags)),
       rowsOrEmpty(db, userLessonsSql(userId)),
       rowsOrEmpty(db, userPuzzlesSql(userId)),
       flags.canMatches ? rowsOrEmpty(db, userMatchesSql(userId)) : [],
     ]);
+    return { coreRows, lessons, puzzles, matches, reactions: null };
   }
 }
 
@@ -319,33 +391,42 @@ async function activityAccess(
   return { can };
 }
 
+async function warmActivityAccess(
+  ctx: QueryCtx,
+  { userId }: { readonly userId: string }
+): Promise<boolean> {
+  if (ctx.env.actorId.length === 0) return false;
+  await activityAccess(ctx, userId);
+  return true;
+}
+
 export const userActivityFeedRunner = implementQuery(userActivityFeed, {
+  singleStatement: true,
+  authorize: warmActivityAccess,
   async run({ db, env }, { userId }) {
     const viewerId = env.actorId;
     const access = await activityAccess({ db, env }, userId);
     if (!access.can(PERMISSION.profileViewActivity)) {
       return { restricted: true, items: [] };
     }
-    const [coreRows, lessons, puzzles, matches] = await fetchActivitySources(
-      db,
-      userId,
-      {
+    const { coreRows, lessons, puzzles, matches, reactions } =
+      await fetchActivitySources(db, userId, {
         canMatches: access.can(PERMISSION.profileViewMatches),
         canFriends: access.can(PERMISSION.profileViewFriends),
         canPresence: access.can(PERMISSION.profileViewPresence),
-      }
-    );
+      });
     const combined = [
       ...mapCoreSocialToFeed(coreRows),
       ...mapMatchesToFeed(userId, matches),
       ...mapLessonsToFeed(lessons),
       ...mapPuzzlesToFeed(puzzles),
-    ].sort(compareDescIso);
-    const items = await attachReactions(
-      db,
-      viewerId,
-      combined.slice(0, USER_ACTIVITY_FEED_LIMIT)
-    );
+    ]
+      .sort(compareDescIso)
+      .slice(0, USER_ACTIVITY_FEED_LIMIT);
+    const items =
+      reactions !== null
+        ? applyReactionsToItems(combined, viewerId, reactions)
+        : await attachReactions(db, viewerId, combined);
     return { restricted: false, items };
   },
 });
@@ -482,6 +563,8 @@ function friendListRows(db: QueryDb, userId: string, viewerId: string) {
 }
 
 export const userFriendsListRunner = implementQuery(userFriendsList, {
+  singleStatement: true,
+  authorize: warmActivityAccess,
   async run({ db, env }, { userId }) {
     const viewerId = env.actorId;
     const access = await activityAccess({ db, env }, userId);

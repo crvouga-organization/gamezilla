@@ -1,6 +1,11 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import {
+  attachRequestReadScope,
+  createRequestReadScope,
+  getRequestReadScope,
+  propagateRequestMeta,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type {
   ComposedRunner,
@@ -108,13 +113,13 @@ function snapshotCtx(
   query: SnapshotDb['query']
 ): QueryCtx {
   return {
-    db: {
+    db: propagateRequestMeta(deps.db, {
       query: async (statement: Sql<unknown>) => {
         const enforced = enforceResultSql(statement, def.name, def.sources);
         for (const table of enforced.sources) sources.add(table);
         return query(enforced.query);
       },
-    },
+    }),
     env: runtimeEnv(deps),
   };
 }
@@ -309,21 +314,41 @@ async function wireSnapshot(
   };
 }
 
+function ensureRequestScope(deps: ResultQueryDeps): ResultQueryDeps {
+  if (getRequestReadScope(deps.db) !== undefined) return deps;
+  const runTransaction = deps.db.transaction;
+  const db: SnapshotDb =
+    runTransaction === undefined
+      ? { query: (statement) => deps.db.query(statement) }
+      : {
+          query: (statement) => deps.db.query(statement),
+          transaction: runTransaction.bind(deps.db),
+        };
+  return {
+    ...deps,
+    db: attachRequestReadScope(
+      propagateRequestMeta(deps.db, db),
+      createRequestReadScope()
+    ),
+  };
+}
+
 export async function runResultQuery(
   deps: ResultQueryDeps,
   runner: ResultQueryRunner<unknown, unknown>,
   input: ResultQueryInput
 ): Promise<QueryResponse> {
+  const scopedDeps = ensureRequestScope(deps);
   const def = runner.contract;
   const parsedParams = await parseStandardSchema(def.params, input.params);
   if (!parsedParams.ok) return { status: 'denied' };
   if (input.version !== undefined && input.version !== def.version)
     return { status: 'unsupported', supportedVersion: def.version };
-  const periodKey = periodKeyFor(deps, def, input);
-  if (!(await authorized(deps, runner, parsedParams.value)))
+  const periodKey = periodKeyFor(scopedDeps, def, input);
+  if (!(await authorized(scopedDeps, runner, parsedParams.value)))
     return { status: 'denied' };
-  const checkpoint = deps.nextCheckpoint();
-  const read = await readOutput(deps, runner, parsedParams.value);
+  const checkpoint = scopedDeps.nextCheckpoint();
+  const read = await readOutput(scopedDeps, runner, parsedParams.value);
   const result = await wireSnapshot(runner, read, periodKey);
   const hash = hashResultSnapshot(result);
   if (input.lastHash !== undefined && input.lastHash === hash)
