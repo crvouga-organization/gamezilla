@@ -452,3 +452,26 @@ export const SocialOpenStatsFromCounts: Story = {
     ).toBeVisible();
   },
 };
+
+/**
+ * Own profile tab with a minimized live space docked above the tab bar
+ * under an iPhone bottom safe-area inset.
+ */
+export const WithMinimizedSpace: Story = {
+  parameters: { minimizedSpace: 'live', safeArea: 'iphone' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pill = await canvas.findByTestId('space-miniplayer');
+    await expect(pill).toBeVisible();
+    if (canvasElement.ownerDocument.documentElement.clientWidth < 768) {
+      await expect(pill.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+        16
+      );
+      for (const safeBody of canvasElement.querySelectorAll(
+        '[data-tab-viewport] .safeBottom'
+      )) {
+        await expect(getComputedStyle(safeBody).paddingBottom).toBe('0px');
+      }
+    }
+  },
+};
