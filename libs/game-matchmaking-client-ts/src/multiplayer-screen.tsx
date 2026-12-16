@@ -464,10 +464,7 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         onReview={review()}
         gamesLeft={screen.gamesLeft()}
         search={screen.search()}
-        onStop={() => {
-          visit.showSetup();
-          return controls.stop();
-        }}
+        onStop={navigation.stop}
         you={searchYou(data.myId)}
         ratings={screen.ratings()}
         game={screen.game()}

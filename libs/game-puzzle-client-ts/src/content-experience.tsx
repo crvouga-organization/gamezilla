@@ -141,7 +141,7 @@ function useContentNavigation(
       const attempt = play
         .library()
         .attempts.find((row) => row.id === item.attemptId);
-      if (
+      const complete =
         !attempt ||
         play
           .library()
@@ -149,10 +149,8 @@ function useContentNavigation(
             (row) =>
               row.attempt_id === attempt.id &&
               row.position_id === attempt.current_position_id
-          )
-      )
-        return null;
-      return item.attemptId;
+          );
+      return { id: item.attemptId, complete };
     })
   );
   const show = (next: readonly ContentSubject[]): void =>
@@ -173,8 +171,8 @@ function useContentNavigation(
     const current = trail();
     if (current.length <= 1) onBack();
     else
-      exit.request(() => {
-        if (visit.origin() === 'menu' && current.length === 2) {
+      exit.request((destination) => {
+        if (destination === 'menu' && current.length === 2) {
           setTrail([]);
           onBack();
         } else show(current.slice(0, -1));
@@ -385,7 +383,6 @@ function useRoomNavigation(
   nav: ContentNavigation
 ) {
   const identity = useMyId();
-  const visit = useModeVisit();
   const inSpace = useHasSpaceRoomSession();
   const engine = useSyncEngine();
   const room = createMemo(() =>
@@ -407,8 +404,11 @@ function useRoomNavigation(
   const exit = usePuzzleExit(
     createMemo(() => {
       const active = current();
-      return active && active.seat >= 0 && !active.complete
-        ? String(active.selected)
+      return active
+        ? {
+            id: String(active.selected),
+            complete: active.seat < 0 || active.complete,
+          }
         : null;
     })
   );
@@ -418,10 +418,10 @@ function useRoomNavigation(
       nav.back();
       return;
     }
-    exit.request(() => {
+    exit.request((destination) => {
       setVisiting(false);
       if (active.seat >= 0 && !active.disabled) active.leave();
-      if (visit.origin() === 'menu') props.onBack();
+      if (destination === 'menu') props.onBack();
     });
   };
   return {

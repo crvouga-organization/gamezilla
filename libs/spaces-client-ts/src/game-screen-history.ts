@@ -1,3 +1,4 @@
+import type { Launch, PlayEntry } from './play-navigation';
 import { SpaceVisit } from './space-visit';
 
 export class GameScreenHistory {
@@ -17,12 +18,17 @@ export class GameScreenHistory {
     visit.enter(game, screen);
   }
 
-  quickPlay(space: string, game: string, screen: string): void {
-    this.space(space).quickPlay(game, screen);
+  launch(
+    space: string,
+    game: string,
+    screen: string,
+    event: Launch
+  ): PlayEntry {
+    return this.space(space).launch(game, screen, event);
   }
 
-  fromMenu(space: string): boolean {
-    return this.space(space).fromMenu();
+  entry(space: string): PlayEntry {
+    return this.space(space).entry();
   }
 
   showSetup(space: string): void {

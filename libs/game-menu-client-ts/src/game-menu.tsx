@@ -249,21 +249,25 @@ function useMenuLaunch(navigation: VisitedGameScreen, game: string) {
     () => session.spaceId,
     PERMISSION.spacesShowScreen
   );
-  let requested = untrack(() => setup?.takeShortcut?.());
+  const shortcut = untrack(() => setup?.takeShortcut?.());
+  let requested = shortcut
+    ? { ...launchDestination(shortcut), settings: false }
+    : undefined;
   const takeStart = (screen: string) => {
-    const choice = requested;
+    const target = requested;
     requested = undefined;
-    if (!choice) return undefined;
-    const target = launchDestination(choice);
-    if (target.screen !== screen) return undefined;
-    untrack(() => visit.quickPlay(game, screen));
-    return target.action;
+    if (!target || target.screen !== screen) return undefined;
+    const entry = untrack(() =>
+      visit.launch(game, screen, target.settings ? 'configure' : 'quickPlay')
+    );
+    return entry.phase === 'launching' ? target.action : undefined;
   };
   const takePuzzleStart = () =>
     takeStart(SHARED_GAME_SCREEN.puzzlesHome) === 'play';
   const onChoose = (screen: string, settings?: boolean) => {
-    requested = settings || !canShow() ? undefined : screen;
-    navigation.show(launchDestination(screen).screen);
+    const target = launchDestination(screen);
+    requested = { ...target, settings: settings === true || !canShow() };
+    navigation.show(target.screen);
   };
   return { onChoose, takeStart, takePuzzleStart };
 }

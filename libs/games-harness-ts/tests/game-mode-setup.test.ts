@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
+import { pairGameOpponents } from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
 import { multiplayerView } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
 import { requestGameOpponent } from '@libs/game-matchmaking-harness-ts/multiplayer-search-ui';
+import { seekGameOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
 import {
   goBackInGame,
   openGameChoice,
@@ -198,6 +200,54 @@ test.each(['vs-human', 'vs-bot'])(
       async (world) => (await gameSessionView(world, 'alice')).current
     );
     expect(current).toBeNull();
+  },
+  120_000
+);
+
+test('Stop search and Back both retrace a quick launch', async () => {
+  await using s = await openGameMenu('chess');
+  const ui = await s.read((world) => actorUi(world, 'alice'));
+  await s.apply(tap, Handles.gameChoice('multiplayer'));
+  await ui.get('multiplayer-waiting').expect.visible();
+  await s.apply(tap, 'multiplayer-stop');
+  await ui.get(Handles.gameChoices).expect.visible();
+}, 120_000);
+
+test.each(['quick', 'configured'])(
+  'matched Chess keeps the %s launch path through a draw offer and restore',
+  async (entry) => {
+    await using s = await openGameMenu('chess');
+    const ui = await s.read((world) => actorUi(world, 'alice'));
+    if (entry === 'quick')
+      await s.apply(tap, Handles.gameChoice('multiplayer'));
+    else {
+      await s.apply(tap, Handles.gameChoiceSettings('multiplayer'));
+      await s.apply(requestGameOpponent, 'alice', '5+0');
+    }
+    await ui.get('multiplayer-waiting').expect.visible();
+    await s.apply(seekGameOpponent, 'bob', 'chess', '5+0');
+    await s.apply(pairGameOpponents);
+    await ui.get('multiplayer-game').expect.visible();
+    const before = await s.read(multiplayerView, 'alice');
+    expect(before.game?.outcome).toBe('ongoing');
+    await s.apply(tap, 'multiplayer-offer-draw');
+    await s.apply(goBackInGame, 'alice');
+    await s.apply(tap, 'game-back-stay');
+    const link = await s.read(readSpaceLink, 'alice');
+    if (!link) throw new Error('Expected an open space');
+    await s.apply(closeSpaceScreen, 'alice');
+    await s.apply(returnToRetainedSpace, 'alice', link);
+    await ui.get('multiplayer-game').expect.visible();
+    const restored = await s.read(multiplayerView, 'alice');
+    expect(restored.game?.id).toBe(before.game?.id);
+    expect(restored.game?.outcome).toBe('ongoing');
+    await s.apply(goBackInGame, 'alice');
+    await s.apply(tap, 'game-back-confirm');
+    if (entry === 'configured') {
+      await ui.get('multiplayer-find').expect.visible();
+      await s.apply(goBackInGame, 'alice');
+    }
+    await ui.get(Handles.gameChoices).expect.visible();
   },
   120_000
 );

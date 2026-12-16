@@ -1,4 +1,5 @@
 import { createSignal } from 'solid-js';
+import { type Launch, launchPlay, type PlayEntry } from './play-navigation';
 
 type Standing = 'live' | 'over';
 
@@ -8,20 +9,24 @@ export class SpaceVisit {
   readonly standings = new Map<string, Standing>();
   readonly spent = new Map<string, number>();
   private link: { game: string; screen: string } | null = null;
-  private shortcut: { game: string; screen: string } | null = null;
+  private route: {
+    game: string;
+    screen: string;
+    entry: PlayEntry;
+  } | null = null;
 
-  quickPlay(game: string, screen: string): void {
-    this.shortcut = { game, screen };
+  launch(game: string, screen: string, event: Launch): PlayEntry {
+    const entry = launchPlay(event);
+    this.route = { game, screen, entry };
+    return entry;
   }
 
-  fromMenu(): boolean {
-    return (
-      this.shortcut?.game === this.game && this.shortcut.screen === this.screen
-    );
+  entry(): PlayEntry {
+    return this.route?.entry ?? launchPlay('configure');
   }
 
   showSetup(): void {
-    this.shortcut = null;
+    this.route = null;
   }
   private readonly changes = createSignal(0);
 
@@ -39,7 +44,10 @@ export class SpaceVisit {
     const entering = this.screen === '';
     this.game = game;
     this.screen = screen;
-    if (!this.fromMenu()) this.showSetup();
+    // Menu launch can be consumed just before the room publishes its screen.
+    const route = this.route;
+    if (route && (route.game !== game || route.screen !== screen))
+      this.showSetup();
     if (this.link?.game !== game || this.link.screen !== screen)
       this.link = null;
     for (const [id, standing] of this.standings)
