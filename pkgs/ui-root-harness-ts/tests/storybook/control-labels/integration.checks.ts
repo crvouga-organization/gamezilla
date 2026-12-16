@@ -86,7 +86,33 @@ test('storybook integration: narrow actions keep their places through loading an
   expect(await tracking.evaluate((stop) => stop())).toBeNull();
 });
 
+for (const width of [320, 390, 768, 1024, 1440]) {
+  test(`storybook integration: profile request and share actions use whole labels at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, 'screens-friends-user--request-sent');
+    const header = page.locator('[data-component="ProfileIdentity"]');
+    for (const text of ['Request sent', 'Cancel request', 'Share']) {
+      const label = header.getByText(text, { exact: true });
+      await expect(label).toBeInViewport({ ratio: 1 });
+      const lines = await label.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return new Set(Array.from(range.getClientRects(), (rect) => rect.top))
+          .size;
+      });
+      expect(lines, text).toBe(1);
+    }
+    await expectControlLabelsToFit(page);
+  });
+}
+
 for (const story of [
+  'screens-friends-user--stranger',
+  'screens-friends-user--request-received',
+  'screens-friends-user--friends',
+  'screens-friends-user--blocked-by-me',
   'screens-games-word-tiles-board--your-turn',
   'screens-games-connect-four-board--your-turn',
   'screens-games-quoridor-hill--opening',

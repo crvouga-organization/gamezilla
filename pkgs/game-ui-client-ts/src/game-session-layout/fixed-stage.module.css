@@ -300,11 +300,26 @@
     display: none;
   }
 }
+@container game-column (width < 23rem) and (height >= 440px) {
+  [data-game-column]:has([data-word-tile-workspace])
+    > [data-game-heading]:first-child {
+    --game-heading-room: 1.75rem;
+  }
+}
 @container game-column (width < 23rem) and (aspect-ratio > 0.58) {
-  .fixed[data-puzzle-attempt] > .companion[data-game-slot] {
-    block-size: 7.25rem;
-    & [data-component="SpeakingAvatar"]:not(:has([data-spectating])) {
-      --speech-lines: 2;
+  .fixed[data-puzzle-attempt] .companion [data-component="SpeakingAvatar"] {
+    & > :first-child {
+      width: var(--ui-space-9);
+      transform: none;
+      & > p {
+        display: none;
+      }
+    }
+    & [data-speech-heading] [data-component="StackHorizontal"] {
+      gap: var(--ui-space-1);
+    }
+    & [data-component="SpeechBubble"] > :last-child {
+      padding-inline: 0.375rem;
     }
   }
 }

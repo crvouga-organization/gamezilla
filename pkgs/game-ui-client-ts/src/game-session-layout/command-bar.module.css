@@ -203,3 +203,7 @@
     white-space: nowrap;
   }
 }
+
+.row [data-component="GameActionBar"] > [data-component="StackVertical"] {
+  grid-column: 1 / -1;
+}

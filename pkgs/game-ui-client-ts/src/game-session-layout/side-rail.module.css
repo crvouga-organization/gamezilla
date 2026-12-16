@@ -25,7 +25,7 @@
 ) {
   [data-game-column]:has(> .railed)
     > :is([data-game-heading], [data-screen-intro]):first-child:not(.railed) {
-    flex: 0 0 3.5rem;
+    flex: 0 0 var(--game-heading-room, 3.5rem);
     min-height: 0;
     padding-block: 0;
     align-content: center;
