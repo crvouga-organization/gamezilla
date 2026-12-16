@@ -18,6 +18,9 @@ import { findNotificationById } from './publish';
 const performedSchema = z.object({
   notifyUserIds: z.array(z.string()),
   tables: z.array(z.string()),
+  rows: z
+    .record(z.string(), z.array(z.record(z.string(), z.unknown())))
+    .optional(),
 });
 
 type OfferedAction = {
@@ -85,6 +88,16 @@ async function performOffered(
     return {
       notifyUserIds: [...effects.notifyUserIds],
       tables: [...(effects.tables ?? [])],
+      ...(effects.rows === undefined
+        ? {}
+        : {
+            rows: Object.fromEntries(
+              Object.entries(effects.rows).map(([table, list]) => [
+                table,
+                list.map((row) => ({ ...row })),
+              ])
+            ),
+          }),
     };
   } catch (error) {
     throw definitiveRefusal(error);
@@ -117,6 +130,7 @@ export function performActionExecutor() {
           ...(performed.tables.length === 0
             ? {}
             : { tables: performed.tables }),
+          ...(performed.rows === undefined ? {} : { rows: performed.rows }),
         }
       );
       return { notificationId: offered.notificationId };

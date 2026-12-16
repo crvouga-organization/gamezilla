@@ -117,3 +117,64 @@ test('identity pushes name every table identity routes write', async () => {
     await db.disconnect();
   }
 });
+
+test('identity routes carry row images when the device stays on one user and skip no-op anon ensure', async () => {
+  const db = SqlClientImplBunSqlite.open(':memory:');
+  await db.connect();
+  try {
+    await reconcileOutbox(db);
+    await reconcileSqliteSchema(db, registerTables(AUTH_TABLES));
+    const ports = createHarnessAdapters({ seed: 2 });
+    const pushes: Array<{
+      readonly userIds: readonly string[];
+      readonly tables: readonly string[];
+      readonly rows: Readonly<Record<string, readonly unknown[]>> | undefined;
+    }> = [];
+    const routes = new AuthApiRoutes(
+      ports.clock,
+      ports.createId,
+      (userIds, tables, rows) => {
+        pushes.push({ userIds, tables, rows });
+      }
+    );
+    const app = new Hono<ApiHonoEnv>()
+      .use('*', async (c, next) => {
+        c.set('sqlClient', db);
+        c.set('authServer', SIGNED_IN);
+        await next();
+      })
+      .route('/api', routes.build());
+    const post = async (path: string) =>
+      (
+        await app.request(`http://api.test${path}`, {
+          method: 'POST',
+          headers: {
+            [ANON_ID_HEADER]: DEVICE,
+            Authorization: 'Bearer session-token',
+          },
+          body: '{}',
+        })
+      ).status;
+
+    expect(await post('/api/identity/anon/ensure')).toBe(200);
+    expect(pushes).toHaveLength(1);
+    expect(Object.keys(pushes[0]?.rows ?? {}).sort()).toEqual([
+      'auth_devices',
+      'auth_users',
+    ]);
+
+    expect(await post('/api/identity/anon/ensure')).toBe(200);
+    expect(pushes).toHaveLength(1);
+
+    expect(await post('/api/identity/refresh')).toBe(200);
+    expect(pushes).toHaveLength(2);
+    expect(Object.keys(pushes[1]?.rows ?? {}).sort()).toEqual([
+      'auth_account_devices',
+      'auth_devices',
+      'auth_external_accounts',
+      'auth_users',
+    ]);
+  } finally {
+    await db.disconnect();
+  }
+});

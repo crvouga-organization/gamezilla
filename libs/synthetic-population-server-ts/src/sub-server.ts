@@ -26,11 +26,16 @@ function routes(ctx: SubServerCtx) {
           db: ctx.getSqlClient(),
           authServer: ctx.authServer,
           ports,
-          notifyProfile: (accountId) =>
+          notifyProfile: (accountId, profileRow) =>
             notifyUserChannels(
               [accountId],
               'synthetic-population-account-classification',
-              { tables: ['profile'] }
+              {
+                tables: ['profile'],
+                ...(profileRow === undefined
+                  ? {}
+                  : { rows: { profile: [profileRow] } }),
+              }
             ),
         },
         lease,
