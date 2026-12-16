@@ -215,7 +215,7 @@
   min-height: 0;
 }
 [data-hearts-table]
-  section[data-position]:is([data-position="left"], [data-position="right"]) {
+  :is([data-position="left"], [data-position="right"]) {
   align-self: center;
   padding: var(--ui-space-2) 0;
 }

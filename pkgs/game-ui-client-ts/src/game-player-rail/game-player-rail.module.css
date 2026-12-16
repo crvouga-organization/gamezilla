@@ -202,8 +202,7 @@
     align-items: center;
   }
   .playerRail[data-seats-3plus="true"] .chipFrame {
-    & .chipNameLine,
-    & .chipFacts {
+    & :is(.chipNameLine, .chipFacts) {
       min-height: var(--ui-leading-xs);
     }
     & [data-component="GameSeatSwatch"] {
@@ -217,8 +216,7 @@
     & [data-component="GameSeatSwatch"] > * {
       line-height: var(--ui-leading-sm);
     }
-    & .chipName,
-    & .chipFacts > * {
+    & :is(.chipName, .chipFacts > *) {
       font-size: var(--ui-font-size-xs);
       line-height: var(--ui-leading-xs);
     }
