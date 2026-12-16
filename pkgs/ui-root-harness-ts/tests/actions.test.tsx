@@ -26,7 +26,7 @@ import { createSignal } from 'solid-js';
 import { renderUi } from './render';
 
 describe('Chip / ChipGroup', () => {
-  test('Chip is a toggle button with aria-pressed and fixed height', () => {
+  test('Chip is a toggle button with aria-pressed', () => {
     const onClick = mock();
     renderUi(() => <Chip label="All" selected onClick={onClick} />);
     const el = screen.getByRole('button', { name: 'All' });

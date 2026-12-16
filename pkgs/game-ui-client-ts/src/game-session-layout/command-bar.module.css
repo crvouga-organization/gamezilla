@@ -75,13 +75,11 @@
   }
   & :global(.btn) {
     flex: 1 1 0;
-    height: 3.5rem;
     min-height: 3.5rem;
     padding-block: var(--ui-space-0);
     padding-inline: var(--ui-space-1);
     border-radius: var(--ui-radius-control);
     @media (max-height: 560px) {
-      height: var(--ui-control-size-md);
       min-height: var(--ui-control-size-md);
     }
   }

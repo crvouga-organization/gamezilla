@@ -31,6 +31,18 @@ export type ComputeFloatingMenuPositionOptions = {
 
 export type FloatingMenuPosition = { top: number; left: number };
 
+/** Placement estimates where to open. These bounds keep the actual content
+ * reachable even when translated rows wrap or the keyboard reduces the host. */
+export function floatingMenuBounds(opts: ComputeFloatingMenuPositionOptions) {
+  const width = Math.min(
+    opts.menuWidth,
+    Math.max(0, opts.viewport.width - 2 * EDGE_MARGIN)
+  );
+  const position = computeFloatingMenuPosition({ ...opts, menuWidth: width });
+  const bottom = opts.viewport.height - opts.insets.bottom - EDGE_MARGIN;
+  return { ...position, width, maxHeight: Math.max(0, bottom - position.top) };
+}
+
 function opensBelow(
   opts: ComputeFloatingMenuPositionOptions,
   preferBelow: boolean,

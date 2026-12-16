@@ -299,9 +299,26 @@
   &:not(:has([data-component="CompanionLine"])) [data-speech-heading]:empty {
     display: none;
   }
-  & [data-speech-heading] {
-    block-size: var(--speech-heading, 2.25rem);
-    overflow: hidden;
+}
+/* A wrapped heading can take space from history on a tall rail. */
+@container game-column (width >= 880px) and (height >= 540px) {
+  .fixed[data-game-fixed]
+    > .companion[data-game-slot]:not(:has([data-companion-figures])) {
+    container-type: inline-size;
+    block-size: auto;
+    min-block-size: 9.5rem;
+  }
+}
+/* Reserve two rows for the status and timer on short rails. */
+@container game-column ((width >= 550px) and (height < 440px)) or (
+  (width >= 880px) and (height < 540px)
+) {
+  .fixed[data-puzzle-attempt] > .companion[data-game-slot] {
+    block-size: 7.5rem;
+    & [data-component="SpeakingAvatar"] {
+      --speech-lines: 2;
+      --speech-heading: 4rem;
+    }
   }
 }
 @container stage-companion (height >= 7.75rem) {

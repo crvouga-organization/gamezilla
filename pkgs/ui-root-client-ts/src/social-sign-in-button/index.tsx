@@ -7,6 +7,7 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { BrandIcon } from '../brand-icon/index';
+import { LabelReserve } from '../label-reserve';
 import type {
   SocialButtonPalette,
   SocialProviderSpec,
@@ -54,7 +55,7 @@ function buttonStyle(args: {
   palette: SocialButtonPalette;
 }): JSX.CSSProperties {
   return {
-    height: `${SOCIAL_BUTTON_HEIGHT}px`,
+    'min-height': `${SOCIAL_BUTTON_HEIGHT}px`,
     'border-radius': `${RECTANGULAR_RADIUS}px`,
     'padding-left': `${PADDING_LEFT}px`,
     'padding-right': `${PADDING_RIGHT}px`,
@@ -114,15 +115,14 @@ export function SocialSignInButton(
   const isDisabled = (): boolean => loading() || props.disabled === true;
   const defaultLabel = (): string =>
     i18n()._(spec().defaultLabels[props.action ?? 'continue']);
-  const visibleLabel = (): JSX.Element =>
-    loading()
-      ? (props.loadingLabel ?? i18n()._(spec().loadingLabel))
-      : (props.label ?? defaultLabel());
+  const idleLabel = () => props.label ?? defaultLabel();
+  const pendingLabel = () =>
+    props.loadingLabel ?? i18n()._(spec().loadingLabel);
 
   return (
     <SdkButton
       class={[
-        'clickable clickableOpacity flex-row items-center justify-center',
+        'clickable clickableOpacity max-w-full flex-row items-center justify-center',
         { 'opacity-disabled': isDisabled() },
       ]}
       {...dataAttrs({
@@ -143,7 +143,7 @@ export function SocialSignInButton(
     >
       <LeadingSlot spec={spec()} palette={palette()} loading={loading()} />
       <p
-        class="text whitespace-nowrap"
+        class="text controlFaces"
         style={{
           'font-size': `${FONT_SIZE}px`,
           'line-height': `${LINE_HEIGHT}px`,
@@ -153,7 +153,10 @@ export function SocialSignInButton(
             props.provider === 'google' ? FONT_FAMILY : 'var(--ui-font-sans)',
         }}
       >
-        {visibleLabel()}
+        <LabelReserve label={loading() ? idleLabel() : pendingLabel()} />
+        <span class="controlLabel text-center">
+          {loading() ? pendingLabel() : idleLabel()}
+        </span>
       </p>
     </SdkButton>
   );

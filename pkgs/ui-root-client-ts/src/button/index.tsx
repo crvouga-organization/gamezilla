@@ -269,7 +269,12 @@ export function Button(props: ButtonProps): JSX.Element {
       aria-keyshortcuts={props['aria-keyshortcuts'] ?? props.keyHint}
       style={() => buttonFlexStyle(props.flex)}
     >
-      <span class="box flex-auto min-w-0 items-center justify-center overflow-hidden">
+      <span
+        class={[
+          'flex-auto min-w-0 items-center justify-center',
+          props.loadingLabel == null ? 'box' : 'controlFaces',
+        ]}
+      >
         <ButtonContent
           labels={buttonLabels(props)}
           phase={state().phase}

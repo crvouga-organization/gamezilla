@@ -76,7 +76,7 @@
   }
 
   .clickable.chip {
-    height: var(--ui-control-size-sm);
+    min-height: var(--ui-control-size-sm);
     min-width: var(--ui-control-size-md);
     padding-left: var(--ui-space-md);
     padding-right: var(--ui-space-md);

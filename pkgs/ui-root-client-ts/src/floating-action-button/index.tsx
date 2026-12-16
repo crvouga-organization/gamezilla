@@ -11,6 +11,7 @@ import type {
 import { buttonInteraction } from '../button-face';
 import type { IconComponent } from '../create-icon/index';
 import { PlusIcon } from '../icons';
+import { LabelReserve } from '../label-reserve';
 import { Spinner } from '../spinner/index';
 import { emitCue, type UiCueChoice, useUiCue } from '../theme-context/index';
 
@@ -48,10 +49,6 @@ export function fabLabelForPhase(
   return PHASE_LABEL[phase](labels);
 }
 
-function FabLabelText(props: { label: JSX.Element }): JSX.Element {
-  return <p class="text whitespace-nowrap">{props.label}</p>;
-}
-
 function FabContent(props: {
   phase: ButtonPhase;
   icon: IconComponent;
@@ -73,13 +70,22 @@ function FabContent(props: {
         </Match>
       </Switch>
       <Show when={showText()}>
-        <FabLabelText label={text()} />
+        <span class="controlFaces">
+          <LabelReserve
+            label={
+              props.phase === 'loading'
+                ? props.labels.label
+                : props.labels.loadingLabel
+            }
+          />
+          <span class="text controlLabel text-center">{text()}</span>
+        </span>
       </Show>
     </>
   );
 }
 
-const FAB_CLASS = 'items-center justify-center flex-row overflow-hidden';
+const FAB_CLASS = 'items-center justify-center flex-row';
 
 /**
  * `FloatingActionButton` -- floating primary action.
@@ -126,7 +132,7 @@ export function FloatingActionButton(
       aria-busy={state().phase === 'loading' ? 'true' : undefined}
       aria-label={props['aria-label']}
     >
-      <div class="box relative z-1 flex-row items-center gap-2">
+      <div class="box relative z-1 max-w-full flex-row items-center gap-2">
         <FabContent
           phase={state().phase}
           icon={props.icon ?? PlusIcon}

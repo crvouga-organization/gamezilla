@@ -109,15 +109,20 @@
     border-left: 1px solid var(--ui-color-border);
   }
 
+  .controlReserve,
   .btnReserve {
     visibility: hidden;
-    height: 0;
-    overflow: hidden;
     pointer-events: none;
   }
 
+  .controlReserve::before,
   .btnReserve::before {
     content: attr(data-reserve);
+  }
+
+  .btnReserve {
+    height: 0;
+    overflow: hidden;
   }
 
   .box {
@@ -151,6 +156,26 @@
     color: var(--ui-color-text);
   }
 
+  /* A label takes its available width and contributes every line to layout. */
+  .controlLabel {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Measure both faces from the first paint, including wrapped lines. */
+  .controlFaces {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .controlFaces > * {
+    grid-area: 1 / 1;
+  }
+
   .textBody {
     font-weight: var(--ui-font-weight-regular);
   }
@@ -160,17 +185,22 @@
   }
 
   .text.reserveBold {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
+    display: inline-grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
     max-width: 100%;
-    white-space: nowrap;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .text.reserveBold > *,
+  .text.reserveBold::after {
+    grid-area: 1 / 1;
   }
 
   .text.reserveBold::after {
     content: attr(data-label);
-    height: 0;
-    overflow: hidden;
     visibility: hidden;
     font-weight: var(--ui-font-weight-semibold);
     user-select: none;
@@ -191,14 +221,6 @@
     line-height: var(--ui-leading-sm);
     font-weight: var(--ui-font-weight-bold);
     color: var(--ui-color-text);
-  }
-
-  .textDisplayXl,
-  .textTitle,
-  .textHeading,
-  .textLabel,
-  .textStat {
-    overflow-wrap: normal;
   }
 
   .textDisplayXl,
