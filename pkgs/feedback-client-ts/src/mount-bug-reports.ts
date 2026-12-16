@@ -3,6 +3,7 @@ import type { BrowserPort } from '@pkgs/feedback-shared-ts/browser';
 import { feedbackContextProviders } from '@pkgs/feedback-shared-ts/context';
 import { createDebugBuffer } from '@pkgs/feedback-shared-ts/debug-buffer';
 import type {
+  ImageNormalizationPort,
   ScreenshotPort,
   VideoCompressionPort,
 } from '@pkgs/feedback-shared-ts/evidence';
@@ -18,6 +19,7 @@ import { BugReportController } from './controller';
 import { installDebugRecording } from './debug-recording';
 import type { ConnectionPort } from './ports';
 import {
+  BUG_REPORT_PICK_EVENT,
   BUG_REPORT_REQUEST_EVENT,
   registerBugReports,
   requestedSubject,
@@ -41,6 +43,7 @@ export type MountBugReportsOptions = {
   readonly timers: Timers;
   readonly createId: () => string;
   readonly screenshot: ScreenshotPort;
+  readonly normalizeImage?: ImageNormalizationPort | undefined;
   readonly compressVideo?: VideoCompressionPort | undefined;
   readonly connection: ConnectionPort;
   readonly providers: readonly DiagnosticProvider[];
@@ -49,40 +52,54 @@ export type MountBugReportsOptions = {
   readonly loadSurface?: () => Promise<BugReportSurfaceModule>;
 };
 
-function shortcut(open: () => void): (event: Event) => void {
+function shortcut(open: () => void, pick: () => void): (event: Event) => void {
   return (event) => {
     if (!(event instanceof KeyboardEvent)) return;
-    if (
-      !(event.ctrlKey || event.metaKey) ||
-      !event.shiftKey ||
-      event.code !== 'KeyB'
-    )
-      return;
-    event.preventDefault();
-    open();
+    if (!(event.ctrlKey || event.metaKey) || !event.shiftKey) return;
+    if (event.code === 'KeyB') {
+      event.preventDefault();
+      open();
+    } else if (event.code === 'KeyE') {
+      event.preventDefault();
+      pick();
+    }
   };
 }
 
-function listenForRequests(
-  document: Document,
-  onRequest: (event: Event) => void,
-  onShortcut: (event: Event) => void
-): () => void {
+function listenForRequests(args: {
+  readonly document: Document;
+  readonly onRequest: (event: Event) => void;
+  readonly onPick: () => void;
+  readonly onShortcut: (event: Event) => void;
+}): () => void {
+  const { document, onRequest, onPick, onShortcut } = args;
   document.addEventListener(BUG_REPORT_REQUEST_EVENT, onRequest);
+  document.addEventListener(BUG_REPORT_PICK_EVENT, onPick);
   document.addEventListener('keydown', onShortcut);
   return () => {
     document.removeEventListener(BUG_REPORT_REQUEST_EVENT, onRequest);
+    document.removeEventListener(BUG_REPORT_PICK_EVENT, onPick);
     document.removeEventListener('keydown', onShortcut);
   };
 }
 
-function flushWhenOnline(
+function flushWhenOnlineOrVisible(
+  document: Document,
   connection: ConnectionPort,
   controller: BugReportController
 ): () => void {
-  return connection.subscribe(() => {
+  const unsub = connection.subscribe(() => {
     if (connection.online()) void controller.flush();
   });
+  const onVisible = (): void => {
+    if (document.visibilityState === 'visible' && connection.online())
+      void controller.flush();
+  };
+  document.addEventListener('visibilitychange', onVisible);
+  return () => {
+    unsub();
+    document.removeEventListener('visibilitychange', onVisible);
+  };
 }
 
 function createController(
@@ -94,6 +111,7 @@ function createController(
     storage,
     send: createBugReportSender(options),
     screenshot: options.screenshot,
+    normalizeImage: options.normalizeImage,
     compressVideo: options.compressVideo,
     connection: options.connection,
     debug,
@@ -198,8 +216,14 @@ function installRuntime(args: {
     controller,
     subjectActions,
   });
+  const onPick = (): void => controller.startPicking();
   const cleanups: readonly (() => void)[] = [
-    listenForRequests(document, onRequest, shortcut(open)),
+    listenForRequests({
+      document,
+      onRequest,
+      onPick,
+      onShortcut: shortcut(open, onPick),
+    }),
     installThreeFingerPress({ target: document, timers, onPress: open }),
     installDebugRecording({
       window,
@@ -211,7 +235,7 @@ function installRuntime(args: {
         ? { applicationErrorEvent: options.applicationErrorEvent }
         : {}),
     }),
-    flushWhenOnline(options.connection, controller),
+    flushWhenOnlineOrVisible(document, options.connection, controller),
     registerBugReports(document, { controller }),
     surface.dispose,
     () => subjectActions?.dispose(),

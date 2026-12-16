@@ -1,16 +1,26 @@
 import {
   attachmentName,
   attachmentType,
+  isImageCandidate,
   isVideoAttachment,
   MAX_ATTACHMENT_BYTES,
   MAX_ATTACHMENTS,
+  MAX_IMAGE_SOURCE_BYTES,
   MAX_SCREENSHOT_BYTES,
   MAX_SCREENSHOTS,
   MAX_VIDEO_SOURCE_BYTES,
   pictureType,
   SCREENSHOT_TYPE,
 } from '@pkgs/feedback-shared-ts/bug-report';
-import type { VideoCompressionPort } from '@pkgs/feedback-shared-ts/evidence';
+import type {
+  ImageNormalizationPort,
+  ScreenshotAnnotationMark,
+  VideoCompressionPort,
+} from '@pkgs/feedback-shared-ts/evidence';
+import type {
+  BugReportAnnotation,
+  ScreenshotFile,
+} from '@pkgs/feedback-shared-ts/types';
 import type { BugReportNotice } from './copy';
 import type { BugReportStorage, Draft } from './storage';
 
@@ -26,6 +36,7 @@ type AddEnvironment = {
   readonly storage: BugReportStorage;
   readonly createId: () => string;
   readonly capturing: boolean;
+  readonly normalizeImage?: ImageNormalizationPort | undefined;
   readonly compressVideo?: VideoCompressionPort | undefined;
   readonly signal?: AbortSignal | undefined;
   readonly onCompressing?: ((active: boolean) => void) | undefined;
@@ -42,6 +53,14 @@ function toBlobPart(bytes: Uint8Array): BlobPart {
     bytes.byteLength === bytes.buffer.byteLength
     ? bytes.buffer
     : bytes.slice();
+}
+
+function fileBlob(file: ChosenFile): () => Promise<Blob> {
+  return (
+    file.blob ??
+    (async () =>
+      new Blob([toBlobPart(await file.read())], { type: file.contentType }))
+  );
 }
 
 async function saveAttachment(
@@ -84,16 +103,12 @@ async function addCompressedVideo(
 
   environment.onCompressing?.(true);
   try {
-    const blob =
-      file.blob ??
-      (async () =>
-        new Blob([toBlobPart(await file.read())], { type: file.contentType }));
     const compressed = await compressor.compress(
       {
         name: file.name,
         contentType: file.contentType,
         size: file.size,
-        blob,
+        blob: fileBlob(file),
       },
       { maxBytes: MAX_ATTACHMENT_BYTES, signal: environment.signal }
     );
@@ -131,19 +146,225 @@ async function saveScreenshot(
   return { added: 'screenshot' };
 }
 
+async function tryNormalizedScreenshot(
+  environment: AddEnvironment,
+  draft: Draft,
+  file: ChosenFile
+): Promise<AddOutcome | null> {
+  const normalizer = environment.normalizeImage;
+  if (!normalizer || file.size > MAX_IMAGE_SOURCE_BYTES) return null;
+  const taken = draft.screenshots.length + (environment.capturing ? 1 : 0);
+  if (taken >= MAX_SCREENSHOTS) return { refused: 'too-many' };
+  const normalized = await normalizer.normalize(
+    {
+      name: file.name,
+      contentType: file.contentType,
+      size: file.size,
+      blob: fileBlob(file),
+    },
+    { maxBytes: MAX_SCREENSHOT_BYTES, signal: environment.signal }
+  );
+  if (environment.signal?.aborted) return { cancelled: true };
+  if (!normalized) return null;
+  const verified = pictureType(normalized.bytes);
+  if (verified === null) return null;
+  return saveScreenshot(environment, draft, verified, normalized.bytes);
+}
+
+async function addDecodedFile(
+  environment: AddEnvironment,
+  draft: Draft,
+  file: ChosenFile,
+  bytes: Uint8Array
+): Promise<AddOutcome> {
+  const contentType = pictureType(bytes);
+  if (contentType !== null) {
+    if (bytes.byteLength <= MAX_SCREENSHOT_BYTES)
+      return saveScreenshot(environment, draft, contentType, bytes);
+    const resized = await tryNormalizedScreenshot(environment, draft, file);
+    return resized ?? { refused: 'too-large' };
+  }
+  if (isImageCandidate(file.contentType, file.name)) {
+    const converted = await tryNormalizedScreenshot(environment, draft, file);
+    if (converted !== null) return converted;
+  }
+  return saveAttachment(environment, draft, file, bytes);
+}
+
 export async function addToDraft(
   environment: AddEnvironment,
   draft: Draft,
   file: ChosenFile
 ): Promise<AddOutcome> {
   const pictureSized = SCREENSHOT_TYPE.test(file.contentType);
-  if (pictureSized && file.size > MAX_SCREENSHOT_BYTES)
-    return { refused: 'too-large' };
+  if (pictureSized && file.size > MAX_SCREENSHOT_BYTES) {
+    const resized = await tryNormalizedScreenshot(environment, draft, file);
+    return resized ?? { refused: 'too-large' };
+  }
   if (!pictureSized && file.size > MAX_ATTACHMENT_BYTES)
     return addCompressedVideo(environment, draft, file);
   const bytes = await file.read();
-  const contentType = pictureType(bytes);
-  if (contentType === null)
-    return saveAttachment(environment, draft, file, bytes);
-  return saveScreenshot(environment, draft, contentType, bytes);
+  return addDecodedFile(environment, draft, file, bytes);
+}
+
+export function marksForDraft(
+  draft: Draft
+): readonly ScreenshotAnnotationMark[] | undefined {
+  return draft.annotations && draft.annotations.length > 0
+    ? draft.annotations.map((pin) => ({
+        box: pin.subject.box,
+        label: String(pin.index),
+      }))
+    : undefined;
+}
+
+function annotationNotesSummary(
+  annotations: readonly BugReportAnnotation[]
+): string {
+  const noted = annotations
+    .map((pin) => ({ index: pin.index, note: pin.note?.trim() ?? '' }))
+    .filter((entry) => entry.note !== '');
+  if (noted.length === 0) return '';
+  if (noted.length === 1) return noted[0]?.note ?? '';
+  return noted.map((entry) => `#${entry.index}: ${entry.note}`).join('\n');
+}
+
+export function applyDraftAnnotations(
+  draft: Draft,
+  annotations: readonly BugReportAnnotation[],
+  maxDescription: number
+): void {
+  draft.annotations = [...annotations];
+  if (annotations[0]) draft.subject = annotations[0].subject;
+  else delete draft.subject;
+  const summary = annotationNotesSummary(annotations);
+  if (draft.description.trim() === '' && summary !== '') {
+    draft.description = summary.slice(0, maxDescription);
+  }
+}
+
+export function removeDraftAnnotation(
+  draft: Draft,
+  index: number
+): readonly BugReportAnnotation[] {
+  const next = (draft.annotations ?? [])
+    .filter((pin) => pin.index !== index)
+    .map((pin, idx) => ({ ...pin, index: idx + 1 }));
+  draft.annotations = next;
+  if (next[0]) draft.subject = next[0].subject;
+  else delete draft.subject;
+  return next;
+}
+
+export async function replaceDraftPicture(args: {
+  readonly storage: BugReportStorage;
+  readonly urls: Map<string, string | null>;
+  readonly draft: Draft;
+  readonly id: string;
+  readonly nextId: string;
+  readonly file: ScreenshotFile;
+}): Promise<void> {
+  const { storage, urls, draft, id, nextId, file } = args;
+  await storage.putPicture(nextId, file);
+  draft.screenshots = draft.screenshots.map((entry) =>
+    entry.id === id
+      ? {
+          id: nextId,
+          contentType: file.contentType,
+          auto: false,
+          annotated: true,
+        }
+      : entry
+  );
+  urls.delete(id);
+  await storage.deletePicture(id);
+  await storage.saveDraft(draft);
+}
+
+export async function storeCapturedScreenshot(args: {
+  readonly storage: BugReportStorage;
+  readonly urls: Map<string, string | null>;
+  readonly draft: Draft;
+  readonly id: string;
+  readonly file: ScreenshotFile;
+  readonly replaceAuto: boolean;
+}): Promise<boolean> {
+  const { storage, urls, draft, id, file, replaceAuto } = args;
+  if (replaceAuto) {
+    const removed = draft.screenshots.filter((s) => s.auto);
+    draft.screenshots = draft.screenshots.filter((s) => !s.auto);
+    for (const old of removed) {
+      urls.delete(old.id);
+      await storage.deletePicture(old.id);
+    }
+  }
+  if (draft.screenshots.length >= MAX_SCREENSHOTS) return false;
+  await storage.putPicture(id, file);
+  draft.screenshots = [
+    {
+      id,
+      contentType: file.contentType,
+      auto: replaceAuto || draft.screenshots.length === 0,
+    },
+    ...draft.screenshots,
+  ];
+  await storage.saveDraft(draft);
+  return true;
+}
+
+export function draftAttachmentViews(draft: Draft | null): readonly {
+  readonly id: string;
+  readonly name: string;
+  readonly size: number;
+}[] {
+  return (draft?.attachments ?? []).map(({ id, name, size }) => ({
+    id,
+    name,
+    size,
+  }));
+}
+
+export function cachedScreenshotViews(
+  draft: Draft | null,
+  urls: ReadonlyMap<string, string | null>
+): readonly {
+  readonly id: string;
+  readonly url: string | null;
+  readonly annotated?: boolean;
+}[] {
+  return (draft?.screenshots ?? []).map(({ id, annotated }) => ({
+    id,
+    url: urls.get(id) ?? null,
+    ...(annotated ? { annotated } : {}),
+  }));
+}
+
+export async function loadScreenshotViews(
+  draft: Draft | null,
+  urls: Map<string, string | null>,
+  storage: BugReportStorage
+): Promise<
+  readonly {
+    readonly id: string;
+    readonly url: string | null;
+    readonly annotated?: boolean;
+  }[]
+> {
+  for (const { id } of draft?.screenshots ?? []) {
+    if (!urls.has(id)) urls.set(id, await storage.pictureUrl(id));
+  }
+  return cachedScreenshotViews(draft, urls);
+}
+
+export function clearDraftMedia(
+  draft: Draft,
+  kind: 'screenshot' | 'attachment',
+  id: string
+): void {
+  if (kind === 'screenshot') {
+    draft.screenshots = draft.screenshots.filter((entry) => entry.id !== id);
+    draft.screenshotRemoved = true;
+    return;
+  }
+  draft.attachments = draft.attachments.filter((entry) => entry.id !== id);
 }

@@ -4,6 +4,7 @@ import type { BugReportController } from './controller';
 import { isBugReportSubject } from './stored-guards';
 
 export const BUG_REPORT_REQUEST_EVENT = 'bug-report:open';
+export const BUG_REPORT_PICK_EVENT = 'bug-report:pick';
 
 export function requestBugReport(
   target: EventTarget = document,
@@ -14,6 +15,10 @@ export function requestBugReport(
       detail: subject ?? null,
     })
   );
+}
+
+export function requestBugReportPicker(target: EventTarget = document): void {
+  target.dispatchEvent(new CustomEvent(BUG_REPORT_PICK_EVENT));
 }
 
 export function requestedSubject(event: Event): BugReportSubject | undefined {
@@ -32,6 +37,27 @@ export function bugReportCommand(labels: {
     category: labels.category,
     keywords: ['bug', 'report', 'problem', 'issue', 'feedback', 'broken'],
     run: () => requestBugReport(),
+  };
+}
+
+export function bugReportAnnotateCommand(labels: {
+  title: string;
+  category: string;
+}): SearchableTask {
+  return {
+    id: 'bug-report-annotate',
+    title: labels.title,
+    category: labels.category,
+    keywords: [
+      'annotate',
+      'pinpoint',
+      'highlight',
+      'screenshot',
+      'feedback',
+      'bug',
+      'element',
+    ],
+    run: () => requestBugReportPicker(),
   };
 }
 

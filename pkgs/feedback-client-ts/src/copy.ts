@@ -92,7 +92,7 @@ export const FORM = {
 
 export const DROP = {
   label: 'Add files',
-  hint: 'Drop pictures, videos or any other file here, or choose them.',
+  hint: 'Tap a screenshot to mark it up, paste from clipboard, or drop files here.',
   over: 'Drop to add to your feedback',
   refused: 'These files cannot be added to your feedback',
   add: 'Add files',

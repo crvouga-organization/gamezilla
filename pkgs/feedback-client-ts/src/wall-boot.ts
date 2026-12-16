@@ -8,7 +8,10 @@ import { captureEvidence } from '@pkgs/ui-shell-client-ts/evidence';
 import { browserDetails } from './browser-details';
 import { mountBugReports } from './mount-bug-reports';
 import type { ConnectionPort } from './ports';
-import { BUG_REPORT_REQUEST_EVENT } from './request-bug-report';
+import {
+  BUG_REPORT_PICK_EVENT,
+  BUG_REPORT_REQUEST_EVENT,
+} from './request-bug-report';
 import { browserPort } from './wall-browser';
 
 const PREPARE_AFTER_MS = 8000;
@@ -47,6 +50,16 @@ export type EarlyBugReportEvents = {
   readonly requests: readonly Event[];
 };
 
+function replayRequestEvent(event: Event): void {
+  if (event.type === BUG_REPORT_PICK_EVENT) {
+    document.dispatchEvent(new CustomEvent(BUG_REPORT_PICK_EVENT));
+    return;
+  }
+  const detail: unknown =
+    event instanceof CustomEvent ? event.detail : undefined;
+  document.dispatchEvent(new CustomEvent(BUG_REPORT_REQUEST_EVENT, { detail }));
+}
+
 function replayEarlyBugReportEvents(
   early: EarlyBugReportEvents,
   applicationErrorEvent?: string
@@ -83,13 +96,7 @@ function replayEarlyBugReportEvents(
       );
     }
   }
-  for (const event of early.requests) {
-    const detail: unknown =
-      event instanceof CustomEvent ? event.detail : undefined;
-    document.dispatchEvent(
-      new CustomEvent(BUG_REPORT_REQUEST_EVENT, { detail })
-    );
-  }
+  for (const event of early.requests) replayRequestEvent(event);
 }
 
 export function mountBrowserBugReports(
@@ -97,7 +104,8 @@ export function mountBrowserBugReports(
   host: HTMLElement,
   early: EarlyBugReportEvents
 ) {
-  const { screenshot, compressVideo } = captureEvidence(document);
+  const { screenshot, normalizeImage, compressVideo } =
+    captureEvidence(document);
   const bugReports = mountBugReports({
     window,
     document,
@@ -115,6 +123,7 @@ export function mountBrowserBugReports(
     timers: wallTimers,
     createId: () => crypto.randomUUID(),
     screenshot,
+    normalizeImage,
     compressVideo,
     connection: browserConnection,
     providers: browserDetails(window, options.build ?? 'unknown'),

@@ -12,10 +12,26 @@ export type DebugBuffer = {
   readonly snapshot: () => readonly DebugEvent[];
 };
 
+const COALESCE_WINDOW_MS = 10_000;
+
+type BufferedEvent = {
+  at: number;
+  readonly kind: DebugEventKind;
+  readonly baseText: string;
+  count: number;
+};
+
+function formattedText(event: BufferedEvent): string {
+  if (event.count <= 1) return event.baseText;
+  const suffix = ` (×${event.count})`;
+  const limit = event.kind === 'trouble' ? MAX_TROUBLE_TEXT : MAX_EVENT_TEXT;
+  return `${event.baseText.slice(0, Math.max(0, limit - suffix.length))}${suffix}`;
+}
+
 export function createDebugBuffer(options: {
   readonly clock: Clock;
 }): DebugBuffer {
-  let events: { at: number; kind: DebugEventKind; text: string }[] = [];
+  let events: BufferedEvent[] = [];
   const prune = (): void => {
     const oldest = options.clock.now() - DEBUG_WINDOW_MS;
     events = events.filter((event) => event.at >= oldest);
@@ -24,20 +40,32 @@ export function createDebugBuffer(options: {
   };
   return {
     record(kind, text) {
-      events.push({
-        at: options.clock.now(),
-        kind,
-        text: text.slice(
-          0,
-          kind === 'trouble' ? MAX_TROUBLE_TEXT : MAX_EVENT_TEXT
-        ),
-      });
+      const now = options.clock.now();
+      const baseText = text.slice(
+        0,
+        kind === 'trouble' ? MAX_TROUBLE_TEXT : MAX_EVENT_TEXT
+      );
+      const last = events.at(-1);
+      if (
+        kind === 'trouble' &&
+        last?.kind === 'trouble' &&
+        last.baseText === baseText &&
+        now - last.at <= COALESCE_WINDOW_MS
+      ) {
+        last.at = now;
+        last.count += 1;
+        prune();
+        return;
+      }
+      events.push({ at: now, kind, baseText, count: 1 });
       prune();
     },
     restore(kept) {
-      const known = kept.flatMap((event) => {
+      const known: BufferedEvent[] = kept.flatMap((event) => {
         const at = Date.parse(event.at);
-        return Number.isNaN(at) ? [] : [{ ...event, at }];
+        return Number.isNaN(at)
+          ? []
+          : [{ at, kind: event.kind, baseText: event.text, count: 1 }];
       });
       events = [...known, ...events].sort((a, b) => a.at - b.at);
       prune();
@@ -47,7 +75,7 @@ export function createDebugBuffer(options: {
       return events.map((event) => ({
         at: new Date(event.at).toISOString(),
         kind: event.kind,
-        text: event.text,
+        text: formattedText(event),
       }));
     },
   };

@@ -1,4 +1,8 @@
 import { MAX_DESCRIPTION_LENGTH } from '@pkgs/feedback-shared-ts/bug-report';
+import type {
+  BugReportAnnotation,
+  FeedbackCategory,
+} from '@pkgs/feedback-shared-ts/types';
 import { asLocalized } from '@pkgs/i18n-shared-ts/localized-string';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
@@ -26,6 +30,8 @@ import type { ChosenFile } from './draft-files';
 
 export type BugReportFormViewProps = {
   description: string;
+  category?: FeedbackCategory | null | undefined;
+  annotations?: readonly BugReportAnnotation[] | undefined;
   screenshots: BugReportState['screenshots'];
   attachments: BugReportState['attachments'];
   /** Files chosen or dropped and still being saved. */
@@ -37,6 +43,12 @@ export type BugReportFormViewProps = {
   /** Bug reports kept on the device until they can be sent. */
   waiting: number;
   onDescribe: (description: string) => void;
+  onSelectCategory?: ((category: FeedbackCategory | null) => void) | undefined;
+  onPickElements?: (() => void) | undefined;
+  onRemoveAnnotation?: ((index: number) => void) | undefined;
+  onCaptureScreen?: (() => void) | undefined;
+  onAnnotateScreenshot?: ((id: string) => void) | undefined;
+  onRetryWaiting?: (() => void) | undefined;
   /** Every file chosen or dropped; pictures become screenshots, the rest attachments. */
   onAddFiles: (files: readonly ChosenFile[]) => void;
   onRemoveScreenshot: (id: string) => void;
@@ -136,7 +148,10 @@ function Description(props: {
 }
 
 function Notices(props: {
-  readonly report: Pick<BugReportFormViewProps, 'notice' | 'waiting'>;
+  readonly report: Pick<
+    BugReportFormViewProps,
+    'notice' | 'waiting' | 'phase' | 'onRetryWaiting'
+  >;
 }) {
   return (
     <>
@@ -162,6 +177,18 @@ function Notices(props: {
         <Alert severity="info" dataSet={{ testid: 'bug-report-waiting' }}>
           {waitingText(props.report.waiting)}
         </Alert>
+        <Show when={props.report.onRetryWaiting}>
+          {(retry) => (
+            <Action
+              scope="item"
+              purpose="alternative"
+              label="Retry waiting feedback now"
+              disabled={props.report.phase === 'sending'}
+              run={() => retry()()}
+              dataSet={{ testid: 'bug-report-retry-waiting' }}
+            />
+          )}
+        </Show>
       </Show>
       <Alert severity="neutral" dataSet={{ testid: 'bug-report-debug-info' }}>
         {DEBUG_INFO_NOTE}
