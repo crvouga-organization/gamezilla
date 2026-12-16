@@ -68,7 +68,6 @@
     grid-template-rows: minmax(0, auto) minmax(0, auto) minmax(0, 1fr) var(
         --play-room
       ) var(--controls-room);
-    /* Fit both seat rows and setup choices before sizing the board. */
     &:has([data-component="GamePlayerRail"] > :nth-child(3)),
     &:has([data-game-information] [role="radiogroup"]) {
       grid-template-rows: max-content max-content max-content minmax(0, 1fr) var(

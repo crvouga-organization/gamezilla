@@ -15,7 +15,6 @@ export function useGameSessionPrivateSetup(
 ) {
   const rules = useTurnGames();
   const random = useRandom();
-  // Preview a fleet locally. Opening the board must not reserve a room.
   const preview = createMemo(() => {
     const id = botGame();
     const setup = id === null ? undefined : rules.byId(id).setup;
