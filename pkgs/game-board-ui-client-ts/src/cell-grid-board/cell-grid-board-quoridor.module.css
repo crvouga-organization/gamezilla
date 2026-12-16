@@ -4,7 +4,7 @@
   padding: var(--quoridor-gap);
   border-radius: var(--ui-radius-sm);
   background: var(--quoridor-bed);
-  box-shadow: none;
+  box-shadow: var(--ui-elev-inset);
 }
 .board[data-board-theme="quoridor"] [data-cell] {
   position: relative;
@@ -13,6 +13,7 @@
   border-radius: calc(var(--ui-space-1) * 1.5);
   outline: none;
   background: var(--quoridor-square);
+  box-shadow: var(--ui-elev-bevel);
 }
 .board[data-board-theme="quoridor"] [data-cell][data-goal="true"] {
   background-color: var(--quoridor-goal);
@@ -36,6 +37,7 @@
   block-size: 76%;
   border-radius: var(--ui-radius-full);
   background: var(--quoridor-pawn);
+  box-shadow: var(--ui-elev-bevel);
   color: var(--quoridor-bed);
   font-size: 0;
   outline: 2px solid var(--quoridor-bed);
@@ -124,6 +126,7 @@
   position: absolute;
   border-radius: var(--ui-radius-full);
   background: var(--quoridor-rail);
+  box-shadow: var(--ui-elev-bevel);
   pointer-events: none;
 }
 .board[data-board-theme="quoridor"] [data-preview-wall]::after {

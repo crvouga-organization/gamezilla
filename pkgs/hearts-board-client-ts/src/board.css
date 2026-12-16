@@ -51,19 +51,6 @@
 [data-hearts-table][data-dragging] [data-hearts-viewport] {
   outline: 2px dashed var(--ui-color-focus-ring);
 }
-@media (prefers-reduced-motion: no-preference) {
-  [data-hearts-table] [data-position] > [data-card] {
-    animation: hearts-land var(--ui-duration-fast) var(--ui-easing-standard);
-  }
-}
-@keyframes hearts-land {
-  from {
-    transform: translateY(calc(-1 * var(--ui-space-2))) scale(0.94);
-  }
-  to {
-    transform: none;
-  }
-}
 @container game-column (min-width: 880px) {
   [data-game-fixed="true"] [data-hearts-table] {
     display: grid;
@@ -423,25 +410,6 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  [data-hearts-table] [data-pass-tray] [data-suit] {
-    animation: hearts-land var(--ui-duration-fast) var(--ui-easing-standard);
-  }
-  [data-hearts-table] [data-won="true"] {
-    animation: hearts-take var(--ui-duration-normal) var(--ui-easing-standard)
-      var(--ui-duration-fast);
-  }
-}
-@keyframes hearts-take {
-  50% {
-    transform: scale(1.08);
-  }
-}
-[data-reduced-motion="true"] [data-hearts-table] [data-won],
-[data-reduced-motion="true"] [data-hearts-table] [data-suit] {
-  animation: none;
-  transition: none;
-}
 [data-hearts-viewport],
 [data-hearts-viewport] div[data-trick] {
   position: relative;
