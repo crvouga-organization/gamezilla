@@ -10,13 +10,13 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { GameSurfaceName } from '@pkgs/ui-root-shared-ts/css-vars';
 import type { JSX } from '@solidjs/web';
 import { definePrimitive } from '@ui-sdk/core';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createParts } from '@ui-sdk/solid/primitive';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import {
   type BattleshipShipOverlayItem,
   BattleshipShipsLayer,
 } from '../battleship-ships/index';
+import { createCellButtonRef } from '../board-cell-button';
 import styles from './cell-grid-board.module.css';
 import battleship from './cell-grid-board-battleship.module.css';
 import quoridor from './cell-grid-board-quoridor.module.css';
@@ -270,7 +270,8 @@ function CellButton(props: {
   const cell = createMemo(() => props.board.cells[props.index]);
   const id = () => cell()?.id ?? '';
   return (
-    <SdkButton
+    <button
+      ref={createCellButtonRef()}
       type="button"
       class={`${styles['cell']} ${battleship['cell']}`}
       data-index={props.index}
@@ -302,7 +303,7 @@ function CellButton(props: {
       onClick={() => pressCell(props.board, cell(), cue)}
     >
       <CellGlyph cell={cell()} />
-    </SdkButton>
+    </button>
   );
 }
 

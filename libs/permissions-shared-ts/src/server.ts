@@ -7,6 +7,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import type {
   Mutation,
   MutationAuthorize,
+  MutationCtx,
   MutationEnv,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
@@ -190,6 +191,13 @@ export function replayOperation<A>(
       body: (ctx) => mutation.run(ctx, args),
     });
   };
+}
+
+export function checkMutationScope(
+  name: string,
+  body: (ctx: MutationCtx) => Promise<void>
+): ServerOperation {
+  return (c) => replay(c, { name, args: {}, body });
 }
 
 export function authorizeOperation(name: string): ServerOperation {

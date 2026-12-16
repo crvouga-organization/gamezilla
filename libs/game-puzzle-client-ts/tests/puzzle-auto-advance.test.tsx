@@ -58,10 +58,10 @@ test('the timer waits for the final words and advances just once', () => {
   expect(probe.advance(10000)).toBe(1);
 });
 
-test('a stalled speaker has a bounded wait', () => {
+test('a stalled speaker cannot extend the five seconds from the solve', () => {
   const probe = timer(1000);
   expect(probe.advance(1000)).toBe(0);
-  expect(probe.advance(4999)).toBe(0);
+  expect(probe.advance(3999)).toBe(0);
   expect(probe.advance(1)).toBe(1);
   probe.setBusy(false);
   expect(probe.advance(0)).toBe(1);

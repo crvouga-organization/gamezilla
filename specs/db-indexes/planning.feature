@@ -5,37 +5,37 @@ Feature: Admit useful index candidates within configured limits
 
   Rule: Online candidates meet the configured row threshold
 
-    Scenario Outline: Admission has an exact ten-thousand-row boundary — <fixture>
-      Given the indexing fixture is "<fixture>"
+    Scenario Outline: Admission has an exact ten-thousand-row boundary — <conditions>
+      Given <conditions>
       When the reconciler plans
       Then the plan has <count> desired indexes
       And no write was attempted
 
       Examples:
-        | fixture             | count |
-        | below row threshold | 0     |
-        | at row threshold    | 1     |
-        | above row threshold | 1     |
+        | conditions                                               | count |
+        | the online table has 9999 rows and the minimum is 10000  | 0     |
+        | the online table has 10000 rows and the minimum is 10000 | 1     |
+        | the online table has 10001 rows and the minimum is 10000 | 1     |
 
   Rule: Online candidates meet the configured improvement threshold
 
-    Scenario Outline: Admission has an exact threefold-improvement boundary — <fixture>
-      Given the indexing fixture is "<fixture>"
+    Scenario Outline: Admission has an exact threefold-improvement boundary — <conditions>
+      Given <conditions>
       When the reconciler plans
       Then the plan has <count> desired indexes
       And no write was attempted
 
       Examples:
-        | fixture           | count |
-        | below improvement | 0     |
-        | at improvement    | 1     |
-        | above improvement | 1     |
+        | conditions                                                     | count |
+        | a lookup would improve by a factor of 2.99 with a minimum of 3 | 0     |
+        | a lookup would improve by a factor of 3 with a minimum of 3    | 1     |
+        | a lookup would improve by a factor of 3.01 with a minimum of 3 | 1     |
 
   Rule: Duplicate statements do not multiply indexes
     No counter-example: distinct access paths are not duplicates.
 
     Scenario: Two declarations of one lookup require one index
-      Given the indexing fixture is "duplicate lookup"
+      Given two statements look up notes by the same author
       When the reconciler plans
       Then the plan has 1 desired indexes
       And no write was attempted
@@ -43,28 +43,28 @@ Feature: Admit useful index candidates within configured limits
   Rule: An access path already served by another index does not get its own index
     No counter-example: a lookup no index serves is admitted by the other rules.
 
-    Scenario Outline: Served lookups share one index — <fixture>
-      Given the indexing fixture is "<fixture>"
+    Scenario Outline: Served lookups share one index — <conditions>
+      Given <conditions>
       When the reconciler plans
       Then the plan has <count> desired indexes
       And no write was attempted
 
       Examples:
-        | fixture                     | count |
-        | reordered lookup            | 1     |
-        | narrower lookup             | 1     |
-        | primary lookup of live rows | 0     |
+        | conditions                                                | count |
+        | two lookups constrain author and owner in opposite orders   | 1     |
+        | one lookup uses the author and one uses both author and owner | 1     |
+        | only live notes are looked up by primary key              | 0     |
 
   Rule: A table cannot exceed the configured candidate budget
 
     Scenario: One candidate is admitted while another is excluded
-      Given the indexing fixture is "per table cap"
+      Given notes are looked up by author and by owner with a limit of one index
       When the reconciler plans
       Then the plan has 1 desired indexes
       And the plan explains the exclusion as "over_budget"
 
     Scenario: A workload within the cap needs no budget exclusion
-      Given the indexing fixture is "new build"
+      Given notes need an author index and only the manually created title index exists
       When the reconciler plans
       Then the plan has 1 desired indexes
       And the plan has no exclusions
@@ -72,25 +72,25 @@ Feature: Admit useful index candidates within configured limits
   Rule: Migration indexing admits required paths on an empty table
 
     Scenario: An empty table still receives its migration index
-      Given the indexing fixture is "migration on empty table"
+      Given a migration needs an author lookup on an empty notes table
       When the reconciler runs
       Then exactly one valid desired index exists
 
     Scenario: Online indexing excludes a table below its threshold
-      Given the indexing fixture is "below row threshold"
+      Given the online table has 9999 rows and the minimum is 10000
       When the reconciler plans
       Then the plan explains the exclusion as "below_min_rows"
 
   Rule: No additional index is needed for an empty workload or a primary-key lookup
     No counter-example: additional non-primary access paths belong to the admission rules.
 
-    Scenario Outline: Workloads without additional access paths produce no candidates — <fixture>
-      Given the indexing fixture is "<fixture>"
+    Scenario Outline: Workloads without additional access paths produce no candidates — <conditions>
+      Given <conditions>
       When the reconciler plans
       Then the plan has 0 desired indexes
       And no write was attempted
 
       Examples:
-        | fixture         |
-        | empty workload  |
-        | primary lookup  |
+        | conditions                              |
+        | no lookups are requested                |
+        | notes are looked up only by primary key |

@@ -98,11 +98,11 @@ When(
   }
 );
 
-Then("{actor} sees {actor}'s first move on the board", (w, watcher: string) =>
+Then("{actor} sees Alice's first move on the board", (w, watcher: string) =>
   seesFirstMove(w, watcher)
 );
 Then(
-  "{actor} and {actor} see {actor}'s first move on the board",
+  "{actor} and {actor} see Alice's first move on the board",
   async (w, first: string, second: string) => {
     await seesFirstMove(w, first);
     await seesFirstMove(w, second);

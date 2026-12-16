@@ -1,7 +1,13 @@
 import { expect } from 'bun:test';
 import { Then } from '@libs/harness-ts/define';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { deciding, type HeartsWorld, sees, seesOnce } from './hearts-world';
+import {
+  deciding,
+  type HeartsWorld,
+  held,
+  sees,
+  seesOnce,
+} from './hearts-world';
 
 async function refusedFor(
   w: HeartsWorld,
@@ -28,7 +34,7 @@ Then('{actor} is told the Hearts game is over', (w, actor: string) =>
   refusedFor(w, actor, 'finished')
 );
 Then(
-  '{actor} is told a stand-in plays {heartsSeat} for him/her until he/she takes back his/her side',
+  '{actor} is told a stand-in plays West for him/her until he/she takes back his/her side',
   (w, actor: string) => refusedFor(w, actor, 'a stand-in plays your side')
 );
 Then(
@@ -42,8 +48,12 @@ Then(
   '{actor} is told a pass is exactly three different cards',
   (w, actor: string) => refusedFor(w, actor, 'pass three different cards')
 );
-Then('{actor} is told he/she does not hold {heartsCard}', (w, actor: string) =>
-  refusedFor(w, actor, 'not your card')
+Then(
+  '{actor} is told he/she does not hold {heartsCard}',
+  async (w, actor: string, card: string) => {
+    await refusedFor(w, actor, 'not your card');
+    expect(held(await sees(w, actor))).not.toContain(card);
+  }
 );
 Then(
   '{actor} is told he/she must follow suit with a club',

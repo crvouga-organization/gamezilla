@@ -1,6 +1,9 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  type DenialView,
+  Loading,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
@@ -86,6 +89,7 @@ export type MatchmakingScreenViewProps = {
   /** The person's own private setup for the matched game. */
   readonly setup?:
     | {
+        readonly pending?: boolean;
         readonly board?: JSX.Element;
         readonly status?: JSX.Element;
         readonly actions?: JSX.Element;
@@ -436,6 +440,11 @@ export function MatchmakingPlayView(props: {
       <Match when={props.match.game}>
         {(game) => (
           <Switch>
+            <Match
+              when={props.match.stage === 'setup' && props.match.setup?.pending}
+            >
+              <Loading scope="page" />
+            </Match>
             <Match when={props.match.stage === 'setup'}>
               <PrivateSetupPlace match={props.match} game={game()} />
             </Match>

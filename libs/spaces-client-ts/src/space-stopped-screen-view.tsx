@@ -23,6 +23,7 @@ export type SpaceStoppedScreenViewProps = Pick<
   readonly onBackToSpaces: () => void;
 };
 
+/** Identify the space that closed, review its activity and return to Spaces. */
 export function SpaceStoppedScreenView(
   props: SpaceStoppedScreenViewProps
 ): JSX.Element {

@@ -109,10 +109,21 @@ const sameRally = (a: PongState, b: PongState) =>
 
 export type FrameEvidence = { readonly atMs: number; readonly value: number };
 
+export function responseSeconds(start: number, observed: number, hz: number) {
+  if (
+    !Number.isInteger(observed - start) ||
+    observed <= start ||
+    !Number.isFinite(hz) ||
+    hz <= 0
+  )
+    throw new Error('Expected a later frame and a positive display frequency');
+  return (observed - start) / hz;
+}
+
 export type PongFrameEvidence = {
   readonly ballPace: readonly FrameEvidence[];
   readonly bounceContact: readonly FrameEvidence[];
-  readonly paddleResponseMs: readonly FrameEvidence[];
+  readonly paddleResponseSeconds: readonly FrameEvidence[];
   readonly paddlePace: readonly FrameEvidence[];
   readonly courtAgeMs: readonly FrameEvidence[];
 };
@@ -167,7 +178,7 @@ export function frameEvidence(input: {
   return {
     ballPace,
     bounceContact,
-    paddleResponseMs: input.responses,
+    paddleResponseSeconds: input.responses,
     paddlePace,
     courtAgeMs,
   };
@@ -205,7 +216,11 @@ export function summarizeFrames(input: {
     missedContactRatio: share(bounceContact, (value) => value > 1),
     contactGap: percentiles(values(bounceContact)),
     stateAgeMs: percentiles(values(input.evidence.courtAgeMs)),
-    inputLatencyMs: percentiles(values(input.evidence.paddleResponseMs)),
+    inputLatencyMs: percentiles(
+      values(input.evidence.paddleResponseSeconds).map(
+        (seconds) => seconds * 1000
+      )
+    ),
     arrivalIntervalMs: percentiles(arrivals),
     errors: input.errors,
     evidence: input.evidence,

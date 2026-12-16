@@ -1,28 +1,46 @@
+import { spawnSync } from 'node:child_process';
+import { copyFile, mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type {
   PreparationPolicy,
   ReleasePolicy,
 } from '@libs/runtime-server-ts/environment-release';
+import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 
 const ROOT = `${import.meta.dir}/../../..`;
 
 export async function readPreparationPolicy(): Promise<PreparationPolicy> {
-  const workspace = `${ROOT}/libs/tools-harness-ts/workspace`;
-  const preparation = await Bun.file(`${workspace}/setup.sh`).text();
-  const opening = await Bun.file(`${workspace}/prepare.sh`).text();
-  const reportsFailure =
-    /if ! workspace_system(?: "[^"\n]+")?; then/.test(preparation) &&
-    preparation.includes('!!! mise install failed');
-  const openingHandlesFailure =
-    opening.includes('if ! "') &&
-    opening.includes('/setup.sh"; then') &&
-    !/\bexit\s+[1-9]/.test(opening);
-  const toldAt = opening.indexOf('!!! environment preparation is incomplete');
-  const openAt = opening.indexOf('==> workspace may be opened');
-  return {
-    preparationFailureIsTold: reportsFailure && toldAt >= 0,
-    preparationFailureStillOpens:
-      openingHandlesFailure && toldAt >= 0 && openAt > toldAt,
-  };
+  const fixture = await mkdtemp(join(tmpdir(), 'workspace-prepare-'));
+  try {
+    const workspace = join(ROOT, 'libs/tools-harness-ts/workspace');
+    for (const script of ['prepare.sh', 'setup.sh'])
+      await copyFile(join(workspace, script), join(fixture, script));
+    await writeFile(join(fixture, 'lib.sh'), '');
+    await writeFile(join(fixture, 'install.sh'), '');
+    await writeFile(
+      join(fixture, 'system.sh'),
+      'workspace_system() { echo installation-failed >&2; return 1; }'
+    );
+    const result = spawnSync('bash', ['prepare.sh'], {
+      cwd: fixture,
+      encoding: 'utf8',
+      timeout: 5000,
+    });
+    if (result.error) throw result.error;
+    if (!result.stderr.includes('installation-failed'))
+      throw new Error('Did not exercise failed system setup');
+    return {
+      preparationFailureIsTold:
+        result.stderr.includes('!!! mise install failed') &&
+        result.stderr.includes('!!! environment preparation is incomplete'),
+      preparationFailureStillOpens:
+        result.status === 0 &&
+        result.stdout.includes('==> workspace may be opened'),
+    };
+  } finally {
+    removeTree(fixture);
+  }
 }
 
 type Concurrency =
@@ -230,6 +248,11 @@ function startedReleaseCanUndo(deploy: Workflow): boolean {
   );
 }
 
+function runPolicy(workflow: Workflow, id: string) {
+  const job = workflow.jobs[id];
+  if (!job || !group(job)) throw new Error('Missing concurrency for ' + id);
+  return { group: group(job), cancel: !keepsActiveRun(job) };
+}
 export async function readReleasePolicy(): Promise<ReleasePolicy> {
   const [deploy, check, scopeCheck, required, guarded] = await Promise.all([
     workflow('deploy.yml'),
@@ -239,6 +262,10 @@ export async function readReleasePolicy(): Promise<ReleasePolicy> {
     mainTakesOnlyCheckedChanges(),
   ]);
   return {
+    requiredChecks: required,
+    proposal: { group: group(check), cancel: !keepsActiveRun(check) },
+    build: runPolicy(deploy, 'release-build'),
+    promotion: runPolicy(deploy, 'release-promote'),
     shipNeedsPassingCheck:
       shipsOnlyMain(deploy) &&
       releaseCheckIsRequired([check, scopeCheck], required) &&

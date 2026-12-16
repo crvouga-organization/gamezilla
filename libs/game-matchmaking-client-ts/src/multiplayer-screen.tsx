@@ -319,6 +319,9 @@ function setupSlots(
   controls: ScreenProps['controls']
 ): MatchmakingScreenViewProps['setup'] {
   return {
+    get pending() {
+      return setup.isLoading();
+    },
     get board() {
       return (
         <Show when={data.game()}>

@@ -20,6 +20,8 @@ export type Mismatch = {
 
 export type LayerComparison = {
   readonly checked: number;
+  readonly cases: readonly string[];
+  readonly outputs: readonly string[];
   readonly mismatches: readonly Mismatch[];
 };
 
@@ -35,11 +37,11 @@ export async function compareLayer<World = undefined>(
 ): Promise<LayerComparison> {
   const { decision, cases, layer } = options;
   const observed = observedOutputs(decision, layer);
-  let checked = 0;
+  const compared: string[] = [];
   const mismatches: Mismatch[] = [];
   for (const c of cases) {
     if (layer.applies !== undefined && !layer.applies(c.input)) continue;
-    checked += 1;
+    compared.push(c.id);
     const actual = await answerOf(layer, {
       input: c.input,
       context: {
@@ -51,7 +53,12 @@ export async function compareLayer<World = undefined>(
     const mismatch = compareCase(c, { observed, actual });
     if (mismatch !== null) mismatches.push(mismatch);
   }
-  return { checked, mismatches };
+  return {
+    checked: compared.length,
+    cases: compared,
+    outputs: observed,
+    mismatches,
+  };
 }
 
 export function bindingProblems<World>(

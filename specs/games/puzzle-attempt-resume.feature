@@ -46,12 +46,14 @@ Feature: A puzzle attempt survives leaving the puzzle and closing the app
       Given Alice has solved the puzzle
       When Alice asks for the next puzzle twice in quick succession
       Then Alice is solving a different puzzle than the one before
+      And Alice has started exactly one new puzzle
 
     Scenario: Moving on to the next puzzle works without a connection
       Given Alice has solved the puzzle
       And Alice is offline
       When Alice moves on to the next puzzle
       Then Alice is solving a different puzzle than the one before
+      And Alice has started exactly one new puzzle
 
   Rule: Auto-advance moves on by itself after a solve
     No counter-example: without the setting the solver moves on themselves, which the rule above shows.
@@ -59,7 +61,7 @@ Feature: A puzzle attempt survives leaving the puzzle and closing the app
     Scenario: Auto-advance moves on by itself after a solve
       Given Alice has puzzles set to advance 1 second after a solve
       When Alice solves the puzzle
-      Then Alice is on a different puzzle than the one before within 5 seconds
+      Then Alice keeps the solved puzzle for at least one second and sees a different puzzle within 5 seconds
       And Alice's puzzle is not solved
 
   Rule: Going back from the game's choices reaches the game choice

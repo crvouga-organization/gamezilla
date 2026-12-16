@@ -15,39 +15,48 @@ const LIVE_PREFIX: ReadonlyArray<readonly [string, string]> = [
 
 const PAYMENT_KEYS = [StripeSecretKeys.secretKey, PaddleSecretKeys.apiKey];
 
-Then('people can pay for Plus', async (w) => {
-  const secrets = await liveSecrets(w);
-  const verdicts: string[] = [];
-  for (const secret of SECRETS.filter((s) => PAYMENT_KEYS.includes(s.name))) {
-    const value = secrets.get(secret.name)?.trim() ?? '';
-    if (value.length === 0) {
-      verdicts.push(`${secret.name}: not set`);
-      continue;
+Then(
+  'at least one Plus payment provider accepts the production account settings',
+  async (w) => {
+    const secrets = await liveSecrets(w);
+    const verdicts: string[] = [];
+    for (const secret of SECRETS.filter((s) => PAYMENT_KEYS.includes(s.name))) {
+      const value = secrets.get(secret.name)?.trim() ?? '';
+      if (value.length === 0) {
+        verdicts.push(`${secret.name}: not set`);
+        continue;
+      }
+      const error = await validateSecretOrError(secret, {
+        env: w.env,
+        secretValue: value,
+        secrets,
+      });
+      verdicts.push(`${secret.name}: ${error === null ? 'ok' : String(error)}`);
     }
-    const error = await validateSecretOrError(secret, {
-      env: w.env,
-      secretValue: value,
-      secrets,
-    });
-    verdicts.push(`${secret.name}: ${error === null ? 'ok' : String(error)}`);
+    expect(
+      verdicts.some((verdict) => verdict.endsWith(': ok')),
+      `no payment vendor accepts this environment: ${verdicts.join('; ')}`
+    ).toBe(true);
   }
-  expect(
-    verdicts.some((verdict) => verdict.endsWith(': ok')),
-    `no payment vendor accepts this environment: ${verdicts.join('; ')}`
-  ).toBe(true);
-});
+);
 
 Then(
   'payments in this environment are real exactly when it is a production environment',
   async (w) => {
     const live = isProductionEnv(w.env);
     const wrongMode: string[] = [];
+    let providers = 0;
     for (const [name, prefix] of LIVE_PREFIX) {
       const value = await liveSecretOrEmpty(w, name);
+      if (value.length > 0 && PAYMENT_KEYS.includes(name)) providers++;
       if (value.length > 0 && value.startsWith(prefix) !== live) {
         wrongMode.push(name);
       }
     }
+    expect(
+      providers,
+      'No configured payment provider to verify'
+    ).toBeGreaterThan(0);
     expect(
       wrongMode,
       `expected ${live ? 'live' : 'test/sandbox'} keys in ${w.env.env}`

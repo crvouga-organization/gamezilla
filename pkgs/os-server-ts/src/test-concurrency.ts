@@ -34,12 +34,10 @@ export function specWorkerCeiling(cpus: number, budgetBytes: number): number {
 
 export function specParallelism(
   env: NodeJS.ProcessEnv,
-  probe: MemoryProbe = HOST_PROBE
+  probe: MemoryProbe = HOST_PROBE,
+  cpus: number = availableParallelism()
 ): number {
-  return testConcurrency(
-    env,
-    specWorkerCeiling(availableParallelism(), memoryBudget(probe))
-  );
+  return testConcurrency(env, specWorkerCeiling(cpus, memoryBudget(probe)));
 }
 
 if (import.meta.main)

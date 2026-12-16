@@ -88,9 +88,17 @@ export type ProductProbes = {
   environmentRelease?: {
     readonly releaseState: string;
     readonly checkState: string;
-    readonly openState: string;
+    readonly told: boolean;
+    readonly canOpen: boolean;
   };
-  releaseFact?: 'passed' | 'failed' | 'unfinished' | 'release-check';
+  releaseFact?:
+    | 'setup-failure'
+    | 'proposal'
+    | 'started'
+    | 'passed'
+    | 'failed'
+    | 'unfinished'
+    | 'release-check';
   tools?: unknown;
   deletedDeviceReply?: { status: number; body: unknown };
 };

@@ -46,6 +46,12 @@
     }
     gap: var(--ui-space-1) var(--ui-space-3);
     justify-content: center;
+    @container game-column (width < 550px) and (aspect-ratio <= 0.58) {
+      &[data-game-heading] {
+        flex-flow: column nowrap;
+        align-items: flex-start;
+      }
+    }
     & [data-component="GameWatcherCount"] {
       margin-block: calc(-1 * var(--ui-space-2));
     }
@@ -53,6 +59,14 @@
   .railed[data-game-fixed] {
     --controls-room: calc(4.5rem + env(safe-area-inset-bottom, 0px));
     --overview-room: 7rem;
+    --minimum-overview-room: 5rem;
+    &:has([data-game-players] [data-component="GameClock"]) {
+      --overview-room: 8.5rem;
+      --minimum-overview-room: var(--overview-room);
+      @container game-column (height < 36rem) {
+        --overview-room: 6.5rem;
+      }
+    }
     &:has([data-component="GamePlayerRail"] > :nth-child(3)) {
       --overview-room: 10.75rem;
     }
@@ -62,7 +76,7 @@
       --overview-room: 3rem;
     }
     --play-room: max(
-      min(100cqi, 100% - var(--controls-room) - 5rem),
+      min(100cqi, 100% - var(--controls-room) - var(--minimum-overview-room)),
       100% -
       var(--controls-room) -
       var(--overview-room)
@@ -309,6 +323,9 @@
     & > [data-game-slot="history"] {
       flex-grow: 2;
       min-width: 9rem;
+      & > [data-component="GameMoveList"] {
+        width: 100%;
+      }
     }
     &
       .line
@@ -322,10 +339,6 @@
         var(--ui-space-0);
     }
   }
-}
-@container game-column (width < 550px) or (
-  (width < 880px) and (height >= 440px)
-) {
   [data-game-information].band:has(
     .line
       > [data-component="P"]
@@ -365,10 +378,6 @@
       flex-basis: 100%;
     }
   }
-}
-@container game-column (width >= 880px) or (
-  (width >= 550px) and (height < 440px)
-) {
   [data-game-fixed] [data-game-information] > [data-game-slot="history"] {
     overflow: hidden auto;
     & > section {
@@ -473,9 +482,6 @@
       }
     }
   }
-}
-
-@container game-column (width >= 550px) and (height < 540px) {
   .railed[data-game-fixed]
     [data-game-slot="controls"][data-component="GameControls"]
     [data-command-part="row"]

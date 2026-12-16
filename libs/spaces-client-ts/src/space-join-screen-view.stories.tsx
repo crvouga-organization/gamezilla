@@ -1,5 +1,6 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
+import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SpaceJoinScreenView } from './space-join-screen-view';
@@ -127,10 +128,45 @@ export const LongContent: Story = {
 
 /** Pressing Join runs the join and shows its progress in place. */
 export const Join: Story = {
+  render: (args) => {
+    const [joined, setJoined] = createSignal(false);
+    return (
+      <SpaceJoinScreenView
+        title={args.title}
+        status={args.status}
+        connection={args.connection}
+        needsConnection={args.needsConnection}
+        canLeave={args.canLeave}
+        joinPending={args.joinPending}
+        joinDisabled={args.joinDisabled}
+        onLeave={args.onLeave}
+        onBackToSpaces={args.onBackToSpaces}
+        onRetry={args.onRetry}
+        space={
+          joined() && args.space
+            ? { ...args.space, badge: 'current' }
+            : args.space
+        }
+        onJoin={async () => {
+          await args.onJoin();
+          setJoined(true);
+        }}
+      />
+    );
+  },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
+    const statusRow = async (text: string) => {
+      const label = await canvas.findByText(text);
+      const row = label.closest('[data-component="Badge"]')?.parentElement;
+      if (!row) throw new Error('Missing invitation status row');
+      const { x, width } = row.getBoundingClientRect();
+      return { x, width };
+    };
+    const live = await statusRow('Live');
     await userEvent.click(await canvas.findByTestId(Handles.spaceJoin));
-    await expect(args.onJoin).toHaveBeenCalled();
+    await expect(args.onJoin).toHaveBeenCalledTimes(1);
+    await expect(await statusRow('Current')).toEqual(live);
   },
 };
 

@@ -293,7 +293,7 @@
   & [data-component="SpeakingAvatar"] {
     padding-block: 0;
   }
-  & [data-speech-heading]:empty {
+  & [data-speech-heading]:empty:not([data-component="CompanionLine"] *) {
     display: none;
   }
   & [data-speech-heading] {
@@ -331,9 +331,7 @@
 }
 @container stage-companion (height >= 5rem) and (height < 5.75rem) {
   .companion
-    [data-component="SpeakingAvatar"]:not(
-      :has([data-speech-heading]:not(:empty))
-    ) {
+    [data-component="SpeakingAvatar"]:not(:has([data-speech-heading])) {
     --speech-lines: 3;
   }
 }

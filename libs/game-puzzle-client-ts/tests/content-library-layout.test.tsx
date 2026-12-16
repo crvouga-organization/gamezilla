@@ -10,6 +10,7 @@ import {
   OWN,
   PLACES,
   PUBLISHED_PUZZLE,
+  renderLibrary,
   renderPlace,
   renderWide,
   VIEW,
@@ -56,6 +57,28 @@ test('playing, building and looking back never share a screen', () => {
     ).toBe(`puzzle-packs-home-${place}`);
     cleanup();
   }
+});
+
+test('Play waits for the first pack list and keeps it visible during later updates', () => {
+  const [syncing, setSyncing] = createSignal(true);
+  renderLibrary(
+    mergeProps(VIEW, {
+      get syncing() {
+        return syncing();
+      },
+    })
+  );
+  const packs = () => screen.queryByTestId('content-starter-packs');
+  expect(packs()).toBeNull();
+  expect(screen.getByRole('status').getAttribute('aria-label')).toBe(
+    'Loading more puzzles and packs'
+  );
+  setSyncing(false);
+  flush();
+  expect(packs()?.textContent).toContain('Starter pack');
+  setSyncing(true);
+  flush();
+  expect(packs()?.textContent).toContain('Starter pack');
 });
 
 test('Play lists the named packs first, each with how far along it is', () => {

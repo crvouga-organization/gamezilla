@@ -5,8 +5,8 @@ import {
   useUiCue,
 } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, createProjection, For, Show } from 'solid-js';
+import { createCellButtonRef } from '../board-cell-button';
 import type { WordTileBoardCell, WordTileBoardProps } from './index';
 import styles from './word-tile-board.module.css';
 
@@ -120,7 +120,8 @@ function BoardCell(props: BoardCellProps): JSX.Element {
   );
   return (
     <span class={styles['tile']}>
-      <SdkButton
+      <button
+        ref={createCellButtonRef()}
         type="button"
         class={`${styles['cell']} ${paint['wordSquare']}`}
         data-index={props.index}
@@ -141,7 +142,7 @@ function BoardCell(props: BoardCellProps): JSX.Element {
         onClick={() => activateCell(props, current(), cue)}
       >
         <CellContent board={props.board} cell={cell} />
-      </SdkButton>
+      </button>
       <Show when={props.axis}>
         <BoardCellAxes
           board={props.board}

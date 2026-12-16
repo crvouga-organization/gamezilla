@@ -45,7 +45,7 @@ export async function seesNoGameSession(
     expect(reply).toEqual({ reason: 'not in the space', disclosed: false });
 }
 
-Given("{actor} is a guest in {actor}'s space", async (w, person: string) => {
+Given("{actor} is a guest in Alice's space", async (w, person: string) => {
   await w.s.apply(
     joinGameSessionsAsGuest,
     gameOf(w).shared.id,
@@ -53,15 +53,12 @@ Given("{actor} is a guest in {actor}'s space", async (w, person: string) => {
     person
   );
 });
-Given(
-  "{actor} is a Plus member in {actor}'s space",
-  async (w, person: Actor) => {
-    await w.s.apply(signInWithGoogle, person);
-    await w.s.apply(openBilling, person);
-    await w.s.apply(subscribeToPlus, person);
-    await inSpace(w, person);
-  }
-);
+Given("{actor} is a Plus member in Alice's space", async (w, person: Actor) => {
+  await w.s.apply(signInWithGoogle, person);
+  await w.s.apply(openBilling, person);
+  await w.s.apply(subscribeToPlus, person);
+  await inSpace(w, person);
+});
 Given("{actor}'s paid access has ended", async (w, person: Actor) => {
   const settingUp = w.memo.get('game-session-before') !== undefined;
   const ownSpace = settingUp ? null : await w.s.read(readSpaceLink, person);

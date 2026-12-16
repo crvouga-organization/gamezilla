@@ -338,7 +338,7 @@ export const TABLE_RECIPES: readonly Recipe[] = [
   },
   {
     id: 'gameplay.resign',
-    layer: 'play',
+    layer: 'message',
     tags: ['lifecycle', 'resign'],
     usage: 'A player resigns the game',
     parts: [

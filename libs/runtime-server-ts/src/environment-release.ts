@@ -3,7 +3,12 @@ export type PreparationPolicy = {
   readonly preparationFailureStillOpens: boolean;
 };
 
+type QueuePolicy = { readonly group: string; readonly cancel: boolean };
 export type ReleasePolicy = {
+  readonly proposal: QueuePolicy;
+  readonly build: QueuePolicy;
+  readonly promotion: QueuePolicy;
+  readonly requiredChecks: readonly string[];
   readonly shipNeedsPassingCheck: boolean;
   readonly newerProposalReplacesCheck: boolean;
   readonly releaseCheckIsNotReplaced: boolean;
@@ -45,4 +50,66 @@ export function startedReleaseAfterCancel(policy: ReleasePolicy): 'unfinished' {
   if (!policy.underwayIsNotCancelled || !policy.noUndoOfStartedRelease)
     throw new Error('A release that has started is not undone');
   return 'unfinished';
+}
+
+type Run = {
+  group: string;
+  status: 'running' | 'queued' | 'cancelled' | 'completed';
+};
+
+export class ReleaseRehearsal {
+  readonly runs: Run[] = [];
+  readonly staged = new Set<string>();
+  readonly published = new Set<string>();
+  constructor(readonly policy: ReleasePolicy) {}
+  start(queue: QueuePolicy, change: number, revision: string): Run {
+    const group = queue.group
+      .replace('${{ github.event.pull_request.number }}', String(change))
+      .replace('${{ github.sha }}', revision);
+    if (!group || group.includes('${{'))
+      throw new Error('Unsupported workflow group ' + group);
+    const previous = this.runs.find(
+      (r) => r.status === 'running' && r.group === group
+    );
+    if (previous && queue.cancel) previous.status = 'cancelled';
+    const run: Run = {
+      group,
+      status: previous?.status === 'running' ? 'queued' : 'running',
+    };
+    this.runs.push(run);
+    return run;
+  }
+  finish(run: Run) {
+    if (run.status !== 'running')
+      throw new Error('Cannot finish a ' + run.status + ' job');
+    run.status = 'completed';
+    const next = this.runs.find(
+      (r) => r.status === 'queued' && r.group === run.group
+    );
+    if (next) next.status = 'running';
+  }
+  release(revision: string, results: ReadonlyMap<string, 'passed' | 'failed'>) {
+    if (
+      !this.policy.shipNeedsPassingCheck ||
+      !this.policy.requiredChecks.length
+    )
+      throw new Error('Missing release gate');
+    if (
+      !this.policy.requiredChecks.every(
+        (name) => results.get(name) === 'passed'
+      )
+    )
+      return;
+    const build = this.start(this.policy.build, 1, revision);
+    this.staged.add(revision);
+    this.finish(build);
+    this.finish(this.start(this.policy.promotion, 1, revision));
+    this.published.add(revision);
+  }
+  stop(run: Run, revision: string) {
+    if (run.status !== 'running' || !this.staged.has(revision))
+      throw new Error('No unfinished release');
+    run.status = 'cancelled';
+    if (!this.policy.noUndoOfStartedRelease) this.staged.delete(revision);
+  }
 }

@@ -8,13 +8,17 @@ Feature: Seeing each other play
     No counter-example: the team checks this from outside, and nothing a person does is refused.
 
     Scenario: What happens in a space can reach everyone in it
-      Then what happens in a space can reach everyone in it
+      Given Alice opens a space in this environment
+      And Bob joins using the link Alice shares
+      When Alice invites Bob to play Black in their space
+      Then Bob sees the invitation from Alice to play Black
+      And an unidentified listener is refused access to what happens in a space
 
     Scenario: The app can pass on what happens in a space
-      Then the app can pass on what happens in a space
+      Then the space update service answers its health check successfully
 
     Scenario: People's apps follow this environment's spaces
-      Then people's apps follow what happens in this environment's spaces
+      Then people’s apps are directed to the space updates service in this same environment
 
     Scenario: Nobody can listen in on spaces with a well-known password
       Then nobody can listen in on spaces or disturb them with the default password

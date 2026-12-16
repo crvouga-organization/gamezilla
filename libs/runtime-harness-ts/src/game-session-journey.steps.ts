@@ -87,7 +87,7 @@ Given(
   }
 );
 When(
-  '{actor} invites {actor} to Black in a new game session',
+  '{actor} invites Bob to Black in a new game session',
   async (w, host: Actor) => {
     await journeyDevice(w.journey, host)('inviteToBlack', inviteToBlack);
   }
@@ -127,12 +127,12 @@ When(
     await journeyDevice(w.journey, second)('becomeReady', becomeReady);
   }
 );
-Then('The game session is startable', async (w) => {
+Then('the host can start the game session', async (w) => {
   await w.journey.act('expectStartable', expectStartable);
 });
 Given(
-  '{actor} and {actor} are ready for a game session with {actor} as Black',
-  async (w, _host: Actor, _guest: Actor, black: Actor) => {
+  'Alice and Bob are ready for a game session with {actor} as Black',
+  async (w, black: Actor) => {
     if (black !== 'bob') throw new Error('the journey seats Bob as Black');
     await prepareGameSessionPair(w.journey);
   }

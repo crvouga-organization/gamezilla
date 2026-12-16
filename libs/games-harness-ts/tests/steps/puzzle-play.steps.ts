@@ -1,4 +1,5 @@
 import { expect } from 'bun:test';
+import { readGameSessionTime } from '@libs/game-session-harness-ts/game-session-clocks';
 import {
   playKnownWrongMove,
   playNextKnownMove,
@@ -18,6 +19,7 @@ import {
   readPuzzleState,
   readPuzzleWatch,
 } from '@libs/game-session-harness-ts/puzzle-probe';
+import { puzzleStarts } from '@libs/game-session-harness-ts/puzzle-records';
 import {
   advancePuzzlesAfterASecond,
   askForNextPuzzle,
@@ -428,14 +430,32 @@ Then('{actor} is not offered to move on', async (w, actor: Actor) => {
 
 When('{actor} moves on to the next puzzle', async (w, actor: Actor) => {
   await w.s.apply(focusActor, actor);
+  await rememberStarts(w, actor);
   await w.s.apply(moveOnToNextPuzzle, actor);
   await trackPuzzle(w, actor);
+});
+
+async function rememberStarts(w: HarnessWorld, actor: Actor) {
+  const starts = await w.s.read(puzzleStarts, actor);
+  w.memo.set(`puzzle-start-count:${actor}`, starts.length);
+}
+
+Then('{actor} has started exactly one new puzzle', async (w, actor: Actor) => {
+  const count = w.memo.get(`puzzle-start-count:${actor}`);
+  if (typeof count !== 'number')
+    throw new Error('Missing initial puzzle history');
+  const seen = await w.s.until((s) => puzzleStarts(s, actor), {
+    maxMs: SETTLE_MS,
+    pred: (starts) => starts.length > count,
+  });
+  expect(seen.slice(count)).toEqual([currentPuzzle(w, actor)]);
 });
 
 When(
   '{actor} asks for the next puzzle twice in quick succession',
   async (w, actor: Actor) => {
     await w.s.apply(focusActor, actor);
+    await rememberStarts(w, actor);
     await w.s.apply(askForNextPuzzleTwice, actor);
     await trackPuzzle(w, actor);
   }
@@ -460,12 +480,18 @@ Then('{actor} is on the same puzzle as before', async (w, actor: Actor) => {
 });
 
 Then(
-  '{actor} is on a different puzzle than the one before within {int} seconds',
+  '{actor} keeps the solved puzzle for at least one second and sees a different puzzle within {int} seconds',
   async (w, actor: Actor, seconds: number) => {
     const before = currentPuzzle(w, actor);
     await focusPuzzle(w, actor);
+    const start = await w.s.read(readGameSessionTime);
+    expect(await w.s.read(isPuzzleSolved, actor)).toBe(true);
+    await w.s.advanceTime(SECOND_MS - 1);
+    expect(await w.s.read(readPuzzleOnBoard, actor)).toBe(before);
+    expect(await w.s.read(isPuzzleSolved, actor)).toBe(true);
+    const elapsed = (await w.s.read(readGameSessionTime)) - start;
     await w.s.until((surf) => readPuzzleOnBoard(surf, actor), {
-      maxMs: seconds * SECOND_MS,
+      maxMs: seconds * SECOND_MS - elapsed,
       pred: (id) => id !== null && id !== before,
     });
     await trackPuzzle(w, actor);

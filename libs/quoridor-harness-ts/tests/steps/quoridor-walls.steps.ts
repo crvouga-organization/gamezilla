@@ -6,28 +6,28 @@ import {
 } from '@libs/quoridor-harness-ts/quoridor-actions';
 import { setupQuoridor, viewQuoridor } from './quoridor-world';
 
-Given('{actor} has a Classic Quoridor game with a horizontal wall at b4', (w) =>
+Given('Alice has a Classic Quoridor game with a horizontal wall at b4', (w) =>
   setupQuoridor(w, { moves: ['b4h', 'e8'] })
 );
-Given('{actor} has a Classic Quoridor game with a horizontal wall at d4', (w) =>
+Given('Alice has a Classic Quoridor game with a horizontal wall at d4', (w) =>
   setupQuoridor(w, { moves: ['d4h', 'e8'] })
 );
 Given(
-  "{actor} has a Classic Quoridor position where a vertical wall at e8 would close North's last path",
+  "Alice has a Classic Quoridor position where a vertical wall at e8 would close North's last path",
   (w) => setupQuoridor(w, { fixture: 'north-cage' })
 );
 Given(
-  "{actor} has a Classic Quoridor position where a vertical wall at e1 would close South's last path",
+  "Alice has a Classic Quoridor position where a vertical wall at e1 would close South's last path",
   (w) => setupQuoridor(w, { fixture: 'south-cage' })
 );
 Given(
-  "{actor} has a hill mode Quoridor position where a vertical wall at e4 would close East's last path to the hill",
+  "Alice has a hill mode Quoridor position where a vertical wall at e4 would close East's last path to the hill",
   (w) => setupQuoridor(w, { mode: 'hill', fixture: 'hill-cage' })
 );
-Given('{actor} has a Classic Quoridor game with one remaining wall', (w) =>
+Given('Alice has a Classic Quoridor game with one remaining wall', (w) =>
   setupQuoridor(w, { fixture: 'last-wall' })
 );
-Given('{actor} has a Classic Quoridor game with no remaining walls', (w) =>
+Given('Alice has a Classic Quoridor game with no remaining walls', (w) =>
   setupQuoridor(w, { fixture: 'no-walls' })
 );
 

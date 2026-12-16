@@ -1,6 +1,6 @@
 # What the product is, and what must be proven automatically before a release
-# of it is called product-equivalent and ready for production (the strategy in
-# the rulebook beside this file, parts 11, 12, 18, 22, 23 and 25).
+# of it is called product-equivalent and ready for production.
+# See “Product behavior and evidence” for the contract inventory.
 #
 # The world is closed: every capability, contract, environment and release
 # gate the product has is listed here, and every one listed must have an

@@ -71,6 +71,7 @@ function input(
     records,
     malformed: [],
     variants: specVariants(declared),
+    routes: [],
     closure: [],
     capabilities: [],
     gateTasks: [],
@@ -186,5 +187,74 @@ describe('per-game verdicts of a shared feature (outcomes)', () => {
       ]
     );
     expect(cells(report, FEATURE)['connect-four']).toBe('required but missing');
+  });
+});
+
+function productRoutesLine(report: ReportInput) {
+  const found = evaluateLines(report).find((l) => l.id === 'product-routes');
+  if (!found) throw new Error('Missing model route report');
+  return found;
+}
+
+describe('product observations for proposed journeys', () => {
+  const route = {
+    name: 'Starting a game',
+    feature: FEATURE.path,
+    caseId: 'now/start',
+  };
+  const outcome = {
+    ...verdict('scenario:' + SCENARIO, 'pass'),
+    cases: [route.caseId],
+  };
+  function evidence(obligation: Obligation, sha = FEATURE.sha256) {
+    return productRoutesLine({
+      ...input([record(FEATURE, [obligation], sha)], []),
+      routes: [route],
+    });
+  }
+
+  test('the same journey must finish on every required game variant', () => {
+    const observe = (games: string[]) =>
+      productRoutesLine({
+        ...input([
+          record(
+            FEATURE,
+            games.map((game) => ({
+              ...outcome,
+              id: outcome.id + ' [' + game + ']',
+            }))
+          ),
+        ]),
+        routes: [route],
+      });
+    expect(observe(['chess']).status).toBe('fail');
+    expect(observe(['chess', 'connect-four']).status).toBe('pass');
+  });
+
+  test('a passing current scenario must observe the actual route', () => {
+    expect(evidence(outcome).status).toBe('pass');
+    expect(evidence(verdict(outcome.id, 'pass')).status).toBe('fail');
+    expect(evidence({ ...outcome, cases: ['previous/start'] }).status).toBe(
+      'fail'
+    );
+    expect(evidence(outcome, 'old-feature').status).toBe('fail');
+    expect(evidence({ ...outcome, status: 'fail' }).status).toBe('fail');
+    expect(evidence({ ...outcome, layer: 'release' }).status).toBe('fail');
+    expect(evidence({ ...outcome, id: 'scenario:Orphaned' }).status).toBe(
+      'fail'
+    );
+  });
+
+  test('unregistered journeys remain in the denominator even when another one passes', () => {
+    const report = {
+      ...input([record(FEATURE, [outcome])], []),
+      routes: [
+        route,
+        { name: 'Visit', feature: undefined, caseId: 'now/visit' },
+      ],
+    };
+    const result = productRoutesLine(report);
+    expect(result).toMatchObject({ status: 'fail', total: 2, passed: 1 });
+    expect(result.problems).toEqual([expect.stringContaining('Visit')]);
   });
 });

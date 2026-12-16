@@ -152,6 +152,19 @@ function createCommandHarness(options: {
 }
 
 describe('zero-remount menus and instant setup controls', () => {
+  test('the game menu appears with the private setup board after the choice loads', () => {
+    const view = mountScreen({
+      stage: 'setup',
+      props: { game: { ...GAME, leave: 'abort' }, setup: { pending: true } },
+    });
+    expect(screen.queryByTestId('multiplayer-open-commands')).toBeNull();
+    expect(screen.queryByTestId('slot-setup')).toBeNull();
+    view.set({ setup: { pending: false } });
+    flush();
+    expect(screen.getByTestId('slot-setup')).toBeTruthy();
+    expect(screen.getByTestId('multiplayer-open-commands')).toBeTruthy();
+  });
+
   test('opening and closing the game menu keeps the live board mounted without remounting', () => {
     mountScreen({ stage: 'playing' });
     const boardBefore = screen.getByTestId('slot-board');

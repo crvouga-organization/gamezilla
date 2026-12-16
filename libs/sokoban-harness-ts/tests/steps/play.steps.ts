@@ -124,11 +124,7 @@ async function workerOn(
   return played !== null && sameCell(played.position.worker, square(name));
 }
 
-Then('the worker stands on {string}', async (w, name: string) => {
-  expect(await workerOn(w, name)).toBe(true);
-});
-
-Then('the worker still stands on {string}', async (w, name: string) => {
+Then('the worker (still )stands on {string}', async (w, name: string) => {
   expect(await workerOn(w, name)).toBe(true);
 });
 
@@ -143,23 +139,12 @@ async function crateOn(
   );
 }
 
-Then('a crate stands on {string}', async (w, name: string) => {
-  expect(await crateOn(w, name)).toBe(true);
-});
-
-Then('a crate still stands on {string}', async (w, name: string) => {
+Then('a crate (still )stands on {string}', async (w, name: string) => {
   expect(await crateOn(w, name)).toBe(true);
 });
 
 Then(
-  'Bob sees {int} move(s) and {int} push(es)',
-  async (w, moves: number, pushes: number) => {
-    expect(await w.run.read(shownPlay, BOB)).toMatchObject({ moves, pushes });
-  }
-);
-
-Then(
-  'Bob still sees {int} move(s) and {int} push(es)',
+  'Bob (still )sees {int} move(s) and {int} push(es)',
   async (w, moves: number, pushes: number) => {
     expect(await w.run.read(shownPlay, BOB)).toMatchObject({ moves, pushes });
   }

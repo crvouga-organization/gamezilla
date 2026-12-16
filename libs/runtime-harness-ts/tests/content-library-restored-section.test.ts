@@ -14,13 +14,17 @@ const SCREENS: Record<string, readonly string[]> = {
   play: ['content-library', 'content-play-packs', Handles.navBack],
 };
 
-function restoringSection(destination: string) {
+const unused = (): never => {
+  throw new Error('Unexpected driver operation');
+};
+
+function restoringSection(
+  destination: string,
+  outcome: Error | 'delayed' = new Error('the element is gone')
+) {
   let screen = 'choices';
   let restored = false;
   const taps: string[] = [];
-  const unused = (): never => {
-    throw new Error('Unexpected driver operation');
-  };
   const shown = (id: string): boolean =>
     requirePresent(SCREENS[screen], `the ${screen} screen`).includes(id);
   const ui: Driver = {
@@ -44,14 +48,19 @@ function restoringSection(destination: string) {
       isVisible: async () => shown(id),
       wait: async (_state, options) => {
         if (shown(id) || options?.visibleOr?.some(shown)) return;
+        if (outcome === 'delayed' && restored) {
+          screen = destination;
+          if (shown(id)) return;
+        }
         throw new Error(`${id} is not on ${screen}`);
       },
       tap: async () => {
         taps.push(id);
         if (!restored) {
           restored = true;
+          if (outcome === 'delayed') return;
           screen = destination;
-          throw new Error('the element is gone');
+          throw outcome;
         }
         if (!shown(id)) throw new Error(`${id} is not on ${screen}`);
         screen = id === Handles.navBack ? 'choices' : 'play';
@@ -84,4 +93,19 @@ test('a choice disappearing into the requested section still opens the library',
   await openContentSection({ ui: fixture.ui, timeoutMs: 100 }, 'play');
   expect(fixture.taps).toEqual([Handles.gameChoice('puzzle-library')]);
   expect(await fixture.ui.get('content-play-packs').isVisible()).toBe(true);
+});
+
+test('choosing Play once opens the packs even while the old choices remain visible', async () => {
+  const fixture = restoringSection('play', 'delayed');
+  await openContentSection({ ui: fixture.ui, timeoutMs: 100 }, 'play');
+  expect(fixture.taps).toEqual([Handles.gameChoice('puzzle-library')]);
+  expect(await fixture.ui.get('content-play-packs').isVisible()).toBe(true);
+});
+
+test('a device failure still fails navigation when the requested section also appears', async () => {
+  const failure = new Error('the device failed during the tap');
+  const fixture = restoringSection('play', failure);
+  await expect(
+    openContentSection({ ui: fixture.ui, timeoutMs: 100 }, 'play')
+  ).rejects.toBe(failure);
 });

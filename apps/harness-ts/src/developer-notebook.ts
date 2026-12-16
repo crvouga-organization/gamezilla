@@ -89,7 +89,8 @@ export const editNotebookQuestion = scenarioAction({
       | 'run'
       | 'edit-spaces'
       | 'move-spaces-ahead'
-      | 'move-friends-ahead'
+      | 'move-friends-ahead',
+    cellId: string = 'original'
   ) => {
     const state = tools(s);
     const doc = state.notebook;
@@ -98,13 +99,13 @@ export const editNotebookQuestion = scenarioAction({
       const execute = await notebookExecutor(s, doc.nodeId);
       state.notebookRun = await runSqlCell({
         execute,
-        sql: doc.cells[0]?.sql ?? '',
+        sql: questionSql(doc, cellId),
         now: s.harness.clock.now,
       });
       return;
     }
     if (operation === 'edit-spaces')
-      state.notebook = setCellSql(doc, 'original', SPACES_QUESTION);
+      state.notebook = setCellSql(doc, cellId, SPACES_QUESTION);
     else if (operation === 'move-spaces-ahead')
       state.notebook = moveCell(doc, 'spaces', -1);
     else if (operation === 'move-friends-ahead')
@@ -126,3 +127,9 @@ export const shownNotebook = (s: ProductHarness) => tools(s).notebook;
 export const notebookAnswer = (s: ProductHarness) => tools(s).notebookRun;
 export const savedNotebook = (s: ProductHarness, actor: string) =>
   tools(s).notebookStore.load(actor);
+
+function questionSql(doc: ReturnType<typeof createEmptyNotebook>, id: string) {
+  const cell = doc.cells.find((question) => question.id === id);
+  if (!cell) throw new Error('No notebook question ' + id);
+  return cell.sql;
+}

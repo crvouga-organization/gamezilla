@@ -5,6 +5,10 @@
     border-color var(--ui-duration-fast) var(--ui-easing-standard);
 }
 
+.topBar[data-component="ScreenBaseHeader"][data-scrolled="false"] {
+  background-color: transparent;
+}
+
 .topBar[data-scrolled="true"] {
   background-color: var(--ui-color-surface-elevated);
   box-shadow: var(--ui-elev-bar);
@@ -264,7 +268,7 @@
 }
 
 .livePill[data-placement="dock"] {
-  margin-inline-start: auto;
+  width: 100%;
   justify-content: flex-start;
   max-width: 100%;
   background-color: var(--ui-color-surface);
@@ -285,7 +289,7 @@
   display: none;
 }
 .tabBarLive > :has(> .livePill[data-placement="dock"]) {
-  align-self: flex-end;
+  align-self: stretch;
   max-width: 100%;
 }
 

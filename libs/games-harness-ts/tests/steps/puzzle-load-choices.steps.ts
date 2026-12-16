@@ -137,7 +137,7 @@ Given(
   }
 );
 
-Given('{actor} could not stop an ongoing addition', async (w) => {
+Given('Alice could not stop an ongoing addition', async (w) => {
   await w.s.apply(preparePuzzleStopChoice, 'failed', true);
 });
 Given('{actor} has a successful stop confirmation', async (w, actor: Actor) => {

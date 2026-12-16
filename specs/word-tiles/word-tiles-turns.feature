@@ -8,7 +8,7 @@ Feature: Take turns at Word Tiles
     Scenario: Passing gives the turn to the next player and keeps every tile
       Given Alice and Bob have started Word Tiles with Alice holding C, A, T, D, O, G and S
       When Alice passes
-      Then Bob has the turn
+      Then it is Bob's turn
       And Alice still holds C, A, T, D, O, G and S
 
   Rule: An exchange needs at least seven tiles in the bag
@@ -18,7 +18,7 @@ Feature: Take turns at Word Tiles
       When Alice exchanges Q and Z
       Then Alice holds seven tiles without Q or Z
       And the bag holds 86 tiles
-      And Bob has the turn
+      And it is Bob's turn
 
     Scenario: An exchange with six tiles in the bag is refused
       Given Alice and Bob are playing Word Tiles with six tiles in the bag and Alice holding Q, Z, J, X, K, V and W
@@ -46,10 +46,10 @@ Feature: Take turns at Word Tiles
     Scenario: Bob takes his turn after Alice passes
       Given Alice and Bob have started Word Tiles with Alice holding C, A, T, D, O, G and S and Alice has passed
       When Bob passes
-      Then Alice has the turn
+      Then it is Alice's turn
 
     Scenario: Bob cannot take a turn while Alice has the turn
       Given Alice and Bob have started Word Tiles with Alice holding C, A, T, D, O, G and S
       When Bob passes
       Then Bob is told it is not his turn
-      And Alice has the turn
+      And it is Alice's turn

@@ -8,6 +8,7 @@ import {
 import { arrangePersonalAttempt } from '@libs/game-puzzle-harness-ts/attempt-fixtures';
 import {
   currentAttemptView,
+  earlierAttemptResumed,
   earlierAttemptVisible,
   ordinaryAttemptTitles,
   ordinaryCompletionTitles,
@@ -18,11 +19,13 @@ import {
   contentDiscoverable,
   contentNotice,
 } from '@libs/game-puzzle-harness-ts/content-observations';
+import { resumeAttemptThroughScreen } from '@libs/game-puzzle-harness-ts/edition-rules-actions';
 import { reopenContentDevice } from '@libs/game-puzzle-harness-ts/offline-actions';
 import {
   rememberedEditionKept,
   rememberedPositionRestored,
 } from '@libs/game-puzzle-harness-ts/pack-progress-observations';
+import { resumeEarlierContentAttempt } from '@libs/game-puzzle-harness-ts/retained-content-actions';
 import { Given, Then, When } from './world';
 
 Given(
@@ -173,6 +176,10 @@ Then('Bob has a fresh attempt at the same puzzle edition', async (w) => {
 
 Then('Bob can still open his earlier attempt', async (w) => {
   expect(await w.run.read(earlierAttemptVisible, 'bob:phone')).toBe(true);
+  await w.run.apply(resumeEarlierContentAttempt, 'bob:phone');
+  await w.run.apply(resumeAttemptThroughScreen, 'bob:phone');
+  expect(await w.run.read(earlierAttemptResumed, 'bob:phone')).toBe(true);
+  expect(await w.run.read(rememberedPositionRestored, 'bob:phone')).toBe(true);
 });
 
 Then(
@@ -206,14 +213,20 @@ Then(
       })
     ).toBe(true);
     const current = await w.run.read(currentAttemptView, 'bob:phone');
-    if (current !== null) {
-      expect(current).not.toMatchObject({ title });
-      return;
-    }
+    if (current !== null) expect(current).not.toMatchObject({ title });
     await w.run.apply(startStandaloneAttempt, 'bob:phone', { title });
     expect(await w.run.read(currentAttemptView, 'bob:phone')).toMatchObject({
       title,
       mode: 'ordinary',
     });
+    if (current !== null) {
+      const next = await w.run.read(currentAttemptView, 'bob:phone');
+      expect(next?.attemptId).not.toBe(current.attemptId);
+      await w.run.apply(startPuzzleAgain, 'bob:phone', String(current.title));
+      await w.run.apply(resumeAttemptThroughScreen, 'bob:phone');
+      expect(await w.run.read(rememberedPositionRestored, 'bob:phone')).toBe(
+        true
+      );
+    }
   }
 );

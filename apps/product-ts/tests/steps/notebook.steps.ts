@@ -77,7 +77,7 @@ Given(
   }
 );
 Given(
-  "the team's data notebook has questions about {actor}'s friends and {actor}'s spaces",
+  "the team's data notebook has questions about {actor}'s friends and Alice's spaces",
   async (w, actor: Actor) => {
     await w.s.apply(saveNotebookQuestion, actor, 'friends', { two: true });
   }
@@ -95,19 +95,19 @@ Given(
   }
 );
 When(
-  "the team duplicates the data notebook question about {actor}'s friends",
+  "the team duplicates the data notebook question about Alice's friends",
   async (w) => {
     await w.s.apply(editNotebookQuestion, 'duplicate');
   }
 );
 When(
-  "the team removes the data notebook question about {actor}'s friends",
+  "the team removes the data notebook question about Alice's friends",
   async (w) => {
     await w.s.apply(editNotebookQuestion, 'remove');
   }
 );
 When(
-  "the team runs the data notebook question about {actor}'s friends",
+  "the team runs the data notebook question about Alice's friends",
   async (w) => {
     await w.s.apply(editNotebookQuestion, 'run');
   }
@@ -131,7 +131,7 @@ Then(
   }
 );
 Then(
-  "the team sees only the data notebook question about {actor}'s spaces",
+  "the team sees only the data notebook question about Alice's spaces",
   async (w) => {
     expect(
       (await w.s.read(shownNotebook))?.cells.map((cell) => cell.sql)
@@ -156,19 +156,19 @@ Then('the team is told why the data notebook question failed', async (w) => {
   );
 });
 When(
-  "the team changes that data notebook question to ask about {actor}'s spaces",
+  "the team changes that data notebook question to ask about Alice's spaces",
   async (w) => {
     await w.s.apply(editNotebookQuestion, 'edit-spaces');
   }
 );
 When(
-  "the team moves the data notebook question about {actor}'s spaces ahead",
+  "the team moves the data notebook question about Alice's spaces ahead",
   async (w) => {
     await w.s.apply(editNotebookQuestion, 'move-spaces-ahead');
   }
 );
 When(
-  "the team moves the data notebook question about {actor}'s friends ahead",
+  "the team moves the data notebook question about Alice's friends ahead",
   async (w) => {
     await w.s.apply(editNotebookQuestion, 'move-friends-ahead');
   }
@@ -180,7 +180,7 @@ Given(
   }
 );
 Then(
-  "the team sees the data notebook question about {actor}'s spaces first",
+  "the team sees the data notebook question about Alice's spaces first",
   async (w) => {
     expect((await w.s.read(shownNotebook))?.cells[0]?.sql).toBe(
       SPACES_QUESTION
@@ -188,7 +188,7 @@ Then(
   }
 );
 Then(
-  "the team sees the data notebook question about {actor}'s friends first",
+  "the team sees the data notebook question about Alice's friends first",
   async (w) => {
     expect((await w.s.read(shownNotebook))?.cells[0]?.sql).toBe(
       FRIENDS_QUESTION

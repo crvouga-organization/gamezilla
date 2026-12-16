@@ -9,5 +9,5 @@ Feature: Outside services
     No counter-example: the team checks this from outside, and nothing a person does is refused.
 
     Scenario: Every outside service the app relies on still lets the app use it
-      Then the app has what it needs to use every outside service it relies on
-      And every outside service the app relies on still lets the app use it
+      Then every required service setting is present and has a value
+      And the checks for each configured service still accept its settings

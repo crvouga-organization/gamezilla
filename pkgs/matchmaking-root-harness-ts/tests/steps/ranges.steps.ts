@@ -72,7 +72,7 @@ When('{actor} waits with a growing range again', async (w, person: string) =>
   waitsForMatch(w, person, { rating: 1000, range: -1 })
 );
 Given(
-  '{actor} is waiting with a rating {int} points above {actor}',
+  '{actor} is waiting with a rating {int} points above Alice',
   async (w, person: string, points: number) =>
     waitsForMatch(w, person, { rating: 1000 + points, range: -1 })
 );
@@ -143,6 +143,8 @@ Then(
   async (w, person: string, points: number) =>
     expect(await w.harness.read(deviceRange, { person })).toBeLessThan(points)
 );
-Then('{actor} is told that earlier change already counted', async (w) => {
-  expect(expectUpdate(await w.harness.read(lastUpdate)).updated).toBe(true);
+Then('Alice is told that earlier change already counted', async (w) => {
+  expect(expectUpdate(await w.harness.read(lastUpdate, 'alice')).updated).toBe(
+    true
+  );
 });

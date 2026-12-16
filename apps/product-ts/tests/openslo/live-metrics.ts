@@ -65,6 +65,5 @@ export function liveMetricBinding(input: {
     measure: liveMeasures(input.slis),
     nowMs: () => wallClock.now(),
     alerting: alertingBinding({ environment: measuredEnvironment() }),
-    whenNoEvidence: 'quiet',
   };
 }

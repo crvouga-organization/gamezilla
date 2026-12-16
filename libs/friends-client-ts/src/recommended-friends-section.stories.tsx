@@ -173,11 +173,14 @@ export const NoFriendsYet: Story = {
 export const AddSuggestion: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByTestId(
-        `recommended-friend-add-${PEOPLE[0]?.userId ?? ''}`
-      )
+    const add = await canvas.findByTestId(
+      `recommended-friend-add-${PEOPLE[0]?.userId ?? ''}`
     );
+    add.scrollIntoView({ block: 'center', behavior: 'instant' });
+    await expect(add).toBeVisible();
+    await expect(add).toBeEnabled();
+    await userEvent.click(add);
+    await expect(args.onAdd).toHaveBeenCalledOnce();
     await expect(args.onAdd).toHaveBeenCalledWith(PEOPLE[0]?.userId);
   },
 };

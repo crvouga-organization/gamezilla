@@ -7,4 +7,4 @@ Feature: Bug reports can reach the team
     No counter-example: the team checks this from outside, and nothing a person does is refused.
 
     Scenario: The team can receive bug reports
-      Then the team can receive bug reports in this environment
+      Then the bug report service confirms both reporting destinations are ready

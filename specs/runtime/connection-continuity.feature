@@ -72,7 +72,7 @@ Feature: Keep using the app while a connection is missing
       Given Alice has turned sounds off
       And Alice is offline
       And Alice has opened Settings
-      When Alice turns sounds back on
+      When Alice enables sounds in Settings while offline
       Then Alice's sounds are on
       And Alice is not asked to wait for a connection
 
@@ -87,4 +87,4 @@ Feature: Keep using the app while a connection is missing
       Given Alice is offline
       When Alice opens Connection in Settings
       Then Connection in Settings shows Alice the connection is missing
-      And Connection in Settings shows Alice what still works without a connection
+      And Connection in Settings shows Alice that spaces, solo games and preferences work offline, changes sync on reconnection and signing in, finding people and playing with others need a connection

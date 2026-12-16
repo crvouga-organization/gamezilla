@@ -38,4 +38,4 @@ Feature: Edit a profile
       Given Alice is a guest
       When Alice opens the avatar shortcut on their profile
       And Alice closes the avatar editor without a change
-      Then Alice is back on their own profile
+      Then Alice returns to Profile after closing the avatar editor

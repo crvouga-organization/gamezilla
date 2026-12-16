@@ -1,6 +1,8 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
 import type { SpaceJoinSnapshot } from '@libs/spaces-shared-ts/resolve-space-join-snapshot';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
 import { useReturn } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
@@ -56,6 +58,31 @@ function joinScreenStatus(snapshot: SpaceJoinSnapshot): SpaceJoinStatus | null {
   return snapshot.status === 'stopped' ? null : snapshot.status;
 }
 
+function useSpaceInvitation(
+  spaceId: () => string,
+  connection: ReturnType<typeof useSpaceHostConnection>
+) {
+  const space = useSpaceCardData(spaceId);
+  const engine = useSyncEngine();
+  const hostAnswered = useSyncedProfiles(() => {
+    const host = space().host;
+    return host === null ? [] : [host.id];
+  });
+  return () => {
+    const card = space();
+    if (card.loading) return null;
+    if (
+      card.host !== null &&
+      card.hostUsername === null &&
+      connection() === 'ready' &&
+      engine.status().lastError === null &&
+      !hostAnswered()
+    )
+      return null;
+    return card;
+  };
+}
+
 /** `/space/:id` for a space the viewer is not in: wires `SpaceJoinScreenView`. */
 export function SpaceJoinPrompt(props: SpaceJoinPromptProps): JSX.Element {
   const leave = useReturn('/');
@@ -65,7 +92,7 @@ export function SpaceJoinPrompt(props: SpaceJoinPromptProps): JSX.Element {
   );
   const [joinOffline, setJoinOffline] = createSignal(false);
   const connection = useSpaceHostConnection();
-  const space = useSpaceCardData(() => props.spaceId);
+  const invitation = useSpaceInvitation(() => props.spaceId, connection);
   const title = useKnownSpaceTitle(() => props.spaceId);
   const retry = useRetryConnection();
   const canLeave = useSpaceCan(() => props.spaceId, PERMISSION.spacesLeave);
@@ -90,7 +117,7 @@ export function SpaceJoinPrompt(props: SpaceJoinPromptProps): JSX.Element {
             status={status()}
             connection={connection()}
             needsConnection={joinOffline() || connection() === 'offline'}
-            space={space().loading ? null : space()}
+            space={invitation()}
             canLeave={canLeave()}
             joinPending={join.pending()}
             joinDisabled={props.spaceId.length === 0}

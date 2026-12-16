@@ -308,17 +308,24 @@ function watchWholeBoard(
   setFit: Setter<number | undefined>
 ): () => void {
   const watched = new Set<Element>();
+  const pair = whole.closest<HTMLElement>('[data-side-by-side="wide"]');
   const read = () => {
     const room = stageRoom(whole, view);
     if (room === undefined) {
+      pair?.style.removeProperty('--whole-board-fit');
       setFit(undefined);
       return undefined;
     }
     observeStageRoom(observer, watched, room);
     const width = whole.getBoundingClientRect().width;
-    if (width <= 0) return undefined;
+    if (width <= 0) {
+      setFit(undefined);
+      return undefined;
+    }
     const next = wholeBoardFit(fitInput(whole, room, width));
-    setFit((last) => steadyFit(last, next));
+    const fit = setFit((last) => steadyFit(last, next));
+    if (pair && fit !== undefined && !isSideBySide(whole))
+      pair.style.setProperty('--whole-board-fit', `${fit}px`);
     return next;
   };
   const observer = createFitObserver(view, read);

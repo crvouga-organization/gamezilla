@@ -1,7 +1,7 @@
 # The ubiquitous language of Spaces: every word its specs use for live spaces.
 # Other contexts borrow the published terms (space, host, join, leave, stop a
 # space, open space, lobby, space link, hosting limit, idle) with `from: spaces`;
-# see the context map.
+# see the context map in “Product behavior and evidence”.
 context: Spaces
 purpose: >-
   Live places a person hosts and friends or anyone with the link join, so

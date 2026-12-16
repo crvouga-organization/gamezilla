@@ -67,3 +67,51 @@ test.each([
     expect(requests).toEqual(['alice', 'bob']);
   }
 );
+
+test('a refreshed copy of the same unsettled result waits for the next retry', async () => {
+  const time = createHarnessClock();
+  const initial = { ...MATCH, turn: '' };
+  const result = {
+    ...initial,
+    outcome: 'black',
+    reason: 'resignation',
+  } as const;
+  const [stored, write] = createSignal<MultiplayerGame>(initial);
+  const requests: string[] = [];
+  function Device() {
+    useDeadlineSettle({
+      stored,
+      game: () => result,
+      online: () => true,
+      settle: async (id) => {
+        requests.push(id);
+      },
+      refresh: async () => {},
+    });
+    return null;
+  }
+  render(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <Device />
+    </ClockProvider>
+  ));
+  flush();
+  for (let i = 0; i < 10 && time.clock.nextDueAt() === null; i++)
+    await Promise.resolve();
+  expect(time.clock.nextDueAt()).toBe(2000);
+  write({ ...initial });
+  flush();
+  expect(requests).toEqual([initial.id]);
+  time.clock.advance(1999);
+  flush();
+  expect(requests).toHaveLength(1);
+  time.clock.advance(1);
+  await Promise.resolve();
+  flush();
+  expect(requests).toEqual([initial.id, initial.id]);
+  write(result);
+  flush();
+  time.clock.advance(5000);
+  await Promise.resolve();
+  expect(requests).toHaveLength(2);
+});

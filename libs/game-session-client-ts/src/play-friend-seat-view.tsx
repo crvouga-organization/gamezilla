@@ -154,7 +154,6 @@ function HolderRows(
           operation={seatChoice(props, 'local')}
         />
       </Show>
-      <InviteeRows session={props} />
       <FrameChoiceRow
         choices={props.choices}
         id={`game-session-${side()}-open`}
@@ -174,6 +173,7 @@ function HolderRows(
         selected={kind() === 'closed'}
         operation={seatChoice(props, 'close')}
       />
+      <InviteeRows session={props} />
     </Collection>
   );
 }

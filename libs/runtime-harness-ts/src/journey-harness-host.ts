@@ -12,6 +12,7 @@ import {
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import { expectShellShown } from '@libs/harness-ts/driver-gestures';
 import { type ProductHarness, productExtra } from '@libs/harness-ts/harness';
+import { playerIdOf } from '@libs/harness-ts/identity';
 import { openSettings } from '@libs/harness-ts/shell-actions';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
 import { appScreenPaths } from '@libs/runtime-harness-ts/app-screen-paths';
@@ -27,6 +28,10 @@ import type {
   SimulatedScreenOpening,
 } from '@libs/runtime-harness-ts/journey-types';
 import { spaceLinkFromLocation } from '@libs/runtime-harness-ts/journey-types';
+import {
+  HARNESS_IDP_URL,
+  HARNESS_SERVER_URL,
+} from '@libs/sub-shared-ts/harness-constants';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { harnessJourneyPeerDevice } from './journey-peer-device';
 
@@ -72,13 +77,35 @@ async function actorSpaceLink(
   return spaceLinkFromLocation(await actor.currentPath());
 }
 
-type HostState = { browser: JourneyBrowser | null; guestId: string };
+type HostState = {
+  browser: JourneyBrowser | null;
+  guestId: string;
+  inProcess?: boolean;
+};
+
+function providerNavigation(w: HarnessJourneyWorld): JourneyBrowser {
+  return {
+    googleAuthorizationOrigin: HARNESS_IDP_URL,
+    oauthCallbackOrigin: HARNESS_SERVER_URL,
+    async waitForNavigation(match, timeoutMs) {
+      const target = await w.s.until(
+        (s) => s.harness.browser(HOST).tab()?.page.url ?? null,
+        { pred: (url) => url !== null && match(url), maxMs: timeoutMs }
+      );
+      if (!target) throw new Error('No provider destination was reached');
+      return target;
+    },
+  };
+}
 type HarnessJourneyWorld = Pick<HarnessWorld, 's'>;
 
 async function readBrowser(
   w: HarnessJourneyWorld,
   state: HostState
 ): Promise<void> {
+  state.inProcess = await w.s.read(
+    (s) => productExtra(s).http.kind === 'in-process'
+  );
   state.browser = await w.s.read((s) =>
     harnessJourneyBrowser({
       http: productExtra(s).http,
@@ -126,12 +153,28 @@ async function openHostSettings(
 ): Promise<OpeningResult> {
   const returning = await w.s.read((s) => s.actors.has(HOST));
   const startedAt = await w.s.read((s) => s.session.ports.clock.now());
-  if (returning) await w.s.apply(restartApp, HOST);
-  else await w.s.apply(spawnActor, HOST);
-  const spinnerShown = await w.s.read(async (s) =>
-    (await actorUi(s, HOST)).get(Handles.bootLoading).isVisible()
-  );
-  await w.s.apply(openSettings, HOST);
+  let spinnerShown = false;
+  const timers = await w.s.read((s) => s.session.ports.timers);
+  const observeLoading = () => {
+    const reveal = document.querySelector(
+      '[data-testid="' + Handles.bootLoading + '"] .loadingReveal'
+    );
+    if (reveal && getComputedStyle(reveal).opacity !== '0') spinnerShown = true;
+  };
+  const request = timers.setInterval(observeLoading, 1000 / 60);
+  try {
+    if (returning) await w.s.apply(restartApp, HOST);
+    else await w.s.apply(spawnActor, HOST);
+    if (
+      await w.s.read(async (s) =>
+        (await actorUi(s, HOST)).get(Handles.bootLoading).isVisible()
+      )
+    )
+      spinnerShown = true;
+    await w.s.apply(openSettings, HOST);
+  } finally {
+    timers.clearInterval(request);
+  }
   const settingsAtMs =
     (await w.s.read((s) => s.session.ports.clock.now())) - startedAt;
   const settingsVisible = await w.s.read(async (s) =>
@@ -198,6 +241,9 @@ export function harnessJourneyHost(w: HarnessJourneyWorld): JourneyHost {
     get browser() {
       return state.browser;
     },
+    get providerNavigation() {
+      return state.inProcess ? providerNavigation(w) : undefined;
+    },
     showsPuzzleAnswers: true,
     open: (access) => openHost(w, state, access),
     openAndChooseSettings: () => openHostSettings(w),
@@ -214,6 +260,16 @@ export function harnessJourneyHost(w: HarnessJourneyWorld): JourneyHost {
     openPeer: (access) => openGuestDevice(w, access),
     actAsGuest,
     spaceLink: () => w.s.read(actorSpaceLink, HOST),
+    guestMember: async () => {
+      const member = await w.s.read(playerIdOf, state.guestId);
+      if (!member) throw new Error('The guest has no active identity');
+      return member;
+    },
+    copiedSpaceLink: () =>
+      w.s.read(async (s) => {
+        const writes = await s.actors.get(HOST)?.device.clipboardWrites();
+        return spaceLinkFromLocation(writes?.at(-1) ?? '');
+      }),
     openLink: (link) => w.s.apply(openActorLink, HOST, link),
     openGuest: (link) => w.s.apply(openActorLink, state.guestId, link),
     offline: async () => {

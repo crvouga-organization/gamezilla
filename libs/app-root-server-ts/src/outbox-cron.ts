@@ -70,12 +70,14 @@ export async function drainOutboxOnCron(
     appPostgresDbScope()
   );
   try {
+    const meter = { statements: 0 };
     const db = retryingConflicts(
-      wrapSqlClientForObservability(opened.sqlClient),
+      wrapSqlClientForObservability(opened.sqlClient, meter),
       backoff
     );
     return await runScheduledOutboxRound({
       ...ports.consumers,
+      shouldYield: () => meter.statements >= 40,
       ...(hosts === undefined ? {} : { hosts }),
       pubsub:
         ports.pubsub !== undefined ? ports.pubsub : (serverPubSub() ?? null),

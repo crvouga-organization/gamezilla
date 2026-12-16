@@ -152,7 +152,7 @@ Then(
   }
 );
 Then(
-  '{actor} sees {heartsSeat} has passed but cannot see which cards {heartsSeat} passed',
+  '{actor} sees {heartsSeat} has passed but cannot see which cards North passed',
   async (w, actor: string, side: GameSide) => {
     const view = await seesOnce(w, actor, (v) => hasPassed(v, side));
     const passed = chosen(await sees(w, seated(w)[side]));

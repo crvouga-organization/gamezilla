@@ -19,11 +19,14 @@ export async function appBooted(ui: Driver): Promise<void> {
   await expectVisible(ui, Handles.tabProfile);
 }
 
-export async function startGoogleSignIn(ui: Driver): Promise<void> {
+export async function openSignInOptions(ui: Driver): Promise<void> {
   await atTabShell(ui);
   await openGlobalMenu(ui, Handles.globalMenuAccount, JOURNEY_WAIT_MS);
   await tap(ui, Handles.globalMenuAccount);
   await tap(ui, Handles.accountSignIn);
+}
+export async function startGoogleSignIn(ui: Driver): Promise<void> {
+  await openSignInOptions(ui);
   await tap(ui, Handles.authMethodGoogle);
 }
 

@@ -128,7 +128,7 @@ Then(
       awayView(w, person)
     )
 );
-Then('{actor} is told matchmaking needs a connection', async (w) =>
+Then('Alice is told matchmaking needs a connection', async (w) =>
   expect(await w.harness.read(lastOffline)).toBe(true)
 );
 Then('{actor} can wait for a match', async (w, person: string) =>
@@ -143,7 +143,7 @@ Then(
     );
   }
 );
-Then('{actor} is told no wait is available to her/him', (w) => {
+Then('Bob is told no wait is available to her/him', (w) => {
   expect(w.privateStatus).toBeNull();
 });
 
@@ -206,6 +206,6 @@ Given(
     await w.harness.apply(availability, { person, available: false });
   }
 );
-Then('{actor} is told she/he is unavailable for a match', async (w) =>
+Then('Alice is told she/he is unavailable for a match', async (w) =>
   expect((await w.harness.read(lastBegin))?.outcome).toBe('unavailable')
 );

@@ -29,7 +29,81 @@ export const ALLOWED_MARKDOWN_BYTES: Readonly<Record<string, number>> = {
   'CONTRIBUTING.md': 1536,
   'SECURITY.md': 2048,
   'THIRD_PARTY_NOTICES.md': 4096,
+  'docs/BDD.md': 12288,
+  'docs/audits/bdd/rubric.md': 8192,
+  'docs/audits/bdd/inventory.md': 90112,
+  'docs/audits/bdd/findings.md': 57344,
+  'docs/audits/bdd/vocabulary.md': 10240,
+  'docs/audits/bdd/remediation-plan.md': 14336,
+  'docs/audits/bdd/enforcement.md': 9216,
+  'docs/audits/bdd/summary.md': 9216,
+  'docs/audits/bdd/LEDGER.md': 12288,
+  'docs/audits/bdd/REPAIRS.md': 16384,
+  'docs/audits/bdd/RUN.md': 6144,
+  'docs/audits/bdd/SERVER_REVIEW.md': 4096,
 };
+
+const AUDIT_DATA = new Set([
+  'docs/audits/bdd/verify.py',
+  'docs/audits/bdd/comparison-results.tsv',
+  'docs/audits/bdd/route-results.tsv',
+  'docs/audits/bdd/server-gaps.tsv',
+  'docs/audits/bdd/test-run.tsv',
+  'docs/audits/bdd/release-run.tsv',
+  ...[
+    'adapter-checks.tsv',
+    'assessment.tsv',
+    'checks.tsv',
+    'clauses.tsv',
+    'collisions.tsv',
+    'contrasts.tsv',
+    'decision-cases.tsv',
+    'decision-layers.tsv',
+    'decision-rules.tsv',
+    'documentation.tsv',
+    'duplicates.tsv',
+    'empty-source.tsv',
+    'evidence-map.tsv',
+    'evidence-reducer.tsv',
+    'exceptions.tsv',
+    'feature-findings.tsv',
+    'files.tsv',
+    'helpers.tsv',
+    'host-conditions.tsv',
+    'host-limits.tsv',
+    'manifest.sha256',
+    'measures.tsv',
+    'model-journeys.tsv',
+    'model-links.tsv',
+    'model-replay.tsv',
+    'model-states.tsv',
+    'model-transitions.tsv',
+    'narratives.tsv',
+    'objectives.tsv',
+    'observations.tsv',
+    'outcomes.tsv',
+    'partition-validation.tsv',
+    'paths.tsv',
+    'provenance.tsv',
+    'repeated-checks.tsv',
+    'requirements.tsv',
+    'rule-coverage.tsv',
+    'rules.tsv',
+    'runner.tsv',
+    'runs.tsv',
+    'scenarios.tsv',
+    'shards.tsv',
+    'step-warning.tsv',
+    'steps.tsv',
+    'structures.tsv',
+    'techniques.tsv',
+    'terms.tsv',
+    'units.tsv',
+    'unread-values.tsv',
+    'variants.tsv',
+    'wording.tsv',
+  ].map((name) => 'docs/audits/bdd/evidence/' + name),
+]);
 
 const ALLOWED_TEXT_FILES: ReadonlySet<string> = new Set([
   'libs/sokoban-shared-ts/src/catalog/boxoban-levels-license.txt',
@@ -95,9 +169,10 @@ const DANGLING_DOC_PATTERNS: readonly RegExp[] = [
 
 export function forbiddenPath(path: string): boolean {
   if (FORBIDDEN_DIRS.some((pattern) => pattern.test(path))) return true;
-  if (path.startsWith('docs/')) return !ALLOWED_DOCS_ASSET.test(path);
-  if (!UNSTRUCTURED_EXTENSION.test(path)) return false;
   if (Object.hasOwn(ALLOWED_MARKDOWN_BYTES, path)) return false;
+  if (path.startsWith('docs/'))
+    return !ALLOWED_DOCS_ASSET.test(path) && !AUDIT_DATA.has(path);
+  if (!UNSTRUCTURED_EXTENSION.test(path)) return false;
   return !ALLOWED_TEXT_FILES.has(path);
 }
 
@@ -220,7 +295,11 @@ function lineDanglingDocRefs(line: string): readonly string[] {
   for (const pattern of DANGLING_DOC_PATTERNS) {
     for (const match of line.matchAll(pattern)) {
       const found = match[0];
-      if (found === 'docs/STEPS_CATALOG.md') continue;
+      if (
+        found === 'docs/STEPS_CATALOG.md' ||
+        Object.hasOwn(ALLOWED_MARKDOWN_BYTES, found)
+      )
+        continue;
       if (seen.some((earlier) => earlier.includes(found))) continue;
       seen.push(found);
     }

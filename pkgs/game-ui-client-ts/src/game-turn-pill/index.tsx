@@ -323,6 +323,7 @@ type Update = {
   | (Extract<TurnFacts, { event: 'match' }> & {
       detail: JSX.Element;
       deadline: JSX.Element;
+      countdownOnly?: boolean;
     })
   | (Extract<TurnFacts, { event: 'review' }> & {
       mover: Participant | undefined;
@@ -340,7 +341,10 @@ export function TurnUpdate(props: Update): JSX.Element {
       tone={plan().tone}
       emphasis={plan().emphasis}
       look={plan().look}
-      spokenOnly={plan().spokenOnly}
+      spokenOnly={
+        plan().spokenOnly ||
+        (props.event === 'match' && props.countdownOnly === true)
+      }
       detail={props.event === 'match' ? props.detail : undefined}
       note={props.event === 'match' ? props.deadline : undefined}
       mark={

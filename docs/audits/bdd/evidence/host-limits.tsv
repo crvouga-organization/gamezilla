@@ -1,0 +1,21 @@
+source	line	context	review
+libs/game-matchmaking-harness-ts/src/matched-game-wait.ts	73	throw hostLimit(	UNVERIFIED
+libs/game-session-harness-ts/src/game-session-history.ts	241	throw hostLimit(	UNVERIFIED
+libs/game-session-harness-ts/src/puzzle-room-probe.ts	198	throw hostLimit("this host cannot send a command to the stack's room");	UNVERIFIED
+libs/game-session-harness-ts/src/room-draws.ts	27	throw hostLimit("this host cannot choose the stack room's random draws");	UNVERIFIED
+libs/game-session-harness-ts/src/simulation-fixtures.ts	183	throw hostLimit("this host cannot rewrite the stack room's saved game");	UNVERIFIED
+libs/game-session-harness-ts/src/simulation-fixtures.ts	256	throw hostLimit("this host cannot rewrite a real browser's saved game");	UNVERIFIED
+libs/harness-ts/src/actions.ts	67	throw hostLimit(	UNVERIFIED
+libs/harness-ts/src/actions.ts	139	throw hostLimit(	UNVERIFIED
+libs/harness-ts/src/actions.ts	230	throw hostLimit(	UNVERIFIED
+libs/harness-ts/src/actor-page.ts	17	throw hostLimit('this host does not expose the page a listener hears');	UNVERIFIED
+libs/harness-ts/src/actor-page.ts	101	throw hostLimit('this host does not expose the focused element');	UNVERIFIED
+libs/harness-ts/src/billing.ts	339	hostLimit('stack billing does not expose raw in-process Stripe fetch')	UNVERIFIED
+libs/harness-ts/src/billing.ts	345	hostLimit(	UNVERIFIED
+libs/harness-ts/src/billing.ts	357	throw hostLimit(	UNVERIFIED
+libs/harness-ts/src/billing.ts	363	hostLimit('stack billing cannot inject in-process provider faults')	UNVERIFIED
+libs/harness-ts/src/email-link-actions.ts	18	throw hostLimit(	UNVERIFIED
+libs/harness-ts/src/platform.ts	73	if (refused) throw hostLimit('this host cannot cut the connection');	UNVERIFIED
+libs/harness-ts/src/webview-actor-ports.ts	53	throw hostLimit(	UNVERIFIED
+libs/runtime-harness-ts/src/journeys.steps.ts	42	throw hostLimit('no real browser to follow the identity provider');	UNVERIFIED
+libs/runtime-harness-ts/src/journeys.steps.ts	49	throw hostLimit('this app build does not show puzzle answers');	UNVERIFIED

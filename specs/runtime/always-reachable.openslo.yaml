@@ -86,6 +86,7 @@ metadata:
   name: the-app-is-always-reachable
   displayName: The app is always reachable
   labels:
+    evidence-schedule: every-slice
     tier: "0"
 spec:
   description: >-
@@ -110,6 +111,7 @@ metadata:
   name: the-app-opens-quickly
   displayName: The app opens quickly
   labels:
+    evidence-schedule: every-slice
     tier: "0"
 spec:
   description: >-
@@ -134,6 +136,7 @@ metadata:
   name: the-app-never-hangs-on-opening
   displayName: The app never hangs on opening
   labels:
+    evidence-schedule: every-slice
     tier: "0"
 spec:
   description: >-

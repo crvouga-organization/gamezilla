@@ -23,14 +23,14 @@ import {
 const SECOND_MS = 1000;
 
 Given(
-  "{actor} and {actor} have a game session after {actor}'s first move",
+  "Alice and Bob have a game session after Alice's first move",
   async (w) => {
     await setupGameSession(w, {
       moves: turnGameOf(w).fixtures.firstSideVictory.slice(0, 1),
     });
   }
 );
-Given('{actor} and {actor} have a new game session', async (w) =>
+Given('Alice and Bob have a new game session', async (w) =>
   setupGameSession(w)
 );
 Given(
@@ -41,7 +41,7 @@ Given(
     await w.s.apply(partition, b);
   }
 );
-Given('{actor} has a game session one move from her victory', async (w) => {
+Given('Alice has a game session one move from her victory', async (w) => {
   const victory = turnGameOf(w).fixtures.firstSideVictory;
   await setupGameSession(w, { moves: victory.slice(0, -1) });
   w.memo.set('winning-move', victory.at(-1));
@@ -83,8 +83,9 @@ Then(
   async (w, actor: string) => {
     if (inMatchedGame(w)) await told(w, actor, 'CHESS_NOT_YOUR_TURN');
     else
-      expect((await view(w, actor)).error).toContain(
-        'only the participant to move'
+      expect((await view(w, actor)).error).toBe(
+        turnGameOf(w).fixtures.outOfTurnOpening ??
+          'only the participant to move may play'
       );
   }
 );
@@ -105,8 +106,8 @@ Then('the board and turn are unchanged', async (w) => {
   expect(now.displayFen).toBe(before(w).displayFen);
 });
 Then(
-  "{actor} sees {actor}'s move within {int} seconds",
-  async (w, watcher: string, _mover: string, seconds: number) => {
+  "{actor} sees Alice's move within {int} seconds",
+  async (w, watcher: string, seconds: number) => {
     await w.s.until((s) => gameSessionView(s, watcher), {
       maxMs: seconds * SECOND_MS,
       pred: (seen) => seen.current?.moves.length === 1,

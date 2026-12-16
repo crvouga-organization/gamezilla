@@ -61,7 +61,7 @@ const PEOPLE: FramePeople = {
     <UserUsername
       profileId={person}
       withAt={false}
-      purpose={player ? 'player' : 'mention'}
+      purpose={player ? 'player' : 'account'}
     />
   ),
   avatar: (person, purpose) => (
@@ -136,7 +136,6 @@ export function useLeavePlay(
         confirm.close();
         if (!resigned) return;
         away();
-        if (game.mode === 'vs-human') backFromBoard(true);
       });
     backFromBoard(true);
   };

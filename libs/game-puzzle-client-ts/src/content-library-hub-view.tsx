@@ -336,8 +336,7 @@ function PublishedPacks(props: { view: View }): JSX.Element {
 export function ContentPlayPacksView(props: { view: View }): JSX.Element {
   const { t } = useLingui();
   const known = createMemo<boolean>(
-    (was) =>
-      was === true || !props.view.syncing || props.view.bundledPacks.length > 0
+    (was) => was === true || !props.view.syncing
   );
   return (
     <Section purpose="chapter" dataSet={{ testid: 'content-play-packs' }}>

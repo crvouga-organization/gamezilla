@@ -1065,9 +1065,9 @@
     "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "sourceFile": "scripts/synth recipe gameplay.resign",
     "intendedUsage": "A player resigns the game",
-    "layer": "play",
-    "peakDecibels": -24.4,
-    "loudnessDecibels": -32,
+    "layer": "message",
+    "peakDecibels": -16.5,
+    "loudnessDecibels": -24,
     "status": "active"
   },
   {

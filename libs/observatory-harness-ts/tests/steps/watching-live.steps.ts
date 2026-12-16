@@ -68,8 +68,8 @@ When(
 );
 
 Then(
-  "{actor} sees {actor}'s place in the app within {int} seconds",
-  async (w, watcher: Actor, _person: Actor, seconds: number) => {
+  "{actor} sees Bob's place in the app within {int} seconds",
+  async (w, watcher: Actor, seconds: number) => {
     await w.s.until((s) => watchedPlace(s, watcher), {
       pred: (place) => place !== null && place.length > 0,
       maxMs: seconds * SECOND_MS,
@@ -81,8 +81,8 @@ Then(
   }
 );
 Then(
-  "{actor} sees {actor}'s place in the app is Settings within {int} seconds",
-  async (w, watcher: Actor, _person: Actor, seconds: number) => {
+  "{actor} sees Bob's place in the app is Settings within {int} seconds",
+  async (w, watcher: Actor, seconds: number) => {
     await w.s.until((s) => watchedPlace(s, watcher), {
       pred: (place) => place?.includes('Settings') === true,
       maxMs: seconds * SECOND_MS,
@@ -90,8 +90,8 @@ Then(
   }
 );
 Then(
-  "{actor} sees {actor}'s place in the app is people search within {int} seconds",
-  async (w, watcher: Actor, _person: Actor, seconds: number) => {
+  "{actor} sees Bob's place in the app is people search within {int} seconds",
+  async (w, watcher: Actor, seconds: number) => {
     await w.s.until((s) => watchedPlace(s, watcher), {
       pred: (place) => place?.includes('People search') === true,
       maxMs: seconds * SECOND_MS,
@@ -99,8 +99,8 @@ Then(
   }
 );
 Then(
-  "{actor} sees {actor}'s place in the app is his sign-in methods within {int} seconds",
-  async (w, watcher: Actor, _person: Actor, seconds: number) => {
+  "{actor} sees Bob's place in the app is his sign-in methods within {int} seconds",
+  async (w, watcher: Actor, seconds: number) => {
     await w.s.until((s) => watchedPlace(s, watcher), {
       pred: (place) => place?.includes('Sign-in methods') === true,
       maxMs: seconds * SECOND_MS,
@@ -109,8 +109,12 @@ Then(
 );
 Then(
   "{actor} sees {string}'s ongoing {string} game as {string} sees it within {int} seconds",
-  async (w, ...[watcher, name, , , seconds]: WatchedGame) => {
-    const own = await w.s.read(syntheticGameView, name.toLowerCase());
+  async (w, ...[watcher, name, game, perspective, seconds]: WatchedGame) => {
+    expect(perspective).toBe(name);
+    expect(w.memo.get(`ongoingGame:${name}`)).toBe(game);
+    const own = await w.s.read(syntheticGameView, perspective.toLowerCase());
+    expect(own.gameId).toBeTruthy();
+    expect(own.position).toBeTruthy();
     expect(own.outcome).toBe('ongoing');
     await w.s.until((s) => watchedScreen(s, watcher), {
       pred: (screen) =>
@@ -121,8 +125,8 @@ Then(
   }
 );
 Then(
-  "{actor} does not see {actor}'s place in the app",
-  async (w, watcher: Actor, _person: Actor) => {
+  "{actor} does not see Carol's place in the app",
+  async (w, watcher: Actor) => {
     expect(await w.s.read(watchedPlace, watcher)).toBeNull();
     expect(await w.s.read(watchedScreen, watcher)).toBeNull();
   }
@@ -137,20 +141,17 @@ Then(
     expect(screen).not.toContain(await w.s.read(emailOf, person));
   }
 );
+Then('{actor} cannot see what Bob searched for', async (w, watcher: Actor) => {
+  const screen = await w.s.until((s) => watchedScreen(s, watcher), {
+    pred: (html) => html?.includes('Find people') === true,
+    maxMs: SHOWN_MS,
+  });
+  const searched = String(w.memo.get(SEARCHED)).toLowerCase();
+  expect(screen?.toLowerCase()).not.toContain(searched);
+});
 Then(
-  '{actor} cannot see what {actor} searched for',
-  async (w, watcher: Actor, _person: Actor) => {
-    const screen = await w.s.until((s) => watchedScreen(s, watcher), {
-      pred: (html) => html?.includes('Find people') === true,
-      maxMs: SHOWN_MS,
-    });
-    const searched = String(w.memo.get(SEARCHED)).toLowerCase();
-    expect(screen?.toLowerCase()).not.toContain(searched);
-  }
-);
-Then(
-  '{actor} is told {actor} is no longer online now within {int} seconds',
-  async (w, watcher: Actor, _person: Actor, seconds: number) => {
+  '{actor} is told Bob is no longer online now within {int} seconds',
+  async (w, watcher: Actor, seconds: number) => {
     await w.s.until((s) => watchEndedShown(s, watcher), {
       pred: Boolean,
       maxMs: seconds * SECOND_MS,
@@ -158,8 +159,8 @@ Then(
   }
 );
 Then(
-  '{actor} is told {string} is no longer online now within {int} minutes',
-  async (w, watcher: Actor, _name: string, minutes: number) => {
+  '{actor} is told "Cedar" is no longer online now within {int} minutes',
+  async (w, watcher: Actor, minutes: number) => {
     await w.s.until((s) => watchEndedShown(s, watcher), {
       pred: Boolean,
       maxMs: minutes * MINUTE_MS,

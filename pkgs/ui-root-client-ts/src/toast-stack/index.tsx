@@ -105,6 +105,8 @@ function holdPlace(stack: Element | undefined): void {
   if (stack.nextElementSibling === null) return;
   const place = document.createElement('div');
   place.dataset['toastPlace'] = '';
+  if (stack.dataset['placement'] === 'above-commands')
+    place.dataset['placement'] = 'above-commands';
   place.style.height = `${String(stack.offsetHeight)}px`;
   portalStart(stack).before(place);
 }

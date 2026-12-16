@@ -82,10 +82,6 @@
   & > .chipLines {
     display: contents;
   }
-  &:not(:has(.chipTrailing, .chipFacts > *)) .chipNameLine {
-    grid-row: 1 / 3;
-    align-self: center;
-  }
   & .chipNameLine {
     grid-area: 1 / 2 / 2 / 4;
   }
@@ -105,6 +101,11 @@
 .chipTrailing [data-component="GameClock"] {
   min-width: 0;
   padding: 0 var(--ui-space-2);
+}
+@container game-column (width < 550px) and (height < 36rem) {
+  .playerRail:has(.chipFrame .chipTrailing) {
+    padding-block: 0;
+  }
 }
 @container game-column (max-width: 372px) {
   .playerRail:has(.chipTrailing) .chipAvatar {
@@ -136,6 +137,10 @@
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
         block-size: 2lh;
+        @container game-column (height < 36rem) {
+          -webkit-line-clamp: 1;
+          block-size: 1lh;
+        }
         overflow-wrap: anywhere;
         & > * {
           display: inline;
@@ -204,6 +209,10 @@
     & .chipFacts {
       min-height: 0;
       height: 1.125rem;
+    }
+    & .chipName,
+    & [data-component="GameSeatSwatch"] > * {
+      line-height: var(--ui-leading-sm);
     }
     & .chipName,
     & .chipFacts > * {

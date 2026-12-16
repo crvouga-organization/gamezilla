@@ -132,3 +132,16 @@ test('feel emits immediate haptics without sound and respects cooldown independe
     GAME_CUE_HAPTICS.move,
   ]);
 });
+
+test('a rating loss cannot silence the resignation that caused it', async () => {
+  const { clock } = createHarnessClock();
+  const heard: string[] = [];
+  const port = createArbitratedGameCuePort({
+    clock,
+    play: (sound) => heard.push(sound),
+  });
+  port.play('resign');
+  port.play('rating-loss');
+  await Promise.resolve();
+  expect(heard).toEqual(['gameplay.resign', 'gameplay.ratingLoss']);
+});

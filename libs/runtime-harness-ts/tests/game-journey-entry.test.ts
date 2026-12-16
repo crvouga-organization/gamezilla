@@ -15,6 +15,7 @@ function device(
 ) {
   let screen = initial;
   const taps: string[] = [];
+  let chessReady = false;
   const unused = (): never => {
     throw new Error('Unexpected gesture');
   };
@@ -45,10 +46,16 @@ function device(
       clear: unused,
       key: unused,
       scroll: unused,
-      wait: () => wait(id),
+      wait: async (state) => {
+        if (id !== Handles.gameMenu('chess')) return wait(id);
+        expect(state).toBe('enabled');
+        expect(screen).toBe('space-games');
+        chessReady = true;
+      },
       isVisible: async () => visible(id),
       text: unused,
       tap: async () => {
+        if (id === Handles.gameMenu('chess')) expect(chessReady).toBe(true);
         taps.push(id);
         if (id === choiceAfterPaint && !visible(id)) await wait(id);
         screen = transitions[id] ?? screen;
@@ -71,7 +78,12 @@ test('multiplayer opens when the Chess choices mount after Chess is tapped', asy
   );
   expect(await ui.get(choice).isVisible()).toBe(false);
   await openMultiplayerJourney(ui);
-  expect(taps).toContain(choice);
+  expect(taps).toEqual([
+    Handles.tabSpaces,
+    Handles.spaceStart,
+    Handles.gameMenu('chess'),
+    choice,
+  ]);
 });
 
 test('Pong recovery waits for the restored friend entry before going back', async () => {

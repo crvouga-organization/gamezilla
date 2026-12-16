@@ -150,15 +150,18 @@ function WaitingElapsed(props: {
   readonly search: MultiplayerSearchView;
   readonly offline: boolean;
 }): JSX.Element {
-  const tick = createMemo(() => ({ seconds: props.search.seconds }));
+  const tick = createMemo(() => ({
+    seconds: props.search.seconds,
+    offline: props.offline,
+  }));
   return (
-    <Phrase purpose="citation">
-      <Show when={tick()} keyed>
-        {(shown) => (
-          <ElapsedWords seconds={shown.seconds} offline={props.offline} />
-        )}
-      </Show>
-    </Phrase>
+    <Show when={tick()} keyed>
+      {(shown) => (
+        <Phrase purpose="reference">
+          <ElapsedWords seconds={shown.seconds} offline={shown.offline} />
+        </Phrase>
+      )}
+    </Show>
   );
 }
 
@@ -175,7 +178,7 @@ function ElapsedWords(props: {
       <Switch
         fallback={
           <>
-            <Phrase purpose="citation" testId="multiplayer-waiting-seconds">
+            <Phrase purpose="reference" testId="multiplayer-waiting-seconds">
               {seconds()}
             </Phrase>{' '}
             <Plural value={seconds()} one="second" other="seconds" />
@@ -210,8 +213,8 @@ function WaitingRange(props: {
   readonly range: OpponentSearchRange;
 }): JSX.Element {
   return (
-    <Phrase purpose="citation" testId="multiplayer-waiting-range">
-      <Phrase purpose="citation">
+    <Phrase purpose="reference" testId="multiplayer-waiting-range">
+      <Phrase purpose="reference">
         <Show
           when={props.range.widest}
           fallback={<Trans>Matching within ±{props.range.radius} rating</Trans>}

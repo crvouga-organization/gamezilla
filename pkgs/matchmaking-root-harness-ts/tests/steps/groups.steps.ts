@@ -64,8 +64,8 @@ Given(
     waitsForMatch(w, person, { groupSize })
 );
 Given(
-  '{actor} accepts {actor} and {actor} but {actor} and {actor} do not accept each other',
-  async (w, _a: string, b: string, c: string) => {
+  'Alice accepts {actor} and {actor} but Bob and Carol do not accept each other',
+  async (w, b: string, c: string) => {
     await w.harness.apply(changeRange, { person: b, range: 50 });
     await w.harness.apply(changeRange, { person: c, range: 50 });
   }
@@ -142,15 +142,12 @@ Then(
     }
   }
 );
-Then(
-  '{actor} keeps her/his earlier match with {actor}',
-  async (w, a: string) => {
-    const view = await standing(w, a);
-    expect(view?.status === 'matched' ? view.matchId : null).toBe(
-      w.firstMatches.get(a) ?? null
-    );
-  }
-);
+Then('{actor} keeps her/his earlier match with Alice', async (w, a: string) => {
+  const view = await standing(w, a);
+  expect(view?.status === 'matched' ? view.matchId : null).toBe(
+    w.firstMatches.get(a) ?? null
+  );
+});
 Then('{actor} and {actor} accept each other', async (w, a: string, b: string) =>
   expect(await w.harness.read(pairAllowed, a, b)).toBe(true)
 );

@@ -1,0 +1,145 @@
+term	context_count	owners	sites	different_definitions	review
+abandoned attempt	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:388","specs/games/ubiquitous-language.yml:1283"]	1	UNVERIFIED
+accept	2	["games","matchmaking"]	["specs/games/ubiquitous-language.yml:544","specs/matchmaking/ubiquitous-language.yml:70"]	2	UNVERIFIED
+accuracy	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:502","specs/games/ubiquitous-language.yml:1383"]	1	UNVERIFIED
+activity	3	["chess-board","observatory","synthetic-population"]	["specs/chess-board/ubiquitous-language.yml:6","specs/observatory/ubiquitous-language.yml:27","specs/synthetic-population/ubiquitous-language.yml:54"]	3	UNVERIFIED
+assign a bot	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:921","specs/games/ubiquitous-language.yml:311"]	2	UNVERIFIED
+attempt	3	["chess","games","puzzles"]	["specs/chess/ubiquitous-language.yml:278","specs/games/ubiquitous-language.yml:1165","specs/puzzles/ubiquitous-language.yml:107"]	2	UNVERIFIED
+author	2	["puzzles","sync-engine"]	["specs/puzzles/ubiquitous-language.yml:30","specs/sync-engine/ubiquitous-language.yml:340"]	2	UNVERIFIED
+auto-advance	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:404","specs/games/ubiquitous-language.yml:1304"]	1	UNVERIFIED
+away	2	["games","light-cycles"]	["specs/games/ubiquitous-language.yml:669","specs/light-cycles/ubiquitous-language.yml:254"]	2	UNVERIFIED
+board	9	["battleship","chess","connect-four","games","hearts","numberlink","quoridor","sokoban","word-tiles"]	["specs/battleship/ubiquitous-language.yml:22","specs/chess/ubiquitous-language.yml:111","specs/connect-four/ubiquitous-language.yml:39","specs/games/ubiquitous-language.yml:414","specs/hearts/ubiquitous-language.yml:193","specs/numberlink/ubiquitous-language.yml:20","specs/quoridor/ubiquitous-language.yml:32","specs/sokoban/ubiquitous-language.yml:44","specs/word-tiles/ubiquitous-language.yml:35"]	9	UNVERIFIED
+bot	5	["battleship","chess","connect-four","games","quoridor"]	["specs/battleship/ubiquitous-language.yml:158","specs/chess/ubiquitous-language.yml:888","specs/connect-four/ubiquitous-language.yml:28","specs/games/ubiquitous-language.yml:369","specs/quoridor/ubiquitous-language.yml:120"]	5	UNVERIFIED
+broken puzzle	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:180","specs/games/ubiquitous-language.yml:1018"]	2	UNVERIFIED
+cancel	2	["billing","friends"]	["specs/billing/ubiquitous-language.yml:232","specs/friends/ubiquitous-language.yml:106"]	2	UNVERIFIED
+capture	2	["chess-board","chess"]	["specs/chess-board/ubiquitous-language.yml:38","specs/chess/ubiquitous-language.yml:544"]	2	UNVERIFIED
+capture-promotion	2	["chess-board","chess"]	["specs/chess-board/ubiquitous-language.yml:110","specs/chess/ubiquitous-language.yml:572"]	1	UNVERIFIED
+card	3	["billing","hearts","journeys"]	["specs/billing/ubiquitous-language.yml:172","specs/hearts/ubiquitous-language.yml:24","specs/journeys/ubiquitous-language.yml:147"]	3	UNVERIFIED
+castling	2	["chess-board","chess"]	["specs/chess-board/ubiquitous-language.yml:105","specs/chess/ubiquitous-language.yml:562"]	1	UNVERIFIED
+cell	3	["battleship","light-cycles","numberlink"]	["specs/battleship/ubiquitous-language.yml:29","specs/light-cycles/ubiquitous-language.yml:47","specs/numberlink/ubiquitous-language.yml:26"]	3	UNVERIFIED
+check	2	["chess-board","chess"]	["specs/chess-board/ubiquitous-language.yml:94","specs/chess/ubiquitous-language.yml:554"]	1	UNVERIFIED
+checkmate	2	["chess-board","chess"]	["specs/chess-board/ubiquitous-language.yml:96","specs/chess/ubiquitous-language.yml:556"]	1	UNVERIFIED
+complete	2	["numberlink","sokoban"]	["specs/numberlink/ubiquitous-language.yml:65","specs/sokoban/ubiquitous-language.yml:137"]	2	UNVERIFIED
+connect a sign-in method	2	["auth","profile"]	["specs/auth/ubiquitous-language.yml:181","specs/profile/ubiquitous-language.yml:205"]	2	UNVERIFIED
+control	2	["runtime","synthetic-population"]	["specs/runtime/ubiquitous-language.yml:178","specs/synthetic-population/ubiquitous-language.yml:127"]	2	UNVERIFIED
+countdown	2	["light-cycles","pong"]	["specs/light-cycles/ubiquitous-language.yml:168","specs/pong/ubiquitous-language.yml:47"]	2	UNVERIFIED
+crash	2	["light-cycles","sync-engine"]	["specs/light-cycles/ubiquitous-language.yml:149","specs/sync-engine/ubiquitous-language.yml:120"]	2	UNVERIFIED
+current position	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:819","specs/games/ubiquitous-language.yml:847"]	2	UNVERIFIED
+daily puzzle limit	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:525","specs/games/ubiquitous-language.yml:1438"]	2	UNVERIFIED
+description	2	["feedback","puzzles"]	["specs/feedback/ubiquitous-language.yml:31","specs/puzzles/ubiquitous-language.yml:46"]	2	UNVERIFIED
+details	2	["matchmaking","sokoban"]	["specs/matchmaking/ubiquitous-language.yml:40","specs/sokoban/ubiquitous-language.yml:212"]	2	UNVERIFIED
+direction	2	["light-cycles","sokoban"]	["specs/light-cycles/ubiquitous-language.yml:105","specs/sokoban/ubiquitous-language.yml:89"]	2	UNVERIFIED
+draft	3	["feedback","profile","puzzles"]	["specs/feedback/ubiquitous-language.yml:38","specs/profile/ubiquitous-language.yml:341","specs/puzzles/ubiquitous-language.yml:34"]	3	UNVERIFIED
+draw	2	["connect-four","games"]	["specs/connect-four/ubiquitous-language.yml:25","specs/games/ubiquitous-language.yml:458"]	2	UNVERIFIED
+draw offer	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:983","specs/games/ubiquitous-language.yml:517"]	2	UNVERIFIED
+drop	2	["connect-four","feedback"]	["specs/connect-four/ubiquitous-language.yml:13","specs/feedback/ubiquitous-language.yml:80"]	2	UNVERIFIED
+earlier position	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:801","specs/games/ubiquitous-language.yml:830"]	2	UNVERIFIED
+edition	3	["developer-tools","puzzles","runtime"]	["specs/developer-tools/ubiquitous-language.yml:91","specs/puzzles/ubiquitous-language.yml:78","specs/runtime/ubiquitous-language.yml:351"]	3	UNVERIFIED
+en passant	2	["chess-board","chess"]	["specs/chess-board/ubiquitous-language.yml:108","specs/chess/ubiquitous-language.yml:565"]	1	UNVERIFIED
+end	5	["connect-four","games","light-cycles","numberlink","word-tiles"]	["specs/connect-four/ubiquitous-language.yml:47","specs/games/ubiquitous-language.yml:429","specs/light-cycles/ubiquitous-language.yml:181","specs/numberlink/ubiquitous-language.yml:52","specs/word-tiles/ubiquitous-language.yml:136"]	5	UNVERIFIED
+everyone	2	["light-cycles","room"]	["specs/light-cycles/ubiquitous-language.yml:289","specs/room/ubiquitous-language.yml:23"]	2	UNVERIFIED
+failed attempt	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:377","specs/games/ubiquitous-language.yml:1276"]	1	UNVERIFIED
+feed settings	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:218","specs/games/ubiquitous-language.yml:1083"]	2	UNVERIFIED
+feed target	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:243","specs/games/ubiquitous-language.yml:1102"]	2	UNVERIFIED
+finished	2	["games","light-cycles"]	["specs/games/ubiquitous-language.yml:421","specs/light-cycles/ubiquitous-language.yml:240"]	2	UNVERIFIED
+first result	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:1089","specs/games/ubiquitous-language.yml:1394"]	1	UNVERIFIED
+friend request	2	["friends","runtime"]	["specs/friends/ubiquitous-language.yml:70","specs/runtime/ubiquitous-language.yml:154"]	2	UNVERIFIED
+game	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:76","specs/games/ubiquitous-language.yml:18"]	2	UNVERIFIED
+game choice	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:100","specs/games/ubiquitous-language.yml:867"]	2	UNVERIFIED
+game log	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:505","specs/games/ubiquitous-language.yml:1386"]	2	UNVERIFIED
+game record	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:832","specs/games/ubiquitous-language.yml:856"]	2	UNVERIFIED
+game session	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:864","specs/games/ubiquitous-language.yml:41"]	2	UNVERIFIED
+goal	2	["quoridor","sokoban"]	["specs/quoridor/ubiquitous-language.yml:98","specs/sokoban/ubiquitous-language.yml:75"]	2	UNVERIFIED
+half credit	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:346","specs/games/ubiquitous-language.yml:1378"]	1	UNVERIFIED
+hand	2	["hearts","journeys"]	["specs/hearts/ubiquitous-language.yml:65","specs/journeys/ubiquitous-language.yml:151"]	2	UNVERIFIED
+haptic	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:415","specs/games/ubiquitous-language.yml:1314"]	1	UNVERIFIED
+hint	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:340","specs/games/ubiquitous-language.yml:1240"]	2	UNVERIFIED
+history filter	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:226","specs/games/ubiquitous-language.yml:1093"]	1	UNVERIFIED
+illegal move	2	["chess-board","chess"]	["specs/chess-board/ubiquitous-language.yml:87","specs/chess/ubiquitous-language.yml:552"]	1	UNVERIFIED
+invitation	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:901","specs/games/ubiquitous-language.yml:333"]	2	UNVERIFIED
+join	3	["numberlink","spaces","word-tiles"]	["specs/numberlink/ubiquitous-language.yml:49","specs/spaces/ubiquitous-language.yml:61","specs/word-tiles/ubiquitous-language.yml:95"]	3	UNVERIFIED
+leave the puzzle	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:134","specs/games/ubiquitous-language.yml:952"]	2	UNVERIFIED
+line	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:292","specs/games/ubiquitous-language.yml:1180"]	2	UNVERIFIED
+lose the connection	2	["light-cycles","profile"]	["specs/light-cycles/ubiquitous-language.yml:271","specs/profile/ubiquitous-language.yml:368"]	2	UNVERIFIED
+low-quality puzzle	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:189","specs/games/ubiquitous-language.yml:1136"]	1	UNVERIFIED
+mode	2	["light-cycles","quoridor"]	["specs/light-cycles/ubiquitous-language.yml:33","specs/quoridor/ubiquitous-language.yml:29"]	2	UNVERIFIED
+move	6	["chess-board","chess","games","room","sokoban","synthetic-population"]	["specs/chess-board/ubiquitous-language.yml:35","specs/chess/ubiquitous-language.yml:541","specs/games/ubiquitous-language.yml:380","specs/room/ubiquitous-language.yml:157","specs/sokoban/ubiquitous-language.yml:114","specs/synthetic-population/ubiquitous-language.yml:167"]	6	UNVERIFIED
+move on	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:391","specs/games/ubiquitous-language.yml:1292"]	1	UNVERIFIED
+no longer allowed	2	["profile","spaces"]	["specs/profile/ubiquitous-language.yml:297","specs/spaces/ubiquitous-language.yml:274"]	2	UNVERIFIED
+not allowed	2	["profile","spaces"]	["specs/profile/ubiquitous-language.yml:287","specs/spaces/ubiquitous-language.yml:267"]	2	UNVERIFIED
+notice	2	["friends","sync-engine"]	["specs/friends/ubiquitous-language.yml:180","specs/sync-engine/ubiquitous-language.yml:158"]	2	UNVERIFIED
+opponent	3	["chess","games","room"]	["specs/chess/ubiquitous-language.yml:302","specs/games/ubiquitous-language.yml:593","specs/room/ubiquitous-language.yml:165"]	3	UNVERIFIED
+outside account	2	["auth","profile"]	["specs/auth/ubiquitous-language.yml:46","specs/profile/ubiquitous-language.yml:177"]	2	UNVERIFIED
+over	4	["battleship","games","hearts","word-tiles"]	["specs/battleship/ubiquitous-language.yml:153","specs/games/ubiquitous-language.yml:442","specs/hearts/ubiquitous-language.yml:173","specs/word-tiles/ubiquitous-language.yml:141"]	4	UNVERIFIED
+pass	4	["hearts","journeys","quoridor","word-tiles"]	["specs/hearts/ubiquitous-language.yml:72","specs/journeys/ubiquitous-language.yml:156","specs/quoridor/ubiquitous-language.yml:88","specs/word-tiles/ubiquitous-language.yml:107"]	4	UNVERIFIED
+path	2	["numberlink","quoridor"]	["specs/numberlink/ubiquitous-language.yml:41","specs/quoridor/ubiquitous-language.yml:108"]	2	UNVERIFIED
+pawn	2	["chess-board","quoridor"]	["specs/chess-board/ubiquitous-language.yml:28","specs/quoridor/ubiquitous-language.yml:46"]	2	UNVERIFIED
+piece	3	["chess-board","chess","sokoban"]	["specs/chess-board/ubiquitous-language.yml:16","specs/chess/ubiquitous-language.yml:547","specs/sokoban/ubiquitous-language.yml:110"]	3	UNVERIFIED
+place	2	["battleship","sokoban"]	["specs/battleship/ubiquitous-language.yml:74","specs/sokoban/ubiquitous-language.yml:183"]	2	UNVERIFIED
+play puzzles	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:120","specs/games/ubiquitous-language.yml:937"]	2	UNVERIFIED
+player	5	["battleship","games","hearts","quoridor","word-tiles"]	["specs/battleship/ubiquitous-language.yml:16","specs/games/ubiquitous-language.yml:376","specs/hearts/ubiquitous-language.yml:17","specs/quoridor/ubiquitous-language.yml:41","specs/word-tiles/ubiquitous-language.yml:122"]	5	UNVERIFIED
+popularity	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:196","specs/games/ubiquitous-language.yml:1131"]	1	UNVERIFIED
+position	2	["chess-board","sokoban"]	["specs/chess-board/ubiquitous-language.yml:13","specs/sokoban/ubiquitous-language.yml:130"]	2	UNVERIFIED
+preview	3	["chess-board","quoridor","sokoban"]	["specs/chess-board/ubiquitous-language.yml:132","specs/quoridor/ubiquitous-language.yml:126","specs/sokoban/ubiquitous-language.yml:208"]	3	UNVERIFIED
+progress	4	["developer-tools","games","profile","runtime"]	["specs/developer-tools/ubiquitous-language.yml:95","specs/games/ubiquitous-language.yml:1641","specs/profile/ubiquitous-language.yml:427","specs/runtime/ubiquitous-language.yml:355"]	4	UNVERIFIED
+promotion	2	["chess-board","chess"]	["specs/chess-board/ubiquitous-language.yml:62","specs/chess/ubiquitous-language.yml:567"]	2	UNVERIFIED
+prompt	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:308","specs/games/ubiquitous-language.yml:1195"]	2	UNVERIFIED
+provisional	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:475","specs/games/ubiquitous-language.yml:1372"]	2	UNVERIFIED
+puzzle	4	["chess","games","numberlink","puzzles"]	["specs/chess/ubiquitous-language.yml:143","specs/games/ubiquitous-language.yml:914","specs/numberlink/ubiquitous-language.yml:15","specs/puzzles/ubiquitous-language.yml:22"]	4	UNVERIFIED
+puzzle clock	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:409","specs/games/ubiquitous-language.yml:1309"]	1	UNVERIFIED
+puzzle feed	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:207","specs/games/ubiquitous-language.yml:1071"]	2	UNVERIFIED
+puzzle is over	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:383","specs/games/ubiquitous-language.yml:1287"]	2	UNVERIFIED
+puzzle pool	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:158","specs/games/ubiquitous-language.yml:959"]	2	UNVERIFIED
+puzzle rating	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:442","specs/games/ubiquitous-language.yml:1326"]	2	UNVERIFIED
+puzzle start	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:534","specs/games/ubiquitous-language.yml:1450"]	1	UNVERIFIED
+puzzle state	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:286","specs/games/ubiquitous-language.yml:1174"]	1	UNVERIFIED
+puzzle theme	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:235","specs/games/ubiquitous-language.yml:1150"]	2	UNVERIFIED
+puzzle's own rating	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:151","specs/games/ubiquitous-language.yml:1143"]	1	UNVERIFIED
+rated attempt	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:488","specs/games/ubiquitous-language.yml:1347"]	1	UNVERIFIED
+rating	2	["games","matchmaking"]	["specs/games/ubiquitous-language.yml:712","specs/matchmaking/ubiquitous-language.yml:45"]	2	UNVERIFIED
+rating ceiling	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:470","specs/games/ubiquitous-language.yml:1366"]	2	UNVERIFIED
+rating change	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:456","specs/games/ubiquitous-language.yml:1338"]	2	UNVERIFIED
+rating floor	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:465","specs/games/ubiquitous-language.yml:1361"]	2	UNVERIFIED
+rating offset	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:256","specs/games/ubiquitous-language.yml:1116"]	2	UNVERIFIED
+rating window	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:262","specs/games/ubiquitous-language.yml:1123"]	1	UNVERIFIED
+recovery	2	["db-indexes","synthetic-population"]	["specs/db-indexes/ubiquitous-language.yml:57","specs/synthetic-population/ubiquitous-language.yml:59"]	2	UNVERIFIED
+redo	2	["puzzles","sokoban"]	["specs/puzzles/ubiquitous-language.yml:129","specs/sokoban/ubiquitous-language.yml:152"]	2	UNVERIFIED
+reduced motion	5	["battleship","chess-board","chess","connect-four","quoridor"]	["specs/battleship/ubiquitous-language.yml:167","specs/chess-board/ubiquitous-language.yml:57","specs/chess/ubiquitous-language.yml:1082","specs/connect-four/ubiquitous-language.yml:43","specs/quoridor/ubiquitous-language.yml:132"]	4	UNVERIFIED
+rematch	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:993","specs/games/ubiquitous-language.yml:556"]	2	UNVERIFIED
+remove a sign-in method	2	["auth","profile"]	["specs/auth/ubiquitous-language.yml:191","specs/profile/ubiquitous-language.yml:214"]	2	UNVERIFIED
+repetition	2	["chess","db-indexes"]	["specs/chess/ubiquitous-language.yml:1025","specs/db-indexes/ubiquitous-language.yml:60"]	2	UNVERIFIED
+restart	3	["puzzles","sokoban","synthetic-population"]	["specs/puzzles/ubiquitous-language.yml:132","specs/sokoban/ubiquitous-language.yml:158","specs/synthetic-population/ubiquitous-language.yml:43"]	3	UNVERIFIED
+resume	2	["puzzles","synthetic-population"]	["specs/puzzles/ubiquitous-language.yml:122","specs/synthetic-population/ubiquitous-language.yml:37"]	2	UNVERIFIED
+retired puzzle	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:201","specs/games/ubiquitous-language.yml:1400"]	2	UNVERIFIED
+retry the puzzle	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:351","specs/games/ubiquitous-language.yml:1249"]	2	UNVERIFIED
+review	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:512","specs/games/ubiquitous-language.yml:892"]	2	UNVERIFIED
+run out of time	3	["chess","games","room"]	["specs/chess/ubiquitous-language.yml:713","specs/games/ubiquitous-language.yml:653","specs/room/ubiquitous-language.yml:170"]	3	UNVERIFIED
+score	4	["hearts","light-cycles","pong","word-tiles"]	["specs/hearts/ubiquitous-language.yml:158","specs/light-cycles/ubiquitous-language.yml:201","specs/pong/ubiquitous-language.yml:38","specs/word-tiles/ubiquitous-language.yml:98"]	4	UNVERIFIED
+seconds pass	5	["games","light-cycles","matchmaking","pong","room"]	["specs/games/ubiquitous-language.yml:663","specs/light-cycles/ubiquitous-language.yml:367","specs/matchmaking/ubiquitous-language.yml:66","specs/pong/ubiquitous-language.yml:102","specs/room/ubiquitous-language.yml:146"]	5	UNVERIFIED
+settle	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:481","specs/games/ubiquitous-language.yml:726"]	2	UNVERIFIED
+setup move	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:297","specs/games/ubiquitous-language.yml:1190"]	2	UNVERIFIED
+show the solution	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:358","specs/games/ubiquitous-language.yml:1257"]	1	UNVERIFIED
+side	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:876","specs/games/ubiquitous-language.yml:347"]	2	UNVERIFIED
+sign out everywhere	2	["auth","profile"]	["specs/auth/ubiquitous-language.yml:202","specs/profile/ubiquitous-language.yml:136"]	2	UNVERIFIED
+skip	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:371","specs/games/ubiquitous-language.yml:1270"]	1	UNVERIFIED
+solution	3	["chess","games","numberlink"]	["specs/chess/ubiquitous-language.yml:315","specs/games/ubiquitous-language.yml:1202","specs/numberlink/ubiquitous-language.yml:73"]	3	UNVERIFIED
+solution move	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:321","specs/games/ubiquitous-language.yml:1223"]	1	UNVERIFIED
+solve	3	["chess","games","word-tiles"]	["specs/chess/ubiquitous-language.yml:325","specs/games/ubiquitous-language.yml:1226","specs/word-tiles/ubiquitous-language.yml:157"]	3	UNVERIFIED
+solver	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:272","specs/games/ubiquitous-language.yml:1158"]	1	UNVERIFIED
+space view	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:92","specs/games/ubiquitous-language.yml:872"]	2	UNVERIFIED
+square	4	["chess-board","quoridor","sokoban","word-tiles"]	["specs/chess-board/ubiquitous-language.yml:30","specs/quoridor/ubiquitous-language.yml:38","specs/sokoban/ubiquitous-language.yml:58","specs/word-tiles/ubiquitous-language.yml:42"]	4	UNVERIFIED
+stalemate	2	["chess-board","chess"]	["specs/chess-board/ubiquitous-language.yml:99","specs/chess/ubiquitous-language.yml:1032"]	2	UNVERIFIED
+start	2	["battleship","word-tiles"]	["specs/battleship/ubiquitous-language.yml:105","specs/word-tiles/ubiquitous-language.yml:30"]	2	UNVERIFIED
+suggestion	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:434","specs/games/ubiquitous-language.yml:1320"]	2	UNVERIFIED
+take a side	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:915","specs/games/ubiquitous-language.yml:305"]	2	UNVERIFIED
+target score	2	["light-cycles","pong"]	["specs/light-cycles/ubiquitous-language.yml:207","specs/pong/ubiquitous-language.yml:43"]	2	UNVERIFIED
+title	2	["puzzles","sync-engine"]	["specs/puzzles/ubiquitous-language.yml:43","specs/sync-engine/ubiquitous-language.yml:21"]	2	UNVERIFIED
+to move	2	["chess-board","chess"]	["specs/chess-board/ubiquitous-language.yml:85","specs/chess/ubiquitous-language.yml:550"]	1	UNVERIFIED
+trail	2	["light-cycles","runtime"]	["specs/light-cycles/ubiquitous-language.yml:97","specs/runtime/ubiquitous-language.yml:293"]	2	UNVERIFIED
+trick	2	["hearts","journeys"]	["specs/hearts/ubiquitous-language.yml:100","specs/journeys/ubiquitous-language.yml:161"]	2	UNVERIFIED
+turn	7	["battleship","connect-four","games","hearts","light-cycles","quoridor","word-tiles"]	["specs/battleship/ubiquitous-language.yml:112","specs/connect-four/ubiquitous-language.yml:16","specs/games/ubiquitous-language.yml:404","specs/hearts/ubiquitous-language.yml:166","specs/light-cycles/ubiquitous-language.yml:135","specs/quoridor/ubiquitous-language.yml:52","specs/word-tiles/ubiquitous-language.yml:116"]	7	UNVERIFIED
+undo	2	["puzzles","sokoban"]	["specs/puzzles/ubiquitous-language.yml:126","specs/sokoban/ubiquitous-language.yml:145"]	2	UNVERIFIED
+victory	6	["battleship","connect-four","games","light-cycles","pong","quoridor"]	["specs/battleship/ubiquitous-language.yml:147","specs/connect-four/ubiquitous-language.yml:22","specs/games/ubiquitous-language.yml:449","specs/light-cycles/ubiquitous-language.yml:220","specs/pong/ubiquitous-language.yml:61","specs/quoridor/ubiquitous-language.yml:114"]	6	UNVERIFIED
+wall	2	["quoridor","sokoban"]	["specs/quoridor/ubiquitous-language.yml:71","specs/sokoban/ubiquitous-language.yml:65"]	2	UNVERIFIED
+watcher	4	["chess","games","hearts","light-cycles"]	["specs/chess/ubiquitous-language.yml:422","specs/games/ubiquitous-language.yml:1472","specs/hearts/ubiquitous-language.yml:186","specs/light-cycles/ubiquitous-language.yml:294"]	4	UNVERIFIED
+wrong move	2	["chess","games"]	["specs/chess/ubiquitous-language.yml:332","specs/games/ubiquitous-language.yml:1232"]	2	UNVERIFIED

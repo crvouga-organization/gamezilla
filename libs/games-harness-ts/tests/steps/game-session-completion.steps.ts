@@ -18,12 +18,10 @@ import { gameOf, hostOf, setupGameSession, turnGameOf } from './game-world';
 import { onlyWatches } from './matched-game-watchers.steps';
 import { boardTakesNoMove, playsPuzzles } from './puzzle-world';
 
-Given(
-  '{actor} and {actor} have a game session after their first moves',
-  async (w) =>
-    setupGameSession(w, {
-      moves: turnGameOf(w).fixtures.firstSideVictory.slice(0, 2),
-    })
+Given('Alice and Bob have a game session after their first moves', async (w) =>
+  setupGameSession(w, {
+    moves: turnGameOf(w).fixtures.firstSideVictory.slice(0, 2),
+  })
 );
 Given(
   '{actor} has left the space after claiming the {gameSide}',

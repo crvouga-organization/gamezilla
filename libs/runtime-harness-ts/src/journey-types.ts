@@ -63,6 +63,7 @@ export type JourneyHost = {
   now(): Promise<number>;
   elapse(milliseconds: number): Promise<void>;
   readonly browser: JourneyBrowser | null;
+  readonly providerNavigation?: JourneyBrowser | undefined;
   readonly showsPuzzleAnswers: boolean;
   open(access: JourneyAccess): Promise<void>;
   openAndChooseSettings(): Promise<OpeningResult>;
@@ -72,6 +73,8 @@ export type JourneyHost = {
   act(name: string, gestures: JourneyGestures): Promise<void>;
   actAsGuest(name: string, gestures: JourneyGestures): Promise<void>;
   spaceLink(): Promise<string>;
+  copiedSpaceLink(): Promise<string>;
+  guestMember(): Promise<string>;
   openLink(link: string): Promise<void>;
   openGuest(link: string): Promise<void>;
   offline(): Promise<void>;

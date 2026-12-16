@@ -71,6 +71,10 @@ export type GameSetups = Readonly<
   Record<'white' | 'black', string> & Partial<Record<'red' | 'blue', string>>
 >;
 export type PrivateSetupRules = {
+  readonly rejection?: (
+    position: string,
+    proposal: string
+  ) => string | undefined;
   readonly accept: (setup: string) => string | null;
   readonly random: (random: () => number) => string;
   readonly resolve: (
@@ -127,6 +131,7 @@ export function pendingCommitments(
   );
 }
 export type GamePositionRules = {
+  readonly turnRejection?: (turn: GameSide, player: GameSide | null) => string;
   readonly id: string;
   readonly family?: string;
   readonly sides?: readonly GameSide[];

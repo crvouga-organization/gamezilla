@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { frameEvidence } from '@libs/pong-harness-ts/pong-frame-report';
+import {
+  frameEvidence,
+  responseSeconds,
+} from '@libs/pong-harness-ts/pong-frame-report';
 import {
   establishPongLocalStage,
   holdPaddleUnlessFinished,
@@ -104,4 +107,12 @@ test('court timing counts both prediction lead and a stalled display', () => {
     responses: [],
   });
   expect(evidence.courtAgeMs.map((point) => point.value)).toEqual([50, 0, 150]);
+});
+
+test('the first 60 Hz refresh meets the paddle limit and the second misses it', () => {
+  const frame = 1000000;
+  expect(responseSeconds(frame, frame + 1, 60)).toBe(1 / 60);
+  expect(responseSeconds(frame, frame + 2, 60)).toBeGreaterThan(1 / 60);
+  expect(responseSeconds(frame, frame + 1, 50)).toBeGreaterThan(1 / 60);
+  expect(() => responseSeconds(frame, frame, 60)).toThrow();
 });

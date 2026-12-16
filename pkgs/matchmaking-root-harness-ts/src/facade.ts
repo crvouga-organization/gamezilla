@@ -28,7 +28,9 @@ import type { MmReplicaBoot } from './node-kinds';
 export type MatchmakingLastResults = {
   tick: TickResult | null;
   tickAll: readonly TickResult[] | null;
+  leavePerson: string | null;
   leave: LeaveResult | null;
+  updatePerson: string | null;
   update: UpdateFormulasResult | null;
   http: { readonly status: number; readonly body: JsonValue } | null;
   wait: 'waiting' | 'alreadyWaiting' | 'unavailable' | null;
@@ -86,7 +88,9 @@ function emptyLastResults(): MatchmakingLastResults {
   return {
     tick: null,
     tickAll: null,
+    leavePerson: null,
     leave: null,
+    updatePerson: null,
     update: null,
     http: null,
     wait: null,

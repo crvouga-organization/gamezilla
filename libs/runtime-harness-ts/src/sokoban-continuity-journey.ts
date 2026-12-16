@@ -55,7 +55,10 @@ export async function playSokobanPartway(
     await leaveContentStage(device(ui));
   });
   await host.peerDevice.reopen();
-  return { pack, link, attemptId };
+  const kept = { pack, link, attemptId };
+  await reopenSokobanAttempt(host, kept);
+  await observeSokobanWhereStopped(host, kept);
+  return kept;
 }
 
 export async function continueSokobanOnOtherDevice(
@@ -63,8 +66,15 @@ export async function continueSokobanOnOtherDevice(
   kept: SokobanContinuity
 ): Promise<void> {
   await host.peerDevice.anotherSignedInDevice();
+  await reopenSokobanAttempt(host, kept);
+}
+
+async function reopenSokobanAttempt(
+  host: JourneyHost,
+  kept: SokobanContinuity
+): Promise<void> {
   await openContentSpace(guest(host), kept.link, 'sokoban', 'history');
-  await host.actAsGuest('openSokobanAttemptOnOtherDevice', (ui) =>
+  await host.actAsGuest('reopenSokobanAttempt', (ui) =>
     openJourneyAttempt(device(ui), kept.attemptId)
   );
 }
@@ -81,7 +91,7 @@ export async function observeSokobanWhereStopped(
         'data-attemptid'
       )) !== kept.attemptId
     )
-      throw new Error('The other device did not reopen the same attempt');
+      throw new Error('The device did not reopen the same attempt');
     await observeSokobanJourneyCounts(device(ui), 1, 1);
     const label = await ui.get('sokoban-board-tile-15').attribute('aria-label');
     if (label !== 'D3: floor, crate')

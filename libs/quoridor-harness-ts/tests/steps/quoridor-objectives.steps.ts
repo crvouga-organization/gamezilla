@@ -11,20 +11,20 @@ import {
 } from '@libs/quoridor-harness-ts/quoridor-playable';
 import { setupQuoridor, viewQuoridor } from './quoridor-world';
 
-Given('{actor} has chosen Classic Quoridor with two ready players', (w) =>
+Given('Alice has chosen Classic Quoridor with two ready players', (w) =>
   w.s.apply(establishQuoridor, { mode: 'classic', active: false })
 );
 Given(
-  '{actor} has chosen Four-Player King of the Hill with four ready players',
+  'Alice has chosen Four-Player King of the Hill with four ready players',
   (w) => w.s.apply(establishQuoridor, { mode: 'hill', active: false })
 );
 When('{actor} starts the Quoridor game session', (w, actor: string) =>
   w.s.apply(operateGameSession, actor, { operation: 'start' })
 );
-Given('{actor} has a Classic Quoridor game South has won', (w) =>
+Given('Alice has a Classic Quoridor game South has won', (w) =>
   setupQuoridor(w, { moves: QUORIDOR_PLAYABLE.fixtures.firstSideVictory })
 );
-Given('{actor} has a Four-Player King of the Hill game South has won', (w) =>
+Given('Alice has a Four-Player King of the Hill game South has won', (w) =>
   setupQuoridor(w, {
     mode: 'hill',
     moves: QUORIDOR_HILL_PLAYABLE.fixtures.firstSideVictory,
@@ -128,7 +128,5 @@ Then(
   async (w) => expect((await viewQuoridor(w)).wallStatus).toContain('crosses')
 );
 Then('{actor} is told she is not a Quoridor player', async (w, actor: string) =>
-  expect((await viewQuoridor(w, actor)).error).toBe(
-    'only the participant to move may play'
-  )
+  expect((await viewQuoridor(w, actor)).error).toBe('not a Quoridor player')
 );

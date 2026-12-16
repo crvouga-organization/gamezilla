@@ -141,21 +141,21 @@ Then('{actor} is told the matched game is not over yet', (w, actor: string) =>
   told(w, actor, 'CHESS_GAME_NOT_OVER')
 );
 Then(
-  '{actor} is told {actor} already has another unfinished matched game',
+  '{actor} is told Alice already has another unfinished matched game',
   (w, actor: string) => told(w, actor, 'CHESS_OPPONENT_PLAYING')
 );
 Then(
-  '{actor} is told {actor} is already seeking an opponent',
+  '{actor} is told Alice is already seeking an opponent',
   (w, actor: string) => told(w, actor, 'CHESS_OPPONENT_LOOKING')
 );
 Then(
-  '{actor} is told only {actor} may accept or decline his rematch offer',
+  '{actor} is told only Alice may accept or decline his rematch offer',
   (w, actor: string) => told(w, actor, 'CHESS_OWN_REMATCH_OFFER')
 );
 Then('{actor} is told the rematch offer has ended', (w, actor: string) =>
   told(w, actor, 'CHESS_REMATCH_ENDED')
 );
 Then(
-  '{actor} is told {actor} cannot start another matched game today',
+  '{actor} is told Alice cannot start another matched game today',
   (w, actor: string) => told(w, actor, 'CHESS_OPPONENT_NO_MATCHED_GAMES_LEFT')
 );

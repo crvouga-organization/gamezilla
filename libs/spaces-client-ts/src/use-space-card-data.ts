@@ -111,7 +111,10 @@ export function useSpaceCardData(
       ...capabilities,
       stopped,
       loading:
-        space.isLoading() || hostUsername.isLoading() || people.isLoading(),
+        space.isLoading() ||
+        hostUsername.isLoading() ||
+        (host() !== null && hostPerson() === null) ||
+        people.isLoading(),
     };
   });
 }

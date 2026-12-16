@@ -171,14 +171,12 @@ Given('live updates have stopped for a while and started again', async (w) => {
   await w.s.apply(brokerRestart);
 });
 
-Given(
-  'the next live update to {actor} will arrive garbled',
-  (w, _actor: string) =>
-    w.s.apply(pubsubFault, {
-      kind: 'corruptPubsubPayload',
-      variant: 'flipField',
-      topic: NOTES_ALL_TOPIC,
-    })
+Given('the next live update to Bob will arrive garbled', (w) =>
+  w.s.apply(pubsubFault, {
+    kind: 'corruptPubsubPayload',
+    variant: 'flipField',
+    topic: NOTES_ALL_TOPIC,
+  })
 );
 
 Then(

@@ -168,6 +168,7 @@ function createPrecisionCenter(
         fit();
         return undefined;
       }
+      if (element.clientWidth && element.clientHeight && root()) fit();
       const observer = new ResizeObserver(fit);
       observer.observe(element);
       return () => observer.disconnect();

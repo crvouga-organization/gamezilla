@@ -73,8 +73,8 @@ Then(
   }
 );
 Then(
-  "{actor} does not see {actor}'s invitation to play the {gameSide}",
-  async (w, person: string, _creator: string, side: GameSessionSide) => {
+  "{actor} does not see Alice's invitation to play the {gameSide}",
+  async (w, person: string, side: GameSessionSide) => {
     expect(
       await w.s.until((s) => gameSessionInvitationShown(s, person, side), {
         pred: (shown) => !shown,
