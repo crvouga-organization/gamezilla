@@ -1,0 +1,4 @@
+{
+  "summary": "A device whose durable local tables (the outbox deliveries, applied mutations and other queues that keep unsynced data) had lost a declared unique index could not open its local database: schema reconciliation rejected the missing index and the app showed the recovery screen on every launch, which reloading could not clear (iOS Chrome report: outbox_deliveries.event_id,consumer_id). Opening the local database now removes duplicate keys, keeping each key's most recently updated row, and restores the index in place without dropping the table.",
+  "regressionTest": "pkgs/sync-engine-harness-ts/tests/unindexed-durable-tables.test.ts"
+}

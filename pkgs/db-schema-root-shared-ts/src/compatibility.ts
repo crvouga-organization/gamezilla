@@ -404,7 +404,7 @@ export function classifyDelta(args: {
   return out;
 }
 
-function missingUniqueIndexes(
+export function missingUniqueIndexes(
   declared: ReadonlyDeclaredSchema,
   catalog: IntrospectedCatalog
 ): readonly IndexDef[] {
@@ -415,15 +415,6 @@ function missingUniqueIndexes(
       (ix) => ix.name === name && ix.invalid !== true
     );
   });
-}
-
-export function uniqueIndexDriftTables(
-  declared: ReadonlyDeclaredSchema,
-  catalog: IntrospectedCatalog
-): readonly string[] {
-  return [
-    ...new Set(missingUniqueIndexes(declared, catalog).map((def) => def[0])),
-  ];
 }
 
 export function uniqueIndexDrift(

@@ -1,6 +1,6 @@
 // @sql-vendor-ok
 
-import { uniqueIndexDriftTables } from '@pkgs/db-schema-root-shared-ts/compatibility';
+import { missingUniqueIndexes } from '@pkgs/db-schema-root-shared-ts/compatibility';
 import { asPhysicalIdent } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
 import { planClient } from '@pkgs/db-schema-root-shared-ts/plan-client';
 import type {
@@ -14,6 +14,7 @@ import {
 } from '@pkgs/db-schema-sqlite-shared-ts/catalog';
 import { installEmptySqliteSchemas } from '@pkgs/db-schema-sqlite-shared-ts/driver';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
+import { restoreSqliteUniqueIndexes } from '@pkgs/db-schema-sqlite-shared-ts/restore-unique-indexes';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
 import { outboxSchema } from '@pkgs/outbox-shared-ts/tables';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -113,12 +114,33 @@ function tablesMissingUniqueIndexesFromCatalog(
       new Set(Object.keys(declared.tables))
     );
     drifted.push(
-      ...uniqueIndexDriftTables(declared, slice).filter((name) =>
-        rebuildable.has(name)
+      ...new Set(
+        missingUniqueIndexes(declared, slice)
+          .map((def) => def[0])
+          .filter((name) => rebuildable.has(name))
       )
     );
   }
   return drifted;
+}
+
+async function restoreDurableUniqueIndexes(
+  db: SqlClient,
+  catalog: IntrospectedCatalog,
+  schema: LocalDomainSchema
+): Promise<void> {
+  const rebuildable = rebuildableTableNames(schema);
+  for (const declared of [
+    syncEngineLocalSchema._declared,
+    outboxSchema._declared,
+    schema.domainSchema._declared,
+  ]) {
+    const slice = sliceSqliteCatalog(
+      catalog,
+      new Set(Object.keys(declared.tables))
+    );
+    await restoreSqliteUniqueIndexes(db, declared, slice, rebuildable);
+  }
 }
 
 function schemaUpToDate(
@@ -266,6 +288,7 @@ export async function migrateLocalSchema(
       wiped,
       onPhase,
     });
+    await restoreDurableUniqueIndexes(db, catalog, schema);
     const cleanWarmBoot =
       !repair &&
       previous >= targetVersion &&
