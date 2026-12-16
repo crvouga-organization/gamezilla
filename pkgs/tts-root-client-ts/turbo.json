@@ -12,7 +12,7 @@
         "@pkgs/sounds-client-ts#src",
         "@pkgs/sounds-shared-ts#src",
         "@pkgs/tts-root-shared-ts#src",
-        "@pkgs/ui-root-client-ts#src"
+        "@pkgs/ui-shell-client-ts#src"
       ]
     }
   }
