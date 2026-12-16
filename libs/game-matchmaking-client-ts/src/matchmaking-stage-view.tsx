@@ -49,6 +49,7 @@ type PlayProps = MultiplayerPlaceFrame & {
    * back, as the game-session stage holds them, under the line that says why.
    */
   readonly offline?: boolean | undefined;
+  readonly over?: boolean | undefined;
 };
 
 export function multiplayerHasCommands(
@@ -83,14 +84,18 @@ export function MultiplayerCommandsControl(props: {
   );
 }
 
+const heldBack = (match: Pick<PlayProps, 'offline' | 'over'>): boolean =>
+  match.offline === true || match.over === true;
+
 function DrawAcceptAction(props: {
-  readonly match: Pick<PlayProps, 'game' | 'commands'>;
+  readonly match: Pick<PlayProps, 'game' | 'commands' | 'over'>;
 }): JSX.Element {
   return (
     <Show when={props.match.game.draw === 'answer'}>
       <GameCommand
         intent="accept-draw"
         run={props.match.commands.acceptDraw}
+        disabled={props.match.over === true}
         label={
           <Trans>
             Accept
@@ -104,13 +109,14 @@ function DrawAcceptAction(props: {
 }
 
 function DrawDeclineAction(props: {
-  readonly match: Pick<PlayProps, 'game' | 'commands'>;
+  readonly match: Pick<PlayProps, 'game' | 'commands' | 'over'>;
 }): JSX.Element {
   return (
     <Show when={props.match.game.draw === 'answer'}>
       <GameCommand
         intent="decline-draw"
         run={props.match.commands.declineDraw}
+        disabled={props.match.over === true}
         label={
           <Trans>
             Decline
@@ -170,7 +176,7 @@ function OfferDrawAction(props: {
             draw
           </Trans>
         }
-        disabled={props.match.offline === true}
+        disabled={heldBack(props.match)}
         dataSet={{
           testid: props.more
             ? 'multiplayer-offer-draw-now'
@@ -215,7 +221,7 @@ function QuickCommands(props: QuickProps): JSX.Element {
               </Show>
             }
             task={leave() === 'abort' ? 'cancel' : 'resign'}
-            disabled={props.match.offline === true}
+            disabled={heldBack(props.match)}
             run={() => props.match.commands.ask(leave())}
             dataSet={{
               testid: props.response.more

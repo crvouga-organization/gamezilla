@@ -1,29 +1,14 @@
-// @io-wall-ok network build storage
+// @io-wall-ok timers build
 
-import { hasAnyPriorLocalDatabase } from '@libs/app-root-client-ts/local-db-boot-marker';
-import {
-  showBrowserStartupFailure,
-  startBrowserApplication,
-  startupFailureReference,
-} from '@libs/app-root-client-ts/start-browser-application';
-import { wallOfflineNetworkController } from '@libs/app-root-client-ts/wall-offline-network';
-import {
-  createWallOfflineHttp,
-  evaluateOpeningStagesOnWall,
-  refreshStartupModulesOnWall,
-  wallCreateId,
-  warmLocalDatabase,
-  watchStartupStallOnWall,
-} from '@libs/app-root-client-ts/wall-startup';
-import { technicalKey } from '@libs/product-identity-shared-ts/technical-names';
-import { bugReportEndpoint } from '@pkgs/feedback-client-ts/sender';
-import { bootBrowserBugReports } from '@pkgs/feedback-client-ts/wall';
 import {
   describeLayoutShift,
   LAYOUT_STABILITY_GLOBAL,
   LayoutStabilityError,
 } from '@pkgs/layout-stability-shared-ts/layout-stability';
 import { installLayoutStabilityMonitor } from '@pkgs/layout-stability-shared-ts/layout-stability-monitor';
+import type { FreshLandingClick } from './boot';
+
+const IDLE_BOOT_DELAY_MS = 8_000;
 
 const layoutStability = installLayoutStabilityMonitor(
   window,
@@ -34,64 +19,87 @@ if (import.meta.env.DEV)
     reportError(new LayoutStabilityError([describeLayoutShift(shift)]))
   );
 
-if (hasAnyPriorLocalDatabase()) warmLocalDatabase();
-
-const STARTUP_RECOVERY_KEY = technicalKey('dev-startup-recovery', ':');
-const STARTUP_STALL_RELOAD_KEY = technicalKey('startup-stall-reload', ':');
-const offline = wallOfflineNetworkController();
-const startupHttp = createWallOfflineHttp(offline, {
-  fetch: (input, init) => globalThis.fetch(input, init),
-});
-
-function reloadWithCurrentModules(): void {
-  void refreshStartupModulesOnWall(document).then(() => location.reload());
+function readEarlyClicks(): FreshLandingClick[] {
+  const raw: unknown = Reflect.get(window, '__freshLandingClicks');
+  if (!Array.isArray(raw)) return [];
+  const clicks: FreshLandingClick[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'object' || item === null) continue;
+    const t = Reflect.get(item, 't');
+    const r = Reflect.get(item, 'r');
+    const l = Reflect.get(item, 'l');
+    clicks.push({
+      t: typeof t === 'string' ? t : null,
+      r: typeof r === 'string' ? r : null,
+      l: typeof l === 'string' ? l : '',
+    });
+  }
+  return clicks;
 }
 
-function startApplication(): Promise<void> {
-  return startBrowserApplication({
-    load: async () => {
-      await evaluateOpeningStagesOnWall(document);
-      await import('./main');
-    },
-    refreshAssets: () => refreshStartupModulesOnWall(document),
-    recoveryAttempted: () =>
-      sessionStorage.getItem(STARTUP_RECOVERY_KEY) === 'attempted',
-    markRecoveryAttempted: () =>
-      sessionStorage.setItem(STARTUP_RECOVERY_KEY, 'attempted'),
-    clearRecoveryAttempted: () =>
-      sessionStorage.removeItem(STARTUP_RECOVERY_KEY),
-    reload: () => location.reload(),
-    showFailure: (error) =>
-      showBrowserStartupFailure({
-        document,
-        reload: reloadWithCurrentModules,
-        development: import.meta.env.DEV,
-        reference: startupFailureReference(
-          import.meta.env.VITE_COMMIT_HASH ?? '',
-          wallCreateId
-        ),
-        ...(import.meta.env.DEV ? { error } : {}),
-      }),
-  });
+function captureClickTarget(event: Event): FreshLandingClick | null {
+  const target = event.target;
+  if (!(target instanceof Element)) return null;
+  const el = target.closest(
+    'button,a,[role="button"],[role="tab"],[role="menuitem"]'
+  );
+  if (el === null) return null;
+  return {
+    t: el.getAttribute('data-testid'),
+    r: el.getAttribute('role'),
+    l: (el.textContent ?? '').trim(),
+  };
 }
 
-watchStartupStallOnWall({
-  document,
-  reload: reloadWithCurrentModules,
-  autoReloadAttempted: () =>
-    sessionStorage.getItem(STARTUP_STALL_RELOAD_KEY) === 'attempted',
-  markAutoReloadAttempted: () =>
-    sessionStorage.setItem(STARTUP_STALL_RELOAD_KEY, 'attempted'),
-  clearAutoReloadAttempted: () =>
-    sessionStorage.removeItem(STARTUP_STALL_RELOAD_KEY),
-});
+function startWithFreshLanding(shell: HTMLElement): void {
+  let pendingClick: FreshLandingClick | null = readEarlyClicks().at(-1) ?? null;
+  let started = false;
+  let idleTimer: ReturnType<typeof setTimeout> | undefined;
+  const listeners = new AbortController();
 
-bootBrowserBugReports({
-  build: import.meta.env.VITE_COMMIT_HASH ?? 'unknown',
-  endpoint: import.meta.env.DEV
-    ? '/api/bug-reports'
-    : bugReportEndpoint(import.meta.env.VITE_API_URL || location.origin),
-  applicationErrorEvent: 'product-crash',
-  http: startupHttp,
-  startApplication,
-});
+  const launch = (): void => {
+    if (started) return;
+    started = true;
+    if (idleTimer !== undefined) clearTimeout(idleTimer);
+    listeners.abort();
+    void import('./boot').then((mod) => mod.bootProductApp(() => pendingClick));
+  };
+
+  const onClick = (event: Event): void => {
+    const captured = captureClickTarget(event);
+    if (captured !== null) pendingClick = captured;
+    launch();
+  };
+
+  const passive = { capture: true, passive: true, signal: listeners.signal };
+  shell.addEventListener('click', onClick, true);
+  window.addEventListener('pointerdown', launch, passive);
+  window.addEventListener('keydown', launch, passive);
+  window.addEventListener('popstate', launch, passive);
+  window.addEventListener('resize', launch, passive);
+
+  if (pendingClick !== null) {
+    launch();
+    return;
+  }
+
+  const armIdle = (): void => {
+    if (started) return;
+    idleTimer = setTimeout(launch, IDLE_BOOT_DELAY_MS);
+  };
+  if (document.readyState === 'complete') armIdle();
+  else
+    window.addEventListener('load', armIdle, {
+      once: true,
+      signal: listeners.signal,
+    });
+}
+
+const freshShell = document.querySelector<HTMLElement>(
+  '[data-fresh-landing-shell]'
+);
+if (freshShell !== null) {
+  startWithFreshLanding(freshShell);
+} else {
+  void import('./boot').then((mod) => mod.bootProductApp());
+}

@@ -13,25 +13,25 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { useOpening } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
-import { createSignal, onCleanup } from 'solid-js';
+import { onCleanup } from 'solid-js';
 
 const COMPANION_PRELOAD_IDLE_MS = 60_000;
 
-function usePostRevealIdle(): () => boolean {
+function usePostRevealIdle(): (start: () => void) => void {
   const env = useClientEnv();
   const opening = useOpening();
-  const [ready, setReady] = createSignal(false);
   let timer: unknown;
+  let disposed = false;
   onCleanup(() => {
+    disposed = true;
     if (timer !== undefined) env.timers.clearTimeout(timer);
   });
-  opening.afterReveal(() => {
-    timer = env.timers.setTimeout(
-      () => setReady(true),
-      COMPANION_PRELOAD_IDLE_MS
-    );
-  });
-  return ready;
+  return (start: () => void) => {
+    opening.afterReveal(() => {
+      if (disposed) return;
+      timer = env.timers.setTimeout(start, COMPANION_PRELOAD_IDLE_MS);
+    });
+  };
 }
 
 const dialogue = deferredModule(
@@ -73,10 +73,13 @@ export function AppServicesProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const env = useClientEnv();
-  const companionReady = usePostRevealIdle();
+  const afterRevealIdle = usePostRevealIdle();
   return (
     <ObjectStoreProvider value={env.objectStore}>
-      <TtsProvider apiUrl={env.serverUrl} preloadCompanion={companionReady}>
+      <TtsProvider
+        apiUrl={env.serverUrl}
+        preloadCompanionAfter={afterRevealIdle}
+      >
         <CompanionVoiceProvider
           createDialogue={preloadDialogue}
           value={createSpeak}

@@ -264,3 +264,27 @@ test('two-seat listeners retain their relative turn alongside frame instructions
     })
   );
 });
+
+test('winning adds no mark that would push the turn line sideways', () => {
+  const [game, setGame] = createSignal(MATCH);
+  const view = renderMatchFrame(
+    frameFixture(),
+    () => (
+      <MultiplayerStatus
+        game={game()}
+        viewer={VIEWER}
+        winnerName="Alice"
+        lowOnTime={null}
+      />
+    ),
+    PEOPLE
+  );
+  const pill = () => view.container.querySelector('[data-turn-pill]');
+  const playing = pill()?.getAttribute('data-tone');
+  setGame({ ...MATCH, outcome: 'white', reason: 'resignation' });
+  flush();
+  expect(view.getByTestId('multiplayer-announcement')).toHaveTextContent(
+    'You won the multiplayer game.'
+  );
+  expect(pill()?.getAttribute('data-tone')).toBe(playing ?? '');
+});

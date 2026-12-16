@@ -1,0 +1,4 @@
+{
+  "summary": "Product telemetry events were exported over HTTP from inside the serializable delivery transaction, which conflicted with concurrent saves and deliveries. Request drains never deliver them, so they waited for the once-a-minute cron, yet they counted as changes passed on to other people and read as held back. Fixed by exporting outside the transaction and marking telemetry deliveries as background work.",
+  "regressionTest": "libs/app-root-server-ts/tests/outbox-held-back-changes.test.ts"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "A recurring outbox slot is due from the start of its period, but only the once-a-minute cron picks it up, so scheduled sweeps counted as changes held back from people. Fixed by making every recurring consumer background work.",
+  "regressionTest": "libs/app-root-server-ts/tests/outbox-held-back-changes.test.ts"
+}

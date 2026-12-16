@@ -64,6 +64,7 @@ const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
     jobs: 'production-diagnostics',
   },
   'populate.yml': { name: 'Populate', jobs: 'populate' },
+  'prod-sql.yml': { name: 'Prod SQL', jobs: 'prod-sql' },
   'ci-watchdog.yml': { name: 'CI Watchdog', jobs: 'ci-watchdog' },
   'factory-scope.yml': { name: 'Factory Scope', jobs: 'factory-scope' },
   'ui-quality.yml': { name: 'UI Quality', jobs: 'ui-quality' },

@@ -138,7 +138,7 @@ export function BrowserOpening(props: {
   const root = untrack(() => props.root);
   const timers = untrack(() => props.timers);
   const shell = root.ownerDocument.querySelector<HTMLElement>(
-    '[data-startup-shell]'
+    '[data-startup-shell], [data-fresh-landing-shell]'
   );
   if (shell === null) return props.children;
   const { isOpen, quietActivity, reveal, afterReveal } = createShellReveal(

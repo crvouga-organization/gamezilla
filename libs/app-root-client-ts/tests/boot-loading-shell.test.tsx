@@ -262,3 +262,52 @@ test('Profile waits for its first query snapshot inside the tab deck', async () 
     dispose();
   }
 });
+
+test('BrowserOpening keeps the app hidden behind a prerendered fresh-landing shell until ready, then removes it atomically', () => {
+  const freshShell = document.createElement('div');
+  freshShell.dataset['freshLandingShell'] = 'compact';
+  const root = document.createElement('div');
+  document.body.append(freshShell, root);
+  const time = createHarnessClock();
+  const frames = { request: () => 0, cancel: () => {} };
+  const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
+  const [ready, setReady] = createSignal(false);
+  const revealed: boolean[] = [];
+  const view = render(
+    () => (
+      <ClockProvider clock={time.clock} timers={time.timers}>
+        <I18nProvider i18n={i18n}>
+          <TaskContext scope="content">
+            <BrowserOpening root={root} timers={time.timers} frames={frames}>
+              <AfterReveal
+                onReveal={() => revealed.push(freshShell.isConnected)}
+              />
+              <Show when={ready()} fallback={<BootLoadingShell />}>
+                <OpeningContent>
+                  <Observation>Spaces</Observation>
+                </OpeningContent>
+              </Show>
+            </BrowserOpening>
+          </TaskContext>
+        </I18nProvider>
+      </ClockProvider>
+    ),
+    { container: root }
+  );
+  try {
+    flush();
+    expect(freshShell.isConnected).toBe(true);
+    expect(revealed).toEqual([]);
+    setReady(true);
+    flush();
+    expect(freshShell.isConnected).toBe(true);
+    time.clock.advance(0);
+    flush();
+    expect(freshShell.isConnected).toBe(false);
+    expect(revealed).toEqual([false]);
+  } finally {
+    view.unmount();
+    freshShell.remove();
+    root.remove();
+  }
+});

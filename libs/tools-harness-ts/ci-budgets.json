@@ -195,6 +195,9 @@
       "workflows": [
         {
           "file": "production-diagnostics.yml"
+        },
+        {
+          "file": "prod-sql.yml"
         }
       ]
     },
