@@ -169,3 +169,7 @@
 .feedback:empty {
   display: none;
 }
+
+:global([data-reduced-motion="true"]) .piece {
+  transition: none;
+}

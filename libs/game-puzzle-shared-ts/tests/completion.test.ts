@@ -72,6 +72,7 @@ describe('derivePuzzleCompletion (§8 ledger)', () => {
       })
     ).toEqual({
       outcome: 'solved',
+      stars: 3,
       ratingBefore: 1500,
       ratingAfter: 1552,
       delta: 52,
@@ -139,6 +140,7 @@ describe('derivePuzzleCompletion repeats', () => {
     });
     expect(completion?.outcome).toBe('solved');
     expect(completion?.rated).toBe(false);
+    expect(completion?.stars).toBe(2);
     expect(completion?.delta).toBe(0);
     expect(completion?.ratingAfter).toBe(1441);
   });
@@ -159,4 +161,25 @@ describe('derivePuzzleCompletion repeats', () => {
       })
     ).toBeNull();
   });
+});
+
+test('a hint on a retry leaves one star without affecting the rating', () => {
+  const puzzleId = 'p1';
+  const interactions = [
+    row({ kind: 'started', puzzleId }),
+    row({ kind: 'used-hint', puzzleId }),
+    row({ kind: 'failed', puzzleId }),
+    row({ kind: 'started', puzzleId }),
+    row({ kind: 'used-hint', puzzleId }),
+    row({ kind: 'solved', puzzleId, at: '2026-01-01T00:00:03.000Z' }),
+  ];
+  expect(
+    derivePuzzleCompletion({
+      puzzleId,
+      interactions,
+      allInteractions: interactions,
+      ratingEvents: [],
+      profileRating: 1400,
+    })
+  ).toMatchObject({ rated: false, delta: 0, stars: 1 });
 });

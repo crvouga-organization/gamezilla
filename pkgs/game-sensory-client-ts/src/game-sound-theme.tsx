@@ -24,6 +24,7 @@ import {
 } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
 import { onCleanup } from 'solid-js';
+import { endingGap, withFinalImpact } from './ending-cues';
 import { createSuccessLadder } from './success-ladder';
 
 export function gameCueSoundFor(
@@ -257,12 +258,15 @@ function sequenceLeadDelayMs(first: GameCue): number {
     : 0;
 }
 
-function sequenceGapAfter(cue: GameCue): number {
-  return SEQUENCE_GAP_AFTER[cue] ?? DEFAULT_SEQUENCE_GAP_MS;
+function sequenceGapAfter(cue: GameCue, next: GameCue | undefined): number {
+  return (
+    endingGap(cue, next) ?? SEQUENCE_GAP_AFTER[cue] ?? DEFAULT_SEQUENCE_GAP_MS
+  );
 }
 
 function selectCueArc(
   cues: readonly GameCue[],
+  timers: Timers | undefined,
   theme?: SoundThemeId
 ): readonly GameCue[] {
   if (cues.length <= 1) return cues;
@@ -282,11 +286,11 @@ function selectCueArc(
       launch.push(cue);
     }
   }
+  const beats = withFinalImpact(seen, top, dramatic, timers);
   const keepLaunch =
     launch.length > 0 &&
-    (dramatic.length > 0 ||
-      top.some((cue) => LAUNCH_CONSEQUENCE_CUES.has(cue)));
-  return [...(keepLaunch ? launch : []), ...dramatic, ...top];
+    (beats.length > 0 || top.some((cue) => LAUNCH_CONSEQUENCE_CUES.has(cue)));
+  return [...(keepLaunch ? launch : []), ...beats, ...top];
 }
 
 export function createGameCuePort(args: {
@@ -418,9 +422,9 @@ function createCueSequencer(
       base.play(first);
       return;
     }
-    for (const each of chosen) {
+    for (const [index, each] of chosen.entries()) {
       scheduleBeat(each, offsetMs);
-      offsetMs += sequenceGapAfter(each);
+      offsetMs += sequenceGapAfter(each, chosen[index + 1]);
     }
   };
   return { dispatch, clear };
@@ -444,7 +448,7 @@ export function createArbitratedGameCuePort(args: {
       pending.push(cue);
       if (!start) return;
       queueMicrotask(() => {
-        const chosen = selectCueArc(pending, args.theme?.());
+        const chosen = selectCueArc(pending, args.timers, args.theme?.());
         pending = [];
         sequencer.dispatch(chosen);
       });

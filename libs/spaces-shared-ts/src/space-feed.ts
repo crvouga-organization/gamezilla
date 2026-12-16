@@ -195,12 +195,10 @@ export function createSpaceFeed(
     lastSeq = -1;
     items = [];
   };
+  const continuesLog = (entries: readonly LogEntry[]) =>
+    read === 0 || entries[read - 1]?.seq === lastSeq;
   return (entries) => {
-    if (
-      read > entries.length ||
-      (read > 0 && entries[read - 1]?.seq !== lastSeq)
-    )
-      reset();
+    if (!continuesLog(entries)) reset();
     if (read === entries.length) return items;
     const added: SpaceFeedItem[] = [];
     for (const entry of entries.slice(read)) {
@@ -219,7 +217,7 @@ export function createSpaceFeed(
       lastSeq = entry.seq;
     }
     read = entries.length;
-    items = [...items, ...added];
+    if (added.length > 0) items = [...items, ...added];
     return items;
   };
 }

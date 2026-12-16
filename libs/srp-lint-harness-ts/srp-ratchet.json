@@ -139,9 +139,6 @@
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1
   },
-  "libs/chess-rules-shared-ts": {
-    "SRP-PKG-COHESION": 1
-  },
   "libs/connect-four-harness-ts": {
     "SRP-MOD-EXPORTS": 1
   },

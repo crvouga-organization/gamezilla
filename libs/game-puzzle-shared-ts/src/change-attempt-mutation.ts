@@ -121,6 +121,7 @@ export const changePuzzleAttemptMutation = (
             game,
             definition,
             state,
+            hintsUsed: next.hintsUsed ?? 0,
           }),
       });
     },

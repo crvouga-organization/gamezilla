@@ -57,3 +57,33 @@ describe('chessBots', () => {
     expect(move).not.toBe('d2d6');
   });
 });
+
+test('hard finds a quiet move that forces mate against every reply', () => {
+  const position = '7k/8/5K2/8/8/8/8/Q7 w - - 0 1';
+  const move = chessBots.choose(position, 'hard', () => 0, null);
+  const attack = chessRules.play(position, move ?? '', '', []);
+  expect(attack?.winner).toBeNull();
+  if (!attack) throw new Error('Expected a legal attack');
+  const replies = chessRules.legal(attack.position);
+  expect(replies.length).toBeGreaterThan(0);
+  for (const reply of replies) {
+    const defense = chessRules.play(attack.position, reply, '', []);
+    if (!defense) throw new Error('Expected a legal reply');
+    const finish = chessBots.choose(defense.position, 'hard', () => 0, null);
+    expect(
+      chessRules.play(defense.position, finish ?? '', '', [])?.winner
+    ).toBe('white');
+  }
+});
+
+test('medium varies sound opening moves while hard stays reproducible', () => {
+  const position = chessRules.initial();
+  const options = (difficulty: 'medium' | 'hard') =>
+    new Set(
+      [0, 0.9].map((sample) =>
+        chessBots.choose(position, difficulty, () => sample, null)
+      )
+    );
+  expect(options('medium').size).toBe(2);
+  expect(options('hard').size).toBe(1);
+});
