@@ -8,6 +8,7 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 import styles from './game-result-dialog.module.css';
+import { useResultReveal } from './result-reveal';
 
 export type GameResultDialogState = {
   readonly open: Accessor<boolean>;
@@ -111,7 +112,7 @@ export function ShowResultButton(props: {
 
 export function useLessonResult(complete: Accessor<boolean>) {
   const hosted = useSurfaceStackOptional() !== null;
-  const available = () => hosted && complete();
+  const available = useResultReveal(() => hosted && complete());
   const state = createGameResultDialog(available);
   return { state, available };
 }
