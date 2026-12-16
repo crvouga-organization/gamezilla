@@ -1,7 +1,7 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import { serializeTraceContext } from '@pkgs/observability-root-shared-ts/correlation';
-import { observeSync } from '@pkgs/observability-root-shared-ts/span';
+import { observeSync, withSpan } from '@pkgs/observability-root-shared-ts/span';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
@@ -481,12 +481,11 @@ export function createMutationClient(
     async mutate<A>(m: Mutation<A>, args: A): Promise<MutateResult> {
       const call = captureMutateCall(env, connectivity, m, args);
       const previous = mutationTail;
-      const run = observeSync(
-        'local-write',
-        () => previous.then(() => applyMutation(options, call)),
-        undefined,
-        isNotStorageFull
-      );
+      const apply = () => previous.then(() => applyMutation(options, call));
+      const run =
+        m.startedByApp === true
+          ? withSpan('sync.work.automatic', apply)
+          : observeSync('local-write', apply, undefined, isNotStorageFull);
       mutationTail = run.then(
         () => undefined,
         () => undefined
