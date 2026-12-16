@@ -18,6 +18,7 @@ import {
 } from '@pkgs/device-shared-ts/network-state';
 import { readWebNetworkState } from '@pkgs/device-shared-ts/web-network-state';
 import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import { answerAppFileReads } from './wall-capacitor-app-files';
 import { createCapacitorStoreBilling } from './wall-capacitor-billing';
 import {
   capacitorNavigation,
@@ -91,6 +92,7 @@ async function createCapacitorDevice(
     throw new Error('A native runtime is required');
   }
   start(applySystemBars);
+  answerAppFileReads(window);
   const status = createControllableLifecycle();
   const network = createInMemoryNetworkStatePort(networkStateNone());
   let receivedNetwork = false;
