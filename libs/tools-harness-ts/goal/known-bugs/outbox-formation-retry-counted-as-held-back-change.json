@@ -1,0 +1,4 @@
+{
+  "summary": "A matchmaking retry tick was sent as a new opponent request, and only the once-a-minute cron picks it up, so each tick counted as a change held back from people. Fixed by giving the tick its own message, consumed as background work.",
+  "regressionTest": "libs/game-session-server-ts/tests/opponent-retry-delivery.test.ts"
+}

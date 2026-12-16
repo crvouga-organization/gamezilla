@@ -10,7 +10,8 @@ export async function printReleasePairingEvidence(connectionString: string) {
   try {
     const deliveries = await db.query(sql<Record<string, unknown>>`
       SELECT event_id, attempts, available_at, processed_at, last_error, created_at
-      FROM outbox_deliveries WHERE consumer_id = 'chess.form-opponent-match'
+      FROM outbox_deliveries
+      WHERE consumer_id IN ('chess.form-opponent-match', 'chess.retry-opponent-match')
       ORDER BY created_at DESC, id ASC LIMIT 50`);
     const searches = await db.query(sql<Record<string, unknown>>`
       SELECT owner_id, standing, search_id, match_id, time_control, updated_at, deleted_at
