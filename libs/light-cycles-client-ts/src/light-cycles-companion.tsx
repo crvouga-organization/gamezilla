@@ -65,7 +65,7 @@ function crashTip(
         topic: 'cycleSpace',
         mood: 'calm',
         message: escapePlan(state),
-        quiet: state.phase === 'running',
+        quiet: !(state.phase === 'countdown' && state.round === 1),
         opening: state.phase === 'countdown' && state.round === 1,
       };
   }

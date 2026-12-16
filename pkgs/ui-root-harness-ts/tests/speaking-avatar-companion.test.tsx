@@ -76,7 +76,7 @@ async function renderConversation(ready = () => true) {
   const [prompt, setPrompt] = createSignal<CompanionPrompt>({
     scope: 'bot',
     key: 'a',
-    query: { concept: 'board', topic: 'discCenter' },
+    query: { concept: 'board', topic: 'discBlock', urgent: true },
   });
   const { clock } = renderUi(() => (
     <CompanionVoiceProvider
@@ -107,7 +107,7 @@ async function renderConversation(ready = () => true) {
 test('the active avatar captions the actual clip through a fast reply and speaks only the newest follow-up', async () => {
   const { advance, said, setPrompt, setSpeaking } = await renderConversation();
   advance(300);
-  expect(said).toEqual([companionScript.discCenter[0]]);
+  expect(said).toEqual([companionScript.discBlock[0]]);
   expect(
     document.querySelectorAll(
       '[data-component="SpeakingAvatar"][data-speaking="true"]'
@@ -124,7 +124,7 @@ test('the active avatar captions the actual clip through a fast reply and speaks
   expect(document.querySelector('[data-speech-caption]')?.textContent).toBe(
     said[0]
   );
-  expect(document.querySelector('[data-speech-detail]')?.textContent).toBe('c');
+  expect(document.querySelector('[data-speech-detail]')).toBeNull();
   expect(said).toHaveLength(1);
   setSpeaking(false);
   advance(300);
@@ -189,7 +189,7 @@ test('a long quiet spell gets one nudge after two minutes, and leaving the table
 test('a line plays to its end through a change of screen, and only muting stops it', async () => {
   const { advance, said, setPrompt, setSpeaking } = await renderConversation();
   advance(300);
-  expect(said).toEqual([companionScript.discCenter[0]]);
+  expect(said).toEqual([companionScript.discBlock[0]]);
   const speaking = () =>
     document.querySelectorAll(
       '[data-component="SpeakingAvatar"][data-speaking="true"]'

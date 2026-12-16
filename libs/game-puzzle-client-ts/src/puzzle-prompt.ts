@@ -10,6 +10,7 @@ import {
   type PracticeVoice,
   practicePrompt,
   practiceVoice,
+  SETBACK,
 } from '@pkgs/game-companion-shared-ts/practice-voice';
 import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
@@ -123,6 +124,45 @@ function retrying(before: PuzzleMoment, now: PuzzleMoment) {
   return before.status === 'wrong' && now.status === 'solving';
 }
 
+function needsExactSpeech(now: PuzzleMoment, voice: PracticeVoice): boolean {
+  if (
+    voice.query.concept === SETBACK.puzzle.struggle ||
+    voice.query.concept === SETBACK.puzzle.stuck
+  ) {
+    return false;
+  }
+  if (now.hint === 'solution') return true;
+  if (now.status !== 'wrong') return false;
+  return now.topic === 'hanging piece' || now.topic === 'knight fork';
+}
+
+function buildPrompt(
+  before: PuzzleMoment | undefined,
+  now: PuzzleMoment,
+  misses: number,
+  eventId: () => number
+): CompanionPrompt | undefined {
+  const voice = puzzleVoice(before, now, misses);
+  if (!voice) return undefined;
+  return {
+    scope: 'puzzle',
+    key: `${now.id}:${eventId()}`,
+    ...(needsExactSpeech(now, voice) ? { exactOnly: true } : {}),
+    ...practicePrompt(voice),
+  };
+}
+
+function shouldClearPrompt(
+  before: PuzzleMoment | undefined,
+  now: PuzzleMoment
+): boolean {
+  return (
+    !playable(now) ||
+    now.id !== before?.id ||
+    (now.status !== before.status && !retrying(before, now))
+  );
+}
+
 export function usePuzzlePrompt(
   player: PuzzlePlayerChromeModel
 ): Accessor<CompanionPrompt | undefined> {
@@ -162,20 +202,9 @@ export function usePuzzlePrompt(
   createEffect(moment, (now, before) => {
     if (now.id !== before?.id) misses = 0;
     if (now.status === 'wrong' && before?.status !== 'wrong') misses++;
-    const voice = puzzleVoice(before, now, misses);
-    if (voice) {
-      setPrompt({
-        scope: 'puzzle',
-        key: `${now.id}:${++event}`,
-        ...practicePrompt(voice),
-      });
-    } else if (
-      !playable(now) ||
-      now.id !== before?.id ||
-      (now.status !== before.status && !retrying(before, now))
-    ) {
-      setPrompt(undefined);
-    }
+    const next = buildPrompt(before, now, misses, () => ++event);
+    if (next) setPrompt(next);
+    else if (shouldClearPrompt(before, now)) setPrompt(undefined);
   });
   return prompt;
 }

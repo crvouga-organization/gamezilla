@@ -205,6 +205,7 @@
     "./spacer": "./src/spacer/index.tsx",
     "./sparkline": "./src/sparkline/index.tsx",
     "./speaking-avatar": "./src/speaking-avatar/index.tsx",
+    "./speaking-avatar/speech-choreography": "./src/speaking-avatar/speech-choreography.ts",
     "./speech-bubble": "./src/speech-bubble/index.tsx",
     "./spinner": "./src/spinner/index.tsx",
     "./spinner-context": "./src/spinner-context/index.tsx",
