@@ -186,6 +186,19 @@ async function resolveIdentity(args: {
   });
 }
 
+function isFormPostCallbackRepeat(
+  c: Context,
+  provider: OauthProviderAdapter,
+  params: Record<string, string>
+): boolean {
+  return (
+    provider.callbackMethod === 'POST' &&
+    c.req.method === 'POST' &&
+    (params['code'] ?? '').length > 0 &&
+    (params['error'] ?? '').length === 0
+  );
+}
+
 export async function handleOauthCallback(
   c: Context,
   ctx: AuthAppCtx
@@ -200,13 +213,16 @@ export async function handleOauthCallback(
     return c.json({ error: 'invalid_state' }, 400);
   }
   if (oauthState.user_id !== null) {
-    return c.json({ error: 'invalid_state' }, 400);
+    return isFormPostCallbackRepeat(c, provider, params)
+      ? await resumeExchange(c, ctx, oauthState)
+      : c.json({ error: 'invalid_state' }, 400);
   }
   return await settleCallback({
     c,
     ctx,
     provider,
     oauthState,
+    state,
     params,
   });
 }
@@ -216,9 +232,10 @@ async function settleCallback(args: {
   readonly ctx: AuthAppCtx;
   readonly provider: OauthProviderAdapter;
   readonly oauthState: OauthStateRow;
+  readonly state: string;
   readonly params: Record<string, string>;
 }): Promise<Response> {
-  const { c, ctx, provider, oauthState, params } = args;
+  const { c, ctx, provider, oauthState, state, params } = args;
   const r = repo(ctx.deps);
   const code = params['code'] ?? '';
   const providerError = params['error'] ?? '';
@@ -231,7 +248,9 @@ async function settleCallback(args: {
     );
   }
   if (!(await r.claimOauthState(oauthState.id))) {
-    return c.json({ error: 'invalid_state' }, 400);
+    return isFormPostCallbackRepeat(c, provider, params)
+      ? await resumeOrReject(c, ctx, provider.id, state)
+      : c.json({ error: 'invalid_state' }, 400);
   }
   const outcome = await resolveIdentity({
     ctx,
@@ -272,4 +291,33 @@ async function finishCallback(
   return callbackRedirect(c, oauthState.callback_url, {
     [AUTH_CALLBACK_PARAM.code]: exchangeCode,
   });
+}
+
+async function resumeExchange(
+  c: Context,
+  ctx: AuthAppCtx,
+  oauthState: OauthStateRow
+): Promise<Response> {
+  const userId = oauthState.user_id;
+  if (userId === null) return c.json({ error: 'invalid_state' }, 400);
+  const exchangeCode = await repo(ctx.deps).attachExchangeCode({
+    stateId: oauthState.id,
+    userId,
+  });
+  return callbackRedirect(c, oauthState.callback_url, {
+    [AUTH_CALLBACK_PARAM.code]: exchangeCode,
+  });
+}
+
+async function resumeOrReject(
+  c: Context,
+  ctx: AuthAppCtx,
+  providerId: string,
+  state: string
+): Promise<Response> {
+  const again = await repo(ctx.deps).findOauthStateByState(state);
+  if (again === null || again.provider !== providerId) {
+    return c.json({ error: 'invalid_state' }, 400);
+  }
+  return await resumeExchange(c, ctx, again);
 }

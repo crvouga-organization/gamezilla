@@ -141,11 +141,14 @@ test('replaying OAuth callback with a completed state rejects instead of re-mint
   await repo.attachExchangeCode({ stateId: stored.id, userId });
   const app = handoffApp(db, clock, createId);
   try {
-    const replay = await app.request(
-      `http://127.0.0.1:53434/auth/callback/google?state=${encodeURIComponent(state)}`
-    );
-    expect(replay.status).toBe(400);
-    expect(await replay.json()).toEqual({ error: 'invalid_state' });
+    for (const url of [
+      `http://127.0.0.1:53434/auth/callback/google?state=${encodeURIComponent(state)}`,
+      `http://127.0.0.1:53434/auth/callback/google?state=${encodeURIComponent(state)}&code=replayed-code`,
+    ]) {
+      const replay = await app.request(url);
+      expect(replay.status).toBe(400);
+      expect(await replay.json()).toEqual({ error: 'invalid_state' });
+    }
   } finally {
     await db.disconnect();
   }
