@@ -260,7 +260,7 @@ function useMenuLaunch(navigation: VisitedGameScreen, game: () => string) {
     const entry = untrack(() =>
       visit.launch(game(), screen, target.settings ? 'configure' : 'quickPlay')
     );
-    return entry.phase === 'launching' ? target.action : undefined;
+    return entry.startImmediately ? target.action : undefined;
   };
   const takePuzzleStart = () =>
     takeStart(SHARED_GAME_SCREEN.puzzlesHome) === 'play';

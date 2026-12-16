@@ -14,7 +14,6 @@ import {
   type PlayEvent,
   type PlayOrigin,
   type PlayState,
-  playSpec,
   type Step,
   transition,
 } from './play-navigation';
@@ -32,10 +31,10 @@ function ExitDialog(props: {
   confirm: () => Promise<void>;
 }) {
   const { t } = useLingui();
-  const [action] = createSignal<ExitAction | undefined>((previous) =>
-    'action' in props.state ? props.state.action : previous
+  const [action] = createSignal<ExitAction | undefined>(
+    (previous) => props.state.context.action ?? previous
   );
-  const visible = () => playSpec[props.state.phase].tags.includes('dialog');
+  const visible = () => props.state.hasTag('dialog');
   const draw = () => {
     const current = props.board;
     return 'draw' in current && current.draw;
@@ -83,9 +82,7 @@ function useObservedBoard(board: Accessor<PlayBoard>) {
   return createMemo<PlayState>((previous) => {
     const entry = visit.entry();
     const start =
-      previous && 'origin' in previous && previous.origin === entry.origin
-        ? previous
-        : entry;
+      previous?.context.origin === entry.context.origin ? previous : entry;
     return transition(start, { type: 'sync', board: board() }).state;
   });
 }
@@ -93,20 +90,19 @@ function useObservedBoard(board: Accessor<PlayBoard>) {
 function useNavigationState(board: Accessor<PlayBoard>) {
   const [pending, setPending] = createSignal<Pending | null>(null);
   const observed = useObservedBoard(board);
-  const read = (): Step => {
+  const read = createMemo<Step>(() => {
     const command = pending();
     return command
       ? transition(command.state, { type: 'sync', board: board() })
       : { state: observed() };
-  };
+  });
   const state = () => read().state;
-  const view = () => playSpec[state().phase];
   let disposed = false;
   onCleanup(() => {
     disposed = true;
   });
   let returning = false;
-  useHoldGameScreen(() => !returning && view().tags.includes('locked'));
+  useHoldGameScreen(() => !returning && state().hasTag('locked'));
 
   const finish = (
     step: Extract<Step, { effect: 'return' }>,
@@ -115,8 +111,8 @@ function useNavigationState(board: Accessor<PlayBoard>) {
     setPending(null);
     returning = true;
     try {
-      if (step.id !== null) routes.done(step.state.phase, step.id);
-      else if (step.state.phase === 'menu') routes.menu();
+      if (step.id !== null) routes.done(step.destination, step.id);
+      else if (step.destination === 'menu') routes.menu();
     } finally {
       returning = false;
     }
@@ -146,7 +142,7 @@ function useNavigationState(board: Accessor<PlayBoard>) {
     const step = transition(current, { type, request: command.state });
     if (step.state !== current) setPending({ ...command, state: step.state });
   };
-  return { state, view, pending, setPending, finish, settle };
+  return { state, pending, setPending, finish, settle };
 }
 
 type NavigationState = ReturnType<typeof useNavigationState>;
@@ -208,14 +204,13 @@ function applyStep(
       }
       return;
     default:
-      nav.setPending(
-        playSpec[step.state.phase].tags.includes('dialog') ? command : null
-      );
+      nav.setPending(step.state.hasTag('dialog') ? command : null);
       return;
   }
 }
 
-export function usePlayTransitions(board: Accessor<PlayBoard>) {
+export function usePlayTransitions(source: Accessor<PlayBoard>) {
+  const board = createMemo(source);
   const nav = useNavigationState(board);
   const send = eventHandler(nav, board);
   const Dialog = () => (
@@ -229,7 +224,8 @@ export function usePlayTransitions(board: Accessor<PlayBoard>) {
     />
   );
   return {
-    playing: () => nav.view().tags.includes('play'),
+    origin: () => nav.state().context.origin,
+    playing: () => nav.state().hasTag('play'),
     back: (done: Return, menu: () => void) => {
       void send({ type: 'back' }, { done, menu })?.catch(() => undefined);
     },
@@ -257,6 +253,7 @@ export function usePlayNavigation(
     if (origin === 'menu') actions.menu();
   };
   return {
+    origin: flow.origin,
     playing: flow.playing,
     exiting: flow.exiting,
     Dialog: flow.Dialog,

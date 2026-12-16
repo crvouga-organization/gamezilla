@@ -4,15 +4,16 @@
   "context": { "origin": "setup", "id": null, "action": null },
   "on": {
     "board.setup": ".setup",
-    "board.searching": ".searching",
-    "board.watching": ".watching",
-    "board.locked": ".locked",
+    "board.searching": { "target": ".searching", "actions": "clearRound" },
+    "board.watching": { "target": ".watching", "actions": "clearRound" },
+    "board.locked": { "target": ".locked", "actions": "clearRound" },
     "board.playing": { "target": ".playing", "actions": "rememberRound" },
     "board.finished": { "target": ".finished", "actions": "rememberRound" }
   },
   "states": {
     "menu": {
       "tags": ["menu"],
+      "entry": "reset",
       "on": {
         "board.*": {},
         "quickPlay": { "target": "launching", "actions": "fromMenu" },
@@ -28,7 +29,7 @@
     },
     "setup": {
       "tags": ["setup"],
-      "entry": "fromSetup",
+      "entry": "reset",
       "on": { "back": { "target": "menu", "actions": "menu" } }
     },
     "searching": {

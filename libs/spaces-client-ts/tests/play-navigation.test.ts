@@ -43,7 +43,7 @@ for (const launch of ['quickPlay', 'configure'] as const) {
       expect(observe(accepted, playing).state).toBe(accepted);
       expect(observe(pending, finished).state).toBe(pending);
       const done = observe(accepted, finished);
-      expect(done.state.phase).toBe(origin);
+      expect(done.state.value).toBe(origin);
       expect(done.effect).toBe('return');
       expect(back(observe(live, finished).state)).toEqual(done.state);
       const puzzle = observe(entry, {
@@ -52,7 +52,7 @@ for (const launch of ['quickPlay', 'configure'] as const) {
         action: 'exit',
       }).state;
       expect(confirm(back(puzzle))).toEqual(done);
-      expect(back(done.state).phase).toBe('menu');
+      expect(back(done.state).value).toBe('menu');
     }
   );
 
@@ -63,14 +63,14 @@ for (const launch of ['quickPlay', 'configure'] as const) {
       const stopping = back(searching);
       expect(transition(searching, { type: 'stop' }).state).toEqual(stopping);
       expect(observe(stopping, setup).state).toBe(stopping);
-      expect(observe(accept(stopping), setup).state.phase).toBe(origin);
+      expect(observe(accept(stopping), setup).state.value).toBe(origin);
       for (const state of [stopping, accept(stopping)]) {
         const matched = observe(state, playing).state;
-        expect(matched.phase).toBe('playing');
+        expect(matched.value).toBe('playing');
         expect(
           transition(matched, { type: 'success', request: stopping }).state
         ).toBe(matched);
-        expect(back(matched).phase).toBe('confirming');
+        expect(back(matched).value).toBe('confirming');
       }
     }
   );
@@ -88,12 +88,24 @@ test('fresh consent is required for a changed action, a retry, or a replacement 
     second
   );
   expect(
-    transition(first, { type: 'refused', request: first }).state.phase
+    transition(first, { type: 'refused', request: first }).state.value
   ).toBe('playing');
   expect(
     observe(accept(first), { ...finished, id: 'other' }).effect
   ).toBeUndefined();
 });
+
+function checkRoundContext(state: PlayState) {
+  const { id, action, origin } = state.context;
+  const submitting = state.matches('submitting') || state.matches('accepted');
+  const live =
+    submitting || state.matches('playing') || state.matches('confirming');
+  expect(id !== null).toBe(live || state.matches('finished'));
+  expect(action !== null).toBe(live);
+  if (submitting) expect(action).not.toBe('exit');
+  if (state.matches('launching')) expect(origin).toBe('menu');
+  if (state.matches('setup')) expect(origin).toBe('setup');
+}
 
 test('every reachable state handles every input, and locked states reject screen changes', () => {
   const queue: PlayState[] = [initialPlayState];
@@ -110,10 +122,11 @@ test('every reachable state handles every input, and locked states reject screen
     { phase: 'watching', leave: () => {} },
   ];
   for (const state of queue) {
-    const key = JSON.stringify(state);
+    const key = JSON.stringify([state.value, state.context]);
     if (seen.has(key)) continue;
     seen.add(key);
-    phases.add(state.phase);
+    checkRoundContext(state);
+    phases.add(String(state.value));
     const events: PlayEvent[] = [
       { type: 'configure' },
       { type: 'quickPlay' },
@@ -130,10 +143,10 @@ test('every reachable state handles every input, and locked states reject screen
       const next = transition(state, event);
       queue.push(next.state);
       if (
-        playSpec[state.phase].tags.includes('locked') &&
+        state.hasTag('locked') &&
         ['back', 'configure', 'quickPlay', 'stop'].includes(event.type)
       ) {
-        expect(playSpec[next.state.phase].tags.includes('locked')).toBe(true);
+        expect(next.state.hasTag('locked')).toBe(true);
         expect(next.effect).toBeUndefined();
       }
     }
@@ -151,4 +164,18 @@ test('the generated review diagram includes every declared phase and its incomin
     expect(diagram).toContain(phase + '["');
     expect(diagram).toContain('| ' + phase + '\n');
   }
+});
+
+test('a new search cannot dismiss the previous round when stopped', () => {
+  const live = observe(launchPlay('quickPlay'), playing).state;
+  const searching = observe(live, search).state;
+  expect(searching.context).toEqual({ origin: 'menu', id: null, action: null });
+  const stopped = accept(back(searching));
+  const done = observe(stopped, setup);
+  expect(done).toMatchObject({
+    effect: 'return',
+    destination: 'menu',
+    id: null,
+  });
+  expect(done.state.context).toEqual(initialPlayState.context);
 });

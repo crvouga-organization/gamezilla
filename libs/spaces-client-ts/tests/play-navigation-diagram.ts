@@ -74,7 +74,7 @@ function addBoardEdges(edge: Edge) {
   };
   const sync = (state: PlayState, update: PlayBoard, event: string) => {
     const next = transition(state, { type: 'sync', board: update }).state;
-    edge(state.phase, event, next.phase);
+    edge(String(state.value), event, String(next.value));
     return next;
   };
   for (const launch of ['quickPlay', 'configure'] as const) {

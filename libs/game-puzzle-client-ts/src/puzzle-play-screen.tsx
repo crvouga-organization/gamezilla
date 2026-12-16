@@ -288,7 +288,6 @@ export function PuzzlePlayScreen(
   props: { takeStart?: () => boolean } = {}
 ): JSX.Element {
   const state = usePuzzlePlayScreenState();
-  const visit = useModeVisit();
   let requested = props.takeStart?.() === true;
   createEffect(
     () =>
@@ -322,7 +321,9 @@ export function PuzzlePlayScreen(
     <>
       <ModeScreens
         navigation={state.navigation}
-        playBackLabel={visit.entry().origin === 'menu' ? undefined : t`Puzzles`}
+        playBackLabel={
+          state.navigation.origin() === 'menu' ? undefined : t`Puzzles`
+        }
         setup={() => <PuzzleSetup state={state} probe={probe} />}
         play={() => (
           <PuzzlePlayer
