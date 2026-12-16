@@ -1,0 +1,4 @@
+{
+  "summary": "A match's screen arrives before its board is drawn. A Synthetic User that decided in between saw neither a search nor a game, took itself for idle, and left for Spaces, so its opponent waited at a game nobody played. It now reads the match screen's stage and stays until the board is there.",
+  "regressionTest": "libs/synthetic-population-behavior-shared-ts/tests/unavailable-control.test.ts"
+}

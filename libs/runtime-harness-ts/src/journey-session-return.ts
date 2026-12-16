@@ -60,7 +60,7 @@ function open(d: Device, mode = 'vs-human'): Transition {
     'Opens a Game Session',
     ['App: Game session'],
     async () => {
-      await d.hit(H.gameChoice(mode));
+      await d.hit(H.gameChoiceSettings(mode));
       await d.see('game-session-content');
     },
   ];

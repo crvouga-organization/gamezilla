@@ -5,7 +5,10 @@ import {
   type TrailOverlay,
   type TrailRider,
 } from '@pkgs/game-board-ui-client-ts/trail-arena';
-import { trailShapes } from '@pkgs/game-board-ui-client-ts/trail-arena/geometry';
+import {
+  trailShapes,
+  withoutGlidingHeads,
+} from '@pkgs/game-board-ui-client-ts/trail-arena/geometry';
 import { GameSeatSwatch } from '@pkgs/game-ui-client-ts/game-seat-swatch';
 import { GameTile } from '@pkgs/game-ui-client-ts/game-tile';
 import { TRAIL_PALETTE } from '@pkgs/game-ui-client-ts/game-tile/puzzle-art';
@@ -431,4 +434,12 @@ test('picker and arena share both pilot hulls and the striped trail', () => {
     root.querySelector('pattern[data-rider="1"] path')?.getAttribute('d');
   expect(stripe(tile)).toBeTruthy();
   expect(stripe(tile)).toBe(stripe(surface));
+});
+
+test('a gliding head never hides the cell of another rider behind it', () => {
+  const gliding = { index: 0 as const, x: 2, y: 0, drawn: { x: 3, y: 0 } };
+  const masked = (cells: string) =>
+    withoutGlidingHeads(cells, { riders: [gliding], width: 5 });
+  expect(masked('..00.')).toBe('.....');
+  expect(masked('..01.')).toBe('...1.');
 });

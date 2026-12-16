@@ -176,6 +176,9 @@
   [data-quoridor-tools="true"] :global(.btn[data-size="sm"]) svg {
     display: none;
   }
+  [data-quoridor-coordinates] :global(.inputTrigger) {
+    padding: 0;
+  }
 }
 @media (max-width: 879px) {
   .board[data-board-theme="quoridor"] {
@@ -234,9 +237,21 @@
     grid-template-columns: max-content minmax(0, 1fr) max-content;
     align-items: center;
     column-gap: var(--ui-space-3);
-    & > :is([data-quoridor-surface], [data-quoridor-notes]) {
-      grid-column: 1 / -1;
-    }
+  }
+  [data-quoridor-surface] {
+    grid-column: 1 / -1;
+  }
+  [data-quoridor-tools] {
+    grid-area: 2 / 1;
+  }
+  [data-quoridor-notes] {
+    grid-area: 2 / 2 / 3 / -1;
+  }
+  [data-quoridor-coordinates] {
+    grid-area: 3 / 1;
+  }
+  [data-quoridor-confirmation] {
+    grid-area: 3 / 3;
   }
 }
 
@@ -281,8 +296,7 @@
     [data-quoridor-surface]:has(~ [data-quoridor-tools] [aria-pressed]) {
     --under: calc((var(--ui-control-size-md) + var(--ui-space-1)) * 3);
   }
-}
-@container quoridor-room (min-height: 0) {
+
   [data-game-fixed="true"]
     [data-board-workspace="true"]
     [data-quoridor-surface]:not(:has(~ [data-quoridor-tools] [aria-pressed])) {
@@ -335,8 +349,7 @@
       --quoridor-tool-room: 0px;
       grid-area: 2 / 1 / 3 / -1;
     }
-    & > [data-quoridor-tools],
-    & > [data-quoridor-coordinates] {
+    & > :is([data-quoridor-tools], [data-quoridor-coordinates]) {
       grid-area: 3 / 1;
       align-self: start;
       margin-block-start: var(--ui-space-1);

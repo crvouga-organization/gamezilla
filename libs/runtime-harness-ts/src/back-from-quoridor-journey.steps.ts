@@ -46,12 +46,15 @@ When('Alice confirms she wants to resign and go back', (w) =>
   w.journey.act('resignAndReturn', (ui) => tap(ui, 'game-back-confirm'))
 );
 
-Then('Alice sees the bot setup in the same space', async (w) => {
-  await w.journey.act('observeBotSetup', async (ui) => {
-    await expectVisible(ui, 'game-session-start');
+Then("Alice sees the game's choices in the same space", async (w) => {
+  await w.journey.act('observeGameChoices', async (ui) => {
+    await expectVisible(ui, Handles.gameChoices);
+    await ui
+      .get('game-session-start')
+      .expect.hidden({ timeoutMs: JOURNEY_WAIT_MS });
   });
   check(
     (await w.journey.spaceLink()) === w.memo.get('board-space'),
-    'Bot setup opened outside the original space'
+    "The game's choices opened outside the original space"
   );
 });

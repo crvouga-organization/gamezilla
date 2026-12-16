@@ -1,4 +1,4 @@
-import { expect, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import { assertClear } from './word-tiles-geometry.example';
 
 export async function expectPrecisionDefault(
@@ -21,7 +21,7 @@ export async function expectPrecisionDefault(
   await expect(bounds.width).toBeGreaterThanOrEqual(308);
   await expect(bounds.height).toBeGreaterThanOrEqual(308);
   const center = canvas.getByTestId(`${testId}-cell-h8`);
-  await assertClear(center);
+  await waitFor(() => assertClear(center));
   await expect(center.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
   await expect(center.getBoundingClientRect().height).toBeGreaterThanOrEqual(
     44
