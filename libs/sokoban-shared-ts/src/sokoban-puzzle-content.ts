@@ -198,7 +198,10 @@ function buildStarterWitnesses(
 
 type HintContext = {
   readonly reader: Reader;
-  readonly starterWitnesses: () => ReadonlyMap<string, ReadonlyMap<string, string>>;
+  readonly starterWitnesses: () => ReadonlyMap<
+    string,
+    ReadonlyMap<string, string>
+  >;
   readonly memo: { line: HintLine | null };
 };
 
@@ -216,7 +219,9 @@ function hintOf(
   const read = reader.position(definition, state);
   if (!read.valid) return null;
   const { board, position } = read.value;
-  const witness = starterWitnesses().get(definition)?.get(positionKey(position));
+  const witness = starterWitnesses()
+    .get(definition)
+    ?.get(positionKey(position));
   if (witness !== undefined) return witness;
   const solved = solveSokobanByPushes(
     { ...board, worker: position.worker, crates: position.crates },

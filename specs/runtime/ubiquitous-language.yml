@@ -12,10 +12,6 @@ terms:
 
   - term: chess
     from: chess
-  - term: board
-    from: chess
-  - term: solve
-    from: chess
   - term: bot
     from: games
   - term: recovery copy
@@ -344,8 +340,6 @@ terms:
     from: spaces
 
   # Borrowed from Friends.
-  - term: friend
-    from: friends
   - term: people search
     from: friends
 
