@@ -10,39 +10,17 @@ import type {
   FeedbackCategory,
   ScreenshotFile,
 } from '@pkgs/feedback-shared-ts/types';
-import {
-  type ActiveScreenshotCapture,
-  type BugReportControllerOptions,
-  type BugReportPhase,
-  type BugReportState,
-  CLEARED_DRAFT_STATE,
-  DraftSaveDebounce,
-  deliverDraftReport,
-  flushWaitingReports,
-  hasStartedDraft,
-  INITIAL_BUG_REPORT_STATE,
-  openDraftPatch,
-  startScreenshotCapture,
-  untilLimitStartsAgain,
-} from './controller-support';
+import * as support from './controller-support';
 import type { BugReportNotice } from './copy';
-import {
-  addToDraft,
-  applyDraftAnnotations,
-  type ChosenFile,
-  cachedScreenshotViews,
-  clearDraftMedia,
-  draftAttachmentViews,
-  loadScreenshotViews,
-  marksForDraft,
-  removeDraftAnnotation,
-  replaceDraftPicture,
-  storeCapturedScreenshot,
-} from './draft-files';
+import * as draftFiles from './draft-files';
 import { RetrySchedule } from './retry-schedule';
 import type { Draft } from './storage';
 
-export type { BugReportControllerOptions, BugReportPhase, BugReportState };
+export type {
+  BugReportControllerOptions,
+  BugReportPhase,
+  BugReportState,
+} from './controller-support';
 
 export const SCREENSHOT_DEADLINE_MS = 2500;
 export const DRAFT_SAVE_DEBOUNCE_MS = 250;
@@ -51,18 +29,18 @@ export const RETRY_MS = 60_000;
 export const MAX_RETRY_MS = 30 * 60_000;
 
 export class BugReportController {
-  private current = INITIAL_BUG_REPORT_STATE;
+  private current = support.INITIAL_BUG_REPORT_STATE;
   private draft: Draft | null = null;
   private readonly urls = new Map<string, string | null>();
   private readonly listeners = new Set<() => void>();
   private queue: Promise<unknown> = Promise.resolve();
   private sending: Promise<void> | null = null;
   private capturing: Promise<void> | null = null;
-  private activeCapture: ActiveScreenshotCapture | null = null;
+  private activeCapture: support.ActiveScreenshotCapture | null = null;
   private activeCompression: AbortController | null = null;
   private flushing: Promise<void> | null = null;
   private saveQueued = false;
-  private readonly draftSave: DraftSaveDebounce;
+  private readonly draftSave: support.DraftSaveDebounce;
   private pendingOpen = false;
   private readonly retry: RetrySchedule;
   private retryMs = RETRY_MS;
@@ -70,9 +48,9 @@ export class BugReportController {
   private disposed = false;
   readonly ready: Promise<void>;
 
-  constructor(private readonly options: BugReportControllerOptions) {
+  constructor(private readonly options: support.BugReportControllerOptions) {
     this.retry = new RetrySchedule(options.timers, () => void this.flush());
-    this.draftSave = new DraftSaveDebounce(
+    this.draftSave = new support.DraftSaveDebounce(
       options.timers,
       DRAFT_SAVE_DEBOUNCE_MS,
       () => this.queueDraftSave()
@@ -80,14 +58,14 @@ export class BugReportController {
     this.ready = this.enqueue(() => this.load());
   }
 
-  readonly state = (): BugReportState => this.current;
+  readonly state = (): support.BugReportState => this.current;
 
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   }
 
-  private set(change: Partial<BugReportState>): void {
+  private set(change: Partial<support.BugReportState>): void {
     this.current = { ...this.current, ...change };
     for (const listener of this.listeners) listener();
   }
@@ -104,10 +82,10 @@ export class BugReportController {
     const { storage } = this.options;
     this.draft = await storage.loadDraft();
     this.set({
-      ...openDraftPatch(
+      ...support.openDraftPatch(
         this.draft,
         await this.views(),
-        draftAttachmentViews(this.draft)
+        draftFiles.draftAttachmentViews(this.draft)
       ),
       open: this.current.open,
       waiting: (await storage.waitingIds()).length,
@@ -115,8 +93,12 @@ export class BugReportController {
     void this.flush();
   }
 
-  private views(): Promise<BugReportState['screenshots']> {
-    return loadScreenshotViews(this.draft, this.urls, this.options.storage);
+  private views(): Promise<support.BugReportState['screenshots']> {
+    return draftFiles.loadScreenshotViews(
+      this.draft,
+      this.urls,
+      this.options.storage
+    );
   }
 
   private queueDraftSave(): void {
@@ -138,8 +120,8 @@ export class BugReportController {
 
   private captureScreenshot(draft: Draft): Promise<ScreenshotFile | null> {
     this.abortAll(true);
-    const marks = marksForDraft(draft);
-    const active = startScreenshotCapture({
+    const marks = draftFiles.marksForDraft(draft);
+    const active = support.startScreenshotCapture({
       screenshot: this.options.screenshot,
       timers: this.options.timers,
       deadlineMs: SCREENSHOT_DEADLINE_MS,
@@ -159,7 +141,7 @@ export class BugReportController {
   ): Promise<void> {
     const contentType = file ? pictureType(file.bytes) : null;
     if (!file || contentType === null || this.draft !== draft) return;
-    const saved = await storeCapturedScreenshot({
+    const saved = await draftFiles.storeCapturedScreenshot({
       storage: this.options.storage,
       urls: this.urls,
       draft,
@@ -188,20 +170,16 @@ export class BugReportController {
     draft: Draft,
     subject?: BugReportSubject
   ): { readonly started: boolean; readonly stale: readonly string[] } {
-    const started = hasStartedDraft(draft);
-    const stale = started ? [] : draft.screenshots.map(({ id }) => id);
-    if (!started) {
-      draft.screenshots = [];
-      draft.events = this.options.debug.snapshot();
-      if (subject) draft.subject = subject;
-      else delete draft.subject;
-      this.beginScreenshot(draft);
-    }
+    const started = support.hasStartedDraft(draft);
+    const stale = started
+      ? []
+      : support.resetFreshDraft(draft, this.options.debug, subject);
+    if (!started) this.beginScreenshot(draft);
     this.set(
-      openDraftPatch(
+      support.openDraftPatch(
         draft,
-        started ? cachedScreenshotViews(draft, this.urls) : [],
-        draftAttachmentViews(draft)
+        started ? draftFiles.cachedScreenshotViews(draft, this.urls) : [],
+        draftFiles.draftAttachmentViews(draft)
       )
     );
     return { started, stale };
@@ -238,25 +216,30 @@ export class BugReportController {
     started: boolean,
     stale: readonly string[]
   ): Promise<void> {
-    const { storage } = this.options;
     if (this.draft !== draft || this.disposed) return;
     if (started) {
       const views = await this.views();
       if (this.draft === draft && this.current.open)
         this.set({ screenshots: views });
     }
-    for (const id of stale) await storage.deletePicture(id);
-    await storage.saveDraft(draft);
+    for (const id of stale) await this.options.storage.deletePicture(id);
+    await this.options.storage.saveDraft(draft);
   }
 
   readonly close = (): void => {
     this.pendingOpen = false;
     this.draftSave.flush();
     const { open, picking, annotatingId } = this.current;
-    if (!open && !picking && annotatingId === null) return;
-    this.set({ open: false, picking: false, annotatingId: null });
+    if (open || picking || annotatingId !== null)
+      this.set({ open: false, picking: false, annotatingId: null });
   };
 
+  readonly cancelPicking = (): void => {
+    if (this.current.picking) this.set({ picking: false });
+  };
+  readonly cancelAnnotating = (): void => {
+    if (this.current.annotatingId !== null) this.set({ annotatingId: null });
+  };
   readonly selectCategory = (category: FeedbackCategory | null): void => {
     if (!this.draft || this.current.phase !== 'draft') return;
     this.draft.category = category;
@@ -266,15 +249,23 @@ export class BugReportController {
 
   readonly startPicking = (): void => {
     if (this.disposed || this.current.phase === 'sending') return;
-    if (!this.draft) {
-      void this.open().then(() => this.set({ picking: true }));
+    const draft = this.draft;
+    if (!draft) {
+      void this.open().then(() => {
+        if (!this.disposed) this.set({ picking: true, phase: 'draft' });
+      });
       return;
     }
-    this.set({ open: true, picking: true, annotatingId: null, notice: null });
-  };
-
-  readonly cancelPicking = (): void => {
-    if (this.current.picking) this.set({ picking: false });
+    const fresh = !support.hasStartedDraft(draft) && !this.current.open;
+    if (fresh) support.resetFreshDraft(draft, this.options.debug);
+    this.set(
+      support.openDraftPatch(
+        draft,
+        fresh ? [] : draftFiles.cachedScreenshotViews(draft, this.urls),
+        draftFiles.draftAttachmentViews(draft),
+        true
+      )
+    );
   };
 
   readonly commitAnnotations = (
@@ -282,7 +273,11 @@ export class BugReportController {
   ): void => {
     const draft = this.draft;
     if (!draft || this.current.phase !== 'draft') return;
-    applyDraftAnnotations(draft, annotations, MAX_DESCRIPTION_LENGTH);
+    draftFiles.applyDraftAnnotations(
+      draft,
+      annotations,
+      MAX_DESCRIPTION_LENGTH
+    );
     this.set({
       open: true,
       picking: false,
@@ -291,13 +286,14 @@ export class BugReportController {
       notice: null,
     });
     this.draftSave.schedule();
-    this.beginScreenshot(draft, true);
+    if (annotations.length > 0 || draft.screenshots.length === 0)
+      this.beginScreenshot(draft, true);
   };
 
   readonly removeAnnotation = (index: number): void => {
     const draft = this.draft;
     if (!draft || this.current.phase !== 'draft') return;
-    this.set({ annotations: removeDraftAnnotation(draft, index) });
+    this.set({ annotations: draftFiles.removeDraftAnnotation(draft, index) });
     this.draftSave.schedule();
   };
 
@@ -317,10 +313,6 @@ export class BugReportController {
     if (this.current.phase === 'draft' && has) this.set({ annotatingId: id });
   };
 
-  readonly cancelAnnotating = (): void => {
-    if (this.current.annotatingId !== null) this.set({ annotatingId: null });
-  };
-
   readonly saveAnnotatedScreenshot = (
     id: string,
     file: ScreenshotFile
@@ -332,7 +324,7 @@ export class BugReportController {
     this.set({ annotatingId: null, notice: null });
     return this.enqueue(async () => {
       if (this.draft !== draft) return;
-      await replaceDraftPicture({
+      await draftFiles.replaceDraftPicture({
         storage: this.options.storage,
         urls: this.urls,
         draft,
@@ -362,11 +354,13 @@ export class BugReportController {
     return this.enqueue(async () => {
       this.draft = await this.options.storage.clearDraft(draft);
       this.urls.clear();
-      this.set({ open: false, ...CLEARED_DRAFT_STATE, notice: null });
+      this.set({ open: false, ...support.CLEARED_DRAFT_STATE, notice: null });
     });
   };
 
-  readonly addFiles = (files: readonly ChosenFile[]): Promise<void> => {
+  readonly addFiles = (
+    files: readonly draftFiles.ChosenFile[]
+  ): Promise<void> => {
     const draft = this.draft;
     if (!draft || this.current.phase !== 'draft' || files.length === 0)
       return Promise.resolve();
@@ -388,18 +382,22 @@ export class BugReportController {
     if (this.current.notice === null) this.set({ notice });
   }
 
-  private async addFile(draft: Draft, file: ChosenFile): Promise<void> {
+  private async addFile(
+    draft: Draft,
+    file: draftFiles.ChosenFile
+  ): Promise<void> {
     const compression = new AbortController();
     this.activeCompression = compression;
-    let outcome: Awaited<ReturnType<typeof addToDraft>>;
+    let outcome: Awaited<ReturnType<typeof draftFiles.addToDraft>>;
     try {
-      outcome = await addToDraft(
+      const { storage, createId, normalizeImage, compressVideo } = this.options;
+      outcome = await draftFiles.addToDraft(
         {
-          storage: this.options.storage,
-          createId: this.options.createId,
+          storage,
+          createId,
+          normalizeImage,
+          compressVideo,
           capturing: this.capturing !== null,
-          normalizeImage: this.options.normalizeImage,
-          compressVideo: this.options.compressVideo,
           signal: compression.signal,
           onCompressing: (active) => {
             if (!this.disposed) this.set({ compressing: active });
@@ -412,15 +410,13 @@ export class BugReportController {
       if (this.activeCompression === compression) this.activeCompression = null;
     }
     if ('cancelled' in outcome || this.draft !== draft || this.disposed) return;
-    if ('refused' in outcome) {
-      this.refuse(outcome.refused);
-    } else {
+    if ('refused' in outcome) this.refuse(outcome.refused);
+    else
       this.set(
         outcome.added === 'screenshot'
           ? { screenshots: await this.views() }
-          : { attachments: draftAttachmentViews(draft) }
+          : { attachments: draftFiles.draftAttachmentViews(draft) }
       );
-    }
   }
 
   readonly removeScreenshot = (id: string): void =>
@@ -432,19 +428,19 @@ export class BugReportController {
   private removeMedia(kind: 'screenshot' | 'attachment', id: string): void {
     const draft = this.draft;
     if (!draft || this.current.phase !== 'draft') return;
-    clearDraftMedia(draft, kind, id);
+    draftFiles.clearDraftMedia(draft, kind, id);
+    const screenshots = this.current.screenshots.filter((s) => s.id !== id);
     this.set(
       kind === 'screenshot'
-        ? {
-            screenshots: this.current.screenshots.filter((s) => s.id !== id),
-            notice: null,
-          }
-        : { attachments: draftAttachmentViews(draft), notice: null }
+        ? { screenshots, notice: null }
+        : { attachments: draftFiles.draftAttachmentViews(draft), notice: null }
     );
     void this.enqueue(async () => {
-      if (kind === 'screenshot') await this.options.storage.deletePicture(id);
-      else await this.options.storage.deleteAttachment(id);
-      if (this.draft === draft) await this.options.storage.saveDraft(draft);
+      const { storage } = this.options;
+      await (kind === 'screenshot'
+        ? storage.deletePicture(id)
+        : storage.deleteAttachment(id));
+      if (this.draft === draft) await storage.saveDraft(draft);
     });
   }
 
@@ -465,7 +461,7 @@ export class BugReportController {
 
   private async deliver(draft: Draft): Promise<void> {
     await this.capturing;
-    const result = await deliverDraftReport({
+    const result = await support.deliverDraftReport({
       options: this.options,
       draft,
       detailsDeadlineMs: DETAILS_DEADLINE_MS,
@@ -475,10 +471,11 @@ export class BugReportController {
       flush: this.flush,
     });
     if (!result.ok) {
+      const waiting = result.waiting;
       this.set({
         phase: 'draft',
         notice: 'failed',
-        ...(result.waiting === undefined ? {} : { waiting: result.waiting }),
+        ...(waiting === undefined ? {} : { waiting }),
       });
       return;
     }
@@ -487,12 +484,12 @@ export class BugReportController {
     this.urls.clear();
     this.set({
       phase: 'done',
-      ...CLEARED_DRAFT_STATE,
+      ...support.CLEARED_DRAFT_STATE,
       notice: result.outcome,
       waiting: result.waiting,
     });
     if (result.outcome === 'limit')
-      this.retryMs = untilLimitStartsAgain(this.options.clock.now());
+      this.retryMs = support.untilLimitStartsAgain(this.options.clock.now());
     this.retrySoon();
   }
 
@@ -502,13 +499,14 @@ export class BugReportController {
   }
 
   readonly flush = (): Promise<void> => {
-    this.flushing ??= flushWaitingReports({
-      options: this.options,
-      isDisposed: () => this.disposed,
-      currentRetryMs: this.retryMs,
-      baseRetryMs: RETRY_MS,
-      maxRetryMs: MAX_RETRY_MS,
-    })
+    this.flushing ??= support
+      .flushWaitingReports({
+        options: this.options,
+        isDisposed: () => this.disposed,
+        currentRetryMs: this.retryMs,
+        baseRetryMs: RETRY_MS,
+        maxRetryMs: MAX_RETRY_MS,
+      })
       .then((result) => {
         this.held = result.held;
         this.retryMs = result.nextRetryMs;

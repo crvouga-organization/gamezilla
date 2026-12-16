@@ -235,7 +235,7 @@ function useCanvasSession(
     ([img, strokes, cur]) => paintCanvas(canvas, img, strokes, cur)
   );
   const save = async (): Promise<void> => {
-    if (!canvas || saving()) return;
+    if (!canvas || !image() || saving()) return;
     setSaving(true);
     try {
       paintCanvas(canvas, image(), history.strokes(), history.active());
@@ -257,11 +257,12 @@ function useCanvasSession(
     setActive: history.setActive,
     commit: history.push,
   });
-  return { saving, save, setCanvas, ...ptr };
+  return { ready: () => image() !== null, saving, save, setCanvas, ...ptr };
 }
 
 function AnnotatorTopBar(props: {
   readonly history: ReturnType<typeof useStrokeHistory>;
+  readonly ready: boolean;
   readonly saving: boolean;
   readonly onCancel: () => void;
   readonly onSave: () => void;
@@ -291,6 +292,7 @@ function AnnotatorTopBar(props: {
         size="sm"
         icon={CheckIcon}
         title="Save"
+        disabled={!props.ready}
         loading={props.saving}
         onClick={props.onSave}
         dataSet={{ testid: 'annotator-save' }}
@@ -324,6 +326,7 @@ export function ScreenshotAnnotator(
     >
       <AnnotatorTopBar
         history={history}
+        ready={session.ready()}
         saving={session.saving()}
         onCancel={() => props.onCancel()}
         onSave={() => void session.save()}
@@ -478,6 +481,15 @@ function PickerHud(props: {
   );
 }
 
+function sameSubject(a: BugReportSubject, b: BugReportSubject): boolean {
+  return (
+    a.box.x === b.box.x &&
+    a.box.y === b.box.y &&
+    a.box.width === b.box.width &&
+    a.box.height === b.box.height
+  );
+}
+
 function usePinList(initial: readonly BugReportAnnotation[] | undefined) {
   const [pins, setPins] = createSignal<readonly BugReportAnnotation[]>(
     reindexAnnotations(initial ?? [])
@@ -488,6 +500,11 @@ function usePinList(initial: readonly BugReportAnnotation[] | undefined) {
     selected,
     setSelected,
     add: (subject: BugReportSubject): void => {
+      const existing = pins().find((pin) => sameSubject(pin.subject, subject));
+      if (existing) {
+        setSelected(existing.index);
+        return;
+      }
       if (pins().length >= MAX_ANNOTATIONS) return;
       const next = pins().length + 1;
       setPins([...pins(), { index: next, subject }]);

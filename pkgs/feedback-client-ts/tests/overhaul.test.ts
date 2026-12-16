@@ -218,3 +218,65 @@ test('capturing another screenshot appends up to 4 and refuses a 5th', async () 
   expect(controller.state().notice).toBe('too-many');
   controller.dispose();
 });
+
+test('starting element picker right after sending a report starts a fresh draft cleanly', async () => {
+  const { controller, sent } = makeController();
+  await controller.ready;
+  await controller.open();
+  controller.describe('First issue');
+  await controller.send();
+  expect(sent).toHaveLength(1);
+  expect(controller.state().phase).toBe('done');
+
+  controller.close();
+  controller.startPicking();
+  expect(controller.state().open).toBe(true);
+  expect(controller.state().picking).toBe(true);
+  expect(controller.state().phase).toBe('draft');
+
+  controller.commitAnnotations([PIN_1]);
+  await controller.settled();
+  expect(controller.state().annotations).toHaveLength(1);
+  expect(controller.state().description).toBe(
+    'Button overlaps the bottom tab bar on iPhone'
+  );
+
+  await controller.send();
+  expect(sent).toHaveLength(2);
+  expect(sent[1]?.submission.id).not.toBe(sent[0]?.submission.id);
+  expect(sent[1]?.submission.annotations).toHaveLength(1);
+  controller.dispose();
+});
+
+test('marking up the same screenshot twice replaces bytes cleanly without duplicating', async () => {
+  const { controller, sent } = makeController();
+  await controller.ready;
+  await controller.open();
+  await controller.settled();
+
+  const firstId = controller.state().screenshots[0]?.id ?? '';
+  controller.startAnnotating(firstId);
+  await controller.saveAnnotatedScreenshot(firstId, {
+    contentType: 'image/jpeg',
+    bytes: JPEG,
+  });
+  await controller.settled();
+  const secondId = controller.state().screenshots[0]?.id ?? '';
+  expect(secondId).not.toBe(firstId);
+
+  const editedAgain = new Uint8Array([...JPEG, 0xff, 0xd9]);
+  controller.startAnnotating(secondId);
+  await controller.saveAnnotatedScreenshot(secondId, {
+    contentType: 'image/jpeg',
+    bytes: editedAgain,
+  });
+  await controller.settled();
+  expect(controller.state().screenshots).toHaveLength(1);
+  expect(controller.state().screenshots[0]?.annotated).toBe(true);
+
+  controller.describe('Edited twice');
+  await controller.send();
+  expect(sent[0]?.files.pictures).toHaveLength(1);
+  expect(sent[0]?.files.pictures[0]?.bytes).toEqual(editedAgain);
+  controller.dispose();
+});

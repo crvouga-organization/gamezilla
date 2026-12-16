@@ -276,11 +276,12 @@ type SendAttempt = {
 export function openDraftPatch(
   draft: Draft,
   screenshots: BugReportState['screenshots'],
-  attachments: BugReportState['attachments']
+  attachments: BugReportState['attachments'],
+  picking = false
 ): Partial<BugReportState> {
   return {
     open: true,
-    picking: false,
+    picking,
     annotatingId: null,
     phase: 'draft',
     notice: null,
@@ -290,6 +291,19 @@ export function openDraftPatch(
     screenshots,
     attachments,
   };
+}
+
+export function resetFreshDraft(
+  draft: Draft,
+  debug: DebugBuffer,
+  subject?: BugReportSubject
+): readonly string[] {
+  const stale = draft.screenshots.map(({ id }) => id);
+  draft.screenshots = [];
+  draft.events = debug.snapshot();
+  if (subject) draft.subject = subject;
+  else delete draft.subject;
+  return stale;
 }
 
 export const CLEARED_DRAFT_STATE: Partial<BugReportState> = {

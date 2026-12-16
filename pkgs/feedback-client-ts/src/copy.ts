@@ -86,8 +86,7 @@ export const FORM = {
   send: 'Send feedback',
   sending: 'Sending…',
   label: 'Your feedback',
-  placeholder:
-    'A bug, an idea, anything at all. What happened, or what would make it better?',
+  placeholder: 'What happened, or what would make it better?',
 } as const;
 
 export const DROP = {
@@ -107,4 +106,4 @@ export const DISCARD = {
 } as const;
 
 export const DEBUG_INFO_NOTE =
-  'Your feedback includes debug info: where you went and what you chose in the last 5 minutes, any trouble the app ran into, your device and the app version. It never includes what you typed.';
+  'Includes recent debug info (never what you typed).';
