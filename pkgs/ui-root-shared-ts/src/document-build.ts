@@ -18,6 +18,33 @@ const sources = {
   },
 } as const;
 
+const APPLE_LAUNCH_IMAGE = new RegExp(
+  [
+    '<link\\b[^<>]*\\brel="apple-touch-startup-image"[^<>]*',
+    '\\bhref="([^"]*apple-splash-)dark-([^"]+)"[^<>]*',
+    '\\bmedia="([^"]*)"[^<>]*\\/>',
+  ].join(''),
+  'g'
+);
+
+export function pairAppleLaunchImages(html: string): string {
+  return html.replace(
+    APPLE_LAUNCH_IMAGE,
+    (link: string, prefix: string, size: string, media: string) => {
+      if (media.includes('prefers-color-scheme')) return link;
+      const tag = (scheme: 'dark' | 'light') => {
+        const href = `${prefix}${scheme}-${size}`;
+        const query = `(prefers-color-scheme: ${scheme}) and ${media}`;
+        return (
+          `<link rel="apple-touch-startup-image" href="${href}"\n` +
+          `    media="${query}" />`
+        );
+      };
+      return `${tag('dark')}\n  ${tag('light')}`;
+    }
+  );
+}
+
 function installedDocument(html: string) {
   return html
     .replace(/<link\b[^<>]*>/g, (link) =>
@@ -46,8 +73,10 @@ export function compileOpening(subject: OpeningSubject) {
     scopedName: subject === 'site' ? '_[hash:base64:9]' : null,
     template: 'pkgs/ui-shell-client-ts/src/' + name + '-document.html',
     fragments: subject === 'harness' ? sources.harness : sources.application,
-    format: (html: string) =>
-      subject === 'installed' ? installedDocument(html) : html,
+    format: (html: string) => {
+      const paired = pairAppleLaunchImages(html);
+      return subject === 'installed' ? installedDocument(paired) : paired;
+    },
     inlineStyles: (source: string) =>
       `<script>${documentThemeBootScript()}</script><style>${withDocumentPalette(source)}</style>`,
     preload: subject === 'harness' ? null : DISPLAY_FONT_PRELOAD_PATTERN,

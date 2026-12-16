@@ -36,8 +36,7 @@ function productShellIssues(html: string): string[] {
   if (name === null || (name[1] ?? '').trim() === '') {
     issues.push('the opening document does not announce the product name');
   }
-  if (!html.includes(`--ui-launch-canvas:${COLOR_PALETTE.background}`))
-    issues.push('the opening backdrop differs from the native launch canvas');
+  issues.push(...launchCanvasIssues(html));
   if (!html.includes(`--ui-launch-size:${LAUNCH_ICON_PERCENT}vmin`))
     issues.push('the opening icon size differs from the launch artwork');
   if (!indicatorMatches(html, body)) {
@@ -73,8 +72,58 @@ export function startupShellIssues(
   return [...shellIssues, ...colorIssues(html)];
 }
 
-export function openingThemeIssues(html: string): string[] {
+function hasCssDeclaration(
+  html: string,
+  selector: string,
+  declaration: string
+): boolean {
+  for (const segment of html.split(`${selector}{`).slice(1)) {
+    const end = segment.indexOf('}');
+    if (end !== -1 && segment.slice(0, end).includes(declaration)) return true;
+  }
+  return false;
+}
+
+export function launchCanvasIssues(html: string): string[] {
   const issues: string[] = [];
+  for (const scheme of ['dark', 'light'] as const) {
+    const selector = scheme === 'dark' ? ':root' : ':root[data-theme="light"]';
+    const canvas = `--ui-launch-canvas:${COLOR_PALETTES[scheme].background}`;
+    if (!hasCssDeclaration(html, selector, canvas)) {
+      issues.push(
+        'the ' + scheme + ' opening backdrop differs from the theme canvas'
+      );
+    }
+  }
+  return issues;
+}
+
+export function androidLaunchColorIssues(
+  lightXml: string,
+  darkXml: string
+): readonly string[] {
+  const issues: string[] = [];
+  if (
+    !lightXml.includes(COLOR_PALETTES.light.background) ||
+    lightXml.includes(COLOR_PALETTES.dark.background)
+  ) {
+    issues.push(
+      'the light Android splash color differs from the light theme canvas'
+    );
+  }
+  if (
+    !darkXml.includes(COLOR_PALETTES.dark.background) ||
+    darkXml.includes(COLOR_PALETTES.light.background)
+  ) {
+    issues.push(
+      'the dark Android splash color differs from the dark theme canvas'
+    );
+  }
+  return issues;
+}
+
+export function openingThemeIssues(html: string): string[] {
+  const issues: string[] = [...launchCanvasIssues(html)];
   if (!html.includes('--ui-color-background:var(--ui-color-bg)'))
     issues.push('opening document has no background binding');
   for (const scheme of ['dark', 'light'] as const) {

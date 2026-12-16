@@ -144,16 +144,20 @@ function documentSchemeDeclarations(
   return `color-scheme:${scheme};${[...colors, ...materials].join(';')}`;
 }
 
+function launchCanvas(scheme: ColorScheme): string {
+  return `--ui-launch-canvas:${COLOR_PALETTES[scheme].background}`;
+}
+
 export function withDocumentPalette(css: string): string {
   const all = [
     ...materialVariables(),
-    ['--ui-launch-canvas', COLOR_PALETTE.background] as const,
     ['--ui-launch-size', `${LAUNCH_ICON_PERCENT}vmin`] as const,
   ];
   const chosen = growMaterials(css, all);
   const materials = all
     .filter(([name]) => chosen.has(name))
     .map(([name, value]) => `${name}:${value}`);
+  const themed = css.includes('var(--ui-launch-canvas)');
   const needed = new Set(
     COLOR_TOKEN_NAMES.filter((name) =>
       [css, ...materials].join('').includes(colorVar(name))
@@ -163,8 +167,14 @@ export function withDocumentPalette(css: string): string {
     const primitive = COLOR_REFERENCES[name]?.primitive;
     if (primitive !== undefined) needed.add(primitive);
   }
-  const dark = documentSchemeDeclarations(needed, materials, 'dark');
-  const light = documentSchemeDeclarations(needed, materials, 'light');
+  const declarations = (scheme: ColorScheme) =>
+    documentSchemeDeclarations(
+      needed,
+      themed ? [...materials, launchCanvas(scheme)] : materials,
+      scheme
+    );
+  const dark = declarations('dark');
+  const light = declarations('light');
   return [
     `:root{${dark}}`,
     `:root[data-theme="light"]{${light}}`,

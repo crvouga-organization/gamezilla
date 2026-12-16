@@ -4,12 +4,20 @@ import {
   appIcon,
   LAUNCH_ICON_PERCENT,
 } from '@pkgs/ui-root-shared-ts/app-icon';
-import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette';
+import {
+  COLOR_PALETTE,
+  COLOR_PALETTES,
+} from '@pkgs/ui-root-shared-ts/color-palette';
 import sharp from 'sharp';
 
 export const BRAND_VISUALS = {
   markSvg: APP_ICON_SVG,
   backgroundColor: COLOR_PALETTE.background,
+} as const;
+
+export const LAUNCH_CANVAS_COLORS = {
+  light: COLOR_PALETTES.light.background,
+  dark: COLOR_PALETTES.dark.background,
 } as const;
 
 export type BrandImageArtifact = {
@@ -21,6 +29,7 @@ export type BrandImageArtifact = {
   readonly androidSplash?: boolean;
   readonly backgroundOnly?: boolean;
   readonly transparent?: boolean;
+  readonly scheme?: 'light' | 'dark';
 };
 
 function iconContainer(png: Buffer, size: number): Buffer {
@@ -54,6 +63,7 @@ function canvasBackground(
   identity: ProductIdentity
 ) {
   if (artifact.transparent) return { r: 0, g: 0, b: 0, alpha: 0 };
+  if (artifact.scheme === 'light') return COLOR_PALETTES.light.background;
   return artifact.splash
     ? COLOR_PALETTE.background
     : identity.brand.backgroundColor;

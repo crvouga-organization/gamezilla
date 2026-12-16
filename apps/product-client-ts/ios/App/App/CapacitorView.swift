@@ -54,18 +54,13 @@ public final class SystemChromePlugin: CAPPlugin, CAPBridgedPlugin {
         }
         let preference = call.getString("preference")
         DispatchQueue.main.async {
+            ThemeChoice.shared.save(preference)
             self.bridge?.viewController?.view.backgroundColor = uiColor
             self.bridge?.webView?.backgroundColor = uiColor
             self.bridge?.webView?.scrollView.backgroundColor = uiColor
             if let window = self.bridge?.viewController?.view.window {
                 window.backgroundColor = uiColor
-                if preference == "light" {
-                    window.overrideUserInterfaceStyle = .light
-                } else if preference == "dark" {
-                    window.overrideUserInterfaceStyle = .dark
-                } else if preference == "system" {
-                    window.overrideUserInterfaceStyle = .unspecified
-                }
+                window.overrideUserInterfaceStyle = ThemeChoice.shared.interfaceStyle
             }
             call.resolve()
         }
@@ -102,7 +97,7 @@ public final class ProductBridgeViewController: CAPBridgeViewController {
     }
 
     private func splashBackgroundColor() -> UIColor {
-        UIColor(named: "LaunchCanvas") ?? UIColor(red: 0.106, green: 0.102, blue: 0.122, alpha: 1.0)
+        launchCanvasColor(for: traitCollection.userInterfaceStyle)
     }
 
     private func applySplashBackground() {
