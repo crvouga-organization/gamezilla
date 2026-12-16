@@ -112,7 +112,6 @@ export function ShowResultButton(props: {
 
 const FINAL_POSITION_MS = 1250;
 
-/** Keep the final position on the board before a game that just ended reports its result. */
 export function useResultReveal(
   finished: Accessor<boolean>,
   skip?: Accessor<boolean>
