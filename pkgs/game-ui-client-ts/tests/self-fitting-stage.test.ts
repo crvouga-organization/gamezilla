@@ -2,6 +2,7 @@
 import { expect, test } from 'bun:test';
 import { createRoot, flush } from 'solid-js';
 import { createStageRoomFit } from '../src/game-board-stage/room-fit';
+import { createCompositeFit } from '../src/game-board-stage/viewport-fit';
 
 test('a self-fitting court bypasses computed style, and replacing it restores ordinary room fitting', async () => {
   const cell = document.createElement('div');
@@ -57,5 +58,41 @@ test('a self-fitting court bypasses computed style, and replacing it restores or
     dispose();
     window.getComputedStyle = compute;
     cell.remove();
+  }
+});
+
+test('composite fit waits for WordTileWorkspace to set data-fill before applying zoom', async () => {
+  const fixed = document.createElement('div');
+  fixed.setAttribute('data-game-fixed', 'true');
+  const box = document.createElement('div');
+  const content = document.createElement('div');
+  const workspace = document.createElement('div');
+  workspace.setAttribute('data-word-tile-workspace', '');
+  content.append(workspace);
+  box.append(content);
+  fixed.append(box);
+  document.body.append(fixed);
+  Object.defineProperty(box, 'clientWidth', { value: 360 });
+  Object.defineProperty(box, 'clientHeight', { value: 360 });
+  Object.defineProperty(box, 'scrollWidth', { value: 360 });
+  Object.defineProperty(box, 'scrollHeight', { value: 600 });
+  Object.defineProperty(content, 'scrollWidth', { value: 360 });
+  Object.defineProperty(content, 'scrollHeight', { value: 600 });
+
+  const dispose = createRoot((stop) => {
+    createCompositeFit(
+      () => box,
+      () => content
+    );
+    return stop;
+  });
+  try {
+    flush();
+    await Promise.resolve();
+    await new Promise((resolve) => window.requestAnimationFrame(resolve));
+    expect(content.style.zoom).toBe('');
+  } finally {
+    dispose();
+    fixed.remove();
   }
 });

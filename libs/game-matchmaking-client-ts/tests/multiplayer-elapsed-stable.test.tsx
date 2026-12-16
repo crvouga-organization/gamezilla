@@ -10,7 +10,7 @@ afterEach(cleanup);
 
 // regression: matchmaking-timer-shifts-layout
 test('each tick of the search timer is a fresh run of text, not words edited in place', () => {
-  const [seconds, setSeconds] = createSignal(9);
+  const [seconds, setSeconds] = createSignal(0);
   renderWithI18n(() => (
     <TaskContext scope="task" viewport={{ width: 390, height: 844 }}>
       <MultiplayerWaiting
@@ -24,10 +24,25 @@ test('each tick of the search timer is a fresh run of text, not words edited in 
       />
     </TaskContext>
   ));
-  const before = screen.getByTestId('multiplayer-waiting-seconds');
+  const beforeNumber = screen.getByTestId('multiplayer-waiting-seconds');
+  const beforeWrapper = beforeNumber.parentElement;
+  const beforeUnitNode = beforeNumber.nextSibling;
+  expect(beforeWrapper?.textContent).toBe('0 seconds');
+
+  setSeconds(1);
+  flush();
+  const afterOneNumber = screen.getByTestId('multiplayer-waiting-seconds');
+  const afterOneWrapper = afterOneNumber.parentElement;
+  const afterOneUnitNode = afterOneNumber.nextSibling;
+  expect(afterOneWrapper?.textContent).toBe('1 second');
+  expect(afterOneNumber).not.toBe(beforeNumber);
+  expect(afterOneWrapper).not.toBe(beforeWrapper);
+  expect(afterOneUnitNode).not.toBe(beforeUnitNode);
+
   setSeconds(10);
   flush();
-  const after = screen.getByTestId('multiplayer-waiting-seconds');
-  expect(after.textContent).toBe('10');
-  expect(after).not.toBe(before);
+  const afterTenNumber = screen.getByTestId('multiplayer-waiting-seconds');
+  expect(afterTenNumber.textContent).toBe('10');
+  expect(afterTenNumber).not.toBe(afterOneNumber);
+  expect(afterTenNumber.parentElement).not.toBe(afterOneWrapper);
 });
