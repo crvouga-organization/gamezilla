@@ -202,16 +202,11 @@
     align-items: center;
   }
   .playerRail[data-seats-3plus="true"] .chipFrame {
-    & .chipNameLine,
-    & .chipFacts {
-      min-height: var(--ui-leading-xs);
+    & .chipNameLine {
+      min-height: 1.125rem;
     }
-    & [data-component="GameSeatSwatch"] {
-      inline-size: var(--ui-leading-xs);
-      block-size: var(--ui-leading-xs);
-      & > * {
-        line-height: var(--ui-leading-xs);
-      }
+    & .chipFacts {
+      min-height: var(--ui-leading-sm);
     }
     & .chipName,
     & [data-component="GameSeatSwatch"] > * {
@@ -220,12 +215,28 @@
     & .chipName,
     & .chipFacts > * {
       font-size: var(--ui-font-size-xs);
-      line-height: var(--ui-leading-xs);
     }
   }
   .playerRail .chipFrame > .chipAvatar {
     transform: scale(0.8);
     transform-origin: center;
+  }
+}
+@container game-column (width < 550px) and (height < 36rem) {
+  .playerRail[data-seats-3plus="true"] .chipFrame {
+    & .chipNameLine,
+    & .chipFacts {
+      min-height: var(--ui-leading-xs);
+    }
+    & [data-component="GameSeatSwatch"] {
+      inline-size: var(--ui-leading-xs);
+      block-size: var(--ui-leading-xs);
+    }
+    & .chipName,
+    & .chipFacts > *,
+    & [data-component="GameSeatSwatch"] > * {
+      line-height: var(--ui-leading-xs);
+    }
   }
 }
 @container game-column (width >= 550px) and (width < 880px) and (

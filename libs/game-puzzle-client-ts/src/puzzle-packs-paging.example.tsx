@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal, onSettled } from 'solid-js';
 import {
   COUNTING_STARTER,
   LIBRARY_STORY_ARGS,
@@ -7,6 +7,7 @@ import {
 import {
   type ContentLibraryEdition,
   PuzzlePacksHomeScreenView,
+  type PuzzlePacksHomeScreenViewProps,
 } from './puzzle-packs-home-screen-view';
 
 const PAGE_SIZE = 12;
@@ -57,11 +58,12 @@ function publishedPage(page: number): readonly ContentLibraryEdition[] {
   });
 }
 
-export function PagedPacksExample(): JSX.Element {
-  const [pages, setPages] = createSignal(1);
-  const published = createMemo(() =>
-    Array.from({ length: pages() }, (_, page) => publishedPage(page)).flat()
-  );
+type PagingProps = Pick<
+  PuzzlePacksHomeScreenViewProps,
+  'published' | 'syncing' | 'more' | 'onMorePublished'
+>;
+
+function ManyPacksLibrary(props: PagingProps): JSX.Element {
   return (
     <PuzzlePacksHomeScreenView
       status={LIBRARY_STORY_ARGS.status}
@@ -75,7 +77,7 @@ export function PagedPacksExample(): JSX.Element {
       attempts={LIBRARY_STORY_ARGS.attempts}
       playtests={LIBRARY_STORY_ARGS.playtests}
       renderPreview={LIBRARY_STORY_ARGS.renderPreview}
-      syncing={LIBRARY_STORY_ARGS.syncing}
+      syncing={props.syncing}
       onOpenEdition={LIBRARY_STORY_ARGS.onOpenEdition}
       onPlay={LIBRARY_STORY_ARGS.onPlay}
       onOpenDraft={LIBRARY_STORY_ARGS.onOpenDraft}
@@ -83,6 +85,21 @@ export function PagedPacksExample(): JSX.Element {
       onMoreOwned={LIBRARY_STORY_ARGS.onMoreOwned}
       onMoreAttempts={LIBRARY_STORY_ARGS.onMoreAttempts}
       bundledPacks={MANY_STARTER_PACKS}
+      published={props.published}
+      more={props.more}
+      onMorePublished={props.onMorePublished}
+    />
+  );
+}
+
+export function PagedPacksExample(): JSX.Element {
+  const [pages, setPages] = createSignal(1);
+  const published = createMemo(() =>
+    Array.from({ length: pages() }, (_, page) => publishedPage(page)).flat()
+  );
+  return (
+    <ManyPacksLibrary
+      syncing={LIBRARY_STORY_ARGS.syncing}
       published={published()}
       more={{
         owned: false,
@@ -90,6 +107,21 @@ export function PagedPacksExample(): JSX.Element {
         published: pages() < PUBLISHED_PAGES,
       }}
       onMorePublished={() => setPages((count) => count + 1)}
+    />
+  );
+}
+
+export function NextPagePacksExample(): JSX.Element {
+  const [syncing, setSyncing] = createSignal(false);
+  onSettled(() => {
+    setSyncing(true);
+  });
+  return (
+    <ManyPacksLibrary
+      syncing={syncing()}
+      published={[]}
+      more={{ owned: false, attempts: false, published: false }}
+      onMorePublished={LIBRARY_STORY_ARGS.onMorePublished}
     />
   );
 }

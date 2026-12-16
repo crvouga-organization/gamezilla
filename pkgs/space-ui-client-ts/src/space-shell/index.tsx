@@ -272,7 +272,7 @@ function SpaceStage(props: {
       data-settles="together"
       data-scroll={props.shell.stage ?? 'scroll'}
       {...pull.hostAttrs()}
-      {...(props.readOnly ? { tabindex: 0 } : {})}
+      {...(props.readOnly && stageScrolls() ? { tabindex: 0 } : {})}
     >
       <PullToRefreshIndicator
         phase={pull.phase()}
