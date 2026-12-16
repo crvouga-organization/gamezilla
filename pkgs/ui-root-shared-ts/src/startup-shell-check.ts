@@ -72,13 +72,21 @@ export function startupShellIssues(
   return [...shellIssues, ...colorIssues(html)];
 }
 
+function declarationBlock(html: string, opener: string): string | undefined {
+  const start = html.indexOf(opener);
+  if (start < 0) return undefined;
+  const body = start + opener.length;
+  const end = html.indexOf('}', body);
+  if (end < 0) return undefined;
+  return html.slice(body, end);
+}
+
 export function launchCanvasIssues(html: string): string[] {
   const issues: string[] = [];
   for (const scheme of ['dark', 'light'] as const) {
-    const block =
-      scheme === 'dark'
-        ? /:root\{([^}]*)\}/.exec(html)?.[1]
-        : /:root\[data-theme="light"\]\{([^}]*)\}/.exec(html)?.[1];
+    const opener =
+      scheme === 'dark' ? ':root{' : ':root[data-theme="light"]{';
+    const block = declarationBlock(html, opener);
     const canvas = `--ui-launch-canvas:${COLOR_PALETTES[scheme].background}`;
     if (block === undefined || !block.includes(canvas)) {
       issues.push(
