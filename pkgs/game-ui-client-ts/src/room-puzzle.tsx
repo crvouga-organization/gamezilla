@@ -205,7 +205,7 @@ export function RoomPuzzleStage(props: RoomStageProps): JSX.Element {
           />
         }
         status={
-          <P variant="caption" role="status">
+          <P variant="caption" align="center" role="status">
             {props.pack.status}
           </P>
         }

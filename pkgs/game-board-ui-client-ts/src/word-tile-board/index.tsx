@@ -150,8 +150,10 @@ function createPrecisionCenter(
     () => (enlarged() ? viewport() : undefined),
     (element) => {
       if (!element) return undefined;
+      let disposed = false;
       let first = true;
       const fit = () => {
+        if (disposed || !element.isConnected) return;
         const x = element.offsetWidth - element.clientWidth;
         const y = element.offsetHeight - element.clientHeight;
         if (!first || x)
@@ -161,16 +163,24 @@ function createPrecisionCenter(
           );
         if (!first || y)
           element.style.setProperty('--word-tile-gutter-y', `${y}px`);
-        if (first) untrack(center);
-        first = false;
+        if (first && element.clientWidth > 0 && element.clientHeight > 0) {
+          untrack(center);
+          first = false;
+        }
       };
+      fit();
+      queueMicrotask(fit);
       if (typeof ResizeObserver === 'undefined') {
-        fit();
-        return undefined;
+        return () => {
+          disposed = true;
+        };
       }
       const observer = new ResizeObserver(fit);
       observer.observe(element);
-      return () => observer.disconnect();
+      return () => {
+        disposed = true;
+        observer.disconnect();
+      };
     }
   );
 }

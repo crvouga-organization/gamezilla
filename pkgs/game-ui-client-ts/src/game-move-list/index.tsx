@@ -309,7 +309,11 @@ function markMoreAfter(root: HTMLElement, reversed: boolean): void {
   const after = reversed
     ? -root.scrollLeft
     : root.scrollWidth - root.clientWidth - root.scrollLeft;
+  const before = reversed
+    ? root.scrollWidth - root.clientWidth + root.scrollLeft
+    : root.scrollLeft;
   setDataFlag(root, 'moreAfter', after > 1);
+  setDataFlag(root, 'moreBefore', before > 1);
 }
 
 function updateStripOnScroll(root: HTMLElement): void {
@@ -332,6 +336,7 @@ function syncMarkedMoveView(root: HTMLElement): void {
   if (rows !== null) clearCustomProperty(rows, '--rows-end');
   if (rows === null || rows.childElementCount === 0) {
     setDataFlag(root, 'moreAfter', false);
+    setDataFlag(root, 'moreBefore', false);
     return;
   }
   const strip = measureStrip(root);
