@@ -2,14 +2,16 @@ import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import { createDeltaJsonMetricExporter } from '@pkgs/observability-runtime-shared-ts/worker-exporters';
 import {
+  aggregateStateEntries,
   buildAggregateOtlpExport,
-  parseStoredAggregateState,
   postAggregateOtlpExport,
+  readStoredAggregateState,
   type WarnLogger,
 } from './metrics-aggregate-export';
 import {
   type AggregateState,
   ingestOtlpMetricsPayload,
+  MAX_AGGREGATE_SERIES,
   type PageHighWater,
 } from './metrics-aggregate-fold';
 
@@ -43,6 +45,7 @@ type StateBox = {
   state: AggregateState | undefined;
   hydration: Promise<AggregateState> | undefined;
   dirty: boolean;
+  droppedPoints: number;
 };
 
 export function sendMetricsAggregateRequest(
@@ -94,10 +97,12 @@ function loadAggregateState(
   clock: Clock
 ): Promise<AggregateState> {
   if (box.state !== undefined) return Promise.resolve(box.state);
-  box.hydration ??= storage
-    .get(STATE_STORAGE_KEY)
-    .then((raw) => {
-      const loaded = parseStoredAggregateState(raw, clock.now());
+  box.hydration ??= readStoredAggregateState(
+    (key) => storage.get(key),
+    STATE_STORAGE_KEY,
+    clock.now()
+  )
+    .then((loaded) => {
       box.state = loaded;
       return loaded;
     })
@@ -124,13 +129,14 @@ async function handleIngestRequest(input: {
     input.config.storage,
     input.config.clock
   );
-  ingestOtlpMetricsPayload({
+  const { droppedPoints } = ingestOtlpMetricsPayload({
     state: loaded,
     highWater: input.highWater,
     payload,
     nowMs: input.config.clock.now(),
     defaultServiceName: input.config.defaultServiceName,
   });
+  input.box.droppedPoints += droppedPoints;
   input.box.dirty = true;
   return new Response(null, { status: 204 });
 }
@@ -140,6 +146,13 @@ async function handleFlushRequest(
   config: MetricsAggregatorConfig
 ): Promise<Response> {
   const loaded = await loadAggregateState(box, config.storage, config.clock);
+  if (box.droppedPoints > 0) {
+    config.onWarn?.('metrics aggregate series limit reached', {
+      droppedPoints: box.droppedPoints,
+      limit: MAX_AGGREGATE_SERIES,
+    });
+    box.droppedPoints = 0;
+  }
   const outgoing = buildAggregateOtlpExport({
     state: loaded,
     environment: config.environment,
@@ -161,7 +174,9 @@ async function handleFlushRequest(
   if (box.dirty) {
     box.dirty = false;
     try {
-      await config.storage.put({ [STATE_STORAGE_KEY]: loaded });
+      await config.storage.put(
+        aggregateStateEntries(loaded, STATE_STORAGE_KEY)
+      );
     } catch (error) {
       box.dirty = true;
       throw error;
@@ -176,6 +191,7 @@ export function createMetricsAggregator(config: MetricsAggregatorConfig) {
     state: undefined,
     hydration: undefined,
     dirty: false,
+    droppedPoints: 0,
   };
   return {
     async fetch(request: Request): Promise<Response> {

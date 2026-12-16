@@ -1,0 +1,4 @@
+{
+  "summary": "The metrics aggregator kept at most 512 series and silently ignored every one after that, while the app declares far more. Anything first counted after it filled up, such as notices being sent, never reached the metrics backend, so its promise read as having no events at all.",
+  "regressionTest": "pkgs/observability-root-server-ts/tests/metrics-aggregate-capacity.test.ts"
+}
