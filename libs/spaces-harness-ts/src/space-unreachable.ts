@@ -50,3 +50,27 @@ export const restoreRoomConnection = scenarioAction({
     s.harness.heal(HARNESS_ROOM_HOST_ID, actorId);
   },
 });
+
+export const failSpaceUploads = scenarioAction({
+  name: 'failSpaceUploads',
+  act: (s, actorId: string) => {
+    s.harness.loadBalancer.requests.set(
+      actorId,
+      'POST',
+      '/api/mutations',
+      'fail'
+    );
+  },
+});
+
+export const restoreSpaceUploads = scenarioAction({
+  name: 'restoreSpaceUploads',
+  act: (s, actorId: string) => {
+    s.harness.loadBalancer.requests.set(
+      actorId,
+      'POST',
+      '/api/mutations',
+      null
+    );
+  },
+});
