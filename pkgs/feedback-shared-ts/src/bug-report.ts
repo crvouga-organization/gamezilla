@@ -1,9 +1,11 @@
 import type {
+  BugReportAnnotation,
   BugReportSubject,
   BugReportSubmission,
   DebugEvent,
   DebugEventKind,
   Diagnostic,
+  FeedbackCategory,
   ScreenBox,
 } from './types';
 
@@ -11,17 +13,31 @@ export const SUBJECT_FEEDBACK = 'Send feedback about this';
 export const MAX_DESCRIPTION_LENGTH = 4000;
 export const MAX_SCREENSHOTS = 4;
 export const MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024;
+export const MAX_IMAGE_SOURCE_BYTES = 25 * 1024 * 1024;
 export const SCREENSHOT_TYPE = /^image\/(png|jpeg|webp)$/;
 export const MAX_ATTACHMENTS = 4;
 export const MAX_ATTACHMENT_MB = 25;
 export const MAX_ATTACHMENT_BYTES = MAX_ATTACHMENT_MB * 1024 * 1024;
 export const MAX_VIDEO_SOURCE_BYTES = 250 * 1024 * 1024;
 export const MAX_ATTACHMENT_NAME_LENGTH = 120;
+export const MAX_ANNOTATIONS = 8;
+export const MAX_ANNOTATION_NOTE = 500;
 export const UNKNOWN_ATTACHMENT_TYPE = 'application/octet-stream';
+export const FEEDBACK_CATEGORIES: readonly FeedbackCategory[] = [
+  'bug',
+  'ui',
+  'idea',
+  'perf',
+];
 const VIDEO_EXTENSION = /\.(mp4|mov|webm|m4v|mkv|avi|ogv|3gp)$/i;
+const IMAGE_EXTENSION = /\.(png|jpe?g|webp|heic|heif|avif|gif|bmp|tiff?)$/i;
 const MEDIA_TYPE =
   /^[a-z0-9][a-z0-9!#$&^_.+-]{0,63}\/[a-z0-9][a-z0-9!#$&^_.+-]{0,63}$/;
 export type BugReporterTrust = 'guest' | 'member' | 'developer';
+
+export function isFeedbackCategory(value: unknown): value is FeedbackCategory {
+  return FEEDBACK_CATEGORIES.some((category) => category === value);
+}
 
 export const DAILY_BUG_REPORT_LIMITS = {
   guest: 20,
@@ -76,6 +92,16 @@ export function isVideoAttachment(contentType: string, name: string): boolean {
   return (
     type === UNKNOWN_ATTACHMENT_TYPE &&
     VIDEO_EXTENSION.test(attachmentName(name))
+  );
+}
+
+export function isImageCandidate(contentType: string, name: string): boolean {
+  const type = attachmentType(contentType);
+  if (type === 'image/svg+xml') return false;
+  if (type.startsWith('image/')) return true;
+  return (
+    type === UNKNOWN_ATTACHMENT_TYPE &&
+    IMAGE_EXTENSION.test(attachmentName(name))
   );
 }
 
@@ -204,6 +230,57 @@ function readSubject(value: unknown): BugReportSubject {
   };
 }
 
+function readAnnotations(value: unknown): readonly BugReportAnnotation[] {
+  if (!Array.isArray(value) || value.length > MAX_ANNOTATIONS)
+    throw new Error('Invalid bug report annotations');
+  return value.map((entry: unknown, position): BugReportAnnotation => {
+    const item = record(entry);
+    const index = item['index'];
+    if (
+      typeof index !== 'number' ||
+      !Number.isInteger(index) ||
+      index < 1 ||
+      index > MAX_ANNOTATIONS
+    )
+      throw new Error('Invalid bug report annotation index');
+    const rawNote = maybeText(item['note'], MAX_ANNOTATION_NOTE);
+    const note = rawNote?.trim() ?? '';
+    return {
+      index: index || position + 1,
+      subject: readSubject(item['subject']),
+      ...(note !== '' ? { note } : {}),
+    };
+  });
+}
+
+function readCategory(value: unknown): FeedbackCategory {
+  if (!isFeedbackCategory(value))
+    throw new Error('Invalid bug report category');
+  return value;
+}
+
+function optionalField<T>(
+  value: unknown,
+  parse: (raw: unknown) => T
+): T | undefined {
+  return value === undefined || value === null ? undefined : parse(value);
+}
+
+function readOptionalFields(
+  input: Record<string, unknown>
+): Pick<BugReportSubmission, 'subject' | 'category' | 'annotations'> {
+  const subject = optionalField(input['subject'], readSubject);
+  const category = optionalField(input['category'], readCategory);
+  const annotations = optionalField(input['annotations'], readAnnotations);
+  return {
+    ...(subject === undefined ? {} : { subject }),
+    ...(category === undefined ? {} : { category }),
+    ...(annotations !== undefined && annotations.length > 0
+      ? { annotations }
+      : {}),
+  };
+}
+
 export function readBugReportSubmission(value: unknown): BugReportSubmission {
   const input = record(value);
   const id = text(input['id'], 36);
@@ -227,8 +304,6 @@ export function readBugReportSubmission(value: unknown): BugReportSubmission {
       events: readEvents(debugInfo['events']),
       details: readDetails(debugInfo['details']),
     },
-    ...(input['subject'] === undefined || input['subject'] === null
-      ? {}
-      : { subject: readSubject(input['subject']) }),
+    ...readOptionalFields(input),
   };
 }

@@ -1,5 +1,11 @@
 import { bugReportTitle } from '@pkgs/feedback-shared-ts/bug-report';
-import type { BugReport, Diagnostic } from '@pkgs/feedback-shared-ts/types';
+import type {
+  BugReport,
+  BugReportAnnotation,
+  BugReportSubject,
+  Diagnostic,
+  FeedbackCategory,
+} from '@pkgs/feedback-shared-ts/types';
 import { issueEvidence } from '@pkgs/ui-tools-server-ts/documents';
 import { isRecord } from './json-records';
 
@@ -9,6 +15,13 @@ const MAX_TROUBLE_TEXT = 14_000;
 const MAX_DETAILS_TEXT = 15_000;
 const MAX_TROUBLE_LINE = 300;
 const COMMIT = /^[0-9a-f]{7,40}$/;
+
+const CATEGORY_LABELS: Readonly<Record<FeedbackCategory, string>> = {
+  bug: 'Bug',
+  ui: 'UI polish',
+  idea: 'Idea',
+  perf: 'Performance',
+};
 
 function fenced(text: string, language: string): string {
   const longest = Math.max(
@@ -84,6 +97,16 @@ function sentBy(report: BugReport): string[] {
   return [`**Sent by** ${account ? `account ${account}` : 'a guest'}`, ''];
 }
 
+function kindOf(report: BugReport): string[] {
+  if (!report.category) return [];
+  return [`**Kind** \`${CATEGORY_LABELS[report.category]}\``, ''];
+}
+
+function stringList(value: unknown): readonly string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === 'string');
+}
+
 function where(report: BugReport, repository: string | undefined): string[] {
   const app = detail(report, 'app');
   const device = detail(report, 'device');
@@ -92,6 +115,7 @@ function where(report: BugReport, repository: string | undefined): string[] {
     typeof device['width'] === 'number' && typeof device['height'] === 'number'
       ? inline(`${device['width']}x${device['height']}`)
       : null;
+  const screens = stringList(app['screens']).join(', ');
   const facts = [
     ['Screen', inline(app['path'])],
     [
@@ -102,19 +126,20 @@ function where(report: BugReport, repository: string | undefined): string[] {
     ],
     ['Window', size],
     ['Device', inline(device['agent'])],
+    ['Theme', inline(device['theme'])],
+    ['Platform', inline(device['platform'])],
+    ['Mounted', screens ? inline(screens) : null],
   ].flatMap(([name, value]) => (value ? [`${name} ${value}`] : []));
   return facts.length ? ['**Where**', '', facts.join(' · '), ''] : [];
 }
 
-function about(report: BugReport): string[] {
-  const subject = report.subject;
-  if (!subject) return ['**About** nothing in particular', ''];
+function subjectFacts(subject: BugReportSubject): string {
   const { box, viewport, pointer } = subject;
   const testIds = subject.testIds
     .map(inline)
     .filter((id) => id !== null)
     .join(' › ');
-  const facts = [
+  return [
     ['Name', inline(subject.name)],
     ['Role', inline(subject.role)],
     ['Test ids', testIds || null],
@@ -125,11 +150,46 @@ function about(report: BugReport): string[] {
       `${inline(`${box.x},${box.y} ${box.width}x${box.height}`)} in window ${inline(`${viewport.width}x${viewport.height}`)}`,
     ],
     ['Pointer', pointer ? inline(`${pointer.x},${pointer.y}`) : null],
-  ].flatMap(([name, value]) => (value ? [`${name} ${value}`] : []));
+  ]
+    .flatMap(([name, value]) => (value ? [`${name} ${value}`] : []))
+    .join(' · ');
+}
+
+function formatAnnotation(pin: BugReportAnnotation): string[] {
+  const lines = [`- **#${pin.index}** ${subjectFacts(pin.subject)}`];
+  if (pin.note) lines.push('', fenced(pin.note, 'text'), '');
+  if (pin.subject.selectedText) {
+    lines.push(
+      '',
+      'Selected words:',
+      '',
+      fenced(pin.subject.selectedText, 'text'),
+      ''
+    );
+  }
+  return lines;
+}
+
+function about(report: BugReport): string[] {
+  const annotations = report.annotations;
+  if (annotations && annotations.length > 0) {
+    const noun =
+      annotations.length === 1
+        ? '1 pinned element'
+        : `${annotations.length} pinned elements`;
+    return [
+      `**About** ${noun} on the screen, marked on the first screenshot`,
+      '',
+      ...annotations.flatMap(formatAnnotation),
+      '',
+    ];
+  }
+  const subject = report.subject;
+  if (!subject) return ['**About** nothing in particular', ''];
   return [
     '**About** one thing on the screen, marked on the first screenshot',
     '',
-    facts.join(' · '),
+    subjectFacts(subject),
     '',
     ...(subject.selectedText
       ? ['Selected words:', '', fenced(subject.selectedText, 'text'), '']
@@ -171,15 +231,81 @@ export type BugReportIssueOptions = {
   readonly notes?: (report: BugReport) => readonly string[];
 };
 
+function targetCluesHint(report: BugReport): string | null {
+  const subjects = [
+    ...(report.annotations?.map((pin) => pin.subject) ?? []),
+    ...(report.subject ? [report.subject] : []),
+  ];
+  const testIds = [...new Set(subjects.flatMap((s) => s.testIds))].slice(0, 8);
+  const components = [
+    ...new Set(subjects.flatMap((s) => (s.component ? [s.component] : []))),
+  ].slice(0, 6);
+  const parts = [
+    testIds.length
+      ? `testIds ${testIds.map(inline).filter(Boolean).join(', ')}`
+      : null,
+    components.length
+      ? `components ${components.map(inline).filter(Boolean).join(', ')}`
+      : null,
+  ].filter((part): part is string => part !== null);
+  return parts.length > 0
+    ? `Target clues to inspect first: ${parts.join(' · ')}.`
+    : null;
+}
+
+function reproContextHint(report: BugReport): string | null {
+  const app = detail(report, 'app');
+  const device = detail(report, 'device');
+  const size =
+    typeof device['width'] === 'number' && typeof device['height'] === 'number'
+      ? inline(`${device['width']}x${device['height']}`)
+      : null;
+  const tags = [inline(device['theme']), inline(device['platform'])].filter(
+    (tag): tag is string => tag !== null
+  );
+  const path = inline(app['path']);
+  if (!size && tags.length === 0) return null;
+  const detailText = [size, tags.length ? `(${tags.join(', ')})` : null]
+    .filter(Boolean)
+    .join(' ');
+  return `Repro viewport: ${detailText}${path ? ` at ${path}` : ''}.`;
+}
+
+function troubleSummaryHint(report: BugReport): string | null {
+  const troubles = report.debugInfo.events.filter(
+    (event) => event.kind === 'trouble'
+  );
+  const latest = troubles[troubles.length - 1];
+  if (!latest) return null;
+  const line = inline((latest.text.split('\n')[0] ?? '').slice(0, 160));
+  return `Recorded ${troubles.length} trouble event(s)${line ? `; newest: ${line}` : ''}.`;
+}
+
+function imageAttachmentHint(report: BugReport): string | null {
+  const hasImageAttachment = report.attachments.some((a) =>
+    a.contentType.startsWith('image/')
+  );
+  return hasImageAttachment
+    ? 'An image file arrived as an attachment outside inline screenshots; download it to inspect visually.'
+    : null;
+}
+
 function forWhoeverFixesThis(
   report: BugReport,
   options: BugReportIssueOptions
 ): string[] {
   const commit = commitOf(report);
+  const hints = [
+    targetCluesHint(report),
+    reproContextHint(report),
+    troubleSummaryHint(report),
+    imageAttachmentHint(report),
+  ].filter((hint): hint is string => hint !== null);
   return [
     '**For whoever fixes this**',
     '',
     '- Reproduce it by repeating the choices above in order. A name in [brackets] is the `data-testid` of the control that was chosen.',
+    ...hints.map((hint) => `- ${hint}`),
     ...(commit
       ? [`- The app was built from \`${commit}\`: \`git checkout ${commit}\`.`]
       : []),
@@ -216,6 +342,7 @@ export function bugReportIssue(
     '',
     fenced(report.description, 'text'),
     '',
+    ...kindOf(report),
     ...sentBy(report),
     ...about(report),
     ...where(report, options.repository),

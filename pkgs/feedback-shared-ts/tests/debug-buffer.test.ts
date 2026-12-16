@@ -81,3 +81,18 @@ test('events of the last visit come back in order, without the stale or unreadab
     'Opened the app at /',
   ]);
 });
+
+test('bursts of identical trouble events coalesce instead of evicting earlier breadcrumbs', () => {
+  const { clock, debug } = buffer();
+  debug.record('choice', 'Chose "Play"');
+  for (let i = 0; i < 5; i++) {
+    clock.advance(500);
+    debug.record('trouble', 'Request failed: GET /audio.mp3 answered 0');
+  }
+  const events = debug.snapshot();
+  expect(events).toHaveLength(2);
+  expect(events[0]?.text).toBe('Chose "Play"');
+  expect(events[1]?.text).toBe(
+    'Request failed: GET /audio.mp3 answered 0 (×5)'
+  );
+});

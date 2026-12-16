@@ -27,6 +27,7 @@ export type GitHubBugReportRecordsOptions = {
   readonly apiOrigin?: string;
   readonly reportBaseUrl?: string;
   readonly notes?: BugReportIssueOptions['notes'];
+  readonly labels?: (report: BugReport) => readonly string[];
 };
 
 type Issue = {
@@ -126,18 +127,26 @@ export class GitHubBugReportRecords implements BugReportRecords {
     const newest = await this.newest(1);
     const found = newest.map((issue) => received(issue, id)).find(Boolean);
     if (found) return found;
+    if (newest.length < PAGE) return null;
     const query = [
       `repo:${this.options.repository}`,
       'is:issue',
       ...this.labels.slice(1).map((label) => `label:"${label}"`),
       `"${id}" in:body`,
     ].join(' ');
-    const items = searchItems(
-      await this.read(
-        `/search/issues?q=${encodeURIComponent(query)}&per_page=10`
-      )
-    );
-    return items.map((issue) => received(issue, id)).find(Boolean) ?? null;
+    try {
+      const items = searchItems(
+        await this.read(
+          `/search/issues?q=${encodeURIComponent(query)}&per_page=10`
+        )
+      );
+      return items.map((issue) => received(issue, id)).find(Boolean) ?? null;
+    } catch (error) {
+      if (error instanceof Error && /(?:403|429)$/.test(error.message)) {
+        return null;
+      }
+      throw error;
+    }
   }
 
   async countOnDay(day: string, reporterId: string): Promise<DailyBugReports> {
@@ -170,6 +179,21 @@ export class GitHubBugReportRecords implements BugReportRecords {
       throw new Error(`GitHub would not take an issue: ${response.status}`);
   }
 
+  private labelsFor(report: BugReport): readonly string[] {
+    const extra = this.options.labels?.(report) ?? [];
+    if (extra.length === 0) return this.labels;
+    const seen = new Set(this.labels);
+    const merged = [...this.labels];
+    for (const label of extra) {
+      const trimmed = label.trim();
+      if (trimmed && !seen.has(trimmed)) {
+        seen.add(trimmed);
+        merged.push(trimmed);
+      }
+    }
+    return merged;
+  }
+
   async record(report: BugReport): Promise<CreatedIssue> {
     const issue = bugReportIssue(report, {
       repository: this.options.repository,
@@ -187,7 +211,7 @@ export class GitHubBugReportRecords implements BugReportRecords {
         body: JSON.stringify({
           title: issue.title,
           body: `${marker}\n\n${issue.body}`.slice(0, MAX_ISSUE_BODY),
-          labels: this.labels,
+          labels: this.labelsFor(report),
         }),
       }
     );

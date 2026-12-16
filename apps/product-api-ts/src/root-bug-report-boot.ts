@@ -26,6 +26,7 @@ import {
   type DailyBugReportLimit,
   readBugReporterTrust,
 } from '@pkgs/feedback-shared-ts/bug-report';
+import { bugReportLabels } from './bug-report-labels';
 import { bugReportOrigins } from './bug-report-origins';
 import { createOnceCell } from './once-cell';
 
@@ -140,6 +141,7 @@ function createGitHubRecords(
     ...(apiOrigin ? { apiOrigin } : {}),
     reportBaseUrl: `${origin}${BUG_REPORT_PATH}/reports`,
     notes: agentNotes,
+    labels: bugReportLabels,
   });
 }
 

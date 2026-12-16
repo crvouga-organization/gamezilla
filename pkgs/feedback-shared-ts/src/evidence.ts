@@ -1,12 +1,38 @@
 import type { ScreenBox, ScreenshotFile } from './types';
 
+export type ScreenshotAnnotationMark = {
+  readonly box: ScreenBox;
+  readonly label?: string | undefined;
+};
+
 export type ScreenshotOptions = {
   readonly highlight?: ScreenBox | undefined;
+  readonly marks?: readonly ScreenshotAnnotationMark[] | undefined;
   readonly signal?: AbortSignal | undefined;
 };
 
 export type ScreenshotPort = {
   capture(options?: ScreenshotOptions): Promise<ScreenshotFile | null>;
+};
+
+export type ImageNormalizationInput = {
+  readonly name: string;
+  readonly contentType: string;
+  readonly size: number;
+  blob(): Promise<Blob>;
+};
+
+export type ImageNormalizationOptions = {
+  readonly maxBytes: number;
+  readonly maxDimension?: number | undefined;
+  readonly signal?: AbortSignal | undefined;
+};
+
+export type ImageNormalizationPort = {
+  normalize(
+    file: ImageNormalizationInput,
+    options: ImageNormalizationOptions
+  ): Promise<ScreenshotFile | null>;
 };
 
 export type VideoCompressionInput = {
