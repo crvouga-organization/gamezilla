@@ -1,0 +1,4 @@
+{
+  "summary": "The nightly Quoridor Storybook sweep loaded and audited every state of a variant in one test. At 390px under CPU throttling a state takes up to 20s on a CI runner, so those tests passed their 180s timeout and Verify Nightly failed. Each sweep now covers at most six states.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/quoridor-sweeps.test.ts"
+}
