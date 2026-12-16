@@ -46,7 +46,8 @@ function placementTip(board: string, scoreless: number): GameCompanionTip {
     return {
       topic: 'wordCross',
       mood: 'curious',
-      message: t`Can one letter at ${square} make words both across and down?`,
+      quiet: true,
+      message: t`A tile at ${square} can connect words across and down.`,
       cells: [square],
     };
   }
@@ -56,17 +57,19 @@ function placementTip(board: string, scoreless: number): GameCompanionTip {
     return {
       topic: 'wordBonus',
       mood: 'curious',
+      quiet: true,
       message:
         bonus === 'TW' || bonus === 'DW'
-          ? t`The bonus at ${square} multiplies the whole word. What fits there?`
-          : t`Can you put a valuable letter on the bonus at ${square}?`,
+          ? t`The bonus at ${square} multiplies the whole word.`
+          : t`The bonus at ${square} boosts a high-value tile.`,
       cells: [square],
     };
   }
   return {
     topic: 'wordParallel',
     mood: 'curious',
-    message: t`Try laying a word beside another. Each crossing word also scores.`,
+    quiet: true,
+    message: t`Laying a word beside another lets every crossing letter score.`,
   };
 }
 
@@ -103,7 +106,8 @@ export function wordTilesCompanionTip(
       : {
           topic: 'wordBag',
           mood: 'thinking',
-          message: t`Too few tiles to exchange. Which awkward letters can you use now?`,
+          quiet: true,
+          message: t`Too few tiles left to exchange. Play awkward letters soon.`,
         };
   return placementTip(game.board, game.scoreless);
 }

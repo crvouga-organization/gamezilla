@@ -94,6 +94,14 @@ function lessonVoice(
   };
 }
 
+function isExactOnlyLessonConcept(concept: string): boolean {
+  return (
+    concept === 'lessonStarted' ||
+    concept === 'lessonAttempt' ||
+    concept === 'lessonHint'
+  );
+}
+
 export function useLessonCues(args: {
   readonly snapshot: Accessor<LessonCueSnapshot>;
   readonly cues: Accessor<GameCues | undefined>;
@@ -106,6 +114,9 @@ export function useLessonCues(args: {
       setPrompt({
         scope: 'lesson',
         key: [now.run, now.moveCount, now.retries, now.hint].join(':'),
+        ...(isExactOnlyLessonConcept(voice.query.concept)
+          ? { exactOnly: true }
+          : {}),
         ...practicePrompt(voice),
       });
     } else if (

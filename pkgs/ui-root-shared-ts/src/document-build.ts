@@ -10,7 +10,7 @@ export type OpeningSubject = 'application' | 'installed' | 'site' | 'harness';
 const sources = {
   application: {
     'browser-opening.html': 'pkgs/ui-shell-client-ts/src/browser-opening.html',
-    'browser-opening.css': 'pkgs/ui-root-client-ts/src/browser-opening.css',
+    'browser-opening.css': 'pkgs/ui-shell-client-ts/src/browser-opening.css',
   },
   harness: {
     'opening.html': 'pkgs/ui-shell-client-ts/src/harness-opening.html',

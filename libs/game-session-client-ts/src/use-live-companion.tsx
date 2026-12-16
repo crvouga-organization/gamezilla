@@ -190,12 +190,33 @@ type Line = FrameCompanion['line'];
 
 const HINT_MOODS: readonly CompanionMood[] = ['thinking', 'curious', 'pleased'];
 
+const EXACT_ONLY_TOPICS: ReadonlySet<string> = new Set([
+  'threat',
+  'slip loose piece',
+  'slip free piece',
+  'wins piece',
+  'forks',
+  'pins',
+  'skewers',
+  'passed pawn',
+  'outpost',
+  'open file',
+  'gift piece',
+]);
+
+function needsExactMatch(topic: string): boolean {
+  return topic.startsWith('opening ') || EXACT_ONLY_TOPICS.has(topic);
+}
+
 function hintLine(hint: Hint, facts: CompanionFacts): Line {
+  const message = hint.suggestion.steps[hint.step] ?? '';
   return {
-    message: hint.suggestion.steps[hint.step] ?? '',
+    message,
     prompt: {
       scope: 'bot',
       key: `${hint.at}:hint:${hint.step}`,
+      message,
+      exactOnly: hint.step > 0,
       query: { concept: 'hint', revealed: fullyShown(hint), ...facts },
     },
     contextKey: `${hint.at}:hint:${hint.step}`,
@@ -212,18 +233,19 @@ function saidLine(found: Guided, said: Observation): Line {
     prompt: {
       scope: 'bot',
       key: `${positionKey(found)}:${said.at}:${topic}`,
+      message,
+      exactOnly: needsExactMatch(topic),
       query:
         said.at !== positionKey(found)
           ? { concept: 'observing' }
           : (said.speech ?? { concept: 'gameStarted', ...found.facts }),
       focus: said.cells ? { cells: said.cells } : undefined,
-      idle: myTurn(found) ? { concept: 'botIdle', ...found.facts } : undefined,
     },
     move: verdict,
   };
 }
 
-function outlookLine({ game, side, guide, facts }: Guided): Line {
+function outlookLine({ game, side, guide }: Guided): Line {
   const outlook = guide.outlook(game.fen, side);
   return {
     ...standingWords(outlook, game.id, ownTurns({ game, side })),
@@ -231,11 +253,7 @@ function outlookLine({ game, side, guide, facts }: Guided): Line {
     prompt: {
       scope: 'bot',
       key: `${positionKey({ game, side })}:${outlook.topic}`,
-      query:
-        game.turn === side
-          ? { concept: 'movePlayed', topic: outlook.topic }
-          : { concept: 'observing' },
-      idle: game.turn === side ? { concept: 'botIdle', ...facts } : undefined,
+      query: { concept: 'observing' },
     },
     hushed: true,
   };

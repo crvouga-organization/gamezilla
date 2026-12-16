@@ -146,7 +146,7 @@ function observation(
   if (input.viewingHistory)
     return {
       kind: 'review',
-      text: 'You’re looking back. Return to the latest move to play on.',
+      text: 'You’re looking back. Return to the latest move.',
     };
   if (input.status === 'solving' && input.opponentReplying)
     return {
@@ -161,7 +161,7 @@ function observation(
   if (input.status === 'revealed')
     return {
       kind: 'revealed',
-      text: 'Here’s the answer. Step through it to see why it works.',
+      text: 'Here’s the answer. Step through to see why.',
     };
   if (input.status === 'skipped')
     return {
@@ -180,7 +180,7 @@ function ongoingObservation(
       kind: 'hint',
       text:
         input.hint === 'highlight'
-          ? 'Start with the highlighted piece. Where could it go?'
+          ? 'Start with the highlighted piece on the board.'
           : 'Follow the arrow.',
     };
   if (board.isCheck)

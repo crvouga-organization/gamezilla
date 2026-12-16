@@ -1,4 +1,4 @@
-import type { UiCue, UiCuePort } from './theme-context/index';
+import type { UiCue, UiCuePort } from '@pkgs/ui-root-client-ts/theme-context';
 
 export const REPEAT_QUIET_MS = 30;
 export const TICK_QUIET_MS = 45;

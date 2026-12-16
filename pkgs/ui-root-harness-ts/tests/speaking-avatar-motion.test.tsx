@@ -9,10 +9,13 @@ afterEach(cleanup);
 
 const face = () => mustQuery('[data-component="CompanionFace"]');
 const mouth = () => mustQuery('[data-companion-mouth]');
+const crown = () => mustQuery('[data-companion-crown]');
+const bubble = () => mustQuery('[data-component="SpeechBubble"]');
 
-test('speaking uses the recording length and releases the mouth when playback stops', () => {
+test('speaking uses the recording length across mouth, head, and crown and releases when playback stops', () => {
   const [speaking, setSpeaking] = createSignal(false);
   const [solved, setSolved] = createSignal(false);
+  const [envelope, setEnvelope] = createSignal<readonly number[] | null>(null);
   renderUi(() => (
     <SpeakingAvatar
       message="One more move. Can you see it?"
@@ -21,15 +24,20 @@ test('speaking uses the recording length and releases the mouth when playback st
         isLoading: () => false,
         isSpeaking: speaking,
         durationMs: () => 2450,
+        envelope,
       })}
     />
   ));
   expect(mouth().getAnimations()).toHaveLength(0);
+  expect(crown().getAnimations()).toHaveLength(0);
   setSpeaking(true);
   flush();
   const animation = mouth().getAnimations()[0];
   expect(animation?.effect?.getTiming().duration).toBe(2450);
+  expect(crown().getAnimations()[0]?.effect?.getTiming().duration).toBe(2450);
   expect(face()).toHaveAttribute('data-speaking', 'true');
+  expect(face()).toHaveAttribute('data-choreographed', 'true');
+  expect(bubble()).toHaveAttribute('data-speaking', 'true');
   expect(mustQuery('[data-speech-caption]')).toHaveTextContent(
     'One more move. Can you see it?'
   );
@@ -38,10 +46,15 @@ test('speaking uses the recording length and releases the mouth when playback st
   flush();
   expect(face()).toHaveAttribute('data-mood', 'curious');
   expect(mouth().getAnimations()[0]).toBe(animation);
+  setEnvelope([0.1, 0.85, 0.4, 0.05]);
+  flush();
+  expect(mouth().getAnimations()).toHaveLength(1);
   setSpeaking(false);
   flush();
   expect(mouth().getAnimations()).toHaveLength(0);
+  expect(crown().getAnimations()).toHaveLength(0);
   expect(face()).toHaveAttribute('data-speaking', 'false');
+  expect(face()).toHaveAttribute('data-choreographed', 'false');
   expect(face()).toHaveAttribute('data-mood', 'delighted');
   expect(document.querySelector('[data-speech-caption]')).toBeNull();
 });
