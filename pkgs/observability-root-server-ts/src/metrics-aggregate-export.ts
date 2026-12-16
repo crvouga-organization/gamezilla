@@ -16,6 +16,7 @@ import {
   nanoString,
 } from './metrics-aggregate-fold';
 
+export const AGGREGATE_SERIES_PER_STORED_VALUE = 512;
 const GAUGE_STALE_MS = 600_000;
 const FLUSH_TIMEOUT_MS = 8_000;
 
@@ -91,6 +92,59 @@ export function parseStoredAggregateState(
     if (validStoredSeries(entry)) series[key] = entry;
   }
   return { startTimeUnixNano: start, series };
+}
+
+function chunkKey(key: string, index: number): string {
+  return `${key}:${String(index)}`;
+}
+
+export function aggregateStateEntries(
+  state: AggregateState,
+  key: string
+): Record<string, unknown> {
+  const all = Object.entries(state.series);
+  const chunks = Math.max(
+    1,
+    Math.ceil(all.length / AGGREGATE_SERIES_PER_STORED_VALUE)
+  );
+  const seriesOf = (index: number) =>
+    Object.fromEntries(
+      all.slice(
+        index * AGGREGATE_SERIES_PER_STORED_VALUE,
+        (index + 1) * AGGREGATE_SERIES_PER_STORED_VALUE
+      )
+    );
+  const entries: Record<string, unknown> = {
+    [key]: {
+      startTimeUnixNano: state.startTimeUnixNano,
+      chunks,
+      series: seriesOf(0),
+    },
+  };
+  for (let index = 1; index < chunks; index++)
+    entries[chunkKey(key, index)] = { series: seriesOf(index) };
+  return entries;
+}
+
+export async function readStoredAggregateState(
+  get: (key: string) => Promise<unknown>,
+  key: string,
+  nowMs: number
+): Promise<AggregateState> {
+  const first = await get(key);
+  const chunks = isRecord(first) ? Number(first['chunks'] ?? 1) : 1;
+  if (!isRecord(first) || !(chunks > 1))
+    return parseStoredAggregateState(first, nowMs);
+  const rest = await Promise.all(
+    Array.from({ length: chunks - 1 }, (_, i) => get(chunkKey(key, i + 1)))
+  );
+  const series = Object.assign(
+    {},
+    ...[first, ...rest].map((chunk) =>
+      isRecord(chunk) ? chunk['series'] : undefined
+    )
+  );
+  return parseStoredAggregateState({ ...first, series }, nowMs);
 }
 
 function toOtlpAttributes(attributes: Readonly<Record<string, string>>) {
