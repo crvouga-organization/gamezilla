@@ -45,7 +45,7 @@ function boardPrompt(session: PlaySession): CompanionPrompt | undefined {
   return {
     scope: 'bot',
     key: [gameKey, ply, boardTip?.topic].join(':'),
-    ...(spoken ? tipPrompt(spoken, facts, record?.turns === true) : QUIET),
+    ...(spoken ? tipPrompt(spoken, facts) : QUIET),
   };
 }
 
@@ -55,10 +55,10 @@ const QUIET: Pick<CompanionPrompt, 'query'> = {
 
 function tipPrompt(
   tip: GameCompanionTip,
-  facts: Partial<NonNullable<PlaySession['companionFacts']>>,
-  turns: boolean
-): Pick<CompanionPrompt, 'query' | 'focus' | 'idle'> {
+  facts: Partial<NonNullable<PlaySession['companionFacts']>>
+): Pick<CompanionPrompt, 'query' | 'focus' | 'exactOnly'> {
   return {
+    exactOnly: true,
     query: {
       concept: 'board',
       topic: tip.topic,
@@ -66,7 +66,6 @@ function tipPrompt(
       ...facts,
     },
     focus: tip.cells ? { cells: tip.cells } : undefined,
-    idle: turns ? { concept: 'botIdle', ...facts } : undefined,
   };
 }
 
@@ -123,11 +122,10 @@ export function ReplayPrompt(props: {
 }): JSX.Element {
   const question = () => {
     if (props.tip) return props.tip.message;
-    if (props.ply === 0)
-      return t`Try to predict the next move before you reveal it.`;
+    if (props.ply === 0) return t`Step through and I'll walk you through it.`;
     if (props.ply === props.total)
-      return t`Where did the game turn? Step back to that moment.`;
-    return t`What changed here? Go back one step to compare.`;
+      return t`Great review. Carry one takeaway forward.`;
+    return t`Stepping through. Notice how the threats shift here.`;
   };
   return (
     <Show when={props.total > 0}>
@@ -138,6 +136,7 @@ export function ReplayPrompt(props: {
         prompt={{
           scope: 'review',
           key: [props.ply, props.total, props.tip?.topic].join(':'),
+          exactOnly: Boolean(props.tip),
           query: props.tip
             ? { concept: 'boardReviewed', topic: props.tip.topic }
             : {

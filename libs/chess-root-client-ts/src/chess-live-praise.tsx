@@ -24,7 +24,7 @@ function praise(
     topic,
     tone: 'praise',
     mood: 'pleased',
-    minimumTurns: 2,
+    minimumTurns: 1,
     lines,
     ...over,
   };
@@ -37,10 +37,13 @@ function brilliant(verdict: ChessVerdict): CompanionRemark {
   return praise(
     'brilliant',
     given === null
-      ? [t`That's a brilliant find.`]
+      ? [
+          t`Brilliant sacrifice. And it completely works.`,
+          t`Bold sacrifice. That opens everything up.`,
+        ]
       : [
-          t`You offered the ${given}. What happens if they take it?`,
-          t`Which threat makes the ${given} worth offering?`,
+          t`Brilliant ${given} sacrifice. And it completely works.`,
+          t`Bold ${given} sacrifice — everything opens up from here.`,
         ],
     { mood: 'delighted', minimumTurns: 0 }
   );
@@ -48,9 +51,9 @@ function brilliant(verdict: ChessVerdict): CompanionRemark {
 
 function great(): CompanionRemark {
   return praise('great', [
-    t`Nice find. That was the strongest move here.`,
-    t`That move makes a real difference here.`,
-    t`You found the one move that stands out.`,
+    t`Great find. That was the best move here.`,
+    t`Spot on. Really sharp choice.`,
+    t`You found the strongest idea on the board.`,
   ]);
 }
 
@@ -61,12 +64,12 @@ function winsPiece(fact: PieceFact): CompanionRemark | null {
     'wins piece',
     fact.unguarded
       ? [
-          t`That ${piece} was loose, and you saw it.`,
-          t`A free ${piece}. Good eyes.`,
+          t`That ${piece} was loose, and you spotted it.`,
+          t`A free ${piece}. Good tactical eye.`,
         ]
       : [
-          t`Their ${piece} for something smaller. A good deal.`,
-          t`You come out ahead on that one.`,
+          t`Their ${piece} for something smaller. Clean gain.`,
+          t`That trade works cleanly in your favor.`,
         ]
   );
 }
@@ -74,7 +77,7 @@ function winsPiece(fact: PieceFact): CompanionRemark | null {
 function gainRemark(fact: MoveFact): CompanionRemark | null {
   switch (fact.kind) {
     case 'mates':
-      return praise('mates', [t`Checkmate. Beautifully done.`], {
+      return praise('mates', [t`Checkmate. What a clean finish.`], {
         mood: 'delighted',
         minimumTurns: 0,
       });
@@ -82,16 +85,16 @@ function gainRemark(fact: MoveFact): CompanionRemark | null {
       return praise(
         'promotes',
         [
-          t`All the way. A new piece on the board.`,
-          t`That pawn earned its promotion.`,
+          t`Promoted. A brand new queen joins the board.`,
+          t`That pawn marched all the way across.`,
         ],
         { mood: 'delighted', minimumTurns: 1 }
       );
     case 'forks': {
       const targets = forkedNames(fact);
       return praise('forks', [
-        t`Fork! You hit ${targets} at once.`,
-        t`You've put pressure on ${targets} with one move.`,
+        t`Nice fork — hitting ${targets} at once.`,
+        t`One move, attacking ${targets} together.`,
       ]);
     }
     case 'wins piece':
@@ -108,25 +111,25 @@ function lineRemark(fact: MoveFact): CompanionRemark | null {
       const behind = pieceName(fact.behind);
       if (fact.behind === 'k')
         return praise('pins', [
-          t`A pin. The ${piece} shields its king and has to stay on that line.`,
-          t`Pinned. The ${piece} has to keep shielding the king.`,
+          t`Strong pin. Their ${piece} is stuck shielding the king.`,
+          t`Pinned down nicely — that ${piece} can't move away.`,
         ]);
       return praise('pins', [
-        t`A pin. If that ${piece} moves, the ${behind} behind it is exposed.`,
-        t`Can you attack the pinned ${piece} again?`,
+        t`Nice pin. If that ${piece} moves, the ${behind} falls.`,
+        t`Pinned their ${piece} to the ${behind}. Now pile pressure on it.`,
       ]);
     }
     case 'skewers': {
       const behind = pieceName(fact.behind);
       return praise('skewers', [
-        t`A skewer. When the front piece moves, the ${behind} is next.`,
+        t`Clean skewer. When the front piece moves, the ${behind} falls.`,
       ]);
     }
     case 'double check':
-      return praise('double check', [t`Double check. Only the king can move.`]);
+      return praise('double check', [t`Double check. Their king has to move.`]);
     case 'discovers check':
       return praise('discovers check', [
-        t`A discovered check. You opened a line to the king.`,
+        t`Great discovered check. The line opened right up.`,
       ]);
     default:
       return null;
@@ -134,34 +137,60 @@ function lineRemark(fact: MoveFact): CompanionRemark | null {
 }
 
 function once(topic: string, lines: Lines): CompanionRemark {
-  return praise(topic, lines, { minimumTurns: 4, once: true });
+  return praise(topic, lines, { minimumTurns: 2, once: true });
 }
 
 function ideaRemark(fact: MoveFact): CompanionRemark | null {
   switch (fact.kind) {
     case 'castles':
       return once('castles', [
-        t`Castling brings your rook closer to the center.`,
-        t`Your king is off the central files. Where could the rook go next?`,
-        t`One move brings the rook in and moves your king out of the center.`,
+        t`Nice castling. King safe and rook active.`,
+        t`Good timing. Your king has a safe shelter now.`,
       ]);
     case 'passed pawn':
       return once('passed pawn', [
-        t`Your pawn on ${fact.square} is past all of theirs. It could go far.`,
-        t`That makes a passed pawn on ${fact.square}. Look after it.`,
+        t`Passed pawn on ${fact.square}. Support it down the board.`,
+        t`That creates a passed pawn on ${fact.square}. Look after it.`,
       ]);
     case 'seventh rank':
       return once('seventh rank', [
-        t`Your rook can attack from behind their pawns now.`,
+        t`Rook on the seventh rank. Real pressure there.`,
       ]);
     case 'outpost':
       return once('outpost', [
-        t`The knight settles on ${fact.square}. No pawn can ever chase it off.`,
+        t`Great knight outpost on ${fact.square}. No pawn can chase it.`,
       ]);
     case 'open file':
       return once('open file', [
-        t`The rook takes the open ${fact.file}-file. That's where rooks belong.`,
+        t`Strong choice. Your rook owns the open ${fact.file}-file now.`,
       ]);
+    default:
+      return null;
+  }
+}
+
+function bestMoveRemark(fact: MoveFact): CompanionRemark | null {
+  switch (fact.kind) {
+    case 'checks':
+      return praise(
+        'strong',
+        [t`Strong check. Keeps them under real pressure.`],
+        {
+          minimumTurns: 2,
+        }
+      );
+    case 'develops': {
+      const piece = pieceName(fact.piece);
+      return praise(
+        'strong',
+        [t`Clean development — that brings your ${piece} right into the game.`],
+        { minimumTurns: 2 }
+      );
+    }
+    case 'centre':
+      return praise('strong', [t`Best move. You take control of the center.`], {
+        minimumTurns: 2,
+      });
     default:
       return null;
   }
@@ -183,7 +212,12 @@ export function praiseRemarks(
   if (gain !== null) return [gain];
   if (verdict.grade === 'great') return [great()];
   const idea = firstTold(verdict.merits, ideaRemark);
-  return idea === null ? [] : [idea];
+  if (idea !== null) return [idea];
+  if (verdict.grade === 'best' && !verdict.retakes) {
+    const bestIdea = firstTold(verdict.merits, bestMoveRemark);
+    if (bestIdea !== null) return [bestIdea];
+  }
+  return [];
 }
 
 export function openingRemarks(

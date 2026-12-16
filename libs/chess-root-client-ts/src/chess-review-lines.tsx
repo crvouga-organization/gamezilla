@@ -11,7 +11,7 @@ import {
   Phrasebook,
   pieceName,
 } from './chess-companion-names';
-import { faultTold, gainTold, ideaTold } from './chess-move-lines';
+import { faultTold, gainTold, ideaTold, purposeOf } from './chess-move-lines';
 import { openingIdea } from './chess-opening-lines';
 
 type PlainGrade = Exclude<MoveGrade, 'brilliant'>;
@@ -19,47 +19,50 @@ type PlainGrade = Exclude<MoveGrade, 'brilliant'>;
 function plainLines(grade: PlainGrade): Lines {
   const lines: Readonly<Record<PlainGrade, () => Lines>> = {
     great: () => [
-      t`The standout move here. Nothing else I tried came close.`,
-      t`A great find. The other moves were much weaker.`,
+      t`A standout find. The other options were much weaker.`,
+      t`Great move. That really shifts the position.`,
     ],
     best: () => [
-      t`My choice too.`,
-      t`The best move I can find here.`,
-      t`Hard to improve on that.`,
-      t`Exactly the right idea.`,
+      t`Strong find — the best move in this position.`,
+      t`Clean, accurate play.`,
+      t`Hard to improve on that move.`,
+      t`Right on target.`,
     ],
     excellent: () => [
-      t`A strong move.`,
-      t`Very close to the best.`,
+      t`A strong, accurate move.`,
+      t`Very close to the engine's top choice.`,
       t`Well judged.`,
-      t`That makes the position better.`,
+      t`That keeps good pressure on the board.`,
     ],
     good: () => [
-      t`A steady move.`,
-      t`Nothing wrong with that.`,
-      t`Solid enough.`,
-      t`A useful move.`,
+      t`Steady move that keeps your position solid.`,
+      t`Clean, sensible choice.`,
+      t`Solid development here.`,
+      t`A practical, steady move.`,
     ],
     book: () => [
-      t`A well-known move.`,
-      t`Still following theory.`,
-      t`Many games have gone this way.`,
+      t`A well-known book move.`,
+      t`Following established opening theory.`,
+      t`Standard opening play on both sides.`,
     ],
-    forced: () => [t`The only legal move.`, t`No choice there.`],
+    forced: () => [t`The only legal move here.`, t`No other choice available.`],
     inaccuracy: () => [
-      t`Playable, but there was more to be had.`,
-      t`A little passive.`,
-      t`Fine, though the position asked for more.`,
+      t`Playable, though there was a bit more available.`,
+      t`A little passive for this position.`,
+      t`Fine, though another move pressed harder.`,
     ],
     mistake: () => [
-      t`This makes life harder.`,
-      t`This hands over the initiative.`,
+      t`This makes the position harder to handle.`,
+      t`This lets some pressure slip away.`,
     ],
     miss: () => [
-      t`There was a chance to punish the last move, and this lets it go.`,
-      t`The door was open here, and it closes again.`,
+      t`There was a chance to punish their slip here.`,
+      t`An opportunity opened up here and slipped past.`,
     ],
-    blunder: () => [t`This changes the game.`, t`A big turning point.`],
+    blunder: () => [
+      t`This swings the position sharply.`,
+      t`A major turning point.`,
+    ],
   };
   return lines[grade]();
 }
@@ -143,7 +146,12 @@ export class ChessReviewer {
       t`${move} was the one to find.`,
       t`Better was ${move}.`,
     ]);
-    return `${cost} ${better}`;
+    const reason = purposeOf(verdict.better.merits);
+    const explained =
+      reason.length > 0
+        ? `${cost} ${move} was stronger: ${reason[0]?.toLowerCase() ?? ''}${reason.slice(1)}`
+        : `${cost} ${better}`;
+    return explained.length <= 130 ? explained : `${cost} ${better}`;
   }
 
   private brilliant(verdict: ChessVerdict): string {
@@ -151,8 +159,8 @@ export class ChessReviewer {
       fact.kind === 'sacrifices' ? pieceName(fact.piece) : null
     );
     return given === null
-      ? t`Brilliant! A very hard move to see.`
-      : t`Brilliant! Giving up the ${given} pays off.`;
+      ? t`Brilliant sacrifice — a very sharp move to spot.`
+      : t`Brilliant! Giving up the ${given} pays off cleanly.`;
   }
 
   private opening(verdict: ChessVerdict): string | null {
