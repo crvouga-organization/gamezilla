@@ -2,7 +2,7 @@ import { insertOutboxEvent } from '@pkgs/outbox-shared-ts/outbox';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { GAME_PLATFORM_NAMESPACE } from './durable-names';
-import { OpponentRequested } from './opponent-requested';
+import { OpponentRetryDue } from './opponent-requested';
 
 export const FORMATION_RETRY_MS = 5_000;
 
@@ -22,7 +22,7 @@ export async function scheduleFormationRetry(
   const at = nowMs + FORMATION_RETRY_MS;
   await insertOutboxEvent(tx, {
     id: `${FORMATION_RETRY_EVENT_PREFIX}${String(Math.floor(at / FORMATION_RETRY_MS))}`,
-    message: OpponentRequested({ ownerId: first.owner_id }),
+    message: OpponentRetryDue({ ownerId: first.owner_id }),
     nowIso: new Date(nowMs).toISOString(),
     availableAt: new Date(at),
   });
