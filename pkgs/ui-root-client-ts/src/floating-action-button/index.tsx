@@ -9,9 +9,9 @@ import type {
   ButtonRenderInput,
 } from '../button-face';
 import { buttonInteraction } from '../button-face';
+import { LabelReserve } from '../button-parts/index';
 import type { IconComponent } from '../create-icon/index';
 import { PlusIcon } from '../icons';
-import { LabelReserve } from '../label-reserve';
 import { Spinner } from '../spinner/index';
 import { emitCue, type UiCueChoice, useUiCue } from '../theme-context/index';
 

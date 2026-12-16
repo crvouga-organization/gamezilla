@@ -7,7 +7,7 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { BrandIcon } from '../brand-icon/index';
-import { LabelReserve } from '../label-reserve';
+import { LabelReserve } from '../button-parts/index';
 import type {
   SocialButtonPalette,
   SocialProviderSpec,

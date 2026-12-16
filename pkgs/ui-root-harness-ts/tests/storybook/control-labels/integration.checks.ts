@@ -1,3 +1,4 @@
+// @io-wall-ok timers
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import {
@@ -18,21 +19,26 @@ function trackControlLayout(page: Page) {
     }
     const before = boxes();
     let change: string[] | undefined;
-    let frame: number;
-    function sample() {
-      const now = boxes();
-      if (
-        now.length !== before.length ||
-        now.some((box, index) => box !== before[index])
-      ) {
-        change = now;
-        return;
+    let stopped = false;
+    async function sample() {
+      for (let frame = 0; frame < 3600; frame++) {
+        await new Promise(requestAnimationFrame);
+        if (stopped) return;
+        const now = boxes();
+        if (
+          now.length !== before.length ||
+          now.some((box, index) => box !== before[index])
+        ) {
+          change = now;
+          return;
+        }
       }
-      frame = requestAnimationFrame(sample);
+      throw new Error('Layout tracking exceeded the frame budget');
     }
-    sample();
-    return () => {
-      cancelAnimationFrame(frame);
+    const sampling = sample();
+    return async () => {
+      stopped = true;
+      await sampling;
       return change ? { before, after: change } : null;
     };
   });
@@ -56,7 +62,10 @@ test('storybook integration: narrow actions keep their places through loading an
   );
   const boxes = () =>
     controls.evaluateAll((items) =>
-      items.map((item) => item.getBoundingClientRect().toJSON())
+      items.map((item) => {
+        const { x, y, width, height } = item.getBoundingClientRect();
+        return { x, y, width, height };
+      })
     );
   const before = await boxes();
   const tracking = await trackControlLayout(page);
@@ -163,12 +172,16 @@ test('storybook integration: player facts stay reachable without resizing the pl
     const chip = label.closest('[data-component="GamePlayerChip"]');
     const facts = label.closest('[class*="chipFacts"]');
     if (!chip || !facts) throw new Error('Missing player facts');
-    const before = chip.getBoundingClientRect().toJSON();
+    const bounds = (el: Element) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return { x, y, width, height };
+    };
+    const before = bounds(chip);
     label.textContent = 'AnUnusuallyLongPlayerStatusThatCannotBreakAtSpaces';
     facts.scrollLeft = facts.scrollWidth;
     return {
       before,
-      after: chip.getBoundingClientRect().toJSON(),
+      after: bounds(chip),
       scroll: facts.scrollLeft,
     };
   });

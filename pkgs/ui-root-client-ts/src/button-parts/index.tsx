@@ -122,6 +122,10 @@ function ButtonIdleContent(props: ButtonContentProps): JSX.Element {
   );
 }
 
+function reserveText(label: JSX.Element): string | undefined {
+  return typeof label === 'string' ? label : undefined;
+}
+
 /**
  * Both rows occupy the same grid cell from the first paint. The same CSS
  * lays out the active and reserved rows, even when a toolbar stacks icons.
@@ -130,10 +134,14 @@ function ButtonIdleContent(props: ButtonContentProps): JSX.Element {
 export function ButtonContent(props: ButtonContentProps): JSX.Element {
   const pending = () => props.phase === 'loading';
   const label = () => props.labels.loadingLabel;
-  const reserve = () =>
-    !pending() && typeof label() === 'string' ? String(label()) : undefined;
+  const reserve = () => (pending() ? undefined : reserveText(label()));
   return (
-    <>
+    <span
+      class={[
+        'flex-auto min-w-0 items-center justify-center',
+        props.labels.loadingLabel == null ? 'box' : 'controlFaces',
+      ]}
+    >
       <ButtonIdleContent {...props} />
       <Show
         when={label() != null}
@@ -165,6 +173,23 @@ export function ButtonContent(props: ButtonContentProps): JSX.Element {
           </p>
         </div>
       </Show>
-    </>
+    </span>
+  );
+}
+
+/** Reserve both dimensions. Plain strings stay out of textContent and accessible names. */
+export function LabelReserve(props: { label: JSX.Element }): JSX.Element {
+  return (
+    <Show when={props.label}>
+      {(label) => (
+        <span
+          class="controlReserve controlLabel"
+          data-reserve={reserveText(label())}
+          aria-hidden="true"
+        >
+          {typeof label() === 'string' ? null : label()}
+        </span>
+      )}
+    </Show>
   );
 }

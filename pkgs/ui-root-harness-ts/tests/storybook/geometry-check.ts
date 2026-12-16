@@ -38,56 +38,23 @@ export async function controlLabelOverflows(page: Page) {
 }
 
 function measureControlLabels(labels: Element[]) {
-  function hasScrollRoom(item: Element, overflow: string, horizontal: boolean) {
-    if (overflow !== 'auto' && overflow !== 'scroll') return false;
-    return horizontal
-      ? item.scrollWidth > item.clientWidth
-      : item.scrollHeight > item.clientHeight;
-  }
-  function outside(item: Element, text: DOMRect, horizontal: boolean) {
+  function outside(box: DOMRect, text: DOMRect, horizontal: boolean) {
     const start = horizontal ? 'left' : 'top';
     const end = horizontal ? 'right' : 'bottom';
-    const box = item.getBoundingClientRect();
     return text[start] < box[start] - 1 || text[end] > box[end] + 1;
   }
-  function clipped(
-    label: Element,
-    control: Element,
-    text: DOMRect,
-    axis: 'x' | 'y'
-  ) {
-    const horizontal = axis === 'x';
-    let item: Element | null = label;
-    while (item) {
-      const style = getComputedStyle(item);
-      const overflow = horizontal ? style.overflowX : style.overflowY;
-      const boundsText =
-        item === control || overflow === 'hidden' || overflow === 'clip';
-      if (boundsText && outside(item, text, horizontal)) return item;
-      if (
-        style.position === 'fixed' ||
-        hasScrollRoom(item, overflow, horizontal)
-      )
-        break;
-      item = item.parentElement;
-    }
-    return null;
+  function scrollable(el: Element, overflow: string, horizontal: boolean) {
+    if (overflow !== 'auto' && overflow !== 'scroll') return false;
+    return horizontal
+      ? el.scrollWidth > el.clientWidth
+      : el.scrollHeight > el.clientHeight;
   }
-
   function visible(label: Element) {
-    let item: Element | null = label;
-    while (item) {
-      if (getComputedStyle(item).clipPath === 'inset(50%)') return false;
-      item = item.parentElement;
-    }
     return (
-      label.checkVisibility({
-        checkOpacity: true,
-        checkVisibilityCSS: true,
-      }) && !label.closest('[aria-hidden="true"], [inert]')
+      label.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) &&
+      !label.closest('[aria-hidden="true"], [inert]')
     );
   }
-
   return labels.filter(visible).flatMap((label) => {
     const control = label.closest(
       'button, a, [role="option"], [role="radio"], [role="combobox"], .badge, [data-component="ListItem"], [data-component="FloatingMenuHeader"], [data-speech-heading]'
@@ -97,17 +64,34 @@ function measureControlLabels(labels: Element[]) {
     range.selectNodeContents(label);
     if (range.getClientRects().length === 0) return [];
     const text = range.getBoundingClientRect();
-    const item =
-      clipped(label, control, text, 'x') ?? clipped(label, control, text, 'y');
+    const parents: Element[] = [];
+    let parent: Element | null = label;
+    for (let depth = 0; depth < 256 && parent; depth++) {
+      if (getComputedStyle(parent).clipPath === 'inset(50%)') return [];
+      parents.push(parent);
+      parent = parent.parentElement;
+    }
+    if (parent)
+      throw new Error('Control nesting exceeds the geometry audit depth');
+    function clipped(horizontal: boolean) {
+      for (const el of parents) {
+        const style = getComputedStyle(el);
+        const overflow = horizontal ? style.overflowX : style.overflowY;
+        const boundsText =
+          el === control || overflow === 'hidden' || overflow === 'clip';
+        if (boundsText && outside(el.getBoundingClientRect(), text, horizontal))
+          return el;
+        if (style.position === 'fixed' || scrollable(el, overflow, horizontal))
+          break;
+      }
+      return null;
+    }
+    const item = clipped(true) ?? clipped(false);
     if (!item) return [];
-    const box = item.getBoundingClientRect();
     return [
       {
         label: label.textContent,
-        control: control.getAttribute('data-component'),
         clippedBy: item.getAttribute('data-component') ?? item.tagName,
-        box: [box.width, box.height],
-        text: [text.width, text.height],
       },
     ];
   });

@@ -197,13 +197,29 @@ function MenuRowTrailing(props: {
   );
 }
 
+function MenuRowCaption(props: MenuRowProps): JSX.Element {
+  const caption = createScreenSlot(() => props.caption);
+  return (
+    <Show when={caption.present()}>
+      <div
+        class={[
+          'text textCaption w-full max-w-full',
+          { holdsLines2: props.captionUpdates === true },
+        ]}
+        aria-live={props.captionUpdates ? 'polite' : undefined}
+      >
+        {caption.content()}
+      </div>
+    </Show>
+  );
+}
+
 function MenuRowBody(
   props: MenuRowProps & { interactive: boolean }
 ): JSX.Element {
   const selected = () => props.selected === true;
   const destructive = () => props.tone === 'destructive';
   const leading = createScreenSlot(() => props.leading);
-  const caption = createScreenSlot(() => props.caption);
   return (
     <div class="box flex-row items-stretch pl-4 min-h-13">
       <Show when={leading.present()}>
@@ -234,17 +250,7 @@ function MenuRowBody(
           >
             {props.title}
           </div>
-          <Show when={caption.present()}>
-            <div
-              class={[
-                'text textCaption w-full max-w-full',
-                { holdsLines2: props.captionUpdates === true },
-              ]}
-              aria-live={props.captionUpdates ? 'polite' : undefined}
-            >
-              {caption.content()}
-            </div>
-          </Show>
+          <MenuRowCaption {...props} />
         </div>
         <MenuRowTrailing
           value={props.value}
