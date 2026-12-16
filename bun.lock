@@ -831,6 +831,7 @@
         "@libs/test-ids-shared-ts": "workspace:*",
         "@lingui/core": "catalog:",
         "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/async-root-shared-ts": "workspace:*",
         "@pkgs/auth-root-client-ts": "workspace:*",
         "@pkgs/auth-root-shared-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
@@ -2949,6 +2950,7 @@
       "name": "@libs/notifications-client-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@libs/app-env-client-ts": "workspace:*",
         "@libs/auth-client-ts": "workspace:*",
         "@libs/moderation-client-ts": "workspace:*",
         "@libs/moderation-shared-ts": "workspace:*",
@@ -8779,6 +8781,7 @@
       "name": "@pkgs/ui-semantic-client-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/async-root-shared-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
         "@pkgs/i18n-shared-ts": "workspace:*",
         "@pkgs/lingui-solid-client-ts": "workspace:*",

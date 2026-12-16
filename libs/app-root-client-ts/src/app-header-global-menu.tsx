@@ -3,6 +3,7 @@ import {
   useGlobalMenuIdentity,
 } from '@libs/app-env-client-ts/global-menu-identity-context';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   AccountMenuTrigger,
@@ -16,6 +17,10 @@ import { createConnectivity } from './use-connectivity';
 
 type MenuViewComponent =
   typeof import('./app-header-global-menu-view').AppHeaderGlobalMenuView;
+
+const GLOBAL_MENU_VIEW = deferredModule(
+  () => import('./app-header-global-menu-view')
+);
 
 function collapsedAccountFace(
   identity: GlobalMenuIdentity,
@@ -40,7 +45,7 @@ export function AppHeaderGlobalMenu(): JSX.Element {
   const preload = (): void => {
     if (loading || LoadedView() !== null) return;
     loading = true;
-    void import('./app-header-global-menu-view')
+    void GLOBAL_MENU_VIEW.load()
       .then((mod) => {
         setLoadedView(() => mod.AppHeaderGlobalMenuView);
       })

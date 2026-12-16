@@ -1,3 +1,4 @@
+import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import {
   type ClockContextValue,
   ClockProvider,
@@ -263,6 +264,9 @@ function VictoryPlaceholder(props: VictoryProps): JSX.Element {
 }
 
 const victoryArtCache: { component?: Component<VictoryProps> } = {};
+const ILLUSTRATION_MODULE = deferredModule(
+  () => import('@pkgs/ui-root-client-ts/illustration')
+);
 
 function DeferredVictoryArt(props: VictoryProps): JSX.Element {
   const [loaded, setLoaded] = createSignal<{
@@ -273,7 +277,7 @@ function DeferredVictoryArt(props: VictoryProps): JSX.Element {
       : { component: victoryArtCache.component }
   );
   if (victoryArtCache.component === undefined) {
-    void import('@pkgs/ui-root-client-ts/illustration').then((module) => {
+    void ILLUSTRATION_MODULE.load().then((module) => {
       victoryArtCache.component = module.VictoryArt;
       setLoaded({ component: module.VictoryArt });
     });

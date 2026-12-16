@@ -1,3 +1,4 @@
+import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import { ActionNotice } from '@pkgs/ui-root-client-ts/action-notice';
 import type { IconProps } from '@pkgs/ui-root-client-ts/create-icon';
 import {
@@ -348,10 +349,12 @@ type IllustrationName = {
     : never;
 }[keyof IllustrationModule];
 
+const ILLUSTRATION_MODULE = deferredModule(
+  () => import('@pkgs/ui-root-client-ts/illustration')
+);
+
 const art = (name: IllustrationName): IllustrationComponent =>
-  deferredArt(() =>
-    import('@pkgs/ui-root-client-ts/illustration').then((m) => m[name])
-  );
+  deferredArt(() => ILLUSTRATION_MODULE.load().then((m) => m[name]));
 
 const SearchArt = art('SearchArt');
 

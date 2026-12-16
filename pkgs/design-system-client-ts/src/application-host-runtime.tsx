@@ -1,4 +1,7 @@
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import {
+  deferredComponent,
+  deferredModule,
+} from '@pkgs/async-root-client-ts/deferred-component';
 import {
   HapticsProvider,
   useOptionalHaptics,
@@ -92,6 +95,10 @@ function createLazySoundEngineProxy(): {
 type FeedbackEngineComponent =
   typeof import('./device-feedback-runtime').DeviceFeedbackEngine;
 
+const DEVICE_FEEDBACK_RUNTIME = deferredModule(
+  () => import('./device-feedback-runtime')
+);
+
 function useInteractionOrOpeningDone(opening: () => boolean): () => boolean {
   const initial = !untrack(opening);
   const [ready, setReady] = createSignal(initial);
@@ -129,7 +136,7 @@ function DeferredEngineMount(props: {
     (enabled) => {
       if (!enabled || loading) return;
       loading = true;
-      void import('./device-feedback-runtime')
+      void DEVICE_FEEDBACK_RUNTIME.load()
         .then((mod) => {
           setEngine(() => mod.DeviceFeedbackEngine);
         })

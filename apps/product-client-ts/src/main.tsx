@@ -177,7 +177,7 @@ function AppBoot(props: {
     if (opening) opening.afterReveal(reveal);
     else reveal();
   }
-  prepareOfflinePlay(opening, offline, clientEnv.network);
+  prepareOfflinePlay(opening, offline, clientEnv.network, wallTimers);
   bootBrowserObservability({
     monotonicNow: monotonicClock.now,
     env: clientEnv,

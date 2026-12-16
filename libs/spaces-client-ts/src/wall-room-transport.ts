@@ -1,9 +1,20 @@
 import type { CreateRoomTransport } from '@libs/app-env-client-ts/client-env';
 import type { RoomTicketPost } from '@libs/spaces-shared-ts/space-room-url';
+import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
 import type {
   ClientTransport,
   ClientTransportHandlers,
 } from '@pkgs/room-root-shared-ts/transport';
+
+const SPACE_ROOM_URL = deferredModule(
+  () => import('@libs/spaces-shared-ts/space-room-url')
+);
+const WEBSOCKET_ROOM_TRANSPORT = deferredModule(
+  () => import('@pkgs/room-adapter-web-shared-ts/websocket-transport')
+);
+const ROOM_TRANSPORT_MEASURES = deferredModule(
+  () => import('./room-transport-measures')
+);
 
 type RoomTransportArgs = Parameters<CreateRoomTransport>[0];
 
@@ -26,9 +37,9 @@ async function buildRealTransport(
   post: RoomTicketPost
 ): Promise<ClientTransport> {
   const [roomUrl, wsTransport, measures] = await Promise.all([
-    import('@libs/spaces-shared-ts/space-room-url'),
-    import('@pkgs/room-adapter-web-shared-ts/websocket-transport'),
-    import('./room-transport-measures'),
+    SPACE_ROOM_URL.load(),
+    WEBSOCKET_ROOM_TRANSPORT.load(),
+    ROOM_TRANSPORT_MEASURES.load(),
   ]);
   return new wsTransport.WebSocketRoomTransport({
     clock: args.clock,

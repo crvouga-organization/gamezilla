@@ -1,4 +1,5 @@
 import { useModeration } from '@libs/moderation-client-ts/moderation-context';
+import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import { useClock } from '@pkgs/clock-client-ts/solid';
 import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
 import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
@@ -24,6 +25,16 @@ type DeferredMutationClientOptions = {
   readonly createId: CreateId;
 };
 
+const CREATE_MUTATION_CLIENT = deferredModule(
+  () => import('@pkgs/sync-engine-client-ts/create-mutation-client')
+);
+const MUTATION_STATUS = deferredModule(
+  () => import('@pkgs/sync-engine-client-ts/mutation-status')
+);
+const WITH_FRAMEWORK_MUTATIONS = deferredModule(
+  () => import('@pkgs/sync-engine-shared-ts/with-framework-mutations')
+);
+
 function createDeferredMutationClient(
   options: DeferredMutationClientOptions
 ): MutationClient {
@@ -31,9 +42,9 @@ function createDeferredMutationClient(
   let pending: Promise<MutationClient> | undefined;
   const ensureClient = (): Promise<MutationClient> => {
     pending ??= Promise.all([
-      import('@pkgs/sync-engine-client-ts/create-mutation-client'),
-      import('@pkgs/sync-engine-client-ts/mutation-status'),
-      import('@pkgs/sync-engine-shared-ts/with-framework-mutations'),
+      CREATE_MUTATION_CLIENT.load(),
+      MUTATION_STATUS.load(),
+      WITH_FRAMEWORK_MUTATIONS.load(),
     ]).then(
       ([
         { createMutationClient },

@@ -65,6 +65,10 @@ const ENGLISH_MESSAGES = deferredModule(
   () => import('@libs/app-root-shared-ts/en-messages')
 );
 
+const CREATE_MUTATION_CLIENT = deferredModule(
+  () => import('@pkgs/sync-engine-client-ts/create-mutation-client')
+);
+
 function AppStatus(): JSX.Element {
   return (
     <Section purpose="heading">
@@ -99,9 +103,7 @@ function PrefetchAfterOpening(props: {
     void Promise.allSettled([
       ENGLISH_MESSAGES.load().then(({ messages }) => i18n.load('en', messages)),
       pool.mutationRegistry(),
-      import('@pkgs/sync-engine-client-ts/create-mutation-client').then((m) =>
-        m.prefetchMutationCapture()
-      ),
+      CREATE_MUTATION_CLIENT.load().then((m) => m.prefetchMutationCapture()),
       subs.prefetch(),
     ]).then(() => {
       reportAppPrefetched();

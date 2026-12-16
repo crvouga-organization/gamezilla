@@ -1,11 +1,16 @@
 import { useLimitDecision } from '@libs/permissions-client-ts/use-can';
 import { LIMIT } from '@libs/permissions-shared-ts/permission-catalog';
+import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import { useHostingInvite } from './hosting-invite';
 import { useSpaceAdmissionsInFlight } from './space-admissions-in-flight';
 import { useHostedSpaceCount } from './use-hosted-space-count';
+
+const START_SPACE_MUTATION = deferredModule(
+  () => import('@libs/spaces-shared-ts/start-space-mutation')
+);
 
 export type StartSpaceResult =
   | { readonly kind: 'created'; readonly spaceId: string }
@@ -43,9 +48,7 @@ export function useStartSpace(): () => Promise<StartSpaceResult> {
       return { kind: 'limited', decision: known };
     }
     const spaceId = createId();
-    const { startSpaceMutation } = await import(
-      '@libs/spaces-shared-ts/start-space-mutation'
-    );
+    const { startSpaceMutation } = await START_SPACE_MUTATION.load();
     const result = await mutationClient.mutate(startSpaceMutation, {
       spaceId,
     });

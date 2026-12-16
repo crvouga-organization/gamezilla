@@ -1,3 +1,4 @@
+import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
 import {
   type GameCuePort,
   GameCuePortProvider,
@@ -33,6 +34,10 @@ const EMPTY_TURN_GAMES: TurnGames = {
 type RuntimeComponent =
   typeof import('./games-bootstrap-runtime').GamesBootstrapRuntime;
 
+const GAMES_BOOTSTRAP_RUNTIME = deferredModule(
+  () => import('./games-bootstrap-runtime')
+);
+
 function LazyGamesRuntimeMount(props: {
   readonly registry: GameRegistry | null;
   readonly onRuntime: (runtime: LoadedGamesRuntime) => void;
@@ -45,7 +50,7 @@ function LazyGamesRuntimeMount(props: {
     (ready) => {
       if (!ready || requested) return;
       requested = true;
-      void import('./games-bootstrap-runtime')
+      void GAMES_BOOTSTRAP_RUNTIME.load()
         .then((mod) => {
           setRuntime(() => mod.GamesBootstrapRuntime);
         })
