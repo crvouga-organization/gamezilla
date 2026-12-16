@@ -125,17 +125,24 @@ type RunContext = {
   readonly sha: string;
   readonly owner: string;
   readonly verdictPath: string | undefined;
+  readonly reportMarker: string | undefined;
 };
 
 function runContext(env: NodeJS.ProcessEnv): RunContext {
   const repository = env['GITHUB_REPOSITORY'] ?? '';
+  const runId = env['GITHUB_RUN_ID']?.trim() ?? '';
+  const attempt = env['GITHUB_RUN_ATTEMPT']?.trim() || '1';
   return {
     workflow: env['CI_WORKFLOW']?.trim() || 'CI',
     repository,
-    url: `${env['GITHUB_SERVER_URL'] ?? 'https://github.com'}/${repository}/actions/runs/${env['GITHUB_RUN_ID'] ?? ''}`,
+    url: `${env['GITHUB_SERVER_URL'] ?? 'https://github.com'}/${repository}/actions/runs/${runId}`,
     sha: env['GITHUB_SHA'] ?? '',
     owner: env['CI_TRIAGE_OWNER'] ?? '',
     verdictPath: env['CI_VERDICT_PATH'],
+    reportMarker:
+      runId === ''
+        ? undefined
+        : `<!-- ci-failure-report:${runId}:${attempt} -->`,
   };
 }
 
@@ -179,6 +186,9 @@ function fileWorkflowIssue(
     red: red.length > 0,
     owner: context.owner,
     runUrl: context.url,
+    ...(context.reportMarker === undefined
+      ? {}
+      : { reportMarker: context.reportMarker }),
   });
   printLine(`${context.workflow}: issue ${action.kind}`);
 }

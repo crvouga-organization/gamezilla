@@ -48,7 +48,8 @@ const HISTORY = /<!-- ci-failure red-since=(\S+) red-runs=(\d+) -->/;
 export function withRedHistory(
   markdown: string,
   previous: string | null,
-  runUrl: string
+  runUrl: string,
+  reportMarker?: string
 ): string {
   const history = previous === null ? null : HISTORY.exec(previous);
   const since = history?.[1] ?? runUrl;
@@ -62,6 +63,7 @@ export function withRedHistory(
     '',
     `<!-- ci-failure red-since=${since} red-runs=${String(runs)} -->`,
     `<!-- ci-failure last-run=${runUrl} -->`,
+    ...(reportMarker === undefined ? [] : [reportMarker]),
     '',
   ].join('\n');
 }
@@ -175,6 +177,7 @@ export function fileFailureIssue(input: {
   readonly red: boolean;
   readonly owner: string;
   readonly runUrl: string;
+  readonly reportMarker?: string;
 }): IssueAction {
   const open = openFailureIssues(input.repository).filter(
     (issue) => issue.title === input.title
@@ -186,7 +189,8 @@ export function fileFailureIssue(input: {
   const body = withRedHistory(
     input.markdown,
     open[0]?.body ?? null,
-    input.runUrl
+    input.runUrl,
+    input.reportMarker
   );
   if (action.kind === 'create') {
     ensureLabel(input.repository);

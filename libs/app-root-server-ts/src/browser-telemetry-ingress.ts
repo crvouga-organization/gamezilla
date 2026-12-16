@@ -24,6 +24,7 @@ export type BrowserTelemetryEnv = Pick<
   | 'serverUrl'
   | 'protection'
   | 'fetch'
+  | 'ingestBrowserMetrics'
   | 'observabilityCollectorUrl'
   | 'observabilityLogsUrl'
   | 'observabilityMetricsUrl'
@@ -85,7 +86,12 @@ export function mountBrowserTelemetryIngress(
       metrics: env.observabilityMetricsUrl,
     };
     const endpoint = endpoints[signal]?.trim();
-    if (endpoint === undefined || endpoint.length === 0) {
+    const acceptsLocalMetrics =
+      signal === 'metrics' && env.ingestBrowserMetrics !== undefined;
+    if (
+      !acceptsLocalMetrics &&
+      (endpoint === undefined || endpoint.length === 0)
+    ) {
       return c.json({ error: 'observability_unavailable' }, 503);
     }
     const denied = preflightDenied(c, env);
@@ -99,24 +105,45 @@ export function mountBrowserTelemetryIngress(
     const outgoingBody = diagnosticBody(body, signal, env);
     if (outgoingBody === undefined)
       return c.json({ error: 'observability_schema_denied' }, 422);
-    const headers = new Headers({
-      'content-type': 'application/json',
+    return forwardTelemetrySignal({
+      env,
+      signal,
+      endpoint,
+      outgoingBody,
     });
-    const authorization = otlpAuthorization({
-      user: env.observabilityCollectorUser,
-      token: env.observabilityCollectorToken,
-    });
-    if (authorization !== undefined) {
-      headers.set('authorization', authorization);
-    }
-    const response = await env.fetch(endpoint, {
-      method: 'POST',
-      headers,
-      body: outgoingBody,
-    });
-    await response.body?.cancel();
-    return new Response(null, { status: response.status });
   });
+}
+
+async function forwardTelemetrySignal(input: {
+  readonly env: BrowserTelemetryEnv;
+  readonly signal: Signal;
+  readonly endpoint: string | undefined;
+  readonly outgoingBody: ArrayBuffer;
+}): Promise<Response> {
+  const { env, signal, endpoint, outgoingBody } = input;
+  if (signal === 'metrics' && env.ingestBrowserMetrics !== undefined) {
+    const ingested = await env.ingestBrowserMetrics(outgoingBody);
+    await ingested.body?.cancel();
+    return new Response(null, { status: ingested.ok ? 200 : ingested.status });
+  }
+  if (endpoint === undefined || endpoint.length === 0) {
+    return new Response(null, { status: 503 });
+  }
+  const headers = new Headers({ 'content-type': 'application/json' });
+  const authorization = otlpAuthorization({
+    user: env.observabilityCollectorUser,
+    token: env.observabilityCollectorToken,
+  });
+  if (authorization !== undefined) {
+    headers.set('authorization', authorization);
+  }
+  const response = await env.fetch(endpoint, {
+    method: 'POST',
+    headers,
+    body: outgoingBody,
+  });
+  await response.body?.cancel();
+  return new Response(null, { status: response.status });
 }
 
 async function readBoundedBody(

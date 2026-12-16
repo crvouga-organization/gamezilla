@@ -70,3 +70,4 @@ import {
 } from '@opentelemetry/api';
 
 export { createWorkerMetrics } from '@pkgs/observability-runtime-shared-ts/signals';
+export { createDeltaJsonMetricExporter } from '@pkgs/observability-runtime-shared-ts/worker-exporters';

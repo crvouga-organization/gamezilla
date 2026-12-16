@@ -41,6 +41,7 @@ export type ServerEnv = {
   readonly observabilityEnvironment?: string;
   readonly observabilityCollectorToken?: string | null;
   readonly observabilityCollectorUser?: string | null;
+  readonly ingestBrowserMetrics?: (payload: ArrayBuffer) => Promise<Response>;
   readonly skipDatabaseUrlPolicy: boolean;
   readonly fetch: (
     input: RequestInfo | URL,
