@@ -1,7 +1,10 @@
 import { expect, test } from 'bun:test';
-import { findOpponentFor } from '@libs/synthetic-population-behavior-shared-ts/game-automation';
+import {
+  findOpponentFor,
+  stopSearch,
+} from '@libs/synthetic-population-behavior-shared-ts/game-automation';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { automationDriver } from './automation-driver';
+import { automationDriver, stubDriver, stubNode } from './automation-driver';
 
 const MENU = Handles.gameMenu('counting');
 const FIND_AN_OPPONENT = Handles.gameChoiceSettings('multiplayer');
@@ -67,4 +70,27 @@ test('an untimed game is found without choosing a clock', async () => {
     await findOpponentFor(driver, { gameId: 'counting', timeControl: '5+3' })
   ).toBe(true);
   expect(actions.at(-1)).toBe(HUB);
+});
+
+test('a match found while stopping a search takes priority over a new opponent', async () => {
+  let matched = false;
+  const driver = stubDriver((id) =>
+    stubNode({
+      isVisible: async () => (id === 'multiplayer-game' ? matched : true),
+      tap: async () => {
+        expect(id).toBe('multiplayer-stop');
+      },
+      wait: async (state, options) => {
+        if (id === 'multiplayer-waiting') {
+          expect(state).toBe('hidden');
+          return;
+        }
+        expect(id).toBe(HUB);
+        expect(state).toBe('visible');
+        expect(options?.visibleOr).toContain('multiplayer-game');
+        matched = true;
+      },
+    })
+  );
+  expect(await stopSearch(driver)).toBe('matched');
 });

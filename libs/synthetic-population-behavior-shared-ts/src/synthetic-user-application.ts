@@ -32,6 +32,7 @@ import {
   gameForPosition,
   openMultiplayer,
   reachSearchHub,
+  stopSearch,
 } from './game-automation';
 import { MovePacing } from './move-pacing';
 import {
@@ -336,7 +337,13 @@ export class SyntheticUserApplication {
     return false;
   }
   private async answer(demand: OpponentDemand): Promise<boolean> {
-    if (!(await this.stopWaiting())) return false;
+    const status = await stopSearch(this.driver);
+    if (status === 'matched') return true;
+    if (status === 'unavailable') return false;
+    if (status === 'stopped') {
+      this.transition({ type: 'BROWSE' });
+      this.event('StoppedMatchmaking', 'multiplayer-stop');
+    }
     if (
       !(await findOpponentFor(this.driver, demand)) &&
       !(
@@ -369,17 +376,6 @@ export class SyntheticUserApplication {
     } catch {
       return false;
     }
-  }
-  private async stopWaiting(): Promise<boolean> {
-    const waiting = this.driver.get('multiplayer-waiting');
-    if (!(await waiting.isVisible())) return true;
-    const stop = this.driver.get('multiplayer-stop');
-    if (!(await stop.isVisible())) return false;
-    await stop.tap();
-    await waiting.wait('hidden');
-    this.transition({ type: 'BROWSE' });
-    this.event('StoppedMatchmaking', 'multiplayer-stop');
-    return true;
   }
   private async finishedGameReserved(): Promise<boolean> {
     const position = await this.driver
