@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import { dynamicComponent, Show } from 'solid-js';
+import { children, dynamicComponent, Show } from 'solid-js';
 import type { ButtonPhase } from '../button-face';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
@@ -133,7 +133,7 @@ function reserveText(label: JSX.Element): string | undefined {
  */
 export function ButtonContent(props: ButtonContentProps): JSX.Element {
   const pending = () => props.phase === 'loading';
-  const label = () => props.labels.loadingLabel;
+  const label = children(() => props.labels.loadingLabel);
   const reserve = () => (pending() ? undefined : reserveText(label()));
   return (
     <span
@@ -179,8 +179,9 @@ export function ButtonContent(props: ButtonContentProps): JSX.Element {
 
 /** Reserve both dimensions. Plain strings stay out of textContent and accessible names. */
 export function LabelReserve(props: { label: JSX.Element }): JSX.Element {
+  const content = children(() => props.label);
   return (
-    <Show when={props.label}>
+    <Show when={content()}>
       {(label) => (
         <span
           class="controlReserve controlLabel"

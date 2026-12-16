@@ -1,5 +1,7 @@
 import { describe, expect, mock, test } from 'bun:test';
 import { asLocalized } from '@pkgs/i18n-shared-ts/localized-string';
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Button } from '@pkgs/ui-root-client-ts/button';
 import { Chip } from '@pkgs/ui-root-client-ts/chip';
 import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
 import {
@@ -22,7 +24,7 @@ import {
 import { SocialSignInButton } from '@pkgs/ui-root-client-ts/social-sign-in-button';
 import { arraysEqualAsSets } from '@pkgs/ui-root-shared-ts/arrays-equal-as-sets';
 import { fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal } from 'solid-js';
+import { createSignal, flush, Show } from 'solid-js';
 import { renderUi } from './render';
 
 describe('Chip / ChipGroup', () => {
@@ -250,4 +252,28 @@ test('Google sign-in uses the vendor light button in light mode', () => {
   expect(button.style.borderColor).toBe('#747775');
   expect(button.style.backgroundColor).toBe('#FFFFFF');
   expect(button.querySelector('p')?.style.color).toBe('#1F1F1F');
+});
+
+test('a translated pending label reserves space outside the idle button text', () => {
+  const [busy, setBusy] = createSignal(false);
+  renderUi(() => (
+    <Button
+      title="Start game"
+      loading={busy()}
+      loadingLabel={
+        <Show when={false} fallback={<Trans>Working…</Trans>}>
+          Starting…
+        </Show>
+      }
+    />
+  ));
+  const button = screen.getByRole('button', { name: 'Start game' });
+  expect(button.textContent).toBe('Start game');
+  expect(button.querySelector('[data-reserve="Working…"]')).toBeTruthy();
+  setBusy(true);
+  flush();
+  expect(screen.getByRole('button', { name: 'Working…' })).toBe(button);
+  setBusy(false);
+  flush();
+  expect(button.textContent).toBe('Start game');
 });
