@@ -152,13 +152,13 @@ function WaitingElapsed(props: {
 }): JSX.Element {
   const tick = createMemo(() => ({ seconds: props.search.seconds }));
   return (
-    <Phrase purpose="citation">
-      <Show when={tick()} keyed>
-        {(shown) => (
+    <Show when={tick()} keyed>
+      {(shown) => (
+        <Phrase purpose="citation">
           <ElapsedWords seconds={shown.seconds} offline={props.offline} />
-        )}
-      </Show>
-    </Phrase>
+        </Phrase>
+      )}
+    </Show>
   );
 }
 

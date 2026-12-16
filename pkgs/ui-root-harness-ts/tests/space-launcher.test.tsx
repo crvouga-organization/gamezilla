@@ -391,3 +391,30 @@ test('quick actions hold their place while the room connects', () => {
     shortcut
   );
 });
+
+test('host launcher does not mount a hint paragraph while connecting that disappears on connect', () => {
+  const [paused, setPaused] = createSignal(true);
+  const { container } = renderUi(() => (
+    <SpaceSessionStatusProvider
+      content={null}
+      readOnly={paused()}
+      paused={paused()}
+    >
+      <SpaceLauncher
+        can={HOST_CAN}
+        hostName="bob"
+        present={1}
+        games={[
+          { key: 'chess', name: 'Chess', players: { counts: [2], bots: true } },
+        ]}
+      />
+    </SpaceSessionStatusProvider>
+  ));
+  const statusSection = container.querySelector(
+    '[data-component="SpaceLauncher"] > section'
+  );
+  expect(statusSection?.querySelector('p')).toBeNull();
+  setPaused(false);
+  flush();
+  expect(statusSection?.querySelector('p')).toBeNull();
+});

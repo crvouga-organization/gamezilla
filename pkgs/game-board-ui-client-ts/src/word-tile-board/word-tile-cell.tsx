@@ -5,7 +5,6 @@ import {
   useUiCue,
 } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, createProjection, For, Show } from 'solid-js';
 import type { WordTileBoardCell, WordTileBoardProps } from './index';
 import styles from './word-tile-board.module.css';
@@ -13,6 +12,7 @@ import styles from './word-tile-board.module.css';
 type BoardCellProps = {
   board: WordTileBoardProps;
   cells: () => readonly WordTileBoardCell[];
+  cue: UiCuePort;
   index: number;
   axis: boolean;
   focusable: boolean;
@@ -103,7 +103,6 @@ function BoardCellAxes(props: {
 }
 
 function BoardCell(props: BoardCellProps): JSX.Element {
-  const cue = useUiCue();
   const current = createMemo(() => props.cells()[props.index]);
   const cell = createMemo<WordTileBoardCell | undefined>((previous) => {
     const next = current();
@@ -120,7 +119,7 @@ function BoardCell(props: BoardCellProps): JSX.Element {
   );
   return (
     <span class={styles['tile']}>
-      <SdkButton
+      <button
         type="button"
         class={`${styles['cell']} ${paint['wordSquare']}`}
         data-index={props.index}
@@ -138,10 +137,10 @@ function BoardCell(props: BoardCellProps): JSX.Element {
         tabindex={props.focusable ? 0 : -1}
         onFocus={() => props.onFocusIndex(props.index)}
         onKeyDown={(event) => props.onKey(event, props.index)}
-        onClick={() => activateCell(props, current(), cue)}
+        onClick={() => activateCell(props, current(), props.cue)}
       >
         <CellContent board={props.board} cell={cell} />
-      </SdkButton>
+      </button>
       <Show when={props.axis}>
         <BoardCellAxes
           board={props.board}
@@ -163,6 +162,7 @@ export function BoardRows(props: {
   onFocusIndex: (index: number) => void;
   onKey: (event: KeyboardEvent, index: number) => void;
 }): JSX.Element {
+  const cue = useUiCue();
   const focused = createProjection<Record<number, boolean>>((draft) => {
     const index = props.focusIndex();
     for (const key of Object.keys(draft)) draft[Number(key)] = false;
@@ -196,6 +196,7 @@ export function BoardRows(props: {
                   <BoardCell
                     board={props.board}
                     cells={props.cells}
+                    cue={cue}
                     index={index()}
                     axis={row === 0 || column === 0}
                     focusable={focused[index()] === true}
