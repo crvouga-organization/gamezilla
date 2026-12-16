@@ -3,12 +3,14 @@ import type { AttemptLibrary } from './attempt-library';
 import type { ContentAttempt } from './attempt-types';
 import type { ContentLibrary } from './content-library';
 import { decodePackDefinition } from './content-pack';
+import { type PuzzleStars, savedStars } from './puzzle-stars';
 
 export type PackPuzzleProgress = {
   readonly puzzleId: string;
   readonly revisionId: string;
   readonly title: UserWritten<'puzzleTitle'>;
   readonly status: 'unplayed' | 'in-progress' | 'completed';
+  readonly stars?: PuzzleStars | undefined;
   readonly attemptId: string | null;
 };
 
@@ -60,8 +62,8 @@ export function packProgress(args: {
   const definition =
     pack?.kind === 'pack' ? decodePackDefinition(pack.definition) : null;
   if (definition === null) return null;
-  const completed = new Set(
-    args.play.completions.map((completion) => completion.puzzle_revision_id)
+  const completed = new Map(
+    args.play.completions.map((entry) => [entry.puzzle_revision_id, entry])
   );
   const { latestBySource, active } = indexOrdinaryAttempts(
     args.play.attempts,
@@ -72,12 +74,14 @@ export function packProgress(args: {
       item.revisionId === null ? undefined : revisionsById.get(item.revisionId);
     if (revision === undefined) return [];
     const attempt = latestBySource.get(revision.id);
+    const completion = completed.get(revision.id);
     return [
       {
         puzzleId: item.puzzleId,
         revisionId: revision.id,
         title: revision.title,
-        status: completed.has(revision.id)
+        stars: completion && savedStars(completion.statistics),
+        status: completion
           ? 'completed'
           : attempt === undefined
             ? 'unplayed'

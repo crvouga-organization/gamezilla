@@ -63,8 +63,8 @@ function search(intel: ShotIntel): string {
     best = possibilities;
   }
   if (best < 2)
-    return t`Check the open lanes against the lengths of the ships left.`;
-  return t`I count ${best} possible ship placements through ${at}. How many do you see?`;
+    return t`Check the open lanes against the sizes of the remaining ships.`;
+  return t`${at} sits across ${best} possible ship placements.`;
 }
 
 export function battleshipCompanionTip(
@@ -91,6 +91,7 @@ export function battleshipCompanionTip(
   return {
     topic: 'fleetSearch',
     mood: 'thinking',
+    quiet: true,
     message: search(intel),
   };
 }

@@ -4,8 +4,6 @@ import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 function detectTheme(window: Window): 'dark' | 'light' {
   try {
     const root = window.document.documentElement;
-    if (root.classList.contains('dark')) return 'dark';
-    if (root.classList.contains('light')) return 'light';
     const scheme = window
       .getComputedStyle(root)
       .getPropertyValue('color-scheme')

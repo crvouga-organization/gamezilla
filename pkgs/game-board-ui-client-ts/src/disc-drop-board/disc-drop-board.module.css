@@ -9,7 +9,8 @@
   gap: var(--disc-gap);
   padding: var(--ui-space-2);
   border-radius: var(--ui-radius-card);
-  background: var(--disc-rack);
+  background: var(--ui-finish-connect-four-rack) var(--disc-rack);
+  box-shadow: var(--ui-elev-bevel);
   color: var(--ui-color-text);
   overflow: hidden;
   contain: layout style;
@@ -155,7 +156,8 @@
   aspect-ratio: 1;
   min-height: 0;
   border-radius: 50%;
-  background: var(--disc-hole);
+  background: var(--ui-finish-connect-four-hole) var(--disc-hole);
+  box-shadow: var(--ui-elev-inset);
   position: relative;
   margin: calc((1 - var(--disc-size)) * 50%);
   contain: layout style;
@@ -173,6 +175,10 @@
   height: 100%;
   border-radius: 50%;
   pointer-events: none;
+}
+.cell:not([data-disc="0"]) .disc {
+  background-image: var(--ui-finish-connect-four-disc);
+  box-shadow: var(--ui-elev-bevel);
 }
 .cell[data-disc="1"] .disc {
   background-color: var(--disc-red);
@@ -271,4 +277,23 @@
 .viewport[data-gestures="true"] .column {
   touch-action: pan-y pinch-zoom;
   user-select: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .board[data-follow] .line path {
+    stroke-dasharray: 1;
+    animation: trace-win var(--ui-duration-slow) var(--ui-easing-standard)
+      var(--ui-duration-slow) backwards;
+  }
+  @keyframes trace-win {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+:global([data-reduced-motion="true"]) .board[data-follow] .line path {
+  animation: none;
 }

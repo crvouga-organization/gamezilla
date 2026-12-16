@@ -7,7 +7,7 @@ import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { sokobanLesson } from './sokoban-lesson';
-import { useRoomPack } from './sokoban-room-puzzles';
+import { preloadRoomPuzzles, useRoomPack } from './sokoban-room-puzzles';
 import { sokobanSettings } from './sokoban-settings';
 
 export const sokobanPuzzleFrame: PuzzleContentFrame = {
@@ -41,6 +41,7 @@ export const sokobanGameClient = defineGameClient({
       SokobanEditor.preload(),
       SokobanPlayer.preload(),
       SokobanPreview.preload(),
+      preloadRoomPuzzles(),
     ]),
   puzzleContent: {
     useRoomPack,

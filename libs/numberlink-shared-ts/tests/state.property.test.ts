@@ -12,48 +12,62 @@ import type {
   NumberlinkState,
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import {
+  assertProperty,
+  propertyNumRuns,
+} from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 import { rowBoard, TWO_ROWS, TWO_ROWS_SOLUTION } from './numberlink-fixtures';
 
-test('known row tilings conserve cells, survive codecs and accept either endpoint direction', () => {
-  assertProperty(
-    'complete row tilings',
-    fc.property(
-      fc.integer({ min: 2, max: 20 }),
-      fc.integer({ min: 2, max: 20 }),
-      (width, height) => {
-        const { definition, solution } = rowBoard(width, height);
-        expect(numberlinkComplete(definition, solution)).toBe(true);
-        const reversed = {
-          paths: solution.paths.map((path) => ({
-            ...path,
-            cells: [...path.cells].reverse(),
-          })),
-        };
-        expect(numberlinkComplete(definition, reversed)).toBe(true);
-        expect(
-          decodeNumberlinkState(
-            definition,
-            encodeNumberlinkState(definition, reversed)
-          )
-        ).toEqual({ valid: true, value: reversed });
-        for (const path of solution.paths) {
-          const shortened = {
-            paths: [
-              ...solution.paths.filter((entry) => entry !== path),
-              { ...path, cells: path.cells.slice(0, -1) },
-            ],
+const BOARD_PARTS = 4;
+const rowBoardSize = fc.tuple(
+  fc.integer({ min: 2, max: 20 }),
+  fc.integer({ min: 2, max: 20 })
+);
+
+test.each(Array.from({ length: BOARD_PARTS }, (_, part) => part))(
+  'known row tilings conserve cells, survive codecs and accept either endpoint direction (part %i)',
+  (part) => {
+    assertProperty(
+      'complete row tilings',
+      fc.property(
+        rowBoardSize.filter(
+          ([width, height]) => (width + height) % BOARD_PARTS === part
+        ),
+        ([width, height]) => {
+          const { definition, solution } = rowBoard(width, height);
+          expect(numberlinkComplete(definition, solution)).toBe(true);
+          const reversed = {
+            paths: solution.paths.map((path) => ({
+              ...path,
+              cells: [...path.cells].reverse(),
+            })),
           };
-          expect(validateNumberlinkState(definition, shortened).valid).toBe(
-            true
-          );
-          expect(numberlinkComplete(definition, shortened)).toBe(false);
+          expect(numberlinkComplete(definition, reversed)).toBe(true);
+          expect(
+            decodeNumberlinkState(
+              definition,
+              encodeNumberlinkState(definition, reversed)
+            )
+          ).toEqual({ valid: true, value: reversed });
+          for (const path of solution.paths) {
+            const shortened = {
+              paths: [
+                ...solution.paths.filter((entry) => entry !== path),
+                { ...path, cells: path.cells.slice(0, -1) },
+              ],
+            };
+            expect(validateNumberlinkState(definition, shortened).valid).toBe(
+              true
+            );
+            expect(numberlinkComplete(definition, shortened)).toBe(false);
+          }
         }
-      }
-    )
-  );
-});
+      ),
+      { numRuns: Math.ceil(propertyNumRuns() / BOARD_PARTS) }
+    );
+  }
+);
 
 test('arbitrary gestures preserve the input, keep the board valid and only shorten other paths', () => {
   const cell = fc.record({

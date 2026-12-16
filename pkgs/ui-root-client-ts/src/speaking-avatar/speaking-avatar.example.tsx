@@ -53,14 +53,36 @@ function RotatingMessage(): JSX.Element {
   );
 }
 
+const DEMO_ENVELOPE = [
+  0.15, 0.55, 0.82, 0.6, 0.25, 0.05, 0.72, 0.94, 0.45, 0.12, 0.66, 0.8, 0.2,
+] as const;
+
+function LiveSpeakingPreview(): JSX.Element {
+  return (
+    <SpeakingAvatar
+      message="Strong move. You spotted the tactical pin."
+      mood="pleased"
+      speaker={() => ({
+        isLoading: () => false,
+        isSpeaking: () => true,
+        durationMs: () => 2400,
+        envelope: () => DEMO_ENVELOPE,
+      })}
+    />
+  );
+}
+
 export default function SpeakingAvatarExample(): JSX.Element {
   return (
     <ExampleRoot gap="xl">
       <p class="text textCaption">{'Static message'}</p>
       <SpeakingAvatar
-        message="Hello! I'm your puzzle companion."
+        message="Good to see you. Take your time with this one."
         speak={false}
       />
+
+      <p class="text textCaption">{'Live speaking sync preview'}</p>
+      <LiveSpeakingPreview />
 
       <p class="text textCaption">{'Companion reactions across games'}</p>
       <RotatingMessage />

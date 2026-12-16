@@ -9,12 +9,24 @@ import {
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
 } from '@libs/spaces-client-ts/use-space-room-selector';
+import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { createMemo, createSignal } from 'solid-js';
 import { holdToRepeat, tapToStep } from './sokoban-preferences';
-import { RelayBoard, type RelayProps } from './sokoban-relay-board';
-import { RelayEditor } from './sokoban-relay-editor';
+import type { RelayProps } from './sokoban-relay-board';
+
+const RelayBoard = deferredComponent(
+  () => import('./sokoban-relay-board'),
+  'RelayBoard'
+);
+const RelayEditor = deferredComponent(
+  () => import('./sokoban-relay-editor'),
+  'RelayEditor'
+);
+export function preloadRoomPuzzles() {
+  return Promise.all([RelayBoard.preload(), RelayEditor.preload()]);
+}
 
 function useShifts(props: RelayProps) {
   const { t } = useLingui();

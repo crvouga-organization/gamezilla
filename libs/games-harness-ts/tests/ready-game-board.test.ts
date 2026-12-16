@@ -57,7 +57,9 @@ test('a late join, a return and a ready rematch each open the current board', as
   await expectBoard(s, 'bob');
 
   await s.apply(configureGameSessionChoice, 'alice', { operation: 'resign' });
-  expect(await s.read(visible, 'alice', ['game-session-rematch'])).toBe(true);
+  await s.until((world) => visible(world, 'alice', ['game-session-rematch']), {
+    pred: (shown) => shown,
+  });
   await s.apply(configureGameSessionChoice, 'alice', { operation: 'rematch' });
   for (const player of ['alice', 'bob']) {
     await s.apply(configureGameSessionChoice, player, { operation: 'ready' });

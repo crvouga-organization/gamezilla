@@ -10,7 +10,7 @@ import {
   OUTCOME_QUIET_MS,
   quietMsAfter,
   TICK_QUIET_MS,
-} from '@pkgs/ui-root-client-ts/ui-cue-policy';
+} from '../src/ui-cue-policy';
 import {
   createPolicedCuePort,
   PASSIVE_UI_CUES,

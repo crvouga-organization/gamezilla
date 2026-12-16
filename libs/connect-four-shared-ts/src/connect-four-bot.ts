@@ -173,39 +173,69 @@ function search(
   }
   throw new RangeError('Connect Four search exceeded its step bound');
 }
-export function chooseConnectFourColumn(
-  game: ConnectFour,
-  difficulty: BotDifficulty,
-  random: () => number
-): number | null {
-  const legal = legalColumns(game);
-  if (legal.length === 0) return null;
-  if (difficulty === 'easy')
-    return present(
-      legal[
-        Math.min(
-          legal.length - 1,
-          Math.max(0, Math.floor(random() * legal.length))
-        )
-      ],
-      'legal[ Math.min( legal.length - 1, Math.max(0, Math.floor(random() * legal.lengt'
-    );
-  const candidates = connectFourTacticalColumns(game);
-  if (candidates.length === 1) return present(candidates[0], 'candidates[0]');
-  const perColumnBudget = Math.max(
-    2_000,
-    Math.floor(MAX_NODES / candidates.length)
-  );
-  const state: Search = {
+function searchStateFor(game: ConnectFour, maxNodes: number): Search {
+  return {
     board: [...game.board],
     heights: Array.from(
       { length: 7 },
       (_, c) => game.board.filter((disc, i) => i % 7 === c && disc !== 0).length
     ),
-    maxNodes: perColumnBudget,
+    maxNodes,
     nodes: 0,
     discs: game.moves.length,
   };
+}
+
+export type DropEvaluation = {
+  readonly column: number;
+  readonly score: number;
+  readonly forced: 'win' | 'loss' | null;
+};
+
+export function evaluateDrops(
+  game: ConnectFour,
+  depth: 3 | 5
+): DropEvaluation[] {
+  const legal = legalColumns(game);
+  const state = searchStateFor(game, MAX_NODES);
+  const results: DropEvaluation[] = [];
+  for (const column of ORDER) {
+    if (!legal.includes(column)) continue;
+    state.nodes = 0;
+    const cell = place(state, column, game.turn);
+    const score = wins(state, cell, game.turn)
+      ? WIN + depth
+      : -search(state, depth - 1, -Infinity, Infinity);
+    undo(state, column, cell);
+    results.push({
+      column,
+      score,
+      forced: score >= WIN ? 'win' : score <= -WIN ? 'loss' : null,
+    });
+  }
+  return results.sort((a, b) => b.score - a.score);
+}
+
+export function chooseConnectFourColumn(
+  game: ConnectFour,
+  difficulty: BotDifficulty,
+  random: () => number
+): number | null {
+  const candidates = connectFourTacticalColumns(game);
+  if (candidates.length === 0) return null;
+  if (difficulty === 'easy') {
+    const index = Math.floor(random() * candidates.length);
+    return present(
+      candidates[Math.min(candidates.length - 1, Math.max(0, index))],
+      'safe drop'
+    );
+  }
+  if (candidates.length === 1) return present(candidates[0], 'candidates[0]');
+  const perColumnBudget = Math.max(
+    2_000,
+    Math.floor(MAX_NODES / candidates.length)
+  );
+  const state = searchStateFor(game, perColumnBudget);
   let selected = present(candidates[0], 'candidates[0]');
   let best = -Infinity;
   for (const column of ORDER) {

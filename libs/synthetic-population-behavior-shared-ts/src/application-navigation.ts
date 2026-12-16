@@ -27,6 +27,15 @@ export async function isMatchParticipant(driver: Driver): Promise<boolean> {
   return driver.get('multiplayer-colour').isVisible();
 }
 
+export async function isMatchUnderway(driver: Driver): Promise<boolean> {
+  const screen = driver.get('multiplayer-screen');
+  if (!(await screen.isVisible())) return false;
+  const stage = await screen.attribute('data-stage');
+  if (stage !== 'setup' && stage !== 'playing') return false;
+  if (!(await driver.get('multiplayer-game').isVisible())) return true;
+  return isMatchParticipant(driver);
+}
+
 async function returnToSpaces(driver: Driver): Promise<boolean> {
   await leaveSpace(driver);
   for (

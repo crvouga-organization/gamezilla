@@ -11,6 +11,7 @@ import {
 import { PuzzlePacksHomeScreenView } from './puzzle-packs-home-screen-view';
 import {
   MANY_STARTER_PACKS,
+  NextPagePacksExample,
   PagedPacksExample,
 } from './puzzle-packs-paging.example';
 
@@ -57,11 +58,7 @@ export const MorePages: Story = {
 /** The next page is arriving under a list that has rows: the spinner, never the empty art. */
 export const LoadingMore: Story = {
   tags: ['settles-elsewhere'],
-  args: {
-    bundledPacks: MANY_STARTER_PACKS,
-    published: [],
-    syncing: true,
-  },
+  render: () => <NextPagePacksExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(

@@ -24,10 +24,15 @@ function preloadDialogue() {
   const preload = () => void dialogue.load().catch(() => undefined);
   opening.afterReveal(preload);
   let choose: ReturnType<typeof createCompanionDialogue> | undefined;
-  return (query: CompanionQuery, now: number) => {
+  return (
+    query: CompanionQuery,
+    now: number,
+    preferredText?: string,
+    exactOnly?: boolean
+  ) => {
     choose ??= dialogue.peek()?.createCompanionDialogue(tts.hasRecording);
     if (choose) {
-      const result = choose(query, now);
+      const result = choose(query, now, preferredText, exactOnly);
       return result.pending && tts.progress()?.busy === false
         ? { text: null }
         : result;

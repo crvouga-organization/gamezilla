@@ -16,204 +16,16 @@ import {
   type ParentProps,
   untrack,
 } from 'solid-js';
+import {
+  CompanionDirector,
+  type CompanionFocus,
+  type CompanionPrompt,
+  type CompanionQuery,
+  SILENCED_SCOPES,
+  type Timer,
+} from './companion-director';
 
-export type CompanionQuery = {
-  readonly concept: string;
-  readonly [fact: string]: string | number | boolean | null | undefined;
-};
-
-export type CompanionFocus = {
-  readonly targets?: readonly string[] | undefined;
-  readonly cells?: readonly string[] | undefined;
-};
-
-export type CompanionPrompt = {
-  readonly scope: string;
-  readonly key: string;
-  readonly query: CompanionQuery;
-  readonly focus?: CompanionFocus | undefined;
-  readonly idle?: CompanionQuery | undefined;
-  readonly idleFocus?: CompanionFocus | undefined;
-};
-
-type Request = {
-  query: CompanionQuery;
-  focus: CompanionFocus | undefined;
-  due: number;
-  expires: number;
-};
-type Timer = ReturnType<typeof useTimers>;
-type Output = {
-  readonly now: () => number;
-  readonly timers: Timer;
-  readonly available: () => boolean;
-  readonly choose: (
-    query: CompanionQuery,
-    now: number
-  ) => {
-    text: string | null;
-    pending?: boolean;
-  };
-  readonly play: (text: string | null, focus?: CompanionFocus) => void;
-  readonly busy: (busy: boolean) => void;
-};
-
-const BREATH_MS = 420;
-const IDLE_MS = 120_000;
-const READY_RETRY_MS = 120;
-const STALE_MS = 2500;
-const KEPT_MS = 8000;
-const KEPT: ReadonlySet<string> = new Set([
-  'gameEnded',
-  'puzzleSolved',
-  'lessonCompleted',
-  'hint',
-  'puzzleHint',
-  'lessonHint',
-  'puzzleRevealed',
-  'reviewBetter',
-]);
-const LOAD_TIMEOUT_MS = 3000;
-const FOCUS_LINGER_MS = 1200;
-const STALLED_PLAYER_MS = 15000;
-const SILENCED_SCOPES: ReadonlySet<string> = new Set([
-  'puzzle',
-  'puzzle-review',
-  'pack',
-]);
-
-function delay(query: CompanionQuery) {
-  switch (query.concept) {
-    case 'replayStep':
-      return 1250;
-    case 'boardReviewed':
-    case 'reviewStarted':
-    case 'reviewEnded':
-    case 'moveReviewed':
-    case 'puzzleReviewed':
-      return 550;
-    case 'gameEnded':
-    case 'lessonCompleted':
-    case 'puzzleSolved':
-      return 780;
-    default:
-      return 280;
-  }
-}
-
-function alarm(timers: Timer, fire: () => void) {
-  let handle: unknown;
-  const clear = () => timers.clearTimeout(handle);
-  return {
-    clear,
-    after(ms: number) {
-      clear();
-      handle = timers.setTimeout(fire, ms);
-    },
-  };
-}
-
-class CompanionDirector {
-  private prompt: CompanionPrompt | undefined;
-  private next: Request | undefined;
-  private active = false;
-  private restUntil = 0;
-  private readonly wake;
-  private idle: unknown;
-  private readonly watchdog;
-
-  constructor(private readonly out: Output) {
-    this.wake = alarm(out.timers, this.deliver);
-    this.watchdog = alarm(out.timers, this.finish);
-  }
-
-  show(prompt: CompanionPrompt) {
-    if (this.prompt?.scope !== prompt.scope) this.leave();
-    if (this.prompt?.key === prompt.key) return;
-    this.prompt = prompt;
-    this.out.timers.clearTimeout(this.idle);
-    this.request(prompt.query, prompt.focus);
-    const idle = prompt.idle;
-    if (idle) {
-      this.idle = this.out.timers.setTimeout(() => {
-        if (this.prompt === prompt && !this.active && !this.next)
-          this.request(idle, prompt.idleFocus);
-      }, IDLE_MS);
-    }
-  }
-
-  leave() {
-    this.prompt = undefined;
-    this.next = undefined;
-    this.out.timers.clearTimeout(this.idle);
-    this.wake.clear();
-    this.out.busy(this.active);
-  }
-
-  silence() {
-    this.leave();
-    this.finish();
-    this.restUntil = 0;
-    this.out.busy(false);
-  }
-
-  playing() {
-    if (!this.active) return;
-    this.watchdog.after(STALLED_PLAYER_MS);
-  }
-
-  readonly finish = () => {
-    if (!this.active) return;
-    this.watchdog.clear();
-    this.active = false;
-    this.out.play(null);
-    this.restUntil = this.out.now() + BREATH_MS;
-    this.schedule();
-  };
-
-  private request(query: CompanionQuery, focus: CompanionFocus | undefined) {
-    if (query.concept === 'observing') {
-      this.next = undefined;
-      this.schedule();
-      return;
-    }
-    const due = this.out.now() + delay(query);
-    const kept =
-      KEPT.has(query.concept) || query['urgent'] === true ? KEPT_MS : STALE_MS;
-    this.next = { query, focus, due, expires: due + kept };
-    this.schedule();
-  }
-
-  private schedule() {
-    this.wake.clear();
-    this.out.busy(this.active || !!this.next);
-    if (this.active || !this.next) return;
-    const at = Math.max(this.next.due, this.restUntil);
-    this.wake.after(Math.max(0, at - this.out.now()));
-  }
-
-  private readonly deliver = () => {
-    const request = this.next;
-    if (!request || this.active) return;
-    const now = this.out.now();
-    this.next = undefined;
-    if (now <= request.expires && this.out.available()) {
-      const result = this.out.choose(request.query, now);
-      if (result.pending) {
-        this.next = { ...request, due: now + READY_RETRY_MS };
-        this.schedule();
-        return;
-      }
-      if (result.text) {
-        this.active = true;
-        this.watchdog.after(LOAD_TIMEOUT_MS);
-        this.out.play(result.text, request.focus);
-        return;
-      }
-    }
-    this.out.busy(false);
-  };
-}
+export type { CompanionFocus, CompanionPrompt, CompanionQuery };
 
 export type SpeakingAvatarSpeechArgs = {
   readonly text: string;
@@ -223,6 +35,7 @@ export type SpeakingAvatarSpeechArgs = {
 
 export type SpeakingAvatarSpeech = {
   readonly durationMs?: Accessor<number | null>;
+  readonly envelope?: Accessor<readonly number[] | null>;
   readonly isLoading: Accessor<boolean>;
   readonly isSpeaking: Accessor<boolean>;
 };
@@ -240,12 +53,22 @@ function createPreference(onHydrated?: () => void) {
   });
 }
 
+type DeliveredLine = {
+  readonly scope: string;
+  readonly key: string;
+  readonly text: string;
+};
+
 const CompanionVoiceContext = defineContext<{
   preference: ReturnType<typeof createPreference>;
   speech: SpeakingAvatarSpeech;
   owner: Accessor<object | undefined>;
   busy: Accessor<boolean>;
   caption: Accessor<string>;
+  deliveredFor: (
+    scope: string | undefined,
+    key: string | undefined
+  ) => string | null;
   focus: Accessor<CompanionFocus | null>;
   show: (owner: object, prompt: CompanionPrompt) => void;
   leave: (owner: object, unmounted?: boolean) => void;
@@ -255,11 +78,14 @@ type CompanionVoiceProps = ParentProps<{
   value: SpeakingAvatarSpeaker;
   createDialogue: () => (
     query: CompanionQuery,
-    now: number
-  ) => { text: string | null; pending?: boolean };
+    now: number,
+    preferredText?: string,
+    exactOnly?: boolean
+  ) => { text: string | null; pending?: boolean | undefined };
 }>;
 
 const OFF = { text: '', enabled: false };
+const FOCUS_LINGER_MS = 1200;
 
 function selectorValue(value: string) {
   return value.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
@@ -327,37 +153,10 @@ function silenceWhenHidden(
   );
 }
 
-function createPlayback(props: CompanionVoiceProps) {
-  const choose = untrack(() => props.createDialogue());
-  const clock = useClock();
-  const timers = useTimers();
-  const visibility = useOptionalVisibilityPort();
-  let ready = false;
-  const [muted, setMuted] = createPreference(() => {
-    ready = true;
-  });
-  const [line, setLine] = createSignal<SpeakingAvatarSpeechArgs>(OFF);
-  const spot = createCompanionFocus(timers);
-  const [busy, setBusy] = createSignal(false);
-  const speech = untrack(() => props.value(line));
-  let sequence = 0;
-  const director = new CompanionDirector({
-    now: () => clock.now(),
-    timers,
-    available: () => !muted() && visibility?.isVisible() !== false,
-    choose: (query, now) =>
-      ready ? choose(query, now) : { text: null, pending: true },
-    play: (text, about) => {
-      if (text) {
-        spot.hold(about);
-        setLine({ text, enabled: true, contextKey: String(++sequence) });
-        return;
-      }
-      setLine(OFF);
-      spot.release();
-    },
-    busy: setBusy,
-  });
+function trackSpeechDirector(
+  speech: SpeakingAvatarSpeech,
+  director: CompanionDirector
+) {
   createEffect(
     () =>
       speech.isSpeaking()
@@ -370,6 +169,44 @@ function createPlayback(props: CompanionVoiceProps) {
       if (state === 'idle' && before) director.finish();
     }
   );
+}
+
+function createPlayback(props: CompanionVoiceProps) {
+  const choose = untrack(() => props.createDialogue());
+  const clock = useClock();
+  const timers = useTimers();
+  const visibility = useOptionalVisibilityPort();
+  let ready = false;
+  const [muted, setMuted] = createPreference(() => {
+    ready = true;
+  });
+  const [line, setLine] = createSignal<SpeakingAvatarSpeechArgs>(OFF);
+  const [delivered, setDelivered] = createSignal<DeliveredLine | null>(null);
+  const spot = createCompanionFocus(timers);
+  const [busy, setBusy] = createSignal(false);
+  const speech = untrack(() => props.value(line));
+  let sequence = 0;
+  const director = new CompanionDirector({
+    now: () => clock.now(),
+    timers,
+    available: () => !muted() && visibility?.isVisible() !== false,
+    choose: (query, now, preferredText, exactOnly) =>
+      ready
+        ? choose(query, now, preferredText, exactOnly)
+        : { text: null, pending: true },
+    play: (text, about, prompt) => {
+      if (!text) {
+        setLine(OFF);
+        spot.release();
+        return;
+      }
+      if (prompt) setDelivered({ ...prompt, text });
+      spot.hold(about);
+      setLine({ text, enabled: true, contextKey: String(++sequence) });
+    },
+    busy: setBusy,
+  });
+  trackSpeechDirector(speech, director);
   silenceWhenHidden(visibility, director);
   return {
     timers,
@@ -379,8 +216,71 @@ function createPlayback(props: CompanionVoiceProps) {
     speech,
     busy,
     line,
+    delivered,
+    setDelivered,
     focus: spot.focus,
     director,
+  };
+}
+
+type VoiceState = {
+  owner: Accessor<object | undefined>;
+  setOwner: (owner: object | undefined) => void;
+  getScope: () => string | undefined;
+  setScope: (scope: string | undefined) => void;
+  getRelease: () => unknown;
+  setRelease: (handle: unknown) => void;
+};
+
+function makeShowHandler(
+  playback: ReturnType<typeof createPlayback>,
+  state: VoiceState
+) {
+  return (source: object, prompt: CompanionPrompt) => {
+    const previousScope = state.getScope();
+    playback.timers.clearTimeout(state.getRelease());
+    state.setOwner(source);
+    state.setScope(prompt.scope);
+    const last = untrack(playback.delivered);
+    if (
+      last !== null &&
+      (last.scope !== prompt.scope || last.key !== prompt.key)
+    ) {
+      playback.setDelivered(null);
+    }
+    if (
+      previousScope !== undefined &&
+      previousScope !== prompt.scope &&
+      SILENCED_SCOPES.has(previousScope)
+    ) {
+      playback.director.silence();
+    }
+    if (!untrack(playback.muted) && playback.visibility?.isVisible() !== false)
+      playback.director.show(prompt);
+  };
+}
+
+function makeLeaveHandler(
+  playback: ReturnType<typeof createPlayback>,
+  state: VoiceState
+) {
+  return (source: object, unmounted = false) => {
+    if (untrack(state.owner) !== source) return;
+    playback.timers.clearTimeout(state.getRelease());
+    const handle = playback.timers.setTimeout(() => {
+      if (untrack(state.owner) !== source) return;
+      state.setOwner(undefined);
+      playback.setDelivered(null);
+      const activeScope = state.getScope();
+      if (
+        unmounted &&
+        activeScope !== undefined &&
+        SILENCED_SCOPES.has(activeScope)
+      )
+        playback.director.silence();
+      else playback.director.leave();
+    }, 0);
+    state.setRelease(handle);
   };
 }
 
@@ -394,6 +294,18 @@ function createVoiceProviderContext(
     playback.timers.clearTimeout(release);
     playback.director.silence();
   });
+  const state: VoiceState = {
+    owner,
+    setOwner,
+    getScope: () => scope,
+    setScope: (next) => {
+      scope = next;
+    },
+    getRelease: () => release,
+    setRelease: (next) => {
+      release = next;
+    },
+  };
   return {
     preference: [
       playback.muted,
@@ -406,36 +318,16 @@ function createVoiceProviderContext(
     busy: playback.busy,
     owner,
     caption: () => playback.line().text,
+    deliveredFor: (wantedScope, wantedKey) => {
+      if (wantedScope === undefined || wantedKey === undefined) return null;
+      const last = playback.delivered();
+      return last?.scope === wantedScope && last.key === wantedKey
+        ? last.text
+        : null;
+    },
     focus: playback.focus,
-    show(source, prompt) {
-      const previousScope = scope;
-      playback.timers.clearTimeout(release);
-      setOwner(source);
-      scope = prompt.scope;
-      if (
-        previousScope !== undefined &&
-        previousScope !== prompt.scope &&
-        SILENCED_SCOPES.has(previousScope)
-      ) {
-        playback.director.silence();
-      }
-      if (
-        !untrack(playback.muted) &&
-        playback.visibility?.isVisible() !== false
-      )
-        playback.director.show(prompt);
-    },
-    leave(source, unmounted = false) {
-      if (untrack(owner) !== source) return;
-      playback.timers.clearTimeout(release);
-      release = playback.timers.setTimeout(() => {
-        if (untrack(owner) !== source) return;
-        setOwner(undefined);
-        if (unmounted && scope !== undefined && SILENCED_SCOPES.has(scope))
-          playback.director.silence();
-        else playback.director.leave();
-      }, 0);
-    },
+    show: makeShowHandler(playback, state),
+    leave: makeLeaveHandler(playback, state),
   };
 }
 
@@ -474,10 +366,10 @@ export function useCompanionBusy() {
 export function useAvatarVoice(prompt: Accessor<CompanionPrompt | undefined>) {
   const voice = useCompanionVoice();
   const owner = {};
+  const current = createMemo(prompt, {
+    equals: (a, b) => a?.scope === b?.scope && a?.key === b?.key,
+  });
   if (voice) {
-    const current = createMemo(prompt, {
-      equals: (a, b) => a?.scope === b?.scope && a?.key === b?.key,
-    });
     createEffect(current, (request) => {
       if (request) voice.show(owner, request);
       else voice.leave(owner);
@@ -490,6 +382,13 @@ export function useAvatarVoice(prompt: Accessor<CompanionPrompt | undefined>) {
     isSpeaking,
     isLoading: () => mine() && !!voice?.speech.isLoading(),
     caption: () => (isSpeaking() ? (voice?.caption() ?? null) : null),
+    settledText: () => {
+      const active = current();
+      return mine() && active
+        ? (voice?.deliveredFor(active.scope, active.key) ?? null)
+        : null;
+    },
     durationMs: () => (mine() ? (voice?.speech.durationMs?.() ?? null) : null),
+    envelope: () => (mine() ? (voice?.speech.envelope?.() ?? null) : null),
   };
 }

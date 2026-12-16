@@ -4,15 +4,20 @@ import {
   type PuzzlePackStageScreenViewProps,
 } from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { mergeProps } from '@solidjs/web';
+import { createSignal, flush } from 'solid-js';
 import { attemptView } from './puzzle-fixture-views';
 import { StageProviders } from './puzzle-stage-providers';
 
 afterEach(cleanup);
 
-function mount(overrides: Partial<PuzzlePackStageScreenViewProps>): void {
+function mount(
+  overrides: Partial<PuzzlePackStageScreenViewProps>,
+  time = createHarnessClock()
+): void {
   const initialState: PuzzlePackStageScreenViewProps = {
     status: 'ready',
     place: { screen: 'attempt' },
@@ -46,7 +51,7 @@ function mount(overrides: Partial<PuzzlePackStageScreenViewProps>): void {
   };
   const state = mergeProps(initialState, overrides);
   renderWithI18n(() => (
-    <StageProviders viewport={{ width: 390, height: 844 }}>
+    <StageProviders time={time} viewport={{ width: 390, height: 844 }}>
       {attemptView(state)}
     </StageProviders>
   ));
@@ -142,4 +147,37 @@ test('the retry for a change that was not saved is in the alerts, outside the st
   expect(retry.closest('[data-component="GameSessionNotices"]')).not.toBe(null);
   fireEvent.click(retry);
   expect(retried).toBe(1);
+});
+
+test('a new solve leaves the final board visible before awarding stars', () => {
+  const time = createHarnessClock();
+  const [complete, setComplete] = createSignal(false);
+  mount(
+    {
+      get complete() {
+        return complete();
+      },
+      hintsUsed: 1,
+    },
+    time
+  );
+  const player = screen.getByTestId('player');
+  setComplete(true);
+  flush();
+  time.clock.advance(1249);
+  flush();
+  expect(screen.queryByTestId('puzzle-solved')).toBeNull();
+  expect(screen.getByTestId('player')).toBe(player);
+  time.clock.advance(1);
+  flush();
+  expect(screen.getByTestId('puzzle-solved')).toBeVisible();
+  const stars = screen.getByRole('img', { name: '2 of 3 stars' });
+  expect(stars.querySelectorAll('[data-earned="true"]')).toHaveLength(2);
+  expect(stars.querySelectorAll('[data-earned="false"]')).toHaveLength(1);
+});
+
+test('a private playtest earns no stars', () => {
+  mount({ complete: true, playtest: true });
+  expect(screen.getByTestId('puzzle-solved')).toBeVisible();
+  expect(screen.queryByRole('img', { name: /of 3 stars/ })).toBeNull();
 });

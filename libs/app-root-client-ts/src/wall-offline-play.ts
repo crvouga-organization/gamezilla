@@ -6,7 +6,10 @@ import type { OfflineNetworkController } from './offline-network-controller';
 import { createOfflineNetworkState } from './offline-network-state';
 
 type Availability = 'preparing' | 'ready' | 'unavailable';
-const [availability, setAvailability] = createSignal<Availability>();
+const [availability, setAvailability] = createSignal<Availability | undefined>(
+  undefined,
+  { ownedWrite: true }
+);
 
 export { availability as offlinePlayStatus };
 

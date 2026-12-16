@@ -31,18 +31,16 @@ function watchForGameMenus(page: HTMLElement, game: string) {
     .map((id) => `[data-testid="${id}"]`)
     .join(', ');
   const shown = new Set<string | null>();
-  const observer = new MutationObserver((changes) => {
-    for (const change of changes) {
-      for (const node of change.addedNodes) {
-        if (!(node instanceof Element)) continue;
-        const menu = node.matches(selector)
-          ? node
-          : node.querySelector(selector);
-        if (menu) shown.add(menu.getAttribute('data-testid'));
-      }
-    }
+  const observer = new MutationObserver(() => {
+    for (const menu of page.querySelectorAll(selector))
+      if (!menu.closest('[hidden], [inert]'))
+        shown.add(menu.getAttribute('data-testid'));
   });
-  observer.observe(page, { subtree: true, childList: true });
+  observer.observe(page, {
+    subtree: true,
+    childList: true,
+    attributeFilter: ['hidden', 'inert'],
+  });
   return { shown, [Symbol.dispose]: () => observer.disconnect() };
 }
 

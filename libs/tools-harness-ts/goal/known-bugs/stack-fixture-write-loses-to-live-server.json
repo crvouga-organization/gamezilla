@@ -1,0 +1,4 @@
+{
+  "summary": "A stack-mode scenario wrote its fixtures to the running application's database in a serializable transaction and never retried it, so a commit by the application during setup failed the scenario with a serialization error. Stack fixture transactions retry conflicts.",
+  "regressionTest": "libs/harness-ts/tests/stack-sql.test.ts"
+}

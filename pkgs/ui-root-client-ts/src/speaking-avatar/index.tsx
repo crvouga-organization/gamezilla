@@ -1,18 +1,9 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { duration } from '@pkgs/ui-root-shared-ts/motion';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  For,
-  omit,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, createSignal, For, omit, Show, untrack } from 'solid-js';
 import robotImage from '../../assets/fluent-emoji/robot.webp?inline';
 import {
   type CompanionPrompt,
@@ -31,146 +22,94 @@ import { SoundIndicator } from '../sound-indicator/index';
 import { SpeechBubble } from '../speech-bubble/index';
 import { Switch } from '../switch/index';
 import { P } from '../text/index';
-import { useOptionalReducedMotion } from '../theme-context/index';
-
-export { useCompanionMuted } from '../companion-voice';
-
 import styles from './companion-face.module.css';
-
-export type CompanionMood =
-  | 'calm'
-  | 'pleased'
-  | 'delighted'
-  | 'kind'
-  | 'curious'
-  | 'thinking'
-  | 'surprised'
-  | 'concerned'
-  | 'alarmed';
-
-const SETTLED = { transform: 'none', easing: 'ease-in-out' };
-const REACTIONS = {
-  calm: ['translateY(5%) scaleY(.94)', 'translateY(-2%)'],
-  kind: ['rotate(-6deg) translateY(3%)', 'rotate(2deg)'],
-  curious: ['translate(3%, -4%) rotate(8deg)', 'rotate(6deg)'],
-  thinking: ['rotate(-6deg) translateY(-2%)', 'rotate(-4deg)'],
-  pleased: [
-    'translateY(5%) scaleY(.92)',
-    'translateY(-8%) rotate(-4deg)',
-    'translateY(2%)',
-  ],
-  delighted: [
-    'scale(1.06, .88)',
-    'translateY(-12%) rotate(-8deg)',
-    'scale(1.04, .94)',
-    'translateY(-6%) rotate(5deg)',
-  ],
-  surprised: ['translateY(-8%) scale(1.08)', 'translateY(3%) scale(.98)'],
-  concerned: ['rotate(-7deg)', 'rotate(4deg)', 'rotate(-3deg)'],
-  alarmed: [
-    'translate(-5%, -6%) rotate(-8deg)',
-    'rotate(4deg)',
-    'rotate(-2deg)',
-  ],
-} satisfies Record<CompanionMood, string[]>;
-
-function reactionFrames(mood: CompanionMood) {
-  const gestures = REACTIONS[mood].map((transform) => ({
-    ...SETTLED,
-    transform,
-  }));
-  return [SETTLED, ...gestures, SETTLED];
-}
-
-const CLOSED = '1 .28';
-const ROUND = '.66 1.35';
-const WIDE = '1.09 .93';
-const OPEN = '.96 1.34';
-
-function vowelAndPauseFrames(text: string) {
-  const shapes = [CLOSED];
-  for (const [beat] of text.toLowerCase().matchAll(/[aeiouy]+|[,.!?]+/g)) {
-    if (/^[,.!?]/.test(beat)) shapes.push(CLOSED);
-    else if (/^[ou]/.test(beat)) shapes.push(ROUND, CLOSED);
-    else if (/^[ei]/.test(beat)) shapes.push(WIDE, CLOSED);
-    else shapes.push(OPEN, CLOSED);
-  }
-  return shapes.map((scale) => ({ scale }));
-}
+import {
+  type CompanionFaceProps,
+  useCompanionMotion,
+} from './companion-motion';
+import type { CompanionMood } from './speech-choreography';
 
 export type {
   SpeakingAvatarSpeaker,
   SpeakingAvatarSpeech,
   SpeakingAvatarSpeechArgs,
 } from '../companion-voice';
-
-function animatePart(element: HTMLElement, frames: Keyframe[], length: number) {
-  const motion = element.animate(frames, length);
-  void motion.finished.catch(() => undefined);
-  return () => motion.cancel();
-}
-
-type CompanionFaceProps = {
-  readonly size: number;
-  readonly mood: CompanionMood;
-  readonly speaking: boolean;
-  readonly caption: string | null;
-  readonly durationMs: number | null;
-  readonly saying: string;
-  readonly hushed: boolean;
-};
+export { useCompanionMuted } from '../companion-voice';
+export type { CompanionMood };
 
 function turn(count: number): 'first' | 'even' | 'odd' {
   if (count === 0) return 'first';
   return count % 2 === 0 ? 'even' : 'odd';
 }
 
-function useCompanionMotion(props: CompanionFaceProps) {
-  const [nods, setNods] = createSignal(0);
-  const reduced = useOptionalReducedMotion();
-  const [face, setFace] = createSignal<HTMLElement>();
-  const [mouth, setMouth] = createSignal<HTMLElement>();
-  createEffect(
-    () => ({
-      element: face(),
-      words: props.saying,
-      mood: props.mood,
-      hushed: props.hushed,
-      reduced: reduced?.(),
-    }),
-    ({ element, words, hushed, reduced, mood }, before) => {
-      if (!element || !words || hushed || words === before?.words)
-        return undefined;
-      if (before?.words) setNods((count) => count + 1);
-      if (reduced) return undefined;
-      const length =
-        mood === 'delighted' ? duration.celebrate : duration.wobble;
-      return animatePart(element, reactionFrames(mood), length);
-    }
+function VisorEye(props: { readonly eye: 'left' | 'right' }): JSX.Element {
+  return (
+    <span class={styles['eye']} data-eye={props.eye} aria-hidden="true">
+      <svg class={styles['eyeSvg']} viewBox="0 0 24 36" fill="none">
+        <rect
+          class={styles['eyeFill']}
+          x="2"
+          y="2"
+          width="20"
+          height="32"
+          rx="10"
+        />
+        <circle class={styles['eyeGlint']} cx="8.5" cy="10.5" r="2.6" />
+        <path
+          class={styles['eyeHappyArc']}
+          d="M3 22 Q12 8 21 22"
+          stroke="currentColor"
+          stroke-width="5.5"
+          stroke-linecap="round"
+          fill="none"
+        />
+      </svg>
+    </span>
   );
-  createEffect(
-    () => ({
-      element: reduced?.() ? undefined : mouth(),
-      line: props.caption,
-      length: props.durationMs,
-    }),
-    ({ element, line, length }) => {
-      if (
-        !element ||
-        !line ||
-        !length ||
-        !Number.isFinite(length) ||
-        length <= 0
-      )
-        return undefined;
-      return animatePart(element, vowelAndPauseFrames(line), length);
-    }
+}
+
+function MouthSvg(): JSX.Element {
+  return (
+    <svg class={styles['mouthSvg']} viewBox="0 0 40 20" fill="none">
+      <rect
+        class={styles['mouthOpening']}
+        x="4"
+        y="3"
+        width="32"
+        height="14"
+        rx="7"
+      />
+      <rect
+        class={styles['mouthLipTop']}
+        x="11"
+        y="4.5"
+        width="18"
+        height="2.2"
+        rx="1.1"
+      />
+      <path
+        class={styles['mouthLine']}
+        d="M9 10.5 Q20 14.5 31 10.5"
+        stroke="currentColor"
+        stroke-width="3.2"
+        stroke-linecap="round"
+        fill="none"
+      />
+      <path
+        class={styles['mouthConcernLine']}
+        d="M10 13 Q20 8.5 30 13"
+        stroke="currentColor"
+        stroke-width="3"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </svg>
   );
-  return { nods, reduced, setFace, setMouth };
 }
 
 function CompanionFace(props: CompanionFaceProps): JSX.Element {
-  const { nods, reduced, setFace, setMouth } = useCompanionMotion(props);
+  const { nods, reduced, choreographed, setFace, setMouth, setCrown } =
+    useCompanionMotion(props);
   return (
     <span
       ref={setFace}
@@ -178,30 +117,34 @@ function CompanionFace(props: CompanionFaceProps): JSX.Element {
       style={{ '--companion-art': `url("${robotImage}")` }}
       data-mood={props.mood}
       data-speaking={String(props.speaking)}
+      data-choreographed={String(choreographed())}
       data-nod={turn(nods())}
       data-motion={reduced?.() ? 'reduced' : 'full'}
       data-hushed={String(props.hushed)}
       data-component="CompanionFace"
     >
       <AutomationArt size={iconPixels(props.size)} />
+      <span
+        ref={setCrown}
+        class={styles['crown']}
+        data-companion-crown
+        aria-hidden="true"
+      />
       <For each={['left', 'right', 'mouth']}>
         {(part) => (
           <span class={styles['patch']} data-part={part} aria-hidden="true" />
         )}
       </For>
-      <For each={['left', 'right']}>
-        {(eye) => (
-          <span class={styles['eye']} data-eye={eye} aria-hidden="true">
-            <span class={styles['glow']} />
-          </span>
-        )}
-      </For>
+      <VisorEye eye="left" />
+      <VisorEye eye="right" />
       <span
         ref={setMouth}
         class={styles['mouth']}
         data-companion-mouth
         aria-hidden="true"
-      />
+      >
+        <MouthSvg />
+      </span>
       <span class={styles['sparks']} aria-hidden="true" />
     </span>
   );
@@ -368,9 +311,16 @@ function CompanionSettings(props: {
 function useAvatarSpeech(props: SpeakingAvatarProps) {
   const ambient = useCompanionVoice();
   const screenActive = useScreenActive();
-  const voice = useAvatarVoice(() =>
-    props.speak === false || !screenActive() ? undefined : props.prompt
-  );
+  const activePrompt = createMemo<CompanionPrompt | undefined>(() => {
+    if (props.speak === false || props.hushed === true || !screenActive())
+      return undefined;
+    const prompt = props.prompt;
+    if (!prompt) return undefined;
+    return prompt.message !== undefined
+      ? prompt
+      : { ...prompt, message: props.message };
+  });
+  const voice = useAvatarVoice(activePrompt);
   const preview = createMemo(() => ({
     text: props.message,
     contextKey: props.contextKey,
@@ -385,6 +335,8 @@ function useAvatarSpeech(props: SpeakingAvatarProps) {
   );
   const caption = () =>
     speech.isSpeaking() ? (ambient ? voice.caption() : props.message) : null;
+  const displayedText = () =>
+    caption() ?? (ambient ? voice.settledText() : null) ?? props.message;
   const expression = createMemo<
     Pick<CompanionFaceProps, 'caption' | 'mood' | 'saying' | 'hushed'>
   >((previous) => {
@@ -393,11 +345,11 @@ function useAvatarSpeech(props: SpeakingAvatarProps) {
     return {
       caption: line,
       mood: props.bubbleResolving ? 'thinking' : (props.mood ?? 'calm'),
-      saying: props.message,
+      saying: displayedText(),
       hushed: props.hushed === true,
     };
   });
-  return { speech, caption, expression };
+  return { speech, caption, displayedText, expression };
 }
 
 /**
@@ -420,10 +372,10 @@ export function SpeakingAvatar(props: SpeakingAvatarProps): JSX.Element {
   const { t } = useLingui();
   const [muted, setMuted] = useCompanionMuted();
   const [settings, setSettings] = createSignal(false);
-  const { speech, caption, expression } = useAvatarSpeech(props);
+  const { speech, caption, displayedText, expression } = useAvatarSpeech(props);
   return (
     <div
-      class="box flex-row items-center px-1 py-2 gap-2 min-w-0"
+      class="box flex-row items-center px-1 py-2 gap-3 min-w-0"
       {...rest}
       data-muted={String(muted())}
       data-speaking={String(speech.isSpeaking())}
@@ -437,6 +389,7 @@ export function SpeakingAvatar(props: SpeakingAvatarProps): JSX.Element {
         speaking={speech.isSpeaking()}
         caption={caption()}
         durationMs={speech.durationMs?.() ?? null}
+        envelope={speech.envelope?.() ?? null}
         saying={expression().saying}
         hushed={expression().hushed}
         indicator={resolveIndicatorState(muted(), speech.isSpeaking())}
@@ -451,8 +404,9 @@ export function SpeakingAvatar(props: SpeakingAvatarProps): JSX.Element {
         setMuted={setMuted}
       />
       <SpeechBubble
-        text={props.message}
+        text={displayedText()}
         caption={caption()}
+        speaking={speech.isSpeaking()}
         loading={speech.isLoading() || props.bubbleResolving === true}
         header={props.header}
         numberOfLines={props.numberOfLines}

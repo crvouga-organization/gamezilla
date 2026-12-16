@@ -188,7 +188,10 @@ export const EarlyGame: Story = {
       await expect(move.previousElementSibling).toHaveTextContent(mark);
       const swatch = canvas.getByRole('img', { name: side });
       await expect(swatch).toHaveTextContent(mark);
-      const player = swatch.nextElementSibling;
+      const siblings = [...(swatch.parentElement?.children ?? [])];
+      const player = siblings
+        .slice(siblings.indexOf(swatch) + 1)
+        .find((sibling) => sibling.getBoundingClientRect().width > 1);
       if (!player) throw new Error('Missing player beside side marker');
       const range = document.createRange();
       range.selectNodeContents(swatch);

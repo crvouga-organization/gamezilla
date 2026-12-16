@@ -28,6 +28,8 @@ type SurfaceProps = BoardInput & {
     replayMoves: () => boolean;
   };
   readonly syncKey: number;
+  /** Floats over the board, so showing it moves no square. */
+  readonly overlay?: JSX.Element;
 };
 
 function bindContacts(
@@ -201,6 +203,7 @@ export function QuoridorPosition(input: SurfaceProps): JSX.Element {
         onPreview={input.onPreview}
         onCellKey={wallKey}
       />
+      {input.overlay}
     </div>
   );
 }

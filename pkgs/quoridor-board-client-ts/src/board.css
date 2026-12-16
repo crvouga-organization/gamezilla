@@ -3,6 +3,20 @@
   position: relative;
   overflow: clip;
 }
+[data-quoridor-surface] > [data-quoridor-confirmation] {
+  position: absolute;
+  inset-block-end: var(--ui-space-2);
+  inset-inline: 0;
+  z-index: 3;
+  inline-size: max-content;
+  margin-inline: auto;
+  padding: var(--ui-space-1);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-background);
+}
+[data-quoridor-surface] > [data-quoridor-edge="top"] {
+  inset-block: var(--ui-space-2) auto;
+}
 [data-quoridor-surface] [data-board-theme="quoridor"] {
   touch-action: pinch-zoom;
   user-select: none;

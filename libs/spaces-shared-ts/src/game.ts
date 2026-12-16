@@ -180,6 +180,7 @@ export type GameClientDefinition = {
   readonly family?: string;
   readonly mode?: GameClientMode;
   readonly actions?: readonly GameClientAction[];
+  readonly preloadMenu?: () => Promise<unknown>;
   readonly MainMenu: (props: GameClientMenuProps) => JSX.Element;
   readonly SessionEffects?: () => JSX.Element;
 };
