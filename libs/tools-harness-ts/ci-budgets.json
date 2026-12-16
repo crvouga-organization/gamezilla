@@ -153,6 +153,19 @@
         }
       ]
     },
+    "slo_watch": {
+      "targetSeconds": {
+        "min": 15,
+        "max": 120
+      },
+      "ceilingSeconds": 300,
+      "cancelOnBreach": true,
+      "workflows": [
+        {
+          "file": "slo-watch.yml"
+        }
+      ]
+    },
     "reporting": {
       "targetSeconds": {
         "min": 5,

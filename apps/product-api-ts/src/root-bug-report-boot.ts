@@ -223,31 +223,52 @@ export async function handleRootBugReport(
   }
 }
 
+type TelemetryModule = typeof import('./worker-telemetry');
+
 export async function countedBugReportSend(
   request: Request,
   env: ApiWorkerEnv,
   ctx: ExecutionContext
 ): Promise<Response> {
   const started = monotonicClock.now();
-  const response = await handleRootBugReport(request, env, ctx);
-  const durationMs = monotonicClock.now() - started;
+  let telemetryModule: TelemetryModule | undefined;
+  let telemetry:
+    | { readonly flushWith: (w: (p: Promise<unknown>) => void) => void }
+    | undefined;
+  let metrics:
+    | { readonly createBugReportSendMetrics: () => SendRecorder }
+    | undefined;
   try {
-    const [{ ensureWorkerTelemetry }, metrics, { createGlobalHttpClient }] =
-      await Promise.all([
-        import('./worker-telemetry'),
-        import('@pkgs/feedback-server-ts/send-metrics'),
-        import('@pkgs/http-client-shared-ts/global'),
-      ]);
-    const telemetry = ensureWorkerTelemetry(
+    const [wt, sm, { createGlobalHttpClient }] = await Promise.all([
+      import('./worker-telemetry'),
+      import('@pkgs/feedback-server-ts/send-metrics'),
+      import('@pkgs/http-client-shared-ts/global'),
+    ]);
+    telemetryModule = wt;
+    telemetry = wt.ensureWorkerTelemetry(
       env,
       () => crypto.randomUUID(),
       createGlobalHttpClient()
     );
-    const recordSend = sendRecorder.get(() =>
-      metrics.createBugReportSendMetrics()
-    );
-    recordSend({ status: response.status, durationMs });
-    telemetry.flushWith(ctx.waitUntil.bind(ctx));
+    metrics = sm;
+  } catch (error) {
+    console.error('bug report telemetry unavailable', error);
+  }
+  const response =
+    telemetryModule !== undefined
+      ? await telemetryModule.traceBugReportRequest(request, () =>
+          handleRootBugReport(request, env, ctx)
+        )
+      : await handleRootBugReport(request, env, ctx);
+  const durationMs = monotonicClock.now() - started;
+  try {
+    if (metrics !== undefined) {
+      const recordSend = sendRecorder.get(() =>
+        metrics.createBugReportSendMetrics()
+      );
+      recordSend({ status: response.status, durationMs });
+    }
+    telemetry?.flushWith(ctx.waitUntil.bind(ctx));
   } catch (error) {
     console.error('bug report send not counted', error);
   }

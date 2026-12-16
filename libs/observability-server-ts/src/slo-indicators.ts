@@ -20,6 +20,9 @@ import {
   SYNTHETIC_CHECK_DIMENSION,
   SYNTHETIC_CHECK_METRIC,
 } from './synthetic-checks';
+
+export const DATABASE_HYGIENE_CHECK: RecordedCheck = 'runtime.database-hygiene';
+
 import type { ProbeCheck } from './synthetic-monitoring';
 import {
   PROBE_DURATION_METRIC,
@@ -112,7 +115,6 @@ function healthChecks(input: {
     investigate: 'errors',
     sliceBy: SYNTHETIC_CHECK_DIMENSION,
     cadence: 'sparse',
-    failureCounts: { window: '1h', push: 1, page: 1 },
     metric: SYNTHETIC_CHECK_METRIC.name,
     scope: [
       { dimension: SYNTHETIC_CHECK_DIMENSION, op: 'is', values: input.checks },
@@ -402,6 +404,31 @@ export const INDICATORS: readonly Indicator[] = [
       'runtime.declared-environment',
       'runtime.request-records',
     ],
+  }),
+  healthChecks({
+    sli: 'friends-checks-passing',
+    owner: 'friends',
+    checks: ['friends.friends-health'],
+  }),
+  healthChecks({
+    sli: 'profile-live-checks-passing',
+    owner: 'profile',
+    checks: ['profile.profile-health'],
+  }),
+  healthChecks({
+    sli: 'observatory-checks-passing',
+    owner: 'observatory',
+    checks: ['observatory.observatory-health'],
+  }),
+  healthChecks({
+    sli: 'synthetic-population-checks-passing',
+    owner: 'synthetic-population',
+    checks: ['synthetic-population.synthetic-population-health'],
+  }),
+  healthChecks({
+    sli: 'database-hygiene-passing',
+    owner: 'runtime',
+    checks: [DATABASE_HYGIENE_CHECK],
   }),
   {
     kind: 'counter-ratio',

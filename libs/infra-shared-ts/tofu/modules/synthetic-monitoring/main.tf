@@ -58,11 +58,11 @@ locals {
       "${env}-broker" = {
         env    = env
         job    = "broker-${env}"
-        target = "https://${file.hosts.api}/api/pubsub"
+        target = "https://${file.hosts.api}/api/pubsub/health"
         every  = max(file.synthetic_monitoring.every_seconds, local.broker_every_seconds)
         probes = [var.probes[0]]
-        status = [401]
-        body   = "\"error\":\"auth\""
+        status = [204]
+        body   = ""
         bust   = ""
       }
     }
@@ -87,7 +87,7 @@ resource "grafana_synthetic_monitoring_check" "http" {
       method                          = "GET"
       ip_version                      = "V4"
       valid_status_codes              = each.value.status
-      fail_if_body_not_matches_regexp = [each.value.body]
+      fail_if_body_not_matches_regexp = each.value.body == "" ? [] : [each.value.body]
       fail_if_not_ssl                 = true
       cache_busting_query_param_name  = each.value.bust == "" ? null : each.value.bust
     }

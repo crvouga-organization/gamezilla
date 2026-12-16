@@ -1,0 +1,488 @@
+import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+
+export const MAX_AGGREGATE_SERIES = 512;
+export const AGGREGATE_INSTANCE_ID = 'aggregate';
+const PAGE_HIGH_WATER_TTL_MS = 900_000;
+const MAX_TRACKED_PAGES = 4_000;
+
+export type JsonRecord = Record<string, unknown>;
+
+export type AggregatedSumSeries = {
+  readonly kind: 'sum';
+  readonly serviceName: string;
+  readonly name: string;
+  readonly description: string;
+  readonly unit: string;
+  readonly attributes: Readonly<Record<string, string>>;
+  value: number;
+};
+
+export type AggregatedHistogramSeries = {
+  readonly kind: 'histogram';
+  readonly serviceName: string;
+  readonly name: string;
+  readonly description: string;
+  readonly unit: string;
+  readonly attributes: Readonly<Record<string, string>>;
+  readonly explicitBounds: readonly number[];
+  readonly bucketCounts: number[];
+  count: number;
+  sum: number;
+};
+
+export type AggregatedGaugeSeries = {
+  readonly kind: 'gauge';
+  readonly serviceName: string;
+  readonly name: string;
+  readonly description: string;
+  readonly unit: string;
+  readonly attributes: Readonly<Record<string, string>>;
+  value: number;
+  updatedAtMs: number;
+};
+
+export type AggregatedSeries =
+  | AggregatedSumSeries
+  | AggregatedHistogramSeries
+  | AggregatedGaugeSeries;
+
+export type AggregateState = {
+  readonly startTimeUnixNano: string;
+  readonly series: Record<string, AggregatedSeries>;
+};
+
+export type PageHighWater =
+  | { readonly kind: 'sum'; value: number; updatedAtMs: number }
+  | {
+      readonly kind: 'histogram';
+      count: number;
+      sum: number;
+      readonly bucketCounts: number[];
+      updatedAtMs: number;
+    };
+
+export function isRecord(value: unknown): value is JsonRecord {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+export function nanoString(ms: number): string {
+  return String(BigInt(Math.max(0, Math.trunc(ms))) * 1_000_000n);
+}
+
+export function isFiniteNumberArray(value: unknown): value is number[] {
+  return (
+    Array.isArray(value) &&
+    value.every((item) => typeof item === 'number' && Number.isFinite(item))
+  );
+}
+
+function stringAttributeValue(value: unknown): string | undefined {
+  if (!isRecord(value)) return undefined;
+  const stringVal = value['stringValue'];
+  if (typeof stringVal === 'string') return stringVal;
+  const intVal = value['intValue'];
+  if (typeof intVal === 'number' || typeof intVal === 'string')
+    return String(intVal);
+  const dblVal = value['doubleValue'];
+  if (typeof dblVal === 'number') return String(dblVal);
+  const boolVal = value['boolValue'];
+  return typeof boolVal === 'boolean' ? String(boolVal) : undefined;
+}
+
+function readAttributes(input: unknown): Record<string, string> {
+  if (!Array.isArray(input)) return {};
+  const pairs: [string, string][] = [];
+  for (const item of input) {
+    if (!isRecord(item) || typeof item['key'] !== 'string') continue;
+    const text = stringAttributeValue(item['value']);
+    if (text !== undefined) pairs.push([item['key'], text]);
+  }
+  pairs.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return Object.fromEntries(pairs);
+}
+
+function readNumericPoint(point: JsonRecord): number | undefined {
+  const dbl = point['asDouble'];
+  if (typeof dbl === 'number' && Number.isFinite(dbl)) return dbl;
+  const intVal = point['asInt'];
+  if (typeof intVal === 'number' && Number.isFinite(intVal)) return intVal;
+  if (typeof intVal === 'string' && intVal !== '') {
+    const parsed = Number(intVal);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return undefined;
+}
+
+function seriesKeyFor(
+  serviceName: string,
+  metricName: string,
+  attributes: Readonly<Record<string, string>>
+): string {
+  const canonical = Object.entries(attributes)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([k, v]) => `${k}=${v}`)
+    .join('\u0001');
+  return `${serviceName}\u0000${metricName}\u0000${canonical}`;
+}
+
+function canAcceptSeries(state: AggregateState, key: string): boolean {
+  return (
+    Object.hasOwn(state.series, key) ||
+    Object.keys(state.series).length < MAX_AGGREGATE_SERIES
+  );
+}
+
+function readMeta(metric: JsonRecord) {
+  return {
+    name: typeof metric['name'] === 'string' ? metric['name'] : '',
+    description:
+      typeof metric['description'] === 'string' ? metric['description'] : '',
+    unit: typeof metric['unit'] === 'string' ? metric['unit'] : '',
+  };
+}
+
+function isDeltaTemporality(temporality: unknown): boolean {
+  return temporality === 1 || temporality === 'AGGREGATION_TEMPORALITY_DELTA';
+}
+
+function pruneHighWater(
+  highWater: Map<string, PageHighWater>,
+  nowMs: number
+): void {
+  for (const [key, entry] of highWater) {
+    if (nowMs - entry.updatedAtMs > PAGE_HIGH_WATER_TTL_MS) {
+      highWater.delete(key);
+    }
+  }
+  if (highWater.size <= MAX_TRACKED_PAGES) return;
+  const excess = highWater.size - MAX_TRACKED_PAGES;
+  let removed = 0;
+  for (const key of highWater.keys()) {
+    if (removed >= excess) break;
+    highWater.delete(key);
+    removed += 1;
+  }
+}
+
+function sumDelta(input: {
+  readonly pageId: string | undefined;
+  readonly temporality: unknown;
+  readonly seriesKey: string;
+  readonly value: number;
+  readonly highWater: Map<string, PageHighWater>;
+  readonly nowMs: number;
+}): number {
+  const { pageId, temporality, seriesKey, value, highWater, nowMs } = input;
+  if (isDeltaTemporality(temporality) || pageId === undefined) return value;
+  const hwKey = `${pageId}\u0002${seriesKey}`;
+  const prev = highWater.get(hwKey);
+  highWater.set(hwKey, { kind: 'sum', value, updatedAtMs: nowMs });
+  if (prev?.kind !== 'sum') return value;
+  return value >= prev.value ? value - prev.value : value;
+}
+
+function foldSum(input: {
+  readonly state: AggregateState;
+  readonly highWater: Map<string, PageHighWater>;
+  readonly serviceName: string;
+  readonly pageId: string | undefined;
+  readonly meta: ReturnType<typeof readMeta>;
+  readonly sumBlock: JsonRecord;
+  readonly nowMs: number;
+}): void {
+  const { state, highWater, serviceName, pageId, meta, sumBlock, nowMs } =
+    input;
+  const points = sumBlock['dataPoints'];
+  if (!Array.isArray(points)) return;
+  const temporality = sumBlock['aggregationTemporality'];
+  for (const point of points) {
+    if (!isRecord(point)) continue;
+    const raw = readNumericPoint(point);
+    if (raw === undefined || raw < 0) continue;
+    const attributes = readAttributes(point['attributes']);
+    const key = seriesKeyFor(serviceName, meta.name, attributes);
+    if (!canAcceptSeries(state, key)) continue;
+    const delta = sumDelta({
+      pageId,
+      temporality,
+      seriesKey: key,
+      value: raw,
+      highWater,
+      nowMs,
+    });
+    const existing = state.series[key];
+    if (existing?.kind === 'sum') {
+      existing.value += delta;
+    } else if (existing === undefined) {
+      state.series[key] = {
+        kind: 'sum',
+        serviceName,
+        ...meta,
+        attributes,
+        value: delta,
+      };
+    }
+  }
+}
+
+function validHistogramTotals(count: number, sum: unknown): sum is number {
+  return (
+    Number.isFinite(count) &&
+    count >= 0 &&
+    typeof sum === 'number' &&
+    Number.isFinite(sum) &&
+    sum >= 0
+  );
+}
+
+function parseHistogramPoint(point: JsonRecord) {
+  const rawBounds = point['explicitBounds'];
+  const rawBuckets = point['bucketCounts'];
+  const count = Number(point['count']);
+  const sum = point['sum'];
+  if (!validHistogramTotals(count, sum) || !isFiniteNumberArray(rawBounds))
+    return null;
+  if (!Array.isArray(rawBuckets) || rawBuckets.length !== rawBounds.length + 1)
+    return null;
+  const bucketCounts = rawBuckets.map((entry) => Number(entry));
+  if (bucketCounts.some((n) => !Number.isFinite(n) || n < 0)) return null;
+  return { explicitBounds: [...rawBounds], bucketCounts, count, sum };
+}
+
+function histogramDeltas(input: {
+  readonly pageId: string | undefined;
+  readonly temporality: unknown;
+  readonly seriesKey: string;
+  readonly parsed: NonNullable<ReturnType<typeof parseHistogramPoint>>;
+  readonly highWater: Map<string, PageHighWater>;
+  readonly nowMs: number;
+}) {
+  const { pageId, temporality, seriesKey, parsed, highWater, nowMs } = input;
+  if (isDeltaTemporality(temporality) || pageId === undefined) {
+    return {
+      count: parsed.count,
+      sum: parsed.sum,
+      buckets: parsed.bucketCounts,
+    };
+  }
+  const hwKey = `${pageId}\u0002${seriesKey}`;
+  const prev = highWater.get(hwKey);
+  highWater.set(hwKey, {
+    kind: 'histogram',
+    count: parsed.count,
+    sum: parsed.sum,
+    bucketCounts: [...parsed.bucketCounts],
+    updatedAtMs: nowMs,
+  });
+  if (
+    prev?.kind !== 'histogram' ||
+    prev.bucketCounts.length !== parsed.bucketCounts.length ||
+    parsed.count < prev.count
+  ) {
+    return {
+      count: parsed.count,
+      sum: parsed.sum,
+      buckets: parsed.bucketCounts,
+    };
+  }
+  return {
+    count: parsed.count - prev.count,
+    sum: Math.max(0, parsed.sum - prev.sum),
+    buckets: parsed.bucketCounts.map((b, i) =>
+      Math.max(0, b - (prev.bucketCounts[i] ?? 0))
+    ),
+  };
+}
+
+function mergeHistogramSeries(
+  state: AggregateState,
+  key: string,
+  meta: {
+    readonly serviceName: string;
+    readonly name: string;
+    readonly description: string;
+    readonly unit: string;
+    readonly attributes: Readonly<Record<string, string>>;
+    readonly explicitBounds: readonly number[];
+  },
+  delta: {
+    readonly count: number;
+    readonly sum: number;
+    readonly buckets: number[];
+  }
+): void {
+  const existing = state.series[key];
+  if (existing === undefined) {
+    state.series[key] = {
+      kind: 'histogram',
+      ...meta,
+      bucketCounts: [...delta.buckets],
+      count: delta.count,
+      sum: delta.sum,
+    };
+    return;
+  }
+  if (
+    existing.kind !== 'histogram' ||
+    existing.bucketCounts.length !== delta.buckets.length
+  )
+    return;
+  existing.count += delta.count;
+  existing.sum += delta.sum;
+  for (let i = 0; i < existing.bucketCounts.length; i++) {
+    existing.bucketCounts[i] =
+      (existing.bucketCounts[i] ?? 0) + (delta.buckets[i] ?? 0);
+  }
+}
+
+function foldHistogram(input: {
+  readonly state: AggregateState;
+  readonly highWater: Map<string, PageHighWater>;
+  readonly serviceName: string;
+  readonly pageId: string | undefined;
+  readonly meta: ReturnType<typeof readMeta>;
+  readonly histBlock: JsonRecord;
+  readonly nowMs: number;
+}): void {
+  const { state, highWater, serviceName, pageId, meta, histBlock, nowMs } =
+    input;
+  const points = histBlock['dataPoints'];
+  if (!Array.isArray(points)) return;
+  const temporality = histBlock['aggregationTemporality'];
+  for (const point of points) {
+    if (!isRecord(point)) continue;
+    const parsed = parseHistogramPoint(point);
+    if (parsed === null) continue;
+    const attributes = readAttributes(point['attributes']);
+    const key = seriesKeyFor(serviceName, meta.name, attributes);
+    if (!canAcceptSeries(state, key)) continue;
+    const delta = histogramDeltas({
+      pageId,
+      temporality,
+      seriesKey: key,
+      parsed,
+      highWater,
+      nowMs,
+    });
+    mergeHistogramSeries(
+      state,
+      key,
+      {
+        serviceName,
+        ...meta,
+        attributes,
+        explicitBounds: parsed.explicitBounds,
+      },
+      delta
+    );
+  }
+}
+
+function foldGauge(input: {
+  readonly state: AggregateState;
+  readonly serviceName: string;
+  readonly meta: ReturnType<typeof readMeta>;
+  readonly gaugeBlock: JsonRecord;
+  readonly nowMs: number;
+}): void {
+  const { state, serviceName, meta, gaugeBlock, nowMs } = input;
+  const points = gaugeBlock['dataPoints'];
+  if (!Array.isArray(points)) return;
+  for (const point of points) {
+    if (!isRecord(point)) continue;
+    const raw = readNumericPoint(point);
+    if (raw === undefined) continue;
+    const attributes = readAttributes(point['attributes']);
+    const key = seriesKeyFor(serviceName, meta.name, attributes);
+    if (!canAcceptSeries(state, key)) continue;
+    const existing = state.series[key];
+    if (existing?.kind === 'gauge') {
+      existing.value = raw;
+      existing.updatedAtMs = nowMs;
+    } else if (existing === undefined) {
+      state.series[key] = {
+        kind: 'gauge',
+        serviceName,
+        ...meta,
+        attributes,
+        value: raw,
+        updatedAtMs: nowMs,
+      };
+    }
+  }
+}
+
+function foldMetric(input: {
+  readonly state: AggregateState;
+  readonly highWater: Map<string, PageHighWater>;
+  readonly serviceName: string;
+  readonly pageId: string | undefined;
+  readonly metric: unknown;
+  readonly nowMs: number;
+}): void {
+  if (!isRecord(input.metric)) return;
+  const meta = readMeta(input.metric);
+  if (meta.name === '') return;
+  if (isRecord(input.metric['sum'])) {
+    foldSum({ ...input, meta, sumBlock: input.metric['sum'] });
+  } else if (isRecord(input.metric['histogram'])) {
+    foldHistogram({ ...input, meta, histBlock: input.metric['histogram'] });
+  } else if (isRecord(input.metric['gauge'])) {
+    foldGauge({ ...input, meta, gaugeBlock: input.metric['gauge'] });
+  }
+}
+
+function ingestResourceScopes(input: {
+  readonly state: AggregateState;
+  readonly highWater: Map<string, PageHighWater>;
+  readonly resourceEntry: unknown;
+  readonly defaultServiceName: string;
+  readonly nowMs: number;
+}): void {
+  if (!isRecord(input.resourceEntry)) return;
+  const resource = isRecord(input.resourceEntry['resource'])
+    ? input.resourceEntry['resource']
+    : {};
+  const resourceAttrs = readAttributes(resource['attributes']);
+  const serviceName =
+    resourceAttrs[ATTR.SERVICE_NAME] ?? input.defaultServiceName;
+  const pageId = resourceAttrs[ATTR.SERVICE_INSTANCE_ID];
+  const scopes = input.resourceEntry['scopeMetrics'];
+  if (!Array.isArray(scopes)) return;
+  for (const scopeEntry of scopes) {
+    if (!isRecord(scopeEntry) || !Array.isArray(scopeEntry['metrics']))
+      continue;
+    for (const metric of scopeEntry['metrics']) {
+      foldMetric({
+        state: input.state,
+        highWater: input.highWater,
+        serviceName,
+        pageId,
+        metric,
+        nowMs: input.nowMs,
+      });
+    }
+  }
+}
+
+export function ingestOtlpMetricsPayload(input: {
+  readonly state: AggregateState;
+  readonly highWater: Map<string, PageHighWater>;
+  readonly payload: unknown;
+  readonly nowMs: number;
+  readonly defaultServiceName: string;
+}): void {
+  if (!isRecord(input.payload)) return;
+  const resources = input.payload['resourceMetrics'];
+  if (!Array.isArray(resources)) return;
+  for (const resourceEntry of resources) {
+    ingestResourceScopes({
+      state: input.state,
+      highWater: input.highWater,
+      resourceEntry,
+      defaultServiceName: input.defaultServiceName,
+      nowMs: input.nowMs,
+    });
+  }
+  pruneHighWater(input.highWater, input.nowMs);
+}

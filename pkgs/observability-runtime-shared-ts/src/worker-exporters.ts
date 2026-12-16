@@ -3,6 +3,11 @@ import {
   JsonMetricsSerializer,
   JsonTraceSerializer,
 } from '@opentelemetry/otlp-transformer';
+import {
+  AggregationTemporality,
+  type PushMetricExporter,
+  type ResourceMetrics,
+} from '@opentelemetry/sdk-metrics';
 import type { SpanExporter } from '@opentelemetry/sdk-trace-base';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
@@ -129,6 +134,66 @@ function metricOverride(
       options.otlpHeaders ?? {},
       transport
     ),
+  };
+}
+
+export type MetricPayloadSender = (body: ArrayBuffer) => Promise<Response>;
+
+function hasDataPoints(metrics: ResourceMetrics): boolean {
+  return metrics.scopeMetrics.some((scope) =>
+    scope.metrics.some((metric) => metric.dataPoints.length > 0)
+  );
+}
+
+function serializeMetrics(metrics: ResourceMetrics): ArrayBuffer | undefined {
+  const bytes = JsonMetricsSerializer.serializeRequest(metrics);
+  return bytes === undefined ? undefined : bytes.slice().buffer;
+}
+
+async function sendDeltaMetrics(
+  send: MetricPayloadSender,
+  body: ArrayBuffer
+): Promise<{ readonly code: 0 | 1; readonly error?: Error }> {
+  try {
+    const response = await send(body);
+    await response.body?.cancel();
+    if (response.ok) return { code: 0 };
+    return {
+      code: 1,
+      error: new Error(
+        `Metric aggregate rejected (${String(response.status)})`
+      ),
+    };
+  } catch (cause) {
+    return {
+      code: 1,
+      error: cause instanceof Error ? cause : new Error(String(cause)),
+    };
+  }
+}
+
+export function createDeltaJsonMetricExporter(
+  send: MetricPayloadSender
+): PushMetricExporter {
+  return {
+    selectAggregationTemporality: () => AggregationTemporality.DELTA,
+    export(metrics, resultCallback) {
+      if (!hasDataPoints(metrics)) {
+        resultCallback({ code: 0 });
+        return;
+      }
+      const body = serializeMetrics(metrics);
+      if (body === undefined) {
+        resultCallback({
+          code: 1,
+          error: new Error('OTLP metric serialization failed'),
+        });
+        return;
+      }
+      void sendDeltaMetrics(send, body).then(resultCallback);
+    },
+    forceFlush: async () => undefined,
+    shutdown: async () => undefined,
   };
 }
 
