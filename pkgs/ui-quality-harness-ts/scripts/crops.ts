@@ -20,6 +20,17 @@ export type HighlightCandidate = {
   readonly elements: readonly HighlightedElement[];
 };
 
+export function recordHighlight(
+  candidates: HighlightCandidate[],
+  candidate: HighlightCandidate,
+  limit: number
+): void {
+  if (limit <= 0) return;
+  candidates.push(candidate);
+  candidates.sort((left, right) => left.score - right.score);
+  if (candidates.length > limit) candidates.length = limit;
+}
+
 export type PreparedCropBatch = {
   readonly crops: readonly Float32Array[];
   readonly width: number;
