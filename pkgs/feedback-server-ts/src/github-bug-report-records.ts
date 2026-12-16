@@ -127,18 +127,26 @@ export class GitHubBugReportRecords implements BugReportRecords {
     const newest = await this.newest(1);
     const found = newest.map((issue) => received(issue, id)).find(Boolean);
     if (found) return found;
+    if (newest.length < PAGE) return null;
     const query = [
       `repo:${this.options.repository}`,
       'is:issue',
       ...this.labels.slice(1).map((label) => `label:"${label}"`),
       `"${id}" in:body`,
     ].join(' ');
-    const items = searchItems(
-      await this.read(
-        `/search/issues?q=${encodeURIComponent(query)}&per_page=10`
-      )
-    );
-    return items.map((issue) => received(issue, id)).find(Boolean) ?? null;
+    try {
+      const items = searchItems(
+        await this.read(
+          `/search/issues?q=${encodeURIComponent(query)}&per_page=10`
+        )
+      );
+      return items.map((issue) => received(issue, id)).find(Boolean) ?? null;
+    } catch (error) {
+      if (error instanceof Error && /(?:403|429)$/.test(error.message)) {
+        return null;
+      }
+      throw error;
+    }
   }
 
   async countOnDay(day: string, reporterId: string): Promise<DailyBugReports> {

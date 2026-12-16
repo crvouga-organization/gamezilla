@@ -99,6 +99,20 @@ function replayEarlyBugReportEvents(
   for (const event of early.requests) replayRequestEvent(event);
 }
 
+function createBrowserStore() {
+  try {
+    if ('caches' in globalThis) {
+      return createCacheApiObjectStore({
+        baseDir: 'bug-reports',
+        caches: globalThis.caches,
+      });
+    }
+  } catch {
+    return new ObjectStoreImplInMemory();
+  }
+  return new ObjectStoreImplInMemory();
+}
+
 export function mountBrowserBugReports(
   options: BrowserBugReportsOptions & { readonly http: HttpClient },
   host: HTMLElement,
@@ -112,13 +126,7 @@ export function mountBrowserBugReports(
     host,
     endpoint: options.endpoint,
     http: options.http,
-    store:
-      'caches' in globalThis
-        ? createCacheApiObjectStore({
-            baseDir: 'bug-reports',
-            caches: globalThis.caches,
-          })
-        : new ObjectStoreImplInMemory(),
+    store: createBrowserStore(),
     clock: wallClock,
     timers: wallTimers,
     createId: () => crypto.randomUUID(),

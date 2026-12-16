@@ -11,7 +11,7 @@ import {
 } from '@pkgs/ui-shell-client-ts/evidence-draft';
 import type { SubjectActions } from '@pkgs/ui-shell-client-ts/subject';
 import { SubjectTasks } from '@pkgs/ui-shell-client-ts/tasks';
-import { createEffect, createMemo, omit, Show } from 'solid-js';
+import { createEffect, createMemo, Errored, omit, Show } from 'solid-js';
 import {
   BugReportFormView,
   type BugReportFormViewProps,
@@ -81,7 +81,14 @@ function BugReportOverlays(props: {
     return found?.url ? { id: found.id, url: found.url } : null;
   });
   return (
-    <>
+    <Errored
+      fallback={(_error, reset) => {
+        props.controller.cancelPicking();
+        props.controller.cancelAnnotating();
+        queueMicrotask(reset);
+        return null;
+      }}
+    >
       <Show when={props.state().picking}>
         <ElementPickerOverlay
           initialAnnotations={props.state().annotations}
@@ -100,7 +107,7 @@ function BugReportOverlays(props: {
           />
         )}
       </Show>
-    </>
+    </Errored>
   );
 }
 

@@ -155,15 +155,17 @@ async function tryNormalizedScreenshot(
   if (!normalizer || file.size > MAX_IMAGE_SOURCE_BYTES) return null;
   const taken = draft.screenshots.length + (environment.capturing ? 1 : 0);
   if (taken >= MAX_SCREENSHOTS) return { refused: 'too-many' };
-  const normalized = await normalizer.normalize(
-    {
-      name: file.name,
-      contentType: file.contentType,
-      size: file.size,
-      blob: fileBlob(file),
-    },
-    { maxBytes: MAX_SCREENSHOT_BYTES, signal: environment.signal }
-  );
+  const normalized = await normalizer
+    .normalize(
+      {
+        name: file.name,
+        contentType: file.contentType,
+        size: file.size,
+        blob: fileBlob(file),
+      },
+      { maxBytes: MAX_SCREENSHOT_BYTES, signal: environment.signal }
+    )
+    .catch(() => null);
   if (environment.signal?.aborted) return { cancelled: true };
   if (!normalized) return null;
   const verified = pictureType(normalized.bytes);
