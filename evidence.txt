@@ -1,0 +1,5 @@
+Storybook in Chromium
+Before a9e931df70fbb9b9c812880dc09c4c7ba65bdd5b
+After 1513015c64751398408f233936b61cf3b98fae08
+Desktop 1440x900, narrow profile and Word Tiles 320x740, narrow puzzle 320x568, landscape 844x390.
+Profile and chess close-ups are crops of the adjacent full screenshots. The controls clip is a Playwright recording with startup trimmed.
