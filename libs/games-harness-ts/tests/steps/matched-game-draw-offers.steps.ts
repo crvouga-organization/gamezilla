@@ -80,7 +80,7 @@ Then(
   }
 );
 Then(
-  '{actor} is told only {actor} may accept or decline her draw offer',
+  '{actor} is told only Bob may accept or decline her draw offer',
   (w, actor: string) =>
     inMatchedGame(w)
       ? told(w, actor, 'CHESS_OWN_DRAW_OFFER')

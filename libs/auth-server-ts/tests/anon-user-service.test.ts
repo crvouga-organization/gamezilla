@@ -268,3 +268,21 @@ describe('AccountProvisioningService upgrade', () => {
     expect(accountId).not.toBe(anon.userId);
   });
 });
+
+test('unbound device proposing an existing live anon user id gets a fresh id instead of hijacking it', async () => {
+  const { db, anonUsers } = await openAnonFixture();
+  try {
+    const victim = await anonUsers.ensureForDevice({ deviceId: DEVICE_ID });
+    const attacker = await anonUsers.ensureForDevice({
+      deviceId: DEVICE_B,
+      userId: victim.userId,
+    });
+    expect(attacker.userId).not.toBe(victim.userId);
+    expect(await anonUsers.findUserIdByDeviceId(DEVICE_ID)).toBe(victim.userId);
+    expect(await anonUsers.findUserIdByDeviceId(DEVICE_B)).toBe(
+      attacker.userId
+    );
+  } finally {
+    await db.disconnect();
+  }
+});

@@ -242,8 +242,12 @@ export async function materializeClaims(
       leaseDueDeliveries(deps.db, claimScope)
     );
   }
-  return retryConflictingTransaction(deps.db, async (tx) => {
-    await insertDeliveries(tx, deps, missing);
-    return observe('outbox-claim', () => leaseDueDeliveries(tx, claimScope));
-  });
+  return retryConflictingTransaction(
+    deps.db,
+    async (tx) => {
+      await insertDeliveries(tx, deps, missing);
+      return observe('outbox-claim', () => leaseDueDeliveries(tx, claimScope));
+    },
+    'read-committed'
+  );
 }

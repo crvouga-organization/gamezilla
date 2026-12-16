@@ -231,3 +231,23 @@ describe('§8 puzzle rating properties of outcomes', () => {
     );
   });
 });
+
+test('at 400 half credit on a harder puzzle stays at the floor, a clean solve moves inward', () => {
+  const input = {
+    player: { ...DEFAULT_PUZZLE_RATING_STATE, rating: 400 },
+    puzzleRating: 1500,
+    puzzleRatingDeviation: 80,
+  };
+  expect(
+    applyPuzzleAttemptRating({
+      ...input,
+      scorePermille: PUZZLE_SCORE_PERMILLE.half,
+    }).rating
+  ).toBe(400);
+  expect(
+    applyPuzzleAttemptRating({
+      ...input,
+      scorePermille: PUZZLE_SCORE_PERMILLE.win,
+    }).rating
+  ).toBeGreaterThan(400);
+});

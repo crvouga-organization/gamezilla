@@ -18,7 +18,11 @@ import type {
   AppLimit,
   AppPolicyKey,
 } from '@libs/permissions-shared-ts/permission-catalog';
-import { ACTION, LIMIT } from '@libs/permissions-shared-ts/permission-catalog';
+import {
+  ACTION,
+  LIMIT,
+  PERMISSION,
+} from '@libs/permissions-shared-ts/permission-catalog';
 import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
 import { startedEntries } from '@libs/permissions-shared-ts/puzzle-ledger';
 import {
@@ -79,12 +83,26 @@ export function spaceRolesApplicationLayer(
   policy: AppPolicy = DEFAULT_PERMISSION_POLICY
 ): DecisionLayer {
   return {
-    observes: ['answer'],
+    observes: ['answer', 'reason'],
     decide: (input) => {
       const active = activePolicy(policy);
       const roles = resolveSpaceRoles(spacePresenceOf(input));
       const key = grantKeyOf(capabilityOf(input));
-      return answerOnly(decide(active, subjectOf(active, input, roles), key));
+      const subject = subjectOf(active, input, roles);
+      const decision = decide(active, subject, key);
+      if (decision.allowed) return { answer: 'yes', reason: 'none' };
+      const canParticipate = decide(
+        active,
+        subject,
+        PERMISSION.spacesParticipate
+      ).allowed;
+      const host = subjectOf(active, input, resolveSpaceRoles('host'));
+      if (!decide(active, host, key).allowed)
+        throw new Error('Even the host was refused ' + key);
+      return {
+        answer: 'no',
+        reason: canParticipate ? 'only the host' : 'not in the space',
+      };
     },
   };
 }
@@ -167,16 +185,48 @@ export function scopedApplicationLayer(
   scopeOf: (input: CaseInput) => AccessScope
 ): DecisionLayer {
   return {
-    observes: ['answer'],
-    decide: (input) =>
-      answerOnly(
-        decideGrant({
-          actorId: identityFor(personOf(input)).actorId,
-          policy: policyAt(DEFAULT_PERMISSION_POLICY, CASE_NOW_MS),
-          facts: factsOf(input, CASE_NOW_MS),
-          key: grantKeyOf(capabilityOf(input)),
-          scope: scopeOf(input),
-        })
-      ),
+    observes: ['answer', 'reason'],
+    decide(input) {
+      const actorId = identityFor(personOf(input)).actorId;
+      const policy = policyAt(DEFAULT_PERMISSION_POLICY, CASE_NOW_MS);
+      const facts = factsOf(input, CASE_NOW_MS);
+      const key = grantKeyOf(capabilityOf(input));
+      const check = (scope: AccessScope) =>
+        decideGrant({ actorId, policy, facts, key, scope });
+      const scope = scopeOf(input);
+      const decision = check(scope);
+      if (decision.allowed) return { answer: 'yes', reason: 'none' };
+      if (scope.friendRequest)
+        return tableAnswer(decision, {
+          ...ACCESS_REASONS,
+          not_granted: 'not theirs',
+        });
+      if (
+        key === PERMISSION.friendsSendRequest ||
+        key === PERMISSION.spacesInviteUser
+      ) {
+        return tableAnswer(decision, {
+          ...ACCESS_REASONS,
+          restricted: 'not offered',
+        });
+      }
+      const person = scope.person;
+      if (!person) throw new Error('Missing profile scope');
+      if (decision.reason === 'restricted')
+        return { answer: 'no', reason: 'blocked' };
+      if (!check({ person: { ...person, sections: {} } }).allowed) {
+        if (
+          !check({ person: { ...person, sections: {}, accountPrivate: false } })
+            .allowed
+        )
+          throw new Error('Opening the profile did not isolate the refusal');
+        return { answer: 'no', reason: 'private account' };
+      }
+      const friend = check({ person: { ...person, relation: 'friend' } });
+      return {
+        answer: 'no',
+        reason: friend.allowed ? 'friends only' : 'hidden',
+      };
+    },
   };
 }

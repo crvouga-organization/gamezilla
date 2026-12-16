@@ -252,12 +252,12 @@ function StarterPacks(props: { view: View }): JSX.Element {
         title={<Trans>Packs</Trans>}
         testid="content-starter-packs"
       >
-        <For each={props.view.bundledPacks}>
+        <For each={props.view.bundledPacks} keyed={(pack) => pack.id}>
           {(pack) => (
             <EditionCard
               view={props.view}
-              edition={pack}
-              testid={`content-bundled-${pack.document_id}`}
+              edition={pack()}
+              testid={`content-bundled-${pack().document_id}`}
             />
           )}
         </For>
@@ -336,8 +336,7 @@ function PublishedPacks(props: { view: View }): JSX.Element {
 export function ContentPlayPacksView(props: { view: View }): JSX.Element {
   const { t } = useLingui();
   const known = createMemo<boolean>(
-    (was) =>
-      was === true || !props.view.syncing || props.view.bundledPacks.length > 0
+    (was) => was === true || !props.view.syncing
   );
   return (
     <Section purpose="chapter" dataSet={{ testid: 'content-play-packs' }}>

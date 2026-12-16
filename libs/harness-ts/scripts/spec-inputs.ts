@@ -14,6 +14,10 @@ import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { quintImportPaths } from '@pkgs/quint-shared-ts/imports';
 import { isJsonRecord } from '../src/json-shapes';
+import {
+  offlineWorkerSource,
+  productRouteFeatures,
+} from '../src/product-journey';
 import { packageSpecUnits } from './replay-plans';
 import { partsOf, type SpecUnit } from './spec-parts';
 import { packageSpecs } from './spec-sources';
@@ -42,6 +46,26 @@ export function specInputManifest(
   for (const unit of units)
     for (const [path, hash] of Object.entries(specSourceClosure(unit.path)))
       files.set(slashPath(relative(root, path)), hash);
+  if (
+    Object.values(productRouteFeatures).some((feature) => files.has(feature))
+  ) {
+    const sources = ['specs/journeys.yaml', 'specs/product.machine.json'];
+    if (
+      files.has(
+        productRouteFeatures[
+          'Opening offline and updating keep an app to return to'
+        ]
+      )
+    )
+      sources.push(offlineWorkerSource);
+    for (const source of sources)
+      files.set(
+        source,
+        createHash('sha256')
+          .update(readFileSync(join(root, source)))
+          .digest('hex')
+      );
+  }
   return JSON.stringify({
     units: units.map((unit) => ({
       path: slashPath(relative(root, unit.path)),

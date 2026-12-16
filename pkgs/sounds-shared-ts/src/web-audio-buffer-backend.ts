@@ -34,6 +34,8 @@ export type AudioContextLike = {
   readonly destination: unknown;
   resume(): Promise<void>;
   suspend?: () => Promise<void>;
+  addEventListener?: (type: string, listener: () => void) => void;
+  removeEventListener?: (type: string, listener: () => void) => void;
   createBufferSource(): AudioSourceNodeLike;
   createGain(): AudioGainNodeLike;
   decodeAudioData(
@@ -47,6 +49,7 @@ export type BufferAudioEngine = {
   readonly context: AudioContextLike;
   readonly load: (url: string) => Promise<ArrayBuffer>;
   readonly loadBuffer?: (url: string) => Promise<AudioBufferLike>;
+  readonly onResume?: (listener: () => void) => () => void;
   readonly now: () => number;
 };
 
@@ -62,6 +65,7 @@ export type PlayerBackend = {
 export type PlayerBackendEvents = {
   readonly changed: () => void;
   readonly ended: () => void;
+  readonly failed?: () => void;
 };
 
 function decode(
@@ -275,6 +279,16 @@ export function createBufferBackend(args: BufferBackendArgs): PlayerBackend {
   gain.gain.value = args.volume;
   gain.connect(context.destination);
   const head = createPlayhead(args, gain);
+  const stopResume = args.engine.onResume?.(() => {
+    if (
+      !head.disposed &&
+      head.loop &&
+      head.playback === null &&
+      head.wantedAt !== null
+    ) {
+      startIfWanted(head);
+    }
+  });
   load(head, args.url);
   return {
     play: () => playBuffered(head),
@@ -284,6 +298,9 @@ export function createBufferBackend(args: BufferBackendArgs): PlayerBackend {
       rampGain(context, gain.gain, value, args.loop === true ? 0.04 : 0.015);
     },
     status: () => statusBuffered(head),
-    dispose: () => disposeBuffered(head),
+    dispose: () => {
+      stopResume?.();
+      disposeBuffered(head);
+    },
   };
 }

@@ -35,6 +35,7 @@ metadata:
   name: the-app-answers-people
   displayName: The app answers people
   labels:
+    evidence-schedule: daily
     tier: "0"
 spec:
   description: >-

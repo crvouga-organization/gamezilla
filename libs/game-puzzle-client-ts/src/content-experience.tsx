@@ -55,7 +55,10 @@ import { isTransientConnectionError } from './content-sync-error';
 import type { RoomPuzzlePack } from './puzzle-content-client';
 import { usePuzzleExit } from './puzzle-exit';
 import { useContentAttempts } from './use-content-attempts';
-import { useContentLibrary } from './use-content-library';
+import {
+  useContentLibrary,
+  usePlatformPacksReady,
+} from './use-content-library';
 import { useContentSubscriptions } from './use-content-subscriptions';
 import { useContentTrailState } from './use-content-trail-state';
 
@@ -267,6 +270,7 @@ function useContentStart(input: {
     contentSubscriptionPlan(selection())
   );
   useContentSubscriptions(() => contentPreloadPlan(selection()));
+  const packsReady = usePlatformPacksReady(gameId, ready, content.library);
   const syncError = (): string | null => {
     const error = engine.status().lastError;
     return isTransientConnectionError(error) ? null : error;
@@ -281,7 +285,7 @@ function useContentStart(input: {
       syncError() !== null
   );
   const fetching = () =>
-    !ready() && engine.status().online && syncError() === null;
+    !packsReady() && engine.status().online && syncError() === null;
   return { started, fetching };
 }
 

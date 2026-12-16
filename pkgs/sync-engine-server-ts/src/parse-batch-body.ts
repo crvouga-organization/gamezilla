@@ -175,6 +175,7 @@ function parseMutationBase(
     !isNonEmptyString(clientId) ||
     !isSequence(seq) ||
     !isNonEmptyString(createdAt) ||
+    !Number.isFinite(Date.parse(createdAt)) ||
     !isTraceparent(originTraceparent)
   ) {
     return null;

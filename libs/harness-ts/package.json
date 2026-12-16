@@ -108,7 +108,8 @@
     "emulates": "catalog:",
     "hono": "catalog:",
     "solid-js": "catalog:",
-    "stripe": "catalog:"
+    "stripe": "catalog:",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@pkgs/alloy-server-ts": "workspace:*",

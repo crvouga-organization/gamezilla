@@ -112,3 +112,37 @@ test('an imported model edit invalidates every part that consumes the model', ()
     removeTree(root, { whenLocked: 'leave' });
   }
 });
+
+test('model changes invalidate the partitions that exercise the product route', () => {
+  const root = fixture();
+  try {
+    mkdirSync(join(root, 'specs/runtime'));
+    writeFileSync(
+      join(root, 'libs/example/package.json'),
+      JSON.stringify({ specDomains: ['example', 'runtime'], specParts: 8 })
+    );
+    writeFileSync(
+      join(root, 'specs/runtime/app-shell.feature'),
+      '@domain:runtime\nFeature: Visiting\n  Scenario: first\n    Given a person\n'
+    );
+    const routes = join(root, 'specs/journeys.yaml');
+    const chart = join(root, 'specs/product.machine.json');
+    writeFileSync(routes, 'journeys: {}');
+    writeFileSync(chart, '{}');
+    writeSpecInputs(root);
+    for (const file of [routes, chart]) {
+      const before = fingerprints(root);
+      writeFileSync(file, readFileSync(file, 'utf8') + '\n');
+      writeSpecInputs(root);
+      const after = fingerprints(root);
+      expect(after.some((entry, i) => entry !== before[i])).toBe(true);
+      for (const [i, entry] of after.entries()) {
+        expect(entry !== before[i]).toBe(
+          unitPathsOf(entry).includes('specs/runtime/app-shell.feature')
+        );
+      }
+    }
+  } finally {
+    removeTree(root, { whenLocked: 'leave' });
+  }
+});

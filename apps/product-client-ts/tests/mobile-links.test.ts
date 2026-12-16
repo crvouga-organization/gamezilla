@@ -2,8 +2,12 @@ import { expect, test } from 'bun:test';
 import { localLink } from '../src/mobile-links';
 
 const origin = 'https://www.example.com';
-test('verified product links keep callback parameters and puzzle routes', () => {
-  for (const path of ['/sso-callback?code=123', '/chess/puzzle/abc#board']) {
+test('verified product links keep callback parameters, puzzle routes, and profile routes', () => {
+  for (const path of [
+    '/sso-callback?code=123',
+    '/chess/puzzle/abc#board',
+    '/profile/user/alice?tab=games',
+  ]) {
     expect(localLink(origin + path, origin)).toBe(path);
   }
 });

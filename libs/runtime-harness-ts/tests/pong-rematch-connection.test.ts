@@ -68,6 +68,8 @@ function hostOn(ui: Driver): JourneyHost {
     act,
     actAsGuest: act,
     spaceLink: unused,
+    copiedSpaceLink: unused,
+    guestMember: unused,
     openLink: unused,
     openGuest: unused,
     offline: unused,

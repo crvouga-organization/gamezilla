@@ -66,6 +66,10 @@
     flex-direction: column;
     align-items: center;
   }
+  .seat[data-player="true"] .fact {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .seat[data-player="true"] .fact + .fact::before {
     content: none;
   }

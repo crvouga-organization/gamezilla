@@ -73,3 +73,23 @@ export async function postQueryBatch(
   await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
   return out.flat();
 }
+
+function extractResponses(body: unknown): unknown {
+  return typeof body === 'object' &&
+    body !== null &&
+    !Array.isArray(body) &&
+    'responses' in body
+    ? body.responses
+    : undefined;
+}
+
+export async function postQueriesVia(
+  postAuthedJson: (path: string, body: string) => Promise<unknown>,
+  path: string,
+  requests: readonly QueryRequestItem[]
+): Promise<readonly QueryResponse[]> {
+  return postQueryBatch(async (chunk) => {
+    const body = await postAuthedJson(path, JSON.stringify({ queries: chunk }));
+    return validateWireQueryBatch(extractResponses(body), chunk.length);
+  }, requests);
+}

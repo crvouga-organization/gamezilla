@@ -61,13 +61,10 @@ Then('{actor} has free access', async (w, actor: Actor) => {
   await expectTier(w, actor, 'free');
 });
 
-Then(
-  "{actor} has free access on {actor}'s device",
-  async (w, _person: Actor, device: Actor) => {
-    await w.s.apply(openBilling, device);
-    await expectTier(w, device, 'free');
-  }
-);
+Then("Bob has free access on {actor}'s device", async (w, device: Actor) => {
+  await w.s.apply(openBilling, device);
+  await expectTier(w, device, 'free');
+});
 
 Then('{actor} has paid access', async (w, actor: Actor) => {
   await w.s.advanceTime(SETTLE_MS);

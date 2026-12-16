@@ -1,6 +1,7 @@
 import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { createMemo } from 'solid-js';
+import { useProfileBootstrapState } from './profile-provider';
 import type {
   ProfileIdentity,
   ProfileScreenStatus,
@@ -15,13 +16,23 @@ export function useOwnProfile() {
   const profileId = useMyProfileId();
   const profile = useProfileRow(profileId);
   const firstSyncError = useFirstSyncError();
+  const bootstrapState = useProfileBootstrapState();
   const row = createMemo(() => {
     const current = profile.row();
     return engine.paintReady() && current?.id === profileId() ? current : null;
   });
   const standInName = useStandInName(row);
   const status = createMemo((): ProfileScreenStatus => {
-    if (!engine.paintReady() || (profile.isLoading() && row() === null))
+    const id = profileId();
+    const bootstrap = bootstrapState(id);
+    if (
+      !engine.paintReady() ||
+      id === null ||
+      (row() === null &&
+        (profile.isLoading() ||
+          bootstrap === 'settling' ||
+          bootstrap === 'ensured'))
+    )
       return 'loading';
     return row() === null && firstSyncError() ? 'failed' : 'ready';
   });

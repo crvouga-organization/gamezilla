@@ -44,6 +44,38 @@ function usePuzzleProof(
   });
 }
 
+function useScopedPlaytestAttempt(
+  props: BuilderInput,
+  writer: ReturnType<typeof useContentAuthorWorkspace>['writer']
+) {
+  const [attempt, setAttempt] = createSignal<{
+    readonly documentId: string;
+    readonly draftId: string;
+    readonly definition: string;
+    readonly attemptId: string;
+  } | null>(null);
+  const definition = () => writer.body().definition;
+  const activeAttemptId = () => {
+    const started = attempt();
+    if (
+      started === null ||
+      started.documentId !== props.document.id ||
+      started.draftId !== writer.draftId() ||
+      started.definition !== definition()
+    )
+      return null;
+    return started.attemptId;
+  };
+  const onStarted = (attemptId: string) =>
+    setAttempt({
+      documentId: props.document.id,
+      draftId: writer.draftId(),
+      definition: definition(),
+      attemptId,
+    });
+  return { activeAttemptId, onStarted };
+}
+
 export function PuzzleBuilder(props: BuilderInput) {
   const workspace = useContentAuthorWorkspace(
     () => props.document,
@@ -52,7 +84,7 @@ export function PuzzleBuilder(props: BuilderInput) {
   const { writer } = workspace;
   const game = useContentGame();
   const nav = useContentPlace();
-  const [attempt, setAttempt] = createSignal<string | null>(null);
+  const playtestAttempt = useScopedPlaytestAttempt(props, writer);
   const definition = () => writer.body().definition;
   const playable = createMemo(() =>
     contentDraftPlayable(game.client, definition())
@@ -86,8 +118,8 @@ export function PuzzleBuilder(props: BuilderInput) {
           next={next()}
           again={publication.tools.proven()}
           disabled={writer.saving() || workspace.conflicted()}
-          attemptId={attempt()}
-          onStarted={setAttempt}
+          attemptId={playtestAttempt.activeAttemptId()}
+          onStarted={playtestAttempt.onStarted}
         />
       )}
     />

@@ -1,4 +1,6 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { useOptionalLingui } from '@pkgs/lingui-solid-client-ts/runtime';
 import {
   ACTIVITY_PETAL_SHAPES,
   ACTIVITY_PETALS,
@@ -19,7 +21,11 @@ import {
 } from 'solid-js';
 import { useOptionalReducedMotion } from '../theme-context/index';
 import type { PullToRefreshPhase, ScreenRefreshHandler } from './state';
-import { usePullToRefresh } from './use-pull-to-refresh';
+import type {
+  PullToRefreshHandle,
+  UsePullToRefreshOptions,
+} from './use-pull-to-refresh';
+import { usePullToRefresh as useRawPullToRefresh } from './use-pull-to-refresh';
 
 export type { ScreenRefreshHandler } from './state';
 export type {
@@ -28,7 +34,25 @@ export type {
   PullToRefreshHostAttrs,
   UsePullToRefreshOptions,
 } from './use-pull-to-refresh';
-export { usePullToRefresh };
+
+const REFRESH_FAILED_MESSAGE: MessageDescriptor = msg`Couldn’t refresh. Pull again to retry.`;
+const REFRESHING_MESSAGE: MessageDescriptor = msg`Refreshing…`;
+
+export function usePullToRefresh(
+  options: UsePullToRefreshOptions
+): PullToRefreshHandle {
+  const lingui = useOptionalLingui();
+  return useRawPullToRefresh({
+    ...options,
+    refreshFailedLabel:
+      options.refreshFailedLabel ??
+      (() =>
+        lingui !== null
+          ? lingui._(REFRESH_FAILED_MESSAGE)
+          : (REFRESH_FAILED_MESSAGE.message ??
+            'Couldn’t refresh. Pull again to retry.')),
+  });
+}
 
 export const pullToRefreshStyles: Readonly<Record<string, string>> = {
   host: 'pullRefreshHost',
@@ -208,7 +232,7 @@ function indicatorStyle(
 function PullToRefreshIndicatorTrack(
   props: PullToRefreshIndicatorProps
 ): JSX.Element {
-  const { t } = useLingui();
+  const lingui = useOptionalLingui();
   const reducedMotion = useOptionalReducedMotion();
   const [settledFromRefresh, setSettledFromRefresh] = createSignal(false);
   createEffect(
@@ -246,7 +270,13 @@ function PullToRefreshIndicatorTrack(
           progress={props.progress}
           spinning={spinning()}
           reducedMotion={reducedMotion?.() === true}
-          label={props.phase === 'refreshing' ? t`Refreshing…` : undefined}
+          label={
+            props.phase === 'refreshing'
+              ? lingui !== null
+                ? lingui._(REFRESHING_MESSAGE)
+                : (REFRESHING_MESSAGE.message ?? 'Refreshing…')
+              : undefined
+          }
         />
       </div>
     </div>

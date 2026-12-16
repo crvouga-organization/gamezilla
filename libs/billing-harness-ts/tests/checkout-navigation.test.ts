@@ -27,6 +27,11 @@ function shownOnBilling(state: CheckoutState, id: string): boolean {
 function checkoutDriver(state: CheckoutState) {
   return {
     get: (id: string) => ({
+      wait: async (condition: string) => {
+        expect(condition).toBe('enabled');
+        expect(state.loaded).toBe(state.destination);
+        expect(state.loaded.startsWith(stripe + '/')).toBe(true);
+      },
       tap: async () => {
         state.destination =
           id === Handles.billingSubscribe

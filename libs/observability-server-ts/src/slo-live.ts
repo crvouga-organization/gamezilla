@@ -1,34 +1,12 @@
 import { ObservabilitySecretName } from '@libs/observability-shared-ts/secret-names';
 import type { PrometheusClient } from '@pkgs/observability-root-shared-ts/prometheus';
 import { PrometheusQueryError } from '@pkgs/observability-root-shared-ts/prometheus';
-import type { Slo } from '@pkgs/openslo-shared-ts/model';
 import type { Measure } from '@pkgs/openslo-shared-ts/registry';
 import { labelOf } from './emitted-metrics';
 import type { MetricIndicator } from './slo-indicators';
 import { isSampled, metricIndicators } from './slo-indicators';
 import { sampleSelector, windowQueries } from './slo-promql';
 import { SYNTHETIC_CHECK_DIMENSION } from './synthetic-checks';
-
-const ALWAYS_ACTIVE_PEOPLE_SLIS: ReadonlySet<string> = new Set([
-  'people-requests-served',
-  'changes-saved-first-time',
-  'saves-and-loads-answered-within-a-quarter-second',
-  'saves-and-loads-answered-within-half-a-second',
-  'sign-in-requests-answered-within-a-quarter-second',
-  'sign-in-requests-answered-within-half-a-second',
-  'people-requests-answered-within-a-second',
-  'stored-answers-within-fifteen-milliseconds',
-  'stored-answers-within-fifty-milliseconds',
-  'changes-sent-on-within-a-hundred-and-fifty-milliseconds',
-  'changes-sent-on-within-half-a-second',
-]);
-
-export function liveNoEvidencePolicy(slo: Slo): 'fail' | 'quiet' {
-  const indicator = metricIndicators().find((i) => i.sli === slo.indicator);
-  if (indicator === undefined) return 'fail';
-  if (indicator.evidence === 'schedule') return 'fail';
-  return ALWAYS_ACTIVE_PEOPLE_SLIS.has(indicator.sli) ? 'fail' : 'quiet';
-}
 
 export type MetricSettings = {
   readonly baseUrl: string;

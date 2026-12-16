@@ -42,6 +42,7 @@ export const QUORIDOR_PLAYABLE: PlayableGame = {
   shared: quoridorGameShared,
   fixtures: {
     firstSideVictory: CLASSIC_VICTORY,
+    outOfTurnOpening: 'Quoridor turn: South',
     firstSideVictoryLabels: CLASSIC_VICTORY,
     refusedOpenings: ['e3', 'j1', 'a9h', ''],
   },
@@ -52,6 +53,7 @@ export const QUORIDOR_HILL_PLAYABLE: PlayableGame = {
   shared: quoridorHillGameShared,
   fixtures: {
     firstSideVictory: HILL_VICTORY,
+    outOfTurnOpening: 'Quoridor turn: South',
     firstSideVictoryLabels: HILL_VICTORY,
     refusedOpenings: ['e3', 'j1', 'a9h', ''],
   },

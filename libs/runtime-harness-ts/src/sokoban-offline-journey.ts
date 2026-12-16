@@ -115,6 +115,9 @@ export async function observePublicationWaiting(
 export async function reconnectSokobanPeople(host: JourneyHost): Promise<void> {
   await host.online();
   await host.peerDevice.online();
+  await host.actAsGuest('observeSokobanConnectionRestored', (ui) =>
+    ui.get(Handles.statusConnectionMissing).expect.hidden(device(ui))
+  );
 }
 
 export async function observeReconnectedSokoban(

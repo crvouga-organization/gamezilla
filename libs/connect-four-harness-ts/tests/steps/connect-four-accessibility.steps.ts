@@ -22,7 +22,7 @@ When(
     await w.s.apply(previewConnectFour, actor, column - 1);
   }
 );
-When('{actor} follows the Connect Four board', async (w) => {
+When('Alice follows the Connect Four board', async (w) => {
   await four(w);
 });
 When(

@@ -34,6 +34,35 @@ export type ReconcileBillingCallback = Reconcile<
   BillingCallbackReconciliation
 >;
 
+function stripeEventIdFromRawBody(rawBody: string): string | null {
+  try {
+    const parsed: unknown = JSON.parse(rawBody);
+    if (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      'id' in parsed &&
+      typeof parsed.id === 'string' &&
+      parsed.id.startsWith('evt_')
+    ) {
+      return parsed.id;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function extractCallbackEventId(hint: BillingCallbackHint): string {
+  if (hint.change.eventId !== undefined && hint.change.eventId.length > 0) {
+    return hint.change.eventId;
+  }
+  if (hint.provider.provider === 'stripe') {
+    const eventId = stripeEventIdFromRawBody(hint.callback.rawBody);
+    if (eventId !== null) return eventId;
+  }
+  return sha256Hex(hint.callback.rawBody);
+}
+
 export function reconcileBillingCallback(
   deps: BillingRouteDeps
 ): ReconcileBillingCallback {
@@ -51,7 +80,7 @@ export function reconcileBillingCallback(
     };
     const recorded = await recordExternalEvent(eventDeps, {
       source,
-      eventId: sha256Hex(hint.callback.rawBody),
+      eventId: extractCallbackEventId(hint),
       orderKey: null,
       payload: JSON.stringify(payload),
     });

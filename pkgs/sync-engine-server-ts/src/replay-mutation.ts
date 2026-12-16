@@ -158,15 +158,14 @@ async function claimAppliedInTxn(args: {
   return claimed.length > 0;
 }
 
-async function applyReplayMutationInTxn(args: {
-  readonly txc: Pick<SqlClient, 'query' | 'run'>;
+function buildReplayMutationEnv(args: {
   readonly deps: ReplayMutationDeps;
-  readonly m: MutationRow;
   readonly mutation: NonNullable<MutationRegistry[string]>;
-  readonly parsedValue: unknown;
-}): Promise<ReplayOutcome> {
-  const { txc, deps, m, mutation, parsedValue } = args;
-  const env: MutationEnv = {
+  readonly serverNowMs: number;
+  readonly clampedClientMs: number;
+}): MutationEnv {
+  const { deps, mutation, serverNowMs, clampedClientMs } = args;
+  return {
     ...(deps.auth.synthetic === undefined
       ? {}
       : { synthetic: deps.auth.synthetic }),
@@ -174,9 +173,9 @@ async function applyReplayMutationInTxn(args: {
     deviceId: deps.auth.deviceId,
     accountId: deps.auth.accountId,
     isAnon: deps.auth.isAnon,
-    now: () => new Date(m.createdAt),
+    now: () => new Date(clampedClientMs),
     createId: deps.createId,
-    serverNow: () => new Date(deps.now()),
+    serverNow: () => new Date(serverNowMs),
     ...(deps.auth.authenticatedAtMs === undefined
       ? {}
       : { authenticatedAtMs: deps.auth.authenticatedAtMs }),
@@ -187,11 +186,32 @@ async function applyReplayMutationInTxn(args: {
       : {
           contentRules: deps.contentRulesAt(
             mutation.contentRulesTime === 'replayed'
-              ? deps.now()
-              : Date.parse(m.createdAt)
+              ? serverNowMs
+              : clampedClientMs
           ),
         }),
   };
+}
+
+async function applyReplayMutationInTxn(args: {
+  readonly txc: Pick<SqlClient, 'query' | 'run'>;
+  readonly deps: ReplayMutationDeps;
+  readonly m: MutationRow;
+  readonly mutation: NonNullable<MutationRegistry[string]>;
+  readonly parsedValue: unknown;
+}): Promise<ReplayOutcome> {
+  const { txc, deps, m, mutation, parsedValue } = args;
+  const serverNowMs = deps.now();
+  const parsedCreatedMs = Date.parse(m.createdAt);
+  const clampedClientMs = Number.isFinite(parsedCreatedMs)
+    ? Math.min(parsedCreatedMs, serverNowMs + 5 * 60_000)
+    : serverNowMs;
+  const env = buildReplayMutationEnv({
+    deps,
+    mutation,
+    serverNowMs,
+    clampedClientMs,
+  });
 
   const wrapped = wrapMutationDb(txc, env);
   const tx =

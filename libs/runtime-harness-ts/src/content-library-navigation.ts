@@ -1,5 +1,6 @@
 import {
   type ContentJourneySection,
+  contentControlDisappeared,
   openContentSection,
 } from '@libs/game-puzzle-harness-ts/content-journey-device';
 import { dismissGameResult } from '@libs/spaces-harness-ts/space-bar-gestures';
@@ -52,6 +53,7 @@ async function tapOrObserve(
     await ui.get(target).wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
     await tap(ui, target);
   } catch (error) {
+    if (!contentControlDisappeared(error)) throw error;
     const [first, ...others] = destinations;
     try {
       await ui

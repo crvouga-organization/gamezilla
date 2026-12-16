@@ -3,7 +3,6 @@
 import { LOCAL_SECRETS_ENV, secretsEnv } from '@libs/infra-shared-ts/envs';
 import { alertingBinding } from '@libs/observability-server-ts/slo-alerts';
 import {
-  liveNoEvidencePolicy,
   metricMeasures,
   metricSettings,
 } from '@libs/observability-server-ts/slo-live';
@@ -66,6 +65,5 @@ export function liveMetricBinding(input: {
     measure: liveMeasures(input.slis),
     nowMs: () => wallClock.now(),
     alerting: alertingBinding({ environment: measuredEnvironment() }),
-    whenNoEvidence: liveNoEvidencePolicy,
   };
 }

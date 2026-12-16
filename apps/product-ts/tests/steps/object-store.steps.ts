@@ -1,5 +1,8 @@
+// @io-wall-ok random
+
 import { expect } from 'bun:test';
 import { PRODUCT_CONFIG } from '@libs/db-shared-ts/product-config';
+import { ENV_FILES } from '@libs/infra-shared-ts/envs';
 import { envResourceNames } from '@libs/infra-shared-ts/naming';
 import { createS3ObjectStore } from '@pkgs/object-store-s3-server-ts/impl-s3';
 import { S3SecretName } from '@pkgs/object-store-s3-shared-ts/s3-config';
@@ -9,6 +12,11 @@ import { requireSecret } from './live-world';
 Then(
   "this environment keeps its uploads apart from every other environment's",
   (w) => {
+    const buckets = Object.values(ENV_FILES).map(
+      (env) => envResourceNames(env).bucket
+    );
+    expect(buckets.length).toBeGreaterThan(0);
+    expect(new Set(buckets).size).toBe(buckets.length);
     expect(requireSecret(S3SecretName.bucket)).toBe(
       envResourceNames(w.deployed()).bucket
     );
@@ -25,7 +33,7 @@ Then('the app can keep an upload, show it again and remove it', async (w) => {
     rootPrefix: `${PRODUCT_CONFIG.objectStore.namespace}/`,
     http: w.http,
   });
-  const key = 'health/round-trip.txt';
+  const key = 'health/' + crypto.randomUUID() + '.txt';
   const bytes = new TextEncoder().encode('health');
   await store.put(key, bytes, 'text/plain');
   try {

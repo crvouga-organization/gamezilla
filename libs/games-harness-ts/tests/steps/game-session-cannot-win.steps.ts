@@ -25,12 +25,11 @@ async function cannotWinGame(
 }
 
 Given(
-  '{actor} and {actor} have a game session played at {word} where the second side cannot win',
-  async (w, _first: string, _second: string, clock: string) =>
-    cannotWinGame(w, { clock: clockChoice(clock) })
+  'Alice and Bob have a game session played at {word} where the second side cannot win',
+  async (w, clock: string) => cannotWinGame(w, { clock: clockChoice(clock) })
 );
 Given(
-  '{actor} and {actor} have a game session under way where the second side cannot win',
+  'Alice and Bob have a game session under way where the second side cannot win',
   async (w) => cannotWinGame(w, {})
 );
 Given(

@@ -104,7 +104,11 @@ Then(
 );
 Then(
   "Alice cannot move {word}'s pawn while {word} is to move",
-  async (w, _movingSide: Side, sideToMove: Side) => {
+  async (w, movingSide: Side, sideToMove: Side) => {
+    expect(movingSide).toBe(sideToMove === 'White' ? 'Black' : 'White');
+    expect(
+      await w.read(readPiece, movingSide === 'White' ? 'd2' : 'e7')
+    ).toEqual({ side: movingSide, piece: 'pawn' });
     expect((await w.read(readInteraction)).sideToMove).toBe(sideToMove);
     expect(await w.read(readActivityMoves)).toEqual([]);
   }

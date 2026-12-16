@@ -4,6 +4,7 @@ export function movedScreens(
   openings: readonly ScreenOpening[]
 ): readonly ScreenOpening[] {
   return openings.filter(
-    (opening) => !opening.settled || opening.layoutShift !== 0
+    (opening) =>
+      !opening.settled || opening.layoutShift !== 0 || opening.moved.length > 0
   );
 }

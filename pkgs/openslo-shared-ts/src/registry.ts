@@ -36,7 +36,6 @@ export type ObjectivesBinding = {
   readonly nowMs?: () => number;
   readonly alerting?: AlertingBinding;
   readonly timeoutMs?: number;
-  readonly whenNoEvidence?: 'fail' | 'quiet' | ((slo: Slo) => 'fail' | 'quiet');
 };
 
 type Registry = { readonly bindings: Map<string, ObjectivesBinding> };

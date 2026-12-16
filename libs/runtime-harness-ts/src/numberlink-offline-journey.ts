@@ -115,7 +115,7 @@ export async function keepNumberlinkOfflineWork(
   await host.online();
   await reopenOfflineNumberlinkDraft(host, hostLink, draft);
   const published = await publishOfflineNumberlinkDraft(host, draft);
-  await host.peerDevice.anotherSignedInDevice();
+  await host.peerDevice.anotherSignedInDevice('keep-open');
   await openNumberlinkSpace(
     { openLink: host.openGuest, act: host.actAsGuest },
     peerLink,

@@ -1,0 +1,52 @@
+partition	feature	example	scenario_verdict	failure
+0	specs/battleship/battleship-health.feature	Battleship can be played to a victory	FAIL	observeMultiplayerGame: MainThreadFreezeError: node multiplayer-game expect.visible: frame of 104 ms
+0	specs/billing/open-provider-pages.feature	Starting a free trial opens checkout	PASS	-
+0	specs/billing/open-provider-pages.feature	Managing after leaving checkout opens the billing portal	PASS	-
+0	specs/connect-four/connect-four-health.feature	Connect Four can be started and completed	PASS	-
+0	specs/journeys/chess-puzzle-history.feature	A solver returns to the latest move and delivers mate	PASS	-
+0	specs/journeys/first-opening.feature	A person reaches Settings on a fresh device without anything moving	PASS	-
+0	specs/journeys/join-and-offline.feature	A guest joins an open space from its link	PASS	-
+0	specs/journeys/join-and-offline.feature	A guest cannot join from a link to a space that has stopped	PASS	-
+0	specs/journeys/join-and-offline.feature	The guest returns to Spaces from a stopped link	PASS	-
+0	specs/journeys/join-and-offline.feature	A guest who leaves can join the same space again	PASS	-
+0	specs/journeys/join-and-offline.feature	A guest rejoins while the same space is still open	PASS	-
+0	specs/journeys/join-and-offline.feature	The app reopens onto the tabs after the connection returns	PASS	-
+0	specs/journeys/light-cycles-start.feature	A fresh guest begins the chosen Light Cycles game with bots [Light Cycles Duel]	PASS	-
+0	specs/journeys/light-cycles-start.feature	A fresh guest begins the chosen Light Cycles game with bots [Light Cycles Trio]	FAIL	startChosenBotGame: MainThreadFreezeError: node game-choices expect.visible: frame of 113 ms
+0	specs/journeys/light-cycles-start.feature	A fresh guest begins the chosen Light Cycles game with bots [Light Cycles Quad]	PASS	-
+0	specs/journeys/reopening.feature	A person reaches Settings immediately on a device that has opened the app before	PASS	-
+0	specs/journeys/return-to-quoridor.feature	The host returns to the same board after the bot replies	PASS	-
+0	specs/journeys/return-to-quoridor.feature	The host manages the space and comes back to the board	FAIL	showSpaceSettings: LayoutStabilityError: node space-share-close tap: layout shift
+1	specs/feedback/receiving-bug-reports.feature	The team can receive bug reports	PASS	-
+1	specs/journeys/battleship-game.feature	Two people share the completed Battleship game	FAIL	observeMultiplayerGame: MainThreadFreezeError: node multiplayer-versus isVisible: frame of 106 ms
+1	specs/journeys/battleship-game.feature	A fresh guest opens the Battleship board against a bot	PASS	-
+1	specs/journeys/connect-four-game.feature	Two people share the completed game	PASS	-
+1	specs/journeys/game-session.feature	A guest plays a move against a bot and resigns	PASS	-
+1	specs/journeys/game-session.feature	An offline guest starts the ready game against a bot	PASS	-
+1	specs/journeys/game-session.feature	Someone who joined from the link accepts an invitation and becomes ready	PASS	-
+1	specs/journeys/game-session.feature	Two people play a move and finish by resignation	FAIL	LayoutStabilityError: driver  close: layout shift
+1	specs/journeys/hearts-first-trick.feature	A fresh guest passes three cards and sees the first trick taken	FAIL	node status-current-user wait: frame of 110 ms
+1	specs/journeys/multiplayer-game.feature	Two accounts are matched and can finish their multiplayer game	FAIL	observeMultiplayerGame: MainThreadFreezeError: node multiplayer-game expect.visible: frame of 161 ms
+1	specs/journeys/multiplayer-game.feature	Returning after time away opens the accepted multiplayer game	FAIL	observeMultiplayerGame: MainThreadFreezeError: node multiplayer-game expect.visible: frame of 108 ms
+1	specs/journeys/multiplayer-game.feature	A guest starts finding an opponent without an account	PASS	-
+1	specs/journeys/pong-game.feature	Two people finish Pong and accept a rematch	PASS	-
+1	specs/journeys/word-tiles-start.feature	A fresh guest begins the chosen Word Tiles game with bots [Word Tiles]	FAIL	observeChosenBotGame: MainThreadFreezeError: node game-session-board expect.visible: frame of 136 ms
+1	specs/journeys/word-tiles-start.feature	A fresh guest begins the chosen Word Tiles game with bots [Word Tiles for three]	FAIL	observeChosenBotGame: MainThreadFreezeError: node game-session-board expect.visible: frame of 119 ms
+1	specs/journeys/word-tiles-start.feature	A fresh guest begins the chosen Word Tiles game with bots [Word Tiles for four]	FAIL	observeChosenBotGame: MainThreadFreezeError: node game-session-red expect.text: frame of 140 ms
+1	specs/quoridor/quoridor-health.feature	Classic can be started and completed by two people	FAIL	observeMultiplayerGame: MainThreadFreezeError: node multiplayer-game expect.visible: frame of 125 ms
+1	specs/quoridor/quoridor-health.feature	King of the Hill can be completed by a person and three bots	FAIL	acceptPartyPeerMove: MainThreadFreezeError: node game-session-review-move-4 expect.visible: frame of 117 ms
+2	specs/journeys/back-from-quoridor.feature	Alice keeps playing against the bot before deciding to resign	FAIL	observeChosenBotGame: MainThreadFreezeError: node game-session-board layout: frame of 108 ms
+2	specs/journeys/every-screen-opening.feature	A person reopens each screen of the app without anything moving	PASS	-
+2	specs/journeys/hearts-start.feature	A fresh guest begins Hearts with bots	PASS	-
+2	specs/journeys/numberlink-packs.feature	Another person discovers the author's ordered Numberlink pack	FAIL	authorNumberlinkRiver: TimeoutError: node content-attempt-complete expect.text: Timed out after 20000ms waiting for text contains "Playtest solved"
+2	specs/journeys/numberlink-packs.feature	Continuing on another device keeps the Numberlink attempt and pack progress	FAIL	discoverNumberlinkPack: LayoutStabilityError: node content-published-c44a8126-2a06-44c1-b1c5-7fc6998b47a1 tap: layout shift
+2	specs/journeys/numberlink-packs.feature	An earlier Numberlink pack stays playable after a new publication	PASS	-
+2	specs/journeys/numberlink-packs.feature	Offline Numberlink authoring and play are shared when the connection returns	FAIL	discoverNumberlinkPack: LayoutStabilityError: node content-published-294c668e-ff10-4dda-9f94-222045f2392b tap: layout shift
+2	specs/journeys/quoridor-game.feature	Two people share the completed Classic game	FAIL	observeMultiplayerGame: MainThreadFreezeError: node multiplayer-versus isVisible: frame of 156 ms
+2	specs/journeys/quoridor-game.feature	A player and spectator share the completed King of the Hill game	FAIL	acceptPartyPeerMove: MainThreadFreezeError: node game-session-error isVisible: frame of 103 ms
+2	specs/journeys/recover-game-session.feature	A host chooses Pong while Quoridor is being set up and plays Pong against a bot	PASS	-
+2	specs/journeys/sokoban-packs.feature	Another person discovers the author's ordered Sokoban pack	FAIL	discoverSokobanPack: MainThreadFreezeError: node game-menu-sokoban wait: frame of 159 ms
+2	specs/journeys/sokoban-packs.feature	Continuing on another device keeps the Sokoban attempt and the pack	FAIL	discoverSokobanPack: LayoutStabilityError: node content-published-fb843c08-92b7-45ed-be6e-fd1dc04bdf44 tap: layout shift
+2	specs/journeys/sokoban-packs.feature	Offline Sokoban work is kept and publication waits for the connection	FAIL	buildAndPlaytestSokobanWithoutConnection: MainThreadFreezeError: node content-author-stage isVisible: frame of 139 ms
+2	specs/runtime/reopen-sokoban-position.feature	Alice knows which position her device kept	PASS	-
+2	specs/runtime/reopen-sokoban-position.feature	Alice saves her refused step once and reopens her first starter puzzle	PASS	-

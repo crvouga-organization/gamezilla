@@ -24,10 +24,17 @@ test('a chess journey leaves Connect Four choices before finding an opponent', a
   const { ui, taps } = loadingScreen();
   const get = ui.get.bind(ui);
   let choices = true;
+  let chessReady = false;
   ui.get = (id) => {
     const node = get(id);
     return {
       ...node,
+      wait: async (state, options) => {
+        if (id !== 'game-menu-chess') return node.wait(state, options);
+        expect(state).toBe('enabled');
+        expect(choices).toBe(false);
+        chessReady = true;
+      },
       isVisible: async () => {
         if (id === 'game-choice-multiplayer-settings' || id === Handles.navBack)
           return choices;
@@ -37,7 +44,10 @@ test('a chess journey leaves Connect Four choices before finding an opponent', a
       tap: async () => {
         taps.push(id);
         if (id === Handles.navBack) choices = false;
-        if (id === 'game-menu-chess') choices = true;
+        if (id === 'game-menu-chess') {
+          expect(chessReady).toBe(true);
+          choices = true;
+        }
       },
     };
   };

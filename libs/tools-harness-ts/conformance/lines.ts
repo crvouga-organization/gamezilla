@@ -23,6 +23,7 @@ export type Rule =
   | {
       readonly type:
         | 'closure'
+        | 'product-routes'
         | 'gates'
         | 'capabilities'
         | 'permission-coverage'
@@ -126,9 +127,15 @@ export const LINES = {
       everyScenario: true,
     }),
   },
+  'product-routes': {
+    section: 'system',
+    label: 'model journeys observed in the product',
+    feeds: [{ kind: 'behavior' }],
+    rule: { type: 'product-routes' },
+  },
   'harness-objectives': {
     section: 'system',
-    label: 'quality objectives on the assembled system',
+    label: 'quality objectives in controlled simulations',
     feeds: [{ kind: 'objectives' }],
     rule: evidence({
       kind: 'objectives',
@@ -152,7 +159,7 @@ export const LINES = {
   },
   'live-objectives': {
     section: 'release',
-    label: 'OpenSLO readiness policy',
+    label: 'OpenSLO readiness from live observations',
     feeds: [
       { live: 'specs/runtime/availability.openslo.yaml' },
       { live: 'specs/runtime/request-speed.openslo.yaml' },

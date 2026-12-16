@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { OBSERVATORY_PRIVACY } from '@libs/observatory-shared-ts/account-privacy';
 import {
   LIVE_FRAME_INTERVAL_MS,
   LIVE_WATCH_LEASE_MS,
@@ -110,4 +111,5 @@ test('the observatory sub registers both reads and the watch operation', async (
   expect(await OBSERVATORY_SUB.mutations()).toEqual([
     ...OBSERVATORY_OPERATIONS,
   ]);
+  expect(OBSERVATORY_SUB.accountPrivacy).toBe(OBSERVATORY_PRIVACY);
 });

@@ -12,14 +12,12 @@ import {
   emulateOffline,
   journeyBrowser,
   openDevice,
-  readLocation,
   saveEvidence,
 } from '@apps/product-ts/live-browser';
 import {
   actOnLiveDevice,
   type LiveDevices,
   navigateLiveDevice,
-  openGuestDevice,
   requireDevice,
   runLiveCleanups,
 } from '@apps/product-ts/live-journey-devices';
@@ -53,7 +51,6 @@ import type {
   JourneyHost,
   JourneyWorld,
 } from '@libs/runtime-harness-ts/journey-types';
-import { spaceLinkFromLocation } from '@libs/runtime-harness-ts/journey-types';
 import { requestSyntheticMonitorSignIn } from '@pkgs/auth-inhouse-shared-ts/synthetic-monitor';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import type { ScenarioContext } from '@pkgs/gherkin-shared-ts/registry';
@@ -64,6 +61,7 @@ import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
 import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import { journeyNavigation } from './live-journey-navigation';
 import { liveJourneyPeerDevice } from './live-peer-device';
 import { wallWait } from './wall-wait';
 
@@ -201,27 +199,6 @@ function journeyActions(
       await timedAct(devices, current, gestures, name);
       await captureBoard?.(current.view, name);
     },
-  };
-}
-
-function journeyNavigation(
-  target: LiveTarget,
-  devices: LiveDevices
-): Pick<JourneyHost, 'spaceLink' | 'openLink' | 'openGuest' | 'reopen'> {
-  return {
-    spaceLink: async () =>
-      spaceLinkFromLocation(
-        await readLocation(requireDevice(devices.host, 'device').view)
-      ),
-    openLink: (link) =>
-      navigateLiveDevice(
-        devices,
-        requireDevice(devices.host, 'device'),
-        new URL(link, target.webOrigin).href
-      ),
-    openGuest: (link) => openGuestDevice(target, devices, link),
-    reopen: () =>
-      navigateLiveDevice(devices, requireDevice(devices.host, 'device')),
   };
 }
 

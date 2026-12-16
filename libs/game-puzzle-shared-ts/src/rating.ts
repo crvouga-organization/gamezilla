@@ -137,7 +137,11 @@ export function applyPuzzleAttemptRating(
     }
   );
   return {
-    rating: clampInt(next.rating, PUZZLE_RATING_MIN, PUZZLE_RATING_MAX),
+    rating:
+      input.player.rating === PUZZLE_RATING_MIN &&
+      input.scorePermille === PUZZLE_SCORE_PERMILLE.half
+        ? PUZZLE_RATING_MIN
+        : clampInt(next.rating, PUZZLE_RATING_MIN, PUZZLE_RATING_MAX),
     ratingDeviation: clampInt(
       next.rd,
       PUZZLE_RATING_RD_MIN,

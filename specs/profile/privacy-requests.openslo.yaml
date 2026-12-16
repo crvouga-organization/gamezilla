@@ -82,6 +82,7 @@ metadata:
   displayName: Signed-in people can load their profile and privacy status
   labels:
     tier: "1"
+    evidence-schedule: daily
 spec:
   description: >-
     Signed-in people can load their profile and privacy status. Every check

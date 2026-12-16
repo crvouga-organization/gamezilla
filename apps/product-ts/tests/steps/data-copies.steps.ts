@@ -12,7 +12,7 @@ import { Then } from './define';
 import { liveSecret } from './live-secrets';
 
 Then(
-  'a complete copy of everything the app keeps was taken within the last day',
+  'the main store of saved records has a successful backup started in the last 24 hours',
   async (w) => {
     const at = databaseOf(w.deployed());
     const nowMs = wallClock.now();

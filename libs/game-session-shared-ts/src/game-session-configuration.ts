@@ -97,13 +97,23 @@ function configureGameSeat(
 }
 
 function swapGameSessionSides(game: GameSession): GameSession {
-  const rotated = { ...game, ready: [], revision: game.revision + 1 };
-  for (const side of game.sides)
-    rotated[side] = game[rotatedGameSessionSide(game, side)];
+  const difficulty = { ...game.difficulty };
+  const rotated = {
+    ...game,
+    difficulty,
+    ready: [],
+    revision: game.revision + 1,
+  };
+  for (const side of game.sides) {
+    const previous = rotatedGameSessionSide(game, side);
+    rotated[side] = game[previous];
+    difficulty[side] = game.difficulty[previous];
+  }
   return game.sides.every(
     (side) =>
       rotated[side].kind === game[side].kind &&
-      rotated[side].person === game[side].person
+      rotated[side].person === game[side].person &&
+      rotated.difficulty[side] === game.difficulty[side]
   )
     ? game
     : rotated;

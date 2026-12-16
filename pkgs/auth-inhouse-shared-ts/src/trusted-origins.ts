@@ -16,22 +16,39 @@ function withLoopbackNames(origin: string): readonly string[] {
   return LOOPBACK_HOSTS.map((host) => `http://${host}${port}`);
 }
 
+function isLoopbackBaseUrl(apiBaseURL: string): boolean {
+  try {
+    const url = new URL(apiBaseURL);
+    return (
+      url.protocol === 'http:' &&
+      LOOPBACK_HOSTS.some((host) => host === url.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function buildAuthTrustedOrigins(args: {
   readonly apiBaseURL: string;
   readonly clientWebOrigins?: readonly string[];
   readonly clientSchemes: readonly string[];
 }): string[] {
+  const devOrigins = isLoopbackBaseUrl(args.apiBaseURL)
+    ? [
+        'exp://',
+        'exp://**',
+        'http://localhost:8081',
+        'http://127.0.0.1:8081',
+        'http://localhost:5173',
+        'http://127.0.0.1:5173',
+      ]
+    : [];
   const origins = new Set<string>([
     ...args.clientSchemes.flatMap((scheme) => [
       `${scheme}://`,
       `${scheme}://*`,
     ]),
-    'exp://',
-    'exp://**',
-    'http://localhost:8081',
-    'http://127.0.0.1:8081',
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
+    ...devOrigins,
     args.apiBaseURL.replace(/\/$/, ''),
   ]);
   for (const origin of args.clientWebOrigins ?? []) {

@@ -253,6 +253,7 @@ export const QueuedTurn: Story = {
     interactiveRender(2, ['white'], undefined, {
       stale: false,
       singleTickInputs: true,
+      followClock: true,
     })(args, context),
 };
 

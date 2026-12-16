@@ -41,6 +41,12 @@ Feature: Debug info on a bug report
       When Alice sends the bug report
       Then the team's bug report from Alice shows that Alice opened Settings
 
+    Scenario: Something done 5 minutes ago is in the debug info
+      Given Alice opened Settings 5 minutes ago
+      And Alice has described the bug as "Settings looks empty"
+      When Alice sends the bug report
+      Then the team's bug report from Alice shows that Alice opened Settings
+
     Scenario: Something done 6 minutes ago is not in the debug info
       Given Alice opened Settings 6 minutes ago
       And Alice has described the bug as "The board froze after a move"

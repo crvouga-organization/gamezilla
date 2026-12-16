@@ -1,0 +1,13 @@
+pair	path	example_line	title	classification	review
+1	specs/auth/sign-in-methods.feature	46	Alice removes Apple from their account	Lower-level functional specification	UNVERIFIED
+1	specs/profile/sign-in-methods.feature	20	A connected Apple account can be removed	Story-based behavioral specification	UNVERIFIED
+2	specs/friends/people-search.feature	12	Searching a username finds that person	Story-based behavioral specification	UNVERIFIED
+2	specs/friends/social-needs-connection.feature	9	Searching while connected finds another person	Story-based behavioral specification	UNVERIFIED
+3	specs/games/game-session-offline.feature	70	Returning keeps the offline moves without making them twice	Story-based behavioral specification	UNVERIFIED
+3	specs/games/game-session-private-setup.feature	130	A move made offline counts once the connection comes back	Story-based behavioral specification	UNVERIFIED
+4	specs/games/matched-game-abort.feature	44	The second side may resign after both first moves	Story-based behavioral specification	UNVERIFIED
+4	specs/games/matched-game-turns.feature	45	A person resigns outside their turn	Story-based behavioral specification	UNVERIFIED
+5	specs/matchmaking/availability-and-details.feature	51	A matched person sees who they are matched with	Lower-level functional specification	UNVERIFIED
+5	specs/matchmaking/being-matched.feature	9	Two people who accept each other are matched	Lower-level functional specification	UNVERIFIED
+6	specs/spaces/space-connection-comes-and-goes.feature	9	A host with no other device is told the connection is missing and is not idle	Story-based behavioral specification	UNVERIFIED
+6	specs/spaces/space-idle.feature	21	Losing the connection is not being idle	Story-based behavioral specification	UNVERIFIED

@@ -147,6 +147,7 @@ type DrainAndNotifyArgs = {
   readonly nextCheckpoint?: () => string;
   readonly maxPasses?: number;
   readonly limit?: number;
+  readonly shouldYield?: () => boolean;
   readonly service?: ServiceRecorder;
 };
 
@@ -365,6 +366,7 @@ function capturedPass(
         eligibleAtMs === null ? 0 : args.clock.now() - eligibleAtMs
       ),
     observeClaimed: targets.claimed,
+    ...(args.shouldYield ? { shouldYield: args.shouldYield } : {}),
     afterDelivery: afterDeliveryFor(args, registry, targets, tracker),
     observeDelivery: observeDeliveryFor(tracker),
     ...optionalDrainBounds(args, eventIds),

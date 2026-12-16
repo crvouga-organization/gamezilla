@@ -48,12 +48,24 @@ import type { GameSession, GameSessions } from './game-session-state';
 import {
   GameSessionsAttr,
   gameSessionBotPlays,
+  gameSessionPersonSide,
   newGameSession,
 } from './game-session-state';
 
 function gameForChoice(state: RoomState, choice: GameSessionChoice): string {
   const explicit = choice.operation === 'create' ? choice.game : undefined;
   return explicit ?? GamesRoomAttr.selected.from(state) ?? '';
+}
+
+function initialSessionPosition(
+  rules: TurnGames,
+  id: string,
+  commandId: string
+): string {
+  const simulation = rules.simulation(id);
+  return simulation === undefined
+    ? rules.byId(id).initial()
+    : simulation.codec.encode(simulation.initialize(commandId));
 }
 
 function createdGameSession(
@@ -67,26 +79,23 @@ function createdGameSession(
   }
 ): GameSession | null {
   const { game, members, rules } = context;
-  const id =
-    choice.operation === 'rematch' && game !== null
-      ? rules.forPosition(game.fen).id
-      : gameForChoice(state, choice);
+  if (choice.operation === 'rematch' && game !== null) {
+    const rematchId = rules.forPosition(game.fen).id;
+    return rules.offers(rematchId, game.mode)
+      ? rematchGameSession(game, ctx.commandId, members, rules)
+      : null;
+  }
+  const id = gameForChoice(state, choice);
   const mode =
     choice.operation === 'create' ? (choice.mode ?? 'vs-human') : game?.mode;
   if (mode === undefined || !rules.offers(id, mode)) return null;
-  if (choice.operation === 'rematch' && game !== null)
-    return rematchGameSession(game, ctx.commandId, members, rules);
-  const simulation = rules.simulation(id);
-  const position =
-    simulation === undefined
-      ? rules.byId(id).initial()
-      : simulation.codec.encode(simulation.initialize(ctx.commandId));
   return newGameSession({
     id: ctx.commandId,
     creator: ctx.identity,
-    position,
+    position: initialSessionPosition(rules, id, ctx.commandId),
     sides: gameSides(rules.byId(id)),
     mode,
+    difficulty: choice.operation === 'create' ? choice.difficulty : undefined,
   });
 }
 
@@ -196,6 +205,13 @@ export function handleGameSessionChoice(
     awaySince: (person) => gameSessionAwaySince(state, person),
     now: ctx.ts,
   });
+  if (game !== null && reason === 'only the participant to move may play') {
+    const explain = rules.turnsForPosition(game.fen)?.turnRejection;
+    if (explain)
+      return refuseGameSession(
+        explain(game.turn, gameSessionPersonSide(game, ctx.identity))
+      );
+  }
   if (reason !== '') return refuseGameSession(reason);
   if (choice.operation === 'create' || choice.operation === 'rematch')
     return createChoiceResult(state, ctx, choice, {

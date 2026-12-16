@@ -61,4 +61,18 @@ export class CustomerLinks {
     }
     return { kind: 'already', customerId: held };
   }
+
+  rebind(args: {
+    readonly accountId: string;
+    readonly provider: string;
+    readonly customerId: string;
+    readonly now: () => number;
+  }): Promise<void> {
+    return this.accounts.replaceExternalAccountId({
+      userId: args.accountId,
+      provider: billingCustomerLinkProvider(args.provider),
+      externalId: args.customerId,
+      now: args.now,
+    });
+  }
 }

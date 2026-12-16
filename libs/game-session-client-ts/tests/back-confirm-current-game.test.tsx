@@ -85,7 +85,7 @@ test('starting a new round during Back confirmation closes the dialog and leaves
   expect(exits).toEqual([]);
 });
 
-test('Keep playing leaves the round active, and a new Back confirmation can resign it', async () => {
+test('Keep playing leaves the round active, and confirming a later resignation keeps the friend setup open', async () => {
   const round = activeGame('round-a');
   const { current, setCurrent, sent, exits } = mountBack(round);
 

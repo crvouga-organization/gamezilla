@@ -1,12 +1,14 @@
-import { expect, test } from 'bun:test';
+import { afterEach, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   GamePlayerChip,
   GamePlayerRail,
 } from '@pkgs/game-ui-client-ts/game-player-rail';
-import { screen } from '@solidjs/testing-library';
+import { cleanup, screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
+
+afterEach(cleanup);
 
 const RAIL_CSS = join(
   import.meta.dirname,
@@ -41,4 +43,28 @@ test('a long underscore name stays on one line and keeps the full name readable'
   const shown = screen.getByText(name);
   expect(shown.textContent).toBe(name);
   expect(shown.getAttribute('title')).toBe(name);
+});
+
+test('seat count attributes mark 3- and 4-player rails on initial mount without placeTestId', () => {
+  renderUi(() => (
+    <>
+      <GamePlayerRail aria-label="Three seats" dataSet={{ testid: 'rail-3' }}>
+        <GamePlayerChip name="a" />
+        <GamePlayerChip name="b" />
+        <GamePlayerChip name="c" />
+      </GamePlayerRail>
+      <GamePlayerRail aria-label="Four seats" dataSet={{ testid: 'rail-4' }}>
+        <GamePlayerChip name="a" />
+        <GamePlayerChip name="b" />
+        <GamePlayerChip name="c" />
+        <GamePlayerChip name="d" />
+      </GamePlayerRail>
+    </>
+  ));
+  const rail3 = screen.getByTestId('rail-3');
+  expect(rail3.getAttribute('data-seats-3plus')).toBe('true');
+  expect(rail3.getAttribute('data-seats-4plus')).toBeNull();
+  const rail4 = screen.getByTestId('rail-4');
+  expect(rail4.getAttribute('data-seats-3plus')).toBe('true');
+  expect(rail4.getAttribute('data-seats-4plus')).toBe('true');
 });

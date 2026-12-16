@@ -131,10 +131,18 @@ Then(
 );
 
 Then(
-  'Connection in Settings shows {actor} what still works without a connection',
+  'Connection in Settings shows {actor} that spaces, solo games and preferences work offline, changes sync on reconnection and signing in, finding people and playing with others need a connection',
   async (w, actor: Actor) => {
     await w.s.until((harness) => withoutConnectionShown(harness, actor), {
-      pred: (shown) => shown?.includes('on this device') === true,
+      pred: (shown) =>
+        shown !== null &&
+        /spaces, solo games and preferences keep working on this device/i.test(
+          shown
+        ) &&
+        /changes sync when you reconnect/i.test(shown) &&
+        /signing in, finding people and playing with others need a connection/i.test(
+          shown
+        ),
     });
   }
 );

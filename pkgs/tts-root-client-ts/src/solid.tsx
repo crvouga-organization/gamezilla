@@ -70,6 +70,7 @@ type LazyTtsOptions = {
   readonly fetch: FetchFn;
   readonly audio: AudioPlaybackPort;
   readonly volume: () => number;
+  readonly initialProgress?: CompanionDownload | null | undefined;
   readonly setSnapshot: (snapshot: TtsPlayerSnapshot) => void;
   readonly setCurrentText: (text: string) => void;
 };
@@ -159,7 +160,9 @@ function createRuntimeLoader(options: LazyTtsOptions) {
 }
 
 function createLazyTtsController(options: LazyTtsOptions) {
-  const [progress, report] = createSignal<CompanionDownload | null>(null);
+  const [progress, report] = createSignal<CompanionDownload | null>(
+    options.initialProgress ?? null
+  );
   let preloadOnly = false;
   let active: AbortSignal | undefined;
   const runtime = createRuntimeLoader(options);
@@ -312,6 +315,9 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
       fetch: props.fetch ?? http.fetch.bind(http),
       audio,
       volume: () => untrack(speechVolume),
+      initialProgress: props.preloadCompanion
+        ? { saved: 0, total: 0, busy: true }
+        : null,
       setSnapshot,
       setCurrentText,
     })

@@ -1,0 +1,51 @@
+path	example_line	title	needs	reason	observed_live
+specs/auth/sign-in.feature	9	People are offered Google sign-in and not Apple sign-in	deployment	it reads the deployed environment's sign-in settings from its secret store	UNVERIFIED
+specs/auth/sign-in.feature	12	Starting a Google sign-in hands the person to Google with the way back	deployment	it reads the deployed environment's sign-in settings from its secret store	UNVERIFIED
+specs/auth/sign-in.feature	15	Google agrees to send people back after they sign in	production	only production's callback host (env-file hosts.auth) is registered with Google	UNVERIFIED
+specs/auth/sign-in.feature	15	Google agrees to send people back after they sign in	deployment	it reads the deployed environment's sign-in settings from its secret store	UNVERIFIED
+specs/auth/sign-in.feature	18	A person finishing signing in on the web knows whether it worked	deployment	it reads the deployed environment's sign-in settings from its secret store	UNVERIFIED
+specs/auth/sign-in.feature	25	Google recognises the app when it signs a person in	deployment	it reads the deployed environment's sign-in settings from its secret store	UNVERIFIED
+specs/auth/sign-in.feature	28	The team's own account finishing signing in is signed in to the app	deployment	it reads the deployed environment's sign-in settings from its secret store	UNVERIFIED
+specs/billing/payments.feature	9	People can pay for Plus in production	production	only production takes real payments	UNVERIFIED
+specs/billing/payments.feature	9	People can pay for Plus in production	deployment	it reads the deployed environment's billing mode from its secret store	UNVERIFIED
+specs/billing/payments.feature	12	Payments are real only in production	deployment	it reads the deployed environment's billing mode from its secret store	UNVERIFIED
+specs/journeys/critical-journeys.feature	10	The app opens past its opening screen onto the tabs	production	the critical journeys drive a real browser against the production web app	UNVERIFIED
+specs/journeys/critical-journeys.feature	14	Signing in with Google hands the person to Google with the way back	production	the critical journeys drive a real browser against the production web app	UNVERIFIED
+specs/journeys/critical-journeys.feature	19	A signed-in person can sign out	production	the critical journeys drive a real browser against the production web app	UNVERIFIED
+specs/journeys/critical-journeys.feature	24	A person hosts a space and stops it	production	the critical journeys drive a real browser against the production web app	UNVERIFIED
+specs/journeys/critical-journeys.feature	31	A chess puzzle started in a space is ready to play	production	the critical journeys drive a real browser against the production web app	UNVERIFIED
+specs/journeys/critical-journeys.feature	37	A person changes their avatar and the change is kept	production	the critical journeys drive a real browser against the production web app	UNVERIFIED
+specs/journeys/critical-journeys.feature	42	Searching for people finishes with an answer	production	the critical journeys drive a real browser against the production web app	UNVERIFIED
+specs/journeys/critical-journeys.feature	47	A guest solves a puzzle and the next one is ready	production	the critical journeys drive a real browser against the production web app	UNVERIFIED
+specs/journeys/critical-journeys.feature	54	A signed-in person can see what Plus offers	production	the critical journeys drive a real browser against the production web app	UNVERIFIED
+specs/profile/finding-a-person.feature	12	The team finds Alice's trouble in Gilbert in the evening	observability	with OBSERVABILITY_ENABLED=0 the environment keeps no trail of what happened to a person	UNVERIFIED
+specs/profile/finding-a-person.feature	16	A morning lookup does not show Alice's evening trouble	observability	with OBSERVABILITY_ENABLED=0 the environment keeps no trail of what happened to a person	UNVERIFIED
+specs/profile/finding-a-person.feature	23	The team finds Alice when her connection appeared in Las Vegas	observability	with OBSERVABILITY_ENABLED=0 the environment keeps no trail of what happened to a person	UNVERIFIED
+specs/runtime/connected-services.feature	11	Every outside service the app relies on still lets the app use it	deployment	it checks the deployed environment's credentials with each outside service	UNVERIFIED
+specs/runtime/data-copies.feature	10	A copy of everything the app keeps was taken within the last day	deployment	it asks PlanetScale for the deployed environment's database backups	UNVERIFIED
+specs/runtime/declared-environment.feature	10	Nobody has changed the environment by hand	deployment	it compares the deployed environment's infrastructure with what the team declared	UNVERIFIED
+specs/runtime/reaching-the-app.feature	9	People can find the app at every one of its addresses	deployment	it checks the deployed environment's addresses and certificates	UNVERIFIED
+specs/runtime/reaching-the-app.feature	12	Every address stays secure for at least two more weeks	deployment	it checks the deployed environment's addresses and certificates	UNVERIFIED
+specs/runtime/reaching-the-app.feature	15	People can open the app at its address	deployment	it checks the deployed environment's addresses and certificates	UNVERIFIED
+specs/runtime/reaching-the-app.feature	18	The address without "www" still leads people to the app	deployment	it checks the deployed environment's addresses and certificates	UNVERIFIED
+specs/runtime/request-records.feature	9	The app leaves a trail of what it does for people	observability	with OBSERVABILITY_ENABLED=0 the environment keeps no request records	UNVERIFIED
+specs/runtime/request-records.feature	12	The team can follow the trail of what the app did for someone	observability	with OBSERVABILITY_ENABLED=0 the environment keeps no request records	UNVERIFIED
+specs/runtime/request-records.feature	18	The trail is up to date	observability	with OBSERVABILITY_ENABLED=0 the environment keeps no request records	UNVERIFIED
+specs/runtime/request-records.feature	24	Every record in the trail comes from an environment of the app	observability	with OBSERVABILITY_ENABLED=0 the environment keeps no request records	UNVERIFIED
+specs/runtime/request-records.feature	30	A request that needs an account says whose it was	observability	with OBSERVABILITY_ENABLED=0 the environment keeps no request records	UNVERIFIED
+specs/runtime/request-records.feature	36	The team hears how the app felt on people's devices	observability	with OBSERVABILITY_ENABLED=0 the environment keeps no request records	UNVERIFIED
+specs/runtime/request-records.feature	39	The team hears what the app did for people in the background	observability	with OBSERVABILITY_ENABLED=0 the environment keeps no request records	UNVERIFIED
+specs/runtime/serving-people.feature	10	The app answers people	deployment	it checks the deployed environment's database and settings through its secret store	UNVERIFIED
+specs/runtime/serving-people.feature	13	Everything the app needs to answer people is ready	deployment	it checks the deployed environment's database and settings through its secret store	UNVERIFIED
+specs/runtime/serving-people.feature	16	What people saved is ready for the app as it is now	deployment	it checks the deployed environment's database and settings through its secret store	UNVERIFIED
+specs/runtime/serving-people.feature	19	The app has every setting it needs	deployment	it checks the deployed environment's database and settings through its secret store	UNVERIFIED
+specs/runtime/serving-people.feature	25	The app brings up what people saved without keeping them waiting	observability	with OBSERVABILITY_ENABLED=0 the environment keeps no request records to measure	UNVERIFIED
+specs/runtime/serving-people.feature	25	The app brings up what people saved without keeping them waiting	deployment	it checks the deployed environment's database and settings through its secret store	UNVERIFIED
+specs/runtime/serving-people.feature	31	The app finishes the work it does after answering people	deployment	it checks the deployed environment's database and settings through its secret store	UNVERIFIED
+specs/runtime/stored-files.feature	10	This environment's uploads are its own	deployment	it reads the deployed environment's bucket from its secret store	UNVERIFIED
+specs/runtime/stored-files.feature	13	The app can keep an upload, show it again and remove it	deployment	it reads the deployed environment's bucket from its secret store	UNVERIFIED
+specs/spaces/live-updates.feature	10	What happens in a space can reach everyone in it	deployment	it reads the deployed environment's synced configuration from its database	UNVERIFIED
+specs/spaces/live-updates.feature	13	The app can pass on what happens in a space	deployment	it reads the deployed environment's synced configuration from its database	UNVERIFIED
+specs/spaces/live-updates.feature	16	People's apps follow this environment's spaces	deployment	it reads the deployed environment's synced configuration from its database	UNVERIFIED
+specs/spaces/live-updates.feature	19	Nobody can listen in on spaces with a well-known password	deployment	it reads the deployed environment's synced configuration from its database	UNVERIFIED
+specs/spaces/spaces.feature	9	People can host and join spaces in this environment	deployment	it reads the deployed environment's Cloudflare account	UNVERIFIED

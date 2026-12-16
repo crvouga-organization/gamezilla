@@ -56,7 +56,9 @@ export function GamePlayerRail(props: GamePlayerRailProps): JSX.Element {
         .toArray()
         .filter(
           (node) =>
-            node instanceof Element && node.getAttribute('role') === 'listitem'
+            node instanceof Element &&
+            (node.hasAttribute('data-seat-item') ||
+              node.getAttribute('role') === 'listitem')
         ).length
   );
   return (
@@ -211,8 +213,45 @@ function ChipFace(props: {
 const CHIP_FRAME =
   'flex-row items-center gap-2 rounded-control border px-2 py-1 min-h-11 w-full min-w-0 flex-1';
 
-export function GamePlayerChip(props: GamePlayerChipProps): JSX.Element {
+function ChipFaceSlot(props: {
+  readonly chip: GamePlayerChipProps;
+  readonly slots: ReturnType<typeof createChipSlots>;
+  readonly look: Record<string, boolean>;
+}): JSX.Element {
   const cue = useUiCue();
+  return (
+    <Show
+      when={props.chip.onPress}
+      fallback={
+        <div
+          class={[`box ${CHIP_FRAME} ${styles['chipFrame']}`, props.look]}
+          data-has-subline={props.slots.hasSubline() ? 'true' : 'false'}
+        >
+          <ChipFace chip={props.chip} slots={props.slots} />
+        </div>
+      }
+    >
+      {(press) => (
+        <SdkButton
+          type="button"
+          class={[
+            `clickable clickableTint ${CHIP_FRAME} ${styles['chipFrame']}`,
+            props.look,
+          ]}
+          data-has-subline={props.slots.hasSubline() ? 'true' : 'false'}
+          onClick={() => {
+            cue('press');
+            press()();
+          }}
+        >
+          <ChipFace chip={props.chip} slots={props.slots} />
+        </SdkButton>
+      )}
+    </Show>
+  );
+}
+
+export function GamePlayerChip(props: GamePlayerChipProps): JSX.Element {
   const slots = createChipSlots(props);
   const active = (): boolean => props.active === true;
   const look = () => ({
@@ -223,45 +262,24 @@ export function GamePlayerChip(props: GamePlayerChipProps): JSX.Element {
     <div
       class="box min-w-0 flex-1"
       role={props.placeTestId === undefined ? 'listitem' : undefined}
+      data-seat-item=""
       aria-current={active() ? 'step' : undefined}
       data-active={active() ? 'true' : 'false'}
       data-state={props.state?.kind}
       {...dataAttrs({ component: 'GamePlayerChip', ...props.dataSet })}
     >
-      <Show
-        when={props.onPress}
-        fallback={
-          <div
-            class={[`box ${CHIP_FRAME} ${styles['chipFrame']}`, look()]}
-            data-has-subline={slots.hasSubline() ? 'true' : 'false'}
-          >
-            <ChipFace chip={props} slots={slots} />
-          </div>
-        }
-      >
-        {(press) => (
-          <SdkButton
-            type="button"
-            class={[
-              `clickable clickableTint ${CHIP_FRAME} ${styles['chipFrame']}`,
-              look(),
-            ]}
-            data-has-subline={slots.hasSubline() ? 'true' : 'false'}
-            onClick={() => {
-              cue('press');
-              press()();
-            }}
-          >
-            <ChipFace chip={props} slots={slots} />
-          </SdkButton>
-        )}
-      </Show>
+      <ChipFaceSlot chip={props} slots={slots} look={look()} />
     </div>
   );
   return (
     <Show when={props.placeTestId} fallback={chip()}>
       {(place) => (
-        <div class="box min-w-0" role="listitem" data-testid={place()}>
+        <div
+          class="box min-w-0"
+          data-seat-item=""
+          role="listitem"
+          data-testid={place()}
+        >
           {chip()}
         </div>
       )}

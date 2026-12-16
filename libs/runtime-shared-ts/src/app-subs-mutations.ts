@@ -47,12 +47,19 @@ const mutationCache: { pending: Promise<MutationRegistry> | null } = {
 };
 
 export function loadAppMutations(): Promise<MutationRegistry> {
-  mutationCache.pending ??= Promise.all(
-    MUTATION_SUBS.map((sub) => sub.mutations())
-  ).then((groups) => {
-    const all: Mutation<unknown>[] = [];
-    for (const group of groups) all.push(...group);
-    return mutationRegistry(all);
-  });
+  if (mutationCache.pending === null) {
+    const load = Promise.all(MUTATION_SUBS.map((sub) => sub.mutations())).then(
+      (groups) => {
+        const all: Mutation<unknown>[] = [];
+        for (const group of groups) all.push(...group);
+        return mutationRegistry(all);
+      },
+      (error: unknown) => {
+        if (mutationCache.pending === load) mutationCache.pending = null;
+        throw error;
+      }
+    );
+    mutationCache.pending = load;
+  }
   return mutationCache.pending;
 }

@@ -8,5 +8,5 @@ Feature: Running out of time against a king and a knight
     Scenario: Running out of time against a king and knight still loses
       Given Bob has only his king and a knight left as Black in his 1+0 multiplayer game with Alice
       And Alice has 1 second left on White's multiplayer clock on her turn
-      When 1 seconds pass in multiplayer chess
+      When one second passes in multiplayer chess
       Then the multiplayer game is still won by Bob because White ran out of time

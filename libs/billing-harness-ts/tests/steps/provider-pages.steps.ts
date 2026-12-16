@@ -5,8 +5,10 @@ import {
 } from '@libs/billing-harness-ts/billing-actions';
 import { STRIPE_PAGE } from '@libs/billing-harness-ts/billing-gestures';
 import {
+  fillTestCheckout,
   onCheckout,
   openCheckout,
+  returnFromPortal,
 } from '@libs/billing-harness-ts/checkout-actions';
 import { registerBillingPages } from '@libs/billing-harness-ts/provider-pages.steps';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
@@ -26,6 +28,7 @@ registerBillingPages<HarnessWorld>({
   },
   seeCheckout: async (w) => {
     await w.s.until((s) => onCheckout(s, 'alice'), { pred: Boolean });
+    await w.s.apply(fillTestCheckout, 'alice');
   },
   openPortal: async (w) => {
     await w.s.apply(managePlus, 'alice');
@@ -34,5 +37,6 @@ registerBillingPages<HarnessWorld>({
     await w.s.until((s) => visible(s, 'alice', [STRIPE_PAGE.portalReturn]), {
       pred: Boolean,
     });
+    await w.s.apply(returnFromPortal, 'alice');
   },
 });

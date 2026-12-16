@@ -334,12 +334,17 @@ export class GoogleMembershipBilling implements MembershipBilling {
   async readPaidCheckout(sessionId: string): Promise<PaidCheckout | null> {
     const body = await this.fetchSubscriptionV2(sessionId);
     if (body === null) return null;
-    const lineItem = readLineItem(body);
-    await this.acknowledgeIfPending(body, lineItem.productId, sessionId);
     return {
       accountId: readExternalAccountId(body),
       change: this.toMembershipChange(sessionId, body),
     };
+  }
+
+  async acknowledgePaidCheckout(sessionId: string): Promise<void> {
+    const body = await this.fetchSubscriptionV2(sessionId);
+    if (body === null) return;
+    const lineItem = readLineItem(body);
+    await this.acknowledgeIfPending(body, lineItem.productId, sessionId);
   }
 
   async readMembership(

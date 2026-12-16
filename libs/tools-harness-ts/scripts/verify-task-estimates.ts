@@ -1,6 +1,10 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { VerifyTask } from './verify-shards';
 
+function fallbackSeconds(taskId: string): number {
+  return /#verify:models(?::\d+){0,2}$/.test(taskId) ? 300 : 60;
+}
+
 function taskFamily(id: string): string {
   return id.slice(id.indexOf('#') + 1).replace(/:\d+$/, '');
 }
@@ -32,7 +36,10 @@ export function createTaskEstimator(costs: Readonly<Record<string, number>>) {
       return { seconds: exact, durationSource: 'history' as const };
     const median = medians.get(taskFamily(taskId));
     return median === undefined
-      ? { seconds: 60, durationSource: 'fallback' as const }
+      ? {
+          seconds: fallbackSeconds(taskId),
+          durationSource: 'fallback' as const,
+        }
       : { seconds: median, durationSource: 'family' as const };
   };
 }
@@ -58,7 +65,10 @@ export function estimateTask(
       ),
       durationSource: 'family' as const,
     };
-  return { seconds: 60, durationSource: 'fallback' as const };
+  return {
+    seconds: fallbackSeconds(taskId),
+    durationSource: 'fallback' as const,
+  };
 }
 export function estimateScheduledTask(
   taskId: string,

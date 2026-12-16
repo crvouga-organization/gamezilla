@@ -33,6 +33,7 @@ metadata:
   name: a-fresh-copy-is-always-kept
   displayName: A fresh copy of everyone's data is always kept
   labels:
+    evidence-schedule: daily
     tier: "1"
 spec:
   description: >-
@@ -84,6 +85,7 @@ metadata:
   name: the-latest-copy-can-be-brought-back
   displayName: The latest copy can be brought back
   labels:
+    evidence-schedule: two-days-per-week
     tier: "1"
 spec:
   description: >-
@@ -109,7 +111,7 @@ metadata:
   displayName: Checks that what the app keeps stays clean and well formed
 spec:
   description: >-
-    Of the team's hourly checks from outside, the share that found what the
+    Of the team's daily checks from outside, the share that found what the
     app keeps clean, well formed and free of stray records. A check that did
     not run is not a pass.
   ratioMetric:
@@ -119,14 +121,14 @@ spec:
         type: product
         spec:
           measures: >-
-            The team's hourly checks that found what the app keeps clean and
+            The team's daily checks that found what the app keeps clean and
             well formed.
     total:
       metricSource:
         type: product
         spec:
           measures: >-
-            Every one of the team's hourly checks that what the app keeps stays
+            Every one of the team's daily checks that what the app keeps stays
             clean and well formed.
 ---
 apiVersion: openslo/v1
@@ -136,9 +138,10 @@ metadata:
   displayName: What the app keeps stays clean and well formed
   labels:
     tier: "1"
+    evidence-schedule: daily
 spec:
   description: >-
-    What the app keeps stays clean and well formed. Every hourly check over the
+    What the app keeps stays clean and well formed. Every daily check over the
     last seven days passes; one failed check breaks the promise. A check that
     did not run is not a pass.
   service: runtime

@@ -10,7 +10,9 @@ import { specSmells } from '@pkgs/gherkin-shared-ts/smells';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { randomWalkViolations } from './behavior-tests';
 import { modelShapeProblems } from './model-shape';
+import { productRouteFeatures, routeProblems } from './product-routes';
 import { campaignProblems, specCampaigns } from './spec-campaigns';
+import { captureProblems } from './spec-captures';
 import { REPO_ROOT, SPECS_DIR } from './spec-constants';
 import { decouplingProblems } from './spec-decoupling';
 import { languageProblems, productVocabulary } from './spec-glossary';
@@ -75,7 +77,18 @@ const specDomains = new Set(
     .map((entry) => `${SPECS_DIR}/${entry.name}`)
 );
 
+const documents = new Map(specFiles.map((f) => [f.path, f.text]));
+documents.set(
+  'docs/BDD.md',
+  readFileSync(join(REPO_ROOT, 'docs/BDD.md'), 'utf8')
+);
 const errors: string[] = [
+  ...routeProblems(
+    documents.get('specs/product.machine.json') ?? '',
+    documents.get('specs/journeys.yaml') ?? '',
+    documents,
+    productRouteFeatures
+  ),
   ...specLocationProblems(
     [...specFiles, ...outsideSpecFiles],
     specDomains,
@@ -119,6 +132,11 @@ const allDefinitions = [
   ...external.steps,
   ...packages.flatMap((pkg) => pkg.definitions),
 ];
+for (const file of new Set(allDefinitions.map((step) => step.file))) {
+  errors.push(
+    ...captureProblems(file, readFileSync(join(REPO_ROOT, file), 'utf8'))
+  );
+}
 const duplicates = nearDuplicates(
   allDefinitions,
   (step) => step.text,

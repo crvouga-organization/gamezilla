@@ -90,17 +90,28 @@ Given(
   }
 );
 
+async function settled(w: HarnessWorld, actor: Actor, rating: number) {
+  await seedRating(w, actor, {
+    rating,
+    ratingDeviation: PUZZLE_RATING_SCALE.deviationFloor,
+    volatilityMicros: PUZZLE_RATING_SCALE.startVolatilityMicros,
+  });
+}
+Given("{actor}'s puzzle rating has settled at {int}", settled);
 Given(
-  "{actor}'s puzzle rating has settled at {int}",
-  async (w, actor: Actor, rating: number) => {
-    await seedRating(w, actor, {
-      rating,
-      ratingDeviation: PUZZLE_RATING_SCALE.deviationFloor,
-      volatilityMicros: PUZZLE_RATING_SCALE.startVolatilityMicros,
-    });
+  '{actor} and {actor} have settled puzzle ratings of {int}',
+  async (w, first: Actor, second: Actor, rating: number) => {
+    await settled(w, first, rating);
+    await settled(w, second, rating);
   }
 );
-
+Given(
+  '{actor} and {actor} are solving the same puzzle rated {int}',
+  async (w, first: Actor, second: Actor, rating: number) => {
+    await enterKnownPuzzleRated(w, first, rating);
+    await enterKnownPuzzleRated(w, second, rating);
+  }
+);
 Given(
   '{actor} is a new solver with a provisional {int} puzzle rating',
   async (w, actor: Actor, rating: number) => {

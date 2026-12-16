@@ -141,6 +141,7 @@
 }
 
 .layout[data-fill="true"] {
+  flex-grow: 1;
   --word-tile-board-least: calc(var(--ui-control-size-md) * 6);
   box-sizing: border-box;
   height: var(--word-tile-room);
@@ -245,6 +246,20 @@
     margin-inline: auto;
     & > * {
       --word-tile-fitted-size: 100%;
+    }
+  }
+}
+
+@container game-column (width < 360px) and (height < 45rem) {
+  [data-game-column]:has(> [data-game-fixed] .layout)
+    > [data-game-heading]:first-child {
+    min-height: 1.5rem;
+    flex-basis: auto;
+  }
+  [data-game-column] > [data-game-fixed]:has(.layout) {
+    --controls-room: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    & > [data-game-slot="controls"] {
+      padding-block: 0 env(safe-area-inset-bottom, 0px);
     }
   }
 }

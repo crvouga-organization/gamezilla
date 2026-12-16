@@ -273,11 +273,44 @@ export function createNativeSqliteClient(
   return new NativeSqliteClient(dbName, plugin);
 }
 
-export function createCapacitorSqlClientFactory():
-  | ((dbName: string) => SqlClient)
+export function createResettableSqlFactory(
+  plugin: NativeSqlitePlugin = NativeSqlite
+): {
+  readonly createSqlClient: (dbName: string) => SqlClient;
+  readonly resetLocalSql: () => Promise<void>;
+} {
+  const opened = new Set<string>();
+  return {
+    createSqlClient: (dbName) => {
+      opened.add(dbName);
+      return createNativeSqliteClient(dbName, plugin);
+    },
+    resetLocalSql: async () => {
+      const names = [...opened];
+      opened.clear();
+      for (const dbName of names) {
+        await plugin.reset({ dbName }).catch(() => undefined);
+      }
+    },
+  };
+}
+
+export function createCapacitorSqlClientPorts(
+  plugin: NativeSqlitePlugin = NativeSqlite
+):
+  | {
+      readonly createSqlClient: (dbName: string) => SqlClient;
+      readonly resetLocalSql: () => Promise<void>;
+    }
   | undefined {
   if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'ios') {
     return undefined;
   }
-  return (dbName) => createNativeSqliteClient(dbName);
+  return createResettableSqlFactory(plugin);
+}
+
+export function createCapacitorSqlClientFactory():
+  | ((dbName: string) => SqlClient)
+  | undefined {
+  return createCapacitorSqlClientPorts()?.createSqlClient;
 }

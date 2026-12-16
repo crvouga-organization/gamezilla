@@ -84,6 +84,7 @@ metadata:
   name: no-membership-change-waits-long
   displayName: No membership change waits long
   labels:
+    evidence-schedule: every-slice
     tier: "1"
 spec:
   description: >-
@@ -135,6 +136,7 @@ metadata:
   name: memberships-are-rechecked-regularly
   displayName: Memberships are rechecked regularly
   labels:
+    evidence-schedule: every-slice
     tier: "1"
 spec:
   description: >-

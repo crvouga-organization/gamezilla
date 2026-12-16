@@ -132,6 +132,79 @@ function samePath(a: readonly Cell[], b: readonly Cell[]): boolean {
   return forward === drawn.join('|') || forward === drawn.reverse().join('|');
 }
 
+function isCellValue(value: unknown): value is Cell {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'x' in value &&
+    typeof value.x === 'number' &&
+    'y' in value &&
+    typeof value.y === 'number'
+  );
+}
+
+function parseCellList(raw: unknown): readonly Cell[] | null {
+  if (!Array.isArray(raw)) return null;
+  const cells: Cell[] = [];
+  for (const entry of raw) {
+    if (!isCellValue(entry)) return null;
+    cells.push({ x: entry.x, y: entry.y });
+  }
+  return cells;
+}
+
+function parseBundledPath(raw: string): NumberlinkPath | null {
+  const parsed: unknown = JSON.parse(raw);
+  if (
+    typeof parsed !== 'object' ||
+    parsed === null ||
+    !('pairId' in parsed) ||
+    typeof parsed.pairId !== 'string' ||
+    !('cells' in parsed)
+  ) {
+    return null;
+  }
+  const cells = parseCellList(parsed.cells);
+  return cells === null ? null : { pairId: parsed.pairId, cells };
+}
+
+function buildBundledWitnesses(): ReadonlyMap<
+  string,
+  readonly NumberlinkPath[]
+> {
+  const bundled = new Map<string, readonly NumberlinkPath[]>();
+  for (const puzzle of crossroads.puzzles) {
+    if (!puzzle.witness?.length) continue;
+    const paths = puzzle.witness
+      .map(parseBundledPath)
+      .filter((entry): entry is NumberlinkPath => entry !== null);
+    if (paths.length > 0) bundled.set(puzzle.definition, paths);
+  }
+  return bundled;
+}
+
+function createWitnessStore() {
+  const MAX_SOLVED_WITNESSES = 64;
+  let bundled: ReadonlyMap<string, readonly NumberlinkPath[]> | undefined;
+  const cached = new Map<string, readonly NumberlinkPath[]>();
+  return {
+    get(definition: string): readonly NumberlinkPath[] | undefined {
+      bundled ??= buildBundledWitnesses();
+      return bundled.get(definition) ?? cached.get(definition);
+    },
+    remember(definition: string, paths: readonly NumberlinkPath[]): void {
+      if (cached.has(definition)) return;
+      if (cached.size >= MAX_SOLVED_WITNESSES) {
+        const oldest = cached.keys().next().value;
+        if (oldest !== undefined) cached.delete(oldest);
+      }
+      cached.set(definition, paths);
+    },
+  };
+}
+
+type WitnessStore = ReturnType<typeof createWitnessStore>;
+
 const HINT_NODE_BUDGET = 400;
 
 function solveForHint(board: NumberlinkDefinition): NumberlinkState | null {
@@ -141,22 +214,9 @@ function solveForHint(board: NumberlinkDefinition): NumberlinkState | null {
   return result.status === 'solved' ? result.solution : null;
 }
 
-function createSolutionMemo(): (
-  board: NumberlinkDefinition
-) => NumberlinkState | null {
-  let last: {
-    board: NumberlinkDefinition;
-    solution: NumberlinkState | null;
-  } | null = null;
-  return (board) => {
-    if (last?.board !== board) last = { board, solution: solveForHint(board) };
-    return last.solution;
-  };
-}
-
 function hint(
   memo: NumberlinkMemo,
-  solutionFor: (board: NumberlinkDefinition) => NumberlinkState | null,
+  witnesses: WitnessStore,
   definition: string,
   state: string
 ): string | null {
@@ -164,9 +224,14 @@ function hint(
   if (!board.valid) return null;
   const progress = memo.progress(board.value, state);
   if (!progress.valid) return null;
-  const solution = solutionFor(board.value);
-  if (solution === null) return null;
-  const next = solution.paths.find((path: NumberlinkPath) => {
+  let paths = witnesses.get(definition);
+  if (paths === undefined) {
+    const solution = solveForHint(board.value);
+    if (solution === null) return null;
+    paths = solution.paths;
+    witnesses.remember(definition, paths);
+  }
+  const next = paths.find((path: NumberlinkPath) => {
     const drawn = progress.value.paths.find(
       (entry) => entry.pairId === path.pairId
     );
@@ -248,7 +313,7 @@ function statistics(
 
 function createNumberlinkPuzzleContent(): PuzzleContent {
   const memo = createNumberlinkMemo();
-  const solutionFor = createSolutionMemo();
+  const witnesses = createWitnessStore();
   return {
     rulesVersion: 1,
     starterPacks: [crossroads],
@@ -275,7 +340,7 @@ function createNumberlinkPuzzleContent(): PuzzleContent {
       complete: (definition, state) => complete(memo, definition, state),
     },
     solver: { solve: (definition) => solve(memo, definition) },
-    hint: (definition, state) => hint(memo, solutionFor, definition, state),
+    hint: (definition, state) => hint(memo, witnesses, definition, state),
     validatePublication: (definition, evidence) =>
       validatePublication(memo, definition, evidence),
     statistics: (definition, state) => statistics(memo, definition, state),

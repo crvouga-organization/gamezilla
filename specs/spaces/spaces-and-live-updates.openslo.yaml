@@ -89,6 +89,7 @@ metadata:
   name: people-can-host-and-join-spaces
   displayName: People can host and join spaces
   labels:
+    evidence-schedule: daily
     tier: "0"
 spec:
   description: >-
@@ -113,6 +114,7 @@ metadata:
   name: live-updates-can-reach-everyone
   displayName: Live updates can reach everyone
   labels:
+    evidence-schedule: daily
     tier: "0"
 spec:
   description: >-
@@ -137,6 +139,7 @@ metadata:
   name: live-updates-can-connect
   displayName: Live updates can connect
   labels:
+    evidence-schedule: every-slice
     tier: "0"
 spec:
   description: >-

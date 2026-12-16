@@ -13,6 +13,7 @@ import {
   shipAt,
 } from './battleship-fleet';
 import {
+  advanceBattleshipPosition,
   availableRound,
   BATTLESHIP_REASON,
   type BattleshipPosition,
@@ -20,7 +21,6 @@ import {
   otherSide,
   parseRound,
   readBattleshipPosition,
-  replayBattleship,
   roundLabel,
   type Shot,
   shotAction,
@@ -90,6 +90,14 @@ export const battleshipSetupRules: PrivateSetupRules = {
   accept: acceptFleet,
   random: randomFleet,
   resolve: resolveBattleshipShot,
+  rejection(position, proposal) {
+    const board = readBattleshipPosition(position);
+    const choice = parseProposal(proposal);
+    if (!board || choice?.round !== 'single') return undefined;
+    if (board.shots[board.turn].some((entry) => entry.cell === choice.cell))
+      return 'already chosen: ' + choice.cell.toUpperCase();
+    return undefined;
+  },
 };
 function played(
   next: BattleshipPosition,
@@ -137,14 +145,15 @@ export const battleshipRules: GameRules = {
       actions,
       battle.mode ?? 'classic'
     );
-    const next = readBattleshipPosition(nextPosition);
+    const next = advanceBattleshipPosition(battle, action, nextPosition);
     return next ? played(next, action, nextPosition, actions.join(',')) : null;
   },
   replay(actions, ply) {
     const mode = actionMode(actions[0] ?? '');
-    const battle = replayBattleship(actions.slice(0, ply), mode);
-    if (!battle) throw new Error('Invalid Battleship action history');
-    return encodeBattleshipPosition(battle.actions, mode);
+    const position = encodeBattleshipPosition(actions.slice(0, ply), mode);
+    if (readBattleshipPosition(position) === null)
+      throw new Error('Invalid Battleship action history');
+    return position;
   },
   legal(position) {
     const battle = readBattleshipPosition(position);

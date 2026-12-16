@@ -94,7 +94,7 @@ export async function continueNumberlinkAcrossDevices(
     await openJourneyAttempt(device, id);
     await observeNumberlinkJourneyRow(device, 0, true);
   });
-  await host.peerDevice.anotherSignedInDevice();
+  await host.peerDevice.anotherSignedInDevice('close');
   await openNumberlinkSpace(guest, link, 'history');
   let attemptId = '';
   await host.actAsGuest(

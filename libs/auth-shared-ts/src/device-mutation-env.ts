@@ -13,11 +13,12 @@ export function deviceMutationEnv(
   }
 ): MutationEnv {
   const token = ports.secureStorage.getValue(SESSION_TOKEN_KEY);
+  const rawDeviceId = ports.secureStorage.getValue(DEVICE_ID_KEY);
   return {
     actorId: ownerId,
     accountId: token ? ownerId : null,
     isAnon: !token,
-    deviceId: String(ports.secureStorage.getValue(DEVICE_ID_KEY)),
+    deviceId: typeof rawDeviceId === 'string' ? rawDeviceId : '',
     now: () => new Date(ports.clock.now()),
     createId: ports.createId,
   };

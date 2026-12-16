@@ -241,6 +241,9 @@
       flex: 1 1 0;
       min-width: var(--ui-control-size-md);
       container: stage-strip / inline-size;
+      & [data-component="GameMoveList"] {
+        width: 100%;
+      }
       & > [data-all-moves="true"] {
         margin-inline-start: auto;
       }
@@ -361,9 +364,13 @@
     & [data-component="SpeechBubble"] p {
       font-size: var(--ui-text-caption-size);
     }
-    & > :first-child {
-      transform: scale(0.8);
-      transform-origin: center;
+    & [data-component="CompanionFace"] {
+      width: 3.2rem;
+      height: 3.2rem;
+      & > img {
+        width: 100%;
+        height: 100%;
+      }
     }
   }
 }
@@ -385,11 +392,15 @@
     &:has([data-speech-heading]) {
       --speech-lines: 1;
     }
-    & > :first-child {
-      transform: scale(0.65);
-      transform-origin: center;
-      & > p {
-        display: none;
+    & > :first-child > p {
+      display: none;
+    }
+    & [data-component="CompanionFace"] {
+      width: 2.6rem;
+      height: 2.6rem;
+      & > img {
+        width: 100%;
+        height: 100%;
       }
     }
     & [data-component="SpeechBubble"] > :last-child {

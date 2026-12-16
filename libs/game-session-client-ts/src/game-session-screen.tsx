@@ -5,7 +5,6 @@ import {
 import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
 import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
 import { UserUsername } from '@libs/profile-client-ts/user-username';
-import { useGameLaunch } from '@libs/spaces-client-ts/game-setup-mode';
 import { usePlayNavigation } from '@libs/spaces-client-ts/game-stage-back';
 import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
 import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
@@ -17,17 +16,9 @@ import {
 import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
 import type { CompanionFacts } from '@pkgs/game-companion-shared-ts/companion-session';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  dynamicComponent,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createEffect, createMemo, dynamicComponent, Show } from 'solid-js';
 import {
   FrameBoardMount,
   useBoardLineStatus,
@@ -63,6 +54,7 @@ import {
   useGameSessionScreen,
 } from './use-game-session-screen';
 import { useLiveCompanion } from './use-live-companion';
+import { useMenuStart } from './use-menu-start';
 import { useSessionCues } from './use-session-cues';
 
 const views = {
@@ -75,7 +67,7 @@ const PEOPLE: FramePeople = {
     <UserUsername
       profileId={person}
       withAt={false}
-      purpose={player ? 'player' : 'mention'}
+      purpose={player ? 'player' : 'account'}
     />
   ),
   avatar: (person, purpose) => (
@@ -351,47 +343,6 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       onOpenHistory={() => model.openHistory?.()}
     />
   );
-}
-
-function useMenuStart(props: FrameProps) {
-  const model = props.model;
-  const device = useSpaceSessionStatus();
-  const mode = untrack(() => props.mode);
-  const launch = useGameLaunch(mode);
-  let requested = launch !== undefined;
-  const [opening, setOpening] = createSignal(requested);
-  createEffect(
-    () =>
-      requested &&
-      !device?.readOnly &&
-      model.current() === null &&
-      model.elsewhere() === null &&
-      model.canCreate() &&
-      (mode === 'vs-bot'
-        ? model.quickStart()
-        : model.connected() && (launch !== 'local' || model.entry().local)),
-    (allowed) => {
-      if (!requested) return;
-      requested = false;
-      if (!allowed) {
-        setOpening(false);
-        return;
-      }
-      const operation = untrack(() =>
-        mode === 'vs-bot'
-          ? model.startBots()
-          : launch === 'local'
-            ? model.challenge(undefined, {
-                local: true,
-                minutes: 0,
-                increment: 0,
-              })
-            : model.openTable()
-      );
-      void operation.catch(() => undefined).finally(() => setOpening(false));
-    }
-  );
-  return opening;
 }
 
 function GameSessionFrame(props: FrameProps): JSX.Element {

@@ -82,6 +82,9 @@ async function openRoom(
   const headers = new Headers(c.req.raw.headers);
   injectRequestHeaders(headers);
   headers.delete('Authorization');
+  headers.delete(ROOM_ACTOR_ID_HEADER);
+  headers.delete(ROOM_ACTOR_GRANTS_HEADER);
+  headers.delete(ROOM_ACTOR_CLIENT_ID_HEADER);
   headers.set(ROOM_ACTOR_ID_HEADER, actor.memberId);
   headers.set(ROOM_ACTOR_GRANTS_HEADER, grants.join(','));
   if (clientId !== null) {

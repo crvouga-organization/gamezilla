@@ -7,7 +7,7 @@ import { leaveOffered } from '@libs/spaces-harness-ts/spaces-ui-reads';
 import { rememberedSpaceLink } from './spaces.steps';
 
 When(
-  "{actor}'s other device opens {actor}'s space link",
+  "{actor}'s other device opens Alice's space link",
   async (w, actor: Actor) => {
     await w.s.apply(openSpaceLink, otherDevice(actor), rememberedSpaceLink(w));
   }

@@ -1,5 +1,9 @@
 import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { observeSync } from '@pkgs/observability-root-shared-ts/span';
+import {
+  beginSyncMeasurement,
+  type SyncPerformanceStage,
+} from '@pkgs/observability-root-shared-ts/metric-contract';
+import { withSpan } from '@pkgs/observability-root-shared-ts/span';
 import type {
   BlobChunkUpload,
   BlobTransport,
@@ -16,8 +20,7 @@ import {
   SYNC_PROTOCOL_VERSION,
 } from '@pkgs/sync-engine-shared-ts/v2';
 import type { MutationUploadRow } from './mutation-upload-queue';
-import { postQueryBatch } from './post-query-batch';
-import { validateWireQueryBatch } from './query-wire-validation';
+import { postQueriesVia } from './post-query-batch';
 import type { QueryRequest } from './subscription-runtime';
 import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
 import { SyncHttpRateLimitError } from './sync-http-rate-limit-error';
@@ -81,7 +84,6 @@ type WireFields = {
   readonly reason?: unknown;
   readonly message?: unknown;
   readonly maxBytes?: unknown;
-  readonly responses?: unknown;
   readonly state?: unknown;
   readonly received?: unknown;
   readonly exp?: unknown;
@@ -317,41 +319,85 @@ function isSameDeviceBearer(
   );
 }
 
-async function renewAfterRefusal(
-  send: AuthedSend,
-  previous: string | null,
-  refused: Response
-): Promise<Response> {
-  const { options, anonIdHeader, request, deps, deviceId } = send;
-  const refusal: unknown = await refused.json().catch(() => null);
+async function sendNetworkRequest(
+  args: AuthedSend & { readonly bearer: string | null }
+): Promise<unknown> {
+  const { options, anonIdHeader, request, bearer, deviceId } = args;
+  const response = await postJson({
+    options,
+    anonIdHeader,
+    request,
+    bearer,
+    deviceId,
+  });
+  await throwForFailure(response, request.path);
+  return response.json();
+}
+
+async function retryAuthedOnUnauthorized(args: {
+  readonly first: Response;
+  readonly send: AuthedSend;
+  readonly bearer: string | null;
+  readonly finishRetry: ReturnType<typeof beginSyncMeasurement> | undefined;
+}): Promise<unknown> {
+  const { first, send, bearer, finishRetry } = args;
+  const refusal: unknown = await first.json().catch(() => null);
   if (isUpgradeRequiredRefusal(refusal)) {
     throw new SyncApiAuthError('upgrade_required');
   }
   const renewed = await resolveBearerToken(
-    options.auth,
-    options.getFreshAuthToken,
-    deps,
+    send.options.auth,
+    send.options.getFreshAuthToken,
+    send.deps,
     { skipCache: true }
   );
-  return postJson({
-    options,
-    anonIdHeader,
-    request,
-    bearer: isSameDeviceBearer(previous, renewed, deviceId) ? null : renewed,
-    deviceId,
-  });
+  const retryBearer = isSameDeviceBearer(bearer, renewed, send.deviceId)
+    ? null
+    : renewed;
+  try {
+    return await sendNetworkRequest({
+      ...send,
+      bearer: retryBearer,
+    });
+  } catch (error) {
+    finishRetry?.(false);
+    throw error;
+  }
+}
+
+async function readAuthedResult(args: {
+  readonly response: Response;
+  readonly path: string;
+  readonly finish: ReturnType<typeof beginSyncMeasurement> | undefined;
+  readonly measured?:
+    | {
+        readonly stage: SyncPerformanceStage;
+        readonly success?: (result: unknown) => boolean;
+      }
+    | undefined;
+}): Promise<unknown> {
+  const { response, path, finish, measured } = args;
+  try {
+    await throwForFailure(response, path);
+    const result: unknown = await response.json();
+    finish?.(measured?.success?.(result) ?? true);
+    return result;
+  } catch (error) {
+    finish?.(false);
+    throw error;
+  }
 }
 
 async function sendAuthed(
   options: CreateSyncHttpClientOptions,
   anonIdHeader: string,
-  request: SyncRequest
+  request: SyncRequest,
+  measured?: {
+    readonly stage: SyncPerformanceStage;
+    readonly success?: (result: unknown) => boolean;
+  }
 ): Promise<unknown> {
-  const { path } = request;
-  const deps = {
-    now: options.now,
-    timers: options.timers,
-  };
+  const deps = { now: options.now, timers: options.timers };
   const deviceId = options.auth.getDeviceId();
   const bearer = await resolveBearerToken(
     options.auth,
@@ -359,19 +405,40 @@ async function sendAuthed(
     deps
   );
   const send: AuthedSend = { options, anonIdHeader, request, deps, deviceId };
-  const first = await postJson({
-    options,
-    anonIdHeader,
-    request,
-    bearer,
-    deviceId,
+  const finishFirst =
+    measured === undefined ? undefined : beginSyncMeasurement(measured.stage);
+  let first: Response;
+  try {
+    first = await postJson({
+      options,
+      anonIdHeader,
+      request,
+      bearer,
+      deviceId,
+    });
+  } catch (error) {
+    finishFirst?.(false);
+    throw error;
+  }
+  if (first.status === 401 && options.getFreshAuthToken !== undefined) {
+    finishFirst?.discard();
+    const finishRetry =
+      measured === undefined ? undefined : beginSyncMeasurement(measured.stage);
+    const result = await retryAuthedOnUnauthorized({
+      first,
+      send,
+      bearer,
+      finishRetry,
+    });
+    finishRetry?.(measured?.success?.(result) ?? true);
+    return result;
+  }
+  return readAuthedResult({
+    response: first,
+    path: request.path,
+    finish: finishFirst,
+    measured,
   });
-  const response =
-    first.status === 401 && options.getFreshAuthToken !== undefined
-      ? await renewAfterRefusal(send, bearer, first)
-      : first;
-  await throwForFailure(response, path);
-  return response.json();
 }
 
 export function createSyncHttpClient(
@@ -379,38 +446,43 @@ export function createSyncHttpClient(
 ): SyncHttpClient {
   const paths = options.paths ?? DEFAULT_PATHS;
   const anonIdHeader = options.anonIdHeader ?? DEFAULT_ANON_ID_HEADER;
-  const authed = (path: string, body: string) =>
-    sendAuthed(options, anonIdHeader, { method: 'POST', path, body });
   const blobBase = paths.blobs ?? DEFAULT_PATHS.blobs;
   const blobRequest = (request: SyncRequest) =>
     sendAuthed(options, anonIdHeader, request);
 
   return {
     postQueries: (requests) =>
-      observeSync('read', () => postQueriesVia(authed, paths.query, requests)),
+      withSpan('sync.work.read', () =>
+        postQueriesVia(
+          (path, body) =>
+            sendAuthed(
+              options,
+              anonIdHeader,
+              { method: 'POST', path, body },
+              { stage: 'read' }
+            ),
+          paths.query,
+          requests
+        )
+      ),
     postMutations: (mutations) =>
-      observeSync(
-        'write',
-        () => authed(paths.mutations, JSON.stringify({ mutations })),
-        undefined,
-        (result) => validMutationResponse(result, mutations)
+      withSpan('sync.work.write', () =>
+        sendAuthed(
+          options,
+          anonIdHeader,
+          {
+            method: 'POST',
+            path: paths.mutations,
+            body: JSON.stringify({ mutations }),
+          },
+          {
+            stage: 'write',
+            success: (result) => validMutationResponse(result, mutations),
+          }
+        )
       ),
     blobs: createBlobTransport(blobBase, blobRequest),
   };
-}
-
-async function postQueriesVia(
-  postAuthedJson: (path: string, body: string) => Promise<unknown>,
-  path: string,
-  requests: readonly QueryRequest[]
-): Promise<readonly QueryResponse[]> {
-  return postQueryBatch(async (chunk) => {
-    const body = await postAuthedJson(path, JSON.stringify({ queries: chunk }));
-    return validateWireQueryBatch(
-      isRecord(body) ? body.responses : undefined,
-      chunk.length
-    );
-  }, requests);
 }
 
 function isBlobUploadStatus(value: unknown): value is BlobUploadStatus {

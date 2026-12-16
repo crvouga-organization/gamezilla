@@ -9,6 +9,8 @@ purpose: >-
   or availability across all adapter failures and concurrent workloads.
 
 terms:
+  - term: author
+    definition: The person who wrote a note. The author lookup searches notes by that identifier.
   - term: database operator
     definition: The person responsible for configuring and supervising index maintenance.
   - term: database

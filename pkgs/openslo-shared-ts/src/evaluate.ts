@@ -79,8 +79,18 @@ export function evaluateObjective(input: EvaluateInput): Evaluation {
   }
   const counted =
     input.slo.budgetingMethod === 'Timeslices'
-      ? countSlices(inWindow, objective, bounds)
+      ? countSlices(inWindow, objective, bounds, input.slo)
       : countOccurrences(inWindow, goodWhen(input));
+  if ('missing' in counted && counted.missing) {
+    return {
+      ...notMet(
+        objective,
+        inWindow.length,
+        `incomplete evidence: ${counted.label} over ${span}`
+      ),
+      noEvidence: true,
+    };
+  }
   const observed = counted.good / counted.total;
   const met = observed + EPSILON >= objective.target;
   return {
@@ -181,11 +191,53 @@ function goodWhen(input: EvaluateInput): string {
     : `samples ${op} ${String(value)}`;
 }
 
+function missingCheckDays(
+  slo: Slo,
+  bounds: WindowBounds,
+  outcomes: readonly Outcome[]
+) {
+  const schedule = slo.labels['evidence-schedule'];
+  if (schedule !== undefined && schedule.length !== 1) {
+    throw new Error(`Invalid evidence schedule for ${slo.name}`);
+  }
+  if (schedule !== undefined && schedule[0] !== 'every-slice') {
+    const dailyMs = 86_400_000;
+    const days = (bounds.endMs - bounds.startMs) / dailyMs;
+    const required = schedule[0] === 'daily' ? days : 2;
+    if (
+      days !== 7 ||
+      (schedule[0] !== 'daily' && schedule[0] !== 'two-days-per-week')
+    ) {
+      throw new Error(`Invalid evidence schedule for ${slo.name}`);
+    }
+    const seen = new Set(
+      outcomes.map(({ atMs }) =>
+        Math.min(days - 1, Math.floor((atMs - bounds.startMs) / dailyMs))
+      )
+    );
+    if (seen.size < required) {
+      return {
+        good: 0,
+        total: required,
+        missing: true as const,
+        label: `${String(seen.size)}/${String(required)} required check days`,
+      };
+    }
+  }
+  return null;
+}
+
 function countSlices(
   outcomes: readonly Outcome[],
   objective: Objective,
-  bounds: WindowBounds
-): { readonly good: number; readonly total: number; readonly label: string } {
+  bounds: WindowBounds,
+  slo: Slo
+): {
+  readonly good: number;
+  readonly total: number;
+  readonly label: string;
+  readonly missing?: true;
+} {
   const sliceMs = parseDuration(objective.timeSliceWindow ?? '');
   const sliceTarget = objective.timeSliceTarget;
   if (sliceMs === null || sliceTarget === null) {
@@ -193,21 +245,32 @@ function countSlices(
       `openslo: Timeslices objective "${objective.displayName}" has no timeSliceWindow/timeSliceTarget`
     );
   }
+  const schedule = slo.labels['evidence-schedule'];
+  const periods = Math.max(
+    1,
+    Math.ceil((bounds.endMs - bounds.startMs) / sliceMs)
+  );
   const slices = new Map<number, { good: number; total: number }>();
   for (const outcome of outcomes) {
-    const index = Math.floor((outcome.atMs - bounds.startMs) / sliceMs);
+    const index = Math.min(
+      periods - 1,
+      Math.floor((outcome.atMs - bounds.startMs) / sliceMs)
+    );
     const slice = slices.get(index) ?? { good: 0, total: 0 };
     slice.total += 1;
     if (outcome.good) slice.good += 1;
     slices.set(index, slice);
   }
+  const gap = missingCheckDays(slo, bounds, outcomes);
+  if (gap) return gap;
+  const total = schedule?.[0] === 'every-slice' ? periods : slices.size;
   const good = [...slices.values()].filter(
     (slice) => slice.good / slice.total + EPSILON >= sliceTarget
   ).length;
   return {
     good,
-    total: slices.size,
-    label: `${String(good)}/${String(slices.size)} good ${objective.timeSliceWindow ?? ''} slices at ${formatRatio(sliceTarget)}, ${String(outcomes.length)} events`,
+    total,
+    label: `${String(good)}/${String(total)} good ${objective.timeSliceWindow ?? ''} slices at ${formatRatio(sliceTarget)}, ${String(outcomes.length)} events`,
   };
 }
 

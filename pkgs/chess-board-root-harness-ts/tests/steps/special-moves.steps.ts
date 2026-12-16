@@ -32,8 +32,18 @@ import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 const { Given, When, Then } = stepsFor<Run<BoardWorld>>();
 Given(
   'Alice has a chessboard ready for {word} {word} castling',
-  (w, side: Side, _direction: string) =>
-    w.apply(setupBoard, castlingConfig(side))
+  async (w, side: Side, direction: string) => {
+    expect(['kingside', 'queenside']).toContain(direction);
+    await w.apply(setupBoard, castlingConfig(side));
+    const rank = side === 'White' ? '1' : '8';
+    expect(await w.read(readPiece, `e${rank}`)).toEqual({
+      side,
+      piece: 'king',
+    });
+    expect(
+      await w.read(readPiece, `${direction === 'kingside' ? 'h' : 'a'}${rank}`)
+    ).toEqual({ side, piece: 'rook' });
+  }
 );
 Given('Alice has a silent chessboard ready for White kingside castling', (w) =>
   w.apply(setupBoard, { ...castlingConfig('White'), sound: false })
@@ -100,8 +110,13 @@ Then(
 );
 Then(
   'Alice is told {word} castled {word}',
-  async (w, _side: Side, direction: string) =>
-    expect(await w.read(readAnnouncement)).toBe(`King castles ${direction}`)
+  async (w, side: Side, direction: string) => {
+    const rank = side === 'White' ? '1' : '8';
+    expect(
+      await w.read(readPiece, `${direction === 'kingside' ? 'g' : 'c'}${rank}`)
+    ).toEqual({ side, piece: 'king' });
+    expect(await w.read(readAnnouncement)).toBe(`King castles ${direction}`);
+  }
 );
 Then('Alice cannot castle kingside across check', async (w) => {
   expect((await w.read(readInteraction)).lastMove).toBeNull();

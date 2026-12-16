@@ -5,6 +5,7 @@ import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 export type OpenSqlClient = (args?: {
   readonly userId?: string;
   readonly databaseName?: string;
+  readonly connections?: number;
 }) => Promise<SqlClient>;
 
 export type EnvTime = {

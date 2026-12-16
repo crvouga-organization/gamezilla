@@ -5,7 +5,7 @@ import { useCompanionBusy } from '@pkgs/ui-semantic-client-ts/semantic-identity'
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 import { usePuzzleFeedConfig } from './use-puzzle-feed-config';
 
-const MAX_VOICE_WAIT_MS = 5000;
+const MAX_HANDOFF_MS = 5000;
 
 type AdvanceOptions = {
   status: Accessor<SolveStatus>;
@@ -43,14 +43,15 @@ export function useAdvanceTimer(
         now.delay === null
       )
         return;
+      const remaining = Math.max(0, MAX_HANDOFF_MS - now.delay);
       let handle = timers.setTimeout(() => {
-        if (now.delay === 0 || !busy()) return args.onNext();
+        if (now.delay === 0 || remaining === 0 || !busy()) return args.onNext();
         setWaiting(true);
         handle = timers.setTimeout(() => {
           if (!waiting()) return;
           setWaiting(false);
           args.onNext();
-        }, MAX_VOICE_WAIT_MS);
+        }, remaining);
       }, now.delay);
       return () => {
         timers.clearTimeout(handle);

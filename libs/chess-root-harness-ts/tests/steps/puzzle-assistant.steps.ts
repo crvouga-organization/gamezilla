@@ -19,6 +19,7 @@ import type { HarnessWorld } from '@libs/harness-ts/spec-world';
 import { remember } from '@libs/harness-ts/spec-world';
 import { ASSISTANT_PUZZLES } from './assistant-fixtures';
 import {
+  activePuzzle,
   enterNamedPuzzle,
   isNamedPuzzle,
   isText,
@@ -102,7 +103,15 @@ function kind(expected: string) {
       maxMs: SETTLE_MS,
       pred: (value) => value?.kind === expected,
     });
-    expect((await shown(w, actor)).kind).toBe(expected);
+    const message = await shown(w, actor);
+    expect(message.kind).toBe(expected);
+    if (expected === 'ready') {
+      expect(message.puzzleId).toBe(await activePuzzle(w, actor));
+      expect(message.purpose).toBe('ready');
+      expect(message.text).toMatch(
+        /strongest move|checks and captures|good is hiding|pieces? is in trouble|look for the move|watch their move first/i
+      );
+    }
   };
 }
 Then(

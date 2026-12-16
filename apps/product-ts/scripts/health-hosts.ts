@@ -129,7 +129,6 @@ export const HOST_LIMITS: readonly HostLimit[] = [
 ];
 
 export const BROWSER_FREE_FEATURES: readonly string[] = [
-  'specs/auth/sign-in.feature',
   'specs/billing/payments.feature',
   'specs/feedback/receiving-bug-reports.feature',
   'specs/friends/friends-health.feature',
@@ -139,12 +138,9 @@ export const BROWSER_FREE_FEATURES: readonly string[] = [
   'specs/runtime/connected-services.feature',
   'specs/runtime/data-copies.feature',
   'specs/runtime/declared-environment.feature',
-  'specs/runtime/reaching-the-app.feature',
   'specs/runtime/request-records.feature',
   'specs/runtime/serving-people.feature',
   'specs/runtime/stored-files.feature',
-  'specs/spaces/live-updates.feature',
-  'specs/spaces/spaces.feature',
   'specs/synthetic-population/synthetic-population-health.feature',
 ];
 

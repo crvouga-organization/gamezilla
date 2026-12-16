@@ -10,8 +10,8 @@ function passing(w: HarnessWorld, seconds: number) {
   return w.s.apply(passMultiplayerTime, seconds * SECOND_MS);
 }
 
-When('{int} seconds pass in multiplayer chess', passing);
-
 Then('the multiplayer game is still unfinished', async (w) => {
   expect((await bothBoards(w)).outcome).toBe('ongoing');
 });
+
+When('one second passes in multiplayer chess', (w) => passing(w, 1));

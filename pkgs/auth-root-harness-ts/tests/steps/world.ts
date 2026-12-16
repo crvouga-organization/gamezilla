@@ -36,6 +36,7 @@ export type SignInWorld = {
   readonly devices: Map<string, string>;
   readonly accounts: Map<string, string>;
   readonly moved: Map<string, string>;
+  readonly tried: Map<string, OauthProviderId>;
   readonly asked: string[];
   readonly links: Map<string, number>;
 };
@@ -138,6 +139,7 @@ export function useSignInWorld(): void {
       devices: new Map(),
       accounts: new Map(),
       moved: new Map(),
+      tried: new Map(),
       asked: [],
       links: new Map(),
     }),

@@ -86,11 +86,11 @@
   [data-waits-in-order]
   > :is(div, section):has([data-component="LoadingState"])
   ~ :is(div, section, article, aside, nav) {
-  display: none;
+  visibility: hidden;
 }
 @container (max-width: 55.99rem) {
   .profileSections:has([data-component="LoadingState"]) ~ .profileRail {
-    display: none;
+    visibility: hidden;
   }
 }
 @container (max-width: 39.99rem) {

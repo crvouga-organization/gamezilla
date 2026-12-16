@@ -6,5 +6,4 @@ bindObjectives({
     spec: 'using-the-tabs',
     slis: ['first-opening-checks-passing', 'reopening-checks-passing'],
   }),
-  whenNoEvidence: 'fail',
 });

@@ -347,8 +347,38 @@ function solve(definition: string): PuzzleSolution {
   };
 }
 
+function relayHint(puzzle: WordTilesPuzzle, state: string): string | null {
+  const relay = replayRelay(puzzle, state);
+  if (!relay.valid || relay.value.finished) return null;
+  const lexicon = loadedLexicon(puzzle.lexicon);
+  if (lexicon === null) return null;
+  const rack = relay.value.racks[relay.value.moves.length];
+  if (rack === undefined) return null;
+  const ids = rackTileIds(rack);
+  const search = generateMoves({
+    board: relay.value.board,
+    rack: ids,
+    trie: lexicon.trie,
+    budget: 200_000,
+  });
+  const sorted = [...search.moves].sort((a, b) => b.score - a.score);
+  const finalStep = relay.value.moves.length === relay.value.racks.length - 1;
+  const needed = puzzle.target - relay.value.total;
+  const best = finalStep
+    ? sorted.find((move) => move.score >= needed)
+    : sorted[0];
+  if (best === undefined) return null;
+  return `play:${best.tiles
+    .map((t) => `${cellName(t.cell)}=${ids.indexOf(t.tile)}${t.assigned ?? ''}`)
+    .join('.')}`;
+}
+
 function hint(definition: string, state: string): string | null {
-  if (decodeState(state) === null || complete(definition, state)) return null;
+  const decoded = decodePuzzle(definition);
+  if (!decoded.valid || complete(definition, state)) return null;
+  if (decoded.value.nextRacks !== undefined)
+    return relayHint(decoded.value, state);
+  if (decodeState(state) === null) return null;
   const found = solve(definition);
   return found.status === 'solved'
     ? (decodeState(found.state)?.played ?? null)

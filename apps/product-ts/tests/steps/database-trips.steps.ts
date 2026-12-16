@@ -24,7 +24,7 @@ function newProbe() {
 }
 
 Then(
-  'the app brings up what people saved without keeping them waiting',
+  'all three checks can read the store of saved records and at least one reaches it within 60 milliseconds',
   async (w) => {
     const probes = Array.from({ length: PROBES }, newProbe);
     for (const probe of probes)

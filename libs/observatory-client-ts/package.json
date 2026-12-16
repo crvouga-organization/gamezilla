@@ -4,6 +4,7 @@
   "private": true,
   "exports": {
     "./admin-dashboard-screen-view": "./src/admin-dashboard-screen-view.tsx",
+    "./live-session-reporter": "./src/live-session-reporter.tsx",
     "./*": [
       "./src/*.ts",
       "./src/*.tsx",

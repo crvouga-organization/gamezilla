@@ -33,6 +33,7 @@ metadata:
   name: bug-reports-reach-the-team
   displayName: Bug reports reach the team
   labels:
+    evidence-schedule: daily
     tier: "1"
 spec:
   description: >-

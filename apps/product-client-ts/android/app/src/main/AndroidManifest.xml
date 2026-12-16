@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
+        android:name=".ProductApplication"
         android:enableOnBackInvokedCallback="true"
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
@@ -31,6 +32,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="${webHost}" android:path="/sso-callback" />
                 <data android:pathPrefix="/chess/puzzle/" />
+                <data android:pathPrefix="/profile/user/" />
             </intent-filter>
         </activity>
 

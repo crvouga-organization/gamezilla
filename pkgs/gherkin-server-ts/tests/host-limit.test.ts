@@ -38,9 +38,16 @@ runFeature(
   {
     packageName: '@pkgs/gherkin',
     featureUri: 'specs/gherkin/host-limit.feature',
+  },
+  (name, run) => {
+    test(name, async () => {
+      await expect(run()).rejects.toThrow(
+        'host limit: this host cannot do that'
+      );
+    });
   }
 );
 
-test('the scenario stopped at the host limit and passed', () => {
+test('the scenario stopped at the host limit before the outcome', () => {
   expect(seen).toEqual(['start', 'limit']);
 });

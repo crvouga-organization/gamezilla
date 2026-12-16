@@ -1,0 +1,500 @@
+path	classification	units	items	verdict	findings
+specs/auth/at-google-and-apple.feature	Lower-level functional specification	1	11	UNVERIFIED	
+specs/auth/matching-accounts.feature	Lower-level functional specification	1	8	FAIL	B05
+specs/auth/provider-trouble.feature	Lower-level functional specification	1	5	FAIL	X01
+specs/auth/sign-in-ends.feature	Lower-level functional specification	1	4	UNVERIFIED	
+specs/auth/sign-in-link.feature	Lower-level functional specification	1	10	FAIL	B05 X01
+specs/auth/sign-in-methods.feature	Lower-level functional specification	1	8	UNVERIFIED	
+specs/auth/sign-in.feature	Story-based behavioral specification	1	6	FAIL	B01 X12
+specs/auth/signing-in.openslo.yaml	Lower-level functional specification	1	1	FAIL	Q01 Q05
+specs/auth/stolen-sign-ins.feature	Lower-level functional specification	1	4	UNVERIFIED	
+specs/auth/ubiquitous-language.yml	Supporting test infrastructure	0	34	FAIL	U03
+specs/battleship/battleship-accessibility.feature	Story-based behavioral specification	1	8	FAIL	X01
+specs/battleship/battleship-bots.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/battleship/battleship-fleet-placement.feature	Story-based behavioral specification	1	18	FAIL	X01
+specs/battleship/battleship-health.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/battleship/battleship-hidden-fleets.feature	Story-based behavioral specification	1	5	FAIL	X01
+specs/battleship/battleship-shots.feature	Story-based behavioral specification	1	12	FAIL	X01 X14
+specs/battleship/battleship-sinking.feature	Story-based behavioral specification	1	9	FAIL	X01
+specs/battleship/battleship-start.feature	Story-based behavioral specification	1	4	FAIL	X01
+specs/battleship/ubiquitous-language.yml	Supporting test infrastructure	0	31	UNVERIFIED	
+specs/billing/access.dmn	Lower-level functional specification	1	108	FAIL	D01
+specs/billing/billing-access-per-person.feature	Story-based behavioral specification	1	2	FAIL	X01
+specs/billing/billing-offline-grace.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/billing/billing-plans-details.feature	Story-based behavioral specification	1	10	UNVERIFIED	
+specs/billing/billing-plans.feature	Story-based behavioral specification	1	10	FAIL	X01
+specs/billing/billing-portal.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/billing/cancellation-feedback.feature	Story-based behavioral specification	1	13	FAIL	X01
+specs/billing/deleted-account-payments.feature	Story-based behavioral specification	1	6	UNVERIFIED	
+specs/billing/expired-card.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/billing/free-trial.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/billing/grace-ends.feature	Story-based behavioral specification	1	7	FAIL	B05
+specs/billing/membership-cancellation.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/billing/membership-interval-switch.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/billing/membership-recovery.openslo.yaml	Lower-level functional specification	4	4	FAIL	Q01 Q05
+specs/billing/membership-renewal.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/billing/open-provider-pages.feature	Story-based behavioral specification	1	2	FAIL	X18
+specs/billing/payment-failures.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/billing/payment-provider-switch.feature	Story-based behavioral specification	1	7	UNVERIFIED	
+specs/billing/payments.feature	Story-based behavioral specification	1	2	FAIL	B01 X11
+specs/billing/payments.openslo.yaml	Lower-level functional specification	3	3	FAIL	Q01 Q05
+specs/billing/plus-credit.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/billing/refunds.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/billing/subscribe.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/billing/ubiquitous-language.yml	Supporting test infrastructure	0	47	FAIL	U03
+specs/billing/unreachable-payment-provider.feature	Story-based behavioral specification	1	4	FAIL	B05
+specs/chess-board/board-accessibility.feature	Lower-level functional specification	1	31	FAIL	X01
+specs/chess-board/board-annotations.feature	Lower-level functional specification	1	27	UNVERIFIED	
+specs/chess-board/board-authority.feature	Lower-level functional specification	1	24	FAIL	X01
+specs/chess-board/board-black-promotion.feature	Lower-level functional specification	1	25	UNVERIFIED	
+specs/chess-board/board-feedback.feature	Lower-level functional specification	1	8	UNVERIFIED	
+specs/chess-board/board-independence.feature	Lower-level functional specification	1	14	UNVERIFIED	
+specs/chess-board/board-interaction.feature	Lower-level functional specification	1	39	FAIL	X01
+specs/chess-board/board-motion.feature	Lower-level functional specification	1	17	UNVERIFIED	
+specs/chess-board/board-opening.feature	Lower-level functional specification	1	7	UNVERIFIED	
+specs/chess-board/board-options.feature	Lower-level functional specification	1	38	FAIL	X01
+specs/chess-board/board-premoves.feature	Lower-level functional specification	1	21	UNVERIFIED	
+specs/chess-board/board-promotion.feature	Lower-level functional specification	1	6	UNVERIFIED	
+specs/chess-board/board-sound.feature	Lower-level functional specification	1	8	UNVERIFIED	
+specs/chess-board/board-special-moves.feature	Lower-level functional specification	1	25	FAIL	X01
+specs/chess-board/ubiquitous-language.yml	Supporting test infrastructure	0	70	UNVERIFIED	
+specs/chess/assistant-observation.dmn	Lower-level functional specification	1	96	UNVERIFIED	
+specs/chess/game-session-board.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/chess/game-session-chess-rules.feature	Story-based behavioral specification	1	5	UNVERIFIED	
+specs/chess/game-session-material.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/chess/game-session-play.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/chess/game-session-position-draws.feature	Story-based behavioral specification	1	8	UNVERIFIED	
+specs/chess/lichess-file.feature	Story-based behavioral specification	1	2	FAIL	B04
+specs/chess/multiplayer-accessibility.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/chess/multiplayer-clock.feature	Story-based behavioral specification	1	1	FAIL	U02
+specs/chess/multiplayer-flip-board.feature	Story-based behavioral specification	1	9	FAIL	X01
+specs/chess/multiplayer-game-record.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/chess/play-multiplayer-chess.feature	Story-based behavioral specification	1	6	UNVERIFIED	
+specs/chess/puzzle-accessibility.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/chess/puzzle-assistant-accessibility.feature	Story-based behavioral specification	1	5	FAIL	U01
+specs/chess/puzzle-assistant-context.feature	Story-based behavioral specification	1	11	FAIL	X16
+specs/chess/puzzle-assistant.feature	Story-based behavioral specification	1	11	UNVERIFIED	
+specs/chess/puzzle-controls.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/chess/puzzle-feed.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/chess/puzzle-objective.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/chess/puzzle-refusals.feature	Story-based behavioral specification	1	5	UNVERIFIED	
+specs/chess/puzzle-review.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/chess/puzzle-sound.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/chess/solve-chess-rules.feature	Story-based behavioral specification	1	13	UNVERIFIED	
+specs/chess/solve-flow.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/chess/solve-move-rules.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/chess/solve-show-solution.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/chess/ubiquitous-language.yml	Supporting test infrastructure	0	159	FAIL	U03 U04
+specs/conformance.yaml	Supporting test infrastructure	0	157	FAIL	D01 D02 Q01 Q02 U03 X02 X05
+specs/connect-four/connect-four-accessibility.feature	Story-based behavioral specification	1	3	FAIL	X01
+specs/connect-four/connect-four-bots.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/connect-four/connect-four-health.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/connect-four/play-connect-four.feature	Story-based behavioral specification	1	7	FAIL	X01
+specs/connect-four/ubiquitous-language.yml	Supporting test infrastructure	0	18	UNVERIFIED	
+specs/db-indexes/budgets.feature	Lower-level functional specification	1	4	FAIL	B02
+specs/db-indexes/execution.feature	Lower-level functional specification	1	10	FAIL	B02
+specs/db-indexes/ownership.feature	Lower-level functional specification	1	7	FAIL	B02
+specs/db-indexes/persisted-interruption.feature	Lower-level functional specification	1	10	FAIL	B02
+specs/db-indexes/planning.feature	Lower-level functional specification	1	16	FAIL	B02
+specs/db-indexes/retirement.feature	Lower-level functional specification	1	10	FAIL	B02
+specs/db-indexes/ubiquitous-language.yml	Supporting test infrastructure	0	21	UNVERIFIED	
+specs/developer-tools/checkpoints.feature	Story-based behavioral specification	1	13	UNVERIFIED	
+specs/developer-tools/data-notebook.feature	Story-based behavioral specification	1	14	FAIL	X01
+specs/developer-tools/release-check.feature	Story-based behavioral specification	1	10	UNVERIFIED	
+specs/developer-tools/test-world-views.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/developer-tools/ubiquitous-language.yml	Supporting test infrastructure	0	22	UNVERIFIED	
+specs/feedback/attachments.feature	Story-based behavioral specification	1	17	UNVERIFIED	
+specs/feedback/bug-report-accessibility.feature	Story-based behavioral specification	1	11	UNVERIFIED	
+specs/feedback/debug-info.feature	Story-based behavioral specification	1	11	FAIL	B05
+specs/feedback/delivery.feature	Story-based behavioral specification	1	12	UNVERIFIED	
+specs/feedback/opening-a-bug-report.feature	Story-based behavioral specification	1	11	UNVERIFIED	
+specs/feedback/receiving-bug-reports.feature	Story-based behavioral specification	1	1	FAIL	X11
+specs/feedback/receiving-bug-reports.openslo.yaml	Lower-level functional specification	1	1	FAIL	Q01 Q05
+specs/feedback/reporting-a-bug-about-one-thing.feature	Story-based behavioral specification	1	7	UNVERIFIED	
+specs/feedback/reporting-a-bug.feature	Story-based behavioral specification	1	15	UNVERIFIED	
+specs/feedback/screenshots.feature	Story-based behavioral specification	1	11	UNVERIFIED	
+specs/feedback/sending-bug-reports.openslo.yaml	Lower-level functional specification	3	3	FAIL	Q01
+specs/feedback/ubiquitous-language.yml	Supporting test infrastructure	0	29	UNVERIFIED	
+specs/friends/deleted-account-friendships.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/friends/friend-block.feature	Story-based behavioral specification	1	10	UNVERIFIED	
+specs/friends/friend-live-sounds.feature	Story-based behavioral specification	1	4	FAIL	X01
+specs/friends/friend-profile.feature	Story-based behavioral specification	1	6	UNVERIFIED	
+specs/friends/friend-remove.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/friends/friend-request-accept.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/friends/friend-request-decline-cancel.feature	Story-based behavioral specification	1	5	UNVERIFIED	
+specs/friends/friend-request-inbox.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/friends/friend-request-reach.dmn	Lower-level functional specification	1	72	UNVERIFIED	
+specs/friends/friend-request-roles.dmn	Lower-level functional specification	1	18	UNVERIFIED	
+specs/friends/friends-gates.feature	Story-based behavioral specification	1	5	UNVERIFIED	
+specs/friends/friends-live-space.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/friends/friends-profile-changes.feature	Story-based behavioral specification	1	5	FAIL	X01
+specs/friends/inbox-items.feature	Story-based behavioral specification	1	10	UNVERIFIED	
+specs/friends/offline-friend-request.feature	Story-based behavioral specification	1	6	UNVERIFIED	
+specs/friends/people-search.feature	Story-based behavioral specification	1	5	UNVERIFIED	
+specs/friends/relationships-after-time-away.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/friends/social-needs-connection.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/friends/ubiquitous-language.yml	Supporting test infrastructure	0	45	FAIL	U03
+specs/games/daily-matched-game-limit.dmn	Lower-level functional specification	1	54	UNVERIFIED	
+specs/games/daily-matched-game-limit.feature	Story-based behavioral specification	1	11	UNVERIFIED	
+specs/games/daily-puzzle-limit.dmn	Lower-level functional specification	1	54	UNVERIFIED	
+specs/games/deleted-account-progress.feature	Story-based behavioral specification	1	5	FAIL	X01
+specs/games/finding-an-opponent-after-a-game-session.feature	Story-based behavioral specification	1	2	FAIL	X01
+specs/games/finding-an-opponent-clock-choices.feature	Story-based behavioral specification	1	12	FAIL	X01
+specs/games/finding-an-opponent-devices.feature	Story-based behavioral specification	1	6	UNVERIFIED	
+specs/games/finding-an-opponent-without-a-clock.feature	Story-based behavioral specification	1	6	UNVERIFIED	
+specs/games/finding-an-opponent.feature	Story-based behavioral specification	1	15	UNVERIFIED	
+specs/games/four-seat-matchmaking.feature	Story-based behavioral specification	1	6	UNVERIFIED	
+specs/games/game-choices.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/games/game-history.feature	Story-based behavioral specification	1	6	FAIL	X01
+specs/games/game-session-access.dmn	Lower-level functional specification	1	90	UNVERIFIED	
+specs/games/game-session-access.feature	Story-based behavioral specification	1	7	FAIL	X01
+specs/games/game-session-accessibility.feature	Story-based behavioral specification	1	4	FAIL	X01
+specs/games/game-session-away.feature	Story-based behavioral specification	1	6	FAIL	X01
+specs/games/game-session-blocking.feature	Story-based behavioral specification	1	6	FAIL	X01
+specs/games/game-session-cannot-win.feature	Story-based behavioral specification	1	6	FAIL	X01
+specs/games/game-session-clock.feature	Story-based behavioral specification	1	11	FAIL	X01
+specs/games/game-session-completion.feature	Story-based behavioral specification	1	14	FAIL	X01
+specs/games/game-session-connection.feature	Story-based behavioral specification	1	7	FAIL	X01
+specs/games/game-session-creation.feature	Story-based behavioral specification	1	6	FAIL	X01
+specs/games/game-session-delivery.openslo.yaml	Lower-level functional specification	1	1	UNVERIFIED	
+specs/games/game-session-devices.feature	Story-based behavioral specification	1	5	FAIL	X01
+specs/games/game-session-draw-offers.feature	Story-based behavioral specification	1	10	FAIL	X01
+specs/games/game-session-identity.feature	Story-based behavioral specification	1	3	FAIL	X01
+specs/games/game-session-interruption.feature	Story-based behavioral specification	1	3	FAIL	X01
+specs/games/game-session-invitations.feature	Story-based behavioral specification	1	13	FAIL	X01
+specs/games/game-session-offline.feature	Story-based behavioral specification	1	13	FAIL	U01
+specs/games/game-session-open-places.feature	Story-based behavioral specification	1	10	FAIL	X01
+specs/games/game-session-privacy.feature	Story-based behavioral specification	1	7	FAIL	X01
+specs/games/game-session-private-setup.feature	Story-based behavioral specification	1	18	FAIL	X01
+specs/games/game-session-readiness.feature	Story-based behavioral specification	1	14	FAIL	X01
+specs/games/game-session-rematch.feature	Story-based behavioral specification	1	4	FAIL	X01
+specs/games/game-session-sides.feature	Story-based behavioral specification	1	15	FAIL	X01
+specs/games/game-sessions.feature	Story-based behavioral specification	1	9	FAIL	X01
+specs/games/game-sound.feature	Story-based behavioral specification	1	8	FAIL	X01
+specs/games/game-turns.feature	Story-based behavioral specification	1	12	FAIL	X01
+specs/games/live-play.openslo.yaml	Lower-level functional specification	3	3	FAIL	Q01
+specs/games/matched-game-abort.feature	Story-based behavioral specification	1	15	UNVERIFIED	
+specs/games/matched-game-accessibility.feature	Story-based behavioral specification	1	12	UNVERIFIED	
+specs/games/matched-game-blocking.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/games/matched-game-cannot-win.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/games/matched-game-clock.feature	Story-based behavioral specification	1	8	UNVERIFIED	
+specs/games/matched-game-daily-clock.feature	Story-based behavioral specification	1	11	UNVERIFIED	
+specs/games/matched-game-daily.feature	Story-based behavioral specification	1	13	FAIL	X01
+specs/games/matched-game-draw-offers.feature	Story-based behavioral specification	1	12	FAIL	X01
+specs/games/matched-game-interruption.feature	Story-based behavioral specification	1	16	UNVERIFIED	
+specs/games/matched-game-low-on-time.feature	Story-based behavioral specification	1	24	UNVERIFIED	
+specs/games/matched-game-offline.feature	Story-based behavioral specification	1	12	UNVERIFIED	
+specs/games/matched-game-over.feature	Story-based behavioral specification	1	9	UNVERIFIED	
+specs/games/matched-game-ownership.feature	Story-based behavioral specification	1	9	UNVERIFIED	
+specs/games/matched-game-private-setup.feature	Story-based behavioral specification	1	21	FAIL	X01
+specs/games/matched-game-profile.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/games/matched-game-ratings.feature	Story-based behavioral specification	1	10	FAIL	X01
+specs/games/matched-game-ready.openslo.yaml	Lower-level functional specification	1	1	UNVERIFIED	
+specs/games/matched-game-record.feature	Story-based behavioral specification	1	17	FAIL	X01
+specs/games/matched-game-recovery.feature	Story-based behavioral specification	1	6	UNVERIFIED	
+specs/games/matched-game-rematch.feature	Story-based behavioral specification	1	16	FAIL	X01
+specs/games/matched-game-result-notices.feature	Story-based behavioral specification	1	22	FAIL	X01
+specs/games/matched-game-results.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/games/matched-game-review.feature	Story-based behavioral specification	1	11	FAIL	X01
+specs/games/matched-game-rules-draw.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/games/matched-game-sides.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/games/matched-game-turn-notices.feature	Story-based behavioral specification	1	18	FAIL	X01
+specs/games/matched-game-turn-reminders.feature	Story-based behavioral specification	1	14	FAIL	X01
+specs/games/matched-game-turns.feature	Story-based behavioral specification	1	10	FAIL	X01
+specs/games/matched-game-watch-access.dmn	Lower-level functional specification	1	9	UNVERIFIED	
+specs/games/matched-game-watchers.feature	Story-based behavioral specification	1	21	FAIL	X01
+specs/games/matched-game-without-turns.feature	Story-based behavioral specification	1	36	FAIL	X01
+specs/games/multi-seat-games.feature	Story-based behavioral specification	1	8	UNVERIFIED	
+specs/games/multi-seat-recovery.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/games/multi-seat-stand-ins.feature	Story-based behavioral specification	1	12	FAIL	X01
+specs/games/puzzle-accessibility.feature	Story-based behavioral specification	1	8	UNVERIFIED	
+specs/games/puzzle-adding-game-choice.feature	Story-based behavioral specification	1	5	UNVERIFIED	
+specs/games/puzzle-adding.feature	Story-based behavioral specification	1	11	UNVERIFIED	
+specs/games/puzzle-attempt-resume.feature	Story-based behavioral specification	1	13	FAIL	X20 X21
+specs/games/puzzle-controls.feature	Story-based behavioral specification	1	13	UNVERIFIED	
+specs/games/puzzle-custom-play.feature	Story-based behavioral specification	1	1	FAIL	X01
+specs/games/puzzle-exhaust.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/games/puzzle-feed-gates.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/games/puzzle-feed-sticks.feature	Story-based behavioral specification	1	7	UNVERIFIED	
+specs/games/puzzle-feed.feature	Story-based behavioral specification	1	22	FAIL	X21
+specs/games/puzzle-file-checking.feature	Story-based behavioral specification	1	13	FAIL	X01
+specs/games/puzzle-file-leaving.feature	Story-based behavioral specification	1	6	UNVERIFIED	
+specs/games/puzzle-file-reuse.feature	Story-based behavioral specification	1	5	UNVERIFIED	
+specs/games/puzzle-file-saving.feature	Story-based behavioral specification	1	17	UNVERIFIED	
+specs/games/puzzle-guest-carryover.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/games/puzzle-guest-play.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/games/puzzle-interruption-recovery.feature	Story-based behavioral specification	1	5	UNVERIFIED	
+specs/games/puzzle-late-watcher.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/games/puzzle-limit-upgrade.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/games/puzzle-limits-by-kind.feature	Story-based behavioral specification	1	5	UNVERIFIED	
+specs/games/puzzle-link.feature	Story-based behavioral specification	1	10	UNVERIFIED	
+specs/games/puzzle-load-controls.feature	Story-based behavioral specification	1	24	FAIL	X01
+specs/games/puzzle-load-progress.feature	Story-based behavioral specification	1	5	UNVERIFIED	
+specs/games/puzzle-load-updates.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/games/puzzle-loading-return.feature	Story-based behavioral specification	1	8	UNVERIFIED	
+specs/games/puzzle-management-access.dmn	Lower-level functional specification	1	4	UNVERIFIED	
+specs/games/puzzle-matched-play.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/games/puzzle-objective.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/games/puzzle-offline-days.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/games/puzzle-offline.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/games/puzzle-opponent.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/games/puzzle-outcome-sync.feature	Story-based behavioral specification	1	16	UNVERIFIED	
+specs/games/puzzle-play.feature	Story-based behavioral specification	1	14	UNVERIFIED	
+specs/games/puzzle-quota.feature	Story-based behavioral specification	1	11	UNVERIFIED	
+specs/games/puzzle-rating.feature	Story-based behavioral specification	1	14	FAIL	U04 X17
+specs/games/puzzle-ready.openslo.yaml	Lower-level functional specification	1	1	UNVERIFIED	
+specs/games/puzzle-refusals.feature	Story-based behavioral specification	1	27	FAIL	X01
+specs/games/puzzle-review.feature	Story-based behavioral specification	1	15	UNVERIFIED	
+specs/games/puzzle-selection.feature	Story-based behavioral specification	1	12	UNVERIFIED	
+specs/games/puzzle-skip-clock.feature	Story-based behavioral specification	1	6	UNVERIFIED	
+specs/games/puzzle-sound.feature	Story-based behavioral specification	1	11	UNVERIFIED	
+specs/games/puzzle-spectator.feature	Story-based behavioral specification	1	12	UNVERIFIED	
+specs/games/puzzle-stats-summary.feature	Story-based behavioral specification	1	5	UNVERIFIED	
+specs/games/puzzle-stats.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/games/secret-choices.feature	Story-based behavioral specification	1	15	UNVERIFIED	
+specs/games/shared-victories.feature	Story-based behavioral specification	1	5	UNVERIFIED	
+specs/games/solve-flow.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/games/solve-move-rules.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/games/solve-show-solution.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/games/space-follows-the-host.feature	Story-based behavioral specification	1	13	UNVERIFIED	
+specs/games/ubiquitous-language.yml	Supporting test infrastructure	0	198	FAIL	U04
+specs/games/unfinished-game-limit.dmn	Lower-level functional specification	1	18	UNVERIFIED	
+specs/games/unfinished-game-return.feature	Story-based behavioral specification	1	24	FAIL	X01
+specs/hearts/hearts-accessibility.feature	Story-based behavioral specification	1	6	UNVERIFIED	
+specs/hearts/hearts-away.feature	Story-based behavioral specification	1	4	FAIL	X01
+specs/hearts/hearts-breaking.feature	Story-based behavioral specification	1	7	FAIL	X01
+specs/hearts/hearts-game-sessions.feature	Story-based behavioral specification	1	6	UNVERIFIED	
+specs/hearts/hearts-hands.feature	Story-based behavioral specification	1	6	FAIL	X01
+specs/hearts/hearts-passing.feature	Story-based behavioral specification	1	12	FAIL	X01
+specs/hearts/hearts-scoring.feature	Story-based behavioral specification	1	9	UNVERIFIED	
+specs/hearts/hearts-tricks.feature	Story-based behavioral specification	1	8	FAIL	X01
+specs/hearts/ubiquitous-language.yml	Supporting test infrastructure	0	41	UNVERIFIED	
+specs/journeys.yaml	Lower-level functional specification	47	571	FAIL	M01 M02 M03
+specs/journeys/back-from-quoridor.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/journeys/battleship-game.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/journeys/chess-puzzle-history.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/journeys/connect-four-game.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/journeys/critical-journeys.feature	Story-based behavioral specification	1	9	FAIL	X02
+specs/journeys/every-screen-opening.feature	Story-based behavioral specification	1	1	FAIL	X04
+specs/journeys/first-opening.feature	Story-based behavioral specification	1	1	FAIL	X04
+specs/journeys/game-journeys.openslo.yaml	Lower-level functional specification	1	1	FAIL	Q01 Q05
+specs/journeys/game-session.feature	Story-based behavioral specification	1	4	FAIL	U02 X01
+specs/journeys/hearts-first-trick.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/journeys/hearts-start.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/journeys/join-and-offline.feature	Story-based behavioral specification	1	3	FAIL	B03
+specs/journeys/light-cycles-start.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/journeys/multiplayer-game.feature	Story-based behavioral specification	1	3	FAIL	X01
+specs/journeys/numberlink-packs.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/journeys/pong-game.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/journeys/quoridor-game.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/journeys/recover-game-session.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/journeys/reopening.feature	Story-based behavioral specification	1	1	FAIL	X04
+specs/journeys/return-to-quoridor.feature	Story-based behavioral specification	1	2	FAIL	X18
+specs/journeys/sokoban-packs.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/journeys/ubiquitous-language.yml	Supporting test infrastructure	0	65	FAIL	U03
+specs/journeys/using-the-tabs.openslo.yaml	Lower-level functional specification	2	2	UNVERIFIED	
+specs/journeys/word-tiles-start.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/light-cycles/light-cycles-bots-and-modes.feature	Story-based behavioral specification	1	19	FAIL	X01
+specs/light-cycles/light-cycles-connection.feature	Story-based behavioral specification	1	16	FAIL	X01
+specs/light-cycles/light-cycles-crashes.feature	Story-based behavioral specification	1	15	UNVERIFIED	
+specs/light-cycles/light-cycles-riders.feature	Story-based behavioral specification	1	24	FAIL	X01
+specs/light-cycles/light-cycles-riding.feature	Story-based behavioral specification	1	13	FAIL	X01
+specs/light-cycles/light-cycles-rounds.feature	Story-based behavioral specification	1	6	FAIL	B05 X01
+specs/light-cycles/light-cycles-smooth-riding.openslo.yaml	Lower-level functional specification	1	1	FAIL	Q04
+specs/light-cycles/light-cycles-victory.feature	Story-based behavioral specification	1	15	FAIL	X01
+specs/light-cycles/ubiquitous-language.yml	Supporting test infrastructure	0	61	UNVERIFIED	
+specs/matchmaking/availability-and-details.feature	Lower-level functional specification	1	10	FAIL	X01
+specs/matchmaking/being-matched.feature	Lower-level functional specification	1	7	FAIL	X01
+specs/matchmaking/changing-ranges.feature	Lower-level functional specification	1	8	FAIL	X01
+specs/matchmaking/competing-waits.feature	Lower-level functional specification	1	8	FAIL	X01
+specs/matchmaking/complete-groups.feature	Lower-level functional specification	1	5	FAIL	X01
+specs/matchmaking/lasting-outcomes.feature	Lower-level functional specification	1	6	FAIL	X01
+specs/matchmaking/pair-restrictions.feature	Lower-level functional specification	1	6	UNVERIFIED	
+specs/matchmaking/rating-ranges.feature	Lower-level functional specification	1	8	FAIL	X01
+specs/matchmaking/search-identity.feature	Lower-level functional specification	1	10	FAIL	X01
+specs/matchmaking/ubiquitous-language.yml	Supporting test infrastructure	0	27	UNVERIFIED	
+specs/matchmaking/waiting-for-a-match.feature	Lower-level functional specification	1	6	FAIL	X01
+specs/matchmaking/waits-after-time-away.feature	Lower-level functional specification	1	11	FAIL	X01
+specs/numberlink/complete-and-edit.feature	Story-based behavioral specification	1	7	UNVERIFIED	
+specs/numberlink/draw-paths.feature	Story-based behavioral specification	1	14	UNVERIFIED	
+specs/numberlink/ubiquitous-language.yml	Supporting test infrastructure	0	14	UNVERIFIED	
+specs/observatory/observatory-access.dmn	Lower-level functional specification	1	6	FAIL	D01
+specs/observatory/online-now.feature	Story-based behavioral specification	1	9	UNVERIFIED	
+specs/observatory/ubiquitous-language.yml	Supporting test infrastructure	0	22	UNVERIFIED	
+specs/observatory/watching-live.feature	Story-based behavioral specification	1	8	FAIL	X01
+specs/pong/pong-local-play.feature	Story-based behavioral specification	1	10	UNVERIFIED	
+specs/pong/pong-local-watch.feature	Story-based behavioral specification	1	8	UNVERIFIED	
+specs/pong/pong-scoring.feature	Story-based behavioral specification	1	8	FAIL	X01
+specs/pong/pong-shared-control.feature	Story-based behavioral specification	1	16	FAIL	X01
+specs/pong/pong-smooth-play.openslo.yaml	Lower-level functional specification	5	6	FAIL	Q04
+specs/pong/ubiquitous-language.yml	Supporting test infrastructure	0	26	UNVERIFIED	
+specs/product.machine.json	Lower-level functional specification	1	1183	FAIL	M01 M02
+specs/profile/account-deletion.feature	Story-based behavioral specification	1	13	UNVERIFIED	
+specs/profile/apple-sign-in.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/profile/devices.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/profile/finding-a-person.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/profile/finish-signing-in.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/profile/offline-sign-in.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/profile/offline-username.feature	Story-based behavioral specification	1	7	UNVERIFIED	
+specs/profile/personal-data-export.feature	Story-based behavioral specification	1	13	FAIL	B05 X01 X06
+specs/profile/personal-data-retention.feature	Story-based behavioral specification	1	5	FAIL	X01
+specs/profile/privacy-access.dmn	Lower-level functional specification	1	24	FAIL	D01
+specs/profile/privacy-requests.openslo.yaml	Lower-level functional specification	1	1	FAIL	Q01
+specs/profile/profile-audience.dmn	Lower-level functional specification	1	432	UNVERIFIED	
+specs/profile/profile-defaults.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/profile/profile-edit.feature	Story-based behavioral specification	1	6	UNVERIFIED	
+specs/profile/sessions.feature	Story-based behavioral specification	1	10	UNVERIFIED	
+specs/profile/sign-in-abandoned.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/profile/sign-in-methods.feature	Story-based behavioral specification	1	8	UNVERIFIED	
+specs/profile/sign-in.feature	Story-based behavioral specification	1	5	UNVERIFIED	
+specs/profile/ubiquitous-language.yml	Supporting test infrastructure	0	56	FAIL	U03
+specs/profile/username-rules.feature	Story-based behavioral specification	1	17	UNVERIFIED	
+specs/puzzles/author-drafts.feature	Story-based behavioral specification	1	9	UNVERIFIED	
+specs/puzzles/author-packs.feature	Story-based behavioral specification	1	8	FAIL	X15
+specs/puzzles/edit-draft-history.feature	Story-based behavioral specification	1	16	UNVERIFIED	
+specs/puzzles/edition-rules.feature	Story-based behavioral specification	1	6	FAIL	X01
+specs/puzzles/keep-attempts.feature	Story-based behavioral specification	1	16	FAIL	X01 X15
+specs/puzzles/offline-work.feature	Story-based behavioral specification	1	9	FAIL	X01
+specs/puzzles/pack-progression.feature	Story-based behavioral specification	1	8	FAIL	X01
+specs/puzzles/playtest-drafts.feature	Story-based behavioral specification	1	5	FAIL	X01
+specs/puzzles/publication-recovery.feature	Story-based behavioral specification	1	11	UNVERIFIED	
+specs/puzzles/publish-packs.feature	Story-based behavioral specification	1	15	UNVERIFIED	
+specs/puzzles/publish-puzzles.feature	Story-based behavioral specification	1	12	FAIL	X15
+specs/puzzles/puzzle-content-access.dmn	Lower-level functional specification	1	36	UNVERIFIED	
+specs/puzzles/ubiquitous-language.yml	Supporting test infrastructure	0	33	UNVERIFIED	
+specs/quoridor/learning-quoridor.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/quoridor/quoridor-accessibility.feature	Story-based behavioral specification	1	5	FAIL	X01 X14
+specs/quoridor/quoridor-bots.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/quoridor/quoridor-health.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/quoridor/quoridor-modes.feature	Story-based behavioral specification	1	2	FAIL	X01
+specs/quoridor/quoridor-movement.feature	Story-based behavioral specification	1	18	FAIL	X01 X14
+specs/quoridor/quoridor-objectives.feature	Story-based behavioral specification	1	7	FAIL	X01
+specs/quoridor/quoridor-walls.feature	Story-based behavioral specification	1	13	FAIL	X01
+specs/quoridor/ubiquitous-language.yml	Supporting test infrastructure	0	32	UNVERIFIED	
+specs/room/match-clock.feature	Lower-level functional specification	1	14	UNVERIFIED	
+specs/room/match-recovery.feature	Lower-level functional specification	1	5	UNVERIFIED	
+specs/room/ownership.feature	Lower-level functional specification	1	7	UNVERIFIED	
+specs/room/presence.feature	Lower-level functional specification	1	2	UNVERIFIED	
+specs/room/tally.feature	Lower-level functional specification	1	8	UNVERIFIED	
+specs/room/ubiquitous-language.yml	Supporting test infrastructure	0	27	FAIL	U03
+specs/runtime/accessibility.feature	Story-based behavioral specification	1	7	UNVERIFIED	
+specs/runtime/always-reachable.openslo.yaml	Lower-level functional specification	3	3	FAIL	Q01 Q05
+specs/runtime/app-addresses.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/runtime/app-shell.feature	Story-based behavioral specification	1	5	UNVERIFIED	
+specs/runtime/app-updates.feature	Story-based behavioral specification	1	2	FAIL	X01
+specs/runtime/availability.openslo.yaml	Lower-level functional specification	1	1	FAIL	Q01 Q05
+specs/runtime/background-work.openslo.yaml	Lower-level functional specification	5	5	FAIL	Q01 Q05
+specs/runtime/changes-reach-everyone.openslo.yaml	Lower-level functional specification	19	19	FAIL	Q01
+specs/runtime/connected-services.feature	Story-based behavioral specification	1	1	FAIL	B01
+specs/runtime/connection-continuity.feature	Story-based behavioral specification	1	11	FAIL	X19
+specs/runtime/connection-restore.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/runtime/data-copies.feature	Story-based behavioral specification	1	1	FAIL	X10
+specs/runtime/data-copies.openslo.yaml	Lower-level functional specification	2	2	FAIL	Q01 Q05
+specs/runtime/declared-environment.feature	Story-based behavioral specification	1	1	FAIL	B01
+specs/runtime/device-layouts.feature	Story-based behavioral specification	1	3	FAIL	X05
+specs/runtime/environment-release.feature	Non-BDD test	1	7	FAIL	X03
+specs/runtime/healthy-devices.openslo.yaml	Lower-level functional specification	5	5	FAIL	Q01
+specs/runtime/heard-moments.feature	Story-based behavioral specification	1	13	UNVERIFIED	
+specs/runtime/interface-sound.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/runtime/interrupted-preference.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/runtime/legal-documents.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/runtime/local-play.feature	Story-based behavioral specification	1	10	UNVERIFIED	
+specs/runtime/offline-open.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/runtime/outside-services.openslo.yaml	Lower-level functional specification	1	1	FAIL	Q01 Q05
+specs/runtime/privacy-retention.feature	Story-based behavioral specification	1	7	FAIL	U02 X01
+specs/runtime/reaching-the-app.feature	Story-based behavioral specification	1	4	FAIL	X13
+specs/runtime/reopen-sokoban-position.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/runtime/request-records.feature	Story-based behavioral specification	1	7	FAIL	B01 X07
+specs/runtime/request-speed.openslo.yaml	Lower-level functional specification	5	5	FAIL	Q01
+specs/runtime/request-success.openslo.yaml	Lower-level functional specification	2	2	FAIL	Q01
+specs/runtime/responsive-screens.openslo.yaml	Lower-level functional specification	9	9	FAIL	Q01
+specs/runtime/serving-people.feature	Story-based behavioral specification	1	6	FAIL	B01 X08
+specs/runtime/settings.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/runtime/sound-volume.feature	Story-based behavioral specification	1	5	UNVERIFIED	
+specs/runtime/starting-the-app.openslo.yaml	Lower-level functional specification	6	6	FAIL	Q01
+specs/runtime/stored-files.feature	Story-based behavioral specification	1	2	FAIL	X10
+specs/runtime/team-tools.openslo.yaml	Lower-level functional specification	1	1	FAIL	Q01 Q05
+specs/runtime/ubiquitous-language.yml	Supporting test infrastructure	0	70	FAIL	U03
+specs/runtime/unusable-device-data.feature	Story-based behavioral specification	1	3	UNVERIFIED	
+specs/runtime/voluntary-offline.feature	Story-based behavioral specification	1	8	UNVERIFIED	
+specs/sokoban/build-boards.feature	Story-based behavioral specification	1	11	UNVERIFIED	
+specs/sokoban/check-boards.feature	Story-based behavioral specification	1	13	FAIL	X01
+specs/sokoban/complete-puzzles.feature	Story-based behavioral specification	1	9	UNVERIFIED	
+specs/sokoban/move-and-push.feature	Story-based behavioral specification	1	10	UNVERIFIED	
+specs/sokoban/place-pieces.feature	Story-based behavioral specification	1	10	UNVERIFIED	
+specs/sokoban/publish-sokoban-puzzles.feature	Story-based behavioral specification	1	20	FAIL	X01
+specs/sokoban/starter-pack.feature	Story-based behavioral specification	1	9	UNVERIFIED	
+specs/sokoban/ubiquitous-language.yml	Supporting test infrastructure	0	42	UNVERIFIED	
+specs/sokoban/undo-and-redo-moves.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/sokoban/warehouse-packs.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/spaces/deleted-account-spaces.feature	Story-based behavioral specification	1	4	FAIL	X01
+specs/spaces/hosting-limit.dmn	Lower-level functional specification	1	12	UNVERIFIED	
+specs/spaces/live-updates.feature	Story-based behavioral specification	1	4	FAIL	B01 X09
+specs/spaces/space-add-person.feature	Story-based behavioral specification	1	14	FAIL	X01
+specs/spaces/space-connection-comes-and-goes.feature	Story-based behavioral specification	1	6	UNVERIFIED	
+specs/spaces/space-device-control.feature	Story-based behavioral specification	1	9	UNVERIFIED	
+specs/spaces/space-disconnect-reconnect.feature	Story-based behavioral specification	1	6	UNVERIFIED	
+specs/spaces/space-friend-join.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/spaces/space-guest-host.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/spaces/space-guest-leave.feature	Story-based behavioral specification	1	4	FAIL	X01
+specs/spaces/space-guest-link-join.feature	Story-based behavioral specification	1	4	FAIL	X01
+specs/spaces/space-host-leaves.feature	Story-based behavioral specification	1	9	UNVERIFIED	
+specs/spaces/space-host-limit.feature	Story-based behavioral specification	1	9	UNVERIFIED	
+specs/spaces/space-idle.feature	Story-based behavioral specification	1	6	UNVERIFIED	
+specs/spaces/space-interruption-recovery.feature	Story-based behavioral specification	1	10	FAIL	X01
+specs/spaces/space-invite-reach.dmn	Lower-level functional specification	1	36	UNVERIFIED	
+specs/spaces/space-leave-without-host.feature	Story-based behavioral specification	1	5	FAIL	X01
+specs/spaces/space-lifecycle.feature	Story-based behavioral specification	1	8	UNVERIFIED	
+specs/spaces/space-links.feature	Story-based behavioral specification	1	9	FAIL	X01
+specs/spaces/space-live-presence.feature	Story-based behavioral specification	1	7	UNVERIFIED	
+specs/spaces/space-needs-connection.feature	Story-based behavioral specification	1	14	FAIL	X01
+specs/spaces/space-offline-devices.feature	Story-based behavioral specification	1	5	UNVERIFIED	
+specs/spaces/space-one-person-many-devices.feature	Story-based behavioral specification	1	6	UNVERIFIED	
+specs/spaces/space-presence-navigation.feature	Story-based behavioral specification	1	11	UNVERIFIED	
+specs/spaces/space-remove-person.feature	Story-based behavioral specification	1	11	FAIL	X01
+specs/spaces/space-rename.feature	Story-based behavioral specification	1	18	UNVERIFIED	
+specs/spaces/space-roles.dmn	Lower-level functional specification	1	108	FAIL	D01
+specs/spaces/space-start.feature	Story-based behavioral specification	1	1	UNVERIFIED	
+specs/spaces/space-stop.feature	Story-based behavioral specification	1	2	UNVERIFIED	
+specs/spaces/space-unreachable.feature	Story-based behavioral specification	1	5	UNVERIFIED	
+specs/spaces/spaces-and-live-updates.openslo.yaml	Lower-level functional specification	3	3	FAIL	Q01 Q05
+specs/spaces/spaces.feature	Story-based behavioral specification	1	1	FAIL	B01 X09
+specs/spaces/ubiquitous-language.yml	Supporting test infrastructure	0	55	FAIL	U03
+specs/sync-engine/a-long-time-offline.feature	Lower-level functional specification	1	1	UNVERIFIED	
+specs/sync-engine/checked-notes.feature	Lower-level functional specification	1	5	FAIL	X01
+specs/sync-engine/note-conflicts.feature	Lower-level functional specification	1	5	UNVERIFIED	
+specs/sync-engine/note-deleting.feature	Lower-level functional specification	1	3	UNVERIFIED	
+specs/sync-engine/note-delivery.openslo.yaml	Lower-level functional specification	1	1	UNVERIFIED	
+specs/sync-engine/note-refused-edits.feature	Lower-level functional specification	1	5	FAIL	X01
+specs/sync-engine/note-writing.feature	Lower-level functional specification	1	8	FAIL	X01
+specs/sync-engine/notes-across-app-updates.feature	Lower-level functional specification	1	7	UNVERIFIED	
+specs/sync-engine/notes-across-devices.feature	Lower-level functional specification	1	1	UNVERIFIED	
+specs/sync-engine/notes-after-a-crash.feature	Lower-level functional specification	1	2	UNVERIFIED	
+specs/sync-engine/notes-arrive-quickly.feature	Lower-level functional specification	1	2	UNVERIFIED	
+specs/sync-engine/notes-offline.feature	Lower-level functional specification	1	4	UNVERIFIED	
+specs/sync-engine/notes-saved-once.feature	Lower-level functional specification	1	2	UNVERIFIED	
+specs/sync-engine/online-only-actions.feature	Lower-level functional specification	1	3	UNVERIFIED	
+specs/sync-engine/shared-space-membership.feature	Lower-level functional specification	1	7	FAIL	X01
+specs/sync-engine/ubiquitous-language.yml	Supporting test infrastructure	0	49	FAIL	U03
+specs/synthetic-population/choose-a-game.feature	Story-based behavioral specification	1	4	UNVERIFIED	
+specs/synthetic-population/control-panel.feature	Story-based behavioral specification	1	10	FAIL	X01
+specs/synthetic-population/daily-rhythm.feature	Story-based behavioral specification	1	9	UNVERIFIED	
+specs/synthetic-population/finding-opponents.feature	Story-based behavioral specification	1	12	FAIL	X01
+specs/synthetic-population/human-like-play.feature	Story-based behavioral specification	1	8	FAIL	X01
+specs/synthetic-population/observatory.feature	Story-based behavioral specification	1	7	UNVERIFIED	
+specs/synthetic-population/playing-pong.feature	Story-based behavioral specification	1	3	FAIL	X01
+specs/synthetic-population/recognizing-synthetic-users.feature	Story-based behavioral specification	1	7	UNVERIFIED	
+specs/synthetic-population/synthetic-population-access.dmn	Lower-level functional specification	1	10	FAIL	D01
+specs/synthetic-population/synthetic-user-continuity.feature	Story-based behavioral specification	1	7	FAIL	X01
+specs/synthetic-population/synthetic-user-personas.feature	Story-based behavioral specification	1	6	FAIL	X01
+specs/synthetic-population/synthetic-user-sign-in.feature	Story-based behavioral specification	1	6	FAIL	X01
+specs/synthetic-population/synthetic-users-play-each-other.feature	Story-based behavioral specification	1	6	FAIL	X01
+specs/synthetic-population/ubiquitous-language.yml	Supporting test infrastructure	0	52	UNVERIFIED	
+specs/ubiquitous-language.yml	Supporting test infrastructure	0	9	UNVERIFIED	
+specs/word-tiles/ubiquitous-language.yml	Supporting test infrastructure	0	34	UNVERIFIED	
+specs/word-tiles/word-tiles-challenges.feature	Story-based behavioral specification	1	4	FAIL	X01
+specs/word-tiles/word-tiles-endings.feature	Story-based behavioral specification	1	5	FAIL	X01
+specs/word-tiles/word-tiles-racks.feature	Story-based behavioral specification	1	2	FAIL	X01
+specs/word-tiles/word-tiles-scores.feature	Story-based behavioral specification	1	5	FAIL	X01
+specs/word-tiles/word-tiles-turns.feature	Story-based behavioral specification	1	7	FAIL	X01
+specs/word-tiles/word-tiles-words.feature	Story-based behavioral specification	1	7	FAIL	X01

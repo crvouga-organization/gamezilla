@@ -52,6 +52,8 @@ export function unfinishedSetupHost(
     },
     act,
     actAsGuest: act,
+    copiedSpaceLink: loadingUnused,
+    guestMember: loadingUnused,
     spaceLink: async () => '',
     openLink: async () => {},
     openGuest: async () => {},

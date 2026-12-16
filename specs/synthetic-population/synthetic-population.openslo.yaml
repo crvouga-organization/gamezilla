@@ -33,6 +33,7 @@ metadata:
   displayName: The Synthetic Population refuses unallowed callers
   labels:
     tier: "2"
+    evidence-schedule: daily
 spec:
   description: >-
     The Synthetic Population refuses unallowed callers. Every check over the

@@ -35,6 +35,8 @@ export type BillingScreenViewProps = {
   readonly welcome?: JSX.Element;
   /** Pull-to-refresh handler for membership status. */
   readonly onRefresh?: ScreenRefreshHandler | undefined;
+  /** Store-localized display prices keyed by offer priceKey on native platforms. */
+  readonly storePrices?: Readonly<Record<string, string>> | undefined;
 };
 
 /** The billing screen's body: plan card, then the offer's prices and benefits. */
@@ -74,6 +76,7 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
               locale={props.locale}
               currentPriceKey={props.view.priceKey}
               trialDays={trialDays()}
+              storePrices={props.storePrices}
             />
             <BillingBenefits />
           </Show>
@@ -115,6 +118,7 @@ export function BillingScreenView(props: BillingScreenViewProps): JSX.Element {
         locale={props.locale}
         formatDate={props.formatDate}
         actions={props.actions}
+        storePrices={props.storePrices}
         cancellationFeedback={props.cancellationFeedback}
       />
       {props.welcome}

@@ -33,6 +33,7 @@ metadata:
   name: the-team-can-see-what-happened
   displayName: The team can see what happened
   labels:
+    evidence-schedule: daily
     tier: "2"
 spec:
   description: >-

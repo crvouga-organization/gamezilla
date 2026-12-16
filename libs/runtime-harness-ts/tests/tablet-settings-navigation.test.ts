@@ -8,6 +8,7 @@ import {
 } from '@libs/runtime-harness-ts/app-settings';
 import {
   changeAvailableSpace,
+  layoutControls,
   layoutControlsReachable,
   layoutPlaceAndPreferences,
   saveLayoutPreferences,
@@ -21,10 +22,12 @@ test('tablet settings keep preferences without a compact back button', async () 
   await s.apply(changeAvailableSpace, 'alice', 1180, 820);
   await s.apply(saveLayoutPreferences, 'alice');
   const before = await s.read(layoutPlaceAndPreferences, 'alice');
+  const controls = await s.read(layoutControls, 'alice');
   expect(before.place).toBe('/more');
   expect(before.sounds).toBe(false);
   await s.apply(changeAvailableSpace, 'alice', 820, 1180);
   expect(await s.read(layoutPlaceAndPreferences, 'alice')).toEqual(before);
+  expect(await s.read(layoutControls, 'alice')).toEqual(controls);
   expect(await s.read(layoutControlsReachable, 'alice')).toBe(true);
 }, 240_000);
 

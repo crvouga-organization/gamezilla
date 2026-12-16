@@ -1,5 +1,6 @@
 // @io-wall-ok platform
 
+import { createContextUnlockLifecycle } from './context-unlock-lifecycle';
 import type {
   AudioPlaybackPort,
   AudioPlayerHandle,
@@ -60,6 +61,10 @@ type ElementBackend = PlayerBackend & {
 function createEffectChannel(maxVoices = 1) {
   const limit = Math.max(1, Math.floor(maxVoices));
   const active: PlayerBackend[] = [];
+  const release = (player: PlayerBackend): void => {
+    const index = active.indexOf(player);
+    if (index >= 0) active.splice(index, 1);
+  };
   return {
     play(next: PlayerBackend): void | Promise<void> {
       const existingIndex = active.indexOf(next);
@@ -70,12 +75,21 @@ function createEffectChannel(maxVoices = 1) {
         evicted?.pause();
       }
       active.push(next);
-      return next.play();
+      try {
+        const playing = next.play();
+        if (playing instanceof Promise) {
+          return playing.catch((error: unknown) => {
+            release(next);
+            throw error;
+          });
+        }
+        return playing;
+      } catch (error) {
+        release(next);
+        throw error;
+      }
     },
-    release(player: PlayerBackend): void {
-      const index = active.indexOf(player);
-      if (index >= 0) active.splice(index, 1);
-    },
+    release,
   };
 }
 
@@ -94,6 +108,9 @@ function createElementBackend(
     el.addEventListener(event, events.changed);
   }
   el.addEventListener('ended', events.ended);
+  if (events.failed !== undefined) {
+    el.addEventListener('error', events.failed);
+  }
   return {
     play: () => el.play(),
     pause: () => el.pause(),
@@ -115,6 +132,13 @@ function createElementBackend(
       el.load();
     },
     dispose() {
+      for (const event of STATUS_EVENTS) {
+        el.removeEventListener(event, events.changed);
+      }
+      el.removeEventListener('ended', events.ended);
+      if (events.failed !== undefined) {
+        el.removeEventListener('error', events.failed);
+      }
       el.pause();
       el.removeAttribute('src');
       el.load();
@@ -134,7 +158,8 @@ type EffectChannel = ReturnType<typeof createEffectChannel>;
 
 function createStatusEmitter(
   state: WebPlayerState,
-  backend: () => PlayerBackend
+  backend: () => PlayerBackend,
+  onInactive: () => void
 ): {
   readonly status: () => AudioPlayerStatus;
   readonly emit: () => void;
@@ -151,10 +176,12 @@ function createStatusEmitter(
   const events: PlayerBackendEvents = {
     changed: emit,
     ended() {
+      if (!state.loop) onInactive();
       state.didJustFinish = true;
       emit();
       state.didJustFinish = false;
     },
+    failed: onInactive,
   };
   return { status, emit, events };
 }
@@ -201,7 +228,11 @@ function createWebPlayer(
     volumeLevel: 1,
     element: null,
   };
-  const { status, emit, events } = createStatusEmitter(state, () => backend);
+  const { status, emit, events } = createStatusEmitter(
+    state,
+    () => backend,
+    () => effects?.release(backend)
+  );
   let backend = openWebBackend(state, engine, events, source);
 
   return {
@@ -284,15 +315,8 @@ export type WebAudioPlaybackOptions = {
   readonly shown?: () => boolean;
   readonly gestures?: EventTarget;
   readonly maxEffectVoices?: number;
+  readonly isMuted?: () => boolean;
 };
-
-const ACTIVATION_EVENTS = ['pointerup', 'keydown'] as const;
-
-function onGestureUnlock(target: EventTarget, unlock: () => void): void {
-  for (const name of ACTIVATION_EVENTS) {
-    target.addEventListener(name, unlock, { capture: true, passive: true });
-  }
-}
 
 function whenShown(
   channel: EffectChannel | undefined,
@@ -352,7 +376,8 @@ function createDecodedCache(
 }
 
 function createEngineAccessor(
-  options: WebAudioPlaybackOptions
+  options: WebAudioPlaybackOptions,
+  onResume: (listener: () => void) => () => void
 ): () => BufferAudioEngine | null {
   let context = options.context;
   let cachedEngine: BufferAudioEngine | null | undefined;
@@ -373,6 +398,7 @@ function createEngineAccessor(
       context: activeContext,
       load,
       loadBuffer: createDecodedCache(load, () => activeContext),
+      onResume,
       now: options.now,
     };
     return cachedEngine;
@@ -392,39 +418,29 @@ function webPlayerOf(
 
 export function createWebAudioPlaybackPort(
   options: WebAudioPlaybackOptions
-): AudioPlaybackPort & { readonly prepareContext: () => void } {
-  const engine = createEngineAccessor(options);
+): AudioPlaybackPort & {
+  readonly prepareContext: () => void;
+  readonly dispose: () => void;
+} {
+  let engine: () => BufferAudioEngine | null = () => null;
+  const lifecycle = createContextUnlockLifecycle({
+    getContext: () => engine()?.context,
+    isMuted: options.isMuted ?? (() => false),
+    gestures:
+      options.gestures ??
+      (typeof document === 'undefined' ? undefined : document),
+  });
+  engine = createEngineAccessor(options, lifecycle.subscribeResume);
   const effects = createEffectChannel(options.maxEffectVoices ?? 1);
   const music = createEffectChannel(1);
   const players = new WeakMap<AudioPlayerHandle, WebPlayer>();
   const shown = options.shown ?? pageIsShown;
-  const gestures =
-    options.gestures ??
-    (typeof document === 'undefined' ? undefined : document);
-  if (gestures !== undefined) {
-    onGestureUnlock(gestures, () => {
-      const context = engine()?.context;
-      if (context?.state === 'suspended' || context?.state === 'interrupted') {
-        void context.resume().catch(() => undefined);
-      }
-    });
-  }
   return {
     prepareContext: () => {
       if (shown()) engine();
     },
-    setForeground: (active) => {
-      const context = engine()?.context;
-      if (context === undefined) return;
-      if (!active) {
-        void context.suspend?.().catch(() => undefined);
-      } else if (
-        context.state === 'suspended' ||
-        context.state === 'interrupted'
-      ) {
-        void context.resume().catch(() => undefined);
-      }
-    },
+    dispose: lifecycle.dispose,
+    setForeground: lifecycle.setForeground,
     createPlayer: (source, kind) => {
       const channel =
         kind === 'speech' ? undefined : kind === 'music' ? music : effects;

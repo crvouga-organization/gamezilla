@@ -36,8 +36,8 @@ Given(
   }
 );
 Given(
-  'the Synthetic User {string} has a finished {string} game against {actor}',
-  async (w, name: string, game: string, _person: Actor) => {
+  'the Synthetic User {string} has a finished {string} game against Bob',
+  async (w, name: string, game: string) => {
     await w.s.apply(givenFinishedSyntheticGame, name, game);
   }
 );
@@ -51,15 +51,12 @@ Given(
     await w.s.apply(givenGamesInARow, name, games, person);
   }
 );
-When(
-  '{actor} offers {string} a rematch',
-  async (w, actor: Actor, _name: string) => {
-    await w.s.apply(offerRematchTo, actor);
-  }
-);
+When('{actor} offers "Cedar" a rematch', async (w, actor: Actor) => {
+  await w.s.apply(offerRematchTo, actor);
+});
 Then(
-  '{string} makes a legal move with a thinking time of {int} to {int} seconds',
-  async (w, _name: string, least: number, most: number) => {
+  '"Cedar" makes a legal move with a thinking time of {int} to {int} seconds',
+  async (w, least: number, most: number) => {
     const move = await w.s.read(firstMoveSeen, recalledText(w, PERSON));
     expect(move?.legal).toBe(true);
     expect(move?.thinkingMs ?? 0).toBeGreaterThanOrEqual(least * SECOND_MS);
@@ -69,23 +66,23 @@ Then(
   }
 );
 Then(
-  '{string} still has not moved {int} second later',
-  async (w, _name: string, seconds: number) => {
+  '"Cedar" still has not moved {int} second later',
+  async (w, seconds: number) => {
     const move = await w.s.read(firstMoveSeen, recalledText(w, PERSON));
     expect(move?.thinkingMs ?? 0).toBeGreaterThan(seconds * SECOND_MS);
   }
 );
 Then(
-  "{string}'s thinking time for this move is not {int} seconds",
-  async (w, _name: string, seconds: number) => {
+  '"Cedar"\'s thinking time for this move is not {int} seconds',
+  async (w, seconds: number) => {
     const move = await w.s.read(firstMoveSeen, recalledText(w, PERSON));
     expect(move).not.toBeNull();
     expect(Math.floor((move?.thinkingMs ?? 0) / SECOND_MS)).not.toBe(seconds);
   }
 );
 Then(
-  '{string} answers the rematch within {int} seconds',
-  async (w, _name: string, seconds: number) => {
+  '"Cedar" answers the rematch within {int} seconds',
+  async (w, seconds: number) => {
     const answer = await w.s.read(rematchAnswerSeen);
     expect(answer?.afterMs ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(
       seconds * SECOND_MS
@@ -93,8 +90,8 @@ Then(
   }
 );
 Then(
-  '{actor} is told {string} declines the rematch within {int} seconds',
-  async (w, _actor: Actor, _name: string, seconds: number) => {
+  'Bob is told "Cedar" declines the rematch within {int} seconds',
+  async (w, seconds: number) => {
     const answer = await w.s.read(rematchAnswerSeen);
     expect(answer?.accepted).toBe(false);
     expect(answer?.afterMs ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(
@@ -102,9 +99,6 @@ Then(
     );
   }
 );
-Then(
-  '{actor} is not offered a rematch by {string}',
-  async (w, actor: Actor, _name: string) => {
-    expect(await w.s.read(rematchOffered, actor)).toBe(false);
-  }
-);
+Then('{actor} is not offered a rematch by "Cedar"', async (w, actor: Actor) => {
+  expect(await w.s.read(rematchOffered, actor)).toBe(false);
+});

@@ -16,6 +16,30 @@ public final class StoreBillingPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "openManagement", returnType: CAPPluginReturnPromise),
     ]
 
+    private var updatesTask: Task<Void, Never>?
+
+    public override func load() {
+        updatesTask?.cancel()
+        updatesTask = Task.detached { [weak self] in
+            for await verification in Transaction.updates {
+                guard let self else { break }
+                if case .verified(let transaction) = verification {
+                    let txId = String(transaction.id)
+                    self.notifyListeners("transactionUpdated", data: [
+                        "provider": "apple",
+                        "token": txId,
+                        "productId": transaction.productID,
+                        "transactionId": txId,
+                    ])
+                }
+            }
+        }
+    }
+
+    deinit {
+        updatesTask?.cancel()
+    }
+
     private func accountTokenUUID(for accountId: String) -> UUID {
         if let parsed = UUID(uuidString: accountId) {
             return parsed
@@ -77,8 +101,10 @@ public final class StoreBillingPlugin: CAPPlugin, CAPBridgedPlugin {
                         "productId": transaction.productID,
                         "transactionId": txId,
                     ])
-                case .userCancelled, .pending:
+                case .userCancelled:
                     call.resolve(["canceled": true])
+                case .pending:
+                    call.resolve(["canceled": false, "pending": true])
                 @unknown default:
                     call.resolve(["canceled": true])
                 }

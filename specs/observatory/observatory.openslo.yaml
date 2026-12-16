@@ -33,6 +33,7 @@ metadata:
   displayName: The User Observatory refuses unallowed callers
   labels:
     tier: "2"
+    evidence-schedule: daily
 spec:
   description: >-
     The User Observatory refuses unallowed callers. Every check over the last

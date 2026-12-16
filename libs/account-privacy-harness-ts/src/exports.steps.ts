@@ -163,6 +163,28 @@ Then(
     const categories = exportDetailCategories(
       parseExportDetail(data?.export_detail)
     );
+    for (const category of [
+      'profile',
+      'account and devices',
+      'friends and requests',
+      'spaces',
+      'game history and preferences',
+      'puzzle progress and preferences',
+      'notifications',
+      'payments and membership',
+      'usage',
+    ]) {
+      expect(categories[category], category).toBeDefined();
+      expect(categories[category], category).not.toBeNull();
+    }
+    expect(categories['profile']).toContainEqual(
+      expect.objectContaining({ username: expect.any(String) })
+    );
+    expect(categories['account and devices']).toMatchObject({
+      identities: expect.arrayContaining([
+        expect.objectContaining({ provider: expect.any(String) }),
+      ]),
+    });
     expect(Object.keys(categories).sort()).toEqual(
       (await w.s.read(exportCategories)).sort()
     );
@@ -203,8 +225,8 @@ Then('{actor} receives her personal-data export', async (w, actor: Actor) => {
   ).not.toBeNull();
 });
 Then(
-  '{actor} cannot download it because the export belongs to {actor}',
-  async (w, actor: Actor, _owner: Actor) => {
+  '{actor} cannot download it because the export belongs to Alice',
+  async (w, actor: Actor) => {
     expect(
       await w.s.read(privacyText, actor, 'privacy-export-owner-denial')
     ).toContain('belongs to another account');
@@ -226,5 +248,17 @@ Then(
     expect(
       await w.s.read(privacyText, actor, 'privacy-deletion-outcome')
     ).toContain('confirmed');
+  }
+);
+
+Then(
+  'no personal-data export has been prepared for {actor}',
+  async (w, actor: Actor) => {
+    const account = await w.s.read(signedInAccountOf, actor);
+    if (!account) throw new Error('The account must still be signed in');
+    expect((await w.s.read(privacyStatus, account)).exportStage).toBe(
+      'NoExport'
+    );
+    expect(await w.s.read(downloadedExport, actor)).toBeNull();
   }
 );

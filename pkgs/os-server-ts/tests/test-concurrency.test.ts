@@ -14,15 +14,24 @@ test('an 18 GB agent scope on a 64 GB, 24-CPU host gets a safe worker count', ()
   expect(workers).toBe(4);
   expect(workers * 2 * GIB + 8 * GIB).toBeLessThanOrEqual(budget);
   expect(specWorkerCeiling(24, 64 * GIB)).toBe(16);
-  expect(specParallelism({}, probe(AGENT_FILES, 64 * GIB))).toBeLessThanOrEqual(
-    4
-  );
+  expect(specParallelism({}, probe(AGENT_FILES, 64 * GIB), 24)).toBe(4);
   expect(
     specParallelism(
       { VERIFY_TEST_CONCURRENCY: '2' },
-      probe(AGENT_FILES, 64 * GIB)
+      probe(AGENT_FILES, 64 * GIB),
+      24
     )
   ).toBe(2);
+});
+
+test('a two-CPU host limits a requested pair of workers to one', () => {
+  expect(
+    specParallelism(
+      { VERIFY_TEST_CONCURRENCY: '2' },
+      probe(AGENT_FILES, 64 * GIB),
+      2
+    )
+  ).toBe(1);
 });
 
 test('memory workers keep an 8 GiB reserve and never drop below one', () => {

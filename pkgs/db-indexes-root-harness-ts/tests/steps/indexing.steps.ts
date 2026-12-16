@@ -23,8 +23,113 @@ setWorld<World>({
   dispose: (world) => world[Symbol.asyncDispose](),
 });
 
-Given('the indexing fixture is {string}', (world, name: string) =>
-  world.apply(selectSafetyFixture, name)
+Given('the online table has 9999 rows and the minimum is 10000', (world) =>
+  world.apply(selectSafetyFixture, 'below row threshold')
+);
+Given('the online table has 10000 rows and the minimum is 10000', (world) =>
+  world.apply(selectSafetyFixture, 'at row threshold')
+);
+Given('the online table has 10001 rows and the minimum is 10000', (world) =>
+  world.apply(selectSafetyFixture, 'above row threshold')
+);
+Given(
+  'a lookup would improve by a factor of 2.99 with a minimum of 3',
+  (world) => world.apply(selectSafetyFixture, 'below improvement')
+);
+Given('a lookup would improve by a factor of 3 with a minimum of 3', (world) =>
+  world.apply(selectSafetyFixture, 'at improvement')
+);
+Given(
+  'a lookup would improve by a factor of 3.01 with a minimum of 3',
+  (world) => world.apply(selectSafetyFixture, 'above improvement')
+);
+Given('two statements look up notes by the same author', (world) =>
+  world.apply(selectSafetyFixture, 'duplicate lookup')
+);
+Given(
+  'notes are looked up by author and by owner with a limit of one index',
+  (world) => world.apply(selectSafetyFixture, 'per table cap')
+);
+Given('notes are looked up only by primary key', (world) =>
+  world.apply(selectSafetyFixture, 'primary lookup')
+);
+Given('only live notes are looked up by primary key', (world) =>
+  world.apply(selectSafetyFixture, 'primary lookup of live rows')
+);
+Given('two lookups constrain author and owner in opposite orders', (world) =>
+  world.apply(selectSafetyFixture, 'reordered lookup')
+);
+Given(
+  'one lookup uses the author and one uses both author and owner',
+  (world) => world.apply(selectSafetyFixture, 'narrower lookup')
+);
+Given('no lookups are requested', (world) =>
+  world.apply(selectSafetyFixture, 'empty workload')
+);
+Given('a migration needs an author lookup on an empty notes table', (world) =>
+  world.apply(selectSafetyFixture, 'migration on empty table')
+);
+Given('a retiring author index is needed again', (world) =>
+  world.apply(selectSafetyFixture, 'desired retirement')
+);
+Given(
+  'the retiring author index has had no scans since retirement began',
+  (world) => world.apply(selectSafetyFixture, 'expired retirement')
+);
+Given('the retiring author index has had one new scan in 31 days', (world) =>
+  world.apply(selectSafetyFixture, 'used retirement')
+);
+Given(
+  'an owned index is no longer needed and has no retirement date',
+  (world) => world.apply(selectSafetyFixture, 'new retirement')
+);
+Given('the scan count at retirement was 5 and is now unavailable', (world) =>
+  world.apply(selectSafetyFixture, 'missing usage')
+);
+Given('the scan count at retirement was 5 and is now 0', (world) =>
+  world.apply(selectSafetyFixture, 'reset usage')
+);
+Given('the run stops before building the author index', (world) =>
+  world.apply(selectSafetyFixture, 'crash before build')
+);
+Given('the run stops after building the author index', (world) =>
+  world.apply(selectSafetyFixture, 'crash after build')
+);
+Given('the run stops with an invalid author index', (world) =>
+  world.apply(selectSafetyFixture, 'crash invalid build')
+);
+Given('the lock needed to build the author index is held elsewhere', (world) =>
+  world.apply(selectSafetyFixture, 'lock contention')
+);
+Given('the database rejects the author index build', (world) =>
+  world.apply(selectSafetyFixture, 'failed build')
+);
+Given(
+  'notes need an author index and only the manually created title index exists',
+  (world) => world.apply(selectSafetyFixture, 'new build')
+);
+Given(
+  'notes need author and owner indexes with a limit of one build per run',
+  (world) => world.apply(selectSafetyFixture, 'two builds')
+);
+Given('the database operator created an ordinary and a unique index', (world) =>
+  world.apply(selectSafetyFixture, 'operator indexes')
+);
+Given('a primary key has an automatic index name', (world) =>
+  world.apply(selectSafetyFixture, 'primary impostor')
+);
+Given('a unique index has an automatic index name', (world) =>
+  world.apply(selectSafetyFixture, 'unique impostor')
+);
+Given('an invalid unique index has an automatic index name', (world) =>
+  world.apply(selectSafetyFixture, 'invalid unique')
+);
+Given('a unique index has the name proposed for an ordinary index', (world) =>
+  world.apply(selectSafetyFixture, 'desired unique name')
+);
+Given(
+  'notes need author and owner indexes, the unused title and author indexes began retiring 31 days ago, and the body and manually created title indexes remain',
+  (world) => world.apply(selectSafetyFixture, 'mixed reconciliation')
 );
 Given('the retirement age is {int} days', (world, days: number) =>
   world.apply(setRetirementAge, days)
@@ -223,3 +328,7 @@ Then('the mixed reconciliation has converged', async (world) => {
     []
   );
 });
+Given(
+  'the retiring author index has had no scans since retirement began 31 days ago',
+  (world) => world.apply(selectSafetyFixture, 'expired retirement')
+);

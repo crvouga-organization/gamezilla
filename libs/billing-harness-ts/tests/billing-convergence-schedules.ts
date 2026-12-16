@@ -9,8 +9,12 @@ import type { BillingStep } from './billing-convergence-steps';
 
 const HOUR_MS = 60 * 60 * 1000;
 
-export function billingPropertyRuns(): { readonly numRuns: number } {
-  return { numRuns: Math.max(1, Math.floor(propertyNumRuns() / 4)) };
+export function billingPropertyRuns(): {
+  readonly numRuns: number;
+  readonly maxRuns: number;
+} {
+  const numRuns = Math.max(1, Math.floor(propertyNumRuns() / 4));
+  return { numRuns, maxRuns: numRuns };
 }
 
 export const arbOutage: fc.Arbitrary<HarnessBillingFault> = fc.record({

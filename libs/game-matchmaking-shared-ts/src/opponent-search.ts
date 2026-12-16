@@ -10,6 +10,7 @@ import {
 } from '@libs/game-matchmaking-search-shared-ts/search-config';
 import { requireMatchedGameLimitsInMutation } from '@libs/permissions-shared-ts/matched-game-allowance';
 import {
+  type MutationPermissionSnapshot,
   readMutationPermissionSnapshot,
   requireInMutationSnapshot,
 } from '@libs/permissions-shared-ts/mutation-permission-snapshot';
@@ -34,7 +35,6 @@ import {
 } from './multiplayer-device-control';
 import { requireMultiplayerSpace } from './multiplayer-space-access';
 import { OpponentRequested } from './opponent-requested';
-import { MultiplayerRatingRepository } from './rating-repository';
 import { reconcileLiveGames } from './reconcile-live-games';
 import { projectOpponentSearch } from './search-projection';
 import { searchRating } from './synthetic-search-rating';
@@ -85,13 +85,9 @@ async function searchedRatingFor(
   control: MatchChoice,
   rules: TurnGames
 ): Promise<number> {
-  const rating = await new MultiplayerRatingRepository(ctx.tx).read(
-    ctx.env.actorId,
-    control.ratingPool
-  );
   return searchRating(ctx.tx, {
     ownerId: ctx.env.actorId,
-    ownRating: rating.rating,
+    ratingPool: control.ratingPool,
     poolSignature: opponentPoolSignature(control.id, rules),
   });
 }
@@ -147,6 +143,19 @@ async function queueSearch(
   if (result.outcome === 'already_waiting') throw alreadyLooking();
 }
 
+export async function requireSearchRole(
+  ctx: MutationCtx,
+  spaceId: string,
+  permissions: MutationPermissionSnapshot
+) {
+  const scope = await requireMultiplayerSpace(ctx, spaceId, permissions);
+  requireInMutationSnapshot(
+    permissions,
+    PERMISSION.matchmakingSeekForSpace,
+    scope
+  );
+}
+
 export async function beginOpponentSearch(
   ctx: MutationCtx,
   input: SearchInput
@@ -155,12 +164,7 @@ export async function beginOpponentSearch(
   requireInMutationSnapshot(permissions, PERMISSION.matchmakingUse);
   if (await replayOpponentSearchReceipt(ctx, input.requestId, 'begin')) return;
   await refuseWhenAlreadyLooking(ctx);
-  const scope = await requireMultiplayerSpace(ctx, input.spaceId, permissions);
-  requireInMutationSnapshot(
-    permissions,
-    PERMISSION.matchmakingSeekForSpace,
-    scope
-  );
+  await requireSearchRole(ctx, input.spaceId, permissions);
   await requireMultiplayerDeviceControl(ctx, input);
   const control = requireOfferedMatchChoice(
     input.timeControl,
