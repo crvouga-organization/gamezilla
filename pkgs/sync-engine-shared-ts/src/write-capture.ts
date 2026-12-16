@@ -110,6 +110,8 @@ type FastMutationStatement =
 
 const IDENT_RE = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
 const SELECT_RE = /^SELECT\b/i;
+const WITH_RE = /^WITH\b/i;
+const CTE_WRITE_KEYWORD_RE = /\b(?:INSERT|UPDATE|DELETE|REPLACE)\b/i;
 const DELETE_RE =
   /^DELETE\s+FROM\s+(?:"([a-zA-Z_][a-zA-Z0-9_]*)"|([a-zA-Z_][a-zA-Z0-9_]*))(?:\s|$|;)/i;
 const INSERT_RE =
@@ -283,12 +285,17 @@ function matchDelete(stripped: string): FastMutationStatement | null {
   return { kind: 'delete', table };
 }
 
+function isFastReadSql(stripped: string, unquoted: string): boolean {
+  if (SELECT_RE.test(stripped)) return true;
+  return WITH_RE.test(stripped) && !CTE_WRITE_KEYWORD_RE.test(unquoted);
+}
+
 function fastAnalyzeMutationSql(sqlText: string): FastMutationStatement | null {
   const stripped = skipLeadingWhitespaceAndComments(sqlText);
   if (stripped === null || stripped.length === 0) return null;
   const scan = scanUnquotedSql(stripped);
   if (scan === null || scan.multiStatement || scan.hasComments) return null;
-  if (SELECT_RE.test(stripped)) return { kind: 'read' };
+  if (isFastReadSql(stripped, scan.unquoted)) return { kind: 'read' };
   const ins = matchInsert(stripped, scan.unquoted);
   if (ins !== null) return ins;
   const upd = matchUpdate(stripped);
