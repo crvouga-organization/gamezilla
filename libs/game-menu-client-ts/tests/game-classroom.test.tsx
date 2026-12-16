@@ -173,7 +173,7 @@ test('the companion follows the learner, stays with the visible result and never
     host.advance(600);
     expect(host.requests.at(-1)).toEqual({ concept: 'lessonHint' });
     host.getByTestId('mock-move-good').click();
-    host.advance(600);
+    host.advance(1250);
     expect(host.getByRole('dialog').textContent).toContain('lessonHint');
     host.finish();
     host.advance(600);
@@ -421,6 +421,8 @@ test('lessons show concept explanations, play game cues, and celebrate completio
     expect(playedCues).toContain('move');
     expect(playedCues).toContain('pack-completed');
 
+    expect(view.queryByRole('dialog')).toBeNull();
+    view.advance(1250);
     const dialog = view.getByRole('dialog');
     expect(dialog.textContent).toContain('Course complete!');
     expect(dialog.textContent).toContain('Tactic solved!');

@@ -22,6 +22,7 @@ export type SpaceHomeGame = {
   readonly title: string;
   readonly players?: number | undefined;
   readonly bots: boolean;
+  readonly preloadMenu?: () => Promise<unknown>;
   readonly family?: string | undefined;
   readonly mode?: { readonly game: string } | undefined;
   readonly actions?: readonly GameClientAction[] | undefined;
@@ -116,6 +117,11 @@ export function SpaceHomeScreenView(
       present={model.presentCount()}
       games={model.games()}
       quickActions={model.quickActions()}
+      prepare={(key) => {
+        if (!props.can.chooseGame || props.offline) return;
+        const game = props.games.find((candidate) => candidate.id === key);
+        void game?.preloadMenu?.().catch(() => undefined);
+      }}
       choose={(key) => props.onSelectGame(key)}
       open={model.onAction}
       references={{

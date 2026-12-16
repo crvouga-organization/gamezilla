@@ -51,6 +51,8 @@ export type PaddleCourtProps = CourtControls & {
     readonly x: number;
     readonly y: number;
     readonly size: number;
+    readonly vx?: number;
+    readonly vy?: number;
   };
   readonly label: string;
   readonly instructionsId: string;
@@ -287,6 +289,14 @@ function CourtDrawing(props: PaddleCourtProps): JSX.Element {
           />
         )}
       </For>
+      <line
+        class={styles['wake']}
+        x1={props.ball.x}
+        y1={props.ball.y}
+        x2={props.ball.x - (props.ball.vx ?? 0) * 0.065}
+        y2={props.ball.y - (props.ball.vy ?? 0) * 0.065}
+        stroke-width={props.ball.size * 0.72}
+      />
       <CourtBall
         testId={`${props.testId}-ball`}
         x={props.ball.x}

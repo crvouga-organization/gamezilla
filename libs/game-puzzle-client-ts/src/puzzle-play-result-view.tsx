@@ -1,5 +1,6 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
+import { PuzzleScore } from '@pkgs/game-board-ui-client-ts/composition';
 import { PuzzleReview } from '@pkgs/game-companion-client-ts/puzzle-tasks';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
@@ -97,6 +98,15 @@ export function PuzzleResultInfo(props: {
 }): JSX.Element {
   return (
     <Section purpose="outcome">
+      <Show
+        when={
+          props.attempt.status === 'solved' &&
+          props.attempt.result.completion?.outcome === 'solved' &&
+          props.attempt.result.completion.stars
+        }
+      >
+        {(stars) => <PuzzleScore stars={stars()} compact />}
+      </Show>
       <Show when={props.attempt.result.completion} keyed>
         {(completion) => (
           <PuzzleSummaryCard

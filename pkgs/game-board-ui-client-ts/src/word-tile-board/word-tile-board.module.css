@@ -83,6 +83,9 @@
 .cell[aria-disabled="true"] {
   cursor: default;
 }
+.cell:not([data-state="empty"]):not(:focus-visible) {
+  box-shadow: var(--ui-elev-bevel);
+}
 .cell[data-state="recent"]::before {
   content: "";
   position: absolute;
@@ -262,4 +265,9 @@
 .cell[data-lifted] {
   opacity: 0.5;
   cursor: grabbing;
+}
+
+:global([data-reduced-motion="true"]) .cell[data-arrived],
+:global([data-reduced-motion="true"]) .cell[data-state="tentative"] .letter {
+  animation: none;
 }

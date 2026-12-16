@@ -5,6 +5,8 @@ import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { PuzzleGrid, type PuzzleGridTile } from './puzzle-grid';
 
+export { PuzzleScore } from './puzzle-grid/stars';
+
 type Composition = { board: JSX.Element; instructions?: JSX.Element } & (
   | { operation: 'paint'; palette: JSX.Element }
   | { operation: 'define'; rules: JSX.Element }
@@ -54,6 +56,7 @@ export function Challenges(props: {
     id: string;
     title: string;
     completed: boolean;
+    stars?: 1 | 2 | 3 | undefined;
     progress: string;
   }[];
   resume: string | undefined;
@@ -65,6 +68,7 @@ export function Challenges(props: {
       (item, index): PuzzleGridTile => ({
         key: item.id,
         number: index + 1,
+        stars: item.stars,
         label: t`${index + 1}. ${item.title}, ${item.progress}`,
         state: item.completed
           ? 'solved'

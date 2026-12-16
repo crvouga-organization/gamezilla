@@ -120,6 +120,7 @@
 }
 .cell[data-connected="true"] .endpoint {
   background-color: var(--path-color);
+  box-shadow: var(--ui-elev-bevel);
   color: var(--path-canvas);
 }
 .lines {
@@ -204,11 +205,14 @@
     transition: transform var(--ui-duration-fast) var(--ui-easing-standard);
   }
   .cell[data-joined] .endpoint {
-    animation: join-path var(--ui-duration-fast) var(--ui-easing-standard);
+    animation: join-path var(--ui-duration-slow) var(--ui-easing-standard);
   }
   @keyframes join-path {
     from {
-      scale: 0.9;
+      scale: 0.84;
+    }
+    48% {
+      scale: 1.09;
     }
     to {
       scale: 1;

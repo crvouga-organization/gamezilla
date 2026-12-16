@@ -32,6 +32,8 @@ function presentation(hill: boolean): GameClientPresentation {
   return {
     canFlip: false,
     companionTip: quoridorCompanionTip,
+    companion: async () =>
+      (await import('./quoridor-review')).quoridorCompanion,
     cues: quoridorCues,
     name: () => (hill ? t`Quoridor: King of the Hill` : t`Classic Quoridor`),
     ruleReminder: () =>

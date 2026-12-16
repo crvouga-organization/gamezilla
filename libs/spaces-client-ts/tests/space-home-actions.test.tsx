@@ -413,7 +413,9 @@ async function mountMenu(args: {
     setItem: () => Promise.resolve(),
     deleteItem: () => Promise.resolve(),
   });
-  const Router = createSpaceRouter(createBrowse());
+  const browse = createBrowse();
+  const choose = mock(browse.choose);
+  const Router = createSpaceRouter({ ...browse, choose });
 
   const mounted = renderWithI18n(() => (
     <SpaceActionsTestTree
@@ -436,7 +438,7 @@ async function mountMenu(args: {
     ).not.toBe('true')
   );
 
-  return { ...mounted, room };
+  return { ...mounted, room, choose };
 }
 
 test('the game chooser shares one policy observation across role checks', async () => {
@@ -569,4 +571,12 @@ test('a guest does not see host Quick actions', () => {
   ));
 
   expect(screen.queryByText('Quick actions')).toBeNull();
+});
+
+test('opening and closing an already synced game skips offline storage writes', async () => {
+  const { choose } = await mountMenu({ kv: new KvImplInMemory() });
+  fireEvent.click(screen.getByTestId(Handles.gameMenu('example-puzzle')));
+  fireEvent.click(await screen.findByTestId('dummy-back-to-games'));
+  await waitFor(() => expect(screen.getByText('Pick a game')).toBeTruthy());
+  expect(choose).not.toHaveBeenCalled();
 });

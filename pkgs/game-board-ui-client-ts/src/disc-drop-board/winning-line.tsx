@@ -42,6 +42,8 @@ export function WinningLine(props: Win): JSX.Element {
     >
       <path
         d={winningPath(props)}
+        pathLength="1"
+        stroke-linecap="round"
         stroke="currentColor"
         stroke-width=".14"
         fill="none"

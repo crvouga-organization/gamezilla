@@ -1,4 +1,6 @@
+import { solveStars } from '@libs/game-puzzle-shared-ts/puzzle-stars';
 import { ContentDifficultyChip } from '@libs/puzzle-publication-client-ts/content-chips';
+import { PuzzleScore } from '@pkgs/game-board-ui-client-ts/composition';
 import { GameInformation } from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Summary } from '@pkgs/ui-records-client-ts/summary';
@@ -158,6 +160,39 @@ function SolvedBeforeNote(props: {
   );
 }
 
+function AttemptStars(props: {
+  readonly attempt: PuzzlePackStageScreenViewProps;
+}): JSX.Element {
+  return (
+    <Show
+      when={
+        !props.attempt.playtest &&
+        !props.attempt.unopenable &&
+        !props.attempt.rulesChanged
+      }
+    >
+      <Section purpose="indication">
+        <PuzzleScore stars={solveStars(props.attempt.hintsUsed ?? 0)} compact />
+        <Narrative purpose="metadata">
+          {props.attempt.complete ? (
+            <Show
+              when={props.attempt.hintsUsed}
+              fallback={<Trans>Solved without hints</Trans>}
+            >
+              <Trans>Replay without hints to earn three stars.</Trans>
+            </Show>
+          ) : (
+            <Trans>
+              Solve without hints for three stars. One hint earns two stars, and
+              more hints earn one.
+            </Trans>
+          )}
+        </Narrative>
+      </Section>
+    </Show>
+  );
+}
+
 function AttemptPanel(props: {
   readonly attempt: PuzzlePackStageScreenViewProps;
 }): JSX.Element {
@@ -191,6 +226,7 @@ function AttemptPanel(props: {
         </Section>
       </Show>
       <AttemptFigures attempt={props.attempt} />
+      <AttemptStars attempt={props.attempt} />
       <ContentAttemptSaveStatus
         saving={props.attempt.saving}
         changeError={props.attempt.changeError}

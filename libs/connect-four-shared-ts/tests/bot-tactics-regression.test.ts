@@ -7,7 +7,7 @@ import { chooseConnectFourColumn } from '@libs/connect-four-shared-ts/connect-fo
 import { present } from '@pkgs/assert-root-shared-ts/present';
 
 // regression: connect-four-bot-misses-immediate-defense
-test.each(['medium', 'hard'] as const)(
+test.each(['easy', 'medium', 'hard'] as const)(
   '%s blocks the vertical threat after the reduced nightly sequence',
   (difficulty) => {
     let game = newConnectFour();
