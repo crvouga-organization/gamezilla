@@ -17,11 +17,7 @@ export class Outbox {
     const type = input.message.type;
     const prefix = `${input.id.length}:${input.id}:`;
     const local = localConsumers(this.ctx.tx, type).map(
-      (id) => sql`
-        SELECT ${prefix + id}, e.id, ${id}, 0,
-               COALESCE(e.available_at, e.created_at), e.created_at, e.created_at
-          FROM outbox_events e
-         WHERE e.id = ${input.id} AND e.type = ${type}`
+      (id) => sql`SELECT ${id} AS consumer`
     );
     await Promise.all([
       this.ctx.tx.run(sql`
@@ -44,12 +40,14 @@ export class Outbox {
         INSERT INTO outbox_deliveries (
           id, event_id, consumer_id, attempts, available_at, created_at, updated_at
         )
-        SELECT ${prefix} || s.id, e.id, s.id, 0,
-               COALESCE(e.available_at, e.created_at), e.created_at, e.created_at
-          FROM outbox_events e
-          JOIN outbox_subscriptions s ON s.type = e.type
-         WHERE e.id = ${input.id}
-        ${local.length ? sql`UNION ALL ${join(local, ' UNION ALL ')}` : sql``}
+        SELECT ${prefix} || s.consumer, ${input.id}, s.consumer, 0,
+               ${availableIso}, ${nowIso}, ${nowIso}
+          FROM (
+                SELECT outbox_subscriptions.id AS consumer
+                  FROM outbox_subscriptions WHERE type = ${type}
+                ${local.length ? sql`UNION ALL ${join(local, ' UNION ALL ')}` : sql``}
+               ) s
+         WHERE s.consumer IS NOT NULL
         ON CONFLICT (event_id, consumer_id) DO NOTHING
       `),
     ]);
