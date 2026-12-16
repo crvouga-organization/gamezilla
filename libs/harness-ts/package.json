@@ -20,7 +20,6 @@
     "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload"
   },
   "dependencies": {
-    "yaml": "2.9.1",
     "@libs/app-config-shared-ts": "workspace:*",
     "@libs/app-env-client-ts": "workspace:*",
     "@libs/app-root-client-ts": "workspace:*",
@@ -109,7 +108,8 @@
     "emulates": "catalog:",
     "hono": "catalog:",
     "solid-js": "catalog:",
-    "stripe": "catalog:"
+    "stripe": "catalog:",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@pkgs/alloy-server-ts": "workspace:*",

@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
-import { useMenuStart } from '@libs/game-session-client-ts/game-session-screen';
 import { useGameSessionChoices } from '@libs/game-session-client-ts/use-game-session-choices';
+import { useMenuStart } from '@libs/game-session-client-ts/use-menu-start';
 import type {
   GameSessionChoice,
   GameSessionInput,

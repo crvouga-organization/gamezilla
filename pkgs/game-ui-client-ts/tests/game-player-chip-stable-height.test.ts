@@ -49,3 +49,7 @@ test('single-row compact timed chipFrame keeps chipFacts and chipTrailing on row
   expect(sheet).toContain('grid-area: 1 / 5 / 2 / 6;');
   expect(sheet).toContain('grid-area: 1 / 6 / 2 / 7;');
 });
+
+test('timed compact player chips keep chipName on one line without 2lh expansion', () => {
+  expect(read(SHEET)).not.toContain('block-size: 2lh');
+});
