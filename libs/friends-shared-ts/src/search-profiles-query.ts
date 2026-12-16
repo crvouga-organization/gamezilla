@@ -42,6 +42,13 @@ function isRateLimited(
   }
   recent.push({ at: nowMs, query: key });
   byUser.set(userId, recent);
+  if (byUser.size > 1000) {
+    for (const [k, stamps] of byUser) {
+      if (stamps.every((stamp) => stamp.at <= windowStart)) {
+        byUser.delete(k);
+      }
+    }
+  }
   return false;
 }
 

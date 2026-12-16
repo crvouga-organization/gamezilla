@@ -91,12 +91,14 @@ function useBoardPx(
         apply(node.offsetWidth || node.getBoundingClientRect().width);
       };
       const stopResize = observeElementResize(node, (entry) => {
-        apply(
+        const raw =
           entry?.borderBoxSize[0]?.inlineSize ??
-            (entry?.contentRect.width ?? 0) + 2 * node.clientLeft
+          (entry?.contentRect.width ?? 0) + 2 * node.clientLeft;
+        apply(
+          raw > 0 ? raw : node.offsetWidth || node.getBoundingClientRect().width
         );
       });
-      if (typeof ResizeObserver === 'undefined') onLayout();
+      onLayout();
       node.addEventListener(ELEMENT_LAYOUT_EVENT, onLayout);
       return () => {
         stopResize();

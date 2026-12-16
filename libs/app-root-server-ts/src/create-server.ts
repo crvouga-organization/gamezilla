@@ -5,7 +5,10 @@ import {
   API_PATH_PREFIX,
   createAuthProvider,
 } from '@libs/app-root-shared-ts/auth-provider';
-import { apiCors } from '@libs/app-root-shared-ts/cors';
+import {
+  allowedCorsOriginsForServer,
+  createApiCors,
+} from '@libs/app-root-shared-ts/cors';
 import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
 import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
 import { AuthApiRoutes } from '@libs/auth-server-ts/auth-routes';
@@ -145,7 +148,7 @@ function createApiErrorHandler(
     const traceId = currentCorrelation().traceId ?? requestTraceId;
     return c.json(
       {
-        error: message,
+        error: exposeTraceId ? message : 'Internal server error',
         ...traceIdField(exposeTraceId, traceId),
       },
       500
@@ -247,6 +250,27 @@ function buildAuthApiRoutes(env: ServerEnv, nextCheckpoint: () => string) {
   ).build();
 }
 
+function mountFeatureRouters(
+  shell: Hono<ApiHonoEnv<AuthContext>>,
+  args: {
+    readonly env: ServerEnv;
+    readonly auth: AuthProvider;
+    readonly servers: ComposedSubServers;
+    readonly sync: Awaited<ReturnType<typeof createSyncApp>>;
+    readonly nextCheckpoint: () => string;
+  }
+): void {
+  const { env, auth, servers, sync, nextCheckpoint } = args;
+  mountBrowserTelemetryIngress(shell, { ...env, now: env.clock.now });
+  mountAuthHandler(shell, auth);
+  shell
+    .route('/', buildAuthApiRoutes(env, nextCheckpoint))
+    .route('/', sync)
+    .route('/', createPubSubApp(servers, env.events ?? undefined))
+    .route('/', createRoomApp(servers.roomGrants))
+    .route('/', createBugReporterTrustApp());
+}
+
 function createServerRouter(args: {
   readonly env: ServerEnv;
   readonly auth: AuthProvider;
@@ -261,7 +285,15 @@ function createServerRouter(args: {
 
   const shell = new Hono<ApiHonoEnv<AuthContext>>()
     .use('*', createRequestTelemetryMiddleware(env.clock.now))
-    .use('*', apiCors)
+    .use(
+      '*',
+      createApiCors(
+        allowedCorsOriginsForServer({
+          serverUrl: env.serverUrl,
+          protection,
+        })
+      )
+    )
     .route('/', createCompanionAudioApp(env.blob, protection !== 'production'))
     .use(
       '*',
@@ -283,14 +315,13 @@ function createServerRouter(args: {
       })
     )
     .route('/', createHealthApp({ clock: env.clock, timers: env.timers }));
-  mountBrowserTelemetryIngress(shell, env);
-  mountAuthHandler(shell, auth);
-  shell
-    .route('/', buildAuthApiRoutes(env, args.nextCheckpoint))
-    .route('/', sync)
-    .route('/', createPubSubApp(servers, env.events ?? undefined))
-    .route('/', createRoomApp(servers.roomGrants))
-    .route('/', createBugReporterTrustApp());
+  mountFeatureRouters(shell, {
+    env,
+    auth,
+    servers,
+    sync,
+    nextCheckpoint: args.nextCheckpoint,
+  });
 
   mountSubRouters(shell, { env, auth, servers });
   return shell.onError(createApiErrorHandler(log, protection !== 'production'));

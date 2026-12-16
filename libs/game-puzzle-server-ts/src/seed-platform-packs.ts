@@ -13,7 +13,7 @@ import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { bulk, join } from '@pkgs/sql-root-shared-ts/sql';
 import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
 import type { BundledPuzzlePack } from '@pkgs/turn-game-shared-ts/puzzle-content';
 
@@ -49,6 +49,8 @@ export const PLATFORM_TABLES = [
 
 type Stored = {
   readonly id: string;
+  readonly kind: string;
+  readonly status: string;
   readonly published_revision_id: string;
   readonly publication_count: number;
   readonly published_at: string | Date | null;
@@ -66,6 +68,7 @@ type PackItemSeed = readonly [
 type Plan = {
   readonly documents: readonly (readonly [ContentDocument, number])[];
   readonly reordered: readonly (readonly [ContentDocument, number])[];
+  readonly retiredPackIds: readonly string[];
   readonly revisions: readonly ContentRevision[];
   readonly items: readonly PackItemSeed[];
   readonly packs: number;
@@ -76,6 +79,7 @@ type Plan = {
 type PlanBuilder = {
   documents: (readonly [ContentDocument, number])[];
   reordered: (readonly [ContentDocument, number])[];
+  retiredPackIds: string[];
   revisions: ContentRevision[];
   items: PackItemSeed[];
   packs: number;
@@ -130,7 +134,10 @@ type Candidate = {
 
 function addEdition(plan: PlanBuilder, candidate: Candidate): void {
   const { document, revision, prior, ordinal } = candidate;
-  if (prior?.published_revision_id === revision.id) {
+  if (
+    prior?.status === 'published' &&
+    prior.published_revision_id === revision.id
+  ) {
     if (
       document.kind === 'pack' &&
       (prior.published_at === null ||
@@ -161,6 +168,7 @@ function planEditions(
   const plan: PlanBuilder = {
     documents: [],
     reordered: [],
+    retiredPackIds: [],
     revisions: [],
     items: [],
     packs: 0,
@@ -178,6 +186,11 @@ function planEditions(
       prior: stored.get(document.id),
       ordinal,
     });
+  }
+  for (const [id, row] of stored) {
+    if (row.kind === 'pack' && !order.has(id) && row.status !== 'withdrawn') {
+      plan.retiredPackIds.push(id);
+    }
   }
   return plan;
 }
@@ -200,7 +213,11 @@ export class SeedPlatformPacks {
           `${set.gameId}: ${set.packs.length} packs exceed the ${PLATFORM_PACK_LIMIT} a library lists`
         );
       const plan = await this.#plan(set);
-      if (plan.documents.length > 0 || plan.reordered.length > 0) {
+      if (
+        plan.documents.length > 0 ||
+        plan.reordered.length > 0 ||
+        plan.retiredPackIds.length > 0
+      ) {
         changed = true;
         await this.db.transaction(async (tx) => this.#write(tx, plan, at));
       }
@@ -231,10 +248,10 @@ export class SeedPlatformPacks {
 
   async #stored(gameId: string): Promise<Map<string, Stored>> {
     const rows = await this.db.query(sql<Stored>`
-          SELECT d.id, d.published_revision_id, d.publication_count, p.published_at
+          SELECT d.id, d.kind, d.status, d.published_revision_id, d.publication_count, p.published_at
           FROM puzzle_content_documents d
           LEFT JOIN puzzle_content_publications p ON p.id = d.id
-          WHERE d.owner_id = 'bundled' AND d.game_id = ${gameId}
+          WHERE d.owner_id = 'bundled' AND d.game_id = ${gameId} AND d.deleted_at IS NULL
         `);
     return new Map(rows.map((row) => [row.id, row]));
   }
@@ -270,7 +287,29 @@ export class SeedPlatformPacks {
       await insertChunked(plan.items, (rows) =>
         tx.run(packItemInsert(rows, at))
       );
+    if (plan.retiredPackIds.length > 0) {
+      await insertChunked(plan.retiredPackIds, async (ids) => {
+        await tx.run(retireDocuments(ids, at));
+        await tx.run(retirePublications(ids, at));
+      });
+    }
   }
+}
+
+function retireDocuments(ids: readonly string[], at: string) {
+  return sql`UPDATE puzzle_content_documents
+        SET status = ${'withdrawn'}, updated_at = ${at}
+        WHERE owner_id = 'bundled' AND deleted_at IS NULL AND id IN (${join(
+          ids.map((id) => sql`${id}`)
+        )})`;
+}
+
+function retirePublications(ids: readonly string[], at: string) {
+  return sql`UPDATE puzzle_content_publications
+        SET status = ${'withdrawn'}, updated_at = ${at}
+        WHERE owner_id = 'bundled' AND deleted_at IS NULL AND id IN (${join(
+          ids.map((id) => sql`${id}`)
+        )})`;
 }
 
 function revisionInsert(rows: readonly ContentRevision[], at: string) {
@@ -321,6 +360,7 @@ function documentInsert(
         ON CONFLICT (id) DO UPDATE SET
           published_revision_id = excluded.published_revision_id,
           publication_count = excluded.publication_count,
+          status = excluded.status,
           updated_at = excluded.updated_at`;
 }
 
@@ -348,6 +388,7 @@ function publicationInsert(
         ON CONFLICT (id) DO UPDATE SET
           published_revision_id = excluded.published_revision_id,
           publication_count = excluded.publication_count,
+          status = excluded.status,
           published_at = excluded.published_at,
           updated_at = excluded.updated_at`;
 }

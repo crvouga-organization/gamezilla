@@ -23,8 +23,24 @@ type Steering = {
   readonly readOnly?: Accessor<boolean>;
   readonly onAction: (action: string) => void;
 };
-export function createSokobanSteering(args: Steering) {
-  const cues = useGameCuePort();
+function adjacentStepDirection(
+  board: SokobanBoard,
+  worker: SokobanPosition['worker'],
+  index: number
+): SokobanDirection | null {
+  const cell = cellOf(board, index);
+  const dx = cell.x - worker.x;
+  const dy = cell.y - worker.y;
+  if (Math.abs(dx) + Math.abs(dy) !== 1) return null;
+  if (dx === 1) return 'right';
+  if (dx === -1) return 'left';
+  return dy === 1 ? 'down' : 'up';
+}
+
+function createMoveQueue(
+  args: Steering,
+  cues: ReturnType<typeof useGameCuePort>
+) {
   const [refusal, setRefusal] = createSignal((): Refusal | null => {
     args.position();
     return null;
@@ -43,42 +59,76 @@ export function createSokobanSteering(args: Steering) {
     setRefusal(null);
     args.onAction(encodeSokobanAction(direction));
   };
-  const route = createWalking(args, attempt, () => cues.play('refused'));
+  const enqueue = (direction: SokobanDirection): void => {
+    if (queued().length >= QUEUE_LIMIT) {
+      cues.play('refused');
+      setQueueOverflow(true);
+    } else setQueued((waiting) => [...waiting, direction]);
+  };
+  const clear = (): void => {
+    setQueued([]);
+    setQueueOverflow(false);
+  };
+  const drain = (): boolean => {
+    const [next, ...rest] = queued();
+    if (next === undefined) return false;
+    setQueued(rest);
+    attempt(next);
+    return true;
+  };
+  return { refusal, queueOverflow, attempt, enqueue, clear, drain };
+}
+
+export function createSokobanSteering(args: Steering) {
+  const cues = useGameCuePort();
+  const queue = createMoveQueue(args, cues);
+  const route = createWalking(args, queue.attempt, () => cues.play('refused'));
+  let pendingTap: number | null = null;
   const steer = (direction: SokobanDirection, repeated = false): void => {
+    pendingTap = null;
     route.cancel();
     if (args.readOnly?.()) return;
-    if (!args.disabled()) attempt(direction, repeated);
-    else if (!repeated) {
-      if (queued().length >= QUEUE_LIMIT) {
-        cues.play('refused');
-        setQueueOverflow(true);
-      } else setQueued((waiting) => [...waiting, direction]);
+    if (!args.disabled()) queue.attempt(direction, repeated);
+    else if (!repeated) queue.enqueue(direction);
+  };
+  const tap = (index: number) => {
+    if (args.readOnly?.()) return;
+    if (args.disabled()) {
+      pendingTap = index;
+      return;
     }
+    pendingTap = null;
+    const adjacent = adjacentStepDirection(
+      args.board(),
+      args.position().worker,
+      index
+    );
+    if (adjacent !== null) steer(adjacent);
+    else route.walkTo(index);
   };
   createEffect(
     () => [args.disabled(), args.position(), args.readOnly?.()] as const,
     ([disabled, , readOnly]) => {
       if (readOnly) {
-        setQueued([]);
-        setQueueOverflow(false);
+        pendingTap = null;
+        queue.clear();
         return;
       }
-      const [next, ...rest] = untrack(queued);
-      if (disabled || next === undefined) return;
-      setQueued(rest);
-      untrack(() => attempt(next));
+      if (disabled) return;
+      if (untrack(queue.drain)) return;
+      if (pendingTap !== null) {
+        const destination = pendingTap;
+        pendingTap = null;
+        untrack(() => tap(destination));
+      }
     }
   );
-  const tap = (index: number) => {
-    const cell = cellOf(args.board(), index);
-    const worker = args.position().worker;
-    const dx = cell.x - worker.x;
-    const dy = cell.y - worker.y;
-    if (Math.abs(dx) + Math.abs(dy) === 1)
-      steer(dx === 1 ? 'right' : dx === -1 ? 'left' : dy === 1 ? 'down' : 'up');
-    else route.walkTo(index);
+  return {
+    steer,
+    tap,
+    refusal: queue.refusal,
+    queueOverflow: queue.queueOverflow,
   };
-  return { steer, tap, refusal, queueOverflow };
 }
 
 function createWalking(

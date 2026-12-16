@@ -115,23 +115,23 @@ function push(
   frame: Frame,
   seat: Seat,
   motion: { direction: SokobanDirection; box: number }
-) {
+): 'moved' | 'heavy' | null {
   const { direction, box } = motion;
   const item = board.cargo[box];
   const at = frame.boxes[box];
-  if (!item || at === undefined) return false;
+  if (!item || at === undefined) return null;
   const other = seat === 0 ? 1 : 0;
+  const heavy = item.symbol === 'H';
   if (
-    item.symbol === 'H' &&
+    heavy &&
     adjacent(board.width, frame.bots[other], direction) !== frame.bots[seat]
   )
-    return false;
+    return null;
   const end = slide(board, frame, at, { direction, ice: item.symbol === '~' });
-  if (end < 0) return false;
+  if (end < 0) return null;
   frame.boxes[box] = end;
   frame.pushes++;
-  if (item.symbol === 'H') frame.bots[other] = frame.bots[seat];
-  return true;
+  return heavy ? 'heavy' : 'moved';
 }
 
 function visit(board: Depot, frame: Frame, seat: Seat, at: number) {
@@ -143,6 +143,24 @@ function visit(board: Depot, frame: Frame, seat: Seat, at: number) {
   }
   frame.moves++;
   return frame;
+}
+
+function assistHeavyPush(
+  board: Depot,
+  frame: Frame,
+  seat: Seat,
+  assistFrom: number
+): boolean {
+  const other = seat === 0 ? 1 : 0;
+  const assistEnd = transfer(
+    board,
+    frame,
+    assistFrom,
+    board.floor[assistFrom] ?? ' '
+  );
+  if (assistEnd < 0) return false;
+  frame.bots[other] = assistEnd;
+  return true;
 }
 
 export function stepRelay(
@@ -160,10 +178,14 @@ export function stepRelay(
   };
   const cell = adjacent(board.width, frame.bots[seat], direction);
   const box = frame.boxes.indexOf(cell);
-  if (box >= 0 && !push(board, frame, seat, { direction, box })) return null;
+  const pushed = box >= 0 ? push(board, frame, seat, { direction, box }) : null;
+  if (box >= 0 && pushed === null) return null;
+  const assistFrom = frame.bots[seat];
   const end = landing(board, frame, cell, false);
   if (end < 0) return null;
   visit(board, frame, seat, end);
+  if (pushed === 'heavy' && !assistHeavyPush(board, frame, seat, assistFrom))
+    return null;
   if (
     !powered(board, frame) &&
     [...frame.bots, ...frame.boxes].some((at) => board.floor[at] === '|')

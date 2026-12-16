@@ -85,12 +85,16 @@ export function searchPairs(
 ): void {
   const pending: SearchTask[] = [{ kind: 'pairs', paths }];
   const limit = TASKS_PER_NODE * (search.maxNodes + 1);
-  for (let task = 0; task < limit && pending.length > 0; task++) {
+  for (
+    let task = 0;
+    task < limit && pending.length > 0 && !search.exhausted;
+    task++
+  ) {
     const current = pending.pop();
     if (current !== undefined)
       pending.push(...expandTask(search, current).reverse());
   }
-  if (pending.length > 0)
+  if (pending.length > 0 && !search.exhausted)
     throw new Error('Numberlink search exceeded its task bound');
 }
 

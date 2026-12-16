@@ -6,7 +6,6 @@ import {
   AccountDeviceLoading,
   AccountDevicesLoading,
   AccountLoading,
-  AccountProvidersLoading,
 } from './account-route-loading';
 import { DEV_INSPECTOR_ENABLED } from './dev-inspector-enabled';
 import MoreScreen from './more';
@@ -26,12 +25,6 @@ const AccountDevicesScreen = deferredComponent(
   () => import('./account-devices'),
   {
     fallback: () => createComponent(AccountDevicesLoading, {}),
-  }
-);
-const AccountProvidersScreen = deferredComponent(
-  () => import('./account-providers'),
-  {
-    fallback: () => createComponent(AccountProvidersLoading, {}),
   }
 );
 const ClientEventsScreen = deferredComponent(() => import('./client-events'));
@@ -84,7 +77,7 @@ export const PRODUCTION_SHELL_ROUTE_TABLE: readonly AppRouteEntry[] = [
   { path: '/more/account', component: AccountScreen },
   {
     path: '/more/account/providers',
-    component: AccountProvidersScreen,
+    component: redirectTo('/more/account', AccountScreen),
   },
   {
     path: '/more/account/devices',

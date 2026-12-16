@@ -3,10 +3,7 @@ import type {
   AudioPlayerHandle,
   AudioPlayerStatus,
 } from '@pkgs/sounds-shared-ts/ports';
-import {
-  isAutoplayBlockedError,
-  isReleasedSharedObjectError,
-} from '@pkgs/sounds-shared-ts/safe-audio-play';
+import { isReleasedSharedObjectError } from '@pkgs/sounds-shared-ts/safe-audio-play';
 import { SONIC_SPEECH } from '@pkgs/sounds-shared-ts/sonic-identity';
 
 export type TtsPlayerSnapshot = {
@@ -28,10 +25,6 @@ export type TtsPlayerController = {
 function clampVolume(value: number): number {
   if (!Number.isFinite(value)) return SONIC_SPEECH.playbackGain;
   return Math.min(1, Math.max(0, value));
-}
-
-function isIgnorablePlayError(error: unknown): boolean {
-  return isAutoplayBlockedError(error) || isReleasedSharedObjectError(error);
 }
 
 function rethrowUnlessReleased(error: unknown): void {
@@ -214,16 +207,14 @@ class TtsPlayerControllerImpl implements TtsPlayerController {
       if (result !== undefined && typeof result.then === 'function') {
         void result.then(
           () => this.release(),
-          (error: unknown) => {
-            if (!isIgnorablePlayError(error)) throw error;
+          () => {
             clearLeadIn();
           }
         );
       } else {
         this.release();
       }
-    } catch (error) {
-      if (!isIgnorablePlayError(error)) throw error;
+    } catch {
       clearLeadIn();
     }
   }

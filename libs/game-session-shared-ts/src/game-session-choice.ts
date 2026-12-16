@@ -12,6 +12,7 @@ export const gameSessionChoiceSchema = z.discriminatedUnion('operation', [
       operation: z.literal('create'),
       game: z.string().min(1).max(128).optional(),
       mode: z.enum(PLAY_MODES).default('vs-human'),
+      difficulty: z.enum(['easy', 'medium', 'hard']).optional(),
     })
     .strict(),
   z

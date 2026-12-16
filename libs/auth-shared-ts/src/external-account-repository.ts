@@ -206,6 +206,22 @@ export class ExternalAccountRepository {
       externalUserId
     );
   }
+
+  async replaceExternalAccountId(args: {
+    readonly userId: string;
+    readonly provider: string;
+    readonly externalId: string;
+    readonly now: () => number;
+  }): Promise<void> {
+    const nowIso = new Date(args.now()).toISOString();
+    await this.db.run(sql<void>`
+      UPDATE auth_external_accounts
+      SET external_id = ${args.externalId},
+          updated_at = ${nowIso}
+      WHERE user_id = ${args.userId}
+        AND provider = ${args.provider}
+    `);
+  }
 }
 
 export async function readMetadataEmail(

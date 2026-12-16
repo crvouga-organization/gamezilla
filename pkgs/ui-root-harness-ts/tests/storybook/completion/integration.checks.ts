@@ -149,6 +149,10 @@ for (const sample of [
       await open(page, sample.story, { width, height: 900 });
       const content = page.getByTestId('game-session-content');
       await expect(content.getByText('Live', { exact: true })).toHaveCount(0);
+      if (sample.story === 'stage--offline-local')
+        await expect(
+          page.getByTestId('game-session-connection-needed')
+        ).toHaveCount(0);
       if (sample.says !== null)
         await expect(
           page.getByText(sample.says, { exact: false }).first()

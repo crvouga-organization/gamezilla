@@ -1,5 +1,9 @@
 import { expect, test } from 'bun:test';
-import { createAuthSessionOpener } from '../src/wall-capacitor-navigation';
+import type { OpenAuthSessionResult } from '@pkgs/auth-root-shared-ts/open-auth-session';
+import {
+  createAuthNavigationHandlers,
+  createAuthSessionOpener,
+} from '../src/wall-capacitor-navigation';
 
 const callbackUrl = 'https://www.example.test/sso-callback';
 const policy = {
@@ -51,4 +55,67 @@ test('sign-in rejects an unexpected destination or callback', async () => {
     expect(() => open(launch + 'x', callbackUrl)).toThrow('destination');
     await expect(open(launch, callbackUrl)).rejects.toThrow('response');
   }
+});
+
+test('browserFinished arriving just before appUrlOpen waits for grace window so OAuth callback succeeds', async () => {
+  const state: {
+    pending: ((result: OpenAuthSessionResult) => void) | undefined;
+    received?: boolean;
+  } = { pending: undefined, received: false };
+  let closedBrowser = false;
+  let scheduled: (() => void) | undefined;
+  let cleared = false;
+
+  const handlers = createAuthNavigationHandlers(policy, state, {
+    presentRoute: () => undefined,
+    closeBrowser: async () => {
+      closedBrowser = true;
+    },
+    scheduleTimeout: (fn) => {
+      scheduled = fn;
+      return () => {
+        cleared = true;
+        scheduled = undefined;
+      };
+    },
+  });
+
+  const pendingResult = new Promise<unknown>((resolve) => {
+    state.pending = resolve;
+  });
+
+  handlers.onBrowserFinished();
+  expect(scheduled).toBeDefined();
+
+  handlers.onLink({ url: `${callbackUrl}?code=race` });
+  expect(cleared).toBe(true);
+  expect(closedBrowser).toBe(true);
+  expect(await pendingResult).toEqual({
+    type: 'success',
+    url: `${callbackUrl}?code=race`,
+  });
+});
+
+test('browserFinished resolves cancel once grace window elapses with no callback', async () => {
+  const state: {
+    pending: ((result: OpenAuthSessionResult) => void) | undefined;
+  } = { pending: undefined };
+  let scheduled: (() => void) | undefined;
+
+  const handlers = createAuthNavigationHandlers(policy, state, {
+    presentRoute: () => undefined,
+    scheduleTimeout: (fn) => {
+      scheduled = fn;
+      return () => {
+        scheduled = undefined;
+      };
+    },
+  });
+
+  const pendingResult = new Promise<unknown>((resolve) => {
+    state.pending = resolve;
+  });
+  handlers.onBrowserFinished();
+  scheduled?.();
+  expect(await pendingResult).toEqual({ type: 'cancel' });
 });

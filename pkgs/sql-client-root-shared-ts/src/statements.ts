@@ -1,4 +1,5 @@
-import { type Sql, unsafe } from '@pkgs/sql-root-shared-ts/sql';
+import { assertSqlIdentifier } from '@pkgs/sql-root-shared-ts/assert-sql-identifier';
+import { raw, type Sql, unsafe } from '@pkgs/sql-root-shared-ts/sql';
 import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
 import type { SqlClient, SqlTx } from './interface';
 
@@ -60,4 +61,26 @@ export function executeSqlStatements(
     }
     return results;
   });
+}
+
+export async function runWithSqlSavepoint(args: {
+  readonly tx: SqlTx;
+  readonly name: string;
+  readonly run: () => Promise<void>;
+  readonly onRollback: (error: unknown) => Promise<void>;
+  readonly shouldRethrow?: (error: unknown) => boolean;
+}): Promise<boolean> {
+  assertSqlIdentifier(args.name, 'savepoint');
+  await args.tx.run(raw(`SAVEPOINT ${args.name}`));
+  try {
+    await args.run();
+    await args.tx.run(raw(`RELEASE SAVEPOINT ${args.name}`));
+    return true;
+  } catch (error) {
+    if (args.shouldRethrow?.(error)) throw error;
+    await args.tx.run(raw(`ROLLBACK TO SAVEPOINT ${args.name}`));
+    await args.tx.run(raw(`RELEASE SAVEPOINT ${args.name}`));
+    await args.onRollback(error);
+    return false;
+  }
 }

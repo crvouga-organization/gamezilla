@@ -170,6 +170,7 @@ export function newGameSession(options: {
   position: string;
   sides?: readonly GameSide[];
   mode?: PlayMode;
+  difficulty?: BotDifficulty | undefined;
 }): GameSession {
   const {
     id,
@@ -177,7 +178,9 @@ export function newGameSession(options: {
     position,
     sides = ['white', 'black'],
     mode = 'vs-human',
+    difficulty,
   } = options;
+  const initialDifficulty = difficulty ?? DEFAULT_BOT_DIFFICULTY;
   assertGameSides({ id: 'play-game', sides });
   const opponent =
     mode === 'vs-bot' ? BOT_GAME_SESSION_SIDE : OPEN_GAME_SESSION_SIDE;
@@ -195,10 +198,10 @@ export function newGameSession(options: {
     minutes: 0,
     increment: 0,
     difficulty: {
-      white: DEFAULT_BOT_DIFFICULTY,
-      black: DEFAULT_BOT_DIFFICULTY,
-      red: DEFAULT_BOT_DIFFICULTY,
-      blue: DEFAULT_BOT_DIFFICULTY,
+      white: initialDifficulty,
+      black: initialDifficulty,
+      red: initialDifficulty,
+      blue: initialDifficulty,
     },
     revision: 0,
     startedAt: null,

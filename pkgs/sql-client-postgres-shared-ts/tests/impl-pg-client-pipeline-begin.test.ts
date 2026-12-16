@@ -110,3 +110,39 @@ test('SqlClientImplPgClient skips ROLLBACK when pipelined BEGIN itself fails', a
 
   expect(tracker.executed).not.toContain('ROLLBACK');
 });
+
+test('SqlClientImplPgClient drains un-awaited in-flight tx queries before COMMIT and rejects post-completion tx calls', async () => {
+  const tracker = createWaveTrackingPgClient({ pipeline: false });
+  const db = new SqlClientImplPgClient(
+    tracker.client,
+    createPostgresDbScope('public'),
+    false
+  );
+  const leakedTx = await db.transaction(async (tx) => {
+    void tx.query(sql<{ n: number }>`SELECT 42 AS n`);
+    return tx;
+  });
+
+  expect(tracker.executed).toEqual([
+    'BEGIN ISOLATION LEVEL SERIALIZABLE',
+    'SELECT 42 AS n',
+    'COMMIT',
+  ]);
+  await expect(leakedTx.query(sql<{ n: number }>`SELECT 99`)).rejects.toThrow(
+    'Transaction has already ended'
+  );
+  await expect(leakedTx.run(sql`SELECT 99`)).rejects.toThrow(
+    'Transaction has already ended'
+  );
+  await expect(
+    leakedTx.prepare(sql<{ n: number }>`SELECT 99`).query()
+  ).rejects.toThrow('Transaction has already ended');
+  await expect(leakedTx.transaction(async () => 1)).rejects.toThrow(
+    'Transaction has already ended'
+  );
+  expect(tracker.executed).toEqual([
+    'BEGIN ISOLATION LEVEL SERIALIZABLE',
+    'SELECT 42 AS n',
+    'COMMIT',
+  ]);
+});

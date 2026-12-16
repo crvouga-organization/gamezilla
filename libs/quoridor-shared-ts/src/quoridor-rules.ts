@@ -58,7 +58,14 @@ export function createQuoridorRules(mode: QuoridorMode): GameRules {
       return 'Quoridor turn: ' + names[QUORIDOR_SIDES.indexOf(turn)];
     },
     sides: mode === 'classic' ? QUORIDOR_SIDES.slice(0, 2) : QUORIDOR_SIDES,
-    recognizes: (position) => position.startsWith(`quoridor:1:${mode}:`),
+    recognizes: (position) => {
+      if (!position.startsWith(`quoridor:1:${mode}:`)) return false;
+      try {
+        return decodeQuoridor(position).mode === mode;
+      } catch {
+        return false;
+      }
+    },
     initial: () => encodeQuoridor(newQuoridor(mode)),
     play(position, action) {
       let game: Quoridor;

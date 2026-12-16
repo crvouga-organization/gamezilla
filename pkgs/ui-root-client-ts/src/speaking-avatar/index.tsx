@@ -25,6 +25,7 @@ import {
 import { iconPixels } from '../create-icon/index';
 import { AutomationArt } from '../illustration/index';
 import { ResponsiveSurface } from '../responsive-surface/index';
+import { useScreenActive } from '../screen-focus/index';
 import type { SoundIndicatorState } from '../sound-indicator/index';
 import { SoundIndicator } from '../sound-indicator/index';
 import { SpeechBubble } from '../speech-bubble/index';
@@ -366,8 +367,9 @@ function CompanionSettings(props: {
 
 function useAvatarSpeech(props: SpeakingAvatarProps) {
   const ambient = useCompanionVoice();
+  const screenActive = useScreenActive();
   const voice = useAvatarVoice(() =>
-    props.speak === false ? undefined : props.prompt
+    props.speak === false || !screenActive() ? undefined : props.prompt
   );
   const preview = createMemo(() => ({
     text: props.message,

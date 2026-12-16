@@ -155,16 +155,16 @@ export async function signedInRequests(
   input: { readonly environment: string } & TrailWindow
 ): Promise<SignedInRequests> {
   const base = `name = "http.server.request" && resource.deployment.environment.name = ${JSON.stringify(input.environment)} && span.http.route =~ ${JSON.stringify(SIGNED_IN_ROUTES)} && span.http.response.status_code = 200`;
-  const [answered, named] = await Promise.all([
+  const [answered, nameless] = await Promise.all([
     search(http, access, { query: `{ ${base} }`, window: input }),
     search(http, access, {
-      query: `{ ${base} && span.user.id != nil }`,
+      query: `{ ${base} && span.user.id = nil }`,
       window: input,
     }),
   ]);
   return {
     answered: answered.length,
-    nameless: Math.max(0, answered.length - named.length),
+    nameless: nameless.length,
   };
 }
 

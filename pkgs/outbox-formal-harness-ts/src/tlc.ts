@@ -66,7 +66,7 @@ function tlcIn(
       '-lncheck',
       'final',
       '-workers',
-      '1',
+      'auto',
       '-config',
       config,
       '-metadir',

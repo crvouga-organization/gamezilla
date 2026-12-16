@@ -17,7 +17,15 @@ export function parseConnectFourColumn(action: string): number | null {
 }
 export const connectFourRules: GameRules = {
   id: 'connect-four',
-  recognizes: (position) => position.startsWith('c4:'),
+  recognizes: (position) => {
+    if (!/^c4:1:[0-6]{0,42}$/.test(position)) return false;
+    try {
+      decodeConnectFour(position);
+      return true;
+    } catch {
+      return false;
+    }
+  },
   initial: () => encodeConnectFour(newConnectFour()),
   play(position, action) {
     const column = parseConnectFourColumn(action);

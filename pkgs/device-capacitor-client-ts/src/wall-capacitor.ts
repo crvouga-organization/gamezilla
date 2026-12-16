@@ -23,7 +23,7 @@ import {
   capacitorNavigation,
   type LinkPolicy,
 } from './wall-capacitor-navigation';
-import { createCapacitorSqlClientFactory } from './wall-capacitor-sqlite';
+import { createCapacitorSqlClientPorts } from './wall-capacitor-sqlite';
 import { nativeStorage } from './wall-capacitor-storage';
 
 type SystemChromePlugin = {
@@ -134,7 +134,7 @@ export async function createCapacitorPlatform(
     capacitorNavigation(policy),
   ]);
   const storeBilling = createCapacitorStoreBilling();
-  const createSqlClient = createCapacitorSqlClientFactory();
+  const sqlPorts = createCapacitorSqlClientPorts();
   const revealApp = (): void => {
     if (Capacitor.getPlatform() === 'ios') {
       void SystemChrome.revealApp?.().catch(() => undefined);
@@ -146,6 +146,11 @@ export async function createCapacitorPlatform(
     revealApp,
     secureStorage: nativeStorage(),
     ...(storeBilling !== undefined ? { storeBilling } : {}),
-    ...(createSqlClient !== undefined ? { createSqlClient } : {}),
+    ...(sqlPorts !== undefined
+      ? {
+          createSqlClient: sqlPorts.createSqlClient,
+          resetLocalSql: sqlPorts.resetLocalSql,
+        }
+      : {}),
   };
 }

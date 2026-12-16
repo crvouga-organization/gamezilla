@@ -60,12 +60,10 @@ function winningCard(position: HeartsPosition): Card | null {
 
 function leadCard(byRank: readonly Card[], random: () => number): Card {
   const safe = byRank.filter((card) => cardPoints(card) === 0);
-  const lowest = present(
-    (safe.length > 0 ? safe : byRank)[0],
-    '(safe.length > 0 ? safe : byRank)[0]'
-  );
+  const pool = safe.length > 0 ? safe : byRank;
+  const lowest = present(pool[0], 'pool[0]');
   return pick(
-    byRank.filter((card) => rankOf(card) === rankOf(lowest)),
+    pool.filter((card) => rankOf(card) === rankOf(lowest)),
     random
   );
 }
@@ -97,9 +95,13 @@ function followCard(
     currentTrick(position),
     'currentTrick(position)'
   ).cards.some((card) => cardPoints(card) > 0);
-  return last && !pointsOnTable
-    ? present(byRank.at(-1), 'byRank.at(-1)')
-    : present(byRank[0], 'byRank[0]');
+  if (last && !pointsOnTable) {
+    const clean = byRank.filter((card) => cardPoints(card) === 0);
+    return clean.length > 0
+      ? present(clean.at(-1), 'clean.at(-1)')
+      : present(byRank[0], 'byRank[0]');
+  }
+  return present(byRank[0], 'byRank[0]');
 }
 
 function chooseCard(

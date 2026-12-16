@@ -82,8 +82,10 @@ function PrefetchAfterOpening(props: {
   const env = useClientEnv();
   let disposed = false;
   let disposeGuards: (() => void) | undefined;
+  let cancelIdle: (() => void) | undefined;
   onCleanup(() => {
     disposed = true;
+    cancelIdle?.();
     disposeGuards?.();
   });
   const installGuards = (): void => {
@@ -92,10 +94,8 @@ function PrefetchAfterOpening(props: {
     });
   };
   onSettled(() => {
-    const start = (): void => {
-      props.onOpened();
-      if (props.installPerfAssertions) installGuards();
-      reportAppUsable();
+    const runPrefetch = (): void => {
+      if (disposed) return;
       void Promise.allSettled([
         ENGLISH_MESSAGES.load().then(({ messages }) =>
           i18n.load('en', messages)
@@ -107,6 +107,14 @@ function PrefetchAfterOpening(props: {
         reportAppPrefetched();
         if (!disposed) props.onPrefetched();
       });
+    };
+    const start = (): void => {
+      props.onOpened();
+      if (props.installPerfAssertions) installGuards();
+      reportAppUsable();
+      if (disposed) return;
+      const id = env.timers.setTimeout(runPrefetch, 150);
+      cancelIdle = () => env.timers.clearTimeout(id);
     };
     opening.afterReveal(start);
   });

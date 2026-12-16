@@ -13,6 +13,7 @@ import {
   type UiCue,
   UiCueProvider,
 } from '@pkgs/ui-root-client-ts/theme-context';
+import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
 import { VirtualList } from '@pkgs/ui-root-client-ts/virtual-list';
 import { Directory, Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Profile } from '@pkgs/ui-semantic-client-ts/semantic-profile';
@@ -211,13 +212,39 @@ test('ScrollView ignores short pulls, scrolled lists, horizontal swipes, and int
   expect(onRefresh).toHaveBeenCalledTimes(1);
 });
 
-test('rejected onRefresh settles back to idle instead of staying stuck', async () => {
+test('ScrollView ignores pulls starting on buttons, links, or switches', () => {
+  const onRefresh = mock(() => Promise.resolve());
+  renderUi(
+    () => (
+      <ScrollView onRefresh={onRefresh}>
+        <button type="button" data-testid="ptr-button">
+          {'Open'}
+        </button>
+        <a href="#top" data-testid="ptr-link">
+          {'Top'}
+        </a>
+        <div role="switch" aria-checked="false" data-testid="ptr-switch">
+          {'Toggle'}
+        </div>
+      </ScrollView>
+    ),
+    { width: 390, height: 844 }
+  );
+  pullDown(screen.getByTestId('ptr-button'), 180);
+  pullDown(screen.getByTestId('ptr-link'), 180);
+  pullDown(screen.getByTestId('ptr-switch'), 180);
+  expect(onRefresh).not.toHaveBeenCalled();
+});
+
+test('rejected onRefresh settles back to idle and reports a failure toast instead of staying stuck', async () => {
   const onRefresh = mock(() => Promise.reject(new Error('network down')));
   const { clock } = renderUi(
     () => (
-      <ScrollView onRefresh={onRefresh}>
-        <div>{'Content'}</div>
-      </ScrollView>
+      <ToastProvider>
+        <ScrollView onRefresh={onRefresh}>
+          <div>{'Content'}</div>
+        </ScrollView>
+      </ToastProvider>
     ),
     { width: 390, height: 844 }
   );
@@ -227,6 +254,9 @@ test('rejected onRefresh settles back to idle instead of staying stuck', async (
 
   clock.advance(850);
   await flushMicrotasks();
+  expect(
+    screen.getByText('Couldn’t refresh. Pull again to retry.')
+  ).toBeInTheDocument();
   clock.advance(200);
   await flushMicrotasks();
   expect(

@@ -1,0 +1,127 @@
+import { present } from '@pkgs/assert-root-shared-ts/present';
+import {
+  CELLS,
+  cellLabel,
+  isCell,
+  isShipId,
+  SHIP_IDS,
+  type ShipId,
+} from './battleship-board';
+import {
+  actionMode,
+  type BattleMode,
+  isPower,
+  type Power,
+  type Round,
+} from './battleship-rounds';
+
+export type BattleshipSide = 'white' | 'black';
+
+export const BATTLESHIP_PREFIX = 'bs:1:';
+export const BATTLESHIP_REASON = 'fleet sunk';
+
+export type ShotOutcome = 'miss' | 'hit' | 'sunk';
+export type Shot = {
+  readonly cell: string;
+  readonly outcome: ShotOutcome;
+  readonly ship?: ShipId;
+  readonly cells?: readonly string[];
+  readonly roundSize?: number;
+};
+
+const SHOTS = new Map<string, Shot>(
+  CELLS.flatMap((cell) => {
+    const shots: Shot[] = [
+      { cell, outcome: 'miss' },
+      { cell, outcome: 'hit' },
+      ...SHIP_IDS.map((ship): Shot => ({ cell, outcome: 'sunk', ship })),
+    ];
+    return shots.map((shot): [string, Shot] => [
+      shotAction(shot),
+      Object.freeze(shot),
+    ]);
+  })
+);
+
+export type BattleshipPosition = {
+  readonly mode?: BattleMode;
+  readonly lastMover?: BattleshipSide;
+  readonly spent?: Readonly<Record<BattleshipSide, readonly Power[]>>;
+  readonly actions: readonly string[];
+  readonly shots: Readonly<Record<BattleshipSide, readonly Shot[]>>;
+  readonly turn: BattleshipSide;
+  readonly winner: BattleshipSide | null;
+};
+
+export function otherSide(side: BattleshipSide): BattleshipSide {
+  return side === 'white' ? 'black' : 'white';
+}
+
+export function parseShotAction(action: string): Shot | null {
+  const [cell, outcome, ship, list, extra] = action.split(':', 5);
+  if (list === undefined) return SHOTS.get(action) ?? null;
+  if (
+    extra !== undefined ||
+    cell === undefined ||
+    !isCell(cell) ||
+    outcome !== 'sunk' ||
+    ship === undefined ||
+    !isShipId(ship)
+  )
+    return null;
+  const cells = list.split('+');
+  return cells.every(isCell)
+    ? Object.freeze({ cell, outcome, ship, cells: Object.freeze(cells) })
+    : null;
+}
+
+export function shotAction(shot: Shot): string {
+  if (shot.outcome !== 'sunk') return `${shot.cell}:${shot.outcome}`;
+  const sink = `${shot.cell}:sunk:${shot.ship}`;
+  return shot.cells === undefined ? sink : `${sink}:${shot.cells.join('+')}`;
+}
+
+export function shotLabel(shot: Shot): string {
+  return `${cellLabel(shot.cell)} ${shot.outcome}`;
+}
+
+export function parseRound(
+  action: string
+): { round: Round; shots: readonly Shot[] } | null {
+  const mode = actionMode(action);
+  if (mode === 'classic') {
+    const shot = parseShotAction(action);
+    return shot ? { round: 'single', shots: [shot] } : null;
+  }
+  const [, round, body, ...extra] = action.split('/');
+  if (
+    !body ||
+    extra.length ||
+    !round ||
+    (round !== 'single' && !isPower(round))
+  )
+    return null;
+  const shots: Shot[] = [];
+  for (const token of body.split('+')) {
+    const shot = SHOTS.get(token);
+    if (!shot) return null;
+    shots.push(shot);
+  }
+  return { round, shots };
+}
+
+export function roundLabel(action: string): string {
+  const { round, shots } = present(parseRound(action), 'resolved round');
+  const label = shots.map(shotLabel).join(' · ');
+  return round === 'single' ? label : `${round} · ${label}`;
+}
+
+export function strongestShot(action: string): Shot | null {
+  const shots = parseRound(action)?.shots;
+  return (
+    shots?.find((shot) => shot.outcome === 'sunk') ??
+    shots?.find((shot) => shot.outcome === 'hit') ??
+    shots?.[0] ??
+    null
+  );
+}

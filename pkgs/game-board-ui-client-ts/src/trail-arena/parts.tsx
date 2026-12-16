@@ -84,6 +84,7 @@ export function TrailPath(props: {
   );
 }
 
+/** Leading glide segment extending a rider's trail between path updates. */
 export function TrailTip(props: {
   arenaId: string;
   rider: TrailRider;

@@ -14,7 +14,7 @@ export interface PreparedStatement<
   run(params?: Value[]): Promise<RunResult>;
 }
 
-export type SqlTransactionMode = 'read-only-snapshot';
+export type SqlTransactionMode = 'read-only-snapshot' | 'read-committed';
 
 export interface SqlClient {
   connect(): Promise<void>;

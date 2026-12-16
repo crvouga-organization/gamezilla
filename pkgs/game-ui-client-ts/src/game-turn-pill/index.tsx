@@ -2,7 +2,8 @@ import { SwapText } from '@pkgs/ui-root-client-ts/text';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
+import { type Participant, Side } from '../game-seat-swatch/index';
 import styles from '../game-ui.module.css';
 
 export type GameTurnPillTone = 'neutral' | 'success' | 'warning';
@@ -57,7 +58,8 @@ function PillWords(
   props: GameTurnPillProps & { yours: boolean; thinking?: boolean }
 ): JSX.Element {
   const plain = (): boolean => props.look === 'plain';
-  const words = createMemo(() => ({ said: said(props) }));
+  const value = createMemo(() => said(props));
+  const words = createMemo(() => ({ said: value() }));
   return (
     <div
       class={`${styles['turnWords']} box min-w-0`}
@@ -123,9 +125,14 @@ function PillWords(
  */
 export function GameTurnPill(props: GameTurnPillProps): JSX.Element {
   return (
-    <Show when={props.spokenOnly === true} fallback={<ShownPill {...props} />}>
-      <SpokenPill {...props} />
-    </Show>
+    <>
+      <Show when={props.spokenOnly === true}>
+        <SpokenPill {...props} />
+      </Show>
+      <Show when={props.spokenOnly !== true}>
+        <ShownPill {...props} />
+      </Show>
+    </>
   );
 }
 
@@ -236,9 +243,6 @@ function ShownPill(props: GameTurnPillProps): JSX.Element {
     </div>
   );
 }
-
-import { createMemo } from 'solid-js';
-import { type Participant, Side } from '../game-seat-swatch/index';
 
 export type NextActor = 'viewer' | 'opponent' | 'none';
 

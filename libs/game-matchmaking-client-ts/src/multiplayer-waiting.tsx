@@ -212,17 +212,24 @@ function ElapsedWords(props: {
 function WaitingRange(props: {
   readonly range: OpponentSearchRange;
 }): JSX.Element {
+  const shown = createMemo(() => ({
+    widest: props.range.widest,
+    radius: props.range.radius,
+    maxRadius: props.range.maxRadius,
+  }));
   return (
-    <Phrase purpose="reference" testId="multiplayer-waiting-range">
-      <Phrase purpose="reference">
-        <Show
-          when={props.range.widest}
-          fallback={<Trans>Matching within ±{props.range.radius} rating</Trans>}
-        >
-          <Trans>Widest rating range (±{props.range.maxRadius})</Trans>
-        </Show>
-      </Phrase>
-    </Phrase>
+    <Show when={shown()} keyed>
+      {(range) => (
+        <Phrase purpose="reference" testId="multiplayer-waiting-range">
+          <Show
+            when={range.widest}
+            fallback={<Trans>Matching within ±{range.radius} rating</Trans>}
+          >
+            <Trans>Widest rating range (±{range.maxRadius})</Trans>
+          </Show>
+        </Phrase>
+      )}
+    </Show>
   );
 }
 

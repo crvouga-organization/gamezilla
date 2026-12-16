@@ -186,6 +186,19 @@ async function resolveIdentity(args: {
   });
 }
 
+function isFormPostCallbackRepeat(
+  c: Context,
+  provider: OauthProviderAdapter,
+  params: Record<string, string>
+): boolean {
+  return (
+    provider.callbackMethod === 'POST' &&
+    c.req.method === 'POST' &&
+    (params['code'] ?? '').length > 0 &&
+    (params['error'] ?? '').length === 0
+  );
+}
+
 export async function handleOauthCallback(
   c: Context,
   ctx: AuthAppCtx
@@ -199,8 +212,11 @@ export async function handleOauthCallback(
   if (oauthState === null || oauthState.provider !== provider.id) {
     return c.json({ error: 'invalid_state' }, 400);
   }
-  if (oauthState.user_id !== null)
-    return await resumeExchange(c, ctx, oauthState);
+  if (oauthState.user_id !== null) {
+    return isFormPostCallbackRepeat(c, provider, params)
+      ? await resumeExchange(c, ctx, oauthState)
+      : c.json({ error: 'invalid_state' }, 400);
+  }
   return await settleCallback({
     c,
     ctx,
@@ -232,7 +248,9 @@ async function settleCallback(args: {
     );
   }
   if (!(await r.claimOauthState(oauthState.id))) {
-    return await resumeOrReject(c, ctx, provider.id, state);
+    return isFormPostCallbackRepeat(c, provider, params)
+      ? await resumeOrReject(c, ctx, provider.id, state)
+      : c.json({ error: 'invalid_state' }, 400);
   }
   const outcome = await resolveIdentity({
     ctx,

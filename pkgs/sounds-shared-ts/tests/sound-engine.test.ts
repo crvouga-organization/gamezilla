@@ -115,3 +115,35 @@ test('playEvent deduplicates optimistic echoes, skips intentional silence, and v
 
   engine.dispose();
 });
+
+async function flushAudioMicrotasks(): Promise<void> {
+  for (let i = 0; i < 32; i += 1) await Promise.resolve();
+}
+
+test('playEvent reuses pre-warmed players without duplicating URLs', async () => {
+  const audio = createInMemoryAudioPlaybackPort();
+  const engine = createSoundEngine({ audio, seed: 7 });
+  engine.warm(['tabletop.oak.move']);
+  await flushAudioMicrotasks();
+  const warmedUrls = audio
+    .players()
+    .map((player) => String(audio.getSource(player)));
+  expect(warmedUrls.length).toBeGreaterThan(0);
+
+  const decision = engine.playEvent('game.move', {
+    actionId: 'move-warm-1',
+    origin: 'local',
+  });
+  expect(decision.outcome).toBe('play');
+  await flushAudioMicrotasks();
+  const afterUrls = audio
+    .players()
+    .map((player) => String(audio.getSource(player)));
+  expect(afterUrls).toEqual(warmedUrls);
+  expect(afterUrls.every((url) => !url.includes('#event='))).toBe(true);
+  expect(audio.playedSources().length).toBe(1);
+  expect(
+    audio.playedSources().every((src) => warmedUrls.includes(String(src)))
+  ).toBe(true);
+  engine.dispose();
+});

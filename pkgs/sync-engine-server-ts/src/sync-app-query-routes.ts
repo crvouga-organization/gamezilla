@@ -133,7 +133,8 @@ export function mountQueryRoutes(
     if (isAuthErrorBody(auth)) {
       return c.json(auth, 401);
     }
-    const parsed = parseQueryBatchBody(await c.req.json());
+    const body = await c.req.json().catch(() => null);
+    const parsed = parseQueryBatchBody(body);
     if (parsed === null) {
       return c.json({ status: 'denied' as const }, 400);
     }

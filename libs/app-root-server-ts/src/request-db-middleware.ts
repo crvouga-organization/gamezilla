@@ -31,15 +31,35 @@ import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import type { MiddlewareHandler } from 'hono';
 import { notifyClientConfigChannels } from './notify-client-config-channels';
 
+const DB_URL_CACHE_TTL_MS = 60_000;
+const resolvedDbUrlCache = new WeakMap<
+  SecretStore,
+  { readonly url: string; readonly expiresAt: number }
+>();
+
 async function resolveRequestDatabaseUrl(
   secretStore: SecretStore,
+  nowMs: number,
   databaseUrlOverride?: string | null
 ): Promise<string> {
   const override = databaseUrlOverride?.trim();
   if (override !== undefined && override !== null && override.length > 0) {
     return override;
   }
-  return (await secretStore.getRequired(ApiSecretName.dbUrl)).readSecretValue();
+  const cached = resolvedDbUrlCache.get(secretStore);
+  if (cached !== undefined && cached.expiresAt > nowMs) {
+    return cached.url;
+  }
+  const value = (
+    await secretStore.getRequired(ApiSecretName.dbUrl)
+  ).readSecretValue();
+  if (value.length > 0) {
+    resolvedDbUrlCache.set(secretStore, {
+      url: value,
+      expiresAt: nowMs + DB_URL_CACHE_TTL_MS,
+    });
+  }
+  return value;
 }
 
 type PolicyLatch = { checked: boolean };
@@ -110,14 +130,20 @@ type AttachRequestDatabaseArgs = {
 };
 
 async function openObservedSqlClient(
-  openSqlClient: OpenSqlClient
+  openSqlClient: OpenSqlClient,
+  connections?: number
 ): Promise<SqlClient> {
-  return withSpan('db.open', () => openSqlClient(), {
-    [ATTR.DB_SYSTEM_NAME]: 'postgresql',
-    [ATTR.CODE_FILE_PATH]:
-      'libs/app-root-server-ts/src/request-db-middleware.ts',
-    [ATTR.CODE_FUNCTION_NAME]: 'openObservedSqlClient',
-  });
+  return withSpan(
+    'db.open',
+    () =>
+      openSqlClient(connections === undefined ? undefined : { connections }),
+    {
+      [ATTR.DB_SYSTEM_NAME]: 'postgresql',
+      [ATTR.CODE_FILE_PATH]:
+        'libs/app-root-server-ts/src/request-db-middleware.ts',
+      [ATTR.CODE_FUNCTION_NAME]: 'openObservedSqlClient',
+    }
+  );
 }
 
 async function materializeClientConfigIfNeeded(
@@ -140,16 +166,19 @@ async function materializeClientConfigIfNeeded(
 }
 
 async function openRequestSqlClient(
-  options: RequestDbMiddlewareOptions
+  options: RequestDbMiddlewareOptions,
+  connections?: number
 ): Promise<SqlClient> {
-  const raw = await openObservedSqlClient(options.openSqlClient);
+  const raw = await openObservedSqlClient(options.openSqlClient, connections);
   return attachRequestReadScope(
-    retryingConflicts(
-      wrapSqlClientForObservability(raw),
-      timerBackoff({
-        setTimeout: (fn, ms) => options.timers.setTimeout(fn, ms),
-        random: options.random,
-      })
+    wrapSqlClientForObservability(
+      retryingConflicts(
+        raw,
+        timerBackoff({
+          setTimeout: (fn, ms) => options.timers.setTimeout(fn, ms),
+          random: options.random,
+        })
+      )
     )
   );
 }
@@ -236,7 +265,10 @@ async function attachRequestDatabase(
   const { c, next, options, secretStore, clientConfigLatch } = args;
   const isReadinessProbe = new URL(c.req.url).pathname === READINESS_PATH;
   const { authServer, clock, timers, createId } = options;
-  const sqlClient = await openRequestSqlClient(options);
+  const sqlClient = await openRequestSqlClient(
+    options,
+    isReadinessProbe ? 1 : undefined
+  );
   const kv = new KvImplPostgres(sqlClient, clock.now);
   const sessionAuth = createSessionAuth(options);
   const waitUntil = requestWaitUntil(c);
@@ -292,6 +324,7 @@ export function createRequestDbMiddleware(
     if (!skipDatabasePolicy) {
       const dbUrl = await resolveRequestDatabaseUrl(
         secretStore,
+        options.clock.now(),
         databaseUrlOverride
       );
       assert.nonEmptyString(dbUrl, 'DATABASE_URL must be a non-empty string');

@@ -24,6 +24,7 @@ import {
   BrowserOpening,
   useBrowserOpening,
 } from '@pkgs/ui-shell-client-ts/opening';
+import { createEffect, onCleanup } from 'solid-js';
 import { loadPlatformPorts } from './load-platform-ports';
 
 const offline = wallOfflineNetworkController();
@@ -65,9 +66,108 @@ if (!platform) {
 }
 
 root.replaceChildren();
-function AppBoot() {
+const POST_REVEAL_IDLE_MS = 5500;
+
+function scheduleAfterRevealOrInteraction(
+  opening: ReturnType<typeof useBrowserOpening>,
+  fn: () => void,
+  delayMs: number
+): () => void {
+  let cancelled = false;
+  let armed = false;
+  let timerId: unknown;
+  const listeners = new AbortController();
+  const clear = (): void => {
+    if (armed) wallTimers.clearTimeout(timerId);
+    armed = false;
+    listeners.abort();
+  };
+  const cancel = (): void => {
+    if (cancelled) return;
+    cancelled = true;
+    clear();
+  };
+  const finish = (): void => {
+    if (cancelled) return;
+    cancelled = true;
+    clear();
+    fn();
+  };
+  const arm = (): void => {
+    if (cancelled) return;
+    const opts = { capture: true, passive: true, signal: listeners.signal };
+    window.addEventListener('click', finish, opts);
+    window.addEventListener('keydown', finish, opts);
+    timerId = wallTimers.setTimeout(finish, delayMs);
+    armed = true;
+  };
+  if (opening) opening.afterReveal(arm);
+  else arm();
+  return cancel;
+}
+
+function createAfterRevealLoader() {
+  let revealed = false;
+  let disposed = false;
+  let cancelSchedule: (() => void) | undefined;
+  let waiters: (() => void)[] = [];
+  const flush = (): void => {
+    cancelSchedule = undefined;
+    if (disposed || revealed) return;
+    revealed = true;
+    for (const notify of waiters.splice(0)) notify();
+  };
+  const scheduleReveal = (
+    opening: ReturnType<typeof useBrowserOpening>
+  ): void => {
+    cancelSchedule?.();
+    cancelSchedule = scheduleAfterRevealOrInteraction(
+      opening,
+      flush,
+      POST_REVEAL_IDLE_MS
+    );
+  };
+  const deferUiAgent = <T,>(load: () => Promise<T>) =>
+    deferredModule(
+      () =>
+        new Promise<T>((resolve, reject) => {
+          if (disposed) return;
+          const start = (): void => {
+            if (!disposed) void load().then(resolve, reject);
+          };
+          if (revealed) start();
+          else waiters.push(start);
+        })
+    );
+  const dispose = (): void => {
+    disposed = true;
+    cancelSchedule?.();
+    cancelSchedule = undefined;
+    waiters = [];
+  };
+  return { scheduleReveal, deferUiAgent, dispose };
+}
+
+function AppBoot(props: {
+  readonly scheduleAgentReveal: (
+    opening: ReturnType<typeof useBrowserOpening>
+  ) => void;
+  readonly onDisposeAgent: () => void;
+}) {
   const opening = useBrowserOpening();
-  opening?.afterReveal(preloadNavigation);
+  createEffect(
+    () => opening,
+    (current) => {
+      props.scheduleAgentReveal(current);
+    }
+  );
+  const cancelPreload = scheduleAfterRevealOrInteraction(
+    opening,
+    () => {
+      preloadNavigation();
+    },
+    POST_REVEAL_IDLE_MS
+  );
   opening?.afterReveal(() => clientEnv.audio.prepareForInteraction?.());
   if (platform) {
     const reveal = () => {
@@ -88,8 +188,13 @@ function AppBoot() {
       else start();
     },
   });
+  onCleanup(() => {
+    cancelPreload();
+    props.onDisposeAgent();
+  });
   return <client.App />;
 }
+const uiAgent = createAfterRevealLoader();
 const dispose = renderApplication(
   () => (
     <BrowserOpening
@@ -97,10 +202,18 @@ const dispose = renderApplication(
       timers={wallTimers}
       frames={wallWebAnimationFramePort()}
     >
-      <AppBoot />
+      <AppBoot
+        scheduleAgentReveal={uiAgent.scheduleReveal}
+        onDisposeAgent={uiAgent.dispose}
+      />
     </BrowserOpening>
   ),
   root,
-  deferredModule
+  uiAgent.deferUiAgent
 );
-if (import.meta.hot) import.meta.hot.dispose(dispose);
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    uiAgent.dispose();
+    dispose();
+  });
+}

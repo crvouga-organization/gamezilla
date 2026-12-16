@@ -58,11 +58,71 @@ function updateLabels(board: HTMLElement, message: unknown) {
   }
 }
 
+type StrokeDetail = {
+  readonly color: string;
+  readonly border: string;
+  readonly width: number;
+  readonly height: number;
+  readonly vertices: string;
+};
+
+type StrokeDispatchState = {
+  readonly port: MessagePort;
+  readonly resolveThemeColor: (value: string) => number | undefined;
+  pending: string | undefined;
+};
+
+function formatStrokePacket(
+  detail: StrokeDetail,
+  resolveThemeColor: (value: string) => number | undefined
+): string | null {
+  const ink = resolveThemeColor(detail.color);
+  const outline = resolveThemeColor(detail.border);
+  if (ink === undefined || outline === undefined) return null;
+  const { width, height, vertices } = detail;
+  return vertices ? [width, height, ink, outline, vertices].join(';') : '';
+}
+
+function dispatchStrokePacket(
+  state: StrokeDispatchState,
+  packet: string,
+  vertices: string
+): void {
+  if (vertices === '' || vertices.startsWith('pair,')) {
+    if (state.pending !== undefined && vertices !== '') {
+      state.port.postMessage(state.pending);
+    }
+    state.pending = undefined;
+    state.port.postMessage(packet);
+    return;
+  }
+  if (state.pending === undefined) {
+    queueMicrotask(() => {
+      if (state.pending !== undefined) state.port.postMessage(state.pending);
+      state.pending = undefined;
+    });
+  }
+  state.pending = packet;
+}
+
+function handleDrawingStrokeEvent(
+  event: Event,
+  current: HTMLElement | undefined,
+  state: StrokeDispatchState
+): void {
+  if (event.target !== current || !(event instanceof CustomEvent)) return;
+  const detail: unknown = event.detail;
+  if (!isStroke(detail)) return;
+  const packet = formatStrokePacket(detail, state.resolveThemeColor);
+  if (packet === null) return;
+  dispatchStrokePacket(state, packet, detail.vertices);
+  event.preventDefault();
+}
+
 function nativeStroke() {
-  let port: MessagePort | undefined;
   let current: HTMLElement | undefined;
   let generation = 0;
-  let pending: string | undefined;
+  let strokeState: StrokeDispatchState | undefined;
   const resolveThemeColor = strokeColors();
   function disconnect() {
     current?.removeAttribute('data-defer-labels');
@@ -71,17 +131,20 @@ function nativeStroke() {
     const layer = current?.querySelector('svg[data-buffered]');
     layer?.dispatchEvent(new Event('drawingrestore'));
     layer?.removeAttribute('data-buffered');
-    pending = undefined;
-    port?.close();
-    port = undefined;
+    if (strokeState !== undefined) {
+      strokeState.pending = undefined;
+      strokeState.port.close();
+      strokeState = undefined;
+    }
   }
   window.addEventListener('message', (event: MessageEvent<unknown>) => {
     if (event.data !== 'drawing-surface-' + generation || !event.ports[0])
       return;
     disconnect();
-    port = event.ports[0];
+    const port = event.ports[0];
+    strokeState = { port, resolveThemeColor, pending: undefined };
     port.onmessage = (reply: MessageEvent<unknown>) => {
-      if (reply.target !== port || !current) return;
+      if (reply.target !== strokeState?.port || !current) return;
       if (reply.data === 'fallback') disconnect();
       else updateLabels(current, reply.data);
     };
@@ -90,22 +153,9 @@ function nativeStroke() {
     prepareStroke(current, port, resolveThemeColor);
   });
   document.addEventListener('drawingstroke', (event) => {
-    if (!port || event.target !== current || !(event instanceof CustomEvent))
-      return;
-    const detail: unknown = event.detail;
-    if (!isStroke(detail)) return;
-    const { color, border, width, height, vertices } = detail;
-    const ink = resolveThemeColor(color);
-    const outline = resolveThemeColor(border);
-    if (ink === undefined || outline === undefined) return;
-    if (pending === undefined) {
-      queueMicrotask(() => {
-        if (pending !== undefined) port?.postMessage(pending);
-        pending = undefined;
-      });
+    if (strokeState !== undefined) {
+      handleDrawingStrokeEvent(event, current, strokeState);
     }
-    pending = vertices ? [width, height, ink, outline, vertices].join(';') : '';
-    event.preventDefault();
   });
   return (board: HTMLElement | undefined) => {
     disconnect();
@@ -125,13 +175,7 @@ function hasSize(value: unknown): value is { width: number; height: number } {
   );
 }
 
-function isStroke(value: unknown): value is {
-  color: string;
-  border: string;
-  width: number;
-  height: number;
-  vertices: string;
-} {
+function isStroke(value: unknown): value is StrokeDetail {
   return (
     hasSize(value) &&
     'vertices' in value &&
