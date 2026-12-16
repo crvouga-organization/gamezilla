@@ -1,9 +1,11 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { appendCompanionFanoutRows } from '@pkgs/sync-engine-shared-ts/partition-fanout-rows';
 import { filterPublishableImages } from '@pkgs/sync-engine-shared-ts/row-image-guard';
 import {
   fanoutRowsForCapture,
+  fanoutRowsWithinCap,
   mergeAffectedRows,
 } from '@pkgs/sync-engine-shared-ts/select-fanout-rows';
 import type {
@@ -88,7 +90,10 @@ function filterPublishableTopics(
 ): Map<Topic, Record<string, QueryRow[]>> {
   const publishable = new Map<Topic, Record<string, QueryRow[]>>();
   for (const [topic, topicRows] of partitioned) {
-    if (filterPublishableImages(topicRows, topicMap, ctx) === topicRows)
+    if (
+      fanoutRowsWithinCap(topicRows) &&
+      filterPublishableImages(topicRows, topicMap, ctx) === topicRows
+    )
       publishable.set(topic, topicRows);
   }
   return publishable;
@@ -207,6 +212,16 @@ async function resolveTopicsAndFanout(args: {
     fanoutRows,
     ctx,
   });
+  if (fanoutRows !== undefined) {
+    await appendCompanionFanoutRows({
+      entries: tableEntries.filter(
+        ({ table }) => fanoutRows[table] !== undefined
+      ),
+      out: partitioned,
+      ctx,
+      db,
+    });
+  }
   const rowsByTopic =
     fanoutRows === undefined
       ? undefined
