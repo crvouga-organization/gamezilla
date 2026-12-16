@@ -33,7 +33,10 @@ async function bindingFixture() {
     email: assignment.email,
     expireOnResolution: false,
   };
-  const notified: string[] = [];
+  const notified: Array<{
+    readonly id: string;
+    readonly profileRow: Record<string, unknown> | undefined;
+  }> = [];
   const deps = {
     db: f.db,
     ports: f.ports,
@@ -42,8 +45,8 @@ async function bindingFixture() {
       { accountId, externalId, leaseMs: assignment.config.leaseMs },
       state
     ),
-    notifyProfile: async (id: string) => {
-      notified.push(id);
+    notifyProfile: async (id: string, profileRow?: Record<string, unknown>) => {
+      notified.push({ id, profileRow });
     },
   };
   return {
@@ -145,7 +148,13 @@ test('only verified, exclusively owned accounts receive a public Synthetic User 
       account_kind: 'synthetic',
       username: 'cedar',
     });
-    expect(f.notified).toEqual([f.accountId]);
+    expect(f.notified).toHaveLength(1);
+    expect(f.notified[0]?.id).toBe(f.accountId);
+    expect(f.notified[0]?.profileRow).toMatchObject({
+      id: f.accountId,
+      account_kind: 'synthetic',
+      username: 'cedar',
+    });
     expect((await f.repo.user(f.assignment.lease.userId))?.account_id).toBe(
       f.accountId
     );

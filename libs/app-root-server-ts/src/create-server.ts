@@ -30,6 +30,7 @@ import type { AuthProvider } from '@pkgs/auth-root-shared-ts/auth-provider-modul
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import { currentCorrelation } from '@pkgs/observability-root-shared-ts/correlation';
 import { activeSpan } from '@pkgs/observability-root-shared-ts/span';
+import { createMonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
 import { createCompanionAudioApp } from '@pkgs/tts-root-server-ts/tts-routes';
 import { prepareTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Hono } from 'hono';
@@ -270,12 +271,16 @@ function createServerRouter(args: {
     .route('/', createHealthApp({ clock: env.clock, timers: env.timers }));
   mountBrowserTelemetryIngress(shell, env);
   mountAuthHandler(shell, auth);
+  const nextAuthCheckpoint = createMonotonicCheckpoint(env.clock.now).next;
   shell
     .route(
       '/',
-      new AuthApiRoutes(env.clock, env.createId, (userIds, tables) =>
+      new AuthApiRoutes(env.clock, env.createId, (userIds, tables, rows) =>
         notifyUserChannels(userIds, 'auth-domain-write', {
           tables,
+          ...(rows === undefined
+            ? {}
+            : { rows, checkpoint: nextAuthCheckpoint() }),
           pubsub: env.events ?? undefined,
         })
       ).build()

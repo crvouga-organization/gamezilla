@@ -451,3 +451,91 @@ test('an older reload answered late does not undo a move already shown', async (
     await h.cleanup();
   }
 });
+
+test('a contiguous push for an unsubscribed table during a pending reload keeps the next peer move immediate', async () => {
+  const outcomes = peerOutcomes();
+  const h = await fanoutHearingDevice();
+  try {
+    await handlePush(h.bag, 'user:reader', movePush('1', '10', 'pos-1', 1));
+    await handlePush(h.bag, 'user:reader', { pushSeq: '2' });
+    await handlePush(h.bag, 'user:reader', {
+      pushSeq: '3',
+      tables: ['sync_engine_operations'],
+    });
+    outcomes.length = 0;
+
+    await handlePush(h.bag, 'user:reader', movePush('4', '40', 'pos-2', 2));
+
+    expect(await shownFen(h.db)).toBe('pos-2');
+    expect(
+      outcomes.map((o) => [o['app.sync.target'], o['app.outcome']])
+    ).toEqual([
+      ['peer-fast', 'good'],
+      ['peer-tail', 'good'],
+    ]);
+    expect(h.bag.pendingTopicPushSeqs.get('user:reader')).toBe('4');
+  } finally {
+    await h.cleanup();
+  }
+});
+
+test('a non-contiguous push for an unsubscribed table during a pending reload does not mask a gap', async () => {
+  const h = await fanoutHearingDevice();
+  try {
+    await handlePush(h.bag, 'user:reader', movePush('1', '10', 'pos-1', 1));
+    await handlePush(h.bag, 'user:reader', { pushSeq: '2' });
+    await handlePush(h.bag, 'user:reader', {
+      pushSeq: '4',
+      tables: ['sync_engine_operations'],
+    });
+    expect(h.bag.pendingTopicPushSeqs.get('user:reader')).toBe('2');
+  } finally {
+    await h.cleanup();
+  }
+});
+
+test('committing an earlier reload does not erase a newer ahead-of-refetch sequence', async () => {
+  const outcomes = peerOutcomes();
+  const h = await fanoutHearingDevice();
+  try {
+    await handlePush(h.bag, 'user:reader', movePush('1', '10', 'pos-1', 1));
+    await handlePush(h.bag, 'user:reader', { pushSeq: '2' });
+    const activeScope = h.runtime.listActive()[0]?.scope;
+    if (activeScope === undefined) throw new Error('expected active scope');
+
+    const writeStarted = Promise.withResolvers<void>();
+    const releaseWrite = Promise.withResolvers<void>();
+    const realRun = h.db.run.bind(h.db);
+    let paused = false;
+    h.db.run = async (query) => {
+      if (!paused && query.sql.includes('sync_engine_push_applied')) {
+        paused = true;
+        writeStarted.resolve();
+        await releaseWrite.promise;
+      }
+      return realRun(query);
+    };
+
+    const committing = commitPendingPushSeqs(h.bag, [activeScope]);
+    await writeStarted.promise;
+
+    await handlePush(h.bag, 'user:reader', movePush('3', '30', 'pos-2', 2));
+    releaseWrite.resolve();
+    await committing;
+
+    expect(h.bag.pendingTopicPushSeqs.get('user:reader')).toBe('3');
+    outcomes.length = 0;
+
+    await handlePush(h.bag, 'user:reader', movePush('4', '40', 'pos-3', 3));
+
+    expect(await shownFen(h.db)).toBe('pos-3');
+    expect(
+      outcomes.map((o) => [o['app.sync.target'], o['app.outcome']])
+    ).toEqual([
+      ['peer-fast', 'good'],
+      ['peer-tail', 'good'],
+    ]);
+  } finally {
+    await h.cleanup();
+  }
+});

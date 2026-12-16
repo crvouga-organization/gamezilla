@@ -1,10 +1,13 @@
 import { accountSyncActor } from '@libs/auth-shared-ts/auth-context';
 import type { FriendRequest } from '@libs/friends-shared-ts/friends-types';
+import { FRIENDS_TOPIC_MAP } from '@libs/friends-shared-ts/topic-map';
 import { NotificationsError } from '@libs/notifications-shared-ts/notifications-errors';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { applyAcceptFriendRequest } from './apply-accept-friend-request';
 import { applyCancelFriendRequest } from './apply-cancel-friend-request';
@@ -16,6 +19,65 @@ export type FriendsNotificationsActionArgs = {
   readonly actionId: string;
   readonly requestId: string;
 };
+
+export type FriendsNotificationsActionResult = {
+  readonly userIds: readonly string[];
+  readonly tables: readonly string[];
+  readonly rows?: Readonly<Record<string, readonly QueryRow[]>>;
+};
+
+function collectCapturedRows(
+  capture: WriteCaptureSnapshot,
+  tables: readonly string[]
+): Record<string, readonly QueryRow[]> | undefined {
+  if (tables.length === 0) return undefined;
+  const rows: Record<string, readonly QueryRow[]> = {};
+  for (const table of tables) {
+    const images = capture.images[table];
+    if (images === undefined || images.length === 0) return undefined;
+    rows[table] = images;
+  }
+  return rows;
+}
+
+function publishableProfiles(
+  profiles: readonly QueryRow[]
+): readonly QueryRow[] | undefined {
+  if (profiles.length === 0) return undefined;
+  const named = profiles.filter(
+    (row) => typeof row['username'] === 'string' && row['username'].length > 0
+  );
+  return named.length === profiles.length ? named : undefined;
+}
+
+function friendsActionResult(
+  request: FriendRequest,
+  capture: WriteCaptureSnapshot,
+  profiles?: readonly QueryRow[]
+): FriendsNotificationsActionResult {
+  const capturedTables = capture.tables.filter(
+    (table) => table in FRIENDS_TOPIC_MAP
+  );
+  const tables =
+    profiles === undefined
+      ? capturedTables
+      : [...new Set([...capturedTables, 'profile'])].sort();
+  const capturedRows = collectCapturedRows(capture, capturedTables);
+  const namedProfiles =
+    profiles === undefined ? undefined : publishableProfiles(profiles);
+  const rows =
+    capturedRows === undefined ||
+    (profiles !== undefined && namedProfiles === undefined)
+      ? undefined
+      : namedProfiles === undefined
+        ? capturedRows
+        : { ...capturedRows, profile: namedProfiles };
+  return {
+    userIds: [request.fromUserId, request.toUserId],
+    tables,
+    ...(rows === undefined ? {} : { rows }),
+  };
+}
 
 export class FriendsNotificationsActionHandler {
   constructor(
@@ -62,25 +124,62 @@ export class FriendsNotificationsActionHandler {
     };
   }
 
+  private async readFriendProfiles(
+    request: FriendRequest
+  ): Promise<readonly QueryRow[]> {
+    return this.tx.query(sql<QueryRow>`
+      SELECT
+        id,
+        created_at,
+        updated_at,
+        username,
+        username_norm,
+        avatar_config,
+        username_changed_at,
+        account_kind,
+        deleted_at
+      FROM profile
+      WHERE id IN (${request.fromUserId}, ${request.toUserId})
+      ORDER BY id
+    `);
+  }
+
   async handle(
     args: FriendsNotificationsActionArgs
-  ): Promise<{ readonly userIds: readonly string[] }> {
+  ): Promise<FriendsNotificationsActionResult> {
     const env = this.mutationEnv(args);
 
     if (args.actionId === 'accept') {
-      await applyAcceptFriendRequest(this.tx, env, args.requestId);
+      const capture = await applyAcceptFriendRequest(
+        this.tx,
+        env,
+        args.requestId
+      );
       const request = await this.getRequest(args.requestId);
-      return { userIds: [request.fromUserId, request.toUserId] };
+      const profiles = await this.readFriendProfiles(request);
+      return friendsActionResult(request, capture, profiles);
     }
     if (args.actionId === 'decline') {
-      await applyDeclineFriendRequest(this.tx, env, args.requestId);
-      const request = await this.getRequest(args.requestId);
-      return { userIds: [request.fromUserId, request.toUserId] };
+      const capture = await applyDeclineFriendRequest(
+        this.tx,
+        env,
+        args.requestId
+      );
+      return friendsActionResult(
+        await this.getRequest(args.requestId),
+        capture
+      );
     }
     if (args.actionId === 'cancel') {
-      await applyCancelFriendRequest(this.tx, env, args.requestId);
-      const request = await this.getRequest(args.requestId);
-      return { userIds: [request.fromUserId, request.toUserId] };
+      const capture = await applyCancelFriendRequest(
+        this.tx,
+        env,
+        args.requestId
+      );
+      return friendsActionResult(
+        await this.getRequest(args.requestId),
+        capture
+      );
     }
     throw new NotificationsError(
       'NOTIFICATIONS_UNKNOWN_ACTION',
