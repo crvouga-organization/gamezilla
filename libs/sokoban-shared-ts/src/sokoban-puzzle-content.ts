@@ -126,20 +126,47 @@ function validatePublication(
 }
 
 const HINT_MAX_EXPANSIONS = 50_000;
+const HINT_WEIGHT = 5;
+
+type HintLine = {
+  readonly definition: string;
+  readonly next: ReadonlyMap<string, string>;
+};
+
+function lineOf(located: Located, moves: string): Map<string, string> {
+  const next = new Map<string, string>();
+  let position = located.position;
+  for (const move of moves) {
+    const direction = decodeSokobanAction(move);
+    if (!direction.valid) break;
+    next.set(encodeSokobanPosition(position), move);
+    const moved = applySokobanMove(located.board, position, direction.value);
+    if (!moved.valid) break;
+    position = moved.value;
+  }
+  return next;
+}
 
 function hintOf(
   reader: Reader,
+  memo: { line: HintLine | null },
   definition: string,
   state: string
 ): string | null {
+  const known =
+    memo.line?.definition === definition
+      ? memo.line.next.get(state)
+      : undefined;
+  if (known !== undefined) return known;
   const read = reader.position(definition, state);
   if (!read.valid) return null;
   const { board, position } = read.value;
   const solved = solveSokobanByPushes(
     { ...board, worker: position.worker, crates: position.crates },
-    { maxExpansions: HINT_MAX_EXPANSIONS }
+    { maxExpansions: HINT_MAX_EXPANSIONS, weight: HINT_WEIGHT }
   );
   if (solved.status !== 'solved') return null;
+  memo.line = { definition, next: lineOf(read.value, solved.moves) };
   const first = solved.moves.charAt(0);
   return first === '' ? null : first;
 }
@@ -157,12 +184,13 @@ function statisticsOf(
 
 function createSokobanPuzzleContent(): PuzzleContent {
   const reader = readersFor();
+  const memo: { line: HintLine | null } = { line: null };
   return {
     rulesVersion: 1,
     starterPacks: [sokobanStarterPack],
     history: 'snapshots',
     rules: rulesFor(reader),
-    hint: (definition, state) => hintOf(reader, definition, state),
+    hint: (definition, state) => hintOf(reader, memo, definition, state),
     validatePublication: (definition, evidence) =>
       validatePublication(reader, definition, evidence),
     statistics: (definition, state) => statisticsOf(reader, definition, state),

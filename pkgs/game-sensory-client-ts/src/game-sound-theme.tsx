@@ -24,6 +24,7 @@ import {
 } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
 import { onCleanup } from 'solid-js';
+import { createSuccessLadder } from './success-ladder';
 
 export function gameCueSoundFor(
   cue: GameCue,
@@ -290,12 +291,13 @@ function selectCueArc(
 
 export function createGameCuePort(args: {
   readonly clock: Clock;
-  readonly play: (sound: SoundId) => void;
-  readonly playCue?: (cue: GameCue) => void;
+  readonly play: (sound: SoundId, variantSlot?: number) => void;
+  readonly playCue?: (cue: GameCue, variantSlot?: number) => void;
   readonly haptics?: HapticsPort | undefined;
   readonly startMusic?: (sound: SoundId) => () => void;
   readonly theme?: () => SoundThemeId | undefined;
 }): GameCuePort {
+  const ladder = createSuccessLadder();
   const lastPlayed = new Map<GameCue, number>();
   const lastFelt = new Map<GameCue, number>();
   const shouldEmit = (cache: Map<GameCue, number>, cue: GameCue): boolean => {
@@ -312,11 +314,12 @@ export function createGameCuePort(args: {
   return {
     play: (cue) => {
       if (!shouldEmit(lastPlayed, cue)) return;
+      const slot = ladder.slotFor(cue);
       if (args.playCue !== undefined) {
-        args.playCue(cue);
+        args.playCue(cue, slot);
       } else {
         const sound = gameCueSoundFor(cue, args.theme?.());
-        if (sound !== null) args.play(sound);
+        if (sound !== null) args.play(sound, slot);
       }
       emitHaptic(cue);
     },
@@ -426,8 +429,8 @@ function createCueSequencer(
 export function createArbitratedGameCuePort(args: {
   readonly clock: Clock;
   readonly timers?: Timers | undefined;
-  readonly play: (sound: SoundId) => void;
-  readonly playCue?: (cue: GameCue) => void;
+  readonly play: (sound: SoundId, variantSlot?: number) => void;
+  readonly playCue?: (cue: GameCue, variantSlot?: number) => void;
   readonly haptics?: HapticsPort | undefined;
   readonly startMusic?: (sound: SoundId) => () => void;
   readonly theme?: () => SoundThemeId | undefined;
@@ -483,9 +486,9 @@ export function GameSensoryProvider(
     clock,
     timers,
     theme: () => colorScheme?.(),
-    play: (sound) => engine?.().play(sound),
-    playCue: (cue) => {
-      engine?.().playEvent(`game.${cue}`);
+    play: (sound, variantSlot) => engine?.().play(sound, { variantSlot }),
+    playCue: (cue, variantSlot) => {
+      engine?.().playEvent(`game.${cue}`, { variantSlot });
     },
     haptics: guardedHaptics,
     startMusic: (sound) => engine?.().startMusic(sound) ?? (() => undefined),
