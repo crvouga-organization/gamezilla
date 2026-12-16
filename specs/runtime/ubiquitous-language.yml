@@ -342,14 +342,6 @@ terms:
   # Borrowed from Friends.
   - term: people search
     from: friends
-  - term: friend
-    from: friends
-
-  # Borrowed from Chess.
-  - term: board
-    from: chess
-  - term: solve
-    from: chess
 
   # Borrowed from Billing.
   - term: Plus
