@@ -90,8 +90,9 @@ export const editNotebookQuestion = scenarioAction({
       | 'edit-spaces'
       | 'move-spaces-ahead'
       | 'move-friends-ahead',
-    cellId = 'original'
+    cellId?: string
   ) => {
+    const targetCell = cellId ?? 'original';
     const state = tools(s);
     const doc = state.notebook;
     if (doc === null) throw new Error('Notebook is not open');
@@ -99,13 +100,13 @@ export const editNotebookQuestion = scenarioAction({
       const execute = await notebookExecutor(s, doc.nodeId);
       state.notebookRun = await runSqlCell({
         execute,
-        sql: questionSql(doc, cellId),
+        sql: questionSql(doc, targetCell),
         now: s.harness.clock.now,
       });
       return;
     }
     if (operation === 'edit-spaces')
-      state.notebook = setCellSql(doc, cellId, SPACES_QUESTION);
+      state.notebook = setCellSql(doc, targetCell, SPACES_QUESTION);
     else if (operation === 'move-spaces-ahead')
       state.notebook = moveCell(doc, 'spaces', -1);
     else if (operation === 'move-friends-ahead')
