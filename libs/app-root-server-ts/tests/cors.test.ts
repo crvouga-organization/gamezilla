@@ -132,7 +132,7 @@ describe('apiCors', () => {
   );
   test('production CORS restricts origins to allowlist and Capacitor origins', async () => {
     const allowed = allowedCorsOriginsForServer({
-      serverUrl: 'https://api.gamezilla.app',
+      serverUrl: 'https://api.example.app',
       protection: 'production',
     });
     const app = new Hono()
@@ -140,8 +140,8 @@ describe('apiCors', () => {
       .get('/x', (c) => c.json({ ok: true }));
 
     for (const okOrigin of [
-      'https://www.gamezilla.app',
-      'https://gamezilla.app',
+      'https://www.example.app',
+      'https://example.app',
       'capacitor://localhost',
       'https://localhost',
     ]) {
