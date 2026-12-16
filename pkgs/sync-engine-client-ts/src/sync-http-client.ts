@@ -20,8 +20,7 @@ import {
   SYNC_PROTOCOL_VERSION,
 } from '@pkgs/sync-engine-shared-ts/v2';
 import type { MutationUploadRow } from './mutation-upload-queue';
-import { postQueryBatch } from './post-query-batch';
-import { validateWireQueryBatch } from './query-wire-validation';
+import { postQueriesVia } from './post-query-batch';
 import type { QueryRequest } from './subscription-runtime';
 import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
 import { SyncHttpRateLimitError } from './sync-http-rate-limit-error';
@@ -85,7 +84,6 @@ type WireFields = {
   readonly reason?: unknown;
   readonly message?: unknown;
   readonly maxBytes?: unknown;
-  readonly responses?: unknown;
   readonly state?: unknown;
   readonly received?: unknown;
   readonly exp?: unknown;
@@ -336,6 +334,60 @@ async function sendNetworkRequest(
   return response.json();
 }
 
+async function retryAuthedOnUnauthorized(args: {
+  readonly first: Response;
+  readonly send: AuthedSend;
+  readonly bearer: string | null;
+  readonly finishRetry: ReturnType<typeof beginSyncMeasurement> | undefined;
+}): Promise<unknown> {
+  const { first, send, bearer, finishRetry } = args;
+  const refusal: unknown = await first.json().catch(() => null);
+  if (isUpgradeRequiredRefusal(refusal)) {
+    throw new SyncApiAuthError('upgrade_required');
+  }
+  const renewed = await resolveBearerToken(
+    send.options.auth,
+    send.options.getFreshAuthToken,
+    send.deps,
+    { skipCache: true }
+  );
+  const retryBearer = isSameDeviceBearer(bearer, renewed, send.deviceId)
+    ? null
+    : renewed;
+  try {
+    return await sendNetworkRequest({
+      ...send,
+      bearer: retryBearer,
+    });
+  } catch (error) {
+    finishRetry?.(false);
+    throw error;
+  }
+}
+
+async function readAuthedResult(args: {
+  readonly response: Response;
+  readonly path: string;
+  readonly finish: ReturnType<typeof beginSyncMeasurement> | undefined;
+  readonly measured?:
+    | {
+        readonly stage: SyncPerformanceStage;
+        readonly success?: (result: unknown) => boolean;
+      }
+    | undefined;
+}): Promise<unknown> {
+  const { response, path, finish, measured } = args;
+  try {
+    await throwForFailure(response, path);
+    const result: unknown = await response.json();
+    finish?.(measured?.success?.(result) ?? true);
+    return result;
+  } catch (error) {
+    finish?.(false);
+    throw error;
+  }
+}
+
 async function sendAuthed(
   options: CreateSyncHttpClientOptions,
   anonIdHeader: string,
@@ -345,11 +397,7 @@ async function sendAuthed(
     readonly success?: (result: unknown) => boolean;
   }
 ): Promise<unknown> {
-  const { path } = request;
-  const deps = {
-    now: options.now,
-    timers: options.timers,
-  };
+  const deps = { now: options.now, timers: options.timers };
   const deviceId = options.auth.getDeviceId();
   const bearer = await resolveBearerToken(
     options.auth,
@@ -374,49 +422,23 @@ async function sendAuthed(
   }
   if (first.status === 401 && options.getFreshAuthToken !== undefined) {
     finishFirst?.discard();
-    const refusal: unknown = await first.json().catch(() => null);
-    if (isUpgradeRequiredRefusal(refusal)) {
-      throw new SyncApiAuthError('upgrade_required');
-    }
-    const renewed = await resolveBearerToken(
-      options.auth,
-      options.getFreshAuthToken,
-      deps,
-      { skipCache: true }
-    );
-    const retryBearer = isSameDeviceBearer(bearer, renewed, deviceId)
-      ? null
-      : renewed;
     const finishRetry =
       measured === undefined ? undefined : beginSyncMeasurement(measured.stage);
-    try {
-      const result = await sendNetworkRequest({
-        ...send,
-        bearer: retryBearer,
-      });
-      finishRetry?.(measured?.success?.(result) ?? true);
-      return result;
-    } catch (error) {
-      finishRetry?.(false);
-      throw error;
-    }
-  }
-  try {
-    await throwForFailure(first, path);
-    const result: unknown = await first.json();
-    finishFirst?.(measured?.success?.(result) ?? true);
+    const result = await retryAuthedOnUnauthorized({
+      first,
+      send,
+      bearer,
+      finishRetry,
+    });
+    finishRetry?.(measured?.success?.(result) ?? true);
     return result;
-  } catch (error) {
-    finishFirst?.(false);
-    throw error;
   }
-}
-
-async function runSyncSpan<T>(
-  stage: SyncPerformanceStage,
-  run: () => Promise<T>
-): Promise<T> {
-  return withSpan(`sync.work.${stage}`, run);
+  return readAuthedResult({
+    response: first,
+    path: request.path,
+    finish: finishFirst,
+    measured,
+  });
 }
 
 export function createSyncHttpClient(
@@ -430,7 +452,7 @@ export function createSyncHttpClient(
 
   return {
     postQueries: (requests) =>
-      runSyncSpan('read', () =>
+      withSpan('sync.work.read', () =>
         postQueriesVia(
           (path, body) =>
             sendAuthed(
@@ -444,7 +466,7 @@ export function createSyncHttpClient(
         )
       ),
     postMutations: (mutations) =>
-      runSyncSpan('write', () =>
+      withSpan('sync.work.write', () =>
         sendAuthed(
           options,
           anonIdHeader,
@@ -461,20 +483,6 @@ export function createSyncHttpClient(
       ),
     blobs: createBlobTransport(blobBase, blobRequest),
   };
-}
-
-async function postQueriesVia(
-  postAuthedJson: (path: string, body: string) => Promise<unknown>,
-  path: string,
-  requests: readonly QueryRequest[]
-): Promise<readonly QueryResponse[]> {
-  return postQueryBatch(async (chunk) => {
-    const body = await postAuthedJson(path, JSON.stringify({ queries: chunk }));
-    return validateWireQueryBatch(
-      isRecord(body) ? body.responses : undefined,
-      chunk.length
-    );
-  }, requests);
 }
 
 function isBlobUploadStatus(value: unknown): value is BlobUploadStatus {

@@ -56,6 +56,17 @@ function gameForChoice(state: RoomState, choice: GameSessionChoice): string {
   return explicit ?? GamesRoomAttr.selected.from(state) ?? '';
 }
 
+function initialSessionPosition(
+  rules: TurnGames,
+  id: string,
+  commandId: string
+): string {
+  const simulation = rules.simulation(id);
+  return simulation === undefined
+    ? rules.byId(id).initial()
+    : simulation.codec.encode(simulation.initialize(commandId));
+}
+
 function createdGameSession(
   state: RoomState,
   ctx: GameCommandContext,
@@ -67,24 +78,20 @@ function createdGameSession(
   }
 ): GameSession | null {
   const { game, members, rules } = context;
-  const id =
-    choice.operation === 'rematch' && game !== null
-      ? rules.forPosition(game.fen).id
-      : gameForChoice(state, choice);
+  if (choice.operation === 'rematch' && game !== null) {
+    const rematchId = rules.forPosition(game.fen).id;
+    return rules.offers(rematchId, game.mode)
+      ? rematchGameSession(game, ctx.commandId, members, rules)
+      : null;
+  }
+  const id = gameForChoice(state, choice);
   const mode =
     choice.operation === 'create' ? (choice.mode ?? 'vs-human') : game?.mode;
   if (mode === undefined || !rules.offers(id, mode)) return null;
-  if (choice.operation === 'rematch' && game !== null)
-    return rematchGameSession(game, ctx.commandId, members, rules);
-  const simulation = rules.simulation(id);
-  const position =
-    simulation === undefined
-      ? rules.byId(id).initial()
-      : simulation.codec.encode(simulation.initialize(ctx.commandId));
   return newGameSession({
     id: ctx.commandId,
     creator: ctx.identity,
-    position,
+    position: initialSessionPosition(rules, id, ctx.commandId),
     sides: gameSides(rules.byId(id)),
     mode,
     difficulty: choice.operation === 'create' ? choice.difficulty : undefined,

@@ -131,50 +131,82 @@ function samePath(a: readonly Cell[], b: readonly Cell[]): boolean {
   return forward === drawn.join('|') || forward === drawn.reverse().join('|');
 }
 
-const MAX_SOLVED_WITNESSES = 64;
-const solvedWitnesses = new Map<string, readonly NumberlinkPath[]>();
-let bundledWitnessesLoaded = false;
+function isCellValue(value: unknown): value is Cell {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'x' in value &&
+    typeof value.x === 'number' &&
+    'y' in value &&
+    typeof value.y === 'number'
+  );
+}
 
-function ensureBundledWitnesses(): void {
-  if (bundledWitnessesLoaded) return;
-  bundledWitnessesLoaded = true;
+function parseCellList(raw: unknown): readonly Cell[] | null {
+  if (!Array.isArray(raw)) return null;
+  const cells: Cell[] = [];
+  for (const entry of raw) {
+    if (!isCellValue(entry)) return null;
+    cells.push({ x: entry.x, y: entry.y });
+  }
+  return cells;
+}
+
+function parseBundledPath(raw: string): NumberlinkPath | null {
+  const parsed: unknown = JSON.parse(raw);
+  if (
+    typeof parsed !== 'object' ||
+    parsed === null ||
+    !('pairId' in parsed) ||
+    typeof parsed.pairId !== 'string' ||
+    !('cells' in parsed)
+  ) {
+    return null;
+  }
+  const cells = parseCellList(parsed.cells);
+  return cells === null ? null : { pairId: parsed.pairId, cells };
+}
+
+function buildBundledWitnesses(): ReadonlyMap<
+  string,
+  readonly NumberlinkPath[]
+> {
+  const bundled = new Map<string, readonly NumberlinkPath[]>();
   for (const puzzle of crossroads.puzzles) {
     if (!puzzle.witness?.length) continue;
-    const paths: NumberlinkPath[] = [];
-    for (const raw of puzzle.witness) {
-      const parsed: unknown = JSON.parse(raw);
-      if (
-        typeof parsed === 'object' &&
-        parsed !== null &&
-        'pairId' in parsed &&
-        typeof parsed.pairId === 'string' &&
-        'cells' in parsed &&
-        Array.isArray(parsed.cells)
-      ) {
-        paths.push({
-          pairId: parsed.pairId,
-          cells: parsed.cells as readonly Cell[],
-        });
-      }
-    }
-    if (paths.length > 0) solvedWitnesses.set(puzzle.definition, paths);
+    const paths = puzzle.witness
+      .map(parseBundledPath)
+      .filter((entry): entry is NumberlinkPath => entry !== null);
+    if (paths.length > 0) bundled.set(puzzle.definition, paths);
   }
+  return bundled;
 }
 
-function rememberSolvedPaths(
-  definition: string,
-  paths: readonly NumberlinkPath[]
-): void {
-  if (solvedWitnesses.has(definition)) return;
-  if (solvedWitnesses.size >= MAX_SOLVED_WITNESSES) {
-    const oldest = solvedWitnesses.keys().next().value;
-    if (oldest !== undefined) solvedWitnesses.delete(oldest);
-  }
-  solvedWitnesses.set(definition, paths);
+function createWitnessStore() {
+  const MAX_SOLVED_WITNESSES = 64;
+  let bundled: ReadonlyMap<string, readonly NumberlinkPath[]> | undefined;
+  const cached = new Map<string, readonly NumberlinkPath[]>();
+  return {
+    get(definition: string): readonly NumberlinkPath[] | undefined {
+      bundled ??= buildBundledWitnesses();
+      return bundled.get(definition) ?? cached.get(definition);
+    },
+    remember(definition: string, paths: readonly NumberlinkPath[]): void {
+      if (cached.has(definition)) return;
+      if (cached.size >= MAX_SOLVED_WITNESSES) {
+        const oldest = cached.keys().next().value;
+        if (oldest !== undefined) cached.delete(oldest);
+      }
+      cached.set(definition, paths);
+    },
+  };
 }
+
+type WitnessStore = ReturnType<typeof createWitnessStore>;
 
 function hint(
   memo: NumberlinkMemo,
+  witnesses: WitnessStore,
   definition: string,
   state: string
 ): string | null {
@@ -182,13 +214,12 @@ function hint(
   if (!board.valid) return null;
   const progress = memo.progress(board.value, state);
   if (!progress.valid) return null;
-  ensureBundledWitnesses();
-  let paths = solvedWitnesses.get(definition);
+  let paths = witnesses.get(definition);
   if (paths === undefined) {
     const result = solveNumberlink(board.value);
     if (result.status !== 'solved') return null;
     paths = result.solution.paths;
-    rememberSolvedPaths(definition, paths);
+    witnesses.remember(definition, paths);
   }
   const next = paths.find((path: NumberlinkPath) => {
     const drawn = progress.value.paths.find(
@@ -272,6 +303,7 @@ function statistics(
 
 function createNumberlinkPuzzleContent(): PuzzleContent {
   const memo = createNumberlinkMemo();
+  const witnesses = createWitnessStore();
   return {
     rulesVersion: 1,
     starterPacks: [crossroads],
@@ -298,7 +330,7 @@ function createNumberlinkPuzzleContent(): PuzzleContent {
       complete: (definition, state) => complete(memo, definition, state),
     },
     solver: { solve: (definition) => solve(memo, definition) },
-    hint: (definition, state) => hint(memo, definition, state),
+    hint: (definition, state) => hint(memo, witnesses, definition, state),
     validatePublication: (definition, evidence) =>
       validatePublication(memo, definition, evidence),
     statistics: (definition, state) => statistics(memo, definition, state),

@@ -3,7 +3,6 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import { serializeTraceContext } from '@pkgs/observability-root-shared-ts/correlation';
 import { bindIdentity } from '@pkgs/observability-root-shared-ts/identity-scope';
-import { recordStructuredError } from '@pkgs/observability-root-shared-ts/log';
 import { withSpan } from '@pkgs/observability-root-shared-ts/span';
 import type { ResolvedAdapterConfig } from '@pkgs/room-adapter-durable-object-shared-ts/adapter-base-types';
 import {
@@ -33,10 +32,7 @@ import type {
   RoomState,
 } from '@pkgs/room-root-shared-ts/types';
 import { parseRoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import {
-  encodeServerFrame,
-  isRealtimeClientFrame,
-} from '@pkgs/room-root-shared-ts/wire';
+import { isRealtimeClientFrame } from '@pkgs/room-root-shared-ts/wire';
 import type { WsMeta } from './hibernation-restore';
 import {
   restoreHibernatedSockets,
@@ -47,8 +43,15 @@ import {
   observeRoomLiveError,
   observeRoomMessage,
   observeRoomUpgrade,
+  recordSocketFailure,
 } from './observability';
 import { installPingAutoResponse } from './ping-auto-response';
+import {
+  parseJsonOrNull,
+  sendJson,
+  utf8Decoder,
+  utf8Encoder,
+} from './socket-helpers';
 
 const crash: Assert = Assert.crash();
 
@@ -58,8 +61,6 @@ const WS_CLOSE = {
   sessionLost: WS_CLOSE_SESSION_LOST,
   sessionTakenOver: 4000,
 } as const;
-
-const LOGGER_NAME = 'room-adapter-durable-object';
 
 function errorResponse(status: number, error: string): Response {
   return new Response(JSON.stringify({ error }), {
@@ -503,31 +504,5 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       }
       server.detach(connId);
     }
-  }
-}
-
-const utf8Decoder = new TextDecoder();
-const utf8Encoder = new TextEncoder();
-
-function parseJsonOrNull(text: string): unknown {
-  try {
-    return JSON.parse(text) as unknown;
-  } catch {
-    return null;
-  }
-}
-
-function recordSocketFailure(error: unknown, operation: string): void {
-  recordStructuredError(
-    error instanceof Error ? error : new Error(String(error)),
-    `${LOGGER_NAME}.${operation}`
-  );
-}
-
-function sendJson(ws: WebSocket, payload: unknown): void {
-  try {
-    ws.send(encodeServerFrame(payload));
-  } catch (error: unknown) {
-    recordSocketFailure(error, 'send');
   }
 }

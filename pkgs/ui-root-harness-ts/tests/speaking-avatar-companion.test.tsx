@@ -332,7 +332,7 @@ test('leaving the puzzle stops its line, but a game line plays on when its scree
   expect(speaking()).toBe(true);
 });
 
-test('puzzle-review and pack silence on unmount and scope transition, while bot to puzzle keeps playing', async () => {
+function mountCompanionScopeHarness() {
   const lines: { text: string; enabled: boolean }[] = [];
   const [onScreen, setOnScreen] = createSignal(true);
   const [prompt, setPrompt] = createSignal<CompanionPrompt>({
@@ -363,6 +363,12 @@ test('puzzle-review and pack silence on unmount and scope transition, while bot 
     flush();
   };
   const speaking = () => lines.at(-1)?.enabled === true;
+  return { lines, setOnScreen, setPrompt, advance, speaking };
+}
+
+test('puzzle-review and pack silence on unmount and scope transition, while bot to puzzle keeps playing', async () => {
+  const { lines, setOnScreen, setPrompt, advance, speaking } =
+    mountCompanionScopeHarness();
   await Promise.resolve();
   advance(2000);
   expect(speaking()).toBe(true);

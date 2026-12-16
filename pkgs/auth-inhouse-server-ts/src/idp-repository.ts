@@ -259,8 +259,13 @@ export class IdpRepository {
       pending_link_id: string | null;
     }>`
       DELETE FROM idp_oauth_states
-      WHERE exchange_code_hash = ${codeHash} AND deleted_at IS NULL
-      RETURNING id, user_id, expires_at, intent, pending_link_id
+      WHERE idp_oauth_states.exchange_code_hash = ${codeHash}
+        AND idp_oauth_states.deleted_at IS NULL
+      RETURNING idp_oauth_states.id,
+        idp_oauth_states.user_id,
+        idp_oauth_states.expires_at,
+        idp_oauth_states.intent,
+        idp_oauth_states.pending_link_id
     `);
     const row = rows[0];
     if (row === undefined || row.user_id === null) return null;
@@ -308,8 +313,11 @@ export class IdpRepository {
       session_token_hash: string;
     }>`
       DELETE FROM idp_link_tickets
-      WHERE token_hash = ${tokenHash}
-      RETURNING id, user_id, expires_at, session_token_hash
+      WHERE idp_link_tickets.token_hash = ${tokenHash}
+      RETURNING idp_link_tickets.id,
+        idp_link_tickets.user_id,
+        idp_link_tickets.expires_at,
+        idp_link_tickets.session_token_hash
     `);
     const row = deleted[0];
     if (row === undefined) return null;

@@ -8,12 +8,22 @@ import {
 import { extractRequestContext } from '@pkgs/observability-root-server-ts/worker-worker';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import { linkFromTraceparent } from '@pkgs/observability-root-shared-ts/correlation';
+import { recordStructuredError } from '@pkgs/observability-root-shared-ts/log';
 import {
   recordException,
   withSpan,
 } from '@pkgs/observability-root-shared-ts/span';
 
 import type { WsMeta } from './hibernation-restore';
+
+const LOGGER_NAME = 'room-adapter.durable-object';
+
+export function recordSocketFailure(error: unknown, operation: string): void {
+  recordStructuredError(
+    error instanceof Error ? error : new Error(String(error)),
+    `${LOGGER_NAME}.${operation}`
+  );
+}
 
 type UpgradeDetails = {
   readonly moduleName: string;

@@ -282,13 +282,21 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
+  [data-hearts-table] {
+    gap: var(--ui-space-2);
+  }
   [data-hearts-table] > :nth-child(2) {
     --guide-h: 1.25rem;
   }
   [data-hearts-table] [data-table-felt][role="group"] {
     --card-w: 36px;
-    min-height: 17rem;
+    min-height: 16rem;
+    padding-block: var(--ui-space-1);
     row-gap: var(--ui-space-1);
+  }
+  [data-hearts-table]
+    section[data-position]:is([data-position="top"], [data-position="bottom"]) {
+    padding-block: 0;
   }
   [data-hearts-table] div:has(> p[aria-live] + button) {
     flex-direction: row;

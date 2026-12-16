@@ -384,41 +384,32 @@ function createPlayback(props: CompanionVoiceProps) {
   };
 }
 
-export function CompanionVoiceProvider(props: CompanionVoiceProps) {
-  const {
-    timers,
-    visibility,
-    muted,
-    setMuted,
-    speech,
-    busy,
-    line,
-    focus,
-    director,
-  } = createPlayback(props);
+function createVoiceProviderContext(
+  playback: ReturnType<typeof createPlayback>
+): ReturnType<typeof CompanionVoiceContext.use> {
   const [owner, setOwner] = createSignal<object>();
   let release: unknown;
   let scope: string | undefined;
   onCleanup(() => {
-    timers.clearTimeout(release);
-    director.silence();
+    playback.timers.clearTimeout(release);
+    playback.director.silence();
   });
-  const context: ReturnType<typeof CompanionVoiceContext.use> = {
+  return {
     preference: [
-      muted,
+      playback.muted,
       (value) => {
-        setMuted(value);
-        if (value) director.silence();
+        playback.setMuted(value);
+        if (value) playback.director.silence();
       },
     ],
-    speech,
-    busy,
+    speech: playback.speech,
+    busy: playback.busy,
     owner,
-    caption: () => line().text,
-    focus,
+    caption: () => playback.line().text,
+    focus: playback.focus,
     show(source, prompt) {
       const previousScope = scope;
-      timers.clearTimeout(release);
+      playback.timers.clearTimeout(release);
       setOwner(source);
       scope = prompt.scope;
       if (
@@ -426,23 +417,31 @@ export function CompanionVoiceProvider(props: CompanionVoiceProps) {
         previousScope !== prompt.scope &&
         SILENCED_SCOPES.has(previousScope)
       ) {
-        director.silence();
+        playback.director.silence();
       }
-      if (!untrack(muted) && visibility?.isVisible() !== false)
-        director.show(prompt);
+      if (
+        !untrack(playback.muted) &&
+        playback.visibility?.isVisible() !== false
+      )
+        playback.director.show(prompt);
     },
     leave(source, unmounted = false) {
       if (untrack(owner) !== source) return;
-      timers.clearTimeout(release);
-      release = timers.setTimeout(() => {
+      playback.timers.clearTimeout(release);
+      release = playback.timers.setTimeout(() => {
         if (untrack(owner) !== source) return;
         setOwner(undefined);
         if (unmounted && scope !== undefined && SILENCED_SCOPES.has(scope))
-          director.silence();
-        else director.leave();
+          playback.director.silence();
+        else playback.director.leave();
       }, 0);
     },
   };
+}
+
+export function CompanionVoiceProvider(props: CompanionVoiceProps) {
+  const playback = createPlayback(props);
+  const context = createVoiceProviderContext(playback);
   return (
     <CompanionVoiceContext.Provider value={context}>
       {props.children}

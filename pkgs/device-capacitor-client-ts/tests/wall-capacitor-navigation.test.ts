@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import type { OpenAuthSessionResult } from '@pkgs/auth-root-shared-ts/open-auth-session';
 import {
   createAuthNavigationHandlers,
   createAuthSessionOpener,
@@ -58,34 +59,25 @@ test('sign-in rejects an unexpected destination or callback', async () => {
 
 test('browserFinished arriving just before appUrlOpen waits for grace window so OAuth callback succeeds', async () => {
   const state: {
-    pending:
-      | ((
-          result:
-            | { readonly type: 'success'; readonly url: string }
-            | { readonly type: 'cancel' }
-        ) => void)
-      | undefined;
+    pending: ((result: OpenAuthSessionResult) => void) | undefined;
     received?: boolean;
   } = { pending: undefined, received: false };
   let closedBrowser = false;
   let scheduled: (() => void) | undefined;
   let cleared = false;
-  const fakeSetTimeout = ((fn: () => void) => {
-    scheduled = fn;
-    return 1 as unknown as ReturnType<typeof setTimeout>;
-  }) as typeof setTimeout;
-  const fakeClearTimeout = (() => {
-    cleared = true;
-    scheduled = undefined;
-  }) as typeof clearTimeout;
 
   const handlers = createAuthNavigationHandlers(policy, state, {
     presentRoute: () => undefined,
     closeBrowser: async () => {
       closedBrowser = true;
     },
-    setTimeout: fakeSetTimeout,
-    clearTimeout: fakeClearTimeout,
+    scheduleTimeout: (fn) => {
+      scheduled = fn;
+      return () => {
+        cleared = true;
+        scheduled = undefined;
+      };
+    },
   });
 
   const pendingResult = new Promise<unknown>((resolve) => {
@@ -106,24 +98,18 @@ test('browserFinished arriving just before appUrlOpen waits for grace window so 
 
 test('browserFinished resolves cancel once grace window elapses with no callback', async () => {
   const state: {
-    pending:
-      | ((
-          result:
-            | { readonly type: 'success'; readonly url: string }
-            | { readonly type: 'cancel' }
-        ) => void)
-      | undefined;
+    pending: ((result: OpenAuthSessionResult) => void) | undefined;
   } = { pending: undefined };
   let scheduled: (() => void) | undefined;
-  const fakeSetTimeout = ((fn: () => void) => {
-    scheduled = fn;
-    return 1 as unknown as ReturnType<typeof setTimeout>;
-  }) as typeof setTimeout;
 
   const handlers = createAuthNavigationHandlers(policy, state, {
     presentRoute: () => undefined,
-    setTimeout: fakeSetTimeout,
-    clearTimeout: (() => undefined) as typeof clearTimeout,
+    scheduleTimeout: (fn) => {
+      scheduled = fn;
+      return () => {
+        scheduled = undefined;
+      };
+    },
   });
 
   const pendingResult = new Promise<unknown>((resolve) => {

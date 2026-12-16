@@ -87,48 +87,59 @@ function sendFile(
   send(response, { status: 200, body, type, extra: headers });
 }
 
+function staticDistRoute(path: string): {
+  readonly status: number;
+  readonly body: string;
+  readonly type: string;
+} | null {
+  if (path === '/robots.txt') {
+    return { status: 200, body: ROBOTS, type: 'text/plain; charset=utf-8' };
+  }
+  if (path === '/api/health' || path === '/api/health/ready') {
+    return {
+      status: 200,
+      body: '{"status":"ok"}',
+      type: 'application/json; charset=utf-8',
+    };
+  }
+  if (path.startsWith('/api/')) {
+    return {
+      status: 404,
+      body: '{"error":"not_found"}',
+      type: 'application/json; charset=utf-8',
+    };
+  }
+  return null;
+}
+
+function isInsideRoot(root: string, target: string): boolean {
+  return target === root || target.startsWith(`${root}${sep}`);
+}
+
+function resolveDistTarget(root: string, path: string): string {
+  const relative = normalize(decodeURIComponent(path)).replace(
+    /^(\.\.(\/|\\|$))+/,
+    ''
+  );
+  const file = join(root, relative === '' ? 'index.html' : relative);
+  return isInsideRoot(root, file) && existsSync(file) && statSync(file).isFile()
+    ? file
+    : join(root, 'index.html');
+}
+
 function serveDistRequest(
   root: string,
   request: IncomingMessage,
   response: ServerResponse
 ): void {
   const path = new URL(request.url ?? '/', 'http://127.0.0.1').pathname;
-  if (path === '/robots.txt') {
-    send(response, {
-      status: 200,
-      body: ROBOTS,
-      type: 'text/plain; charset=utf-8',
-    });
+  const route = staticDistRoute(path);
+  if (route !== null) {
+    send(response, route);
     return;
   }
-  if (path === '/api/health' || path === '/api/health/ready') {
-    send(response, {
-      status: 200,
-      body: '{"ok":true}',
-      type: 'application/json; charset=utf-8',
-    });
-    return;
-  }
-  if (path.startsWith('/api/')) {
-    send(response, {
-      status: 404,
-      body: '{"error":"not_found"}',
-      type: 'application/json; charset=utf-8',
-    });
-    return;
-  }
-  const relative = normalize(decodeURIComponent(path)).replace(
-    /^(\.\.(\/|\\|$))+/,
-    ''
-  );
-  const file = join(root, relative === '' ? 'index.html' : relative);
-  const inside = (candidate: string): boolean =>
-    candidate === root || candidate.startsWith(`${root}${sep}`);
-  const target =
-    inside(file) && existsSync(file) && statSync(file).isFile()
-      ? file
-      : join(root, 'index.html');
-  if (!inside(target) || !existsSync(target)) {
+  const target = resolveDistTarget(root, path);
+  if (!isInsideRoot(root, target) || !existsSync(target)) {
     send(response, {
       status: 404,
       body: 'missing',

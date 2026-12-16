@@ -154,10 +154,8 @@ function WaitingElapsed(props: {
   return (
     <Show when={tick()} keyed>
       {(shown) => (
-        <Phrase purpose="citation">
-          <span class="tabular-nums inline-block min-w-12 text-center">
-            <ElapsedWords seconds={shown.seconds} offline={props.offline} />
-          </span>
+        <Phrase purpose="reference">
+          <ElapsedWords seconds={shown.seconds} offline={props.offline} />
         </Phrase>
       )}
     </Show>
@@ -219,15 +217,13 @@ function WaitingRange(props: {
   return (
     <Show when={shown()} keyed>
       {(range) => (
-        <Phrase purpose="citation" testId="multiplayer-waiting-range">
-          <span class="tabular-nums">
-            <Show
-              when={range.widest}
-              fallback={<Trans>Matching within ±{range.radius} rating</Trans>}
-            >
-              <Trans>Widest rating range (±{range.maxRadius})</Trans>
-            </Show>
-          </span>
+        <Phrase purpose="reference" testId="multiplayer-waiting-range">
+          <Show
+            when={range.widest}
+            fallback={<Trans>Matching within ±{range.radius} rating</Trans>}
+          >
+            <Trans>Widest rating range (±{range.maxRadius})</Trans>
+          </Show>
         </Phrase>
       )}
     </Show>

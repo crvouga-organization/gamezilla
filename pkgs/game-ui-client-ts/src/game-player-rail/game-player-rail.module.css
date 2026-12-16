@@ -197,7 +197,7 @@
   (width < 550px) and (height < 720px)
 ) {
   .playerRail .chipFrame {
-    min-height: 2rem;
+    min-height: calc(2rem + 2 * var(--ui-space-hairline));
     padding-block: 0;
     align-items: center;
   }
@@ -224,8 +224,8 @@
   aspect-ratio > 0.58
 ) {
   .playerRail:has(.chipTrailing):not([data-seats-3plus="true"]) .chipFrame {
-    grid-template: auto / auto auto minmax(0, 1fr) auto auto;
-    min-height: 2rem;
+    grid-template: auto / auto auto minmax(0, 1fr) auto auto auto;
+    min-height: calc(2rem + 2 * var(--ui-space-hairline));
     padding-block: 0;
     align-items: center;
     & [data-component="GameSeatSwatch"] {
@@ -244,8 +244,14 @@
       justify-self: end;
       margin-inline-start: var(--ui-space-1);
     }
-    & > .chipTrailing {
+    & .chipFacts {
       grid-area: 1 / 5 / 2 / 6;
+      align-self: center;
+      justify-self: end;
+      margin-inline-start: var(--ui-space-1);
+    }
+    & > .chipTrailing {
+      grid-area: 1 / 6 / 2 / 7;
       margin-inline-start: var(--ui-space-2);
       margin-inline-end: 0;
     }

@@ -90,3 +90,26 @@ test('arriving and disappearing values leave the trailing control mounted', () =
   expect(view.queryByText('0')).toBeNull();
   expect(view.getByText('Details') === end).toBe(true);
 });
+
+test('valueArrives renders arriving content directly inside its fixed container', () => {
+  const [value, setValue] = createSignal<JSX.Element>(<span>Pending</span>);
+  const view = render(() => (
+    <ThemeProvider fixedLayout={{ width: 390, height: 800 }}>
+      <MenuRow
+        title="Username"
+        valueArrives
+        value={value()}
+        trailing={<span>Edit</span>}
+      />
+    </ThemeProvider>
+  ));
+  const initial = view.getByText('Pending');
+  const container = initial.parentElement;
+  expect(container?.tagName).toBe('DIV');
+  expect(container?.className).toContain('w-2/5');
+  const trailing = view.getByText('Edit');
+  setValue(<div>@player</div>);
+  flush();
+  expect(view.getByText('@player').parentElement).toBe(container);
+  expect(view.getByText('Edit')).toBe(trailing);
+});

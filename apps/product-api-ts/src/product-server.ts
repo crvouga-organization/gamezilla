@@ -1,4 +1,5 @@
 import { drainOutboxOnCron } from '@libs/app-root-server-ts/outbox-cron';
+import { createBootStore, openSqlClientForBoot } from './boot-dependencies';
 import { toHonoExecutionContext } from './worker-execution-context';
 import { runWorkerHttp } from './worker-http';
 import {
@@ -23,7 +24,6 @@ import {
 
 import { createServer } from '@libs/app-root-server-ts/create-server';
 import { createApiObjectStore } from '@libs/app-root-server-ts/object-store';
-import { openRequestDb } from '@libs/app-root-server-ts/open-request-db-postgres';
 import { observeScheduledOutboxDrain } from '@libs/app-root-server-ts/outbox-health';
 import type { ServerHosts } from '@libs/app-root-server-ts/server-hosts';
 import { createServerHosts } from '@libs/app-root-server-ts/server-hosts';
@@ -31,7 +31,6 @@ import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
 import {
   assertSecretsEnvBinding,
   ConfigurationError,
-  postgresConnectionString,
   readAdminAccountIds,
   readBillingProviderBinding,
   readDeploymentProtection,
@@ -41,7 +40,6 @@ import {
   workerEnvToSecretRecord,
 } from '@libs/app-root-shared-ts/env';
 import { readFeatureFlagOverrides } from '@libs/app-root-shared-ts/feature-flags';
-import { ApiSecretName } from '@libs/app-root-shared-ts/secret-names';
 import { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store';
 import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
 import type {
@@ -70,7 +68,7 @@ import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-client';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import { createLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
 import { observeBackgroundWork } from '@pkgs/observability-root-server-ts/observe-background-work';
 import {
   extractRequestContext,
@@ -104,44 +102,45 @@ type BootedApp = {
   readonly hosts: ServerHosts;
 };
 
-type BootState =
-  | { readonly kind: 'pending' }
-  | { readonly kind: 'ready'; readonly booted: BootedApp }
-  | { readonly kind: 'fatal'; readonly reason: string };
+const bootStore = createBootStore<BootedApp>(mintWallSeed);
 
-function createBootStore() {
-  let wallSeed: bigint | undefined;
-  let state: BootState = { kind: 'pending' };
-  let fatalLogged = false;
-  let inFlight: Promise<BootedApp | null> | null = null;
-  return {
-    getWallSeed: () => (wallSeed ??= mintWallSeed()),
-    getState: () => state,
-    markFatal(reason: string): boolean {
-      state = { kind: 'fatal', reason };
-      const shouldLog = !fatalLogged;
-      fatalLogged = true;
-      return shouldLog;
-    },
-    ensure(load: () => Promise<BootedApp | null>): Promise<BootedApp | null> {
-      if (state.kind === 'ready') return Promise.resolve(state.booted);
-      if (state.kind === 'fatal') return Promise.resolve(null);
-      if (inFlight !== null) return inFlight;
-      const pending = load()
-        .then((booted) => {
-          if (booted !== null) state = { kind: 'ready', booted };
-          return booted;
-        })
-        .finally(() => {
-          if (inFlight === pending) inFlight = null;
-        });
-      inFlight = pending;
-      return pending;
-    },
-  };
+async function createMembershipBilling(args: {
+  readonly env: ApiWorkerEnv;
+  readonly secretStore: ReturnType<typeof createApiSecretStore>;
+  readonly now: () => number;
+  readonly fetch: (
+    input: RequestInfo | URL,
+    init?: RequestInit
+  ) => Promise<Response>;
+  readonly log: Logger;
+}): Promise<MembershipProviders | null> {
+  try {
+    return await createConfiguredMembershipProviders({
+      env: {
+        readSecret: membershipSecretReader(args.secretStore),
+        offer: PLUS_MEMBERSHIP_OFFER,
+        now: args.now,
+        fetch: args.fetch,
+      },
+      chooseCheckout: (configured) =>
+        resolveCheckoutProvider(
+          readBillingProviderBinding(args.env),
+          configured
+        ),
+    });
+  } catch (error) {
+    if (
+      error instanceof MembershipProviderConfigError ||
+      error instanceof ConfigurationError
+    ) {
+      args.log.error('Invalid billing configuration. Purchases are disabled.', {
+        kind: error.name,
+      });
+      return null;
+    }
+    throw error;
+  }
 }
-
-const bootStore = createBootStore();
 
 function observedFetch(
   input: RequestInfo | URL,
@@ -163,57 +162,6 @@ function latchFatal(reason: string): void {
   if (bootStore.markFatal(reason)) {
     log.error('api fatal: refusing to serve', { reason });
   }
-}
-
-async function createMembershipBilling(
-  env: ApiWorkerEnv,
-  secretStore: ReturnType<typeof createApiSecretStore>
-): Promise<MembershipProviders | null> {
-  try {
-    return await createConfiguredMembershipProviders({
-      env: {
-        readSecret: membershipSecretReader(secretStore),
-        offer: PLUS_MEMBERSHIP_OFFER,
-        now: wallClock.now,
-        fetch: observedFetch,
-      },
-      chooseCheckout: (configured) =>
-        resolveCheckoutProvider(readBillingProviderBinding(env), configured),
-    });
-  } catch (error) {
-    if (
-      error instanceof MembershipProviderConfigError ||
-      error instanceof ConfigurationError
-    ) {
-      log.error('Invalid billing configuration. Purchases are disabled.', {
-        kind: error.name,
-      });
-      return null;
-    }
-    throw error;
-  }
-}
-
-const REQUEST_DATABASE_CONNECTIONS = 4;
-
-async function openSqlClientForBoot(
-  env: ApiWorkerEnv,
-  secretStore: ReturnType<typeof createApiSecretStore>,
-  databaseUrlOverride: ReturnType<typeof readOptionalDatabaseUrlOverride>,
-  dbScope: ReturnType<typeof appPostgresDbScope>,
-  connections = REQUEST_DATABASE_CONNECTIONS
-) {
-  const override = databaseUrlOverride?.trim();
-  const url =
-    override !== undefined && override.length > 0
-      ? override
-      : (await secretStore.getRequired(ApiSecretName.dbUrl)).readSecretValue();
-  const opened = await openRequestDb(
-    postgresConnectionString(env, url),
-    dbScope,
-    { connections }
-  );
-  return opened.sqlClient;
 }
 
 function buildServerEnv(args: {
@@ -242,14 +190,14 @@ function buildServerEnv(args: {
     createId: () => crypto.randomUUID(),
     random: () => Math.random(),
     seed: bootStore.getWallSeed(),
-    openSqlClient: (args) =>
-      openSqlClientForBoot(
+    openSqlClient: (sqlArgs) =>
+      openSqlClientForBoot({
         env,
         secretStore,
         databaseUrlOverride,
         dbScope,
-        args?.connections
-      ),
+        connections: sqlArgs?.connections,
+      }),
     events:
       env.PUBSUB_HUB === undefined ? null : createHubPublisher(env.PUBSUB_HUB),
     kv: null,
@@ -287,7 +235,13 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
   const dbScope = appPostgresDbScope();
   const serverUrl = readOptionalApiUrlOverride(env);
   const databaseUrlOverride = readOptionalDatabaseUrlOverride(env);
-  const billing = await createMembershipBilling(env, secretStore);
+  const billing = await createMembershipBilling({
+    env,
+    secretStore,
+    now: wallClock.now,
+    fetch: observedFetch,
+    log,
+  });
   if (billing === null) {
     log.warn('no billing provider configured; billing routes will return 503');
   }

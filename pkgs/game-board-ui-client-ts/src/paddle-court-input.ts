@@ -319,23 +319,18 @@ function isPageTarget(target: EventTarget | null): boolean {
   return target === document.body || target === document.documentElement;
 }
 
+function isModifiedKey(event: KeyboardEvent): boolean {
+  return event.ctrlKey || event.metaKey || event.altKey;
+}
+
 function forwardsToCourt(event: KeyboardEvent, props: CourtControls): boolean {
-  const name = event.key.toLowerCase();
-  if (
-    !props.enabled ||
-    event.ctrlKey ||
-    event.metaKey ||
-    event.altKey ||
-    !isPageTarget(event.target)
-  )
+  if (!props.enabled || isModifiedKey(event) || !isPageTarget(event.target))
     return false;
-  if (event.key === ' ' && props.onServe !== undefined) return true;
+  if (event.key === ' ') return props.onServe !== undefined;
+  const name = event.key.toLowerCase();
+  if (props.controlled.length === 0 || !PADDLE_KEYS.has(name)) return false;
   const firstKey = name === 'w' || name === 's';
-  return (
-    props.controlled.length > 0 &&
-    PADDLE_KEYS.has(name) &&
-    !(firstKey && !props.controlled.includes('first'))
-  );
+  return !firstKey || props.controlled.includes('first');
 }
 
 export function useCourtInputLifecycle(

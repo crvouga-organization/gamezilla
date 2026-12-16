@@ -106,6 +106,74 @@ async function applyAndNotify(args: {
   }
 }
 
+async function checkCustomerRebind(
+  links: CustomerLinks,
+  provider: MembershipBilling,
+  accountId: string,
+  customerId: string
+): Promise<'keep' | 'rebind' | 'taken' | 'unavailable'> {
+  const held = await links.customerOf(accountId, provider.provider);
+  if (held === null) return 'keep';
+  if (held === customerId) return 'keep';
+  if (provider.provider !== 'google') return 'taken';
+  try {
+    const prior = await provider.readLiveMembership(held);
+    return prior !== null ? 'taken' : 'rebind';
+  } catch {
+    return 'unavailable';
+  }
+}
+
+async function ensureCustomerLink(args: {
+  readonly sql: ReturnType<BillingRouteDeps['getSqlClient']>;
+  readonly deps: BillingRouteDeps;
+  readonly provider: MembershipBilling;
+  readonly accountId: string;
+  readonly customerId: string;
+}): Promise<'ok' | 'taken' | 'unavailable'> {
+  const { sql, deps, provider, accountId, customerId } = args;
+  const links = new CustomerLinks(sql);
+  const rebindState = await checkCustomerRebind(
+    links,
+    provider,
+    accountId,
+    customerId
+  );
+  if (rebindState === 'taken' || rebindState === 'unavailable') {
+    return rebindState;
+  }
+  if (await ownedByAnother(links, provider.provider, accountId, customerId)) {
+    return 'taken';
+  }
+  const held = await links.customerOf(accountId, provider.provider);
+  if (held === null) {
+    const taken = await linkNewCustomer({
+      sql,
+      deps,
+      provider: provider.provider,
+      accountId,
+      customerId,
+    });
+    if (taken) return 'taken';
+    await deps.notifyUser(accountId, 'billing:customer', [
+      'auth_external_accounts',
+    ]);
+  } else if (rebindState === 'rebind') {
+    await sql.transaction((tx) =>
+      new CustomerLinks(tx).rebind({
+        accountId,
+        provider: provider.provider,
+        customerId,
+        now: () => deps.clock.now(),
+      })
+    );
+    await deps.notifyUser(accountId, 'billing:customer', [
+      'auth_external_accounts',
+    ]);
+  }
+  return 'ok';
+}
+
 export async function confirmPaidCheckout(args: {
   readonly deps: BillingRouteDeps;
   readonly provider: MembershipBilling;
@@ -121,56 +189,14 @@ export async function confirmPaidCheckout(args: {
   const screened = screenPaid(accountId, paid);
   if (screened !== null) return screened;
   const sql = deps.getSqlClient();
-  const links = new CustomerLinks(sql);
-  const held = await links.customerOf(accountId, provider.provider);
-  let shouldRebind = false;
-  if (held !== null && held !== paid.change.customerId) {
-    if (provider.provider !== 'google') {
-      return { kind: 'taken' };
-    }
-    try {
-      const prior = await provider.readLiveMembership(held);
-      if (prior !== null) return { kind: 'taken' };
-    } catch {
-      return { kind: 'unavailable' };
-    }
-    shouldRebind = true;
-  }
-  if (
-    await ownedByAnother(
-      links,
-      provider.provider,
-      accountId,
-      paid.change.customerId
-    )
-  ) {
-    return { kind: 'taken' };
-  }
-  if (held === null) {
-    const taken = await linkNewCustomer({
-      sql,
-      deps,
-      provider: provider.provider,
-      accountId,
-      customerId: paid.change.customerId,
-    });
-    if (taken) return { kind: 'taken' };
-    await deps.notifyUser(accountId, 'billing:customer', [
-      'auth_external_accounts',
-    ]);
-  } else if (shouldRebind) {
-    await sql.transaction((tx) =>
-      new CustomerLinks(tx).rebind({
-        accountId,
-        provider: provider.provider,
-        customerId: paid.change.customerId,
-        now: () => deps.clock.now(),
-      })
-    );
-    await deps.notifyUser(accountId, 'billing:customer', [
-      'auth_external_accounts',
-    ]);
-  }
+  const linked = await ensureCustomerLink({
+    sql,
+    deps,
+    provider,
+    accountId,
+    customerId: paid.change.customerId,
+  });
+  if (linked !== 'ok') return { kind: linked };
   await applyAndNotify({ deps, sql, provider, accountId, paid, readAtMs });
   await provider.acknowledgePaidCheckout?.(sessionId);
   return { kind: 'confirmed' };

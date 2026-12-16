@@ -50,6 +50,7 @@ function productionEnv(calls: TelemetryCall[]): BrowserTelemetryEnv {
     observabilityEnvironment: 'prd',
     observabilityLogsUrl: LOGS_URL,
     observabilityCollectorToken: 'fixture-token',
+    now: () => 1_750_000_000_000,
     async fetch(input, init) {
       calls.push({
         url: String(input),
@@ -126,6 +127,7 @@ test.each([200, 503])(
       protection: 'standard',
       serverUrl: null,
       observabilityCollectorUrl: 'https://collector.example/v1/traces',
+      now: () => 1_750_000_000_000,
       fetch: (input, init) => http.fetch(input, init),
     });
     const response = await app.request('/observability/v1/traces', {
@@ -171,6 +173,7 @@ test('browser spans are stated in the deployment that served them, whatever the 
     serverUrl: null,
     observabilityEnvironment: 'dev',
     observabilityCollectorUrl: 'https://collector.example/v1/traces',
+    now: () => 1_750_000_000_000,
     async fetch(_input, init) {
       calls.push(await new Response(init?.body).json());
       return new Response(null, { status: 200 });
@@ -274,10 +277,18 @@ test('browser telemetry rejects protobuf/encoded traces, caps payloads at 512 KB
       'a'.repeat(512 * 1024 + 1)
     )
   ).toBe(413);
+});
 
-  const burstEnv = { ...env };
+test('browser telemetry rate limits bursts above threshold per client', async () => {
+  const calls: TelemetryCall[] = [];
+  const env: BrowserTelemetryEnv = {
+    ...productionEnv(calls),
+    observabilityCollectorUrl: 'https://collector.example/api/org/v1/traces',
+    now: () => 1_750_000_000_000,
+  };
+  const webOrigin = resolveWebClientOrigin(SERVER_URL);
   const burstApp = new Hono<ApiHonoEnv<AuthContext>>();
-  mountBrowserTelemetryIngress(burstApp, burstEnv);
+  mountBrowserTelemetryIngress(burstApp, env);
   const statuses: number[] = [];
   for (let i = 0; i < 121; i += 1) {
     statuses.push(

@@ -11,7 +11,7 @@ import {
   type Accessor,
   createContext,
   createEffect,
-  createMemo,
+  createRenderEffect,
   createSignal,
   onCleanup,
   Show,
@@ -220,13 +220,25 @@ function VisitGather(props: {
   readonly gathering: Gathering;
 }): JSX.Element {
   const screenActive = useScreenActive();
-  const override = createMemo<VisitShellOverride>(() => ({
-    stage: 'scroll',
-    nameAs: 'heading',
-    title: props.gathering.visit.spaceName,
-    component: 'SpaceStageTemplate',
-  }));
-  onCleanup(props.host.claim(() => (screenActive() ? override() : undefined)));
+  createRenderEffect(
+    () =>
+      screenActive()
+        ? {
+            host: props.host,
+            override: {
+              stage: 'scroll' as const,
+              nameAs: 'heading' as const,
+              title: props.gathering.visit.spaceName,
+              component: 'SpaceStageTemplate',
+            } satisfies VisitShellOverride,
+          }
+        : undefined,
+    (next) => {
+      if (next === undefined) return;
+      const release = next.host.claim(() => next.override);
+      onCleanup(release);
+    }
+  );
   return (
     <GatherBody
       gathering={props.gathering}

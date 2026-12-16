@@ -130,6 +130,16 @@ function initialLaunch(window: BrowserWindow): Launch | null {
   };
 }
 
+function registerCurrentLaunchTracker(tracker: LaunchTracker): () => void {
+  const earlierUsable = launchRegistry.read().usableBeforeTracker;
+  launchRegistry.update({ current: tracker, usableBeforeTracker: undefined });
+  if (earlierUsable !== undefined) tracker.usable(earlierUsable);
+  return () => {
+    if (launchRegistry.read().current === tracker)
+      launchRegistry.update({ current: undefined });
+  };
+}
+
 export function installLaunchExperience(args: {
   readonly window: BrowserWindow;
   readonly now: () => number;
@@ -179,17 +189,14 @@ export function installLaunchExperience(args: {
       if (launch !== null) recordExperience(launch.stage, null);
     },
   };
-  const earlierUsable = launchRegistry.read().usableBeforeTracker;
-  launchRegistry.update({ current: tracker, usableBeforeTracker: undefined });
-  if (earlierUsable !== undefined) tracker.usable(earlierUsable);
+  const unregister = registerCurrentLaunchTracker(tracker);
   return {
     ...tracker,
     release: () => {
       if (frame !== null) window.cancelAnimationFrame(frame);
       frame = null;
       usableAtMs = undefined;
-      if (launchRegistry.read().current === tracker)
-        launchRegistry.update({ current: undefined });
+      unregister();
     },
   };
 }

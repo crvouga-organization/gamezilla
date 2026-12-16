@@ -1,3 +1,4 @@
+// @io-wall-ok timers
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Capacitor, registerPlugin } from '@capacitor/core';
@@ -113,9 +114,15 @@ const OAUTH_CANCEL_GRACE_MS = 400;
 export type AuthNavigationCoordinatorPorts = {
   readonly presentRoute: (path: string) => void;
   readonly closeBrowser?: (() => Promise<void>) | undefined;
-  readonly setTimeout?: typeof globalThis.setTimeout;
-  readonly clearTimeout?: typeof globalThis.clearTimeout;
+  readonly scheduleTimeout?:
+    | ((fn: () => void, ms: number) => () => void)
+    | undefined;
 };
+
+function wallScheduleTimeout(fn: () => void, ms: number): () => void {
+  const id = globalThis.setTimeout(fn, ms);
+  return () => globalThis.clearTimeout(id);
+}
 
 export function createAuthNavigationHandlers(
   policy: LinkPolicy,
@@ -128,15 +135,12 @@ export function createAuthNavigationHandlers(
     closeBrowser: () => Browser.close(),
   }
 ) {
-  const schedule = ports.setTimeout ?? globalThis.setTimeout;
-  const cancelSchedule = ports.clearTimeout ?? globalThis.clearTimeout;
-  let cancelTimer: ReturnType<typeof globalThis.setTimeout> | undefined;
+  const schedule = ports.scheduleTimeout ?? wallScheduleTimeout;
+  let cancelTimer: (() => void) | undefined;
 
   const clearCancel = () => {
-    if (cancelTimer !== undefined) {
-      cancelSchedule(cancelTimer);
-      cancelTimer = undefined;
-    }
+    cancelTimer?.();
+    cancelTimer = undefined;
   };
 
   const finish = (result: OpenAuthSessionResult) => {

@@ -158,20 +158,14 @@ async function claimAppliedInTxn(args: {
   return claimed.length > 0;
 }
 
-async function applyReplayMutationInTxn(args: {
-  readonly txc: Pick<SqlClient, 'query' | 'run'>;
+function buildReplayMutationEnv(args: {
   readonly deps: ReplayMutationDeps;
-  readonly m: MutationRow;
   readonly mutation: NonNullable<MutationRegistry[string]>;
-  readonly parsedValue: unknown;
-}): Promise<ReplayOutcome> {
-  const { txc, deps, m, mutation, parsedValue } = args;
-  const serverNowMs = deps.now();
-  const parsedCreatedMs = Date.parse(m.createdAt);
-  const clampedClientMs = Number.isFinite(parsedCreatedMs)
-    ? Math.min(parsedCreatedMs, serverNowMs + 5 * 60_000)
-    : serverNowMs;
-  const env: MutationEnv = {
+  readonly serverNowMs: number;
+  readonly clampedClientMs: number;
+}): MutationEnv {
+  const { deps, mutation, serverNowMs, clampedClientMs } = args;
+  return {
     ...(deps.auth.synthetic === undefined
       ? {}
       : { synthetic: deps.auth.synthetic }),
@@ -197,6 +191,27 @@ async function applyReplayMutationInTxn(args: {
           ),
         }),
   };
+}
+
+async function applyReplayMutationInTxn(args: {
+  readonly txc: Pick<SqlClient, 'query' | 'run'>;
+  readonly deps: ReplayMutationDeps;
+  readonly m: MutationRow;
+  readonly mutation: NonNullable<MutationRegistry[string]>;
+  readonly parsedValue: unknown;
+}): Promise<ReplayOutcome> {
+  const { txc, deps, m, mutation, parsedValue } = args;
+  const serverNowMs = deps.now();
+  const parsedCreatedMs = Date.parse(m.createdAt);
+  const clampedClientMs = Number.isFinite(parsedCreatedMs)
+    ? Math.min(parsedCreatedMs, serverNowMs + 5 * 60_000)
+    : serverNowMs;
+  const env = buildReplayMutationEnv({
+    deps,
+    mutation,
+    serverNowMs,
+    clampedClientMs,
+  });
 
   const wrapped = wrapMutationDb(txc, env);
   const tx =

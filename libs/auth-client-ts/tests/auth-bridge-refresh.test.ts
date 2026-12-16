@@ -449,10 +449,8 @@ test('AuthBridgeRefresh waits for origin availability: network failure retries a
 
 test('AuthBridgeRefresh pending follow-up refresh keeps its own expiresAt and externalUserId instead of inheriting the finished pass', async () => {
   const store = createSecureStorageStore(createInMemorySecureStorage());
-  let releaseFirst!: () => void;
-  const firstInFlight = new Promise<void>((resolve) => {
-    releaseFirst = resolve;
-  });
+  const { promise: firstInFlight, resolve: releaseFirst } =
+    Promise.withResolvers<void>();
   let call = 0;
   const deps = makeDeps(store, async (input) => {
     call += 1;

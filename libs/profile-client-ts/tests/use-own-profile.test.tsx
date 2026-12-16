@@ -3,7 +3,10 @@ import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
 import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
 import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
+import {
+  markWritten,
+  storedText,
+} from '@libs/moderation-shared-ts/user-written';
 import { ProfileProvider } from '@libs/profile-client-ts/profile-provider';
 import { useOwnProfile } from '@libs/profile-client-ts/use-own-profile';
 import type { ProfileRow } from '@libs/profile-shared-ts/profile-row-sql';
@@ -35,7 +38,7 @@ function profileRow(username = 'alice'): ProfileRow {
   return {
     id: PROFILE_ID,
     created_at: null,
-    username,
+    username: markWritten('username', username),
     username_changed_at: null,
     avatar_config: null,
     account_kind: 'synthetic',
@@ -129,20 +132,14 @@ function OwnProfileProbe() {
 }
 
 function deferredMutate() {
-  let resolveMutate!: (
-    value: Awaited<ReturnType<MutationClient['mutate']>>
-  ) => void;
-  const promise = new Promise<Awaited<ReturnType<MutationClient['mutate']>>>(
-    (resolve) => {
-      resolveMutate = resolve;
-    }
-  );
+  const { promise, resolve } =
+    Promise.withResolvers<Awaited<ReturnType<MutationClient['mutate']>>>();
   const client: MutationClient = {
     query: async () => [],
     mutate: () => promise,
     drain: async () => undefined,
   };
-  return { client, resolveMutate };
+  return { client, resolveMutate: resolve };
 }
 
 test('useOwnProfile stays loading while profileId is null even when firstSyncError is true', async () => {
@@ -193,7 +190,7 @@ test('useOwnProfile stays loading during bootstrap settling and ensured before l
     ok: true,
     mutationId: '00000000-0000-0000-0000-000000000001',
   });
-  await new Promise((r) => setTimeout(r, 20));
+  for (let i = 0; i < 8; i += 1) await Promise.resolve();
   flush();
 
   expect(screen.getByTestId('status').textContent).toBe('loading');

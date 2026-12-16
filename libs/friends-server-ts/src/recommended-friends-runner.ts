@@ -99,13 +99,14 @@ function scorePlaceMatch(
   }
 }
 
-function scoreLocationSignals(
-  row: Record<string, unknown>,
-  viewer: ViewerSignal,
-  distanceKm: number | null,
-  locVis: LocationVisibilityLevel,
-  acc: ScoreAccum
-): void {
+function scoreLocationSignals(args: {
+  readonly row: Record<string, unknown>;
+  readonly viewer: ViewerSignal;
+  readonly distanceKm: number | null;
+  readonly locVis: LocationVisibilityLevel;
+  readonly acc: ScoreAccum;
+}): void {
+  const { row, viewer, distanceKm, locVis, acc } = args;
   if (distanceKm !== null && distanceKm <= 50) {
     acc.score += distanceKm <= 15 ? 35 : 22;
     acc.reasons.push({ code: 'nearby', count: distanceKm });
@@ -157,7 +158,7 @@ function scoreCandidate(
         );
   const acc: ScoreAccum = { score: 0, reasons: [] };
   scoreSocialSignals(row, acc);
-  scoreLocationSignals(row, viewer, distanceKm, locVis, acc);
+  scoreLocationSignals({ row, viewer, distanceKm, locVis, acc });
   scorePlayStyle(row, viewer, acc);
   return {
     userId: String(row['id'] ?? ''),

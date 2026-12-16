@@ -1,5 +1,6 @@
 // @io-wall-ok platform
 
+import { createContextUnlockLifecycle } from './context-unlock-lifecycle';
 import type {
   AudioPlaybackPort,
   AudioPlayerHandle,
@@ -317,19 +318,6 @@ export type WebAudioPlaybackOptions = {
   readonly isMuted?: () => boolean;
 };
 
-const ACTIVATION_EVENTS = ['pointerup', 'keydown'] as const;
-
-function onGestureUnlock(target: EventTarget, unlock: () => void): () => void {
-  for (const name of ACTIVATION_EVENTS) {
-    target.addEventListener(name, unlock, { capture: true, passive: true });
-  }
-  return () => {
-    for (const name of ACTIVATION_EVENTS) {
-      target.removeEventListener(name, unlock, { capture: true });
-    }
-  };
-}
-
 function whenShown(
   channel: EffectChannel | undefined,
   shown: () => boolean
@@ -434,110 +422,25 @@ export function createWebAudioPlaybackPort(
   readonly prepareContext: () => void;
   readonly dispose: () => void;
 } {
-  const resumeListeners = new Set<() => void>();
-  const subscribeResume = (listener: () => void): (() => void) => {
-    resumeListeners.add(listener);
-    return () => {
-      resumeListeners.delete(listener);
-    };
-  };
-  const notifyResumed = (): void => {
-    for (const listener of [...resumeListeners]) listener();
-  };
-  const engine = createEngineAccessor(options, subscribeResume);
+  let engine: () => BufferAudioEngine | null = () => null;
+  const lifecycle = createContextUnlockLifecycle({
+    getContext: () => engine()?.context,
+    isMuted: options.isMuted ?? (() => false),
+    gestures:
+      options.gestures ??
+      (typeof document === 'undefined' ? undefined : document),
+  });
+  engine = createEngineAccessor(options, lifecycle.subscribeResume);
   const effects = createEffectChannel(options.maxEffectVoices ?? 1);
   const music = createEffectChannel(1);
   const players = new WeakMap<AudioPlayerHandle, WebPlayer>();
   const shown = options.shown ?? pageIsShown;
-  const isMuted = options.isMuted ?? (() => false);
-  const gestures =
-    options.gestures ??
-    (typeof document === 'undefined' ? undefined : document);
-  let disposed = false;
-  let stopGestures: (() => void) | null = null;
-  let watchedContext: AudioContextLike | null = null;
-  const detachGestures = (): void => {
-    stopGestures?.();
-    stopGestures = null;
-  };
-  const onContextStateChange = (): void => {
-    if (disposed || watchedContext === null) return;
-    if (watchedContext.state === 'running') {
-      detachGestures();
-      notifyResumed();
-      return;
-    }
-    if (
-      watchedContext.state === 'suspended' ||
-      watchedContext.state === 'interrupted'
-    ) {
-      ensureGestures();
-    }
-  };
-  const watchContext = (context: AudioContextLike | undefined): void => {
-    if (context === undefined || watchedContext === context) return;
-    watchedContext?.removeEventListener?.('statechange', onContextStateChange);
-    watchedContext = context;
-    context.addEventListener?.('statechange', onContextStateChange);
-  };
-  const handleGestureUnlock = (): void => {
-    if (disposed || isMuted()) return;
-    const context = engine()?.context;
-    if (context === undefined) return;
-    watchContext(context);
-    if (context.state === 'running') {
-      detachGestures();
-      notifyResumed();
-      return;
-    }
-    if (context.state === 'suspended' || context.state === 'interrupted') {
-      void context
-        .resume()
-        .then(() => {
-          if (!disposed && context.state === 'running') {
-            detachGestures();
-            notifyResumed();
-          }
-        })
-        .catch(() => undefined);
-    }
-  };
-  const ensureGestures = (): void => {
-    if (disposed || gestures === undefined || stopGestures !== null) return;
-    stopGestures = onGestureUnlock(gestures, handleGestureUnlock);
-  };
-  ensureGestures();
   return {
     prepareContext: () => {
       if (shown()) engine();
     },
-    dispose: () => {
-      disposed = true;
-      detachGestures();
-      resumeListeners.clear();
-      watchedContext?.removeEventListener?.(
-        'statechange',
-        onContextStateChange
-      );
-      watchedContext = null;
-    },
-    setForeground: (active) => {
-      const context = engine()?.context;
-      if (context === undefined) return;
-      if (!active) {
-        void context.suspend?.().catch(() => undefined);
-      } else if (
-        context.state === 'suspended' ||
-        context.state === 'interrupted'
-      ) {
-        void context
-          .resume()
-          .then(() => {
-            if (!disposed && context.state === 'running') notifyResumed();
-          })
-          .catch(() => undefined);
-      }
-    },
+    dispose: lifecycle.dispose,
+    setForeground: lifecycle.setForeground,
     createPlayer: (source, kind) => {
       const channel =
         kind === 'speech' ? undefined : kind === 'music' ? music : effects;

@@ -287,11 +287,26 @@ export function createPgSessionTxControl(): PgSessionTxControl {
     },
     closeAndDrain: async (): Promise<void> => {
       closed = true;
-      while (inFlight.size > 0) {
+      for (let pass = 0; pass < 16 && inFlight.size > 0; pass += 1) {
         await Promise.all([...inFlight]);
       }
     },
   };
+}
+
+function execGuardedPgSql(
+  poolClient: PgExecutor,
+  control: PgSessionTxControl,
+  sql: string,
+  values?: readonly Value[]
+) {
+  return control.guard(async () => {
+    const [text, vals] = questionMarkParamsToDollarParams(
+      sql,
+      values ? [...values] : undefined
+    );
+    return poolClient.query(text, vals);
+  });
 }
 
 export function createPgSessionClient(
@@ -299,53 +314,24 @@ export function createPgSessionClient(
   dbScope: PostgresDbScope,
   control: PgSessionTxControl = createPgSessionTxControl()
 ): PostgresSqlClient {
+  const runSql = (sql: string, values?: readonly Value[]) =>
+    execGuardedPgSql(poolClient, control, sql, values);
   const self: PostgresSqlClient = {
     dbScope,
     connect: async () => {},
     disconnect: async () => {},
     query: <T extends Record<string, unknown>>(query: Sql<T>): Promise<T[]> =>
-      control.guard(async () => {
-        const [text, vals] = questionMarkParamsToDollarParams(
-          query.sql,
-          query.values
-        );
-        const res = await poolClient.query(text, vals);
-        return pgQueryRows<T>(res);
-      }),
+      runSql(query.sql, query.values).then((res) => pgQueryRows<T>(res)),
     run: (query: Sql<unknown>): Promise<RunResult> =>
-      control.guard(async () => {
-        const [text, vals] = questionMarkParamsToDollarParams(
-          query.sql,
-          query.values
-        );
-        const res = await poolClient.query(text, vals);
-        return pgRunResultFromQuery(res);
-      }),
+      runSql(query.sql, query.values).then(pgRunResultFromQuery),
     prepare: <T extends Record<string, unknown>>(
       query: Sql<T>
-    ): PreparedStatement<T> => {
-      const statementSql = query.sql;
-      return {
-        query: (params?: Value[]) =>
-          control.guard(async () => {
-            const [text, vals] = questionMarkParamsToDollarParams(
-              statementSql,
-              params
-            );
-            const res = await poolClient.query(text, vals);
-            return pgQueryRows<T>(res);
-          }),
-        run: (params?: Value[]) =>
-          control.guard(async () => {
-            const [text, vals] = questionMarkParamsToDollarParams(
-              statementSql,
-              params
-            );
-            const res = await poolClient.query(text, vals);
-            return pgRunResultFromQuery(res);
-          }),
-      };
-    },
+    ): PreparedStatement<T> => ({
+      query: (params?: Value[]) =>
+        runSql(query.sql, params).then((res) => pgQueryRows<T>(res)),
+      run: (params?: Value[]) =>
+        runSql(query.sql, params).then(pgRunResultFromQuery),
+    }),
     transaction: async <T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> => {
       if (control.isClosed()) {
         throw new Error(

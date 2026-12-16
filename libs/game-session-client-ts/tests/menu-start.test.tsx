@@ -81,7 +81,8 @@ function MenuStartProbe(props: {
 test('useMenuStart waits while connecting in vs-human mode then opens table once connected', async () => {
   const [connected, setConnected] = createSignal(false);
   let openedTables = 0;
-  let pendingOpen!: () => void;
+  const { promise: pendingPromise, resolve: pendingOpen } =
+    Promise.withResolvers<void>();
 
   const model: StartModel = {
     current: () => null,
@@ -89,14 +90,16 @@ test('useMenuStart waits while connecting in vs-human mode then opens table once
     canCreate: () => true,
     quickStart: () => false,
     connected,
-    entry: () => ({ levels: ['easy', 'medium', 'hard'], local: false }),
+    entry: () => ({
+      clock: false,
+      levels: ['easy', 'medium', 'hard'],
+      local: false,
+    }),
     startBots: async () => undefined,
     challenge: async () => undefined,
     openTable: () => {
       openedTables += 1;
-      return new Promise<void>((resolve) => {
-        pendingOpen = resolve;
-      });
+      return pendingPromise;
     },
   };
 
@@ -136,7 +139,7 @@ test('useMenuStart skips immediately when offline or a current game already exis
     canCreate: () => true,
     quickStart: () => false,
     connected: () => true,
-    entry: () => ({ levels: ['medium'], local: false }),
+    entry: () => ({ clock: false, levels: ['medium'], local: false }),
     startBots: async () => {
       calls += 1;
     },
@@ -169,7 +172,7 @@ test('useMenuStart skips immediately when offline or a current game already exis
   expect(calls).toBe(0);
 });
 
-test('PlayBotsScreenView Change options preserves selected hard difficulty and useGameSessionChoices forwards it', async () => {
+test('PlayBotsScreenView Change options preserves selected hard difficulty', () => {
   const chosen: GameSessionInput[] = [];
   mountFrame(
     () =>
@@ -179,7 +182,11 @@ test('PlayBotsScreenView Change options preserves selected hard difficulty and u
         viewerSide: null,
         play: FRAME_NO_PLAY,
         record: null,
-        entry: { levels: ['easy', 'medium', 'hard'], local: false },
+        entry: {
+          clock: false,
+          levels: ['easy', 'medium', 'hard'],
+          local: false,
+        },
         onChoose: async (input) => {
           chosen.push(input);
         },
@@ -193,13 +200,15 @@ test('PlayBotsScreenView Change options preserves selected hard difficulty and u
   expect(chosen).toEqual([
     { operation: 'create', mode: 'vs-bot', difficulty: 'hard' },
   ]);
+});
 
+test('useGameSessionChoices forwards selected hard difficulty on create', async () => {
   const sent: GameSessionChoice[] = [];
   const { choices, dispose } = createRoot((close) => ({
     dispose: close,
     choices: useGameSessionChoices({
       myId: () => 'alice',
-      gameId: () => 'chess',
+      gameId: () => 'reference-game',
       current: () => null,
       latest: () => null,
       privateSetup: {
@@ -224,7 +233,7 @@ test('PlayBotsScreenView Change options preserves selected hard difficulty and u
         operation: 'create',
         mode: 'vs-bot',
         difficulty: 'hard',
-        game: 'chess',
+        game: 'reference-game',
         gameId: null,
         revision: 0,
       },

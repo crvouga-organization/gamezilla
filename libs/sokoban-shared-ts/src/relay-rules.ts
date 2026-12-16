@@ -145,6 +145,24 @@ function visit(board: Depot, frame: Frame, seat: Seat, at: number) {
   return frame;
 }
 
+function assistHeavyPush(
+  board: Depot,
+  frame: Frame,
+  seat: Seat,
+  assistFrom: number
+): boolean {
+  const other = seat === 0 ? 1 : 0;
+  const assistEnd = transfer(
+    board,
+    frame,
+    assistFrom,
+    board.floor[assistFrom] ?? ' '
+  );
+  if (assistEnd < 0) return false;
+  frame.bots[other] = assistEnd;
+  return true;
+}
+
 export function stepRelay(
   board: Depot,
   before: Frame,
@@ -160,26 +178,14 @@ export function stepRelay(
   };
   const cell = adjacent(board.width, frame.bots[seat], direction);
   const box = frame.boxes.indexOf(cell);
-  let pushed: 'moved' | 'heavy' | null = null;
-  if (box >= 0) {
-    pushed = push(board, frame, seat, { direction, box });
-    if (pushed === null) return null;
-  }
+  const pushed = box >= 0 ? push(board, frame, seat, { direction, box }) : null;
+  if (box >= 0 && pushed === null) return null;
   const assistFrom = frame.bots[seat];
   const end = landing(board, frame, cell, false);
   if (end < 0) return null;
   visit(board, frame, seat, end);
-  if (pushed === 'heavy') {
-    const other = seat === 0 ? 1 : 0;
-    const assistEnd = transfer(
-      board,
-      frame,
-      assistFrom,
-      board.floor[assistFrom] ?? ' '
-    );
-    if (assistEnd < 0) return null;
-    frame.bots[other] = assistEnd;
-  }
+  if (pushed === 'heavy' && !assistHeavyPush(board, frame, seat, assistFrom))
+    return null;
   if (
     !powered(board, frame) &&
     [...frame.bots, ...frame.boxes].some((at) => board.floor[at] === '|')

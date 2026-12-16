@@ -35,3 +35,17 @@ test("a chip's facts keep one line, no sliver of the next", () => {
   expect(facts).toContain('row-gap: var(--ui-space-xl);');
   expect(facts).toContain('overflow: hidden;');
 });
+
+test('compact tablet and short-phone chipFrame rules reserve avatar border-box height when timed hides avatars', () => {
+  const sheet = read(SHEET);
+  const compactMatches = sheet.match(
+    /min-height:\s*calc\(2rem \+ 2 \* var\(--ui-space-hairline\)\);/g
+  );
+  expect(compactMatches).toHaveLength(2);
+});
+
+test('single-row compact timed chipFrame keeps chipFacts and chipTrailing on row 1', () => {
+  const sheet = read(SHEET);
+  expect(sheet).toContain('grid-area: 1 / 5 / 2 / 6;');
+  expect(sheet).toContain('grid-area: 1 / 6 / 2 / 7;');
+});

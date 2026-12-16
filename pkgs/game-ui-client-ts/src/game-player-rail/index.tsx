@@ -213,8 +213,45 @@ function ChipFace(props: {
 const CHIP_FRAME =
   'flex-row items-center gap-2 rounded-control border px-2 py-1 min-h-11 w-full min-w-0 flex-1';
 
-export function GamePlayerChip(props: GamePlayerChipProps): JSX.Element {
+function ChipFaceSlot(props: {
+  readonly chip: GamePlayerChipProps;
+  readonly slots: ReturnType<typeof createChipSlots>;
+  readonly look: Record<string, boolean>;
+}): JSX.Element {
   const cue = useUiCue();
+  return (
+    <Show
+      when={props.chip.onPress}
+      fallback={
+        <div
+          class={[`box ${CHIP_FRAME} ${styles['chipFrame']}`, props.look]}
+          data-has-subline={props.slots.hasSubline() ? 'true' : 'false'}
+        >
+          <ChipFace chip={props.chip} slots={props.slots} />
+        </div>
+      }
+    >
+      {(press) => (
+        <SdkButton
+          type="button"
+          class={[
+            `clickable clickableTint ${CHIP_FRAME} ${styles['chipFrame']}`,
+            props.look,
+          ]}
+          data-has-subline={props.slots.hasSubline() ? 'true' : 'false'}
+          onClick={() => {
+            cue('press');
+            press()();
+          }}
+        >
+          <ChipFace chip={props.chip} slots={props.slots} />
+        </SdkButton>
+      )}
+    </Show>
+  );
+}
+
+export function GamePlayerChip(props: GamePlayerChipProps): JSX.Element {
   const slots = createChipSlots(props);
   const active = (): boolean => props.active === true;
   const look = () => ({
@@ -231,34 +268,7 @@ export function GamePlayerChip(props: GamePlayerChipProps): JSX.Element {
       data-state={props.state?.kind}
       {...dataAttrs({ component: 'GamePlayerChip', ...props.dataSet })}
     >
-      <Show
-        when={props.onPress}
-        fallback={
-          <div
-            class={[`box ${CHIP_FRAME} ${styles['chipFrame']}`, look()]}
-            data-has-subline={slots.hasSubline() ? 'true' : 'false'}
-          >
-            <ChipFace chip={props} slots={slots} />
-          </div>
-        }
-      >
-        {(press) => (
-          <SdkButton
-            type="button"
-            class={[
-              `clickable clickableTint ${CHIP_FRAME} ${styles['chipFrame']}`,
-              look(),
-            ]}
-            data-has-subline={slots.hasSubline() ? 'true' : 'false'}
-            onClick={() => {
-              cue('press');
-              press()();
-            }}
-          >
-            <ChipFace chip={props} slots={slots} />
-          </SdkButton>
-        )}
-      </Show>
+      <ChipFaceSlot chip={props} slots={slots} look={look()} />
     </div>
   );
   return (

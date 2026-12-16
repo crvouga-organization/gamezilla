@@ -12,12 +12,13 @@ import {
 } from '@libs/spaces-client-ts/spaces-nav-context';
 import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
 import type { CompanionFacts } from '@pkgs/game-companion-shared-ts/companion-session';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import {
+  type Accessor,
   createEffect,
   createMemo,
   createSignal,
@@ -329,8 +330,8 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
   );
 }
 
-export function useMenuStart(props: {
-  readonly model: Pick<
+type MenuStartModel = Omit<
+  Pick<
     GameSessionScreenModel,
     | 'current'
     | 'elsewhere'
@@ -341,7 +342,68 @@ export function useMenuStart(props: {
     | 'startBots'
     | 'challenge'
     | 'openTable'
-  >;
+  >,
+  'current' | 'elsewhere' | 'entry'
+> & {
+  readonly current: Accessor<ReturnType<GameSessionScreenModel['current']>>;
+  readonly elsewhere: Accessor<ReturnType<GameSessionScreenModel['elsewhere']>>;
+  readonly entry: Accessor<ReturnType<GameSessionScreenModel['entry']>>;
+};
+
+function canStartMenuSession(args: {
+  readonly requested: boolean;
+  readonly readOnly: boolean;
+  readonly model: MenuStartModel;
+}): boolean {
+  const { requested, readOnly, model } = args;
+  if (!requested || readOnly) return false;
+  return model.current() === null && model.elsewhere() === null;
+}
+
+function resolveHumanStartAction(
+  model: MenuStartModel,
+  online: boolean,
+  launch: ReturnType<typeof useGameLaunch>
+): 'wait' | 'skip' | 'start' {
+  if (!online) return 'skip';
+  if (!model.connected()) return 'wait';
+  const launchAllowed = launch !== 'local' || model.entry().local;
+  return model.canCreate() && launchAllowed ? 'start' : 'skip';
+}
+
+function resolveMenuStartAction(args: {
+  readonly requested: boolean;
+  readonly readOnly: boolean;
+  readonly online: boolean;
+  readonly model: MenuStartModel;
+  readonly mode: PlayMode;
+  readonly launch: ReturnType<typeof useGameLaunch>;
+}): 'wait' | 'skip' | 'start' {
+  const { requested, readOnly, online, model, mode, launch } = args;
+  if (!canStartMenuSession({ requested, readOnly, model })) return 'skip';
+  if (mode === 'vs-bot')
+    return model.quickStart() && model.canCreate() ? 'start' : 'skip';
+  return resolveHumanStartAction(model, online, launch);
+}
+
+function runMenuStartOperation(
+  model: MenuStartModel,
+  mode: PlayMode,
+  launch: ReturnType<typeof useGameLaunch>
+): Promise<unknown> {
+  if (mode === 'vs-bot') return model.startBots();
+  if (launch === 'local') {
+    return model.challenge(undefined, {
+      local: true,
+      minutes: 0,
+      increment: 0,
+    });
+  }
+  return model.openTable();
+}
+
+export function useMenuStart(props: {
+  readonly model: MenuStartModel;
   readonly mode: PlayMode;
 }) {
   const model = props.model;
@@ -352,22 +414,15 @@ export function useMenuStart(props: {
   let requested = launch !== undefined;
   const [opening, setOpening] = createSignal(requested);
   createEffect(
-    (): 'wait' | 'skip' | 'start' => {
-      if (
-        !requested ||
-        device?.readOnly ||
-        model.current() !== null ||
-        model.elsewhere() !== null
-      )
-        return 'skip';
-      if (mode === 'vs-bot')
-        return model.quickStart() && model.canCreate() ? 'start' : 'skip';
-      if (!sync.status().online) return 'skip';
-      if (!model.connected()) return 'wait';
-      return model.canCreate() && (launch !== 'local' || model.entry().local)
-        ? 'start'
-        : 'skip';
-    },
+    () =>
+      resolveMenuStartAction({
+        requested,
+        readOnly: device?.readOnly === true,
+        online: sync.status().online,
+        model,
+        mode,
+        launch,
+      }),
     (action) => {
       if (action === 'wait' || !requested) return;
       requested = false;
@@ -376,15 +431,7 @@ export function useMenuStart(props: {
         return;
       }
       const operation = untrack(() =>
-        mode === 'vs-bot'
-          ? model.startBots()
-          : launch === 'local'
-            ? model.challenge(undefined, {
-                local: true,
-                minutes: 0,
-                increment: 0,
-              })
-            : model.openTable()
+        runMenuStartOperation(model, mode, launch)
       );
       void operation.catch(() => undefined).finally(() => setOpening(false));
     }

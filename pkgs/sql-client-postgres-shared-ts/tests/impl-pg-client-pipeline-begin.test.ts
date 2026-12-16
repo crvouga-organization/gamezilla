@@ -118,12 +118,9 @@ test('SqlClientImplPgClient drains un-awaited in-flight tx queries before COMMIT
     createPostgresDbScope('public'),
     false
   );
-  let leakedTx: Parameters<Parameters<typeof db.transaction>[0]>[0] | null =
-    null;
-
-  await db.transaction(async (tx) => {
-    leakedTx = tx;
+  const leakedTx = await db.transaction(async (tx) => {
     void tx.query(sql<{ n: number }>`SELECT 42 AS n`);
+    return tx;
   });
 
   expect(tracker.executed).toEqual([
@@ -131,7 +128,6 @@ test('SqlClientImplPgClient drains un-awaited in-flight tx queries before COMMIT
     'SELECT 42 AS n',
     'COMMIT',
   ]);
-  if (leakedTx === null) throw new Error('expected captured tx');
   await expect(leakedTx.query(sql<{ n: number }>`SELECT 99`)).rejects.toThrow(
     'Transaction has already ended'
   );

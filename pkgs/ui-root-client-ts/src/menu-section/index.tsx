@@ -103,9 +103,9 @@ export function MenuSection(props: MenuSectionProps): JSX.Element {
           {...dataAttrs({ component: 'MenuSection', ...props.dataSet })}
         >
           <Show when={title.present()}>
-            <h3 class="text textSectionLabel line-clamp-1 px-1">
+            <h2 class="text textSectionLabel line-clamp-1 px-1">
               {title.content()}
-            </h3>
+            </h2>
           </Show>
           {rows()}
         </section>
@@ -121,7 +121,7 @@ export function MenuSection(props: MenuSectionProps): JSX.Element {
       >
         <div class={styles['sectionAsideLabel']}>
           <Show when={title.present()}>
-            <h3 class="text textSectionLabel">{title.content()}</h3>
+            <h2 class="text textSectionLabel">{title.content()}</h2>
           </Show>
           <Show when={description.present()}>
             <p class="text textCaption">{description.content()}</p>

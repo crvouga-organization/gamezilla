@@ -31,7 +31,7 @@ export type BrowserTelemetryEnv = Pick<
   | 'observabilityCollectorUser'
   | 'observabilityCollectorToken'
 > & {
-  readonly now?: () => number;
+  readonly now: () => number;
 };
 
 type TelemetryRateBucket = { count: number; resetAt: number };
@@ -50,7 +50,7 @@ function clientRateKey(c: IngressContext): string {
 }
 
 function isRateLimited(c: IngressContext, env: BrowserTelemetryEnv): boolean {
-  const nowMs = (env.now ?? Date.now)();
+  const nowMs = env.now();
   let buckets = telemetryRateBuckets.get(env);
   if (buckets === undefined) {
     buckets = new Map();
@@ -92,7 +92,6 @@ export function mountBrowserTelemetryIngress(
     if (denied !== undefined) return denied;
     if (isRateLimited(c, env))
       return c.json({ error: 'observability_rate_limited' }, 429);
-    const contentType = c.req.header('content-type')?.toLowerCase() ?? '';
     const body = await readBoundedBody(c.req.raw, MAX_BROWSER_TELEMETRY_BYTES);
     if (body === null) {
       return c.json({ error: 'observability_payload_too_large' }, 413);
@@ -179,15 +178,13 @@ function allowedBrowserOrigins(
   ]);
   const primary = resolveWebClientOrigin(env.serverUrl);
   allowed.add(primary);
-  try {
+  if (URL.canParse(primary)) {
     const u = new URL(primary);
     if (u.hostname.startsWith('www.')) {
       allowed.add(
         `${u.protocol}//${u.hostname.slice(4)}${u.port ? `:${u.port}` : ''}`
       );
     }
-  } catch {
-    // ignore malformed URL
   }
   return allowed;
 }

@@ -287,20 +287,29 @@ export class SeedPlatformPacks {
       await insertChunked(plan.items, (rows) =>
         tx.run(packItemInsert(rows, at))
       );
-    if (plan.retiredPackIds.length > 0)
+    if (plan.retiredPackIds.length > 0) {
       await insertChunked(plan.retiredPackIds, async (ids) => {
-        await tx.run(sql`
-          UPDATE puzzle_content_documents
-          SET status = ${'withdrawn'}, updated_at = ${at}
-          WHERE owner_id = 'bundled' AND deleted_at IS NULL AND id IN (${join(ids)})
-        `);
-        await tx.run(sql`
-          UPDATE puzzle_content_publications
-          SET status = ${'withdrawn'}, updated_at = ${at}
-          WHERE owner_id = 'bundled' AND deleted_at IS NULL AND id IN (${join(ids)})
-        `);
+        await tx.run(retireDocuments(ids, at));
+        await tx.run(retirePublications(ids, at));
       });
+    }
   }
+}
+
+function retireDocuments(ids: readonly string[], at: string) {
+  return sql`UPDATE puzzle_content_documents
+        SET status = ${'withdrawn'}, updated_at = ${at}
+        WHERE owner_id = 'bundled' AND deleted_at IS NULL AND id IN (${join(
+          ids.map((id) => sql`${id}`)
+        )})`;
+}
+
+function retirePublications(ids: readonly string[], at: string) {
+  return sql`UPDATE puzzle_content_publications
+        SET status = ${'withdrawn'}, updated_at = ${at}
+        WHERE owner_id = 'bundled' AND deleted_at IS NULL AND id IN (${join(
+          ids.map((id) => sql`${id}`)
+        )})`;
 }
 
 function revisionInsert(rows: readonly ContentRevision[], at: string) {

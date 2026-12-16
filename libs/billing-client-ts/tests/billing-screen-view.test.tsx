@@ -196,7 +196,7 @@ describe('billing screen layout', () => {
   test('renders store-localized display prices when storePrices override catalog prices', () => {
     const harness = createHarnessClock();
     const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
-    const view = buildBillingView(inputFor('member', 'none', true, false));
+    const view = buildBillingView(inputFor('account', 'none', true, false));
     render(() => (
       <I18nProvider i18n={i18n}>
         <ClockProvider clock={harness.clock} timers={harness.timers}>

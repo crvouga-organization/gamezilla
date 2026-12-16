@@ -21,7 +21,7 @@ export function backoffWindowMs(attempt: number): number {
 const RETRYING = RETRIES_CONFLICTS_SYMBOL;
 
 function retriesConflicts(client: SqlClient): boolean {
-  return RETRYING in client && client[RETRYING] === true;
+  return Reflect.get(client, RETRYING) === true;
 }
 
 export async function withConflictRetry<T>(

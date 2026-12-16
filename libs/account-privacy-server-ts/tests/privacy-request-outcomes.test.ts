@@ -230,43 +230,75 @@ test('an erasure that keeps failing is broken once its deadline passes', async (
   ).toEqual([false]);
 });
 
-test('export preparation rolls back SQL savepoints and leaves no object when snapshot fails, and expire checks Ready status', async () => {
+async function openExportTestHarness() {
   const db = SqlClientImplBunSqlite.open(':memory:');
   const objectStore = new ObjectStoreImplInMemory();
   await db.connect();
+  await reconcileSqliteSchema(db, registerTables([...ACCOUNT_PRIVACY_TABLES]));
+  await reconcileOutbox(db);
+  let ids = 0;
+  const createId = () => `id-${++ids}`;
+  const state = { failSnapshot: true };
+  const contribution: AccountPrivacyContribution = {
+    name: 'notes',
+    snapshot: async ({ tx }) => {
+      await tx.query(
+        sql<{ n: number }>`SELECT COUNT(*) AS n FROM profile_account_privacy`
+      );
+      if (state.failSnapshot) {
+        await tx
+          .run(sql`SELECT * FROM missing_privacy_table_for_savepoint_test`)
+          .catch((e) => {
+            throw e;
+          });
+      }
+      return { ok: true };
+    },
+    withdraw: async () => undefined,
+    erase: async () => undefined,
+  };
+  const registry = new OutboxConsumerRegistry();
+  registerPrivacyConsumers(registry, [contribution], NO_ROOMS, {
+    judged: () => undefined,
+  });
+  await syncOutboxSubscriptions(db, {
+    clock: { now: () => ASKED },
+    registry,
+  });
+  return { db, objectStore, createId, state, registry };
+}
+
+async function seedReadyExportAndQueueExpiry(
+  db: SqlClient,
+  objectStore: ObjectStoreImplInMemory,
+  createId: () => string
+): Promise<void> {
+  await db.run(
+    sql`UPDATE profile_account_privacy SET export_status = ${'Ready'}, ready_at = ${new Date(ASKED).toISOString()}, export_detail = ${'{}'}, export_summary = ${'s'} WHERE owner_id = ${ACCOUNT}`
+  );
+  await objectStore.put(
+    `privacy/exports/${ACCOUNT}.json`,
+    new TextEncoder().encode('{}'),
+    'application/json'
+  );
+  await new Outbox({
+    tx: db,
+    env: { now: () => new Date(ASKED), createId },
+  }).send({
+    id: createId(),
+    message: (
+      await import('@libs/account-privacy-shared-ts/messages')
+    ).expireExport({ accountId: ACCOUNT }),
+  });
+  await db.run(
+    sql`UPDATE profile_account_privacy SET export_status = ${'Preparing'} WHERE owner_id = ${ACCOUNT}`
+  );
+}
+
+test('export preparation rolls back SQL savepoints and leaves no object when snapshot fails, and expire checks Ready status', async () => {
+  const { db, objectStore, createId, state, registry } =
+    await openExportTestHarness();
   try {
-    await reconcileSqliteSchema(
-      db,
-      registerTables([...ACCOUNT_PRIVACY_TABLES])
-    );
-    await reconcileOutbox(db);
-    let failSnapshot = true;
-    const contribution: AccountPrivacyContribution = {
-      name: 'notes',
-      snapshot: async ({ tx }) => {
-        await tx.query(sql`SELECT COUNT(*) AS n FROM profile_account_privacy`);
-        if (failSnapshot) {
-          await tx
-            .run(sql`SELECT * FROM missing_privacy_table_for_savepoint_test`)
-            .catch((e) => {
-              throw e;
-            });
-        }
-        return { ok: true };
-      },
-      withdraw: async () => undefined,
-      erase: async () => undefined,
-    };
-    const registry = new OutboxConsumerRegistry();
-    registerPrivacyConsumers(registry, [contribution], NO_ROOMS, {
-      judged: () => undefined,
-    });
-    let ids = 0;
-    const createId = () => `id-${++ids}`;
-    await syncOutboxSubscriptions(db, {
-      clock: { now: () => ASKED },
-      registry,
-    });
     await ask(db, 'export', createId);
     await drainOutbox({
       db,
@@ -283,37 +315,8 @@ test('export preparation rolls back SQL savepoints and leaves no object when sna
     expect(failedRow[0]?.export_status).toBe('ExportFailed');
     expect(await objectStore.get(`privacy/exports/${ACCOUNT}.json`)).toBeNull();
 
-    failSnapshot = false;
-    await db.run(
-      sql`UPDATE profile_account_privacy SET export_status = ${'Ready'}, ready_at = ${new Date(ASKED).toISOString()}, export_detail = ${'{}'}, export_summary = ${'s'} WHERE owner_id = ${ACCOUNT}`
-    );
-    await objectStore.put(
-      `privacy/exports/${ACCOUNT}.json`,
-      new TextEncoder().encode('{}'),
-      'application/json'
-    );
-    await new Outbox({
-      tx: db,
-      env: {
-        actorId: ACCOUNT,
-        accountId: ACCOUNT,
-        deviceId: '',
-        isAnon: false,
-        now: () => new Date(ASKED),
-        createId,
-      },
-    }).send({
-      id: createId(),
-      message: (
-        await import('@libs/account-privacy-shared-ts/messages')
-      ).expireExport({
-        accountId: ACCOUNT,
-      }),
-    });
-    // Replacing export resets status before expiry consumer runs: file must stay
-    await db.run(
-      sql`UPDATE profile_account_privacy SET export_status = ${'Preparing'} WHERE owner_id = ${ACCOUNT}`
-    );
+    state.failSnapshot = false;
+    await seedReadyExportAndQueueExpiry(db, objectStore, createId);
     await drainOutbox({
       db,
       clock: { now: () => ASKED + 8 * 86_400_000 },

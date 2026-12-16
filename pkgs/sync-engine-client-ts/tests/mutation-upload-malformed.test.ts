@@ -106,9 +106,7 @@ test('malformed topicPushSeqs and rejection meta reject the response before reti
       const result = await drain(db, async (rows) => {
         calls += 1;
         if (calls > 1) return applied(rows);
-        return badResponse(applied(rows)) as unknown as ReturnType<
-          typeof applied
-        >;
+        return badResponse(applied(rows));
       });
       expect(calls).toBe(2);
       expect(result.errors).toHaveLength(1);

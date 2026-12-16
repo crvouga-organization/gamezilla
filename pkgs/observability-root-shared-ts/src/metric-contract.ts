@@ -199,6 +199,28 @@ const NO_MEASUREMENT: SyncMeasurement = Object.assign(() => undefined, {
   discard: () => undefined,
 });
 
+function emitSyncTargetOutcomes(args: {
+  readonly targets: readonly (typeof SYNC_PERFORMANCE_TARGETS)[number][];
+  readonly cohort: SyncCohort;
+  readonly target: RecordMetric;
+  readonly success: boolean;
+  readonly elapsed: number;
+}): void {
+  const { targets, cohort, target, success, elapsed } = args;
+  for (const entry of targets) {
+    target(1, {
+      'app.sync.target': entry.id,
+      'app.sync.cohort': cohort,
+      'app.outcome':
+        !Number.isFinite(elapsed) || elapsed < 0
+          ? 'unknown'
+          : success && elapsed <= entry.ms
+            ? 'good'
+            : 'bad',
+    });
+  }
+}
+
 function startSyncMeasurement(args: {
   readonly stage: SyncPerformanceStage;
   readonly cohort: SyncCohort;
@@ -224,17 +246,13 @@ function startSyncMeasurement(args: {
     ) {
       return;
     }
-    for (const target of targets)
-      args.target(1, {
-        'app.sync.target': target.id,
-        'app.sync.cohort': args.cohort,
-        'app.outcome':
-          !Number.isFinite(elapsed) || elapsed < 0
-            ? 'unknown'
-            : success && elapsed <= target.ms
-              ? 'good'
-              : 'bad',
-      });
+    emitSyncTargetOutcomes({
+      targets,
+      cohort: args.cohort,
+      target: args.target,
+      success,
+      elapsed,
+    });
   };
   const deadline = Math.max(0, ...targets.map((target) => target.ms));
   if (deadline > 0 && alreadyElapsed > deadline)

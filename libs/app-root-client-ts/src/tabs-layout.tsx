@@ -154,7 +154,7 @@ function RetainedMoreHub(props: {
   const atMore = () => pathname() === '/more';
   const idle = useIdleWarm(
     () => props.canPrewarm() && !pathname().startsWith('/space'),
-    2500
+    5500
   );
   return (
     <Show when={inMore() || idle()}>
@@ -175,7 +175,7 @@ function RetainedProfileEditHub(props: {
   );
   const idle = useIdleWarm(
     () => props.canPrewarm() && pathname() === '/profile',
-    2500
+    5500
   );
   const retained = createMemo<boolean>((was) => {
     const path = pathname();

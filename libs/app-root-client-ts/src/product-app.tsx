@@ -112,13 +112,9 @@ function PrefetchAfterOpening(props: {
       props.onOpened();
       if (props.installPerfAssertions) installGuards();
       reportAppUsable();
-      if (typeof requestIdleCallback === 'function') {
-        const id = requestIdleCallback(() => runPrefetch(), { timeout: 1_500 });
-        cancelIdle = () => cancelIdleCallback(id);
-      } else {
-        const id = setTimeout(runPrefetch, 150);
-        cancelIdle = () => clearTimeout(id);
-      }
+      if (disposed) return;
+      const id = env.timers.setTimeout(runPrefetch, 150);
+      cancelIdle = () => env.timers.clearTimeout(id);
     };
     opening.afterReveal(start);
   });

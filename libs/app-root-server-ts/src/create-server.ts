@@ -236,6 +236,34 @@ function mountSubRouters(
   for (const router of subRouters) shell.route('/', router);
 }
 
+function mountFeatureRouters(
+  shell: Hono<ApiHonoEnv<AuthContext>>,
+  args: {
+    readonly env: ServerEnv;
+    readonly auth: AuthProvider;
+    readonly servers: ComposedSubServers;
+    readonly sync: Awaited<ReturnType<typeof createSyncApp>>;
+  }
+): void {
+  const { env, auth, servers, sync } = args;
+  mountBrowserTelemetryIngress(shell, { ...env, now: env.clock.now });
+  mountAuthHandler(shell, auth);
+  shell
+    .route(
+      '/',
+      new AuthApiRoutes(env.clock, env.createId, (userIds, tables) =>
+        notifyUserChannels(userIds, 'auth-domain-write', {
+          tables,
+          pubsub: env.events ?? undefined,
+        })
+      ).build()
+    )
+    .route('/', sync)
+    .route('/', createPubSubApp(servers, env.events ?? undefined))
+    .route('/', createRoomApp(servers.roomGrants))
+    .route('/', createBugReporterTrustApp());
+}
+
 function createServerRouter(args: {
   readonly env: ServerEnv;
   readonly auth: AuthProvider;
@@ -279,22 +307,7 @@ function createServerRouter(args: {
       })
     )
     .route('/', createHealthApp({ clock: env.clock, timers: env.timers }));
-  mountBrowserTelemetryIngress(shell, env);
-  mountAuthHandler(shell, auth);
-  shell
-    .route(
-      '/',
-      new AuthApiRoutes(env.clock, env.createId, (userIds, tables) =>
-        notifyUserChannels(userIds, 'auth-domain-write', {
-          tables,
-          pubsub: env.events ?? undefined,
-        })
-      ).build()
-    )
-    .route('/', sync)
-    .route('/', createPubSubApp(servers, env.events ?? undefined))
-    .route('/', createRoomApp(servers.roomGrants))
-    .route('/', createBugReporterTrustApp());
+  mountFeatureRouters(shell, { env, auth, servers, sync });
 
   mountSubRouters(shell, { env, auth, servers });
   return shell.onError(createApiErrorHandler(log, protection !== 'production'));

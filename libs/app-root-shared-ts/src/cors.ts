@@ -39,6 +39,14 @@ function apexVariant(origin: string): string | null {
   }
 }
 
+function safeWebClientOrigin(serverUrl: string): string | null {
+  try {
+    return resolveWebClientOrigin(serverUrl);
+  } catch {
+    return null;
+  }
+}
+
 export function allowedCorsOriginsForServer(args: {
   readonly serverUrl: string | null;
   readonly protection: 'production' | 'standard' | string;
@@ -48,13 +56,11 @@ export function allowedCorsOriginsForServer(args: {
   if (args.serverUrl !== null) {
     const apiOrigin = normalizedOriginBase(args.serverUrl);
     if (apiOrigin !== null) allowed.add(apiOrigin);
-    try {
-      const webOrigin = resolveWebClientOrigin(args.serverUrl);
+    const webOrigin = safeWebClientOrigin(args.serverUrl);
+    if (webOrigin !== null) {
       allowed.add(webOrigin);
       const apex = apexVariant(webOrigin);
       if (apex !== null) allowed.add(apex);
-    } catch {
-      // ignore invalid URL; keep mobile origins
     }
   }
   return allowed;

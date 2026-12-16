@@ -293,34 +293,36 @@ function useCheckoutActions(
   };
 }
 
-/** `/more/billing`: wires `BillingScreenView` to membership, permissions and checkout. */
 function useNativeStorePrices(
   storeBilling: StoreBillingPort | undefined
 ): Accessor<Readonly<Record<string, string>>> {
   const [prices, setPrices] = createSignal<Readonly<Record<string, string>>>(
     {}
   );
-  createEffect(() => {
-    if (storeBilling === undefined) {
-      setPrices({});
-      return;
+  createEffect(
+    () => storeBilling,
+    (billing) => {
+      if (billing === undefined) {
+        setPrices({});
+        return;
+      }
+      let active = true;
+      void billing
+        .loadProducts(PLUS_MEMBERSHIP_OFFER.switchablePriceKeys)
+        .then((offers) => {
+          if (!active) return;
+          const map: Record<string, string> = {};
+          for (const item of offers) {
+            map[item.priceKey] = item.displayPrice;
+          }
+          setPrices(map);
+        })
+        .catch(() => undefined);
+      return () => {
+        active = false;
+      };
     }
-    let active = true;
-    void storeBilling
-      .loadProducts(PLUS_MEMBERSHIP_OFFER.switchablePriceKeys)
-      .then((offers) => {
-        if (!active) return;
-        const map: Record<string, string> = {};
-        for (const item of offers) {
-          map[item.priceKey] = item.displayPrice;
-        }
-        setPrices(map);
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  });
+  );
   return prices;
 }
 

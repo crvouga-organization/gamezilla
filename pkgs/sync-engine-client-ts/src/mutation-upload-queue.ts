@@ -128,13 +128,16 @@ async function markMutationsDeleted(
   });
 }
 
-async function storeVerdictsInTx(
-  tx: SqlClient,
-  options: MutationUploadQueueOptions,
-  pending: readonly StoredMutation[],
-  result: MutationUploadResult,
-  nowIso: string
-): Promise<void> {
+type StoreVerdictsArgs = {
+  tx: SqlClient;
+  options: MutationUploadQueueOptions;
+  pending: readonly StoredMutation[];
+  result: MutationUploadResult;
+  nowIso: string;
+};
+
+async function storeVerdictsInTx(args: StoreVerdictsArgs): Promise<void> {
+  const { tx, options, pending, result, nowIso } = args;
   const clientId = options.clientId();
   for (const verdict of result.verdicts) {
     if (verdict.status === 'rejected') {
@@ -222,7 +225,7 @@ async function applyUploadResult(
     options.onAckFence?.();
   }
   await options.db.transaction(async (tx) => {
-    await storeVerdictsInTx(tx, options, pending, result, nowIso);
+    await storeVerdictsInTx({ tx, options, pending, result, nowIso });
     await recordTopicPushes(tx, options, result);
   });
   options.onCommitted?.(
