@@ -14,6 +14,7 @@
   padding-block: var(--ui-space-2) var(--ui-space-1);
 }
 .score[data-compact="true"] {
+  margin-inline-end: var(--ui-space-2);
   font-size: var(--ui-space-4);
 }
 .star {

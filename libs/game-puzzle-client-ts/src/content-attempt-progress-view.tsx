@@ -175,7 +175,12 @@ function AttemptStars(props: {
         <PuzzleScore stars={solveStars(props.attempt.hintsUsed ?? 0)} compact />
         <Narrative purpose="metadata">
           {props.attempt.complete ? (
-            <Trans>Stars earned on this solve</Trans>
+            <Show
+              when={props.attempt.hintsUsed}
+              fallback={<Trans>Solved without hints</Trans>}
+            >
+              <Trans>Replay without hints to earn three stars.</Trans>
+            </Show>
           ) : (
             <Trans>
               Solve without hints for three stars. One hint earns two stars, and
