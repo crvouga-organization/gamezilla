@@ -143,29 +143,52 @@ function sameMembers(a: ReadonlySet<string>, b: ReadonlySet<string>) {
   return a.size === b.size && [...a].every((id) => b.has(id));
 }
 
-type CellOwner = {
-  readonly pair: PathNetwork['pairs'][number];
-  readonly endpoint: boolean;
-};
+type Pair = PathNetwork['pairs'][number];
+
+function createOwners(props: Drawing) {
+  const pairs = createMemo(
+    () => new Map(props.definition.pairs.map((pair) => [pair.id, pair]))
+  );
+  const rows = createMemo(() => {
+    const { width, height } = props.definition;
+    const result = Array.from({ length: height }, () =>
+      new Array<Pair | undefined>(width).fill(undefined)
+    );
+    for (const path of props.state.paths) {
+      const pair = pairs().get(path.pairId);
+      if (pair === undefined) continue;
+      for (const cell of path.cells) {
+        const row = result[cell.y];
+        if (row) row[cell.x] = pair;
+      }
+    }
+    return result;
+  });
+  // A stroke invalidates only the labels in rows it changed.
+  return createMemo(() =>
+    Array.from({ length: props.definition.height }, (_, y) =>
+      createMemo(() => rows()[y], {
+        equals: (a, b) =>
+          a === b ||
+          (a !== undefined &&
+            a.length === b?.length &&
+            a.every((pair, x) => pair === b[x])),
+      })
+    )
+  );
+}
 
 function createCellLabels(
   props: Drawing,
   connected: () => ReadonlySet<string>
 ) {
   const { t } = useLingui();
-  const owners = createMemo(() => {
-    const width = props.definition.width;
-    const byId = new Map(props.definition.pairs.map((pair) => [pair.id, pair]));
-    const result = new Map<number, CellOwner>();
-    for (const path of props.state.paths) {
-      const pair = byId.get(path.pairId);
-      if (pair === undefined) continue;
-      for (const cell of path.cells)
-        result.set(cell.y * width + cell.x, { pair, endpoint: false });
-    }
+  const owners = createOwners(props);
+  const endpoints = createMemo(() => {
+    const result = new Map<number, Pair>();
     for (const pair of props.definition.pairs)
       for (const end of pair.endpoints)
-        result.set(end.y * width + end.x, { pair, endpoint: true });
+        result.set(end.y * props.definition.width + end.x, pair);
     return result;
   });
   const labels = createMemo(() =>
@@ -173,19 +196,19 @@ function createCellLabels(
       { length: props.definition.width * props.definition.height },
       (_, index) => {
         const coordinate = `${String.fromCharCode(65 + (index % props.definition.width))}${Math.floor(index / props.definition.width) + 1}`;
-        const owner = createMemo(() => owners().get(index), {
-          equals: (a, b) => a?.pair === b?.pair && a?.endpoint === b?.endpoint,
-        });
+        const endpoint = endpoints().get(index);
+        const x = index % props.definition.width;
+        const y = Math.floor(index / props.definition.width);
+        const owner = createMemo(() => endpoint ?? owners()[y]?.()?.[x]);
         const joined = createMemo(() => {
-          const item = owner();
-          return item !== undefined && connected().has(item.pair.id);
+          const pair = owner();
+          return pair !== undefined && connected().has(pair.id);
         });
         return createMemo(() => {
-          const item = owner();
-          if (!item) return t`${coordinate}: empty`;
-          const pair = item.pair;
+          const pair = owner();
+          if (!pair) return t`${coordinate}: empty`;
           const status = joined() ? t`connected` : t`unfinished`;
-          return item.endpoint
+          return endpoint
             ? t`${coordinate}: endpoint ${pair.label}, ${status}`
             : t`${coordinate}: path ${pair.label}, ${status}`;
         });

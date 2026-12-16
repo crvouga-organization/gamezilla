@@ -1,0 +1,75 @@
+package app.product.mobile;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Instrumentation;
+import android.os.SystemClock;
+import android.util.Log;
+import android.view.InputDevice;
+import android.view.MotionEvent;
+import android.webkit.WebView;
+import androidx.test.core.app.ActivityScenario;
+import androidx.test.platform.app.InstrumentationRegistry;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.TimeUnit;
+import org.json.JSONObject;
+import org.junit.Test;
+
+public class NumberlinkDragTest {
+    private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+
+    private JSONObject read(ActivityScenario<MainActivity> scenario, String expression) throws Exception {
+        ArrayBlockingQueue<String> result = new ArrayBlockingQueue<>(1);
+        scenario.onActivity(activity -> {
+            WebView view = activity.getBridge().getWebView();
+            view.evaluateJavascript(expression, result::offer);
+        });
+        String value = result.poll(5, TimeUnit.SECONDS);
+        if (value == null) throw new AssertionError("WebView did not respond");
+        return new JSONObject(value);
+    }
+
+    private void touch(long start, int action, float x, float y) {
+        MotionEvent event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, x, y, 0);
+        try {
+            event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+            instrumentation.sendPointerSync(event);
+        } finally {
+            event.recycle();
+        }
+    }
+
+    @Test
+    public void traceDenseBoard() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            JSONObject board = new JSONObject();
+            for (int i = 0; i < 100 && !board.has("pitch"); i++) {
+                SystemClock.sleep(100);
+                board = read(scenario, "window.numberlinkProbe?.bounds() ?? {}");
+            }
+            assertTrue("Dense board did not mount", board.has("pitch"));
+            int[] offset = new int[2];
+            scenario.onActivity(activity -> activity.getBridge().getWebView().getLocationOnScreen(offset));
+            float pitch = (float) board.getDouble("pitch");
+            float x = offset[0] + (float) board.getDouble("x");
+            float y = offset[1] + (float) board.getDouble("y");
+            long start = SystemClock.uptimeMillis();
+            touch(start, MotionEvent.ACTION_DOWN, x, y);
+            // Repeated reversals exercise extension and backtracking without auto-finishing.
+            for (int i = 1; i <= 162; i++) {
+                int column = 18 - Math.abs(i % 36 - 18);
+                SystemClock.sleep(16);
+                touch(start, MotionEvent.ACTION_MOVE, x + pitch * column, y);
+            }
+            SystemClock.sleep(100);
+            JSONObject metrics = read(scenario, "window.numberlinkProbe.metrics()");
+            Log.i("NumberlinkDrag", metrics.toString());
+            touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);
+            assertEquals("Last touched column", 18, metrics.getInt("column"));
+            assertTrue("Missing stroke updates", metrics.getInt("updates") >= 100);
+            assertTrue("p95 input-to-path exceeded a 60 Hz frame: " + metrics,
+                metrics.getDouble("p95Ms") <= 1000.0 / 60);
+        }
+    }
+}

@@ -48,7 +48,29 @@ function PathCell(props: {
   onFocus: () => void;
   onKey: (event: KeyboardEvent) => void;
 }): JSX.Element {
-  const joined = createBoardArrival(() => props.endpoint?.connected === true);
+  const endpoint = createMemo(() => props.endpoint, {
+    equals: (a, b) =>
+      a === b ||
+      (a !== undefined &&
+        b !== undefined &&
+        a.cell === b.cell &&
+        a.tone === b.tone &&
+        a.label === b.label &&
+        a.connected === b.connected &&
+        a.tracing === b.tracing),
+  });
+  const joined = createBoardArrival(() => endpoint()?.connected === true);
+  const color = createMemo(() => {
+    const item = endpoint();
+    return item && pathColor(item.tone);
+  });
+  const focusable = createMemo(() => props.focusable);
+  const rejected = createMemo(() => {
+    const rejection = props.board.rejected;
+    return rejection?.cell === props.index
+      ? String(rejection.count % 2)
+      : undefined;
+  });
   const label = createMemo(() => props.board.cellLabel(props.index));
   return (
     <SdkButton
@@ -57,27 +79,21 @@ function PathCell(props: {
       data-cell={props.index}
       data-hole={props.board.terrain?.holes.has(props.index) ? '' : undefined}
       data-testid={`${props.board.testId}-cell-${props.index}`}
-      data-tone={props.endpoint?.tone}
+      data-tone={endpoint()?.tone}
       style={{
         ...cellBox(props.board, props.index),
-        '--path-color': props.endpoint
-          ? pathColor(props.endpoint.tone)
-          : undefined,
+        '--path-color': color(),
       }}
       data-joined={joined() || undefined}
-      data-connected={String(props.endpoint?.connected === true)}
+      data-connected={String(endpoint()?.connected === true)}
       data-selected={String(props.index === props.board.selectedCell)}
-      data-rejected={
-        props.board.rejected?.cell === props.index
-          ? String(props.board.rejected.count % 2)
-          : undefined
-      }
+      data-rejected={rejected()}
       aria-current={
         props.index === props.board.selectedCell ? 'true' : undefined
       }
       aria-label={label()}
       aria-disabled={props.board.disabled === true ? 'true' : 'false'}
-      tabindex={props.focusable ? 0 : -1}
+      tabindex={focusable() ? 0 : -1}
       onFocus={() => props.onFocus()}
       onKeyDown={(event) => props.onKey(event)}
       onClick={(event) => {
@@ -89,8 +105,8 @@ function PathCell(props: {
       }}
     >
       <PortalMark board={props.board} cell={props.index} />
-      <Show when={props.endpoint}>
-        {(endpoint) => <EndpointGlyph endpoint={endpoint()} />}
+      <Show when={endpoint()}>
+        {(value) => <EndpointGlyph endpoint={value()} />}
       </Show>
     </SdkButton>
   );

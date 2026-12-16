@@ -184,8 +184,10 @@ export function severedTails(
   before: NumberlinkState,
   after: NumberlinkState
 ): readonly NumberlinkPath[] {
+  const byId = new Map(after.paths.map((path) => [path.pairId, path]));
   return before.paths.flatMap((path): readonly NumberlinkPath[] => {
-    const next = after.paths.find((entry) => entry.pairId === path.pairId);
+    const next = byId.get(path.pairId);
+    if (next === path) return [];
     const kept = sharedPrefix(path.cells, next?.cells ?? []);
     if (kept >= path.cells.length) return [];
     return [
