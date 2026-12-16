@@ -29,7 +29,7 @@ const meta = {
   component: OpeningWorkspace,
   tags: ['autodocs'],
   args: {
-    product: 'Gamezilla',
+    product: 'Acme',
     navLabel: 'Navigation',
     breadcrumbLabel: 'Breadcrumb',
     title: 'Spaces',
