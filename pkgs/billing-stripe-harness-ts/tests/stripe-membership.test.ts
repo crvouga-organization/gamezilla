@@ -237,6 +237,7 @@ describe('StripeMembershipBilling', () => {
 
 describe('StripeMembershipBilling without a signing secret', () => {
   test('without a signing secret, a callback is confirmed by reading the event from Stripe', async () => {
+    // regression: billing-stripe-callbacks-all-refused-without-signing-secret
     const { stripe, billing } = await openAdapter({ webhookSecret: null });
     const customer = await stripe.stripe.customers.create({});
     await stripe.stripe.paymentIntents.create({
