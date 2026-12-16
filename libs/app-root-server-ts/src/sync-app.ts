@@ -20,6 +20,7 @@ import { createExternalReads } from '@pkgs/sync-engine-server-ts/external-reads'
 import { createObjectStoreBlobStore } from '@pkgs/sync-engine-server-ts/object-store-blob-store';
 import { createMonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
 import type { MutationAuthorize } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { settleAfterResponse } from './after-response';
 import {
   drainCommittedMutationOutbox,
   scopeMutationOutbox,
@@ -143,13 +144,6 @@ function committedMutationsDrain(
       createId: store.createId,
     });
   };
-}
-
-function settleAfterResponse(followOn: () => Promise<void>): Promise<void> {
-  const afterResponse = apiRequestAsyncLocalStorage.getStore()?.afterResponse;
-  if (afterResponse === undefined) return followOn();
-  afterResponse(followOn);
-  return Promise.resolve();
 }
 
 type SyncEngineRequestSettings = Omit<

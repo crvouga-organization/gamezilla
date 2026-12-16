@@ -7,6 +7,8 @@ import type {
 } from '@pkgs/sql-client-root-shared-ts/interface';
 
 import { BillingSubscriptionRepository } from './billing-subscription-repository';
+import { scheduleMembershipShown } from './membership-shown';
+import { isAlreadyShown } from './webhook-timeliness';
 
 export async function projectMembershipChange(args: {
   readonly tx: SqlTx;
@@ -16,6 +18,7 @@ export async function projectMembershipChange(args: {
   readonly readAtMs: number;
 }): Promise<boolean> {
   const { change } = args;
+  const alreadyShown = await isAlreadyShown(args.tx, change);
   const applied = await new BillingSubscriptionRepository(
     args.tx,
     args.clock
@@ -32,6 +35,8 @@ export async function projectMembershipChange(args: {
   });
   if (applied) {
     await scheduleMembershipRecheck(args.tx, change, args.clock.now());
+    if (!alreadyShown)
+      await scheduleMembershipShown(args.tx, change, args.clock.now());
   }
   return applied;
 }

@@ -1,7 +1,10 @@
 import { scheduleFormationRetry } from '@libs/game-matchmaking-shared-ts/formation-retry';
 import { formGameMatches } from '@libs/game-matchmaking-shared-ts/match-handoff';
 import { MultiplayerDeadline } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
-import { OpponentRequested } from '@libs/game-matchmaking-shared-ts/opponent-requested';
+import {
+  OpponentRequested,
+  OpponentRetryDue,
+} from '@libs/game-matchmaking-shared-ts/opponent-requested';
 import { settleDueGame } from '@libs/game-matchmaking-shared-ts/settle-due-game';
 import { MULTIPLAYER_TELEMETRY } from '@libs/game-matchmaking-shared-ts/telemetry';
 import { GAME_SESSION_GRANT_KEYS } from '@libs/game-session-shared-ts/game-session-permissions';
@@ -10,6 +13,7 @@ import { storedSpacePresence } from '@libs/spaces-shared-ts/stored-space-presenc
 import type { RoomGrantsCtx } from '@libs/sub-shared-ts/server';
 import { defineSubServer } from '@libs/sub-shared-ts/server';
 import { defineOutboxConsumer } from '@pkgs/outbox-shared-ts/define-consumer';
+import type { OutboxConsumerCtx } from '@pkgs/outbox-shared-ts/types';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { gameSessionSeatsGuard } from './game-session-seats-guard';
@@ -43,22 +47,33 @@ async function gameSessionRoomGrants(
   });
 }
 
+async function formWaitingMatches(ctx: OutboxConsumerCtx, rules: TurnGames) {
+  const ids = await formGameMatches(
+    ctx.tx,
+    {
+      nowMs: ctx.clock.now(),
+      createId: ctx.createId,
+    },
+    rules
+  );
+  await scheduleFormationRetry(ctx.tx, ctx.clock.now());
+  return { notifyUserIds: ids };
+}
+
 function formOpponentMatchConsumer(rules: TurnGames) {
   return defineOutboxConsumer({
     id: 'chess.form-opponent-match',
     on: OpponentRequested,
-    async handler(ctx) {
-      const ids = await formGameMatches(
-        ctx.tx,
-        {
-          nowMs: ctx.clock.now(),
-          createId: ctx.createId,
-        },
-        rules
-      );
-      await scheduleFormationRetry(ctx.tx, ctx.clock.now());
-      return { notifyUserIds: ids };
-    },
+    handler: (ctx) => formWaitingMatches(ctx, rules),
+  });
+}
+
+function retryOpponentMatchConsumer(rules: TurnGames) {
+  return defineOutboxConsumer({
+    id: 'chess.retry-opponent-match',
+    on: OpponentRetryDue,
+    delivery: 'background',
+    handler: (ctx) => formWaitingMatches(ctx, rules),
   });
 }
 
@@ -109,6 +124,7 @@ export function createGameSessionServer(
       registry.register(createMultiplayerTurnReminderConsumer(rules));
       registry.register(createMultiplayerAvailabilityConsumer(rules));
       registry.register(formOpponentMatchConsumer(rules));
+      registry.register(retryOpponentMatchConsumer(rules));
       registry.register(settleMultiplayerDeadlineConsumer(rules, rooms));
     },
   });

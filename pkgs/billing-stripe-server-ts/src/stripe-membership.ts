@@ -1,3 +1,4 @@
+import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
 import type {
   CallbackResult,
   Membership,
@@ -33,10 +34,27 @@ import {
   readNumber,
   readOfferPriceKey,
   readString,
+  stripeChangedAt,
   toMembership,
 } from './stripe-subscription-fields';
 
 export const STRIPE_PROVIDER = 'stripe';
+
+function claimedEventId(rawBody: string): string | null {
+  try {
+    const id = readString(asRecord(JSON.parse(rawBody)) ?? {}, 'id');
+    return id !== null && /^evt_\w+$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+function isMissing(error: unknown): boolean {
+  return (
+    error instanceof Stripe.errors.StripeInvalidRequestError &&
+    error.statusCode === 404
+  );
+}
 
 export type StripeMembershipTransport = {
   readonly origin?: string;
@@ -163,12 +181,7 @@ export class StripeMembershipBilling implements MembershipBilling {
     try {
       return asRecord(await this.stripe.subscriptions.retrieve(id));
     } catch (error) {
-      if (
-        error instanceof Stripe.errors.StripeInvalidRequestError &&
-        error.statusCode === 404
-      ) {
-        return null;
-      }
+      if (isMissing(error)) return null;
       throw error;
     }
   }
@@ -244,15 +257,25 @@ export class StripeMembershipBilling implements MembershipBilling {
     };
   }
 
-  async readCallback(input: ReadCallbackInput): Promise<CallbackResult> {
-    if (this.webhookSecret === null) return { kind: 'unverified' };
-    const signature = input.headers.get('stripe-signature');
-    if (signature === null) return { kind: 'unverified' };
-
-    let event: Stripe.Event;
+  private async eventOnRecord(rawBody: string): Promise<Stripe.Event | null> {
+    const id = claimedEventId(rawBody);
+    if (id === null) return null;
     try {
-      event = await this.stripe.webhooks.constructEventAsync(
-        input.rawBody,
+      return await this.stripe.events.retrieve(id);
+    } catch (error) {
+      if (isMissing(error)) return null;
+      throw error;
+    }
+  }
+
+  private async authenticEvent(
+    rawBody: string,
+    signature: string
+  ): Promise<Stripe.Event | null> {
+    if (this.webhookSecret === null) return await this.eventOnRecord(rawBody);
+    try {
+      return await this.stripe.webhooks.constructEventAsync(
+        rawBody,
         signature,
         this.webhookSecret,
         undefined,
@@ -260,8 +283,15 @@ export class StripeMembershipBilling implements MembershipBilling {
         this.now()
       );
     } catch {
-      return { kind: 'unverified' };
+      return null;
     }
+  }
+
+  async readCallback(input: ReadCallbackInput): Promise<CallbackResult> {
+    const signature = input.headers.get('stripe-signature');
+    if (signature === null) return { kind: 'unverified' };
+    const event = await this.authenticEvent(input.rawBody, signature);
+    if (event === null) return { kind: 'unverified' };
 
     if (STRIPE_MEMBERSHIP_CALLBACK_EVENTS[event.type] !== true) {
       return { kind: 'ignored' };
@@ -279,7 +309,11 @@ export class StripeMembershipBilling implements MembershipBilling {
     );
     return change === null
       ? { kind: 'ignored' }
-      : { kind: 'membership', ...change };
+      : {
+          kind: 'membership',
+          ...change,
+          ...changedAt([event.created * 1000]),
+        };
   }
 
   async readMembership(subscriptionId: string) {
@@ -300,12 +334,7 @@ export class StripeMembershipBilling implements MembershipBilling {
         expand: ['subscription'],
       });
     } catch (error) {
-      if (
-        error instanceof Stripe.errors.StripeInvalidRequestError &&
-        error.statusCode === 404
-      ) {
-        return null;
-      }
+      if (isMissing(error)) return null;
       throw error;
     }
     if (session.status !== 'complete' || session.mode !== 'subscription') {
@@ -336,6 +365,7 @@ export class StripeMembershipBilling implements MembershipBilling {
       subscriptionId,
       offerPriceKey: readOfferPriceKey(subscription, this.offer),
       membership: await this.membershipOf(subscription, deleted),
+      ...stripeChangedAt(subscription),
       ...(creditCents === undefined ? {} : { creditCents }),
     };
   }

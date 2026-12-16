@@ -1,3 +1,4 @@
+import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
 import type { Membership } from '@pkgs/billing-root-shared-ts/membership';
 import { membershipStatusOf } from './membership-status';
 import type { PaddleSubscription } from './wire';
@@ -6,6 +7,10 @@ function readTimeMs(value: string | null | undefined): number | null {
   if (typeof value !== 'string') return null;
   const ms = Date.parse(value);
   return Number.isFinite(ms) ? ms : null;
+}
+
+export function paddleChangedAt(subscription: PaddleSubscription) {
+  return changedAt([readTimeMs(subscription.updated_at)]);
 }
 
 function accessEndMs(

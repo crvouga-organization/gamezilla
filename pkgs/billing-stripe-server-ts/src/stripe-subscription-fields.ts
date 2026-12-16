@@ -1,3 +1,4 @@
+import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
 import type { Membership } from '@pkgs/billing-root-shared-ts/membership';
 import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
 import { membershipStatusOf } from '@pkgs/billing-stripe-shared-ts/membership-status';
@@ -47,6 +48,25 @@ export function readPeriodEndMs(subscription: UnknownRecord): number | null {
     readNumber(firstItem(subscription), 'current_period_end') ??
     readNumber(subscription, 'current_period_end');
   return seconds === null ? null : seconds * 1000;
+}
+
+const CHANGE_TIMES = [
+  'created',
+  'trial_start',
+  'canceled_at',
+  'ended_at',
+] as const;
+
+export function stripeChangedAt(subscription: UnknownRecord) {
+  const periodStart =
+    readNumber(firstItem(subscription), 'current_period_start') ??
+    readNumber(subscription, 'current_period_start');
+  return changedAt(
+    [
+      periodStart,
+      ...CHANGE_TIMES.map((key) => readNumber(subscription, key)),
+    ].map((seconds) => (seconds === null ? null : seconds * 1000))
+  );
 }
 
 export function readOfferPriceKey(

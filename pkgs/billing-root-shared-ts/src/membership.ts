@@ -18,6 +18,7 @@ export type MembershipChange = {
   readonly offerPriceKey: string | null;
   readonly membership: Membership;
   readonly creditCents?: number;
+  readonly changedAtMs?: number;
 };
 
 export type StartCheckoutInput = {
