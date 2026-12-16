@@ -17,6 +17,7 @@ function commandReplica() {
   const time = createHarnessClock();
   const sent: SimulationInputPayload[] = [];
   const replica = new SimulationReplica({
+    watching: () => false,
     simulation: arenaSimulation,
     clock: time.clock,
     send: (message: Message) => {
@@ -142,10 +143,11 @@ test('sequences stay strictly increasing and outstanding stays bounded under any
 
 test('a game steered by discrete commands shows a frame ahead of the latest authoritative one', () => {
   // regression: simulation-command-presentation-lags-a-step
-  const { replica, receive } = commandReplica();
+  const { replica, receive, time } = commandReplica();
   receive(30);
   receive(33);
   expect(replica.sample()).toMatchObject({ ticks: 36 });
+  time.clock.advance((3 * 1000) / arenaSimulation.timing.tickRate);
   receive(36);
   expect(replica.sample()).toMatchObject({ ticks: 39 });
 });

@@ -35,7 +35,14 @@ export const heldGame = defineGame({
       result: () => null,
     },
     heldCodec,
-    { ...simulationOptions, snapshotRate: 20 }
+    { ...simulationOptions, snapshotRate: 20 },
+    {
+      presentation: {
+        interpolate: (previous, current, fraction) =>
+          fraction < 1 ? previous : current,
+        settle: (state) => state,
+      },
+    }
   ),
   capabilities: {
     history: continuousRaceGame.capabilities.history,

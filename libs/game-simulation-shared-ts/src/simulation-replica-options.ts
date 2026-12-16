@@ -23,5 +23,5 @@ export type ReplicaOptions = {
   readonly measure: (sample: SimulationReplicaSample) => void;
   readonly origin?: () => SimulationOrigin;
   readonly onDevice?: boolean;
-  readonly watching?: () => boolean;
+  readonly watching: () => boolean;
 };

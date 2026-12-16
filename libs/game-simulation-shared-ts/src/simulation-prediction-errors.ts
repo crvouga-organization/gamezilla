@@ -10,7 +10,7 @@ export function simulationPredictionErrors(
     readonly agreed: 0 | null;
   }
 ): readonly number[] {
-  const measure = simulation.presentation?.predictionError;
+  const measure = simulation.presentation.predictionError;
   if (measure === undefined) return [];
   const errors: number[] = [];
   for (const side of sides) {

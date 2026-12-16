@@ -30,7 +30,10 @@ import {
   lightCyclesResult,
 } from './light-cycles-result';
 import { retireLightCyclesRider } from './light-cycles-retire';
-import { createLightCyclesStep } from './light-cycles-step';
+import {
+  createLightCyclesInterpolation,
+  createLightCyclesStep,
+} from './light-cycles-step';
 
 const config = lightCyclesConfig();
 
@@ -99,6 +102,8 @@ function simulationOf(mode: LightCyclesMode): RegisteredSimulation {
     {
       bots: { input: bot },
       presentation: {
+        interpolate: createLightCyclesInterpolation(modeConfig),
+        settle: (state) => state,
         canPresentPrediction: (confirmed, predicted) =>
           predicted.phase === 'running' ||
           predicted.phase === 'countdown' ||

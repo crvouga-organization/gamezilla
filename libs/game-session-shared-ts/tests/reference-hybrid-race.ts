@@ -90,6 +90,11 @@ export const hybridRaceGame = defineGame({
     timedRaceCodec,
     { ...simulationOptions, snapshotRate: 20 },
     {
+      presentation: {
+        interpolate: (previous, current, fraction) =>
+          fraction < 1 ? previous : current,
+        settle: (state) => state,
+      },
       bots: {
         input: (_state, _side, _difficulty, context) =>
           Math.floor(context.random() * 10),
