@@ -65,102 +65,115 @@ function recordingWrites(db: SqlClient, written: Set<string>): SqlClient {
   };
 }
 
-async function readStringField(
-  response: Response,
-  field: string
-): Promise<string> {
-  const parsed: unknown = await response.json();
-  if (typeof parsed !== 'object' || parsed === null) {
-    throw new Error(`Expected JSON object for ${field}`);
-  }
-  const value = Reflect.get(parsed, field);
-  if (typeof value !== 'string') {
-    throw new Error(`Expected string field ${field}`);
-  }
-  return value;
-}
-
-function identityTestApp(
-  db: SqlClient,
-  written: Set<string>,
-  onWrite: (
-    userIds: readonly string[],
-    tables: readonly string[],
-    rowsByTopic?: ReadonlyMap<
-      string,
-      Readonly<Record<string, readonly unknown[]>>
-    >
-  ) => void
-) {
-  const ports = createHarnessAdapters({ seed: 1 });
-  const routes = new AuthApiRoutes(ports.clock, ports.createId, onWrite);
-  return new Hono<ApiHonoEnv>()
-    .use('*', async (c, next) => {
-      c.set('sqlClient', recordingWrites(db, written));
-      c.set('authServer', SIGNED_IN);
-      await next();
-    })
-    .route('/api', routes.build());
-}
-
 // regression: identity-push-reloads-every-query
-test('identity pushes name every table identity routes write and carry captured row images', async () => {
+test('identity pushes name every table identity routes write', async () => {
   const db = SqlClientImplBunSqlite.open(':memory:');
   await db.connect();
   try {
     await reconcileOutbox(db);
     await reconcileSqliteSchema(db, registerTables(AUTH_TABLES));
+    const ports = createHarnessAdapters({ seed: 1 });
     const written = new Set<string>();
     const announced: (readonly string[])[] = [];
-    const fannedOut: Array<
-      ReadonlyMap<string, Readonly<Record<string, readonly unknown[]>>>
-    > = [];
-    const app = identityTestApp(
-      db,
-      written,
-      (_userIds, tables, rowsByTopic) => {
+    const routes = new AuthApiRoutes(
+      ports.clock,
+      ports.createId,
+      (_userIds, tables) => {
         announced.push(tables);
-        if (rowsByTopic !== undefined) fannedOut.push(rowsByTopic);
       }
     );
-    const post = (path: string) =>
-      app.request(`http://api.test${path}`, {
-        method: 'POST',
-        headers: {
-          [ANON_ID_HEADER]: DEVICE,
-          Authorization: 'Bearer session-token',
-        },
-        body: '{}',
-      });
+    const app = new Hono<ApiHonoEnv>()
+      .use('*', async (c, next) => {
+        c.set('sqlClient', recordingWrites(db, written));
+        c.set('authServer', SIGNED_IN);
+        await next();
+      })
+      .route('/api', routes.build());
+    const post = async (path: string) =>
+      (
+        await app.request(`http://api.test${path}`, {
+          method: 'POST',
+          headers: {
+            [ANON_ID_HEADER]: DEVICE,
+            Authorization: 'Bearer session-token',
+          },
+          body: '{}',
+        })
+      ).status;
 
-    const firstAnon = await post('/api/identity/anon/ensure');
-    expect(firstAnon.status).toBe(200);
-    const anonUserId = await readStringField(firstAnon, 'userId');
-    expect((await post('/api/identity/anon/ensure')).status).toBe(200);
-    const refresh = await post('/api/identity/refresh');
-    expect(refresh.status).toBe(200);
-    const accountId = await readStringField(refresh, 'accountId');
+    expect(await post('/api/identity/anon/ensure')).toBe(200);
+    expect(await post('/api/identity/refresh')).toBe(200);
 
     expect(announced).toEqual([
       IDENTITY_CHANGED_TABLES,
       IDENTITY_CHANGED_TABLES,
-    ]);
-    expect(
-      Object.keys(fannedOut[0]?.get(`user:${anonUserId}`) ?? {}).sort()
-    ).toEqual(['auth_devices', 'auth_users']);
-    expect(
-      Object.keys(fannedOut[1]?.get(`user:${accountId}`) ?? {}).sort()
-    ).toEqual([
-      'auth_account_devices',
-      'auth_devices',
-      'auth_external_accounts',
-      'auth_users',
     ]);
     const visible = [...written].filter((table) => !SERVER_ONLY.has(table));
     expect(visible).toContain('auth_devices');
     expect(
       visible.filter((table) => !IDENTITY_CHANGED_TABLES.includes(table))
     ).toEqual([]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('identity routes carry row images when the device stays on one user and skip no-op anon ensure', async () => {
+  const db = SqlClientImplBunSqlite.open(':memory:');
+  await db.connect();
+  try {
+    await reconcileOutbox(db);
+    await reconcileSqliteSchema(db, registerTables(AUTH_TABLES));
+    const ports = createHarnessAdapters({ seed: 2 });
+    const pushes: Array<{
+      readonly userIds: readonly string[];
+      readonly tables: readonly string[];
+      readonly rows: Readonly<Record<string, readonly unknown[]>> | undefined;
+    }> = [];
+    const routes = new AuthApiRoutes(
+      ports.clock,
+      ports.createId,
+      (userIds, tables, rows) => {
+        pushes.push({ userIds, tables, rows });
+      }
+    );
+    const app = new Hono<ApiHonoEnv>()
+      .use('*', async (c, next) => {
+        c.set('sqlClient', db);
+        c.set('authServer', SIGNED_IN);
+        await next();
+      })
+      .route('/api', routes.build());
+    const post = async (path: string) =>
+      (
+        await app.request(`http://api.test${path}`, {
+          method: 'POST',
+          headers: {
+            [ANON_ID_HEADER]: DEVICE,
+            Authorization: 'Bearer session-token',
+          },
+          body: '{}',
+        })
+      ).status;
+
+    expect(await post('/api/identity/anon/ensure')).toBe(200);
+    expect(pushes).toHaveLength(1);
+    expect(Object.keys(pushes[0]?.rows ?? {}).sort()).toEqual([
+      'auth_devices',
+      'auth_users',
+    ]);
+
+    expect(await post('/api/identity/anon/ensure')).toBe(200);
+    expect(pushes).toHaveLength(1);
+
+    expect(await post('/api/identity/refresh')).toBe(200);
+    expect(pushes).toHaveLength(2);
+    expect(Object.keys(pushes[1]?.rows ?? {}).sort()).toEqual([
+      'auth_account_devices',
+      'auth_devices',
+      'auth_external_accounts',
+      'auth_users',
+    ]);
   } finally {
     await db.disconnect();
   }

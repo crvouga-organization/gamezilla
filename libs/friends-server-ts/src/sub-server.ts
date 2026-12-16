@@ -32,11 +32,11 @@ function registerFriendsInboxActions(): void {
       actionId: ctx.actionId,
       requestId,
     });
-    const tables =
-      ctx.actionId === 'accept'
-        ? ['friends_friendships', 'friends_requests']
-        : ['friends_requests'];
-    return { notifyUserIds: result.userIds, tables };
+    return {
+      notifyUserIds: result.userIds,
+      tables: result.tables,
+      ...(result.rows === undefined ? {} : { rows: result.rows }),
+    };
   });
 }
 

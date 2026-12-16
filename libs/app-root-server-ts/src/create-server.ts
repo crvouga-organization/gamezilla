@@ -238,17 +238,12 @@ function mountSubRouters(
 }
 
 function buildAuthApiRoutes(env: ServerEnv, nextCheckpoint: () => string) {
-  return new AuthApiRoutes(
-    env.clock,
-    env.createId,
-    (userIds, tables, rowsByTopic) =>
-      notifyUserChannels(userIds, 'auth-domain-write', {
-        tables,
-        ...(rowsByTopic !== undefined && rowsByTopic.size > 0
-          ? { rowsByTopic, checkpoint: nextCheckpoint() }
-          : {}),
-        pubsub: env.events ?? undefined,
-      })
+  return new AuthApiRoutes(env.clock, env.createId, (userIds, tables, rows) =>
+    notifyUserChannels(userIds, 'auth-domain-write', {
+      tables,
+      ...(rows === undefined ? {} : { rows, checkpoint: nextCheckpoint() }),
+      pubsub: env.events ?? undefined,
+    })
   ).build();
 }
 

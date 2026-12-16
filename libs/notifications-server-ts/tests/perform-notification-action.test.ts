@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { setNotificationFanout } from '@libs/app-root-server-ts/outbox-drain';
-import type { NotificationActionContext } from '@libs/notifications-server-ts/action-registry';
+import type {
+  NotificationActionContext,
+  NotificationActionEffects,
+} from '@libs/notifications-server-ts/action-registry';
 import { registerNotificationActionHandler } from '@libs/notifications-server-ts/action-registry';
 import { NOTIFICATIONS_SERVER } from '@libs/notifications-server-ts/sub-server';
 import { NotificationsError } from '@libs/notifications-shared-ts/notifications-errors';
@@ -8,33 +10,33 @@ import { performNotificationAction } from '@libs/notifications-shared-ts/perform
 import { NOTIFICATIONS_SUB } from '@libs/notifications-shared-ts/sub';
 import { setServerPubSub } from '@libs/pubsub-server-ts/server-pubsub';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { NotificationsEngine } from './notifications-engine';
 import { openNotificationsEngine } from './notifications-engine';
 import { notificationIdOf, seedNotification } from './seed-notifications';
 
-type Behaviour = (ctx: NotificationActionContext) => Promise<{
-  readonly notifyUserIds: readonly string[];
-  readonly tables?: readonly string[];
-}>;
+type Behaviour = (
+  ctx: NotificationActionContext
+) => Promise<NotificationActionEffects>;
+
+type PublishedEvent = {
+  readonly topic: string;
+  readonly data: unknown;
+};
 
 type World = {
   readonly engine: NotificationsEngine;
   readonly published: string[];
-  readonly frames: Array<{ readonly topic: string; readonly data: unknown }>;
+  readonly events: PublishedEvent[];
   readonly calls: NotificationActionContext[];
   behaviour: Behaviour;
 };
 
-function recordingPubSub(
-  topics: string[],
-  frames: Array<{ readonly topic: string; readonly data: unknown }>
-): PubSub {
+function recordingPubSub(topics: string[], events: PublishedEvent[]): PubSub {
   return {
     publish: async (topic, data) => {
       topics.push(String(topic));
-      frames.push({ topic: String(topic), data });
+      events.push({ topic: String(topic), data });
     },
     subscribe: () => {
       throw new Error('publish-only');
@@ -50,11 +52,11 @@ async function withWorld<T>(body: (world: World) => Promise<T>): Promise<T> {
   const world: World = {
     engine,
     published: [],
-    frames: [],
+    events: [],
     calls: [],
     behaviour: async () => ({ notifyUserIds: ['alice', 'bob'] }),
   };
-  setServerPubSub(recordingPubSub(world.published, world.frames));
+  setServerPubSub(recordingPubSub(world.published, world.events));
   registerNotificationActionHandler('friends', async (ctx) => {
     world.calls.push(ctx);
     return world.behaviour(ctx);
@@ -264,47 +266,6 @@ describe('performNotificationAction handler refusals', () => {
     }));
 });
 
-async function deactivateAliceNotification(
-  ctx: NotificationActionContext
-): Promise<{
-  readonly notifyUserIds: readonly string[];
-  readonly tables: readonly string[];
-}> {
-  await ctx.db.transaction(async (tx) => {
-    await tx.run(sql`
-      UPDATE notifications
-         SET active = FALSE
-       WHERE id = ${ALICE_ITEM}
-    `);
-  });
-  return { notifyUserIds: ['alice'], tables: ['notifications'] };
-}
-
-function readFanoutPayload(
-  frames: readonly { readonly topic: string; readonly data: unknown }[],
-  topic: string
-): {
-  readonly checkpoint: unknown;
-  readonly notificationIds: readonly unknown[];
-} | null {
-  for (const frame of frames) {
-    if (frame.topic !== topic) continue;
-    if (typeof frame.data !== 'object' || frame.data === null) continue;
-    const rows: unknown = Reflect.get(frame.data, 'rows');
-    if (typeof rows !== 'object' || rows === null) continue;
-    const items: unknown = Reflect.get(rows, 'notifications');
-    if (!Array.isArray(items)) continue;
-    const notificationIds = items.map((row) =>
-      typeof row === 'object' && row !== null ? Reflect.get(row, 'id') : null
-    );
-    return {
-      checkpoint: Reflect.get(frame.data, 'checkpoint'),
-      notificationIds,
-    };
-  }
-  return null;
-}
-
 describe('performNotificationAction retries and ordering', () => {
   test('an unexpected failure is retried, then succeeds without acting twice', () =>
     withWorld(async (w) => {
@@ -355,24 +316,38 @@ describe('performNotificationAction retries and ordering', () => {
     }));
 });
 
-function fixedCheckpoint(): string {
-  return '777';
+function hasRequestRows(data: unknown): boolean {
+  if (typeof data !== 'object' || data === null) return false;
+  const rows = Reflect.get(data, 'rows');
+  if (typeof rows !== 'object' || rows === null) return false;
+  return Reflect.get(rows, 'friends_requests') !== undefined;
 }
 
-test('performNotificationAction publishes fenced row images for writes made by the action handler', () =>
+test('performNotificationAction forwards handler row images and a checkpoint on user channel pushes', () =>
   withWorld(async (w) => {
-    const restore = setNotificationFanout(
-      NOTIFICATIONS_SUB.topicMap,
-      fixedCheckpoint
-    );
-    try {
-      w.behaviour = deactivateAliceNotification;
-      await perform(w, { notificationId: ALICE_ITEM, actionId: 'accept' });
-      expect(readFanoutPayload(w.frames, 'user:alice')).toEqual({
-        checkpoint: '777',
-        notificationIds: [ALICE_ITEM],
+    const requestRow = {
+      id: 'r1',
+      from_user_id: 'bob',
+      to_user_id: 'alice',
+      status: 'accepted',
+    };
+    w.behaviour = async () => ({
+      notifyUserIds: ['alice', 'bob'],
+      tables: ['friends_requests'],
+      rows: { friends_requests: [requestRow] },
+    });
+    await perform(w, { notificationId: ALICE_ITEM, actionId: 'accept' });
+    const actionPushes = w.events.filter((event) => hasRequestRows(event.data));
+    const topics = actionPushes.map((event) => event.topic).sort();
+    expect(topics).toEqual(['user:alice', 'user:bob']);
+    for (const push of actionPushes) {
+      expect(push.data).toMatchObject({
+        rows: { friends_requests: [requestRow] },
       });
-    } finally {
-      restore();
+      expect(
+        typeof push.data === 'object' &&
+          push.data !== null &&
+          typeof Reflect.get(push.data, 'checkpoint') === 'string'
+      ).toBe(true);
     }
   }));

@@ -82,25 +82,7 @@ function createActiveRegistry(): ActiveRegistry {
   };
 }
 
-type ActiveFanout = {
-  readonly topicMap: TopicMap;
-  readonly nextCheckpoint?: (() => string) | undefined;
-};
-
-function createActiveFanout() {
-  let current: ActiveFanout | null = null;
-  return {
-    set: (next: ActiveFanout | null) => {
-      const prev = current;
-      current = next;
-      return prev;
-    },
-    get: () => current,
-  };
-}
-
 const activeRegistry = createActiveRegistry();
-const activeFanout = createActiveFanout();
 const topicMaps = new WeakMap<OutboxConsumerRegistry, TopicMap>();
 const checkpointSources = new WeakMap<OutboxConsumerRegistry, () => string>();
 
@@ -133,32 +115,11 @@ export function setOutboxConsumerRegistry(
   activeRegistry.set(next);
   topicMaps.set(next, topicMap);
   if (nextCheckpoint !== undefined) checkpointSources.set(next, nextCheckpoint);
-  activeFanout.set({ topicMap, nextCheckpoint });
-}
-
-export function setNotificationFanout(
-  topicMap: TopicMap,
-  nextCheckpoint?: () => string
-): () => void {
-  const prev = activeFanout.set({ topicMap, nextCheckpoint });
-  return () => {
-    activeFanout.set(prev);
-  };
-}
-
-export function getComposedTopicMap(): TopicMap | undefined {
-  const registry = activeRegistry.get();
-  return (
-    activeFanout.get()?.topicMap ??
-    (registry === null ? undefined : topicMaps.get(registry))
-  );
 }
 
 export function nextComposedCheckpoint(now: () => number): string {
   const registry = activeRegistry.get();
-  const next =
-    activeFanout.get()?.nextCheckpoint ??
-    (registry === null ? undefined : checkpointSources.get(registry));
+  const next = registry === null ? undefined : checkpointSources.get(registry);
   return next !== undefined ? next() : createMonotonicCheckpoint(now).next();
 }
 
