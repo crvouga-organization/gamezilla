@@ -44,6 +44,8 @@ export type SpaceLauncherProps = {
   games: readonly SpaceLauncherGame[];
   /** A guest sees the tile the host is on (its `key`). */
   lookingAt?: string | undefined;
+  /** Start preparing a requested game before the click commits. */
+  onPrepare?: ((key: string) => void) | undefined;
   /** The host picked a game: open its setup. */
   onChoose?: ((key: string) => void) | undefined;
   /** Recommended one-click shortcuts into game modes, shown to the host. */
@@ -158,6 +160,7 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
         artwork={artwork()}
         title={copy.quickActions()}
         actions={props.quickActions ?? []}
+        onPrepare={props.onPrepare}
         onAction={props.onAction}
         testId={props.testIds?.quickActions}
       />
@@ -199,6 +202,7 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
 function ActionCard(props: {
   readonly artwork: boolean;
   readonly action: SpaceLauncherAction;
+  readonly onPrepare?: ((key: string) => void) | undefined;
   readonly onAction?: ((action: SpaceLauncherAction) => void) | undefined;
 }): JSX.Element {
   const cue = useUiCue();
@@ -207,6 +211,8 @@ function ActionCard(props: {
       type="button"
       class={styles['actionCard']}
       data-testid={props.action.testId}
+      onPointerDown={() => props.onPrepare?.(props.action.gameKey)}
+      onFocus={() => props.onPrepare?.(props.action.gameKey)}
       aria-disabled={props.onAction === undefined ? 'true' : undefined}
       onClick={() => {
         if (props.onAction === undefined) return;
@@ -239,6 +245,7 @@ function SpaceLauncherActionSection(props: {
   readonly artwork: boolean;
   readonly title: string;
   readonly actions: readonly SpaceLauncherAction[];
+  readonly onPrepare?: ((key: string) => void) | undefined;
   readonly onAction?: ((action: SpaceLauncherAction) => void) | undefined;
   readonly testId?: string | undefined;
 }): JSX.Element {
@@ -258,6 +265,7 @@ function SpaceLauncherActionSection(props: {
               <ActionCard
                 action={action()}
                 artwork={props.artwork}
+                onPrepare={props.onPrepare}
                 onAction={props.onAction}
               />
             )}
@@ -319,6 +327,7 @@ function SpaceLauncherGamesSection(props: {
                 !props.launcher.can.chooseGame &&
                 props.launcher.lookingAt === game.key
               }
+              onPrepare={props.launcher.onPrepare}
               onPress={press(game.key)}
             />
           )}
@@ -428,14 +437,7 @@ function useCuedPress(press: () => (() => void) | undefined): () => void {
   };
 }
 
-/**
- * One launcher card: the game's board as its face, then its name and one
- * line under it (its fit with the room, a suggestion, or where the host
- * is). A game too few people are here for is dimmed and says why. The host
- * can still pick it (its own choices find or invite the players); a guest
- * cannot suggest it.
- */
-export function SpaceLauncherTile(props: {
+type SpaceLauncherTileProps = {
   artwork?: boolean;
   game: SpaceLauncherGame;
   can: SpaceViewerCan;
@@ -443,9 +445,19 @@ export function SpaceLauncherTile(props: {
   hostName: string;
   /** The host is on this tile (shown to a guest). */
   looking: boolean;
+  onPrepare?: ((key: string) => void) | undefined;
   /** Pressing does something for this viewer: unset, the tile only shows. */
   onPress: (() => void) | undefined;
-}): JSX.Element {
+};
+
+/**
+ * One launcher card: the game's board as its face, then its name and one
+ * line under it (its fit with the room, a suggestion, or where the host
+ * is). A game too few people are here for is dimmed and says why. The host
+ * can still pick it (its own choices find or invite the players); a guest
+ * cannot suggest it.
+ */
+export function SpaceLauncherTile(props: SpaceLauncherTileProps): JSX.Element {
   const watching = () => !props.can.chooseGame && props.onPress === undefined;
   const fit = () =>
     fitFor(viewerAddsBots(props.can, props.onPress))(
@@ -470,6 +482,8 @@ export function SpaceLauncherTile(props: {
       data-looking={String(props.looking)}
       aria-disabled={press() === undefined ? 'true' : undefined}
       aria-pressed={props.can.chooseGame ? undefined : pressed()}
+      onPointerDown={() => props.onPrepare?.(props.game.key)}
+      onFocus={() => props.onPrepare?.(props.game.key)}
       onClick={onClick}
     >
       <span class={styles['art']}>

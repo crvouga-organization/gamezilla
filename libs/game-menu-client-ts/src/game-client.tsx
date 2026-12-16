@@ -102,6 +102,7 @@ class DefinedGameClient implements GameClientDefinition {
   declare readonly presentation?: GamePresentation<JSX.Element>;
   declare readonly puzzleContent?: PuzzleContentClient;
   readonly lesson: GameLesson | undefined;
+  readonly preloadMenu: () => Promise<unknown>;
   readonly MainMenu: GameClientDefinition['MainMenu'];
   declare readonly puzzles?: GamePuzzlesClient;
   declare readonly SessionEffects?: () => JSX.Element;
@@ -125,16 +126,11 @@ class DefinedGameClient implements GameClientDefinition {
     if (game.puzzleContent !== undefined)
       this.puzzleContent = game.puzzleContent;
     const warmBoardAssets = createBoardAssetWarmer(game.loadBoardAssets);
-    const Menu =
-      warmBoardAssets === undefined
-        ? GameMenu
-        : deferredComponent(async () => {
-            await Promise.all([GameMenu.preload(), warmBoardAssets()]);
-            return { GameMenu };
-          }, 'GameMenu');
+    this.preloadMenu = () =>
+      Promise.all([GameMenu.preload(), warmBoardAssets?.()]);
     this.MainMenu = (props) => {
-      if (warmBoardAssets !== undefined) void warmBoardAssets();
-      return <Menu game={game} onBackToGames={props.onBackToGames} />;
+      void warmBoardAssets?.();
+      return <GameMenu game={game} onBackToGames={props.onBackToGames} />;
     };
     const puzzles = game.puzzles;
     if (puzzles !== undefined) {

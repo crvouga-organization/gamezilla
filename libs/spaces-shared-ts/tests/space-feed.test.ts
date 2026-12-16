@@ -277,3 +277,15 @@ test('an item names everyone it is about, once for the client to look up', () =>
   if (item === undefined) return;
   expect(new Set(spaceFeedPeople(item))).toEqual(new Set(['alice', 'bob']));
 });
+
+test('unreported room events leave activity subscribers undisturbed', () => {
+  const feed = createSpaceFeed();
+  const entries = log(
+    MemberJoined({ memberId: 'alice' }),
+    DemoMove({}),
+    SpaceEnded({})
+  );
+  const original = feed(entries.slice(0, 1));
+  expect(feed(entries.slice(0, 2))).toBe(original);
+  expect(kinds(feed(entries))).toEqual(['joined', 'ended']);
+});

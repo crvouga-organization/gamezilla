@@ -49,11 +49,10 @@ import {
   useSpacesNavTitle,
 } from './spaces-nav-context';
 import { useIdleMemberIds } from './use-idle-members';
-import { useSpaceUpdate } from './use-space-activity-pill';
+import { useSpaceActivity } from './use-space-activity-pill';
 import { useSpaceAccess } from './use-space-can';
 import { useSpaceIdentity } from './use-space-display-title';
 import { useSpaceFeed } from './use-space-feed';
-import { useSpaceFeedWords } from './use-space-feed-words';
 import type { SpaceHostMembershipDisplay } from './use-space-host-membership-display';
 import { useSpacePerson } from './use-space-people';
 
@@ -212,8 +211,7 @@ function useSpaceChromeSources() {
   const canLeave = can(PERMISSION.spacesLeave);
   const runsRoom = can(PERMISSION.spacesRunRoom);
   const items = useSpaceFeed();
-  const describe = useSpaceFeedWords(items);
-  const activity = useSpaceUpdate({ items, describe });
+  const { activity, describe } = useSpaceActivity(items, overlays.activityOpen);
   return {
     feed: { items, describe },
     activity,
