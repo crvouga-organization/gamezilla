@@ -424,3 +424,32 @@ describe('DismissibleBanner', () => {
     expect(within(container).queryByRole('status')).toBeNull();
   });
 });
+
+describe('banner sheets over the app', () => {
+  test.each(['paper', 'warning', 'info'] as const)(
+    'the %s sheet is opaque, so the screen beneath never reads through',
+    (tone) => {
+      renderUi(() => (
+        <DismissibleBannerPortalProvider>
+          <DismissibleBanner
+            visible
+            tone={tone}
+            onDismiss={() => {}}
+            title="Signed out"
+          />
+          <EdgeBanner sheet={tone} testId="edge-sheet">
+            <p>{'custom'}</p>
+          </EdgeBanner>
+        </DismissibleBannerPortalProvider>
+      ));
+      for (const sheet of [
+        screen.getByRole('status'),
+        screen.getByTestId('edge-sheet'),
+      ]) {
+        const wash = mustParent(sheet).querySelector('.safeTop');
+        if (wash === null) throw new Error('banner has no sheet');
+        expect(wash.closest('.bg-background')).not.toBeNull();
+      }
+    }
+  );
+});
