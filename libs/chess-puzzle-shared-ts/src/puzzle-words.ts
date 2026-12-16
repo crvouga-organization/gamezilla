@@ -17,44 +17,44 @@ const READY = [
 ] as const;
 
 const WRONG = [
-  'Not that one. What is their best answer to it?',
+  'Not that one. What’s their best answer to it?',
   'Good thought, but there’s something stronger.',
   'Not quite. Try a check or a capture.',
   'Close. Have another look at the whole board.',
 ] as const;
 
 const CHECKMATE = [
-  'Checkmate! That’s the finish.',
-  'Checkmate. Nicely found.',
-  'Checkmate. Nowhere left to run.',
+  'Checkmate. Nowhere left for their king to go.',
+  'Checkmate. What a clean finish.',
+  'Checkmate. Your attack landed right on target.',
 ] as const;
 
 const SOLVED = [
   'Solved. Well played.',
   'That’s it. You saw the whole line.',
   'Got it. Nicely done.',
-  'Solved. On to the next one?',
+  'Clean solve. On to the next one.',
 ] as const;
 
 const PROGRESS = [
-  'Right so far. What’s next?',
-  'That’s the idea. Keep going.',
-  'Good. Now finish it.',
+  'Right so far. Keep that line going.',
+  'That’s the idea. Now find the follow-up.',
+  'Clean move. Now finish the sequence.',
 ] as const;
 
 const CHECK = [
   'You’re in check. Deal with that first.',
-  'Your king is in check. How do you get out?',
+  'Your king is in check. Get out safely.',
 ] as const;
 
 const MISSED_MATE = [
   'There’s a checkmate here. Can you find it?',
-  'You can end this now. Where does their king run out of room?',
+  'You can end this now. Check their king.',
 ] as const;
 
 const WATCH = [
   'That’s right. Now watch their reply.',
-  'Yes. Here comes their answer.',
+  'Clean move. Here comes their answer.',
 ] as const;
 
 const LINES = {

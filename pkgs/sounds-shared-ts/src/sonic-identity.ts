@@ -26,10 +26,10 @@ export const SONIC_LAYERS: Readonly<Record<SonicLayer, SonicLayerSpec>> = {
 };
 
 export const SONIC_SPEECH = {
-  loudnessDecibels: -22,
-  sourceLoudnessDecibels: -15,
-  peakCeilingDecibels: -3,
-  playbackGain: 0.45,
+  loudnessDecibels: -23,
+  sourceLoudnessDecibels: -18,
+  peakCeilingDecibels: -2,
+  playbackGain: 0.56,
 } as const;
 
 export function isSonicLayer(value: string): value is SonicLayer {

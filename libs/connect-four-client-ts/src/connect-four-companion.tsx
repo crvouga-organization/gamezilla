@@ -42,7 +42,8 @@ function opportunities(game: ConnectFour): GameCompanionTip {
     return {
       topic: 'discSupport',
       mood: 'concerned',
-      message: t`A disc in column ${risky} lets them win on top of it.`,
+      quiet: true,
+      message: t`Column ${risky} lets them win right on top of your disc.`,
       cells: [connectFourColumnCell(risky - 1)],
     };
   if (threat !== undefined) {
@@ -50,7 +51,8 @@ function opportunities(game: ConnectFour): GameCompanionTip {
     return {
       topic: 'discThreat',
       mood: 'curious',
-      message: t`Which drop would force them to defend column ${target} next?`,
+      quiet: true,
+      message: t`Column ${target} creates a direct threat they have to answer.`,
       cells: [connectFourColumnCell(threat)],
     };
   }
@@ -65,17 +67,19 @@ function building(game: ConnectFour): GameCompanionTip {
     return {
       topic: 'discCenter',
       mood: 'curious',
+      quiet: true,
       message:
         landing === center
-          ? t`The middle column touches every horizontal four. Can you build from it?`
-          : t`A center drop reaches row ${row} from the bottom. Trace both diagonals through it.`,
+          ? t`The middle column connects the most fours. Good place to build.`
+          : t`The center column reaches row ${row} and opens both diagonals.`,
       cells: [connectFourColumnCell(center)],
     };
   }
   return {
     topic: 'discBuild',
     mood: 'thinking',
-    message: t`Trace a diagonal. Which empty squares still need support?`,
+    quiet: true,
+    message: t`Look along the diagonals for squares you can connect.`,
   };
 }
 

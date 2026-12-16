@@ -37,6 +37,7 @@ import { billingViewChangesAtMs, buildBillingView } from './billing-view-model';
 import { CancellationFeedbackSection } from './cancellation-feedback-section';
 import { type CheckoutReturn, useCheckoutReturn } from './checkout-return';
 import { confirmCheckoutReturn } from './confirm-checkout-return';
+import { manageMembership } from './manage-membership';
 import { openCheckout } from './open-checkout';
 import { usePlusWelcome } from './plus-welcome';
 import { PlusWelcomeModal } from './plus-welcome-modal';
@@ -256,6 +257,7 @@ function useCheckoutActions(
   const openExternalUrl = useOpenExternalUrl();
   const engine = useSyncEngine();
   const clock = useClock();
+  const membership = useMyMembershipRow();
   const refresh = (): void => {
     void engine.refreshQueries();
   };
@@ -272,9 +274,12 @@ function useCheckoutActions(
       allowDeparture,
     });
   const manage = (allowDeparture: () => void): Promise<void> =>
-    storeBilling !== undefined && env?.hostedBillingAvailable === false
-      ? storeBilling.openManagement()
-      : hostedManage(allowDeparture);
+    manageMembership({
+      storeBilling,
+      hostedBillingAvailable: env?.hostedBillingAvailable !== false,
+      membershipProvider: membership.row()?.provider ?? null,
+      openPortal: () => hostedManage(allowDeparture),
+    });
   const checkAgain = (): void => {
     checkoutReturn.mark(clock.now());
     refresh();
