@@ -204,6 +204,13 @@ export function contentControlDisappeared(error: unknown): boolean {
   );
 }
 
+async function confirmExit(device: ContentJourneyDevice): Promise<boolean> {
+  const exit = device.ui.get('game-back-confirm');
+  if (!(await exit.isVisible())) return false;
+  await exit.tap(device);
+  return true;
+}
+
 async function tapSectionChoice(
   device: ContentJourneyDevice,
   choice: string,
