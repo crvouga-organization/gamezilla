@@ -309,7 +309,8 @@
 @container game-column (width < 23rem) and (aspect-ratio > 0.58) {
   .fixed[data-puzzle-attempt] .companion [data-component="SpeakingAvatar"] {
     & > :first-child {
-      width: var(--ui-space-9);
+      width: var(--ui-space-8);
+      min-width: 0;
       transform: none;
       & > p {
         display: none;
