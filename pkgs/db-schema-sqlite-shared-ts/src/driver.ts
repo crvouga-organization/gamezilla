@@ -13,12 +13,27 @@ import type {
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
 import sql, { ident, join } from '@pkgs/sql-root-shared-ts/sql';
-import { readSqliteCatalog } from './catalog';
+import { readSqliteCatalog, readSqliteTableNames } from './catalog';
 import { emitClientOperation } from './emit';
 
 export type SqliteDriver = {
   reconcile(): Promise<void>;
 };
+
+const EMPTY_CATALOG: IntrospectedCatalog = {
+  tables: new Map(),
+  indexes: [],
+  allTableNames: new Set(),
+};
+
+function planSealedForEmpty(schema: Schema): SealedPlan {
+  const plan = planClient(schema._declared, EMPTY_CATALOG);
+  if (!plan.ok) {
+    const detail = plan.drift.map((d) => `${d.path}: ${d.message}`).join('\n');
+    throw new Error(`db-schema sqlite reconcile drift:\n${detail}`);
+  }
+  return plan.plan;
+}
 
 export async function executeSqlitePlan(
   tx: SqlClient,
@@ -69,11 +84,17 @@ export async function installEmptySqliteSchemas(
     Object.keys(schema._declared.tables)
   );
   if (new Set(names).size !== names.length) return false;
+  const existing = await readSqliteTableNames(client);
+  if (existing.size > 0) return false;
+  const plans: SealedPlan[] = [];
+  for (const schema of schemas) {
+    plans.push(planSealedForEmpty(schema));
+  }
   return client.transaction(async (tx) => {
     const catalog = await readSqliteCatalog(tx);
     if (catalog.allTableNames.size > 0) return false;
-    for (const schema of schemas) {
-      await reconcileFromCatalog(tx, schema, catalog);
+    for (const plan of plans) {
+      await executeSqlitePlan(tx, plan);
     }
     return true;
   });

@@ -113,32 +113,30 @@ function DrillControls(props: ActiveProps): JSX.Element {
     if (line) props.open({ line, practice: true });
   };
   return (
-    <Section purpose="actions">
-      <Section purpose="tools">
-        <Show
-          when={s.done()}
-          fallback={
-            <Action
-              label={t`Hint`}
-              disabled={s.waiting() || !!s.arrow()}
-              run={s.reveal}
-            />
-          }
-        >
-          <Action label={t`Next tactic`} run={next} />
-        </Show>
-        <Action
-          purpose="alternative"
-          label={t`Analyze`}
-          run={() => {
-            const path = s.path();
-            if (path.actions.length)
-              props.book.save({ ...path, result: 'branch' });
-            props.open(analysis(path.position, path.actions));
-          }}
-        />
-      </Section>
-    </Section>
+    <>
+      <Show
+        when={s.done()}
+        fallback={
+          <Action
+            label={t`Hint`}
+            disabled={s.waiting() || !!s.arrow()}
+            run={s.reveal}
+          />
+        }
+      >
+        <Action label={t`Next tactic`} run={next} />
+      </Show>
+      <Action
+        purpose="alternative"
+        label={t`Analyze`}
+        run={() => {
+          const path = s.path();
+          if (path.actions.length)
+            props.book.save({ ...path, result: 'branch' });
+          props.open(analysis(path.position, path.actions));
+        }}
+      />
+    </>
   );
 }
 
@@ -156,24 +154,22 @@ function BranchControls(props: ActiveProps): JSX.Element {
     props.open({ line, practice: true });
   };
   return (
-    <Section purpose="actions">
-      <Section purpose="tools">
+    <>
+      <Action
+        scope="item"
+        label={t`Practice line`}
+        disabled={!s.moves().length}
+        run={() => train(false)}
+      />
+      <Show when={s.moves().length >= 2}>
         <Action
           scope="item"
-          label={t`Practice line`}
-          disabled={!s.moves().length}
-          run={() => train(false)}
+          purpose="alternative"
+          label={t`Practice replies`}
+          run={() => train(true)}
         />
-        <Show when={s.moves().length >= 2}>
-          <Action
-            scope="item"
-            purpose="alternative"
-            label={t`Practice replies`}
-            run={() => train(true)}
-          />
-        </Show>
-      </Section>
-    </Section>
+      </Show>
+    </>
   );
 }
 function BranchHistory(props: { state: StudyState }): JSX.Element {

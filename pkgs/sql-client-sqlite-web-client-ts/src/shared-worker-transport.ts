@@ -456,40 +456,7 @@ export function createSharedWorkerTransport(args: {
   return new SharedWorkerTransport(args);
 }
 
-export function canUseSharedWorker(scope?: {
-  readonly SharedWorker?: unknown;
-  readonly location?: { readonly protocol?: string };
-}): boolean {
-  const hasSharedWorker =
-    scope !== undefined
-      ? typeof scope.SharedWorker !== 'undefined'
-      : typeof SharedWorker !== 'undefined';
-  if (!hasSharedWorker) return false;
-  const protocol =
-    scope !== undefined
-      ? scope.location?.protocol
-      : typeof location !== 'undefined'
-        ? location.protocol
-        : undefined;
-  return (
-    protocol === undefined || protocol === 'http:' || protocol === 'https:'
-  );
-}
-
-export function warmSharedWorkerHost(
-  workerUrl: string,
-  protocolVersion: number = SQL_DB_HOST_PROTOCOL_VERSION
-): void {
-  if (!canUseSharedWorker()) return;
-  try {
-    new SharedWorker(workerUrl, {
-      name: sqlDbHostSharedWorkerName(protocolVersion),
-      type: 'module',
-    }).port.close();
-  } catch (error: unknown) {
-    console.warn(
-      '[warmSharedWorkerHost] SharedWorker warm-up failed; the first connect will start it',
-      error
-    );
-  }
-}
+export {
+  canUseSharedWorker,
+  warmSharedWorkerHost,
+} from './warm-web-sql-client';

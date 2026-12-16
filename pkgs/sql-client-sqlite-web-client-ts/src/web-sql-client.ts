@@ -11,13 +11,8 @@ import type {
   TransportOwnerRuntimeFactory,
 } from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
 import { createOwnerRuntime } from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
-import { DEFAULT_DB_HOST_SHARED_WORKER_URL } from '@pkgs/sql-client-sqlite-web-client-ts/recover-in-process';
 import type { WebSqlTransport } from '@pkgs/sql-client-sqlite-web-client-ts/shared-worker-transport';
-import {
-  canUseSharedWorker,
-  createSharedWorkerTransport,
-  warmSharedWorkerHost,
-} from '@pkgs/sql-client-sqlite-web-client-ts/shared-worker-transport';
+import { createSharedWorkerTransport } from '@pkgs/sql-client-sqlite-web-client-ts/shared-worker-transport';
 import type { DbChangedNotify } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
 import {
   createRpcIdFactory,
@@ -32,7 +27,12 @@ import {
   yieldWhileHidden,
 } from './connection-gate';
 import { createLeaderTransport } from './db-host-leader';
-import { warmSqliteWorker } from './spawn-sqlite-worker';
+import {
+  canUseSharedWorker,
+  DEFAULT_DB_HOST_SHARED_WORKER_URL,
+} from './warm-web-sql-client';
+
+export { warmWebSqlClient } from './warm-web-sql-client';
 
 export type WebSqlClientOptions = {
   readonly timers: Timers;
@@ -55,11 +55,6 @@ export type WebSqlClient = SqlClient & {
   importBytes: (bytes: Uint8Array) => Promise<void>;
   onChanged: (listener: (notify: DbChangedNotify) => void) => () => void;
 };
-
-export function warmWebSqlClient(): void {
-  warmSharedWorkerHost(DEFAULT_DB_HOST_SHARED_WORKER_URL);
-  warmSqliteWorker();
-}
 
 const newTabId = createRpcIdFactory('tab');
 

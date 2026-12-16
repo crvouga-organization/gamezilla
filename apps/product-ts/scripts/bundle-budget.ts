@@ -43,6 +43,7 @@ const VITE_PRELOAD_CALL =
 const APPLICATION_CHUNK = /^assets\/main-[^/]+\.js$/;
 const STARTUP_BOOT_CHUNKS: readonly RegExp[] = [
   APPLICATION_CHUNK,
+  /^assets\/full-browser-runtime-[^/]+\.js$/,
   /^assets\/app-subs(?!-mutations-)(?:-boot)?-[^/]+\.js$/,
   /^assets\/create-local-sync-engine-[^/]+\.js$/,
 ];

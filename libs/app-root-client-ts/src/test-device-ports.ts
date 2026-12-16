@@ -1,4 +1,5 @@
 // @io-wall-ok build dynamic
+import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import {
   controllableWebMotionPreference,
   wallWebMotionPreference,
@@ -14,7 +15,6 @@ import {
 } from '@pkgs/device-shared-ts/haptics';
 import type { MutableMotionPreferencePort } from '@pkgs/device-shared-ts/motion-preference';
 import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import { readPersistedSoundsOn } from '@pkgs/sounds-client-ts/solid';
 import type {
   AudioPlaybackPort,
   AudioPlayerStatus,
@@ -22,6 +22,10 @@ import type {
 import { recordAudioPlayback } from '@pkgs/sounds-shared-ts/recording-audio-playback-port';
 
 export const TEST_DEVICE_PORTS_GLOBAL = '__testDevicePorts';
+
+const SOUNDS_SOLID = deferredModule(
+  () => import('@pkgs/sounds-client-ts/solid')
+);
 
 export type TestDevicePorts = {
   readonly clipboardWrites: () => readonly string[];
@@ -53,7 +57,8 @@ export function webDevicePorts(
   const hook: TestDevicePorts = {
     clipboardWrites: () => [...copied.writes],
     hapticCalls: () => [...recordedHaptics.calls],
-    soundsOn: () => readPersistedSoundsOn(kv),
+    soundsOn: () =>
+      SOUNDS_SOLID.load().then((m) => m.readPersistedSoundsOn(kv)),
     playedAudioSources: recording.playedSources,
     audioState: () =>
       recording.players().map((player) => ({

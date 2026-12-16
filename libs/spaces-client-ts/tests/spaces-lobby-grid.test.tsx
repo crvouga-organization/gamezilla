@@ -1,5 +1,8 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
-import { SpacesLobbyView } from '@libs/spaces-client-ts/spaces-lobby-view';
+import {
+  preloadSpacesList,
+  SpacesLobbyView,
+} from '@libs/spaces-client-ts/spaces-lobby-view';
 import {
   FRIEND_SPACE,
   HOSTED_SPACE,
@@ -16,7 +19,7 @@ import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
 beforeAll(async () => {
-  await preloadSpaceCards();
+  await Promise.all([preloadSpaceCards(), preloadSpacesList()]);
 });
 
 afterEach(cleanup);

@@ -1,5 +1,6 @@
 // @io-wall-ok network build storage
 
+import { hasAnyPriorLocalDatabase } from '@libs/app-root-client-ts/local-db-boot-marker';
 import {
   showBrowserStartupFailure,
   startBrowserApplication,
@@ -70,7 +71,7 @@ function replayClickAfterReveal(
 export function bootProductApp(
   getPendingClick: () => FreshLandingClick | null = () => null
 ): void {
-  warmLocalDatabase();
+  if (hasAnyPriorLocalDatabase()) warmLocalDatabase();
   replayClickAfterReveal(getPendingClick);
 
   const offline = wallOfflineNetworkController();

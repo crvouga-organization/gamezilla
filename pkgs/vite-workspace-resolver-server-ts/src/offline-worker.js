@@ -1,7 +1,23 @@
-// @io-wall-ok network storage
+// @io-wall-ok network storage platform
 const prefix = 'offline-play-';
 const name = prefix + release.version;
 const paths = new Set(release.paths);
+
+function isCorePath(path) {
+  return (
+    path === release.entry ||
+    path.startsWith('/sql-workers/') ||
+    /\/assets\/(startup|opening|index|fonts)-/.test(path) ||
+    path.endsWith('.css')
+  );
+}
+
+function assetRequest(path) {
+  return new Request(path, {
+    credentials: 'omit',
+    cache: path.startsWith('/assets/') ? 'default' : 'reload',
+  });
+}
 
 async function prepare() {
   const page = await fetch('/', { cache: 'no-store', credentials: 'omit' });
@@ -9,21 +25,22 @@ async function prepare() {
     throw new Error('Release changed during download');
   }
   const cache = await caches.open(name);
+  const corePaths = [];
+  const deferredPaths = [];
+  for (const path of release.paths) {
+    if (isCorePath(path)) corePaths.push(path);
+    else deferredPaths.push(path);
+  }
   try {
-    await cache.addAll(
-      release.paths.map(
-        (path) =>
-          new Request(path, {
-            credentials: 'omit',
-            cache: path.startsWith('/assets/') ? 'default' : 'reload',
-          })
-      )
-    );
+    await cache.addAll(corePaths.map(assetRequest));
     await cache.put('/', page);
   } catch (error) {
     await caches.delete(name);
     throw error;
   }
+  await Promise.allSettled(
+    deferredPaths.map((path) => cache.addAll([assetRequest(path)]))
+  );
 }
 
 self.addEventListener('install', (event) => event.waitUntil(prepare()));
@@ -48,6 +65,28 @@ async function cached(path) {
   return response;
 }
 
+function isDocumentNavigate(request, path) {
+  return (
+    request.mode === 'navigate' &&
+    request.destination === 'document' &&
+    !/^\/(api|sso-callback|assets|sql-workers|\.well-known)(\/|$)/.test(path) &&
+    !path.includes('.')
+  );
+}
+
+function navigateResponse(request) {
+  const isOnline =
+    typeof navigator !== 'undefined' && navigator.onLine !== false;
+  if (!isOnline) {
+    return cached('/').catch(() => fetch(request));
+  }
+  return fetch(request)
+    .then((response) =>
+      response.ok ? response : cached('/').catch(() => response)
+    )
+    .catch(() => cached('/'));
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -58,13 +97,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(cached(path).catch(() => fetch(request)));
     return;
   }
-  if (
-    request.mode === 'navigate' &&
-    request.destination === 'document' &&
-    !/^\/(api|sso-callback|assets|sql-workers|\.well-known)(\/|$)/.test(path) &&
-    !path.includes('.')
-  ) {
-    event.respondWith(cached('/').catch(() => fetch(request)));
+  if (isDocumentNavigate(request, path)) {
+    event.respondWith(navigateResponse(request));
   }
 });
 

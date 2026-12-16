@@ -1,11 +1,18 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Badge } from '@pkgs/ui-root-client-ts/badge';
+import { H1, H2, H3 } from '@pkgs/ui-root-client-ts/heading';
 import { NameText } from '@pkgs/ui-root-client-ts/name-text';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { P, Text, type TextProps } from '@pkgs/ui-root-client-ts/text';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Match, Show, Switch } from 'solid-js';
-import { Heading } from './semantic-content';
-import { Status } from './semantic-status';
+import {
+  type Audience,
+  headingPolicy,
+  type PortraitPurpose,
+  peoplePolicy,
+  portraitPolicy,
+} from './content-policy';
 
 const identities = {
   mention: { variant: 'body' },
@@ -28,6 +35,31 @@ type IdentityProps = {
   testId?: string | undefined;
 };
 
+const profileLevels = { 1: H1, 2: H2, 3: H3 };
+
+function ProfileIdentityHeading(props: {
+  readonly name: string;
+  readonly testId?: string | undefined;
+}): JSX.Element {
+  const plan = () => headingPolicy('identity', props.name.length);
+  return (
+    <Show when={profileLevels[plan().level]} keyed>
+      {(Host) => (
+        <Host
+          size={plan().size}
+          lines={plan().lines}
+          numeral={plan().numeral}
+          align={plan().align}
+          tone={plan().tone}
+          testId={props.testId}
+        >
+          <NameText name={props.name} />
+        </Host>
+      )}
+    </Show>
+  );
+}
+
 /** An account name, including its automation disclosure wherever the account appears. */
 export function Identity(props: IdentityProps): JSX.Element {
   const plan = (): Pick<TextProps, 'variant' | 'lines'> =>
@@ -35,10 +67,11 @@ export function Identity(props: IdentityProps): JSX.Element {
   const automation = () => (
     <Show when={props.automationId}>
       {(id) => (
-        <Status
-          subject="participant"
+        <Badge
           label={<Trans>Bot</Trans>}
-          meaning="neutral"
+          intent="neutral"
+          size="sm"
+          tone="subtle"
           dataSet={{ testid: 'account-automation-' + id() }}
         />
       )}
@@ -57,7 +90,7 @@ export function Identity(props: IdentityProps): JSX.Element {
     >
       <Match when={props.purpose === 'profile'}>
         <StackHorizontal wrap align="center" gap="xs">
-          <Heading purpose="identity" name={props.name} testId={props.testId} />
+          <ProfileIdentityHeading name={props.name} testId={props.testId} />
           {automation()}
         </StackHorizontal>
       </Match>
@@ -81,13 +114,7 @@ export function Identity(props: IdentityProps): JSX.Element {
 
 import { Avatar, avatarInitials } from '@pkgs/ui-root-client-ts/avatar';
 import { AvatarGroup } from '@pkgs/ui-root-client-ts/avatar-group';
-import { ShuffleIcon } from '@pkgs/ui-root-client-ts/icons';
-import {
-  type Audience,
-  type PortraitPurpose,
-  peoplePolicy,
-  portraitPolicy,
-} from './content-policy';
+import { ShuffleIcon } from '@pkgs/ui-root-client-ts/icons-opening';
 
 export type { PortraitPurpose };
 
@@ -178,13 +205,30 @@ export function People<T>(props: {
   );
 }
 
-export {
-  type CompanionQuery,
-  CompanionVoiceProvider,
-  useCompanionBusy,
-} from '@pkgs/ui-root-client-ts/companion-voice';
-
 import { MonogramTile } from '@pkgs/ui-root-client-ts/monogram-tile';
+import { OverflowMenuTrigger } from '@pkgs/ui-root-client-ts/overflow-menu-trigger';
+
+export function AccountMenuTrigger(props: {
+  readonly label: string;
+  readonly testId?: string | undefined;
+  readonly onOpen: () => void;
+  readonly onPreload?: (() => void) | undefined;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <OverflowMenuTrigger
+      aria-label={props.label}
+      onClick={props.onOpen}
+      onPreload={props.onPreload}
+      dataSet={
+        props.testId === undefined ? undefined : { testid: props.testId }
+      }
+    >
+      {props.children}
+    </OverflowMenuTrigger>
+  );
+}
+
 export function Emblem(
   props:
     | {

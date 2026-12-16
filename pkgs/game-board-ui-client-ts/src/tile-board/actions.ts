@@ -5,8 +5,10 @@ import type { TileBoardProps } from './index';
 const directions = ['up', 'down', 'left', 'right'] as const;
 type BoardOptions = Pick<
   TileBoardProps,
-  'tiles' | 'onDirection' | 'onTile' | 'disabled'
->;
+  'onDirection' | 'onTile' | 'disabled'
+> & {
+  readTiles: () => TileBoardProps['tiles'];
+};
 
 function boardState(board: BoardOptions) {
   return {
@@ -17,7 +19,7 @@ function boardState(board: BoardOptions) {
 const board = definePrimitive({
   name: 'tile-board',
   options: {
-    tiles: 'value',
+    readTiles: 'callback',
     onDirection: 'callback',
     onTile: 'callback',
     disabled: 'boolean',
@@ -32,7 +34,7 @@ const board = definePrimitive({
           ? directions.map((value) => ({ value, label: value }))
           : []),
         ...(options.onTile
-          ? options.tiles.map((tile, index) => ({
+          ? options.readTiles().map((tile, index) => ({
               value: String(index),
               label: tile.label,
             }))
@@ -47,9 +49,9 @@ const board = definePrimitive({
         options.onDirection(direction);
         return;
       }
-      const index = options.tiles.findIndex(
-        (tile, i) => tile.label === choice || String(i) === choice
-      );
+      const index = options
+        .readTiles()
+        .findIndex((tile, i) => tile.label === choice || String(i) === choice);
       if (index < 0 || !options.onTile)
         throw new Error(
           'Choose a direction or tile from the board’s current choices.'
@@ -61,9 +63,12 @@ const board = definePrimitive({
   slots: (slot) => ({ root: slot({}) }),
 });
 
-export function useTileBoardActions(props: BoardOptions) {
+export function useTileBoardActions(
+  props: Pick<TileBoardProps, 'tiles' | 'onDirection' | 'onTile' | 'disabled'>
+) {
+  const readTiles = () => props.tiles;
   return usePrimitive(board, () => ({
-    tiles: props.tiles,
+    readTiles,
     disabled: props.disabled,
     onTile: props.onTile,
     onDirection: props.onDirection,

@@ -17,7 +17,7 @@ import { PracticeSession } from '@pkgs/ui-evidence-client-ts/testing/game';
 import {
   type CompanionQuery,
   CompanionVoiceProvider,
-} from '@pkgs/ui-semantic-client-ts/semantic-identity';
+} from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { createEffect, createSignal, flush } from 'solid-js';

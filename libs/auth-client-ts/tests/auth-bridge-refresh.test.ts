@@ -191,9 +191,11 @@ test('AuthBridgeRefresh unavailable connection: a lapsed saved session is droppe
     () => SERVER_ID
   );
   deps.waitUntilAvailable = () =>
-    new Promise<void>((resolve) => {
-      reconnect.resume = resolve;
-    });
+    available
+      ? Promise.resolve()
+      : new Promise<void>((resolve) => {
+          reconnect.resume = resolve;
+        });
 
   const boot = new AuthBridgeRefresh(deps).runRefresh({
     token: 'lapsed-session',
@@ -331,9 +333,11 @@ test('AuthBridgeRefresh new sign-in: a lost connection holds the sign-in until i
     return jsonResponse(200, { accountId: SERVER_ID });
   });
   deps.waitUntilAvailable = () =>
-    new Promise<void>((resolve) => {
-      reconnect.resume = resolve;
-    });
+    online
+      ? Promise.resolve()
+      : new Promise<void>((resolve) => {
+          reconnect.resume = resolve;
+        });
 
   const done = new AuthBridgeRefresh(deps).runRefresh({
     token: 'new-sign-in',
@@ -420,7 +424,13 @@ test('AuthBridgeRefresh waits for origin availability: network failure retries a
       throw new Error(`unexpected fetch: ${url}`);
     }
     attempts += 1;
-    if (!available) throw new HttpNetworkError('down');
+    if (attempts === 1) {
+      available = false;
+      gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      throw new HttpNetworkError('down');
+    }
     return jsonResponse(200, {
       userId: LOCAL_ID,
       accountId: LOCAL_ID,
@@ -433,6 +443,15 @@ test('AuthBridgeRefresh waits for origin availability: network failure retries a
   };
 
   const done = new AuthBridgeRefresh(deps).bindLocalAccountThenEnsure();
+  for (let i = 0; i < 20; i += 1) {
+    await Promise.resolve();
+  }
+  expect(attempts).toBe(0);
+
+  available = true;
+  const releaseInitial = release;
+  gate = Promise.resolve();
+  releaseInitial();
   for (let i = 0; i < 20 && attempts === 0; i += 1) {
     await Promise.resolve();
   }
@@ -440,9 +459,9 @@ test('AuthBridgeRefresh waits for origin availability: network failure retries a
   expect(attempts).toBe(1);
 
   available = true;
-  const previousRelease = release;
+  const releaseRetry = release;
   gate = Promise.resolve();
-  previousRelease();
+  releaseRetry();
   await done;
   expect(attempts).toBe(2);
 });

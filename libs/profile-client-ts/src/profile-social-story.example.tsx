@@ -143,11 +143,14 @@ export function storyProfileFriends(mutual: boolean): UserFriendEntry[] {
 export type StoryFeed = {
   readonly loading?: boolean;
   readonly restricted?: boolean;
+  readonly notDownloaded?: 'offline' | 'failed' | undefined;
   readonly items?: readonly ActivityFeedItem[];
 };
 
 export type StoryFriendsTab = {
   readonly reading?: boolean;
+  readonly restricted?: boolean;
+  readonly notDownloaded?: 'offline' | 'failed' | undefined;
   readonly data?: UserFriendsListResult | null;
 };
 
@@ -158,6 +161,8 @@ export function StorySocialTabs(props: {
   readonly profileView: UserProfileViewResult | null;
   readonly feed?: StoryFeed | undefined;
   readonly friends?: StoryFriendsTab | undefined;
+  readonly onRetry?: (() => void) | undefined;
+  readonly onFindFriends?: (() => void) | undefined;
   readonly friendsPlaying?: JSX.Element | undefined;
   readonly recommendedFriends?: JSX.Element | undefined;
   readonly matchActivity?: JSX.Element | undefined;
@@ -177,6 +182,8 @@ export function StorySocialTabs(props: {
           isOwnProfile={props.isOwnProfile}
           loading={props.feed?.loading ?? false}
           restricted={props.feed?.restricted ?? false}
+          notDownloaded={props.feed?.notDownloaded}
+          onRetry={props.onRetry}
           items={props.feed?.items ?? storyActivity()}
           art={STORY_ACTIVITY_ART}
         />
@@ -184,6 +191,10 @@ export function StorySocialTabs(props: {
       friends={
         <FriendsTabView
           reading={props.friends?.reading ?? false}
+          restricted={props.friends?.restricted}
+          notDownloaded={props.friends?.notDownloaded}
+          onRetry={props.onRetry}
+          onFindFriends={props.onFindFriends}
           data={
             props.friends?.data === undefined
               ? {

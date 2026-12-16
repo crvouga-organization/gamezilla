@@ -1,7 +1,7 @@
 import {
   type UserWritten,
   writtenText,
-} from '@libs/moderation-shared-ts/user-written';
+} from '@libs/moderation-shared-ts/stored-text';
 import { profileRowByIdSql } from '@libs/profile-shared-ts/profile-row-sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { type Accessor, createMemo } from 'solid-js';

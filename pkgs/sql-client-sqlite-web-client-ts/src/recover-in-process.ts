@@ -15,8 +15,9 @@ import type { SqlOwner } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-owner';
 import { isSqlOwnerWipeWorthyError } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-owner';
 import { OPFS_SAH_POOL_ROOT } from './opfs-sah-pool-backend';
 
-export const DEFAULT_DB_HOST_SHARED_WORKER_URL =
-  '/sql-workers/db-host-shared-worker.js';
+import { DEFAULT_DB_HOST_SHARED_WORKER_URL } from './warm-web-sql-client';
+
+export { DEFAULT_DB_HOST_SHARED_WORKER_URL };
 
 const FORCE_RELEASE_WAIT_MS = 5_000;
 

@@ -148,7 +148,7 @@
   [role="toolbar"]
   button[data-refused="true"]:not([aria-pressed="true"]) {
   opacity: 1;
-  background: var(--ui-color-game-hearts-muted);
+  background: var(--ui-color-review-first-seat);
 }
 [data-hearts-table]
   [role="toolbar"]:has(> [data-refused="true"])
@@ -284,10 +284,12 @@
   [data-hearts-table] > :nth-child(2) {
     row-gap: var(--ui-space-1);
     --guide-h: 1.25rem;
+    --hand-card: min(52px, (100cqw - 8 * var(--ui-space-1)) / 7);
+    min-height: calc(var(--hand-h) + 2.75rem + var(--ui-space-1));
   }
   [data-hearts-table] [data-table-felt][role="group"] {
     --card-w: 36px;
-    min-height: 16rem;
+    min-height: 14rem;
     padding-block: var(--ui-space-1);
     row-gap: var(--ui-space-1);
   }
@@ -301,58 +303,6 @@
     & > button {
       flex: 1;
     }
-  }
-}
-@container arena-room (max-width: 37.5rem) and (min-height: 25rem) and (
-  max-height: 30rem
-) {
-  [data-game-fixed="true"] [data-hearts-table] > :nth-child(2) {
-    --action-height: 4.5rem;
-    min-height: calc(
-      var(--guide-h) +
-      var(--hand-h) +
-      var(--action-height) +
-      2 *
-      var(--ui-space-2)
-    );
-  }
-  [data-hearts-table] div:has(> p[aria-live] + button) > button {
-    min-height: var(--action-height);
-  }
-  [data-game-fixed="true"] [data-hearts-table] [data-table-felt][role="group"] {
-    min-height: 21rem;
-    grid-template-columns: minmax(0, 1fr) calc(
-        3 *
-        var(--card-w) +
-        2 *
-        var(--ui-space-1) +
-        1rem
-      ) minmax(0, 1fr);
-  }
-  [data-game-fixed="true"]
-    [data-hearts-table]
-    section[data-position]:is([data-position="top"], [data-position="bottom"]) {
-    min-block-size: calc(4 * var(--ui-leading-sm) + var(--ui-space-3));
-    & > :first-child {
-      align-self: flex-start;
-    }
-  }
-  [data-game-fixed="true"]
-    [data-hearts-table]
-    section[data-position]:is([data-position="left"], [data-position="right"]) {
-    align-self: stretch;
-    justify-content: flex-start;
-    & > :first-child {
-      min-block-size: calc(3 * var(--ui-leading-sm));
-    }
-  }
-  [data-game-fixed="true"]
-    [data-hearts-table]
-    section[data-position]
-    [data-component="GameTableSeat"]
-    > * {
-    align-items: flex-start;
-    justify-content: flex-start;
   }
 }
 @media (max-width: 599.98px) and (max-height: 700px) {

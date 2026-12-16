@@ -190,6 +190,64 @@ function createSearchResults(
   return { local, results };
 }
 
+export type UserSearchStateInputs = {
+  readonly query: Accessor<string>;
+  readonly debouncedQuery: Accessor<string>;
+  readonly canSearch: Accessor<boolean>;
+  readonly localLoading: Accessor<boolean>;
+  readonly results: Accessor<readonly UserSearchResult[]>;
+  readonly awaitingSync: Accessor<boolean>;
+  readonly rateLimited: Accessor<boolean>;
+  readonly online: Accessor<boolean>;
+  readonly lastError: Accessor<string | null>;
+  readonly onRetry: () => void;
+};
+
+export function createUserSearchState(input: UserSearchStateInputs) {
+  const failed = createMemo(() => {
+    const error = input.lastError();
+    return (
+      input.canSearch() &&
+      input.awaitingSync() &&
+      error !== null &&
+      error.length > 0
+    );
+  });
+
+  return {
+    get results() {
+      return input.results();
+    },
+    get searching() {
+      const trimmed = input.query().trim();
+      if (!input.canSearch() || trimmed.length === 0) return false;
+      if (trimmed !== input.debouncedQuery()) return true;
+      if (input.localLoading()) return true;
+      return (
+        input.awaitingSync() &&
+        input.online() &&
+        !input.rateLimited() &&
+        !failed()
+      );
+    },
+    get rateLimited() {
+      return input.rateLimited();
+    },
+    get needsConnection() {
+      return input.canSearch() && input.awaitingSync() && !input.online();
+    },
+    get failed() {
+      return failed();
+    },
+    get canSearch() {
+      return input.canSearch();
+    },
+    retry() {
+      input.onRetry();
+    },
+  };
+}
+
 export function useDebouncedUserSearchEffect(
   query: Accessor<string>,
   onCompleted?: (query: string) => void
@@ -222,35 +280,20 @@ export function useDebouncedUserSearchEffect(
     moderation
   );
 
-  const online = createMemo(() => engine.status().online);
-
-  return {
-    get results() {
-      return results();
+  return createUserSearchState({
+    query,
+    debouncedQuery,
+    canSearch,
+    localLoading: local.isLoading,
+    results,
+    awaitingSync,
+    rateLimited,
+    online: () => engine.status().online,
+    lastError: () => engine.status().lastError,
+    onRetry: () => {
+      void engine.refreshQueries();
     },
-    get searching() {
-      const trimmed = query().trim();
-      if (!canSearch() || trimmed.length === 0) return false;
-      if (trimmed !== debouncedQuery()) return true;
-      if (local.isLoading()) return true;
-      return awaitingSync() && online() && !rateLimited();
-    },
-    get rateLimited() {
-      return rateLimited();
-    },
-    get needsConnection() {
-      return canSearch() && awaitingSync() && !online();
-    },
-    get failed() {
-      const error = engine.status().lastError;
-      return (
-        canSearch() && awaitingSync() && error !== null && error.length > 0
-      );
-    },
-    get canSearch() {
-      return canSearch();
-    },
-  };
+  });
 }
 
 export function useUserSearchDenial(): Accessor<DenialView> {

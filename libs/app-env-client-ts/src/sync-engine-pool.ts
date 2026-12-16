@@ -34,7 +34,6 @@ export function createAppSyncEnginePool(options: {
   const loadMutations = once(() =>
     traceBrowserStartup('client.boot.registry', options.loadMutations)
   );
-  LOCAL_ENGINE.load().catch(() => undefined);
   return {
     getOrCreate: async (args) => {
       return traceBrowserStartup('client.boot.pool', () =>

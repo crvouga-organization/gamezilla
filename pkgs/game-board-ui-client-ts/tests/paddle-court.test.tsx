@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
+import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
 import { PaddleCourt } from '@pkgs/game-board-ui-client-ts/paddle-court';
 import { cleanup, fireEvent, render } from '@solidjs/testing-library';
 
@@ -183,6 +184,11 @@ test('one read on contact, fresh coordinates after resize, one stop on capture l
   fireEvent.pointerDown(view.element, contact);
   expect(reads).toBe(1);
   height = 200;
+  const win = view.element.ownerDocument.defaultView;
+  if (win !== null) {
+    const ResizeEvent = eventConstructor(win);
+    win.dispatchEvent(new ResizeEvent('resize'));
+  }
   fireEvent.pointerMove(view.element, { ...contact, clientX: 540 });
   expect(view.targets).toEqual([
     ['first', 0.25],

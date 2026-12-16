@@ -8,6 +8,7 @@ import type {
 } from '@libs/profile-shared-ts/social-result-queries';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { queryRegion } from '@pkgs/sync-engine-client-ts/query-region';
+import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { Entries } from '@pkgs/ui-records-client-ts/listing';
 import { Summary } from '@pkgs/ui-records-client-ts/summary';
 import {
@@ -20,8 +21,11 @@ import {
   type Topic,
   Topics,
 } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import {
+  Empty,
+  Failure,
+  Loading,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch, untrack } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';
@@ -51,11 +55,6 @@ function FriendRow(props: { readonly friend: UserFriendEntry }): JSX.Element {
           name={name()}
           purpose="candidate"
         />
-      }
-      control={
-        <Show when={props.friend.isMutual}>
-          <Status subject="participant" label={t`Mutual`} meaning="info" />
-        </Show>
       }
       run={() => router.push(`/profile/user/${props.friend.userId}`)}
     />
@@ -91,9 +90,44 @@ export type FriendsTabViewProps = {
   /** The friends list once read, or null while unknown. */
   readonly data: UserFriendsListResult | null;
   readonly isOwnProfile: boolean;
+  readonly restricted?: boolean | undefined;
+  readonly notDownloaded?: 'offline' | 'failed' | undefined;
+  readonly onRetry?: (() => void) | undefined;
+  readonly onFindFriends?: (() => void) | undefined;
   readonly friendsPlaying?: JSX.Element | undefined;
   readonly recommendedFriends?: JSX.Element | undefined;
 };
+
+function FriendsUnavailable(props: {
+  readonly cause: 'offline' | 'failed';
+  readonly onRetry?: (() => void) | undefined;
+}): JSX.Element {
+  return (
+    <Failure
+      scope="section"
+      cause={props.cause === 'offline' ? 'offline' : 'failure'}
+      title={
+        props.cause === 'offline' ? (
+          <Trans>Friends list is offline</Trans>
+        ) : (
+          <Trans>Friends list could not be loaded</Trans>
+        )
+      }
+      body={
+        props.cause === 'offline' ? (
+          <Trans>Connect to the internet to load friends.</Trans>
+        ) : (
+          <Trans>Check your connection and try again.</Trans>
+        )
+      }
+      retry={{
+        label: <Trans>Try again</Trans>,
+        onClick: () => props.onRetry?.(),
+      }}
+      dataSet={{ testid: 'profile-friends-unavailable' }}
+    />
+  );
+}
 
 /**
  * The profile's Friends tab, presentational: the rooms friends are playing
@@ -101,6 +135,7 @@ export type FriendsTabViewProps = {
  * on the person's own profile the friend suggestions under it.
  */
 export function FriendsTabView(props: FriendsTabViewProps): JSX.Element {
+  const { t } = useLingui();
   return (
     <Section purpose="chapter">
       {props.friendsPlaying}
@@ -108,13 +143,20 @@ export function FriendsTabView(props: FriendsTabViewProps): JSX.Element {
         <Match when={props.reading}>
           <Loading scope="section" />
         </Match>
-        <Match when={props.data?.restricted === true}>
+        <Match
+          when={props.restricted === true || props.data?.restricted === true}
+        >
           <Empty
             scope="section"
             subject="locked"
             title={<Trans>Friends list is private</Trans>}
             body={<Trans>This person keeps their friends list private.</Trans>}
           />
+        </Match>
+        <Match when={props.notDownloaded}>
+          {(cause) => (
+            <FriendsUnavailable cause={cause()} onRetry={props.onRetry} />
+          )}
         </Match>
         <Match when={(props.data?.friends.length ?? 0) === 0}>
           <Empty
@@ -127,6 +169,14 @@ export function FriendsTabView(props: FriendsTabViewProps): JSX.Element {
               ) : (
                 <Trans>No visible friends to show.</Trans>
               )
+            }
+            action={
+              props.isOwnProfile
+                ? {
+                    label: t`Find friends`,
+                    onClick: () => props.onFindFriends?.(),
+                  }
+                : undefined
             }
           />
         </Match>
@@ -142,20 +192,49 @@ export function FriendsTabView(props: FriendsTabViewProps): JSX.Element {
 function FriendsTabContent(props: {
   readonly userId: string;
   readonly isOwnProfile: boolean;
+  readonly onRetry?: (() => void) | undefined;
+  readonly onFindFriends?: (() => void) | undefined;
   readonly friendsPlaying?: JSX.Element | undefined;
   readonly recommendedFriends?: JSX.Element | undefined;
 }): JSX.Element {
+  const engine = useSyncEngine();
+  const router = useRouter();
   const friendsQuery = useUserFriendsList(() => props.userId);
   const region = createMemo(() => queryRegion(friendsQuery(), (val) => val));
+  const reading = () => {
+    const r = region();
+    return (
+      r.kind === 'reading' ||
+      (r.kind === 'not_downloaded' && r.sync === 'downloading')
+    );
+  };
+  const restricted = () => {
+    const r = region();
+    return r.kind === 'denied' || (r.kind === 'ready' && r.values.restricted);
+  };
+  const notDownloaded = (): 'offline' | 'failed' | undefined => {
+    const r = region();
+    return r.kind === 'not_downloaded' && r.sync !== 'downloading'
+      ? r.sync
+      : undefined;
+  };
   const data = () => {
     const r = region();
     return r.kind === 'ready' ? r.values : null;
   };
   return (
     <FriendsTabView
-      reading={region().kind === 'reading'}
+      reading={reading()}
+      restricted={restricted()}
+      notDownloaded={notDownloaded()}
       data={data()}
       isOwnProfile={props.isOwnProfile}
+      onRetry={() =>
+        props.onRetry ? props.onRetry() : void engine.refreshQueries()
+      }
+      onFindFriends={() =>
+        props.onFindFriends ? props.onFindFriends() : router.push('/search')
+      }
       friendsPlaying={props.friendsPlaying}
       recommendedFriends={props.recommendedFriends}
     />
@@ -251,12 +330,31 @@ function ActivityTabContent(props: {
   readonly activityFeed?: ActivityFeed | undefined;
   readonly userId: string;
   readonly isOwnProfile: boolean;
+  readonly onRetry?: (() => void) | undefined;
 }): JSX.Element {
+  const engine = useSyncEngine();
   const feed =
     untrack(() => props.activityFeed) ??
     useUserActivityFeed(() => props.userId);
   const slots = useProfileScreenSlots();
   const feedRegion = createMemo(() => queryRegion(feed(), (val) => val));
+  const loading = () => {
+    const r = feedRegion();
+    return (
+      r.kind === 'reading' ||
+      (r.kind === 'not_downloaded' && r.sync === 'downloading')
+    );
+  };
+  const restricted = () => {
+    const r = feedRegion();
+    return r.kind === 'denied' || (r.kind === 'ready' && r.values.restricted);
+  };
+  const notDownloaded = (): 'offline' | 'failed' | undefined => {
+    const r = feedRegion();
+    return r.kind === 'not_downloaded' && r.sync !== 'downloading'
+      ? r.sync
+      : undefined;
+  };
   const feedData = () => {
     const r = feedRegion();
     return r.kind === 'ready' ? r.values : null;
@@ -264,8 +362,12 @@ function ActivityTabContent(props: {
   return (
     <SocialActivityFeedView
       isOwnProfile={props.isOwnProfile}
-      loading={feedRegion().kind === 'reading'}
-      restricted={feedData()?.restricted === true}
+      loading={loading()}
+      restricted={restricted()}
+      notDownloaded={notDownloaded()}
+      onRetry={() =>
+        props.onRetry ? props.onRetry() : void engine.refreshQueries()
+      }
       items={feedData()?.items ?? []}
       art={{
         game: slots.gameArt,
@@ -370,6 +472,8 @@ export function SocialProfileTabs(props: {
   readonly activeTab: ProfileTabKey;
   readonly onTabChange: (tab: ProfileTabKey) => void;
   readonly profileView: UserProfileViewResult | null;
+  readonly onRetry?: (() => void) | undefined;
+  readonly onFindFriends?: (() => void) | undefined;
   readonly friendsPlaying?: JSX.Element | undefined;
   readonly recommendedFriends?: JSX.Element | undefined;
   readonly matchActivity?: JSX.Element | undefined;
@@ -385,12 +489,15 @@ export function SocialProfileTabs(props: {
           activityFeed={props.activityFeed}
           userId={props.userId}
           isOwnProfile={props.isOwnProfile}
+          onRetry={props.onRetry}
         />
       }
       friends={
         <FriendsTabContent
           userId={props.userId}
           isOwnProfile={props.isOwnProfile}
+          onRetry={props.onRetry}
+          onFindFriends={props.onFindFriends}
           friendsPlaying={props.friendsPlaying}
           recommendedFriends={props.recommendedFriends}
         />

@@ -391,6 +391,7 @@ export type { Option };
 type OptionsProps = Common & {
   readonly name: string;
   readonly actions: readonly Option[];
+  readonly defaultOpen?: boolean | undefined;
 } & (
     | {
         scope: 'account';
@@ -437,6 +438,7 @@ export function Options(props: OptionsProps): JSX.Element {
       size={policy().size}
       width={policy().width}
       icon={policy().icon}
+      defaultOpen={props.defaultOpen}
       dataSet={props.dataSet}
     />
   );
@@ -487,21 +489,4 @@ const settingGroups: ReadonlyMap<string, keyof typeof topics> = new Map([
 ]);
 export function settingTopic(group: string): keyof typeof topics {
   return settingGroups.get(group) ?? 'gameSettings';
-}
-
-import {
-  HistoryStore,
-  type HistoryStoreOptions,
-} from '@pkgs/ui-root-shared-ts/history-store';
-export type RecentTasks = Pick<
-  HistoryStore,
-  'getSnapshot' | 'getIds' | 'subscribe' | 'touch'
->;
-export function recentTasks(
-  kv: HistoryStoreOptions['kv'],
-  storageKey: NonNullable<HistoryStoreOptions['storageKey']>
-): RecentTasks {
-  const recent = new HistoryStore({ kv, storageKey, limit: 8 });
-  void recent.hydrate();
-  return recent;
 }

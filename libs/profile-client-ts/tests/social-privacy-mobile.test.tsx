@@ -92,7 +92,7 @@ test('each dropdown stacks under its title inside a settings row, as the Appeara
     'Friends list',
     'Match history',
     'Stats & leaderboards',
-    'Live spaces & presence',
+    'Live spaces & online status',
     'Friend requests',
     'Space invites',
   ];

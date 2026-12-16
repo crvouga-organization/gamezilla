@@ -137,6 +137,7 @@ export class TtsClient {
     const res = await this.fetchFn(`${this.base}/api/tts/recordings`, {
       signal,
     });
+    if (res.status === 404) return new Set<string>();
     if (!res.ok) return undefined;
     const files: unknown = await res.json();
     if (

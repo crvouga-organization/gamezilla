@@ -47,8 +47,14 @@ function TierChip(props: { readonly tier: BillingTier }): JSX.Element {
     <Status
       subject={props.tier === 'paid' ? 'entitlement' : 'fact'}
       meaning={TIER_INTENT[props.tier]}
-      dataSet={{ testid: Handles.billingTier }}
-      label={<Phrase purpose="subscription">{props.tier}</Phrase>}
+      dataSet={{ testid: Handles.billingTier, tier: props.tier }}
+      label={
+        <Phrase purpose="subscription">
+          <Show when={props.tier === 'paid'} fallback={<Trans>Free</Trans>}>
+            <Trans>Plus</Trans>
+          </Show>
+        </Phrase>
+      }
     />
   );
 }

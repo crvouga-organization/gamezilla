@@ -11,8 +11,8 @@ const STORY = 'screens-games-numberlink-catalog';
 
 const ROUTES = [
   [0, 1, 2, 3],
-  [5, 6, 7, 8],
   [4, 9, 14, 19, 24, 23, 22, 21, 20, 15, 10, 11, 12],
+  [5, 6, 7, 8],
   [13, 18, 17, 16],
 ];
 

@@ -102,6 +102,51 @@ function localHost(device: DeviceControlProps) {
     !device.checking
   );
 }
+function DeviceNoticeDetail(props: {
+  readonly device: DeviceControlProps;
+  readonly detail: () => string;
+  readonly change: () => string;
+}): JSX.Element {
+  return (
+    <Section purpose="status">
+      <Icon
+        icon={waiting(props.device) ? WifiOffIcon : ActivityIcon}
+        size="sm"
+        tone={waiting(props.device) ? 'warning' : 'info'}
+      />
+      <Section purpose="body">
+        <Show when={props.detail()}>
+          <Phrase
+            purpose="annotation"
+            meaning={props.device.failed ? 'failure' : 'inactive'}
+            dataSet={
+              props.device.hostOffline
+                ? { testid: 'space-host-offline' }
+                : { testid: 'space-device-notice' }
+            }
+          >
+            {props.detail()}
+            <Show when={props.device.hostOffline}>
+              {' '}
+              · <Trans>Reconnecting automatically</Trans>
+            </Show>
+          </Phrase>
+        </Show>
+        <Show when={!waiting(props.device) && props.change()}>
+          <Phrase purpose="annotation" meaning="information">
+            {props.change()}
+          </Phrase>
+        </Show>
+        <Show when={!waiting(props.device) && props.device.offlineGuests}>
+          <Phrase purpose="annotation" meaning="warning">
+            <Trans>Disconnected: {props.device.offlineGuests}</Trans>
+          </Phrase>
+        </Show>
+      </Section>
+    </Section>
+  );
+}
+
 function DeviceNotice(props: ControlStatusProps): JSX.Element {
   const relevant = () =>
     !syncing(props.device) && (props.locked || !localHost(props.device));
@@ -110,8 +155,14 @@ function DeviceNotice(props: ControlStatusProps): JSX.Element {
   const statusHere = () => props.plan().status === 'notice';
   const explained = (): boolean =>
     !!(copy.detail() || change() || props.device.offlineGuests);
+  const noticeBucket = (): 'session' | 'update' | undefined =>
+    relevant() && (statusHere() || explained())
+      ? waiting(props.device) || props.device.following
+        ? 'session'
+        : 'update'
+      : undefined;
   return (
-    <Show when={relevant() && (statusHere() || explained())}>
+    <Show when={noticeBucket()} keyed>
       <Section purpose="connection">
         <Show when={statusHere()}>
           <DeviceControlStatus
@@ -121,42 +172,11 @@ function DeviceNotice(props: ControlStatusProps): JSX.Element {
           />
         </Show>
         <Show when={explained()}>
-          <Section purpose="status">
-            <Icon
-              icon={waiting(props.device) ? WifiOffIcon : ActivityIcon}
-              size="sm"
-              tone={waiting(props.device) ? 'warning' : 'info'}
-            />
-            <Section purpose="body">
-              <Show when={copy.detail()}>
-                <Phrase
-                  purpose="annotation"
-                  meaning={props.device.failed ? 'failure' : 'inactive'}
-                  dataSet={
-                    props.device.hostOffline
-                      ? { testid: 'space-host-offline' }
-                      : { testid: 'space-device-notice' }
-                  }
-                >
-                  {copy.detail()}
-                  <Show when={props.device.hostOffline}>
-                    {' '}
-                    · <Trans>Reconnecting automatically</Trans>
-                  </Show>
-                </Phrase>
-              </Show>
-              <Show when={!waiting(props.device) && change()}>
-                <Phrase purpose="annotation" meaning="information">
-                  {change()}
-                </Phrase>
-              </Show>
-              <Show when={!waiting(props.device) && props.device.offlineGuests}>
-                <Phrase purpose="annotation" meaning="warning">
-                  <Trans>Disconnected: {props.device.offlineGuests}</Trans>
-                </Phrase>
-              </Show>
-            </Section>
-          </Section>
+          <DeviceNoticeDetail
+            device={props.device}
+            detail={copy.detail}
+            change={change}
+          />
         </Show>
       </Section>
     </Show>

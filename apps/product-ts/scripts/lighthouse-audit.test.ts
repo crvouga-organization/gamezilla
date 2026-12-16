@@ -62,7 +62,44 @@ test('a report with no score names the audits that errored', () => {
   ).toThrow('no performance score (largest-contentful-paint: NO_LCP)');
 });
 
-test('the audit server serves robots.txt and the app document', async () => {
+async function assertApiEndpoints(baseUrl: string): Promise<void> {
+  const health = await fetch(new URL('/api/health', baseUrl));
+  expect(health.status).toBe(200);
+  expect(health.headers.get('content-type')).toContain('application/json');
+  expect(await health.json()).toEqual({ status: 'ok' });
+
+  const anon = await fetch(new URL('/api/identity/anon/ensure', baseUrl), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ userId: 'anon-1' }),
+  });
+  expect(anon.status).toBe(200);
+  expect(await anon.json()).toEqual({
+    userId: 'anon-1',
+    accountId: 'anon-1',
+    isAnon: true,
+  });
+
+  const recordings = await fetch(new URL('/api/tts/recordings', baseUrl));
+  expect(recordings.status).toBe(200);
+  expect(await recordings.json()).toEqual([]);
+
+  const logs = await fetch(new URL('/api/observability/v1/logs', baseUrl), {
+    method: 'POST',
+    body: '{}',
+  });
+  expect(logs.status).toBe(200);
+  expect(await logs.json()).toEqual({});
+
+  const sync = await fetch(new URL('/api/sync/state', baseUrl));
+  expect(sync.status).toBe(200);
+  expect(await sync.json()).toEqual({});
+
+  const unknownApi = await fetch(new URL('/api/nonexistent', baseUrl));
+  expect(unknownApi.status).toBe(404);
+}
+
+test('the audit server serves robots.txt, the app document, and mock APIs', async () => {
   const dist = mkdtempSync(join(tmpdir(), 'lighthouse-dist-'));
   writeFileSync(
     join(dist, 'index.html'),
@@ -73,13 +110,54 @@ test('the audit server serves robots.txt and the app document', async () => {
     expect(await (await fetch(`${site.url}robots.txt`)).text()).toBe(
       'User-agent: *\nAllow: /\n'
     );
-    const health = await fetch(new URL('/api/health', site.url));
-    expect(health.status).toBe(200);
-    expect(health.headers.get('content-type')).toContain('application/json');
-    expect(await health.json()).toEqual({ status: 'ok' });
     expect(await (await fetch(new URL('/play', site.url))).text()).toContain(
       'Play.'
     );
+    await assertApiEndpoints(site.url);
+  } finally {
+    await site.close();
+  }
+});
+
+test('the audit server replies cleanly to /api/query batches', async () => {
+  const dist = mkdtempSync(join(tmpdir(), 'lighthouse-dist-'));
+  writeFileSync(
+    join(dist, 'index.html'),
+    '<!doctype html><title>Game</title><meta name="description" content="Play.">'
+  );
+  const site = await startDistServer(dist);
+  try {
+    const query = await fetch(new URL('/api/query', site.url), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        queries: [
+          { id: 'q1' },
+          { name: 'ownUser' },
+          { name: 'recommendedSpaces' },
+          { name: 'recommendedSpaces', lastHash: 'lh-empty' },
+        ],
+      }),
+    });
+    expect(query.status).toBe(200);
+    expect(await query.json()).toEqual({
+      responses: [
+        { status: 'not_modified' },
+        { status: 'ok', checkpoint: '1', hash: 'lh-empty', tables: {} },
+        {
+          status: 'ok',
+          checkpoint: '1',
+          hash: 'lh-empty',
+          result: {
+            value: { spaces: [] },
+            sources: [],
+            sourceAsOf: null,
+            period: null,
+          },
+        },
+        { status: 'not_modified' },
+      ],
+    });
   } finally {
     await site.close();
   }

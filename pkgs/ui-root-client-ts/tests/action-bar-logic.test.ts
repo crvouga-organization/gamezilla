@@ -7,10 +7,12 @@ import {
   actionBarRowWidth,
   isActionBarAvatarItem,
   partitionActionBarItems,
-  partitionTextActions,
-  resolveCombinedOverflow,
   screenBaseActionToActionBarItem,
 } from '@pkgs/ui-root-client-ts/action-bar-logic';
+import {
+  partitionTextActions,
+  resolveCombinedOverflow,
+} from '@pkgs/ui-root-client-ts/action-bar-overflow';
 import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
 
 const Icon: IconComponent = () => null;

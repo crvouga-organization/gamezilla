@@ -1,3 +1,4 @@
+import { useLocalDbReady } from '@libs/app-env-client-ts/local-db-ready-context';
 import { useAuthClientPort } from '@libs/auth-client-ts/auth-client-provider';
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { SESSION_EXTERNAL_USER_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
@@ -7,7 +8,7 @@ import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { useAfterOpeningReveal } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, type ParentProps } from 'solid-js';
+import { createEffect, createSignal, type ParentProps, Show } from 'solid-js';
 
 const PROFILE_ENSURER = deferredModule(() => import('./ensure-profile'));
 
@@ -87,6 +88,7 @@ export function ProfileProvider(
     readonly onBootstrapError?: ((error: Error) => void) | undefined;
   }>
 ): JSX.Element {
+  const dbReady = useLocalDbReady();
   const myId = useMyId();
   const [settled, setSettled] = createSignal<{
     readonly id: string;
@@ -103,10 +105,12 @@ export function ProfileProvider(
   };
   return (
     <ProfileBootstrapContext.Provider value={{ stateFor }}>
-      <ProfileEntityBootstrap
-        onSettledId={setSettled}
-        onBootstrapError={props.onBootstrapError}
-      />
+      <Show when={dbReady()}>
+        <ProfileEntityBootstrap
+          onSettledId={setSettled}
+          onBootstrapError={props.onBootstrapError}
+        />
+      </Show>
       {props.children}
     </ProfileBootstrapContext.Provider>
   );

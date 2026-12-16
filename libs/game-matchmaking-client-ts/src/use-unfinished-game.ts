@@ -6,7 +6,7 @@ import {
   multiplayerSides,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { isDailyTimeControl } from '@libs/game-matchmaking-shared-ts/time-control';
-import { useEnsureGamesLoaded } from '@libs/spaces-client-ts/games-provider';
+import { useEnsureGamesLoaded } from '@libs/spaces-client-ts/game-registry-source';
 import { spaceDetailHref } from '@libs/spaces-client-ts/space-routes';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';

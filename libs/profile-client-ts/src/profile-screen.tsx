@@ -94,6 +94,8 @@ export function ProfileScreen(): JSX.Element {
             activeTab={activeTab()}
             onTabChange={setActiveTab}
             profileView={profileView()}
+            onRetry={() => void engine.refreshQueries()}
+            onFindFriends={() => router.push('/search')}
             friendsPlaying={slots.playing?.()}
             recommendedFriends={slots.recommendedFriends?.()}
             matchActivity={slots.matchActivity?.(myId())}

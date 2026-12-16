@@ -46,6 +46,7 @@ export type Opening = {
   readonly quietActivity: () => boolean;
   readonly afterReveal: (callback: () => void) => void;
   readonly stage: (run: () => void) => void;
+  readonly step?: ((run: () => void) => void) | undefined;
 };
 
 export const OpeningContext = createContext<Opening | null>(null);

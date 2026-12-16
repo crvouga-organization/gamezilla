@@ -14,6 +14,7 @@ import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
   Alert,
   Empty,
+  Failure,
   Loading,
   Restriction,
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
@@ -32,6 +33,7 @@ export type PeopleSearchState = {
   readonly failed: boolean;
   readonly rateLimited?: boolean;
   readonly results: readonly UserSearchResult[];
+  readonly retry?: (() => void) | undefined;
 };
 
 export type SearchScreenViewProps = {
@@ -68,6 +70,7 @@ export type SearchScreenViewProps = {
   readonly onQueryChange: (query: string) => void;
   readonly onSelectRecent: (query: string) => void;
   readonly onClearRecent: () => void;
+  readonly onRetry?: (() => void) | undefined;
 };
 
 type SearchResultsProps = {
@@ -77,6 +80,7 @@ type SearchResultsProps = {
     user: UserSearchResult,
     query: string
   ) => JSX.Element;
+  readonly onRetry?: (() => void) | undefined;
 };
 
 function SearchRateLimited(props: {
@@ -128,6 +132,24 @@ function SearchNeedsConnection(props: {
   );
 }
 
+function SearchFailed(props: {
+  readonly onRetry?: (() => void) | undefined;
+}): JSX.Element {
+  return (
+    <Failure
+      scope="page"
+      cause="failure"
+      title={<Trans>Search could not be completed</Trans>}
+      body={<Trans>Check your connection and try again.</Trans>}
+      retry={{
+        label: <Trans>Try again</Trans>,
+        onClick: () => props.onRetry?.(),
+      }}
+      dataSet={{ testid: 'search-failed' }}
+    />
+  );
+}
+
 function SearchResultsBody(
   props: SearchResultsProps & { readonly searching?: boolean }
 ): JSX.Element {
@@ -160,19 +182,35 @@ function SearchResultsBody(
   );
 }
 
+export function resolveSearchPhaseState(
+  input: Pick<SearchResultsProps, 'search' | 'onRetry'>
+) {
+  const phase = searchResultPhase({
+    searching: input.search.searching,
+    needsConnection: input.search.needsConnection,
+    failed: input.search.failed,
+    resultCount: input.search.results.length,
+  });
+  const onRetry = input.onRetry ?? input.search.retry;
+  return { phase, onRetry };
+}
+
 function SearchPhaseContent(props: SearchResultsProps): JSX.Element {
   const { t } = useLingui();
   const hasResults = () => props.search.results.length > 0;
-  const phase = () =>
-    searchResultPhase({
-      searching: props.search.searching,
-      needsConnection: props.search.needsConnection,
-      resultCount: props.search.results.length,
+  const phaseState = () =>
+    resolveSearchPhaseState({
+      search: props.search,
+      onRetry: props.onRetry,
     });
+  const phase = () => phaseState().phase;
   return (
     <Switch>
       <Match when={phase() === 'needs-connection'}>
         <SearchNeedsConnection failed={props.search.failed} />
+      </Match>
+      <Match when={phase() === 'failed'}>
+        <SearchFailed onRetry={() => phaseState().onRetry?.()} />
       </Match>
       <Match when={phase() === 'searching' && hasResults()}>
         <SearchResultsBody
@@ -220,6 +258,7 @@ function SearchResults(props: SearchResultsProps): JSX.Element {
           query={props.query}
           search={props.search}
           renderUserRow={props.renderUserRow}
+          onRetry={props.onRetry}
         />
       </Show>
     </>
@@ -343,6 +382,7 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
           query={trimmed()}
           search={props.search}
           renderUserRow={props.renderUserRow}
+          onRetry={() => (props.onRetry ?? props.search.retry)?.()}
         />
       </Show>
     </Directory>

@@ -53,6 +53,7 @@ export const OBSERVATION_FIELDS = [
   'steering',
   'target',
   'testid',
+  'tier',
   'tool',
   'unshared',
   'view-id',

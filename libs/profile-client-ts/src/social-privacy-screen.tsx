@@ -49,7 +49,7 @@ function LocationVisibilityRow(props: {
   return (
     <PreferenceSelection<LocationVisibilityLevel>
       title={t`Location visibility`}
-      description={t`Street address, postal code, and coordinates are always private.`}
+      description={t`Your coordinates are always private.`}
       value={props.value}
       change={props.change}
       options={[
@@ -71,7 +71,7 @@ function AccountDiscoverability(props: {
     <Collection scope="topic" title={<Trans>Account & discoverability</Trans>}>
       <PreferenceToggle
         title={t`Private account`}
-        description={t`Only approved friends can see your bio, activity, friends list, matches, and stats.`}
+        description={t`Only approved friends can see your activity, friends list, matches, and stats.`}
         value={props.settings.accountPrivate}
         change={(accountPrivate) => props.onPatch({ accountPrivate })}
         switchDataSet={{ testid: 'privacy-private-account' }}
@@ -87,7 +87,7 @@ function AccountDiscoverability(props: {
       />
       <PreferenceToggle
         title={t`Appear in friend recommendations`}
-        description={t`Allow the recommendation engine to suggest your profile to mutual friends and nearby players.`}
+        description={t`Suggest your profile to mutual friends and nearby players.`}
         value={props.settings.discoverableInRecommendations}
         change={(discoverableInRecommendations) =>
           props.onPatch({ discoverableInRecommendations })
@@ -112,7 +112,7 @@ function ProfileVisibility(props: {
     <Collection scope="topic" title={<Trans>Profile & info visibility</Trans>}>
       <VisibilityRow
         title={t`Profile details`}
-        description={t`Location, timezone and play style`}
+        description={t`Location and play style`}
         value={s().profileVisibility}
         change={set('profileVisibility')}
       />
@@ -145,7 +145,7 @@ function ProfileVisibility(props: {
         change={set('statsVisibility')}
       />
       <VisibilityRow
-        title={t`Live spaces & presence`}
+        title={t`Live spaces & online status`}
         description={t`Show when you host or play in a space`}
         value={s().presenceVisibility}
         change={set('presenceVisibility')}

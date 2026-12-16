@@ -2,12 +2,18 @@ import {
   useDebouncedUserSearchEffect,
   useUserSearchDenial,
 } from '@libs/user-search-client-ts/use-user-search';
+import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { useSearchResultSlots } from './search-result-slots';
 import { SearchScreenView } from './search-screen-view';
-import { SearchUserResultRow } from './search-user-result-row';
 import { useSearchHistory } from './use-search-history';
+
+const SearchUserResultRow = deferredComponent(
+  () => import('./search-user-result-row'),
+  'SearchUserResultRow',
+  { fallback: () => null }
+);
 
 /** `/search`: wires `SearchScreenView` to the debounced people search and history. */
 export function SearchScreen(): JSX.Element {
@@ -31,6 +37,7 @@ export function SearchScreen(): JSX.Element {
       onQueryChange={setQuery}
       onSelectRecent={setQuery}
       onClearRecent={history.clear}
+      onRetry={state.retry}
     />
   );
 }

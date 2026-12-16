@@ -3,7 +3,7 @@ import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component
 import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, For, Show } from 'solid-js';
-import { useEnsureGamesLoaded } from './games-provider';
+import { useEnsureGamesLoaded } from './game-registry-source';
 import { useSpaceModuleReady } from './space-module-context';
 import {
   SpaceOpenRoomsStoreProvider,

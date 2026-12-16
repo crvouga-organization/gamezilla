@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  parseModuleSpecDemands,
+  parsePureBarrelReexports,
+} from '@pkgs/vite-workspace-resolver-server-ts/opening-chunk-demands';
+import {
   openingChunkModules,
   openingChunks,
   staticModuleClosure,
@@ -16,7 +20,44 @@ const GRAPH: Readonly<Record<string, readonly string[]>> = {
 };
 const importsOf = (id: string) => GRAPH[id] ?? [];
 
-describe('openingChunkModules', () => {
+function matchBarrelReexport(
+  entry: ReturnType<typeof parsePureBarrelReexports> extends
+    | readonly (infer T)[]
+    | null
+    ? T
+    : never,
+  needed: ReadonlySet<string> | '*'
+): readonly [string, ReadonlySet<string>] | null {
+  const target = entry.spec === './prefs' ? '/src/prefs' : '/src/heavy';
+  if (needed === '*') return [target, new Set(entry.bindings.values())];
+  const matched = [...needed].flatMap((name) => {
+    const local = entry.bindings.get(name);
+    return local === undefined ? [] : [local];
+  });
+  return matched.length > 0 ? [target, new Set(matched)] : null;
+}
+
+function resolveMockBarrelImports(
+  code: Readonly<Record<string, string>>,
+  id: string,
+  needed: ReadonlySet<string> | '*'
+): ReadonlyMap<string, ReadonlySet<string> | '*'> {
+  const next = new Map<string, ReadonlySet<string> | '*'>();
+  const reexports = parsePureBarrelReexports(code[id] ?? '');
+  if (reexports !== null) {
+    for (const entry of reexports) {
+      const matched = matchBarrelReexport(entry, needed);
+      if (matched !== null) next.set(matched[0], matched[1]);
+    }
+    return next;
+  }
+  for (const [spec, demand] of parseModuleSpecDemands(code[id] ?? '')) {
+    if (spec === './barrel') next.set('/src/barrel', demand);
+  }
+  return next;
+}
+
+describe('openingChunkModules closures', () => {
   test('a closure follows static imports and survives cycles', () => {
     const cyclic = (id: string) => (id === 'a' ? ['b'] : ['a']);
     expect([...staticModuleClosure(['a'], cyclic)].sort()).toEqual(['a', 'b']);
@@ -36,6 +77,20 @@ describe('openingChunkModules', () => {
     expect([...groups.opening].sort()).toEqual(['/app.tsx', '/screen.tsx']);
   });
 
+  test('deferred modules stay out of both groups', () => {
+    const groups = openingChunkModules({
+      startup: '/src/root.ts',
+      opening: '/src/main.tsx',
+      importsOf,
+    });
+    for (const deferred of ['/space.tsx', '/board.tsx']) {
+      expect(groups.startup.has(deferred)).toBe(false);
+      expect(groups.opening.has(deferred)).toBe(false);
+    }
+  });
+});
+
+describe('openingChunkModules barrel and ui-sdk pruning', () => {
   test.each(['renderer', 'index'])(
     '%s re-exports leave deferred pickers outside startup',
     (entry) => {
@@ -54,16 +109,31 @@ describe('openingChunkModules', () => {
     }
   );
 
-  test('deferred modules stay out of both groups', () => {
+  test('pure barrel re-export pruning keeps only demanded opening submodules', () => {
+    const code: Record<string, string> = {
+      '/src/root.ts': '',
+      '/src/main.tsx': `import { AppPreferences } from './barrel';`,
+      '/src/barrel': `export { AppPreferences } from './prefs';\nexport { HeavyRuntime } from './heavy';`,
+      '/src/prefs': `export function AppPreferences() { return null; }`,
+      '/src/heavy': `export function HeavyRuntime() { return null; }`,
+    };
+    const graph: Record<string, readonly string[]> = {
+      '/src/root.ts': [],
+      '/src/main.tsx': ['/src/barrel'],
+      '/src/barrel': ['/src/prefs', '/src/heavy'],
+      '/src/prefs': [],
+      '/src/heavy': [],
+    };
     const groups = openingChunkModules({
       startup: '/src/root.ts',
       opening: '/src/main.tsx',
-      importsOf,
+      importsOf: (id) => graph[id] ?? [],
+      pureBarrels: new Set(['/src/barrel']),
+      usedImportsOf: (id, needed) => resolveMockBarrelImports(code, id, needed),
     });
-    for (const deferred of ['/space.tsx', '/board.tsx']) {
-      expect(groups.startup.has(deferred)).toBe(false);
-      expect(groups.opening.has(deferred)).toBe(false);
-    }
+    expect([...groups.opening].sort()).toEqual(['/src/prefs']);
+    expect(groups.opening.has('/src/barrel')).toBe(false);
+    expect(groups.opening.has('/src/heavy')).toBe(false);
   });
 });
 
@@ -147,14 +217,24 @@ test('boot entries group their dependencies only after opening chunks claim shar
       startup: '/src/root.ts',
       opening: '/src/main.tsx',
       bootEntries: ['/runtime/boot.ts'],
+      deferredEntries: ['/runtime/search.tsx'],
     })
   );
-  expect(groups.at(-1)).toMatchObject({
+  const boot = groups.find((group) => group['name'] === 'boot');
+  const deferred = groups.find((group) => group['name'] === 'search');
+  expect(boot).toMatchObject({
     name: 'boot',
     priority: 0,
     includeDependenciesRecursively: true,
   });
-  const matches = groups.at(-1)?.['test'];
+  expect(deferred).toMatchObject({
+    name: 'search',
+    priority: 0,
+  });
+  expect(Object.hasOwn(deferred ?? {}, 'includeDependenciesRecursively')).toBe(
+    false
+  );
+  const matches = boot?.['test'];
   if (typeof matches !== 'function') throw new Error('Missing boot matcher');
   expect(matches('/repo/runtime/boot.ts')).toBe(true);
   expect(matches('/repo/other/boot.ts')).toBe(false);

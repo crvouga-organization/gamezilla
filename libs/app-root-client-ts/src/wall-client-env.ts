@@ -7,14 +7,8 @@ import type {
   GeolocationPort,
 } from '@libs/app-env-client-ts/client-env';
 import { createNoopDevMenuPort } from '@libs/app-env-client-ts/client-env';
-import {
-  type ClientPubSubArgs,
-  pubsubSocketUrl,
-} from '@libs/app-env-client-ts/create-client-pubsub';
-import {
-  OPFS_WIPE_CHANNEL,
-  openMainSqlClient,
-} from '@libs/app-env-client-ts/open-main-sql-client';
+import type { ClientPubSubArgs } from '@libs/app-env-client-ts/create-client-pubsub';
+import { OPFS_WIPE_CHANNEL } from '@libs/app-env-client-ts/opfs-wipe-channel';
 import { getServerBaseUrl } from '@libs/app-root-shared-ts/api-url';
 import {
   createAppBearerTokenStore,
@@ -24,9 +18,9 @@ import { getMainSqliteDbName } from '@libs/app-root-shared-ts/main-sqlite-db-nam
 import { openAppAt } from '@libs/app-root-shared-ts/reload-app';
 import { wallWebSyncLeasePort } from '@libs/app-root-shared-ts/sync-owner-lock';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
+import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';
 import { oauthClientCallbackUrl } from '@pkgs/auth-inhouse-shared-ts/oauth-client-callback-url';
-import { clearWebClientPersistentState } from '@pkgs/browser-client-ts/clear-web-client-state';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import {
   wallWebAppLifecycle,
@@ -43,19 +37,15 @@ import { createBrowserObjectStore } from '@pkgs/object-store-opfs-client-ts/wall
 import { measureApiRequests } from '@pkgs/observability-root-client-ts/experience-requests';
 import { createInMemoryPubSub } from '@pkgs/pubsub-root-shared-ts/in-memory';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { createWebSocketPubSub } from '@pkgs/pubsub-websocket-shared-ts/create-websocket-pubsub';
-import { platformSocket } from '@pkgs/pubsub-websocket-shared-ts/socket';
+import { createLazyWebSocketPubSub } from '@pkgs/pubsub-websocket-shared-ts/lazy-websocket-pubsub';
 import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
 import { createWebSecureStorage } from '@pkgs/secure-storage-web-client-ts/impl-web';
+import { createLazyWebAudioPlaybackPort } from '@pkgs/sounds-shared-ts/lazy-web-audio-playback-port';
 import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
-import {
-  createWebAudioPlaybackPort,
-  type WebAudioPlaybackOptions,
-} from '@pkgs/sounds-shared-ts/web-audio-playback-port';
-import { runWebOpfsRecoveryAndReload } from '@pkgs/sql-client-sqlite-web-client-ts/recover-in-process';
-import { createWebSqlClient } from '@pkgs/sql-client-sqlite-web-client-ts/web-sql-client';
+import type { WebAudioPlaybackOptions } from '@pkgs/sounds-shared-ts/web-audio-playback-port';
 import { assembleClientEnv } from './assemble-client-env';
 import { createTimerAnimationFramePort } from './in-memory-client-ports';
+import { clearLocalDatabaseReady } from './local-db-boot-marker';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { offlineNetworkError } from './offline-network-http';
 import { webDevicePorts } from './test-device-ports';
@@ -76,6 +66,31 @@ export {
 
 const OBJECT_STORE_BASE_DIR = 'object-store';
 
+const WEB_AUDIO_PLAYBACK_PORT = deferredModule(
+  () => import('@pkgs/sounds-shared-ts/web-audio-playback-port')
+);
+const CLIENT_PUBSUB = deferredModule(
+  () => import('@libs/app-env-client-ts/create-client-pubsub')
+);
+const WEBSOCKET_PUBSUB = deferredModule(
+  () => import('@pkgs/pubsub-websocket-shared-ts/create-websocket-pubsub')
+);
+const WEBSOCKET_SOCKET = deferredModule(
+  () => import('@pkgs/pubsub-websocket-shared-ts/socket')
+);
+const OPEN_MAIN_SQL_CLIENT = deferredModule(
+  () => import('@libs/app-env-client-ts/open-main-sql-client')
+);
+const WEB_SQL_CLIENT = deferredModule(
+  () => import('@pkgs/sql-client-sqlite-web-client-ts/web-sql-client')
+);
+const CLEAR_WEB_CLIENT_STATE = deferredModule(
+  () => import('@pkgs/browser-client-ts/clear-web-client-state')
+);
+const RECOVER_IN_PROCESS = deferredModule(
+  () => import('@pkgs/sql-client-sqlite-web-client-ts/recover-in-process')
+);
+
 function pageHasBeenActivated(): boolean {
   return (
     !('userActivation' in navigator) || navigator.userActivation.hasBeenActive
@@ -85,15 +100,17 @@ function pageHasBeenActivated(): boolean {
 export function wallWebAudioPort(
   fetch: WebAudioPlaybackOptions['fetch']
 ): AudioPlaybackPort {
-  const playback = createWebAudioPlaybackPort({
-    fetch,
-    now: wallClock.now,
-    maxEffectVoices: 6,
-  });
-  return {
-    ...playback,
+  return createLazyWebAudioPlaybackPort({
     canPlayCues: pageHasBeenActivated,
-  };
+    loadPort: () =>
+      WEB_AUDIO_PLAYBACK_PORT.load().then((mod) =>
+        mod.createWebAudioPlaybackPort({
+          fetch,
+          now: wallClock.now,
+          maxEffectVoices: 6,
+        })
+      ),
+  });
 }
 
 function mintWallSeed(): bigint {
@@ -201,11 +218,19 @@ function createWallPubSub(
   serverUrl: string
 ): PubSub | null {
   if (options.url.length === 0) return null;
-  return createWebSocketPubSub({
-    ...options,
-    url: pubsubSocketUrl(options.url, serverUrl),
-    openSocket: platformSocket(WebSocket),
-  });
+  return createLazyWebSocketPubSub(() =>
+    Promise.all([
+      CLIENT_PUBSUB.load(),
+      WEBSOCKET_PUBSUB.load(),
+      WEBSOCKET_SOCKET.load(),
+    ]).then(([clientPubSub, wsPubSub, wsSocket]) =>
+      wsPubSub.createWebSocketPubSub({
+        ...options,
+        url: clientPubSub.pubsubSocketUrl(options.url, serverUrl),
+        openSocket: wsSocket.platformSocket(WebSocket),
+      })
+    )
+  );
 }
 
 function wallOpenAuthSession(args: WallClientEnvArgs) {
@@ -237,21 +262,35 @@ function wallPlatformSurface(args: WallClientEnvArgs) {
   };
 }
 
-function openWallSqlClient(
+async function openWallSqlClient(
   platform: PlatformPorts | undefined,
   userId: string | undefined
 ) {
+  const { openMainSqlClient } = await OPEN_MAIN_SQL_CLIENT.load();
   const createSqlClient = platform?.createSqlClient;
+  let webSqlFactory:
+    | typeof import('@pkgs/sql-client-sqlite-web-client-ts/web-sql-client').createWebSqlClient
+    | undefined;
+  if (createSqlClient === undefined && platform !== undefined) {
+    ({ createWebSqlClient: webSqlFactory } = await WEB_SQL_CLIENT.load());
+  }
+  const customFactory =
+    createSqlClient !== undefined
+      ? (dbName: string) => createSqlClient(dbName)
+      : webSqlFactory !== undefined
+        ? (
+            dbName: string,
+            opts: Omit<
+              Parameters<typeof webSqlFactory>[1],
+              'forceLeaderElection'
+            >
+          ) => webSqlFactory(dbName, { ...opts, forceLeaderElection: true })
+        : undefined;
   return openMainSqlClient(
     userId ?? 'pending',
     wallTimers,
     createLogger({ name: 'sqlite-web', now: wallClock.now }),
-    createSqlClient !== undefined
-      ? (dbName) => createSqlClient(dbName)
-      : platform === undefined
-        ? undefined
-        : (dbName, opts) =>
-            createWebSqlClient(dbName, { ...opts, forceLeaderElection: true })
+    customFactory
   );
 }
 
@@ -285,10 +324,14 @@ async function resetWallLocalStorage(
   resetLocalSql?: () => Promise<void>,
   returnTo?: string
 ): Promise<void> {
+  clearLocalDatabaseReady();
   await resetLocalSql?.().catch(() => undefined);
   if (typeof window !== 'undefined') {
+    const { clearWebClientPersistentState } =
+      await CLEAR_WEB_CLIENT_STATE.load();
     await clearWebClientPersistentState();
   }
+  const { runWebOpfsRecoveryAndReload } = await RECOVER_IN_PROCESS.load();
   await runWebOpfsRecoveryAndReload({
     timers: wallTimers,
     logger: createLogger({ name: 'local-storage-reset', now: wallClock.now }),

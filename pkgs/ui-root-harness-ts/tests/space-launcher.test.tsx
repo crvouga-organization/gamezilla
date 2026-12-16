@@ -418,3 +418,48 @@ test('host launcher does not mount a hint paragraph while connecting that disapp
   flush();
   expect(statusSection?.querySelector('p')).toBeNull();
 });
+
+test('guest launcher remounts the hint paragraph and spinner when hint text changes', () => {
+  const [paused, setPaused] = createSignal(true);
+  const { container } = renderUi(() => (
+    <SpaceSessionStatusProvider
+      content={null}
+      readOnly={paused()}
+      paused={paused()}
+    >
+      <SpaceLauncher
+        can={GUEST}
+        hostName="bob"
+        present={2}
+        games={[
+          { key: 'chess', name: 'Chess', players: { counts: [2], bots: true } },
+        ]}
+        onSuggest={mock()}
+      />
+    </SpaceSessionStatusProvider>
+  ));
+  const initialHint = container.querySelector(
+    '[data-component="SpaceLauncher"] > section p'
+  );
+  const initialSpinner = initialHint?.querySelector(
+    '[data-component="Spinner"]'
+  );
+  expect(initialHint?.textContent).toContain(
+    'Game choices will update when the space reconnects.'
+  );
+  expect(initialSpinner).not.toBeNull();
+
+  setPaused(false);
+  flush();
+
+  const nextHint = container.querySelector(
+    '[data-component="SpaceLauncher"] > section p'
+  );
+  const nextSpinner = nextHint?.querySelector('[data-component="Spinner"]');
+  expect(nextHint?.textContent).toContain(
+    "You'll join as soon as it starts. Tap a game to suggest it."
+  );
+  expect(nextHint).not.toBe(initialHint);
+  expect(nextSpinner).not.toBeNull();
+  expect(nextSpinner).not.toBe(initialSpinner);
+});

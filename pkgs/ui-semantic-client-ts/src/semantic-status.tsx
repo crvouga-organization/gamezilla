@@ -292,6 +292,7 @@ export function Signal(props: SignalMeaning): JSX.Element {
 
 import { Switch } from '@pkgs/ui-root-client-ts/switch';
 import type { Named, Value } from './interaction-policy';
+
 export function Setting(props: Named & Value<boolean>): JSX.Element {
   return (
     <Switch

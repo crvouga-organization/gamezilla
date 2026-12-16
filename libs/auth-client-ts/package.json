@@ -20,6 +20,7 @@
     "@libs/test-ids-shared-ts": "workspace:*",
     "@lingui/core": "catalog:",
     "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/async-root-shared-ts": "workspace:*",
     "@pkgs/auth-root-client-ts": "workspace:*",
     "@pkgs/auth-root-shared-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",

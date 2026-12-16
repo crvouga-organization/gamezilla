@@ -211,6 +211,7 @@ type Guidance = {
   explanation: JSX.Element;
   children: JSX.Element;
   commands: JSX.Element;
+  primaryAction?: JSX.Element;
   task: 'study' | 'lesson';
 };
 export function GuidedPlay(props: Guidance): JSX.Element {
@@ -218,6 +219,7 @@ export function GuidedPlay(props: Guidance): JSX.Element {
   return (
     <FixedGameSession
       companion={props.objective}
+      primaryAction={props.primaryAction}
       actions={
         <>
           {props.commands}

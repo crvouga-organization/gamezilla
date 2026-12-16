@@ -2,8 +2,8 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { ColorTokenName } from '@pkgs/ui-root-shared-ts/colors-types';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
+import { XIcon } from '../create-icon/index';
 import { IconButton, iconButtonPixels } from '../icon-button/index';
-import { XIcon } from '../icons';
 import type { UiCueChoice } from '../theme-context/index';
 
 export type CloseIconButtonProps = {

@@ -1,6 +1,12 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process environment
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { requireReleaseWorkflow } from '@libs/infra-server-ts/release-context';
 import {
@@ -72,7 +78,20 @@ function writeDistHeaders(): void {
         .slice(dist.length + 1)
         .replaceAll('\\', '/')
     );
-  writeFileSync(join(dist, '_headers'), distHeadersFile(files), 'utf8');
+  const indexPath = join(dist, 'index.html');
+  const unregisterPath = join(dist, 'unregister.html');
+  const indexHtml = existsSync(indexPath)
+    ? readFileSync(indexPath, 'utf8')
+    : undefined;
+  const unregisterHtml = existsSync(unregisterPath)
+    ? readFileSync(unregisterPath, 'utf8')
+    : undefined;
+  const apiOrigin = `https://${activeEnvFile().hosts.api}`;
+  writeFileSync(
+    join(dist, '_headers'),
+    distHeadersFile(files, { indexHtml, unregisterHtml, apiOrigin }),
+    'utf8'
+  );
 }
 
 async function checkBuiltWeb(commitHash: string): Promise<void> {

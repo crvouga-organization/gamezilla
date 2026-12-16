@@ -170,19 +170,13 @@ function TurnWorkspace(props: { play: Play }) {
   const id = createUniqueId();
   return (
     <WordTileWorkspace
+      task={props.play.task}
       notice={props.play.task === 'match' ? props.play.scoring : undefined}
       finished={props.play.task === 'match' && props.play.finished}
       board={<Squares play={props.play} id={id} />}
       rack={
-        <Show
-          when={props.play.task === 'puzzle'}
-          fallback={<Rack play={props.play} id={id} />}
-        >
-          <Show when={!props.play.finished}>
-            <Section purpose="playDetails">
-              <Rack play={props.play} id={id} />
-            </Section>
-          </Show>
+        <Show when={props.play.task === 'match' || !props.play.finished}>
+          <Rack play={props.play} id={id} />
         </Show>
       }
       actions={<Commands play={props.play} part="commands" />}

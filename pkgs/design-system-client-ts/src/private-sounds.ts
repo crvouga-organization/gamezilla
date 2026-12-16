@@ -1,7 +1,7 @@
 import {
   type SoundsPreference,
   useOptionalSoundsPreference,
-} from '@pkgs/sounds-client-ts/solid';
+} from '@pkgs/sounds-client-ts/contexts';
 import { createSignal } from 'solid-js';
 
 export function useSoundsControlState(): SoundsPreference {

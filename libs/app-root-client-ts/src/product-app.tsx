@@ -13,7 +13,6 @@ import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
 import { OriginAvailabilityProvider } from '@pkgs/http-client-client-ts/solid';
 import type { OriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
-import { prefetchMutationCapture } from '@pkgs/sync-engine-client-ts/create-mutation-client';
 import { ScreenQueryOpening } from '@pkgs/sync-engine-client-ts/screen-query-opening';
 import {
   Application,
@@ -21,8 +20,10 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import {
+  AfterReveal,
   OpeningContent,
   OpeningStage,
+  OpeningStep,
   useOpening,
 } from '@pkgs/ui-shell-client-ts/opening';
 import { useNavigate } from '@solidjs/router';
@@ -56,10 +57,16 @@ export type ProductAppProps = {
   readonly children: JSX.Element;
 };
 
+const POST_REVEAL_PREFETCH_IDLE_MS = 60_000;
+
 const DEV_PERF_GUARDS = deferredModule(() => import('./long-frame-assertion'));
 
 const ENGLISH_MESSAGES = deferredModule(
   () => import('@libs/app-root-shared-ts/en-messages')
+);
+
+const CREATE_MUTATION_CLIENT = deferredModule(
+  () => import('@pkgs/sync-engine-client-ts/create-mutation-client')
 );
 
 function AppStatus(): JSX.Element {
@@ -82,10 +89,8 @@ function PrefetchAfterOpening(props: {
   const env = useClientEnv();
   let disposed = false;
   let disposeGuards: (() => void) | undefined;
-  let cancelIdle: (() => void) | undefined;
   onCleanup(() => {
     disposed = true;
-    cancelIdle?.();
     disposeGuards?.();
   });
   const installGuards = (): void => {
@@ -93,32 +98,34 @@ function PrefetchAfterOpening(props: {
       if (!disposed) disposeGuards ??= guards.installDevPerfGuards(env.timers);
     });
   };
+  const runPrefetch = (): void => {
+    if (disposed) return;
+    void Promise.allSettled([
+      ENGLISH_MESSAGES.load().then(({ messages }) => i18n.load('en', messages)),
+      pool.mutationRegistry(),
+      CREATE_MUTATION_CLIENT.load().then((m) => m.prefetchMutationCapture()),
+      subs.prefetch(),
+    ]).then(() => {
+      reportAppPrefetched();
+      if (!disposed) props.onPrefetched();
+    });
+  };
   onSettled(() => {
-    const runPrefetch = (): void => {
-      if (disposed) return;
-      void Promise.allSettled([
-        ENGLISH_MESSAGES.load().then(({ messages }) =>
-          i18n.load('en', messages)
-        ),
-        pool.mutationRegistry(),
-        prefetchMutationCapture(),
-        subs.prefetch(),
-      ]).then(() => {
-        reportAppPrefetched();
-        if (!disposed) props.onPrefetched();
-      });
-    };
     const start = (): void => {
       props.onOpened();
       if (props.installPerfAssertions) installGuards();
       reportAppUsable();
-      if (disposed) return;
-      const id = env.timers.setTimeout(runPrefetch, 150);
-      cancelIdle = () => env.timers.clearTimeout(id);
     };
     opening.afterReveal(start);
   });
-  return null;
+  return (
+    <AfterReveal
+      timers={env.timers}
+      delayMs={POST_REVEAL_PREFETCH_IDLE_MS}
+      immediateEvent="app:prefetch-now"
+      onDue={runPrefetch}
+    />
+  );
 }
 
 function createGoToSpaces(args: {
@@ -146,6 +153,10 @@ function useOriginAvailabilityLifecycle(
   });
 }
 
+function StagedMount(props: { readonly children: JSX.Element }): JSX.Element {
+  return <OpeningStep>{props.children}</OpeningStep>;
+}
+
 function ProductAppBody(props: {
   readonly host: AppHostCapabilities;
   readonly children: JSX.Element;
@@ -167,9 +178,9 @@ function ProductAppBody(props: {
               notifications={<SpaceBarDestinations />}
               navigation={<AppBarHost />}
             >
-              <AppProvidersSession>
-                <Loading fallback={<BootLoadingShell />}>
-                  <OpeningStage>
+              <StagedMount>
+                <AppProvidersSession>
+                  <Loading fallback={<BootLoadingShell />}>
                     <OpeningContent>
                       <PrefetchAfterOpening
                         installPerfAssertions={props.host.installPerfAssertions}
@@ -186,9 +197,9 @@ function ProductAppBody(props: {
                         </PersistentTabDeck>
                       </DeferredFallback>
                     </OpeningContent>
-                  </OpeningStage>
-                </Loading>
-              </AppProvidersSession>
+                  </Loading>
+                </AppProvidersSession>
+              </StagedMount>
             </Application>
           </subs.Chrome>
         </GlobalMenuIdentityRoot>

@@ -1,11 +1,25 @@
 import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
+import { HouseIcon } from '@pkgs/ui-root-client-ts/icons-opening';
+import {
+  GamesArt,
+  NotificationsArt,
+  ProfileArt,
+  SearchArt,
+} from '@pkgs/ui-root-client-ts/illustration-nav';
+import {
+  OpeningDirectory,
+  type OpeningTopic,
+} from '@pkgs/ui-root-client-ts/opening-directory';
 import {
   type Opening,
   OpeningContext,
 } from '@pkgs/ui-root-client-ts/render-application';
+import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { finishOpeningAfterFonts } from '@pkgs/ui-root-shared-ts/fonts';
 import type { JSX } from '@solidjs/web';
 import {
+  createMemo,
   createSignal,
   onCleanup,
   onSettled,
@@ -41,6 +55,7 @@ const PASS_THROUGH_OPENING: Opening = {
   quietActivity: () => false,
   afterReveal: (callback) => callback(),
   stage: (run) => run(),
+  step: (run) => run(),
 };
 
 type Startup = Pick<Opening, 'afterReveal' | 'quietActivity' | 'queryTimers'>;
@@ -58,22 +73,28 @@ function createRevealGate(
 ): {
   readonly request: () => void;
   readonly stage: (run: () => void) => void;
+  readonly step: (run: () => void) => void;
 } {
   let waiting = 0;
   let requested = false;
+  const finish = (run: () => void): void => {
+    waiting -= 1;
+    run();
+    if (waiting === 0 && requested) timers.setTimeout(request, 0);
+  };
   const request = (): void => {
     requested = true;
     if (waiting === 0) reveal();
   };
   const stage = (run: () => void): void => {
     waiting += 1;
-    void afterFirstRender(timers, frames).then(() => {
-      waiting -= 1;
-      run();
-      if (waiting === 0 && requested) timers.setTimeout(request, 0);
-    });
+    void afterFirstRender(timers, frames).then(() => finish(run));
   };
-  return { request, stage };
+  const step = (run: () => void): void => {
+    waiting += 1;
+    timers.setTimeout(() => finish(run), 0);
+  };
+  return { request, stage, step };
 }
 
 function createShellReveal(
@@ -147,6 +168,7 @@ export function BrowserOpening(props: {
         quietActivity,
         afterReveal,
         stage: gate.stage,
+        step: gate.step,
       }}
     >
       {props.children}
@@ -174,12 +196,251 @@ export function OpeningStage(props: {
   return <Show when={due()}>{props.children}</Show>;
 }
 
-export {
-  registerUiAgentTools,
-  renderApplication,
-} from '@pkgs/ui-root-client-ts/render-application';
+export function OpeningStep(props: {
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const opening = useTransition();
+  const timers = opening.queryTimers();
+  if (timers === null) return props.children;
+  const [due, setDue] = createSignal(false);
+  let alive = true;
+  onCleanup(() => {
+    alive = false;
+  });
+  const advance = (): void => {
+    if (alive) setDue(true);
+  };
+  if (opening.step !== undefined) opening.step(advance);
+  else timers.setTimeout(advance, 0);
+  return <Show when={due()}>{props.children}</Show>;
+}
 
-export {
-  ConnectionDiagnostics,
-  ConnectionHealth,
-} from '@pkgs/ui-root-client-ts/status-icon-slot';
+type AfterRevealScheduleOptions = {
+  readonly opening: {
+    readonly afterReveal: (callback: () => void) => void;
+  } | null;
+  readonly timers: Timers;
+  readonly fn: () => void;
+  readonly delayMs: number;
+  readonly immediateEvent?: string | undefined;
+};
+
+function listenEvent(
+  eventName: string,
+  handler: () => void,
+  options: AddEventListenerOptions
+): void {
+  if (typeof window !== 'undefined') {
+    window.addEventListener(eventName, handler, options);
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener(eventName, handler, options);
+  }
+}
+
+function scheduleAfterRevealOrInteraction(
+  options: AfterRevealScheduleOptions
+): () => void {
+  let cancelled = false;
+  let armed = false;
+  let timerId: unknown;
+  const interactions = new AbortController();
+  const clear = (): void => {
+    if (armed) options.timers.clearTimeout(timerId);
+    armed = false;
+    interactions.abort();
+  };
+  const cancel = (): void => {
+    if (cancelled) return;
+    cancelled = true;
+    clear();
+  };
+  const finish = (): void => {
+    if (cancelled) return;
+    cancelled = true;
+    clear();
+    options.fn();
+  };
+  const listenerOpts = {
+    capture: true,
+    passive: true,
+    signal: interactions.signal,
+  };
+  if (options.immediateEvent !== undefined) {
+    listenEvent(options.immediateEvent, finish, listenerOpts);
+  }
+  const arm = (): void => {
+    if (cancelled) return;
+    if (typeof window !== 'undefined') {
+      window.addEventListener('pointerdown', finish, listenerOpts);
+      window.addEventListener('click', finish, listenerOpts);
+      window.addEventListener('keydown', finish, listenerOpts);
+    }
+    timerId = options.timers.setTimeout(finish, options.delayMs);
+    armed = true;
+  };
+  if (options.opening) options.opening.afterReveal(arm);
+  else arm();
+  return cancel;
+}
+
+export type AfterRevealProps = {
+  readonly timers: Timers;
+  readonly delayMs: number;
+  readonly immediateEvent?: string | undefined;
+  readonly onDue: () => void;
+};
+
+export function AfterReveal(props: AfterRevealProps): JSX.Element {
+  const opening = useContext(OpeningContext);
+  const cancel = scheduleAfterRevealOrInteraction({
+    opening,
+    timers: props.timers,
+    fn: () => props.onDue(),
+    delayMs: props.delayMs,
+    ...(props.immediateEvent === undefined
+      ? {}
+      : { immediateEvent: props.immediateEvent }),
+  });
+  onCleanup(cancel);
+  return null;
+}
+
+export type { OpeningTopic };
+
+export type OpeningDestination =
+  | 'home'
+  | 'spaces'
+  | 'profile'
+  | 'search'
+  | { readonly inbox: () => () => number };
+
+export type OpeningRoute = {
+  readonly name: string;
+  readonly label: string;
+  readonly destination: OpeningDestination;
+  readonly testID: string;
+};
+
+export type OpeningWorkspaceProps<T extends OpeningRoute = OpeningRoute> = {
+  readonly product: string;
+  readonly mark?: string | undefined;
+  readonly navLabel: string;
+  readonly breadcrumbLabel: string;
+  readonly title: JSX.Element;
+  readonly actionLabel: string;
+  readonly actionTestId?: string | undefined;
+  readonly onAction: () => void;
+  readonly topicsLabel: string;
+  readonly topics: readonly OpeningTopic[];
+  readonly currentTopic: string;
+  readonly activeTopic?: string | undefined;
+  readonly onSelectTopic: (value: string) => void;
+  readonly emptyTitle: JSX.Element;
+  readonly emptyBody: JSX.Element;
+  readonly listReadyTestId?: string | undefined;
+  readonly routes: readonly T[];
+  readonly currentRoute: (route: T) => boolean;
+  readonly onSelectRoute: (route: T) => void;
+  readonly account?: JSX.Element | undefined;
+  readonly wrapBody?:
+    | ((renderBody: () => JSX.Element) => JSX.Element)
+    | undefined;
+  readonly wrapNavigation?:
+    | ((renderNav: () => JSX.Element) => JSX.Element)
+    | undefined;
+};
+
+function openingNavArt(place: OpeningDestination): IconComponent {
+  switch (place) {
+    case 'home':
+      return HouseIcon;
+    case 'spaces':
+      return GamesArt;
+    case 'profile':
+      return ProfileArt;
+    case 'search':
+      return SearchArt;
+    default:
+      return NotificationsArt;
+  }
+}
+
+function buildNavItem<T extends OpeningRoute>(
+  route: T,
+  currentRoute: (route: T) => boolean,
+  onSelectRoute: (route: T) => void
+) {
+  return {
+    id: route.name,
+    label: route.label,
+    icon: openingNavArt(route.destination),
+    get active() {
+      return currentRoute(route);
+    },
+    onClick: () => onSelectRoute(route),
+    dataSet: { testid: route.testID } satisfies ComponentDataSet,
+  };
+}
+
+function buildTabItem<T extends OpeningRoute>(
+  route: T,
+  currentRoute: (route: T) => boolean,
+  onSelectRoute: (route: T) => void
+) {
+  return {
+    id: route.name,
+    label: route.label,
+    icon: openingNavArt(route.destination),
+    get current() {
+      return currentRoute(route);
+    },
+    onPress: () => onSelectRoute(route),
+    dataSet: {
+      component: 'AppTabButton',
+      testid: route.testID,
+    } satisfies ComponentDataSet,
+  };
+}
+
+/** Lightweight opening workspace bridging product copy and routes to the cold directory shell. */
+export function OpeningWorkspace<T extends OpeningRoute>(
+  props: OpeningWorkspaceProps<T>
+): JSX.Element {
+  const navItems = createMemo(() =>
+    props.routes.map((route) =>
+      buildNavItem(route, props.currentRoute, props.onSelectRoute)
+    )
+  );
+  const tabItems = createMemo(() =>
+    props.routes.map((route) =>
+      buildTabItem(route, props.currentRoute, props.onSelectRoute)
+    )
+  );
+  return (
+    <OpeningDirectory
+      product={props.product}
+      mark={props.mark}
+      navLabel={props.navLabel}
+      breadcrumbLabel={props.breadcrumbLabel}
+      title={props.title}
+      actionLabel={props.actionLabel}
+      actionTestId={props.actionTestId}
+      onAction={props.onAction}
+      topicsLabel={props.topicsLabel}
+      topics={props.topics}
+      currentTopic={props.currentTopic}
+      activeTopic={props.activeTopic}
+      onSelectTopic={props.onSelectTopic}
+      emptyIcon={GamesArt}
+      emptyTitle={props.emptyTitle}
+      emptyBody={props.emptyBody}
+      listReadyTestId={props.listReadyTestId}
+      navItems={navItems()}
+      tabItems={tabItems()}
+      account={props.account}
+      wrapBody={props.wrapBody}
+      wrapNavigation={props.wrapNavigation}
+    />
+  );
+}

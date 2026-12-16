@@ -1,6 +1,8 @@
+import { OpeningHandles } from './opening-handles';
+
 export const Handles = {
+  ...OpeningHandles,
   bootLoading: 'boot-loading',
-  statusCurrentUser: 'status-current-user',
   statusWorkOffline: 'status-work-offline',
   statusConnectionMissing: 'status-connection-missing',
   globalMenuAccount: 'global-menu-account',
@@ -32,13 +34,8 @@ export const Handles = {
     `connection-state-${state}`,
   connectionWithoutConnection: 'connection-without-connection',
   navBack: 'nav-back',
-  tabProfile: 'tab-profile',
-  tabSearch: 'tab-search',
-  tabNotifications: 'tab-notifications',
-  tabSpaces: 'tab-spaces',
   tabHarnessHome: 'tab-harness-home',
 
-  spaceStart: 'space-start',
   spaceCard: (hostUsername: string) => `space-card-${hostUsername}`,
   spaceLobbyCard: (spaceId: string) => `space-lobby-card-${spaceId}`,
   spaceJoin: 'space-join',
@@ -96,9 +93,7 @@ export const Handles = {
   spaceQuietClient: 'space-quiet-client',
   spacesHostedProbe: 'spaces-hosted-probe',
   spaceMembersClose: 'space-members-close',
-  spacesHostingCount: 'spaces-hosting-count',
   spacesHostingLive: 'spaces-hosting-live',
-  spacesListReady: 'spaces-list-ready',
   spacesStopped: 'spaces-stopped',
   spacesNeedConnection: 'spaces-need-connection',
   spacesHostingLimit: 'spaces-hosting-limit',

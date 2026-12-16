@@ -27,7 +27,7 @@ const PREFETCH_POLL_MS = 50;
 async function waitForPendingPrefetch(view: WebviewView): Promise<void> {
   for (let attempt = 0; attempt < PREFETCH_MAX_ATTEMPTS; attempt += 1) {
     const state = await view.evaluate(
-      'document.documentElement?.dataset?.appPrefetched ?? null'
+      "(() => { const s = document.documentElement?.dataset?.appPrefetched ?? null; if (s === 'pending') window.dispatchEvent(new Event('app:prefetch-now')); return s; })()"
     );
     if (state !== 'pending') return;
     await new Promise<void>((resolve) => {

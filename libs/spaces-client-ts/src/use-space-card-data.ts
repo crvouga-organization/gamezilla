@@ -1,5 +1,5 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
+import { storedText } from '@libs/moderation-shared-ts/stored-text';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
 import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';

@@ -4,16 +4,16 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import { iconSize } from '@pkgs/ui-root-shared-ts/sizes';
 import type { JSX } from '@solidjs/web';
 import { dynamicComponent, onSettled, Show } from 'solid-js';
-import type { IconComponent } from '../create-icon/index';
-import { iconPixels } from '../create-icon/index';
-import { IconButton } from '../icon-button/index';
 import {
   CircleAlertIcon,
   CircleCheckIcon,
+  type IconComponent,
   InfoIcon,
+  iconPixels,
   TriangleAlertIcon,
   XIcon,
-} from '../icons';
+} from '../create-icon/index';
+import { IconButton } from '../icon-button/index';
 import type { UiCue, UiCueChoice } from '../theme-context/index';
 import { emitCue, useUiCue } from '../theme-context/index';
 import { useClaimAlertDismissal, useInToastStack } from '../toast-stack/index';

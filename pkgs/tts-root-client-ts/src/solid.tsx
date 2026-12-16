@@ -10,7 +10,7 @@ import {
   useAudioPlaybackPort,
   useOptionalSoundEngine,
   useOptionalSoundsPreference,
-} from '@pkgs/sounds-client-ts/solid';
+} from '@pkgs/sounds-client-ts/contexts';
 import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
 import { SONIC_SPEECH } from '@pkgs/sounds-shared-ts/sonic-identity';
 import { normalizeTextForTts } from '@pkgs/tts-root-shared-ts/normalize-text-for-tts';

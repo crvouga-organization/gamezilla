@@ -1,7 +1,13 @@
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
 
-import { createRenderEffect, onSettled, untrack } from 'solid-js';
+import {
+  createRenderEffect,
+  getOwner,
+  onCleanup,
+  onSettled,
+  untrack,
+} from 'solid-js';
 
 import {
   type CourtGeometry,
@@ -19,10 +25,35 @@ export type CourtControls = {
   readonly onRelease: () => void;
 };
 
+type HeldGrip = Grip & { rect?: DOMRect | undefined };
+
 type CourtHold = {
   court: HTMLElement | undefined;
   serve?: { id: number; x: number; y: number; valid: boolean } | undefined;
+  stopWatching?: (() => void) | undefined;
 };
+
+function stopWatchingCourt(hold: CourtHold): void {
+  hold.stopWatching?.();
+  hold.stopWatching = undefined;
+}
+
+function watchCourtResize(
+  element: HTMLElement,
+  invalidate: () => void
+): () => void {
+  const view = element.ownerDocument.defaultView;
+  view?.addEventListener('resize', invalidate);
+  let observer: ResizeObserver | undefined;
+  if (typeof ResizeObserver === 'function') {
+    observer = new ResizeObserver(invalidate);
+    observer.observe(element);
+  }
+  return () => {
+    view?.removeEventListener('resize', invalidate);
+    observer?.disconnect();
+  };
+}
 
 type CourtPointer = PointerEvent & { currentTarget: HTMLDivElement };
 
@@ -84,7 +115,7 @@ function beginServe(
 
 function pointerDown(
   props: CourtControls & CourtGeometry,
-  pointers: Map<number, Grip>,
+  pointers: Map<number, HeldGrip>,
   hold: CourtHold,
   event: CourtPointer
 ): void {
@@ -99,9 +130,12 @@ function pointerDown(
   const rect = element.getBoundingClientRect();
   const side = pointerSide(props.controlled, event, rect);
   if ([...pointers.values()].some((p) => p.side === side)) return;
-  const grip = gripAt(props, side, event, rect);
+  const grip: HeldGrip = { ...gripAt(props, side, event, rect), rect };
   pointers.set(event.pointerId, grip);
   hold.court = element;
+  hold.stopWatching ??= watchCourtResize(element, () => {
+    for (const active of pointers.values()) active.rect = undefined;
+  });
   element.setAttribute(`data-held-${side}`, 'true');
   element.setPointerCapture(event.pointerId);
   element.focus({ preventScroll: true });
@@ -126,7 +160,7 @@ function endServe(hold: CourtHold, event: PointerEvent, props: CourtControls) {
 }
 function pointerUp(
   props: CourtControls,
-  pointers: Map<number, Grip>,
+  pointers: Map<number, HeldGrip>,
   hold: CourtHold,
   event: PointerEvent
 ): void {
@@ -136,7 +170,10 @@ function pointerUp(
   if (!grip) return;
   const { side } = grip;
   hold.court?.setAttribute(`data-held-${side}`, 'false');
-  if (pointers.size === 0) hold.court = undefined;
+  if (pointers.size === 0) {
+    hold.court = undefined;
+    stopWatchingCourt(hold);
+  }
   if (
     event.type !== 'pointerup' ||
     grip.dragged ||
@@ -147,7 +184,7 @@ function pointerUp(
 }
 
 export function paddleCourtInput(props: CourtControls & CourtGeometry) {
-  const pointers = new Map<number, Grip>();
+  const pointers = new Map<number, HeldGrip>();
   const hold: CourtHold = { court: undefined };
   const keyboard = paddleCourtKeyboard(props);
   const release = (sides: readonly CourtSide[] = props.controlled) => {
@@ -158,9 +195,11 @@ export function paddleCourtInput(props: CourtControls & CourtGeometry) {
     hold.court?.removeAttribute('data-serving');
     hold.serve = undefined;
     hold.court = undefined;
+    stopWatchingCourt(hold);
     keyboard.release();
     props.onRelease();
   };
+  if (getOwner()) onCleanup(() => stopWatchingCourt(hold));
 
   return {
     keyDown: (event: KeyboardEvent) => keyboard.key(event, true),
@@ -173,13 +212,10 @@ export function paddleCourtInput(props: CourtControls & CourtGeometry) {
         hold.serve.valid = false;
       const grip = pointers.get(event.pointerId);
       if (grip) grip.dragged ||= moved(grip, event);
-      if (grip && props.enabled)
-        reportTarget(
-          props,
-          event,
-          event.currentTarget.getBoundingClientRect(),
-          grip
-        );
+      if (grip && props.enabled) {
+        grip.rect ??= event.currentTarget.getBoundingClientRect();
+        reportTarget(props, event, grip.rect, grip);
+      }
     },
     pointerUp: (event: PointerEvent) => pointerUp(props, pointers, hold, event),
   };

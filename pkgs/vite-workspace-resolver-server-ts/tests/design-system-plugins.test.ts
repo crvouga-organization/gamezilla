@@ -31,22 +31,36 @@ describe('designSystemViteSetup', () => {
   });
 });
 
-test.each(['installed', 'site'] as const)(
-  '%s keeps the display font without the browser recovery endpoint',
-  (subject) => {
-    const { policy, render } = openingDocument(
-      import.meta.dirname + '/../../..',
-      subject
-    );
-    expect(policy.recovery).toBeNull();
-    expect(policy.preload).not.toBeNull();
-    const html = render('<script type="module" src="./src/root.ts"></script>');
-    expect(html).toContain('viewport-fit=cover');
-    expect(html).not.toContain('apple-touch-startup-image');
-    expect(html).toContain('data-startup-shell');
-    expect(html).not.toContain('%ENTRY_SCRIPT%');
-  }
-);
+test('installed keeps the display font without the browser recovery endpoint', () => {
+  const { policy, render } = openingDocument(
+    import.meta.dirname + '/../../..',
+    'installed'
+  );
+  expect(policy.recovery).toBeNull();
+  expect(policy.preload).not.toBeNull();
+  const html = render('<script type="module" src="./src/root.ts"></script>');
+  expect(html).toContain('viewport-fit=cover');
+  expect(html).not.toContain('apple-touch-startup-image');
+  expect(html).toContain('data-startup-shell');
+  expect(html).not.toContain('%ENTRY_SCRIPT%');
+});
+
+test('site keeps the display font and emits the browser recovery endpoint', () => {
+  const { policy, render } = openingDocument(
+    import.meta.dirname + '/../../..',
+    'site'
+  );
+  expect(policy.recovery).toEqual({
+    path: 'pkgs/ui-shell-client-ts/src/unregister.html',
+    file: 'unregister.html',
+  });
+  expect(policy.preload).not.toBeNull();
+  const html = render('<script type="module" src="./src/root.ts"></script>');
+  expect(html).toContain('viewport-fit=cover');
+  expect(html).not.toContain('apple-touch-startup-image');
+  expect(html).toContain('data-startup-shell');
+  expect(html).not.toContain('%ENTRY_SCRIPT%');
+});
 
 test.each(['application', 'installed', 'site'] as const)(
   '%s prewarms the design system on startup',

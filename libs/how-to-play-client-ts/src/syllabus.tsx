@@ -157,7 +157,7 @@ export function Syllabus(props: {
           ? t`Watching the host choose a lesson`
           : ready()
             ? t`${count()} of ${props.lesson.length} lessons complete`
-            : t`Loading course progress`
+            : undefined
       }
       dataSet={{ testid: 'game-how-to-play' }}
     >

@@ -115,11 +115,15 @@ function PaddleSlider(props: {
   testId: string;
 }): JSX.Element {
   const mode = useLayoutMode();
+  const paddleStep = 20;
   const paddle = createMemo(
     () =>
-      (props.state.paddles[props.side === 'white' ? 'left' : 'right'].y /
-        props.fieldHeight) *
-      1000
+      Math.round(
+        ((props.state.paddles[props.side === 'white' ? 'left' : 'right'].y /
+          props.fieldHeight) *
+          1000) /
+          paddleStep
+      ) * paddleStep
   );
   const { t } = useLingui();
   const label = createMemo(() =>
@@ -143,7 +147,7 @@ function PaddleSlider(props: {
           label={label()}
           min={0}
           max={1000}
-          step={20}
+          step={paddleStep}
           value={paddle()}
           disabled={!props.enabled}
           onInput={(target) => {

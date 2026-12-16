@@ -2,7 +2,11 @@
 import '@pkgs/ui-root-client-ts/fonts';
 import '@pkgs/ui-root-client-ts/application.css';
 
-export { renderApplication } from './opening';
+export {
+  registerUiAgentTools,
+  renderApplication,
+} from '@pkgs/ui-root-client-ts/render-application';
+export { AfterReveal, type AfterRevealProps } from './opening';
 
 import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
 import {

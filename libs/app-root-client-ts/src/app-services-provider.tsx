@@ -10,19 +10,46 @@ import {
 import {
   type CompanionQuery,
   CompanionVoiceProvider,
-} from '@pkgs/ui-semantic-client-ts/semantic-identity';
+} from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { useOpening } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
+import { onCleanup } from 'solid-js';
+
+const COMPANION_PRELOAD_IDLE_MS = 60_000;
+
+function usePostRevealIdle(): (start: () => void) => void {
+  const env = useClientEnv();
+  const opening = useOpening();
+  let timer: unknown;
+  let disposed = false;
+  onCleanup(() => {
+    disposed = true;
+    if (timer !== undefined) env.timers.clearTimeout(timer);
+  });
+  return (start: () => void) => {
+    opening.afterReveal(() => {
+      if (disposed) return;
+      timer = env.timers.setTimeout(start, COMPANION_PRELOAD_IDLE_MS);
+    });
+  };
+}
 
 const dialogue = deferredModule(
   () => import('@pkgs/game-companion-shared-ts/companion-dialogue')
 );
 
 function preloadDialogue() {
+  const env = useClientEnv();
   const tts = useTts();
   const opening = useOpening();
   const preload = () => void dialogue.load().catch(() => undefined);
-  opening.afterReveal(preload);
+  let timer: unknown;
+  onCleanup(() => {
+    if (timer !== undefined) env.timers.clearTimeout(timer);
+  });
+  opening.afterReveal(() => {
+    timer = env.timers.setTimeout(preload, COMPANION_PRELOAD_IDLE_MS);
+  });
   let choose: ReturnType<typeof createCompanionDialogue> | undefined;
   return (
     query: CompanionQuery,
@@ -46,12 +73,12 @@ export function AppServicesProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const env = useClientEnv();
-  const opening = useOpening();
+  const afterRevealIdle = usePostRevealIdle();
   return (
     <ObjectStoreProvider value={env.objectStore}>
       <TtsProvider
         apiUrl={env.serverUrl}
-        preloadCompanionAfter={opening.afterReveal}
+        preloadCompanionAfter={afterRevealIdle}
       >
         <CompanionVoiceProvider
           createDialogue={preloadDialogue}

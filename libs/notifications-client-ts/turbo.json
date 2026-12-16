@@ -4,6 +4,7 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@libs/app-env-client-ts#src",
         "@libs/auth-client-ts#src",
         "@libs/moderation-client-ts#src",
         "@libs/moderation-shared-ts#src",

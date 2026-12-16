@@ -63,3 +63,46 @@ describe('people search result phase', () => {
     expect(peopleSearchShowsAnswer({ ...hidden, denied: true })).toBe(true);
   });
 });
+
+test('enters failed phase when online sync failed and no local hits exist', () => {
+  expect(
+    searchResultPhase({
+      searching: false,
+      needsConnection: false,
+      failed: true,
+      resultCount: 0,
+    })
+  ).toBe('failed');
+});
+
+test('prefers needs-connection over failed when offline and prefers results when hits exist', () => {
+  expect(
+    searchResultPhase({
+      searching: false,
+      needsConnection: true,
+      failed: true,
+      resultCount: 0,
+    })
+  ).toBe('needs-connection');
+  expect(
+    searchResultPhase({
+      searching: false,
+      needsConnection: false,
+      failed: true,
+      resultCount: 2,
+    })
+  ).toBe('results');
+});
+
+test('peopleSearchShowsAnswer counts failed without loading as an answer', () => {
+  expect(
+    peopleSearchShowsAnswer({
+      loading: false,
+      empty: false,
+      needsConnection: false,
+      failed: true,
+      denied: false,
+      paintedRow: false,
+    })
+  ).toBe(true);
+});

@@ -14,6 +14,10 @@
   width: 3.5rem;
   height: 3.5rem;
 }
+.heroWords {
+  flex: 1;
+  min-width: 0;
+}
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -52,6 +56,7 @@
   }
 }
 .tile:focus-visible {
+  z-index: 2;
   outline: 2px solid var(--ui-color-focus-ring);
   outline-offset: 2px;
 }
@@ -60,6 +65,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .tile:hover {
+    z-index: 1;
     border-color: var(--ui-color-outline);
   }
 }
@@ -94,8 +100,15 @@
   border-start-start-radius: 0;
   border-end-start-radius: 0;
   color: var(--ui-color-text-secondary);
+  --ui-on-icon: var(--ui-color-text-secondary);
   flex: none;
   justify-content: center;
   width: 3.5rem;
   padding: var(--ui-space-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .item .settings:hover {
+    color: var(--ui-color-text);
+    --ui-on-icon: var(--ui-color-text);
+  }
 }

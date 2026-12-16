@@ -75,7 +75,8 @@ function buildSyncPoolOptions(args: {
 
 function useSyncBootAttempt(args: {
   readonly userId: Accessor<string>;
-}): Accessor<SyncEngineBootAttempt> {
+  readonly enabled: Accessor<boolean>;
+}): Accessor<SyncEngineBootAttempt | null> {
   const env = useClientEnv();
   const loadApp = useAppData();
   const pool = useSyncEnginePool();
@@ -91,7 +92,8 @@ function useSyncBootAttempt(args: {
     env.resolveDatabaseName({ userId: args.userId() })
   );
 
-  return createMemo<SyncEngineBootAttempt>(() => {
+  return createMemo<SyncEngineBootAttempt | null>(() => {
+    if (!args.enabled()) return null;
     const engine = pool.getOrCreate(
       buildSyncPoolOptions({
         env,
@@ -123,11 +125,13 @@ export type SyncEngineBootViews = {
 
 export function useSyncEngineBootViews(args: {
   readonly userId: Accessor<string>;
+  readonly enabled?: Accessor<boolean> | undefined;
 }): SyncEngineBootViews {
   const timers = useTimers();
   const host = useAppHost();
   const log = useLogger('sync-engine-boot');
-  const attempt = useSyncBootAttempt({ userId: args.userId });
+  const enabled = args.enabled ?? (() => true);
+  const attempt = useSyncBootAttempt({ userId: args.userId, enabled });
 
   const boot = createSyncEngineBootState({
     boot: attempt,
@@ -150,10 +154,10 @@ export function useSyncEngineBootViews(args: {
 
   const [stuck, setStuck] = createSignal(false);
   createEffect(
-    () => boot().phase,
-    (phase) => {
+    () => ({ active: enabled(), phase: boot().phase }),
+    ({ active, phase }) => {
       setStuck(false);
-      if (phase !== 'loading') return;
+      if (!active || phase !== 'loading') return;
       const id = timers.setTimeout(() => setStuck(true), BOOT_STUCK_MS);
       return () => timers.clearTimeout(id);
     }

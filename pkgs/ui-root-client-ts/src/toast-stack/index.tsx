@@ -21,6 +21,51 @@ import { createPresence, endingStyleAttr, useSwipeDismiss } from '../presence';
 import { useUiCue } from '../theme-context/index';
 import styles from './toast-stack.module.css';
 
+export type AlertDismissalClaims = {
+  readonly claimed: Accessor<boolean>;
+  readonly claim: (onDismiss?: () => void) => () => void;
+  readonly dismissAll: () => void;
+};
+
+export const InToastStackContext = createContext(false);
+
+export const AlertDismissalContext = createContext<AlertDismissalClaims | null>(
+  null
+);
+
+export function useInToastStack(): boolean {
+  return useContext(InToastStackContext);
+}
+
+export function createAlertDismissalClaims(): AlertDismissalClaims {
+  const [count, setCount] = createSignal(0);
+  const handlers = new Set<() => void>();
+  return {
+    claimed: () => count() > 0,
+    claim: (onDismiss) => {
+      setCount((current) => current + 1);
+      if (onDismiss !== undefined) handlers.add(onDismiss);
+      return () => {
+        setCount((current) => current - 1);
+        if (onDismiss !== undefined) handlers.delete(onDismiss);
+      };
+    },
+    dismissAll: () => {
+      for (const handler of [...handlers]) handler();
+    },
+  };
+}
+
+export function useClaimAlertDismissal(
+  hasOwnDismissal: Accessor<boolean>,
+  onDismiss?: () => void
+): void {
+  const claims = useContext(AlertDismissalContext);
+  createEffect(hasOwnDismissal, (own) =>
+    own ? claims?.claim(onDismiss) : undefined
+  );
+}
+
 export type ToastPlacement =
   | 'dialog'
   | 'top'
@@ -191,59 +236,16 @@ function alertsKey(nodes: readonly unknown[]): string {
  * ```
  */
 export function ToastStack(props: ToastStackProps): JSX.Element {
-  const nested = useContext(InStack);
+  const nested = useContext(InToastStackContext);
   const ownDismissal = createAlertDismissalClaims();
   return (
     <Show when={!nested} fallback={props.children}>
-      <InStack value={true}>
+      <InToastStackContext value={true}>
         <AlertDismissalContext value={ownDismissal}>
           <StackBody {...props} ownDismissal={ownDismissal} />
         </AlertDismissalContext>
-      </InStack>
+      </InToastStackContext>
     </Show>
-  );
-}
-
-const InStack = createContext(false);
-
-export function useInToastStack(): boolean {
-  return useContext(InStack);
-}
-
-type AlertDismissalClaims = {
-  readonly claimed: Accessor<boolean>;
-  readonly claim: (onDismiss?: () => void) => () => void;
-  readonly dismissAll: () => void;
-};
-
-function createAlertDismissalClaims(): AlertDismissalClaims {
-  const [count, setCount] = createSignal(0);
-  const handlers = new Set<() => void>();
-  return {
-    claimed: () => count() > 0,
-    claim: (onDismiss) => {
-      setCount((current) => current + 1);
-      if (onDismiss !== undefined) handlers.add(onDismiss);
-      return () => {
-        setCount((current) => current - 1);
-        if (onDismiss !== undefined) handlers.delete(onDismiss);
-      };
-    },
-    dismissAll: () => {
-      for (const handler of [...handlers]) handler();
-    },
-  };
-}
-
-const AlertDismissalContext = createContext<AlertDismissalClaims | null>(null);
-
-export function useClaimAlertDismissal(
-  hasOwnDismissal: Accessor<boolean>,
-  onDismiss?: () => void
-): void {
-  const claims = useContext(AlertDismissalContext);
-  createEffect(hasOwnDismissal, (own) =>
-    own ? claims?.claim(onDismiss) : undefined
   );
 }
 
@@ -323,6 +325,51 @@ function SwipeItem(props: {
   );
 }
 
+function StackPortal(props: {
+  readonly anchor: 'top' | 'dialog' | 'bottom';
+  readonly stackProps: ToastStackProps & {
+    readonly ownDismissal: AlertDismissalClaims;
+  };
+  readonly presence: ReturnType<typeof createPresence>;
+  readonly place: ReturnType<typeof createHeldPlace>;
+  readonly swipe: ReturnType<typeof useToastSwipe>;
+  readonly held: Accessor<readonly unknown[]>;
+  readonly onDismiss: () => void;
+}): JSX.Element {
+  const containedPortalHost = useContainedPortalHost();
+  const dockedPill = useAppFrameDockedPill();
+  return (
+    <Portal mount={toastHost(props.anchor, containedPortalHost())}>
+      <div
+        class={styles['stack']}
+        role="region"
+        aria-label={t`Alerts`}
+        aria-live="polite"
+        data-placement={props.stackProps.placement ?? 'bottom'}
+        data-docked-pill={dockedPill() ? '' : undefined}
+        {...dataAttrs({ component: 'ToastStack', ...props.stackProps.dataSet })}
+        ref={(element) => {
+          props.presence.ref(element);
+          props.place.ref(element);
+        }}
+        data-ending-style={endingStyleAttr(props.presence.ending())}
+        inert={props.presence.ending()}
+      >
+        <SwipeItem
+          swipe={props.swipe}
+          closable={
+            props.stackProps.persistent !== true &&
+            !props.stackProps.ownDismissal.claimed()
+          }
+          onDismiss={props.onDismiss}
+        >
+          {props.held()}
+        </SwipeItem>
+      </div>
+    </Portal>
+  );
+}
+
 function StackBody(
   props: ToastStackProps & { readonly ownDismissal: AlertDismissalClaims }
 ): JSX.Element {
@@ -334,8 +381,6 @@ function StackBody(
   });
   const shown = (): boolean => nodes().length > 0 && dismissed() !== key();
   const presence = createPresence(shown);
-  const containedPortalHost = useContainedPortalHost();
-  const dockedPill = useAppFrameDockedPill();
   const swipe = useToastSwipe(props, () => setDismissed(key()));
   const place = createHeldPlace(presence.mounted);
   return (
@@ -344,36 +389,25 @@ function StackBody(
         when={props.reserve === true && place.mounted()}
         stack={place.stack}
       />
-      <Show when={place.mounted()}>
-        <Portal
-          mount={toastHost(props.placement ?? 'bottom', containedPortalHost())}
-        >
-          <div
-            class={styles['stack']}
-            role="region"
-            aria-label={t`Alerts`}
-            aria-live="polite"
-            data-placement={props.placement ?? 'bottom'}
-            data-docked-pill={dockedPill() ? '' : undefined}
-            {...dataAttrs({ component: 'ToastStack', ...props.dataSet })}
-            ref={(element) => {
-              presence.ref(element);
-              place.ref(element);
-            }}
-            data-ending-style={endingStyleAttr(presence.ending())}
-            inert={presence.ending()}
-          >
-            <SwipeItem
-              swipe={swipe}
-              closable={
-                props.persistent !== true && !props.ownDismissal.claimed()
-              }
-              onDismiss={() => setDismissed(key())}
-            >
-              {held()}
-            </SwipeItem>
-          </div>
-        </Portal>
+      <Show
+        when={
+          place.mounted()
+            ? hostedPlacement(props.placement ?? 'bottom')
+            : undefined
+        }
+        keyed
+      >
+        {(anchor) => (
+          <StackPortal
+            anchor={anchor}
+            stackProps={props}
+            presence={presence}
+            place={place}
+            swipe={swipe}
+            held={held}
+            onDismiss={() => setDismissed(key())}
+          />
+        )}
       </Show>
     </>
   );

@@ -93,6 +93,9 @@ export function ChessBoardGuidance(props: {
     full() &&
     props.props.showCoordinates === true &&
     props.props.coordinatePlacement === 'outside-start';
+  const hideKeyboardRow = (): boolean =>
+    props.props.interactive === false ||
+    (props.ctrl.boardPx() > 0 && !props.ctrl.model.interaction().interactive);
   return (
     <div
       class={`box gap-ui-xs ${styles['guidance']}`}
@@ -106,14 +109,12 @@ export function ChessBoardGuidance(props: {
         class={[
           `box flex-row flex-wrap items-baseline gap-2 ${styles['guidanceRow']}`,
           {
-            invisible: !props.ctrl.model.interaction().interactive,
+            invisible: hideKeyboardRow(),
             'px-ui-lg': !full(),
           },
         ]}
-        aria-hidden={
-          props.ctrl.model.interaction().interactive ? 'false' : 'true'
-        }
-        inert={!props.ctrl.model.interaction().interactive}
+        aria-hidden={hideKeyboardRow() ? 'true' : 'false'}
+        inert={hideKeyboardRow()}
       >
         <Show
           when={!(game().isCheckmate || game().isStalemate)}

@@ -20,7 +20,10 @@ import {
 export const DeferredFallback = createContext<(() => JSX.Element) | null>(null);
 
 type AnyComponent = Component<Record<string, unknown>>;
-type Preload = { readonly preload: () => Promise<unknown> };
+type Preload = {
+  readonly preload: () => Promise<unknown>;
+  readonly isLoaded?: (() => boolean) | undefined;
+};
 
 type LoadState =
   | { readonly kind: 'loading' }
@@ -153,5 +156,8 @@ export function deferredComponent(
     }
     return renderNonBlocking(cache, props, fallback);
   };
-  return Object.assign(render, { preload: cache.ensureLoaded });
+  return Object.assign(render, {
+    preload: cache.ensureLoaded,
+    isLoaded: () => cache.getResolved() !== undefined,
+  });
 }

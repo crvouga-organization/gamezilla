@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { SSO_CALLBACK_COOP, SSO_CALLBACK_PATH } from '../src/document-policy';
 
 export const SQLITE_WEB_COOP = 'same-origin';
@@ -36,26 +37,152 @@ function revalidatedPaths(
   return [...new Set(paths)].sort();
 }
 
-export function distHeadersFile(files: readonly string[]): string {
+export type DistHeadersOptions = {
+  readonly indexHtml?: string | undefined;
+  readonly unregisterHtml?: string | undefined;
+  readonly apiOrigin?: string | undefined;
+};
+
+function isTagBoundary(char: string | undefined): boolean {
+  return char === undefined || char === '>' || char === '/' || /\s/.test(char);
+}
+
+function findScriptClose(
+  lower: string,
+  from: number
+): { readonly closeStart: number; readonly closeEnd: number } | null {
+  let cursor = from;
+  for (let step = 0; step < lower.length; step += 1) {
+    if (cursor >= lower.length) return null;
+    const closeStart = lower.indexOf('</script', cursor);
+    if (closeStart === -1) return null;
+    const afterName = lower[closeStart + 8];
+    if (
+      afterName === '>' ||
+      (afterName !== undefined && /\s/.test(afterName))
+    ) {
+      const closeEnd = lower.indexOf('>', closeStart + 8);
+      return closeEnd === -1 ? null : { closeStart, closeEnd };
+    }
+    cursor = closeStart + 8;
+  }
+  return null;
+}
+
+function nextScriptBlock(
+  html: string,
+  lower: string,
+  from: number
+): {
+  readonly attrs: string;
+  readonly body: string;
+  readonly nextIndex: number;
+} | null {
+  let cursor = from;
+  for (let step = 0; step < lower.length; step += 1) {
+    if (cursor >= lower.length) return null;
+    const start = lower.indexOf('<script', cursor);
+    if (start === -1) return null;
+    if (!isTagBoundary(lower[start + 7])) {
+      cursor = start + 7;
+      continue;
+    }
+    const openEnd = lower.indexOf('>', start + 7);
+    if (openEnd === -1) return null;
+    const close = findScriptClose(lower, openEnd + 1);
+    if (close === null) return null;
+    return {
+      attrs: html.slice(start + 7, openEnd),
+      body: html.slice(openEnd + 1, close.closeStart),
+      nextIndex: close.closeEnd + 1,
+    };
+  }
+  return null;
+}
+
+export function inlineScriptHashes(html: string): readonly string[] {
+  const seen = new Set<string>();
+  const lower = html.toLowerCase();
+  let cursor = 0;
+  for (let step = 0; step < html.length; step += 1) {
+    const block = nextScriptBlock(html, lower, cursor);
+    if (block === null) break;
+    cursor = block.nextIndex;
+    if (/\bsrc\s*=/.test(block.attrs)) continue;
+    const hash = `'sha256-${createHash('sha256')
+      .update(block.body)
+      .digest('base64')}'`;
+    seen.add(hash);
+  }
+  return [...seen];
+}
+
+export function contentSecurityPolicy(options?: {
+  readonly html?: string | undefined;
+  readonly apiOrigin?: string | undefined;
+}): string {
+  const hashes = options?.html ? inlineScriptHashes(options.html) : [];
+  const api = options?.apiOrigin ? new URL(options.apiOrigin).origin : null;
+  const ws = api
+    ? api.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:')
+    : null;
+  return [
+    "default-src 'self'",
+    "base-uri 'none'",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'none'",
+    ['script-src', "'self'", "'wasm-unsafe-eval'", ...hashes].join(' '),
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
+    ['img-src', "'self'", 'data:', 'blob:', ...(api ? [api] : [])].join(' '),
+    "worker-src 'self' blob:",
+    "frame-src 'self'",
+    "media-src 'self' blob: data:",
+    ['connect-src', "'self'", ...(api && ws ? [api, ws] : [])].join(' '),
+  ].join('; ');
+}
+
+function collectDistPaths(files: readonly string[]): {
+  readonly hasHashedAssets: boolean;
+  readonly detached: readonly string[];
+} {
   const documentDirectories = new Set(
     files.filter(isDocument).flatMap((file) => topDirectory(file) ?? [])
   );
-  const hashed =
+  const hasHashedAssets =
     files.some((file) => topDirectory(file) === HASHED_ASSET_DIRECTORY) &&
     !documentDirectories.has(HASHED_ASSET_DIRECTORY);
   const detached = revalidatedPaths(files, documentDirectories);
+  return {
+    hasHashedAssets,
+    detached,
+  };
+}
+
+function optionalSections(args: {
+  readonly files: readonly string[];
+  readonly options: DistHeadersOptions;
+  readonly hasHashedAssets: boolean;
+}): readonly string[] {
+  const unregisterCsp =
+    args.files.includes('unregister.html') &&
+    args.options.unregisterHtml !== undefined
+      ? contentSecurityPolicy({
+          html: args.options.unregisterHtml,
+          apiOrigin: args.options.apiOrigin,
+        })
+      : null;
   return [
-    '/*',
-    `\tCross-Origin-Opener-Policy: ${SQLITE_WEB_COOP}`,
-    `\tCross-Origin-Embedder-Policy: ${SQLITE_WEB_COEP}`,
-    '\tX-Content-Type-Options: nosniff',
-    '\tX-Frame-Options: DENY',
-    '\tReferrer-Policy: strict-origin-when-cross-origin',
-    '\tStrict-Transport-Security: max-age=31536000; includeSubDomains',
-    '\tPermissions-Policy: camera=(), microphone=(), geolocation=()',
-    `\tCache-Control: ${DOCUMENT_CACHE_CONTROL}`,
-    '',
-    ...(files.includes('.well-known/apple-app-site-association')
+    ...(unregisterCsp !== null
+      ? [
+          '/unregister.html',
+          '\t! Content-Security-Policy',
+          `\tContent-Security-Policy: ${unregisterCsp}`,
+          '',
+        ]
+      : []),
+    ...(args.files.includes('.well-known/apple-app-site-association')
       ? [
           '/.well-known/apple-app-site-association',
           '\tContent-Type: application/json',
@@ -65,7 +192,7 @@ export function distHeadersFile(files: readonly string[]): string {
     SSO_CALLBACK_PATH,
     `\tCross-Origin-Opener-Policy: ${SSO_CALLBACK_COOP}`,
     '',
-    ...(hashed
+    ...(args.hasHashedAssets
       ? [
           `/${HASHED_ASSET_DIRECTORY}/*`,
           '\t! Cache-Control',
@@ -73,6 +200,31 @@ export function distHeadersFile(files: readonly string[]): string {
           '',
         ]
       : []),
+  ];
+}
+
+export function distHeadersFile(
+  files: readonly string[],
+  options: DistHeadersOptions = {}
+): string {
+  const { hasHashedAssets, detached } = collectDistPaths(files);
+  const rootCsp = contentSecurityPolicy({
+    html: options.indexHtml,
+    apiOrigin: options.apiOrigin,
+  });
+  return [
+    '/*',
+    `\tCross-Origin-Opener-Policy: ${SQLITE_WEB_COOP}`,
+    `\tCross-Origin-Embedder-Policy: ${SQLITE_WEB_COEP}`,
+    `\tContent-Security-Policy: ${rootCsp}`,
+    '\tX-Content-Type-Options: nosniff',
+    '\tX-Frame-Options: DENY',
+    '\tReferrer-Policy: strict-origin-when-cross-origin',
+    '\tStrict-Transport-Security: max-age=31536000; includeSubDomains',
+    '\tPermissions-Policy: camera=(), microphone=(), geolocation=()',
+    `\tCache-Control: ${DOCUMENT_CACHE_CONTROL}`,
+    '',
+    ...optionalSections({ files, options, hasHashedAssets }),
     ...detached.flatMap((path) => [path, '\t! Cache-Control', '']),
   ].join('\n');
 }

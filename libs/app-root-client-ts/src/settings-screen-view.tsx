@@ -55,7 +55,11 @@ function AccountSection(props: {
       <Entry
         behavior="visit"
         title={t`Billing`}
-        description={t`Plan and subscription`}
+        description={
+          props.settings.canViewBilling
+            ? t`Plan and subscription`
+            : t`Unavailable right now`
+        }
         topic="billing"
         href="/more/billing"
         disabled={!props.settings.canViewBilling}

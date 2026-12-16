@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { LiveSpacePill } from '@pkgs/ui-root-client-ts/app-bar';
 import { AppFrameChromeProvider } from '@pkgs/ui-root-client-ts/app-frame-chrome';
 import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import type { ToastPlacement } from '@pkgs/ui-root-client-ts/toast-stack';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
@@ -185,4 +186,42 @@ test('alerts pile up from the edge they sit on', () => {
   expect(sheet).toMatch(
     /\.host\[data-placement="top"\] \{\s*flex-direction: column;/
   );
+});
+
+test('changing hosted placement mounts a fresh stack node while keeping ToastReserve intact', () => {
+  const [placement, setPlacement] = createSignal<ToastPlacement>('top');
+  const [reserve, setReserve] = createSignal(true);
+  renderUi(() => (
+    <div data-testid="page">
+      <ToastStack placement={placement()} reserve={reserve()}>
+        <Notice tone="info">
+          {placement() === 'top' ? 'Host offline.' : 'Reconnected.'}
+        </Notice>
+      </ToastStack>
+      <p>Stage</p>
+    </div>
+  ));
+  const reserved = document.querySelector(
+    '[data-component="ToastStackReserve"]'
+  );
+  const initialStack = document.querySelector('[data-component="ToastStack"]');
+  expect(reserved).not.toBeNull();
+  expect(initialStack?.parentElement?.getAttribute('data-toast-host')).toBe(
+    'top'
+  );
+
+  setPlacement('above-commands');
+  setReserve(false);
+  flush();
+
+  const updatedStack = document.querySelector('[data-component="ToastStack"]');
+  expect(document.querySelector('[data-component="ToastStackReserve"]')).toBe(
+    reserved
+  );
+  expect(updatedStack).not.toBeNull();
+  expect(updatedStack).not.toBe(initialStack);
+  expect(updatedStack?.parentElement?.getAttribute('data-toast-host')).toBe(
+    'bottom'
+  );
+  expect(updatedStack?.textContent).toContain('Reconnected.');
 });

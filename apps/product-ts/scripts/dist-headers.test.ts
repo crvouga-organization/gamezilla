@@ -1,51 +1,78 @@
 import { expect, test } from 'bun:test';
-import { distHeadersFile } from './dist-headers';
+import { createHash } from 'node:crypto';
+import {
+  contentSecurityPolicy,
+  distHeadersFile,
+  inlineScriptHashes,
+} from './dist-headers';
+
+const EXPECTED_DIST_FILES = [
+  'index.html',
+  '_headers',
+  'favicon.ico',
+  'sw.js',
+  'offline-play.js',
+  'assets/index-DBZfr4vT.js',
+  'assets/index-CvVCyPSu.css',
+  'sql-workers/sqlite-worker.js',
+  'mobile-update/1.0.0.json',
+  'harness/index.html',
+  'harness/harness-a1.js',
+] as const;
+
+function expectedDistHeaders(expectedCsp: string): string {
+  return [
+    '/*',
+    '\tCross-Origin-Opener-Policy: same-origin',
+    '\tCross-Origin-Embedder-Policy: require-corp',
+    `\tContent-Security-Policy: ${expectedCsp}`,
+    '\tX-Content-Type-Options: nosniff',
+    '\tX-Frame-Options: DENY',
+    '\tReferrer-Policy: strict-origin-when-cross-origin',
+    '\tStrict-Transport-Security: max-age=31536000; includeSubDomains',
+    '\tPermissions-Policy: camera=(), microphone=(), geolocation=()',
+    '\tCache-Control: no-store',
+    '',
+    '/sso-callback',
+    '\tCross-Origin-Opener-Policy: same-origin-allow-popups',
+    '',
+    '/assets/*',
+    '\t! Cache-Control',
+    '\tCache-Control: public, max-age=31536000, immutable',
+    '',
+    '/favicon.ico',
+    '\t! Cache-Control',
+    '',
+    '/harness/harness-a1.js',
+    '\t! Cache-Control',
+    '',
+    '/sql-workers/*',
+    '\t! Cache-Control',
+    '',
+  ].join('\n');
+}
 
 // regression: offline-reload-frozen-page-holds-local-database
 test('documents stay out of the back/forward cache; hashed assets are immutable', () => {
-  const headers = distHeadersFile([
-    'index.html',
-    '_headers',
-    'favicon.ico',
-    'sw.js',
-    'offline-play.js',
-    'assets/index-DBZfr4vT.js',
-    'assets/index-CvVCyPSu.css',
-    'sql-workers/sqlite-worker.js',
-    'mobile-update/1.0.0.json',
-    'harness/index.html',
-    'harness/harness-a1.js',
-  ]);
-  expect(headers).toBe(
-    [
-      '/*',
-      '\tCross-Origin-Opener-Policy: same-origin',
-      '\tCross-Origin-Embedder-Policy: require-corp',
-      '\tX-Content-Type-Options: nosniff',
-      '\tX-Frame-Options: DENY',
-      '\tReferrer-Policy: strict-origin-when-cross-origin',
-      '\tStrict-Transport-Security: max-age=31536000; includeSubDomains',
-      '\tPermissions-Policy: camera=(), microphone=(), geolocation=()',
-      '\tCache-Control: no-store',
-      '',
-      '/sso-callback',
-      '\tCross-Origin-Opener-Policy: same-origin-allow-popups',
-      '',
-      '/assets/*',
-      '\t! Cache-Control',
-      '\tCache-Control: public, max-age=31536000, immutable',
-      '',
-      '/favicon.ico',
-      '\t! Cache-Control',
-      '',
-      '/harness/harness-a1.js',
-      '\t! Cache-Control',
-      '',
-      '/sql-workers/*',
-      '\t! Cache-Control',
-      '',
-    ].join('\n')
+  const inlineScript = "document.documentElement.dataset.theme='dark';";
+  const expectedHash = `'sha256-${createHash('sha256').update(inlineScript).digest('base64')}'`;
+  const indexHtml = `<!doctype html><html><head><script>${inlineScript}</script><script src="/assets/index.js"></script></head></html>`;
+  const expectedCsp = contentSecurityPolicy({
+    html: indexHtml,
+    apiOrigin: 'https://api.example.test',
+  });
+  expect(expectedCsp).toContain(expectedHash);
+  expect(expectedCsp).toContain(
+    "script-src 'self' 'wasm-unsafe-eval' " + expectedHash
   );
+  expect(expectedCsp).toContain(
+    "connect-src 'self' https://api.example.test wss://api.example.test"
+  );
+  const headers = distHeadersFile(EXPECTED_DIST_FILES, {
+    indexHtml,
+    apiOrigin: 'https://api.example.test',
+  });
+  expect(headers).toBe(expectedDistHeaders(expectedCsp));
 });
 
 // regression: sql-worker-files-downloaded-again-every-visit
@@ -66,4 +93,12 @@ test('a document beside the SQLite engine leaves the engine revalidatable', () =
     '/sql-workers/sqlite-worker.js',
     '/sql-workers/sqlite3.wasm',
   ]);
+});
+
+test('inlineScriptHashes handles spaced script end tags and skips external scripts', () => {
+  const inlineCode = 'window.x=1;';
+  const expectedHash = `'sha256-${createHash('sha256').update(inlineCode).digest('base64')}'`;
+  const html = `<html><head><SCRIPT>${inlineCode}</script ><script src="/app.js"></script ><script>${inlineCode}</SCRIPT\n></head></html>`;
+
+  expect(inlineScriptHashes(html)).toEqual([expectedHash]);
 });

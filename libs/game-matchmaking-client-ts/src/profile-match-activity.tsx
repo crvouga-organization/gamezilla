@@ -5,6 +5,7 @@ import {
 } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
 import { useDecisionRead } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { GameReference } from '@pkgs/collab-ui-client-ts/space-directory';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { queryRegionPair } from '@pkgs/sync-engine-client-ts/query-region';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
@@ -64,4 +65,8 @@ export function ProfileMatchActivity(props: {
       </Match>
     </Switch>
   );
+}
+
+export function GameArtSlot(props: { readonly gameId: string }): JSX.Element {
+  return <GameReference gameId={props.gameId} />;
 }

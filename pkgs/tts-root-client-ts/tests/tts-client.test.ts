@@ -41,3 +41,22 @@ test('missing recordings stay silent without a generation fallback', async () =>
   await expect(client.loadRecording(request)).rejects.toThrow('unavailable');
   expect(calls).toBe(1);
 });
+
+test('localRecordings returns an empty set on 404 for localhost without firing audio requests', async () => {
+  const urls: string[] = [];
+  const client = new TtsClient({
+    apiUrl: 'http://127.0.0.1:4173',
+    objectStore: new ObjectStoreImplInMemory(),
+    fetch: async (url) => {
+      urls.push(String(url));
+      return new Response('{"error":"not_found"}', { status: 404 });
+    },
+  });
+  const available = await client.localRecordings(new AbortController().signal);
+  expect(available).toBeDefined();
+  expect(available?.size).toBe(0);
+  await expect(
+    client.preloadRecording({ ...request, available })
+  ).rejects.toThrow('Recording not downloaded');
+  expect(urls).toEqual(['http://127.0.0.1:4173/api/tts/recordings']);
+});

@@ -36,7 +36,7 @@ export const Ready: Story = {
     });
     await expect(field).toHaveValue('avery');
     await expect(field).toHaveAccessibleDescription(
-      /3 to 32 letters, numbers or _/
+      /3 to 32 letters, numbers, or underscores/
     );
   },
 };

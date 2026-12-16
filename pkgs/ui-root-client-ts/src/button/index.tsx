@@ -12,10 +12,9 @@ import type {
 import { buttonInteraction } from '../button-face';
 import type { ButtonSize, ButtonSizeSpec } from '../button-parts/index';
 import { BUTTON_SIZES, ButtonContent } from '../button-parts/index';
-import type { IconComponent } from '../create-icon/index';
+import { type IconComponent, LockIcon } from '../create-icon/index';
 import { bindElementTargets } from '../element-targets';
 import type { FocusTarget } from '../focus';
-import { LockIcon } from '../icons';
 import type { UiCueChoice } from '../theme-context/index';
 import { emitCue, useUiCue } from '../theme-context/index';
 import {

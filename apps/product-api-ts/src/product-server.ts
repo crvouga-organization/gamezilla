@@ -372,8 +372,7 @@ function observedExecutionContext(
 function handleFetchError(
   request: Request,
   env: ApiWorkerEnv,
-  err: unknown,
-  traceId: string | undefined
+  err: unknown
 ): Response {
   const message = err instanceof Error ? err.message : String(err);
   if (err instanceof ConfigurationError) {
@@ -387,23 +386,14 @@ function handleFetchError(
     return preflightResponse(request, corsAllowedOriginsForEnv(env, request));
   }
 
-  return new Response(
-    JSON.stringify({
-      error: 'Internal server error',
-      ...(hidesErrorDetail(env) || traceId === undefined ? {} : { traceId }),
-    }),
-    {
-      status: 500,
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store',
-        ...corsHeadersForRequest(
-          request,
-          corsAllowedOriginsForEnv(env, request)
-        ),
-      },
-    }
-  );
+  return new Response(JSON.stringify({ error: 'Internal server error' }), {
+    status: 500,
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+      ...corsHeadersForRequest(request, corsAllowedOriginsForEnv(env, request)),
+    },
+  });
 }
 
 const workerImplementation = {
@@ -425,7 +415,7 @@ const workerImplementation = {
       );
       return await traceFetch({ request, env, ctx, telemetry, trace });
     } catch (err: unknown) {
-      return handleFetchError(request, env, err, trace.traceId);
+      return handleFetchError(request, env, err);
     } finally {
       telemetry.flushWith(ctx.waitUntil.bind(ctx));
     }

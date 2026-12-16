@@ -1,19 +1,15 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import type { JSX } from '@solidjs/web';
 import { createContext, createSignal, Show, useContext } from 'solid-js';
-import { useLeaveSpace } from './use-leave-space';
-import { useSpaceCan } from './use-space-can';
-import { useSpaceDisplayTitle } from './use-space-display-title';
 
-const LeaveSpaceConfirmModal = deferredComponent(
+const ConnectedLeaveSpaceConfirmModal = deferredComponent(
   () => import('./leave-space-confirm-modal'),
-  'LeaveSpaceConfirmModal',
+  'ConnectedLeaveSpaceConfirmModal',
   { fallback: () => null }
 );
 
 export function prefetchLeaveSpaceConfirmModal(): Promise<unknown> {
-  return LeaveSpaceConfirmModal.preload();
+  return ConnectedLeaveSpaceConfirmModal.preload();
 }
 
 export type RequestLeaveSpaceOptions = {
@@ -62,22 +58,14 @@ export function LeaveSpaceModalProvider(props: {
     <Ctx value={modals}>
       {props.children}
       <Show when={pending()}>
-        {(request) => {
-          const leaveSpace = useLeaveSpace();
-          const spaceId = () => request().spaceId;
-          const canStopSpace = useSpaceCan(spaceId, PERMISSION.spacesStop);
-          const title = useSpaceDisplayTitle(spaceId);
-          return (
-            <LeaveSpaceConfirmModal
-              visible={pending() !== null}
-              onClose={() => setPending(() => null)}
-              operation={() => leaveSpace(spaceId())}
-              asHost={canStopSpace()}
-              spaceName={title() || undefined}
-              onSuccess={() => pending()?.onSuccess?.()}
-            />
-          );
-        }}
+        {(request) => (
+          <ConnectedLeaveSpaceConfirmModal
+            spaceId={request().spaceId}
+            visible={pending() !== null}
+            onClose={() => setPending(() => null)}
+            onSuccess={() => pending()?.onSuccess?.()}
+          />
+        )}
       </Show>
     </Ctx>
   );

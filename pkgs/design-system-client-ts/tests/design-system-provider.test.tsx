@@ -291,6 +291,34 @@ describe('DesignSystemProvider controls', () => {
   test('Game music switch keeps its choice and follows Sound effects mute', () => {
     assertMusicSwitchFollowsMute();
   });
+
+  test('Volume value uses a fixed-width tabular reserve grid and swaps text nodes on change', () => {
+    function VolumeControls(): JSX.Element {
+      return (
+        <MenuSection title="Preferences" description="On this device">
+          <SoundPreferenceRows />
+        </MenuSection>
+      );
+    }
+    mountDesignSystem(VolumeControls);
+    const initialText = screen.getByText('100%');
+    const slot = initialText.parentElement;
+    const grid = slot?.parentElement;
+    expect(grid?.classList.contains('inline-grid')).toBe(true);
+    expect(grid?.classList.contains('text-right')).toBe(true);
+    expect(grid?.classList.contains('tabular-nums')).toBe(true);
+    expect(
+      grid?.querySelector('.controlReserve')?.getAttribute('data-reserve')
+    ).toBe('100%');
+
+    const slider = screen.getByRole('slider', { name: 'Volume' });
+    fireEvent.input(slider, { target: { value: '70' } });
+    flush();
+
+    const updatedText = screen.getByText('70%');
+    expect(updatedText.parentElement).toBe(slot);
+    expect(updatedText).not.toBe(initialText);
+  });
 });
 
 describe('DesignSystemProvider haptics controls', () => {

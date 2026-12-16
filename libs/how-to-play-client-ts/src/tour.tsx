@@ -38,28 +38,6 @@ import { useLessonCues } from './lesson-cues';
 import { LessonExplanation } from './lesson-explanation';
 import { Syllabus } from './syllabus';
 
-function PracticeActions(props: {
-  complete: boolean;
-  last: boolean;
-  onNext: () => void;
-  onRetry: () => void;
-  onLeave: () => void;
-}) {
-  return (
-    <Section purpose="actions">
-      <Show when={props.complete}>
-        <PracticeNext last={props.last} onNext={props.onNext} />
-      </Show>
-      <PracticeSecondaryActions
-        complete={props.complete}
-        last={props.last}
-        onRetry={props.onRetry}
-        onLeave={props.onLeave}
-      />
-    </Section>
-  );
-}
-
 type PracticeProps = {
   title: string;
   lesson: GameLesson;
@@ -116,10 +94,7 @@ function usePractice(props: PracticeProps) {
 
 function LessonControls(
   props: {
-    readonly lesson: Pick<
-      PracticeProps,
-      'room' | 'step' | 'index' | 'total' | 'onNext'
-    >;
+    readonly lesson: Pick<PracticeProps, 'room' | 'step' | 'index' | 'total'>;
   } & {
     reveal: boolean;
     complete: boolean;
@@ -152,17 +127,18 @@ function LessonControls(
           }
         >
           <Action
+            scope="choice"
+            purpose="alternative"
             label={t`Retry saving progress`}
             run={() => props.lesson.room.finish(props.lesson.step.id)}
             dataSet={{ testid: 'practice-retry-save' }}
           />
         </Show>
-        <PracticeActions
+        <PracticeSecondaryActions
           complete={props.complete}
           last={props.lesson.index + 1 === props.lesson.total}
           onRetry={() => props.lesson.room.choose(props.lesson.step.id)}
           onLeave={() => props.lesson.room.choose(null)}
-          onNext={props.lesson.onNext}
         />
       </Show>
     </Show>
@@ -287,35 +263,31 @@ function PracticeFacts(props: {
   );
 }
 
-function PracticeBoardSlot(
-  props: {
-    readonly lesson: Pick<PracticeProps, 'room' | 'step' | 'attempt'>;
-  } & {
-    readonly position: string;
-    readonly moveCount: number;
-    readonly complete: boolean;
-    readonly reveal: boolean;
-    readonly authorized: boolean;
-    readonly onAction: (action: string) => void;
-  }
-): JSX.Element {
+function PracticeBoardSlot(props: {
+  readonly lesson: Pick<PracticeProps, 'room' | 'step' | 'attempt'>;
+  readonly state: ReturnType<typeof usePractice>;
+}): JSX.Element {
+  const complete = () => props.state.complete();
   return (
     <Section
       purpose="lesson"
-      unavailable={props.complete || props.lesson.room.watching()}
+      unavailable={complete() || props.lesson.room.watching()}
     >
       <props.lesson.step.Board
-        position={props.position}
+        position={props.state.played()?.position ?? props.lesson.step.initial()}
         lastAction={props.lesson.attempt.moves.at(-1) ?? null}
-        moveCount={props.moveCount}
+        moveCount={props.state.moveCount()}
         syncKey={props.lesson.attempt.retries}
-        complete={props.complete}
-        onAction={props.onAction}
+        complete={complete()}
+        onAction={props.state.act}
         readOnly={props.lesson.room.watching()}
-        showGuide={props.reveal && !props.complete}
+        showGuide={props.state.reveal() && !complete()}
         onGuide={(focus) => {
           untrack(() => {
-            if (props.authorized && props.lesson.attempt.focus !== focus)
+            if (
+              props.state.authorized() &&
+              props.lesson.attempt.focus !== focus
+            )
               props.lesson.room.change({ kind: 'focus', focus });
           });
         }}
@@ -406,6 +378,20 @@ function PracticeBody(props: {
           courseComplete={props.state.courseComplete()}
         />
       }
+      primaryAction={
+        <Show
+          when={
+            !props.dialog.open() &&
+            !props.practice.room.watching() &&
+            props.state.complete()
+          }
+        >
+          <PracticeNext
+            last={props.practice.index + 1 === props.practice.total}
+            onNext={props.practice.onNext}
+          />
+        </Show>
+      }
       commands={
         <LessonControls
           lesson={props.practice}
@@ -423,17 +409,7 @@ function PracticeBody(props: {
         />
       }
     >
-      <PracticeBoardSlot
-        lesson={props.practice}
-        position={
-          props.state.played()?.position ?? props.practice.step.initial()
-        }
-        moveCount={props.state.moveCount()}
-        complete={props.state.complete()}
-        reveal={props.state.reveal()}
-        authorized={props.state.authorized()}
-        onAction={props.state.act}
-      />
+      <PracticeBoardSlot lesson={props.practice} state={props.state} />
     </GuidedPlay>
   );
 }

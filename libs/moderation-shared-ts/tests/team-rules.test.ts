@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 
+import { moderationAlias as standInName } from '@libs/moderation-shared-ts/alias';
 import {
   spaceTitleText,
-  standInName,
   usernameLabel,
 } from '@libs/moderation-shared-ts/display';
 import {

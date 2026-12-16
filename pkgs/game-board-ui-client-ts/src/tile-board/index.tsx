@@ -2,10 +2,10 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,
-  createMemo,
   createSignal,
   createUniqueId,
   For,
+  onCleanup,
   Show,
 } from 'solid-js';
 import { useTileBoardActions } from './actions';
@@ -155,47 +155,31 @@ function createTileBoardInput(props: TileBoardProps) {
 }
 
 function TerrainLayer(props: {
-  columns: number;
-  rows: number;
   tiles: readonly TileBoardTile[];
   testId: string;
 }): JSX.Element {
-  const offsets = createMemo(() =>
-    Array.from({ length: props.rows }, (_, row) => row * props.columns)
-  );
   return (
     <div class={styles['tiles']} data-board-layer="terrain">
-      <For each={offsets()}>
-        {(start) => (
-          <div class={styles['terrainRow']}>
-            <For
-              keyed={false}
-              each={props.tiles.slice(start, start + props.columns)}
-            >
-              {(tile, index) => (
-                <span
-                  class={styles['tile']}
-                  role="img"
-                  aria-label={tile().label}
-                  data-terrain={tile().terrain}
-                  data-marked={String(tile().marked)}
-                  data-testid={`${props.testId}-tile-${start + index}`}
-                >
-                  <Show when={tile().marked}>
-                    <Show
-                      when={tile().markArt}
-                      keyed
-                      fallback={
-                        <span class={styles['mark']} aria-hidden="true" />
-                      }
-                    >
-                      {(draw) => draw()}
-                    </Show>
-                  </Show>
-                </span>
-              )}
-            </For>
-          </div>
+      <For keyed={false} each={props.tiles}>
+        {(tile, index) => (
+          <span
+            class={styles['tile']}
+            role="img"
+            aria-label={tile().label}
+            data-terrain={tile().terrain}
+            data-marked={String(tile().marked)}
+            data-testid={`${props.testId}-tile-${index}`}
+          >
+            <Show when={tile().marked}>
+              <Show
+                when={tile().markArt}
+                keyed
+                fallback={<span class={styles['mark']} aria-hidden="true" />}
+              >
+                {(draw) => draw()}
+              </Show>
+            </Show>
+          </span>
         )}
       </For>
     </div>
@@ -255,6 +239,47 @@ function createTabFocus() {
   };
 }
 
+function hasRefusedMove(element: HTMLElement): boolean {
+  for (const child of element.children)
+    if (child.hasAttribute('data-refused-move')) return true;
+  return false;
+}
+
+function useRefusedFeedback(feedback: () => unknown) {
+  const [feedbackEl, setFeedbackEl] = createSignal<HTMLDivElement>();
+  const [refused, setRefused] = createSignal(false);
+  createEffect(
+    () => (feedback() ? feedbackEl() : undefined),
+    (element) => {
+      if (!element) {
+        setRefused(false);
+        return;
+      }
+      const sync = () => setRefused(hasRefusedMove(element));
+      sync();
+      if (typeof MutationObserver !== 'function') return;
+      const observer = new MutationObserver(sync);
+      observer.observe(element, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['data-refused-move'],
+      });
+      onCleanup(() => observer.disconnect());
+    }
+  );
+  return { refused, feedbackRef: setFeedbackEl };
+}
+
+function useFocusBoardOnEntry(
+  board: () => HTMLDivElement | undefined,
+  shouldFocus: () => boolean | undefined
+): void {
+  createEffect(board, (element) => {
+    if (shouldFocus()) element?.focus({ preventScroll: true });
+  });
+}
+
 /**
  * A rectangular board of tiles with pieces standing on them, steered as one
  * focus stop: arrow keys or W A S D give a direction, a swipe gives its
@@ -266,12 +291,9 @@ export function TileBoard(props: TileBoardProps): JSX.Element {
   const input = createTileBoardInput(props);
   const actions = useTileBoardActions(props);
   const [board, setBoard] = createSignal<HTMLDivElement>();
+  const { refused, feedbackRef } = useRefusedFeedback(() => props.feedback);
   const focusProps = createTabFocus();
-  createEffect(board, (element) => {
-    if (props.focusOnEntry && input.interactive()) {
-      element?.focus({ preventScroll: true });
-    }
-  });
+  useFocusBoardOnEntry(board, () => props.focusOnEntry && input.interactive());
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
@@ -295,6 +317,7 @@ export function TileBoard(props: TileBoardProps): JSX.Element {
       data-disabled={String(props.disabled === true)}
       data-interactive={String(input.interactive())}
       data-board-theme={props.boardTheme}
+      data-refused={refused() ? 'true' : undefined}
       data-size={props.size ?? 'compact'}
       {...dataAttrs({ component: 'TileBoard' })}
       style={{
@@ -308,11 +331,11 @@ export function TileBoard(props: TileBoardProps): JSX.Element {
       onLostPointerCapture={input.cancel}
     >
       <InputHelp id={instructionsId} text={props.inputDescription} />
-      <TerrainLayer {...props} />
+      <TerrainLayer tiles={props.tiles} testId={props.testId} />
       <PieceLayer pieces={props.pieces} />
       {props.boardTool}
       <Show when={props.feedback}>
-        <div class={styles['feedback']} data-board-feedback>
+        <div ref={feedbackRef} class={styles['feedback']} data-board-feedback>
           {props.feedback}
         </div>
       </Show>

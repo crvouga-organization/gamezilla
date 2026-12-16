@@ -7,6 +7,7 @@
         "@libs/auth-shared-ts#src",
         "@libs/moderation-client-ts#src",
         "@libs/test-ids-shared-ts#src",
+        "@pkgs/async-root-shared-ts#src",
         "@pkgs/auth-root-client-ts#src",
         "@pkgs/auth-root-shared-ts#src",
         "@pkgs/clock-client-ts#src",

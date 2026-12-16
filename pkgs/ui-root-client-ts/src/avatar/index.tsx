@@ -9,9 +9,7 @@ import type { JSX } from '@solidjs/web';
 import { Avatar as SdkAvatar } from '@ui-sdk/solid/avatar';
 import { createMemo, Show } from 'solid-js';
 import { AvatarFace } from '../avatar-face/index';
-import type { IconComponent } from '../create-icon/index';
-import { iconPixels } from '../create-icon/index';
-import { UserIcon } from '../icons';
+import { type IconComponent, iconPixels, UserIcon } from '../create-icon/index';
 import { useThemeTokens } from '../theme-context/index';
 import {
   type AVATAR_TONES,

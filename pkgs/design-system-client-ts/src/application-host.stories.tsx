@@ -1,11 +1,8 @@
 import { createMotionPreference } from '@pkgs/device-shared-ts/motion-preference';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import {
-  ActiveJourney,
-  AppPreferences,
-  DeviceFeedback,
-} from './application-host';
+import { AppPreferences } from './app-preferences-internal';
+import { ActiveJourney, DeviceFeedback } from './application-host';
 import { Preferences } from './preferences';
 
 const meta = {

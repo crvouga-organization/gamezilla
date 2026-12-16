@@ -25,11 +25,15 @@ const ROOT = join(import.meta.dirname, '../../..');
 
 test('every web install image and source icon belongs to the generated catalog', () => {
   const pwa = 'apps/product-client-ts/public/pwa';
+  const sitePwa = 'apps/product-ts/public/pwa';
   const source = 'apps/product-client-ts/src';
   const actual = [
     ...readdirSync(join(ROOT, pwa))
       .filter((name) => /\.(png|svg|ico)$/.test(name))
       .map((name) => `${pwa}/${name}`),
+    ...readdirSync(join(ROOT, sitePwa))
+      .filter((name) => /\.(png|svg|ico)$/.test(name))
+      .map((name) => `${sitePwa}/${name}`),
     ...readdirSync(join(ROOT, source))
       .filter((name) => name.includes('icon') && name.endsWith('.png'))
       .map((name) => `${source}/${name}`),

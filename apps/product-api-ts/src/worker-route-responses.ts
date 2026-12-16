@@ -71,7 +71,11 @@ export function handleHealthRequest(
   if (request.method === 'HEAD') {
     return new Response(null, {
       status: 200,
-      headers: { ...cors },
+      headers: {
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+        ...cors,
+      },
     });
   }
   if (request.method === 'GET') {
@@ -79,6 +83,8 @@ export function handleHealthRequest(
       status: 200,
       headers: {
         'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
         ...cors,
       },
     });

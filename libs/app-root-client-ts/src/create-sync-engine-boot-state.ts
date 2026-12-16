@@ -28,7 +28,7 @@ function initialBootState(warm: ReadySyncEngine | null): SyncEngineBootState {
 }
 
 export function createSyncEngineBootState(args: {
-  readonly boot: Accessor<SyncEngineBootAttempt>;
+  readonly boot: Accessor<SyncEngineBootAttempt | null>;
   readonly warm: Accessor<ReadySyncEngine | null>;
   readonly onError?: ((error: Error) => void) | undefined;
 }): Accessor<SyncEngineBootState> {
@@ -40,6 +40,7 @@ export function createSyncEngineBootState(args: {
   createEffect(
     () => ({ attempt: args.boot(), warm: args.warm() }),
     ({ attempt }) => {
+      if (attempt === null) return undefined;
       let cancelled = false;
       void attempt.ready
         .then((ready) => {

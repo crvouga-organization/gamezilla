@@ -1,4 +1,4 @@
-import { profilesByIds } from '@libs/profile-shared-ts/profiles-by-ids-query';
+import { PROFILES_BY_IDS_QUERY_NAME } from '@libs/profile-shared-ts/profiles-by-ids-name';
 import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import {
@@ -87,7 +87,7 @@ function syncProfilePool(engine: ProfileSubscriber, pool: ProfilePool): void {
   }
   for (const [key, ids] of nextChunks) {
     if (pool.active.has(key)) continue;
-    const handle = engine.subscribeQuery(profilesByIds.name, { ids });
+    const handle = engine.subscribeQuery(PROFILES_BY_IDS_QUERY_NAME, { ids });
     const entry: ActiveChunk = {
       ids: new Set(ids),
       unsubscribe: handle.unsubscribe,

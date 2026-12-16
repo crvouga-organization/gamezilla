@@ -1,13 +1,15 @@
 import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import type { SpaceCardQuickActions } from '@pkgs/collab-ui-client-ts/space-directory';
+import { useUnheardRefusals } from '@pkgs/sync-engine-client-ts/use-unheard-refusals';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { Creation } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
-import { LobbyRefusedChangeNotice } from './space-refused-change-notice';
+import { preloadSpaceRoomComposer } from './space-room-composer';
 import { openSpaceDetail } from './space-routes';
+import { SPACE_SCREEN } from './space-screen-module';
 import type { SpacesFilter } from './spaces-lobby-view';
 import { SpacesScreenView } from './spaces-screen-view';
 import { useRequestStopSpace } from './stop-space-modal-provider';
@@ -34,10 +36,22 @@ const RenameSpaceModal = deferredComponent(
   { fallback: () => null }
 );
 
+const LobbyRefusedChangeNotice = deferredComponent(
+  () => import('./space-refused-change-notice'),
+  'LobbyRefusedChangeNotice',
+  { fallback: () => null }
+);
+
+function preloadSpaceEntry(): void {
+  void SPACE_SCREEN.load();
+  void preloadSpaceRoomComposer();
+}
+
 function useOpenNewSpace(): Creation['operation'] {
   const router = useRouter();
   const startSpace = useStartSpace();
   return async () => {
+    preloadSpaceEntry();
     const result = await startSpace();
     if (result.kind === 'limited') return 'declined';
     return () => openSpaceDetail(router, result.spaceId);
@@ -78,6 +92,18 @@ function useSpacesCardActions() {
   };
 }
 
+function StoppedTabContent(props: {
+  readonly openSpace: (spaceId: string) => void;
+}): JSX.Element {
+  return <StoppedSpacesSection onOpenSpace={props.openSpace} />;
+}
+
+function DiscoverTabContent(props: {
+  readonly joinSpace: (spaceId: string) => void;
+}): JSX.Element {
+  return <RecommendedSpacesSection onJoinSpace={props.joinSpace} />;
+}
+
 /** `/`: wires `SpacesScreenView` to local data, creation and navigation. */
 export function SpacesScreen(): JSX.Element {
   const router = useRouter();
@@ -85,9 +111,14 @@ export function SpacesScreen(): JSX.Element {
   const listReady = useSpacesListReady();
   const lobby = useSpacesLobby();
   const stoppedIds = useStoppedSpaceIds();
+  const unheard = useUnheardRefusals();
   const { cardActions, renamingSpaceId, lastRenamingSpaceId, clearRenaming } =
     useSpacesCardActions();
   const [filter, setFilter] = createSignal<SpacesFilter>('active');
+  const openSpace = (spaceId: string): void => {
+    preloadSpaceEntry();
+    openSpaceDetail(router, spaceId);
+  };
   return (
     <>
       <SpacesScreenView
@@ -100,21 +131,21 @@ export function SpacesScreen(): JSX.Element {
         stoppedCount={stoppedIds.spaceIds().length}
         stopped={
           filter() === 'stopped' ? (
-            <StoppedSpacesSection
-              onOpenSpace={(spaceId) => openSpaceDetail(router, spaceId)}
-            />
+            <StoppedTabContent openSpace={openSpace} />
           ) : undefined
         }
-        notice={<LobbyRefusedChangeNotice />}
+        notice={
+          <Show when={unheard.refusals().length > 0}>
+            <LobbyRefusedChangeNotice />
+          </Show>
+        }
         recommended={
           filter() === 'discover' ? (
-            <RecommendedSpacesSection
-              onJoinSpace={(spaceId) => openSpaceDetail(router, spaceId)}
-            />
+            <DiscoverTabContent joinSpace={openSpace} />
           ) : undefined
         }
         onStartSpace={startSpace}
-        onOpenSpace={(spaceId) => openSpaceDetail(router, spaceId)}
+        onOpenSpace={openSpace}
         cardActions={cardActions}
       />
       <Show when={lastRenamingSpaceId() !== ''}>

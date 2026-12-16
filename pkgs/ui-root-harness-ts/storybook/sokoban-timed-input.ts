@@ -86,18 +86,21 @@ export async function runSokobanMoves(
 export function readSokobanMoveFrame(element: Element, expected: number) {
   const deadline = performance.now() + 5000;
   return new Promise<string | null>((resolve) => {
-    const frameReadings = Array.from({ length: 10_000 }, (_, frame) => () => {
-      const actual = element.getAttribute('data-moves');
-      const next = frameReadings[frame + 1];
-      if (
-        actual === String(expected) ||
-        performance.now() >= deadline ||
-        next === undefined
-      )
-        resolve(actual);
-      else requestAnimationFrame(next);
-    });
-    requestAnimationFrame(() => frameReadings[0]?.());
+    let frames = 0;
+    const step = {
+      next: () => {
+        frames += 1;
+        const actual = element.getAttribute('data-moves');
+        if (
+          actual === String(expected) ||
+          performance.now() >= deadline ||
+          frames >= 10_000
+        )
+          resolve(actual);
+        else requestAnimationFrame(step.next);
+      },
+    };
+    requestAnimationFrame(step.next);
   });
 }
 

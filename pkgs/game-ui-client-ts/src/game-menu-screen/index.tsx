@@ -1,6 +1,10 @@
 import styles from '@pkgs/game-ui-client-ts/game-menu-screen/game-menu-screen.module.css';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ChevronRightIcon, SettingsIcon } from '@pkgs/ui-root-client-ts/icons';
+import {
+  ChevronRightIcon,
+  ListIcon,
+  SettingsIcon,
+} from '@pkgs/ui-root-client-ts/icons';
 import type { MainMenuItem } from '@pkgs/ui-root-client-ts/main-menu-item-row';
 import { useConfirmNavigation } from '@pkgs/ui-root-client-ts/pending-navigation';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
@@ -42,7 +46,14 @@ export type GameMenuChoice = Pick<
 > & {
   destination: keyof typeof destinations;
   onClick: () => void;
-  settings?: { label: string; testid: string; open: () => void } | undefined;
+  settings?:
+    | {
+        label: string;
+        testid: string;
+        open: () => void;
+        icon?: 'settings' | 'browse' | undefined;
+      }
+    | undefined;
 };
 
 export type GameMenuScreenProps = {
@@ -99,7 +110,12 @@ function ChoiceTile(props: { choice: GameMenuChoice }): JSX.Element {
               confirmNavigation(settings().open);
             }}
           >
-            <SettingsIcon size="lg" />
+            <Show
+              when={settings().icon === 'browse'}
+              fallback={<SettingsIcon size="lg" />}
+            >
+              <ListIcon size="lg" />
+            </Show>
           </SdkButton>
         )}
       </Show>
@@ -118,7 +134,7 @@ export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
         <span class={styles['art']}>
           <GameTile motif={gameMotif(props.gameId)} size="cover" />
         </span>
-        <div>
+        <div class={styles['heroWords']}>
           <h1 class="text textTitle min-w-0 break-words">{props.title}</h1>
           <Show when={props.subtitle}>
             <p class="text textCaption">{props.subtitle}</p>

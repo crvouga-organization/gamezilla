@@ -4,41 +4,76 @@ import { expect } from '../../../storybook/browser-test';
 import { markStorybookHighlightReady, messageKeyOf } from '../axe-support';
 import { settleMotion } from '../settle-motion';
 
-export async function openBattleStory(page: Page, id: string, info?: TestInfo) {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
+const configuredPages = new WeakSet<Page>();
+const pageErrorListeners = new WeakMap<Page, (error: Error) => void>();
+
+async function configureBattlePage(page: Page): Promise<void> {
+  if (configuredPages.has(page)) return;
   await page.route('**/*', (route) =>
     new URL(route.request().url()).hostname === '127.0.0.1'
       ? route.continue()
       : route.abort()
   );
   await page.addInitScript(markStorybookHighlightReady);
-  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=motion:system`);
-  await page
-    .locator(
-      '#storybook-root[data-story-ready="true"], #storybook-root[data-story-status="error"]'
-    )
-    .waitFor({ state: 'attached' });
-  if (info) {
-    const layout = await captureBattleLayout(page, info);
-    if (layout.storyError !== null)
-      throw new Error(`${layout.storyError}\n${JSON.stringify(layout)}`);
+  configuredPages.add(page);
+}
+
+function trackPageErrors(page: Page): {
+  errors: string[];
+  detach: () => void;
+} {
+  const prior = pageErrorListeners.get(page);
+  if (prior) page.off('pageerror', prior);
+  const errors: string[] = [];
+  const onPageError = (error: Error) => errors.push(error.message);
+  pageErrorListeners.set(page, onPageError);
+  page.on('pageerror', onPageError);
+  return {
+    errors,
+    detach: () => {
+      page.off('pageerror', onPageError);
+      if (pageErrorListeners.get(page) === onPageError)
+        pageErrorListeners.delete(page);
+    },
+  };
+}
+
+export async function openBattleStory(page: Page, id: string, info?: TestInfo) {
+  const { errors, detach } = trackPageErrors(page);
+  try {
+    await configureBattlePage(page);
+    await page.goto(
+      `/iframe.html?id=${id}&viewMode=story&globals=motion:system`
+    );
+    await page
+      .locator(
+        '#storybook-root[data-story-ready="true"], #storybook-root[data-story-status="error"]'
+      )
+      .waitFor({ state: 'attached' });
+    if (info) {
+      const layout = await captureBattleLayout(page, info);
+      if (layout.storyError !== null)
+        throw new Error(`${layout.storyError}\n${JSON.stringify(layout)}`);
+    }
+    await expect(page.locator('#storybook-root')).toHaveAttribute(
+      'data-story-ready',
+      'true'
+    );
+    await expect(page.locator('#storybook-root')).not.toHaveAttribute(
+      'data-story-status',
+      'error'
+    );
+    await page.evaluate(() => document.fonts.ready);
+    await settleMotion(page);
+    await page.evaluate(() => {
+      window.onkeydown = null;
+    });
+    expect(errors).toEqual([]);
+    return errors;
+  } catch (error) {
+    detach();
+    throw error;
   }
-  await expect(page.locator('#storybook-root')).toHaveAttribute(
-    'data-story-ready',
-    'true'
-  );
-  await expect(page.locator('#storybook-root')).not.toHaveAttribute(
-    'data-story-status',
-    'error'
-  );
-  await page.evaluate(() => document.fonts.ready);
-  await settleMotion(page);
-  await page.evaluate(() => {
-    window.onkeydown = null;
-  });
-  expect(errors).toEqual([]);
-  return errors;
 }
 
 export async function captureBattleEvidence(page: Page, info: TestInfo) {

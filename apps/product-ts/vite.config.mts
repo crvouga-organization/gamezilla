@@ -51,6 +51,14 @@ const designSystem = designSystemViteSetup({
   subject: 'site',
 });
 
+const BOOT_LEAF_ENTRIES: readonly string[] = [
+  '/a11y-shared-ts/src/accessible-name.ts',
+  '/a11y-shared-ts/src/roles.ts',
+  '/object-store-opfs-shared-ts/src/impl-cache-api.ts',
+  '/object-store-root-shared-ts/src/impl-in-memory.ts',
+  '/ui-root-client-ts/src/icons.ts',
+];
+
 function devPlugins(): PluginOption[] {
   return [
     compactDesignTokens(),
@@ -62,9 +70,19 @@ function devPlugins(): PluginOption[] {
     feedbackDevPlugin({ repoRoot }),
     devFastReload({ preloadEntry: '/src/main.tsx' }),
     workspaceExportsResolver({ repoRoot, scopes: DEFAULT_WORKSPACE_SCOPES }),
-    stageDynamicEntry('/src/main.tsx', CLIENT_BOOT_ENTRIES, CLIENT_STAGES),
+    stageDynamicEntry('/src/main.tsx', [], CLIENT_STAGES),
     openingChunks({
-      bootEntries: [...CLIENT_BOOT_ENTRIES, ...DEFERRED_SCREEN_ENTRIES],
+      bootEntries: [
+        ...BOOT_LEAF_ENTRIES,
+        '/ui-semantic-client-ts/src/semantic-page.tsx',
+        '/app-root-client-ts/src/wall-client-env.ts',
+        '/runtime-client-ts/src/app-sub-clients.ts',
+        '/src/full-browser-runtime.tsx',
+        ...CLIENT_BOOT_ENTRIES,
+      ],
+      deferredEntries: DEFERRED_SCREEN_ENTRIES.filter(
+        (entry) => !BOOT_LEAF_ENTRIES.includes(entry)
+      ),
       startup: '/src/root.ts',
       opening: '/src/main.tsx',
       openingGroups: CLIENT_OPENING_GROUPS,

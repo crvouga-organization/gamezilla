@@ -92,3 +92,8 @@ export function SubjectTasks(props: { readonly actions: SubjectActions }) {
     />
   );
 }
+
+export {
+  ConnectionDiagnostics,
+  ConnectionHealth,
+} from '@pkgs/ui-root-client-ts/status-icon-slot';

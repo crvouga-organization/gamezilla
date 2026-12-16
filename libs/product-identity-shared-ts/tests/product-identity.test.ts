@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  PRODUCT,
   parseProductIdentity,
   productIdentitySchema,
-} from '@libs/product-identity-shared-ts/product-identity';
+} from '@libs/product-identity-shared-ts/identity-schema';
+import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import { z } from 'zod';
 import { mobileAssociations } from '../src/mobile-identity';
 

@@ -1,6 +1,8 @@
 import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
+import type { ModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
+import type { AppModeration } from '@libs/moderation-shared-ts/policy';
 import { canSubscribeToTopic } from '@libs/sub-shared-ts/sync';
+import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import { createPolicedHaptics } from '@pkgs/device-shared-ts/haptic-policy';
 import type { OriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
@@ -66,6 +68,53 @@ function attachEmailSignInGetter(
   });
 }
 
+const PASS_THROUGH_MODERATION: AppModeration = {
+  fingerprint: 'deferred',
+  inspect: () => [],
+  checkWrite: () => ({ allowed: true }),
+  display: (_kind, text) => ({ masked: false, text }),
+  inspectDynamic: () => Promise.resolve([]),
+};
+
+const MODERATION_RULES = deferredModule(
+  () => import('@libs/moderation-shared-ts/moderation-rules')
+);
+
+function createDeferredModerationRules(): ModerationRules {
+  let loaded: ModerationRules | null = null;
+  let pending: Promise<void> | null = null;
+  const listeners = new Set<() => void>();
+  const notify = (): void => {
+    for (const listener of [...listeners]) listener();
+  };
+  const ready = (): Promise<void> => {
+    if (loaded !== null) return Promise.resolve();
+    pending ??= MODERATION_RULES.load()
+      .then((mod) => {
+        loaded = mod.shippedModerationRules();
+        notify();
+      })
+      .catch((error: unknown) => {
+        pending = null;
+        throw error;
+      });
+    return pending;
+  };
+  return {
+    current: () => loaded?.current() ?? PASS_THROUGH_MODERATION,
+    at: (atMs) => loaded?.at(atMs) ?? PASS_THROUGH_MODERATION,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      const stop = loaded?.subscribe(listener);
+      return () => {
+        listeners.delete(listener);
+        stop?.();
+      };
+    },
+    ready,
+  };
+}
+
 export function assembleClientEnv(args: AssembleClientEnvArgs): ClientEnv {
   const readEvents = readEventsForEnv(args);
   const env: ClientEnv = {
@@ -104,7 +153,7 @@ export function assembleClientEnv(args: AssembleClientEnvArgs): ClientEnv {
     openExternalUrl: args.openExternalUrl,
     hostedBillingAvailable: args.hostedBillingAvailable ?? true,
     resolveDatabaseName: args.resolveDatabaseName,
-    moderation: args.moderation ?? shippedModerationRules(),
+    moderation: args.moderation ?? createDeferredModerationRules(),
     ...optionalEnvFields(args),
   };
   attachEmailSignInGetter(env, args.isEmailSignIn);

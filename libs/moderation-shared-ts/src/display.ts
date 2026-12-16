@@ -1,8 +1,7 @@
 import type { DisplayText } from '@pkgs/moderation-shared-ts/moderator';
 
-import { moderationAlias } from './alias';
 import type { AppModeration, ContentKind } from './policy';
-import { storedText, type UserWritten } from './user-written';
+import { storedText, type UserWritten } from './stored-text';
 
 type Stored<K extends ContentKind> = UserWritten<K> | string | null | undefined;
 
@@ -34,10 +33,6 @@ export function usernameText(
   profileId: string
 ): string {
   return usernameLabel(moderation, username, profileId, { withAt: false });
-}
-
-export function standInName(profileId: string): string {
-  return moderationAlias(profileId);
 }
 
 function hiddenWhenMasked<K extends ContentKind>(

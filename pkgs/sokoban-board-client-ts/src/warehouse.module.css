@@ -55,9 +55,7 @@
   display: none;
 }
 
-[data-board-theme="warehouse"]:has(
-    > [data-board-feedback] > [data-refused-move]
-  )
+[data-board-theme="warehouse"][data-refused="true"]
   [data-tone="actor"]
   > [data-piece-token] {
   outline: max(2px, calc(3cqw / var(--tile-board-columns))) solid
@@ -66,9 +64,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-board-theme="warehouse"]:has(
-      > [data-board-feedback] > [data-refused-move]
-    )
+  [data-board-theme="warehouse"][data-refused="true"]
     [data-tone="actor"]
     > [data-piece-token] {
     animation: warehouse-stop var(--ui-duration-fast) var(--ui-easing-standard);

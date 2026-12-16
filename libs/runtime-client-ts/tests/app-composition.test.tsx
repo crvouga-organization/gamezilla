@@ -142,7 +142,9 @@ async function opensAccountMenu(app: ComposedApp): Promise<void> {
 
   fireEvent.click(screen.getByTestId(Handles.statusCurrentUser));
   expect(screen.queryByText('App crashed!')).toBeNull();
-  expect(screen.getByTestId(Handles.globalMenuSettings)).toBeInTheDocument();
+  await waitFor(() =>
+    expect(screen.getByTestId(Handles.globalMenuSettings)).toBeInTheDocument()
+  );
 }
 
 describe('app composition', () => {

@@ -151,10 +151,9 @@ test('a handoff floats and a reconnect leaves the held room alone', () => {
   const { setFollowing, setOnline } = renderGuestSession();
   const room = () =>
     document.querySelector('[data-component="ToastStackReserve"]');
-  const placement = () =>
-    document
-      .querySelector('[data-component="SpaceSessionNotice"]')
-      ?.getAttribute('data-placement');
+  const notice = () =>
+    document.querySelector('[data-component="SpaceSessionNotice"]');
+  const placement = () => notice()?.getAttribute('data-placement');
   flush();
   setFollowing(true);
   flush();
@@ -168,11 +167,66 @@ test('a handoff floats and a reconnect leaves the held room alone', () => {
   setOnline(false);
   flush();
   const held = room();
+  const offlineNotice = notice();
+  const offlineConnection = offlineNotice?.querySelector(
+    '[data-component="StackVertical"]'
+  );
   expect(held).not.toBeNull();
+  expect(offlineNotice?.parentElement?.getAttribute('data-toast-host')).toBe(
+    'top'
+  );
+  expect(offlineConnection).not.toBeNull();
   setOnline(true);
   flush();
+  const reconnectedNotice = notice();
+  const reconnectedConnection = reconnectedNotice?.querySelector(
+    '[data-component="StackVertical"]'
+  );
   expect(screen.getByText('Reconnected to the space.')).toBeTruthy();
   expect(room()).toBe(held);
+  expect(reconnectedNotice).not.toBe(offlineNotice);
+  expect(
+    reconnectedNotice?.parentElement?.getAttribute('data-toast-host')
+  ).toBe('bottom');
+  expect(reconnectedConnection).not.toBeNull();
+  expect(reconnectedConnection).not.toBe(offlineConnection);
+});
+
+test('host return mounts fresh SpaceSessionNotice and connection section nodes while preserving ToastReserve', () => {
+  const { setHostOffline } = renderGuestSession();
+  flush();
+  setHostOffline(true);
+  flush();
+  const held = document.querySelector('[data-component="ToastStackReserve"]');
+  const hostOfflineNotice = document.querySelector(
+    '[data-component="SpaceSessionNotice"]'
+  );
+  const hostOfflineConnection = hostOfflineNotice?.querySelector(
+    '[data-component="StackVertical"]'
+  );
+  expect(held).not.toBeNull();
+  expect(screen.getByTestId('space-host-offline')).toBeTruthy();
+  expect(hostOfflineNotice?.getAttribute('data-placement')).toBe('top');
+
+  setHostOffline(false);
+  flush();
+
+  const reconnectedNotice = document.querySelector(
+    '[data-component="SpaceSessionNotice"]'
+  );
+  const reconnectedConnection = reconnectedNotice?.querySelector(
+    '[data-component="StackVertical"]'
+  );
+  expect(document.querySelector('[data-component="ToastStackReserve"]')).toBe(
+    held
+  );
+  expect(screen.getByText('Reconnected to the space.')).toBeTruthy();
+  expect(reconnectedNotice).not.toBe(hostOfflineNotice);
+  expect(reconnectedNotice?.getAttribute('data-placement')).toBe(
+    'above-commands'
+  );
+  expect(reconnectedConnection).not.toBeNull();
+  expect(reconnectedConnection).not.toBe(hostOfflineConnection);
 });
 
 test('a guest cannot play while disconnected, checking the host or spectating', () => {

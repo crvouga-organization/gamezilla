@@ -96,8 +96,8 @@ function UsernameCard(props: UsernameCardProps): JSX.Element {
           id={rulesId}
         >
           <Trans>
-            {USERNAME_MIN_LENGTH} to {USERNAME_MAX_LENGTH} letters, numbers or
-            _. Saved in lowercase.
+            {USERNAME_MIN_LENGTH} to {USERNAME_MAX_LENGTH} letters, numbers, or
+            underscores (_). Saved in lowercase.
           </Trans>
         </Narrative>
       </Section>

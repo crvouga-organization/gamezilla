@@ -1,7 +1,16 @@
+import type {
+  GameAmbienceTheme,
+  GameCue,
+} from '@pkgs/turn-game-shared-ts/game-cue';
 import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createContext, useContext } from 'solid-js';
+import {
+  type Accessor,
+  createContext,
+  createEffect,
+  useContext,
+} from 'solid-js';
 
 type TurnGamesContextValue = {
   readonly rules: TurnGames;
@@ -58,4 +67,36 @@ export function useGameGoal() {
     read()
       .presentations.find((p) => p.id === gameId)
       ?.goal?.();
+}
+
+export type GameCuePort = {
+  readonly play: (cue: GameCue) => void;
+  readonly feel?: (cue: GameCue) => void;
+  readonly ambience?: (theme: GameAmbienceTheme) => () => void;
+};
+
+const SILENT: GameCuePort = { play: () => undefined, feel: () => undefined };
+
+const CuePortContext = createContext<GameCuePort>(SILENT);
+
+/** Provides the active game audio and haptic cue port to descendants. */
+export function GameCuePortProvider(props: {
+  readonly port: GameCuePort;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return <CuePortContext value={props.port}>{props.children}</CuePortContext>;
+}
+
+export function useGameCuePort(): GameCuePort {
+  return useContext(CuePortContext);
+}
+
+export function useGameAmbience(
+  theme: Accessor<GameAmbienceTheme | null>
+): void {
+  const port = useGameCuePort();
+  createEffect(theme, (active) => {
+    if (active === null || port.ambience === undefined) return undefined;
+    return port.ambience(active);
+  });
 }

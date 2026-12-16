@@ -2,7 +2,11 @@ import type { ActivityFeedItem } from '@libs/profile-shared-ts/social-result-que
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { History } from '@pkgs/ui-records-client-ts/history';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Empty,
+  Failure,
+  Loading,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Switch } from 'solid-js';
@@ -54,12 +58,45 @@ function ActivityEmptyState(props: {
   );
 }
 
+function ActivityUnavailable(props: {
+  readonly cause: 'offline' | 'failed';
+  readonly onRetry?: (() => void) | undefined;
+}): JSX.Element {
+  return (
+    <Failure
+      scope="section"
+      cause={props.cause === 'offline' ? 'offline' : 'failure'}
+      title={
+        props.cause === 'offline' ? (
+          <Trans>Activity is offline</Trans>
+        ) : (
+          <Trans>Activity could not be loaded</Trans>
+        )
+      }
+      body={
+        props.cause === 'offline' ? (
+          <Trans>Connect to the internet to load activity.</Trans>
+        ) : (
+          <Trans>Check your connection and try again.</Trans>
+        )
+      }
+      retry={{
+        label: <Trans>Try again</Trans>,
+        onClick: () => props.onRetry?.(),
+      }}
+      dataSet={{ testid: 'profile-activity-unavailable' }}
+    />
+  );
+}
+
 type FeedViewProps = {
   readonly isOwnProfile: boolean;
   readonly loading: boolean;
   readonly restricted: boolean;
   readonly items: readonly ActivityFeedItem[];
   readonly art?: ActivityArt | undefined;
+  readonly notDownloaded?: 'offline' | 'failed' | undefined;
+  readonly onRetry?: (() => void) | undefined;
 };
 
 export function SocialActivityFeedView(props: FeedViewProps): JSX.Element {
@@ -80,6 +117,11 @@ export function SocialActivityFeedView(props: FeedViewProps): JSX.Element {
               </Trans>
             }
           />
+        </Match>
+        <Match when={props.notDownloaded}>
+          {(cause) => (
+            <ActivityUnavailable cause={cause()} onRetry={props.onRetry} />
+          )}
         </Match>
         <Match when={props.items.length === 0}>
           <ActivityEmptyState isOwnProfile={props.isOwnProfile} />

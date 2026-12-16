@@ -1,29 +1,176 @@
 import type { CreateRoomTransport } from '@libs/app-env-client-ts/client-env';
-import {
-  apiUrlToRoomWebSocketUrl,
-  type RoomTicketPost,
-  requestRoomTicket,
-} from '@libs/spaces-shared-ts/space-room-url';
-import { WebSocketRoomTransport } from '@pkgs/room-adapter-web-shared-ts/websocket-transport';
-import { roomRoundTrip } from './room-transport-measures';
+import type { RoomTicketPost } from '@libs/spaces-shared-ts/space-room-url';
+import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
+import type {
+  ClientTransport,
+  ClientTransportHandlers,
+} from '@pkgs/room-root-shared-ts/transport';
+
+const SPACE_ROOM_URL = deferredModule(
+  () => import('@libs/spaces-shared-ts/space-room-url')
+);
+const WEBSOCKET_ROOM_TRANSPORT = deferredModule(
+  () => import('@pkgs/room-adapter-web-shared-ts/websocket-transport')
+);
+const ROOM_TRANSPORT_MEASURES = deferredModule(
+  () => import('./room-transport-measures')
+);
+
+type RoomTransportArgs = Parameters<CreateRoomTransport>[0];
+
+function attachTransportListeners(args: {
+  readonly created: ClientTransport;
+  readonly messageListeners: Set<(raw: unknown) => void>;
+  readonly handlerListeners: Set<ClientTransportHandlers>;
+  readonly cleanups: (() => void)[];
+}): void {
+  for (const listener of args.messageListeners) {
+    args.cleanups.push(args.created.subscribe(listener));
+  }
+  for (const handler of args.handlerListeners) {
+    args.cleanups.push(args.created.onHandlers(handler));
+  }
+}
+
+async function buildRealTransport(
+  args: RoomTransportArgs,
+  post: RoomTicketPost
+): Promise<ClientTransport> {
+  const [roomUrl, wsTransport, measures] = await Promise.all([
+    SPACE_ROOM_URL.load(),
+    WEBSOCKET_ROOM_TRANSPORT.load(),
+    ROOM_TRANSPORT_MEASURES.load(),
+  ]);
+  return new wsTransport.WebSocketRoomTransport({
+    clock: args.clock,
+    timers: args.timers,
+    random: args.random,
+    onRoundTrip: measures.roomRoundTrip,
+    url: async () => {
+      const roomTicket = await roomUrl.requestRoomTicket(post, {
+        apiUrl: args.apiUrl,
+        topic: args.topic,
+        installId: args.installId,
+        sessionToken: await args.getSessionToken(),
+      });
+      return roomUrl.apiUrlToRoomWebSocketUrl({ ...args, roomTicket });
+    },
+  });
+}
+
+type LazyTransportState = {
+  inner: ClientTransport | null;
+  pending: Promise<ClientTransport> | null;
+  readonly isDestroyed: () => boolean;
+  readonly messageListeners: Set<(raw: unknown) => void>;
+  readonly handlerListeners: Set<ClientTransportHandlers>;
+  readonly cleanups: (() => void)[];
+};
+
+function createLazyTransportState(
+  isDestroyed: () => boolean
+): LazyTransportState {
+  let inner: ClientTransport | null = null;
+  let pending: Promise<ClientTransport> | null = null;
+  const messageListeners = new Set<(raw: unknown) => void>();
+  const handlerListeners = new Set<ClientTransportHandlers>();
+  const cleanups: (() => void)[] = [];
+  return {
+    get inner() {
+      return inner;
+    },
+    set inner(next) {
+      inner = next;
+    },
+    get pending() {
+      return pending;
+    },
+    set pending(next) {
+      pending = next;
+    },
+    isDestroyed,
+    messageListeners,
+    handlerListeners,
+    cleanups,
+  };
+}
+
+function createLazyTransportLoader(
+  args: RoomTransportArgs,
+  post: RoomTicketPost,
+  state: LazyTransportState
+): () => Promise<ClientTransport> {
+  return () => {
+    if (state.inner !== null) return Promise.resolve(state.inner);
+    state.pending ??= buildRealTransport(args, post)
+      .then((created) => {
+        state.inner = created;
+        if (state.isDestroyed()) {
+          created.destroy();
+          return created;
+        }
+        attachTransportListeners({
+          created,
+          messageListeners: state.messageListeners,
+          handlerListeners: state.handlerListeners,
+          cleanups: state.cleanups,
+        });
+        return created;
+      })
+      .catch((error: unknown) => {
+        state.pending = null;
+        throw error;
+      });
+    return state.pending;
+  };
+}
+
+function createLazyRoomTransport(
+  args: RoomTransportArgs,
+  post: RoomTicketPost
+): ClientTransport {
+  let destroyed = false;
+  const state = createLazyTransportState(() => destroyed);
+  const ensureTransport = createLazyTransportLoader(args, post, state);
+
+  return {
+    get isConnected() {
+      return state.inner?.isConnected ?? false;
+    },
+    connect: async () => {
+      if (destroyed) return;
+      const transport = await ensureTransport();
+      if (!destroyed) return transport.connect();
+    },
+    sendJson: (payload) => state.inner?.sendJson(payload),
+    subscribe: (handler) => {
+      if (state.inner !== null) return state.inner.subscribe(handler);
+      state.messageListeners.add(handler);
+      return () => {
+        state.messageListeners.delete(handler);
+      };
+    },
+    onHandlers: (handlers) => {
+      if (state.inner !== null) return state.inner.onHandlers(handlers);
+      state.handlerListeners.add(handlers);
+      return () => {
+        state.handlerListeners.delete(handlers);
+      };
+    },
+    destroy: () => {
+      destroyed = true;
+      for (const stop of state.cleanups.splice(0)) stop();
+      state.messageListeners.clear();
+      state.handlerListeners.clear();
+      state.inner?.destroy();
+    },
+    probeLiveness: () => state.inner?.probeLiveness?.(),
+    reconnect: () => state.inner?.reconnect?.(),
+  };
+}
 
 export function wallSpaceRoomTransport(
   post: RoomTicketPost
 ): CreateRoomTransport {
-  return (args) =>
-    new WebSocketRoomTransport({
-      clock: args.clock,
-      timers: args.timers,
-      random: args.random,
-      onRoundTrip: roomRoundTrip,
-      url: async () => {
-        const roomTicket = await requestRoomTicket(post, {
-          apiUrl: args.apiUrl,
-          topic: args.topic,
-          installId: args.installId,
-          sessionToken: await args.getSessionToken(),
-        });
-        return apiUrlToRoomWebSocketUrl({ ...args, roomTicket });
-      },
-    });
+  return (args) => createLazyRoomTransport(args, post);
 }

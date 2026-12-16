@@ -7,9 +7,21 @@ import type {
   TrailArenaProps,
   TrailControls,
   TrailHeading,
+  TrailRider,
   TrailRiderIndex,
   TrailSlot,
 } from './trail-arena/types';
+
+export type ArenaSurfaceRider = Pick<
+  TrailRider,
+  'index' | 'label' | 'alive' | 'controlSlot'
+>;
+
+export type ArenaSurfaceControls = {
+  readonly enabled: boolean;
+  readonly riders: readonly ArenaSurfaceRider[];
+  readonly onDirection: (heading: TrailHeading, slot: TrailSlot) => void;
+};
 
 const ARROWS: Readonly<Record<string, TrailHeading>> = {
   arrowup: 'up',
@@ -101,7 +113,7 @@ function moveSwipe(
   props.onDirection(heading, swipe.slot);
 }
 
-function steeringChoices(options: TrailControls) {
+function steeringChoices(options: ArenaSurfaceControls) {
   return options.riders.flatMap((rider) => {
     const slot = rider.controlSlot;
     if (slot === null || !rider.alive || !options.enabled) return [];
@@ -114,7 +126,7 @@ function steeringChoices(options: TrailControls) {
   });
 }
 
-const arenaState = (options: TrailControls) => ({
+const arenaState = (options: ArenaSurfaceControls) => ({
   disabled:
     !options.enabled ||
     !options.riders.some((rider) => rider.controlSlot !== null && rider.alive),

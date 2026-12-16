@@ -1,10 +1,8 @@
 import type { JSX } from '@solidjs/web';
 import { type Accessor, dynamicComponent, Show } from 'solid-js';
 import { Button } from '../button/index';
-import type { IconComponent } from '../create-icon/index';
-import { iconPixels } from '../create-icon/index';
+import { type IconComponent, iconPixels, PlusIcon } from '../create-icon/index';
 import { FloatingActionButton } from '../floating-action-button/index';
-import { PlusIcon } from '../icons';
 import type { ScreenBasePrimaryAction } from '../screen-base-types';
 import type {
   MutationButtonProps,

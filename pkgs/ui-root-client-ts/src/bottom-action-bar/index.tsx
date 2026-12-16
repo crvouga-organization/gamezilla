@@ -4,11 +4,9 @@ import { For, Match, Switch } from 'solid-js';
 import {
   BottomActionBarAction,
   BottomActionBarButton,
+  type BottomActionBarItem,
+  type BottomActionBarProps,
 } from '../bottom-action-bar-parts/index';
-import type {
-  BottomActionBarItem,
-  BottomActionBarProps,
-} from '../bottom-action-bar-types';
 
 export const BOTTOM_ACTION_BAR_MIN_HEIGHT = 56;
 

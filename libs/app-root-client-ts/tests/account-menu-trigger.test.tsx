@@ -1,8 +1,17 @@
 import { afterEach, expect, mock, test } from 'bun:test';
+import { GlobalMenuIdentityRoot } from '@libs/app-env-client-ts/global-menu-identity-context';
+import { AppHeaderGlobalMenu } from '@libs/app-root-client-ts/app-header-global-menu';
 import { AppHeaderGlobalMenuView } from '@libs/app-root-client-ts/app-header-global-menu-view';
+import { DevicePortsProvider } from '@libs/app-root-client-ts/device-ports-context';
+import { OfflinePreferenceProvider } from '@libs/app-root-client-ts/offline-preference';
+import { SyncStatusRoot } from '@libs/app-root-client-ts/sync-status-context';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
 import { labelInName } from '@pkgs/a11y-shared-ts/name-rules';
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { Journey } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { createRouter, memoryHistory } from '@solidjs/router';
+import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
 import { renderChrome } from './render-chrome';
 
 afterEach(cleanup);
@@ -46,4 +55,81 @@ test('the account menu mutes and unmutes sound effects in place', () => {
     screen.getByRole('menuitem', { name: 'Mute sound effects' })
   ).toBeTruthy();
   expect(navigate).not.toHaveBeenCalled();
+});
+
+function mountGlobalMenu(): void {
+  const history = memoryHistory();
+  const Router = createRouter({
+    routes: [
+      {
+        path: '/',
+        component: () => (
+          <DevicePortsProvider
+            network={{
+              getState: () =>
+                Promise.resolve({
+                  type: 'WIFI',
+                  isConnected: true,
+                  isInternetReachable: true,
+                }),
+              subscribe: () => () => undefined,
+            }}
+            devMenu={{ registerItems: () => Promise.resolve() }}
+          >
+            <OfflinePreferenceProvider
+              controller={{
+                isOffline: () => false,
+                setOffline: () => undefined,
+                subscribe: () => () => undefined,
+                ready: () => Promise.resolve(),
+                persisted: () => Promise.resolve(),
+              }}
+            >
+              <SyncStatusRoot>
+                <GlobalMenuIdentityRoot>
+                  <AppHeaderGlobalMenu />
+                </GlobalMenuIdentityRoot>
+              </SyncStatusRoot>
+            </OfflinePreferenceProvider>
+          </DevicePortsProvider>
+        ),
+      },
+    ],
+    history: {
+      get: history.get,
+      set: history.set,
+      init: history.listen,
+      utils: { go: history.go },
+    },
+  });
+  renderChrome(() => (
+    <Router>
+      {(route) => <Journey history="local">{route.children}</Journey>}
+    </Router>
+  ));
+}
+
+test('hover preload keeps the trigger mounted across click and subsequent mounts', async () => {
+  mountGlobalMenu();
+  const trigger = screen.getByTestId(Handles.statusCurrentUser);
+  fireEvent.pointerEnter(trigger);
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(trigger.isConnected).toBe(true);
+  fireEvent.click(trigger);
+  flush();
+  await waitFor(() =>
+    expect(screen.getByTestId(Handles.globalMenuAccount)).toBeTruthy()
+  );
+
+  cleanup();
+  mountGlobalMenu();
+  const secondTrigger = screen.getByTestId(Handles.statusCurrentUser);
+  fireEvent.pointerEnter(secondTrigger);
+  await Promise.resolve();
+  fireEvent.click(secondTrigger);
+  flush();
+  await waitFor(() =>
+    expect(screen.getByTestId(Handles.globalMenuAccount)).toBeTruthy()
+  );
 });

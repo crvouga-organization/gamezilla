@@ -326,6 +326,7 @@ function watchWholeBoard(
     const fit = setFit((last) => steadyFit(last, next));
     if (pair && fit !== undefined && !isSideBySide(whole))
       pair.style.setProperty('--whole-board-fit', `${fit}px`);
+    else pair?.style.removeProperty('--whole-board-fit');
     return next;
   };
   const observer = createFitObserver(view, read);

@@ -161,11 +161,11 @@ test('storybook integration: the player list is reachable, scrollable and escapa
       players.evaluate((node) => node.scrollHeight <= node.clientHeight)
     )
     .toBe(true);
-  await page.setViewportSize({ width: 1440, height: 700 });
+  await page.setViewportSize({ width: 1440, height: 420 });
   await expectKeyboardScrolling(page, players);
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(players).not.toHaveAttribute('tabindex', '0');
-  await page.setViewportSize({ width: 1440, height: 700 });
+  await page.setViewportSize({ width: 1440, height: 420 });
   await expect(players).toHaveAttribute('tabindex', '0');
   await expectUsableGeometry(page);
 });

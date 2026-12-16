@@ -410,6 +410,9 @@
 .guidanceRow {
   min-height: var(--ui-control-size-sm);
 }
+.guidance [data-slot="collapsible-panel"]:not([hidden]) {
+  margin-block-start: var(--ui-space-1);
+}
 
 .badgeMotion[data-kind="cross"] {
   transform-box: fill-box;

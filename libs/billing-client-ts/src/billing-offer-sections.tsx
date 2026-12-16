@@ -32,15 +32,26 @@ function PriceInterval(props: {
 
 function PriceTerms(props: {
   readonly price: PriceSummary;
-  readonly perMonth: string;
+  readonly locale: string;
+  readonly hasDisplayOverride: boolean;
 }): JSX.Element {
-  const perMonth = (): string => props.perMonth;
+  const perMonth = (): string =>
+    formatMinorUnits(
+      props.price.perMonthAmount,
+      props.price.currency,
+      props.locale
+    );
   return (
     <Switch>
       <Match when={props.price.interval === 'month'}>
         <Trans>per month</Trans>
       </Match>
-      <Match when={props.price.interval === 'year'}>
+      <Match when={props.price.interval === 'year' && props.hasDisplayOverride}>
+        <Trans>per year</Trans>
+      </Match>
+      <Match
+        when={props.price.interval === 'year' && !props.hasDisplayOverride}
+      >
         <Trans>per year · {perMonth()}/month</Trans>
       </Match>
     </Switch>
@@ -60,19 +71,17 @@ function PriceRow(props: {
       props.price.currency,
       props.locale
     );
-  const perMonth = (): string =>
-    formatMinorUnits(
-      props.price.perMonthAmount,
-      props.price.currency,
-      props.locale
-    );
   return (
     <Entry
       behavior="read"
       title={<PriceInterval interval={props.price.interval} />}
       description={
         <Phrase purpose="citation" testId={Handles.billingPriceTerms}>
-          <PriceTerms price={props.price} perMonth={perMonth()} />
+          <PriceTerms
+            price={props.price}
+            locale={props.locale}
+            hasDisplayOverride={props.displayPriceOverride !== undefined}
+          />
         </Phrase>
       }
       control={
@@ -162,9 +171,7 @@ export function BillingBenefits(): JSX.Element {
           <Trans>Everything in the free plan, synced across your devices</Trans>
         }
       />
-      <Benefit
-        title={<Trans>Manage or cancel anytime from the billing portal</Trans>}
-      />
+      <Benefit title={<Trans>Manage or cancel anytime</Trans>} />
     </Collection>
   );
 }
