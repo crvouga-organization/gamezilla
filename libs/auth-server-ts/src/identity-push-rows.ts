@@ -25,7 +25,7 @@ export async function readAuthUserRow(
   userId: string
 ): Promise<readonly QueryRow[]> {
   return db.query(sql<QueryRow>`
-    SELECT id, created_at, updated_at, is_anon, deleted_at
+    SELECT id, created_at, updated_at, is_anon, NULL AS synthetic_at, deleted_at
     FROM auth_users
     WHERE id = ${userId}
     ORDER BY id
@@ -54,6 +54,7 @@ async function readAuthDeviceRow(
       user_agent,
       first_seen_at,
       last_seen_at,
+      NULL AS account_id,
       deleted_at
     FROM auth_devices
     WHERE id = ${deviceId}
