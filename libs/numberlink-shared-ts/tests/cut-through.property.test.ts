@@ -6,6 +6,7 @@ import {
 } from '@libs/numberlink-shared-ts/numberlink-drawing';
 import {
   applyNumberlinkAction,
+  createNumberlinkPreview,
   validateNumberlinkState,
 } from '@libs/numberlink-shared-ts/numberlink-state';
 import type {
@@ -99,6 +100,7 @@ test('any sequence of gestures keeps the board valid, cuts only to a start-attac
         const result = applyNumberlinkAction(BOARD, state, action);
         expect(result.valid).toBe(true);
         if (!result.valid) return;
+        expect(createNumberlinkPreview(state, BOARD)(action)).toEqual(result.value);
         expectOnlyShortenedBy(state, result.value, action);
         state = result.value;
       }

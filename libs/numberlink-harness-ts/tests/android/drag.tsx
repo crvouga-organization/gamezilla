@@ -29,10 +29,8 @@ const board = document.querySelector<HTMLElement>(
   '[data-testid="numberlink-board"]'
 );
 if (!board) throw new Error('Missing Numberlink board');
-function recordDrag(board: HTMLElement) {
-  const latency: number[] = [];
+function captureFrames(board: HTMLElement) {
   const frames: number[] = [];
-  let lastMove: number | undefined;
   let finished = false;
   async function recordFrames() {
     let lastFrame: number | undefined;
@@ -47,10 +45,19 @@ function recordDrag(board: HTMLElement) {
   board.addEventListener('pointerdown', () => void recordFrames(), {
     once: true,
   });
+  return { frames, stop() { finished = true; } };
+}
+
+function recordDrag(board: HTMLElement) {
+  const latency: number[] = [];
+  const dispatch: number[] = [];
+  const processing: number[] = [];
+  const capture = captureFrames(board);
+  let lastMove: { input: number; start: number } | undefined;
   board.addEventListener(
     'pointermove',
     (event) => {
-      lastMove = event.timeStamp;
+      lastMove = { input: event.timeStamp, start: performance.now() };
     },
     true
   );
@@ -64,7 +71,10 @@ function recordDrag(board: HTMLElement) {
       )
     )
       return;
-    latency.push(performance.now() - lastMove);
+    const end = performance.now();
+    dispatch.push(lastMove.start - lastMove.input);
+    processing.push(end - lastMove.start);
+    latency.push(end - lastMove.input);
     lastMove = undefined;
   });
   observer.observe(board, {
@@ -75,12 +85,40 @@ function recordDrag(board: HTMLElement) {
 
   return {
     latency,
-    frames,
+    dispatch,
+    processing,
+    frames: capture.frames,
     finish() {
-      finished = true;
+      capture.stop();
       observer.disconnect();
     },
   };
+}
+function startControl(board: HTMLElement) {
+  const svg = board.querySelector('svg');
+  if (!svg) throw new Error('Missing path layer');
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+  line.setAttribute('stroke', 'currentColor');
+  line.setAttribute('stroke-width', '32');
+  svg.append(line);
+  const box = board.getBoundingClientRect();
+  const dispatch: number[] = [];
+  board.addEventListener('pointerdown', (event) => {
+    event.stopImmediatePropagation();
+    board.setPointerCapture(event.pointerId);
+  }, true);
+  board.addEventListener('pointermove', (event) => {
+    const start = performance.now();
+    event.stopImmediatePropagation();
+    const x = ((event.clientX - box.left) / box.width) * 2000;
+    line.setAttribute('points', `50,50 ${x},50`);
+    dispatch.push(start - event.timeStamp);
+  }, true);
+  return () => ({
+    moves: dispatch.length,
+    medianDispatchMs: percentile(dispatch, 0.5),
+    p95DispatchMs: percentile(dispatch, 0.95),
+  });
 }
 const trace = recordDrag(board);
 
@@ -91,6 +129,10 @@ function percentile(samples: number[], fraction: number) {
 
 Object.assign(window, {
   numberlinkProbe: {
+    startControl() {
+      Object.assign(window, { controlMetrics: startControl(board) });
+      return {};
+    },
     bounds() {
       const box = board.getBoundingClientRect();
       const pitch = box.width / 20;
@@ -112,6 +154,10 @@ Object.assign(window, {
         updates: latency.length,
         medianMs: percentile(latency, 0.5),
         p95Ms: percentile(latency, 0.95),
+        medianDispatchMs: percentile(trace.dispatch, 0.5),
+        p95DispatchMs: percentile(trace.dispatch, 0.95),
+        medianProcessingMs: percentile(trace.processing, 0.5),
+        p95ProcessingMs: percentile(trace.processing, 0.95),
         p95FrameMs: percentile(frames, 0.95),
         framesOver25Ms: frames.filter((ms) => ms > 25).length,
         frames: frames.length,

@@ -40,6 +40,18 @@ public class NumberlinkDragTest {
         }
     }
 
+    private long stroke(float x, float y, float pitch, int moves) {
+        long start = SystemClock.uptimeMillis();
+        touch(start, MotionEvent.ACTION_DOWN, x, y);
+        for (int i = 1; i <= moves; i++) {
+            int column = 18 - Math.abs(i % 36 - 18);
+            SystemClock.sleep(16);
+            touch(start, MotionEvent.ACTION_MOVE, x + pitch * column, y);
+        }
+        SystemClock.sleep(200);
+        return start;
+    }
+
     @Test
     public void traceDenseBoard() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
@@ -54,20 +66,18 @@ public class NumberlinkDragTest {
             float pitch = (float) board.getDouble("pitch");
             float x = offset[0] + (float) board.getDouble("x");
             float y = offset[1] + (float) board.getDouble("y");
-            long start = SystemClock.uptimeMillis();
-            touch(start, MotionEvent.ACTION_DOWN, x, y);
-            // Repeated reversals exercise extension and backtracking without auto-finishing.
-            for (int i = 1; i <= 162; i++) {
-                int column = 18 - Math.abs(i % 36 - 18);
-                SystemClock.sleep(16);
-                touch(start, MotionEvent.ACTION_MOVE, x + pitch * column, y);
-            }
-            SystemClock.sleep(100);
+            long start = stroke(x, y, pitch, 162);
             JSONObject metrics = read(scenario, "window.numberlinkProbe.metrics()");
             Log.i("NumberlinkDrag", metrics.toString());
             touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);
             assertEquals("Last touched column", 18, metrics.getInt("column"));
             assertTrue("Missing stroke updates", metrics.getInt("updates") >= 100);
+            read(scenario, "window.numberlinkProbe.startControl()");
+            long control = stroke(x, y, pitch, 54);
+            JSONObject baseline = read(scenario, "window.controlMetrics()");
+            touch(control, MotionEvent.ACTION_UP, x + pitch * 18, y);
+            Log.i("NumberlinkDrag", "SVG control " + baseline);
+            assertTrue("Missing control moves", baseline.getInt("moves") >= 30);
             assertTrue("p95 input-to-path exceeded a 60 Hz frame: " + metrics,
                 metrics.getDouble("p95Ms") <= 1000.0 / 60);
         }
