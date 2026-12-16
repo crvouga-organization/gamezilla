@@ -11,15 +11,19 @@ import type {
   AudioPlayerHandle,
 } from '@pkgs/sounds-shared-ts/ports';
 import type { SpeakArgs, SpeakResult } from '@pkgs/tts-root-client-ts/solid';
-import { createSpeak, TtsProvider } from '@pkgs/tts-root-client-ts/solid';
-import { companionScript } from '@pkgs/tts-root-shared-ts/companion-script';
+import { createSpeak, TtsProvider, useTts } from '@pkgs/tts-root-client-ts/solid';
+import {
+  companionRecordings,
+  companionScript,
+} from '@pkgs/tts-root-shared-ts/companion-script';
 import { ttsCacheKey } from '@pkgs/tts-root-shared-ts/tts-cache-key';
 import {
   DEFAULT_TTS_VOICE,
   ttsProviderIdForVoice,
 } from '@pkgs/tts-root-shared-ts/tts-voice';
+import { OpeningContext } from '@pkgs/ui-root-client-ts/render-application';
 import { render } from '@solidjs/testing-library';
-import { type Accessor, createSignal } from 'solid-js';
+import { type Accessor, createEffect, createSignal } from 'solid-js';
 
 async function drain(): Promise<void> {
   for (let i = 0; i < 20; i++) await Promise.resolve();
@@ -312,4 +316,108 @@ test('normalizes typographic apostrophes when matching cached speech clips', asy
   expect(audio.players()).toHaveLength(1);
   expect(firstPlayerIsPlaying(audio)).toBe(true);
   mounted.unmount();
+});
+
+function CacheProbe(props: { readonly onSaved: () => void }) {
+  const tts = useTts();
+  createEffect(
+    () => tts.progress()?.saved ?? 0,
+    (saved) => {
+      if (saved > 0) props.onSaved();
+    }
+  );
+  return null;
+}
+
+async function mountOpeningApp() {
+  const store = new ObjectStoreImplInMemory();
+  const audio = createInMemoryAudioPlaybackPort();
+  const onDevice = present([...companionRecordings()].at(-1), 'last cue');
+  const key = await ttsCacheKey({
+    providerId: ttsProviderIdForVoice(DEFAULT_TTS_VOICE),
+    voice: DEFAULT_TTS_VOICE,
+    text: onDevice,
+    format: 'mp3',
+  });
+  await store.put(
+    `${ObjectStorePrefix.ttsAudio}${key}`,
+    new Uint8Array([1]),
+    'audio/mpeg'
+  );
+  const revealed: (() => void)[] = [];
+  const scanned = Promise.withResolvers<void>();
+  const requested = Promise.withResolvers<void>();
+  let requests = 0;
+  const [args, setArgs] = createSignal<SpeakArgs>({ text: '', enabled: false });
+  const mounted = render(() => (
+    <OpeningContext
+      value={{
+        queryTimers: () => null,
+        ready: () => undefined,
+        quietActivity: () => false,
+        afterReveal: (callback) => revealed.push(callback),
+        stage: (run) => run(),
+      }}
+    >
+      <HttpClientProvider
+        value={{
+          fetch: async () => {
+            requests += 1;
+            requested.resolve();
+            return new Response('audio', {
+              headers: { 'Content-Type': 'audio/mpeg' },
+            });
+          },
+        }}
+      >
+        <ObjectStoreProvider value={store}>
+          <AudioPlaybackProvider value={audio}>
+            <TtsProvider apiUrl="https://example.test" preloadCompanion>
+              <CacheProbe onSaved={scanned.resolve} />
+              <Companion args={args} />
+            </TtsProvider>
+          </AudioPlaybackProvider>
+        </ObjectStoreProvider>
+      </HttpClientProvider>
+    </OpeningContext>
+  ));
+  await scanned.promise;
+  await settle();
+  return {
+    mounted,
+    audio,
+    requested: requested.promise,
+    requests: () => requests,
+    cueOnDevice: () => setArgs({ text: onDevice, contextKey: 'opening' }),
+    reveal: () => {
+      for (const callback of revealed.splice(0)) callback();
+    },
+  };
+}
+
+async function settle(): Promise<void> {
+  for (let i = 0; i < 20; i++) {
+    await new Promise<void>((resolve) => setImmediate(resolve));
+  }
+}
+
+// regression: the voice library downloaded over the connection the app was booting on
+test('voice lines wait for the first screen, while cached ones already play', async () => {
+  const app = await mountOpeningApp();
+  app.cueOnDevice();
+  await settle();
+  expect(firstPlayerIsPlaying(app.audio)).toBe(true);
+  expect(app.requests()).toBe(0);
+  app.reveal();
+  await app.requested;
+  expect(app.requests()).toBeGreaterThan(0);
+  app.mounted.unmount();
+});
+
+test('leaving before the first screen downloads no voice lines', async () => {
+  const app = await mountOpeningApp();
+  app.mounted.unmount();
+  app.reveal();
+  await settle();
+  expect(app.requests()).toBe(0);
 });

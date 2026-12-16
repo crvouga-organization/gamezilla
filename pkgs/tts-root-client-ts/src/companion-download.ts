@@ -45,7 +45,8 @@ const script = deferredModule(
 
 export function createCompanionDownload(
   load: () => Promise<Loader>,
-  report: (progress: CompanionDownload) => void
+  report: (progress: CompanionDownload) => void,
+  mayDownload: () => Promise<void> = () => Promise.resolve()
 ) {
   let lines = new Set<string>();
   const ready = new Map<string, OpenRecording>();
@@ -81,8 +82,11 @@ export function createCompanionDownload(
       await scan(runtime, lines, { signal, localOnly: true }, update);
       if (online && !signal.aborted) {
         const missing = [...lines].filter((text) => !ready.has(text));
-        if (missing.length)
-          await scan(runtime, missing, { signal, localOnly: false }, update);
+        if (missing.length) {
+          await mayDownload();
+          if (!signal.aborted)
+            await scan(runtime, missing, { signal, localOnly: false }, update);
+        }
       }
     }
     if (current === controller) {

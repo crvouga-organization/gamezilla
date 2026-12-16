@@ -20,6 +20,7 @@ import type {
 } from '@pkgs/tts-root-shared-ts/tts-types';
 import type { Voice } from '@pkgs/tts-root-shared-ts/tts-voice';
 import { DEFAULT_TTS_VOICE } from '@pkgs/tts-root-shared-ts/tts-voice';
+import { useAfterOpeningReveal } from '@pkgs/ui-root-client-ts/render-application';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -73,6 +74,7 @@ type LazyTtsOptions = {
   readonly audio: AudioPlaybackPort;
   readonly volume: () => number;
   readonly initialProgress?: CompanionDownload | null | undefined;
+  readonly mayDownload: () => Promise<void>;
   readonly setSnapshot: (snapshot: TtsPlayerSnapshot) => void;
   readonly setCurrentText: (text: string) => void;
   readonly setEnvelope: (envelope: readonly number[] | null) => void;
@@ -171,7 +173,11 @@ function createLazyTtsController(options: LazyTtsOptions) {
   let active: AbortSignal | undefined;
   const runtime = createRuntimeLoader(options);
   const loadRuntime = runtime.load;
-  const download = createCompanionDownload(loadRuntime, report);
+  const download = createCompanionDownload(
+    loadRuntime,
+    report,
+    options.mayDownload
+  );
   return {
     progress,
     hasRecording: (text: string) =>
@@ -267,6 +273,20 @@ function computeSpeechVolume(
   );
 }
 
+/**
+ * The voice library is tens of megabytes, so fetching it waits for the first
+ * screen instead of taking the connection the app is still booting over.
+ */
+function whenOpened(
+  afterReveal: ReturnType<typeof useAfterOpeningReveal>
+): () => Promise<void> {
+  const opened = new Promise<void>((resolve) => {
+    if (afterReveal === null) resolve();
+    else afterReveal(() => resolve());
+  });
+  return () => opened;
+}
+
 function setupCompanionPreload(
   controller: ReturnType<typeof createLazyTtsController>,
   online: () => boolean,
@@ -325,6 +345,7 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
     createSignal<TtsPlayerSnapshot>(IDLE_SNAPSHOT);
   const [currentText, setCurrentText] = createSignal<string | null>(null);
   const [envelope, setEnvelope] = createSignal<readonly number[] | null>(null);
+  const mayDownload = whenOpened(useAfterOpeningReveal());
   const controller = untrack(() =>
     createLazyTtsController({
       apiUrl: props.apiUrl,
@@ -332,6 +353,7 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
       fetch: props.fetch ?? http.fetch.bind(http),
       audio,
       volume: () => untrack(speechVolume),
+      mayDownload,
       initialProgress: props.preloadCompanion
         ? { saved: 0, total: 0, busy: true }
         : null,
