@@ -16,20 +16,14 @@ export async function runExpectVisible(
   node: ExpectHost,
   options?: AssertionOptions
 ): Promise<void> {
-  await node.wait('visible', {
-    ...options,
-    description: options?.description ?? 'visible',
-  });
+  await node.wait('visible', options);
 }
 
 export async function runExpectHidden(
   node: ExpectHost,
   options?: AssertionOptions
 ): Promise<void> {
-  await node.wait('hidden', {
-    ...options,
-    description: options?.description ?? 'hidden',
-  });
+  await node.wait('hidden', options);
 }
 
 export async function runExpectText(
@@ -37,18 +31,11 @@ export async function runExpectText(
   expected: string,
   options?: AssertionOptions & { exact?: boolean }
 ): Promise<void> {
-  const exact = options?.exact !== false;
-  const description =
-    options?.description ??
-    `text ${exact ? 'equals' : 'contains'} "${expected}"`;
-
   await node.wait(
-    { text: expected, ...(options?.exact !== undefined ? { exact } : {}) },
     {
-      ...(options?.timeoutMs !== undefined
-        ? { timeoutMs: options.timeoutMs }
-        : {}),
-      description,
-    }
+      text: expected,
+      ...(options?.exact !== undefined ? { exact: options.exact } : {}),
+    },
+    options
   );
 }

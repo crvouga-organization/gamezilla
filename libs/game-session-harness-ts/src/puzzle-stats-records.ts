@@ -1,6 +1,7 @@
 import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
 import { spaceBarShown } from '@libs/harness-ts/driver-gestures';
 import type { ProductHarness } from '@libs/harness-ts/harness';
+import { dismissGameResult } from '@libs/spaces-harness-ts/space-bar-gestures';
 import {
   liveSpacePillShown,
   ownSpaceCard,
@@ -152,6 +153,7 @@ async function stepTowardStats(
   entered: StatsRoute
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
+  if (await dismissGameResult(ui, WAIT_MS)) return false;
   if (await ui.get(Handles.chessStatsElo).isVisible()) return true;
   const context: StatsRouteContext = { s, actorId, gameId, entered, ui };
   for (const step of STATS_ROUTE_STEPS) {

@@ -441,6 +441,14 @@ test('wait times out with TimeoutError / UiTestError on the injected clock', asy
   expect(errorOf(waitError).message).toContain(
     'Timed out after 50ms waiting for visible testId("missing")'
   );
+  const visibleError = await rejection(
+    driver.get('missing').expect.visible({ timeoutMs: 50 })
+  );
+  expect(errorOf(visibleError).message).toBe(errorOf(waitError).message);
+  const hiddenError = await rejection(
+    driver.get('count').expect.hidden({ timeoutMs: 50 })
+  );
+  expect(errorOf(hiddenError).message).toContain('hidden testId("count")');
   const textError = await driver
     .get('count')
     .expect.text('99', { timeoutMs: 50 })
