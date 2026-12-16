@@ -64,7 +64,7 @@ function DefaultOptionRow<T extends SelectValue>(props: {
       <Show when={props.option.preview !== undefined}>
         <div class="box shrink-0">{props.option.preview}</div>
       </Show>
-      <p class="text line-clamp-1 flex-1 min-w-0">{props.option.label}</p>
+      <p class="text controlLabel flex-1 min-w-0">{props.option.label}</p>
       <Show when={props.selected}>
         <CheckIcon size="md" tone="tint" />
       </Show>
