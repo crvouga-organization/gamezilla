@@ -11,7 +11,7 @@ const SEED = 1;
 test.each([
   [2445, 84, 'beforeCommit'],
   [5068, 94, 'afterCommit'],
-  [5068, 104, 'beforeCommit'],
+  [5068, 97, 'beforeCommit'],
 ] as const)(
   'a crash while settling seed %i at boundary %i %s restarts the device',
   async (seed, at, when) => {

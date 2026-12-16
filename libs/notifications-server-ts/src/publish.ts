@@ -51,9 +51,9 @@ export async function deactivateNotification(
   db: SqlTx,
   input: DeactivateNotificationInput,
   now: () => number
-): Promise<void> {
+): Promise<boolean> {
   const nowIso = managedUpdatedAtIso(now);
-  await db.run(
+  const result = await db.run(
     sql<void>`
       UPDATE notifications
          SET active = FALSE,
@@ -61,8 +61,10 @@ export async function deactivateNotification(
        WHERE user_id = ${input.userId}
          AND source_namespace = ${input.source.namespace}
          AND source_type = ${input.source.type}
-         AND source_id = ${input.source.id}`
+         AND source_id = ${input.source.id}
+         AND active = TRUE`
   );
+  return result.changes > 0;
 }
 
 export async function findNotificationById(

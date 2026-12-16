@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { setNotificationFanout } from '@libs/app-root-server-ts/outbox-drain';
 import type { NotificationActionContext } from '@libs/notifications-server-ts/action-registry';
 import { registerNotificationActionHandler } from '@libs/notifications-server-ts/action-registry';
 import { NOTIFICATIONS_SERVER } from '@libs/notifications-server-ts/sub-server';
@@ -7,6 +8,7 @@ import { performNotificationAction } from '@libs/notifications-shared-ts/perform
 import { NOTIFICATIONS_SUB } from '@libs/notifications-shared-ts/sub';
 import { setServerPubSub } from '@libs/pubsub-server-ts/server-pubsub';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { NotificationsEngine } from './notifications-engine';
 import { openNotificationsEngine } from './notifications-engine';
@@ -20,14 +22,19 @@ type Behaviour = (ctx: NotificationActionContext) => Promise<{
 type World = {
   readonly engine: NotificationsEngine;
   readonly published: string[];
+  readonly frames: Array<{ readonly topic: string; readonly data: unknown }>;
   readonly calls: NotificationActionContext[];
   behaviour: Behaviour;
 };
 
-function recordingPubSub(topics: string[]): PubSub {
+function recordingPubSub(
+  topics: string[],
+  frames: Array<{ readonly topic: string; readonly data: unknown }>
+): PubSub {
   return {
-    publish: async (topic) => {
+    publish: async (topic, data) => {
       topics.push(String(topic));
+      frames.push({ topic: String(topic), data });
     },
     subscribe: () => {
       throw new Error('publish-only');
@@ -43,10 +50,11 @@ async function withWorld<T>(body: (world: World) => Promise<T>): Promise<T> {
   const world: World = {
     engine,
     published: [],
+    frames: [],
     calls: [],
     behaviour: async () => ({ notifyUserIds: ['alice', 'bob'] }),
   };
-  setServerPubSub(recordingPubSub(world.published));
+  setServerPubSub(recordingPubSub(world.published, world.frames));
   registerNotificationActionHandler('friends', async (ctx) => {
     world.calls.push(ctx);
     return world.behaviour(ctx);
@@ -256,6 +264,47 @@ describe('performNotificationAction handler refusals', () => {
     }));
 });
 
+async function deactivateAliceNotification(
+  ctx: NotificationActionContext
+): Promise<{
+  readonly notifyUserIds: readonly string[];
+  readonly tables: readonly string[];
+}> {
+  await ctx.db.transaction(async (tx) => {
+    await tx.run(sql`
+      UPDATE notifications
+         SET active = FALSE
+       WHERE id = ${ALICE_ITEM}
+    `);
+  });
+  return { notifyUserIds: ['alice'], tables: ['notifications'] };
+}
+
+function readFanoutPayload(
+  frames: readonly { readonly topic: string; readonly data: unknown }[],
+  topic: string
+): {
+  readonly checkpoint: unknown;
+  readonly notificationIds: readonly unknown[];
+} | null {
+  for (const frame of frames) {
+    if (frame.topic !== topic) continue;
+    if (typeof frame.data !== 'object' || frame.data === null) continue;
+    const rows: unknown = Reflect.get(frame.data, 'rows');
+    if (typeof rows !== 'object' || rows === null) continue;
+    const items: unknown = Reflect.get(rows, 'notifications');
+    if (!Array.isArray(items)) continue;
+    const notificationIds = items.map((row) =>
+      typeof row === 'object' && row !== null ? Reflect.get(row, 'id') : null
+    );
+    return {
+      checkpoint: Reflect.get(frame.data, 'checkpoint'),
+      notificationIds,
+    };
+  }
+  return null;
+}
+
 describe('performNotificationAction retries and ordering', () => {
   test('an unexpected failure is retried, then succeeds without acting twice', () =>
     withWorld(async (w) => {
@@ -305,3 +354,25 @@ describe('performNotificationAction retries and ordering', () => {
       expect(order).toEqual(['accept', 'decline']);
     }));
 });
+
+function fixedCheckpoint(): string {
+  return '777';
+}
+
+test('performNotificationAction publishes fenced row images for writes made by the action handler', () =>
+  withWorld(async (w) => {
+    const restore = setNotificationFanout(
+      NOTIFICATIONS_SUB.topicMap,
+      fixedCheckpoint
+    );
+    try {
+      w.behaviour = deactivateAliceNotification;
+      await perform(w, { notificationId: ALICE_ITEM, actionId: 'accept' });
+      expect(readFanoutPayload(w.frames, 'user:alice')).toEqual({
+        checkpoint: '777',
+        notificationIds: [ALICE_ITEM],
+      });
+    } finally {
+      restore();
+    }
+  }));

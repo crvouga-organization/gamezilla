@@ -10,10 +10,12 @@ import {
 import type { AuthContext } from '@libs/auth-shared-ts/types';
 import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 import type { Context } from 'hono';
 import { Hono } from 'hono';
+import { authRowsByTopic, createAuthWriteCapture } from './auth-write-capture';
 import { EnsureAnonUserUseCase } from './ensure-anon-user-use-case';
 import { AuthSnapshotRefresher } from './refresh-auth-snapshot';
 
@@ -94,14 +96,20 @@ function requireBearerToken(header: string | null): string {
   return bearerToken;
 }
 
+export type AuthDomainWriteNotifier = (
+  userIds: readonly string[],
+  tables: readonly string[],
+  rowsByTopic?: ReadonlyMap<
+    string,
+    Readonly<Record<string, readonly QueryRow[]>>
+  >
+) => void | Promise<void>;
+
 export class AuthApiRoutes {
   constructor(
     private readonly clock: Clock,
     private readonly createId: CreateId,
-    private readonly onUserDomainWrite?: (
-      userIds: readonly string[],
-      tables: readonly string[]
-    ) => void | Promise<void>
+    private readonly onUserDomainWrite?: AuthDomainWriteNotifier
   ) {}
 
   build() {
@@ -115,8 +123,18 @@ export class AuthApiRoutes {
     return { clock: this.clock, createId: this.createId };
   }
 
-  private async userDomainWritten(userIds: readonly string[]): Promise<void> {
-    await this.onUserDomainWrite?.(userIds, IDENTITY_CHANGED_TABLES);
+  private async userDomainWritten(
+    userIds: readonly string[],
+    rowsByTopic?: ReadonlyMap<
+      string,
+      Readonly<Record<string, readonly QueryRow[]>>
+    >
+  ): Promise<void> {
+    await this.onUserDomainWrite?.(
+      userIds,
+      IDENTITY_CHANGED_TABLES,
+      rowsByTopic
+    );
   }
 
   private async ensureAnonUser(c: AuthRouteContext) {
@@ -126,13 +144,27 @@ export class AuthApiRoutes {
     const rawBody: unknown = await c.req.json().catch(() => null);
     const body = readAnonEnsureBody(rawBody);
 
-    const result = await new EnsureAnonUserUseCase(sql, this.resolved).execute({
+    const capture = createAuthWriteCapture(sql, deviceId, this.resolved);
+    const result = await new EnsureAnonUserUseCase(
+      capture.db,
+      this.resolved
+    ).execute({
       deviceId,
       forceNew: body.forceNew,
       ...(body.userId !== undefined ? { userId: body.userId } : {}),
     });
 
-    await this.userDomainWritten([result.userId, ...result.leftAccountIds]);
+    const captures = capture.captures();
+    if (captures.length > 0) {
+      const userIds = [result.userId, ...result.leftAccountIds];
+      const rowsByTopic = await authRowsByTopic({
+        db: sql,
+        captures,
+        userIds,
+        excludedUserIds: result.leftAccountIds,
+      });
+      await this.userDomainWritten(userIds, rowsByTopic);
+    }
 
     return c.json(
       { userId: result.userId, accountId: result.userId, isAnon: true },
@@ -148,8 +180,9 @@ export class AuthApiRoutes {
     );
     const deviceId = requireDeviceId(c.req.header(ANON_ID_HEADER));
 
+    const capture = createAuthWriteCapture(sql, deviceId, this.resolved);
     const accountId = await new BearerAuthResolver(
-      sql,
+      capture.db,
       authServer,
       this.resolved
     ).resolveAccountId(bearerToken, deviceId);
@@ -161,7 +194,7 @@ export class AuthApiRoutes {
     const body = readRefreshBody(rawBody);
 
     const leftAccountIds = await new AuthSnapshotRefresher(
-      sql,
+      capture.db,
       authServer
     ).refresh({
       bearerToken,
@@ -172,7 +205,17 @@ export class AuthApiRoutes {
       createId: this.resolved.createId,
     });
 
-    await this.userDomainWritten([accountId, ...leftAccountIds]);
+    const captures = capture.captures();
+    if (captures.length > 0) {
+      const userIds = [accountId, ...leftAccountIds];
+      const rowsByTopic = await authRowsByTopic({
+        db: sql,
+        captures,
+        userIds,
+        excludedUserIds: leftAccountIds,
+      });
+      await this.userDomainWritten(userIds, rowsByTopic);
+    }
 
     return c.json({ accountId, userId: accountId, isAnon: false }, 200);
   }
@@ -186,12 +229,22 @@ export class AuthApiRoutes {
     if (presented.length === 0 || !(await recognize(presented)))
       return c.json({ error: 'unauthorized' }, 401);
     const deviceId = requireDeviceId(c.req.header(ANON_ID_HEADER));
+    const sql = c.get('sqlClient');
+    const capture = createAuthWriteCapture(sql, deviceId, this.resolved);
     const userId = await new AnonUserService(
-      c.get('sqlClient'),
+      capture.db,
       this.resolved
     ).markDeviceUserSynthetic(deviceId, this.resolved.clock.now);
     if (userId === null) return c.json({ error: 'device_not_bound' }, 409);
-    await this.userDomainWritten([userId]);
+    const captures = capture.captures();
+    if (captures.length > 0) {
+      const rowsByTopic = await authRowsByTopic({
+        db: sql,
+        captures,
+        userIds: [userId],
+      });
+      await this.userDomainWritten([userId], rowsByTopic);
+    }
     return c.json({ userId }, 200);
   }
 }

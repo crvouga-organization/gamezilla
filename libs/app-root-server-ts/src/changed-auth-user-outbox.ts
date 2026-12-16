@@ -11,6 +11,7 @@ export function changedAuthUserOutbox(ports: {
   readonly outboxConsumers: OutboxConsumerRegistry;
   readonly clock: Clock;
   readonly createId: CreateId;
+  readonly nextCheckpoint?: () => string;
 }) {
   return async (
     externalUserId: string,
@@ -25,6 +26,9 @@ export function changedAuthUserOutbox(ports: {
         createId: store.createId,
         objectStore: store.objectStore,
         consumerRegistry: requestOutboxRegistry(ports.outboxConsumers),
+        ...(ports.nextCheckpoint === undefined
+          ? {}
+          : { nextCheckpoint: ports.nextCheckpoint }),
         eventIds: [eventId],
       });
     };

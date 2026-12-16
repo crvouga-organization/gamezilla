@@ -22,6 +22,7 @@ import { hasDueOutboxWork } from '@pkgs/outbox-shared-ts/due-work';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
+import { createMonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
 import {
   type TopicMap,
   topicMapCtxFromEnv,
@@ -81,8 +82,27 @@ function createActiveRegistry(): ActiveRegistry {
   };
 }
 
+type ActiveFanout = {
+  readonly topicMap: TopicMap;
+  readonly nextCheckpoint?: (() => string) | undefined;
+};
+
+function createActiveFanout() {
+  let current: ActiveFanout | null = null;
+  return {
+    set: (next: ActiveFanout | null) => {
+      const prev = current;
+      current = next;
+      return prev;
+    },
+    get: () => current,
+  };
+}
+
 const activeRegistry = createActiveRegistry();
+const activeFanout = createActiveFanout();
 const topicMaps = new WeakMap<OutboxConsumerRegistry, TopicMap>();
+const checkpointSources = new WeakMap<OutboxConsumerRegistry, () => string>();
 
 export function requestOutboxRegistry(
   all: OutboxConsumerRegistry
@@ -99,15 +119,47 @@ export function requestOutboxRegistry(
   );
   const topicMap = topicMaps.get(all);
   if (topicMap !== undefined) topicMaps.set(requests, topicMap);
+  const nextCheckpoint = checkpointSources.get(all);
+  if (nextCheckpoint !== undefined)
+    checkpointSources.set(requests, nextCheckpoint);
   return requests;
 }
 
 export function setOutboxConsumerRegistry(
   next: OutboxConsumerRegistry,
-  topicMap: TopicMap
+  topicMap: TopicMap,
+  nextCheckpoint?: () => string
 ): void {
   activeRegistry.set(next);
   topicMaps.set(next, topicMap);
+  if (nextCheckpoint !== undefined) checkpointSources.set(next, nextCheckpoint);
+  activeFanout.set({ topicMap, nextCheckpoint });
+}
+
+export function setNotificationFanout(
+  topicMap: TopicMap,
+  nextCheckpoint?: () => string
+): () => void {
+  const prev = activeFanout.set({ topicMap, nextCheckpoint });
+  return () => {
+    activeFanout.set(prev);
+  };
+}
+
+export function getComposedTopicMap(): TopicMap | undefined {
+  const registry = activeRegistry.get();
+  return (
+    activeFanout.get()?.topicMap ??
+    (registry === null ? undefined : topicMaps.get(registry))
+  );
+}
+
+export function nextComposedCheckpoint(now: () => number): string {
+  const registry = activeRegistry.get();
+  const next =
+    activeFanout.get()?.nextCheckpoint ??
+    (registry === null ? undefined : checkpointSources.get(registry));
+  return next !== undefined ? next() : createMonotonicCheckpoint(now).next();
 }
 
 export function getOutboxConsumerRegistry(): OutboxConsumerRegistry {
