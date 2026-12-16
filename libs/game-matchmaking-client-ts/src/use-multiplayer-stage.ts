@@ -159,8 +159,7 @@ export function useMultiplayerFind(data: MultiplayerData) {
 export function useMultiplayerConfirm(
   data: MultiplayerData,
   controls: MultiplayerControlsModel,
-  leaveAction: Accessor<MultiplayerConfirm | null>,
-  onLeft: (id: string) => void
+  leaveAction: Accessor<MultiplayerConfirm | null>
 ) {
   const [choice, setChoice] = createSignal<{
     id: string;
@@ -174,29 +173,11 @@ export function useMultiplayerConfirm(
       ? selected.kind
       : null;
   };
-  const [leaving, setLeaving] = createSignal(false);
-  const [accepted, setAccepted] = createSignal<string | null>(null);
-  // Mutation acknowledgement and the final board can arrive in either order.
-  createEffect(
-    () => {
-      const id = accepted();
-      const game = data.current();
-      if (!id || (game?.id === id && game.outcome === 'ongoing')) return null;
-      return { id, replaced: game !== null && game.id !== id };
-    },
-    (done) => {
-      if (!done) return;
-      setAccepted(null);
-      if (!done.replaced) onLeft(done.id);
-    }
-  );
   return {
     confirming,
-    leaving,
-    open: (kind: MultiplayerConfirm, fromBack = false): void => {
+    open: (kind: MultiplayerConfirm): void => {
       const game = data.game();
       if (!game) return;
-      setLeaving(fromBack);
       setChoice({ id: game.id, kind });
     },
     close: (): void => {
@@ -210,10 +191,8 @@ export function useMultiplayerConfirm(
       const kind = confirming();
       const id = data.rawGame()?.id;
       if (!kind || !id || id !== choice()?.id) return;
-      const back = leaving();
       if (kind === 'abort') await controls.abort();
       else await controls.resign();
-      if (back) setAccepted(id);
     },
   };
 }

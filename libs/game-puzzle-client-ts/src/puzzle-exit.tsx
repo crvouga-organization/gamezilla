@@ -1,49 +1,17 @@
-import { useHoldGameScreen } from '@libs/spaces-client-ts/use-game-screen';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
-import { type Accessor, createSignal } from 'solid-js';
+import { usePlayTransitions } from '@libs/spaces-client-ts/game-stage-back';
+import type { Accessor } from 'solid-js';
 
+// Content packs own their nested library trail. Leaving an attempt follows
+// the same confirmation and lock as leaving a standalone puzzle.
 export function usePuzzleExit(unfinished: Accessor<string | null>) {
-  // Navigation runs synchronously, before the room publishes the cleared board.
-  let exiting = false;
-  useHoldGameScreen(() => !exiting && unfinished() !== null);
-  const [asked, setAsked] = createSignal<{
-    id: string;
-    leave: () => void;
-  } | null>(() => {
-    unfinished();
-    return null;
-  });
-  const request = (leave: () => void) => {
+  const exit = usePlayTransitions(() => {
     const id = unfinished();
-    if (id === null) return leave();
-    setAsked({ id, leave });
+    return id === null
+      ? { phase: 'setup' }
+      : { phase: 'playing', id, action: 'exit' };
+  });
+  return {
+    Dialog: exit.Dialog,
+    request: (leave: () => void) => exit.back(leave, leave),
   };
-  const close = () => setAsked(null);
-  const Dialog = () => (
-    <Change
-      consequence="destructive"
-      visible={asked() !== null}
-      onClose={close}
-      title={<Trans>Exit puzzle?</Trans>}
-      message={<Trans>Minimize the space to keep the puzzle open.</Trans>}
-      submitLabel={<Trans>Exit puzzle</Trans>}
-      cancelLabel={<Trans>Keep playing</Trans>}
-      successTitle={<Trans>Puzzle closed</Trans>}
-      submitDataSet={{ testid: 'game-back-confirm' }}
-      cancelDataSet={{ testid: 'game-back-stay' }}
-      operation={async () => {
-        const choice = asked();
-        close();
-        if (!choice || choice.id !== unfinished()) return;
-        exiting = true;
-        try {
-          choice.leave();
-        } finally {
-          exiting = false;
-        }
-      }}
-    />
-  );
-  return { request, Dialog };
 }

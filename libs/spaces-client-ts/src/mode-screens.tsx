@@ -1,38 +1,26 @@
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import type { PlayNavigation } from './game-stage-back';
 import { DefineBackButton, useGameChoicesName } from './spaces-nav-context';
-import { useGameScreen } from './use-game-screen';
 
 export type ModeScreensProps = {
-  readonly playing: boolean;
+  readonly navigation: PlayNavigation;
   readonly setup: () => JSX.Element;
   readonly play: () => JSX.Element;
-  readonly leavePlay: () => void;
-  readonly leaveSetup?: () => void;
   readonly playBackLabel?: string | undefined;
 };
 
-function ModeBack(props: { readonly space: ModeScreensProps }): JSX.Element {
-  const navigation = useGameScreen();
-  const choices = useGameChoicesName();
-  const back = (): void => {
-    if (props.space.playing) return props.space.leavePlay();
-    props.space.leaveSetup?.();
-    navigation.showChoices();
-  };
-  return (
-    <DefineBackButton
-      onPress={back}
-      label={props.space.playing ? props.space.playBackLabel : choices()}
-    />
-  );
-}
-
 export function ModeScreens(props: ModeScreensProps): JSX.Element {
+  const choices = useGameChoicesName();
+  const nav = props.navigation;
   return (
     <>
-      <ModeBack space={props} />
-      <Show when={props.playing} fallback={props.setup()}>
+      <DefineBackButton
+        onPress={nav.back}
+        label={nav.playing() ? props.playBackLabel : choices()}
+      />
+      <nav.Dialog />
+      <Show when={nav.playing()} fallback={props.setup()}>
         {props.play()}
       </Show>
     </>

@@ -17,7 +17,6 @@ import {
   Show,
   untrack,
 } from 'solid-js';
-import { usePuzzleExit } from './puzzle-exit';
 import { PuzzleFeedRefusedChangeNotice } from './puzzle-feed-refused-change-notice';
 import { usePuzzleGame } from './puzzle-game-context';
 import { usePuzzlePrompt } from './puzzle-prompt';
@@ -289,7 +288,6 @@ export function PuzzlePlayScreen(
   props: { takeStart?: () => boolean } = {}
 ): JSX.Element {
   const state = usePuzzlePlayScreenState();
-  const exit = usePuzzleExit(state.unfinished);
   const visit = useModeVisit();
   let requested = props.takeStart?.() === true;
   createEffect(
@@ -322,11 +320,9 @@ export function PuzzlePlayScreen(
   );
   return (
     <>
-      <exit.Dialog />
       <ModeScreens
-        playing={state.activePuzzleId() !== null}
-        leavePlay={() => exit.request(state.leavePlay)}
-        playBackLabel={visit.fromMenu() ? undefined : t`Puzzles`}
+        navigation={state.navigation}
+        playBackLabel={visit.origin() === 'menu' ? undefined : t`Puzzles`}
         setup={() => <PuzzleSetup state={state} probe={probe} />}
         play={() => (
           <PuzzlePlayer

@@ -5,7 +5,7 @@ import { useSpaceRoomSessionId } from './space-room-context';
 
 export type ModeVisit = {
   readonly quickPlay: (game: string, screen: string) => void;
-  readonly fromMenu: () => boolean;
+  readonly origin: () => 'menu' | 'setup';
   readonly showSetup: () => void;
   readonly openLinked: (game: string, screen: string) => void;
   readonly shows: (id: string, over: boolean) => boolean;
@@ -22,7 +22,7 @@ export function useModeVisit(): ModeVisit {
   const key = (): string => space() ?? '';
   return {
     quickPlay: (game, screen) => history.quickPlay(key(), game, screen),
-    fromMenu: () => history.fromMenu(key()),
+    origin: () => (history.fromMenu(key()) ? 'menu' : 'setup'),
     showSetup: () => history.showSetup(key()),
     openLinked: (game, screen) => history.openLinked(key(), game, screen),
     shows: (id, over) => history.shows(key(), id, over),
