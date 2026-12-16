@@ -34,7 +34,7 @@ export function useOwnProfile() {
           bootstrap === 'ensured'))
     )
       return 'loading';
-    return profileId() === null && firstSyncError() ? 'failed' : 'ready';
+    return row() === null && firstSyncError() ? 'failed' : 'ready';
   });
   const identity = createMemo((): ProfileIdentity | null => {
     const id = profileId();

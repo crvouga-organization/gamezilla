@@ -3570,7 +3570,6 @@
         "@pkgs/a11y-shared-ts": "workspace:*",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
-        "@pkgs/secure-storage-root-shared-ts": "workspace:*",
         "@pkgs/ui-evidence-client-ts": "workspace:*",
         "@solidjs/testing-library": "catalog:",
         "@types/bun": "catalog:",
