@@ -23,14 +23,15 @@ function hintedToTheEnd(definition: string): boolean {
   return rules.complete(definition, state);
 }
 
-test('pressing hint again and again solves every hardest shipped board', () => {
-  expect(DRY_DOCK?.puzzles.length).toBeGreaterThan(0);
-  for (const puzzle of DRY_DOCK?.puzzles ?? [])
-    expect({
-      puzzle: puzzle.id,
-      solved: hintedToTheEnd(puzzle.definition),
-    }).toEqual({
-      puzzle: puzzle.id,
-      solved: true,
-    });
+const HARDEST = DRY_DOCK?.puzzles ?? [];
+
+test('the hardest shipped pack has boards to hint through', () => {
+  expect(HARDEST.length).toBeGreaterThan(0);
 });
+
+test.each(HARDEST.map((puzzle) => [puzzle.id, puzzle.definition]))(
+  'pressing hint again and again solves the hardest shipped board %s',
+  (_id, definition) => {
+    expect(hintedToTheEnd(definition)).toBe(true);
+  }
+);
