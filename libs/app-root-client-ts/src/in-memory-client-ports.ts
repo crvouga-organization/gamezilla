@@ -14,6 +14,7 @@ import { createMotionPreference } from '@pkgs/device-shared-ts/motion-preference
 import { createInMemoryNetworkStatePort } from '@pkgs/device-shared-ts/network-state';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
+import { recordAudioPlayback } from '@pkgs/sounds-shared-ts/recording-audio-playback-port';
 import { alwaysOnLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
 import { createSessionIdentityPort } from '@pkgs/uuid-shared-ts/session-identity';
 
@@ -93,7 +94,7 @@ export function createInMemoryClientPorts(options?: {
     lifecycle: alwaysOnLifecycle(),
     clipboard: createRecordingClipboard(),
     haptics: createRecordingHaptics(),
-    audio: createInMemoryAudioPlaybackPort(),
+    audio: recordAudioPlayback(createInMemoryAudioPlaybackPort()),
     devMenu: createInMemoryDevMenuPort(),
     objectStore: new ObjectStoreImplInMemory(),
     syncLease: createAlwaysOwnerSyncLease(),

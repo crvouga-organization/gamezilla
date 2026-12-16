@@ -54,6 +54,7 @@ const SPEECH_INTERFACE_DUCK = 0.5;
 
 type AudioPlayerLike = {
   volume: number;
+  cue?: string | undefined;
   seekTo: (seconds: number) => Promise<void>;
   play: () => void;
   pause?: () => void;
@@ -77,9 +78,13 @@ async function seekToStartForEngine(player: AudioPlayerLike): Promise<void> {
   }
 }
 
-async function playFromStart(player: AudioPlayerLike): Promise<void> {
+async function playFromStart(
+  player: AudioPlayerLike,
+  cue?: string
+): Promise<void> {
   try {
     await seekToStartForEngine(player);
+    player.cue = cue;
     playAudioOrIgnoreAutoplayBlock(() => player.play());
   } catch (error) {
     recordAudioFailure('play from start', error);
@@ -417,7 +422,7 @@ function createDispatcher(args: {
         command.url
       );
       player.volume = command.volume;
-      void playFromStart(player);
+      void playFromStart(player, command.event);
     }
     if (decision.commands.length > 0) args.syncMusic();
     return decision;

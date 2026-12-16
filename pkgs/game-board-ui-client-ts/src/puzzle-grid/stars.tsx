@@ -4,6 +4,7 @@ import styles from './stars.module.css';
 
 type Stars = 1 | 2 | 3;
 
+/** Three stars with the earned ones filled. Decorative, so the surrounding control names the score. */
 export function StarRow(props: { count: Stars }) {
   return (
     <span class={styles['row']} aria-hidden="true">
@@ -27,6 +28,7 @@ export function StarRow(props: { count: Stars }) {
   );
 }
 
+/** A puzzle's earned stars, announced as "N of 3 stars"; `compact` fits it into a level tile. */
 export function PuzzleScore(props: { stars: Stars; compact?: boolean }) {
   const { t } = useLingui();
   return (

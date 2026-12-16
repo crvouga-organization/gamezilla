@@ -96,7 +96,10 @@ function replayPayment(capture: CapturedPayment, statuses: number[]) {
     act: async (world) => {
       const provider = billingProviders(world).checkout();
       await provider.stripe.refunds.create({ charge: capture.heldChargeId });
-      const payload = JSON.stringify(capture.event);
+      const payload = JSON.stringify({
+        ...capture.event,
+        id: 'evt_replayed_after_retention',
+      });
       const signature = await Stripe.webhooks.generateTestHeaderStringAsync({
         payload,
         secret: provider.webhookSecret,

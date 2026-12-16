@@ -251,7 +251,7 @@ jobs:
     permissions:
       contents: read
       actions: read # read workflow attempt start time for stage deadline
-      pull-requests: write # post or update the UI quality report comment on the triggering PR
+      issues: write # post or update the UI quality report comment on the triggering PR
     env:
       SHARED_STARTED: ${{ needs.ui-quality-prepare.outputs.started }}
       UICLIP_PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number || '' }}

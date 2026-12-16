@@ -3,6 +3,7 @@ import {
   readPuzzleOnBoard,
   readPuzzleState,
 } from '@libs/game-session-harness-ts/puzzle-probe';
+import { JOURNEY_WAIT_MS } from '@libs/runtime-harness-ts/journey-gestures';
 import {
   expectMultiplayerWaiting,
   expectNoMultiplayerGame,
@@ -83,11 +84,15 @@ export function multiplayer(d: Device): Transition {
     ['App: Multiplayer'],
     async () => {
       await d.hit(H.gameChoice('multiplayer'));
-      await d.see('multiplayer-find');
+      await d.ui.get('multiplayer-find').wait('visible', {
+        timeoutMs: JOURNEY_WAIT_MS,
+        visibleOr: ['multiplayer-waiting'],
+      });
     },
   ];
 }
 export async function find(d: Device) {
+  if (await d.ui.get('multiplayer-waiting').isVisible()) return;
   await chooseMultiplayerTimeControl(d.ui, '5+0');
   await tapFindOpponent(d.ui);
   await expectMultiplayerWaiting(d.ui);

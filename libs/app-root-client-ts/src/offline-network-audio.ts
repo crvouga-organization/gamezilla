@@ -71,6 +71,12 @@ export function createOfflineAudioPlayback(
         set volume(value) {
           inner.volume = value;
         },
+        get cue() {
+          return inner.cue;
+        },
+        set cue(value) {
+          inner.cue = value;
+        },
         play: () =>
           allowed() ? inner.play() : Promise.reject(offlineNetworkError()),
         pause: () => inner.pause(),
