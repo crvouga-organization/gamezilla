@@ -6,7 +6,7 @@ import { Then } from '@libs/harness-ts/define';
 import { toldOf } from './game-session-set-up-world';
 import { gameOf } from './game-world';
 
-Then('{actor} is told {actor} cannot be invited', async (w, actor: string) =>
+Then('{actor} is told Bob cannot be invited', async (w, actor: string) =>
   toldOf(w, actor, 'cannot be invited')
 );
 Then(

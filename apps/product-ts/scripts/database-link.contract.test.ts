@@ -119,6 +119,7 @@ async function fakeDatabase(): Promise<{ readonly url: string }> {
 
 async function link(
   overrides: Partial<{
+    emulatesSingleWriter: boolean;
     sessions: number;
     roundTripMs: number;
     waitMs: number;
@@ -127,6 +128,7 @@ async function link(
   const database = await fakeDatabase();
   const started = await startDatabaseLink({
     upstreamUrl: database.url,
+    emulatesSingleWriter: overrides.emulatesSingleWriter ?? false,
     sessions: overrides.sessions ?? 10,
     roundTripMs: overrides.roundTripMs ?? 0,
     waitMs: overrides.waitMs ?? 5_000,
@@ -252,4 +254,25 @@ test('hanging up never waits for a session', async () => {
   leaver.hangUp();
   await leaver.closed;
   expect(performance.now() - hungUpAt).toBeLessThan(1_000);
+});
+
+test('an emulated writer waits behind another writer while readers use other sessions', async () => {
+  const started = await link({ emulatesSingleWriter: true });
+  const first = await connect(started);
+  const second = await connect(started);
+  const reader = await connect(started);
+  const begin = 'BEGIN ISOLATION LEVEL SERIALIZABLE';
+  await first.send(begin);
+  second.sendWithoutWaiting(begin);
+  await reader.send('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+  await reader.send('SELECT 1');
+  await reader.send('COMMIT');
+  expect(second.rounds()).toBe(1);
+  await first.send('COMMIT');
+  await second.until(() => second.rounds() > 1);
+  await second.send('COMMIT');
+  const { bills, peakSessions } = started.summary();
+  expect(peakSessions).toBe(2);
+  expect(bills.map((bill) => bill.roundTrips)).toEqual([2, 2, 3]);
+  expect(bills[1]?.waitedMs).toBeGreaterThan(0);
 });

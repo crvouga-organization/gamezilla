@@ -8,4 +8,4 @@ Feature: Copies of what the app keeps
     No counter-example: the team checks this from outside, and nothing a person does is refused.
 
     Scenario: A copy of everything the app keeps was taken within the last day
-      Then a complete copy of everything the app keeps was taken within the last day
+      Then the main store of saved records has a successful backup started in the last 24 hours

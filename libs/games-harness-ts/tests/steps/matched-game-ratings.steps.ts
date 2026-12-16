@@ -137,7 +137,7 @@ Given(
   }
 );
 Given(
-  '{actor} resigned the matched game and {actor} won',
+  '{actor} resigned the matched game and Alice won',
   async (w, loser: string) => {
     expect((await resignation(w, loser)).result.ok).toBe(true);
     await bothBoards(w, (g) => g.outcome !== 'ongoing');

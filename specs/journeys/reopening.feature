@@ -1,4 +1,4 @@
-@domain:journeys
+@domain:journeys @synthetic
 Feature: Using the app on a device that has opened the app before
   When a person opens the app on a device that has opened the app before, they want to use
   the tabs at once so they can choose where to go.

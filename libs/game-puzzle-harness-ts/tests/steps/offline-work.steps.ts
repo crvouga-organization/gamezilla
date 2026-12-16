@@ -66,8 +66,8 @@ Given(
 );
 
 Given(
-  "Bob's phone has no connection and has never had the puzzle {string}",
-  async (w, _title: string) => {
+  'Bob\'s phone has no connection and has never had the puzzle "River"',
+  async (w) => {
     await w.run.apply(arrangeUnavailableOfflinePuzzle);
   }
 );

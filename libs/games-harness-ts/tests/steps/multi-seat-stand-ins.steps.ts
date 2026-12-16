@@ -165,8 +165,8 @@ Then(
   }
 );
 Then(
-  "{actor}'s stand-in makes a move for {actor}'s side",
-  async (w, _standIn: string, person: string) => {
+  "Bob's stand-in makes a move for {actor}'s side",
+  async (w, person: string) => {
     const side = await sideShown(w, person);
     const earlier = before(w).current?.moves.length ?? 0;
     const seen = await w.s.until((s) => gameSessionView(s, 'alice'), {

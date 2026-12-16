@@ -44,6 +44,20 @@ export async function isPuzzleRetiredOnDevice(
   return rows[0] !== undefined && rows[0].deleted_at !== null;
 }
 
+export async function puzzleStarts(
+  s: ProductHarness,
+  actorId: string
+): Promise<readonly string[]> {
+  const db = actorLocalSql(s, actorId);
+  if (db === null) throw new Error(`${actorId} has no device database`);
+  const rows = await db.query(sql<{ readonly puzzle_id: string }>`
+    SELECT puzzle_id FROM chess_puzzle_interactions
+    WHERE kind = 'started' AND deleted_at IS NULL
+    ORDER BY "at" ASC, id ASC
+  `);
+  return rows.map((row) => row.puzzle_id);
+}
+
 export async function hasPlayedPuzzle(
   s: ProductHarness,
   actorId: string,

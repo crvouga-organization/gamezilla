@@ -1,7 +1,7 @@
 @domain:chess
 Feature: Chess's puzzle file is a Lichess file
-  When the team provides chess's puzzle file, they want only a Lichess file
-  accepted, so every chess puzzle the team adds comes from a Lichess file.
+  The team can add chess puzzles only from a Lichess file. If someone
+  selects another file, they can correct the choice before adding puzzles.
 
   Background:
     Given Alice is on the team for this environment

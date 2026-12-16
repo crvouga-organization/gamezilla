@@ -124,21 +124,15 @@ Then('Alice sees her Sokoban board is proven', async (w) => {
 Then('Alice sees her Sokoban board is not proven', async (w) => {
   expect(await proven(w, false)).toBe(false);
 });
-Then('Alice can play the private draft {string}', async (w, _title: string) => {
-  expect(await w.run.read(privatePlaytestOpens)).toBe(true);
+Then('Alice can play the private draft {string}', async (w, title: string) => {
+  expect(await w.run.read(privatePlaytestOpens, title)).toBe(true);
 });
-Then(
-  'Alice cannot play the private draft {string}',
-  async (w, _title: string) => {
-    expect(await w.run.read(privatePlaytestOpens)).toBe(false);
-  }
-);
-Then(
-  'Alice has no ordinary completion for {string}',
-  async (w, _title: string) => {
-    expect(await w.run.read(ordinaryCompletions, ALICE)).toBe(0);
-  }
-);
+Then('Alice cannot play the private draft "Corner"', async (w) => {
+  expect(await w.run.read(privatePlaytestOpens)).toBe(false);
+});
+Then('Alice has no ordinary completion for "First Steps"', async (w) => {
+  expect(await w.run.read(ordinaryCompletions, ALICE)).toBe(0);
+});
 Then(
   'Alice is told to complete a playtest of this board before publication',
   async (w) => {

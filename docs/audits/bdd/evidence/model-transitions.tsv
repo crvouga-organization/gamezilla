@@ -1,0 +1,1184 @@
+line	from	event	kind	to	tour_uses	status	finding
+973	Identity: Guest	SignedIn	system	Identity: Account signed in	17	FAIL	M01
+1055	Identity: Account signed in	SignedOut	system	Identity: Guest	2	FAIL	M01
+1058	Identity: Account signed in	The thirty-day sign-in expires	time	Identity: Guest	0	FAIL	M01
+1061	Identity: Account signed in	AccountDeletionConfirmed	system	Identity: Deleted account	1	FAIL	M01
+1003	Access: Free access	PaidAccessStarted	system	Access: Paid access	0	FAIL	M01
+1006	Access: Free access	SignedIn	system	Access: Access being confirmed	0	FAIL	M01
+1021	Access: Paid access	PaidAccessEnded	system	Access: Free access	0	FAIL	M01
+1024	Access: Paid access	SignedIn	system	Access: Access being confirmed	0	FAIL	M01
+1039	Access: Access being confirmed	PaidAccessStarted	system	Access: Paid access	3	FAIL	M01
+1042	Access: Access being confirmed	The current permission decision confirms free access	system	Access: Free access	0	FAIL	M01
+1045	Access: Access being confirmed	PaidAccessEnded	system	Access: Free access	0	FAIL	M01
+1048	Access: Access being confirmed	SignedIn	system	Access: Access being confirmed	0	FAIL	M01
+1079	Identity: Deleted account	Opens the app as a new guest	user	Identity: Guest	1	FAIL	M01
+13532	This device	Opens the administration site	user	Administration	0	FAIL	M01
+12496	App: Open	Opens Spaces	user	App: Spaces	23	FAIL	M01
+12499	App: Open	Opens Profile	user	App: Profile	3	FAIL	M01
+12502	App: Open	Opens Settings	user	App: Settings	11	FAIL	M01
+12505	App: Open	Opens Notifications	user	App: Notifications	2	FAIL	M01
+12508	App: Open	Opens people search	user	App: Friends	2	FAIL	M01
+12511	App: Open	Starts signing in	user	App: Signing in	12	FAIL	M01
+12514	App: Open	Opens a bug report	user	App: Bug report	2	FAIL	M01
+12517	App: Open	Opens the testing tool	user	App: Tools	11	FAIL	M01
+12520	App: Open	Opens an unknown app address	user	App: Unknown address	0	FAIL	M01
+12523	App: Open	Closes the app	user	App: App closed	1	FAIL	M01
+12526	App: Open	Opens an app update notice	user	Connection: Update available	1	FAIL	M01
+12529	App: Open	Opens a fresh device offline	user	Connection: Fresh device offline	1	FAIL	M01
+12532	App: Open	Opens a returning device offline	user	Connection: Saved app offline	1	FAIL	M01
+12535	App: Open	Opens game choices	user	App: Games	0	FAIL	M01
+1172	Spaces: Lobby	Creates below the hosting limit online	user	Spaces: Starting a space	16	FAIL	M01
+1175	Spaces: Lobby	Creates at the hosting limit	user	Spaces: Hosting limit reached	1	FAIL	M01
+1178	Spaces: Lobby	Creates or joins offline	user	Spaces: Connection required	0	FAIL	M01
+1181	Spaces: Lobby	Opens an open space link	user	Spaces: Joining a space	2	FAIL	M01
+1184	Spaces: Lobby	Opens an unknown space link	user	Spaces: Unknown space	0	FAIL	M01
+1187	Spaces: Lobby	Opens a stopped space link	user	Spaces: Stopped space	1	FAIL	M01
+1190	Spaces: Lobby	Returns to a hosted open space	user	Spaces: Hosting a space	10	FAIL	M01
+1193	Spaces: Lobby	Returns to a joined open space	user	Spaces: Joined a space	0	FAIL	M01
+1196	Spaces: Lobby	BecameFriends	system	Spaces: Lobby	0	FAIL	M01
+1199	Spaces: Lobby	FriendshipEnded	system	Spaces: Lobby	0	FAIL	M01
+1202	Spaces: Lobby	UsernameChanged	system	Spaces: Lobby	0	FAIL	M01
+1233	Spaces: Starting a space	SpaceOpened	system	Spaces: Hosting a space	16	FAIL	M01
+1236	Spaces: Starting a space	Space creation fails	system	Spaces: Creation failed	0	FAIL	M01
+1270	Spaces: Creation failed	Tries starting the space again	user	Spaces: Starting a space	0	FAIL	M01
+1304	Spaces: Hosting limit reached	Opens Plus from the hosting limit	user	App: Billing	1	FAIL	M01
+1307	Spaces: Hosting limit reached	PaidAccessStarted	system	Spaces: Lobby	0	FAIL	M01
+1341	Spaces: Connection required	Connection returns	system	Spaces: Lobby	0	FAIL	M01
+1356	Spaces: Joining a space	PersonJoined	system	Spaces: Joined a space	3	FAIL	M01
+1359	Spaces: Joining a space	SpaceEnded	system	Spaces: Stopped space	0	FAIL	M01
+1393	Spaces: Unknown space	Returns to Spaces	user	Spaces: Lobby	0	FAIL	M01
+1420	Spaces: Hosting a space	Shares the space link	user	Spaces: Sharing a link	1	FAIL	M01
+1423	Spaces: Hosting a space	Renames the space	user	Spaces: Editing a name	1	FAIL	M01
+1426	Spaces: Hosting a space	Chooses to stop the space	user	Spaces: Confirming stopping	1	FAIL	M01
+1429	Spaces: Hosting a space	The host loses connection	system	Spaces: Offline host	0	FAIL	M01
+1432	Spaces: Hosting a space	Opens chess choices	user	Games: Chess choices	24	FAIL	M01
+1435	Spaces: Hosting a space	AccountDeletionConfirmed	system	Spaces: Stopped space	0	FAIL	M01
+1438	Spaces: Hosting a space	PersonJoined	system	Spaces: Hosting a space	0	FAIL	M01
+1441	Spaces: Hosting a space	PersonLeft	system	Spaces: Hosting a space	0	FAIL	M01
+1444	Spaces: Hosting a space	UsernameChanged	system	Spaces: Hosting a space	0	FAIL	M01
+1478	Spaces: Joined a space	Chooses to leave the space	user	Spaces: Confirming leaving	2	FAIL	M01
+1481	Spaces: Joined a space	Opens chess choices	user	Games: Chess choices	0	FAIL	M01
+1484	Spaces: Joined a space	SpaceEnded	system	Spaces: Stopped space	0	FAIL	M01
+1487	Spaces: Joined a space	PersonJoined	system	Spaces: Joined a space	0	FAIL	M01
+1490	Spaces: Joined a space	PersonLeft	system	Spaces: Joined a space	0	FAIL	M01
+1493	Spaces: Joined a space	UsernameChanged	system	Spaces: Joined a space	0	FAIL	M01
+1527	Spaces: Sharing a link	Closes space sharing	user	Spaces: Hosting a space	1	FAIL	M01
+1561	Spaces: Editing a name	Saves an allowed space name	user	Spaces: Hosting a space	1	FAIL	M01
+1564	Spaces: Editing a name	Saves a refused space name	user	Spaces: Name refused	1	FAIL	M01
+1567	Spaces: Editing a name	Cancels space renaming	user	Spaces: Hosting a space	0	FAIL	M01
+1601	Spaces: Name refused	Edits the space name again	user	Spaces: Editing a name	1	FAIL	M01
+1635	Spaces: Confirming stopping	Cancels stopping the space	user	Spaces: Hosting a space	0	FAIL	M01
+1638	Spaces: Confirming stopping	Confirms stopping the space	user	Spaces: Stopping a space	1	FAIL	M01
+1672	Spaces: Stopping a space	SpaceEnded	system	Spaces: Stopped space	1	FAIL	M01
+1675	Spaces: Stopping a space	Space stopping fails	system	Spaces: Stopping failed	0	FAIL	M01
+1709	Spaces: Stopping failed	Tries stopping the space again	user	Spaces: Stopping a space	0	FAIL	M01
+1726	Spaces: Confirming leaving	Cancels leaving the space	user	Spaces: Joined a space	0	FAIL	M01
+1729	Spaces: Confirming leaving	Confirms leaving the space	user	Spaces: Leaving a space	2	FAIL	M01
+1732	Spaces: Confirming leaving	PersonLeft	system	Spaces: Left space	0	FAIL	M01
+1751	Spaces: Leaving a space	PersonLeft	system	Spaces: Left space	2	FAIL	M01
+1754	Spaces: Leaving a space	SpaceEnded	system	Spaces: Stopped space	0	FAIL	M01
+1772	Spaces: Left space	Joins the open space again	user	Spaces: Joining a space	1	FAIL	M01
+1775	Spaces: Left space	Returns to the lobby after leaving	user	Spaces: Lobby	0	FAIL	M01
+1778	Spaces: Left space	SpaceEnded	system	Spaces: Stopped space	0	FAIL	M01
+1812	Spaces: Offline host	Connection returns to the open space	system	Spaces: Hosting a space	0	FAIL	M01
+1815	Spaces: Offline host	SpaceEnded	system	Spaces: Stopped space	0	FAIL	M01
+1832	Spaces: Stopped space	Returns to Spaces	user	Spaces: Lobby	2	FAIL	M01
+1877	Profile: Viewing the profile	Chooses to sign out	user	Profile: Confirming sign out	1	FAIL	M01
+1880	Profile: Viewing the profile	Starts editing the profile	user	Profile: Editing the profile	1	FAIL	M01
+1883	Profile: Viewing the profile	Opens account devices while signed in	user	Profile: Account devices	1	FAIL	M01
+1886	Profile: Viewing the profile	Opens account devices as a guest	user	Profile: Devices need sign-in	0	FAIL	M01
+1889	Profile: Viewing the profile	Opens the profile on another device	user	Profile: Viewing the profile	0	FAIL	M01
+1892	Profile: Viewing the profile	UsernameChanged	system	Profile: Viewing the profile	0	FAIL	M01
+1895	Profile: Viewing the profile	The team stops allowing this saved username	system	Profile: Stand-in name	0	FAIL	M01
+1915	Profile: Account devices	Another account device signs out	system	Profile: Account devices	0	FAIL	M01
+1918	Profile: Account devices	Signs out everywhere	user	Profile: Signing out everywhere	1	FAIL	M01
+1921	Profile: Account devices	Returns to their profile	user	Profile: Viewing the profile	0	FAIL	M01
+1936	Profile: Devices need sign-in	Returns to their profile	user	Profile: Viewing the profile	0	FAIL	M01
+1951	Profile: Signing out everywhere	SignedOut	system	Profile: Viewing the profile	1	FAIL	M01
+1971	Profile: Stand-in name	Starts editing the profile	user	Profile: Editing the profile	0	FAIL	M01
+1974	Profile: Stand-in name	The team allows this saved username again	system	Profile: Viewing the profile	0	FAIL	M01
+1977	Profile: Stand-in name	UsernameChanged	system	Profile: Viewing the profile	0	FAIL	M01
+1998	Profile: Confirming sign out	Cancels signing out	user	Profile: Viewing the profile	0	FAIL	M01
+2001	Profile: Confirming sign out	Confirms signing out	user	Profile: Signing out	1	FAIL	M01
+2022	Profile: Signing out	SignedOut	system	Profile: Viewing the profile	1	FAIL	M01
+2025	Profile: Signing out	Signing out fails	system	Profile: Sign-out failed	0	FAIL	M01
+2046	Profile: Sign-out failed	Tries signing out again	user	Profile: Signing out	0	FAIL	M01
+2078	Profile: Editing the profile	Saves an allowed profile	user	Profile: Profile saved	1	FAIL	M01
+2081	Profile: Editing the profile	Saves a taken username	user	Profile: Username taken	1	FAIL	M01
+2084	Profile: Editing the profile	Saves a malformed or reserved username	user	Profile: Username refused	0	FAIL	M01
+2087	Profile: Editing the profile	Saves too soon after renaming	user	Profile: Rename wait required	0	FAIL	M01
+2090	Profile: Editing the profile	Saves the profile offline	user	Profile: Connection required	0	FAIL	M01
+2093	Profile: Editing the profile	Cancels editing the profile	user	Profile: Viewing the profile	0	FAIL	M01
+2113	Profile: Profile saved	Edits the profile again	user	Profile: Editing the profile	0	FAIL	M01
+2116	Profile: Profile saved	Returns to their profile	user	Profile: Viewing the profile	1	FAIL	M01
+2137	Profile: Username taken	Changes the refused username	user	Profile: Editing the profile	1	FAIL	M01
+2158	Profile: Username refused	Changes the refused username	user	Profile: Editing the profile	0	FAIL	M01
+2179	Profile: Rename wait required	Returns to their profile	user	Profile: Viewing the profile	0	FAIL	M01
+2200	Profile: Connection required	Connection returns	system	Profile: Editing the profile	0	FAIL	M01
+2254	Sign In: Choosing a method	Chooses Google online	user	Sign In: At Google or Apple	12	FAIL	M01
+2257	Sign In: Choosing a method	Chooses Apple where available online	user	Sign In: At Google or Apple	0	FAIL	M01
+2260	Sign In: Choosing a method	Chooses a sign-in method offline	user	Sign In: Connection required	0	FAIL	M01
+2263	Sign In: Choosing a method	Chooses an unavailable sign-in method	user	Sign In: Method unavailable	0	FAIL	M01
+2266	Sign In: Choosing a method	Cancels signing in	user	Sign In: Sign-in abandoned	0	FAIL	M01
+2290	Sign In: At Google or Apple	Provider proves an existing account	system	Sign In: Sign-in completed	12	FAIL	M01
+2293	Sign In: At Google or Apple	Provider proves a new address with no match	system	Sign In: Sign-in completed	0	FAIL	M01
+2296	Sign In: At Google or Apple	Provider proves a verified non-relay address match	system	Sign In: Sign-in completed	0	FAIL	M01
+2299	Sign In: At Google or Apple	Provider finds a match needing account proof	system	Sign In: Confirming an account match	0	FAIL	M01
+2302	Sign In: At Google or Apple	Provider sign-in fails	system	Sign In: Provider failed	0	FAIL	M01
+2305	Sign In: At Google or Apple	Provider sign-in is abandoned	system	Sign In: Sign-in abandoned	0	FAIL	M01
+2308	Sign In: At Google or Apple	An invalid or stolen sign-in is refused	system	Sign In: Sign-in refused	0	FAIL	M01
+2328	Sign In: Confirming an account match	Proves the matching account	user	Sign In: Sign-in completed	0	FAIL	M01
+2331	Sign In: Confirming an account match	Keeps the accounts separate	user	Sign In: Sign-in completed	0	FAIL	M01
+2334	Sign In: Confirming an account match	Proves a different account	user	Sign In: Account proof refused	0	FAIL	M01
+2337	Sign In: Confirming an account match	The ten-minute matching chance expires	time	Sign In: Match expired	0	FAIL	M01
+2364	Sign In: Account proof refused	Tries proving the matching account again	user	Sign In: Confirming an account match	0	FAIL	M01
+2367	Sign In: Account proof refused	Cancels signing in	user	Sign In: Sign-in abandoned	0	FAIL	M01
+2394	Sign In: Match expired	Starts signing in again	user	Sign In: Choosing a method	0	FAIL	M01
+2412	Sign In: Provider failed	Tries provider sign-in again	user	Sign In: At Google or Apple	0	FAIL	M01
+2415	Sign In: Provider failed	Cancels signing in	user	Sign In: Sign-in abandoned	0	FAIL	M01
+2430	Sign In: Sign-in refused	Starts signing in again	user	Sign In: Choosing a method	0	FAIL	M01
+2457	Sign In: Connection required	Connection returns	system	Sign In: Choosing a method	0	FAIL	M01
+2484	Sign In: Method unavailable	Chooses another sign-in method	user	Sign In: Choosing a method	0	FAIL	M01
+2511	Sign In: Sign-in completed	SignedIn	system	Sign In: Sign-in completed	12	FAIL	M01
+2514	Sign In: Sign-in completed	Returns to their profile after signing in	user	App: Profile	12	FAIL	M01
+2517	Sign In: Sign-in completed	Returns to the puzzle after signing in	user	App: Puzzles	0	FAIL	M01
+2520	Sign In: Sign-in completed	Returns to billing after signing in	user	App: Billing	0	FAIL	M01
+2535	Sign In: Sign-in abandoned	Returns to the profile after cancelling	user	App: Profile	0	FAIL	M01
+2538	Sign In: Sign-in abandoned	Starts signing in again	user	Sign In: Choosing a method	0	FAIL	M01
+2572	Sign In Methods: Connected methods	Connects a different provider with recent account proof	user	Sign In Methods: Connecting a method	1	FAIL	M01
+2575	Sign In Methods: Connected methods	Connects without recent account proof	user	Sign In Methods: Proof required	0	FAIL	M01
+2578	Sign In Methods: Connected methods	Connects an already owned or same-provider method	user	Sign In Methods: Method refused	0	FAIL	M01
+2581	Sign In Methods: Connected methods	Removes a method while another remains	user	Sign In Methods: Confirming method removal	0	FAIL	M01
+2584	Sign In Methods: Connected methods	Removes the last method	user	Sign In Methods: Last method required	0	FAIL	M01
+2599	Sign In Methods: Connecting a method	Provider confirms the connected method	system	Sign In Methods: Connected methods	1	FAIL	M01
+2602	Sign In Methods: Connecting a method	Provider refuses connecting the method	system	Sign In Methods: Method refused	0	FAIL	M01
+2605	Sign In Methods: Connecting a method	Cancels connecting a method	user	Sign In Methods: Connected methods	0	FAIL	M01
+2620	Sign In Methods: Proof required	Proves the current account again	user	Sign In Methods: Connected methods	0	FAIL	M01
+2635	Sign In Methods: Method refused	Returns to connected sign-in methods	user	Sign In Methods: Connected methods	0	FAIL	M01
+2650	Sign In Methods: Confirming method removal	Confirms method removal	user	Sign In Methods: Connected methods	0	FAIL	M01
+2653	Sign In Methods: Confirming method removal	Cancels method removal	user	Sign In Methods: Connected methods	0	FAIL	M01
+2668	Sign In Methods: Last method required	Returns to connected sign-in methods	user	Sign In Methods: Connected methods	0	FAIL	M01
+2711	Settings: Settings home	Changes the sound preference	user	Settings: Settings home	1	FAIL	M01
+2714	Settings: Settings home	Opens About	user	Settings: About	1	FAIL	M01
+2717	Settings: Settings home	Opens account privacy	user	App: Privacy	2	FAIL	M01
+2720	Settings: Settings home	Opens billing plans	user	App: Billing	3	FAIL	M01
+2723	Settings: Settings home	Opens connected sign-in methods	user	App: Sign-in methods	1	FAIL	M01
+2744	Settings: About	Returns to Settings	user	Settings: Settings home	0	FAIL	M01
+2786	Privacy: Account privacy	Requests deletion with recent proof online	user	Privacy: Confirming deletion	1	FAIL	M01
+2789	Privacy: Account privacy	Requests deletion with old proof	user	Privacy: Recent proof required	0	FAIL	M01
+2792	Privacy: Account privacy	Requests an export with recent proof online	user	Privacy: Preparing an export	2	FAIL	M01
+2795	Privacy: Account privacy	Requests a privacy action offline	user	Privacy: Connection required	0	FAIL	M01
+2798	Privacy: Account privacy	Requests account privacy as a guest	user	Privacy: Account required	0	FAIL	M01
+2818	Privacy: Recent proof required	Proves the current account again	user	Privacy: Account privacy	0	FAIL	M01
+2838	Privacy: Account required	SignedIn	system	Privacy: Account privacy	0	FAIL	M01
+2857	Privacy: Connection required	Connection returns	system	Privacy: Account privacy	0	FAIL	M01
+2876	Privacy: Confirming deletion	Confirms permanent account deletion	user	Privacy: Deleting the account	1	FAIL	M01
+2879	Privacy: Confirming deletion	Cancels permanent account deletion	user	Privacy: Account privacy	0	FAIL	M01
+2899	Privacy: Deleting the account	AccountDeletionConfirmed	system	Privacy: Deletion confirmed	1	FAIL	M01
+2902	Privacy: Deleting the account	Account deletion fails	system	Privacy: Deletion failed	0	FAIL	M01
+2922	Privacy: Deletion failed	Tries account deletion again	user	Privacy: Confirming deletion	0	FAIL	M01
+2942	Privacy: Deletion confirmed	Membership cancellation remains pending	system	Privacy: Cancellation pending	1	FAIL	M01
+2945	Privacy: Deletion confirmed	Membership cancellation completes	system	Privacy: Cancellation complete	0	FAIL	M01
+2965	Privacy: Cancellation pending	Membership cancellation completes	system	Privacy: Cancellation complete	1	FAIL	M01
+2985	Privacy: Cancellation complete	Opens the app as a new guest	user	App: Spaces	1	FAIL	M01
+3004	Privacy: Preparing an export	The complete export becomes ready within twenty-four hours	system	Privacy: Export ready	2	FAIL	M01
+3007	Privacy: Preparing an export	Preparing the export fails	system	Privacy: Export failed	0	FAIL	M01
+3031	Privacy: Export ready	Downloads the owned export with recent proof online	user	Privacy: Export downloaded	2	FAIL	M01
+3034	Privacy: Export ready	Seven days pass after the export became ready	time	Privacy: Export expired	0	FAIL	M01
+3037	Privacy: Export ready	Another person tries downloading the export	user	Privacy: Download refused	0	FAIL	M01
+3057	Privacy: Download refused	Returns to account privacy	user	Privacy: Account privacy	0	FAIL	M01
+3077	Privacy: Export downloaded	Returns to account privacy	user	Privacy: Account privacy	2	FAIL	M01
+3097	Privacy: Export failed	Requests another export with recent proof	user	Privacy: Preparing an export	0	FAIL	M01
+3117	Privacy: Export expired	Requests a fresh export with recent proof	user	Privacy: Preparing an export	0	FAIL	M01
+3183	Billing: Plans	Current billing information shows a trial	system	Billing: Trial	0	FAIL	M01
+3186	Billing: Plans	Current billing information shows an active membership	system	Billing: Active membership	1	FAIL	M01
+3189	Billing: Plans	Current billing information shows available Plus credit	system	Billing: Plus credit available	0	FAIL	M01
+3192	Billing: Plans	Current billing information shows an ended membership	system	Billing: Ended membership in grace	0	FAIL	M01
+3195	Billing: Plans	Chooses Plus with an account and an available provider	user	Billing: Opening checkout	3	FAIL	M01
+3198	Billing: Plans	Chooses Plus as a guest	user	Billing: Account required	0	FAIL	M01
+3201	Billing: Plans	Chooses Plus while payments are disabled	user	Billing: Payments unavailable	0	FAIL	M01
+3219	Billing: Account required	SignedIn	system	Billing: Plans	0	FAIL	M01
+3237	Billing: Payments unavailable	Payments become available	system	Billing: Plans	0	FAIL	M01
+3271	Billing: Opening checkout	Provider opens checkout	system	Billing: At checkout	3	FAIL	M01
+3274	Billing: Opening checkout	Provider refuses checkout	system	Billing: Checkout failed	0	FAIL	M01
+3308	Billing: At checkout	Abandons checkout	user	Billing: Plans	0	FAIL	M01
+3311	Billing: At checkout	Provider confirms the seven-day trial	system	Billing: Trial	3	FAIL	M01
+3314	Billing: At checkout	Provider confirms paid access	system	Billing: Active membership	0	FAIL	M01
+3348	Billing: Checkout failed	Tries checkout again	user	Billing: Opening checkout	0	FAIL	M01
+3383	Billing: Trial	Trial ends with successful payment	system	Billing: Active membership	1	FAIL	M01
+3386	Billing: Trial	Trial ends with declined payment	system	Billing: Declined renewal	0	FAIL	M01
+3389	Billing: Trial	Opens membership management	user	Billing: Opening the portal	0	FAIL	M01
+3392	Billing: Trial	PaidAccessStarted	system	Billing: Trial	2	FAIL	M01
+3451	Billing: Active membership	Opens membership management	user	Billing: Opening the portal	1	FAIL	M01
+3454	Billing: Active membership	Renewal payment succeeds	system	Billing: Active membership	0	FAIL	M01
+3457	Billing: Active membership	Renewal payment is declined	system	Billing: Declined renewal	0	FAIL	M01
+3460	Billing: Active membership	Provider confirms a refund	system	Billing: Refund confirmed	0	FAIL	M01
+3463	Billing: Active membership	Loses connection after access confirmation	system	Billing: Offline paid access	0	FAIL	M01
+3466	Billing: Active membership	Switches to the yearly plan after the trial	user	Billing: Active membership	0	FAIL	M01
+3469	Billing: Active membership	Switches from yearly to monthly and keeps unused Plus credit	user	Billing: Plus credit available	1	FAIL	M01
+3472	Billing: Active membership	The team switches payment provider for new memberships	user	Billing: Active membership	0	FAIL	M01
+3475	Billing: Active membership	PaidAccessStarted	system	Billing: Active membership	0	FAIL	M01
+3441	Billing: Plus credit available	Plus credit covers renewal despite an expired card	system	Billing: Active membership	1	FAIL	M01
+3444	Billing: Plus credit available	Plus credit cannot cover renewal and the card is declined	system	Billing: Declined renewal	0	FAIL	M01
+3490	Billing: Opening the portal	Provider opens the portal	system	Billing: At the portal	1	FAIL	M01
+3493	Billing: Opening the portal	Provider refuses the portal	system	Billing: Portal failed	0	FAIL	M01
+3527	Billing: Portal failed	Tries opening the portal again	user	Billing: Opening the portal	0	FAIL	M01
+3561	Billing: At the portal	Provider schedules cancellation at period end	system	Billing: Scheduled cancellation	1	FAIL	M01
+3564	Billing: At the portal	Returns with membership unchanged	user	Billing: Active membership	0	FAIL	M01
+3598	Billing: Scheduled cancellation	Restores renewal before period end	user	Billing: Active membership	0	FAIL	M01
+3601	Billing: Scheduled cancellation	The paid period ends	time	Billing: Ended membership in grace	1	FAIL	M01
+3619	Billing: Declined renewal	A working card pays the renewal	system	Billing: Active membership	0	FAIL	M01
+3622	Billing: Declined renewal	Provider stops further payment attempts	system	Billing: Ended membership in grace	0	FAIL	M01
+3625	Billing: Declined renewal	Grace expires after the deadline	time	Billing: Free access	0	FAIL	M01
+3662	Billing: Ended membership in grace	Grace expires after the deadline	time	Billing: Free access	1	FAIL	M01
+3679	Billing: Offline paid access	Offline access confirmation is older than seven days	time	Billing: Offline free access	0	FAIL	M01
+3682	Billing: Offline paid access	Returns online with a live membership	system	Billing: Active membership	0	FAIL	M01
+3716	Billing: Offline free access	Returns online with a live membership	system	Billing: Active membership	0	FAIL	M01
+3719	Billing: Offline free access	Returns online without paid access	system	Billing: Free access	0	FAIL	M01
+3753	Billing: Refund confirmed	PaidAccessEnded	system	Billing: Free access	0	FAIL	M01
+3787	Billing: Free access	Subscribes again with an account	user	Billing: Opening checkout	0	FAIL	M01
+3790	Billing: Free access	Reads their payment records	user	Billing: Payment records	0	FAIL	M01
+3824	Billing: Payment records	Returns to billing plans	user	Billing: Plans	0	FAIL	M01
+3827	Billing: Payment records	A different person requests payment records	user	Billing: Payment records refused	0	FAIL	M01
+3861	Billing: Payment records refused	Returns to billing plans	user	Billing: Plans	0	FAIL	M01
+3915	Friends: People and friends	Searches people with an account online	user	Friends: Search results	1	FAIL	M01
+3918	Friends: People and friends	Searches people as a guest	user	Friends: Account required	0	FAIL	M01
+3921	Friends: People and friends	Searches or changes friendship offline	user	Friends: Connection required	0	FAIL	M01
+3924	Friends: People and friends	Opens a current friend	user	Friends: Friend	0	FAIL	M01
+3927	Friends: People and friends	Opens a person with no relationship	user	Friends: Person to ask	0	FAIL	M01
+3930	Friends: People and friends	Receives a friend request	system	Friends: Incoming request	1	FAIL	M01
+3933	Friends: People and friends	Opens a blocked person	user	Friends: Blocked person	0	FAIL	M01
+3936	Friends: People and friends	UsernameChanged	system	Friends: People and friends	0	FAIL	M01
+3957	Friends: Account required	SignedIn	system	Friends: People and friends	0	FAIL	M01
+3976	Friends: Connection required	Connection returns	system	Friends: People and friends	0	FAIL	M01
+4006	Friends: Search results	Opens a matching person	user	Friends: Person to ask	1	FAIL	M01
+4009	Friends: Search results	Searches text with no matches	user	Friends: No matching people	0	FAIL	M01
+4039	Friends: No matching people	Searches different people	user	Friends: Search results	0	FAIL	M01
+4064	Friends: Person to ask	Returns to the people list	user	Friends: People and friends	1	FAIL	M01
+4067	Friends: Person to ask	Sends an allowed friend request	user	Friends: Outgoing request	1	FAIL	M01
+4070	Friends: Person to ask	Sends a refused friend request	user	Friends: Request refused	0	FAIL	M01
+4073	Friends: Person to ask	Blocks this person	user	Friends: Blocked person	0	FAIL	M01
+4103	Friends: Outgoing request	Cancels the sent request	user	Friends: Person to ask	0	FAIL	M01
+4106	Friends: Outgoing request	BecameFriends	system	Friends: Friend	1	FAIL	M01
+4109	Friends: Outgoing request	The other person declines the request	system	Friends: Declined request wait	0	FAIL	M01
+4139	Friends: Incoming request	Accepts the friend request	user	Friends: Accepting a request	1	FAIL	M01
+4142	Friends: Incoming request	Declines the friend request	user	Friends: Declined request wait	0	FAIL	M01
+4145	Friends: Incoming request	Blocks this person	user	Friends: Blocked person	0	FAIL	M01
+4148	Friends: Incoming request	The sender cancels the request	system	Friends: Person to ask	0	FAIL	M01
+4178	Friends: Accepting a request	BecameFriends	system	Friends: Friend	1	FAIL	M01
+4181	Friends: Accepting a request	The request is no longer actionable	system	Friends: Request refused	0	FAIL	M01
+4211	Friends: Request refused	Returns to the people list	user	Friends: People and friends	0	FAIL	M01
+4244	Friends: Declined request wait	Tries asking during the one-day wait	user	Friends: Request refused	0	FAIL	M01
+4247	Friends: Declined request wait	Returns to the people list	user	Friends: People and friends	0	FAIL	M01
+4266	Friends: Friend	Chooses to remove this friend	user	Friends: Confirming removal	1	FAIL	M01
+4269	Friends: Friend	Blocks this friend	user	Friends: Blocked person	0	FAIL	M01
+4272	Friends: Friend	Opens the friend’s open space	user	App: Spaces	0	FAIL	M01
+4275	Friends: Friend	SpaceOpened	system	Friends: Friend	0	FAIL	M01
+4278	Friends: Friend	SpaceEnded	system	Friends: Friend	0	FAIL	M01
+4281	Friends: Friend	UsernameChanged	system	Friends: Friend	0	FAIL	M01
+4284	Friends: Friend	FriendshipEnded	system	Friends: Person to ask	0	FAIL	M01
+4287	Friends: Friend	The person goes offline with this friendship	system	Friends: Last known relationship	0	FAIL	M01
+4306	Friends: Last known relationship	Connection returns with the friendship intact	system	Friends: Friend	0	FAIL	M01
+4309	Friends: Last known relationship	Connection returns after the friendship ended	system	Friends: Person to ask	0	FAIL	M01
+4312	Friends: Last known relationship	Connection returns with a new friend request	system	Friends: Incoming request	0	FAIL	M01
+4330	Friends: Confirming removal	Cancels friend removal	user	Friends: Friend	0	FAIL	M01
+4333	Friends: Confirming removal	Confirms removing this friend	user	Friends: Removing friend	0	FAIL	M01
+4336	Friends: Confirming removal	FriendshipEnded	system	Friends: Person to ask	1	FAIL	M01
+4351	Friends: Removing friend	FriendshipEnded	system	Friends: Person to ask	0	FAIL	M01
+4381	Friends: Blocked person	Unblocks this person	user	Friends: Person to ask	0	FAIL	M01
+4384	Friends: Blocked person	FriendshipEnded	system	Friends: Blocked person	0	FAIL	M01
+4418	Inbox: Inbox	Opens an unread notice	user	Inbox: Unread notice	2	FAIL	M01
+4421	Inbox: Inbox	Opens a read notice	user	Inbox: Read notice	0	FAIL	M01
+4424	Inbox: Inbox	Opens the archive	user	Inbox: Archive	0	FAIL	M01
+4427	Inbox: Inbox	Marks all notices read	user	Inbox: Inbox	0	FAIL	M01
+4430	Inbox: Inbox	Filters notices	user	Inbox: Inbox	0	FAIL	M01
+4433	Inbox: Inbox	Opens an ended request notice	user	Inbox: Ended request	0	FAIL	M01
+4448	Inbox: Unread notice	Reads the notice	user	Inbox: Read notice	1	FAIL	M01
+4451	Inbox: Unread notice	Accepts the notice’s current request	user	Inbox: Accepting an inbox request	1	FAIL	M01
+4454	Inbox: Unread notice	Declines the notice’s current request	user	Inbox: Ended request	0	FAIL	M01
+4457	Inbox: Unread notice	The notice’s request ends	system	Inbox: Ended request	0	FAIL	M01
+4472	Inbox: Read notice	Archives the notice	user	Inbox: Archive	0	FAIL	M01
+4475	Inbox: Read notice	Dismisses the notice	user	Inbox: Inbox	0	FAIL	M01
+4478	Inbox: Read notice	Accepts the notice’s current request	user	Inbox: Accepting an inbox request	0	FAIL	M01
+4481	Inbox: Read notice	The notice’s request ends	system	Inbox: Ended request	1	FAIL	M01
+4496	Inbox: Accepting an inbox request	BecameFriends	system	Inbox: Read notice	1	FAIL	M01
+4499	Inbox: Accepting an inbox request	The inbox action fails	system	Inbox: Action failed	1	FAIL	M01
+4502	Inbox: Accepting an inbox request	The notice’s request ends	system	Inbox: Ended request	0	FAIL	M01
+4517	Inbox: Action failed	Tries the inbox action again	user	Inbox: Accepting an inbox request	1	FAIL	M01
+4532	Inbox: Ended request	Dismisses the ended notice	user	Inbox: Inbox	0	FAIL	M01
+4535	Inbox: Ended request	Archives the ended notice	user	Inbox: Archive	1	FAIL	M01
+4538	Inbox: Ended request	Tries acting on the ended request	user	Inbox: Ended request	0	FAIL	M01
+4553	Inbox: Archive	Returns to the inbox	user	Inbox: Inbox	1	FAIL	M01
+6581	App: Games	SpaceEnded	system	App: Stopped space	0	FAIL	M01
+4588	Games: Chess choices	Opens chess puzzles	user	App: Puzzles	10	FAIL	M01
+4591	Games: Chess choices	Opens multiplayer chess	user	App: Multiplayer	6	FAIL	M01
+4594	Games: Chess choices	Opens a Game Session	user	App: Game session	6	FAIL	M01
+4597	Games: Chess choices	Reviews a chess game	user	Game Session: Reviewing	0	FAIL	M01
+4600	Games: Chess choices	Opens a shared puzzle link	user	App: Puzzle links	2	FAIL	M01
+4603	Games: Chess choices	Changes the space’s game as a watcher	user	Games: Game choice refused	0	FAIL	M01
+4606	Games: Chess choices	Returns to the game choice	user	Games: Choose a game	0	FAIL	M01
+4623	Games: Game choice refused	Returns to chess choices	user	Games: Chess choices	0	FAIL	M01
+4641	Games: Choose a game	Chooses Chess	user	Games: Chess choices	0	FAIL	M01
+4644	Games: Choose a game	Chooses Connect Four	user	Games: Connect Four choices	0	FAIL	M01
+4647	Games: Choose a game	Chooses Battleship	user	Games: Battleship choices	0	FAIL	M01
+4650	Games: Choose a game	Changes the selected game as a watcher	user	Games: Game choice refused	0	FAIL	M01
+4653	Games: Choose a game	Chooses Pong	user	Games: Pong	0	FAIL	M01
+4656	Games: Choose a game	Chooses Numberlink	user	Games: Numberlink	0	FAIL	M01
+4659	Games: Choose a game	Chooses Word Tiles	user	Games: Word Tiles choices	0	FAIL	M01
+4662	Games: Choose a game	Chooses Hearts	user	Games: Hearts choices	0	FAIL	M01
+4665	Games: Choose a game	Chooses Sokoban	user	Games: Sokoban	0	FAIL	M01
+4668	Games: Choose a game	Chooses Quoridor	user	Games: Quoridor choices	0	FAIL	M01
+4671	Games: Choose a game	Chooses Light Cycles	user	Games: Light Cycles choices	0	FAIL	M01
+4709	Games: Connect Four choices	Opens a Connect Four game session	user	App: Game session	0	FAIL	M01
+4712	Games: Connect Four choices	Finds a Connect Four opponent	user	App: Multiplayer	0	FAIL	M01
+4715	Games: Connect Four choices	Reviews a Connect Four game	user	Game Session: Reviewing	0	FAIL	M01
+4718	Games: Connect Four choices	Returns to the game choice	user	Games: Choose a game	0	FAIL	M01
+4759	Games: Battleship choices	Opens a Battleship game session	user	App: Game session	0	FAIL	M01
+4762	Games: Battleship choices	Finds a Battleship opponent	user	App: Multiplayer	0	FAIL	M01
+4765	Games: Battleship choices	Reviews a Battleship game	user	Game Session: Reviewing	0	FAIL	M01
+4768	Games: Battleship choices	Returns to the game choice	user	Games: Choose a game	0	FAIL	M01
+4814	Pong: Pong choices	Opens local Pong against another person	user	Pong: Local Pong ready	0	FAIL	M01
+4817	Pong: Pong choices	Opens local Pong against a Pong bot	user	Pong: Local Pong ready	0	FAIL	M01
+4820	Pong: Pong choices	Opens a Pong game session	user	App: Game session	0	FAIL	M01
+4823	Pong: Pong choices	Opens finding a Pong opponent	user	Pong: Finding a Pong opponent	0	FAIL	M01
+4826	Pong: Pong choices	Watches the Pong game in the space	user	Pong: Watching Pong	0	FAIL	M01
+4829	Pong: Pong choices	Returns to the game choice	user	Games: Choose a game	0	FAIL	M01
+4832	Pong: Pong choices	Finds a Pong opponent	user	App: Multiplayer	0	FAIL	M01
+4847	Pong: Local Pong ready	Starts local Pong	user	Pong: Counting down for a serve	0	FAIL	M01
+4850	Pong: Local Pong ready	Loses the connection with local Pong	system	Pong: Local Pong ready	0	FAIL	M01
+4853	Pong: Local Pong ready	The connection comes back with local Pong	system	Pong: Local Pong ready	0	FAIL	M01
+4856	Pong: Local Pong ready	Closes and reopens the app with local Pong	user	Pong: Local Pong ready	0	FAIL	M01
+4859	Pong: Local Pong ready	Returns to Pong choices	user	Pong: Pong choices	0	FAIL	M01
+4934	Pong: Local Pong under way	Returns to Pong choices	user	Pong: Pong choices	0	FAIL	M01
+4888	Pong: Counting down for a serve	The Pong countdown ends	time	Pong: Ball in play	0	FAIL	M01
+4891	Pong: Counting down for a serve	Loses the connection with local Pong	system	Pong: Counting down for a serve	0	FAIL	M01
+4894	Pong: Counting down for a serve	The connection comes back with local Pong	system	Pong: Counting down for a serve	0	FAIL	M01
+4897	Pong: Counting down for a serve	Closes and reopens the app with local Pong	user	Pong: Counting down for a serve	0	FAIL	M01
+4915	Pong: Ball in play	The ball passes a paddle before the target score	system	Pong: Counting down for a serve	0	FAIL	M01
+4918	Pong: Ball in play	The ball passes a paddle for the final point	system	Pong: Local Pong finished	0	FAIL	M01
+4921	Pong: Ball in play	Loses the connection with local Pong	system	Pong: Ball in play	0	FAIL	M01
+4924	Pong: Ball in play	The connection comes back with local Pong	system	Pong: Ball in play	0	FAIL	M01
+4927	Pong: Ball in play	Closes and reopens the app with local Pong	user	Pong: Ball in play	0	FAIL	M01
+4952	Pong: Local Pong finished	Seconds pass after Pong finishes	time	Pong: Local Pong finished	0	FAIL	M01
+4955	Pong: Local Pong finished	Loses the connection with local Pong	system	Pong: Local Pong finished	0	FAIL	M01
+4958	Pong: Local Pong finished	The connection comes back with local Pong	system	Pong: Local Pong finished	0	FAIL	M01
+4961	Pong: Local Pong finished	Closes and reopens the app with local Pong	user	Pong: Local Pong finished	0	FAIL	M01
+4964	Pong: Local Pong finished	Returns to Pong choices	user	Pong: Pong choices	0	FAIL	M01
+4982	Pong: Watching Pong	Tries to guide a paddle without one	user	Pong: Watcher cannot guide a paddle	0	FAIL	M01
+4985	Pong: Watching Pong	The watcher loses the connection	system	Pong: Earlier court kept	0	FAIL	M01
+4988	Pong: Watching Pong	Returns to Pong choices	user	Pong: Pong choices	0	FAIL	M01
+5006	Pong: Watcher cannot guide a paddle	Returns to watching Pong	user	Pong: Watching Pong	0	FAIL	M01
+5024	Pong: Earlier court kept	The watcher's connection returns	system	Pong: Watching Pong	0	FAIL	M01
+5042	Pong: Finding a Pong opponent	Seconds pass while seeking a Pong opponent	time	Pong: Finding a Pong opponent	0	FAIL	M01
+5045	Pong: Finding a Pong opponent	Stops seeking a Pong opponent	user	Pong: Pong choices	0	FAIL	M01
+5048	Pong: Finding a Pong opponent	Pairs people up for Pong	system	Pong: Paired for Pong	0	FAIL	M01
+5051	Pong: Finding a Pong opponent	Loses the connection while seeking a Pong opponent	system	Pong: Last known Pong search	0	FAIL	M01
+5068	Pong: Last known Pong search	Comes back online with nobody paired for Pong	system	Pong: Finding a Pong opponent	0	FAIL	M01
+5071	Pong: Last known Pong search	Comes back online to a Pong game agreed while away	system	Pong: Paired for Pong	0	FAIL	M01
+5090	Pong: Paired for Pong	Aborts Pong before play begins	user	Pong: Aborted Pong	0	FAIL	M01
+5093	Pong: Paired for Pong	Resigns Pong before play begins	user	Pong: Resigning needs play under way	0	FAIL	M01
+5096	Pong: Paired for Pong	Tries to abort Pong without a connection	user	Pong: Aborting needs a connection	0	FAIL	M01
+5099	Pong: Paired for Pong	Pong play begins	system	Pong: Playing Pong from separate devices	0	FAIL	M01
+5116	Pong: Resigning needs play under way	Returns to the paired Pong game	user	Pong: Paired for Pong	0	FAIL	M01
+5133	Pong: Aborting needs a connection	The connection returns to the paired Pong game	system	Pong: Paired for Pong	0	FAIL	M01
+5154	Pong: Playing Pong from separate devices	Guides their own Pong paddle	user	Pong: Playing Pong from separate devices	0	FAIL	M01
+5157	Pong: Playing Pong from separate devices	Tries to guide the other person's Pong paddle	user	Pong: Paddle belongs to the other person	0	FAIL	M01
+5160	Pong: Playing Pong from separate devices	Aborts Pong after play begins	user	Pong: Aborting is over	0	FAIL	M01
+5163	Pong: Playing Pong from separate devices	Resigns Pong	user	Pong: Pong won	0	FAIL	M01
+5166	Pong: Playing Pong from separate devices	The ball passes a paddle for the final point	system	Pong: Pong won	0	FAIL	M01
+5169	Pong: Playing Pong from separate devices	A Synthetic User opponent plays Pong to its result	system	Pong: Pong won	0	FAIL	M01
+5172	Pong: Playing Pong from separate devices	A player loses the connection during Pong	system	Pong: Paddles wait for the missing player	0	FAIL	M01
+5175	Pong: Playing Pong from separate devices	A person with no paddle loses the connection	system	Pong: Playing Pong from separate devices	0	FAIL	M01
+5192	Pong: Paddle belongs to the other person	Returns to the Pong court	user	Pong: Playing Pong from separate devices	0	FAIL	M01
+5209	Pong: Aborting is over	Returns to the Pong court	user	Pong: Playing Pong from separate devices	0	FAIL	M01
+5228	Pong: Paddles wait for the missing player	Tries to resign Pong without a connection	user	Pong: Paddles wait for the missing player	0	FAIL	M01
+5231	Pong: Paddles wait for the missing player	The missing player returns to Pong	system	Pong: Playing Pong from separate devices	0	FAIL	M01
+5234	Pong: Paddles wait for the missing player	Returns to see the opponent's accepted resignation	system	Pong: Pong won	0	FAIL	M01
+5254	Pong: Pong won	Seconds pass after Pong finishes	time	Pong: Pong won	0	FAIL	M01
+5257	Pong: Pong won	Tries to end a finished Pong game again	user	Pong: Pong won	0	FAIL	M01
+5260	Pong: Pong won	Offers a Pong rematch	user	Pong: Pong rematch offered	0	FAIL	M01
+5263	Pong: Pong won	Returns to Pong choices	user	Pong: Pong choices	0	FAIL	M01
+5280	Pong: Aborted Pong	Tries to end a finished Pong game again	user	Pong: Aborted Pong	0	FAIL	M01
+5283	Pong: Aborted Pong	Returns to Pong choices	user	Pong: Pong choices	0	FAIL	M01
+5301	Pong: Pong rematch offered	Accepts the Pong rematch	user	Pong: Playing Pong from separate devices	0	FAIL	M01
+5304	Pong: Pong rematch offered	Returns to Pong choices	user	Pong: Pong choices	0	FAIL	M01
+5341	Numberlink: Numberlink choices	Starts a Numberlink puzzle	user	Numberlink: Drawing paths	0	FAIL	M01
+5344	Numberlink: Numberlink choices	Opens Numberlink puzzles and packs	user	Puzzles: Puzzle library	0	FAIL	M01
+5347	Numberlink: Numberlink choices	Returns to the game choice	user	Games: Choose a game	0	FAIL	M01
+5350	Numberlink: Numberlink choices	Opens puzzle authoring	user	Games: Puzzle content	0	FAIL	M01
+5368	Numberlink: Drawing paths	Draws a Numberlink path	user	Numberlink: Drawing paths	0	FAIL	M01
+5371	Numberlink: Drawing paths	Removes a Numberlink path	user	Numberlink: Drawing paths	0	FAIL	M01
+5374	Numberlink: Drawing paths	Clears the Numberlink board	user	Numberlink: Drawing paths	0	FAIL	M01
+5377	Numberlink: Drawing paths	Draws a path the Numberlink rules refuse	user	Numberlink: Path refused	0	FAIL	M01
+5380	Numberlink: Drawing paths	Connects the last pair the coverage needs	user	Numberlink: Numberlink puzzle complete	0	FAIL	M01
+5383	Numberlink: Drawing paths	Returns to Numberlink choices	user	Numberlink: Numberlink choices	0	FAIL	M01
+5398	Numberlink: Path refused	Returns to the Numberlink board	user	Numberlink: Drawing paths	0	FAIL	M01
+5415	Numberlink: Numberlink puzzle complete	Clears the Numberlink board	user	Numberlink: Drawing paths	0	FAIL	M01
+5418	Numberlink: Numberlink puzzle complete	Opens Numberlink puzzles and packs	user	Puzzles: Puzzle library	0	FAIL	M01
+5421	Numberlink: Numberlink puzzle complete	Returns to Numberlink choices	user	Numberlink: Numberlink choices	0	FAIL	M01
+5470	Puzzles: Puzzle library	Creates a puzzle draft	user	Puzzles: Private puzzle draft	0	FAIL	M01
+5473	Puzzles: Puzzle library	Creates a pack draft	user	Puzzles: Pack draft	0	FAIL	M01
+5476	Puzzles: Puzzle library	Starts a published puzzle	user	Puzzles: Playing a puzzle attempt	0	FAIL	M01
+5479	Puzzles: Puzzle library	Starts a puzzle that is not available	user	Puzzles: Puzzle not available	0	FAIL	M01
+5482	Puzzles: Puzzle library	Opens another person's draft or attempt	user	Puzzles: Belongs to someone else	0	FAIL	M01
+5485	Puzzles: Puzzle library	Opens a published pack	user	Puzzles: Pack progress	0	FAIL	M01
+5488	Puzzles: Puzzle library	Returns to the game choice	user	Games: Choose a game	0	FAIL	M01
+5491	Puzzles: Puzzle library	Returns to Numberlink choices	user	Numberlink: Numberlink choices	0	FAIL	M01
+5511	Puzzles: Private puzzle draft	Saves the puzzle draft	user	Puzzles: Private puzzle draft	0	FAIL	M01
+5514	Puzzles: Private puzzle draft	Undoes a draft edit	user	Puzzles: Private puzzle draft	0	FAIL	M01
+5517	Puzzles: Private puzzle draft	Redoes a draft edit	user	Puzzles: Private puzzle draft	0	FAIL	M01
+5520	Puzzles: Private puzzle draft	Chooses a kept copy of the draft	user	Puzzles: Private puzzle draft	0	FAIL	M01
+5523	Puzzles: Private puzzle draft	Reopens the puzzle draft	user	Puzzles: Private puzzle draft	0	FAIL	M01
+5526	Puzzles: Private puzzle draft	Validates a draft with details missing	user	Puzzles: Draft needs correcting	0	FAIL	M01
+5529	Puzzles: Private puzzle draft	Playtests the puzzle draft	user	Puzzles: Playtesting a puzzle draft	0	FAIL	M01
+5532	Puzzles: Private puzzle draft	Publishes the validated puzzle draft	user	Puzzles: Published puzzle edition	0	FAIL	M01
+5535	Puzzles: Private puzzle draft	Publishes a draft missing its title or details	user	Puzzles: Publication refused	0	FAIL	M01
+5538	Puzzles: Private puzzle draft	Returns to the puzzle library	user	Puzzles: Puzzle library	0	FAIL	M01
+5541	Puzzles: Private puzzle draft	Builds the Sokoban board of the draft	user	Sokoban: Board needs correcting	0	FAIL	M01
+5556	Puzzles: Draft needs correcting	Returns to the puzzle draft	user	Puzzles: Private puzzle draft	0	FAIL	M01
+5574	Puzzles: Playtesting a puzzle draft	Completes the puzzle playtest	user	Puzzles: Private puzzle draft	0	FAIL	M01
+5577	Puzzles: Playtesting a puzzle draft	Leaves the puzzle playtest	user	Puzzles: Private puzzle draft	0	FAIL	M01
+5592	Puzzles: Publication refused	Returns to the puzzle draft	user	Puzzles: Private puzzle draft	0	FAIL	M01
+5610	Puzzles: Published puzzle edition	Edits the draft of a published puzzle	user	Puzzles: Private puzzle draft	0	FAIL	M01
+5613	Puzzles: Published puzzle edition	Publishes the same saved draft again	user	Puzzles: Published puzzle edition	0	FAIL	M01
+5616	Puzzles: Published puzzle edition	Withdraws the published puzzle	user	Puzzles: Withdrawn puzzle	0	FAIL	M01
+5619	Puzzles: Published puzzle edition	Adds the published puzzle to a pack	user	Puzzles: Pack draft	0	FAIL	M01
+5622	Puzzles: Published puzzle edition	Returns to the puzzle library	user	Puzzles: Puzzle library	0	FAIL	M01
+5625	Puzzles: Published puzzle edition	The game's rules change	system	Puzzles: Edition under earlier rules	0	FAIL	M01
+5644	Puzzles: Withdrawn puzzle	Publishes a new valid draft	user	Puzzles: Published puzzle edition	0	FAIL	M01
+5647	Puzzles: Withdrawn puzzle	Returns to the puzzle library	user	Puzzles: Puzzle library	0	FAIL	M01
+5669	Puzzles: Belongs to someone else	Returns to the puzzle library	user	Puzzles: Puzzle library	0	FAIL	M01
+5687	Puzzles: Puzzle not available	Returns to the puzzle library	user	Puzzles: Puzzle library	0	FAIL	M01
+5708	Puzzles: Playing a puzzle attempt	Plays on in the puzzle attempt	user	Puzzles: Playing a puzzle attempt	0	FAIL	M01
+5711	Puzzles: Playing a puzzle attempt	Undoes in the puzzle attempt	user	Puzzles: Playing a puzzle attempt	0	FAIL	M01
+5714	Puzzles: Playing a puzzle attempt	Redoes in the puzzle attempt	user	Puzzles: Playing a puzzle attempt	0	FAIL	M01
+5717	Puzzles: Playing a puzzle attempt	Restarts the puzzle attempt	user	Puzzles: Playing a puzzle attempt	0	FAIL	M01
+5720	Puzzles: Playing a puzzle attempt	Resumes an earlier puzzle attempt	user	Puzzles: Playing a puzzle attempt	0	FAIL	M01
+5723	Puzzles: Playing a puzzle attempt	Reopens the app with an unfinished attempt	user	Puzzles: Playing a puzzle attempt	0	FAIL	M01
+5726	Puzzles: Playing a puzzle attempt	Completes a puzzle of the pack	user	Puzzles: Pack progress	0	FAIL	M01
+5729	Puzzles: Playing a puzzle attempt	Completes the last unfinished puzzle of the pack	user	Puzzles: Pack complete	0	FAIL	M01
+5732	Puzzles: Playing a puzzle attempt	Returns to the puzzle library	user	Puzzles: Puzzle library	0	FAIL	M01
+5735	Puzzles: Playing a puzzle attempt	The game's rules change during play	system	Puzzles: Attempt kept under earlier rules	0	FAIL	M01
+5753	Puzzles: Pack progress	Continues the pack	user	Puzzles: Playing a puzzle attempt	0	FAIL	M01
+5756	Puzzles: Pack progress	Starts a later puzzle of the pack	user	Puzzles: Playing a puzzle attempt	0	FAIL	M01
+5759	Puzzles: Pack progress	Returns to the puzzle library	user	Puzzles: Puzzle library	0	FAIL	M01
+5776	Puzzles: Pack complete	Repeats a completed puzzle of the pack	user	Puzzles: Playing a puzzle attempt	0	FAIL	M01
+5779	Puzzles: Pack complete	Returns to the puzzle library	user	Puzzles: Puzzle library	0	FAIL	M01
+5799	Puzzles: Pack draft	Adds a published puzzle to the pack	user	Puzzles: Pack draft	0	FAIL	M01
+5802	Puzzles: Pack draft	Reorders the pack's puzzles	user	Puzzles: Pack draft	0	FAIL	M01
+5805	Puzzles: Pack draft	Removes a puzzle from the pack	user	Puzzles: Pack draft	0	FAIL	M01
+5808	Puzzles: Pack draft	Undoes a draft edit	user	Puzzles: Pack draft	0	FAIL	M01
+5811	Puzzles: Pack draft	Redoes a draft edit	user	Puzzles: Pack draft	0	FAIL	M01
+5814	Puzzles: Pack draft	Adds a puzzle of another game to the pack	user	Puzzles: Pack change refused	0	FAIL	M01
+5817	Puzzles: Pack draft	Authors a new puzzle from the pack	user	Puzzles: Private puzzle draft	0	FAIL	M01
+5820	Puzzles: Pack draft	Publishes the pack	user	Puzzles: Published pack	0	FAIL	M01
+5823	Puzzles: Pack draft	Publishes a pack that cannot be published	user	Puzzles: Pack publication refused	0	FAIL	M01
+5826	Puzzles: Pack draft	Publishes the pack without a connection	user	Puzzles: Pack publication waiting	0	FAIL	M01
+5829	Puzzles: Pack draft	Returns to the puzzle library	user	Puzzles: Puzzle library	0	FAIL	M01
+5844	Puzzles: Pack change refused	Returns to the pack draft	user	Puzzles: Pack draft	0	FAIL	M01
+5862	Puzzles: Pack publication refused	Reopens the refused pack	user	Puzzles: Pack publication refused	0	FAIL	M01
+5865	Puzzles: Pack publication refused	Returns to the pack draft	user	Puzzles: Pack draft	0	FAIL	M01
+5883	Puzzles: Pack publication waiting	Publishes the pack without a connection	user	Puzzles: Pack publication waiting	0	FAIL	M01
+5886	Puzzles: Pack publication waiting	Reopens the app with a waiting pack	user	Puzzles: Pack publication waiting	0	FAIL	M01
+5889	Puzzles: Pack publication waiting	The connection returns with the pack's puzzles available	system	Puzzles: Published pack	0	FAIL	M01
+5892	Puzzles: Pack publication waiting	The connection returns after a chosen puzzle was withdrawn	system	Puzzles: Pack publication refused	0	FAIL	M01
+5912	Puzzles: Published pack	Reorders the pack's puzzles	user	Puzzles: Pack draft	0	FAIL	M01
+5915	Puzzles: Published pack	Publishes the same pack draft again	user	Puzzles: Published pack	0	FAIL	M01
+5918	Puzzles: Published pack	Withdraws the pack	user	Puzzles: Withdrawn pack	0	FAIL	M01
+5921	Puzzles: Published pack	Opens a published pack	user	Puzzles: Pack progress	0	FAIL	M01
+5924	Puzzles: Published pack	Returns to the puzzle library	user	Puzzles: Puzzle library	0	FAIL	M01
+5939	Puzzles: Withdrawn pack	Returns to the puzzle library	user	Puzzles: Puzzle library	0	FAIL	M01
+5954	Puzzles: Edition under earlier rules	Republishes after the rules change	user	Puzzles: Published puzzle edition	0	FAIL	M01
+5957	Puzzles: Edition under earlier rules	Returns to the puzzle library	user	Puzzles: Puzzle library	0	FAIL	M01
+5972	Puzzles: Attempt kept under earlier rules	Returns to the puzzle library	user	Puzzles: Puzzle library	0	FAIL	M01
+6006	Games: Word Tiles choices	Opens a Word Tiles game session	user	App: Game session	0	FAIL	M01
+6009	Games: Word Tiles choices	Finds a Word Tiles opponent	user	App: Multiplayer	0	FAIL	M01
+6012	Games: Word Tiles choices	Reviews a Word Tiles game	user	Game Session: Reviewing	0	FAIL	M01
+6015	Games: Word Tiles choices	Returns to the game choice	user	Games: Choose a game	0	FAIL	M01
+6048	Games: Hearts choices	Opens a Hearts game session	user	App: Game session	0	FAIL	M01
+6051	Games: Hearts choices	Reviews a Hearts game	user	Game Session: Reviewing	0	FAIL	M01
+6054	Games: Hearts choices	Returns to the game choice	user	Games: Choose a game	0	FAIL	M01
+6095	Sokoban: Sokoban choices	Starts the first starter puzzle	user	Sokoban: Playing a Sokoban puzzle	0	FAIL	M01
+6098	Sokoban: Sokoban choices	Continues the starter pack	user	Sokoban: Playing a Sokoban puzzle	0	FAIL	M01
+6101	Sokoban: Sokoban choices	Continues a complete starter pack	user	Sokoban: No unfinished starter puzzle	0	FAIL	M01
+6104	Sokoban: Sokoban choices	Opens a Sokoban puzzle whose crates all start on goals	user	Sokoban: Sokoban puzzle complete	0	FAIL	M01
+6107	Sokoban: Sokoban choices	Opens Sokoban puzzles and packs	user	Puzzles: Puzzle library	0	FAIL	M01
+6110	Sokoban: Sokoban choices	Builds a new Sokoban board	user	Sokoban: Board needs correcting	0	FAIL	M01
+6113	Sokoban: Sokoban choices	Returns to the game choice	user	Games: Choose a game	0	FAIL	M01
+6135	Sokoban: Playing a Sokoban puzzle	Moves the worker	user	Sokoban: Playing a Sokoban puzzle	0	FAIL	M01
+6138	Sokoban: Playing a Sokoban puzzle	Pushes a crate	user	Sokoban: Playing a Sokoban puzzle	0	FAIL	M01
+6141	Sokoban: Playing a Sokoban puzzle	Undoes a Sokoban move	user	Sokoban: Playing a Sokoban puzzle	0	FAIL	M01
+6144	Sokoban: Playing a Sokoban puzzle	Redoes a Sokoban move	user	Sokoban: Playing a Sokoban puzzle	0	FAIL	M01
+6147	Sokoban: Playing a Sokoban puzzle	Restarts the Sokoban puzzle	user	Sokoban: Playing a Sokoban puzzle	0	FAIL	M01
+6150	Sokoban: Playing a Sokoban puzzle	Continues the Sokoban attempt on another device	user	Sokoban: Playing a Sokoban puzzle	0	FAIL	M01
+6153	Sokoban: Playing a Sokoban puzzle	Tries a move a wall, an outside square, the edge or a second crate blocks	user	Sokoban: Move refused	0	FAIL	M01
+6156	Sokoban: Playing a Sokoban puzzle	Undoes before the first Sokoban move	user	Sokoban: Move refused	0	FAIL	M01
+6159	Sokoban: Playing a Sokoban puzzle	Pushes the last crate onto a goal	user	Sokoban: Sokoban puzzle complete	0	FAIL	M01
+6162	Sokoban: Playing a Sokoban puzzle	Sokoban's rules change during play	system	Puzzles: Attempt kept under earlier rules	0	FAIL	M01
+6165	Sokoban: Playing a Sokoban puzzle	Returns to Sokoban choices	user	Sokoban: Sokoban choices	0	FAIL	M01
+6183	Sokoban: Move refused	Returns to the Sokoban puzzle	user	Sokoban: Playing a Sokoban puzzle	0	FAIL	M01
+6203	Sokoban: Sokoban puzzle complete	Continues to the next unfinished puzzle	user	Sokoban: Playing a Sokoban puzzle	0	FAIL	M01
+6206	Sokoban: Sokoban puzzle complete	Undoes the completing push	user	Sokoban: Playing a Sokoban puzzle	0	FAIL	M01
+6209	Sokoban: Sokoban puzzle complete	Restarts the Sokoban puzzle	user	Sokoban: Playing a Sokoban puzzle	0	FAIL	M01
+6212	Sokoban: Sokoban puzzle complete	Continues a complete starter pack	user	Sokoban: No unfinished starter puzzle	0	FAIL	M01
+6215	Sokoban: Sokoban puzzle complete	The connection returns after an offline completion	system	Sokoban: Sokoban puzzle complete	0	FAIL	M01
+6218	Sokoban: Sokoban puzzle complete	Returns to Sokoban choices	user	Sokoban: Sokoban choices	0	FAIL	M01
+6233	Sokoban: No unfinished starter puzzle	Returns to Sokoban choices	user	Sokoban: Sokoban choices	0	FAIL	M01
+6495	Sokoban: Sokoban draft	Returns to Sokoban choices	user	Sokoban: Sokoban choices	0	FAIL	M01
+6268	Sokoban: Board needs correcting	Makes a board edit that leaves something to correct	user	Sokoban: Board needs correcting	0	FAIL	M01
+6271	Sokoban: Board needs correcting	Makes a board edit that leaves nothing to correct	user	Sokoban: Board has nothing to correct	0	FAIL	M01
+6274	Sokoban: Board needs correcting	Tries a board edit the builder refuses	user	Sokoban: Board needs correcting	0	FAIL	M01
+6277	Sokoban: Board needs correcting	Undoes a board edit	user	Sokoban: Board needs correcting	0	FAIL	M01
+6280	Sokoban: Board needs correcting	Reopens the Sokoban draft	user	Sokoban: Board needs correcting	0	FAIL	M01
+6283	Sokoban: Board needs correcting	Tries to playtest a board with something to correct	user	Sokoban: Playtest needs nothing to correct	0	FAIL	M01
+6303	Sokoban: Board has nothing to correct	Makes a board edit that leaves something to correct	user	Sokoban: Board needs correcting	0	FAIL	M01
+6306	Sokoban: Board has nothing to correct	Makes a board edit that leaves nothing to correct	user	Sokoban: Board has nothing to correct	0	FAIL	M01
+6309	Sokoban: Board has nothing to correct	Tries a board edit the builder refuses	user	Sokoban: Board has nothing to correct	0	FAIL	M01
+6312	Sokoban: Board has nothing to correct	Undoes a board edit	user	Sokoban: Board has nothing to correct	0	FAIL	M01
+6315	Sokoban: Board has nothing to correct	Redoes a board edit	user	Sokoban: Board has nothing to correct	0	FAIL	M01
+6318	Sokoban: Board has nothing to correct	Changes only the details of the Sokoban draft	user	Sokoban: Board has nothing to correct	0	FAIL	M01
+6321	Sokoban: Board has nothing to correct	Playtests the Sokoban draft	user	Sokoban: Playtesting a Sokoban draft	0	FAIL	M01
+6324	Sokoban: Board has nothing to correct	Publishes a Sokoban draft without a completed playtest	user	Sokoban: Playtest needed before publication	0	FAIL	M01
+6341	Sokoban: Playtest needs nothing to correct	Returns to the Sokoban board	user	Sokoban: Board needs correcting	0	FAIL	M01
+6358	Sokoban: Playtesting a Sokoban draft	Completes the Sokoban playtest	user	Sokoban: Proven board	0	FAIL	M01
+6361	Sokoban: Playtesting a Sokoban draft	Stops the Sokoban playtest before completion	user	Sokoban: Board has nothing to correct	0	FAIL	M01
+6364	Sokoban: Playtesting a Sokoban draft	Sokoban's rules change	system	Sokoban: Board has nothing to correct	0	FAIL	M01
+6381	Sokoban: Playtest needed before publication	Returns to the Sokoban board	user	Sokoban: Board has nothing to correct	0	FAIL	M01
+6398	Sokoban: Proven board	Makes a board edit that leaves something to correct	user	Sokoban: Board needs correcting	0	FAIL	M01
+6401	Sokoban: Proven board	Makes a board edit that leaves nothing to correct	user	Sokoban: Board has nothing to correct	0	FAIL	M01
+6404	Sokoban: Proven board	Tries a board edit the builder refuses	user	Sokoban: Proven board	0	FAIL	M01
+6407	Sokoban: Proven board	Changes only the details of the Sokoban draft	user	Sokoban: Proven board	0	FAIL	M01
+6410	Sokoban: Proven board	Sokoban's rules change	system	Sokoban: Board has nothing to correct	0	FAIL	M01
+6413	Sokoban: Proven board	Playtests the proven Sokoban board again	user	Sokoban: Playtesting a proven board	0	FAIL	M01
+6416	Sokoban: Proven board	Publishes the proven Sokoban draft	user	Sokoban: Published Sokoban puzzle	0	FAIL	M01
+6419	Sokoban: Proven board	Publishes the proven Sokoban draft without a connection	user	Sokoban: Publication waits for a connection	0	FAIL	M01
+6436	Sokoban: Playtesting a proven board	Completes the Sokoban playtest	user	Sokoban: Proven board	0	FAIL	M01
+6439	Sokoban: Playtesting a proven board	Stops the Sokoban playtest before completion	user	Sokoban: Proven board	0	FAIL	M01
+6442	Sokoban: Playtesting a proven board	Sokoban's rules change	system	Sokoban: Board has nothing to correct	0	FAIL	M01
+6460	Sokoban: Publication waits for a connection	Publishes the proven Sokoban draft without a connection	user	Sokoban: Publication waits for a connection	0	FAIL	M01
+6463	Sokoban: Publication waits for a connection	The author's connection returns	system	Sokoban: Published Sokoban puzzle	0	FAIL	M01
+6482	Sokoban: Published Sokoban puzzle	Makes a board edit that leaves nothing to correct	user	Sokoban: Board has nothing to correct	0	FAIL	M01
+6485	Sokoban: Published Sokoban puzzle	Adds the published puzzle to a pack	user	Puzzles: Pack draft	0	FAIL	M01
+6488	Sokoban: Published Sokoban puzzle	Opens Sokoban puzzles and packs	user	Puzzles: Puzzle library	0	FAIL	M01
+6527	Games: Quoridor choices	Opens Quoridor game sessions	user	App: Game session	0	FAIL	M01
+6530	Games: Quoridor choices	Opens Quoridor match making	user	App: Multiplayer	0	FAIL	M01
+6533	Games: Quoridor choices	Reviews a Quoridor game	user	Game Session: Reviewing	0	FAIL	M01
+6536	Games: Quoridor choices	Returns to the game choice	user	Games: Choose a game	0	FAIL	M01
+6565	Games: Light Cycles choices	Opens Light Cycles game sessions	user	App: Game session	0	FAIL	M01
+6568	Games: Light Cycles choices	Opens Light Cycles match making	user	App: Multiplayer	0	FAIL	M01
+6571	Games: Light Cycles choices	Reviews a Light Cycles game	user	Game Session: Reviewing	0	FAIL	M01
+6574	Games: Light Cycles choices	Returns to the game choice	user	Games: Choose a game	0	FAIL	M01
+7585	App: Puzzles	SpaceEnded	system	App: Stopped space	1	FAIL	M01
+6674	Puzzles: Opening puzzles	The puzzle becomes ready	system	Puzzles: Solving	12	FAIL	M01
+6677	Puzzles: Opening puzzles	Opens puzzles offline with no saved puzzle	user	Puzzles: Connection required	0	FAIL	M01
+6680	Puzzles: Opening puzzles	Resumes an unfinished saved puzzle	user	Puzzles: Solving	0	FAIL	M01
+6683	Puzzles: Opening puzzles	The saved attempt has a wrong-move result	system	Puzzles: Wrong move	1	FAIL	M01
+6686	Puzzles: Opening puzzles	The saved attempt is solved	system	Puzzles: Solved	0	FAIL	M01
+6689	Puzzles: Opening puzzles	The saved attempt was skipped	system	Puzzles: Skipped	0	FAIL	M01
+6692	Puzzles: Opening puzzles	The saved attempt has its solution shown	system	Puzzles: Solution shown	0	FAIL	M01
+6695	Puzzles: Opening puzzles	The saved unfinished attempt is playable offline	system	Puzzles: Solving offline	0	FAIL	M01
+6698	Puzzles: Opening puzzles	The current person is watching the host's saved puzzle	system	Puzzles: Watching	0	FAIL	M01
+6701	Puzzles: Opening puzzles	Joins to watch the host’s puzzle	user	Puzzles: Watching	1	FAIL	M01
+6704	Puzzles: Opening puzzles	The guest’s twenty rated starts are used today	system	Puzzles: Daily allowance reached	0	FAIL	M01
+6707	Puzzles: Opening puzzles	No suitable puzzle is available	system	Puzzles: No matching puzzle	0	FAIL	M01
+6742	Puzzles: Solving	Plays a legal wrong move	user	Puzzles: Wrong move	2	FAIL	M01
+6745	Puzzles: Solving	Plays an illegal move	user	Puzzles: Solving	0	FAIL	M01
+6748	Puzzles: Solving	Plays a correct continuation	user	Puzzles: Solving	0	FAIL	M01
+6751	Puzzles: Solving	The puzzle’s correct result is restored after returning	system	Puzzles: Solved	0	FAIL	M01
+6754	Puzzles: Solving	Solves the puzzle	user	Puzzles: Solved	5	FAIL	M01
+6757	Puzzles: Solving	Skips the puzzle	user	Puzzles: Skipped	0	FAIL	M01
+6760	Puzzles: Solving	Moves on before the puzzle finishes	user	Puzzles: Solving	0	FAIL	M01
+6763	Puzzles: Solving	Changes puzzle sounds	user	Puzzles: Solving	0	FAIL	M01
+6766	Puzzles: Solving	Shares the current puzzle link	user	Puzzle Links: Sharing a puzzle link	0	FAIL	M01
+6769	Puzzles: Solving	Shows the full solution	user	Puzzles: Solution shown	0	FAIL	M01
+6772	Puzzles: Solving	Asks for the first hint	user	Puzzles: First hint	1	FAIL	M01
+6775	Puzzles: Solving	Reviews an earlier reached position	user	Puzzles: Reviewing	1	FAIL	M01
+6778	Puzzles: Solving	The solver loses connection	system	Puzzles: Solving offline	0	FAIL	M01
+6781	Puzzles: Solving	Selects a chess piece	user	Puzzles: Piece selected	0	FAIL	M01
+6784	Puzzles: Solving	Opens puzzle feed choices	user	App: Puzzle feed	2	FAIL	M01
+6787	Puzzles: Solving	Opens the puzzle’s history	user	App: Puzzle history	0	FAIL	M01
+6844	Puzzles: Piece selected	Plays a correct continuation	user	Puzzles: Solving	0	FAIL	M01
+6847	Puzzles: Piece selected	Plays a legal wrong move	user	Puzzles: Wrong move	0	FAIL	M01
+6850	Puzzles: Piece selected	Cancels the selected piece	user	Puzzles: Solving	0	FAIL	M01
+6853	Puzzles: Piece selected	Reaches a promotion square	user	Puzzles: Promotion choice	0	FAIL	M01
+6910	Puzzles: Promotion choice	Chooses a correct promotion	user	Puzzles: Solving	0	FAIL	M01
+6913	Puzzles: Promotion choice	Chooses a wrong promotion	user	Puzzles: Wrong move	0	FAIL	M01
+6916	Puzzles: Promotion choice	Cancels puzzle promotion	user	Puzzles: Solving	0	FAIL	M01
+6934	Puzzles: Wrong move	Tries the same puzzle again	user	Puzzles: Solving	1	FAIL	M01
+6937	Puzzles: Wrong move	Shows the full solution	user	Puzzles: Solution shown	0	FAIL	M01
+6940	Puzzles: Wrong move	Takes another hint without retry	user	Puzzles: Wrong move	0	FAIL	M01
+6943	Puzzles: Wrong move	Reviews positions without retry	user	Puzzles: Wrong move	0	FAIL	M01
+6963	Puzzles: First hint	Asks for the second hint	user	Puzzles: Second hint	1	FAIL	M01
+6966	Puzzles: First hint	Plays a correct continuation	user	Puzzles: Solving	0	FAIL	M01
+6986	Puzzles: Second hint	Plays a correct continuation	user	Puzzles: Solving	1	FAIL	M01
+6989	Puzzles: Second hint	Shows the full solution	user	Puzzles: Solution shown	0	FAIL	M01
+7004	Puzzles: Reviewing	Returns to the current puzzle position	user	Puzzles: Solving	1	FAIL	M01
+7007	Puzzles: Reviewing	Reviews another reached puzzle position	user	Puzzles: Reviewing	0	FAIL	M01
+7010	Puzzles: Reviewing	Tries a move or hint from an earlier position	user	Puzzles: Reviewing	0	FAIL	M01
+7070	Puzzles: Solved	Retries the solved puzzle for practice	user	Puzzles: Solving	0	FAIL	M01
+7073	Puzzles: Solved	Moves to another puzzle within the allowance	user	Puzzles: Opening puzzles	1	FAIL	M01
+7076	Puzzles: Solved	Requests another rated puzzle past the guest allowance	user	Puzzles: Daily allowance reached	1	FAIL	M01
+7079	Puzzles: Solved	Configured puzzle auto-advance elapses	time	Puzzles: Opening puzzles	0	FAIL	M01
+7082	Puzzles: Solved	Opens the puzzle’s history	user	App: Puzzle history	2	FAIL	M01
+7085	Puzzles: Solved	Tries a move, hint or skip after solving	user	Puzzles: Solved	0	FAIL	M01
+7142	Puzzles: Skipped	Retries the skipped puzzle for practice	user	Puzzles: Solving	0	FAIL	M01
+7145	Puzzles: Skipped	Moves to another puzzle within the allowance	user	Puzzles: Opening puzzles	0	FAIL	M01
+7202	Puzzles: Solution shown	Retries the shown puzzle for practice	user	Puzzles: Solving	0	FAIL	M01
+7205	Puzzles: Solution shown	Moves to another puzzle within the allowance	user	Puzzles: Opening puzzles	0	FAIL	M01
+7208	Puzzles: Solution shown	Reviews the shown solution	user	Puzzles: Reviewing the solution	0	FAIL	M01
+7265	Puzzles: Reviewing the solution	Returns to the shown solution	user	Puzzles: Solution shown	0	FAIL	M01
+7290	Puzzles: Daily allowance reached	SignedIn	system	Puzzles: Opening puzzles	1	FAIL	M01
+7293	Puzzles: Daily allowance reached	The next UTC day starts	time	Puzzles: Opening puzzles	0	FAIL	M01
+7314	Puzzles: No matching puzzle	Changes puzzle feed choices	user	App: Puzzle feed	0	FAIL	M01
+7329	Puzzles: Connection required	Connection returns	system	Puzzles: Opening puzzles	0	FAIL	M01
+7356	Puzzles: Solving offline	Plays a correct continuation	user	Puzzles: Solving offline	0	FAIL	M01
+7359	Puzzles: Solving offline	Plays a legal wrong move	user	Puzzles: Wrong move	0	FAIL	M01
+7362	Puzzles: Solving offline	Plays an illegal move	user	Puzzles: Solving offline	0	FAIL	M01
+7365	Puzzles: Solving offline	Asks for the first hint	user	Puzzles: First hint	0	FAIL	M01
+7368	Puzzles: Solving offline	Skips the puzzle	user	Puzzles: Skipped	0	FAIL	M01
+7371	Puzzles: Solving offline	Moves on before the puzzle finishes	user	Puzzles: Solving offline	0	FAIL	M01
+7374	Puzzles: Solving offline	Solves the offline puzzle	user	Puzzles: Solved	0	FAIL	M01
+7377	Puzzles: Solving offline	Shows the offline puzzle’s solution	user	Puzzles: Solution shown	0	FAIL	M01
+7380	Puzzles: Solving offline	Connection returns	system	Puzzles: Solving	0	FAIL	M01
+7437	Puzzles: Watching	The host’s board changes	system	Puzzles: Watching	0	FAIL	M01
+7440	Puzzles: Watching	A watcher suggests a move	user	Puzzles: Suggested move	0	FAIL	M01
+7443	Puzzles: Watching	The watcher loses connection	system	Puzzles: Stale watched board	1	FAIL	M01
+7446	Puzzles: Watching	A watcher tries playing the host’s move	user	Puzzles: Watcher move refused	0	FAIL	M01
+7503	Puzzles: Suggested move	The host plays a move and clears the suggestion	system	Puzzles: Watching	0	FAIL	M01
+7506	Puzzles: Suggested move	A watcher changes the suggestion	user	Puzzles: Suggested move	0	FAIL	M01
+7521	Puzzles: Watcher move refused	Returns to watching the puzzle	user	Puzzles: Watching	0	FAIL	M01
+7578	Puzzles: Stale watched board	Connection returns to the open space	system	Puzzles: Watching	1	FAIL	M01
+7760	App: Puzzle feed	SpaceEnded	system	App: Stopped space	0	FAIL	M01
+7630	Puzzle Feed: Saved feed	Edits the feed with permission	user	Puzzle Feed: Editing the feed	2	FAIL	M01
+7633	Puzzle Feed: Saved feed	Edits the feed without permission	user	Puzzle Feed: Feed permission required	0	FAIL	M01
+7654	Puzzle Feed: Editing the feed	Changes history, theme or target within its bounds	user	Puzzle Feed: Editing the feed	0	FAIL	M01
+7657	Puzzle Feed: Editing the feed	Raises or lowers a feed target beyond its bounds	user	Puzzle Feed: Target boundary	1	FAIL	M01
+7660	Puzzle Feed: Editing the feed	Saves permitted feed choices online	user	Puzzle Feed: Feed saved	2	FAIL	M01
+7663	Puzzle Feed: Editing the feed	Saves permitted feed choices offline	user	Puzzle Feed: Feed saved offline	0	FAIL	M01
+7666	Puzzle Feed: Editing the feed	Cancels feed editing	user	Puzzle Feed: Saved feed	0	FAIL	M01
+7687	Puzzle Feed: Target boundary	Changes the feed target within its bounds	user	Puzzle Feed: Editing the feed	1	FAIL	M01
+7711	Puzzle Feed: Feed permission required	SignedIn	system	Puzzle Feed: Saved feed	0	FAIL	M01
+7732	Puzzle Feed: Feed saved	Returns to puzzles after saving the feed	user	App: Puzzles	2	FAIL	M01
+7735	Puzzle Feed: Feed saved	Edits the feed again	user	Puzzle Feed: Editing the feed	0	FAIL	M01
+7750	Puzzle Feed: Feed saved offline	Connection returns	system	Puzzle Feed: Feed saved	0	FAIL	M01
+7753	Puzzle Feed: Feed saved offline	Returns to puzzles with saved offline choices	user	App: Puzzles	0	FAIL	M01
+7915	App: Puzzle links	SpaceEnded	system	App: Stopped space	0	FAIL	M01
+7797	Puzzle Links: Opening a puzzle link	The linked puzzle opens as rated	system	Puzzle Links: Rated linked puzzle	0	FAIL	M01
+7800	Puzzle Links: Opening a puzzle link	The linked puzzle opens for practice	system	Puzzle Links: Practice linked puzzle	2	FAIL	M01
+7803	Puzzle Links: Opening a puzzle link	The linked puzzle is unplayed and today’s guest allowance is used	system	Puzzle Links: Linked puzzle allowance reached	0	FAIL	M01
+7806	Puzzle Links: Opening a puzzle link	Opens a puzzle link offline	user	Puzzle Links: Link needs connection	0	FAIL	M01
+7809	Puzzle Links: Opening a puzzle link	The linked puzzle is no longer available	system	Puzzle Links: Puzzle link unavailable	0	FAIL	M01
+7824	Puzzle Links: Rated linked puzzle	Plays the linked puzzle	user	Puzzles: Solving	0	FAIL	M01
+7827	Puzzle Links: Rated linked puzzle	Shares this puzzle’s link	user	Puzzle Links: Sharing a puzzle link	0	FAIL	M01
+7842	Puzzle Links: Practice linked puzzle	Practices the linked puzzle	user	Puzzles: Solving	2	FAIL	M01
+7845	Puzzle Links: Practice linked puzzle	Shares this puzzle’s link	user	Puzzle Links: Sharing a puzzle link	0	FAIL	M01
+7860	Puzzle Links: Sharing a puzzle link	Closes puzzle link sharing	user	Puzzle Links: Opening a puzzle link	0	FAIL	M01
+7875	Puzzle Links: Linked puzzle allowance reached	SignedIn	system	Puzzle Links: Opening a puzzle link	0	FAIL	M01
+7878	Puzzle Links: Linked puzzle allowance reached	The next UTC day starts	time	Puzzle Links: Opening a puzzle link	0	FAIL	M01
+7893	Puzzle Links: Link needs connection	Connection returns	system	Puzzle Links: Opening a puzzle link	0	FAIL	M01
+7908	Puzzle Links: Puzzle link unavailable	Returns from an unavailable puzzle link	user	App: Games	0	FAIL	M01
+8043	App: Puzzle history	SpaceEnded	system	App: Stopped space	0	FAIL	M01
+7959	Puzzle History: Puzzle results	Opens a recorded puzzle attempt	user	Puzzle History: Reviewing an attempt	2	FAIL	M01
+7962	Puzzle History: Puzzle results	A completed attempt is recorded	system	Puzzle History: Puzzle results	0	FAIL	M01
+7965	Puzzle History: Puzzle results	The person has no recorded attempts	system	Puzzle History: No attempts yet	0	FAIL	M01
+7968	Puzzle History: Puzzle results	AccountDeletionConfirmed	system	Puzzle History: Erased progress	0	FAIL	M01
+7988	Puzzle History: Reviewing an attempt	Moves through the recorded attempt	user	Puzzle History: Reviewing an attempt	1	FAIL	M01
+7991	Puzzle History: Reviewing an attempt	Returns to puzzle results	user	Puzzle History: Puzzle results	2	FAIL	M01
+7994	Puzzle History: Reviewing an attempt	AccountDeletionConfirmed	system	Puzzle History: Erased progress	0	FAIL	M01
+8015	Puzzle History: No attempts yet	Returns to puzzle play	user	App: Puzzles	0	FAIL	M01
+8018	Puzzle History: No attempts yet	AccountDeletionConfirmed	system	Puzzle History: Erased progress	0	FAIL	M01
+8036	Puzzle History: Erased progress	Opens the app as a new guest	user	App: Spaces	0	FAIL	M01
+8122	Multiplayer: Opening own multiplayer	No accepted opponent search or multiplayer game exists	system	Multiplayer: Choosing a time control	0	FAIL	M01
+8125	Multiplayer: Opening own multiplayer	Returns to an accepted multiplayer game	user	Multiplayer: Playing multiplayer	0	FAIL	M01
+8128	Multiplayer: Opening own multiplayer	Returns to a multiplayer game with a waiting draw offer	system	Multiplayer: Draw offered	2	FAIL	M01
+8131	Multiplayer: Opening own multiplayer	Returns to a lasting multiplayer result	user	Multiplayer: Finished multiplayer	0	FAIL	M01
+8134	Multiplayer: Opening own multiplayer	Returns to an accepted opponent search	user	Multiplayer: Finding an opponent	0	FAIL	M01
+8137	Multiplayer: Opening own multiplayer	Finds an opponent with an account online	user	Multiplayer: Finding an opponent	3	FAIL	M01
+8140	Multiplayer: Opening own multiplayer	Finds an opponent as a guest	user	Multiplayer: Finding an opponent	1	FAIL	M01
+8143	Multiplayer: Opening own multiplayer	Finds an opponent as a guest past today's matched game allowance	user	Multiplayer: Multiplayer account required	0	FAIL	M01
+8146	Multiplayer: Opening own multiplayer	Finds an opponent offline	user	Multiplayer: Multiplayer connection required	0	FAIL	M01
+8149	Multiplayer: Opening own multiplayer	Tries finding an opponent during an unfinished game	user	Multiplayer: Search refused	0	FAIL	M01
+8176	Multiplayer: Choosing a time control	Returns to an accepted multiplayer game	user	Multiplayer: Playing multiplayer	0	FAIL	M01
+8179	Multiplayer: Choosing a time control	Returns to a lasting multiplayer result	user	Multiplayer: Finished multiplayer	0	FAIL	M01
+8182	Multiplayer: Choosing a time control	Returns to an accepted opponent search	user	Multiplayer: Finding an opponent	0	FAIL	M01
+8185	Multiplayer: Choosing a time control	Finds an opponent with an account online	user	Multiplayer: Finding an opponent	0	FAIL	M01
+8188	Multiplayer: Choosing a time control	Finds an opponent as a guest	user	Multiplayer: Finding an opponent	0	FAIL	M01
+8191	Multiplayer: Choosing a time control	Finds an opponent as a guest past today's matched game allowance	user	Multiplayer: Multiplayer account required	0	FAIL	M01
+8194	Multiplayer: Choosing a time control	Finds an opponent offline	user	Multiplayer: Multiplayer connection required	0	FAIL	M01
+8197	Multiplayer: Choosing a time control	Tries finding an opponent during an unfinished game	user	Multiplayer: Search refused	0	FAIL	M01
+8200	Multiplayer: Choosing a time control	Chooses a mode the game offers	user	Multiplayer: Choosing a time control	0	FAIL	M01
+8230	Multiplayer: Finding an opponent	MatchFormed	system	Multiplayer: Playing multiplayer	3	FAIL	M01
+8233	Multiplayer: Finding an opponent	Cancels finding an opponent	user	Multiplayer: Choosing a time control	0	FAIL	M01
+8236	Multiplayer: Finding an opponent	Changes the search rating range	user	Multiplayer: Finding an opponent	0	FAIL	M01
+8239	Multiplayer: Finding an opponent	An incompatible or blocked opponent is excluded	system	Multiplayer: Finding an opponent	0	FAIL	M01
+8278	Multiplayer: Multiplayer account required	SignedIn	system	Multiplayer: Choosing a time control	0	FAIL	M01
+8322	Multiplayer: Multiplayer connection required	Connection returns	system	Multiplayer: Choosing a time control	0	FAIL	M01
+8366	Multiplayer: Search refused	Returns to multiplayer choices	user	Multiplayer: Choosing a time control	0	FAIL	M01
+8411	Multiplayer: Playing multiplayer	Plays a legal multiplayer move on their turn	user	Multiplayer: Playing multiplayer	2	FAIL	M01
+8414	Multiplayer: Playing multiplayer	Plays a wrong-turn or illegal multiplayer move	user	Multiplayer: Move refused	0	FAIL	M01
+8417	Multiplayer: Playing multiplayer	Reaches multiplayer promotion	user	Multiplayer: Multiplayer promotion	0	FAIL	M01
+8420	Multiplayer: Playing multiplayer	Offers a multiplayer draw	user	Multiplayer: Draw offered	0	FAIL	M01
+8423	Multiplayer: Playing multiplayer	Answers a multiplayer draw when none is waiting	user	Multiplayer: No draw offer	0	FAIL	M01
+8426	Multiplayer: Playing multiplayer	Multiplayer checkmate occurs	system	Multiplayer: Won result	0	FAIL	M01
+8429	Multiplayer: Playing multiplayer	A multiplayer player resigns	user	Multiplayer: Won result	2	FAIL	M01
+8432	Multiplayer: Playing multiplayer	Resigns before both participants have moved	user	Multiplayer: Early resignation refused	0	FAIL	M01
+8435	Multiplayer: Playing multiplayer	A multiplayer clock expires	time	Multiplayer: Finished multiplayer	0	FAIL	M01
+8438	Multiplayer: Playing multiplayer	A multiplayer clock expires against an opponent unable to mate	time	Multiplayer: Drawn result	0	FAIL	M01
+8441	Multiplayer: Playing multiplayer	Multiplayer stalemate or another drawn position occurs	system	Multiplayer: Drawn result	0	FAIL	M01
+8444	Multiplayer: Playing multiplayer	Aborts within the permitted opening	user	Multiplayer: Aborted multiplayer	0	FAIL	M01
+8447	Multiplayer: Playing multiplayer	Tries aborting after the opening	user	Multiplayer: Abort refused	0	FAIL	M01
+8450	Multiplayer: Playing multiplayer	A multiplayer participant loses connection	system	Multiplayer: Offline multiplayer	1	FAIL	M01
+8453	Multiplayer: Playing multiplayer	The thirty-second first-move deadline expires	time	Multiplayer: Aborted multiplayer	0	FAIL	M01
+8497	Multiplayer: Move refused	Returns to the multiplayer board	user	Multiplayer: Playing multiplayer	0	FAIL	M01
+8541	Multiplayer: Multiplayer promotion	Chooses the multiplayer promotion piece	user	Multiplayer: Playing multiplayer	0	FAIL	M01
+8561	Multiplayer: Draw offered	The other participant accepts the multiplayer draw	system	Multiplayer: Drawn result	0	FAIL	M01
+8564	Multiplayer: Draw offered	Offers the multiplayer draw back	user	Multiplayer: Drawn result	1	FAIL	M01
+8567	Multiplayer: Draw offered	The other participant declines the multiplayer draw	system	Multiplayer: Playing multiplayer	0	FAIL	M01
+8570	Multiplayer: Draw offered	The offering participant tries accepting their own draw	user	Multiplayer: Draw offered	0	FAIL	M01
+8573	Multiplayer: Draw offered	The offering participant tries declining their own multiplayer draw	user	Multiplayer: Draw offered	0	FAIL	M01
+8576	Multiplayer: Draw offered	Repeats their waiting multiplayer draw offer	user	Multiplayer: Draw offered	0	FAIL	M01
+8579	Multiplayer: Draw offered	The offering participant plays a legal multiplayer move	user	Multiplayer: Draw offered	1	FAIL	M01
+8582	Multiplayer: Draw offered	The offered participant plays a legal multiplayer move	user	Multiplayer: Playing multiplayer	1	FAIL	M01
+8585	Multiplayer: Draw offered	Plays a wrong-turn or illegal multiplayer move	user	Multiplayer: Draw offered	0	FAIL	M01
+8588	Multiplayer: Draw offered	A multiplayer player resigns	user	Multiplayer: Won result	0	FAIL	M01
+8591	Multiplayer: Draw offered	Resigns before both participants have moved	user	Multiplayer: Draw offered	0	FAIL	M01
+8594	Multiplayer: Draw offered	A multiplayer clock expires	time	Multiplayer: Finished multiplayer	0	FAIL	M01
+8597	Multiplayer: Draw offered	A multiplayer clock expires against an opponent unable to mate	time	Multiplayer: Drawn result	0	FAIL	M01
+8600	Multiplayer: Draw offered	The thirty-second first-move deadline expires	time	Multiplayer: Aborted multiplayer	0	FAIL	M01
+8603	Multiplayer: Draw offered	A multiplayer participant loses connection	system	Multiplayer: Offline multiplayer	0	FAIL	M01
+8621	Multiplayer: No draw offer	Returns to the multiplayer board	user	Multiplayer: Playing multiplayer	0	FAIL	M01
+8639	Multiplayer: Early resignation refused	Aborts within the permitted opening	user	Multiplayer: Aborted multiplayer	0	FAIL	M01
+8642	Multiplayer: Early resignation refused	Returns to the multiplayer board	user	Multiplayer: Playing multiplayer	0	FAIL	M01
+8645	Multiplayer: Early resignation refused	The thirty-second first-move deadline expires	time	Multiplayer: Aborted multiplayer	0	FAIL	M01
+8689	Multiplayer: Abort refused	Returns to the multiplayer board	user	Multiplayer: Playing multiplayer	0	FAIL	M01
+8711	Multiplayer: Offline multiplayer	Connection returns to an active multiplayer game	system	Multiplayer: Playing multiplayer	0	FAIL	M01
+8714	Multiplayer: Offline multiplayer	Connection returns with a waiting multiplayer draw offer	system	Multiplayer: Draw offered	0	FAIL	M01
+8717	Multiplayer: Offline multiplayer	Connection returns to a finished multiplayer game	system	Multiplayer: Finished multiplayer	1	FAIL	M01
+8782	Multiplayer: Finished multiplayer	Offers a permitted multiplayer rematch	user	Multiplayer: Rematch offered	1	FAIL	M01
+8785	Multiplayer: Finished multiplayer	Offers a rematch while someone plays or searches elsewhere	user	Multiplayer: Rematch refused	0	FAIL	M01
+8788	Multiplayer: Finished multiplayer	Starts another opponent search	user	Multiplayer: Choosing a time control	0	FAIL	M01
+8791	Multiplayer: Finished multiplayer	Reviews the multiplayer moves	user	Multiplayer: Reviewing multiplayer	1	FAIL	M01
+8835	Multiplayer: Reviewing multiplayer	Returns to the multiplayer result	user	Multiplayer: Finished multiplayer	1	FAIL	M01
+8855	Multiplayer: Rematch offered	The other participant accepts the multiplayer rematch	system	Multiplayer: Playing multiplayer	1	FAIL	M01
+8858	Multiplayer: Rematch offered	Both participants offer the multiplayer rematch	system	Multiplayer: Playing multiplayer	0	FAIL	M01
+8861	Multiplayer: Rematch offered	The other participant declines the multiplayer rematch	system	Multiplayer: Finished multiplayer	0	FAIL	M01
+8864	Multiplayer: Rematch offered	Someone starts another search and ends the offer	system	Multiplayer: Choosing a time control	0	FAIL	M01
+8867	Multiplayer: Rematch offered	The offering participant tries accepting their own rematch	user	Multiplayer: Rematch offered	0	FAIL	M01
+8911	Multiplayer: Rematch refused	Returns to the multiplayer result	user	Multiplayer: Finished multiplayer	0	FAIL	M01
+8955	Multiplayer: Aborted multiplayer	Starts another opponent search	user	Multiplayer: Choosing a time control	0	FAIL	M01
+8958	Multiplayer: Aborted multiplayer	Requests a rematch after an aborted game	user	Multiplayer: Aborted multiplayer	0	FAIL	M01
+10016	App: Game session	SpaceEnded	system	App: Stopped space	0	FAIL	M01
+9025	Game Session: Opening current Game Session	No unfinished Game Session exists in the space	system	Game Session: No unfinished Game Session	0	FAIL	M01
+9028	Game Session: Opening current Game Session	Returns to a configuring Game Session	user	Game Session: Configuring	0	FAIL	M01
+9031	Game Session: Opening current Game Session	The current Game Session choices are partly ready	system	Game Session: Partly ready	0	FAIL	M01
+9034	Game Session: Opening current Game Session	The current Game Session choices are fully ready	system	Game Session: Ready to start	0	FAIL	M01
+9037	Game Session: Opening current Game Session	Returns to an active Game Session	user	Game Session: Playing	2	FAIL	M01
+9040	Game Session: Opening current Game Session	Returns to a finished Game Session	user	Game Session: Finished	0	FAIL	M01
+9043	Game Session: Opening current Game Session	The current Game Session is cancelled	system	Game Session: Cancelled	0	FAIL	M01
+9046	Game Session: Opening current Game Session	The host creates a Game Session	user	Game Session: Configuring	4	FAIL	M01
+9049	Game Session: Opening current Game Session	A watcher creates a Game Session	user	Game Session: Creator required	0	FAIL	M01
+9052	Game Session: Opening current Game Session	Creates another Game Session before this one ends	user	Game Session: Replacement refused	0	FAIL	M01
+9085	Game Session: No unfinished Game Session	Returns to a configuring Game Session	user	Game Session: Configuring	0	FAIL	M01
+9088	Game Session: No unfinished Game Session	Returns to an active Game Session	user	Game Session: Playing	0	FAIL	M01
+9091	Game Session: No unfinished Game Session	Returns to a finished Game Session	user	Game Session: Finished	0	FAIL	M01
+9094	Game Session: No unfinished Game Session	The host creates a Game Session	user	Game Session: Configuring	0	FAIL	M01
+9097	Game Session: No unfinished Game Session	A watcher creates a Game Session	user	Game Session: Creator required	0	FAIL	M01
+9100	Game Session: No unfinished Game Session	Chooses a mode the game offers	user	Game Session: No unfinished Game Session	0	FAIL	M01
+9119	Game Session: Game Session connection required	Connection returns to the current Game Session choices	system	Game Session: Configuring	0	FAIL	M01
+9122	Game Session: Game Session connection required	Connection returns to partly ready Game Session choices	system	Game Session: Partly ready	0	FAIL	M01
+9125	Game Session: Game Session connection required	Connection returns to fully ready Game Session choices	system	Game Session: Ready to start	0	FAIL	M01
+9146	Game Session: Creator required	Returns to Game Session choices	user	Game Session: No unfinished Game Session	0	FAIL	M01
+9172	Game Session: Configuring	Assigns a permitted person or bot to a side	user	Game Session: Configuring	3	FAIL	M01
+9175	Game Session: Configuring	Changes the Game Session clock	user	Game Session: Configuring	0	FAIL	M01
+9178	Game Session: Configuring	Invites a permitted person to an open side	user	Game Session: Invitation pending	1	FAIL	M01
+9181	Game Session: Configuring	Invites a person blocked by either side	user	Game Session: Invitation refused	0	FAIL	M01
+9184	Game Session: Configuring	Takes a permitted open side	user	Game Session: Configuring	0	FAIL	M01
+9187	Game Session: Configuring	Takes an open side with a block between the person and creator	user	Game Session: Side choice refused	0	FAIL	M01
+9190	Game Session: Configuring	A participant releases their own side before start	user	Game Session: Configuring	0	FAIL	M01
+9193	Game Session: Configuring	Another person tries releasing a participant’s side	user	Game Session: Side choice refused	0	FAIL	M01
+9196	Game Session: Configuring	A participant confirms readiness	user	Game Session: Partly ready	4	FAIL	M01
+9199	Game Session: Configuring	Starts with open places or unready participants	user	Game Session: Start refused	0	FAIL	M01
+9202	Game Session: Configuring	The creator cancels the unstarted game	user	Game Session: Cancelled	0	FAIL	M01
+9205	Game Session: Configuring	Chooses the same person for both sides	user	Game Session: Side choice refused	0	FAIL	M01
+9247	Game Session: Invitation pending	The invited person accepts a current invitation	user	Game Session: Configuring	1	FAIL	M01
+9250	Game Session: Invitation pending	The invited person declines	user	Game Session: Configuring	0	FAIL	M01
+9253	Game Session: Invitation pending	The creator revokes the invitation	user	Game Session: Configuring	0	FAIL	M01
+9256	Game Session: Invitation pending	Someone tries an ended or another person’s invitation	user	Game Session: Invitation refused	0	FAIL	M01
+9283	Game Session: Invitation refused	Returns to Game Session choices	user	Game Session: Configuring	0	FAIL	M01
+9302	Game Session: Side choice refused	Corrects the Game Session side choices	user	Game Session: Configuring	0	FAIL	M01
+9344	Game Session: Partly ready	Both sides are filled and every person is ready for the current choices	system	Game Session: Ready to start	4	FAIL	M01
+9347	Game Session: Partly ready	A participant withdraws readiness	user	Game Session: Configuring	0	FAIL	M01
+9350	Game Session: Partly ready	The creator changes the choices	user	Game Session: Configuring	0	FAIL	M01
+9353	Game Session: Partly ready	Changes Game Session choices offline	user	Game Session: Game Session connection required	0	FAIL	M01
+9356	Game Session: Partly ready	Starts before everyone is ready	user	Game Session: Start refused	0	FAIL	M01
+9379	Game Session: Ready to start	The creator starts the agreed game	user	Game Session: Playing	4	FAIL	M01
+9382	Game Session: Ready to start	Another person starts the game	user	Game Session: Start refused	0	FAIL	M01
+9385	Game Session: Ready to start	A participant withdraws readiness	user	Game Session: Partly ready	0	FAIL	M01
+9388	Game Session: Ready to start	The creator changes the choices	user	Game Session: Configuring	0	FAIL	M01
+9430	Game Session: Start refused	Returns to Game Session configuration	user	Game Session: Configuring	0	FAIL	M01
+9451	Game Session: Playing	Plays a legal Game Session move on their turn	user	Game Session: Playing	1	FAIL	M01
+9454	Game Session: Playing	Plays an illegal or wrong-turn Game Session move	user	Game Session: Move refused	0	FAIL	M01
+9457	Game Session: Playing	Reaches Game Session promotion	user	Game Session: Choosing promotion	0	FAIL	M01
+9460	Game Session: Playing	Offers a Game Session draw	user	Game Session: Draw offered	3	FAIL	M01
+9463	Game Session: Playing	Offers a Game Session draw against a bot	user	Game Session: Draw unavailable	0	FAIL	M01
+9466	Game Session: Playing	Game Session checkmate occurs	system	Game Session: Won result	0	FAIL	M01
+9469	Game Session: Playing	A participant resigns the Game Session	user	Game Session: Finished	2	FAIL	M01
+9472	Game Session: Playing	A participant resigns to a side unable to mate	user	Game Session: Drawn result	0	FAIL	M01
+9475	Game Session: Playing	A Game Session clock expires	time	Game Session: Finished	0	FAIL	M01
+9478	Game Session: Playing	A Game Session clock expires against a side unable to mate	time	Game Session: Drawn result	0	FAIL	M01
+9481	Game Session: Playing	Game Session stalemate, insufficient material or automatic repetition occurs	system	Game Session: Drawn result	0	FAIL	M01
+9484	Game Session: Playing	Claims an available position draw	user	Game Session: Drawn result	0	FAIL	M01
+9487	Game Session: Playing	Claims a position draw before it is available	user	Game Session: Move refused	0	FAIL	M01
+9490	Game Session: Playing	Claims a win after the opponent was away for sixty seconds	user	Game Session: Finished	1	FAIL	M01
+9493	Game Session: Playing	Claims a win after sixty seconds without mating material	user	Game Session: Drawn result	0	FAIL	M01
+9496	Game Session: Playing	Claims a win after the opponent was away for only fifty-nine seconds	user	Game Session: Away claim refused	1	FAIL	M01
+9499	Game Session: Playing	Blocks a participant during the active game	user	Game Session: Playing	0	FAIL	M01
+9502	Game Session: Playing	The creator cancels the active Game Session	user	Game Session: Cancelled	0	FAIL	M01
+9505	Game Session: Playing	A participant cancels before both people have moved	user	Game Session: Cancelled	0	FAIL	M01
+9508	Game Session: Playing	A participant leaves the space and resigns	user	Game Session: Finished	0	FAIL	M01
+9511	Game Session: Playing	A participant loses connection	system	Game Session: Playing offline	0	FAIL	M01
+9514	Game Session: Playing	Creates another Game Session before this one ends	user	Game Session: Replacement refused	0	FAIL	M01
+9517	Game Session: Playing	Creates a rematch before this Game Session ends	user	Game Session: Replacement refused	0	FAIL	M01
+9520	Game Session: Playing	Starts the already active Game Session again	user	Game Session: Playing	0	FAIL	M01
+9523	Game Session: Playing	Tries acquiring or releasing a side after start	user	Game Session: Playing	0	FAIL	M01
+9526	Game Session: Playing	SignedIn	system	Game Session: Playing	0	FAIL	M01
+9529	Game Session: Playing	UsernameChanged	system	Game Session: Playing	0	FAIL	M01
+9553	Game Session: Away claim refused	Returns to the Game Session board	user	Game Session: Playing	1	FAIL	M01
+9595	Game Session: Move refused	Returns to the Game Session board	user	Game Session: Playing	0	FAIL	M01
+9637	Game Session: Choosing promotion	Chooses the Game Session promotion piece	user	Game Session: Playing	0	FAIL	M01
+9658	Game Session: Draw offered	The other participant accepts the Game Session draw	system	Game Session: Drawn result	0	FAIL	M01
+9661	Game Session: Draw offered	The other participant declines the Game Session draw	system	Game Session: Waiting to offer again	1	FAIL	M01
+9664	Game Session: Draw offered	The offering participant accepts their own draw	user	Game Session: Draw offered	0	FAIL	M01
+9667	Game Session: Draw offered	The offering participant tries declining their own Game Session draw	user	Game Session: Draw offered	0	FAIL	M01
+9670	Game Session: Draw offered	Plays a legal Game Session move on their turn	user	Game Session: Playing	0	FAIL	M01
+9673	Game Session: Draw offered	Plays an illegal or wrong-turn Game Session move	user	Game Session: Draw offered	0	FAIL	M01
+9676	Game Session: Draw offered	A participant resigns the Game Session	user	Game Session: Finished	0	FAIL	M01
+9679	Game Session: Draw offered	A participant resigns to a side unable to mate	user	Game Session: Drawn result	0	FAIL	M01
+9682	Game Session: Draw offered	A Game Session clock expires	time	Game Session: Finished	0	FAIL	M01
+9685	Game Session: Draw offered	A Game Session clock expires against a side unable to mate	time	Game Session: Drawn result	1	FAIL	M01
+9688	Game Session: Draw offered	A participant loses connection	system	Game Session: Playing offline	0	FAIL	M01
+9691	Game Session: Draw offered	The creator cancels the active Game Session	user	Game Session: Cancelled	0	FAIL	M01
+9694	Game Session: Draw offered	A participant leaves the space and resigns	user	Game Session: Finished	0	FAIL	M01
+9711	Game Session: Draw unavailable	Returns to the Game Session board	user	Game Session: Playing	0	FAIL	M01
+9729	Game Session: Waiting to offer again	Offers the declined Game Session draw again before moving	user	Game Session: Waiting to offer again	1	FAIL	M01
+9732	Game Session: Waiting to offer again	The offering participant plays their next legal Game Session move	user	Game Session: Playing	1	FAIL	M01
+9735	Game Session: Waiting to offer again	The other participant plays a legal Game Session move after declining	user	Game Session: Waiting to offer again	0	FAIL	M01
+9738	Game Session: Waiting to offer again	Plays an illegal or wrong-turn Game Session move	user	Game Session: Waiting to offer again	0	FAIL	M01
+9741	Game Session: Waiting to offer again	A participant resigns the Game Session	user	Game Session: Finished	0	FAIL	M01
+9744	Game Session: Waiting to offer again	A Game Session clock expires	time	Game Session: Finished	0	FAIL	M01
+9747	Game Session: Waiting to offer again	A participant loses connection	system	Game Session: Playing offline	0	FAIL	M01
+9750	Game Session: Waiting to offer again	The creator cancels the active Game Session	user	Game Session: Cancelled	0	FAIL	M01
+9792	Game Session: Playing offline	Connection returns to an active Game Session	system	Game Session: Playing	0	FAIL	M01
+9795	Game Session: Playing offline	Connection returns with a waiting Game Session draw offer	system	Game Session: Draw offered	0	FAIL	M01
+9798	Game Session: Playing offline	Connection returns while the Game Session sender still waits to offer again	system	Game Session: Waiting to offer again	0	FAIL	M01
+9801	Game Session: Playing offline	Connection returns to a finished Game Session	system	Game Session: Finished	0	FAIL	M01
+9804	Game Session: Playing offline	Connection returns to a cancelled Game Session	system	Game Session: Cancelled	0	FAIL	M01
+9826	Game Session: Replacement refused	Returns to the unfinished Game Session	user	Game Session: Playing	0	FAIL	M01
+9913	Game Session: Finished	Reviews the Game Session’s moves	user	Game Session: Reviewing	1	FAIL	M01
+9916	Game Session: Finished	The host creates another Game Session	user	Game Session: Configuring	0	FAIL	M01
+9919	Game Session: Finished	Creates a Game Session rematch with swapped sides	user	Game Session: Configuring	0	FAIL	M01
+9922	Game Session: Finished	Starts a finished Game Session	user	Game Session: Finished	0	FAIL	M01
+9964	Game Session: Reviewing	Returns to the Game Session result	user	Game Session: Finished	1	FAIL	M01
+10006	Game Session: Cancelled	The host creates another Game Session	user	Game Session: Configuring	0	FAIL	M01
+10009	Game Session: Cancelled	Starts a cancelled Game Session	user	Game Session: Cancelled	0	FAIL	M01
+10034	App: Stopped space	Returns to Spaces	user	App: Spaces	1	FAIL	M01
+10054	App: Unknown address	Returns to Spaces	user	App: Spaces	0	FAIL	M01
+10119	Bug report: Draft	Describes the bug	user	Bug report: Ready to send	2	FAIL	M01
+10122	Bug report: Draft	Adds or removes a screenshot	user	Bug report: Draft	0	FAIL	M01
+10125	Bug report: Draft	Sends a bug report without a description	user	Bug report: Description needed	0	FAIL	M01
+10128	Bug report: Draft	Closes the bug report	user	App: Spaces	0	FAIL	M01
+10146	Bug report: Ready to send	Sends the described bug report	user	Bug report: Sending	2	FAIL	M01
+10149	Bug report: Ready to send	Discards the draft	user	Bug report: Draft	0	FAIL	M01
+10152	Bug report: Ready to send	Closes the bug report	user	App: Spaces	0	FAIL	M01
+10167	Bug report: Description needed	Describes the bug	user	Bug report: Ready to send	0	FAIL	M01
+10189	Bug report: Sending	The team has the bug report	system	Bug report: Sent	1	FAIL	M01
+10192	Bug report: Sending	The bug report cannot reach the team yet	system	Bug report: Waiting to be sent	1	FAIL	M01
+10195	Bug report: Sending	The daily bug report limit refuses the bug report	system	Bug report: Daily limit reached	0	FAIL	M01
+10214	Bug report: Waiting to be sent	The kept bug report reaches the team	system	Bug report: Sent	1	FAIL	M01
+10229	Bug report: Sent	Reports another bug	user	Bug report: Draft	0	FAIL	M01
+10232	Bug report: Sent	Closes the bug report	user	App: Spaces	0	FAIL	M01
+10247	Bug report: Daily limit reached	The kept bug report reaches the team	system	Bug report: Sent	0	FAIL	M01
+10250	Bug report: Daily limit reached	Closes the bug report	user	App: Spaces	0	FAIL	M01
+10290	Tools: Tool home	Opens test worlds	user	Tools: Test worlds	2	FAIL	M01
+10293	Tools: Tool home	Opens data notebooks	user	Tools: Data notebook	2	FAIL	M01
+10296	Tools: Tool home	Opens release evidence	user	Tools: Release check	2	FAIL	M01
+10299	Tools: Tool home	Opens environment information	user	Tools: Environment	2	FAIL	M01
+10302	Tools: Tool home	Opens the notes example	user	Tools: Notes example	2	FAIL	M01
+10305	Tools: Tool home	Opens the room example	user	Tools: Room example	2	FAIL	M01
+10308	Tools: Tool home	Opens the matchmaking example	user	Tools: Matchmaking example	2	FAIL	M01
+10311	Tools: Tool home	Opens the chessboard example	user	Tools: Chessboard example	2	FAIL	M01
+10314	Tools: Tool home	Opens database maintenance evidence	user	Tools: Database maintenance	1	FAIL	M01
+10317	Tools: Tool home	Reads device inspection scope	user	Tools: Inspection scope	1	FAIL	M01
+10464	Tools: Inspection scope	Returns to the testing tool	user	Tools: Tool home	0	FAIL	M01
+10351	Inspectors: Contract inventory	Reads sync inspection scope	user	Inspectors: Sync inspection	1	FAIL	M01
+10354	Inspectors: Contract inventory	Reads client configuration scope	user	Inspectors: Client configuration	0	FAIL	M01
+10357	Inspectors: Contract inventory	Reads performance inspection scope	user	Inspectors: Performance inspection	0	FAIL	M01
+10360	Inspectors: Contract inventory	Reads individual device scope	user	Inspectors: Individual device	0	FAIL	M01
+10363	Inspectors: Contract inventory	Reads the client event placeholder scope	user	Inspectors: Client event placeholder	0	FAIL	M01
+10388	Inspectors: Sync inspection	Returns to the inspection inventory	user	Inspectors: Contract inventory	0	FAIL	M01
+10405	Inspectors: Client configuration	Returns to the inspection inventory	user	Inspectors: Contract inventory	0	FAIL	M01
+10421	Inspectors: Performance inspection	Returns to the inspection inventory	user	Inspectors: Contract inventory	0	FAIL	M01
+10440	Inspectors: Individual device	Returns to the inspection inventory	user	Inspectors: Contract inventory	0	FAIL	M01
+10457	Inspectors: Client event placeholder	Returns to the inspection inventory	user	Inspectors: Contract inventory	0	FAIL	M01
+10599	Tools: Test worlds	Returns to the testing tool	user	Tools: Tool home	1	FAIL	M01
+10498	Test Worlds: Selected device	Selects another available test device	user	Test Worlds: Selected device	0	FAIL	M01
+10501	Test Worlds: Selected device	Selects an unavailable test device	user	Test Worlds: Selected device	0	FAIL	M01
+10504	Test Worlds: Selected device	Opens test checkpoints	user	Test Worlds: Checkpoints	2	FAIL	M01
+10524	Test Worlds: Checkpoints	Saves the current test world as a checkpoint	user	Test Worlds: Checkpoints	2	FAIL	M01
+10527	Test Worlds: Checkpoints	Restores a compatible checkpoint	user	Test Worlds: Restored world	1	FAIL	M01
+10530	Test Worlds: Checkpoints	Selects an incompatible checkpoint	user	Test Worlds: Incompatible checkpoint	1	FAIL	M01
+10533	Test Worlds: Checkpoints	Chooses checkpoints for deletion	user	Test Worlds: Confirming checkpoint deletion	0	FAIL	M01
+10536	Test Worlds: Checkpoints	Confirms removing incompatible checkpoints	user	Test Worlds: Checkpoints	0	FAIL	M01
+10553	Test Worlds: Restored world	Returns to the selected test device	user	Test Worlds: Selected device	1	FAIL	M01
+10571	Test Worlds: Incompatible checkpoint	Returns to test checkpoints	user	Test Worlds: Checkpoints	1	FAIL	M01
+10589	Test Worlds: Confirming checkpoint deletion	Confirms checkpoint deletion	user	Test Worlds: Checkpoints	0	FAIL	M01
+10592	Test Worlds: Confirming checkpoint deletion	Cancels checkpoint deletion	user	Test Worlds: Checkpoints	0	FAIL	M01
+10749	Tools: Data notebook	Returns to the testing tool	user	Tools: Tool home	1	FAIL	M01
+10636	Notebook: Notebook	Adds a notebook question	user	Notebook: Notebook	0	FAIL	M01
+10639	Notebook: Notebook	Duplicates a notebook question	user	Notebook: Copied question	1	FAIL	M01
+10642	Notebook: Notebook	Removes a question while another remains	user	Notebook: Notebook	0	FAIL	M01
+10645	Notebook: Notebook	Removes the last notebook question	user	Notebook: Last question retained	0	FAIL	M01
+10648	Notebook: Notebook	Runs a notebook question	user	Notebook: Answering a question	1	FAIL	M01
+10651	Notebook: Notebook	Selects another device’s notebook	user	Notebook: Notebook	0	FAIL	M01
+10668	Notebook: Copied question	Runs the copied notebook question	user	Notebook: Answering a question	1	FAIL	M01
+10671	Notebook: Copied question	Returns to the notebook	user	Notebook: Notebook	0	FAIL	M01
+10688	Notebook: Last question retained	Returns to the notebook	user	Notebook: Notebook	0	FAIL	M01
+10705	Notebook: Answering a question	The notebook answer succeeds	system	Notebook: Answer available	2	FAIL	M01
+10708	Notebook: Answering a question	The notebook answer fails	system	Notebook: Answer failed	1	FAIL	M01
+10725	Notebook: Answer available	Returns to the notebook	user	Notebook: Notebook	1	FAIL	M01
+10742	Notebook: Answer failed	Runs the failed notebook question again	user	Notebook: Answering a question	1	FAIL	M01
+10846	Tools: Release check	Returns to the testing tool	user	Tools: Tool home	1	FAIL	M01
+10781	Release: Release evidence	Runs the release check	user	Release: Checking release	3	FAIL	M01
+10799	Release: Checking release	Every required obligation has a current automated pass	system	Release: Release permitted	2	FAIL	M01
+10802	Release: Checking release	Any required obligation failed	system	Release: Release refused	0	FAIL	M01
+10805	Release: Checking release	Any evidence is missing, unknown, skipped, stale, manual or for another edition	system	Release: Release refused	1	FAIL	M01
+10822	Release: Release permitted	Checks a changed edition	user	Release: Release evidence	0	FAIL	M01
+10839	Release: Release refused	Supplies new automated evidence and checks again	user	Release: Release evidence	1	FAIL	M01
+11057	Tools: Environment	Returns to the testing tool	user	Tools: Tool home	1	FAIL	M01
+10894	Environment: Declared environment	Rebuilds a declared environment	user	Environment: Rebuilt environment	0	FAIL	M01
+10897	Environment: Declared environment	Investigates app trouble	user	Environment: Investigation trail	1	FAIL	M01
+10900	Environment: Declared environment	Checks the environment’s public reachability	user	Environment: Reachability outcome	0	FAIL	M01
+10903	Environment: Declared environment	Inspects connected services	user	Environment: Connected services	0	FAIL	M01
+10906	Environment: Declared environment	Reads an owned stored file	user	Environment: Stored file	0	FAIL	M01
+10909	Environment: Declared environment	Opens maintenance evidence	user	Tools: Database maintenance	1	FAIL	M01
+10933	Environment: Rebuilt environment	Returns to environment information	user	Environment: Declared environment	0	FAIL	M01
+10952	Environment: Investigation trail	Inspects a permitted investigation trail	user	Environment: Investigation trail	0	FAIL	M01
+10955	Environment: Investigation trail	Requests another person’s forbidden private material	user	Environment: Private material refused	0	FAIL	M01
+10958	Environment: Investigation trail	Retention ends for investigation material	time	Environment: Declared environment	0	FAIL	M01
+10961	Environment: Investigation trail	Returns to environment information	user	Environment: Declared environment	1	FAIL	M01
+10985	Environment: Private material refused	Returns to environment information	user	Environment: Declared environment	0	FAIL	M01
+11011	Environment: Reachability outcome	Returns to environment information	user	Environment: Declared environment	0	FAIL	M01
+11035	Environment: Connected services	Returns to environment information	user	Environment: Declared environment	0	FAIL	M01
+11050	Environment: Stored file	Returns to environment information	user	Environment: Declared environment	0	FAIL	M01
+11318	Tools: Notes example	Returns to the testing tool	user	Tools: Tool home	1	FAIL	M01
+11107	Notes: Notes	Writes an allowed note online	user	Notes: Saved note	0	FAIL	M01
+11110	Notes: Notes	Writes an allowed note offline	user	Notes: Offline note	2	FAIL	M01
+11113	Notes: Notes	Reads a permitted shared note	user	Notes: Saved note	0	FAIL	M01
+11116	Notes: Notes	Attempts an unauthorised note edit	user	Notes: Edit refused	0	FAIL	M01
+11119	Notes: Notes	Attempts an online-only action offline	user	Notes: Connection required	0	FAIL	M01
+11148	Notes: Saved note	Edits the note online	user	Notes: Saved note	0	FAIL	M01
+11151	Notes: Saved note	Edits the note offline	user	Notes: Offline note	0	FAIL	M01
+11154	Notes: Saved note	Removes the note	user	Notes: Removed note	1	FAIL	M01
+11157	Notes: Saved note	Concurrent allowed edits are resolved	system	Notes: Saved note	0	FAIL	M01
+11160	Notes: Saved note	Reopens after an app update or crash	user	Notes: Saved note	0	FAIL	M01
+11163	Notes: Saved note	Loses shared-note membership	user	Notes: Scope ended	0	FAIL	M01
+11186	Notes: Offline note	Connection returns and accepts the note	system	Notes: Saved note	2	FAIL	M01
+11189	Notes: Offline note	Connection returns and refuses the edit	system	Notes: Edit refused	0	FAIL	M01
+11192	Notes: Offline note	Another allowed edit wins the conflict	system	Notes: Saved note	0	FAIL	M01
+11195	Notes: Offline note	Removes the offline note	user	Notes: Removed note	0	FAIL	M01
+11198	Notes: Offline note	Returns after a long time offline	user	Notes: Offline note	0	FAIL	M01
+11229	Notes: Removed note	Writes another allowed note	user	Notes: Saved note	0	FAIL	M01
+11232	Notes: Removed note	An earlier copy arrives	system	Notes: Removed note	1	FAIL	M01
+11263	Notes: Edit refused	Returns to the permitted notes	user	Notes: Notes	0	FAIL	M01
+11294	Notes: Connection required	Connection returns	system	Notes: Notes	0	FAIL	M01
+11311	Notes: Scope ended	Returns to owned notes	user	Notes: Notes	0	FAIL	M01
+11527	Tools: Room example	Returns to the testing tool	user	Tools: Tool home	1	FAIL	M01
+11358	Room: Unowned room	Claims the unowned example room	user	Room: Owned room	2	FAIL	M01
+11379	Room: Owned room	A permitted person enters or leaves	user	Room: Owned room	0	FAIL	M01
+11382	Room: Owned room	Changes the shared tally	user	Room: Owned room	1	FAIL	M01
+11385	Room: Owned room	Another person claims the owned room	user	Room: Ownership refused	0	FAIL	M01
+11388	Room: Owned room	The owner turns another person away	user	Room: Owned room	0	FAIL	M01
+11391	Room: Owned room	A non-owner tries turning someone away	user	Room: Ownership refused	0	FAIL	M01
+11394	Room: Owned room	The owner tries turning themselves away	user	Room: Ownership refused	0	FAIL	M01
+11397	Room: Owned room	The owner turns this person away	user	Room: Turned away	0	FAIL	M01
+11400	Room: Owned room	Changes the tally offline	user	Room: Offline tally	0	FAIL	M01
+11403	Room: Owned room	Reopens after room recovery	user	Room: Owned room	0	FAIL	M01
+11406	Room: Owned room	Starts the example timed match	user	Room: Timed match	1	FAIL	M01
+11425	Room: Ownership refused	Returns to the owned room	user	Room: Owned room	0	FAIL	M01
+11446	Room: Offline tally	Connection returns to the example room	system	Room: Owned room	0	FAIL	M01
+11467	Room: Turned away	Tries changing the tally after being turned away	user	Room: Turned away	0	FAIL	M01
+11470	Room: Turned away	Returns to room examples	user	Room: Unowned room	0	FAIL	M01
+11493	Room: Timed match	Plays a permitted timed move	user	Room: Timed match	0	FAIL	M01
+11496	Room: Timed match	The example match clock expires	time	Room: Match over	1	FAIL	M01
+11499	Room: Timed match	Returns after timed match recovery	user	Room: Timed match	0	FAIL	M01
+11520	Room: Match over	Returns to the example room	user	Room: Owned room	1	FAIL	M01
+11752	Tools: Matchmaking example	Returns to the testing tool	user	Tools: Tool home	0	FAIL	M01
+11580	Matchmaking: Not waiting	Starts an allowed matchmaking wait	user	Matchmaking: Waiting	2	FAIL	M01
+11583	Matchmaking: Not waiting	Starts a wait without permission or connection	user	Matchmaking: Wait refused	0	FAIL	M01
+11610	Matchmaking: Waiting	Changes a valid matchmaking range	user	Matchmaking: Waiting	1	FAIL	M01
+11613	Matchmaking: Waiting	Changes an invalid matchmaking range	user	Matchmaking: Range refused	0	FAIL	M01
+11616	Matchmaking: Waiting	Tries starting a second wait while already waiting	user	Matchmaking: Waiting	0	FAIL	M01
+11619	Matchmaking: Waiting	Repeats the accepted wait from another device	user	Matchmaking: Waiting	0	FAIL	M01
+11622	Matchmaking: Waiting	Tries stopping an earlier wait after a new wait was accepted	user	Matchmaking: Waiting	0	FAIL	M01
+11625	Matchmaking: Waiting	The person becomes unavailable	user	Matchmaking: Not waiting	0	FAIL	M01
+11628	Matchmaking: Waiting	Cancels the current wait	user	Matchmaking: Not waiting	0	FAIL	M01
+11631	Matchmaking: Waiting	MatchFormed	system	Matchmaking: Complete match	2	FAIL	M01
+11634	Matchmaking: Waiting	Only an incomplete group is available	system	Matchmaking: Waiting	1	FAIL	M01
+11637	Matchmaking: Waiting	The growing rating range advances one second	time	Matchmaking: Waiting	0	FAIL	M01
+11640	Matchmaking: Waiting	Loses connection while waiting	system	Matchmaking: Last known wait	0	FAIL	M01
+11643	Matchmaking: Waiting	A blocked or incompatible person is considered	system	Matchmaking: Waiting	0	FAIL	M01
+11646	Matchmaking: Waiting	Returns after time away with a live wait	user	Matchmaking: Waiting	0	FAIL	M01
+11665	Matchmaking: Last known wait	Tries stopping or changing the wait offline	user	Matchmaking: Last known wait	0	FAIL	M01
+11668	Matchmaking: Last known wait	Connection returns to the accepted wait	system	Matchmaking: Waiting	0	FAIL	M01
+11671	Matchmaking: Last known wait	Connection returns to the complete match	system	Matchmaking: Complete match	0	FAIL	M01
+11691	Matchmaking: Wait refused	Returns to matchmaking choices	user	Matchmaking: Not waiting	0	FAIL	M01
+11718	Matchmaking: Range refused	Corrects the matchmaking range	user	Matchmaking: Waiting	0	FAIL	M01
+11739	Matchmaking: Complete match	Opens the matched chess game	user	Multiplayer: Playing multiplayer	1	FAIL	M01
+11742	Matchmaking: Complete match	Returns after time away to the lasting match	user	Matchmaking: Complete match	0	FAIL	M01
+11745	Matchmaking: Complete match	Begins another allowed wait	user	Matchmaking: Waiting	0	FAIL	M01
+12157	Tools: Chessboard example	Returns to the testing tool	user	Tools: Tool home	1	FAIL	M01
+11807	Chess Board: Settled board	Selects a movable chess piece	user	Chess Board: Selected piece	2	FAIL	M01
+11810	Chess Board: Settled board	Holds a movable chess piece	user	Chess Board: Held piece	1	FAIL	M01
+11813	Chess Board: Settled board	Uses the board keyboard where enabled	user	Chess Board: Keyboard destination	0	FAIL	M01
+11816	Chess Board: Settled board	Draws a board arrow	user	Chess Board: Drawing a mark	1	FAIL	M01
+11819	Chess Board: Settled board	Watches a board with move controls disabled	user	Chess Board: Watching board	0	FAIL	M01
+11822	Chess Board: Settled board	Hides the board	user	Chess Board: Hidden board	0	FAIL	M01
+11825	Chess Board: Settled board	Closes the board	user	Chess Board: Closed board	0	FAIL	M01
+11828	Chess Board: Settled board	Queues an allowed premove	user	Chess Board: Premove queued	0	FAIL	M01
+11831	Chess Board: Settled board	Changes the board’s allowed presentation choices	user	Chess Board: Settled board	0	FAIL	M01
+11834	Chess Board: Settled board	Plays a legal special chess move	user	Chess Board: Moving pieces	0	FAIL	M01
+11853	Chess Board: Selected piece	Plays a legal destination	user	Chess Board: Moving pieces	1	FAIL	M01
+11856	Chess Board: Selected piece	Chooses an illegal destination	user	Chess Board: Selected piece	0	FAIL	M01
+11859	Chess Board: Selected piece	Cancels chess selection	user	Chess Board: Settled board	0	FAIL	M01
+11862	Chess Board: Selected piece	Moves a pawn to promotion	user	Chess Board: Promotion piece	1	FAIL	M01
+11881	Chess Board: Held piece	Drops on a legal destination	user	Chess Board: Moving pieces	0	FAIL	M01
+11884	Chess Board: Held piece	Drops on an illegal destination	user	Chess Board: Settled board	1	FAIL	M01
+11887	Chess Board: Held piece	Cancels holding the piece	user	Chess Board: Settled board	0	FAIL	M01
+11913	Chess Board: Keyboard destination	Confirms a legal keyboard destination	user	Chess Board: Moving pieces	0	FAIL	M01
+11916	Chess Board: Keyboard destination	Cancels the keyboard destination	user	Chess Board: Settled board	0	FAIL	M01
+11919	Chess Board: Keyboard destination	Confirms a promotion destination	user	Chess Board: Promotion piece	0	FAIL	M01
+11939	Chess Board: Moving pieces	The board settles after the move	system	Chess Board: Settled board	2	FAIL	M01
+11942	Chess Board: Moving pieces	A newer authoritative position arrives	system	Chess Board: Settled board	0	FAIL	M01
+11945	Chess Board: Moving pieces	Hides the moving board	user	Chess Board: Hidden board	0	FAIL	M01
+11965	Chess Board: Promotion piece	Chooses Queen	user	Chess Board: Moving pieces	0	FAIL	M01
+11968	Chess Board: Promotion piece	Chooses Rook	user	Chess Board: Moving pieces	0	FAIL	M01
+11971	Chess Board: Promotion piece	Chooses Bishop	user	Chess Board: Moving pieces	0	FAIL	M01
+11974	Chess Board: Promotion piece	Chooses Knight	user	Chess Board: Moving pieces	1	FAIL	M01
+11977	Chess Board: Promotion piece	Cancels promotion	user	Chess Board: Settled board	0	FAIL	M01
+11998	Chess Board: Drawing a mark	Finishes a personal board mark	user	Chess Board: Personal marks	1	FAIL	M01
+12001	Chess Board: Drawing a mark	Cancels drawing the mark	user	Chess Board: Settled board	0	FAIL	M01
+12025	Chess Board: Personal marks	Clears personal board marks	user	Chess Board: Settled board	1	FAIL	M01
+12028	Chess Board: Personal marks	Draws another board mark	user	Chess Board: Drawing a mark	0	FAIL	M01
+12051	Chess Board: Premove queued	An allowed premove plays on the person’s turn	system	Chess Board: Moving pieces	0	FAIL	M01
+12054	Chess Board: Premove queued	The queued premove becomes illegal	system	Chess Board: Settled board	0	FAIL	M01
+12057	Chess Board: Premove queued	Cancels the queued premove	user	Chess Board: Settled board	0	FAIL	M01
+12087	Chess Board: Watching board	A new watched position arrives	system	Chess Board: Watching board	0	FAIL	M01
+12090	Chess Board: Watching board	Restores the person’s move controls	user	Chess Board: Settled board	0	FAIL	M01
+12120	Chess Board: Hidden board	Shows the board again	user	Chess Board: Settled board	0	FAIL	M01
+12150	Chess Board: Closed board	Opens the board again	user	Chess Board: Settled board	0	FAIL	M01
+12362	Tools: Database maintenance	Returns to the testing tool	user	Tools: Tool home	1	FAIL	M01
+12201	Database Maintenance: Maintenance evidence	Eligible index work is planned	system	Database Maintenance: Planned maintenance	2	FAIL	M01
+12204	Database Maintenance: Maintenance evidence	Index work exceeds its budget or belongs to another owner	system	Database Maintenance: Deferred maintenance	0	FAIL	M01
+12207	Database Maintenance: Maintenance evidence	Unused owned indexes are selected for retirement	system	Database Maintenance: Retiring maintenance	1	FAIL	M01
+12225	Database Maintenance: Planned maintenance	Index work begins	system	Database Maintenance: Running maintenance	3	FAIL	M01
+12228	Database Maintenance: Planned maintenance	The maintenance budget is exhausted	system	Database Maintenance: Deferred maintenance	0	FAIL	M01
+12245	Database Maintenance: Running maintenance	Index work completes	system	Database Maintenance: Completed maintenance	2	FAIL	M01
+12248	Database Maintenance: Running maintenance	Index work is interrupted	system	Database Maintenance: Interrupted maintenance	1	FAIL	M01
+12251	Database Maintenance: Running maintenance	Index work fails	system	Database Maintenance: Failed maintenance	0	FAIL	M01
+12270	Database Maintenance: Interrupted maintenance	Maintenance resumes from its persisted outcome	system	Database Maintenance: Planned maintenance	1	FAIL	M01
+12292	Database Maintenance: Completed maintenance	Another maintenance cycle begins	system	Database Maintenance: Maintenance evidence	1	FAIL	M01
+12314	Database Maintenance: Deferred maintenance	Another maintenance cycle begins	system	Database Maintenance: Maintenance evidence	0	FAIL	M01
+12336	Database Maintenance: Failed maintenance	Another maintenance cycle begins	system	Database Maintenance: Maintenance evidence	0	FAIL	M01
+12355	Database Maintenance: Retiring maintenance	Owned unused indexes finish retiring	system	Database Maintenance: Maintenance evidence	1	FAIL	M01
+12402	Connection: Fresh device offline	Connection returns	system	App: Spaces	1	FAIL	M01
+12422	Connection: Saved app offline	Opens the saved app	user	App: Spaces	0	FAIL	M01
+12425	Connection: Saved app offline	Device data becomes unusable	system	Connection: Device data unusable	0	FAIL	M01
+12428	Connection: Saved app offline	Connection returns	system	App: Spaces	1	FAIL	M01
+12446	Connection: Device data unusable	Opens the app anyway	user	App: Spaces	0	FAIL	M01
+12466	Connection: Update available	Applies the supported app update	user	App: Spaces	0	FAIL	M01
+12469	Connection: Update available	Defers the app update	user	App: Spaces	0	FAIL	M01
+12472	Connection: Update available	An unsupported old app is refused	system	Connection: Upgrade required	1	FAIL	M01
+12487	Connection: Upgrade required	Applies the required app update	user	App: Spaces	1	FAIL	M01
+12553	App: App closed	Reopens the app	user	App: Spaces	1	FAIL	M01
+12579	Administration: Checking access	Signs in with an administrator account	user	Administration: Dashboard	0	FAIL	M01
+12582	Administration: Checking access	Signs in with an ordinary account	user	Administration: Permission required	0	FAIL	M01
+12597	Administration: Permission required	Signs in with an administrator account	user	Administration: Dashboard	0	FAIL	M01
+12612	Administration: Dashboard	Opens the User Observatory	user	Tools: User Observatory	0	FAIL	M01
+12615	Administration: Dashboard	Opens puzzle import	user	App: Adding puzzles	0	FAIL	M01
+12637	Tools: User Observatory	Returns to the dashboard	user	Administration: Dashboard	0	FAIL	M01
+12664	Observatory: User Observatory	Someone comes online or changes activity	system	Observatory: User Observatory	0	FAIL	M01
+12667	Observatory: User Observatory	Watches someone live	user	Observatory: Watching live	0	FAIL	M01
+12670	Observatory: User Observatory	Opens the Synthetic Population panel	user	Observatory: Synthetic Population panel	0	FAIL	M01
+12692	Observatory: Watching live	The watched person moves around the app	system	Observatory: Watching live	0	FAIL	M01
+12695	Observatory: Watching live	Returns to the User Observatory	user	Observatory: User Observatory	0	FAIL	M01
+12749	Observatory: Synthetic Population panel	A Synthetic User's daily schedule begins or ends	time	Observatory: Synthetic Population panel	0	FAIL	M01
+12752	Observatory: Synthetic Population panel	Opens a Synthetic User	user	Observatory: Synthetic User	0	FAIL	M01
+12755	Observatory: Synthetic Population panel	Opens the desired synthetic population	user	Observatory: Desired synthetic population	0	FAIL	M01
+12758	Observatory: Synthetic Population panel	Opens the control panel	user	Observatory: Control panel	0	FAIL	M01
+12761	Observatory: Synthetic Population panel	Returns to the User Observatory	user	Observatory: User Observatory	0	FAIL	M01
+12791	Observatory: Synthetic User	Returns to the Synthetic Population panel	user	Observatory: Synthetic Population panel	0	FAIL	M01
+12816	Observatory: Desired synthetic population	Changes the desired synthetic population	user	Observatory: Desired synthetic population	0	FAIL	M01
+12819	Observatory: Desired synthetic population	Returns to the Synthetic Population panel	user	Observatory: Synthetic Population panel	0	FAIL	M01
+12838	Observatory: Control panel	Pauses, resumes or restarts Synthetic Users	user	Observatory: Control panel	0	FAIL	M01
+12841	Observatory: Control panel	Returns to the Synthetic Population panel	user	Observatory: Synthetic Population panel	0	FAIL	M01
+13523	App: Adding puzzles	Leaves adding puzzles	user	Administration: Dashboard	0	FAIL	M01
+12884	Puzzle loading: Checking access	Team access is allowed	system	Puzzle loading: Team access	0	FAIL	M01
+12887	Puzzle loading: Checking access	Team access is refused	system	Puzzle loading: Access refused	0	FAIL	M01
+13494	Puzzle loading: Team access	Team access is lost	system	Puzzle loading: Access refused	0	FAIL	M01
+13165	Puzzle loading: Shared file	Connection returns	system	Lichess file: Checking	0	FAIL	M01
+12938	Lichess file: Checking	A complete file is found	system	Lichess file: Saved	0	FAIL	M01
+12941	Lichess file: Checking	No complete file is found	system	Lichess file: Missing	0	FAIL	M01
+12944	Lichess file: Checking	Checking fails	system	Lichess file: Check failed	0	FAIL	M01
+12947	Lichess file: Checking	Connection is lost	system	Lichess file: Needs connection	0	FAIL	M01
+12965	Lichess file: Missing	Chooses a Lichess file	user	Lichess file: Chosen	0	FAIL	M01
+12968	Lichess file: Missing	Checks for the saved file again	user	Lichess file: Checking	0	FAIL	M01
+12986	Lichess file: Chosen	Starts saving the chosen file online	user	Lichess file: Saving	0	FAIL	M01
+12989	Lichess file: Chosen	Chooses a different Lichess file	user	Lichess file: Chosen	0	FAIL	M01
+12992	Lichess file: Chosen	Checks for the saved file again	user	Lichess file: Checking	0	FAIL	M01
+13010	Lichess file: Saving	Saving the file finishes	system	Lichess file: Saved	0	FAIL	M01
+13013	Lichess file: Saving	Saving the file fails	system	Lichess file: Save failed	0	FAIL	M01
+13016	Lichess file: Saving	Asks to stop saving	user	Lichess file: Confirm stopping save	0	FAIL	M01
+13019	Lichess file: Saving	Connection is lost	system	Lichess file: Save failed	0	FAIL	M01
+13022	Lichess file: Saving	Leaves before saving finishes	user	Lichess file: Missing	0	FAIL	M01
+13040	Lichess file: Confirm stopping save	Confirms stopping the save	user	Lichess file: Save stopped	0	FAIL	M01
+13043	Lichess file: Confirm stopping save	Cancels stopping the save	user	Lichess file: Saving	0	FAIL	M01
+13046	Lichess file: Confirm stopping save	Saving finishes before confirmation	system	Lichess file: Saved	0	FAIL	M01
+13049	Lichess file: Confirm stopping save	Saving fails before confirmation	system	Lichess file: Save failed	0	FAIL	M01
+13067	Lichess file: Save failed	Saves the chosen file again online	user	Lichess file: Saving	0	FAIL	M01
+13070	Lichess file: Save failed	Chooses another Lichess file	user	Lichess file: Chosen	0	FAIL	M01
+13073	Lichess file: Save failed	Checks for the saved file again	user	Lichess file: Checking	0	FAIL	M01
+13091	Lichess file: Save stopped	Saves the chosen file again online	user	Lichess file: Saving	0	FAIL	M01
+13094	Lichess file: Save stopped	Chooses another Lichess file	user	Lichess file: Chosen	0	FAIL	M01
+13097	Lichess file: Save stopped	Checks for the saved file again	user	Lichess file: Checking	0	FAIL	M01
+13115	Lichess file: Saved	Checks for the saved file again	user	Lichess file: Checking	0	FAIL	M01
+13118	Lichess file: Saved	Connection returns	system	Lichess file: Checking	0	FAIL	M01
+13136	Lichess file: Check failed	Checks for the saved file again	user	Lichess file: Checking	0	FAIL	M01
+13139	Lichess file: Check failed	Connection returns	system	Lichess file: Checking	0	FAIL	M01
+13157	Lichess file: Needs connection	Connection returns	system	Lichess file: Checking	0	FAIL	M01
+13319	Puzzle loading: Current result	Connection returns	system	Puzzle loading result: Checking	0	FAIL	M01
+13322	Puzzle loading: Current result	Returns to adding puzzles	user	Puzzle loading result: Checking	0	FAIL	M01
+13198	Puzzle loading result: Checking	The current addition is ready	system	Puzzle loading result: Ready	0	FAIL	M01
+13201	Puzzle loading result: Checking	The current addition is adding	system	Puzzle loading result: Adding	0	FAIL	M01
+13204	Puzzle loading result: Checking	The current addition is finished	system	Puzzle loading result: Finished	0	FAIL	M01
+13207	Puzzle loading result: Checking	The current addition is failed	system	Puzzle loading result: Failed	0	FAIL	M01
+13210	Puzzle loading result: Checking	The current addition is stopped	system	Puzzle loading result: Stopped	0	FAIL	M01
+13229	Puzzle loading result: Ready	Starts adding puzzles from the saved file	user	Puzzle loading result: Adding	0	FAIL	M01
+13248	Puzzle loading result: Adding	Adding puzzles finishes	system	Puzzle loading result: Finished	0	FAIL	M01
+13251	Puzzle loading result: Adding	Adding puzzles fails	system	Puzzle loading result: Failed	0	FAIL	M01
+13254	Puzzle loading result: Adding	A confirmed stop finishes	system	Puzzle loading result: Stopped	0	FAIL	M01
+13273	Puzzle loading result: Finished	Starts adding puzzles again	user	Puzzle loading result: Adding	0	FAIL	M01
+13292	Puzzle loading result: Failed	Starts adding puzzles again	user	Puzzle loading result: Adding	0	FAIL	M01
+13311	Puzzle loading result: Stopped	Starts adding puzzles again	user	Puzzle loading result: Adding	0	FAIL	M01
+13351	Puzzle loading stop: Idle	Asks to stop an ongoing addition online	user	Puzzle loading stop: Confirming	0	FAIL	M01
+13368	Puzzle loading stop: Confirming	Cancels stopping	user	Puzzle loading stop: Idle	0	FAIL	M01
+13371	Puzzle loading stop: Confirming	Confirms stopping online	user	Puzzle loading stop: Stopping	0	FAIL	M01
+13388	Puzzle loading stop: Stopping	A confirmed stop finishes	system	Puzzle loading stop: Succeeded	0	FAIL	M01
+13391	Puzzle loading stop: Stopping	Stopping fails	system	Puzzle loading stop: Failed	0	FAIL	M01
+13408	Puzzle loading stop: Failed	Confirms stopping again online	user	Puzzle loading stop: Stopping	0	FAIL	M01
+13411	Puzzle loading stop: Failed	Cancels stopping	user	Puzzle loading stop: Idle	0	FAIL	M01
+13428	Puzzle loading stop: Succeeded	Dismisses the stop outcome	user	Puzzle loading stop: Idle	0	FAIL	M01
+13462	Puzzle loading connection: Online	Connection is lost	system	Puzzle loading connection: Offline	0	FAIL	M01
+13480	Puzzle loading connection: Offline	Connection returns	system	Puzzle loading connection: Online	0	FAIL	M01
+13483	Puzzle loading connection: Offline	Tries to start or stop without a connection	user	Puzzle loading connection: Offline	0	FAIL	M01
+13512	Puzzle loading: Access refused	Signs in with permitted team access	user	Puzzle loading: Checking access	0	FAIL	M01
+13515	Puzzle loading: Access refused	Returns to the dashboard	user	Administration: Dashboard	0	FAIL	M01

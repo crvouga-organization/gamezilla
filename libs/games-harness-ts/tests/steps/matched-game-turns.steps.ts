@@ -82,14 +82,11 @@ When('{actor} makes a move the game refuses', async (w, actor: string) => {
   else await refusedGameSessionMove(w, actor);
 });
 
-Then(
-  "both people see {actor}'s first move on the board",
-  async (w, _actor: string) => {
-    const game = await bothBoards(w, (g) => g.revision === 1);
-    expect(game.revision).toBe(1);
-    expect(game.fen).not.toBe(gameOf(w).shared.registration.rules.initial());
-  }
-);
+Then("both people see Alice's first move on the board", async (w) => {
+  const game = await bothBoards(w, (g) => g.revision === 1);
+  expect(game.revision).toBe(1);
+  expect(game.fen).not.toBe(gameOf(w).shared.registration.rules.initial());
+});
 Then('both people (still )see the one move played', (w) => bothSeeMoves(w, 1));
 Then('both people (still )see the two moves played', (w) => bothSeeMoves(w, 2));
 Then('{actor} sees the two moves played', (w, actor: string) =>

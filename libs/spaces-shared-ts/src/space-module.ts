@@ -241,7 +241,9 @@ function composedRuntime(
   return { live: { start: deviceControlledRuntime(live[0]) } };
 }
 
-function spaceConnectionView(grants: readonly string[]): RoomConnectionView {
+export function spaceConnectionView(
+  grants: readonly string[]
+): RoomConnectionView {
   if (grants.includes(PERMISSION.spacesRunRoom)) return { mode: 'authority' };
   return grants.includes(PERMISSION.spacesParticipate)
     ? { mode: 'dependent-read', reason: 'the host is offline' }

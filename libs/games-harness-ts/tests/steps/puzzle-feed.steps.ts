@@ -369,7 +369,7 @@ Given(
 );
 
 Then(
-  "{actor}'s saved feed advances after one second",
+  "{actor}'s saved feed settings show a delay of one second",
   async (w, actor: Actor) => {
     await focusPuzzle(w, actor);
     await w.s.apply(openPuzzleFeedSettings, actor);

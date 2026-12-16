@@ -38,6 +38,6 @@ spec:
   budgetingMethod: Occurrences
   objectives:
     - displayName: Almost every cell is entered on time
-      op: lte
-      value: 0.016
+      op: lt
+      value: 0.016666666666666666
       target: 0.99

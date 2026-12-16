@@ -64,8 +64,8 @@ Then(
     })
 );
 Then(
-  "{actor}'s inbox stops showing the turn notice for their daily game with {actor} within {int} seconds",
-  (w, actor: string, _opponent: string, seconds: number) =>
+  "{actor}'s inbox stops showing the turn notice for their daily game with Bob within {int} seconds",
+  (w, actor: string, seconds: number) =>
     noticesWithin(w, actor, { kind: 'turn', count: 0, seconds })
 );
 Then(

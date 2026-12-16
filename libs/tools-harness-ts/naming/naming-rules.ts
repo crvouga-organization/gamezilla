@@ -128,6 +128,16 @@ function convertFileSegment(name: string): string {
   return `${parts.dot}${stem}${parts.density}${exts}`;
 }
 
+const BDD_REPORTS = new Set([
+  'rubric.md',
+  'inventory.md',
+  'findings.md',
+  'vocabulary.md',
+  'remediation-plan.md',
+  'enforcement.md',
+  'summary.md',
+]);
+
 const CAPACITOR_IOS_SEGMENTS = new Set([
   'App',
   'App/App',
@@ -173,6 +183,10 @@ export function convertSegment(
   kind: SegmentKind,
   path: string
 ): string {
+  if (kind === 'file' && path === 'docs/audits/bdd/' + name) {
+    const report = toKebab(name.slice(0, -3)) + '.md';
+    if (name.endsWith('.md') && BDD_REPORTS.has(report)) return report;
+  }
   if (
     isNativeHostSegment(path) ||
     NAMING_EXEMPT.basenames.has(name) ||

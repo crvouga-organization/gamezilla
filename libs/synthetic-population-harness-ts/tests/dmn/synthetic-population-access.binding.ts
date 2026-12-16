@@ -1,5 +1,7 @@
+import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
 import { capabilityKey } from '@libs/permissions-shared-ts/capabilities';
 import { permissionPolicyForAdmins } from '@libs/permissions-shared-ts/permission-policy';
+import { administrationServerLayer } from '@libs/permissions-shared-ts/server-layers';
 import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
 import { decide } from '@pkgs/permissions-shared-ts/decision';
 import { policyAt } from '@pkgs/permissions-shared-ts/policy';
@@ -9,6 +11,7 @@ const ACCOUNT_ID = '00000000-0000-4000-8000-000000000123';
 bindDecisions({
   spec: 'synthetic-population-access',
   layers: {
+    'server enforcement': administrationServerLayer(BILLING_TABLES),
     'application decision': {
       decide(input) {
         const policy = policyAt(

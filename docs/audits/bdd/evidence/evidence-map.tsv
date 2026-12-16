@@ -1,0 +1,61 @@
+group	item	evidence	status
+environments	a phone's web browser	[{"live":"specs/journeys/critical-journeys.feature"},{"spec":"specs/journeys/critical-journeys.feature"},{"kind":"behavior"}]	UNVERIFIED
+environments	a tablet's web browser	[{"spec":"specs/runtime/device-layouts.feature"},{"kind":"behavior"}]	UNVERIFIED
+environments	a computer's web browser	[{"spec":"specs/runtime/device-layouts.feature"},{"kind":"behavior"}]	UNVERIFIED
+environments	touch and pointer	[{"spec":"specs/runtime/device-layouts.feature"},{"spec":"specs/runtime/accessibility.feature"}]	UNVERIFIED
+environments	portrait and landscape	[{"spec":"specs/runtime/device-layouts.feature"}]	UNVERIFIED
+environments	keyboard and listening	[{"spec":"specs/runtime/accessibility.feature"}]	UNVERIFIED
+environments	online	[{"spec":"specs/sync-engine/notes-across-devices.feature"},{"spec":"specs/sync-engine/notes-arrive-quickly.feature"},{"spec":"specs/spaces/space-live-presence.feature"},{"spec":"specs/runtime/connection-restore.feature"}]	UNVERIFIED
+environments	offline	[{"spec":"specs/runtime/offline-open.feature"},{"spec":"specs/sync-engine/notes-offline.feature"},{"spec":"specs/sync-engine/a-long-time-offline.feature"},{"spec":"specs/sync-engine/online-only-actions.feature"},{"spec":"specs/games/puzzle-offline.feature"},{"spec":"specs/billing/billing-offline-grace.feature"},{"spec":"specs/profile/offline-sign-in.feature"},{"spec":"specs/friends/social-needs-connection.feature"},{"spec":"specs/spaces/space-needs-connection.feature"}]	UNVERIFIED
+environments	an app one version behind	[{"spec":"specs/runtime/app-updates.feature"},{"spec":"specs/sync-engine/notes-across-app-updates.feature"}]	UNVERIFIED
+environments	English	[{"task":"@libs/tools-harness-ts#ci:i18n"}]	UNVERIFIED
+environments	UTC	[{"spec":"specs/games/daily-puzzle-limit.dmn"},{"spec":"specs/games/puzzle-limits-by-kind.feature"}]	UNVERIFIED
+public contracts	durable matchmaking outcomes	[{"spec":"specs/matchmaking/search-identity.feature"},{"spec":"specs/matchmaking/lasting-outcomes.feature"},{"spec":"specs/matchmaking/waits-after-time-away.feature"},{"spec":"specs/matchmaking/competing-waits.feature"}]	UNVERIFIED
+public contracts	private matched games	[{"spec":"specs/games/matched-game-turns.feature"},{"spec":"specs/games/matched-game-recovery.feature"},{"spec":"specs/games/matched-game-ownership.feature"},{"spec":"specs/games/matched-game-ready.openslo.yaml"}]	UNVERIFIED
+public contracts	reusable chessboard	[{"spec":"specs/chess-board/board-authority.feature"},{"spec":"specs/chess-board/board-sound.feature"},{"spec":"specs/chess-board/board-motion.feature"},{"spec":"specs/chess-board/board-accessibility.feature"},{"spec":"specs/chess-board/board-opening.feature"},{"spec":"specs/chess-board/board-feedback.feature"},{"spec":"specs/chess-board/board-interaction.feature"},{"spec":"specs/chess-board/board-special-moves.feature"},{"spec":"specs/chess-board/board-promotion.feature"},{"spec":"specs/chess-board/board-black-promotion.feature"},{"spec":"specs/chess-board/board-options.feature"},{"spec":"specs/chess-board/board-annotations.feature"},{"spec":"specs/chess-board/board-premoves.feature"},{"spec":"specs/chess-board/board-independence.feature"},{"spec":"specs/chess/puzzle-sound.feature"},{"task":"@pkgs/chess-board-root-client-ts#test"},{"task":"@pkgs/chess-board-root-harness-ts#test:contract"},{"task":"@pkgs/chess-board-core-shared-ts#test"},{"task":"@libs/game-session-client-ts#verify:board-contract"},{"task":"@libs/game-matchmaking-client-ts#verify:board-contract"},{"task":"@libs/chess-puzzle-client-ts#verify:board-contract"}]	UNVERIFIED
+public contracts	account privacy	[{"spec":"specs/profile/account-deletion.feature"},{"spec":"specs/profile/personal-data-export.feature"},{"spec":"specs/profile/personal-data-retention.feature"},{"spec":"specs/billing/deleted-account-payments.feature"},{"spec":"specs/runtime/privacy-retention.feature"}]	UNVERIFIED
+public contracts	test worlds and checkpoints	[{"spec":"specs/developer-tools/test-world-views.feature"},{"spec":"specs/developer-tools/checkpoints.feature"}]	UNVERIFIED
+public contracts	data notebooks	[{"spec":"specs/developer-tools/data-notebook.feature"}]	UNVERIFIED
+public contracts	release checks	[{"spec":"specs/developer-tools/release-check.feature"}]	UNVERIFIED
+public contracts	space links	[{"spec":"specs/spaces/space-links.feature"},{"spec":"specs/spaces/space-guest-link-join.feature"}]	UNVERIFIED
+public contracts	app addresses	[{"spec":"specs/runtime/app-addresses.feature"},{"live":"specs/runtime/reaching-the-app.feature"}]	UNVERIFIED
+public contracts	older apps	[{"spec":"specs/runtime/app-updates.feature"},{"spec":"specs/sync-engine/notes-across-app-updates.feature"}]	UNVERIFIED
+public contracts	health report	[{"live":"specs/runtime/serving-people.feature"},{"live":"specs/runtime/availability.openslo.yaml"}]	UNVERIFIED
+release gates	dependency vulnerabilities	[{"task":"@libs/tools-harness-ts#ci:audit"}]	UNVERIFIED
+release gates	dependency consistency	[{"task":"@libs/tools-harness-ts#ci:syncpack"}]	UNVERIFIED
+release gates	leaked secrets	[{"task":"@libs/tools-harness-ts#verify:secrets"}]	UNVERIFIED
+release gates	settings the app needs	[{"task":"@libs/secrets-shared-ts#test"},{"live":"specs/runtime/connected-services.feature"}]	UNVERIFIED
+release gates	release artifact limits	[{"task":"@apps/product-ts#verify:worker-bundle"}]	UNVERIFIED
+release gates	retirement of old app versions	[{"task":"@apps/product-ts#verify:worker-retirement"}]	UNVERIFIED
+release gates	database evolution	[{"task":"@libs/runtime-server-ts#verify:schema-evolution"}]	UNVERIFIED
+release gates	infrastructure policy	[{"task":"@libs/infra-shared-ts#lint"}]	UNVERIFIED
+release gates	workflow validity	[{"task":"@libs/tools-harness-ts#verify:actionlint"}]	UNVERIFIED
+release gates	type safety	[{"task":"tc"}]	UNVERIFIED
+release gates	lint	[{"task":"lint"},{"task":"@libs/tools-harness-ts#verify:root-lint"}]	UNVERIFIED
+production readiness	specification validity	[{"line":"manifest"},{"line":"decision-analysis"},{"line":"objective-validity"}]	UNVERIFIED
+production readiness	implementation conformance	[{"line":"decision-conformance"}]	UNVERIFIED
+production readiness	permission enforcement	[{"line":"permission-enforcement"},{"line":"permission-coverage"}]	UNVERIFIED
+production readiness	assembled system acceptance	[{"line":"acceptance"},{"line":"journeys"}]	UNVERIFIED
+production readiness	accessibility conformance	[{"line":"accessibility"}]	UNVERIFIED
+production readiness	production-safe synthetics	[{"line":"synthetics"}]	UNVERIFIED
+production readiness	quality objectives	[{"line":"harness-objectives"},{"line":"live-objectives"}]	UNVERIFIED
+production readiness	release engineering gates	[{"line":"release-gates"}]	UNVERIFIED
+production readiness	completeness	[{"line":"capabilities"},{"line":"permission-coverage"},{"line":"adapters"},{"line":"conformance-verifications"}]	UNVERIFIED
+lines	manifest	[{"task":"@libs/tools-harness-ts#ci:conformance"}]	UNVERIFIED
+lines	decision-analysis	[{"kind":"decisions"}]	UNVERIFIED
+lines	objective-validity	[{"kind":"objectives"}]	UNVERIFIED
+lines	decision-conformance	[{"kind":"decisions"}]	UNVERIFIED
+lines	permission-enforcement	[{"kind":"decisions"}]	UNVERIFIED
+lines	accessibility	[{"kind":"accessibility"}]	UNVERIFIED
+lines	acceptance	[{"kind":"behavior"}]	UNVERIFIED
+lines	journeys	[{"spec":"specs/journeys/critical-journeys.feature"}]	UNVERIFIED
+lines	harness-objectives	[{"kind":"objectives"}]	UNVERIFIED
+lines	synthetics	[{"live":"specs/journeys/critical-journeys.feature"},{"live":"specs/runtime/serving-people.feature"}]	UNVERIFIED
+lines	live-objectives	[{"live":"specs/runtime/availability.openslo.yaml"},{"live":"specs/runtime/request-speed.openslo.yaml"},{"live":"specs/runtime/request-success.openslo.yaml"}]	UNVERIFIED
+lines	release-gates	[{"task":"@libs/tools-harness-ts#ci:audit"},{"task":"@libs/tools-harness-ts#ci:syncpack"},{"task":"@libs/tools-harness-ts#verify:secrets"},{"task":"@libs/secrets-shared-ts#test"},{"task":"@apps/product-ts#verify:worker-bundle"},{"task":"@apps/product-ts#verify:worker-retirement"},{"task":"@libs/runtime-server-ts#verify:schema-evolution"},{"task":"@libs/infra-shared-ts#lint"},{"task":"@libs/tools-harness-ts#verify:actionlint"},{"task":"tc"},{"task":"lint"},{"task":"@libs/tools-harness-ts#verify:root-lint"}]	UNVERIFIED
+lines	capabilities	[{"kind":"decisions"}]	UNVERIFIED
+lines	permission-coverage	[{"kind":"decisions"}]	UNVERIFIED
+lines	adapters	[{"task":"@libs/tools-harness-ts#ci:specs"}]	UNVERIFIED
+lines	conformance-verifications	[{"task":"@libs/tools-harness-ts#ci:conformance"}]	UNVERIFIED
+accessibility	specs/runtime/accessibility.feature	specs/runtime/accessibility.feature	UNVERIFIED
+accessibility	specs/chess/puzzle-assistant-accessibility.feature	specs/chess/puzzle-assistant-accessibility.feature	UNVERIFIED

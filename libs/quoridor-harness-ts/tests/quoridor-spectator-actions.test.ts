@@ -14,7 +14,7 @@ test('seed 1 sends spectator pawn and wall attempts through the product refusal'
   const before = await s.read(quoridorView);
   await s.apply(moveQuoridorPawn, 'eve', 'e2');
   expect((await s.read(quoridorView, 'eve')).error).toBe(
-    'only the participant to move may play'
+    'not a Quoridor player'
   );
   expect((await s.read(quoridorView)).current).toEqual(before.current);
   expect((await s.read(quoridorView)).game).toEqual(before.game);
@@ -23,7 +23,7 @@ test('seed 1 sends spectator pawn and wall attempts through the product refusal'
     cell: 'd2',
   });
   expect((await s.read(quoridorView, 'eve')).error).toBe(
-    'only the participant to move may play'
+    'not a Quoridor player'
   );
   expect((await s.read(quoridorView)).current).toEqual(before.current);
   expect((await s.read(quoridorView)).game).toEqual(before.game);

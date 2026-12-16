@@ -201,6 +201,16 @@ test(${JSON.stringify(scenario)}, async () => {
   });
 }
 
+function expectBrowserChecks(browser: readonly string[]) {
+  for (const feature of [
+    'auth/sign-in',
+    'spaces/spaces',
+    'spaces/live-updates',
+    'runtime/reaching-the-app',
+  ])
+    expect(browser).toContain('specs/' + feature + '.feature');
+}
+
 function defineBrowserFreeLaneTests(): void {
   describe('the browser-free lane runs beside the journeys', () => {
     const uri = (path: string) => slashPath(relative(REPO_ROOT, path));
@@ -223,6 +233,7 @@ function defineBrowserFreeLaneTests(): void {
         'specs/runtime/declared-environment.feature'
       );
       const browser = lanes.browser.map(uri);
+      expectBrowserChecks(browser);
       expect(browser).toContain('specs/journeys/numberlink-packs.feature');
       expect(browser).toContain('specs/battleship/battleship-health.feature');
       expect(browser.filter((path) => browserFree.includes(path))).toEqual([]);

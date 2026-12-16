@@ -33,6 +33,12 @@ Feature: Sign in with a sign-in link
       When Alice opens the sign-in link
       Then Alice is signed into a new account
 
+    Scenario: A sign-in link opened 10 minutes after it was asked for has lapsed
+      Given Alice asked for a sign-in link at "alice@example.com" 10 minutes ago
+      When Alice opens the sign-in link
+      Then Alice is told the sign-in link no longer works
+      And Alice is signed out
+
     Scenario: A sign-in link opened 11 minutes after it was asked for has lapsed
       Given Alice asked for a sign-in link at "alice@example.com" 11 minutes ago
       When Alice opens the sign-in link

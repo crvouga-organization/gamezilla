@@ -35,18 +35,12 @@ Then('{actor} can use the recovered personal data', async (w, actor: Actor) => {
     `saved_${actor}`
   );
 });
-Then(
-  "{actor}'s deleted account cannot become usable again",
-  async (w, _actor: Actor) => {
-    expect(await w.s.read(recoveredAccountUsable)).toBe(false);
-  }
-);
-Then(
-  "{actor}'s ordinary personal data cannot return to use",
-  async (w, _actor: Actor) => {
-    expect(await w.s.read(recoveredAccountProfile)).toBeNull();
-  }
-);
+Then("Alice's deleted account cannot become usable again", async (w) => {
+  expect(await w.s.read(recoveredAccountUsable)).toBe(false);
+});
+Then("Alice's ordinary personal data cannot return to use", async (w) => {
+  expect(await w.s.read(recoveredAccountProfile)).toBeNull();
+});
 Given(
   "{actor}'s trail was recorded {int} days ago",
   async (w, actor: Actor, days: number) => {
@@ -72,7 +66,7 @@ Then(
     expect(await w.s.read(trailKind)).toBe('expired');
   }
 );
-Given('{actor} has no trail', () => undefined);
+Given('Alice has no trail', () => undefined);
 Then(
   'the team cannot read that trail because nothing was written down',
   async (w) => {
@@ -87,9 +81,13 @@ When(
   }
 );
 Then(
-  '{actor} cannot read that trail because people never see a trail',
-  async (w, _actor: Actor) => {
+  'Alice cannot read that trail because people never see a trail',
+  async (w) => {
     expect(await w.s.read(trailRead)).toBeNull();
     expect(await w.s.read(trailKind)).toBe('refused');
   }
+);
+
+Given("{actor}'s trail was recorded one day ago", (w, actor: Actor) =>
+  w.s.apply(recordTrail, actor, 1)
 );

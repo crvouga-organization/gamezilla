@@ -49,7 +49,7 @@ Feature: Play Light Cycles in rounds
     Scenario: A crashed rider rides again in the next round with the score kept
       Given Alice rides Comet and Bob rides Ember in a Light Cycles Duel
       And Comet won the first round after Ember crashed
-      When 2 seconds pass
+      When the result of the round won by Comet has been shown for 2 seconds
       Then the second round is counting down on an arena with no trails
       And Comet and Ember are on their starting cells
       And Comet has 1 round win and Ember has 0

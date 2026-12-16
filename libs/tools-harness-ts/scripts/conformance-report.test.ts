@@ -30,6 +30,9 @@ const DECISIONS: ReportSpec = {
   path: 'specs/spaces/hosting-limit.dmn',
   context: 'spaces',
   kind: 'decisions',
+  required: [
+    { id: 'agree:hosting-limit:server enforcement', layer: 'implementation' },
+  ],
   sha256: 'dmn-now',
   bound: true,
   harness: true,
@@ -65,6 +68,7 @@ function input(overrides: Partial<ReportInput>): ReportInput {
     records: [],
     malformed: [],
     variants: new Map(),
+    routes: [],
     closure: [],
     capabilities: [
       {
@@ -92,12 +96,18 @@ describe('evaluateLines', () => {
       ...DECISIONS,
       path: 'specs/chess/assistant-observation.dmn',
       context: 'chess',
+      required: [
+        {
+          id: 'agree:assistant-observation:semantic observation',
+          layer: 'implementation',
+        },
+      ],
     };
     const verified = input({
       specs: [DECISIONS, semantic],
       records: [
         record(DECISIONS, [
-          pass('agree:hosting-limit:server', 'implementation'),
+          pass('agree:hosting-limit:server enforcement', 'implementation'),
         ]),
         record(semantic, [
           pass(
@@ -392,5 +402,90 @@ describe('specRevision', () => {
     expect(specRevision([a, b], hash)).not.toBe(
       specRevision([a, { ...b, sha256: '3' }], hash)
     );
+  });
+});
+
+describe('complete evidence for a single requirement', () => {
+  test('one objective cannot stand for its sibling or for an alert', () => {
+    const ids = [
+      'bound',
+      'objective:one:fast',
+      'objective:two:fast',
+      'alert:two:burn',
+    ];
+    const spec: ReportSpec = {
+      ...FEATURE,
+      kind: 'objectives',
+      live: true,
+      harness: false,
+      required: ids.map((id) => ({ layer: 'release', id })),
+    };
+    const check = (observed: string[]) =>
+      line(
+        input({
+          specs: [spec],
+          records: [
+            record(
+              spec,
+              observed.map((id) => pass(id, 'release'))
+            ),
+          ],
+        }),
+        'live-objectives'
+      );
+    expect(check(ids).status).toBe('pass');
+    for (const id of ids) {
+      expect(check(ids.filter((i) => i !== id)).problems.join('\n')).toContain(
+        id
+      );
+    }
+  });
+});
+
+describe('case and output coverage', () => {
+  test('a registration and other capabilities cannot cover a missing server comparison', () => {
+    const id = 'agree:hosting-limit:server enforcement';
+    const outputs = ['answer', 'reason'];
+    const spec: ReportSpec = {
+      ...DECISIONS,
+      required: [
+        {
+          id,
+          layer: 'implementation',
+          cases: ['a', 'b'],
+          outputs,
+          byCapability: new Map([['host another open space', ['b']]]),
+        },
+      ],
+    };
+    const check = (cases: string[], fields: string[]) =>
+      input({
+        specs: [spec],
+        records: [
+          record(spec, [
+            pass('bound', 'implementation'),
+            { ...pass(id, 'implementation'), cases, outputs: fields },
+          ]),
+        ],
+      });
+    const full = check(['a', 'b'], outputs);
+    for (const name of [
+      'decision-conformance',
+      'permission-enforcement',
+      'permission-coverage',
+    ] as const) {
+      expect(line(full, name).status).toBe('pass');
+      expect(line(check(['a'], outputs), name).status).toBe('fail');
+      expect(line(check(['a', 'b'], ['answer']), name).status).toBe('fail');
+      expect(
+        line(
+          input({
+            specs: [spec],
+            records: [record(spec, [pass('bound', 'implementation')])],
+          }),
+          name
+        ).status
+      ).toBe('fail');
+    }
   });
 });

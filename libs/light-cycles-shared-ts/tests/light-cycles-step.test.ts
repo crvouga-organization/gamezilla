@@ -204,7 +204,12 @@ test('a lone survivor wins the round once, then a fresh rotated arena follows', 
   expect(over.scores).toEqual([0, 1]);
   expect(over.crashes).toEqual([{ seat: 'white', x: 39, y: 0, cause: 'wall' }]);
   expect(lightCyclesPhase(over)).toBe('running');
-  for (const state of states.slice(1, -1)) expect(state.scores).toEqual([0, 1]);
+  expect(states.length - 2).toBe(2 * config.tickRate);
+  for (const state of states.slice(1, -1)) {
+    expect(state.phase).toBe('round-over');
+    expect(state.roundWinner).toBe('black');
+    expect(state.scores).toEqual([0, 1]);
+  }
   const next = last(states);
   expect(next).toMatchObject({ phase: 'countdown', round: 2, crashes: [] });
   expect(next.scores).toEqual([0, 1]);

@@ -74,8 +74,8 @@ Given(
     w.s.apply(placeLightCyclesArena, { crashedAside: [rider] })
 );
 Given(
-  '{actor} has stayed away since {lightCyclesRider} crashed in the {lightCyclesRound} round',
-  async (w, person: string, _rider: LightCyclesRiderName, round: number) => {
+  '{actor} has stayed away since Comet crashed in the {lightCyclesRound} round',
+  async (w, person: string, round: number) => {
     await w.s.apply(stayAwayInRound, [person], round);
     remember(w, ROUND_WINS, await w.s.read(roundWinsShown));
   }
@@ -190,7 +190,7 @@ Then("every rider's round wins are unchanged", async (w) => {
   expect(await w.s.read(roundWinsShown)).toEqual(before);
 });
 Given(
-  "{actor} is watching the Light Cycles game in {actor}'s space with a connection",
+  "{actor} is watching the Light Cycles game in Eve's space with a connection",
   (w, watcher: string) => w.s.apply(watchWithConnection, watcher)
 );
 Then(

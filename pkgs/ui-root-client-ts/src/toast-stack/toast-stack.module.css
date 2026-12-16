@@ -53,6 +53,11 @@
       var(--toast-dock-lift)
     );
   }
+  .host[data-placement="bottom"]:has(
+    > [data-placement="above-commands"]:first-child
+  ) {
+    --toast-lift: calc(env(safe-area-inset-bottom, 0px) + 136px);
+  }
   .host[data-placement="bottom"]:has([data-placement="above-actions"]) {
     --toast-lift: calc(
       env(safe-area-inset-bottom, 0px) +
@@ -75,9 +80,9 @@
     top: calc(var(--ui-space-6) + 56px);
     transform: none;
   }
-}
-.host[data-placement="bottom"]:has([data-placement="above-commands"]) {
-  --toast-lift: calc(env(safe-area-inset-bottom, 0px) + 136px);
+  .host[data-placement="bottom"]:has([data-placement="above-commands"]) {
+    --toast-lift: calc(env(safe-area-inset-bottom, 0px) + 136px);
+  }
 }
 .item {
   position: relative;

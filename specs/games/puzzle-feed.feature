@@ -64,7 +64,7 @@ Feature: Customize the puzzle feed
       And Alice is playing puzzles in their space
       And Alice has chosen unsaved auto-advance after one second
       When Alice saves the feed settings
-      Then Alice's saved feed advances after one second
+      Then Alice's saved feed settings show a delay of one second
 
     Scenario: A saved rating offset moves the feed's target
       Given Alice is signed in

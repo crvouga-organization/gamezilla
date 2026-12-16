@@ -151,6 +151,8 @@ describe('governed cases and reporting', () => {
     const idle: DecisionLayer = { applies: () => false, decide: () => ({}) };
     expect(await compareLayer({ decision, cases, layer: idle })).toEqual({
       checked: 0,
+      cases: [],
+      outputs: decision.outputs.map((o) => o.name),
       mismatches: [],
     });
   });

@@ -61,8 +61,8 @@ async function outdateWhileAway(w: HarnessWorld, actor: Actor): Promise<void> {
 }
 
 Given(
-  "{actor}'s app became outdated while {actor} was offline",
-  async (w, actor: Actor, _same: Actor) => {
+  "{actor}'s app became outdated while Alice was offline",
+  async (w, actor: Actor) => {
     await outdateWhileAway(w, actor);
   }
 );

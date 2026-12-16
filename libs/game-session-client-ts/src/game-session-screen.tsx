@@ -75,7 +75,7 @@ const PEOPLE: FramePeople = {
     <UserUsername
       profileId={person}
       withAt={false}
-      purpose={player ? 'player' : 'mention'}
+      purpose={player ? 'player' : 'account'}
     />
   ),
   avatar: (person, purpose) => (

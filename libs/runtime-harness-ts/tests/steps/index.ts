@@ -10,8 +10,8 @@ import '@libs/profile-harness-ts/profile.steps';
 import '@libs/runtime-harness-ts/journeys.steps';
 
 import { useHarnessWorld } from '@libs/harness-ts/spec-world';
+import { harnessJourneyHost } from '@libs/runtime-harness-ts/journey-harness-host';
 import { openHarness } from '../open-app-harness';
-import { harnessJourneyHost } from './journey-harness-host';
 
 const modules = new Bun.Glob('**/*.steps.ts').scanSync(import.meta.dir);
 for (const file of [...modules].sort()) await import(`./${file}`);

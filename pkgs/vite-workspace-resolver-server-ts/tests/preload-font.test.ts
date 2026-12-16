@@ -18,7 +18,7 @@ describe('fontPreloadTags', () => {
     d: { type: 'chunk', fileName: 'assets/fredoka-latin-wght-normal.js' },
   } as const;
 
-  test('preloads only the matching woff2 assets', () => {
+  test('preloads the matching woff2 after the opening shell can paint', () => {
     expect(
       fontPreloadTags({
         bundle,
@@ -35,7 +35,7 @@ describe('fontPreloadTags', () => {
           crossorigin: true,
           href: '/assets/fredoka-latin-wght-normal-AbC1.woff2',
         },
-        injectTo: 'head',
+        injectTo: 'body',
       },
     ]);
   });

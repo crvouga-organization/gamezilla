@@ -17,7 +17,7 @@ import {
 } from '@libs/game-puzzle-harness-ts/pack-progress-observations';
 import { Given, Then, When } from './world';
 
-Given('Bob has restarted the puzzle {string}', async (w, _title: string) => {
+Given('Bob has restarted the puzzle "River"', async (w) => {
   await w.run.apply(restartContentAttempt, 'bob:phone');
 });
 

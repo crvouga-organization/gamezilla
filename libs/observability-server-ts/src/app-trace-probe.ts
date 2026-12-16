@@ -28,11 +28,20 @@ export async function requestDatabaseTrace(
   probe: AppTraceProbe
 ): Promise<boolean> {
   const response = await http.fetch(
-    `${apiOrigin.replace(/\/$/, '')}/api/auth/session`,
+    `${apiOrigin.replace(/\/$/, '')}/api/health/ready`,
     { headers: { traceparent: `00-${probe.traceId}-${probe.spanId}-01` } }
   );
-  await response.body?.cancel();
-  return response.status < 500;
+  if (!response.ok) {
+    await response.body?.cancel();
+    return false;
+  }
+  const body: unknown = await response.json();
+  return (
+    typeof body === 'object' &&
+    body !== null &&
+    'status' in body &&
+    body.status === 'pass'
+  );
 }
 
 export type AppTraceCredentials = {

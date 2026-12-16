@@ -61,6 +61,10 @@ function rowProblems(
     problems.push(
       `the copy's ${table} is empty, but production held ${String(live.createdBefore)} rows created before the backup started`
     );
+  else if (copy.createdBefore < live.createdBefore)
+    problems.push(
+      `the copy's ${table} holds ${String(copy.createdBefore)} of ${String(live.createdBefore)} rows created before the backup started`
+    );
   if (copy.total > live.total)
     problems.push(
       `the copy's ${table} has ${String(copy.total)} rows, more than production's ${String(live.total)}: production never removes a row, so this is not its copy`

@@ -23,12 +23,9 @@ Given('{actor} has left the billing plans', async (w, actor: Actor) => {
   await w.s.apply(leaveBilling, actor);
 });
 
-When(
-  "the payment provider confirms {actor}'s payment",
-  async (w, _actor: Actor) => {
-    await w.s.apply(releasePaymentConfirmations);
-  }
-);
+When("the payment provider confirms Alice's payment", async (w) => {
+  await w.s.apply(releasePaymentConfirmations);
+});
 
 Then(
   '{actor} is told their payment is still being confirmed',

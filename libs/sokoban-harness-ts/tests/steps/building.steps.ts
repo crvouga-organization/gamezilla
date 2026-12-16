@@ -114,13 +114,7 @@ async function size(w: World) {
 }
 
 Then(
-  "Alice's board has {int} columns and {int} rows",
-  async (w, columns: number, rows: number) => {
-    expect(await size(w)).toEqual({ columns, rows });
-  }
-);
-Then(
-  "Alice's board still has {int} columns and {int} rows",
+  "Alice's board (still )has {int} columns and {int} rows",
   async (w, columns: number, rows: number) => {
     expect(await size(w)).toEqual({ columns, rows });
   }

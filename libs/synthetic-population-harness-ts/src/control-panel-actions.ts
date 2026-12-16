@@ -137,7 +137,7 @@ export const resumeEverySyntheticUser = scenarioAction({
   },
 });
 
-async function openControlPanel(
+export async function openControlPanel(
   s: ProductHarness,
   actor: string,
   name: string

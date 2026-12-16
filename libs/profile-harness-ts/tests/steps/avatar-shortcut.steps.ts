@@ -19,6 +19,9 @@ When(
     await w.s.apply(leaveAvatarEditor, actor, 'profile');
   }
 );
-Then('{actor} is back on their own profile', async (w, actor: Actor) => {
-  expect(await w.s.read(profileAddress, actor)).toBe('/profile');
-});
+Then(
+  '{actor} returns to Profile after closing the avatar editor',
+  async (w, actor: Actor) => {
+    expect(await w.s.read(profileAddress, actor)).toBe('/profile');
+  }
+);

@@ -22,6 +22,7 @@ import {
   type FrameSample,
   frameEvidence,
   type PongFrameReport,
+  responseSeconds,
   summarizeFrames,
 } from './pong-frame-report';
 
@@ -236,13 +237,16 @@ function steer(
     's.connections .get(device.id)'
   ).replica.control(device.side, { kind: 'direction', direction });
   if (direction === 0 || isBlocked(paddle.y, direction)) return null;
-  return { direction, y: paddle.y, at: s.now() };
+  return { direction, y: paddle.y };
 }
 
 type People = {
   readonly held: Map<string, -1 | 0 | 1>;
   readonly changedAt: Map<string, number>;
-  readonly pressed: Map<string, { direction: -1 | 1; y: number; at: number }>;
+  readonly pressed: Map<
+    string,
+    { direction: -1 | 1; y: number; frame: number }
+  >;
   readonly responses: { atMs: number; value: number }[];
 };
 
@@ -250,7 +254,7 @@ function watchDevice(
   s: PongFrames,
   people: People,
   device: Device,
-  at: number
+  { frame, at }: { frame: number; at: number }
 ) {
   const press = people.pressed.get(device.id);
   const shown = device.shown;
@@ -260,7 +264,10 @@ function watchDevice(
     shown !== null &&
     (shown.paddles[own].y - press.y) * press.direction >= 1
   ) {
-    people.responses.push({ atMs: at, value: at - press.at });
+    people.responses.push({
+      atMs: at,
+      value: responseSeconds(press.frame, frame, s.profile.displayHz),
+    });
     people.pressed.delete(device.id);
   }
   present(s.samples.get(device.id), 's.samples.get(device.id)').push({
@@ -281,7 +288,7 @@ function watchDevice(
     people.pressed.set(device.id, {
       direction: next.direction,
       y: next.y,
-      at: next.at,
+      frame,
     });
 }
 
@@ -295,10 +302,17 @@ export async function measurePongFrames(
     pressed: new Map(),
     responses: [],
   };
+  let frame = 0;
   s.display.onVsync((at) => {
-    for (const device of s.devices) watchDevice(s, people, device, at);
+    frame++;
+    for (const device of s.devices)
+      watchDevice(s, people, device, { frame, at });
   });
   await s.kit.runFor(s.profile.seconds * 1000);
+  if (people.pressed.size)
+    throw new Error(
+      'Paddle movement was still unobserved at the end of the run'
+    );
   const device = present(s.devices[0], 's.devices[0]');
   return summarizeFrames({
     evidence: frameEvidence({

@@ -27,6 +27,12 @@ export const resetActor = defineAction({
   },
 });
 
+export const closeApp = defineAction({
+  name: 'closeApp',
+  pool: false,
+  act: (s: ProductHarness, id: string) => s.runtime.restartActor(id),
+});
+
 export const restartApp = defineAction({
   name: 'restartApp',
   pool: false,

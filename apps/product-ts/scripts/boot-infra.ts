@@ -157,6 +157,7 @@ async function startDatabaseLinkFor(
   if (!options.productionDatabase) return null;
   return startDatabaseLink({
     upstreamUrl: postgresUrl,
+    emulatesSingleWriter: true,
     ...PRODUCTION_DATABASE,
     ...(process.env['STACK_DATABASE_PROFILE'] === '1'
       ? { statementSample: 1000 }

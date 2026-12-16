@@ -34,16 +34,17 @@ describe('a participant id nobody joined with', () => {
 
   test('leaving removes nothing', async () => {
     await using s = await matchmaking.run({ seed: 'unknown-leave' });
-    await s.apply(leave, { participantId: NOBODY });
-    expect(expectLeave(await s.read(lastLeave)).removed).toBe(false);
+    await s.apply(leave, { ownerId: 'alice', participantId: NOBODY });
+    expect(expectLeave(await s.read(lastLeave, 'alice')).removed).toBe(false);
   });
 
   test('updating formulas updates nothing', async () => {
     await using s = await matchmaking.run({ seed: 'unknown-update' });
     await s.apply(updateFormulas, {
+      ownerId: 'alice',
       participantId: NOBODY,
       formulas: [ratingWithin(200)],
     });
-    expect(expectUpdate(await s.read(lastUpdate)).updated).toBe(false);
+    expect(expectUpdate(await s.read(lastUpdate, 'alice')).updated).toBe(false);
   });
 });

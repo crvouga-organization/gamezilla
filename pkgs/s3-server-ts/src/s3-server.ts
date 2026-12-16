@@ -12,6 +12,7 @@ export type S3ServerHandle = {
 
 export type StartS3ServerOptions = {
   readonly port?: number;
+  readonly buckets?: readonly string[];
 };
 
 export async function startS3Server(
@@ -20,7 +21,7 @@ export async function startS3Server(
   const server = await createServer({
     port: options.port ?? 0,
     host: 'localhost',
-    buckets: [S3_BUCKET],
+    buckets: [...(options.buckets ?? [S3_BUCKET])],
     credentials: { [S3_ACCESS_KEY_ID]: S3_SECRET_ACCESS_KEY },
   });
   return {

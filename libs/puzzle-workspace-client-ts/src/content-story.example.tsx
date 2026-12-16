@@ -5,7 +5,6 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
 
 export const COUNTING_BODY: ContentBody = {
   title: 'Count to seven',
@@ -103,14 +102,13 @@ export function StoryPlaytest(props: {
         disabled={props.disabled}
         dataSet={{ testid: 'content-start-playtest' }}
       />
-      <Show when={props.started}>
-        <Action
-          purpose="alternative"
-          run={() => undefined}
-          label="Open playtest"
-          dataSet={{ testid: 'content-open-playtest' }}
-        />
-      </Show>
+      <Action
+        purpose="alternative"
+        run={() => undefined}
+        label="Open playtest"
+        disabled={!props.started}
+        dataSet={{ testid: 'content-open-playtest' }}
+      />
     </Section>
   );
 }

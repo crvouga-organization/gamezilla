@@ -1,4 +1,5 @@
 // @io-wall-ok filesystem dynamic
+import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { hostLimit, stepsFor } from '@pkgs/gherkin-shared-ts/registry';
 import {
   expectAvatarSeed,
@@ -14,8 +15,10 @@ import {
   startGoogleSignIn,
 } from './anonymous-gestures';
 import { expectPlusPrices, viewBillingPlans } from './billing-gestures';
+import { expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import { hostDeferringStop, stopHostedSpace } from './journey-space';
 import type { JourneyBrowser, JourneyWorld } from './journey-types';
+import { playProductRoute } from './product-journey-driver';
 import { expectNextPuzzleReady, solveChessPuzzle } from './puzzle-gestures';
 import {
   expectGamesOffered,
@@ -37,11 +40,10 @@ function avatarSeed(w: JourneyWorld): string {
   return `synthetic-${w.journey.runId}`;
 }
 
-function realBrowser(w: JourneyWorld): JourneyBrowser {
-  if (w.journey.browser === null) {
-    throw hostLimit('no real browser to follow the identity provider');
-  }
-  return w.journey.browser;
+function providerNavigation(w: JourneyWorld): JourneyBrowser {
+  const navigation = w.journey.browser ?? w.journey.providerNavigation;
+  if (!navigation) throw hostLimit('No provider navigation is observable');
+  return navigation;
 }
 
 function answersShown(w: JourneyWorld): void {
@@ -63,14 +65,14 @@ Then('the app gets past its opening screen onto the tabs', async (w) => {
 });
 
 When('they start signing in with Google', async (w) => {
-  realBrowser(w);
+  providerNavigation(w);
   await w.journey.act('startGoogleSignIn', startGoogleSignIn);
 });
 
 Then(
   'Google is asked to sign them in and send them back to the app',
   async (w) => {
-    await expectGoogleHandOff(realBrowser(w));
+    await expectGoogleHandOff(providerNavigation(w));
   }
 );
 
@@ -185,3 +187,46 @@ When('they look at the billing plans', async (w) => {
 Then('Plus is offered at its monthly and yearly prices', async (w) => {
   await w.journey.act('expectPlusPrices', expectPlusPrices);
 });
+
+When('a guest follows its stopped link and returns to Spaces', async (w) => {
+  const link = await w.journey.spaceLink();
+  await playProductRoute(w, 'A stopped space link cannot restart its game', {
+    events: {
+      'Opens a stopped space link': () => w.journey.openGuest(link),
+      'Returns to Spaces': () =>
+        w.journey.actAsGuest('leave the ended space', (ui) =>
+          tap(ui, Handles.spaceStoppedBack)
+        ),
+    },
+    observations: {
+      'Spaces: Stopped space': () =>
+        w.journey.actAsGuest('stopped space cannot be joined', async (ui) => {
+          await expectSpaceEnded(ui);
+          await ui
+            .get(Handles.spaceJoin)
+            .expect.hidden({ timeoutMs: JOURNEY_WAIT_MS });
+        }),
+      'Spaces: Lobby': () =>
+        w.journey.actAsGuest('back in Spaces', (ui) =>
+          expectVisible(ui, Handles.spaceStart)
+        ),
+    },
+  });
+});
+Then(
+  'the guest is offered a new space and the stopped game stays closed',
+  async (w) => {
+    await w.journey.actAsGuest(
+      'new space offered outside any game',
+      async (ui) => {
+        await expectVisible(ui, Handles.spaceStart);
+        await ui
+          .get(Handles.spaceClose)
+          .expect.hidden({ timeoutMs: JOURNEY_WAIT_MS });
+        await ui
+          .get(Handles.spaceStopped)
+          .expect.hidden({ timeoutMs: JOURNEY_WAIT_MS });
+      }
+    );
+  }
+);

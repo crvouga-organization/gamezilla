@@ -1,4 +1,4 @@
-@domain:journeys
+@domain:journeys @synthetic
 Feature: Reopening any screen on a device that has opened the app before
   When a person reopens a screen on a device that has opened the app before, they want it to
   appear in one piece, with nothing on it moving, so they can use it at once.

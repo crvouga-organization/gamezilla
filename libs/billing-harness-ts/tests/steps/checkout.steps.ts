@@ -3,9 +3,11 @@ import { expect } from 'bun:test';
 import { openBilling } from '@libs/billing-harness-ts/billing-actions';
 import {
   checkoutTakesPayment,
-  goBackFromCheckout,
   membershipsCharged,
   newestOpenCheckout,
+} from '@libs/billing-harness-ts/billing-payment-facts';
+import {
+  goBackFromCheckout,
   openCheckout,
   payAtCheckoutUnconfirmed,
   trySubscribingAgain,

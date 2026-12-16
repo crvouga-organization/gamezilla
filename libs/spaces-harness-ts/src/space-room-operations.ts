@@ -9,6 +9,7 @@ import {
   SelectGame,
   ShowGameScreen,
 } from '@libs/spaces-shared-ts/games';
+import { spaceConnectionView } from '@libs/spaces-shared-ts/space-module';
 import { createSpaceRoomAuthorizer } from '@libs/spaces-shared-ts/space-room-authorize';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { Message } from '@pkgs/message-shared-ts/message';
@@ -61,6 +62,21 @@ export function roomCommandOperation(
 export const chooseGame: ServerOperation = roomCommandOperation(
   SelectGame({ game: null })
 );
+
+export const runRoom: ServerOperation = async (c) => {
+  const grants = await spaceRoomGrants({
+    db: c.db,
+    topic: 'space:' + SPACE_ID,
+    actor: {
+      memberId: memberIdOf(c),
+      deviceId: c.env.deviceId,
+      accountId: c.env.accountId,
+    },
+    nowMs: c.nowMs,
+  });
+  if (spaceConnectionView(grants).mode !== 'authority')
+    throw new OperationRefused('no room authority');
+};
 
 export const takePartInSpace: ServerOperation = async (c) => {
   const topic = `space:${SPACE_ID}`;

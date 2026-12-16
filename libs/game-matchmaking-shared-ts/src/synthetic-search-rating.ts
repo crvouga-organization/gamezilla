@@ -2,20 +2,28 @@ import { OPPONENT_RATING_KEY } from '@libs/game-matchmaking-search-shared-ts/sea
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
+import { NEW_MULTIPLAYER_RATING } from './multiplayer-rating';
+import type { MultiplayerRatingPool } from './time-control';
+
 export async function searchRating(
   tx: SqlTx,
   args: {
     readonly ownerId: string;
-    readonly ownRating: number;
+    readonly ratingPool: MultiplayerRatingPool;
     readonly poolSignature: string;
   }
 ): Promise<number> {
-  const kind = await tx.query(
-    sql<{
-      account_kind: string | null;
-    }>`SELECT account_kind FROM profile WHERE id = ${args.ownerId} AND deleted_at IS NULL`
-  );
-  if (kind[0]?.account_kind !== 'synthetic') return args.ownRating;
+  const [player] = await tx.query(sql<{
+    account_kind: string | null;
+    rating: number | null;
+  }>`SELECT
+    (SELECT account_kind FROM profile
+      WHERE id = ${args.ownerId} AND deleted_at IS NULL) AS account_kind,
+    (SELECT rating FROM chess_multiplayer_ratings
+      WHERE owner_id = ${args.ownerId} AND speed = ${args.ratingPool}
+        AND deleted_at IS NULL LIMIT 1) AS rating`);
+  const ownRating = Number(player?.rating ?? NEW_MULTIPLAYER_RATING.rating);
+  if (player?.account_kind !== 'synthetic') return ownRating;
   const waiting = await tx.query(
     sql<{ data: unknown }>`SELECT w.data FROM matchmaking_waiting AS w
       JOIN matchmaking_owners AS o ON o.id = w.owner_id AND o.current_id = w.id
@@ -31,5 +39,5 @@ export async function searchRating(
     typeof data === 'object' && data !== null && OPPONENT_RATING_KEY in data
       ? data[OPPONENT_RATING_KEY]
       : undefined;
-  return typeof rating === 'number' ? rating : args.ownRating;
+  return typeof rating === 'number' ? rating : ownRating;
 }

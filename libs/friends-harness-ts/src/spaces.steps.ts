@@ -288,7 +288,7 @@ Given('{actor} has stopped the space', async (w, actor: Actor) => {
   await w.s.apply(stopSpace, actor);
 });
 
-Given("{actor} has opened {actor}'s space link", async (w, actor: Actor) => {
+Given("{actor} has opened Alice's space link", async (w, actor: Actor) => {
   await w.s.apply(openSpaceLink, actor, recalledText(w, SPACE_LINK));
 });
 

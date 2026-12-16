@@ -28,7 +28,7 @@ Then('Bob sees that his previous position is still saved', async (w) => {
     worker: { x: 1, y: 1 },
   });
 });
-Given('his device could not save his first step to the right', (w) =>
+Given('Bob stepped right once but his device could not save the move', (w) =>
   w.run.apply(stepRightWithoutSaving, device)
 );
 When('Bob retries the move after his device can save again', (w) =>

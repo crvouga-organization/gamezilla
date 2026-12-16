@@ -1,0 +1,21 @@
+path	line	check	result	observed	considered	detail	finding
+specs/auth/signing-in.openslo.yaml	34	people-can-sign-in	PASS	1	1	observed 1 (1/1 good 1h slices at 1, 1 events) vs target 1 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05
+specs/billing/membership-recovery.openslo.yaml	84	no-membership-change-waits-long	PASS	1	1	observed 1 (1/1 good 1m slices at 1, 1 events) vs target 0.995 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05
+specs/billing/membership-recovery.openslo.yaml	135	memberships-are-rechecked-regularly	PASS	1	1	observed 1 (1/1 good 1m slices at 1, 1 events) vs target 0.995 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05
+specs/billing/payments.openslo.yaml	33	people-can-pay	PASS	1	1	observed 1 (1/1 good 1h slices at 1, 1 events) vs target 1 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05
+specs/feedback/receiving-bug-reports.openslo.yaml	33	bug-reports-reach-the-team	PASS	1	1	observed 1 (1/1 good 1h slices at 1, 1 events) vs target 1 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05
+specs/journeys/game-journeys.openslo.yaml	36	people-can-play-games-end-to-end	PASS	1	1	observed 1 (1/1 good 1h slices at 1, 1 events) vs target 1 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05
+specs/journeys/using-the-tabs.openslo.yaml	29	first-opening-is-immediately-usable	PASS	1	1	observed 1 (1/1 good 1h slices at 1, 1 events) vs target 1 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	
+specs/journeys/using-the-tabs.openslo.yaml	76	reopening-is-immediately-usable	PASS	1	1	observed 1 (1/1 good 1h slices at 1, 1 events) vs target 1 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	
+specs/runtime/always-reachable.openslo.yaml	86	the-app-is-always-reachable	PASS	1	1	observed 1 (1/1 good 1m slices at 1, 1 events) vs target 0.9999 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05
+specs/runtime/always-reachable.openslo.yaml	110	the-app-opens-quickly	PASS	1	1	observed 1 (1/1 good 1m slices at 1, 1 events) vs target 0.99 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05
+specs/runtime/always-reachable.openslo.yaml	134	the-app-never-hangs-on-opening	PASS	1	1	observed 1 (1/1 good 1m slices at 1, 1 events) vs target 0.9999 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05
+specs/runtime/availability.openslo.yaml	35	the-app-answers-people	PASS	1	1	observed 1 (1/1 good 1h slices at 1, 1 events) vs target 1 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05
+specs/runtime/background-work.openslo.yaml	225	queued-work-never-sits-stuck	PASS	1	1	observed 1 (1/1 good 1m slices at 1, 1 events) vs target 0.999 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05
+specs/runtime/data-copies.openslo.yaml	33	a-fresh-copy-is-always-kept	PASS	1	1	observed 1 (1/1 good 1h slices at 1, 1 events) vs target 1 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05
+specs/runtime/data-copies.openslo.yaml	84	the-latest-copy-can-be-brought-back	PASS	1	1	observed 1 (1/1 good 1h slices at 1, 1 events) vs target 1 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05
+specs/runtime/outside-services.openslo.yaml	33	outside-services-answer	PASS	1	1	observed 1 (1/1 good 1h slices at 1, 1 events) vs target 1 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05
+specs/runtime/team-tools.openslo.yaml	33	the-team-can-see-what-happened	PASS	1	1	observed 1 (1/1 good 1h slices at 1, 1 events) vs target 1 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05
+specs/spaces/spaces-and-live-updates.openslo.yaml	89	people-can-host-and-join-spaces	PASS	1	1	observed 1 (1/1 good 1h slices at 1, 1 events) vs target 1 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05
+specs/spaces/spaces-and-live-updates.openslo.yaml	113	live-updates-can-reach-everyone	PASS	1	1	observed 1 (1/1 good 1h slices at 1, 1 events) vs target 1 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05
+specs/spaces/spaces-and-live-updates.openslo.yaml	137	live-updates-can-connect	PASS	1	1	observed 1 (1/1 good 10m slices at 1, 1 events) vs target 0.9999 over [2026-11-24T00:00:00.000Z, 2026-12-01T00:00:00.000Z]: met	Q05

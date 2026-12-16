@@ -14,8 +14,8 @@ Given(
     givenOverGame(w, white, black, timeControl)
 );
 Given(
-  '{actor} has offered {actor} a multiplayer rematch',
-  async (w, offerer: Actor, _offered: Actor) => {
+  '{actor} has offered Alice a multiplayer rematch',
+  async (w, offerer: Actor) => {
     if (!w.memo.has('multiplayer:game')) await givenOverGame(w);
     expect(
       (await gameCommand(w, offerer, 'offerMultiplayerRematch')).result.ok

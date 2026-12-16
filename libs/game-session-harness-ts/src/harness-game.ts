@@ -44,6 +44,7 @@ import {
 type RulesFixtures = {
   readonly firstSideVictory: readonly string[];
   readonly firstSideVictoryLabels: readonly string[];
+  readonly outOfTurnOpening?: string;
   readonly refusedOpenings: readonly string[];
   readonly secondSideCannotWin?: readonly string[];
   readonly drawByRules?: readonly string[];

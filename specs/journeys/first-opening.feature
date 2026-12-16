@@ -1,4 +1,4 @@
-@domain:journeys
+@domain:journeys @synthetic
 Feature: Using the app on a fresh device
   When a person opens the app on a fresh device, they want it to appear in
   one piece, with nothing on screen moving, so they can choose where to go.

@@ -34,9 +34,8 @@ const COUNTDOWN_MS = 3000;
 const CAUGHT_UP_MS = 5000;
 
 Given(
-  '{actor} has a Light Cycles {lightCyclesMode} game session with every rider ready',
-  (w, _host: string, count: LightCyclesCount) =>
-    w.s.apply(establishEveryRiderReady, count)
+  'Alice has a Light Cycles {lightCyclesMode} game session with every rider ready',
+  (w, count: LightCyclesCount) => w.s.apply(establishEveryRiderReady, count)
 );
 Given(
   'round {int} of a Light Cycles {lightCyclesMode} game has just ended',
@@ -92,7 +91,7 @@ Given(
   }
 );
 
-When("{actor} joins {actor}'s space", (w, person: string) =>
+When("{actor} joins Alice's space", (w, person: string) =>
   w.s.apply(joinLightCycles, person)
 );
 

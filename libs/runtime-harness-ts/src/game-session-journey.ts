@@ -99,7 +99,7 @@ export async function resignGameSession(ui: Driver): Promise<void> {
   await tap(ui, 'game-session-resign-done');
 }
 
-export async function expectGameSessionResigned(ui: Driver): Promise<void> {
+export async function expectBlackWinsByResignation(ui: Driver): Promise<void> {
   await ui
     .get('game-session-status')
     .expect.text('Black wins by resignation.', {
@@ -108,6 +108,9 @@ export async function expectGameSessionResigned(ui: Driver): Promise<void> {
     });
   await expectVisible(ui, 'game-session-rematch');
   await ui.get('game-session-commands').expect.hidden();
+}
+export async function expectGameSessionResigned(ui: Driver): Promise<void> {
+  await expectBlackWinsByResignation(ui);
   await ui.get('game-session-review-move-1').expect.text('e4', { exact: true });
   await expectVisible(ui, 'game-session-review-move-2');
 }

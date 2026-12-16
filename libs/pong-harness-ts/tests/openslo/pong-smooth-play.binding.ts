@@ -52,8 +52,7 @@ bindObjectives({
     'pong-ball-pace': measure((evidence) => evidence.ballPace),
     'pong-bounce-contact': measure((evidence) => evidence.bounceContact),
     'pong-paddle-response-time': measure(
-      (evidence) => evidence.paddleResponseMs,
-      SECONDS
+      (evidence) => evidence.paddleResponseSeconds
     ),
     'pong-paddle-pace': measure((evidence) => evidence.paddlePace),
     'pong-court-age': measure((evidence) => evidence.courtAgeMs, SECONDS),

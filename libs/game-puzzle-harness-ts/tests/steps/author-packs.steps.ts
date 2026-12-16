@@ -1,5 +1,8 @@
 import { expect } from 'bun:test';
-import { copyContentEditorToTablet } from '@libs/game-puzzle-harness-ts/content-actions';
+import {
+  copyContentEditorToTablet,
+  renameContentDraft,
+} from '@libs/game-puzzle-harness-ts/content-actions';
 import { contentDraftTitle } from '@libs/game-puzzle-harness-ts/content-observations';
 import { contentIssue } from '@libs/game-puzzle-harness-ts/content-publication-observations';
 import {
@@ -123,6 +126,11 @@ Then('Alice is told that puzzle is already in the pack', async (w) => {
 });
 
 Then('Alice can edit the puzzle draft {string}', async (w, title: string) => {
+  expect(await w.run.read(contentDraftTitle, 'alice:phone')).toBe(title);
+  const edited = `${title} at dawn`;
+  await w.run.apply(renameContentDraft, 'alice:phone', edited);
+  expect(await w.run.read(contentDraftTitle, 'alice:phone')).toBe(edited);
+  await w.run.apply(renameContentDraft, 'alice:phone', title);
   expect(await w.run.read(contentDraftTitle, 'alice:phone')).toBe(title);
 });
 

@@ -14,10 +14,17 @@ test('storybook integration: pong-overhaul court status keeps each part on one l
     .getByTestId('game-session-board-status')
     .evaluate((status) => {
       const range = document.createRange();
-      range.selectNodeContents(status);
-      const tops = new Set(
-        [...range.getClientRects()].map((rect) => Math.round(rect.top))
+      const tops = new Set<number>();
+      const nodes = [status, ...status.querySelectorAll('*')].flatMap(
+        (element) => [...element.childNodes]
       );
+      for (const node of nodes) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        range.selectNodeContents(node);
+        for (const rect of range.getClientRects()) {
+          if (rect.width > 0) tops.add(Math.round(rect.top));
+        }
+      }
       return {
         parts: status.textContent.split('\n'),
         lineBoxes: tops.size,

@@ -78,7 +78,7 @@ Then(
   async (w, actor: string) => told(w, actor, 'CHESS_SETUP_CHOSEN')
 );
 Then(
-  "{actor} and {actor} see what {actor}'s first move revealed",
+  "{actor} and {actor} see what Alice's first move revealed",
   async (w, first: string, second: string) => {
     await bothBoards(w, (game) => game.revision === 1);
     for (const viewer of [first, second])

@@ -1,4 +1,4 @@
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { hostLimit, stepsFor } from '@pkgs/gherkin-shared-ts/registry';
 import type {
   JourneyWorld,
   OpeningResult,
@@ -65,27 +65,36 @@ Then(
 
 Then('nothing on screen moved while the app opened', (w) => {
   const result = observedOpening(w);
-  if (result.kind === 'simulated') return;
+  if (result.kind === 'simulated')
+    throw hostLimit('Opening movement requires browser layout measurements');
   if (result.layoutShift !== 0) throw missed(result);
 });
 
-When('they reopen each screen of the app', async (w) => {
+async function revisit(w: JourneyWorld): Promise<void> {
   w.screens = await w.journey.reopenEachScreen();
+}
+
+When('they reopen each screen of the app', revisit);
+When('they return to every place in the app', revisit);
+
+function expectSettled(result: ScreensOpening): void {
+  const opened = result.kind === 'simulated' ? result.screens : result.openings;
+  if (!opened.length) throw new Error('The app has no screens');
+  const waiting = opened
+    .filter((item) => !item.settled)
+    .map((item) => item.path);
+  if (waiting.length) throw new Error('Still opening ' + waiting.join(', '));
+}
+
+Then('no place leaves them at the opening screen', (w) => {
+  expectSettled(observedScreens(w));
 });
 
 Then('nothing on any screen moved while it opened', (w) => {
   const result = observedScreens(w);
-  if (result.kind === 'simulated') {
-    if (result.screens.length === 0) throw new Error('The app has no screens');
-    const unsettled = result.screens
-      .filter((screen) => !screen.settled)
-      .map((screen) => screen.path);
-    if (unsettled.length > 0)
-      throw new Error(
-        `Screens that did not settle while reopening: ${JSON.stringify(unsettled)}`
-      );
-    return;
-  }
+  expectSettled(result);
+  if (result.kind === 'simulated')
+    throw hostLimit('Every reopened screen needs browser layout measurements');
   const moved = movedScreens(result.openings);
   if (result.openings.length === 0 || moved.length > 0)
     throw new Error(

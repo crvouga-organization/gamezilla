@@ -86,7 +86,7 @@ Then(
     );
   }
 );
-Then('{actor} is told {actor} may still return', async (w, actor: string) =>
+Then('{actor} is told Bob may still return', async (w, actor: string) =>
   toldOf(w, actor, 'may still return')
 );
 Then(

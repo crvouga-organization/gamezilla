@@ -241,6 +241,9 @@
       flex: 1 1 0;
       min-width: var(--ui-control-size-md);
       container: stage-strip / inline-size;
+      & [data-component="GameMoveList"] {
+        width: 100%;
+      }
       & > [data-all-moves="true"] {
         margin-inline-start: auto;
       }

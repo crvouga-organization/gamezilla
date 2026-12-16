@@ -33,11 +33,11 @@ Given(
     await w.s.apply(stayOffline, actor, seconds * SECOND_MS);
   }
 );
-Given('a stand-in is playing {heartsSeat} for {actor}', (w, side: GameSide) =>
+Given('a stand-in is playing {heartsSeat} for Bob', (w, side: GameSide) =>
   plan(w, { away: side })
 );
 Given(
-  "a stand-in is playing {heartsSeat} for {actor} and it is {heartsSeat}'s turn",
+  "a stand-in is playing {heartsSeat} for Bob and it is West's turn",
   (w, side: GameSide) =>
     plan(w, {
       away: side,
@@ -46,7 +46,7 @@ Given(
     })
 );
 Given(
-  "a stand-in has played {heartsSeat}'s cards for {actor} in the first two tricks",
+  "a stand-in has played {heartsSeat}'s cards for Bob in the first two tricks",
   (w, side: GameSide) =>
     plan(w, {
       away: side,
@@ -55,22 +55,16 @@ Given(
       then: STAND_IN_FIRST_TWO_TRICKS,
     })
 );
-Given('{actor} is back online', (w) => plan(w, { back: true }));
+Given('Bob is back online', (w) => plan(w, { back: true }));
 
-When(
-  "{actor}'s stand-in passes for {heartsSeat}",
-  async (w, _actor: string, side: GameSide) => {
-    await setUpTable(w);
-    await w.s.apply(letStandInPass, seated(w).white, side);
-  }
-);
-When(
-  "{actor}'s stand-in plays for {heartsSeat}",
-  async (w, _actor: string, side: GameSide) => {
-    await setUpTable(w);
-    await w.s.apply(letStandInPlay, seated(w).white, side);
-  }
-);
+When("Bob's stand-in passes for {heartsSeat}", async (w, side: GameSide) => {
+  await setUpTable(w);
+  await w.s.apply(letStandInPass, seated(w).white, side);
+});
+When("Bob's stand-in plays for {heartsSeat}", async (w, side: GameSide) => {
+  await setUpTable(w);
+  await w.s.apply(letStandInPlay, seated(w).white, side);
+});
 When('{actor} takes back his/her side', async (w, actor: string) => {
   await setUpTable(w);
   await w.s.apply(takeBackHeartsSide, actor);

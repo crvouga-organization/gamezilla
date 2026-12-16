@@ -7,10 +7,10 @@ import {
   type PublicGameSession,
   playGameSessionPartyJourney,
 } from '@libs/runtime-harness-ts/game-session-party-journey';
+import { harnessJourneyHost } from '@libs/runtime-harness-ts/journey-harness-host';
 import type { JourneyHost } from '@libs/runtime-harness-ts/journey-types';
 import { requirePresent } from '@libs/runtime-harness-ts/present-value';
 import { openHarness } from './open-app-harness';
-import { harnessJourneyHost } from './steps/journey-harness-host';
 
 function readPartyView(
   raw: string

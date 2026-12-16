@@ -140,17 +140,33 @@ export function releaseConfirmationLookups(s: ProductHarness): void {
   }
 }
 
+export async function enterTestPaymentMethod(
+  ui: Awaited<ReturnType<typeof actorUi>>
+): Promise<void> {
+  const fields = [
+    [STRIPE_PAGE.checkoutCard, TEST_CARD.number],
+    [STRIPE_PAGE.checkoutExpiry, TEST_CARD.expiry],
+    [STRIPE_PAGE.checkoutCvc, TEST_CARD.cvc],
+    [STRIPE_PAGE.checkoutZip, TEST_CARD.zip],
+  ] as const;
+  for (const [name, value] of fields) {
+    const field = ui.get(name);
+    await field.wait('enabled', { timeoutMs: BILLING_WAIT_MS });
+    if ((await field.attribute('readonly')) !== null)
+      throw new Error(`${name} is read only`);
+    await field.input(value, { timeoutMs: BILLING_WAIT_MS });
+  }
+  await ui
+    .get(STRIPE_PAGE.checkoutPay)
+    .wait('enabled', { timeoutMs: BILLING_WAIT_MS });
+}
+
 export async function payOnCheckoutPage(
   s: ProductHarness,
   actorId: string
 ): Promise<void> {
   const ui = await actorUi(s, actorId);
-  await ui
-    .get(STRIPE_PAGE.checkoutCard)
-    .input(TEST_CARD.number, { timeoutMs: BILLING_WAIT_MS });
-  await ui.get(STRIPE_PAGE.checkoutExpiry).input(TEST_CARD.expiry);
-  await ui.get(STRIPE_PAGE.checkoutCvc).input(TEST_CARD.cvc);
-  await ui.get(STRIPE_PAGE.checkoutZip).input(TEST_CARD.zip);
+  await enterTestPaymentMethod(ui);
   holdConfirmationLookups(s);
   await ui.get(STRIPE_PAGE.checkoutPay).tap({ timeoutMs: BILLING_WAIT_MS });
 }

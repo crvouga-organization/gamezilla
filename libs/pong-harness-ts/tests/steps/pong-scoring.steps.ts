@@ -21,7 +21,7 @@ import {
 } from '@libs/pong-harness-ts/pong-view';
 
 Given(
-  '{actor} and {actor} have a Pong game on one device with {actor} at the left paddle',
+  'Alice and Bob have a Pong game on one device with Alice at the left paddle',
   async (w) => {
     await w.s.apply(establishLocalPong, false);
   }
@@ -53,8 +53,8 @@ Given(
   }
 );
 Given(
-  '{actor} has won Pong by {int} points to {int}',
-  async (w, _actor: string, left: number, right: number) => {
+  'Alice has won Pong by {int} points to {int}',
+  async (w, left: number, right: number) => {
     await w.s.apply(arrangePongScore, { left, right, targetScore: left });
   }
 );

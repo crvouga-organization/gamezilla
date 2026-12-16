@@ -77,7 +77,7 @@ Given(
     inTrick(w, side, card);
   }
 );
-Given('{heartsSeat} has led the second trick of the first deal', (w) =>
+Given('West has led the second trick of the first deal', (w) =>
   plan(w, { table: WEST_LEADS_SECOND_TABLE, stage: 'west led second' })
 );
 Given(
@@ -112,19 +112,16 @@ Given(
   }
 );
 Given(
-  "no heart has been played in the first deal and it is {heartsSeat}'s turn to lead the fifth trick",
+  "no heart has been played in the first deal and it is South's turn to lead the fifth trick",
   (w) => stage(w, 'south leads fifth', HEARTS_UNBROKEN_TABLE)
 );
+Given('East played {heartsCard} in the third trick', (w, card: string) => {
+  plan(w, { table: HEARTS_BROKEN_TABLE });
+  inFirstDealTrick(w, 3, card);
+});
 Given(
-  '{heartsSeat} played {heartsCard} in the third trick',
-  (w, _side: GameSide, card: string) => {
-    plan(w, { table: HEARTS_BROKEN_TABLE });
-    inFirstDealTrick(w, 3, card);
-  }
-);
-Given(
-  '{heartsSeat} played {heartsCard} in the third trick and no heart has been played in this deal',
-  (w, _side: GameSide, card: string) => {
+  'West played {heartsCard} in the third trick and no heart has been played in this deal',
+  (w, card: string) => {
     plan(w, { table: HEARTS_UNBROKEN_TABLE });
     inFirstDealTrick(w, 3, card);
   }

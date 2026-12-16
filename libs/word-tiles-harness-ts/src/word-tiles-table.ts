@@ -41,6 +41,7 @@ import { replayPuzzleEvidence } from '@pkgs/turn-game-shared-ts/puzzle-content';
 export type WordTilesTable = {
   position: string;
   hidden: string;
+  lastActor: string | null;
   refusal: string | null;
   last: { readonly score: number; readonly words: readonly string[] } | null;
   challenge: {
@@ -115,6 +116,7 @@ export function tableOf(setup: TableSetup): WordTilesTable {
   return {
     position: encodePosition(position),
     hidden: encodeHidden(hidden),
+    lastActor: null,
     refusal: null,
     last: null,
     challenge: null,
@@ -152,6 +154,7 @@ function rackTiles(
 }
 
 function decide(s: WordTilesTable, actor: string, proposal: string): void {
+  s.lastActor = actor;
   s.refusal = null;
   s.last = null;
   const position = present(
@@ -258,6 +261,7 @@ export const placeWord = defineAction({
   ) => {
     const placements = wordPlacements(s, word, span);
     if (s.challenge !== null) {
+      s.lastActor = actor;
       playChallengeTiles(s, placements);
       return;
     }
@@ -398,11 +402,13 @@ export const publishChallenge = defineAction({
         )
       : replay;
     challenge.published = check?.valid === true;
+    s.lastActor = 'alice';
     s.refusal = challenge.published ? null : 'witness';
   },
 });
 
-export function lastRefusal(s: WordTilesTable): string | null {
+export function lastRefusal(s: WordTilesTable, actor?: string): string | null {
+  if (actor !== undefined && s.lastActor !== actor) return null;
   return s.refusal;
 }
 

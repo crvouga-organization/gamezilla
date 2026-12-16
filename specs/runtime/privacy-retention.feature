@@ -38,11 +38,11 @@ Feature: Keep recovery and investigation private
     No counter-example: the team can still read a trail that has not expired.
 
     Scenario: A person cannot read their own trail
-      Given Alice's trail was recorded 1 days ago
+      Given Alice's trail was recorded one day ago
       When Alice looks for Alice's trail
       Then Alice cannot read that trail because people never see a trail
 
     Scenario: A person cannot read someone else's trail
-      Given Bob's trail was recorded 1 days ago
+      Given Bob's trail was recorded one day ago
       When Alice looks for Bob's trail
       Then Alice cannot read that trail because people never see a trail

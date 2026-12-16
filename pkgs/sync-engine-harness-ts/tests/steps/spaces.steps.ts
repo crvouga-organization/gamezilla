@@ -86,18 +86,18 @@ async function openNotIn(w: SyncWorld, actor: string): Promise<void> {
 }
 
 When(
-  '{actor} opens the shared space {string}, which they are not in',
-  (w, actor: string, _space: string) => openNotIn(w, actor)
+  '{actor} opens the shared space "Work", which they are not in',
+  (w, actor: string) => openNotIn(w, actor)
 );
 
 Given(
-  '{actor} has opened the shared space {string}, which they are not in',
-  (w, actor: string, _space: string) => openNotIn(w, actor)
+  '{actor} has opened the shared space "Work", which they are not in',
+  (w, actor: string) => openNotIn(w, actor)
 );
 
 When(
-  '{actor} closes the shared space {string} and their app catches up',
-  async (w, actor: string, _space: string) => {
+  '{actor} closes the shared space "Work" and their app catches up',
+  async (w, actor: string) => {
     const id = await ensureDevice(w, app(actor), true);
     await w.s.apply(unsubscribe, id, notesDeniedQuery.name);
     await w.s.apply(nudge, id);

@@ -1,5 +1,8 @@
 import { expect } from 'bun:test';
-import { arrangeContentDraft } from '@libs/game-puzzle-harness-ts/content-actions';
+import {
+  arrangeContentDraft,
+  renameContentDraft,
+} from '@libs/game-puzzle-harness-ts/content-actions';
 import {
   contentDetailsOpen,
   contentDiscoverable,
@@ -145,6 +148,10 @@ Then('Alice can still edit its working draft', async (w) => {
   expect(
     await w.run.read(currentSavedContentDraft, 'alice:phone')
   ).not.toBeNull();
+  await w.run.apply(renameContentDraft, 'alice:phone', 'River at dawn');
+  expect(await w.run.read(contentDraftTitle, 'alice:phone')).toBe(
+    'River at dawn'
+  );
 });
 
 Then('Alice is told the puzzle is ready for publication', async (w) => {

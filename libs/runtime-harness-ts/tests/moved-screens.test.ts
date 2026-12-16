@@ -21,3 +21,8 @@ test('a screen that never finished opening is reported', () => {
   const unsettled = { path: '/search', ...still, settled: false };
   expect(movedScreens([unsettled])).toEqual([unsettled]);
 });
+
+test('movement after settling is reported even when the rounded shift is zero', () => {
+  const delayed = { ...still, path: '/more', moved: ['settings'] };
+  expect(movedScreens([delayed])).toEqual([delayed]);
+});

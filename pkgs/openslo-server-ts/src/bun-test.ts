@@ -172,12 +172,8 @@ function registerObjectiveTest(
   const body = async () => {
     const result = await decideOrFail(decide, { slo, objective });
     const { evaluation } = result;
-    const quiet =
-      evaluation.noEvidence === true &&
-      !(binding instanceof Error) &&
-      binding.whenNoEvidence === 'quiet';
-    const met = evaluation.met || quiet;
-    const detail = `${evaluation.detail}; ${String(evaluation.considered)} considered${quiet ? '; too quiet to judge' : ''}`;
+    const met = evaluation.met && evaluation.noEvidence !== true;
+    const detail = `${evaluation.detail}; ${String(evaluation.considered)} considered`;
     if (met) {
       reporting.record({ id: result.id, layer, status: 'pass', detail });
       return;
@@ -220,10 +216,8 @@ function registerAlerts(input: {
       const body = async () => {
         measured ??= measureAlerts({ doc, slo, binding });
         const found = (await measured).find((r) => r.policy === policy.name);
-        const quiet =
-          found?.noEvidence === true && binding.whenNoEvidence === 'quiet';
-        const ok = found?.ok === true || quiet;
-        const detail = `${found?.detail ?? 'not evaluated'}${quiet ? '; too quiet to judge' : ''}`;
+        const ok = found?.ok === true && found.noEvidence !== true;
+        const detail = found?.detail ?? 'not evaluated';
         const id = `alert:${slo.name}:${policy.name}`;
         if (ok) {
           record({ id, layer, status: 'pass', detail });
