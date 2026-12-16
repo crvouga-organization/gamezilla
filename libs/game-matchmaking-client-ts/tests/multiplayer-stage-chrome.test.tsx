@@ -2,11 +2,21 @@ import { afterEach, expect, test } from 'bun:test';
 import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, screen } from '@solidjs/testing-library';
-import { FINISHED, mountScreen } from './matchmaking-screen-fixture';
+import { FINISHED, GAME, mountScreen } from './matchmaking-screen-fixture';
 
 afterEach(cleanup);
 
 const WIDTHS = [390, 1440];
+
+test.each(WIDTHS)(
+  'a live board has no shortcut to game choices at %i px',
+  (width) => {
+    mountScreen({ stage: 'playing', width, props: { game: GAME } });
+    expect(screen.queryByTestId('multiplayer-browse-games')).toBeNull();
+    screen.queryByTestId('multiplayer-open-commands')?.click();
+    expect(screen.queryByTestId('multiplayer-browse-games')).toBeNull();
+  }
+);
 
 const YOU = {
   avatar: <Observation testId="you-avatar" />,

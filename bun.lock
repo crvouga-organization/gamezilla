@@ -4311,6 +4311,7 @@
         "@solidjs/router": "catalog:",
         "@solidjs/web": "catalog:",
         "solid-js": "catalog:",
+        "xstate": "5.33.2",
       },
       "devDependencies": {
         "@lingui/core": "catalog:",

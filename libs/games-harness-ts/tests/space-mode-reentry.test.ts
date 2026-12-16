@@ -115,16 +115,23 @@ test('Find opponents runs main, Setup and Play in one line, Back stopping the se
   await ui.get(Handles.gameChoices).expect.visible();
 }, 120_000);
 
-test('Solve puzzles opens on Play, Back leading through Setup to the choices', async () => {
+test('quick puzzle play returns to choices, while a configured puzzle returns to setup', async () => {
   await using s = await openMode('puzzle');
   const ui = await s.read((world) => actorUi(world, 'alice'));
   await ui.get(Handles.chessPuzzleBoardFrame).expect.visible();
   await s.apply(goBackInGame, 'alice');
+  await s.apply(tap, 'game-back-stay');
+  await ui.get(Handles.chessPuzzleBoardFrame).expect.visible();
+  await s.apply(goBackInGame, 'alice');
+  await s.apply(tap, 'game-back-confirm');
+  await ui.get(Handles.gameChoices).expect.visible();
+  await s.apply(tap, Handles.gameChoiceSettings('puzzle'));
   await ui.get(Handles.chessPuzzleStart).expect.visible();
   await ui.get(Handles.chessPuzzleBoardFrame).expect.hidden();
   await s.apply(tap, Handles.chessPuzzleStart);
   await ui.get(Handles.chessPuzzleBoardFrame).expect.visible();
   await s.apply(goBackInGame, 'alice');
+  await s.apply(tap, 'game-back-confirm');
   await ui.get(Handles.chessPuzzleStart).expect.visible();
   await ui.get(Handles.chessPuzzleBoardFrame).expect.hidden();
   await s.apply(goBackInGame, 'alice');
