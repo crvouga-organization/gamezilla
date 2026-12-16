@@ -45,25 +45,7 @@ function turn(count: number): 'first' | 'even' | 'odd' {
 function VisorEye(props: { readonly eye: 'left' | 'right' }): JSX.Element {
   return (
     <span class={styles['eye']} data-eye={props.eye} aria-hidden="true">
-      <svg class={styles['eyeSvg']} viewBox="0 0 24 36" fill="none">
-        <rect
-          class={styles['eyeFill']}
-          x="2"
-          y="2"
-          width="20"
-          height="32"
-          rx="10"
-        />
-        <circle class={styles['eyeGlint']} cx="8.5" cy="10.5" r="2.6" />
-        <path
-          class={styles['eyeHappyArc']}
-          d="M3 22 Q12 8 21 22"
-          stroke="currentColor"
-          stroke-width="5.5"
-          stroke-linecap="round"
-          fill="none"
-        />
-      </svg>
+      <span class={styles['glow']} />
     </span>
   );
 }

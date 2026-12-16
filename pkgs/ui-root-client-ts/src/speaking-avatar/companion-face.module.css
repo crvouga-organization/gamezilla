@@ -30,7 +30,8 @@
 }
 
 .patch,
-.patch::after {
+.patch::after,
+.glow {
   position: absolute;
   background-image: var(--companion-art);
 }
@@ -120,36 +121,15 @@
   }
 }
 
-.eyeSvg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transform-origin: center;
-  transition:
-    transform var(--ui-duration-fast) var(--ui-easing-standard),
-    filter var(--ui-duration-fast) var(--ui-easing-standard);
-}
-
-.eyeFill {
-  fill: var(--ui-color-info);
-  transition:
-    fill var(--ui-duration-fast) var(--ui-easing-standard),
-    opacity var(--ui-duration-fast) var(--ui-easing-standard);
-}
-
-.eyeGlint {
-  fill: var(--ui-color-on-primary);
-  opacity: 0.72;
-  transition: opacity var(--ui-duration-fast) var(--ui-easing-standard);
-}
-
-.eyeHappyArc {
-  color: var(--ui-color-info);
-  opacity: 0;
-  transition:
-    opacity var(--ui-duration-fast) var(--ui-easing-standard),
-    color var(--ui-duration-fast) var(--ui-easing-standard);
+.glow {
+  inset: 0;
+  background-position: 31.4% 42.96%;
+  background-size: 952.381% 526.316%;
+  clip-path: inset(4% 5% round 45% / 26%);
+  transition: clip-path var(--ui-duration-fast) var(--ui-easing-standard);
+  .eye[data-eye="right"] & {
+    background-position: 69.2% 42.96%;
+  }
 }
 
 .mouth {
@@ -204,74 +184,71 @@
   .mouthConcernLine {
     opacity: 0;
   }
-  .eyeFill,
-  .eyeHappyArc {
-    filter: brightness(1.16);
+  .glow {
+    filter: brightness(1.28);
   }
 }
 
 .face[data-mood="pleased"],
 .face[data-mood="delighted"] {
   .eye {
-    --companion-eye-y: 3%;
-    --companion-eye-wide: 1.18;
+    --companion-eye-y: 4%;
+    --companion-eye-wide: 1.3;
+    mask-image: radial-gradient(
+      31% 27% at 50% 70%,
+      transparent 94%,
+      var(--ui-color-text)
+    );
   }
-  .eyeFill,
-  .eyeGlint {
-    opacity: 0;
-  }
-  .eyeHappyArc {
-    opacity: 1;
+  .glow {
+    clip-path: inset(4% 5% 34% round 45% / 26% 26% 10% 10%);
   }
 }
 
 .face[data-mood="delighted"] {
   .eye {
-    --companion-eye-wide: 1.28;
-    --companion-eye-tall: 1.06;
-  }
-  .eyeHappyArc {
-    color: var(--ui-color-success);
+    --companion-eye-wide: 1.5;
+    --companion-eye-tall: 1.12;
   }
 }
 
 .face[data-mood="kind"] {
   .eye {
-    --companion-eye-y: 4%;
-    --companion-eye-wide: 1.06;
-    --companion-eye-tall: 0.86;
+    --companion-eye-y: 5%;
+    --companion-eye-wide: 1.1;
+    --companion-eye-tall: 0.82;
   }
   .eye[data-eye="left"] {
-    --companion-eye-turn: 6deg;
+    --companion-eye-turn: 8deg;
   }
   .eye[data-eye="right"] {
-    --companion-eye-turn: -6deg;
+    --companion-eye-turn: -8deg;
   }
 }
 
 .face[data-mood="curious"] {
   .eye[data-eye="left"] {
-    --companion-eye-tall: 0.82;
+    --companion-eye-tall: 0.78;
   }
   .eye[data-eye="right"] {
-    --companion-eye-y: -4%;
-    --companion-eye-wide: 1.12;
-    --companion-eye-tall: 1.12;
+    --companion-eye-y: -5%;
+    --companion-eye-wide: 1.15;
+    --companion-eye-tall: 1.15;
   }
 }
 
 .face[data-mood="thinking"] {
   .eye {
-    --companion-eye-x: 20%;
-    --companion-eye-y: -8%;
-    --companion-eye-tall: 0.88;
+    --companion-eye-x: 26%;
+    --companion-eye-y: -9%;
+    --companion-eye-tall: 0.85;
   }
 }
 
 .face[data-mood="surprised"] {
   .eye {
-    --companion-eye-wide: 1.16;
-    --companion-eye-tall: 1.16;
+    --companion-eye-wide: 1.2;
+    --companion-eye-tall: 1.18;
   }
 }
 
@@ -293,10 +270,10 @@
     --companion-eye-tall: 0.9;
   }
   .eye[data-eye="left"] {
-    --companion-eye-turn: 16deg;
+    --companion-eye-turn: 22deg;
   }
   .eye[data-eye="right"] {
-    --companion-eye-turn: -16deg;
+    --companion-eye-turn: -22deg;
   }
   .mouthSvg {
     color: var(--ui-color-warning);
@@ -305,11 +282,8 @@
 
 .face[data-mood="alarmed"] {
   .eye {
-    --companion-eye-wide: 1.24;
-    --companion-eye-tall: 1.16;
-  }
-  .eyeFill {
-    fill: var(--ui-color-warning);
+    --companion-eye-wide: 1.4;
+    --companion-eye-tall: 1.2;
   }
   .mouthSvg {
     color: var(--ui-color-destructive);
@@ -317,8 +291,8 @@
 }
 
 .face[data-motion="full"] {
-  .eyeSvg {
-    will-change: transform;
+  .glow {
+    will-change: scale;
     animation: companion-blink calc(var(--ui-duration-breathe) * 8)
       var(--ui-easing-standard) infinite;
   }
@@ -456,12 +430,12 @@
   71%,
   73%,
   100% {
-    transform: scaleY(1);
+    scale: 1 1;
   }
   23%,
   69%,
   72% {
-    transform: scaleY(0.08);
+    scale: 1 0.06;
   }
 }
 
