@@ -1,16 +1,21 @@
 import { decodeNumberlinkDefinition } from './numberlink-definition';
 import { solveNumberlink } from './numberlink-solver';
 import {
+  analyzeTsunagiQuality,
   boardSymmetryKey,
+  byTsunagiDifficulty,
   type ImportedLevel,
   importedLevelSolves,
   importTsunagiLevel,
   parseTsunagiLevels,
+  type RankedTsunagiLevel,
   spellsBannedWord,
   spreadEvenly,
   type TsunagiLevel,
+  type TsunagiQuality,
 } from './tsunagi-import';
 import {
+  TSUNAGI_EXCLUDED_BOARDS,
   TSUNAGI_PACK_SIZE,
   TSUNAGI_SIZES,
   TSUNAGI_SOURCE,
@@ -56,37 +61,40 @@ function hasSecondAnswer(level: ImportedLevel, cells: number): boolean {
   return result.status === 'solved' && result.uniqueness === 'multiple';
 }
 
-function plainLevelKey(
+function plainLevelCandidate(
   imported: ImportedLevel | null,
   size: number,
   used: ReadonlySet<string>
-): string | null {
-  if (imported === null) return null;
+): { readonly key: string; readonly quality: TsunagiQuality } | null {
+  if (imported === null || TSUNAGI_EXCLUDED_BOARDS.has(imported.board))
+    return null;
   const key = boardSymmetryKey(imported.board);
   if (key === null || used.has(key)) return null;
+  const quality = analyzeTsunagiQuality(imported);
   if (
+    !quality.clean ||
     spellsBannedWord(imported) ||
     !importedLevelSolves(imported) ||
     hasSecondAnswer(imported, size * size)
   )
     return null;
-  return key;
+  return { key, quality };
 }
 
 function plainLevelsOf(
   size: number,
   levels: readonly TsunagiLevel[],
   used: Set<string>
-): ImportedLevel[] {
-  const plain: ImportedLevel[] = [];
+): RankedTsunagiLevel[] {
+  const plain: RankedTsunagiLevel[] = [];
   for (const level of levels) {
     const imported = importTsunagiLevel(size, level);
-    const key = plainLevelKey(imported, size, used);
-    if (imported === null || key === null) continue;
-    used.add(key);
-    plain.push(imported);
+    const candidate = plainLevelCandidate(imported, size, used);
+    if (imported === null || candidate === null) continue;
+    used.add(candidate.key);
+    plain.push({ level: imported, quality: candidate.quality });
   }
-  return plain;
+  return plain.sort(byTsunagiDifficulty);
 }
 
 function textOf(texts: ReadonlyMap<string, string>, path: string): string {
@@ -125,7 +133,9 @@ export function buildTsunagiCatalog(
       throw new Error(
         `${file.path}: only ${plain.length} plain levels were usable`
       );
-    const kept = spreadEvenly(plain, TSUNAGI_PACK_SIZE);
+    const kept = spreadEvenly(plain, TSUNAGI_PACK_SIZE).map(
+      (entry) => entry.level
+    );
     files.push({
       path: file.path,
       sha256: file.sha256,

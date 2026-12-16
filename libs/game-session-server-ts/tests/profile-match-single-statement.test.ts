@@ -67,3 +67,71 @@ test('multiplayerSessionQuery and multiplayerSpaceQuery dispatch independent rea
   );
   expect(spaceTracker.maxInFlight()).toBeGreaterThanOrEqual(3);
 });
+
+function trackAuthorizeWave() {
+  let inFlight = 0;
+  let maxInFlight = 0;
+  const queries: string[] = [];
+  const db = {
+    async query(statement: Sql<unknown>): Promise<Record<string, unknown>[]> {
+      queries.push(statement.sql);
+      inFlight += 1;
+      if (inFlight > maxInFlight) maxInFlight = inFlight;
+      await Promise.resolve();
+      await Promise.resolve();
+      inFlight -= 1;
+      if (statement.sql.includes('FROM spaces')) {
+        return [
+          {
+            host_id: 'host-1',
+            host_member_id: 'host-1',
+            host_account_id: 'host-1',
+            joined_id: 'space-1:guest-1',
+          },
+        ];
+      }
+      return [];
+    },
+  };
+  return { db, maxInFlight: () => maxInFlight, queries };
+}
+
+test('profile match runners and multiplayerSpaceQuery pipeline authorize reads in one wave and resolve guest space presence in one query', async () => {
+  const matchRunner = profileMatchRunners(createTurnGames([]))[0];
+  expect(matchRunner?.authorize).toBeDefined();
+  const matchTracker = trackAuthorizeWave();
+  await matchRunner?.authorize?.(
+    {
+      db: matchTracker.db,
+      env: {
+        actorId: 'alice',
+        deviceId: 'dev-1',
+        accountId: 'alice',
+        isAnon: false,
+        now: () => new Date(0),
+      },
+    },
+    { userId: 'alice' }
+  );
+  expect(matchTracker.maxInFlight()).toBeGreaterThanOrEqual(2);
+
+  const spaceAuthTracker = trackAuthorizeWave();
+  const allowed = await multiplayerSpaceQuery.authorize?.(
+    {
+      db: spaceAuthTracker.db,
+      env: {
+        actorId: 'guest-1',
+        deviceId: 'dev-1',
+        accountId: 'guest-1',
+        isAnon: false,
+        now: () => new Date(0),
+      },
+    },
+    { spaceId: 'space-1' }
+  );
+  expect(allowed).toBe(true);
+  expect(spaceAuthTracker.maxInFlight()).toBeGreaterThanOrEqual(2);
+  expect(
+    spaceAuthTracker.queries.filter((q) => q.includes('spaces'))
+  ).toHaveLength(1);
+});

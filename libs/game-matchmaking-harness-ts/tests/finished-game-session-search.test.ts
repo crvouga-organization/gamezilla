@@ -10,7 +10,7 @@ test.each(['already open', 'opens at Back'])(
     let place = 'board';
     let result = arrival === 'already open' ? 'open' : 'pending';
     const taps: string[] = [];
-    const multiplayer = Handles.gameChoice('multiplayer');
+    const multiplayer = Handles.gameChoiceSettings('multiplayer');
     const ui = {
       get: (id: string) => ({
         isVisible: async () => {

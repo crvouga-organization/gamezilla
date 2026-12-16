@@ -62,6 +62,7 @@ function Drawing(props: {
     definition: () => props.definition,
     state: () => props.state,
     disabled: () => props.disabled,
+    sharing: () => !!props.pathPreview,
     finishAtEnd,
     onAction: (action) => props.onAction(JSON.stringify(action)),
   });
@@ -71,6 +72,7 @@ function Drawing(props: {
     );
   });
   const remote = createRemoteDrawing(props);
+  const drawingPair = createMemo(() => remote()?.pairId ?? drawing.scenePair());
   const state = () => remote()?.state ?? drawing.preview();
   const severed = createMemo(() => {
     if (!showCutPaths()) return undefined;
@@ -82,11 +84,13 @@ function Drawing(props: {
   return (
     <PathPuzzle
       task="solve"
+      liveStroke={remote() ? undefined : drawing.liveStroke}
+      labelState={remote()?.state ?? drawing.labelState()}
       definition={props.definition}
       state={state()}
       joined={connectedPairs(props.definition, state())}
       severed={severed()}
-      drawingPair={remote()?.pairId ?? drawing.gesture()?.pairId}
+      drawingPair={drawingPair()}
       rejected={flashBlocked() ? drawing.rejected() : undefined}
       disabled={props.disabled}
       begin={drawing.begin}

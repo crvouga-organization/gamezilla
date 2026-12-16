@@ -137,7 +137,7 @@ function submitPuzzleCandidate(
   const proposal = candidateProposal(candidate);
   const action = proposal === null ? null : puzzleAction(proposal, ids);
   if (action === null) return;
-  if (candidate.placed.length === 7) cues.feel?.('combo');
+  if (candidate.placed.length === 7) cues.play('combo');
   onAction(action);
 }
 

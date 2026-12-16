@@ -8,7 +8,11 @@ import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import {
+  ThemeProvider,
+  type UiCue,
+  UiCueProvider,
+} from '@pkgs/ui-root-client-ts/theme-context';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { fireEvent } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -107,15 +111,18 @@ export function playerFixture(
   const setState = (value: string) => setSnapshot({ state: value });
   const [disabled, setDisabled] = createSignal(false);
   const actions: string[] = [];
+  const cues: UiCue[] = [];
   const view = renderNumberlink(
     () => (
-      <NumberlinkPlayer
-        definition={definition}
-        state={state()}
-        disabled={disabled()}
-        onAction={recordPlayerAction(definition, state, setState, actions)}
-        pathPreview={pathPreview}
-      />
+      <UiCueProvider value={(cue) => cues.push(cue)}>
+        <NumberlinkPlayer
+          definition={definition}
+          state={state()}
+          disabled={disabled()}
+          onAction={recordPlayerAction(definition, state, setState, actions)}
+          pathPreview={pathPreview}
+        />
+      </UiCueProvider>
     ),
     kv
   );
@@ -132,6 +139,7 @@ export function playerFixture(
     state,
     setState: settled(setState),
     actions,
+    cues,
     setDisabled: settled(setDisabled),
     definition,
     refreshState: settled(() => setState(state())),

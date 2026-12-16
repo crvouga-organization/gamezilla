@@ -6,6 +6,7 @@ import { useUnlock } from '@libs/permissions-client-ts/unlock';
 import { useDecisionRead } from '@libs/permissions-client-ts/use-can';
 import type { MatchedGamesLeft } from '@libs/permissions-shared-ts/matched-game-allowance';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { usePlayNavigation } from '@libs/spaces-client-ts/game-stage-back';
 import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
 import { useSpacePresence } from '@libs/spaces-client-ts/public-use-space-presence';
 import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
@@ -61,6 +62,7 @@ import { useMultiplayerPrivateSetup } from './use-multiplayer-private-setup';
 import { useMultiplayerSearch } from './use-multiplayer-search';
 import {
   multiplayerPlaying,
+  useMenuSearch,
   useMultiplayerConfirm,
   useMultiplayerFind,
   useMultiplayerStage,
@@ -238,6 +240,7 @@ function useMultiplayerScreen(props: ScreenProps) {
     view: props.view,
     simulation: simulated[0],
   });
+  const gameView = useMultiplayerGameView(props.data, props.view);
   return {
     denial,
     arrival,
@@ -253,7 +256,11 @@ function useMultiplayerScreen(props: ScreenProps) {
       props.controls.denial,
       'multiplayer-command-denial'
     ),
-    confirm: useMultiplayerConfirm(props.data, props.controls),
+    confirm: useMultiplayerConfirm(
+      props.data,
+      props.controls,
+      () => gameView()?.leave ?? null
+    ),
     search: useMultiplayerSearch(props.data.search, props.data.ratings),
     ratings: useMultiplayerRatings(props.data.gameId, props.data.ratings),
     hand: useMultiplayerHand(props.data.game, props.data.myId),
@@ -261,7 +268,7 @@ function useMultiplayerScreen(props: ScreenProps) {
     finding: useMultiplayerFind(props.data),
     returnToGame: useReturnInsteadOfSeeking(props.controls.returnInstead),
     gamesLeft: useGamesLeft(props.controls.matchedGamesLeft),
-    game: useMultiplayerGameView(props.data, props.view),
+    game: gameView,
     boardLine: createSignal<string | null>(null),
     simulated,
   };
@@ -291,26 +298,45 @@ function searchingHere(data: ScreenProps['data']): boolean {
   );
 }
 
-function useLeavePlay(
+function matchLoading(data: ScreenProps['data']) {
+  return data.game()?.outcome === 'ongoing' && data.participant()
+    ? ({ phase: 'locked' } as const)
+    : ({ phase: 'setup' } as const);
+}
+
+function useMatchNavigation(
   props: ScreenProps,
   screen: ReturnType<typeof useMultiplayerScreen>
-): () => void {
-  const visit = useModeVisit();
-  return () => {
-    const game = props.data.game();
-    if (game === null) {
-      if (!searchingHere(props.data)) return props.onLeave();
-      void props.controls.stop().catch(() => undefined);
-      return;
-    }
-    if (game.outcome !== 'ongoing') {
-      if (!props.data.participant()) return props.onBackFromBoard(true);
-      return visit.dismiss(game.id);
-    }
-    const leave = screen.game()?.leave ?? null;
-    if (leave !== null) return screen.confirm.open(leave, true);
-    props.onBackFromBoard(!props.data.participant());
-  };
+) {
+  const { data, controls } = props;
+  return usePlayNavigation(
+    () => {
+      const game = data.game();
+      if (!game && data.stored()?.outcome === 'ongoing')
+        return { phase: 'locked' };
+      if (searchingHere(data))
+        return { phase: 'searching', stop: controls.stop };
+      if (!multiplayerPlaying(screen.stage())) return matchLoading(data);
+      if (!game || !data.participant())
+        return { phase: 'watching', leave: () => props.onBackFromBoard(true) };
+      if (game.outcome !== 'ongoing') return { phase: 'finished', id: game.id };
+      const action = screen.game()?.leave;
+      if (!action) return { phase: 'locked' };
+      return {
+        phase: 'playing',
+        id: game.id,
+        action,
+        draw: screen.confirm.manyPlayers(),
+        submit: async () => {
+          if (data.rawGame()?.id !== game.id) return false;
+          if (action === 'abort') await controls.abort();
+          else await controls.resign();
+          return true;
+        },
+      };
+    },
+    { menu: props.onLeave }
+  );
 }
 
 function setupSlots(
@@ -370,15 +396,16 @@ function MatchBoardSlot(props: {
 }
 
 function MatchmakingScreens(
-  props: MatchmakingScreenViewProps & { readonly leavePlay: () => void }
+  props: MatchmakingScreenViewProps & {
+    readonly navigation: ReturnType<typeof useMatchNavigation>;
+  }
 ): JSX.Element {
   return (
     <>
       <ModeScreens
-        playing={multiplayerPlaying(props.stage)}
+        navigation={props.navigation}
         setup={() => <MatchmakingSetupView match={props} />}
         play={() => <MatchmakingPlayView match={props} />}
-        leavePlay={props.leavePlay}
       />
       <MatchmakingConfirmView match={props} />
     </>
@@ -399,27 +426,38 @@ function useMatchReview(data: ScreenProps['data']) {
   };
 }
 
-function MultiplayerContent(props: ScreenProps): JSX.Element {
+function useMatchContent(props: ScreenProps) {
   const { data, controls } = props;
   const sync = useSyncEngine();
   const screen = useMultiplayerScreen(props);
+  const launching = useMenuSearch(props, screen);
   const commands = useMultiplayerGameCommands(
     controls,
     props.view,
     screen.confirm.open
   );
-  const leavePlay = useLeavePlay(props, screen);
+  const navigation = useMatchNavigation(props, screen);
+  const visit = useModeVisit();
   const review = useMatchReview(data);
+  return { sync, screen, launching, commands, navigation, visit, review };
+}
+
+function MultiplayerContent(props: ScreenProps): JSX.Element {
+  const { data, controls } = props;
+  const { sync, screen, launching, commands, navigation, visit, review } =
+    useMatchContent(props);
   return (
     <>
       <Show when={data.game()}>
         {(game) => <LowOnTimeWarning game={game()} myId={data.myId()} />}
       </Show>
       <MatchmakingScreens
-        leavePlay={leavePlay}
+        navigation={navigation}
         title={props.title}
         goal={screen.goal()}
-        stage={screen.stage()}
+        stage={
+          launching() && screen.stage() === 'idle' ? 'loading' : screen.stage()
+        }
         onLeave={props.onLeave}
         denial={screen.denial()}
         commandDenial={screen.commandDenial()}
@@ -430,19 +468,21 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
           controls.clearError();
           screen.finding.choose(timeControl);
         }}
-        onFind={controls.begin}
+        onFind={(choice) => {
+          visit.showSetup();
+          return controls.begin(choice);
+        }}
         returnTo={controls.returnInstead() ?? undefined}
         onReturn={screen.returnToGame}
         onReview={review()}
         gamesLeft={screen.gamesLeft()}
         search={screen.search()}
-        onStop={controls.stop}
+        onStop={navigation.stop}
         you={searchYou(data.myId)}
         ratings={screen.ratings()}
         game={screen.game()}
         commands={commands}
         confirming={screen.confirm.confirming()}
-        leaving={screen.confirm.leaving()}
         manyPlayers={screen.confirm.manyPlayers()}
         onConfirm={screen.confirm.run}
         onCloseConfirm={screen.confirm.close}
@@ -451,7 +491,7 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
           <MatchBoardSlot match={props} screen={screen} slots={slots} />
         )}
         status={<MatchStatus data={data} boardLine={screen.boardLine[0]()} />}
-        result={screen.result()}
+        result={navigation.exiting() ? undefined : screen.result()}
       />
     </>
   );

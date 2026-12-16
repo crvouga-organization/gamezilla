@@ -63,6 +63,7 @@ export type SignInMethods = {
   readonly remove: (method: SignInMethodId) => void;
   readonly cancelRemove: () => void;
   readonly confirmRemove: () => Promise<void>;
+  readonly refresh: () => Promise<void>;
 };
 
 export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
@@ -115,5 +116,6 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
         throw error;
       }
     },
+    refresh,
   };
 }

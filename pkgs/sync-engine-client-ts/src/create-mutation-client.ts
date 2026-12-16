@@ -4,6 +4,7 @@ import { serializeTraceContext } from '@pkgs/observability-root-shared-ts/correl
 import { observeSync } from '@pkgs/observability-root-shared-ts/span';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { retrySqlBounded } from '@pkgs/sql-root-shared-ts/sql-batches';
 import {
@@ -35,18 +36,22 @@ import { createUuidV7 } from '@pkgs/uuid-shared-ts/uuid-v7';
 import { bindTxToDb } from './merge-upsert';
 import type { MutationVerdict } from './mutation-status';
 import { OFFLINE_REFUSAL } from './online-only-refusal';
-import { recordOptimisticOwnRows } from './optimistic-own-rows';
+import { buildOptimisticOwnRowStatements } from './optimistic-own-rows';
 import {
+  buildStoreMutationChoiceSql,
   storeLocalRefusal,
-  storeMutationChoice,
 } from './store-mutation-choice';
 
 export const LOCAL_WRITE_CAPTURE = deferredModule(
   () => import('@pkgs/sync-engine-shared-ts/write-capture')
 );
-const AST_MUTATION_SQL = deferredModule(
+export const AST_MUTATION_SQL = deferredModule(
   () => import('@pkgs/sync-engine-shared-ts/wrap-mutation-db')
 );
+
+export async function prefetchMutationCapture(): Promise<void> {
+  await LOCAL_WRITE_CAPTURE.load();
+}
 
 export type MutationClientIds = {
   readonly clientId: string;
@@ -233,7 +238,7 @@ async function writeQueuedMutation<A>(
   );
   await args.mutation.run({ tx: wrapped.tx, env: args.env }, args.value);
   const capture = wrapped.getCapture();
-  await storeMutationChoice(txc, {
+  const choiceSql = buildStoreMutationChoiceSql({
     id: mutationId,
     name: args.mutation.name,
     args: args.value,
@@ -245,7 +250,13 @@ async function writeQueuedMutation<A>(
     deletedAt: null,
     optimisticWrites: capture.tables.length > 0,
   });
-  await recordOptimisticOwnRows(txc, mutationId, capture, createdAt);
+  const optimisticSql = buildOptimisticOwnRowStatements(
+    txc,
+    mutationId,
+    capture,
+    createdAt
+  );
+  await runSqlStatements(txc, [choiceSql, ...optimisticSql]);
   await linkMutationBlobs(txc, {
     mutationId,
     args: args.value,

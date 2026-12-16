@@ -60,7 +60,7 @@ export function SurfaceStackProvider(
         <div
           class={['box absolute inset-0', { boxNone: true }]}
           data-component="SurfaceStackHost"
-          style={{ 'z-index': SURFACE_STACK_BASE }}
+          style={{ 'z-index': SURFACE_STACK_BASE, contain: 'layout style' }}
           ref={setHost}
         />
       </div>
@@ -161,7 +161,7 @@ export function SurfaceStackSlot(props: SurfaceStackSlotProps): JSX.Element {
             class={['box absolute inset-0', { boxNone: true }]}
             data-component="SurfaceStackLayer"
             data-surface={props.id}
-            style={{ 'z-index': slot.zIndex() }}
+            style={{ 'z-index': slot.zIndex(), contain: 'layout style' }}
           >
             {props.children}
           </div>

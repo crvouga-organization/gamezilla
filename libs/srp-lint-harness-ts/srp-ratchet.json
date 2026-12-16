@@ -733,9 +733,6 @@
   "pkgs/sounds-server-ts": {
     "SRP-MOD-EXPORTS": 1
   },
-  "pkgs/sounds-shared-ts": {
-    "SRP-PKG-COHESION": 1
-  },
   "pkgs/space-ui-client-ts": {
     "SRP-PKG-COHESION": 1
   },

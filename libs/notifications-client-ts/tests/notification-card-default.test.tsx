@@ -123,7 +123,7 @@ test('a card whose every answer is unavailable is plainly inactive', () => {
     .closest('[data-component="Badge"]');
   expect(reason?.getAttribute('data-intent')).toBe('neutral');
   const title = screen.getByText('@sam invited you to Quick connect four');
-  expect(title.className).not.toContain('textBodyBold');
+  expect(title.className).not.toContain('textLabel');
   expect(title.className).toContain('text-text-secondary');
 });
 

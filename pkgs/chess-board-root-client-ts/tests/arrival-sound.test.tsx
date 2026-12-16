@@ -7,8 +7,8 @@ import type {
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
-import { chessSoundUrls } from '@pkgs/sounds-shared-ts/chess-sound-urls';
 import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
+import { chessBoardSoundNameForUrl } from '@pkgs/sounds-shared-ts/sound-evidence';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { createSignal, flush } from 'solid-js';
 import { ChessBoard } from '../src/chess-board';
@@ -22,14 +22,18 @@ const SETTLE_MS = 1_000;
 
 function recordingAudio() {
   const base = noopAudio();
-  const played: unknown[] = [];
+  const played: string[] = [];
   const port: AudioPlaybackPort = {
     ...base,
     createPlayer(source) {
+      let current = source;
       return {
         ...base.createPlayer(source),
+        replace(next) {
+          current = next;
+        },
         play: () => {
-          played.push(source);
+          played.push(chessBoardSoundNameForUrl(current) ?? String(current));
         },
       };
     },
@@ -77,7 +81,7 @@ test('a board opened by the move that ended the game plays that move and its che
   const arrival = arrivalOfMate();
   const board = mount({ ...sameFamily(MATE, arrival), endSound: false });
   await board.settle();
-  expect(board.played).toEqual([chessSoundUrls.capture, chessSoundUrls.check]);
+  expect(board.played).toEqual(['capture', 'check']);
   board.unmount();
 });
 
@@ -89,9 +93,7 @@ test('an arrival is heard once however many boards open on it', async () => {
   first.unmount();
   const second = mount(sameFamily(MATE, arrival), audio);
   await second.settle();
-  expect(audio.played.filter((s) => s === chessSoundUrls.capture)).toHaveLength(
-    1
-  );
+  expect(audio.played.filter((s) => s === 'capture')).toHaveLength(1);
   second.unmount();
 });
 
@@ -135,15 +137,11 @@ function watchedMate(endSound: boolean | undefined) {
   };
 }
 
-test('a board that sees the game end on its own plays the end by default', async () => {
+test('a board that sees the game end on its own plays the checkmate end by default', async () => {
   const watched = watchedMate(undefined);
   watched.mate();
   await watched.board.settle();
-  expect(watched.board.played).toEqual([
-    chessSoundUrls.capture,
-    chessSoundUrls.check,
-    chessSoundUrls.gameEnd,
-  ]);
+  expect(watched.board.played).toEqual(['capture', 'check', 'checkmate']);
   watched.board.unmount();
 });
 
@@ -151,9 +149,6 @@ test('a board told a parent speaks the end plays the move and check but not the 
   const watched = watchedMate(false);
   watched.mate();
   await watched.board.settle();
-  expect(watched.board.played).toEqual([
-    chessSoundUrls.capture,
-    chessSoundUrls.check,
-  ]);
+  expect(watched.board.played).toEqual(['capture', 'check']);
   watched.board.unmount();
 });

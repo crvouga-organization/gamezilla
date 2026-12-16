@@ -2,6 +2,7 @@ import {
   observeElementResize,
   settleBeforePaint,
 } from '@pkgs/ui-root-client-ts/observe-element-resize';
+import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import {
@@ -76,6 +77,38 @@ function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
   return { wide, room };
 }
 
+function WordTileRegions(props: {
+  readonly wide: boolean;
+  readonly notice: () => JSX.Element;
+  readonly board: () => JSX.Element;
+  readonly feedback: () => JSX.Element;
+  readonly rack: () => JSX.Element;
+  readonly actions: () => JSX.Element;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.wide}
+      fallback={
+        <>
+          {props.notice()}
+          {props.board()}
+          <div class={styles['tray']}>
+            {props.feedback()}
+            {props.rack()}
+            {props.actions()}
+          </div>
+        </>
+      }
+    >
+      {props.notice()}
+      {props.board()}
+      {props.feedback()}
+      {props.rack()}
+      {props.actions()}
+    </Show>
+  );
+}
+
 /**
  * One seat's word workspace, in reading order for its layout: the notice,
  * the board, then under it the feedback, the rack and the actions (when
@@ -100,8 +133,9 @@ export function WordTileWorkspace(props: {
 }): JSX.Element {
   let root: HTMLDivElement | undefined;
   const { wide, room } = createWorkspaceMeasure(() => root);
+  const noticeSlot = createScreenSlot(() => props.notice);
   const notice = children(() => (
-    <div class={styles['notice']}>{props.notice}</div>
+    <div class={styles['notice']}>{noticeSlot.content()}</div>
   ));
   const rack = children(() => <div class={styles['rack']}>{props.rack}</div>);
   const actions = children(() => (
@@ -121,31 +155,20 @@ export function WordTileWorkspace(props: {
       data-layout={wide() ? 'wide' : 'stacked'}
       data-finished={String(props.finished === true)}
       data-fill={room() === undefined ? undefined : 'true'}
+      data-has-notice={noticeSlot.present() ? 'true' : undefined}
       style={{
         '--word-tile-room': room() === undefined ? undefined : `${room()}px`,
       }}
       {...dataAttrs({ component: 'WordTileWorkspace' })}
     >
-      <Show
-        when={wide()}
-        fallback={
-          <>
-            {notice()}
-            {board()}
-            <div class={styles['tray']}>
-              {feedback()}
-              {rack()}
-              {actions()}
-            </div>
-          </>
-        }
-      >
-        {notice()}
-        {board()}
-        {feedback()}
-        {rack()}
-        {actions()}
-      </Show>
+      <WordTileRegions
+        wide={wide()}
+        notice={notice}
+        board={board}
+        feedback={feedback}
+        rack={rack}
+        actions={actions}
+      />
     </div>
   );
 }

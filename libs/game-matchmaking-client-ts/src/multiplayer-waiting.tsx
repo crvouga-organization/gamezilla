@@ -157,7 +157,7 @@ function WaitingElapsed(props: {
   return (
     <Show when={tick()} keyed>
       {(shown) => (
-        <Phrase purpose="reference">
+        <Phrase purpose="citation">
           <ElapsedWords seconds={shown.seconds} offline={shown.offline} />
         </Phrase>
       )}

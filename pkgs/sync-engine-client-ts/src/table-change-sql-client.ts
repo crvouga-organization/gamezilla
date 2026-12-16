@@ -54,6 +54,13 @@ function transactionClient(db: SqlClient, changed: Set<string>): SqlClient {
       trackedPrepared(db.prepare(query), query, changed, () => undefined),
     transaction: async (fn) => fn(client),
   };
+  if (db.runBatch !== undefined) {
+    const dbRunBatch = db.runBatch.bind(db);
+    client.runBatch = async (statements) => {
+      await dbRunBatch(statements);
+      for (const statement of statements) recordChange(changed, statement);
+    };
+  }
   return client;
 }
 

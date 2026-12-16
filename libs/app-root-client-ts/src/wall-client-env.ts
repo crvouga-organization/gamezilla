@@ -82,24 +82,17 @@ function pageHasBeenActivated(): boolean {
   );
 }
 
-function wallWebAudioPort(
+export function wallWebAudioPort(
   fetch: WebAudioPlaybackOptions['fetch']
 ): AudioPlaybackPort {
-  const playback = createWebAudioPlaybackPort({ fetch, now: wallClock.now });
+  const playback = createWebAudioPlaybackPort({
+    fetch,
+    now: wallClock.now,
+    maxEffectVoices: 6,
+  });
   return {
     ...playback,
     canPlayCues: pageHasBeenActivated,
-    prepareForInteraction: () => {
-      if (typeof globalThis.requestIdleCallback !== 'function') return;
-      globalThis.requestIdleCallback(() => {
-        if (pageHasBeenActivated()) return;
-        try {
-          playback.prepareContext();
-        } catch {
-          return;
-        }
-      });
-    },
   };
 }
 

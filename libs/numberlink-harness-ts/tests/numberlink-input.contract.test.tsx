@@ -257,8 +257,8 @@ test('editing an earlier path keeps both SVG cables mounted when their order cha
     expect(second).not.toBeNull();
     f.pointer('pointerdown', 0);
     f.pointer('pointermove', 1);
-    expect(path('pair-1')).toBe(first);
-    expect(path('pair-2')).toBe(second);
+    expect(path('pair-1') === first).toBe(true);
+    expect(path('pair-2') === second).toBe(true);
     expect(path('pair-1')?.getAttribute('points')).toBe('50,50 150,50');
     expect(path('pair-2')?.getAttribute('points')).toBe(
       '50,150 150,150 250,150'

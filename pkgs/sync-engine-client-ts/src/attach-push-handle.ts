@@ -80,6 +80,7 @@ async function tryApplyInOrder(
   topic: Topic,
   payload: PushMessage
 ): Promise<boolean> {
+  if (bag.pendingTopicPushSeqs.has(topic)) return false;
   if (fanoutOf(bag, payload) === undefined) return false;
   const clock: PushAppliedClock = { now: bag.options.now };
   const last = await readLastPushSeq(bag.options.db, topic, clock);
@@ -101,9 +102,14 @@ async function tryApplyAheadOfRefetch(
   payload: PushMessage,
   scopes: Set<string>
 ): Promise<boolean> {
+  if (payload.checkpoint === undefined) return false;
   const fetching = bag.pendingTopicPushSeqs.get(topic);
-  if (fetching === undefined || payload.checkpoint === undefined) return false;
-  if (!isContiguousNext(fetching, payload.pushSeq)) return false;
+  if (
+    fetching !== undefined &&
+    compareCheckpoint(payload.pushSeq, fetching) <= 0
+  ) {
+    return false;
+  }
   if (!(await tryApplyRows(bag, topic, payload, scopes))) return false;
   wakeRefetch(bag, topic, payload, scopes);
   return true;
@@ -168,6 +174,24 @@ async function readLastPushSeqOrWarn(
   }
 }
 
+async function advanceUnsubscribedPushSeq(
+  bag: PushSubscriptions,
+  topic: Topic,
+  lastPushSeq: string | null,
+  pushSeq: string
+): Promise<void> {
+  const fetching = bag.pendingTopicPushSeqs.get(topic);
+  if (fetching !== undefined) {
+    if (isContiguousNext(fetching, pushSeq)) {
+      bag.pendingTopicPushSeqs.set(topic, pushSeq);
+    }
+    return;
+  }
+  if (isContiguousNext(lastPushSeq, pushSeq)) {
+    await recordPendingPushSeq(bag, topic, pushSeq);
+  }
+}
+
 async function applyOrQueueRefetch(
   bag: PushSubscriptions,
   topic: Topic,
@@ -175,13 +199,13 @@ async function applyOrQueueRefetch(
   scopes: Set<string>
 ): Promise<void> {
   const shown = beginSyncMeasurement('peer');
-  if (await tryApplyAheadOfRefetch(bag, topic, payload, scopes)) {
-    shown(true);
-    return;
-  }
   if (await tryApplyInOrder(bag, topic, payload)) {
     shown(true);
     wakeResultProjections(bag, scopes);
+    return;
+  }
+  if (await tryApplyAheadOfRefetch(bag, topic, payload, scopes)) {
+    shown(true);
     return;
   }
   bag.pendingPeerShows.set(topic, [
@@ -215,12 +239,12 @@ export async function handlePush(
 
   const scopes = filterScopesByTables(bag, topicScopes, payload.tables);
   if (scopes.size === 0) {
-    if (
-      !bag.pendingTopicPushSeqs.has(topic) &&
-      isContiguousNext(read.lastPushSeq, payload.pushSeq)
-    ) {
-      await recordPendingPushSeq(bag, topic, payload.pushSeq);
-    }
+    await advanceUnsubscribedPushSeq(
+      bag,
+      topic,
+      read.lastPushSeq,
+      payload.pushSeq
+    );
     return;
   }
   await applyOrQueueRefetch(bag, topic, payload, scopes);
@@ -256,6 +280,16 @@ async function recordPendingPushSeq(
   }
 }
 
+function clearCommittedPushSeq(
+  bag: PushSubscriptions,
+  topic: Topic,
+  pushSeq: string
+): void {
+  if (bag.pendingTopicPushSeqs.get(topic) === pushSeq) {
+    bag.pendingTopicPushSeqs.delete(topic);
+  }
+}
+
 export async function commitPendingPushSeqs(
   bag: PushSubscriptions,
   sweptScopes: readonly string[]
@@ -266,12 +300,12 @@ export async function commitPendingPushSeqs(
     const topicScopes = bag.topicToScopes.get(topic);
     if (topicScopes === undefined) {
       settlePeerShows(bag, topic, false);
-      bag.pendingTopicPushSeqs.delete(topic);
+      clearCommittedPushSeq(bag, topic, pushSeq);
       continue;
     }
     if (!overlapsSwept(topicScopes, swept)) continue;
     settlePeerShows(bag, topic, true);
     await recordPendingPushSeq(bag, topic, pushSeq);
-    bag.pendingTopicPushSeqs.delete(topic);
+    clearCommittedPushSeq(bag, topic, pushSeq);
   }
 }

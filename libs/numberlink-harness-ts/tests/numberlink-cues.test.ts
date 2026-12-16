@@ -3,11 +3,7 @@ import { numberlinkGameClient } from '@libs/numberlink-client-ts/numberlink-game
 import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
 import { numberlinkSeedPacks } from '@libs/numberlink-shared-ts/numberlink-seed-packs';
 
-const NUMBERLINK_TABLE_CUES: readonly string[] = [
-  'path-extend',
-  'pair-connected',
-  'path-cut',
-];
+const NUMBERLINK_TABLE_CUES: readonly string[] = ['pair-connected', 'path-cut'];
 
 function cuesOfWitness(
   definition: string,
@@ -44,10 +40,10 @@ test('every stroke of a shipped puzzle sounds only numberlink cues', () => {
         expect(NUMBERLINK_TABLE_CUES).toEqual(expect.arrayContaining(made));
 });
 
-test('the stroke that solves a shipped puzzle connects its last pair', () => {
+test('the solving stroke leaves feedback to the puzzle completion cue', () => {
   for (const pack of FIRST_PACK)
     for (const puzzle of pack.puzzles.slice(0, 6))
-      expect(cuesOfWitness(puzzle.definition, puzzle.witness).at(-1)).toContain(
-        'pair-connected'
+      expect(cuesOfWitness(puzzle.definition, puzzle.witness).at(-1)).toEqual(
+        []
       );
 });

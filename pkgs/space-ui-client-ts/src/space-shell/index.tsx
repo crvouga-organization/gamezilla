@@ -22,6 +22,13 @@ import {
 } from '@pkgs/ui-root-client-ts/icons';
 import { useWithinMain } from '@pkgs/ui-root-client-ts/landmarks';
 import {
+  PullToRefreshIndicator,
+  pullToRefreshStyles,
+  type ScreenRefreshHandler,
+  usePullToRefresh,
+  useScreenRefresh,
+} from '@pkgs/ui-root-client-ts/pull-to-refresh';
+import {
   type UiCueChoice,
   useUiCue,
 } from '@pkgs/ui-root-client-ts/theme-context';
@@ -117,7 +124,7 @@ export function BoardViewActions(props: {
               icon={RefreshCwIcon}
               size={props.size}
               intent="neutral"
-              variant="outline"
+              variant={props.size === 'sm' ? 'ghost' : 'outline'}
               aria-pressed={current.flipped()}
               onClick={current.flip}
               dataSet={{ testid: 'space-flip-board', action: 'flip-board' }}
@@ -129,7 +136,7 @@ export function BoardViewActions(props: {
               icon={focused() ? Minimize2Icon : Maximize2Icon}
               size={props.size}
               intent="neutral"
-              variant="outline"
+              variant={props.size === 'sm' ? 'ghost' : 'outline'}
               aria-pressed={focused()}
               onClick={() => setFocused((value) => !value)}
               dataSet={{ testid: 'space-focus-board', action: 'focus-board' }}
@@ -231,8 +238,63 @@ export type SpaceShellProps = SpaceShellChrome & {
    * scrolls.
    */
   stage?: 'scroll' | 'fixed' | undefined;
+  /** Override pull-to-refresh for scrollable stages, or pass `false` to disable. */
+  onRefresh?: ScreenRefreshHandler | false | undefined;
   dataSet?: ComponentDataSet | undefined;
 };
+
+function SpaceStage(props: {
+  readonly shell: SpaceShellProps;
+  readonly nested: boolean;
+  readonly blocked: boolean;
+  readonly readOnly: boolean;
+}): JSX.Element {
+  const screenRefresh = useScreenRefresh();
+  const stageScrolls = (): boolean =>
+    (props.shell.stage ?? 'scroll') === 'scroll';
+  const refreshHandler = (): ScreenRefreshHandler | undefined =>
+    props.shell.onRefresh === false
+      ? undefined
+      : (props.shell.onRefresh ?? screenRefresh());
+  const pull = usePullToRefresh({
+    onRefresh: refreshHandler,
+    enabled: stageScrolls,
+  });
+  return (
+    <div
+      ref={pull.ref}
+      role={props.nested ? 'region' : 'main'}
+      aria-label={
+        props.nested ? (props.shell.title ?? props.shell.spaceName) : undefined
+      }
+      class={`${styles['stage']} flex-1`}
+      data-space-row="stage"
+      data-settles="together"
+      data-scroll={props.shell.stage ?? 'scroll'}
+      {...pull.hostAttrs()}
+      {...(props.readOnly ? { tabindex: 0 } : {})}
+    >
+      <PullToRefreshIndicator
+        phase={pull.phase()}
+        distance={pull.distance()}
+        progress={pull.progress()}
+        armed={pull.armed()}
+      />
+      <fieldset disabled={props.blocked} class={styles['controls']}>
+        <div
+          class={[
+            styles['stageContent'],
+            { [pullToRefreshStyles['content'] ?? '']: pull.visible() },
+          ]}
+          style={pull.contentStyle()}
+          {...pull.contentAttrs()}
+        >
+          {props.shell.children}
+        </div>
+      </fieldset>
+    </div>
+  );
+}
 
 /**
  * An open space: its `SpaceBar` (in place of the app bar) over a
@@ -244,8 +306,6 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
   const session = useSpaceSessionStatus();
   const nested = useWithinMain();
   const blocked = useStageBlocked(session);
-  const keyboardScroll = () =>
-    session?.readOnly === true ? { tabindex: 0 } : {};
   const lastingNoticeWhenDrawn = untrack(
     () => session?.transientNotice === false
   );
@@ -271,19 +331,12 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
       <ToastStack dataSet={{ component: 'SpaceNotice' }}>
         {props.notice}
       </ToastStack>
-      <div
-        role={nested ? 'region' : 'main'}
-        aria-label={nested ? (props.title ?? props.spaceName) : undefined}
-        class={`${styles['stage']} flex-1`}
-        data-space-row="stage"
-        data-settles="together"
-        data-scroll={props.stage ?? 'scroll'}
-        {...keyboardScroll()}
-      >
-        <fieldset disabled={blocked()} class={styles['controls']}>
-          {props.children}
-        </fieldset>
-      </div>
+      <SpaceStage
+        shell={props}
+        nested={nested}
+        blocked={blocked()}
+        readOnly={session?.readOnly === true}
+      />
       <Show when={session?.readOnly && mode() !== 'wide'}>
         <div class={styles['viewActions']} data-view-actions>
           <GameCommandBar>
@@ -347,7 +400,7 @@ function BarButton(props: BarButtonProps): JSX.Element {
             size="sm"
             icon={props.icon}
             intent={props.destructive ? 'danger' : 'neutral'}
-            variant={props.destructive ? 'outline' : 'solid'}
+            variant="ghost"
             cue={props.cue}
             onClick={press}
             disabled={props.disabled}
@@ -374,7 +427,7 @@ function WideActivityButton(props: ActivityFaceProps): JSX.Element {
       size="sm"
       icon={ActivityIcon}
       intent="neutral"
-      variant="solid"
+      variant="ghost"
       onClick={props.onPress}
       dataSet={props.dataSet}
     />
@@ -468,6 +521,7 @@ function SpaceTools(
   props: SpaceBarProps & { following: boolean }
 ): JSX.Element {
   const { t } = useLingui();
+  const mode = useLayoutMode();
   const session = useSpaceSessionStatus();
   return (
     <div class={styles['spaceBarTools']} data-space-row="tools">
@@ -489,6 +543,9 @@ function SpaceTools(
         testId={props.testIds?.people}
       />
       <ActivityButton {...props} />
+      <Show when={mode() === 'wide'}>
+        <span class={styles['toolsDivider']} aria-hidden="true" />
+      </Show>
       <BarButton
         action="minimize"
         label={t`Minimize space`}
@@ -535,14 +592,14 @@ function Where(props: SpaceBarProps): JSX.Element {
         when={props.nameAs === 'context'}
         fallback={
           <h1
-            class="text textHeading truncate"
+            class="text textLabel truncate"
             data-testid={props.testIds?.title}
           >
             {titleText()}
           </h1>
         }
       >
-        <p class="text textHeading truncate" data-testid={props.testIds?.title}>
+        <p class="text textLabel truncate" data-testid={props.testIds?.title}>
           {titleText()}
         </p>
       </Show>
@@ -586,9 +643,9 @@ export function SpaceBar(props: SpaceBarProps): JSX.Element {
             disabled={props.backDisabled}
             testId={props.testIds?.back}
           />
-          <Where {...props} />
           {notifications()}
           {globalStatus()}
+          <Where {...props} />
           {session?.toolbar}
           <Show when={session?.readOnly && mode() === 'wide'}>
             <div class={styles['barViewActions']}>

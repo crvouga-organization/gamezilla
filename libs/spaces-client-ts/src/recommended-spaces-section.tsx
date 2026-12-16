@@ -16,7 +16,7 @@ import {
   Collection,
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Emblem } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
@@ -96,13 +96,13 @@ export function RecommendedSpacesView(props: {
     <Section purpose="directoryPanel" testId="recommended-spaces-section">
       <Show
         when={props.loading !== true || props.spaces.length > 0}
-        fallback={<Loading scope="directory" />}
+        fallback={<Loading scope="page" />}
       >
         <Show
           when={props.spaces.length > 0}
           fallback={
             <Empty
-              scope="directory"
+              scope="page"
               subject="search"
               title={<Trans>Nothing to discover yet</Trans>}
               body={
@@ -113,10 +113,13 @@ export function RecommendedSpacesView(props: {
             />
           }
         >
-          <Heading purpose="section">
-            <Trans>Recommended spaces</Trans>
-          </Heading>
-          <Collection scope="topic">
+          <Collection
+            scope="topic"
+            title={<Trans>Recommended spaces</Trans>}
+            summary={
+              <Trans>Live spaces hosted by friends or nearby players</Trans>
+            }
+          >
             <For each={props.spaces}>
               {(space) => (
                 <RecommendedSpaceRow

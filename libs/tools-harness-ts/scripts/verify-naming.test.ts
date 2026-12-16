@@ -43,6 +43,12 @@ describe('naming rules', () => {
     ['pkgs/x/README.md', true],
     ['.agents/commands/git-sync.md', false],
     ['apps/x/Dockerfile', true],
+    [
+      'apps/product-client-ts/android/app/src/androidTest/java/app/product/mobile/NumberlinkDragTest.java',
+      true,
+    ],
+    ['apps/product-client-ts/android/app/src/androidTest/Foo.ts', false],
+    ['src/androidTest/Foo.java', false],
     ['src/fooBar.ts', false],
     ['src/foo_bar.ts', false],
     ['src/Foo.ts', false],

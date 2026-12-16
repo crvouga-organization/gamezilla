@@ -14,7 +14,7 @@ import {
   GAME_SESSION_BOARD,
   playOnGameSessionBoard,
 } from '@libs/game-session-harness-ts/game-session-moves';
-import { openGameSessionPlace } from '@libs/game-session-harness-ts/game-session-places';
+import { closeGameSessionSheets } from '@libs/game-session-harness-ts/game-session-places';
 import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
 import { chooseGameSession } from '@libs/game-session-harness-ts/game-session-ui';
 import { actorPage } from '@libs/harness-ts/actor-page';
@@ -70,15 +70,11 @@ async function press(
   else await node.tap();
 }
 
-const FLEET_ROW = 'game-session-setup-open';
-
 export async function openFleetSetup(
   s: ProductHarness,
   actor: string
 ): Promise<void> {
-  const ui = await actorUi(s, actor);
-  if (!(await ui.get(FLEET_ROW).isVisible())) return;
-  await openGameSessionPlace(s, actor, FLEET_ROW, BATTLESHIP_SETUP_BOARD);
+  await closeGameSessionSheets(s, actor);
 }
 
 export const showFleetSetup = scenarioAction({

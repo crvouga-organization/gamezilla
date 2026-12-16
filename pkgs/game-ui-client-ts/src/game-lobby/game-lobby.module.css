@@ -8,7 +8,7 @@
 }
 .screen[data-measure="menu"] {
   width: 100%;
-  max-width: 34rem;
+  max-width: var(--ui-max-width-prose);
   align-self: center;
 }
 .mode {
@@ -75,8 +75,11 @@
   gap: var(--ui-space-3);
   min-width: 0;
   padding: var(--ui-space-4);
+  border: var(--ui-space-hairline) solid transparent;
   border-radius: var(--ui-radius-card);
   background: var(--ui-color-surface);
+  background-image: var(--ui-finish-surface);
+  box-shadow: var(--ui-elev-card);
 }
 .opponentHead {
   display: flex;
@@ -121,7 +124,7 @@
   flex-direction: column;
   gap: var(--ui-space-3);
   min-width: 0;
-  max-width: 720px;
+  max-width: var(--ui-max-width-content);
 }
 .dockStatus {
   display: flex;
@@ -173,5 +176,5 @@
 .screen [data-place="private-setup"] {
   align-self: center;
   width: 100%;
-  max-width: 62rem;
+  max-width: var(--ui-max-width-space);
 }

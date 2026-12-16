@@ -23,14 +23,23 @@ export function compositeScale(
   );
 }
 
+function workspaceFillState(
+  content: HTMLElement
+): 'pending' | 'filled' | 'none' {
+  const workspace = content.querySelector('[data-word-tile-workspace]');
+  if (workspace === null) return 'none';
+  return workspace.hasAttribute('data-fill') ? 'filled' : 'pending';
+}
+
 function fitContents(box: HTMLElement, content: HTMLElement) {
   let width = 0;
   let height = 0;
   let scale = 1;
   let fills = false;
   return () => {
-    const filling =
-      content.querySelector('[data-word-tile-workspace][data-fill]') !== null;
+    const state = workspaceFillState(content);
+    if (state === 'pending') return scale;
+    const filling = state === 'filled';
     if (
       filling !== fills ||
       width !== box.clientWidth ||
@@ -140,6 +149,53 @@ export function layoutTargets(stage: HTMLElement): ReadonlySet<Element> {
   return targets;
 }
 
+function bindViewportSquareFit(
+  view: Window,
+  stage: HTMLElement,
+  read: () => number | undefined,
+  clear: () => void
+): () => void {
+  let cancelSettle: (() => void) | undefined;
+  let observer: ReturnType<typeof createFitObserver>;
+  const attach = (): void => {
+    if (observer !== undefined || cancelSettle !== undefined) return;
+    cancelSettle = settleBeforePaint(view, read);
+    observer = createFitObserver(view, read);
+    for (const target of layoutTargets(stage)) {
+      observer?.observe(target, { mutations: target === stage });
+    }
+    for (const row of followingSiblingsOf(stage.parentElement)) {
+      observer?.observe(row);
+    }
+  };
+  const detach = (): void => {
+    cancelSettle?.();
+    cancelSettle = undefined;
+    observer?.disconnect();
+    observer = undefined;
+  };
+  const syncViewport = (): void => {
+    if (view.innerWidth < BREAKPOINT_MIN_TABLET) {
+      detach();
+      clear();
+      return;
+    }
+    if (observer === undefined) attach();
+    else read();
+  };
+  if (view.innerWidth >= BREAKPOINT_MIN_TABLET) attach();
+  else clear();
+  view.addEventListener('resize', syncViewport);
+  view.visualViewport?.addEventListener('resize', syncViewport);
+  stage.addEventListener('ui-testing:element-layout', syncViewport);
+  return () => {
+    detach();
+    view.removeEventListener('resize', syncViewport);
+    view.visualViewport?.removeEventListener('resize', syncViewport);
+    stage.removeEventListener('ui-testing:element-layout', syncViewport);
+  };
+}
+
 export function createViewportSquareFit(
   root: Accessor<HTMLElement | undefined>,
   enabled: Accessor<boolean>,
@@ -176,22 +232,9 @@ export function createViewportSquareFit(
         setLimit(fit);
         return fit;
       };
-      read();
-      const cancelSettle = settleBeforePaint(view, read);
-      const observer = createFitObserver(view, read);
-      for (const target of layoutTargets(stage)) observer?.observe(target);
-      for (const row of followingSiblingsOf(stage.parentElement))
-        observer?.observe(row);
-      view.addEventListener('resize', read);
-      view.visualViewport?.addEventListener('resize', read);
-      stage.addEventListener('ui-testing:element-layout', read);
-      return () => {
-        cancelSettle();
-        observer?.disconnect();
-        view.removeEventListener('resize', read);
-        view.visualViewport?.removeEventListener('resize', read);
-        stage.removeEventListener('ui-testing:element-layout', read);
-      };
+      return bindViewportSquareFit(view, stage, read, () =>
+        setLimit(undefined)
+      );
     }
   );
   return limit;

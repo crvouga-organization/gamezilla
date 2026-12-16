@@ -91,7 +91,7 @@ export function useMultiplayerScopeQueries(
   return { spaces, games, searches, ratings };
 }
 
-export function useMultiplayerSpaceWarming(): void {
+export function useMultiplayerSpaceWarming() {
   const myId = useMyId();
   const spaceId = useSpaceRoomSessionId();
   const sync = useSyncEngineInstance();
@@ -99,7 +99,7 @@ export function useMultiplayerSpaceWarming(): void {
     () => spaceId() ?? '',
     PERMISSION.gameMultiplayerWatch
   );
-  useMultiplayerScopeQueries(myId, spaceId);
+  const scope = useMultiplayerScopeQueries(myId, spaceId);
   useMatchedGameToday();
   createEffect(
     () => (canWatch() ? spaceId() : null),
@@ -111,6 +111,7 @@ export function useMultiplayerSpaceWarming(): void {
       return () => held.unsubscribe();
     }
   );
+  return () => scope.spaces.rows()[0]?.host_member_id === myId();
 }
 
 function useSpaceSubscription(

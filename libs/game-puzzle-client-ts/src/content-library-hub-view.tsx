@@ -169,7 +169,7 @@ function EditionSection(props: {
 }): JSX.Element {
   return (
     <Section purpose="collection" testId={props.testid}>
-      <Heading purpose="stage">{props.title}</Heading>
+      <Heading purpose="section">{props.title}</Heading>
       <Related relationship="catalog">{props.children}</Related>
     </Section>
   );
@@ -210,7 +210,7 @@ function ContinuePack(props: { view: View }): JSX.Element {
             />
             <Section purpose="overview">
               <Section purpose="unit">
-                <Heading purpose="section">{pack().title}</Heading>
+                <Heading purpose="topic">{pack().title}</Heading>
                 <Show when={pack().description}>
                   {(description) => (
                     <Phrase purpose="description">{description()}</Phrase>

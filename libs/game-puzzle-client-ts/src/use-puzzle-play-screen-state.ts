@@ -6,6 +6,7 @@ import {
 import type { PuzzlePickState } from '@libs/game-puzzle-shared-ts/pick-state';
 import { resolvePuzzlePickState } from '@libs/game-puzzle-shared-ts/pick-state';
 import { PuzzlePlayAttr } from '@libs/game-puzzle-shared-ts/play-attr';
+import { usePlayNavigation } from '@libs/spaces-client-ts/game-stage-back';
 import { useVisitedGameScreen } from '@libs/spaces-client-ts/use-game-screen';
 import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
@@ -32,7 +33,7 @@ export type PuzzlePlayScreenModel = {
   startNonce: Accessor<number>;
   onRequestNext: () => void;
   start: () => void;
-  leavePlay: () => void;
+  navigation: ReturnType<typeof usePlayNavigation>;
   includeAllPuzzles: () => void;
   testLoadingStatus: Accessor<PuzzleTestLoadingStatusProps>;
   startDenial: Accessor<Decision | null>;
@@ -84,19 +85,49 @@ function createPickState(args: {
   });
 }
 
+function useFeedNavigation(
+  driver: ReturnType<typeof useDriverPlacement>,
+  feed: Accessor<string>
+) {
+  const { placement, canPick, clearRoomPuzzle } = driver;
+  const gameScreen = useVisitedGameScreen();
+  const roomStatus = useSpaceRoomSelector(PuzzlePlayAttr.status.from);
+  return usePlayNavigation(
+    () => {
+      const id = placement.activePuzzleId();
+      if (id === null) return { phase: 'setup' };
+      if (!canPick())
+        return {
+          phase: 'watching',
+          leave: () => gameScreen.backFromBoard(true),
+        };
+      return isUnfinishedPuzzleStatus(roomStatus())
+        ? { phase: 'playing', id, action: 'exit' }
+        : { phase: 'finished', id };
+    },
+    {
+      close: (origin) => {
+        if (origin === 'setup' && isUnfinishedPuzzleStatus(roomStatus()))
+          placement.setAside(feed());
+        else {
+          clearRoomPuzzle();
+          placement.stop();
+        }
+      },
+      menu: gameScreen.showChoices,
+    }
+  );
+}
+
 export function usePuzzlePlayScreenState(): PuzzlePlayScreenModel {
   const myId = useMyId();
-  const gameScreen = useVisitedGameScreen();
   const { status: syncStatus } = useSyncEngine();
   const { poolReady } = usePuzzleFeedState();
   const [feedConfig, setFeedConfig] = usePuzzleFeedConfig();
   const feed = () => puzzleFeedSelectionKey(feedConfig());
-  const roomStatus = useSpaceRoomSelector(PuzzlePlayAttr.status.from);
   const roomPuzzleId = useSpaceRoomSelector(PuzzlePlayAttr.puzzleId.from);
-  const { canPick, gate, placement, clearRoomPuzzle } = useDriverPlacement(
-    myId,
-    poolReady
-  );
+  const driver = useDriverPlacement(myId, poolReady);
+  const { canPick, gate, placement, clearRoomPuzzle } = driver;
   useLinkedPuzzles({ canPick, placement, denial: gate.denial });
 
   const pickState = createPickState({
@@ -113,14 +144,7 @@ export function usePuzzlePlayScreenState(): PuzzlePlayScreenModel {
     placement.onRequestNext();
   };
 
-  const leavePlay = (): void => {
-    if (!canPick()) return gameScreen.backFromBoard(true);
-    if (isUnfinishedPuzzleStatus(roomStatus()))
-      return placement.setAside(feed());
-    clearRoomPuzzle();
-    placement.stop();
-  };
-
+  const navigation = useFeedNavigation(driver, feed);
   const alreadyRated = useIsPuzzleAlreadyRated(
     () => placement.activePuzzleId() ?? ''
   ).rated;
@@ -133,7 +157,7 @@ export function usePuzzlePlayScreenState(): PuzzlePlayScreenModel {
     startNonce: placement.startNonce,
     onRequestNext: placement.onRequestNext,
     start,
-    leavePlay,
+    navigation,
     includeAllPuzzles: () => setFeedConfig(widenPuzzleFeedConfig),
     testLoadingStatus: createTestLoadingStatus({
       myId,

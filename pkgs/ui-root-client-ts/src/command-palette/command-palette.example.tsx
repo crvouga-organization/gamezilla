@@ -112,7 +112,7 @@ export default function CommandPaletteExample(): JSX.Element {
           }
         </p>
         <div class="box flex-col gap-2">
-          <p class="text textBodyBold">{`Counter: ${count()}`}</p>
+          <p class="text textLabel">{`Counter: ${count()}`}</p>
           <CommandPaletteTrigger />
         </div>
         <p class="text textCaption text-text-secondary">

@@ -5,6 +5,7 @@ import {
   Action,
   useOperation,
 } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 
 import {
   Heading,
@@ -54,7 +55,7 @@ function SpaceShareLinkSection(props: {
   });
   return (
     <Section purpose="description">
-      <Heading purpose="item">
+      <Heading purpose="section">
         <Trans>Invite with a link</Trans>
       </Heading>
       <Narrative purpose="annotation">
@@ -71,6 +72,7 @@ function SpaceShareLinkSection(props: {
       </Narrative>
       <Action
         operation={copyButton}
+        task="copy"
         dataSet={{ testid: Handles.spaceCopyLink }}
       />
     </Section>
@@ -83,20 +85,19 @@ function SpaceShareUserRow(props: {
   readonly you?: boolean | undefined;
 }): JSX.Element {
   return (
-    <Section purpose="membership">
-      <SpacePersonAvatar person={props.person} purpose="directory" />
-      <Section purpose="body">
+    <Entry
+      behavior="read"
+      identity={<SpacePersonAvatar person={props.person} purpose="directory" />}
+      title={
         <Show
           when={props.you === true}
           fallback={<SpacePersonName person={props.person} purpose="member" />}
         >
-          <Narrative purpose="item">
-            <Trans>You</Trans>
-          </Narrative>
+          <Trans>You</Trans>
         </Show>
-      </Section>
-      <Section purpose="indicator">{props.trailing}</Section>
-    </Section>
+      }
+      control={props.trailing ?? undefined}
+    />
   );
 }
 
@@ -130,7 +131,7 @@ function PeopleAccessRow(props: {
           trailing={
             <Action
               scope="item"
-              purpose="alternative"
+              purpose="request-removal"
               run={() => props.onRemove()}
               dataSet={{ testid: Handles.spaceRemovePerson(props.person.id) }}
               label={<Trans>Remove</Trans>}
@@ -145,7 +146,7 @@ function PeopleAccessRow(props: {
 function SharePeopleIntro(props: { readonly canManage: boolean }): JSX.Element {
   return (
     <>
-      <Heading purpose="item">
+      <Heading purpose="section">
         <Trans>People with access</Trans>
       </Heading>
       <Show when={!props.canManage}>

@@ -11,6 +11,8 @@ import {
   BOXOBAN_SOURCE,
   type BoxobanSet,
 } from './boxoban-sources';
+import { validateSokobanDefinition } from './sokoban-definition';
+import { sokobanSymmetryKey } from './sokoban-rows';
 
 export type BoxobanCatalogPack = {
   readonly id: string;
@@ -70,7 +72,11 @@ export function buildBoxobanCatalog(
   texts: ReadonlyMap<string, string>,
   taken: ReadonlySet<string>
 ): BoxobanCatalogFile {
-  const used = new Set(taken);
+  const used = new Set<string>();
+  for (const boardText of taken) {
+    const parsed = validateSokobanDefinition(boardText);
+    used.add(parsed.valid ? sokobanSymmetryKey(parsed.value) : boardText);
+  }
   const files: BoxobanCatalogFile['source']['files'][number][] = [];
   const packs: BoxobanCatalogPack[] = [];
   for (const set of BOXOBAN_SETS) {
@@ -79,6 +85,7 @@ export function buildBoxobanCatalog(
     const scan = scanBoxobanLevels(parseBoxobanFile(text), used, {
       pool: Number.POSITIVE_INFINITY,
       ...BOXOBAN_SCAN,
+      minPushes: set.minPushes,
     });
     const wanted = set.difficulties.length * BOXOBAN_PACK_SIZE;
     if (scan.solved.length < wanted)
@@ -86,7 +93,10 @@ export function buildBoxobanCatalog(
         `${set.path}: only ${scan.solved.length} of ${wanted} levels were proven`
       );
     const kept = spreadEvenly(scan.solved.toSorted(byDifficulty), wanted);
-    for (const level of kept) used.add(level.board);
+    for (const level of kept) {
+      const parsed = validateSokobanDefinition(level.board);
+      used.add(parsed.valid ? sokobanSymmetryKey(parsed.value) : level.board);
+    }
     files.push({
       path: set.path,
       sha256: set.sha256,

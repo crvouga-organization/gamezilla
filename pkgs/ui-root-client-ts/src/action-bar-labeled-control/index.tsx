@@ -12,7 +12,7 @@ export function ActionBarInlineCaption(props: {
   caption: JSX.Element;
 }): JSX.Element {
   return (
-    <p class="text textCaption line-clamp-1 text-text-secondary text-center w-full">
+    <p class="text textCaption controlLabel text-text-secondary text-center w-full">
       {props.caption}
     </p>
   );

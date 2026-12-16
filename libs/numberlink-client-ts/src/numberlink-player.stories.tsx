@@ -45,11 +45,16 @@ function hasPaths(state: string): boolean {
 
 function figures(definition: string, state: string) {
   const values = numberlinkPuzzleContent.statistics?.(definition, state) ?? {};
-  return Object.entries(numberlinkContentFrame.stats).map(([key, label]) => ({
-    key,
-    label: label(),
-    value: String(values[key] ?? 0),
-  }));
+  return Object.entries(numberlinkContentFrame.stats).map(([key, label]) => {
+    const value = values[key] ?? 0;
+    const totalKey = numberlinkContentFrame.statTotals?.[key];
+    const total = totalKey === undefined ? undefined : values[totalKey];
+    return {
+      key,
+      label: label(),
+      value: total === undefined ? String(value) : `${value}/${total}`,
+    };
+  });
 }
 
 const PUZZLE: StoryPackPuzzle = {

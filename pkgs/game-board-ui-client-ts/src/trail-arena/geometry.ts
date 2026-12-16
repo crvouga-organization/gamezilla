@@ -2,6 +2,63 @@ import type { TrailHeading } from './types';
 
 export type TrailShape = { readonly d: string; readonly count: number };
 
+type Glided = {
+  readonly x: number;
+  readonly y: number;
+  readonly drawn?: { readonly x: number; readonly y: number } | undefined;
+};
+
+type Indexed = Glided & { readonly index: number };
+
+export function glideTrailCells(
+  riders: readonly Indexed[],
+  index: number
+): number {
+  return riders.some((rider) => rider.index === index && rider.drawn) ? 2 : 0;
+}
+
+export function headTransform(rider: Glided, scale: number): string {
+  const at = rider.drawn ?? rider;
+  return `translate(${at.x + 0.5} ${at.y + 0.5}) scale(${scale})`;
+}
+
+export function glideFrom(rider: Glided) {
+  const drawn = rider.drawn;
+  if (drawn === undefined) return undefined;
+  return {
+    x: rider.x + Math.sign(drawn.x - rider.x),
+    y: rider.y + Math.sign(drawn.y - rider.y),
+  };
+}
+
+export function glideTip(rider: Glided) {
+  const drawn = rider.drawn;
+  const from = glideFrom(rider);
+  if (drawn === undefined || from === undefined) return undefined;
+  return {
+    x: Math.min(from.x, drawn.x),
+    y: Math.min(from.y, drawn.y),
+    width: Math.abs(drawn.x - from.x) + 1,
+    height: Math.abs(drawn.y - from.y) + 1,
+  };
+}
+
+export function withoutGlidingHeads(
+  cells: string,
+  board: { readonly riders: readonly Glided[]; readonly width: number }
+): string {
+  let masked = cells;
+  for (const rider of board.riders) {
+    const from = glideFrom(rider);
+    if (from === undefined) continue;
+    for (const cell of [rider, from]) {
+      const at = cell.y * board.width + cell.x;
+      masked = `${masked.slice(0, at)}.${masked.slice(at + 1)}`;
+    }
+  }
+  return masked;
+}
+
 const OWNERS = 4;
 
 function owner(code: number): number {

@@ -26,33 +26,35 @@ export type SoundPreferenceRowsProps = {
   readonly volumeControlDataSet?: Tracking | undefined;
 };
 
-function GameMusicRow(props: {
-  readonly prefs: ReturnType<typeof useSoundsControlState>;
-  readonly rowProps: SoundPreferenceRowsProps;
+function BusToggleRow(props: {
+  readonly title: string;
+  readonly caption: string;
+  readonly muted: () => boolean;
+  readonly onToggle: (on: boolean) => void;
+  readonly rowTestId: string;
+  readonly switchTestId: string;
+  readonly rowDataSet?: Tracking | undefined;
+  readonly switchDataSet?: Tracking | undefined;
 }): JSX.Element {
-  const { t } = useLingui();
   return (
     <MenuRow
-      title={t`Game music`}
+      title={props.title}
       iconTone="success"
-      caption={t`Ambient soundtrack during play`}
+      caption={props.caption}
       leading={
-        <Show when={props.prefs.musicMuted()} fallback={<Volume2Icon />}>
+        <Show when={props.muted()} fallback={<Volume2Icon />}>
           <VolumeXIcon />
         </Show>
       }
       trailing={
         <Switch
-          value={!props.prefs.musicMuted()}
-          onValueChange={(on) => props.prefs.setMusicMuted(!on)}
-          aria-label={t`Game music`}
-          dataSet={{
-            testid: 'settings-music-switch',
-            ...props.rowProps.musicSwitchDataSet,
-          }}
+          value={!props.muted()}
+          onValueChange={props.onToggle}
+          aria-label={props.title}
+          dataSet={{ testid: props.switchTestId, ...props.switchDataSet }}
         />
       }
-      dataSet={{ testid: 'settings-music', ...props.rowProps.musicDataSet }}
+      dataSet={{ testid: props.rowTestId, ...props.rowDataSet }}
     />
   );
 }
@@ -68,8 +70,15 @@ function VolumeRow(props: {
     <MenuRow
       title={t`Volume`}
       iconTone="warning"
-      value={percent()}
-      leading={<Volume2Icon />}
+      value={<span class="tabular-nums">{percent()}</span>}
+      leading={
+        <Show
+          when={props.prefs.muted() || volume() === 0}
+          fallback={<Volume2Icon />}
+        >
+          <VolumeXIcon />
+        </Show>
+      }
       caption={
         <RangeControl
           label={t`Volume`}
@@ -90,9 +99,55 @@ function VolumeRow(props: {
   );
 }
 
+function BusToggleRows(props: {
+  readonly prefs: ReturnType<typeof useSoundsControlState>;
+  readonly rowProps: SoundPreferenceRowsProps;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <>
+      <BusToggleRow
+        title={t`Interface sounds`}
+        caption={t`Quiet tactile clicks for controls`}
+        muted={props.prefs.interfaceMuted}
+        onToggle={(on) => props.prefs.setInterfaceMuted(!on)}
+        rowTestId="settings-interface-sounds"
+        switchTestId="settings-interface-sounds-switch"
+      />
+      <BusToggleRow
+        title={t`Gameplay effects`}
+        caption={t`Board moves, captures, and match cues`}
+        muted={props.prefs.effectsMuted}
+        onToggle={(on) => props.prefs.setEffectsMuted(!on)}
+        rowTestId="settings-gameplay-effects"
+        switchTestId="settings-gameplay-effects-switch"
+      />
+      <BusToggleRow
+        title={t`Companion voice`}
+        caption={t`Spoken commentary during play`}
+        muted={props.prefs.speechMuted}
+        onToggle={(on) => props.prefs.setSpeechMuted(!on)}
+        rowTestId="settings-companion-speech"
+        switchTestId="settings-companion-speech-switch"
+      />
+      <BusToggleRow
+        title={t`Game music`}
+        caption={t`Ambient soundtrack during play`}
+        muted={props.prefs.musicMuted}
+        onToggle={(on) => props.prefs.setMusicMuted(!on)}
+        rowTestId="settings-music"
+        switchTestId="settings-music-switch"
+        rowDataSet={props.rowProps.musicDataSet}
+        switchDataSet={props.rowProps.musicSwitchDataSet}
+      />
+    </>
+  );
+}
+
 /**
- * Encapsulated settings rows for toggling sound effects, game music, and
- * volume directly against `DesignSystemProvider` / `SoundsPreferenceProvider`.
+ * Encapsulated settings rows for master mute, independent interface/gameplay/
+ * companion/music toggles, and master volume directly against
+ * `DesignSystemProvider` / `SoundsPreferenceProvider`.
  */
 export function SoundPreferenceRows(
   props: SoundPreferenceRowsProps
@@ -120,8 +175,8 @@ export function SoundPreferenceRows(
         dataSet={{ testid: 'settings-sound', ...props.soundDataSet }}
       />
       <Show when={!prefs.muted()}>
-        <GameMusicRow prefs={prefs} rowProps={props} />
         <VolumeRow prefs={prefs} rowProps={props} />
+        <BusToggleRows prefs={prefs} rowProps={props} />
       </Show>
     </>
   );

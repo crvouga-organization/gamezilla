@@ -2,6 +2,7 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
+import type { ScreenRefreshHandler } from '../pull-to-refresh/index';
 import type { ScreenMeasure } from '../screen-base-types';
 import { useScreenFocus } from '../screen-focus/index';
 import { ScreenIntro } from '../screen-intro/index';
@@ -40,6 +41,8 @@ export type EmbeddedScreenProps = {
    * its own, so the page still has one scroller.
    */
   fill?: boolean | undefined;
+  /** Pull-to-refresh handler when this embedded screen owns its scroller. */
+  onRefresh?: ScreenRefreshHandler | undefined;
   children: JSX.Element;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
   dataSet?: ComponentDataSet | undefined;
@@ -132,6 +135,7 @@ function EmbeddedScroller(props: ScrolledProps): JSX.Element {
       }}
       grow
       scrollScope={props.scrollScope}
+      onRefresh={props.onRefresh}
       self="stretch"
       width="full"
       dataSet={{

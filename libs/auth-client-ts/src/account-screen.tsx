@@ -1,3 +1,4 @@
+import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { useHasAuthSession } from './access-facts';
@@ -21,6 +22,13 @@ export function AccountScreen(props: AccountScreenProps): JSX.Element {
   const signOut = useSignOutModal();
   const methods = useSignInMethods(signedIn);
   const everywhere = useSignOutEverywhere();
+  const engine = useSyncEngine();
+  const refresh = async (): Promise<void> => {
+    await Promise.all([
+      engine.refreshQueries(),
+      signedIn() ? methods.refresh().catch(() => undefined) : undefined,
+    ]);
+  };
   const openDevices = () => {
     if (!signedIn()) {
       signIn.open();
@@ -49,6 +57,7 @@ export function AccountScreen(props: AccountScreenProps): JSX.Element {
       onSignOutEverywhere={everywhere.open}
       onCancelSignOutEverywhere={everywhere.close}
       onConfirmSignOutEverywhere={everywhere.confirm}
+      onRefresh={refresh}
     />
   );
 }

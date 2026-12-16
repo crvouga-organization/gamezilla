@@ -23,7 +23,6 @@ type CommandsProps = MultiplayerPlaceFrame & {
   readonly onMoves: () => void;
   /** Closes the sheet, back to the game. */
   readonly onClose: () => void;
-  readonly onBrowse: () => void;
   /** No connection: draw, resign and abort stay held back. */
   readonly offline?: boolean | undefined;
   readonly visible?: boolean | undefined;
@@ -228,19 +227,6 @@ export function MultiplayerCommandsView(props: CommandsProps): JSX.Element {
           <Collection scope="topic">
             <DrawRows match={props} draw={draw} />
             <BoardRows match={props} busy={draw.sending()} />
-          </Collection>
-        </Show>
-        <Show when={props.game.leave !== null}>
-          <Collection scope="topic">
-            <Entry
-              behavior="open"
-              topic="gameChoices"
-              title={<Trans>Game choices</Trans>}
-              description={<Trans>Keep this game to return to later.</Trans>}
-              disabled={draw.sending()}
-              run={props.onBrowse}
-              dataSet={{ testid: 'multiplayer-browse-games' }}
-            />
           </Collection>
         </Show>
         <LeaveRows match={props} busy={draw.sending()} />

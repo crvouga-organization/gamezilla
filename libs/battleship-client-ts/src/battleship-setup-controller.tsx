@@ -190,8 +190,13 @@ function setupActions(state: SetupState, gameCues: GameCuePort): SetupActions {
       const ship = editable();
       if (ship === null) return;
       const placement = { bow: cell, orientation: state.orientation() };
-      if (commit(state, ship, placeInDraft(state.draft(), ship, placement))) {
-        gameCues.play('ship-place');
+      const outcome = placeInDraft(state.draft(), ship, placement);
+      if (commit(state, ship, outcome)) {
+        gameCues.play(
+          outcome.ok && unplacedShips(outcome.draft).length === 0
+            ? 'fleet-ready'
+            : 'ship-place'
+        );
         state.setChosen(null);
       } else {
         gameCues.play('refused');
@@ -239,12 +244,11 @@ function placeDragged(
 ): (ship: ShipId, placement: Placement) => void {
   return (ship, placement) => {
     if (state.props.locked) return;
-    const placed = commit(
-      state,
-      ship,
-      placeInDraft(state.draft(), ship, placement)
-    );
-    gameCues.play(placed ? 'ship-place' : 'refused');
+    const outcome = placeInDraft(state.draft(), ship, placement);
+    const placed = commit(state, ship, outcome);
+    const ready =
+      placed && outcome.ok && unplacedShips(outcome.draft).length === 0;
+    gameCues.play(ready ? 'fleet-ready' : placed ? 'ship-place' : 'refused');
     cue(placed ? 'placed' : 'invalid');
     if (placed) state.setChosen(null);
   };

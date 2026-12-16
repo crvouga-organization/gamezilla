@@ -110,14 +110,24 @@ export function GameTile(props: GameTileProps): JSX.Element {
       {...dataAttrs({ component: 'GameTile', ...props.dataSet })}
     >
       <span class={styles['miniature']}>
-        <svg viewBox="0 0 40 40" class={styles['art']}>
-          <Show when={props.motif} keyed fallback={<Gamepad2Icon />}>
-            {(motif) => {
-              const Artwork = artwork[motif];
-              return <Artwork />;
-            }}
-          </Show>
-        </svg>
+        <Show
+          when={props.motif}
+          keyed
+          fallback={
+            <span class={styles['fallback']}>
+              <Gamepad2Icon size="lg" color="icon" />
+            </span>
+          }
+        >
+          {(motif) => {
+            const Artwork = artwork[motif];
+            return (
+              <svg viewBox="0 0 40 40" class={styles['art']}>
+                <Artwork />
+              </svg>
+            );
+          }}
+        </Show>
       </span>
     </span>
   );

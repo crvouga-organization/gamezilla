@@ -1,3 +1,4 @@
+import './wall-capacitor-drawing-input';
 import { App } from '@capacitor/app';
 import {
   Capacitor,

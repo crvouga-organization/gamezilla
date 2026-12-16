@@ -2,7 +2,7 @@ import { actorUi } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { bringToFront } from '@libs/harness-ts/observations';
 import { soundSourceKey } from '@libs/harness-ts/sound-source';
-import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';
+import { soundUrlsForEvent } from '@pkgs/sounds-shared-ts/sound-evidence';
 
 export async function shownMultiplayerClockLow(
   s: ProductHarness,
@@ -21,8 +21,11 @@ export async function lowOnTimeWarningsHeard(
 ): Promise<number> {
   const device = s.actors.get(actor)?.device;
   if (device === undefined) throw new Error(`Missing sound device: ${actor}`);
-  const warning = soundSourceKey(soundAssetUrls['gameplay.timerWarning']);
+  const warnings = new Set(
+    soundUrlsForEvent('game.low-on-time').map(soundSourceKey)
+  );
   return (await device.playedAudioSources()).filter(
-    (source) => typeof source === 'string' && soundSourceKey(source) === warning
+    (source) =>
+      typeof source === 'string' && warnings.has(soundSourceKey(source))
   ).length;
 }

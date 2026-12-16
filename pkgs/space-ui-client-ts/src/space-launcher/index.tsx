@@ -1,7 +1,6 @@
 import { GameTile, gameMotif } from '@pkgs/game-ui-client-ts/game-tile';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
 import { useStageReady } from '@pkgs/ui-root-client-ts/screen-slot';
 import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
 import { SwapText } from '@pkgs/ui-root-client-ts/text';
@@ -94,15 +93,12 @@ function useCopy(props: SpaceLauncherProps) {
       return host() ? picking() : choosing();
     },
     hint: () => {
+      if (host()) return undefined;
       if (session?.paused)
         return t`Game choices will update when the space reconnects.`;
       if (session?.following)
         return t`The game will appear here when it starts.`;
-      if (props.present === 1 && host())
-        return t`Solve a puzzle, challenge a bot or explore the games below.`;
-      return host()
-        ? t`Choose one to set it up. You'll pick its mode and any bots next.`
-        : guestHint();
+      return guestHint();
     },
     showActions: host,
     section: () => (host() || !suggests() ? t`Games` : t`Suggest a game`),
@@ -178,19 +174,20 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
         <h2 class="text textTitle" data-testid={props.testIds?.status}>
           <SwapText>{copy.status()}</SwapText>
         </h2>
-        <p class={`text textBody ${styles['muted']} ${styles['hint']}`}>
-          <span class={styles['hintMark']}>
+        <Show when={copy.hint()}>
+          <p class={`text textBody ${styles['muted']} ${styles['hint']}`}>
             <Show when={!props.can.chooseGame}>
               <Spinner size="sm" decorative />
             </Show>
-          </span>
-          <SwapText>{copy.hint()}</SwapText>
-        </p>
+            <SwapText>{copy.hint()}</SwapText>
+          </p>
+        </Show>
       </section>
       <Actions />
       <Show when={props.controlsPainted === true || artwork()}>
         <SpaceLauncherGamesSection
           launcher={props}
+          artwork={artwork()}
           label={copy.section()}
           foot={copy.foot()}
         />
@@ -223,7 +220,7 @@ function ActionCard(props: {
         </Show>
       </span>
       <span class={styles['actionWords']}>
-        <span class={`text textBodyBold ${styles['actionTitle']}`}>
+        <span class={`text textLabel ${styles['actionTitle']}`}>
           {props.action.title}
         </span>
         <Show when={props.action.caption}>
@@ -233,9 +230,6 @@ function ActionCard(props: {
             </span>
           )}
         </Show>
-      </span>
-      <span class={styles['actionChevron']} aria-hidden="true">
-        <ChevronRightIcon size="md" />
       </span>
     </SdkButton>
   );
@@ -255,14 +249,14 @@ function SpaceLauncherActionSection(props: {
         aria-label={props.title}
         data-testid={props.testId}
       >
-        <h3 class={`text textHeading ${styles['actionsHeader']}`}>
+        <h3 class={`text textSectionLabel ${styles['actionsHeader']}`}>
           {props.title}
         </h3>
         <div class={styles['actionsGrid']}>
-          <For each={props.actions}>
+          <For each={props.actions} keyed={(action) => action.key}>
             {(action) => (
               <ActionCard
-                action={action}
+                action={action()}
                 artwork={props.artwork}
                 onAction={props.onAction}
               />
@@ -283,6 +277,7 @@ function viewerAddsBots(
 
 function SpaceLauncherGamesSection(props: {
   readonly launcher: SpaceLauncherProps;
+  readonly artwork: boolean;
   readonly label: string;
   readonly foot: string;
 }): JSX.Element {
@@ -292,7 +287,6 @@ function SpaceLauncherGamesSection(props: {
       : props.launcher.onSuggest;
     return pressed === undefined ? undefined : () => pressed(key);
   };
-  const artwork = useStageReady('after-controls');
   const shelf = untrack(() =>
     orderedGames(
       props.launcher.games,
@@ -309,12 +303,15 @@ function SpaceLauncherGamesSection(props: {
   );
   return (
     <section class={styles['games']} aria-label={props.label}>
+      <h3 class={`text textHeading ${styles['actionsHeader']}`}>
+        {props.label}
+      </h3>
       <div class={styles['grid']}>
         <For each={games()}>
           {(game) => (
             <SpaceLauncherTile
               game={game}
-              artwork={artwork()}
+              artwork={props.artwork}
               can={props.launcher.can}
               present={props.launcher.present}
               hostName={props.launcher.hostName}
@@ -481,7 +478,7 @@ export function SpaceLauncherTile(props: {
         </Show>
       </span>
       <span class={styles['words']}>
-        <span class={`text textBodyBold ${styles['name']}`}>
+        <span class={`text textLabel ${styles['name']}`}>
           {props.game.name}
         </span>
         <span class={styles['mark']}>

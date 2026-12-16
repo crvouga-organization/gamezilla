@@ -2,7 +2,10 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import {
+  Page,
+  type ScreenRefreshHandler,
+} from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
@@ -30,6 +33,8 @@ export type BillingScreenViewProps = {
   readonly cancellationFeedback?: JSX.Element;
   /** The one-time welcome, once a live membership is showing. */
   readonly welcome?: JSX.Element;
+  /** Pull-to-refresh handler for membership status. */
+  readonly onRefresh?: ScreenRefreshHandler | undefined;
 };
 
 /** The billing screen's body: plan card, then the offer's prices and benefits. */
@@ -97,6 +102,7 @@ export function BillingScreenView(props: BillingScreenViewProps): JSX.Element {
     <Page
       purpose="document"
       route="billing"
+      onRefresh={props.onRefresh}
       trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },

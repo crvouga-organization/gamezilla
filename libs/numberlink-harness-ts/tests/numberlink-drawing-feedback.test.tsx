@@ -7,14 +7,32 @@ import {
 import { fireEvent } from '@solidjs/testing-library';
 import { playerFixture, renderNumberlink } from './numberlink-client-fixture';
 
+test('drawing, backtracking and reaching a match leave cues to the saved move', () => {
+  const f = playerFixture();
+  try {
+    f.pointer('pointerdown', 0);
+    for (const cell of [1, 0, 1, 2]) f.pointer('pointermove', cell);
+    f.pointer('pointerup', 2);
+    expect(f.actions).toHaveLength(1);
+    expect(f.cues).toEqual([]);
+  } finally {
+    f.view.unmount();
+  }
+});
+
 // regression: numberlink-provisional-path-looks-saved
 test('a path being drawn is marked provisional until it is saved', () => {
   const f = playerFixture();
   try {
     const line = () => f.board.querySelector('polyline[data-path="pair-1"]');
+    const stitch = () => line()?.closest('g')?.querySelector('path');
     f.pointer('pointerdown', 0);
     f.pointer('pointermove', 1);
     expect(line()?.getAttribute('data-provisional')).toBe('true');
+    const layer = line()?.closest('svg');
+    expect(layer?.getAttribute('data-layer')).toBe('cables');
+    expect(layer?.hasAttribute('data-live')).toBe(true);
+    expect(stitch()).toBeNull();
     expect(
       f.board
         .querySelector('[data-loose-end="pair-1"]')
@@ -23,12 +41,126 @@ test('a path being drawn is marked provisional until it is saved', () => {
     f.pointer('pointerup', 1);
     expect(f.actions).toHaveLength(1);
     expect(line()?.getAttribute('data-provisional')).toBe('false');
+    expect(line()?.closest('svg') === layer).toBe(true);
+    expect(layer?.hasAttribute('data-live')).toBe(false);
+    expect(stitch()?.hasAttribute('stroke-dasharray')).toBe(true);
+    expect(f.board.querySelectorAll('[data-path="pair-1"]')).toHaveLength(1);
+  } finally {
+    f.view.unmount();
+  }
+});
+
+test('a saved cable stays mounted when a different stroke is cancelled', () => {
+  const f = playerFixture();
+  const saved = () => f.board.querySelector('[data-path="pair-1"]');
+  try {
+    f.pointer('pointerdown', 0);
+    f.pointer('pointermove', 1);
+    f.pointer('pointerup', 1);
+    const layer = saved()?.closest('svg');
+    expect(layer?.getAttribute('data-layer')).toBe('cables');
+    f.pointer('pointerdown', 3);
+    f.pointer('pointermove', 4);
+    const active = f.board.querySelector('[data-path="pair-2"]');
+    expect(active?.getAttribute('data-provisional')).toBe('true');
+    expect(saved()?.closest('svg') === layer).toBe(true);
+    expect(saved()?.getAttribute('points')).toBe('50,50 150,50');
+    f.pointer('pointercancel', 4);
+    expect(saved()?.closest('svg') === layer).toBe(true);
+    expect(saved()?.getAttribute('points')).toBe('50,50 150,50');
+    expect(f.board.querySelector('[data-path="pair-2"]')).toBeNull();
+  } finally {
+    f.view.unmount();
+  }
+});
+
+test('direct stroke restores the saved cable and its label on cancel', () => {
+  const f = playerFixture();
+  const line = () => f.board.querySelector('[data-path="pair-1"]');
+  try {
+    f.pointer('pointerdown', 0);
+    f.pointer('pointermove', 1);
+    f.pointer('pointerup', 1);
+    const saved = line()?.getAttribute('points');
+    const cell = f.view.getByTestId('numberlink-board-cell-4');
+    const label = cell.getAttribute('aria-label');
+    f.pointer('pointerdown', 1);
+    f.pointer('pointermove', 4);
+    expect(line()?.hasAttribute('data-direct')).toBe(true);
+    expect(cell.getAttribute('aria-label')).toBe('B2: path 1, unfinished');
+    f.pointer('pointercancel', 4);
+    expect(line()?.hasAttribute('data-direct')).toBe(false);
+    expect(line()?.getAttribute('points')).toBe(saved);
+    expect(cell.getAttribute('aria-label')).toBe(label);
+    expect(f.actions).toHaveLength(1);
+  } finally {
+    f.view.unmount();
+  }
+});
+
+test('a reverse stroke keeps its tip aligned through a turn', () => {
+  const f = playerFixture();
+  const line = () =>
+    f.board.querySelector<SVGPolylineElement>('[data-path="pair-1"]');
+  try {
+    f.pointer('pointerdown', 2);
+    f.pointer('pointermove', 1);
+    const tip = () => f.board.querySelector('[data-loose-end="pair-1"]');
+    expect(tip()?.getAttribute('cx')).toBe('150');
+    expect(tip()?.getAttribute('cy')).toBe('50');
+    f.pointer('pointermove', 0);
+    expect(line()?.getAttribute('points')).toBe('250,50 50,50');
+    f.pointer('pointermove', 1);
+    f.pointer('pointermove', 4);
+    expect(tip()?.getAttribute('cx')).toBe('150');
+    expect(tip()?.getAttribute('cy')).toBe('150');
+    expect(line()?.getAttribute('points')).toBe('250,50 150,50 150,150');
+  } finally {
+    f.view.unmount();
+  }
+});
+
+test('live paths keep turns and save every cell along straight runs', () => {
+  const f = playerFixture();
+  const points = () =>
+    f.board.querySelector('[data-path="pair-1"]')?.getAttribute('points');
+  try {
+    f.pointer('pointerdown', 0);
+    for (const index of [1, 4, 7]) f.pointer('pointermove', index);
+    expect(points()).toBe('50,50 150,50 150,250');
+    f.pointer('pointermove', 4);
+    expect(points()).toBe('50,50 150,50 150,150');
+    f.pointer('pointermove', 7);
+    f.pointer('pointerup', 7);
+    expect(points()).toBe('50,50 150,50 150,150 150,250');
   } finally {
     f.view.unmount();
   }
 });
 
 // regression: numberlink-player-text-shifts-board
+test('backtracking restores the cell label of a path crossed during a stroke', () => {
+  const f = playerFixture();
+  const label = () =>
+    f.view.getByTestId('numberlink-board-cell-4').getAttribute('aria-label');
+  try {
+    f.pointer('pointerdown', 3);
+    f.pointer('pointermove', 4);
+    f.pointer('pointerup', 4);
+    expect(label()).toBe('B2: path 2, unfinished');
+    f.pointer('pointerdown', 0);
+    f.pointer('pointermove', 1);
+    f.pointer('pointermove', 4);
+    expect(label()).toBe('B2: path 1, unfinished');
+    f.pointer('pointermove', 1);
+    expect(label()).toBe('B2: path 2, unfinished');
+    f.pointer('pointercancel', 1);
+    expect(label()).toBe('B2: path 2, unfinished');
+  } finally {
+    f.view.unmount();
+  }
+});
+
 test('drawing, refusing and solving add no text around the board', () => {
   const f = playerFixture();
   const textOutsideCells = () =>

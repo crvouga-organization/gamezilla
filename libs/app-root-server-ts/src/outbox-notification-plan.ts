@@ -39,6 +39,7 @@ function filterPublishableTopics(
   const publishable = new Map<Topic, Record<string, QueryRow[]>>();
   for (const [topic, topicRows] of partitioned) {
     if (
+      fanoutRowsWithinCap(topicRows) &&
       filterPublishableImages(topicRows, args.topicMap, args.ctx) === topicRows
     )
       publishable.set(topic, topicRows);

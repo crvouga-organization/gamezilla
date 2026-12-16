@@ -7,7 +7,12 @@ import {
 import { SvgFinish } from '@pkgs/ui-root-client-ts/create-icon';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
-import { headingRotation, type TrailShape } from './geometry';
+import {
+  glideTip,
+  headingRotation,
+  headTransform,
+  type TrailShape,
+} from './geometry';
 import styles from './trail-arena.module.css';
 import type {
   TrailArenaProps,
@@ -76,6 +81,26 @@ export function TrailPath(props: {
       fill={`url(#${trailPatternId(props.arenaId, props.index)})`}
       d={d() === '' ? undefined : d()}
     />
+  );
+}
+
+export function TrailTip(props: {
+  arenaId: string;
+  rider: TrailRider;
+}): JSX.Element {
+  const tip = createMemo(() => glideTip(props.rider));
+  return (
+    <Show when={tip() !== undefined}>
+      <rect
+        class={styles['trail']}
+        data-rider={props.rider.index}
+        fill={`url(#${trailPatternId(props.arenaId, props.rider.index)})`}
+        x={tip()?.x}
+        y={tip()?.y}
+        width={tip()?.width}
+        height={tip()?.height}
+      />
+    </Show>
   );
 }
 
@@ -152,7 +177,7 @@ export function RiderHead(props: {
       data-mark={props.rider.mark}
       data-trail-count={props.trailCount}
       data-scale={props.scale ?? 1}
-      transform={`translate(${props.rider.x + 0.5} ${props.rider.y + 0.5}) scale(${props.scale ?? 1})`}
+      transform={headTransform(props.rider, props.scale ?? 1)}
     >
       <title>{props.rider.label}</title>
       <Show when={props.toggle}>

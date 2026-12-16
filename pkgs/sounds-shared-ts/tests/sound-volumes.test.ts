@@ -1,36 +1,40 @@
 import { describe, expect, test } from 'bun:test';
-import { soundManifest } from '@pkgs/sounds-shared-ts/manifest';
-import { isSoundId, Sounds } from '@pkgs/sounds-shared-ts/sound-id';
-import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';
-import { getManifestVolume } from '@pkgs/sounds-shared-ts/sound-volumes';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { isSoundId, sounds } from '../src/sounds.generated';
 
-describe('sound volumes', () => {
-  test('the volume table matches every manifest entry', () => {
-    for (const entry of soundManifest) {
-      expect({ id: entry.id, volume: getManifestVolume(entry.id) }).toEqual({
-        id: entry.id,
-        volume: entry.volume,
-      });
-    }
-  });
+describe('generated sound catalog', () => {
+  test('every generated family has valid gain, non-empty variants, and URLs matching sounds.lock.json', async () => {
+    const lockText = await readFile(
+      path.resolve(import.meta.dir, '../sounds.lock.json'),
+      'utf8'
+    );
+    const parsed: unknown = JSON.parse(lockText);
+    const lockSounds =
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      'sounds' in parsed &&
+      typeof parsed.sounds === 'object' &&
+      parsed.sounds !== null
+        ? parsed.sounds
+        : {};
+    expect<readonly string[]>([...sounds.ids].sort()).toEqual(
+      Object.keys(lockSounds).sort()
+    );
 
-  test('generated sound IDs and URLs match the checked-in metadata', () => {
-    expect(Object.values(Sounds).flatMap(Object.values).sort()).toEqual(
-      soundManifest.map((entry) => entry.id).sort()
-    );
-    expect(Object.keys(soundAssetUrls).sort()).toEqual(
-      soundManifest.map((entry) => entry.id).sort()
-    );
-    const urls: Readonly<Record<string, string>> = soundAssetUrls;
-    for (const entry of soundManifest) {
-      expect(isSoundId(entry.id)).toBe(true);
-      const url = urls[entry.id] ?? '';
-      expect(decodeURI(url)).toEndWith(`/assets/${entry.filename}`);
+    for (const id of sounds.ids) {
+      expect(isSoundId(id)).toBe(true);
+      const family = sounds.get(id);
+      expect(family.gain).toBeGreaterThan(0);
+      expect(family.gain).toBeLessThanOrEqual(2);
+      expect(family.variants.length).toBeGreaterThanOrEqual(1);
+      const slug = id.replace(/[^a-z0-9-]/g, '-');
+      for (const variant of family.variants) {
+        expect(decodeURI(variant.url)).toEndWith(
+          `/assets/${slug}/${String(variant.slot)}.mp3`
+        );
+      }
     }
     expect(isSoundId('not.a.sound')).toBe(false);
-  });
-
-  test('an unknown sound plays at full volume', () => {
-    expect(getManifestVolume('not.a.sound')).toBe(1);
   });
 });

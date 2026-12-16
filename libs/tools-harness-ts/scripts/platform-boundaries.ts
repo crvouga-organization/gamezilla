@@ -1,6 +1,10 @@
 import ts from 'typescript';
 import { DESIGN_SYSTEM_PACKAGES } from './design-vocabulary';
 import {
+  rawSoundAssetsOrConstructors,
+  soundPlaybackImports,
+} from './platform-sound-syntax';
+import {
   chainMatches,
   collect,
   declaredNames,
@@ -23,50 +27,6 @@ type Rule = {
   readonly adapters?: boolean;
   readonly find: (source: ts.SourceFile) => readonly ts.Node[];
 };
-
-const SOUND_PACKAGE = /^@pkgs\/sounds-(client|shared)-ts\//;
-const SOUND_PLAYBACK_MODULE =
-  /^@pkgs\/sounds-shared-ts\/(sound-id|sound-urls|sound-volumes|sound-engine|chess-sound-urls|web-audio-[a-z-]+|[a-z-]*audio-playback-port|play-from-start|safe-audio-play)$/;
-const SOUND_PLAYBACK_NAMES: ReadonlySet<string> = new Set([
-  'useSoundEngine',
-  'useOptionalSoundEngine',
-  'useSound',
-  'createAudioPlayer',
-  'createAudioPlayerStatus',
-  'createPlayFromStartHandles',
-  'useAudioPlaybackPort',
-  'warmAudioPlayers',
-  'SoundEngineProvider',
-  'AudioPlaybackProvider',
-  'useSoundsPreference',
-  'useOptionalSoundsPreference',
-  'SoundsPreferenceProvider',
-  'useOptionalAudioPlaybackPort',
-]);
-
-function importsSoundPlayback(declaration: ts.ImportDeclaration): boolean {
-  const from = ts.isStringLiteral(declaration.moduleSpecifier)
-    ? declaration.moduleSpecifier.text
-    : '';
-  const clause = declaration.importClause;
-  if (!SOUND_PACKAGE.test(from) || clause === undefined || clause.isTypeOnly)
-    return false;
-  if (SOUND_PLAYBACK_MODULE.test(from)) return true;
-  const named = clause.namedBindings;
-  if (named === undefined || !ts.isNamedImports(named)) return false;
-  return named.elements.some(
-    (element) =>
-      !element.isTypeOnly &&
-      SOUND_PLAYBACK_NAMES.has((element.propertyName ?? element.name).text)
-  );
-}
-
-function soundPlaybackImports(source: ts.SourceFile): readonly ts.Node[] {
-  return collect(
-    source,
-    (node) => ts.isImportDeclaration(node) && importsSoundPlayback(node)
-  );
-}
 
 const GESTURE_EVENT =
   /^(pointer(down|move|up|cancel)|touch(start|move|end|cancel)|mouse(down|move|up)|drag(start|end)|wheel|gesture(start|change|end))$/;
@@ -347,6 +307,15 @@ const RULES: readonly Rule[] = [
       'a cue: a design-system component or `useUiCue` for what a person did, the game `cues` declaration for what a board made happen, or `@pkgs/design-system-client-ts/sound-controls` for sound preferences; the theme in the composition root decides the sound',
     owners: SOUND_OWNERS,
     find: soundPlaybackImports,
+  },
+  {
+    id: 'raw-sound-asset-import',
+    message:
+      'imports a raw audio asset, sound catalog file, or constructs HTMLAudioElement directly',
+    instead:
+      'semantic cues mapped in pkgs/sounds-shared-ts/sounds.yaml and played through the design system sound engine',
+    owners: [...SOUND_OWNERS, 'pkgs/sounds-shared-ts'],
+    find: rawSoundAssetsOrConstructors,
   },
   {
     id: 'history-manipulation',

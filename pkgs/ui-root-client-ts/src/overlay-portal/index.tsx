@@ -60,7 +60,7 @@ export function OverlayPortalProvider(
         <div
           class={['box absolute inset-0', { boxNone: true }]}
           data-component="OverlayPortalHost"
-          style={{ 'z-index': OVERLAY_PORTAL_Z_INDEX }}
+          style={{ 'z-index': OVERLAY_PORTAL_Z_INDEX, contain: 'layout style' }}
           ref={setHost}
         />
       </div>
@@ -127,7 +127,7 @@ export type DismissibleBannerPortalProviderProps = {
  *
  * Prefer hosting the portal on {@link AppFrame} so wide-mode hosts sit outside
  * the max-width column (full-bleed sheet) while banner content still aligns to
- * the frame column (`max-w-ui-space`). Use {@link EdgeBanner} for custom chrome (e.g. perf
+ * the frame column (`max-w-ui-wide`). Use {@link EdgeBanner} for custom chrome (e.g. perf
  * HUD) and {@link DismissibleBanner} for the standard dismissible sheet. Mount
  * and dismiss are instant (no slide animation) for low-end Android.
  */

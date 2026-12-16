@@ -2,6 +2,10 @@ import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Icon } from '@pkgs/ui-root-client-ts/icon';
 import { ClockIcon, RefreshCwIcon } from '@pkgs/ui-root-client-ts/icons';
 import { ProfileScreenLayout } from '@pkgs/ui-root-client-ts/profile-screen-layout';
+import {
+  type ScreenRefreshHandler,
+  useScreenRefresh,
+} from '@pkgs/ui-root-client-ts/pull-to-refresh';
 import { useRelativeTimeLabel } from '@pkgs/ui-root-client-ts/relative-time';
 import type {
   ScreenBaseAction,
@@ -9,7 +13,7 @@ import type {
 } from '@pkgs/ui-root-client-ts/screen-base-types';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import { type Option, optionPolicy, profilePolicy } from './action-policy';
 import { messagePlan } from './content-policy';
 import { Action, Activate } from './semantic-action';
@@ -26,6 +30,8 @@ type ProfileProps = {
   identity: JSX.Element;
   children: JSX.Element;
   related?: JSX.Element;
+  /** Override pull-to-refresh, or pass `false` to opt out. */
+  onRefresh?: ScreenRefreshHandler | false | undefined;
 } & (
   | { subject: 'self'; actions: JSX.Element }
   | {
@@ -115,13 +121,21 @@ function profileTasks(props: ProfileProps, wide: () => boolean): JSX.Element {
 /** One identity and its tasks, including the navigation actions available when space is limited. */
 export function Profile(props: ProfileProps): JSX.Element {
   const mode = useLayoutMode();
+  const screenRefresh = useScreenRefresh();
   const wide = () => mode() === 'wide';
   const navigation = createMemo(() => profileNavigation(props, wide()));
+  const refresh = (): ScreenRefreshHandler | undefined => {
+    if (props.onRefresh === false) return undefined;
+    if (props.onRefresh !== undefined) return props.onRefresh;
+    if (props.subject === 'automation') return () => props.refresh.run();
+    return screenRefresh();
+  };
   return (
     <ProfileScreenLayout
       screenId={props.route}
       breadcrumbs={props.trail}
       actions={navigation()}
+      onRefresh={refresh()}
       avatar={props.portrait}
       identity={props.identity}
       identityActions={profileTasks(props, wide)}
@@ -374,45 +388,69 @@ type Attribute =
   | ({ kind: 'style' } & StyleChoice)
   | ({ kind: 'trait' } & Trait);
 
+function portraitOption(
+  attribute: Attribute,
+  id: string
+): ComboboxOption<string> {
+  const style = attribute.kind === 'style';
+  const label = style ? attribute.describe(id) : id.replace(/^variant/i, '');
+  return {
+    value: id,
+    label,
+    searchText: style ? label : id,
+    get preview() {
+      return (
+        <Portrait
+          subject="artwork"
+          purpose="variantChoice"
+          artwork={(pixels) => attribute.artwork(id, pixels)}
+        />
+      );
+    },
+    dataSet: style ? { testid: attribute.identify(id) } : undefined,
+  };
+}
+
+function randomPortraitOption(
+  random: string,
+  key: string
+): ComboboxOption<string> {
+  return {
+    value: key,
+    label: random,
+    searchText: random,
+    get preview() {
+      return <Portrait purpose="variantChoice" subject="random" />;
+    },
+  };
+}
+
 function portraitOptions(
   attribute: Attribute,
   random: string,
-  key: string
+  key: string,
+  opened: boolean
 ): ComboboxOption<string>[] {
-  const items = attribute.values.map((id): ComboboxOption<string> => {
-    const style = attribute.kind === 'style';
-    const label = style ? attribute.describe(id) : id.replace(/^variant/i, '');
-    return {
-      value: id,
-      label,
-      searchText: style ? label : id,
-      get preview() {
-        return (
-          <Portrait
-            subject="artwork"
-            purpose="variantChoice"
-            artwork={(pixels) => attribute.artwork(id, pixels)}
-          />
-        );
-      },
-      dataSet: style ? { testid: attribute.identify(id) } : undefined,
-    };
-  });
+  if (!opened) {
+    if (attribute.kind === 'trait' && attribute.selection === null) {
+      return [randomPortraitOption(random, key)];
+    }
+    const selected = attribute.selection;
+    if (selected !== null && attribute.values.includes(selected)) {
+      return [portraitOption(attribute, selected)];
+    }
+    return [];
+  }
+  const items = attribute.values.map((id) => portraitOption(attribute, id));
   if (attribute.kind === 'trait') {
-    items.unshift({
-      value: key,
-      label: random,
-      searchText: random,
-      get preview() {
-        return <Portrait purpose="variantChoice" subject="random" />;
-      },
-    });
+    items.unshift(randomPortraitOption(random, key));
   }
   return items;
 }
 
 export function PortraitAttribute(props: Attribute): JSX.Element {
   const { t } = useLingui();
+  const [everOpened, setEverOpened] = createSignal(false);
   const style = () => props.kind === 'style';
   const random = createMemo(() =>
     props.values.reduce(
@@ -420,7 +458,9 @@ export function PortraitAttribute(props: Attribute): JSX.Element {
       '_'
     )
   );
-  const options = createMemo(() => portraitOptions(props, t`Random`, random()));
+  const options = createMemo(() =>
+    portraitOptions(props, t`Random`, random(), everOpened())
+  );
   const name = () => (props.kind === 'trait' ? props.name : t`Style`);
   function pick(value: string) {
     if (props.kind === 'trait' && value === random()) props.choose(null);
@@ -433,6 +473,9 @@ export function PortraitAttribute(props: Attribute): JSX.Element {
       options={options()}
       value={props.selection ?? random()}
       onValueChange={pick}
+      onOpenChange={(open) => {
+        if (open) setEverOpened(true);
+      }}
       placeholder={style() ? t`Select style…` : t`Select…`}
       searchPlaceholder={style() ? t`Search styles…` : t`Search…`}
       emptyMessage={style() ? t`No matching styles` : t`No matching options`}

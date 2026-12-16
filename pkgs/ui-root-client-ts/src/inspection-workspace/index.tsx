@@ -1,8 +1,8 @@
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
-import { SegmentedControl } from '../segmented-control/index';
+import { Show } from 'solid-js';
+import { Tabs } from '../tabs/index';
 import { useLayoutMode } from '../use-layout-mode';
 
 export type InspectionTool = {
@@ -31,47 +31,53 @@ function InspectionSidebar(props: InspectionSidebarProps) {
     props.tools.find((tool) => tool.key === props.selected) ?? props.tools[0];
   const primaryVisible = () =>
     props.wide || !props.tools.some((tool) => tool.key === props.selected);
-  const activeSegment = () => {
+  const activeTab = () => {
     if (props.wide) return selectedTool()?.key ?? '';
     return primaryVisible() ? 'primary' : props.selected;
   };
-  const segments = () => [
-    ...(!props.wide ? [{ key: 'primary', label: props.primaryLabel }] : []),
-    ...props.tools.map((tool) => ({ key: tool.key, label: tool.label })),
+  const tabs = () => [
+    ...(!props.wide ? [{ value: 'primary', label: props.primaryLabel }] : []),
+    ...props.tools.map((tool) => ({ value: tool.key, label: tool.label })),
   ];
   return (
     <div
       class={[
-        'box min-h-0 min-w-0 gap-3',
+        'box min-h-0 min-w-0',
         { 'w-80 shrink-0': props.wide, 'flex-1': !props.wide },
       ]}
     >
-      <SegmentedControl
+      <Tabs
         aria-label={props.toolsLabel}
-        segments={segments()}
-        selected={activeSegment()}
-        onSelect={props.onSelect}
-      />
-      <For each={props.tools}>
-        {(tool) => (
+        items={tabs()}
+        value={activeTab()}
+        onValueChange={props.onSelect}
+        fill
+      >
+        {(key) => (
           <Show
-            when={
-              selectedTool()?.key === tool.key &&
-              (props.wide || !primaryVisible())
+            when={props.tools.find((each) => each.key === key)}
+            fallback={
+              <InspectionPane
+                label={props.primaryLabel}
+                content={props.primary}
+              />
             }
           >
-            <InspectionPane label={tool.label} content={tool.content} scroll />
+            {(tool) => (
+              <InspectionPane
+                label={tool().label}
+                content={tool().content}
+                scroll
+              />
+            )}
           </Show>
         )}
-      </For>
-      <Show when={!props.wide && primaryVisible()}>
-        <InspectionPane label={props.primaryLabel} content={props.primary} />
-      </Show>
+      </Tabs>
     </div>
   );
 }
 
-/** A primary surface with inspection tools; compact screens select one pane at a time. */
+/** A primary surface with inspection tools; compact screens select one pane at a time from the one tab row. */
 export function InspectionWorkspace(props: InspectionWorkspaceProps) {
   const mode = useLayoutMode();
   const wide = () => mode() === 'wide';

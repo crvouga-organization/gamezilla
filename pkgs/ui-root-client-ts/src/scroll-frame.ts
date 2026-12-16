@@ -12,6 +12,7 @@ import {
 } from './layout-classes';
 import type { FlexItemProps } from './layout-props';
 import { createFrameResizeObserver } from './observe-element-resize';
+import type { ScreenRefreshHandler } from './pull-to-refresh/index';
 
 export type ScrollMaxHeight = 'sm' | 'md' | 'lg';
 
@@ -48,6 +49,8 @@ export type ScrollFrameProps = FlexItemProps & {
   tabIndex?: number | undefined;
   onScroll?: JSX.EventHandler<HTMLDivElement, Event> | undefined;
   onKeyDown?: JSX.EventHandler<HTMLDivElement, KeyboardEvent> | undefined;
+  /** Pull-to-refresh handler for vertical scrollers. Omit to disable. */
+  onRefresh?: ScreenRefreshHandler | undefined;
   /** DOM `data-*` identifiers (`data-component`, `data-testid`, …). */
   dataSet?: ComponentDataSet | undefined;
   /** Scroller element ref (call `scrollTo` / read `scrollTop`). */

@@ -26,7 +26,7 @@ export class Notifications {
     );
   }
 
-  async deactivate(input: DeactivateNotificationInput): Promise<void> {
-    await deactivateNotification(this.ctx.tx, input, this.ctx.clock.now);
+  async deactivate(input: DeactivateNotificationInput): Promise<boolean> {
+    return deactivateNotification(this.ctx.tx, input, this.ctx.clock.now);
   }
 }

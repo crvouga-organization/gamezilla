@@ -42,12 +42,20 @@ async function phaseEveryoneSees(s: ProductHarness): Promise<string | null> {
   return phases.size === 1 ? ([...phases][0] ?? null) : null;
 }
 
-async function everyoneSeesAlicesGame(s: ProductHarness): Promise<boolean> {
+async function seeAlicesGame(
+  s: ProductHarness,
+  people: readonly string[]
+): Promise<boolean> {
   const alice = JSON.stringify(await gameSeenBy(s, 'alice'));
-  for (const person of EVERYONE.slice(1))
+  for (const person of people)
     if (JSON.stringify(await gameSeenBy(s, person)) !== alice) return false;
   return true;
 }
+
+const everyoneSeesAlicesGame = (s: ProductHarness) =>
+  seeAlicesGame(s, EVERYONE.slice(1));
+const ridersSeeAlicesGame = (s: ProductHarness) =>
+  seeAlicesGame(s, PEOPLE.slice(1));
 
 async function nextHeadings(
   s: ProductHarness
@@ -115,7 +123,13 @@ async function steerEachRiderOnOwnDevice(
     pred: (board) =>
       board.riders.every((each) => each.heading === turns.get(each.name)),
   });
-  await s.until(everyoneSeesAlicesGame, {
+  await s.until((world) => lightCyclesBoardShown(world, WATCHER), {
+    maxMs: 1000,
+    stepMs: 10,
+    pred: (board) =>
+      board.riders.every((each) => each.heading === turns.get(each.name)),
+  });
+  await s.until(ridersSeeAlicesGame, {
     maxMs: 1000,
     stepMs: 5,
     pred: (same) => same,

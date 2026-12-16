@@ -7,6 +7,7 @@ import {
   isAutoplayBlockedError,
   isReleasedSharedObjectError,
 } from '@pkgs/sounds-shared-ts/safe-audio-play';
+import { SONIC_SPEECH } from '@pkgs/sounds-shared-ts/sonic-identity';
 
 export type TtsPlayerSnapshot = {
   readonly isPlaying: boolean;
@@ -19,9 +20,15 @@ export type TtsPlayerController = {
   readonly subscribe: (listener: () => void) => () => void;
   readonly play: (url: string) => Promise<void>;
   readonly settledStart: () => Promise<void>;
+  readonly syncVolume: () => void;
   readonly stop: () => void;
   readonly dispose: () => void;
 };
+
+function clampVolume(value: number): number {
+  if (!Number.isFinite(value)) return SONIC_SPEECH.playbackGain;
+  return Math.min(1, Math.max(0, value));
+}
 
 function isIgnorablePlayError(error: unknown): boolean {
   return isAutoplayBlockedError(error) || isReleasedSharedObjectError(error);
@@ -49,7 +56,10 @@ class TtsPlayerControllerImpl implements TtsPlayerController {
     durationMs: null,
   };
 
-  constructor(private readonly audio: AudioPlaybackPort) {}
+  constructor(
+    private readonly audio: AudioPlaybackPort,
+    private readonly volume: () => number = () => SONIC_SPEECH.playbackGain
+  ) {}
 
   readonly getSnapshot = (): TtsPlayerSnapshot => this.snapshot;
 
@@ -62,13 +72,28 @@ class TtsPlayerControllerImpl implements TtsPlayerController {
 
   readonly settledStart = (): Promise<void> => this.start;
 
+  readonly syncVolume = (): void => {
+    const level = clampVolume(this.volume());
+    if (level <= 0) {
+      this.stop();
+      return;
+    }
+    if (this.player !== null) this.player.volume = level;
+  };
+
   readonly play = async (url: string): Promise<void> => {
     const version = ++this.requestVersion;
     this.release();
+    const level = clampVolume(this.volume());
+    if (level <= 0) {
+      this.stop();
+      return;
+    }
     this.start = new Promise<void>((resolve) => {
       this.settleStart = resolve;
     });
     const target = this.ensurePlayer();
+    target.volume = level;
     this.requestedUrl = url;
     if (this.currentUrl === url) {
       await target.seekTo(0);
@@ -134,6 +159,7 @@ class TtsPlayerControllerImpl implements TtsPlayerController {
   private ensurePlayer(): AudioPlayerHandle {
     if (this.player !== null) return this.player;
     const player = this.audio.createPlayer(undefined, 'speech');
+    player.volume = clampVolume(this.volume());
     this.player = player;
     this.unsubscribeStatus = this.audio.subscribeStatus(player, (status) =>
       this.onStatus(status)
@@ -170,6 +196,12 @@ class TtsPlayerControllerImpl implements TtsPlayerController {
   }
 
   private issuePlay(target: AudioPlayerHandle): void {
+    const level = clampVolume(this.volume());
+    if (level <= 0) {
+      this.release();
+      return;
+    }
+    target.volume = level;
     this.playingLeadIn = true;
     this.notify();
     const clearLeadIn = (): void => {
@@ -199,6 +231,7 @@ class TtsPlayerControllerImpl implements TtsPlayerController {
 
 export function createTtsPlayerController(args: {
   readonly audio: AudioPlaybackPort;
+  readonly volume?: (() => number) | undefined;
 }): TtsPlayerController {
-  return new TtsPlayerControllerImpl(args.audio);
+  return new TtsPlayerControllerImpl(args.audio, args.volume);
 }

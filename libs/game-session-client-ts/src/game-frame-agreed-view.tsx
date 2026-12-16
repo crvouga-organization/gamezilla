@@ -1,22 +1,14 @@
 import { GameInformation } from '@pkgs/game-ui-client-ts/game-activity';
 import { GameCommand, GameRule } from '@pkgs/game-ui-client-ts/game-command';
-import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
-import {
-  MatchSettings,
-  SetupDecision,
-} from '@pkgs/game-ui-client-ts/game-subject';
+import { MatchSettings } from '@pkgs/game-ui-client-ts/game-subject';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import {
-  Narrative,
-  Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
-import { createSignal, Match, Show, Switch, untrack } from 'solid-js';
+import { createSignal, Show, untrack } from 'solid-js';
 import {
   createFrameChoices,
   FrameChoiceRow,
@@ -232,129 +224,36 @@ export function FrameAgreedSections(props: {
   );
 }
 
-function PrivateSetupStatus(props: {
-  readonly complete: boolean;
+export function FramePlacement(props: {
+  session: Pick<FramePlaceProps, 'setup' | 'setupBoard' | 'onRandomSetup'>;
 }): JSX.Element {
   return (
-    <Narrative
-      purpose="instruction"
-      update="event"
-      dataSet={{ testid: 'game-session-setup-status' }}
-    >
-      <Show
-        when={props.complete}
-        fallback={<Trans>Your private setup is incomplete.</Trans>}
-      >
-        <Trans>Your private setup is complete.</Trans>
-      </Show>
-    </Narrative>
-  );
-}
-
-function PrivateSetupHint(props: {
-  readonly complete: boolean;
-  readonly ready: boolean;
-}): JSX.Element {
-  return (
-    <Phrase purpose="citation" testId="game-session-setup-hint">
-      <Switch
-        fallback={<Trans>Place every piece, or take a random setup.</Trans>}
-      >
-        <Match when={props.ready}>
-          <Trans>It is locked while you are ready.</Trans>
-        </Match>
-        <Match when={props.complete}>
-          <Trans>You can still move pieces until you are ready.</Trans>
-        </Match>
-      </Switch>
-    </Phrase>
-  );
-}
-
-function PrivateSetupReady(
-  props: Pick<Props, 'onChoose' | 'onReady'> & {
-    readonly onClose: () => void;
-    readonly ready: boolean;
-  }
-): JSX.Element {
-  return (
-    <GameCommand
-      intent="readiness"
-      ready={props.ready}
-      label={
-        <Show when={props.ready} fallback={<Trans>I'm ready</Trans>}>
-          <Trans>I'm not ready</Trans>
-        </Show>
-      }
-      dataSet={{ testid: 'game-session-ready' }}
-      run={async () => {
-        if (props.ready) {
-          await props.onChoose({ operation: 'unready' });
-          return;
-        }
-        await props.onReady();
-        props.onClose();
-      }}
-    />
-  );
-}
-
-type PrivateSetup = {
-  readonly session: Pick<
-    Props,
-    'setup' | 'setupBoard' | 'onChoose' | 'onReady' | 'onRandomSetup'
-  >;
-
-  readonly own: { readonly complete: boolean; readonly locked: boolean };
-  readonly open: boolean;
-  readonly onClose: () => void;
-};
-/**
- * The person's own private setup, in a sheet over Setup: what getting
- * ready still needs, the game's own setup board, and under it whether it
- * is complete, getting ready with it and a random setup. Readiness that
- * cannot be given yet (an incomplete setup) is not offered. It locks while
- * they are ready or offline. Closing it returns to Setup.
- */
-export function FramePrivateSetupSheet(props: PrivateSetup): JSX.Element {
-  const ready = (): boolean =>
-    props.session.setup?.start.readiness?.ready === true;
-  const offered = (): boolean =>
-    ready() || props.session.setup?.start.readiness?.blocked === false;
-  return (
-    <Surface
-      purpose="setup"
-      visible={props.open}
-      onClose={props.onClose}
-      title={<Trans>Your private setup</Trans>}
-      dataSet={{ testid: 'game-session-private-setup' }}
-    >
-      <Section purpose="workflow">
-        <Narrative purpose="metadata">
-          <Trans>Only you see it.</Trans>{' '}
-          <PrivateSetupHint complete={props.own.complete} ready={ready()} />
-        </Narrative>
-        {props.session.setupBoard}
-        <PreparationStep
-          task="placement"
-          progress={<PrivateSetupStatus complete={props.own.complete} />}
-        >
-          <Show when={offered()}>
-            <PrivateSetupReady
-              onChoose={props.session.onChoose}
-              onReady={props.session.onReady}
-              onClose={props.onClose}
-              ready={ready()}
+    <Show when={props.session.setup?.privateSetup}>
+      {(own) => (
+        <Section purpose="workflow" testId="game-session-private-setup">
+          <Narrative
+            purpose="metadata"
+            testId="game-session-setup-status"
+            update="event"
+          >
+            <Show
+              when={own().complete}
+              fallback={<Trans>Your private setup is incomplete.</Trans>}
+            >
+              <Trans>Your private setup is complete.</Trans>
+            </Show>
+          </Narrative>
+          {props.session.setupBoard}
+          <Show when={!own().locked}>
+            <GameCommand
+              intent="randomize"
+              label={<Trans>Random setup</Trans>}
+              run={props.session.onRandomSetup}
+              dataSet={{ testid: 'game-session-setup-random' }}
             />
           </Show>
-          <SetupDecision
-            task="arrange"
-            locked={props.own.locked}
-            randomize={() => props.session.onRandomSetup()}
-            done={() => props.onClose()}
-          />
-        </PreparationStep>
-      </Section>
-    </Surface>
+        </Section>
+      )}
+    </Show>
   );
 }

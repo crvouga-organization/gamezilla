@@ -114,7 +114,7 @@ export function instructionPlan(
 ) {
   return {
     lines: subject === 'lesson' ? 4 : 3,
-    reserve: mode === 'compact' || subject === 'puzzle',
+    reserve: subject === 'puzzle' || mode === 'compact',
   };
 }
 

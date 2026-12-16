@@ -1,6 +1,6 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { JSX } from '@solidjs/web';
-import { createMemo } from 'solid-js';
+import { createMemo, createProjection, createSignal } from 'solid-js';
 import {
   PathGridBoard,
   type PathGridLine,
@@ -9,7 +9,9 @@ import {
   type PathGridTraceCancellation,
 } from './path-grid-board';
 import type { PathTerrain } from './path-grid-board/geometry';
+import type { LiveStroke } from './path-grid-board/live-stroke';
 
+export type { LiveStroke };
 export type PathInterruption = PathGridTraceCancellation;
 
 type Cell = { readonly x: number; readonly y: number };
@@ -40,6 +42,8 @@ type Trace = {
   interrupt: (reason: PathInterruption) => void;
 };
 type Solution = Trace & {
+  liveStroke?: LiveStroke | undefined;
+  labelState?: Connections | undefined;
   task: 'solve';
   state: Connections;
   joined: readonly string[];
@@ -62,12 +66,14 @@ type Drawing = {
   readonly severed: readonly Path[] | undefined;
 };
 const empty: Connections = { paths: [] };
-function pathsOf(props: Puzzle): Drawing {
+function pathsOf(props: Puzzle, labels = false): Drawing {
   return {
     get definition() {
       return props.definition;
     },
     get state() {
+      if (labels && props.task === 'solve' && props.labelState)
+        return props.labelState;
       return props.task === 'edit' ? empty : props.state;
     },
     get drawingPair() {
@@ -143,29 +149,88 @@ function sameMembers(a: ReadonlySet<string>, b: ReadonlySet<string>) {
   return a.size === b.size && [...a].every((id) => b.has(id));
 }
 
-type CellOwner = {
-  readonly pair: PathNetwork['pairs'][number];
-  readonly endpoint: boolean;
-};
+type Pair = PathNetwork['pairs'][number];
+
+function createOwnerRows(props: Drawing) {
+  const pairs = createMemo(
+    () => new Map(props.definition.pairs.map((pair) => [pair.id, pair]))
+  );
+  const prefix = createMemo(() => props.state.paths.slice(0, -1), {
+    equals: (a, b) =>
+      a.length === b.length && a.every((path, index) => path === b[index]),
+  });
+  const base = createMemo(() => {
+    const { width, height } = props.definition;
+    const result = Array.from({ length: height }, () =>
+      new Array<Pair | undefined>(width).fill(undefined)
+    );
+    for (const path of prefix()) {
+      const pair = pairs().get(path.pairId);
+      if (pair === undefined) continue;
+      for (const cell of path.cells) {
+        const row = result[cell.y];
+        if (row) row[cell.x] = pair;
+      }
+    }
+    return result;
+  });
+  return createMemo(() => {
+    const rows = base();
+    const last = props.state.paths.at(-1);
+    if (!last) return rows;
+    const pair = pairs().get(last.pairId);
+    if (!pair) return rows;
+    const result = rows.slice();
+    for (const { x, y } of last.cells) {
+      const row = result[y];
+      if (!row) continue;
+      const writable = row === rows[y] ? row.slice() : row;
+      writable[x] = pair;
+      result[y] = writable;
+    }
+    return result;
+  });
+}
+
+function createOwnerLabels(props: Drawing) {
+  const rows = createOwnerRows(props);
+  return createMemo(() => {
+    const { width, height } = props.definition;
+    const previous = new Array<readonly (Pair | undefined)[]>(height);
+    const owners = createProjection<Record<number, string | undefined>>(
+      (draft) => {
+        rows().forEach((row, y) => {
+          const before = previous[y];
+          if (row === before) return;
+          for (const [x, pair] of row.entries()) {
+            if (pair !== before?.[x]) draft[y * width + x] = pair?.id;
+          }
+          previous[y] = row;
+        });
+      },
+      {}
+    );
+    const pairs = new Map(
+      props.definition.pairs.map((pair) => [pair.id, pair])
+    );
+    return (index: number) => {
+      const id = owners[index];
+      return id === undefined ? undefined : pairs.get(id);
+    };
+  });
+}
 
 function createCellLabels(
   props: Drawing,
   connected: () => ReadonlySet<string>
 ) {
   const { t } = useLingui();
-  const owners = createMemo(() => {
-    const width = props.definition.width;
-    const byId = new Map(props.definition.pairs.map((pair) => [pair.id, pair]));
-    const result = new Map<number, CellOwner>();
-    for (const path of props.state.paths) {
-      const pair = byId.get(path.pairId);
-      if (pair === undefined) continue;
-      for (const cell of path.cells)
-        result.set(cell.y * width + cell.x, { pair, endpoint: false });
-    }
+  const owners = createOwnerLabels(props);
+  const endpoints = createMemo(() => {
+    const result = new Map<number, Pair>();
     for (const pair of props.definition.pairs)
       for (const end of pair.endpoints)
-        result.set(end.y * width + end.x, { pair, endpoint: true });
+        result.set(end.y * props.definition.width + end.x, pair);
     return result;
   });
   const labels = createMemo(() =>
@@ -173,19 +238,17 @@ function createCellLabels(
       { length: props.definition.width * props.definition.height },
       (_, index) => {
         const coordinate = `${String.fromCharCode(65 + (index % props.definition.width))}${Math.floor(index / props.definition.width) + 1}`;
-        const owner = createMemo(() => owners().get(index), {
-          equals: (a, b) => a?.pair === b?.pair && a?.endpoint === b?.endpoint,
-        });
+        const endpoint = endpoints().get(index);
+        const owner = createMemo(() => endpoint ?? owners()(index));
         const joined = createMemo(() => {
-          const item = owner();
-          return item !== undefined && connected().has(item.pair.id);
+          const pair = owner();
+          return pair !== undefined && connected().has(pair.id);
         });
         return createMemo(() => {
-          const item = owner();
-          if (!item) return t`${coordinate}: empty`;
-          const pair = item.pair;
+          const pair = owner();
+          if (!pair) return t`${coordinate}: empty`;
           const status = joined() ? t`connected` : t`unfinished`;
-          return item.endpoint
+          return endpoint
             ? t`${coordinate}: endpoint ${pair.label}, ${status}`
             : t`${coordinate}: path ${pair.label}, ${status}`;
         });
@@ -252,6 +315,48 @@ function createLines(props: Drawing, connected: () => ReadonlySet<string>) {
   return createMemo(() => [...ghostLines(), ...props.state.paths.map(cache())]);
 }
 
+function createBoardLines(
+  props: Drawing,
+  connected: () => ReadonlySet<string>
+) {
+  const lines = createLines(props, connected);
+  const [native, setNative] = createSignal(false);
+  const reserve = createMemo(() => {
+    const board = props.definition;
+    if (
+      !native() ||
+      board.hex ||
+      board.bridges?.length ||
+      board.portals?.length
+    )
+      return [];
+    return board.pairs.map((pair, index) => {
+      const [first] = pair.endpoints;
+      return {
+        id: pair.id,
+        tone: pair.color,
+        stitch: index % 6,
+        cells: [first.y * board.width + first.x],
+        reserved:
+          pair.label.length <= 2
+            ? pair.endpoints.map(({ x, y }) => y * board.width + x)
+            : [],
+        connected: false,
+      };
+    });
+  });
+  const prepared = createMemo(() => {
+    const drawn = lines();
+    const slots = reserve();
+    if (!slots.length) return drawn;
+    const present = new Set(
+      drawn.filter((line) => !line.ghost).map((line) => line.id)
+    );
+    return [...drawn, ...slots.filter((slot) => !present.has(slot.id))];
+  });
+  return { prepared, setNative };
+}
+
 /** Present the path constraints and accept route changes during a solve attempt. */
 export function PathPuzzle(input: Puzzle): JSX.Element {
   const props = pathsOf(input);
@@ -277,13 +382,14 @@ export function PathPuzzle(input: Puzzle): JSX.Element {
       }))
     )
   );
-  const lines = createLines(props, connected);
+  const layers = createBoardLines(props, connected);
   const layout = createLayout(
     () => props.definition,
-    createCellLabels(props, connected)
+    createCellLabels(pathsOf(input, true), connected)
   );
   return (
     <PathGridBoard
+      liveStroke={attempt()?.liveStroke}
       editing={input.task === 'edit'}
       columns={props.definition.width}
       rows={props.definition.height}
@@ -295,7 +401,8 @@ export function PathPuzzle(input: Puzzle): JSX.Element {
       }
       testId="numberlink-board"
       endpoints={endpoints()}
-      lines={lines()}
+      lines={layers.prepared()}
+      onNativeBoard={attempt() ? layers.setNative : undefined}
       cellLabel={layout.cellLabel}
       terrain={layout.terrain()}
       traceFocus={attempt()?.tip}

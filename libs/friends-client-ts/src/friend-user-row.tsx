@@ -6,9 +6,8 @@ import {
 } from '@libs/moderation-shared-ts/display';
 import type { AppModeration } from '@libs/moderation-shared-ts/policy';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { MatchedParticipant } from '@pkgs/ui-semantic-client-ts/semantic-profile';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
@@ -45,30 +44,15 @@ function profileLabel(
   return label.length > 0 ? label : profile.userId.slice(0, 8);
 }
 
-function FriendUserRowIdentity(props: {
-  readonly profile: FriendProfile;
-  readonly highlight?: string | undefined;
-  readonly subtitle?: JSX.Element;
-}): JSX.Element {
-  const moderation = useModeration();
-  const label = createMemo(() => profileLabel(moderation(), props.profile));
-  return (
-    <>
-      <FriendProfileAvatar
-        profile={props.profile}
-        name={label()}
-        purpose="directory"
-      />
-      <Section purpose="details">
-        <MatchedParticipant label={label()} query={props.highlight} />
-        <Show when={props.subtitle !== undefined}>{props.subtitle}</Show>
-      </Section>
-    </>
-  );
-}
-
+/**
+ * A person in a list: the one settings-row recipe every list row uses, with
+ * the 40px directory avatar, the name as the row title (the typed part
+ * emphasised in search), a status under it and the row's own control at its
+ * end. Pressing the row opens the person.
+ */
 export function FriendUserRow(props: FriendUserRowProps): JSX.Element {
   const moderation = useModeration();
+  const label = createMemo(() => profileLabel(moderation(), props.profile));
   const shownName = createMemo(() =>
     usernameText(moderation(), props.profile.username, props.profile.userId)
   );
@@ -77,42 +61,44 @@ export function FriendUserRow(props: FriendUserRowProps): JSX.Element {
       ? Handles.friendsListRow(shownName())
       : props.pressTestID
   );
-
-  const trailing = () => (
-    <Show when={props.trailing !== undefined}>
-      <Section purpose="unit">{props.trailing}</Section>
-    </Show>
+  const identity = () => (
+    <FriendProfileAvatar
+      profile={props.profile}
+      name={label()}
+      purpose="directory"
+    />
   );
-
+  const title = () => (
+    <MatchedParticipant label={label()} query={props.highlight} />
+  );
+  const tracking = () => {
+    const testid = rowTestID();
+    return testid === undefined ? undefined : { testid };
+  };
   return (
     <Show
       when={props.onPress}
       fallback={
-        <Section purpose="member" testId={rowTestID()}>
-          <FriendUserRowIdentity
-            profile={props.profile}
-            highlight={props.highlight}
-            subtitle={props.subtitle}
-          />
-          {trailing()}
-        </Section>
+        <Entry
+          behavior="read"
+          title={title()}
+          description={props.subtitle}
+          identity={identity()}
+          secondaryAction={props.trailing}
+          dataSet={tracking()}
+        />
       }
     >
       {(onPress) => (
-        <Section purpose="member">
-          <Activate
-            intent="visit-person"
-            run={() => onPress()()}
-            testId={rowTestID()}
-          >
-            <FriendUserRowIdentity
-              profile={props.profile}
-              highlight={props.highlight}
-              subtitle={props.subtitle}
-            />
-          </Activate>
-          {trailing()}
-        </Section>
+        <Entry
+          behavior="open"
+          run={() => onPress()()}
+          title={title()}
+          description={props.subtitle}
+          identity={identity()}
+          secondaryAction={props.trailing}
+          pressDataSet={tracking()}
+        />
       )}
     </Show>
   );

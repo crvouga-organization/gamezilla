@@ -7,7 +7,6 @@ import {
 } from '@pkgs/ui-root-client-ts/icons';
 import { List, ListItem } from '@pkgs/ui-root-client-ts/list';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { StatPill } from '@pkgs/ui-root-client-ts/stat-pill';
 import { P } from '@pkgs/ui-root-client-ts/text';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
@@ -70,7 +69,7 @@ function Spaces(): JSX.Element {
         <ListItem
           title="Grand final"
           leading={<BellIcon size="lg" />}
-          trailing={<StatPill value={12_400} label="watching" />}
+          trailing={<Badge label="12.4K watching" intent="neutral" size="sm" />}
         />
         <ListItem
           title="Unread"

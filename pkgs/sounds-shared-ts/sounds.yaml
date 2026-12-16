@@ -1,0 +1,337 @@
+sounds:
+  tabletop.oak.move:
+    preset: contact
+    description: warm oak wooden piece move on tabletop board
+    variants: 5
+  tabletop.oak.capture:
+    preset: feedback
+    description: heavy oak wooden piece capture impact on board
+    variants: 5
+  tabletop.oak.place:
+    preset: contact
+    description: medium oak wooden piece set down on board
+    variants: 5
+  tabletop.oak.wall:
+    preset: contact
+    description: wooden plank fence wall placement or crate push
+    variants: 5
+  tabletop.resin.tile:
+    preset: contact
+    description: crisp molded resin tile lay on board
+    variants: 4
+  tabletop.resin.clack:
+    preset: contact
+    description: molded resin chips collide crisp clack
+    variants: 4
+  tabletop.card.place:
+    preset: contact
+    description: playing card snap onto felt tabletop
+    variants: 4
+  tabletop.card.slide:
+    preset: contact
+    description: playing card slide deal across felt
+    variants: 5
+  tabletop.card.gather:
+    preset: contact
+    description: playing cards gathered into won trick on felt
+    variants: 4
+  tabletop.dice.drop:
+    preset: contact
+    description: tabletop piece drop tumble down column
+    variants: 4
+  tabletop.cloth.soft:
+    preset: contact
+    description: soft cloth brush gentle rotate or cut
+    variants: 4
+    gainDb: -2
+  tabletop.glass.tap:
+    preset: contact
+    description: light glass bead tap for path or paddle contact
+    variants: 5
+    gainDb: -4
+  tabletop.glass.chime:
+    preset: contact
+    description: medium glass resonance for connected pair or combo
+    variants: 4
+    gainDb: 1
+  tabletop.metal.shot:
+    preset: contact
+    description: metallic knock for naval battery shot or wall impact
+    variants: 5
+  tabletop.metal.hit:
+    preset: feedback
+    description: heavy metallic hull hit impact
+    variants: 5
+  tabletop.explosion.sunk:
+    preset: message
+    description: deep muffled naval vessel sinking crunch
+    variants: 4
+    gainDb: -2
+  ui.switch.soft:
+    preset: control
+    description: quiet mechanical switch tap for physical interface control
+    variants: 5
+    gainDb: -3
+  ui.switch.primary:
+    preset: control
+    description: crisp mechanical switch select for primary control
+    variants: 4
+    gainDb: -2
+  ui.switch.toggle:
+    preset: control
+    description: tactile physical switch toggle click
+    variants: 4
+    gainDb: -2
+  ui.switch.detent:
+    preset: control
+    description: subtle mechanical detent tick for slider or stepper
+    variants: 3
+    gainDb: -4
+  ui.switch.drop:
+    preset: control
+    description: low tactile drop click for commit or destructive control
+    variants: 4
+    gainDb: -2
+  ui.switch.confirm:
+    preset: feedback
+    description: gentle two-tone confirmation click
+    variants: 4
+    gainDb: -3
+  ui.switch.error:
+    preset: feedback
+    description: soft muted wooden two-note descending nudge for a refused or mistaken action
+    variants: 3
+    gainDb: -7
+  motif.victory:
+    preset: reward
+    description: warm D major tabletop victory cadence
+    variants: 1
+  motif.checkmate:
+    preset: feedback
+    description: decisive wooden checkmate harmonic resolution
+    variants: 1
+  motif.pack.complete:
+    preset: reward
+    description: uplifting ascending D major puzzle pack celebration
+    variants: 1
+  motif.puzzle.solved:
+    preset: reward
+    description: crisp resolving chord when a puzzle completes
+    variants: 1
+    gainDb: -1.5
+  motif.success.step:
+    preset: feedback
+    description: soft rising D pentatonic bell dyad ladder, one step higher for each success in a row
+    variants: 8
+    gainDb: -2
+  motif.puzzle.correct:
+    preset: feedback
+    description: short ascending fifth chime for correct puzzle step
+    variants: 1
+  motif.match.found:
+    preset: message
+    description: warm tabletop bell announcing match found or start
+    variants: 1
+  motif.your.turn:
+    preset: contact
+    description: gentle single warm wood pulse signaling your turn
+    variants: 1
+  motif.check:
+    preset: feedback
+    description: clear resonant fifth tension chime for check or danger
+    variants: 1
+  motif.timer.warn:
+    preset: message
+    description: calm double wooden clock pulse for low time warning
+    variants: 1
+  motif.defeat:
+    preset: message
+    description: gentle non-punitive descending cadence for loss
+    variants: 1
+  motif.resign:
+    preset: message
+    description: calm descending wooden cadence for resignation
+    variants: 1
+  motif.draw:
+    preset: message
+    description: balanced two-note bell cadence for agreed draw
+    variants: 1
+  motif.stalemate:
+    preset: message
+    description: quiet suspended wood and bell cadence for stalemate
+    variants: 1
+  motif.promote:
+    preset: feedback
+    description: ascending harmonic shimmer for pawn promotion
+    variants: 1
+  motif.game.end:
+    preset: message
+    description: warm tabletop bell closing a completed board game
+    variants: 1
+  motif.sonar.ping:
+    preset: contact
+    description: subtle naval sonar ping coordinate lock
+    variants: 1
+  motif.water.miss:
+    preset: contact
+    description: soft ocean water splash for missed naval shot
+    variants: 3
+  motif.notification:
+    preset: message
+    description: gentle ascending chime for incoming notification
+    variants: 1
+  motif.presence.in:
+    preset: message
+    description: soft plucked two-note chime for player joining space
+    variants: 1
+  motif.presence.out:
+    preset: message
+    description: soft descending tone for person leaving space
+    variants: 1
+    gainDb: -3
+  motif.friend.online:
+    preset: message
+    description: bright quiet double pluck for friend going live
+    variants: 1
+  motif.friend.offline:
+    preset: feedback
+    description: quiet settling interval for friend going offline
+    variants: 1
+  ambience.ocean:
+    preset: ambience
+    description: calm seamless naval ocean waves loop
+    variants: 1
+events:
+  ambience.battleship-ocean: ambience.ocean
+  game.bounce-paddle: tabletop.glass.tap
+  game.bounce-wall: tabletop.metal.shot
+  game.capture: tabletop.oak.capture
+  game.card-deal: tabletop.card.slide
+  game.card-pass: tabletop.card.slide
+  game.card-play: tabletop.card.place
+  game.castle: tabletop.resin.clack
+  game.check: motif.check
+  game.checkmate: motif.checkmate
+  game.clock-tick: null
+  game.combo: motif.success.step
+  game.countdown-final: motif.timer.warn
+  game.countdown-tick: null
+  game.crash: tabletop.metal.shot
+  game.crate-home: motif.success.step
+  game.danger: motif.check
+  game.deselect: null
+  game.draw: motif.draw
+  game.draw-offer: motif.your.turn
+  game.drop: tabletop.dice.drop
+  game.fleet-ready: motif.match.found
+  game.game-end: motif.game.end
+  game.game-start: motif.match.found
+  game.hearts-broken: motif.check
+  game.hit: tabletop.metal.hit
+  game.land: tabletop.oak.place
+  game.lose: motif.defeat
+  game.low-on-time: motif.timer.warn
+  game.match-found: motif.match.found
+  game.miss: motif.water.miss
+  game.move: tabletop.oak.move
+  game.opponent-joined: motif.presence.in
+  game.opponent-left: motif.presence.out
+  game.pack-completed: motif.pack.complete
+  game.pair-connected: motif.success.step
+  game.path-cut: tabletop.cloth.soft
+  game.path-extend: tabletop.glass.tap
+  game.pawn-jump: tabletop.resin.clack
+  game.place: tabletop.oak.place
+  game.point: motif.puzzle.correct
+  game.promote: motif.promote
+  game.push: tabletop.oak.wall
+  game.puzzle-correct: motif.success.step
+  game.puzzle-hint: motif.your.turn
+  game.puzzle-solved: motif.puzzle.solved
+  game.puzzle-wrong: ui.switch.error
+  game.queen-of-spades: motif.check
+  game.rating-gain: motif.puzzle.correct
+  game.rating-loss: motif.presence.out
+  game.refused: ui.switch.error
+  game.rematch: motif.match.found
+  game.resign: motif.resign
+  game.searching: null
+  game.select: tabletop.resin.tile
+  game.serve: tabletop.glass.chime
+  game.ship-place: tabletop.oak.place
+  game.ship-rotate: tabletop.cloth.soft
+  game.shoot-the-moon: motif.pack.complete
+  game.shot-fired: tabletop.metal.shot
+  game.sonar-ping: motif.sonar.ping
+  game.spectator-joined: motif.presence.in
+  game.stalemate: motif.stalemate
+  game.steer: null
+  game.sunk: tabletop.explosion.sunk
+  game.tile-place: tabletop.resin.tile
+  game.tile-remove: tabletop.resin.clack
+  game.time-expired: motif.timer.warn
+  game.trick-taken: tabletop.card.gather
+  game.wall-placed: tabletop.oak.wall
+  game.win: motif.victory
+  game.word-accepted: motif.success.step
+  game.word-rejected: ui.switch.error
+  game.your-turn: motif.your.turn
+  ui.archive: ui.switch.drop
+  ui.back: null
+  ui.cancel: null
+  ui.check-off: ui.switch.toggle
+  ui.check-on: ui.switch.toggle
+  ui.choose: ui.switch.soft
+  ui.collapse: null
+  ui.commit: ui.switch.drop
+  ui.confirm: ui.switch.confirm
+  ui.connection-lost: null
+  ui.connection-restored: null
+  ui.copy: ui.switch.confirm
+  ui.delete: ui.switch.drop
+  ui.drop-accepted: ui.switch.confirm
+  ui.drop-rejected: ui.switch.error
+  ui.error: ui.switch.error
+  ui.expand: null
+  ui.forward: ui.switch.soft
+  ui.friend-offline: motif.friend.offline
+  ui.friend-online: motif.friend.online
+  ui.friend-request-accepted: motif.notification
+  ui.friend-request-declined: ui.switch.drop
+  ui.friend-request-sent: ui.switch.confirm
+  ui.info: null
+  ui.menu-open: null
+  ui.modal-close: null
+  ui.modal-open: null
+  ui.notification: motif.notification
+  ui.page-back: null
+  ui.page-forward: ui.switch.soft
+  ui.pick: ui.switch.soft
+  ui.picker-open: null
+  ui.picker-select: ui.switch.primary
+  ui.press: ui.switch.soft
+  ui.press-destructive: ui.switch.drop
+  ui.press-primary: ui.switch.primary
+  ui.press-secondary: ui.switch.soft
+  ui.retry: ui.switch.primary
+  ui.space-joined: ui.switch.confirm
+  ui.space-left: ui.switch.drop
+  ui.space-person-joined: motif.presence.in
+  ui.space-person-left: motif.presence.out
+  ui.step-down: ui.switch.detent
+  ui.step-up: ui.switch.detent
+  ui.success: ui.switch.confirm
+  ui.tab: null
+  ui.tick: ui.switch.detent
+  ui.toast: null
+  ui.toggle-off: ui.switch.toggle
+  ui.toggle-on: ui.switch.toggle
+  ui.validation-error: ui.switch.error
+  ui.validation-success: ui.switch.confirm
+  ui.warning: ui.switch.error
+themes:
+  light:
+    game.move: tabletop.resin.tile
+    game.place: tabletop.resin.tile
+    game.capture: tabletop.resin.clack
+    ui.press: ui.switch.detent

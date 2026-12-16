@@ -6,8 +6,13 @@ import {
 import { useObjectStore } from '@pkgs/object-store-root-client-ts/solid';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import { useAudioPlaybackPort } from '@pkgs/sounds-client-ts/solid';
+import {
+  useAudioPlaybackPort,
+  useOptionalSoundEngine,
+  useOptionalSoundsPreference,
+} from '@pkgs/sounds-client-ts/solid';
 import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
+import { SONIC_SPEECH } from '@pkgs/sounds-shared-ts/sonic-identity';
 import type {
   TtsAudioFormat,
   TtsSynthesizeResponse,
@@ -64,6 +69,7 @@ type LazyTtsOptions = {
   readonly objectStore: ObjectStore;
   readonly fetch: FetchFn;
   readonly audio: AudioPlaybackPort;
+  readonly volume: () => number;
   readonly setSnapshot: (snapshot: TtsPlayerSnapshot) => void;
   readonly setCurrentText: (text: string) => void;
 };
@@ -77,6 +83,7 @@ async function buildTtsRuntime(options: {
   readonly objectStore: ObjectStore;
   readonly fetch: FetchFn;
   readonly audio: AudioPlaybackPort;
+  readonly volume: () => number;
 }): Promise<TtsRuntime> {
   const [clientMod, playerMod, playMod] = await Promise.all([
     TTS_CLIENT.load(),
@@ -88,7 +95,10 @@ async function buildTtsRuntime(options: {
     objectStore: options.objectStore,
     fetch: options.fetch,
   });
-  const player = playerMod.createTtsPlayerController({ audio: options.audio });
+  const player = playerMod.createTtsPlayerController({
+    audio: options.audio,
+    volume: options.volume,
+  });
   return {
     localRecordings: (signal) => client.localRecordings(signal),
     preloadRecording: (args) => client.preloadRecording(args),
@@ -135,6 +145,7 @@ function createRuntimeLoader(options: LazyTtsOptions) {
   return {
     load: loadRuntime,
     playing: () => runtime?.player.getSnapshot().isPlaying,
+    syncVolume: () => runtime?.player.syncVolume(),
     stop: () => runtime?.player.stop(),
     dispose: () => {
       disposed = true;
@@ -181,6 +192,9 @@ function createLazyTtsController(options: LazyTtsOptions) {
       active = undefined;
       runtime.stop();
     },
+    syncVolume: (): void => {
+      runtime.syncVolume();
+    },
     dispose: (): void => {
       active = undefined;
       runtime.dispose();
@@ -221,6 +235,61 @@ export type TtsProviderProps = ParentProps<{
   readonly fetch?: FetchFn;
 }>;
 
+function computeSpeechVolume(
+  soundsPref: ReturnType<typeof useOptionalSoundsPreference>
+): number {
+  if (soundsPref?.muted() === true || soundsPref?.speechMuted() === true) {
+    return 0;
+  }
+  return (
+    SONIC_SPEECH.playbackGain *
+    (soundsPref?.masterVolume() ?? 1) *
+    (soundsPref?.speechVolume() ?? 1)
+  );
+}
+
+function setupCompanionPreload(
+  controller: ReturnType<typeof createLazyTtsController>,
+  online: () => boolean,
+  origin: ReturnType<typeof useOptionalOriginAvailability>
+): void {
+  let available = online();
+  controller.warm(available);
+  if (origin) {
+    onCleanup(
+      origin.subscribe(() => {
+        if (available === online()) return;
+        available = online();
+        controller.warm(available);
+      })
+    );
+  }
+}
+
+function wireTtsEffects(args: {
+  readonly controller: ReturnType<typeof createLazyTtsController>;
+  readonly speechVolume: () => number;
+  readonly snapshot: Accessor<TtsPlayerSnapshot>;
+  readonly soundEngine: ReturnType<typeof useOptionalSoundEngine>;
+}): void {
+  createEffect(args.speechVolume, (vol) => {
+    untrack(() => {
+      if (vol <= 0) args.controller.stop();
+      args.controller.syncVolume();
+    });
+  });
+  createEffect(
+    () => args.snapshot().isPlaying,
+    (speaking) => {
+      untrack(() => args.soundEngine?.().setSpeechActive(speaking));
+    }
+  );
+  onCleanup(() => {
+    args.soundEngine?.().setSpeechActive(false);
+    args.controller.dispose();
+  });
+}
+
 /**
  * Mounts the TTS context. Wrap once near the app root; children use
  * {@link useTts}. Voice and format are per-call so each component owns its
@@ -230,6 +299,9 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
   const objectStore = useObjectStore();
   const http = useHttpClient();
   const audio = useAudioPlaybackPort();
+  const soundsPref = useOptionalSoundsPreference();
+  const soundEngine = useOptionalSoundEngine();
+  const speechVolume = () => computeSpeechVolume(soundsPref);
   const [snapshot, setSnapshot] =
     createSignal<TtsPlayerSnapshot>(IDLE_SNAPSHOT);
   const [currentText, setCurrentText] = createSignal<string | null>(null);
@@ -239,27 +311,17 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
       objectStore,
       fetch: props.fetch ?? http.fetch.bind(http),
       audio,
+      volume: () => untrack(speechVolume),
       setSnapshot,
       setCurrentText,
     })
   );
+  wireTtsEffects({ controller, speechVolume, snapshot, soundEngine });
   const origin = useOptionalOriginAvailability();
   const online = () => !origin || origin.getSnapshot().phase === 'available';
-  const repair = () => controller.warm(online());
   if (untrack(() => props.preloadCompanion)) {
-    let available = online();
-    controller.warm(available);
-    if (origin)
-      onCleanup(
-        origin.subscribe(() => {
-          if (available === online()) return;
-          available = online();
-          controller.warm(available);
-        })
-      );
+    setupCompanionPreload(controller, online, origin);
   }
-  onCleanup(controller.dispose);
-
   const current = createMemo<TtsCurrent | null>(() => {
     const url = snapshot().currentUrl;
     const text = currentText();
@@ -268,7 +330,7 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
   const api: TtsApi = {
     hasRecording: controller.hasRecording,
     progress: controller.progress,
-    repair,
+    repair: () => controller.warm(online()),
     loadRecording: controller.loadRecording,
     play: controller.play,
     stop: controller.stop,
@@ -276,7 +338,6 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
     current,
     durationMs: () => snapshot().durationMs,
   };
-
   return (
     <TtsContext.Provider value={api}>{props.children}</TtsContext.Provider>
   );

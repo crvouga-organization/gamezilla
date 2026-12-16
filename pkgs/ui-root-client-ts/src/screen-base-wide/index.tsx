@@ -26,7 +26,7 @@ import { useScreenMeasure } from '../use-screen-measure';
 
 type BodyProps = Pick<
   ScreenBaseProps,
-  'content' | 'footer' | 'bottomBar' | 'measure'
+  'content' | 'footer' | 'bottomBar' | 'measure' | 'onRefresh'
 > & {
   scroll: boolean;
 };
@@ -68,6 +68,7 @@ function WidePageHeader(
   props: ScreenBaseProps & {
     primary: ScreenBasePrimaryActionRender | undefined;
     trailInBar: boolean;
+    actionsInBar: boolean;
   }
 ): JSX.Element {
   const measure = useScreenMeasure(() => props.measure);
@@ -80,11 +81,7 @@ function WidePageHeader(
     <header
       class={[
         'box flex-row gap-3 shrink-0',
-        props.trailInBar
-          ? 'pt-1 pb-2'
-          : props.keepsActionRow === true
-            ? 'min-h-17 pt-2 pb-4'
-            : 'min-h-13 pt-2 pb-4',
+        props.trailInBar ? 'pt-1 pb-2' : 'min-h-17 pt-2 pb-4',
         {
           'mx-auto': measure().centered,
           'w-full': props.measure !== undefined,
@@ -102,7 +99,9 @@ function WidePageHeader(
       >
         <ScreenBreadcrumbTrail breadcrumbs={props.breadcrumbs} />
       </Show>
-      <WidePageActions {...props} />
+      <Show when={!props.actionsInBar}>
+        <WidePageActions {...props} />
+      </Show>
     </header>
   );
 }
@@ -163,6 +162,7 @@ function WideCanvasBody(props: BodyProps): JSX.Element {
         fill
         paddingBottom="xl"
         restorePosition
+        onRefresh={props.onRefresh}
         dataSet={{ component: 'ScreenBodyScroll' }}
       >
         <div class={['box gap-2', { grow: props.measure === 'full' }]}>
@@ -178,28 +178,26 @@ function WideShell(
     primary: ScreenBasePrimaryActionRender | undefined;
   }
 ): JSX.Element {
-  const body = (): JSX.Element => (
-    <WideCanvasBody
-      scroll={props.scroll === true}
-      content={props.content}
-      footer={props.footer}
-      bottomBar={props.bottomBar}
-      measure={props.measure}
-    />
-  );
   const titleId = createUniqueId();
   const titleInContent = () => props.titlePlacement === 'content';
   const shellNavigation = usePublishScreenNavigation(
     () => props.breadcrumbs,
-    titleInContent() ? undefined : titleId
+    titleInContent() ? undefined : titleId,
+    () => barActions()
   );
   const trailInBar = () => shellNavigation() && props.breadcrumbs.length > 1;
   const labelledByBar = () => trailInBar() && !titleInContent();
   const hasLocalActions = () =>
     props.keepsActionRow === true ||
     (props.actions?.length ?? 0) > 0 ||
-    props.leading !== undefined ||
     primaryActionVisible(props.primary);
+  const barActions = createMemo(() =>
+    labelledByBar() && hasLocalActions() ? <WidePageActions {...props} /> : null
+  );
+  const showsHeader = () =>
+    (!titleInContent() && !trailInBar()) ||
+    props.leading !== undefined ||
+    (hasLocalActions() && !labelledByBar());
   const [root, setRoot] = createSignal<HTMLDivElement>();
   useScreenFocus(root, () => props.screenId);
   return (
@@ -215,23 +213,37 @@ function WideShell(
         screen: props.screenId,
       })}
     >
-      <Show when={(!titleInContent() && !trailInBar()) || hasLocalActions()}>
-        <WidePageHeader {...props} trailInBar={trailInBar()} />
+      <Show when={showsHeader()}>
+        <WidePageHeader
+          {...props}
+          trailInBar={trailInBar()}
+          actionsInBar={labelledByBar()}
+        />
       </Show>
-      {body()}
+      <WideCanvasBody
+        scroll={props.scroll === true}
+        onRefresh={props.onRefresh}
+        content={props.content}
+        footer={props.footer}
+        bottomBar={props.bottomBar}
+        measure={props.measure}
+      />
     </div>
   );
 }
 
 /**
  * Wide `ScreenBase`: page header row (breadcrumb trail + `ActionBar` +
- * primary `Button`, at least 52px) and a flat canvas body whose left edge is
+ * primary `Button`, one height whether or not it holds actions, so a title
+ * never moves between pages) and a flat canvas body whose left edge is
  * the page header's, so content lines up under the title. A screen with a
  * `measure` holds its header to that centered column too: a scrolling body
  * centers its `ScreenColumn` inside a scroller that still spans the frame
  * (the scrollbar stays at the edge); a fixed body is itself held to the
  * column. Lives inside `AppFrame`; with screen navigation on, a subscreen's
- * trail and heading move into the `AppBar` (`usePublishScreenNavigation`).
+ * trail and heading move into the `AppBar` (`usePublishScreenNavigation`),
+ * and its actions go with them, so a sub-page never leaves an action alone
+ * on an empty header row.
  */
 export function ScreenBaseWide(props: ScreenBaseProps): JSX.Element {
   const breadcrumbs = createMemo(() =>

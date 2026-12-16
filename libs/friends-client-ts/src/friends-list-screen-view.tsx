@@ -2,7 +2,6 @@ import type { Friend } from '@libs/friends-shared-ts/friends-types';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Entries } from '@pkgs/ui-records-client-ts/listing';
-import { EntryOperation } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { PageAction } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
@@ -87,15 +86,13 @@ function FriendsListRow(props: {
   readonly onOpen: () => void;
 }): JSX.Element {
   return (
-    <Section purpose="contained">
-      <FriendUserRow
-        profile={props.friend}
-        onPress={() => props.onOpen()}
-        friendsListHandle
-        subtitle={props.status}
-        trailing={props.trailing ?? <EntryOperation operation="visit" />}
-      />
-    </Section>
+    <FriendUserRow
+      profile={props.friend}
+      onPress={() => props.onOpen()}
+      friendsListHandle
+      subtitle={props.status}
+      trailing={props.trailing}
+    />
   );
 }
 
@@ -164,7 +161,7 @@ function GroupHeading(props: {
       testId={`friends-group-${props.group}`}
       first={props.leading}
     >
-      <Heading purpose="group">
+      <Heading purpose="section">
         <Show
           when={props.group === 'playing'}
           fallback={<Trans>Everyone else</Trans>}

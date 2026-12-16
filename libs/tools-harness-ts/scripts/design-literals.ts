@@ -52,6 +52,13 @@ const RULES: readonly LiteralRule[] = [
     literal: new RegExp(`${DURATION.source}|${EASING.source}`),
     instead: '`var(--ui-duration-*)` and `var(--ui-easing-*)`',
   },
+  {
+    name: 'raw container max-width',
+    properties: /^max-(?:width|inline-size)$/,
+    literal:
+      /^(?:(?:3[2-9]\d|[4-9]\d{2}|[1-9]\d{3,})(?:\.\d+)?px|(?:[2-9]\d|[1-9]\d{2,})(?:\.\d+)?rem)$/,
+    instead: '`var(--ui-max-width-*)`',
+  },
 ];
 
 function exempt(property: string, value: string): boolean {

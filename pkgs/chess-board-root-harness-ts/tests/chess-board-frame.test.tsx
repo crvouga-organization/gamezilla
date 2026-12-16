@@ -116,7 +116,9 @@ test('the frame marks its labels gutter, and the stage starts its seats past it'
     stage,
     '.boardStage:not([data-preview="true"]):has([data-board-gutter="start"])'
   );
-  expect(rule).toMatch(/>\s*:not\(\.board\)\s*\{/);
+  expect(rule).toMatch(
+    />\s*:is\(\[data-game-information\],\s*\[data-game-players\],\s*\[data-game-tools\]\)\s*\{/
+  );
   expect(px(rule, /margin-inline-start:\s*([^;]+);/)).toBe(gutter);
 });
 
@@ -150,6 +152,8 @@ test('wide, the ranks stand at the end, the squares under the title', () => {
     stage,
     '.boardStage:not([data-preview="true"]):has([data-board-gutter="end"])'
   );
-  expect(rule).toMatch(/>\s*:not\(\.board\)\s*\{/);
+  expect(rule).toMatch(
+    />\s*:is\(\[data-game-information\],\s*\[data-game-players\],\s*\[data-game-tools\]\)\s*\{/
+  );
   expect(px(rule, /margin-inline-end:\s*([^;]+);/)).toBe(gutter);
 });

@@ -1,28 +1,35 @@
 import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
-import { chessSoundUrls } from '@pkgs/sounds-shared-ts/chess-sound-urls';
 import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
+import { chessBoardSoundNameForUrl } from '@pkgs/sounds-shared-ts/sound-evidence';
 import { createChessBoardSounds } from '../src/chess-board-sounds';
 import { noopAudio } from './board-fixture';
 
 function interruptedWarmup() {
   const base = noopAudio();
-  const waiting: { source: unknown; resolve: () => void }[] = [];
-  const plays: unknown[] = [];
-  const pauses: unknown[] = [];
+  const waiting: { source: string; resolve: () => void }[] = [];
+  const plays: string[] = [];
+  const pauses: string[] = [];
   const port: AudioPlaybackPort = {
     ...base,
     createPlayer(source) {
+      let current = source;
+      const name = () => chessBoardSoundNameForUrl(current) ?? String(current);
       return {
         ...base.createPlayer(source),
+        replace(next) {
+          current = next;
+        },
         seekTo: () =>
-          new Promise<void>((resolve) => waiting.push({ source, resolve })),
+          new Promise<void>((resolve) =>
+            waiting.push({ source: name(), resolve })
+          ),
         play: () => {
-          plays.push(source);
+          plays.push(name());
         },
         pause: () => {
-          pauses.push(source);
+          pauses.push(name());
         },
       };
     },
@@ -53,13 +60,10 @@ test('closing the warming board cannot pause a second board already playing the 
   const first = scope(audio.port);
   const second = scope(audio.port);
   second.player.playMove();
-  expect(audio.waiting.map((w) => w.source)).toEqual([
-    chessSoundUrls.move,
-    chessSoundUrls.move,
-  ]);
+  expect(audio.waiting.map((w) => w.source)).toEqual(['move', 'move']);
   audio.waiting[1]?.resolve();
   await flush();
-  expect(audio.plays).toEqual([chessSoundUrls.move]);
+  expect(audio.plays).toEqual(['move']);
   first.close();
   audio.waiting[0]?.resolve();
   await flush();

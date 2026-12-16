@@ -1,3 +1,4 @@
+import { QUEEN_OF_SPADES } from '@libs/hearts-shared-ts/hearts-cards';
 import type { TableCue } from '@pkgs/turn-game-shared-ts/game-cue';
 import { HEARTS_PLAYABLE } from './hearts-playable';
 
@@ -14,6 +15,7 @@ function cardStep(deal: Deal, card: string, lastOfMatch: boolean): Step {
   const cards = deal.cards + 1;
   const cues: TableCue[] = ['card-play'];
   if (heart && !deal.heartsPlayed) cues.push('hearts-broken');
+  if (card === QUEEN_OF_SPADES) cues.push('queen-of-spades');
   if (cards % CARDS_IN_TRICK === 0) cues.push('trick-taken');
   if (cards === CARDS_IN_DEAL && !lastOfMatch) cues.push('card-deal');
   return {
@@ -31,7 +33,7 @@ export function heartsCueExamples(): readonly (readonly TableCue[])[] {
   let deal = NEW_DEAL;
   for (const [index, proposal] of victory.entries()) {
     if (proposal.startsWith('commit:')) {
-      examples.push(['select']);
+      examples.push(['card-pass']);
       continue;
     }
     const step = cardStep(deal, proposal, index === victory.length - 1);

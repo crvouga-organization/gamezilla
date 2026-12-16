@@ -92,7 +92,7 @@ import {
 } from '../src/companion-policy';
 
 test.each(['lesson', 'puzzle'] as const)(
-  'reserves %s feedback on phones and keeps the wide puzzle board stable',
+  'reserves %s feedback space according to the layout',
   (subject) => {
     const compact = instructionPlan(subject, 'compact');
     const wide = instructionPlan(subject, 'wide');

@@ -20,10 +20,7 @@ export type FrameConfirmOperation = 'cancel' | 'resign';
 
 export type FrameConfirm = {
   readonly asked: Accessor<AskedConfirm | null>;
-  readonly ask: (
-    operation: FrameConfirmOperation,
-    submitBack?: () => Promise<void>
-  ) => void;
+  readonly ask: (operation: FrameConfirmOperation) => void;
   readonly close: () => void;
 };
 
@@ -32,9 +29,9 @@ export function createFrameConfirm(): FrameConfirm {
   let presses = 0;
   return {
     asked,
-    ask: (operation, submitBack) => {
+    ask: (operation) => {
       presses += 1;
-      setAsked({ operation, session: presses, submitBack });
+      setAsked({ operation, session: presses });
     },
     close: () => setAsked(null),
   };
@@ -43,7 +40,6 @@ export function createFrameConfirm(): FrameConfirm {
 type AskedConfirm = {
   readonly operation: FrameConfirmOperation;
   readonly session: number;
-  readonly submitBack?: (() => Promise<void>) | undefined;
 };
 
 function ConfirmTitle(props: {
@@ -116,23 +112,12 @@ function ConfirmModal(props: {
           <Trans>Keep the game</Trans>
         </Show>
       }
-      operation={
-        props.asked.submitBack ??
-        (() => props.onChoose({ operation: props.asked.operation }))
-      }
+      operation={() => props.onChoose({ operation: props.asked.operation })}
       submitLabel={<ConfirmTitle operation={props.asked.operation} />}
       successTitle={<Trans>Game finished</Trans>}
       submitDataSet={{
-        testid:
-          props.asked.submitBack === undefined
-            ? `game-session-${props.asked.operation}-confirm`
-            : 'game-back-confirm',
+        testid: `game-session-${props.asked.operation}-confirm`,
       }}
-      cancelDataSet={
-        props.asked.submitBack === undefined
-          ? undefined
-          : { testid: 'game-back-stay' }
-      }
       dismissDataSet={{
         testid: `game-session-${props.asked.operation}-done`,
       }}

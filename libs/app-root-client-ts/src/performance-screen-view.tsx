@@ -69,6 +69,7 @@ export function PerformanceSettingsScreenView(
     <Page
       purpose="settings"
       route="performance"
+      onRefresh={false}
       trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },

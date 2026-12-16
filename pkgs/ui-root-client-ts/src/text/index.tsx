@@ -9,13 +9,10 @@ import { textStyleClass } from '../text-classes';
 
 export type TextVariant =
   | 'body'
-  | 'bodyBold'
-  | 'caption'
   | 'label'
+  | 'caption'
   | 'title'
-  | 'subtitle'
   | 'heading'
-  | 'navigationTitle'
   | 'link'
   | 'mono';
 
@@ -35,10 +32,8 @@ export type TextElement =
 export type TextRole =
   | 'body'
   | 'rowTitle'
-  | 'bodyBold'
   | 'label'
   | 'caption'
-  | 'footnote'
   | 'sectionLabel'
   | 'stat'
   | 'mono';
@@ -74,10 +69,8 @@ export type TimeProps = TextProps & {
 const ROLE: Readonly<Record<TextRole | 'inherit', string>> = {
   body: 'text textBody',
   rowTitle: 'text textBody textRowTitle',
-  bodyBold: 'text textBodyBold',
   label: 'text textLabel',
   caption: 'text textCaption',
-  footnote: 'text textFootnote',
   sectionLabel: 'text textSectionLabel',
   stat: 'text textStat',
   mono: 'text textMono',
@@ -255,7 +248,8 @@ export type SwapTextProps = {
  * ```
  */
 export function SwapText(props: SwapTextProps): JSX.Element {
-  const words = createMemo(() => ({ text: props.children }));
+  const value = createMemo(() => props.children);
+  const words = createMemo(() => ({ text: value() }));
   return (
     <Show when={words()} keyed>
       {(shown) => <span>{shown.text}</span>}

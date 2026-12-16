@@ -1,3 +1,4 @@
+import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import styles from './battleship-target-layout.module.css';
@@ -9,12 +10,14 @@ import styles from './battleship-target-layout.module.css';
 export function BattleshipConfirmationSlot(props: {
   children: JSX.Element;
 }): JSX.Element {
+  const slot = createScreenSlot(() => props.children);
   return (
     <div
       class={styles['confirmationSlot']}
+      data-empty={slot.present() ? undefined : 'true'}
       {...dataAttrs({ component: 'BattleshipConfirmationSlot' })}
     >
-      {props.children}
+      {slot.content()}
     </div>
   );
 }

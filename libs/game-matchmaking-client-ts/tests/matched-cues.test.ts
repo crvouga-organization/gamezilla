@@ -98,3 +98,16 @@ test('a simulation supplies the position and takes the turns away', () => {
   expect(moment.viewerToMove).toBeNull();
   expect(moment.action).toBeNull();
 });
+
+test('checkmate and stalemate endings carry their dramatic ending event cue', () => {
+  expect(
+    matchedMoment({ ...facts, game: over('white', 'checkmate') }).endingEvent
+  ).toBe('checkmate');
+  expect(
+    matchedMoment({ ...facts, game: over('draw', 'stalemate') }).endingEvent
+  ).toBe('stalemate');
+  expect(
+    matchedMoment({ ...facts, game: over('white', 'resignation') }).endingEvent
+  ).toBeNull();
+  expect(matchedMoment(facts).endingEvent).toBeNull();
+});

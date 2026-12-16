@@ -18,6 +18,7 @@ import {
   useAppFrameBreadcrumbs,
   useAppFrameGlobalTrailing,
   useAppFrameLiveSpace,
+  useAppFrameScreenActions,
   useAppFrameScreenTitleId,
   usePublishDockedPill,
   usePublishLiveSpace,
@@ -154,6 +155,7 @@ export function AppBar(props: AppBarProps): JSX.Element {
   const published = useAppFrameLiveSpace();
   const breadcrumbs = useAppFrameBreadcrumbs();
   const titleId = useAppFrameScreenTitleId();
+  const screenActions = useAppFrameScreenActions();
   const trail = createMemo(() => trailKey(breadcrumbs()));
   const live = (): JSX.Element => props.live ?? published();
   const trailing = (): JSX.Element => props.trailing ?? globalTrailing();
@@ -183,6 +185,9 @@ export function AppBar(props: AppBarProps): JSX.Element {
           </Show>
         </Show>
         <div class={styles['appBarEnd']}>
+          <Show when={breadcrumbs().length > 1 ? screenActions() : null}>
+            {(node) => <div class={styles['appBarLive']}>{node()}</div>}
+          </Show>
           <Show when={live()}>
             {(node) => <div class={styles['appBarLive']}>{node()}</div>}
           </Show>

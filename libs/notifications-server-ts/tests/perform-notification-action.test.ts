@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import type { NotificationActionContext } from '@libs/notifications-server-ts/action-registry';
+import type {
+  NotificationActionContext,
+  NotificationActionEffects,
+} from '@libs/notifications-server-ts/action-registry';
 import { registerNotificationActionHandler } from '@libs/notifications-server-ts/action-registry';
 import { NOTIFICATIONS_SERVER } from '@libs/notifications-server-ts/sub-server';
 import { NotificationsError } from '@libs/notifications-shared-ts/notifications-errors';
@@ -12,22 +15,28 @@ import type { NotificationsEngine } from './notifications-engine';
 import { openNotificationsEngine } from './notifications-engine';
 import { notificationIdOf, seedNotification } from './seed-notifications';
 
-type Behaviour = (ctx: NotificationActionContext) => Promise<{
-  readonly notifyUserIds: readonly string[];
-  readonly tables?: readonly string[];
-}>;
+type Behaviour = (
+  ctx: NotificationActionContext
+) => Promise<NotificationActionEffects>;
+
+type PublishedEvent = {
+  readonly topic: string;
+  readonly data: unknown;
+};
 
 type World = {
   readonly engine: NotificationsEngine;
   readonly published: string[];
+  readonly events: PublishedEvent[];
   readonly calls: NotificationActionContext[];
   behaviour: Behaviour;
 };
 
-function recordingPubSub(topics: string[]): PubSub {
+function recordingPubSub(topics: string[], events: PublishedEvent[]): PubSub {
   return {
-    publish: async (topic) => {
+    publish: async (topic, data) => {
       topics.push(String(topic));
+      events.push({ topic: String(topic), data });
     },
     subscribe: () => {
       throw new Error('publish-only');
@@ -43,10 +52,11 @@ async function withWorld<T>(body: (world: World) => Promise<T>): Promise<T> {
   const world: World = {
     engine,
     published: [],
+    events: [],
     calls: [],
     behaviour: async () => ({ notifyUserIds: ['alice', 'bob'] }),
   };
-  setServerPubSub(recordingPubSub(world.published));
+  setServerPubSub(recordingPubSub(world.published, world.events));
   registerNotificationActionHandler('friends', async (ctx) => {
     world.calls.push(ctx);
     return world.behaviour(ctx);
@@ -305,3 +315,39 @@ describe('performNotificationAction retries and ordering', () => {
       expect(order).toEqual(['accept', 'decline']);
     }));
 });
+
+function hasRequestRows(data: unknown): boolean {
+  if (typeof data !== 'object' || data === null) return false;
+  const rows = Reflect.get(data, 'rows');
+  if (typeof rows !== 'object' || rows === null) return false;
+  return Reflect.get(rows, 'friends_requests') !== undefined;
+}
+
+test('performNotificationAction forwards handler row images and a checkpoint on user channel pushes', () =>
+  withWorld(async (w) => {
+    const requestRow = {
+      id: 'r1',
+      from_user_id: 'bob',
+      to_user_id: 'alice',
+      status: 'accepted',
+    };
+    w.behaviour = async () => ({
+      notifyUserIds: ['alice', 'bob'],
+      tables: ['friends_requests'],
+      rows: { friends_requests: [requestRow] },
+    });
+    await perform(w, { notificationId: ALICE_ITEM, actionId: 'accept' });
+    const actionPushes = w.events.filter((event) => hasRequestRows(event.data));
+    const topics = actionPushes.map((event) => event.topic).sort();
+    expect(topics).toEqual(['user:alice', 'user:bob']);
+    for (const push of actionPushes) {
+      expect(push.data).toMatchObject({
+        rows: { friends_requests: [requestRow] },
+      });
+      expect(
+        typeof push.data === 'object' &&
+          push.data !== null &&
+          typeof Reflect.get(push.data, 'checkpoint') === 'string'
+      ).toBe(true);
+    }
+  }));

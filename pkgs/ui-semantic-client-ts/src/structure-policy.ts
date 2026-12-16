@@ -20,28 +20,55 @@ export type Tracking = ObservationData & {
   readonly position?: never;
 };
 
-const prose = { groups: false, measure: 'prose', title: 'header' } as const;
-const directory = { groups: false, measure: 'list', title: 'header' } as const;
+const prose = {
+  groups: false,
+  measure: 'prose',
+  title: 'header',
+  refreshable: false,
+} as const;
+const directory = {
+  groups: false,
+  measure: 'list',
+  title: 'header',
+  refreshable: true,
+} as const;
 const pages = {
-  settings: { groups: true, measure: 'menu', title: 'header' },
+  settings: {
+    groups: true,
+    measure: 'menu',
+    title: 'header',
+    refreshable: true,
+  },
   workbench: {
     groups: false,
     measure: 'full',
     title: 'header',
     independent: true,
+    refreshable: false,
   },
   missing: {
     groups: false,
     measure: 'full',
     title: 'content',
     independent: true,
+    refreshable: false,
   },
-  editor: { groups: false, measure: 'menu', title: 'header' },
-  unavailable: { groups: false, measure: 'full', title: 'content' },
+  editor: {
+    groups: false,
+    measure: 'menu',
+    title: 'header',
+    refreshable: false,
+  },
+  unavailable: {
+    groups: false,
+    measure: 'full',
+    title: 'content',
+    refreshable: true,
+  },
   directory,
   history: directory,
   profile: directory,
-  invitation: prose,
+  invitation: { ...prose, refreshable: true },
   document: prose,
 } as const;
 export type PagePurpose = keyof typeof pages;
@@ -241,6 +268,7 @@ const workspaceSections = {
   },
   schema: { direction: 'vertical', paddingStart: 'md', gap: 'xs' },
   orderedTasks: { ...recipes.chapter, dataSet: { 'waits-in-order': '' } },
+  tabViewport: { ...recipes.workspace, dataSet: { 'tab-viewport': '' } },
   reviewFindings: { ...recipes.unit, dataSet: { 'companion-figures': 'true' } },
   resultTopics: { ...recipes.commands, dataSet: { 'puzzle-topics': 'true' } },
   replaySummary: recipes.activity,
@@ -332,6 +360,8 @@ export function adaptiveSection(
     return { ...plan, direction: 'horizontal' };
   if (purpose === 'notification')
     return { ...plan, align: mode === 'wide' ? 'center' : 'start' };
+  if (purpose === 'followUp')
+    return mode === 'wide' ? { ...plan, paddingTop: undefined } : plan;
   if (purpose === 'puzzleSession' && mode === 'wide')
     return { ...plan, maxWidth: 'prose' };
   return plan;

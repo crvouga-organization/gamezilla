@@ -113,11 +113,19 @@ test('registration refuses unbounded commands and an infinite grace period', () 
   const codec = { encode: String, decode: Number };
   expect(() =>
     defineSimulation(mechanics, codec, simulation.timing, {
+      presentation: {
+        interpolate: (_previous, current) => current,
+        settle: (state) => state,
+      },
       input: { mode: 'commands', maxPendingPerPlayer: 0, maxAgeTicks: 3 },
     })
   ).toThrow('positive integer bounds');
   expect(() =>
     defineSimulation(mechanics, codec, simulation.timing, {
+      presentation: {
+        interpolate: (_previous, current) => current,
+        settle: (state) => state,
+      },
       disconnection: {
         policy: 'continue',
         graceMs: Number.POSITIVE_INFINITY,

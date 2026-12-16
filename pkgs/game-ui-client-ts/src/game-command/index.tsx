@@ -27,7 +27,6 @@ const commands = {
   'accept-rematch': { scope: 'task', primary: true, task: 'accept' },
   randomize: { scope: 'lobby', primary: false },
   start: { scope: 'lobby', primary: true },
-  'setup-bots': { scope: 'lobby', primary: true },
   'change-options': { scope: 'lobby', primary: false },
   'claim-win': { scope: 'task', primary: true, task: 'claim' },
   'accept-invite': { scope: 'lobby', primary: true },
@@ -389,7 +388,6 @@ export function MatchDecisions(props: {
   facts: MatchFacts;
   flip: JSX.Element;
   moves: JSX.Element;
-  browse: JSX.Element;
   response: (state: {
     leave: MatchFacts['leave'];
     more: boolean;
@@ -402,7 +400,6 @@ export function MatchDecisions(props: {
     <>
       <Show when={choices().direct.includes('flip')}>{props.flip}</Show>
       <Show when={choices().direct.includes('moves')}>{props.moves}</Show>
-      <Show when={choices().direct.includes('browse')}>{props.browse}</Show>
       {props.response({
         get leave() {
           return choices().leave;

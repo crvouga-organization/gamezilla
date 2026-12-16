@@ -1,9 +1,10 @@
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import { MenuList } from '../menu-list/index';
 import styles from '../screen-layouts.module.css';
+import { createScreenSlot } from '../screen-slot';
 import {
   MenuSectionLayoutProvider,
   useMenuSectionLayout,
@@ -46,10 +47,9 @@ function MenuSectionRows(
     'children' | 'separator' | 'footer' | 'footerInside' | 'ownPanel'
   >
 ): JSX.Element {
-  const footer = createMemo(() =>
+  const footer = createScreenSlot(() =>
     props.ownPanel && props.footerInside ? undefined : props.footer
   );
-  const hasFooter = () => footer() !== undefined && footer() !== null;
   return (
     <>
       <Show
@@ -58,7 +58,7 @@ function MenuSectionRows(
       >
         <MenuList separator={props.separator}>
           {props.children}
-          <Show when={props.footerInside === true && hasFooter()}>
+          <Show when={props.footerInside === true && footer.present()}>
             <p
               class="text textCaption px-4 py-3"
               {...dataAttrs({
@@ -66,13 +66,13 @@ function MenuSectionRows(
                 placement: 'inside',
               })}
             >
-              {footer()}
+              {footer.content()}
             </p>
           </Show>
         </MenuList>
       </Show>
-      <Show when={props.footerInside !== true && hasFooter()}>
-        <p class="text textCaption px-1">{footer()}</p>
+      <Show when={props.footerInside !== true && footer.present()}>
+        <p class="text textCaption px-1">{footer.content()}</p>
       </Show>
     </>
   );
@@ -80,11 +80,10 @@ function MenuSectionRows(
 
 export function MenuSection(props: MenuSectionProps): JSX.Element {
   const layout = useMenuSectionLayout();
-  const title = createMemo(() => props.title);
-  const description = createMemo(() =>
+  const title = createScreenSlot(() => props.title);
+  const description = createScreenSlot(() =>
     layout() === 'aside' ? props.description : undefined
   );
-  const hasTitle = () => title() !== undefined && title() !== null;
   const rows = (): JSX.Element => (
     <MenuSectionRows
       separator={props.separator}
@@ -103,8 +102,10 @@ export function MenuSection(props: MenuSectionProps): JSX.Element {
           class="box gap-2"
           {...dataAttrs({ component: 'MenuSection', ...props.dataSet })}
         >
-          <Show when={hasTitle()}>
-            <h3 class="text textSectionLabel line-clamp-1 px-1">{title()}</h3>
+          <Show when={title.present()}>
+            <h3 class="text textSectionLabel line-clamp-1 px-1">
+              {title.content()}
+            </h3>
           </Show>
           {rows()}
         </section>
@@ -119,11 +120,11 @@ export function MenuSection(props: MenuSectionProps): JSX.Element {
         })}
       >
         <div class={styles['sectionAsideLabel']}>
-          <Show when={hasTitle()}>
-            <h3 class="text textBody font-semibold">{title()}</h3>
+          <Show when={title.present()}>
+            <h3 class="text textSectionLabel">{title.content()}</h3>
           </Show>
-          <Show when={description() !== undefined && description() !== null}>
-            <p class="text textCaption">{description()}</p>
+          <Show when={description.present()}>
+            <p class="text textCaption">{description.content()}</p>
           </Show>
         </div>
         <div class="box gap-2 min-w-0">{rows()}</div>

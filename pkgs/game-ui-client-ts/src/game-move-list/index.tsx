@@ -4,7 +4,7 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createEffect, createMemo, For, Show } from 'solid-js';
+import { createEffect, createMemo, For, onCleanup, Show } from 'solid-js';
 import { type Participant, Side } from '../game-seat-swatch/index';
 import { type MoveGrade, MoveGradeMark } from '../move-strip';
 import styles from './game-move-list.module.css';
@@ -148,45 +148,54 @@ function MoveButton(props: {
   );
 }
 
-function scrollMarkedIntoView(root: HTMLElement): void {
-  const marked = root.querySelector<HTMLElement>('[aria-current="step"]');
-  if (marked === null) return;
-  const box = root.getBoundingClientRect();
-  const move = (marked.closest('li') ?? marked).getBoundingClientRect();
-  const rows = root.querySelector<HTMLElement>(`:scope > .${styles['turns']}`);
-  const column =
-    rows !== null && /(auto|scroll)/.test(getComputedStyle(rows).overflowY)
-      ? rows
-      : root;
-  const frame = column.getBoundingClientRect();
-  if (move.bottom > frame.bottom)
-    column.scrollTop += Math.ceil(move.bottom - frame.bottom);
-  else if (move.top < frame.top)
-    column.scrollTop -= Math.ceil(frame.top - move.top);
-  if (column !== root) wholeTopRow(column);
-  if (move.right > box.right)
-    root.scrollLeft += Math.ceil(move.right - box.right);
-  else if (move.left < keyEdge(root, box.left))
-    root.scrollLeft -= Math.ceil(keyEdge(root, box.left) - move.left);
+type MoveStripMetrics = {
+  readonly flexDirection: string;
+  readonly reversed: boolean;
+  readonly key: HTMLElement | null;
+  readonly keyRight: number;
+  readonly keyEdge: number;
+};
+
+function measureStrip(root: HTMLElement): MoveStripMetrics {
+  const rootStyle = getComputedStyle(root);
+  const flexDirection = rootStyle.flexDirection;
+  const reversed = flexDirection === 'row-reverse';
+  const heading = root.querySelector<HTMLElement>(
+    `:scope > .${styles['heading']}`
+  );
+  if (
+    heading === null ||
+    !flexDirection.startsWith('row') ||
+    getComputedStyle(heading).position !== 'sticky'
+  ) {
+    return {
+      flexDirection,
+      reversed,
+      key: null,
+      keyRight: 0,
+      keyEdge: 0,
+    };
+  }
+  const keyRight = heading.getBoundingClientRect().right;
+  const fade = Number.parseFloat(getComputedStyle(heading, '::after').width);
+  return {
+    flexDirection,
+    reversed,
+    key: heading,
+    keyRight,
+    keyEdge: keyRight + (Number.isNaN(fade) ? 0 : fade),
+  };
 }
 
-function hideCutByKey(root: HTMLElement): void {
-  const key = stripKey(root);
-  if (key === null) return;
-  const edge = key.getBoundingClientRect().right;
-  const turns = [...root.querySelectorAll<HTMLElement>('li')];
-  const cut = turns.map((turn) => turn.getBoundingClientRect().left < edge);
-  turns.forEach((turn, index) => {
-    turn.dataset['underKey'] = String(cut[index]);
-  });
+function setDataFlag(element: HTMLElement, key: string, value: boolean): void {
+  const next = String(value);
+  if (element.dataset[key] !== next) element.dataset[key] = next;
 }
 
-function markMoreAfter(root: HTMLElement): void {
-  const reversed = getComputedStyle(root).flexDirection === 'row-reverse';
-  const after = reversed
-    ? -root.scrollLeft
-    : root.scrollWidth - root.clientWidth - root.scrollLeft;
-  root.dataset['moreAfter'] = String(after > 1);
+function clearCustomProperty(element: HTMLElement, name: string): void {
+  if (element.style.getPropertyValue(name) !== '') {
+    element.style.removeProperty(name);
+  }
 }
 
 function wholeTopRow(rows: HTMLElement): void {
@@ -203,54 +212,132 @@ function wholeTopRow(rows: HTMLElement): void {
   rows.scrollTop += past;
 }
 
-function forgetMadeRoom(root: HTMLElement): void {
-  root.style.removeProperty('--strip-end');
-  root
-    .querySelector<HTMLElement>(`:scope > .${styles['turns']}`)
-    ?.style.removeProperty('--rows-end');
+function scrollAxisIntoView(
+  scrollDelta: (delta: number) => void,
+  bounds: {
+    readonly itemStart: number;
+    readonly itemEnd: number;
+    readonly frameStart: number;
+    readonly frameEnd: number;
+  }
+): void {
+  if (bounds.itemEnd > bounds.frameEnd) {
+    scrollDelta(Math.ceil(bounds.itemEnd - bounds.frameEnd));
+  } else if (bounds.itemStart < bounds.frameStart) {
+    scrollDelta(-Math.ceil(bounds.frameStart - bounds.itemStart));
+  }
 }
 
-function stripKey(root: HTMLElement): HTMLElement | null {
-  const key = root.querySelector<HTMLElement>(`:scope > .${styles['heading']}`);
-  if (key === null || getComputedStyle(key).position !== 'sticky') return null;
-  return getComputedStyle(root).flexDirection.startsWith('row') ? key : null;
+function scrollMarkedIntoView(
+  root: HTMLElement,
+  rows: HTMLElement | null,
+  strip: MoveStripMetrics
+): void {
+  const marked = root.querySelector<HTMLElement>('[aria-current="step"]');
+  if (marked === null) return;
+  const box = root.getBoundingClientRect();
+  const move = (marked.closest('li') ?? marked).getBoundingClientRect();
+  const column =
+    rows !== null && /(auto|scroll)/.test(getComputedStyle(rows).overflowY)
+      ? rows
+      : root;
+  const frame = column === root ? box : column.getBoundingClientRect();
+  scrollAxisIntoView(
+    (delta) => {
+      column.scrollTop += delta;
+    },
+    {
+      itemStart: move.top,
+      itemEnd: move.bottom,
+      frameStart: frame.top,
+      frameEnd: frame.bottom,
+    }
+  );
+  if (column !== root) wholeTopRow(column);
+  const leftEdge = strip.key === null ? box.left : strip.keyEdge;
+  scrollAxisIntoView(
+    (delta) => {
+      root.scrollLeft += delta;
+    },
+    {
+      itemStart: move.left,
+      itemEnd: move.right,
+      frameStart: leftEdge,
+      frameEnd: box.right,
+    }
+  );
 }
 
-function alignPastKey(root: HTMLElement): void {
-  const key = stripKey(root);
-  if (key === null) return;
-  const edge = keyEdge(root, 0);
-  const keyRight = key.getBoundingClientRect().right;
+function stripScrollNeeded(
+  boxes: readonly DOMRect[],
+  strip: MoveStripMetrics
+): number {
+  const at = boxes.findIndex(
+    (box) => box.left < strip.keyEdge - 1 && box.right > strip.keyRight
+  );
+  const cut = at >= 0 ? boxes[at] : undefined;
+  if (cut === undefined) return 0;
+  const next = boxes[at + 1];
+  const distance =
+    next === undefined ? cut.right - strip.keyRight : next.left - strip.keyEdge;
+  return Math.max(0, Math.ceil(distance));
+}
+
+function alignAndMarkStrip(root: HTMLElement, strip: MoveStripMetrics): void {
+  if (strip.key === null) return;
   const turns = [...root.querySelectorAll<HTMLElement>('li')];
-  const at = turns.findIndex((turn) => {
-    const box = turn.getBoundingClientRect();
-    return box.left < edge - 1 && box.right > keyRight;
+  if (turns.length === 0) return;
+  let boxes = turns.map((turn) => turn.getBoundingClientRect());
+  const needed = stripScrollNeeded(boxes, strip);
+  if (needed > 0) {
+    const room = strip.reversed
+      ? -root.scrollLeft
+      : root.scrollWidth - root.clientWidth - root.scrollLeft;
+    if (room < needed)
+      root.style.setProperty('--strip-end', `${needed - room}px`);
+    root.scrollLeft += needed;
+    boxes = turns.map((turn) => turn.getBoundingClientRect());
+  }
+  turns.forEach((turn, index) => {
+    const box = boxes[index];
+    if (box !== undefined)
+      setDataFlag(turn, 'underKey', box.left < strip.keyRight);
   });
-  const cut = turns[at];
-  if (cut === undefined) return;
-  const next = turns[at + 1];
-  const past = (): number =>
-    Math.ceil(
-      next === undefined
-        ? cut.getBoundingClientRect().right - keyRight
-        : next.getBoundingClientRect().left - edge
-    );
-  const needed = past();
-  if (needed <= 0) return;
-  const reversed = getComputedStyle(root).flexDirection === 'row-reverse';
-  const room = reversed
+}
+
+function markMoreAfter(root: HTMLElement, reversed: boolean): void {
+  const after = reversed
     ? -root.scrollLeft
     : root.scrollWidth - root.clientWidth - root.scrollLeft;
-  if (room < needed)
-    root.style.setProperty('--strip-end', `${needed - room}px`);
-  root.scrollLeft += past();
+  setDataFlag(root, 'moreAfter', after > 1);
 }
 
-function keyEdge(root: HTMLElement, left: number): number {
-  const key = stripKey(root);
-  if (key === null) return left;
-  const fade = Number.parseFloat(getComputedStyle(key, '::after').width);
-  return key.getBoundingClientRect().right + (Number.isNaN(fade) ? 0 : fade);
+function updateStripOnScroll(root: HTMLElement): void {
+  const strip = measureStrip(root);
+  if (strip.key !== null) {
+    const turns = [...root.querySelectorAll<HTMLElement>('li')];
+    const cut = turns.map(
+      (turn) => turn.getBoundingClientRect().left < strip.keyRight
+    );
+    turns.forEach((turn, index) => {
+      setDataFlag(turn, 'underKey', cut[index] === true);
+    });
+  }
+  markMoreAfter(root, strip.reversed);
+}
+
+function syncMarkedMoveView(root: HTMLElement): void {
+  clearCustomProperty(root, '--strip-end');
+  const rows = root.querySelector<HTMLElement>(`:scope > .${styles['turns']}`);
+  if (rows !== null) clearCustomProperty(rows, '--rows-end');
+  if (rows === null || rows.childElementCount === 0) {
+    setDataFlag(root, 'moreAfter', false);
+    return;
+  }
+  const strip = measureStrip(root);
+  scrollMarkedIntoView(root, rows, strip);
+  alignAndMarkStrip(root, strip);
+  markMoreAfter(root, strip.reversed);
 }
 
 /**
@@ -336,7 +423,14 @@ function TableHeading(props: GameMoveListProps): JSX.Element {
 
 function TurnItem(props: GameMoveListProps & { turn: Turn }): JSX.Element {
   return (
-    <li class={styles['turn']}>
+    <li
+      class={styles['turn']}
+      data-current-turn={
+        props.turn.moves.some((m) => m.ply === props.current)
+          ? 'true'
+          : undefined
+      }
+    >
       <span class={`${styles['number']} text textCaption`} aria-hidden="true">
         <Show
           when={props.layout === 'turn' && props.turnLabel}
@@ -391,34 +485,55 @@ function createTurns(props: GameMoveListProps) {
   });
 }
 
-function positionTable(root: HTMLElement, empty: boolean): void {
-  forgetMadeRoom(root);
-  if (empty) {
-    root.dataset['moreAfter'] = 'false';
-    return;
-  }
-  scrollMarkedIntoView(root);
-  alignPastKey(root);
-  hideCutByKey(root);
-  markMoreAfter(root);
+function createFrameCallback(
+  readRoot: () => HTMLDivElement | undefined,
+  run: (node: HTMLDivElement) => void
+): { readonly schedule: () => void; readonly cancel: () => void } {
+  let frame: number | null = null;
+  const cancel = (): void => {
+    if (frame === null) return;
+    readRoot()?.ownerDocument.defaultView?.cancelAnimationFrame(frame);
+    frame = null;
+  };
+  const schedule = (): void => {
+    const node = readRoot();
+    if (node === undefined) return;
+    const view = node.ownerDocument.defaultView;
+    if (view === null) {
+      run(node);
+      return;
+    }
+    if (frame !== null) return;
+    frame = view.requestAnimationFrame(() => {
+      frame = null;
+      if (node.isConnected) run(node);
+    });
+  };
+  return { schedule, cancel };
 }
 
 function TurnList(props: GameMoveListProps): JSX.Element {
   const turns = createTurns(props);
   let root: HTMLDivElement | undefined;
-  const keepMarkedInView = (layout: GameMoveListProps['layout']): void => {
-    if (layout !== 'table' || root === undefined) return;
-    positionTable(root, turns().length === 0);
-  };
+  const sync = createFrameCallback(() => root, syncMarkedMoveView);
+  const scroll = createFrameCallback(() => root, updateStripOnScroll);
+  onCleanup(() => {
+    sync.cancel();
+    scroll.cancel();
+  });
   createEffect(
     () => [props.layout, props.current, turns()] as const,
-    ([layout]) => keepMarkedInView(layout)
+    ([layout]) => {
+      if (layout === 'table') sync.schedule();
+    }
   );
   const turnsStop = createScrollStop(
     undefined,
     () => props.locked === true && props.layout === 'table'
   );
-  const stop = createScrollStop(() => keepMarkedInView(props.layout));
+  const stop = createScrollStop(() => {
+    if (props.layout === 'table') sync.schedule();
+  });
   const bind = (element: HTMLDivElement) => {
     root = element;
     stop.ref(element);
@@ -432,9 +547,7 @@ function TurnList(props: GameMoveListProps): JSX.Element {
       aria-label={stop.tabIndex() === 0 ? props['aria-label'] : undefined}
       class={styles['list']}
       onScroll={() => {
-        if (props.layout !== 'table' || root === undefined) return;
-        hideCutByKey(root);
-        markMoreAfter(root);
+        if (props.layout === 'table') scroll.schedule();
       }}
       data-layout={props.layout}
       data-many-seats={String(columns() > 2)}

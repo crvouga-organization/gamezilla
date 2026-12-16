@@ -20,7 +20,7 @@ export function CommandPaletteSection(
       id={props.id}
       role="presentation"
     >
-      <label class="text textFootnote">{props.title}</label>
+      <label class="text textCaption">{props.title}</label>
     </div>
   );
 }

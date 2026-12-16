@@ -60,6 +60,7 @@ export type LightCyclesProfile = {
 function addPeer(profile: LightCyclesProfile, id: string): ProfilePeer {
   const { kit, session, tap } = profile;
   const replica = new SimulationReplica({
+    watching: () => false,
     simulation: LIGHT_CYCLES_QUAD_SIMULATION,
     clock: session.ports.clock,
     send: (message) => {

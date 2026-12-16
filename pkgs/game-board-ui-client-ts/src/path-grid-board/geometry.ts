@@ -105,9 +105,27 @@ export function hexKey(grid: Grid, index: number, key: string): number | null {
     ? y * grid.columns + x
     : index;
 }
-export function runs(grid: Grid, cells: readonly number[]): string[] {
-  if (!grid.terrain?.hex && !grid.terrain?.portals.length)
-    return [pathPoints(cells, grid.columns)];
+function corners(cells: readonly number[], columns: number) {
+  return cells.filter((cell, index) => {
+    const before = cells[index - 1];
+    const after = cells[index + 1];
+    if (before === undefined || after === undefined) return true;
+    const step = cell - before;
+    if (step !== after - cell) return true;
+    if (Math.abs(step) === columns) return false;
+    return Math.floor(before / columns) !== Math.floor(after / columns);
+  });
+}
+
+export function runs(
+  grid: Grid,
+  cells: readonly number[],
+  live = false
+): string[] {
+  if (!grid.terrain?.hex && !grid.terrain?.portals.length) {
+    const vertices = live ? corners(cells, grid.columns) : cells;
+    return [pathPoints(vertices, grid.columns)];
+  }
   const sections: string[] = [];
   let points = '';
   let last: number | undefined;
@@ -126,4 +144,96 @@ export function runs(grid: Grid, cells: readonly number[]): string[] {
     last = cell;
   }
   return [...sections, points];
+}
+
+export function watchTraceBounds(root: HTMLElement, invalidate: () => void) {
+  const view = root.ownerDocument.defaultView;
+  const observer =
+    typeof ResizeObserver === 'undefined'
+      ? undefined
+      : new ResizeObserver(invalidate);
+  observer?.observe(root);
+  view?.addEventListener('scroll', invalidate, true);
+  view?.addEventListener('resize', invalidate);
+  return () => {
+    observer?.disconnect();
+    view?.removeEventListener('scroll', invalidate, true);
+    view?.removeEventListener('resize', invalidate);
+    invalidate();
+  };
+}
+
+export function announceDrawingBoard(
+  board: HTMLElement,
+  native?: (active: boolean) => void
+) {
+  const announce = (active: boolean) =>
+    board.ownerDocument.dispatchEvent(
+      new CustomEvent('drawingboard', {
+        cancelable: true,
+        detail: { board, active },
+      })
+    );
+  if (announce(true)) return undefined;
+  native?.(true);
+  let active = true;
+  const stop = watchTraceBounds(board, () => announce(active));
+  return () => {
+    active = false;
+    native?.(false);
+    stop();
+  };
+}
+
+type Axis = {
+  cell: number;
+  readonly end: number;
+  readonly direction: number;
+  readonly step: number;
+  cross: number;
+};
+
+function axisWalk(from: number, to: number): Axis {
+  const delta = to - from;
+  const cell = Math.floor(from);
+  const direction = Math.sign(delta);
+  return {
+    cell,
+    end: Math.floor(to),
+    direction,
+    step: delta === 0 ? Infinity : Math.abs(1 / delta),
+    cross:
+      delta === 0
+        ? Infinity
+        : (direction > 0 ? cell + 1 - from : from - cell) / Math.abs(delta),
+  };
+}
+
+function stepNearestBoundary(x: Axis, y: Axis): void {
+  const stepX = y.cell === y.end || (x.cell !== x.end && x.cross <= y.cross);
+  const axis = stepX ? x : y;
+  axis.cell += axis.direction;
+  axis.cross += axis.step;
+}
+
+function outsideGrid(x: Axis, y: Axis, grid: Grid): boolean {
+  return (
+    x.cell < 0 || y.cell < 0 || x.cell >= grid.columns || y.cell >= grid.rows
+  );
+}
+
+export function pathGridSegment(from: Point, to: Point, grid: Grid): number[] {
+  const x = axisWalk(from.x, to.x);
+  const y = axisWalk(from.y, to.y);
+  const cells: number[] = [];
+  for (
+    let n = 0;
+    n < grid.columns + grid.rows && (x.cell !== x.end || y.cell !== y.end);
+    n++
+  ) {
+    stepNearestBoundary(x, y);
+    if (outsideGrid(x, y, grid)) break;
+    cells.push(y.cell * grid.columns + x.cell);
+  }
+  return cells;
 }

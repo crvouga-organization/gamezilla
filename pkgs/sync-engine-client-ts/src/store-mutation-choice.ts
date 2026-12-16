@@ -1,4 +1,5 @@
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
 export type StoredMutationChoice = {
@@ -15,15 +16,14 @@ export type StoredMutationChoice = {
   readonly deletedAt: string | null;
 };
 
-export async function storeMutationChoice(
-  tx: SqlClient,
+export function buildStoreMutationChoiceSql(
   choice: StoredMutationChoice
-): Promise<void> {
+): Sql<unknown> {
   const seqExpr =
     choice.seq === undefined
       ? sql`(SELECT COALESCE(MAX(seq), 0) + 1 FROM sync_engine_mutations WHERE client_id = ${choice.clientId})`
       : sql`${choice.seq}`;
-  await tx.run(sql`
+  return sql`
     INSERT INTO sync_engine_mutations (
       id, name, args, client_id, seq, origin_traceparent,
       origin_session_id, origin_build_sha, optimistic_writes,
@@ -34,7 +34,14 @@ export async function storeMutationChoice(
       ${choice.originSessionId}, ${choice.originBuildSha}, ${choice.optimisticWrites ? 1 : 0},
       ${choice.createdAt}, ${choice.createdAt}, ${choice.deletedAt}
     )
-  `);
+  `;
+}
+
+export async function storeMutationChoice(
+  tx: SqlClient,
+  choice: StoredMutationChoice
+): Promise<void> {
+  await tx.run(buildStoreMutationChoiceSql(choice));
 }
 
 export async function storeLocalRefusal(

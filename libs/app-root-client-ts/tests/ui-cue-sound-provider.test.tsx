@@ -2,13 +2,10 @@ import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import {
-  DesignSystemProvider,
-  UI_SOUND_THEME,
-} from '@pkgs/design-system-client-ts/testing';
+import { DesignSystemProvider } from '@pkgs/design-system-client-ts/testing';
 import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
 import { recordAudioPlayback } from '@pkgs/sounds-shared-ts/recording-audio-playback-port';
-import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';
+import { soundUrlsForEvent } from '@pkgs/sounds-shared-ts/sound-evidence';
 import {
   Action,
   useOperation,
@@ -46,7 +43,7 @@ function LimitedSpaceAction(): JSX.Element {
   );
 }
 
-const WARNING = soundAssetUrls[UI_SOUND_THEME.warning];
+const WARNING_URLS = new Set(soundUrlsForEvent('ui.warning'));
 
 // regression: hosting-limit-sounds-like-success
 test('a refused New space action plays only the hosting limit alert', async () => {
@@ -71,7 +68,9 @@ test('a refused New space action plays only the hosting limit alert', async () =
   expect(
     screen.getByRole('dialog', { name: 'Hosting limit reached' })
   ).toBeTruthy();
-  expect(audio.playedSources()).toEqual([WARNING]);
+  const played = audio.playedSources();
+  expect(played).toHaveLength(1);
+  expect(WARNING_URLS.has(String(played[0]))).toBe(true);
 
   fireEvent.click(screen.getByRole('button', { name: 'OK' }));
   flush();

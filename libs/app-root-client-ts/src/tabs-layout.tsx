@@ -16,6 +16,8 @@ import {
   type Accessor,
   createContext,
   createEffect,
+  createMemo,
+  createSignal,
   For,
   Loading,
   Show,
@@ -31,6 +33,7 @@ import {
   monotonicPerfNow,
   scheduleTabSwitchFrameCheck,
 } from './perf-assertions';
+import { SettingsScreen } from './settings-screen';
 
 const PersistentTabDeckContext = createContext<boolean>(false);
 
@@ -116,17 +119,102 @@ function TabDeckSurface(props: {
   );
 }
 
+const PROFILE_EDIT_CLUSTER: ReadonlySet<string> = new Set([
+  '/profile/edit',
+  '/profile/avatar',
+  '/profile/details',
+  '/profile/handle',
+  '/profile/privacy',
+  '/profile/social-privacy',
+]);
+
+function useIdleWarm(
+  when: Accessor<boolean>,
+  delayMs: number
+): Accessor<boolean> {
+  const timers = useTimers();
+  const [warm, setWarm] = createSignal(false);
+  createEffect(when, (active) => {
+    if (!active) {
+      setWarm(false);
+      return undefined;
+    }
+    const handle = timers.setTimeout(() => setWarm(true), delayMs);
+    return () => timers.clearTimeout(handle);
+  });
+  return warm;
+}
+
+function RetainedMoreHub(): JSX.Element {
+  const pathname = usePathname();
+  const inMore = () =>
+    pathname() === '/more' || pathname().startsWith('/more/');
+  const atMore = () => pathname() === '/more';
+  const retained = createMemo<boolean>((was) => was === true || inMore());
+  return (
+    <Show when={retained()}>
+      <PrimaryJourney purpose="retained-pane" paneId="/more" active={atMore}>
+        <OpeningRoute path="/more" screen={SettingsScreen} />
+      </PrimaryJourney>
+    </Show>
+  );
+}
+
+function RetainedProfileEditHub(props: {
+  readonly canPrewarm: Accessor<boolean>;
+}): JSX.Element {
+  const pathname = usePathname();
+  const subs = useAppSubs();
+  const route = createMemo(() =>
+    subs.routes.find((entry) => normalizePath(entry.path) === '/profile/edit')
+  );
+  const idle = useIdleWarm(
+    () => props.canPrewarm() && pathname() === '/profile',
+    450
+  );
+  const retained = createMemo<boolean>((was) => {
+    const path = pathname();
+    if (path === '/profile') return was === true || idle();
+    if (!PROFILE_EDIT_CLUSTER.has(path)) return false;
+    return was === true || path === '/profile/edit';
+  });
+  const atEdit = () => pathname() === '/profile/edit';
+  return (
+    <Show when={retained() ? route() : undefined}>
+      {(entry) => (
+        <PrimaryJourney
+          purpose="retained-pane"
+          paneId="/profile/edit"
+          active={atEdit}
+        >
+          <OpeningRoute path={entry().path} screen={entry().component} />
+        </PrimaryJourney>
+      )}
+    </Show>
+  );
+}
+
 export function PersistentTabDeck(props: {
   readonly prewarmReady: Accessor<boolean>;
   readonly children: JSX.Element;
 }): JSX.Element {
   const subs = useAppSubs();
+  const hasProfileEdit = createMemo(() =>
+    subs.routes.some((entry) => normalizePath(entry.path) === '/profile/edit')
+  );
+  const retainedPaths = createMemo(() =>
+    hasProfileEdit() ? ['/more', '/profile/edit'] : ['/more']
+  );
+  const canPrewarmHubs = () => props.prewarmReady() && hasProfileEdit();
   return (
     <PersistentTabDeckContext value={true}>
       <PrimaryJourney
         destinations={subs.routes.filter((entry) => entry.tab === true)}
+        retained={retainedPaths()}
         primary={<TabDeckSurface prewarmReady={() => props.prewarmReady()} />}
       >
+        <RetainedMoreHub />
+        <RetainedProfileEditHub canPrewarm={canPrewarmHubs} />
         {props.children}
       </PrimaryJourney>
     </PersistentTabDeckContext>

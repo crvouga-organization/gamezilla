@@ -1,5 +1,4 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import {
   activeSpan,
@@ -35,7 +34,12 @@ import {
 import type { RetentionLimits } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
 import { evictRetainedResults } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
 import {
+  AST_MUTATION_SQL,
+  LOCAL_WRITE_CAPTURE,
+} from './create-mutation-client';
+import {
   type MutationRegistrySource,
+  peekMutationRegistry,
   resolveMutationRegistry,
 } from './framework-options';
 import {
@@ -154,9 +158,30 @@ type PendingMutation = {
   readonly created_at: string;
 };
 
-const WRITE_CAPTURE = deferredModule(
-  () => import('@pkgs/sync-engine-shared-ts/wrap-mutation-db')
-);
+async function prepareRebaseDeps(
+  deps: Pick<MergeApplierDeps, 'db' | 'registry' | 'clientId'>,
+  replay: 'all' | 'marked' = 'all'
+): Promise<void> {
+  if (
+    LOCAL_WRITE_CAPTURE.peek() !== undefined &&
+    peekMutationRegistry(deps.registry) !== undefined
+  ) {
+    return;
+  }
+  const pending = await deps.db.query(sql<{ readonly hit: number }>`
+    SELECT 1 AS hit
+    FROM sync_engine_mutations
+    WHERE client_id = ${deps.clientId}
+      AND deleted_at IS NULL
+    ${replay === 'marked' ? sql`AND cache_replay_required = 1` : sql``}
+    LIMIT 1
+  `);
+  if (pending.length === 0) return;
+  await Promise.all([
+    resolveMutationRegistry(deps.registry),
+    LOCAL_WRITE_CAPTURE.load(),
+  ]);
+}
 
 type RunnablePending = {
   readonly mutation: MutationRegistry[string];
@@ -217,11 +242,13 @@ async function rebasePending(
   }
   const runnable = await collectRunnablePending(pending, deps);
   if (runnable.length > 0) {
-    const { wrapMutationDb } = await WRITE_CAPTURE.load();
+    const { wrapMutationDbWithFallback } = await LOCAL_WRITE_CAPTURE.load();
     const writes: Array<(db: SqlTx) => Promise<void>> = runnable.map(
       ({ mutation, value, env }) =>
         async (db) => {
-          const wrapped = wrapMutationDb(db, env);
+          const wrapped = wrapMutationDbWithFallback(db, env, () =>
+            AST_MUTATION_SQL.load()
+          );
           await mutation.run({ tx: wrapped.tx, env }, value);
           for (const table of wrapped.getCapture().tables) changed.add(table);
         }
@@ -240,6 +267,7 @@ export async function reapplyPendingAfterWipe(
   replay: 'all' | 'marked' = 'all'
 ): Promise<void> {
   await withMergeSingleFlight(deps.db, async () => {
+    await prepareRebaseDeps(deps, replay);
     const changed = new Set<string>();
     await deps.db.transaction(async (tx) => {
       bindTxToDb(tx, deps.db);
@@ -286,6 +314,7 @@ async function runMerge(
   );
   let applied = false;
   const changed = new Set<string>();
+  await prepareRebaseDeps(deps);
   await deps.db.transaction(async (tx) => {
     bindTxToDb(tx, deps.db);
     if (input.isCurrent?.() === false) return;
@@ -356,6 +385,7 @@ export async function applyRowImages(
     filtered[table] = filterDeviceOwnedRows(deps, rows);
   }
   await withMergeSingleFlight(deps.db, async () => {
+    await prepareRebaseDeps(deps);
     const changed = new Set<string>();
     await deps.db.transaction(async (tx) => {
       bindTxToDb(tx, deps.db);

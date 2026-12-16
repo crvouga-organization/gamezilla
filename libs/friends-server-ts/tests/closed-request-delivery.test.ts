@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { friendRequestSentNotifyConsumer } from '@libs/friends-server-ts/friends-outbox-consumers';
+import {
+  friendRequestClosedNotifyConsumer,
+  friendRequestSentNotifyConsumer,
+} from '@libs/friends-server-ts/friends-outbox-consumers';
 import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
 import { NOTIFICATIONS_TABLES } from '@libs/notifications-shared-ts/tables';
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
@@ -57,6 +60,28 @@ test('a delayed sent event cannot revive a closed request notification', async (
         sql<{ id: string }>`SELECT id FROM notifications WHERE active IS TRUE`
       )
     ).toEqual([{ id: 'friends:friend-request:new-request:bob' }]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('closing a request with no active notification does not emit a rowless push', async () => {
+  const db = await openConformanceDb([
+    ...FRIENDS_TABLES,
+    ...PROFILE_TABLES,
+    ...NOTIFICATIONS_TABLES,
+  ]);
+  try {
+    const context = {
+      tx: db,
+      clock: { now: () => 1_790_812_800_000 },
+      createId: () => 'fixed-notification',
+    };
+    const first = await friendRequestClosedNotifyConsumer.handler(
+      context,
+      delayed
+    );
+    expect(first).toBeUndefined();
   } finally {
     await db.disconnect();
   }

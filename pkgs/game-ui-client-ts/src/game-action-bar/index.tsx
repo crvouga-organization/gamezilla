@@ -181,6 +181,7 @@ export function GameCommandBar(props: GameCommandBarProps): JSX.Element {
       <div
         class={styles['commandBar']}
         data-layout={props.layout ?? 'bar'}
+        data-has-primary={primary.present() ? 'true' : undefined}
         role={props['aria-label'] !== undefined ? 'group' : undefined}
         aria-label={props['aria-label']}
         {...dataAttrs({ component: 'GameCommandBar', ...props.dataSet })}
@@ -290,7 +291,6 @@ export function matchPlan(game: MatchFacts, capacity: number) {
   const tools = [
     ...(game.canFlip ? ['flip'] : []),
     ...(game.recorded ? ['moves'] : []),
-    'browse',
   ];
   const menu = slots < used + tools.length + Number(answering && !!game.leave);
   return {

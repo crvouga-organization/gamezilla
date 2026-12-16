@@ -1,0 +1,228 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from '../../../storybook/browser-test';
+
+const PERSON_LISTS = [
+  'screens-friends-list--populated',
+  'screens-profile-friends-tab--with-suggestions',
+  'screens-spaces-share--host',
+  'screens-search-people--results',
+] as const;
+
+const CARD_PAGES = [
+  'screens-billing--free-plan',
+  'screens-profile-dashboard--populated',
+  'screens-notifications-inbox--populated',
+  'screens-friends-list--populated',
+  'screens-puzzle-packs-stage--in-progress',
+  'screens-profile-details--filled',
+] as const;
+
+const SETTINGS_PAGES = [
+  'screens-settings-index--default',
+  'screens-profile-social-privacy--default',
+  'screens-profile-details--filled',
+  'screens-privacy--no-export',
+] as const;
+
+const SIZES = [
+  { name: 'phone', width: 390, height: 844 },
+  { name: 'desktop', width: 1440, height: 900 },
+] as const;
+
+async function open(page: Page, story: string): Promise<void> {
+  await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+}
+
+type RowLook = {
+  avatar: number;
+  title: string;
+  height: number;
+  shortOfLine: number;
+  inset: number;
+};
+
+async function personRows(page: Page): Promise<RowLook[]> {
+  return page
+    .locator('[data-component="MenuRow"]:has([data-component="Avatar"])')
+    .evaluateAll((rows) =>
+      rows
+        .map((row) => ({
+          row,
+          avatar: [...row.querySelectorAll('[data-component="Avatar"]')].find(
+            (face) => !face.closest('[data-component="AvatarGroup"]')
+          ),
+        }))
+        .filter(
+          ({ row, avatar }) =>
+            avatar !== undefined && row.getBoundingClientRect().height > 0
+        )
+        .map(({ row, avatar }) => {
+          const insetOf = (lead: Element): number => {
+            let panel = lead.parentElement;
+            for (
+              let depth = 0;
+              depth < 16 &&
+              panel &&
+              getComputedStyle(panel).backgroundColor === 'rgba(0, 0, 0, 0)';
+              depth += 1
+            ) {
+              panel = panel.parentElement;
+            }
+            return Math.round(
+              lead.getBoundingClientRect().left -
+                (panel?.getBoundingClientRect().left ?? 0)
+            );
+          };
+          const lineEnd = (box: Element): number => {
+            const holder = box.parentElement;
+            if (!holder) return 0;
+            const style = getComputedStyle(holder);
+            return (
+              holder.getBoundingClientRect().right -
+              Number.parseFloat(style.paddingRight) -
+              Number.parseFloat(style.borderRightWidth)
+            );
+          };
+          const title = row.querySelector('.textRowTitle');
+          const style = title ? getComputedStyle(title) : undefined;
+          return {
+            avatar: Math.round(avatar?.getBoundingClientRect().width ?? 0),
+            title: style
+              ? `${style.fontFamily} ${style.fontSize} ${style.fontWeight}`
+              : 'none',
+            height: Math.round(row.getBoundingClientRect().height),
+            shortOfLine: Math.round(
+              lineEnd(row) - row.getBoundingClientRect().right
+            ),
+            inset: avatar ? insetOf(avatar) : -1,
+          };
+        })
+    );
+}
+
+async function settingsRow(
+  page: Page
+): Promise<{ title: string; inset: number }> {
+  await open(page, 'screens-settings-index--default');
+  return page
+    .locator('[data-component="MenuRow"]:has([data-slot="row-leading"])')
+    .first()
+    .evaluate((row) => {
+      const title = row.querySelector('.textRowTitle');
+      const lead = row.querySelector('[data-slot="row-leading"] > *');
+      const style = title ? getComputedStyle(title) : undefined;
+      let panel = lead?.parentElement ?? null;
+      for (
+        let depth = 0;
+        depth < 16 &&
+        panel &&
+        getComputedStyle(panel).backgroundColor === 'rgba(0, 0, 0, 0)';
+        depth += 1
+      ) {
+        panel = panel.parentElement;
+      }
+      return {
+        title: style
+          ? `${style.fontFamily} ${style.fontSize} ${style.fontWeight}`
+          : 'none',
+        inset: Math.round(
+          (lead?.getBoundingClientRect().left ?? 0) -
+            (panel?.getBoundingClientRect().left ?? 0)
+        ),
+      };
+    });
+}
+
+for (const size of SIZES) {
+  test(`storybook integration: every list of people is the one full-width settings row with a 40px avatar on ${size.name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    const settings = await settingsRow(page);
+    for (const story of PERSON_LISTS) {
+      await open(page, story);
+      const rows = await personRows(page);
+      expect([story, rows.length > 0]).toEqual([story, true]);
+      for (const row of rows) {
+        expect([story, row.avatar, row.title, row.inset]).toEqual([
+          story,
+          40,
+          settings.title,
+          settings.inset,
+        ]);
+        expect(row.height).toBeGreaterThanOrEqual(52);
+        expect([story, row.shortOfLine]).toEqual([story, 0]);
+      }
+    }
+  });
+
+  test(`storybook integration: every card on a page wears the one raised paint, never the hairline, on ${size.name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    for (const story of CARD_PAGES) {
+      await open(page, story);
+      const hairlines = await page.evaluate(() => {
+        const probe = document.createElement('div');
+        probe.style.background = 'var(--ui-color-surface)';
+        probe.style.borderColor = 'var(--ui-color-border)';
+        document.body.append(probe);
+        const surface = getComputedStyle(probe).backgroundColor;
+        const hairline = getComputedStyle(probe).borderTopColor;
+        probe.remove();
+        return [...document.querySelectorAll('#storybook-root *')]
+          .filter((element) => {
+            const style = getComputedStyle(element);
+            const box = element.getBoundingClientRect();
+            return (
+              box.width >= 200 &&
+              box.height >= 40 &&
+              style.backgroundColor === surface &&
+              style.borderTopLeftRadius === '12px' &&
+              style.borderTopWidth !== '0px' &&
+              style.borderTopColor === hairline
+            );
+          })
+          .map(
+            (element) =>
+              element.getAttribute('data-component') ?? element.className
+          );
+      });
+      expect([story, hairlines]).toEqual([story, []]);
+    }
+  });
+}
+
+test('storybook integration: a sub-page keeps its action beside its title in the bar, never alone on an empty row', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, 'screens-friends-list--populated');
+  const action = page.getByRole('button', { name: 'Find friends' });
+  await expect(action).toBeVisible();
+  await expect(
+    page.locator('[data-component="AppBar"]').getByRole('button', {
+      name: 'Find friends',
+    })
+  ).toBeVisible();
+  await expect(page.locator('[data-component="ScreenBaseHeader"]')).toHaveCount(
+    0
+  );
+});
+
+test('storybook integration: every settings-style page labels its groups in the side column on desktop', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const story of SETTINGS_PAGES) {
+    await open(page, story);
+    const aside = await page
+      .locator('[data-component="MenuSection"][data-layout="aside"]')
+      .count();
+    expect([story, aside >= 2]).toEqual([story, true]);
+  }
+});

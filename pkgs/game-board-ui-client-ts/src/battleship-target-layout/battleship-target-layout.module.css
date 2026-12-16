@@ -123,7 +123,9 @@
 .controls {
   order: -1;
 }
-.controls:has(> :empty) {
+.controls:has(
+  > [data-component="BattleshipConfirmationSlot"][data-empty="true"]
+) {
   margin-block-end: calc(-1 * var(--ui-space-1));
 }
 .layout .working [data-board-theme="battleship"][data-fill="false"] {
@@ -179,7 +181,7 @@
 .confirmationSlot > * {
   min-block-size: inherit;
 }
-.confirmationSlot:has(p) {
+.confirmationSlot:not([data-empty="true"]) {
   background: var(--ui-color-background);
 }
 @media (max-width: 639px) {

@@ -5,7 +5,7 @@ import type { GameAutomation } from '@pkgs/turn-game-shared-ts/game-automation';
 import type { GamePositionRules } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 
-const FIND_AN_OPPONENT = Handles.gameChoice('multiplayer');
+const FIND_AN_OPPONENT = Handles.gameChoiceSettings('multiplayer');
 const SPACE_STAGE_WAIT_MS = 5_000;
 
 async function awaitSpaceStage(driver: Driver): Promise<void> {
@@ -95,6 +95,23 @@ async function chooseClock(driver: Driver, clock: string): Promise<boolean> {
     return !(await driver.get(clockChoice('1+0')).isVisible());
   if ((await choice.attribute('aria-pressed')) !== 'true') await choice.tap();
   return (await choice.attribute('aria-pressed')) === 'true';
+}
+
+export async function stopSearch(
+  driver: Driver
+): Promise<'idle' | 'stopped' | 'matched' | 'unavailable'> {
+  const waiting = driver.get('multiplayer-waiting');
+  if (!(await waiting.isVisible())) return 'idle';
+  const stop = driver.get('multiplayer-stop');
+  if (!(await stop.isVisible())) return 'unavailable';
+  await stop.tap();
+  await waiting.wait('hidden');
+  await driver.get('multiplayer-find').wait('visible', {
+    visibleOr: [FIND_AN_OPPONENT, 'multiplayer-game'],
+  });
+  return (await driver.get('multiplayer-game').isVisible())
+    ? 'matched'
+    : 'stopped';
 }
 
 export async function findOpponentFor(

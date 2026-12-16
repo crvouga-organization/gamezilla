@@ -167,6 +167,7 @@ function connectSimulationDevice(
       : { visibility: options.visibility }),
     framed: simulationFrameMeasures(mode),
     onDevice: local !== null,
+    watching: () => !ownsControl(),
     generation: () => roomExecutionGeneration(room),
     origin: () => roomSimulationOrigin(room),
     isReady: () =>

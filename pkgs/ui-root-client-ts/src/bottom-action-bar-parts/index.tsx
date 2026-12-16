@@ -51,7 +51,7 @@ export function BottomActionBarAction(props: {
       />
       <p
         class={[
-          'text textFootnote line-clamp-1 text-center w-full',
+          'text textCaption controlLabel text-center w-full',
           {
             'text-tint': selected(),
             'text-text': !selected() && !disabled(),

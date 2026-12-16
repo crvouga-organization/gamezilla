@@ -11,8 +11,18 @@ export type TopicMapCtx = {
   readonly isAnon: boolean;
 };
 
+export type CompanionFanoutRows = ReadonlyMap<
+  Topic,
+  Readonly<Record<string, readonly QueryRow[]>>
+>;
+
 export type TopicMapRowImageGuard = {
   readonly publish?: (row: QueryRow, ctx: TopicMapCtx) => boolean;
+  readonly companionRows?: (args: {
+    readonly rows: readonly QueryRow[];
+    readonly ctx: TopicMapCtx;
+    readonly db: MutationDb;
+  }) => Promise<CompanionFanoutRows> | CompanionFanoutRows;
 };
 
 export type HeldRows = Readonly<Record<string, readonly QueryRow[]>>;

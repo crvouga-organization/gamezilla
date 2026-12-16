@@ -342,15 +342,18 @@
     }
     & > [data-quoridor-coordinates] {
       grid-area: 3 / 2;
-      & > :first-child {
-        min-width: 0;
-      }
     }
     & > [data-quoridor-confirmation] {
       grid-area: 1 / 1 / 2 / -1;
       align-self: end;
       background: var(--ui-color-background);
     }
+  }
+  [data-game-fixed="true"]
+    [data-board-workspace="true"]
+    [data-quoridor-coordinates]
+    > :first-child {
+    min-width: 0;
   }
 }
 @container game-column (width < 600px) and (height >= 440px) {

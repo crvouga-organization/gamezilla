@@ -29,7 +29,14 @@ import {
 } from '@libs/puzzle-draft-client-ts/use-content-pages';
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, dynamicComponent, untrack } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  dynamicComponent,
+  untrack,
+} from 'solid-js';
+import { packToContinue } from './content-library-hub-view';
 import { shippedPacks } from './content-packs';
 import type { RoomPuzzlePack } from './puzzle-content-client';
 import {
@@ -261,14 +268,40 @@ function roomEdition(room: RoomPuzzlePack): ContentLibraryEdition {
   };
 }
 
+function usePackShortcut(
+  model: ReturnType<typeof useLibraryHome>,
+  takeStart?: () => boolean
+) {
+  const first = untrack(() =>
+    takeStart?.() && model.game.section === 'play'
+      ? packToContinue(model.lists.bundled())
+      : undefined
+  );
+  if (first)
+    createEffect(
+      () => first.id,
+      (id) => untrack(() => model.resume(id))
+    );
+  return first;
+}
+
 export function ContentLibraryScreen(
-  props: { room?: RoomPuzzlePack | undefined; onRoom?: () => void } = {}
+  props: {
+    room?: RoomPuzzlePack | undefined;
+    onRoom?: () => void;
+    takeStart?: () => boolean;
+  } = {}
 ): JSX.Element {
   const model = useLibraryHome(props);
+  const first = usePackShortcut(model, props.takeStart);
   return (
     <PuzzlePacksHomeScreenView
       gameId={model.game.id}
-      status={model.data.isLoading() ? 'loading' : 'ready'}
+      status={
+        model.data.isLoading() || (first && model.player.starting() !== null)
+          ? 'loading'
+          : 'ready'
+      }
       place={contentPlaceOf(model.game.section, model.nav.place())}
       onOpen={model.nav.open}
       title={model.game.title}

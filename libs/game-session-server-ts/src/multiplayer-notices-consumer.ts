@@ -32,19 +32,19 @@ import {
   sendTurnNotice,
 } from './multiplayer-turn-notice';
 
-async function reconcileTurnNotice(r: NoticeReconcile): Promise<void> {
+async function reconcileTurnNotice(r: NoticeReconcile): Promise<boolean> {
   if (r.person.turn) {
     await sendTurnNotice(r, null);
-    return;
+    return true;
   }
-  await r.notifications.deactivate({
+  return r.notifications.deactivate({
     userId: r.person.userId,
     source: multiplayerTurnNoticeSource(r.game.id),
   });
 }
 
-async function reconcileResultNotice(r: NoticeReconcile): Promise<void> {
-  if (r.person.result === null) return;
+async function reconcileResultNotice(r: NoticeReconcile): Promise<boolean> {
+  if (r.person.result === null) return false;
   await r.notifications.send({
     userId: r.person.userId,
     source: multiplayerResultNoticeSource(r.game.id),
@@ -74,6 +74,7 @@ async function reconcileResultNotice(r: NoticeReconcile): Promise<void> {
     groupKey: 'chess:multiplayer-results',
     priority: 5,
   });
+  return true;
 }
 
 async function readNoticeProfiles(
@@ -137,9 +138,9 @@ export function createMultiplayerNoticesConsumer(rules: TurnGames) {
           gameType,
           text,
         };
-        await reconcileTurnNotice(reconcile);
-        await reconcileResultNotice(reconcile);
-        notified.push(person.userId);
+        const turnChanged = await reconcileTurnNotice(reconcile);
+        const resultChanged = await reconcileResultNotice(reconcile);
+        if (turnChanged || resultChanged) notified.push(person.userId);
       }
       return notified.length === 0 ? undefined : { notifyUserIds: notified };
     },

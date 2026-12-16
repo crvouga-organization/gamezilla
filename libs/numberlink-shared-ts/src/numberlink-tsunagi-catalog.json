@@ -10,84 +10,84 @@
         "path": "src/levels/size4.data.ts",
         "sha256": "2e6cd90b8747751f9d3ba8557279c60d9949af7b18178b2b2fc9e0173432dec1",
         "levels": 192,
-        "plain": 160,
+        "plain": 153,
         "kept": 32
       },
       {
         "path": "src/levels/size5.data.ts",
         "sha256": "a9fe04731c0d6200623f2882de8aa07f7c4eedea1036571ad9d1e7c75e90823f",
         "levels": 256,
-        "plain": 223,
+        "plain": 221,
         "kept": 32
       },
       {
         "path": "src/levels/size6.data.ts",
         "sha256": "f391ba670e631a27f76cef968fbcc1b8ffebd90e0d50a7dffe93246491fc9c5a",
         "levels": 256,
-        "plain": 224,
+        "plain": 218,
         "kept": 32
       },
       {
         "path": "src/levels/size7.data.ts",
         "sha256": "bd95e79700a27ad9455e6ed2243b3039635e95bc3b0846340a538a821e886356",
         "levels": 256,
-        "plain": 224,
+        "plain": 211,
         "kept": 32
       },
       {
         "path": "src/levels/size8.data.ts",
         "sha256": "e9ecae05d28f7e7bce6196cc18054b022402186709bbf24b9420ddb50ea5cfd3",
         "levels": 256,
-        "plain": 224,
+        "plain": 215,
         "kept": 32
       },
       {
         "path": "src/levels/size9.data.ts",
         "sha256": "41f5dfd4b658ead2a430951ce23819e734d7fd3020bbe7f874d449d710ba34bc",
         "levels": 256,
-        "plain": 224,
+        "plain": 206,
         "kept": 32
       },
       {
         "path": "src/levels/size10.data.ts",
         "sha256": "67058cbcd9eb8c9f819f03992705667d64ffdef691e5761880e7e92f50ec886a",
         "levels": 128,
-        "plain": 116,
+        "plain": 112,
         "kept": 32
       },
       {
         "path": "src/levels/size11.data.ts",
         "sha256": "bc0934ccc7bb609526ff1f8693a521f109e8d305d4a693bfb59743d1fe81099e",
         "levels": 64,
-        "plain": 58,
+        "plain": 51,
         "kept": 32
       },
       {
         "path": "src/levels/size12.data.ts",
         "sha256": "14ff7ef4481727c9b17660a30296d2337e12967ac5bd94c2a5cc74de7b8d3ef5",
         "levels": 128,
-        "plain": 116,
+        "plain": 108,
         "kept": 32
       },
       {
         "path": "src/levels/size13.data.ts",
         "sha256": "0bd02c9edb1bd4be0bcb5fa2efb241c2a6d743ad6dc74137711321387079b656",
         "levels": 128,
-        "plain": 112,
+        "plain": 105,
         "kept": 32
       },
       {
         "path": "src/levels/size14.data.ts",
         "sha256": "ddf8a0bce148481536e89945de6b2f8613b45f341a21734b4c86600cbbe44c93",
         "levels": 128,
-        "plain": 116,
+        "plain": 100,
         "kept": 32
       },
       {
         "path": "src/levels/size15.data.ts",
         "sha256": "b9a80763b9ed17fdfefba3a7c23254d5a87a15471dfde10399aa1d1a5606fdf9",
         "levels": 128,
-        "plain": 116,
+        "plain": 90,
         "kept": 32
       }
     ]
@@ -101,163 +101,163 @@
       "puzzles": [
         {
           "id": "01",
-          "board": "NL1:A2A/B2B/C2C/D2D",
-          "solution": "AAAA/BBBB/CCCC/DDDD"
+          "board": "NL1:1ABC/1D2/2B1/ADC1",
+          "solution": "AABC/ADBC/ADBC/ADCC"
         },
         {
           "id": "02",
-          "board": "NL1:A1AB/C1D1/2EB/CD1E",
-          "solution": "AAAB/CDDB/CDEB/CDEE"
+          "board": "NL1:A1AB/B3/3C/CD1D",
+          "solution": "AAAB/BBBB/CCCC/CDDD"
         },
         {
           "id": "03",
-          "board": "NL1:A1BC/D3/2B1/DAC1",
-          "solution": "AABC/DABC/DABC/DACC"
+          "board": "NL1:A2A/BC2/2B1/D1DC",
+          "solution": "AAAA/BCCC/BBBC/DDDC"
         },
         {
           "id": "04",
-          "board": "NL1:ABCD/4/1BC1/2AD",
-          "solution": "ABCD/ABCD/ABCD/AAAD"
+          "board": "NL1:AB1C/3D/2C1/ABD1",
+          "solution": "ABCC/ABCD/ABCD/ABDD"
         },
         {
           "id": "05",
+          "board": "NL1:A2B/CDA1/2EB/CD1E",
+          "solution": "AAAB/CDAB/CDEB/CDEE"
+        },
+        {
+          "id": "06",
+          "board": "NL1:A3/B1B1/A3/C2C",
+          "solution": "AAAA/BBBA/AAAA/CCCC"
+        },
+        {
+          "id": "07",
+          "board": "NL1:2AB/AB2/3C/CD1D",
+          "solution": "AAAB/ABBB/CCCC/CDDD"
+        },
+        {
+          "id": "08",
+          "board": "NL1:A1BC/1BC1/1D1D/3A",
+          "solution": "ABBC/ABCC/ADDD/AAAA"
+        },
+        {
+          "id": "09",
+          "board": "NL1:A2A/BCD1/2C1/2BD",
+          "solution": "AAAA/BCDD/BCCD/BBBD"
+        },
+        {
+          "id": "10",
+          "board": "NL1:AB1B/2AC/2D1/DC2",
+          "solution": "ABBB/AAAC/DDDC/DCCC"
+        },
+        {
+          "id": "11",
           "board": "NL1:1A1B/AC1D/C1B1/E1ED",
           "solution": "AABB/ACBD/CCBD/EEED"
         },
         {
-          "id": "06",
-          "board": "NL1:ABC1/2B1/2AC/D2D",
-          "solution": "ABCC/ABBC/AAAC/DDDD"
-        },
-        {
-          "id": "07",
-          "board": "NL1:A2A/BC1D/1BC1/D3",
-          "solution": "AAAA/BCCD/BBCD/DDDD"
-        },
-        {
-          "id": "08",
-          "board": "NL1:A1AB/4/CD2/D1CB",
-          "solution": "AAAB/CCCB/CDCB/DDCB"
-        },
-        {
-          "id": "09",
-          "board": "NL1:1AB1/2CB/ACD1/E1ED",
-          "solution": "AABB/ACCB/ACDD/EEED"
-        },
-        {
-          "id": "10",
-          "board": "NL1:A2A/B1C1/D1B1/2DC",
-          "solution": "AAAA/BBCC/DBBC/DDDC"
-        },
-        {
-          "id": "11",
-          "board": "NL1:3A/BCB1/D1CA/3D",
-          "solution": "BBBA/BCBA/DCCA/DDDD"
-        },
-        {
           "id": "12",
-          "board": "NL1:A1B1/C1AB/3C/D2D",
-          "solution": "AABB/CAAB/CCCC/DDDD"
+          "board": "NL1:3A/1BC1/2BA/CD1D",
+          "solution": "CCCA/CBCA/CBBA/CDDD"
         },
         {
           "id": "13",
-          "board": "NL1:AB2/1C1B/1ACD/D3",
-          "solution": "ABBB/ACCB/AACD/DDDD"
-        },
-        {
-          "id": "14",
-          "board": "NL1:AB2/2A1/CD2/1CDB",
-          "solution": "ABBB/AAAB/CDDB/CCDB"
-        },
-        {
-          "id": "15",
-          "board": "NL1:A1BC/2C1/A3/D1DB",
-          "solution": "ABBC/ABCC/ABBB/DDDB"
-        },
-        {
-          "id": "16",
-          "board": "NL1:A3/BC2/1BC1/A3",
-          "solution": "AAAA/BCCA/BBCA/AAAA"
-        },
-        {
-          "id": "17",
-          "board": "NL1:A1B1/CADB/1E2/C1ED",
-          "solution": "AABB/CADB/CEDD/CEED"
-        },
-        {
-          "id": "18",
-          "board": "NL1:A1AB/B3/C2C/D2D",
-          "solution": "AAAB/BBBB/CCCC/DDDD"
-        },
-        {
-          "id": "19",
-          "board": "NL1:A2B/1BCD/A3/C1D1",
-          "solution": "ABBB/ABCD/ACCD/CCDD"
-        },
-        {
-          "id": "20",
-          "board": "NL1:A2A/B1C1/D3/1DBC",
-          "solution": "AAAA/BBCC/DBBC/DDBC"
-        },
-        {
-          "id": "21",
-          "board": "NL1:3A/AB1B/3C/CD1D",
-          "solution": "AAAA/ABBB/CCCC/CDDD"
-        },
-        {
-          "id": "22",
-          "board": "NL1:ABC1/4/AD1C/D2B",
-          "solution": "ABCC/ABBC/ADBC/DDBB"
-        },
-        {
-          "id": "23",
           "board": "NL1:A2A/1BCD/1C2/2BD",
           "solution": "AAAA/BBCD/BCCD/BBBD"
         },
         {
+          "id": "14",
+          "board": "NL1:1A1B/1CBD/2D1/A2C",
+          "solution": "AABB/ACBD/ACDD/ACCC"
+        },
+        {
+          "id": "15",
+          "board": "NL1:1ABC/AB2/4/CD1D",
+          "solution": "AABC/ABBC/CCCC/CDDD"
+        },
+        {
+          "id": "16",
+          "board": "NL1:A1BC/DA2/4/DBC1",
+          "solution": "AABC/DABC/DBBC/DBCC"
+        },
+        {
+          "id": "17",
+          "board": "NL1:A2B/3C/1BCD/1AD1",
+          "solution": "ABBB/ABCC/ABCD/AADD"
+        },
+        {
+          "id": "18",
+          "board": "NL1:AB2/1C1B/1ACD/D3",
+          "solution": "ABBB/ACCB/AACD/DDDD"
+        },
+        {
+          "id": "19",
+          "board": "NL1:AB2/2CB/1CD1/2AD",
+          "solution": "ABBB/ACCB/ACDD/AAAD"
+        },
+        {
+          "id": "20",
+          "board": "NL1:AB1C/1AB1/1DC1/DE1E",
+          "solution": "ABBC/AABC/DDCC/DEEE"
+        },
+        {
+          "id": "21",
+          "board": "NL1:3A/BCB1/D1CA/3D",
+          "solution": "BBBA/BCBA/DCCA/DDDD"
+        },
+        {
+          "id": "22",
+          "board": "NL1:A2B/1BC1/2D1/ADC1",
+          "solution": "ABBB/ABCC/ADDC/ADCC"
+        },
+        {
+          "id": "23",
+          "board": "NL1:3A/1B2/C2A/B2C",
+          "solution": "CCCA/CBCA/CBCA/BBCC"
+        },
+        {
           "id": "24",
-          "board": "NL1:1AB1/2CB/1CD1/2AD",
-          "solution": "AABB/ACCB/ACDD/AAAD"
+          "board": "NL1:A2A/4/1B2/1CBC",
+          "solution": "AAAA/CCCC/CBBC/CCBC"
         },
         {
           "id": "25",
-          "board": "NL1:1A1B/1CBC/4/3A",
-          "solution": "AABB/ACBC/ACCC/AAAA"
+          "board": "NL1:A2B/1BC1/1D1C/1A1D",
+          "solution": "ABBB/ABCC/ADDC/AADD"
         },
         {
           "id": "26",
-          "board": "NL1:A1BC/BA2/3C/D2D",
-          "solution": "AABC/BABC/BBBC/DDDD"
+          "board": "NL1:AB1B/4/CD1A/1C1D",
+          "solution": "ABBB/AAAA/CDDA/CCDD"
         },
         {
           "id": "27",
-          "board": "NL1:A1AB/4/1CD1/D1CB",
-          "solution": "AAAB/DDDB/DCDB/DCCB"
+          "board": "NL1:1AB1/ACDB/3D/CE1E",
+          "solution": "AABB/ACDB/CCDD/CEEE"
         },
         {
           "id": "28",
-          "board": "NL1:A1B1/C3/1BA1/C3",
-          "solution": "AABB/CAAB/CBAB/CBBB"
+          "board": "NL1:A2B/C1BA/4/3C",
+          "solution": "AABB/CABA/CAAA/CCCC"
         },
         {
           "id": "29",
-          "board": "NL1:AB1A/3C/1B2/3C",
-          "solution": "ABAA/ABAC/ABAC/AAAC"
+          "board": "NL1:3A/A3/BCDC/1B1D",
+          "solution": "AAAA/ACCC/BCDC/BBDD"
         },
         {
           "id": "30",
-          "board": "NL1:2AB/1B2/1C2/2AC",
-          "solution": "AAAB/ABBB/ACCC/AAAC"
+          "board": "NL1:ABC1/2B1/A1D1/D1C1",
+          "solution": "ABCC/ABBC/ADDC/DDCC"
         },
         {
           "id": "31",
-          "board": "NL1:3A/ABC1/D2C/1D1B",
-          "solution": "AAAA/ABCC/DBBC/DDBB"
+          "board": "NL1:AB2/4/1CA1/CB2",
+          "solution": "ABBB/AAAB/CCAB/CBBB"
         },
         {
           "id": "32",
-          "board": "NL1:3A/1B2/A1C1/C1B1",
-          "solution": "AAAA/ABBB/ACCB/CCBB"
+          "board": "NL1:4/1A1B/1C2/B1CA",
+          "solution": "BBBB/BAAB/BCAA/BCCA"
         }
       ]
     },
@@ -274,103 +274,103 @@
         },
         {
           "id": "02",
-          "board": "NL1:ABC2/3BC/1D2D/1E2E/4A",
-          "solution": "ABCCC/ABBBC/ADDDD/AEEEE/AAAAA"
+          "board": "NL1:3AB/1C1C1/3A1/D2D1/E1EB1",
+          "solution": "AAAAB/ACCCB/AAAAB/DDDDB/EEEBB"
         },
         {
           "id": "03",
-          "board": "NL1:A2AB/C2D1/E4/CE1D1/3B1",
-          "solution": "AAAAB/CCCDB/EECDB/CECDB/CCCBB"
+          "board": "NL1:ABC1D/2BC1/1E1ED/3AF/G1GF1",
+          "solution": "ABCCD/ABBCD/AEEED/AAAAF/GGGFF"
         },
         {
           "id": "04",
-          "board": "NL1:4A/BCDB1/E4/2CDA/4E",
-          "solution": "BBBBA/BCDBA/ECDDA/ECCDA/EEEEE"
+          "board": "NL1:4A/4B/A1C1C/D3B/1DE1E",
+          "solution": "AAAAA/ABBBB/ABCCC/DBBBB/DDEEE"
         },
         {
           "id": "05",
-          "board": "NL1:ABC1C/5/1DE2/2DE1/2AB1",
-          "solution": "ABCCC/ABBBB/ADEEB/ADDEB/AAABB"
+          "board": "NL1:A4/3B1/BC3/D1DC1/A4",
+          "solution": "AAAAA/BBBBA/BCCCA/DDDCA/AAAAA"
         },
         {
           "id": "06",
-          "board": "NL1:2AB1/1CD2/2C2/2AD1/B4",
-          "solution": "AAABB/ACDDB/ACCDB/AAADB/BBBBB"
+          "board": "NL1:4A/1B2C/2D2/ADB2/C4",
+          "solution": "AAAAA/ABBBC/ADDBC/ADBBC/CCCCC"
         },
         {
           "id": "07",
-          "board": "NL1:AB3/3A1/CB3/4C/D3D",
-          "solution": "ABBBB/AAAAB/CBBBB/CCCCC/DDDDD"
-        },
-        {
-          "id": "08",
-          "board": "NL1:1A1BC/1B1C1/4D/E1EA1/D4",
-          "solution": "AABBC/ABBCC/AAAAD/EEEAD/DDDDD"
-        },
-        {
-          "id": "09",
-          "board": "NL1:3AB/CD3/B1CA1/3D1/5",
-          "solution": "CCCAB/CDCAB/BDCAB/BDDDB/BBBBB"
-        },
-        {
-          "id": "10",
-          "board": "NL1:ABC2/2D2/A2D1/1E1B1/EC3",
-          "solution": "ABCCC/ABDDC/ABBDC/EEBBC/ECCCC"
-        },
-        {
-          "id": "11",
-          "board": "NL1:A2BC/1BAD1/5/5/DC3",
-          "solution": "ABBBC/ABADC/AAADC/DDDDC/DCCCC"
-        },
-        {
-          "id": "12",
-          "board": "NL1:A4/1B1CA/1D2E/3EC/BD3",
-          "solution": "AAAAA/BBCCA/BDCEE/BDCEC/BDCCC"
-        },
-        {
-          "id": "13",
-          "board": "NL1:4A/4B/2C1C/3BD/AD3",
-          "solution": "AAAAA/ABBBB/ABCCC/ABBBD/ADDDD"
-        },
-        {
-          "id": "14",
-          "board": "NL1:AB2B/2ACD/5/1E1E1/3CD",
-          "solution": "ABBBB/AAACD/CCCCD/CEEED/CCCCD"
-        },
-        {
-          "id": "15",
-          "board": "NL1:4A/BC3/D3A/ED3/1E1CB",
-          "solution": "BBBBA/BCCBA/DDCBA/EDCBB/EECCB"
-        },
-        {
-          "id": "16",
-          "board": "NL1:4A/AB1CD/D1CB1/5/5",
-          "solution": "AAAAA/ABCCD/DBCBD/DBBBD/DDDDD"
-        },
-        {
-          "id": "17",
-          "board": "NL1:AB3/5/C4/1D3/DC1AB",
-          "solution": "ABBBB/AAAAB/CCCAB/DDCAB/DCCAB"
-        },
-        {
-          "id": "18",
-          "board": "NL1:3AB/AC3/D1CBD/E4/4E",
-          "solution": "AAAAB/ACCBB/DDCBD/EDDDD/EEEEE"
-        },
-        {
-          "id": "19",
-          "board": "NL1:2ABC/1B3/2C2/DAE2/3DE",
-          "solution": "AAABC/ABBBC/AACCC/DAEEE/DDDDE"
-        },
-        {
-          "id": "20",
           "board": "NL1:3AB/5/2C2/1D2B/AC2D",
           "solution": "AAAAB/ADDDB/ADCDB/ADCDB/ACCDD"
         },
         {
+          "id": "08",
+          "board": "NL1:4A/1BC1C/A4/3D1/DB3",
+          "solution": "AAAAA/ABCCC/ABBBB/DDDDB/DBBBB"
+        },
+        {
+          "id": "09",
+          "board": "NL1:A2AB/C2D1/E4/CE1D1/3B1",
+          "solution": "AAAAB/CCCDB/EECDB/CECDB/CCCBB"
+        },
+        {
+          "id": "10",
+          "board": "NL1:3AB/1C3/4B/D2AD/C4",
+          "solution": "DDDAB/DCDAB/DCDAB/DCDAD/CCDDD"
+        },
+        {
+          "id": "11",
+          "board": "NL1:4A/1BC2/3D1/AE2C/E1B1D",
+          "solution": "AAAAA/ABCCC/ABBDC/AEBDC/EEBDD"
+        },
+        {
+          "id": "12",
+          "board": "NL1:A2AB/CB3/1C2D/3E1/DF1FE",
+          "solution": "AAAAB/CBBBB/CCDDD/DDDEE/DFFFE"
+        },
+        {
+          "id": "13",
+          "board": "NL1:A4/BC1D1/1B3/5/CD2A",
+          "solution": "AAAAA/BCCDA/BBCDA/CCCDA/CDDDA"
+        },
+        {
+          "id": "14",
+          "board": "NL1:ABC1C/5/3D1/1D1E1/1AEB1",
+          "solution": "ABCCC/ABBBB/ADDDB/ADEEB/AAEBB"
+        },
+        {
+          "id": "15",
+          "board": "NL1:A3A/4B/5/1C1D1/BD1C1",
+          "solution": "AAAAA/BBBBB/BCCCC/BCDDC/BDDCC"
+        },
+        {
+          "id": "16",
+          "board": "NL1:1A3/1BCB1/5/3A1/D2DC",
+          "solution": "AACCC/ABCBC/ABBBC/AAAAC/DDDDC"
+        },
+        {
+          "id": "17",
+          "board": "NL1:A4/BCD2/2C2/1D3/1BA2",
+          "solution": "AAAAA/BCDDA/BCCDA/BDDDA/BBAAA"
+        },
+        {
+          "id": "18",
+          "board": "NL1:4A/4B/ACD2/CD3/4B",
+          "solution": "AAAAA/ACCCB/ACDCB/CDDCB/CCCCB"
+        },
+        {
+          "id": "19",
+          "board": "NL1:A1A1B/C3D/E4/CE2D/4B",
+          "solution": "AAABB/CCCBD/EECBD/CECBD/CCCBB"
+        },
+        {
+          "id": "20",
+          "board": "NL1:4A/5/2BCD/A4/D2BC",
+          "solution": "AAAAA/ADDDD/ADBCD/ADBCC/DDBBC"
+        },
+        {
           "id": "21",
-          "board": "NL1:2AB1/AC1D1/C2EB/5/DF1FE",
-          "solution": "AAABB/ACDDB/CCDEB/DDDEE/DFFFE"
+          "board": "NL1:AB1C1/1A3/2DB1/1C3/DE2E",
+          "solution": "ABBCC/AABBC/DDDBC/DCCCC/DEEEE"
         },
         {
           "id": "22",
@@ -379,53 +379,53 @@
         },
         {
           "id": "23",
-          "board": "NL1:A3A/B1C2/D2E1/2EC1/D3B",
-          "solution": "AAAAA/BBCCC/DBEEC/DBECC/DBBBB"
+          "board": "NL1:ABC2/2D2/A2D1/1E1B1/EC3",
+          "solution": "ABCCC/ABDDC/ABBDC/EEBBC/ECCCC"
         },
         {
           "id": "24",
-          "board": "NL1:A3B/5/2CBC/A3D/D4",
-          "solution": "ABBBB/ABCCC/ABCBC/ABBBD/DDDDD"
+          "board": "NL1:AB2C/3B1/1CAD1/1D3/5",
+          "solution": "ABBBC/AAABC/CCADC/CDDDC/CCCCC"
         },
         {
           "id": "25",
-          "board": "NL1:1AB1B/4C/1DE2/A4/E1D1C",
-          "solution": "AABBB/ADDDC/ADEDC/AEEDC/EEDDC"
+          "board": "NL1:5/A1BC1/2C2/BA3/D3D",
+          "solution": "AAAAA/ABBCA/BBCCA/BAAAA/DDDDD"
         },
         {
           "id": "26",
-          "board": "NL1:3AB/1C3/1D3/1ADC1/B4",
-          "solution": "AAAAB/ACCCB/ADDCB/AADCB/BBBBB"
+          "board": "NL1:2AB1/AC1D1/C2EB/5/DF1FE",
+          "solution": "AAABB/ACDDB/CCDEB/DDDEE/DFFFE"
         },
         {
           "id": "27",
-          "board": "NL1:A4/1B1C1/5/1CA1D/BD3",
-          "solution": "AAAAA/BBCCA/BCCAA/BCAAD/BDDDD"
+          "board": "NL1:AB3/2AC1/5/1D1B1/1C2D",
+          "solution": "ABBBB/AAACB/CCCCB/CDDBB/CCDDD"
         },
         {
           "id": "28",
-          "board": "NL1:1AB2/A2CB/5/C2D1/E1D1E",
-          "solution": "AABBB/ACCCB/CCEEE/CEEDE/EEDDE"
+          "board": "NL1:5/AB3/1CD2/C2B1/D1A2",
+          "solution": "AAAAA/ABBBA/CCDBA/CDDBA/DDAAA"
         },
         {
           "id": "29",
-          "board": "NL1:A2B1/1C1A1/1B3/4C/D3D",
-          "solution": "AAABB/CCAAB/CBBBB/CCCCC/DDDDD"
+          "board": "NL1:1A3/3BC/4D/A1BD1/C1E1E",
+          "solution": "AACCC/ACCBC/ACBBD/ACBDD/CCEEE"
         },
         {
           "id": "30",
-          "board": "NL1:A4/3BA/1CD2/4B/2D1C",
-          "solution": "AAAAA/DDDBA/DCDBB/DCCCB/DDDCC"
+          "board": "NL1:A1A1B/B3C/5/DE1CD/E4",
+          "solution": "AAABB/BBBBC/DDDCC/DEDCD/EEDDD"
         },
         {
           "id": "31",
-          "board": "NL1:A1A1B/4C/1D3/2BD1/C4",
-          "solution": "AAABB/BBBBC/BDDDC/BBBDC/CCCCC"
+          "board": "NL1:3A1/1B3/5/1CB1A/D1D1C",
+          "solution": "CCCAA/CBCCA/CBBCA/CCBCA/DDDCC"
         },
         {
           "id": "32",
-          "board": "NL1:AB2C/3B1/1CAD1/1D3/5",
-          "solution": "ABBBC/AAABC/CCADC/CDDDC/CCCCC"
+          "board": "NL1:A3B/1B1CD/A4/DC2E/3E1",
+          "solution": "ABBBB/ABCCD/ACCDD/DCDDE/DDDEE"
         }
       ]
     },
@@ -437,163 +437,163 @@
       "puzzles": [
         {
           "id": "01",
-          "board": "NL1:AB2CD/2CD2/2A1EF/1B1EG1/3G2/H3HF",
-          "solution": "ABCCCD/ABCDDD/ABAEEF/ABAEGF/AAAGGF/HHHHHF"
+          "board": "NL1:A4B/2C2D/6/1ECE2/1B4/4AD",
+          "solution": "AEEEBB/AECEBD/AECEBD/AECEBD/ABBBBD/AAAAAD"
         },
         {
           "id": "02",
-          "board": "NL1:4AB/4C1/2DB2/5D/5C/5A",
-          "solution": "AAAAAB/ACCCCB/ACDBBB/ACDDDD/ACCCCC/AAAAAA"
+          "board": "NL1:A3BA/CDC3/6/6/1D2B1/6",
+          "solution": "AAAABA/CDCABA/CDCABA/CDCABA/CDCABA/CCCAAA"
         },
         {
           "id": "03",
-          "board": "NL1:5A/BCD1B1/E2DF1/1F1C2/E5/A5",
-          "solution": "BBBBBA/BCDDBA/ECCDFA/EFCCFA/EFFFFA/AAAAAA"
+          "board": "NL1:A4A/6/4B1/1BCD2/DE1F1F/E4C",
+          "solution": "AAAAAA/DDDDDD/DBBBBD/DBCDDD/DECFFF/EECCCC"
         },
         {
           "id": "04",
-          "board": "NL1:4AB/1C1DE1/2D3/2CEA1/6/B5",
-          "solution": "AAAAAB/ACDDEB/ACDEEB/ACCEAB/AAAAAB/BBBBBB"
+          "board": "NL1:A5/B3B1/CA4/1DC3/4D1/6",
+          "solution": "AAAAAA/BBBBBA/CAAAAA/CDCCCC/CDDDDC/CCCCCC"
         },
         {
           "id": "05",
-          "board": "NL1:6/6/2A3/2BA2/1C1C2/DB1D2",
-          "solution": "DDDDDD/DCCCCD/DCAACD/DCBACD/DCBCCD/DBBDDD"
+          "board": "NL1:A3AB/4C1/2D3/2E2B/F5/D1E1FC",
+          "solution": "AAAAAB/FFFFCB/FDDFCB/FDEFCB/FDEFCC/DDEFFC"
         },
         {
           "id": "06",
-          "board": "NL1:1A3B/1CB1CD/4E1/3F2/1FE3/1AD3",
-          "solution": "AABBBB/ACBCCD/ACCCED/AFFFED/AFEEED/AADDDD"
+          "board": "NL1:A5/4B1/3CD1/2B2E/2C3/A3ED",
+          "solution": "AEEEEE/AEBBBE/AEBCDE/AEBCDE/AECCDD/AEEEED"
         },
         {
           "id": "07",
-          "board": "NL1:ABC3/3D1C/3E1D/F3EG/6/F2ABG",
-          "solution": "ABCCCC/ABBDDC/AABEDD/FABEEG/FABBBG/FAAABG"
-        },
-        {
-          "id": "08",
-          "board": "NL1:A5/1B2CA/3D1E/1CF3/B1G3/G1F1DE",
-          "solution": "AAAAAA/BBCCCA/BCCDDE/BCFFDE/BGGFDE/GGFFDE"
-        },
-        {
-          "id": "09",
-          "board": "NL1:A4A/2B1CB/4D1/2ED2/1C2E1/6",
-          "solution": "AAAAAA/BBBCCB/BCCCDB/BCEDDB/BCEEEB/BBBBBB"
-        },
-        {
-          "id": "10",
-          "board": "NL1:1ABCD1/6/2D3/2E3/1B2C1/1AE3",
-          "solution": "AABCDD/ABBCCD/ABDDCD/ABEDCD/ABEDCD/AAEDDD"
-        },
-        {
-          "id": "11",
-          "board": "NL1:A2ABC/1D1E2/D5/E1B3/2FC1G/FG4",
-          "solution": "AAAABC/DDEEBC/DEEBBC/EEBBCC/FFFCCG/FGGGGG"
-        },
-        {
-          "id": "12",
-          "board": "NL1:5A/1B1C2/1D4/3E2/1DEAB1/4C1",
-          "solution": "AAAAAA/ABBCCC/ADBBBC/ADEEBC/ADEABC/AAAACC"
-        },
-        {
-          "id": "13",
-          "board": "NL1:1A3B/4CA/4D1/2CB2/4D1/6",
-          "solution": "AABBBB/ABBCCA/ABCCDA/ABCBDA/ABBBDA/AAAAAA"
-        },
-        {
-          "id": "14",
-          "board": "NL1:A5/BC1D2/1A4/3CD1/1E4/B4E",
-          "solution": "AAAAAA/BCCDDA/BACCDA/BAACDA/BEAAAA/BEEEEE"
-        },
-        {
-          "id": "15",
           "board": "NL1:6/1A4/B2C2/DA4/3CD1/B5",
           "solution": "BBBBBB/BADDDB/BADCDB/DADCDB/DDDCDB/BBBBBB"
         },
         {
+          "id": "08",
+          "board": "NL1:5A/2B2C/2C2B/A4D/E3E1/D5",
+          "solution": "AAAAAA/ABBCCC/ABCCBB/ABBBBD/EEEEED/DDDDDD"
+        },
+        {
+          "id": "09",
+          "board": "NL1:A1ABCD/6/6/2DE2/1E1C2/1B4",
+          "solution": "AAABCD/BBBBCD/BEEECD/BEDECD/BEDCCD/BBDDDD"
+        },
+        {
+          "id": "10",
+          "board": "NL1:A4A/6/6/2B2C/2DB2/CE2DE",
+          "solution": "AAAAAA/CCCCCC/CEEEEC/CEBBEC/CEDBEE/CEDDDE"
+        },
+        {
+          "id": "11",
+          "board": "NL1:6/4A1/1AB3/2CD2/6/DB3C",
+          "solution": "CCCCCC/CAAAAC/CABBBC/CCCDBC/DDDDBC/DBBBBC"
+        },
+        {
+          "id": "12",
+          "board": "NL1:6/4A1/1BC3/1C4/6/DBA2D",
+          "solution": "DDDDDD/DBBBAD/DBCBAD/DCCBAD/DBBBAD/DBAAAD"
+        },
+        {
+          "id": "13",
+          "board": "NL1:AB4/2CD2/2E1D1/3EF1/1A1B2/F4C",
+          "solution": "ABCCCC/ABCDDC/ABEEDC/ABBEFC/AABBFC/FFFFFC"
+        },
+        {
+          "id": "14",
+          "board": "NL1:A4A/B3C1/6/1D1EB1/4E1/CD4",
+          "solution": "AAAAAA/BBBBCC/CCCBBC/CDCEBC/CDCEEC/CDCCCC"
+        },
+        {
+          "id": "15",
+          "board": "NL1:5A/1B1C2/1D4/3E2/1DEAB1/4C1",
+          "solution": "AAAAAA/ABBCCC/ADBBBC/ADEEBC/ADEABC/AAAACC"
+        },
+        {
           "id": "16",
-          "board": "NL1:6/1A1BA1/1C4/D2B2/C5/E1ED2",
-          "solution": "DDDDDD/DAABAD/DCABAD/DCABAD/CCAAAD/EEEDDD"
+          "board": "NL1:A4B/6/3C2/3D2/4C1/2ABD1",
+          "solution": "ABBBBB/ABDDDD/ABDCCD/ABDDCD/ABBBCD/AAABDD"
         },
         {
           "id": "17",
+          "board": "NL1:A5/B3C1/AB4/5D/5C/DE3E",
+          "solution": "AAADDD/BBADCD/ABADCD/AAADCD/DDDDCC/DEEEEE"
+        },
+        {
+          "id": "18",
+          "board": "NL1:AB3B/1C4/2AD2/3E2/1C1D2/1E4",
+          "solution": "ABBBBB/ACCCCC/AAADDC/EEEEDC/ECCDDC/EECCCC"
+        },
+        {
+          "id": "19",
+          "board": "NL1:AB4/4AB/2C3/1DE1FE/2G2F/C1D2G",
+          "solution": "ABBBBB/AAAAAB/CCCEEE/CDEEFE/CDGGFF/CDDGGG"
+        },
+        {
+          "id": "20",
+          "board": "NL1:5A/5B/1BC2D/5C/1E2D1/EA4",
+          "solution": "AAAAAA/ABBBBB/ABCCDD/AAACDC/EEACDC/EAACCC"
+        },
+        {
+          "id": "21",
           "board": "NL1:6/4A1/1A4/B2CD1/EDC1E1/5B",
           "solution": "BBBBBB/BAAAAB/BADDDB/BDDCDB/EDCCEB/EEEEEB"
         },
         {
-          "id": "18",
-          "board": "NL1:5A/1BC1D1/2B1E1/DC4/AE4/6",
-          "solution": "DDDDDA/DBCCDA/DBBCEA/DCCCEA/AEEEEA/AAAAAA"
-        },
-        {
-          "id": "19",
-          "board": "NL1:2AB1B/1CD1EA/3D2/3C2/F2E2/1F4",
-          "solution": "AAABBB/ACDDEA/ACCDEA/AACCEA/FAAEEA/FFAAAA"
-        },
-        {
-          "id": "20",
-          "board": "NL1:6/A3B1/6/BC1D2/CD4/5A",
-          "solution": "AAAAAA/ABBBBA/BBCCCA/BCCDCA/CDDDCA/CCCCCA"
-        },
-        {
-          "id": "21",
-          "board": "NL1:A4B/4A1/C1D3/2C2E/DB4/E5",
-          "solution": "AAAAAB/CCCCAB/CDDCBB/DDCCBE/DBBBBE/EEEEEE"
-        },
-        {
           "id": "22",
-          "board": "NL1:A5/4B1/1B1C1A/1D3D/2E1E1/C5",
-          "solution": "AAAAAA/CCCCBA/CBBCBA/CDBBBD/CDEEED/CDDDDD"
+          "board": "NL1:A5/2B1C1/6/6/DA2CD/5B",
+          "solution": "ADDDDD/ADBBCD/ADDBCD/AADBCD/DADBCD/DDDBBB"
         },
         {
           "id": "23",
-          "board": "NL1:A2B2/1C2D1/2EA2/2B1D1/2E3/5C",
-          "solution": "AAABBB/CCAADB/CEEADB/CEBBDB/CEEBBB/CCCCCC"
+          "board": "NL1:6/4A1/1BC3/3B2/1C4/DA1D2",
+          "solution": "DDDDDD/DBBBAD/DBCBAD/DCCBAD/DCAAAD/DAADDD"
         },
         {
           "id": "24",
-          "board": "NL1:3AB1/1C4/1B1D2/2DC2/6/5A",
-          "solution": "AAAABB/ACCCCB/ABDDCB/ABDCCB/ABBBBB/AAAAAA"
+          "board": "NL1:AB3C/3B1D/1E4/2FA2/1FEGCD/5G",
+          "solution": "ABBBCC/AAABCD/EEAACD/EFFACD/EFEGCD/EEEGGG"
         },
         {
           "id": "25",
-          "board": "NL1:A1B3/1BC1D1/2E3/FAF1D1/4E1/C5",
-          "solution": "ABBCCC/ABCCDC/AAEEDC/FAFEDC/FFFEEC/CCCCCC"
+          "board": "NL1:6/A3BA/2C1CD/1DE3/4E1/2B3",
+          "solution": "AAAAAA/ABBBBA/BBCCCD/BDEEED/BDDDED/BBBDDD"
         },
         {
           "id": "26",
-          "board": "NL1:5A/6/1BC1C1/1DB3/6/4AD",
-          "solution": "AAAAAA/ABBBBB/ABCCCB/ADBBBB/ADDDDD/AAAAAD"
+          "board": "NL1:A4B/2C1BC/3D2/5E/2D1F1/2AFE1",
+          "solution": "ADDDBB/ADCDBC/ADCDCC/ADCCCE/ADDFFE/AAAFEE"
         },
         {
           "id": "27",
-          "board": "NL1:A5/3BC1/1C4/1B4/DE1AE1/2D3",
-          "solution": "AAAAAA/BBBBCA/BCCCCA/BBEEEA/DEEAEA/DDDAAA"
+          "board": "NL1:5A/2B2C/4A1/3C2/2D1BE/D3E1",
+          "solution": "DDDDAA/DBBDAC/DBDDAC/DBDCCC/DBDBBE/DBBBEE"
         },
         {
           "id": "28",
-          "board": "NL1:A5/B3C1/D1C1B1/6/1A3D/6",
-          "solution": "AAAAAA/BBCCCA/DBCBBA/DBBBAA/DAAAAD/DDDDDD"
+          "board": "NL1:A4B/4A1/1C4/1D4/5C/3B1D",
+          "solution": "AAAAAB/BBBBAB/BCCBBB/BDCCCC/BDDDDC/BBBBDD"
         },
         {
           "id": "29",
-          "board": "NL1:5A/6/6/3A2/1BC3/4CB",
-          "solution": "AAAAAA/ABBBBB/ABCCCB/ABCACB/ABCACB/AAAACB"
+          "board": "NL1:A2ABC/1D1E2/D5/E1B3/2FC1G/FG4",
+          "solution": "AAAABC/DDEEBC/DEEBBC/EEBBCC/FFFCCG/FGGGGG"
         },
         {
           "id": "30",
-          "board": "NL1:1A4/1B2C1/2C3/D1B2A/6/5D",
-          "solution": "AABBBB/ABBCCB/AACCBB/DABBBA/DAAAAA/DDDDDD"
+          "board": "NL1:A5/1B2C1/6/2D2D/3C1A/1B4",
+          "solution": "AAADDD/BBADCD/BAADCD/BADDCD/BAACCA/BBAAAA"
         },
         {
           "id": "31",
-          "board": "NL1:A5/1B1CD1/1C4/6/DB3E/3AE1",
-          "solution": "AAAAAA/BBCCDA/BCCDDA/BBDDAA/DBDAAE/DDDAEE"
+          "board": "NL1:A5/1BC1D1/1C2A1/1B2E1/4F1/DF2E1",
+          "solution": "AAAAAA/BBCDDA/BCCDAA/BBDDEE/DDDFFE/DFFFEE"
         },
         {
           "id": "32",
-          "board": "NL1:6/2A1B1/2CB2/3D1A/4C1/D5",
-          "solution": "DDDDDD/DAABBD/DACBDD/DACDDA/DACCCA/DAAAAA"
+          "board": "NL1:6/A3B1/6/B3CD/4E1/AC1E1D",
+          "solution": "AAAAAA/ABBBBA/BBAAAA/BAACCD/AACCED/ACCEED"
         }
       ]
     },
@@ -605,163 +605,163 @@
       "puzzles": [
         {
           "id": "01",
-          "board": "NL1:A6/BC4A/1D1DE1F/7/BE2G2/G2C3/F6",
-          "solution": "AAAAAAA/BCCCCCA/BDDDECF/BEEEECF/BEGGGCF/GGGCCCF/FFFFFFF"
+          "board": "NL1:A3BCD/2E4/7/1FEF3/7/G1GAB2/C5D",
+          "solution": "AFFFBCD/AFEFBCD/AFEFBCD/AFEFBCD/AAAABCD/GGGABCD/CCCCCCD"
         },
         {
           "id": "02",
-          "board": "NL1:2AB1CB/1D1E3/3F3/1D5/1G5/2E2C1/A1GF3",
-          "solution": "AAABBCB/ADEEBCB/ADEFBCB/ADEFBCB/AGEFBCB/AGEFBCB/AGGFBBB"
+          "board": "NL1:5AB/1C1C3/1B4D/4E1F/1EG1G2/1D4F/6A",
+          "solution": "AAAAAAB/ACCCBBB/ABBBBDD/AEEEEDF/AEGGGDF/ADDDDDF/AAAAAAA"
         },
         {
           "id": "03",
-          "board": "NL1:A4B1/CDEDAC1/7/2EF3/2F4/7/6B",
-          "solution": "AAAAABB/CDEDACB/CDEDDCB/CDEFDCB/CDFFDCB/CDDDDCB/CCCCCCB"
+          "board": "NL1:A6/1BCD1D1/1E3CB/6A/1F2F2/1E5/7",
+          "solution": "ABBBBBB/ABCDDDB/AECCCCB/AEEEEEA/AFFFFEA/AEEEEEA/AAAAAAA"
         },
         {
           "id": "04",
-          "board": "NL1:AB5/1C1D1D1/1BC4/4E2/1FG1GF1/7/4AE1",
-          "solution": "ABBBBBB/ACCDDDB/ABCBBBB/ABBBEEE/AFGGGFE/AFFFFFE/AAAAAEE"
+          "board": "NL1:AB3CD/2E2F1/2G4/6D/2GB3/3E1C1/1AF4",
+          "solution": "ABBBCCD/AEEBCFD/AEGBCFD/AEGBCFD/AEGBCFF/AEEECCF/AAFFFFF"
         },
         {
           "id": "05",
-          "board": "NL1:A6/4BC1/BDE4/F2G3/2G4/1DE1F2/5CA",
-          "solution": "AAAAAAA/BBBBBCA/BDEEECA/FDGGECA/FDGEECA/FDEEFCA/FFFFFCA"
+          "board": "NL1:A6/7/1BC1C2/4B2/3DE2/FDG2F1/G2EA2",
+          "solution": "AAAAAAA/FFFFFFA/FBCCCFA/FBBBBFA/FDDDEFA/FDGEEFA/GGGEAAA"
         },
         {
           "id": "06",
-          "board": "NL1:4A1B/1C4D/5E1/3ED2/7/5CB/6A",
-          "solution": "AAAAABB/ACBBBBD/ACBEEED/ACBEDDD/ACBBBBB/ACCCCCB/AAAAAAA"
+          "board": "NL1:6A/7/2B2C1/3D3/2DE1C1/1FE2B1/1AF4",
+          "solution": "AAAAAAA/AFFFFFF/AFBBBCF/AFDDBCF/AFDEBCF/AFEEBBF/AAFFFFF"
         },
         {
           "id": "07",
-          "board": "NL1:A6/1BCDC2/1E5/3FD2/4F2/1E5/5AB",
-          "solution": "ABBBBBB/ABCDCCB/AECDDCB/AECFDCB/AECFFCB/AECCCCB/AAAAAAB"
+          "board": "NL1:AB5/1C3A1/7/4DED/1C5/5E1/B6",
+          "solution": "ABBBBBB/ACAAAAB/ACABBBB/ACABDED/ACABDED/AAABDED/BBBBDDD"
         },
         {
           "id": "08",
-          "board": "NL1:1AB2CD/2E4/6A/5D1/2B1F2/2E1CF1/7",
-          "solution": "AABBCCD/AEEBCDD/AEBBCDA/AEBCCDA/AEBCFFA/AEECCFA/AAAAAAA"
-        },
-        {
-          "id": "09",
-          "board": "NL1:A6/1BCDCE1/B6/2FD2A/1F4E/4G1G/H5H",
-          "solution": "AAAAAAA/BBCDCEA/BCCDCEA/CCFDCEA/CFFCCEE/CCCCGGG/HHHHHHH"
-        },
-        {
-          "id": "10",
-          "board": "NL1:6A/1B4B/7/C6/4D1A/1E2E2/5DC",
-          "solution": "AAAAAAA/ABBBBBB/AAAAAAA/CCCCCCA/DDDDDCA/DEEEECC/DDDDDDC"
-        },
-        {
-          "id": "11",
-          "board": "NL1:AB5/1C5/1B1D3/3C3/E3D2/7/EA5",
-          "solution": "ABBBBBB/ACCCCCB/ABBDDCB/AABCDCB/EABCDCB/EABCCCB/EABBBBB"
-        },
-        {
-          "id": "12",
-          "board": "NL1:6A/1B4C/6D/3D1EC/4E2/6B/1A5",
-          "solution": "AAAAAAA/ABCCCCC/ABCDDDD/ABCDEEC/ABCCECC/ABBCCCB/AABBBBB"
-        },
-        {
-          "id": "13",
-          "board": "NL1:3AB2/4C2/1DE3B/1F5/2DE1GC/1F4G/AH4H",
-          "solution": "AAAABBB/ADDDCCB/ADEDDCB/AFEEDCC/AFDEDGC/AFDDDGG/AHHHHHH"
-        },
-        {
-          "id": "14",
-          "board": "NL1:A2B1C1/D5C/E6/7/F3D2/1F1E3/A4B1",
-          "solution": "AAABBCC/DDAABBC/EDDAABB/EEDDAAB/FEEDDAB/FFEEAAB/AAAAABB"
-        },
-        {
-          "id": "15",
-          "board": "NL1:1A1B2C/AD1C1EF/7/1G1D3/5E1/1G2F2/6B",
-          "solution": "AABBCCC/ADBCCEF/DDBBBEF/DGDDBEF/DGDBBEF/DGDBFFF/DDDBBBB"
-        },
-        {
-          "id": "16",
-          "board": "NL1:2A3B/AC5/D4E1/1C4F/1GB2H1/2F2EH/D5G",
-          "solution": "AAABBBB/ACBBFFF/DCBFFEF/DCBFEEF/DGBFEHH/DGFFEEH/DGGGGGG"
-        },
-        {
-          "id": "17",
-          "board": "NL1:5AB/5C1/2D2EB/7/2DF3/1FE2C1/3A3",
-          "solution": "AAAAAAB/AFFFCCB/AFDFCEB/AFDFCEE/AFDFCCE/AFEEECE/AAAAEEE"
-        },
-        {
-          "id": "18",
-          "board": "NL1:6A/1B4C/1DE1E2/7/1DB4/1F2CF1/3A3",
-          "solution": "AAAAAAA/ABBBBBC/ADEEEBC/ADBBBBC/ADBFFFC/AFFFCFC/AAAACCC"
-        },
-        {
-          "id": "19",
-          "board": "NL1:2A4/AB2C1B/D3E1C/3F3/1E3G1/1F5/DH2GH1",
-          "solution": "AAABBBB/ABBBCCB/DEEEECC/DEFFHHH/DEFHHGH/DFFHGGH/DHHHGHH"
-        },
-        {
-          "id": "20",
-          "board": "NL1:5A1/1B1B2A/3CD2/3E3/3FG2/1F5/EG1D2C",
-          "solution": "CCCCCAA/CBBBCCA/CCCCDCC/EEEEDDC/EFFFGDC/EFGGGDC/EGGDDDC"
-        },
-        {
-          "id": "21",
           "board": "NL1:3A3/5B1/7/3C1C1/1D5/1E2E2/AB4D",
           "solution": "AAAADDD/ADDDDBD/ADBBBBD/ADBCCCD/ADBBBBD/AEEEEBD/ABBBBBD"
         },
         {
-          "id": "22",
-          "board": "NL1:2A1B1C/A5D/B1E2E1/4C2/1F5/7/D5F",
-          "solution": "AAABBCC/ABBBCCD/BBEECED/DDDECED/DFDEEED/DFDDDDD/DFFFFFF"
+          "id": "09",
+          "board": "NL1:7/5A1/2B2C1/4A1D/3EF1C/3B3/D4EF",
+          "solution": "DDDDDDD/DEEEAAD/DEBEACD/DEBEACD/DEBEFCC/DEBBFFF/DEEEEEF"
         },
         {
-          "id": "23",
-          "board": "NL1:A5B/5C1/3D3/6A/2EDEB1/5C1/7",
-          "solution": "ACCCCCB/ACEEECB/ACEDEBB/ACEDEBA/ACEDEBA/ACCCCCA/AAAAAAA"
+          "id": "10",
+          "board": "NL1:A2B1CB/2CD3/6A/3D3/7/7/7",
+          "solution": "ABBBCCB/ABCDCBB/ABCDCBA/ABCDCBA/ABCCCBA/ABBBBBA/AAAAAAA"
         },
         {
-          "id": "24",
-          "board": "NL1:A1AB1C1/3D3/5B1/3EF2/1F4G/1D2G2/E5C",
-          "solution": "AAABBCC/DDDDBBC/DFFFFBC/DFEEFCC/DFECCCG/DDECGGG/EEECCCC"
+          "id": "11",
+          "board": "NL1:A5A/B5C/C3D2/2E4/2DEB2/6F/F6",
+          "solution": "AAAAAAA/BBBBBBC/CDDDDBC/CDEEBBC/CDDEBCC/CCCCCCF/FFFFFFF"
         },
         {
-          "id": "25",
+          "id": "12",
+          "board": "NL1:A4BC/2D1B2/4C1E/2D4/4F2/1GFG3/AE5",
+          "solution": "AGGGBBC/AGDGBCC/AGDGCCE/AGDGGGE/AGFFFGE/AGFGGGE/AEEEEEE"
+        },
+        {
+          "id": "13",
           "board": "NL1:7/5A1/1A3B1/3C3/4D1D/1E2E1B/6C",
           "solution": "DDDDDDD/DAAAAAD/DADDDBD/DDDCDBD/CCCCDBD/CEEEEBB/CCCCCCC"
         },
         {
-          "id": "26",
+          "id": "14",
+          "board": "NL1:3AB2/AC3D1/1EFE3/7/1F2C2/3D3/B6",
+          "solution": "AAAABBB/ACCCCDB/EEFECDB/EFFECDB/EFEECDB/EEEDDDB/BBBBBBB"
+        },
+        {
+          "id": "15",
+          "board": "NL1:AB1CDA1/5D1/E3B2/4C2/7/7/6E",
+          "solution": "ABBCDAA/AABCDDA/EABCBBA/EABCCBA/EABBBBA/EAAAAAA/EEEEEEE"
+        },
+        {
+          "id": "16",
+          "board": "NL1:A5B/3C2D/6B/3DC1A/7/7/7",
+          "solution": "ABBBBBB/ABCCDDD/ABCDDBB/ABCDCBA/ABCCCBA/ABBBBBA/AAAAAAA"
+        },
+        {
+          "id": "17",
           "board": "NL1:A6/B1C4/4D2/2D2A1/E6/1F2F2/EB4C",
           "solution": "AACCCCC/BACAAAC/BAAADAC/BBDDDAC/EBBBBBC/EFFFFBC/EBBBBBC"
         },
         {
-          "id": "27",
-          "board": "NL1:7/2A2B1/1AC3D/2D3B/E6/1E2F2/C3GFG",
-          "solution": "CCCCDDD/CAACDBD/CACCDBD/CCDDDBB/ECCGGGG/EECGFFG/CCCGGFG"
+          "id": "18",
+          "board": "NL1:6A/A5B/7/3C3/2D2C1/3E1D1/5BE",
+          "solution": "AAAAAAA/ABBBBBB/BBEEEEE/BEECCCE/BEDDDCE/BEEEDDE/BBBBBBE"
         },
         {
-          "id": "28",
+          "id": "19",
+          "board": "NL1:2A3B/AC5/D4E1/1C4F/1GB2H1/2F2EH/D5G",
+          "solution": "AAABBBB/ACBBFFF/DCBFFEF/DCBFEEF/DGBFEHH/DGFFEEH/DGGGGGG"
+        },
+        {
+          "id": "20",
+          "board": "NL1:A5B/1B5/2CD3/E4D1/4AF1/G1G4/E3FC1",
+          "solution": "ABBBBBB/ABCCCCC/AACDDDC/EAAAADC/EEEEAFC/GGGEFFC/EEEEFCC"
+        },
+        {
+          "id": "21",
+          "board": "NL1:3A1B1/1C3A1/2C4/1D5/7/1EF1F2/4BED",
+          "solution": "BBBAABB/BCBBAAB/BCCBBBB/BDDDDDD/BEEEEED/BEFFFED/BBBBBED"
+        },
+        {
+          "id": "22",
           "board": "NL1:A4B1/3C3/1D3A1/3EBF1/4E2/1D2F2/2C4",
           "solution": "AAAAABB/CCCCAAB/CDBBBAB/CDBEBFB/CDBEEFB/CDBBFFB/CCCBBBB"
         },
         {
+          "id": "23",
+          "board": "NL1:A2BC1D/6A/1B5/2C1E2/F3DE1/1F5/G5G",
+          "solution": "ABBBCDD/ABCCCDA/ABCDDDA/AACDEEA/FAADDEA/FFAAAAA/GGGGGGG"
+        },
+        {
+          "id": "24",
+          "board": "NL1:6A/1B4C/6D/3D1EC/4E2/6B/1A5",
+          "solution": "AAAAAAA/ABCCCCC/ABCDDDD/ABCDEEC/ABCCECC/ABBCCCB/AABBBBB"
+        },
+        {
+          "id": "25",
+          "board": "NL1:5A1/3B3/1BC2D1/5C1/D1E3A/4EFG/FH2HG1",
+          "solution": "DDDDDAA/DBBBDDA/DBCCCDA/DFFFCCA/DFEFFFA/FFEEEFG/FHHHHGG"
+        },
+        {
+          "id": "26",
+          "board": "NL1:A1B4/5C1/3DC2/2E3F/3GD2/1AB1E2/G3F2",
+          "solution": "ABBEEEE/ABEECCE/ABEDCEE/ABEDDEF/ABBGDEF/AABGEEF/GGGGFFF"
+        },
+        {
+          "id": "27",
+          "board": "NL1:AB5/4CD1/3C3/4DE1/6F/1G4E/A1GB2F",
+          "solution": "ABFFFFF/ABFCCDF/ABFCDDF/ABFFDEF/ABBFFEF/AGBBFEE/AGGBFFF"
+        },
+        {
+          "id": "28",
+          "board": "NL1:A5B/C2D1E1/1A1C3/7/F6/3B3/1F3DE",
+          "solution": "AABBBBB/CABDDEE/CABCDDE/CCBCCDE/FCBBCDE/FCCBCDE/FFCCCDE"
+        },
+        {
           "id": "29",
-          "board": "NL1:7/5A1/5B1/2B4/4C2/1D1C3/1E1DA1E",
-          "solution": "EEEEEEE/EAAAAAE/EABBBBE/EABAAAE/EAAACAE/EDDCCAE/EEDDAAE"
+          "board": "NL1:7/1A5/1B2C1B/C2D3/2E4/2A1E2/6D",
+          "solution": "BBBBBBB/BAADDDB/BBADCDB/CAADCDD/CAEECCD/CAAEECD/CCCCCCD"
         },
         {
           "id": "30",
-          "board": "NL1:AB5/1A1CDE1/6C/1FED2F/7/6B/7",
-          "solution": "ABBCCCC/AABCDEC/BBBDDEC/BFEDEEF/BFEEEFF/BFFFFFB/BBBBBBB"
+          "board": "NL1:A6/1B5/4C2/D3DA1/E1CF3/4F2/1E4B",
+          "solution": "ABBBBBB/ABAAAAB/AAACCAB/DDCCDAB/EDCFDDB/EDDFFDB/EEDDDDB"
         },
         {
           "id": "31",
-          "board": "NL1:3AB2/1C3D1/4A2/E6/CF5/2F1E2/4D1B",
-          "solution": "EEEABBB/ECEAADB/ECEEADB/ECCEEDB/CFCCEDB/CFFCEDB/CCCCDDB"
+          "board": "NL1:3AB2/4C1B/2D4/1E5/1DF4/3F2C/A5E",
+          "solution": "AAAABBB/AEEECCB/AEDEECC/AEDDEEC/ADFDDEC/ADFFDEC/ADDDDEE"
         },
         {
           "id": "32",
-          "board": "NL1:A6/1B5/4C2/D3DA1/E1CF3/4F2/1E4B",
-          "solution": "ABBBBBB/ABAAAAB/AAACCAB/DDCCDAB/EDCFDDB/EDDFFDB/EEDDDDB"
+          "board": "NL1:1AB1CDE/A6/FB5/2CD2G/H1F1I2/1H2J1G/I2J2E",
+          "solution": "AABCCDE/ABBCDDE/FBCCDEE/FFCDDEG/HFFIIEG/HHIIJEG/IIIJJEE"
         }
       ]
     },
@@ -773,163 +773,163 @@
       "puzzles": [
         {
           "id": "01",
-          "board": "NL1:3AB2B/1CDEF2F/8/3GH1HE/2D1GI2/2J2JC1/8/6AI",
-          "solution": "AAAABBBB/ACDEFFFF/ACDEEEEE/ACDGHHHE/ACDGGIII/ACJJJJCI/ACCCCCCI/AAAAAAAI"
+          "board": "NL1:7A/7B/7C/3D3D/1B5C/1EF3FA/6E1/8",
+          "solution": "AAAAAAAA/ABBBBBBB/ABCCCCCC/ABCDDDDD/ABCCCCCC/AEFFFFFA/AEEEEEEA/AAAAAAAA"
         },
         {
           "id": "02",
-          "board": "NL1:1AB5/1C4D1/8/E7/F1F5/8/1G1G2D1/2EA2CB",
-          "solution": "AABBBBBB/ACCCCCDB/AAAAACDB/EEEEACDB/FFFEACDB/EEEEACDB/EGGGACDB/EEEAACCB"
+          "board": "NL1:8/A5B1/C1D3D1/4B1E1/6C1/2F2F2/5E2/7A",
+          "solution": "AAAAAAAA/ABBBBBBA/CBDDDDDA/CBBBBEEA/CEEEEECA/CEFFFFCA/CEEEEECA/CCCCCCCA"
         },
         {
           "id": "03",
-          "board": "NL1:AB1AC3/1D6/8/2ED3C/3E3F/5B2/1G3G2/7F",
-          "solution": "ABBACCCC/ADBAAAAC/ADBBBBAC/ADEDDBAC/ADEEDBAF/ADDDDBAF/AGGGGGAF/AAAAAAAF"
+          "board": "NL1:A1BC3A/D4E2/4F3/5CE1/5F2/2B5/8/7D",
+          "solution": "AABCCCCA/DABEEECA/DABEFCCA/DABEFCEA/DABEFFEA/DABEEEEA/DAAAAAAA/DDDDDDDD"
         },
         {
           "id": "04",
-          "board": "NL1:A7/6BC/4C3/6DE/2B2F1G/6D1/1A5G/E2H1H1F",
-          "solution": "ACCCCCCC/ACBBBBBC/ACBCCEEE/ACBCEEDE/ACBCEFDG/ACCCEFDG/AAEEEFFG/EEEHHHFF"
+          "board": "NL1:A3A1BC/B5D1/C7/8/3E4/4FE2/4DF2/8",
+          "solution": "AAAAABBC/BBBBBBDC/CDDDDDDC/CDFFFFFC/CDFEEEFC/CDFFFEFC/CDDDDFFC/CCCCCCCC"
         },
         {
           "id": "05",
-          "board": "NL1:6AB/1C4D1/3E2F1/A1G5/C1H3F1/1I4D1/1H4B1/2I1E2G",
-          "solution": "AAAAAAAB/ACGGGDDB/ACGEGDFB/ACGEGDFB/CCHEGDFB/IIHEGDDB/IHHEGGBB/IIIEEGGG"
+          "board": "NL1:2AB3B/1C6/8/8/3DE2C/1F6/1G2E3/2A2DGF",
+          "solution": "AAABBBBB/ACCCCCCC/AFFFFFFC/AFGGGGFC/AFGDEGFC/AFGDEGFF/AGGDEGGF/AAADDDGF"
         },
         {
           "id": "06",
-          "board": "NL1:A7/5BC1/DE2B3/C2DE1A1/F5FG/8/8/G7",
-          "solution": "AAAAAAAA/DDDDBBCA/DEEDBCCA/CCEDECAA/FCEEECFG/FCCCCCFG/FFFFFFFG/GGGGGGGG"
+          "board": "NL1:7A/1B6/8/5C2/3DCD2/2E3B1/6F1/3AFE2",
+          "solution": "AAAAAAAA/ABEEEEEE/ABEDDDDE/ABEDCCDE/ABEDCDDE/ABEBBBBE/ABBBFFFE/AAAAFEEE"
         },
         {
           "id": "07",
-          "board": "NL1:A1B5/C3C1DB/2A4E/F4G1H/1IFD4/7H/3I2EG/8",
-          "solution": "AABBBBBB/CAACCDDB/CCACDDEE/FCCCDGEH/FIFDDGEH/FIFFFGEH/FIIIFGEG/FFFFFGGG"
+          "board": "NL1:A2B4/1C1D2D1/1E1B4/8/2E2CFA/7G/F4G2/H6H",
+          "solution": "AAABBBBB/CCADDDDB/CEABBBBB/CEAAAAAA/CEECCCFA/CCCCFFFG/FFFFFGGG/HHHHHHHH"
         },
         {
           "id": "08",
-          "board": "NL1:A3B1CD/1B1E4/3F3G/1E4H1/8/1F4H1/1C1D1G2/7A",
-          "solution": "ABBBBCCD/ABEECCDD/AEEFCDDG/AEFFCDHG/AFFCCDHG/AFCCDDHG/ACCDDGGG/AAAAAAAA"
-        },
-        {
-          "id": "09",
-          "board": "NL1:A1B4B/C7/8/5D2/8/4E3/1FEF2C1/2DG2GA",
-          "solution": "AABBBBBB/CAAAAAAA/CCCCCCCA/DDDDDDCA/DFFFFFCA/DFEEEFCA/DFEFFFCA/DDDGGGGA"
-        },
-        {
-          "id": "10",
-          "board": "NL1:AB1CB3/1D3EF1/5F2/1D4G1/4C3/EA6/1G6/8",
-          "solution": "ABBCBEEE/ADBCBEFE/ADBCBFFE/ADBCBBGE/AABCCBGE/EABBBBGE/EGGGGGGE/EEEEEEEE"
-        },
-        {
-          "id": "11",
-          "board": "NL1:8/2AB3C/2D2E1F/8/3BGE2/4D3/2G3F1/C6A",
-          "solution": "CCCCCCCC/CAABGGGC/CADBGEGF/CADBGEGF/CADBGEGF/CADDDGGF/CAGGGGFF/CAAAAAAA"
-        },
-        {
-          "id": "12",
-          "board": "NL1:A6B/1CDCB3/6E1/1D3F2/1A1GFE2/4G1H1/1I1I2J1/2KH1J1K",
-          "solution": "ACCCBBBB/ACDCBKKK/ADDKKKEK/ADKKFFEK/AAKGFEEK/KKKGGHHK/KIIIHHJK/KKKHHJJK"
-        },
-        {
-          "id": "13",
           "board": "NL1:4A3/1B1CBD2/1E3E2/8/8/2FG1GF1/8/C5DA",
           "solution": "CCCCAAAA/CBBCBDDA/CEBBBEDA/CEEEEEDA/CDDDDDDA/CDFGGGFA/CDFFFFFA/CDDDDDDA"
         },
         {
-          "id": "14",
-          "board": "NL1:A5B1/CDE2AF1/4E2B/4D2G/1H5I/2JC1G2/2K3I1/H1J1K2F",
-          "solution": "AAAAAABB/CDEEEAFB/CDDDEFFB/CCCDDFGG/HHCCFFGI/HJJCFGGI/HJKKFFII/HJJKKFFF"
+          "id": "09",
+          "board": "NL1:5A2/3BCD2/2EAF3/6D1/2EB2F1/8/1G5G/2CH3H",
+          "solution": "CCCCCAAA/CBBBCDDA/CBEAFFDA/CBEAAFDA/CBEBAFFA/CBBBAAAA/CGGGGGGG/CCCHHHHH"
         },
         {
-          "id": "15",
-          "board": "NL1:A7/2B3B1/8/4CD1E/FA3C2/8/G4DF1/H2H2GE",
-          "solution": "AFFFFFFF/AFBBBBBF/AFFDDDFF/AAFDCDFE/FAFDCCFE/FFFDDDFE/GGGGGDFE/HHHHGGGE"
+          "id": "10",
+          "board": "NL1:A6B/C1DE1ED1/6A1/CFG5/2H5/4I3/1HF3G1/3BI3",
+          "solution": "AADDDDDB/CADEEEDB/CAAAAAAB/CFGGGGGB/FFHBBBGB/FHHBIBGB/FHFBIBGB/FFFBIBBB"
         },
         {
-          "id": "16",
-          "board": "NL1:7A/B3CD2/A2E4/3F4/2E3G1/2F5/3CDBG1/8",
-          "solution": "BBBBBBBA/BCCCCDBA/ACEEDDBA/ACEFDBBA/ACEFDBGA/ACFFDBGA/ACCCDBGA/AAAAAAAA"
-        },
-        {
-          "id": "17",
-          "board": "NL1:4A1BA/8/2C1C2D/3B4/7E/FG1GF1E1/6DH/H7",
-          "solution": "AAAAABBA/ABBBBBAA/ABCCCAAD/ABBBAADD/AAAAADDE/FGGGFDEE/FFFFFDDH/HHHHHHHH"
-        },
-        {
-          "id": "18",
-          "board": "NL1:3AB2B/8/2AC1D1E/1E1F1C1G/8/6H1/1I1I1HD1/3F3G",
-          "solution": "AAAABBBB/AEEEEEEE/AEACCDDE/AEAFCCDG/AAAFDDDG/FFFFDHHG/FIIIDHDG/FFFFDDDG"
-        },
-        {
-          "id": "19",
-          "board": "NL1:1AB4B/8/2C5/5DC1/3E4/2D5/A1E1F3/G1G2HFH",
-          "solution": "AABBBBBB/AEEEEEEE/AECCCCCE/AEDDDDCE/AEDEEEEE/AEDHHHHH/AEEHFFFH/GGGHHHFH"
-        },
-        {
-          "id": "20",
-          "board": "NL1:A2B3C/1C1ADE2/2F5/1F4B1/1D3GH1/1HE1G3/8/8",
-          "solution": "AAABBBBC/CCAADEBC/CFFDDEBC/CFDDEEBC/CDDEEGHC/CHEEGGHC/CHHHHHHC/CCCCCCCC"
-        },
-        {
-          "id": "21",
-          "board": "NL1:A1B4C/D2B4/1D2C1E1/2F5/F3GE1G/8/A5H1/I1H1I3",
-          "solution": "AABBCCCC/DAABCGGG/DDAACGEG/FFFAGGEG/FAAAGEEG/AAIIIIII/AIIHHHHI/IIHHIIII"
-        },
-        {
-          "id": "22",
-          "board": "NL1:8/4A3/1BC2B2/1D2A3/8/EF6/G2C1E2/1G1F3D",
-          "solution": "DDDDDDDD/DBBBAAAD/DBCBBBAD/DDCCAAAD/EEECCCCD/EFEEEECD/GFFCCECD/GGFFCCCD"
-        },
-        {
-          "id": "23",
-          "board": "NL1:A1A5/2B1C1C1/2D3EF/2G1G3/1D4H1/8/1F2I1HE/3I3B",
-          "solution": "AAAFFFFF/BBBFCCCF/BDDFFFEF/BDGGGFEE/BDFFFFHE/BFFBBBHE/BFBBIBHE/BBBIIBBB"
-        },
-        {
-          "id": "24",
-          "board": "NL1:A7/6B1/2BCD3/4EC2/6E1/F7/6DG/FAG5",
-          "solution": "ADDDDDDD/ADBBBBBD/ADBCDDDD/ADDCECCC/AADCEEEC/FADCCCCC/FADDDDDG/FAGGGGGG"
-        },
-        {
-          "id": "25",
-          "board": "NL1:7A/1BC5/4D3/2C1E1D1/4F3/1EF4G/8/3AB2G",
-          "solution": "AAAAAAAA/ABCBBBBB/ABCBDDDB/ABCBEEDB/ABBBFEBB/AEFFFEBG/AEEEEEBG/AAAABBBG"
-        },
-        {
-          "id": "26",
-          "board": "NL1:6A1/1B4B1/1C3D1A/1E5F/1G3H2/8/4EC2/1DGH3F",
-          "solution": "DDDDDDAA/DBBBBDBA/DCCCBDBA/DEECBBBF/DGECCHHF/DGEECCHF/DGGEECHF/DDGHHHHF"
-        },
-        {
-          "id": "27",
+          "id": "11",
           "board": "NL1:8/1A4B1/4C3/4D2E/4F3/3FD1A1/6C1/E5B1",
           "solution": "EEEEEEEE/EAAAAABE/ECCCCABE/ECDDDABE/ECDFFABB/ECDFDAAB/ECDDDCCB/ECCCCCBB"
         },
         {
+          "id": "12",
+          "board": "NL1:6AB/A5C1/2D1E1E1/CF6/1B4D1/1G4F1/1H1H2G1/8",
+          "solution": "AAAAAAAB/ACCCCCCB/CCDDEEEB/CFFDDDDB/BBFFFFDB/BGGGGFFB/BHHHGGGB/BBBBBBBB"
+        },
+        {
+          "id": "13",
+          "board": "NL1:A1BC3C/8/3D2EF/8/3DG3/3G1B2/5AF1/6E1",
+          "solution": "ABBCCCCC/ABGGGFFF/ABGDGFEF/ABGDGFEE/ABGDGFFE/ABGGBBFE/ABBBBAFE/AAAAAAEE"
+        },
+        {
+          "id": "14",
+          "board": "NL1:A6B/7C/3D4/1EF5/1AD5/1E6/1F6/4B2C",
+          "solution": "AEEEEEBB/AEFFFEBC/AEFDFEBC/AEFDFEBC/AADDFEBC/EEFFFEBC/EFFEEEBC/EEEEBBBC"
+        },
+        {
+          "id": "15",
+          "board": "NL1:1ABA1CDE/1B6/8/D6F/4C3/1G6/3E4/FG6",
+          "solution": "AABACCDE/ABBACDDE/AAAACDEE/DDDDCDEF/FFFDCDEF/FGFDDDEF/FGFEEEEF/FGFFFFFF"
+        },
+        {
+          "id": "16",
+          "board": "NL1:A7/2B3B1/8/4CD1E/FA3C2/8/G4DF1/H2H2GE",
+          "solution": "AFFFFFFF/AFBBBBBF/AFFDDDFF/AAFDCDFE/FAFDCCFE/FFFDDDFE/GGGGGDFE/HHHHGGGE"
+        },
+        {
+          "id": "17",
+          "board": "NL1:5AB1/3C2A1/5BD1/8/8/4DE2/6E1/FC2F3",
+          "solution": "FFFFFABB/FCCCFAAB/FCFFFBDB/FCFBBBDB/FCFBDDDB/FCFBDEEB/FCFBBBEB/FCFFFBBB"
+        },
+        {
+          "id": "18",
+          "board": "NL1:4A2B/1CD1D1E1/5BF1/8/2G3F1/5CE1/2HG4/6AH",
+          "solution": "AAAAABBB/ACDDDBEE/ACCCCBFE/AHHHCCFE/AHGHHCFE/AHGGHCEE/AHHGHHHH/AAAAAAAH"
+        },
+        {
+          "id": "19",
+          "board": "NL1:A7/3BC1D1/2ED4/1E1B4/8/4C3/1F1F4/5A2",
+          "solution": "AAAAAAAA/BBBBCCDA/BEEDDCDA/BEBBDCDA/BBBDDCDA/DDDDCCDA/DFFFDDDA/DDDDDAAA"
+        },
+        {
+          "id": "20",
+          "board": "NL1:A7/1B3CD1/1C1E4/6AB/F7/G4DE1/FG6/8",
+          "solution": "ABBBBBBB/ABCCCCDB/ACCEEDDB/AAAAEDAB/FFFAEDAA/GGFAEDEA/FGFAEEEA/FFFAAAAA"
+        },
+        {
+          "id": "21",
+          "board": "NL1:A1B5/C2D1DE1/1F6/4G3/1F5H/4E3/G1C1A2H/7B",
+          "solution": "AABBBBBB/CAADDDEB/CFAEEEEB/CFAEGGBB/CFAEEGBH/CCAAEGBH/GCCAAGBH/GGGGGGBB"
+        },
+        {
+          "id": "22",
+          "board": "NL1:A6B/1C3D2/5E2/1AF5/4D3/3C4/1G2EF2/B1G5",
+          "solution": "AAAFFFFB/CCAFDDFB/CAAFDEFB/CAFFDEFB/CCCCDEFB/BBBCEEFB/BGBBEFFB/BGGBBBBB"
+        },
+        {
+          "id": "23",
+          "board": "NL1:7A/1B6/1CD2E2/7B/2E5/2F2DC1/3F4/1A6",
+          "solution": "AAAAAAAA/ABBBBBBB/ACDDDEEB/ACCCDDEB/AEECCDEE/AEFFCDCE/AEEFCCCE/AAEEEEEE"
+        },
+        {
+          "id": "24",
+          "board": "NL1:8/A7/2B2B2/CD5A/3C4/1E4D1/8/1FE4F",
+          "solution": "AAAAAAAA/ACCCCCCA/CCBBBBCA/CDDDDDCA/FFFCCDCC/FEFFCDDC/FEEFCCCC/FFEFFFFF"
+        },
+        {
+          "id": "25",
+          "board": "NL1:4A1BA/8/2C1C2D/3B4/7E/FG1GF1E1/6DH/H7",
+          "solution": "AAAAABBA/ABBBBBAA/ABCCCAAD/ABBBAADD/AAAAADDE/FGGGFDEE/FFFFFDDH/HHHHHHHH"
+        },
+        {
+          "id": "26",
+          "board": "NL1:1AB5/5CA1/1DED1F2/8/8/1E6/1C1F2G1/5G1B",
+          "solution": "AABBBBBB/ADDDCCAB/ADEDCFAB/AEECCFAB/AECCFFAB/AECFFAAB/ACCFAAGB/AAAAAGGB"
+        },
+        {
+          "id": "27",
+          "board": "NL1:6AB/5A2/2C4D/8/3E2FE/5F2/1DB4C/8",
+          "solution": "BBBBBAAB/BDDDBABB/BDCDBBBD/BDCDDDDD/BDCEEFFE/BDCCEFEE/BDBCEEEC/BBBCCCCC"
+        },
+        {
           "id": "28",
-          "board": "NL1:7A/1B1CDA2/3D4/8/3EF3/2E5/4C3/1FB5",
-          "solution": "FFFCCCCA/FBFCDACA/FBFDDACA/FBFFFACA/FBEEFACA/FBEAAACA/FBBACCCA/FFBAAAAA"
+          "board": "NL1:A7/B3C1D1/1E1C2A1/E2D4/6F1/3G3H/1IG4F/1BI4H",
+          "solution": "AAAAAAAA/BBBCCDDA/EEBCDDAA/EBBDDHHH/BBIIIHFH/BIIGIHFH/BIGGIHFF/BBIIIHHH"
         },
         {
           "id": "29",
-          "board": "NL1:A7/2B2C2/5DC1/2EF3F/3G4/2G1H3/2H2E2/A4B1D",
-          "solution": "AFFFFFFF/AFBBBCCF/AFFFBDCF/AEEFBDDF/AEGGBBDD/AEGHHBBD/AEHHEEBD/AEEEEBBD"
+          "board": "NL1:AB6/1A1CD1E1/C5F1/4E3/D4F2/3G2B1/1G1HI3/6IH",
+          "solution": "ABBBBBBB/AACCDEEB/CCCDDEFB/DDDDEEFB/DHHHHFFB/HHGGHHBB/HGGHIHHH/HHHHIIIH"
         },
         {
           "id": "30",
-          "board": "NL1:A7/1B1C4/B4D2/4E3/C2E4/8/FG1A2F1/G3D3",
-          "solution": "AAAAAAAA/BBCCFFFA/BCCFFDFA/CCFFEDFA/CFFEEDFA/FFDDDDFA/FGDAAAFA/GGDDDAAA"
+          "board": "NL1:5A1B/1C2BC2/8/DE6/4A3/1F5G/4G2H/D1F2EH1",
+          "solution": "BBBBBAAB/BCCCBCAB/BBBCCCAB/DEBBAAAB/DEEBABBB/DFEBBBGG/DFEEGGGH/DFFEEEHH"
         },
         {
           "id": "31",
-          "board": "NL1:5A1B/7C/2D3C1/8/2ED4/FA6/1B1G2E1/3FG3",
-          "solution": "AAAAAABB/AEEEEBBC/AEDDEBCC/AEEDEBBB/AAEDEEEB/FABBBBEB/FBBGGBEB/FFFFGBBB"
+          "board": "NL1:8/3A2BC/8/3DE2B/8/2F4C/2G3ED/F1A1G3",
+          "solution": "FFFFFCCC/FAAAFCBC/FAFFFCBB/FAFDECCB/FAFDEECC/FAFDDEEC/FAGGDDED/FAAGGDDD"
         },
         {
           "id": "32",
-          "board": "NL1:3A1B2/1C5B/D6A/1E6/4CF2/E1G5/4GH2/HF5D",
-          "solution": "DDDAABBB/DCDDAAAB/DCCDDDAA/EECCCDDD/EHHHCFFD/EHGHHHFD/HHGGGHFD/HFFFFFFD"
+          "board": "NL1:AB3C2/1D4E1/1F3B1C/AG6/2H5/1I6/2I1HFD1/1GE5",
+          "solution": "ABBBBCCC/ADDDBBEC/AFFDDBEC/AGFFDDEE/GGHFFDDE/GIHHFFDE/GIIHHFDE/GGEEEEEE"
         }
       ]
     },
@@ -941,163 +941,163 @@
       "puzzles": [
         {
           "id": "01",
-          "board": "NL1:A3AB2B/C8/D8/EFG1G1FD1/7E1/7C1/H8/I8/J5JIH",
-          "solution": "AAAAABBBB/CCCCCCCCC/DDDDDDDDC/EFGGGFFDC/EFFFFFEEC/EEEEEEECC/HHHHHHHHH/IIIIIIIIH/JJJJJJJIH"
+          "board": "NL1:8A/1B2BC3/DEF1FG3/G1H1H4/4E4/8A/9/CI5I1/J6JD",
+          "solution": "DDDDDDDDA/DBBBBCCDA/DEFFFGCDA/GEHHHGCDA/GEEEEGCDA/GGGGGGCDA/CCCCCCCDD/CIIIIIIID/JJJJJJJJD"
         },
         {
           "id": "02",
-          "board": "NL1:9/9/6A2/B2C5/D1AE1E3/F2C5/1GFH2I2/GJ2JH3/I6DB",
-          "solution": "BBBBBBBBB/BDDDDDDDB/BDAAAAADB/BDACCCCDB/DDAEEECDB/FFFCCCCDB/GGFHHHIDB/GJJJJHIDB/IIIIIIIDB"
-        },
-        {
-          "id": "03",
-          "board": "NL1:A8/1BC2D1D1/1EFG3E1/5G3/4C4/6F2/8A/H7B/8H",
-          "solution": "AAAAAAAAA/BBCCCDDDA/BEFGCCCEA/BEFGGGCEA/BEFFCCCEA/BEEFFFFEA/BBEEEEEEA/HBBBBBBBB/HHHHHHHHH"
-        },
-        {
-          "id": "04",
           "board": "NL1:A4A3/B1CD3E1/2F3G2/3G1HF2/5I3/3HI4/7ED/7CB/9",
           "solution": "AAAAAADDD/BCCDDDDED/BCFGGGGED/BCFGHHFED/BCFHHIFED/BCFHIIFED/BCFFFFFED/BCCCCCCCB/BBBBBBBBB"
         },
         {
+          "id": "03",
+          "board": "NL1:8A/A6BC/DBC6/4EF2E/G1G5H/8I/1J7/3F4I/DJ6H",
+          "solution": "AAAAAAAAA/ABBBBBBBC/DBCCCCCCC/DDDDEFEEE/GGGDEFEHH/DDDDEFEHI/DJEEEFEHI/DJEFFFEHI/DJEEEEEHH"
+        },
+        {
+          "id": "04",
+          "board": "NL1:A1B6/C1D1E4/2F6/5G3/2FGH3B/9/1I1I5/1A4HDE/8C",
+          "solution": "AABBBBBBB/CADDEEEEB/CAFDDDDEB/CAFGGGDEB/CAFGHHDEB/CAAAAHDEE/CIIIAHDDE/CAAAAHHDE/CCCCCCCCC"
+        },
+        {
           "id": "05",
-          "board": "NL1:7AB/1C1D1E1E1/1A3DF2/5FG2/1H1IC4/I2HB1G2/3J5/1KL6/L1K5J",
-          "solution": "AAAAAAAAB/ACCDDEEEB/AACCDDFFB/IIICCFGFB/IHIICFGFB/IHHHBFGFB/LLLJBFFFB/LKLJBBBBB/LKKJJJJJJ"
+          "board": "NL1:8A/9/6B2/3C4D/3E1CF1G/4EB3/5FG2/9/7AD",
+          "solution": "AAAAAAAAA/ADDDDDDDD/ADFFFFBBD/ADFCCFFBD/ADFECCFBG/ADFEEBBBG/ADFFFFGGG/ADDDDDDDD/AAAAAAAAD"
         },
         {
           "id": "06",
-          "board": "NL1:AB3CD2/7C1/E7D/FG1A5/5H3/1G7/3H1F3/I1I4E1/B8",
-          "solution": "ABBBBCDDD/AAAABCCCD/EEEABBBBD/FGEAEEEBB/FGEEEHEEB/FGFFFHHEB/FFFHFFHEB/IIIHHHHEB/BBBBBBBBB"
+          "board": "NL1:A1BC1D1DE/3F5/6G2/2FG5/5HI1E/3HJ3A/5J3/1BC4I1/9",
+          "solution": "ABBCCDDDE/ABFFCCCCE/ABFGGGGCE/ABFGCCCCE/ABCCCHIIE/ABCHJHHIA/ABCHJJHIA/ABCHHHHIA/AAAAAAAAA"
         },
         {
           "id": "07",
+          "board": "NL1:5AB2/1C7/1D2E1E2/1C1D5/1F3B3/4F4/6G1H/2I3I1G/A7H",
+          "solution": "AAAAAABBB/ACCCCCCCB/ADDDEEECB/ACCDCCCCB/AFCCCBBBB/AFFFFHHHH/AHHHHHGGH/AHIIIIIGG/AHHHHHHHH"
+        },
+        {
+          "id": "08",
+          "board": "NL1:4A3B/2C1D1E2/2E3B2/5F3/5G3/3G1C3/D2F5/H5A2/4H4",
+          "solution": "DDDDAAAAB/DCCDDEEAB/DCEEEEBAB/DCFFFFBAB/DCFGGGBAB/DCFGCCBAB/DCFFCBBAB/HCCCCBAAB/HHHHHBBBB"
+        },
+        {
+          "id": "09",
+          "board": "NL1:AB6B/6CD1/1E2F4/E8/A1G2FG2/9/C6H1/H1I4I1/D8",
+          "solution": "ABBBBBBBB/AAAGGGCDD/EEAGFGCCD/EAAGFGGCD/AAGGFFGCD/CCCCCCCCD/CHHHHHHHD/HHIIIIIID/DDDDDDDDD"
+        },
+        {
+          "id": "10",
           "board": "NL1:9/2AB5/1A4C2/2B3D2/E1F1C4/1G3HD2/1I1F2IH1/E6JG/J5K1K",
           "solution": "GGGGGGGGG/GAABHHHHG/GABBHCCHG/GGBHHCDHG/EGFHCCDHG/EGFHHHDHG/EIFFIIIHG/EIIIIJJJG/JJJJJJKKK"
         },
         {
-          "id": "08",
-          "board": "NL1:9/1A2A2BC/8D/C1E1B3F/GH6I/9/J3H3K/1JG1E1F2/D5I1K",
-          "solution": "CCCCCCCCC/CAAAABBBC/CHHHBBDDD/CHEHBDDFF/GHEHHDFFI/GGEEHDFII/JGGEHDFIK/JJGEEDFIK/DDDDDDIIK"
-        },
-        {
-          "id": "09",
-          "board": "NL1:3A5/1B1C5/D2A3C1/EB7/7F1/GE1H3I1/4H4/J2J4F/G4D2I",
-          "solution": "DDDAAAAAA/DBDCCCCCA/DBDAAAACA/EBDDDDAAA/EEGGGDDFF/GEGHGGDIF/GGGHHGDIF/JJJJGGDIF/GGGGGDDII"
-        },
-        {
-          "id": "10",
-          "board": "NL1:A2B1C3/D4E3/F4C1E1/1G7/9/1G6B/3D2F2/1H5I1/HI4A2",
-          "solution": "AAABBCCCC/DDAABEEEC/FDDABCCEC/FGDABBCCC/FGDAABBBB/FGDDAAAAB/FFFDFFFAA/HHFFFIIIA/HIIIIIAAA"
-        },
-        {
           "id": "11",
-          "board": "NL1:AB2B4/1CD1DEF2/4C1G2/1A7/H8/2F5I/2G2J1E1/1I2J4/8H",
-          "solution": "ABBBBEEEE/ACDDDEFFE/ACCCCGGFE/AAGGGGFFE/HGGFFFFEE/HGFFIIIEI/HGGIIJIEI/HIIIJJIII/HHHHHHHHH"
+          "board": "NL1:A3B1BA1/2C4D1/CE7/1F2G2D1/9/6H2/2IG2IE1/8H/2FJ4J",
+          "solution": "AAAABBBAA/CCCAAAADA/CEEIIIADA/FFEIGIADA/FEEIGIAAA/FEIIGIHHH/FEIGGIIEH/FEEEEEEEH/FFFJJJJJJ"
         },
         {
           "id": "12",
-          "board": "NL1:A8/B8/A8/4CD1B1/C3E4/F1G5H/4E3I/1DG3HIF/9",
-          "solution": "AAAAAAAAA/BBBBBBBBA/AAAAAAABA/CCCCCDABA/CDDDEDAAA/FDGDEDHHH/FDGDEDHII/FDGDDDHIF/FFFFFFFFF"
+          "board": "NL1:A5BCD/2E6/2F1F2G1/5E3/3H5/A3IC3/B4G3/I2DH3J/K1K3J2",
+          "solution": "ABBBBBBCD/ABEEEECCD/ABFFFECGD/ABIIIECGD/ABIHICCGD/ABIHICGGD/BBIHHGGDD/IIIDHDDDJ/KKKDDDJJJ"
         },
         {
           "id": "13",
-          "board": "NL1:A4B2B/C4D1E1/8E/1F6D/5G2A/1FH5I/5JI2/JHK1C2G1/K8",
-          "solution": "AAAAABBBB/CCCCADDEE/JJJCAADDE/JFJCCAADD/JFJJCGAAA/JFHJCGGGI/JHHJCJIGI/JHKJCJIGI/KKKJJJIII"
+          "board": "NL1:A3BC2D/B1A4E1/F6G1/1HIH1DG2/4CEJK1/9/2I2J3/7K1/5F3",
+          "solution": "AAABBCDDD/BBABCCDEE/FBBBCDDGE/FHIHCDGGE/FHIHCEJKE/FHIHEEJKE/FHIHEJJKE/FHHHEEEKE/FFFFFFEEE"
         },
         {
           "id": "14",
-          "board": "NL1:A6B1/2C2C1D1/5D3/8E/1B6F/1G1H2I2/1H6A/1G3EIF1/9",
-          "solution": "ADDDDDDBB/ADCCCCDDB/ADDDDDBBB/ABBBBBBEE/ABGGGEEEF/AGGHGEIFF/AHHHGEIFA/AGGGGEIFA/AAAAAAAAA"
+          "board": "NL1:5AB1C/1B6D/2AE2FC1/5E1D1/G4H3/2I4J1/K6L1/I5J2/K2G1HL1F",
+          "solution": "AAAAAABCC/ABBBBBBCD/AAAEEEFCD/GGGGGEFDD/GKKKGHFFF/KKIKGHJJF/KIIKGHJLF/IIKKGHJLF/KKKGGHLLF"
         },
         {
           "id": "15",
-          "board": "NL1:AB7/1C5C1/9/2D6/5EF2/2FG2E2/2G6/2BH1HID1/5A2I",
-          "solution": "ABBBBBBBB/ACCCCCCCB/ABBBBBBBB/ABDDDDDDD/ABFFFEFFD/ABFGFEEFD/ABGGFFFFD/ABBHHHIDD/AAAAAAIII"
+          "board": "NL1:5A2A/2BC4D/1B7/1C3E1F1/4G4/H1IG1E2H/1DF6/1I7/9",
+          "solution": "DDDDDAAAA/DBBCDDDDD/DBCCIIIII/DCCIIEFFI/DDIIGEFII/HDIGGEFIH/HDFFFFFIH/HIIIIIIIH/HHHHHHHHH"
         },
         {
           "id": "16",
-          "board": "NL1:7AB/2CD1D3/1C1EFG1H1/1E5I1/9/3J5/2JF1BHI1/9/4A3G",
-          "solution": "AAAAAAAAB/ACCDDDBBB/ACEEFGBHH/AEEFFGBIH/AFFFGGBIH/AFJJGBBIH/AFJFGBHIH/AFFFGGHHH/AAAAAGGGG"
+          "board": "NL1:1A2BA3/3C3D1/2C2E3/2B2DF2/9/G4HF2/2I1I1H2/9/GE7",
+          "solution": "AABBBAEEE/ABBCAAEDE/ABCCAEEDE/ABBAADFDE/AAAADDFDE/GDDDDHFDE/GDIIIHHDE/GDDDDDDDE/GEEEEEEEE"
         },
         {
           "id": "17",
-          "board": "NL1:8A/BC7/D1E6/2F1G4/3G5/1B1F2E2/3C5/5A3/8D",
-          "solution": "BBBBBBBBA/BCEEEEEBA/DCEFFFEBA/DCFFGFEBA/DCCGGFEBA/DBCFFFEBA/DBCCBBBBA/DBBBBAAAA/DDDDDDDDD"
+          "board": "NL1:6AB1/1C1C3D1/A8/E1F3GF1/7H1/5D3/4E4/1G2I4/1I4HB1",
+          "solution": "AAAAAAABB/ACCCDDDDB/ADDDDFFFB/EDFFFFGFB/EDDDDDGHB/EEEEEDGHB/IIIIEGGHB/IGGIIGHHB/IIGGGGHBB"
         },
         {
           "id": "18",
-          "board": "NL1:4AB3/CDC1EF1F1/9/D2G1H1E1/2I2J1B1/2K6/1KI4A1/5GJ2/L1L5H",
-          "solution": "CCCAABBBB/CDCAEFFFB/DDAAEEEEB/DAAGGHHEB/AAIIGJHBB/AKKIGJHHH/AKIIGJJAH/AAAAGGJAH/LLLAAAAAH"
+          "board": "NL1:A2BC4/7D1/3B3E1/2C2D3/6F2/A4F3/G4E1G1/H2I4H/J1J5I",
+          "solution": "ABBBCGGGG/ABCCCGDDG/ABCBGGDEG/ABCBGDDEG/ABBBGFFEG/AGGGGFEEG/GGHHHEEGG/HHHIHHHHH/JJJIIIIII"
         },
         {
           "id": "19",
-          "board": "NL1:A8/B4C3/3D5/5E3/1EF2F3/8A/GD6H/1B1CI2H1/5G2I",
-          "solution": "AAAAAAAAA/BBBBBCCCA/DDDDBBBCA/DEEEEEBCA/DEFFFFBCA/DDBBBBBCA/GDBCCCCCH/GBBCIIIHH/GGGGGGIII"
+          "board": "NL1:6AB1/9/A5CD1/4E2F1/1GHE5/2I6/3H5/5F1C1/D1GI4B",
+          "solution": "AAAAAAABB/ADDDDDDDB/ADHHHHCDB/DDHEEHCFB/DGHEHHCFB/DGIHHCCFB/DGIHCCFFB/DGIICFFCB/DGGICCCCB"
         },
         {
           "id": "20",
-          "board": "NL1:A8/1BCD1D1E1/9/B7F/3CAG3/1H2G2I1/2E2J3/3H2IF1/5J3",
-          "solution": "AAAAAAAAA/BBCDDDEEA/BCCEEEEAA/BCEEAAAAF/CCECAGFFF/CHECGGFII/CHECCJFFI/CHHHCJIFI/CCCCCJIII"
+          "board": "NL1:4A3B/1C4D2/2C2EBA1/F2EG2H1/1I4H2/4J4/5J3/1I5D1/1F6G",
+          "solution": "DDDDAAAAB/DCCDDDDAB/DDCEEEBAB/FDDEGBBHB/FIDGGBHHB/FIDGJBBBB/FIDGJJGGG/FIDGGGGDG/FFDDDDDDG"
         },
         {
           "id": "21",
-          "board": "NL1:A1BA1C3/5D1E1/1B1F5/4F2GD/9/2H4I1/4CEJ1G/3J4I/KH6K",
-          "solution": "ABBACCDDD/ABAACDDED/ABAFCCEED/AAAFFCEGD/KKKKCCEGG/KHHKCEEIG/KHKKCEJIG/KHKJJJJII/KHKKKKKKK"
+          "board": "NL1:AB2CD3/9/1E4BC1/1F7/4A1GH1/2E1I3H/2J5G/JF3I3/K6KD",
+          "solution": "ABBBCDDDD/AAABCCCCD/EEABBBBCD/EFAAADDDD/EFFFADGHH/EEEFIDGGH/JJJFIDDGG/JFFFIIDDD/KKKKKKKKD"
         },
         {
           "id": "22",
-          "board": "NL1:2A5B/A3C3D/2C6/2E1F2G1/1E2H4/5D3/7G1/1FHI1JK1I/4B1J1K",
-          "solution": "AAABBBBBB/ABBBCDDDD/BBCCCDIII/BEEFFDIGI/BEFFHDIGI/BFFHHDIGI/BFHHIIIGI/BFHIIJKKI/BBBBBJJKK"
+          "board": "NL1:8A/1BC6/5D1DE/3C5/FAB4G1/3E3H1/1I7/1JG3H2/I1JF5",
+          "solution": "AAAAAAAAA/ABCCEEEEE/ABBCEDDDE/AABCEFFFF/FABEEFGGF/FFFEFFGHF/IIFFFGGHF/IJGGGGHHF/IJJFFFFFF"
         },
         {
           "id": "23",
-          "board": "NL1:4AB3/7C1/4DE3/3F5/6FC1/7A1/1B1G2D2/1H2G1H2/8E",
-          "solution": "AAAAABEEE/ABBBBBECE/ABDDDEECE/ABDFFFFCE/ABDDDDFCE/ABHHHDDAE/ABHGHHDAE/AHHGGHHAE/AAAAAAAAE"
+          "board": "NL1:8A/8B/2C1D4/3C1ED2/1A3F1E1/3G5/1B4G2/F8/H1H6",
+          "solution": "AAAAAAAAA/AEEEEEEEB/AECCDDDEB/AEECEEDEB/AAEEEFFEB/FFFGGGFFB/FBFFFGGFB/FBBBFFFFB/HHHBBBBBB"
         },
         {
           "id": "24",
-          "board": "NL1:A8/5BC2/3D2B2/5C2E/2FD4G/7F1/1H5E1/1I2I1HA1/8G",
-          "solution": "AEEEEEEEE/AEFFFBCCE/AEFDFBBCE/AEFDFCCCE/AEFDFFFFG/AEEEEEEFG/AHHHHHEEG/AIIIIHHAG/AAAAAAAAG"
+          "board": "NL1:A5B1C/D7E/9/D3F1G2/4HG3/3C5/2H2F2I/5E1I1/3A4B",
+          "solution": "AABBBBBCC/DABCCCCCE/DABCFFFFE/DABCFGGFE/AABCHGFFE/ABBCHFFEE/ABHHHFEEI/ABBBBEEII/AAAABBBBB"
         },
         {
           "id": "25",
-          "board": "NL1:8A/3B5/2C2D1DC/1B7/4EF1GA/3E3H1/1I3G1F1/4I4/6H2",
-          "solution": "AAAAAAAAA/ABBBCCCCC/ABCCCDDDC/ABAAAAAAA/AAAEEFGGA/FFFEFFGHH/FIFFFGGFH/FIIIIFFFH/FFFFFFHHH"
+          "board": "NL1:8A/1BC5D/6E1E/5D3/1F2CG1H1/F4B3/2I1A2J1/1I2GHJ2/9",
+          "solution": "AAAAAAAAA/ABCCCDDDD/ABBBCDEEE/AAABCDGGG/FFABCGGHG/FAABBBHHG/AAIAAHHJG/AIIAGHJJG/AAAAGGGGG"
         },
         {
           "id": "26",
-          "board": "NL1:A6BC/6A2/5D2C/1E1DE3F/6F1G/3BH4/1I3JH1K/4J1L2/1LI3G1K",
-          "solution": "AAAAAAABC/DDDDDDABC/DEEEEDBBC/DEDDEBBFF/DDDBBBFFG/LLLBHHHGG/LILLJJHGK/LIILJLLGK/LLILLLGGK"
+          "board": "NL1:6AB1/4CD2B/9/1CEF1F1EA/D8/4GH3/I5JH1/7K1/GJ1K1I3",
+          "solution": "DDDDDDABB/DCCCCDAAB/DCEEEEEAA/DCEFFFEEA/DIIIIIIII/IIGGGHHHI/IGGJJJJHI/GGJJKKKKI/GJJKKIIII"
         },
         {
           "id": "27",
-          "board": "NL1:7A1/8A/9/3B1CDE1/4BF3/5C3/G1H3F2/I3DH3/2IE3G1",
-          "solution": "GGGGGGGAA/GDDDDDGGA/GDCCCDDGG/GDCBCCDEG/GDCBBFFEG/GDCCCCFEG/GDHHHHFEG/IDDDDHEEG/IIIEEEEGG"
+          "board": "NL1:8A/B4C3/D1E2FC2/4E4/1G1FH4/7I1/1B1H2AJ1/3G1IJ2/D8",
+          "solution": "BBBBBBBBA/BFFFFCCBA/DFEEFFCBA/DFFEEBBBA/DGFFHBAAA/DGGHHBAII/DBGHBBAJI/DBGGBIJJI/DBBBBIIII"
         },
         {
           "id": "28",
-          "board": "NL1:8A/1B7/3C4D/6E2/4F2E1/2F3G2/2D3B1C/5A2H/6GH1",
-          "solution": "AAAAAAAAA/ABDDDDDDD/ABDCCCCCD/ABDDDDECC/ABFFFDEEC/ABFDDDGGC/ABDDBBBGC/ABBBBAGGH/AAAAAAGHH"
+          "board": "NL1:A3BC2A/6C1D/1E3B3/3F5/3D4G/1G5H1/2I2EHI1/9/2F6",
+          "solution": "AAAABCCAA/FFFABBCAD/FEFAABAAD/FEFFAAADD/FEEDDDDDG/FGEEEEHHG/FGIIIEHIG/FGGGIIIIG/FFFGGGGGG"
         },
         {
           "id": "29",
-          "board": "NL1:4A4/4B1CD1/2E6/4E4/3F5/7D1/G1A6/1C1HF1H2/1G6B",
-          "solution": "AAAAABBBB/AHHHBBCDB/AHEHHHCDB/AHEEEHCDB/AHHFFHCDB/AAHHFHCDB/GAAHFHCCB/GCCHFHHCB/GGCCCCCCB"
+          "board": "NL1:AB1C5/1A2DE1E1/9/1F2G1G2/5D3/4B1H2/5H2I/1J4CI1/K1K1F3J",
+          "solution": "ABBCCCCCC/AABBDEEEC/JJJBDDDDC/JFJBGGGDC/JFJBBDDDC/JFJJBHHCC/JFFJJHCCI/JJFFJJCII/KKKFFJJJJ"
         },
         {
           "id": "30",
-          "board": "NL1:9/A8/B1C3C2/9/1D2E1EF1/6F2/3G5/4G1HB1/H1D3A2",
-          "solution": "AAAAAAAAA/ABBBBBBBA/BBCCCCCBA/HHHBBBBBA/HDHBEEEFA/HDHBBBFFA/HDHGGBBBA/HDHHGHHBA/HDDHHHAAA"
+          "board": "NL1:3A1B2C/1C6D/3EF1B2/6A2/G8/6F2/D2EH4/1GH6/6I1I",
+          "solution": "EEEAABBCC/ECEEAABCD/ECCEFABCD/EECCFAACD/GEECFFFCD/GGECCCFCD/DGEEHCCCD/DGHHHDDDD/DDDDDDIII"
         },
         {
           "id": "31",
-          "board": "NL1:A8/7B1/1C2D2E1/1F1DF1B2/A3G1E2/2C6/1H4IG1/2H6/8I",
-          "solution": "ACCCCCCCC/ACFFFFBBC/ACFDDFBEC/AFFDFFBEC/AIIIGGEEC/IICIIGGGC/IHCCIIIGC/IHHCCCCCC/IIIIIIIII"
+          "board": "NL1:9/A3B4/2C2DE2/1C1F1E3/2G6/H4F1G1/5B3/I8/1IH4DA",
+          "solution": "AAAAAAAAA/ADDDBBBBA/DDCDDDEBA/DCCFFEEBA/DDGGFFBBA/HDDGGFBGA/HHDDGBBGA/IHHDGGGGA/IIHDDDDDA"
         },
         {
           "id": "32",
-          "board": "NL1:A7B/1CD2E1C1/7E1/8B/1F6A/5G3/GH7/F1H2D3/9",
-          "solution": "ACCCCCCCB/ACDDDEECB/AAAADDEEB/GGGAADDDB/GFGGAAADA/GFFGGGADA/GHFFAAADA/FHHFADDDA/FFFFAAAAA"
+          "board": "NL1:4A2BC/1D4B2/1E5CF/7A1/1G2D4/H7F/I1G2J3/1E7/6JIH",
+          "solution": "HHHHAABBC/HDDHHABCC/HEDDHAACF/HEEDHHAAF/HGEDDHHHF/HGEEIIIHF/IGGEIJIHH/IEEEIJIIH/IIIIIJJIH"
         }
       ]
     },
@@ -1109,163 +1109,163 @@
       "puzzles": [
         {
           "id": "01",
-          "board": "NL1:1AB1C5/2D4E2/2EF2BG2/1D4F3/1HI3G3/2H7/3J4I1/2K5KC/9J/9A",
-          "solution": "AABBCCCCCC/ADDBBBBEEC/ADEFFFBGEC/ADEEEFFGEC/AHIIEEGGEC/AHHIIEEEEC/AJJJIIIIIC/AJKKKKKKKC/AJJJJJJJJJ/AAAAAAAAAA"
+          "board": "NL1:9A/9B/A4C3D/E2F1FGB1H/6CI2/2I7/4GJ4/6EJ2/D9/H9",
+          "solution": "AAAAAAAAAA/AGGGGGGBBB/AGCCCCGBDD/EGCFFFGBDH/EGCCCCCIDH/EGIIIIIIDH/EGGGGJJJDH/EEEEEEEJDH/DDDDDDDDDH/HHHHHHHHHH"
         },
         {
           "id": "02",
-          "board": "NL1:9A/BC2A2DB1/E1F3D3/G2F5H/9I/3H3J2/4J2C1E/2K5I1/8K1/G9",
-          "solution": "BBBBBBBBBA/BCCCAADDBA/EEFCCADAAA/GEFFCAAAHH/GECCCHHHHI/GECHHHJJII/GECCJJJCIE/GEKCCCCCIE/GEKKKKKKKE/GEEEEEEEEE"
+          "board": "NL1:A9/B7B1/C9/1DE4E2/3D6/FGC7/8GA/5H4/I4I2H1/F9",
+          "solution": "AAAAAAAAAA/BBBBBBBBBA/CDDDDDDDDA/CDEEEEEEDA/CCCDDDDDDA/FGCGGGGGGA/FGGGFFFFGA/FFFFFHHFFF/IIIIIIHHHF/FFFFFFFFFF"
         },
         {
           "id": "03",
-          "board": "NL1:10/1A8/1BC7/4D2E2/F6D2/B3G5/H2GI1I3/1CE7/7A2/HJK2K2JF",
-          "solution": "FFFFFFFFFF/FAAAAAAAAF/FBCEEEEEAF/FBCEDDDEAF/FBCEEEDDAF/BBCGGEEEAF/HCCGIIIEAF/HCEEEEEEAF/HJJJJJJAAF/HJKKKKJJJF"
+          "board": "NL1:A4AB2B/CD8/10/1E4FG2/1H1I2G3/1J2H2CE1/3K6/1J2IK1F2/10/D9",
+          "solution": "AAAAAABBBB/CDDDDDDDDD/CEEEEEEEED/CEHHHFFGED/CHHIHFGGED/CJIIHFFCED/CJIKKKFCCD/CJIIIKFFCD/CCCCCCCCCD/DDDDDDDDDD"
         },
         {
           "id": "04",
-          "board": "NL1:6A2B/1C3C3D/4A4E/6D3/1E1FGH3I/10/B2G5J/2FH1K3I/1K6J1/10",
-          "solution": "AAAAAAABBB/ACCCCCBBDD/AAAAABBDDE/BBBBBBDDEE/BEFFGHEEEI/BEFGGHEIII/BEFGHHEIJJ/EEFHHKEIJI/EKKKKKEIJI/EEEEEEEIII"
-        },
-        {
-          "id": "05",
-          "board": "NL1:6A2B/2C1D4E/AC7F/D6FG1/10/7G2/2H3I1I1/10/1J7E/1BH6J",
-          "solution": "AAAAAAABBB/ACCDDBBBEE/ACDDBBEEEF/DDDBBEEFGF/BBBBEEFFGF/BJJJEFFGGF/BJHJEFIIIF/BJHJEFFFFF/BJHJEEEEEE/BBHJJJJJJJ"
-        },
-        {
-          "id": "06",
-          "board": "NL1:3A1A1B1C/1D3B3E/C1F7/2G6H/5H2I1/1GE5J1/7J2/2F4I1D/10/10",
-          "solution": "CCCAAABBCC/CDCCCBBCCE/CDFFCCCCEE/DDGFEEEEEH/DGGFEHIIIH/DGEFEHIJJH/DEEFEHIJHH/DEFFEHIIHD/DEEEEHHHHD/DDDDDDDDDD"
-        },
-        {
-          "id": "07",
-          "board": "NL1:1AB4C2/1DA5B1/4D5/7EFE/3C6/1G8/10/H4I2I1/G7F1/H9",
-          "solution": "AABBBBBCCC/ADAAAABBBC/ADDDDACCCC/AAAAAACEFE/HHHCCCCEFE/HGHEEEEEFE/HGHEFFFFFE/HGHEFIIIIE/GGHEFFFFFE/HHHEEEEEEE"
-        },
-        {
-          "id": "08",
-          "board": "NL1:A1B7/C1DE1F4/6G3/7G2/1H1I4F1/5DB1E1/10/2H1A5/1I6J1/7JC1",
-          "solution": "AABBBBBBBB/CADEEFFFFB/CADDEEGGFB/CAADDEEGFB/CHAIDDEEFB/CHAIIDBEEB/CHAAIIBBBB/CHHAAICCCC/CIIIIICJJC/CCCCCCCJCC"
-        },
-        {
-          "id": "09",
-          "board": "NL1:A4BC3/10/2DEAF4/1D3GH3/3H6/I5J3/5G1F2/7J2/2K3EB2/IC1K6",
-          "solution": "AAAAABCCCC/EEEEABBBBC/EDDEAFFFBC/EDGGGGHFBC/EEGHHHHFBC/IEGGGGJFBC/IEEEEGJFBC/ICCCEEJJBC/ICKCCEEBBC/ICKKCCCCCC"
-        },
-        {
-          "id": "10",
-          "board": "NL1:10/1A8/1BC1D5/2E1FG4/E5G3/A5F3/3D1H4/2H4C2/10/9B",
-          "solution": "BBBBBBBBBB/BAAAAAAAAB/BBCCDDDDAB/EEECFGGDAB/ECCCFFGDAB/ACHHHFFDAB/ACHDHHDDAB/ACHDDDDCAB/ACCCCCCCAB/AAAAAAAAAB"
-        },
-        {
-          "id": "11",
-          "board": "NL1:AB8/2CD4EB/2F2G3H/1C3HG3/10/2I2D4/2J5K1/2I1J5/7EK1/A4F4",
-          "solution": "ABBBBBBBBB/ACCDHHHHEB/ACFDHGGHEH/ACFDHHGHEH/AFFDDDHHEH/AFIIIDHEEH/AFJJIIHEKH/AFIJJIHEKH/AFIIIIHEKH/AFFFFFHHHH"
-        },
-        {
-          "id": "12",
-          "board": "NL1:AB1C2D2E/6F2G/H4FD1GE/10/4C5/3B5A/7I2/8J1/I6J2/H9",
-          "solution": "ABBCDDDEEE/AABCDFFEGG/HABCDFDEGE/HABCDDDEEE/HABCCAAAAA/HABBAAHHHA/HAAAAHHIHH/HHHHHHIIJH/IIIIIIIJJH/HHHHHHHHHH"
-        },
-        {
-          "id": "13",
-          "board": "NL1:1A3BC3/1D1E6/3BFG4/2H7/4HD2E1/10/I9/2J1J1AFG1/C7I1/10",
-          "solution": "AABBBBCCCC/ADBEEEEEEC/ADBBFGGGEC/ADHHFFFGEC/ADDHHDFGEC/AADDDDFGGC/IAAAAAFFGC/IIJJJAAFGC/CIIIIIIIIC/CCCCCCCCCC"
-        },
-        {
-          "id": "14",
           "board": "NL1:A9/3BC2BD1/3C2ED1F/8G1/6H3/2H7/2I1J1JI2/10/1FKL1LAK2/7E1G",
           "solution": "AFFFFFFFFF/AFBBCBBBDF/AFBCCBEDDF/AFBBBBEEGG/AFHHHHHEEG/AFHIIIIIEG/AFIIJJJIEG/AFKKKKKKEG/AFKLLLAKEG/AAAAAAAEEG"
         },
         {
-          "id": "15",
-          "board": "NL1:4A5/1BC1DE2FG/4H4F/2CH2A2G/4E1B3/1I6D1/1J1I6/8K1/6K3/J9",
-          "solution": "DDDDAAAGGG/DBCDDEAGFG/DBCHHEAGFF/DBCHEEAGGG/DBBBEBBJJJ/DIIBBBJJDJ/DJIIJJJDDJ/DJJJJDDDKJ/DDDDDDKKKJ/JJJJJJJJJJ"
+          "id": "05",
+          "board": "NL1:A2AB4C/4D2D2/B1E7/F2FGH4/3C1IJ3/1E2G5/6I3/6J3/3K2H3/LKL7",
+          "solution": "AAAABBBBBC/BBBBDDDDBC/BEEBBBBBBC/FEFFGHHHHC/FEFCGIJJHC/FEFCGIIJHC/FFFCCCIJHC/LLLLLCJJHC/LKKKLCHHHC/LKLLLCCCCC"
         },
         {
-          "id": "16",
-          "board": "NL1:A1B2C2DE/1B5F2/6GH2/4HG4/2DF3I2/A4JI3/1K8/10/1CK1J2L1L/9E",
-          "solution": "ABBCCCDDDE/ABCCDDDFFE/ACCDDGGHFE/ACDDHGHHFE/ACDFHHHIFE/ACCFJJIIFE/KKCFJFFFFE/KCCFJFEEEE/KCKFJFELLL/KKKFFFEEEE"
+          "id": "06",
+          "board": "NL1:9A/1B1C2BD1E/10/10/5E1FGF/6H3/10/3C6/D7G1/A5H3",
+          "solution": "DDDDDDDDAA/DBCCBBBDAE/DBCBBAAAAE/DBCBAAEEEE/DBCBAEEFGF/DBCBAAHFGF/DBCBBAHFGF/DBCCBAHFGF/DBBBBAHFGF/AAAAAAHFFF"
         },
         {
-          "id": "17",
-          "board": "NL1:A3B4B/2C1D5/1E8/1FE4G1D/C6H2/3H1I4/1J2K1KL2/2J2GL3/2FI6/A9",
-          "solution": "AAAABBBBBB/CCCADDDDDD/CEEAAAAAAD/CFEGGGGGAD/CFGGHHHHAA/FFGHHIIIIA/FJGGKKKLIA/FJJGGGLLIA/FFFIIIIIIA/AAAAAAAAAA"
+          "id": "07",
+          "board": "NL1:AB8/10/C1D1E2F2/4G5/2EG3FH1/6H1I1/3I1D2J1/4K5/1AK3J1B1/9C",
+          "solution": "ABBBBBBBBB/AADDDDHHHB/CADEEDHFHB/CAEEGDHFHB/CAEGGDHFHB/CAKKKDHIIB/CAKIKDIIJB/CAKIKIIJJB/CAKIIIJJBB/CCCCCCCCCC"
         },
         {
-          "id": "18",
-          "board": "NL1:3A6/1B1C1D2EF/1G7E/2GB6/6HI2/8I1/3J3H2/1D2AK2FL/4J1K1C1/L9",
-          "solution": "AAAACCCFFF/ABBCCDCFEF/AGBBDDCFEE/AGGBDCCFFF/ADDDDCHIIF/ADAAACHHIF/ADAJACCHFF/ADAJAKCCFL/AAAJJKKCCL/LLLLLLLLLL"
+          "id": "08",
+          "board": "NL1:10/1A6AB/2C2DE3/F1B5G1/10/1C1H6/1E1D4I1/4H5/8I1/8GF",
+          "solution": "BBBBBBBBBB/BAAAAAAAAB/BBCCDDEFFF/FBBCDEEFGF/FCCCDEFFGF/FCHHDEFGGF/FEHDDEFGIF/FEHHHEFGIF/FEEEEEFGIF/FFFFFFFGGF"
         },
         {
-          "id": "19",
-          "board": "NL1:5A4/2B5C1/1BD5E1/DFA4E2/G3FH4/1I8/10/1I2J2G2/4KJ1K2/C8H",
-          "solution": "DDDDAAHHHH/DBBDAHHCCH/DBDDAHCCEH/DFAAAHCEEH/GFFFFHCCCH/GIGGGGGGCH/GIGKKKKGCH/GIGKJJKGCH/GGGKKJKKCH/CCCCCCCCCH"
-        },
-        {
-          "id": "20",
+          "id": "09",
           "board": "NL1:A1B2CA3/1B2D5/3EF2F2/G9/8H1/10/3EDH4/4C3I1/10/7I1G",
           "solution": "ABBCCCAAAA/ABCCDDDDDA/AACEFFFFDA/GACEDDDDDA/GACEDHHHHA/GACEDHAAAA/GACEDHAGGG/GACCCAAGIG/GAAAAAGGIG/GGGGGGGIIG"
         },
         {
-          "id": "21",
-          "board": "NL1:A9/2BC6/3DE2FC1/5E2G1/3FD3H1/6I3/1H5JI1/6J3/K1K1B5/A3G5",
-          "solution": "AHHHHHHHHH/AHBCCCCCCH/AHBDEEFFCH/AHBDDEFGGH/AHBFDFFGHH/AHBFFFIGGG/AHBBBIIJIG/AAAABIJJIG/KKKABIIIIG/AAAAGGGGGG"
-        },
-        {
-          "id": "22",
-          "board": "NL1:A9/3B5A/B2C6/5DE1D1/C6F2/F3G5/H2G4I1/J1KH6/1KE7/8IJ",
-          "solution": "AAAAAAAAAA/BBBBFFFFFA/BCCCFDDDFF/CCFFFDEDDF/CFFHHHEFFF/FFHHGHEJJJ/HHHGGHEJIJ/JKKHHHEJIJ/JKEEEEEJIJ/JJJJJJJJIJ"
-        },
-        {
-          "id": "23",
+          "id": "10",
           "board": "NL1:4A5/1B1A2C3/4DB1E2/5F4/1G8/5E4/3D3H2/7C2/1G3H4/FI7I",
           "solution": "FFFAADDDDD/FBFADDCCCD/FBFFDBBECD/FBBFFFBECD/FGBBBBBECD/FGHHHEEECD/FGHDHHHHCD/FGHDDDDCCD/FGHHHHDDDD/FIIIIIIIII"
         },
         {
-          "id": "24",
-          "board": "NL1:A9/B3CD2E1/3C3FG1/B9/2GD3HI1/1FE2I4/A2J2H1J1/K9/L9/1LK7",
-          "solution": "AAGGGGGGGG/BAGCCDEEEG/BAGCDDEFGG/BAGDDEEFFF/AAGDEEHHIF/AFEEEIHIIF/AFFJJIHIJF/KKFFJIIIJF/LKKFJJJJJF/LLKFFFFFFF"
+          "id": "11",
+          "board": "NL1:5A4/2B5C1/1BD5E1/DFA4E2/G3FH4/1I8/10/1I2J2G2/4KJ1K2/C8H",
+          "solution": "DDDDAAHHHH/DBBDAHHCCH/DBDDAHCCEH/DFAAAHCEEH/GFFFFHCCCH/GIGGGGGGCH/GIGKKKKGCH/GIGKJJKGCH/GGGKKJKKCH/CCCCCCCCCH"
         },
         {
-          "id": "25",
-          "board": "NL1:10/A5B3/4CD1E2/DC4E3/4F2B2/GH1A1F3I/3G6/1I8/4H3J1/K5JK2",
-          "solution": "AAAAAAAAAA/ADDDDDBBBA/DDCCCDEEBA/DCCAAAEBBA/GGGAFAABAA/GHGAFFAAAI/HHGGIIIIII/HIIIIKKKKK/HHHHHKJJJK/KKKKKKJKKK"
+          "id": "12",
+          "board": "NL1:AB6C1/2DE6/2E2FDG2/8B1/1F5C2/3H6/2G5I1/6J3/6A2H/J8I",
+          "solution": "ABBBBBBBCC/ADDEDDDBBC/ADEEDFDGBC/ADDDDFGGBC/AFFFFFGCCC/AHHHGGGHHH/AHGGGHHHIH/AHHHHHJJIH/AAAAAAAJIH/JJJJJJJJII"
         },
         {
-          "id": "26",
-          "board": "NL1:3A5B/1CB3D3/2ED4F1/7F2/10/8CG/2H1I2E2/7H2/3AI5/G9",
-          "solution": "AAAABBBBBB/ACBBBDDEEE/ACEDDDEEFE/ACEEEEEFFE/ACHHHHHEEE/ACHCCCHECG/ACHCICHECG/ACCCICHHCG/AAAAICCCCG/GGGGGGGGGG"
+          "id": "13",
+          "board": "NL1:A4BC3/10/2DEAF4/1D3GH3/3H6/I5J3/5G1F2/7J2/2K3EB2/IC1K6",
+          "solution": "AAAAABCCCC/EEEEABBBBC/EDDEAFFFBC/EDGGGGHFBC/EEGHHHHFBC/IEGGGGJFBC/IEEEEGJFBC/ICCCEEJJBC/ICKCCEEBBC/ICKKCCCCCC"
         },
         {
-          "id": "27",
-          "board": "NL1:AB1BC3A1/5D4/3E1C1D2/1F8/2F1GH1I2/J1E5I1/8H1/K9/L7G1/1L1K2J3",
-          "solution": "ABBBCCCCAA/AAAAADDCCA/EEEEACDDCA/EFFAACCCCA/EEFAGHHIIA/JEEAGGHHIA/JJJAAGGHHA/KKJJAAGGGA/LKKJJAAAGA/LLKKJJJAAA"
+          "id": "14",
+          "board": "NL1:1A8/1B1CD5/1ED3F3/3C4G1/5H2F1/10/1H8/1I4JK1B/A2E3J2/I7KG",
+          "solution": "AABBBBBBBB/ABBCDGGGGB/AEDCDGFFGB/AEDCDGGFGB/AEDDDHGFFB/AEEEHHGGGB/AHHEHKKKGB/AIHEHKJKGB/AIHEHKJJGG/IIHHHKKKKG"
         },
         {
-          "id": "28",
-          "board": "NL1:A4AB1C1/5D4/3E1F4/6FD2/GE1H6/B2I1J4/2H3J3/2G3I3/10/K1K6C",
-          "solution": "AAAAAABBCC/GGGGGDDBBC/GEEEGFDDBC/GEGGGFFDBC/GEGHHHHHBC/BGGIIJJHBC/BGHHIIJHBC/BGGHHIIHBC/BBBBHHHHBC/KKKBBBBBBC"
+          "id": "15",
+          "board": "NL1:6AB1C/2D1E4F/1DE1G5/4H5/2I1I1B2F/9C/4HJ3K/G1L4J2/A3L5/K9",
+          "solution": "GGGGGGABCC/GDDEEGABCF/GDEEGGABCF/GHHHHAABCF/GHIIIABBCF/GHHHHAAACC/GAAAHJJAAK/GALAAAJJAK/AALLLAAAAK/KKKKKKKKKK"
         },
         {
-          "id": "29",
-          "board": "NL1:10/1A7B/7C2/1DE1FG2C1/1E4FH2/5H1I2/3J6/3A1G1I2/3J6/B3D5",
-          "solution": "BBBBBBBBBB/BAAAAAAAAB/BDDDFFFCAA/BDEDFGFCCA/BEEDGGFHHA/BDDDGHHIHA/BDJJGGHIHA/BDJAAGHIHA/BDJJAAHHHA/BDDDDAAAAA"
+          "id": "16",
+          "board": "NL1:9A/BC2A2DB1/E1F3D3/G2F5H/9I/3H3J2/4J2C1E/2K5I1/8K1/G9",
+          "solution": "BBBBBBBBBA/BCCCAADDBA/EEFCCADAAA/GEFFCAAAHH/GECCCHHHHI/GECHHHJJII/GECCJJJCIE/GEKCCCCCIE/GEKKKKKKKE/GEEEEEEEEE"
         },
         {
-          "id": "30",
-          "board": "NL1:6A2B/C1D1E3F1/A3G4F/2EG3H2/5C4/8H1/10/1I1J3D2/4I5/5JB3",
-          "solution": "CCCCCCABBB/CDDEECABFF/ADEEGCABBF/ADEGGCAHBB/ADDDDCAHHB/AAAADDAAHB/JJJAADDAAB/JIJJAADDAB/JIIIIAAAAB/JJJJJJBBBB"
-        },
-        {
-          "id": "31",
+          "id": "17",
           "board": "NL1:9A/10/1B1C1DEF2/5G4/A3H5/E1D2I2F1/3HI1G3/7C2/B9/10",
           "solution": "AAAAAAAAAA/ABBBBBBBBB/ABCCDDEFFB/ACCDDGEEFB/ACDDHGGEFB/ECDHHIGEFB/ECCHIIGEEB/EECCCCCCEB/BEEEEEEEEB/BBBBBBBBBB"
         },
         {
-          "id": "32",
+          "id": "18",
+          "board": "NL1:A9/3B5A/B2C6/5DE1D1/C6F2/F3G5/H2G4I1/J1KH6/1KE7/8IJ",
+          "solution": "AAAAAAAAAA/BBBBFFFFFA/BCCCFDDDFF/CCFFFDEDDF/CFFHHHEFFF/FFHHGHEJJJ/HHHGGHEJIJ/JKKHHHEJIJ/JKEEEEEJIJ/JJJJJJJJIJ"
+        },
+        {
+          "id": "19",
+          "board": "NL1:AB3C4/1DA5E1/2D4EF1/8GH/7F2/B4IC3/I4G4/3J5K/1J2K5/9H",
+          "solution": "ABBBBCFFFF/ADAABCFEEF/ADDABCFEFF/AAAABCFFGH/BBBBBCCFGH/BIIIIICGGH/IIHHHGGGHH/HHHJHHHHHK/HJJJKKKKKK/HHHHHHHHHH"
+        },
+        {
+          "id": "20",
+          "board": "NL1:10/A7B1/2CD2A3/3E6/3F6/2F5E1/8G1/B1G2H4/2I1J2H2/CJ3I3D",
+          "solution": "AAAAAAAAAA/ABBBBBBBBA/BBCDDDAAAA/BCCEEDDDDD/BCFFEEEEED/BCFGGGGGED/BCGGIIIGGD/BCGIIHIIID/CCIIJHHHID/CJJJJIIIID"
+        },
+        {
+          "id": "21",
+          "board": "NL1:10/7AB1/1CD7/1E4A1F1/G9/10/1DC3B1H1/1E8/2I2F1J1K/GIK1J4H",
+          "solution": "EEEEEKKKKK/ECCCEKAABK/ECDCEKABBK/EEDCEKABFK/GDDCEKBBFK/GDCCEKBFFK/GDCEEKBFHK/GEEEKKFFHK/GIIKKFFJHK/GIKKJJJJHH"
+        },
+        {
+          "id": "22",
+          "board": "NL1:AB1C6/1D2E5/2F2G3C/6H3/2I1F5/7H2/2J2E4/1D5GK1/AL2I2K2/L1JB6",
+          "solution": "ABBCCCCCCC/ADBBEEEEEC/ADFBBGGGEC/ADFFBBHGEE/ADIFFBHGGE/ADIIBBHHGE/ADJIBEEGGE/ADJIBBEGKE/ALJIIBEKKE/LLJBBBEEEE"
+        },
+        {
+          "id": "23",
+          "board": "NL1:A9/B4C2C1/4B5/2D3E2F/2G1F2H2/3G1H4/1AD5I1/8J1/1E3I1J2/10",
+          "solution": "AAAAAAAAAA/BBBBBCCCCA/AAAABAAAAA/ADDAAAEEEF/ADGGFHHHEF/ADDGFHEEEF/AADFFEEIIF/FFFFEEIIJF/FEEEEIIJJF/FFFFFFFFFF"
+        },
+        {
+          "id": "24",
+          "board": "NL1:3A1A1B1C/1D3B3E/C1F7/2G6H/5H2I1/1GE5J1/7J2/2F4I1D/10/10",
+          "solution": "CCCAAABBCC/CDCCCBBCCE/CDFFCCCCEE/DDGFEEEEEH/DGGFEHIIIH/DGEFEHIJJH/DEEFEHIJHH/DEFFEHIIHD/DEEEEHHHHD/DDDDDDDDDD"
+        },
+        {
+          "id": "25",
+          "board": "NL1:1A1B1C3D/A4E1F1F/2EC6/1G8/5BG3/6H3/2I7/6H3/2JIJ5/9D",
+          "solution": "AABBCCDDDD/ABBCCEDFFF/BBECEEDDDD/BGEEEBBBBD/BGGGGBGGBD/BJJJGGHGBD/BJIJJGHGBD/BJIIJGHGBD/BJJIJGGGBD/BBBBBBBBBD"
+        },
+        {
+          "id": "26",
+          "board": "NL1:10/A5B3/4CD1E2/DC4E3/4F2B2/GH1A1F3I/3G6/1I8/4H3J1/K5JK2",
+          "solution": "AAAAAAAAAA/ADDDDDBBBA/DDCCCDEEBA/DCCAAAEBBA/GGGAFAABAA/GHGAFFAAAI/HHGGIIIIII/HIIIIKKKKK/HHHHHKJJJK/KKKKKKJKKK"
+        },
+        {
+          "id": "27",
+          "board": "NL1:AB2CBD3/3C6/E6F2/2GH2F3/3G1A4/10/1H7I/1D7J/7IJ1/K4K3E",
+          "solution": "ABBCCBDDDD/AABCBBHHHD/EABBBHHFHD/EAGHHHFFHD/EAGGAAHHHD/EAAAAHHDDD/EHHHHHDDII/EDDDDDDIIJ/EEEEEEEIJJ/KKKKKKEEEE"
+        },
+        {
+          "id": "28",
           "board": "NL1:8A1/1B1B2C1DA/5E4/1F4GC2/5H3D/7H2/3I3EI1/10/1GJ7/2F6J",
           "solution": "GGGGGGGGAA/GBBBCCCGDA/GGGCCEGGDD/FFGCEEGCCD/FGGCEHHHCD/FGCCEEEHCC/FGCIIIEEIC/FGCCCIIIIC/FGJJCCCCCC/FFFJJJJJJJ"
+        },
+        {
+          "id": "29",
+          "board": "NL1:6A3/BC2D3E1/3F6/7GEG/10/1B6H1/1D1F6/C4I1H2/2J4AI1/KJ7K",
+          "solution": "BBBFFFAGGG/BCBFDFAGEG/CCBFDFAGEG/CBBDDFAGEG/CBDDFFAIII/CBDFFAAIHI/CDDFAAIIHI/CKKKAIIHHI/KKJKAAAAII/KJJKKKKKKK"
+        },
+        {
+          "id": "30",
+          "board": "NL1:1A6B1/10/4C1DC2/3E5B/4EF3G/5D4/2F1H5/I1H1G3J1/3AK2J1K/2IL5L",
+          "solution": "AAFFFFFFBB/AFFDDDDFFB/AFDDCCDCFB/AFDEECCCFB/AFDDEFFFFG/AFFDDDGGGG/AAFHHGGKKK/IAHHGGKKJK/IAAAKKKJJK/IIILLLLLLL"
+        },
+        {
+          "id": "31",
+          "board": "NL1:5A2B1/10/1CD2C1EA1/3D1E4/F9/4B3GF/7H2/1I1G4H1/5J4/J8I",
+          "solution": "EEEEEAAABB/ECCCEEEAAB/ECDCCCEEAB/EEDDEEBBBB/FEEEEBBFFF/FFFFBBFFGF/JJJFFFFHGG/JIJGGGGHHG/JIJJJJGGGG/JIIIIIIIII"
+        },
+        {
+          "id": "32",
+          "board": "NL1:10/1A7B/2CD1E1F1G/1C8/1D8/6A2H/1E8/B8I/2J1H2I2/FJ7G",
+          "solution": "BBBBBBBBBB/BAAAAAAAAB/BCCDEEFFAG/BCDDEFFAAG/BDDEEFAAGG/BEEEFFAGGH/BEFFFGGGHH/BFFGGGHHHI/FFJGHHHIII/FJJGGGGGGG"
         }
       ]
     },
@@ -1277,103 +1277,103 @@
       "puzzles": [
         {
           "id": "01",
-          "board": "NL1:AB2C3DEF/1AB1G1H1H2/FI9/5JGD1K1/11/11/9I1/4J2LK2/2C3E1L2/11/11",
-          "solution": "ABBCCDDDDEF/AABCGDHHHEF/FICCGDDDEEF/FICGGJGDEKF/FICGJJGEEKF/FICGJGGEKKF/FICGJGEEKIF/FICGJGELKIF/FICGGGELLIF/FIIIIIIIIIF/FFFFFFFFFFF"
-        },
-        {
-          "id": "02",
           "board": "NL1:AB9/9A1/C10/8D2/EF1FG6/H10/2IHJ3D2/6C1K2/2I8/2G2JE4/4L3KLB",
           "solution": "ABBBBBBBBBB/AAAAAAAAAAB/CCCCCCCLLLB/EEEEEECLDLB/EFFFGECLDLB/HGGGGECLDLB/HGIHJECLDLB/HGIHJECLKLB/HGIHJEELKLB/HGGHJJELKLB/HHHHLLLLKLB"
         },
         {
+          "id": "02",
+          "board": "NL1:AB5CD1D/3E7/3F7/2CGH2I3/2J1K6/6G2F1/5K3I1/A1BJ7/EHL5L2/11/11",
+          "solution": "ABCCCCCCDDD/ABCEEEEEEEE/ABCFFFFFFFE/ABCGHHHIIFE/ABJGKKHHIFE/ABJGGKGHIFE/ABJJGKGHIIE/ABBJGGGHHHE/EHLLLLLLLHE/EHHHHHHHHHE/EEEEEEEEEEE"
+        },
+        {
           "id": "03",
-          "board": "NL1:9AB/1C4DC1E1/AF2G1G4/6D3H/1I9/11/7I3/11/3J1KBL3/5J2E2/F1L3K3H",
-          "solution": "AAAAAAAAAAB/ACCDDDDCEEB/AFCDGGGCEBB/FFCDDDDCEBH/FICCCCCCEBH/FIIIIIIIEBH/FLLLLLLIEBH/FLKKKKLLEBH/FLKJJKBLEBH/FLKKJJBBEBH/FLLKKKKBBBH"
+          "board": "NL1:A3B3BCD/2E3FG3/3G5H1/4E6/6I4/3CA6/4J1IJ3/11/9H1/3F2K2D1/6LK2L",
+          "solution": "AFFFBBBBBCD/AFEFFFFGCCD/AFEGGGGGCHD/AFEEEJJJCHD/AFAAAJIJCHD/AFACAJIJCHD/AFACJJIJCHD/AFACCCCCCHD/AFAAALLLLHD/AFFFALKKLDD/AAAAALLKLLL"
         },
         {
           "id": "04",
-          "board": "NL1:8A1B/CD4E2A1/BF1F2G4/6H1I2/1D1JK6/6H4/2K1E1G4/7I3/1C6J2/1L2L6/11",
-          "solution": "CCCCCCCCAAB/CDDDDEECCAB/BFFFDEGGCCB/BDDDDEHGICB/BDJJKEHGICB/BJJKKEHGICB/BJKKEEGGICB/BJJJJJJIICB/BCCCCCJJJCB/BLLLLCCCCCB/BBBBBBBBBBB"
-        },
-        {
-          "id": "05",
-          "board": "NL1:9AB/1C2D1E2F1/2A3F1E2/1G1H2I4/G10/H1B3J2K1/L4I3L1/6J4/2CD7/11/10K",
-          "solution": "AAAAAAAAAAB/ACCCDDEEEFB/AAACCDFFEFB/GGHHCDIFFFB/GHHCCDIIBBB/HHBCDDJIBKK/LBBCDIJIBLK/LBCCDIJIBLK/LBCDDIIIBLK/LBBBBBBBBLK/LLLLLLLLLLK"
-        },
-        {
-          "id": "06",
-          "board": "NL1:5A4B/3C2DE1BF/2GH7/3C4I1F/4D3J2/H10/E6JK2/3G2I4/1L9/5L2K2/10A",
-          "solution": "HHHHHAAAABB/HCCCHDDEABF/HCGHHDEEAAF/HCGCDDEIIAF/HCGCDEEIJAA/HCGCCEIIJJA/ECGGCEIJKJA/ECCGCEIJKJA/ELCCCEEJKJA/ELLLLLEJKJA/EEEEEEEJJJA"
-        },
-        {
-          "id": "07",
-          "board": "NL1:8A2/BC2D6/A1E8/F2G7/3HG1H2B1/9D1/11/2CE2I4/5I3J1/11/8J1F",
-          "solution": "BBBBBBBBAAA/BCCCDDDBBBA/AAECCCDDDBA/FAEGGCCCDBA/FAEHGHHCDBA/FAEHHHCCDDA/FAEECCCAAAA/FACECIIAFFF/FACCCIAAFJF/FAAAAAAFFJF/FFFFFFFFJJF"
-        },
-        {
-          "id": "08",
           "board": "NL1:11/1A1BC6/D4EF4/7G3/1H1C1FB4/6G4/11/2IJIK5/2H5K2/6A1JE1/L6LD2",
           "solution": "DDDDDDDDDDD/DABBCEEEEED/DABCCEFFFED/AABCBBBGFED/AHBCBFBGFED/AHBBBFGGFED/AHIIIFFFFED/AHIJIKKKKED/AHHJJJJJKED/AAAAAAAJJED/LLLLLLLLDDD"
         },
         {
-          "id": "09",
-          "board": "NL1:A4BC4/1BDE2F1G2/11/H6E1G1/9D1/AI1H2F4/2I5J2/4JK5/5L1L3/1K9/10C",
-          "solution": "ABBBBBCCCCC/ABDEEEFFGGC/AADDDEEFFGC/HAAADDEEFGC/HHHAADFFFDC/AIHHADFDDDC/AIIAADDDJJC/AAAAJKKKKJC/JJJJJLLLKJC/JKKKKKKKKJC/JJJJJJJJJJC"
+          "id": "05",
+          "board": "NL1:11/1A9/6B1CA1/2D5EC1/6E4/1FD5G2/HI9/2F2J2G2/1BJ8/5K1KH2/10I",
+          "solution": "HHHHHHHHHHH/HAAAAAAAAAH/HFFFBBBCCAH/HFDFBCCCECH/HFDFBCEEECH/HFDFBCCCGCH/HIFFBBBCGCH/IIFJJJBCGCH/IBJJBBBCCCH/IBBBBKKKHHH/IIIIIIIIIII"
         },
         {
-          "id": "10",
-          "board": "NL1:6AB2C/2DE1B4F/3G1H3FC/1D1I7/11/A2JK6/11/1KJ8/6L4/5LG1IE1/H10",
-          "solution": "AAAAAAABCCC/ADDEEBBBCFF/ADGGEHHHCFC/ADGIEEEHCCC/AGGIIIEHHHH/AGJJKIEEEEH/GGJKKIIIIEH/GKJKGGGGIEH/GKKKGLLGIEH/GGGGGLGGIEH/HHHHHHHHHHH"
+          "id": "06",
+          "board": "NL1:A3BC4D/1EFA2G4/3HF1C1G2/8I2/5D5/2H8/E4J5/11/8I2/1JB8/11",
+          "solution": "AAAABCCCCCD/EEFABBGGGCD/EFFHFBCCGCD/EFHHFBBCICD/EFHFFDBCICD/EFHFDDBCICD/EFFFDJBCICD/DDDDDJBCICD/DJJJJJBCICD/DJBBBBBCCCD/DDDDDDDDDDD"
         },
         {
-          "id": "11",
-          "board": "NL1:A5B3C/6D1E2/3FGF5/4H6/8C1B/4H4I1/11/6DE3/2G1J6/6I4/1AJ8",
-          "solution": "ADDDDDBBBBC/ADGGGDDEEBC/ADGFGFEEBBC/ADGFHFEBBCC/ADGFHFEBCCB/ADGFHFEBBIB/ADGFFFEEBIB/ADGDDDDEBIB/ADGDJBBBBIB/ADDDJBIIIIB/AAJJJBBBBBB"
-        },
-        {
-          "id": "12",
-          "board": "NL1:A10/BC1DE1F2G1/7H3/2I8/4I6/2C1G6/JB5H3/11/8K2/2AE1F1K3/J9D",
-          "solution": "AAADDDDDDDD/BCADEEFFFGD/BCAAAEEHFGD/BCIIAAEHFGD/BCCIIAEHFGD/BBCGGAEHFGD/JBGGAAEHFGD/JGGAAEEFFGD/JGAAEEFFKGD/JGAEEFFKKGD/JGGGGGGGGGD"
-        },
-        {
-          "id": "13",
-          "board": "NL1:AB9/2C8/1C9/1D9/2E1F1G4/H3EG5/11/1I3D5/1A5F3/3H7/1I8B",
-          "solution": "ABBBBBBBBBB/ACCDDDDDDDB/ACDDEEEEEDB/ADDEEFFFEDB/AAEEFFGFEDB/HAAAEGGFEDB/HHHAEEEFEDB/IIHAADEFEDB/IAHHADEFEDB/IAAHADEEEDB/IIAAADDDDDB"
-        },
-        {
-          "id": "14",
-          "board": "NL1:A1BC7/2D2E3F1/2G2H1E3/9F1/2G1DI5/6B2H1/4C6/2J2A5/5K5/2LJL1K2I1/11",
-          "solution": "ABBCCCCCCCC/ABDDEEHHHFC/ABGDEHHEHFC/ABGDEEEEHFC/ABGDDIIIHHC/ABBBBBBIIHC/ALLLCCCCIIC/ALJLLAACCIC/ALJJLKAACIC/ALLJLKKACIC/AAAAAAAACCC"
-        },
-        {
-          "id": "15",
-          "board": "NL1:ABC1D3E2/5F4E/5G5/H10/1H2CI5/7J3/5B5/2K8/2A1FJ2G2/1I9/4KD5",
-          "solution": "ABCCDDDDEEE/ABBCCFFDDDE/AABBCGFFFDD/HAABCGGGFFD/HHABCIIGGFD/AAABBBIJGFD/AIIIIBIJGFD/AIKKIIIJGFD/AIAKFJJJGFD/AIAKFFFFFFD/AAAKKDDDDDD"
-        },
-        {
-          "id": "16",
-          "board": "NL1:A3B5C/D1D1EF1G3/A7G2/3H7/1I1C1J5/6J4/1HKI7/5K2F2/8E2/1L4LB3/11",
-          "solution": "AAAABBBBBBC/DDDAEFFGGBC/AAAAEEFFGBC/CCCHHEEFFBC/CICCHJEEFBC/CIIIHJJEFBC/CHKIHHHEFBC/CHKKKKHEFBC/CHHHHHHEEBC/CLLLLLLBBBC/CCCCCCCCCCC"
-        },
-        {
-          "id": "17",
-          "board": "NL1:5A1B2C/1D1D5E1/3A5F1/5C3G1/7G3/9F1/3H2I1E2/4J6/4HJ5/1K4L1L2/7BK1I",
-          "solution": "AAAAAABBCCC/ADDDBBBCCEE/AAAABCCCFFE/BBBBBCFFFGE/BKKKKKFGGGE/BKJJJKFFFFE/BKJHJKIIEEE/BKJHJKKIIII/BKJHHJKKKKI/BKJJJJLLLKI/BBBBBBBBKKI"
-        },
-        {
-          "id": "18",
+          "id": "07",
           "board": "NL1:9AB/6C4/1D1E1C2FD1/1G1H3E1F1/9I1/5J1H3/11/8B2/3J2K2I1/11/A5K3G",
           "solution": "AAAAAAAAAAB/ADDDDCCDDDB/ADEEDCDDFDB/AGEHDDDEFFB/AGEHHHHEEIB/AGEJJJHHEIB/AGEJEEEEEIB/AGEJEGGGBIB/AGEJEGKGBIB/AGEEEGKGBBB/AGGGGGKGGGG"
         },
         {
+          "id": "08",
+          "board": "NL1:AB2C3DEF/1AB1G1H1H2/FI9/5JGD1K1/11/11/9I1/4J2LK2/2C3E1L2/11/11",
+          "solution": "ABBCCDDDDEF/AABCGDHHHEF/FICCGDDDEEF/FICGGJGDEKF/FICGJJGEEKF/FICGJGGEKKF/FICGJGEEKIF/FICGJGELKIF/FICGGGELLIF/FIIIIIIIIIF/FFFFFFFFFFF"
+        },
+        {
+          "id": "09",
+          "board": "NL1:10A/5B5/2C2DEF1F1/3G6E/3H1IJ4/11/6J1I2/5C5/5D5/2BG7/9AH",
+          "solution": "AAAAAAAAAAA/ABBBBBEEEEE/ABCCCDEFFFE/ABGGCDDDDDE/ABGHCIJJJDD/ABGHCIIIJJD/ABGHCCJIIJD/ABGHHCJJJJD/ABGGHDDDDDD/ABBGHHHHHHH/AAAAAAAAAAH"
+        },
+        {
+          "id": "10",
+          "board": "NL1:1A9/A2B6C/4DE2F1G/C9F/2H2IB4/1G2IH3J1/6E2K1/11/2J6K1/11/10D",
+          "solution": "AACCCCCCCCC/ACCBBBBGGGC/CCDDDEBGFGG/CDDEEEBGFFF/DDHEIIBGGGG/DGHEIHHHJJG/DGHEEEEHJKG/DGHHHHHHJKG/DGJJJJJJJKG/DGGGGGGGGGG/DDDDDDDDDDD"
+        },
+        {
+          "id": "11",
+          "board": "NL1:11/1A9/B1CD4E2/3F1GH4/5H5/1FI1G6/1I3J3A1/CE5J3/8D2/1K2L6/L8KB",
+          "solution": "BBBBBBBBBBB/BAAAAAAAAAB/BCCDDGGGEAB/CCFFDGHGEAB/CFFDDHHGEAB/CFIDGGGGEAB/CIIDDJJJEAB/CEEEDDDJEEB/LLLEEEDDDEB/LKLLLEEEEEB/LKKKKKKKKKB"
+        },
+        {
+          "id": "12",
+          "board": "NL1:9AB/1C2D1E2F1/2A3F1E2/1G1H2I4/G10/H1B3J2K1/L4I3L1/6J4/2CD7/11/10K",
+          "solution": "AAAAAAAAAAB/ACCCDDEEEFB/AAACCDFFEFB/GGHHCDIFFFB/GHHCCDIIBBB/HHBCDDJIBKK/LBBCDIJIBLK/LBCCDIJIBLK/LBCDDIIIBLK/LBBBBBBBBLK/LLLLLLLLLLK"
+        },
+        {
+          "id": "13",
+          "board": "NL1:6AB2C/2DE1B4F/3G1H3FC/1D1I7/11/A2JK6/11/1KJ8/6L4/5LG1IE1/H10",
+          "solution": "AAAAAAABCCC/ADDEEBBBCFF/ADGGEHHHCFC/ADGIEEEHCCC/AGGIIIEHHHH/AGJJKIEEEEH/GGJKKIIIIEH/GKJKGGGGIEH/GKKKGLLGIEH/GGGGGLGGIEH/HHHHHHHHHHH"
+        },
+        {
+          "id": "14",
+          "board": "NL1:11/8A2/6B1C1D/7EF1A/D2GH6/6G4/1IJ2HEK3/11/4J6/LC3I2K2/1LB7F",
+          "solution": "DDDDDDDDDDD/DCCCCCCCAAD/DCBBBBBCCAD/DCBGGGGEFAA/DCBGHHGEFFF/CCBBBHGEEEF/CIJJBHEKKEF/CIIJBBEEKEF/CCIJJBBEKEF/LCIIIIBEKEF/LLBBBBBEEEF"
+        },
+        {
+          "id": "15",
+          "board": "NL1:A1B1C6/D10/6E1FE1/G10/7HCF1/1IG6H1/1J9/11/I3K5B/J3L3LKA/D10",
+          "solution": "AABBCCCCCCC/DAABBBEEEEC/DDAAABEFFEC/GDDDABFFCCC/GGGDABFHCFF/IIGDABFHHHF/IJDDABFFFFF/IJDAABBBBBB/IJDAKKKKKKB/JJDALLLLLKA/DDDAAAAAAAA"
+        },
+        {
+          "id": "16",
+          "board": "NL1:AB9/2C8/1C9/1D9/2E1F1G4/H3EG5/11/1I3D5/1A5F3/3H7/1I8B",
+          "solution": "ABBBBBBBBBB/ACCDDDDDDDB/ACDDEEEEEDB/ADDEEFFFEDB/AAEEFFGFEDB/HAAAEGGFEDB/HHHAEEEFEDB/IIHAADEFEDB/IAHHADEFEDB/IAAHADEEEDB/IIAAADDDDDB"
+        },
+        {
+          "id": "17",
+          "board": "NL1:5A5/BC4D4/2E5F2/1BC2G1G3/11/1D1H1F5/1I3A5/5H2J1K/1L5J2I/4K6/E1L8",
+          "solution": "BBBBBADDDDD/BCCCBADAAAD/EEECBAAAFAD/EBCCBGGGFAD/EBBBBFFFFAD/EDDHHFAAAAD/EIDDHAADDDD/EIIDHHDDJKK/ELIDDDDJJKI/ELIIKKKKKKI/ELLIIIIIIII"
+        },
+        {
+          "id": "18",
+          "board": "NL1:6A4/1B2A4C1/1D5E1F1/GB2H6/1I3ED4/1J7K1/2JI7/4CK2F2/2L8/1H3L5/10G",
+          "solution": "DDDDAAAHHHH/DBBDAHHHCCH/DDBDHHEECFH/GBBDHEECCFH/GIIDDEDCFFH/GJIIDDDCFKH/GJJICCCCFKH/GHHHCKKKFKH/GHLHHHHKKKH/GHLLLLHHHHH/GGGGGGGGGGG"
+        },
+        {
           "id": "19",
-          "board": "NL1:A3B6/2C2D5/1EF3D1G2/11/7F3/H1C4G3/1HI4E3/3J3K1K1/1L1I1J2A2/11/BL9",
-          "solution": "AAAABBBBBBB/CCCAADDAAAB/CEFFAADAGAB/CEEFFAAAGAB/CCEEFFFFGAB/HCCEEEEGGAB/HHIIIIEEAAB/BBBJJIIKAKB/BLBIJJIKAKB/BLBIIIIKKKB/BLBBBBBBBBB"
+          "board": "NL1:7A3/9B1/2CD2E4/7F3/3G1H2B1D/2G3I2F1/1EC8/5J5/K1L2H3J1/1LA1I6/10K",
+          "solution": "AAAAAAAAFFF/AEEEEEEFFBF/AECDDDEFBBF/AECCCDDFBFF/AEGGCHDDBFD/AEGCCHIDDFD/AECCHHIIDDD/AAAAHJJIIII/KLLAHHJJJJI/KLAAIIIIIII/KKKKKKKKKKK"
         },
         {
           "id": "20",
-          "board": "NL1:11/1A9/6B1CA1/2D5EC1/6E4/1FD5G2/HI9/2F2J2G2/1BJ8/5K1KH2/10I",
-          "solution": "HHHHHHHHHHH/HAAAAAAAAAH/HFFFBBBCCAH/HFDFBCCCECH/HFDFBCEEECH/HFDFBCCCGCH/HIFFBBBCGCH/IIFJJJBCGCH/IBJJBBBCCCH/IBBBBKKKHHH/IIIIIIIIIII"
+          "board": "NL1:A4BC4/1BDE2F1G2/11/H6E1G1/9D1/AI1H2F4/2I5J2/4JK5/5L1L3/1K9/10C",
+          "solution": "ABBBBBCCCCC/ABDEEEFFGGC/AADDDEEFFGC/HAAADDEEFGC/HHHAADFFFDC/AIHHADFDDDC/AIIAADDDJJC/AAAAJKKKKJC/JJJJJLLLKJC/JKKKKKKKKJC/JJJJJJJJJJC"
         },
         {
           "id": "21",
@@ -1382,58 +1382,58 @@
         },
         {
           "id": "22",
-          "board": "NL1:5A5/BC4D4/2E5F2/1BC2G1G3/11/1D1H1F5/1I3A5/5H2J1K/1L5J2I/4K6/E1L8",
-          "solution": "BBBBBADDDDD/BCCCBADAAAD/EEECBAAAFAD/EBCCBGGGFAD/EBBBBFFFFAD/EDDHHFAAAAD/EIDDHAADDDD/EIIDHHDDJKK/ELIDDDDJJKI/ELIIKKKKKKI/ELLIIIIIIII"
-        },
-        {
-          "id": "23",
-          "board": "NL1:A10/1BC4D1E1/7E3/BC3F4G/1HD8/1A2I5J/1J3KF2G1/H6K3/4L3L2/1I9/11",
-          "solution": "AAAAAAAAAAA/BBCDDDDDEEA/BCCDAAAEEAA/BCDDAFAAAAG/HHDAAFFFFGG/HAAAIKKKFGJ/HJIIIKFKFGJ/HJIFFFFKFFJ/JJIFLLLLLFJ/JIIFFFFFFFJ/JJJJJJJJJJJ"
-        },
-        {
-          "id": "24",
           "board": "NL1:AB9/1C1D2E1F2/9F1/CA5G3/7BH2/3I1DJ4/I1KLK6/J1L6H1/7E3/11/G10",
           "solution": "ABBBBGGGGGG/ACCDBGEEFFG/AACDBGGEEFG/CACDBBGGEEG/CCCDDBBBHEG/IIIIDDJHHEG/IKKLKJJHEEG/JKLLKJHHEHG/JKKKKJHEEHG/JJJJJJHHHHG/GGGGGGGGGGG"
         },
         {
+          "id": "23",
+          "board": "NL1:6AB3/1C9/2DC3E3/1FG3HI3/F5I4/11/5E5/1DA1H6/1J3J5/1B7K1/8K1G",
+          "solution": "DDDDDAABBBB/DCCCDAHHHHB/DDDCDAHEEHB/FFGDDAHIEHB/FGGDAAIIEHB/GGDDAEEEEHB/GDDAAEHHHHB/GDAAHHHBBBB/GJJJJJBBGGG/GBBBBBBGGKG/GGGGGGGGKKG"
+        },
+        {
+          "id": "24",
+          "board": "NL1:AB6A1C/5D4E/4C6/5F1E1FG/11/10H/3B7/I10/1JI3G1KL1/3J4L2/5DHK3",
+          "solution": "ABAAAAAAACC/ABADDDCCCCE/ABADCCCEEEE/ABADDFFEFFG/ABAADDFFFGG/ABBAADGGGGH/AABBADGHHHH/IAAAADGHKKK/IJIIIDGHKLK/IJJJIDHHLLK/IIIIIDHKKKK"
+        },
+        {
           "id": "25",
-          "board": "NL1:10A/BAC1D3EB1/6F4/1G1D5F1/7C1H1/3E4GI1/8J2/3H7/7J3/6I4/11",
-          "solution": "BBBBBBBBBBA/BACDDEEEEBA/AACDEEFFFFA/AGCDEHHHHFA/AGCEEHCCHHA/AGCEHHCGGIA/AGCHHCCGJIA/AGCHCCGGJIA/AGCCCGGJJIA/AGGGGGIIIIA/AAAAAAAAAAA"
+          "board": "NL1:5A1B1CA/3D7/1D1EF3BC1/3G7/1GH8/3I7/11/5HJ4/2I4J3/5K5/6KF2E",
+          "solution": "EEEEEAABBCA/EDDDEEAABCA/EDEEFEEABCA/EEEGFFEAAAA/GGHGGFEEEEE/GHHIGFFFFFE/GHIIGGGGGFE/GHIHHHJJGFE/GHIHGGGJGFE/GHHHGKGGGFE/GGGGGKKFFFE"
         },
         {
           "id": "26",
-          "board": "NL1:3A1B4C/1D1E2B1D2/4F6/2F1G6/2G3H1I2/8J2/1H2K4A1/1I1K3L3/8LJ1/9E1/7C3",
-          "solution": "EEEAABBAAAC/EDEEAABADAC/EDFFFAAADAC/EDFGGDDDDAC/EDGGDDHIIAC/EDDDDHHIJAC/EHHKKHIIJAC/EIHKHHILJJC/EIHHHIILLJC/EIIIIIEEEEC/EEEEEEECCCC"
-        },
-        {
-          "id": "27",
-          "board": "NL1:1A1B6C/1D1C1EF1G2/9F1/8E2/1HA7I/8GI1/11/3J5D1/K3J3L2/6H2BL/1K9",
-          "solution": "AABBCCCCCCC/ADBCCEFFGGG/ADBBBEEFFFG/ADDDBBEEEGG/AHADDBBBGGI/AHAADDDBGII/AHHAAADBBBB/AAHJJADDDDB/KAHHJAAALBB/KAAHHHHALBL/KKAAAAAALLL"
-        },
-        {
-          "id": "28",
-          "board": "NL1:4A5B/1C1C2D1E2/5F4E/11/1G1AH5D/3I7/JG8F/K3L6/2L2J5/6K1IH1/6B4",
-          "solution": "AAAAABBBBBB/ACCCBBDDEEE/AAAABFFDDDE/JJJABBFFFDD/JGJAHBBBFFD/JGJIHHHBBFF/JGJIIIHHBBF/KJJLLIIHHBB/KJLLJJIIHHB/KJJJJKKIIHB/KKKKKKBBBBB"
-        },
-        {
-          "id": "29",
           "board": "NL1:10A/B8B1/2C4D1E1/6F4/1C4GA3/E8H1/11/1I1G4I1J/3FJ1K1H2/2K4L1L1/D10",
           "solution": "BBBBBBBBBBA/BEEEEEEEEBA/EECDDDDDEEA/ECCDFFFAAAA/ECDDFGGAJJJ/EDDFFGJJJHJ/DDFFGGJHHHJ/DIFGGJJHIIJ/DIFFJJKHHII/DIKKKKKLLLI/DIIIIIIIIII"
         },
         {
-          "id": "30",
+          "id": "27",
           "board": "NL1:A1B6A1/C10/4D1D1E2/F10/3E4G2/5HI4/5G2H2/FJ3B5/5K2I2/J1L3K4/L1C8",
           "solution": "AABBBBBBBAA/CAAEEEEEBBA/CCAEDDDEEBA/FCAEGGGGGBA/FCAEGHHHGBA/FCAAGHIHHBA/FCCAGGIIHBA/FJCAABBIIBA/JJCCAKBBIBA/JLLCAKKBBBA/LLCCAAAAAAA"
         },
         {
-          "id": "31",
+          "id": "28",
+          "board": "NL1:A6B1C1/3D1E5/DF4G3C/7H3/9I1/2J7B/6K2LI/2J8/1E7L1/1G2F2K3/4H5A",
+          "solution": "AAAAAAABBCC/DDDDEEAABBC/DFEEEGGAABC/FFEGGGHHABB/FEEGHHHAAIB/FEJGHAAAIIB/FEJGHAKKILI/FEJGHAAKILI/FEGGHHAKILI/FGGFFHAKIII/FFFFHHAAAAA"
+        },
+        {
+          "id": "29",
           "board": "NL1:A2B1AC3D/8EF1/4GC3H1/1B2D6/5G2IH1/11/10J/2K2E5/8J1L/1FK6I1/9L1",
           "solution": "ABBBAACDDDD/ABAAACCDEFF/ABAGGCDDEHF/ABAGDDDEEHF/AAAGGGEEIHF/IIIIIEEIIFF/IFFFIEIIFFJ/IFKFIEIFFJJ/IFKFIIIFJJL/IFKFFFFFIIL/IIIIIIIIILL"
         },
         {
+          "id": "30",
+          "board": "NL1:11/1A1B1C1D1D1/1E6F2/11/GH4BA3/H1I6F1/CJ5E3/5KI4/1L5K3/2LJ7/10G",
+          "solution": "GGGGGGGGGGG/GAABBCCDDDG/GEAABBCCFFG/GEEAABBCCFG/GHEEAABACFG/HHIEEAAACFG/CJIIEEEECCG/CJJIIKIIICG/CLJJIKKKICG/CLLJIIIIICG/CCCCCCCCCCG"
+        },
+        {
+          "id": "31",
+          "board": "NL1:8AB1/1C9/5D2E2/4E1C4/1F6G2/1H3HD2G1/B1I8/5J5/1I3K5/1F4L2A1/4KL1J3",
+          "solution": "EEEEEEEEABB/ECCCCCCEAAB/EEEEEDCEEAB/HHHHEDCAAAB/HFFHHDDAGGB/HHFFHHDAAGB/BIIFBBBBAAB/BIFFBJJBBAB/BIFBBKJJBAB/BFFBKKLJBAB/BBBBKLLJBBB"
+        },
+        {
           "id": "32",
-          "board": "NL1:9A1/7B1C1/6D4/2D5E2/2B1F1G2C1/1G6A2/6H1I1J/10K/1F9/1H1I2J1K1E/11",
-          "solution": "GGGGGGGGGAA/GBBBBBBBGCA/GBDDDDDGGCA/GBDEEEGGECA/GBBEFEGEECA/GGEEFEEEAAA/EEEFFHHIIJJ/EFFFHHIIJJK/EFHHHIIJJKK/EHHIIIJJKKE/EEEEEEEEEEE"
+          "board": "NL1:1A1B6C/1D1C1EF1G2/9F1/8E2/1HA7I/8GI1/11/3J5D1/K3J3L2/6H2BL/1K9",
+          "solution": "AABBCCCCCCC/ADBCCEFFGGG/ADBBBEEFFFG/ADDDBBEEEGG/AHADDBBBGGI/AHAADDDBGII/AHHAAADBBBB/AAHJJADDDDB/KAHHJAAALBB/KAAHHHHALBL/KKAAAAAALLL"
         }
       ]
     },
@@ -1445,18 +1445,18 @@
       "puzzles": [
         {
           "id": "01",
+          "board": "NL1:A8BCD/E3E2F4/A7CG2/HI8G1/6JKL3/1IB6L2/2M2N2OP2/7K4/H2O1N3P2/M8J2/12/FD10",
+          "solution": "AAAAAABBBBCD/EEEEEABFCCCD/AAAAAABFCGGD/HIBBBBBFFFGD/HIBJJJJKLFFD/HIBJOOOKLLFD/HMMJONOKOPFD/HMJJONOKOPFD/HMJOONOOOPFD/MMJJJJJJJJFD/FFFFFFFFFFFD/FDDDDDDDDDDD"
+        },
+        {
+          "id": "02",
           "board": "NL1:AB1CD4E2/3F8/6C1G3/8F3/1G4B5/AH6IJ2/KL1L8/6M1I3/1H6J3/1NON2M2P2/6P5/1KO2D2E3",
           "solution": "ABCCDDDDDEEE/ABCFFFFFDDDE/ABCCCCCFGGDE/ABBBBBBFFGDE/AGGGGGBGGGDE/AHHHHGGGIJDE/KLLLHPPPIJDE/KHHHHPMPIJDE/KHOOOPMPJJDE/KNONOPMPPPDE/KNNNOPPDDDDE/KKOOODDDEEEE"
         },
         {
-          "id": "02",
-          "board": "NL1:A1B8C/1BD1E3F3/4G3HIH1/3A3C4/1J7I2/G11/KL8F1/4K6D/1M1L3N2EO/1J5P1PN1/11O/11M",
-          "solution": "ABBDDDDCCCCC/ABDDEEDCFFFF/AAAAGEDCHIHF/GGGAGEDCHIHF/GJGGGEDDHIHF/GJJJJEEDHHHF/KLLLJJEDDDFF/KKKLKJEEEDDD/MMKLKJNNEEEO/MJKKKJNPPPNO/MJJJJJNNNNNO/MMMMMMMMMMMM"
-        },
-        {
           "id": "03",
-          "board": "NL1:A8BCD/E3E2F4/A7CG2/HI8G1/6JKL3/1IB6L2/2M2N2OP2/7K4/H2O1N3P2/M8J2/12/FD10",
-          "solution": "AAAAAABBBBCD/EEEEEABFCCCD/AAAAAABFCGGD/HIBBBBBFFFGD/HIBJJJJKLFFD/HIBJOOOKLLFD/HMMJONOKOPFD/HMJJONOKOPFD/HMJOONOOOPFD/MMJJJJJJJJFD/FFFFFFFFFFFD/FDDDDDDDDDDD"
+          "board": "NL1:12/8A1B1/12/3C3C2DE/5F1AF3/10B1/8G3/7H3I/3JK1L2L2/4J2I1G2/1E3K6/1DM3M4H",
+          "solution": "DDDDDDDDDDDD/DAAAAAAAABBD/DAFFFFFFFBDD/DAFCCCCCFBDE/DAFFFFAAFBBE/DAAAAAAEEEBE/DEEEEEEEGEEE/DEKKKHHHGGGI/DEKJKHLLLLGI/DEKJJHHIIGGI/DEKKKKHHIIII/DDMMMMMHHHHH"
         },
         {
           "id": "04",
@@ -1465,143 +1465,143 @@
         },
         {
           "id": "05",
-          "board": "NL1:1A4B1C1DE/1F3G6/3G1B5H/12/2C8I/12/5E5J/F1A5HD2/K5L5/2M1LN5J/O5M1KN2/1O6P1PI",
-          "solution": "AABBBBBCCDDE/AFBGGGCCDDEE/AFBGBBCDDEEH/AFBBBCCDEEHH/AFCCCCDDEHHI/AFFFDDDEEHII/AAAFDEEEHHIJ/FFAFDDDDHDIJ/KFFFLLLDDDIJ/KKMMLNNNNNIJ/OKKMMMMKKNII/OOKKKKKKPPPI"
+          "board": "NL1:9ABA/7C1D2/2E2EFG4/3F5D2/5H1H2B1/6C1I3/11J/1G2K1I4L/8ML1J/9M1N/1O2O7/3NK7",
+          "solution": "CCCCCCCCAABA/CFFFFFFCADBA/CFEEEEFGADBA/CFFFGGGGADBA/CGGGGHHHAABA/CGCCCCCIIAAA/CGCNNNIIJJJJ/CGCNKNIJJLLL/CCCNKNNJMLJJ/NNNNKKNJMMJN/NOOOOKNJJJJN/NNNNKKNNNNNN"
         },
         {
           "id": "06",
-          "board": "NL1:7AB1C1/DAD1E1F1F1G1/H3I7/12/J1J1I3K1K1/4E7/H2C1L6/5G3B2/1L1M3N4/1MO1O2P1PN1/12/12",
-          "solution": "DDDAAAAABBCC/DADAEEFFFBGC/HAAAIEBBBBGC/HHHHIEBGGGGC/JJJHIEBGKKKC/HHHHEEBGGGGC/HCCCLLBBBBGC/CCLLLGGGGBGC/CLLMMMNNGGGC/CMOOOMNPPPNC/CMMMMMNNNNNC/CCCCCCCCCCCC"
+          "board": "NL1:ABC5DE1F/3G3H4/1I1CG2J1H2/7D4/4K7/2LB7M/A4J1L4/N7K3/12/F6IE3/7N2O1/9O1M",
+          "solution": "ABCCCCDDDEEF/ABBGGCDHHHEF/AIBCGCDJJHEF/AIBCCCDDJEEF/AIBBKJJJJEFF/AILBKJKKKEFM/AILLKJKLKEFM/NIILKKKLKEFM/NNILLLLLEEFM/FNIIIIIIEFFM/FNNNNNNNFFOM/FFFFFFFFFOOM"
         },
         {
           "id": "07",
-          "board": "NL1:1A1B1C1D2EF/A4D6/5G5H/B4E5I/5J6/1G1K7L/1M4H5/3J5L1N/3O3F1N2/4P7/4K1P3O1/1CMI8",
-          "solution": "AABBCCDDEEEF/ABBCCDDEEFFF/BBCCGGEEFFHH/BCCGGEEFFHHI/CCGGJJFFHHII/CGGKJFFHHIIL/CMKKJFHHIILL/CMKJJFFFILLN/CMKOOOOFINNN/CMKKPPOOIIII/CMMKKPPOOOOI/CCMIIIIIIIII"
+          "board": "NL1:10AB/CD2E1FG2H1/3D1FG1C3/1I3B4H1/4J1KE4/3L8/4K3M3/8N1A1/3L1M1N4/3J5OPO/4I2P4/12",
+          "solution": "CCCCCCCCCAAB/CDDDEFFGCAHB/EEEDEFGGCAHB/EIEEEBBBBAHB/EIJJJKKEBAAB/EIJLKKEEBBAB/EIJLKEEMMBAB/EIJLEEMMNBAB/EIJLEMMNNBBB/EIJJEEOOOOPO/EIIIIEOPPPPO/EEEEEEOOOOOO"
         },
         {
           "id": "08",
-          "board": "NL1:5A1BC2D/1E2E6F/2GA7H/1G10/12/D2B3IFH1J/1K2C5J1/2L3IM4/2N4O4/3P5O2/1K1NP2M4/L11",
-          "solution": "AAAAAABBCDDD/AEEEEBBCCDFF/AGGABBCCDDFH/AGAABCCDDFFH/AAABBCDDFFHH/DDDBCCDIFHHJ/KKDDCDDIIIJJ/KLLDDDIMMIII/KLNNNNIOMMMI/KLLPPNIOOOMI/KKLNPNIMMMMI/LLLNNNIIIIII"
+          "board": "NL1:10A1/1BC1DC4E1/E2D3F2G1/12/9H1A/2I1JK1L1L1F/3JI3H1KM/12/3M7B/9G2/N10O/4NO6",
+          "solution": "EEEEEEEEEEAA/EBCDDCGGGEEA/EBCDCCGFGGGA/BBCCCGGFFFFA/BGGGGGHHHHFA/BGIJJKHLLLFF/BGIJIKHHHKKM/BGIIIKKKKKMM/BGGMMMMMMMMB/BBGGGGGGGGBB/NBBBBBBBBBBO/NNNNNOOOOOOO"
         },
         {
           "id": "09",
-          "board": "NL1:9ABC/1D2E1F1F3/2G1B1E3H1/2A5I3/5J2K3/3L2D5/8K3/1L10/4M4I2/1N6J3/1G1O5HN1/P3OM1P3C",
-          "solution": "GGGAAAAAAABC/GDGAEEFFFBBC/GDGABEEBBBHC/GDAABBBBIIHC/GDDDDJJJKIHC/GLLLDDDJKIHC/GLNNNNNJKIHC/GLNPPPNJJIHC/GNNPMPNNJIHC/GNPPMPPNJHHC/GGPOMMPNNHNC/PPPOOMPPNNNC"
+          "board": "NL1:A3B1CD3D/E1E8F/A5GH4/7I3F/B4J1CI3/6KH2JG/4L1M2K2/2M9/3L3N1O2/6PO4/9PN1/12",
+          "solution": "AAAABCCDDDDD/EEEABCGGGGGF/AAAABCGHHHGF/BBBBBCCIIHGF/BJJJJJCCIHGG/JJKKKKKHHHJG/JKKLLMMKKKJJ/JKMLMMKKNNNJ/JKMLMKKNNONJ/JKMMMKPOOONJ/JKKKKKPPPPNJ/JJJJJJJJJJJJ"
         },
         {
           "id": "10",
-          "board": "NL1:ABA1C7/3CD1E3F1/4E1G1F3/10HI/3B3G1D2/J11/2JKL7/5K1M3N/1L2OM6/12/7O4/H8IN1",
-          "solution": "ABACCDDDDDDD/ABACDDEEFFFD/ABAAEEGEFDDD/ABBAAEGEEDHI/AABBAEGGEDHI/JAAAAEEEEHHI/JJJKLLLLLHII/OOOKKKMMLHIN/OLOOOMMLLHIN/OLLLLLLLHHIN/OOOOOOOOHIIN/HHHHHHHHHINN"
+          "board": "NL1:AB1C8/1D5EF1F1/A4G4E1/1H2I2I4/H8J2/D1K3JL4/2M5L3/1N1NK7/5M6/7G4/1O7BO1/10C1",
+          "solution": "ABBCCCCCCCCC/ADBBIIIEFFFC/ADDBIGIEEEEC/HHDBIGIIGGGC/HDDBBGGGGJGC/DDKKBBJLLJGC/MMMKKBJJLJGC/MNNNKBBJJJGC/MMMMMMBGGGGC/BBBBBBBGOOOC/BOOOOOOOOBOC/BBBBBBBBBBCC"
         },
         {
           "id": "11",
-          "board": "NL1:A2A1B1CD1EF/2G7H1/1B10/1IJ9/2I7K1/1C5KH2F/2J8L/11M/G7NO2/3P5NO1/1P1E1D1M4/11L",
-          "solution": "AAAABBCCDEEF/GGGBBCCDDEHF/GBBBCCDDEEHF/GIJJCDDEEHHF/GIIJCDEEHHKF/GCJJCDEKHKKF/GCJCCDEKKKLL/GCCCDDELLLLM/GDDDDEELNOOM/DDPPEELLNNOM/DPPEEDLMMMMM/DDDDDDLLLLLL"
+          "board": "NL1:1AB1AC4CD/7E4/1BF2G1G4/8D1H1/I6EJ3/3K1K2I3/3F6L1/12/10M1/1HN4M4/1N2OP1P1L2/7O3J",
+          "solution": "AABAACCCCCCD/ABBAEEEEDDDD/ABFAEGGGDJJJ/AAFAEEEEDJHJ/IAFAAAAEJJHJ/IAFKKKAIIHHJ/IAFFAAAIHHLJ/IAAAAIIIHLLJ/IIIIIIHHHLMJ/HHNHHHHMMLMJ/HNNHOPPPMLMJ/HHHHOOOOMMMJ"
         },
         {
           "id": "12",
-          "board": "NL1:8A1AB/6C1D3/D1EF1G4HI/5FJG4/1J1E8/1K9L/6KH4/3B6L1/M4N2O1I1/8POP1/1N3C6/3M8",
-          "solution": "DDDDDDDDAAAB/DCCCCCCDDBBB/DCEFFGGGBBHI/CCEEFFJGBHHI/CJJEJJJBBHII/CKJJJBBBHHIL/CKKBBBKHHIIL/CCKBKKKIIILL/MCKKKNNIOOII/MCCCCCNIPOPI/MNNNNCNIPPPI/MMMMNNNIIIII"
-        },
-        {
-          "id": "13",
-          "board": "NL1:AB2C7/2D6E2/F3E1G1BG2/2A9/3H5I2/2J5IK2/4JL2K3/12/M3H1D5/N3L4O2/1NM4O1F2/C11",
-          "solution": "ABBBCCCCCCCC/AADBBBBBBEEC/FADDEEGGBGEC/FAADDEEGGGEC/FHHHDDEEIIEC/FHJJJDDEIKEC/FHHHJLDEKKEC/FFFHHLDEEEEC/MMFFHLDFFFFC/NMMFLLFFOOFC/NNMFFFFOOFFC/CCCCCCCCCCCC"
-        },
-        {
-          "id": "14",
-          "board": "NL1:A1B9/C2D6E1/4B2D4/F11/12/G7E3/1H5C3A/1I1H1G3J2/8J1K1/1I4L2M2/4NM3K2/F5NL4",
-          "solution": "AABBBBBBBAAA/CAADDDDDBAEA/CCAABBBDBAEA/FCCAAABBBAEA/FFCCCAAAAAEA/GFFFCCCCEEEA/GHHFFFFCLLLA/GIHHGGFLLJLL/GIGGGFFLJJKL/GIGFFFLLMMKL/GGGFNMMMMKKL/FFFFNNNLLLLL"
-        },
-        {
-          "id": "15",
-          "board": "NL1:6A4B/7CDE2/3FG2D3B/2FH3E4/3I1I6/2GJ5J2/K2H3C4/5L4M1/2LN8/5N6/2M6O2/KA7POP",
-          "solution": "HHHHHHAAAAAB/HGGGGHCCDEAB/HGFFGHCDDEAB/HGFHHHCEEEAA/HGGIIICCCCCA/HHGJJJJJJJCA/KHHHMMMCCCCA/KMMMMLMMMMMA/KMLNNLLAAAAA/KMLLNNLAPPPP/KMMLLLLAPOOP/KAAAAAAAPPOP"
-        },
-        {
-          "id": "16",
-          "board": "NL1:A1BC8/1B4DAEFG1/6EF4/1C8G1/5H6/4I1IJ4/12/2K2L1M4/1N6O3/DK5OM3/N6J4/P4L4PH",
-          "solution": "ABBCAAAAEEEE/ABCCADDAEFGE/ACCAADEFFFGE/ACAADDEEEEGE/AAADDHHHHEEE/DDDDIIIJHHHH/DNNNPPPJJJJH/DNKNPLPMMMJH/DNKNPLPOOMJH/DKKNPLPOMMJH/NNNNPLPJJJJH/PPPPPLPPPPPH"
-        },
-        {
-          "id": "17",
-          "board": "NL1:A4ABC3D/8EF2/5F1E4/1CG9/1BH9/IJ1HG6K/6L2K2/4M5I1/N1J1O1L5/12/1P4OMP1D1/2N9",
-          "solution": "AAAAAABCCCCD/BBBBBBBEEFCD/BCCCCFFEFFCD/BCGGCCFFFCCD/BBHGGCCCCCDD/IJHHGIIIDDDK/IJJIIILIDKKK/IIJIMMLIDDII/NIJIOMLIIDDI/NIIIOMMMIIDI/NPPPOOOMPIDI/NNNPPPPPPIII"
-        },
-        {
-          "id": "18",
-          "board": "NL1:12/5A3BC1/D1EB3F4/A4G2H3/4GH6/1I4F4D/6E4J/3K4L1M1/9JN1/C3OP1PON2/10L1/IK8M1",
-          "solution": "DDDDDDDDDDDD/DAAAAABBBBCD/DAEBBBBFFFCD/AAEEGGHHHFCD/CCCEGHHFFFCD/CICEEEFFCCCD/CICCCEECCJJJ/CIKKCCCCLJMM/CIKLLLLLLJNM/CIKLOPPPONNM/IIKLOOOOOLLM/IKKLLLLLLLMM"
-        },
-        {
-          "id": "19",
-          "board": "NL1:9A1B/1CD5D2E/2F1G1H2B2/7G1E1H/1A5C4/2I2F2JK2/2LI8/9M2/3J2NO4/12/3L2MK2O1/8N3",
-          "solution": "AAAAAAAAAABB/ACDDDDDDDBBE/ACFFGGHHHBEE/ACCFFGGGHEEH/AACCFFCCHHHH/IIICCFCJJKKK/ILLICCCJOOOK/ILIIJJJJOMOK/ILIJJNNOOMOK/ILIIINMMMMOK/ILLLINMKKKOK/IIIIINNNNKKK"
-        },
-        {
-          "id": "20",
-          "board": "NL1:A8B1C/2D5EC1F/A4GH3D1/2I2H2E3/10FJ/2K4G1LM1/7L4/1N5JM3/1O9P/1N1O8/9BK1/IP10",
-          "solution": "ABBBBBBBBBCC/ABDDDDDDECCF/ABBBGGHDEDDF/IIIBGHHDEDFF/IBBBGGGDDDFJ/IBKKKKGGLLMJ/IBBBBKKLLMMJ/INNNBBKJMMJJ/IOONNBKJJJJP/INOONBKKKKKP/INNNNBBBBBKP/IPPPPPPPPPPP"
-        },
-        {
-          "id": "21",
-          "board": "NL1:1A6B2C/AB5D2E1/F3GH1ICJ2/2G6DJE/4H7/6IK2F1/LML3N2O2/12/6K1N3/12/1M10/10O1",
-          "solution": "AABBBBBBBCCC/ABBHHHDDCCEE/FHHHGHDICJJE/FHGGGDDIDDJE/FHHHHDIIDOOO/FFFFDDIKDOFO/LMLFDNNKDOFO/LMLFDNKKDDFO/LMLFDNKNNDFO/LMLFDNNNDDFO/LMLFDDDDDFFO/LLLFFFFFFFOO"
-        },
-        {
-          "id": "22",
-          "board": "NL1:ABC1C1B4D/12/1E1F6G1/1HE1D3I1J1/6K5/AL1K8/9J2/L11/M1H5N3/5M2ON2/1P7O2/1IP5G2F",
-          "solution": "ABCCCBBDDDDD/ABBBBBDDFFFF/AEEFDDDFFGGF/AHEFDFFFIGJF/AHHFFFKIIGJF/ALHKKKKIGGJF/LLHHHHHIGJJF/LMMMMMHIGGGF/MMHHHMHINNGF/IIIIHMHIONGF/IPPIHHHIOOGF/IIPIIIIIGGGF"
-        },
-        {
-          "id": "23",
-          "board": "NL1:12/1A4B1CD2/1E2F7/2A2B6/2G3GH3C/2I9/J3EI5D/K3L1H2M2/2N6OM1/1F10/1P4L2O2/1K1PN6J",
-          "solution": "JJJJJJJJCCCC/JAABBBBJCDDC/JEABFFFJJJDC/JEABBBFFFJDC/JEGGGGGHFJDC/JEIIIIHHFJDD/JEEEEIHFFJJD/KFFFLLHFMMJJ/KFNFFLLFMOMJ/KFNNFFLFMOMJ/KPPNNFLFMOMJ/KKPPNFFFMMMJ"
-        },
-        {
-          "id": "24",
-          "board": "NL1:11A/1B10/1C5D4/EF1G1G2D3/2H5F3/I2H1A6/12/J7K3/1J10/7C4/1B1E4L1L1/1I4K5",
-          "solution": "CCCCCCCCCCCA/CBBBBBBBBBCA/CCFFFFFDDBCA/EFFGGGFFDBCA/EEHHBBBFFBCA/IEEHBABBBBCA/IIEEBAAAAACA/JIIEBKKKKACA/JJIEBKAAAACA/IIIEBKACCCCA/IBBEBKAALLLA/IIBBBKKAAAAA"
-        },
-        {
-          "id": "25",
-          "board": "NL1:7A1BC1/10D1/2E2F4G1/4F4G2/2H9/I3E2J1JD1/4H7/K3A1LB1MN1/L9M1/2KI3N4/6OP2PO/C11",
-          "solution": "AAAAAAAABBCC/AHHHHHHBBDDC/AHEEFFHBDDGC/AHHEFHHBDGGC/AAHEEHBBDDDC/IAAAEHBJJJDC/IIIAHHBBCCCC/KKIAALLBCMNN/LKIILLCCCMMN/LKKILCCNNNNN/LLLLLCOPPPPO/CCCCCCOOOOOO"
-        },
-        {
-          "id": "26",
-          "board": "NL1:A7BC1D/5B3E2/FG4E5/H5C4D/I2GF3JK1J/10KI/12/L9A1/3M8/3N3O2H1/3M3NO3/L8P1P",
-          "solution": "AAAAABBBBCCD/FFFFABEEEECD/FGGFAAECCCCD/HHGFFACCJJJD/IHGGFAAAJKJJ/IHHHHHHAAKKI/IIIIIIHHAAAI/LOOOOIIHHHAI/LOMMOOIIIHHI/LOMNNOOOIIHI/LOMMNNNNOIII/LOOOOOOOOPPP"
-        },
-        {
-          "id": "27",
-          "board": "NL1:6A4B/1C9D/3EFC6/2F4D2G1/3E2H5/6I1J1K1/L2I2H1G3/1A5J1K2/5L1M4/NON5M3/3O2P3B1/11P",
-          "solution": "AAAAAAABBBBB/ACCCCCBBDDDD/AEEEFCBDDJJJ/AEFFFBBDJJGJ/AEEEBBHHJGGJ/AABBBIIHJGKJ/LABIIIHHGGKJ/LABBBBBJJKKJ/LLLLLLBMJJJJ/NONNNBBMMPPP/NOOONBPPPPBP/NNNNNBBBBBBP"
-        },
-        {
-          "id": "28",
-          "board": "NL1:4A3B2B/2C1D1DAE3/F7G1G1/C5H5/7IJ3/F3HK1J2LI/E11/6M3N1/4OL2P3/2O4M2N1/6P5/11K",
-          "solution": "FFFFAAAABBBB/FCCFDDDAEEEE/FCFFEEEEGGGE/CCFEEHHEEEEE/FFFEHHIIJIII/FEEEHKIJJILI/EEKKKKIIIILL/KKKMMMMLLLNL/KMMMOLLLPLNL/KMOOOMMMPLNL/KMMMMMPPPLLL/KKKKKKKKKKKK"
-        },
-        {
-          "id": "29",
           "board": "NL1:A10B/1CA1D7/3D3EF3/5GEF4/HI10/J1KLIL1G4/1KM2N3CH1/3J4O3/10B1/12/1M2N5O1/12",
           "solution": "ACCCCCCCCCCB/ACADDHHHHHCB/AAADHHEEFHCB/HHHHHGEFFHCB/HIIIIGGGHHCB/JKKLILLGHCCB/JKMLLNLHHCHB/JMMJLNLHOHHB/JMJJLNLHOHBB/JMJLLNLHOHHH/JMJLNNLHOOOH/JJJLLLLHHHHH"
         },
         {
-          "id": "30",
-          "board": "NL1:A3B1B1C3/8D1E1/1FG1FH6/10E1/G4I6/H2JK2I4/7KL3/1L2M7/8N3/1M2JNA5/9C2/D3O2O4",
-          "solution": "AAAABBBCCDDD/GGGAAAACDDED/GFGFFHACCCED/GFFFHHAAACED/GHHHHIIIACCD/HHJJKKKIAACD/JJJLLLKKLACD/JLLLMLLLLACD/JMMMMNNNNACD/JMJJJNAAAACD/JJJDDDDDDCCD/DDDDOOOODDDD"
+          "id": "13",
+          "board": "NL1:A8B1C/2D5EC1F/A4GH3D1/2I2H2E3/10FJ/2K4G1LM1/7L4/1N5JM3/1O9P/1N1O8/9BK1/IP10",
+          "solution": "ABBBBBBBBBCC/ABDDDDDDECCF/ABBBGGHDEDDF/IIIBGHHDEDFF/IBBBGGGDDDFJ/IBKKKKGGLLMJ/IBBBBKKLLMMJ/INNNBBKJMMJJ/IOONNBKJJJJP/INOONBKKKKKP/INNNNBBBBBKP/IPPPPPPPPPPP"
         },
         {
-          "id": "31",
+          "id": "14",
+          "board": "NL1:11A/9B2/8C3/3DE1F2E2/1B2GH1HC2F/7A4/4IG5J/DK7LI1/4KJ2L3/1M10/2N8O/O2MN7",
+          "solution": "EEEEEEEEEEEA/EBBBBBBBBBEA/EBEEEHHHCEEA/EBEDEHFHCEAA/EBEDGHFHCAAF/EEEDGGFAAAFF/DDDDIGFFFFFJ/DKKKIIIILLIJ/OOOKKJJILIIJ/OMOOOOJIIIJJ/OMNNNOJJJJJO/OMMMNOOOOOOO"
+        },
+        {
+          "id": "15",
+          "board": "NL1:8A1B1/CD2E6B/2FDG2H1I2/1J1JK1E1C3/6L3I1/1K2F5A1/4M7/4N5O1/NH3M6/7P2O1/1P6G1L1/12",
+          "solution": "CCCCCCCCAABB/CDDDEEECCAAB/FFFDGGEHCIAA/FJJJKGEHCIIA/FKKKKGLHHHIA/FKFFFGLLLHAA/FFFMMGGGLHHH/NNNMNNNGLLOH/NHNMMMNGGLOH/HHNNNNNPGLOH/HPPPPPPPGLLH/HHHHHHHHHHHH"
+        },
+        {
+          "id": "16",
+          "board": "NL1:1AB8A/1B4C5/5D5E/9F1G/6E1H2I/1DJ1JK6/2L3GM4/N4I1O4/1LC7F1/4P7/1K1P3O1MH1/1N10",
+          "solution": "AABAAAAAAAAA/ABBACCCEEEEE/AAAACDEEGGGE/CCCCCDEGGFGG/CDDDDDEGHFFI/CDJJJKGGHHFI/CCLLKKGMMHFI/NCCLKIIOMHFI/NLCLKKIOMHFI/NLLLPKIOMHHI/NKKPPKIOMMHI/NNKKKKIIIIII"
+        },
+        {
+          "id": "17",
+          "board": "NL1:A3B7/2C3DE2FD/7A2GH/2I2B6/C2J3E4/K5L5/3GI5M1/1N2L7/5F4O1/1N6MO2/2K7J1/H11",
+          "solution": "AAAABBDDDDDD/CCCAABDEEFFD/CJJJABAAEFGH/CJIJABAEEFGH/CJIJAAAEFFGH/KJIIILLFFGGH/KJJGILFFGGMH/KNJGLLFGGMMH/KNJGGFFGMMOH/KNJJGGGGMOOH/KKKJJJJJJJJH/HHHHHHHHHHHH"
+        },
+        {
+          "id": "18",
+          "board": "NL1:A3AB3C1D/4E3D2F/2G4C4/3H1E6/3I6J1/12/5KL1MJM1/7L3N/8N3/2H1I4FK1/1G3O6/BO1P2P5",
+          "solution": "AAAAABBCCCDD/BBBBEEBCDDDF/BGGBBEBCFFFF/BGHHBEBFFMMM/BGHIBBBFMMJM/BGHIFFFFMJJM/BGHIFKLLMJMM/BGHIFKKLNNNN/BGHIFFKKNFFF/BGHIIFFKKFKF/BGOOOOFFKKKF/BOOPPPPFFFFF"
+        },
+        {
+          "id": "19",
+          "board": "NL1:A9BC/2DE5FG1/6H2I2/3D4H3/8F3/J11/8E1G1/K5A1LIL1/12/M3J1NO1ON1/K1M1B7/4C7",
+          "solution": "ABBBBBBBBBBC/ABDEEFFFFFGC/ABDDEFHHHIGC/ABBDEFFFHIGC/AABBEEEFFIGC/JAABBBEEEIGC/JJAAABBBEIGC/KJJJAAABLILC/KKKJJBBBLLLC/MMKKJBNOOONC/KMMKBBNNNNNC/KKKKCCCCCCCC"
+        },
+        {
+          "id": "20",
+          "board": "NL1:A6B1BCD/EF3F3C2/2G1H7/I3GJ2HK2/12/L4E1K4/9LD1/2M9/3N4A1J1/2O7I1/3N8/3MO7",
+          "solution": "AAAAAAABBBCD/EFFFFFAAACCD/EEGGHHHHAAAD/IEEGGJJHHKAD/IIEEEEJKKKAD/LIIIIEJKAAAD/LLLLIIJJALDD/MMMLLIIJALLL/MNNNLLIJAJJL/MNOOOLIJJJIL/MNNNOLIIIIIL/MMMMOLLLLLLL"
+        },
+        {
+          "id": "21",
+          "board": "NL1:3AB1C5/2DE2FC2G1/3H6I1/1DH4F4/A4J6/8G2K/1J1B2L5/7M3I/N6L4/8E1M1/1O8NK/1PO8P",
+          "solution": "AAAABBCCKKKK/ADDEEBFCKGGK/ADHHEBFFKGIK/ADHEEBBFKGIK/AEEEJJBKKGIK/EEJJJBBKGGIK/EJJBBBLKKKII/EEEEEELMMKKI/NNNNNELLMMKK/PPPPNEEEEMMK/POOPNNNNNNNK/PPOPPPPPPPPP"
+        },
+        {
+          "id": "22",
+          "board": "NL1:2A1B3C3/2D1EFG4C/A11/3H8/1I2H2J1KG1/2D9/7K1FL1/2I4E2M1/6B5/8M2J/1L10/12",
+          "solution": "AAABBFFFCCCC/ADDBEFGFFFFC/ADBBEEGGGGFF/DDBHHEKKKGGF/DIBBHEKJKKGF/DIDBBEKJJFFF/DIDDBEKKJFLL/DIIDBEEEJMML/DDDDBBBJJMLL/JJJJJJJJMMLJ/JLLLLLLLLLLJ/JJJJJJJJJJJJ"
+        },
+        {
+          "id": "23",
+          "board": "NL1:A11/6BC2D1/E3F2G4/F6B4/4H3G3/E5I1C3/5J5A/H7KL2/5MN2O2/1PJNM4K2/8O3/1D1PI2L4",
+          "solution": "AAAAAAAAAAAA/EEEEEEBCCCDA/EFFFFEBGGCDA/FFEEEEBBGCDA/EEEHHDDDGCDA/EHHHDDIDCCDA/HHDDDJIDDDDA/HDDJJJIIKLLL/DDJJMMNIKOOL/DPJNMNNIKKOL/DPPNNNIIOOOL/DDPPIIILLLLL"
+        },
+        {
+          "id": "24",
+          "board": "NL1:AB2C7/2D6E2/F3E1G1BG2/2A9/3H5I2/2J5IK2/4JL2K3/12/M3H1D5/N3L4O2/1NM4O1F2/C11",
+          "solution": "ABBBCCCCCCCC/AADBBBBBBEEC/FADDEEGGBGEC/FAADDEEGGGEC/FHHHDDEEIIEC/FHJJJDDEIKEC/FHHHJLDEKKEC/FFFHHLDEEEEC/MMFFHLDFFFFC/NMMFLLFFOOFC/NNMFFFFOOFFC/CCCCCCCCCCCC"
+        },
+        {
+          "id": "25",
+          "board": "NL1:A11/4B7/1C3DE2ED1/6F5/G7BHI1/J2C8/K4G1L4/8L2I/2MN1A5H/3M3J4/4N1F2O2/4K4POP",
+          "solution": "AAAABBBBBBBB/GGGABDDDDDDB/GCGAADEEEEDB/GCGGAAFFBBBB/GCCGGAAFBHII/JJCCGGAFFHHI/KJJJJGALFFHI/KNNNJAALLFHI/KNMNJAFFFFHH/KNMMJJFJPPPP/KNNNNJFJPOOP/KKKKKJJJPPOP"
+        },
+        {
+          "id": "26",
+          "board": "NL1:8A2B/6C1D2E/3F1G5H/3G1F3E2/6D1I1H1/11J/1C8I1/1AK1L5B1/M1M2N6/2O9/O4P4K1/J1L4PN3",
+          "solution": "AAAAAAAAABBB/ACCCCCCDDBEE/ACFFGGDDBBEH/ACFGGFDBBEEH/ACFFFFDBIIHH/ACKKKKKBBIIJ/ACKJJJKKBBIJ/AAKJLJJKKBBJ/MMMJLNJJKKKJ/OOOJLNNJJJKJ/OJJJLPNNNJKJ/JJLLLPPPNJJJ"
+        },
+        {
+          "id": "27",
           "board": "NL1:4A2B3C/1D4E5/F1F2E4G1/D7H3/3IA2J4/1I7G1K/10H1/2L1MN6/1O2N2B2J1/8M3/KL7OC1/12",
           "solution": "FFFAABBBCCCC/FDFABBECCHHH/FDFABEECHHGH/DDAABBCCHGGH/AAAIABCJJGHH/AIIIABCCJGHK/AAAAABBCJJHK/LLLMMNBCCJJK/LOOMNNBBCCJK/LLOMMMMMMCCK/KLOOOOOOOOCK/KKKKKKKKKKKK"
         },
         {
+          "id": "28",
+          "board": "NL1:2A9/1B3A3C2/5D1E4/F1FG6C1/H1H7D1/I3J5E1/3K5L2/1M2KJ1I2L1/4B1G1N3/9N2/1O1M8/P3PO6",
+          "solution": "AAABBBBBBBBB/ABBBAADDDCCB/AAAAADDEDDCB/FFFGGGGEEDCB/HHHIIIGGEDDB/IIIIJIIGEEEB/OOOKJJIGGLLB/OMOKKJIIGGLB/OMOOBBGGNGGB/OMMOOBBGNNGB/OOMMOOBGGGGB/PPPPPOBBBBBB"
+        },
+        {
+          "id": "29",
+          "board": "NL1:8A1AB/6C1D3/D1EF1G4HI/5FJG4/1J1E8/1K9L/6KH4/3B6L1/M4N2O1I1/8POP1/1N3C6/3M8",
+          "solution": "DDDDDDDDAAAB/DCCCCCCDDBBB/DCEFFGGGBBHI/CCEEFFJGBHHI/CJJEJJJBBHII/CKJJJBBBHHIL/CKKBBBKHHIIL/CCKBKKKIIILL/MCKKKNNIOOII/MCCCCCNIPOPI/MNNNNCNIPPPI/MMMMNNNIIIII"
+        },
+        {
+          "id": "30",
+          "board": "NL1:5A2BC1D/12/2E1F1G2B2/9A2/3E8/4H2IF3/1J4H4K/1L10/2L1JI4M1/GD6KM2/N1NO1C5P/O6P4",
+          "solution": "GGGGGAAABCCD/GIIIGGGABBCD/GIEIFFGAABCD/GIEIIFFFAACD/GIEEIIIFFCCD/GIIIHHIIFCDD/GJJIIHHCCCDK/GLJJIICCDDDK/GLLJJICDDMMK/GDDDDCCDKMKK/NNNODCDDKKKP/OOOODDDPPPPP"
+        },
+        {
+          "id": "31",
+          "board": "NL1:7A4/AB2CD2EF2/3GH4E2/10F1/1C4G5/1IJK2L5/4K5H1/4J1L5/M4D6/10N1/O4I4P1/1O1M3NP2B",
+          "solution": "AAAAAAAAEEEE/ABCCCDDDEFFE/BBCGHHHDDEFE/BCCGGGHHDEFE/BCJJJGGHDEEE/BIJKJJLHDDDD/BIIKKJLHHHHD/BBIIJJLDDDDD/MBBIIDDDBBBB/MMBBIIBBBNNB/OMMBBIBNNNPB/OOMMBBBNPPPB"
+        },
+        {
           "id": "32",
-          "board": "NL1:2A1B3C3/2D1EFG4C/A11/3H8/1I2H2J1KG1/2D9/7K1FL1/2I4E2M1/6B5/8M2J/1L10/12",
-          "solution": "AAABBFFFCCCC/ADDBEFGFFFFC/ADBBEEGGGGFF/DDBHHEKKKGGF/DIBBHEKJKKGF/DIDBBEKJJFFF/DIDDBEKKJFLL/DIIDBEEEJMML/DDDDBBBJJMLL/JJJJJJJJMMLJ/JLLLLLLLLLLJ/JJJJJJJJJJJJ"
+          "board": "NL1:A1A2B1C1D1E/B10F/12/1G1C7H/12/11I/3F6J1/4K1H3L1/7M1L2/1N10/2N3K2M2/3DG3EJ1I",
+          "solution": "AAABBBCCDDEE/BBBBCCCDDEEF/DDDCCDDDEEFF/DGDCDDEEEFFH/DGDDDEEFFFHH/DGEEEEFFHHHI/DGEFFFFHHJJI/DGEEKKHHJJLI/DGGEEKKMJLLI/DNGGEEKMJJJI/DNNGGEKMMMJI/DDDDGEEEEJJI"
         }
       ]
     },
@@ -1618,88 +1618,88 @@
         },
         {
           "id": "02",
+          "board": "NL1:AB1C8C/1D11/12B/13/1E11/1F1G1H4I2/3J3G5/4K1KJ5/10I2/A6LH1L2/2M7M2/1E11/2FN1ND6",
+          "solution": "ABBCCCCCCCCCC/ADBBBBBBBBBBB/ADDDDDDDDDDDB/AEEEEEEEEEEDD/AELLLLLLLLEED/AFLGGHHHHLIED/AFLJGGGGHLIED/AFLJKKKJHLIED/AFLJJJJJHLIED/AFLLLLLLHLLED/FFMMMMMMMMMED/FEEEEEEEEEEED/FFFNNNDDDDDDD"
+        },
+        {
+          "id": "03",
+          "board": "NL1:AB7CDCE/13/4F8/4G3HI3/3D2I6/13/13/6J4A1/4KJK6/3GH4F3/13/1B11/3E9",
+          "solution": "ABCCCCCCCCDCE/ABCDDDDDDDDCE/ABCDFFFFFFFCE/ABCDGHHHHIFCE/ABCDGHIIIIFCE/ABCGGHHHHFFCE/ABCGKKKKHFCCE/ABCGKJJKHFCAE/ABCGKJKKHFCAE/ABCGHHHHHFCAE/ABCCCCCCCCCAE/ABAAAAAAAAAAE/AAAEEEEEEEEEE"
+        },
+        {
+          "id": "04",
+          "board": "NL1:A5AB4C/13/13/8D4/3E9/3FG3E4/4HI7/3F2I2J3/4K8/3KDG5B1/6H4L1/4M6J1/5LM2C3",
+          "solution": "AAAAAAABBBBBC/LLLLLLLLLLLBC/LMMMMMMMMMLBC/LMDDDDDDDMLBC/LMDEEEEEEMLBC/LMDFGGGGEMLBC/LMDFHIIGMMLBC/LMDFHHIGMJLBC/LMDKKHHGMJLBC/LMDKDGHGMJLBC/LMDDDGHGMJLLC/LMMMMGGGMJJJC/LLLLLLMMMCCCC"
+        },
+        {
+          "id": "05",
           "board": "NL1:9ABCD/13/2EF9/7G5/13/4H1H1I4/4F1G1J4/4K1I6/4E1K2LB2/6LJ5/M6ACN3/10MND/O11O",
           "solution": "AAAAAAAAAABCD/ALLLLLLLLLBCD/ALEFHHHHHLBCD/ALEFHGGGHLBCD/ALEFHGHHHLBCD/ALEFHGHIILBCD/ALEFFGGIJLBCD/ALEEKKIIJLBCD/ALLEEKKJJLBCD/AALLLLLJCCCCD/MAAAAAAACNNND/MMMMMMMMMMMND/OOOOOOOOOOOOO"
         },
         {
-          "id": "03",
-          "board": "NL1:12A/12B/5C1DE4/7F5/4G1D3HG1/10IH1/13/13/5I7/13/12E/12F/A8B2C",
-          "solution": "AAAAAAAAAAAAA/ABBBBBBBBBBBB/ABCCCCDDEEEEE/ABCFFFDFGGGGE/ABCFGFDFGHHGE/ABCFGFFFGHIHE/ABCFGGGGGHIHE/ABCFHHHHHHIHE/ABCFHIIIIIIHE/ABCFHHHHHHHHE/ABCFFFFFFFFFE/ABCCCCCCCCCFF/ABBBBBBBBBCCC"
-        },
-        {
-          "id": "04",
-          "board": "NL1:ABC2D4DEF/2G7H2/2I1J8/4G2K5/4J1L1L4/3I4K4/5M7/N1O4H5/5N7/2O10/1AB5P1M2/1C5PF4/7E5",
-          "solution": "ABCCCDDDDDDEF/ABGGCCCCCCHEF/ABIGJJLLLCHEF/ABIGGJLKLCHEF/ABIIJJLKLCHEF/ABBICCCKKCHEF/AABBCMCCCCHEF/NAOBCMMHHHHEF/NAOBCNMMMMMEF/NAOBCNEEEEMEF/NABBCNEPPEMEF/NCCCCNEPFEEEF/NNNNNNEEFFFFF"
-        },
-        {
-          "id": "05",
-          "board": "NL1:13/1AB2CD4D1/6E2C3/1F3GBH3I1/2AF9/4JK4L2/1K3MJ6/3MN8/5N7/13/10L2/10H2/10GEI",
-          "solution": "GGGGGCCCCCCCC/GABBGCDDDDDDC/GAABGGEEECCCC/GFABBGBHEEEII/GFAFBBBHHHEEI/GFFFJKKKKHLEI/GKJJJMJJKHLEI/GKJMNMMJKHLEI/GKJMNNMJKHLEI/GKJMMMMJKHLEI/GKJJJJJJKHLEI/GKKKKKKKKHHEI/GGGGGGGGGGGEI"
-        },
-        {
           "id": "06",
-          "board": "NL1:AB1C8D/1E11/5F1G1H3/1D5CHG3/13/10I2/4JFJ1K3A/4B8/7LK4/2L4E5/2I10/13/13",
-          "solution": "ABBCCCCCCCCCD/AEBBJJJGGGGCD/AEEBJFJGHHGCD/ADEBJFJCHGGCD/ADEBJFJCCCCCD/ADEBJFJEEEIDD/ADEBJFJEKEIDA/ADEBBEEEKEIDA/ADEEEELLKEIDA/ADLLLLLEEEIDA/ADIIIIIIIIIDA/ADDDDDDDDDDDA/AAAAAAAAAAAAA"
+          "board": "NL1:2AB8A/13/6CD5/1E2DF7/5GH6/5F1H2E2/3I6J2/4I3G4/13/9C3/13/1JB10/13",
+          "solution": "AAABBBBBBBBBA/AEEEEEEEEEEBA/AECCCCCDDDEBA/AECDDFFFFDEBA/ACCDGGHHFDEBA/ACDDGFFHFDEBA/ACDIGGFFFDJBA/ACDIIGGGGDJBA/ACDDDDDDDDJBA/ACCCCCCCCCJBA/AJJJJJJJJJJBA/AJBBBBBBBBBBA/AAAAAAAAAAAAA"
         },
         {
           "id": "07",
-          "board": "NL1:12A/1BC10/3DEF5F1/2D10/2E3G1G1H2/10I2/1J11/13/5I2K4/6LM1K3/9M2C/1J4N1HL1NB/2A10",
-          "solution": "AAAAAAAAAAAAA/ABCCCCCCCCCCC/ABDDEFFFFFFFC/ABDEENNNNNNNC/ABEENNGGGHHNC/ABBNNHHHHHINC/AJBNHHIIIIINC/AJBNHIILLLLNC/AJBNHILLKKLNC/AJBNHHLMMKLNC/AJBNNHHHMMLNC/AJBBNNNHHLLNB/AAABBBBBBBBBB"
+          "board": "NL1:A12/2B10/2C10/2D2DEF5/8G4/8E4/4H2G5/4IH1I5/13/2JA3C5/5F7/K12/L1L5KB1J1",
+          "solution": "AJJJJJJJJJJJJ/AJBBBBBBBBBBJ/AJCCCCCCCCCBJ/AJDDDDEFFFCBJ/AJEEEEEGGFCBJ/AJEIIIIGEFCBJ/AJEIHHIGEFCBJ/AJEIIHIIEFCBJ/AJEEEEEEEFCBJ/AJJACCCCFFCBJ/AAAACFFFFCCBJ/KKKKCCCCCCBBJ/LLLKKKKKKBBJJ"
         },
         {
           "id": "08",
-          "board": "NL1:AB11/2C8D1/E4F2DG1H1/6F3G2/2I10/1JK8HB/13/1L11/12C/2MN9/12A/1I1ON2M5/L6O1J1KE",
-          "solution": "ABBBBBBBBBBBB/AACCCCCCDDDDB/EAAAAFFCDGGHB/EEEEAAFCCCGHB/IIIEEAAAACCHB/IJKKEEEEAACHB/IJJKKKKEEACCC/ILJJJJKKEAAAC/ILMMMJJKEEEAC/ILMNMMJKKKEAA/ILLNNMJJJKEEA/IILONMMMJKKEE/LLLOOOOOJJKKE"
+          "board": "NL1:13/1AB7C2/13/D2EFG3H3/6I2J3/1H11/1B1G2F6/3I2E6/4K1K6/13/13/A7J4/L5L4CD",
+          "solution": "DDDDDDDDDDDDD/DABBBBBBBBCCD/DAHHHHHHHBBCD/DAHEFGGGHHBCD/AAHEFFIGGJBCD/AHHEEFIIGJBCD/ABGGEFFIGJBCD/ABGIEEEIGJBCD/ABGIKKKIGJBCD/ABGIIIIIGJBCD/ABGGGGGGGJBCD/ABBBBBBBJJBCD/LLLLLLLBBBBCD"
         },
         {
           "id": "09",
-          "board": "NL1:12A/1B1A2CD3EF/G12/B9H2/8I4/8J4/GC11/3K4L1L2/4EM7/1KDNM4OH2/4PI1OJ4/FN9P1/13",
-          "solution": "GGGAAAAAAAAAA/GBGACCCDEEEEF/GBGCCDDDEJJJF/BBGCDDEEEJHJF/GGGCDEEIIJHJF/GCCCDEIIJJHJF/GCDDDEIHHHHJF/DDDKEEIHLLLJF/DKKKEMIHHHHJF/DKDNMMIOOOHJF/DDDNPIIOJJJJF/FNNNPPPPPPPPF/FFFFFFFFFFFFF"
+          "board": "NL1:12A/8BC2D/1BE1F8/1D1F6G2/7H5/7I1H3/4JKIL5/8M2C1/4KM1L3J1/13/10EG1/13/12A",
+          "solution": "AAAAAAAAAAAAA/ABBBBBBBBCCCD/ABEFFGGGGGGCD/ADEFGGJJJJGCD/ADEGGJJHHJJCD/ADEGJJIIHHJCD/ADEGJKILLLJCD/ADEGKKMMMLJCD/ADEGKMMLLLJJD/ADEGGGGGGGGGD/ADEEEEEEEEEGD/ADDDDDDDDDDDD/AAAAAAAAAAAAA"
         },
         {
           "id": "10",
+          "board": "NL1:A3BC2D3B/5E7/3F1G7/8H1C2/4I1E3J2/4J3HG3/13/4D8/10K2/11K1/11F1/1L9I1/5A1L5",
+          "solution": "ABBBBCCCDDDDB/ABIIIEECCCCDB/ABIFIGEGGGCDB/ABIFIGEGHGCDB/ABIFIGEGHGJDB/ABIFJGGGHGJDB/ABIFJJJJJJJDB/ABIFDDDDDDDDB/ABIFFFFFFFKKB/ABIIIIIIIFFKB/ABBBBBBBIIFFB/ALLLLLLBBIIIB/AAAAAALLBBBBB"
+        },
+        {
+          "id": "11",
           "board": "NL1:13/1A2B6CD/5C3E2E/5B1F1G3/13/8D1H2/3A5I3/FJ3KL6/1MN1O1K1LO3/1P4G6/13/3P3N2HI1/MJ11",
           "solution": "FFFDDDDDDDDDD/FAFDBCCCCCCCD/FAFDBCDDDEEEE/FAFDBBDFDGGGG/FAFDDDDFDIIIG/FAFFFFFFDIHIG/FAAAOOOOOIHIG/FJJJOKLLOOHIG/MMNJOKKLLOHIG/MPNJJJGGGGHIG/MPNNNJJJJGHIG/MPPPNNNNJGHIG/MJJJJJJJJGGGG"
         },
         {
-          "id": "11",
-          "board": "NL1:AB11/3C1DE4E1/F1C2G4H2/7IJ1K2/2D10/6L2M3/2G10/6N3I2/13/6O2K3/4N4J3/2M2OP5B/F2A1L4P1H",
-          "solution": "ABBBBBBBBBBBB/AACCDDEEEEEEB/FACDDGMMMMHHB/FADDGGMIJMKHB/FADGGMMIJMKHB/FAGGMMLIJMKHB/FAGMMLLIJKKHB/FAMMLLNIJKIHB/FAMLLNNIJKIHB/FAMLNNOIJKIHB/FAMLNOOIJJIHB/FAMLLOPIIIIHB/FAAALLPPPPPHH"
-        },
-        {
           "id": "12",
-          "board": "NL1:A3BC6C/13/13/7D2E2/13/6FG1HEHI/4D7B/4J5K2/5J2F1G2/6L4L1/4IK7/12A/13",
-          "solution": "ABBBBCCCCCCCC/ABIIIIIIIIIII/ABIKKKKKKHHHI/ABIKDDDDKHEHI/ABIKDKKKKHEHI/ABIKDKFGGHEHI/ABIKDKFFGGGGB/ABIKJKKFFKKGB/ABIKJJKKFKGGB/ABIKKKLKKKLLB/ABIIIKLLLLLBB/ABBBBBBBBBBBA/AAAAAAAAAAAAA"
+          "board": "NL1:2A8BC/13/10D2/3E1D7/3F9/8G4/6H6/5H4E1C/5IG2J2K/6FIL1J2/2L5B4/4K8/12A",
+          "solution": "AAABBBBBBBBBC/ABBBLLLLLLLLC/ABLLLDDDDDDLC/ABLEEDEEEEELC/ABLFEEEIIIELC/ABLFIIIIGIELC/ABLFIHHGGIELC/ABLFIHGGIIELC/ABLFIIGIIJJLK/ABLFFFFILLJLK/ABLBBBBBBLLLK/ABBBKKKKKKKKK/AAAAAAAAAAAAA"
         },
         {
           "id": "13",
-          "board": "NL1:7A5/5B5C1/1BDE1CF1G1D2/1H1IE3J4/4K8/5LK6/7M5/4G8/5MN1LJ3/1H7N3/1A3I7/13/F12",
-          "solution": "FFFFFFFAAAAAA/FBBBBBFCCCCCA/FBDEECFCGGDDA/FHDIECCCJGGDA/FHDIKLLLJJGDA/FHDIKLKLLJGDA/FHDIKKKMLJGDA/FHDIGMMMLJGDA/FHDIGMNNLJGDA/FHDIGGGNNNGDA/FADIIIGGGGGDA/FADDDDDDDDDDA/FAAAAAAAAAAAA"
+          "board": "NL1:ABC2D4DEF/2G7H2/2I1J8/4G2K5/4J1L1L4/3I4K4/5M7/N1O4H5/5N7/2O10/1AB5P1M2/1C5PF4/7E5",
+          "solution": "ABCCCDDDDDDEF/ABGGCCCCCCHEF/ABIGJJLLLCHEF/ABIGGJLKLCHEF/ABIIJJLKLCHEF/ABBICCCKKCHEF/AABBCMCCCCHEF/NAOBCMMHHHHEF/NAOBCNMMMMMEF/NAOBCNEEEEMEF/NABBCNEPPEMEF/NCCCCNEPFEEEF/NNNNNNEEFFFFF"
         },
         {
           "id": "14",
-          "board": "NL1:A12/13/5BC3D2/6E1E4/4F8/4G8/3FH3H4/4G8/3C7I1/1J7B3/6D3J2/I5K6/K1A10",
-          "solution": "AAAAAAAAAAAAA/IIIIIIIIIIIIA/IBBBBBCCCCDIA/IBCCCCEEECDIA/IBCFFCCCCCDIA/IBCFGGGGGGDIA/IBCFHHHHHGDIA/IBCCGGGGGGDIA/IBBCBBBBBBDIA/IJBBBJJJJBDDA/IJJJJJDDJJJDA/IKKKKKKDDDDDA/KKAAAAAAAAAAA"
+          "board": "NL1:AB1B1AC6/5D5E1/F12/2G2H2I4/6J6/4KDE1I4/4G1K6/F7JL3/7L5/3M2H6/13/3NC8/OMO9N",
+          "solution": "ABBBAACCCCCCC/AAAAADHHHHHEC/FKKKDDHJJJHEC/FKGKDHHJIJHEC/FKGKDDJJIJHEC/FKGKKDEEIJHEC/FKGGGKKEJJHEC/FKKKKKEEJLHEC/OOOOOEELLLHEC/OMMMOEHHHHHEC/OMOOOEEEEEEEC/OMONCCCCCCCCC/OMONNNNNNNNNN"
         },
         {
           "id": "15",
-          "board": "NL1:13/A4BC1D1DC1/5E7/3F1G2HI1I1/4JFG6/10K2/8KH3/8E4/6L3AM1/3J4N4/7MB1ON1/7L3O1/13",
-          "solution": "AAAAAAAAAAAAA/ABBBBBCCDDDCA/BBGGGEECCCCCA/BGGFGGEEHIIIA/BGFFJFGEHHHHA/BGFJJFGEKKKHA/BGFJFFGEKHHHA/BGFJFGGEEMMMA/BGFJFGLMMMAMA/BGFJFGLMNNAAA/BGFFFGLMBNONN/BGGGGGLLBNOON/BBBBBBBBBNNNN"
+          "board": "NL1:13/13/2A10/13/9B3/1CD1E2F1G3/4H6E1/CD11/12I/6JF5/2KB1L2LJ2A/10K1G/I11H",
+          "solution": "IIIIIIIIIIIII/IEEEEEEEEEEEI/IEAAAAAAAAAEI/IEEEEBBBBBAEI/IIIIEBJJJBAEI/CCDIEBJFJGAEI/CDDIHBJFJGAEI/CDIIHBJFJGAAI/IIIHHBJFJGGAI/IHHHBBJFJJGAA/IHKBBLLLLJGGA/IHKKKKKKKKKGG/IHHHHHHHHHHHH"
         },
         {
           "id": "16",
-          "board": "NL1:13/10AB1/C1D3EF5/G3H1HE2A2/10I2/3DF8/4J3K4/1BK3L6/7M5/2J2LN1M4/2O1P1PN5/4O4I3/2G9C",
-          "solution": "CCCCCCCCCCCCC/CKKKKKKKKKABC/CKDEEEEFFKABC/GKDEHHHEFKABC/GKDEEEEEFKIBC/GKDDFFFFFKIBC/GKKJJOOOKKIBC/GBKJOOLOOOIBC/GBJJOLLMMOIBC/GBJOOLNNMOIBC/GBOOPPPNOOIBC/GBBBOOOOOIIBC/GGGBBBBBBBBBC"
+          "board": "NL1:12A/11BC/13/3D9/2EF2F1GH3/7G5/8H4/4I5J2/13/7KL4/6I3L2/2B1D3J1K2/6AE4C",
+          "solution": "AAAAAAAAAAAAA/ABBBBBBBBBBBC/ABEEEEEEEEEEC/ABEDDDDDDDDEC/ABEFFFFGGHDEC/ABDDDDDGHHDEC/ABDJJJDDHDDEC/ABDJIJJDDDJEC/ABDJIIJJJJJEC/ABDJJIIKLLLEC/ABDDJJIKKKLEC/ABBDDJJJJKKEC/AAAAAAAEEEEEC"
         },
         {
           "id": "17",
-          "board": "NL1:6A5B/13/2C4D1E1E1/5F2GHG2/5I7/12H/5IJ6/4F4K1L1/11K1/1B1M3N5/1DCJ2O3NL1/2M8O1/A12",
-          "solution": "AAAAAAABBBBBB/ABBBBBBBGGGGG/ABCMMMMDGEEEG/ABCMFFMDGHGGG/ABCMFIMDDHHHH/ABCMFIMMDDDDH/ABCMFIJMLLLDD/ABCMFJJMLKLLD/ABCMJJMMLKKKD/ABCMJMMNLLLLD/ADCJJMONNNNLD/ADMMMMOOOOOOD/ADDDDDDDDDDDD"
+          "board": "NL1:5A6A/2BC8D/13/3E1F1GF4/8G4/3BD6H1/H9EC1/8I4/1JI10/2K1L1M6/2L3KN1JN2/9M3/13",
+          "solution": "HHHHHAAAAAAAA/HBBCHHHHHHHHD/HBCCEEEEEEEHD/HBCEEFFGFFEHD/HBCCCCFGGFEHD/HBBBDCFFFFEHD/HDDDDCCCCCECD/DDIIIIIIICCCD/DJIKKKMMMMMMD/DJKKLKMNNNNMD/DJLLLKKNJJNMD/DJJJJJJJJMMMD/DDDDDDDDDDDDD"
         },
         {
           "id": "18",
-          "board": "NL1:9AB2/1CD8EB/8FG2H/5IJ6/13/A6J2K2/L6I1M3/3EM1F6/4G8/1C2K6N1/13/2N8D1/L11H",
-          "solution": "AAAAAAAAAABBB/ACDMMMMMMMMEB/ACDMFFFFFGMEH/ACDMFIJJGGMEH/ACDMFIIJGMMEH/ACDMFFIJGMKEH/LCDMMFIIGMKEH/LCDEMFFGGKKEH/LCDEGGGGKKEEH/LCDEKKKKKEENH/LDDEEEEEEENNH/LDNNNNNNNNNDH/LDDDDDDDDDDDH"
+          "board": "NL1:12A/2B1CDCE4F/9G2G/5H7/4H6B1/A12/5D4I2/13/2EJ9/13/2JK9/1K3LML1NINF/12M",
+          "solution": "AAAAAAAAAAAAA/ABBCCDCEFFFFF/ABCCDDCEFGGGG/ABCDDHCEFFFFF/ABCDHHCEBBBBF/ABCDDDCEBNNNF/BBCCCDCEBNINF/BJJJCCCEBNINF/BJEJEEEEBNINF/BJEEEBBBBNINF/BJJKBBMMMNINF/BKKKBLMLMNINF/BBBBBLLLMMMMM"
         },
         {
           "id": "19",
@@ -1708,68 +1708,68 @@
         },
         {
           "id": "20",
-          "board": "NL1:1AB9B/7CD4/2EF2G2HIJ1/7G5/3F2C1K4/4L2K5/3L1M3N3/4M1OPO4/6P6/1I1DE8/3N9/1J11/A11H",
-          "solution": "AABBBBBBBBBBB/ADDDDCCCDHHHH/ADEFDCGGDHIJH/ADEFDCCGDDIJH/ADEFDDCKKDIJH/ADELLDDKDDIJH/ADELMMDDDNIJH/ADEEMOOPONIJH/ADDEEOPPONIJH/AIDDEOOOONIJH/AIINNNNNNNIJH/AJIIIIIIIIIJH/AJJJJJJJJJJJH"
+          "board": "NL1:12A/1B1A2CD3EF/G12/B9H2/8I4/8J4/GC11/3K4L1L2/4EM7/1KDNM4OH2/4PI1OJ4/FN9P1/13",
+          "solution": "GGGAAAAAAAAAA/GBGACCCDEEEEF/GBGCCDDDEJJJF/BBGCDDEEEJHJF/GGGCDEEIIJHJF/GCCCDEIIJJHJF/GCDDDEIHHHHJF/DDDKEEIHLLLJF/DKKKEMIHHHHJF/DKDNMMIOOOHJF/DDDNPIIOJJJJF/FNNNPPPPPPPPF/FFFFFFFFFFFFF"
         },
         {
           "id": "21",
+          "board": "NL1:AB11/3C1DE4E1/F1C2G4H2/7IJ1K2/2D10/6L2M3/2G10/6N3I2/13/6O2K3/4N4J3/2M2OP5B/F2A1L4P1H",
+          "solution": "ABBBBBBBBBBBB/AACCDDEEEEEEB/FACDDGMMMMHHB/FADDGGMIJMKHB/FADGGMMIJMKHB/FAGGMMLIJMKHB/FAGMMLLIJKKHB/FAMMLLNIJKIHB/FAMLLNNIJKIHB/FAMLNNOIJKIHB/FAMLNOOIJJIHB/FAMLLOPIIIIHB/FAAALLPPPPPHH"
+        },
+        {
+          "id": "22",
           "board": "NL1:A1B6CD1D/4E2E4F/2C7G2/4H2H5/2IG7J1/2K4L1IL2/2F10/4M3K4/5M5N1/6N4O1/10O2/3B7J1/7A5",
           "solution": "ABBCCCCCCCDDD/ABCCEEEEIIIIF/ABCIIIIIIGGIF/ABIIHHHHGGIIF/ABIGGGGGGIIJF/ABKKKKKLLILJF/ABFJJJKKLLLJF/ABFJMJJKKJJJF/ABFJMMJJJJNNF/ABFJJJNNNNNOF/ABFFFJJJJJOOF/ABBBFFFFFJJJF/AAAAAAAAFFFFF"
         },
         {
-          "id": "22",
+          "id": "23",
+          "board": "NL1:10A1A/BC2CB1D5/7E5/13/2F4GD4/4HF6I/4J2K4L/2M7E2/3M1K1N5/1OJ8O1/3HN5G2/1I6P4/P7L4",
+          "solution": "BBBBBBIIIIAAA/BCCCCBIDDIIII/IIIIIIIEDDDDI/IHHHHHHEEEEDI/IHFFFFHGDDEDI/IHHHHFHGGDEDI/IJJJJHHKGDEDL/IJMMHHKKGDEDL/IJJMHKKNGDDDL/IOJHHNNNGGGOL/IOOHNNOOOOGOL/IIOOOOOPPOOOL/PPPPPPPPLLLLL"
+        },
+        {
+          "id": "24",
+          "board": "NL1:3A9/1B10C/ADB9E/13/1F1G2H1I4/5JCI5/7H5/2K10/L2K1J7/3F3M1M3/1N3ODO5/L2N3G5/E12",
+          "solution": "AAAACCCCCCCCC/ABBCCGGGGGGGC/ADBCGGJJJJJGE/DDCCGJJHHHJGE/DFCGGJHHIHJGE/DFCCCJCIIHJGE/DFFFCCCHHHJGE/DDKFFJJJJJJGE/LDKKFJOOOOOGE/LDDFFOOMMMOGE/LNDDDODOOOOGE/LNNNDDDGGGGGE/EEEEEEEEEEEEE"
+        },
+        {
+          "id": "25",
           "board": "NL1:7AB2AC/1D8E2/4B5F2/8G4/7H5/IDI1J4E3/1K2L4M1CK/3N1L4MF1/3O9/3P1N7/2OH2P3J2/2G10/13",
           "solution": "IIIAAAAABAAAC/IDIABBBBBAEEC/IDIABAAAAAFEC/IDIAAAGGGFFEC/IDIGGGGHFFEEC/IDIGJJJHFEECC/KKGGLLJHFMMCK/KGGNNLJHFFMFK/KGOONNJHHFFFK/KGOPPNJJHHHHK/KGOHPPPJJJJHK/KGGHHHHHHHHHK/KKKKKKKKKKKKK"
         },
         {
-          "id": "23",
-          "board": "NL1:AB11/10CD1/E1E1F3G4/3F9/1H10B/2I5JCJ1K/2L5M4/2I4M5/3L3G5/1H8A1N/1DO5O4/13/11KN",
-          "solution": "ABBBBBBBBBBBB/AAAAAAJJJJCDB/EEEFFAJGGJCDB/AAAFAAJGJJCDB/AHAAAJJGJCCDB/AHIIIJGGJCJDK/AHLLIJGMMJJDK/AHILIJGMJJDDK/AHILIJGGJDDKK/AHIIIJJJJDAKN/ADOOOOOOODAKN/ADDDDDDDDDAKN/AAAAAAAAAAAKN"
-        },
-        {
-          "id": "24",
-          "board": "NL1:2AB8A/13/6CD5/1E2DF7/5GH6/5F1H2E2/3I6J2/4I3G4/13/9C3/13/1JB10/13",
-          "solution": "AAABBBBBBBBBA/AEEEEEEEEEEBA/AECCCCCDDDEBA/AECDDFFFFDEBA/ACCDGGHHFDEBA/ACDDGFFHFDEBA/ACDIGGFFFDJBA/ACDIIGGGGDJBA/ACDDDDDDDDJBA/ACCCCCCCCCJBA/AJJJJJJJJJJBA/AJBBBBBBBBBBA/AAAAAAAAAAAAA"
-        },
-        {
-          "id": "25",
-          "board": "NL1:A12/2B4C1DE2/1F1AG6E1/3H9/2IJ7D1/1J2K6C1/2I3L6/4L5G2/K2M9/M2B1N7/3O2NH4P/1O9PF/13",
-          "solution": "AFFFFFFFFFFFF/AFBBBBBCCDEEF/AFAAGGBBCDDEF/AAAHHGGBCCDDF/IIIJHHGBBCCDF/IJJJKHGGBBCCF/IIIKKHLGGBBBF/KKKKLHLLGGGBF/KMMMLHHLLBBBF/MMBBLNHHLBFFF/BBBOLNNHLBFPP/BOOOLLLLLBFPF/BBBBBBBBBBFFF"
-        },
-        {
           "id": "26",
-          "board": "NL1:12A/1B11/13/11C1/1C7D1E1/A12/5F7/7G5/1D11/1FH4G5/4I1J6/7IH1JE1/B12",
-          "solution": "AAAAAAAAAAAAA/ABBBBBBBBBBBB/ACCCCCCCCCCCB/ACJJJJJJJJJCB/ACJDDDDDDDJEB/AJJDHHHHHHJEB/JJDDHFIIIHJEB/JDDHHFIGIHJEB/JDHHFFIGIHJEB/JFHFFIIGIHJEB/JFFFIIJIIHJEB/JJJJJJJIHHJEB/BBBBBBBBBBBBB"
+          "board": "NL1:12A/8B4/13/9CD2/4E6F1/5EGH2I2/2H2GJ1C2I1/2K6J1D1/4L8/3MNL1A5/2K7OP1/2FN6P2/5M1B1O3",
+          "solution": "AAAAAAAAAAAAA/AFFFFFFFBBBBB/AFHHHHHFFFFFB/AFHGGGHHCCDFB/AFHGEGGHCDDFB/AFHGEEGHCDIIB/AFHGGGJJCDDIB/AFKMMMMJJJDDB/AFKMLLMMMBBBB/AFKMNLAAMBOOO/AFKNNAAMMBOPO/AFFNAAMMBBPPO/AAAAAMMBBOOOO"
         },
         {
           "id": "27",
-          "board": "NL1:AB3C1DE4/7F5/7D2G2/1E1A2C6/8H4/5FH6/9IG2/13/1J1K9/2J2L5I1/K6M5/3NL2O5/PN1M2O4PB",
-          "solution": "ABBBBCDDEEEEE/AAAABCDFFIIIE/BBBABCDDFIGIE/BEBABCCFFIGIE/BEBBBFFFHIGIE/BEEEEFHHHIGIE/BBBBEEEEEIGIE/KKKBBBBBEEEIE/KJKKPPPBBBEIE/KJJPPLPPPBEIE/KPPPLLMMPBEEE/PPNNLMMOPBBBB/PNNMMMOOPPPPB"
+          "board": "NL1:A12/1B5C3D1/3E1F3A3/2G4H2ID1/2JG1EF1J4/1H7K2L/2M5K4/1M4B3I2/13/11NO/3O1N1P2PL1/1C11/13",
+          "solution": "AAAAAAAAAAIII/BBHHHHHCCAIDI/BHHEEFHHCAIDI/BHGGEFFHCCIDI/BHJGEEFJJCCII/BHJJJJJJKKCIL/BMMCCCCCKCCIL/BMCCBBBCCCIIL/BCCBBLLLLLLLL/BCBBLLNNNNNNO/BCBOLNNPPPPLO/BCBOLLLLLLLLO/BBBOOOOOOOOOO"
         },
         {
           "id": "28",
-          "board": "NL1:3AB1B1AC3/1DE8F1/E6C5/12G/4H1I4JF/D12/11K1/L2H9/2M10/8G4/7NO2K1/3I1LN4J1/OM11",
-          "solution": "EEEABBBAACGGG/EDEAAAAACCGFG/EDLLLLLCCGGFG/DDLOOOLLGGFFG/DLLOHOILGFFJF/DLOOHOILGFJJF/LLOHHOILGFJKF/LOOHOOILGFJKF/OOMOOIILGFJKF/OMMOIILLGFJKF/OMOOILLNOFJKF/OMOIILNNOFJJF/OMOOOOOOOFFFF"
+          "board": "NL1:AB5BC4/2D5E4/10F2/2EG9/4F1H1I4/1J7KI2/1L11/A12/1MN10/1O3L4K2/1P8H2/2P2O4G1C/MN6J3D",
+          "solution": "ABBBBBBBCCCCC/ADDEEEEEEGGGC/ADEEGGGGGGFGC/ADEGGFFFFFFGC/ADDDFFHHIIIGC/AJJDDDDHHKIGC/ALJJJJDDHKKGC/ALLLLJJDHHKGC/MMNNLLJDDHKGC/MOONNLJJDHKGC/MPOONNNJDHHGC/MPPOOONJDDGGC/MNNNNNNJJDDDD"
         },
         {
           "id": "29",
-          "board": "NL1:11AB/13/2C4DE4/1FG2H3DE2/4I7B/1G2H4J3/A7JK3/L3MN4OL1/3M1I3K1O1/6P6/2P5N1C2/13/11F1",
-          "solution": "AAAAAAAAAAAAB/AFFFFFFFFFFFB/AFCCIIIDEEEFB/AFGCIHIDDDEFB/AGGCIHILLLLFB/AGCCHHILJJLFF/ACCIIIILJKLLF/LCIIMNNLLKOLF/LCIMMINNLKOOF/LCIIIIPNLLLLF/LCPPPPPNNCCLF/LCCCCCCCCCLLF/LLLLLLLLLLLFF"
+          "board": "NL1:1A11/8B2CD/1EAB8C/6F2G3/2H3I6/1J3I1K4D/6J5G/3F4L4/3K1M1L1NO2/11O1/1M4H2P3/12P/N11E",
+          "solution": "AAEEEEEEEEDDD/AEEBBBBBBEDCD/AEABKKKKEEDCC/AAAKKFFKEGDDD/HHHKFFIKEGGGD/HJKKFIIKEEEGD/HJKFFJJNNNEGG/HJKFJJNNLNEEE/HJKKJMNLLNOOE/HJJJJMNNEEEOE/HMMMMMHNEPEEE/HHHHHHHNEPPPP/NNNNNNNNEEEEE"
         },
         {
           "id": "30",
-          "board": "NL1:A5B6/3C6DE1/1FCF9/4B6G1/1HIH7J1/10J2/13/1I1D9/4E1K2L3/M3NKL6/10O2/O2MA8/6G5N",
-          "solution": "AFFFFBBNNNNNN/AFCCFBNNDDDEN/AFCFFBNDDEEEN/AHHHBBNDEEGGN/AHIHNNNDEGGJN/AIINNDDDEGJJN/AINNDDEEEGGGN/AINDDEEKKKKGN/AANNEEKKLLKGN/MAANNKLLLKKGN/MMAAAKKKKKOGN/OMMMAOOOOOOGN/OOOOOOGGGGGGN"
+          "board": "NL1:3A9/1B1C1CA6/5D4E2/2B4F2G2/1D2F1H2E3/3I1H5J1/8K2L1/2MK7M1/3NO1G4P1/7ON4/10PI1/13/1L9J1",
+          "solution": "DDDAAAALLLLLL/DBDCCCALGGGGL/DBDDDDLLGEEGL/DBBLLLLFGEGGL/DDLLFHHFGELLL/LLLIFHFFGGLJJ/LIIIFFFKKGLLJ/LIMKKKKKGGMMJ/LIMNOOGGGMMPJ/LIMNNOOONMPPJ/LIMMNNNNNMPIJ/LIIMMMMMMMIIJ/LLIIIIIIIIIJJ"
         },
         {
           "id": "31",
-          "board": "NL1:12A/6B5B/2C5D4/6E3F2/1GCGH3D1I2/5J6A/K2LM8/12F/6I6/6H4M1/1N3L4E2/7O5/1KN1JO7",
-          "solution": "JJJJJAAAAAAAA/JGGGJABBBBBBB/JGCGJAAADAAAA/JGCGJJEADAFFA/JGCGHJEADAIFA/JJHHHJEAAAIFA/KJHLMMEEEEIFF/KJHLLMMMMEIIF/KJHHLLIIMEEII/KJJHHLHIMMEMI/KNJJHLHIIMEMI/KNNJHHHOIMMMI/KKNJJOOOIIIII"
+          "board": "NL1:9A1BC/3D9/2E4AF3G/9B3/1D5H4I/13/1E7I3/1F5GJK3/11L1/6M3L2/1N3M1N2K1H/1O1O3C3J1/13",
+          "solution": "AAAAAAAAAABBC/ADDDFFFFFBBCC/ADEFFAAAFBCCG/ADEFAACCCBCGG/ADEFACCHCCCGI/AEEFACHHGGGGI/AEFFACHGGIIII/AFFAACHGJKKKK/AAAACCHHJJLLK/CCCCCMMHHJLKK/CNNNNMNNHJKKH/COOONNNCHJJJH/CCCCCCCCHHHHH"
         },
         {
           "id": "32",
-          "board": "NL1:3A9/1B1C1CA6/5D4E2/2B4F2G2/1D2F1H2E3/3I1H5J1/8K2L1/2MK7M1/3NO1G4P1/7ON4/10PI1/13/1L9J1",
-          "solution": "DDDAAAALLLLLL/DBDCCCALGGGGL/DBDDDDLLGEEGL/DBBLLLLFGEGGL/DDLLFHHFGELLL/LLLIFHFFGGLJJ/LIIIFFFKKGLLJ/LIMKKKKKGGMMJ/LIMNOOGGGMMPJ/LIMNNOOONMPPJ/LIMMNNNNNMPIJ/LIIMMMMMMMIIJ/LLIIIIIIIIIJJ"
+          "board": "NL1:A5B6/3C6DE1/1FCF9/4B6G1/1HIH7J1/10J2/13/1I1D9/4E1K2L3/M3NKL6/10O2/O2MA8/6G5N",
+          "solution": "AFFFFBBNNNNNN/AFCCFBNNDDDEN/AFCFFBNDDEEEN/AHHHBBNDEEGGN/AHIHNNNDEGGJN/AIINNDDDEGJJN/AINNDDEEEGGGN/AINDDEEKKKKGN/AANNEEKKLLKGN/MAANNKLLLKKGN/MMAAAKKKKKOGN/OMMMAOOOOOOGN/OOOOOOGGGGGGN"
         }
       ]
     },
@@ -1781,163 +1781,163 @@
       "puzzles": [
         {
           "id": "01",
-          "board": "NL1:2AB10/14/14/14/9C4/14/14/7D6/10E3/1F3G2H1I3/5J2D5/1K12/1E1C4HG4/6A1JI1KFB",
-          "solution": "AAABBBBBBBBBBB/AFFFFFFFFFFFFB/AFKKKKKKKKKKFB/AFKEEEEEEEEKFB/AFKECCCCCCEKFB/AFKECGGGGGEKFB/AFKECGHHHGEKFB/AFKECGHDHGEKFB/AFKECGHDHGEKFB/AFKECGHDHGIKFB/AKKECJHDDGIKFB/AKEECJHHHGIKFB/AEECCJJJHGIKFB/AAAAAAAJJIIKFB"
+          "board": "NL1:14/1A10B1/1C12/9D4/7E2FDG1/7F4A1/9H3I/9J3K/6E7/9J4/9H4/8BG4/14/I8CK3",
+          "solution": "IIIIIIIIIIIIII/IAABBBBBBBBBBI/ICABGGGGGGGGGI/ICABGFFFFDDDGI/ICABGFEEFFFDGI/ICABGFEFGGGGAI/ICABGFEFGHHGAI/ICABGFEFGJHGAK/ICABGFEFGJHGAK/ICABGFFFGJHGAK/ICABGGGGGHHGAK/ICABBBBBBGGGAK/ICAAAAAAAAAAAK/ICCCCCCCCCKKKK"
         },
         {
           "id": "02",
-          "board": "NL1:5A1BC5/7DEF1FG1/2H7GI2/2J2J8/11K2/3LD9/10I3/14/6K7/12M1/14/10LE2/1B8HM1C/13A",
-          "solution": "AAAAAABBCCCCCC/ABBBBBBDEFFFGC/ABHHHHHDEGGIGC/ABJJJJHDEGIIGC/ABHHHHHDEGIKGC/ABHLDDDDEGIKGC/ABHLEEEEEGIKGC/ABHLEGGGGGKKGC/ABHLEGKKKKKGGC/ABHLEGGGGGGGMC/ABHLEEEEEEEEMC/ABHLLLLLLLLEMC/ABHHHHHHHHHMMC/AAAAAAAAAAAAAA"
+          "board": "NL1:11AB1/9CD3/11E2/9FG3/4H5H3/11G2/11F2/14/7ACIJ1D1/I13/3KB6JE1/1LM5M5/13L/13K",
+          "solution": "AAAAAAAAAAAABB/ACCCCCCCCCDDDB/ACEEEEEEEEEEDB/ACEFFFFFFFGGDB/ACEFHHHHHHHGDB/ACEFFFFFFFFGDB/ACEEEEEEEEFFDB/ACCCCCCCCEEEDB/AAAAAAAACIJEDB/IIIIIIIIIIJEEB/KKKKBBBBBBJJEB/KLMMMMMMMBBBBB/KLLLLLLLLLLLLL/KKKKKKKKKKKKKK"
         },
         {
           "id": "03",
-          "board": "NL1:AB11C/14/D13/6E1E5/10FGF1/6G4HI1/4I5C3/2B1J1J2K1LM1/2H5L5/14/3NO2O2K3/3MN9/14/DA12",
-          "solution": "ABBCCCCCCCCCCC/AABCIIIIIIIIII/DABCIFFFFFFFFI/DABCIFEEEGGGFI/DABCIFGGGGFGFI/DABCIFGFFFFHII/DABCIFFFCCCHHH/DABCJJJCCKKLMH/DAHCCCCCLLKLMH/DAHNNNNNNLKLMH/DAHNOOOONLKLMH/DAHMNNNNNLLLMH/DAHMMMMMMMMMMH/DAHHHHHHHHHHHH"
+          "board": "NL1:A13/12B1/12CA/2D1E8E/4FG1GH4I/1J4KLM1MLH1/4F1I7/13N/5N8/13K/9O4/7C5O/13D/10B2J",
+          "solution": "AAAAAAAAAAAAAA/BBBBBBBBBBBBBA/BCCCCCCCCCCCCA/BCDDEEEEEEEEEE/BCCDFGGGHHHHHI/BJCDFKKLMMMLHI/BJCDFKILLLLLII/BJCDKKIIIIIIIN/BJCDKNNNNNNNNN/BJCDKKKKKKKKKK/BJCDDDDDDOOOOO/BJCCCCCCDDDDDO/BJJJJJJJJJJJDD/BBBBBBBBBBBJJJ"
         },
         {
           "id": "04",
-          "board": "NL1:A12B/5CD7/1EFGF9/1H2I2J4E1/3KC1I1L3A1/7L6/3MKN1J1O4/4N9/4PM8/2G3P2O1D2/11H2/14/B13/14",
-          "solution": "AEEEEEEEEEEEEB/AEFFFCDDDDDDEB/AEFGFCCCCCCDEB/AHGGIIIJJJCDEB/AHGKCCILLJCDAB/AHGKKCCLJJCDAB/AHGMKNCJJOCDAB/AHGMNNCCCOCDAB/AHGMPMMMCOCDAB/AHGMPPPMCOCDAB/AHHMMMMMCCCHAB/AAHHHHHHHHHHAB/BAAAAAAAAAAAAB/BBBBBBBBBBBBBB"
+          "board": "NL1:A13/B1C6B4/D1E11/2C6EF3/4G3FH4/4I3H5/9G4/4J9/4I3J5/14/14/14/14/DA12",
+          "solution": "AAAAAAAAAAAAAA/BBCCCCCCCBBBBA/DBEEEEEECCCCBA/DBCFFFFEEEFCBA/DBCFGGFFFHFCBA/DBCFIGGGHHFCBA/DBCFIIIGGGFCBA/DBCFJJIIIIFCBA/DBCFIJJJJIFCBA/DBCFIIIIIIFCBA/DBCFFFFFFFFCBA/DBCCCCCCCCCCBA/DBBBBBBBBBBBBA/DAAAAAAAAAAAAA"
         },
         {
           "id": "05",
-          "board": "NL1:2AB6C2D/8E5/2F5FG1B2/3H5I1J2/1J5K2G3/3LMN2H5/3M4KO4/8L5/3N10/3O10/3I2P7/9EP3/14/AC11D",
-          "solution": "AAABBBBBBBCCCD/AEEEEEEEEBBBCD/AEFFFFFFFGGBCD/AEEHHHHHHIGJCD/AJELLLLKHIGJCD/AJELMNLKHIIJCD/AJEMMNLKKOIJCD/AJENNNLLLOIJCD/AJENOOOOOOIJCD/AJEOOIIIIIIJCD/AJEIIIPPPPPJCD/AJEEEEEEEEPJCD/AJJJJJJJJJJJCD/ACCCCCCCCCCCCD"
+          "board": "NL1:A4B6CA/2DE3F2G3/12C1/6FH4D1/1I3H8/7J6/5K2E5/7J6/4LG5K2/11L2/14/11BM1/1IM11/14",
+          "solution": "ABBBBBHHHKKKCA/ABDEEHHFHKGKCA/ABDDEHFFHKGKCA/ABBDEHFHHKGKDA/AIBDEHKKKKGKDA/AIBDEKKJJJGKDA/AIBDEKEEEJGKDA/AIBDEEEJJJGKDA/AIBDLGGGGGGKDA/AIBDLLLLLLLLDA/AIBDDDDDDDDDDA/AIBBBBBBBBBBMA/AIMMMMMMMMMMMA/AAAAAAAAAAAAAA"
         },
         {
           "id": "06",
-          "board": "NL1:AB10AC/12D1/10E1F1/5G3E2G1/6H7/12H1/7I6/2B1D5J3/4K9/3L4IMJ3/2NC7M2/2L6F4/2N9K1/14",
-          "solution": "ABAAAAAAAAAAAC/ABADDDDDDDDDDC/ABADFFFFFEEFFC/ABADFGGGFEFFGC/ABADFFHGFFFGGC/ABADDFHGGGGGHC/ABAADFHIIMMMHC/ABBADFHHIMJMHC/AAAAKFFHIMJMHC/LLLLKKFHIMJMHC/LNNCCKFHHHHMHC/LNLLCKFFFFHHHC/LNNLCKKKKKKKKC/LLLLCCCCCCCCCC"
+          "board": "NL1:14/1A12/11B2/9CD3/E2F1G8/H2I2J2F4/4I9/4K7AE/11LD1/5J4L1M1/2C8MN1/2B5GK1N2/1O4O7/13H",
+          "solution": "EEEEEEEEEEEEEE/EAAAAAAAAAAAAE/EBBBBBBBBBBBAE/EBCCCCCCCCDDAE/EBCFFGGGGGGDAE/HBCIFFJFFFGDAE/HBCIIFJFGGGDAE/HBCKKFJFGDDDAE/HBCKFFJFGDLLDD/HBCKFJJFGDLMMD/HBCKFFFFGDDMND/HBBKKKKKGKDNND/HOOOOOOKKKDDDD/HHHHHHHHHHHHHH"
         },
         {
           "id": "07",
-          "board": "NL1:14/1A10A1/1B12/7C1DED2/1F12/2GHI3C5/J1K11/1H2L5E3/1FML2I7/6G2N4/7M6/3J9O/BN10OK/14",
-          "solution": "KKKKKKKKKKKKKK/KAAAAAAAAAAAAK/KBBBBBBBBBBBBK/KFFFFFFCCDEDBK/KFGGGGFFCDEDBK/KKGHIGGFCDEDBK/JKKHIIGFFDEDBK/JHHHLIGGFDEDBK/JFMLLIIGFDDDBK/JFMMMMGGFNBBBK/JFFFFMMMFNBKKK/JJJJFFFFFNBKOO/BNNNNNNNNNBKOK/BBBBBBBBBBBKKK"
+          "board": "NL1:3AB9/2C9D1/2E2FG3H3/2I2J1K6/11L2/5M8/8H5/14/5M1KG2A2/3F1JE7/2I11/1CL11/5D8/B13",
+          "solution": "AAAABBBBBBBBBB/ACCEEEEEEEEEDB/ACEEFFGGGHHEDB/ACIFFJKKGHEEDB/ACIFJJKGGHELDB/ACIFJMKGHHELDB/ACIFJMKGHEELDB/ACIFJMKGGELLDB/ACIFJMKKGELADB/ACIFJJEEEELADB/ACILLLLLLLLADB/ACLLAAAAAAAADB/AAAAADDDDDDDDB/BBBBBBBBBBBBBB"
         },
         {
           "id": "08",
-          "board": "NL1:A13/2B1CD1E3EF1/4DG7H/6I3I2F/5G6JB/14/11KL1/4J2C6/10M1M1/3K3N4L1/12N1/14/1O12/4A7OH",
-          "solution": "AHHHHHHHHHHHHH/AHBCCDDEEEEEFH/AHBCDGDDDDDDFH/AHBCDGIIIIIDFF/AHBCDGDDDDDDJB/AHBCDDDJJJJJJB/AHBCJJJJKKKKLB/AHBCJCCCKLLLLB/AHBCCCKKKLMMMB/AHBKKKKNNLLLLB/AHBBBBBBNNNNNB/AHHHHHHBBBBBBB/AOOOOOHHHHHHHH/AAAAAOOOOOOOOH"
-        },
-        {
-          "id": "09",
-          "board": "NL1:12AB/12C1/12D1/3EF9/6GH6/6I7/2JK9B/3L2LF6/4E4H2M1/7G6/3K4I3M1/10N1ND/3C9J/13A",
-          "solution": "AAAAAAAAAAAAAB/ACCCCCCCCCCCCB/ACKKKKKKKKKKDB/ACKEFFGGGGGKDB/ACKEEFGHHHGKDB/ACKKEFIIIHGKDB/ACJKEFFFIHGKDB/ACJLELLFIHGKDD/ACJLELIIIHGKMD/ACJLLLIGGGGKMD/ACJKKKIIIKKKMD/ACJJJKKKKKNNND/ACCCJJJJJJJJJJ/AAAAAAAAAAAAAA"
-        },
-        {
-          "id": "10",
-          "board": "NL1:A13/BC3D8/1E5FG2GF1/12H1/1E1I6J3/7K6/1C3LA7/1I3D8/1B12/10M3/9M4/1NJ4O2P3/3LP1O1N5/H12K",
-          "solution": "AAAAKKKKKKKKKK/BCCAKDDFFFFFFK/BECAKKDFGGGGFK/BECAAKDDDNNNHK/BECIAKKKDNJNHK/BCCIAAAKDNJNHK/BCIILLADDNJNHK/BIILLDDDNNJNHK/BBLLNNNNNJJNHK/LLLNNJJJJJMNHK/LNNNJJPPPMMNHK/LNJJJPPOPPPNHK/LLLLPPOONNNNHK/HHHHHHHHHHHHHK"
-        },
-        {
-          "id": "11",
-          "board": "NL1:AB12/11C2/3D10/8E5/4F4G1F2/5H3I4/3D10/5J1EGK1K2/9I4/2C1L5M3/2M3L1N2J2/1H2N9/1A4O5O1/P11PB",
-          "solution": "ABBBBBBBBBBBBB/AHHHHFFFFFFCCB/AHDDHFCCCCFFCB/AHDHHFCEECCFCB/AHDHFFCEGGCFCB/AHDHHHCEGICCCB/AHDDCCCEGIIIIB/AHCCCJJEGKKKIB/AHCNNNJJJIIIIB/AHCNLNNNJJMMMB/AHMNLLLNNJJJMB/AHMNNMMMMMMMMB/AAMMMMOOOOOOOB/PPPPPPPPPPPPPB"
-        },
-        {
-          "id": "12",
-          "board": "NL1:5A7A/14/2B11/3C4D2D2/1E2F3E5/1G12/1H2I9/3IG1F7/11J2/C2H9K/3B4L2M1M/1N10NJ/7L6/13K",
-          "solution": "CCCCCAAAAAAAAA/CEEECCCCCCCCCC/CEBEEEEEEEEEEC/CEBCCCCCDDDDEC/CEBBFFFCEEEEEC/CGGBBBFCCCCCCC/CHGIIBFKKKKKKK/CHGIGBFKNNNNNK/CHGGGBKKNJJJNK/CHHHBBKNNJNNNK/KKKBBKKNLJNMMM/KNKKKKNNLJNNNJ/KNNNNNNLLJJJJJ/KKKKKKKKKKKKKK"
-        },
-        {
-          "id": "13",
-          "board": "NL1:1A1B10/1CB6DE3/7F3D2/7G6/2H2FG7/3I3E6/3H8J1/5K4JL2/5MK7/4NI5O2/AM1LC9/10P3/1P12/12ON",
-          "solution": "AABBCCCCCCCCCC/ACBCCEEEEDEEEC/ACCCEEFFEDDDEC/AIIIEFFGEEEEEC/AIHIEFGGCCCCCC/AIHIEEEECLLLLL/AIHHIIIICLJJJL/AIIIIKKICLJLLL/AMMMMMKICLNNNN/AMNNNIIICLNOON/AMNLCCCCCLNNON/NNNLLLLLLLPNON/NPPPPPPPPPPNON/NNNNNNNNNNNNON"
-        },
-        {
-          "id": "14",
-          "board": "NL1:A13/5BC7/3D2D4B2/14/14/3E10/4F2GFH1I1J/4G1K6I/4ELM3M3/4C7L1/A8K4/N1H2O7P/J3ON8/13P",
-          "solution": "AHHHHHHHHHHHHH/AHBBBBCCCCCCCH/AHBDDDDBBBBBCH/AHBBBBBBCCCCCH/AHCCCCCCCHHHHH/AHCEFFFFFHJJJJ/AHCEFGGGFHJIIJ/AHCEGGKKKKJJII/AHCEELMMMKMJJJ/AHCCCLLLMKMLLJ/AHHNNNNLMKMLJJ/NNHNOONLMMMLJP/JNNNONNLLLLLJP/JJJJJJJJJJJJJP"
-        },
-        {
-          "id": "15",
           "board": "NL1:7AB5/3CD9/2E3F1GD1H2/5IG7/5F3J4/5I2K5/2E11/5C1L6/4ML3K4/N1O5J5/2A1P3PH4/2M11/2B11/N12O",
           "solution": "AAAAAAAABBBBBB/ACCCDDDDDDMMMB/ACEFFFFGGDMHMB/ACEFIIGGMMMHMB/ACEFIFFMMJJHMB/ACEFIIFMKKJHMB/ACEFFFFMMKJHMB/ACCCCCLLMKJHMB/AAAAMLLMMKJHMB/NOOAMMMMJJJHMB/NOAAPPPPPHHHMB/NOMMMMMMMMMMMB/NOBBBBBBBBBBBB/NOOOOOOOOOOOOO"
         },
         {
-          "id": "16",
-          "board": "NL1:13A/6BC6/2DE1A7B/11F1E/2G7H3/6G1I1F3/4JD1I2H3/3KL4M2N1/5LJ2OP3/C4K3M4/2O6P4/1N12/14/14",
-          "solution": "CCCCCCCCAAAAAA/CEEEBBBCABBBBB/CEDEBAAAABHHHB/CEDDBBBBBBHFHE/CEGDDDDDDDHFHE/CEGGGGGIIDFFHE/CEJJJDDIDDHHHE/CEJKLLDDDMMMNE/CEJKKLJOOOPMNE/CEJJKKJOMMPMNE/EEOJJJJOMPPMNE/ENOOOOOOMMMMNE/ENNNNNNNNNNNNE/EEEEEEEEEEEEEE"
+          "id": "09",
+          "board": "NL1:A12B/5CD7/1EFGF9/1H2I2J4E1/3KC1I1L3A1/7L6/3MKN1J1O4/4N9/4PM8/2G3P2O1D2/11H2/14/B13/14",
+          "solution": "AEEEEEEEEEEEEB/AEFFFCDDDDDDEB/AEFGFCCCCCCDEB/AHGGIIIJJJCDEB/AHGKCCILLJCDAB/AHGKKCCLJJCDAB/AHGMKNCJJOCDAB/AHGMNNCCCOCDAB/AHGMPMMMCOCDAB/AHGMPPPMCOCDAB/AHHMMMMMCCCHAB/AAHHHHHHHHHHAB/BAAAAAAAAAAAAB/BBBBBBBBBBBBBB"
         },
         {
-          "id": "17",
-          "board": "NL1:13A/13B/10C3/2D11/2E1F1G7/A8H4/8GI1E2/1J2K3F2D2/1LJ2M8/2M3K2N1H1O/5OB4N2/8P2I2/1L2P2C6/14",
-          "solution": "AAAAAAAAAAAAAA/ABBBBBBBBBBBBB/ABDDDDDDDDCCCC/ABDEEEEEEDDDDC/ABEEFFGGEEEEDC/ABBBBFFGGHHEDC/KKKKBBFFGIHEDC/KJJKKBBFFIHDDC/KLJMMMBBIIHHCC/KLMMKKKBINNHCO/KLKKKOBBIINNCO/KLKOOOPPPIIICO/KLKOPPPCCCCCCO/KKKOOOOOOOOOOO"
+          "id": "10",
+          "board": "NL1:12AB/14/2C11/2D4EF5/2G2G8/2D5H1IH2/3J10/7K3L2/M4K5N2/5I1EF2O2/13C/8NO2LJ/1A4B7/13M",
+          "solution": "AAAAAAAAAAAAAB/ABBBBBBBBBBBBB/ABCCCCCCCCCCCC/ABDDDDDEFFFFFC/ABGGGGDEHHHHFC/ABDDDDDEHIIHFC/ABBJEEEEIIFFFC/AABJEKKKIFFLLC/MABJEKIIIFNNLC/MABJEIIEFFNOLC/MABJEEEENNNOLC/MABJJJJJNOOOLJ/MABBBBBJJJJJJJ/MMMMMMMMMMMMMM"
         },
         {
-          "id": "18",
-          "board": "NL1:14/10A1A1/1B2C1D4E1F/3G5H1I2/7J4I1/3K7E2/14/3K4J5/3G3L6/10M3/1DC11/4B9/6M1N5/LNH10F",
-          "solution": "LLLLLLLLLFFFFF/LBBBBBBBLFAAAF/LBCCCDDBLFFEEF/LCCGDDBBLHFIEE/LCGGDBBJLHFIIE/LCGKDBJJLHFEEE/LCGKDBJLLHFFFF/LCGKDBJLJHHHHF/LCGGDBJLJNNNHF/LCCDDBJJJNMNHF/LDCDBBNNNNMNHF/LDDDBNNMMMMNHF/LNNNNNMMNNNNHF/LNHHHHHHHHHHHF"
+          "id": "11",
+          "board": "NL1:A7A5/B4C8/11D2/1E12/FG12/14/1H1I1J1JK5/4I2KL5/G1H11/L13/14/E8D4/F1B11/C13",
+          "solution": "AAAAAAAAACCCCC/BBBBBCCCCCBBBC/FFFFBBBBBBBDBC/FEEFFFFFFFFDBC/FGEEEEEEEEFDBC/GGKKKKKKKEFDBC/GHKIIJJJKEFDBC/GHKKIKKKLEFDBC/GHHKKKLLLEFDBC/LLLLLLLEEEFDBC/EEEEEEEEFFFDBC/EFFFFFFFFDDDBC/FFBBBBBBBBBBBC/CCCCCCCCCCCCCC"
         },
         {
-          "id": "19",
+          "id": "12",
+          "board": "NL1:3AB5C3/8D5/10EF2/8G5/3HI1I1J5/2E5G5/5K1H6/3K1L3J4/1D2L1M7/1N3M3AF3/1O12/2O1N2P4P1/12B1/C13",
+          "solution": "AAAABBBBBBCCCC/ADDDDDDDDBBBBC/ADEEEEEEEEEFBC/ADEHHHHHGGGFBC/ADEHIIIHJJGFBC/ADEAAAAHGJGFBC/ADAAKKAHGJGFBC/ADAKKLAAGJGFBC/ADAALLMAGGGFBC/ANNAAMMAAAFFBC/AONNAABBBBBBBC/AOONNABPPPPPPC/AAAAAABBBBBBBC/CCCCCCCCCCCCCC"
+        },
+        {
+          "id": "13",
+          "board": "NL1:A8AB3/C9D3/E13/14/8FG4/4H9/4IH1J1I4/6J2G4/14/2FE5K4/2K11/4C7D1/L5B5L1/M8M4",
+          "solution": "AAAAAAAAAABBBB/CCCCCCCCCCDDDB/EKKKKKKKKCCCDB/EKFFFFFFKKKCDB/EKFGGGGFFGKCDB/EKFGHHGGGGKCDB/EKFGIHJJIIKCDB/EKFGIIJIIGKCDB/EKFGGIIIGGKCDB/EKFEGGGGGKKCDB/EKKECCCCCCCCDB/EEEECLLLLLLLDB/LLLLLLBBBBBLLB/MMMMMMMMMMBBBB"
+        },
+        {
+          "id": "14",
           "board": "NL1:4A9/10B1C1/2DB10/3ED3E4F/14/12FG/5H3C2H1/2A4I6/J3K1L5L1/10M3/2KN6N2O/10M3/10P3/JPI9GO",
           "solution": "AAAAAHHHHHHHHH/AHHHHHBBBBBCCH/AHDBBBBDDDCCHH/AHDEDDDDEDCHHF/AHDEEEEEEDCHFF/AHDDDDDDDDCHFG/AHHHHHLLLCCHHG/AAAMMMLILLLLLG/JMMMKMLIIIIILG/JMKKKMMMMMMIGG/JMKNNNNNNNNIGO/JMMMMMMMMMMIGO/JPPPPPPPPPPIGO/JPIIIIIIIIIIGO"
         },
         {
+          "id": "15",
+          "board": "NL1:A7B4B/2C10D/12E1/4F3G5/D2E4H5/8I1HG2/4J2K6/4L6K2/4M6J2/11L2/12I1/10C1M1/5A6F1/14",
+          "solution": "AEEEEEEEBBBBBB/AECCCCCEEEEEED/AEEEEECIIIIIED/AAFFFECIGGGIID/DAFEEECIHHGGID/DAFCCCCIIHHGID/DAFCJJJKKKKKID/DAFCLLJJJJJKID/DAFCMLLLLLJJID/DAFCMMMMMLLLID/DAFCCCCCMMMMID/DAFFFFFCCCCMMD/DAAAAAFFFFFFFD/DDDDDDDDDDDDDD"
+        },
+        {
+          "id": "16",
+          "board": "NL1:AB10AC/12D1/10E1F1/5G3E2G1/6H7/12H1/7I6/2B1D5J3/4K9/3L4IMJ3/2NC7M2/2L6F4/2N9K1/14",
+          "solution": "ABAAAAAAAAAAAC/ABADDDDDDDDDDC/ABADFFFFFEEFFC/ABADFGGGFEFFGC/ABADFFHGFFFGGC/ABADDFHGGGGGHC/ABAADFHIIMMMHC/ABBADFHHIMJMHC/AAAAKFFHIMJMHC/LLLLKKFHIMJMHC/LNNCCKFHHHHMHC/LNLLCKFFFFHHHC/LNNLCKKKKKKKKC/LLLLCCCCCCCCCC"
+        },
+        {
+          "id": "17",
+          "board": "NL1:A13/5BC7/3D2D4B2/14/14/3E10/4F2GFH1I1J/4G1K6I/4ELM3M3/4C7L1/A8K4/N1H2O7P/J3ON8/13P",
+          "solution": "AHHHHHHHHHHHHH/AHBBBBCCCCCCCH/AHBDDDDBBBBBCH/AHBBBBBBCCCCCH/AHCCCCCCCHHHHH/AHCEFFFFFHJJJJ/AHCEFGGGFHJIIJ/AHCEGGKKKKJJII/AHCEELMMMKMJJJ/AHCCCLLLMKMLLJ/AHHNNNNLMKMLJJ/NNHNOONLMMMLJP/JNNNONNLLLLLJP/JJJJJJJJJJJJJP"
+        },
+        {
+          "id": "18",
+          "board": "NL1:12AB/14/9C3D/7E6/4F1G7/5FEG2A3/12H1/3I3I3J2/1B1C1K5L2/D5M2L1J2/N10H2/2M11/13K/13N",
+          "solution": "BBBBBBBBBBBAAB/BCCCCCCCCCBABB/BCIIIIIIICBABD/BCIEEEEEIBBABD/BCIEFFGGIBAABD/BCIEEFEGIBABBD/BCIIEEEIIBBBHD/BCCIDDDIJJJJHD/BBCCDKDDJLLLHD/DDDDDKMDJLJJHD/NKKKKKMDJJJHHD/NKMMMMMDDDDDDD/NKKKKKKKKKKKKK/NNNNNNNNNNNNNN"
+        },
+        {
+          "id": "19",
+          "board": "NL1:1A1B10/1CB6DE3/7F3D2/7G6/2H2FG7/3I3E6/3H8J1/5K4JL2/5MK7/4NI5O2/AM1LC9/10P3/1P12/12ON",
+          "solution": "AABBCCCCCCCCCC/ACBCCEEEEDEEEC/ACCCEEFFEDDDEC/AIIIEFFGEEEEEC/AIHIEFGGCCCCCC/AIHIEEEECLLLLL/AIHHIIIICLJJJL/AIIIIKKICLJLLL/AMMMMMKICLNNNN/AMNNNIIICLNOON/AMNLCCCCCLNNON/NNNLLLLLLLPNON/NPPPPPPPPPPNON/NNNNNNNNNNNNON"
+        },
+        {
           "id": "20",
-          "board": "NL1:13A/1B12/1CD5E3E1/A6D6/9F4/4GH1I6/14/3G2J3K1L1/1B2I9/1J1H10/1M8NO2/2M8P2/1FL8O2/C4K2P2N2",
-          "solution": "AAAAAAAAAAAAAA/ABBBBBBBBBBBBB/ACDDDDDDEEEEEB/ACBBBBBDBBBBBB/CCBHHHBBBFFFFF/CBBHGHIILLLLLF/CBHHGIILLFFFLF/CBHGGIJLFFKFLF/CBHHIIJLFKKFFF/CJJHJJJLFKNNNN/CMJJJLLLFKNOON/CMMLLLFFFKPPON/CFLLFFFKKKPOON/CFFFFKKKPPPNNN"
-        },
-        {
-          "id": "21",
-          "board": "NL1:13A/8BC4/14/14/3DE6D2/2F1G6F1C/A8H4/3IH2J6/6K7/2IL1M8/6NK1E1J2/4L2M6/8N5/B12G",
-          "solution": "AAAAAAAAAAAAAA/ABBBBBBBBCCCCC/ABFFFFFFFFFFFC/ABFDDDDDDDDDFC/ABFDEEEEEEEDFC/ABFGGHHHHHEFFC/ABGGHHMMMHEEEE/BBGIHMMJMMMMME/BGGIIMKJJJJJME/BGILIMKKMMMJME/BGILIINKMEMJME/BGILLINMMEMMME/BGIIIINNNEEEEE/BGGGGGGGGGGGGG"
-        },
-        {
-          "id": "22",
-          "board": "NL1:A4B5C2/4A6D2/1EF6G1H2/7I6/2F6B4/4I6D2/10C1J1/2K6LM3/6L1N5/6M2N4/14/14/1OK2O1E2J3/7GH5",
-          "solution": "AAAAABBBBBBCCC/GGGGAGGGGGBDDC/GEFGGGEEEGBHDC/GEFEEEEIEBBHDC/GEFEIIIIEBHHDC/GEEEIEEEEHHDDC/GOOOEEHHHHCCJC/GOKOEHHLLLMCJC/GOKOEHLLNNMCJC/GOKOEHMMMNMCJC/GOKOEHHHMMMCJC/GOKOEEEHHCCCJC/GOKOOOEEHCJJJC/GGGGGGGGHCCCCC"
-        },
-        {
-          "id": "23",
           "board": "NL1:14/2A10B/1A2C9/5D4E1F1/G1HDE2I6/7B2F2H/4C2I6/2J6K4/14/2L1JM8/2N11/4N3L5/1OM9K1/1GO11",
           "solution": "BBBBBBBBBBBBBB/BAAHHHHHHHHHHB/BAHHCCCCCCCCHH/BBHDDDEEEEECFH/GBHDEEEIICCCFH/GBBBBBBBICFFFH/GOOOCCCIICCCCC/GOJOOOCCCKKKKC/GOJJJOOOCCCCKC/GOLLJMMOOOOCKC/GONLLLMMMMOCKC/GONNNLLLLMOCKC/GOMMMMMMMMOCKC/GGOOOOOOOOOCCC"
         },
         {
+          "id": "21",
+          "board": "NL1:A13/8B5/3C1D2C1EF2/2G2H8/4H3I1E3/2G2DJA2F3/14/3K1K8/4J9/6L3M3/4L1N2M4/2O1P4N4/I6P6/B1O11",
+          "solution": "AAAAAAAABBBBBB/IIIIIIIABCCCCB/ICCCDDIACCEFCB/ICGDDHIAAAEFCB/ICGDHHIIIAEFCB/ICGDDDJAAAFFCB/ICJJJJJCCCCCCB/ICJKKKCCLLLLLB/ICJJJCCLLNNNLB/ICCCCCLLNNMNLB/IBBBLLNNNMMNLB/IBOBPLLLLNNNLB/IBOBPPPPLLLLLB/BBOBBBBBBBBBBB"
+        },
+        {
+          "id": "22",
+          "board": "NL1:7A6/A6B1C4/D6E6/10F3/4GH1I1J4/7HI5/8G5/3E6KC2/2J11/5F4B1L1/8M5/1NO10L/1P6O1MN2/D11PK",
+          "solution": "AAAAAAAAKKKKKK/ABBBBBBBKCCCCK/DBEEEEEEKKKKCK/DBEJJJJJJJFKCK/DBEJGHHIIJFKCK/DBEJGGHHIFFKCK/DBEJJGGGGFKKCK/DBEEJFFFFFKCCK/DBJJJFBBBBBKKK/DBBBBFBNNNBKLL/DNNNBBBNMNNKKL/DNONNNNNMMNNKL/DPOOOOOOOMMNKK/DPPPPPPPPPPPPK"
+        },
+        {
+          "id": "23",
+          "board": "NL1:A4B5C2/4A6D2/1EF6G1H2/7I6/2F6B4/4I6D2/10C1J1/2K6LM3/6L1N5/6M2N4/14/14/1OK2O1E2J3/7GH5",
+          "solution": "AAAAABBBBBBCCC/GGGGAGGGGGBDDC/GEFGGGEEEGBHDC/GEFEEEEIEBBHDC/GEFEIIIIEBHHDC/GEEEIEEEEHHDDC/GOOOEEHHHHCCJC/GOKOEHHLLLMCJC/GOKOEHLLNNMCJC/GOKOEHMMMNMCJC/GOKOEHHHMMMCJC/GOKOEEEHHCCCJC/GOKOOOEEHCJJJC/GGGGGGGGHCCCCC"
+        },
+        {
           "id": "24",
-          "board": "NL1:A13/B2B1C2D3EF/C1G5H2I2/1G10E1/9DJ1K1/9I2L1/1M12/3A10/11N2/F7K1N3/1O12/5L5J2/2H11/O7M5",
-          "solution": "AAAAAAAFFFFFFF/BBBBCCAFDDEEEF/CGGCCAAFHDEIII/CGCCAAFFHDEEEI/CCCAAFFHHDJKKI/FFFAFFHHIIJKLI/FMFAFHHIIJJKLI/FMFAFHIIJJKKLI/FMFFFHIJJKKNLI/FMMHHHIJKKNNLI/OOMHIIIJJJJJLI/OMMHILLLLLLJLI/OMHHIIIIIILLLI/OMMMMMMMMIIIII"
+          "board": "NL1:A12B/11C1C/12DB/3E2A7/5E8/1FGH6F3/4I2J6/1G12/5K2J5/4L2MN1H1D1/3L4MK4/9N4/2I2O6O1/14",
+          "solution": "AFFFFFFFFFBBBB/AFHHHHHHHFBCCC/AFHEEEEEHFBBDB/AFHEAAAEHFFBDB/AFHHAEEEHHFBDB/AFGHAANNNHFBDB/AGGIIANJNHHBDB/AGIIAANJNNHBDB/AIIAAKNJJNHBDB/AIAALKNMNNHBDB/AIALLKNMMKKBBB/AIAAKKNNNNKKKK/AIIAKOOOOOOOOK/AAAAKKKKKKKKKK"
         },
         {
           "id": "25",
-          "board": "NL1:A13/2B11/2C8D2/5EF7/2G4EH5/1C12/6I1J5/2K1I3H5/1F3J5D2/1L12/10MBG1/1N12/4N2O1O1P2/KL7M2AP",
-          "solution": "AAAAAAAAAAAAAA/BBBGGGGGGGGGGA/BCCGBBBBBBBDGA/BCGGBEFFFFBDGA/BCGBBEEEHFBDGA/BCBBHHHHHFBDGA/BBBHHIIJJFBDGA/KKKHIIJJHFBDGA/KFFHHJJHHFBDGA/KLFFHHHHFFBBGA/KLLFFFFFFMMBGA/KNLLLLMMMMAAAA/KNNNNLMOOOAPPP/KLLLLLMMMMAAAP"
+          "board": "NL1:6A4B2/9C4/7C3D2/2E2F1E6/1G12/3H5G2I1/7J4K1/3L3K4I1/6J7/3LD4F2M1/5H3NBO2/7N3A2/11M2/O13",
+          "solution": "AAAAAAAGGGGBBB/AGGGGGGGCCGGGB/AGEEEEECCDDDGB/AGEFFFEEDDGGGB/AGFFDDDDDGGBBB/AFFHDBBBBGBBII/AFHHDBJJBBBKKI/AFHLDBJKKKKKII/AFHLDBJBBBBOOO/AFHLDBBBFFBOMO/AFHHHHFFFNBOMO/AFFFFFFNNNAAMO/AAAAAAAAAAAMMO/OOOOOOOOOOOOOO"
         },
         {
           "id": "26",
-          "board": "NL1:1AB10A/14/2C1C9/2D6E4/2F8G2/5EH4I2/4H4DJ3/12B1/11K2/4J3KL1L2/7M6/2FI8M1/12G1/14",
-          "solution": "AABBBBBBBBBBBA/AGGGGGGGGGGGBA/AGCCCHHHHHHGBA/AGDDHHEEEEHGBA/AGFDHEEHHHHGBA/AGFDHEHHJJJIBA/AGFDHJJJJDJIBA/AGFDJJDDDDIIBA/AGFDJDDIIIIKKA/AGFDJDIIKLLLKA/AGFDDDIMKKKKKA/AGFIIIIMMMMMMA/AGGGGGGGGGGGGA/AAAAAAAAAAAAAA"
+          "board": "NL1:A13/BC3D8/1E5FG2GF1/12H1/1E1I6J3/7K6/1C3LA7/1I3D8/1B12/10M3/9M4/1NJ4O2P3/3LP1O1N5/H12K",
+          "solution": "AAAAKKKKKKKKKK/BCCAKDDFFFFFFK/BECAKKDFGGGGFK/BECAAKDDDNNNHK/BECIAKKKDNJNHK/BCCIAAAKDNJNHK/BCIILLADDNJNHK/BIILLDDDNNJNHK/BBLLNNNNNJJNHK/LLLNNJJJJJMNHK/LNNNJJPPPMMNHK/LNJJJPPOPPPNHK/LLLLPPOONNNNHK/HHHHHHHHHHHHHK"
         },
         {
           "id": "27",
-          "board": "NL1:13A/14/2B7C2A/2DE10/1F1G1G1B2H3/10FI2/4H1C7/2JK5L4/2M3K7/2J5N5/7I1L4/3O5N4/1P1P10/3O1EM6D",
-          "solution": "DDDDDDDDDDDDDA/DFFFFFFFFFFFDA/DFBBBBBBCCCFDA/DFDEEEEBCFFFDD/DFDGGGEBCFHHHD/DDDEEEECCFFIHD/EEEEHHCCNNNIHD/EJJKKHHHNLNIHD/EJMMKKKHNLNIHD/EJJMMMHHNLNIHD/EEEEEMHIILNIHD/OOOOEMHHINNIHD/OPPPEMMHIIIIHD/OOOOEEMHHHHHHD"
+          "board": "NL1:AB2B1C6D/14/9E4/1F1A2G1H1E3/8I5/6J1K5/2LM5H2D1/3N2F2K4/3ON1M7/10IL2/7O6/10CG2/12P1/11PJ1",
+          "solution": "ABBBBCCJJJJJJD/AAAACCJJGGGGJD/CCCACJJGGEEGJD/CFCACJGGHHEGJD/CFCCCJJIIHGGJD/CFFFFFJIKHGJJD/CLLMMFFIKHGJDD/CLNNMMFIKKGJJJ/CLNONMMIIIGGGJ/CLNONNNNNIILGJ/CLNOOOOONLLLGJ/CLNNNNNNNLCGGJ/CLLLLLLLLLCPPJ/CCCCCCCCCCCPJJ"
         },
         {
           "id": "28",
-          "board": "NL1:AB2B1AC5D/9E3F/5C3G4/14/2H6H4/14/2G11/14/1E7I1J2/1I4K3L3/4M8F/2N2N1M3K1O/L10J2/D12O",
-          "solution": "ABBBBAACLLLLDD/AAAAAACCLEELDF/LLLLLCCLLGELDF/LGGGLLLLGGELDF/LGHGGGGGGHELDF/LGHHHHHHHHELDF/LGGEEEEEEEELDF/LEEEIIIIIILLDF/LEIIIJJJJILJDF/LIIJJJKKJJLJDF/LJJJMMMKKJJJDF/LJNNNNMMKKKKDO/LJJJJJJJJJJJDO/DDDDDDDDDDDDDO"
+          "board": "NL1:12A1/14/6B2C1DE1/3F1FC7/8G5/10HB2/5I8/8J1K3/5L8/9J4/1D1IK4H2MA/7L6/N2O4P2PG1/1N2E1O6M",
+          "solution": "EEEEEEEEEEEEAA/EDDDDDDDDDDEEA/EDBBBBBCCCDDEA/EDBFFFCCGGGGGA/EDBBBBBBGBBBGA/EDKKKKKBBBHBGA/EDKIIIKKKKHHGA/EDKIGGGGJKKHGA/EDKIGLLGJJHHGA/EDKIGGLGGJHGGA/EDKIKGLLGHHGMA/EEKKKGGLGGGGMM/NEEOOOGGPPPPGM/NNEEEOOGGGGGGM"
         },
         {
           "id": "29",
-          "board": "NL1:5A8/1B3C8/1D1D1E8/7F1G1F2/1B12/3H6IG2/2H4J2K1I1/5C1L6/1J1M8K1/14/12E1/2N9L1/1NOP10/4P1O1M4A",
-          "solution": "AAAAAACCCCCCCC/ABBBBCCIIIIIIC/ADDDBEIIFFFFIC/ABBBBEIFFGGFIC/ABJJJEIIIIGGIC/AJJHJEEEEIIGIC/AJHHJJJJEEKKIC/AJAAACCLLEEKKC/AJAMAACCLLEEKC/AAAMMAACCLLEEC/OOOOMMAACCLLEC/ONNOOMMAACCLLC/ONOPOOMMAACCCC/OOOPPOOMMAAAAA"
+          "board": "NL1:13A/1B12/1CD5E3E1/A6D6/9F4/4GH1I6/14/3G2J3K1L1/1B2I9/1J1H10/1M8NO2/2M8P2/1FL8O2/C4K2P2N2",
+          "solution": "AAAAAAAAAAAAAA/ABBBBBBBBBBBBB/ACDDDDDDEEEEEB/ACBBBBBDBBBBBB/CCBHHHBBBFFFFF/CBBHGHIILLLLLF/CBHHGIILLFFFLF/CBHGGIJLFFKFLF/CBHHIIJLFKKFFF/CJJHJJJLFKNNNN/CMJJJLLLFKNOON/CMMLLLFFFKPPON/CFLLFFFKKKPOON/CFFFFKKKPPPNNN"
         },
         {
           "id": "30",
-          "board": "NL1:6AB2C1D1/1EFG9D/7H6/2I7J3/7K5C/3L1G5J1B/9M4/4L5A1N1/2IE2OK6/10OP2/6N7/1FP11/1M12/13H",
-          "solution": "HHHHHHABBBCCDD/HEFGGHAAABBCCD/HEFFGHHHAABBCC/HEIFGGOOOAJBBC/HEIFFGOKOAJJBC/HEILFGOKOAAJBB/HEILFFOKOMAMMM/HEILLFOKOMAMNM/HEIEFFOKOMMMNM/HEEEFPPPOOOPNM/HFFFFPNPPPPPNM/HFPPPPNNNNNNNM/HMMMMMMMMMMMMM/HHHHHHHHHHHHHH"
+          "board": "NL1:9AB3/13B/2C3CD5A/10E3/7F6/2G7HI2/2J6H4/10I3/1K8E3/1J1L3M3F1N/11O2/2GPL6N1P/7K1M2D1/O13",
+          "solution": "OOOOOOOOOABBBB/ODDDDDDDOAAAAB/ODCCCCCDOFFFAA/ODDDDDOOOFEFFF/OKKKKDOFFFEEEF/OKGGKDOOOHHIEF/OKJGKDDDOHIIEF/OKJGKKKDOOIEEF/OKJGGGKDDOEEFF/OJJLLGKMDOOFFN/OPPPLGKMDDOONN/OPGPLGKMMDDNNP/OPGGGGKKMMDDDP/OPPPPPPPPPPPPP"
         },
         {
           "id": "31",
-          "board": "NL1:A13/1BC9C1/12D1/2E1F3F1G2A/3E1H1I6/12J1/K2GI9/3L7D1B/10MJ2/11N2/3L3M2N3/5H8/14/13K",
-          "solution": "AAAAAAAAAAAAAA/BBCCCCCCCCCCCA/BHHHHHHHHHHHDA/BHEEFFFFFGGHDA/BHHEHHIIGGHHDD/BBHHHIIGGHHJJD/KBGGIIGGHHJJDD/KBGLGGGHHJJDDB/KBGLGHHHJJMJJB/KBGLGHJJJMMNJB/KBGLGHJMMMNNJB/KBGGGHJJJJJJJB/KBBBBBBBBBBBBB/KKKKKKKKKKKKKK"
+          "board": "NL1:8A1B3/3C2D2A2E1/1C6F5/1D4G5H1/4I6J2/F3K9/3LB1I3M3/4N4O4/6G2M4/3PN3O5/6PL6/9HKJ2/13E/14",
+          "solution": "FFFFFFFFAABBBB/FCCCDDDFFAEEEB/FCDDDEEEFEEBBB/FDDEEEGEEEBBHH/FEEEIIGGBBBJJH/FEKKKIIGBOOOJH/EEKLBBIGBOMOJH/EKKLNBGGBOMOJH/EKLLNBGBBMMOJH/EKLPNBBBOOOOJH/EKLPPPPLKKKJJH/EKLLLLLLKHKJHH/EKKKKKKKKHHHHE/EEEEEEEEEEEEEE"
         },
         {
           "id": "32",
-          "board": "NL1:13A/1B4C7/4CD4E3/3F2G7/4G5H3/5E4IH2/1J2K6L2/3B7M2/1N3I8/2NJ7O2/4K2M1O1L2/3D10/1A12/F13",
-          "solution": "KKKFFFFFFFFFFA/KBKFCCCDDDDDFA/KBKFCDDDEEEDFA/KBKFGGGEEDDDFA/KBKKGEEEDDHHFA/KBBKKEDDDIIHFA/KJBBKDDIIILLFA/KJJBDDIILLLMFA/KNJJDIILLMMMFA/KNNJDDLLMMOOFA/KKKKKDLMMOOLFA/FFFDDDLLLLLLFA/FAFFFFFFFFFFFA/FAAAAAAAAAAAAA"
+          "board": "NL1:A13/B2B1C2D3EF/C1G5H2I2/1G10E1/9DJ1K1/9I2L1/1M12/3A10/11N2/F7K1N3/1O12/5L5J2/2H11/O7M5",
+          "solution": "AAAAAAAFFFFFFF/BBBBCCAFDDEEEF/CGGCCAAFHDEIII/CGCCAAFFHDEEEI/CCCAAFFHHDJKKI/FFFAFFHHIIJKLI/FMFAFHHIIJJKLI/FMFAFHIIJJKKLI/FMFFFHIJJKKNLI/FMMHHHIJKKNNLI/OOMHIIIJJJJJLI/OMMHILLLLLLJLI/OMHHIIIIIILLLI/OMMMMMMMMIIIII"
         }
       ]
     },
@@ -1949,163 +1949,163 @@
       "puzzles": [
         {
           "id": "01",
-          "board": "NL1:6AB3BC1C/14D/15/3E11/5FG8/15/15/8H2I3/A8HJ4/K7JG2L2/6M1IN2O2/4LF4M2O1/2P10NP/10D3E/14K",
-          "solution": "AAAAAAABBBBBCCC/ADDDDDDDDDDDDDD/ADPPPPPPPPPPPPP/ADPELLLLLLLLLLP/ADPELFGGGGGGGLP/ADPELFIIIIIIGLP/ADPELFIJJJJIGLP/ADPELFIJHHJIGLP/ADPELFIJJHJGGLP/KDPELFIIJGGGLLP/KDPELFMIINNNOOP/KDPELFMMMMMNNOP/KDPEEEEEEEEENNP/KDDDDDDDDDDEEEE/KKKKKKKKKKKKKKK"
+          "board": "NL1:15/6ABC6/9DB3E/3D7F2A/3G7H3/3I3I3J3/3G5F5/3K11/9JL4/6L8/15/3K7H3/13C1/15/14E",
+          "solution": "EEEEEEEEEEEEEEE/EAAAAAABCCCCCCE/EABBBBBBDDBBBCE/EABDDDDDDFFFBCA/EABGGGGGGFHHBCA/EABIIIIIGFHJBCA/EABGGGGGGFHJBCA/EABKHHHHHHHJBCA/EABKHJJJJJLJBCA/EABKHJLLLLLJBCA/EABKHJJJJJJJBCA/EABKHHHHHHHHBCA/EABBBBBBBBBBBCA/EAAAAAAAAAAAAAA/EEEEEEEEEEEEEEE"
         },
         {
           "id": "02",
-          "board": "NL1:13A1/1B13/15/15/15/6C8/6D3E4/7D7/3F4CG5/3H2EGI5A/J7BIFHJ1K/12L1M/L14/K1N10N1/M14",
-          "solution": "JJJJJJJJJJJJJAA/JBHHHHHHHHHHJJA/JBHFFFFFFFFHHJA/JBHFEEEEEEFFHJA/JBHFEGGGGEEFHJA/JBHFEGCCGGEFHJA/JBHFEGDCCGEFHJA/JBHFEGDDCGFFHJA/JBHFEGGGCGFHHJA/JBHHEEEGIIFHJJA/JBBBBBBBBIFHJKK/LLLLLLLLLLLLLKM/LKKKKKKKKKKKKKM/KKNNNNNNNNNNNNM/MMMMMMMMMMMMMMM"
+          "board": "NL1:7A6B/15/2C7D4/10E2F1/1F1DG5H2I1/AJ2K1LG7/B6M2H4/7NO6/8NM5/4K10/4L1E8/15/1J1OC10/1I13/15",
+          "solution": "AAAAAAAAFFFFFFB/AFFFFFFFFCCCCFB/AFCCCCCCCCDDCFB/AFOOOOOOOEEDCFB/AFODGGGGOEHDCIB/AJODKLLGOEHDCIB/BJODKLMMOEHDCIB/BJODKLMNOEEDCIB/BJODKLMNNMEDCIB/BJODKLMMMMEDCIB/BJODLLEEEEEDCIB/BJODDDDDDDDDCIB/BJOOCCCCCCCCCIB/BIIIIIIIIIIIIIB/BBBBBBBBBBBBBBB"
         },
         {
           "id": "03",
-          "board": "NL1:14A/9B4C/6DEC5F/15/13G1/A9H4/8I5J/7KH5G/2L5K2M3/10N3J/7OP6/8I2P1N1/14M/3E8F1O/BD12L",
-          "solution": "AAAAAAAAAAAAAAA/ABBBBBBBBBCCCCC/ABDDDDDECCCFFFF/ABDEEEEEFFFFJJJ/ABDEFFFFFOOOJGJ/ABDEFOOOOOHOJGJ/BBDEFOIIIHHOJGJ/BDDEFOIKHHOOJGG/BDLEFOIKKOOMJJJ/BDLEFOIOOONMMMJ/BDLEFOIOPPNNNMM/BDLEFOIIIPPPNNM/BDLEFOOOOOOOOOM/BDLEFFFFFFFFFOO/BDLLLLLLLLLLLLL"
+          "board": "NL1:15/1A10AB1/1C13/12D2/4E7F2/10E4/3G11/3H3I3J3/3K2IK7/3H11/4G6J3/2LD7M3/3M7L3/11CF2/N6B6N",
+          "solution": "NNNNNNNNNNNNNNN/NAAAAAAAAAAAABN/NCDDDDDDDDDDDBN/NCDGGGGGGGGGDBN/NCDGEEEEEEEGFBN/NCDGHHHHHHEGFBN/NCDGHKKKKHGGFBN/NCDHHKIIKHGJFBN/NCDKKKIKKHGJFBN/NCDHHHHHHHGJFBN/NCDDGGGGGGGJFBN/NCLDMMMMMMMMFBN/NCLMMLLLLLLLFBN/NCLLLLCCCCCCFBN/NCCCCCCBBBBBBBN"
         },
         {
           "id": "04",
-          "board": "NL1:15/13A1/B1C12/2D2E6F2/7G1H5/5IJ3H4/9GJ4/4K8C1/4L4M5/5L1K4N2/10O4/4IP2P3O2/12N2/1D10M2/8A3EFB",
-          "solution": "BBBBBBBBBBBBBBB/BAAAAAAAAAAAAAB/BACCCCCCCCCCCCB/AADEEEMMMMMMFCB/ADDEMMMGGHHMFCB/ADEEMIJJGGHMFCB/ADEMMIIJJGJMFCB/ADEMKKIIJJJMFCB/ADEMLKKIIMMMFFB/ADEMLLKKINNNNFB/ADEMIIIIINOOOFB/ADEMIPPPPNNNOFB/ADEMMMMMMMMNNFB/ADEEEEEEEEMMMFB/AAAAAAAAAEEEEFB"
+          "board": "NL1:10AB2C/11DE2/15/1FGH4I6/1BF3J8/2D12/15/4HKJ8/5I9/5K3G4C/14A/15/10E4/15/15",
+          "solution": "AAAAAAAAAAABBBC/AFFFFFFFFFFDEBC/AFGGGGGGGGFDEBC/AFGHHKKKIGFDEBC/ABFFHKJKIGFDEBC/ABDFHKJKIGFDEBC/ABDFHKJKIGFDEBC/ABDFHKJKIGFDEBC/ABDFIIKKIGFDEBC/ABDFIKKIIGFDEBC/ABDFIIIIFFFDEBA/ABDFFFFFFDDDEBA/ABDDDDDDDDEEEBA/ABBBBBBBBBBBBBA/AAAAAAAAAAAAAAA"
         },
         {
           "id": "05",
-          "board": "NL1:10A1BC1/12D2/2EF1G4G4/8H1I4/2J5K1K4/9L3D1/13E1/10I4/11H3/4F6L3/4M1M8/15/13JC/14B/14A",
-          "solution": "AAAAAAAAAAABBCC/ABBBBBBBBBBBDDC/ABEFFGLLLLGGGDC/ABEEFGLHHLIIGDC/ABJEFGLHKLKIGDC/ABJEFGLHKLKIGDC/ABJEFGLHKKKIGEC/ABJEFGLHHHIIGEC/ABJEFGLLLHHHGEC/ABJEFGGGLLLLGEC/ABJEMMMGGGGGGEC/ABJEEEEEEEEEEEC/ABJJJJJJJJJJJJC/ABBBBBBBBBBBBBB/AAAAAAAAAAAAAAA"
+          "board": "NL1:A12AB/15/14B/2C7CD2E/15/13F1/4G1H8/6I8/3J2H4K3/7I7/15/3J4L1MKM2/6F1GNL4/2O5D4NO/14E",
+          "solution": "AAAAAAAAAAAAAAB/EEEEEEEEEEEEEEB/EOOOOOOOOOOOOEB/EOCCCCCCCCCDOEE/EODDDDDDDDDDOOO/EODFFFFFFFFFFFO/EODFGGHHHLLLLLO/EODFFGIIHLMMMLO/EODJFGHIHLMKMLO/EODJFGHIHLMKMLO/EODJFGHHHLMKMLO/EODJFGGGLLMKMLO/EODDFFFGGNLLLLO/EOODDDDDDNNNNNO/EEEEEEEEEEEEEEE"
         },
         {
           "id": "06",
-          "board": "NL1:A5BC7/11D1E1/10F2G1/5H6G2/5I9/13F1/5I7J1/5H4A2K1/5E9/3J8L2/1B13/1MD4NM6/2N10O1/5K7L1/13OC",
-          "solution": "ABBBBBBCCCCCCCC/ABDDDDDDDDDDEEC/ABDFFFFFFFFEEGC/ABDFHHEEEEEEGGC/ABDFHIEFFFFFFFC/ABDFHIEFJJJJJFC/ABDFHIEFJKKKJJC/ABDFHHEFJKAKKKC/ABDFFEEFJKAOOOC/ABDJFFFFJKAOLOC/ABDJJJJJJKAOLOC/AMDNNNNNMKAOLOC/AMNNMMMMMKAOLOC/AMMMMKKKKKAOLLC/AAAAAAAAAAAOOOC"
-        },
-        {
-          "id": "07",
-          "board": "NL1:ABC12/3DEB9/2D12/6F3FGH2/5GI5E2/J6K3L3/7IK6/4M10/15/4M1HN2N4/4L10/15/15/7AC6/14J",
-          "solution": "ABCCCCCCCCCCCCC/ABDDEBBBBBBBBBC/ABDEEHHHHHHHHBC/ABBEHHFFFFFGHBC/AABEHGIIIIGGEBC/JABEHGGKKIGLEBC/JABEHHGIKIGLEBC/JABEMHGIIIGLEBC/JABEMHGGGGGLEBC/JABEMHHNNNNLEBC/JABELLLLLLLLEBC/JABEEEEEEEEEEBC/JABBBBBBBBBBBBC/JAAAAAAACCCCCCC/JJJJJJJJJJJJJJJ"
-        },
-        {
-          "id": "08",
-          "board": "NL1:A2B10B/C14/D14/7E5C1/15/3F1G4F4/3H3IH6/8JI4A/9J2K1L/3MN7G2/3N1M7E1/13D1/12K2/15/L14",
-          "solution": "AAABBBBBBBBBBBB/CCAAAAAAAAAAAAA/DCCCCCCCCCCCCCA/DKKKKKKEEEEEECA/DKGGGGKKKKKKEEA/DKGFFGFFFFFKKEA/DKGHFFFIHHHHKEA/DKGHHHHIJIIHKEA/DKGMMMHIJJIHKEL/DKGMNMHIIIIHGEL/DKGNNMHHHHHHGEL/DKGGGGGGGGGGGDL/DKKKKKKKKKKKKDL/DDDDDDDDDDDDDDL/LLLLLLLLLLLLLLL"
-        },
-        {
-          "id": "09",
-          "board": "NL1:A14/B9B4/C11D2/6D8/3E11/3F11/10G4/4H10/4I3J2J3/11E3/4I2K7/11K3/2LC3GMN2L2/1M3HF3O4/3N4O2A3",
-          "solution": "AAAAAAAAAAAAAAA/BBBBBBBBBBBMMMA/CMMMMMMMMMMMDMA/CMLLLLDDDDDDDMA/CMLEELLLLLLLLMA/CMLFEEEEEEEELMA/CMLFFFGGGGGELMA/CMLHHFGEEEEELMA/CMLHIFGEJJJJLMA/CMLHIFGEEEEELMA/CMLHIFGKKKKKLMA/CMLHHFGGMMMKLMA/CMLCHFFGMNMMLMA/CMCCHHFNNNOMMMA/CCCNNNNNOOOAAAA"
-        },
-        {
-          "id": "10",
-          "board": "NL1:AB11CD/8EF1G3/1HI2I2J6/8K6/4H10/BL2M1J1K6/C5N8/8OP5/6NO7/5EP2F5/10M4/9AG4/15/2L12/4D10",
-          "solution": "ABBBBBBBBBBBBCD/AHHHHHHEEFFGBCD/AHIIIIHEJJFGBCD/AAAAHHHEKJFGBCD/BBBAHEEEKJFGBCD/BLBAMEJJKJFGBCD/CLBAMENJJJFGBCD/CLBAMENOOPFGBCD/CLBAMENOPPFGBCD/CLBAMEPPPFFGBCD/CLBAMMMMMMMGBCD/CLBAAAAAAAGGBCD/CLBBBBBBBBBBBCD/CLLCCCCCCCCCCCD/CCCCDDDDDDDDDDD"
-        },
-        {
-          "id": "11",
-          "board": "NL1:3A11/BC11B1/2D12/15/2E6EF4/2G12/2H4I7/1J7I5/1F1K11/3L11/5L1K7/3M11/8H6/5GM6D1/3C9JA",
-          "solution": "BBBAAAAAAAAAAAA/BCBBBBBBBBBBBBA/CCDDDDDDDDDDDDA/CJJJJJJJJJJJJDA/CJEEEEEEEEFFJDA/CJGGGGGGGGGFJDA/CJHHHHHIIIGFJDA/CJGGGGHHHIGFJDA/CFGKKGGGHHGFJDA/CFGLKKKGGHGFJDA/CFGLLLKKGHGFJDA/CFGMMMMGGHGFJDA/CFGGGGMGHHGFJDA/CFFFFGMGGGGFJDA/CCCCFFFFFFFFJJA"
-        },
-        {
-          "id": "12",
-          "board": "NL1:12AB1/5C1D2EF3/7G1H1I1A1/12I2/4J1K1L3H1M/9G2E2/4J7D2/11C3/4K8N1/4L7O2/11O3/15/F10PB2/P9N4/M14",
-          "solution": "FFFFFFFFFFFFABB/FCCCCCDDEEEFAAB/FCDDDDDGEHHIIAB/FCDGGGGGEEHHIBB/FCDGJKKLLEEHHBM/FCDGJKLLGGEEEBM/FCDGJKLGGDDDDBM/FCDGKKLGDDCCBBM/FCDGKLLGDCCBBNM/FCDGLLGGDCBBONM/FCDGGGGDDCBOONM/FCDDDDDDCCBBBNM/FCCCCCCCCPPPBNM/PPPPPPPPPPNNNNM/MMMMMMMMMMMMMMM"
-        },
-        {
-          "id": "13",
-          "board": "NL1:A14/B12C1/15/3D1E6F2/9G5/2H2I1E3J3/5K9/4L2F3M3/11N3/4L1J1D6/4K3HG1O3/15/5CI2NO1M1A/7B6P/P14",
-          "solution": "AAAAAAAAAAAAAAA/BCCCCCCCCCCCCCA/BCIIIIIIIIIIIIA/BCIDDEEEFFFFFIA/BCIIDDDEFGGGGIA/BCHIIIDEFJJJGIA/BCHKKKDFFJGGGIA/BCHKLDDFJJGMMIA/BCHKLDJJJGGNMIA/BCHKLDJDDGNNMIA/BCHKKDDDHGNOMIA/BCHHHHHHHNNOMIA/BCCCCCIIINOOMIA/BBBBBBBBIIIIIIP/PPPPPPPPPPPPPPP"
-        },
-        {
-          "id": "14",
-          "board": "NL1:AB13/15/12C2/C9DE1A1/F10G1H1/3IJG9/4I2K1KL4/6L4J3/15/2M12/2N12/3E7M3/7O7/1D1HP1OP7/1F10NB1",
-          "solution": "ABBBBBBBBBBBBBB/AAAAAAAAAAAAAAB/CCCCCCCCCCCCCAB/CDDDDDDDDDDEEAB/FDJJJGGGGGGGEHB/FDJIJGJJJJJJEHB/FDJIIJJKKKLJEHB/FDJJJJLLLLLJEHB/FDMMMMMMMMMMEHB/FDMEEEEEEEEMEHB/FDNEHHHHHHEMEHB/FDNEHPPPPHEMEHB/FDNHHPOOPHEEEHB/FDNHPPOPPHHHHHB/FFNNNNNNNNNNNBB"
-        },
-        {
-          "id": "15",
-          "board": "NL1:A14/2BCD8E1/15/5F9/15/8G6/2B12/15/15/H5GIJ6/5I1J2K4/1A5C4L2/1M5F7/1EK6D1L3/H13M",
-          "solution": "AMMMMMMMMMMMMMM/AMBCDDDDDDDDDEM/AMBCCCCCCCCCDEM/AMBFFFJJJJJCDEM/AMBFJJJIIIJCDEM/AMBFJIIIGIJCDEM/AMBFJIGGGIJCDEM/AMMFJIGIIIJCDEM/AAMFJIGIJJJCDEM/HAMFJIGIJCCCDEM/HAMFJIJJCCKDDEM/HAMFJJJCCKKDLEM/HMMFFFFFKKDDLEM/HEKKKKKKKDDLLEM/HEEEEEEEEEEEEEM"
-        },
-        {
-          "id": "16",
-          "board": "NL1:A14/2B6CD4/15/11E3/6F3G4/4G1H2IJ4/4K6E3/7FL6/7L3MN2/7H2M2D1/9N3O1/3J7K1P1/1C9IO2/B14/P1A12",
-          "solution": "AAAAAAAAAAAAAAA/BBBCCCCCCCDDDDA/BCCCIIIIIIGGGDA/BCIIIJJJJIGEGDA/BCIJJJFFJIGEGDA/BCIJGGHFJIJEGDA/BCIJKGHFJJJEGDA/BCIJKGHFLGGGGDA/BCIJKGHLLGMMNDA/BCIJKGHHGGMNNDA/BCIJKGGGGNNNOOA/BCIJKKKKKKKKOPA/BCIIIIIIIIIIOPA/BPPPPPPPPPPPPPA/PPAAAAAAAAAAAAA"
-        },
-        {
-          "id": "17",
-          "board": "NL1:A2B2BC6D/E14/F10E3/15/15/1GH2I9/3J1K2K6/1G1H1I9/7J7/5L1D2M4/5NM2F5/3OP4N1P3/1L1A11/1O10C2/15",
-          "solution": "AAABBBBCCCCCCCD/EEAAAAAAAAAAACD/FEEEEEEEEEEEACD/FFFFFFFFFFFFACD/JJJJJJJJJJJFACD/JGHHHIIIIIJFACD/JGJJHKKKKIJFACD/JGJHHIIIIIJFACD/JJJDDDDJJJJFACD/DDDDLLDDMMMFACD/DLLLLNMMMFFFACD/DLOOPNNNNNPPACD/DLOAPPPPPPPAACD/DOOAAAAAAAAACCD/DDDDDDDDDDDDDDD"
-        },
-        {
-          "id": "18",
-          "board": "NL1:15/2A10B1/2C12/3B11/5D9/E4F4GF3/H2I2G1J6/7J7/3K11/4KI6L2/8M6/2D5N6/5LO1M6/2C10P1/HAO1N6P1E1",
-          "solution": "EEEEEEEEEEEEEEE/EAABBBBBBBBBBBE/EACBCCCCCCCCCCE/EACBCDDDDDDDDCE/EACCCDFFFFFFDCE/EADDDFFGGGGFDCE/HADIDDGGJDDDDCE/HADIIDDJJDCCCCE/HADKIIDDDDCNNNE/HADKKICCCCCNLNE/HADCCCCMMNNNLNE/HADCOOOMNNLLLNE/HACCOLOMMLLNNNE/HACOOLLLLLNNPPE/HAOONNNNNNNPPEE"
-        },
-        {
-          "id": "19",
-          "board": "NL1:A7BA4C/DE4F2B2D2/2G1H10/2H1I10/2J12/10K4/5L2MKI4/8LN5/15/8M6/8N6/1O10F2/1E2O5J1G2/6C8/15",
-          "solution": "AAAAAAAABAACCCC/DEGGGGFABBACDDD/DEGHHGFAAAACCCD/DEHHIGFFFFFFFCD/DEJIIGGGGGGGFCD/DEJIMMMMMKKGFCD/DEJIMLLLMKIGFCD/DEJIMMMLLNIGFCD/DEJIIIMMMNIGFCD/DEJJJIIIMNIGFCD/DEEEJJJINNIGFCD/DOOEEEJIIIIGFCD/DEOOOEJJJJJGGCD/DEEEEECCCCCCCCD/DDDDDDDDDDDDDDD"
-        },
-        {
-          "id": "20",
           "board": "NL1:6A6BC/1D6E1EF3/4G3H1I2B1/4J2F2K4/12L2/10M4/8KM5/10I4/15/A14/C10H3/8GL1J3/8N6/12DN1/15",
           "solution": "AAAAAAANNNNNNBC/ADNNNNNNEEEFNBC/ADNGGHHHHIIFNBC/ADNGJHFFIIKFNNC/ADNGJHFIIKKFLNC/ADNGJHFIKKMFLNC/ADNGJHFIKMMFLNC/ADNGJHFIIIIFLNC/ADNGJHFFFFFFLNC/ADNGJHHHHHHHLNC/CDNGJJJJJJJHLNC/CDNGGGGGGLJJLNC/CDNNNNNNNLLLLNC/CDDDDDDDDDDDDNC/CCCCCCCCCCCCCCC"
         },
         {
+          "id": "07",
+          "board": "NL1:AB2CD5EB2/5F2G2GFC1/15/6EH7/6IJ1IH4/15/11D3/7J7/15/15/14A/15/15/15/15",
+          "solution": "ABCCCDDEEEEEBBB/ABCFFFDEGGGGFCB/ABCFDDDEEEEEFCB/ABCFDEEHHHHEFCB/ABCFDEIJIIHEFCB/ABCFDEIJIEEEFCB/ABCFDEIJIEDDFCB/ABCFDEIJIEDFFCB/ABCFDEIIIEDFCCB/ABCFDEEEEEDFCBB/ABCFDDDDDDDFCBA/ABCFFFFFFFFFCBA/ABCCCCCCCCCCCBA/ABBBBBBBBBBBBBA/AAAAAAAAAAAAAAA"
+        },
+        {
+          "id": "08",
+          "board": "NL1:15/13A1/3B10C/14D/4EF5EFG1/8HIJ4/8K3LM1/13L1/15/7N7/1A13/6ON1OKI3/1BG1H6J3/3CM10/P12PD",
+          "solution": "CCCCCCCCCCCCCCC/CAAAAAAAAAAAAAC/CABBGGGGGGGGGGC/CABGGFFFFFFFFGD/CABGEFEEEEEEFGD/CABGEEEHHIJMMMD/CABGHHHHKIJMLMD/CABGHKKKKIJMLLD/CABGHKOOOIJMMMD/CABGHKONOIJJJMD/CABGHKONOIIIJMD/CBBGHKONOOKIJMD/CBGGHKKKKKKJJMD/CCCCMMMMMMMMMMD/PPPPPPPPPPPPPPD"
+        },
+        {
+          "id": "09",
+          "board": "NL1:A5BC7/11D1E1/10F2G1/5H6G2/5I9/13F1/5I7J1/5H4A2K1/5E9/3J8L2/1B13/1MD4NM6/2N10O1/5K7L1/13OC",
+          "solution": "ABBBBBBCCCCCCCC/ABDDDDDDDDDDEEC/ABDFFFFFFFFEEGC/ABDFHHEEEEEEGGC/ABDFHIEFFFFFFFC/ABDFHIEFJJJJJFC/ABDFHIEFJKKKJJC/ABDFHHEFJKAKKKC/ABDFFEEFJKAOOOC/ABDJFFFFJKAOLOC/ABDJJJJJJKAOLOC/AMDNNNNNMKAOLOC/AMNNMMMMMKAOLOC/AMMMMKKKKKAOLLC/AAAAAAAAAAAOOOC"
+        },
+        {
+          "id": "10",
+          "board": "NL1:3A11/BC11B1/2D12/15/2E6EF4/2G12/2H4I7/1J7I5/1F1K11/3L11/5L1K7/3M11/8H6/5GM6D1/3C9JA",
+          "solution": "BBBAAAAAAAAAAAA/BCBBBBBBBBBBBBA/CCDDDDDDDDDDDDA/CJJJJJJJJJJJJDA/CJEEEEEEEEFFJDA/CJGGGGGGGGGFJDA/CJHHHHHIIIGFJDA/CJGGGGHHHIGFJDA/CFGKKGGGHHGFJDA/CFGLKKKGGHGFJDA/CFGLLLKKGHGFJDA/CFGMMMMGGHGFJDA/CFGGGGMGHHGFJDA/CFFFFGMGGGGFJDA/CCCCFFFFFFFFJJA"
+        },
+        {
+          "id": "11",
+          "board": "NL1:A14/B9B4/C11D2/6D8/3E11/3F11/10G4/4H10/4I3J2J3/11E3/4I2K7/11K3/2LC3GMN2L2/1M3HF3O4/3N4O2A3",
+          "solution": "AAAAAAAAAAAAAAA/BBBBBBBBBBBMMMA/CMMMMMMMMMMMDMA/CMLLLLDDDDDDDMA/CMLEELLLLLLLLMA/CMLFEEEEEEEELMA/CMLFFFGGGGGELMA/CMLHHFGEEEEELMA/CMLHIFGEJJJJLMA/CMLHIFGEEEEELMA/CMLHIFGKKKKKLMA/CMLHHFGGMMMKLMA/CMLCHFFGMNMMLMA/CMCCHHFNNNOMMMA/CCCNNNNNOOOAAAA"
+        },
+        {
+          "id": "12",
+          "board": "NL1:2AB2BC7/4D10/2E9F2/1G3H9/7IJ2J3/2K2K5I3/5L5H3/7F1M5/15/15/9G5/2L8M1D1/15/1EC11A/15",
+          "solution": "AAABBBBCCCCCCCC/AGGGDDDDDDDDDDC/AGEGFFFFFFFFFDC/AGEGFHHHHHHHHDC/AEEGFFFIJJJJHDC/AEKGKKFIIIIIHDC/AEKGKLFFLLLHHDC/AEKGKLLFLMLLLDC/AEKGKKLLLMMMLDC/AEKGGKKKKKKMLDC/AEKKGGGGGGKMLDC/AELKKKKKKKKMLDC/AELLLLLLLLLLLCC/AECCCCCCCCCCCCA/AAAAAAAAAAAAAAA"
+        },
+        {
+          "id": "13",
+          "board": "NL1:A14/2BC10D/5EF4G2H/7E6G/14H/5F3I4J/2B2I9/8K4L1/7M5NC/4O1OK5L1/7MJ4N1/15/15/1P13/12APD",
+          "solution": "ADDDDDDDDDDDDDD/ADBCJJJJJJHHHHD/ADBCJEFFFJHGGHH/ADBCJEEEFJHHGGG/ADBCJFFFFJJHHHH/ADBCJFIIIIJJJJJ/ADBCJIIJJJCCCCC/ADCCJJJJKJCLLLC/ADCMMMMMKJCLNNC/ADCMOOOKKJCLNLL/ADCMMMMMJJCLNNL/ADCCCCCCCCCLLLL/ADDDDDDDDDDDDDD/APPPPPPPPPPPPPD/AAAAAAAAAAAAAPD"
+        },
+        {
+          "id": "14",
+          "board": "NL1:ABC2D1E7/2F2C7D1/2G2B9/5H5I3/2J6F5/15/8KL5/11H3/15/8M1G4/3K4N2I1A1/3L3N1MJ4/12O2/10O4/14E",
+          "solution": "ABCCCDDEEEEEEEE/ABFFCCDDDDDDDDE/ABGFFBBBBBBBBBE/ABGGFHHHHHHIIBE/ABJGFFFFFFHHIBE/ABJGGGGGGGGHIBE/ABJKKKKKKLGHIBE/ABJKLLLLLLGHIBE/ABJKLJJJJJGIIBE/ABJKLJMMMJGIBBE/ABJKLJMNNJJIBAE/ABJLLJMNMMJBBAE/ABJJJJMMMBBBOAE/ABBBBBBBBBOOOAE/AAAAAAAAAAAAAAE"
+        },
+        {
+          "id": "15",
+          "board": "NL1:14A/15/8B5A/6C1D1E4/4F5G4/8G6/13H1/9I4J/12E2/13D1/5KFLK6/3L4M1MC3/3I11/14B/J13H",
+          "solution": "JJJJJJJJJJJJJJA/JHHHHHHHHHHHHJA/JHDDDDDDBBBBHJA/JHDKKKCDDEEBHJJ/JHDKFKCEEEGBHHJ/JHDKFKCEGGGBBHJ/JHDKFKCEEEEEBHJ/JHDKFKCCCIIEBBJ/JHDKFKKKCCIEEBB/JHDKFFFKKCIIIDB/JHDKKKFLKCCCIDB/JHDLLLLLMMMCIDB/JHDIIIIIIIIIIDB/JHDDDDDDDDDDDDB/JHHHHHHHHHHHHHH"
+        },
+        {
+          "id": "16",
+          "board": "NL1:15/1AB1C10/2D8EF2/7G3H3/I4J5K3/1L4J1M6/1N3G5K3/3B11/4D5O4/15/10PH3/4E3OP1M3/12F2/12AC1/L11NI1",
+          "solution": "IIIIIIIIIIIIIII/IABBCCCCCCCCCCI/IADBBBBBBEEEFCI/IADDGGGGBEHHFCI/IAADGJJBBEHKFCI/LLADGGJBMEHKFCI/LNADDGBBMEHKFCI/LNABDBBMMEHHFCI/LNABDBMMEEOHFCI/LNABBBMEEOOHFCI/LNAMMMMEOOPHFCI/LNAMEEEEOPPMFCI/LNAMMMMMMMMMFCI/LNAAAAAAAAAAACI/LNNNNNNNNNNNNII"
+        },
+        {
+          "id": "17",
+          "board": "NL1:A14/15/3B8C2/2C9D2/5E9/1F4GH1I2GE1/2J6K3L1/2MN3H2OI3/4N2K7/9O4A/4B7F2/13D1/1J3M9/15/L14",
+          "solution": "AAAAAAAAAAAAAAA/DDDDDDDDDDDDDDA/DBBBCCCCCCCCCDA/DBCCCEEEEEEEDDA/DBBBBEGGGGGEEEA/DFFFBBGHIIGGGEA/DJJFFBBHIKKKKLA/DJMNFFBHIOOIKLA/DJMNNFBKIOIIKLA/DJMFFFBKIOIKKLA/DJMFBBBKIIIKFLL/DJMFFFFKKKKKFDL/DJMMMMFFFFFFFDL/DDDDDDDDDDDDDDL/LLLLLLLLLLLLLLL"
+        },
+        {
+          "id": "18",
+          "board": "NL1:A7BA4C/DE4F2B2D2/2G1H10/2H1I10/2J12/10K4/5L2MKI4/8LN5/15/8M6/8N6/1O10F2/1E2O5J1G2/6C8/15",
+          "solution": "AAAAAAAABAACCCC/DEGGGGFABBACDDD/DEGHHGFAAAACCCD/DEHHIGFFFFFFFCD/DEJIIGGGGGGGFCD/DEJIMMMMMKKGFCD/DEJIMLLLMKIGFCD/DEJIMMMLLNIGFCD/DEJIIIMMMNIGFCD/DEJJJIIIMNIGFCD/DEEEJJJINNIGFCD/DOOEEEJIIIIGFCD/DEOOOEJJJJJGGCD/DEEEEECCCCCCCCD/DDDDDDDDDDDDDDD"
+        },
+        {
+          "id": "19",
+          "board": "NL1:A6B1C2D2/E3EF1G7/4F4G5/1H8I4/1J5BK6/3L1M3K5/3N1J2H6/10O4/4L2M7/15/5N4O4/9I4D/14A/1P10PC1/15",
+          "solution": "AAAAAAABBCCCDDD/EEEEEFAGBBBCCCD/AAAAFFAGGGBBBCD/AHHAAAABBBIIBCD/AJHHHHHBKBBIBCD/AJLLMMHHKKBIBCD/AJLNMJJHHBBIBCD/AJLNMMJJJBOIBCD/AJLNLMMMJBOIBCD/AJLNLLLJJBOIBCD/AJLNNNLJBBOIBCD/AJLLLLLJBIIIBCD/AJJJJJJJBBBBBCA/APPPPPPPPPPPPCA/AAAAAAAAAAAAAAA"
+        },
+        {
+          "id": "20",
+          "board": "NL1:A14/B14/2C6D1EF2/1G1HI10/1J3H1I4G2/11F3/2K12/2LM2J3N4/10E4/3K1M5N3/8OD5/2P7O4/3PL10/15/CB12A",
+          "solution": "AAAAAAAAAAAAAAA/BBBBBBBBBBBBBBA/CCCHHHHHHDEEFBA/CGGHIIIIHDEFFBA/CJGGGHHIHDEFGBA/CJJJGGHHHDEFGBA/CKKJJGGGDDEEGBA/CKLMJJJGDNNEGBA/CKLMMMGGDNEEGBA/CKLKKMGDDNNNGBA/CKLLKKGDODDDGBA/CKPLLKGDOOODGBA/CKPPLKGDDDDDGBA/CKKKKKGGGGGGGBA/CBBBBBBBBBBBBBA"
+        },
+        {
           "id": "21",
-          "board": "NL1:4AB9/4BC9/2D5E3E2/8C6/15/6F8/1G3DHI3I1J1/2K6F5/2L7J1M2/3N11/4L4KG4/6N8/10M4/15/AH13",
-          "solution": "AAAAABBBBBBBBBB/AFFFBCCCCCCCCCB/AFDFBBBBEEEEECB/AFDFFFFBCCCCCCB/AFDDDDFBBBBBBBB/AFFFFDFIIIIIHHH/AGGGFDHIHHHIHJH/AKKGFFHHHFHHHJH/AKLGGFFFFFJJMJH/AKLNGGGGGGGJMJH/AKLNLLLLKKGJMJH/AKLNNNNLKJJJMJH/AKLLLLLLKJMMMJH/AKKKKKKKKJJJJJH/AHHHHHHHHHHHHHH"
+          "board": "NL1:15/13A1/15/B3C10/6D1E2E3/1F3G2H6/6G1D6/4I1H8/2IJ1KF4L3/2JM11/10N4/1C2M2O7/1P5K1NAP3/11L3/10O3B",
+          "solution": "BBBBBBBBBBBBBBB/BAAAAAAAAAAAAAB/BAFFFFFFFFFFFFB/BAFCCHHHHHHHHFB/AAFCHHDDEEEEHFB/AFFCHGGDHHHHHFB/ACCCHHGDDFFFFFB/ACIIIHHFFFOOOOB/ACIJJKFFOOOLLOB/ACJMJKKOOPPPLOB/ACJMJJKOPPNPLOB/ACJMMJKOPNNPLOB/APJJJJKKPNAPLOB/APPPPPPPPAALLOB/AAAAAAAAAAOOOOB"
         },
         {
           "id": "22",
-          "board": "NL1:15/1A6B6/C11D2/E1FG1G1H2I4/4HJ2A6/3F11/1D3K3KI4/4LM1N7/5O2NL5/7O7/15/15/9JM4/2E9B2/C14",
-          "solution": "CCCCCCCCCCCCCCC/CAAAAAAABBBBBBC/CJJJJJJAAMMMDBC/EJFGGGJHAMIMDBC/EJFFHJJHAMIMDBC/EJJFHHHHMMIMDBC/EDJKKKMMMKIMDBC/EDJKLMMNNKKMDBC/EDJKLOOONLKMDBC/EDJKLLLOLLKMDBC/EDJKKKLLLKKMDBC/EDJJJKKKKKMMDBC/EDDDJJJJJJMDDBC/EEEDDDDDDDDDBBC/CCCCCCCCCCCCCCC"
+          "board": "NL1:A14/B14/9C2D2/15/4E1FGH1I4/C2F11/4J7K2/1J2G1B3L1M2/2E12/5N9/3H1O1O2KL3/3D1N9/1P7M5/4PA9/6I8",
+          "solution": "AAAAAAAAAAAAAAA/BBBBBBBBBBBIIIA/CCCCCCCCCCBIDIA/CHHHHHHHHBBIDIA/CHEEEFFGHBIIDIA/CHEFFFGGBBDDDIA/HHEJJGGBBDDKKIA/HJEJGGBBDDLKMIA/HJEJDDDDDLLKMIA/HJJJDNNNNLKKMIA/HHHHDOOONLKLMIA/IIIDDNNNNLLLMIA/IPIIIIIIIMMMMIA/IPPPPAAAIIIIIIA/IIIIIIIAAAAAAAA"
         },
         {
           "id": "23",
-          "board": "NL1:A13B/4C1D1E1CF1BG/3ED10/12H2/3IJI9/13K1/15/9L3M1/15/4J4N3O1/15/14G/10KM3/1LFN10O/12A1H",
-          "solution": "ALLLLLLLLLLLLBB/ALCCCDDEECCFLBG/ALCEDDEECCFFLLG/ALCEEEECCFFHHLG/ALCIJICCFFHHLLG/ALCIJICFFHHLLKG/ALCIJICFHHLLKKG/ALCIJICFHLLKKMG/ALCIJICFHHHKMMG/ALCIJICFNNHKMOG/ALCIIICFNHHKMOG/ALCCCCCFNHKKMOG/ALFFFFFFNHKMMOO/ALFNNNNNNHHHHHO/AAAAAAAAAAAAAHH"
+          "board": "NL1:7A7/9B1C3/A5DE7/F3G2HI4C1/10J4/3G6K2BL/9M4D/3H6N1I2/10O4/6M1NO5/4JK9/13L1/15/11EP1P/14F",
+          "solution": "AAAAAAAALLLLLLL/AEEEEEEELBBCCCL/AEDDDDDELLBBBCL/FEDGGHHHILLLBCL/FEDGHHIIIJJLBBL/FEDGHIIJJJKLLBL/FEDHHIJJMMKKLLD/FEDHIIJMMNNKILD/FEDIIJJMNNOKILD/FEDIJJMMNOOKILD/FEDIJKKKKKKKILD/FEDIIIIIIIIIILD/FEDDDDDDDDDDDDD/FEEEEEEEEEEEPPP/FFFFFFFFFFFFFFF"
         },
         {
           "id": "24",
-          "board": "NL1:14A/13BC/15/4D4EF4/3D2F8/15/3E6G4/8H1I4/A7B2H3/J2G11/6K1L6/3I7M1J1/7NLN5/4MKO2O5/11C3",
-          "solution": "AAAAAAAAAAAAAAA/AMMMMMMMMMMMMBC/AMHHHHHHHHHHMBC/AMHDDEEEEEFHMBC/AMHDEEFFFFFHMBC/AMHEEGGGGGGHMBC/AMHEGGIIIIGHMBC/AMHGGIIHHIIHMBC/AMHGIIHHBBBHMBC/JMHGIHHNNNBMMBC/JMHIIHKNLNBMBBC/JMHIHHKNLNBMBJC/JMHHHKKNLNBBBJC/JMMMMKOOOOJJJJC/JJJJJJJJJJJCCCC"
+          "board": "NL1:12AB1/13C1/7DE3C2/10E3F/4G5D4/13HG/15/1B3I8J/8J3K2/6LM1NI1O2/7L7/4N2M4O2/1F9K3/1H13/14A",
+          "solution": "AAAAAAAAAAAAABB/ABBBBBBBBBBBCCB/ABFFFFFDEEEBCBB/ABFHHHFDDDEBBBF/ABFHGHFFFDDFFFF/ABFHGHHHFFFFHHG/ABFHGGGHHHHHHGG/ABFHIIGGGGGGGGJ/AFFHIMMMJJJJKKJ/AFHHIMLMNNIJOKJ/AFHIIMLLNIIJOKJ/AFHINMMMNIJJOKJ/AFHINNNNNIJKKKJ/AHHIIIIIIIJJJJJ/AAAAAAAAAAAAAAA"
         },
         {
           "id": "25",
-          "board": "NL1:A4B9/4CD1E5E1/2CBF3G6/12F2/2HI7J3/2K12/3L10A/5M9/15/12N1N/3L11/5MK6G1/5HI8/1J7D4O/11OP1P",
-          "solution": "ABBBBBGGGGGGGGG/ABCCCDGEEEEEEEG/ABCBFDGGGDDDDDG/ABBBFDDDDDFFFDG/AHHIFFFFFFFJDDG/AHKIIIIIJJJJDGG/AHKLKKKIJDDDDGA/AHKLKMKIJDGGGGA/AHKLKMKIJDGAAAA/AHKLKMKIJDGANNN/AHKLKMKIJDGAAAA/AHKKKMKIJDGGGGA/AHHHHHIIJDAAAAA/AJJJJJJJJDAOOOO/AAAAAAAAAAAOPPP"
-        },
-        {
-          "id": "26",
-          "board": "NL1:A14/B14/15/15/7C4D2/2EF1F2EG5/6G4CH2/5H5I3/5D5B3/1J7J4K/1I5A7/5L5MN2/1OP1PO4M4/15/7NL4K1",
-          "solution": "AAAAAAAAAAAAAAA/BBBBBBBBBBBBBBA/DDDDDDDDDDDDDBA/DHHHHHHHHHHHDBA/DHEEEEECCCCHDBA/DHEFFFEEEGCHHBA/DHHHHHGGGGCCHBA/DDDDDHIIIIIIBBA/IIIIDDIAAAABBAA/IJJIIIIAJJAAAAK/IIJJJJJAJLLLLLK/LLLLLLJJJLMMNLK/LOPPPOLLLLMNNLK/LOOOOOLNNNNNLLK/LLLLLLLNLLLLLKK"
-        },
-        {
-          "id": "27",
           "board": "NL1:14A/5B8C/9D1E1CF/8G6/5HIH6J/5I9/11F2K/5LML4J2/5M8E/15/8K6/6D1GN3N1/15/1O1O10B/14A",
           "solution": "AAAAAAAAAAAAAAA/ABBBBBKKKKKKKCC/ABKKKKKDDDEEKCF/ABKDDDDDGEEKKFF/ABKDHHIHGEKKFFJ/ABKDHIIHGEKFFJJ/ABKDHHHHGEKFJJK/ABKDLLMLGEKKJKK/ABKDLMMLGEEKKKE/ABKDLLLLGGEEEEE/ABKDDDDKKGGGGGG/ABKKKKDKGNNNNNG/ABBBBKKKGGGGGGG/AOOOBBBBBBBBBBB/AAAAAAAAAAAAAAA"
         },
         {
+          "id": "26",
+          "board": "NL1:A1B12/C11D2/15/12A2/15/3E11/3F1G9/2C2H3I5/1J1ID1H1GJE4/1K13/11L3/1M6FL5/3MK10/15/B14",
+          "solution": "AABBBBBBBBBBBBB/CAAAAAAAAAAADDB/CJJJJJJJJJJAADB/CJFFFFFFFFJJADB/CJFEEEEEEFFJJDB/CJFEIIIIEEFFJDB/CJFFIGGIIEEFJDB/CJCIIHGGIIEFJDB/CJCIDHHGGJEFJDB/CKCCDDDJJJFFJDB/CKKCCCDJFFFLJDB/CMKKKCDJFLLLJDB/CMMMKCDJJJJJJDB/CCCCCCDDDDDDDDB/BBBBBBBBBBBBBBB"
+        },
+        {
+          "id": "27",
+          "board": "NL1:15/2A10B1/2C12/3B11/5D9/E4F4GF3/H2I2G1J6/7J7/3K11/4KI6L2/8M6/2D5N6/5LO1M6/2C10P1/HAO1N6P1E1",
+          "solution": "EEEEEEEEEEEEEEE/EAABBBBBBBBBBBE/EACBCCCCCCCCCCE/EACBCDDDDDDDDCE/EACCCDFFFFFFDCE/EADDDFFGGGGFDCE/HADIDDGGJDDDDCE/HADIIDDJJDCCCCE/HADKIIDDDDCNNNE/HADKKICCCCCNLNE/HADCCCCMMNNNLNE/HADCOOOMNNLLLNE/HACCOLOMMLLNNNE/HACOOLLLLLNNPPE/HAOONNNNNNNPPEE"
+        },
+        {
           "id": "28",
-          "board": "NL1:AB3C1DE6/10F4/1GH5I3JF1/9I2K2/G7L3M2/7M2N4/7OL6/H14/15/4D4N4E/1B3P2J5A/15/2P1O1K6C1/15/15",
-          "solution": "ABBBBCDDEEEEEEE/AAAABCDMMMFFFFE/GGHABCDMIMMJJFE/GHHABCDMIIMJKKE/GHAABCDMLMMJMKE/HHABBCDMLMNJMKE/HAABCCDOLMNJMKE/HABBCDDOMMNJMKE/AABCCDOOMNNJMKE/ABBCDDOMMNJJMKE/ABCCPPOMJJJMMKA/ACCPPOOMMMMMKKA/ACPPOOKKKKKKKCA/ACCCCCCCCCCCCCA/AAAAAAAAAAAAAAA"
+          "board": "NL1:4A9A/1B6C3D2/8E6/F3GH9/1F13/I3H2J7/15/1D2J3KG5/15/15/2L1M6N3/9O1I3/2KM3O2N4/2B9EC1/L14",
+          "solution": "IIIIAAAAAAAAAAA/IBBIIIIICCCCDDD/IIBBBBBIEEECCCD/FIIGGHBIIIEEECD/FFIGHHBBBIIIECD/IIIGHJJJBBBIECD/LLLGJJGGGGBIECD/LDLGJGGKKGBIECD/LDLGGGKKBBBIECD/LDLKKKKBBIIIECD/LDLKMBBBIINNECD/LDKKMBIIIONIECD/LDKMMBIOOONIECD/LDBBBBIIIIIIECD/LDDDDDDDDDDDDDD"
         },
         {
           "id": "29",
-          "board": "NL1:15/6A8/2B1A10/4C2D3E3/F9G4/D5G1E6/8H6/IJ1J3KC6/L7K4M1/3L11/1I11B1/4NH9/5N7O1/1F5PM6/11OP2",
-          "solution": "FFFFFFFFFFFFFFF/FDDDAAACCCCCCCF/FDBDACCCGGGGGCF/FDBDCCDDGEEEGCF/FDBDDDDGGEGGGCF/DDBBBBGGEECCCCF/IIIIIBHHHCCFFFF/IJJJIBHKCCFFPPP/LIIIIBHKKFFPPMP/LILLBBHFFFPPMMP/LILBBHHFPPPMMBP/LLLBNHFFPMMMBBP/BBBBNNFPPMBBBOP/BFFFFFFPMMBOOOP/BBBBBBBBBBBOPPP"
+          "board": "NL1:15/1AB12/3AB1C5D2/EF4G1G6/1H13/H3C8I1/6J8/5K9/2D1K3L1JE3/1M3N9/11O3/1N8O4/7P2M4/L3P1F8/I14",
+          "solution": "EEEEEEEEEEEEEEE/EABBBMMMMMMMMME/EAAABMCCCCDDDME/EFFMMMGGGCDMMME/HHFMCCCCCCDMEEE/HFFMCDDDDDDMEII/FFMMDDJJJJJMEEI/FMMDDKFFFFJMMEI/FMDDKKFLLFJEMEI/FMNNNNFLFFEEMEI/FNNFFFFLFEEOMEI/FNFFLLLLFEOOMEI/FFFLLPPPFEMMMEI/LLLLPPFFFEEEEEI/IIIIIIIIIIIIIII"
         },
         {
           "id": "30",
-          "board": "NL1:15/A1B4C2D4/E1F2B2G3C2/15/1H3F8A/3I11/11J2E/3I11/3G6JK3/7L7/2D8M3/2H1NO6K2/6NOP3M2/L14/P14",
-          "solution": "AAAAAAAAAAAAAAA/ABBFFFFCCCDDDDA/EBFFBBFGGCCCCDA/EBBBBFFGDDDDDDA/EHGGGFGGDEEEEEA/EHGIGGGDDEPPPEE/EHGIDDDDEEPJPPE/EHGIDEEEEPPJJPP/EHGGDEPPPPJKJJP/EHDDDEPLLLJKKJP/EHDEEEPPPLJMKJP/EHHENOOOPLJMKJP/EEEENNNOPLJMMJP/LLLLLLLLLLJJJJP/PPPPPPPPPPPPPPP"
+          "board": "NL1:13A1/5BC8/2D1D10/1B3C2EF2G2/3H4I6/8J3A2/6K1L6/9M5/5M3KJ1I2/6L8/9N5/12O2/13N1/9HOF3/E2GP9P",
+          "solution": "EEEEEEEEEEEEEAA/EBBBBBCGGGGGEEA/EBDDDCCGEEEGGEA/EBGGGCGGEFEEGEA/EGGHGGGIIFFEEEA/EGHHIIIIJJFFAAA/EGHIIKKLLJJFFFF/EGHIKKLLMMJNNNF/EGHIKMLMMKJNINF/EGHIKMLMKKNNINF/EGHIKMMMKNNIINF/EGHIKKKKKIIIONF/EGHIIIIIIIOOONF/EGHHHHHHHHOFFFF/EGGGPPPPPPPPPPP"
         },
         {
           "id": "31",
-          "board": "NL1:4A10/2BC3B5DE/3FG4H5/2F3I1H6/7J6D/2G12/8K1L3E/7A7/1J5M2N4/15/8N6/11L1K1/1I5O1P5/1M3O1C6P/15",
-          "solution": "AAAAACCCCCCCEEE/ABBCCCBBIIICEDE/ABFFGBBIIHICEDD/ABFGGBIIHHICEED/ABGGBBJJIIICCED/ABGBBJJIIKKKCEE/ABBBJJIIKKLKCCE/AJJJJIIAALLKKCC/AJIIIIMMALNNKKC/AIIMMMMAALLNNKC/AIMMAAAANNLLNKC/AIMAAPPPPNNLNKC/AIMAPPOOPPNNNCC/AMMAPOOCCCCCCCP/AAAAPPPPPPPPPPP"
+          "board": "NL1:AB13/8C6/2D6E5/5F3C2E2/15/15/4G5H1IB1/3GJ2K7/2KF1J3I1L1M1/2H1N6O3/1D6P6/3N3O3P3/15/11L3/6A6M1",
+          "solution": "ABDDDDDDDDDDDDD/ABDBBBBBCCCCCCD/ABDBHHHBBEEEECD/ABBBHFHHBCCCECD/AHHHHFFHBBBCCCD/AHKKKKFHHHBBBBD/AHKGGKFFFHHIIBD/AHKGJKKKFIIIDDD/AHKFJJFFFILLDMM/AHHFNFFLLLLODDM/ADFFNFLLPPPOODM/ADFNNFLOOOPPODM/ADFFFFLLLOOOODM/ADDDDDDDLLLLDDM/AAAAAAADDDDDDMM"
         },
         {
           "id": "32",
-          "board": "NL1:15/1AB12/3AB1C5D2/EF4G1G6/1H13/H3C8I1/6J8/5K9/2D1K3L1JE3/1M3N9/11O3/1N8O4/7P2M4/L3P1F8/I14",
-          "solution": "EEEEEEEEEEEEEEE/EABBBMMMMMMMMME/EAAABMCCCCDDDME/EFFMMMGGGCDMMME/HHFMCCCCCCDMEEE/HFFMCDDDDDDMEII/FFMMDDJJJJJMEEI/FMMDDKFFFFJMMEI/FMDDKKFLLFJEMEI/FMNNNNFLFFEEMEI/FNNFFFFLFEEOMEI/FNFFLLLLFEOOMEI/FFFLLPPPFEMMMEI/LLLLPPFFFEEEEEI/IIIIIIIIIIIIIII"
+          "board": "NL1:11A3/2B2C6DE1/7F1GH4/2C8I3/4JF9/5I6G2/2H1K10/5K3B2J2/1L8M4/5N7A1/1M1O6P4/4O2L3N3/9P5/7E7/13D1",
+          "solution": "AAAAAAAAAAAADDD/ABBCCCHHHGGGDED/ABCCHHHFHGHGGED/ABCHHFFFHHHIGED/ABHHJFIIIIIIGED/ABHJJIIJJJJJGED/ABHJKKJJNNNJJED/ABBJJKJNNBNNJED/ALBBJJJNBBMNEED/ALLBBNNNBMMNEAD/AMLOBBBBBMPNEAD/AMLOOLLLMMPNEAD/AMLLLLMMMPPEEAD/AMMMMMMEEEEEAAD/AAAAAAAAAAAAADD"
         }
       ]
     }

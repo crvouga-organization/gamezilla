@@ -92,6 +92,7 @@ function presentationFrames() {
   let now = 0;
   let revision = 0;
   const replica = new SimulationReplica({
+    watching: () => false,
     simulation,
     clock: { now: () => now },
     send: () => 'profile',

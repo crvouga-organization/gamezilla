@@ -13,6 +13,7 @@ export type BoxobanSet = {
   readonly title: string;
   readonly description: string;
 
+  readonly minPushes: number;
   readonly difficulties: readonly string[];
 };
 
@@ -30,7 +31,8 @@ export const BOXOBAN_SETS: readonly BoxobanSet[] = [
     key: 'unfiltered',
     title: 'Boxoban unfiltered',
     description:
-      'Four crates in a ten by ten room, generated at random and ordered by pushes.',
+      'Four crates in tightened rooms requiring at least ten pushes, ordered by pushes.',
+    minPushes: 10,
     difficulties: ['Easy', 'Easy', 'Medium'],
   },
   {
@@ -39,7 +41,8 @@ export const BOXOBAN_SETS: readonly BoxobanSet[] = [
     key: 'medium',
     title: 'Boxoban medium',
     description:
-      'Four crates in a ten by ten room, filtered to rooms that took a planner longer to solve.',
+      'Four crates in tightened rooms requiring sixteen or more pushes, filtered from planner benchmarks.',
+    minPushes: 16,
     difficulties: ['Medium', 'Medium', 'Hard'],
   },
   {
@@ -48,7 +51,8 @@ export const BOXOBAN_SETS: readonly BoxobanSet[] = [
     key: 'hard',
     title: 'Boxoban hard',
     description:
-      'Four crates in a ten by ten room, picked because planners often failed them.',
+      'Four crates in tightened rooms requiring nineteen or more pushes, picked from planner failures.',
+    minPushes: 19,
     difficulties: ['Hard', 'Expert', 'Expert'],
   },
 ];

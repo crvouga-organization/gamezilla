@@ -6,7 +6,10 @@ import {
   Collection,
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import {
+  Page,
+  type ScreenRefreshHandler,
+} from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import {
   CurrentValue,
@@ -68,6 +71,7 @@ export type ConnectionScreenViewProps = DiagnosticsSectionProps & {
   readonly cause: ConnectionCause;
   readonly lastSyncedAtMs: number | null;
   readonly onCheckAgain: () => void;
+  readonly onRefresh?: ScreenRefreshHandler | undefined;
 };
 
 function ConnectionSection(props: {
@@ -137,6 +141,7 @@ export function ConnectionScreenView(
     <Page
       purpose="settings"
       route="connection"
+      onRefresh={props.onRefresh}
       trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },

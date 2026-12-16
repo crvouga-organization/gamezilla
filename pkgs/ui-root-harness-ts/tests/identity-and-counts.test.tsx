@@ -13,7 +13,6 @@ import { AutomationArt } from '@pkgs/ui-root-client-ts/illustration';
 import { List, ListItem } from '@pkgs/ui-root-client-ts/list';
 import { MenuRow, MenuRowActionMark } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { StatPill } from '@pkgs/ui-root-client-ts/stat-pill';
 import { screen } from '@solidjs/testing-library';
 import { For } from 'solid-js';
 import { cssOf, mustQuery, renderUi } from './render';
@@ -168,22 +167,6 @@ describe('Fixed tags', () => {
 });
 
 function registerIdentity18Part1(): void {
-  test('a stat pill shows 12.4K and keeps the exact count', () => {
-    renderUi(() => <StatPill value={12_400} label="watching" />);
-    const pill = avatar('StatPill');
-    expect(pill).toHaveTextContent('12.4K');
-    expect(pill).toHaveTextContent('watching');
-    expect(pill).toHaveAttribute('data-value', '12400');
-    expect(pill.className).toMatch(/\bbg-surface-muted\b/);
-  });
-
-  test('an active stat pill is the soft blue', () => {
-    renderUi(() => <StatPill value={3} label="points" active />);
-    const pill = avatar('StatPill');
-    expect(pill).toHaveTextContent('3');
-    expect(pill.className).toMatch(/\bbg-tint-subtle\b/);
-  });
-
   test('a badged icon compacts a number count and hides zero', () => {
     renderUi(() => (
       <>
@@ -256,7 +239,7 @@ describe('Rows and panels', () => {
     expect(label.className).toMatch(/\bline-clamp-1\b/);
   });
 
-  test('long row titles end in an ellipsis and the hairline starts past an avatar', () => {
+  test('long row titles wrap and the hairline starts past an avatar', () => {
     const long =
       'Maximiliana Alexandrovna Konstantinopolskaya-Featherstonehaugh';
     renderUi(() => (
@@ -272,7 +255,8 @@ describe('Rows and panels', () => {
       </>
     ));
     for (const title of screen.getAllByText(long)) {
-      expect(title.className).toMatch(/\b(?:line-clamp-1|truncate)\b/);
+      expect(title.className).toMatch(/\bcontrolLabel\b/);
+      expect(title.className).not.toMatch(/\b(?:line-clamp-1|truncate)\b/);
       const column = title.closest('.panelRule');
       expect(column).not.toBeNull();
       expect(

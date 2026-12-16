@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
+import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
 import { PathGridBoard } from '@pkgs/game-board-ui-client-ts/path-grid-board';
 import PathGridBoardExample from '@pkgs/game-board-ui-client-ts/path-grid-board/path-grid-board.example';
 import {
@@ -137,6 +138,40 @@ function fixture() {
   return { view, root, log, pointer, setDisabled, setConnected };
 }
 
+test('only an accepted touch starts native drawing input', () => {
+  const f = fixture();
+  let strokes = 0;
+  f.root.addEventListener('drawingstart', () => {
+    strokes++;
+  });
+  f.pointer('pointerdown', 40, 40);
+  f.pointer('pointermove', 120, 40);
+  f.pointer('pointerup', 120, 40);
+  f.setDisabled(true);
+  flush();
+  f.pointer('pointerdown', 40, 40);
+  expect(strokes).toBe(1);
+  f.view.unmount();
+});
+
+test('raw samples draw immediately without replaying buffered moves or losing the release', () => {
+  const f = fixture();
+  f.pointer('pointerdown', 40, 40);
+  f.pointer('pointerrawupdate', 120, 40);
+  expect(f.log.at(-1)).toBe('move:1');
+  f.pointer('pointermove', 40, 40);
+  f.pointer('pointerup', 200, 40);
+  f.pointer('pointerdown', 40, 40);
+  f.pointer('pointermove', 120, 40);
+  expect(f.log.filter((entry) => entry.startsWith('move:'))).toEqual([
+    'move:1',
+    'move:2',
+    'move:1',
+  ]);
+  f.pointer('pointercancel', 120, 40);
+  f.view.unmount();
+});
+
 test('one captured pointer expands fast drags; a different pointer and synthetic click do not duplicate them', () => {
   const f = fixture();
   f.pointer('pointerdown', 40, 40);
@@ -154,6 +189,39 @@ test('one captured pointer expands fast drags; a different pointer and synthetic
     'end',
   ]);
   f.view.unmount();
+});
+
+test('touch traces respond just past the border and reuse bounds until scroll or resize', () => {
+  const f = fixture();
+  try {
+    const WindowEvent = eventConstructor(window);
+    let reads = 0;
+    let left = 10;
+    f.root.getBoundingClientRect = () => {
+      reads++;
+      return new DOMRect(left, 20, 240, 160);
+    };
+    f.pointer('pointerdown', 40, 40);
+    f.pointer('pointermove', 81, 40);
+    expect(f.log).toEqual(['capture:1', 'start:0']);
+    f.pointer('pointermove', 84, 40);
+    expect(f.log.at(-1)).toBe('move:1');
+    f.pointer('pointermove', 140, 40);
+    expect(reads).toBe(1);
+
+    left = 90;
+    window.dispatchEvent(new WindowEvent('scroll'));
+    f.pointer('pointermove', 140, 40);
+    expect(f.log.at(-1)).toBe('move:0');
+    expect(reads).toBe(2);
+    left = 10;
+    window.dispatchEvent(new WindowEvent('resize'));
+    f.pointer('pointerup', 200, 40);
+    expect(f.log.slice(-4)).toEqual(['move:1', 'move:2', 'release:1', 'end']);
+    expect(reads).toBe(3);
+  } finally {
+    f.view.unmount();
+  }
 });
 
 test('cancellation, lost capture and disabling discard the trace once without committing it', () => {

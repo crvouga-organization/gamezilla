@@ -339,7 +339,7 @@ function matchmakingChoice(game: GameClient, offers: Offers): GameChoiceItem[] {
   return [
     {
       screen: SHARED_GAME_SCREEN.matchmakingHome,
-      title: () => <Trans>Find opponents</Trans>,
+      title: () => <Trans>Find rated match</Trans>,
       caption: () => (
         <FindOpponentOffer>
           <Show
@@ -381,6 +381,17 @@ function playChoices(game: GameClient, offers: Offers): GameChoiceItem[] {
           },
         ]
       : []),
+    ...(offers('vs-human') &&
+    game.shared.registration?.capabilities['vs-human']?.localPlayers &&
+    game.shared.registration.rules.setup === undefined
+      ? [
+          {
+            screen: 'one-device',
+            title: () => <Trans>Play on one device</Trans>,
+            caption: () => <Trans>Two players on this device</Trans>,
+          },
+        ]
+      : []),
     ...matchmakingChoice(game, offers),
   ];
 }
@@ -393,8 +404,17 @@ function puzzleChoices(game: GameClient): GameChoiceItem[] {
           {
             screen: SHARED_GAME_SCREEN.puzzlePacksHome,
             title: () => <Trans>Solve puzzles</Trans>,
-            caption: () => <Trans>Choose a pack, then a puzzle</Trans>,
+            caption: () => <Trans>Continue or start the next puzzle</Trans>,
           },
+          ...(game.puzzleContent.useRoomPack
+            ? [
+                {
+                  screen: 'room-puzzles',
+                  title: () => <Trans>Solve with friends</Trans>,
+                  caption: () => <Trans>Play together in this space</Trans>,
+                },
+              ]
+            : []),
           {
             screen: SHARED_GAME_SCREEN.puzzleBuildHome,
             title: () => <Trans>Create puzzles</Trans>,
@@ -406,7 +426,7 @@ function puzzleChoices(game: GameClient): GameChoiceItem[] {
       : [
           {
             screen: SHARED_GAME_SCREEN.puzzlesHome,
-            title: () => <Trans>Solve puzzles</Trans>,
+            title: () => <Trans>Solve rated puzzles</Trans>,
             caption: () => (
               <Trans>Solve rated puzzles and climb the ladder</Trans>
             ),

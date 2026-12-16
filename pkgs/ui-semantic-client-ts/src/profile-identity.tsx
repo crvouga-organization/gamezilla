@@ -8,7 +8,6 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { portraitPolicy } from './content-policy';
 import { Activate } from './semantic-action';
-import { Narrative } from './semantic-content';
 import { Section } from './semantic-section';
 
 /** Preview the portrait currently being considered. */
@@ -46,7 +45,7 @@ export function EditPortrait(props: {
   );
 }
 
-/** Identify the participant and indicate which parts of the name matched the query. */
+/** A person's name as a list row title, the typed part of it emphasised. */
 export function MatchedParticipant(props: {
   readonly label: string;
   readonly query: string | undefined;
@@ -55,15 +54,12 @@ export function MatchedParticipant(props: {
     rangesOfMatch(props.label, props.query ?? '')
   );
   return (
-    <Show
-      when={ranges().length > 0}
-      fallback={<Narrative purpose="participant">{props.label}</Narrative>}
-    >
+    <Show when={ranges().length > 0} fallback={props.label}>
       <HighlightedText
         text={props.label}
         ranges={ranges()}
-        variant="body"
-        boldVariant="bodyBold"
+        variant="rowTitle"
+        boldVariant="label"
         numberOfLines={1}
       />
     </Show>

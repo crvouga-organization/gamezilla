@@ -79,9 +79,9 @@ export function SelectTrigger<T extends SelectValue>(
       </Show>
       <p
         class={[
-          'text line-clamp-1 flex-1 min-w-0 shrink',
+          'text controlLabel flex-1 min-w-0 shrink',
           {
-            textFootnote: compact(),
+            textCaption: compact(),
             textBody: !compact(),
             'text-text': hasSelection(),
             'text-text-secondary': !hasSelection(),

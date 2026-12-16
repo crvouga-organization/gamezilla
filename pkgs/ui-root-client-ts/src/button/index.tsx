@@ -139,6 +139,11 @@ function buttonDataSet(
     size: source.size ?? 'md',
     phase: state.phase,
     face: state.face,
+    ...(leadingButtonIcon(source) !== undefined ||
+    source.startIcon !== undefined ||
+    source.endIcon !== undefined
+      ? { 'has-icon': 'true' }
+      : {}),
     ...(source.companionTarget
       ? { 'companion-target': source.companionTarget }
       : {}),
@@ -264,16 +269,14 @@ export function Button(props: ButtonProps): JSX.Element {
       aria-keyshortcuts={props['aria-keyshortcuts'] ?? props.keyHint}
       style={() => buttonFlexStyle(props.flex)}
     >
-      <span class="box flex-auto min-w-0 items-center justify-center overflow-hidden">
-        <ButtonContent
-          labels={buttonLabels(props)}
-          phase={state().phase}
-          size={spec()}
-          icon={leadingButtonIcon(props)}
-          startIcon={props.startIcon}
-          endIcon={props.endIcon}
-        />
-      </span>
+      <ButtonContent
+        labels={buttonLabels(props)}
+        phase={state().phase}
+        size={spec()}
+        icon={leadingButtonIcon(props)}
+        startIcon={props.startIcon}
+        endIcon={props.endIcon}
+      />
       <Show when={state().phase === 'idle' ? props.keyHint : undefined}>
         {(hint) => <ButtonKeyHint label={hint()} />}
       </Show>

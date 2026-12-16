@@ -82,7 +82,10 @@
 .profileRail:empty {
   display: none;
 }
-.profile [data-waits-in-order] > :has([data-component="LoadingState"]) ~ * {
+.profile
+  [data-waits-in-order]
+  > :is(div, section):has([data-component="LoadingState"])
+  ~ :is(div, section, article, aside, nav) {
   display: none;
 }
 @container (max-width: 55.99rem) {
@@ -107,7 +110,7 @@
   .profile[data-split="true"] > .profileAside > .identity {
     box-sizing: border-box;
     padding: var(--ui-space-xl) var(--ui-space-lg);
-    border: 1px solid var(--ui-color-border);
+    border: 1px solid transparent;
     border-radius: var(--ui-radius-card);
     background: var(--ui-color-surface);
     background-image: var(--ui-finish-surface);
@@ -125,7 +128,7 @@
   row-gap: var(--ui-space-lg);
   align-items: center;
   padding: var(--ui-space-lg);
-  border: 1px solid var(--ui-color-border);
+  border: 1px solid transparent;
   border-radius: var(--ui-radius-card);
   background: var(--ui-color-surface);
   background-image: var(--ui-finish-surface);

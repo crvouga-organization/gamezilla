@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { ClientConfigKey } from '@libs/app-config-shared-ts/client-config-keys';
+import { readPersonScope } from '@libs/permissions-shared-ts/access-scope';
 import {
   decideForActor,
   decideGrantsForActor,
@@ -180,4 +181,41 @@ test('scoped request cache deduplicates repeated access reads and clears on vers
   expect(calls.filter((q) => q.includes('billing_subscriptions'))).toHaveLength(
     2
   );
+});
+
+test('readPersonScope caches within a request scope and skips friendship/block scans for self', async () => {
+  const calls: string[] = [];
+  const db: AccessReader = {
+    async query<T extends Record<string, unknown>>(
+      query: Sql<T>
+    ): Promise<Record<string, unknown>[]> {
+      calls.push(query.sql);
+      return [];
+    },
+  };
+  const scoped = attachRequestReadScope({ query: db.query });
+
+  const selfResults = await Promise.all([
+    readPersonScope(scoped, { viewerId: 'alice', targetId: 'alice' }),
+    readPersonScope(scoped, { viewerId: 'alice', targetId: 'alice' }),
+    readPersonScope(scoped, { viewerId: 'alice', targetId: 'alice' }),
+  ]);
+  for (const res of selfResults) {
+    expect(res.relation).toBe('self');
+    expect(res.friendInCommon).toBe(false);
+  }
+  expect(calls).toHaveLength(1);
+  expect(calls[0]).toContain('profile_privacy_settings');
+  expect(calls[0]).not.toContain('friends_blocks');
+  expect(calls[0]).not.toContain('friends_friendships');
+
+  await Promise.all([
+    readPersonScope(scoped, { viewerId: 'alice', targetId: 'bob' }),
+    readPersonScope(scoped, { viewerId: 'alice', targetId: 'bob' }),
+  ]);
+  expect(calls).toHaveLength(2);
+
+  bumpRequestReadVersion(scoped, 'access');
+  await readPersonScope(scoped, { viewerId: 'alice', targetId: 'alice' });
+  expect(calls).toHaveLength(3);
 });

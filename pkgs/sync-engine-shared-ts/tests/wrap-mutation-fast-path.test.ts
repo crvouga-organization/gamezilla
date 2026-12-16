@@ -128,3 +128,49 @@ test('non-domain INSERT INTO ... SELECT outbox delivery writes avoid astify', as
     astifySpy.mockRestore();
   }
 });
+
+test('non-domain INSERT INTO ... WITH CTE outbox delivery writes avoid astify', async () => {
+  const astifySpy = spyOn(Parser.prototype, 'astify');
+  try {
+    const { tx, seen } = recordingTx();
+    const wrapped = wrapMutationDb(tx, testEnv());
+    await wrapped.tx.run(sql`
+      INSERT INTO outbox_deliveries (
+        id, event_id, consumer_id, attempts, available_at, created_at, updated_at
+      )
+      WITH consumers AS (
+        SELECT outbox_subscriptions.id AS consumer
+          FROM outbox_subscriptions WHERE type = ${'space.membership.changed'}
+      )
+      SELECT ${'5:evt-1:'} || s.consumer, ${'evt-1'}, s.consumer, 0,
+             ${'2026-12-09T00:00:00.000Z'}, ${'2026-12-09T00:00:00.000Z'}, ${'2026-12-09T00:00:00.000Z'}
+        FROM consumers s
+       WHERE s.consumer IS NOT NULL
+      ON CONFLICT (event_id, consumer_id) DO NOTHING
+    `);
+    expect(astifySpy).not.toHaveBeenCalled();
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.sql).toContain('INSERT INTO outbox_deliveries');
+  } finally {
+    astifySpy.mockRestore();
+  }
+});
+
+test('read-only WITH CTE queries inside mutations avoid node-sql-parser astify', async () => {
+  const astifySpy = spyOn(Parser.prototype, 'astify');
+  try {
+    const { tx, seen } = recordingTx();
+    const wrapped = wrapMutationDb(tx, testEnv());
+    await wrapped.tx.query(sql<{ readonly hit: number }>`
+      WITH blocked_fact AS (
+        SELECT 1 AS hit FROM friends_blocks WHERE deleted_at IS NULL
+      )
+      SELECT blocked_fact.hit FROM blocked_fact
+    `);
+    expect(astifySpy).not.toHaveBeenCalled();
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.sql).toContain('WITH blocked_fact AS');
+  } finally {
+    astifySpy.mockRestore();
+  }
+});

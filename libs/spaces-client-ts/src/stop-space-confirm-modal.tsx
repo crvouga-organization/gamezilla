@@ -25,7 +25,7 @@ export function StopSpaceConfirmModal(
   };
   return (
     <Change
-      consequence="delete"
+      consequence="end-session"
       visible={props.visible}
       onClose={props.onClose}
       title={

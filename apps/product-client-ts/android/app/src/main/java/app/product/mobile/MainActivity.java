@@ -1,7 +1,29 @@
 package app.product.mobile;
 
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PixelFormat;
+import android.graphics.PorterDuff;
+import android.net.Uri;
+import android.view.SurfaceHolder;
+import android.view.SurfaceView;
+import android.webkit.WebMessage;
+import android.webkit.WebMessagePort;
+import android.webkit.WebView;
+import android.widget.FrameLayout;
+import android.graphics.Rect;
+import android.graphics.RectF;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.HandlerThread;
+import android.os.SystemClock;
+import android.view.accessibility.AccessibilityManager;
+import android.view.Surface;
+import android.view.SurfaceControl;
+import java.util.function.Consumer;
+import android.view.MotionEvent;
 import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.Plugin;
@@ -10,6 +32,479 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 public class MainActivity extends BridgeActivity {
+
+    private volatile boolean drawing;
+    private boolean fingerDown, unbuffered;
+    private final RectF drawingBounds = new RectF();
+    private final int[] webViewPosition = new int[2];
+
+    volatile StrokeSurface strokeSurface;
+    interface StrokeObserver {
+        void observe(SurfaceControl.Transaction t, long offset, long received, long started, long ready);
+    }
+    volatile StrokeObserver onStrokePosted;
+
+    @androidx.annotation.RequiresApi(33)
+    final class StrokeSurface extends SurfaceView implements SurfaceHolder.Callback {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private WebMessagePort channel;
+        private final AccessibilityManager accessibility = getSystemService(AccessibilityManager.class);
+        private final AccessibilityManager.AccessibilityStateChangeListener labels = enabled -> {
+            if (channel != null) channel.postMessage(new WebMessage(enabled ? "live-labels" : "defer-labels"));
+        };
+        private HandlerThread inkThread;
+        private SurfaceControl.Transaction motion;
+        private final int[] segmentPoints = new int[4];
+        private static final int STRIP = 2048;
+        private Layer prefix, horizontal, vertical, originRing, targetRing, visibleStrip;
+        private int ringColor, lastInk, lastBorder;
+        private boolean highlighted, paused;
+        volatile boolean reusedInk, inkWorker;
+        private String lastPrefix, style, origin;
+
+        private final int generation;
+
+        StrokeSurface(int generation) {
+            super(MainActivity.this);
+            this.generation = generation;
+            setZOrderOnTop(true);
+            getHolder().setFormat(PixelFormat.TRANSLUCENT);
+            getHolder().addCallback(this);
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeJoin(Paint.Join.ROUND);
+        }
+
+        @Override public void surfaceCreated(SurfaceHolder holder) {}
+
+        @Override public synchronized void surfaceChanged(SurfaceHolder holder, int format, int w, int h) {
+            surfaceWidth = w;
+            surfaceHeight = h;
+            if (strokeSurface != this || channel != null) return;
+            motion = new SurfaceControl.Transaction();
+            prefix = new Layer("Path", w, h, 0);
+            horizontal = new Layer("Horizontal", STRIP, 128, 1);
+            vertical = new Layer("Vertical", 128, STRIP, 1);
+            originRing = new Layer("Origin", 112, 112, 3);
+            targetRing = new Layer("Target", 112, 112, 3);
+            WebView web = getBridge().getWebView();
+            WebMessagePort[] pair = web.createWebMessageChannel();
+            inkThread = new HandlerThread("NumberlinkInk", android.os.Process.THREAD_PRIORITY_DISPLAY);
+            inkThread.start();
+            channel = pair[0];
+            channel.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
+                @Override public void onMessage(WebMessagePort port, WebMessage message) {
+                    receive(port, message.getData());
+                }
+            }, new Handler(inkThread.getLooper()));
+            web.postWebMessage(new WebMessage("drawing-surface-" + generation,
+                new WebMessagePort[]{pair[1]}), Uri.parse("https://localhost"));
+            accessibility.addAccessibilityStateChangeListener(labels);
+            labels.onAccessibilityStateChanged(accessibility.isEnabled());
+        }
+
+        private final java.util.TreeMap<Long, String> awaiting = new java.util.TreeMap<>();
+        private final java.util.HashSet<Integer> allowed = new java.util.HashSet<>();
+        private float touchX, touchY;
+        private int cols, rows, previous, start, surfaceWidth, surfaceHeight;
+        volatile int confirmed, submitted;
+
+        private String point(int cell) {
+            return (cell % cols * 100 + 50) + "," + (cell / cols * 100 + 50);
+        }
+
+        private void plan(String data, int columns, int height, String cells) {
+            if (columns > STRIP / 100 || height > STRIP / 100) return;
+            cols = columns;
+            rows = height;
+            allowed.clear();
+            for (String value : cells.split(",")) allowed.add(Integer.parseInt(value));
+            previous = start = Integer.parseInt(cells.substring(0, cells.indexOf(',')));
+            origin = point(start);
+            segmentPoints[0] = start % cols * 100 + 50;
+            segmentPoints[1] = start / cols * 100 + 50;
+            style = data.substring(0, data.lastIndexOf(';') + 1);
+        }
+
+        private int touchedCell() {
+            float x = touchX * cols, y = touchY * rows;
+            int col = (int) Math.floor(x), row = (int) Math.floor(y);
+            if (col < 0 || row < 0 || col >= cols || row >= rows
+                    || Math.abs(x - col - .5f) > .28f || Math.abs(y - row - .5f) > .28f) return -1;
+            return row * cols + col;
+        }
+
+        private String segment(int cell) {
+            return style + origin + (cell == start ? "" : " " + point(cell));
+        }
+
+        // Resume only when the validated stroke exactly matches the latest native sample.
+        private void reconcile(String data) {
+            paused = true;
+            if (style == null) return;
+            int cell = touchedCell();
+            if (!allowed.contains(cell) || !data.equals(segment(cell))) return;
+            previous = cell;
+            paused = false;
+        }
+
+        synchronized void move(MotionEvent event) {
+            touchX = (event.getRawX() - webViewPosition[0] - drawingBounds.left) / drawingBounds.width();
+            touchY = (event.getRawY() - webViewPosition[1] - drawingBounds.top) / drawingBounds.height();
+            paused |= style == null || event.getPointerCount() != 1 || event.getHistorySize() != 0 || awaiting.size() >= 8;
+            if (paused) return;
+            int cell = touchedCell();
+            if (cell == previous) return;
+            if (!allowed.contains(cell) || Math.abs(cell % cols - previous % cols)
+                    + Math.abs(cell / cols - previous / cols) != 1) {
+                paused = true;
+                return;
+            }
+            previous = cell;
+            long received = SystemClock.uptimeMillis();
+            long offset = event.getEventTime() - event.getDownTime();
+            segmentPoints[2] = cell % cols * 100 + 50;
+            segmentPoints[3] = cell / cols * 100 + 50;
+            if (cell == start) hide(motion);
+            else position(motion, segmentPoints, surfaceWidth / (100f * cols), surfaceHeight / (100f * rows));
+            submit(motion, offset, received, received);
+            awaiting.put(offset, segment(cell));
+        }
+
+        private synchronized void receive(WebMessagePort port, String data) {
+            if (port != channel || strokeSurface != this) return;
+            if (!drawing) {
+                if (data != null && data.startsWith("prepare;")) prepare(data);
+                return;
+            }
+            if (data == null || data.isEmpty()) { clearStroke(); return; }
+            inkWorker = Thread.currentThread() == inkThread;
+            int separator = data.indexOf(':');
+            if (separator < 0) { render(data, 0); return; }
+            int vertices = data.lastIndexOf(';') + 1;
+            long offset;
+            try {
+                if (separator <= vertices) return;
+                offset = Long.parseLong(data.substring(vertices, separator));
+            } catch (NumberFormatException invalid) { return; }
+            data = data.substring(0, vertices) + data.substring(separator + 1);
+            String direct = awaiting.get(offset);
+            awaiting.headMap(offset, true).clear();
+            if (data.equals(direct)) { confirmed++; return; }
+            awaiting.clear();
+            reconcile(data);
+            render(data, offset);
+        }
+
+        private void fallback() {
+            WebMessagePort port = channel;
+            runOnUiThread(() -> {
+                if (port != null && port == channel) port.postMessage(new WebMessage("fallback"));
+            });
+        }
+
+        @Override public synchronized void surfaceDestroyed(SurfaceHolder holder) {
+            accessibility.removeAccessibilityStateChangeListener(labels);
+            if (channel != null) channel.close();
+            channel = null;
+            style = lastPrefix = null;
+            if (inkThread != null) inkThread.quit();
+            inkThread = null;
+            if (prefix != null) {
+                motion.close();
+                for (Layer layer : new Layer[]{prefix, horizontal, vertical, originRing, targetRing}) layer.close();
+                prefix = visibleStrip = horizontal = vertical = originRing = targetRing = null;
+                highlighted = false;
+                ringColor = 0;
+            }
+            lastInk = lastBorder = 0;
+        }
+
+        private final class Layer {
+            final SurfaceControl control;
+            final Surface surface;
+
+            Layer(String name, int width, int height, int z) {
+                control = new SurfaceControl.Builder().setName("Numberlink " + name)
+                    .setParent(getSurfaceControl()).setBufferSize(width, height)
+                    .setFormat(PixelFormat.RGBA_8888).build();
+                surface = new Surface(control);
+                try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
+                    t.setLayer(control, z).setVisibility(control, false).apply();
+                }
+            }
+
+            void paintLayer(Consumer<Canvas> draw) {
+                Canvas canvas = surface.lockCanvas(null);
+                try {
+                    canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+                    draw.accept(canvas);
+                } finally {
+                    surface.unlockCanvasAndPost(canvas);
+                }
+            }
+
+            void close() {
+                try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
+                    t.reparent(control, null).apply();
+                }
+                surface.release();
+                control.release();
+            }
+        }
+
+        synchronized void clearStroke() {
+            awaiting.clear();
+            style = null;
+            confirmed = submitted = 0;
+            paused = false;
+            reusedInk = inkWorker = false;
+            if ((visibleStrip == null && !highlighted) || prefix == null) return;
+            hide(motion);
+            motion.setVisibility(originRing.control, false).setVisibility(targetRing.control, false);
+            highlighted = false;
+            motion.apply();
+        }
+
+        private void hide(SurfaceControl.Transaction t) {
+            t.setVisibility(prefix.control, false);
+            if (visibleStrip != null) t.setVisibility(visibleStrip.control, false);
+            visibleStrip = null;
+        }
+
+        private void prepare(String data) {
+            if (data.length() > 32 || prefix == null) return;
+            String[] colors = data.split(";");
+            if (colors.length != 3) return;
+            try {
+                int border = Color.BLACK | Integer.parseInt(colors[2]);
+                prepareInk(Color.BLACK | Integer.parseInt(colors[1]), border);
+                prepareRings(border);
+            } catch (IllegalArgumentException | Surface.OutOfResourcesException error) {
+                fallback();
+            }
+        }
+
+        private void prepareRings(int color) {
+            if (ringColor == color) return;
+            Consumer<Canvas> ring = canvas -> {
+                paint.setColor(color);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(6);
+                canvas.drawCircle(56, 56, 49, paint);
+            };
+            originRing.paintLayer(ring);
+            targetRing.paintLayer(ring);
+            ringColor = color;
+        }
+
+        private void highlight(SurfaceControl.Transaction t, int columns, int rows, int color, String pair) {
+            String[] cells = pair.split(",");
+            if (cells.length != 3) return;
+            prepareRings(color);
+            float sx = surfaceWidth / (100f * columns), sy = surfaceHeight / (100f * rows);
+            for (int i = 1; i <= 2; i++) {
+                int cell = Integer.parseInt(cells[i]);
+                SurfaceControl layer = i == 1 ? originRing.control : targetRing.control;
+                t.setScale(layer, sx, sy).setPosition(layer, ((cell % columns) * 100 - 6) * sx,
+                    ((cell / columns) * 100 - 6) * sy).setVisibility(layer, true);
+            }
+            highlighted = true;
+        }
+
+        // Each lane contains a line ending in a tip. Crop the other end as the finger moves.
+        private void paintStrip(Canvas canvas, boolean upright, int ink, int border) {
+            if (upright) {
+                canvas.rotate(90);
+                canvas.scale(1, -1);
+            }
+            for (int lane = 0; lane < 2; lane++) {
+                float x = lane == 0 ? STRIP - 32 : 32;
+                float y = 32 + 64 * lane;
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(ink);
+                canvas.drawRect(lane == 0 ? 0 : x, y - 16, lane == 0 ? x : STRIP, y + 16, paint);
+                canvas.drawCircle(x, y, 26, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(4);
+                paint.setColor(border);
+                canvas.drawCircle(x, y, 26, paint);
+            }
+        }
+
+        private void prepareInk(int ink, int border) {
+            if (lastInk == ink && lastBorder == border) return;
+            horizontal.paintLayer(canvas -> paintStrip(canvas, false, ink, border));
+            vertical.paintLayer(canvas -> paintStrip(canvas, true, ink, border));
+            lastInk = ink;
+            lastBorder = border;
+            lastPrefix = null;
+        }
+
+        private void paintPrefix(Canvas canvas, int[] points, float sx, float sy) {
+            canvas.scale(sx, sy);
+            int x = points[0], y = points[1];
+            canvas.clipOutRect(x - 42, y - 42, x + 42, y + 42);
+            Path path = new Path();
+            path.moveTo(x, y);
+            for (int i = 2; i < points.length - 2; i += 2) path.lineTo(points[i], points[i + 1]);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(32);
+            paint.setColor(lastInk);
+            canvas.drawPath(path, paint);
+        }
+
+        private void position(SurfaceControl.Transaction t, int[] points, float sx, float sy) {
+            int n = points.length;
+            int x = points[n - 2], y = points[n - 1];
+            boolean upright = y != points[n - 3];
+            int delta = upright ? y - points[n - 3] : x - points[n - 4];
+            int length = Math.abs(delta) - (n == 4 ? 42 : 0);
+            if (length < 0 || length > STRIP - 32) throw new IllegalArgumentException("Invalid segment");
+            int tip = delta > 0 ? STRIP - 32 : 32, lane = delta > 0 ? 0 : 64;
+            int start = delta > 0 ? tip - length : 0, end = delta > 0 ? STRIP : tip + length;
+            Rect crop = upright ? new Rect(lane, start, lane + 64, end)
+                                : new Rect(start, lane, end, lane + 64);
+            Layer strip = upright ? vertical : horizontal;
+            if (t != motion || visibleStrip != strip) t.setVisibility(prefix.control, n > 4);
+            if (visibleStrip != strip) {
+                if (visibleStrip != null) t.setVisibility(visibleStrip.control, false);
+                t.setVisibility(strip.control, true);
+                visibleStrip = strip;
+            }
+            t.setCrop(strip.control, crop)
+                .setScale(strip.control, sx, sy)
+                .setPosition(strip.control, (x - (upright ? lane + 32 : tip)) * sx,
+                    (y - (upright ? tip : lane + 32)) * sy);
+        }
+
+        private void submit(SurfaceControl.Transaction t, long offset, long received, long started) {
+            StrokeObserver observer = onStrokePosted;
+            if (observer != null) {
+                submitted++;
+                observer.observe(t, offset, received, started, SystemClock.uptimeMillis());
+            }
+            t.apply();
+        }
+
+        synchronized void render(String data, long offset) {
+            long received = SystemClock.uptimeMillis();
+            if (data.length() > 65536 || prefix == null) return;
+            String[] fields = data.split(";", 5);
+            if (fields.length != 5) return;
+            try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
+                int columns = Integer.parseInt(fields[0]), rows = Integer.parseInt(fields[1]);
+                if (columns < 1 || rows < 1) return;
+                if (fields[4].startsWith("pair,")) {
+                    int border = Color.BLACK | Integer.parseInt(fields[3]);
+                    int ink = Color.BLACK | Integer.parseInt(fields[2]);
+                    reusedInk = lastInk == ink && lastBorder == border && ringColor == border;
+                    prepareInk(ink, border);
+                    String[] pair = fields[4].split("[|]", 2);
+                    highlight(t, columns, rows, border, pair[0]);
+                    awaiting.clear();
+                    style = null;
+                    if (pair.length == 2 && pair[1].contains(",")) plan(data, columns, rows, pair[1]);
+                    t.apply();
+                    return;
+                }
+                String[] coords = fields[4].split("[, ]");
+                if (coords.length < 2 || coords.length % 2 != 0) return;
+                int[] points = new int[coords.length];
+                for (int i = 0; i < coords.length; i++) points[i] = Integer.parseInt(coords[i]);
+                long started = SystemClock.uptimeMillis();
+                if (points.length == 2) hide(t);
+                else {
+                    float sx = surfaceWidth / (100f * columns), sy = surfaceHeight / (100f * rows);
+                    prepareInk(Color.BLACK | Integer.parseInt(fields[2]), Color.BLACK | Integer.parseInt(fields[3]));
+                    if (points.length > 4) {
+                        String key = data.substring(0, data.lastIndexOf(' '));
+                        if (!key.equals(lastPrefix)) {
+                            prefix.paintLayer(canvas -> paintPrefix(canvas, points, sx, sy));
+                            lastPrefix = key;
+                        }
+                    }
+                    position(t, points, sx, sy);
+                }
+                submit(t, offset, received, started);
+            } catch (IllegalArgumentException | Surface.OutOfResourcesException error) {
+                clearStroke();
+                fallback();
+            }
+        }
+    }
+
+    private void mountStroke(int generation) {
+        FrameLayout root = findViewById(android.R.id.content);
+        if (strokeSurface != null) {
+            root.removeView(strokeSurface);
+            strokeSurface = null;
+        }
+        if (android.os.Build.VERSION.SDK_INT < 33 || drawingBounds.isEmpty() || generation < 1) return;
+        int[] origin = new int[2];
+        root.getLocationOnScreen(origin);
+        getBridge().getWebView().getLocationOnScreen(webViewPosition);
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+            Math.round(drawingBounds.width()), Math.round(drawingBounds.height()));
+        params.gravity = android.view.Gravity.TOP | android.view.Gravity.LEFT;
+        params.leftMargin = Math.round(drawingBounds.left) + webViewPosition[0] - origin[0];
+        params.topMargin = Math.round(drawingBounds.top) + webViewPosition[1] - origin[1];
+        strokeSurface = new StrokeSurface(generation);
+        root.addView(strokeSurface, params);
+    }
+
+    boolean requestedUnbufferedInput() { return unbuffered; }
+
+    @CapacitorPlugin(name = "DrawingInput")
+    public static class DrawingInputPlugin extends Plugin {
+        @PluginMethod
+        public void setBounds(PluginCall call) {
+            MainActivity activity = (MainActivity) getActivity();
+            activity.runOnUiThread(() -> {
+                activity.drawingBounds.set(
+                    (float) call.getData().optDouble("left", 0),
+                    (float) call.getData().optDouble("top", 0),
+                    (float) call.getData().optDouble("right", 0),
+                    (float) call.getData().optDouble("bottom", 0));
+                activity.mountStroke(call.getData().optInt("generation", 0));
+                call.resolve();
+            });
+        }
+
+        @PluginMethod
+        public void beginStroke(PluginCall call) {
+            MainActivity activity = (MainActivity) getActivity();
+            activity.runOnUiThread(() -> {
+                activity.drawing = activity.fingerDown;
+                call.resolve();
+            });
+        }
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN || action == MotionEvent.ACTION_CANCEL
+                || action == MotionEvent.ACTION_UP) {
+            fingerDown = action == MotionEvent.ACTION_DOWN;
+            drawing = false;
+            if (android.os.Build.VERSION.SDK_INT >= 33 && strokeSurface != null) strokeSurface.clearStroke();
+            unbuffered = false;
+        }
+        if (action == MotionEvent.ACTION_DOWN && !drawingBounds.isEmpty()) {
+            getBridge().getWebView().getLocationOnScreen(webViewPosition);
+            drawing = drawingBounds.contains(event.getRawX() - webViewPosition[0],
+                event.getRawY() - webViewPosition[1]);
+        }
+        if ((action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE)
+                && drawing && !unbuffered) {
+            getBridge().getWebView().requestUnbufferedDispatch(event);
+            unbuffered = true;
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 33 && drawing && strokeSurface != null
+                && action == MotionEvent.ACTION_MOVE) strokeSurface.move(event);
+        return super.dispatchTouchEvent(event);
+    }
 
     @CapacitorPlugin(name = "SystemChrome")
     public static class SystemChromePlugin extends Plugin {
@@ -37,6 +532,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(DrawingInputPlugin.class);
         registerPlugin(StoreBillingPlugin.class);
         registerPlugin(SystemChromePlugin.class);
         super.onCreate(savedInstanceState);

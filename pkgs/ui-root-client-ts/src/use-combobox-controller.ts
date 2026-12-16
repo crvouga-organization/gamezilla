@@ -212,7 +212,9 @@ export function useComboboxController<T extends ComboboxValue>(
   const { open, setOpen } = createOpenState(props);
   const { query, setQuery, resetInternal } = createQueryState(props);
   const filtered = createMemo(() =>
-    filterComboboxOptions(props.options, query(), props.filterOption)
+    open()
+      ? filterComboboxOptions(props.options, query(), props.filterOption)
+      : []
   );
   const { highlightedIndex, setHighlightedIndex } = createHighlight(
     open,

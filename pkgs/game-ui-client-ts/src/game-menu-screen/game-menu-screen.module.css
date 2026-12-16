@@ -82,7 +82,18 @@
   }
 }
 
+.item:has(.settings) {
+  gap: 0;
+  & > .tile:not(.settings) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
 .item .settings {
+  border-inline-start: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  color: var(--ui-color-text-secondary);
   flex: none;
   justify-content: center;
   width: 3.5rem;

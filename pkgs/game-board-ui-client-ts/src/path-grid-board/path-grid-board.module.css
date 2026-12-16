@@ -27,6 +27,9 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+.board[data-native-stroke] .cell {
+  -webkit-tap-highlight-color: transparent;
+}
 .board[data-tracing="true"] {
   touch-action: pinch-zoom;
 }
@@ -127,6 +130,14 @@
   height: 100%;
   pointer-events: none;
 }
+.board:not([data-native-stroke]) .lines[data-live],
+.lines[data-live]:not([data-layer="cables"]) {
+  contain: paint;
+  will-change: transform;
+}
+.lines[data-buffered] {
+  visibility: hidden;
+}
 .line,
 .thread,
 .ghost {
@@ -137,7 +148,7 @@
 .line {
   stroke: var(--path-color);
 }
-.endpoint[data-tracing="true"] {
+.board:not([data-native-pair]) .endpoint[data-tracing="true"] {
   outline: calc(2 * var(--ui-space-hairline)) solid var(--ui-color-text);
   outline-offset: var(--ui-space-hairline);
 }
@@ -203,7 +214,7 @@
       scale: 1;
     }
   }
-  .endpoint[data-tracing="true"] {
+  .board[data-input="keyboard"] .endpoint[data-tracing="true"] {
     transform: scale(0.92);
   }
 }

@@ -16,10 +16,10 @@ export function Preferences(props: Access) {
     <Show
       when={props.scope === 'device'}
       fallback={
-        <>
+        <Collection scope="sequence">
           <SoundPreferenceRows />
           <HapticsPreferenceRow />
-        </>
+        </Collection>
       }
     >
       <Collection

@@ -1,3 +1,4 @@
+import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
 import type { FloatingMenuPlacement } from '@pkgs/ui-root-client-ts/floating-menu-position';
 import type {
   PopoverSize,
@@ -5,7 +6,6 @@ import type {
 } from '@pkgs/ui-root-client-ts/popover';
 import { Popover } from '@pkgs/ui-root-client-ts/popover';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { Radio, RadioGroup } from '@pkgs/ui-root-client-ts/radio-group';
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import { P, Text } from '@pkgs/ui-root-client-ts/text';
 import type { JSX } from '@solidjs/web';
@@ -39,19 +39,17 @@ function Trigger(props: {
 }
 
 function FilterBody(): JSX.Element {
-  const [sort, setSort] = createSignal<string | undefined>('recent');
+  const [sort, setSort] = createSignal('recent');
   return (
-    <>
-      <P variant="bodyBold">{'Sort games'}</P>
-      <RadioGroup
-        aria-label="Sort games"
-        value={sort()}
-        onValueChange={setSort}
-      >
-        <Radio value="recent" label="Most recent" />
-        <Radio value="longest" label="Longest" />
-      </RadioGroup>
-    </>
+    <ChipGroup
+      label="Sort games"
+      options={[
+        { key: 'recent', label: 'Most recent' },
+        { key: 'longest', label: 'Longest' },
+      ]}
+      selected={sort()}
+      onSelect={setSort}
+    />
   );
 }
 

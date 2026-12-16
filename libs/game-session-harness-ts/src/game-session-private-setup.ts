@@ -1,7 +1,6 @@
 import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { bringToFront } from '@libs/harness-ts/observations';
-import { openGameSessionPlace } from './game-session-places';
 import { readGameSessionProbe } from './game-session-probe';
 import { gameSessionReference, sendGameSessionChoice } from './game-session-ui';
 import type { TurnHarnessGame } from './harness-game';
@@ -10,18 +9,11 @@ import { keepOwnPrivateSetup } from './own-private-setups';
 
 export const GAME_SESSION_SETUP_BOARD = 'game-session-setup';
 
-export const GAME_SESSION_SETUP_ROW = 'game-session-setup-open';
-
 export async function openGameSessionSetupBoard(
   s: ProductHarness,
   actor: string
 ): Promise<boolean> {
-  return openGameSessionPlace(
-    s,
-    actor,
-    GAME_SESSION_SETUP_ROW,
-    GAME_SESSION_SETUP_BOARD
-  );
+  return (await actorUi(s, actor)).get(GAME_SESSION_SETUP_BOARD).isVisible();
 }
 
 export function anotherCompleteSetup(
@@ -108,9 +100,7 @@ export async function gameSessionPrivateSetupShown(
 ): Promise<PrivateSetupShown> {
   const probe = await readGameSessionProbe(s, actor);
   const ui = await actorUi(s, actor);
-  const board =
-    (await ui.get(GAME_SESSION_SETUP_BOARD).isVisible()) ||
-    (await ui.get(GAME_SESSION_SETUP_ROW).isVisible());
+  const board = await ui.get(GAME_SESSION_SETUP_BOARD).isVisible();
   const status = ui.get(`${GAME_SESSION_SETUP_BOARD}-status`);
   return {
     arranged: board ? (probe?.privateSetup?.arranged ?? null) : null,

@@ -64,11 +64,13 @@ function PillWords(
       role={props.live === true ? 'status' : undefined}
       aria-live={props.live === true ? 'polite' : undefined}
       aria-atomic={props.live === true ? 'true' : undefined}
+      data-turn-pill-words=""
       {...dataAttrs({ component: 'GameTurnPillWords', ...props.dataSet })}
     >
       <Show when={words()} keyed>
         {(shown) => (
           <div
+            data-turn-pill-line="title"
             class={[
               'text',
               {
@@ -86,6 +88,7 @@ function PillWords(
       </Show>
       <Show when={props.detail}>
         <div
+          data-turn-pill-line="detail"
           class={['text textCaption', { 'text-on-primary-soft': props.yours }]}
         >
           <SwapText>{props.detail}</SwapText>
@@ -134,6 +137,7 @@ function SpokenPill(props: GameTurnPillProps): JSX.Element {
     'data-tone': props.tone ?? 'neutral',
     'data-emphasis': props.emphasis === 'yours' ? 'yours' : 'neutral',
     'data-spoken-only': 'true',
+    'data-turn-pill': '',
     ...dataAttrs({ component: 'GameTurnPill' }),
   });
   return (
@@ -152,7 +156,9 @@ function SpokenPill(props: GameTurnPillProps): JSX.Element {
         <div class="sr-only">{words()}</div>
         <Show when={props.note}>{props.note}</Show>
         <Show when={props.trailing}>
-          <div class={styles['playerTrailing']}>{props.trailing}</div>
+          <div class={styles['playerTrailing']} data-turn-pill-trailing="">
+            {props.trailing}
+          </div>
         </Show>
       </div>
     </Show>
@@ -183,9 +189,12 @@ function ShownPill(props: GameTurnPillProps): JSX.Element {
       data-tone={tone()}
       data-emphasis={props.emphasis ?? 'neutral'}
       data-look={plain() ? 'plain' : 'pill'}
+      data-spoken-only="false"
+      data-turn-pill=""
       {...dataAttrs({ component: 'GameTurnPill' })}
     >
       <div
+        data-turn-pill-surface=""
         class={[
           `${styles['turnPill']} rounded-full`,
           {
@@ -208,6 +217,7 @@ function ShownPill(props: GameTurnPillProps): JSX.Element {
         </Show>
         <div
           class={`${styles['turnBody']} box shrink min-w-0 gap-1`}
+          data-turn-pill-body=""
           {...dataAttrs({ component: 'GameTurnPillBody' })}
         >
           <PillWords
@@ -219,7 +229,9 @@ function ShownPill(props: GameTurnPillProps): JSX.Element {
         </div>
       </div>
       <Show when={props.trailing}>
-        <div class={styles['playerTrailing']}>{props.trailing}</div>
+        <div class={styles['playerTrailing']} data-turn-pill-trailing="">
+          {props.trailing}
+        </div>
       </Show>
     </div>
   );

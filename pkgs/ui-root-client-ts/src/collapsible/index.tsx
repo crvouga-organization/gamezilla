@@ -56,7 +56,7 @@ export function Collapsible(props: CollapsibleProps): JSX.Element {
         >
           {(render) => <>{render()(isOpen())}</>}
         </Show>
-        <p class="text textBodyBold">{props.title}</p>
+        <p class="text textLabel">{props.title}</p>
       </CollapsibleTrigger>
       <CollapsiblePanel class="box disclosurePanel ml-6 mb-2">
         {props.children}

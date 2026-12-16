@@ -37,7 +37,7 @@ function GeneralSettings(props: {
   return (
     <Section purpose="control">
       <Section purpose="details">
-        <Heading purpose="item">
+        <Heading purpose="section">
           <Trans>Space name</Trans>
         </Heading>
         <Narrative
@@ -51,6 +51,7 @@ function GeneralSettings(props: {
         {(rename) => (
           <Action
             purpose="alternative"
+            task="edit"
             label={<Trans>Edit name</Trans>}
             run={rename}
             dataSet={{ testid: Handles.spaceRename }}
@@ -121,7 +122,7 @@ export function SpaceManagementView(
     >
       <Show when={!props.presenceOnly} fallback={props.people}>
         <Topics
-          purpose="destinations"
+          purpose="sections"
           label={settings() ? t`Space settings` : t`People and sharing`}
           testId={Handles.spaceManagementTabs}
           topics={tabs()}

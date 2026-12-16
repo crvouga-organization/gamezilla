@@ -32,7 +32,11 @@ function registerFriendsInboxActions(): void {
       actionId: ctx.actionId,
       requestId,
     });
-    return { notifyUserIds: result.userIds };
+    return {
+      notifyUserIds: result.userIds,
+      tables: result.tables,
+      ...(result.rows === undefined ? {} : { rows: result.rows }),
+    };
   });
 }
 

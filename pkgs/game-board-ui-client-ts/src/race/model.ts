@@ -23,6 +23,7 @@ export type Race = {
   readonly scores: readonly number[];
   readonly trails: string;
   readonly crashes: readonly Point[];
+  readonly glide?: number | null | undefined;
   readonly riders: readonly (Point & {
     readonly heading: TrailHeading;
     readonly turns: readonly TrailHeading[];
@@ -115,7 +116,25 @@ export function trailRiders(
           ? 1
           : null,
     label: names[rider.seat].name,
+    drawn: drawnAt(rider, state.glide),
   }));
+}
+
+const BEHIND: Readonly<Record<TrailHeading, readonly [number, number]>> = {
+  up: [0, 1],
+  right: [-1, 0],
+  down: [0, -1],
+  left: [1, 0],
+};
+
+function drawnAt(
+  rider: Race['riders'][number],
+  glide: number | null | undefined
+): TrailRider['drawn'] {
+  if (!rider.alive || glide === null || glide === undefined || glide >= 1)
+    return undefined;
+  const [dx, dy] = BEHIND[rider.heading];
+  return { x: rider.x + dx * (1 - glide), y: rider.y + dy * (1 - glide) };
 }
 
 export function trailCrashes(state: Race): readonly TrailCrash[] {

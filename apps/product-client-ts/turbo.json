@@ -28,6 +28,7 @@
         "@pkgs/polyfill-shared-ts#src",
         "@pkgs/ui-recovery-client-ts#src",
         "@pkgs/ui-shell-client-ts#src",
+        "@pkgs/vite-exports-server-ts#src",
         "@pkgs/vite-workspace-resolver-server-ts#src"
       ]
     },

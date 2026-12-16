@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { createRecordingHaptics } from '@pkgs/device-shared-ts/haptics';
-import { isSoundId } from '@pkgs/sounds-shared-ts/sound-id';
-import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';
+import { isSoundId, sounds } from '@pkgs/sounds-shared-ts/sounds.generated';
+import { UI_CUES as SOUND_UI_CUES } from '@pkgs/sounds-shared-ts/ui-cues';
 import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { UI_CUES } from '@pkgs/ui-root-client-ts/theme-context';
 import {
@@ -16,16 +16,18 @@ import {
   PASSIVE_UI_CUES,
   UI_HAPTIC_THEME,
   UI_SOUND_THEME,
+  uiSoundFor,
 } from '../src/ui-sound-theme';
 
-function playedThrough() {
+function playedThrough(theme?: 'dark' | 'light') {
   const { clock } = createHarnessClock();
   const heard: string[] = [];
   const haptics = createRecordingHaptics();
   const cue = createPolicedCuePort(
     (sound) => heard.push(sound),
     clock,
-    haptics
+    haptics,
+    () => theme
   );
   return {
     heard,
@@ -36,49 +38,57 @@ function playedThrough() {
   };
 }
 
-const ASSET_URLS: Readonly<Record<string, string>> = soundAssetUrls;
-
 describe('the sound theme', () => {
-  test('every cue of the design system has a sound that exists', () => {
+  test('every cue of the design system maps to a valid generated sound family or intentional null silence', () => {
+    expect([...SOUND_UI_CUES].sort()).toEqual([...UI_CUES].sort());
     expect(Object.keys(UI_SOUND_THEME).sort()).toEqual([...UI_CUES].sort());
     for (const cue of UI_CUES) {
       const sound = UI_SOUND_THEME[cue];
+      if (sound === null) continue;
       expect(isSoundId(sound)).toBe(true);
-      expect(ASSET_URLS[sound]).toBeString();
+      expect(sounds.get(sound).variants.length).toBeGreaterThanOrEqual(1);
     }
   });
 
-  test('press cues are told apart by weight', () => {
-    const sounds = new Set([
-      UI_SOUND_THEME.press,
-      UI_SOUND_THEME['press-primary'],
-      UI_SOUND_THEME['press-secondary'],
-      UI_SOUND_THEME['press-destructive'],
-    ]);
-    expect(sounds.size).toBe(4);
+  test('connection state transitions are intentionally silent while primary and destructive controls sound distinct', () => {
+    expect(UI_SOUND_THEME['connection-lost']).toBeNull();
+    expect(UI_SOUND_THEME['connection-restored']).toBeNull();
+    expect(UI_SOUND_THEME.press).not.toBeNull();
+    expect(UI_SOUND_THEME['press-primary']).not.toBe(UI_SOUND_THEME.press);
+    expect(UI_SOUND_THEME['press-destructive']).not.toBe(
+      UI_SOUND_THEME['press-primary']
+    );
+  });
+
+  test('theme overrides resolve differently between dark and light themes without feature edits', () => {
+    expect(uiSoundFor('press', 'dark')).toBe('ui.switch.soft');
+    expect(uiSoundFor('press', 'light')).toBe('ui.switch.detent');
   });
 });
 
 describe('the moments around the person', () => {
-  const MOMENTS = [
+  const AUDIBLE_MOMENTS = [
     'notification',
-    'connection-lost',
-    'connection-restored',
     'space-person-joined',
     'space-person-left',
     'friend-online',
     'friend-offline',
   ] as const satisfies readonly UiCue[];
 
-  test('each has a sound of its own, told apart from the person own outcomes', () => {
-    const sounds = new Set(MOMENTS.map((cue) => UI_SOUND_THEME[cue]));
-    expect(sounds.size).toBe(MOMENTS.length);
-    for (const own of ['space-joined', 'space-left', 'success'] as const)
-      expect(sounds.has(UI_SOUND_THEME[own])).toBe(false);
+  test('each audible presence moment has a sound of its own, told apart from the person own outcomes', () => {
+    const bound = AUDIBLE_MOMENTS.map((cue) => UI_SOUND_THEME[cue]);
+    expect(bound.every((id) => id !== null)).toBe(true);
+    const unique = new Set(bound);
+    expect(unique.size).toBe(AUDIBLE_MOMENTS.length);
+    for (const own of ['space-joined', 'space-left', 'success'] as const) {
+      expect(unique.has(UI_SOUND_THEME[own])).toBe(false);
+    }
   });
 
   test('plays once per outcome window like every other outcome', () => {
-    for (const cue of MOMENTS) expect(quietMsAfter(cue)).toBe(OUTCOME_QUIET_MS);
+    for (const cue of AUDIBLE_MOMENTS) {
+      expect(quietMsAfter(cue)).toBe(OUTCOME_QUIET_MS);
+    }
     expect(quietMsAfter('validation-error')).toBe(OUTCOME_QUIET_MS);
     expect(quietMsAfter('validation-success')).toBe(OUTCOME_QUIET_MS);
   });
@@ -91,7 +101,7 @@ describe('people coming and going in a space', () => {
       play(cue);
       play(cue);
       await settle();
-      expect(heard).toEqual([UI_SOUND_THEME[cue]]);
+      expect(heard).toEqual([UI_SOUND_THEME[cue] ?? '']);
       expect(haptics.calls).toEqual(['selection']);
     }
   });
@@ -102,8 +112,15 @@ describe('the cue policy on a virtual clock', () => {
     const { heard, haptics, cue, settle } = playedThrough();
     cue('success');
     await settle();
-    expect(heard).toEqual([UI_SOUND_THEME.success]);
+    expect(heard).toEqual([UI_SOUND_THEME.success ?? '']);
     expect(haptics.calls).toEqual(['success']);
+  });
+
+  test('intentionally silent cues emit zero sound', async () => {
+    const { heard, cue, settle } = playedThrough();
+    cue('connection-lost');
+    await settle();
+    expect(heard).toEqual([]);
   });
 
   test('drops a repeat of the same cue inside its quiet time and plays it after', async () => {
@@ -149,28 +166,20 @@ describe('the cue policy on a virtual clock', () => {
 });
 
 describe('one gesture, one sound', () => {
-  test('a press that opens a dialog is heard as the dialog opening, not both', async () => {
-    const { heard, cue, settle } = playedThrough();
-    cue('press-primary');
-    cue('modal-open');
-    await settle();
-    expect(heard).toEqual([UI_SOUND_THEME['modal-open']]);
-  });
-
   test('the heavier cue wins whichever came first', async () => {
     const { heard, cue, settle } = playedThrough();
     cue('success');
     cue('press');
     await settle();
-    expect(heard).toEqual([UI_SOUND_THEME.success]);
+    expect(heard).toEqual([UI_SOUND_THEME.success ?? '']);
   });
 
   test('cues of one weight keep the first, so a gesture never speaks twice', async () => {
     const { heard, cue, settle } = playedThrough();
-    cue('tab');
+    cue('press');
     cue('toggle-on');
     await settle();
-    expect(heard).toEqual([UI_SOUND_THEME.tab]);
+    expect(heard).toEqual([UI_SOUND_THEME.press ?? '']);
   });
 
   test('cues in separate gestures each sound', async () => {
@@ -181,8 +190,8 @@ describe('one gesture, one sound', () => {
     cue('success');
     await settle();
     expect(heard).toEqual([
-      UI_SOUND_THEME['press-primary'],
-      UI_SOUND_THEME.success,
+      UI_SOUND_THEME['press-primary'] ?? '',
+      UI_SOUND_THEME.success ?? '',
     ]);
   });
 

@@ -36,6 +36,7 @@ export function PuzzleLinkScreenView(
     <Page
       purpose="document"
       route="puzzle-link"
+      onRefresh={() => props.onRetry()}
       trail={[{ name: <Trans>Puzzle</Trans> }]}
       dataSet={{ testid: Handles.chessPuzzleLinkScreen }}
     >

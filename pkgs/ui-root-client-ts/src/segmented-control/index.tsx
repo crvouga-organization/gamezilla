@@ -55,7 +55,7 @@ function SegmentButton<K extends string>(props: {
   return (
     <SegmentedControlItem
       class={[
-        'clickable segment hitTarget rounded-sm flex-1 items-center justify-center min-h-9 px-3 bg-transparent relative z-1',
+        'clickable segment hitTarget rounded-sm flex-1 items-center justify-center min-h-9 px-1 bg-transparent relative z-1',
         {
           clickableTint: !props.isActive,
         },
@@ -71,7 +71,7 @@ function SegmentButton<K extends string>(props: {
     >
       <span
         class={[
-          'text textBodyBold whitespace-nowrap',
+          'text textLabel controlLabel text-center',
           {
             'text-text': props.isActive,
             'text-text-secondary': !props.isActive,
@@ -93,7 +93,7 @@ function SegmentButton<K extends string>(props: {
  * secondary ink. The indicator is sized as a fraction of the track
  * (`width: calc(100% / n)`, translated by index), so it needs no
  * measurement, and springs across in 200ms (`skin.css` `.segmentIndicator`;
- * reduced motion snaps it). Each segment is 36px tall with a 44px hit area that
+ * reduced motion snaps it). Each segment is at least 36px tall with a 44px hit area that
  * reaches the track edge. Unselected segments take the hover / press tint;
  * every segment shows the focus ring; `disabled` fades the whole control.
  *

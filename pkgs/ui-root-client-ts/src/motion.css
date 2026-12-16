@@ -259,3 +259,115 @@
     opacity: 1;
   }
 }
+
+.pullRefreshHost {
+  position: relative;
+}
+
+.pullRefreshTrack {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.pullRefreshIndicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ui-control-size-sm);
+  height: var(--ui-control-size-sm);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-surface);
+  background-image: var(--ui-finish-surface);
+  box-shadow: var(--ui-elev-card);
+  color: var(--ui-color-text-secondary);
+  will-change: transform, opacity;
+}
+
+.pullRefreshIndicator[data-armed="true"],
+.pullRefreshIndicator[data-refreshing="true"] {
+  color: var(--ui-color-tint);
+}
+
+.pullRefreshIndicator[data-refreshing="true"] {
+  transition: transform var(--ui-duration-fast) var(--ui-easing-standard);
+}
+
+.pullRefreshIndicator[data-settling="true"] {
+  transition:
+    transform var(--ui-duration-fast) var(--ui-easing-standard),
+    opacity var(--ui-duration-fast) var(--ui-easing-standard);
+}
+
+.pullRefreshDial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ui-icon-size-lg);
+  height: var(--ui-icon-size-lg);
+  border-radius: var(--ui-radius-full);
+  background-image: var(--ui-finish-slot);
+  box-shadow: var(--ui-elev-inset);
+}
+
+.pullRefreshPetals {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pullRefreshSpinning {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: ui-pull-refresh-spin 800ms steps(8, end) infinite;
+}
+
+@keyframes ui-pull-refresh-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pullRefreshContent[data-pulling] {
+  transition: none;
+  will-change: transform;
+}
+
+.pullRefreshContent[data-pull-settling],
+.pullRefreshContent[data-pull-refreshing] {
+  transition: transform var(--ui-duration-fast) var(--ui-easing-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pullRefreshIndicator[data-refreshing="true"],
+  .pullRefreshIndicator[data-settling="true"],
+  .pullRefreshContent[data-pull-settling],
+  .pullRefreshContent[data-pull-refreshing] {
+    transition: none;
+  }
+
+  .pullRefreshSpinning {
+    animation: none;
+  }
+}
+
+[data-reduced-motion="true"] .pullRefreshIndicator[data-refreshing="true"],
+[data-reduced-motion="true"] .pullRefreshIndicator[data-settling="true"],
+[data-reduced-motion="true"] .pullRefreshContent[data-pull-settling],
+[data-reduced-motion="true"] .pullRefreshContent[data-pull-refreshing] {
+  transition: none;
+}
+
+[data-reduced-motion="true"] .pullRefreshSpinning {
+  animation: none;
+}

@@ -129,7 +129,6 @@ function Screen(props: {
       commands={props.screen.commands}
       result={props.screen.result}
       confirming={props.screen.confirming}
-      leaving={props.screen.leaving}
       manyPlayers={props.screen.manyPlayers}
       onConfirm={props.screen.onConfirm}
       onCloseConfirm={props.screen.onCloseConfirm}

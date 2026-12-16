@@ -421,7 +421,7 @@ export function SpeakingAvatar(props: SpeakingAvatarProps): JSX.Element {
   const { speech, caption, expression } = useAvatarSpeech(props);
   return (
     <div
-      class="box flex-row items-center px-1 py-2 gap-1 min-w-0"
+      class="box flex-row items-center px-1 py-2 gap-2 min-w-0"
       {...rest}
       data-muted={String(muted())}
       data-speaking={String(speech.isSpeaking())}

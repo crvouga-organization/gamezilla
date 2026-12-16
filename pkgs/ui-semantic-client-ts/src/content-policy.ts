@@ -19,7 +19,7 @@ type ContentTreatment = Pick<
 const copy = {
   body: { variant: 'body' },
   explanation: { variant: 'body', tone: 'secondary' },
-  instruction: { variant: 'bodyBold' },
+  instruction: { variant: 'label' },
   label: { variant: 'label' },
   recordName: { variant: 'inherit', lines: 1 },
   citation: { variant: 'inherit' },
@@ -50,7 +50,7 @@ const copy = {
   outcome: { variant: 'label', lines: 1 },
   notification: { variant: 'body', lines: 3 },
   reminder: { variant: 'label', lines: 2 },
-  conclusion: { variant: 'bodyBold', align: 'center' },
+  conclusion: { variant: 'label', align: 'center' },
   overview: { variant: 'body', tone: 'secondary', align: 'center' },
   spaceIdentity: {
     variant: 'body',
@@ -62,13 +62,13 @@ const copy = {
   guidance: { variant: 'caption', align: 'center' },
   setup: { variant: 'caption', align: 'center', holds: 3 },
   turn: { variant: 'caption', align: 'center', lines: 2 },
-  attempt: { variant: 'bodyBold', lines: 3 },
-  detail: { variant: 'footnote' },
-  measurement: { variant: 'footnote', numeral: true },
+  attempt: { variant: 'label', lines: 3 },
+  detail: { variant: 'caption' },
+  measurement: { variant: 'caption', numeral: true },
   value: { variant: 'label', numeral: true },
   reference: { variant: 'inherit', numeral: true },
   statistic: { variant: 'stat', numeral: true },
-  price: { variant: 'bodyBold', numeral: true },
+  price: { variant: 'label', numeral: true },
   clock: { variant: 'body', numeral: true },
   range: { variant: 'caption', numeral: true },
   sequence: {
@@ -77,8 +77,8 @@ const copy = {
     numeral: true,
     wrap: 'nowrap',
   },
-  result: { variant: 'bodyBold', numeral: true, lines: 1 },
-  distance: { variant: 'footnote', align: 'center' },
+  result: { variant: 'label', numeral: true, lines: 1 },
+  distance: { variant: 'caption', align: 'center' },
 } as const satisfies Record<string, ContentTreatment>;
 
 export type ContentPurpose = keyof typeof copy;
@@ -131,20 +131,16 @@ type Outline = Pick<
 > & { level: 1 | 2 | 3 };
 const outline = {
   page: { level: 1 },
-  recovery: { level: 1, align: 'center' },
+  recovery: { level: 1, size: 'heading', align: 'center' },
   topic: { level: 2 },
   device: { level: 2, lines: 2 },
-  section: { level: 2, size: 'subtitle' },
-  stage: { level: 2, size: 'label' },
-  group: { level: 2, size: 'label', tone: 'secondary' },
-  subgroup: { level: 3, size: 'label', tone: 'secondary' },
-  item: { level: 3, size: 'label' },
+  section: { level: 2, size: 'sectionLabel' },
+  subgroup: { level: 3, size: 'sectionLabel', tone: 'secondary' },
   destination: { level: 2, size: 'title', align: 'center' },
   rating: { level: 2, size: 'title', numeral: true },
   standing: { level: 3, size: 'label', numeral: true },
   score: { level: 3, size: 'displayXl', numeral: true },
-  selection: { level: 2, size: 'navigationTitle' },
-  listing: { level: 2, size: 'subtitle', lines: 1 },
+  selection: { level: 2, size: 'label' },
 } as const satisfies Record<string, Outline>;
 
 export type HeadingPurpose = keyof typeof outline;
@@ -155,7 +151,7 @@ export function headingPolicy(
   if (purpose === 'identity')
     return {
       level: 2,
-      size: nameLength > 16 ? 'subtitle' : 'title',
+      size: nameLength > 16 ? 'heading' : 'title',
       align: 'start',
     };
   return outline[purpose];
@@ -165,7 +161,7 @@ const portraits = {
   account: 'sm',
   owner: 'md',
   directory: 'md',
-  candidate: 'sm',
+  candidate: 'md',
   player: 'md',
   seat: 'sm',
   result: 'lg',
@@ -175,8 +171,8 @@ const portraits = {
   opponent: 'lg',
   editor: '2xl',
   variantChoice: 'sm',
-  requester: 'sm',
-  observer: 'sm',
+  requester: 'md',
+  observer: 'md',
   roster: 'sm',
   automation: 'lg',
   notification: 'md',
@@ -279,12 +275,7 @@ export function alertPolicy(
   } as const;
 }
 
-export type ContentScope =
-  | 'directory'
-  | 'page'
-  | 'section'
-  | 'item'
-  | 'document';
+export type ContentScope = 'page' | 'section' | 'item' | 'document';
 export function statePolicy(scope: ContentScope) {
   return {
     variant: scope === 'section' || scope === 'item' ? 'compact' : 'fill',
