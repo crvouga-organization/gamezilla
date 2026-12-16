@@ -256,14 +256,16 @@ function useMenuLaunch(navigation: VisitedGameScreen, game: string) {
     if (!choice) return undefined;
     const target = launchDestination(choice);
     if (target.screen !== screen) return undefined;
-    untrack(() => visit.quickPlay(game, screen));
+    untrack(() => visit.launch(game, screen,'quickPlay'));
     return target.action;
   };
   const takePuzzleStart = () =>
     takeStart(SHARED_GAME_SCREEN.puzzlesHome) === 'play';
   const onChoose = (screen: string, settings?: boolean) => {
     requested = settings || !canShow() ? undefined : screen;
-    navigation.show(launchDestination(screen).screen);
+    const target = launchDestination(screen);
+    if (requested === undefined) visit.launch(game,target.screen,'configure');
+    navigation.show(target.screen);
   };
   return { onChoose, takeStart, takePuzzleStart };
 }

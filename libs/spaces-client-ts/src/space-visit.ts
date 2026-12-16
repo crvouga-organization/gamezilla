@@ -1,4 +1,5 @@
-import { createSignal } from 'solid-js';
+import {launchPlay,type Launch,type PlayEntry} from './play-navigation';
+import { createSignal, untrack } from 'solid-js';
 
 type Standing = 'live' | 'over';
 
@@ -8,20 +9,18 @@ export class SpaceVisit {
   readonly standings = new Map<string, Standing>();
   readonly spent = new Map<string, number>();
   private link: { game: string; screen: string } | null = null;
-  private shortcut: { game: string; screen: string } | null = null;
+  private readonly route = createSignal<{game:string; screen:string; entry:PlayEntry} | null>(null);
 
-  quickPlay(game: string, screen: string): void {
-    this.shortcut = { game, screen };
+  launch(game:string,screen:string, event:Launch):void {
+    this.route[1]({game,screen,entry:launchPlay(event)});
   }
 
-  fromMenu(): boolean {
-    return (
-      this.shortcut?.game === this.game && this.shortcut.screen === this.screen
-    );
+  entry():PlayEntry {
+    return this.route[0]()?.entry ?? launchPlay('configure');
   }
 
-  showSetup(): void {
-    this.shortcut = null;
+  showSetup():void {
+    this.route[1](null);
   }
   private readonly changes = createSignal(0);
 
@@ -39,7 +38,9 @@ export class SpaceVisit {
     const entering = this.screen === '';
     this.game = game;
     this.screen = screen;
-    if (!this.fromMenu()) this.showSetup();
+    // Menu launch can be consumed just before the room publishes its screen.
+    const route = untrack(this.route[0]);
+    if (route && (route.game !== game || route.screen !== screen)) this.showSetup();
     if (this.link?.game !== game || this.link.screen !== screen)
       this.link = null;
     for (const [id, standing] of this.standings)

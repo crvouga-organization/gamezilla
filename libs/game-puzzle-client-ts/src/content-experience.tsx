@@ -174,7 +174,7 @@ function useContentNavigation(
     if (current.length <= 1) onBack();
     else
       exit.request(() => {
-        if (visit.origin() === 'menu' && current.length === 2) {
+        if (visit.entry().origin === 'menu' && current.length === 2) {
           setTrail([]);
           onBack();
         } else show(current.slice(0, -1));
@@ -421,7 +421,7 @@ function useRoomNavigation(
     exit.request(() => {
       setVisiting(false);
       if (active.seat >= 0 && !active.disabled) active.leave();
-      if (visit.origin() === 'menu') props.onBack();
+      if (visit.entry().origin === 'menu') props.onBack();
     });
   };
   return {

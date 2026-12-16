@@ -7,27 +7,16 @@ import {
   onCleanup,
   untrack,
 } from 'solid-js';
-import {
-  type ExitAction,
-  type ExitPhase,
-  type PlayBoard,
-  type PlayOrigin,
-  playNavigation,
-  reconcileExit,
-} from './play-navigation';
+import {playSpec,transition,type PlayEvent,type PlayState,type PlayBoard,type PlayOrigin,type ExitAction,type Step} from './play-navigation';
 import { useHoldGameScreen } from './use-game-screen';
 import { useModeVisit } from './use-mode-visit';
 
 type Return = (origin: PlayOrigin, id: string) => void;
-type Request = {
-  phase: ExitPhase;
-  id: string;
-  action: ExitAction;
-  done: Return;
-};
+type Destinations = {done:Return; menu:()=>void};
+type Pending = Destinations & {state:PlayState};
 
 function ExitDialog(props: {
-  request: Request | null;
+  state: PlayState;
   board: PlayBoard;
   cancel: () => void;
   confirm: () => Promise<void>;
@@ -35,10 +24,10 @@ function ExitDialog(props: {
   const { t } = useLingui();
   // Preserve the selected wording during the dialog's closing animation.
   const [action] = createSignal<ExitAction | undefined>(
-    (previous) => props.request?.action ?? previous
+    (previous) => 'action' in props.state ? props.state.action : previous
   );
   const visible = () =>
-    props.request !== null && props.request.phase !== 'accepted';
+    props.state.phase === 'confirming' || props.state.phase === 'submitting';
   const draw = () => {
     const current = props.board;
     return 'draw' in current && current.draw;
@@ -81,138 +70,101 @@ function ExitDialog(props: {
   );
 }
 
-function useExitRequest(board: Accessor<PlayBoard>) {
+// The game owns its board. Keep only a pending command locally, so rendered
+// state and the lock both see a new round synchronously, even before effects.
+function useNavigationState(board:Accessor<PlayBoard>) {
   const visit = useModeVisit();
-  const spec = () => playNavigation(visit.origin());
-  const [request, setRequest] = createSignal<Request | null>(null);
+  const [pending,setPending] = createSignal<Pending|null>(null);
+  const read = () => transition(pending()?.state ?? visit.entry(), {type:'sync',board:board()});
+  const state = () => read().state;
+  const view = () => playSpec[state().phase];
   let disposed = false;
-  onCleanup(() => {
-    disposed = true;
-  });
-  const phase = () => request()?.phase ?? board().phase;
-  const state = () => spec()[phase()];
-  // A confirmed local exit can navigate synchronously before Solid publishes the cleared board.
+  onCleanup(() => {disposed = true;});
+  // A local puzzle may be cleared and navigated away from in the same tick.
   let returning = false;
-  useHoldGameScreen(() => !returning && state().locked);
+  useHoldGameScreen(() => !returning && view().locked);
 
-  const finish = (choice: Request) => {
-    setRequest(null);
+  const finish = (from:PlayState, routes:Destinations) => {
+    setPending(null);
     returning = true;
     try {
-      choice.done(spec().accepted.settled, choice.id);
-    } finally {
-      returning = false;
-    }
+      if ('id' in from) routes.done(from.origin,from.id);
+      else if ('origin' in from && from.origin==='menu') routes.menu();
+    } finally {returning=false;}
   };
-  // The final board and command acknowledgement can arrive in either order.
-  createEffect(
-    () => {
-      const choice = request();
-      if (!choice) return null;
-      return reconcileExit(choice, board());
-    },
-    (change) => {
-      if (change === 'discard') setRequest(null);
-      else if (change) untrack(() => finish(change));
-    }
-  );
+  createEffect(() => {
+    const command = pending();
+    if (!command) return null;
+    const step = read();
+    return step.state===command.state ? null : {command,step};
+  }, change => untrack(() => {
+    if (!change || pending() !== change.command) return;
+    if (change.step.effect==='return') finish(change.command.state,change.command);
+    else setPending(null);
+  }));
 
-  const cancel = () => {
-    if (state().back === 'cancel') setRequest(null);
+  const settle = (command:Pending, type:'success'|'failure'|'refused') => {
+    if (disposed || pending()!==command) return;
+    const current = state();
+    const step = transition(current,{type,request:command.state});
+    if (step.state!==current) setPending({...command,state:step.state});
   };
-  const confirm = async () => {
-    const choice = request();
+  return {state,view,pending,setPending,finish,settle};
+}
+
+type NavigationState = ReturnType<typeof useNavigationState>;
+
+async function runCommand(nav:NavigationState, command:Pending, run:()=>Promise<boolean|void>) {
+  try {
+    const result = await run();
+    nav.settle(command,result===false?'refused':'success');
+  } catch (error) {
+    nav.settle(command,'failure');
+    throw error;
+  }
+}
+
+export function usePlayTransitions(board: Accessor<PlayBoard>) {
+  const nav = useNavigationState(board);
+  const send = (event: PlayEvent, routes = nav.pending()) => {
+    if (!routes) return;
+    const from = nav.state();
+    const step = transition(from,event);
+    if (step.state===from) return;
     const current = board();
-    if (
-      choice?.phase !== 'confirming' ||
-      current.phase !== 'playing' ||
-      choice.id !== current.id ||
-      choice.action !== current.action
-    )
-      return;
-    if (current.action === 'exit') return finish(choice);
-    const pending = { ...choice, phase: spec().confirming.confirm };
-    setRequest(pending);
-    try {
-      const ok = await current.submit();
-      if (!disposed && request() === pending)
-        setRequest(
-          ok === false ? null : { ...choice, phase: spec().submitting.success }
-        );
-    } catch (error) {
-      if (!disposed && request() === pending)
-        setRequest({ ...choice, phase: spec().submitting.failure });
-      throw error;
+    const command = {...routes,state:step.state};
+    switch(step.effect) {
+      case 'menu': return routes.menu();
+      case 'personal': if(current.phase==='watching') current.leave(); return;
+      case 'return': return nav.finish(from,routes);
+      case 'stop':
+        if(current.phase==='searching') {
+          nav.setPending(command);
+          void runCommand(nav,command,current.stop).catch(() => undefined);
+        }
+        return;
+      case 'submit':
+        if(current.phase==='playing' && current.action!=='exit'){
+          nav.setPending(command);
+          return runCommand(nav,command,current.submit);
+        }
+        return;
+      default: nav.setPending(step.state.phase==='confirming'?command:null); return;
     }
   };
   const Dialog = () => (
     <ExitDialog
-      request={request()}
+      state={nav.state()}
       board={board()}
-      cancel={cancel}
-      confirm={confirm}
+      cancel={() => void send({type:'cancel'})}
+      confirm={async () => {await send({type:'confirm'});}}
     />
   );
   return {
-    state,
-    spec,
-    cancel,
-    setRequest,
-    disposed: () => disposed,
+    playing: () => nav.view().screen === 'play',
+    back: (done:Return,menu:()=>void) => {void send({type:'back'},{done,menu});},
     Dialog,
-    exiting: () => request() !== null,
-  };
-}
-
-export function usePlayTransitions(board: Accessor<PlayBoard>) {
-  const exit = useExitRequest(board);
-  const back = (done: Return, onMenu: () => void) => {
-    const current = board();
-    const next = exit.state().back;
-    switch (next) {
-      case 'stay':
-        return;
-      case 'cancel':
-        return exit.cancel();
-      case 'personal':
-        if (current.phase === 'watching') current.leave();
-        return;
-      case 'stop':
-        if (current.phase === 'searching') {
-          void current
-            .stop()
-            .then(() => {
-              if (
-                !exit.disposed() &&
-                board().phase === 'setup' &&
-                exit.spec().searching.stopped === 'menu'
-              )
-                onMenu();
-            })
-            .catch(() => undefined);
-        }
-        return;
-      case 'confirming':
-        if (current.phase === 'playing')
-          exit.setRequest({
-            phase: next,
-            id: current.id,
-            action: current.action,
-            done,
-          });
-        return;
-      case 'menu':
-      case 'setup':
-        if (current.phase === 'finished') done(next, current.id);
-        else onMenu();
-        return;
-    }
-  };
-  return {
-    playing: () => exit.state().screen === 'play',
-    back,
-    Dialog: exit.Dialog,
-    exiting: exit.exiting,
+    exiting: () => nav.pending()!==null,
   };
 }
 

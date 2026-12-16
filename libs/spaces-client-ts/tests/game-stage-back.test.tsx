@@ -1,7 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { usePlayNavigation } from '@libs/spaces-client-ts/game-stage-back';
 import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
-import { playNavigation } from '@libs/spaces-client-ts/play-navigation';
 import {
   SpacesNavProvider,
   useSpacesNavBack,
@@ -121,31 +120,6 @@ test('a confirmation from the previous game cannot resign a rematch', () => {
   fireEvent.click(screen.getByTestId('game-back-stay'));
   expect(submitted).toEqual([]);
 });
-
-for (const origin of ['menu', 'setup'] as const) {
-  test(`every game returns to ${origin} only after play ends`, () => {
-    const spec = playNavigation(origin);
-    expect(spec.setup.back).toBe('menu');
-    expect(spec.finished.back).toBe(origin);
-    expect(spec.searching.stopped).toBe(origin);
-    expect(spec.playing.back).toBe('confirming');
-    expect(spec.confirming.back).toBe('cancel');
-    expect(spec.confirming.confirm).toBe('submitting');
-    expect(spec.submitting.failure).toBe('confirming');
-    expect(spec.submitting.success).toBe('accepted');
-    expect(spec.accepted.settled).toBe(origin);
-    for (const state of [
-      spec.locked,
-      spec.playing,
-      spec.confirming,
-      spec.submitting,
-      spec.accepted,
-    ]) {
-      expect(state.screen).toBe('play');
-      expect(state.locked).toBe(true);
-    }
-  });
-}
 
 test('an acknowledged abort cannot dismiss a rematch that replaced the board', async () => {
   const [id, setId] = createSignal('first');

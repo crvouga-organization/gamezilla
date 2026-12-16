@@ -322,7 +322,7 @@ export function PuzzlePlayScreen(
     <>
       <ModeScreens
         navigation={state.navigation}
-        playBackLabel={visit.origin() === 'menu' ? undefined : t`Puzzles`}
+        playBackLabel={visit.entry().origin === 'menu' ? undefined : t`Puzzles`}
         setup={() => <PuzzleSetup state={state} probe={probe} />}
         play={() => (
           <PuzzlePlayer
