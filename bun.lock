@@ -4376,6 +4376,7 @@
       "name": "@libs/spaces-harness-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@libs/auth-shared-ts": "workspace:*",
         "@libs/billing-shared-ts": "workspace:*",
         "@libs/friends-shared-ts": "workspace:*",
         "@libs/harness-ts": "workspace:*",

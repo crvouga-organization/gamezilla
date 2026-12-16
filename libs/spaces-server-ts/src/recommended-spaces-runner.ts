@@ -108,7 +108,7 @@ function scoreSpace(
   return {
     spaceId: String(row['id'] ?? ''),
     title: writtenText('spaceTitle', row['title']),
-    hostId: String(row['host_id'] ?? ''),
+    hostId: String(row['host_user_id'] ?? ''),
     hostUsername: writtenText('username', row['host_username']),
     hostAvatarConfig: row['host_avatar_config'] ?? null,
     participantCount: numOrZero(row['participant_count']),
@@ -141,19 +141,26 @@ function spaceCandidatesCtes(viewerId: string) {
     ),
     candidate_spaces AS (
       SELECT
-        s.id, s.title, s.host_id, s.visibility,
+        s.id, s.title, s.visibility,
         s.host_account_id, s.host_member_id,
+        p.id AS host_user_id,
         p.username AS host_username, p.avatar_config AS host_avatar_config
       FROM spaces AS s
-      INNER JOIN profile AS p ON p.id = s.host_id AND p.deleted_at IS NULL
-      WHERE (s.stopped_at IS NULL AND s.ended_at IS NULL) AND s.deleted_at IS NULL AND s.host_id <> ${viewerId}
+      INNER JOIN profile AS p
+        ON p.id = COALESCE(s.host_account_id, s.host_member_id)
+        AND p.deleted_at IS NULL
+      WHERE (s.stopped_at IS NULL AND s.ended_at IS NULL) AND s.deleted_at IS NULL AND p.id <> ${viewerId}
         AND NOT EXISTS (
           SELECT 1 FROM spaces_users AS mine
           WHERE mine.space_id = s.id AND mine.user_id = ${viewerId}
             AND mine.deleted_at IS NULL AND mine.joined = ${true}
         )
         AND NOT EXISTS (
-          SELECT 1 FROM blocked_users AS bu WHERE bu.user_id = s.host_id
+          SELECT 1 FROM blocked_users AS bu WHERE bu.user_id = p.id
+        )
+        AND NOT EXISTS (
+          SELECT 1 FROM auth_users AS au
+          WHERE au.id = p.id AND au.synthetic_at IS NOT NULL
         )
       ORDER BY s.updated_at DESC, s.id ASC, p.id ASC
       LIMIT 40
@@ -196,7 +203,7 @@ function queryCandidateSpaces(db: RunnerDb, viewerId: string) {
   return db.query(sql`
     WITH ${spaceCandidatesCtes(viewerId)}, ${viewerAdmissionCtes(viewerId)}
     SELECT
-      cs.id, cs.title, cs.host_id, cs.host_username, cs.host_avatar_config,
+      cs.id, cs.title, cs.host_user_id, cs.host_username, cs.host_avatar_config,
       d.city AS host_city, d.region AS host_region, d.country AS host_country,
       ps.location_visibility AS host_loc_vis,
       ps.presence_visibility AS host_presence_vis,
@@ -209,9 +216,9 @@ function queryCandidateSpaces(db: RunnerDb, viewerId: string) {
       COALESCE(ss.friends_inside, 0) AS friends_inside,
       vd.city AS viewer_city
     FROM candidate_spaces AS cs
-    LEFT JOIN profile_details AS d ON d.owner_id = cs.host_id AND d.deleted_at IS NULL
-    LEFT JOIN profile_privacy_settings AS ps ON ps.owner_id = cs.host_id AND ps.deleted_at IS NULL
-    LEFT JOIN viewer_friends AS hvf ON hvf.friend_id = cs.host_id
+    LEFT JOIN profile_details AS d ON d.owner_id = cs.host_user_id AND d.deleted_at IS NULL
+    LEFT JOIN profile_privacy_settings AS ps ON ps.owner_id = cs.host_user_id AND ps.deleted_at IS NULL
+    LEFT JOIN viewer_friends AS hvf ON hvf.friend_id = cs.host_user_id
     LEFT JOIN space_stats AS ss ON ss.space_id = cs.id
     LEFT JOIN host_account_friends AS haf ON haf.space_id = cs.id
     LEFT JOIN viewer_seats AS vs ON vs.space_id = cs.id

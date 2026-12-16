@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
 import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
 import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
 import { recommendedSpacesRunner } from '@libs/spaces-server-ts/recommended-spaces-runner';
@@ -20,7 +21,12 @@ async function openWorld(): Promise<SqlClient> {
   const db = SqlClientImplBunSqlite.open(':memory:');
   await reconcileSqliteSchema(
     db,
-    registerTables([...SPACES_TABLES, ...FRIENDS_TABLES, ...PROFILE_TABLES])
+    registerTables([
+      ...SPACES_TABLES,
+      ...FRIENDS_TABLES,
+      ...PROFILE_TABLES,
+      ...AUTH_TABLES,
+    ])
   );
   for (const id of [STRANGER, FRIEND]) {
     await db.run(sql`
@@ -49,8 +55,8 @@ async function seedSpace(
       id, host_id, host_member_id, host_account_id, visibility,
       created_at, updated_at, stopped_at, ended_at, deleted_at
     ) VALUES (
-      ${args.id}, ${args.host}, ${args.host}, ${args.host}, ${args.visibility},
-      ${NOW}, ${NOW}, ${null}, ${null}, ${null}
+      ${args.id}, ${`device-of-${args.host}`}, ${args.host}, ${args.host},
+      ${args.visibility}, ${NOW}, ${NOW}, ${null}, ${null}, ${null}
     )
   `);
 }
@@ -67,7 +73,7 @@ async function listed(db: SqlClient, spaceId: string): Promise<void> {
   `);
 }
 
-async function recommendedIds(db: SqlClient): Promise<readonly string[]> {
+async function recommendedSpaces(db: SqlClient) {
   const result = await recommendedSpacesRunner.run(
     {
       db: {
@@ -85,6 +91,11 @@ async function recommendedIds(db: SqlClient): Promise<readonly string[]> {
     { limit: 10 }
   );
   const { spaces } = isComputedResult(result) ? result.value : result;
+  return spaces;
+}
+
+async function recommendedIds(db: SqlClient): Promise<readonly string[]> {
+  const spaces = await recommendedSpaces(db);
   return spaces.map((space) => space.spaceId).sort();
 }
 
@@ -106,5 +117,34 @@ describe('recommended spaces only offer spaces the viewer may join', () => {
     });
     await listed(db, 'invited');
     expect(await recommendedIds(db)).toEqual(['friends', 'invited', 'open']);
+  });
+
+  test("the host is found by their account, not the space's device id", async () => {
+    const db = await openWorld();
+    await seedSpace(db, { id: 'open', host: STRANGER, visibility: 'public' });
+    await seedSpace(db, { id: 'own', host: VIEWER, visibility: 'public' });
+    await seedSpace(db, { id: 'blocked', host: FRIEND, visibility: 'public' });
+    await db.run(sql`
+      INSERT INTO profile (id, username, created_at, updated_at, deleted_at)
+      VALUES (${VIEWER}, ${VIEWER}, ${NOW}, ${NOW}, ${null})
+    `);
+    await db.run(sql`
+      INSERT INTO friends_blocks (
+        id, blocker_id, blocked_id, created_at, updated_at, deleted_at
+      ) VALUES (${'block'}, ${VIEWER}, ${FRIEND}, ${NOW}, ${NOW}, ${null})
+    `);
+    expect(await recommendedSpaces(db)).toMatchObject([
+      { spaceId: 'open', hostId: STRANGER, hostUsername: STRANGER },
+    ]);
+  });
+
+  test('a space hosted by an automated account is not recommended', async () => {
+    const db = await openWorld();
+    await seedSpace(db, { id: 'open', host: STRANGER, visibility: 'public' });
+    await db.run(sql`
+      INSERT INTO auth_users (id, synthetic_at, created_at, updated_at)
+      VALUES (${STRANGER}, ${NOW}, ${NOW}, ${NOW})
+    `);
+    expect(await recommendedIds(db)).toEqual([]);
   });
 });
