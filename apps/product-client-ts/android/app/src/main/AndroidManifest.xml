@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
+        android:name=".ProductApplication"
         android:enableOnBackInvokedCallback="true"
         android:allowBackup="false"
         android:usesCleartextTraffic="false"

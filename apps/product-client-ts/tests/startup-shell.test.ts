@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
+import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
 import { startupShellIssues } from '@pkgs/ui-root-shared-ts/testing';
 import { openingDocument } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 
@@ -83,6 +84,28 @@ test('the opening reserves the indicator footprint before its SVG arrives', asyn
     expect(size).toBeTruthy();
     expect(socket).toContain(dimension + ': ' + size + 'px');
   }
+});
+
+test('apple launch images follow light and dark for every screen', async () => {
+  const html = await Bun.file(join(import.meta.dir, '..', 'index.html')).text();
+  const rendered = opening.render(html);
+  const count = (scheme: 'dark' | 'light') =>
+    rendered.match(new RegExp('apple-splash-' + scheme + '-', 'g'))?.length ??
+    0;
+  expect(count('dark')).toBeGreaterThan(0);
+  expect(count('light')).toBe(count('dark'));
+  expect(rendered).toContain('(prefers-color-scheme: light)');
+  expect(rendered).toContain('(prefers-color-scheme: dark)');
+});
+
+test('android splash colors are the light and dark theme canvases', async () => {
+  const res = join(import.meta.dir, '../android/app/src/main/res');
+  const light = await Bun.file(join(res, 'values/colors.xml')).text();
+  const dark = await Bun.file(join(res, 'values-night/colors.xml')).text();
+  expect(light).toContain(COLOR_PALETTES.light.background);
+  expect(dark).toContain(COLOR_PALETTES.dark.background);
+  expect(light).not.toContain(COLOR_PALETTES.dark.background);
+  expect(dark).not.toContain(COLOR_PALETTES.light.background);
 });
 
 test('iOS displays only the launch canvas until SwiftUI draws the current icon', async () => {

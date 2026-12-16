@@ -36,8 +36,7 @@ function productShellIssues(html: string): string[] {
   if (name === null || (name[1] ?? '').trim() === '') {
     issues.push('the opening document does not announce the product name');
   }
-  if (!html.includes(`--ui-launch-canvas:${COLOR_PALETTE.background}`))
-    issues.push('the opening backdrop differs from the native launch canvas');
+  issues.push(...launchCanvasIssues(html));
   if (!html.includes(`--ui-launch-size:${LAUNCH_ICON_PERCENT}vmin`))
     issues.push('the opening icon size differs from the launch artwork');
   if (!indicatorMatches(html, body)) {
@@ -73,8 +72,25 @@ export function startupShellIssues(
   return [...shellIssues, ...colorIssues(html)];
 }
 
-export function openingThemeIssues(html: string): string[] {
+export function launchCanvasIssues(html: string): string[] {
   const issues: string[] = [];
+  for (const scheme of ['dark', 'light'] as const) {
+    const block =
+      scheme === 'dark'
+        ? /:root\{([^}]*)\}/.exec(html)?.[1]
+        : /:root\[data-theme="light"\]\{([^}]*)\}/.exec(html)?.[1];
+    const canvas = `--ui-launch-canvas:${COLOR_PALETTES[scheme].background}`;
+    if (block === undefined || !block.includes(canvas)) {
+      issues.push(
+        'the ' + scheme + ' opening backdrop differs from the theme canvas'
+      );
+    }
+  }
+  return issues;
+}
+
+export function openingThemeIssues(html: string): string[] {
+  const issues: string[] = [...launchCanvasIssues(html)];
   if (!html.includes('--ui-color-background:var(--ui-color-bg)'))
     issues.push('opening document has no background binding');
   for (const scheme of ['dark', 'light'] as const) {

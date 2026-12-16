@@ -523,8 +523,14 @@ public class MainActivity extends BridgeActivity {
                 call.reject("Invalid color value");
                 return;
             }
-            getActivity().runOnUiThread(() -> {
-                getActivity().getWindow().getDecorView().setBackgroundColor(parsed);
+            final android.app.Activity activity = getActivity();
+            if (activity == null) {
+                call.reject("The activity is not available");
+                return;
+            }
+            ProductApplication.save(activity, call.getString("preference"));
+            activity.runOnUiThread(() -> {
+                activity.getWindow().getDecorView().setBackgroundColor(parsed);
                 call.resolve();
             });
         }
