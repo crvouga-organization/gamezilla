@@ -25,9 +25,8 @@ import {
   UndoIcon,
   XIcon,
 } from '@pkgs/ui-root-client-ts/icons';
-import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, For, onCleanup, Show } from 'solid-js';
+import { createEffect, createSignal, For, Show } from 'solid-js';
 import {
   exportAnnotatedCanvas,
   loadCanvasImage,
@@ -78,38 +77,38 @@ function HistoryControls(props: {
   readonly onClear: () => void;
 }): JSX.Element {
   return (
-    <>
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={UndoIcon}
-        title="Undo"
+    <div class={styles['headerActions']}>
+      <button
+        type="button"
+        class={styles['iconBtn']}
         aria-label="Undo annotation"
         disabled={!props.canUndo || props.disabled}
         onClick={props.onUndo}
-        dataSet={{ testid: 'annotator-undo' }}
-      />
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={RedoIcon}
-        title="Redo"
+        data-testid="annotator-undo"
+      >
+        <UndoIcon size="sm" />
+      </button>
+      <button
+        type="button"
+        class={styles['iconBtn']}
         aria-label="Redo annotation"
         disabled={!props.canRedo || props.disabled}
         onClick={props.onRedo}
-        dataSet={{ testid: 'annotator-redo' }}
-      />
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={Trash2Icon}
-        title="Clear"
+        data-testid="annotator-redo"
+      >
+        <RedoIcon size="sm" />
+      </button>
+      <button
+        type="button"
+        class={styles['iconBtn']}
         aria-label="Clear annotations"
         disabled={!props.canClear || props.disabled}
         onClick={props.onClear}
-        dataSet={{ testid: 'annotator-clear' }}
-      />
-    </>
+        data-testid="annotator-clear"
+      >
+        <Trash2Icon size="sm" />
+      </button>
+    </div>
   );
 }
 
@@ -161,7 +160,7 @@ function useKeyShortcuts(
 ): void {
   createEffect(
     () => undefined,
-    () => onCleanup(bindStudioShortcuts(handlers))
+    () => bindStudioShortcuts(handlers)
   );
 }
 
@@ -197,6 +196,23 @@ function useStrokeHistory() {
   };
 }
 
+function paintCanvas(
+  canvas: HTMLCanvasElement | undefined,
+  img: HTMLImageElement | null,
+  strokes: readonly AnnotationStroke[],
+  cur: AnnotationStroke | null
+): void {
+  const view = canvas?.ownerDocument.defaultView;
+  if (!canvas || !img || !view) return;
+  renderAnnotationCanvas({
+    document: canvas.ownerDocument,
+    canvas,
+    image: img,
+    strokes: cur ? [...strokes, cur] : strokes,
+    palette: resolveAnnotatorPalette(view),
+  });
+}
+
 function useCanvasSession(
   props: ScreenshotAnnotatorProps,
   tool: () => AnnotationTool,
@@ -206,19 +222,6 @@ function useCanvasSession(
   const [saving, setSaving] = createSignal(false);
   const [image, setImage] = createSignal<HTMLImageElement | null>(null);
   let canvas: HTMLCanvasElement | undefined;
-  const redraw = (): void => {
-    const img = image();
-    const view = canvas?.ownerDocument.defaultView;
-    if (!canvas || !img || !view) return;
-    const cur = history.active();
-    renderAnnotationCanvas({
-      document: canvas.ownerDocument,
-      canvas,
-      image: img,
-      strokes: cur ? [...history.strokes(), cur] : history.strokes(),
-      palette: resolveAnnotatorPalette(view),
-    });
-  };
   createEffect(
     () => props.imageUrl,
     (url) =>
@@ -227,12 +230,15 @@ function useCanvasSession(
         setImage(next);
       })
   );
-  createEffect(() => [image(), history.strokes(), history.active()], redraw);
+  createEffect(
+    () => [image(), history.strokes(), history.active()] as const,
+    ([img, strokes, cur]) => paintCanvas(canvas, img, strokes, cur)
+  );
   const save = async (): Promise<void> => {
     if (!canvas || saving()) return;
     setSaving(true);
     try {
-      redraw();
+      paintCanvas(canvas, image(), history.strokes(), history.active());
       const exported = await exportAnnotatedCanvas(canvas);
       if (exported) props.onSave(exported);
     } finally {
@@ -262,36 +268,33 @@ function AnnotatorTopBar(props: {
 }): JSX.Element {
   return (
     <div class={styles['header']}>
-      <Heading purpose="section">Mark up screenshot</Heading>
-      <div class={styles['headerActions']}>
-        <HistoryControls
-          canUndo={props.history.strokes().length > 0}
-          canRedo={props.history.undone().length > 0}
-          canClear={props.history.strokes().length > 0}
-          disabled={props.saving}
-          onUndo={props.history.undo}
-          onRedo={props.history.redo}
-          onClear={props.history.clear}
-        />
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={XIcon}
-          title="Cancel"
-          disabled={props.saving}
-          onClick={props.onCancel}
-          dataSet={{ testid: 'annotator-cancel' }}
-        />
-        <Button
-          intent="primary"
-          size="sm"
-          icon={CheckIcon}
-          title="Save"
-          loading={props.saving}
-          onClick={props.onSave}
-          dataSet={{ testid: 'annotator-save' }}
-        />
-      </div>
+      <Button
+        variant="ghost"
+        size="sm"
+        icon={XIcon}
+        title="Cancel"
+        disabled={props.saving}
+        onClick={props.onCancel}
+        dataSet={{ testid: 'annotator-cancel' }}
+      />
+      <HistoryControls
+        canUndo={props.history.strokes().length > 0}
+        canRedo={props.history.undone().length > 0}
+        canClear={props.history.strokes().length > 0}
+        disabled={props.saving}
+        onUndo={props.history.undo}
+        onRedo={props.history.redo}
+        onClear={props.history.clear}
+      />
+      <Button
+        intent="primary"
+        size="sm"
+        icon={CheckIcon}
+        title="Save"
+        loading={props.saving}
+        onClick={props.onSave}
+        dataSet={{ testid: 'annotator-save' }}
+      />
     </div>
   );
 }

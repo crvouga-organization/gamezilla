@@ -106,9 +106,22 @@ function BugReportOverlays(props: {
 
 function BugReportSurface(props: { controller: BugReportController }) {
   const state = useBugReportState(() => props.controller);
+  const visible = createMemo(
+    () => state().open && !state().picking && state().annotatingId === null
+  );
+  const description = createMemo(() => state().description);
+  const category = createMemo(() => state().category);
+  const annotations = createMemo(() => state().annotations);
+  const screenshots = createMemo(() => state().screenshots);
+  const attachments = createMemo(() => state().attachments);
+  const adding = createMemo(() => state().adding);
+  const compressing = createMemo(() => state().compressing);
+  const phase = createMemo(() => state().phase);
+  const notice = createMemo(() => state().notice);
+  const waiting = createMemo(() => state().waiting);
   const report = useOutcome();
   createEffect(
-    () => (state().phase === 'done' ? doneNotice(state().notice) : null),
+    () => (phase() === 'done' ? doneNotice(notice()) : null),
     (done) => {
       if (done === null) return;
       report({
@@ -122,17 +135,17 @@ function BugReportSurface(props: { controller: BugReportController }) {
   return (
     <>
       <BugReportSurfaceView
-        visible={state().open && !state().picking}
-        description={state().description}
-        category={state().category}
-        annotations={state().annotations}
-        screenshots={state().screenshots}
-        attachments={state().attachments}
-        adding={state().adding}
-        compressing={state().compressing}
-        phase={state().phase}
-        notice={state().notice}
-        waiting={state().waiting}
+        visible={visible()}
+        description={description()}
+        category={category()}
+        annotations={annotations()}
+        screenshots={screenshots()}
+        attachments={attachments()}
+        adding={adding()}
+        compressing={compressing()}
+        phase={phase()}
+        notice={notice()}
+        waiting={waiting()}
         onDescribe={props.controller.describe}
         onSelectCategory={props.controller.selectCategory}
         onPickElements={props.controller.startPicking}

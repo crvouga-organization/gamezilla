@@ -104,11 +104,12 @@ export class BugReportController {
     const { storage } = this.options;
     this.draft = await storage.loadDraft();
     this.set({
-      description: this.draft.description,
-      category: this.draft.category ?? null,
-      annotations: this.draft.annotations ?? [],
-      screenshots: await this.views(),
-      attachments: draftAttachmentViews(this.draft),
+      ...openDraftPatch(
+        this.draft,
+        await this.views(),
+        draftAttachmentViews(this.draft)
+      ),
+      open: this.current.open,
       waiting: (await storage.waitingIds()).length,
     });
     void this.flush();
@@ -251,6 +252,8 @@ export class BugReportController {
   readonly close = (): void => {
     this.pendingOpen = false;
     this.draftSave.flush();
+    const { open, picking, annotatingId } = this.current;
+    if (!open && !picking && annotatingId === null) return;
     this.set({ open: false, picking: false, annotatingId: null });
   };
 
@@ -359,11 +362,7 @@ export class BugReportController {
     return this.enqueue(async () => {
       this.draft = await this.options.storage.clearDraft(draft);
       this.urls.clear();
-      this.set({
-        open: false,
-        ...CLEARED_DRAFT_STATE,
-        notice: null,
-      });
+      this.set({ open: false, ...CLEARED_DRAFT_STATE, notice: null });
     });
   };
 

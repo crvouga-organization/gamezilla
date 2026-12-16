@@ -259,3 +259,34 @@ test('the health address names what is not ready', async () => {
     reason: 'the attachment store is unreachable',
   });
 });
+
+test('extra factory labels from the labels callback are deduplicated and applied to the GitHub issue', async () => {
+  const { clock, http, send, openBugReports } = await backend();
+  const labelled = createBugReportHttpApp({
+    store: {
+      records: new GitHubBugReportRecords({
+        http,
+        token: 'secret-token',
+        repository: 'team/app',
+        environment: 'prd',
+        apiOrigin: GITHUB,
+        reportBaseUrl: `${ORIGIN}${BUG_REPORT_PATH}/reports`,
+        labels: () => ['type-visual-polish', 'has-visuals', 'bug'],
+      }),
+      attachments: objectStoreBugReportAttachments(
+        new ObjectStoreImplInMemory()
+      ),
+    },
+    clock,
+    allowedOrigins: [ORIGIN],
+  });
+  expect((await send(1, { to: labelled })).status).toBe(201);
+  const [issue] = await openBugReports();
+  expect(issue?.labels.map((label) => label.name).sort()).toEqual([
+    'bug',
+    'bug-report',
+    'env:prd',
+    'has-visuals',
+    'type-visual-polish',
+  ]);
+});

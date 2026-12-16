@@ -217,3 +217,87 @@ test('a bug report opened any other way is about nothing in particular', () => {
     '**About** nothing in particular'
   );
 });
+
+const ANNOTATED_REPORT: BugReport = {
+  ...REPORT,
+  category: 'ui',
+  annotations: [
+    {
+      index: 1,
+      subject: {
+        testIds: ['play-cta', 'lobby'],
+        component: 'Button',
+        screen: 'lobby',
+        name: 'Play now',
+        role: 'button',
+        box: { x: 16, y: 740, width: 358, height: 48 },
+        viewport: { width: 390, height: 844 },
+        pointer: { x: 120, y: 760 },
+        selectedText: null,
+      },
+      note: 'Clipped behind safe area ```end',
+    },
+    {
+      index: 2,
+      subject: {
+        testIds: ['top-bar-title'],
+        component: 'TopBar',
+        screen: 'lobby',
+        name: 'Lobby',
+        role: 'heading',
+        box: { x: 16, y: 12, width: 120, height: 32 },
+        viewport: { width: 390, height: 844 },
+        pointer: null,
+        selectedText: null,
+      },
+    },
+  ],
+  debugInfo: {
+    events: REPORT.debugInfo.events,
+    details: [
+      {
+        name: 'app',
+        status: 'available',
+        value: {
+          version: '4bf92f3577b34da6a3ce929d0e0e4736aabbccdd',
+          path: '/spaces/home',
+          screens: ['spaces-home', 'tab-bar'],
+        },
+      },
+      {
+        name: 'device',
+        status: 'available',
+        value: {
+          agent: 'Mobile Safari',
+          width: 390,
+          height: 844,
+          theme: 'dark',
+          platform: 'ios-capacitor',
+        },
+      },
+    ],
+  },
+};
+
+test('category, multi-pin annotations, theme, platform, screens, and factory hints are rendered clearly', () => {
+  const { body } = bugReportIssue(ANNOTATED_REPORT);
+  expect(body).toContain('**Kind** `UI polish`');
+  expect(body).toContain(
+    '**About** 2 pinned elements on the screen, marked on the first screenshot'
+  );
+  expect(body).toContain('- **#1** Name `Play now`');
+  expect(body).toContain('````text\nClipped behind safe area ```end\n````');
+  expect(body).toContain('- **#2** Name `Lobby`');
+  expect(body).toContain(
+    'Theme `dark` · Platform `ios-capacitor` · Mounted `spaces-home, tab-bar`'
+  );
+  expect(body).toContain(
+    'Target clues to inspect first: testIds `play-cta`, `lobby`, `top-bar-title` · components `Button`, `TopBar`.'
+  );
+  expect(body).toContain(
+    'Repro viewport: `390x844` (`dark`, `ios-capacitor`) at `/spaces/home`.'
+  );
+  expect(body).toContain(
+    'Recorded 1 trouble event(s); newest: `Error: The board stopped answering`.'
+  );
+});

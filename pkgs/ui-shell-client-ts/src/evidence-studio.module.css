@@ -1,10 +1,10 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 10050;
   display: flex;
   flex-direction: column;
-  background: var(--ui-color-scrim);
+  background: var(--ui-color-bg);
   pointer-events: auto;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
     env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
@@ -15,7 +15,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--ui-space-2);
-  padding: var(--ui-space-3) var(--ui-space-4);
+  padding: var(--ui-space-2) var(--ui-space-3);
   background: var(--ui-color-surface-elevated);
   border-bottom: 1px solid var(--ui-color-border);
 }
@@ -23,7 +23,26 @@
 .headerActions {
   display: flex;
   align-items: center;
-  gap: var(--ui-space-2);
+  gap: var(--ui-space-1);
+}
+
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--ui-radius-control);
+  border: 1px solid var(--ui-color-border);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text);
+  cursor: pointer;
+  padding: 0;
+}
+
+.iconBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .stage {
@@ -81,11 +100,12 @@
 }
 
 .toolButton[aria-pressed="true"] {
-  background: var(--ui-color-tint);
+  background: var(--ui-color-tint-subtle);
   border-color: var(--ui-color-tint);
-  color: var(--ui-color-on-warning);
+  color: var(--ui-color-tint);
 }
 
+.iconBtn:focus-visible,
 .toolButton:focus-visible,
 .swatch:focus-visible,
 .noteInput:focus-visible,
@@ -136,7 +156,7 @@
 .pickerOverlay {
   position: fixed;
   inset: 0;
-  z-index: 55;
+  z-index: 10050;
   pointer-events: auto;
   touch-action: none;
   cursor: crosshair;
@@ -155,13 +175,13 @@
   top: max(var(--ui-space-3), env(safe-area-inset-top, 0px));
   left: 50%;
   transform: translateX(-50%);
-  z-index: 56;
+  z-index: 10051;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: var(--ui-space-2);
-  max-width: calc(100vw - var(--ui-space-6));
+  width: min(460px, calc(100vw - var(--ui-space-6)));
   padding: var(--ui-space-2) var(--ui-space-3);
   border-radius: var(--ui-radius-card);
   border: 1px solid var(--ui-color-border);
@@ -171,9 +191,10 @@
 }
 
 .pickerLabel {
+  flex: 1 1 160px;
+  min-width: 0;
   font: var(--ui-font-label);
   color: var(--ui-color-text);
-  max-width: 240px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -189,7 +210,7 @@
   bottom: max(var(--ui-space-4), env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
-  z-index: 56;
+  z-index: 10051;
   display: flex;
   flex-direction: column;
   gap: var(--ui-space-2);
