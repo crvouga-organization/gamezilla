@@ -4,7 +4,7 @@ This updates [repairs](REPAIRS.md). The original audit and its evidence remain a
 
 ## Package jobs
 
-The [job ledger](test-run.tsv) lists every workspace `test`, `test:unit:*`, `test:contract*` and numbered `test:spec:*` script, plus four additional jobs. The ledger records script exit status separately from skipped examples. To check its coverage against the manifests, run `python3 docs/audits/bdd/verify.py --repairs`.
+The [job ledger](test-run.tsv) lists every workspace `test`, `test:unit:*`, `test:contract*` and numbered `test:spec:*` script, plus four additional jobs. The ledger records script exit status separately from skipped examples. To check its coverage against the manifests, run `bun docs/audits/bdd/verify.ts --repairs`.
 
 * PASS for all 281 numbered spec partitions. The [model observations](route-results.tsv) cover 47 of 47 routes, including the 43 repaired journeys. The report also matched 397 acceptance cases, 18 cross-context journeys and six controlled quality checks.
 * PASS for 317 package jobs on Linux. Two transport disruption cases in the in-memory PubSub suite were skipped. Eight Swift clock tests ran on Linux.

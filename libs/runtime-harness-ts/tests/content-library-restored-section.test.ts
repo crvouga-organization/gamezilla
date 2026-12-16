@@ -98,7 +98,7 @@ test('a choice disappearing into the requested section still opens the library',
 test('choosing Play once opens the packs even while the old choices remain visible', async () => {
   const fixture = restoringSection('play', 'delayed');
   await openContentSection({ ui: fixture.ui, timeoutMs: 100 }, 'play');
-  expect(fixture.taps).toEqual([Handles.gameChoice('puzzle-library')]);
+  expect(fixture.taps).toEqual([Handles.gameChoiceSettings('puzzle-library')]);
   expect(await fixture.ui.get('content-play-packs').isVisible()).toBe(true);
 });
 

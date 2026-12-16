@@ -1,6 +1,6 @@
 # Audit progress and continuation ledger
 
-Anchor commit `e83e29f4f097f8adfc2a796757cfeb17adecd615`. Run `python3 docs/audits/bdd/verify.py` from the repository root to recheck the inventory, hashes, joins, local links, assignments, evidence and totals. This is a read-only consistency check. It cannot establish intent or rerun the product. The evidence files use literal tabs, one physical row per item, a header and compact JSON fields. Read them with quote interpretation disabled. Source lines are one-based. Variant keys retain their original IDs. Separate review fields from probe results.
+Anchor commit `e83e29f4f097f8adfc2a796757cfeb17adecd615`. Run `bun docs/audits/bdd/verify.ts` from the repository root to recheck the inventory, hashes, joins, local links, assignments, evidence and totals. This is a read-only consistency check. It cannot establish intent or rerun the product. The evidence files use literal tabs, one physical row per item, a header and compact JSON fields. Read them with quote interpretation disabled. Source lines are one-based. Variant keys retain their original IDs. Separate review fields from probe results.
 
 ## Work in order
 
@@ -17,7 +17,7 @@ Anchor commit `e83e29f4f097f8adfc2a796757cfeb17adecd615`. Run `python3 docs/audi
 |Models|All 47 routes replayed twice using independent algorithms. Both agree on the same 34 unhandled events. No product binding identified.|FAIL|
 |Semantics|Trace and callback indexes cover every example. Specific discrepancies have [occurrence records](evidence/feature-findings.tsv). Dynamic and uncorroborated semantics remain open.|FAIL for identified defects, UNVERIFIED elsewhere|
 |Process|Local instructions, templates, change controls, merged descriptions and all current-path histories indexed.|UNVERIFIED|
-|Reconciliation|[Verifier](verify.py) checks file and row closure. Detailed totals are in the [summary](summary.md).|PASS for inventory closure|
+|Reconciliation|[Verifier](verify.ts) checks file and row closure. Detailed totals are in the [summary](summary.md).|PASS for inventory closure|
 
 ## Reproduction notes
 

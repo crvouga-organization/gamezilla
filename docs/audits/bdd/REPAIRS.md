@@ -1,6 +1,6 @@
 # BDD remediation ledger
 
-**Overall verdict — FAIL.** This is a follow-up to the [original audit](summary.md) at `e83e29f4f097f8adfc2a796757cfeb17adecd615`. That inventory, the baseline and the individual line references in [findings](findings.md) remain historical. Run `python3 docs/audits/bdd/verify.py` to check the archived revision or add `--working-tree` to detect drift from that revision. Drift is expected after these edits. Use `python3 docs/audits/bdd/verify.py --repairs` to also check the follow-up tables, their joins, source hashes and counts. This reads the saved results without running the product.
+**Overall verdict — FAIL.** This is a follow-up to the [original audit](summary.md) at `e83e29f4f097f8adfc2a796757cfeb17adecd615`. That inventory, the baseline and the individual line references in [findings](findings.md) remain historical. Run `bun docs/audits/bdd/verify.ts` to check the archived revision or add `--working-tree` to detect drift from that revision. Drift is expected after these edits. Use `bun docs/audits/bdd/verify.ts --repairs` to also check the follow-up tables, their joins, source hashes and counts. This reads the saved results without running the product.
 
 ## What the checks establish
 

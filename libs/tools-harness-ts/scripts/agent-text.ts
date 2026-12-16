@@ -44,7 +44,9 @@ export const ALLOWED_MARKDOWN_BYTES: Readonly<Record<string, number>> = {
 };
 
 const AUDIT_DATA = new Set([
-  'docs/audits/bdd/verify.py',
+  'docs/audits/bdd/verify.ts',
+  'docs/audits/bdd/verify-io.ts',
+  'docs/audits/bdd/verify-repairs.ts',
   'docs/audits/bdd/comparison-results.tsv',
   'docs/audits/bdd/route-results.tsv',
   'docs/audits/bdd/server-gaps.tsv',
