@@ -46,9 +46,13 @@ export function AppServicesProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const env = useClientEnv();
+  const opening = useOpening();
   return (
     <ObjectStoreProvider value={env.objectStore}>
-      <TtsProvider apiUrl={env.serverUrl} preloadCompanion>
+      <TtsProvider
+        apiUrl={env.serverUrl}
+        preloadCompanionAfter={opening.afterReveal}
+      >
         <CompanionVoiceProvider
           createDialogue={preloadDialogue}
           value={createSpeak}
