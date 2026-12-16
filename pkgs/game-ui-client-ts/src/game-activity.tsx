@@ -7,7 +7,7 @@ import { GameScreen, playPolicy } from './game-screen/index';
 import { GameSection } from './game-section/index';
 import { CurrentGame } from './game-tile/index';
 
-export { useResultReveal } from './game-session-layout/result-reveal';
+export { useResultReveal } from './game-session-layout/game-result-dialog';
 
 type Topic =
   | {

@@ -1,3 +1,4 @@
+import { useOptionalTimers } from '@pkgs/clock-client-ts/solid';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { CrownIcon } from '@pkgs/ui-root-client-ts/icons';
@@ -8,7 +9,6 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 import styles from './game-result-dialog.module.css';
-import { useResultReveal } from './result-reveal';
 
 export type GameResultDialogState = {
   readonly open: Accessor<boolean>;
@@ -108,6 +108,26 @@ export function ShowResultButton(props: {
       />
     </span>
   );
+}
+
+const FINAL_POSITION_MS = 1250;
+
+/** Keep the final position on the board before a game that just ended reports its result. */
+export function useResultReveal(
+  finished: Accessor<boolean>,
+  skip?: Accessor<boolean>
+): Accessor<boolean> {
+  const timers = useOptionalTimers();
+  const [ready, setReady] = createSignal(untrack(finished));
+  createEffect(finished, (done, previous) => {
+    if (!done || previous === undefined || !timers || skip?.()) {
+      setReady(done);
+      return;
+    }
+    const timer = timers.setTimeout(() => setReady(true), FINAL_POSITION_MS);
+    return () => timers.clearTimeout(timer);
+  });
+  return () => finished() && ready();
 }
 
 export function useLessonResult(complete: Accessor<boolean>) {
