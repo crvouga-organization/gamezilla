@@ -4,7 +4,6 @@ run-name: "SLO Watch · ${{ github.event_name == 'schedule' && 'schedule' || 'ma
 
 permissions:
   contents: read
-  issues: write
 
 on:
   schedule:
@@ -28,7 +27,7 @@ jobs:
     environment: production
     permissions:
       contents: read
-      issues: write
+      issues: write # queue failing production SLOs and alerts as factory issues
     env:
       SECRETS_ENV: prd
       OBS_PROMETHEUS_URL: ${{ vars.OBS_PROMETHEUS_URL }}

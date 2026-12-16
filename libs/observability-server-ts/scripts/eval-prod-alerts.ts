@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process environment
 
+import { spawnSync } from 'node:child_process';
 import {
   appendFileSync,
   existsSync,
@@ -15,7 +16,13 @@ import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch'
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { createPrometheusClient } from '@pkgs/observability-root-shared-ts/prometheus';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { buildWorkItemsDocument } from '../src/alert-evidence';
+import type { EvidencePorts, ObsOutcome } from '../src/alert-evidence';
+import {
+  buildWorkItemsDocument,
+  cacheEvidencePorts,
+  collectCommandEvidence,
+} from '../src/alert-evidence';
+import { alertObsCommand } from '../src/alert-obs-command';
 import type { WorkItem, WorkItemsDocument } from '../src/alert-work-items';
 import { missingEvidence } from '../src/alert-work-items';
 import {
@@ -35,7 +42,52 @@ import { metricSettings } from '../src/slo-live';
 
 const REPO_ROOT = resolve(import.meta.dir, '../../..');
 const QUERY_TIMEOUT_MS = 30_000;
+const OBS_QUERY_TIMEOUT_MS = 20_000;
+const EVIDENCE_BUDGET_MS = 90_000;
 const MAX_RESPONSE_BYTES = 16 * 1_048_576;
+
+function runObs(args: readonly string[]): ObsOutcome {
+  const command = alertObsCommand(args, process.env);
+  const run = spawnSync(
+    process.execPath,
+    [join(REPO_ROOT, command.entry), ...command.args],
+    {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+      timeout: OBS_QUERY_TIMEOUT_MS,
+      maxBuffer: 32 * 1_048_576,
+      env: command.env,
+    }
+  );
+  return {
+    code: run.error === undefined ? run.status : null,
+    stdout: run.stdout ?? '',
+    stderr: run.stderr ?? '',
+  };
+}
+
+function createEvidencePorts(startMs: number): EvidencePorts {
+  return cacheEvidencePorts({
+    obs: runObs,
+    report: () => undefined,
+    nowMs: () => wallClock.now(),
+    deadlineMs: startMs + EVIDENCE_BUDGET_MS,
+  });
+}
+
+function attachRuleEvidence(
+  ruleItems: readonly WorkItem[],
+  ports: EvidencePorts
+): readonly WorkItem[] {
+  return ruleItems.map((item) =>
+    item.evidence.status === 'skipped'
+      ? {
+          ...item,
+          evidence: collectCommandEvidence(item.investigate, ports),
+        }
+      : item
+  );
+}
 
 function flagValue(argv: readonly string[], name: string): string | undefined {
   const index = argv.indexOf(`--${name}`);
@@ -140,6 +192,7 @@ async function runEvaluation(): Promise<void> {
     environments: [environment],
     items: [],
   };
+  const ports = createEvidencePorts(nowMs);
   if (!alertsOnly) {
     const failures = await evaluateLiveObjectives({
       files: sources,
@@ -151,22 +204,18 @@ async function runEvaluation(): Promise<void> {
       failures,
       environments: [environment],
       generatedAt,
-      ports: {
-        obs: () => ({ code: null, stdout: '', stderr: '' }),
-        report: () => undefined,
-        nowMs: () => nowMs,
-        deadlineMs: nowMs,
-      },
+      ports,
     });
     base = mergeWorkItemsDocuments(base, objectiveDoc.items, generatedAt);
   }
-  const ruleItems: readonly WorkItem[] = await evaluateAlertRules({
+  const rawRuleItems: readonly WorkItem[] = await evaluateAlertRules({
     rules,
     client,
     environment,
     nowMs,
     scope: 'non-burn',
   });
+  const ruleItems = attachRuleEvidence(rawRuleItems, ports);
   const finalDoc = mergeWorkItemsDocuments(base, ruleItems, generatedAt);
   writeOutput({ outPath, doc: finalDoc, alertsOnly });
   const evalFailed = ruleItems.some(

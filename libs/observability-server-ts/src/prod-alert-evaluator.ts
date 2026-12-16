@@ -19,7 +19,7 @@ import type {
 } from './alert-work-items';
 import { missingEvidence, redact } from './alert-work-items';
 import { alertingBinding } from './slo-alerts';
-import { liveNoEvidencePolicy, metricMeasures } from './slo-live';
+import { metricMeasures } from './slo-live';
 
 const PRODUCTION_ENVIRONMENTS: ReadonlySet<string> = new Set([
   'prd',
@@ -380,8 +380,6 @@ function collectObjectiveFailures(input: {
     if (result.evaluation.met) return [];
     const slo = input.doc.slos.find((s) => s.name === result.slo);
     if (slo === undefined) return [];
-    if (result.evaluation.noEvidence && liveNoEvidencePolicy(slo) === 'quiet')
-      return [];
     return [objectiveFailureFromResult({ ...input, slo, result })];
   });
 }
@@ -396,8 +394,6 @@ async function collectSloAlertFailures(input: {
   const alerts = await measureAlerts(input);
   return alerts.flatMap((alert) => {
     if (alert.ok) return [];
-    if (alert.noEvidence && liveNoEvidencePolicy(input.slo) === 'quiet')
-      return [];
     return [alertFailureFromResult({ ...input, alert })];
   });
 }
@@ -470,6 +466,18 @@ function mergeChecks(
   return out;
 }
 
+function mergeEvidence(
+  current: WorkItem['evidence'],
+  incoming: WorkItem['evidence']
+): WorkItem['evidence'] {
+  if (current.status === 'collected') return current;
+  if (incoming.status === 'collected') return incoming;
+  if (current.status === 'skipped' && incoming.status !== 'skipped') {
+    return incoming;
+  }
+  return current;
+}
+
 export function mergeWorkItemsDocuments(
   base: WorkItemsDocument,
   extra: readonly WorkItem[],
@@ -491,6 +499,7 @@ export function mergeWorkItemsDocuments(
       whatIsBroken:
         current.whatIsBroken === '' ? item.whatIsBroken : current.whatIsBroken,
       checks: mergeChecks(current.checks, item.checks),
+      evidence: mergeEvidence(current.evidence, item.evidence),
     });
   }
   return {
