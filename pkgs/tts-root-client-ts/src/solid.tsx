@@ -20,7 +20,6 @@ import type {
 } from '@pkgs/tts-root-shared-ts/tts-types';
 import type { Voice } from '@pkgs/tts-root-shared-ts/tts-voice';
 import { DEFAULT_TTS_VOICE } from '@pkgs/tts-root-shared-ts/tts-voice';
-import { useOpening } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -250,8 +249,11 @@ const TtsContext = defineContext<TtsApi>('Tts');
 export type TtsProviderProps = ParentProps<{
   /** Origin of the API Worker, e.g. `https://api.example.com`. */
   readonly apiUrl: string;
-  /** Preload every cue and skip playback if the recording is not ready. */
-  readonly preloadCompanion?: boolean;
+  /**
+   * Preload every cue and skip playback if the recording is not ready. The
+   * voice library is large, so it is fetched once this calls `start`.
+   */
+  readonly preloadCompanionAfter?: (start: () => void) => void;
   /** Optional transport for static recordings. */
   readonly fetch?: FetchFn;
 }>;
@@ -269,13 +271,14 @@ function computeSpeechVolume(
   );
 }
 
-function whenOpened(
-  opening: ReturnType<typeof useOpening>
+function whenStarted(
+  after: TtsProviderProps['preloadCompanionAfter']
 ): () => Promise<void> {
-  const opened = new Promise<void>((resolve) => {
-    opening.afterReveal(() => resolve());
+  const started = new Promise<void>((resolve) => {
+    if (after === undefined) resolve();
+    else after(() => resolve());
   });
-  return () => opened;
+  return () => started;
 }
 
 function setupCompanionPreload(
@@ -336,7 +339,8 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
     createSignal<TtsPlayerSnapshot>(IDLE_SNAPSHOT);
   const [currentText, setCurrentText] = createSignal<string | null>(null);
   const [envelope, setEnvelope] = createSignal<readonly number[] | null>(null);
-  const opened = whenOpened(useOpening());
+  const preloads = untrack(() => props.preloadCompanionAfter !== undefined);
+  const opened = whenStarted(untrack(() => props.preloadCompanionAfter));
   const controller = untrack(() =>
     createLazyTtsController({
       apiUrl: props.apiUrl,
@@ -345,9 +349,7 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
       audio,
       volume: () => untrack(speechVolume),
       opened,
-      initialProgress: props.preloadCompanion
-        ? { saved: 0, total: 0, busy: true }
-        : null,
+      initialProgress: preloads ? { saved: 0, total: 0, busy: true } : null,
       setSnapshot,
       setCurrentText,
       setEnvelope,
@@ -356,7 +358,7 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
   wireTtsEffects({ controller, speechVolume, snapshot, soundEngine });
   const origin = useOptionalOriginAvailability();
   const online = () => !origin || origin.getSnapshot().phase === 'available';
-  if (untrack(() => props.preloadCompanion)) {
+  if (preloads) {
     setupCompanionPreload(controller, online, origin);
   }
   const current = createMemo<TtsCurrent | null>(() => {

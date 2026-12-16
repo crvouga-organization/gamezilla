@@ -8406,13 +8406,11 @@
         "@pkgs/sounds-client-ts": "workspace:*",
         "@pkgs/sounds-shared-ts": "workspace:*",
         "@pkgs/tts-root-shared-ts": "workspace:*",
-        "@pkgs/ui-shell-client-ts": "workspace:*",
         "@solidjs/web": "catalog:",
         "solid-js": "catalog:",
       },
       "devDependencies": {
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
-        "@pkgs/clock-shared-ts": "workspace:*",
         "@solidjs/testing-library": "catalog:",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",

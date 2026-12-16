@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { HttpClientProvider } from '@pkgs/http-client-client-ts/solid';
 import { ObjectStoreProvider } from '@pkgs/object-store-root-client-ts/solid';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
@@ -26,19 +25,11 @@ import {
   DEFAULT_TTS_VOICE,
   ttsProviderIdForVoice,
 } from '@pkgs/tts-root-shared-ts/tts-voice';
-import {
-  BrowserOpening,
-  OpeningContent,
-} from '@pkgs/ui-shell-client-ts/opening';
 import { render } from '@solidjs/testing-library';
-import {
-  type Accessor,
-  createEffect,
-  createSignal,
-  flush,
-  type ParentProps,
-  Show,
-} from 'solid-js';
+import { type Accessor, createEffect, createSignal } from 'solid-js';
+
+const ORIGIN = 'https://example.test';
+const atOnce = (start: () => void): void => start();
 
 async function drain(): Promise<void> {
   for (let i = 0; i < 20; i++) await Promise.resolve();
@@ -273,7 +264,7 @@ test('preloading never starts playback and early cues cannot arrive late', async
     >
       <ObjectStoreProvider value={store}>
         <AudioPlaybackProvider value={audio}>
-          <TtsProvider apiUrl="https://example.test" preloadCompanion>
+          <TtsProvider apiUrl={ORIGIN} preloadCompanionAfter={atOnce}>
             <Companion args={args} />
           </TtsProvider>
         </AudioPlaybackProvider>
@@ -344,44 +335,6 @@ function CacheProbe(props: { readonly onSaved: () => void }) {
   return null;
 }
 
-function heldStartup() {
-  const shell = document.createElement('div');
-  shell.dataset['startupShell'] = '';
-  const root = document.createElement('div');
-  document.body.append(shell, root);
-  const time = createHarnessClock();
-  const [ready, setReady] = createSignal(false);
-  function Opening(props: ParentProps) {
-    return (
-      <BrowserOpening
-        root={root}
-        timers={time.timers}
-        frames={{ request: () => 0 }}
-      >
-        <Show when={ready()}>
-          <OpeningContent>Spaces</OpeningContent>
-        </Show>
-        {props.children}
-      </BrowserOpening>
-    );
-  }
-  return {
-    Opening,
-    reveal: async () => {
-      setReady(true);
-      for (let i = 0; i < 4; i++) {
-        flush();
-        time.clock.advance(500);
-        await settle();
-      }
-    },
-    remove: () => {
-      shell.remove();
-      root.remove();
-    },
-  };
-}
-
 async function settle(): Promise<void> {
   for (let i = 0; i < 20; i++) {
     await new Promise<void>((resolve) => setImmediate(resolve));
@@ -407,41 +360,45 @@ async function mountOpeningApp() {
   const audio = createInMemoryAudioPlaybackPort();
   const onDevice = present([...companionRecordings()].at(-1), 'last cue');
   await cacheCue(store, onDevice);
-  const startup = heldStartup();
+  const starts: (() => void)[] = [];
   const scanned = Promise.withResolvers<void>();
+  const requested = Promise.withResolvers<void>();
   let requests = 0;
   const fetch = async () => {
     requests += 1;
+    requested.resolve();
     return new Response('audio', {
       headers: { 'Content-Type': 'audio/mpeg' },
     });
   };
   const [args, setArgs] = createSignal<SpeakArgs>({ text: '', enabled: false });
   const mounted = render(() => (
-    <startup.Opening>
-      <HttpClientProvider value={{ fetch }}>
-        <ObjectStoreProvider value={store}>
-          <AudioPlaybackProvider value={audio}>
-            <TtsProvider apiUrl="https://example.test" preloadCompanion>
-              <CacheProbe onSaved={scanned.resolve} />
-              <Companion args={args} />
-            </TtsProvider>
-          </AudioPlaybackProvider>
-        </ObjectStoreProvider>
-      </HttpClientProvider>
-    </startup.Opening>
+    <HttpClientProvider value={{ fetch }}>
+      <ObjectStoreProvider value={store}>
+        <AudioPlaybackProvider value={audio}>
+          <TtsProvider
+            apiUrl="https://example.test"
+            preloadCompanionAfter={(start) => starts.push(start)}
+          >
+            <CacheProbe onSaved={scanned.resolve} />
+            <Companion args={args} />
+          </TtsProvider>
+        </AudioPlaybackProvider>
+      </ObjectStoreProvider>
+    </HttpClientProvider>
   ));
   await scanned.promise;
   await settle();
   return {
     audio,
     requests: () => requests,
+    requested: requested.promise,
     cueOnDevice: () => setArgs({ text: onDevice, contextKey: 'opening' }),
-    reveal: startup.reveal,
-    unmount: () => {
-      mounted.unmount();
-      startup.remove();
+    openFirstScreen: async () => {
+      for (const start of starts.splice(0)) start();
+      await settle();
     },
+    unmount: mounted.unmount,
   };
 }
 
@@ -451,7 +408,8 @@ test('voice lines wait for the first screen, while cached ones already play', as
   await settle();
   expect(firstPlayerIsPlaying(app.audio)).toBe(true);
   expect(app.requests()).toBe(0);
-  await app.reveal();
+  await app.openFirstScreen();
+  await app.requested;
   expect(app.requests()).toBeGreaterThan(0);
   app.unmount();
 });
@@ -459,6 +417,6 @@ test('voice lines wait for the first screen, while cached ones already play', as
 test('leaving before the first screen downloads no voice lines', async () => {
   const app = await mountOpeningApp();
   app.unmount();
-  await app.reveal();
+  await app.openFirstScreen();
   expect(app.requests()).toBe(0);
 });

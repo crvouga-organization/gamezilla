@@ -11,8 +11,7 @@
         "@pkgs/solid-context-client-ts#src",
         "@pkgs/sounds-client-ts#src",
         "@pkgs/sounds-shared-ts#src",
-        "@pkgs/tts-root-shared-ts#src",
-        "@pkgs/ui-shell-client-ts#src"
+        "@pkgs/tts-root-shared-ts#src"
       ]
     }
   }
