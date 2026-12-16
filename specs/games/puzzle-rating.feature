@@ -115,8 +115,8 @@ Feature: Puzzle rating
 
     @regression:puzzle-wrong-move-half-credit
     Scenario: A wrong move costs the same as a hint
-      Given Alice is solving the game's known puzzle
-      And Bob is solving the game's known puzzle
+      Given Alice is solving a puzzle rated 1300
+      And Bob is solving a puzzle rated 1300
       And Bob has taken a hint
       And Bob has solved the puzzle
       When Alice plays a wrong move
