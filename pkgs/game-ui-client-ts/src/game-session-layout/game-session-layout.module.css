@@ -58,8 +58,8 @@
 @container game-column (width < 550px) or (
   (width < 880px) and (height >= 440px)
 ) {
-  [data-game-column]:has(> [data-puzzle-attempt])
-    > [data-game-heading]
+  [data-game-column]:has(> [data-game-fixed][data-puzzle-attempt])
+    > [data-game-heading]:first-child
     > [data-game-facts] {
     display: contents;
   }
@@ -70,7 +70,11 @@
 ) {
   [data-game-fixed]
     [data-component="GameActions"]
-    [data-component^="Stack"] {
+    > [data-component="StackVertical"],
+  [data-game-fixed]
+    [data-component="GameActions"]
+    > [data-component="StackVertical"]
+    > [data-component="StackHorizontal"] {
     display: contents;
   }
 }
