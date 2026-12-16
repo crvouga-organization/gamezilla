@@ -28,18 +28,21 @@ const APPLE_LAUNCH_IMAGE = new RegExp(
 );
 
 export function pairAppleLaunchImages(html: string): string {
-  return html.replace(APPLE_LAUNCH_IMAGE, (link, prefix, size, media) => {
-    if (media.includes('prefers-color-scheme')) return link;
-    const tag = (scheme: 'dark' | 'light') => {
-      const href = `${prefix}${scheme}-${size}`;
-      const query = `(prefers-color-scheme: ${scheme}) and ${media}`;
-      return (
-        `<link rel="apple-touch-startup-image" href="${href}"\n` +
-        `    media="${query}" />`
-      );
-    };
-    return `${tag('dark')}\n  ${tag('light')}`;
-  });
+  return html.replace(
+    APPLE_LAUNCH_IMAGE,
+    (link: string, prefix: string, size: string, media: string) => {
+      if (media.includes('prefers-color-scheme')) return link;
+      const tag = (scheme: 'dark' | 'light') => {
+        const href = `${prefix}${scheme}-${size}`;
+        const query = `(prefers-color-scheme: ${scheme}) and ${media}`;
+        return (
+          `<link rel="apple-touch-startup-image" href="${href}"\n` +
+          `    media="${query}" />`
+        );
+      };
+      return `${tag('dark')}\n  ${tag('light')}`;
+    }
+  );
 }
 
 function installedDocument(html: string) {
