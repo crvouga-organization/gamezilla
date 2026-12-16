@@ -1,0 +1,4 @@
+{
+  "summary": "Manage subscription in the iOS and Android apps opened the device store's subscription page even for a membership bought on the web, so a Stripe member found nothing to manage. Fixed by opening the portal of the provider that bills the membership, with a web return address the server accepts.",
+  "regressionTest": "libs/billing-client-ts/tests/manage-membership.test.ts"
+}
