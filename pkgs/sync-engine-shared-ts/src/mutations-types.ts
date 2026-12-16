@@ -73,7 +73,6 @@ export type Mutation<A> = {
   readonly retainRowsOnRejection?: boolean;
   readonly contentRulesTime?: 'created' | 'replayed';
   readonly requiresOnline?: boolean;
-  readonly startedByApp?: boolean;
   readonly run: MutationRun<A>;
 };
 

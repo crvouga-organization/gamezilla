@@ -6,7 +6,7 @@ import type {
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Value } from '@pkgs/sql-root-shared-ts/sql';
 import type { OwnerLane, RunExclusive } from './owner-queue';
-import { laneOfSql } from './owner-queue';
+import { readLaneOfSql } from './owner-queue';
 import type { RpcRequest, RpcResponse, SqlWire } from './rpc';
 import { RPC_ERROR_TX_ABORTED, serializeError, withErrorCode } from './rpc';
 import { isSqlWire, sqlBatchFromWire, sqlFromWire } from './sql-wire';
@@ -53,7 +53,7 @@ function isBytesPayload(
 }
 
 function laneOf(sql: SqlWire): OwnerLane | undefined {
-  return laneOfSql(sql.sql);
+  return readLaneOfSql(sql.sql);
 }
 
 const preparedStatementLanes = new WeakMap<
@@ -197,12 +197,11 @@ async function handleRun(
   deps: OwnerHandlerDeps,
   request: RpcRequest
 ): Promise<RpcResponse> {
-  const sql = checkedPayload(request, isSqlWire);
   const result = await deps.runExclusive(async () => {
-    const out = await runSql(deps, sql);
+    const out = await runSql(deps, checkedPayload(request, isSqlWire));
     deps.emitChanged(undefined, requestOrigin(request));
     return out;
-  }, laneOf(sql));
+  });
   return { id: request.id, ok: true, result };
 }
 

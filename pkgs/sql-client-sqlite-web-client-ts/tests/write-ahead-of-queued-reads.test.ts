@@ -172,33 +172,3 @@ describe('a change the person makes while screens are reading', () => {
     await db.close();
   });
 });
-
-// regression: own-change-waits-behind-sync-bookkeeping
-describe('a change the person makes during sync housekeeping', () => {
-  test('does not wait for sync bookkeeping already queued', async () => {
-    const db = await openRuntime();
-    await db.send('run', {
-      sql: 'CREATE TABLE sync_engine_scope_meta (deleted_at TEXT)',
-      values: [],
-    });
-    db.log.length = 0;
-    await Promise.all([
-      db.read('a'),
-      db.read('b'),
-      db.send('run', {
-        sql: "UPDATE sync_engine_scope_meta SET deleted_at = 'bookkeeping'",
-        values: [],
-      }),
-      db.read('c'),
-      db.write('move'),
-    ]);
-    expect(statementsOf(db.log)).toEqual([
-      'move',
-      'a',
-      'b',
-      'bookkeeping',
-      'c',
-    ]);
-    await db.close();
-  });
-});

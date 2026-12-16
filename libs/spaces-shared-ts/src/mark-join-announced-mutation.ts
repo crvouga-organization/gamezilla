@@ -4,7 +4,6 @@ import { spaceOpenSessionEntityId } from './participation-ids';
 import { spaceIdArgs } from './space-mutation-helpers';
 export const markSpaceJoinAnnouncedMutation = defineMutation({
   name: 'markSpaceJoinAnnounced',
-  startedByApp: true,
   args: spaceIdArgs,
   async run({ tx, env }, { spaceId }) {
     await tx.run(sql`

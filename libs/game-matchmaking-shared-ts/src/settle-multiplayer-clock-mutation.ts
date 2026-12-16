@@ -3,7 +3,6 @@ import { gameCommandArgs, runGameCommand } from './game-command';
 
 export const settleMultiplayerClockMutation = defineMutation({
   name: 'settleMultiplayerClock',
-  startedByApp: true,
   requiresOnline: true,
   pendingUx: 'pending',
   args: gameCommandArgs,

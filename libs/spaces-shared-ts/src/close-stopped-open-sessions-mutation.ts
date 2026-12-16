@@ -17,7 +17,6 @@ export const closeStoppedOpenSessionsMutation = defineMutation({
 
 export const closeEndedOpenSessionsMutation = defineMutation({
   name: 'closeEndedOpenSessions',
-  startedByApp: true,
   args: closeStoppedOpenSessionsMutation.args,
   run: closeStoppedOpenSessionsMutation.run,
 });

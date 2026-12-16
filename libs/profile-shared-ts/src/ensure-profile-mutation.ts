@@ -14,7 +14,6 @@ import {
 
 export const ensureProfileMutation = defineMutation({
   name: 'ensureProfile',
-  startedByApp: true,
   args: z.object({
     avatarConfig: avatarConfigArg.optional(),
     username: z.string().optional(),

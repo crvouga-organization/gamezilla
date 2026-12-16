@@ -16,7 +16,6 @@ const deviceSnapshot = z.object({
 
 export const ensureDeviceMutation = defineMutation({
   name: 'ensureDevice',
-  startedByApp: true,
   args: deviceSnapshot,
   async run({ tx, env }, snapshot) {
     const now = env.now().toISOString();

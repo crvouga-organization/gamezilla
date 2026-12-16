@@ -86,7 +86,6 @@ export function gameSessionSeatsNoteHolds(
 
 export const noteGameSessionSeatsMutation = defineMutation({
   name: 'noteGameSessionSeats',
-  startedByApp: true,
   args: noteGameSessionSeatsArgs,
   async run(ctx, args) {
     const iso = ctx.env.now().toISOString();

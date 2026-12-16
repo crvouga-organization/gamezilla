@@ -5,7 +5,7 @@ import type {
   SqlClient,
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
-import { createNativeSqlQueue, laneOfSql } from './sqlite-queue';
+import { createNativeSqlQueue, readLaneOfSql } from './sqlite-queue';
 
 export type EncodedSqlParam =
   | { readonly t: 'n' }
@@ -230,24 +230,21 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
   query<T extends Record<string, unknown>>(q: Sql<T>): Promise<T[]> {
     return this.runExclusive(
       () => this.execQuery<T>(q.sql, q.values),
-      laneOfSql(q.sql)
+      readLaneOfSql(q.sql)
     );
   }
 
   run(q: Sql<unknown>): Promise<RunResult> {
-    return this.runExclusive(
-      () => this.execRun(q.sql, q.values),
-      laneOfSql(q.sql)
-    );
+    return this.runExclusive(() => this.execRun(q.sql, q.values));
   }
 
   prepare<T extends Record<string, unknown>>(q: Sql<T>): PreparedStatement<T> {
-    const lane = laneOfSql(q.sql);
+    const readLane = readLaneOfSql(q.sql);
     return {
       query: (params?: Value[]) =>
         this.runExclusive(
           () => this.execQuery<T>(q.sql, params ?? q.values),
-          lane
+          readLane
         ),
       run: (params?: Value[]) =>
         this.runExclusive(() => this.execRun(q.sql, params ?? q.values)),

@@ -281,39 +281,3 @@ test('runs a transaction ahead of queued SELECT and WITH reads without starving 
   ).toEqual(['r1', 'write', 'write', 'r2']);
   await client.disconnect();
 });
-
-test('runs a transaction ahead of a queued sync bookkeeping write', async () => {
-  const base = createFakeNativePlugin();
-  const seen: string[] = [];
-  const plugin: NativeSqlitePlugin = {
-    ...base,
-    async execute(options) {
-      if (options.sql !== 'BEGIN' && options.sql !== 'COMMIT') {
-        seen.push(options.sql);
-      }
-      return base.execute(options);
-    },
-  };
-  const client = createNativeSqliteClient('bookkeeping-test', plugin);
-  await client.connect();
-  await client.run(sql`CREATE TABLE moves (id TEXT)`);
-  await client.run(sql`CREATE TABLE sync_engine_scope_meta (deleted_at TEXT)`);
-  seen.length = 0;
-
-  await Promise.all([
-    client.query<{ name: string }>(sql`SELECT 'r1' AS name`),
-    client.run(
-      sql`UPDATE sync_engine_scope_meta SET deleted_at = ${'bookkeeping'}`
-    ),
-    client.transaction(async (tx) => {
-      await tx.run(sql`INSERT INTO moves VALUES (${'move'})`);
-    }),
-  ]);
-
-  expect(seen.map((text) => text.split(' ')[0])).toEqual([
-    'INSERT',
-    'SELECT',
-    'UPDATE',
-  ]);
-  await client.disconnect();
-});
