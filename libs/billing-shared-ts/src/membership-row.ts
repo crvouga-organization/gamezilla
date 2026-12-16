@@ -1,4 +1,5 @@
 export type MembershipRow = {
+  readonly provider?: string | null | undefined;
   readonly status: string | null;
   readonly price_key: string | null;
   readonly current_period_end: string | null;
