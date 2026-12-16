@@ -10,7 +10,9 @@ import {
   requestRoomTicket,
 } from '@libs/spaces-shared-ts/space-room-url';
 import { useHttpClient } from '@pkgs/http-client-client-ts/solid';
+import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { type Accessor, untrack } from 'solid-js';
+import { spaceParticipationAwaitsUpload } from './space-participation-upload';
 
 export type SpaceRoomAdmission =
   | { readonly verdict: 'admitted' }
@@ -49,8 +51,13 @@ export function useSpaceRoomAdmission(
   const deviceId = useMyDeviceId();
   const ambientToken = useFreshAuthToken();
   const getFreshToken = useGetFreshAuthToken();
+  const engine = useSyncEngine();
   return async () => {
     try {
+      if (await spaceParticipationAwaitsUpload(engine.db, untrack(spaceId))) {
+        engine.wakeUploads();
+        return { verdict: 'unknown', reason: 'participation not uploaded yet' };
+      }
       const token =
         (await getFreshToken().catch(() => null)) ?? untrack(ambientToken);
       const apiUrl = configService.getApiUrl();

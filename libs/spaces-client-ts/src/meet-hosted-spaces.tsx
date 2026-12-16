@@ -12,6 +12,7 @@ import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect, createMemo } from 'solid-js';
 import { useHostingInvite } from './hosting-invite';
 import { hostingOverLimit } from './hosting-over-limit';
+import { spaceIdFromArgs } from './space-participation-upload';
 import { SpaceProbe } from './space-probe';
 import { spaceDetailHref } from './space-routes';
 
@@ -21,18 +22,6 @@ type ArgsRow = { readonly args: string };
 function routeSpaceId(path: string): string | null {
   const match = /^\/space\/([^/?#]+)/.exec(path);
   return match?.[1] ?? null;
-}
-
-function spaceIdFromArgs(args: string): string | null {
-  try {
-    const parsed: unknown = JSON.parse(args);
-    if (typeof parsed !== 'object' || parsed === null || !('spaceId' in parsed))
-      return null;
-    const id = parsed.spaceId;
-    return typeof id === 'string' && id.length > 0 ? id : null;
-  } catch {
-    return null;
-  }
 }
 
 function idsOf(rows: readonly IdRow[]): ReadonlySet<string> {

@@ -16,6 +16,26 @@ const OUTAGE_MS = 45_000;
 const STEP_MS = 5_000;
 const OUTAGE_STEPS = OUTAGE_MS / STEP_MS;
 
+test('a host whose new space has yet to upload is never told it cannot be reached', async () => {
+  // regression: space-unreachable-before-start-uploads
+  await using s = await openHarness();
+  await s.apply(focusActor, 'alice');
+  s.harness.net.holdHttp('alice', '/api/mutations');
+  await s.apply(startSpace, 'alice');
+  expect(await s.read(activeSpaceVisible, 'alice')).toBe(true);
+
+  for (let step = 0; step < OUTAGE_STEPS; step++) {
+    await s.apply(letTimePass, STEP_MS);
+    expect(await s.read(spaceUnreachableShown, 'alice')).toBe(false);
+    expect(await s.read(activeSpaceVisible, 'alice')).toBe(true);
+  }
+
+  s.harness.net.releaseHttp('alice', '/api/mutations');
+  await s.apply(letTimePass, OUTAGE_MS);
+  expect(await s.read(spaceUnreachableShown, 'alice')).toBe(false);
+  expect(await s.read(activeSpaceVisible, 'alice')).toBe(true);
+}, 120_000);
+
 test('a host whose room connection stays down while online is never told their space cannot be reached', async () => {
   // regression: space-unreachable-while-room-reconnects
   await using s = await openHarness();
