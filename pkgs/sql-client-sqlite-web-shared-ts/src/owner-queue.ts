@@ -7,6 +7,19 @@ export type RunExclusive = <T>(
 
 export const MAX_READ_OVERTAKES = 4;
 
+const LEADING_SELECT_RE = /^\s*SELECT\b/i;
+const LEADING_WITH_RE = /^\s*WITH\b/i;
+const WRITE_KEYWORD_RE = /\b(?:INSERT|UPDATE|DELETE|REPLACE)\b/i;
+
+export function isReadOnlySql(sqlText: string): boolean {
+  if (LEADING_SELECT_RE.test(sqlText)) return true;
+  return LEADING_WITH_RE.test(sqlText) && !WRITE_KEYWORD_RE.test(sqlText);
+}
+
+export function readLaneOfSql(sqlText: string): OwnerLane | undefined {
+  return isReadOnlySql(sqlText) ? 'read' : undefined;
+}
+
 type Job = {
   readonly lane: OwnerLane | undefined;
   overtaken: number;

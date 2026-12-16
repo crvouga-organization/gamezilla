@@ -7,10 +7,28 @@ export type MutationRegistrySource =
   | MutationRegistry
   | (() => Promise<MutationRegistry>);
 
+const resolvedMutationRegistries = new WeakMap<
+  () => Promise<MutationRegistry>,
+  MutationRegistry
+>();
+
+export function peekMutationRegistry(
+  source: MutationRegistrySource
+): MutationRegistry | undefined {
+  return typeof source === 'function'
+    ? resolvedMutationRegistries.get(source)
+    : source;
+}
+
 export async function resolveMutationRegistry(
   source: MutationRegistrySource
 ): Promise<MutationRegistry> {
-  return typeof source === 'function' ? await source() : source;
+  if (typeof source !== 'function') return source;
+  const cached = resolvedMutationRegistries.get(source);
+  if (cached !== undefined) return cached;
+  const resolved = await source();
+  resolvedMutationRegistries.set(source, resolved);
+  return resolved;
 }
 
 export type ResolvedLocalSyncEngineOptions = Omit<
