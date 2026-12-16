@@ -8,13 +8,18 @@ const ACCOUNT_RUNNER_POOL = 20;
 const RESERVE_SLOTS = 2;
 const HARD_MAX_SHARDS = 18;
 const MIN_SCENARIOS_PER_SHARD = 12;
+const LARGE_SWEEP_THRESHOLD = 200;
+const LARGE_SWEEP_MIN_SHARDS = 12;
 
 const KNOWN_WORKFLOW_SLOTS: ReadonlyMap<string, number> = new Map([
-  ['.github/workflows/factory-scope.yml', 1],
+  ['.github/workflows/factory-scope.yml', 0],
+  ['.github/workflows/ci-watchdog.yml', 0],
+  ['.github/workflows/ci-failure-issues.yml', 0],
+  ['.github/workflows/slo-watch.yml', 0],
+  ['.github/workflows/verify-pr.yml', 1],
+  ['.github/workflows/typecheck-cache.yml', 1],
+  ['dynamic/github-code-scanning/codeql', 1],
   ['.github/workflows/deploy.yml', 2],
-  ['.github/workflows/ci-watchdog.yml', 1],
-  ['.github/workflows/ci-failure-issues.yml', 1],
-  ['.github/workflows/slo-watch.yml', 1],
 ]);
 
 export function computeShardCount(options: {
@@ -30,14 +35,17 @@ export function computeShardCount(options: {
     1,
     ACCOUNT_RUNNER_POOL - RESERVE_SLOTS - Math.max(0, options.occupiedRunners)
   );
+  const minShards =
+    options.scenarioCount >= LARGE_SWEEP_THRESHOLD ? LARGE_SWEEP_MIN_SHARDS : 1;
+  const effectiveCapacity = Math.max(minShards, byCapacity);
   const ceiling = Math.max(
     1,
-    Math.min(HARD_MAX_SHARDS, options.requestedMax, byCapacity)
+    Math.min(HARD_MAX_SHARDS, options.requestedMax, effectiveCapacity)
   );
   return Math.max(1, Math.min(byWork, ceiling));
 }
 
-function runWeight(run: unknown, ownRunId: string): number {
+export function runWeight(run: unknown, ownRunId: string): number {
   if (typeof run !== 'object' || run === null) return 0;
   const id = 'id' in run ? String(run.id) : '';
   if (id === ownRunId) return 0;
