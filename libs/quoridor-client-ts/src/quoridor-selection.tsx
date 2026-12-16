@@ -62,7 +62,7 @@ function previewMessage(
 ): string {
   const game = props.state.game();
   const reason = wallRefusal(game, action);
-  if (reason === null && props.state.tool() === 'move')
+  if (reason === null && !confirmWalls && props.state.tool() === 'move')
     return t`${quoridorBoundary(action)}. Release to place.`;
   const note =
     reason === null && !confirmWalls
@@ -211,8 +211,11 @@ function createSelectionCommands(
   };
   const chooseWall = (wall: string) => {
     const reason = wallRefusal(game(), wall);
-    if (reason === null) place(wall);
-    else {
+    if (reason === null) {
+      if (confirmWalls()) record(wall);
+      else place(wall);
+    } else {
+      cancel();
       cue('selection-cancelled');
       gameCues.play('refused');
       props.state.setRefusal(quoridorWallMessage(reason, game().mode));

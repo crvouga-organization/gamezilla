@@ -36,13 +36,20 @@ async function playFromBoard(page: Page, phone: boolean): Promise<void> {
   expect(await center(cell('e5'))).toEqual(e5);
   if (phone) await touch.touch('touchEnd', []);
   else await page.mouse.up();
+  const place = page.getByTestId('game-session-board-wall-commit');
+  await expect(place).toBeInViewport({ ratio: 1 });
+  await expect(cell('d4')).toHaveAttribute('data-edge-top', 'false');
+  expect(await center(cell('d4'))).toEqual(d4);
+  await place.click();
   await expect(cell('d4')).toHaveAttribute('data-edge-top', 'true');
+  expect(await center(cell('e5'))).toEqual(e5);
   if (phone) await pressWithoutLifting(page, touch, vertical);
   else await tap(vertical);
   await expect(
     page.getByTestId('game-session-board-wall-status')
   ).toContainText('crosses');
   await touch.drag(vertical, { ...vertical, x: vertical.x + step * 2 });
+  await place.click();
 
   await expect(cell('f4')).toHaveAttribute('data-edge-right', 'true');
   await touch.drag(await center(cell('e1')), await center(cell('e4')));
@@ -132,7 +139,7 @@ test.describe('mouse', () => {
   });
 });
 
-test('Hill commits one gap tap and accepts a destination tap at 320px', async ({
+test('Hill previews a gap tap until placed and accepts a destination tap at 320px', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
@@ -144,6 +151,14 @@ test('Hill commits one gap tap and accepts a destination tap at 320px', async ({
   const d4 = await center(board.locator('[data-cell="d4"]'));
   const e5 = await center(board.locator('[data-cell="e5"]'));
   await page.touchscreen.tap(d4.x + (e5.x - d4.x) / 4, (d4.y + e5.y) / 2);
+  await expect(board.locator('[data-cell="d4"]')).toHaveAttribute(
+    'data-preview-wall',
+    'h'
+  );
+  await expect(board.locator('[data-wall]')).toHaveCount(0);
+  const place = page.getByTestId('game-session-board-wall-commit');
+  await expect(place).toBeInViewport({ ratio: 1 });
+  await place.tap();
   await expect(board.locator('[data-cell="d4"]')).toHaveAttribute(
     'data-wall',
     'h'

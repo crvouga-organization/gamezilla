@@ -32,7 +32,7 @@ function detourCopy(hill: boolean) {
         ? t`Use the upright wall beside d6 as one side of a corner. Block North’s straight path.`
         : t`The wall beside d6 already closes one exit. Extend the detour to the right.`,
     explanation: () =>
-      t`Compare routes and select a pawn to see every shortest path. Counts ignore pawns and jumps. Slide between gaps to compare walls. Release over a square to cancel or in a gap to place.`,
+      t`Compare routes and select a pawn to see every shortest path. Counts ignore pawns and jumps. Slide between gaps to compare walls. Release over a square to cancel or in a gap to keep the preview.`,
     mistakePrompt: () =>
       t`Check each distance before you commit. Only North should take a longer route.`,
     success: () =>
