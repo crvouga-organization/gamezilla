@@ -53,6 +53,7 @@ function openingCodeSplittingGroups(
       name: subgroup.name,
       test: (id: string) => readGroups().opening.has(id) && subgroup.match(id),
       priority: subgroups.length + 1 - index,
+      maxSize: Number(process.env['EXP_MAX'] ?? 0) || undefined,
     })),
     {
       name: 'opening',
