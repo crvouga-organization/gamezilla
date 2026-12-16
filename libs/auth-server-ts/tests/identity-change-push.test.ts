@@ -12,7 +12,7 @@ import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcil
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
 import { Hono } from 'hono';
 
@@ -33,6 +33,38 @@ const SIGNED_IN: AuthServerPort = {
 };
 
 const SERVER_ONLY = new Set(['outbox_deliveries', 'outbox_events']);
+
+const FILLED_ON_DEVICE = new Set(['id', 'created_at', 'updated_at']);
+
+async function columnsANewDeviceNeeds(
+  db: SqlClient,
+  table: string
+): Promise<string[]> {
+  const columns = await db.query(
+    sql<{ name: string }>`SELECT name FROM pragma_table_info(${table})`
+  );
+  return columns
+    .map(({ name }) => name)
+    .filter((name) => !FILLED_ON_DEVICE.has(name));
+}
+
+async function unnamedColumns(
+  db: SqlClient,
+  rows: Readonly<Record<string, readonly object[]>>
+): Promise<string[]> {
+  const unnamed: string[] = [];
+  for (const [table, list] of Object.entries(rows)) {
+    const needed = await columnsANewDeviceNeeds(db, table);
+    unnamed.push(
+      ...list.flatMap((row) =>
+        needed
+          .filter((name) => !Object.hasOwn(row, name))
+          .map((name) => `${table}.${name}`)
+      )
+    );
+  }
+  return unnamed;
+}
 
 const WRITE = /\b(?:INSERT\s+INTO|UPDATE(?!\s+SET\b)|DELETE\s+FROM)\s+(\w+)/gi;
 
@@ -118,7 +150,7 @@ test('identity pushes name every table identity routes write', async () => {
   }
 });
 
-test('identity routes carry row images when the device stays on one user and skip no-op anon ensure', async () => {
+test('identity routes carry row images a new device accepts and skip no-op anon ensure', async () => {
   const db = SqlClientImplBunSqlite.open(':memory:');
   await db.connect();
   try {
@@ -128,7 +160,7 @@ test('identity routes carry row images when the device stays on one user and ski
     const pushes: Array<{
       readonly userIds: readonly string[];
       readonly tables: readonly string[];
-      readonly rows: Readonly<Record<string, readonly unknown[]>> | undefined;
+      readonly rows: Readonly<Record<string, readonly object[]>> | undefined;
     }> = [];
     const routes = new AuthApiRoutes(
       ports.clock,
@@ -174,6 +206,9 @@ test('identity routes carry row images when the device stays on one user and ski
       'auth_external_accounts',
       'auth_users',
     ]);
+
+    for (const push of pushes)
+      expect(await unnamedColumns(db, push.rows ?? {})).toEqual([]);
   } finally {
     await db.disconnect();
   }
