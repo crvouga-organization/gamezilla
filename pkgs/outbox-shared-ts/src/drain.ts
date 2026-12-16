@@ -215,10 +215,11 @@ async function commitLockedTx(
 async function commitUnpreparedClaim(
   args: ClaimCommitArgs
 ): Promise<{ processed: number; exhausted: number }> {
-  let finish = (_success: boolean): void => undefined;
+  let timer: ((success: boolean) => void) | undefined;
+  const finish = (success: boolean): void => timer?.(success);
   try {
     const result = await commitLockedTx(args, () => {
-      finish = startDeliveryTimer(args.deps, args.claim);
+      timer ??= startDeliveryTimer(args.deps, args.claim);
     });
     finish(result.processed > 0);
     return result;
