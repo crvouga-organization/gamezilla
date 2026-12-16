@@ -12,7 +12,12 @@ import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transpo
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { renderApplication } from '@pkgs/ui-shell-client-ts/browser-entry';
-import { AfterReveal, BrowserOpening } from '@pkgs/ui-shell-client-ts/opening';
+import {
+  AfterReveal,
+  BrowserOpening,
+  OpeningContent,
+  OpeningStep,
+} from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
 import { type Component, createSignal, onCleanup, Show } from 'solid-js';
 import type {
@@ -189,6 +194,11 @@ function renderColdSpacesScreen(
       showDiscover
       onStartSpace={onStartSpace}
       onOpenSpace={() => undefined}
+      wrapLobby={(lobby) => (
+        <OpeningStep>
+          <OpeningContent>{lobby}</OpeningContent>
+        </OpeningStep>
+      )}
     />
   );
 }

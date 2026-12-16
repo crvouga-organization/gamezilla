@@ -1,4 +1,3 @@
-import { ActionNotice } from '@pkgs/ui-root-client-ts/action-notice';
 import type { IconProps } from '@pkgs/ui-root-client-ts/create-icon';
 import {
   EmptyState,
@@ -42,7 +41,12 @@ import {
   type ContentScope,
   statePolicy,
 } from './content-policy';
+import { Heading, lazyUiComponent, Narrative } from './semantic-content';
 import type { Tracking } from './structure-policy';
+
+const ActionNotice = lazyUiComponent(() =>
+  import('@pkgs/ui-root-client-ts/action-notice').then((m) => m.ActionNotice)
+);
 
 type AlertsProps = {
   dataSet?: Tracking | undefined;
@@ -404,7 +408,6 @@ import {
   StateBlockActions,
   StateBlockIcon,
 } from '@pkgs/ui-root-client-ts/state-block';
-import { Heading, Narrative } from './semantic-content';
 import { Region, Section } from './semantic-section';
 
 type RecoveryProps = {

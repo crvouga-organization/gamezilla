@@ -290,8 +290,12 @@ export function Signal(props: SignalMeaning): JSX.Element {
   );
 }
 
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
 import type { Named, Value } from './interaction-policy';
+import { lazyUiComponent } from './semantic-content';
+
+const Switch = lazyUiComponent(() =>
+  import('@pkgs/ui-root-client-ts/switch').then((m) => m.Switch)
+);
 export function Setting(props: Named & Value<boolean>): JSX.Element {
   return (
     <Switch
