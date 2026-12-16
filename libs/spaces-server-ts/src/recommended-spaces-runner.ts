@@ -141,19 +141,19 @@ function spaceCandidatesCtes(viewerId: string) {
     ),
     candidate_spaces AS (
       SELECT
-        s.id, s.title, s.host_id, s.visibility,
+        s.id, s.title, s.host_account_id AS host_id, s.visibility,
         s.host_account_id, s.host_member_id,
         p.username AS host_username, p.avatar_config AS host_avatar_config
       FROM spaces AS s
-      INNER JOIN profile AS p ON p.id = s.host_id AND p.deleted_at IS NULL
-      WHERE (s.stopped_at IS NULL AND s.ended_at IS NULL) AND s.deleted_at IS NULL AND s.host_id <> ${viewerId}
+      INNER JOIN profile AS p ON p.id = s.host_account_id AND p.deleted_at IS NULL
+      WHERE (s.stopped_at IS NULL AND s.ended_at IS NULL) AND s.deleted_at IS NULL AND s.host_account_id <> ${viewerId}
         AND NOT EXISTS (
           SELECT 1 FROM spaces_users AS mine
           WHERE mine.space_id = s.id AND mine.user_id = ${viewerId}
             AND mine.deleted_at IS NULL AND mine.joined = ${true}
         )
         AND NOT EXISTS (
-          SELECT 1 FROM blocked_users AS bu WHERE bu.user_id = s.host_id
+          SELECT 1 FROM blocked_users AS bu WHERE bu.user_id = s.host_account_id
         )
       ORDER BY s.updated_at DESC, s.id ASC, p.id ASC
       LIMIT 40
