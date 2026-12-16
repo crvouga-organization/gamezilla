@@ -11,7 +11,8 @@ export const THEME_PREFERENCE_STORAGE_KEY = 'ui.prefs/color-scheme';
 export const THEME_PREFERENCE_VALUE_ATTR = 'ui.prefs/value';
 export const DOCUMENT_THEME_ATTRIBUTE = 'data-theme';
 
-export const DISPLAY_FONT_PRELOAD_PATTERN = /fredoka-latin-wght-normal/;
+export const OPENING_FONT_PRELOAD_PATTERN =
+  /(fredoka|nunito-sans)-latin-wght-normal/;
 
 export const DOCUMENT_BACKGROUND_COLORS: Readonly<Record<ColorScheme, string>> =
   {

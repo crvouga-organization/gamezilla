@@ -1,7 +1,7 @@
 import { fontWeight } from './scale';
 import { resolvedFonts } from './sizes.ts';
 
-export { DISPLAY_FONT_PRELOAD_PATTERN } from './colors-types';
+export { OPENING_FONT_PRELOAD_PATTERN } from './colors-types';
 
 export type FontStacks = {
   sans: string;
