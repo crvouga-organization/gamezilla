@@ -3,7 +3,7 @@ import type { ColorTokenName } from '@pkgs/ui-root-shared-ts/colors-types';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { IconButton, iconButtonPixels } from '../icon-button/index';
-import { XIcon } from '../icons';
+import { XIcon } from '../icons-opening';
 import type { UiCueChoice } from '../theme-context/index';
 
 export type CloseIconButtonProps = {

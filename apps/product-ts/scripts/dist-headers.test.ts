@@ -1,6 +1,10 @@
 import { expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
-import { contentSecurityPolicy, distHeadersFile } from './dist-headers';
+import {
+  contentSecurityPolicy,
+  distHeadersFile,
+  inlineScriptHashes,
+} from './dist-headers';
 
 // regression: offline-reload-frozen-page-holds-local-database
 test('documents stay out of the back/forward cache; hashed assets are immutable', () => {
@@ -85,4 +89,12 @@ test('a document beside the SQLite engine leaves the engine revalidatable', () =
     '/sql-workers/sqlite-worker.js',
     '/sql-workers/sqlite3.wasm',
   ]);
+});
+
+test('inlineScriptHashes handles spaced script end tags and skips external scripts', () => {
+  const inlineCode = 'window.x=1;';
+  const expectedHash = `'sha256-${createHash('sha256').update(inlineCode).digest('base64')}'`;
+  const html = `<html><head><SCRIPT>${inlineCode}</script ><script src="/app.js"></script ><script>${inlineCode}</SCRIPT\n></head></html>`;
+
+  expect(inlineScriptHashes(html)).toEqual([expectedHash]);
 });

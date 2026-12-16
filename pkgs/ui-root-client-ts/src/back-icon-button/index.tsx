@@ -3,7 +3,7 @@ import type { ColorTokenName } from '@pkgs/ui-root-shared-ts/colors-types';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { IconButton, iconButtonPixels } from '../icon-button/index';
-import { ChevronLeftIcon } from '../icons';
+import { ChevronLeftIcon } from '../icons-opening';
 
 export type BackIconButtonProps = {
   onClick: () => void;

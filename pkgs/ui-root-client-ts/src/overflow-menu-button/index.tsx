@@ -14,7 +14,7 @@ import { iconPixels } from '../create-icon/index';
 import type { FloatingMenu as FloatingMenuType } from '../floating-menu/index';
 import type { FloatingMenuPlacement } from '../floating-menu-position';
 import { IconButton, type IconButtonSize } from '../icon-button/index';
-import { EllipsisIcon, MenuIcon } from '../icons';
+import { EllipsisIcon, MenuIcon } from '../icons-opening';
 import type { UiCue } from '../theme-context/index';
 import type { TooltipPlacement } from '../tooltip/index';
 import type { AnchoredMenuController } from '../use-anchored-menu';

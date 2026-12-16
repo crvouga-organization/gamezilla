@@ -11,7 +11,7 @@ import { createMemo, Show } from 'solid-js';
 import { AvatarFace } from '../avatar-face/index';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
-import { UserIcon } from '../icons';
+import { UserIcon } from '../icons-opening';
 import { useThemeTokens } from '../theme-context/index';
 import {
   type AVATAR_TONES,

@@ -13,7 +13,7 @@ import {
   InfoIcon,
   TriangleAlertIcon,
   XIcon,
-} from '../icons';
+} from '../icons-opening';
 import type { UiCue, UiCueChoice } from '../theme-context/index';
 import { emitCue, useUiCue } from '../theme-context/index';
 import {

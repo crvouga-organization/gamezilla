@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  parseModuleSpecDemands,
+  parsePureBarrelReexports,
+} from '@pkgs/vite-workspace-resolver-server-ts/opening-chunk-demands';
+import {
   openingChunkModules,
   openingChunks,
   staticModuleClosure,
@@ -64,6 +68,57 @@ describe('openingChunkModules', () => {
       expect(groups.startup.has(deferred)).toBe(false);
       expect(groups.opening.has(deferred)).toBe(false);
     }
+  });
+
+  test('pure barrel re-export pruning keeps only demanded opening submodules', () => {
+    const code: Record<string, string> = {
+      '/src/root.ts': '',
+      '/src/main.tsx': `import { AppPreferences } from './barrel';`,
+      '/src/barrel': `export { AppPreferences } from './prefs';\nexport { HeavyRuntime } from './heavy';`,
+      '/src/prefs': `export function AppPreferences() { return null; }`,
+      '/src/heavy': `export function HeavyRuntime() { return null; }`,
+    };
+    const graph: Record<string, readonly string[]> = {
+      '/src/root.ts': [],
+      '/src/main.tsx': ['/src/barrel'],
+      '/src/barrel': ['/src/prefs', '/src/heavy'],
+      '/src/prefs': [],
+      '/src/heavy': [],
+    };
+    const groups = openingChunkModules({
+      startup: '/src/root.ts',
+      opening: '/src/main.tsx',
+      importsOf: (id) => graph[id] ?? [],
+      pureBarrels: new Set(['/src/barrel']),
+      usedImportsOf: (id, needed) => {
+        const reexports = parsePureBarrelReexports(code[id] ?? '');
+        if (reexports !== null) {
+          const next = new Map<string, ReadonlySet<string> | '*'>();
+          for (const entry of reexports) {
+            const target = entry.spec === './prefs' ? '/src/prefs' : '/src/heavy';
+            if (needed === '*') {
+              next.set(target, new Set(entry.bindings.values()));
+              continue;
+            }
+            const matched = [...needed].flatMap((name) => {
+              const local = entry.bindings.get(name);
+              return local === undefined ? [] : [local];
+            });
+            if (matched.length > 0) next.set(target, new Set(matched));
+          }
+          return next;
+        }
+        const parsed = parseModuleSpecDemands(code[id] ?? '');
+        const next = new Map<string, ReadonlySet<string> | '*'>();
+        for (const [spec, demand] of parsed) {
+          if (spec === './barrel') next.set('/src/barrel', demand);
+        }
+        return next;
+      },
+    });
+    expect([...groups.opening].sort()).toEqual(['/src/prefs']);
+    expect(groups.opening.has('/src/barrel')).toBe(false);
+    expect(groups.opening.has('/src/heavy')).toBe(false);
   });
 });
 

@@ -1,34 +1,110 @@
 import { walkDepthFirst } from '@pkgs/vite-exports-server-ts/depth-first';
 import type { Plugin } from 'vite';
+import {
+  type BarrelReexport,
+  type ImportDemand,
+  mergeDemand,
+  parseModuleSpecDemands,
+  parsePureBarrelReexports,
+} from './opening-chunk-demands.ts';
+
+export type { ImportDemand };
+
+export type UsedImportsOf = (
+  id: string,
+  needed: ImportDemand
+) => ReadonlyMap<string, ImportDemand>;
+
+type DemandFrame = {
+  readonly id: string;
+  readonly demand: ImportDemand;
+};
+
+function unvisitedDemand(
+  seen: Map<string, Set<string> | '*'>,
+  frame: DemandFrame
+): ImportDemand | null {
+  const prev = seen.get(frame.id);
+  if (prev === '*') return null;
+  if (frame.demand === '*') {
+    seen.set(frame.id, '*');
+    return '*';
+  }
+  const fresh = [...frame.demand].filter((name) => !prev?.has(name));
+  if (prev !== undefined && fresh.length === 0) return null;
+  const next = prev ?? new Set<string>();
+  for (const name of fresh) next.add(name);
+  seen.set(frame.id, next);
+  return prev === undefined ? frame.demand : new Set(fresh);
+}
 
 export function staticModuleClosure(
   roots: readonly string[],
-  importsOf: (id: string) => readonly string[]
+  importsOf: (id: string) => readonly string[],
+  usedImportsOf?: UsedImportsOf
 ): Set<string> {
-  const closure = new Set<string>();
-  walkDepthFirst([...roots].reverse(), (id) => {
-    if (closure.has(id)) return [];
-    closure.add(id);
-    return [...importsOf(id)].reverse();
-  });
-  return closure;
+  if (usedImportsOf === undefined) {
+    const closure = new Set<string>();
+    walkDepthFirst([...roots].reverse(), (id) => {
+      if (closure.has(id)) return [];
+      closure.add(id);
+      return [...importsOf(id)].reverse();
+    });
+    return closure;
+  }
+  const seen = new Map<string, Set<string> | '*'>();
+  const stack: DemandFrame[] = [...roots]
+    .reverse()
+    .map((id) => ({ id, demand: '*' }));
+  for (
+    let frame = stack.pop();
+    frame !== undefined;
+    frame = stack.pop()
+  ) {
+    const fresh = unvisitedDemand(seen, frame);
+    if (fresh === null) continue;
+    const deps = [...usedImportsOf(frame.id, fresh).entries()].reverse();
+    for (const [depId, depDemand] of deps) {
+      stack.push({ id: depId, demand: depDemand });
+    }
+  }
+  return new Set(seen.keys());
 }
 
 export function openingChunkModules(args: {
   readonly startup: string;
   readonly opening: string;
   readonly importsOf: (id: string) => readonly string[];
+  readonly usedImportsOf?: UsedImportsOf | undefined;
+  readonly pureBarrels?: ReadonlySet<string> | undefined;
 }): { readonly startup: Set<string>; readonly opening: Set<string> } {
-  const startup = staticModuleClosure([args.startup], args.importsOf);
-  const opening = staticModuleClosure([args.opening], (id) =>
+  const isUiSdkEntry = (id: string): boolean =>
     id.endsWith('/@ui-sdk/core/dist/renderer.js') ||
-    id.endsWith('/@ui-sdk/core/dist/index.js')
-      ? []
-      : args.importsOf(id)
+    id.endsWith('/@ui-sdk/core/dist/index.js');
+  const resolveUsed = args.usedImportsOf;
+  const filteredUsed: UsedImportsOf | undefined = resolveUsed
+    ? (id, needed) =>
+        isUiSdkEntry(id) ? new Map() : resolveUsed(id, needed)
+    : undefined;
+  const startup = staticModuleClosure(
+    [args.startup],
+    args.importsOf,
+    resolveUsed
+  );
+  const opening = staticModuleClosure(
+    [args.opening],
+    (id) => (isUiSdkEntry(id) ? [] : args.importsOf(id)),
+    filteredUsed
   );
   for (const id of startup) opening.delete(id);
   startup.delete(args.startup);
   opening.delete(args.opening);
+  if (args.pureBarrels !== undefined) {
+    for (const id of args.pureBarrels) {
+      startup.delete(id);
+      opening.delete(id);
+    }
+  }
   return { startup, opening };
 }
 
@@ -60,6 +136,176 @@ function openingCodeSplittingGroups(
       priority: 1,
     },
   ];
+}
+
+type ModuleDemandEntry = {
+  readonly importedIds: readonly string[];
+  readonly barrel:
+    | readonly {
+        readonly targetId: string;
+        readonly bindings: ReadonlyMap<string, string>;
+      }[]
+    | null;
+  readonly resolvedDemands: ReadonlyMap<string, ImportDemand> | null;
+};
+
+function demandForBarrel(
+  entry: ModuleDemandEntry,
+  needed: ImportDemand
+): ReadonlyMap<string, ImportDemand> {
+  if (entry.barrel === null) {
+    return new Map(entry.importedIds.map((depId) => [depId, '*']));
+  }
+  const next = new Map<string, ImportDemand>();
+  for (const reexport of entry.barrel) {
+    if (needed === '*') {
+      const locals = new Set(reexport.bindings.values());
+      if (locals.size > 0) {
+        next.set(
+          reexport.targetId,
+          mergeDemand(next.get(reexport.targetId), locals)
+        );
+      }
+      continue;
+    }
+    const matched = new Set<string>();
+    for (const exported of needed) {
+      const local = reexport.bindings.get(exported);
+      if (local !== undefined) matched.add(local);
+    }
+    if (matched.size > 0) {
+      next.set(
+        reexport.targetId,
+        mergeDemand(next.get(reexport.targetId), matched)
+      );
+    }
+  }
+  return next;
+}
+
+function resolveSpecs(
+  importedIds: readonly string[],
+  specs: readonly string[],
+  lookupResolved: (spec: string) => string | null
+): ReadonlyMap<string, string> | null {
+  const mapped = new Map<string, string>();
+  const importedSet = new Set(importedIds);
+  for (const spec of specs) {
+    const resolved = lookupResolved(spec);
+    if (resolved === null || !importedSet.has(resolved)) return null;
+    mapped.set(spec, resolved);
+  }
+  return mapped;
+}
+
+function demandForModule(
+  entry: ModuleDemandEntry | undefined,
+  needed: ImportDemand
+): ReadonlyMap<string, ImportDemand> {
+  if (entry === undefined) return new Map();
+  if (entry.barrel !== null) return demandForBarrel(entry, needed);
+  if (entry.resolvedDemands === null) {
+    return new Map(entry.importedIds.map((depId) => [depId, '*']));
+  }
+  const result = new Map(entry.resolvedDemands);
+  for (const depId of entry.importedIds) {
+    if (!result.has(depId)) result.set(depId, '*');
+  }
+  return result;
+}
+
+async function mapSpecifiers(
+  specs: Iterable<string>,
+  importer: string,
+  lookupSpec: (spec: string, importer: string) => Promise<string | null>
+): Promise<ReadonlyMap<string, string>> {
+  const mapped = new Map<string, string>();
+  for (const spec of specs) {
+    const hit = await lookupSpec(spec, importer);
+    if (hit !== null) mapped.set(spec, hit);
+  }
+  return mapped;
+}
+
+async function analyzeOneModule(args: {
+  readonly id: string;
+  readonly code: string | null;
+  readonly importedIds: readonly string[];
+  readonly lookupSpec: (spec: string, importer: string) => Promise<string | null>;
+}): Promise<ModuleDemandEntry> {
+  const { id, code, importedIds, lookupSpec } = args;
+  if (code === null || importedIds.length === 0) {
+    return { importedIds, barrel: null, resolvedDemands: null };
+  }
+  const rawBarrel: readonly BarrelReexport[] | null =
+    parsePureBarrelReexports(code);
+  if (rawBarrel !== null) {
+    const specs = rawBarrel.map((entry) => entry.spec);
+    const specToId = await mapSpecifiers(specs, id, lookupSpec);
+    const mapped = resolveSpecs(importedIds, specs, (s) => specToId.get(s) ?? null);
+    if (mapped !== null) {
+      const barrel = rawBarrel.flatMap((entry) => {
+        const targetId = mapped.get(entry.spec);
+        return targetId === undefined
+          ? []
+          : [{ targetId, bindings: entry.bindings }];
+      });
+      return { importedIds, barrel, resolvedDemands: null };
+    }
+  }
+  const parsed = parseModuleSpecDemands(code);
+  const specMap = await mapSpecifiers(parsed.keys(), id, lookupSpec);
+  const resolvedDemands = new Map<string, ImportDemand>();
+  for (const [spec, demand] of parsed) {
+    const targetId = specMap.get(spec);
+    if (targetId === undefined) continue;
+    resolvedDemands.set(
+      targetId,
+      mergeDemand(resolvedDemands.get(targetId), demand)
+    );
+  }
+  return { importedIds, barrel: null, resolvedDemands };
+}
+
+async function analyzeModuleDemands(args: {
+  readonly ids: readonly string[];
+  readonly getModuleInfo: (
+    id: string
+  ) => { readonly code: string | null; readonly importedIds: string[] } | null;
+  readonly resolveSpec: (
+    spec: string,
+    importer: string
+  ) => Promise<string | null>;
+}): Promise<{
+  readonly usedImportsOf: UsedImportsOf;
+  readonly pureBarrels: ReadonlySet<string>;
+}> {
+  const cache = new Map<string, ModuleDemandEntry>();
+  const pureBarrels = new Set<string>();
+  const specCache = new Map<string, string | null>();
+  const lookupSpec = async (spec: string, importer: string) => {
+    const key = `${importer}\0${spec}`;
+    if (specCache.has(key)) return specCache.get(key) ?? null;
+    const resolved = await args.resolveSpec(spec, importer);
+    specCache.set(key, resolved);
+    return resolved;
+  };
+  for (const id of args.ids) {
+    const info = args.getModuleInfo(id);
+    if (info === null) continue;
+    const entry = await analyzeOneModule({
+      id,
+      code: info.code,
+      importedIds: info.importedIds,
+      lookupSpec,
+    });
+    if (entry.barrel !== null) pureBarrels.add(id);
+    cache.set(id, entry);
+  }
+  return {
+    usedImportsOf: (id, needed) => demandForModule(cache.get(id), needed),
+    pureBarrels,
+  };
 }
 
 export function openingChunks(args: {
@@ -105,17 +351,25 @@ export function openingChunks(args: {
         },
       },
     }),
-    buildEnd() {
+    async buildEnd() {
       const ids = [...this.getModuleIds()];
       const find = (suffix: string) =>
         ids.find((candidate) => candidate.endsWith(suffix));
       const startup = find(args.startup);
       const opening = find(args.opening);
       if (startup === undefined || opening === undefined) return;
+      const { usedImportsOf, pureBarrels } = await analyzeModuleDemands({
+        ids,
+        getModuleInfo: (id) => this.getModuleInfo(id),
+        resolveSpec: async (spec, importer) =>
+          (await this.resolve(spec, importer))?.id ?? null,
+      });
       groups = openingChunkModules({
         startup,
         opening,
         importsOf: (id) => this.getModuleInfo(id)?.importedIds ?? [],
+        usedImportsOf,
+        pureBarrels,
       });
     },
   };

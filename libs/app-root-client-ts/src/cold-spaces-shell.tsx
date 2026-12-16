@@ -1,5 +1,6 @@
 import { i18n } from '@libs/app-root-shared-ts/i18n-boot';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-handles';
+import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
@@ -26,7 +27,6 @@ import { OpeningStep, useOpening } from '@pkgs/ui-shell-client-ts/opening';
 import { createRouter } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { createMemo, onSettled } from 'solid-js';
-import { AppBarView } from './app-bar-view';
 import { AppTabBarView } from './app-tab-bar-view';
 import type { AppTabSpec } from './app-tabs';
 
@@ -126,13 +126,15 @@ function ColdSpacesWorkspace(props: {
             <OpeningStep>{props.renderSpaces(startSpace)}</OpeningStep>
           )}
           navigation={
-            <AppTabBarView
-              tabs={props.tabs}
-              pathname="/"
-              onSelect={(tab) =>
-                props.onIntent({ kind: 'tab', href: tab.href })
-              }
-            />
+            <OpeningStep>
+              <AppTabBarView
+                tabs={props.tabs}
+                pathname="/"
+                onSelect={(tab) =>
+                  props.onIntent({ kind: 'tab', href: tab.href })
+                }
+              />
+            </OpeningStep>
           }
         />
       }
@@ -141,6 +143,12 @@ function ColdSpacesWorkspace(props: {
     </PrimaryJourney>
   );
 }
+
+const DeferredAppBarView = /* @__PURE__ */ deferredComponent(
+  () => import('./app-bar-view'),
+  'AppBarView',
+  { fallback: () => null }
+);
 
 function ColdSpacesBody(props: {
   readonly renderSpaces: (onStartSpace: () => Promise<never>) => JSX.Element;
@@ -162,7 +170,7 @@ function ColdSpacesBody(props: {
       }
       notifications={null}
       navigation={
-        <AppBarView
+        <DeferredAppBarView
           tabs={tabs()}
           pathname="/"
           onSelect={(tab) => props.onIntent({ kind: 'tab', href: tab.href })}

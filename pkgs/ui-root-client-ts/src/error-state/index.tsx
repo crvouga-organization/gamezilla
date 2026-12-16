@@ -14,7 +14,7 @@ import {
 import { Button } from '../button/index';
 import { BUTTON_SIZES, type ButtonSize } from '../button-parts/index';
 import type { IconComponent } from '../create-icon/index';
-import { CircleAlertIcon } from '../icons';
+import { CircleAlertIcon } from '../icons-opening';
 import type { StateBlockVariant } from '../state-block/index';
 import { StateBlock, StateBlockIcon } from '../state-block/index';
 

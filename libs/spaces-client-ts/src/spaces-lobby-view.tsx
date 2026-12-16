@@ -1,4 +1,4 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-handles';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import type {
   SpaceCardData,

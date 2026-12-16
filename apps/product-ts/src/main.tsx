@@ -194,9 +194,9 @@ function renderColdSpacesScreen(
       showDiscover
       onStartSpace={onStartSpace}
       onOpenSpace={() => undefined}
-      wrapLobby={(lobby) => (
+      wrapLobby={(renderLobby) => (
         <OpeningStep>
-          <OpeningContent>{lobby}</OpeningContent>
+          <OpeningContent>{renderLobby()}</OpeningContent>
         </OpeningStep>
       )}
     />

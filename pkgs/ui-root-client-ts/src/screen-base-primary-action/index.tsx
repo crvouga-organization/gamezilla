@@ -4,7 +4,7 @@ import { Button } from '../button/index';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
 import type { FloatingActionButton as FloatingActionButtonType } from '../floating-action-button/index';
-import { PlusIcon } from '../icons';
+import { PlusIcon } from '../icons-opening';
 import type { ScreenBasePrimaryAction } from '../screen-base-types';
 import type {
   MutationButtonProps,

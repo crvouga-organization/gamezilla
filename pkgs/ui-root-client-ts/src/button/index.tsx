@@ -15,7 +15,7 @@ import { BUTTON_SIZES, ButtonContent } from '../button-parts/index';
 import type { IconComponent } from '../create-icon/index';
 import { bindElementTargets } from '../element-targets';
 import type { FocusTarget } from '../focus';
-import { LockIcon } from '../icons';
+import { LockIcon } from '../icons-opening';
 import type { UiCueChoice } from '../theme-context/index';
 import { emitCue, useUiCue } from '../theme-context/index';
 import {

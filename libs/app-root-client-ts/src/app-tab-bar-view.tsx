@@ -1,5 +1,5 @@
 import { isAppTabActive } from '@libs/app-root-shared-ts/is-app-tab-active';
-import { Navigation } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { WorkspaceNavigation } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
 import type { AppTabSpec } from './app-tabs';
 
@@ -16,8 +16,7 @@ export type AppTabBarViewProps = {
 /** Switches between workspaces and lets a participant resume an ongoing space. */
 export function AppTabBarView(props: AppTabBarViewProps): JSX.Element {
   return (
-    <Navigation
-      scope="workspace"
+    <WorkspaceNavigation
       routes={props.tabs}
       current={(tab) =>
         isAppTabActive(tab.href, props.pathname, tab.alsoActiveUnder)

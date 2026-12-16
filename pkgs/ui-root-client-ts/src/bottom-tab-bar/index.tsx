@@ -4,7 +4,7 @@ import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { dynamicComponent, For, Show } from 'solid-js';
 import styles from '../app-bar/bar-surface.module.css';
-import { Bar } from '../app-bar/index';
+import { Bar } from '../app-bar/bar';
 import { Badge } from '../badge/index';
 import type { IconComponent } from '../create-icon/index';
 import { LinkHost } from '../link-host';

@@ -36,7 +36,8 @@ test('the saved games row has its status before the opening is revealed', () => 
     prepareOfflinePlay(
       { afterReveal: () => undefined },
       online,
-      createInMemoryNetworkStatePort()
+      createInMemoryNetworkStatePort(),
+      { setTimeout: () => undefined, clearTimeout: () => undefined }
     );
     return dispose;
   });

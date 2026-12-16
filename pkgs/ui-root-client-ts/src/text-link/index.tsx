@@ -3,7 +3,7 @@ import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { Icon } from '../icon/index';
-import { ArrowUpRightIcon } from '../icons';
+import { ArrowUpRightIcon } from '../icons-opening';
 import { spaced } from '../layout-classes';
 import { LinkHost } from '../link-host';
 import { useUiCue } from '../theme-context/index';

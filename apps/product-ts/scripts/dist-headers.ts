@@ -43,14 +43,69 @@ export type DistHeadersOptions = {
   readonly apiOrigin?: string | undefined;
 };
 
+function isTagBoundary(char: string | undefined): boolean {
+  return char === undefined || char === '>' || char === '/' || /\s/.test(char);
+}
+
+function findScriptClose(
+  lower: string,
+  from: number
+): { readonly closeStart: number; readonly closeEnd: number } | null {
+  let cursor = from;
+  while (cursor < lower.length) {
+    const closeStart = lower.indexOf('</script', cursor);
+    if (closeStart === -1) return null;
+    const afterName = lower[closeStart + 8];
+    if (afterName === '>' || (afterName !== undefined && /\s/.test(afterName))) {
+      const closeEnd = lower.indexOf('>', closeStart + 8);
+      return closeEnd === -1 ? null : { closeStart, closeEnd };
+    }
+    cursor = closeStart + 8;
+  }
+  return null;
+}
+
+function nextScriptBlock(
+  html: string,
+  lower: string,
+  from: number
+): {
+  readonly attrs: string;
+  readonly body: string;
+  readonly nextIndex: number;
+} | null {
+  let cursor = from;
+  while (cursor < lower.length) {
+    const start = lower.indexOf('<script', cursor);
+    if (start === -1) return null;
+    if (!isTagBoundary(lower[start + 7])) {
+      cursor = start + 7;
+      continue;
+    }
+    const openEnd = lower.indexOf('>', start + 7);
+    if (openEnd === -1) return null;
+    const close = findScriptClose(lower, openEnd + 1);
+    if (close === null) return null;
+    return {
+      attrs: html.slice(start + 7, openEnd),
+      body: html.slice(openEnd + 1, close.closeStart),
+      nextIndex: close.closeEnd + 1,
+    };
+  }
+  return null;
+}
+
 export function inlineScriptHashes(html: string): readonly string[] {
   const seen = new Set<string>();
-  for (const match of html.matchAll(
-    /<script\b([^>]*)>([\s\S]*?)<\/script>/gi
-  )) {
-    if (/\bsrc\s*=/.test(match[1] ?? '')) continue;
+  const lower = html.toLowerCase();
+  let cursor = 0;
+  for (;;) {
+    const block = nextScriptBlock(html, lower, cursor);
+    if (block === null) break;
+    cursor = block.nextIndex;
+    if (/\bsrc\s*=/.test(block.attrs)) continue;
     const hash = `'sha256-${createHash('sha256')
-      .update(match[2] ?? '')
+      .update(block.body)
       .digest('base64')}'`;
     seen.add(hash);
   }

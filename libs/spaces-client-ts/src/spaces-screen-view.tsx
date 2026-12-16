@@ -1,4 +1,4 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-handles';
 import type {
   SpaceCardData,
   SpaceCardQuickActions,
@@ -36,7 +36,9 @@ export type SpacesScreenViewProps = {
   readonly onOpenSpace: (spaceId: string) => void;
   /** Quick actions shown on each space card (Stop, Leave, Rename, Copy link). */
   readonly cardActions?: SpaceCardQuickActions | undefined;
-  readonly wrapLobby?: ((lobby: JSX.Element) => JSX.Element) | undefined;
+  readonly wrapLobby?:
+    | ((renderLobby: () => JSX.Element) => JSX.Element)
+    | undefined;
 };
 
 /**
@@ -60,7 +62,7 @@ export function SpacesScreenView(props: SpacesScreenViewProps): JSX.Element {
       dataSet: { testid: Handles.spaceStart },
     })
   );
-  const lobby = (
+  const renderLobby = (): JSX.Element => (
     <SpacesLobbyView
       status={props.status}
       hostedCount={props.hostedCount}
@@ -85,7 +87,7 @@ export function SpacesScreenView(props: SpacesScreenViewProps): JSX.Element {
       <Alerts scope="session" lifetime="event">
         {props.notice}
       </Alerts>
-      {props.wrapLobby ? props.wrapLobby(lobby) : lobby}
+      {props.wrapLobby ? props.wrapLobby(renderLobby) : renderLobby()}
     </Directory>
   );
 }
