@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from '../../storybook/browser-test';
 import { visualScenarios } from '../../storybook/scenarios';
 import {
@@ -16,6 +17,8 @@ const pinnedExamples = new Set([
   'screens-matchmaking-result--open-moves dark',
   'screens-puzzles-result--unrated dark',
   'screens-puzzles-import--open-source dark-1440',
+  'product-bug-report-surface--pinned-and-marked-up dark',
+  'screens-games-light-cycles-stage--round-over dark-1440',
 ]);
 for (const story of Object.values(index.entries).filter(
   (e) => e.type === 'story'
@@ -28,6 +31,38 @@ for (const story of Object.values(index.entries).filter(
     });
   }
 }
+
+async function verifyPinned(page: Page, id: string, width: number) {
+  const story = index.entries[id];
+  if (!story) throw new Error(`Missing story ${id}`);
+  const scenario = visualScenarios(story).find(
+    (candidate) => candidate.width === width
+  );
+  if (!scenario) throw new Error(`Missing ${width}px scenario of ${id}`);
+  await verifyStoryScenario(page, id, scenario);
+}
+
+// regression: bug-report-screenshot-and-pin-controls-unusable
+test('product-bug-report-surface--pinned-and-marked-up dark', async ({
+  page,
+}) => {
+  await verifyPinned(
+    page,
+    'product-bug-report-surface--pinned-and-marked-up',
+    390
+  );
+});
+
+// regression: light-cycles-crash-marker-took-the-follow-tap
+test('screens-games-light-cycles-stage--round-over dark-1440', async ({
+  page,
+}) => {
+  await verifyPinned(
+    page,
+    'screens-games-light-cycles-stage--round-over',
+    1440
+  );
+});
 
 // regression: storybook-ubuntu-renderer-baselines
 test('primitives-sparkline--states dark', async ({ page }) => {

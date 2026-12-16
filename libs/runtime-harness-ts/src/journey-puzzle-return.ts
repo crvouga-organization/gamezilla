@@ -29,7 +29,6 @@ import {
   useReviewControl,
 } from '@libs/game-session-harness-ts/puzzle-review-records';
 import {
-  leavePuzzleForGameChoices,
   retryGamePuzzle,
   takePuzzleHint,
   takeSecondPuzzleHint,
@@ -109,8 +108,6 @@ export async function savedWrong(w: AppWorld): Promise<Path> {
       }),
       wrong(d),
       via('Opens Profile', 'App: Profile', async () => {
-        await w.s.apply(leavePuzzleForGameChoices, d.id);
-        await d.hit(H.navBack);
         await w.s.apply(closeSpaceScreen, d.id);
         await d.tab(H.tabProfile);
         await d.see(H.profileEdit);
@@ -120,8 +117,12 @@ export async function savedWrong(w: AppWorld): Promise<Path> {
         await d.see(H.spaceStart);
       }),
       hosted(d),
-      chess(d),
-      openPuzzles(d),
+      via('Opens chess choices', 'Games: Chess choices', async () => {
+        await d.see(H.chessPuzzlePlayScreen);
+      }),
+      via('Opens chess puzzles', 'App: Puzzles', async () => {
+        await d.see(H.chessPuzzlePlayScreen);
+      }),
       via(
         'The saved attempt has a wrong-move result',
         'Puzzles: Wrong move',

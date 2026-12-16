@@ -1,0 +1,4 @@
+{
+  "summary": "Publishing an unchanged draft again brought a withdrawn publication back, contrary to the publishing spec.",
+  "regressionTest": "libs/game-puzzle-shared-ts/tests/content-publication.test.ts"
+}

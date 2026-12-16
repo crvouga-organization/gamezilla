@@ -168,9 +168,7 @@ async function draftAlreadyPublished(
       'PUZZLE_EDITION_ID_REUSED',
       'Choose a saved draft belonging to this puzzle.'
     );
-  if (existing.deleted_at !== null) return false;
-  if (doc.working_draft_id !== draftId) return true;
-  return doc.status === 'published' && doc.published_revision_id === draftId;
+  return existing.deleted_at === null;
 }
 
 export const publishPuzzleContentMutation = (

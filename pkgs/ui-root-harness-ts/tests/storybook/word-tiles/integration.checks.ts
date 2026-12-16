@@ -161,6 +161,7 @@ test('storybook integration: word-tiles placing tiles does not move the board', 
 });
 
 // regression: word-tiles-320-submit-covered
+// regression: word-tiles-320-board-lost-its-sixth-row
 test('word-tiles leaves the submit button above the action bar at 320px', async ({
   page,
 }) => {

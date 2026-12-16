@@ -16,6 +16,7 @@ const SOUTH = 0;
 const OUT_OF_THE_WAY = ['a1h', 'g1h', 'a8h', 'g8h', 'c1h'];
 const BOT_TURN_MS = 1000;
 const MOST_TURNS = 60;
+const HILL_RIVAL_BOTS = ['red', 'blue'] as const;
 
 function southOneMoveAway(game: Quoridor): boolean {
   if (game.winner !== null || game.turn !== SOUTH) return false;
@@ -42,8 +43,18 @@ export const establishQuoridorBotVictory = scenarioAction({
         second: PLAYER,
         third: 'bot',
         fourth: 'bot',
+        active: false,
       })
     );
+    if (mode === 'hill')
+      for (const side of HILL_RIVAL_BOTS)
+        await configureGameSession(s, PLAYER, {
+          operation: 'difficulty',
+          side,
+          difficulty: 'easy',
+        });
+    await configureGameSession(s, PLAYER, { operation: 'ready' });
+    await configureGameSession(s, PLAYER, { operation: 'start' });
     let placed = 0;
     for (let turn = 0; turn < MOST_TURNS; turn += 1) {
       const screen = await readGameSessionScreen(s, PLAYER);

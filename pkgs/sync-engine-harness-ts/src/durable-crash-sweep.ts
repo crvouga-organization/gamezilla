@@ -38,7 +38,7 @@ export function durableStep(boundary: DurableBoundary): DurableStep {
     return 'write applied + queued for upload';
   }
   if (has(/ sync_engine_mutations$/)) return 'upload acknowledged + retired';
-  if (has(/ sync_engine_scope_meta$/) && has(/ notes$/)) {
+  if (has(/ sync_engine_query_snapshots$/) && has(/ notes$/)) {
     return 'snapshot merged + pending writes rebased';
   }
   if (has(/ notes$/)) return 'pushed row applied';
