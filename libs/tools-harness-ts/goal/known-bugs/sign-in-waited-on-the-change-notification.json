@@ -1,0 +1,4 @@
+{
+  "summary": "The anonymous sign-in and identity refresh routes held their answer until the change notification had written its push sequence and published to the hub, so a slow hub or a contended write made signing in stall.",
+  "regressionTest": "libs/app-root-server-ts/tests/identity-answered-before-notify.test.ts"
+}

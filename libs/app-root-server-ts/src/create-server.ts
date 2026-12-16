@@ -11,7 +11,6 @@ import {
 } from '@libs/app-root-shared-ts/cors';
 import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
 import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
-import { AuthApiRoutes } from '@libs/auth-server-ts/auth-routes';
 import { registerChangedAuthUserConsumer } from '@libs/auth-server-ts/changed-auth-user-consumer';
 import {
   recordReleasedProviderToken,
@@ -38,12 +37,12 @@ import { createCompanionAudioApp } from '@pkgs/tts-root-server-ts/tts-routes';
 import { prepareTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
+import { buildAuthApiRoutes } from './auth-api-routes';
 import { mountBrowserTelemetryIngress } from './browser-telemetry-ingress';
 import { createBugReporterTrustApp } from './bug-reporter-trust-route';
 import { changedAuthUserOutbox } from './changed-auth-user-outbox';
 import { createExternalEventHost } from './external-event-host';
 import { createHealthApp } from './health-route';
-import { notifyUserChannels } from './notify-user-channels';
 import { setOutboxConsumerRegistry } from './outbox-drain';
 import { createPubSubApp } from './pubsub-route';
 import { createRequestDbMiddleware } from './request-db-middleware';
@@ -238,16 +237,6 @@ function mountSubRouters(
     createId: env.createId,
   });
   for (const router of subRouters) shell.route('/', router);
-}
-
-function buildAuthApiRoutes(env: ServerEnv, nextCheckpoint: () => string) {
-  return new AuthApiRoutes(env.clock, env.createId, (userIds, tables, rows) =>
-    notifyUserChannels(userIds, 'auth-domain-write', {
-      tables,
-      ...(rows === undefined ? {} : { rows, checkpoint: nextCheckpoint() }),
-      pubsub: env.events ?? undefined,
-    })
-  ).build();
 }
 
 function mountFeatureRouters(
