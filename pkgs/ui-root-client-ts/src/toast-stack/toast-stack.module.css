@@ -29,7 +29,7 @@
 }
 @media (max-width: 767px) {
   .host:has([data-docked-pill]) {
-    --toast-dock-lift: calc(var(--ui-control-size-md) + var(--ui-space-xs));
+    --toast-dock-lift: calc(var(--ui-control-size-md) + var(--ui-space-lg));
   }
   .host {
     --toast-dock-lift: 0px;

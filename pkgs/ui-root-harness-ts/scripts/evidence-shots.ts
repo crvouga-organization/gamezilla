@@ -27,6 +27,12 @@ export const EVIDENCE_SHOTS: readonly EvidenceShot[] = [
     axe: true,
   },
   {
+    name: 'lobby-minimized',
+    story: 'screens-spaces-home--with-minimized-space',
+    viewports: BOTH,
+    axe: true,
+  },
+  {
     name: 'lobby-hosting',
     story: 'screens-spaces-home--hosting-several',
     viewports: BOTH,
@@ -35,6 +41,18 @@ export const EVIDENCE_SHOTS: readonly EvidenceShot[] = [
     name: 'search',
     story: 'screens-search-people--results',
     viewports: BOTH,
+    axe: true,
+  },
+  {
+    name: 'search-minimized',
+    story: 'screens-search-people--with-minimized-space',
+    viewports: ['mobile'],
+    axe: true,
+  },
+  {
+    name: 'tab-bar-reconnecting',
+    story: 'screens-shell-tab-bar--live-space-reconnecting',
+    viewports: ['mobile'],
     axe: true,
   },
   {

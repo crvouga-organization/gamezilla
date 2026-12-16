@@ -24,7 +24,13 @@ export function AccountDeviceMenuRow(
     <Entry
       behavior="open"
       title={
-        <AccountDeviceListTitleText device={props.device} context="directory" />
+        <Section purpose="identity">
+          <AccountDeviceListTitleText
+            device={props.device}
+            context="directory"
+          />
+          <AccountDeviceCurrentBadge current={props.device.current} />
+        </Section>
       }
       description={
         <Section purpose="unit">
@@ -36,12 +42,7 @@ export function AccountDeviceMenuRow(
         </Section>
       }
       identity={<Subject subject="device" />}
-      control={
-        <Section purpose="heading">
-          <AccountDeviceCurrentBadge current={props.device.current} />
-          <EntryOperation operation="visit" />
-        </Section>
-      }
+      control={<EntryOperation operation="visit" />}
       run={() => props.onOpenDevice(props.device.id)}
       dataSet={{ testid: Handles.accountDevice(props.device.id) }}
     />

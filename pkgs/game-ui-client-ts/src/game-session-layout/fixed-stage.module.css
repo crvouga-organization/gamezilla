@@ -156,6 +156,9 @@
   text-align: start;
   overflow-wrap: anywhere;
 }
+.fixed[data-puzzle-attempt] .statusLine > [role="status"]:only-child {
+  margin-inline: auto;
+}
 .strip:empty {
   display: none;
 }

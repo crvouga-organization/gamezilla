@@ -1,7 +1,7 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Related, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
@@ -78,7 +78,7 @@ export function SyntheticUserControls(props: {
         }
       >
         <Section purpose="inspector">
-          <Related relationship="statistics">
+          <Section purpose="quickActions">
             <For each={COMMANDS}>
               {(command) => (
                 <Action
@@ -90,7 +90,7 @@ export function SyntheticUserControls(props: {
                 />
               )}
             </For>
-          </Related>
+          </Section>
         </Section>
       </Collection>
       <For each={COMMANDS}>
