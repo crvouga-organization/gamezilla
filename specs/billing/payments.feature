@@ -11,3 +11,6 @@ Feature: Payments
 
     Scenario: Payments are real only in production
       Then payments in this environment are real exactly when it is a production environment
+
+    Scenario: The app is ready to take payment notices
+      Then the app is ready to take payment notices

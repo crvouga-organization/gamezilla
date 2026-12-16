@@ -47,3 +47,54 @@ spec:
   objectives:
     - displayName: Every one meets this promise
       target: 1
+---
+apiVersion: openslo/v1
+kind: SLI
+metadata:
+  name: profile-live-checks-passing
+  displayName: The team's checks that signed-in people can load their profile
+spec:
+  description: >-
+    Of the team's regular checks from outside, the share in which a signed-in
+    person could load their profile and privacy status. A check that did not
+    run is not a pass.
+  ratioMetric:
+    counter: false
+    good:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            The team's regular checks from outside in which a signed-in person
+            loaded their profile and privacy status.
+    total:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Every one of the team's regular checks for profile and privacy
+            status.
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: profile-live-checks-pass
+  displayName: Signed-in people can load their profile and privacy status
+  labels:
+    tier: "1"
+spec:
+  description: >-
+    Signed-in people can load their profile and privacy status. Every check
+    over the last seven days passes; a failed check breaks the promise. A
+    check that did not run is not a pass.
+  service: profile
+  indicatorRef: profile-live-checks-passing
+  timeWindow:
+    - duration: 7d
+      isRolling: true
+  budgetingMethod: Timeslices
+  objectives:
+    - displayName: Every check passes
+      target: 1
+      timeSliceTarget: 1
+      timeSliceWindow: 1h

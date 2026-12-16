@@ -117,4 +117,4 @@ test.each([
   }
 );
 
-const OUTSIDE_VERDICT = new Set(['health-cleanup']);
+const OUTSIDE_VERDICT = new Set<string>();

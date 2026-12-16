@@ -21,6 +21,7 @@ export type BrowserTelemetryEnv = Pick<
   | 'serverUrl'
   | 'protection'
   | 'fetch'
+  | 'ingestBrowserMetrics'
   | 'observabilityCollectorUrl'
   | 'observabilityLogsUrl'
   | 'observabilityMetricsUrl'
@@ -58,28 +59,49 @@ export function mountBrowserTelemetryIngress(
     });
     if (outgoingBody === undefined)
       return c.json({ error: 'observability_schema_denied' }, 422);
-    const headers = new Headers({
-      'content-type': contentType,
+    return forwardTelemetrySignal({
+      env,
+      signal,
+      endpoint,
+      contentType,
+      contentEncoding: c.req.header('content-encoding'),
+      outgoingBody,
     });
-    const contentEncoding = c.req.header('content-encoding');
-    if (contentEncoding !== undefined) {
-      headers.set('content-encoding', contentEncoding);
-    }
-    const authorization = otlpAuthorization({
-      user: env.observabilityCollectorUser,
-      token: env.observabilityCollectorToken,
-    });
-    if (authorization !== undefined) {
-      headers.set('authorization', authorization);
-    }
-    const response = await env.fetch(endpoint, {
-      method: 'POST',
-      headers,
-      body: outgoingBody,
-    });
-    await response.body?.cancel();
-    return new Response(null, { status: response.status });
   });
+}
+
+async function forwardTelemetrySignal(input: {
+  readonly env: BrowserTelemetryEnv;
+  readonly signal: Signal;
+  readonly endpoint: string;
+  readonly contentType: string;
+  readonly contentEncoding: string | undefined;
+  readonly outgoingBody: ArrayBuffer;
+}): Promise<Response> {
+  const { env, signal, outgoingBody } = input;
+  if (signal === 'metrics' && env.ingestBrowserMetrics !== undefined) {
+    const ingested = await env.ingestBrowserMetrics(outgoingBody);
+    await ingested.body?.cancel();
+    return new Response(null, { status: ingested.ok ? 200 : ingested.status });
+  }
+  const headers = new Headers({ 'content-type': input.contentType });
+  if (input.contentEncoding !== undefined) {
+    headers.set('content-encoding', input.contentEncoding);
+  }
+  const authorization = otlpAuthorization({
+    user: env.observabilityCollectorUser,
+    token: env.observabilityCollectorToken,
+  });
+  if (authorization !== undefined) {
+    headers.set('authorization', authorization);
+  }
+  const response = await env.fetch(input.endpoint, {
+    method: 'POST',
+    headers,
+    body: outgoingBody,
+  });
+  await response.body?.cancel();
+  return new Response(null, { status: response.status });
 }
 
 async function readBoundedBody(
@@ -130,14 +152,30 @@ function isSignal(value: string): value is Signal {
   return ['traces', 'logs', 'metrics'].includes(value);
 }
 
+const MOBILE_NATIVE_ORIGINS = [
+  'capacitor://localhost',
+  'https://localhost',
+] as const;
+
+export function allowedBrowserOrigins(
+  serverUrl: string | null
+): ReadonlySet<string> {
+  if (serverUrl === null) return new Set();
+  const webOrigin = resolveWebClientOrigin(serverUrl).replace(/\/$/, '');
+  const origins = new Set<string>([webOrigin, ...MOBILE_NATIVE_ORIGINS]);
+  const parsed = new URL(webOrigin);
+  if (parsed.hostname.startsWith('www.')) {
+    const port = parsed.port ? `:${parsed.port}` : '';
+    origins.add(`${parsed.protocol}//${parsed.hostname.slice(4)}${port}`);
+  }
+  return origins;
+}
+
 function originDenied(c: IngressContext, env: BrowserTelemetryEnv): boolean {
-  const expectedOrigin =
-    env.serverUrl === null ? null : resolveWebClientOrigin(env.serverUrl);
+  if (env.protection !== 'production') return false;
   const requestOrigin = c.req.header('origin')?.replace(/\/$/, '');
-  return (
-    env.protection === 'production' &&
-    (expectedOrigin === null || requestOrigin !== expectedOrigin)
-  );
+  if (requestOrigin === undefined) return true;
+  return !allowedBrowserOrigins(env.serverUrl).has(requestOrigin);
 }
 
 function contentTypeDenied(c: IngressContext, signal: Signal): boolean {

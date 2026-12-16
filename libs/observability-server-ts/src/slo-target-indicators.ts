@@ -31,7 +31,9 @@ function judgedTarget(input: {
   readonly scope: readonly Matcher[];
   readonly sliceBy: string | null;
   readonly minimumEventsPerHour: number;
+  readonly failureCounts?: FailureCount;
 }): CounterRatioIndicator {
+  const counts = input.failureCounts;
   return {
     kind: 'counter-ratio',
     sli: input.sli,
@@ -41,7 +43,7 @@ function judgedTarget(input: {
     investigate: 'slow',
     sliceBy: input.sliceBy,
     cadence: 'standard',
-    failureCounts: BAD_OUTCOME_COUNTS,
+    ...(counts === undefined ? {} : { failureCounts: counts }),
     metric: input.metric,
     scope: input.scope,
     good: GOOD_OUTCOME,
@@ -66,10 +68,29 @@ function deviceTarget(input: {
     ],
     sliceBy: EXPERIENCE_OS_DIMENSION,
     minimumEventsPerHour: 30,
+    failureCounts: BAD_OUTCOME_COUNTS,
   });
 }
 
 function serviceTarget(input: {
+  readonly sli: string;
+  readonly target: ServiceTargetId;
+  readonly owner: string;
+}): CounterRatioIndicator {
+  return judgedTarget({
+    sli: input.sli,
+    owner: input.owner,
+    metric: SERVICE_TARGET_METRIC.name,
+    scope: [
+      { dimension: SERVICE_TARGET_DIMENSION, op: 'is', values: [input.target] },
+    ],
+    sliceBy: null,
+    minimumEventsPerHour: 5,
+    failureCounts: BAD_OUTCOME_COUNTS,
+  });
+}
+
+function zeroToleranceServiceTarget(input: {
   readonly sli: string;
   readonly target: ServiceTargetId;
   readonly owner: string;
@@ -101,6 +122,7 @@ function syncTarget(input: {
     ],
     sliceBy: null,
     minimumEventsPerHour: input.cohort === 'server' ? 30 : 10,
+    failureCounts: BAD_OUTCOME_COUNTS,
   });
 }
 
@@ -295,7 +317,7 @@ export const JUDGED_TARGET_INDICATORS: readonly CounterRatioIndicator[] = [
     target: 'pending-change-delivered',
     owner: 'runtime',
   }),
-  serviceTarget({
+  zeroToleranceServiceTarget({
     sli: 'changes-kept-exactly',
     target: 'change-kept-exactly',
     owner: 'runtime',
@@ -320,7 +342,7 @@ export const JUDGED_TARGET_INDICATORS: readonly CounterRatioIndicator[] = [
     target: 'queued-work-starts',
     owner: 'runtime',
   }),
-  serviceTarget({
+  zeroToleranceServiceTarget({
     sli: 'deliveries-not-given-up',
     target: 'delivery-not-given-up',
     owner: 'runtime',
@@ -345,7 +367,7 @@ export const JUDGED_TARGET_INDICATORS: readonly CounterRatioIndicator[] = [
     target: 'membership-reflected',
     owner: 'billing',
   }),
-  serviceTarget({
+  zeroToleranceServiceTarget({
     sli: 'privacy-requests-done-on-time',
     target: 'privacy-request-on-time',
     owner: 'profile',

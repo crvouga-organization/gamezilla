@@ -2,7 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import type { ReadinessBody } from '@libs/app-root-server-ts/health-route';
 import {
   createHealthApp,
+  probePubSub,
   READINESS_CHECK_TIMEOUT_MS,
+  readiness,
 } from '@libs/app-root-server-ts/health-route';
 import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -151,5 +153,45 @@ describe('GET /health/ready', () => {
     const res = await app.request('/health');
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ status: 'ok' });
+  });
+});
+
+describe('PubSub readiness probe', () => {
+  test('reports pass when pubsub publish succeeds and fail when it rejects', async () => {
+    const db = SqlClientImplBunSqlite.open(':memory:');
+    await db.connect();
+    try {
+      const { clock, timers } = createHarnessClock({ startMs: 1_000_000 });
+      const healthyPubSub = {
+        publish: async () => undefined,
+        subscribe: () => () => undefined,
+        status: () => 'connected' as const,
+        onStatus: () => () => undefined,
+        close: () => undefined,
+      };
+      const okCheck = await probePubSub({ clock, timers }, healthyPubSub);
+      expect(okCheck.status).toBe('pass');
+      const okReady = await readiness(
+        { clock, timers, pubsub: healthyPubSub },
+        db
+      );
+      expect(okReady.status).toBe('pass');
+      expect(okReady.checks['pubsub:responseTime']?.[0]?.status).toBe('pass');
+
+      const brokenPubSub = {
+        ...healthyPubSub,
+        publish: async () => {
+          throw new Error('broker offline');
+        },
+      };
+      const badReady = await readiness(
+        { clock, timers, pubsub: brokenPubSub },
+        db
+      );
+      expect(badReady.status).toBe('fail');
+      expect(badReady.checks['pubsub:responseTime']?.[0]?.status).toBe('fail');
+    } finally {
+      await db.disconnect();
+    }
   });
 });

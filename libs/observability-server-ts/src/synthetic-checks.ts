@@ -8,6 +8,7 @@ export const SYNTHETIC_CHECKS = [
   'billing.payments',
   'connect-four.connect-four-health',
   'feedback.receiving-bug-reports',
+  'friends.friends-health',
   'journeys.back-from-quoridor',
   'journeys.battleship-game',
   'journeys.chess-puzzle-history',
@@ -29,7 +30,9 @@ export const SYNTHETIC_CHECKS = [
   'journeys.return-to-quoridor',
   'journeys.sokoban-packs',
   'journeys.word-tiles-start',
+  'observatory.observatory-health',
   'profile.finding-a-person',
+  'profile.profile-health',
   'quoridor.quoridor-health',
   'runtime.connected-services',
   'runtime.data-copies',
@@ -40,13 +43,17 @@ export const SYNTHETIC_CHECKS = [
   'runtime.stored-files',
   'spaces.live-updates',
   'spaces.spaces',
+  'synthetic-population.synthetic-population-health',
 ] as const;
 
 export const RESTORE_DRILL_CHECK = 'runtime.restoring-a-copy';
 
+const DATABASE_HYGIENE_CHECK = 'runtime.database-hygiene';
+
 export const RECORDED_CHECKS = [
   ...SYNTHETIC_CHECKS,
   RESTORE_DRILL_CHECK,
+  DATABASE_HYGIENE_CHECK,
 ] as const;
 export type RecordedCheck = (typeof RECORDED_CHECKS)[number];
 

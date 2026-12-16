@@ -282,7 +282,14 @@ function createServerRouter(args: {
         ...(env.skipDatabaseUrlPolicy ? { skipDatabaseUrlPolicy: true } : {}),
       })
     )
-    .route('/', createHealthApp({ clock: env.clock, timers: env.timers }));
+    .route(
+      '/',
+      createHealthApp({
+        clock: env.clock,
+        timers: env.timers,
+        pubsub: env.events,
+      })
+    );
   mountBrowserTelemetryIngress(shell, env);
   mountAuthHandler(shell, auth);
   shell

@@ -1,9 +1,11 @@
 import { expect } from 'bun:test';
+import { parseClientConfigRows } from '@libs/app-config-shared-ts/parse-client-config';
 import { isProductionEnv } from '@libs/infra-shared-ts/env-file';
 import { SECRETS } from '@libs/secrets-server-ts/registry';
 import { validateSecretOrError } from '@libs/secrets-shared-ts/secret';
 import { PaddleSecretKeys } from '@pkgs/billing-paddle-shared-ts/secret-keys';
 import { StripeSecretKeys } from '@pkgs/billing-stripe-shared-ts/secret-keys';
+import { awaitApiAnswered, liveRows } from './client-config.steps';
 import { Then } from './define';
 import { liveSecretOrEmpty, liveSecrets } from './live-secrets';
 
@@ -54,3 +56,24 @@ Then(
     ).toEqual([]);
   }
 );
+
+Then('the app is ready to take payment notices', async (w) => {
+  const response = await w.http.fetch(
+    `${w.origins.api}/api/billing/callback/__health-probe__`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    }
+  );
+  await response.body?.cancel();
+  expect(response.status).toBe(404);
+  if (isProductionEnv(w.env)) {
+    await awaitApiAnswered(w);
+    const config = parseClientConfigRows(await liveRows());
+    expect(
+      config.billing_enabled,
+      'billing must be enabled in production'
+    ).toBe(true);
+  }
+});

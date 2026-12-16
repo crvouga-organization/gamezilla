@@ -3,7 +3,7 @@ kind: AlertNotificationTarget
 metadata:
   name: health-job-failure
 spec:
-  description: "The hourly Health run fails its objectives job, and GitHub notifies the people watching the repository. Works with no dashboard service."
+  description: "The hourly Health run and 15-minute SLO Watch open slo-failure + agent-ready GitHub issues when production objectives or alerts fire, queueing automatic software-factory fixes."
   target: github-actions
 ---
 apiVersion: openslo/v1
@@ -6743,7 +6743,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: memberships-follow-the-payment-company-fast-burn-over-5m
 spec:
-  description: "page: Memberships follow the payment company is spending its error budget at a rate that ends it within hours: \"At least 99% meet this promise\" burns at 3.36x or more over 1h and over 5m."
+  description: "page: Memberships follow the payment company is spending its error budget at a rate that ends it within hours: \"At least 99.9% meet this promise\" burns at 3.36x or more over 1h and over 5m."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -6766,7 +6766,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: memberships-follow-the-payment-company-slow-burn-over-30m
 spec:
-  description: "page: Memberships follow the payment company is spending its error budget steadily enough to end it within days: \"At least 99% meet this promise\" burns at 1.4x or more over 6h and over 30m."
+  description: "page: Memberships follow the payment company is spending its error budget steadily enough to end it within days: \"At least 99.9% meet this promise\" burns at 1.4x or more over 6h and over 30m."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -6789,7 +6789,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: memberships-follow-the-payment-company-daily-burn-over-2h
 spec:
-  description: "ticket: Memberships follow the payment company is spending its error budget fast enough to end it within the window: \"At least 99% meet this promise\" burns at 0.7x or more over 1d and over 2h."
+  description: "ticket: Memberships follow the payment company is spending its error budget fast enough to end it within the window: \"At least 99.9% meet this promise\" burns at 0.7x or more over 1d and over 2h."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -6812,7 +6812,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: memberships-follow-the-payment-company-budget-drift-over-6h
 spec:
-  description: "ticket: Memberships follow the payment company is spending its error budget faster than the window renews it: \"At least 99% meet this promise\" burns at 1x or more over 3d and over 6h."
+  description: "ticket: Memberships follow the payment company is spending its error budget faster than the window renews it: \"At least 99.9% meet this promise\" burns at 1x or more over 3d and over 6h."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -6835,7 +6835,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: no-membership-change-waits-long-fast-burn-over-5m
 spec:
-  description: "page: No membership change waits long is spending its error budget at a rate that ends it within hours: \"At least 99.5% of minutes meet this promise\" burns at 3.36x or more over 1h and over 5m."
+  description: "page: No membership change waits long is spending its error budget at a rate that ends it within hours: \"At least 99.9% of minutes meet this promise\" burns at 3.36x or more over 1h and over 5m."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -6858,7 +6858,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: no-membership-change-waits-long-slow-burn-over-30m
 spec:
-  description: "page: No membership change waits long is spending its error budget steadily enough to end it within days: \"At least 99.5% of minutes meet this promise\" burns at 1.4x or more over 6h and over 30m."
+  description: "page: No membership change waits long is spending its error budget steadily enough to end it within days: \"At least 99.9% of minutes meet this promise\" burns at 1.4x or more over 6h and over 30m."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -6881,7 +6881,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: no-membership-change-waits-long-daily-burn-over-2h
 spec:
-  description: "ticket: No membership change waits long is spending its error budget fast enough to end it within the window: \"At least 99.5% of minutes meet this promise\" burns at 0.7x or more over 1d and over 2h."
+  description: "ticket: No membership change waits long is spending its error budget fast enough to end it within the window: \"At least 99.9% of minutes meet this promise\" burns at 0.7x or more over 1d and over 2h."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -6904,7 +6904,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: no-membership-change-waits-long-budget-drift-over-6h
 spec:
-  description: "ticket: No membership change waits long is spending its error budget faster than the window renews it: \"At least 99.5% of minutes meet this promise\" burns at 1x or more over 3d and over 6h."
+  description: "ticket: No membership change waits long is spending its error budget faster than the window renews it: \"At least 99.9% of minutes meet this promise\" burns at 1x or more over 3d and over 6h."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -6927,7 +6927,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: memberships-are-rechecked-regularly-fast-burn-over-5m
 spec:
-  description: "page: Memberships are rechecked regularly is spending its error budget at a rate that ends it within hours: \"At least 99.5% of minutes meet this promise\" burns at 3.36x or more over 1h and over 5m."
+  description: "page: Memberships are rechecked regularly is spending its error budget at a rate that ends it within hours: \"At least 99.9% of minutes meet this promise\" burns at 3.36x or more over 1h and over 5m."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -6950,7 +6950,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: memberships-are-rechecked-regularly-slow-burn-over-30m
 spec:
-  description: "page: Memberships are rechecked regularly is spending its error budget steadily enough to end it within days: \"At least 99.5% of minutes meet this promise\" burns at 1.4x or more over 6h and over 30m."
+  description: "page: Memberships are rechecked regularly is spending its error budget steadily enough to end it within days: \"At least 99.9% of minutes meet this promise\" burns at 1.4x or more over 6h and over 30m."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -6973,7 +6973,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: memberships-are-rechecked-regularly-daily-burn-over-2h
 spec:
-  description: "ticket: Memberships are rechecked regularly is spending its error budget fast enough to end it within the window: \"At least 99.5% of minutes meet this promise\" burns at 0.7x or more over 1d and over 2h."
+  description: "ticket: Memberships are rechecked regularly is spending its error budget fast enough to end it within the window: \"At least 99.9% of minutes meet this promise\" burns at 0.7x or more over 1d and over 2h."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -6996,7 +6996,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: memberships-are-rechecked-regularly-budget-drift-over-6h
 spec:
-  description: "ticket: Memberships are rechecked regularly is spending its error budget faster than the window renews it: \"At least 99.5% of minutes meet this promise\" burns at 1x or more over 3d and over 6h."
+  description: "ticket: Memberships are rechecked regularly is spending its error budget faster than the window renews it: \"At least 99.9% of minutes meet this promise\" burns at 1x or more over 3d and over 6h."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -7019,7 +7019,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: membership-rechecks-finish-fast-burn-over-5m
 spec:
-  description: "page: Membership rechecks finish is spending its error budget at a rate that ends it within hours: \"At least 99% meet this promise\" burns at 3.36x or more over 1h and over 5m."
+  description: "page: Membership rechecks finish is spending its error budget at a rate that ends it within hours: \"At least 99.9% meet this promise\" burns at 3.36x or more over 1h and over 5m."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -7042,7 +7042,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: membership-rechecks-finish-slow-burn-over-30m
 spec:
-  description: "page: Membership rechecks finish is spending its error budget steadily enough to end it within days: \"At least 99% meet this promise\" burns at 1.4x or more over 6h and over 30m."
+  description: "page: Membership rechecks finish is spending its error budget steadily enough to end it within days: \"At least 99.9% meet this promise\" burns at 1.4x or more over 6h and over 30m."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -7065,7 +7065,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: membership-rechecks-finish-daily-burn-over-2h
 spec:
-  description: "ticket: Membership rechecks finish is spending its error budget fast enough to end it within the window: \"At least 99% meet this promise\" burns at 0.7x or more over 1d and over 2h."
+  description: "ticket: Membership rechecks finish is spending its error budget fast enough to end it within the window: \"At least 99.9% meet this promise\" burns at 0.7x or more over 1d and over 2h."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -7088,7 +7088,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: membership-rechecks-finish-budget-drift-over-6h
 spec:
-  description: "ticket: Membership rechecks finish is spending its error budget faster than the window renews it: \"At least 99% meet this promise\" burns at 1x or more over 3d and over 6h."
+  description: "ticket: Membership rechecks finish is spending its error budget faster than the window renews it: \"At least 99.9% meet this promise\" burns at 1x or more over 3d and over 6h."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -10147,7 +10147,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: the-app-does-not-crash-fast-burn-over-5m
 spec:
-  description: "page: The app does not crash is spending its error budget at a rate that ends it within hours: \"At least 99.9% meet this promise\" burns at 3.36x or more over 1h and over 5m."
+  description: "page: The app does not crash is spending its error budget at a rate that ends it within hours: \"At least 99.95% meet this promise\" burns at 3.36x or more over 1h and over 5m."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -10170,7 +10170,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: the-app-does-not-crash-slow-burn-over-30m
 spec:
-  description: "page: The app does not crash is spending its error budget steadily enough to end it within days: \"At least 99.9% meet this promise\" burns at 1.4x or more over 6h and over 30m."
+  description: "page: The app does not crash is spending its error budget steadily enough to end it within days: \"At least 99.95% meet this promise\" burns at 1.4x or more over 6h and over 30m."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -10193,7 +10193,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: the-app-does-not-crash-daily-burn-over-2h
 spec:
-  description: "ticket: The app does not crash is spending its error budget fast enough to end it within the window: \"At least 99.9% meet this promise\" burns at 0.7x or more over 1d and over 2h."
+  description: "ticket: The app does not crash is spending its error budget fast enough to end it within the window: \"At least 99.95% meet this promise\" burns at 0.7x or more over 1d and over 2h."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -10216,7 +10216,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: the-app-does-not-crash-budget-drift-over-6h
 spec:
-  description: "ticket: The app does not crash is spending its error budget faster than the window renews it: \"At least 99.9% meet this promise\" burns at 1x or more over 3d and over 6h."
+  description: "ticket: The app does not crash is spending its error budget faster than the window renews it: \"At least 99.95% meet this promise\" burns at 1x or more over 3d and over 6h."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -10239,7 +10239,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: devices-reach-the-app-fast-burn-over-5m
 spec:
-  description: "page: People's devices reach the app is spending its error budget at a rate that ends it within hours: \"At least 99.9% meet this promise\" burns at 3.36x or more over 1h and over 5m."
+  description: "page: People's devices reach the app is spending its error budget at a rate that ends it within hours: \"At least 99.95% meet this promise\" burns at 3.36x or more over 1h and over 5m."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -10262,7 +10262,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: devices-reach-the-app-slow-burn-over-30m
 spec:
-  description: "page: People's devices reach the app is spending its error budget steadily enough to end it within days: \"At least 99.9% meet this promise\" burns at 1.4x or more over 6h and over 30m."
+  description: "page: People's devices reach the app is spending its error budget steadily enough to end it within days: \"At least 99.95% meet this promise\" burns at 1.4x or more over 6h and over 30m."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -10285,7 +10285,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: devices-reach-the-app-daily-burn-over-2h
 spec:
-  description: "ticket: People's devices reach the app is spending its error budget fast enough to end it within the window: \"At least 99.9% meet this promise\" burns at 0.7x or more over 1d and over 2h."
+  description: "ticket: People's devices reach the app is spending its error budget fast enough to end it within the window: \"At least 99.95% meet this promise\" burns at 0.7x or more over 1d and over 2h."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
@@ -10308,7 +10308,7 @@ metadata:
   annotations:
     openslo-alerting/and-conditions: devices-reach-the-app-budget-drift-over-6h
 spec:
-  description: "ticket: People's devices reach the app is spending its error budget faster than the window renews it: \"At least 99.9% meet this promise\" burns at 1x or more over 3d and over 6h."
+  description: "ticket: People's devices reach the app is spending its error budget faster than the window renews it: \"At least 99.95% meet this promise\" burns at 1x or more over 3d and over 6h."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true

@@ -106,13 +106,36 @@ export const HOST_LIMITS: readonly HostLimit[] = [
     needs: 'deployment',
     why: "it reads the deployed environment's synced configuration from its database",
   },
+  {
+    feature: 'specs/friends/friends-health.feature',
+    needs: 'deployment',
+    why: 'it signs in with the deployed synthetic monitor secret',
+  },
+  {
+    feature: 'specs/profile/profile-health.feature',
+    needs: 'deployment',
+    why: 'it signs in with the deployed synthetic monitor secret',
+  },
+  {
+    feature: 'specs/observatory/observatory-health.feature',
+    needs: 'deployment',
+    why: 'it signs in with the deployed synthetic monitor secret',
+  },
+  {
+    feature: 'specs/synthetic-population/synthetic-population-health.feature',
+    needs: 'deployment',
+    why: 'it signs in with the deployed synthetic monitor secret',
+  },
 ];
 
 export const BROWSER_FREE_FEATURES: readonly string[] = [
   'specs/auth/sign-in.feature',
   'specs/billing/payments.feature',
   'specs/feedback/receiving-bug-reports.feature',
+  'specs/friends/friends-health.feature',
+  'specs/observatory/observatory-health.feature',
   'specs/profile/finding-a-person.feature',
+  'specs/profile/profile-health.feature',
   'specs/runtime/connected-services.feature',
   'specs/runtime/data-copies.feature',
   'specs/runtime/declared-environment.feature',
@@ -122,6 +145,7 @@ export const BROWSER_FREE_FEATURES: readonly string[] = [
   'specs/runtime/stored-files.feature',
   'specs/spaces/live-updates.feature',
   'specs/spaces/spaces.feature',
+  'specs/synthetic-population/synthetic-population-health.feature',
 ];
 
 export type HealthLanes = {

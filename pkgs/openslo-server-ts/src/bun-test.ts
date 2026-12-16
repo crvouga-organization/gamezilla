@@ -118,6 +118,16 @@ function layerOf(binding: ObjectivesBinding | Error) {
     : (binding.layer ?? 'implementation');
 }
 
+export function noEvidencePolicy(
+  binding: ObjectivesBinding | Error,
+  slo: Slo
+): 'fail' | 'quiet' {
+  if (binding instanceof Error) return 'fail';
+  const policy = binding.whenNoEvidence;
+  if (typeof policy === 'function') return policy(slo);
+  return policy ?? 'fail';
+}
+
 function registerBoundTest(scope: ObjectiveScope): void {
   const { doc, binding, reporting } = scope;
   const { record } = reporting;
@@ -174,8 +184,7 @@ function registerObjectiveTest(
     const { evaluation } = result;
     const quiet =
       evaluation.noEvidence === true &&
-      !(binding instanceof Error) &&
-      binding.whenNoEvidence === 'quiet';
+      noEvidencePolicy(binding, slo) === 'quiet';
     const met = evaluation.met || quiet;
     const detail = `${evaluation.detail}; ${String(evaluation.considered)} considered${quiet ? '; too quiet to judge' : ''}`;
     if (met) {
@@ -221,7 +230,8 @@ function registerAlerts(input: {
         measured ??= measureAlerts({ doc, slo, binding });
         const found = (await measured).find((r) => r.policy === policy.name);
         const quiet =
-          found?.noEvidence === true && binding.whenNoEvidence === 'quiet';
+          found?.noEvidence === true &&
+          noEvidencePolicy(binding, slo) === 'quiet';
         const ok = found?.ok === true || quiet;
         const detail = `${found?.detail ?? 'not evaluated'}${quiet ? '; too quiet to judge' : ''}`;
         const id = `alert:${slo.name}:${policy.name}`;

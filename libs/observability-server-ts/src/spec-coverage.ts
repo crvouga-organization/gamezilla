@@ -55,21 +55,12 @@ export const SPEC_COVERAGE: Readonly<Record<string, ContextCoverage>> = {
     why: "The team's own test-world and release tools; they run in development and CI, never in production, and a failure fails the CI workflow that uses them.",
   },
   feedback: watched('feedback.receiving-bug-reports'),
-  friends: {
-    kind: 'unwatched',
-    why: 'Only people search is checked live (critical journeys); sending, accepting and blocking friends are not.',
-  },
+  friends: watched('friends.friends-health'),
   games: watched(...GAME_JOURNEYS),
   journeys: watched(...GAME_JOURNEYS, 'journeys.join-and-offline'),
   matchmaking: watched('journeys.multiplayer-game'),
-  observatory: {
-    kind: 'unwatched',
-    why: 'No live check opens the User Observatory in production.',
-  },
-  profile: {
-    kind: 'unwatched',
-    why: 'Signing in, changing an avatar and finding a person are checked live; deleting an account and exporting personal data within their deadlines are not.',
-  },
+  observatory: watched('observatory.observatory-health'),
+  profile: watched('profile.finding-a-person', 'profile.profile-health'),
   puzzles: watched(
     'journeys.chess-puzzle-history',
     'journeys.critical-journeys',
@@ -101,10 +92,9 @@ export const SPEC_COVERAGE: Readonly<Record<string, ContextCoverage>> = {
     'journeys.join-and-offline',
     'journeys.multiplayer-game'
   ),
-  'synthetic-population': {
-    kind: 'unwatched',
-    why: 'No live check sees Synthetic Users online and looking for opponents in production.',
-  },
+  'synthetic-population': watched(
+    'synthetic-population.synthetic-population-health'
+  ),
 };
 
 export function derivedChecks(context: string): readonly SyntheticCheck[] {

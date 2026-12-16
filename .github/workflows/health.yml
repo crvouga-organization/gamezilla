@@ -281,6 +281,9 @@ jobs:
       OBS_PROMETHEUS_URL: ${{ vars.OBS_PROMETHEUS_URL }}
       OBS_PROMETHEUS_USER: ${{ vars.OBS_PROMETHEUS_USER }}
       OBS_READONLY_DATABASE_URL: ${{ secrets.OBS_READONLY_DATABASE_URL }}
+      OBSERVABILITY_COLLECTOR_URL: ${{ vars.OBSERVABILITY_COLLECTOR_URL }}
+      OBSERVABILITY_COLLECTOR_USER: ${{ vars.OBSERVABILITY_COLLECTOR_USER }}
+      OBSERVABILITY_COLLECTOR_TOKEN: ${{ secrets.OBSERVABILITY_COLLECTOR_TOKEN }}
     steps:
       - *budget
       - name: Checkout
@@ -336,6 +339,9 @@ jobs:
       OBS_PROMETHEUS_URL: ${{ vars.OBS_PROMETHEUS_URL }}
       OBS_PROMETHEUS_USER: ${{ vars.OBS_PROMETHEUS_USER }}
       OBS_READONLY_DATABASE_URL: ${{ secrets.OBS_READONLY_DATABASE_URL }}
+      OBSERVABILITY_COLLECTOR_URL: ${{ vars.OBSERVABILITY_COLLECTOR_URL }}
+      OBSERVABILITY_COLLECTOR_USER: ${{ vars.OBSERVABILITY_COLLECTOR_USER }}
+      OBSERVABILITY_COLLECTOR_TOKEN: ${{ secrets.OBSERVABILITY_COLLECTOR_TOKEN }}
     steps:
       - *budget
       - name: Checkout
@@ -349,14 +355,27 @@ jobs:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
 
-      - name: health:objectives
-        run: bun run --filter @apps/product-ts health:objectives
-
       - name: Check production database hygiene
         if: ${{ !cancelled() }}
         run: |
           set -o pipefail
-          bun run pkgs/observability-cli-server-ts/src/health-db-hygiene.ts | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p .cache
+          if bun run pkgs/observability-cli-server-ts/src/health-db-hygiene.ts | tee -a "$GITHUB_STEP_SUMMARY"; then
+            printf 'true\n' > .cache/db-hygiene-passed
+          else
+            printf 'false\n' > .cache/db-hygiene-passed
+            exit 1
+          fi
+
+      - name: Record database hygiene result
+        if: ${{ !cancelled() }}
+        run: |
+          PASSED=$(cat .cache/db-hygiene-passed 2>/dev/null || echo false)
+          bun run apps/product-ts/scripts/database-hygiene-result.ts --env prd --passed "$PASSED"
+
+      - name: health:objectives
+        if: ${{ !cancelled() }}
+        run: bun run --filter @apps/product-ts health:objectives
 
       - name: Check CI stage duration ceilings
         if: ${{ !cancelled() }}
@@ -370,9 +389,12 @@ jobs:
         timeout-minutes: 8
         run: bun run libs/observability-server-ts/scripts/health-alerts.ts
 
+      - name: Evaluate production alert rules
+        if: ${{ !cancelled() }}
+        run: bun run libs/observability-server-ts/scripts/eval-prod-alerts.ts --alerts-only --fail-on-alerts --env prd --merge .cache/health-alerts/work-items.json --out .cache/health-alerts/work-items.json
+
       - name: Queue failing objectives as factory issues
         if: ${{ !cancelled() }}
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
@@ -392,7 +414,7 @@ jobs:
 
   health-verdict:
     name: health:verdict
-    needs: [health-repository-policy, health-idle, health-reconcile, health-prd, health-objectives]
+    needs: [health-repository-policy, health-cleanup, health-idle, health-reconcile, health-prd, health-objectives]
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10

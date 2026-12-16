@@ -37,3 +37,14 @@ Then('the app can keep an upload, show it again and remove it', async (w) => {
   }
   expect(await store.head(key)).toBe(false);
 });
+
+Then(
+  'a missing spoken upload answers not found instead of failing',
+  async (w) => {
+    const response = await w.http.fetch(
+      `${w.origins.api}/api/tts/audio/00000000000000000000000000000000.mp3`
+    );
+    await response.body?.cancel();
+    expect(response.status).toBe(404);
+  }
+);
