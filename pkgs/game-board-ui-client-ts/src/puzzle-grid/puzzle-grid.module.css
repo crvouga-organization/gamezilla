@@ -54,3 +54,13 @@
   margin: var(--ui-space-1);
   color: var(--ui-color-success);
 }
+.award {
+  display: flex;
+  grid-area: 1 / 1;
+  align-self: end;
+  padding-bottom: var(--ui-space-1);
+  font-size: var(--ui-font-size-xs);
+}
+.award + .number {
+  padding-bottom: var(--ui-space-3);
+}

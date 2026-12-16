@@ -85,19 +85,28 @@ function mount(input: {
   people: readonly SpaceShellPerson[];
   onPeopleRead?: () => void;
   width?: number;
+  preloadMenu?: () => Promise<unknown>;
   onSelectGame?: (id: string) => void;
   onSettings?: () => void;
   onPeople?: () => void;
   onActivity?: () => void;
 }): HTMLElement {
   const time = createHarnessClock();
+  const preloadMenu = input.preloadMenu;
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <TaskContext viewport={{ width: input.width ?? 390, height: 844 }}>
         <SpaceScreenChromeValueProvider value={chrome(input)}>
           <SpaceScreenFrame>
             <SpaceHomeScreenView
-              games={GAMES}
+              games={
+                preloadMenu === undefined
+                  ? GAMES
+                  : GAMES.map((game) => ({
+                      ...game,
+                      preloadMenu,
+                    }))
+              }
               can={{
                 chooseGame: input.role === 'host',
                 setUpGame: input.role === 'host',
@@ -326,4 +335,18 @@ test('while choosing, the host is choosing, the rest watch, the quiet stay away'
       { id: 'jo', kind: 'person', name: 'jo', status: 'away' },
     ]).map((person) => person.status)
   ).toEqual(['choosing', 'watching', 'away']);
+});
+
+test('preparing a game on touch or focus leaves the room on the launcher', () => {
+  const preloadMenu = mock(() => Promise.resolve());
+  const onSelectGame = mock();
+  mount({ role: 'host', people: [you(AVERY)], preloadMenu, onSelectGame });
+  const tile = screen.getByTestId(Handles.gameMenu('example-board'));
+  fireEvent.pointerDown(tile);
+  expect(preloadMenu).toHaveBeenCalledTimes(1);
+  fireEvent.focus(tile);
+  expect(preloadMenu).toHaveBeenCalledTimes(2);
+  expect(onSelectGame).not.toHaveBeenCalled();
+  fireEvent.click(tile);
+  expect(onSelectGame).toHaveBeenCalledWith('example-board');
 });

@@ -63,6 +63,8 @@ test('the groove itself carries the wall without a tray, even when a slide chang
   expect(square('d4').dataset['previewEdgeRight']).toBe('true');
   expect(game().actions).toEqual([]);
   fireEvent.pointerUp(board, contact(160, 212));
+  expect(game().actions).toEqual([]);
+  fireEvent.click(view.getByTestId('tray-wall-commit'));
   expect(game().actions).toEqual(['d4v']);
   expect(view.queryByTestId('tray-wall-commit')).toBeNull();
   view.unmount();

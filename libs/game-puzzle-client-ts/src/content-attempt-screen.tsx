@@ -187,7 +187,11 @@ function useAttemptPlay(
   });
   const play = (action: string, hint = false) => {
     played.note(action, hint);
-    standing.writer.execute({ kind: 'play', action });
+    standing.writer.execute({
+      kind: 'play',
+      action,
+      ...(hint ? { hint: true } : {}),
+    });
   };
   const hint = useContentAttemptHint({
     definition: () => props.source.definition,
@@ -376,6 +380,7 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
       place={contentPlaceOf('attempt', nav.place())}
       onOpen={nav.open}
       figures={standing.figures()}
+      hintsUsed={standing.progress()?.hintsUsed}
       figuresPlacement={game.client.frame.figuresPlacement}
       attempt={heading.attempt}
       pack={heading.pack}

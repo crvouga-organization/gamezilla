@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import {
+  ContentPackOverviewView,
   PackPuzzleGrid,
   type ShownPackPuzzle,
 } from '@libs/game-puzzle-client-ts/content-pack-overview';
@@ -106,4 +107,46 @@ test('named puzzles are tiles too, each heard by its name and where it stands', 
     screen.getByTestId('content-pack-puzzle-revision-Count to seven')
   );
   expect(opened).toEqual(['revision-Count to seven']);
+});
+
+test('a completed tile shows and announces the best stars earned', () => {
+  mount(() => (
+    <PackPuzzleGrid
+      items={[{ ...item('Dock 01', 'completed'), stars: 2 }]}
+      next={null}
+      onOpen={() => undefined}
+    />
+  ));
+  const tile = screen.getByRole('button', {
+    name: '1. Dock 01, Completed, 2 of 3 stars',
+  });
+  expect(tile.querySelectorAll('[data-earned="true"]')).toHaveLength(2);
+});
+
+test('pack progress totals stars separately from puzzle completions', () => {
+  mount(() => (
+    <ContentPackOverviewView
+      pack={{
+        items: [
+          { ...item('A', 'completed'), stars: 3 },
+          { ...item('B', 'completed'), stars: 1 },
+          item('C', 'unplayed'),
+        ],
+        completedCount: 2,
+        total: 3,
+        complete: false,
+        next: item('C', 'unplayed'),
+      }}
+      loading={false}
+      failure={null}
+      onRetry={() => undefined}
+      onOpen={() => undefined}
+    />
+  ));
+  expect(screen.getByTestId('content-pack-stars').textContent).toBe(
+    '4 of 9 stars'
+  );
+  expect(screen.getByTestId('content-pack-progress').textContent).toBe(
+    '2 of 3 puzzles completed'
+  );
 });

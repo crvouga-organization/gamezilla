@@ -13,7 +13,7 @@ import {
   createSignal,
   onCleanup,
 } from 'solid-js';
-import type { SpaceFeedLine } from './use-space-feed-words';
+import { useSpaceFeedWords } from './use-space-feed-words';
 import { useSpaceRoomStatusField } from './use-space-room-selector';
 
 const SPACE_ACTIVITY_PILL_MS = 5_000;
@@ -72,10 +72,10 @@ export function createActivityWatch(): (
   };
 }
 
-export function useSpaceUpdate(input: {
-  readonly items: Accessor<readonly SpaceFeedItem[]>;
-  readonly describe: (item: SpaceFeedItem) => SpaceFeedLine;
-}): Accessor<SpaceUpdate | null> {
+export function useSpaceActivity(
+  items: Accessor<readonly SpaceFeedItem[]>,
+  activityOpen: Accessor<boolean>
+) {
   const timers = useTimers();
   const cue = useFeedback();
   const myId = useMyId();
@@ -89,7 +89,7 @@ export function useSpaceUpdate(input: {
   };
   onCleanup(unfold);
   createEffect(
-    () => ({ items: input.items(), synced: synced(), me: myId() }),
+    () => ({ items: items(), synced: synced(), me: myId() }),
     (reading) => {
       const next = watch(reading);
       if (next === null) return;
@@ -102,10 +102,16 @@ export function useSpaceUpdate(input: {
       }, SPACE_ACTIVITY_PILL_MS);
     }
   );
-  return createMemo(() => {
+  const describe = useSpaceFeedWords(() => {
+    if (activityOpen()) return items();
+    const current = told();
+    return current === null ? [] : [current];
+  });
+  const activity = createMemo<SpaceUpdate | null>(() => {
     const item = told();
     if (item === null) return null;
-    const words = input.describe(item);
+    const words = describe(item);
     return { id: item.id, text: words.text, event: words.event };
   });
+  return { activity, describe };
 }
