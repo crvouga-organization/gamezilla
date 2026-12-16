@@ -9,38 +9,38 @@
       "puzzles": [
         {
           "id": "01",
-          "board": "NL1:4/1AB1/4/CABC",
-          "solution": "CCCC/CABC/CABC/CABC"
-        },
-        {
-          "id": "02",
           "board": "NL1:A1AB/C1D1/2B1/C2D",
           "solution": "AAAB/CDDB/CDBB/CDDD"
         },
         {
-          "id": "03",
+          "id": "02",
           "board": "NL1:A1AB/CD2/1C2/D2B",
           "solution": "AAAB/CDDB/CCDB/DDDB"
         },
         {
-          "id": "04",
+          "id": "03",
           "board": "NL1:A2A/2BC/1C2/3B",
           "solution": "AAAA/BBBC/BCCC/BBBB"
         },
         {
-          "id": "05",
+          "id": "04",
           "board": "NL1:A3/B1C1/CB2/3A",
           "solution": "AAAA/BBCA/CBCA/CCCA"
         },
         {
+          "id": "05",
+          "board": "NL1:1AB1/2C1/1CB1/AD1D",
+          "solution": "AABB/ACCB/ACBB/ADDD"
+        },
+        {
           "id": "06",
-          "board": "NL1:4/2A1/2BC/CA1B",
-          "solution": "CCCC/CAAC/CABC/CABB"
+          "board": "NL1:2AB/1B2/4/C1CA",
+          "solution": "AAAB/ABBB/AAAA/CCCA"
         },
         {
           "id": "07",
-          "board": "NL1:ABC1/2B1/1D1C/1A1D",
-          "solution": "ABCC/ABBC/ADDC/AADD"
+          "board": "NL1:4/2A1/2BC/CA1B",
+          "solution": "CCCC/CAAC/CABC/CABB"
         },
         {
           "id": "08",
@@ -217,8 +217,8 @@
         },
         {
           "id": "09",
-          "board": "NL1:A4/BC1D1/1EC2/2B2/1E3/3DA",
-          "solution": "AAAAA/BCCDA/BECDA/BEBDA/BEBDA/BBBDA"
+          "board": "NL1:A3B/C1C2/BA3/5/DE1ED/5",
+          "solution": "AAAAB/CCCAB/BAAAB/BBBBB/DEEED/DDDDD"
         },
         {
           "id": "10",
@@ -849,13 +849,13 @@
       "puzzles": [
         {
           "id": "01",
-          "board": "NL1:5/1A1A1/1B1BC/4D/2E2/5/1F3/1CEFD",
-          "solution": "CCCCC/CAAAC/CBBBC/CFFFD/CFEFD/CFEFD/CFEFD/CCEFD"
+          "board": "NL1:A4/BC3/1D3/5/E2C1/2DA1/4B/4E",
+          "solution": "AAAAA/BCCCA/BDDCA/BBDCA/EBDCA/EBDAA/EBBBB/EEEEE"
         },
         {
           "id": "02",
-          "board": "NL1:A4/BC3/1D3/5/E2C1/2DA1/4B/4E",
-          "solution": "AAAAA/BCCCA/BDDCA/BBDCA/EBDCA/EBDAA/EBBBB/EEEEE"
+          "board": "NL1:5/1A1A1/3B1/1CD2/1B3/3C1/EF1F1/1ED2",
+          "solution": "DDDDD/DAAAD/DDDBD/CCDBD/CBBBD/CCCCD/EFFFD/EEDDD"
         },
         {
           "id": "03",

@@ -16,6 +16,7 @@ import { numberlinkSeedPacks } from '@libs/numberlink-shared-ts/numberlink-seed-
 import { numberlinkSymmetryKey } from '@libs/numberlink-shared-ts/numberlink-symmetry';
 import { analyzeTsunagiQuality } from '@libs/numberlink-shared-ts/tsunagi-import';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assertBundledPuzzleQuality } from '@pkgs/turn-game-shared-ts/bundled-puzzle-quality';
 import { assertPuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { z } from 'zod';
 
@@ -217,4 +218,9 @@ test('all shipped packs progress monotonically and pass path quality gates', () 
     }
   }
   expect(flagged).toEqual([]);
+  assertBundledPuzzleQuality(
+    'numberlink',
+    numberlinkPuzzleContent,
+    numberlinkShippedPacks
+  );
 });

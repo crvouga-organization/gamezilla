@@ -1,4 +1,5 @@
 import { beforeAll, expect, test } from 'bun:test';
+import { wordTilesGameShared } from '@libs/word-tiles-shared-ts/word-tiles-game';
 import {
   decodePuzzle,
   wordTilesPuzzleContent,
@@ -6,6 +7,10 @@ import {
 import { wordTilesSeedPacks } from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
 import { WORD_TILES_STARTER } from '@libs/word-tiles-shared-ts/word-tiles-starter';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import {
+  assertBundledPuzzleQuality,
+  evaluateBundledPuzzleQuality,
+} from '@pkgs/turn-game-shared-ts/bundled-puzzle-quality';
 import {
   assertPuzzleContent,
   type BundledPuzzle,
@@ -110,4 +115,15 @@ test('all 10 Word Tiles packs (120 puzzles) and starter pack pass validation, re
   );
   expect(starterRanks).toEqual(starterRanks.toSorted((a, b) => a - b));
   expect(problems).toEqual([]);
+
+  const qualityContent = present(
+    wordTilesGameShared.puzzleContent,
+    'wordTilesGameShared.puzzleContent'
+  );
+  assertBundledPuzzleQuality('word-tiles', qualityContent, wordTilesSeedPacks);
+  expect(
+    evaluateBundledPuzzleQuality('word-tiles', qualityContent, [
+      WORD_TILES_STARTER,
+    ])
+  ).toEqual([]);
 });

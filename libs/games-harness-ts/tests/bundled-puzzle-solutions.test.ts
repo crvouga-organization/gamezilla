@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test';
 import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
 import { GAME_PUZZLE_PACKS } from '@libs/games-shared-ts/game-puzzle-packs';
+import { assertBundledPuzzleQuality } from '@pkgs/turn-game-shared-ts/bundled-puzzle-quality';
 import { assertPuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 
-const REPLAY_EVERY_SEEDED_WITNESS_MS = 60_000;
+const REPLAY_EVERY_SEEDED_WITNESS_MS = 120_000;
 
 for (const { gameId, packs } of GAME_PUZZLE_PACKS) {
   test(
@@ -15,7 +16,9 @@ for (const { gameId, packs } of GAME_PUZZLE_PACKS) {
       if (content === undefined)
         throw new Error(`${gameId} seeds packs but has no puzzle content`);
       expect(packs.length).toBeGreaterThan(0);
+      expect(content.quality).toBeDefined();
       assertPuzzleContent(gameId, content, packs);
+      assertBundledPuzzleQuality(gameId, content, packs);
     },
     REPLAY_EVERY_SEEDED_WITNESS_MS
   );

@@ -7,10 +7,12 @@ import {
   cropSokobanWalls,
   validateSokobanDefinition,
 } from '@libs/sokoban-shared-ts/sokoban-definition';
+import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
 import { sokobanSymmetryKey } from '@libs/sokoban-shared-ts/sokoban-rows';
 import { sokobanSeedPacks } from '@libs/sokoban-shared-ts/sokoban-seed-packs';
 import { sokobanStarterPack } from '@libs/sokoban-shared-ts/sokoban-starter-pack';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assertBundledPuzzleQuality } from '@pkgs/turn-game-shared-ts/bundled-puzzle-quality';
 
 const DIFFICULTY_RANK: ReadonlyMap<string, number> = new Map([
   ['Beginner', 0],
@@ -117,7 +119,7 @@ function validateSokobanPack(
   seenSymmetry: Map<string, string>
 ): string[] {
   const problems: string[] = [];
-  const unusedLimit = packIndex === 0 ? 0.2 : 0.15;
+  const unusedLimit = packIndex === 0 ? 0.18 : 0.1;
   let prevPushes = -1;
   for (const puzzle of pack.puzzles) {
     prevPushes = validatePackPuzzle(
@@ -149,4 +151,5 @@ test('all 1,092 shipped Sokoban puzzles are tight, deduplicated, and ordered cle
   );
 
   expect(problems).toEqual([]);
+  assertBundledPuzzleQuality('sokoban', sokobanPuzzleContent, sokobanSeedPacks);
 });

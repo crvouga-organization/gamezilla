@@ -1,3 +1,5 @@
+import type { PuzzleQualityContract } from './bundled-puzzle-quality';
+
 export type PuzzleIssue = {
   readonly code: string;
   readonly message: string;
@@ -108,6 +110,8 @@ export type PuzzleContent = {
   ) => PuzzleValidation;
   readonly statistics?: (definition: string, state: string) => PuzzleStatistics;
 
+  readonly quality?: PuzzleQualityContract;
+
   readonly starterPacks?: readonly BundledPuzzlePack[];
   readonly starter?: BundledPuzzlePack;
 };
@@ -186,7 +190,19 @@ export function assertPuzzleContentRegistration(
     throw new Error(`${id}: puzzle history must use snapshots`);
   if (!Number.isInteger(content.rulesVersion) || content.rulesVersion < 1)
     throw new Error(`${id}: puzzle rulesVersion must be a positive integer`);
+  assertQualityContract(id, content.quality);
   assertStarterContent(id, content);
+}
+
+function assertQualityContract(
+  id: string,
+  quality: PuzzleQualityContract | undefined
+): void {
+  if (quality === undefined) return;
+  if (quality.rules.length === 0)
+    throw new Error(`${id}: puzzle quality contract must declare rules`);
+  if (typeof quality.assessCatalog !== 'function')
+    throw new Error(`${id}: puzzle quality contract needs assessCatalog`);
 }
 
 function assertStarterContent(id: string, content: PuzzleContent): void {

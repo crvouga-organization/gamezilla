@@ -13,9 +13,11 @@ import {
 import { solveSokobanByPushes } from './sokoban-push-solver';
 import {
   boardFromRows,
+  countUnvisitedOpen2x2,
   reachableStandable,
   sokobanSymmetryKey,
   standableNeighborCount,
+  unvisited2x2PruneCandidate,
 } from './sokoban-rows';
 import type { SokobanBoard, SokobanSquare } from './sokoban-types';
 
@@ -69,6 +71,7 @@ export type SokobanSolutionAnalysis = {
   readonly unusedFloor: number;
   readonly unusedRatio: number;
   readonly unvisitedDeadAlcoves: number;
+  readonly unvisitedOpen2x2: number;
   readonly allCratesMoved: boolean;
 };
 
@@ -84,6 +87,7 @@ function emptyAnalysis(): SokobanSolutionAnalysis {
     unusedFloor: 0,
     unusedRatio: 1,
     unvisitedDeadAlcoves: 0,
+    unvisitedOpen2x2: 0,
     allCratesMoved: false,
   };
 }
@@ -171,6 +175,7 @@ export function analyzeSokobanSolution(
     unusedFloor,
     unusedRatio: reached.size === 0 ? 1 : unusedFloor / reached.size,
     unvisitedDeadAlcoves,
+    unvisitedOpen2x2: countUnvisitedOpen2x2(board, reached, trace.visited),
     allCratesMoved: trace.allCratesMoved,
   };
 }
@@ -204,6 +209,25 @@ function pruneDeadAlcoves(
 ): void {
   for (let pass = 0; pass < squares.length; pass += 1) {
     if (!pruneAlcovePass(board, squares, visited)) break;
+  }
+}
+
+function closeOpen2x2Areas(
+  board: SokobanBoard,
+  squares: SokobanSquare[],
+  visited: ReadonlySet<number>
+): void {
+  const grid: GridShape = {
+    width: board.width,
+    height: board.height,
+    squares,
+  };
+  for (let step = 0; step < squares.length; step += 1) {
+    const reached = reachableStandable({ ...grid, worker: board.worker });
+    const candidate = unvisited2x2PruneCandidate(grid, reached, visited);
+    if (candidate === -1) break;
+    squares[candidate] = 'wall';
+    pruneDeadAlcoves(board, squares, visited);
   }
 }
 
@@ -241,12 +265,13 @@ function findNextWallCandidate(
 export function tightenSolvedSokobanBoard(
   board: SokobanBoard,
   moves: string,
-  maxUnusedRatio = 0.12
+  maxUnusedRatio = 0.1
 ): SokobanBoard | null {
   const analysis = analyzeSokobanSolution(board, moves);
   if (!analysis.valid || !analysis.allCratesMoved) return null;
   const squares = [...board.squares];
   pruneDeadAlcoves(board, squares, analysis.visited);
+  closeOpen2x2Areas(board, squares, analysis.visited);
 
   for (let step = 0; step < squares.length; step += 1) {
     const candidate = findNextWallCandidate(board, squares, analysis.visited);
@@ -325,7 +350,8 @@ function passesQualityChecks(
     info.valid &&
     info.allCratesMoved &&
     info.unvisitedDeadAlcoves === 0 &&
-    info.unusedRatio <= 0.12 &&
+    info.unvisitedOpen2x2 === 0 &&
+    info.unusedRatio <= 0.1 &&
     sokobanSolutionWins(tightNotation, moves)
   );
 }
@@ -339,7 +365,7 @@ function acceptTightenedLevel(
   },
   seen: Set<string>
 ): SolvedBoxobanLevel | null {
-  const tightBoard = tightenSolvedSokobanBoard(board, candidate.moves, 0.12);
+  const tightBoard = tightenSolvedSokobanBoard(board, candidate.moves, 0.1);
   if (tightBoard === null) return null;
   const tightKey = sokobanSymmetryKey(tightBoard);
   if (seen.has(tightKey)) return null;

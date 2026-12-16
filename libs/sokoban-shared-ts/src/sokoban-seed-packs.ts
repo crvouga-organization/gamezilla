@@ -1,24 +1,45 @@
+import { puzzleDifficultyRank } from '@pkgs/turn-game-shared-ts/bundled-puzzle-quality';
 import type { BundledPuzzlePack } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import { analyzeSokobanSolution } from './boxoban-import';
 import { sokobanBoxobanPacks, sokobanWarehousePacks } from './sokoban-catalog';
+import { validateSokobanDefinition } from './sokoban-definition';
 import { sokobanStarterPack } from './sokoban-starter-pack';
 
-const DIFFICULTY_RANK: ReadonlyMap<string, number> = new Map([
-  ['Beginner', 0],
-  ['Easy', 1],
-  ['Medium', 2],
-  ['Hard', 3],
-  ['Expert', 4],
-  ['Master', 5],
-]);
+type PackOrderKey = {
+  readonly tier: number;
+  readonly medianPushes: number;
+  readonly minPushes: number;
+};
 
-function packDifficultyRank(pack: BundledPuzzlePack): number {
-  const difficulty = pack.puzzles[0]?.difficulty ?? '';
-  return DIFFICULTY_RANK.get(difficulty) ?? DIFFICULTY_RANK.size;
+function pushCountOf(definition: string, witness: readonly string[]): number {
+  const board = validateSokobanDefinition(definition);
+  if (!board.valid) return 0;
+  return analyzeSokobanSolution(board.value, witness.join('')).pushes;
+}
+
+function packOrderKey(pack: BundledPuzzlePack): PackOrderKey {
+  const rank = puzzleDifficultyRank(pack.puzzles[0]?.difficulty ?? '');
+  const pushes = pack.puzzles
+    .map((puzzle) => pushCountOf(puzzle.definition, puzzle.witness))
+    .toSorted((a, b) => a - b);
+  return {
+    tier: rank === -1 ? 99 : rank,
+    medianPushes: pushes[Math.floor(pushes.length / 2)] ?? 0,
+    minPushes: pushes[0] ?? 0,
+  };
+}
+
+function comparePackOrder(a: BundledPuzzlePack, b: BundledPuzzlePack): number {
+  const ka = packOrderKey(a);
+  const kb = packOrderKey(b);
+  return (
+    ka.tier - kb.tier ||
+    ka.medianPushes - kb.medianPushes ||
+    ka.minPushes - kb.minPushes
+  );
 }
 
 export const sokobanSeedPacks: readonly BundledPuzzlePack[] = [
   sokobanStarterPack,
-  ...[...sokobanWarehousePacks, ...sokobanBoxobanPacks].sort(
-    (a, b) => packDifficultyRank(a) - packDifficultyRank(b)
-  ),
+  ...[...sokobanWarehousePacks, ...sokobanBoxobanPacks].sort(comparePackOrder),
 ];

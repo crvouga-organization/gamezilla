@@ -1,6 +1,7 @@
 import type { BundledPuzzlePack } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import boxoban from './catalog/boxoban.json';
 import warehouses from './catalog/warehouses.json';
+import { validateSokobanDefinition } from './sokoban-definition';
 
 type CatalogPack = {
   readonly id: string;
@@ -15,6 +16,15 @@ type CatalogPack = {
   }[];
 };
 
+function describeSokobanBoard(board: string, fallback: string): string {
+  const parsed = validateSokobanDefinition(board);
+  if (!parsed.valid) return fallback;
+  const { width, height, crates } = parsed.value;
+  const noun = crates.length === 1 ? 'crate' : 'crates';
+  const target = crates.length === 1 ? 'the goal' : 'every goal';
+  return `Push ${crates.length} ${noun} onto ${target} across a ${width} by ${height} warehouse.`;
+}
+
 function packOf(pack: CatalogPack): BundledPuzzlePack {
   return {
     id: pack.id,
@@ -23,7 +33,7 @@ function packOf(pack: CatalogPack): BundledPuzzlePack {
     puzzles: pack.puzzles.map((puzzle) => ({
       id: puzzle.id,
       title: puzzle.title,
-      description: '',
+      description: describeSokobanBoard(puzzle.board, pack.description),
       difficulty: pack.difficulty,
       definition: puzzle.board,
       witness: [...puzzle.solution],

@@ -1,7 +1,10 @@
+import { puzzleDifficultyRank } from '@pkgs/turn-game-shared-ts/bundled-puzzle-quality';
 import type { BundledPuzzlePack } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import catalog from './numberlink-catalog.json';
 import { type CatalogEntry, CatalogPuzzle } from './numberlink-catalog-puzzle';
 import { crossroads } from './numberlink-crossroads';
+import { parseNumberlinkNotation } from './numberlink-notation';
+import { analyzeGridQuality } from './numberlink-path-validation';
 import tsunagiCatalog from './numberlink-tsunagi-catalog.json';
 
 type CatalogPack = {
@@ -34,22 +37,53 @@ export const numberlinkImportedSource: typeof tsunagiCatalog = tsunagiCatalog;
 export const numberlinkImportedPacks: readonly BundledPuzzlePack[] =
   tsunagiCatalog.packs.map(packOf);
 
-const DIFFICULTY_RANK: ReadonlyMap<string, number> = new Map([
-  ['Beginner', 0],
-  ['Easy', 1],
-  ['Medium', 2],
-  ['Hard', 3],
-  ['Expert', 4],
-  ['Master', 5],
-]);
+type PackRankKey = {
+  readonly tier: number;
+  readonly special: number;
+  readonly medianArea: number;
+  readonly medianTurns: number;
+};
 
-function packDifficultyRank(pack: BundledPuzzlePack): number {
-  const difficulty = pack.puzzles[0]?.difficulty ?? '';
-  return DIFFICULTY_RANK.get(difficulty) ?? DIFFICULTY_RANK.size;
+function middleArea(pack: BundledPuzzlePack): number {
+  const sample = pack.puzzles[Math.floor(pack.puzzles.length / 2)];
+  const parsed = sample ? parseNumberlinkNotation(sample.definition) : null;
+  return parsed?.valid ? parsed.value.width * parsed.value.height : 0;
+}
+
+function rawTurnsOf(packId: string, puzzleId: string): number {
+  const sourcePack = [...catalog.packs, ...tsunagiCatalog.packs].find(
+    (item) => item.id === packId
+  );
+  if (!sourcePack) return 0;
+  const entry = sourcePack.puzzles.find(
+    (item) => `${sourcePack.id}-${item.id}` === puzzleId
+  );
+  return entry ? analyzeGridQuality(entry.board, entry.solution).turns : 0;
+}
+
+function packRankKey(pack: BundledPuzzlePack): PackRankKey {
+  const tier = puzzleDifficultyRank(pack.puzzles[0]?.difficulty ?? '');
+  const special = pack.id === crossroads.id ? 1 : 0;
+  const middle = pack.puzzles[Math.floor(pack.puzzles.length / 2)];
+  return {
+    tier: tier === -1 ? 99 : tier,
+    special,
+    medianArea: middleArea(pack),
+    medianTurns: middle ? rawTurnsOf(pack.id, middle.id) : 0,
+  };
 }
 
 export const numberlinkShippedPacks: readonly BundledPuzzlePack[] = [
   ...numberlinkCatalogPacks,
   ...numberlinkImportedPacks,
   crossroads,
-].sort((a, b) => packDifficultyRank(a) - packDifficultyRank(b));
+].sort((a, b) => {
+  const ka = packRankKey(a);
+  const kb = packRankKey(b);
+  return (
+    ka.tier - kb.tier ||
+    ka.special - kb.special ||
+    ka.medianArea - kb.medianArea ||
+    ka.medianTurns - kb.medianTurns
+  );
+});

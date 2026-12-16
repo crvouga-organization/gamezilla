@@ -182,6 +182,76 @@ export function standableNeighborCount(
   return count;
 }
 
+function unvisited2x2Block(
+  grid: GridShape,
+  reached: ReadonlySet<number>,
+  visited: ReadonlySet<number>,
+  topLeft: Cell
+): number[] | null {
+  const { x, y } = topLeft;
+  const corners = [
+    y * grid.width + x,
+    y * grid.width + x + 1,
+    (y + 1) * grid.width + x,
+    (y + 1) * grid.width + x + 1,
+  ];
+  for (const index of corners) {
+    if (
+      !reached.has(index) ||
+      visited.has(index) ||
+      grid.squares[index] !== 'floor'
+    )
+      return null;
+  }
+  return corners;
+}
+
+export function countUnvisitedOpen2x2(
+  grid: GridShape,
+  reached: ReadonlySet<number>,
+  visited: ReadonlySet<number>
+): number {
+  let count = 0;
+  for (let y = 0; y < grid.height - 1; y += 1) {
+    for (let x = 0; x < grid.width - 1; x += 1) {
+      if (unvisited2x2Block(grid, reached, visited, { x, y }) !== null)
+        count += 1;
+    }
+  }
+  return count;
+}
+
+function bestCornerIn2x2(
+  grid: GridShape,
+  reached: ReadonlySet<number>,
+  corners: readonly number[]
+): number {
+  let best = -1;
+  let bestAdj = Number.POSITIVE_INFINITY;
+  for (const index of corners) {
+    const adj = standableNeighborCount(grid, reached, index);
+    if (adj < bestAdj || (adj === bestAdj && index > best)) {
+      bestAdj = adj;
+      best = index;
+    }
+  }
+  return best;
+}
+
+export function unvisited2x2PruneCandidate(
+  grid: GridShape,
+  reached: ReadonlySet<number>,
+  visited: ReadonlySet<number>
+): number {
+  for (let y = 0; y < grid.height - 1; y += 1) {
+    for (let x = 0; x < grid.width - 1; x += 1) {
+      const block = unvisited2x2Block(grid, reached, visited, { x, y });
+      if (block !== null) return bestCornerIn2x2(grid, reached, block);
+    }
+  }
+  return -1;
+}
+
 function transformedChar(
   rows: readonly string[],
   width: number,

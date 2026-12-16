@@ -1,9 +1,16 @@
 import type {
+  PuzzleQualityFinding,
+  PuzzleQualityRule,
+  QualityPack,
+  QualityPackEntry,
+} from '@pkgs/turn-game-shared-ts/bundled-puzzle-quality';
+import type {
   PuzzleChange,
   PuzzleContent,
   PuzzleEvidence,
   PuzzleValidation,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import { analyzeSokobanSolution } from './boxoban-import';
 import { validateSokobanDefinition } from './sokoban-definition';
 import {
   applySokobanMove,
@@ -14,6 +21,7 @@ import {
   sokobanComplete,
 } from './sokoban-position';
 import { solveSokobanByPushes } from './sokoban-push-solver';
+import { sokobanSymmetryKey } from './sokoban-rows';
 import { sokobanStarterPack } from './sokoban-starter-pack';
 import type {
   SokobanBoard,
@@ -155,10 +163,197 @@ function statisticsOf(
     : {};
 }
 
+const SOKOBAN_QUALITY_RULES: readonly PuzzleQualityRule[] = [
+  {
+    id: 'SK-ALL-CRATES-MOVED',
+    pillar: 'minimality',
+    scope: 'game',
+    title: 'Every crate participates in the solution',
+    requirement:
+      'Every crate on the board must move during the solved witness.',
+    remedy: 'Remove idle decoy crates or revise the puzzle solution.',
+  },
+  {
+    id: 'SK-NO-DEAD-ALCOVES',
+    pillar: 'minimality',
+    scope: 'game',
+    title: 'No unvisited dead-end alcoves',
+    requirement:
+      'Reachable unvisited floor tiles must not form dead-end alcoves.',
+    remedy: 'Wall off unused dead-end alcoves cleanly.',
+  },
+  {
+    id: 'SK-NO-OPEN-2X2',
+    pillar: 'minimality',
+    scope: 'game',
+    title: 'No unvisited open 2x2 rooms',
+    requirement:
+      'Reachable unvisited floor tiles must not contain open 2x2 blocks.',
+    remedy: 'Fill one corner of unvisited 2x2 rooms and re-prune alcoves.',
+  },
+  {
+    id: 'SK-TIGHT-FLOOR',
+    pillar: 'minimality',
+    scope: 'game',
+    title: 'Tight floor efficiency ratio',
+    requirement:
+      'Unused reachable floor ratio stays <= 0.10 (<= 0.18 in starter basics).',
+    remedy: 'Tighten excess floor space around the solution corridor.',
+  },
+  {
+    id: 'SK-SYMMETRY-UNIQUE',
+    pillar: 'minimality',
+    scope: 'game',
+    title: 'No dihedral duplicate rooms',
+    requirement: 'Bundled boards must be unique under 8-way dihedral symmetry.',
+    remedy: 'Exclude mirror or rotated duplicates from bundled packs.',
+  },
+  {
+    id: 'SK-PUSH-PROGRESSION',
+    pillar: 'progression',
+    scope: 'game',
+    title: 'Monotonic within-pack push count',
+    requirement:
+      'Non-starter packs order puzzles by non-decreasing push count.',
+    remedy: 'Sort pack puzzles monotonically by optimal push count.',
+  },
+];
+
+function addSkFinding(
+  findings: PuzzleQualityFinding[],
+  rule: string,
+  target: string,
+  message: string
+): void {
+  const match = SOKOBAN_QUALITY_RULES.find((item) => item.id === rule);
+  findings.push({
+    rule,
+    target,
+    message,
+    remedy: match?.remedy ?? 'Fix the Sokoban quality issue.',
+  });
+}
+
+type SokobanCheckLimits = {
+  readonly packId: string;
+  readonly maxUnusedRatio: number;
+};
+
+function recordSokobanMetrics(
+  board: SokobanBoard,
+  puzzle: QualityPackEntry,
+  limits: SokobanCheckLimits,
+  findings: PuzzleQualityFinding[]
+): number | null {
+  const target = `${limits.packId}/${puzzle.id}`;
+  const info = analyzeSokobanSolution(board, puzzle.witness.join(''));
+  if (!info.valid) return null;
+  if (!info.allCratesMoved) {
+    addSkFinding(
+      findings,
+      'SK-ALL-CRATES-MOVED',
+      target,
+      'One or more crates never move in witness'
+    );
+  }
+  if (info.unvisitedDeadAlcoves > 0) {
+    addSkFinding(
+      findings,
+      'SK-NO-DEAD-ALCOVES',
+      target,
+      `Found ${info.unvisitedDeadAlcoves} unvisited dead alcove(s)`
+    );
+  }
+  if (info.unvisitedOpen2x2 > 0) {
+    addSkFinding(
+      findings,
+      'SK-NO-OPEN-2X2',
+      target,
+      `Found ${info.unvisitedOpen2x2} unvisited open 2x2 region(s)`
+    );
+  }
+  if (info.unusedRatio > limits.maxUnusedRatio) {
+    addSkFinding(
+      findings,
+      'SK-TIGHT-FLOOR',
+      target,
+      `unusedRatio ${info.unusedRatio.toFixed(3)} exceeds ${limits.maxUnusedRatio}`
+    );
+  }
+  return info.pushes;
+}
+
+function recordSokobanSymmetry(
+  board: SokobanBoard,
+  target: string,
+  seenKeys: Map<string, string>,
+  findings: PuzzleQualityFinding[]
+): void {
+  const key = sokobanSymmetryKey(board);
+  const prevId = seenKeys.get(key);
+  if (prevId !== undefined) {
+    addSkFinding(
+      findings,
+      'SK-SYMMETRY-UNIQUE',
+      target,
+      `Duplicate of ${prevId}`
+    );
+    return;
+  }
+  seenKeys.set(key, target);
+}
+
+function assessSokobanPack(
+  pack: QualityPack,
+  seenKeys: Map<string, string>,
+  findings: PuzzleQualityFinding[]
+): void {
+  const mode = pack.id === sokobanStarterPack.id ? 'starter' : 'catalog';
+  const limits: SokobanCheckLimits = {
+    packId: pack.id,
+    maxUnusedRatio: mode === 'starter' ? 0.18 : 0.1,
+  };
+  let prevPushes = 0;
+  for (const puzzle of pack.puzzles) {
+    const board = validateSokobanDefinition(puzzle.definition);
+    if (!board.valid) continue;
+    recordSokobanSymmetry(
+      board.value,
+      `${pack.id}/${puzzle.id}`,
+      seenKeys,
+      findings
+    );
+    const pushes = recordSokobanMetrics(board.value, puzzle, limits, findings);
+    if (pushes === null) continue;
+    if (mode === 'catalog' && pushes < prevPushes) {
+      addSkFinding(
+        findings,
+        'SK-PUSH-PROGRESSION',
+        `${pack.id}/${puzzle.id}`,
+        `Push count ${pushes} regressed below ${prevPushes}`
+      );
+    }
+    prevPushes = pushes;
+  }
+}
+
+function assessSokobanCatalog(
+  packs: readonly QualityPack[]
+): readonly PuzzleQualityFinding[] {
+  const findings: PuzzleQualityFinding[] = [];
+  const seenKeys = new Map<string, string>();
+  for (const pack of packs) assessSokobanPack(pack, seenKeys, findings);
+  return findings;
+}
+
 function createSokobanPuzzleContent(): PuzzleContent {
   const reader = readersFor();
   return {
     rulesVersion: 1,
+    quality: {
+      rules: SOKOBAN_QUALITY_RULES,
+      assessCatalog: assessSokobanCatalog,
+    },
     starterPacks: [sokobanStarterPack],
     history: 'snapshots',
     rules: rulesFor(reader),

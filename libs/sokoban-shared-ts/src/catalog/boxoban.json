@@ -63,13 +63,13 @@
         {
           "id": "sokoban-boxoban-unfiltered-1-05",
           "title": "unfiltered 5",
-          "board": "SK1:5~4#/4~##.-#/5#-$.#/#@$3-$##/#-$-.--#~/5#.-#~/4~4#~",
+          "board": "SK1:5~4#/4~##.-#/5#-$.#/#@$3-$##/#-$-.--#~/5#.##~/4~3#~~",
           "solution": "rrdrruurlddllurdrruulddulllldrr"
         },
         {
           "id": "sokoban-boxoban-unfiltered-1-06",
           "title": "unfiltered 6",
-          "board": "SK1:~6#/~#3-.#/~#-$$-#/##$--.#/#5-#/#.3-.#/3#-$@#/~~##--#/3~4#",
+          "board": "SK1:~6#/~#3-.#/~#-$$-#/~#$--.#/##4-#/#.3-.#/3#-$@#/~~##--#/3~4#",
           "solution": "uuullulurrdldrullddrdlrrrddlulur"
         },
         {
@@ -87,7 +87,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-1-09",
           "title": "unfiltered 9",
-          "board": "SK1:6#~/#4-##/#-$$.-#/#-#@$-#/#4-.#/#3-.##/##-$-#~/~#.--#~/~5#~",
+          "board": "SK1:6#~/#4-##/#-$$.-#/#-#@$-#/#4-.#/##--.##/~#-$-#~/~#.--#~/~5#~",
           "solution": "dddrdluuurruuldduuuldulldrrdullddrrr"
         },
         {
@@ -165,13 +165,13 @@
         {
           "id": "sokoban-boxoban-unfiltered-1-22",
           "title": "unfiltered 22",
-          "board": "SK1:~6#/##--.-#/#@-.--#/##--$-#/~#-$--#/~3#$.#/3~#.-#/3~#$-#/3~#--#/3~4#",
+          "board": "SK1:~~5#/3#-.-#/#@-.--#/##--$-#/~#-$--#/~3#$.#/3~#.-#/3~#$-#/3~#--#/3~4#",
           "solution": "rrrrddluuddrddludrddluruuluruulldldrrluurrddlurul"
         },
         {
           "id": "sokoban-boxoban-unfiltered-1-23",
           "title": "unfiltered 23",
-          "board": "SK1:~~4#/~##-@#/~#-$.#/##$--#/#4-#/#.-.-#/##-$.#/#-$--#/#4-#/6#",
+          "board": "SK1:~~4#/~##-@#/~#-$.#/~#$--#/##3-#/#.-.-#/##-$.#/#-$--#/#4-#/6#",
           "solution": "ddddlldrddllurdruluuururuuldldurrddlulurdldrdlddru"
         },
         {
@@ -189,19 +189,19 @@
         {
           "id": "sokoban-boxoban-unfiltered-1-26",
           "title": "unfiltered 26",
-          "board": "SK1:5#~~/#3-3#/#-$-$-#/#-.@--#/#--$-.#/##3-.#/~##3-#/~~#$-##/~~#.-#~/~~4#~",
+          "board": "SK1:5#~~/#3-3#/#-$-$-#/#-.@--#/#--$-.#/##3-.#/~##--##/~~#$-#~/~~#.-#~/~~4#~",
           "solution": "uuldrdrruldddlluluuurrdllddrrrddlduuuruuldullddrrurdldr"
         },
         {
           "id": "sokoban-boxoban-unfiltered-1-27",
           "title": "unfiltered 27",
-          "board": "SK1:~7#~/~#5-##/##-$--$-#/#-$--.--#/#-.-##--#/##--##--#/#--3#@.#/#.$5-#/9#",
+          "board": "SK1:~7#~/~#5-##/##-$--$-#/#-$--.--#/#-.-##--#/##--##--#/##-3#@.#/#.$5-#/9#",
           "solution": "uuuluulldurrrdlllldrurrrrdddddllllluuruuurrdrullldrurrrddd"
         },
         {
           "id": "sokoban-boxoban-unfiltered-1-28",
           "title": "unfiltered 28",
-          "board": "SK1:3~6#/3~#3-.#/~3#4-#/~#-$-#$-#/~#6-#/4#-#@-#/#4-.$-#/#-$.--.-#/#3-5#/5#4~",
+          "board": "SK1:3~6#/3~#3-.#/~3#4-#/~#-$-#$-#/~#6-#/4#-#@-#/#4-.$-#/#-$.--.-#/#--6#/4#5~",
           "solution": "ullllurdrrrruullldddurrdrddlllluruurruulurddddduullddllldr"
         },
         {
@@ -219,19 +219,19 @@
         {
           "id": "sokoban-boxoban-unfiltered-1-31",
           "title": "unfiltered 31",
-          "board": "SK1:4~6#/4~#.3-#/4~##3-#/~6#--#/##-$.4-#/#@$--.$$-#/4#--.--#/3~7#",
+          "board": "SK1:4~6#/4~#.3-#/4~3#--#/~6#--#/##-$.4-#/#@$--.$$-#/4#--.--#/3~7#",
           "solution": "rurldrrdrrrruulldurrddluuuurull"
         },
         {
           "id": "sokoban-boxoban-unfiltered-1-32",
           "title": "unfiltered 32",
-          "board": "SK1:~~7#/~##.##--#/~#-$-#$-#/##3-$--#/#.-.-$--#/##@#--.-#/~8#",
+          "board": "SK1:~~7#/~##.##--#/~#-$##$-#/##3-$--#/#.-.-$--#/##@#--.-#/~8#",
           "solution": "uuruddrdrruuruuldddullrrdlllluurd"
         },
         {
           "id": "sokoban-boxoban-unfiltered-1-33",
           "title": "unfiltered 33",
-          "board": "SK1:4~5#/4~#3-#/4~#-$-#/4~##.-#/5~#--#/6#--#/#-$-$-.-#/#.-@$-.-#/9#",
+          "board": "SK1:5~4#/5~#--#/5~#$-#/5~#.-#/5~#--#/6#--#/#-$-$-.-#/#.-@$-.-#/9#",
           "solution": "urrdrruuuuuuldrdddldllldllurrrrdlll"
         },
         {
@@ -273,7 +273,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-1-40",
           "title": "unfiltered 40",
-          "board": "SK1:6#4~/#.3-#4~/#-$-$#4~/##3-##3~/~#-.-@4#/##6-.#/#--$3-$##/#7-#~/#.7#~/3#7~",
+          "board": "SK1:6#4~/#.3-#4~/##$-$#4~/~#3-##3~/~#-.-@4#/##6-.#/#--$3-$##/#7-#~/#.7#~/3#7~",
           "solution": "lullurulrrddlddrruldddrrrulurlllldrdlluld"
         },
         {
@@ -285,7 +285,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-1-42",
           "title": "unfiltered 42",
-          "board": "SK1:4~3#3~/5#.##~~/#5-.3#/#--$3-@.#/#.$-$--$##/#7-#~/9#~",
+          "board": "SK1:4~3#3~/~4#.##~~/##4-.3#/#--$3-@.#/#.$-$--$##/#7-#~/9#~",
           "solution": "lddllluldrrrrrulurddlllluulurrdrudddluulurr"
         },
         {
@@ -297,31 +297,31 @@
         {
           "id": "sokoban-boxoban-unfiltered-1-44",
           "title": "unfiltered 44",
-          "board": "SK1:~8#~/##@#4-#~/#--$-$-$##/#-$5-.#/#-.--.-.-#/10#",
+          "board": "SK1:~8#~/##@#4-#~/#--$-$-$##/#-$5-.#/#-.--.-.##/9#~",
           "solution": "dlddrruruurdduurrddllldllluurdurdrruuldldrrrr"
         },
         {
           "id": "sokoban-boxoban-unfiltered-1-45",
           "title": "unfiltered 45",
-          "board": "SK1:7#~~/#@.3-3#/#--$-$--#/4#4-#/3~#--.-#/3~#--.-#/3~#-$-.#/3~##-$-#/4~#3-#/4~5#",
+          "board": "SK1:7#~~/#@.3-##~/#--$-$-##/4#4-#/3~#--.-#/3~#--.-#/3~#-$-.#/3~##-$-#/4~#3-#/4~5#",
           "solution": "drrurrdrddlluurulldrrdldrdrdrddlluulurdddrulur"
         },
         {
           "id": "sokoban-boxoban-unfiltered-1-46",
           "title": "unfiltered 46",
-          "board": "SK1:~~5#~/~~#3-##/~##-$--#/##.$-.-#/#..@3-#/3#-$$-#/~~#4-#/~~6#",
+          "board": "SK1:~~5#~/~~#3-#~/~##-$-##/##.$-.-#/#..@3-#/3#-$$-#/~~#4-#/~~6#",
           "solution": "ruluurdlddddrudrruulllddrruruullddrulllrruuldrdl"
         },
         {
           "id": "sokoban-boxoban-unfiltered-1-47",
           "title": "unfiltered 47",
-          "board": "SK1:~~6#/~~#4-#/~~#-$@-#/5#-.#/#--#--.#/#-$--$-#/#3-#.-#/#.-$3-#/#6-#/8#",
+          "board": "SK1:~~6#/~~#4-#/~~#-$@-#/5#-.#/#--#--.#/#-$--$-#/#3-#.-#/#.-$3-#/#5-##/7#~",
           "solution": "ulldrrurdlddldldlluurdrdluldrdrrdrulluurrllddrrruu"
         },
         {
           "id": "sokoban-boxoban-unfiltered-1-48",
           "title": "unfiltered 48",
-          "board": "SK1:4~4#/5#--#/#.$--.-#/#--5#/#.$-##~~/#-.$@#~~/#3-##~~/#-$-#3~/##--#3~/~4#3~",
+          "board": "SK1:7#/#.$--.#/#--4#/#.$-##~/#-.$@#~/#3-##~/#-$-#~~/##--#~~/~4#~~",
           "solution": "lulrddddluruuululurrrllddrdddlluuuudrrdlrddlluuddru"
         },
         {
@@ -339,13 +339,13 @@
         {
           "id": "sokoban-boxoban-unfiltered-1-51",
           "title": "unfiltered 51",
-          "board": "SK1:3~3#4~/3~#@5#/3~#.$--.#/4#4-.#/#-$-.$$--#/#8-#/10#",
+          "board": "SK1:3~3#4~/3~#@5#/3~#.$--.#/4#4-.#/#-$-.$$--#/#7-##/9#~",
           "solution": "ddrruldlddlllurdrrrrudlluurrrllldrdlllurdrrrulurdrulur"
         },
         {
           "id": "sokoban-boxoban-unfiltered-1-52",
           "title": "unfiltered 52",
-          "board": "SK1:7#~~/#5-#~~/#-$--.3#/3#@.3-#/~~##3$-#/~~##3-.#/~~#--##-#/~~#.4-#/~~#5-#/~~7#",
+          "board": "SK1:6#3~/#4-##~~/#-$--.3#/3#@.3-#/~~##3$-#/~~##3-.#/~~#--##-#/~~#.4-#/~~#5-#/~~7#",
           "solution": "uulldrrrdrrrddllludrrruuldrdddllluurruuldrdlulddlddrrul"
         },
         {
@@ -357,7 +357,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-1-54",
           "title": "unfiltered 54",
-          "board": "SK1:3~3#~/4#@##/#-$.--#/#--$--#/##--$-#/~#-#.-#/##-#$.#/#.4-#/#3-3#/5#~~",
+          "board": "SK1:3~3#~/4#@##/#-$.--#/#--$--#/##--$-#/~#-#.-#/##-#$.#/#.4-#/#--4#/4#3~",
           "solution": "ddrddddllluuuulurdddddrrruulduruuldrdddllluuuurdrruuldldrurdd"
         },
         {
@@ -375,7 +375,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-1-57",
           "title": "unfiltered 57",
-          "board": "SK1:~8#~/##-.4-##/#-$.-#-$-#/#3-3#--#/#3-##-$-#/#-$3-..-#/#4-@4#/7#3~",
+          "board": "SK1:~8#~/##-.4-##/#-$.##-$-#/#3-3#--#/#3-##-$-#/#-$3-..-#/#4-@4#/7#3~",
           "solution": "ulluullurddrdrrrrruuldldllluuluurrrrrdduullllldddlddruuluururrrrdrdrddlruulduuullllldlddrurudllur"
         },
         {
@@ -405,7 +405,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-1-62",
           "title": "unfiltered 62",
-          "board": "SK1:3~4#~/~3#..#~/##--$-#~/#--#-$##/#-.--@-#/#-$-#--#/#--##--#/#.-##$-#/5#--#/4~4#",
+          "board": "SK1:7#~/#--#..#~/#3-$-#~/#--#-$##/#-.--@-#/#-$-#--#/#-3#--#/#.#~#$-#/3#~#--#/4~4#",
           "solution": "luuddruuddddrddluuurullldlruruulldlddd"
         },
         {
@@ -417,7 +417,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-1-64",
           "title": "unfiltered 64",
-          "board": "SK1:~3#5~/##.##4~/#--@#4~/#-$6#/#--#~#--#/#--3#--#/#..--$$-#/##3-$--#/~#4-.##/~7#~",
+          "board": "SK1:~3#5~/##.##4~/#--@#4~/#-$##4~/#--#~4#/#--3#--#/#..--$$-#/##3-$--#/~#4-.-#/~8#",
           "solution": "llddruuddddddrrrruruuldlllrrrdlllulrddlu"
         }
       ]
@@ -431,19 +431,19 @@
         {
           "id": "sokoban-boxoban-unfiltered-2-01",
           "title": "unfiltered 65",
-          "board": "SK1:10#/#--.5-#/#-$3-$--#/#-$3-.-.#/#5-@3#/3#-$-##~~/~~#-3#3~/~~#.#5~/~~3#5~",
+          "board": "SK1:~9#/##-.5-#/#-$3-$--#/#-$3-.-.#/#5-@3#/3#-$-##~~/~~#-3#3~/~~#.#5~/~~3#5~",
           "solution": "llllluururrddlulldrdrrrdluldduulurrrurrurd"
         },
         {
           "id": "sokoban-boxoban-unfiltered-2-02",
           "title": "unfiltered 66",
-          "board": "SK1:3~7#/3~#--#--#/3~#..$$-#/4#5-#/#@##--$$-#/#-.4-.##/9#~",
+          "board": "SK1:6~4#/3~4#--#/3~#..$$-#/4#5-#/#@##--$$-#/#-.4-.##/9#~",
           "solution": "drrruurrrdluldrdlllruurrrruuldlrrdllulrddlu"
         },
         {
           "id": "sokoban-boxoban-unfiltered-2-03",
           "title": "unfiltered 67",
-          "board": "SK1:3~4#/4#--#/#--$$.#/#.4-#/3#3-#/4#$-#/#--.$-#/#.3-@#/7#",
+          "board": "SK1:3~4#/4#--#/#--$$.#/#.4-#/3#3-#/~3#$-#/##-.$-#/#.3-@#/7#",
           "solution": "ulruulddrdlllrruuuuruuldrddllulurrlddrrulll"
         },
         {
@@ -455,7 +455,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-2-05",
           "title": "unfiltered 69",
-          "board": "SK1:~5#/##.-.#/#--$-#/#4-#/#--$-#/#..--#/##--##/~#$$#~/~#@-#~/~4#~",
+          "board": "SK1:~5#/~#.-.#/##-$-#/#4-#/#--$-#/#..--#/##--##/~#$$#~/~#@-#~/~4#~",
           "solution": "ruuluuururulddrddldddluruuuulurdrudddllrddlu"
         },
         {
@@ -467,7 +467,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-2-07",
           "title": "unfiltered 71",
-          "board": "SK1:7#/#5-#/#-$$.-#/##@$.-#/~3#$-#/~~##-.#/~~#3-#/~~#--.#/~~#--##/~~4#~",
+          "board": "SK1:7#/#5-#/#-$$.-#/##@$.-#/~3#$-#/~~##-.#/~~#3-#/~~#--.#/~~5#",
           "solution": "rrurdduuulldulldrrurrddlduruulldldruurrdddlddldr"
         },
         {
@@ -491,7 +491,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-2-11",
           "title": "unfiltered 75",
-          "board": "SK1:10#/#3-.-@--#/#3-4$-#/#--##-.-##/##-##.--#~/~#.6#~/~3#6~",
+          "board": "SK1:~9#/##--.-@--#/#3-4$-#/#--##-.-##/##-##.--#~/~#.6#~/~3#6~",
           "solution": "durrdlddlluuddrruuulldllulddduurrrurrddlruulldduurd"
         },
         {
@@ -515,7 +515,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-2-15",
           "title": "unfiltered 79",
-          "board": "SK1:~7#/##4-.#/#--$3-#/#3-$--#/#3-.--#/##$3-.#/~#--.$-#/~3#@3#/3~3#~~",
+          "board": "SK1:~7#/~#4-.#/##-$3-#/#3-$--#/#3-.--#/##$3-.#/~#--.$-#/~3#@3#/3~3#~~",
           "solution": "uuululurddddluruulldrrdrrrdlulluuururrddlulurdlldrurddullddrr"
         },
         {
@@ -527,7 +527,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-2-17",
           "title": "unfiltered 81",
-          "board": "SK1:9#/#.-@$3-#/#-$-.--.#/#-4#-##/#-3#--#~/#-.--$$#~/3#4-#~/~~6#~",
+          "board": "SK1:8#~/#.-@$--##/#-$-.--.#/#-4#-##/#-3#--#~/#-.--$$#~/3#4-#~/~~6#~",
           "solution": "llddddrrdrrrulruudddlllulluuuurrdrrulllrdrrrddddlllulluuurrurrdrdddlll"
         },
         {
@@ -539,13 +539,13 @@
         {
           "id": "sokoban-boxoban-unfiltered-2-19",
           "title": "unfiltered 83",
-          "board": "SK1:8#~/#3-$.-#~/#3-.--#~/3#--3#~/~~#-##3~/~~#-5#/~~#$$--.#/~~#@$-.##/~~6#~",
+          "board": "SK1:7#~~/#3-$.#~~/#3-.-#~~/3#--##~~/~~#-##3~/~~#-5#/~~#$$--.#/~~#@$-.##/~~6#~",
           "solution": "uuuudddrrrllldrrulluuurulurllldrr"
         },
         {
           "id": "sokoban-boxoban-unfiltered-2-20",
           "title": "unfiltered 84",
-          "board": "SK1:6~4#/6~#--#/5~##-.#/5~#-$.#/4#~#3-#/#@-#~3#-#/#-$#~3#$#/#-.3#3-#/#-$--.3-#/10#",
+          "board": "SK1:6~4#/5~##-.#/5~#-$.#/4#~#3-#/#@-#~3#-#/#-$#~3#$#/#-.3#3-#/#-$--.3-#/10#",
           "solution": "rdlddrrrrrurruuuddddllurruuuudllur"
         },
         {
@@ -563,7 +563,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-2-23",
           "title": "unfiltered 87",
-          "board": "SK1:5~5#/5~#3-#/5~#$--#/4#~#.--#/#@-3#$--#/##$$5-#/~#-#.3-.#/~#.7#/~3#6~",
+          "board": "SK1:5~4#~/5~#--##/5~#$--#/4#~#.--#/#@-3#$--#/##$$5-#/~#-#.3-.#/~#.7#/~3#6~",
           "solution": "rddurrrrdrruuldldruuulduruuldrddldrdll"
         },
         {
@@ -581,19 +581,19 @@
         {
           "id": "sokoban-boxoban-unfiltered-2-26",
           "title": "unfiltered 90",
-          "board": "SK1:~4#5~/~#.@#5~/~#$$#5~/##--##4~/#-.--4#~/#--$--$-##/#3-.3-.#/10#",
+          "board": "SK1:~4#5~/~#.@#5~/~#$$#5~/~#--##4~/##.--4#~/#--$--$-##/#3-.3-.#/10#",
           "solution": "ddluddddrruuldrdrrruldllulldrrrrrulldlluurd"
         },
         {
           "id": "sokoban-boxoban-unfiltered-2-27",
           "title": "unfiltered 91",
-          "board": "SK1:10#/#5-@-.#/#--##..3#/#-$##$$#~~/#--##--#~~/#-$--.-#~~/#3-4#~~/5#5~",
+          "board": "SK1:10#/#5-@-.#/#--##..3#/#-$##$$#~~/#--##--##~/#-$--.--#~/#3-##--#~/9#~",
           "solution": "lllldlddddrrurruudruddllldllurrrlluuulurrrrrr"
         },
         {
           "id": "sokoban-boxoban-unfiltered-2-28",
           "title": "unfiltered 92",
-          "board": "SK1:5#5~/#-..#5~/#-$-#5~/#3-#~4#/3#-#~#--#/~~#-3#$-#/~~#.$@.$-#/~~#--#3-#/~~8#",
+          "board": "SK1:5#5~/#-..#5~/#-$-#5~/##--#~4#/~##-#~#--#/~~#-3#$-#/~~#.$@.$-#/~~#--#3-#/~~8#",
           "solution": "ldluuuuludruddddrrrdrrullrruuldrddllullrrdrrul"
         },
         {
@@ -605,7 +605,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-2-30",
           "title": "unfiltered 94",
-          "board": "SK1:6#4~/#-.--#4~/#4-5#/##.-$--$-#/~##4-#-#/~~5#.-#/5~##$@#/5~#.$-#/5~5#",
+          "board": "SK1:5#4~/#.--#4~/#3-5#/#.-$--$-#/##4-#-#/~5#.-#/4~##$@#/4~#.$-#/4~5#",
           "solution": "uuullrrddddluruuulldlludrrullluurdlddrruldluurul"
         },
         {
@@ -617,13 +617,13 @@
         {
           "id": "sokoban-boxoban-unfiltered-2-32",
           "title": "unfiltered 96",
-          "board": "SK1:5#5~/#3-##4~/#-$--#4~/#@.--#4~/##--$4#~/~#.5-#~/~##--$--##/~~#-$#--.#/~~##--.-##/3~6#~",
+          "board": "SK1:5#5~/#3-#5~/#-$-##4~/#@.--#4~/##--$4#~/~#.5-#~/~##--$--##/~~#-$#--.#/~~##--.-##/3~6#~",
           "solution": "uurdrdrdlddrrullrrrdrddllludrrruulduullldrrrurdldr"
         },
         {
           "id": "sokoban-boxoban-unfiltered-2-33",
           "title": "unfiltered 97",
-          "board": "SK1:5~4#~/5~#.-#~/5~#-$##/~~4#3-#/3#.-#-$-#/#@$--##$-#/#3-.3-.#/10#",
+          "board": "SK1:5~4#~/5~#.-#~/5~#-$##/~~4#3-#/3#.-#-$-#/#@$--##$-#/##--.3-.#/~9#",
           "solution": "rdrudrrrrruuulldrdrdluuurddldllrruuuluurdlddrruldluu"
         },
         {
@@ -635,13 +635,13 @@
         {
           "id": "sokoban-boxoban-unfiltered-2-35",
           "title": "unfiltered 99",
-          "board": "SK1:~5#~/~#3-##/~#--$.#/~#--$@#/~##--##/~##-$##/##..--#/#3-$-#/#-.3-#/7#",
+          "board": "SK1:5#~/#3-##/#--$.#/#--$@#/##--##/##-$##/#..--#/#--$-#/#.3-#/6#",
           "solution": "ulullddrdruddldddrruuluuulluurddduurdddddrdllurulruuld"
         },
         {
           "id": "sokoban-boxoban-unfiltered-2-36",
           "title": "unfiltered 100",
-          "board": "SK1:4#6~/#@.##5~/#-.-3#3~/##$3-##~~/~#--$--#~~/~#5-#~~/~##.$-4#/~~#4-$-#/~~#5-.#/~~8#",
+          "board": "SK1:4#6~/#@.##5~/#-.-3#3~/##$3-#3~/~#--$-#3~/~#4-#3~/~##.$-4#/~~#4-$-#/~~#5-.#/~~8#",
           "solution": "drrddlurrrdldrdlddrrrrulldlluurdldrrrulluuuullludddruruldlu"
         },
         {
@@ -653,7 +653,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-2-38",
           "title": "unfiltered 102",
-          "board": "SK1:10#/#8-#/#-$--.3-#/#-5#$-#/#-#~~#-.-#/#-4#3-#/#--#@$-$##/##--#3-#~/~##--..-#~/~~7#~",
+          "board": "SK1:9#~/#7-##/#-$--.3-#/#-5#$-#/#-#~~#-.-#/#-4#3-#/#--#@$-$##/##--#3-#~/~##--..-#~/~~7#~",
           "solution": "rddllululuuuurrrurrdrrdddllddruluurrdluldurruuldrddlldrddlruuld"
         },
         {
@@ -683,13 +683,13 @@
         {
           "id": "sokoban-boxoban-unfiltered-2-43",
           "title": "unfiltered 107",
-          "board": "SK1:~4#~3#/~#-.#~#.#/##-$3#-#/#5-$-#/#4-#-@#/#-$$-4#/#..3#3~/4#5~",
+          "board": "SK1:~4#~3#/~#-.#~#.#/~#-$3#-#/##4-$-#/#4-#-@#/#-$$-4#/#..3#3~/4#5~",
           "solution": "ullldlldurrdlulurudrrrdruudlllddlluld"
         },
         {
           "id": "sokoban-boxoban-unfiltered-2-44",
           "title": "unfiltered 108",
-          "board": "SK1:4~4#~~/3~##-.#~~/3~#-.-3#/3~#3-$-#/3~##4-#/4~#$-3#/4~#-.3#/6#-$-#/#.5-$@#/10#",
+          "board": "SK1:4~4#~~/4~#-.#~~/4~#.-3#/4~#--$-#/4~#4-#/4~#$-3#/4~#-.3#/6#-$-#/#.5-$@#/10#",
           "solution": "lluuuurruldluuddddluuudddrddrruldludllll"
         },
         {
@@ -713,13 +713,13 @@
         {
           "id": "sokoban-boxoban-unfiltered-2-48",
           "title": "unfiltered 112",
-          "board": "SK1:8#/#5-.#/#.@$3-#/#-.-4#/#3-#3~/#.$$#3~/#3-#3~/#-$##3~/#--#4~/4#4~",
+          "board": "SK1:~7#/##4-.#/#.@$3-#/#-.-4#/#3-#3~/#.$$#3~/#3-#3~/#-$##3~/#--#4~/4#4~",
           "solution": "urrdllddlddrrulruudddllddruuruuuulurrrdllddddluu"
         },
         {
           "id": "sokoban-boxoban-unfiltered-2-49",
           "title": "unfiltered 113",
-          "board": "SK1:4#5~/#--6#/#-.--..-#/3#-$-$-#/~~#.--@##/~~3#-$-#/4~#3-#/4~#-$##/4~#--#~/4~4#~",
+          "board": "SK1:8#/#.--..-#/##-$-$-#/~#.--@##/~3#-$-#/3~#3-#/3~#-$##/3~#--#~/3~4#~",
           "solution": "lludrrudlddrruldlurullrddddruuuluuulldrrrruldlddruu"
         },
         {
@@ -737,7 +737,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-2-52",
           "title": "unfiltered 116",
-          "board": "SK1:~7#~/~#@4-#~/~#$#3-#~/~#-3#-##/~#-##3-#/##.$4-#/#5-$-#/#-.--.$-#/#.3#3-#/3#~5#",
+          "board": "SK1:~7#~/~#@4-#~/~#$#3-#~/~#-3#-#~/~#-##--##/##.$4-#/#5-$-#/#-.--.$-#/#.3#3-#/3#~5#",
           "solution": "ddduuurrdrrdddrdlrdllluurdldlluldurrrururuuulllldddddrrul"
         },
         {
@@ -749,7 +749,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-2-54",
           "title": "unfiltered 118",
-          "board": "SK1:4~4#~~/5#-.3#/#.$6-#/#-$-$-$--#/#-#3-..##/#@7#~/3#7~",
+          "board": "SK1:5~3#~~/6#.3#/#.$6-#/#-$-$-$--#/#-#3-..##/#@7#~/3#7~",
           "solution": "uuurrrlddrrrruuldldlluurrdrullldrrulllldrurrddlurulldrrrrurd"
         },
         {
@@ -835,7 +835,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-3-03",
           "title": "unfiltered 131",
-          "board": "SK1:~~4#~/~##.@#~/##-$$#~/#4-#~/#-$$-##/##4-#/~#-.-.#/3#3-#/#.3-##/6#~",
+          "board": "SK1:~~4#~/~~#.@#~/3#$$#~/#4-#~/#-$$-##/##4-#/~#-.-.#/3#3-#/#.3-##/6#~",
           "solution": "ddludrddldruuuldduulldrdrduluurdlddrduluurdrdddll"
         },
         {
@@ -859,13 +859,13 @@
         {
           "id": "sokoban-boxoban-unfiltered-3-07",
           "title": "unfiltered 135",
-          "board": "SK1:9#~/#.6-#~/#.--.--$##/#-$--#--@#/##3-$-$-#/~##4-.-#/~~8#",
+          "board": "SK1:9#~/#.6-#~/#.--.--$##/#-$--#--@#/##3-$-$-#/~3#3-.-#/3~7#",
           "solution": "ddllllullurulrrrrddldlurrurduluurdlddrruldlurullllddrullurul"
         },
         {
           "id": "sokoban-boxoban-unfiltered-3-08",
           "title": "unfiltered 136",
-          "board": "SK1:5~4#/6#--#/#-.##-$-#/#--##3-#/#--##-$##/##$##.$.#/~#-.@--##/~7#~",
+          "board": "SK1:5~4#/6#--#/#-.##-$-#/#--##3-#/##-##-$##/~#$##.$.#/~#-.@--##/~7#~",
           "solution": "ruuurruuldldddrdlllluuudddrrruuuurrdluldddrdllruruluurrdluldd"
         },
         {
@@ -883,13 +883,13 @@
         {
           "id": "sokoban-boxoban-unfiltered-3-11",
           "title": "unfiltered 139",
-          "board": "SK1:~4#~~/~#-.#~~/~#-.##~/##3-#~/#--$$#~/#..--##/#-$-$@#/#5-#/7#",
+          "board": "SK1:~~3#~~/~##.#~~/~#-.##~/##3-#~/#--$$#~/#..--##/#-$-$@#/#5-#/7#",
           "solution": "dlluuuurdldddludrrruldlluluurrrdullldddrrudrrullruuuluddrddluuudddldlu"
         },
         {
           "id": "sokoban-boxoban-unfiltered-3-12",
           "title": "unfiltered 140",
-          "board": "SK1:~~3#5~/~~#@#5~/3#-6#/#-..5-#/#4-.#--#/#-$4-$-#/3#4-$-#/~~#.$-#--#/~~#--5#/~~4#4~",
+          "board": "SK1:~~3#5~/~~#@#5~/~##-6#/##..5-#/#4-.#--#/#-$4-$-#/3#4-$-#/~~#.$-#--#/~~#--5#/~~4#4~",
           "solution": "dddlldrurrddluururrrdrdlldlurrrddlurulldldlurruldlurrruullllddrudrrruulll"
         },
         {
@@ -919,7 +919,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-3-17",
           "title": "unfiltered 145",
-          "board": "SK1:3~4#~/4#--##/#-.$-$@#/#.3-$-#/#.3-$-#/#3-4#/#3-.#~~/6#~~",
+          "board": "SK1:3~4#~/~3#--##/##.$-$@#/#.3-$-#/#.3-$-#/#3-4#/#3-.#~~/6#~~",
           "solution": "dllulrdrruldlllrrrrdllllurrruuldrdluldddldr"
         },
         {
@@ -979,7 +979,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-3-27",
           "title": "unfiltered 155",
-          "board": "SK1:3#7~/#.#7~/#-#7~/#-#7~/#-##6~/#--7#/#6-$@#/#-$#.$-$-#/#4-.-.##/9#~",
+          "board": "SK1:3#7~/#.#7~/#-#7~/#-#7~/#-##6~/#--7#/#6-$@#/#-$#.$-$##/#4-.-.#~/9#~",
           "solution": "llllddllluurdldrrruulrrrdlurrdullllldluuuuu"
         },
         {
@@ -997,13 +997,13 @@
         {
           "id": "sokoban-boxoban-unfiltered-3-30",
           "title": "unfiltered 158",
-          "board": "SK1:6~3#~/~~3#~#.#~/3#@3#-##/#--$5-#/#-$--$--.#/#--4#$-#/#.-#~~#.-#/4#~~#--#/6~4#",
+          "board": "SK1:6~3#~/~~3#~#.#~/3#@3#-##/#--$5-#/#-$--$--.#/#--4#$-#/#.-#~~#.-#/4#~~4#",
           "solution": "drdrurrdduulldrulllldrrrllllddruluurrdluldduurrrrrrrddluulldrruu"
         },
         {
           "id": "sokoban-boxoban-unfiltered-3-31",
           "title": "unfiltered 159",
-          "board": "SK1:4#6~/#--#6~/#-$##5~/#3-3#3~/#-$$#.4#/#-..3-.-#/#@$-#4-#/#--7#/4#6~",
+          "board": "SK1:4#6~/#--#6~/#-$##5~/#3-3#3~/#-$$#.4#/#-..3-.-#/#@$##4-#/#--7#/4#6~",
           "solution": "uuurrdullddrruulduluurddrddrrdrruldlulluullddrruuldrdrrrlllulldrlddru"
         },
         {
@@ -1039,7 +1039,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-3-37",
           "title": "unfiltered 165",
-          "board": "SK1:~8#~/##6-##/#.7-#/3#-$-#..#/~~#6-#/~~3#-##-#/3~##$3-#/3~#@$-$-#/3~3#.--#/5~5#",
+          "board": "SK1:~~7#~/3#5-##/#.7-#/3#-$-#..#/~~#6-#/~~3#-##-#/3~##$3-#/3~#@$-$-#/3~3#.--#/5~5#",
           "solution": "rurrruullllurulllrddrrrrrddllduluuulurrurdrddddddlulurdruuu"
         },
         {
@@ -1141,7 +1141,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-3-54",
           "title": "unfiltered 182",
-          "board": "SK1:6#/#4-#/#-$$-#/#@-$-#/##$-##/#--3#/#--.-#/#..--#/#-.--#/6#",
+          "board": "SK1:6#/#4-#/#-$$-#/#@-$-#/##$-##/#--##~/#--.##/#..--#/#-.--#/6#",
           "solution": "rddduuuluurddddldruuuuurrdlullddrdddlddrruluuuuluurddddduuuurrdldlddduuuruuldddd"
         },
         {
@@ -1153,7 +1153,7 @@
         {
           "id": "sokoban-boxoban-unfiltered-3-56",
           "title": "unfiltered 184",
-          "board": "SK1:3#7~/#.#7~/#-#7~/#-#7~/#-#~~5#/#.4#3-#/#@.$-$-$-#/#-$4-.##/9#~",
+          "board": "SK1:3#7~/#.#7~/#-#7~/#-#7~/#-##~5#/#.-3#3-#/#@.$-$-$-#/#-$4-.-#/10#",
           "solution": "drrruldrrruldlluldludrrrrulldlluuuuudddddrruldlurrrrrurrdlllll"
         },
         {
@@ -1233,7 +1233,7 @@
         {
           "id": "sokoban-boxoban-medium-1-04",
           "title": "medium 4",
-          "board": "SK1:~8#~/##6-##/#-$5-.#/#.$-6#/#.--#5~/3#$#5~/~##@#5~/~#-$##4~/~#--.#4~/~5#4~",
+          "board": "SK1:~7#~~/##5-3#/#-$5-.#/#.$-6#/#.--#5~/3#$#5~/~##@#5~/~#-$##4~/~#--.#4~/~5#4~",
           "solution": "dldruuuulluurrrrrrllllllddrruluurrdluldldurrdl"
         },
         {
@@ -1245,7 +1245,7 @@
         {
           "id": "sokoban-boxoban-medium-1-06",
           "title": "medium 6",
-          "board": "SK1:6#/#.3-#/#-.--#/#-$.##/#3-#~/#-$-##/##-$@#/~#-$-#/~#-.##/~4#~",
+          "board": "SK1:5#~/#.--#~/#-.-#~/#-$.#~/#3-#~/#-$-##/##-$@#/~#-$-#/~#-.##/~4#~",
           "solution": "dluuuludrddluluururulddlddruudddrddluuruulldrurddd"
         },
         {
@@ -1275,7 +1275,7 @@
         {
           "id": "sokoban-boxoban-medium-1-11",
           "title": "medium 11",
-          "board": "SK1:~8#/##4-@-#/#.$--$$-#/5#--##/3~##--#~/3~#.-##~/3~#$-3#/3~#-..-#/3~3#--#/5~4#",
+          "board": "SK1:~8#/##4-@-#/#.$--$$-#/5#--##/3~##--#~/3~#.-##~/3~#$-##~/3~#-..#~/3~5#~",
           "solution": "lldllurrrdurrdllrddldddluruuruulddddldruuuuuulldrurddddd"
         },
         {
@@ -1287,7 +1287,7 @@
         {
           "id": "sokoban-boxoban-medium-1-13",
           "title": "medium 13",
-          "board": "SK1:10#/#3-##.--#/#$$@##3-#/#-.3#-3#/#.$#~#-#~~/##-3#-3#/#--##4-#/#--##--$-#/#3-.3-##/9#~",
+          "board": "SK1:8#~~/#3-#-.#~~/#$$@#--#~~/#-.3#-#~~/#.$#~#-#~~/##-3#-3#/#--##4-#/#--##--$-#/#3-.3-##/9#~",
           "solution": "ullddrdddlddrrrruurrrdldluuuuuuddddddllllluurdldrrluuuuuluurd"
         },
         {
@@ -1341,7 +1341,7 @@
         {
           "id": "sokoban-boxoban-medium-1-22",
           "title": "medium 22",
-          "board": "SK1:3#6~/#@#6~/#-5#~~/#-.3-3#/#-$-3$-#/4#--..#/3~#3-.#/3~6#",
+          "board": "SK1:4#6~/#-@#6~/#--5#~~/##-.3-3#/~#-$-3$-#/~4#--..#/4~#3-.#/4~6#",
           "solution": "ddrrrrdduulldrullldrurrrdlddrrurulddllurrlluulldrurrdrddlluurulldrdr"
         },
         {
@@ -1425,7 +1425,7 @@
         {
           "id": "sokoban-boxoban-medium-1-36",
           "title": "medium 36",
-          "board": "SK1:8#~/#.5-#~/#-$-$-.##/#--##3-#/#-.3#--#/#-$#~#.-#/#$-#~4#/#@##5~/3#6~",
+          "board": "SK1:8#~/#.5-#~/#-$-$-.#~/#--##--##/#-.3#--#/#-$#~#.-#/#$-#~4#/#@##5~/3#6~",
           "solution": "uruuluuurrdrrulllldddrddluuuurrrllduurrrrdduulldrdrd"
         },
         {
@@ -1455,7 +1455,7 @@
         {
           "id": "sokoban-boxoban-medium-1-41",
           "title": "medium 41",
-          "board": "SK1:6~3#/7#.#/#@.5-#/#-.3-$.#/#-$--4#/#-$$--#~~/#5-#~~/7#~~",
+          "board": "SK1:6~3#/7#.#/#@.5-#/#-.3-$.#/#-$--4#/#-$$-#3~/#4-#3~/6#3~",
           "solution": "ddddrruuururrrdlulldllurrrrdrullldrrllllldrurrddluddluururul"
         },
         {
@@ -1467,7 +1467,7 @@
         {
           "id": "sokoban-boxoban-medium-1-43",
           "title": "medium 43",
-          "board": "SK1:~~6#~/3#--.-##/#@$-.$$-#/3#--#--#/~~3#3-#/~~3#$--#/~~#.4-#/~~3#-.##/4~4#~",
+          "board": "SK1:~~6#~/3#--.-##/#@$-.$$-#/3#--#--#/~~3#3-#/~~3#$--#/~~#.3-##/~~3#-.#~/4~4#~",
           "solution": "rrurrrdrddlldrdllruurruuldddduuuuulllddrururdlllurdrrrddlurull"
         },
         {
@@ -1485,7 +1485,7 @@
         {
           "id": "sokoban-boxoban-medium-1-46",
           "title": "medium 46",
-          "board": "SK1:9#/#4-.-.#/#-$--#.-#/#@-3#--#/#-$#~#--#/#--3#$-#/#-$-##--#/#--.5#/#3-#4~/5#4~",
+          "board": "SK1:9#/#4-.-.#/#-$--#.-#/#@-3#--#/#-$#~#--#/#--#~#$-#/#-$3#--#/#--.5#/#3-#4~/5#4~",
           "solution": "rulurdrrurrdddrddluuuruullldllurrdlldlddrdldruuuuulurdrrurrlldllurr"
         },
         {
@@ -1515,7 +1515,7 @@
         {
           "id": "sokoban-boxoban-medium-1-51",
           "title": "medium 51",
-          "board": "SK1:8#~~/#--@3-3#/#-$4-$-#/4#--#--#/3~#--##-#/3~#.4-#/3~##-.$-#/4~#-.$.#/4~3#--#/6~4#",
+          "board": "SK1:8#~~/#--@3-3#/#-$4-$-#/4#--#--#/3~#--##-#/3~#.4-#/3~##-.$-#/4~##.$.#/5~##--#/6~4#",
           "solution": "lldrrurdrdddrrruuullulddduurrdrdddlrdluuruuulllddldruuulddrdrrlluuurrdrddd"
         },
         {
@@ -1527,7 +1527,7 @@
         {
           "id": "sokoban-boxoban-medium-1-53",
           "title": "medium 53",
-          "board": "SK1:9#~/#-.-..--#~/#5-$-#~/3#--4#~/#3-$-#3~/#-$$#-4#/#-.6-#/6#--@#/5~5#",
+          "board": "SK1:9#~/#-.-..--#~/#5-$-#~/3#--4#~/#3-$-#3~/#-$$#-4#/#-.6-#/7#-@#/6~4#",
           "solution": "ullllllluurruuurrrrdllulldddllddrrudlluurdruuulurrdlddddrruulrddlluuuuruldddruu"
         },
         {
@@ -1545,7 +1545,7 @@
         {
           "id": "sokoban-boxoban-medium-1-56",
           "title": "medium 56",
-          "board": "SK1:3~6#~/4#4-##/#-$4-.-#/#@#.3-$-#/#--7#/#-.3-$.-#/##3-#3-#/~6#$-#/6~#--#/6~4#",
+          "board": "SK1:3~6#~/4#4-##/#-$4-.-#/#@#.3-$-#/#--7#/#-.3-$.-#/3#--#3-#/~~5#$-#/6~#--#/6~4#",
           "solution": "urrdrrurrrdlulldllulldddrrrrrlllluluurrrrurrddlruulldrdllullldddrrrrrdrrddluruullrrddlululll"
         },
         {
@@ -1575,7 +1575,7 @@
         {
           "id": "sokoban-boxoban-medium-1-61",
           "title": "medium 61",
-          "board": "SK1:~8#/~#.5-#/~#--#3-#/~##-3#$#/~#-$3#-#/~#-.##--#/##--##-.#/#-$$@#--#/#-.--4#/6#3~",
+          "board": "SK1:~8#/~#.5-#/~#--#3-#/~##-3#$#/~#-$#~#-#/~#-.3#-#/##--##-.#/#-$$@#--#/#-.--4#/6#3~",
           "solution": "dludlluruurudldddrrululduuuruulurrrdrrddduuuullll"
         },
         {
@@ -1587,7 +1587,7 @@
         {
           "id": "sokoban-boxoban-medium-1-63",
           "title": "medium 63",
-          "board": "SK1:10#/#7-.#/#-.##-.$-#/#--4#--#/#-$#~~4#/#.-#6~/#-$#6~/#$-#6~/#@##6~/3#7~",
+          "board": "SK1:10#/#7-.#/#-.3#.$-#/#--#~##--#/#-$#~~4#/#.-#6~/#-$#6~/#$-#6~/#@##6~/3#7~",
           "solution": "uuuruuluurrrrrrrdlullllllddrulurrrrrrlllllddddlddruuuuld"
         },
         {
@@ -1613,7 +1613,7 @@
         {
           "id": "sokoban-boxoban-medium-2-02",
           "title": "medium 66",
-          "board": "SK1:~9#/~#7-#/~#-$5-#/~6#--#/5~#@-##/4#~#$-#~/#--#~#.-#~/#--3#$-#~/#.3-.$.#~/9#~",
+          "board": "SK1:~9#/~#7-#/~#-$5-#/~6#--#/5~#@-##/5~#$-#~/4#~#.-#~/#--3#$-#~/#.3-.$.#~/9#~",
           "solution": "ruuullllldrrrrurrddldddddlllllrrrrruulduruuldrdddluruuuuruuldddddd"
         },
         {
@@ -1643,7 +1643,7 @@
         {
           "id": "sokoban-boxoban-medium-2-07",
           "title": "medium 71",
-          "board": "SK1:3~7#/3~#@##--#/3~#$##$-#/~3#-##--#/##--.##-.#/#4-#-$.#/#5-.--#/##-$3-3#/~##--3#~~/~~4#4~",
+          "board": "SK1:3~7#/3~#@##--#/3~#$##$-#/~~##-##--#/3#-.##-.#/#4-#-$.#/#5-.--#/##-$3-3#/~##--3#~~/~~4#4~",
           "solution": "dddlddrudrrrruuuuulddrdddllurdldlldlulurrdrrurruuuldrddlluruuuurddldddldllur"
         },
         {
@@ -1667,7 +1667,7 @@
         {
           "id": "sokoban-boxoban-medium-2-11",
           "title": "medium 75",
-          "board": "SK1:5#5~/#.--#5~/#-$$#5~/#-#@#5~/#--$#5~/#-.-#5~/##-.6#/~#-$-#3-#/~#6-.#/~9#",
+          "board": "SK1:5#5~/#.--#5~/#-$$#5~/#-#@#5~/#--$#5~/#-.-#5~/##-.6#/~#-$-##--#/~#6-.#/~9#",
           "solution": "dlddrduluurdldddrrrrrlllulluuuluuurrdduullddddrrdululuuurrdlrddlluuddrrdldddrruldluu"
         },
         {
@@ -1679,7 +1679,7 @@
         {
           "id": "sokoban-boxoban-medium-2-13",
           "title": "medium 77",
-          "board": "SK1:7#~~/#.3-.#~~/#-$3-3#/#--$$##.#/3#--.--#/~~##-##-#/~~#-$#@-#/~~#5-#/~~7#",
+          "board": "SK1:7#~~/#.3-.#~~/#-$3-3#/#--$$#-.#/3#--.--#/~~##-##-#/3~#$#@-#/3~#4-#/3~6#",
           "solution": "dlludrruruullluulullddrurulrrdddludrrrrdddllluuululuurrddllurddrrrlldddrruruullluluurddldr"
         },
         {
@@ -1727,13 +1727,13 @@
         {
           "id": "sokoban-boxoban-medium-2-21",
           "title": "medium 85",
-          "board": "SK1:8#~~/#6-#~~/#--#-$-3#/#.3#-#--#/#-##3-.-#/#--#-$--##/#--##3-#~/#$@##-$##~/#--.--.#~~/8#~~",
+          "board": "SK1:8#~/#6-#~/#--#-$-#~/#.3#-3#/#-##3-.#/#--#-$--#/#--##3-#/#$@##-$##/#--.--.#~/8#~",
           "solution": "uuluuuurrrrdullldlddddrddrrruuruulldrdddlllludrrrrruluuurrddlruullddrddlllluuuluuuurrrdrduullldldddrdddrrrruululurrlddrddlllluluuuddddrrrrruuldrdllruuuurddd"
         },
         {
           "id": "sokoban-boxoban-medium-2-22",
           "title": "medium 86",
-          "board": "SK1:~~3#~~3#/3#.4#.#/#-$6-#/#-$.-#3-#/#.$-4#-#/#@3#~~#-#/#--#~3#-#/#--#~#-$-#/4#~#3-#/5~5#",
+          "board": "SK1:~~3#~~3#/3#.4#.#/#-$6-#/#-$.-#3-#/#.$-4#-#/#@3#~~#-#/3#~~3#-#/5~#-$-#/5~#3-#/5~5#",
           "solution": "uuurrddlruurrrdrrdddddllurdruuuuuulllldlulldr"
         },
         {
@@ -1823,7 +1823,7 @@
         {
           "id": "sokoban-boxoban-medium-2-37",
           "title": "medium 101",
-          "board": "SK1:~3#5~/~#.#5~/~#-#5~/##.#5~/#-$#5~/#-.5#~/#.3-$@##/##--$-$-#/~#6-#/~8#",
+          "board": "SK1:~3#5~/##.#5~/#--#5~/#-.#5~/#-$#5~/#-.5#~/#.3-$@##/##--$-$-#/~#6-#/~8#",
           "solution": "lddlluuluuddddrrruulldluddrrurulddrrrullldlluuluuruuddlddrddrruullddruluuudddrruldlu"
         },
         {
@@ -1841,7 +1841,7 @@
         {
           "id": "sokoban-boxoban-medium-2-40",
           "title": "medium 104",
-          "board": "SK1:4#~~3#~/#--4#@##/#6-$.#/#-$--#--.#/##-##-$--#/~#-$.-.-##/~8#~",
+          "board": "SK1:4#~~3#~/#--4#@##/#6-$.#/#-$--#--.#/##-##-$-##/~#-$.-.-#~/~8#~",
           "solution": "dldrulllllldrddrluuurrrrdrddluruullllldddrrrurruullldlurrrrddlldllluulurrrrrrldrddllrruuld"
         },
         {
@@ -1913,13 +1913,13 @@
         {
           "id": "sokoban-boxoban-medium-2-52",
           "title": "medium 116",
-          "board": "SK1:5~5#/5~#-@-#/5~#-$.#/4#~#--.#/#--5#-#/#-$-##.#-#/#3-$4-#/#-$5-.#/#--7#/4#6~",
+          "board": "SK1:5~4#~/5~#-@##/5~#-$.#/4#~#--.#/#--5#-#/#-$-##.#-#/#3-$4-#/#-$5-.#/#--7#/4#6~",
           "solution": "ldrdrddddlllllulluurdrdrrllulldrrrdrrudllurlllldrrrrurrdruuuddllldrr"
         },
         {
           "id": "sokoban-boxoban-medium-2-53",
           "title": "medium 117",
-          "board": "SK1:8#~~/#--@3-#~~/#-$.-$-#~~/##$5#~~/##-#6~/#--#~5#/#--#~#3-#/#--3#.$-#/#-.3-.--#/10#",
+          "board": "SK1:8#~~/#--@3-#~~/#-$.-$-#~~/##$5#~~/~#-#6~/##-#~5#/#--#~#3-#/#--3#.$-#/#-.3-.--#/10#",
           "solution": "lldrddddlddrrrrrrruldlllllluurduuuuuurrdlurrrdllulldddddlddrrrrlllluurd"
         },
         {
@@ -1949,7 +1949,7 @@
         {
           "id": "sokoban-boxoban-medium-2-58",
           "title": "medium 122",
-          "board": "SK1:10#/#--#3-@-#/#--#$.-$-#/#.#4-3#/#-$-$-##~~/#-#3-#3~/#.#--##3~/#4-#4~/#.3-#4~/6#4~",
+          "board": "SK1:3~7#/3~#3-@-#/4#$.-$-#/#.#4-3#/#-$-$-##~~/#-#3-#3~/#.#--##3~/#4-#4~/#.3-#4~/6#4~",
           "solution": "rdlldllldlrdddlluuurrurdurruulldurrddlddlulddrdlldlurruuurruruullddrdlulddddrdll"
         },
         {
@@ -2023,7 +2023,7 @@
         {
           "id": "sokoban-boxoban-medium-3-05",
           "title": "medium 133",
-          "board": "SK1:6#/#3-@#/#-$$-#/#--$##/#-$-#~/#..3#/#3-.#/#3-##/#.-##~/4#~~",
+          "board": "SK1:6#/#3-@#/#-$$-#/#--$##/#-$-#~/#..3#/#3-.#/#3-##/#.3#~/3#3~",
           "solution": "lllddrduluurdlddrduluurdduuurrdluldlddrrudlluurduurrdluldlddddrrlluuuurrddlruulldduurdldddduuuurrdluld"
         },
         {
@@ -2065,7 +2065,7 @@
         {
           "id": "sokoban-boxoban-medium-3-12",
           "title": "medium 140",
-          "board": "SK1:3~6#/~3#--.-#/~#-$--$-#/~#.$--$-#/##--5#/#--##4~/#.--3#~~/#3-.-#~~/4#@-#~~/3~4#~~",
+          "board": "SK1:3~6#/~3#--.-#/~#-$--$-#/~#.$--$-#/##--5#/#--##4~/#.--3#~~/#3-.-#~~/3#-@-#~~/~~5#~~",
           "solution": "ululuuuurrdlururrrddludllullddduuurrdldlddldrruluuruururdrdllulldduurrdldldlddrrul"
         },
         {
@@ -2083,7 +2083,7 @@
         {
           "id": "sokoban-boxoban-medium-3-15",
           "title": "medium 143",
-          "board": "SK1:7#3~/#.--.-#3~/#-$3-#3~/4#-##3~/~~#--5#/~##$.$-$-#/~#.-@4-#/~9#",
+          "board": "SK1:7#3~/#.--.-#3~/#-$3-#3~/4#-##3~/~##--5#/~#-$.$-$-#/~#.-@4-#/~9#",
           "solution": "uuuuullldrurrdddldrdluuruuulldrurdddlddruuuuddddrruldrrrulldllluuruurullldrrddlddruuuuddddrrul"
         },
         {
@@ -2113,7 +2113,7 @@
         {
           "id": "sokoban-boxoban-medium-3-20",
           "title": "medium 148",
-          "board": "SK1:~~4#4~/~~#--5#/~~#--$-$-#/~~#-##-$-#/3#-#@$--#/#4-#-..#/#4-5#/#.-.##4~/#3-#5~/5#5~",
+          "board": "SK1:~~4#4~/~~#--5#/~~#--$-$-#/~~#-##-$-#/3#-#@$--#/#4-#-..#/#4-5#/#.-.##4~/#--##5~/4#6~",
           "solution": "ruullulddddduuuurrrdddrruuulllluldddduuurrrdrurddulduulllldddrdlluld"
         },
         {
@@ -2155,7 +2155,7 @@
         {
           "id": "sokoban-boxoban-medium-3-27",
           "title": "medium 155",
-          "board": "SK1:4~4#~~/4~#@-#~~/5#$-#~~/#5-$#~~/#3-.#-#~~/#-$-##-3#/#-.4-$-#/#--..4-#/10#",
+          "board": "SK1:4~4#~~/4~#@-#~~/~4#$-#~~/##4-$#~~/#3-.#-#~~/#-$-##-3#/#-.4-$-#/#--..4-#/10#",
           "solution": "rdddulldldddrrrrrulldlluluuurrruuldrddddrdllrullluuurrurddddldlurrrdllulluulldruurrrrdddlllulur"
         },
         {
@@ -2233,7 +2233,7 @@
         {
           "id": "sokoban-boxoban-medium-3-40",
           "title": "medium 168",
-          "board": "SK1:7#3~/#.4-#3~/#3-..#3~/#4-##3~/#4-#4~/3#--5#/4#-##-.#/#@$-$$-$-#/##7-#/~9#",
+          "board": "SK1:7#3~/#.4-#3~/#3-..#3~/#4-##3~/#4-#4~/3#--#~3#/4#-3#.#/#@$-$$-$-#/##7-#/~9#",
           "solution": "rdrruuuuudddddllurdruuuuddddrrurdrudlllluuuuluuurrdlullddruruldddruluuldddrdrdddrruldluuuuluurlddru"
         },
         {
@@ -2257,13 +2257,13 @@
         {
           "id": "sokoban-boxoban-medium-3-44",
           "title": "medium 172",
-          "board": "SK1:10#/#@$4-..#/#-$-$-.$-#/8#-#/6~#--#/6~#--#/6~#--#/6~#-.#/6~#--#/6~4#",
+          "board": "SK1:10#/#@$4-..#/#-$-$-.$-#/8#-#/6~#--#/6~#--#/6~#--#/6~#-.#/6~4#",
           "solution": "rrrrdrrurddddduuuulllulldrullldrurrdrullldrurrdrrurdlllurllldrurrdrrddlddruuuullulldr"
         },
         {
           "id": "sokoban-boxoban-medium-3-45",
           "title": "medium 173",
-          "board": "SK1:~8#/~#-.#-..#/~#--#3-#/~#6-#/3#$3-##/#-$@##--#/#--$4-#/3#.-$-##/~~6#~",
+          "board": "SK1:~8#/~#-.#-..#/~#--#3-#/~#6-#/3#$3-##/#-$@##-#~/#--$3-#~/3#.-$-#~/~~6#~",
           "solution": "uuluurdldrrrdruuddddlldlurrrdlluluuddllurdrrrruullluluurdldrdrrrddllluuuudrrdruluurlddru"
         },
         {
@@ -2281,7 +2281,7 @@
         {
           "id": "sokoban-boxoban-medium-3-48",
           "title": "medium 176",
-          "board": "SK1:~~5#~~/3#.--3#/#3-$3.#/#--#-4#/#-##-#3~/#-#--#3~/#4-#3~/#-3$#3~/3#-@#3~/~~4#3~",
+          "board": "SK1:~8#/##-.4-#/#3-$3.#/#--#-4#/#-##-#3~/#-#--#3~/#4-#3~/#-3$#3~/3#-@#3~/~~4#3~",
           "solution": "uullluuuurrrlldldddrrrddluruuuuulldlddddrrdruuuudddllurlluuuurrrruldrrlllldldddrruruuddldlluuuurrrdddlddruuuddllluuuurrrrllldldddrruruudddllluuuurrr"
         },
         {
@@ -2311,7 +2311,7 @@
         {
           "id": "sokoban-boxoban-medium-3-53",
           "title": "medium 181",
-          "board": "SK1:6~4#/6~#--#/5#~#.-#/#-@-3#--#/#-$$3-$-#/#3-$#-..#/4#-.3-#/3~7#",
+          "board": "SK1:6~4#/5#~#.-#/#-@-3#--#/#-$$3-$-#/#3-$#-..#/4#-.3-#/3~7#",
           "solution": "rdrrrdruudllllulldrrrrrdrruuldlddllululldrrurrrddlludrrrrulruuldldurrddlluulldllurrrrrurd"
         },
         {
@@ -2365,7 +2365,7 @@
         {
           "id": "sokoban-boxoban-medium-3-62",
           "title": "medium 190",
-          "board": "SK1:5~5#/5~#-.-#/6#3-#/#7-##/#-$#-.-.#~/#--3#--#~/#-.4#-#~/#-$$--$@#~/#4-4#~/6#4~",
+          "board": "SK1:5~5#/5~#-.-#/6#3-#/#7-##/#-$##.-.#~/#--3#--#~/#-.4#-#~/#-$$--$@#~/#4-4#~/6#4~",
           "solution": "uuuulllllldddddruluurulurrrrdrruuldrdlullllddlddruddrruldlluurudlddruluurulurrrrrddrddllldlluuddrruldlluurudlddruluurulurrrrlllddlddrrrrrruuuuudddddlllllluuuurrrrrurd"
         },
         {
@@ -2421,7 +2421,7 @@
         {
           "id": "sokoban-boxoban-hard-1-06",
           "title": "hard 6",
-          "board": "SK1:5#~/#3-#~/#@$-#~/#-$-#~/#-$-##/3#--#/#.-$-#/#-..-#/#--.##/5#~",
+          "board": "SK1:5#~/#3-#~/#@$-#~/#-$-#~/#-$-##/3#--#/#.-$-#/#-..-#/##-.##/~4#~",
           "solution": "urrdddddduuuuuulldrurddddduuuulldrurdddrddlruulduuulldrurddrdll"
         },
         {
@@ -2451,7 +2451,7 @@
         {
           "id": "sokoban-boxoban-hard-1-11",
           "title": "hard 11",
-          "board": "SK1:8#/#-.3-.#/#-#-.$$#/#-3#-.#/#-3#--#/#-#--@-#/#-$--$-#/#5-##/#3-3#~/5#3~",
+          "board": "SK1:8#/#-.3-.#/#-#-.$$#/#-3#-.#/#-3#--#/#-#--@-#/#-$--$-#/#5-##/#--4#~/4#4~",
           "solution": "lddllluuuuuurrrrrdlulllldddddrrdrulurrlddruuuuurulllrrdddruuddlddruu"
         },
         {
@@ -2517,7 +2517,7 @@
         {
           "id": "sokoban-boxoban-hard-1-22",
           "title": "hard 22",
-          "board": "SK1:5~3#~~/5~#@##~/4~##--#~/5#--$##/#-.-$-$--#/#--#-$3-#/#-3#-#-##/#3-.-.-#~/#--#3-.#~/9#~",
+          "board": "SK1:5~3#~/5~#@##/4~##--#/5#--$#/#-.-$-$-#/#--#-$--#/#-3#-#-#/#3-.-.-#/#--#3-.#/9#",
           "solution": "drddddduuuullddrruldlduruulddrrddldllullluuurrrdrrrddlllrrruulldurrddldlluruululldlddrrlluuurrrdrrulll"
         },
         {
@@ -2643,7 +2643,7 @@
         {
           "id": "sokoban-boxoban-hard-1-43",
           "title": "hard 43",
-          "board": "SK1:5~4#/5~#--#/6#$-#/#@$5-#/##-$..$-#/~5#--#/4~#..-#/4~#3-#/4~5#",
+          "board": "SK1:5~4#/5~#--#/6#$-#/#@$5-#/##-$..$-#/~5#--#/4~#..-#/4~#--##/4~4#~",
           "solution": "rdrrurrdduulldllurdrrurduruuldrddllllurdrrruuldrdlllulldrurrdrruuldrdlrddlruuld"
         },
         {
@@ -2673,7 +2673,7 @@
         {
           "id": "sokoban-boxoban-hard-1-48",
           "title": "hard 48",
-          "board": "SK1:10#/#8-#/#-.-$.$--#/##.-3#.-#/~#-$#~#--#/~#$-#~4#/~#@##5~/~3#6~",
+          "board": "SK1:10#/#8-#/#-.-$.$--#/##.-3#.-#/~#-$#~4#/~#$-#5~/~#@##5~/~3#6~",
           "solution": "uuuruurrdrullldrurrrdulllllldrdddruluuurrdrrulllldrrllddruluurrdluldurrrrdlllurrrrrdll"
         },
         {
@@ -2727,7 +2727,7 @@
         {
           "id": "sokoban-boxoban-hard-1-57",
           "title": "hard 57",
-          "board": "SK1:10#/#3-.4-#/#--#--#-.#/#-5#$-#/#-5#--#/#-$@$3-.#/#--#-$-.-#/10#",
+          "board": "SK1:10#/#3-.4-#/#--#--#-.#/#-5#$-#/#-5#--#/#-$@$3-.#/4#-$-.-#/3~7#",
           "solution": "rrrdrruuuuulllllldldddrrrllluuuurrrrrrdrddddllururuuulllllldldddrrrdrlullluuuurrrrrrdrddludddruluuruulllllldldddrrrdrruruuurulllrrddddrudlldllurrruru"
         },
         {
@@ -2745,7 +2745,7 @@
         {
           "id": "sokoban-boxoban-hard-1-60",
           "title": "hard 60",
-          "board": "SK1:~8#/##5-.#/#4-#-$#/#--3#.-#/4#~#$-#/5~#-.#/4~##$-#/4~#.$-#/4~#@--#/4~5#",
+          "board": "SK1:8#/#5-.#/#3-#-$#/5#.-#/4~#$-#/4~#-.#/3~##$-#/3~#.$-#/3~#@--#/3~5#",
           "solution": "rrulruulduruuluurdlddrddluuuurdduuullldllurrrrdddddrddluuuu"
         },
         {
@@ -2763,7 +2763,7 @@
         {
           "id": "sokoban-boxoban-hard-1-63",
           "title": "hard 63",
-          "board": "SK1:~6#/##--.-#/#4-.#/#-$3-#/4#--#/~~#.#-#/~##3-#/~#.3$#/~3#@-#/3~4#",
+          "board": "SK1:~5#~/##--.##/#4-.#/#-$3-#/4#--#/~~#.#-#/~##3-#/~#.3$#/~3#@-#/3~4#",
           "solution": "ruuuuluullldrurrddrddddlulrruldlurruuluulldrurrddluuddrddlddruuuuu"
         },
         {
@@ -2837,13 +2837,13 @@
         {
           "id": "sokoban-boxoban-hard-2-10",
           "title": "hard 74",
-          "board": "SK1:9#/#7-#/#3-.--.#/##--3#-#/~#--##--#/~##-##--#/~~#$3#-#/~~#@$-$-#/~~#.$-.##/~~6#~",
+          "board": "SK1:9#/#7-#/#3-.--.#/##--3#-#/~#--#~#-#/~##-#~#-#/~~#$3#-#/~~#@$-$-#/~~#.$-.##/~~6#~",
           "solution": "uuuulurddddddrruldluuuuluuurrrdrrdddddlllrrruuuuuulllldlddrddduuuluurrllddruluurrdrrulllldr"
         },
         {
           "id": "sokoban-boxoban-hard-2-11",
           "title": "hard 75",
-          "board": "SK1:7#~~/#.--@-3#/#4-$--#/#-.--.$.#/6#--#/5~#$-#/5~#--#/5~#$-#/5~#--#/5~4#",
+          "board": "SK1:7#~~/#.--@-3#/#4-$--#/##.--.$.#/~5#--#/5~#$-#/5~#--#/5~#$-#/5~#--#/5~4#",
           "solution": "rdrrddlurulddrddludrddluruuuullllrrrrddlurulddrddluuruullrrddluruulldrulullddrluurrdldlurull"
         },
         {
@@ -2855,7 +2855,7 @@
         {
           "id": "sokoban-boxoban-hard-2-13",
           "title": "hard 77",
-          "board": "SK1:8#/#.--#--#/#.#-$.-#/#.$$@$-#/#6-#/8#",
+          "board": "SK1:4#4~/#--5#/#.--#--#/#.#-$.-#/#.$$@$-#/#6-#/8#",
           "solution": "dllluuurrdrddludllurrdrullluurrdulldddrrrulldrrrrullldlluuddrrulrrrruuldrddllulurddrrullldlludrrul"
         },
         {
@@ -2867,7 +2867,7 @@
         {
           "id": "sokoban-boxoban-hard-2-15",
           "title": "hard 79",
-          "board": "SK1:4~5#~/3~##.--##/3~#-$--.#/3~#3-$-#/~6#-.#/~#--#~##.#/##$-4#-#/#-$6-#/#-@6-#/10#",
+          "board": "SK1:4~4#~~/3~##.-3#/3~#-$--.#/3~#3-$-#/~6#-.#/~#--#~##.#/##$-4#-#/#-$6-#/#-@6-#/10#",
           "solution": "rurrrrruuuuulldlurrrddlulurddrddddlllllllurruuldrdrdlllurdrrurdlllurdrrurdlllurdrrurdlllurrdrruuudddllurdruu"
         },
         {
@@ -2885,7 +2885,7 @@
         {
           "id": "sokoban-boxoban-hard-2-18",
           "title": "hard 82",
-          "board": "SK1:4~4#/5#@-#/#3-..-#/#-#--.-#/#-$-4#/#.$-#3~/#3-#3~/#-$$#3~/#3-#3~/5#3~",
+          "board": "SK1:4~5#/5#@--#/#3-..--#/#-#--.--#/#-$-5#/#.$-#4~/#3-#4~/#-$$#4~/#3-#4~/5#4~",
           "solution": "ddlldddllddrudruuuuuddddlluuuuurrdddlruuullddrdrudddluruulluurrrlllddrrurrruuldldldlluurrddddluruuullddrdrulluurrrlllddrrudlluurr"
         },
         {
@@ -2897,7 +2897,7 @@
         {
           "id": "sokoban-boxoban-hard-2-20",
           "title": "hard 84",
-          "board": "SK1:5#5~/#3-##4~/#@$-.#4~/#--6#~/#-4#-.##/#.$6-#/3#-$-$-.#/~~5#--#/6~4#",
+          "board": "SK1:~4#5~/##--##4~/#@$-.#4~/#--6#~/#-4#-.##/#.$6-#/3#-$-$-.#/~~5#--#/6~4#",
           "solution": "rrldlddrrrrrurdrddluulldrurrddluruldllulldrrrrulllll"
         },
         {
@@ -2933,7 +2933,7 @@
         {
           "id": "sokoban-boxoban-hard-2-26",
           "title": "hard 90",
-          "board": "SK1:10#/#-.3-.-.#/#-$-$4-#/#-5#$-#/#$#3~#@##/#-#3~3#~/#-##6~/#.-#6~/#--#6~/4#6~",
+          "board": "SK1:10#/#-.3-.-.#/#-$-$4-#/#-5#$-#/#$#3~#@##/#-#3~3#~/#-#7~/#.#7~/3#7~",
           "solution": "uruullllldrrullllddddduuuuurrrrrrrddlurullldrurrddluruldllllulldrrrrrrdrulllull"
         },
         {
@@ -2999,7 +2999,7 @@
         {
           "id": "sokoban-boxoban-hard-2-37",
           "title": "hard 101",
-          "board": "SK1:9#~/#7-#~/#-$--$--#~/#-4#-3#/#@-#3-$-#/#-$#.4-#/#-.-.3-.#/10#",
+          "board": "SK1:~8#~/##6-#~/#-$--$--#~/#-4#-3#/#@-#3-$-#/#-$#.4-#/#-.-.3-.#/10#",
           "solution": "uururrdrullldrrurrddduuulldrurddulllllddddrrrrrrulldlllluuuurrrrrddlddrrulrrulddlllllluuuurrrrrddduuulllllddddrrrrrrlllllluurduluurrrrrddldrdl"
         },
         {
@@ -3059,7 +3059,7 @@
         {
           "id": "sokoban-boxoban-hard-2-47",
           "title": "hard 111",
-          "board": "SK1:8#/#6-#/#--3$-#/#-.#3-#/4#$-##/3~#@-.#/3~#-..#/3~5#",
+          "board": "SK1:8#/#6-#/#--3$-#/##.#3-#/~3#$-##/3~#@-.#/3~#-..#/3~5#",
           "solution": "ruuldurruulldluldurrrrddldludrddluruuruulddddluruuulldrurdddldruluruulldrurdddlddrluurd"
         },
         {
@@ -3083,7 +3083,7 @@
         {
           "id": "sokoban-boxoban-hard-2-51",
           "title": "hard 115",
-          "board": "SK1:6#4~/#4-#4~/#--$-5#/3#-.##-.#/~#3-##$-#/~#-$-##--#/~##-3#--#/~#-@#-$.-#/~#.6-#/~9#",
+          "board": "SK1:6#4~/#4-#4~/#--$-5#/3#-.##-.#/~~#--##$-#/~~#$-##--#/~##-3#--#/~#-@#-$.-#/~#.6-#/~9#",
           "solution": "drrrruuuruulddrdddllllluuuruuuulldrdrddldddrrurrdruuuuddddllllluuuruuluurdldddddldrrrurrruuldrddlllll"
         },
         {
@@ -3143,7 +3143,7 @@
         {
           "id": "sokoban-boxoban-hard-2-61",
           "title": "hard 125",
-          "board": "SK1:4#6~/#-.7#/#.$..4-#/#-$--$-$-#/#-5#--#/#--#~~4#/#--#6~/#@##6~/3#7~",
+          "board": "SK1:4#6~/#-.7#/#.$..4-#/#-$--$-$-#/#-5#--#/#-#3~4#/#-#7~/#@#7~/3#7~",
           "solution": "uuuururrdrurrrddlurullldrurrddluruldlluldrrruldllulldrrrrurrddlululdrrruldlluldrrrull"
         },
         {
@@ -3259,7 +3259,7 @@
         {
           "id": "sokoban-boxoban-hard-3-15",
           "title": "hard 143",
-          "board": "SK1:5~4#/6#.-#/#-$-$-$-#/#5-@-#/#-7#/#.-#5~/#..##4~/#-$-#4~/#3-#4~/5#4~",
+          "board": "SK1:5~4#/6#.-#/#-$-$-$-#/#5-@-#/#-7#/#.##5~/#..##4~/#-$-#4~/#3-#4~/5#4~",
           "solution": "lllurdllldddddruluuuuurdrrrrruuldrdlllurdlllurrlllddurrrrrruuldrdlllurdrudlllullddduuurrdluldd"
         },
         {
@@ -3319,7 +3319,7 @@
         {
           "id": "sokoban-boxoban-hard-3-25",
           "title": "hard 153",
-          "board": "SK1:4~6#/4~#4-#/3~##$#--#/4#@-#$-#/#-.#3-$-#/#6-$-#/#--#--.--#/#--#--4#/#-.-.-#3~/7#3~",
+          "board": "SK1:4~6#/4~#4-#/3~##$#--#/~3#@-#$-#/##.#3-$-#/#6-$-#/#--#--.--#/#--#--4#/#-.-.-#3~/7#3~",
           "solution": "dddrrrruuuuulllddddrdrruulldlluurdrrduruulddldlllrdddlluuurrrrdluldduuurrrrdlrdlullulddrddllrruuld"
         },
         {
@@ -3553,7 +3553,7 @@
         {
           "id": "sokoban-boxoban-hard-3-64",
           "title": "hard 192",
-          "board": "SK1:10#/#.7-#/##$$-$-$@#/##-7#/#--#6~/#.-#6~/#--3#4~/#4-#4~/#-..-#4~/6#4~",
+          "board": "SK1:10#/#.7-#/#-$$-$-$@#/##-7#/#--#6~/#.-#6~/#--3#4~/#4-#4~/#-..-#4~/6#4~",
           "solution": "ullllllddddduuuuurrdlurrrdlurrrdlullllldddlddruuuurulrrrdlurrrdlulllldddddlddrruldluuruuuuurrdlurrrdllulldddddduuuuuurrdluldddddlddrluurd"
         }
       ]

@@ -26,6 +26,7 @@
   },
   "category": "isomorphic",
   "gameApi": [
+    "bundled-puzzle-quality",
     "game-automation",
     "game-companion",
     "game-cue",

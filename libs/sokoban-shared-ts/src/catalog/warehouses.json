@@ -30,6 +30,12 @@
         "solution": "rurdldr"
       },
       {
+        "id": "sokoban-receiving-07",
+        "title": "Dock 07",
+        "board": "SK1:5#~/#--.##/#--$@#/##--##/~4#~",
+        "solution": "ldlulur"
+      },
+      {
         "id": "sokoban-receiving-05",
         "title": "Dock 05",
         "board": "SK1:6#/#+$--#/##-#-#/~#3-#/~5#",
@@ -40,12 +46,6 @@
         "title": "Dock 06",
         "board": "SK1:5#~/#--.##/#--$@#/#--3#/4#~~",
         "solution": "lullddrulur"
-      },
-      {
-        "id": "sokoban-receiving-07",
-        "title": "Dock 07",
-        "board": "SK1:5#~/#--.##/#--$@#/##--##/~4#~",
-        "solution": "ldlulur"
       },
       {
         "id": "sokoban-receiving-08",
@@ -90,16 +90,28 @@
         "solution": "rdrruuldrdll"
       },
       {
-        "id": "sokoban-receiving-15",
-        "title": "Dock 15",
-        "board": "SK1:~3#~~/~#.3#/##3-#/#@$--#/3#--#/~~4#",
-        "solution": "rurrddluruldlu"
-      },
-      {
         "id": "sokoban-receiving-16",
         "title": "Dock 16",
         "board": "SK1:~5#/##.--#/#4-#/#@$--#/3#--#/~~4#",
         "solution": "rurrddluurul"
+      },
+      {
+        "id": "sokoban-receiving-20",
+        "title": "Dock 20",
+        "board": "SK1:~4#~/~#--##/~#-$@#/##3-#/#.3-#/6#",
+        "solution": "dlluurddrdll"
+      },
+      {
+        "id": "sokoban-receiving-21",
+        "title": "Dock 21",
+        "board": "SK1:~~4#/3#--#/#@$--#/#4-#/##--.#/~5#",
+        "solution": "rdrruulddldr"
+      },
+      {
+        "id": "sokoban-receiving-15",
+        "title": "Dock 15",
+        "board": "SK1:~3#~~/~#.3#/##3-#/#@$--#/3#--#/~~4#",
+        "solution": "rurrddluruldlu"
       },
       {
         "id": "sokoban-receiving-17",
@@ -120,40 +132,10 @@
         "solution": "urrddlulurdrulur"
       },
       {
-        "id": "sokoban-receiving-20",
-        "title": "Dock 20",
-        "board": "SK1:~4#~/~#--##/~#-$@#/##3-#/#.3-#/6#",
-        "solution": "dlluurddrdll"
-      },
-      {
-        "id": "sokoban-receiving-21",
-        "title": "Dock 21",
-        "board": "SK1:~~4#/3#--#/#@$--#/#4-#/##--.#/~5#",
-        "solution": "rdrruulddldr"
-      },
-      {
         "id": "sokoban-receiving-22",
         "title": "Dock 22",
         "board": "SK1:6#/#.##.#/#-$--#/#$#--#/#@4#/3#3~",
         "solution": "uurrdru"
-      },
-      {
-        "id": "sokoban-receiving-23",
-        "title": "Dock 23",
-        "board": "SK1:~~4#/3#--#/#4-#/#-$#-#/##@#.#/~5#",
-        "solution": "ulurrurdd"
-      },
-      {
-        "id": "sokoban-receiving-24",
-        "title": "Dock 24",
-        "board": "SK1:5#~/#3-#~/#3-#~/##$-##/~#@-.#/~5#",
-        "solution": "uruulldrurddldr"
-      },
-      {
-        "id": "sokoban-receiving-25",
-        "title": "Dock 25",
-        "board": "SK1:~5#/~#3-#/##3-#/#+$-##/##--#~/~4#~",
-        "solution": "rdruluurrdluldrdl"
       },
       {
         "id": "sokoban-receiving-26",
@@ -162,34 +144,28 @@
         "solution": "ddluddrr"
       },
       {
+        "id": "sokoban-receiving-23",
+        "title": "Dock 23",
+        "board": "SK1:~~4#/3#--#/#4-#/#-$#-#/##@#.#/~5#",
+        "solution": "ulurrurdd"
+      },
+      {
         "id": "sokoban-receiving-27",
         "title": "Dock 27",
         "board": "SK1:4#3~/#--##~~/#-$-3#/#.--$@#/##.4#/~3#3~",
         "solution": "llululdrd"
       },
       {
-        "id": "sokoban-receiving-28",
-        "title": "Dock 28",
-        "board": "SK1:6#/#.3-#/#4-#/#@$--#/3#--#/~~4#",
-        "solution": "rurrddluurull"
-      },
-      {
-        "id": "sokoban-receiving-29",
-        "title": "Dock 29",
-        "board": "SK1:5#~~/#3-#~~/#-$-3#/#-.$@.#/7#",
-        "solution": "luullddrruuldrdr"
-      },
-      {
-        "id": "sokoban-receiving-30",
-        "title": "Dock 30",
-        "board": "SK1:7#/#.4-#/#--#.-#/#--$$-#/#--#@##/6#~",
-        "solution": "ulrruullldlddruudrrruulll"
-      },
-      {
         "id": "sokoban-receiving-31",
         "title": "Dock 31",
         "board": "SK1:~3#3~/~#.4#/~#-$@-#/##-#--#/#.--$-#/7#",
         "solution": "lrdrdllluu"
+      },
+      {
+        "id": "sokoban-receiving-28",
+        "title": "Dock 28",
+        "board": "SK1:6#/#.3-#/#4-#/#@$--#/3#--#/~~4#",
+        "solution": "rurrddluurull"
       },
       {
         "id": "sokoban-receiving-32",
@@ -204,10 +180,28 @@
         "solution": "lulldrdrluurdd"
       },
       {
-        "id": "sokoban-receiving-34",
-        "title": "Dock 34",
-        "board": "SK1:6#/#-.--#/#-#-$#/#@$-.#/##3-#/~5#",
-        "solution": "uurrrdulllddrdruurul"
+        "id": "sokoban-receiving-36",
+        "title": "Dock 36",
+        "board": "SK1:~4#~/~#-@#~/##$$##/#3-.#/#--.##/5#~",
+        "solution": "lddldruuurdldr"
+      },
+      {
+        "id": "sokoban-receiving-24",
+        "title": "Dock 24",
+        "board": "SK1:5#~/#3-#~/#3-#~/##$-##/~#@-.#/~5#",
+        "solution": "uruulldrurddldr"
+      },
+      {
+        "id": "sokoban-receiving-29",
+        "title": "Dock 29",
+        "board": "SK1:5#~~/#3-#~~/#-$-3#/#-.$@.#/7#",
+        "solution": "luullddrruuldrdr"
+      },
+      {
+        "id": "sokoban-receiving-25",
+        "title": "Dock 25",
+        "board": "SK1:~5#/~#3-#/##3-#/#+$-##/##--#~/~4#~",
+        "solution": "rdruluurrdluldrdl"
       },
       {
         "id": "sokoban-receiving-35",
@@ -216,10 +210,64 @@
         "solution": "llullddrulurdddru"
       },
       {
-        "id": "sokoban-receiving-36",
-        "title": "Dock 36",
-        "board": "SK1:~4#~/~#-@#~/##$$##/#3-.#/#--.##/5#~",
-        "solution": "lddldruuurdldr"
+        "id": "sokoban-receiving-34",
+        "title": "Dock 34",
+        "board": "SK1:6#/#-.--#/#-#-$#/#@$-.#/##3-#/~5#",
+        "solution": "uurrrdulllddrdruurul"
+      },
+      {
+        "id": "sokoban-receiving-30",
+        "title": "Dock 30",
+        "board": "SK1:7#/#.4-#/#--#.-#/#--$$-#/#--#@##/6#~",
+        "solution": "ulrruullldlddruudrrruulll"
+      },
+      {
+        "id": "sokoban-receiving-39",
+        "title": "Dock 39",
+        "board": "SK1:4~3#/4~#.#/3~##-#/4#.-#/#@$--$#/3#3-#/~~5#",
+        "solution": "rrdrudruuu"
+      },
+      {
+        "id": "sokoban-receiving-45",
+        "title": "Dock 45",
+        "board": "SK1:7#/#4-.#/#5-#/##$.$-#/~#@4#/~3#3~",
+        "solution": "uulurrrdrdl"
+      },
+      {
+        "id": "sokoban-receiving-43",
+        "title": "Dock 43",
+        "board": "SK1:3~4#/3~#--#/4#--#/#.-$$-#/4#@##/3~#.#~/3~3#~",
+        "solution": "ullrrruulddd"
+      },
+      {
+        "id": "sokoban-receiving-40",
+        "title": "Dock 40",
+        "board": "SK1:5#~~/#-$.3#/#3-$+#/#3-3#/5#~~",
+        "solution": "lldlluurldrrr"
+      },
+      {
+        "id": "sokoban-receiving-42",
+        "title": "Dock 42",
+        "board": "SK1:~4#/~#+-#/##$$#/#--.#/#--##/#--#~/4#~",
+        "solution": "rdulddlddruuu"
+      },
+      {
+        "id": "sokoban-receiving-46",
+        "title": "Dock 46",
+        "board": "SK1:~~5#/3#+--#/#--$.-#/#3-$-#/##--3#/~4#~~",
+        "solution": "rdrdlluddlulurr"
+      },
+      {
+        "id": "sokoban-receiving-50",
+        "title": "Dock 50",
+        "board": "SK1:~~4#~/~~#--##/3#-$-#/#.--@-#/3#-$-#/~~#.--#/~~5#",
+        "solution": "luurdrdlllrrdrdl"
+      },
+      {
+        "id": "sokoban-receiving-41",
+        "title": "Dock 41",
+        "board": "SK1:3~3#~/4#.#~/#4-##/#-#$--#/#@$.--#/7#",
+        "solution": "rrudlluurrdrudrdl"
       },
       {
         "id": "sokoban-receiving-37",
@@ -232,54 +280,6 @@
         "title": "Dock 38",
         "board": "SK1:6#/#3-.#/#-$-##/##--#~/#.$-#~/#-@##~/4#~~",
         "solution": "uruuulldrdrulurdddl"
-      },
-      {
-        "id": "sokoban-receiving-39",
-        "title": "Dock 39",
-        "board": "SK1:4~3#/4~#.#/3~##-#/4#.-#/#@$--$#/3#3-#/~~5#",
-        "solution": "rrdrudruuu"
-      },
-      {
-        "id": "sokoban-receiving-40",
-        "title": "Dock 40",
-        "board": "SK1:5#~~/#-$.3#/#3-$+#/#3-3#/5#~~",
-        "solution": "lldlluurldrrr"
-      },
-      {
-        "id": "sokoban-receiving-41",
-        "title": "Dock 41",
-        "board": "SK1:3~3#~/4#.#~/#4-##/#-#$--#/#@$.--#/7#",
-        "solution": "rrudlluurrdrudrdl"
-      },
-      {
-        "id": "sokoban-receiving-42",
-        "title": "Dock 42",
-        "board": "SK1:~4#/~#+-#/##$$#/#--.#/#--##/#--#~/4#~",
-        "solution": "rdulddlddruuu"
-      },
-      {
-        "id": "sokoban-receiving-43",
-        "title": "Dock 43",
-        "board": "SK1:3~4#/3~#--#/4#--#/#.-$$-#/4#@##/3~#.#~/3~3#~",
-        "solution": "ullrrruulddd"
-      },
-      {
-        "id": "sokoban-receiving-44",
-        "title": "Dock 44",
-        "board": "SK1:~6#/~#4-#/##$#--#/#--##-#/#--.--#/#.--$@#/7#",
-        "solution": "uuuulllddldruuurrdrdddlll"
-      },
-      {
-        "id": "sokoban-receiving-45",
-        "title": "Dock 45",
-        "board": "SK1:7#/#4-.#/#5-#/##$.$-#/~#@4#/~3#3~",
-        "solution": "uulurrrdrdl"
-      },
-      {
-        "id": "sokoban-receiving-46",
-        "title": "Dock 46",
-        "board": "SK1:~~5#/3#+--#/#--$.-#/#3-$-#/##--3#/~4#~~",
-        "solution": "rdrdlluddlulurr"
       },
       {
         "id": "sokoban-receiving-47",
@@ -300,10 +300,10 @@
         "solution": "drddllulurrurdldlddrrul"
       },
       {
-        "id": "sokoban-receiving-50",
-        "title": "Dock 50",
-        "board": "SK1:~~4#~/~~#--##/3#-$-#/#.--@-#/3#-$-#/~~#.--#/~~5#",
-        "solution": "luurdrdlllrrdrdl"
+        "id": "sokoban-receiving-44",
+        "title": "Dock 44",
+        "board": "SK1:~6#/~#4-#/##$#--#/#--##-#/#--.--#/#.--$@#/7#",
+        "solution": "uuuulllddldruuurrdrdddlll"
       },
       {
         "id": "sokoban-receiving-51",
@@ -312,10 +312,16 @@
         "solution": "rrdrrulllrdddruu"
       },
       {
-        "id": "sokoban-receiving-52",
-        "title": "Dock 52",
-        "board": "SK1:7#/#@$.--#/#4-.#/##$--##/~#3-#~/~5#~",
-        "solution": "rrdddluruulldrdrrurulddllurr"
+        "id": "sokoban-receiving-55",
+        "title": "Dock 55",
+        "board": "SK1:7#/#.--$@#/#--$-##/#-4#~/#.#4~/3#4~",
+        "solution": "ldlluldrrrulldld"
+      },
+      {
+        "id": "sokoban-receiving-58",
+        "title": "Dock 58",
+        "board": "SK1:~5#~/~#-@-##/##-$$-#/#-.3-#/#.3-##/6#~",
+        "solution": "ddrdlluuurrdrdll"
       },
       {
         "id": "sokoban-receiving-53",
@@ -330,28 +336,10 @@
         "solution": "uuluulldrurdurddd"
       },
       {
-        "id": "sokoban-receiving-55",
-        "title": "Dock 55",
-        "board": "SK1:7#/#.--$@#/#--$-##/#-4#~/#.#4~/3#4~",
-        "solution": "ldlluldrrrulldld"
-      },
-      {
         "id": "sokoban-receiving-56",
         "title": "Dock 56",
         "board": "SK1:~~3#/~~#+#/3#$#/#3-#/#-$-#/#.--#/5#",
         "solution": "ddllddrruuudldrdl"
-      },
-      {
-        "id": "sokoban-receiving-57",
-        "title": "Dock 57",
-        "board": "SK1:~6#/##3-.#/#-$3-#/#-#$.-#/#--@3#/5#~~",
-        "solution": "lluurrurrddlulurdlllddrrudlluurrurd"
-      },
-      {
-        "id": "sokoban-receiving-58",
-        "title": "Dock 58",
-        "board": "SK1:~5#~/~#-@-##/##-$$-#/#-.3-#/#.3-##/6#~",
-        "solution": "ddrdlluuurrdrdll"
       },
       {
         "id": "sokoban-receiving-59",
@@ -360,22 +348,16 @@
         "solution": "dllluulurrurrdddldlluurdldr"
       },
       {
-        "id": "sokoban-receiving-60",
-        "title": "Dock 60",
-        "board": "SK1:6#~/#.3-##/##-$.-#/~##3-#/~~#$--#/~~#@3#/~~3#~~",
-        "solution": "uruuulldrurdrddlluuruldddruluul"
+        "id": "sokoban-receiving-52",
+        "title": "Dock 52",
+        "board": "SK1:7#/#@$.--#/#4-.#/##$--##/~#3-#~/~5#~",
+        "solution": "rrdddluruulldrdrrurulddllurr"
       },
       {
-        "id": "sokoban-receiving-61",
-        "title": "Dock 61",
-        "board": "SK1:~~5#/~~#.--#/4#--#/#.--$##/#-@$--#/3#3-#/~~5#",
-        "solution": "rdrruluurulddddlurull"
-      },
-      {
-        "id": "sokoban-receiving-62",
-        "title": "Dock 62",
-        "board": "SK1:~~5#/~~#.@-#/4#$-#/#.#--##/#-$--#~/#4-#~/6#~",
-        "solution": "ddlddruuuruldddlldlu"
+        "id": "sokoban-receiving-57",
+        "title": "Dock 57",
+        "board": "SK1:~6#/##3-.#/#-$3-#/#-#$.-#/#--@3#/5#~~",
+        "solution": "lluurrurrddlulurdlllddrrudlluurrurd"
       },
       {
         "id": "sokoban-receiving-63",
@@ -388,6 +370,24 @@
         "title": "Dock 64",
         "board": "SK1:5#~~/#.#@3#/#--$$-#/#5-#/#.3-##/6#~",
         "solution": "ddrdllurrrullldlu"
+      },
+      {
+        "id": "sokoban-receiving-62",
+        "title": "Dock 62",
+        "board": "SK1:~~5#/~~#.@-#/4#$-#/#.#--##/#-$--#~/#4-#~/6#~",
+        "solution": "ddlddruuuruldddlldlu"
+      },
+      {
+        "id": "sokoban-receiving-61",
+        "title": "Dock 61",
+        "board": "SK1:~~5#/~~#.--#/4#--#/#.--$##/#-@$--#/3#3-#/~~5#",
+        "solution": "rdrruluurulddddlurull"
+      },
+      {
+        "id": "sokoban-receiving-60",
+        "title": "Dock 60",
+        "board": "SK1:6#~/#.3-##/##-$.-#/~##3-#/~~#$--#/~~#@3#/~~3#~~",
+        "solution": "uruuulldrurdrddlluuruldddruluul"
       }
     ]
   },
@@ -410,40 +410,16 @@
         "solution": "lllulurrrurd"
       },
       {
+        "id": "sokoban-stockroom-16",
+        "title": "Shelf 16",
+        "board": "SK1:6#/#3-.#/#4-#/#-$$-#/#.@3#/4#~~",
+        "solution": "uulurrdrdlluld"
+      },
+      {
         "id": "sokoban-stockroom-03",
         "title": "Shelf 03",
         "board": "SK1:~4#~~/##-.#~~/#3-##~/#--$-##/##--$+#/~6#",
         "solution": "lululldrdruuddr"
-      },
-      {
-        "id": "sokoban-stockroom-04",
-        "title": "Shelf 04",
-        "board": "SK1:~6#/~#.3-#/3#--$#/#@$--.#/3#--##/~~4#~",
-        "solution": "rruurrdllddruurull"
-      },
-      {
-        "id": "sokoban-stockroom-05",
-        "title": "Shelf 05",
-        "board": "SK1:~~4#/3#@.#/#.$$-#/#-#--#/#4-#/6#",
-        "solution": "drddllluurrllddrrruuddlurull"
-      },
-      {
-        "id": "sokoban-stockroom-06",
-        "title": "Shelf 06",
-        "board": "SK1:4#3~/#--#3~/#-$##~~/#.--3#/#3-$+#/7#",
-        "solution": "llulluurdlddrruldrr"
-      },
-      {
-        "id": "sokoban-stockroom-07",
-        "title": "Shelf 07",
-        "board": "SK1:5#~~/#3-##~/#-#$.##/#@$3-#/3#--.#/~~5#",
-        "solution": "rrlluurrdrdulullddrrdru"
-      },
-      {
-        "id": "sokoban-stockroom-08",
-        "title": "Shelf 08",
-        "board": "SK1:6#~/#-..-##/#3-$@#/#-#$--#/#3-3#/5#~~",
-        "solution": "llulldddrruuddlluurlddrruruulrddlu"
       },
       {
         "id": "sokoban-stockroom-09",
@@ -452,22 +428,28 @@
         "solution": "lluurddldllurdruu"
       },
       {
+        "id": "sokoban-stockroom-04",
+        "title": "Shelf 04",
+        "board": "SK1:~6#/~#.3-#/3#--$#/#@$--.#/3#--##/~~4#~",
+        "solution": "rruurrdllddruurull"
+      },
+      {
+        "id": "sokoban-stockroom-06",
+        "title": "Shelf 06",
+        "board": "SK1:4#3~/#--#3~/#-$##~~/#.--3#/#3-$+#/7#",
+        "solution": "llulluurdlddrruldrr"
+      },
+      {
+        "id": "sokoban-stockroom-15",
+        "title": "Shelf 15",
+        "board": "SK1:3~5#/3~#.--#/~3#3-#/##-$3-#/#@$-.--#/8#",
+        "solution": "rurldrururrddluurul"
+      },
+      {
         "id": "sokoban-stockroom-10",
         "title": "Shelf 10",
         "board": "SK1:7#/#+$3-#/3#-#-#/~#.-$-#/~##3-#/~~5#",
         "solution": "rrdddrruuulllrrrddll"
-      },
-      {
-        "id": "sokoban-stockroom-11",
-        "title": "Shelf 11",
-        "board": "SK1:~5#~/##@#.##/#-$$-.#/#--#--#/#4-##/6#~",
-        "solution": "drllddrulurddrruuddlluurr"
-      },
-      {
-        "id": "sokoban-stockroom-12",
-        "title": "Shelf 12",
-        "board": "SK1:7#/#--.--#/#-##--#/#@$-$-#/4#-.#/3~4#",
-        "solution": "rluurrrdrddluruullllddrrrllluurrrrddlurul"
       },
       {
         "id": "sokoban-stockroom-13",
@@ -482,16 +464,10 @@
         "solution": "ldldrurrllddrulururrd"
       },
       {
-        "id": "sokoban-stockroom-15",
-        "title": "Shelf 15",
-        "board": "SK1:3~5#/3~#.--#/~3#3-#/##-$3-#/#@$-.--#/8#",
-        "solution": "rurldrururrddluurul"
-      },
-      {
-        "id": "sokoban-stockroom-16",
-        "title": "Shelf 16",
-        "board": "SK1:6#/#3-.#/#4-#/#-$$-#/#.@3#/4#~~",
-        "solution": "uulurrdrdlluld"
+        "id": "sokoban-stockroom-07",
+        "title": "Shelf 07",
+        "board": "SK1:5#~~/#3-##~/#-#$.##/#@$3-#/3#--.#/~~5#",
+        "solution": "rrlluurrdrdulullddrrdru"
       },
       {
         "id": "sokoban-stockroom-17",
@@ -500,10 +476,58 @@
         "solution": "rrurrddlulurdlllddruurul"
       },
       {
+        "id": "sokoban-stockroom-11",
+        "title": "Shelf 11",
+        "board": "SK1:~5#~/##@#.##/#-$$-.#/#--#--#/#4-##/6#~",
+        "solution": "drllddrulurddrruuddlluurr"
+      },
+      {
+        "id": "sokoban-stockroom-05",
+        "title": "Shelf 05",
+        "board": "SK1:~~4#/3#@.#/#.$$-#/#-#--#/#4-#/6#",
+        "solution": "drddllluurrllddrrruuddlurull"
+      },
+      {
+        "id": "sokoban-stockroom-08",
+        "title": "Shelf 08",
+        "board": "SK1:6#~/#-..-##/#3-$@#/#-#$--#/#3-3#/5#~~",
+        "solution": "llulldddrruuddlluurlddrruruulrddlu"
+      },
+      {
+        "id": "sokoban-stockroom-12",
+        "title": "Shelf 12",
+        "board": "SK1:7#/#--.--#/#-##--#/#@$-$-#/4#-.#/3~4#",
+        "solution": "rluurrrdrddluruullllddrrrllluurrrrddlurul"
+      },
+      {
         "id": "sokoban-stockroom-18",
         "title": "Shelf 18",
         "board": "SK1:3~4#~/3~#--#~/4#$-##/#+$3-.#/8#",
         "solution": "rrrruuldrdlll"
+      },
+      {
+        "id": "sokoban-stockroom-22",
+        "title": "Shelf 22",
+        "board": "SK1:7#/#4-.#/#-$$3#/##@-3#/~#3-.#/~6#",
+        "solution": "ulurrrlddldrr"
+      },
+      {
+        "id": "sokoban-stockroom-31",
+        "title": "Shelf 31",
+        "board": "SK1:~5#~/##--.##/#--$--#/#-$3-#/##@#-.#/~6#",
+        "solution": "urudllururdldrrurd"
+      },
+      {
+        "id": "sokoban-stockroom-24",
+        "title": "Shelf 24",
+        "board": "SK1:~~4#~/~~#.-#~/~~#--#~/3#$-##/#3-$@#/#--.3#/5#~~",
+        "solution": "lluudddllurdruruuldd"
+      },
+      {
+        "id": "sokoban-stockroom-28",
+        "title": "Shelf 28",
+        "board": "SK1:7#/#4-.#/#-$-$@#/#.-4#/4#3~",
+        "solution": "lulllddrulurrrdlluld"
       },
       {
         "id": "sokoban-stockroom-19",
@@ -524,22 +548,10 @@
         "solution": "rurrdllluuurdlddrrull"
       },
       {
-        "id": "sokoban-stockroom-22",
-        "title": "Shelf 22",
-        "board": "SK1:7#/#4-.#/#-$$3#/##@-3#/~#3-.#/~6#",
-        "solution": "ulurrrlddldrr"
-      },
-      {
         "id": "sokoban-stockroom-23",
         "title": "Shelf 23",
         "board": "SK1:4#3~/#--4#/#--$@.#/#--$-##/3#-.#~/~~4#~",
         "solution": "lrddlulluurdldrrlurrd"
-      },
-      {
-        "id": "sokoban-stockroom-24",
-        "title": "Shelf 24",
-        "board": "SK1:~~4#~/~~#.-#~/~~#--#~/3#$-##/#3-$@#/#--.3#/5#~~",
-        "solution": "lluudddllurdruruuldd"
       },
       {
         "id": "sokoban-stockroom-25",
@@ -548,28 +560,10 @@
         "solution": "llulldrururuulldrurdd"
       },
       {
-        "id": "sokoban-stockroom-26",
-        "title": "Shelf 26",
-        "board": "SK1:~5#~/##.--##/#-$-$@#/#--4#/#--.#~~/5#~~",
-        "solution": "lullddldruuurrdluldlddruu"
-      },
-      {
         "id": "sokoban-stockroom-27",
         "title": "Shelf 27",
         "board": "SK1:7#/#.--$-#/#.4-#/4#--#/3~#$-#/3~#@##/3~3#~",
         "solution": "uruuullldrrrddlurulll"
-      },
-      {
-        "id": "sokoban-stockroom-28",
-        "title": "Shelf 28",
-        "board": "SK1:7#/#4-.#/#-$-$@#/#.-4#/4#3~",
-        "solution": "lulllddrulurrrdlluld"
-      },
-      {
-        "id": "sokoban-stockroom-29",
-        "title": "Shelf 29",
-        "board": "SK1:~6#/~#.--.#/##--$-#/#@$--##/3#--#~/~~4#~",
-        "solution": "ruurrrdllrddlulurdrulur"
       },
       {
         "id": "sokoban-stockroom-30",
@@ -578,10 +572,10 @@
         "solution": "rurdldrrddlluuruulldrr"
       },
       {
-        "id": "sokoban-stockroom-31",
-        "title": "Shelf 31",
-        "board": "SK1:~5#~/##--.##/#--$--#/#-$3-#/##@#-.#/~6#",
-        "solution": "urudllururdldrrurd"
+        "id": "sokoban-stockroom-29",
+        "title": "Shelf 29",
+        "board": "SK1:~6#/~#.--.#/##--$-#/#@$--##/3#--#~/~~4#~",
+        "solution": "ruurrrdllrddlulurdrulur"
       },
       {
         "id": "sokoban-stockroom-32",
@@ -590,16 +584,10 @@
         "solution": "ddrdllurrruldlluurdldrr"
       },
       {
-        "id": "sokoban-stockroom-33",
-        "title": "Shelf 33",
-        "board": "SK1:3#4~/#.5#/#3-$.#/#--##-#/##$#--#/~#@--##/~5#~",
-        "solution": "udrruruulllrrrddldlluulurrr"
-      },
-      {
-        "id": "sokoban-stockroom-34",
-        "title": "Shelf 34",
-        "board": "SK1:3~5#/~3#.--#/##@##--#/#-$.#-##/#--$--#~/#5-#~/7#~",
-        "solution": "dlddrulurdrrdruuurul"
+        "id": "sokoban-stockroom-26",
+        "title": "Shelf 26",
+        "board": "SK1:~5#~/##.--##/#-$-$@#/#--4#/#--.#~~/5#~~",
+        "solution": "lullddldruuurrdluldlddruu"
       },
       {
         "id": "sokoban-stockroom-35",
@@ -608,82 +596,10 @@
         "solution": "uulurrrdruddlldlu"
       },
       {
-        "id": "sokoban-stockroom-36",
-        "title": "Shelf 36",
-        "board": "SK1:4#3~/#.-#3~/#-$4#/#-.3-#/#-$3-#/##@4#/~3#3~",
-        "solution": "ulurrlluurdlddrruldluuddrrrrull"
-      },
-      {
-        "id": "sokoban-stockroom-37",
-        "title": "Shelf 37",
-        "board": "SK1:3~4#~/4#--#~/#.3-$##/##5-#/~#--.$@#/~7#",
-        "solution": "lluuurdlddrruldlurulllddr"
-      },
-      {
-        "id": "sokoban-stockroom-38",
-        "title": "Shelf 38",
-        "board": "SK1:4#4~/#--5#/#--$@-.#/#--$3-#/3#-.-##/~~5#~",
-        "solution": "lrddlulluurdldrrdrruuldllurrr"
-      },
-      {
         "id": "sokoban-stockroom-39",
         "title": "Shelf 39",
         "board": "SK1:~~5#/~~#3-#/3#-$-#/#.4-#/5#$#/4~#+#/4~3#",
         "solution": "uulluurdurddlllrrrd"
-      },
-      {
-        "id": "sokoban-stockroom-40",
-        "title": "Shelf 40",
-        "board": "SK1:~5#~/~#3-#~/##3-#~/#.-$3#/#+$3-#/3#3-#/~~5#",
-        "solution": "rruluurrdluldrdldrdrrulll"
-      },
-      {
-        "id": "sokoban-stockroom-41",
-        "title": "Shelf 41",
-        "board": "SK1:8#/#-$-.--#/#6-#/##4-##/~#--#$#~/~##.#@#~/~~5#~",
-        "solution": "uululllurdrrurrdldllulurddrruldlluurddd"
-      },
-      {
-        "id": "sokoban-stockroom-42",
-        "title": "Shelf 42",
-        "board": "SK1:7#/#-.3-#/#@$3-#/#-$4#/#.-#3~/4#3~",
-        "solution": "rrllddruluurrdlurrrdllullddru"
-      },
-      {
-        "id": "sokoban-stockroom-43",
-        "title": "Shelf 43",
-        "board": "SK1:~~6#/~~#--.-#/~~#--#-#/3#.3-#/#@$--$##/3#3-#~/~~5#~",
-        "solution": "rrdruuddrululuurrrddllulur"
-      },
-      {
-        "id": "sokoban-stockroom-44",
-        "title": "Shelf 44",
-        "board": "SK1:~3#4~/##@3#~~/#-$--#~~/#4-3#/##-$--.#/~##--.-#/~~6#",
-        "solution": "dldrrurddulldrdrlurr"
-      },
-      {
-        "id": "sokoban-stockroom-45",
-        "title": "Shelf 45",
-        "board": "SK1:4~4#/5#.-#/#-$@$--#/#-.4-#/3#-#-##/~~#3-#~/~~5#~",
-        "solution": "rdlllurrdrrruuldrdlddlluuurldddrruuudll"
-      },
-      {
-        "id": "sokoban-stockroom-46",
-        "title": "Shelf 46",
-        "board": "SK1:8#/#-$3-.#/#-.4-#/3#@$--#/~~3#--#/4~4#",
-        "solution": "ullurrrrdlldrurrddlurulll"
-      },
-      {
-        "id": "sokoban-stockroom-47",
-        "title": "Shelf 47",
-        "board": "SK1:~6#/~#4-#/~#-#$-#/~#--$@#/##.3-#/#.3-##/6#~",
-        "solution": "lruulddrdllruuulldddrdlurrulruulldd"
-      },
-      {
-        "id": "sokoban-stockroom-48",
-        "title": "Shelf 48",
-        "board": "SK1:~3#3~/~#@3#~/~#$.-#~/##3-#~/#-$--##/#4-.#/7#",
-        "solution": "drdddllurdrruuullddldrrrluu"
       },
       {
         "id": "sokoban-stockroom-49",
@@ -692,16 +608,16 @@
         "solution": "ullllrrrrdllluldrdl"
       },
       {
-        "id": "sokoban-stockroom-50",
-        "title": "Shelf 50",
-        "board": "SK1:8#/#4-.-#/#6-#/##.--$-#/~#$5#/~#@#4~/~3#4~",
-        "solution": "uururrrdllluulldrurrddlulurr"
+        "id": "sokoban-stockroom-34",
+        "title": "Shelf 34",
+        "board": "SK1:3~5#/~3#.--#/##@##--#/#-$.#-##/#--$--#~/#5-#~/7#~",
+        "solution": "dlddrulurdrrdruuurul"
       },
       {
-        "id": "sokoban-stockroom-51",
-        "title": "Shelf 51",
-        "board": "SK1:7#~/#5-#~/#.#@$-#~/#3-$-#~/#3-#-##/##4-.#/~7#",
-        "solution": "urrdlulllddrrruuldrdlldlurrurrddullddrr"
+        "id": "sokoban-stockroom-44",
+        "title": "Shelf 44",
+        "board": "SK1:~3#4~/##@3#~~/#-$--#~~/#4-3#/##-$--.#/~##--.-#/~~6#",
+        "solution": "dldrrurddulldrdrlurr"
       },
       {
         "id": "sokoban-stockroom-52",
@@ -710,28 +626,100 @@
         "solution": "rrddlludrruulllldrdldrr"
       },
       {
-        "id": "sokoban-stockroom-53",
-        "title": "Shelf 53",
-        "board": "SK1:~~5#/~~#3-#/3#-#-#/#@$3-#/##--$##/~#..-#~/~5#~",
-        "solution": "rdrurruullddlddrrudlluurdrdluuuurrddlruullddd"
+        "id": "sokoban-stockroom-37",
+        "title": "Shelf 37",
+        "board": "SK1:3~4#~/4#--#~/#.3-$##/##5-#/~#--.$@#/~7#",
+        "solution": "lluuurdlddrruldlurulllddr"
+      },
+      {
+        "id": "sokoban-stockroom-40",
+        "title": "Shelf 40",
+        "board": "SK1:~5#~/~#3-#~/##3-#~/#.-$3#/#+$3-#/3#3-#/~~5#",
+        "solution": "rruluurrdluldrdldrdrrulll"
+      },
+      {
+        "id": "sokoban-stockroom-46",
+        "title": "Shelf 46",
+        "board": "SK1:8#/#-$3-.#/#-.4-#/3#@$--#/~~3#--#/4~4#",
+        "solution": "ullurrrrdlldrurrddlurulll"
+      },
+      {
+        "id": "sokoban-stockroom-43",
+        "title": "Shelf 43",
+        "board": "SK1:~~6#/~~#--.-#/~~#--#-#/3#.3-#/#@$--$##/3#3-#~/~~5#~",
+        "solution": "rrdruuddrululuurrrddllulur"
+      },
+      {
+        "id": "sokoban-stockroom-33",
+        "title": "Shelf 33",
+        "board": "SK1:3#4~/#.5#/#3-$.#/#--##-#/##$#--#/~#@--##/~5#~",
+        "solution": "udrruruulllrrrddldlluulurrr"
+      },
+      {
+        "id": "sokoban-stockroom-48",
+        "title": "Shelf 48",
+        "board": "SK1:~3#3~/~#@3#~/~#$.-#~/##3-#~/#-$--##/#4-.#/7#",
+        "solution": "drdddllurdrruuullddldrrrluu"
+      },
+      {
+        "id": "sokoban-stockroom-50",
+        "title": "Shelf 50",
+        "board": "SK1:8#/#4-.-#/#6-#/##.--$-#/~#$5#/~#@#4~/~3#4~",
+        "solution": "uururrrdllluulldrurrddlulurr"
+      },
+      {
+        "id": "sokoban-stockroom-38",
+        "title": "Shelf 38",
+        "board": "SK1:4#4~/#--5#/#--$@-.#/#--$3-#/3#-.-##/~~5#~",
+        "solution": "lrddlulluurdldrrdrruuldllurrr"
+      },
+      {
+        "id": "sokoban-stockroom-42",
+        "title": "Shelf 42",
+        "board": "SK1:7#/#-.3-#/#@$3-#/#-$4#/#.-#3~/4#3~",
+        "solution": "rrllddruluurrdlurrrdllullddru"
+      },
+      {
+        "id": "sokoban-stockroom-36",
+        "title": "Shelf 36",
+        "board": "SK1:4#3~/#.-#3~/#-$4#/#-.3-#/#-$3-#/##@4#/~3#3~",
+        "solution": "ulurrlluurdlddrruldluuddrrrrull"
+      },
+      {
+        "id": "sokoban-stockroom-47",
+        "title": "Shelf 47",
+        "board": "SK1:~6#/~#4-#/~#-#$-#/~#--$@#/##.3-#/#.3-##/6#~",
+        "solution": "lruulddrdllruuulldddrdlurrulruulldd"
+      },
+      {
+        "id": "sokoban-stockroom-41",
+        "title": "Shelf 41",
+        "board": "SK1:8#/#-$-.--#/#6-#/##4-##/~#--#$#~/~##.#@#~/~~5#~",
+        "solution": "uululllurdrrurrdldllulurddrruldlluurddd"
+      },
+      {
+        "id": "sokoban-stockroom-45",
+        "title": "Shelf 45",
+        "board": "SK1:4~4#/5#.-#/#-$@$--#/#-.4-#/3#-#-##/~~#3-#~/~~5#~",
+        "solution": "rdlllurrdrrruuldrdlddlluuurldddrruuudll"
+      },
+      {
+        "id": "sokoban-stockroom-51",
+        "title": "Shelf 51",
+        "board": "SK1:7#~/#5-#~/#.#@$-#~/#3-$-#~/#3-#-##/##4-.#/~7#",
+        "solution": "urrdlulllddrrruuldrdlldlurrurrddullddrr"
+      },
+      {
+        "id": "sokoban-stockroom-60",
+        "title": "Shelf 60",
+        "board": "SK1:~~6#/3#3-.#/#@$3-.#/#-$4-#/##4-##/~6#~",
+        "solution": "rrdrulurrdddlllulurrrr"
       },
       {
         "id": "sokoban-stockroom-54",
         "title": "Shelf 54",
         "board": "SK1:3#5~/#.#5~/#-3#3~/#.--4#/#--$@$-#/##5-#/~7#",
         "solution": "ldluruldluuddrdrrrrullldlurul"
-      },
-      {
-        "id": "sokoban-stockroom-55",
-        "title": "Shelf 55",
-        "board": "SK1:7#/#3-..#/#4-##/#-#--#~/#-$$##~/##-@#~~/~4#~~",
-        "solution": "uuruulldlddrdrulluurrllddrruulurrlddru"
-      },
-      {
-        "id": "sokoban-stockroom-56",
-        "title": "Shelf 56",
-        "board": "SK1:6#~/#4-##/#-#-$@#/#-#3-#/#-.-$##/#.3-#~/6#~",
-        "solution": "dlluurdrdlulduullddddrrrudlluluuurrdddrdlluruurrdluldrdl"
       },
       {
         "id": "sokoban-stockroom-57",
@@ -746,28 +734,40 @@
         "solution": "ddrdlulduururrrdrdllldlluurdldrr"
       },
       {
+        "id": "sokoban-stockroom-55",
+        "title": "Shelf 55",
+        "board": "SK1:7#/#3-..#/#4-##/#-#--#~/#-$$##~/##-@#~~/~4#~~",
+        "solution": "uuruulldlddrdrulluurrllddrruulurrlddru"
+      },
+      {
         "id": "sokoban-stockroom-59",
         "title": "Shelf 59",
         "board": "SK1:6#~/#4-#~/#@$--##/##$--.#/~#4-#/~3#.##/3~3#~",
         "solution": "rurdrddlludrruuldldrurduuullldrurdldrr"
       },
       {
-        "id": "sokoban-stockroom-60",
-        "title": "Shelf 60",
-        "board": "SK1:~~6#/3#3-.#/#@$3-.#/#-$4-#/##4-##/~6#~",
-        "solution": "rrdrulurrdddlllulurrrr"
+        "id": "sokoban-stockroom-53",
+        "title": "Shelf 53",
+        "board": "SK1:~~5#/~~#3-#/3#-#-#/#@$3-#/##--$##/~#..-#~/~5#~",
+        "solution": "rdrurruullddlddrrudlluurdrdluuuurrddlruullddd"
       },
       {
-        "id": "sokoban-stockroom-61",
-        "title": "Shelf 61",
-        "board": "SK1:6#~/#.3-#~/#3-$##/#-.#--#/#3-$@#/#--4#/4#3~",
-        "solution": "llluuurrddrdluulldddluururrddlruulldlddruluu"
+        "id": "sokoban-stockroom-56",
+        "title": "Shelf 56",
+        "board": "SK1:6#~/#4-##/#-#-$@#/#-#3-#/#-.-$##/#.3-#~/6#~",
+        "solution": "dlluurdrdlulduullddddrrrudlluluuurrdddrdlluruurrdluldrdl"
       },
       {
         "id": "sokoban-stockroom-62",
         "title": "Shelf 62",
         "board": "SK1:~~4#~/3#--##/#5-#/#--$--#/##$-#.#/~#@##.#/~6#",
         "solution": "uurrurddullllurdrruuldldrrurd"
+      },
+      {
+        "id": "sokoban-stockroom-61",
+        "title": "Shelf 61",
+        "board": "SK1:6#~/#.3-#~/#3-$##/#-.#--#/#3-$@#/#--4#/4#3~",
+        "solution": "llluuurrddrdluulldddluururrddlruulldlddruluu"
       },
       {
         "id": "sokoban-stockroom-63",
@@ -802,76 +802,10 @@
         "solution": "ruurrdduullddrdruurulluld"
       },
       {
-        "id": "sokoban-packing-03",
-        "title": "Station 03",
-        "board": "SK1:5#~~/#.-.3#/##3-.#/##-$--#/#@$-#$#/##4-#/~6#",
-        "solution": "rdrrruullrrddllluuurulddddruuu"
-      },
-      {
-        "id": "sokoban-packing-04",
-        "title": "Station 04",
-        "board": "SK1:3~4#/4#--#/#-@$--#/#--$.-#/#3-3#/#.-##~~/4#3~",
-        "solution": "rlddrurruuldrdlldlluurdrdlulduurrdrruuld"
-      },
-      {
-        "id": "sokoban-packing-05",
-        "title": "Station 05",
-        "board": "SK1:~5#~/##3-#~/#-.--#~/#3-3#/#.#$$-#/3#@--#/~~5#",
-        "solution": "uuluurrdluldrdluldrrddrruldluuluurrdl"
-      },
-      {
-        "id": "sokoban-packing-06",
-        "title": "Station 06",
-        "board": "SK1:~~3#~~/~~#+3#/3#$$-#/#5-#/#-$--##/#.#-.#~/6#~",
-        "solution": "ddrruldludrddlulrruuldldrurdullld"
-      },
-      {
         "id": "sokoban-packing-07",
         "title": "Station 07",
         "board": "SK1:~~6#/~~#3-.#/3#-#$##/#4-$@#/#..$-3#/6#~~",
         "solution": "ludldlluruurrddlruullddrdl"
-      },
-      {
-        "id": "sokoban-packing-08",
-        "title": "Station 08",
-        "board": "SK1:8#/#.3-$@#/##-#--##/##$-#-#~/#-$.--#~/#4-.#~/7#~",
-        "solution": "llllrrdrdddllllurdrruruuullldddldrrr"
-      },
-      {
-        "id": "sokoban-packing-09",
-        "title": "Station 09",
-        "board": "SK1:~5#~/~#3-#~/##--*##/#-$.$@#/#4-##/##-.##~/~4#~~",
-        "solution": "ldludlluruurrdlddruluuldrddllur"
-      },
-      {
-        "id": "sokoban-packing-10",
-        "title": "Station 10",
-        "board": "SK1:~5#~/##3-#~/#.3-#~/#-.$3#/#-$@--#/3#3-#/~~5#",
-        "solution": "uluurrdluldlddrrdrruldluudlluururrdll"
-      },
-      {
-        "id": "sokoban-packing-11",
-        "title": "Station 11",
-        "board": "SK1:~~5#/3#@-.#/#-$$#-#/#3-.-#/##4-#/~##--##/~~4#~",
-        "solution": "durrdddlllulurdrdrruuullddldrurlddruruu"
-      },
-      {
-        "id": "sokoban-packing-12",
-        "title": "Station 12",
-        "board": "SK1:8#/#6-#/#-.-..-#/#--#-#-#/#@$-$$-#/##3-3#/~5#~~",
-        "solution": "rdrruldluudrrudlluluurrdrurrdddlruuullllldddrdrruu"
-      },
-      {
-        "id": "sokoban-packing-13",
-        "title": "Station 13",
-        "board": "SK1:7#~/#.$-#@#~/3#--$#~/~~#-#.##/~##--$-#/~#.4-#/~7#",
-        "solution": "dllulrddddrrruldlluuurrddrdlllurdru"
-      },
-      {
-        "id": "sokoban-packing-14",
-        "title": "Station 14",
-        "board": "SK1:7#/#.4-#/#3-$@#/#-#--##/#.-$##~/#3-#~~/5#~~",
-        "solution": "ullddruruldllldddrruurulluldrrrulldld"
       },
       {
         "id": "sokoban-packing-15",
@@ -880,10 +814,16 @@
         "solution": "rrurrddluulurddddlluulurrr"
       },
       {
-        "id": "sokoban-packing-16",
-        "title": "Station 16",
-        "board": "SK1:~6#/~#4-#/~#-#$-#/##.$-.#/#@$--.#/7#",
-        "solution": "rrluuurrrddlldruruuldrdldllurruulld"
+        "id": "sokoban-packing-03",
+        "title": "Station 03",
+        "board": "SK1:5#~~/#.-.3#/##3-.#/##-$--#/#@$-#$#/##4-#/~6#",
+        "solution": "rdrrruullrrddllluuurulddddruuu"
+      },
+      {
+        "id": "sokoban-packing-09",
+        "title": "Station 09",
+        "board": "SK1:~5#~/~#3-#~/##--*##/#-$.$@#/#4-##/##-.##~/~4#~~",
+        "solution": "ldludlluruurrdlddruluuldrddllur"
       },
       {
         "id": "sokoban-packing-17",
@@ -892,34 +832,64 @@
         "solution": "dlluurullldlddruurrddrruldluurul"
       },
       {
-        "id": "sokoban-packing-18",
-        "title": "Station 18",
-        "board": "SK1:~~4#~/3#-@#~/#-$-$##/#-##--#/#5-#/#.#-.##/6#~",
-        "solution": "dddllluurrurddrdlllrruullldd"
+        "id": "sokoban-packing-06",
+        "title": "Station 06",
+        "board": "SK1:~~3#~~/~~#+3#/3#$$-#/#5-#/#-$--##/#.#-.#~/6#~",
+        "solution": "ddrruldludrddlulrruuldldrurdullld"
       },
       {
-        "id": "sokoban-packing-19",
-        "title": "Station 19",
-        "board": "SK1:6#~~/#-.$@##~/#3-$-#~/#--##-##/#5-.#/8#",
-        "solution": "ldlddrrruullrrddllluluurdrruldldldrrrr"
+        "id": "sokoban-packing-13",
+        "title": "Station 13",
+        "board": "SK1:7#~/#.$-#@#~/3#--$#~/~~#-#.##/~##--$-#/~#.4-#/~7#",
+        "solution": "dllulrddddrrruldlluuurrddrdlllurdru"
       },
       {
-        "id": "sokoban-packing-20",
-        "title": "Station 20",
-        "board": "SK1:4#4~/#.-#4~/#-$##3~/#3-#3~/#-#-4#/#4-$+#/8#",
-        "solution": "llluulluurdldddrruulrddlluuudddrrrr"
+        "id": "sokoban-packing-16",
+        "title": "Station 16",
+        "board": "SK1:~6#/~#4-#/~#-#$-#/##.$-.#/#@$--.#/7#",
+        "solution": "rrluuurrrddlldruruuldrdldllurruulld"
       },
       {
-        "id": "sokoban-packing-21",
-        "title": "Station 21",
-        "board": "SK1:~5#/~#.-.#/3#--#/#3-$#/#-$-@#/3#--#/~~4#",
-        "solution": "ullldrurrddluruluurdlddllurdruuruldddruu"
+        "id": "sokoban-packing-08",
+        "title": "Station 08",
+        "board": "SK1:8#/#.3-$@#/##-#--##/##$-#-#~/#-$.--#~/#4-.#~/7#~",
+        "solution": "llllrrdrdddllllurdrruruuullldddldrrr"
       },
       {
-        "id": "sokoban-packing-22",
-        "title": "Station 22",
-        "board": "SK1:4~4#/5#--#/#3-#$-#/#4-$@#/#.#.-3#/6#~~",
-        "solution": "lllluldrrrrruuldrdlllulldrurd"
+        "id": "sokoban-packing-05",
+        "title": "Station 05",
+        "board": "SK1:~5#~/##3-#~/#-.--#~/#3-3#/#.#$$-#/3#@--#/~~5#",
+        "solution": "uuluurrdluldrdluldrrddrruldluuluurrdl"
+      },
+      {
+        "id": "sokoban-packing-10",
+        "title": "Station 10",
+        "board": "SK1:~5#~/##3-#~/#.3-#~/#-.$3#/#-$@--#/3#3-#/~~5#",
+        "solution": "uluurrdluldlddrrdrruldluudlluururrdll"
+      },
+      {
+        "id": "sokoban-packing-14",
+        "title": "Station 14",
+        "board": "SK1:7#/#.4-#/#3-$@#/#-#--##/#.-$##~/#3-#~~/5#~~",
+        "solution": "ullddruruldllldddrruurulluldrrrulldld"
+      },
+      {
+        "id": "sokoban-packing-11",
+        "title": "Station 11",
+        "board": "SK1:~~5#/3#@-.#/#-$$#-#/#3-.-#/##4-#/~##--##/~~4#~",
+        "solution": "durrdddlllulurdrdrruuullddldrurlddruruu"
+      },
+      {
+        "id": "sokoban-packing-04",
+        "title": "Station 04",
+        "board": "SK1:3~4#/4#--#/#-@$--#/#--$.-#/#3-3#/#.-##~~/4#3~",
+        "solution": "rlddrurruuldrdlldlluurdrdlulduurrdrruuld"
+      },
+      {
+        "id": "sokoban-packing-12",
+        "title": "Station 12",
+        "board": "SK1:8#/#6-#/#-.-..-#/#--#-#-#/#@$-$$-#/##3-3#/~5#~~",
+        "solution": "rdrruldluudrrudlluluurrdrurrdddlruuullllldddrdrruu"
       },
       {
         "id": "sokoban-packing-23",
@@ -928,16 +898,76 @@
         "solution": "lludrrulldluudlldrrr"
       },
       {
-        "id": "sokoban-packing-24",
-        "title": "Station 24",
-        "board": "SK1:4#4~/#--5#/#--$.--#/#6-#/3#$3-#/~~#@##.#/~~6#",
-        "solution": "uruulrddlulluurdldrrdrruuldldrrurdullllur"
+        "id": "sokoban-packing-35",
+        "title": "Station 35",
+        "board": "SK1:~7#/~#-.3-#/##--$--#/#.--#-##/#4-$@#/4#--##/3~4#~",
+        "solution": "luulluldrdldrrdruuurull"
+      },
+      {
+        "id": "sokoban-packing-29",
+        "title": "Station 29",
+        "board": "SK1:~5#~~/##.--3#/#.3-$@#/##-$3-#/~4#--#/4~4#",
+        "solution": "lllldrrurrddlurulldlurul"
+      },
+      {
+        "id": "sokoban-packing-18",
+        "title": "Station 18",
+        "board": "SK1:~~4#~/3#-@#~/#-$-$##/#-##--#/#5-#/#.#-.##/6#~",
+        "solution": "dddllluurrurddrdlllrruullldd"
+      },
+      {
+        "id": "sokoban-packing-22",
+        "title": "Station 22",
+        "board": "SK1:4~4#/5#--#/#3-#$-#/#4-$@#/#.#.-3#/6#~~",
+        "solution": "lllluldrrrrruuldrdlllulldrurd"
+      },
+      {
+        "id": "sokoban-packing-33",
+        "title": "Station 33",
+        "board": "SK1:5#3~/#--@3#~/#-#$$-#~/#5-##/##3-.-#/~3#--.#/3~5#",
+        "solution": "ddldrrurdldruuuldllluurrddldrr"
+      },
+      {
+        "id": "sokoban-packing-28",
+        "title": "Station 28",
+        "board": "SK1:~~4#~/~##@-#~/~#-$$##/~#4-#/4#--#/#.-.--#/7#",
+        "solution": "durddduulldrurdrddlllrrruuldrdl"
+      },
+      {
+        "id": "sokoban-packing-36",
+        "title": "Station 36",
+        "board": "SK1:~7#/~#.#3-#/##-#-#-#/#.@$3-#/#-$3-##/3#--##~/~~4#~~",
+        "solution": "ldrrdruuldluudrrrruulldurrddllll"
+      },
+      {
+        "id": "sokoban-packing-34",
+        "title": "Station 34",
+        "board": "SK1:~5#~~/##3-#~~/#-$--#~~/#--$@#~~/#-#--3#/#.#3-.#/8#",
+        "solution": "uulldrrddlululdduururdldrurddldrr"
+      },
+      {
+        "id": "sokoban-packing-37",
+        "title": "Station 37",
+        "board": "SK1:4~3#/~~3#.#/3#3-#/#@$-..#/#-$$--#/#4-##/6#~",
+        "solution": "rrurrddlulurdruddldllulurrrddlulur"
+      },
+      {
+        "id": "sokoban-packing-20",
+        "title": "Station 20",
+        "board": "SK1:4#4~/#.-#4~/#-$##3~/#3-#3~/#-#-4#/#4-$+#/8#",
+        "solution": "llluulluurdldddrruulrddlluuudddrrrr"
       },
       {
         "id": "sokoban-packing-25",
         "title": "Station 25",
         "board": "SK1:7#/#--@-.#/#--$$-#/#-#-3#/#3-#~~/#.-##~~/4#3~",
         "solution": "durrdllulldddrruuddlluuurrrdllulddd"
+      },
+      {
+        "id": "sokoban-packing-31",
+        "title": "Station 31",
+        "board": "SK1:6#~/#.-.-##/#--#$-#/#3-$@#/#5-#/7#",
+        "solution": "lldlluuurrrdrdldlludrrullulurdddluu"
       },
       {
         "id": "sokoban-packing-26",
@@ -952,64 +982,10 @@
         "solution": "drdllruuldldrdluurrrdlulldldururrdll"
       },
       {
-        "id": "sokoban-packing-28",
-        "title": "Station 28",
-        "board": "SK1:~~4#~/~##@-#~/~#-$$##/~#4-#/4#--#/#.-.--#/7#",
-        "solution": "durddduulldrurdrddlllrrruuldrdl"
-      },
-      {
-        "id": "sokoban-packing-29",
-        "title": "Station 29",
-        "board": "SK1:~5#~~/##.--3#/#.3-$@#/##-$3-#/~4#--#/4~4#",
-        "solution": "lllldrrurrddlurulldlurul"
-      },
-      {
-        "id": "sokoban-packing-30",
-        "title": "Station 30",
-        "board": "SK1:4~3#~/3~##@##/4#.$.#/#3-*-##/#-#-$-#~/#5-#~/7#~",
-        "solution": "ddllddrruulurdddlllluurlddrrruuddllluurr"
-      },
-      {
-        "id": "sokoban-packing-31",
-        "title": "Station 31",
-        "board": "SK1:6#~/#.-.-##/#--#$-#/#3-$@#/#5-#/7#",
-        "solution": "lldlluuurrrdrdldlludrrullulurdddluu"
-      },
-      {
-        "id": "sokoban-packing-32",
-        "title": "Station 32",
-        "board": "SK1:~5#~/~#--@#~/##$#*##/#-.3-#/#-$3-#/#--##.#/7#",
-        "solution": "ddldrurdullllddrulurdrruuullddrllddrurru"
-      },
-      {
-        "id": "sokoban-packing-33",
-        "title": "Station 33",
-        "board": "SK1:5#3~/#--@3#~/#-#$$-#~/#5-##/##3-.-#/~3#--.#/3~5#",
-        "solution": "ddldrrurdldruuuldllluurrddldrr"
-      },
-      {
-        "id": "sokoban-packing-34",
-        "title": "Station 34",
-        "board": "SK1:~5#~~/##3-#~~/#-$--#~~/#--$@#~~/#-#--3#/#.#3-.#/8#",
-        "solution": "uulldrrddlululdduururdldrurddldrr"
-      },
-      {
-        "id": "sokoban-packing-35",
-        "title": "Station 35",
-        "board": "SK1:~7#/~#-.3-#/##--$--#/#.--#-##/#4-$@#/4#--##/3~4#~",
-        "solution": "luulluldrdldrrdruuurull"
-      },
-      {
-        "id": "sokoban-packing-36",
-        "title": "Station 36",
-        "board": "SK1:~7#/~#.#3-#/##-#-#-#/#.@$3-#/#-$3-##/3#--##~/~~4#~~",
-        "solution": "ldrrdruuldluudrrrruulldurrddllll"
-      },
-      {
-        "id": "sokoban-packing-37",
-        "title": "Station 37",
-        "board": "SK1:4~3#/~~3#.#/3#3-#/#@$-..#/#-$$--#/#4-##/6#~",
-        "solution": "rrurrddlulurdruddldllulurrrddlulur"
+        "id": "sokoban-packing-19",
+        "title": "Station 19",
+        "board": "SK1:6#~~/#-.$@##~/#3-$-#~/#--##-##/#5-.#/8#",
+        "solution": "ldlddrrruullrrddllluluurdrruldldldrrrr"
       },
       {
         "id": "sokoban-packing-38",
@@ -1018,16 +994,40 @@
         "solution": "lluulluurrrrddllldrdrrudlluuurrrdlluld"
       },
       {
-        "id": "sokoban-packing-39",
-        "title": "Station 39",
-        "board": "SK1:4#~~/#--#~~/#.-3#/#$$--#/#@-#-#/#--.-#/6#",
-        "solution": "uruulddrddrruulrddlluuluurddrrddllluurdldr"
+        "id": "sokoban-packing-21",
+        "title": "Station 21",
+        "board": "SK1:~5#/~#.-.#/3#--#/#3-$#/#-$-@#/3#--#/~~4#",
+        "solution": "ullldrurrddluruluurdlddllurdruuruldddruu"
+      },
+      {
+        "id": "sokoban-packing-30",
+        "title": "Station 30",
+        "board": "SK1:4~3#~/3~##@##/4#.$.#/#3-*-##/#-#-$-#~/#5-#~/7#~",
+        "solution": "ddllddrruulurdddlllluurlddrrruuddllluurr"
+      },
+      {
+        "id": "sokoban-packing-32",
+        "title": "Station 32",
+        "board": "SK1:~5#~/~#--@#~/##$#*##/#-.3-#/#-$3-#/#--##.#/7#",
+        "solution": "ddldrurdullllddrulurdrruuullddrllddrurru"
+      },
+      {
+        "id": "sokoban-packing-24",
+        "title": "Station 24",
+        "board": "SK1:4#4~/#--5#/#--$.--#/#6-#/3#$3-#/~~#@##.#/~~6#",
+        "solution": "uruulrddlulluurdldrrdrruuldldrrurdullllur"
       },
       {
         "id": "sokoban-packing-40",
         "title": "Station 40",
         "board": "SK1:5#3~/#.--4#/##3-$@#/#--$-3#/#--3#~~/#-.#4~/4#4~",
         "solution": "lllulddlddruuuruldrrdluldd"
+      },
+      {
+        "id": "sokoban-packing-47",
+        "title": "Station 47",
+        "board": "SK1:6#~/#--#@##/#-$#$.#/#-$3-#/#4-.#/4#.-#/3~4#",
+        "solution": "dddlllurluurddldrurrdrullldrr"
       },
       {
         "id": "sokoban-packing-41",
@@ -1042,40 +1042,16 @@
         "solution": "dddrrrddllluuudddrulurrlddrruuuddr"
       },
       {
-        "id": "sokoban-packing-43",
-        "title": "Station 43",
-        "board": "SK1:~4#3~/##--4#/#.5-#/#$-#-$-#/#--#3-#/#--##$-#/#-.##+##/7#~",
-        "solution": "uruuullllddlururrrrdldlurulluldddduuurrddrd"
-      },
-      {
         "id": "sokoban-packing-44",
         "title": "Station 44",
         "board": "SK1:~~5#/~##@#.#/##-$--#/#-$3-#/#--#--#/##3-.#/~6#",
         "solution": "dldrurrddlulurdrudddlllulurrurddullddrr"
       },
       {
-        "id": "sokoban-packing-45",
-        "title": "Station 45",
-        "board": "SK1:3#~3#~/#.3#@##/#3-#$-#/#--$3-#/#.--#--#/##4-##/~6#~",
-        "solution": "drdlddlluluurdlddrrruullullddruruldluddrdrudrruulluldrdl"
-      },
-      {
-        "id": "sokoban-packing-46",
-        "title": "Station 46",
-        "board": "SK1:8#/#.-@$--#/#3-$--#/#4-3#/#.-.-#~~/#-$3#~~/#--#4~/4#4~",
-        "solution": "dddllddruluurrdluuurrdrrulllldddrruluurrdluldd"
-      },
-      {
-        "id": "sokoban-packing-47",
-        "title": "Station 47",
-        "board": "SK1:6#~/#--#@##/#-$#$.#/#-$3-#/#4-.#/4#.-#/3~4#",
-        "solution": "dddlllurluurddldrurrdrullldrr"
-      },
-      {
-        "id": "sokoban-packing-48",
-        "title": "Station 48",
-        "board": "SK1:~~5#~/~##.--##/##5-#/#--#-.-#/#-.-$3#/#--$@$-#/#--#3-#/8#",
-        "solution": "uuurulddddlullddrurrdrruldluuuddllluururrurd"
+        "id": "sokoban-packing-39",
+        "title": "Station 39",
+        "board": "SK1:4#~~/#--#~~/#.-3#/#$$--#/#@-#-#/#--.-#/6#",
+        "solution": "uruulddrddrruulrddlluuluurddrrddllluurdldr"
       },
       {
         "id": "sokoban-packing-49",
@@ -1084,16 +1060,52 @@
         "solution": "luurruldlddrurullrrrrdllullddrulurdruulurr"
       },
       {
-        "id": "sokoban-packing-50",
-        "title": "Station 50",
-        "board": "SK1:5#~~/#.--#~~/#..-#~~/#-$-##~/##3-##/~#-$$-#/~##@--#/~~5#",
-        "solution": "uluuurulddddrdrrululrddluluuruldddrruldluu"
+        "id": "sokoban-packing-43",
+        "title": "Station 43",
+        "board": "SK1:~4#3~/##--4#/#.5-#/#$-#-$-#/#--#3-#/#--##$-#/#-.##+##/7#~",
+        "solution": "uruuullllddlururrrrdldlurulluldddduuurrddrd"
+      },
+      {
+        "id": "sokoban-packing-48",
+        "title": "Station 48",
+        "board": "SK1:~~5#~/~##.--##/##5-#/#--#-.-#/#-.-$3#/#--$@$-#/#--#3-#/8#",
+        "solution": "uuurulddddlullddrurrdrruldluuuddllluururrurd"
+      },
+      {
+        "id": "sokoban-packing-46",
+        "title": "Station 46",
+        "board": "SK1:8#/#.-@$--#/#3-$--#/#4-3#/#.-.-#~~/#-$3#~~/#--#4~/4#4~",
+        "solution": "dddllddruluurrdluuurrdrrulllldddrruluurrdluldd"
+      },
+      {
+        "id": "sokoban-packing-45",
+        "title": "Station 45",
+        "board": "SK1:3#~3#~/#.3#@##/#3-#$-#/#--$3-#/#.--#--#/##4-##/~6#~",
+        "solution": "drdlddlluluurdlddrrruullullddruruldluddrdrudrruulluldrdl"
+      },
+      {
+        "id": "sokoban-packing-55",
+        "title": "Station 55",
+        "board": "SK1:3~5#/4#.-.#/#.5-#/4#3-#/~#-$@$$#/~#5-#/~7#",
+        "solution": "dllurdruuudddruurullllrrdddrruuu"
+      },
+      {
+        "id": "sokoban-packing-54",
+        "title": "Station 54",
+        "board": "SK1:~~4#~~/~~#--#~~/~~#$@#~~/~~#-$3#/~~#--$-#/3#--.-#/#.-.3-#/8#",
+        "solution": "ulddddrdllruuuurdddrdlurruldlluurdldr"
       },
       {
         "id": "sokoban-packing-51",
         "title": "Station 51",
         "board": "SK1:~7#/~#4-.#/##5-#/#@$3-##/##-$3#~/#.--#3~/5#3~",
         "solution": "rrlddruuluurrdrdllruulldddrdluurulurrr"
+      },
+      {
+        "id": "sokoban-packing-50",
+        "title": "Station 50",
+        "board": "SK1:5#~~/#.--#~~/#..-#~~/#-$-##~/##3-##/~#-$$-#/~##@--#/~~5#",
+        "solution": "uluuurulddddrdrrululrddluluuruldddrruldluu"
       },
       {
         "id": "sokoban-packing-52",
@@ -1108,16 +1120,10 @@
         "solution": "dddllluluuuurrrrddlllrrruuldrdllruulllddduuurrrddllrruullldlddrduluurd"
       },
       {
-        "id": "sokoban-packing-54",
-        "title": "Station 54",
-        "board": "SK1:~~4#~~/~~#--#~~/~~#$@#~~/~~#-$3#/~~#--$-#/3#--.-#/#.-.3-#/8#",
-        "solution": "ulddddrdllruuuurdddrdlurruldlluurdldr"
-      },
-      {
-        "id": "sokoban-packing-55",
-        "title": "Station 55",
-        "board": "SK1:3~5#/4#.-.#/#.5-#/4#3-#/~#-$@$$#/~#5-#/~7#",
-        "solution": "dllurdruuudddruurullllrrdddrruuu"
+        "id": "sokoban-packing-59",
+        "title": "Station 59",
+        "board": "SK1:8#/#4-*@#/#--$#$##/#-.-#-##/#--.3-#/##5-#/~7#",
+        "solution": "ldduulldllurrrlddlddrruldludrrrrull"
       },
       {
         "id": "sokoban-packing-56",
@@ -1126,28 +1132,34 @@
         "solution": "rdrrullluluurdldldrdrruldluluurrdullddrrul"
       },
       {
-        "id": "sokoban-packing-57",
-        "title": "Station 57",
-        "board": "SK1:8#/#3-#--#/#-#$#--#/#.@*3-#/4#3-#/3~#.$-#/3~5#",
-        "solution": "rrdrrdluulllluurrdullddrrrdrrullllrrrruuldrdll"
-      },
-      {
         "id": "sokoban-packing-58",
         "title": "Station 58",
         "board": "SK1:~5#~~/~#3-##~/~#$#+-##/##-$$--#/#4-.-#/#--3#-#/#--#~#.#/4#~3#",
         "solution": "ulldduurrdduullddrdrudrurdduulllldlddrulurrr"
       },
       {
-        "id": "sokoban-packing-59",
-        "title": "Station 59",
-        "board": "SK1:8#/#4-*@#/#--$#$##/#-.-#-##/#--.3-#/##5-#/~7#",
-        "solution": "ldduulldllurrrlddlddrruldludrrrrull"
+        "id": "sokoban-packing-57",
+        "title": "Station 57",
+        "board": "SK1:8#/#3-#--#/#-#$#--#/#.@*3-#/4#3-#/3~#.$-#/3~5#",
+        "solution": "rrdrrdluulllluurrdullddrrrdrrullllrrrruuldrdll"
       },
       {
         "id": "sokoban-packing-60",
         "title": "Station 60",
         "board": "SK1:~~5#~/3#--.##/#@$--$-#/#--##--#/#.3-$-#/#6-#/##-.3-#/~7#",
         "solution": "rrurrdrddlruulduulldrlldddrrrruuludddrdllurulll"
+      },
+      {
+        "id": "sokoban-packing-64",
+        "title": "Station 64",
+        "board": "SK1:8#/#--@.$-#/#-$$3-#/##5-#/~#4-##/~##3-##/~~##-..#/3~5#",
+        "solution": "drrruldllulldrrrdrruulddddldruuuulldldrurdldrurd"
+      },
+      {
+        "id": "sokoban-packing-63",
+        "title": "Station 63",
+        "board": "SK1:5#~~/#-..3#/#$-#--#/#-$3-#/#.@$--#/4#--#/3~4#",
+        "solution": "rurrddlullluruulddrdrrruuldldluulurddrrrddlurulldluu"
       },
       {
         "id": "sokoban-packing-61",
@@ -1160,18 +1172,6 @@
         "title": "Station 62",
         "board": "SK1:~~5#~/~~#3-##/3#$.--#/#@$4-#/#-3#.##/#-$3-#~/4#-.#~/3~4#~",
         "solution": "rrrlllddrrrllluurrrurrdlddlllluurrrlllddrrrruuluuldrdrddlllluurrllddrrrruurulullddrluurrdd"
-      },
-      {
-        "id": "sokoban-packing-63",
-        "title": "Station 63",
-        "board": "SK1:5#~~/#-..3#/#$-#--#/#-$3-#/#.@$--#/4#--#/3~4#",
-        "solution": "rurrddlullluruulddrdrrruuldldluulurddrrrddlurulldluu"
-      },
-      {
-        "id": "sokoban-packing-64",
-        "title": "Station 64",
-        "board": "SK1:8#/#--@.$-#/#-$$3-#/##5-#/~#4-##/~##3-##/~~##-..#/3~5#",
-        "solution": "drrruldllulldrrrdrruulddddldruuuulldldrurdldrurd"
       }
     ]
   },
@@ -1182,58 +1182,16 @@
     "difficulty": "Easy",
     "puzzles": [
       {
-        "id": "sokoban-freight-01",
-        "title": "Bay 01",
-        "board": "SK1:4~5#/5#-..#/#@$--.-$#/4#--$-#/3~3#--#/5~#--#/5~4#",
-        "solution": "rrrrurrddludddruuullldrurrddlurul"
-      },
-      {
-        "id": "sokoban-freight-02",
-        "title": "Bay 02",
-        "board": "SK1:~~4#~~/~~#--3#/3#--*@#/#-.--3#/#--$$-.#/#3-4#/5#3~",
-        "solution": "lldllddrurulruuldrddrluuldrdldlluurrddlurrulur"
-      },
-      {
-        "id": "sokoban-freight-03",
-        "title": "Bay 03",
-        "board": "SK1:~4#~~/~#--3#/##-$$-#/#.--$@#/#-.-#-#/##--#.#/~6#",
-        "solution": "llluurddrruldllddrulurrurddullluurdrdluld"
-      },
-      {
-        "id": "sokoban-freight-04",
-        "title": "Bay 04",
-        "board": "SK1:~~4#3~/~~#--4#/3#$--#.#/#5-$+#/#-#--#$-#/#3-##.-#/9#",
-        "solution": "ldulululddrlllddrrururldldlluurrurrdrdrullulldrrr"
-      },
-      {
         "id": "sokoban-freight-05",
         "title": "Bay 05",
         "board": "SK1:5~4#/4~##-.#/5#@$-#/#3-#$--#/#.--$--.#/9#",
         "solution": "rdruddllllulldrrrrruuldrdllll"
       },
       {
-        "id": "sokoban-freight-06",
-        "title": "Bay 06",
-        "board": "SK1:4#3~/#+-#3~/#$$4#/#-$3-#/#--.--#/#-.--##/6#~",
-        "solution": "ddrluurddrddlluuudrdrrrulldlluurdldr"
-      },
-      {
-        "id": "sokoban-freight-07",
-        "title": "Bay 07",
-        "board": "SK1:~8#/##6-#/#3-#-$.#/#-#--$$-#/#.3-@3#/#-.--##~~/6#3~",
-        "solution": "ulluurrrrddlllrrruulldrdluulldduurrddldldlluuurrddrdlul"
-      },
-      {
-        "id": "sokoban-freight-08",
-        "title": "Bay 08",
-        "board": "SK1:4#3~/#-.4#/#-$-$@#/#--$.##/#3-.-#/3#3-#/~~5#",
-        "solution": "lddlluluurddldrrdrruluulrddlruuldludrrddluruulldldrrlur"
-      },
-      {
-        "id": "sokoban-freight-09",
-        "title": "Bay 09",
-        "board": "SK1:8#/#-$--.-#/#.##$--#/#-.4-#/#4-$##/5#@#~/4~3#~",
-        "solution": "ulullluurrrdullldddrrrrullrrrulddlllluuurrrdrddlluldludrrrrull"
+        "id": "sokoban-freight-01",
+        "title": "Bay 01",
+        "board": "SK1:4~5#/5#-..#/#@$--.-$#/4#--$-#/3~3#--#/5~#--#/5~4#",
+        "solution": "rrrrurrddludddruuullldrurrddlurul"
       },
       {
         "id": "sokoban-freight-10",
@@ -1242,10 +1200,16 @@
         "solution": "rluurddldrrruuuruldddldlluurdldrr"
       },
       {
-        "id": "sokoban-freight-11",
-        "title": "Bay 11",
-        "board": "SK1:7#~/#5-#~/#3-*$##/#-##-$@#/#.5-#/#.6#/3#5~",
-        "solution": "ldlllluuurrrrddrdllllrrruuulldllddrrrruulllulddurrrrddlu"
+        "id": "sokoban-freight-06",
+        "title": "Bay 06",
+        "board": "SK1:4#3~/#+-#3~/#$$4#/#-$3-#/#--.--#/#-.--##/6#~",
+        "solution": "ddrluurddrddlluuudrdrrrulldlluurdldr"
+      },
+      {
+        "id": "sokoban-freight-03",
+        "title": "Bay 03",
+        "board": "SK1:~4#~~/~#--3#/##-$$-#/#.--$@#/#-.-#-#/##--#.#/~6#",
+        "solution": "llluurddrruldllddrulurrurddullluurdrdluld"
       },
       {
         "id": "sokoban-freight-12",
@@ -1260,10 +1224,16 @@
         "solution": "lluuurrrdrulurddddlludllurrdruludlluurrrrr"
       },
       {
-        "id": "sokoban-freight-14",
-        "title": "Bay 14",
-        "board": "SK1:~4#4~/~#--5#/##-.$-$-#/#--#-.--#/#--#-#$-#/#5-+-#/9#",
-        "solution": "lluurulluldddldrrruurrrullldrrrddluruulldlddrluuurrrdl"
+        "id": "sokoban-freight-16",
+        "title": "Bay 16",
+        "board": "SK1:5#3~/#-..4#/#4-$@#/##-#-#-#/##-$-$-#/#.4-##/7#~",
+        "solution": "lllrdddlluuulurdrrddldluuurrrrddlruullddrdlll"
+      },
+      {
+        "id": "sokoban-freight-02",
+        "title": "Bay 02",
+        "board": "SK1:~~4#~~/~~#--3#/3#--*@#/#-.--3#/#--$$-.#/#3-4#/5#3~",
+        "solution": "lldllddrurulruuldrddrluuldrdldlluurrddlurrulur"
       },
       {
         "id": "sokoban-freight-15",
@@ -1272,16 +1242,40 @@
         "solution": "lddrdllulduururrdrllddruluurrdluldrdlluurrrrdd"
       },
       {
-        "id": "sokoban-freight-16",
-        "title": "Bay 16",
-        "board": "SK1:5#3~/#-..4#/#4-$@#/##-#-#-#/##-$-$-#/#.4-##/7#~",
-        "solution": "lllrdddlluuulurdrrddldluuurrrrddlruullddrdlll"
+        "id": "sokoban-freight-04",
+        "title": "Bay 04",
+        "board": "SK1:~~4#3~/~~#--4#/3#$--#.#/#5-$+#/#-#--#$-#/#3-##.-#/9#",
+        "solution": "ldulululddrlllddrrururldldlluurrurrdrdrullulldrrr"
       },
       {
-        "id": "sokoban-freight-17",
-        "title": "Bay 17",
-        "board": "SK1:7#~/#5-##/#-#-#--#/#$$-.$-#/#+3#--#/3#~##-#/5~#.#/5~3#",
-        "solution": "urruulldduurrrrdrddlulluurrdullddrruullllddrruurrdrddd"
+        "id": "sokoban-freight-14",
+        "title": "Bay 14",
+        "board": "SK1:~4#4~/~#--5#/##-.$-$-#/#--#-.--#/#--#-#$-#/#5-+-#/9#",
+        "solution": "lluurulluldddldrrruurrrullldrrrddluruulldlddrluuurrrdl"
+      },
+      {
+        "id": "sokoban-freight-07",
+        "title": "Bay 07",
+        "board": "SK1:~8#/##6-#/#3-#-$.#/#-#--$$-#/#.3-@3#/#-.--##~~/6#3~",
+        "solution": "ulluurrrrddlllrrruulldrdluulldduurrddldldlluuurrddrdlul"
+      },
+      {
+        "id": "sokoban-freight-08",
+        "title": "Bay 08",
+        "board": "SK1:4#3~/#-.4#/#-$-$@#/#--$.##/#3-.-#/3#3-#/~~5#",
+        "solution": "lddlluluurddldrrdrruluulrddlruuldludrrddluruulldldrrlur"
+      },
+      {
+        "id": "sokoban-freight-11",
+        "title": "Bay 11",
+        "board": "SK1:7#~/#5-#~/#3-*$##/#-##-$@#/#.5-#/#.6#/3#5~",
+        "solution": "ldlllluuurrrrddrdllllrrruuulldllddrrrruulllulddurrrrddlu"
+      },
+      {
+        "id": "sokoban-freight-09",
+        "title": "Bay 09",
+        "board": "SK1:8#/#-$--.-#/#.##$--#/#-.4-#/#4-$##/5#@#~/4~3#~",
+        "solution": "ulullluurrrdullldddrrrrullrrrulddlllluuurrrdrddlluldludrrrrull"
       },
       {
         "id": "sokoban-freight-18",
@@ -1290,10 +1284,10 @@
         "solution": "llrdlluulldruuurdlddrdrruldldluuuurul"
       },
       {
-        "id": "sokoban-freight-19",
-        "title": "Bay 19",
-        "board": "SK1:~6#~/~#.3-#~/##-##$##/#.-##--#/#6-#/#--$$.-#/4#@3#/3~3#~~",
-        "solution": "urullluuurrrddrdllruuulllddddrluuuurrrdddlldluuudddrrlllu"
+        "id": "sokoban-freight-22",
+        "title": "Bay 22",
+        "board": "SK1:5~3#/~5#.#/##.-##-#/#@$-#--#/##-$3-#/~#.-$--#/~7#",
+        "solution": "rdrrrdruuuddlllluurdlddrruldluudrrrrdlll"
       },
       {
         "id": "sokoban-freight-20",
@@ -1302,34 +1296,10 @@
         "solution": "llulldrrrllddlddruuuruulldrurdrddlruullddd"
       },
       {
-        "id": "sokoban-freight-21",
-        "title": "Bay 21",
-        "board": "SK1:6#~~/#--.-3#/#4-*-#/3#-$#-#/~~#$3-#/~~#@#-.#/~~6#",
-        "solution": "urrruulllrrrddllludrrruulldldrrluurrdduulluldulldrrrddluu"
-      },
-      {
-        "id": "sokoban-freight-22",
-        "title": "Bay 22",
-        "board": "SK1:5~3#/~5#.#/##.-##-#/#@$-#--#/##-$3-#/~#.-$--#/~7#",
-        "solution": "rdrrrdruuuddlllluurdlddrruldluudrrrrdlll"
-      },
-      {
-        "id": "sokoban-freight-23",
-        "title": "Bay 23",
-        "board": "SK1:6#~~/#4-#~~/#.##-3#/#@$.3-#/#-#$-.-#/#-$--3#/##--##~~/~4#3~",
-        "solution": "rrrddlurulruulllddddrdrururruldldllluuuurrrddldruuulllddddrdruruullrrddllluuddrru"
-      },
-      {
-        "id": "sokoban-freight-24",
-        "title": "Bay 24",
-        "board": "SK1:4#4~/#--4#~/#-$#--##/#@$4-#/4#.$-#/~~#.--.#/~~6#",
-        "solution": "rrrddrruululddurrddlluurdldruulllluurdldrrrurdrdl"
-      },
-      {
-        "id": "sokoban-freight-25",
-        "title": "Bay 25",
-        "board": "SK1:~~5#~/3#3-#~/#@$--.#~/##$#.-#~/#-$3-##/#--##.-#/#6-#/8#",
-        "solution": "rrurrdddddlllulurrruruulldlddlddrulurrlddrrruuudddllluurrurdllluururd"
+        "id": "sokoban-freight-27",
+        "title": "Bay 27",
+        "board": "SK1:~5#~~/##.--3#/#.3-$@#/#4-$-#/##--#$-#/~#.#3-#/~#3-3#/~5#~~",
+        "solution": "lldluruldrrrdllullddrurullddddrrururullluldd"
       },
       {
         "id": "sokoban-freight-26",
@@ -1338,76 +1308,40 @@
         "solution": "dulldrdrluurdldldrrrlluurdrdrdlllurdrrurdlllurr"
       },
       {
-        "id": "sokoban-freight-27",
-        "title": "Bay 27",
-        "board": "SK1:~5#~~/##.--3#/#.3-$@#/#4-$-#/##--#$-#/~#.#3-#/~#3-3#/~5#~~",
-        "solution": "lldluruldrrrdllullddrurullddddrrururullluldd"
+        "id": "sokoban-freight-24",
+        "title": "Bay 24",
+        "board": "SK1:4#4~/#--4#~/#-$#--##/#@$4-#/4#.$-#/~~#.--.#/~~6#",
+        "solution": "rrrddrruululddurrddlluurdldruulllluurdldrrrurdrdl"
       },
       {
-        "id": "sokoban-freight-28",
-        "title": "Bay 28",
-        "board": "SK1:4~3#~~/4~#@3#/5#$--#/#.#-$.$-#/#6-##/#-.--3#~/6#3~",
-        "solution": "ddurrdldlllldlurrrrruuldrdlllurddlllurdrruuldrdl"
+        "id": "sokoban-freight-17",
+        "title": "Bay 17",
+        "board": "SK1:7#~/#5-##/#-#-#--#/#$$-.$-#/#+3#--#/3#~##-#/5~#.#/5~3#",
+        "solution": "urruulldduurrrrdrddlulluurrdullddrruullllddrruurrdrddd"
       },
       {
-        "id": "sokoban-freight-29",
-        "title": "Bay 29",
-        "board": "SK1:~~5#~/~##.--##/~#..3-#/3#-##-#/#6-#/#-$$-$##/#-@#--#~/7#~",
-        "solution": "luurrrddrululllddrulurdruuurrrddllrddluluuddrruldlurrruulllrrrddlllu"
+        "id": "sokoban-freight-19",
+        "title": "Bay 19",
+        "board": "SK1:~6#~/~#.3-#~/##-##$##/#.-##--#/#6-#/#--$$.-#/4#@3#/3~3#~~",
+        "solution": "urullluuurrrddrdllruuulllddddrluuuurrrdddlldluuudddrrlllu"
       },
       {
-        "id": "sokoban-freight-30",
-        "title": "Bay 30",
-        "board": "SK1:~6#~/##-*--##/#@$4-#/##-##--#/#-.##--#/#.3-$-#/8#",
-        "solution": "rrrurdrddlurullrddrdlllluuuurlddddrrruuulluldrrruldlld"
+        "id": "sokoban-freight-21",
+        "title": "Bay 21",
+        "board": "SK1:6#~~/#--.-3#/#4-*-#/3#-$#-#/~~#$3-#/~~#@#-.#/~~6#",
+        "solution": "urrruulllrrrddllludrrruulldldrrluurrdduulluldulldrrrddluu"
       },
       {
-        "id": "sokoban-freight-31",
-        "title": "Bay 31",
-        "board": "SK1:5#4~/#3-5#/#-#$@#--#/#3-$-..#/##$#-.--#/~#4-3#/~6#~~",
-        "solution": "dllluurrdullddrrrrdrruuldlddllludrrruurrdlullulullddrrrrrllllddrrudlluurrr"
+        "id": "sokoban-freight-25",
+        "title": "Bay 25",
+        "board": "SK1:~~5#~/3#3-#~/#@$--.#~/##$#.-#~/#-$3-##/#--##.-#/#6-#/8#",
+        "solution": "rrurrdddddlllulurrruruulldlddlddrulurrlddrrruuudddllluurrurdllluururd"
       },
       {
-        "id": "sokoban-freight-32",
-        "title": "Bay 32",
-        "board": "SK1:~~7#/~##.4-#/##4-#-#/#5-$-#/#-.#-#$-#/4#3-##/#@$4-.#/9#",
-        "solution": "rrruuuuurrrddlllluldrrddrrurullrddlluuuruldddddrr"
-      },
-      {
-        "id": "sokoban-freight-33",
-        "title": "Bay 33",
-        "board": "SK1:8#/#-.4-#/#--#.-.#/#--#-$-#/#--##$-#/#-#--$@#/#3-#--#/8#",
-        "solution": "lruuulldrdrddluuuululldddlddrrurldlluuuuurrrdrrulllrddrdrddluuuluurrdlddru"
-      },
-      {
-        "id": "sokoban-freight-34",
-        "title": "Bay 34",
-        "board": "SK1:6#/#@--.#/#$$-.#/#-$--#/#.-3#/#--#~~/4#~~",
-        "solution": "ddururrddlulurdlldrddluururrdluldlddruuruullddurr"
-      },
-      {
-        "id": "sokoban-freight-35",
-        "title": "Bay 35",
-        "board": "SK1:~3#4~/~#@5#/##$##.-#/#--#--.#/#--#3-#/#-$4-#/#3-$.-#/8#",
-        "solution": "ddlddrrlluurdlddrrururrddlulldllurrrrdruudluuddlldr"
-      },
-      {
-        "id": "sokoban-freight-36",
-        "title": "Bay 36",
-        "board": "SK1:~5#/~#3-#/##$-.#/#--$$#/#.--@#/#.3-#/6#",
-        "solution": "uluurddldllurdruruulldddrdluuuurddlddrrullrru"
-      },
-      {
-        "id": "sokoban-freight-37",
-        "title": "Bay 37",
-        "board": "SK1:9#/#--#4-#/#@$3-$-#/#-#$-#-.#/#.#--#--#/4#.4#/3~3#3~",
-        "solution": "rrrddlurullulddurrrurrdlulddduurrrddluruulldrurd"
-      },
-      {
-        "id": "sokoban-freight-38",
-        "title": "Bay 38",
-        "board": "SK1:~~7#/~~#4-.#/3#$#--##/#3-#--##/#.$-#3-#/#@$3-#-#/3#--.--#/~~7#",
-        "solution": "uurrddrruuuullddllddrrrllluurrdullddrruldrdrruuddllurdrrruullduuudddlluuuurrr"
+        "id": "sokoban-freight-23",
+        "title": "Bay 23",
+        "board": "SK1:6#~~/#4-#~~/#.##-3#/#@$.3-#/#-#$-.-#/#-$--3#/##--##~~/~4#3~",
+        "solution": "rrrddlurulruulllddddrdrururruldldllluuuurrrddldruuulllddddrdruruullrrddllluuddrru"
       },
       {
         "id": "sokoban-freight-39",
@@ -1416,28 +1350,22 @@
         "solution": "ddrrurddldrrllluddlluurrdrruuldldrullurdruu"
       },
       {
-        "id": "sokoban-freight-40",
-        "title": "Bay 40",
-        "board": "SK1:4~5#/5#.--#/#-..-#--#/#-$5-#/#-#-$@$-#/#3-5#/5#4~",
-        "solution": "ulullldrlddrruuruldrrdlulllddrruurrrrdlllulllddrrudlluurrrrdruurul"
+        "id": "sokoban-freight-36",
+        "title": "Bay 36",
+        "board": "SK1:~5#/~#3-#/##$-.#/#--$$#/#.--@#/#.3-#/6#",
+        "solution": "uluurddldllurdruruulldddrdluuuurddlddrrullrru"
       },
       {
-        "id": "sokoban-freight-41",
-        "title": "Bay 41",
-        "board": "SK1:~7#~/~#.4-#~/~#$#3-#~/##-##.3#/#-$3-$@#/#-.3-3#/3#--##~~/~~4#3~",
-        "solution": "lluuullldurrdrdddllurdrudllllurrdrruuululldddrrdrullluuurrdrrulll"
+        "id": "sokoban-freight-28",
+        "title": "Bay 28",
+        "board": "SK1:4~3#~~/4~#@3#/5#$--#/#.#-$.$-#/#6-##/#-.--3#~/6#3~",
+        "solution": "ddurrdldlllldlurrrrruuldrdlllurddlllurdrruuldrdl"
       },
       {
-        "id": "sokoban-freight-42",
-        "title": "Bay 42",
-        "board": "SK1:~8#/##.#.-$-#/#.3-#--#/#5-$-#/##3-$--#/~4#@3#/4~3#~~",
-        "solution": "urruuullrdrddlulrruuldrddlluldrrrulldlludrrulldluudrrull"
-      },
-      {
-        "id": "sokoban-freight-43",
-        "title": "Bay 43",
-        "board": "SK1:~5#3~/##--.4#/#--#$-$-#/#5-$@#/#.4-3#/#--4#~~/#.##5~/3#6~",
-        "solution": "ulrdllldlluuurrddrdlllulddurrrurruldludldlluurdrdl"
+        "id": "sokoban-freight-37",
+        "title": "Bay 37",
+        "board": "SK1:9#/#--#4-#/#@$3-$-#/#-#$-#-.#/#.#--#--#/4#.4#/3~3#3~",
+        "solution": "rrrddlurullulddurrrurrdlulddduurrrddluruulldrurd"
       },
       {
         "id": "sokoban-freight-44",
@@ -1446,40 +1374,82 @@
         "solution": "rdruuurulrrrdrdllddruullulllddrrudlluurrdrulurrr"
       },
       {
+        "id": "sokoban-freight-32",
+        "title": "Bay 32",
+        "board": "SK1:~~7#/~##.4-#/##4-#-#/#5-$-#/#-.#-#$-#/4#3-##/#@$4-.#/9#",
+        "solution": "rrruuuuurrrddlllluldrrddrrurullrddlluuuruldddddrr"
+      },
+      {
+        "id": "sokoban-freight-34",
+        "title": "Bay 34",
+        "board": "SK1:6#/#@--.#/#$$-.#/#-$--#/#.-3#/#--#~~/4#~~",
+        "solution": "ddururrddlulurdlldrddluururrdluldlddruuruullddurr"
+      },
+      {
+        "id": "sokoban-freight-43",
+        "title": "Bay 43",
+        "board": "SK1:~5#3~/##--.4#/#--#$-$-#/#5-$@#/#.4-3#/#--4#~~/#.##5~/3#6~",
+        "solution": "ulrdllldlluuurrddrdlllulddurrrurruldludldlluurdrdl"
+      },
+      {
+        "id": "sokoban-freight-35",
+        "title": "Bay 35",
+        "board": "SK1:~3#4~/~#@5#/##$##.-#/#--#--.#/#--#3-#/#-$4-#/#3-$.-#/8#",
+        "solution": "ddlddrrlluurdlddrrururrddlulldllurrrrdruudluuddlldr"
+      },
+      {
+        "id": "sokoban-freight-30",
+        "title": "Bay 30",
+        "board": "SK1:~6#~/##-*--##/#@$4-#/##-##--#/#-.##--#/#.3-$-#/8#",
+        "solution": "rrrurdrddlurullrddrdlllluuuurlddddrrruuulluldrrruldlld"
+      },
+      {
         "id": "sokoban-freight-45",
         "title": "Bay 45",
-        "board": "SK1:~~6#/~~#-.--#/3#-#-$#/#3-.--#/#@$-#--#/#4-$-#/#4-#.#/8#",
+        "board": "SK1:~~6#/~~#-.--#/3#-#-$#/#3-.--#/#@$-#--#/#4-$-#/##3-#.#/~7#",
         "solution": "urruurrrdddduulllddlulurrrluurrdrddluuruldddrdlldluulur"
       },
       {
-        "id": "sokoban-freight-46",
-        "title": "Bay 46",
-        "board": "SK1:4~3#~~/~~3#.#~~/~~#-.-3#/3#$--$@#/#-.-$#-##/#6-#~/8#~",
-        "solution": "llulldurrdlrrddlluldrrruululldurrdrddlluulurdrudlddludllurrdrudrruululldurrdrddlluudl"
+        "id": "sokoban-freight-42",
+        "title": "Bay 42",
+        "board": "SK1:~8#/##.#.-$-#/#.3-#--#/#5-$-#/##3-$--#/~4#@3#/4~3#~~",
+        "solution": "urruuullrdrddlulrruuldrddlluldrrrulldlludrrulldluudrrull"
       },
       {
-        "id": "sokoban-freight-47",
-        "title": "Bay 47",
-        "board": "SK1:5#3~/#3-4#/#.$-#--#/#.$#3-#/#.-@$--#/#--#3-#/8#",
-        "solution": "rdrulllluuurrdldldrrrdrrulllldlurrrrruuldrdllll"
+        "id": "sokoban-freight-41",
+        "title": "Bay 41",
+        "board": "SK1:~7#~/~#.4-#~/~#$#3-#~/##-##.3#/#-$3-$@#/#-.3-3#/3#--##~~/~~4#3~",
+        "solution": "lluuullldurrdrdddllurdrudllllurrdrruuululldddrrdrullluuurrdrrulll"
       },
       {
-        "id": "sokoban-freight-48",
-        "title": "Bay 48",
-        "board": "SK1:8#~/#@#3-.#~/#$$-$--##/#-4#--#/#-.5-#/#-##4-#/#.7#/3#6~",
-        "solution": "ddddurrrrruuullldrurrdddllllluurlddrrrrruuulldrurddrddllulllluurrrrllllddrrrdrrruuludrdllll"
+        "id": "sokoban-freight-40",
+        "title": "Bay 40",
+        "board": "SK1:4~5#/5#.--#/#-..-#--#/#-$5-#/#-#-$@$-#/#3-5#/5#4~",
+        "solution": "ulullldrlddrruuruldrrdlulllddrruurrrrdlllulllddrrudlluurrrrdruurul"
       },
       {
-        "id": "sokoban-freight-49",
-        "title": "Bay 49",
-        "board": "SK1:~~5#/~##3-#/##-*--#/#@$-$##/#--#-#~/#--.-#~/#.--##~/5#~~",
-        "solution": "rururrdldlruuldldduurrdluldldddrrulrruulldldruuururrdl"
+        "id": "sokoban-freight-29",
+        "title": "Bay 29",
+        "board": "SK1:~~5#~/~##.--##/~#..3-#/3#-##-#/#6-#/#-$$-$##/#-@#--#~/7#~",
+        "solution": "luurrrddrululllddrulurdruuurrrddllrddluluuddrruldlurrruulllrrrddlllu"
       },
       {
-        "id": "sokoban-freight-50",
-        "title": "Bay 50",
-        "board": "SK1:9#/#7-#/#-.--#--#/#3-#3-#/#.#3-#$#/#$$--#-.#/#@-#4-#/9#",
-        "solution": "urluurrdrddrruruulldllullddrruuuullddrrdrrurrdddllluluuuurrrrdddulldldluuluurrdl"
+        "id": "sokoban-freight-31",
+        "title": "Bay 31",
+        "board": "SK1:5#4~/#3-5#/#-#$@#--#/#3-$-..#/##$#-.--#/~#4-3#/~6#~~",
+        "solution": "dllluurrdullddrrrrdrruuldlddllludrrruurrdlullulullddrrrrrllllddrrudlluurrr"
+      },
+      {
+        "id": "sokoban-freight-33",
+        "title": "Bay 33",
+        "board": "SK1:8#/#-.4-#/#--#.-.#/#--#-$-#/#--##$-#/#-#--$@#/#3-#--#/8#",
+        "solution": "lruuulldrdrddluuuululldddlddrrurldlluuuuurrrdrrulllrddrdrddluuuluurrdlddru"
+      },
+      {
+        "id": "sokoban-freight-38",
+        "title": "Bay 38",
+        "board": "SK1:~~7#/~~#4-.#/3#$#--##/#3-#--##/#.$-#3-#/#@$3-#-#/3#--.--#/~~7#",
+        "solution": "uurrddrruuuullddllddrrrllluurrdullddrruldrdrruuddllurdrrruullduuudddlluuuurrr"
       },
       {
         "id": "sokoban-freight-51",
@@ -1488,10 +1458,10 @@
         "solution": "lllulrddlluurrdllrrrrdrddluurulllulldrrrrurd"
       },
       {
-        "id": "sokoban-freight-52",
-        "title": "Bay 52",
-        "board": "SK1:7#~~/#3-*@#~~/#-$-$-##~/#-3#--##/#--#.3-#/#-.5-#/9#",
-        "solution": "lldrurddrddlllluluuurldrrrurdlllurdlldddrrrrruldllluluurrrrddrdlll"
+        "id": "sokoban-freight-47",
+        "title": "Bay 47",
+        "board": "SK1:5#3~/#3-4#/#.$-#--#/#.$#3-#/#.-@$--#/#--#3-#/8#",
+        "solution": "rdrulllluuurrdldldrrrdrrulllldlurrrrruuldrdllll"
       },
       {
         "id": "sokoban-freight-53",
@@ -1500,16 +1470,22 @@
         "solution": "ldlluuuulurrddlddllurdruddrruldlluurdldruuuruuldddd"
       },
       {
+        "id": "sokoban-freight-49",
+        "title": "Bay 49",
+        "board": "SK1:~~5#/~##3-#/##-*--#/#@$-$##/#--#-#~/#--.-#~/#.--##~/5#~~",
+        "solution": "rururrdldlruuldldduurrdluldldddrrulrruulldldruuururrdl"
+      },
+      {
         "id": "sokoban-freight-54",
         "title": "Bay 54",
         "board": "SK1:3~4#~/~3#-@#~/##--$$#~/#.4-##/#--#-$-#/#-.#3-#/##.4-#/~7#",
         "solution": "ldurdlldldddrrurrulddllluuuurrrdllulddurrrddrdlllruurulll"
       },
       {
-        "id": "sokoban-freight-55",
-        "title": "Bay 55",
-        "board": "SK1:7#~~/#--.--##~/#4-*+##/4#-#$-#/3~#--$-#/3~#-#--#/3~#4-#/3~6#",
-        "solution": "llddddrrurulddlluuuuulldrurrdrdrdddllluuuuruldrrddlrrddludlluuudddrruruulululldllurdrrddddrruuu"
+        "id": "sokoban-freight-52",
+        "title": "Bay 52",
+        "board": "SK1:7#~~/#3-*@#~~/#-$-$-##~/#-3#--##/#--#.3-#/#-.5-#/9#",
+        "solution": "lldrurddrddlllluluuurldrrrurdlllurdlldddrrrrruldllluluurrrrddrdlll"
       },
       {
         "id": "sokoban-freight-56",
@@ -1518,22 +1494,34 @@
         "solution": "drdlllrruullldddurrrrrrulldlllluurrrdulllddrrrurddurrddlllluurrrdrdl"
       },
       {
+        "id": "sokoban-freight-50",
+        "title": "Bay 50",
+        "board": "SK1:9#/#7-#/#-.--#--#/#3-#3-#/#.#3-#$#/#$$--#-.#/#@-#4-#/9#",
+        "solution": "urluurrdrddrruruulldllullddrruuuullddrrdrrurrdddllluluuuurrrrdddulldldluuluurrdl"
+      },
+      {
+        "id": "sokoban-freight-46",
+        "title": "Bay 46",
+        "board": "SK1:4~3#~~/~~3#.#~~/~~#-.-3#/3#$--$@#/#-.-$#-##/#6-#~/8#~",
+        "solution": "llulldurrdlrrddlluldrrruululldurrdrddlluulurdrudlddludllurrdrudrruululldurrdrddlluudl"
+      },
+      {
+        "id": "sokoban-freight-48",
+        "title": "Bay 48",
+        "board": "SK1:8#~/#@#3-.#~/#$$-$--##/#-4#--#/#-.5-#/#-##4-#/#.7#/3#6~",
+        "solution": "ddddurrrrruuullldrurrdddllllluurlddrrrrruuulldrurddrddllulllluurrrrllllddrrrdrrruuludrdllll"
+      },
+      {
+        "id": "sokoban-freight-55",
+        "title": "Bay 55",
+        "board": "SK1:7#~~/#--.--##~/#4-*+##/4#-#$-#/3~#--$-#/3~#-#--#/3~#4-#/3~6#",
+        "solution": "llddddrrurulddlluuuuulldrurrdrdrdddllluuuuruldrrddlrrddludlluuudddrruruulululldllurdrrddddrruuu"
+      },
+      {
         "id": "sokoban-freight-57",
         "title": "Bay 57",
         "board": "SK1:~~4#~~/3#-.#~~/#@$--#~~/##-$-3#/~3#--.#/~#-$--.#/~#5-#/~7#",
         "solution": "rrurdddrddludllurrrdrulluuulldrurddrddllurr"
-      },
-      {
-        "id": "sokoban-freight-58",
-        "title": "Bay 58",
-        "board": "SK1:3~4#~~/4#--##~/#4-$-##/#3-@$--#/#.#.-$--#/#.##--3#/7#~~",
-        "solution": "rluurdrdllllulddurrdrdruluurrdrdlllrrulllluld"
-      },
-      {
-        "id": "sokoban-freight-59",
-        "title": "Bay 59",
-        "board": "SK1:8#/#4-*-#/#-$.##-#/##@$3-#/3#-#-##/#5-#~/#3-#.#~/7#~",
-        "solution": "ruulldrdrddrruuruulllddduuurrrddllrddlldllurrrluululurrrllddrrrdd"
       },
       {
         "id": "sokoban-freight-60",
@@ -1542,10 +1530,10 @@
         "solution": "uuuuruldddddrruldluuulurrurrddrddllldluuulur"
       },
       {
-        "id": "sokoban-freight-61",
-        "title": "Bay 61",
-        "board": "SK1:9#/#--##3-#/#3-#-#-#/#.$--.--#/##@#$--##/4#-$-#~/#.4-##~/7#~~",
-        "solution": "uluurdrdrddurrdldlllrrruuullulldrrrdrddluurulrrruulldurrddldllull"
+        "id": "sokoban-freight-58",
+        "title": "Bay 58",
+        "board": "SK1:3~4#~~/4#--##~/#4-$-##/#3-@$--#/#.#.-$--#/#.##--3#/7#~~",
+        "solution": "rluurdrdllllulddurrdrdruluurrdrdlllrrulllluld"
       },
       {
         "id": "sokoban-freight-62",
@@ -1554,16 +1542,28 @@
         "solution": "uruulldrurdrdulldrrdrddllluuururrdlddrdluuurdduuuulllldrr"
       },
       {
-        "id": "sokoban-freight-63",
-        "title": "Bay 63",
-        "board": "SK1:~5#3~/##3-4#/#-$#-#--#/#4-$@-#/#--#$3-#/3#.-..-#/~~#4-##/~~6#~",
-        "solution": "lluulldurrdddrddlluruuuulldlddrurruulldldrrluurrdddurdrruuldrddldluluurrduld"
+        "id": "sokoban-freight-59",
+        "title": "Bay 59",
+        "board": "SK1:8#/#4-*-#/#-$.##-#/##@$3-#/3#-#-##/#5-#~/#3-#.#~/7#~",
+        "solution": "ruulldrdrddrruuruulllddduuurrrddllrddlldllurrrluululurrrllddrrrdd"
+      },
+      {
+        "id": "sokoban-freight-61",
+        "title": "Bay 61",
+        "board": "SK1:9#/#--##3-#/#3-#-#-#/#.$--.--#/##@#$--##/4#-$-#~/#.4-##~/7#~~",
+        "solution": "uluurdrdrddurrdldlllrrruuullulldrrrdrddluurulrrruulldurrddldllull"
       },
       {
         "id": "sokoban-freight-64",
         "title": "Bay 64",
         "board": "SK1:4#~3#~/#--3#.#~/#-$-#--#~/#--@$--#~/##$4-##/~#6-#/~##-.--.#/~~7#",
         "solution": "lluurdldrurdrdrruuldddldrrulllludrruuldldrurduululldrrrrdruu"
+      },
+      {
+        "id": "sokoban-freight-63",
+        "title": "Bay 63",
+        "board": "SK1:~5#3~/##3-4#/#-$#-#--#/#4-$@-#/#--#$3-#/3#.-..-#/~~#4-##/~~6#~",
+        "solution": "lluulldurrdddrddlluruuuulldlddrurruulldldrrluurrdddurdrruuldrddldluluurrduld"
       }
     ]
   },
@@ -1580,10 +1580,10 @@
         "solution": "rrrrurdulluurddldllurdruruuldrdrdlllurdrullld"
       },
       {
-        "id": "sokoban-sorting-02",
-        "title": "Aisle 02",
-        "board": "SK1:8#/#6-#/#--#.#-#/#-#-$--#/#-.$--##/3#-#$-#/~~#--@.#/~~6#",
-        "solution": "uululdlluuurrrrrddldddlludrruuuruulllldlddrrrllluuurrrrrddlddullddrruullurdllluuurrrddldddrruulluruurrddldlu"
+        "id": "sokoban-sorting-06",
+        "title": "Aisle 06",
+        "board": "SK1:~5#~~/##--.#~~/#4-##~/#-.-#@#~/#-#-#$##/#-$-$--#/#.5-#/8#",
+        "solution": "ddrdllllruuullddrdruuuluurrdluldrddddrruldluuuulur"
       },
       {
         "id": "sokoban-sorting-03",
@@ -1592,22 +1592,16 @@
         "solution": "llrdddldlullddrulurrdrulurdruuddrdlllullddrulurrdrulur"
       },
       {
-        "id": "sokoban-sorting-04",
-        "title": "Aisle 04",
-        "board": "SK1:~7#/~#--.--#/~#-$##-#/3#--$@#/#-.-4#/#5-##/#-$3-.#/8#",
-        "solution": "lruullldddldldrrruldrrulluuuurrrddllrruullldddllddrudruuuulur"
-      },
-      {
         "id": "sokoban-sorting-05",
         "title": "Aisle 05",
         "board": "SK1:6#~~/#.-..#~~/3#--3#/#4-$-#/#-$4-#/3#-$3#/~~##@#~~/3~3#~~",
         "solution": "uuullldrurrddluruluurdlddllurdruurullrdddrudrrulldluudru"
       },
       {
-        "id": "sokoban-sorting-06",
-        "title": "Aisle 06",
-        "board": "SK1:~5#~~/##--.#~~/#4-##~/#-.-#@#~/#-#-#$##/#-$-$--#/#.5-#/8#",
-        "solution": "ddrdllllruuullddrdruuuluurrdluldrddddrruldluuuulur"
+        "id": "sokoban-sorting-04",
+        "title": "Aisle 04",
+        "board": "SK1:~7#/~#--.--#/~#-$##-#/3#--$@#/#-.-4#/#5-##/#-$3-.#/8#",
+        "solution": "lruullldddldldrrruldrrulluuuurrrddllrruullldddllddrudruuuulur"
       },
       {
         "id": "sokoban-sorting-07",
@@ -1616,16 +1610,22 @@
         "solution": "drdlllullddruuddddrruldluuluurrdrrrddlldlluulurrrlldddrruldlluurdldrr"
       },
       {
+        "id": "sokoban-sorting-09",
+        "title": "Aisle 09",
+        "board": "SK1:~5#~~/~#.--#~~/##-.$#~~/#.--@3#/##--$--#/~#3-$-#/~##3-##/~~5#~",
+        "solution": "ldddrrulluurduluurdlddddrruldluuuurulddddrrrulldlluuurrdllddrudrrulldlurul"
+      },
+      {
         "id": "sokoban-sorting-08",
         "title": "Aisle 08",
         "board": "SK1:8#/#.#.3-#/#--##$-#/#.4-##/#4-3#/#3-$$-#/3#-@--#/~~6#",
         "solution": "luuurrurullrddldlddrudrrulldluluurrdullddrdrrululrddluurullrddlluuudddrurul"
       },
       {
-        "id": "sokoban-sorting-09",
-        "title": "Aisle 09",
-        "board": "SK1:~5#~~/~#.--#~~/##-.$#~~/#.--@3#/##--$--#/~#3-$-#/~##3-##/~~5#~",
-        "solution": "ldddrrulluurduluurdlddddrruldluuuurulddddrrrulldlluuurrdllddrudrrulldlurul"
+        "id": "sokoban-sorting-02",
+        "title": "Aisle 02",
+        "board": "SK1:8#/#6-#/#--#.#-#/#-#-$--#/#-.$--##/3#-#$-#/~~#--@.#/~~6#",
+        "solution": "uululdlluuurrrrrddldddlludrruuuruulllldlddrrrllluuurrrrrddlddullddrruullurdllluuurrrddldddrruulluruurrddldlu"
       },
       {
         "id": "sokoban-sorting-10",
@@ -1634,34 +1634,10 @@
         "solution": "ddrrddluruldluuddldllurrrrurdduulluldrdldllurrr"
       },
       {
-        "id": "sokoban-sorting-11",
-        "title": "Aisle 11",
-        "board": "SK1:8#/#6-#/#4-$+#/5#$-#/~~##-*-#/~~#.3-#/~~6#",
-        "solution": "lllrrrdddllururuldddruluuulldrullldrrurrdddrdllurruluulldrurdd"
-      },
-      {
         "id": "sokoban-sorting-12",
         "title": "Aisle 12",
         "board": "SK1:~~6#/3#-.--#/#@$--*-#/3#--3#/~#.--3#/~#-#-$-#/~#5-#/~7#",
         "solution": "rrurdurrdlluldrddllddrruuuuldrdlrddrruldluuulur"
-      },
-      {
-        "id": "sokoban-sorting-13",
-        "title": "Aisle 13",
-        "board": "SK1:~~6#/~~#4-#/3#$3-#/#+$.--##/4#--#~/~#.--$#~/~##3-#~/~~5#~",
-        "solution": "rrruuldrdllrrdruluurrdluldrdldddruuuluurrdluldddrdll"
-      },
-      {
-        "id": "sokoban-sorting-14",
-        "title": "Aisle 14",
-        "board": "SK1:3~4#~~/4#--3#/#4-$$-#/#--.--$@#/#-.3-3#/#-##--#~~/#.##--#~~/7#~~",
-        "solution": "lldlluurdrdluuurdlddlluldduuurrrrdrruldlluurdrdlullddrdrulluurdurrdllrdll"
-      },
-      {
-        "id": "sokoban-sorting-15",
-        "title": "Aisle 15",
-        "board": "SK1:~~6#~/~##4-#~/##5-##/#-$$3-.#/#--$@#.##/#--3#.#~/##5-#~/~7#~",
-        "solution": "lurrrdddlllluluurrrrurdduuullldldrrrurdlllllddrulurrrrr"
       },
       {
         "id": "sokoban-sorting-16",
@@ -1670,10 +1646,34 @@
         "solution": "uulluldduuurrrdurrdllluldrdluldurrrddrddluuuurul"
       },
       {
+        "id": "sokoban-sorting-13",
+        "title": "Aisle 13",
+        "board": "SK1:~~6#/~~#4-#/3#$3-#/#+$.--##/4#--#~/~#.--$#~/~##3-#~/~~5#~",
+        "solution": "rrruuldrdllrrdruluurrdluldrdldddruuuluurrdluldddrdll"
+      },
+      {
         "id": "sokoban-sorting-17",
         "title": "Aisle 17",
-        "board": "SK1:6#3~/#.3-4#/3#--#--#/##-.-.--#/#@$5-#/5#$$-#/4~#3-#/4~5#",
+        "board": "SK1:6#3~/#.3-4#/3#--#--#/3#.-.--#/#@$5-#/5#$$-#/4~#3-#/4~5#",
         "solution": "rrrurrdrddluurullldluurullrdddrrurrddlurullldrrddluu"
+      },
+      {
+        "id": "sokoban-sorting-15",
+        "title": "Aisle 15",
+        "board": "SK1:~~6#~/~##4-#~/##5-##/#-$$3-.#/#--$@#.##/#--3#.#~/##5-#~/~7#~",
+        "solution": "lurrrdddlllluluurrrrurdduuullldldrrrurdlllllddrulurrrrr"
+      },
+      {
+        "id": "sokoban-sorting-11",
+        "title": "Aisle 11",
+        "board": "SK1:8#/#6-#/#4-$+#/5#$-#/~~##-*-#/~~#.3-#/~~6#",
+        "solution": "lllrrrdddllururuldddruluuulldrullldrrurrdddrdllurruluulldrurdd"
+      },
+      {
+        "id": "sokoban-sorting-14",
+        "title": "Aisle 14",
+        "board": "SK1:3~4#~~/4#--3#/#4-$$-#/#--.--$@#/#-.3-3#/#-##--#~~/#.##--#~~/7#~~",
+        "solution": "lldlluurdrdluuurdlddlluldduuurrrrdrruldlluurdrdlullddrdrulluurdurrdllrdll"
       },
       {
         "id": "sokoban-sorting-18",
@@ -1688,40 +1688,10 @@
         "solution": "ulldlddruluurrrdrdrddlluuurullluldrrrddddruuluullllddrrudlluurrrrddrruulllllrrrddru"
       },
       {
-        "id": "sokoban-sorting-20",
-        "title": "Aisle 20",
-        "board": "SK1:~~4#4~/~##--5#/##--@$--.#/#..--#3-#/4#-$-$##/3~3#--#~/5~4#~",
-        "solution": "rrdrrulllluldrdllurrrrdddruulullddrluurrdrddlulluurrrddlurullluldrdl"
-      },
-      {
-        "id": "sokoban-sorting-21",
-        "title": "Aisle 21",
-        "board": "SK1:6~4#/3#~3#--#/#.3#-$--#/#.##-$+--#/#5-$#-#/#-#-#4-#/#3-3#--#/5#~4#",
-        "solution": "rrddlllulururldddrrruullrruuldrdlulldurrdlrrddllullrdrrruuullldldllrrururrdrddllulllddlluuudddrruulrddlluu"
-      },
-      {
         "id": "sokoban-sorting-22",
         "title": "Aisle 22",
         "board": "SK1:4#5~/#--5#~/#-$.3-#~/#6-##/##$-#--.#/~#-$##-##/~#-@##.#~/~7#~",
         "solution": "uuulluurdldrrrrurddduulllddluuluurdldrrrrurdldr"
-      },
-      {
-        "id": "sokoban-sorting-23",
-        "title": "Aisle 23",
-        "board": "SK1:5#4~/#.--#4~/#-#-##3~/#-#--3#~/#5-.#~/#-$$5#/#5-$+#/9#",
-        "solution": "lllluulluuurrdduulldddrrrrllllddruruldluuuddddrrrrr"
-      },
-      {
-        "id": "sokoban-sorting-24",
-        "title": "Aisle 24",
-        "board": "SK1:3~5#/4#3-#/#.#4-#/#--3$##/#3-@-#~/#3-3#~/#.-.#3~/5#3~",
-        "solution": "ulldlurrururrdluldlddrrudlluurdrdluldduuururrdlulddrdlluldrdluld"
-      },
-      {
-        "id": "sokoban-sorting-25",
-        "title": "Aisle 25",
-        "board": "SK1:~5#/~#-..#/~#$--#/~#--.#/##$--#/#--$@#/#3-##/5#~",
-        "solution": "ldllurdruruullduruulddrrddluddllurdruruuulldduurrdddldllururlddruruuddllururudlddruluu"
       },
       {
         "id": "sokoban-sorting-26",
@@ -1730,16 +1700,10 @@
         "solution": "ddddrdluurrullllldlluuurrdllddruudrrrururrddlllll"
       },
       {
-        "id": "sokoban-sorting-27",
-        "title": "Aisle 27",
-        "board": "SK1:3~7#/4#4-.#/#.--$--.##/#--$#--##~/##--##-#~~/#-$--#-#~~/#-@#3-#~~/8#~~",
-        "solution": "urrdrruuuullldllurrrurrddlulurrrdlddddlluluulurrrrllldddluurul"
-      },
-      {
-        "id": "sokoban-sorting-28",
-        "title": "Aisle 28",
-        "board": "SK1:~7#~/##5-#~/#@$-$--##/3#--#--#/~~#$4-#/~~#--3.#/~~7#",
-        "solution": "rurrdulldrrrurdddldruuulldurrdddllludrruruullddldrrulluruulldrurdddldr"
+        "id": "sokoban-sorting-23",
+        "title": "Aisle 23",
+        "board": "SK1:5#4~/#.--#4~/#-#-##3~/#-#--3#~/#5-.#~/#-$$5#/#5-$+#/9#",
+        "solution": "lllluulluuurrdduulldddrrrrllllddruruldluuuddddrrrrr"
       },
       {
         "id": "sokoban-sorting-29",
@@ -1748,40 +1712,52 @@
         "solution": "uurullllrddlluuruldrrrrdddldluuuddrruuullllrrrrddrrdlllll"
       },
       {
+        "id": "sokoban-sorting-27",
+        "title": "Aisle 27",
+        "board": "SK1:3~7#/4#4-.#/#.--$--.##/#--$#--##~/##--##-#~~/#-$--#-#~~/#-@#3-#~~/8#~~",
+        "solution": "urrdrruuuullldllurrrurrddlulurrrdlddddlluluulurrrrllldddluurul"
+      },
+      {
+        "id": "sokoban-sorting-24",
+        "title": "Aisle 24",
+        "board": "SK1:3~5#/4#3-#/#.#4-#/#--3$##/#3-@-#~/#3-3#~/#.-.#3~/5#3~",
+        "solution": "ulldlurrururrdluldlddrrudlluurdrdluldduuururrdlulddrdlluldrdluld"
+      },
+      {
+        "id": "sokoban-sorting-20",
+        "title": "Aisle 20",
+        "board": "SK1:~~4#4~/~##--5#/##--@$--.#/#..--#3-#/4#-$-$##/3~3#--#~/5~4#~",
+        "solution": "rrdrrulllluldrdllurrrrdddruulullddrluurrdrddlulluurrrddlurullluldrdl"
+      },
+      {
+        "id": "sokoban-sorting-28",
+        "title": "Aisle 28",
+        "board": "SK1:~7#~/##5-#~/#@$-$--##/3#--#--#/~~#$4-#/~~#--3.#/~~7#",
+        "solution": "rurrdulldrrrurdddldruuulldurrdddllludrruruullddldrrulluruulldrurdddldr"
+      },
+      {
         "id": "sokoban-sorting-30",
         "title": "Aisle 30",
         "board": "SK1:3~6#~/4#-.-@#~/#.4-#$#~/##3-.--##/~#-##4-#/~#-$3-$-#/~3#4-##/3~6#~",
         "solution": "dullddlllddrrdruuudddrruruldlluuluurrrddlludddrudrrullrullllrrrddludllluurul"
       },
       {
+        "id": "sokoban-sorting-25",
+        "title": "Aisle 25",
+        "board": "SK1:~5#/~#-..#/~#$--#/~#--.#/##$--#/#--$@#/#3-##/5#~",
+        "solution": "ldllurdruruullduruulddrrddluddllurdruruuulldduurrdddldllururlddruruuddllururudlddruluu"
+      },
+      {
+        "id": "sokoban-sorting-21",
+        "title": "Aisle 21",
+        "board": "SK1:6~4#/3#~3#--#/#.3#-$--#/#.##-$+--#/#5-$#-#/#-#-#4-#/#3-3#--#/5#~4#",
+        "solution": "rrddlllulururldddrrruullrruuldrdlulldurrdlrrddllullrdrrruuullldldllrrururrdrddllulllddlluuudddrruulrddlluu"
+      },
+      {
         "id": "sokoban-sorting-31",
         "title": "Aisle 31",
         "board": "SK1:3~4#3~/3~#--4#/3~#$4-#/4#-.3-#/#@$4-3#/#-$-#3-#~/3#-..--#~/~~7#~",
         "solution": "rrddrruuuuuldrddddlluurlddrruruuulldrrddluddlluurllldrurruurrddddllludrruruuullddrluurrdddldllulurruurrdddrdlluruuulldrduurrdldld"
-      },
-      {
-        "id": "sokoban-sorting-32",
-        "title": "Aisle 32",
-        "board": "SK1:6#~~/#4-3#/#6-#/#-#$#--#/#-$-.-##/5#.#~/4~#$#~/4~#+#~/4~3#~",
-        "solution": "uuuurullulldlddrrrllluuurrrdrdddduuuullduulldddrrrluurrddlllluururddullddrr"
-      },
-      {
-        "id": "sokoban-sorting-33",
-        "title": "Aisle 33",
-        "board": "SK1:5#3~/#3-4#/#-$-$.-#/##--$+-#/~#--#.-#/~#--4#/~4#3~",
-        "solution": "lluulldrurdrdrrulllulldrdrrurdllluurdldrrlddluuruulldrrr"
-      },
-      {
-        "id": "sokoban-sorting-34",
-        "title": "Aisle 34",
-        "board": "SK1:4#5~/#--3#3~/#4-4#/#-#@$3-#/#3-#$$-#/#--#--#-#/#-##4-#/#.##..--#/9#",
-        "solution": "rrddlddrruruuulllulllddrrurullulddddduurrurrdddrdlurruululddd"
-      },
-      {
-        "id": "sokoban-sorting-35",
-        "title": "Aisle 35",
-        "board": "SK1:~9#/~#.-.4-#/~4#-#--#/5#3-##/#--3#-$@#/#-$--.$--#/#6-3#/8#~~",
-        "solution": "dluuurulllllrrddrdrdldlllllurdrrurdlllurrdrruuruuullddrdruurulll"
       },
       {
         "id": "sokoban-sorting-36",
@@ -1796,16 +1772,16 @@
         "solution": "luuuullldldrrrdruurullrddlllddrddluuuurrdrdlldluulurrr"
       },
       {
+        "id": "sokoban-sorting-33",
+        "title": "Aisle 33",
+        "board": "SK1:5#3~/#3-4#/#-$-$.-#/##--$+-#/~#--#.-#/~#--4#/~4#3~",
+        "solution": "lluulldrurdrdrrulllulldrdrrurdllluurdldrrlddluuruulldrrr"
+      },
+      {
         "id": "sokoban-sorting-38",
         "title": "Aisle 38",
         "board": "SK1:5~3#/~~4#.#/3#4-#/#--$@-.#/#--$#--#/#-$-##.#/#3-4#/5#3~",
         "solution": "ldllurrrurrddlulurdrudllldllddrruulurrrurddullldddluulurrrr"
-      },
-      {
-        "id": "sokoban-sorting-39",
-        "title": "Aisle 39",
-        "board": "SK1:6#3~/#.--+##~~/#--#$-#~~/#5-3#/##-#4-#/#.3-##-#/#--#$-$-#/##3-4#/~5#3~",
-        "solution": "llddddddrruuurullrddlluurrdrrrddllrruullldllddrruulluuluurrrdrdluulllddrudddrrdrrruullullruulldddurrrdrrddlllullrruuu"
       },
       {
         "id": "sokoban-sorting-40",
@@ -1820,22 +1796,34 @@
         "solution": "uulurdrulurddlddrddluuuulurrrrrdddldlldluuuddrrruuuulllldrr"
       },
       {
-        "id": "sokoban-sorting-42",
-        "title": "Aisle 42",
-        "board": "SK1:3~5#~/~3#3-#~/~#-$3-#~/##-##-3#/#-$@$--.#/#--#-#-##/#.-.3-#~/8#~",
-        "solution": "rrrddlllluluruurrurddulllddddrruulrddrruullruulllddduuurrrddllrruulllddlddrrruulldurrddlluurrrrddll"
+        "id": "sokoban-sorting-34",
+        "title": "Aisle 34",
+        "board": "SK1:4#5~/#--3#3~/#4-4#/#-#@$3-#/#3-#$$-#/#--#--#-#/#-##4-#/#.##..--#/9#",
+        "solution": "rrddlddrruruuulllulllddrrurullulddddduurrurrdddrdlurruululddd"
+      },
+      {
+        "id": "sokoban-sorting-35",
+        "title": "Aisle 35",
+        "board": "SK1:~9#/~#.-.4-#/~4#-#--#/5#3-##/#--3#-$@#/#-$--.$--#/#6-3#/8#~~",
+        "solution": "dluuurulllllrrddrdrdldlllllurdrrurdlllurrdrruuruuullddrdruurulll"
+      },
+      {
+        "id": "sokoban-sorting-32",
+        "title": "Aisle 32",
+        "board": "SK1:6#~~/#4-3#/#6-#/#-#$#--#/#-$-.-##/5#.#~/4~#$#~/4~#+#~/4~3#~",
+        "solution": "uuuurullulldlddrrrllluuurrrdrdddduuuullduulldddrrrluurrddlllluururddullddrr"
+      },
+      {
+        "id": "sokoban-sorting-39",
+        "title": "Aisle 39",
+        "board": "SK1:6#3~/#.--+##~~/#--#$-#~~/#5-3#/##-#4-#/#.3-##-#/#--#$-$-#/##3-4#/~5#3~",
+        "solution": "llddddddrruuurullrddlluurrdrrrddllrruullldllddrruulluuluurrrdrdluulllddrudddrrdrrruullullruulldddurrrdrrddlllullrruuu"
       },
       {
         "id": "sokoban-sorting-43",
         "title": "Aisle 43",
         "board": "SK1:~~7#/~~#.--.-#/~~#--#--#/~~3#3-#/3#-$-$-#/#-@$--.-#/#3-5#/5#4~",
         "solution": "rrruurrddluuurulllrrddddlllurrdruuudddllldllurrrr"
-      },
-      {
-        "id": "sokoban-sorting-44",
-        "title": "Aisle 44",
-        "board": "SK1:7#~~/#5-3#/#-#-.3-#/#-##3-.#/#-#3-3#/#-#--##~~/#-$$--##~/#3-.$@#~/8#~",
-        "solution": "luluuuuulllddddddrrudllurluuuuurrdrddddrdllruuuuuullldddddrrdruuuuruulldrurdldrrldllduruuullldddddrrdruuuudddllldrr"
       },
       {
         "id": "sokoban-sorting-45",
@@ -1850,40 +1838,22 @@
         "solution": "uuurulluulldrldddrrdruurulddlluuddrruuludrddlluluuurrrlddldluurdrulur"
       },
       {
+        "id": "sokoban-sorting-42",
+        "title": "Aisle 42",
+        "board": "SK1:3~5#~/~3#3-#~/~#-$3-#~/##-##-3#/#-$@$--.#/#--#-#-##/#.-.3-#~/8#~",
+        "solution": "rrrddlllluluruurrurddulllddddrruulrddrruullruulllddduuurrrddllrruulllddlddrrruulldurrddlluurrrrddll"
+      },
+      {
+        "id": "sokoban-sorting-44",
+        "title": "Aisle 44",
+        "board": "SK1:7#~~/#5-3#/#-#-.3-#/#-##3-.#/#-#3-3#/#-#--##~~/#-$$--##~/#3-.$@#~/8#~",
+        "solution": "luluuuuulllddddddrrudllurluuuuurrdrddddrdllruuuuuullldddddrrdruuuuruulldrurdldrrldllduruuullldddddrrdruuuudddllldrr"
+      },
+      {
         "id": "sokoban-sorting-47",
         "title": "Aisle 47",
         "board": "SK1:3~6#/4#4-#/#4-.--#/#3-#--##/4#.$$##/4#-#--#/#@$--##-#/#.6-#/9#",
         "solution": "drrrrrruuluuddrddllllllurdrruuurldddrrruululldddllurdrrrruululldduurrdrddlllllurruuruuurrdllddruluurrdlulddrdluulldllurrr"
-      },
-      {
-        "id": "sokoban-sorting-48",
-        "title": "Aisle 48",
-        "board": "SK1:5#4~/#3-#~3#/#-#-3#.#/#3-#3-#/##--#$$-#/3#4-$#/#..--##@#/##--5#/~4#4~",
-        "solution": "uuulldurrddlllruurdldldluululuurrddddrdllrurrurrdllldluululuurrddddrdl"
-      },
-      {
-        "id": "sokoban-sorting-49",
-        "title": "Aisle 49",
-        "board": "SK1:4#5~/#--5#~/#-$##--#~/#3-#$-##/#4-.--#/3#--#$-#/~~#.-#+##/~~6#~",
-        "solution": "urullllulldrurddurrruuldrdlllulluurdlddrrlluurdrdrrurddulllulldrrr"
-      },
-      {
-        "id": "sokoban-sorting-50",
-        "title": "Aisle 50",
-        "board": "SK1:~8#~/~#3-##@##/##-#-##$-#/#-$-$4-#/#6-3#/#-.--3#~~/#..3#4~/4#6~",
-        "solution": "drdlldllllluruurrddlruulldddrdluldrrruudrrulldlluuurrddlruulldddduurrrdluldrdl"
-      },
-      {
-        "id": "sokoban-sorting-51",
-        "title": "Aisle 51",
-        "board": "SK1:9#/#7-#/#4-$--#/#--3#.-#/##$3#.-#/~#@$-#--#/~#3-##.#/~8#",
-        "solution": "uuluurrdrrurdduullllldrrrrurdllllddddrruldluuulurrrrrurdddd"
-      },
-      {
-        "id": "sokoban-sorting-52",
-        "title": "Aisle 52",
-        "board": "SK1:4#3~3#/#--5#.#/#3-$@##-#/#5-#-.#/##--#4-#/~##-$-$-.#/~~3#--3#/4~4#~~",
-        "solution": "lldlluurdldrrurrddddruluuulldrlddrrurrlldlluuurrdllddrrdrullluurrdrdrruuddllulullddrrurrurudlddrullldrr"
       },
       {
         "id": "sokoban-sorting-53",
@@ -1892,10 +1862,34 @@
         "solution": "dlulurrrrrllldrrurddddduuuulldlddluuruulldrrrrurdddd"
       },
       {
-        "id": "sokoban-sorting-54",
-        "title": "Aisle 54",
-        "board": "SK1:9#/#--@#.--#/#-$$##.-#/##--#-.-#/~##-$3-#/~#3-#--#/~#3-4#/~5#3~",
-        "solution": "dduulldrdrdrddllururrurrddluudlllddruluuluurdddrddllururrurudrddluudlllddrulurrurrddluruuul"
+        "id": "sokoban-sorting-51",
+        "title": "Aisle 51",
+        "board": "SK1:9#/#7-#/#4-$--#/#--3#.-#/##$3#.-#/~#@$-#--#/~#3-##.#/~8#",
+        "solution": "uuluurrdrrurdduullllldrrrrurdllllddddrruldluuulurrrrrurdddd"
+      },
+      {
+        "id": "sokoban-sorting-49",
+        "title": "Aisle 49",
+        "board": "SK1:4#5~/#--5#~/#-$##--#~/#3-#$-##/#4-.--#/3#--#$-#/~~#.-#+##/~~6#~",
+        "solution": "urullllulldrurddurrruuldrdlllulluurdlddrrlluurdrdrrurddulllulldrrr"
+      },
+      {
+        "id": "sokoban-sorting-48",
+        "title": "Aisle 48",
+        "board": "SK1:5#4~/#3-#~3#/#-#-3#.#/#3-#3-#/##--#$$-#/3#4-$#/#..--##@#/##--5#/~4#4~",
+        "solution": "uuulldurrddlllruurdldldluululuurrddddrdllrurrurrdllldluululuurrddddrdl"
+      },
+      {
+        "id": "sokoban-sorting-50",
+        "title": "Aisle 50",
+        "board": "SK1:~8#~/~#3-##@##/##-#-##$-#/#-$-$4-#/#6-3#/#-.--3#~~/#..3#4~/4#6~",
+        "solution": "drdlldllllluruurrddlruulldddrdluldrrruudrrulldlluuurrddlruulldddduurrrdluldrdl"
+      },
+      {
+        "id": "sokoban-sorting-52",
+        "title": "Aisle 52",
+        "board": "SK1:4#3~3#/#--5#.#/#3-$@##-#/#5-#-.#/##--#4-#/~##-$-$-.#/~~3#--3#/4~4#~~",
+        "solution": "lldlluurdldrrurrddddruluuulldrlddrrurrlldlluuurrdllddrrdrullluurrdrdrruuddllulullddrrurrurudlddrullldrr"
       },
       {
         "id": "sokoban-sorting-55",
@@ -1904,10 +1898,10 @@
         "solution": "ddrrrrdruuuddllllluurdldrrruululddldruurrddrluullddrdrrurdlllurrdrruuddllurdru"
       },
       {
-        "id": "sokoban-sorting-56",
-        "title": "Aisle 56",
-        "board": "SK1:~4#5~/~#--6#/##-.5-#/#..-#--#-#/#6-$@#/3#-$-#$-#/~~3#3-##/4~5#~",
-        "solution": "lllddrrudlluuuulldddrluuurrddldluudrruulluldrdlurrrrrrdddldlluuurullluldrrrrrrddllrddlluuurull"
+        "id": "sokoban-sorting-58",
+        "title": "Aisle 58",
+        "board": "SK1:8#~~/#.4-@##~/#-#-#$$-#~/#-$5-##/##-#-##--#/#.7-#/3#--#--.#/~~8#",
+        "solution": "dulllddrrurulddrurdddldruuulllluullddrddrruuruulllrrrddlddlluurrrrurddrdllllll"
       },
       {
         "id": "sokoban-sorting-57",
@@ -1916,16 +1910,16 @@
         "solution": "rdruudlluurrrrurdlldldddrruldluuudlluurrrrrlldlddrrurrdlldlluuuurrrdulldldddrruldluuurull"
       },
       {
-        "id": "sokoban-sorting-58",
-        "title": "Aisle 58",
-        "board": "SK1:8#~~/#.4-@##~/#-#-#$$-#~/#-$5-##/##-#-##--#/#.7-#/3#--#--.#/~~8#",
-        "solution": "dulllddrrurulddrurdddldruuulllluullddrddrruuruulllrrrddlddlluurrrrurddrdllllll"
+        "id": "sokoban-sorting-54",
+        "title": "Aisle 54",
+        "board": "SK1:9#/#--@#.--#/#-$$##.-#/##--#-.-#/~##-$3-#/~#3-#--#/~#3-4#/~5#3~",
+        "solution": "dduulldrdrdrddllururrurrddluudlllddruluuluurdddrddllururrurudrddluudlllddrulurrurrddluruuul"
       },
       {
-        "id": "sokoban-sorting-59",
-        "title": "Aisle 59",
-        "board": "SK1:7#~~/#.3-@#~~/#--##$#~~/#.3#-3#/#--##3-#/#--$4-#/#-.-$4#/##3-#3~/~5#3~",
-        "solution": "dullldldddrrrrurrdlllldlluuuuurrrrdddrdluuuullldlddddrrululuuurrrrddddlldlluuddrrululuuddrdddrrulululuururrrddddldllluuddrrruldlluurd"
+        "id": "sokoban-sorting-56",
+        "title": "Aisle 56",
+        "board": "SK1:~4#5~/~#--6#/##-.5-#/#..-#--#-#/#6-$@#/3#-$-#$-#/~~3#3-##/4~5#~",
+        "solution": "lllddrrudlluuuulldddrluuurrddldluudrruulluldrdlurrrrrrdddldlluuurullluldrrrrrrddllrddlluuurull"
       },
       {
         "id": "sokoban-sorting-60",
@@ -1934,28 +1928,34 @@
         "solution": "llrddlulurlluurrddldrdrruuldldrrrurdullllluluurdrdulldrdrluurdrdulldrrldrrr"
       },
       {
-        "id": "sokoban-sorting-61",
-        "title": "Aisle 61",
-        "board": "SK1:~6#~~/~#-.--#~~/~#4-#~~/~#.#.-3#/~##5-#/3#3-$-#/#@$3-$-#/6#--#/5~4#",
-        "solution": "rruurrrrdllullddruuuudddrrrddluruulldldruurrdlrddluurullrddlluuurulluldrrruldddddruruldlu"
-      },
-      {
         "id": "sokoban-sorting-62",
         "title": "Aisle 62",
         "board": "SK1:6#3~/#4-##~~/#-$-$-##~/#-@-#--#~/#-$#--.#~/#6-##/#5-..#/9#",
         "solution": "lddrrruruululllddrduluurdduurrdldllddrluurddldrrrrruuululullddddldrrrrlllurrdrulur"
       },
       {
-        "id": "sokoban-sorting-63",
-        "title": "Aisle 63",
-        "board": "SK1:9#~/#7-#~/#-$--$--##/6#-$@#/3#.#3-##/#.-.4-#~/##6-#~/~8#~",
-        "solution": "luulllllldrurrrrdduulldrullldrrurrrddlduruuldduulldrurrddddllrruulduruulddrdddlluldrrrullrruuldlddlludrruldrrruldlluldrrruldlluldrrrul"
+        "id": "sokoban-sorting-61",
+        "title": "Aisle 61",
+        "board": "SK1:~6#~~/~#-.--#~~/~#4-#~~/~#.#.-3#/~##5-#/3#3-$-#/#@$3-$-#/6#--#/5~4#",
+        "solution": "rruurrrrdllullddruuuudddrrrddluruulldldruurrdlrddluurullrddlluuurulluldrrruldddddruruldlu"
+      },
+      {
+        "id": "sokoban-sorting-59",
+        "title": "Aisle 59",
+        "board": "SK1:7#~~/#.3-@#~~/#--##$#~~/#.3#-3#/#--##3-#/#--$4-#/#-.-$4#/##3-#3~/~5#3~",
+        "solution": "dullldldddrrrrurrdlllldlluuuuurrrrdddrdluuuullldlddddrrululuuurrrrddddlldlluuddrrululuuddrdddrrulululuururrrddddldllluuddrrruldlluurd"
       },
       {
         "id": "sokoban-sorting-64",
         "title": "Aisle 64",
         "board": "SK1:~~8#/3#3-#--#/#-.4-$-#/#.3-##-.#/6#-$-#/4~#-$@##/4~#3-#~/4~5#~",
         "solution": "uruulllluldrdllurrrrrrddlurulllllrrrrddddllurdruuurulllulldrrrrurd"
+      },
+      {
+        "id": "sokoban-sorting-63",
+        "title": "Aisle 63",
+        "board": "SK1:9#~/#7-#~/#-$--$--##/6#-$@#/3#.#3-##/#.-.4-#~/##6-#~/~8#~",
+        "solution": "luulllllldrurrrrdduulldrullldrrurrrddlduruuldduulldrurrddddllrruulduruulddrdddlluldrrrullrruuldlddlludrruldrrruldlluldrrruldlluldrrrul"
       }
     ]
   },
@@ -1966,16 +1966,10 @@
     "difficulty": "Medium",
     "puzzles": [
       {
-        "id": "sokoban-dispatch-01",
-        "title": "Lane 01",
-        "board": "SK1:5~4#/6#-.#/#@$3-$-#/#-#$$--.#/#3-#..-#/9#",
-        "solution": "rrrlllddrruruldrrdrrulruuldduldllurrdrruuldldlldlluurlddrrururrrdlulldldlluurrrrrdrullldrr"
-      },
-      {
-        "id": "sokoban-dispatch-02",
-        "title": "Lane 02",
-        "board": "SK1:4#5~/#--#5~/#--#5~/#-$#~4#/#.@3#-.#/#-$$3-.#/#--#4-#/9#",
-        "solution": "udlddrurrrrllllluurduluurddlddrrrrdrrudllurllllluurdldrrrdrrulllldlu"
+        "id": "sokoban-dispatch-09",
+        "title": "Lane 09",
+        "board": "SK1:9#/#--@##--#/#--*##$.#/#-$-#3-#/##$--.--#/#-.-5#/#3-#4~/5#4~",
+        "solution": "ddulldrdrrludrrurrdluruuldrddllurdrudllllddllurdrulurrlluluurddd"
       },
       {
         "id": "sokoban-dispatch-03",
@@ -1984,58 +1978,16 @@
         "solution": "dddlldldluuuulurddrrdrrrddlurullrdllldluuurrdrdlldlurruulludrrddllu"
       },
       {
+        "id": "sokoban-dispatch-02",
+        "title": "Lane 02",
+        "board": "SK1:4#5~/#--#5~/#--#5~/#-$#~4#/#.@3#-.#/#-$$3-.#/#--#4-#/9#",
+        "solution": "udlddrurrrrllllluurduluurddlddrrrrdrrudllurllllluurdldrrrdrrulllldlu"
+      },
+      {
         "id": "sokoban-dispatch-04",
         "title": "Lane 04",
         "board": "SK1:6#3~/#.3-#3~/#4-#3~/##--5#/~##$$-$-#/~#-@--.-#/~#--.-3#/~6#~~",
         "solution": "uuurullddrddrruldrrruldllluuluurdddrddllurdrrurulddllurruldluuluurddddldr"
-      },
-      {
-        "id": "sokoban-dispatch-05",
-        "title": "Lane 05",
-        "board": "SK1:3~6#/3~#4-#/3~#$##-#/4#@-$-#/#3-$#.-#/#5-..#/3#--#--#/~~7#",
-        "solution": "dldrrruruuulllddduuurrrddllrruulllddrrddlllrrruulldldrullldrurrurrdddruulullddrluurrdrddlullulldrrrluuuurrrddd"
-      },
-      {
-        "id": "sokoban-dispatch-06",
-        "title": "Lane 06",
-        "board": "SK1:5~4#/~5#--#/~#--.3-#/##$.4-#/#--#--$-#/#@$.-4#/3#--#3~/~~4#3~",
-        "solution": "rrdruuruulllddldruuurrrddlurrrdlullllddrdruudlluurrrurrddllulllddrruruldrrruldllululddldruurrdrrull"
-      },
-      {
-        "id": "sokoban-dispatch-07",
-        "title": "Lane 07",
-        "board": "SK1:~8#/~#3-.--#/~#3-#.$#/~#3-#$-#/##3-#--#/#-*#--$-#/#-@3#-.#/4#~4#",
-        "solution": "uuruuldduuurrrrddrddlruuluurdlddrddluuuurulllddddrluuuurrdddrddlulluuuurrdrdddllluuullurrddddrruu"
-      },
-      {
-        "id": "sokoban-dispatch-08",
-        "title": "Lane 08",
-        "board": "SK1:3~6#/~~##--#.#/~~#3-$@#/~~#$--#-#/3#-##--#/#-$3-.-#/#5-.-#/9#",
-        "solution": "ddddllllllurrrrdrruuuulluldldduurrdluldurrrrddddlllllurdrrrruuuulldllddldruuuurrrrddddllururuulldlldddrlurluuurrrrddlddruuuulldlldddrrlur"
-      },
-      {
-        "id": "sokoban-dispatch-09",
-        "title": "Lane 09",
-        "board": "SK1:9#/#--@##--#/#--*##$.#/#-$-#3-#/##$--.--#/#-.-5#/#3-#4~/5#4~",
-        "solution": "ddulldrdrrludrrurrdluruuldrddllurdrudllllddllurdrulurrlluluurddd"
-      },
-      {
-        "id": "sokoban-dispatch-10",
-        "title": "Lane 10",
-        "board": "SK1:~8#/~#5-.#/~#$#3-.#/##@#4-#/#-$##--.#/#4-$-##/3#4-#~/~~6#~",
-        "solution": "dldrrdrrruuuuullllddduuurrddrdrddludllurdrruuuuulllldddldruuuurrddrrdddllurdruuruuulllllddddrrrdruluruulurdddlulurr"
-      },
-      {
-        "id": "sokoban-dispatch-11",
-        "title": "Lane 11",
-        "board": "SK1:9#/#--#4-#/#-$#--$-#/#--@$-$-#/3#-#--##/~~#.3-#~/~~#3.-#~/~~6#~",
-        "solution": "ddrruuuurrdlulddddrdlluluururddulllluurdldrrrlddrdrruuldlluururddrdllrrdluuuurrdlulddd"
-      },
-      {
-        "id": "sokoban-dispatch-12",
-        "title": "Lane 12",
-        "board": "SK1:~~4#3~/~~#-.4#/~##3-.-#/~#-$-#.-#/##-$@--.#/#-$-$#--#/#4-4#/6#3~",
-        "solution": "lddllurdrrudllururlddruuuuddrluurrdrddlulluuldldurrddlulurdrulurrlddddlllurdrulurrrr"
       },
       {
         "id": "sokoban-dispatch-13",
@@ -2044,16 +1996,64 @@
         "solution": "rrlddldrrrrrlllluurrrlluurdldlddrrururddlllluurrrdrruuddllururudlddruuddldlllulur"
       },
       {
+        "id": "sokoban-dispatch-12",
+        "title": "Lane 12",
+        "board": "SK1:~~4#3~/~~#-.4#/~##3-.-#/~#-$-#.-#/##-$@--.#/#-$-$#--#/#4-4#/6#3~",
+        "solution": "lddllurdrrudllururlddruuuuddrluurrdrddlulluuldldurrddlulurdrulurrlddddlllurdrulurrrr"
+      },
+      {
+        "id": "sokoban-dispatch-11",
+        "title": "Lane 11",
+        "board": "SK1:9#/#--#4-#/#-$#--$-#/#--@$-$-#/3#-#--##/~~#.3-#~/~~#3.-#~/~~6#~",
+        "solution": "ddrruuuurrdlulddddrdlluluururddulllluurdldrrrlddrdrruuldlluururddrdllrrdluuuurrdlulddd"
+      },
+      {
+        "id": "sokoban-dispatch-01",
+        "title": "Lane 01",
+        "board": "SK1:5~4#/6#-.#/#@$3-$-#/#-#$$--.#/#3-#..-#/9#",
+        "solution": "rrrlllddrruruldrrdrrulruuldduldllurrdrruuldldlldlluurlddrrururrrdlulldldlluurrrrrdrullldrr"
+      },
+      {
+        "id": "sokoban-dispatch-07",
+        "title": "Lane 07",
+        "board": "SK1:~8#/~#3-.--#/~#3-#.$#/~#3-#$-#/##3-#--#/#-*#--$-#/#-@3#-.#/4#~4#",
+        "solution": "uuruuldduuurrrrddrddlruuluurdlddrddluuuurulllddddrluuuurrdddrddlulluuuurrdrdddllluuullurrddddrruu"
+      },
+      {
+        "id": "sokoban-dispatch-06",
+        "title": "Lane 06",
+        "board": "SK1:5~4#/~5#--#/~#--.3-#/##$.4-#/#--#--$-#/#@$.-4#/3#--#3~/~~4#3~",
+        "solution": "rrdruuruulllddldruuurrrddlurrrdlullllddrdruudlluurrrurrddllulllddrruruldrrruldllululddldruurrdrrull"
+      },
+      {
+        "id": "sokoban-dispatch-05",
+        "title": "Lane 05",
+        "board": "SK1:3~6#/3~#4-#/3~#$##-#/4#@-$-#/#3-$#.-#/#5-..#/3#--#--#/~~7#",
+        "solution": "dldrrruruuulllddduuurrrddllrruulllddrrddlllrrruulldldrullldrurrurrdddruulullddrluurrdrddlullulldrrrluuuurrrddd"
+      },
+      {
+        "id": "sokoban-dispatch-10",
+        "title": "Lane 10",
+        "board": "SK1:~8#/~#5-.#/~#$#3-.#/##@#4-#/#-$##--.#/#4-$-##/3#4-#~/~~6#~",
+        "solution": "dldrrdrrruuuuullllddduuurrddrdrddludllurdrruuuuulllldddldruuuurrddrrdddllurdruuruuulllllddddrrrdruluruulurdddlulurr"
+      },
+      {
+        "id": "sokoban-dispatch-08",
+        "title": "Lane 08",
+        "board": "SK1:3~6#/~~##--#.#/~~#3-$@#/~~#$--#-#/3#-##--#/#-$3-.-#/#5-.-#/9#",
+        "solution": "ddddllllllurrrrdrruuuulluldldduurrdluldurrrrddddlllllurdrrrruuuulldllddldruuuurrrrddddllururuulldlldddrlurluuurrrrddlddruuuulldlldddrrlur"
+      },
+      {
         "id": "sokoban-dispatch-14",
         "title": "Lane 14",
         "board": "SK1:5#4~/#.--5#/#--$#3-#/#-+$4-#/#--3#$-#/#-.#~#--#/4#~4#",
         "solution": "rrrurrdllllluurdlddluudrrrrurrdllllulddurrrrrddlurullll"
       },
       {
-        "id": "sokoban-dispatch-15",
-        "title": "Lane 15",
-        "board": "SK1:6#3~/#4-#3~/#3-*#3~/#-#-.4#/#-#--$@-#/#-#--$--#/#.3#3-#/3#~5#",
-        "solution": "lrddlulluurdldruuluurdldddrrlurlluurdlddrruldluurulluldddduuurrdddrrdrrulrullrddluluuddrruldlu"
+        "id": "sokoban-dispatch-21",
+        "title": "Lane 21",
+        "board": "SK1:~6#~/~#.-..#~/~#4-#~/4#--#~/#4-3#/#-4$-#/#.-#@--#/8#",
+        "solution": "uuuurulldrddddrruldluuuulurdddlllddrulurrldrruuuddddrrulllluld"
       },
       {
         "id": "sokoban-dispatch-16",
@@ -2062,22 +2062,16 @@
         "solution": "llllddlluurrrrurdrddlludrruuldldrurdduuullllddlluurlddrrulurrrdru"
       },
       {
-        "id": "sokoban-dispatch-17",
-        "title": "Lane 17",
-        "board": "SK1:4~5#/~~3#3-#/~##-$@#-#/~#--.$$-#/##--*-3#/#.--.-#~~/##3-##~~/~5#3~",
-        "solution": "duurrddllldlddruruuldrdllururrruullddldllururdrrruulldurrddllulldddrrudlllrrruldlluururdduururrddllulldldr"
-      },
-      {
-        "id": "sokoban-dispatch-18",
-        "title": "Lane 18",
-        "board": "SK1:~8#/~#--#3-#/##--@$--#/#.-.##$##/#-#-.#--#/#4-#$-#/3#5-#/~~7#",
-        "solution": "rurrdlllluldrddddrrrruuludrddllluuluurrurrdlllrrddrddlllullluurlddrrdrrrruuluulllddullddrrdruluuuuldrdlrdddrrruuudddlluluuurrurrdlllrrddddlluluuluurd"
-      },
-      {
         "id": "sokoban-dispatch-19",
         "title": "Lane 19",
         "board": "SK1:8#~/#--#--.#~/#-$#-#-##/#@$5-#/5#3-#/4#.-$##/#.5-#~/8#~",
         "solution": "rrrrdrudlddruluurrdlulddrdllllrruruulllluurdldrrruurrddrdluuullddrdruudddl"
+      },
+      {
+        "id": "sokoban-dispatch-15",
+        "title": "Lane 15",
+        "board": "SK1:6#3~/#4-#3~/#3-*#3~/#-#-.4#/#-#--$@-#/#-#--$--#/#.3#3-#/3#~5#",
+        "solution": "lrddlulluurdldruuluurdldddrrlurlluurdlddrruldluurulluldddduuurrdddrrdrrulrullrddluluuddrruldlu"
       },
       {
         "id": "sokoban-dispatch-20",
@@ -2086,10 +2080,10 @@
         "solution": "uruulduruuldllulddrdddlluururduurrrddlurulllulldrurdlddlddrrrrudlllluurrduluurdurrdrddluurullldlulur"
       },
       {
-        "id": "sokoban-dispatch-21",
-        "title": "Lane 21",
-        "board": "SK1:~6#~/~#.-..#~/~#4-#~/4#--#~/#4-3#/#-4$-#/#.-#@--#/8#",
-        "solution": "uuuurulldrddddrruldluuuulurdddlllddrulurrldrruuuddddrrulllluld"
+        "id": "sokoban-dispatch-17",
+        "title": "Lane 17",
+        "board": "SK1:4~5#/~~3#3-#/~##-$@#-#/~#--.$$-#/##--*-3#/#.--.-#~~/##3-##~~/~5#3~",
+        "solution": "duurrddllldlddruruuldrdllururrruullddldllururdrrruulldurrddllulldddrrudlllrrruldlluururdduururrddllulldldr"
       },
       {
         "id": "sokoban-dispatch-22",
@@ -2104,40 +2098,16 @@
         "solution": "ruuurrruulldurrdddlllulurlulldrrddrrrulrruulldurrdddlllluurddrrulrruulldddrddllludrrruulldlurruulddlurululldrrrdrrruulldldr"
       },
       {
-        "id": "sokoban-dispatch-24",
-        "title": "Lane 24",
-        "board": "SK1:~3#5~/~#@##4~/##$-5#/#--$#3-#/#7-#/#-#$#--.#/#.--3#.#/5#~3#",
-        "solution": "ddldrrrrurdldrurdullllluurdldrrrurdldrulllllddrrudlluurrrrurrdllllluldd"
+        "id": "sokoban-dispatch-18",
+        "title": "Lane 18",
+        "board": "SK1:~8#/~#--#3-#/##--@$--#/#.-.##$##/#-#-.#--#/#4-#$-#/3#5-#/~~7#",
+        "solution": "rurrdlllluldrddddrrrruuludrddllluuluurrurrdlllrrddrddlllullluurlddrrdrrrruuluulllddullddrrdruluuuuldrdlrdddrrruuudddlluluuurrurrdlllrrddddlluluuluurd"
       },
       {
-        "id": "sokoban-dispatch-25",
-        "title": "Lane 25",
-        "board": "SK1:4~5#/5#3-#/#-$3-.-#/#-$##-3#/#--##.##~/#--##--#~/#-$##--#~/##@##.##~/~6#~~",
-        "solution": "uluuuurrrrurrdlulddddduuuullllddrulurrrrlllddlddruuluurrrrurrdlulddullllddrulurrrr"
-      },
-      {
-        "id": "sokoban-dispatch-26",
-        "title": "Lane 26",
-        "board": "SK1:9#/#3-#--.#/#7-#/##$--#-##/#--#-$-#~/#--#*-##~/#--#+-#~~/7#~~",
-        "solution": "uuulurrlllddlddruuuruulldrurdldrurddduuururrdlddlruullddullurrrlddrruulur"
-      },
-      {
-        "id": "sokoban-dispatch-27",
-        "title": "Lane 27",
-        "board": "SK1:~5#~~/##-.-3#/#.-@3-#/#-3$--#/3#-4#/~#--.##~/~#4-#~/~##3-#~/~~5#~",
-        "solution": "dddrddluuuuruulldldruurrdldduulrrrrdlulldddrddluuuuurrdluldddrddlulur"
-      },
-      {
-        "id": "sokoban-dispatch-28",
-        "title": "Lane 28",
-        "board": "SK1:~6#~~/##4-3#/#.3-$@-#/##--#3-#/##.#--$-#/#3-.#$-#/#3-##--#/9#",
-        "solution": "llllrrrdrrdlrddluuruulllldlddrruruurrdlrddluurullllulddduurrrrddlldldllurrluuurrrrddlurullluldd"
-      },
-      {
-        "id": "sokoban-dispatch-29",
-        "title": "Lane 29",
-        "board": "SK1:3#6~/#.7#/#3-#3-#/#--@$3-#/#--.$4#/#--.-#3~/#3-$#3~/##3-#3~/~5#3~",
-        "solution": "rrurrdlllldluruldludddrrrudlddruluuurrurrdllldlluurddlddrruulurrurrdllldlluurd"
+        "id": "sokoban-dispatch-32",
+        "title": "Lane 32",
+        "board": "SK1:~8#/~#.#3-.#/##$5-#/#-$3-.-#/#--##3-#/#-$-$-#-#/#-@-3#.#/5#~3#",
+        "solution": "luuurudrrurrddluulurrddlllldlddruulurrrrurdldrurddulldlldluulurrrr"
       },
       {
         "id": "sokoban-dispatch-30",
@@ -2146,16 +2116,40 @@
         "solution": "lluldlddrrrurullldurrddllulddrdluuuruuldddrdlurrrdrddluuuurullulddd"
       },
       {
+        "id": "sokoban-dispatch-27",
+        "title": "Lane 27",
+        "board": "SK1:~5#~~/##-.-3#/#.-@3-#/#-3$--#/3#-4#/~#--.##~/~#4-#~/~##3-#~/~~5#~",
+        "solution": "dddrddluuuuruulldldruurrdldduulrrrrdlulldddrddluuuuurrdluldddrddlulur"
+      },
+      {
+        "id": "sokoban-dispatch-24",
+        "title": "Lane 24",
+        "board": "SK1:~3#5~/~#@##4~/##$-5#/#--$#3-#/#7-#/#-#$#--.#/#.--3#.#/5#~3#",
+        "solution": "ddldrrrrurdldrurdullllluurdldrrrurdldrulllllddrrudlluurrrrurrdllllluldd"
+      },
+      {
         "id": "sokoban-dispatch-31",
         "title": "Lane 31",
         "board": "SK1:3~6#/3~#.--.#/~3#3-##/##@#--.#~/#-$##-3#/#7-#/#-$#--$-#/#--#4-#/9#",
         "solution": "dldrrrdruuuurulddddllllddrulurrrdruuulurdrulurddlddddruruldluuuruuldldr"
       },
       {
-        "id": "sokoban-dispatch-32",
-        "title": "Lane 32",
-        "board": "SK1:~8#/~#.#3-.#/##$5-#/#-$3-.-#/#--##3-#/#-$-$-#-#/#-@-3#.#/5#~3#",
-        "solution": "luuurudrrurrddluulurrddlllldlddruulurrrrurdldrurddulldlldluulurrrr"
+        "id": "sokoban-dispatch-26",
+        "title": "Lane 26",
+        "board": "SK1:9#/#3-#--.#/#7-#/##$--#-##/#--#-$-#~/#--#*-##~/#--#+-#~~/7#~~",
+        "solution": "uuulurrlllddlddruuuruulldrurdldrurddduuururrdlddlruullddullurrrlddrruulur"
+      },
+      {
+        "id": "sokoban-dispatch-29",
+        "title": "Lane 29",
+        "board": "SK1:3#6~/#.7#/#3-#3-#/#--@$3-#/#--.$4#/#--.-#3~/#3-$#3~/##3-#3~/~5#3~",
+        "solution": "rrurrdlllldluruldludddrrrudlddruluuurrurrdllldlluurddlddrruulurrurrdllldlluurd"
+      },
+      {
+        "id": "sokoban-dispatch-25",
+        "title": "Lane 25",
+        "board": "SK1:4~5#/5#3-#/#-$3-.-#/#-$##-3#/#--##.##~/#--##--#~/#-$##--#~/##@##.##~/~6#~~",
+        "solution": "uluuuurrrrurrdlulddddduuuullllddrulurrrrlllddlddruuluurrrrurrdlulddullllddrulurrrr"
       },
       {
         "id": "sokoban-dispatch-33",
@@ -2170,28 +2164,22 @@
         "solution": "lddrlddruluuuulldrurddddrdlllurrrrruuldrdlllurddllluurlddrrulrrrruuldrdlldlluurrdrruuldldrulld"
       },
       {
-        "id": "sokoban-dispatch-35",
-        "title": "Lane 35",
-        "board": "SK1:3#6~/#.5#~~/#--##@3#/#4-$--#/#-$#3-.#/#--6#/#-$#5~/#.-#5~/4#5~",
-        "solution": "dldrrulllllddrudlddruuluurrrdrrullllulddddurulurrrdrrulllldluu"
-      },
-      {
-        "id": "sokoban-dispatch-36",
-        "title": "Lane 36",
-        "board": "SK1:9#/#3-##--#/#3-##--#/#-.--$--#/#--$-#--#/3#-#3-#/~~#$.-.-#/~~#@5#/~~3#4~",
-        "solution": "urruruulllullddrurrdlurrrdddllluuulldrurrrrdddllluulurrrldlddrrururuulddduullllluurrdullddrruuldrdrrldlddrrurrdllururuulddd"
-      },
-      {
-        "id": "sokoban-dispatch-37",
-        "title": "Lane 37",
-        "board": "SK1:9#/#--##3-#/#--.4-#/#.--.-#-#/#-3#-$@#/#--#-$$-#/#4-#--#/9#",
-        "solution": "lrddluruuulldlllldddrrruruulururrdlllldlluurdldrrurrrrddlrddluluuddrruldlurruullllrrrrddlludrruulldddldlluluurruldldddrrruruuulrdddldlluluuruuld"
+        "id": "sokoban-dispatch-28",
+        "title": "Lane 28",
+        "board": "SK1:~6#~~/##4-3#/#.3-$@-#/##--#3-#/##.#--$-#/#3-.#$-#/#3-##--#/9#",
+        "solution": "llllrrrdrrdlrddluuruulllldlddrruruurrdlrddluurullllulddduurrrrddlldldllurrluuurrrrddlurullluldd"
       },
       {
         "id": "sokoban-dispatch-38",
         "title": "Lane 38",
         "board": "SK1:~~4#3~/~~#--4#/~~#3-$-#/~##-#$--#/##--#3-#/#--.--#-#/#-.--$#-#/#.#--@--#/9#",
         "solution": "rruuuuulllulddddrdlluldurrrruurullulddddrdldrruuuurullulddd"
+      },
+      {
+        "id": "sokoban-dispatch-35",
+        "title": "Lane 35",
+        "board": "SK1:3#6~/#.5#~~/#--##@3#/#4-$--#/#-$#3-.#/#--6#/#-$#5~/#.-#5~/4#5~",
+        "solution": "dldrrulllllddrudlddruuluurrrdrrullllulddddurulurrrdrrulllldluu"
       },
       {
         "id": "sokoban-dispatch-39",
@@ -2212,22 +2200,16 @@
         "solution": "dllluururrrrdddllllrddlluluurddurrddlluurrrrrulruulddrdllllluldrrrurdrruuldrdlluldllddrrrudllluurrdrdluuurdd"
       },
       {
-        "id": "sokoban-dispatch-42",
-        "title": "Lane 42",
-        "board": "SK1:8#/#6-#/#-.--.-#/3#--#.#/~##--$-#/##--#-##/#3-$$#~/#3-#@#~/7#~",
-        "solution": "ulluuuurrrddlruulldlddddllurdruuuururrddlluuulldrrdlddlddruuuudddrrudlluuuruurrdddlruuulldrullldrrurrdullddldddrruulrddlluuurul"
+        "id": "sokoban-dispatch-36",
+        "title": "Lane 36",
+        "board": "SK1:9#/#3-##--#/#3-##--#/#-.--$--#/#--$-#--#/3#-#3-#/~~#$.-.-#/~~#@5#/~~3#4~",
+        "solution": "urruruulllullddrurrdlurrrdddllluuulldrurrrrdddllluulurrrldlddrrururuulddduullllluurrdullddrruuldrdrrldlddrrurrdllururuulddd"
       },
       {
-        "id": "sokoban-dispatch-43",
-        "title": "Lane 43",
-        "board": "SK1:6#~~/#4-3#/#--..--#/3#-$--#/3#-4#/#-$-##~~/#-#$-##~/#--@-.#~/7#~",
-        "solution": "uuuuruldddddlluurlddrruuuururrdlululdddddullddrrruluuuurrdluullldrrdddllddrruuuu"
-      },
-      {
-        "id": "sokoban-dispatch-44",
-        "title": "Lane 44",
-        "board": "SK1:~7#~/##@$.--#~/#-$-$--##/#-$3#--#/#3-##--#/3#-#-.-#/~#3-.--#/~#-.3-##/~7#~",
-        "solution": "rdrrurddrdddlllluulluurrrrllllddrrddrrurruuldrddlllluulluurrrrurdlllllddrrddrrrruuldldlluulluurrrrrddrddlruuldldurrdldlluluululurrrrurddd"
+        "id": "sokoban-dispatch-37",
+        "title": "Lane 37",
+        "board": "SK1:9#/#--##3-#/#--.4-#/#.--.-#-#/#-3#-$@#/#--#-$$-#/#4-#--#/9#",
+        "solution": "lrddluruuulldlllldddrrruruulururrdlllldlluurdldrrurrrrddlrddluluuddrruldlurruullllrrrrddlludrruulldddldlluluurruldldddrrruruuulrdddldlluluuruuld"
       },
       {
         "id": "sokoban-dispatch-45",
@@ -2236,16 +2218,10 @@
         "solution": "urdrdllllrruuruuulldrullldrrurrdddlddruuuurullldrlllurdrrurdddlddruuuulur"
       },
       {
-        "id": "sokoban-dispatch-46",
-        "title": "Lane 46",
-        "board": "SK1:4#5~/#--#5~/#--6#/#--$--$@#/##$-.#-##/#6-.#/#.--#--##/8#~",
-        "solution": "lddlllluuluurdddrrulddrrruullddldllurrrrrllulluluurdddrddllurdrulurdrrruullldluluurddddrdl"
-      },
-      {
-        "id": "sokoban-dispatch-47",
-        "title": "Lane 47",
-        "board": "SK1:7#~~/#5-#~~/#--$--#~~/##$--.3#/~#@--##.#/~#$-#.--#/~#6-#/~5#--#/5~4#",
-        "solution": "ruruuldrddllurruullldrurdlddrddlururuuldddldrrrurrddluruldllluluuruulldrurddddldrrrrdruu"
+        "id": "sokoban-dispatch-43",
+        "title": "Lane 43",
+        "board": "SK1:6#~~/#4-3#/#--..--#/3#-$--#/3#-4#/#-$-##~~/#-#$-##~/#--@-.#~/7#~",
+        "solution": "uuuuruldddddlluurlddrruuuururrdlululdddddullddrrruluuuurrdluullldrrdddllddrruuuu"
       },
       {
         "id": "sokoban-dispatch-48",
@@ -2254,16 +2230,40 @@
         "solution": "ruuulurrrrrlddlddlrrddlludrruuluuullddlddruuuulurrrrddlddlrrddllulurruuullddldrr"
       },
       {
-        "id": "sokoban-dispatch-49",
-        "title": "Lane 49",
-        "board": "SK1:~3#5~/##@6#/#.$#4-#/#.-#4-#/#.4-#-#/#--#.$--#/4#-$$-#/3~##3-#/4~5#",
-        "solution": "dlddrrrurrrddllrrddlludrruuuulldlllluurdldrrrurrrddddlluludrdrruulludrruulldllldluudrrrruuldrdllldlurrrrddlurulllrrddrdrurull"
+        "id": "sokoban-dispatch-47",
+        "title": "Lane 47",
+        "board": "SK1:7#~~/#5-#~~/#--$--#~~/##$--.3#/~#@--##.#/~#$-#.--#/~#6-#/~5#--#/5~4#",
+        "solution": "ruruuldrddllurruullldrurdlddrddlururuuldddldrrrurrddluruldllluluuruulldrurddddldrrrrdruu"
+      },
+      {
+        "id": "sokoban-dispatch-46",
+        "title": "Lane 46",
+        "board": "SK1:4#5~/#--#5~/#--6#/#--$--$@#/##$-.#-##/#6-.#/#.--#--##/8#~",
+        "solution": "lddlllluuluurdddrrulddrrruullddldllurrrrrllulluluurdddrddllurdrulurdrrruullldluluurddddrdl"
       },
       {
         "id": "sokoban-dispatch-50",
         "title": "Lane 50",
         "board": "SK1:~8#/##3-#--#/#-$--#--#/#-$#--.-#/#7-#/3#$-#-.#/~~#-*#.-#/~~##@4#/3~3#3~",
         "solution": "uuullluurdldrrrrurddulllluuurrdduulldrurdllddrrrllluurrdrrrddlululullddrrrrllddluruuullddrluurrdddurrurduuuld"
+      },
+      {
+        "id": "sokoban-dispatch-49",
+        "title": "Lane 49",
+        "board": "SK1:~3#5~/##@6#/#.$#4-#/#.-#4-#/#.4-#-#/#--#.$--#/4#-$$-#/3~##3-#/4~5#",
+        "solution": "dlddrrrurrrddllrrddlludrruuuulldlllluurdldrrrurrrddddlluludrdrruulludrruulldllldluudrrrruuldrdllldlurrrrddlurulllrrddrdrurull"
+      },
+      {
+        "id": "sokoban-dispatch-42",
+        "title": "Lane 42",
+        "board": "SK1:8#/#6-#/#-.--.-#/3#--#.#/~##--$-#/##--#-##/#3-$$#~/#3-#@#~/7#~",
+        "solution": "ulluuuurrrddlruulldlddddllurdruuuururrddlluuulldrrdlddlddruuuudddrrudlluuuruurrdddlruuulldrullldrrurrdullddldddrruulrddlluuurul"
+      },
+      {
+        "id": "sokoban-dispatch-44",
+        "title": "Lane 44",
+        "board": "SK1:~7#~/##@$.--#~/#-$-$--##/#-$3#--#/#3-##--#/3#-#-.-#/~#3-.--#/~#-.3-##/~7#~",
+        "solution": "rdrrurddrdddlllluulluurrrrllllddrrddrrurruuldrddlllluulluurrrrurdlllllddrrddrrrruuldldlluulluurrrrrddrddlruuldldurrdldlluluululurrrrurddd"
       },
       {
         "id": "sokoban-dispatch-51",
@@ -2296,34 +2296,16 @@
         "solution": "rrrddrddlddruluruuluurdrrulllllrrdrdddlddruuuuluurrdluldrdddddrruulrddlluuuuurulddddddru"
       },
       {
-        "id": "sokoban-dispatch-56",
-        "title": "Lane 56",
-        "board": "SK1:~6#~~/##3-.3#/#-$#4-#/#@*3-#-#/##$$-#--#/~#-.--.-#/~##--#--#/~~7#",
-        "solution": "rrdrdrruruullullldldruurrdrrrdddllluudddlulurdrrruruulldldldruuruuldddllurdrudlddruluurrurrdddllldluluurrdullddrrrluuruullldurrrddlldurruullldldrdrruuddlluuurrddl"
-      },
-      {
         "id": "sokoban-dispatch-57",
         "title": "Lane 57",
         "board": "SK1:~8#/~#4-.-#/##$--##-#/#3-#3-#/#.$--$@##/##-$-#--#/~3#-..-#/3~6#",
         "solution": "ddlluululldrdrluuruuldrddllurdruururrrddldllllrrrrddlludrruuuruullldlddldruuururrrddldllrrddllulluuuurrrldldlddrurrurddrdluulllluurdldrrrurdd"
       },
       {
-        "id": "sokoban-dispatch-58",
-        "title": "Lane 58",
-        "board": "SK1:8#~/#3-##.##/#-#-##--#/#--$-#--#/#-$5-#/#3-#$-##/5#@-.#/4~##.##/5~3#~",
-        "solution": "urulluluullddrlddrurrllluuurrddrdrdruuuddlluluulldddrrrrllllurluurrddrdrdruruuldddduullulldrrrdruruuldddldr"
-      },
-      {
-        "id": "sokoban-dispatch-59",
-        "title": "Lane 59",
-        "board": "SK1:4~4#~/4~#--##/3~##-$-#/4#-$--#/#--#.$--#/#-@$4-#/#..-5#/##.-#4~/~4#4~",
-        "solution": "rruurlddrurruuldrddllrruuldldlurrrdlulldldlluurddurrurrdllldlluurdrruurdrruululdddrdlllluldrrruururdrdll"
-      },
-      {
-        "id": "sokoban-dispatch-60",
-        "title": "Lane 60",
-        "board": "SK1:3~4#~/3~#--##/~~##--.#/~##-$-##/##@-$-#~/#-$#*-#~/#-.3-#~/3#-.-#~/~~5#~",
-        "solution": "dldrrdrruuuludrdddlluluurlddrrdrullluururrdlddlluururduruulddldlddrrruuulurddlrddluuudddlluururddrdllruuuruulddd"
+        "id": "sokoban-dispatch-56",
+        "title": "Lane 56",
+        "board": "SK1:~6#~~/##3-.3#/#-$#4-#/#@*3-#-#/##$$-#--#/~#-.--.-#/~##--#--#/~~7#",
+        "solution": "rrdrdrruruullullldldruurrdrrrdddllluudddlulurdrrruruulldldldruuruuldddllurdrudlddruluurrurrdddllldluluurrdullddrrrluuruullldurrrddlldurruullldldrdrruuddlluuurrddl"
       },
       {
         "id": "sokoban-dispatch-61",
@@ -2332,16 +2314,34 @@
         "solution": "lldllluurdlddrluurddldrrrdrullluurddldrrrrlulluuruldlluururdddddldrruluuuuldddldrurdldr"
       },
       {
-        "id": "sokoban-dispatch-62",
-        "title": "Lane 62",
-        "board": "SK1:9#/#.6-#/##3-#$-#/~##-$3-#/~#-$5#/##-@4-#/#.--#3-#/##.##--##/~7#~",
-        "solution": "uuururrrddllluurrdrdllruulldldduurulldrddldrrrdrrulllluuuurrrddllulddlddurrrdrrulllluldrdl"
+        "id": "sokoban-dispatch-59",
+        "title": "Lane 59",
+        "board": "SK1:4~4#~/4~#--##/3~##-$-#/4#-$--#/#--#.$--#/#-@$4-#/#..-5#/##.-#4~/~4#4~",
+        "solution": "rruurlddrurruuldrddllrruuldldlurrrdlulldldlluurddurrurrdllldlluurdrruurdrruululdddrdlllluldrrruururdrdll"
+      },
+      {
+        "id": "sokoban-dispatch-58",
+        "title": "Lane 58",
+        "board": "SK1:8#~/#3-##.##/#-#-##--#/#--$-#--#/#-$5-#/#3-#$-##/5#@-.#/4~##.##/5~3#~",
+        "solution": "urulluluullddrlddrurrllluuurrddrdrdruuuddlluluulldddrrrrllllurluurrddrdrdruruuldddduullulldrrrdruruuldddldr"
+      },
+      {
+        "id": "sokoban-dispatch-60",
+        "title": "Lane 60",
+        "board": "SK1:3~4#~/3~#--##/~~##--.#/~##-$-##/##@-$-#~/#-$#*-#~/#-.3-#~/3#-.-#~/~~5#~",
+        "solution": "dldrrdrruuuludrdddlluluurlddrrdrullluururrdlddlluururduruulddldlddrrruuulurddlrddluuudddlluururddrdllruuuruulddd"
       },
       {
         "id": "sokoban-dispatch-63",
         "title": "Lane 63",
         "board": "SK1:4#5~/#..4#~~/#--#--3#/#.-#4-#/#--#$$--#/#4-4#/#-$-$-#~~/#.@3-#~~/7#~~",
         "solution": "uuuuudddddrrruldlurulldluuuudddrrruruulddddrdllluurruurrrdllulddlddrruldlurulldluu"
+      },
+      {
+        "id": "sokoban-dispatch-62",
+        "title": "Lane 62",
+        "board": "SK1:9#/#.6-#/##3-#$-#/~##-$3-#/~#-$5#/##-@4-#/#.--#3-#/##.##--##/~7#~",
+        "solution": "uuururrrddllluurrdrdllruulldldduurulldrddldrrrdrrulllluuuurrrddllulddlddurrrdrrulllluldrdl"
       },
       {
         "id": "sokoban-dispatch-64",
@@ -2358,22 +2358,10 @@
     "difficulty": "Hard",
     "puzzles": [
       {
-        "id": "sokoban-transfer-01",
-        "title": "Yard 01",
-        "board": "SK1:~7#~/~#5-#~/~#-$$--#~/##-$.#-#~/#@$-##.##/3#--.--#/~~#-.3-#/~~7#",
-        "solution": "rurduluurdrllddruluurrdrullldrrurrddddrdlulldlurrrdlulluluurrrurddduullllddrdrrdrruluuullllddrulurrrurdd"
-      },
-      {
         "id": "sokoban-transfer-02",
         "title": "Yard 02",
         "board": "SK1:8#/#--@.-.#/#-3$-##/3#.3#~/#-$.-##~/#5-#~/#5-#~/7#~",
         "solution": "dddrdluuuulldrurdddrddluuuulurrrdluldddrddluuddllurdrruuluulurdddrddluudllur"
-      },
-      {
-        "id": "sokoban-transfer-03",
-        "title": "Yard 03",
-        "board": "SK1:7#~~/#-.-.-3#/#--.--$@#/#--#.-#-#/#-#-$-$-#/#3-#$3#/#5-#~~/7#~~",
-        "solution": "llllulldddddrrrruuudddlluururduluurdrrddlluluullldddddrrrruurruullrrddlludddlluurlddrruuluuddrrruulllddrudrruulluldrddlldlluuuurrllddru"
       },
       {
         "id": "sokoban-transfer-04",
@@ -2382,22 +2370,22 @@
         "solution": "llulluudddrrrlulluurruulldrullldrrurrdulldrrurddulldrullddldrdrruldluuuruulldrrrr"
       },
       {
+        "id": "sokoban-transfer-01",
+        "title": "Yard 01",
+        "board": "SK1:~7#~/~#5-#~/~#-$$--#~/##-$.#-#~/#@$-##.##/3#--.--#/~~#-.3-#/~~7#",
+        "solution": "rurduluurdrllddruluurrdrullldrrurrddddrdlulldlurrrdlulluluurrrurddduullllddrdrrdrruluuullllddrulurrrurdd"
+      },
+      {
+        "id": "sokoban-transfer-03",
+        "title": "Yard 03",
+        "board": "SK1:7#~~/#-.-.-3#/#--.--$@#/#--#.-#-#/#-#-$-$-#/#3-#$3#/#5-#~~/7#~~",
+        "solution": "llllulldddddrrrruuudddlluururduluurdrrddlluluullldddddrrrruurruullrrddlludddlluurlddrruuluuddrrruulllddrudrruulluldrddlldlluuuurrllddru"
+      },
+      {
         "id": "sokoban-transfer-05",
         "title": "Yard 05",
         "board": "SK1:~6#3~/~#3-.#3~/~#--.-#3~/3#.-5#/#3-#.-$@#/#-$--$-$-#/3#--5#/~~4#4~",
         "solution": "lldlldluuuulurrddlddrrrurrdlllldluulldrururuulldrddldrrrrurrdlllldluu"
-      },
-      {
-        "id": "sokoban-transfer-06",
-        "title": "Yard 06",
-        "board": "SK1:5#4~/#.-.5#/#.--@$--#/#--##$-.#/4#--$-#/3~#--$##/3~#3-#~/3~5#~",
-        "solution": "rdrrullllullddrulurdrrrddlddruuurulllldlurrrrdrrdluldlddruuurullllrrrddddruulur"
-      },
-      {
-        "id": "sokoban-transfer-07",
-        "title": "Yard 07",
-        "board": "SK1:7#3~/#--.$-4#/#6-*@#/##-##-$--#/#-.##-4#/#-.#-$#3~/#5-#3~/7#3~",
-        "solution": "llllluldrrruldllddlddrrrruuururrdllululldllurdrrrrllllddlddrrruruurullrddddlllluuruuurldddlddrrruruuulluldrrruldlld"
       },
       {
         "id": "sokoban-transfer-08",
@@ -2406,10 +2394,28 @@
         "solution": "rrrrurrdllllllulddurrrrrrrddlurullllddrululluldrrdrrrulldlurrrrrdllll"
       },
       {
+        "id": "sokoban-transfer-11",
+        "title": "Yard 11",
+        "board": "SK1:3~7#/~3#--##.#/~#.-.4-#/##--$##--#/#.#$$--3#/#@$4-#~~/#--#3-#~~/8#~~",
+        "solution": "rruulurrrrrdrullllldddrdrrulllldlurrurluurddldrdrrulrullrddluluuruldddruu"
+      },
+      {
+        "id": "sokoban-transfer-06",
+        "title": "Yard 06",
+        "board": "SK1:5#4~/#.-.5#/#.--@$--#/#--##$-.#/4#--$-#/3~#--$##/3~#3-#~/3~5#~",
+        "solution": "rdrrullllullddrulurdrrrddlddruuurulllldlurrrrdrrdluldlddruuurullllrrrddddruulur"
+      },
+      {
         "id": "sokoban-transfer-09",
         "title": "Yard 09",
         "board": "SK1:4#5~/#--6#/#-$##3-#/#3-$@--#/#--$*--##/3#-##--#/~~#-3.-#/~~7#",
         "solution": "lldllurrlluurdlddrrurrdrddllluurururdddrdllruuulldllluurdldrurrrurdddrdluuulldrullldrurrrdd"
+      },
+      {
+        "id": "sokoban-transfer-07",
+        "title": "Yard 07",
+        "board": "SK1:7#3~/#--.$-4#/#6-*@#/##-##-$--#/#-.##-4#/#-.#-$#3~/#5-#3~/7#3~",
+        "solution": "llllluldrrruldllddlddrrrruuururrdllululldllurdrrrrllllddlddrrruruurullrddddlllluuruuurldddlddrrruruuulluldrrruldlld"
       },
       {
         "id": "sokoban-transfer-10",
@@ -2418,52 +2424,10 @@
         "solution": "rdlllldlluurdldrurruuruulddllddrrrrrrudlllllluurrdullddrruuuuldrdddlluururdllddrrrrurrdluldlllluurrdullddrrrrurrdllllrruruurd"
       },
       {
-        "id": "sokoban-transfer-11",
-        "title": "Yard 11",
-        "board": "SK1:3~7#/~3#--##.#/~#.-.4-#/##--$##--#/#.#$$--3#/#@$4-#~~/#--#3-#~~/8#~~",
-        "solution": "rruulurrrrrdrullllldddrdrrulllldlurrurluurddldrdrrulrullrddluluuruldddruu"
-      },
-      {
-        "id": "sokoban-transfer-12",
-        "title": "Yard 12",
-        "board": "SK1:4#5~/#--6#/#-$$.3-#/#@$-$.--#/#--#-.-##/#--##--#~/6#.#~/5~3#~",
-        "solution": "rluurdrldurrrddlululldrrrdrrululldrlllddrulurrurrdulldrdrluurdrrulldrdduullllluurdldrrr"
-      },
-      {
-        "id": "sokoban-transfer-13",
-        "title": "Yard 13",
-        "board": "SK1:5#3~/#3-#3~/#-$$4#/#-#@$--#/#.5-#/#-3#.-#/#$##3-#/#--.-.-#/8#",
-        "solution": "dlluuurrdulldddrrrrdddlllludrrruruulllluuurrddrdrrulddddlllluuurrrllldddrrrururuulddduulluuulldddrrrruldllluuurrdduulldrurdllddrrrllluurrdullddrrurrdrddlldllluuddrrrurrdllurruulduulldrurrddlduruuld"
-      },
-      {
-        "id": "sokoban-transfer-14",
-        "title": "Yard 14",
-        "board": "SK1:3~6#/3~#.-@-#/6#*-#/#3-#-.##/#-#-#$.-#/#7-#/3#-$$-##/~~##3-#~/3~5#~",
-        "solution": "dddrdlllrrddllurdruuuuurullrdddddlllurrdruuuldrddllurlllluurrdullddrrrdrruuddllurdru"
-      },
-      {
-        "id": "sokoban-transfer-15",
-        "title": "Yard 15",
-        "board": "SK1:~4#4~/~#--4#~/##--#-.#~/#-.$3-##/#-$@#3-#/##$-##--#/~#-$##--#/~##--..-#/~~7#",
-        "solution": "uluurdldrrrurdddrddlllluuuulldrurrrdrdrddlllluuulurrrdrddrdluuuluurdddduuullldddluruuluurdldrddlururrdru"
-      },
-      {
-        "id": "sokoban-transfer-16",
-        "title": "Yard 16",
-        "board": "SK1:8#~/#6-#~/#-$-#--#~/##5-#~/~#-#-#-##/~#-#.--.#/##$#$#.-#/#+$4-##/8#~",
-        "solution": "ruuudddrruurruuuullllldrurdurrddrddllddlluuuurrrurddullllddddrruurruuuullllldrurdldrrrurdllllddddrruurrddlllluuuurrrrdduulld"
-      },
-      {
         "id": "sokoban-transfer-17",
         "title": "Yard 17",
         "board": "SK1:~8#/~#-.##--#/~#3-#$-#/~#6-#/3#-5#/#-3$--.#/#--+-.--#/9#",
         "solution": "urrrllluudddllurruuluurddddrdrrulldlulldrrruluuudrrrruuldrdlllulddd"
-      },
-      {
-        "id": "sokoban-transfer-18",
-        "title": "Yard 18",
-        "board": "SK1:~~4#3~/3#--4#/#@$.-#--#/##.$$3-#/#3-#$--#/#.-.--3#/7#~~",
-        "solution": "rrdrrlllddrrrurruuldllldurrddlluuuurdldddrruulrddlluurrrrdlulllddrrudllulldrruuruuldlddruddluurrrddlrurrullll"
       },
       {
         "id": "sokoban-transfer-19",
@@ -2472,16 +2436,16 @@
         "solution": "lllddldrdrrrlllurrlluuuulldrurdddldllurrdruuulurdddddrruldluuuudddrrurrdll"
       },
       {
-        "id": "sokoban-transfer-20",
-        "title": "Yard 20",
-        "board": "SK1:9#/#4-.--#/#-$$#.--#/##-$@#--#/~#-$#-.-#/~#5-##/~##4-.#/~~7#",
-        "solution": "ldldrdrruuruuullldduulldrurrrdrddddllluluuulurrrllddddrrdrruuldllluurduluurddlddrrrllluurdldrrdrruuddllurururulddlddru"
+        "id": "sokoban-transfer-14",
+        "title": "Yard 14",
+        "board": "SK1:3~6#/3~#.-@-#/6#*-#/#3-#-.##/#-#-#$.-#/#7-#/3#-$$-##/~~##3-#~/3~5#~",
+        "solution": "dddrdlllrrddllurdruuuuurullrdddddlllurrdruuuldrddllurlllluurrdullddrrrdrruuddllurdru"
       },
       {
-        "id": "sokoban-transfer-21",
-        "title": "Yard 21",
-        "board": "SK1:7#~~/#--.--3#/#@$3-$-#/#-$##3-#/#4-#..#/#6-##/#-$4-#~/5#.-#~/4~4#~",
-        "solution": "urrdrrdrruldddllllldrrrurdulullluurduurrdlullddrulurddlddrrrrruuulllrrdrddllllluurduluurddlddrrlluurdrdrullldrurrdrdlllurrdrruuddllurdrullulluurrrdrurd"
+        "id": "sokoban-transfer-12",
+        "title": "Yard 12",
+        "board": "SK1:4#5~/#--6#/#-$$.3-#/#@$-$.--#/#--#-.-##/#--##--#~/6#.#~/5~3#~",
+        "solution": "rluurdrldurrrddlululldrrrdrrululldrlllddrulurrurrdulldrdrluurdrrulldrdduullllluurdldrrr"
       },
       {
         "id": "sokoban-transfer-22",
@@ -2490,28 +2454,40 @@
         "solution": "rddllluulldrllddrrurrrruulduruuldrdddllldllluururrdldrdllrurrruruulddrdllldluuruulldrurddd"
       },
       {
-        "id": "sokoban-transfer-23",
-        "title": "Yard 23",
-        "board": "SK1:5~4#/~~4#--#/~##.##$-#/~#-$#3-#/##--$3-#/#--#-#-##/#--3.$#~/##4-@#~/~7#~",
-        "solution": "lullluurudldddrrrrulllluurrrurruuldrddllrruuldldllulddldruurrrurrdlllluldrrdddllurruulldldrrdrrruuddllluluurrrurrdllllulddldr"
+        "id": "sokoban-transfer-15",
+        "title": "Yard 15",
+        "board": "SK1:~4#4~/~#--4#~/##--#-.#~/#-.$3-##/#-$@#3-#/##$-##--#/~#-$##--#/~##--..-#/~~7#",
+        "solution": "uluurdldrrrurdddrddlllluuuulldrurrrdrdrddlllluuulurrrdrddrdluuuluurdddduuullldddluruuluurdldrddlururrdru"
       },
       {
-        "id": "sokoban-transfer-24",
-        "title": "Yard 24",
-        "board": "SK1:10#/#@-##4-#/#*$$--##-#/#--#3-.-#/#-$-#.##-#/#3-4#.#/#3-#~~3#/5#5~",
-        "solution": "ddrduluurdrrdrrrruullldldrrrlluurrrdddulllullllddrrddlludrruululurrrdrrrruulllddulllddrddluuulurdddluururrdrrrruullldldrr"
+        "id": "sokoban-transfer-18",
+        "title": "Yard 18",
+        "board": "SK1:~~4#3~/3#--4#/#@$.-#--#/##.$$3-#/#3-#$--#/#.-.--3#/7#~~",
+        "solution": "rrdrrlllddrrrurruuldllldurrddlluuuurdldddrruulrddlluurrrrdlulllddrrudllulldrruuruuldlddruddluurrrddlrurrullll"
       },
       {
-        "id": "sokoban-transfer-25",
-        "title": "Yard 25",
-        "board": "SK1:5#5~/#3-4#~~/#..$3-3#/#-##$$3-#/#.-#-#3-#/#+$--5#/#4-#4~/6#4~",
-        "solution": "uuurrrdrrulllulldddddrruruudddllluuuuurrdlulddurrrdrrulllrdrrdrrullullddddlllurdrruuuurrdlullulldddrddrruuudddlluuluuurrdlrrddddllludrrruuurrulllrdddll"
+        "id": "sokoban-transfer-20",
+        "title": "Yard 20",
+        "board": "SK1:9#/#4-.--#/#-$$#.--#/##-$@#--#/~#-$#-.-#/~#5-##/~##4-.#/~~7#",
+        "solution": "ldldrdrruuruuullldduulldrurrrdrddddllluluuulurrrllddddrrdrruuldllluurduluurddlddrrrllluurdldrrdrruuddllurururulddlddru"
       },
       {
-        "id": "sokoban-transfer-26",
-        "title": "Yard 26",
-        "board": "SK1:5~4#/~~4#-.#/~~#-.-.-#/3#$-#--#/#@$4-##/##-$$#--#/~3#--.-#/3~6#",
-        "solution": "rrruurrddddlluurlddrruuudlllldrurrrddllulurddrruuuruuldlllddrddrruuudddlluuluurrrdrullllddrrlddrruulllldrurrrddlluluuurrrdddulluddllurdruluurrllddru"
+        "id": "sokoban-transfer-16",
+        "title": "Yard 16",
+        "board": "SK1:8#~/#6-#~/#-$-#--#~/##5-#~/~#-#-#-##/~#-#.--.#/##$#$#.-#/#+$4-##/8#~",
+        "solution": "ruuudddrruurruuuullllldrurdurrddrddllddlluuuurrrurddullllddddrruurruuuullllldrurdldrrrurdllllddddrruurrddlllluuuurrrrdduulld"
+      },
+      {
+        "id": "sokoban-transfer-21",
+        "title": "Yard 21",
+        "board": "SK1:7#~~/#--.--3#/#@$3-$-#/#-$##3-#/#4-#..#/#6-##/#-$4-#~/5#.-#~/4~4#~",
+        "solution": "urrdrrdrruldddllllldrrrurdulullluurduurrdlullddrulurddlddrrrrruuulllrrdrddllllluurduluurddlddrrlluurdrdrullldrurrdrdlllurrdrruuddllurdrullulluurrrdrurd"
+      },
+      {
+        "id": "sokoban-transfer-13",
+        "title": "Yard 13",
+        "board": "SK1:5#3~/#3-#3~/#-$$4#/#-#@$--#/#.5-#/#-3#.-#/#$##3-#/#--.-.-#/8#",
+        "solution": "dlluuurrdulldddrrrrdddlllludrrruruulllluuurrddrdrrulddddlllluuurrrllldddrrrururuulddduulluuulldddrrrruldllluuurrdduulldrurdllddrrrllluurrdullddrrurrdrddlldllluuddrrrurrdllurruulduulldrurrddlduruuld"
       },
       {
         "id": "sokoban-transfer-27",
@@ -2520,10 +2496,40 @@
         "solution": "rrrdrduluurdurrdlllllldlurrrrddrrudlluurdrdlluuurrrdluldlddddruluuurrdluldddrdllllrrruuurrdluldd"
       },
       {
+        "id": "sokoban-transfer-30",
+        "title": "Yard 30",
+        "board": "SK1:8#~/#3-##@#~/#-$$-$$#~/#--#-#.#~/#6-##/#-#-#3-#/#.-.--.-#/9#",
+        "solution": "dddlllluluurddldddrruululddurrrrrdulluululddldrrrlddrrurrdlllruruuullddrluurrddduuulllulddldrrrrdru"
+      },
+      {
+        "id": "sokoban-transfer-24",
+        "title": "Yard 24",
+        "board": "SK1:10#/#@-##4-#/#*$$--##-#/#--#3-.-#/#-$-#.##-#/#3-4#.#/#3-#~~3#/5#5~",
+        "solution": "ddrduluurdrrdrrrruullldldrrrlluurrrdddulllullllddrrddlludrruululurrrdrrrruulllddulllddrddluuulurdddluururrdrrrruullldldrr"
+      },
+      {
+        "id": "sokoban-transfer-23",
+        "title": "Yard 23",
+        "board": "SK1:5~4#/~~4#--#/~##.##$-#/~#-$#3-#/##--$3-#/#--#-#-##/#--3.$#~/##4-@#~/~7#~",
+        "solution": "lullluurudldddrrrrulllluurrrurruuldrddllrruuldldllulddldruurrrurrdlllluldrrdddllurruulldldrrdrrruuddllluluurrrurrdllllulddldr"
+      },
+      {
         "id": "sokoban-transfer-28",
         "title": "Yard 28",
         "board": "SK1:~9#/~#-@-#--.#/##3$--.-#/#3-##--.#/#-#-##-3#/#-$-#--.#~/#7-#~/9#~",
         "solution": "ldurdrrrddddllluuudddlluuururrlldldddrruuuluurrdrlullddrdddrruruurruullddduullulldrrrllddddrruruurudldddllluuuurrrurdldrulllldllddrdruuulurrrr"
+      },
+      {
+        "id": "sokoban-transfer-26",
+        "title": "Yard 26",
+        "board": "SK1:5~4#/~~4#-.#/~~#-.-.-#/3#$-#--#/#@$4-##/##-$$#--#/~3#--.-#/3~6#",
+        "solution": "rrruurrddddlluurlddrruuudlllldrurrrddllulurddrruuuruuldlllddrddrruuudddlluuluurrrdrullllddrrlddrruulllldrurrrddlluluuurrrdddulluddllurdruluurrllddru"
+      },
+      {
+        "id": "sokoban-transfer-25",
+        "title": "Yard 25",
+        "board": "SK1:5#5~/#3-4#~~/#..$3-3#/#-##$$3-#/#.-#-#3-#/#+$--5#/#4-#4~/6#4~",
+        "solution": "uuurrrdrrulllulldddddrruruudddllluuuuurrdlulddurrrdrrulllrdrrdrrullullddddlllurdrruuuurrdlullulldddrddrruuudddlluuluuurrdlrrddddllludrrruuurrulllrdddll"
       },
       {
         "id": "sokoban-transfer-29",
@@ -2532,16 +2538,22 @@
         "solution": "lllulluururdddllddruluuurrddldlurruuurrddlruulldlllddrrrudlddrurruulldurrddlldlurulrurrurulddddllllluuurrurdllldddrrrrruuuulrddddllllluuurrrdrrddllluldrrrruulldurrddlluldduulu"
       },
       {
-        "id": "sokoban-transfer-30",
-        "title": "Yard 30",
-        "board": "SK1:8#~/#3-##@#~/#-$$-$$#~/#--#-#.#~/#6-##/#-#-#3-#/#.-.--.-#/9#",
-        "solution": "dddlllluluurddldddrruululddurrrrrdulluululddldrrrlddrrurrdlllruruuullddrluurrddduuulllulddldrrrrdru"
+        "id": "sokoban-transfer-35",
+        "title": "Yard 35",
+        "board": "SK1:~~7#/~~#--*--#/~~#5-#/5#$-##/#+$-.3-#/#-$##.--#/#--##--##/8#~",
+        "solution": "rrrrurdrdluuuuldllurrdrddludrddluullllddrulurrrrdrrulllllrrrruulduulldrurdrruldddlruuldd"
       },
       {
-        "id": "sokoban-transfer-31",
-        "title": "Yard 31",
-        "board": "SK1:4~5#/4~#3-#/5#*--#/#-.@#-$-#/#--$$.--#/##--#3-#/~#.-5#/~4#4~",
-        "solution": "drrdrrullllrrrruuulldrrddludlllulldrrrrdrullllddrulurrrdrrullllulddurrrrruuulldduurrdddlllldlurrrrruuldrdl"
+        "id": "sokoban-transfer-38",
+        "title": "Yard 38",
+        "board": "SK1:10#/#4-##--#/#-##$##$-#/#4-##@.#/#-$#.-#$.#/#8-#/7#--#/6~#-.#/6~4#",
+        "solution": "duruuldrdddlllululllddrrrrrruruulddrddulllulullluurrrddlllddrrrrrrdruudllllllluurdldrrrrrrdru"
+      },
+      {
+        "id": "sokoban-transfer-37",
+        "title": "Yard 37",
+        "board": "SK1:4#6~/#--6#~/#--.3-.#~/#7-#~/#.4#-3#/##3-$$--#/#-$--#-$-#/#-.--##@##/9#~",
+        "solution": "uluuurullldrrdddrruldluuululldlluurdrdluldrrrrrrullldrrddllddlllururrrlldrdluurrrdrruldluuulur"
       },
       {
         "id": "sokoban-transfer-32",
@@ -2556,34 +2568,16 @@
         "solution": "ulurrrdrrullllrrdrrddluluulldlluuurrddldlddrurudlluurduruulldddurrrrddrruulllrddrululldllurdruudrrdrrull"
       },
       {
-        "id": "sokoban-transfer-34",
-        "title": "Yard 34",
-        "board": "SK1:7#~~/#.-.--##~/#3-$--#~/#.##@$$##/#-3#$.-#/#--#4-#/#5-3#/7#~~",
-        "solution": "uruldrrdulldrullllddddrrruruuddrruldldllluluuurrrdrduluurdrddlululllddddrrrruuruullrrddlululrdrdddllluluuuurrdrdrdrrdluullululldddddrrrruruullulluldrrrdrrululllrrrddludrrddluruulldrurdulul"
-      },
-      {
-        "id": "sokoban-transfer-35",
-        "title": "Yard 35",
-        "board": "SK1:~~7#/~~#--*--#/~~#5-#/5#$-##/#+$-.3-#/#-$##.--#/#--##--##/8#~",
-        "solution": "rrrrurdrdluuuuldllurrdrddludrddluullllddrulurrrrdrrulllllrrrruulduulldrurdrruldddlruuldd"
+        "id": "sokoban-transfer-31",
+        "title": "Yard 31",
+        "board": "SK1:4~5#/4~#3-#/5#*--#/#-.@#-$-#/#--$$.--#/##--#3-#/~#.-5#/~4#4~",
+        "solution": "drrdrrullllrrrruuulldrrddludlllulldrrrrdrullllddrulurrrdrrullllulddurrrrruuulldduurrdddlllldlurrrrruuldrdl"
       },
       {
         "id": "sokoban-transfer-36",
         "title": "Yard 36",
         "board": "SK1:4~4#~/3~##..#~/~~##-.-##/3#-$-$@#/#--.-$3#/#--$4-#/5#3-#/4~5#",
         "solution": "lulldldldrrrdrrulllluurdldruuurrdluldlddrruudddrruldluudlluururldlddrruuudrudllldlldrrrluurrdldrdrruldluuu"
-      },
-      {
-        "id": "sokoban-transfer-37",
-        "title": "Yard 37",
-        "board": "SK1:4#6~/#--6#~/#--.3-.#~/#7-#~/#.4#-3#/##3-$$--#/#-$--#-$-#/#-.--##@##/9#~",
-        "solution": "uluuurullldrrdddrruldluuululldlluurdrdluldrrrrrrullldrrddllddlllururrrlldrdluurrrdrruldluuulur"
-      },
-      {
-        "id": "sokoban-transfer-38",
-        "title": "Yard 38",
-        "board": "SK1:10#/#4-##--#/#-##$##$-#/#4-##@.#/#-$#.-#$.#/#8-#/7#--#/6~#-.#/6~4#",
-        "solution": "duruuldrdddlllululllddrrrrrruruulddrddulllulullluurrrddlllddrrrrrrdruudllllllluurdldrrrrrrdru"
       },
       {
         "id": "sokoban-transfer-39",
@@ -2598,22 +2592,10 @@
         "solution": "ddurrrrdddlddllululuruurrdduullddddrrlluuuurrddduuullddrluurrdduuldlddddrrrudllurlluuurrdddldrrlulluururddrrllulldddrrrudlluluurrddrdluurluuurrddrrddluruulullldddrrrluurrdddulurul"
       },
       {
-        "id": "sokoban-transfer-41",
-        "title": "Yard 41",
-        "board": "SK1:7#3~/#5-##~~/#--$-$-3#/3#.#--$@#/~~3#-4#/4#3-#~~/#..-$-.#~~/3#4-#~~/~~6#~~",
-        "solution": "llululldurrdddduuullrrdddrddlulllrrruuurululldrullldrrurrddddrdlluruuuulldrurddddldrll"
-      },
-      {
-        "id": "sokoban-transfer-42",
-        "title": "Yard 42",
-        "board": "SK1:~8#/~#6-#/~#--3$-#/##-#3-##/#--#--##~/#..-5#/#4-.*@#/9#",
-        "solution": "llllulldrrrrlluluuuurrrdllulddddldrrrluluuuurrrrrdldlrulllrrddlurululldddlddrruluuuurrdlulddd"
-      },
-      {
-        "id": "sokoban-transfer-43",
-        "title": "Yard 43",
-        "board": "SK1:7#~~/#5-3#/#4-.$+#/#--#.#$-#/##-*-$-##/~4#3-#/4~#3-#/4~5#",
-        "solution": "lllrrdduullddrddrruluurulddlluulrddrrddluruuullddrdruudlluurrlullllddrdrrrluurrddlddrruluuulullldrurrdrddllllulurddrrrrddlurullrruululdulldrr"
+        "id": "sokoban-transfer-34",
+        "title": "Yard 34",
+        "board": "SK1:7#~~/#.-.--##~/#3-$--#~/#.##@$$##/#-3#$.-#/#--#4-#/#5-3#/7#~~",
+        "solution": "uruldrrdulldrullllddddrrruruuddrruldldllluluuurrrdrduluurdrddlululllddddrrrruuruullrrddlululrdrdddllluluuuurrdrdrdrrdluullululldddddrrrruruullulluldrrrdrrululllrrrddludrrddluruulldrurdulul"
       },
       {
         "id": "sokoban-transfer-44",
@@ -2622,10 +2604,16 @@
         "solution": "llllluuulurrddlddrrrrrddlludrruulllldluulldruruuddldrddluulurdrudrrrddrruulllldlu"
       },
       {
-        "id": "sokoban-transfer-45",
-        "title": "Yard 45",
-        "board": "SK1:3~6#/~3#-.--#/~#@$4-#/3#$-#.-#/#3-$#.-#/#3-$-#.#/4#4-#/3~6#",
-        "solution": "rrrurrddluruldddrddlluluddrrruuuulllldurrrddrddlluluulurrlddddrrruuuuulddulldddlulldrruruurrdrdddllluuddrrruuuulllldurrrdrdddlluluuddllurdruluurrllddrulurddddrrruuuuuldrddddlluluuurrurddd"
+        "id": "sokoban-transfer-48",
+        "title": "Yard 48",
+        "board": "SK1:~3#5~/~#@#5~/##$6#/#.-#.3-#/#5-$-#/#--#$3-#/#.$#--3#/#.-4#~~/4#5~",
+        "solution": "ddlddddruluurrrurrrddlludrruullrrdllllluldddrulurrrrddlurulllulddurrrdrrrullllldlu"
+      },
+      {
+        "id": "sokoban-transfer-41",
+        "title": "Yard 41",
+        "board": "SK1:7#3~/#5-##~~/#--$-$-3#/3#.#--$@#/~~3#-4#/4#3-#~~/#..-$-.#~~/3#4-#~~/~~6#~~",
+        "solution": "llululldurrdddduuullrrdddrddlulllrrruuurululldrullldrrurrddddrdlluruuuulldrurddddldrll"
       },
       {
         "id": "sokoban-transfer-46",
@@ -2634,34 +2622,40 @@
         "solution": "dddldrurdldrullllddrulurruruuldrdrddluuululldrrurrrurddulllddrddluuulurrrurdllldddluulurr"
       },
       {
+        "id": "sokoban-transfer-42",
+        "title": "Yard 42",
+        "board": "SK1:~8#/~#6-#/~#--3$-#/##-#3-##/#--#--##~/#..-5#/#4-.*@#/9#",
+        "solution": "llllulldrrrrlluluuuurrrdllulddddldrrrluluuuurrrrrdldlrulllrrddlurululldddlddrruluuuurrdlulddd"
+      },
+      {
         "id": "sokoban-transfer-47",
         "title": "Yard 47",
         "board": "SK1:8#~~/#-.4-#~~/#--.3-#~~/#.#--#.#~~/3#-6#/#--$#4-#/#-$--$@$-#/#4-##--#/10#",
         "solution": "lldlludrrururrrdlulldlluuurulluldrrdddddlluurlddrruuuuruulldrrrurdlldlddddlulurdruuuuruldddddrrurrdllldluuuu"
       },
       {
-        "id": "sokoban-transfer-48",
-        "title": "Yard 48",
-        "board": "SK1:~3#5~/~#@#5~/##$6#/#.-#.3-#/#5-$-#/#--#$3-#/#.$#--3#/#.-4#~~/4#5~",
-        "solution": "ddlddddruluurrrurrrddlludrruullrrdllllluldddrulurrrrddlurulllulddurrrdrrrullllldlu"
+        "id": "sokoban-transfer-43",
+        "title": "Yard 43",
+        "board": "SK1:7#~~/#5-3#/#4-.$+#/#--#.#$-#/##-*-$-##/~4#3-#/4~#3-#/4~5#",
+        "solution": "lllrrdduullddrddrruluurulddlluulrddrrddluruuullddrdruudlluurrlullllddrdrrrluurrddlddrruluuulullldrurrdrddllllulurddrrrrddlurullrruululdulldrr"
       },
       {
-        "id": "sokoban-transfer-49",
-        "title": "Yard 49",
-        "board": "SK1:7#~/#--..-#~/#3-#-#~/#*--.$##/#--#$--#/#--#@$-#/5#--#/4~4#",
-        "solution": "urrddlurululluurrddllulldrddluuruurrrddlluldlddruuruulldrdrrrdrddluludrrululruullldddluruurrrddllulurdldlddruuruulldurrddlulurddrrrddlu"
-      },
-      {
-        "id": "sokoban-transfer-50",
-        "title": "Yard 50",
-        "board": "SK1:~8#/~#4-#@#/~#-#--$$#/~#--$-#.#/##-6#/#--$-4#/#.5-.#/#6-.#/9#",
-        "solution": "dlldllrruuldrdluullddddduuuuurrddlruullddddldrrrrrllllldrrrrrulluldluuurruullddddrdl"
+        "id": "sokoban-transfer-45",
+        "title": "Yard 45",
+        "board": "SK1:3~6#/~3#-.--#/~#@$4-#/3#$-#.-#/#3-$#.-#/#3-$-#.#/4#4-#/3~6#",
+        "solution": "rrrurrddluruldddrddlluluddrrruuuulllldurrrddrddlluluulurrlddddrrruuuuulddulldddlulldrruruurrdrdddllluuddrrruuuulllldurrrdrdddlluluuddllurdruluurrllddrulurddddrrruuuuuldrddddlluluuurrurddd"
       },
       {
         "id": "sokoban-transfer-51",
         "title": "Yard 51",
         "board": "SK1:~8#~/~#3-#--#~/~#--$-.$#~/~#-$4-#~/7#-##/#.3#--$@#/#3-.--.-#/#4-5#/6#4~",
         "solution": "luuluurddddrdlllllldlurrrrrruuuulllulldrrlldrrrrurdddrdlllurdruuuluurddlllurdrrdd"
+      },
+      {
+        "id": "sokoban-transfer-50",
+        "title": "Yard 50",
+        "board": "SK1:~8#/~#4-#@#/~#-#--$$#/~#--$-#.#/##-6#/#--$-4#/#.5-.#/#6-.#/9#",
+        "solution": "dlldllrruuldrdluullddddduuuuurrddlruullddddldrrrrrllllldrrrrrulluldluuurruullddddrdl"
       },
       {
         "id": "sokoban-transfer-52",
@@ -2676,10 +2670,22 @@
         "solution": "urrdlrddlluudddrdruuuudddrrddluruldluuudlluurrrrdrruuldldrddlddrrudlluuruuurrdddlruuulldrurdulllllddddrdrrruullldluuudlluurrrrrdrulur"
       },
       {
+        "id": "sokoban-transfer-49",
+        "title": "Yard 49",
+        "board": "SK1:7#~/#--..-#~/#3-#-#~/#*--.$##/#--#$--#/#--#@$-#/5#--#/4~4#",
+        "solution": "urrddlurululluurrddllulldrddluuruurrrddlluldlddruuruulldrdrrrdrddluludrrululruullldddluruurrrddllulurdldlddruuruulldurrddlulurddrrrddlu"
+      },
+      {
         "id": "sokoban-transfer-54",
         "title": "Yard 54",
         "board": "SK1:5~4#~/3#~~#-@##/#.4#$$-#/#.-##4-#/#3-#--$-#/#.4-#--#/#3-$.--##/#3-#--##~/8#~~",
         "solution": "ldurdrddllrruulldldururrdddldlllrrruuruulldlddlllddrururuururrddlluldururdrdlddlllrrruuullddldlruruurrdddlllrrruululddllulldddrruldluuuudddrudrrululrddlluurrdl"
+      },
+      {
+        "id": "sokoban-transfer-58",
+        "title": "Yard 58",
+        "board": "SK1:~3#~~4#/~#.4#--#/~#7-#/~#-.--##-#/3#$#-##-#/#4-$@#-#/#-$-$-#-.#/#4-##-.#/10#",
+        "solution": "ldldllluurruuruldludrddrdruuulurrrurddddduuuulllddddldllulurrrdruuulurrrurdddduuulllddddldluuu"
       },
       {
         "id": "sokoban-transfer-55",
@@ -2700,16 +2706,10 @@
         "solution": "rrlluurrurrddrddluruuullldllddrrrrdruuuudddluurullrdddlllluurruuddllllddrrrrrllluurrurrddrddlullludrrrruuullldlllrddlluuuuddrrrrurrddrdllllll"
       },
       {
-        "id": "sokoban-transfer-58",
-        "title": "Yard 58",
-        "board": "SK1:~3#~~4#/~#.4#--#/~#7-#/~#-.--##-#/3#$#-##-#/#4-$@#-#/#-$-$-#-.#/#4-##-.#/10#",
-        "solution": "ldldllluurruuruldludrddrdruuulurrrurddddduuuulllddddldllulurrrdruuulurrrurdddduuulllddddldluuu"
-      },
-      {
-        "id": "sokoban-transfer-59",
-        "title": "Yard 59",
-        "board": "SK1:5#4~/#.--5#/##--#3-#/#--*$3-#/#.-@#-$-#/5#*--#/4~#3-#/4~5#",
-        "solution": "urrurrdllllrrrdrddlludrruuulllldllurrrrurdlllluurdldrrrurrdlllldluurulddrrrrrdddlluuddrruulullluldrdlurrrrdrddlluurullrdrrdl"
+        "id": "sokoban-transfer-61",
+        "title": "Yard 61",
+        "board": "SK1:5#5~/#3-6#/#6-$+#/#.--#$-3#/#-$##--#~~/#--5#~~/#$-#--3#~/#4-.-.#~/9#~",
+        "solution": "llllldllddrddluuuurdduuruulddlddrduluurddlddrrrrrllllluurdldrrrlluuuuuuldrrrrrddlurulllulldrrrrrr"
       },
       {
         "id": "sokoban-transfer-60",
@@ -2718,16 +2718,16 @@
         "solution": "dddrluuurrrrddlululldrrrrulddrrruulddldrurduullluldrrrulldllluurdldrrruldlluurdldrrurrdulldrrrurdldrullldrr"
       },
       {
-        "id": "sokoban-transfer-61",
-        "title": "Yard 61",
-        "board": "SK1:5#5~/#3-6#/#6-$+#/#.--#$-3#/#-$##--#~~/#--5#~~/#$-#--3#~/#4-.-.#~/9#~",
-        "solution": "llllldllddrddluuuurdduuruulddlddrduluurddlddrrrrrllllluurdldrrrlluuuuuuldrrrrrddlurulllulldrrrrrr"
-      },
-      {
         "id": "sokoban-transfer-62",
         "title": "Yard 62",
         "board": "SK1:5~5#/6#-..#/#4-#.--#/#3-$#3-#/##$$-#--##/~#@$.3-#~/~5#--#~/5~4#~",
         "solution": "udrrrrdruuuulurddddllluluurddldrrrdruuuudddllluuullldrurdrddlludrruuldldrrrluuullldrurddrdrrdruuuruldddlllulldr"
+      },
+      {
+        "id": "sokoban-transfer-59",
+        "title": "Yard 59",
+        "board": "SK1:5#4~/#.--5#/##--#3-#/#--*$3-#/#.-@#-$-#/5#*--#/4~#3-#/4~5#",
+        "solution": "urrurrdllllrrrdrddlludrruuulllldllurrrrurdlllluurdldrrrurrdlllldluurulddrrrrrdddlluuddrruulullluldrdlurrrrdrddlluurullrdrrdl"
       },
       {
         "id": "sokoban-transfer-63",
@@ -2750,70 +2750,10 @@
     "difficulty": "Expert",
     "puzzles": [
       {
-        "id": "sokoban-dry-dock-01",
-        "title": "Berth 01",
-        "board": "SK1:~~7#/~~#--@--#/~~#-$$--#/~3#$-3#/~#.-$-#~~/##-#--#~~/#..3-#~~/#-.--##~~/6#3~",
-        "solution": "dddlruuulldrrddlddruluuruurrdlulldduurrdldlddrdlllrruuuruulddddrdluruuluurrdlddddldlluuurldddrrulruruuldlldduurruruulddrdllrdrdll"
-      },
-      {
-        "id": "sokoban-dry-dock-02",
-        "title": "Berth 02",
-        "board": "SK1:10#/#.--#4-#/#-#-#--*-#/#-$.4-##/#.$3#--#~/#--$@4#~/#--3#4~/4#6~",
-        "solution": "lldluuurrrruurrrdlullddrluurrdlddrullllllddrulurrrrruuldrdlllrruurrrdllddrulllluullddduuurrddldluuddrddluruurrrruuldrdll"
-      },
-      {
-        "id": "sokoban-dry-dock-03",
-        "title": "Berth 03",
-        "board": "SK1:8#/#-.-.--#/#-3$--#/3#-#-*#/#.#-##@#/#4-3#/#4-#~~/#4-#~~/6#~~",
-        "solution": "uluullddduuurrrdulllddddlddrurulldlurruuuulldrurddddlddruruluuuurrdlulddddrddluuuuulurrdlddddllurdruuuuruldrrrul"
-      },
-      {
-        "id": "sokoban-dry-dock-04",
-        "title": "Berth 04",
-        "board": "SK1:~~8#/~##3-#--#/~#4-.$@#/~#$3-##-#/##3-3#.#/#--#-#~#-#/#.$$-#~#.#/##3-#~3#/~5#4~",
-        "solution": "lllulldrrrrurdddduuullldlddddllurdruuulldldruuruulddrruddddllurdruuulldurrddlluuuurrrllddrururrurddulllulldrr"
-      },
-      {
-        "id": "sokoban-dry-dock-05",
-        "title": "Berth 05",
-        "board": "SK1:~9#/~#7-#/~#$3#-#-#/##--##.--#/#@$-3#..#/#3-#3-##/##$-$3-#~/~#3-.-##~/~7#~~",
-        "solution": "drrddrruurruuluulllldurrrrddrdddldllluullurdrddrruurruuluulllldddurduluurrrrddrdddldlllurdrruuruuluulllldddrdulldruuuurrrrddrdddldlllludrrurdlllurdrruurruuluulllldddrddldruuulldruuuurrrrddrddllddruruuuluulllldddddrrrurlddruruuddllurdrudllllluurdldrrrdrullldruluuuluurrrrddrluulllldddddrrrrruuddllurdrudlllluuuluurrrrrrddl"
-      },
-      {
-        "id": "sokoban-dry-dock-06",
-        "title": "Berth 06",
-        "board": "SK1:~9#/~#4-.-.#/##$##--3#/#--#.-.#~~/#-$#-$-#~~/#@$3-3#~/4#4-#~/3~##3-#~/4~5#~",
-        "solution": "rrruurrdldlllluurdldrrrdruuruuullllddlddrrrruuudddlllluurdldrrrdruuuddllluuuurrrrddlururldddldllluuuurrrddldrdddrruldluuulurdddluu"
-      },
-      {
-        "id": "sokoban-dry-dock-07",
-        "title": "Berth 07",
-        "board": "SK1:5~5#~/5~#3-#~/6#-$$##/#-$@$5-#/#3-.-##--#/3#-.-.3-#/~~##-.-#--#/3~##5-#/4~7#",
-        "solution": "drruruurdurddduulldrurdrddlllrrruuldrdlddlluuluurrrddlldlludrrurruulllddlluurrlldllurrddrruurlddlluurlddrrrrruuulldrurdrddlllllluurrrurrdduulldrurdrddlllrrruuldrdlddlluuluurrrddl"
-      },
-      {
         "id": "sokoban-dry-dock-08",
         "title": "Berth 08",
         "board": "SK1:3~7#/4#-.##.#/#-.-$-$--#/#5-#--#/3#-6#/##--3#--#/#--$-#3-#/#-.3-$@-#/10#",
         "solution": "lllluuuurrurrdrullluldrdluldllurrrdrudllddldldrruuuuruldddddrrrurrdlllll"
-      },
-      {
-        "id": "sokoban-dry-dock-09",
-        "title": "Berth 09",
-        "board": "SK1:~8#~/~#.##.--#~/##$##-.-#~/#3-#-.-#~/#-$$-#.3#/#4-#-$-#/#-#4-$@#/#3-#--3#/8#~~",
-        "solution": "ulrdlluuuuruldddddllullluuruddldrrluurdrdulldrllddrrurrdruuuudddllldlluuurrrdulldlddrrurrdruuuddlluulldrurdldrrdruu"
-      },
-      {
-        "id": "sokoban-dry-dock-10",
-        "title": "Berth 10",
-        "board": "SK1:10#/#-.5-.#/#3-#--#-#/#4-##@-#/#.-#--$$-#/#3-.$$-##/#--#4-#~/9#~",
-        "solution": "dllrruruulllllddlddrrdrrrudlllulluurrduluurrrrrdddlllrrddllullrdrrruuuruulllllddldlddruuuudrrduluurrrrrdddlddlluluulullurrrrrrllllddrddlruulldlddruuuudddrrdrrruulldllluurrdrdllldlurrrurrrdll"
-      },
-      {
-        "id": "sokoban-dry-dock-11",
-        "title": "Berth 11",
-        "board": "SK1:3~5#~~/4#3-#~~/#--#-$-#~~/#--..$3#~/#--##3-#~/#.-#4-##/#.#4-$@#/#--$4-##/##4-3#~/~6#3~",
-        "solution": "ldluuddldlllurdrulurdllluuuurrruurrdluldrdllluldrddlddrrururuulllldduurrruurrdluldrdlllulddurrrrddrruldluuluurrdluldrdlrddlddruuuuluurrdluld"
       },
       {
         "id": "sokoban-dry-dock-12",
@@ -2822,52 +2762,52 @@
         "solution": "rrrrrrlldddldrruluuulldrurrrdrrulllllllrrrdddrddluuuulurrrrllldddddldllurrrurd"
       },
       {
-        "id": "sokoban-dry-dock-13",
-        "title": "Berth 13",
-        "board": "SK1:5~5#/6#3-#/#.-.5-#/##.-.4-#/~#-#5-#/~#-$--#--#/~##--$@$-#/~~5#$-#/6~#--#/6~4#",
-        "solution": "luuulllddrluurrdrrrdrdlrddluuuruulldlddrluuulllddrdruuurullldddrdrruuurrrddddluruulrddluruullldddrluuurrrddludrddluuruulrddluurullllrrrdllllrrrrdlullddrurul"
-      },
-      {
-        "id": "sokoban-dry-dock-14",
-        "title": "Berth 14",
-        "board": "SK1:~~7#~/~##3-.@#~/~#4-.$##/~#.--##--#/##-#$4-#/#--#--$--#/#3-#-$--#/#.--#4-#/10#",
-        "solution": "ddrdllrdddlluuluuddrddrruuulldlurrruulllrrrddllludrrruuulllldurrdrrddllluulurrdldlulddddrdluuuurrdrrrdlrddlluuruldluuluurrdluldrdlrddrddruurulldluulurr"
-      },
-      {
-        "id": "sokoban-dry-dock-15",
-        "title": "Berth 15",
-        "board": "SK1:10#/#5-.--#/#8-#/#.-#.#--.#/##-##@##-#/#--$-$3-#/#-$$3-#-#/3#6-#/~~8#",
-        "solution": "dlddrulurrddrruuuuulllllldddrrddludrrrrruuuuulllllldddldruuuurrrrdrrddddlluurlddrruuudlldllulrddluluuuuddddrruldrrrulldlluuulurrlddddrruldluuuluurrdluldurrrdur"
-      },
-      {
-        "id": "sokoban-dry-dock-16",
-        "title": "Berth 16",
-        "board": "SK1:10#/#-.#--#--#/#--$.-#$-#/#-.-#--$-#/#3-#.3-#/#--$@$-3#/#.-5#~~/4#6~",
-        "solution": "luulurddllddruuuurrurddrdrrulruuldrddlldllluuurrddrdllruuullddllddruluuurrrrdddllrrurrruuldrdlldllluuurrddrdllruuulldlldrlddruuluurrrrdddllluldrrrrurrulddlllluluurrrrdrddllluudlluurr"
-      },
-      {
-        "id": "sokoban-dry-dock-17",
-        "title": "Berth 17",
-        "board": "SK1:3~7#/~~##5-#/~~#@$--#-#/3#$#--#-#/#-$3-#-.#/#-$##-#--#/#--$-.--.#/#4-#-..#/10#",
-        "solution": "rurrddldddldlluluurrrllldddrrrurrruuruuulllldldururrrrdddddlllldlluluurruururrddldduuruulddduullddlldddrrrurrdrruuuuuullddldduuullddrluurrdduuurrrddddddlluruuruuullddldlllldddrrrurrdrrudllulldlluluurruururrrrdddlddldruuuruuullddlddulllldddrrrurrluuuuurrrdddlddrudlllldllurlluurdlddrrurdlllurdrrurldllurluurrrddrrlluulllddrr"
-      },
-      {
-        "id": "sokoban-dry-dock-18",
-        "title": "Berth 18",
-        "board": "SK1:3~5#~~/4#3-##~/#-$--$@-#~/#-$$-#--#~/#-#3-.3#/#-#-3#..#/#4-#-.-#/##3-.-$-#/~4#4-#/4~6#",
-        "solution": "ddlllddlluuuurrllddddrruurrruuulldduldddduuuururrdddlluldduuurrurddullllldrldddrdrrlluluuuurrrddldduuruulddulldddrrrdrdrrudllurrlllulldrrrlullluuurrdddrdrdrrruudluddllurdrulllulldrr"
-      },
-      {
         "id": "sokoban-dry-dock-19",
         "title": "Berth 19",
         "board": "SK1:3~6#~/3~#..--#~/6#-$##/#-@$5-#/#-$-$#-$-#/#.3-#--.#/7#-.#/6~4#",
         "solution": "rrrllldrdluurrrrddrruuldldrurduulluurdddldruulllldllurrrrrdrruldluurullrddlllddrulurrrdrruldluurul"
       },
       {
-        "id": "sokoban-dry-dock-20",
-        "title": "Berth 20",
-        "board": "SK1:~7#~~/##5-3#/#-$$#-.-.#/#-$--$#--#/#7-.#/##.--#3-#/~##-##3-#/~~#$3#-.#/~~#@#~4#/~~3#5~",
-        "solution": "uuururrruulullldurrdrrddllldlluluurdrluurdlddrrrrlllluurdldrrrlluuurrdrrdrddluruullullldddrrrrlllluuurrdrrrdddduuuulllduullddrdrrrurulddllluluurrddldrrdrruuddllur"
+        "id": "sokoban-dry-dock-04",
+        "title": "Berth 04",
+        "board": "SK1:~~8#/~##3-#--#/~#4-.$@#/~#$3-##-#/##3-3#.#/#--#-#~#-#/#.$$-#~#.#/##3-#~3#/~5#4~",
+        "solution": "lllulldrrrrurdddduuullldlddddllurdruuulldldruuruulddrruddddllurdruuulldurrddlluuuurrrllddrururrurddulllulldrr"
+      },
+      {
+        "id": "sokoban-dry-dock-03",
+        "title": "Berth 03",
+        "board": "SK1:8#/#-.-.--#/#-3$--#/3#-#-*#/#.#-##@#/#4-3#/#4-#~~/#4-#~~/6#~~",
+        "solution": "uluullddduuurrrdulllddddlddrurulldlurruuuulldrurddddlddruruluuuurrdlulddddrddluuuuulurrdlddddllurdruuuuruldrrrul"
+      },
+      {
+        "id": "sokoban-dry-dock-09",
+        "title": "Berth 09",
+        "board": "SK1:~8#~/~#.##.--#~/##$##-.-#~/#3-#-.-#~/#-$$-#.3#/#4-#-$-#/#-#4-$@#/#3-#--3#/8#~~",
+        "solution": "ulrdlluuuuruldddddllullluuruddldrrluurdrdulldrllddrrurrdruuuudddllldlluuurrrdulldlddrrurrdruuuddlluulldrurdldrrdruu"
+      },
+      {
+        "id": "sokoban-dry-dock-02",
+        "title": "Berth 02",
+        "board": "SK1:10#/#.--#4-#/#-#-#--*-#/#-$.4-##/#.$3#--#~/#--$@4#~/#--3#4~/4#6~",
+        "solution": "lldluuurrrruurrrdlullddrluurrdlddrullllllddrulurrrrruuldrdlllrruurrrdllddrulllluullddduuurrddldluuddrddluruurrrruuldrdll"
+      },
+      {
+        "id": "sokoban-dry-dock-01",
+        "title": "Berth 01",
+        "board": "SK1:~~7#/~~#--@--#/~~#-$$--#/~3#$-3#/~#.-$-#~~/##-#--#~~/#..3-#~~/#-.--##~~/6#3~",
+        "solution": "dddlruuulldrrddlddruluuruurrdlulldduurrdldlddrdlllrruuuruulddddrdluruuluurrdlddddldlluuurldddrrulruruuldlldduurruruulddrdllrdrdll"
+      },
+      {
+        "id": "sokoban-dry-dock-06",
+        "title": "Berth 06",
+        "board": "SK1:~9#/~#4-.-.#/##$##--3#/#--#.-.#~~/#-$#-$-#~~/#@$3-3#~/4#4-#~/3~##3-#~/4~5#~",
+        "solution": "rrruurrdldlllluurdldrrrdruuruuullllddlddrrrruuudddlllluurdldrrrdruuuddllluuuurrrrddlururldddldllluuuurrrddldrdddrruldluuulurdddluu"
+      },
+      {
+        "id": "sokoban-dry-dock-11",
+        "title": "Berth 11",
+        "board": "SK1:3~5#~~/4#3-#~~/#--#-$-#~~/#--..$3#~/#--##3-#~/#.-#4-##/#.#4-$@#/#--$4-##/##4-3#~/~6#3~",
+        "solution": "ldluuddldlllurdrulurdllluuuurrruurrdluldrdllluldrddlddrrururuulllldduurrruurrdluldrdlllulddurrrrddrruldluuluurrdluldrdlrddlddruuuuluurrdluld"
       },
       {
         "id": "sokoban-dry-dock-21",
@@ -2876,10 +2816,64 @@
         "solution": "dldrrrrlddrruulluuddrrruuuluulllddrddrrdrullluuluurrdrdrululllddrddrrruurullulllddrrudrllddrrruulurddddddllllulurrrurrddlulurdruudllluurrrdddddlluulur"
       },
       {
-        "id": "sokoban-dry-dock-22",
-        "title": "Berth 22",
-        "board": "SK1:8#~/#.-#3-#~/#6-##/#--$-#*-#/4#-.$@#/~#4-3#/~#--3#~~/~#-$-.#~~/~6#~~",
-        "solution": "lldluuddldldrrluuruululldrurrurrddrdluulllldlurrrrrddldluululldrrururrdlllrrrddllulurrurddrdluulldlllurrrrurd"
+        "id": "sokoban-dry-dock-14",
+        "title": "Berth 14",
+        "board": "SK1:~~7#~/~##3-.@#~/~#4-.$##/~#.--##--#/##-#$4-#/#--#--$--#/#3-#-$--#/#.--#3-##/9#~",
+        "solution": "ddrdllrdddlluuluuddrddrruuulldlurrruulllrrrddllludrrruuulllldurrdrrddllluulurrdldlulddddrdluuuurrdrrrdlrddlluuruldluuluurrdluldrdlrddrddruurulldluulurr"
+      },
+      {
+        "id": "sokoban-dry-dock-13",
+        "title": "Berth 13",
+        "board": "SK1:5~5#/6#3-#/#.-.5-#/##.-.4-#/~#-#5-#/~#-$--#--#/~##--$@$-#/~~5#$-#/6~#--#/6~4#",
+        "solution": "luuulllddrluurrdrrrdrdlrddluuuruulldlddrluuulllddrdruuurullldddrdrruuurrrddddluruulrddluruullldddrluuurrrddludrddluuruulrddluurullllrrrdllllrrrrdlullddrurul"
+      },
+      {
+        "id": "sokoban-dry-dock-15",
+        "title": "Berth 15",
+        "board": "SK1:10#/#5-.--#/#8-#/#.-#.#--.#/##-##@##-#/#--$-$3-#/#-$$3-#-#/3#6-#/~~8#",
+        "solution": "dlddrulurrddrruuuuulllllldddrrddludrrrrruuuuulllllldddldruuuurrrrdrrddddlluurlddrruuudlldllulrddluluuuuddddrruldrrrulldlluuulurrlddddrruldluuuluurrdluldurrrdur"
+      },
+      {
+        "id": "sokoban-dry-dock-20",
+        "title": "Berth 20",
+        "board": "SK1:~7#~~/##5-3#/#-$$#-.-.#/#-$--$#--#/#7-.#/##.--#3-#/~##-##3-#/~~#$3#-.#/~~#@#~4#/~~3#5~",
+        "solution": "uuururrruulullldurrdrrddllldlluluurdrluurdlddrrrrlllluurdldrrrlluuurrdrrdrddluruullullldddrrrrlllluuurrdrrrdddduuuulllduullddrdrrrurulddllluluurrddldrrdrruuddllur"
+      },
+      {
+        "id": "sokoban-dry-dock-07",
+        "title": "Berth 07",
+        "board": "SK1:5~5#~/5~#3-#~/6#-$$##/#-$@$5-#/#3-.-##--#/3#-.-.3-#/~~##-.-#--#/3~##5-#/4~7#",
+        "solution": "drruruurdurddduulldrurdrddlllrrruuldrdlddlluuluurrrddlldlludrrurruulllddlluurrlldllurrddrruurlddlluurlddrrrrruuulldrurdrddlllllluurrrurrdduulldrurdrddlllrrruuldrdlddlluuluurrrddl"
+      },
+      {
+        "id": "sokoban-dry-dock-18",
+        "title": "Berth 18",
+        "board": "SK1:3~5#~~/4#3-##~/#-$--$@-#~/#-$$-#--#~/#-#3-.3#/#-#-3#..#/#4-#-.-#/##3-.-$-#/~4#4-#/4~6#",
+        "solution": "ddlllddlluuuurrllddddrruurrruuulldduldddduuuururrdddlluldduuurrurddullllldrldddrdrrlluluuuurrrddldduuruulddulldddrrrdrdrrudllurrlllulldrrrlullluuurrdddrdrdrrruudluddllurdrulllulldrr"
+      },
+      {
+        "id": "sokoban-dry-dock-16",
+        "title": "Berth 16",
+        "board": "SK1:10#/#-.#--#--#/#--$.-#$-#/#-.-#--$-#/#3-#.3-#/#--$@$-3#/#.-5#~~/4#6~",
+        "solution": "luulurddllddruuuurrurddrdrrulruuldrddlldllluuurrddrdllruuullddllddruluuurrrrdddllrrurrruuldrdlldllluuurrddrdllruuulldlldrlddruuluurrrrdddllluldrrrrurrulddlllluluurrrrdrddllluudlluurr"
+      },
+      {
+        "id": "sokoban-dry-dock-10",
+        "title": "Berth 10",
+        "board": "SK1:10#/#-.5-.#/#3-#--#-#/#4-##@-#/#.-#--$$-#/#3-.$$-##/#--#4-#~/9#~",
+        "solution": "dllrruruulllllddlddrrdrrrudlllulluurrduluurrrrrdddlllrrddllullrdrrruuuruulllllddldlddruuuudrrduluurrrrrdddlddlluluulullurrrrrrllllddrddlruulldlddruuuudddrrdrrruulldllluurrdrdllldlurrrurrrdll"
+      },
+      {
+        "id": "sokoban-dry-dock-05",
+        "title": "Berth 05",
+        "board": "SK1:~9#/~#7-#/~#$3#-#-#/##--##.--#/#@$-3#..#/#3-#3-##/##$-$3-#~/~#3-.-##~/~7#~~",
+        "solution": "drrddrruurruuluulllldurrrrddrdddldllluullurdrddrruurruuluulllldddurduluurrrrddrdddldlllurdrruuruuluulllldddrdulldruuuurrrrddrdddldlllludrrurdlllurdrruurruuluulllldddrddldruuulldruuuurrrrddrddllddruruuuluulllldddddrrrurlddruruuddllurdrudllllluurdldrrrdrullldruluuuluurrrrddrluulllldddddrrrrruuddllurdrudlllluuuluurrrrrrddl"
+      },
+      {
+        "id": "sokoban-dry-dock-17",
+        "title": "Berth 17",
+        "board": "SK1:3~7#/~~##5-#/~~#@$--#-#/3#$#--#-#/#-$3-#-.#/#-$##-#--#/#--$-.--.#/#4-#-..#/10#",
+        "solution": "rurrddldddldlluluurrrllldddrrrurrruuruuulllldldururrrrdddddlllldlluluurruururrddldduuruulddduullddlldddrrrurrdrruuuuuullddldduuullddrluurrdduuurrrddddddlluruuruuullddldlllldddrrrurrdrrudllulldlluluurruururrrrdddlddldruuuruuullddlddulllldddrrrurrluuuuurrrdddlddrudlllldllurlluurdlddrrurdlllurdrrurldllurluurrrddrrlluulllddrr"
       },
       {
         "id": "sokoban-dry-dock-23",
@@ -2888,16 +2882,16 @@
         "solution": "durdddrddluuuulurrlddddrrrrurrdllllldluuuulurdddludrddrdrulurrrurrdllllldlurrrrdlullddrurul"
       },
       {
-        "id": "sokoban-dry-dock-24",
-        "title": "Berth 24",
-        "board": "SK1:~6#3~/##@#--3#~/#-$$--#.##/#--$#--.-#/3#-$3-.#/~#--##--.#/~#--3#--#/~#--#~4#/~4#5~",
-        "solution": "drrurdllddrrrllluurrdullddrruulllldrurrrddllulurrlddrrurrrddllullluururddrdrullullddrrurrddlururdlllurdllldlddruuuulurrurddullddrrrr"
+        "id": "sokoban-dry-dock-29",
+        "title": "Berth 29",
+        "board": "SK1:6~3#~/7#.#~/#.--##--#~/#4-#$-#~/#7-#~/#--+-##-##/#-$$-##--#/##--$#.--#/~#3-#3-#/~9#",
+        "solution": "dulldrddrruluddluuuuuruldddddrrulluurrrrruuldrdlllulldrrrrurdddrdluuulllllddrrudlluurrrrurdddrddluuuuuu"
       },
       {
-        "id": "sokoban-dry-dock-25",
-        "title": "Berth 25",
-        "board": "SK1:3~4#3~/~~##--3#~/~~#--.--#~/~~#-.3-#~/~~#.#-3#~/5#$4#/#--$@$-$-#/#5-.--#/10#",
-        "solution": "ldrrruluuuddddrrruldlluuuuluurdrdlluldrrddddllurdlllurdrrruuuulurdddddrruldluuuuluurddrruldldddldllurdrruuuuluurdrdlddddllurdruuuu"
+        "id": "sokoban-dry-dock-22",
+        "title": "Berth 22",
+        "board": "SK1:8#~/#.-#3-#~/#6-##/#--$-#*-#/4#-.$@#/~#4-3#/~#--3#~~/~#-$-.#~~/~6#~~",
+        "solution": "lldluuddldldrrluuruululldrurrurrddrdluulllldlurrrrrddldluululldrrururrdlllrrrddllulurrurddrdluulldlllurrrrurd"
       },
       {
         "id": "sokoban-dry-dock-26",
@@ -2906,10 +2900,16 @@
         "solution": "ldllluurlddrrruuddllluurrrdruluuruldlurullullddrulurdrrddrddddllulurrlddrruuuuruldlurullluldrrrddrddddlulurdruuuruldddruullurull"
       },
       {
-        "id": "sokoban-dry-dock-27",
-        "title": "Berth 27",
-        "board": "SK1:~~8#/~~#6-#/~##$$#3-#/##-$@$3-#/#--##-#-.#/#6-.-#/#.6-##/#-.-5#~/5#5~",
-        "solution": "rddllluurlddrrruurlddllluurrrddrruruuullllldurrrdrrdddlllllluuruurrrdrdrddllluuruulllddrluurrrddruullllddrrlluurdurrdrddrdldlluuururduullldldrrdddrruldllulluuruurrrdrddrdluuurduullllddrdduuluurrdrdddlllldlluurdduuurrrrurddullddrdllll"
+        "id": "sokoban-dry-dock-25",
+        "title": "Berth 25",
+        "board": "SK1:3~4#3~/~~##--3#~/~~#--.--#~/~~#-.3-#~/~~#.#-3#~/5#$4#/#--$@$-$-#/#5-.--#/10#",
+        "solution": "ldrrruluuuddddrrruldlluuuuluurdrdlluldrrddddllurdlllurdrrruuuulurdddddrruldluuuuluurddrruldldddldllurdrruuuuluurdrdlddddllurdruuuu"
+      },
+      {
+        "id": "sokoban-dry-dock-24",
+        "title": "Berth 24",
+        "board": "SK1:~6#3~/##@#--3#~/#-$$--#.##/#--$#--.-#/3#-$3-.#/~#--##--.#/~#--3#--#/~#--#~4#/~4#5~",
+        "solution": "drrurdllddrrrllluurrdullddrruulllldrurrrddllulurrlddrrurrrddllullluururddrdrullullddrrurrddlururdlllurdllldlddruuuulurrurddullddrrrr"
       },
       {
         "id": "sokoban-dry-dock-28",
@@ -2918,64 +2918,16 @@
         "solution": "rrrdrrullrruuldrddllulluluururrrruuldrdllrddrdddllullullddrurrrdrrullrruuldrddllullldluruulurdddludrrrrdrrullllullddruluuddrruldludrrrrruuldrdlll"
       },
       {
-        "id": "sokoban-dry-dock-29",
-        "title": "Berth 29",
-        "board": "SK1:6~3#~/7#.#~/#.--##--#~/#4-#$-#~/#7-#~/#--+-##-##/#-$$-##--#/##--$#.--#/~#3-#3-#/~9#",
-        "solution": "dulldrddrruluddluuuuuruldddddrrulluurrrrruuldrdlllulldrrrrurdddrdluuulllllddrrudlluurrrrurdddrddluuuuuu"
-      },
-      {
         "id": "sokoban-dry-dock-30",
         "title": "Berth 30",
         "board": "SK1:6~3#~/6~#+#~/~6#$##/~#3-#--.#/##-.$4-#/#-$#-#3-#/#-$--#.--#/#.$--5#/#4-#4~/6#4~",
         "solution": "ddlddruuuddlllddddllluurlddrruruuuullddldddrrulrruuuulldrrrrdrulurdlllllddrdruudlluurrddddllururuulldldrrdrulluurrrrurddrdluulllllddrrudlluurrrrdrrullll"
       },
       {
-        "id": "sokoban-dry-dock-31",
-        "title": "Berth 31",
-        "board": "SK1:~~7#/~##3-.-#/~#-.--.-#/##-.#3-#/#-$3#-##/#@$4-#~/#-$$3-#~/3#--3#~/~~4#3~",
-        "solution": "rrrdrruuuullldldldruuurrrdrdddllurdruuululldlddrrrdruudlllluuururrrrdlulldldlddrrrruuulluldldddrrddlururruuulllldddldrrlurrrllddrulurdrruuudddllurdrulllluuurrrdrrullulldldddrrrruulul"
-      },
-      {
-        "id": "sokoban-dry-dock-32",
-        "title": "Berth 32",
-        "board": "SK1:~~8#/3#--..--#/#3-##-$.#/#4-$-$-#/6#-3#/~~4#*-#~/~~#3-@-#~/~~#5-#~/~~7#~",
-        "solution": "uuullluurrrddddrdluuuuurrddlruullddddrddluuuuudrruullddlllulldrrrrruurrddlruulldrldddrddluuuuudddddllurdru"
-      },
-      {
-        "id": "sokoban-dry-dock-33",
-        "title": "Berth 33",
-        "board": "SK1:3~6#~~/~~##3-@#~~/3#-$##$#~~/#5-$-3#/#-5#-$-#/#.7-.#/5#5-#/4~#.-#-.#/4~7#",
-        "solution": "ddddrdlluldurruullllrrrruullldldrrrlluurrrddddldrrurdulllllllluurrrrrlluurrrdddullllllddrrrrrrdrruulrddllurllllllluurrrrrrdrdllllll"
-      },
-      {
-        "id": "sokoban-dry-dock-34",
-        "title": "Berth 34",
-        "board": "SK1:6~4#~/~~5#--#~/3#-$3-.#~/#5-#-.##/#--$$-#--.#/##--4#.-#/~#$-#~~4#/~#@##6~/~3#7~",
-        "solution": "uruulururrrrurddduulllllddddluuruurrddlulurrrrurddldruullldlldlddrululurrlddrurudllurrlurrrrurdllllddrulurrr"
-      },
-      {
-        "id": "sokoban-dry-dock-35",
-        "title": "Berth 35",
-        "board": "SK1:~6#4~/~#3-.#4~/~#-$-##4~/~#--##5~/##-6#~~/#3-$-$-3#/#3-.--.$@#/#.--4#--#/5#~~4#",
-        "solution": "llllulrdrruldllldlluuruurulurrdldlddlddrruruldrrrulldldllurrrrrlllluuuruuldddddrdlurruldluuuruulddddldrr"
-      },
-      {
-        "id": "sokoban-dry-dock-36",
-        "title": "Berth 36",
-        "board": "SK1:~~7#/~~#4-.#/~~#-#3.#/3#-##--#/#--@##--#/#-$$##-##/##4-$-#/~#$#4-#/~#3-4#/~5#3~",
-        "solution": "dulldrdrrdrruuudddllulluurduuuurrdrrddldddllurdrudlldlluurrluuuuurrdrrddluruulllldddddrdrruuuruuulldrullldddddrdrruuuuddddllurdruuuddllluulldrurdldrrluuuuurrrrdlullldddddrdrruuuuudddddlluluuuuurrrdddrudldddllurdruuuu"
-      },
-      {
-        "id": "sokoban-dry-dock-37",
-        "title": "Berth 37",
-        "board": "SK1:~3#~~4#/##@#~~#--#/#-$4#--#/#.3-##--#/#-$-$3-##/##--#$#--#/~3#--#-.#/~~#5-.#/~~#.--#--#/~~8#",
-        "solution": "dlddrdrurrrlddlddrurruuulldduurrdddlluldrdluuruurruruulddddduulllllluurdldrrrrrllulldrrrdddrrdruluuuuruulddddduulldddrr"
-      },
-      {
-        "id": "sokoban-dry-dock-38",
-        "title": "Berth 38",
-        "board": "SK1:6#4~/#-.--3#~~/#--#3-3#/#8-#/#--#-##$-#/#-.#@$3-#/#3-#$#$-#/#--.--#-.#/10#",
-        "solution": "uurrrrddlurulllllruulldlddruudrrddrluurrrddrddluuruullllddrrrllluurrrrddduuullllllddddrrrudlluluuurrddrluurrrrddlurullulldddrrlluuurrdrdrddluudllluuurrdllddrrrurullulldlrurrdllddrddlluluuluurddldddrrrruuluulrddrddllulluurduluurdlddrduluurdldddr"
+        "id": "sokoban-dry-dock-27",
+        "title": "Berth 27",
+        "board": "SK1:~~8#/~~#6-#/~##$$#3-#/##-$@$3-#/#--##-#-.#/#6-.-#/#.6-##/#-.-5#~/5#5~",
+        "solution": "rddllluurlddrrruurlddllluurrrddrruruuullllldurrrdrrdddlllllluuruurrrdrdrddllluuruulllddrluurrrddruullllddrrlluurdurrdrddrdldlluuururduullldldrrdddrruldllulluuruurrrdrddrdluuurduullllddrdduuluurrdrdddlllldlluurdduuurrrrurddullddrdllll"
       },
       {
         "id": "sokoban-dry-dock-39",
@@ -2984,22 +2936,22 @@
         "solution": "uluuruuddlddrurrrrurrdllllurrdruuudddllllldluuuudrdldrrrurrruuldrddllrruuldldlurrrdlulldlldluudrrrurrdl"
       },
       {
-        "id": "sokoban-dry-dock-40",
-        "title": "Berth 40",
-        "board": "SK1:7#~/#4-.#~/#.4-#~/#.-.3#~/##-##3~/~#-5#/##$--$@#/#-$-$-##/#5-#~/7#~",
-        "solution": "llrddlllluruuuulurddddddrrruullrrddllluuuuudddddrudrruldlluuuuuluurrdulldrrlddddddrruulrddlluuuuuluurrdlurrrdlulldddddddruluuuuuuldrdddddrruldluuuuulurrrdll"
+        "id": "sokoban-dry-dock-35",
+        "title": "Berth 35",
+        "board": "SK1:~6#4~/~#3-.#4~/~#-$-##4~/~#--##5~/##-6#~~/#3-$-$-3#/#3-.--.$@#/#.--4#--#/5#~~4#",
+        "solution": "llllulrdrruldllldlluuruurulurrdldlddlddrruruldrrrulldldllurrrrrlllluuuruuldddddrdlurruldluuuruulddddldrr"
       },
       {
-        "id": "sokoban-dry-dock-41",
-        "title": "Berth 41",
-        "board": "SK1:8#~~/#3-##.3#/#--@##.--#/##-$#4-#/~##3-#-##/3#5-#~/#--$$-#-#~/#-.$--#-#~/3#--.--#~/~~7#~",
-        "solution": "ddrdrddlulurrrldddrruuuuuruldludlddlluddrddluudllurrdruruulldrrrldddrruuuuuruldddlllldldrurdldruuuululuurdddddrdl"
+        "id": "sokoban-dry-dock-32",
+        "title": "Berth 32",
+        "board": "SK1:~~8#/3#--..--#/#3-##-$.#/#4-$-$-#/6#-3#/~~4#*-#~/~~#3-@-#~/~~#5-#~/~~7#~",
+        "solution": "uuullluurrrddddrdluuuuurrddlruullddddrddluuuuudrruullddlllulldrrrrruurrddlruulldrldddrddluuuuudddddllurdru"
       },
       {
-        "id": "sokoban-dry-dock-42",
-        "title": "Berth 42",
-        "board": "SK1:~5#5~/~#@--#5~/~#$$-6#/~#-3#4-#/##--##$.#-#/#9-#/#3-.#$3-#/#--3#-.-.#/4#~6#",
-        "solution": "dddrddllurrrrrrrluurrdddldllurullldlluruluuurrdluldddrdrdlllurdrrurrdrruruulldddullldllurrrrdrurruullldurrrddllllldlluurdldr"
+        "id": "sokoban-dry-dock-34",
+        "title": "Berth 34",
+        "board": "SK1:6~4#~/~~5#--#~/3#-$3-.#~/#5-#-.##/#--$$-#--.#/##--4#.-#/~#$-#~~4#/~#@##6~/~3#7~",
+        "solution": "uruulururrrrurddduulllllddddluuruurrddlulurrrrurddldruullldlldlddrululurrlddrurudllurrlurrrrurdllllddrulurrr"
       },
       {
         "id": "sokoban-dry-dock-43",
@@ -3008,10 +2960,58 @@
         "solution": "dddddldruuuuullldddddlluurruuuuldrdddllluuurrrrrurddddduuuullllldrllddrrruulurrrurddldrurdduuulllldddluulurrrrr"
       },
       {
+        "id": "sokoban-dry-dock-41",
+        "title": "Berth 41",
+        "board": "SK1:8#~~/#3-##.3#/#--@##.--#/##-$#4-#/~##3-#-##/3#5-#~/#--$$-#-#~/#-.$--#-#~/3#--.--#~/~~7#~",
+        "solution": "ddrdrddlulurrrldddrruuuuuruldludlddlluddrddluudllurrdruruulldrrrldddrruuuuuruldddlllldldrurdldruuuululuurdddddrdl"
+      },
+      {
+        "id": "sokoban-dry-dock-37",
+        "title": "Berth 37",
+        "board": "SK1:~3#~~4#/##@#~~#--#/#-$4#--#/#.3-##--#/#-$-$3-##/##--#$#--#/~3#--#-.#/~~#5-.#/~~#.--#--#/~~8#",
+        "solution": "dlddrdrurrrlddlddrurruuulldduurrdddlluldrdluuruurruruulddddduulllllluurdldrrrrrllulldrrrdddrrdruluuuuruulddddduulldddrr"
+      },
+      {
+        "id": "sokoban-dry-dock-42",
+        "title": "Berth 42",
+        "board": "SK1:~5#5~/~#@--#5~/~#$$-6#/~#-3#4-#/##--##$.#-#/#9-#/#3-.#$3-#/#--3#-.-.#/4#~6#",
+        "solution": "dddrddllurrrrrrrluurrdddldllurullldlluruluuurrdluldddrdrdlllurdrrurrdrruruulldddullldllurrrrdrurruullldurrrddllllldlluurdldr"
+      },
+      {
+        "id": "sokoban-dry-dock-33",
+        "title": "Berth 33",
+        "board": "SK1:3~6#~~/~~##3-@#~~/3#-$##$#~~/#5-$-3#/#-5#-$-#/#.7-.#/5#5-#/4~#.-#-.#/4~7#",
+        "solution": "ddddrdlluldurruullllrrrruullldldrrrlluurrrddddldrrurdulllllllluurrrrrlluurrrdddullllllddrrrrrrdrruulrddllurllllllluurrrrrrdrdllllll"
+      },
+      {
+        "id": "sokoban-dry-dock-40",
+        "title": "Berth 40",
+        "board": "SK1:7#~/#4-.#~/#.4-#~/#.-.3#~/##-##3~/~#-5#/##$--$@#/#-$-$-##/#5-#~/7#~",
+        "solution": "llrddlllluruuuulurddddddrrruullrrddllluuuuudddddrudrruldlluuuuuluurrdulldrrlddddddrruulrddlluuuuuluurrdlurrrdlulldddddddruluuuuuuldrdddddrruldluuuuulurrrdll"
+      },
+      {
         "id": "sokoban-dry-dock-44",
         "title": "Berth 44",
         "board": "SK1:~~8#/3#3-#--#/#--$5-#/#-$#--#$-#/#.-#4-##/#-##-#-$@#/#--#-$.3#/#.5-.#~/#--#.4#~/6#4~",
         "solution": "lullldddlluluuuurrurdddduuulllddrulurrurdrddrdduuluulllddldddrrrrruuulldduurrdddlllldluuuddrrruuuruuldddduurrdddllllrruuurrrurullrddlluluurddurrddllulddddur"
+      },
+      {
+        "id": "sokoban-dry-dock-31",
+        "title": "Berth 31",
+        "board": "SK1:~~7#/~##3-.-#/~#-.--.-#/##-.#3-#/#-$3#-##/#@$4-#~/#-$$3-#~/3#--3#~/~~4#3~",
+        "solution": "rrrdrruuuullldldldruuurrrdrdddllurdruuululldlddrrrdruudlllluuururrrrdlulldldlddrrrruuulluldldddrrddlururruuulllldddldrrlurrrllddrulurdrruuudddllurdrulllluuurrrdrrullulldldddrrrruulul"
+      },
+      {
+        "id": "sokoban-dry-dock-36",
+        "title": "Berth 36",
+        "board": "SK1:~~7#/~~#4-.#/~~#-#3.#/3#-##--#/#--@##--#/#-$$##-##/##4-$-#/~#$#4-#/~#3-4#/~5#3~",
+        "solution": "dulldrdrrdrruuudddllulluurduuuurrdrrddldddllurdrudlldlluurrluuuuurrdrrddluruulllldddddrdrruuuruuulldrullldddddrdrruuuuddddllurdruuuddllluulldrurdldrrluuuuurrrrdlullldddddrdrruuuuudddddlluluuuuurrrdddrudldddllurdruuuu"
+      },
+      {
+        "id": "sokoban-dry-dock-38",
+        "title": "Berth 38",
+        "board": "SK1:6#4~/#-.--3#~~/#--#3-3#/#8-#/#--#-##$-#/#-.#@$3-#/#3-#$#$-#/#--.--#-.#/10#",
+        "solution": "uurrrrddlurulllllruulldlddruudrrddrluurrrddrddluuruullllddrrrllluurrrrddduuullllllddddrrrudlluluuurrddrluurrrrddlurullulldddrrlluuurrdrdrddluudllluuurrdllddrrrurullulldlrurrdllddrddlluluuluurddldddrrrruuluulrddrddllulluurduluurdlddrduluurdldddr"
       },
       {
         "id": "sokoban-dry-dock-45",
@@ -3020,10 +3020,10 @@
         "solution": "llullddddrrulldlddrulururrdlldlluurruuurrdluldddllddrruuuululldrrurdrrulldddllddrruuuuddldrrruldluu"
       },
       {
-        "id": "sokoban-dry-dock-46",
-        "title": "Berth 46",
-        "board": "SK1:4~3#3~/5#@4#/#4-$#--#/#--#$.#--#/##-$5-#/#--4#-##/#--4#$-#/#.-.-##--#/#.7-#/10#",
-        "solution": "dlllddddddrrrrruuuuruulddddrddllllulluuurrrrlllluurrdullddddddrrrrrruuluullllruullddddlddrruluuurrrrrruuldrdlllllruulldddduurrrrrddrddllllllluruuldururrrrrdddrdllllll"
+        "id": "sokoban-dry-dock-48",
+        "title": "Berth 48",
+        "board": "SK1:4#6~/#--6#~/#.3-.--##/#.-#5-#/#--#3-#-#/#-##-#-$-#/#.##3-$-#/4#-$$--#/3~#--@--#/3~7#",
+        "solution": "ruruulruulldllddrruuurullllluldddduuurrrddddddrrruuruldluuurullllluldrrrddddddrudrruulldluuuurulllrrddddddrruuuuurul"
       },
       {
         "id": "sokoban-dry-dock-47",
@@ -3032,28 +3032,10 @@
         "solution": "rrllddrrurruuldrdlulluldddrrurulluldrrddlldurruullddrdddlluururddullddrrrurdldrrluulluldldrrurduluuruururrrddlllulllddrrurrrrddluruuullddrluurrddd"
       },
       {
-        "id": "sokoban-dry-dock-48",
-        "title": "Berth 48",
-        "board": "SK1:4#6~/#--6#~/#.3-.--##/#.-#5-#/#--#3-#-#/#-##-#-$-#/#.##3-$-#/4#-$$--#/3~#--@--#/3~7#",
-        "solution": "ruruulruulldllddrruuurullllluldddduuurrrddddddrrruuruldluuurullllluldrrrddddddrudrruulldluuuurulllrrddddddrruuuuurul"
-      },
-      {
-        "id": "sokoban-dry-dock-49",
-        "title": "Berth 49",
-        "board": "SK1:4~6#~/5#--..##/#@$3-#--.#/#-#$4-#-#/#-#-##.3-#/#-$-##$3-#/##5-#--#/~##3-5#/~~5#4~",
-        "solution": "rrrdrrruulldldrrluurrddldrrdruudllullullddduuulldddrdruddrrulrruruullulllldddrruurrrrddldldlluuudlluuurrrllldddrruuddlluuurrdrrrruulldurrddddldllluuurrrllldddrrruruuudlluurrddllllurdrrruulldldrrllldddrrruruuu"
-      },
-      {
-        "id": "sokoban-dry-dock-50",
-        "title": "Berth 50",
-        "board": "SK1:~9#/##+--#3-#/#.$#-#3-#/#3-*$--##/#-$--#3-#/##-.##3-#/~9#",
-        "solution": "dlddrdrururrdrullldllluurdldrurdurrruurrdluldrdlllldlluururrdulldlddruudrrrrddrrululuurrdluldrdllllldlurrrrrrddlurull"
-      },
-      {
-        "id": "sokoban-dry-dock-51",
-        "title": "Berth 51",
-        "board": "SK1:3~7#/~~##5-#/3#-$$-$-#/#@$6-#/3#-6#/#--.-.#3~/#.4-#3~/#-#-4#~~/#5-.#~~/8#~~",
-        "solution": "rrrrruulldurrddlluldddddullddrrrrlluuuuuururdrdlluldddrdluuuururrrrdlluldrdlluldduurrrrrdlllulldddlldddrruulurrluuurrdluldd"
+        "id": "sokoban-dry-dock-46",
+        "title": "Berth 46",
+        "board": "SK1:4~3#3~/5#@4#/#4-$#--#/#--#$.#--#/##-$5-#/#--4#-##/#--4#$-#/#.-.-##--#/#.7-#/10#",
+        "solution": "dlllddddddrrrrruuuuruulddddrddllllulluuurrrrlllluurrdullddddddrrrrrruuluullllruullddddlddrruluuurrrrrruuldrdlllllruulldddduurrrrrddrddllllllluruuldururrrrrdddrdllllll"
       },
       {
         "id": "sokoban-dry-dock-52",
@@ -3062,22 +3044,40 @@
         "solution": "uuudddrdrruuruuluurdldrrrurddddldruuuulllddlddllurdrruuddllururuuluurdldrrrurdddldruuulllddlddruuuuluurdldrrrurddrdl"
       },
       {
+        "id": "sokoban-dry-dock-50",
+        "title": "Berth 50",
+        "board": "SK1:~9#/##+--#3-#/#.$#-#3-#/#3-*$--##/#-$--#3-#/##-.##3-#/~9#",
+        "solution": "dlddrdrururrdrullldllluurdldrurdurrruurrdluldrdlllldlluururrdulldlddruudrrrrddrrululuurrdluldrdllllldlurrrrrrddlurull"
+      },
+      {
         "id": "sokoban-dry-dock-53",
         "title": "Berth 53",
         "board": "SK1:~~8#/~~#.4-.#/~~#3-.--#/~~4#$.-#/5~#3-#/7#$##/#-$--$@$-#/#--.5-#/10#",
         "solution": "ldrrruluuluurullldrrddruulurddddddllurdlllurdlllurdrrurdlllurdrrrruuuuddddllurdlllurrdrruuuruulddddrdlllurdruuudddlll"
       },
       {
-        "id": "sokoban-dry-dock-54",
-        "title": "Berth 54",
-        "board": "SK1:~7#~~/~#5-#~~/##-.3-#~~/#4-#-#~~/#-#$##-3#/#--$@#-#.#/#-$$#-..-#/3#3-#--#/~~8#",
-        "solution": "luulurrurrdddddldlluuuurururdddduuulldlddddrrurrdrulluuuulldlllddrluurrrurrddddldlluuudlldruluururrlldlddrruuruurrdddddldlluuudlluuruurrdrullldrrlldlddrruuruurrdddduuuulldrurddduulldlddddrrurldlluuuururrddd"
+        "id": "sokoban-dry-dock-51",
+        "title": "Berth 51",
+        "board": "SK1:3~7#/~~##5-#/3#-$$-$-#/#@$6-#/3#-6#/#--.-.#3~/#.4-#3~/#-#-4#~~/#5-.#~~/8#~~",
+        "solution": "rrrrruulldurrddlluldddddullddrrrrlluuuuuururdrdlluldddrdluuuururrrrdlluldrdlluldduurrrrrdlllulldddlldddrruulurrluuurrdluldd"
+      },
+      {
+        "id": "sokoban-dry-dock-49",
+        "title": "Berth 49",
+        "board": "SK1:4~6#~/5#--..##/#@$3-#--.#/#-#$4-#-#/#-#-##.3-#/#-$-##$3-#/##5-#--#/~##3-5#/~~5#4~",
+        "solution": "rrrdrrruulldldrrluurrddldrrdruudllullullddduuulldddrdruddrrulrruruullulllldddrruurrrrddldldlluuudlluuurrrllldddrruuddlluuurrdrrrruulldurrddddldllluuurrrllldddrrruruuudlluurrddllllurdrrruulldldrrllldddrrruruuu"
       },
       {
         "id": "sokoban-dry-dock-55",
         "title": "Berth 55",
         "board": "SK1:11#/#--#.##3-#/#9-#/#.3-6#/#--#.$@#3~/##--*-##3~/~##$$-#4~/~~#3-#4~/~~5#4~",
         "solution": "ldluuudddrddluuuullddrluurrdrddlulluuurrrrrurrdlllllldlluurdlddrdrrddluruuulullddrdrluluurrrrrrurrdlllllllrdrdrddllululuruuldrdrurd"
+      },
+      {
+        "id": "sokoban-dry-dock-54",
+        "title": "Berth 54",
+        "board": "SK1:~7#~~/~#5-#~~/##-.3-#~~/#4-#-#~~/#-#$##-3#/#--$@#-#.#/#-$$#-..-#/3#3-#--#/~~8#",
+        "solution": "luulurrurrdddddldlluuuurururdddduuulldlddddrrurrdrulluuuulldlllddrluurrrurrddddldlluuudlldruluururrlldlddrruuruurrdddddldlluuudlluuruurrdrullldrrlldlddrruuruurrdddduuuulldrurddduulldlddddrrurldlluuuururrddd"
       },
       {
         "id": "sokoban-dry-dock-56",
@@ -3104,16 +3104,16 @@
         "solution": "llruuldldrrrrulllllldrrddllddrruuuulurrurrddlulurrdllldddddlulurdruuulurrurrddllurrrlllldddlddruuuulurrrr"
       },
       {
-        "id": "sokoban-dry-dock-60",
-        "title": "Berth 60",
-        "board": "SK1:~~7#~/~##--#--#~/##@$4-##/#-$#--#--#/#3-$##--#/##3-#--.#/~##-$#-.-#/~~##--.-.#/3~7#",
-        "solution": "rrrrurdddddldruuuuullllldldrdrruuddllurdrulluurrrlllddrrurururdddduuulldldlluurrrrurddrdddldllludrrruuldurruuldrddlluruuulldldlddruuudlluurrrrurdddd"
-      },
-      {
         "id": "sokoban-dry-dock-61",
         "title": "Berth 61",
         "board": "SK1:6~4#/5#~#--#/#3-3#$.#/#--$-##--#/#6-$+#/4#--#$.#/~##3-#--#/~#.3-4#/~6#3~",
         "solution": "llllulullddrrurdddrdlluruurrrrddlurullllulullddrrrrrruruulddrdlddruuudllllulullddrrrrrrurdllllululdldrrrrrr"
+      },
+      {
+        "id": "sokoban-dry-dock-60",
+        "title": "Berth 60",
+        "board": "SK1:~~7#~/~##--#--#~/##@$4-##/#-$#--#--#/#3-$##--#/##3-#--.#/~##-$#-.-#/~~##--.-.#/3~7#",
+        "solution": "rrrrurdddddldruuuuullllldldrdrruuddllurdrulluurrrlllddrrurururdddduuulldldlluurrrrurddrdddldllludrrruuldurruuldrddlluruuulldldlddruuudlluurrrrurdddd"
       },
       {
         "id": "sokoban-dry-dock-62",

@@ -10,35 +10,35 @@
         "path": "src/levels/size4.data.ts",
         "sha256": "2e6cd90b8747751f9d3ba8557279c60d9949af7b18178b2b2fc9e0173432dec1",
         "levels": 192,
-        "plain": 153,
+        "plain": 50,
         "kept": 32
       },
       {
         "path": "src/levels/size5.data.ts",
         "sha256": "a9fe04731c0d6200623f2882de8aa07f7c4eedea1036571ad9d1e7c75e90823f",
         "levels": 256,
-        "plain": 221,
+        "plain": 182,
         "kept": 32
       },
       {
         "path": "src/levels/size6.data.ts",
         "sha256": "f391ba670e631a27f76cef968fbcc1b8ffebd90e0d50a7dffe93246491fc9c5a",
         "levels": 256,
-        "plain": 218,
+        "plain": 208,
         "kept": 32
       },
       {
         "path": "src/levels/size7.data.ts",
         "sha256": "bd95e79700a27ad9455e6ed2243b3039635e95bc3b0846340a538a821e886356",
         "levels": 256,
-        "plain": 211,
+        "plain": 206,
         "kept": 32
       },
       {
         "path": "src/levels/size8.data.ts",
         "sha256": "e9ecae05d28f7e7bce6196cc18054b022402186709bbf24b9420ddb50ea5cfd3",
         "levels": 256,
-        "plain": 215,
+        "plain": 213,
         "kept": 32
       },
       {
@@ -101,163 +101,163 @@
       "puzzles": [
         {
           "id": "01",
-          "board": "NL1:1ABC/1D2/2B1/ADC1",
-          "solution": "AABC/ADBC/ADBC/ADCC"
-        },
-        {
-          "id": "02",
-          "board": "NL1:A1AB/B3/3C/CD1D",
-          "solution": "AAAB/BBBB/CCCC/CDDD"
-        },
-        {
-          "id": "03",
-          "board": "NL1:A2A/BC2/2B1/D1DC",
-          "solution": "AAAA/BCCC/BBBC/DDDC"
-        },
-        {
-          "id": "04",
-          "board": "NL1:AB1C/3D/2C1/ABD1",
-          "solution": "ABCC/ABCD/ABCD/ABDD"
-        },
-        {
-          "id": "05",
-          "board": "NL1:A2B/CDA1/2EB/CD1E",
-          "solution": "AAAB/CDAB/CDEB/CDEE"
-        },
-        {
-          "id": "06",
-          "board": "NL1:A3/B1B1/A3/C2C",
-          "solution": "AAAA/BBBA/AAAA/CCCC"
-        },
-        {
-          "id": "07",
-          "board": "NL1:2AB/AB2/3C/CD1D",
-          "solution": "AAAB/ABBB/CCCC/CDDD"
-        },
-        {
-          "id": "08",
-          "board": "NL1:A1BC/1BC1/1D1D/3A",
-          "solution": "ABBC/ABCC/ADDD/AAAA"
-        },
-        {
-          "id": "09",
-          "board": "NL1:A2A/BCD1/2C1/2BD",
-          "solution": "AAAA/BCDD/BCCD/BBBD"
-        },
-        {
-          "id": "10",
-          "board": "NL1:AB1B/2AC/2D1/DC2",
-          "solution": "ABBB/AAAC/DDDC/DCCC"
-        },
-        {
-          "id": "11",
-          "board": "NL1:1A1B/AC1D/C1B1/E1ED",
-          "solution": "AABB/ACBD/CCBD/EEED"
-        },
-        {
-          "id": "12",
           "board": "NL1:3A/1BC1/2BA/CD1D",
           "solution": "CCCA/CBCA/CBBA/CDDD"
         },
         {
+          "id": "02",
+          "board": "NL1:3A/1BC1/2DA/CB1D",
+          "solution": "CCCA/CBCA/CBDA/CBDD"
+        },
+        {
+          "id": "03",
+          "board": "NL1:A1AB/4/CD2/D1CB",
+          "solution": "AAAB/CCCB/CDCB/DDCB"
+        },
+        {
+          "id": "04",
+          "board": "NL1:A1BC/BA2/3C/D2D",
+          "solution": "AABC/BABC/BBBC/DDDD"
+        },
+        {
+          "id": "05",
+          "board": "NL1:A3/2BC/1C1B/AD1D",
+          "solution": "ACCC/ACBC/ACBB/ADDD"
+        },
+        {
+          "id": "06",
+          "board": "NL1:1ABC/1C2/2B1/A3",
+          "solution": "AABC/ACBC/ACBC/ACCC"
+        },
+        {
+          "id": "07",
+          "board": "NL1:AB1A/3C/1B2/3C",
+          "solution": "ABAA/ABAC/ABAC/AAAC"
+        },
+        {
+          "id": "08",
+          "board": "NL1:3A/2BC/2C1/A2B",
+          "solution": "AAAA/ABBC/ABCC/ABBB"
+        },
+        {
+          "id": "09",
+          "board": "NL1:A3/1BC1/1C2/2AB",
+          "solution": "ABBB/ABCB/ACCB/AAAB"
+        },
+        {
+          "id": "10",
+          "board": "NL1:4/AB2/1CBA/CD1D",
+          "solution": "AAAA/ABBA/CCBA/CDDD"
+        },
+        {
+          "id": "11",
+          "board": "NL1:A1B1/C1A1/1B2/CD1D",
+          "solution": "AABB/CAAB/CBBB/CDDD"
+        },
+        {
+          "id": "12",
+          "board": "NL1:A2A/3B/CDC1/D1B1",
+          "solution": "AAAA/CCCB/CDCB/DDBB"
+        },
+        {
           "id": "13",
-          "board": "NL1:A2A/1BCD/1C2/2BD",
-          "solution": "AAAA/BBCD/BCCD/BBBD"
-        },
-        {
-          "id": "14",
-          "board": "NL1:1A1B/1CBD/2D1/A2C",
-          "solution": "AABB/ACBD/ACDD/ACCC"
-        },
-        {
-          "id": "15",
-          "board": "NL1:1ABC/AB2/4/CD1D",
-          "solution": "AABC/ABBC/CCCC/CDDD"
-        },
-        {
-          "id": "16",
-          "board": "NL1:A1BC/DA2/4/DBC1",
-          "solution": "AABC/DABC/DBBC/DBCC"
-        },
-        {
-          "id": "17",
-          "board": "NL1:A2B/3C/1BCD/1AD1",
-          "solution": "ABBB/ABCC/ABCD/AADD"
-        },
-        {
-          "id": "18",
-          "board": "NL1:AB2/1C1B/1ACD/D3",
-          "solution": "ABBB/ACCB/AACD/DDDD"
-        },
-        {
-          "id": "19",
-          "board": "NL1:AB2/2CB/1CD1/2AD",
-          "solution": "ABBB/ACCB/ACDD/AAAD"
-        },
-        {
-          "id": "20",
-          "board": "NL1:AB1C/1AB1/1DC1/DE1E",
-          "solution": "ABBC/AABC/DDCC/DEEE"
-        },
-        {
-          "id": "21",
-          "board": "NL1:3A/BCB1/D1CA/3D",
-          "solution": "BBBA/BCBA/DCCA/DDDD"
-        },
-        {
-          "id": "22",
           "board": "NL1:A2B/1BC1/2D1/ADC1",
           "solution": "ABBB/ABCC/ADDC/ADCC"
         },
         {
-          "id": "23",
-          "board": "NL1:3A/1B2/C2A/B2C",
-          "solution": "CCCA/CBCA/CBCA/BBCC"
+          "id": "14",
+          "board": "NL1:A3/B1CA/2D1/B1CD",
+          "solution": "AAAA/BCCA/BCDD/BCCD"
         },
         {
-          "id": "24",
+          "id": "15",
+          "board": "NL1:AB1B/1AC1/2D1/DC2",
+          "solution": "ABBB/AACC/DDDC/DCCC"
+        },
+        {
+          "id": "16",
+          "board": "NL1:4/1A2/1BAC/C2B",
+          "solution": "CCCC/CAAC/CBAC/CBBB"
+        },
+        {
+          "id": "17",
+          "board": "NL1:3A/1BC1/2BA/3C",
+          "solution": "CCCA/CBCA/CBBA/CCCC"
+        },
+        {
+          "id": "18",
           "board": "NL1:A2A/4/1B2/1CBC",
           "solution": "AAAA/CCCC/CBBC/CCBC"
         },
         {
-          "id": "25",
-          "board": "NL1:A2B/1BC1/1D1C/1A1D",
-          "solution": "ABBB/ABCC/ADDC/AADD"
+          "id": "19",
+          "board": "NL1:AB2/1C2/1BC1/A3",
+          "solution": "ABBB/ACCB/ABCB/ABBB"
         },
         {
-          "id": "26",
-          "board": "NL1:AB1B/4/CD1A/1C1D",
-          "solution": "ABBB/AAAA/CDDA/CCDD"
+          "id": "20",
+          "board": "NL1:1A1B/1B1C/1C2/3A",
+          "solution": "AABB/ABBC/ACCC/AAAA"
         },
         {
-          "id": "27",
-          "board": "NL1:1AB1/ACDB/3D/CE1E",
-          "solution": "AABB/ACDB/CCDD/CEEE"
-        },
-        {
-          "id": "28",
+          "id": "21",
           "board": "NL1:A2B/C1BA/4/3C",
           "solution": "AABB/CABA/CAAA/CCCC"
         },
         {
-          "id": "29",
+          "id": "22",
+          "board": "NL1:ABC1/4/1A2/B2C",
+          "solution": "ABCC/ABBC/AABC/BBBC"
+        },
+        {
+          "id": "23",
+          "board": "NL1:1ABC/A3/DBD1/3C",
+          "solution": "AABC/ABBC/DBDC/DDDC"
+        },
+        {
+          "id": "24",
           "board": "NL1:3A/A3/BCDC/1B1D",
           "solution": "AAAA/ACCC/BCDC/BBDD"
         },
         {
-          "id": "30",
+          "id": "25",
+          "board": "NL1:4/AB1A/1CBD/CD2",
+          "solution": "AAAA/ABBA/CCBD/CDDD"
+        },
+        {
+          "id": "26",
+          "board": "NL1:A2B/1CA1/1D1B/1C1D",
+          "solution": "AAAB/CCAB/CDDB/CCDD"
+        },
+        {
+          "id": "27",
           "board": "NL1:ABC1/2B1/A1D1/D1C1",
           "solution": "ABCC/ABBC/ADDC/DDCC"
         },
         {
-          "id": "31",
+          "id": "28",
+          "board": "NL1:4/A1B1/CBC1/3A",
+          "solution": "AAAA/ABBA/CBCA/CCCA"
+        },
+        {
+          "id": "29",
+          "board": "NL1:A2A/B1C1/C1B1/4",
+          "solution": "AAAA/BBCC/CBBC/CCCC"
+        },
+        {
+          "id": "30",
           "board": "NL1:AB2/4/1CA1/CB2",
           "solution": "ABBB/AAAB/CCAB/CBBB"
         },
         {
-          "id": "32",
+          "id": "31",
           "board": "NL1:4/1A1B/1C2/B1CA",
           "solution": "BBBB/BAAB/BCAA/BCCA"
+        },
+        {
+          "id": "32",
+          "board": "NL1:3A/A3/2B1/CB1C",
+          "solution": "AAAA/ACCC/CCBC/CBBC"
         }
       ]
     },
@@ -269,153 +269,153 @@
       "puzzles": [
         {
           "id": "01",
-          "board": "NL1:AB2B/1CDEF/5/A2E1/C2DF",
-          "solution": "ABBBB/ACDEF/ACDEF/ACDEF/CCDDF"
+          "board": "NL1:4A/4B/2C1C/3BD/AD3",
+          "solution": "AAAAA/ABBBB/ABCCC/ABBBD/ADDDD"
         },
         {
           "id": "02",
-          "board": "NL1:3AB/1C1C1/3A1/D2D1/E1EB1",
-          "solution": "AAAAB/ACCCB/AAAAB/DDDDB/EEEBB"
-        },
-        {
-          "id": "03",
-          "board": "NL1:ABC1D/2BC1/1E1ED/3AF/G1GF1",
-          "solution": "ABCCD/ABBCD/AEEED/AAAAF/GGGFF"
-        },
-        {
-          "id": "04",
-          "board": "NL1:4A/4B/A1C1C/D3B/1DE1E",
-          "solution": "AAAAA/ABBBB/ABCCC/DBBBB/DDEEE"
-        },
-        {
-          "id": "05",
           "board": "NL1:A4/3B1/BC3/D1DC1/A4",
           "solution": "AAAAA/BBBBA/BCCCA/DDDCA/AAAAA"
         },
         {
-          "id": "06",
-          "board": "NL1:4A/1B2C/2D2/ADB2/C4",
-          "solution": "AAAAA/ABBBC/ADDBC/ADBBC/CCCCC"
+          "id": "03",
+          "board": "NL1:A3A/B1C2/D2E1/2EC1/D3B",
+          "solution": "AAAAA/BBCCC/DBEEC/DBECC/DBBBB"
         },
         {
-          "id": "07",
-          "board": "NL1:3AB/5/2C2/1D2B/AC2D",
-          "solution": "AAAAB/ADDDB/ADCDB/ADCDB/ACCDD"
+          "id": "04",
+          "board": "NL1:A4/B1BCA/4D/1E1E1/2CD1",
+          "solution": "AAAAA/BBBCA/CCCCD/CEEED/CCCDD"
         },
         {
-          "id": "08",
+          "id": "05",
           "board": "NL1:4A/1BC1C/A4/3D1/DB3",
           "solution": "AAAAA/ABCCC/ABBBB/DDDDB/DBBBB"
         },
         {
+          "id": "06",
+          "board": "NL1:4A/1BC1D/2E2/1B2D/1CE1A",
+          "solution": "CCCAA/CBCAD/CBEAD/CBEAD/CCEAA"
+        },
+        {
+          "id": "07",
+          "board": "NL1:2AB1/1C3/2A2/D1D2/C3B",
+          "solution": "AAABB/ACCCB/AAACB/DDDCB/CCCCB"
+        },
+        {
+          "id": "08",
+          "board": "NL1:A4/BCD2/2A2/1C1D1/1B3",
+          "solution": "AAAAA/BCDDA/BCADA/BCADA/BBAAA"
+        },
+        {
           "id": "09",
-          "board": "NL1:A2AB/C2D1/E4/CE1D1/3B1",
-          "solution": "AAAAB/CCCDB/EECDB/CECDB/CCCBB"
+          "board": "NL1:A2BC/1BAD1/5/5/DC3",
+          "solution": "ABBBC/ABADC/AAADC/DDDDC/DCCCC"
         },
         {
           "id": "10",
-          "board": "NL1:3AB/1C3/4B/D2AD/C4",
-          "solution": "DDDAB/DCDAB/DCDAB/DCDAD/CCDDD"
+          "board": "NL1:4A/BCDB1/E4/2CDA/4E",
+          "solution": "BBBBA/BCDBA/ECDDA/ECCDA/EEEEE"
         },
         {
           "id": "11",
-          "board": "NL1:4A/1BC2/3D1/AE2C/E1B1D",
-          "solution": "AAAAA/ABCCC/ABBDC/AEBDC/EEBDD"
+          "board": "NL1:4A/BC1AD/E1BD1/2F2/E2CF",
+          "solution": "BBBAA/BCBAD/ECBDD/ECFFF/ECCCF"
         },
         {
           "id": "12",
-          "board": "NL1:A2AB/CB3/1C2D/3E1/DF1FE",
-          "solution": "AAAAB/CBBBB/CCDDD/DDDEE/DFFFE"
-        },
-        {
-          "id": "13",
-          "board": "NL1:A4/BC1D1/1B3/5/CD2A",
-          "solution": "AAAAA/BCCDA/BBCDA/CCCDA/CDDDA"
-        },
-        {
-          "id": "14",
-          "board": "NL1:ABC1C/5/3D1/1D1E1/1AEB1",
-          "solution": "ABCCC/ABBBB/ADDDB/ADEEB/AAEBB"
-        },
-        {
-          "id": "15",
           "board": "NL1:A3A/4B/5/1C1D1/BD1C1",
           "solution": "AAAAA/BBBBB/BCCCC/BCDDC/BDDCC"
         },
         {
+          "id": "13",
+          "board": "NL1:AB2B/1CDE1/5/1CED1/1A3",
+          "solution": "ABBBB/ACDEE/ACDDE/ACEDE/AAEEE"
+        },
+        {
+          "id": "14",
+          "board": "NL1:A3B/C4/DAC2/5/1DB2",
+          "solution": "AAAAB/CCCAB/DACAB/DAAAB/DDBBB"
+        },
+        {
+          "id": "15",
+          "board": "NL1:1AB2/1C1C1/1DA2/2D2/4B",
+          "solution": "AABBB/ACCCB/ADAAB/ADDAB/AAAAB"
+        },
+        {
           "id": "16",
-          "board": "NL1:1A3/1BCB1/5/3A1/D2DC",
-          "solution": "AACCC/ABCBC/ABBBC/AAAAC/DDDDC"
+          "board": "NL1:5/1A3/2BA1/C3B/D1D1C",
+          "solution": "BBBBB/BAAAB/BBBAB/CCCCB/DDDCC"
         },
         {
           "id": "17",
-          "board": "NL1:A4/BCD2/2C2/1D3/1BA2",
-          "solution": "AAAAA/BCDDA/BCCDA/BDDDA/BBAAA"
+          "board": "NL1:5/3A1/2BC1/4B/C3A",
+          "solution": "CCCCC/CAAAC/CABCC/CABBB/CAAAA"
         },
         {
           "id": "18",
-          "board": "NL1:4A/4B/ACD2/CD3/4B",
-          "solution": "AAAAA/ACCCB/ACDCB/CDDCB/CCCCB"
+          "board": "NL1:5/1AB1C/2D2/3DB/C3A",
+          "solution": "CCCCC/CABBC/CADBB/CADDB/CAAAA"
         },
         {
           "id": "19",
-          "board": "NL1:A1A1B/C3D/E4/CE2D/4B",
-          "solution": "AAABB/CCCBD/EECBD/CECBD/CCCBB"
-        },
-        {
-          "id": "20",
-          "board": "NL1:4A/5/2BCD/A4/D2BC",
-          "solution": "AAAAA/ADDDD/ADBCD/ADBCC/DDBBC"
-        },
-        {
-          "id": "21",
           "board": "NL1:AB1C1/1A3/2DB1/1C3/DE2E",
           "solution": "ABBCC/AABBC/DDDBC/DCCCC/DEEEE"
         },
         {
+          "id": "20",
+          "board": "NL1:A3B/C1D2/1D3/1A1B1/4C",
+          "solution": "AAAAB/CDDAB/CDAAB/CAABB/CCCCC"
+        },
+        {
+          "id": "21",
+          "board": "NL1:A1B1C/B1A2/5/1DC2/DE2E",
+          "solution": "AABBC/BAABC/BBBBC/DDCCC/DEEEE"
+        },
+        {
           "id": "22",
-          "board": "NL1:A3B/C2D1/3B1/3A1/2CD1",
-          "solution": "AABBB/CABDD/CABBD/CAAAD/CCCDD"
+          "board": "NL1:AB2B/2C2/D1AD1/5/C4",
+          "solution": "ABBBB/AACCC/DAADC/DDDDC/CCCCC"
         },
         {
           "id": "23",
-          "board": "NL1:ABC2/2D2/A2D1/1E1B1/EC3",
-          "solution": "ABCCC/ABDDC/ABBDC/EEBBC/ECCCC"
+          "board": "NL1:3A1/BC1D1/C3A/4D/BE2E",
+          "solution": "BBBAA/BCBDA/CCBDA/BBBDD/BEEEE"
         },
         {
           "id": "24",
-          "board": "NL1:AB2C/3B1/1CAD1/1D3/5",
-          "solution": "ABBBC/AAABC/CCADC/CDDDC/CCCCC"
+          "board": "NL1:1A3/1BCB1/5/1C3/1AD1D",
+          "solution": "AACCC/ABCBC/ABBBC/ACCCC/AADDD"
         },
         {
           "id": "25",
-          "board": "NL1:5/A1BC1/2C2/BA3/D3D",
-          "solution": "AAAAA/ABBCA/BBCCA/BAAAA/DDDDD"
+          "board": "NL1:2A1B/4C/2D2/3CD/AB3",
+          "solution": "AAABB/ABBBC/ABDCC/ABDCD/ABDDD"
         },
         {
           "id": "26",
-          "board": "NL1:2AB1/AC1D1/C2EB/5/DF1FE",
-          "solution": "AAABB/ACDDB/CCDEB/DDDEE/DFFFE"
-        },
-        {
-          "id": "27",
           "board": "NL1:AB3/2AC1/5/1D1B1/1C2D",
           "solution": "ABBBB/AAACB/CCCCB/CDDBB/CCDDD"
         },
         {
+          "id": "27",
+          "board": "NL1:5/1AB2/3BC/1D1AD/C4",
+          "solution": "CCCCC/CABBC/CAABC/CDAAD/CDDDD"
+        },
+        {
           "id": "28",
-          "board": "NL1:5/AB3/1CD2/C2B1/D1A2",
-          "solution": "AAAAA/ABBBA/CCDBA/CDDBA/DDAAA"
+          "board": "NL1:4A/1B1AC/D4/B2CE/D2E1",
+          "solution": "DDDAA/DBDAC/DBDCC/BBDCE/DDDEE"
         },
         {
           "id": "29",
-          "board": "NL1:1A3/3BC/4D/A1BD1/C1E1E",
-          "solution": "AACCC/ACCBC/ACBBD/ACBDD/CCEEE"
+          "board": "NL1:1A3/1B1C1/5/1C1D1/AD1B1",
+          "solution": "AABBB/ABBCB/ACCCB/ACDDB/ADDBB"
         },
         {
           "id": "30",
-          "board": "NL1:A1A1B/B3C/5/DE1CD/E4",
-          "solution": "AAABB/BBBBC/DDDCC/DEDCD/EEDDD"
+          "board": "NL1:1A2B/3C1/2D1C/2BDA/5",
+          "solution": "AABBB/ABBCC/ABDDC/ABBDA/AAAAA"
         },
         {
           "id": "31",
@@ -442,93 +442,93 @@
         },
         {
           "id": "02",
-          "board": "NL1:A3BA/CDC3/6/6/1D2B1/6",
-          "solution": "AAAABA/CDCABA/CDCABA/CDCABA/CDCABA/CCCAAA"
+          "board": "NL1:1AB2B/5C/1CDE1E/1F3D/4FA/6",
+          "solution": "AABBBB/ACCCCC/ACDEEE/AFDDDD/AFFFFA/AAAAAA"
         },
         {
           "id": "03",
-          "board": "NL1:A4A/6/4B1/1BCD2/DE1F1F/E4C",
-          "solution": "AAAAAA/DDDDDD/DBBBBD/DBCDDD/DECFFF/EECCCC"
+          "board": "NL1:3A1B/1C3D/B5/E5/1C1A2/1E3D",
+          "solution": "BBBABB/BCBABD/BCBABD/ECBABD/ECBABD/EEBBBD"
         },
         {
           "id": "04",
-          "board": "NL1:A5/B3B1/CA4/1DC3/4D1/6",
-          "solution": "AAAAAA/BBBBBA/CAAAAA/CDCCCC/CDDDDC/CCCCCC"
+          "board": "NL1:A5/6/3B2/A5/C1DBD1/E1EC2",
+          "solution": "ACCCCC/ACDDDC/ACDBDC/ACDBDC/CCDBDC/EEECCC"
         },
         {
           "id": "05",
-          "board": "NL1:A3AB/4C1/2D3/2E2B/F5/D1E1FC",
-          "solution": "AAAAAB/FFFFCB/FDDFCB/FDEFCB/FDEFCC/DDEFFC"
+          "board": "NL1:ABC3/6/3AB1/DE1ED1/6/C5",
+          "solution": "ABCCCC/ABBBBC/AAAABC/DEEEDC/DDDDDC/CCCCCC"
         },
         {
           "id": "06",
-          "board": "NL1:A5/4B1/3CD1/2B2E/2C3/A3ED",
-          "solution": "AEEEEE/AEBBBE/AEBCDE/AEBCDE/AECCDD/AEEEED"
+          "board": "NL1:3A1A/1B1CB1/2D1D1/6/5C/E4E",
+          "solution": "CCCAAA/CBCCBB/CBDDDB/CBBBBB/CCCCCC/EEEEEE"
         },
         {
           "id": "07",
-          "board": "NL1:6/1A4/B2C2/DA4/3CD1/B5",
-          "solution": "BBBBBB/BADDDB/BADCDB/DADCDB/DDDCDB/BBBBBB"
+          "board": "NL1:A3B1/2C1D1/CEFA2/3GDB/1F3G/5E",
+          "solution": "AAAABB/CCCADB/CEFADB/EEFGDB/EFFGGG/EEEEEE"
         },
         {
           "id": "08",
-          "board": "NL1:5A/2B2C/2C2B/A4D/E3E1/D5",
-          "solution": "AAAAAA/ABBCCC/ABCCBB/ABBBBD/EEEEED/DDDDDD"
+          "board": "NL1:4AB/3C2/A1DE1F/EC4/1D3F/5B",
+          "solution": "AAAAAB/ACCCBB/ACDEBF/ECDEBF/EDDEBF/EEEEBB"
         },
         {
           "id": "09",
-          "board": "NL1:A1ABCD/6/6/2DE2/1E1C2/1B4",
-          "solution": "AAABCD/BBBBCD/BEEECD/BEDECD/BEDCCD/BBDDDD"
+          "board": "NL1:1AB3/2CDA1/1CE3/6/1ED3/5B",
+          "solution": "AABBBB/ACCDAB/ACEDAB/AEEDAB/AEDDAB/AAAAAB"
         },
         {
           "id": "10",
-          "board": "NL1:A4A/6/6/2B2C/2DB2/CE2DE",
-          "solution": "AAAAAA/CCCCCC/CEEEEC/CEBBEC/CEDBEE/CEDDDE"
+          "board": "NL1:3A1B/5C/3DE1/2DE2/4BC/5A",
+          "solution": "AAAABB/ABBBBC/ABDDEC/ABDEEC/ABBBBC/AAAAAA"
         },
         {
           "id": "11",
-          "board": "NL1:6/4A1/1AB3/2CD2/6/DB3C",
-          "solution": "CCCCCC/CAAAAC/CABBBC/CCCDBC/DDDDBC/DBBBBC"
+          "board": "NL1:A1BC2/2DB2/A2D2/C5/6/E4E",
+          "solution": "ABBCCC/ABDBBC/ABDDBC/CBBBBC/CCCCCC/EEEEEE"
         },
         {
           "id": "12",
-          "board": "NL1:6/4A1/1BC3/1C4/6/DBA2D",
-          "solution": "DDDDDD/DBBBAD/DBCBAD/DCCBAD/DBBBAD/DBAAAD"
+          "board": "NL1:A5/4B1/3C2/3BAD/3C2/5D",
+          "solution": "ACCCCC/ACBBBC/ACBCCC/ACBBAD/ACCCAD/AAAAAD"
         },
         {
           "id": "13",
-          "board": "NL1:AB4/2CD2/2E1D1/3EF1/1A1B2/F4C",
-          "solution": "ABCCCC/ABCDDC/ABEEDC/ABBEFC/AABBFC/FFFFFC"
+          "board": "NL1:AB4/6/3C2/CD1EA1/3B2/DE1F1F",
+          "solution": "ABBBBB/AAAAAB/CCCCAB/CDEEAB/DDEBBB/DEEFFF"
         },
         {
           "id": "14",
-          "board": "NL1:A4A/B3C1/6/1D1EB1/4E1/CD4",
-          "solution": "AAAAAA/BBBBCC/CCCBBC/CDCEBC/CDCEEC/CDCCCC"
+          "board": "NL1:5A/ABC3/D1BEDC/6/1EF1F1/6",
+          "solution": "AAAAAA/ABCCCC/DBBEDC/DEEEDD/DEFFFD/DDDDDD"
         },
         {
           "id": "15",
-          "board": "NL1:5A/1B1C2/1D4/3E2/1DEAB1/4C1",
-          "solution": "AAAAAA/ABBCCC/ADBBBC/ADEEBC/ADEABC/AAAACC"
+          "board": "NL1:AB4/1A2C1/6/4CD/1DE2E/5B",
+          "solution": "ABBDDD/AABDCD/BBBDCD/BDDDCD/BDEEEE/BBBBBB"
         },
         {
           "id": "16",
-          "board": "NL1:A4B/6/3C2/3D2/4C1/2ABD1",
-          "solution": "ABBBBB/ABDDDD/ABDCCD/ABDDCD/ABBBCD/AAABDD"
+          "board": "NL1:1AB3/4CB/3DE1/3C2/3D2/A4E",
+          "solution": "AABBBB/ACCCCB/ACDDEE/ACDCCE/ACDDCE/ACCCCE"
         },
         {
           "id": "17",
-          "board": "NL1:A5/B3C1/AB4/5D/5C/DE3E",
-          "solution": "AAADDD/BBADCD/ABADCD/AAADCD/DDDDCC/DEEEEE"
+          "board": "NL1:5A/1B1CBD/2C3/4A1/6/D5",
+          "solution": "AAAAAA/ABCCBD/ABCBBD/ABBBAD/AAAAAD/DDDDDD"
         },
         {
           "id": "18",
-          "board": "NL1:AB3B/1C4/2AD2/3E2/1C1D2/1E4",
-          "solution": "ABBBBB/ACCCCC/AAADDC/EEEEDC/ECCDDC/EECCCC"
+          "board": "NL1:6/6/3A2/3B2/C2AD1/B1D2C",
+          "solution": "CCCCCC/CBBBBC/CBAABC/CBABBC/CBAADC/BBDDDC"
         },
         {
           "id": "19",
-          "board": "NL1:AB4/4AB/2C3/1DE1FE/2G2F/C1D2G",
-          "solution": "ABBBBB/AAAAAB/CCCEEE/CDEEFE/CDGGFF/CDDGGG"
+          "board": "NL1:3A1A/BC1BDE/2FG2/4DE/2H3/CF2HG",
+          "solution": "BBBAAA/BCBBDE/CCFGDE/CFFGDE/CFHGGG/CFHHHG"
         },
         {
           "id": "20",
@@ -542,8 +542,8 @@
         },
         {
           "id": "22",
-          "board": "NL1:A5/2B1C1/6/6/DA2CD/5B",
-          "solution": "ADDDDD/ADBBCD/ADDBCD/AADBCD/DADBCD/DDDBBB"
+          "board": "NL1:6/1A4/3B1C/2D2D/4A1/1CB3",
+          "solution": "CCCCCC/CAAAAC/CBBBAC/CBDDAD/CBBDAD/CCBDDD"
         },
         {
           "id": "23",
@@ -562,38 +562,38 @@
         },
         {
           "id": "26",
-          "board": "NL1:A4B/2C1BC/3D2/5E/2D1F1/2AFE1",
-          "solution": "ADDDBB/ADCDBC/ADCDCC/ADCCCE/ADDFFE/AAAFEE"
+          "board": "NL1:A1B3/1BC1D1/2E3/FAF1D1/4E1/C5",
+          "solution": "ABBCCC/ABCCDC/AAEEDC/FAFEDC/FFFEEC/CCCCCC"
         },
         {
           "id": "27",
-          "board": "NL1:5A/2B2C/4A1/3C2/2D1BE/D3E1",
-          "solution": "DDDDAA/DBBDAC/DBDDAC/DBDCCC/DBDBBE/DBBBEE"
+          "board": "NL1:A5/BC1CD1/3D2/1E4/1A2B1/2E3",
+          "solution": "AAAAAA/BCCCDA/BBBDDA/EEBBBA/EAAABA/EEEAAA"
         },
         {
           "id": "28",
-          "board": "NL1:A4B/4A1/1C4/1D4/5C/3B1D",
-          "solution": "AAAAAB/BBBBAB/BCCBBB/BDCCCC/BDDDDC/BBBBDD"
+          "board": "NL1:A2A1B/3B1C/1D4/E2F2/D5/F2EC1",
+          "solution": "AAAABB/EEEBBC/EDEEEC/EDFFEC/DDFEEC/FFFECC"
         },
         {
           "id": "29",
-          "board": "NL1:A2ABC/1D1E2/D5/E1B3/2FC1G/FG4",
-          "solution": "AAAABC/DDEEBC/DEEBBC/EEBBCC/FFFCCG/FGGGGG"
+          "board": "NL1:A1B3/C5/6/1DCD2/6/A3B1",
+          "solution": "AABBBB/CAAAAB/CDDDAB/CDCDAB/CCCAAB/AAAABB"
         },
         {
           "id": "30",
-          "board": "NL1:A5/1B2C1/6/2D2D/3C1A/1B4",
-          "solution": "AAADDD/BBADCD/BAADCD/BADDCD/BAACCA/BBAAAA"
+          "board": "NL1:AB1C2/4DC/DAE3/1E4/1F1FB1/6",
+          "solution": "ABBCCC/AABBDC/DAEBDD/DEEBBD/DFFFBD/DDDDDD"
         },
         {
           "id": "31",
-          "board": "NL1:A5/1BC1D1/1C2A1/1B2E1/4F1/DF2E1",
-          "solution": "AAAAAA/BBCDDA/BCCDAA/BBDDEE/DDDFFE/DFFFEE"
+          "board": "NL1:5A/1B1C2/1D3C/2E3/4E1/1A1DB1",
+          "solution": "AAAAAA/ABBCCC/ADBBBC/ADEEBB/ADDEEB/AADDBB"
         },
         {
           "id": "32",
-          "board": "NL1:6/A3B1/6/B3CD/4E1/AC1E1D",
-          "solution": "AAAAAA/ABBBBA/BBAAAA/BAACCD/AACCED/ACCEED"
+          "board": "NL1:2A1BC/1B2C1/A5/5D/1E1F2/2D1FE",
+          "solution": "AAABBC/ABBBCC/ADDDDD/DDEEED/DEEFEE/DDDFFE"
         }
       ]
     },
@@ -605,48 +605,48 @@
       "puzzles": [
         {
           "id": "01",
-          "board": "NL1:A3BCD/2E4/7/1FEF3/7/G1GAB2/C5D",
-          "solution": "AFFFBCD/AFEFBCD/AFEFBCD/AFEFBCD/AAAABCD/GGGABCD/CCCCCCD"
+          "board": "NL1:3ABCD/7/7/3E3/1B2F2/AF2EC1/G4GD",
+          "solution": "AAAABCD/ABBBBCD/ABFFFCD/ABFEFCD/ABFEFCD/AFFEECD/GGGGGGD"
         },
         {
           "id": "02",
-          "board": "NL1:5AB/1C1C3/1B4D/4E1F/1EG1G2/1D4F/6A",
-          "solution": "AAAAAAB/ACCCBBB/ABBBBDD/AEEEEDF/AEGGGDF/ADDDDDF/AAAAAAA"
+          "board": "NL1:2AB3/1C5/4D2/2E1E2/7/3ADC1/F2FB2",
+          "solution": "AAABBBB/ACCCCCB/ADDDDCB/ADEEECB/ADDDDCB/AAAADCB/FFFFBBB"
         },
         {
           "id": "03",
-          "board": "NL1:A6/1BCD1D1/1E3CB/6A/1F2F2/1E5/7",
-          "solution": "ABBBBBB/ABCDDDB/AECCCCB/AEEEEEA/AFFFFEA/AEEEEEA/AAAAAAA"
+          "board": "NL1:6A/1B5/7/4CD1/2CE1E1/7/4ADB",
+          "solution": "AAAAAAA/ABBBBBB/ADDDDDB/ADCCCDB/ADCEEEB/ADDDDDB/AAAAADB"
         },
         {
           "id": "04",
-          "board": "NL1:AB3CD/2E2F1/2G4/6D/2GB3/3E1C1/1AF4",
-          "solution": "ABBBCCD/AEEBCFD/AEGBCFD/AEGBCFD/AEGBCFF/AEEECCF/AAFFFFF"
+          "board": "NL1:A3A1B/6C/5D1/2E1E2/1DC3F/5B1/F6",
+          "solution": "AAAAABB/BBBBBBC/BDDDDDC/BDEEECC/BDCCCCF/BBBBBBF/FFFFFFF"
         },
         {
           "id": "05",
-          "board": "NL1:A6/7/1BC1C2/4B2/3DE2/FDG2F1/G2EA2",
-          "solution": "AAAAAAA/FFFFFFA/FBCCCFA/FBBBBFA/FDDDEFA/FDGEEFA/GGGEAAA"
+          "board": "NL1:6A/3B2C/2D4/2A1E2/4D2/7/E4BC",
+          "solution": "EEEEEAA/EBBBEAC/EBDDEAC/EBADEAC/EBADDAC/EBAAAAC/EBBBBBC"
         },
         {
           "id": "06",
-          "board": "NL1:6A/7/2B2C1/3D3/2DE1C1/1FE2B1/1AF4",
-          "solution": "AAAAAAA/AFFFFFF/AFBBBCF/AFDDBCF/AFDEBCF/AFEEBBF/AAFFFFF"
+          "board": "NL1:A6/5BC/3D3/A1B2E1/2D4/1F1FGEG/6C",
+          "solution": "ACCCCCC/ACBBBBC/ACBDGGG/ACBDGEG/CCDDGEG/CFFFGEG/CCCCCCC"
         },
         {
           "id": "07",
-          "board": "NL1:AB5/1C3A1/7/4DED/1C5/5E1/B6",
-          "solution": "ABBBBBB/ACAAAAB/ACABBBB/ACABDED/ACABDED/AAABDED/BBBBDDD"
+          "board": "NL1:ABCD1DE/7/5C1/3F1G1/7/1B2GF1/3AE2",
+          "solution": "ABCDDDE/ABCCCCE/ABGGGCE/ABGFGGE/ABGFFFE/ABGGGFE/AAAAEEE"
         },
         {
           "id": "08",
-          "board": "NL1:3A3/5B1/7/3C1C1/1D5/1E2E2/AB4D",
-          "solution": "AAAADDD/ADDDDBD/ADBBBBD/ADBCCCD/ADBBBBD/AEEEEBD/ABBBBBD"
+          "board": "NL1:1A5/1B1C3/4D1B/2E1E1C/5DA/1F3F1/7",
+          "solution": "AABBBBB/ABBCCCB/ADDDDCB/ADEEECC/ADDDDDA/AFFFFFA/AAAAAAA"
         },
         {
           "id": "09",
-          "board": "NL1:7/5A1/2B2C1/4A1D/3EF1C/3B3/D4EF",
-          "solution": "DDDDDDD/DEEEAAD/DEBEACD/DEBEACD/DEBEFCC/DEBBFFF/DEEEEEF"
+          "board": "NL1:6A/1B5/2A4/C3D2/D6/7/CE2EB1",
+          "solution": "AAAAAAA/ABBBBBB/AAACCCB/CCCCDCB/DDDDDCB/CCCCCCB/CEEEEBB"
         },
         {
           "id": "10",
@@ -655,8 +655,8 @@
         },
         {
           "id": "11",
-          "board": "NL1:A5A/B5C/C3D2/2E4/2DEB2/6F/F6",
-          "solution": "AAAAAAA/BBBBBBC/CDDDDBC/CDEEBBC/CDDEBCC/CCCCCCF/FFFFFFF"
+          "board": "NL1:A4BC/2D4/AE4F/G4C1/F1DE3/4GB1/7",
+          "solution": "AEEEBBC/AEDEBCC/AEDEBCF/GGDEBCF/FGDEBBF/FGGGGBF/FFFFFFF"
         },
         {
           "id": "12",
@@ -685,8 +685,8 @@
         },
         {
           "id": "17",
-          "board": "NL1:A6/B1C4/4D2/2D2A1/E6/1F2F2/EB4C",
-          "solution": "AACCCCC/BACAAAC/BAAADAC/BBDDDAC/EBBBBBC/EFFFFBC/EBBBBBC"
+          "board": "NL1:A3B1B/C1C4/DE5/5E1/FA2D2/2F3G/G6",
+          "solution": "AAAABBB/CCCAAAA/DEEEEEA/DDDDDEA/FAAADAA/FFFAAAG/GGGGGGG"
         },
         {
           "id": "18",
@@ -720,8 +720,8 @@
         },
         {
           "id": "24",
-          "board": "NL1:6A/1B4C/6D/3D1EC/4E2/6B/1A5",
-          "solution": "AAAAAAA/ABCCCCC/ABCDDDD/ABCDEEC/ABCCECC/ABBCCCB/AABBBBB"
+          "board": "NL1:1AB2CD/2E4/6A/5D1/2B1F2/2E1CF1/7",
+          "solution": "AABBCCD/AEEBCDD/AEBBCDA/AEBCCDA/AEBCFFA/AEECCFA/AAAAAAA"
         },
         {
           "id": "25",
@@ -740,8 +740,8 @@
         },
         {
           "id": "28",
-          "board": "NL1:A5B/C2D1E1/1A1C3/7/F6/3B3/1F3DE",
-          "solution": "AABBBBB/CABDDEE/CABCDDE/CCBCCDE/FCBBCDE/FCCBCDE/FFCCCDE"
+          "board": "NL1:2A4/AB2C1B/D3E1C/3F3/1E3G1/1F5/DH2GH1",
+          "solution": "AAABBBB/ABBBCCB/DEEEECC/DEFFHHH/DEFHHGH/DFFHGGH/DHHHGHH"
         },
         {
           "id": "29",
@@ -755,8 +755,8 @@
         },
         {
           "id": "31",
-          "board": "NL1:3AB2/4C1B/2D4/1E5/1DF4/3F2C/A5E",
-          "solution": "AAAABBB/AEEECCB/AEDEECC/AEDDEEC/ADFDDEC/ADFFDEC/ADDDDEE"
+          "board": "NL1:A6/3B1C1/1DB2E1/3C3/1F3D1/1G3EA/1FG4",
+          "solution": "ADDDDDD/ADBBCCD/ADBCCED/AAACEED/FFAAEDD/FGGAEEA/FFGAAAA"
         },
         {
           "id": "32",
@@ -778,13 +778,13 @@
         },
         {
           "id": "02",
-          "board": "NL1:8/A5B1/C1D3D1/4B1E1/6C1/2F2F2/5E2/7A",
-          "solution": "AAAAAAAA/ABBBBBBA/CBDDDDDA/CBBBBEEA/CEEEEECA/CEFFFFCA/CEEEEECA/CCCCCCCA"
+          "board": "NL1:A6B/CD3E2/1A6/2D5/6F1/3BFEG1/2G5/C7",
+          "solution": "AAAAFFFB/CDDAFEFB/CADAFEFB/CADAFEFB/CAAAFEFB/CBBBFEGB/CBGGGGGB/CBBBBBBB"
         },
         {
           "id": "03",
-          "board": "NL1:A1BC3A/D4E2/4F3/5CE1/5F2/2B5/8/7D",
-          "solution": "AABCCCCA/DABEEECA/DABEFCCA/DABEFCEA/DABEFFEA/DABEEEEA/DAAAAAAA/DDDDDDDD"
+          "board": "NL1:1AB4B/8/2C5/5DC1/3E4/2D5/A1E1F3/G1G2HFH",
+          "solution": "AABBBBBB/AEEEEEEE/AECCCCCE/AEDDDDCE/AEDEEEEE/AEDHHHHH/AEEHFFFH/GGGHHHFH"
         },
         {
           "id": "04",
@@ -793,13 +793,13 @@
         },
         {
           "id": "05",
-          "board": "NL1:2AB3B/1C6/8/8/3DE2C/1F6/1G2E3/2A2DGF",
-          "solution": "AAABBBBB/ACCCCCCC/AFFFFFFC/AFGGGGFC/AFGDEGFC/AFGDEGFF/AGGDEGGF/AAADDDGF"
+          "board": "NL1:3A2AB/1C4D1/8/5E2/F7/2BG4/F2D1EC1/G7",
+          "solution": "DDDAAAAB/DCDDDDDB/DCCCCCCB/DDDDDECB/FGGGDECB/FGBGDECB/FGBDDECB/GGBBBBBB"
         },
         {
           "id": "06",
-          "board": "NL1:7A/1B6/8/5C2/3DCD2/2E3B1/6F1/3AFE2",
-          "solution": "AAAAAAAA/ABEEEEEE/ABEDDDDE/ABEDCCDE/ABEDCDDE/ABEBBBBE/ABBBFFFE/AAAAFEEE"
+          "board": "NL1:A7/B7/1C3DC1/3E1E2/A4D1F/5B2/8/F7",
+          "solution": "AAAAAAAA/BCCCCCCA/BCDDDDCA/BBDEEEAA/ABDDDDAF/ABBBBBAF/AAAAAAAF/FFFFFFFF"
         },
         {
           "id": "07",
@@ -813,8 +813,8 @@
         },
         {
           "id": "09",
-          "board": "NL1:5A2/3BCD2/2EAF3/6D1/2EB2F1/8/1G5G/2CH3H",
-          "solution": "CCCCCAAA/CBBBCDDA/CBEAFFDA/CBEAAFDA/CBEBAFFA/CBBBAAAA/CGGGGGGG/CCCHHHHH"
+          "board": "NL1:A7/6B1/2BCD3/4EC2/6E1/F7/6DG/FAG5",
+          "solution": "ADDDDDDD/ADBBBBBD/ADBCDDDD/ADDCECCC/AADCEEEC/FADCCCCC/FADDDDDG/FAGGGGGG"
         },
         {
           "id": "10",
@@ -828,8 +828,8 @@
         },
         {
           "id": "12",
-          "board": "NL1:6AB/A5C1/2D1E1E1/CF6/1B4D1/1G4F1/1H1H2G1/8",
-          "solution": "AAAAAAAB/ACCCCCCB/CCDDEEEB/CFFDDDDB/BBFFFFDB/BGGGGFFB/BHHHGGGB/BBBBBBBB"
+          "board": "NL1:3AB1CD/8/1EBE3F/1G6/8/1A1H4/IH1G4/2IC2DF",
+          "solution": "AAAABCCD/AEEEBCDD/AEBEBCDF/AGBBBCDF/AGGGGCDF/AAHHGCDF/IHHGGCDF/IIICCCDF"
         },
         {
           "id": "13",
@@ -878,8 +878,8 @@
         },
         {
           "id": "22",
-          "board": "NL1:A6B/1C3D2/5E2/1AF5/4D3/3C4/1G2EF2/B1G5",
-          "solution": "AAAFFFFB/CCAFDDFB/CAAFDEFB/CAFFDEFB/CCCCDEFB/BBBCEEFB/BGBBEFFB/BGGBBBBB"
+          "board": "NL1:5AB1/1C6/1A2DE2/D2E4/4F3/1G1G4/2FC3H/B5H1",
+          "solution": "AAAAAABB/ACCCCCCB/AADDDECB/DDDEEECB/FFFFFCCB/FGGGCCBB/FFFCCBBH/BBBBBBHH"
         },
         {
           "id": "23",
@@ -893,8 +893,8 @@
         },
         {
           "id": "25",
-          "board": "NL1:4A1BA/8/2C1C2D/3B4/7E/FG1GF1E1/6DH/H7",
-          "solution": "AAAAABBA/ABBBBBAA/ABCCCAAD/ABBBAADD/AAAAADDE/FGGGFDEE/FFFFFDDH/HHHHHHHH"
+          "board": "NL1:1ABC1DED/A4E2/B7/3F4/6GF/2H2GI1/2JH1JC1/7I",
+          "solution": "AABCDDED/ABBCDEED/BBCCDDDD/CCCFFFFF/CJJJJGGF/CJHHJGII/CJJHJJCI/CCCCCCCI"
         },
         {
           "id": "26",
@@ -908,8 +908,8 @@
         },
         {
           "id": "28",
-          "board": "NL1:A7/B3C1D1/1E1C2A1/E2D4/6F1/3G3H/1IG4F/1BI4H",
-          "solution": "AAAAAAAA/BBBCCDDA/EEBCDDAA/EBBDDHHH/BBIIIHFH/BIIGIHFH/BIGGIHFF/BBIIIHHH"
+          "board": "NL1:AB6/2C2D2/1C2EF2/8/1B3A2/5D2/1F2E3/3G3G",
+          "solution": "ABBBEEEE/ACCBEDDE/ACBBEFDE/ABBFFFDE/ABFFAADE/AFFAADDE/AFAAEEEE/AAAGGGGG"
         },
         {
           "id": "29",
@@ -918,8 +918,8 @@
         },
         {
           "id": "30",
-          "board": "NL1:5A1B/1C2BC2/8/DE6/4A3/1F5G/4G2H/D1F2EH1",
-          "solution": "BBBBBAAB/BCCCBCAB/BBBCCCAB/DEBBAAAB/DEEBABBB/DFEBBBGG/DFEEGGGH/DFFEEEHH"
+          "board": "NL1:6AB/5C2/2D2B1E/5C2/7F/4G3/4D1FE/1A2G3",
+          "solution": "AAAAAAAB/AGGGCCBB/AGDGCBBE/AGDGCCEE/AGDGGEEF/AGDDGEFF/AGGDDEFE/AAGGGEEE"
         },
         {
           "id": "31",
