@@ -1,5 +1,7 @@
+import { solveStars } from '@libs/game-puzzle-shared-ts/puzzle-stars';
 import type { ContentAttemptPlace } from '@libs/puzzle-draft-client-ts/content-places';
 import type { PuzzleContentFrame } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
+import { PuzzleScore } from '@pkgs/game-board-ui-client-ts/composition';
 import {
   type CompanionPrompt,
   Guidance,
@@ -8,6 +10,7 @@ import {
   GameActivity,
   Playfield,
   PlaySession,
+  useResultReveal,
 } from '@pkgs/game-ui-client-ts/game-activity';
 import { Achievement } from '@pkgs/game-ui-client-ts/game-result/completion';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
@@ -75,6 +78,7 @@ export type PuzzlePackStageScreenViewProps = {
   /** Why the last change was not saved; the earlier position is kept. */
   readonly changeError: string | null;
   readonly complete: boolean;
+  readonly hintsUsed?: number | undefined;
   /** True when completing this attempt finishes every puzzle in the pack. */
   readonly packComplete?: boolean | undefined;
   /**
@@ -216,7 +220,7 @@ function SolvedCard(props: {
   readonly prompt: CompanionPrompt | undefined;
   readonly attempt: Pick<
     PuzzlePackStageScreenViewProps,
-    'packComplete' | 'pack'
+    'packComplete' | 'pack' | 'playtest' | 'hintsUsed'
   >;
 }): JSX.Element {
   const { t } = useLingui();
@@ -229,15 +233,24 @@ function SolvedCard(props: {
       titleId="puzzle-solved-title"
       testId="puzzle-solved"
       feedback={
-        <Guidance
-          purpose="completion"
-          prompt={props.prompt}
-          message={
-            props.attempt.packComplete && props.attempt.pack
-              ? t`You finished every puzzle in ${props.attempt.pack.title}.`
-              : t`You found it.`
-          }
-        />
+        <>
+          <Show when={!props.attempt.playtest}>
+            <PuzzleScore stars={solveStars(props.attempt.hintsUsed ?? 0)} />
+          </Show>
+          <Guidance
+            purpose="completion"
+            prompt={props.prompt}
+            message={
+              props.attempt.packComplete && props.attempt.pack
+                ? t`You finished every puzzle in ${props.attempt.pack.title}.`
+                : props.attempt.playtest
+                  ? t`You found it.`
+                  : props.attempt.hintsUsed
+                    ? t`Solve without hints to earn all three stars.`
+                    : t`Three stars! You solved it without hints.`
+            }
+          />
+        </>
       }
     />
   );
@@ -432,6 +445,7 @@ function useAttemptPrompts(props: StageSessionProps) {
 
 function AttemptStageSession(props: StageSessionProps): JSX.Element {
   const { solved, device, board, result } = useAttemptPrompts(props);
+  const reveal = useResultReveal(solved);
   return (
     <PlaySession
       task="puzzle"
@@ -448,7 +462,7 @@ function AttemptStageSession(props: StageSessionProps): JSX.Element {
       acknowledged={props.resultDismissed}
       onAcknowledge={props.onResultDismissedChange}
       outcome={
-        <Show when={solved()}>
+        <Show when={reveal()}>
           <SolvedCard prompt={result()} attempt={props.attempt} />
         </Show>
       }

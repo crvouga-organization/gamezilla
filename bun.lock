@@ -1412,6 +1412,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/chess-companion-shared-ts": "workspace:*",
         "@pkgs/chess-rules-shared-ts": "workspace:*",
         "@pkgs/turn-game-shared-ts": "workspace:*",
         "@pkgs/uuid-shared-ts": "workspace:*",
@@ -3797,6 +3798,7 @@
         "@libs/how-to-play-client-ts": "workspace:*",
         "@libs/quoridor-shared-ts": "workspace:*",
         "@lingui/core": "catalog:",
+        "@pkgs/a11y-shared-ts": "workspace:*",
         "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/async-root-client-ts": "workspace:*",
         "@pkgs/lingui-solid-client-ts": "workspace:*",

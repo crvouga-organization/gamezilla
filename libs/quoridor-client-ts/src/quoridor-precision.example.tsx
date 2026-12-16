@@ -1,5 +1,5 @@
+import { ancestorsOf } from '@pkgs/a11y-shared-ts/dom-access';
 import { expect, userEvent, within } from 'storybook/test';
-import { ancestorsOf } from './quoridor-ancestors';
 
 export async function expectQuoridorWorkingArea(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
@@ -74,7 +74,7 @@ function clipFailures(
 }
 
 function clippingOf(
-  parent: HTMLElement,
+  parent: Element,
   rect: DOMRect,
   view: DocumentView
 ): string[] {
@@ -91,7 +91,7 @@ function clippingOf(
     (rect.top < bounds.top || rect.bottom > bounds.bottom)
   )
     failures.push(
-      `vertically clipped by ${parent.dataset['component'] ?? parent.tagName}: target ${rect.top}..${rect.bottom}, ancestor ${bounds.top}..${bounds.bottom}, overflow ${style.overflowY}`
+      `vertically clipped by ${parent.getAttribute('data-component') ?? parent.tagName}: target ${rect.top}..${rect.bottom}, ancestor ${bounds.top}..${bounds.bottom}, overflow ${style.overflowY}`
     );
   return failures;
 }

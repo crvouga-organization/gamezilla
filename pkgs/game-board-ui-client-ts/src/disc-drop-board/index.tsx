@@ -109,6 +109,7 @@ export function DiscDropBoard(props: DiscDropBoardProps): JSX.Element {
       data-preview-cell={input.target() ?? -1}
       data-cells={JSON.stringify(props.cells)}
       data-playable={String(props.interactive && !thumbnail())}
+      data-follow={(!thumbnail() && props.animated !== false) || undefined}
       data-won={String(props.winning.length > 0)}
       data-keyboard-help={String(input.keyboard())}
       {...dataAttrs({ component: 'DiscDropBoard', testid: props.testId })}

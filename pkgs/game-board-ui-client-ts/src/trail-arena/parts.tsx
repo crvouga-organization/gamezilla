@@ -238,12 +238,18 @@ export function CrashMarker(props: {
       data-offset={offset()}
       transform={`translate(${props.crash.x + 0.5 + offset()} ${props.crash.y + 0.5 - offset()}) scale(${scale()})`}
     >
-      <circle class={styles['impact']} r="0.85" />
       <path class={styles['crashBadge']} d="M0 -0.74L0.74 0L0 0.74L-0.74 0Z" />
       <path
         class={styles['crashCross']}
         d="M-0.24 -0.24L0.24 0.24M0.24 -0.24L-0.24 0.24"
       />
+      <g transform={`translate(${-CRASH_BADGE_OFFSET} ${CRASH_BADGE_OFFSET})`}>
+        <circle class={styles['impact']} r="0.85" />
+        <path
+          class={styles['sparks']}
+          d="M0 -1v-.55M1 0h.55M0 1v.55M-1 0h-.55"
+        />
+      </g>
     </g>
   );
 }

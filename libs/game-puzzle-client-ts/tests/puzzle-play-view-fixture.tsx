@@ -84,6 +84,7 @@ export const SOLVED: Partial<PuzzleStageScreenViewProps> = {
   result: {
     completion: {
       outcome: 'solved',
+      stars: 3,
       ratingBefore: 1500,
       ratingAfter: 1516,
       delta: 16,

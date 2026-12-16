@@ -6,11 +6,13 @@ import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';
 import styles from './puzzle-grid.module.css';
+import { StarRow } from './stars';
 
 export type PuzzleGridTileState = 'solved' | 'current' | 'open';
 
 export type PuzzleGridTile = {
   readonly key: string;
+  readonly stars?: 1 | 2 | 3 | undefined;
   readonly number: number;
   readonly label: string;
   readonly state: PuzzleGridTileState;
@@ -29,7 +31,7 @@ export type PuzzleGridProps = {
 /**
  * `PuzzleGrid` -- the puzzles of an ordered pack as numbered tiles, many to
  * a row, so a long pack reads at a glance instead of down one tall list. A
- * solved puzzle shows a check behind its number and the next one to play is
+ * solved puzzle shows its stars or a completion check and the next one to play is
  * filled, so where the person stands is the first thing seen. Each tile is
  * one button named by its `label`; tiles wrap to the width they have.
  */
@@ -59,10 +61,17 @@ export function PuzzleGrid(props: PuzzleGridProps): JSX.Element {
                 ...tile().dataSet,
               })}
             >
-              <Show when={tile().state === 'solved'}>
+              <Show when={tile().state === 'solved' && !tile().stars}>
                 <span class={styles['check']} aria-hidden="true">
                   <CheckIcon size="sm" tone="inherit" bold />
                 </span>
+              </Show>
+              <Show when={tile().stars}>
+                {(stars) => (
+                  <span class={styles['award']}>
+                    <StarRow count={stars()} />
+                  </span>
+                )}
               </Show>
               <span class={styles['number']} aria-hidden="true">
                 {tile().number}

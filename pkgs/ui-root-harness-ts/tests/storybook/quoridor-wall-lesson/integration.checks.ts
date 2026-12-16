@@ -113,6 +113,13 @@ test('Classic route analysis keeps the lesson explanation clear of the desktop c
   expect(comparison.x + comparison.width).toBeLessThanOrEqual(controls.x);
   await page.mouse.up();
   await expect(page.getByTestId('practice-next')).toBeEnabled();
+  await page
+    .locator('#storybook-root')
+    .evaluate((root) =>
+      root.dispatchEvent(
+        new CustomEvent('advance-story-time', { detail: 1250 })
+      )
+    );
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByTestId('practice-details').click();
   await expect(explanation).toBeInViewport({ ratio: 1 });
