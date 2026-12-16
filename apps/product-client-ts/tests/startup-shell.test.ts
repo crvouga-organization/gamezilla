@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
-import { startupShellIssues } from '@pkgs/ui-root-shared-ts/testing';
+import {
+  androidLaunchColorIssues,
+  startupShellIssues,
+} from '@pkgs/ui-root-shared-ts/testing';
 import { openingDocument } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 
 const opening = openingDocument(
@@ -102,10 +104,7 @@ test('android splash colors are the light and dark theme canvases', async () => 
   const res = join(import.meta.dir, '../android/app/src/main/res');
   const light = await Bun.file(join(res, 'values/colors.xml')).text();
   const dark = await Bun.file(join(res, 'values-night/colors.xml')).text();
-  expect(light).toContain(COLOR_PALETTES.light.background);
-  expect(dark).toContain(COLOR_PALETTES.dark.background);
-  expect(light).not.toContain(COLOR_PALETTES.dark.background);
-  expect(dark).not.toContain(COLOR_PALETTES.light.background);
+  expect(androidLaunchColorIssues(light, dark)).toEqual([]);
 });
 
 test('iOS displays only the launch canvas until SwiftUI draws the current icon', async () => {

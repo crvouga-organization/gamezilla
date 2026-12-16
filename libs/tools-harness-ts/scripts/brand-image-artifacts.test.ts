@@ -191,38 +191,6 @@ describe('brand artwork pixels', () => {
     }
   });
 
-  test('a light launch image opens on the light theme canvas', async () => {
-    const png = await renderBrandImage(
-      {
-        path: 'launch.png',
-        width: 8,
-        height: 8,
-        splash: true,
-        scheme: 'light',
-      },
-      PRODUCT
-    );
-    const { data } = await sharp(png)
-      .raw()
-      .toBuffer({ resolveWithObject: true });
-    expect(`#${data.subarray(0, 3).toString('hex')}`).toBe(
-      COLOR_PALETTES.light.background
-    );
-  });
-
-  test('the native launch canvas defines the light canvas and a dark appearance', () => {
-    const colorset = launchCanvasColorset();
-    const channel = (color: string, start: number) =>
-      '0x' + color.slice(start, start + 2);
-    for (const scheme of ['light', 'dark'] as const) {
-      const color = COLOR_PALETTES[scheme].background;
-      expect(colorset).toContain(channel(color, 1));
-      expect(colorset).toContain(channel(color, 3));
-      expect(colorset).toContain(channel(color, 5));
-    }
-    expect(colorset).toContain('"value": "dark"');
-  });
-
   test('a launch image opens on the product canvas around the configured mark', async () => {
     const identity = syntheticIdentity();
     const png = await renderBrandImage(
@@ -255,5 +223,39 @@ describe('brand artwork pixels', () => {
     expect([...data.subarray(0, 3)]).toEqual([255, 0, 0]);
     const center = (32 * info.width + 32) * info.channels;
     expect([...data.subarray(center, center + 3)]).toEqual([0, 0, 255]);
+  });
+});
+
+describe('launch canvas themes', () => {
+  test('a light launch image opens on the light theme canvas', async () => {
+    const png = await renderBrandImage(
+      {
+        path: 'launch.png',
+        width: 8,
+        height: 8,
+        splash: true,
+        scheme: 'light',
+      },
+      PRODUCT
+    );
+    const { data } = await sharp(png)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    expect(`#${data.subarray(0, 3).toString('hex')}`).toBe(
+      COLOR_PALETTES.light.background
+    );
+  });
+
+  test('the native launch canvas defines the light canvas and a dark appearance', () => {
+    const colorset = launchCanvasColorset();
+    const channel = (color: string, start: number) =>
+      '0x' + color.slice(start, start + 2);
+    for (const scheme of ['light', 'dark'] as const) {
+      const color = COLOR_PALETTES[scheme].background;
+      expect(colorset).toContain(channel(color, 1));
+      expect(colorset).toContain(channel(color, 3));
+      expect(colorset).toContain(channel(color, 5));
+    }
+    expect(colorset).toContain('"value": "dark"');
   });
 });

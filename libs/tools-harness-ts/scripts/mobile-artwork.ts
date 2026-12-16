@@ -4,9 +4,9 @@ import { dirname, join } from 'node:path';
 import type { ProductIdentity } from '@libs/product-identity-shared-ts/product-identity';
 import {
   type BrandImageArtifact,
+  LAUNCH_CANVAS_COLORS,
   renderBrandImage,
 } from '@libs/ui-identity-harness-ts/artwork';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
 
 const root = join(import.meta.dirname, '../../..');
 const client = 'apps/product-client-ts';
@@ -74,12 +74,12 @@ export function launchCanvasColorset(): string {
         colors: [
           {
             idiom: 'universal',
-            color: canvasColor(COLOR_PALETTES.light.background),
+            color: canvasColor(LAUNCH_CANVAS_COLORS.light),
           },
           {
             appearances: [{ appearance: 'luminosity', value: 'dark' }],
             idiom: 'universal',
-            color: canvasColor(COLOR_PALETTES.dark.background),
+            color: canvasColor(LAUNCH_CANVAS_COLORS.dark),
           },
         ],
         info: { author: 'xcode', version: 1 },

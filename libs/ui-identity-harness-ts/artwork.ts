@@ -15,6 +15,11 @@ export const BRAND_VISUALS = {
   backgroundColor: COLOR_PALETTE.background,
 } as const;
 
+export const LAUNCH_CANVAS_COLORS = {
+  light: COLOR_PALETTES.light.background,
+  dark: COLOR_PALETTES.dark.background,
+} as const;
+
 export type BrandImageArtifact = {
   readonly path: string;
   readonly width: number;

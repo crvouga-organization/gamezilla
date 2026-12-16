@@ -72,19 +72,52 @@ export function startupShellIssues(
   return [...shellIssues, ...colorIssues(html)];
 }
 
+function hasCssDeclaration(
+  html: string,
+  selector: string,
+  declaration: string
+): boolean {
+  for (const segment of html.split(`${selector}{`).slice(1)) {
+    const end = segment.indexOf('}');
+    if (end !== -1 && segment.slice(0, end).includes(declaration)) return true;
+  }
+  return false;
+}
+
 export function launchCanvasIssues(html: string): string[] {
   const issues: string[] = [];
   for (const scheme of ['dark', 'light'] as const) {
-    const block =
-      scheme === 'dark'
-        ? /:root\{([^}]*)\}/.exec(html)?.[1]
-        : /:root\[data-theme="light"\]\{([^}]*)\}/.exec(html)?.[1];
+    const selector = scheme === 'dark' ? ':root' : ':root[data-theme="light"]';
     const canvas = `--ui-launch-canvas:${COLOR_PALETTES[scheme].background}`;
-    if (block === undefined || !block.includes(canvas)) {
+    if (!hasCssDeclaration(html, selector, canvas)) {
       issues.push(
         'the ' + scheme + ' opening backdrop differs from the theme canvas'
       );
     }
+  }
+  return issues;
+}
+
+export function androidLaunchColorIssues(
+  lightXml: string,
+  darkXml: string
+): readonly string[] {
+  const issues: string[] = [];
+  if (
+    !lightXml.includes(COLOR_PALETTES.light.background) ||
+    lightXml.includes(COLOR_PALETTES.dark.background)
+  ) {
+    issues.push(
+      'the light Android splash color differs from the light theme canvas'
+    );
+  }
+  if (
+    !darkXml.includes(COLOR_PALETTES.dark.background) ||
+    darkXml.includes(COLOR_PALETTES.light.background)
+  ) {
+    issues.push(
+      'the dark Android splash color differs from the dark theme canvas'
+    );
   }
   return issues;
 }
