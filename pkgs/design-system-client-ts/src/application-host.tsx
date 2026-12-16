@@ -10,10 +10,13 @@ export function AppPreferences(props: {
   readonly kv: Parameters<typeof KvProvider>[0]['value'];
   readonly motion: MotionPreferencePort;
   readonly location?: 'application' | 'embedded' | undefined;
+  readonly viewport?:
+    | { readonly width: number; readonly height: number }
+    | undefined;
   readonly children: JSX.Element;
 }): JSX.Element {
   const kv = untrack(() => props.kv);
-  const viewport = useTestViewport();
+  const viewport = untrack(() => props.viewport) ?? useTestViewport();
   const motion = untrack(() => props.motion);
   const ownsDocument = untrack(() => props.location !== 'embedded');
   const [reduced, setReduced] = createSignal(motion.reduced());
