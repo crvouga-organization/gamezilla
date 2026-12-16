@@ -1,5 +1,8 @@
 import { acceptGameMatch } from '@libs/game-matchmaking-shared-ts/match-handoff';
-import { OpponentRequested } from '@libs/game-matchmaking-shared-ts/opponent-requested';
+import {
+  OpponentRequested,
+  OpponentRetryDue,
+} from '@libs/game-matchmaking-shared-ts/opponent-requested';
 import { scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { playerIdOf } from '@libs/harness-ts/identity';
@@ -64,11 +67,13 @@ export const controlledMultiplayerCommand = scenarioAction({
       }
       const later = new Date(s.harness.clock.now() + 86_400_000).toISOString();
       await tx.run(sql`UPDATE outbox_events SET available_at = ${later}
-          WHERE type = ${OpponentRequested.type} AND deleted_at IS NULL`);
+          WHERE type IN (${OpponentRequested.type}, ${OpponentRetryDue.type})
+            AND deleted_at IS NULL`);
       await tx.run(sql`UPDATE outbox_deliveries SET available_at = ${later}
           WHERE processed_at IS NULL AND event_id IN (
             SELECT id FROM outbox_events
-             WHERE type = ${OpponentRequested.type} AND deleted_at IS NULL
+             WHERE type IN (${OpponentRequested.type}, ${OpponentRetryDue.type})
+               AND deleted_at IS NULL
           )`);
       return [serverEnv.actorId];
     });
