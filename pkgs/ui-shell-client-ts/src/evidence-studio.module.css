@@ -60,7 +60,6 @@
   max-height: 100%;
   display: block;
   border-radius: var(--ui-radius-card);
-  border: 1px solid var(--ui-color-border);
   box-shadow: var(--ui-elev-overlay);
   touch-action: none;
   cursor: crosshair;
