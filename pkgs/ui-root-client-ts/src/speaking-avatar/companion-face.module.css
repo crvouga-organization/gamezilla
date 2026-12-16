@@ -6,23 +6,23 @@
   transform-origin: 50% 90%;
   transition: rotate var(--ui-duration-slow) var(--ui-easing-standard);
   &[data-mood="thinking"] {
-    rotate: -3deg;
+    rotate: -2deg;
   }
   &[data-mood="curious"] {
-    rotate: 4deg;
+    rotate: 3deg;
   }
   &[data-mood="kind"] {
-    rotate: -3deg;
+    rotate: -2.5deg;
   }
   &[data-mood="concerned"] {
-    rotate: 4deg;
+    rotate: 2.5deg;
   }
   &[data-mood="surprised"],
   &[data-mood="alarmed"] {
-    rotate: -4deg;
+    rotate: -3deg;
   }
   &[data-mood="pleased"] {
-    rotate: 3deg;
+    rotate: 2deg;
   }
   &[data-speaking="true"] {
     rotate: 0deg;
@@ -30,9 +30,7 @@
 }
 
 .patch,
-.patch::after,
-.glow,
-.mouth {
+.patch::after {
   position: absolute;
   background-image: var(--companion-art);
 }
@@ -67,11 +65,11 @@
     left: 59.9%;
   }
   &[data-part="mouth"] {
-    --companion-feather-x: 8%;
-    top: 67.5%;
-    left: 34%;
-    width: 32%;
-    height: 17%;
+    --companion-feather-x: 10%;
+    top: 67%;
+    left: 33.5%;
+    width: 33%;
+    height: 18%;
     background-position: 30.206% 81.325%;
     background-size: 3333.333% 588.235%;
   }
@@ -86,6 +84,23 @@
       var(--ui-color-text) 70%
     );
   }
+}
+
+.crown {
+  position: absolute;
+  top: 6%;
+  left: 34%;
+  width: 32%;
+  height: 9%;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-avatar-top);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ui-duration-normal) var(--ui-easing-standard);
+}
+
+.face[data-speaking="true"] .crown {
+  opacity: 0.45;
 }
 
 .eye {
@@ -105,118 +120,170 @@
   }
 }
 
-.glow {
-  inset: 0;
-  background-position: 31.4% 42.96%;
-  background-size: 952.381% 526.316%;
-  clip-path: inset(4% 5% round 45% / 26%);
-  transition: clip-path var(--ui-duration-fast) var(--ui-easing-standard);
-  .eye[data-eye="right"] & {
-    background-position: 69.2% 42.96%;
-  }
+.eyeSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: center;
+  transition:
+    transform var(--ui-duration-fast) var(--ui-easing-standard),
+    filter var(--ui-duration-fast) var(--ui-easing-standard);
+}
+
+.eyeFill {
+  fill: var(--ui-color-info);
+  transition:
+    fill var(--ui-duration-fast) var(--ui-easing-standard),
+    opacity var(--ui-duration-fast) var(--ui-easing-standard);
+}
+
+.eyeGlint {
+  fill: var(--ui-color-on-primary);
+  opacity: 0.72;
+  transition: opacity var(--ui-duration-fast) var(--ui-easing-standard);
+}
+
+.eyeHappyArc {
+  color: var(--ui-color-info);
+  opacity: 0;
+  transition:
+    opacity var(--ui-duration-fast) var(--ui-easing-standard),
+    color var(--ui-duration-fast) var(--ui-easing-standard);
 }
 
 .mouth {
-  top: 70.5%;
-  left: 37%;
-  width: 26%;
-  height: 11.5%;
-  background-position: 50% 79.661%;
-  background-size: 384.615% 869.565%;
-  clip-path: inset(9% 2% 9% 2% round 14% / 41%);
-  transition:
-    transform var(--ui-duration-fast) var(--ui-easing-standard),
-    clip-path var(--ui-duration-fast) var(--ui-easing-standard);
+  position: absolute;
+  top: 68.8%;
+  left: 36%;
+  width: 28%;
+  height: 14%;
+  transform-origin: center;
+  transition: transform var(--ui-duration-fast) var(--ui-easing-standard);
+}
+
+.mouthSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--ui-color-info);
+}
+
+.mouthOpening {
+  fill: var(--ui-color-well);
+  stroke: var(--ui-color-edge-light);
+  stroke-width: 1.5;
+  opacity: 0;
+  transition: opacity var(--ui-duration-fast) var(--ui-easing-standard);
+}
+
+.mouthLipTop {
+  fill: var(--ui-color-info);
+  opacity: 0;
+  transition: opacity var(--ui-duration-fast) var(--ui-easing-standard);
+}
+
+.mouthLine {
+  opacity: 0.85;
+  transition: opacity var(--ui-duration-fast) var(--ui-easing-standard);
+}
+
+.mouthConcernLine {
+  opacity: 0;
+  transition: opacity var(--ui-duration-fast) var(--ui-easing-standard);
+}
+
+.face[data-speaking="true"] {
+  .mouthOpening {
+    opacity: 1;
+  }
+  .mouthLipTop {
+    opacity: 0.85;
+  }
+  .mouthLine,
+  .mouthConcernLine {
+    opacity: 0;
+  }
+  .eyeFill,
+  .eyeHappyArc {
+    filter: brightness(1.16);
+  }
 }
 
 .face[data-mood="pleased"],
 .face[data-mood="delighted"] {
   .eye {
-    --companion-eye-y: 4%;
-    --companion-eye-wide: 1.3;
-    mask-image: radial-gradient(
-      31% 27% at 50% 70%,
-      transparent 94%,
-      var(--ui-color-text)
-    );
+    --companion-eye-y: 3%;
+    --companion-eye-wide: 1.18;
   }
-  .glow {
-    clip-path: inset(4% 5% 34% round 45% / 26% 26% 10% 10%);
+  .eyeFill,
+  .eyeGlint {
+    opacity: 0;
   }
-  .mouth {
-    clip-path: inset(34% 12% 9% 12% round 9% 9% 38% 38% / 14% 14% 56% 56%);
-    transform: scale(0.95, 1.25);
+  .eyeHappyArc {
+    opacity: 1;
   }
 }
 
 .face[data-mood="delighted"] {
   .eye {
-    --companion-eye-wide: 1.5;
-    --companion-eye-tall: 1.12;
+    --companion-eye-wide: 1.28;
+    --companion-eye-tall: 1.06;
   }
-  .mouth {
-    transform: scale(1.2, 1.9);
+  .eyeHappyArc {
+    color: var(--ui-color-success);
   }
 }
 
 .face[data-mood="kind"] {
   .eye {
-    --companion-eye-y: 5%;
-    --companion-eye-wide: 1.1;
-    --companion-eye-tall: 0.82;
+    --companion-eye-y: 4%;
+    --companion-eye-wide: 1.06;
+    --companion-eye-tall: 0.86;
   }
   .eye[data-eye="left"] {
-    --companion-eye-turn: 8deg;
+    --companion-eye-turn: 6deg;
   }
   .eye[data-eye="right"] {
-    --companion-eye-turn: -8deg;
-  }
-  .mouth {
-    clip-path: inset(44% 14% 9% 14% round 9% 9% 36% 36% / 14% 14% 46% 46%);
+    --companion-eye-turn: -6deg;
   }
 }
 
 .face[data-mood="curious"] {
   .eye[data-eye="left"] {
-    --companion-eye-tall: 0.78;
+    --companion-eye-tall: 0.82;
   }
   .eye[data-eye="right"] {
-    --companion-eye-y: -5%;
-    --companion-eye-wide: 1.15;
-    --companion-eye-tall: 1.15;
-  }
-  .mouth {
-    transform: translateX(10%) scale(0.6, 0.8);
+    --companion-eye-y: -4%;
+    --companion-eye-wide: 1.12;
+    --companion-eye-tall: 1.12;
   }
 }
 
 .face[data-mood="thinking"] {
   .eye {
-    --companion-eye-x: 26%;
-    --companion-eye-y: -9%;
-    --companion-eye-tall: 0.85;
-  }
-  .mouth {
-    transform: translateX(16%) scale(0.5, 0.65);
+    --companion-eye-x: 20%;
+    --companion-eye-y: -8%;
+    --companion-eye-tall: 0.88;
   }
 }
 
 .face[data-mood="surprised"] {
   .eye {
-    --companion-eye-wide: 1.2;
-    --companion-eye-tall: 1.18;
-  }
-  .mouth {
-    clip-path: inset(9% 30% round 20% / 41%);
-    transform: scale(0.95, 1.5);
+    --companion-eye-wide: 1.16;
+    --companion-eye-tall: 1.16;
   }
 }
 
 .face[data-mood="concerned"],
 .face[data-mood="alarmed"] {
-  .mouth {
-    clip-path: inset(9% 14% 40% 14% round 36% 36% 9% 9% / 50% 50% 14% 14%);
-    transform: translateY(12%) scale(0.9, 1.15);
+  &[data-speaking="false"] {
+    .mouthLine {
+      opacity: 0;
+    }
+    .mouthConcernLine {
+      opacity: 0.9;
+    }
   }
 }
 
@@ -226,26 +293,32 @@
     --companion-eye-tall: 0.9;
   }
   .eye[data-eye="left"] {
-    --companion-eye-turn: 22deg;
+    --companion-eye-turn: 16deg;
   }
   .eye[data-eye="right"] {
-    --companion-eye-turn: -22deg;
+    --companion-eye-turn: -16deg;
+  }
+  .mouthSvg {
+    color: var(--ui-color-warning);
   }
 }
 
 .face[data-mood="alarmed"] {
   .eye {
-    --companion-eye-wide: 1.4;
-    --companion-eye-tall: 1.2;
+    --companion-eye-wide: 1.24;
+    --companion-eye-tall: 1.16;
   }
-  .mouth {
-    transform: translateY(8%) scale(1.1, 1.8);
+  .eyeFill {
+    fill: var(--ui-color-warning);
+  }
+  .mouthSvg {
+    color: var(--ui-color-destructive);
   }
 }
 
 .face[data-motion="full"] {
-  .glow {
-    will-change: scale;
+  .eyeSvg {
+    will-change: transform;
     animation: companion-blink calc(var(--ui-duration-breathe) * 8)
       var(--ui-easing-standard) infinite;
   }
@@ -259,24 +332,11 @@
     animation: companion-consider calc(var(--ui-duration-breathe) * 2)
       var(--ui-easing-standard) infinite;
   }
-  &[data-speaking="true"] .mouth {
-    will-change: scale;
+  &[data-speaking="true"][data-choreographed="false"] .mouth {
+    will-change: transform;
     animation: companion-talk var(--ui-duration-celebrate)
       var(--ui-easing-standard) infinite;
   }
-  &[data-speaking="true"] .glow {
-    filter: brightness(1.28);
-  }
-}
-
-.face[data-speaking="true"]::before {
-  content: "";
-  position: absolute;
-  inset: 7% 32% auto;
-  height: 9%;
-  border-radius: var(--ui-radius-full);
-  background: var(--ui-color-avatar-top);
-  filter: brightness(1.25);
 }
 
 .face[data-motion="full"][data-hushed="false"]:is(
@@ -290,7 +350,7 @@
     position: absolute;
     top: 0;
     left: 3%;
-    width: 22%;
+    width: 20%;
     aspect-ratio: 1;
     pointer-events: none;
     background: var(--ui-color-avatar-top);
@@ -311,7 +371,7 @@
   &::after {
     left: 74%;
     top: 10%;
-    width: 18%;
+    width: 16%;
     animation-delay: var(--ui-duration-fast);
   }
 }
@@ -324,11 +384,11 @@
   }
   20% {
     opacity: 1;
-    transform: rotate(35deg) scale(1.2);
+    transform: rotate(35deg) scale(1.15);
   }
   65% {
     opacity: 1;
-    transform: rotate(90deg) scale(0.9);
+    transform: rotate(90deg) scale(0.85);
   }
 }
 
@@ -337,19 +397,19 @@
   46%,
   90%,
   100% {
-    scale: 1 0.25;
+    transform: scale(1, 0.36);
   }
   13%,
   56% {
-    scale: 0.82 1.26;
+    transform: scale(0.88, 1.15);
   }
   23%,
   68% {
-    scale: 1 0.58;
+    transform: scale(1, 0.65);
   }
   36%,
   76% {
-    scale: 1.04 1.14;
+    transform: scale(1.04, 1.08);
   }
 }
 
@@ -362,11 +422,11 @@
   }
   36%,
   48% {
-    translate: 27% 13%;
+    translate: 18% 9%;
   }
   50%,
   54% {
-    translate: 9% 10%;
+    translate: 6% 7%;
   }
 }
 
@@ -379,11 +439,11 @@
   }
   30%,
   53% {
-    translate: -48% 11%;
+    translate: -30% 8%;
   }
   61%,
   82% {
-    translate: 0% 18%;
+    translate: 0% 12%;
   }
 }
 
@@ -396,12 +456,12 @@
   71%,
   73%,
   100% {
-    scale: 1 1;
+    transform: scaleY(1);
   }
   23%,
   69%,
   72% {
-    scale: 1 0.06;
+    transform: scaleY(0.08);
   }
 }
 

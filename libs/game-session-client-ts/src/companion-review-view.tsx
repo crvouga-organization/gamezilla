@@ -65,10 +65,10 @@ function ownSide(review: CompanionReview): CompanionReviewSide | undefined {
 function momentsLine(review: CompanionReview): string {
   const count = keyMoments(review.verdicts, ownSide(review)?.side).length;
   if (!reviewRead(review) || count === 0)
-    return t`Step through it and I'll tell you what I see.`;
+    return t`Step through and I'll walk you through it.`;
   return plural(count, {
-    one: 'Step through it with me. Watch for # key moment.',
-    other: 'Step through it with me. Watch for # key moments.',
+    one: 'Step through with me — there is # key moment.',
+    other: 'Step through with me — there are # key moments.',
   });
 }
 
@@ -82,7 +82,7 @@ const SAID: Pick<Words, 'move' | 'thinking'> = { move: null, thinking: false };
 function wordsAt(review: CompanionReview, ply: number): Words {
   if (review.pointed?.ply === ply) {
     const { label, reason } = review.pointed;
-    const words = t`Here, ${label} was the better move.`;
+    const words = t`Here, ${label} was stronger.`;
     return { ...SAID, message: `${words} ${reason}`.trim(), mood: 'curious' };
   }
   if (ply === 0)
@@ -93,7 +93,10 @@ function wordsAt(review: CompanionReview, ply: number): Words {
     : { ...verdict, move: verdict, thinking: false };
 }
 
-function reviewPrompt({ review, ply }: ReviewProps): CompanionPrompt {
+function reviewPrompt(
+  { review, ply }: ReviewProps,
+  message: string
+): CompanionPrompt {
   const pointed = review.pointed?.ply === ply;
   const verdict = review.verdicts[ply - 1];
   const query = pointed
@@ -110,6 +113,8 @@ function reviewPrompt({ review, ply }: ReviewProps): CompanionPrompt {
   return {
     scope: 'review',
     key: [review.id, ply, query.concept].join(':'),
+    message,
+    exactOnly: ply > 0 || pointed,
     query,
   };
 }
@@ -124,7 +129,11 @@ function CompanionReviewLine(props: {
   return (
     <Guidance
       purpose="analysis"
-      prompt={props.covered ? undefined : reviewPrompt(props.analysis)}
+      prompt={
+        props.covered
+          ? undefined
+          : reviewPrompt(props.analysis, words().message)
+      }
       message={words().message}
       mood={words().mood}
       move={words().move}
@@ -162,6 +171,8 @@ function ReportWords(props: { readonly analysis: ReviewProps }): JSX.Element {
         prompt={{
           scope: 'review',
           key: `${props.analysis.review.id}:report`,
+          message: props.analysis.review.summary.message,
+          exactOnly: true,
           query: { concept: 'reviewReport' },
         }}
       />

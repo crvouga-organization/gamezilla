@@ -314,7 +314,14 @@ function createServerRouter(args: {
         ...(env.skipDatabaseUrlPolicy ? { skipDatabaseUrlPolicy: true } : {}),
       })
     )
-    .route('/', createHealthApp({ clock: env.clock, timers: env.timers }));
+    .route(
+      '/',
+      createHealthApp({
+        clock: env.clock,
+        timers: env.timers,
+        pubsub: env.events,
+      })
+    );
   mountFeatureRouters(shell, {
     env,
     auth,

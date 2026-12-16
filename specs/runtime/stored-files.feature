@@ -12,3 +12,6 @@ Feature: Keeping what people upload
 
     Scenario: The app can keep an upload, show it again and remove it
       Then the app can keep an upload, show it again and remove it
+
+    Scenario: A missing spoken upload answers not found instead of failing
+      Then a missing spoken upload answers not found instead of failing

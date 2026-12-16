@@ -240,6 +240,7 @@ test('completion reporting covers all important workflows without running failed
     'Release',
     'Infra',
     'Health',
+    'SLO Watch',
     'CI Watchdog',
   ]);
   expect(workflow.on.workflow_run.branches).toEqual(['main']);

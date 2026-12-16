@@ -83,7 +83,7 @@ function listIssues(repository: string, state: 'open' | 'closed'): SloIssue[] {
   });
 }
 
-function ensureLabel(repository: string): void {
+function ensureIssueLabels(repository: string): void {
   gh([
     'label',
     'create',
@@ -94,6 +94,18 @@ function ensureLabel(repository: string): void {
     'b60205',
     '--description',
     'An objective is failing in production; the factory repairs it',
+    '--force',
+  ]);
+  gh([
+    'label',
+    'create',
+    FACTORY_READY_LABEL,
+    '--repo',
+    repository,
+    '--color',
+    '0e8a16',
+    '--description',
+    'Triaged and ready for autonomous factory execution',
     '--force',
   ]);
 }
@@ -176,7 +188,7 @@ function sync(target: Target): void {
     closed: listIssues(repository, 'closed'),
     nowMs: wallClock.now(),
   });
-  if (plan.create.length > 0) ensureLabel(repository);
+  if (plan.create.length > 0) ensureIssueLabels(repository);
   for (const item of plan.create) openIssue(target, item);
   for (const { issue, item } of plan.update) refreshIssue(target, issue, item);
   for (const issue of plan.close) closeIssue(target, issue);
@@ -196,16 +208,14 @@ function sync(target: Target): void {
 function main(env: NodeJS.ProcessEnv): void {
   const document = readDocument(dirArg(process.argv.slice(2)));
   if (document === null) {
-    printLine(
-      '::warning title=SLO issues::No work items were written, so no SLO issue was changed'
+    throw new Error(
+      'No work items were written, so SLO issues could not be synced'
     );
-    return;
   }
   if (document.environments.length === 0) {
-    printLine(
-      '::warning title=SLO issues::Health measured no environment, so no SLO issue was changed'
+    throw new Error(
+      'Health measured no environment, so SLO issues could not be synced'
     );
-    return;
   }
   const repository = env['GITHUB_REPOSITORY'] ?? '';
   if (repository === '') throw new Error('GITHUB_REPOSITORY is not set');

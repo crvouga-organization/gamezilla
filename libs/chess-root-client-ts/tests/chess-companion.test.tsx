@@ -1,9 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { chessTurnGame } from '@libs/chess-game-shared-ts/chess-game';
 import { i18n } from '@lingui/core';
+import type { ChessVerdict } from '@pkgs/chess-companion-shared-ts/game-review';
 import type { MoveVerdict } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { chessCompanion } from '../src/chess-companion';
+import { praiseRemarks } from '../src/chess-live-praise';
+import { slipRemarks } from '../src/chess-live-slips';
+import { ChessReviewer } from '../src/chess-review-lines';
 
 i18n.loadAndActivate({ locale: 'en', messages: {} });
 
@@ -110,7 +114,7 @@ describe('what is worth saying during a game', () => {
   test('greets a habit from the last game by name', () => {
     const [plain] = chessCompanion.greet({}).lines;
     const reminded = chessCompanion.greet({ 'slip loose piece': 2 }).lines[0];
-    expect(reminded).toContain('unguarded last time');
+    expect(reminded).toContain('well guarded');
     expect(reminded).not.toBe(plain);
   });
 });
@@ -159,7 +163,7 @@ describe('the chess companion on a position', () => {
     const hint = chessCompanion.suggest(beforeMate);
     expect(hint?.action).toBe('h5f7');
     expect(hint?.steps).toEqual([
-      "There's a checkmate on the board. Find it!",
+      'Checkmate is on the board. Can you spot it?',
       'Look at your queen on h5.',
       "Try Qxf7#. It's checkmate.",
     ]);
@@ -180,5 +184,84 @@ describe('the chess companion on a position', () => {
         'r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 0 4'
       )
     ).toBeNull();
+  });
+});
+
+function verdictFixture(over: Partial<ChessVerdict>): ChessVerdict {
+  return {
+    side: 'white',
+    grade: 'best',
+    whiteShare: 0.55,
+    shareBefore: 0.5,
+    shareAfter: 0.55,
+    retakes: false,
+    opening: null,
+    score: '+0.4',
+    accuracy: 98,
+    better: null,
+    faults: [],
+    merits: [],
+    ...over,
+  };
+}
+
+describe('calibrated chess feedback', () => {
+  test('praises a non-recapture best move with a concrete positional merit', () => {
+    const remarked = praiseRemarks(
+      verdictFixture({
+        grade: 'best',
+        merits: [{ kind: 'develops', piece: 'n' }],
+      })
+    );
+    expect(remarked.length).toBeGreaterThan(0);
+    expect(remarked[0]).toMatchObject({ tone: 'praise', topic: 'strong' });
+  });
+
+  test('stays quiet on minor inaccuracies while catching critical inaccuracies', () => {
+    expect(
+      slipRemarks(
+        verdictFixture({
+          grade: 'inaccuracy',
+          shareBefore: 0.55,
+          shareAfter: 0.5,
+          faults: [{ kind: 'moves again' }],
+        })
+      )
+    ).toEqual([]);
+
+    const blunderedPiece = slipRemarks(
+      verdictFixture({
+        grade: 'inaccuracy',
+        shareBefore: 0.55,
+        shareAfter: 0.4,
+        faults: [
+          {
+            kind: 'loses piece',
+            piece: 'n',
+            square: 'c3',
+            unguarded: true,
+          },
+        ],
+      })
+    );
+    expect(blunderedPiece).toHaveLength(1);
+    expect(blunderedPiece[0]?.topic).toBe('slip loose piece');
+  });
+
+  test('explains why a stronger review alternative mattered when concise', () => {
+    const reviewer = new ChessReviewer('white');
+    const comment = reviewer.comment(
+      verdictFixture({
+        grade: 'mistake',
+        faults: [{ kind: 'loosens king' }],
+        better: {
+          uci: 'e1g1',
+          san: 'O-O',
+          merits: [{ kind: 'castles' }],
+        },
+      })
+    );
+    expect(comment).toContain('O-O was stronger: it gets the king to safety.');
+    expect(comment.length).toBeLessThanOrEqual(REVIEW_WORDS);
   });
 });

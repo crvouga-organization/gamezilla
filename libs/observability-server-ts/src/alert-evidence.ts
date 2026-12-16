@@ -45,15 +45,14 @@ function whatObsSaid(text: string): string {
   return said.length === 0 ? 'no output' : said.join('; ');
 }
 
-export function collectEvidence(
-  failures: readonly ObjectiveFailure[],
+export function collectCommandEvidence(
+  command: string | null,
   ports: EvidencePorts
 ): AlertEvidence {
   const report = (evidence: AlertEvidence): AlertEvidence => {
     ports.report(evidence);
     return evidence;
   };
-  const command = investigateCommand(failures);
   const args = evidenceArgs(command);
   if (args === null) {
     return report(
@@ -96,24 +95,35 @@ export function collectEvidence(
   return evidence;
 }
 
+export function collectEvidence(
+  failures: readonly ObjectiveFailure[],
+  ports: EvidencePorts
+): AlertEvidence {
+  return collectCommandEvidence(investigateCommand(failures), ports);
+}
+
+export function cacheEvidencePorts(ports: EvidencePorts): EvidencePorts {
+  const outcomes = new Map<string, ObsOutcome>();
+  return {
+    ...ports,
+    obs: (args) => {
+      const key = JSON.stringify(args);
+      const prior = outcomes.get(key);
+      if (prior !== undefined) return prior;
+      const outcome = ports.obs(args);
+      outcomes.set(key, outcome);
+      return outcome;
+    },
+  };
+}
+
 export function buildWorkItemsDocument(input: {
   readonly failures: readonly ObjectiveFailure[];
   readonly environments: readonly string[];
   readonly generatedAt: string;
   readonly ports: EvidencePorts;
 }): WorkItemsDocument {
-  const outcomes = new Map<string, ObsOutcome>();
-  const ports: EvidencePorts = {
-    ...input.ports,
-    obs: (args) => {
-      const key = JSON.stringify(args);
-      const prior = outcomes.get(key);
-      if (prior !== undefined) return prior;
-      const outcome = input.ports.obs(args);
-      outcomes.set(key, outcome);
-      return outcome;
-    },
-  };
+  const ports = cacheEvidencePorts(input.ports);
   const ordered = orderWorkItems(groupFailures(input.failures));
   return {
     version: 1,

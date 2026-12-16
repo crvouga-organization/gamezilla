@@ -38,7 +38,7 @@ metadata:
 spec:
   description: >-
     What people pay for shows in the app within fifteen minutes, whether or
-    not the payment company's messages arrive. At least 99% of eligible
+    not the payment company's messages arrive. At least 99.9% of eligible
     outcomes meet this promise over the last seven days. Every bad outcome
     counts, and an outcome that could not be measured counts as bad;
     missing evidence cannot establish that the promise is kept.
@@ -49,8 +49,8 @@ spec:
       isRolling: true
   budgetingMethod: Occurrences
   objectives:
-    - displayName: At least 99% meet this promise
-      target: 0.99
+    - displayName: At least 99.9% meet this promise
+      target: 0.999
 ---
 apiVersion: openslo/v1
 kind: SLI
@@ -89,7 +89,7 @@ metadata:
 spec:
   description: >-
     A membership change the app knows about never waits long to be shown.
-    At least 99.5% of minutes meet this promise over the last seven days.
+    At least 99.9% of minutes meet this promise over the last seven days.
     A minute with no report is not a pass.
   service: billing
   indicatorRef: minutes-with-no-membership-change-waiting-over-fifteen-minutes
@@ -98,8 +98,8 @@ spec:
       isRolling: true
   budgetingMethod: Timeslices
   objectives:
-    - displayName: At least 99.5% of minutes meet this promise
-      target: 0.995
+    - displayName: At least 99.9% of minutes meet this promise
+      target: 0.999
       timeSliceTarget: 1
       timeSliceWindow: 1m
 ---
@@ -141,7 +141,7 @@ metadata:
 spec:
   description: >-
     The app checks every membership with the payment company at least every
-    half hour. At least 99.5% of minutes meet this promise over the last
+    half hour. At least 99.9% of minutes meet this promise over the last
     seven days. A minute with no report is not a pass.
   service: billing
   indicatorRef: minutes-within-half-an-hour-of-a-full-recheck
@@ -150,8 +150,8 @@ spec:
       isRolling: true
   budgetingMethod: Timeslices
   objectives:
-    - displayName: At least 99.5% of minutes meet this promise
-      target: 0.995
+    - displayName: At least 99.9% of minutes meet this promise
+      target: 0.999
       timeSliceTarget: 1
       timeSliceWindow: 1m
 ---
@@ -191,7 +191,7 @@ metadata:
     tier: "1"
 spec:
   description: >-
-    Membership rechecks finish. At least 99% of eligible outcomes meet this
+    Membership rechecks finish. At least 99.9% of eligible outcomes meet this
     promise over the last seven days. Every bad outcome counts; missing
     evidence cannot establish that the promise is kept.
   service: billing
@@ -201,5 +201,5 @@ spec:
       isRolling: true
   budgetingMethod: Occurrences
   objectives:
-    - displayName: At least 99% meet this promise
-      target: 0.99
+    - displayName: At least 99.9% meet this promise
+      target: 0.999

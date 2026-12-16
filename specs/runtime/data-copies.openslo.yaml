@@ -103,3 +103,55 @@ spec:
       target: 1
       timeSliceTarget: 1
       timeSliceWindow: 1h
+---
+apiVersion: openslo/v1
+kind: SLI
+metadata:
+  name: database-hygiene-passing
+  displayName: Checks that what the app keeps stays clean and well formed
+spec:
+  description: >-
+    Of the team's daily checks from outside, the share that found what the
+    app keeps clean, well formed and free of stray records. A check that did
+    not run is not a pass.
+  ratioMetric:
+    counter: false
+    good:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            The team's daily checks that found what the app keeps clean and
+            well formed.
+    total:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Every one of the team's daily checks that what the app keeps stays
+            clean and well formed.
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: database-stays-healthy
+  displayName: What the app keeps stays clean and well formed
+  labels:
+    tier: "1"
+    evidence-schedule: daily
+spec:
+  description: >-
+    What the app keeps stays clean and well formed. Every daily check over the
+    last seven days passes; one failed check breaks the promise. A check that
+    did not run is not a pass.
+  service: runtime
+  indicatorRef: database-hygiene-passing
+  timeWindow:
+    - duration: 7d
+      isRolling: true
+  budgetingMethod: Timeslices
+  objectives:
+    - displayName: Every check passes
+      target: 1
+      timeSliceTarget: 1
+      timeSliceWindow: 1h

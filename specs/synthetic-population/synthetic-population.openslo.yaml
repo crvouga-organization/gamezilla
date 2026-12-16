@@ -1,0 +1,52 @@
+# live
+# Reliability is judged from observed outcomes; missing evidence is not a pass.
+apiVersion: openslo/v1
+kind: SLI
+metadata:
+  name: synthetic-population-checks-passing
+  displayName: Checks that Synthetic Population refuses unallowed callers
+spec:
+  description: >-
+    Of the team's regular checks from outside, the share in which the
+    Synthetic Population refused people who are not signed in or lacked permission. A check
+    that did not run is not a pass.
+  ratioMetric:
+    counter: false
+    good:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            The team's regular checks from outside in which the Synthetic
+            Population refused unallowed callers.
+    total:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Every one of the team's regular checks for the Synthetic Population.
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: synthetic-population-checks-pass
+  displayName: The Synthetic Population refuses unallowed callers
+  labels:
+    tier: "2"
+    evidence-schedule: daily
+spec:
+  description: >-
+    The Synthetic Population refuses unallowed callers. Every check over the
+    last seven days passes; a failed check breaks the promise. A check that did
+    not run is not a pass.
+  service: synthetic-population
+  indicatorRef: synthetic-population-checks-passing
+  timeWindow:
+    - duration: 7d
+      isRolling: true
+  budgetingMethod: Timeslices
+  objectives:
+    - displayName: Every check passes
+      target: 1
+      timeSliceTarget: 1
+      timeSliceWindow: 1h

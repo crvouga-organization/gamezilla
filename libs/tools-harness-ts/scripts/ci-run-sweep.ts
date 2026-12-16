@@ -26,6 +26,7 @@ export const SWEPT_WORKFLOWS: readonly string[] = [
   'infra.yml',
   'verify-nightly.yml',
   'health.yml',
+  'slo-watch.yml',
   'ci-watchdog.yml',
 ];
 

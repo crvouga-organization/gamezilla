@@ -1,4 +1,5 @@
 import { expect } from 'bun:test';
+import { version } from '@apps/product-client-ts/package.json';
 import { readLocation } from '@apps/product-ts/live-browser';
 import { appBooted } from '@libs/runtime-harness-ts/anonymous-gestures';
 import { httpProbe } from '@libs/secrets-server-ts/http-probe';
@@ -32,4 +33,38 @@ Then('the address without "www" leads people to the app', async (w) => {
   expect(new URL(await readLocation(w.hostView())).origin).toBe(
     new URL(w.origins.web).origin
   );
+});
+
+Then('the app tells crawlers what they may visit', async (w) => {
+  const response = await w.http.fetch(`${w.origins.web}/robots.txt`);
+  const body = await response.text();
+  expect(response.status).toBe(200);
+  expect(body).toContain('User-agent: *');
+});
+
+function hasNonEmptyTextField(record: object, field: string): boolean {
+  const val = Object.getOwnPropertyDescriptor(record, field)?.value;
+  return typeof val === 'string' && val.length > 0;
+}
+
+function isUpdateManifest(value: unknown): value is {
+  readonly version: string;
+  readonly url: string;
+  readonly checksum: string;
+} {
+  if (typeof value !== 'object' || value === null || Array.isArray(value))
+    return false;
+  return ['version', 'url', 'checksum'].every((field) =>
+    hasNonEmptyTextField(value, field)
+  );
+}
+
+Then('devices can ask for the newest version of the app', async (w) => {
+  const response = await w.http.fetch(
+    `${w.origins.web}/api/mobile-update/${version}`,
+    { method: 'POST' }
+  );
+  const body: unknown = await response.json();
+  expect(response.status).toBe(200);
+  expect(isUpdateManifest(body)).toBe(true);
 });

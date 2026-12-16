@@ -18,10 +18,10 @@ const NARRATOR: VoiceSettings = {
 };
 
 const CALM_COMPANION: VoiceSettings = {
-  stability: 0.68,
-  similarityBoost: 0.65,
-  style: 0.1,
-  speed: 0.95,
+  stability: 0.62,
+  similarityBoost: 0.78,
+  style: 0,
+  speed: 0.94,
   speakerBoost: false,
 };
 
@@ -42,7 +42,7 @@ function elevenLabsVoice<const N extends string, const V extends string>(
 export const Voices = {
   Companion: elevenLabsVoice(
     'Companion',
-    'bIHbv24MWmeRgasZH58o',
+    'cjVigY5qzO86Huf0OWal',
     CALM_COMPANION
   ),
   David: elevenLabsVoice('David', 'Zv7P8CISODgj9wDHyyI9'),

@@ -30,9 +30,9 @@ function missedMate(): CompanionRemark {
     topic: SLIP.missedMate,
     minimumTurns: 0,
     lines: [
-      t`There was a checkmate there. Look at every check before you move.`,
-      t`Checkmate slipped by. When their king looks stuck, try your checks first.`,
-      t`You had a checkmate. It may come around again, so keep watching their king.`,
+      t`There was checkmate there. Check every forcing move first.`,
+      t`Checkmate slipped by. When their king looks stuck, try your checks.`,
+      t`You had checkmate there — keep watching their king for another chance.`,
     ],
   };
 }
@@ -46,12 +46,12 @@ function allowedMate(moves: number): CompanionRemark {
     lines:
       moves === 1
         ? [
-            t`They can give mate in one. Where could your king have been safer?`,
-            t`Their next move can be checkmate. Your king needed help first.`,
+            t`Careful. Their next move can be checkmate — your king needed help.`,
+            t`They can give mate in one. Look for a way to give your king room.`,
           ]
         : [
-            t`Your king is in real trouble now. Look for a way to give it room.`,
-            t`That opens the door to your king. Expect a string of checks.`,
+            t`Your king is in trouble now. Look to add defenders nearby.`,
+            t`That opens lines toward your king. Watch for a string of checks.`,
           ],
   };
 }
@@ -64,17 +64,17 @@ function looseLines(
   return {
     lines: fact.unguarded
       ? [
-          t`That leaves your ${piece} on ${square} with nothing guarding it.`,
-          t`Your ${piece} on ${square} lost its defender.`,
-          t`Your ${piece} on ${square} is there for the taking.`,
+          t`That leaves your ${piece} on ${square} without defense.`,
+          t`Your ${piece} on ${square} just lost its defender.`,
+          t`Careful — your ${piece} on ${square} is unprotected now.`,
         ]
       : [
           t`Your ${piece} on ${square} can be taken by something smaller.`,
-          t`Your ${piece} on ${square} is worth more than what's attacking it.`,
+          t`Your ${piece} on ${square} is worth more than its attacker.`,
         ],
     repeatLines: [
-      t`Now the ${piece} on ${square} is loose. Before you let go, ask what you stop guarding.`,
-      t`Your ${piece} on ${square} needs support. Which piece could cover it?`,
+      t`The ${piece} on ${square} is loose. Check what a move stops guarding.`,
+      t`Your ${piece} on ${square} needs backup from a friendly piece.`,
     ],
   };
 }
@@ -83,7 +83,7 @@ function minimumTurnsFor({
   piece,
 }: PieceFact): CompanionRemark['minimumTurns'] {
   if (piece === 'p') return 4;
-  return piece === 'q' || piece === 'r' ? 0 : 1;
+  return piece === 'q' || piece === 'r' ? 0 : 2;
 }
 
 function losesPiece(fact: PieceFact): CompanionRemark {
@@ -102,20 +102,18 @@ function missedCapture(fact: PieceFact): CompanionRemark {
     ...CRITIQUE,
     topic: SLIP.unclaimed,
     mood: 'curious',
-    minimumTurns: fact.piece === 'p' ? 4 : 1,
+    minimumTurns: fact.piece === 'p' ? 4 : 2,
     lines: fact.unguarded
       ? [
           t`Their ${piece} on ${square} was free to take.`,
-          t`There was a capture on ${square}. Who could take that ${piece}?`,
           t`Nothing was guarding their ${piece} on ${square}.`,
         ]
       : [
           t`You could have won their ${piece} on ${square} for something smaller.`,
-          t`Their ${piece} on ${square} was worth more than the piece attacking it.`,
+          t`Their ${piece} on ${square} was worth more than the piece eyeing it.`,
         ],
     repeatLines: [
-      t`Their ${piece} on ${square} was free too. Scan for loose pieces before you move.`,
-      t`The ${piece} on ${square} was loose. Try checking captures first.`,
+      t`Their ${piece} on ${square} was loose. Scan captures before you move.`,
     ],
   };
 }
@@ -127,8 +125,8 @@ function missedFork(): CompanionRemark {
     mood: 'curious',
     minimumTurns: 2,
     lines: [
-      t`There was a fork there: one move hitting two pieces.`,
-      t`A fork went by. Look for a move that makes two threats at once.`,
+      t`There was a fork there — one move hitting two targets.`,
+      t`A fork went by. Look for squares attacking two pieces at once.`,
     ],
   };
 }
@@ -151,28 +149,28 @@ function lapseRemark(fact: MoveFact): CompanionRemark | null {
   switch (fact.kind) {
     case 'early queen':
       return openingSlip([
-        t`An early queen can be a target. Which knight or bishop could help?`,
-        t`They can gain time by attacking your queen. Try bringing out a knight first.`,
+        t`An early queen can get chased around. Develop knights and bishops first.`,
+        t`They can gain time attacking your queen. Bring minor pieces out too.`,
       ]);
     case 'moves again':
       return openingSlip([
-        t`That piece has moved already. The others are still waiting their turn.`,
-        t`Which piece is still on its starting square?`,
+        t`That piece moved twice while others are still waiting at home.`,
+        t`Bring a fresh piece into the game when you can.`,
       ]);
     case 'slow pawn':
       return openingSlip([
-        t`A pawn on the edge can wait. Get a piece out first.`,
-        t`The fight is in the center for now, not out on the side.`,
+        t`Edge pawns can wait. Focus on controlling the center first.`,
+        t`The action is in the center right now rather than on the flank.`,
       ]);
     case 'gives up castling':
       return kingSlip([
-        t`That gives up castling. Your king will need shelter another way.`,
-        t`No more castling after that. Mind the king.`,
+        t`That gives up castling. Find another safe spot for your king.`,
+        t`No castling after that — keep your king sheltered.`,
       ]);
     case 'loosens king':
       return kingSlip([
-        t`Those pawns were your king's cover. Push them with care.`,
-        t`That opens a gap by your king.`,
+        t`Pushing pawns in front of your king weakens its shelter.`,
+        t`That opens a gap near your king. Stay alert there.`,
       ]);
     default:
       return null;
@@ -199,21 +197,21 @@ function slipRemark(fact: MoveFact): CompanionRemark | null {
 function swing(verdict: ChessVerdict): CompanionRemark | null {
   if (verdict.grade === 'inaccuracy') return null;
   const { shareBefore, shareAfter } = verdict;
-  const remark = { ...CRITIQUE, topic: SLIP.swing, minimumTurns: 1 } as const;
+  const remark = { ...CRITIQUE, topic: SLIP.swing, minimumTurns: 2 } as const;
   if (shareBefore >= 0.7 && shareAfter < 0.55)
     return {
       ...remark,
       lines: [
-        t`You were well ahead. That lets them back in.`,
-        t`The game is closer now. What's their next threat?`,
+        t`You were well ahead — that lets them back into the game.`,
+        t`The game just got closer. Keep an eye on their counterplay.`,
       ],
     };
   if (shareBefore >= 0.45 && shareAfter < 0.35)
     return {
       ...remark,
       lines: [
-        t`They have the edge now. What can you protect first?`,
-        t`They get the better of it after that. Look at what they want next.`,
+        t`They have the edge now. Shore up your weakest spots first.`,
+        t`The balance shifted there. Stay patient and watch their threats.`,
       ],
     };
   return null;
@@ -226,13 +224,20 @@ function offered(fact: MoveFact): CompanionRemark | null {
     ...CRITIQUE,
     topic: SLIP.sacrifice,
     mood: 'curious',
-    minimumTurns: 1,
+    minimumTurns: 2,
     lines: [
-      t`After giving up the ${piece}, what can you get in return?`,
-      t`A ${piece} is a lot to give. Make every move count now.`,
-      t`Before offering a ${piece}, try playing out their best reply.`,
+      t`Giving up the ${piece} is bold — make every follow-up count now.`,
+      t`A ${piece} is a lot to give. Double check their best defense first.`,
     ],
   };
+}
+
+function criticalInaccuracy(fact: MoveFact): boolean {
+  return (
+    fact.kind === 'allowed mate' ||
+    fact.kind === 'missed mate' ||
+    (fact.kind === 'loses piece' && fact.piece !== 'p')
+  );
 }
 
 const LOST_ANYWAY = 0.08;
@@ -240,8 +245,14 @@ const WON_ANYWAY = 0.92;
 
 export function slipRemarks(verdict: ChessVerdict): readonly CompanionRemark[] {
   if (verdict.shareBefore <= LOST_ANYWAY) return [];
+  if (
+    verdict.grade === 'inaccuracy' &&
+    !verdict.faults.some(criticalInaccuracy)
+  ) {
+    return [];
+  }
   const bold = firstTold(verdict.merits, offered);
-  if (bold !== null) return verdict.grade === 'inaccuracy' ? [] : [bold];
+  if (bold !== null) return [bold];
   const told = firstTold(verdict.faults, slipRemark);
   if (verdict.shareAfter >= WON_ANYWAY)
     return told?.topic === SLIP.missedMate ? [told] : [];

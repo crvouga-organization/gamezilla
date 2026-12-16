@@ -35,8 +35,8 @@ export type EdgeBannerProps = {
   visible?: boolean | undefined;
   /**
    * Paint the banner sheet around the children, as `DismissibleBanner` does:
-   * the tone's fill, a hairline on the content side and the safe area on the
-   * edge. Unset, the children paint themselves.
+   * the tone's fill over an opaque page colour, a hairline on the content
+   * side and the safe area on the edge. Unset, the children paint themselves.
    */
   sheet?: DismissibleBannerTone | undefined;
   /** Rendered as `data-testid` on the sheet. */
@@ -47,11 +47,10 @@ function EdgeBannerSheet(props: EdgeBannerProps): JSX.Element {
   return (
     <Show when={props.sheet} fallback={props.children}>
       {(tone) => (
-        <div
-          class={sheetClass(props.position ?? 'top', tone())}
-          data-testid={props.testId}
-        >
-          {props.children}
+        <div class={OPAQUE_UNDER_TRANSLUCENT_WASH} data-testid={props.testId}>
+          <div class={sheetClass(props.position ?? 'top', tone())}>
+            {props.children}
+          </div>
         </div>
       )}
     </Show>
@@ -160,6 +159,8 @@ const TONE: Record<DismissibleBannerTone, BannerToneSpec> = {
   info: { surface: 'bg-info-surface', icon: InfoIcon, iconColor: 'info' },
 };
 
+const OPAQUE_UNDER_TRANSLUCENT_WASH = 'box w-full bg-background';
+
 function sheetClass(
   position: DismissibleBannerPosition,
   tone: DismissibleBannerTone
@@ -192,26 +193,28 @@ function DismissibleBannerFrame(
 ): JSX.Element {
   const { t } = useLingui();
   return (
-    <div class={sheetClass(props.position, props.tone)}>
-      <div class="box w-full max-w-ui-wide mx-auto flex-row items-center gap-3 py-3 pl-4 pr-2">
-        <BannerToneIcon tone={props.tone} />
-        <DismissibleBannerPromptBody
-          title={props.title}
-          subtitle={props.subtitle}
-          actionLabel={props.actionLabel}
-          onActionClick={props.onActionClick}
-          actionDataSet={props.actionDataSet}
-        />
-        <IconButton
-          onClick={props.dismiss}
-          cue="cancel"
-          label={t`Dismiss`}
-          aria-label={t`Dismiss`}
-          tooltip="none"
-          dataSet={{ component: 'DismissibleBannerDismiss' }}
-        >
-          <XIcon size="md" />
-        </IconButton>
+    <div class={OPAQUE_UNDER_TRANSLUCENT_WASH}>
+      <div class={sheetClass(props.position, props.tone)}>
+        <div class="box w-full max-w-ui-wide mx-auto flex-row items-center gap-3 py-3 pl-4 pr-2">
+          <BannerToneIcon tone={props.tone} />
+          <DismissibleBannerPromptBody
+            title={props.title}
+            subtitle={props.subtitle}
+            actionLabel={props.actionLabel}
+            onActionClick={props.onActionClick}
+            actionDataSet={props.actionDataSet}
+          />
+          <IconButton
+            onClick={props.dismiss}
+            cue="cancel"
+            label={t`Dismiss`}
+            aria-label={t`Dismiss`}
+            tooltip="none"
+            dataSet={{ component: 'DismissibleBannerDismiss' }}
+          >
+            <XIcon size="md" />
+          </IconButton>
+        </div>
       </div>
     </div>
   );

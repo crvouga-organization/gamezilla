@@ -1,6 +1,7 @@
-import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
+import type { ApiWorkerEnv, RoomNamespace } from '@libs/app-root-shared-ts/env';
 import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
 import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
+import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import {
   monotonicClock,
@@ -11,8 +12,16 @@ import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import { createBusinessEventDelivery } from '@pkgs/observability-root-server-ts/event-delivery';
 import {
+  createAggregateMetricExporter,
+  flushMetricsAggregateTarget,
+  METRICS_AGGREGATE_NAME,
+  METRICS_INGEST_PATH,
+  sendMetricsAggregateRequest,
+} from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
+import {
   createWorkerMetrics,
   createWorkerTelemetry,
+  extractRequestContext,
 } from '@pkgs/observability-root-server-ts/worker-worker';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import { deploymentTelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
@@ -23,6 +32,7 @@ import {
   PIPELINE_HEARTBEAT_METRIC,
   pipelineHeartbeatContract,
 } from '@pkgs/observability-root-shared-ts/pipeline-metrics';
+import { withSpan } from '@pkgs/observability-root-shared-ts/span';
 import { createOnceCell } from './once-cell';
 
 export const ROOM_SERVICE_NAME = serviceName('room-server');
@@ -52,6 +62,21 @@ export function localMetricsCollector(
   url: string | undefined
 ): string | undefined {
   return isDeployed(env) ? undefined : collector(env, url);
+}
+
+export function deployedMetricsAggregate(
+  env: Pick<
+    ApiWorkerEnv,
+    | 'DEPLOYMENT_PROTECTION'
+    | 'OBSERVABILITY_ENABLED'
+    | 'OBSERVABILITY_METRICS_URL'
+    | 'PUBSUB_HUB'
+  >
+): RoomNamespace | undefined {
+  if (!isDeployed(env)) return undefined;
+  if (collector(env, env.OBSERVABILITY_METRICS_URL) === undefined)
+    return undefined;
+  return env.PUBSUB_HUB;
 }
 
 export type WorkerTelemetryRuntime = {
@@ -138,6 +163,7 @@ function buildWorkerTelemetry(
     token: env.OBSERVABILITY_COLLECTOR_TOKEN?.trim(),
   });
   const logsUrl = collector(env, env.OBSERVABILITY_LOGS_URL);
+  const aggregate = deployedMetricsAggregate(env);
   const metricsUrl = localMetricsCollector(env, env.OBSERVABILITY_METRICS_URL);
   const instanceId = createId();
   return createWorkerTelemetry({
@@ -154,7 +180,17 @@ function buildWorkerTelemetry(
     ...(collectorUrl === undefined ? {} : { otlpUrl: collectorUrl }),
     ...trailRecordOptions(env),
     ...(logsUrl === undefined ? {} : { logsUrl }),
-    ...(metricsUrl === undefined ? {} : { metricsUrl }),
+    ...(aggregate !== undefined
+      ? {
+          metricExporter: createAggregateMetricExporter((req) =>
+            aggregate
+              .get(aggregate.idFromName(METRICS_AGGREGATE_NAME))
+              .fetch(req)
+          ),
+        }
+      : metricsUrl === undefined
+        ? {}
+        : { metricsUrl }),
     ...(authorization === undefined
       ? {}
       : { otlpHeaders: { Authorization: authorization } }),
@@ -162,6 +198,7 @@ function buildWorkerTelemetry(
 }
 
 export function telemetryEndpointOptions(env: ApiWorkerEnv) {
+  const aggregate = deployedMetricsAggregate(env);
   return {
     observabilityCollectorUrl:
       collector(env, env.OBSERVABILITY_COLLECTOR_URL) ?? null,
@@ -171,16 +208,57 @@ export function telemetryEndpointOptions(env: ApiWorkerEnv) {
     observabilityEnvironment: deploymentTelemetryEnvironment(
       env.DEPLOYMENT_ENVIRONMENT
     ),
+    ...(aggregate === undefined
+      ? {}
+      : {
+          ingestBrowserMetrics: (payload: ArrayBuffer) =>
+            sendMetricsAggregateRequest(
+              (req) =>
+                aggregate
+                  .get(aggregate.idFromName(METRICS_AGGREGATE_NAME))
+                  .fetch(req),
+              METRICS_INGEST_PATH,
+              payload
+            ),
+        }),
   };
 }
 
 const scheduledMetrics =
   createOnceCell<ReturnType<typeof buildScheduledMetrics>>();
+const scheduledLog = createLogger({
+  name: 'metrics-aggregate-flush',
+  now: wallClock.now,
+});
 
-export function recordScheduledHeartbeat(env: ApiWorkerEnv, http: HttpClient) {
+export function recordScheduledHeartbeat(
+  env: ApiWorkerEnv,
+  http: HttpClient
+):
+  | {
+      readonly recordDrain?: (outcome: 'success' | 'failure') => void;
+      readonly forceFlush: () => Promise<void>;
+    }
+  | undefined {
   const environment = deploymentTelemetryEnvironment(
     env.DEPLOYMENT_ENVIRONMENT
   );
+  const aggregate = deployedMetricsAggregate(env);
+  if (aggregate !== undefined) {
+    createMetric(pipelineHeartbeatContract(environment))(1, {
+      [ATTR.DEPLOYMENT_ENVIRONMENT_NAME]: environment,
+    });
+    return {
+      forceFlush: () =>
+        flushMetricsAggregateTarget({
+          fetchStub: (req) =>
+            aggregate
+              .get(aggregate.idFromName(METRICS_AGGREGATE_NAME))
+              .fetch(req),
+          onWarn: (message, details) => scheduledLog.warn(message, details),
+        }),
+    };
+  }
   if (!isDeployed(env)) {
     createMetric(pipelineHeartbeatContract(environment))(1, {
       [ATTR.DEPLOYMENT_ENVIRONMENT_NAME]: environment,
@@ -233,4 +311,31 @@ function buildScheduledMetrics(
       runs.add(1, { ...dimensions, 'app.outcome': outcome }),
     forceFlush,
   };
+}
+
+export function traceBugReportRequest(
+  request: Request,
+  run: () => Promise<Response>
+): Promise<Response> {
+  const parent = extractRequestContext(request.headers);
+  return context.with(parent, () =>
+    withSpan(
+      'worker.bug_report',
+      async (span) => {
+        const response = await run();
+        span.setAttribute(ATTR.HTTP_RESPONSE_STATUS_CODE, response.status);
+        if (response.status >= 500) {
+          span.setStatus({ code: SpanStatusCode.ERROR });
+        }
+        return response;
+      },
+      {
+        [ATTR.HTTP_REQUEST_METHOD]: request.method,
+        [ATTR.CODE_FILE_PATH]:
+          'apps/product-api-ts/src/root-bug-report-boot.ts',
+        [ATTR.CODE_FUNCTION_NAME]: 'countedBugReportSend',
+      },
+      { kind: SpanKind.SERVER }
+    )
+  );
 }
