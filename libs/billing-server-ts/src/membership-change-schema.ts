@@ -19,6 +19,7 @@ export const membershipChangeShape = z.object({
     status: membershipStatus,
   }),
   creditCents: z.number().exactOptional(),
+  changedAtMs: z.number().exactOptional(),
 });
 
 export const membershipChangeSchema = membershipChangeShape;

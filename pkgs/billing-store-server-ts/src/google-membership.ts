@@ -1,3 +1,4 @@
+import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
 import type {
   CallbackResult,
   MembershipBilling,
@@ -138,6 +139,27 @@ function mapGoogleState(args: {
     return { status: 'incomplete', endsAtPeriodEnd: false };
   }
   return { status: 'ended', endsAtPeriodEnd: false };
+}
+
+function readTimeMs(value: unknown): number | null {
+  const ms = typeof value === 'string' ? Date.parse(value) : Number.NaN;
+  return Number.isFinite(ms) ? ms : null;
+}
+
+function googleChangedAt(
+  body: Record<string, unknown>,
+  expiryMs: number | null,
+  nowMs: number
+) {
+  const canceled = isRecord(body['canceledStateContext'])
+    ? body['canceledStateContext']['userInitiatedCancellation']
+    : null;
+  const times = [
+    readTimeMs(body['startTime']),
+    isRecord(canceled) ? readTimeMs(canceled['cancelTime']) : null,
+    expiryMs,
+  ];
+  return changedAt(times.filter((time) => time !== null && time <= nowMs));
 }
 
 function readExternalAccountId(body: Record<string, unknown>): string | null {
@@ -328,6 +350,7 @@ export class GoogleMembershipBilling implements MembershipBilling {
         periodEndMs: lineItem.expiryMs,
         endsAtPeriodEnd: mapped.endsAtPeriodEnd,
       },
+      ...googleChangedAt(body, lineItem.expiryMs, this.config.now()),
     };
   }
 
@@ -378,7 +401,13 @@ export class GoogleMembershipBilling implements MembershipBilling {
     const change = await this.readMembership(extracted.token);
     return change === null
       ? { kind: 'ignored' }
-      : { kind: 'membership', ...change };
+      : {
+          kind: 'membership',
+          ...change,
+          ...changedAt([
+            Number(decoded.notification['eventTimeMillis'] ?? NaN),
+          ]),
+        };
   }
 
   async openPortal(_input: OpenPortalInput): Promise<{ readonly url: string }> {

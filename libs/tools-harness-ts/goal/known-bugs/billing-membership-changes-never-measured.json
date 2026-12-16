@@ -1,0 +1,4 @@
+{
+  "summary": "The objective that memberships follow the payment company counted no events at all: the function that recorded how long a change took to show was never called, and no provider reported when it made a change. Fixed by recording every visible membership change where it is written, with the time the payment company reports for it.",
+  "regressionTest": "libs/billing-server-ts/tests/membership-shown.test.ts"
+}

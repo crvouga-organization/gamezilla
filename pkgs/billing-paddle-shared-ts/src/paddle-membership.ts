@@ -35,7 +35,7 @@ import {
   isRefundAdjustment,
 } from './paddle-guards';
 import { listPaddleMemberships } from './paddle-membership-listing';
-import { toMembership } from './paddle-subscription-fields';
+import { paddleChangedAt, toMembership } from './paddle-subscription-fields';
 import { planPaddleRefund } from './refund-plan';
 import { verifyPaddleSignature } from './signature';
 import type {
@@ -446,6 +446,7 @@ export class PaddleMembershipBilling implements MembershipBilling {
       subscriptionId: subscription.id,
       offerPriceKey: this.offerPriceKey(subscription),
       membership: toMembership(subscription, ended),
+      ...paddleChangedAt(subscription),
     };
   }
 }

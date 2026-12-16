@@ -1,3 +1,4 @@
+import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
 import type {
   CallbackResult,
   MembershipBilling,
@@ -49,6 +50,7 @@ type DecodedAppleTx = {
   readonly originalTransactionId: string;
   readonly productId: string | null;
   readonly bundleId: string | null;
+  readonly purchaseDate: number | null;
   readonly expiresDate: number | null;
   readonly revocationDate: number | null;
   readonly offerType: number | null;
@@ -72,6 +74,7 @@ function parseAppleTransaction(
     originalTransactionId,
     productId: readString(payload, 'productId'),
     bundleId: readString(payload, 'bundleId'),
+    purchaseDate: readNumber(payload, 'purchaseDate'),
     expiresDate: readNumber(payload, 'expiresDate'),
     revocationDate: readNumber(payload, 'revocationDate'),
     offerType: readNumber(payload, 'offerType'),
@@ -126,6 +129,13 @@ function toAppleMembershipChange(args: {
           : args.tx.expiresDate,
       endsAtPeriodEnd: status === 'ended' ? false : args.autoRenewStatus === 0,
     },
+    ...changedAt(
+      [
+        args.tx.purchaseDate,
+        args.tx.revocationDate,
+        args.tx.expiresDate,
+      ].filter((time) => time !== null && time <= args.nowMs)
+    ),
   };
 }
 
@@ -399,6 +409,7 @@ export class AppleMembershipBilling implements MembershipBilling {
         autoRenewStatus: extractAutoRenewStatus(renewal),
         nowMs: this.config.now(),
       }),
+      ...changedAt([readNumber(notification, 'signedDate')]),
     };
   }
 
