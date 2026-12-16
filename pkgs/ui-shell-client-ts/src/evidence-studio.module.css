@@ -318,8 +318,9 @@
   flex: 0 0 104px;
   height: 78px;
   border-radius: var(--ui-radius-card);
-  border: 1px solid var(--ui-color-border);
+  border: 1px solid transparent;
   background: var(--ui-color-surface);
+  box-shadow: var(--ui-elev-card);
   overflow: hidden;
 }
 
