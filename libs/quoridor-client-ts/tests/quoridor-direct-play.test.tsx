@@ -56,7 +56,18 @@ function mount(mode: Quoridor['mode']) {
     fireEvent.pointerDown(board, contact(x, y));
     fireEvent.pointerUp(board, contact(x, y));
   };
-  return { view, square, game, play, tap, board, contact, setInteractive };
+  const place = () => fireEvent.click(view.getByTestId('direct-wall-commit'));
+  return {
+    view,
+    square,
+    game,
+    play,
+    tap,
+    place,
+    board,
+    contact,
+    setInteractive,
+  };
 }
 
 for (const mode of ['classic', 'hill'] as const) {
@@ -64,12 +75,14 @@ for (const mode of ['classic', 'hill'] as const) {
   test(
     mode + ' places either wall directly and keeps a refused crossing editable',
     () => {
-      const { view, square, game, tap, board, contact } = mount(mode);
+      const { view, square, game, tap, place, board, contact } = mount(mode);
       expect(view.queryByTestId('direct-precise-target')).toBeNull();
       fireEvent.pointerDown(board, contact(148, 200));
       expect(square('d4').dataset['previewEdgeTop']).toBe('true');
       expect(game().actions).toEqual([]);
       fireEvent.pointerUp(board, contact(148, 200));
+      expect(game().actions).toEqual([]);
+      place();
       expect(game().actions).toEqual(['d4h']);
       expect(square('d4').dataset['arriving']).toBe('top');
       tap(160, 212);
@@ -82,6 +95,7 @@ for (const mode of ['classic', 'hill'] as const) {
       fireEvent.pointerMove(board, contact(240, 212));
       expect(square('f4').dataset['previewEdgeRight']).toBe('true');
       fireEvent.pointerUp(board, contact(240, 212));
+      place();
       expect(view.queryByTestId('direct-wall-commit')).toBeNull();
       expect(game().actions).toEqual(['d4h', 'f4v']);
       view.unmount();
@@ -112,15 +126,42 @@ for (const mode of ['classic', 'hill'] as const) {
 
 for (const mode of ['classic', 'hill'] as const) {
   test(mode + ' keeps the visible wall on release inside tap slop', () => {
-    const { view, square, board, contact, game } = mount(mode);
+    const { view, square, board, contact, game, place } = mount(mode);
     fireEvent.pointerDown(board, contact(157, 200));
     expect(square('d4').dataset['previewWall']).toBe('h');
     fireEvent.pointerUp(board, contact(160, 203));
+    expect(square('d4').dataset['previewWall']).toBe('h');
+    place();
     expect(game().actions).toEqual(['d4h']);
     fireEvent.pointerDown(board, contact(160, 203));
     fireEvent.pointerCancel(board, contact(157, 200));
     expect(square('d4').dataset['previewWall']).toBeUndefined();
     expect(game().actions).toEqual(['d4h']);
+    view.unmount();
+  });
+}
+
+for (const mode of ['classic', 'hill'] as const) {
+  // regression: quoridor-stray-tap-spends-wall
+  test(mode + ' never spends a wall on a tap beside a gap', () => {
+    const { view, square, game, tap, board, contact } = mount(mode);
+    tap(148, 200);
+    tap(148, 200);
+    expect(game().actions).toEqual([]);
+    expect(square('d4').dataset['previewWall']).toBe('h');
+    expect(view.getByTestId('direct-wall-status').textContent).toContain(
+      'Place wall to confirm'
+    );
+    fireEvent.click(view.getByTestId('direct-wall-cancel'));
+    expect(square('d4').dataset['previewWall']).toBeUndefined();
+    expect(view.queryByTestId('direct-wall-commit')).toBeNull();
+    tap(148, 200);
+    fireEvent.click(square('e2'));
+    expect(game().actions).toEqual(['e2']);
+    expect(view.queryByTestId('direct-wall-commit')).toBeNull();
+    fireEvent.pointerDown(board, contact(148, 200));
+    expect(view.queryByTestId('direct-wall-commit')).toBeNull();
+    fireEvent.pointerCancel(board, contact(148, 200));
     view.unmount();
   });
 }

@@ -16,6 +16,13 @@ async function tapWallGap(page: Page, touch: boolean) {
   else await page.mouse.click(x, y);
 }
 
+async function placePreviewedWall(page: Page, touch: boolean) {
+  const place = page.getByTestId('practice-board-wall-commit');
+  await expect(place).toBeInViewport({ ratio: 1 });
+  if (touch) await place.tap();
+  else await place.click();
+}
+
 test('storybook integration: Quoridor wall lesson story places the wall', async ({
   page,
 }) => {
@@ -66,6 +73,8 @@ for (const [mode, goal] of [
       await expect(d6).not.toHaveAttribute('data-preview-edge-top', 'true');
       await expect(d6).not.toHaveAttribute('data-edge-top', 'true');
       await tapWallGap(page, touch);
+      await expect(d6).not.toHaveAttribute('data-edge-top', 'true');
+      await placePreviewedWall(page, touch);
       await expect(d6).toHaveAttribute('data-edge-top', 'true');
       await expect(e6).toHaveAttribute('data-edge-top', 'true');
       await expect(prompt).toContainText('The wall blocks two crossings');
@@ -112,6 +121,7 @@ test('Classic route analysis keeps the lesson explanation clear of the desktop c
   if (!comparison || !controls) throw new Error('Expected both lesson panels');
   expect(comparison.x + comparison.width).toBeLessThanOrEqual(controls.x);
   await page.mouse.up();
+  await placePreviewedWall(page, false);
   await expect(page.getByTestId('practice-next')).toBeEnabled();
   await page
     .locator('#storybook-root')
@@ -155,6 +165,8 @@ test.describe('touch wall release', () => {
       type: 'touchEnd',
       touchPoints: [],
     });
+    await expect(page.getByTestId('practice-next')).toHaveCount(0);
+    await placePreviewedWall(page, true);
     await expect(page.getByTestId('practice-next')).toBeEnabled();
     await page.getByTestId('practice-next').tap();
     await expect(page.getByTestId('practice-prompt')).toContainText(
