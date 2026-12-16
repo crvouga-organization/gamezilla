@@ -37,6 +37,14 @@ export const userProfileView = defineQuery({
   params: userParams,
   sampleParams: { userId: 'player-sample' },
   entryChannel: userChannel,
+  sources: [
+    'profile',
+    'profile_details',
+    'profile_privacy_settings',
+    'friends_friendships',
+    'friends_blocks',
+    'client_config',
+  ],
   result: userProfileViewResultSchema,
 });
 
@@ -87,6 +95,16 @@ export const userActivityFeed = defineQuery({
   params: userParams,
   sampleParams: { userId: 'player-sample' },
   entryChannel: userChannel,
+  sources: [
+    'profile',
+    'profile_privacy_settings',
+    'profile_activity_reactions',
+    'friends_friendships',
+    'friends_blocks',
+    'spaces',
+    'spaces_users',
+    'client_config',
+  ],
   result: userActivityFeedResultSchema,
 });
 
@@ -119,6 +137,14 @@ export const userFriendsList = defineQuery({
   params: userParams,
   sampleParams: { userId: 'player-sample' },
   entryChannel: userChannel,
+  sources: [
+    'profile',
+    'profile_privacy_settings',
+    'friends_friendships',
+    'friends_requests',
+    'friends_blocks',
+    'client_config',
+  ],
   result: userFriendsListResultSchema,
 });
 
