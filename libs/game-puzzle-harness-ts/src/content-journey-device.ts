@@ -242,6 +242,12 @@ export async function openContentSection(
     for (const stage of [BUILDER, ATTEMPT])
       if (await ui.get(stage.root).isVisible())
         await waitUntilSaved(device, stage);
+    const result = ui.get('game-result-close');
+    if (await result.isVisible()) {
+      await result.tap(device);
+      await result.expect.hidden(device);
+      continue;
+    }
     await ui.get(Handles.navBack).wait('enabled', device);
     await ui.get(Handles.navBack).tap(device);
   }

@@ -1,4 +1,5 @@
 import {
+  closeApp,
   partition,
   restartApp,
   restoreActorConnection,
@@ -40,11 +41,12 @@ export function harnessJourneyPeerDevice(
       await w.s.apply(restoreActorConnection, peer.current());
       await w.s.advanceTime(100);
     },
-    anotherSignedInDevice: async () => {
+    anotherSignedInDevice: async (previousApp) => {
       if ((await w.s.read(accountIdOf, peer.account)) === null)
         throw new Error(
           'The second person must sign in before opening another device'
         );
+      if (previousApp === 'close') await w.s.apply(closeApp, peer.current());
       const id = `${peer.account}-device-${++deviceNumber}`;
       await w.s.apply(signInWithGoogleAsAccount, id, peer.account);
       peer.select(id);

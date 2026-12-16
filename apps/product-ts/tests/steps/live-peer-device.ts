@@ -33,8 +33,13 @@ export function liveJourneyPeerDevice(
 ): JourneyPeerDevice & { open: (access: JourneyAccess) => Promise<void> } {
   let continuationToken: string | undefined;
   const current = () => requireDevice(devices.guest, 'peer');
-  const prepare = (device: Device, access: JourneyAccess): Promise<void> =>
-    prepareCriticalJourneyAccess({
+  const open = async (access: JourneyAccess): Promise<void> => {
+    if (devices.guest !== null)
+      throw new Error('The second device is already open');
+    const device = await openDevice(target);
+    devices.guest = device;
+    devices.shown = device;
+    await prepareCriticalJourneyAccess({
       access,
       launch: () => device.driver.launch(),
       waitForTabShell: () => atTabShell(device.driver),
@@ -43,14 +48,9 @@ export function liveJourneyPeerDevice(
       },
       markSynthetic: () => markSynthetic(device),
     });
+  };
   return {
-    open: async (access) => {
-      if (devices.guest !== null)
-        throw new Error('The second device is already open');
-      devices.guest = await openDevice(target);
-      devices.shown = devices.guest;
-      await prepare(devices.guest, access);
-    },
+    open,
     spaceLink: async () =>
       spaceLinkFromLocation(await readLocation(current().view)),
     reopen: () => navigateLiveDevice(devices, current()),
@@ -63,7 +63,7 @@ export function liveJourneyPeerDevice(
         uploadThroughput: -1,
       });
     },
-    anotherSignedInDevice: async () => {
+    anotherSignedInDevice: async (previousApp) => {
       if (continuationToken === undefined)
         throw new Error('The second person has not signed in');
       const previous = current();
@@ -73,12 +73,11 @@ export function liveJourneyPeerDevice(
         confirmSignedIn,
         'confirmPreviousPeerAccount'
       );
-      const next = await openDevice(target);
-      const pending = devices.previousPeers.push(next) - 1;
-      devices.shown = next;
-      await prepare(next, 'signed-in');
-      devices.previousPeers[pending] = previous;
-      devices.guest = next;
+      devices.guest = null;
+      devices.shown = devices.host;
+      if (previousApp === 'close') await previous.close();
+      else devices.previousPeers.push(previous);
+      await open('signed-in');
     },
   };
 }

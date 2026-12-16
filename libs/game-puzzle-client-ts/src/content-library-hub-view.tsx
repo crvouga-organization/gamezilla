@@ -252,12 +252,12 @@ function StarterPacks(props: { view: View }): JSX.Element {
         title={<Trans>Packs</Trans>}
         testid="content-starter-packs"
       >
-        <For each={props.view.bundledPacks}>
+        <For each={props.view.bundledPacks} keyed={(pack) => pack.id}>
           {(pack) => (
             <EditionCard
               view={props.view}
-              edition={pack}
-              testid={`content-bundled-${pack.document_id}`}
+              edition={pack()}
+              testid={`content-bundled-${pack().document_id}`}
             />
           )}
         </For>

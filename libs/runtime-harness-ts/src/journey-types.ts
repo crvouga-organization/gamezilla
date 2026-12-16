@@ -55,7 +55,7 @@ export type JourneyPeerDevice = {
   reopen(): Promise<void>;
   offline(): Promise<void>;
   online(): Promise<void>;
-  anotherSignedInDevice(): Promise<void>;
+  anotherSignedInDevice(previous: 'close' | 'keep-open'): Promise<void>;
 };
 
 export type JourneyHost = {

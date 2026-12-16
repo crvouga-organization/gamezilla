@@ -391,16 +391,24 @@ function createTurns(props: GameMoveListProps) {
   });
 }
 
+function positionTable(root: HTMLElement, empty: boolean): void {
+  forgetMadeRoom(root);
+  if (empty) {
+    root.dataset['moreAfter'] = 'false';
+    return;
+  }
+  scrollMarkedIntoView(root);
+  alignPastKey(root);
+  hideCutByKey(root);
+  markMoreAfter(root);
+}
+
 function TurnList(props: GameMoveListProps): JSX.Element {
   const turns = createTurns(props);
   let root: HTMLDivElement | undefined;
   const keepMarkedInView = (layout: GameMoveListProps['layout']): void => {
     if (layout !== 'table' || root === undefined) return;
-    forgetMadeRoom(root);
-    scrollMarkedIntoView(root);
-    alignPastKey(root);
-    hideCutByKey(root);
-    markMoreAfter(root);
+    positionTable(root, turns().length === 0);
   };
   createEffect(
     () => [props.layout, props.current, turns()] as const,

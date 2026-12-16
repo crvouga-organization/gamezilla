@@ -207,7 +207,7 @@ function useSpacesFilterTopics(
       {
         value: 'active',
         label: t`Active`,
-        badge: activeCount() > 0 ? activeCount() : undefined,
+        badge: activeCount(),
       },
     ];
     if (hasDiscover()) {

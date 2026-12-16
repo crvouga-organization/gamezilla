@@ -14,7 +14,7 @@ import sql, { idents } from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { type Accessor, createEffect } from 'solid-js';
+import { type Accessor, createEffect, createMemo } from 'solid-js';
 import {
   awaitsMatchRoom,
   matchingMultiplayerRoomGame,
@@ -31,6 +31,7 @@ import { useMatchedGameToday } from './use-matched-game-today';
 
 export type MultiplayerSearchRow = {
   readonly search_id: string;
+  readonly match_id?: string | null;
   readonly standing: string;
   readonly time_control: string | null;
   readonly joined_at_ms: number | null;
@@ -77,7 +78,7 @@ export function useMultiplayerScopeQueries(
   );
   const searches = createQuery(
     () => sql<MultiplayerSearchRow>`
-    SELECT c.search_id, c.standing, c.time_control, c.joined_at_ms
+    SELECT c.search_id, c.match_id, c.standing, c.time_control, c.joined_at_ms
     FROM chess_opponent_searches AS c
     JOIN spaces AS s ON s.host_member_id = c.owner_id
     WHERE s.id = ${spaceId() ?? ''} AND s.deleted_at IS NULL AND (s.stopped_at IS NULL AND s.ended_at IS NULL)
@@ -179,6 +180,29 @@ export function useShownMultiplayerGame(
   );
 }
 
+export function useUnmatchedSearch(
+  search: Accessor<MultiplayerSearchRow | null>,
+  game: Accessor<MultiplayerGame | null>,
+  optimistic?: OptimisticMatchmaking
+): Accessor<MultiplayerSearchRow | null> {
+  const matched = createMemo<string | undefined>((previous) => {
+    const row = search();
+    if (row && game()?.outcome === 'ongoing') return row.search_id;
+    return previous;
+  });
+  return () => {
+    const consumed = matched();
+    const row = applyOptimisticSearch(
+      search(),
+      game(),
+      optimistic?.search() ?? null
+    );
+    return row?.standing === 'waiting' && row.search_id === consumed
+      ? null
+      : row;
+  };
+}
+
 export function useMultiplayerData(
   gameId: () => string,
   optimistic?: OptimisticMatchmaking
@@ -212,8 +236,7 @@ export function useMultiplayerData(
     current,
     (match) => !seeksForSpace() && multiplayerSideOf(match, myId()) === null
   );
-  const search = () =>
-    applyOptimisticSearch(rawSearch(), rawGame(), optimistic?.search() ?? null);
+  const search = useUnmatchedSearch(rawSearch, rawGame, optimistic);
   return {
     gameId,
     myId,

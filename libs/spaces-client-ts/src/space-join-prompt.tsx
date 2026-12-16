@@ -18,6 +18,7 @@ import { useSpaceCan } from './use-space-can';
 import { useSpaceCardData } from './use-space-card-data';
 import { useKnownSpaceTitle } from './use-space-display-title';
 import { useSpaceHostConnection } from './use-space-host-connection';
+import { useSpaceHostUsername } from './use-space-host-username';
 import { useSpaceJoinSnapshot } from './use-space-join-snapshot';
 
 export type SpaceJoinPromptProps = {
@@ -68,6 +69,9 @@ function useSpaceInvitation(
     const host = space().host;
     return host === null ? [] : [host.id];
   });
+  const syncedHost = useSpaceHostUsername(() =>
+    hostAnswered() && space().hostUsername === null ? spaceId() : ''
+  );
   return () => {
     const card = space();
     if (card.loading) return null;
@@ -76,7 +80,9 @@ function useSpaceInvitation(
       card.hostUsername === null &&
       connection() === 'ready' &&
       engine.status().lastError === null &&
-      !hostAnswered()
+      (!hostAnswered() ||
+        syncedHost.isLoading() ||
+        syncedHost.username() !== null)
     )
       return null;
     return card;

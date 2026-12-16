@@ -29,7 +29,7 @@ import {
 } from '@libs/puzzle-draft-client-ts/use-content-pages';
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, dynamicComponent } from 'solid-js';
+import { type Accessor, createMemo, dynamicComponent, untrack } from 'solid-js';
 import { shippedPacks } from './content-packs';
 import type { RoomPuzzlePack } from './puzzle-content-client';
 import {
@@ -330,9 +330,13 @@ function useLibraryHome(props: {
   });
   const preview = game.client.Preview;
   const Preview = dynamicComponent(() => preview);
-  const packs = createMemo(() =>
-    props.room ? [roomEdition(props.room), ...lists.bundled()] : lists.bundled()
-  );
+  const openedWithRoom = untrack(() => props.room !== undefined);
+  const packs = createMemo(() => {
+    const starters = lists.bundled();
+    if (!props.room) return starters;
+    const shared = roomEdition(props.room);
+    return openedWithRoom ? [shared, ...starters] : [...starters, shared];
+  });
   const { openEdition, player, resume } = usePackActions(props);
   return {
     game,

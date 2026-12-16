@@ -323,7 +323,7 @@
     & > [data-game-slot="history"] {
       flex-grow: 2;
       min-width: 9rem;
-      & > [data-component="GameMoveList"] {
+      & [data-component="GameMoveList"] {
         width: 100%;
       }
     }

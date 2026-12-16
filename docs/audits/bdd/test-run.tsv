@@ -4,7 +4,7 @@ unit	apps/product-api-ts	test	PASS	53	0	0	0
 unit	apps/product-client-swift	test	UNVERIFIED	0	0	0	0	Requires macOS
 unit	apps/product-client-ts	test	PASS	31	0	0	0	
 unit	apps/product-ts	test	PASS	94	0	0	0	
-unit	apps/product-ts	test:unit:1	PASS	97	0	0	0	
+unit	apps/product-ts	test:unit:1	PASS	98	0	0	0	Includes the pooled writer and reader check
 unit	apps/product-ts	test:unit:2	PASS	88	0	0	0	
 unit	apps/synthetic-population-worker-ts	test	PASS	31	0	0	0	
 unit	libs/account-privacy-client-ts	test	PASS	6	0	0	0	
@@ -12,7 +12,7 @@ unit	libs/account-privacy-server-ts	test	PASS	8	0	0	0
 unit	libs/app-config-server-ts	test	PASS	2	0	0	0	
 unit	libs/app-config-shared-ts	test	PASS	12	0	0	0	
 unit	libs/app-root-client-ts	test	PASS	242	0	0	0	
-unit	libs/app-root-server-ts	test	PASS	107	0	0	0	
+unit	libs/app-root-server-ts	test	PASS	108	0	0	0	Includes deferred outbox deliveries
 unit	libs/app-root-shared-ts	test	PASS	50	0	0	0	
 unit	libs/auth-client-ts	test	PASS	70	0	0	0	
 unit	libs/auth-server-ts	test	PASS	43	0	0	0	
@@ -39,11 +39,11 @@ unit	libs/friends-harness-ts	test	PASS	17	0	0	0
 unit	libs/friends-server-ts	test	PASS	15	0	0	0	
 unit	libs/friends-shared-ts	test	PASS	10	0	0	0	
 unit	libs/game-catalog-shared-ts	test	PASS	1	0	0	0	
-unit	libs/game-matchmaking-client-ts	test	PASS	133	0	0	0	
+unit	libs/game-matchmaking-client-ts	test	PASS	135	0	0	0	Includes late search updates and completed matches
 unit	libs/game-matchmaking-harness-ts	test	PASS	30	0	0	0	
 unit	libs/game-matchmaking-shared-ts	test	PASS	129	0	0	0	
 unit	libs/game-menu-client-ts	test	PASS	65	0	0	0	
-unit	libs/game-puzzle-client-ts	test	PASS	365	0	0	0	
+unit	libs/game-puzzle-client-ts	test	PASS	366	0	0	0	Includes pack visibility during sync
 unit	libs/game-puzzle-harness-ts	test	PASS	25	0	0	0	
 unit	libs/game-puzzle-server-ts	test	PASS	31	0	0	0	
 unit	libs/game-puzzle-shared-ts	test	PASS	336	0	0	0	
