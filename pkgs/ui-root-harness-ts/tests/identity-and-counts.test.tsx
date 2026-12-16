@@ -239,7 +239,7 @@ describe('Rows and panels', () => {
     expect(label.className).toMatch(/\bline-clamp-1\b/);
   });
 
-  test('long row titles end in an ellipsis and the hairline starts past an avatar', () => {
+  test('long row titles wrap and the hairline starts past an avatar', () => {
     const long =
       'Maximiliana Alexandrovna Konstantinopolskaya-Featherstonehaugh';
     renderUi(() => (
@@ -255,7 +255,8 @@ describe('Rows and panels', () => {
       </>
     ));
     for (const title of screen.getAllByText(long)) {
-      expect(title.className).toMatch(/\b(?:line-clamp-1|truncate)\b/);
+      expect(title.className).toMatch(/\bcontrolLabel\b/);
+      expect(title.className).not.toMatch(/\b(?:line-clamp-1|truncate)\b/);
       const column = title.closest('.panelRule');
       expect(column).not.toBeNull();
       expect(

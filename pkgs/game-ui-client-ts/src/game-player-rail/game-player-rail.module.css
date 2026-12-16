@@ -41,12 +41,11 @@
   align-self: center;
 }
 .chipFacts {
-  flex-wrap: wrap;
-  align-content: flex-start;
-  row-gap: var(--ui-space-xl);
+  flex-wrap: nowrap;
   max-width: 100%;
-  height: var(--ui-space-xl);
-  overflow: hidden;
+  min-height: var(--ui-space-xl);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 .chipLines {
   min-width: 0;
@@ -59,14 +58,7 @@
 }
 .chipFacts > * {
   flex: none;
-}
-.chipFacts > [data-component="GameSeatStat"] {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: max-content;
 }
 
 .playerRail .chipFrame {
@@ -197,6 +189,9 @@
 }
 @media (max-height: 560px) and (min-width: 600px) {
   @container game-column (max-width: 879.98px) {
+    .playerRail .chipAvatar {
+      display: none;
+    }
     .playerRail > * {
       flex: 1 1 7rem;
     }
@@ -211,14 +206,9 @@
     padding-block: 0;
     align-items: center;
   }
-  .playerRail .chipFacts:empty {
-    display: none;
-  }
   .playerRail[data-seats-3plus="true"] .chipFrame {
-    & .chipNameLine,
-    & .chipFacts {
-      min-height: 0;
-      height: 1.125rem;
+    & .chipNameLine {
+      min-height: 1.125rem;
     }
     & .chipName,
     & .chipFacts > * {

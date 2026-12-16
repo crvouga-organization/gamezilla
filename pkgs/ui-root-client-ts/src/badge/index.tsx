@@ -99,7 +99,7 @@ function BadgeHost(props: {
       })}
     >
       {props.dot}
-      <span class="text whitespace-nowrap truncate">{props.label}</span>
+      <span class="text controlLabel text-center">{props.label}</span>
     </span>
   );
 }

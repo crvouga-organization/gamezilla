@@ -1,6 +1,12 @@
+import { createSignal } from 'solid-js';
 import { useArgs } from 'storybook/preview-api';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { Badge } from '../badge';
+import { Chip } from '../chip';
+import { FloatingActionButton } from '../floating-action-button';
+import { SegmentedControl } from '../segmented-control';
+import { SocialSignInButton } from '../social-sign-in-button';
 import { StackHorizontal } from '../stack';
 import Example from './button.example';
 import { Button } from './index';
@@ -88,5 +94,53 @@ export const ArgUpdates: StoryObj<typeof meta> = {
       ).toBeInTheDocument()
     );
     await expect(canvas.getAllByRole('button')).toHaveLength(1);
+  },
+};
+
+/** Long labels share a narrow column while an operation starts and finishes. */
+export const NarrowActions: StoryObj = {
+  parameters: { layout: 'padded' },
+  render: () => {
+    const [pending, setPending] = createSignal(false);
+    const [selection, select] = createSignal('team');
+    const loadingLabel = 'Saving changes to your preferences';
+    return (
+      <div class="box gap-3 max-w-full w-56">
+        <Button title="Save" loadingLabel={loadingLabel} loading={pending()} />
+        <Button
+          title="Send"
+          loadingLabel={<span>Sending your invitation to the team</span>}
+          loading={pending()}
+        />
+        <FloatingActionButton
+          aria-label="Publish"
+          label="Publish"
+          loadingLabel="Publishing your changes"
+          loading={pending()}
+        />
+        <SocialSignInButton
+          provider="google"
+          label="Continue with your Google account"
+          loadingLabel="Connecting…"
+          loading={pending()}
+          onClick={() => setPending(true)}
+        />
+        <SegmentedControl
+          aria-label="Audience"
+          selected={selection()}
+          onSelect={select}
+          segments={[
+            { key: 'team', label: 'Team members' },
+            { key: 'all', label: 'All participants' },
+          ]}
+        />
+        <Chip label="Include previously completed tasks" />
+        <Badge label="UninterruptedIdentifierWithNoSpaces" />
+        <Button
+          title="Toggle loading"
+          onClick={() => setPending((value) => !value)}
+        />
+      </div>
+    );
   },
 };

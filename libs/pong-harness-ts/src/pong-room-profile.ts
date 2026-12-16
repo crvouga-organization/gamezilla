@@ -45,6 +45,7 @@ function addPeer(session: Session, kit: RoomHarnessRuntime, id: string): Peer {
     id
   );
   const replica = new SimulationReplica({
+    watching: () => false,
     simulation,
     clock: session.ports.clock,
     send: room.live.send.bind(room),

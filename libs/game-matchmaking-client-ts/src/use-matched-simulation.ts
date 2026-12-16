@@ -62,6 +62,7 @@ type PresentationWiring = {
   readonly online: Accessor<boolean>;
   readonly link: PresentationLink;
   readonly setShown: (value: SimulationPresentation) => void;
+  readonly watching: () => boolean;
 };
 
 function watchMatchRoom(room: MatchRoomClient, listener: () => void) {
@@ -84,6 +85,7 @@ function connectPresentation(wiring: PresentationWiring): () => void {
     online,
     link,
     setShown,
+    watching,
   } = wiring;
   const definition = rules.simulation(
     rules.forPosition(untrack(current).fen).id
@@ -107,6 +109,7 @@ function connectPresentation(wiring: PresentationWiring): () => void {
     send: live.live.send,
     subscribeSignal: live.live.watch,
     subscribeRoom: (listener) => watchMatchRoom(live, listener),
+    watching,
     changed: setShown,
     measure: simulationReplicaMeasures('matched'),
     framed: simulationFrameMeasures('matched'),
@@ -157,6 +160,7 @@ export function useMatchedSimulation(
       ? current().id
       : ''
   );
+  const sides = useMatchedSides(current, myId, () => online() && key() !== '');
   createEffect(online, (now) => {
     link.connected = now;
     if (now) link.refresh?.();
@@ -176,10 +180,10 @@ export function useMatchedSimulation(
         online,
         link,
         setShown,
+        watching: () => untrack(sides).length === 0,
       });
     }
   );
-  const sides = useMatchedSides(current, myId, () => online() && key() !== '');
   const stale = createSettledConnectionLoss(() => shown().stale || !online());
   const controls = createMemo<GameSimulationControls>(() =>
     matchedControls(sides(), shown(), stale(), () => link.replica)
