@@ -4,11 +4,8 @@ import type {
   RunResult,
   SqlClient,
 } from '@pkgs/sql-client-root-shared-ts/interface';
-import {
-  createOwnerQueue,
-  readLaneOfSql,
-} from '@pkgs/sql-client-root-shared-ts/statements';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+import { createNativeSqlQueue, readLaneOfSql } from './sqlite-queue';
 
 export type EncodedSqlParam =
   | { readonly t: 'n' }
@@ -133,7 +130,7 @@ function parseDecodedRows<T extends Record<string, unknown>>(
 }
 
 class NativeSqliteClient implements ResettableCapacitorSqlClient {
-  private readonly runExclusive = createOwnerQueue();
+  private readonly runExclusive = createNativeSqlQueue();
   private txDepth = 0;
 
   private readonly txClient: SqlClient;
