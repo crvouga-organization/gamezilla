@@ -740,7 +740,6 @@ export function MultiplayerStatus(props: StatusProps): JSX.Element {
       actor={nextActor(props)}
       lowTime={ownClockLow(props)}
       answerRequired={drawOfferedToMe(props)}
-      won={props.viewer.participant && props.game.outcome === ownSide(props)}
       countdownOnly={
         awaitingFirstMoves(props) && !multiplayerStatusHasDetail(props)
       }

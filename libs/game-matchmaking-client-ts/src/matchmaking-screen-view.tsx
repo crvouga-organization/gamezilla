@@ -8,7 +8,7 @@ import {
 import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
-import { createSignal, Match, Show, Switch } from 'solid-js';
+import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import {
   type MatchedGamesLeftView,
   MatchmakingHomeView,
@@ -309,6 +309,13 @@ function PlayPlace(
   props: { readonly match: Props } & { readonly game: MultiplayerGameView }
 ): JSX.Element {
   const [sheet, setSheet] = createSignal<Sheet>(null);
+  const finalPosition = () => props.game.newOpponent;
+  const held = createMemo<MultiplayerGameView>((shown) => {
+    const game = props.game;
+    if (!finalPosition() || shown === undefined) return game;
+    const { leave, draw, drawVotes } = shown;
+    return { ...game, leave, draw, drawVotes };
+  });
   return (
     <>
       <MatchmakingStageView
@@ -339,11 +346,12 @@ function PlayPlace(
             {props.match.status}
           </Show>
         }
-        game={props.game}
+        game={held()}
         commands={props.match.commands}
         onMenu={() => setSheet('commands')}
         onMoves={() => setSheet('moves')}
         offline={!props.match.online}
+        over={finalPosition()}
       />
       <GameSheets
         match={props.match}

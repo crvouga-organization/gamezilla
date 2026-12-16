@@ -290,7 +290,6 @@ export function StoryAnnouncement(props: {
       actor={props.actor ?? 'viewer'}
       lowTime={props.lowTime === true}
       answerRequired={props.answer === true}
-      won={false}
       testId="multiplayer-announcement"
     />
   );
