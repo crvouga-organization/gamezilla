@@ -7,7 +7,7 @@ const DEFAULT_ALLOW_HEADERS =
   'Authorization, Cache-Control, Content-Type, Pragma, x-anon-id';
 const PREFLIGHT_MAX_AGE_SECONDS = 86_400;
 
-const MOBILE_APP_ORIGINS = [
+export const MOBILE_APP_ORIGINS = [
   'capacitor://localhost',
   'https://localhost',
   'http://localhost',

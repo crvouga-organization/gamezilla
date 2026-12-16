@@ -1,0 +1,4 @@
+{
+  "summary": "Feedback sent from the iOS and Android apps piled up as waiting to be sent and never arrived: the bug report route answers before the API's shared CORS rules and only admitted the website's origins, so the apps' capacitor://localhost and https://localhost origins were refused every time and the app kept retrying. Fixed by admitting the app origins on the bug report route.",
+  "regressionTest": "apps/product-api-ts/tests/bug-report-origins.test.ts"
+}
