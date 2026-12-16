@@ -5,9 +5,14 @@ import {
 } from '@libs/friends-shared-ts/recommended-friends-query';
 import { writtenText } from '@libs/moderation-shared-ts/user-written';
 import type { AccessScope } from '@libs/permissions-shared-ts/access-scope';
-import { scopedDeciderForActor } from '@libs/permissions-shared-ts/decide-for-actor';
+import {
+  type ScopedDecider,
+  scopedDeciderForActor,
+} from '@libs/permissions-shared-ts/decide-for-actor';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { readAccess } from '@libs/permissions-shared-ts/read-access';
 import type { LocationVisibilityLevel } from '@libs/profile-shared-ts/social-types';
+import { getRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
@@ -329,25 +334,60 @@ function buildViewerSignal(
   };
 }
 
+const MAX_REQUESTABLE_SCOPE: AccessScope = {
+  person: {
+    relation: 'other',
+    friendInCommon: true,
+    friendRequestsFrom: 'everyone',
+  },
+};
+
+function scoreRecommendations(
+  candidates: readonly Record<string, unknown>[],
+  decide: ScopedDecider,
+  limit: number
+) {
+  const viewer = buildViewerSignal(candidates[0]);
+  const scored = candidates
+    .filter(
+      (row) =>
+        decide(PERMISSION.friendsSendRequest, candidateScope(row)).allowed
+    )
+    .map((row) => scoreCandidate(row, viewer))
+    .sort(
+      (a, b) => b.score - a.score || b.mutualFriendsCount - a.mutualFriendsCount
+    )
+    .slice(0, limit);
+  return { recommendations: scored };
+}
+
 export const recommendedFriendsRunner = implementQuery(recommendedFriends, {
+  singleStatement: true,
+  async authorize({ db, env }) {
+    if (env.actorId.length === 0) return false;
+    await readAccess(db, env, env.now().getTime());
+    return true;
+  },
   async run({ db, env }, { limit }) {
     const nowMs = env.now().getTime();
+    if (getRequestReadScope(db) !== undefined) {
+      const decide = await scopedDeciderForActor(db, {
+        identity: env,
+        nowMs,
+        clientAtMs: nowMs,
+      });
+      if (
+        !decide(PERMISSION.friendsSendRequest, MAX_REQUESTABLE_SCOPE).allowed
+      ) {
+        return { recommendations: [] };
+      }
+      const candidates = await readCandidates(db, env.actorId);
+      return scoreRecommendations(candidates, decide, limit);
+    }
     const [candidates, decide] = await Promise.all([
       readCandidates(db, env.actorId),
       scopedDeciderForActor(db, { identity: env, nowMs, clientAtMs: nowMs }),
     ]);
-    const viewer = buildViewerSignal(candidates[0]);
-    const scored = candidates
-      .filter(
-        (row) =>
-          decide(PERMISSION.friendsSendRequest, candidateScope(row)).allowed
-      )
-      .map((row) => scoreCandidate(row, viewer))
-      .sort(
-        (a, b) =>
-          b.score - a.score || b.mutualFriendsCount - a.mutualFriendsCount
-      )
-      .slice(0, limit);
-    return { recommendations: scored };
+    return scoreRecommendations(candidates, decide, limit);
   },
 });

@@ -1,4 +1,5 @@
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 
 export type SnapshotDb = Pick<SqlClient, 'query'> &
@@ -32,13 +33,13 @@ function isolatingFailures(tx: Pick<SqlClient, 'query' | 'run'>): Reader {
       await tx.run(sql`RELEASE SAVEPOINT sync_engine_read`);
     }
   }
-  return {
+  return propagateRequestMeta(tx, {
     query<T extends Record<string, unknown>>(statement: Sql<T>) {
       const result = turn.then(() => isolated(statement));
       turn = result.catch(() => undefined);
       return result;
     },
-  };
+  });
 }
 
 export async function inSnapshot<T>(

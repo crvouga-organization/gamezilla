@@ -1,4 +1,4 @@
-import { decideForActor } from '@libs/permissions-shared-ts/decide-for-actor';
+import { scopedDeciderForActor } from '@libs/permissions-shared-ts/decide-for-actor';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { storedSpacePresence } from '@libs/spaces-shared-ts/stored-space-presence';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
@@ -40,17 +40,16 @@ export const multiplayerSpaceQuery = defineQuery({
       accountId: ctx.env.accountId ?? null,
       deviceId: ctx.env.deviceId ?? ctx.env.actorId,
     };
-    const spacePresence = await storedSpacePresence(db, params.spaceId, actor);
     const nowMs = ctx.env.now().getTime();
-    return (
-      await decideForActor(db, {
+    const [spacePresence, decide] = await Promise.all([
+      storedSpacePresence(db, params.spaceId, actor),
+      scopedDeciderForActor(db, {
         identity: ctx.env,
-        key: PERMISSION.gameMultiplayerWatch,
         nowMs,
         clientAtMs: nowMs,
-        scope: { spacePresence },
-      })
-    ).allowed;
+      }),
+    ]);
+    return decide(PERMISSION.gameMultiplayerWatch, { spacePresence }).allowed;
   },
   async run(ctx, params) {
     const [players, games, searches, profiles] = await Promise.all([
