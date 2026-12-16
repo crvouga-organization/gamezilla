@@ -1412,6 +1412,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/chess-companion-shared-ts": "workspace:*",
         "@pkgs/chess-rules-shared-ts": "workspace:*",
         "@pkgs/turn-game-shared-ts": "workspace:*",
         "@pkgs/uuid-shared-ts": "workspace:*",
