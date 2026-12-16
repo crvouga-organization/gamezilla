@@ -122,6 +122,7 @@ test('a replica sends each turn once with its round and drops outstanding turns 
   const time = createHarnessClock();
   const sent: Message[] = [];
   const replica = new SimulationReplica({
+    watching: () => false,
     simulation,
     clock: time.clock,
     send: (message) => {

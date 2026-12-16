@@ -42,6 +42,8 @@ function replica() {
       return String(sent.length);
     },
     measure: (sample) => measures.push(sample),
+
+    watching: () => false,
   });
   const sample = () =>
     decodePosition(present(client.sample(), 'replica sample'));

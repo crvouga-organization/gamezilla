@@ -7,20 +7,19 @@ const LARGEST = numberlinkImportedPacks.filter((pack) =>
   /1[45]x1[45]$/.test(pack.id)
 );
 
-test('the largest shipped boards always offer a first hint', () => {
+test('the two largest board packs are shipped', () => {
   expect(LARGEST.length).toBe(2);
-  for (const pack of LARGEST)
-    for (const puzzle of pack.puzzles) {
-      const initial = rules.initial(puzzle.definition);
-      if (!initial.accepted) throw new Error(puzzle.id);
-      const action = hint?.(puzzle.definition, initial.state) ?? null;
-      expect({ puzzle: puzzle.id, hinted: action !== null }).toEqual({
-        puzzle: puzzle.id,
-        hinted: true,
-      });
-      if (action === null) continue;
-      expect(
-        rules.apply(puzzle.definition, initial.state, action).accepted
-      ).toBe(true);
-    }
+});
+
+test.each(
+  LARGEST.flatMap((pack) =>
+    pack.puzzles.map((puzzle) => [puzzle.id, puzzle.definition])
+  )
+)('the largest shipped board %s offers a first hint', (id, definition) => {
+  const initial = rules.initial(definition);
+  if (!initial.accepted) throw new Error(id);
+  const action = hint?.(definition, initial.state) ?? null;
+  expect(action).not.toBeNull();
+  if (action === null) return;
+  expect(rules.apply(definition, initial.state, action).accepted).toBe(true);
 });

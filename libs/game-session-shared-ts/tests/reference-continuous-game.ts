@@ -48,6 +48,11 @@ const simulation = defineSimulation(
   codec,
   { ...simulationOptions, snapshotRate: 20 },
   {
+    presentation: {
+      interpolate: (previous, current, fraction) =>
+        fraction < 1 ? previous : current,
+      settle: (state) => state,
+    },
     bots: {
       input: (_state, _player, _difficulty, context) =>
         Math.floor(context.random() * 10),

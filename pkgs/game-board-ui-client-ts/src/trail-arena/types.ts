@@ -14,6 +14,7 @@ export type TrailRider = {
   readonly mark: string;
   readonly controlSlot: TrailSlot | null;
   readonly label: string;
+  readonly drawn?: { readonly x: number; readonly y: number } | undefined;
 };
 
 export type TrailCrash = {

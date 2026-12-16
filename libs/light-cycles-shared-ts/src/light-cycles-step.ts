@@ -128,11 +128,17 @@ function advanceRoundOver(
     : { ...state, phaseTick };
 }
 
+function settled(state: LightCyclesState): LightCyclesState {
+  if (state.glide === undefined) return state;
+  const { glide: _glide, ...rest } = state;
+  return rest;
+}
+
 export function createLightCyclesStep(
   config: LightCyclesConfig
 ): SimulationStep<LightCyclesState, LightCyclesInput> {
   return (state, inputs) => {
-    const commanded = applyInputs(state, inputs, config);
+    const commanded = applyInputs(settled(state), inputs, config);
     switch (commanded.phase) {
       case 'countdown':
         return advanceCountdown(commanded, config);
@@ -143,5 +149,62 @@ export function createLightCyclesStep(
       case 'completed':
         return commanded;
     }
+  };
+}
+
+type Moving = Pick<LightCyclesState, 'phase' | 'phaseTick' | 'glide'>;
+
+export function lightCyclesTicksSinceMove(
+  state: Moving,
+  movementTicks: number
+): number | null {
+  if (state.phase === 'running')
+    return state.phaseTick >= movementTicks
+      ? state.phaseTick % movementTicks
+      : null;
+  return state.phase === 'round-over' ? state.phaseTick : null;
+}
+
+export function lightCyclesGlide(
+  state: Moving,
+  movementTicks: number
+): number | null {
+  if (state.glide !== undefined) return state.glide;
+  const since = lightCyclesTicksSinceMove(state, movementTicks);
+  return since === null ? null : Math.min(1, since / movementTicks);
+}
+
+function gliding(
+  state: LightCyclesState,
+  ticks: number,
+  movementTicks: number
+): LightCyclesState {
+  return { ...state, glide: Math.max(0, Math.min(1, ticks / movementTicks)) };
+}
+
+export function createLightCyclesInterpolation(
+  config: Pick<LightCyclesConfig, 'movementTicks'>
+) {
+  const movementTicks = config.movementTicks;
+  return (
+    previous: LightCyclesState,
+    current: LightCyclesState,
+    fraction: number
+  ): LightCyclesState => {
+    const t = Math.max(0, Math.min(1, fraction));
+    if (previous.round !== current.round) return t < 1 ? previous : current;
+    const span =
+      previous.phase === current.phase
+        ? Math.max(1, current.phaseTick - previous.phaseTick)
+        : 1;
+    const elapsed = t * span;
+    const since = lightCyclesTicksSinceMove(current, movementTicks);
+    if (since !== null && since < span && elapsed >= span - since)
+      return gliding(current, elapsed - (span - since), movementTicks);
+    if (t >= 1) return current;
+    const before = lightCyclesTicksSinceMove(previous, movementTicks);
+    return before === null
+      ? previous
+      : gliding(previous, before + elapsed, movementTicks);
   };
 }

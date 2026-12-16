@@ -75,6 +75,11 @@ export const networkRace = defineGame({
       maxInputLeadTicks: 30,
     },
     {
+      presentation: {
+        interpolate: (previous, current, fraction) =>
+          fraction < 1 ? previous : current,
+        settle: (state) => state,
+      },
       bots: {
         input: (_state, _side, _difficulty, context) =>
           Math.floor(context.random() * 10),

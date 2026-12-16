@@ -100,6 +100,7 @@ function addPeer(
 ): ModelPeer {
   const { kit, session } = arena;
   const replica = new SimulationReplica({
+    watching: () => false,
     simulation: present(
       MODEL_GAMES[arena.game].registration.simulation,
       'MODEL_GAMES[arena.game].registration.simulation'

@@ -183,6 +183,7 @@ export function isValidLightCyclesState(
   config: LightCyclesConfig
 ): boolean {
   return (
+    (state.glide === undefined || (state.glide >= 0 && state.glide <= 1)) &&
     validShape(state, config) &&
     validCourse(state) &&
     validRiders(state, config) &&

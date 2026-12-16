@@ -19,6 +19,8 @@ import {
   trailRiders,
 } from './model';
 
+export { trailRiders } from './model';
+
 type Driver = { readonly side: Rider; readonly name: string };
 function riderName(driver: Driver | undefined) {
   if (!driver) throw new Error('Missing steering side');

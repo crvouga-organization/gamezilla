@@ -50,6 +50,7 @@ export type LightCyclesState = Course & {
   readonly roundWinner: LightCyclesSeat | 'draw' | null;
   readonly result: LightCyclesResult | null;
   readonly crashes: readonly LightCyclesCrash[];
+  readonly glide?: number;
 };
 
 export const EMPTY_CELL = '.';

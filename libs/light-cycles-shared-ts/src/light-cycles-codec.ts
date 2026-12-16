@@ -42,6 +42,7 @@ function version(state: Course) {
   throw new Error('Unknown Light Cycles course');
 }
 const FIELDS = 15;
+const GLIDE_STEPS = 1000;
 const PHASES: Readonly<Record<LightCyclesPhase, string>> = {
   countdown: 'c',
   running: 'r',
@@ -117,6 +118,9 @@ function encodeState(state: LightCyclesState): string {
     state.riders.map(encodeRider).join('/'),
     state.crashes.map(encodeCrash).join('/'),
     encodeTrailRuns(state.trails),
+    ...(state.glide === undefined
+      ? []
+      : [Math.round(state.glide * GLIDE_STEPS)]),
   ].join(';');
 }
 
@@ -297,7 +301,13 @@ function decodeFields(
   if (course === undefined || numbers === null || seats.length === 0)
     return null;
   const board = decodeBoard(fields, seats, config);
-  return board === null ? null : { seats, ...course, ...numbers, ...board };
+  if (board === null) return null;
+  const state = { seats, ...course, ...numbers, ...board };
+  if (fields.length === FIELDS) return state;
+  const glide = natural(fields[FIELDS]);
+  return glide === null || glide > GLIDE_STEPS
+    ? null
+    : { ...state, glide: glide / GLIDE_STEPS };
 }
 
 export function lightCyclesCodec(
@@ -311,7 +321,7 @@ export function lightCyclesCodec(
     },
     decode: (encoded) => {
       const fields = encoded.split(';');
-      if (fields.length !== FIELDS) return null;
+      if (fields.length !== FIELDS && fields.length !== FIELDS + 1) return null;
       const state = decodeFields(fields, config);
       return state !== null && isValidLightCyclesState(state, config)
         ? state

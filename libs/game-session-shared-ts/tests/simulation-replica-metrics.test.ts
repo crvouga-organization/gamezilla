@@ -14,19 +14,23 @@ import { continuousRaceGame } from './reference-continuous-game';
 const SEED = 'race-seed';
 const EPOCH = 'race:1';
 
-function rig(presentation: RegisteredSimulation['presentation']) {
+const hold = (previous: unknown, current: unknown, fraction: number) =>
+  fraction < 1 ? previous : current;
+
+function rig(presentation: RegisteredSimulation['presentation'] | undefined) {
   const base = present(
     continuousRaceGame.registration.simulation,
     'continuousRaceGame.registration.simulation'
   );
   const simulation = {
     ...base,
-    ...(presentation === undefined ? {} : { presentation }),
+    presentation: presentation ?? base.presentation,
   };
   const errors: number[] = [];
   const sent: Message[] = [];
   const { clock } = createHarnessClock();
   const replica = new SimulationReplica({
+    watching: () => false,
     simulation,
     clock,
     send: (message) => {
@@ -66,7 +70,9 @@ function rig(presentation: RegisteredSimulation['presentation']) {
   return { replica, authority, errors, publish, deliver };
 }
 
-function playOneInput(presentation: RegisteredSimulation['presentation']) {
+function playOneInput(
+  presentation: RegisteredSimulation['presentation'] | undefined
+) {
   const run = rig(presentation);
   run.publish();
   expect(run.replica.control('white', 4)).toBe(true);
@@ -76,7 +82,11 @@ function playOneInput(presentation: RegisteredSimulation['presentation']) {
 }
 
 test('a confirmed prediction is reported as no error', () => {
-  const run = playOneInput({ predictionError: () => 0.5 });
+  const run = playOneInput({
+    interpolate: hold,
+    settle: (state) => state,
+    predictionError: () => 0.5,
+  });
   run.publish();
   expect(run.errors).toEqual([0]);
 });
@@ -84,7 +94,11 @@ test('a confirmed prediction is reported as no error', () => {
 test.each([0, 0.25, 1, null, Number.NaN, Number.POSITIVE_INFINITY, -0.1, 1.1])(
   'a corrected prediction reports only a normalized finite distance: %s',
   (error) => {
-    const run = playOneInput({ predictionError: () => error });
+    const run = playOneInput({
+      interpolate: hold,
+      settle: (state) => state,
+      predictionError: () => error,
+    });
     run.publish({ distance: -1, luck: 0, inputs: [] });
     const valid =
       error !== null && Number.isFinite(error) && error >= 0 && error <= 1;
