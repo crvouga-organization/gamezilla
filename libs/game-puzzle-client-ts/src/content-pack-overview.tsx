@@ -41,7 +41,7 @@ function useStatusWord(): (value: PackPuzzleProgress['status']) => string {
 }
 
 /**
- * The pack's puzzles as numbered tiles in its order: a check on each solved
+ * The pack's puzzles as numbered tiles in its order: stars on each scored
  * one, the next puzzle to play filled. A tile puts the person straight on
  * that puzzle's board; a listener hears its place, name and where it stands.
  */
@@ -50,13 +50,18 @@ export function PackPuzzleGrid(props: {
   next: ShownPackPuzzle | null;
   onOpen: (revisionId: string) => void;
 }): JSX.Element {
+  const { t } = useLingui();
   const status = useStatusWord();
   return (
     <Challenges
       entries={props.items.map((item) => ({
         id: item.revisionId,
         title: item.title,
-        progress: status(item.status),
+        stars: item.stars,
+        progress:
+          item.stars === undefined
+            ? status(item.status)
+            : t`Completed, ${item.stars} of 3 stars`,
         completed: item.status === 'completed',
       }))}
       resume={props.next?.revisionId}
@@ -128,6 +133,9 @@ function PackStanding(props: {
   open: (revisionId: string) => void;
 }): JSX.Element {
   const { t } = useLingui();
+  const earned = createMemo(() =>
+    props.pack.items.reduce((sum, item) => sum + (item.stars ?? 0), 0)
+  );
   return (
     <Task dataSet={{ testid: 'content-pack-standing' }}>
       <Section purpose="item">
@@ -147,6 +155,11 @@ function PackStanding(props: {
           >
             {t`${props.pack.completedCount} of ${props.pack.total} puzzles completed`}
           </Narrative>
+          <Show when={earned() > 0}>
+            <Narrative purpose="metadata" testId="content-pack-stars">
+              {t`${earned()} of ${props.pack.total * 3} stars`}
+            </Narrative>
+          </Show>
           <Progress
             scope="sequence"
             state={props.pack.complete ? 'completed' : 'active'}

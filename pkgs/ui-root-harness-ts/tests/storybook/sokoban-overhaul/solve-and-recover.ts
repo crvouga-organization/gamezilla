@@ -73,6 +73,9 @@ async function continueAfterSolve(
   viewport: { width: number; height: number }
 ) {
   await expect(page.getByTestId('puzzle-solved-title')).toBeVisible();
+  const award = page.getByRole('img', { name: '3 of 3 stars' });
+  await expect(award).toBeInViewport({ ratio: 1 });
+  await expect(award.locator('[data-earned="true"]')).toHaveCount(3);
   const onward = page.getByTestId('content-open-progress');
   await expect(onward).toHaveAttribute('data-complete', 'true');
   await expect(onward).toBeInViewport({ ratio: 1 });

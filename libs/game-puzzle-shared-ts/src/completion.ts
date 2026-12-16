@@ -1,16 +1,23 @@
 import { compareCodeUnit } from './code-unit-compare';
-import { deriveCurrentStreak, playOutcome, sliceCurrentPlay } from './derive';
+import {
+  deriveCurrentPlayCounts,
+  deriveCurrentStreak,
+  playOutcome,
+  sliceCurrentPlay,
+} from './derive';
 import type {
   PuzzleInteractionRow,
   PuzzleOutcomeKind,
 } from './interaction-entities';
 import { isOutcomeKind } from './interaction-entities';
+import { type PuzzleStars, solveStars } from './puzzle-stars';
 import { PUZZLE_RATING_DEFAULT } from './rating';
 import type { PuzzleRatingEvent } from './rating-event';
 
 export type PuzzleCompletionOutcome = PuzzleOutcomeKind;
 
 export type PuzzleCompletion = {
+  readonly stars?: PuzzleStars | undefined;
   readonly outcome: PuzzleCompletionOutcome;
   readonly ratingBefore: number;
   readonly ratingAfter: number;
@@ -48,16 +55,23 @@ export function derivePuzzleCompletion(
   if (terminal === null) return null;
 
   const event = args.ratingEvents.find((e) => e.puzzleId === args.puzzleId);
-  const rated =
-    event !== undefined &&
-    isFirstOutcome(args.interactions, args.puzzleId, terminal);
+  const first = isFirstOutcome(args.interactions, args.puzzleId, terminal);
+  const rated = event !== undefined && first;
   const rating =
     args.profileRating > 0 ? args.profileRating : PUZZLE_RATING_DEFAULT;
   const streak = deriveCurrentStreak(args.allInteractions);
 
+  const stars =
+    terminal.kind === 'solved'
+      ? solveStars(
+          deriveCurrentPlayCounts(play, args.puzzleId).hintsUsed,
+          !first
+        )
+      : undefined;
   if (!rated) {
     return {
       outcome: terminal.kind,
+      stars,
       ratingBefore: rating,
       ratingAfter: rating,
       delta: 0,
@@ -68,6 +82,7 @@ export function derivePuzzleCompletion(
   }
   return {
     outcome: terminal.kind,
+    stars,
     ratingBefore: event.ratingBefore,
     ratingAfter: event.ratingAfter,
     delta: event.ratingAfter - event.ratingBefore,
