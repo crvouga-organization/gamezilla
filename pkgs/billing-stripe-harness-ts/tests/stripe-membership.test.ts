@@ -235,6 +235,51 @@ describe('StripeMembershipBilling', () => {
   });
 });
 
+describe('StripeMembershipBilling without a signing secret', () => {
+  test('without a signing secret, a callback is confirmed by reading the event from Stripe', async () => {
+    const { stripe, billing } = await openAdapter({ webhookSecret: null });
+    const customer = await stripe.stripe.customers.create({});
+    await stripe.stripe.paymentIntents.create({
+      amount: 700,
+      currency: 'usd',
+      customer: customer.id,
+      payment_method: 'pm_card_visa',
+      confirm: true,
+      automatic_payment_methods: { enabled: true, allow_redirects: 'never' },
+    });
+    const [sent] = (
+      await stripe.stripe.events.list({ type: 'charge.succeeded' })
+    ).data;
+    const eventId = sent?.id ?? '';
+    const deliver = async (body: unknown) =>
+      await billing.readCallback(
+        await stripe.signed({
+          rawBody: JSON.stringify(body),
+          timestampS: Math.floor(stripe.now() / 1000),
+        })
+      );
+
+    expect(
+      await deliver({
+        id: eventId,
+        data: { object: { customer: 'cus_forged' } },
+      })
+    ).toEqual({
+      kind: 'payments',
+      provider: 'stripe',
+      customerId: customer.id,
+      paidAtMs: stripe.now(),
+    });
+    expect((await deliver({ id: 'evt_forged' })).kind).toBe('unverified');
+    expect((await deliver({ id: '../charges' })).kind).toBe('unverified');
+
+    stripe.down = true;
+    await expect(deliver({ id: eventId })).rejects.toThrow(
+      'Stripe unavailable'
+    );
+  });
+});
+
 describe('StripeTestMode', () => {
   test('a pinned subscription is listed under the customer it was pinned for', async () => {
     // regression: billing-stripe-test-mode-pins-subscription-without-customer
