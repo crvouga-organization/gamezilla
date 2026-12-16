@@ -16,6 +16,7 @@ export type Square = {
   readonly wall: 'h' | 'v' | undefined;
   readonly previewWall?: 'h' | 'v' | undefined;
   readonly proposal?: 'allowed' | 'refused';
+  readonly suggested?: 'pawn' | 'wall' | undefined;
   readonly route?: { name: string; distance: number };
 };
 
@@ -57,6 +58,13 @@ function landmark(square: Square) {
   return square.goal && square.mode === 'hill';
 }
 
+function suggestionSuffix(square: Square): string {
+  if (square.suggested === 'pawn') return t`, suggested move`;
+  if (square.suggested === 'wall' && square.previewWall !== undefined)
+    return t`, suggested wall`;
+  return '';
+}
+
 export function squareDescription(square: Square) {
   const name =
     square.player === null
@@ -71,9 +79,10 @@ export function squareDescription(square: Square) {
     moving: square.move !== 'none',
     edges: square.edges,
   });
-  if (!square.route) return label;
+  const suffix = suggestionSuffix(square);
+  if (!square.route) return `${label}${suffix}`;
   const { name: player, distance } = square.route;
-  return t`${label}, shortest route for ${player}, ${distance} steps remaining`;
+  return `${t`${label}, shortest route for ${player}, ${distance} steps remaining`}${suffix}`;
 }
 
 function token(square: Square) {
@@ -93,8 +102,9 @@ function token(square: Square) {
 }
 
 function emphasis(square: Square) {
-  if (square.proposal)
-    return square.proposal === 'refused' ? 'refused' : 'none';
+  if (square.proposal === 'refused') return 'refused';
+  if (square.suggested !== undefined) return 'pending';
+  if (square.proposal) return 'none';
   return square.move === 'assisted' ? 'preview' : 'none';
 }
 
@@ -104,7 +114,7 @@ export function renderSquare(square: Square): CellGridCell {
     id: square.id,
     goal: square.goal,
     enabled: square.enabled,
-    outlined: false,
+    outlined: square.suggested === 'pawn',
     label: squareDescription(square),
     emphasis: emphasis(square),
     edges: square.edges,

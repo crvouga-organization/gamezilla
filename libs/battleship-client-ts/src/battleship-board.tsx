@@ -51,7 +51,11 @@ import {
 } from './battleship-fleet-art';
 import { fleetGridCells, shotGridCells } from './battleship-grid-cells';
 import { shotAnimation, useBoardAids } from './battleship-preferences';
-import { createRoundAim, markAim } from './battleship-target-grid';
+import {
+  createRoundAim,
+  markAim,
+  markSuggested,
+} from './battleship-target-grid';
 
 function createAim(props: GameBoardProps, round: () => Round) {
   const [pending, setPending] = createSignal<{
@@ -394,17 +398,22 @@ function createPlayGrids(
       }),
     animate
   );
-  const aimCells = createMemo(() =>
-    targeting.patterns.decorate(
-      markAim(
-        targetCells(),
-        targeting.aim.aiming() === null
-          ? (targeting.locked() ?? targeting.queued())
-          : null,
-        targeting.round()
-      )
-    )
-  );
+  const aimCells = createMemo(() => {
+    const activeTarget =
+      targeting.aim.aiming() === null
+        ? (targeting.locked() ?? targeting.queued())
+        : null;
+    const aimMode =
+      targeting.locked() === null && targeting.queued() !== null
+        ? 'queued'
+        : 'aim';
+    return markSuggested(
+      targeting.patterns.decorate(
+        markAim(targetCells(), activeTarget, targeting.round(), aimMode)
+      ),
+      props.suggested
+    );
+  });
   return {
     ...createOwnGrids(fleet, incoming, animate),
     labels,

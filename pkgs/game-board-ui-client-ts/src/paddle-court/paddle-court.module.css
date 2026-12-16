@@ -212,6 +212,14 @@
   text-wrap: balance;
   pointer-events: none;
 }
+.status[data-stage="finished"] {
+  inset: var(--ui-space-2) auto auto 50%;
+  translate: -50% 0;
+  max-width: calc(100% - var(--ui-space-6));
+  padding: var(--ui-space-1) var(--ui-space-3);
+  font-size: var(--ui-font-size-base);
+  border: var(--ui-space-hairline) solid var(--ui-color-game-pong-accent);
+}
 .gesture {
   max-width: 38%;
   text-wrap: balance;
@@ -331,11 +339,86 @@
   opacity: 0.25;
   pointer-events: none;
 }
+.goalFlash {
+  fill: var(--ui-color-game-pong-accent);
+  opacity: 0.38;
+  pointer-events: none;
+  animation: pong-goal-flash var(--ui-duration-normal) var(--ui-easing-standard)
+    forwards;
+}
+.goalRipple,
+.goalRippleOuter {
+  fill: none;
+  stroke: var(--ui-color-game-pong-accent);
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+}
+.goalRipple {
+  stroke-opacity: 0.9;
+  animation: pong-goal-ripple var(--ui-duration-slow)
+    var(--ui-easing-decelerate) forwards;
+}
+.goalRippleOuter {
+  stroke: var(--ui-color-game-pong-ink);
+  stroke-width: 2;
+  stroke-opacity: 0.65;
+  animation: pong-goal-ripple-outer var(--ui-duration-slow)
+    var(--ui-easing-decelerate) forwards;
+}
+@keyframes pong-goal-flash {
+  0% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0.24;
+  }
+}
+@keyframes pong-goal-ripple {
+  0% {
+    transform: scale(0.45);
+    stroke-opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.65);
+    stroke-opacity: 0.35;
+  }
+}
+@keyframes pong-goal-ripple-outer {
+  0% {
+    transform: scale(0.5);
+    stroke-opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.85);
+    stroke-opacity: 0.15;
+  }
+}
 :global([data-reduced-motion="true"]) .wake {
   display: none;
+}
+:global([data-reduced-motion="true"]) .goalFlash {
+  animation: none;
+  opacity: 0.3;
+}
+:global([data-reduced-motion="true"]) .goalRipple,
+:global([data-reduced-motion="true"]) .goalRippleOuter {
+  animation: none;
+  stroke-opacity: 0.6;
 }
 @media (prefers-reduced-motion: reduce) {
   .wake {
     display: none;
+  }
+  .goalFlash {
+    animation: none;
+    opacity: 0.3;
+  }
+  .goalRipple,
+  .goalRippleOuter {
+    animation: none;
+    stroke-opacity: 0.6;
   }
 }

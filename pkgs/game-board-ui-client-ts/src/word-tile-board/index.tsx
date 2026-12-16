@@ -23,6 +23,13 @@ import { WordTileSquareDetails } from './word-tile-square-details';
 export type WordTileSquare = 'DL' | 'TL' | 'DW' | 'TW' | 'start';
 export type WordTileCellState = 'empty' | 'committed' | 'tentative' | 'recent';
 
+export type WordTileLiveScore = {
+  readonly text: string;
+  readonly valid: boolean;
+  readonly row: number;
+  readonly column: number;
+};
+
 export type WordTileBoardCell = {
   readonly id: string;
   readonly letter: string;
@@ -32,6 +39,8 @@ export type WordTileBoardCell = {
   readonly label: string;
   readonly detail?: string | undefined;
   readonly enabled: boolean;
+  readonly suggested?: boolean | undefined;
+  readonly cursor?: 'across' | 'down' | undefined;
 };
 
 function sameCell(a: WordTileBoardCell, b: WordTileBoardCell): boolean {
@@ -43,7 +52,9 @@ function sameCell(a: WordTileBoardCell, b: WordTileBoardCell): boolean {
     a.state === b.state &&
     a.label === b.label &&
     a.detail === b.detail &&
-    a.enabled === b.enabled
+    a.enabled === b.enabled &&
+    a.suggested === b.suggested &&
+    a.cursor === b.cursor
   );
 }
 
@@ -95,6 +106,14 @@ export type WordTileBoardProps = {
   readonly onActivate?: ((id: string) => void) | undefined;
   /** Whether pressing a square changes anything; a press that does nothing makes no sound. */
   readonly canActivate?: ((id: string) => boolean) | undefined;
+  readonly liveScore?: WordTileLiveScore | null | undefined;
+  readonly onCursorCell?: ((id: string) => void) | undefined;
+  readonly onTypeLetter?:
+    | ((id: string, letter: string) => string | null)
+    | undefined;
+  readonly onBackspace?: (() => string | null) | undefined;
+  readonly onSubmitWord?: (() => boolean) | undefined;
+  readonly onClearCursor?: (() => void) | undefined;
   readonly describedBy?: string | undefined;
   /** A board nobody here can play on opens fitted on phones, so it never becomes a scroll area with nothing to focus. */
   readonly readOnly?: boolean | undefined;
@@ -112,6 +131,63 @@ function focusCell(root: HTMLDivElement | undefined, index: number): void {
   });
 }
 
+function focusCellById(
+  board: WordTileBoardProps,
+  id: string | null | undefined,
+  onFocus: (index: number) => void
+): void {
+  if (!id) return;
+  const target = board.cells.findIndex((cell) => cell.id === id);
+  if (target >= 0) onFocus(target);
+}
+
+function typeLetterKey(
+  board: WordTileBoardProps,
+  key: string,
+  index: number,
+  onFocus: (index: number) => void
+): boolean {
+  if (!(/^[a-z]$/i.test(key) || key === '?') || !board.onTypeLetter)
+    return false;
+  const id = board.cells[index]?.id;
+  if (!id) return false;
+  const next = board.onTypeLetter(id, key === '?' ? '?' : key.toUpperCase());
+  focusCellById(board, next, onFocus);
+  return true;
+}
+
+function handleControlKey(
+  board: WordTileBoardProps,
+  event: KeyboardEvent,
+  onFocus: (index: number) => void
+): boolean {
+  if (event.key === 'Escape') {
+    board.onClearCursor?.();
+    return false;
+  }
+  if (event.key === 'Backspace' && board.onBackspace) {
+    event.preventDefault();
+    focusCellById(board, board.onBackspace(), onFocus);
+    return true;
+  }
+  if (event.key === 'Enter' && board.onSubmitWord?.()) {
+    event.preventDefault();
+    return true;
+  }
+  return false;
+}
+
+function handleTypingKey(
+  board: WordTileBoardProps,
+  event: KeyboardEvent,
+  index: number,
+  onFocus: (index: number) => void
+): void {
+  if (board.readOnly || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (handleControlKey(board, event, onFocus)) return;
+  if (typeLetterKey(board, event.key, index, onFocus)) event.preventDefault();
+}
+
 function boardKeyboard(
   board: WordTileBoardProps,
   onFocus: (index: number) => void
@@ -121,9 +197,12 @@ function boardKeyboard(
       columns: board.columnLabels.length,
       rows: board.rowLabels.length,
     });
-    if (next === null) return;
-    event.preventDefault();
-    onFocus(next);
+    if (next !== null) {
+      event.preventDefault();
+      onFocus(next);
+      return;
+    }
+    handleTypingKey(board, event, index, onFocus);
   };
 }
 
@@ -228,6 +307,31 @@ function createBoardView(props: WordTileBoardProps) {
 
 type BoardState = ReturnType<typeof createBoardView>;
 
+function LiveScoreBadge(props: {
+  testId: string;
+  badge: WordTileLiveScore | null | undefined;
+}): JSX.Element {
+  return (
+    <Show when={props.badge}>
+      {(badge) => (
+        <span
+          class={styles['live-badge']}
+          aria-hidden="true"
+          data-testid={`${props.testId}-live-badge`}
+          data-valid={String(badge().valid)}
+          data-edge={badge().row < 2 ? 'top' : undefined}
+          style={{
+            '--badge-row': badge().row,
+            '--badge-col': badge().column,
+          }}
+        >
+          {badge().text}
+        </span>
+      )}
+    </Show>
+  );
+}
+
 function BoardViewport(props: {
   board: WordTileBoardProps;
   state: BoardState;
@@ -235,6 +339,12 @@ function BoardViewport(props: {
   measure: 'full' | 'compact';
 }): JSX.Element {
   const view = () => props.state.view;
+  const describedBy = () =>
+    !props.board.readOnly && props.board.dropBoardId && props.board.onMoveTile
+      ? [props.board.describedBy, `${props.board.testId}-gestures`]
+          .filter(Boolean)
+          .join(' ')
+      : props.board.describedBy;
   return (
     <div
       ref={props.state.setViewport}
@@ -255,15 +365,7 @@ function BoardViewport(props: {
         data-enlarged={String(view().enlarged())}
         role="group"
         aria-label={props.board.label}
-        aria-describedby={
-          !props.board.readOnly &&
-          props.board.dropBoardId &&
-          props.board.onMoveTile
-            ? [props.board.describedBy, props.board.testId + '-gestures']
-                .filter(Boolean)
-                .join(' ')
-            : props.board.describedBy
-        }
+        aria-describedby={describedBy()}
         data-testid={props.board.testId}
         {...dataAttrs({ component: 'WordTileBoard' })}
         style={{ '--word-tile-columns': props.board.columnLabels.length }}
@@ -275,6 +377,10 @@ function BoardViewport(props: {
           focusIndex={props.state.focusIndex}
           onFocusIndex={props.state.setFocusIndex}
           onKey={props.state.onKey}
+        />
+        <LiveScoreBadge
+          testId={props.board.testId}
+          badge={props.board.liveScore}
         />
       </div>
     </div>

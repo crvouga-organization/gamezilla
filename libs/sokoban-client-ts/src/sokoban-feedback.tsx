@@ -1,3 +1,4 @@
+import type { SokobanDeadlockReason } from '@libs/sokoban-shared-ts/sokoban-push-solver';
 import type { SokobanPosition } from '@libs/sokoban-shared-ts/sokoban-types';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -49,6 +50,36 @@ export function SokobanRefusal(props: {
         )}
       </Match>
     </Switch>
+  );
+}
+
+export function SokobanDeadlock(props: {
+  readonly reason: SokobanDeadlockReason | null;
+}): JSX.Element {
+  return (
+    <Show when={props.reason}>
+      {(reason) => (
+        <Narrative
+          purpose="annotation"
+          update="event"
+          dataSet={{
+            testid: 'sokoban-deadlock',
+            reason: reason(),
+          }}
+        >
+          <Switch
+            fallback={<Trans>No path to goal — use Undo or Restart.</Trans>}
+          >
+            <Match when={reason() === 'dead-square'}>
+              <Trans>Crate trapped — use Undo or Restart.</Trans>
+            </Match>
+            <Match when={reason() === 'frozen-block'}>
+              <Trans>Crates locked — use Undo or Restart.</Trans>
+            </Match>
+          </Switch>
+        </Narrative>
+      )}
+    </Show>
   );
 }
 

@@ -26,6 +26,7 @@ import {
 } from '@pkgs/game-board-ui-client-ts/letters';
 import { createMemo } from 'solid-js';
 import type { Candidate } from './word-tiles-candidate';
+import type { BoardCursor } from './word-tiles-typing';
 
 function squareName(square: Bonus): string {
   switch (square) {
@@ -129,12 +130,44 @@ export function boardCells(
   );
 }
 
+export type DraftCellOptions = {
+  readonly lastAction?: () => string | null | undefined;
+  readonly suggested?: () => string | null | undefined;
+  readonly cursor?: () => BoardCursor | null;
+};
+
+function suggestedSetOf(
+  actionText: string | null | undefined
+): ReadonlySet<number> {
+  if (!actionText) return new Set();
+  const parsed = parseAction(actionText);
+  return new Set(
+    parsed?.kind === 'place' ? parsed.placed.map((tile) => tile.cell) : []
+  );
+}
+
+function decorateCell(
+  cell: LetterCell,
+  suggested: boolean,
+  cursor: 'across' | 'down' | undefined
+): LetterCell {
+  return !suggested && cursor === undefined
+    ? cell
+    : {
+        ...cell,
+        ...(suggested ? { suggested: true } : {}),
+        ...(cursor !== undefined ? { cursor } : {}),
+      };
+}
+
 export function createDraftCells(
   position: () => WordTilesPosition,
   candidate: () => Candidate,
   editable: () => boolean,
-  lastAction?: () => string | null | undefined
+  options?: (() => string | null | undefined) | DraftCellOptions
 ) {
+  const lastAction =
+    typeof options === 'function' ? options : options?.lastAction;
   const placed = createMemo(() => candidate().placed);
   const empty = createMemo(() => {
     const view = { position: { board: EMPTY_BOARD }, editable: editable() };
@@ -154,7 +187,13 @@ export function createDraftCells(
   });
   return createMemo(() => {
     const tiles = placed();
-    if (!tiles.length) return base();
+    const suggested =
+      typeof options === 'function'
+        ? new Set<number>()
+        : suggestedSetOf(options?.suggested?.());
+    const cursor =
+      typeof options === 'function' ? null : (options?.cursor?.() ?? null);
+    if (!tiles.length && suggested.size === 0 && cursor === null) return base();
     const cells = base().slice();
     for (const tile of tiles) {
       if (cells[tile.cell]?.state === 'empty')
@@ -165,7 +204,15 @@ export function createDraftCells(
           tile
         );
     }
-    return cells;
+    return cells.map((cell, index) =>
+      cell.state === 'empty'
+        ? decorateCell(
+            cell,
+            suggested.has(index),
+            cursor?.cell === index ? cursor.direction : undefined
+          )
+        : cell
+    );
   });
 }
 

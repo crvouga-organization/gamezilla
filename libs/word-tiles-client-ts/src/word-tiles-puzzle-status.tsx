@@ -18,7 +18,7 @@ export function WordTilesPuzzleStatus(props: {
   readonly disabled: boolean;
   readonly lexicon: LexiconState;
   readonly onRetryLexicon: () => void;
-  readonly onReturnToLibrary: () => void;
+  readonly onReturnToLibrary?: (() => void) | undefined;
 }) {
   return (
     <>
@@ -45,11 +45,6 @@ export function WordTilesPuzzleStatus(props: {
         >
           {t`Target reached. Puzzle solved!`}
         </Narrative>
-        <Action
-          scope="step"
-          label={t`Puzzle library`}
-          run={props.onReturnToLibrary}
-        />
       </Show>
       <Show when={props.disabled && !props.complete}>
         <Narrative

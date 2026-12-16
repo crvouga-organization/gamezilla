@@ -204,7 +204,6 @@ function startRackDrag(
       const square = hit?.dataset['cell'];
       const other = hit?.dataset['rackTile'];
       if (square && current) {
-        cue('pick');
         current.place(id, square);
       } else if (other && current?.swap) {
         cue('choose');

@@ -2,13 +2,17 @@ import {
   type Card,
   isCard,
   parseCards,
+  suitOf,
   writeCards,
 } from '@libs/hearts-shared-ts/hearts-cards';
 import {
   decodeHearts,
+  type HeartsPosition,
   passDirection,
 } from '@libs/hearts-shared-ts/hearts-position';
+import { heartsBroken } from '@libs/hearts-shared-ts/hearts-tricks';
 import { t } from '@lingui/core/macro';
+import { useOptionalTimers } from '@pkgs/clock-client-ts/solid';
 import { useParticipant } from '@pkgs/game-ui-client-ts/participants';
 import {
   type DealAction,
@@ -23,7 +27,7 @@ import {
   type GameSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal } from 'solid-js';
+import { createEffect, createMemo, createSignal } from 'solid-js';
 import {
   cardName,
   passActionTo,
@@ -73,13 +77,11 @@ function passShown(
   if (props.hand === null) return undefined;
   const cards =
     props.commitment === null ? chosen : (parseCards(props.commitment) ?? []);
+  const direction = directionOf(props.position);
   return {
-    label: passHeadingTo(
-      directionOf(props.position),
-      props.commitment !== null,
-      recipient
-    ),
+    label: passHeadingTo(direction, props.commitment !== null, recipient),
     cards: cards.map((card) => tableCard(card)),
+    direction,
   };
 }
 
@@ -243,24 +245,84 @@ function pickedCards(card: Card | null): readonly Card[] {
   return card === null ? [] : [card];
 }
 
-function useHandCards(
-  props: GameBoardProps,
-  view: () => HandView,
-  selection: () => readonly Card[],
-  sending: () => boolean
-) {
-  const base = createMemo(() => handCards(props, [], view()));
+type PassSnapshot = { readonly deal: number; readonly cards: readonly Card[] };
+
+function nextPassHighlight(
+  pos: HeartsPosition | null,
+  held: readonly Card[],
+  lastPass: PassSnapshot | null
+): {
+  readonly nextPass: PassSnapshot | null;
+  readonly incoming: readonly Card[] | null;
+} {
+  if (!pos) return { nextPass: lastPass, incoming: null };
+  if (pos.phase === 'pass' && held.length > 0) {
+    return { nextPass: { deal: pos.deal, cards: held }, incoming: [] };
+  }
+  if (
+    pos.phase === 'play' &&
+    pos.plays.length === 0 &&
+    lastPass?.deal === pos.deal
+  ) {
+    return {
+      nextPass: null,
+      incoming: held.filter((c) => !lastPass.cards.includes(c)),
+    };
+  }
+  if (pos.phase !== 'play' || pos.plays.length >= 4) {
+    return { nextPass: null, incoming: [] };
+  }
+  return { nextPass: lastPass, incoming: null };
+}
+
+function useRecentPassCards(props: GameBoardProps) {
+  const timers = useOptionalTimers();
+  const [recent, setRecent] = createSignal<readonly Card[]>([]);
+  let lastPass: PassSnapshot | null = null;
+  createEffect(
+    () => ({
+      pos: decodeHearts(props.position),
+      held: parseCards(props.hand ?? '') ?? [],
+    }),
+    ({ pos, held }) => {
+      const next = nextPassHighlight(pos, held, lastPass);
+      lastPass = next.nextPass;
+      if (next.incoming === null) return;
+      setRecent(next.incoming);
+      if (next.incoming.length === 0 || !timers) return;
+      const timer = timers.setTimeout(() => setRecent([]), 2500);
+      return () => timers.clearTimeout(timer);
+    }
+  );
+  return recent;
+}
+
+type HandCardState = {
+  readonly view: () => HandView;
+  readonly selection: () => readonly Card[];
+  readonly sending: () => boolean;
+  readonly recent: () => readonly Card[];
+};
+
+function useHandCards(props: GameBoardProps, state: HandCardState) {
+  const base = createMemo(() => handCards(props, [], state.view()));
   return createMemo(() => {
     const chosen: readonly string[] =
-      props.commitment === null ? selection() : [];
-    const locked = sending();
+      props.commitment === null ? state.selection() : [];
+    const locked = state.sending();
+    const suggested = new Set<string>(parseCards(props.suggested ?? '') ?? []);
+    const incoming = new Set<string>(state.recent());
     return base().map((card) => {
       const picked = card.selected === false && chosen.includes(card.id);
-      if (!picked && !locked) return card;
+      const isSuggested = suggested.has(card.id);
+      const isRecent = incoming.has(card.id);
+      if (!picked && !locked && !isSuggested && !isRecent) return card;
       return {
         ...card,
         selected: picked || card.selected,
         enabled: !locked && card.enabled,
+        suggested: isSuggested,
+        recent: isRecent,
       };
     });
   });
@@ -282,32 +344,59 @@ function useHeartsViews() {
   };
 }
 
-function useTable(props: GameBoardProps) {
-  const view = useHeartsViews();
-  const { chosen, choose, sending, setSending, picked, playPicked } =
-    usePassSelection(props, view.confirmPlay);
-  const players = useSeatPlayers();
-  const nameOf = (side: GameSide) => players?.nameOf(side) ?? null;
-  const review = useTrickReview(() => props.position, nameOf);
-  const seats = createMemo(() =>
+function useBrokenStatus(props: GameBoardProps) {
+  return createMemo(() => {
+    const pos = decodeHearts(props.position);
+    if (!pos) return undefined;
+    const active = heartsBroken(pos);
+    const firstH = pos.plays.findIndex((c) => suitOf(c) === 'H');
+    return {
+      active,
+      pulse: active && firstH === pos.plays.length - 1,
+      label: t`Hearts broken`,
+    };
+  });
+}
+
+function useTableSeats(
+  props: GameBoardProps,
+  shown: () => string,
+  players: ReturnType<typeof useSeatPlayers>,
+  view: () => TableView
+) {
+  return createMemo(() =>
     tableSeats(
       {
-        position: review.shown(),
+        position: shown(),
         orientation: props.orientation,
         committed: props.committed,
         testId: props.testId,
         hand: props.hand,
       },
       players?.content,
-      view.table()
+      view()
     )
   );
-  const hand = useHandCards(
-    props,
-    view.hand,
-    () => (isPassing(props.position) ? chosen() : pickedCards(picked())),
-    sending
-  );
+}
+
+function useTable(props: GameBoardProps) {
+  const cues = useGameCuePort();
+  const view = useHeartsViews();
+  const { chosen, choose, sending, setSending, picked, playPicked } =
+    usePassSelection(props, view.confirmPlay);
+  const recent = useRecentPassCards(props);
+  const players = useSeatPlayers();
+  const nameOf = (side: GameSide) => players?.nameOf(side) ?? null;
+  const review = useTrickReview(() => props.position, nameOf);
+  const broken = useBrokenStatus(props);
+  const seats = useTableSeats(props, review.shown, players, view.table);
+  const hand = useHandCards(props, {
+    view: view.hand,
+    selection: () =>
+      isPassing(props.position) ? chosen() : pickedCards(picked()),
+    sending,
+    recent,
+  });
   const awaitingHand = () => props.interactive && props.hand === null;
   const confirmAction = () =>
     view.confirmPlay() ? playAction(props, picked(), playPicked) : undefined;
@@ -333,6 +422,8 @@ function useTable(props: GameBoardProps) {
     players,
     nameOf,
     review,
+    broken,
+    onPickup: () => cues.feel?.('select'),
     seats,
     hand,
     awaitingHand,
@@ -355,6 +446,8 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
       revision={props.position}
       removeLabel={(name) => t`Remove ${name} from pass`}
       confirm={review.reviewing() ? undefined : table.confirmAction()}
+      broken={review.reviewing() ? undefined : table.broken()}
+      onPickup={table.onPickup}
       history={review.pile()}
       label={t`Hearts table`}
       scoresLabel={t`Players and scores`}

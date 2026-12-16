@@ -1,8 +1,5 @@
 import { t } from '@lingui/core/macro';
-import {
-  type GameCuePort,
-  useGameCuePort,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { MoveChoice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import {
   candidateProposal,
@@ -18,19 +15,14 @@ type RackAction = Pick<MoveChoice, 'id' | 'label'> & {
   enabled: boolean;
   run: () => void;
 };
-function propose(draft: WordTilesDraft, cues: GameCuePort): void {
+function propose(draft: WordTilesDraft): void {
   const candidate = draft.candidate();
   const proposal = candidateProposal(candidate);
   if (proposal === null) return;
-  if (candidate.exchange === null && candidate.placed.length === 7)
-    cues.play('combo');
   draft.props.onAction(proposal);
 }
 
-function exchangeActions(
-  draft: WordTilesDraft,
-  cues: GameCuePort
-): readonly RackAction[] {
+function exchangeActions(draft: WordTilesDraft): readonly RackAction[] {
   const interactive = draft.props.interactive;
   if (draft.candidate().exchange === null)
     return [
@@ -46,7 +38,7 @@ function exchangeActions(
       id: 'exchange-confirm',
       label: t`Exchange chosen tiles`,
       enabled: interactive && candidateProposal(draft.candidate()) !== null,
-      run: () => propose(draft, cues),
+      run: () => propose(draft),
     },
     {
       id: 'exchange-cancel',
@@ -74,13 +66,16 @@ export function wordTilesActions(
         candidate.exchange === null &&
         (draft.preview()?.playable ?? false) &&
         candidateProposal(candidate) !== null,
-      run: () => propose(draft, cues),
+      run: () => propose(draft),
     },
     {
       id: 'recall',
       label: t`Recall tiles`,
       enabled: candidate.placed.length > 0,
-      run: () => draft.update(recallAll),
+      run: () => {
+        draft.setCursor(null);
+        draft.update(recallAll);
+      },
     },
     {
       id: 'undo',
@@ -98,7 +93,10 @@ export function wordTilesActions(
       id: 'shuffle',
       label: t`Shuffle rack`,
       enabled: true,
-      run: () => draft.update((c) => shuffleRack(c, random)),
+      run: () => {
+        cues.play('card-deal', { playbackRate: 1.15 });
+        draft.update((c) => shuffleRack(c, random));
+      },
     },
     {
       id: 'pass',
@@ -106,6 +104,6 @@ export function wordTilesActions(
       enabled: interactive,
       run: () => draft.props.onAction('pass'),
     },
-    ...exchangeActions(draft, cues),
+    ...exchangeActions(draft),
   ];
 }

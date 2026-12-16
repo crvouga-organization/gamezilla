@@ -228,3 +228,15 @@
     white-space: normal;
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .won {
+    transition: none;
+    animation: none;
+  }
+}
+:global([data-reduced-motion="true"]) .card,
+:global([data-reduced-motion="true"]) .won {
+  transition: none;
+  animation: none;
+}

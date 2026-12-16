@@ -17,6 +17,7 @@ export type TileBoardTile = {
   readonly marked: boolean;
   readonly markArt?: () => JSX.Element;
   readonly label: string;
+  readonly facing?: TileBoardDirection | undefined;
 };
 export type TileBoardPiece = {
   readonly id: string;
@@ -179,6 +180,7 @@ function TerrainLayer(props: {
                   aria-label={tile().label}
                   data-terrain={tile().terrain}
                   data-marked={String(tile().marked)}
+                  data-facing={tile().facing}
                   data-testid={`${props.testId}-tile-${start + index}`}
                 >
                   <Show when={tile().marked}>

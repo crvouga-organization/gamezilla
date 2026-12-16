@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { cellCoordinates } from '@libs/battleship-shared-ts/battleship-board';
 import {
   battleshipBots,
   chooseBattleshipShot,
@@ -113,14 +114,74 @@ describe('battleship bots', () => {
     for (const draw of DRAWS)
       expect(chooseBattleshipShot(capped, 'medium', () => draw)).toBe('g5');
   });
-  test('a sunk ship no longer draws fire to its neighbours', () => {
+});
+
+describe('battleship bot parity and pockets', () => {
+  test('a sunk ship no longer draws fire to its neighbours and shifts hunt parity', () => {
     const sunk = at(['e5:hit', 'a1:miss', 'f5:sunk:destroyer', 'a2:miss']);
     const missed = at(['e5:miss', 'a1:miss', 'f5:miss', 'a2:miss']);
+    const sunkNeighbours = new Set(['d5', 'e4', 'e6', 'f4', 'f6', 'g5']);
+    for (const difficulty of ['medium', 'hard'] as const) {
+      const sunkChoices = new Set<string>();
+      for (const draw of DRAWS) {
+        const next = present(
+          chooseBattleshipShot(sunk, difficulty, () => draw),
+          'chooseBattleshipShot(sunk)'
+        );
+        expect(sunkNeighbours.has(next)).toBe(false);
+        const atCell = present(cellCoordinates(next), 'cellCoordinates(next)');
+        expect((atCell.column + atCell.row) % 3).toBe(0);
+        sunkChoices.add(next);
+      }
+      for (const draw of DRAWS) {
+        const next = present(
+          chooseBattleshipShot(missed, difficulty, () => draw),
+          'chooseBattleshipShot(missed)'
+        );
+        const atCell = present(cellCoordinates(next), 'cellCoordinates(next)');
+        expect((atCell.column + atCell.row) % 2).toBe(0);
+      }
+      expect(sunkChoices.size).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('battleship bot dead pockets and target focus', () => {
+  test('medium and hard exclude dead pockets too small for remaining afloat ships', () => {
+    const cornerDead = at(['b1:miss', 'j1:miss', 'a2:miss', 'j2:miss']);
     for (const difficulty of ['medium', 'hard'] as const)
       for (const draw of DRAWS)
-        expect(chooseBattleshipShot(sunk, difficulty, () => draw)).toBe(
-          chooseBattleshipShot(missed, difficulty, () => draw)
-        );
+        expect(
+          chooseBattleshipShot(cornerDead, difficulty, () => draw)
+        ).not.toBe('a1');
+
+    const twoCellDead = at([
+      'i10:hit',
+      'j1:miss',
+      'j10:sunk:destroyer',
+      'j2:miss',
+      'c1:miss',
+      'j3:miss',
+      'a2:miss',
+      'j4:miss',
+      'b2:miss',
+      'j5:miss',
+    ]);
+    for (const difficulty of ['medium', 'hard'] as const)
+      for (const draw of DRAWS) {
+        const next = chooseBattleshipShot(twoCellDead, difficulty, () => draw);
+        expect(['a1', 'b1']).not.toContain(next);
+      }
+  });
+  test('hard focuses strictly on covering unresolved hits over open water', () => {
+    const cornerHit = at(['b2:hit', 'j1:miss', 'c2:miss', 'j2:miss']);
+    for (const draw of DRAWS)
+      expect(['a2', 'b1', 'b3']).toContain(
+        present(
+          chooseBattleshipShot(cornerHit, 'hard', () => draw),
+          'chooseBattleshipShot(cornerHit)'
+        )
+      );
   });
 });
 

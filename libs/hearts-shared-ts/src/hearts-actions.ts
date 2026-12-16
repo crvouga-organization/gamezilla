@@ -105,8 +105,8 @@ function dealEnded(
           ...position,
           phase: 'done',
           scores,
-          lead: position.format === 'single' ? position.lead : null,
-          plays: position.format === 'single' ? position.plays : [],
+          lead: position.lead,
+          plays: position.plays,
           last: added,
         }
       : null;

@@ -9,6 +9,14 @@ import {
   shotIntel,
 } from '@libs/battleship-shared-ts/battleship-intel';
 import { readBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
+import {
+  parseProposal,
+  type Round,
+} from '@libs/battleship-shared-ts/battleship-rounds';
+import type {
+  ShotDiagnosis,
+  ShotSuggestion,
+} from '@libs/battleship-shared-ts/battleship-shot-review';
 import { t } from '@lingui/core/macro';
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -93,4 +101,94 @@ export function battleshipCompanionTip(
     mood: 'thinking',
     message: search(intel),
   };
+}
+
+function roundTitle(round: Round): string {
+  return {
+    single: t`Single`,
+    row: t`Row sweep`,
+    column: t`Column sweep`,
+    pulse: t`Pulse sonar`,
+  }[round];
+}
+
+export function formatShotProposal(proposal: string): string {
+  const parsed = parseProposal(proposal);
+  if (parsed === null) return proposal.toUpperCase();
+  const target = cellLabel(parsed.cell);
+  const kind = roundTitle(parsed.round);
+  return parsed.round === 'single' ? target : t`${kind} at ${target}`;
+}
+
+function explainDefect(d: ShotDiagnosis): string {
+  const played = cellLabel(d.cell);
+  const best = formatShotProposal(d.bestProposal);
+  if (d.defect === 'dead-pocket') {
+    const minLen = d.minRemainingLength;
+    return t`${played} falls in a dead pocket too small for a ship of length ${minLen}. Try ${best}.`;
+  }
+  if (d.defect === 'ignored-hit') {
+    const hit = cellLabel(d.isolatedHitCell ?? d.bestCell);
+    return t`An unresolved hit sits at ${hit}; probe adjacent squares instead of open water.`;
+  }
+  if (d.defect === 'missed-line') {
+    return t`Aligned hits already show a ship axis; extend the ends of that line next.`;
+  }
+  if (d.defect === 'wasted-power') {
+    const power = roundTitle(d.round);
+    const span = d.viableCells;
+    return t`${power} hit only ${span} viable squares; save sweeps for fresh multi-cell lanes.`;
+  }
+  return t`${best} covers higher-probability ship lanes across remaining open squares.`;
+}
+
+function explainPraise(d: ShotDiagnosis): string {
+  if (d.sank) {
+    if (d.round === 'single') return t`Clean finishing shot to sink that ship.`;
+    const power = roundTitle(d.round);
+    return t`Strong ${power} finishing shot that sank a ship.`;
+  }
+  if (d.round !== 'single' && d.viableCells >= 3) {
+    const power = roundTitle(d.round);
+    const span = d.viableCells;
+    return t`High-value ${power} touching ${span} live squares.`;
+  }
+  if (d.grade === 'best' || d.grade === 'great') {
+    return d.alignedHits
+      ? t`Sharp follow-up extending the line of hits.`
+      : t`Strongest lane coverage on the remaining parity grid.`;
+  }
+  return t`Solid coverage across open lanes.`;
+}
+
+export function explainShotVerdict(d: ShotDiagnosis): string {
+  return d.defect === null ? explainPraise(d) : explainDefect(d);
+}
+
+export function explainShotAlternative(d: ShotDiagnosis): string {
+  const best = formatShotProposal(d.bestProposal);
+  if (d.defect === 'dead-pocket') {
+    const minLen = d.minRemainingLength;
+    return t`${best} targets lanes big enough for remaining ships (${minLen}+ squares).`;
+  }
+  return d.defect === 'ignored-hit'
+    ? t`${best} finishes the live hit directly.`
+    : t`${best} maximizes ship placement coverage here.`;
+}
+
+export function formatShotSuggestionSteps(
+  s: ShotSuggestion
+): readonly string[] {
+  const target = formatShotProposal(s.action);
+  const count = s.possibilities;
+  const firstStep = s.alignedHits
+    ? t`Follow aligned hits along their open axis to sink the ship.`
+    : s.unresolvedHitCell !== null
+      ? t`Probe orthogonal neighbors around unresolved hits first.`
+      : t`Hunt on the ${s.minRemainingLength}-square parity grid and skip dead pockets.`;
+  const secondStep =
+    s.round === 'single'
+      ? t`${target}. ${count} remaining placements cross this square.`
+      : t`${target}. Sweeps ${s.viableSpan} high-probability squares together.`;
+  return [firstStep, secondStep];
 }

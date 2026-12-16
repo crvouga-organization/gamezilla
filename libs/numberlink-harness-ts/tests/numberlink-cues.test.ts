@@ -40,10 +40,10 @@ test('every stroke of a shipped puzzle sounds only numberlink cues', () => {
         expect(NUMBERLINK_TABLE_CUES).toEqual(expect.arrayContaining(made));
 });
 
-test('the solving stroke leaves feedback to the puzzle completion cue', () => {
+test('the solving stroke still announces its final pair connection before puzzle-solved', () => {
   for (const pack of FIRST_PACK)
     for (const puzzle of pack.puzzles.slice(0, 6))
-      expect(cuesOfWitness(puzzle.definition, puzzle.witness).at(-1)).toEqual(
-        []
-      );
+      expect(cuesOfWitness(puzzle.definition, puzzle.witness).at(-1)).toEqual([
+        'pair-connected',
+      ]);
 });

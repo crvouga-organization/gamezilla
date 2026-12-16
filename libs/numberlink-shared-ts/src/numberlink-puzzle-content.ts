@@ -1,4 +1,5 @@
 import type {
+  BundledPuzzlePack,
   PuzzleChange,
   PuzzleContent,
   PuzzleEvidence,
@@ -6,6 +7,10 @@ import type {
   PuzzleValidation,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { parseNumberlinkAction } from './numberlink-action';
+import {
+  numberlinkCatalogPacks,
+  numberlinkImportedPacks,
+} from './numberlink-catalog';
 import { crossroads } from './numberlink-crossroads';
 import { decodeNumberlinkDefinition } from './numberlink-definition';
 import { solveNumberlink } from './numberlink-solver';
@@ -17,13 +22,14 @@ import {
   encodeNumberlinkState,
   numberlinkComplete,
 } from './numberlink-state';
-import { slots } from './numberlink-terrain';
+import { forcedExit, slots } from './numberlink-terrain';
 import {
   type Cell,
   cellKey,
   type NumberlinkDefinition,
   type NumberlinkPath,
   type NumberlinkState,
+  sameCell,
   type Validation,
 } from './numberlink-types';
 
@@ -168,18 +174,30 @@ function parseBundledPath(raw: string): NumberlinkPath | null {
   return cells === null ? null : { pairId: parsed.pairId, cells };
 }
 
-function buildBundledWitnesses(): ReadonlyMap<
-  string,
-  readonly NumberlinkPath[]
-> {
-  const bundled = new Map<string, readonly NumberlinkPath[]>();
-  for (const puzzle of crossroads.puzzles) {
-    if (!puzzle.witness?.length) continue;
+function addPackWitnesses(
+  bundled: Map<string, readonly NumberlinkPath[]>,
+  pack: BundledPuzzlePack
+): void {
+  for (const puzzle of pack.puzzles) {
+    if (!puzzle.witness?.length || bundled.has(puzzle.definition)) continue;
     const paths = puzzle.witness
       .map(parseBundledPath)
       .filter((entry): entry is NumberlinkPath => entry !== null);
     if (paths.length > 0) bundled.set(puzzle.definition, paths);
   }
+}
+
+function buildBundledWitnesses(): ReadonlyMap<
+  string,
+  readonly NumberlinkPath[]
+> {
+  const bundled = new Map<string, readonly NumberlinkPath[]>();
+  const packs: readonly BundledPuzzlePack[] = [
+    crossroads,
+    ...numberlinkCatalogPacks,
+    ...numberlinkImportedPacks,
+  ];
+  for (const pack of packs) addPackWitnesses(bundled, pack);
   return bundled;
 }
 
@@ -214,6 +232,93 @@ function solveForHint(board: NumberlinkDefinition): NumberlinkState | null {
   return result.status === 'solved' ? result.solution : null;
 }
 
+function commonPrefixLength(
+  target: readonly Cell[],
+  drawn: readonly Cell[]
+): number {
+  let matched = 0;
+  for (let i = 0; i < drawn.length && i < target.length; i += 1) {
+    const a = target[i];
+    const b = drawn[i];
+    if (a === undefined || b === undefined || !sameCell(a, b)) break;
+    matched += 1;
+  }
+  return matched;
+}
+
+function orientWitnessPath(
+  witness: readonly Cell[],
+  drawn: readonly Cell[]
+): { readonly oriented: readonly Cell[]; readonly prefix: number } {
+  const forwardPrefix = commonPrefixLength(witness, drawn);
+  const reversed = [...witness].reverse();
+  const reversePrefix = commonPrefixLength(reversed, drawn);
+  return reversePrefix > forwardPrefix
+    ? { oriented: reversed, prefix: reversePrefix }
+    : { oriented: witness, prefix: forwardPrefix };
+}
+
+function nextStepCells(
+  board: NumberlinkDefinition,
+  progress: NumberlinkState,
+  target: NumberlinkPath,
+  drawn: NumberlinkPath | undefined
+): readonly Cell[] {
+  const existing = drawn?.cells ?? [];
+  const { oriented, prefix } = orientWitnessPath(target.cells, existing);
+  if (oriented.length <= 2) return oriented;
+  let endIndex = Math.min(oriented.length - 1, Math.max(1, prefix));
+  for (let i = 0; i < oriented.length && endIndex < oriented.length - 1; i++) {
+    const endCell = oriented[endIndex];
+    if (
+      endCell === undefined ||
+      forcedExit(board, oriented[endIndex - 1], endCell) === undefined
+    )
+      break;
+    endIndex += 1;
+  }
+  for (let i = endIndex; i < oriented.length; i += 1) {
+    const candidate = oriented.slice(0, i + 1);
+    if (
+      applyNumberlinkAction(board, progress, {
+        pairId: target.pairId,
+        cells: candidate,
+      }).valid
+    ) {
+      return candidate;
+    }
+  }
+  return oriented;
+}
+
+function pickHintPath(
+  paths: readonly NumberlinkPath[],
+  progress: NumberlinkState
+): {
+  readonly target: NumberlinkPath;
+  readonly drawn: NumberlinkPath | undefined;
+} | null {
+  const byPair = new Map(progress.paths.map((entry) => [entry.pairId, entry]));
+  for (const path of paths) {
+    const drawn = byPair.get(path.pairId);
+    if (
+      drawn !== undefined &&
+      drawn.cells.length > 0 &&
+      !samePath(drawn.cells, path.cells) &&
+      orientWitnessPath(path.cells, drawn.cells).prefix === drawn.cells.length
+    ) {
+      return { target: path, drawn };
+    }
+  }
+  const next = paths.find((path) => {
+    const drawn = byPair.get(path.pairId);
+    return drawn === undefined || !samePath(drawn.cells, path.cells);
+  });
+  return next === undefined
+    ? null
+    : { target: next, drawn: byPair.get(next.pairId) };
+}
+
 function hint(
   memo: NumberlinkMemo,
   witnesses: WitnessStore,
@@ -224,6 +329,7 @@ function hint(
   if (!board.valid) return null;
   const progress = memo.progress(board.value, state);
   if (!progress.valid) return null;
+  if (numberlinkComplete(board.value, progress.value)) return null;
   let paths = witnesses.get(definition);
   if (paths === undefined) {
     const solution = solveForHint(board.value);
@@ -231,15 +337,17 @@ function hint(
     paths = solution.paths;
     witnesses.remember(definition, paths);
   }
-  const next = paths.find((path: NumberlinkPath) => {
-    const drawn = progress.value.paths.find(
-      (entry) => entry.pairId === path.pairId
-    );
-    return drawn === undefined || !samePath(drawn.cells, path.cells);
+  const chosen = pickHintPath(paths, progress.value);
+  if (chosen === null) return null;
+  return JSON.stringify({
+    pairId: chosen.target.pairId,
+    cells: nextStepCells(
+      board.value,
+      progress.value,
+      chosen.target,
+      chosen.drawn
+    ),
   });
-  return next === undefined
-    ? null
-    : JSON.stringify({ pairId: next.pairId, cells: next.cells });
 }
 
 function complete(

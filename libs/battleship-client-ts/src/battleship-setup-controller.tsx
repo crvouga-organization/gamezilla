@@ -74,6 +74,7 @@ type SetupState = {
   readonly draft: Accessor<Draft>;
   readonly selected: Accessor<ShipId | null>;
   readonly orientation: Accessor<Orientation>;
+  readonly refusal: Accessor<string | null>;
   readonly setChosen: (ship: ShipId | null) => void;
   readonly setOrientation: (orientation: Orientation) => void;
   readonly setRefusal: (text: string | null) => void;
@@ -219,12 +220,10 @@ function setupActions(state: SetupState, gameCues: GameCuePort): SetupActions {
           })
         )
       ) {
-        gameCues.play('refused');
         return;
       }
       state.setRefusal(null);
       state.setOrientation(next);
-      gameCues.play('ship-rotate');
     },
     remove: () => {
       const ship = editable();
@@ -239,16 +238,12 @@ function setupActions(state: SetupState, gameCues: GameCuePort): SetupActions {
 
 function placeDragged(
   state: SetupState,
-  cue: PlacementFeedback,
-  gameCues: GameCuePort
+  cue: PlacementFeedback
 ): (ship: ShipId, placement: Placement) => void {
   return (ship, placement) => {
     if (state.props.locked) return;
     const outcome = placeInDraft(state.draft(), ship, placement);
     const placed = commit(state, ship, outcome);
-    const ready =
-      placed && outcome.ok && unplacedShips(outcome.draft).length === 0;
-    gameCues.play(ready ? 'fleet-ready' : placed ? 'ship-place' : 'refused');
     cue(placed ? 'placed' : 'invalid');
     if (placed) state.setChosen(null);
   };
@@ -274,7 +269,6 @@ function hullActions(
       cues.play('ship-rotate');
     } else {
       cues.play('refused');
-      cue('invalid');
     }
     return true;
   }
@@ -318,8 +312,11 @@ function rotationCommand(
 ) {
   return (key: PlacementCommand) => {
     if (key !== 'rotate') return false;
-    if (!state.props.locked && state.selected() !== null) cue('rotated');
+    const selected = !state.props.locked ? state.selected() : null;
     rotate();
+    if (selected !== null) {
+      cue(state.refusal() !== null ? 'invalid' : 'rotated');
+    }
     return true;
   };
 }
@@ -351,7 +348,7 @@ function pickupAction(
               state.setDrag(preview);
               if (!preview) state.setHovered(null);
             },
-            place: placeDragged(state, cue, gameCues),
+            place: placeDragged(state, cue),
           },
           cell
         );
@@ -429,6 +426,7 @@ export function createSetupController(
     draft,
     selected,
     orientation,
+    refusal,
     setChosen,
     setOrientation,
     setRefusal,

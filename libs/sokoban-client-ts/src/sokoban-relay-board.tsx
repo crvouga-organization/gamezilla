@@ -39,29 +39,33 @@ function nearby(
   return;
 }
 
+export function relayStepCues(
+  depot: Depot,
+  previous: Frame,
+  current: Frame
+): readonly ('move' | 'push' | 'crate-home' | 'puzzle-solved')[] {
+  const home = delivered(depot, previous) < delivered(depot, current);
+  if (delivered(depot, current) === current.boxes.length) {
+    return home ? ['crate-home', 'puzzle-solved'] : ['puzzle-solved'];
+  }
+  if (home) return ['crate-home'];
+  return current.pushes > previous.pushes ? ['push'] : ['move'];
+}
+
 function useRelayCues(props: RelayProps, board: () => Depot) {
   const cue = useGameCuePort();
 
   createEffect(
     () => ({ run: props.run, identity: props.identity, depot: board() }),
     ({ run, identity, depot }, prior) => {
-      if (identity !== prior?.identity) return;
-      const previous = prior.run;
-      if (
-        run.level === previous.level &&
-        run.frame.moves > previous.frame.moves
-      ) {
-        const home =
-          delivered(depot, previous.frame) < delivered(depot, run.frame);
-        cue.play(
-          delivered(depot, run.frame) === run.frame.boxes.length
-            ? 'puzzle-solved'
-            : home
-              ? 'crate-home'
-              : run.frame.pushes > previous.frame.pushes
-                ? 'push'
-                : 'move'
-        );
+      if (identity !== prior?.identity || run.level !== prior.run.level) return;
+      const previous = prior.run.frame;
+      if (run.frame.moves > previous.moves) {
+        for (const name of relayStepCues(depot, previous, run.frame)) {
+          cue.play(name);
+        }
+      } else if (run.frame.moves === previous.moves - 1) {
+        cue.play('select', { playbackRate: 0.85 });
       }
     }
   );

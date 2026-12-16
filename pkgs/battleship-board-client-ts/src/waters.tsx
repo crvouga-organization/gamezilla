@@ -81,8 +81,7 @@ function gridAddress(id: string, activity: Board['activity']) {
 }
 
 function feedback(activity: Board['activity']) {
-  if (activity === 'arrange') return 'pick';
-  if (activity === 'defend') return 'none';
+  if (activity === 'arrange' || activity === 'defend') return 'none';
   return undefined;
 }
 

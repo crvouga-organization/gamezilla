@@ -15,10 +15,17 @@ const BattleshipSetupBoard = deferredComponent(
   () => import('./battleship-setup-board'),
   'BattleshipSetupBoard'
 );
+const BattleshipStudy = deferredComponent(
+  () => import('./battleship-review'),
+  'BattleshipStudy'
+);
 
 export const battleshipPresentation: GameClientPresentation = {
+  Study: BattleshipStudy,
   canFlip: false,
   companionTip: battleshipCompanionTip,
+  companion: async () =>
+    (await import('./battleship-review')).battleshipCompanion,
   cues: battleshipCues,
   name: () => t`Battleship`,
   ruleReminder: () =>

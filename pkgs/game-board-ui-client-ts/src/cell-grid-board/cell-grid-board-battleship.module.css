@@ -42,6 +42,47 @@
   pointer-events: none;
   z-index: 0;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .board[data-board-theme="battleship"][data-battleship-surface="target"]
+    .oceanField::after {
+    content: "";
+    position: absolute;
+    inset: -42%;
+    border-radius: 50%;
+    background: var(--ui-finish-battleship-sweep);
+    pointer-events: none;
+    animation: radarSweep var(--ui-duration-breathe) linear infinite;
+  }
+}
+@keyframes radarSweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board[data-board-theme="battleship"] .coordinate {
+    transition: none;
+  }
+  .board[data-board-theme="battleship"][data-battleship-surface="target"]
+    .oceanField::after {
+    content: none;
+    animation: none;
+  }
+}
+:global([data-reduced-motion="true"])
+  .board[data-board-theme="battleship"]
+  .coordinate {
+  transition: none;
+}
+:global([data-reduced-motion="true"])
+  .board[data-board-theme="battleship"][data-battleship-surface="target"]
+  .oceanField::after {
+  content: none;
+  animation: none;
+}
 .board[data-board-theme="battleship"] .tile {
   position: relative;
   z-index: 2;
@@ -100,18 +141,47 @@
   }
 }
 .board[data-board-theme="battleship"][data-battleship-surface="target"]
-  .cell:is([data-emphasis="preview"], [data-emphasis="pending"]) {
+  .cell[data-tone="open"]:is(
+    [data-emphasis="preview"],
+    [data-emphasis="pending"]
+  ) {
   background: var(--ui-color-game-battleship-aim);
   border: 2px solid var(--ui-color-game-battleship-accent);
   color: var(--ui-color-game-battleship-ink);
   z-index: 3;
 }
 .board[data-board-theme="battleship"][data-battleship-surface="target"]
-  .cell:is([data-emphasis="preview"], [data-emphasis="pending"])
+  .cell[data-tone="open"][data-emphasis="preview"][data-identity="two"] {
+  background: var(--ui-color-game-battleship-crosshair);
+  border: 2px dashed var(--ui-color-game-battleship-two);
+}
+.board[data-board-theme="battleship"][data-battleship-surface="target"]
+  .cell:is([data-emphasis="preview"], [data-emphasis="pending"]):not(
+    [data-tone="open"]
+  ) {
+  outline: 2px solid var(--ui-color-game-battleship-accent);
+  outline-offset: -2px;
+  z-index: 3;
+}
+.board[data-board-theme="battleship"][data-battleship-surface="target"]
+  .cell[data-tone="open"]:is(
+    [data-emphasis="preview"],
+    [data-emphasis="pending"]
+  )
   .glyph {
   font-size: calc(100cqw / var(--cell-grid-columns) * 0.62);
   font-weight: var(--ui-font-weight-bold);
   color: var(--ui-color-game-battleship-ink);
+}
+.board[data-board-theme="battleship"][data-battleship-surface="target"]
+  .cell[data-goal="true"] {
+  outline: var(--ui-ring-focus) dashed var(--ui-color-game-battleship-two);
+  outline-offset: -2px;
+  z-index: 4;
+}
+.board[data-board-theme="battleship"][data-battleship-surface="target"]
+  .cell[data-tone="open"][data-goal="true"] {
+  background: var(--ui-color-game-battleship-crosshair);
 }
 .board[data-board-theme="battleship"] .cell[data-tone="occupied"] {
   background: var(--ui-color-game-battleship-surface);

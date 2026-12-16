@@ -55,6 +55,10 @@
   border-radius: var(--word-radius);
   background: var(--word-face);
 }
+.tile:not([data-placed="true"]):not(:focus-visible)::before {
+  box-shadow: var(--ui-elev-bevel);
+  border: 1px solid var(--ui-color-game-word-tiles-muted);
+}
 .tile[aria-disabled="true"] {
   cursor: default;
 }
@@ -66,8 +70,9 @@
   --tile-lift: calc(-1 * var(--ui-space-1));
 }
 .tile[data-selected="true"]::before {
-  background: var(--word-gold);
+  background: var(--ui-color-game-word-tiles-accent);
   outline: 2px solid var(--word-ink);
+  box-shadow: var(--ui-elev-button);
 }
 .tile[data-drop-target]::before {
   background: var(--word-gold);
@@ -107,6 +112,18 @@
     transition: transform var(--ui-duration-fast) var(--ui-easing-spring);
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .tile::before,
+  .letter,
+  .points {
+    transition: none;
+  }
+}
+:global([data-reduced-motion="true"]) .tile::before,
+:global([data-reduced-motion="true"]) .letter,
+:global([data-reduced-motion="true"]) .points {
+  transition: none;
+}
 
 .rack[data-drag-enabled="true"] .tile[aria-disabled="false"] {
   touch-action: pinch-zoom;
@@ -128,6 +145,7 @@
   color: var(--word-ink);
   font-size: var(--ui-font-size-xl);
   font-weight: var(--ui-font-weight-bold);
+  box-shadow: var(--ui-shadow-float);
   pointer-events: none;
 }
 

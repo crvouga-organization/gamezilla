@@ -20,6 +20,7 @@ import { BlankChoice, WordPlay } from '@pkgs/game-board-ui-client-ts/letters';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { useRandom } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -35,6 +36,8 @@ import {
   candidateProposal,
   newCandidate,
   pressCell,
+  recallAll,
+  shuffleRack,
 } from './word-tiles-candidate';
 import { createDraftCells, rackTiles } from './word-tiles-cells';
 import {
@@ -51,6 +54,7 @@ import {
 import { WordTilesPuzzleStatus } from './word-tiles-puzzle-status';
 import { RelayStatus } from './word-tiles-relay-status';
 import { letterRules } from './word-tiles-turn';
+import { type BoardCursor, draftLiveScore } from './word-tiles-typing';
 
 export function framePosition(puzzle: WordTilesPuzzle): WordTilesPosition {
   return { ...newPosition(2, puzzle.lexicon), board: puzzle.board };
@@ -131,30 +135,33 @@ function solvedPuzzlePosition(
 function submitPuzzleCandidate(
   candidate: Candidate,
   ids: readonly number[],
-  cues: ReturnType<typeof usePuzzleBoardCues>,
-  onAction: PuzzleBoardProps['onAction']
+  preview: ReturnType<typeof previewCandidate>,
+  ctx: {
+    readonly target: number;
+    readonly isRelay: boolean;
+    readonly cues: ReturnType<typeof useGameCuePort>;
+    readonly onAction: PuzzleBoardProps['onAction'];
+  }
 ): void {
   const proposal = candidateProposal(candidate);
   const action = proposal === null ? null : puzzleAction(proposal, ids);
   if (action === null) return;
-  if (candidate.placed.length === 7) cues.play('combo');
-  onAction(action);
+  if (candidate.placed.length === 7) {
+    ctx.cues.play('word-accepted');
+    ctx.cues.play('shoot-the-moon');
+  } else if (
+    !ctx.isRelay &&
+    preview.kind === 'score' &&
+    preview.total < ctx.target
+  )
+    ctx.cues.play('refused');
+  ctx.onAction(action);
 }
 
-function createPuzzleBoard(props: PuzzleBoardProps) {
-  const recent = lastMove.use();
-  const { relay, current } = createPuzzleFrame(props);
-  const ids = createMemo(() => rackTileIds(current().rack));
-  const hand = () => ids().join(',');
-  const base = () => encodePosition(framePosition(current()));
-  const [candidate, setCandidate] = createSignal<Candidate>(() => {
-    void props.state;
-    return newCandidate(base(), hand());
-  });
-  const preview = createMemo(() =>
-    previewCandidate(framePosition(current()), candidate(), props.lexicon)
-  );
-  const cues = usePuzzleBoardCues(candidate, preview);
+function puzzleFlags(
+  props: PuzzleBoardProps,
+  relay: ReturnType<typeof createPuzzleFrame>['relay']
+) {
   const progress = () => puzzleProgress(props.state);
   const target = () => props.puzzle.target;
   const complete = () =>
@@ -166,34 +173,97 @@ function createPuzzleBoard(props: PuzzleBoardProps) {
     !props.disabled &&
     !finished() &&
     (!props.puzzle.nextRacks || relay() !== null);
-  const shownPosition = createMemo(() => {
-    const position = framePosition(current());
-    return props.puzzle.nextRacks || !complete()
-      ? position
-      : solvedPuzzlePosition(props.puzzle, position, progress().played ?? '');
+  return { progress, target, complete, finished, editable };
+}
+
+function usePuzzleDraftState(
+  props: PuzzleBoardProps,
+  current: Accessor<PuzzleBoardProps['puzzle']>
+) {
+  const ids = createMemo(() => rackTileIds(current().rack));
+  const [cursorState, setCursorState] = createSignal<{
+    readonly key: string;
+    readonly value: BoardCursor;
+  } | null>(null);
+  const resetKey = () =>
+    `${encodePosition(framePosition(current()))}|${props.state}`;
+  const cursor = () => {
+    const state = cursorState();
+    return state !== null && state.key === resetKey() ? state.value : null;
+  };
+  const setCursor = (next: BoardCursor | null) =>
+    setCursorState(next === null ? null : { key: resetKey(), value: next });
+  const [candidate, setCandidate] = createSignal<Candidate>(() => {
+    void props.state;
+    return newCandidate(
+      encodePosition(framePosition(current())),
+      ids().join(',')
+    );
   });
-  const cells = createDraftCells(shownPosition, candidate, editable, () => {
-    const last = relay()?.moves.at(-1);
-    return last && recent()
-      ? formatAction({ kind: 'place', placed: last.placed, end: null })
-      : null;
-  });
-  const tiles = createMemo(() => rackTiles(candidate(), editable()));
-  const submit = () =>
-    submitPuzzleCandidate(candidate(), ids(), cues, props.onAction);
+  const preview = createMemo(() =>
+    previewCandidate(framePosition(current()), candidate(), props.lexicon)
+  );
+  const cues = usePuzzleBoardCues(candidate, preview);
+  return { ids, cursor, setCursor, candidate, setCandidate, preview, cues };
+}
+
+function createPuzzleBoard(props: PuzzleBoardProps) {
+  const random = useRandom();
+  const recent = lastMove.use();
+  const { relay, current } = createPuzzleFrame(props);
+  const draft = usePuzzleDraftState(props, current);
+  const flags = puzzleFlags(props, relay);
+  const liveScore = createMemo(() =>
+    draftLiveScore(draft.candidate(), draft.preview())
+  );
+  const tiles = createMemo(() =>
+    rackTiles(draft.candidate(), flags.editable())
+  );
+  const cells = createDraftCells(
+    () => {
+      const pos = framePosition(current());
+      return props.puzzle.nextRacks || !flags.complete()
+        ? pos
+        : solvedPuzzlePosition(
+            props.puzzle,
+            pos,
+            flags.progress().played ?? ''
+          );
+    },
+    draft.candidate,
+    flags.editable,
+    {
+      lastAction: () => {
+        const last = relay()?.moves.at(-1);
+        return last && recent()
+          ? formatAction({ kind: 'place', placed: last.placed, end: null })
+          : null;
+      },
+      cursor: draft.cursor,
+    }
+  );
   return {
     relay,
-    finished,
-    submit,
-    candidate,
-    setCandidate,
-    preview,
-    progress,
-    target,
-    complete,
-    editable,
+    ...flags,
+    ...draft,
+    liveScore,
     cells,
     tiles,
+    submit: () =>
+      submitPuzzleCandidate(draft.candidate(), draft.ids(), draft.preview(), {
+        target: flags.target(),
+        isRelay: Boolean(props.puzzle.nextRacks),
+        cues: draft.cues,
+        onAction: props.onAction,
+      }),
+    recall: () => {
+      draft.setCursor(null);
+      draft.setCandidate(recallAll);
+    },
+    shuffle: () => {
+      draft.cues.play('card-deal', { playbackRate: 1.15 });
+      draft.setCandidate((c) => shuffleRack(c, random));
+    },
   };
 }
 
@@ -233,19 +303,40 @@ function PuzzleActions(props: {
   state: PuzzleBoardState;
   lexicon: LexiconState;
 }): JSX.Element {
+  const canPlay = () =>
+    props.state.editable() &&
+    props.lexicon.status === 'ready' &&
+    props.state.preview().playable;
   return (
     <Section purpose="heading">
       <Section purpose="workspace">
         <Action
           scope="step"
           label={t`Play word`}
-          disabled={
-            !props.state.editable() ||
-            props.lexicon.status !== 'ready' ||
-            !props.state.preview().playable
-          }
+          disabled={!canPlay()}
           dataSet={{ testid: 'word-tiles-puzzle-submit' }}
           run={props.state.submit}
+        />
+      </Section>
+      <Section purpose="alternativeActions" name={t`Rack tools`}>
+        <Action
+          purpose="alternative"
+          task="cancel"
+          label={t`Recall tiles`}
+          disabled={
+            !props.state.editable() ||
+            props.state.candidate().placed.length === 0
+          }
+          dataSet={{ testid: 'word-tiles-puzzle-recall', action: 'recall' }}
+          run={props.state.recall}
+        />
+        <Action
+          purpose="alternative"
+          task="shuffle"
+          label={t`Shuffle rack`}
+          disabled={!props.state.editable()}
+          dataSet={{ testid: 'word-tiles-puzzle-shuffle', action: 'shuffle' }}
+          run={props.state.shuffle}
         />
       </Section>
     </Section>
@@ -314,23 +405,49 @@ function TurnProgress(data: {
     </Show>
   );
 }
+function createPuzzleRules(
+  state: PuzzleBoardState,
+  lexicon: () => LexiconState
+) {
+  const canSubmit = () =>
+    state.editable() &&
+    lexicon().status === 'ready' &&
+    state.preview().playable &&
+    state.candidate().selected === null &&
+    state.candidate().placed.length > 0;
+  return createMemo(() =>
+    letterRules(
+      state.candidate,
+      state.editable,
+      (change) => {
+        if (state.editable()) state.setCandidate(change);
+      },
+      {
+        cursor: state.cursor,
+        setCursor: state.setCursor,
+        submit: () => {
+          if (!canSubmit()) return false;
+          state.submit();
+          return true;
+        },
+      }
+    )
+  );
+}
+
 function PuzzleBoard(props: PuzzleBoardProps): JSX.Element {
   const state = createPuzzleBoard(props);
   const points = tilePoints.use();
   const bonuses = bonusLabels.use();
-  const rules = createMemo(() =>
-    letterRules(state.candidate, state.editable, (change) => {
-      if (state.editable()) state.setCandidate(change);
-    })
-  );
-  const { candidate, setCandidate, target, complete } = state;
-  const { editable, cells } = state;
+  const rules = createPuzzleRules(state, () => props.lexicon);
+  const { candidate, setCandidate, target, complete, editable, cells } = state;
   return (
     <WordPlay
       task="puzzle"
       cells={cells()}
       points={points()}
       bonuses={bonuses()}
+      liveScore={state.liveScore()}
       finished={state.finished()}
       testId="word-tiles-puzzle"
       turn={{

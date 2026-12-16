@@ -150,7 +150,11 @@ test('the board, its actions and its controls share one draft', () => {
     </ClockProvider>
   ));
   const slot = view.getByTestId('game-session-board-rack-11');
-  expect(view.queryByTestId('game-session-board-recall')).toBeNull();
+  expect(view.getByTestId('game-session-board-recall')).not.toBeNull();
+  expect(view.getByTestId('game-session-board-shuffle')).not.toBeNull();
+  expect(
+    view.getByTestId('game-session-board-recall').hasAttribute('disabled')
+  ).toBe(true);
   fireEvent.click(slot);
   fireEvent.click(view.getByTestId('game-session-board-cell-h8'));
   expect(slot.getAttribute('data-placed')).toBe('true');
@@ -181,15 +185,11 @@ test('CAT editing and exchange share the rack work area after the grid', () => {
   const work = view
     .getByTestId('wt-submit')
     .closest('[data-component="WordTileWorkbench"]');
+  for (const action of ['recall', 'shuffle']) {
+    expect(work?.contains(view.getByTestId(`wt-${action}`))).toBe(true);
+  }
   fireEvent.click(view.getByTestId('wt-more'));
-  for (const action of [
-    'recall',
-    'undo',
-    'redo',
-    'shuffle',
-    'pass',
-    'exchange',
-  ]) {
+  for (const action of ['undo', 'redo', 'pass', 'exchange']) {
     expect(work?.contains(view.getByTestId(`wt-${action}`))).toBe(true);
   }
   expect(work?.compareDocumentPosition(view.getByTestId('wt'))).toBe(2);

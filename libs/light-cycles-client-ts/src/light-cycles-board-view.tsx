@@ -166,6 +166,59 @@ function arenaPreferences() {
   };
 }
 
+function dangerSeats(state: LightCyclesState): readonly GameSide[] {
+  if (state.phase !== 'running') return [];
+  const seats: GameSide[] = [];
+  for (const rider of state.riders) {
+    if (rider.alive && clearCells(state, rider.x, rider.y, rider.heading) <= 2)
+      seats.push(rider.seat);
+  }
+  return seats;
+}
+
+function useSteerCues(
+  props: ArenaProps,
+  controlled: () => readonly GameSide[],
+  cues: GameCuePort
+): void {
+  createEffect(
+    () => ({
+      round: props.state.round,
+      phase: props.state.phase,
+      away: isAway(props.board.simulation),
+      headings: controlled().map((seat) => {
+        const rider = props.state.riders.find((one) => one.seat === seat);
+        return rider?.alive ? rider.heading : null;
+      }),
+    }),
+    (after, before) => {
+      if (
+        before === undefined ||
+        after.away ||
+        after.phase !== 'running' ||
+        after.round !== before.round
+      )
+        return;
+      const turned = after.headings.some(
+        (heading, index) =>
+          heading !== null &&
+          before.headings[index] !== null &&
+          heading !== before.headings[index]
+      );
+      if (turned) untrack(() => cues.play('steer'));
+    }
+  );
+}
+
+function roundOutcomeCue(
+  winner: LightCyclesState['roundWinner'],
+  controlled: readonly GameSide[]
+): 'win' | 'lose' | 'draw' | 'point' {
+  if (winner === 'draw') return 'draw';
+  if (controlled.length === 0) return 'point';
+  return winner !== null && controlled.includes(winner) ? 'win' : 'lose';
+}
+
 function useArenaCues(
   props: ArenaProps,
   controlled: () => readonly GameSide[],
@@ -205,6 +258,21 @@ function useArenaCues(
         space <= 2
       )
         untrack(() => cues.play('danger'));
+    }
+  );
+  useSteerCues(props, controlled, cues);
+  createEffect(
+    () =>
+      props.state.phase === 'round-over' &&
+      props.board.simulation !== undefined &&
+      !isAway(props.board.simulation)
+        ? props.state.roundWinner
+        : null,
+    (winner, before) => {
+      if (before === null && winner !== null) {
+        const cue = roundOutcomeCue(winner, untrack(controlled));
+        untrack(() => cues.play(cue));
+      }
     }
   );
 }
@@ -247,6 +315,7 @@ function Arena(props: ArenaProps): JSX.Element {
         controlled()
       )}
       description={arenaDescription(props.state, controlled())}
+      dangerSeats={dangerSeats(props.state)}
       report={
         isAway(props.board.simulation) ? awayReport() : roundReport(props.state)
       }

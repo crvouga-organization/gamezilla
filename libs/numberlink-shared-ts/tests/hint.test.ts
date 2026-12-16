@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { parseNumberlinkAction } from '@libs/numberlink-shared-ts/numberlink-action';
 import { encodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
 import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
 import { TWO_ROWS } from './numberlink-fixtures';
@@ -28,12 +29,20 @@ test('Numberlink offers a hint', () => {
   expect(hint).toBeDefined();
 });
 
-test('repeated hints draw every pair until the board is complete', () => {
+test('repeated hints advance one segment at a time until the board is complete', () => {
   let state = startState();
-  for (let step = 0; step < TWO_ROWS.pairs.length; step += 1) {
-    expect(rules.complete(DEFINITION, state)).toBe(false);
-    state = play(state, hintFor(state));
+  const maxSteps = TWO_ROWS.width * TWO_ROWS.height + TWO_ROWS.pairs.length;
+  let steps = 0;
+  for (let step = 0; step < maxSteps; step += 1) {
+    if (rules.complete(DEFINITION, state)) break;
+    const action = hintFor(state);
+    const parsed = parseNumberlinkAction(action);
+    expect(parsed).not.toBeNull();
+    expect(parsed?.cells.length).toBeLessThanOrEqual(TWO_ROWS.width);
+    state = play(state, action);
+    steps += 1;
   }
+  expect(steps).toBeGreaterThan(TWO_ROWS.pairs.length);
   expect(rules.complete(DEFINITION, state)).toBe(true);
   expect(hint?.(DEFINITION, state)).toBeNull();
 });
@@ -50,7 +59,8 @@ test('a hint replaces a pair drawn the wrong way', () => {
   const state = rules.apply(DEFINITION, startState(), wrong);
   if (!state.accepted) throw new Error('a partial path is allowed');
   let next = state.state;
-  for (let step = 0; step < TWO_ROWS.pairs.length + 1; step += 1) {
+  const maxSteps = TWO_ROWS.width * TWO_ROWS.height + TWO_ROWS.pairs.length;
+  for (let step = 0; step < maxSteps; step += 1) {
     const action = hint?.(DEFINITION, next);
     if (action === null || action === undefined) break;
     next = play(next, action);

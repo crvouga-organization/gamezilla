@@ -301,6 +301,23 @@
   transform: none;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  [data-board-theme="warehouse"][data-swipe] [data-tone="actor"] > span,
+  [data-board-theme="warehouse"] [data-tone] > [data-piece-token],
+  [data-board-theme="warehouse"]:has(
+      > [data-board-feedback] > [data-refused-move]
+    )
+    [data-tone="actor"]
+    > [data-piece-token] {
+    animation: none;
+    transform: none;
+  }
+}
+
+:global([data-reduced-motion="true"])
+  [data-board-theme="warehouse"][data-swipe]
+  [data-tone="actor"]
+  > span,
 :global([data-reduced-motion="true"])
   [data-board-theme="warehouse"]
   [data-tone]
@@ -312,4 +329,5 @@
   [data-tone="actor"]
   > [data-piece-token] {
   animation: none;
+  transform: none;
 }

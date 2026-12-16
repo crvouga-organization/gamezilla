@@ -162,7 +162,9 @@ export function lightCyclesTicksSinceMove(
     return state.phaseTick >= movementTicks
       ? state.phaseTick % movementTicks
       : null;
-  return state.phase === 'round-over' ? state.phaseTick : null;
+  return state.phase === 'round-over' || state.phase === 'completed'
+    ? state.phaseTick
+    : null;
 }
 
 export function lightCyclesGlide(

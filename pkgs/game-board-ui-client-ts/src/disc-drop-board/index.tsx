@@ -86,7 +86,7 @@ export function DiscDropBoard(props: DiscDropBoardProps): JSX.Element {
   const thumbnail = useGameBoardPreview();
   const promptLine = (): boolean => props.prompt !== undefined && !thumbnail();
   let root: HTMLDivElement | undefined;
-  const input = createBoardInput(props, () => root);
+  const input = createBoardInput(props, () => root, thumbnail);
   createFinishReveal(
     () => props.finished === true && !thumbnail(),
     () => root
@@ -241,7 +241,8 @@ function createBoardPreview(props: DiscDropBoardProps) {
 
 function createBoardInput(
   props: DiscDropBoardProps,
-  root: () => HTMLDivElement | undefined
+  root: () => HTMLDivElement | undefined,
+  thumbnail: () => boolean
 ) {
   const { preview, setPreview, hoverPreview, aimPreview } =
     createBoardPreview(props);
@@ -250,17 +251,17 @@ function createBoardInput(
   const columns = createMemo(() =>
     Array.from({ length: props.columns }, (_, n) => n)
   );
+  const liveColumn = (): number | null =>
+    props.interactive ? (preview() ?? focused()) : null;
   const target = createMemo(() => {
-    const column = preview() ?? focused() ?? props.chosen ?? null;
-    return props.interactive && column !== null && column >= 0
-      ? landing(props, column)
-      : null;
+    if (thumbnail()) return null;
+    const column = liveColumn() ?? props.chosen ?? null;
+    return column !== null && column >= 0 ? landing(props, column) : null;
   });
   const refusing = (): boolean =>
-    isRefusing(props, target(), preview() ?? focused()) &&
+    isRefusing(props, target(), liveColumn()) &&
     props.fullColumnPrompt !== undefined;
-  const promptText = (): string =>
-    boardPrompt(props, target(), preview() ?? focused());
+  const promptText = (): string => boardPrompt(props, target(), liveColumn());
   const navigate = (event: KeyboardEvent, column: number): void => {
     const key = event.key;
     if (key === 'Enter' || key === ' ') {
@@ -352,7 +353,10 @@ function fullColumnText(props: DiscDropBoardProps, column: number): string {
 
 function previewText(props: DiscDropBoardProps, at: number | null): string {
   const named = props.previewPrompt;
-  return at !== null && named !== undefined && isPrompting(props.prompt)
+  return props.interactive &&
+    at !== null &&
+    named !== undefined &&
+    isPrompting(props.prompt)
     ? named(at % props.columns)
     : (props.prompt ?? '');
 }

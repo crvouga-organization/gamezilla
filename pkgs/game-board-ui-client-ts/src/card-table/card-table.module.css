@@ -428,9 +428,29 @@ button.card:focus-visible {
   text-underline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .card {
+  .card,
+  .heartsBroken {
     transition: none;
+    animation: none;
   }
+}
+:global([data-reduced-motion="true"]) .card,
+:global([data-reduced-motion="true"]) .heartsBroken {
+  transition: none;
+  animation: none;
+}
+
+.passDirection {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-end: var(--ui-space-1);
+  font-weight: var(--ui-font-weight-bold);
+}
+
+.heartsBroken {
+  display: inline-grid;
+  place-items: center;
+  pointer-events: none;
 }
 
 .guidance {

@@ -39,7 +39,7 @@ const TRANSITIONS: readonly {
   readonly between: StatePair;
   readonly cues: readonly TableCue[];
 }[] = [
-  { name: 'a rider turning', between: pairAt(turning, 3), cues: ['steer'] },
+  { name: 'a rider turning', between: pairAt(turning, 3), cues: [] },
   {
     name: 'two riders crashing into the walls together',
     between: firstPairWhere(bothIntoWalls, (s) => s.crashes.length > 0),

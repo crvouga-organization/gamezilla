@@ -67,6 +67,7 @@ export const connectFourRules: GameRules = {
   moves(position) {
     const drops = decodeConnectFour(position).moves;
     return drops.map((column, index) => ({
+      action: String(column),
       label: String(column + 1),
       before: encodeConnectFour(replayConnectFour(drops.slice(0, index))),
       after: encodeConnectFour(replayConnectFour(drops.slice(0, index + 1))),

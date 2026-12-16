@@ -2,6 +2,7 @@ import { finalScoring } from '@libs/word-tiles-shared-ts/word-tiles-play';
 import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
 import { t } from '@lingui/core/macro';
 import { BlankChoice, WordPlay } from '@pkgs/game-board-ui-client-ts/letters';
+import { useResultReveal } from '@pkgs/game-ui-client-ts/game-activity';
 import type { GameFrameBoardSession } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
@@ -17,44 +18,74 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import { wordTilesActions } from './word-tiles-actions';
-import { assignBlank, pressCell } from './word-tiles-candidate';
+import {
+  assignBlank,
+  candidateProposal,
+  pressCell,
+} from './word-tiles-candidate';
 import { boardCells, createDraftCells, rackTiles } from './word-tiles-cells';
-import { useMoveConfirmation } from './word-tiles-confirmation';
+import {
+  type MoveConfirmation,
+  useMoveConfirmation,
+} from './word-tiles-confirmation';
 import { createWordTilesDraft, type WordTilesDraft } from './word-tiles-draft';
 import { seatName, WordTilesPreviewPanel } from './word-tiles-panels';
 import { bonusLabels, lastMove, tilePoints } from './word-tiles-preferences';
 import type { WordTilesPreview } from './word-tiles-preview';
 import { letterRules } from './word-tiles-turn';
+import { draftLiveScore } from './word-tiles-typing';
 
 function seatCommands(props: {
   draft: WordTilesDraft;
   position: WordTilesPosition;
   random: () => number;
+  confirmation: MoveConfirmation;
 }) {
   return {
     get commands() {
-      return <LocalActions draft={props.draft} random={props.random} />;
+      return (
+        <LocalActions
+          draft={props.draft}
+          random={props.random}
+          confirmation={props.confirmation}
+        />
+      );
     },
     get response() {
       return <DraftControls draft={props.draft} position={props.position} />;
     },
   };
 }
-function SeatBoard(props: {
-  draft: WordTilesDraft;
-  position: WordTilesPosition;
-  random: () => number;
-}): JSX.Element {
+
+function trySubmitDraft(
+  draft: WordTilesDraft,
+  confirmation: MoveConfirmation
+): boolean {
+  const candidate = draft.candidate();
+  if (
+    !draft.editable() ||
+    !draft.props.interactive ||
+    candidate.selected !== null ||
+    candidate.exchange !== null ||
+    candidate.placed.length === 0 ||
+    !(draft.preview()?.playable ?? false)
+  )
+    return false;
+  const proposal = candidateProposal(candidate);
+  if (proposal === null) return false;
+  confirmation.guard('submit', () => draft.props.onAction(proposal))();
+  return true;
+}
+
+function createSeatTurn(
+  props: {
+    draft: WordTilesDraft;
+    position: WordTilesPosition;
+    random: () => number;
+  },
+  confirmation: MoveConfirmation
+) {
   const device = useSpaceSessionStatus();
-  const recent = lastMove.use();
-  const points = tilePoints.use();
-  const bonuses = bonusLabels.use();
-  const cells = createDraftCells(
-    () => props.position,
-    () => props.draft.candidate(),
-    () => props.draft.editable(),
-    () => (recent() ? props.draft.props.lastAction : null)
-  );
   const tiles = createMemo(() =>
     rackTiles(props.draft.candidate(), props.draft.editable())
   );
@@ -62,11 +93,17 @@ function SeatBoard(props: {
     letterRules(
       () => props.draft.candidate(),
       () => props.draft.editable(),
-      (change) => props.draft.update(change)
+      (change) => props.draft.update(change),
+      {
+        cursor: props.draft.cursor,
+        setCursor: props.draft.setCursor,
+        submit: () => trySubmitDraft(props.draft, confirmation),
+      }
     )
   );
-  const controls = () => (device?.readOnly ? null : seatCommands(props));
-  const turn = createMemo(() =>
+  const controls = () =>
+    device?.readOnly ? null : seatCommands({ ...props, confirmation });
+  return createMemo(() =>
     props.draft.props.hand === null
       ? null
       : {
@@ -81,6 +118,35 @@ function SeatBoard(props: {
           },
         }
   );
+}
+
+function SeatBoard(props: {
+  draft: WordTilesDraft;
+  position: WordTilesPosition;
+  random: () => number;
+}): JSX.Element {
+  const recent = lastMove.use();
+  const points = tilePoints.use();
+  const bonuses = bonusLabels.use();
+  const revealed = useResultReveal(() => props.position.ended !== null);
+  const confirmation = useMoveConfirmation({
+    testId: () => props.draft.props.testId,
+    playSummary: () => props.draft.preview()?.message ?? '',
+  });
+  const cells = createDraftCells(
+    () => props.position,
+    () => props.draft.candidate(),
+    () => props.draft.editable(),
+    {
+      lastAction: () => (recent() ? props.draft.props.lastAction : null),
+      suggested: () => props.draft.props.suggested,
+      cursor: () => props.draft.cursor(),
+    }
+  );
+  const liveScore = createMemo(() =>
+    draftLiveScore(props.draft.candidate(), props.draft.preview())
+  );
+  const turn = createSeatTurn(props, confirmation);
   return (
     <>
       <LexiconRecovery draft={props.draft} />
@@ -90,8 +156,13 @@ function SeatBoard(props: {
         cells={cells()}
         points={points()}
         bonuses={bonuses()}
-        scoring={<FinalScoring game={props} />}
-        finished={props.position.ended !== null}
+        liveScore={liveScore()}
+        scoring={
+          <Show when={revealed()}>
+            <FinalScoring game={props} />
+          </Show>
+        }
+        finished={revealed() && props.position.ended !== null}
         turn={turn()}
       />
     </>
@@ -285,30 +356,49 @@ function LexiconRecovery(props: { draft: WordTilesDraft }): JSX.Element {
 function LocalActions(props: {
   draft: WordTilesDraft;
   random: () => number;
+  confirmation: MoveConfirmation;
 }): JSX.Element {
-  const confirmation = useMoveConfirmation({
-    testId: () => props.draft.props.testId,
-    playSummary: () => props.draft.preview()?.message ?? '',
-  });
+  const actions = createMemo(() =>
+    wordTilesActions(props.draft, props.random).map((action) => ({
+      id: action.id,
+      label: action.label,
+      testId: `${props.draft.props.testId}-${action.id}`,
+      onPress: props.confirmation.guard(action.id, action.run),
+      disabled: !action.enabled,
+    }))
+  );
+  const directTools = () =>
+    actions().filter((a) => a.id === 'recall' || a.id === 'shuffle');
+  const choiceActions = () =>
+    actions().filter(
+      (a) =>
+        a.id !== 'recall' &&
+        a.id !== 'shuffle' &&
+        (a.id !== 'submit' || props.draft.candidate().exchange === null)
+    );
   return (
     <>
       <MoveChoices
         testId={props.draft.props.testId}
-        actions={wordTilesActions(props.draft, props.random)
-          .filter(
-            (action) =>
-              action.id !== 'submit' ||
-              props.draft.candidate().exchange === null
-          )
-          .map((action) => ({
-            id: action.id,
-            label: action.label,
-            testId: `${props.draft.props.testId}-${action.id}`,
-            onPress: confirmation.guard(action.id, action.run),
-            disabled: !action.enabled,
-          }))}
+        actions={choiceActions()}
       />
-      <confirmation.Dialog />
+      <Show when={directTools().length > 0}>
+        <Section purpose="alternativeActions" name={t`Rack tools`}>
+          <For each={directTools()}>
+            {(tool) => (
+              <Action
+                purpose="alternative"
+                task={tool.id === 'recall' ? 'cancel' : 'shuffle'}
+                label={tool.label}
+                disabled={tool.disabled}
+                dataSet={{ testid: tool.testId, action: tool.id }}
+                run={() => tool.onPress()}
+              />
+            )}
+          </For>
+        </Section>
+      </Show>
+      <props.confirmation.Dialog />
     </>
   );
 }

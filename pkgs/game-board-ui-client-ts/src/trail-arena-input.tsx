@@ -1,4 +1,5 @@
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import { isEditableTarget } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
 import { createEffect, onCleanup } from 'solid-js';
@@ -227,6 +228,38 @@ function beginContact(
   if (first?.slot === slot) contacts.clear();
 }
 
+const BLOCKED_WIDGET_SELECTOR =
+  '[role="menu"], [role="listbox"], [role="radiogroup"], [role="tablist"], [role="slider"], [role="grid"], [role="dialog"], [role="alertdialog"], [aria-modal="true"]';
+
+function isBlockedDocTarget(target: EventTarget | null): boolean {
+  if (isEditableTarget(target)) return true;
+  if (
+    target instanceof Element &&
+    target.closest(BLOCKED_WIDGET_SELECTOR) !== null
+  )
+    return true;
+  return (
+    typeof document !== 'undefined' &&
+    document.querySelector(
+      '[role="dialog"], [role="alertdialog"], [aria-modal="true"]'
+    ) !== null
+  );
+}
+
+function useDocumentSteerKeys(props: TrailArenaProps): void {
+  createEffect(
+    () => props.enabled && controlledSlots(props) > 0,
+    (active) => {
+      if (!active || typeof document === 'undefined') return undefined;
+      const onDocKey = (event: KeyboardEvent) => {
+        if (!isBlockedDocTarget(event.target)) steerFromKey(props, event);
+      };
+      document.addEventListener('keydown', onDocKey);
+      return () => document.removeEventListener('keydown', onDocKey);
+    }
+  );
+}
+
 export function trailArenaInput(props: TrailArenaProps, nav: Navigation) {
   const contacts = new Map<number, Contact>();
   const cue = useUiCue();
@@ -243,6 +276,7 @@ export function trailArenaInput(props: TrailArenaProps, nav: Navigation) {
     window.addEventListener('blur', clear);
     onCleanup(() => window.removeEventListener('blur', clear));
   }
+  useDocumentSteerKeys(props);
   const toggle = (rider: TrailRiderIndex) => {
     nav.select(nav.followed() === rider ? 'arena' : rider);
     cue('choose');

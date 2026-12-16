@@ -1,9 +1,12 @@
 import type {
+  BundledPuzzle,
+  BundledPuzzlePack,
   PuzzleChange,
   PuzzleContent,
   PuzzleEvidence,
   PuzzleValidation,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import { sokobanBoxobanPacks, sokobanWarehousePacks } from './sokoban-catalog';
 import { validateSokobanDefinition } from './sokoban-definition';
 import {
   applySokobanMove,
@@ -180,12 +183,17 @@ function buildPuzzleWitnessMap(
   return byPosition.size > 0 ? byPosition : undefined;
 }
 
-function buildStarterWitnesses(
-  reader: Reader
-): ReadonlyMap<string, ReadonlyMap<string, string>> {
-  const map = new Map<string, ReadonlyMap<string, string>>();
-  for (const puzzle of sokobanStarterPack.puzzles) {
-    if (!puzzle.witness?.length) continue;
+function allBundledSokobanPacks(): readonly BundledPuzzlePack[] {
+  return [sokobanStarterPack, ...sokobanWarehousePacks, ...sokobanBoxobanPacks];
+}
+
+function addPackWitnesses(
+  reader: Reader,
+  map: Map<string, ReadonlyMap<string, string>>,
+  pack: BundledPuzzlePack
+): void {
+  for (const puzzle of pack.puzzles) {
+    if (!puzzle.witness?.length || map.has(puzzle.definition)) continue;
     const byPosition = buildPuzzleWitnessMap(
       reader,
       puzzle.definition,
@@ -193,7 +201,65 @@ function buildStarterWitnesses(
     );
     if (byPosition !== undefined) map.set(puzzle.definition, byPosition);
   }
+}
+
+function buildStarterWitnesses(
+  reader: Reader
+): ReadonlyMap<string, ReadonlyMap<string, string>> {
+  const map = new Map<string, ReadonlyMap<string, string>>();
+  for (const pack of allBundledSokobanPacks()) {
+    addPackWitnesses(reader, map, pack);
+  }
   return map;
+}
+
+type ParTarget = { readonly parMoves: number; readonly parPushes: number };
+
+function replayWitnessPar(
+  reader: Reader,
+  puzzle: BundledPuzzle
+): ParTarget | null {
+  if (!puzzle.witness?.length) return null;
+  const board = reader.board(puzzle.definition);
+  if (!board.valid) return null;
+  const start = initialSokobanPosition(board.value);
+  if (!start.valid) return null;
+  let current = start.value;
+  for (const action of puzzle.witness) {
+    const direction = decodeSokobanAction(action);
+    if (!direction.valid) return null;
+    const next = applySokobanMove(board.value, current, direction.value);
+    if (!next.valid) return null;
+    current = next.value;
+  }
+  return sokobanComplete(board.value, current)
+    ? { parMoves: current.moves, parPushes: current.pushes }
+    : null;
+}
+
+function buildBundledPuzzleIndex(): ReadonlyMap<string, BundledPuzzle> {
+  const index = new Map<string, BundledPuzzle>();
+  for (const pack of allBundledSokobanPacks()) {
+    for (const puzzle of pack.puzzles) {
+      if (puzzle.witness?.length && !index.has(puzzle.definition))
+        index.set(puzzle.definition, puzzle);
+    }
+  }
+  return index;
+}
+
+function createParLookup(reader: Reader) {
+  let byDefinition: ReadonlyMap<string, BundledPuzzle> | undefined;
+  const cached = new Map<string, ParTarget | null>();
+  return (definition: string): ParTarget | null => {
+    const hit = cached.get(definition);
+    if (hit !== undefined) return hit;
+    byDefinition ??= buildBundledPuzzleIndex();
+    const puzzle = byDefinition.get(definition);
+    const par = puzzle === undefined ? null : replayWitnessPar(reader, puzzle);
+    cached.set(definition, par);
+    return par;
+  };
 }
 
 type HintContext = {
@@ -236,12 +302,17 @@ function hintOf(
 function statisticsOf(
   reader: Reader,
   definition: string,
-  state: string
+  state: string,
+  getPar: (definition: string) => ParTarget | null
 ): ReturnType<NonNullable<PuzzleContent['statistics']>> {
   const read = reader.position(definition, state);
-  return read.valid
-    ? { moves: read.value.position.moves, pushes: read.value.position.pushes }
-    : {};
+  if (!read.valid) return {};
+  const par = getPar(definition);
+  const base = {
+    moves: read.value.position.moves,
+    pushes: read.value.position.pushes,
+  };
+  return par === null ? base : { ...base, ...par };
 }
 
 function createSokobanPuzzleContent(): PuzzleContent {
@@ -251,6 +322,7 @@ function createSokobanPuzzleContent(): PuzzleContent {
     | undefined;
   const starterWitnesses = () =>
     (cachedWitnesses ??= buildStarterWitnesses(reader));
+  const getPar = createParLookup(reader);
   const memo: { line: HintLine | null } = { line: null };
   return {
     rulesVersion: 1,
@@ -261,7 +333,8 @@ function createSokobanPuzzleContent(): PuzzleContent {
       hintOf({ reader, starterWitnesses, memo }, definition, state),
     validatePublication: (definition, evidence) =>
       validatePublication(reader, definition, evidence),
-    statistics: (definition, state) => statisticsOf(reader, definition, state),
+    statistics: (definition, state) =>
+      statisticsOf(reader, definition, state, getPar),
   };
 }
 

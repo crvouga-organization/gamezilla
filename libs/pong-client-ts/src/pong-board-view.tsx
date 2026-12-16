@@ -1,8 +1,16 @@
 import { pongConfig } from '@libs/pong-shared-ts/pong-config';
 import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
 import type { PongSide, PongState } from '@libs/pong-shared-ts/pong-state';
+import {
+  pointValue,
+  suddenDeathTarget,
+  winsPointTarget,
+} from '@libs/pong-shared-ts/pong-variant';
 import { t } from '@lingui/core/macro';
-import { PaddlePlay } from '@pkgs/game-board-ui-client-ts/rally';
+import {
+  type CourtGoalImpact,
+  PaddlePlay,
+} from '@pkgs/game-board-ui-client-ts/rally';
 import {
   countdownCue,
   useGameCuePort,
@@ -198,24 +206,147 @@ function paddleSession(props: PongSceneProps) {
   };
 }
 
-function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
-  const cues = useGameCuePort();
+type LiveBall = {
+  readonly x: number;
+  readonly y: number;
+  readonly vx: number;
+  readonly vy: number;
+};
+
+function reflectY(rawY: number): number {
+  const minY = config.ballRadius;
+  const span = config.height - config.ballRadius * 2;
+  const wrapped = (((rawY - minY) % (2 * span)) + 2 * span) % (2 * span);
+  return minY + (wrapped <= span ? wrapped : 2 * span - wrapped);
+}
+
+function projectGoalImpact(ball: LiveBall, scorer: PongSide): CourtGoalImpact {
+  const side = scorer === 'left' ? 'second' : 'first';
+  const wallX =
+    side === 'first' ? config.ballRadius : config.width - config.ballRadius;
+  const towardWall = side === 'first' ? ball.vx < 0 : ball.vx > 0;
+  const dt = towardWall ? Math.max(0, (wallX - ball.x) / ball.vx) : 0;
+  return { side, x: wallX, y: reflectY(ball.y + ball.vy * dt) };
+}
+
+function bouncePitchRate(vx: number, vy: number): number {
+  const speed = Math.hypot(vx, vy);
+  return Math.min(
+    1.35,
+    Math.max(0.85, 0.85 + (speed / config.ballSpeed - 0.5) * 0.35)
+  );
+}
+
+function pongTensionKey(state: PongState): string | null {
+  if (state.winner !== null) return null;
+  const { left, right } = state.score;
+  const value = pointValue(state);
+  const matchPoint =
+    winsPointTarget(state, 'left', left + value) ||
+    winsPointTarget(state, 'right', right + value);
+  const deuceTie =
+    state.variant?.scoring === 'deuce' &&
+    left >= state.targetScore - 1 &&
+    left === right;
+  if (!matchPoint && !deuceTie) return null;
+  if (deuceTie && left >= suddenDeathTarget(state) - 1)
+    return `sudden-death:${left}-${right}`;
+  return deuceTie ? `deuce:${left}-${right}` : `match-point:${left}-${right}`;
+}
+
+function detectScorer(
+  before: {
+    readonly phase: PongState['phase'];
+    readonly left: number;
+    readonly right: number;
+  },
+  after: {
+    readonly phase: PongState['phase'];
+    readonly left: number;
+    readonly right: number;
+    readonly winner: PongSide | null;
+  }
+): PongSide | null {
+  if (after.left > before.left) return 'left';
+  if (after.right > before.right) return 'right';
+  const ended = after.phase === 'completed' && before.phase === 'playing';
+  return ended ? after.winner : null;
+}
+
+function useGoalImpact(
+  props: PongSceneProps
+): () => CourtGoalImpact | undefined {
+  const [impact, setImpact] = createSignal<CourtGoalImpact | undefined>(
+    undefined
+  );
+  let lastLiveBall: LiveBall | undefined;
+  const clearImpact = () => {
+    if (untrack(impact) !== undefined) setImpact(undefined);
+  };
   createEffect(
-    () =>
-      props.state.phase === 'countdown' && enabled()
-        ? Math.ceil(props.state.countdown / config.tickRate)
-        : null,
-    (seconds) => {
-      const cue = seconds === null ? null : countdownCue(seconds);
-      if (cue !== null) untrack(() => cues.play(cue));
+    () => ({
+      phase: props.state.phase,
+      winner: props.state.winner,
+      left: props.state.score.left,
+      right: props.state.score.right,
+      points: props.state.feedback.points,
+      ball: props.state.ball,
+    }),
+    (after, before) => {
+      if (after.phase === 'playing') {
+        lastLiveBall = after.ball;
+        clearImpact();
+        return;
+      }
+      if (after.points === 0 && after.phase === 'countdown') {
+        lastLiveBall = undefined;
+        clearImpact();
+        return;
+      }
+      if (before === undefined || lastLiveBall === undefined) return;
+      const scorer = detectScorer(before, after);
+      if (scorer !== null) setImpact(projectGoalImpact(lastLiveBall, scorer));
     }
   );
+  return impact;
+}
+
+function useCountdownCues(props: PongSceneProps): void {
+  const cues = useGameCuePort();
+  createEffect(
+    () => {
+      const controls = props.board.simulation;
+      if (
+        controls === undefined ||
+        controls.paused ||
+        controls.stale ||
+        props.state.phase !== 'countdown'
+      )
+        return null;
+      return Math.ceil(props.state.countdown / config.tickRate);
+    },
+    (seconds, before) => {
+      const cue = seconds === null ? null : countdownCue(seconds);
+      if (cue === null) return;
+      const pointPause =
+        cue === 'countdown-final' &&
+        (before === undefined || before === null) &&
+        untrack(() => props.state.feedback.points) > 0;
+      if (!pointPause) untrack(() => cues.play(cue));
+    }
+  );
+}
+
+function useRallyCues(props: PongSceneProps): void {
+  const cues = useGameCuePort();
   let rallyHits = 0;
   createEffect(
     () => ({
       phase: props.state.phase,
       paddles: props.state.feedback.paddles,
       points: props.state.feedback.points,
+      vx: props.state.ball.vx,
+      vy: props.state.ball.vy,
     }),
     (after, before) => {
       if (
@@ -228,19 +359,29 @@ function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
       }
       const delta = Math.max(0, after.paddles - before.paddles);
       if (delta === 0) return;
+      const hasIncoming = before.vx !== 0 || before.vy !== 0;
+      const rate = bouncePitchRate(
+        hasIncoming ? before.vx : after.vx,
+        hasIncoming ? before.vy : after.vy
+      );
+      untrack(() => cues.play('bounce-paddle', { playbackRate: rate }));
       const nextHits = rallyHits + delta;
       if (Math.floor(nextHits / 4) > Math.floor(rallyHits / 4))
         untrack(() => cues.play('combo'));
       rallyHits = nextHits;
     }
   );
+}
+
+function usePongSceneCues(props: PongSceneProps): void {
+  const cues = useGameCuePort();
+  useCountdownCues(props);
+  useRallyCues(props);
   createEffect(
-    () =>
-      props.state.winner === null &&
-      Math.max(props.state.score.left, props.state.score.right) ===
-        props.state.targetScore - 1,
-    (matchPoint, before) => {
-      if (before === false && matchPoint) untrack(() => cues.play('danger'));
+    () => pongTensionKey(props.state),
+    (key, before) => {
+      if (before !== undefined && key !== null && key !== before)
+        untrack(() => cues.play('danger'));
     }
   );
 }
@@ -249,7 +390,8 @@ function PongScene(props: PongSceneProps): JSX.Element {
   const enabled = createMemo(() =>
     canMovePaddles(props.board.simulation, props.state.phase)
   );
-  usePongSceneCues(props, enabled);
+  usePongSceneCues(props);
+  const goalImpact = useGoalImpact(props);
   const serve = useServe(props, enabled);
   const session = paddleSession(props);
   const stakes = useVariantDisplay(() => props.state);
@@ -264,6 +406,7 @@ function PongScene(props: PongSceneProps): JSX.Element {
       enabled={enabled()}
       serve={serve()}
       stakes={stakes()}
+      goalImpact={goalImpact()}
       identifyPlayers={names()}
       sensitivity={sensitivity()}
       situation={status()}

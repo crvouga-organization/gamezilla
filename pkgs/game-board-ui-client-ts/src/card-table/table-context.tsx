@@ -7,7 +7,7 @@ import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { children, Show } from 'solid-js';
 import { GameDisclosure } from '../game-disclosure';
-import type { CardTableAction, CardTableProps } from './index';
+import type { CardTableAction, CardTableCard, CardTableProps } from './index';
 
 type HeartsControls = NonNullable<CardTableProps['hearts']>;
 
@@ -109,6 +109,85 @@ export function TrickStep(props: {
             else pile().toggle();
           }}
         />
+      )}
+    </Show>
+  );
+}
+
+const PASS_CHEVRON: Readonly<
+  Record<'left' | 'right' | 'across' | 'hold', string>
+> = {
+  left: '←',
+  right: '→',
+  across: '↔',
+  hold: '✓',
+};
+
+export function PassDirectionMark(props: {
+  readonly direction: 'left' | 'right' | 'across' | 'hold' | undefined;
+  readonly class: string | undefined;
+}): JSX.Element {
+  return (
+    <Show when={props.direction}>
+      {(direction) => (
+        <span
+          class={props.class}
+          data-direction={direction()}
+          aria-hidden="true"
+        >
+          {PASS_CHEVRON[direction()]}
+        </span>
+      )}
+    </Show>
+  );
+}
+
+export function PassReturnButton(props: {
+  card: CardTableCard;
+  table: CardTableProps;
+}): JSX.Element {
+  const cue = useUiCue();
+  return (
+    <Show
+      when={
+        props.table.action && !props.table.action.pending && props.table.hearts
+      }
+    >
+      {(controls) => (
+        <SdkButton
+          type="button"
+          data-return-card=""
+          aria-label={controls().remove(props.card.label)}
+          onClick={() => {
+            cue('cancel');
+            props.table.onCard(props.card.id);
+          }}
+        />
+      )}
+    </Show>
+  );
+}
+
+export function HeartsBrokenBadge(props: {
+  readonly broken: HeartsControls['broken'];
+  readonly class: string | undefined;
+  readonly testId: string;
+}): JSX.Element {
+  return (
+    <Show when={props.broken}>
+      {(broken) => (
+        <Show when={broken().active}>
+          <span
+            class={props.class}
+            data-hearts-broken={broken().pulse ? 'pulse' : 'active'}
+            data-testid={`${props.testId}-hearts-broken`}
+            role="status"
+            aria-label={broken().label}
+            title={broken().label}
+          >
+            <span aria-hidden="true">♥</span>
+          </span>
+        </Show>
       )}
     </Show>
   );

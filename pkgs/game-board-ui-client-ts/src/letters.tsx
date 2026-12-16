@@ -10,6 +10,7 @@ import { TileRack, type TileRackTile } from './tile-rack';
 import {
   WordTileBoard,
   type WordTileBoardCell,
+  type WordTileLiveScore,
   type WordTileSquare,
 } from './word-tile-board';
 import {
@@ -22,6 +23,7 @@ import {
 export type LetterCell = WordTileBoardCell;
 export type HeldLetter = TileRackTile;
 export type Bonus = WordTileSquare;
+export type LiveLetterScore = WordTileLiveScore;
 const files = 'abcdefghijklmno'.split('');
 const ranks = files.map((_, i) => String(i + 1));
 export function bonusMark(square: WordTileSquare): string {
@@ -69,6 +71,11 @@ export type LetterRules =
       move: (source: string, to: string | null) => void;
       eligible: (id: string) => boolean;
       choose: (id: string) => void;
+      cursor?: (id: string) => void;
+      typeLetter?: (id: string, letter: string) => string | null;
+      backspace?: () => string | null;
+      submit?: () => boolean;
+      clearCursor?: () => void;
     };
 
 type Turn = {
@@ -76,7 +83,12 @@ type Turn = {
   rules: LetterRules;
   controls: { commands: JSX.Element; response: JSX.Element } | null;
 };
-type Play = Base & { points: boolean; bonuses: boolean; finished: boolean } & (
+type Play = Base & {
+  points: boolean;
+  bonuses: boolean;
+  finished: boolean;
+  liveScore?: WordTileLiveScore | null | undefined;
+} & (
     | { task: 'puzzle'; turn: Turn; progress: JSX.Element; blank: JSX.Element }
     | { task: 'match'; turn: Turn | null; scoring: JSX.Element }
   );
@@ -109,6 +121,14 @@ function Squares(props: { play: Play; id: string }) {
       showPoints={props.play.points}
       canActivate={(id) => active(props.play)?.eligible(id) ?? false}
       onActivate={(id) => active(props.play)?.choose(id)}
+      liveScore={props.play.liveScore}
+      onCursorCell={(id) => active(props.play)?.cursor?.(id)}
+      onTypeLetter={(id, letter) =>
+        active(props.play)?.typeLetter?.(id, letter) ?? null
+      }
+      onBackspace={() => active(props.play)?.backspace?.() ?? null}
+      onSubmitWord={() => active(props.play)?.submit?.() ?? false}
+      onClearCursor={() => active(props.play)?.clearCursor?.()}
     />
   );
   return (

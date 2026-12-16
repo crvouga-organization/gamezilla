@@ -26,6 +26,7 @@ export function EndpointGlyph(props: {
       class={styles['endpoint']}
       aria-hidden="true"
       data-tracing={String(props.endpoint.tracing === true)}
+      data-target={props.endpoint.target === true ? 'true' : undefined}
       data-shape={props.endpoint.label.length > 2 ? 'tag' : 'ring'}
       style={{
         '--endpoint-lines': lines().length,

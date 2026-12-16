@@ -19,7 +19,10 @@ import {
 } from '@libs/hearts-shared-ts/hearts-tricks';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type {
+  BotDifficulty,
+  GameSide,
+} from '@pkgs/turn-game-shared-ts/game-rules';
 import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
 import fc from 'fast-check';
 import {
@@ -279,7 +282,7 @@ function checkRefusals(seed: number, at: number): void {
     );
 }
 
-function botsFinish(seed: number, difficulty: 'easy' | 'medium'): void {
+function botsFinish(seed: number, difficulty: BotDifficulty): void {
   const rng = createSeededRng(seed);
   const table = dealtTable(rng.random);
   for (let decision = 0; decision < 6000 && !finished(table); decision += 1) {
@@ -346,10 +349,10 @@ function registerRuleProperties(): void {
       'bots decide legally',
       fc.property(
         seeds,
-        fc.constantFrom('easy' as const, 'medium' as const),
+        fc.constantFrom('easy' as const, 'medium' as const, 'hard' as const),
         botsFinish
       ),
-      { numRuns: 6 }
+      { numRuns: 9 }
     );
   }, 15_000);
 }

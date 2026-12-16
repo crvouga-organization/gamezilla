@@ -2,6 +2,11 @@ import { afterEach, expect, mock, spyOn, test } from 'bun:test';
 import { BattleshipSetupBoard } from '@libs/battleship-client-ts/battleship-setup-board';
 import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
 import {
+  type GameCuePort,
+  GameCuePortProvider,
+} from '@pkgs/turn-game-client-ts/game-cue-port';
+import type { GameCue } from '@pkgs/turn-game-shared-ts/game-cue';
+import {
   FeedbackRecorder,
   type UiCue,
 } from '@pkgs/ui-semantic-client-ts/testing';
@@ -167,4 +172,68 @@ test('choosing a reserve ship cues once and a second tap turns it without select
   fireEvent.click(ship());
   expect(ship()).toHaveAttribute('data-orientation', 'v');
   expect(heard).toEqual(['choose']);
+});
+
+test('setup actions never emit duplicate cues across uiCue and gameCues', () => {
+  const [setup, setSetup] = createSignal('');
+  const uiHeard: UiCue[] = [];
+  const gameHeard: GameCue[] = [];
+  const port: GameCuePort = {
+    play: (cue) => gameHeard.push(cue),
+  };
+  renderBoard(() => (
+    <GameCuePortProvider port={port}>
+      <FeedbackRecorder record={(cue) => uiHeard.push(cue)}>
+        <BattleshipSetupBoard
+          setup={setup()}
+          side="white"
+          locked={false}
+          testId="singlecue"
+          onChange={setSetup}
+        />
+      </FeedbackRecorder>
+    </GameCuePortProvider>
+  ));
+  flush();
+  const clear = () => {
+    uiHeard.length = 0;
+    gameHeard.length = 0;
+  };
+  const cellEl = (id: string) => byTestId(`singlecue-cell-${id}`);
+
+  clear();
+  spyOn(document, 'elementFromPoint').mockImplementation(() => cellEl('c3'));
+  fireEvent.pointerDown(cellEl('a1'), {
+    pointerId: 1,
+    isPrimary: true,
+    button: 0,
+    clientX: 0,
+    clientY: 0,
+  });
+  windowPointer('pointermove', 40);
+  windowPointer('pointerup', 40);
+  flush();
+  expect(uiHeard.length + gameHeard.length).toBe(1);
+
+  clear();
+  fireEvent.keyDown(cellEl('c3'), { key: 'r' });
+  expect(uiHeard.length + gameHeard.length).toBe(1);
+
+  clear();
+  fireEvent.click(cellEl('c3'));
+  flush();
+  expect(uiHeard.length + gameHeard.length).toBe(1);
+
+  clear();
+  fireEvent.click(cellEl('a1'));
+  flush();
+  expect(uiHeard.length + gameHeard.length).toBe(1);
+
+  clear();
+  const ship = () => byTestId('singlecue-ship-submarine');
+  fireEvent.click(ship());
+  expect(uiHeard.length + gameHeard.length).toBe(1);
+  clear();
+  fireEvent.click(ship());
+  expect(uiHeard.length + gameHeard.length).toBeLessThanOrEqual(1);
 });

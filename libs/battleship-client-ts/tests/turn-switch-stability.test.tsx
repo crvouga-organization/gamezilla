@@ -231,3 +231,47 @@ test('spectators do not reserve an empty confirmation slot', () => {
     document.querySelector('[data-component="BattleshipConfirmationSlot"]')
   ).toBeNull();
 });
+
+test('phone switches to own fleet when opponent lands an incoming shot or sinks the final ship', () => {
+  const [position, setPosition] = createSignal(MIDGAME);
+  const [interactive, setInteractive] = createSignal(true);
+  renderBoard(
+    () => (
+      <BattleshipBoard
+        position={position()}
+        orientation="white"
+        interactive={interactive()}
+        sound={false}
+        syncKey={0}
+        setup={FLEET}
+        hand={null}
+        committed={[]}
+        commitment={null}
+        testId="narrow"
+        onAction={() => undefined}
+      />
+    ),
+    390
+  );
+  const selected = () =>
+    document
+      .querySelector('[data-testid="narrow-view-panels"]')
+      ?.getAttribute('data-selected');
+  expect(selected()).toBe('target');
+
+  setInteractive(false);
+  setPosition(
+    encodeBattleshipPosition(['f10:hit', 'a2:miss', 'g10:miss', 'b2:miss'])
+  );
+  flush();
+  expect(selected()).toBe('own');
+
+  setInteractive(true);
+  flush();
+  expect(selected()).toBe('target');
+
+  setInteractive(false);
+  setPosition(encodeBattleshipPosition(['j10:miss', ...WON_SHOTS]));
+  flush();
+  expect(selected()).toBe('own');
+});

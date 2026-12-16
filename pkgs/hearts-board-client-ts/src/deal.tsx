@@ -14,7 +14,7 @@ import { createHeartsInput } from './input';
 export type { CardSuit };
 export type PlayingCard = CardTableCard;
 export type DealAction = CardTableAction;
-export type Passing = Pick<CardTablePass, 'label' | 'cards'>;
+export type Passing = Pick<CardTablePass, 'label' | 'cards' | 'direction'>;
 export type Participant = Omit<CardTableSeat, 'position'> & {
   readonly turnOffset: 0 | 1 | 2 | 3;
 };
@@ -44,6 +44,8 @@ type Deal = Pick<
   readonly hand: readonly HandCard[];
   readonly history: NonNullable<CardTableProps['hearts']>['pile'];
   readonly confirm: DealAction | undefined;
+  readonly broken?: NonNullable<CardTableProps['hearts']>['broken'] | undefined;
+  readonly onPickup?: (() => void) | undefined;
   readonly scoresLabel: string;
   readonly announcement: string;
   readonly awaitingHand: boolean;
@@ -70,7 +72,7 @@ function handRenderer() {
 
 /** Presents a deal from the viewer's seat, including passing, trick review and play confirmation. */
 export function HeartsDeal(props: Deal) {
-  const input = createHeartsInput();
+  const input = createHeartsInput(() => props.onPickup?.());
   const controls = {
     input,
     get remove() {
@@ -78,6 +80,9 @@ export function HeartsDeal(props: Deal) {
     },
     get confirm() {
       return props.confirm;
+    },
+    get broken() {
+      return props.broken;
     },
     get pile() {
       return props.history;
@@ -103,7 +108,14 @@ export function HeartsDeal(props: Deal) {
       trick={props.playingTricks}
       pass={
         props.pass
-          ? { label: props.pass.label, cards: props.pass.cards, size: 3 }
+          ? {
+              label: props.pass.label,
+              cards: props.pass.cards,
+              size: 3,
+              ...(props.pass.direction
+                ? { direction: props.pass.direction }
+                : {}),
+            }
           : undefined
       }
       hand={hand()}

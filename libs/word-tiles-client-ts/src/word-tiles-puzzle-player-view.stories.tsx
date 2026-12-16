@@ -226,7 +226,7 @@ export const ReachTarget: Story = {
       />
     );
   },
-  play: async ({ canvasElement, args }) => {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     scrollPuzzleTo(canvasElement, 'a1');
     await assertClear(canvas.getByTestId('word-tiles-puzzle-cell-a1'));
@@ -263,14 +263,14 @@ export const ReachTarget: Story = {
       canvas.queryByTestId('word-tiles-puzzle-submit')
     ).not.toBeInTheDocument();
     await expect(
+      canvas.queryByRole('button', { name: 'Puzzle library' })
+    ).not.toBeInTheDocument();
+    await expect(
       canvas.getByTestId('word-tiles-puzzle-cell-j8')
     ).toHaveAccessibleName(/committed/);
-    const next = canvas.getByRole('button', { name: 'Puzzle library' });
-    await expect(next).toBeVisible();
     const left = canvas
       .getByTestId('word-tiles-puzzle-target')
       .getBoundingClientRect().left;
-    await expect(next.getBoundingClientRect().left).toBe(left);
     const board = canvas.getByTestId('word-tiles-puzzle');
     if (board.getAttribute('data-enlarged') === 'false') {
       const a1 = canvas.getByTestId('word-tiles-puzzle-cell-a1');
@@ -281,9 +281,6 @@ export const ReachTarget: Story = {
       const hidden = getComputedStyle(j8.lastElementChild).display === 'none';
       await expect(hidden).toBe(j8.getBoundingClientRect().width <= 1.55 * 16);
     }
-    await userEvent.click(next);
-    await expect(args.onReturnToLibrary).toHaveBeenCalledOnce();
-    next.blur();
   },
 };
 

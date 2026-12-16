@@ -64,6 +64,21 @@ describe('word tiles cues', () => {
     expect(between(positionWith(CAT, 1), positionWith(CAT, 0, 1))).toEqual([]);
   });
 
+  test('an exchange plays card-deal and a seven-tile bingo adds shoot-the-moon', () => {
+    expect(
+      wordTilesCues({
+        before: positionWith(CAT, 0),
+        after: positionWith(CAT, 1),
+        action: 'swap:3',
+        mover: 'viewer',
+      })
+    ).toEqual(['card-deal']);
+    const bingoBoard = boardWith([['e8', 'across', 'RETAINS']]);
+    expect(
+      between(positionWith(OPENING.board, 0), positionWith(bingoBoard, 1))
+    ).toEqual(['place', 'word-accepted', 'shoot-the-moon']);
+  });
+
   test('a position that did not change makes no cue', () => {
     const same = positionWith(CAT, 1);
     expect(between(same, same)).toEqual([]);

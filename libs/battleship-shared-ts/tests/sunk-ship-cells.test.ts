@@ -85,3 +85,39 @@ test('play and replay reject forged sunk ship cells', () => {
     ).toThrow('Invalid Battleship action history');
   }
 });
+
+test('non-classic modes attribute orthogonally touching sunk ships accurately', () => {
+  const fleets = {
+    white: WHITE_FLEET,
+    black:
+      'fleet:carrier@a10h;battleship@f10h;submarine@b2h;cruiser@d3h;destroyer@c3v',
+  };
+  let position = 'bs:2:arcade:';
+  const shots = [
+    ['d3', 'j1'],
+    ['c4', 'j2'],
+    ['c3', 'j3'],
+    ['c2', 'j4'],
+    ['b2', 'j5'],
+    ['d2', 'j6'],
+    ['e3', 'j7'],
+    ['f3', 'j8'],
+  ] as const;
+  for (const [whiteShot, blackShot] of shots) {
+    const whiteAction = present(
+      setupRules.resolve(position, whiteShot, fleets),
+      'white action'
+    );
+    position = present(rules.play(position, whiteAction, '', []), 'w').position;
+    const blackAction = present(
+      setupRules.resolve(position, blackShot, fleets),
+      'black action'
+    );
+    position = present(rules.play(position, blackAction, '', []), 'b').position;
+  }
+  const battle = decodeBattleshipPosition(position);
+  const sunk = sunkShipCells(battle.shots.white);
+  expect(sunk.get('destroyer')).toEqual(['c3', 'c4']);
+  expect(sunk.get('submarine')).toEqual(['b2', 'c2', 'd2']);
+  expect(sunk.get('cruiser')).toEqual(['d3', 'e3', 'f3']);
+});

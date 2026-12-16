@@ -22,6 +22,12 @@ import styles from './paddle-court.module.css';
 
 export type { CourtSide } from '../paddle-court-input';
 
+export type CourtGoalImpact = {
+  readonly side: CourtSide;
+  readonly x: number;
+  readonly y: number;
+};
+
 export type PaddleCourtProps = CourtControls & {
   /** A non-playing state placed where the player watches, without taking input. */
   readonly activity?:
@@ -85,6 +91,7 @@ export type PaddleCourtProps = CourtControls & {
    * slider, whose focus rings the half it moves.
    */
   readonly halfControl?: ((side: CourtSide) => JSX.Element) | undefined;
+  readonly goalImpact?: CourtGoalImpact | undefined;
 };
 
 const SIDES: readonly CourtSide[] = ['first', 'second'];
@@ -264,6 +271,40 @@ function CourtHeader(props: PaddleCourtProps): JSX.Element {
   );
 }
 
+function CourtGoalImpactMark(props: {
+  readonly impact: CourtGoalImpact;
+  readonly testId: string;
+  readonly width: number;
+  readonly height: number;
+  readonly ballSize: number;
+}): JSX.Element {
+  return (
+    <>
+      <rect
+        class={styles['goalFlash']}
+        data-testid={`${props.testId}-goal-flash`}
+        data-side={props.impact.side}
+        x={props.impact.side === 'first' ? 0 : props.width - 14}
+        y={0}
+        width={14}
+        height={props.height}
+      />
+      <circle
+        class={styles['goalRipple']}
+        cx={props.impact.x}
+        cy={props.impact.y}
+        r={props.ballSize * 1.4}
+      />
+      <circle
+        class={styles['goalRippleOuter']}
+        cx={props.impact.x}
+        cy={props.impact.y}
+        r={props.ballSize * 2.4}
+      />
+    </>
+  );
+}
+
 function CourtDrawing(props: PaddleCourtProps): JSX.Element {
   return (
     <svg
@@ -297,6 +338,17 @@ function CourtDrawing(props: PaddleCourtProps): JSX.Element {
         y2={props.ball.y - (props.ball.vy ?? 0) * 0.065}
         stroke-width={props.ball.size * 0.72}
       />
+      <Show when={props.goalImpact}>
+        {(impact) => (
+          <CourtGoalImpactMark
+            impact={impact()}
+            testId={props.testId}
+            width={props.width}
+            height={props.height}
+            ballSize={props.ball.size}
+          />
+        )}
+      </Show>
       <CourtBall
         testId={`${props.testId}-ball`}
         x={props.ball.x}

@@ -1,4 +1,5 @@
 import type {
+  TileBoardDirection,
   TileBoardPiece,
   TileBoardTile,
 } from '@pkgs/game-board-ui-client-ts/tile-board';
@@ -26,6 +27,7 @@ export function sameCell(a: Cell, b: Cell) {
 type Pieces = {
   readonly worker: Cell | null;
   readonly crates: readonly Cell[];
+  readonly facing?: TileBoardDirection | undefined;
 };
 
 const TERRAIN: Readonly<Record<SokobanSquare, TileBoardTile['terrain']>> = {
@@ -70,6 +72,45 @@ export function indexInWindow(cell: Cell, shown: BoardWindow): number {
   return y * shown.columns + x;
 }
 
+function cratePlacer(
+  terrain: readonly TileBoardTile[],
+  shown: BoardWindow,
+  word: string
+) {
+  const occupied: TileBoardTile[] = [];
+  return (tiles: TileBoardTile[], cell: Cell) => {
+    const index = indexInWindow(cell, shown);
+    const base = terrain[index];
+    if (!base) return;
+    occupied[index] ??= { ...base, label: `${base.label}, ${word}` };
+    tiles[index] = occupied[index];
+  };
+}
+
+function workerPlacer(
+  terrain: readonly TileBoardTile[],
+  shown: BoardWindow,
+  word: string
+) {
+  const occupied: TileBoardTile[] = [];
+  return (tiles: TileBoardTile[], cell: Cell, facing?: TileBoardDirection) => {
+    const index = indexInWindow(cell, shown);
+    const base = terrain[index];
+    if (!base) return;
+    const cached = occupied[index];
+    if (cached !== undefined && cached.facing === facing) {
+      tiles[index] = cached;
+      return;
+    }
+    const next: TileBoardTile =
+      facing === undefined
+        ? { ...base, label: `${base.label}, ${word}` }
+        : { ...base, label: `${base.label}, ${word}`, facing };
+    occupied[index] = next;
+    tiles[index] = next;
+  };
+}
+
 export function createSokobanTiles(
   board: SokobanBoard,
   words: Words,
@@ -104,22 +145,12 @@ export function createSokobanTiles(
       };
     }
   );
-  const place = (word: string) => {
-    const occupied: TileBoardTile[] = [];
-    return (tiles: TileBoardTile[], cell: Cell) => {
-      const index = indexInWindow(cell, shown);
-      const base = terrain[index];
-      if (!base) return;
-      occupied[index] ??= { ...base, label: `${base.label}, ${word}` };
-      tiles[index] = occupied[index];
-    };
-  };
-  const placeWorker = place(words.worker());
-  const placeCrate = place(words.crate());
+  const placeCrate = cratePlacer(terrain, shown, words.crate());
+  const placeWorker = workerPlacer(terrain, shown, words.worker());
   return (pieces: Pieces): readonly TileBoardTile[] => {
     const tiles = terrain.slice();
     for (const crate of pieces.crates) placeCrate(tiles, crate);
-    if (pieces.worker) placeWorker(tiles, pieces.worker);
+    if (pieces.worker) placeWorker(tiles, pieces.worker, pieces.facing);
     return tiles;
   };
 }

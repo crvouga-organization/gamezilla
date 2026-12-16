@@ -15,6 +15,7 @@ export type QuoridorEvaluation = {
   readonly score: number;
   readonly win: boolean;
   readonly winningReply: string | null;
+  readonly winningSeat: number | null;
   readonly routes: readonly number[];
 };
 
@@ -67,6 +68,26 @@ function raceMargin(
   return Number.isFinite(replies) ? replies * 0.8 + baseline * 0.2 : baseline;
 }
 
+type WinningThreat = {
+  readonly seat: number;
+  readonly offset: number;
+  readonly cell: number;
+};
+
+function findWinningThreat(
+  next: Quoridor,
+  actorSeat: number
+): WinningThreat | null {
+  for (let offset = 1; offset < next.pawns.length; offset++) {
+    const seat = (actorSeat + offset) % next.pawns.length;
+    const cell = pawnMoves(next, seat).find((target) =>
+      quoridorGoal(next, seat, target)
+    );
+    if (cell !== undefined) return { seat, offset, cell };
+  }
+  return null;
+}
+
 function evaluate(
   game: Quoridor,
   action: string,
@@ -75,22 +96,29 @@ function evaluate(
   const next = present(playQuoridor(game, action), 'legal action');
   const routes = next.pawns.map((_, player) => quoridorDistance(next, player));
   const win = next.winner === game.turn;
-  const reply = pawnMoves(next).find((cell) =>
-    quoridorGoal(next, next.turn, cell)
-  );
+  const threat = findWinningThreat(next, game.turn);
   const reserve = quoridorWall(action) === null ? 0 : deep ? 0.35 : 1.25;
   const score = win
     ? 100
-    : reply !== undefined
-      ? -100
+    : threat !== null
+      ? -100 + (threat.offset - 1)
       : raceMargin(next, game.turn, routes, deep) - reserve;
   return {
     action,
     win,
     score,
     routes,
-    winningReply: reply === undefined ? null : quoridorCellName(reply),
+    winningReply: threat === null ? null : quoridorCellName(threat.cell),
+    winningSeat: threat === null ? null : threat.seat,
   };
+}
+
+export function evaluateQuoridorAction(
+  game: Quoridor,
+  action: string,
+  mode: 'quick' | 'deep' = 'deep'
+): QuoridorEvaluation {
+  return evaluate(game, action, mode === 'deep');
 }
 
 export function evaluateQuoridor(

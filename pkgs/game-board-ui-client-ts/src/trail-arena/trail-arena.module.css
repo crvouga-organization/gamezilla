@@ -68,6 +68,9 @@
   stroke-width: 0.08;
   stroke-linejoin: round;
 }
+.trail[data-alive="false"] {
+  opacity: 0.35;
+}
 
 .ring {
   fill: none;
@@ -76,6 +79,15 @@
   stroke-dasharray: 1.1 1.178;
   stroke-linecap: round;
   stroke-dashoffset: -0.59;
+}
+.dangerRing {
+  fill: none;
+  stroke: var(--ui-color-destructive-surface);
+  stroke-width: 0.22;
+  stroke-dasharray: 0.72 0.44;
+  stroke-linecap: round;
+  opacity: 0.88;
+  pointer-events: none;
 }
 
 .next {
@@ -107,11 +119,16 @@
 }
 
 .sparks,
-.impact {
+.impact,
+.shockwave {
   fill: none;
   opacity: 0;
   stroke: var(--ui-color-destructive-surface);
   stroke-width: 0.12;
+}
+.shockwave {
+  stroke: var(--ui-color-game-light-cycles-accent);
+  stroke-width: 0.16;
 }
 .crashBadge {
   fill: var(--ui-color-destructive-surface);
@@ -190,6 +207,13 @@
   overflow: hidden;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .trail {
+    transition: opacity var(--ui-duration-normal) var(--ui-easing-standard);
+  }
+  .dangerRing {
+    animation: danger-pulse var(--ui-duration-fast) var(--ui-easing-standard)
+      infinite alternate;
+  }
   .sparks {
     stroke: var(--ui-color-game-light-cycles-accent);
     stroke-linecap: round;
@@ -198,9 +222,31 @@
   .impact {
     animation: impact var(--ui-duration-normal) var(--ui-easing-standard);
   }
+  .shockwave {
+    animation: shockwave var(--ui-duration-slow) var(--ui-easing-decelerate)
+      forwards;
+  }
   .next,
   .crashBadge {
     animation: signal-arrival var(--ui-duration-fast) var(--ui-easing-standard);
+  }
+}
+@keyframes danger-pulse {
+  from {
+    opacity: 0.48;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes shockwave {
+  from {
+    opacity: 0.9;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.8);
   }
 }
 @keyframes impact {
@@ -265,12 +311,39 @@
   stroke-linejoin: round;
 }
 
+:global([data-reduced-motion="true"]) .trail {
+  transition: none;
+}
 :global([data-reduced-motion="true"]) .followingField {
   transition: none;
 }
+:global([data-reduced-motion="true"]) .dangerRing {
+  animation: none;
+  opacity: 0.85;
+}
 :global([data-reduced-motion="true"]) .sparks,
 :global([data-reduced-motion="true"]) .impact,
+:global([data-reduced-motion="true"]) .shockwave,
 :global([data-reduced-motion="true"]) .next,
 :global([data-reduced-motion="true"]) .crashBadge {
   animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .trail {
+    transition: none;
+  }
+  .followingField {
+    transition: none;
+  }
+  .dangerRing {
+    animation: none;
+    opacity: 0.85;
+  }
+  .sparks,
+  .impact,
+  .shockwave,
+  .next,
+  .crashBadge {
+    animation: none;
+  }
 }

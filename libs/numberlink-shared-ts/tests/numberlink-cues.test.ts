@@ -56,6 +56,16 @@ describe('numberlink cues', () => {
         'pair-connected',
       ]);
     });
+
+    test(`the final solving stroke still emits pair-connected for the ${mover}`, () => {
+      expect(
+        cuesOf(
+          [stroke('row-0', row(0, 4)), stroke('row-1', row(1, 4))],
+          stroke('row-2', row(2, 4)),
+          mover
+        )
+      ).toEqual(['pair-connected']);
+    });
   }
 });
 

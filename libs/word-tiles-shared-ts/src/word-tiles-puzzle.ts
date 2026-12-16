@@ -10,11 +10,17 @@ import type {
 import {
   INITIAL_RELAY,
   playRelay,
+  rackTileIds,
+  relayHint,
   replayRelay,
   scorePlacement,
 } from './word-tiles-relay';
 
-export { placementOf, scorePlacement } from './word-tiles-relay';
+export {
+  placementOf,
+  rackTileIds,
+  scorePlacement,
+} from './word-tiles-relay';
 
 import {
   CELL_COUNT,
@@ -26,7 +32,7 @@ import { lexiconIdentity, loadedLexicon } from './word-tiles-lexicon';
 import { generateMoves } from './word-tiles-moves';
 import { boardIsEmpty, isOccupied, wordCells } from './word-tiles-placement';
 import { RULESET } from './word-tiles-ruleset';
-import { BLANK, TILE_KINDS, TILES } from './word-tiles-tiles';
+import { BLANK, TILE_KINDS } from './word-tiles-tiles';
 
 export type WordTilesPuzzle = {
   readonly ruleset: string;
@@ -265,16 +271,6 @@ function decodeState(text: string): PuzzleState | null {
     : null;
 }
 
-export function rackTileIds(rack: string): readonly number[] {
-  const taken = new Set<number>();
-  return [...rack].map((symbol) => {
-    const tile = TILES.find((t) => t.symbol === symbol && !taken.has(t.id));
-    if (tile === undefined) throw new Error(`no ${symbol} tile for the rack`);
-    taken.add(tile.id);
-    return tile.id;
-  });
-}
-
 function apply(
   definition: string,
   state: string,
@@ -345,32 +341,6 @@ function solve(definition: string): PuzzleSolution {
     state: encodeState({ played: action, score: best.score }),
     uniqueness: 'unknown',
   };
-}
-
-function relayHint(puzzle: WordTilesPuzzle, state: string): string | null {
-  const relay = replayRelay(puzzle, state);
-  if (!relay.valid || relay.value.finished) return null;
-  const lexicon = loadedLexicon(puzzle.lexicon);
-  if (lexicon === null) return null;
-  const rack = relay.value.racks[relay.value.moves.length];
-  if (rack === undefined) return null;
-  const ids = rackTileIds(rack);
-  const search = generateMoves({
-    board: relay.value.board,
-    rack: ids,
-    trie: lexicon.trie,
-    budget: 200_000,
-  });
-  const sorted = [...search.moves].sort((a, b) => b.score - a.score);
-  const finalStep = relay.value.moves.length === relay.value.racks.length - 1;
-  const needed = puzzle.target - relay.value.total;
-  const best = finalStep
-    ? sorted.find((move) => move.score >= needed)
-    : sorted[0];
-  if (best === undefined) return null;
-  return `play:${best.tiles
-    .map((t) => `${cellName(t.cell)}=${ids.indexOf(t.tile)}${t.assigned ?? ''}`)
-    .join('.')}`;
 }
 
 function hint(definition: string, state: string): string | null {

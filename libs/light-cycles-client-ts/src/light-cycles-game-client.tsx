@@ -37,6 +37,8 @@ const presentation = (name: () => string, riders: LightCyclesRiderCount) => ({
     t`Outlast the other riders. Avoid trails, barriers and solid edges. Marked gates lead to the opposite edge.`,
   canFlip: false,
   companionTip: lightCyclesCompanionTip,
+  companion: async () =>
+    (await import('./light-cycles-review')).lightCyclesCompanion,
   cues: lightCyclesCues,
   Board: LightCyclesBoardView,
   sideLabel: riderName,
