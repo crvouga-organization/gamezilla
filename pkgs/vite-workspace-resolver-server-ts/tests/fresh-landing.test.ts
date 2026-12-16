@@ -1,0 +1,83 @@
+import { expect, test } from 'bun:test';
+import {
+  parseViteCssModuleExports,
+  rewriteSwapFontDisplay,
+  transformFreshLandingDocument,
+} from '../src/fresh-landing';
+
+const SAMPLE_HTML = `<!doctype html>
+<html lang="en" data-app-shell>
+<head>
+  <style>.startup-shell{position:fixed}</style>
+  <script type="module" crossorigin src="/assets/index-abc.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/opening-vendor-xyz.js">
+  <link rel="preload" as="style" crossorigin href="/assets/opening-pkgs-123.css">
+  <meta name="opening-stages" content="/assets/opening-vendor-xyz.js">
+</head>
+<body>
+  <div class="startup-shell" role="status" aria-label="Opening App" data-startup-shell></div>
+  <div id="root"></div>
+</body>
+</html>`;
+
+test('parseViteCssModuleExports collects both identifier and quoted CSS module exports', () => {
+  const code = `export const topBar = "_-tTUAZG4h";
+export const bar = "_GUn3G3uq5";
+export default {
+  topBar: topBar,
+  bar: bar,
+  "ui-dialog-enter": "_UbMw3tZFW"
+};`;
+  expect(parseViteCssModuleExports(code)).toEqual({
+    topBar: '_-tTUAZG4h',
+    bar: '_GUn3G3uq5',
+    'ui-dialog-enter': '_UbMw3tZFW',
+  });
+});
+
+test('transformFreshLandingDocument promotes opening CSS, lifts font preloads into head, drops modulepreloads, and emits compact/wide templates', () => {
+  const out = transformFreshLandingDocument(
+    SAMPLE_HTML.replace(
+      '</body>',
+      '  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fredoka-latin-wght-normal-1.woff2">\n</body>'
+    ),
+    {
+      compact:
+        '<div class="themeHost" data-mode="compact"><button data-testid="space-start">New space</button></div>',
+      wide: '<div class="themeHost" data-mode="wide"><button data-testid="space-start">New space</button></div>',
+    },
+    ['/assets/nunito-sans-latin-wght-normal-2.woff2']
+  );
+  expect(out.html).toContain(
+    '<link rel="stylesheet" crossorigin href="/assets/opening-pkgs-123.css">'
+  );
+  expect(out.html).not.toContain('rel="modulepreload"');
+  expect(out.html).toContain('data-startup-shell');
+  const styleTag = out.tags.find(
+    (tag) => tag.tag === 'style' && tag.injectTo === 'head'
+  );
+  expect(styleTag?.children).toContain('[data-fresh-landing-shell]~#root');
+
+  const headFonts = out.tags
+    .filter((tag) => tag.tag === 'link' && tag.injectTo === 'head')
+    .map((tag) => tag.attrs?.['href']);
+  expect(headFonts).toEqual([
+    '/assets/fredoka-latin-wght-normal-1.woff2',
+    '/assets/nunito-sans-latin-wght-normal-2.woff2',
+  ]);
+  const templateIds = out.tags
+    .filter((tag) => tag.tag === 'template')
+    .map((tag) => tag.attrs?.['id']);
+  expect(templateIds).toEqual(['fresh-landing-compact', 'fresh-landing-wide']);
+  expect(out.tags.some((tag) => tag.tag === 'script')).toBe(true);
+});
+
+test('rewriteSwapFontDisplay enforces font-display:optional so webfonts never shift painted text', () => {
+  expect(
+    rewriteSwapFontDisplay(
+      '@font-face{font-family:Nunito Sans Variable;font-display:swap;src:url(a.woff2)}'
+    )
+  ).toBe(
+    '@font-face{font-family:Nunito Sans Variable;font-display:optional;src:url(a.woff2)}'
+  );
+});
