@@ -8,11 +8,11 @@ import {
   quoridorRules,
 } from '@libs/quoridor-shared-ts/quoridor-rules';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { quoridorCompanion } from '../src/quoridor-companion';
 import {
   quoridorGameClient,
   quoridorHillGameClient,
 } from '../src/quoridor-game-client';
+import { quoridorCompanion } from '../src/quoridor-review';
 
 test('review identifies the missed defensive wall and credits the winning step', async () => {
   const guide = await quoridorGameClient.presentation.companion?.();

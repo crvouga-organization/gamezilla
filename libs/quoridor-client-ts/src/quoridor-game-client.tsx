@@ -11,7 +11,7 @@ import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { quoridorCompanion, quoridorCompanionTip } from './quoridor-companion';
+import { quoridorCompanionTip } from './quoridor-companion';
 import { quoridorFrame } from './quoridor-frame';
 import { quoridorLesson } from './quoridor-lesson';
 import { quoridorSettings } from './quoridor-preferences';
@@ -32,7 +32,8 @@ function presentation(hill: boolean): GameClientPresentation {
   return {
     canFlip: false,
     companionTip: quoridorCompanionTip,
-    companion: () => Promise.resolve(quoridorCompanion),
+    companion: async () =>
+      (await import('./quoridor-review')).quoridorCompanion,
     cues: quoridorCues,
     name: () => (hill ? t`Quoridor: King of the Hill` : t`Classic Quoridor`),
     ruleReminder: () =>

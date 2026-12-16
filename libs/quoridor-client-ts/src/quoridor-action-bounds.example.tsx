@@ -1,5 +1,5 @@
+import { ancestorsOf } from '@pkgs/a11y-shared-ts/dom-access';
 import { expect, within } from 'storybook/test';
-import { ancestorsOf } from './quoridor-ancestors';
 
 export async function expectQuoridorActionsFit(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
