@@ -106,8 +106,10 @@
   display: grid;
   gap: var(--ui-space-2);
 }
-.layout[data-layout="stacked"]:not([data-fill="true"])[data-task="puzzle"]
-  .tray:has(.rack:not(:empty)) {
+.layout[data-layout="stacked"]:not(
+    [data-fill="true"]
+  )[data-task="puzzle"][data-has-rack="true"]
+  .tray {
   min-height: calc(
     2lh +
     3rem +

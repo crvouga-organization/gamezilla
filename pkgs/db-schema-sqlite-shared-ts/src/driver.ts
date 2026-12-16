@@ -20,18 +20,6 @@ const EMPTY_CATALOG: IntrospectedCatalog = {
   allTableNames: new Set(),
 };
 
-function yieldBrowserTask(): Promise<void> {
-  const scheduler: unknown = Reflect.get(globalThis, 'scheduler');
-  if (typeof scheduler !== 'object' || scheduler === null) {
-    return Promise.resolve();
-  }
-  const yieldFn: unknown = Reflect.get(scheduler, 'yield');
-  if (typeof yieldFn !== 'function') return Promise.resolve();
-  return Promise.resolve(Reflect.apply(yieldFn, scheduler, [])).then(
-    () => undefined
-  );
-}
-
 function planSealedForEmpty(schema: Schema): SealedPlan {
   const plan = planClient(schema._declared, EMPTY_CATALOG);
   if (!plan.ok) {
@@ -95,7 +83,6 @@ export async function installEmptySqliteSchemas(
   const plans: SealedPlan[] = [];
   for (const schema of schemas) {
     plans.push(planSealedForEmpty(schema));
-    await yieldBrowserTask();
   }
   return client.transaction(async (tx) => {
     const catalog = await readSqliteCatalog(tx);

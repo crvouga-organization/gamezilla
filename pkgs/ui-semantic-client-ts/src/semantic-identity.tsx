@@ -1,8 +1,249 @@
-export { AccountMenuTrigger, Emblem } from './identity-menu';
-export { Identity, type IdentityPurpose } from './identity-name';
-export {
-  People,
-  Portrait,
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Badge } from '@pkgs/ui-root-client-ts/badge';
+import { H1, H2, H3 } from '@pkgs/ui-root-client-ts/heading';
+import { NameText } from '@pkgs/ui-root-client-ts/name-text';
+import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { P, Text, type TextProps } from '@pkgs/ui-root-client-ts/text';
+import type { JSX } from '@solidjs/web';
+import { createMemo, For, Match, Show, Switch } from 'solid-js';
+import {
+  type Audience,
+  headingPolicy,
   type PortraitPurpose,
-  portraitArtwork,
-} from './identity-portrait';
+  peoplePolicy,
+  portraitPolicy,
+} from './content-policy';
+
+const identities = {
+  mention: { variant: 'body' },
+  profile: {},
+  player: { variant: 'label' },
+  guest: { variant: 'caption' },
+  member: { variant: 'rowTitle', lines: 1 },
+  participant: { variant: 'body', lines: 3 },
+  account: { variant: 'body', lines: 1 },
+  author: { variant: 'caption', lines: 1 },
+  match: { variant: 'label', lines: 1 },
+} as const satisfies Record<string, Pick<TextProps, 'variant' | 'lines'>>;
+
+export type IdentityPurpose = keyof typeof identities;
+
+type IdentityProps = {
+  purpose?: IdentityPurpose | undefined;
+  name: string;
+  automationId?: string | undefined;
+  testId?: string | undefined;
+};
+
+const profileLevels = { 1: H1, 2: H2, 3: H3 };
+
+function ProfileIdentityHeading(props: {
+  readonly name: string;
+  readonly testId?: string | undefined;
+}): JSX.Element {
+  const plan = () => headingPolicy('identity', props.name.length);
+  return (
+    <Show when={profileLevels[plan().level]} keyed>
+      {(Host) => (
+        <Host
+          size={plan().size}
+          lines={plan().lines}
+          numeral={plan().numeral}
+          align={plan().align}
+          tone={plan().tone}
+          testId={props.testId}
+        >
+          <NameText name={props.name} />
+        </Host>
+      )}
+    </Show>
+  );
+}
+
+/** An account name, including its automation disclosure wherever the account appears. */
+export function Identity(props: IdentityProps): JSX.Element {
+  const plan = (): Pick<TextProps, 'variant' | 'lines'> =>
+    identities[props.purpose ?? 'mention'];
+  const automation = () => (
+    <Show when={props.automationId}>
+      {(id) => (
+        <Badge
+          label={<Trans>Bot</Trans>}
+          intent="neutral"
+          size="sm"
+          tone="subtle"
+          dataSet={{ testid: 'account-automation-' + id() }}
+        />
+      )}
+    </Show>
+  );
+  return (
+    <Switch
+      fallback={
+        <>
+          <Text variant={plan().variant} testId={props.testId}>
+            <NameText name={props.name} />
+          </Text>
+          {automation()}
+        </>
+      }
+    >
+      <Match when={props.purpose === 'profile'}>
+        <StackHorizontal wrap align="center" gap="xs">
+          <ProfileIdentityHeading name={props.name} testId={props.testId} />
+          {automation()}
+        </StackHorizontal>
+      </Match>
+      <Match when={plan().lines !== undefined}>
+        <StackHorizontal align="center" gap="xs">
+          <StackVertical shrink>
+            <P
+              variant={plan().variant}
+              lines={plan().lines}
+              testId={props.testId}
+            >
+              <NameText name={props.name} />
+            </P>
+          </StackVertical>
+          {automation()}
+        </StackHorizontal>
+      </Match>
+    </Switch>
+  );
+}
+
+import { Avatar, avatarInitials } from '@pkgs/ui-root-client-ts/avatar';
+import { AvatarGroup } from '@pkgs/ui-root-client-ts/avatar-group';
+import { ShuffleIcon } from '@pkgs/ui-root-client-ts/icons-opening';
+
+export type { PortraitPurpose };
+
+type PortraitProps = { purpose: PortraitPurpose } & (
+  | {
+      subject: 'person';
+      name?: string | null | undefined;
+      id?: string | undefined;
+    }
+  | { subject: 'artwork'; artwork: (resolution: number) => string | undefined }
+  | { subject: 'unassigned' | 'self' | 'guest' | 'bot' | 'vacancy' }
+  | { subject: 'random'; purpose: 'variantChoice' }
+);
+
+function portraitKind(subject: PortraitProps['subject']) {
+  switch (subject) {
+    case 'bot':
+      return 'bot';
+    case 'guest':
+      return 'guest';
+    case 'vacancy':
+      return 'emptySeat';
+    default:
+      return 'person';
+  }
+}
+
+function letters(props: PortraitProps) {
+  if (props.subject !== 'person') return undefined;
+  const value = avatarInitials(props.name ?? '');
+  return value.length > 0 ? value : undefined;
+}
+
+export function portraitArtwork(
+  purpose: PortraitPurpose,
+  draw: (resolution: number) => string | undefined
+) {
+  return draw(portraitPolicy(purpose) === 'xs' ? 48 : 96);
+}
+
+export function Portrait(props: PortraitProps): JSX.Element {
+  const artwork = createMemo(() =>
+    props.subject === 'artwork'
+      ? portraitArtwork(props.purpose, props.artwork)
+      : undefined
+  );
+  return (
+    <Avatar
+      kind={portraitKind(props.subject)}
+      size={portraitPolicy(props.purpose)}
+      you={props.subject === 'self'}
+      initials={letters(props)}
+      tintKey={props.subject === 'person' ? props.id : undefined}
+      background={props.subject === 'artwork' ? 'surface' : undefined}
+      ring={
+        props.subject === 'random' || props.subject === 'unassigned'
+          ? false
+          : undefined
+      }
+      icon={props.subject === 'random' ? ShuffleIcon : undefined}
+      svg={artwork()}
+    />
+  );
+}
+
+export function People<T>(props: {
+  audience: Audience;
+  people: readonly T[];
+  member: (
+    person: T,
+    purpose: PortraitPurpose,
+    index: () => number
+  ) => JSX.Element;
+}): JSX.Element {
+  const policy = () => peoplePolicy(props.audience);
+  const visible = createMemo(() => props.people.slice(0, policy().limit));
+  return (
+    <AvatarGroup
+      size={portraitPolicy(policy().purpose)}
+      maxVisible={policy().limit}
+      total={props.people.length}
+      ringColor="surface"
+    >
+      <For each={visible()}>
+        {(person, index) => props.member(person, policy().purpose, index)}
+      </For>
+    </AvatarGroup>
+  );
+}
+
+import { MonogramTile } from '@pkgs/ui-root-client-ts/monogram-tile';
+import { OverflowMenuTrigger } from '@pkgs/ui-root-client-ts/overflow-menu-trigger';
+
+export function AccountMenuTrigger(props: {
+  readonly label: string;
+  readonly testId?: string | undefined;
+  readonly onOpen: () => void;
+  readonly onPreload?: (() => void) | undefined;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <OverflowMenuTrigger
+      aria-label={props.label}
+      onClick={props.onOpen}
+      onPreload={props.onPreload}
+      dataSet={
+        props.testId === undefined ? undefined : { testid: props.testId }
+      }
+    >
+      {props.children}
+    </OverflowMenuTrigger>
+  );
+}
+
+export function Emblem(
+  props:
+    | {
+        subject: 'space';
+        spaceId: string;
+        title: string;
+        use?: 'presence' | 'directory';
+      }
+    | { subject: 'game'; gameId: string }
+): JSX.Element {
+  return (
+    <MonogramTile
+      seed={props.subject === 'space' ? props.spaceId : props.gameId}
+      name={props.subject === 'space' ? props.title : props.gameId}
+      size={props.subject === 'space' && props.use === 'presence' ? 'xs' : 'md'}
+    />
+  );
+}

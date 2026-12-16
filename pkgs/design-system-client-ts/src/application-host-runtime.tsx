@@ -28,12 +28,7 @@ import {
 } from '@pkgs/ui-root-client-ts/theme-context';
 import { InteractionHost } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createSignal,
-  onCleanup,
-  Show,
-} from 'solid-js';
+import { createEffect, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import {
   HapticsPreferenceProvider,
   useOptionalHapticsPreference,
@@ -98,11 +93,12 @@ type FeedbackEngineComponent =
   typeof import('./device-feedback-runtime').DeviceFeedbackEngine;
 
 function useInteractionOrOpeningDone(opening: () => boolean): () => boolean {
-  const [ready, setReady] = createSignal(!opening());
+  const initial = !untrack(opening);
+  const [ready, setReady] = createSignal(initial);
   createEffect(opening, (isOpening) => {
     if (!isOpening) setReady(true);
   });
-  if (!ready() && typeof window !== 'undefined') {
+  if (!initial && typeof window !== 'undefined') {
     const controller = new AbortController();
     const wake = (): void => {
       controller.abort();
@@ -128,17 +124,20 @@ function DeferredEngineMount(props: {
     null
   );
   let loading = false;
-  createEffect(props.active, (enabled) => {
-    if (!enabled || loading) return;
-    loading = true;
-    void import('./device-feedback-runtime')
-      .then((mod) => {
-        setEngine(() => mod.DeviceFeedbackEngine);
-      })
-      .catch(() => {
-        loading = false;
-      });
-  });
+  createEffect(
+    () => props.active(),
+    (enabled) => {
+      if (!enabled || loading) return;
+      loading = true;
+      void import('./device-feedback-runtime')
+        .then((mod) => {
+          setEngine(() => mod.DeviceFeedbackEngine);
+        })
+        .catch(() => {
+          loading = false;
+        });
+    }
+  );
   return (
     <Show when={Engine()} keyed>
       {(Component) => (
@@ -202,7 +201,7 @@ function FeedbackSurface(props: {
   const hapticsPref = useOptionalHapticsPreference();
   const audioAvailable = () =>
     props.audio !== undefined || inheritedAudio !== undefined;
-  const active = useInteractionOrOpeningDone(props.opening);
+  const active = useInteractionOrOpeningDone(() => props.opening());
   const proxy = createLazySoundEngineProxy();
   let currentCuePort: UiCuePort | undefined;
   const guardedHaptics = createGatedHaptics(

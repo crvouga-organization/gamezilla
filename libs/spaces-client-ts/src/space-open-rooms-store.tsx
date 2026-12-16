@@ -1,7 +1,9 @@
 import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { createSpaceOpenRoomsPending } from '@libs/spaces-shared-ts/space-open-rooms-pending';
+import {
+  createSpaceOpenRoomsPending,
+  SPACE_RECENT_ACTIONS_KEY,
+} from '@libs/spaces-shared-ts/space-open-rooms-pending';
 import { SpaceOpenSessionStore } from '@libs/spaces-shared-ts/space-open-session-store';
-import { SPACE_RECENT_ACTIONS_KEY } from '@libs/spaces-shared-ts/space-recent-actions-key';
 import { useKvOptional } from '@pkgs/kv-root-client-ts/solid';
 import type { RoomClient } from '@pkgs/room-root-client-ts/room-client';
 import type {

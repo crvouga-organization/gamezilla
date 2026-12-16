@@ -9,7 +9,7 @@ import {
   CONNECTION_SETTLE_MS,
   TaskContext,
 } from '@pkgs/ui-semantic-client-ts/testing';
-import { ConnectionHealth } from '@pkgs/ui-shell-client-ts/opening';
+import { ConnectionHealth } from '@pkgs/ui-shell-client-ts/tasks';
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';

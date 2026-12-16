@@ -20,7 +20,44 @@ const GRAPH: Readonly<Record<string, readonly string[]>> = {
 };
 const importsOf = (id: string) => GRAPH[id] ?? [];
 
-describe('openingChunkModules', () => {
+function matchBarrelReexport(
+  entry: ReturnType<typeof parsePureBarrelReexports> extends
+    | readonly (infer T)[]
+    | null
+    ? T
+    : never,
+  needed: ReadonlySet<string> | '*'
+): readonly [string, ReadonlySet<string>] | null {
+  const target = entry.spec === './prefs' ? '/src/prefs' : '/src/heavy';
+  if (needed === '*') return [target, new Set(entry.bindings.values())];
+  const matched = [...needed].flatMap((name) => {
+    const local = entry.bindings.get(name);
+    return local === undefined ? [] : [local];
+  });
+  return matched.length > 0 ? [target, new Set(matched)] : null;
+}
+
+function resolveMockBarrelImports(
+  code: Readonly<Record<string, string>>,
+  id: string,
+  needed: ReadonlySet<string> | '*'
+): ReadonlyMap<string, ReadonlySet<string> | '*'> {
+  const next = new Map<string, ReadonlySet<string> | '*'>();
+  const reexports = parsePureBarrelReexports(code[id] ?? '');
+  if (reexports !== null) {
+    for (const entry of reexports) {
+      const matched = matchBarrelReexport(entry, needed);
+      if (matched !== null) next.set(matched[0], matched[1]);
+    }
+    return next;
+  }
+  for (const [spec, demand] of parseModuleSpecDemands(code[id] ?? '')) {
+    if (spec === './barrel') next.set('/src/barrel', demand);
+  }
+  return next;
+}
+
+describe('openingChunkModules closures', () => {
   test('a closure follows static imports and survives cycles', () => {
     const cyclic = (id: string) => (id === 'a' ? ['b'] : ['a']);
     expect([...staticModuleClosure(['a'], cyclic)].sort()).toEqual(['a', 'b']);
@@ -40,6 +77,20 @@ describe('openingChunkModules', () => {
     expect([...groups.opening].sort()).toEqual(['/app.tsx', '/screen.tsx']);
   });
 
+  test('deferred modules stay out of both groups', () => {
+    const groups = openingChunkModules({
+      startup: '/src/root.ts',
+      opening: '/src/main.tsx',
+      importsOf,
+    });
+    for (const deferred of ['/space.tsx', '/board.tsx']) {
+      expect(groups.startup.has(deferred)).toBe(false);
+      expect(groups.opening.has(deferred)).toBe(false);
+    }
+  });
+});
+
+describe('openingChunkModules barrel and ui-sdk pruning', () => {
   test.each(['renderer', 'index'])(
     '%s re-exports leave deferred pickers outside startup',
     (entry) => {
@@ -57,18 +108,6 @@ describe('openingChunkModules', () => {
       expect([...opening].sort()).toEqual(['/button', renderer]);
     }
   );
-
-  test('deferred modules stay out of both groups', () => {
-    const groups = openingChunkModules({
-      startup: '/src/root.ts',
-      opening: '/src/main.tsx',
-      importsOf,
-    });
-    for (const deferred of ['/space.tsx', '/board.tsx']) {
-      expect(groups.startup.has(deferred)).toBe(false);
-      expect(groups.opening.has(deferred)).toBe(false);
-    }
-  });
 
   test('pure barrel re-export pruning keeps only demanded opening submodules', () => {
     const code: Record<string, string> = {
@@ -90,31 +129,7 @@ describe('openingChunkModules', () => {
       opening: '/src/main.tsx',
       importsOf: (id) => graph[id] ?? [],
       pureBarrels: new Set(['/src/barrel']),
-      usedImportsOf: (id, needed) => {
-        const reexports = parsePureBarrelReexports(code[id] ?? '');
-        if (reexports !== null) {
-          const next = new Map<string, ReadonlySet<string> | '*'>();
-          for (const entry of reexports) {
-            const target = entry.spec === './prefs' ? '/src/prefs' : '/src/heavy';
-            if (needed === '*') {
-              next.set(target, new Set(entry.bindings.values()));
-              continue;
-            }
-            const matched = [...needed].flatMap((name) => {
-              const local = entry.bindings.get(name);
-              return local === undefined ? [] : [local];
-            });
-            if (matched.length > 0) next.set(target, new Set(matched));
-          }
-          return next;
-        }
-        const parsed = parseModuleSpecDemands(code[id] ?? '');
-        const next = new Map<string, ReadonlySet<string> | '*'>();
-        for (const [spec, demand] of parsed) {
-          if (spec === './barrel') next.set('/src/barrel', demand);
-        }
-        return next;
-      },
+      usedImportsOf: (id, needed) => resolveMockBarrelImports(code, id, needed),
     });
     expect([...groups.opening].sort()).toEqual(['/src/prefs']);
     expect(groups.opening.has('/src/barrel')).toBe(false);

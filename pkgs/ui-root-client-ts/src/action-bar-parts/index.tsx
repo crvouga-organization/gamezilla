@@ -12,9 +12,8 @@ import type {
 } from '../action-bar-logic';
 import { actionBarGlyphSize, isActionBarAvatarItem } from '../action-bar-logic';
 import { Button } from '../button/index';
-import { iconPixels } from '../create-icon/index';
+import { EllipsisIcon, iconPixels } from '../create-icon/index';
 import { IconButton, iconButtonPixels } from '../icon-button/index';
-import { EllipsisIcon } from '../icons-opening';
 
 export type ActionBarOverflowTriggerSpec =
   | {

@@ -4,6 +4,7 @@ import styles from './stars.module.css';
 
 type Stars = 1 | 2 | 3;
 
+/** Render a row of earned and unearned stars up to three. */
 export function StarRow(props: { count: Stars }) {
   return (
     <span class={styles['row']} aria-hidden="true">
@@ -27,6 +28,7 @@ export function StarRow(props: { count: Stars }) {
   );
 }
 
+/** Accessible star rating summary badge for puzzle results. */
 export function PuzzleScore(props: { stars: Stars; compact?: boolean }) {
   const { t } = useLingui();
   return (

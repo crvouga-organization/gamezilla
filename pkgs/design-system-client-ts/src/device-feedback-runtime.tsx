@@ -60,13 +60,14 @@ function CueBinder(props: {
     () => engine?.(),
     (current) => props.onSoundEngine(current)
   );
-  props.onCuePort(port);
+  untrack(() => props.onCuePort)(port);
   onCleanup(() => {
     props.onSoundEngine(undefined);
   });
   return null;
 }
 
+/** Wire sound engine and haptic feedback ports for the device feedback runtime. */
 export function DeviceFeedbackEngine(props: {
   readonly audioAvailable: boolean;
   readonly haptics?: HapticsPort | undefined;

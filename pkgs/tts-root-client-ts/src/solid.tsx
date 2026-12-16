@@ -307,6 +307,26 @@ function wireTtsEffects(args: {
   });
 }
 
+function wireCompanionPreload(
+  controller: ReturnType<typeof createLazyTtsController>,
+  companionOption: TtsProviderProps['preloadCompanion'],
+  online: () => boolean,
+  origin: ReturnType<typeof useOptionalOriginAvailability>
+): void {
+  if (companionOption === true) {
+    const unsubscribe = setupCompanionPreload(controller, online, origin);
+    if (unsubscribe) onCleanup(unsubscribe);
+    return;
+  }
+  if (typeof companionOption !== 'function') return;
+  let started = false;
+  createEffect(companionOption, (enabled) => {
+    if (!enabled || started) return undefined;
+    started = true;
+    return setupCompanionPreload(controller, online, origin);
+  });
+}
+
 /**
  * Mounts the TTS context. Wrap once near the app root; children use
  * {@link useTts}. Voice and format are per-call so each component owns its
@@ -342,17 +362,7 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
   wireTtsEffects({ controller, speechVolume, snapshot, soundEngine });
   const origin = useOptionalOriginAvailability();
   const online = () => !origin || origin.getSnapshot().phase === 'available';
-  if (companionOption === true) {
-    const unsubscribe = setupCompanionPreload(controller, online, origin);
-    if (unsubscribe) onCleanup(unsubscribe);
-  } else if (typeof companionOption === 'function') {
-    let started = false;
-    createEffect(companionOption, (enabled) => {
-      if (!enabled || started) return undefined;
-      started = true;
-      return setupCompanionPreload(controller, online, origin);
-    });
-  }
+  wireCompanionPreload(controller, companionOption, online, origin);
   const current = createMemo<TtsCurrent | null>(() => {
     const url = snapshot().currentUrl;
     const text = currentText();

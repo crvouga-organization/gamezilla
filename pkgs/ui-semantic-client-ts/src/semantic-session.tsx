@@ -508,9 +508,3 @@ export function recentTasks(
   void recent.hydrate();
   return recent;
 }
-
-export {
-  type CompanionQuery,
-  CompanionVoiceProvider,
-  useCompanionBusy,
-} from '@pkgs/ui-root-client-ts/companion-voice';

@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import ts from 'typescript';
 import {
   componentModule,
   files,
@@ -33,10 +34,26 @@ const pathOfModule = new Map(
   })
 );
 
+function reexportModules(file: ts.SourceFile): string[] {
+  return file.statements.flatMap((node) =>
+    ts.isExportDeclaration(node) &&
+    !node.isTypeOnly &&
+    node.moduleSpecifier &&
+    ts.isStringLiteral(node.moduleSpecifier)
+      ? [node.moduleSpecifier.text]
+      : []
+  );
+}
+
 function importedPaths(path: string): readonly string[] {
   const file = sources.get(path);
   if (file === undefined) return [];
-  return imports(source(file)).flatMap(({ module }) => {
+  const ast = source(file);
+  const specifiers = [
+    ...imports(ast).map(({ module }) => module),
+    ...reexportModules(ast),
+  ];
+  return specifiers.flatMap((module) => {
     const example = module.endsWith('.example')
       ? path.replace(/[^/]+$/, `${module.split('/').at(-1) ?? ''}.tsx`)
       : undefined;

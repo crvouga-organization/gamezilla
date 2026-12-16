@@ -52,11 +52,15 @@ function findScriptClose(
   from: number
 ): { readonly closeStart: number; readonly closeEnd: number } | null {
   let cursor = from;
-  while (cursor < lower.length) {
+  for (let step = 0; step < lower.length; step += 1) {
+    if (cursor >= lower.length) return null;
     const closeStart = lower.indexOf('</script', cursor);
     if (closeStart === -1) return null;
     const afterName = lower[closeStart + 8];
-    if (afterName === '>' || (afterName !== undefined && /\s/.test(afterName))) {
+    if (
+      afterName === '>' ||
+      (afterName !== undefined && /\s/.test(afterName))
+    ) {
       const closeEnd = lower.indexOf('>', closeStart + 8);
       return closeEnd === -1 ? null : { closeStart, closeEnd };
     }
@@ -75,7 +79,8 @@ function nextScriptBlock(
   readonly nextIndex: number;
 } | null {
   let cursor = from;
-  while (cursor < lower.length) {
+  for (let step = 0; step < lower.length; step += 1) {
+    if (cursor >= lower.length) return null;
     const start = lower.indexOf('<script', cursor);
     if (start === -1) return null;
     if (!isTagBoundary(lower[start + 7])) {
@@ -99,7 +104,7 @@ export function inlineScriptHashes(html: string): readonly string[] {
   const seen = new Set<string>();
   const lower = html.toLowerCase();
   let cursor = 0;
-  for (;;) {
+  for (let step = 0; step < html.length; step += 1) {
     const block = nextScriptBlock(html, lower, cursor);
     if (block === null) break;
     cursor = block.nextIndex;

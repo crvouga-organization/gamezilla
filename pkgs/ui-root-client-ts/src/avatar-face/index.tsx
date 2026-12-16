@@ -5,7 +5,7 @@ import { dynamicComponent, Match, Show, Switch } from 'solid-js';
 import styles from '../avatar/avatar.module.css';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
-import { AutomationArt } from '../illustration/nav';
+import { AutomationArt } from '../illustration/index';
 
 export type AvatarFaceProps = {
   /** Draw the bot glyph whatever the other sources are. */

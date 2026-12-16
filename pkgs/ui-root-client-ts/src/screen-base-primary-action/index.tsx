@@ -1,10 +1,8 @@
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createSignal, dynamicComponent, Show } from 'solid-js';
+import { type Accessor, dynamicComponent, Show } from 'solid-js';
 import { Button } from '../button/index';
-import type { IconComponent } from '../create-icon/index';
-import { iconPixels } from '../create-icon/index';
-import type { FloatingActionButton as FloatingActionButtonType } from '../floating-action-button/index';
-import { PlusIcon } from '../icons-opening';
+import { type IconComponent, iconPixels, PlusIcon } from '../create-icon/index';
+import { FloatingActionButton } from '../floating-action-button/index';
 import type { ScreenBasePrimaryAction } from '../screen-base-types';
 import type {
   MutationButtonProps,
@@ -77,22 +75,11 @@ export function primaryActionVisible(
   return render !== undefined && render.buttonProps.disabled !== true;
 }
 
-function EmptyPrimaryFab(): JSX.Element {
-  return null;
-}
-
 export function ScreenBasePrimaryFab(props: {
   render: ScreenBasePrimaryActionRender;
 }): JSX.Element {
-  const [loaded, setLoaded] = createSignal<{
-    readonly component: typeof FloatingActionButtonType;
-  } | null>(null);
-  void import('../floating-action-button/index').then((mod) => {
-    setLoaded({ component: mod.FloatingActionButton });
-  });
-  const Fab = dynamicComponent(() => loaded()?.component ?? EmptyPrimaryFab);
   return (
-    <Fab
+    <FloatingActionButton
       {...props.render.fabProps}
       icon={props.render.icon() ?? PlusIcon}
       dataSet={{

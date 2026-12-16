@@ -292,7 +292,7 @@ describe('DesignSystemProvider controls', () => {
     assertMusicSwitchFollowsMute();
   });
 
-  test('Volume value uses a fixed-width tabular wrapper and swaps text nodes on change', () => {
+  test('Volume value uses a fixed-width tabular reserve grid and swaps text nodes on change', () => {
     function VolumeControls(): JSX.Element {
       return (
         <MenuSection title="Preferences" description="On this device">
@@ -302,17 +302,21 @@ describe('DesignSystemProvider controls', () => {
     }
     mountDesignSystem(VolumeControls);
     const initialText = screen.getByText('100%');
-    const wrapper = initialText.parentElement;
-    expect(wrapper?.classList.contains('min-w-12')).toBe(true);
-    expect(wrapper?.classList.contains('text-right')).toBe(true);
-    expect(wrapper?.classList.contains('tabular-nums')).toBe(true);
+    const slot = initialText.parentElement;
+    const grid = slot?.parentElement;
+    expect(grid?.classList.contains('inline-grid')).toBe(true);
+    expect(grid?.classList.contains('text-right')).toBe(true);
+    expect(grid?.classList.contains('tabular-nums')).toBe(true);
+    expect(
+      grid?.querySelector('.controlReserve')?.getAttribute('data-reserve')
+    ).toBe('100%');
 
     const slider = screen.getByRole('slider', { name: 'Volume' });
     fireEvent.input(slider, { target: { value: '70' } });
     flush();
 
     const updatedText = screen.getByText('70%');
-    expect(updatedText.parentElement).toBe(wrapper);
+    expect(updatedText.parentElement).toBe(slot);
     expect(updatedText).not.toBe(initialText);
   });
 });

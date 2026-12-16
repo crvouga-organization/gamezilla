@@ -4,7 +4,7 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, For, Show } from 'solid-js';
-import { ChevronRightIcon } from '../icons-opening';
+import { ChevronRightIcon } from '../create-icon/index';
 import { splitBreadcrumbTrail } from '../screen-base-logic';
 import type { ScreenBaseBreadcrumb } from '../screen-base-types';
 import { useUiCue } from '../theme-context/index';

@@ -37,7 +37,7 @@ export const GamesRoomAttr = {
   screen: gamesRoomNs.text('screen', readGameScreen),
 } as const;
 
-import { SPACE_RECENT_ACTIONS_KEY } from './space-recent-actions-key';
+import { SPACE_RECENT_ACTIONS_KEY } from './space-open-rooms-pending';
 
 export { SPACE_RECENT_ACTIONS_KEY };
 

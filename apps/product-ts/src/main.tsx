@@ -7,17 +7,10 @@ import {
   deferredModule,
 } from '@libs/app-root-client-ts/cold-spaces-shell';
 import { hasAnyPriorLocalDatabase } from '@libs/app-root-client-ts/local-db-boot-marker';
-import { SpacesScreenView } from '@libs/spaces-client-ts/spaces-screen-view';
-import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transport';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { renderApplication } from '@pkgs/ui-shell-client-ts/browser-entry';
-import {
-  AfterReveal,
-  BrowserOpening,
-  OpeningContent,
-  OpeningStep,
-} from '@pkgs/ui-shell-client-ts/opening';
+import { AfterReveal, BrowserOpening } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
 import { type Component, createSignal, onCleanup, Show } from 'solid-js';
 import type {
@@ -35,7 +28,6 @@ const http: BrowserHttpTransport = {
   fetch: (input: RequestInfo | URL, init?: RequestInit) =>
     globalThis.fetch(input, init),
 };
-const createRoom = () => wallSpaceRoomTransport(http.fetch);
 
 const fullRuntime = deferredModule(() => import('./full-browser-runtime'));
 
@@ -131,6 +123,10 @@ function applyPendingColdIntent(
     replayColdAction('[data-testid="space-start"]');
   } else if (intent?.kind === 'account-menu') {
     replayColdAction('[data-testid="status-current-user"]');
+  } else if (intent?.kind === 'discover') {
+    replayColdAction(
+      '[data-testid="spaces-list-ready"] [role="tab"]:nth-of-type(2)'
+    );
   }
 }
 
@@ -183,26 +179,6 @@ function createColdRuntimeBridge(args: {
   };
 }
 
-function renderColdSpacesScreen(
-  onStartSpace: () => Promise<never>
-): JSX.Element {
-  return (
-    <SpacesScreenView
-      status="ready"
-      hostedCount={0}
-      spaces={[]}
-      showDiscover
-      onStartSpace={onStartSpace}
-      onOpenSpace={() => undefined}
-      wrapLobby={(renderLobby) => (
-        <OpeningStep>
-          <OpeningContent>{renderLobby()}</OpeningContent>
-        </OpeningStep>
-      )}
-    />
-  );
-}
-
 function AppBoot(props: {
   readonly onDisposeAgent: () => void;
   readonly frame: ColdSpacesShellProps['frame'];
@@ -240,7 +216,6 @@ function AppBoot(props: {
               clock={wallClock}
               timers={wallTimers}
               frame={props.frame}
-              renderSpaces={renderColdSpacesScreen}
               onUsable={handleColdUsable}
               onIntent={bridge.setIntent}
             />
@@ -248,11 +223,7 @@ function AppBoot(props: {
         }
       >
         {(loaded) => (
-          <loaded.component
-            http={http}
-            createRoom={createRoom}
-            onDisposeAgent={props.onDisposeAgent}
-          />
+          <loaded.component http={http} onDisposeAgent={props.onDisposeAgent} />
         )}
       </Show>
     </>

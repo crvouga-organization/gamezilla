@@ -245,31 +245,39 @@ function hasRefusedMove(element: HTMLElement): boolean {
   return false;
 }
 
-function useRefusedFeedback() {
+function useRefusedFeedback(feedback: () => unknown) {
   const [feedbackEl, setFeedbackEl] = createSignal<HTMLDivElement>();
   const [refused, setRefused] = createSignal(false);
-  createEffect(feedbackEl, (element) => {
-    if (!element) {
-      setRefused(false);
-      return;
+  createEffect(
+    () => (feedback() ? feedbackEl() : undefined),
+    (element) => {
+      if (!element) {
+        setRefused(false);
+        return;
+      }
+      const sync = () => setRefused(hasRefusedMove(element));
+      sync();
+      if (typeof MutationObserver !== 'function') return;
+      const observer = new MutationObserver(sync);
+      observer.observe(element, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['data-refused-move'],
+      });
+      onCleanup(() => observer.disconnect());
     }
-    const sync = () => setRefused(hasRefusedMove(element));
-    sync();
-    if (typeof MutationObserver !== 'function') return;
-    const observer = new MutationObserver(sync);
-    observer.observe(element, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['data-refused-move'],
-    });
-    onCleanup(() => observer.disconnect());
+  );
+  return { refused, feedbackRef: setFeedbackEl };
+}
+
+function useFocusBoardOnEntry(
+  board: () => HTMLDivElement | undefined,
+  shouldFocus: () => boolean | undefined
+): void {
+  createEffect(board, (element) => {
+    if (shouldFocus()) element?.focus({ preventScroll: true });
   });
-  const feedbackRef = (element: HTMLDivElement) => {
-    setFeedbackEl(element);
-    onCleanup(() => setFeedbackEl(undefined));
-  };
-  return { refused, feedbackRef };
 }
 
 /**
@@ -283,12 +291,9 @@ export function TileBoard(props: TileBoardProps): JSX.Element {
   const input = createTileBoardInput(props);
   const actions = useTileBoardActions(props);
   const [board, setBoard] = createSignal<HTMLDivElement>();
-  const { refused, feedbackRef } = useRefusedFeedback();
+  const { refused, feedbackRef } = useRefusedFeedback(() => props.feedback);
   const focusProps = createTabFocus();
-  createEffect(board, (element) => {
-    if (props.focusOnEntry && input.interactive())
-      element?.focus({ preventScroll: true });
-  });
+  useFocusBoardOnEntry(board, () => props.focusOnEntry && input.interactive());
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div

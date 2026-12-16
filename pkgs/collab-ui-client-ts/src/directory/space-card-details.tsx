@@ -48,6 +48,7 @@ function SpaceStartedFact(props: {
   );
 }
 
+/** Render a space card's deferred game title and start timestamp facts. */
 export function DeferredSpaceCardFacts(props: {
   readonly space: SpaceCardDetailsData;
 }): JSX.Element {

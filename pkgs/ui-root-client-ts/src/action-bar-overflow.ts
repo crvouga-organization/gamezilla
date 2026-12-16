@@ -1,10 +1,11 @@
 import type {
   ActionBarItem,
   ActionBarOverflowMode,
+  ActionBarPartition,
   ActionBarTextAction,
 } from './action-bar-logic';
 import { isActionBarAvatarItem } from './action-bar-logic';
-import { EllipsisIcon } from './icons-opening';
+import { EllipsisIcon } from './create-icon/index';
 import type { OverflowMenuAction } from './overflow-menu-button/index';
 
 export function actionBarItemToOverflowAction(
@@ -67,4 +68,44 @@ export function collectOverflowActions(args: {
     ),
     ...textActionsToOverflow(args.overflowTextActions, args.onClose),
   ];
+}
+
+export type TextActionPartition = {
+  inline: ActionBarTextAction[];
+  overflow: ActionBarTextAction[];
+};
+
+export function partitionTextActions(
+  actions: readonly ActionBarTextAction[],
+  overflowMode: ActionBarOverflowMode
+): TextActionPartition {
+  if (overflowMode === 'never') return { inline: [...actions], overflow: [] };
+  const inline: ActionBarTextAction[] = [];
+  const overflow: ActionBarTextAction[] = [];
+  for (const action of actions) {
+    if (action.overflow === 'always') overflow.push(action);
+    else inline.push(action);
+  }
+  return { inline, overflow };
+}
+
+export type CombinedOverflow = {
+  partition: ActionBarPartition;
+  inlineText: ActionBarTextAction[];
+  overflowText: ActionBarTextAction[];
+};
+
+export function resolveCombinedOverflow(
+  iconPartition: ActionBarPartition,
+  text: TextActionPartition
+): CombinedOverflow {
+  const lonelyText =
+    iconPartition.overflow.length === 0 && text.overflow.length === 1;
+  return {
+    partition: iconPartition,
+    inlineText: lonelyText
+      ? [...text.inline, ...text.overflow]
+      : [...text.inline],
+    overflowText: lonelyText ? [] : [...text.overflow],
+  };
 }

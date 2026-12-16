@@ -1,14 +1,52 @@
 import { ariaBoolean } from '@pkgs/ui-root-shared-ts/aria-boolean';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import {
+  type ComponentDataSet,
+  dataAttrs,
+} from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { dynamicComponent } from 'solid-js';
-import type {
-  BottomActionBarActionItem,
-  BottomActionBarButtonItem,
-} from '../bottom-action-bar-types';
 import { Button } from '../button/index';
+import type { ButtonIntent, ButtonVariant } from '../button-face';
+import type { IconComponent } from '../create-icon/index';
 import { useUiCue } from '../theme-context/index';
+
+export type BottomActionBarActionItem = {
+  type: 'action';
+  id: string;
+  label: JSX.Element;
+  icon: IconComponent;
+  onClick: () => void;
+  disabled?: boolean | undefined;
+  selected?: boolean | undefined;
+  'aria-label'?: string | undefined;
+  dataSet?: ComponentDataSet | undefined;
+};
+
+export type BottomActionBarButtonItem = {
+  type: 'button';
+  id: string;
+  title: JSX.Element;
+  onClick: () => void;
+  intent?: ButtonIntent | undefined;
+  variant?: ButtonVariant | undefined;
+  disabled?: boolean | undefined;
+  loading?: boolean | undefined;
+  startIcon?: JSX.Element | undefined;
+  endIcon?: JSX.Element | undefined;
+  flex?: number | undefined;
+  dataSet?: ComponentDataSet | undefined;
+};
+
+export type BottomActionBarItem =
+  | BottomActionBarActionItem
+  | BottomActionBarButtonItem;
+
+export type BottomActionBarProps = {
+  items: readonly BottomActionBarItem[];
+  /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
+  dataSet?: ComponentDataSet | undefined;
+};
 
 const ICON_SIZE = 'lg';
 const ICON_STROKE_WIDTH = 2.75;

@@ -53,21 +53,16 @@ export function staticModuleClosure(
     return closure;
   }
   const seen = new Map<string, Set<string> | '*'>();
-  const stack: DemandFrame[] = [...roots]
-    .reverse()
-    .map((id) => ({ id, demand: '*' }));
-  for (
-    let frame = stack.pop();
-    frame !== undefined;
-    frame = stack.pop()
-  ) {
-    const fresh = unvisitedDemand(seen, frame);
-    if (fresh === null) continue;
-    const deps = [...usedImportsOf(frame.id, fresh).entries()].reverse();
-    for (const [depId, depDemand] of deps) {
-      stack.push({ id: depId, demand: depDemand });
+  walkDepthFirst<DemandFrame>(
+    roots.map((id) => ({ id, demand: '*' })),
+    (frame) => {
+      const fresh = unvisitedDemand(seen, frame);
+      if (fresh === null) return [];
+      return [...usedImportsOf(frame.id, fresh).entries()].map(
+        ([id, demand]) => ({ id, demand })
+      );
     }
-  }
+  );
   return new Set(seen.keys());
 }
 
@@ -83,8 +78,7 @@ export function openingChunkModules(args: {
     id.endsWith('/@ui-sdk/core/dist/index.js');
   const resolveUsed = args.usedImportsOf;
   const filteredUsed: UsedImportsOf | undefined = resolveUsed
-    ? (id, needed) =>
-        isUiSdkEntry(id) ? new Map() : resolveUsed(id, needed)
+    ? (id, needed) => (isUiSdkEntry(id) ? new Map() : resolveUsed(id, needed))
     : undefined;
   const startup = staticModuleClosure(
     [args.startup],
@@ -231,7 +225,10 @@ async function analyzeOneModule(args: {
   readonly id: string;
   readonly code: string | null;
   readonly importedIds: readonly string[];
-  readonly lookupSpec: (spec: string, importer: string) => Promise<string | null>;
+  readonly lookupSpec: (
+    spec: string,
+    importer: string
+  ) => Promise<string | null>;
 }): Promise<ModuleDemandEntry> {
   const { id, code, importedIds, lookupSpec } = args;
   if (code === null || importedIds.length === 0) {
@@ -242,7 +239,11 @@ async function analyzeOneModule(args: {
   if (rawBarrel !== null) {
     const specs = rawBarrel.map((entry) => entry.spec);
     const specToId = await mapSpecifiers(specs, id, lookupSpec);
-    const mapped = resolveSpecs(importedIds, specs, (s) => specToId.get(s) ?? null);
+    const mapped = resolveSpecs(
+      importedIds,
+      specs,
+      (s) => specToId.get(s) ?? null
+    );
     if (mapped !== null) {
       const barrel = rawBarrel.flatMap((entry) => {
         const targetId = mapped.get(entry.spec);
@@ -308,6 +309,28 @@ async function analyzeModuleDemands(args: {
   };
 }
 
+function entryGroupName(entry: string): string {
+  return entry.slice(entry.lastIndexOf('/') + 1).replace(/\.tsx?$/, '');
+}
+
+function buildEntryCodeSplittingGroups(args: {
+  readonly bootEntries?: readonly string[];
+  readonly deferredEntries?: readonly string[];
+}) {
+  const bootGroups = (args.bootEntries ?? []).map((entry) => ({
+    name: entryGroupName(entry),
+    test: (id: string) => id.endsWith(entry),
+    priority: 0,
+    includeDependenciesRecursively: true,
+  }));
+  const deferredGroups = (args.deferredEntries ?? []).map((entry) => ({
+    name: entryGroupName(entry),
+    test: (id: string) => id.endsWith(entry),
+    priority: 0,
+  }));
+  return [...bootGroups, ...deferredGroups];
+}
+
 export function openingChunks(args: {
   readonly startup: string;
   readonly opening: string;
@@ -320,19 +343,7 @@ export function openingChunks(args: {
     opening: new Set(),
   };
   const subgroups = args.openingGroups ?? [];
-  const entryName = (entry: string): string =>
-    entry.slice(entry.lastIndexOf('/') + 1).replace(/\.tsx?$/, '');
-  const bootGroups = (args.bootEntries ?? []).map((entry) => ({
-    name: entryName(entry),
-    test: (id: string) => id.endsWith(entry),
-    priority: 0,
-    includeDependenciesRecursively: true,
-  }));
-  const deferredGroups = (args.deferredEntries ?? []).map((entry) => ({
-    name: entryName(entry),
-    test: (id: string) => id.endsWith(entry),
-    priority: 0,
-  }));
+  const entryGroups = buildEntryCodeSplittingGroups(args);
   return {
     name: 'opening-chunks',
     apply: 'build',
@@ -343,8 +354,7 @@ export function openingChunks(args: {
             codeSplitting: {
               groups: [
                 ...openingCodeSplittingGroups(() => groups, subgroups),
-                ...bootGroups,
-                ...deferredGroups,
+                ...entryGroups,
               ],
             },
           },

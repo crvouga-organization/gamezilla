@@ -1,33 +1,28 @@
 import { i18n } from '@libs/app-root-shared-ts/i18n-boot';
+import { isAppTabActive } from '@libs/app-root-shared-ts/is-app-tab-active';
+import { brandMarkSource } from '@libs/product-brand-shared-ts/brand-mark';
+import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-handles';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
 import { createMotionPreference } from '@pkgs/device-shared-ts/motion-preference';
 import { KvImplWeb } from '@pkgs/kv-web-client-ts/impl-kv-web';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
 import {
   AccountMenuTrigger,
   Portrait,
 } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import {
-  Application,
-  InteractionHost,
-  Journey,
-} from '@pkgs/ui-semantic-client-ts/semantic-page';
-import {
-  Destinations,
-  PrimaryJourney,
-  Section,
-  useDestinations,
-} from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { OpeningStep, useOpening } from '@pkgs/ui-shell-client-ts/opening';
-import { createRouter } from '@solidjs/router';
+  OpeningContent,
+  OpeningStep,
+  type OpeningTopic,
+  OpeningWorkspace,
+  useOpening,
+} from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
-import { createMemo, onSettled } from 'solid-js';
-import { AppTabBarView } from './app-tab-bar-view';
+import { createMemo, createSignal, onSettled } from 'solid-js';
 import type { AppTabSpec } from './app-tabs';
 
 export { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
@@ -35,14 +30,14 @@ export { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 export type ColdSpacesIntent =
   | { readonly kind: 'start-space' }
   | { readonly kind: 'account-menu' }
-  | { readonly kind: 'tab'; readonly href: string };
+  | { readonly kind: 'tab'; readonly href: string }
+  | { readonly kind: 'discover' };
 
 export type ColdSpacesShellProps = {
   readonly clock: Clock;
   readonly timers: Timers;
   readonly frame: FramePort;
   readonly reducedMotion?: boolean | undefined;
-  readonly renderSpaces: (onStartSpace: () => Promise<never>) => JSX.Element;
   readonly onUsable: () => void;
   readonly onIntent: (intent: ColdSpacesIntent) => void;
 };
@@ -105,96 +100,65 @@ function ColdAccountButton(props: {
   );
 }
 
-function ColdSpacesWorkspace(props: {
-  readonly tabs: readonly ColdTab[];
-  readonly renderSpaces: (onStartSpace: () => Promise<never>) => JSX.Element;
-  readonly onIntent: (intent: ColdSpacesIntent) => void;
-}): JSX.Element {
-  const routes = useDestinations(props.tabs, () => false);
-  const startSpace = (): Promise<never> => {
-    props.onIntent({ kind: 'start-space' });
-    return new Promise<never>(() => undefined);
-  };
-  return (
-    <PrimaryJourney
-      destinations={props.tabs}
-      retained={['/more']}
-      primary={
-        <Destinations
-          routes={routes}
-          open={() => (
-            <OpeningStep>{props.renderSpaces(startSpace)}</OpeningStep>
-          )}
-          navigation={
-            <OpeningStep>
-              <AppTabBarView
-                tabs={props.tabs}
-                pathname="/"
-                onSelect={(tab) =>
-                  props.onIntent({ kind: 'tab', href: tab.href })
-                }
-              />
-            </OpeningStep>
-          }
-        />
-      }
-    >
-      {null}
-    </PrimaryJourney>
-  );
-}
-
-const DeferredAppBarView = /* @__PURE__ */ deferredComponent(
-  () => import('./app-bar-view'),
-  'AppBarView',
-  { fallback: () => null }
-);
-
 function ColdSpacesBody(props: {
-  readonly renderSpaces: (onStartSpace: () => Promise<never>) => JSX.Element;
   readonly onUsable: () => void;
   readonly onIntent: (intent: ColdSpacesIntent) => void;
 }): JSX.Element {
+  const { t } = useLingui();
   const opening = useOpening();
   const tabs = useColdTabs();
+  const [topic, setTopic] = createSignal<'active' | 'discover'>('active');
+  const topics = createMemo((): readonly OpeningTopic[] => [
+    { value: 'active', label: t`Active`, badge: 0 },
+    { value: 'discover', label: t`Discover` },
+  ]);
   onSettled(() => {
     opening.afterReveal(() => props.onUsable());
   });
   return (
-    <Application
-      status={<Section purpose="heading">{null}</Section>}
+    <OpeningWorkspace
+      product={PRODUCT_NAME}
+      mark={brandMarkSource()}
+      navLabel={t`Navigation`}
+      breadcrumbLabel={t`Breadcrumb`}
+      title={<Trans>Spaces</Trans>}
+      actionLabel={t`New space`}
+      actionTestId={Handles.spaceStart}
+      onAction={() => props.onIntent({ kind: 'start-space' })}
+      topicsLabel={t`Spaces filter`}
+      topics={topics()}
+      currentTopic={topic()}
+      onSelectTopic={(next) => {
+        if (next === 'active' || next === 'discover') setTopic(next);
+        if (next === 'discover') props.onIntent({ kind: 'discover' });
+      }}
+      emptyTitle={<Trans>No spaces yet</Trans>}
+      emptyBody={
+        <Trans>Start a space for puzzles, bots or a game with friends.</Trans>
+      }
+      listReadyTestId={Handles.spacesListReady}
+      routes={tabs()}
+      currentRoute={(tab) => isAppTabActive(tab.href, '/', tab.alsoActiveUnder)}
+      onSelectRoute={(tab) => props.onIntent({ kind: 'tab', href: tab.href })}
       account={
         <ColdAccountButton
           onOpen={() => props.onIntent({ kind: 'account-menu' })}
         />
       }
-      notifications={null}
-      navigation={
-        <DeferredAppBarView
-          tabs={tabs()}
-          pathname="/"
-          onSelect={(tab) => props.onIntent({ kind: 'tab', href: tab.href })}
-        />
-      }
-    >
-      <OpeningStep>
-        <ColdSpacesWorkspace
-          tabs={tabs()}
-          renderSpaces={props.renderSpaces}
-          onIntent={props.onIntent}
-        />
-      </OpeningStep>
-    </Application>
+      wrapBody={(renderBody) => (
+        <OpeningStep>
+          <OpeningContent>{renderBody()}</OpeningContent>
+        </OpeningStep>
+      )}
+      wrapNavigation={(renderNav) => <OpeningStep>{renderNav()}</OpeningStep>}
+    />
   );
 }
 
+/** Cold-start application shell shown on `/` before the full client runtime finishes loading. */
 export function ColdSpacesShell(props: ColdSpacesShellProps): JSX.Element {
   const kv = new KvImplWeb();
   const motion = createMotionPreference(props.reducedMotion === true);
-  const Router = createRouter({
-    routes: [{ path: '/*', component: () => null }],
-    scrollRestoration: false,
-  });
   return (
     <ClockProvider
       clock={props.clock}
@@ -203,21 +167,12 @@ export function ColdSpacesShell(props: ColdSpacesShellProps): JSX.Element {
     >
       <AppPreferences kv={kv} motion={motion} location="application">
         <I18nProvider i18n={i18n}>
-          <Router>
-            {() => (
-              <Journey history="document">
-                <InteractionHost scope="application">
-                  <OpeningStep>
-                    <ColdSpacesBody
-                      renderSpaces={props.renderSpaces}
-                      onUsable={props.onUsable}
-                      onIntent={props.onIntent}
-                    />
-                  </OpeningStep>
-                </InteractionHost>
-              </Journey>
-            )}
-          </Router>
+          <OpeningStep>
+            <ColdSpacesBody
+              onUsable={props.onUsable}
+              onIntent={props.onIntent}
+            />
+          </OpeningStep>
         </I18nProvider>
       </AppPreferences>
     </ClockProvider>

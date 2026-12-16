@@ -14,6 +14,7 @@ import {
   onAppGamePluginsLoaded,
   preloadNavigation,
 } from '@libs/runtime-client-ts/app-sub-clients';
+import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transport';
 import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import {
   AfterReveal,
@@ -33,9 +34,6 @@ export type BrowserHttpTransport = {
 
 export type FullBrowserAppProps = {
   readonly http: BrowserHttpTransport;
-  readonly createRoom: () => ReturnType<
-    typeof import('@libs/spaces-client-ts/wall-room-transport').wallSpaceRoomTransport
-  >;
   readonly onDisposeAgent: () => void;
 };
 
@@ -57,15 +55,12 @@ type RuntimeInstance = {
 
 const runtimeHolder: { current?: RuntimeInstance } = {};
 
-function getOrCreateRuntime(
-  http: BrowserHttpTransport,
-  createRoom: FullBrowserAppProps['createRoom']
-): RuntimeInstance {
+function getOrCreateRuntime(http: BrowserHttpTransport): RuntimeInstance {
   if (runtimeHolder.current !== undefined) return runtimeHolder.current;
   const offline = wallOfflineNetworkController();
   const env = wallClientEnv({
     http,
-    room: createRoom(),
+    room: wallSpaceRoomTransport(http.fetch),
     offline,
   });
   const client = createClient(env, {
@@ -80,7 +75,7 @@ function getOrCreateRuntime(
 }
 
 export function FullBrowserApp(props: FullBrowserAppProps): JSX.Element {
-  const { env, client } = getOrCreateRuntime(props.http, props.createRoom);
+  const { env, client } = getOrCreateRuntime(props.http);
   const opening = useBrowserOpening();
   const offline = wallOfflineNetworkController();
   const [obsTrigger, setObsTrigger] = createSignal<{

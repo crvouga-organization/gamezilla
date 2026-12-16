@@ -12,17 +12,12 @@ import { DeferredFriendsCount } from './deferred-friends-count';
 import { FriendRequestDecisionProvider } from './friend-request-decision-state';
 import { createFriendsNotificationProvider } from './friends-notification-provider';
 import { FriendsProfileRoute } from './friends-profile-routes';
+import { NoFriendRequests } from './no-friend-requests';
 import type { ProfileFriendsActions as ProfileFriendsActionsType } from './profile-friends-actions-view';
 import type { RecommendedFriendsSection as RecommendedFriendsSectionType } from './recommended-friends-section';
 import { useFriendsProfileNavigation } from './use-friends-profile-chrome';
 
 const SILENT_FALLBACK = { fallback: () => null };
-
-const NoFriendRequests = deferredComponent(
-  () => import('./no-friend-requests'),
-  'NoFriendRequests',
-  SILENT_FALLBACK
-);
 
 const FriendRequestsAside = deferredComponent(
   () => import('./friend-requests-aside'),

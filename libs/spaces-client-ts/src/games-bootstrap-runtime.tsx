@@ -7,7 +7,7 @@ import { GameFeedback } from '@pkgs/game-sensory-client-ts/feedback';
 import {
   type GameCuePort,
   useGameCuePort,
-} from '@pkgs/turn-game-client-ts/game-cue-port-context';
+} from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
 import {
   createTurnGames,

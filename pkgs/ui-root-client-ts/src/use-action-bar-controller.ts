@@ -12,10 +12,12 @@ import {
   actionBarMinWidth,
   actionBarRowWidth,
   partitionActionBarItems,
+} from './action-bar-logic';
+import {
+  collectOverflowActions,
   partitionTextActions,
   resolveCombinedOverflow,
-} from './action-bar-logic';
-import { collectOverflowActions } from './action-bar-overflow';
+} from './action-bar-overflow';
 import {
   createElementWidth,
   createKeyedWidths,

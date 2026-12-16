@@ -5,14 +5,12 @@ import {
 } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
+import { createMemo, dynamicComponent, For, Show, untrack } from 'solid-js';
 import {
-  createMemo,
-  dynamicComponent,
-  For,
-  Show,
-  untrack,
-} from 'solid-js';
-import {
+  ApplicationNavigation,
+  Bar,
+  type BarProps,
+  useActivityLocation,
   useAppFrameBreadcrumbs,
   useAppFrameGlobalTrailing,
   useAppFrameLiveSpace,
@@ -26,12 +24,10 @@ import { iconPixels } from '../create-icon/index';
 import { Maximize2Icon } from '../icons';
 import type { ScreenBaseBreadcrumb } from '../screen-base-types';
 import { BreadcrumbPills } from '../screen-breadcrumb-trail/pills';
-import { useActivityLocation } from '../activity-location';
 import { useUiCue } from '../theme-context/index';
-import { Bar, type BarProps } from './bar';
 import styles from './bar-surface.module.css';
 
-export { Bar, type BarProps };
+export { ApplicationNavigation, Bar, type BarProps, useActivityLocation };
 
 export type AppNavItem = {
   readonly id: string;
@@ -263,11 +259,6 @@ function LiveSpacePillButton(props: LiveSpacePillProps): JSX.Element {
     </button>
   );
 }
-
-export {
-  ApplicationNavigation,
-  useActivityLocation,
-} from '../activity-location';
 
 function PublishedActivity(props: { content: JSX.Element }): JSX.Element {
   usePublishLiveSpace(untrack(() => props.content));

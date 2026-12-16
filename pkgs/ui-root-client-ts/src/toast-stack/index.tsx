@@ -5,6 +5,7 @@ import { type JSX, Portal } from '@solidjs/web';
 import {
   type Accessor,
   children,
+  createContext,
   createEffect,
   createMemo,
   createSignal,
@@ -19,14 +20,51 @@ import { useContainedPortalHost } from '../overlay-portal/index';
 import { createPresence, endingStyleAttr, useSwipeDismiss } from '../presence';
 import { useUiCue } from '../theme-context/index';
 import styles from './toast-stack.module.css';
-import {
-  type AlertDismissalClaims,
-  AlertDismissalContext,
-  createAlertDismissalClaims,
-  InToastStackContext,
-  useClaimAlertDismissal,
-  useInToastStack,
-} from './toast-stack-context';
+
+export type AlertDismissalClaims = {
+  readonly claimed: Accessor<boolean>;
+  readonly claim: (onDismiss?: () => void) => () => void;
+  readonly dismissAll: () => void;
+};
+
+export const InToastStackContext = createContext(false);
+
+export const AlertDismissalContext = createContext<AlertDismissalClaims | null>(
+  null
+);
+
+export function useInToastStack(): boolean {
+  return useContext(InToastStackContext);
+}
+
+export function createAlertDismissalClaims(): AlertDismissalClaims {
+  const [count, setCount] = createSignal(0);
+  const handlers = new Set<() => void>();
+  return {
+    claimed: () => count() > 0,
+    claim: (onDismiss) => {
+      setCount((current) => current + 1);
+      if (onDismiss !== undefined) handlers.add(onDismiss);
+      return () => {
+        setCount((current) => current - 1);
+        if (onDismiss !== undefined) handlers.delete(onDismiss);
+      };
+    },
+    dismissAll: () => {
+      for (const handler of [...handlers]) handler();
+    },
+  };
+}
+
+export function useClaimAlertDismissal(
+  hasOwnDismissal: Accessor<boolean>,
+  onDismiss?: () => void
+): void {
+  const claims = useContext(AlertDismissalContext);
+  createEffect(hasOwnDismissal, (own) =>
+    own ? claims?.claim(onDismiss) : undefined
+  );
+}
 
 export type ToastPlacement =
   | 'dialog'
@@ -210,8 +248,6 @@ export function ToastStack(props: ToastStackProps): JSX.Element {
     </Show>
   );
 }
-
-export { useClaimAlertDismissal, useInToastStack };
 
 function useToastSwipe(
   props: ToastStackProps & { readonly ownDismissal: AlertDismissalClaims },

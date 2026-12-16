@@ -8,8 +8,7 @@ import {
   createSignal,
   Show,
 } from 'solid-js';
-import type { IconComponent } from '../create-icon/index';
-import { SmartphoneIcon } from '../icons-opening';
+import { type IconComponent, SmartphoneIcon } from '../create-icon/index';
 import { type UiCue, useUiCue } from '../theme-context';
 
 export type StatusIconSlotProps = {

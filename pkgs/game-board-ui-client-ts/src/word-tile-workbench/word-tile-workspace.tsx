@@ -138,7 +138,10 @@ export function WordTileWorkspace(props: {
   const notice = children(() => (
     <div class={styles['notice']}>{noticeSlot.content()}</div>
   ));
-  const rack = children(() => <div class={styles['rack']}>{props.rack}</div>);
+  const rackSlot = createScreenSlot(() => props.rack);
+  const rack = children(() => (
+    <div class={styles['rack']}>{rackSlot.content()}</div>
+  ));
   const actions = children(() => (
     <div class={styles['actions']}>{props.actions}</div>
   ));
@@ -159,6 +162,7 @@ export function WordTileWorkspace(props: {
       data-finished={String(props.finished === true)}
       data-fill={room() === undefined ? undefined : 'true'}
       data-has-notice={noticeSlot.present() ? 'true' : undefined}
+      data-has-rack={rackSlot.present() ? 'true' : undefined}
       style={{
         '--word-tile-room': room() === undefined ? undefined : `${room()}px`,
       }}

@@ -439,3 +439,9 @@ export function SessionOptions(props: {
     </Popover>
   );
 }
+
+export {
+  type CompanionQuery,
+  CompanionVoiceProvider,
+  useCompanionBusy,
+} from '@pkgs/ui-root-client-ts/companion-voice';
