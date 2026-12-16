@@ -5,7 +5,6 @@ import { createApiObjectStore } from '@libs/app-root-server-ts/object-store';
 import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
 import { workerEnvToSecretRecord } from '@libs/app-root-shared-ts/env';
 import { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store';
-import { resolveWebClientOrigin } from '@libs/app-root-shared-ts/web-client-origin';
 import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
 import {
   monotonicClock,
@@ -27,6 +26,7 @@ import {
   type DailyBugReportLimit,
   readBugReporterTrust,
 } from '@pkgs/feedback-shared-ts/bug-report';
+import { bugReportOrigins } from './bug-report-origins';
 import { createOnceCell } from './once-cell';
 
 class NotConfigured extends Error {}
@@ -82,27 +82,6 @@ const agentNotes: Notes = (report) => {
     "To fix it, run `/feedback-implement` with this issue's number.",
   ];
 };
-
-const MOBILE_APP_ORIGINS = [
-  'capacitor://localhost',
-  'https://localhost',
-] as const;
-
-function appOrigins(env: ApiWorkerEnv, origin: string): readonly string[] {
-  const bindings = workerEnvToSecretRecord(env);
-  const declared = ['WEB_CLIENT_ORIGIN', 'WEB_CLIENT_APEX_ORIGIN']
-    .map((name) => bindings[name]?.trim() ?? '')
-    .filter((value) => value.length > 0);
-  return [
-    ...new Set([
-      ...(declared.length > 0
-        ? declared
-        : [resolveWebClientOrigin(env.API_URL?.trim() || origin)]),
-      ...MOBILE_APP_ORIGINS,
-      origin,
-    ]),
-  ];
-}
 
 function createTimeoutHttp() {
   return {
@@ -235,7 +214,7 @@ export async function handleRootBugReport(
         attachments: objectStoreBugReportAttachments(store),
       },
       clock: wallClock,
-      allowedOrigins: appOrigins(env, origin),
+      allowedOrigins: bugReportOrigins(env, origin),
       dailyLimitFor: dailyLimitFor(env, ctx),
       onFailure: (error) => console.error('bug report not received', error),
     })(request);
