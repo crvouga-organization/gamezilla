@@ -108,7 +108,7 @@ test('Keep playing leaves the round active, and a new Back confirmation can resi
     { operation: 'resign', gameId: round.id, revision: 1 },
   ]);
   expect(current().status).toBe('completed');
-  expect(exits).toEqual([true]);
+  expect(exits).toEqual([]);
 });
 
 test('resigning with Back against a bot stays in the setup for that game', async () => {

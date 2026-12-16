@@ -8,6 +8,21 @@ export class SpaceVisit {
   readonly standings = new Map<string, Standing>();
   readonly spent = new Map<string, number>();
   private link: { game: string; screen: string } | null = null;
+  private shortcut: { game: string; screen: string } | null = null;
+
+  quickPlay(game: string, screen: string): void {
+    this.shortcut = { game, screen };
+  }
+
+  fromMenu(): boolean {
+    return (
+      this.shortcut?.game === this.game && this.shortcut.screen === this.screen
+    );
+  }
+
+  showSetup(): void {
+    this.shortcut = null;
+  }
   private readonly changes = createSignal(0);
 
   private changed(): void {
@@ -24,6 +39,7 @@ export class SpaceVisit {
     const entering = this.screen === '';
     this.game = game;
     this.screen = screen;
+    if (!this.fromMenu()) this.showSetup();
     if (this.link?.game !== game || this.link.screen !== screen)
       this.link = null;
     for (const [id, standing] of this.standings)

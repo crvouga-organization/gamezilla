@@ -241,7 +241,8 @@ function launchDestination(choice: string) {
   return { screen: choice, action: 'play' as const };
 }
 
-function useMenuLaunch(navigation: VisitedGameScreen) {
+function useMenuLaunch(navigation: VisitedGameScreen, game: string) {
+  const visit = useModeVisit();
   const setup = useContext(GameSetupModeContext);
   const session = useSpaceSessionUi();
   const canShow = useSpaceCan(
@@ -254,7 +255,9 @@ function useMenuLaunch(navigation: VisitedGameScreen) {
     requested = undefined;
     if (!choice) return undefined;
     const target = launchDestination(choice);
-    return target.screen === screen ? target.action : undefined;
+    if (target.screen !== screen) return undefined;
+    untrack(() => visit.quickPlay(game, screen));
+    return target.action;
   };
   const takePuzzleStart = () =>
     takeStart(SHARED_GAME_SCREEN.puzzlesHome) === 'play';
@@ -307,7 +310,10 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
     navigation,
     () => offers('matchmaking')
   );
-  const { onChoose, takeStart, takePuzzleStart } = useMenuLaunch(navigation);
+  const { onChoose, takeStart, takePuzzleStart } = useMenuLaunch(
+    navigation,
+    props.menu.game.shared.id
+  );
   const screens = createMemo(
     () =>
       new Map(

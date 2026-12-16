@@ -34,6 +34,7 @@ import { useSpaceOpenRooms } from './space-open-rooms-store';
 import { SPACE_GAME_PARAM } from './space-routes';
 import { useSpaceSessionUi } from './space-session-ui-context';
 import { DefineBackButton } from './spaces-nav-context';
+import { createPlayLock, PlayLockContext } from './use-game-screen';
 import {
   type StoredBrowse,
   useOfflineGameBrowse,
@@ -238,10 +239,15 @@ export function GamesMainMenu(props: {
   const engine = useSyncEngine();
   const origin = createOriginAvailabilitySnapshot();
   const selectedGame = useSpaceRoomSelector(GamesRoomAttr.selected.from);
-  const { shownGame, chooseGame, showList } = useOfflineGameBrowse(
-    selectedGame,
-    props.browse
-  );
+  const lock = createPlayLock();
+  const {
+    shownGame,
+    chooseGame: select,
+    showList,
+  } = useOfflineGameBrowse(selectedGame, props.browse);
+  const chooseGame = (id: SelectedGameId) => {
+    if (!lock.held()) select(id);
+  };
   const { recentActionKeys, onSelectAction, takeShortcut } =
     useSelectSpaceAction(chooseGame);
   const sessionUi = useSpaceSessionUi();
@@ -252,41 +258,47 @@ export function GamesMainMenu(props: {
   const { hostChooses, onBackToGames } = useBackToGames(
     shownGame,
     canSelectGame,
-    showList
+    () => {
+      if (!lock.held()) showList();
+    }
   );
   useOpenLinkedGame(games, shownGame, canSelectGame, chooseGame);
   const selectedMenu = createMemo(
     () => games.find((g) => g.id === shownGame()) ?? null
   );
   return (
-    <SpaceHomeDeck
-      showingHome={() => selectedMenu() === null}
-      home={() => (
-        <SpaceHomeScreenView
-          games={games}
-          offline={offline()}
-          can={viewerCan}
-          roleKnown={viewerCan.roleKnown}
-          onSelectGame={chooseGame}
-          recentActionKeys={recentActionKeys()}
-          onSelectAction={onSelectAction}
-        />
-      )}
-    >
-      <Show when={selectedMenu()} keyed>
-        {(game) => (
-          <SelectedGameMenu
+    <PlayLockContext value={lock}>
+      <SpaceHomeDeck
+        showingHome={() => selectedMenu() === null}
+        home={() => (
+          <SpaceHomeScreenView
             games={games}
-            game={game}
-            takeShortcut={() => takeShortcut(game.id)}
-            canSelectGame={canSelectGame()}
-            chooseGame={chooseGame}
-            hostChooses={hostChooses()}
             offline={offline()}
-            onBackToGames={onBackToGames}
+            can={viewerCan}
+            roleKnown={viewerCan.roleKnown}
+            onSelectGame={chooseGame}
+            recentActionKeys={recentActionKeys()}
+            onSelectAction={(game, screen) => {
+              if (!lock.held()) onSelectAction(game, screen);
+            }}
           />
         )}
-      </Show>
-    </SpaceHomeDeck>
+      >
+        <Show when={selectedMenu()} keyed>
+          {(game) => (
+            <SelectedGameMenu
+              games={games}
+              game={game}
+              takeShortcut={() => takeShortcut(game.id)}
+              canSelectGame={canSelectGame()}
+              chooseGame={chooseGame}
+              hostChooses={hostChooses()}
+              offline={offline()}
+              onBackToGames={onBackToGames}
+            />
+          )}
+        </Show>
+      </SpaceHomeDeck>
+    </PlayLockContext>
   );
 }

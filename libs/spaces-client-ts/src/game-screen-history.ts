@@ -17,6 +17,18 @@ export class GameScreenHistory {
     visit.enter(game, screen);
   }
 
+  quickPlay(space: string, game: string, screen: string): void {
+    this.space(space).quickPlay(game, screen);
+  }
+
+  fromMenu(space: string): boolean {
+    return this.space(space).fromMenu();
+  }
+
+  showSetup(space: string): void {
+    this.space(space).showSetup();
+  }
+
   openLinked(space: string, game: string, screen: string): void {
     this.space(space).openLinked(game, screen);
   }

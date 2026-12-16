@@ -17,7 +17,9 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  onCleanup,
   Show,
+  untrack,
   useContext,
 } from 'solid-js';
 import { useGamesRegistry } from './games-registry-context';
@@ -29,6 +31,27 @@ import {
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
 } from './use-space-room-selector';
+
+/** Check the live board at the point of navigation, including links and
+ * personal screens that never go through the room's command router. */
+export function createPlayLock() {
+  const boards = new Set<Accessor<boolean>>();
+  return {
+    hold(active: Accessor<boolean>) {
+      boards.add(active);
+      onCleanup(() => boards.delete(active));
+    },
+    held: () => untrack(() => Array.from(boards).some((active) => active())),
+  };
+}
+
+export const PlayLockContext = createContext<ReturnType<
+  typeof createPlayLock
+> | null>(null);
+
+export function useHoldGameScreen(active: Accessor<boolean>): void {
+  useContext(PlayLockContext)?.hold(active);
+}
 
 export type GameScreen = {
   readonly screen: Accessor<string>;
@@ -103,7 +126,9 @@ function useVisitedNavigation(args: {
   readonly canShow: Accessor<boolean>;
 }): VisitedGameScreen {
   const { shared, space, lead } = args;
+  const lock = useContext(PlayLockContext);
   const session = useSpaceSessionStatus();
+  const blocked = () => session?.readOnly || lock?.held();
   const [personal, setPersonal] = createSignal<string | null>(() => {
     shared.screen();
     space();
@@ -121,7 +146,7 @@ function useVisitedNavigation(args: {
   );
   useRecordShownScreen(screen, args.game, space);
   const show = (next: string): void => {
-    if (session?.readOnly) return;
+    if (blocked()) return;
     if (personal() === null) lead(next);
     else setPersonal(next === shared.screen() ? null : next);
   };
@@ -129,30 +154,30 @@ function useVisitedNavigation(args: {
     screen,
     show,
     showOwn: (next: string) => {
-      if (session?.readOnly) return;
+      if (blocked()) return;
       if (args.canShow()) show(next);
       else setPersonal(next === shared.screen() ? null : next);
     },
     showChoices: () => show(GAME_HOME_SCREEN),
     showHistory: (next) => {
-      if (session?.readOnly) return;
+      if (blocked()) return;
       if (args.canShow()) show(next);
       else setPersonal(next);
     },
     showInRoom: (next: string) => {
-      if (session?.readOnly) return;
+      if (blocked()) return;
       setPersonal(null);
       lead(next);
     },
     backFromBoard: (onlyHere: boolean) => {
-      if (session?.readOnly) return;
+      if (blocked()) return;
       if (onlyHere || !args.canShow()) setPersonal(GAME_HOME_SCREEN);
       else show(GAME_HOME_SCREEN);
     },
   };
 }
 
-/** The room keeps playing while someone steps away from its board on their device. */
+/** Spectators can leave a board locally without moving the room. */
 export function GameScreenProvider(props: {
   readonly game: string;
   readonly children: JSX.Element;
@@ -195,14 +220,20 @@ export function useVisitedGameScreen(): VisitedGameScreen {
   return navigation;
 }
 
+export function useSelectedSpaceGame() {
+  return useSpaceRoomSelector(GamesRoomAttr.selected.from);
+}
+
 export function useOpenSpaceGameScreen(): (
   game: string,
   screen: string
 ) => void {
-  const selected = useSpaceRoomSelector(GamesRoomAttr.selected.from);
+  const selected = useSelectedSpaceGame();
+  const lock = useContext(PlayLockContext);
   const dispatch = useSpaceRoomDispatch();
   const navigation = useGameScreen();
   return (game, screen) => {
+    if (lock?.held()) return;
     if (selected() === game) {
       navigation.show(screen);
       return;

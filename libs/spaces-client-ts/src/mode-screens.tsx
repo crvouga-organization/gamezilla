@@ -9,7 +9,7 @@ export type ModeScreensProps = {
   readonly play: () => JSX.Element;
   readonly leavePlay: () => void;
   readonly leaveSetup?: () => void;
-  readonly playBackLabel?: string;
+  readonly playBackLabel?: string | undefined;
 };
 
 function ModeBack(props: { readonly space: ModeScreensProps }): JSX.Element {

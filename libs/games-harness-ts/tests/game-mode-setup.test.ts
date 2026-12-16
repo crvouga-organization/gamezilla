@@ -2,13 +2,19 @@ import { expect, test } from 'bun:test';
 import { multiplayerView } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
 import { requestGameOpponent } from '@libs/game-matchmaking-harness-ts/multiplayer-search-ui';
 import {
+  goBackInGame,
   openGameChoice,
   pickGame,
 } from '@libs/game-session-harness-ts/game-navigation';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
 import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+import {
+  closeSpaceScreen,
+  startSpace,
+} from '@libs/spaces-harness-ts/space-actions';
+import { returnToRetainedSpace } from '@libs/spaces-harness-ts/space-retained-actions';
+import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { openConformanceHarness } from './conformance-world';
 
@@ -102,6 +108,40 @@ test('a single press starts a rated search in the default mode', async () => {
   await ui.get('multiplayer-waiting').expect.visible();
   const found = await s.read((world) => multiplayerView(world, 'alice'));
   expect(found.search?.time_control).toBe('quoridor/5+0');
+  await s.apply(goBackInGame, 'alice');
+  await ui.get(Handles.gameChoices).expect.visible();
+}, 120_000);
+
+test('Back from quick play stays on the board until confirmed, then returns to the menu', async () => {
+  await using s = await openGameMenu('chess');
+  const ui = await s.read((world) => actorUi(world, 'alice'));
+  await s.apply(tap, Handles.gameChoice('vs-bot'));
+  await ui.get('game-session-board').expect.visible();
+  const link = await s.read(readSpaceLink, 'alice');
+  if (!link) throw new Error('Expected an open space');
+  await s.apply(closeSpaceScreen, 'alice');
+  await s.apply(returnToRetainedSpace, 'alice', link);
+  await ui.get('game-session-board').expect.visible();
+  await s.apply(goBackInGame, 'alice');
+  await s.apply(tap, 'game-back-stay');
+  await ui.get('game-session-board').expect.visible();
+  await s.apply(goBackInGame, 'alice');
+  await s.apply(tap, 'game-back-confirm');
+  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get('game-session-start').expect.hidden();
+}, 120_000);
+
+test('Back from a pack shortcut confirms exit and skips the pack library', async () => {
+  await using s = await openGameMenu('word-tiles');
+  const ui = await s.read((world) => actorUi(world, 'alice'));
+  await s.apply(tap, Handles.gameChoice('puzzle-library'));
+  await ui.get('content-attempt').expect.visible();
+  await s.apply(goBackInGame, 'alice');
+  await s.apply(tap, 'game-back-stay');
+  await ui.get('content-attempt').expect.visible();
+  await s.apply(goBackInGame, 'alice');
+  await s.apply(tap, 'game-back-confirm');
+  await ui.get(Handles.gameChoices).expect.visible();
 }, 120_000);
 
 test.each(['pong', 'light-cycles'])(
@@ -139,6 +179,12 @@ test('Pong goes straight to a rated search without choosing a clock', async () =
   expect(await other.get('multiplayer-game').attribute('data-game-id')).toBe(
     gameId
   );
+  await s.apply(goBackInGame, 'alice');
+  await s.apply(tap, 'game-back-stay');
+  await ui.get(Handles.multiplayerBoard).expect.visible();
+  await s.apply(goBackInGame, 'alice');
+  await s.apply(tap, 'game-back-confirm');
+  await ui.get(Handles.gameChoices).expect.visible();
 }, 120_000);
 
 test.each(['vs-human', 'vs-bot'])(

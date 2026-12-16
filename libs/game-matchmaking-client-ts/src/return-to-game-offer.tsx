@@ -10,6 +10,7 @@ import { spaceGameHref } from '@libs/spaces-client-ts/space-routes';
 import {
   useGameScreen,
   useOpenSpaceGameScreen,
+  useSelectedSpaceGame,
 } from '@libs/spaces-client-ts/use-game-screen';
 import { useSpaceCan } from '@libs/spaces-client-ts/use-space-can';
 import {
@@ -19,9 +20,16 @@ import {
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  Show,
+} from 'solid-js';
 import { useMultiplayerSpaceWarming } from './use-multiplayer-data';
 import { useHostedSpaceId } from './use-multiplayer-link-opening';
 import { useShownName } from './use-shown-name';
@@ -225,16 +233,40 @@ export function ReturnToActiveGame(): JSX.Element {
  * seeking). A seek refused for the game is told even on its board.
  */
 export function ReturnToGameInSpace(): JSX.Element {
-  useMultiplayerSpaceWarming();
+  const hosting = useMultiplayerSpaceWarming();
   const { game } = useUnfinishedGame();
   const seek = useRefusedSeek();
   const onReturn = useSpaceReturn(game, seek.hear);
   const spaceId = useSpaceRoomSessionId();
   const screen = useGameScreen().screen;
+  const selected = useSelectedSpaceGame();
+  const device = useSpaceSessionStatus();
+  const sync = useSyncEngine();
+  const canShow = useSpaceCan(
+    () => spaceId() ?? '',
+    PERMISSION.spacesShowScreen
+  );
+  const open = useOpenSpaceGameScreen();
   const onItsBoard = (waiting: UnfinishedGame): boolean =>
     waiting.kind === 'custom'
       ? waiting.spaceId === spaceId()
-      : screen() === SHARED_MATCHMAKING_SCREEN;
+      : selected() === waiting.gameId && screen() === SHARED_MATCHMAKING_SCREEN;
+  // A match lives outside the space room. Restore its board on re-entry
+  // and when another link tries to change the host's game mid-match.
+  const restore = createMemo(() => {
+    const waiting = game();
+    return waiting?.kind === 'matched' &&
+      hosting() &&
+      !device?.readOnly &&
+      canShow() &&
+      sync.status().online &&
+      !onItsBoard(waiting)
+      ? waiting.gameId
+      : null;
+  });
+  createEffect(restore, (id) => {
+    if (id) open(id, SHARED_MATCHMAKING_SCREEN);
+  });
   const shown = createMemo(() => {
     const waiting = game();
     if (waiting === null) return null;

@@ -1,4 +1,7 @@
-import type { PlayMode } from '@libs/game-session-shared-ts/game-session-state';
+import {
+  gameSessionPersonSide,
+  type PlayMode,
+} from '@libs/game-session-shared-ts/game-session-state';
 import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
 import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
 import { UserUsername } from '@libs/profile-client-ts/user-username';
@@ -10,6 +13,7 @@ import {
   DefineBackButton,
   useGameChoicesName,
 } from '@libs/spaces-client-ts/spaces-nav-context';
+import { useHoldGameScreen } from '@libs/spaces-client-ts/use-game-screen';
 import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
 import type { CompanionFacts } from '@pkgs/game-companion-shared-ts/companion-session';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
@@ -137,7 +141,10 @@ export function useLeavePlay(
     const game = model.current();
     if (game === null) return;
     const gameId = game.id;
-    const away = (): void => visit.dismiss(gameId);
+    const away = (): void => {
+      visit.dismiss(gameId);
+      if (visit.fromMenu()) backFromBoard(false);
+    };
     if (followsSessionResult(game, model.myId())) return backFromBoard(true);
     if (game.status !== 'active') return away();
     if (canResign())
@@ -146,9 +153,8 @@ export function useLeavePlay(
         confirm.close();
         if (!resigned) return;
         away();
-        if (game.mode === 'vs-human') backFromBoard(true);
       });
-    backFromBoard(true);
+    if (gameSessionPersonSide(game, model.myId()) === null) backFromBoard(true);
   };
   return { confirm, leave };
 }
@@ -371,7 +377,19 @@ function useMenuStart(props: FrameProps) {
 
 function GameSessionFrame(props: FrameProps): JSX.Element {
   const frame = useFrameState(props);
+  useHoldGameScreen(
+    () =>
+      frame.model.current()?.status === 'active' &&
+      frame.model.mySide() !== null
+  );
   const opening = useMenuStart(props);
+  const visit = useModeVisit();
+  createEffect(
+    () => !opening() && !framePlays(frame.model.current()?.status ?? 'none'),
+    (setup) => {
+      if (setup) visit.showSetup();
+    }
+  );
   const screen = () => <FrameScreenView frame={frame} title={props.title} />;
   return (
     <>

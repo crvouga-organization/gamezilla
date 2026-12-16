@@ -277,7 +277,6 @@ function GameSheets(props: {
         commands={props.match.commands}
         onMoves={() => props.onSheet('moves')}
         onClose={() => props.onSheet(null)}
-        onBrowse={props.match.onLeave}
         offline={!props.match.online}
       />
       <MultiplayerMovesView
@@ -328,7 +327,6 @@ function PlayPlace(
         goal={props.match.goal}
         menuOpen={sheet() === 'commands'}
         movesOpen={sheet() === 'moves'}
-        onBrowse={props.match.onLeave}
         stage={props.match.stage}
         clock={props.match.game?.timeControl}
         target={props.match.game?.target}

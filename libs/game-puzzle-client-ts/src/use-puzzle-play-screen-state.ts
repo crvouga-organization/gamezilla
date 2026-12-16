@@ -7,6 +7,7 @@ import type { PuzzlePickState } from '@libs/game-puzzle-shared-ts/pick-state';
 import { resolvePuzzlePickState } from '@libs/game-puzzle-shared-ts/pick-state';
 import { PuzzlePlayAttr } from '@libs/game-puzzle-shared-ts/play-attr';
 import { useVisitedGameScreen } from '@libs/spaces-client-ts/use-game-screen';
+import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
 import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
@@ -33,6 +34,7 @@ export type PuzzlePlayScreenModel = {
   onRequestNext: () => void;
   start: () => void;
   leavePlay: () => void;
+  unfinished: Accessor<string | null>;
   includeAllPuzzles: () => void;
   testLoadingStatus: Accessor<PuzzleTestLoadingStatusProps>;
   startDenial: Accessor<Decision | null>;
@@ -87,6 +89,7 @@ function createPickState(args: {
 export function usePuzzlePlayScreenState(): PuzzlePlayScreenModel {
   const myId = useMyId();
   const gameScreen = useVisitedGameScreen();
+  const visit = useModeVisit();
   const { status: syncStatus } = useSyncEngine();
   const { poolReady } = usePuzzleFeedState();
   const [feedConfig, setFeedConfig] = usePuzzleFeedConfig();
@@ -115,10 +118,13 @@ export function usePuzzlePlayScreenState(): PuzzlePlayScreenModel {
 
   const leavePlay = (): void => {
     if (!canPick()) return gameScreen.backFromBoard(true);
-    if (isUnfinishedPuzzleStatus(roomStatus()))
-      return placement.setAside(feed());
-    clearRoomPuzzle();
-    placement.stop();
+    if (!visit.fromMenu() && isUnfinishedPuzzleStatus(roomStatus()))
+      placement.setAside(feed());
+    else {
+      clearRoomPuzzle();
+      placement.stop();
+    }
+    if (visit.fromMenu()) gameScreen.showChoices();
   };
 
   const alreadyRated = useIsPuzzleAlreadyRated(
@@ -134,6 +140,10 @@ export function usePuzzlePlayScreenState(): PuzzlePlayScreenModel {
     onRequestNext: placement.onRequestNext,
     start,
     leavePlay,
+    unfinished: () =>
+      canPick() && isUnfinishedPuzzleStatus(roomStatus())
+        ? placement.activePuzzleId()
+        : null,
     includeAllPuzzles: () => setFeedConfig(widenPuzzleFeedConfig),
     testLoadingStatus: createTestLoadingStatus({
       myId,

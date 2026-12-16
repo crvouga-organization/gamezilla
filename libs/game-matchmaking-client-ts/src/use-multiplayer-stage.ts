@@ -1,20 +1,25 @@
 import { awaitingSetups } from '@libs/game-matchmaking-shared-ts/game-state';
+import { SHARED_MATCHMAKING_SCREEN } from '@libs/game-matchmaking-shared-ts/multiplayer-link';
 import { multiplayerSides } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import {
   DEFAULT_TIME_CONTROL,
   timeControlOf,
 } from '@libs/game-matchmaking-shared-ts/time-control';
+import { useGameLaunch } from '@libs/spaces-client-ts/game-setup-mode';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { createKvState, useKvOptional } from '@pkgs/kv-root-client-ts/solid';
 import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
 import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import {
   type Accessor,
   createEffect,
   createMemo,
   createSignal,
+  untrack,
 } from 'solid-js';
 import type { MultiplayerFindChoice } from './matchmaking-home-view';
 import type { MultiplayerConfirm } from './multiplayer-game-view';
@@ -153,27 +158,103 @@ export function useMultiplayerFind(data: MultiplayerData) {
 
 export function useMultiplayerConfirm(
   data: MultiplayerData,
-  controls: MultiplayerControlsModel
+  controls: MultiplayerControlsModel,
+  leaveAction: Accessor<MultiplayerConfirm | null>,
+  onLeft: (id: string) => void
 ) {
-  const [confirming, setConfirming] = createSignal<MultiplayerConfirm | null>(
-    null
-  );
+  const [choice, setChoice] = createSignal<{
+    id: string;
+    kind: MultiplayerConfirm;
+  } | null>(null);
+  const confirming = () => {
+    const selected = choice();
+    return selected &&
+      selected.id === data.game()?.id &&
+      selected.kind === leaveAction()
+      ? selected.kind
+      : null;
+  };
   const [leaving, setLeaving] = createSignal(false);
+  const [accepted, setAccepted] = createSignal<string | null>(null);
+  // Mutation acknowledgement and the final board can arrive in either order.
+  createEffect(
+    () => {
+      const id = accepted();
+      const game = data.current();
+      if (!id || (game?.id === id && game.outcome === 'ongoing')) return null;
+      return { id, replaced: game !== null && game.id !== id };
+    },
+    (done) => {
+      if (!done) return;
+      setAccepted(null);
+      if (!done.replaced) onLeft(done.id);
+    }
+  );
   return {
     confirming,
     leaving,
     open: (kind: MultiplayerConfirm, fromBack = false): void => {
+      const game = data.game();
+      if (!game) return;
       setLeaving(fromBack);
-      setConfirming(kind);
+      setChoice({ id: game.id, kind });
     },
     close: (): void => {
-      setConfirming(null);
+      setChoice(null);
     },
     manyPlayers: (): boolean => {
       const game = data.game();
       return game !== null && multiplayerSides(game).length > 2;
     },
-    run: () =>
-      confirming() === 'abort' ? controls.abort() : controls.resign(),
+    run: async () => {
+      const kind = confirming();
+      const id = data.rawGame()?.id;
+      if (!kind || !id || id !== choice()?.id) return;
+      const back = leaving();
+      if (kind === 'abort') await controls.abort();
+      else await controls.resign();
+      if (back) setAccepted(id);
+    },
   };
+}
+
+export function useMenuSearch(
+  props: { data: MultiplayerData; controls: MultiplayerControlsModel },
+  screen: {
+    stage: Accessor<MultiplayerStage>;
+    finding: ReturnType<typeof useMultiplayerFind>;
+  }
+) {
+  const device = useSpaceSessionStatus();
+  const sync = useSyncEngine();
+  const [requested, setRequested] = createSignal(
+    useGameLaunch(SHARED_MATCHMAKING_SCREEN) === 'play'
+  );
+  createEffect(
+    () => {
+      if (!requested() || device?.readOnly || !sync.status().online)
+        return 'skip';
+      const stage = screen.stage();
+      if (stage === 'loading') return 'wait';
+      if (
+        stage !== 'idle' ||
+        !props.data.seeksForSpace() ||
+        props.controls.returnInstead()
+      )
+        return 'skip';
+      return props.controls.loading() || !screen.finding.hydrated()
+        ? 'wait'
+        : 'find';
+    },
+    (action) => {
+      if (action === 'wait' || !untrack(requested)) return;
+      setRequested(false);
+      if (action !== 'find') return;
+      const choice = untrack(screen.finding.find);
+      void untrack(() =>
+        props.controls.begin(choice.timed ? choice.timeControl : undefined)
+      ).catch(() => undefined);
+    }
+  );
+  return requested;
 }

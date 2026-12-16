@@ -1,6 +1,23 @@
 import { expect, test } from 'bun:test';
 import { GameScreenHistory } from '@libs/spaces-client-ts/game-screen-history';
 
+test('quick play skips setup only for the current visit, including after minimize', () => {
+  const history = new GameScreenHistory();
+  history.visit('friday', 'chess', 'choices');
+  history.quickPlay('friday', 'chess', 'vs-bot');
+  history.visit('friday', 'chess', 'vs-bot');
+  expect(history.fromMenu('friday')).toBe(true);
+  expect(history.fromMenu('saturday')).toBe(false);
+  history.visit('friday', 'chess', 'vs-bot');
+  expect(history.fromMenu('friday')).toBe(true);
+  history.visit('friday', 'chess', 'choices');
+  history.visit('friday', 'chess', 'vs-bot');
+  expect(history.fromMenu('friday')).toBe(false);
+  history.quickPlay('friday', 'chess', 'vs-bot');
+  history.showSetup('friday');
+  expect(history.fromMenu('friday')).toBe(false);
+});
+
 test('a finished game is cleared away once its mode is left', () => {
   const history = new GameScreenHistory();
   history.visit('friday', 'game', 'vs-bot');
