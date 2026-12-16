@@ -9,6 +9,7 @@ import { parseNumberlinkAction } from './numberlink-action';
 import { crossroads } from './numberlink-crossroads';
 import { decodeNumberlinkDefinition } from './numberlink-definition';
 import { solveNumberlink } from './numberlink-solver';
+import { findNumberlinkSolution } from './numberlink-solver-fast';
 import {
   applyNumberlinkAction,
   connectedPairs,
@@ -131,8 +132,31 @@ function samePath(a: readonly Cell[], b: readonly Cell[]): boolean {
   return forward === drawn.join('|') || forward === drawn.reverse().join('|');
 }
 
+const HINT_NODE_BUDGET = 400;
+
+function solveForHint(board: NumberlinkDefinition): NumberlinkState | null {
+  const quick = findNumberlinkSolution(board, HINT_NODE_BUDGET);
+  if (quick !== null) return quick;
+  const result = solveNumberlink(board);
+  return result.status === 'solved' ? result.solution : null;
+}
+
+function createSolutionMemo(): (
+  board: NumberlinkDefinition
+) => NumberlinkState | null {
+  let last: {
+    board: NumberlinkDefinition;
+    solution: NumberlinkState | null;
+  } | null = null;
+  return (board) => {
+    if (last?.board !== board) last = { board, solution: solveForHint(board) };
+    return last.solution;
+  };
+}
+
 function hint(
   memo: NumberlinkMemo,
+  solutionFor: (board: NumberlinkDefinition) => NumberlinkState | null,
   definition: string,
   state: string
 ): string | null {
@@ -140,9 +164,9 @@ function hint(
   if (!board.valid) return null;
   const progress = memo.progress(board.value, state);
   if (!progress.valid) return null;
-  const result = solveNumberlink(board.value);
-  if (result.status !== 'solved') return null;
-  const next = result.solution.paths.find((path: NumberlinkPath) => {
+  const solution = solutionFor(board.value);
+  if (solution === null) return null;
+  const next = solution.paths.find((path: NumberlinkPath) => {
     const drawn = progress.value.paths.find(
       (entry) => entry.pairId === path.pairId
     );
@@ -224,6 +248,7 @@ function statistics(
 
 function createNumberlinkPuzzleContent(): PuzzleContent {
   const memo = createNumberlinkMemo();
+  const solutionFor = createSolutionMemo();
   return {
     rulesVersion: 1,
     starterPacks: [crossroads],
@@ -250,7 +275,7 @@ function createNumberlinkPuzzleContent(): PuzzleContent {
       complete: (definition, state) => complete(memo, definition, state),
     },
     solver: { solve: (definition) => solve(memo, definition) },
-    hint: (definition, state) => hint(memo, definition, state),
+    hint: (definition, state) => hint(memo, solutionFor, definition, state),
     validatePublication: (definition, evidence) =>
       validatePublication(memo, definition, evidence),
     statistics: (definition, state) => statistics(memo, definition, state),

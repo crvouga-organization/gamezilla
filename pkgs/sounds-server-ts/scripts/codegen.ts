@@ -45,8 +45,8 @@ function buildUrlTableAndSpecs(
       const rel = quote(relativeImportAsset(slot.finalPath));
       urlLines.push(`  new URL(${rel}, import.meta.url).href,`);
     }
-    const durations = slots.map((s) => String(s.durationMs)).join(', ');
-    const line = `  ${quote(id)}: [${quote(spec.preset)}, ${String(gain)}, ${String(start)}, ${durations}],`;
+    const durations = slots.map((s) => String(s.durationMs));
+    const line = `  ${quote(id)}: [${quote(spec.preset)}, ${String(gain)}, ${String(start)}, ${durations.join(', ')}],`;
     if (line.length <= 80) {
       specLines.push(line);
     } else {
@@ -55,7 +55,7 @@ function buildUrlTableAndSpecs(
         `    ${quote(spec.preset)},`,
         `    ${String(gain)},`,
         `    ${String(start)},`,
-        `    ${durations},`,
+        ...durations.map((duration) => `    ${duration},`),
         '  ],'
       );
     }

@@ -10,6 +10,7 @@ import {
 
 export type SokobanPushSolverOptions = {
   readonly maxExpansions: number;
+  readonly weight?: number;
 };
 
 export type SokobanPushSolution =
@@ -467,6 +468,7 @@ export function solveSokobanByPushes(
   if (crates.some((at) => grid.distance[at] === Number.POSITIVE_INFINITY))
     return { status: 'unsolved' };
   const reachableGoals = reachableGoalsOf(grid);
+  const weight = options.weight ?? 1;
   const seen = new Set([
     keyOf(root.crates, reach(grid, new Set(root.crates), root.worker)),
   ]);
@@ -496,7 +498,7 @@ export function solveSokobanByPushes(
       order += 1;
       frontier.push({
         node: child,
-        cost: child.pushes + heuristic(grid, child.crates),
+        cost: child.pushes + weight * heuristic(grid, child.crates),
         order,
       });
     }
