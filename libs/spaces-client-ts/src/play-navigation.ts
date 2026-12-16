@@ -1,8 +1,6 @@
 export type PlayOrigin = 'menu' | 'setup';
 export type ExitAction = 'abort' | 'resign' | 'exit';
 
-/** Modes supply facts and commands. Only this spec decides what Back can do.
- * Minimize changes space visibility only. It never sends a navigation event. */
 export type PlayBoard =
   | { phase: 'setup' }
   | { phase: 'searching'; stop: () => Promise<void> }
@@ -57,8 +55,6 @@ export function playNavigation(origin: PlayOrigin) {
   >;
 }
 
-// A server update never carries an exit across rounds. The board may finish
-// before the command returns, but both must agree before navigation.
 export function reconcileExit<
   T extends { phase: ExitPhase; id: string; action: ExitAction },
 >(choice: T, current: PlayBoard): T | 'discard' | null {

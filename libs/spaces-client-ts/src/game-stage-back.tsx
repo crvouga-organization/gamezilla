@@ -33,7 +33,6 @@ function ExitDialog(props: {
   confirm: () => Promise<void>;
 }) {
   const { t } = useLingui();
-  // Preserve the selected wording during the dialog's closing animation.
   const [action] = createSignal<ExitAction | undefined>(
     (previous) => props.request?.action ?? previous
   );
@@ -91,7 +90,6 @@ function useExitRequest(board: Accessor<PlayBoard>) {
   });
   const phase = () => request()?.phase ?? board().phase;
   const state = () => spec()[phase()];
-  // A confirmed local exit can navigate synchronously before Solid publishes the cleared board.
   let returning = false;
   useHoldGameScreen(() => !returning && state().locked);
 
@@ -104,7 +102,6 @@ function useExitRequest(board: Accessor<PlayBoard>) {
       returning = false;
     }
   };
-  // The final board and command acknowledgement can arrive in either order.
   createEffect(
     () => {
       const choice = request();

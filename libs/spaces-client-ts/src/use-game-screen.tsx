@@ -32,8 +32,6 @@ import {
   useSpaceRoomSelector,
 } from './use-space-room-selector';
 
-/** Check the live board at the point of navigation, including links and
- * personal screens that never go through the room's command router. */
 export function createPlayLock() {
   const boards = new Set<Accessor<boolean>>();
   return {
