@@ -176,7 +176,6 @@ export function useMultiplayerConfirm(
   };
   const [leaving, setLeaving] = createSignal(false);
   const [accepted, setAccepted] = createSignal<string | null>(null);
-  // Mutation acknowledgement and the final board can arrive in either order.
   createEffect(
     () => {
       const id = accepted();

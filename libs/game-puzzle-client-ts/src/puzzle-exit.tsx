@@ -4,7 +4,6 @@ import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { type Accessor, createSignal } from 'solid-js';
 
 export function usePuzzleExit(unfinished: Accessor<string | null>) {
-  // Navigation runs synchronously, before the room publishes the cleared board.
   let exiting = false;
   useHoldGameScreen(() => !exiting && unfinished() !== null);
   const [asked, setAsked] = createSignal<{

@@ -251,8 +251,6 @@ export function ReturnToGameInSpace(): JSX.Element {
     waiting.kind === 'custom'
       ? waiting.spaceId === spaceId()
       : selected() === waiting.gameId && screen() === SHARED_MATCHMAKING_SCREEN;
-  // A match lives outside the space room. Restore its board on re-entry
-  // and when another link tries to change the host's game mid-match.
   const restore = createMemo(() => {
     const waiting = game();
     return waiting?.kind === 'matched' &&
