@@ -5,6 +5,7 @@ import {
   quoridorSweeps,
 } from './storybook/quoridor-overhaul/sweeps';
 
+// regression: quoridor-nightly-sweep-timeout
 test('every Quoridor state is swept, in parts short enough to finish in time', () => {
   const sweeps = quoridorSweeps();
   const runs = Map.groupBy(
