@@ -1,7 +1,6 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { useLimitDecision } from '@libs/permissions-client-ts/use-can';
 import { LIMIT } from '@libs/permissions-shared-ts/permission-catalog';
-import { stopSpaceMutation } from '@libs/spaces-shared-ts/stop-space-mutation';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
@@ -139,6 +138,9 @@ function HostingCollapse(props: {
   const attempted = new Set<string>();
   const collapseMutationIds = new Set<string>();
   const stopSpace = async (spaceId: string) => {
+    const { stopSpaceMutation } = await import(
+      '@libs/spaces-shared-ts/stop-space-mutation'
+    );
     const result = await mutationClient.mutate(stopSpaceMutation, { spaceId });
     if (result.ok) collapseMutationIds.add(result.mutationId);
     return result;

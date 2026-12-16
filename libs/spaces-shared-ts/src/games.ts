@@ -37,11 +37,9 @@ export const GamesRoomAttr = {
   screen: gamesRoomNs.text('screen', readGameScreen),
 } as const;
 
-const spaceActionsNs = createAttrNamespace('space', 'actions');
+import { SPACE_RECENT_ACTIONS_KEY } from './space-recent-actions-key';
 
-export const SPACE_RECENT_ACTIONS_KEY = spaceActionsNs.text('recent', (v) =>
-  typeof v === 'string' ? v : ''
-).key;
+export { SPACE_RECENT_ACTIONS_KEY };
 
 function validateSelectGamePayload(
   payload: unknown

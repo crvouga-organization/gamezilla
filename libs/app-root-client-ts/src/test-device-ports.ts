@@ -14,7 +14,6 @@ import {
 } from '@pkgs/device-shared-ts/haptics';
 import type { MutableMotionPreferencePort } from '@pkgs/device-shared-ts/motion-preference';
 import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import { readPersistedSoundsOn } from '@pkgs/sounds-client-ts/solid';
 import type {
   AudioPlaybackPort,
   AudioPlayerStatus,
@@ -53,7 +52,10 @@ export function webDevicePorts(
   const hook: TestDevicePorts = {
     clipboardWrites: () => [...copied.writes],
     hapticCalls: () => [...recordedHaptics.calls],
-    soundsOn: () => readPersistedSoundsOn(kv),
+    soundsOn: () =>
+      import('@pkgs/sounds-client-ts/solid').then((m) =>
+        m.readPersistedSoundsOn(kv)
+      ),
     playedAudioSources: recording.playedSources,
     audioState: () =>
       recording.players().map((player) => ({

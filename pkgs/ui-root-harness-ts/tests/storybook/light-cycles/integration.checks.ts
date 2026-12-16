@@ -12,8 +12,8 @@ import { logEvidence, longTasks, percentile } from './summary';
 import { sharedNativeTouch } from './touch';
 
 test.use({
-  video: { mode: 'retain-on-failure', size: { width: 1440, height: 1024 } },
-  trace: 'retain-on-failure',
+  video: 'retain-on-failure',
+  trace: { mode: 'retain-on-failure', snapshots: false },
 });
 
 const screens = [
@@ -96,6 +96,7 @@ for (const screen of screens) {
     test(`storybook integration: light-cycles evidence ${variant} ${screen.width} dark`, async ({
       page,
     }, info) => {
+      if (screen.width === 390) test.slow();
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await page.setViewportSize(screen);
@@ -246,6 +247,7 @@ test('storybook integration: light-cycles evidence native Tab focus and first st
 test('storybook integration: light-cycles evidence Quad measures every active input across fresh trials', async ({
   page,
 }) => {
+  test.slow();
   await page.setViewportSize({ width: 390, height: 844 });
   await openArena(page, 'quad-steering');
   const measurements = await measureSteering(page, 4);

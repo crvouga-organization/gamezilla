@@ -7,7 +7,7 @@ import {
 import { BILLING_CLIENT } from '@libs/billing-client-ts/sub-client';
 import { FRIENDS_CLIENT } from '@libs/friends-client-ts/sub-client';
 import { createMultiplayerLinkClient } from '@libs/game-matchmaking-client-ts/multiplayer-link-client';
-import { createPuzzleCatalogueClient } from '@libs/game-puzzle-client-ts/puzzle-catalogue-client';
+import { createDeferredPuzzleCatalogueClient } from '@libs/game-puzzle-client-ts/deferred-catalogue-client';
 import { createPuzzleLinkClient } from '@libs/game-puzzle-client-ts/puzzle-link-client';
 import { NOTIFICATIONS_CLIENT } from '@libs/notifications-client-ts/sub-client';
 import { OBSERVATORY_CLIENT } from '@libs/observatory-client-ts/sub-client';
@@ -17,8 +17,8 @@ import {
 } from '@libs/observatory-shared-ts/observatory-routes';
 import { PROFILE_CLIENT } from '@libs/profile-client-ts/sub-client';
 import { SEARCH_CLIENT } from '@libs/search-client-ts/sub-client';
-import { createDeferredGameRegistry } from '@libs/spaces-client-ts/games-provider';
-import { createSpacesClient } from '@libs/spaces-client-ts/sub-client';
+import { createDeferredSpacesClient } from '@libs/spaces-client-ts/deferred-sub-client';
+import { createDeferredGameRegistry } from '@libs/spaces-client-ts/game-registry-source';
 import { defineSubClient, type SubClient } from '@libs/sub-client-ts/client';
 import { createSyntheticPopulationClient } from '@libs/synthetic-population-client-ts/sub-client';
 import {
@@ -60,11 +60,11 @@ async function loadTurnGames() {
   return loaded.TURN_GAMES;
 }
 
-const SPACES_CLIENT = createSpacesClient({
+const SPACES_CLIENT = createDeferredSpacesClient({
   registry: GAME_REGISTRY,
 });
 
-const PUZZLE_CATALOGUE_CLIENT = createPuzzleCatalogueClient({
+const PUZZLE_CATALOGUE_CLIENT = createDeferredPuzzleCatalogueClient({
   path: PUZZLE_CATALOGUE_PATH,
   administration: ADMINISTRATION_PATH,
   loadGames: async () => {

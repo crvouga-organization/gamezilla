@@ -16,9 +16,14 @@ import {
 } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
 import { replayRelay } from '@libs/word-tiles-shared-ts/word-tiles-relay';
 import { t } from '@lingui/core/macro';
-import { BlankChoice, WordPlay } from '@pkgs/game-board-ui-client-ts/letters';
+import {
+  BlankChoice,
+  WordPlay,
+  WordProspect,
+} from '@pkgs/game-board-ui-client-ts/letters';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import {
@@ -35,6 +40,7 @@ import {
   candidateProposal,
   newCandidate,
   pressCell,
+  recallAll,
 } from './word-tiles-candidate';
 import { createDraftCells, rackTiles } from './word-tiles-cells';
 import {
@@ -79,6 +85,7 @@ type PuzzleBoardProps = {
   disabled: boolean;
   state: string;
   lexicon: LexiconState;
+  shellOffersWayOn?: boolean | undefined;
   onAction: (action: string) => void;
   onRetryLexicon: () => void;
   onReturnToLibrary: () => void;
@@ -181,10 +188,14 @@ function createPuzzleBoard(props: PuzzleBoardProps) {
   const tiles = createMemo(() => rackTiles(candidate(), editable()));
   const submit = () =>
     submitPuzzleCandidate(candidate(), ids(), cues, props.onAction);
+  const clear = () => {
+    if (editable()) setCandidate(recallAll);
+  };
   return {
     relay,
     finished,
     submit,
+    clear,
     candidate,
     setCandidate,
     preview,
@@ -248,6 +259,16 @@ function PuzzleActions(props: {
           run={props.state.submit}
         />
       </Section>
+      <Action
+        purpose="alternative"
+        scope="lobby"
+        label={t`Recall`}
+        disabled={
+          !props.state.editable() || props.state.candidate().placed.length === 0
+        }
+        dataSet={{ testid: 'word-tiles-puzzle-recall' }}
+        run={props.state.clear}
+      />
     </Section>
   );
 }
@@ -256,14 +277,24 @@ function PuzzleFeedback(props: {
   state: PuzzleBoardState;
   lexicon: LexiconState;
 }): JSX.Element {
-  const ready = () =>
+  const active = () =>
     !props.state.complete() &&
     props.state.editable() &&
-    props.state.candidate().blankAt === null &&
-    props.lexicon.status === 'ready';
+    props.state.candidate().blankAt === null;
+  const ready = () => active() && props.lexicon.status === 'ready';
   return (
     <Section purpose="unit">
-      <Show when={ready()}>
+      <Show
+        when={ready()}
+        fallback={
+          <Show when={active() && props.lexicon.status === 'loading'}>
+            <Section purpose="unit">
+              <Narrative purpose="objective">{'\u00a0'}</Narrative>
+              <WordProspect state="waiting" />
+            </Section>
+          </Show>
+        }
+      >
         <PuzzlePlacementFeedback
           preview={props.state.preview()}
           target={props.state.target()}
@@ -297,6 +328,7 @@ function TurnProgress(data: {
           complete={data.state.complete()}
           disabled={data.puzzle.disabled}
           lexicon={data.puzzle.lexicon}
+          shellOffersWayOn={data.puzzle.shellOffersWayOn}
           onReturnToLibrary={data.puzzle.onReturnToLibrary}
           onRetryLexicon={data.puzzle.onRetryLexicon}
         />
@@ -307,6 +339,7 @@ function TurnProgress(data: {
         target={data.state.target()}
         disabled={data.puzzle.disabled}
         lexicon={data.puzzle.lexicon}
+        shellOffersWayOn={data.puzzle.shellOffersWayOn}
         onRetryLexicon={data.puzzle.onRetryLexicon}
         onReturnToLibrary={data.puzzle.onReturnToLibrary}
         onUndo={() => data.puzzle.onAction('rewind')}
@@ -395,6 +428,7 @@ export function WordTilesPuzzlePlayerView(
           disabled={props.disabled}
           state={props.state}
           lexicon={props.lexicon}
+          shellOffersWayOn={props.context?.shellOffersWayOn}
           onReturnToLibrary={props.onReturnToLibrary}
           onAction={props.onAction}
           onRetryLexicon={props.onRetryLexicon}

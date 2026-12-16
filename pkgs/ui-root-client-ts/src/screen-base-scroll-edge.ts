@@ -21,20 +21,8 @@ export function useBodyScrolled(
       const target = event.target;
       if (target instanceof HTMLElement) updateFromTarget(target);
     };
-    const view = host.ownerDocument.defaultView;
-    const initial = host.querySelector<HTMLElement>(
-      '.scroll, [data-component="VirtualList"]'
-    );
-    let frame: number | null = null;
-    if (initial !== null && view !== null) {
-      frame = view.requestAnimationFrame(() => {
-        frame = null;
-        if (initial.isConnected) updateFromTarget(initial);
-      });
-    }
     host.addEventListener('scroll', onScroll, { capture: true, passive: true });
     return () => {
-      if (frame !== null && view !== null) view.cancelAnimationFrame(frame);
       host.removeEventListener('scroll', onScroll, { capture: true });
     };
   });

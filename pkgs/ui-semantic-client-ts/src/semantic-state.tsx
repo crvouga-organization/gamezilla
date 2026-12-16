@@ -1,4 +1,5 @@
 import { ActionNotice } from '@pkgs/ui-root-client-ts/action-notice';
+import type { IconProps } from '@pkgs/ui-root-client-ts/create-icon';
 import {
   EmptyState,
   type EmptyStateAction,
@@ -19,35 +20,21 @@ import {
   WifiOffIcon,
   XIcon,
 } from '@pkgs/ui-root-client-ts/icons';
-import {
-  ArchiveArt,
-  AutomationArt,
-  BooksArt,
-  DeviceArt,
-  FriendsArt,
-  GamesArt,
-  HistoryArt,
-  MatchmakingArt,
-  NotificationsArt,
-  ProfileArt,
-  PuzzleArt,
-  RewardsArt,
-  RulesArt,
-  SearchArt,
-  SettingsArt,
-  StatsArt,
-  ThemeArt,
-  TimeControlArt,
-  TournamentsArt,
-  VictoryArt,
-} from '@pkgs/ui-root-client-ts/illustration';
+import { GamesArt } from '@pkgs/ui-root-client-ts/illustration-nav';
 import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { Notice, type NoticeTone } from '@pkgs/ui-root-client-ts/notice';
 import { PendingActivity } from '@pkgs/ui-root-client-ts/spinner';
 import { useOptionalBreakpoint } from '@pkgs/ui-root-client-ts/theme-context';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+import { iconSize } from '@pkgs/ui-root-shared-ts/sizes';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createSignal, dynamicComponent, Show } from 'solid-js';
+import {
+  type Accessor,
+  type Component,
+  createSignal,
+  dynamicComponent,
+  Show,
+} from 'solid-js';
 import {
   type AlertLifetime,
   type AlertScope,
@@ -310,28 +297,78 @@ export function Allowance(props: {
   );
 }
 
+type IllustrationProps = Pick<IconProps, 'size' | 'dataSet'>;
+type IllustrationComponent = Component<IllustrationProps>;
+
+function IllustrationPlaceholder(props: IllustrationProps): JSX.Element {
+  const edge = (): number =>
+    typeof props.size === 'number' ? props.size : iconSize[props.size ?? 'xl'];
+  return (
+    <svg width={edge()} height={edge()} class="shrink-0" aria-hidden="true" />
+  );
+}
+
+function deferredArt(
+  load: () => Promise<IllustrationComponent>
+): IllustrationComponent {
+  let cached: IllustrationComponent | undefined;
+  let pending: Promise<IllustrationComponent> | undefined;
+  return function DeferredArt(props: IllustrationProps): JSX.Element {
+    const [loaded, setLoaded] = createSignal<{
+      readonly component: IllustrationComponent;
+    } | null>(cached === undefined ? null : { component: cached });
+    if (cached === undefined) {
+      pending ??= load().then((component) => {
+        cached = component;
+        return component;
+      });
+      void pending.then((component) => {
+        setLoaded({ component });
+      });
+    }
+    const Mark = dynamicComponent(
+      () => loaded()?.component ?? IllustrationPlaceholder
+    );
+    return <Mark {...props} />;
+  };
+}
+
+type IllustrationModule = typeof import('@pkgs/ui-root-client-ts/illustration');
+type IllustrationName = {
+  [K in keyof IllustrationModule]: IllustrationModule[K] extends IllustrationComponent
+    ? K
+    : never;
+}[keyof IllustrationModule];
+
+const art = (name: IllustrationName): IllustrationComponent =>
+  deferredArt(() =>
+    import('@pkgs/ui-root-client-ts/illustration').then((m) => m[name])
+  );
+
+const SearchArt = art('SearchArt');
+
 const topics = {
   home: HouseIcon,
-  friends: FriendsArt,
+  friends: art('FriendsArt'),
   games: GamesArt,
-  device: DeviceArt,
-  history: HistoryArt,
-  profile: ProfileArt,
+  device: art('DeviceArt'),
+  history: art('HistoryArt'),
+  profile: art('ProfileArt'),
   search: SearchArt,
-  matchmaking: MatchmakingArt,
-  stats: StatsArt,
-  archive: ArchiveArt,
-  notifications: NotificationsArt,
-  books: BooksArt,
-  puzzle: PuzzleArt,
-  tournaments: TournamentsArt,
-  automation: AutomationArt,
-  rewards: RewardsArt,
-  victory: VictoryArt,
-  settings: SettingsArt,
-  theme: ThemeArt,
-  rules: RulesArt,
-  'time-control': TimeControlArt,
+  matchmaking: art('MatchmakingArt'),
+  stats: art('StatsArt'),
+  archive: art('ArchiveArt'),
+  notifications: art('NotificationsArt'),
+  books: art('BooksArt'),
+  puzzle: art('PuzzleArt'),
+  tournaments: art('TournamentsArt'),
+  automation: art('AutomationArt'),
+  rewards: art('RewardsArt'),
+  victory: art('VictoryArt'),
+  settings: art('SettingsArt'),
+  theme: art('ThemeArt'),
+  rules: art('RulesArt'),
+  'time-control': art('TimeControlArt'),
   locked: LockIcon,
   offline: WifiOffIcon,
   information: InfoIcon,

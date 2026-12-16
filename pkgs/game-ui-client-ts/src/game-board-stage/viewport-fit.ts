@@ -67,6 +67,69 @@ function fitContents(box: HTMLElement, content: HTMLElement) {
   };
 }
 
+const COMPOSITE_FIT_ATTRIBUTES = [
+  'data-fill',
+  'data-layout',
+  'data-has-notice',
+];
+
+const COMPOSITE_SETTLE_PASSES = 6;
+
+function settleFit(read: () => number | undefined): void {
+  let previous = read();
+  for (let pass = 1; pass < COMPOSITE_SETTLE_PASSES; pass++) {
+    const next = read();
+    if (next === previous) return;
+    previous = next;
+  }
+}
+
+function observeAddedChildren(
+  records: readonly MutationRecord[],
+  observer: ReturnType<typeof createFitObserver>
+): void {
+  for (const record of records) {
+    for (const node of record.addedNodes) {
+      if (node instanceof Element)
+        observer?.observe(node, { mutations: false });
+    }
+  }
+}
+
+function observeCompositeChanges(
+  view: Window,
+  content: HTMLElement,
+  observer: ReturnType<typeof createFitObserver>,
+  read: () => number | undefined
+): () => void {
+  let frame: number | null = null;
+  const schedule = (): void => {
+    if (frame !== null) return;
+    frame = view.requestAnimationFrame(() => {
+      frame = null;
+      settleFit(read);
+    });
+  };
+  if (typeof MutationObserver === 'undefined') return () => undefined;
+  const childObserver = new MutationObserver((records) => {
+    observeAddedChildren(records, observer);
+    schedule();
+  });
+  childObserver.observe(content, { childList: true });
+  const stateObserver = new MutationObserver(schedule);
+  stateObserver.observe(content, {
+    attributes: true,
+    attributeFilter: COMPOSITE_FIT_ATTRIBUTES,
+    subtree: true,
+  });
+  return () => {
+    childObserver.disconnect();
+    stateObserver.disconnect();
+    if (frame !== null) view.cancelAnimationFrame(frame);
+    frame = null;
+  };
+}
+
 export function createCompositeFit(region: ElementRef, board: ElementRef) {
   createEffect(
     () => [region(), board()] as const,
@@ -78,9 +141,16 @@ export function createCompositeFit(region: ElementRef, board: ElementRef) {
       const stop = settleBeforePaint(view, read);
       const observer = createFitObserver(view, read);
       for (const element of [box, content, ...content.children])
-        observer?.observe(element);
+        observer?.observe(element, { mutations: false });
+      const stopChanges = observeCompositeChanges(
+        view,
+        content,
+        observer,
+        read
+      );
       return () => {
         stop();
+        stopChanges();
         observer?.disconnect();
       };
     }

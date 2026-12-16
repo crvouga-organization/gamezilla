@@ -1,19 +1,79 @@
-import { useGlobalMenuIdentity } from '@libs/app-env-client-ts/global-menu-identity-context';
+import {
+  type GlobalMenuIdentity,
+  useGlobalMenuIdentity,
+} from '@libs/app-env-client-ts/global-menu-identity-context';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import {
+  AccountMenuTrigger,
+  Portrait,
+  type PortraitPurpose,
+} from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
-import { AppHeaderGlobalMenuView } from './app-header-global-menu-view';
+import { createSignal, Show } from 'solid-js';
 import { createConnectivity } from './use-connectivity';
+
+type MenuViewComponent =
+  typeof import('./app-header-global-menu-view').AppHeaderGlobalMenuView;
+
+function collapsedAccountFace(
+  identity: GlobalMenuIdentity,
+  purpose: PortraitPurpose
+): JSX.Element {
+  const render = identity.avatar;
+  if (render === null) return <Portrait subject="self" purpose={purpose} />;
+  return render(purpose);
+}
 
 /** Wires `AppHeaderGlobalMenuView` to identity, connectivity and navigation. */
 export function AppHeaderGlobalMenu(): JSX.Element {
+  const { t } = useLingui();
   const router = useRouter();
   const connectivity = createConnectivity();
   const menuIdentity = useGlobalMenuIdentity();
+  const [LoadedView, setLoadedView] = createSignal<MenuViewComponent | null>(
+    null
+  );
+  const [wantOpen, setWantOpen] = createSignal(false);
+  let loading = false;
+  const preload = (): void => {
+    if (loading || LoadedView() !== null) return;
+    loading = true;
+    void import('./app-header-global-menu-view')
+      .then((mod) => {
+        setLoadedView(() => mod.AppHeaderGlobalMenuView);
+      })
+      .catch(() => {
+        loading = false;
+      });
+  };
   return (
-    <AppHeaderGlobalMenuView
-      identity={menuIdentity()}
-      connectivity={connectivity.status()}
-      onNavigate={(href) => router.push(href)}
-    />
+    <Show
+      when={LoadedView()}
+      keyed
+      fallback={
+        <AccountMenuTrigger
+          label={t`Account menu`}
+          testId={Handles.statusCurrentUser}
+          onOpen={() => {
+            setWantOpen(true);
+            preload();
+          }}
+          onPreload={preload}
+        >
+          {collapsedAccountFace(menuIdentity(), 'account')}
+        </AccountMenuTrigger>
+      }
+    >
+      {(MenuView) => (
+        <MenuView
+          identity={menuIdentity()}
+          connectivity={connectivity.status()}
+          onNavigate={(href) => router.push(href)}
+          defaultOpen={wantOpen()}
+        />
+      )}
+    </Show>
   );
 }

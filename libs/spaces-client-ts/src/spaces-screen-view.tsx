@@ -10,7 +10,9 @@ import { Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import type { SpacesFilter, SpacesLobbyStatus } from './spaces-lobby-view';
-import { SpacesLobbyView } from './spaces-lobby-view';
+import { preloadSpacesList, SpacesLobbyView } from './spaces-lobby-view';
+
+export { preloadSpacesList };
 
 export type SpacesScreenViewProps = {
   /** `loading` until local data and both lobby reads have answered. */

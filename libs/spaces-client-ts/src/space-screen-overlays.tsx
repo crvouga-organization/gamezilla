@@ -1,16 +1,12 @@
 import { isViewingSpaceClient } from '@libs/spaces-device-shared-ts/space-presence-client-id';
 import { NoteActivity } from '@libs/spaces-shared-ts/space-activity';
 import type { SpaceFeedItem } from '@libs/spaces-shared-ts/space-feed';
+import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useClock } from '@pkgs/clock-client-ts/solid';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
-
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
-import { RemoveSpacePersonModal } from './remove-space-person-modal';
-import { RenameSpaceModal } from './rename-space-modal';
-import { SpaceActivitySheet } from './space-activity-sheet';
-import { SpaceManagement } from './space-management';
 import {
   SPACE_SETTINGS_HOME,
   type SpaceManagementPage,
@@ -20,6 +16,30 @@ import type { SpacePerson } from './space-person-view';
 import { useSpaceRoomClientId } from './space-room-context';
 import type { SpaceFeedLine } from './use-space-feed-words';
 import { useSpaceRoomDispatch } from './use-space-room-selector';
+
+const RemoveSpacePersonModal = deferredComponent(
+  () => import('./remove-space-person-modal'),
+  'RemoveSpacePersonModal',
+  { fallback: () => null }
+);
+
+const RenameSpaceModal = deferredComponent(
+  () => import('./rename-space-modal'),
+  'RenameSpaceModal',
+  { fallback: () => null }
+);
+
+const SpaceActivitySheet = deferredComponent(
+  () => import('./space-activity-sheet'),
+  'SpaceActivitySheet',
+  { fallback: () => null }
+);
+
+const SpaceManagement = deferredComponent(
+  () => import('./space-management'),
+  'SpaceManagement',
+  { fallback: () => null }
+);
 
 export function useSpaceOverlays() {
   const clock = useClock();

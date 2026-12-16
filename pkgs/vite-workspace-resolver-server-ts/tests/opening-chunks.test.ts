@@ -147,14 +147,24 @@ test('boot entries group their dependencies only after opening chunks claim shar
       startup: '/src/root.ts',
       opening: '/src/main.tsx',
       bootEntries: ['/runtime/boot.ts'],
+      deferredEntries: ['/runtime/search.tsx'],
     })
   );
-  expect(groups.at(-1)).toMatchObject({
+  const boot = groups.find((group) => group['name'] === 'boot');
+  const deferred = groups.find((group) => group['name'] === 'search');
+  expect(boot).toMatchObject({
     name: 'boot',
     priority: 0,
     includeDependenciesRecursively: true,
   });
-  const matches = groups.at(-1)?.['test'];
+  expect(deferred).toMatchObject({
+    name: 'search',
+    priority: 0,
+  });
+  expect(Object.hasOwn(deferred ?? {}, 'includeDependenciesRecursively')).toBe(
+    false
+  );
+  const matches = boot?.['test'];
   if (typeof matches !== 'function') throw new Error('Missing boot matcher');
   expect(matches('/repo/runtime/boot.ts')).toBe(true);
   expect(matches('/repo/other/boot.ts')).toBe(false);

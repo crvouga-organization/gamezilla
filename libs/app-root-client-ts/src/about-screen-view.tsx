@@ -122,7 +122,7 @@ export function AboutScreenView(props: AboutScreenViewProps): JSX.Element {
         <Entry
           behavior="read"
           title={t`Platform`}
-          value={props.platform ?? 'web'}
+          value={props.platform ?? 'Web'}
         />
         <Entry behavior="read" title={t`Build mode`} value={buildMode()} />
       </Collection>

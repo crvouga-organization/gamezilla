@@ -85,8 +85,8 @@ export function PerformanceSettingsScreenView(
         title={<Trans>Monitor</Trans>}
         note={
           <Trans>
-            Shows a live FPS / INP top banner. Useful for diagnosing jank on
-            low-end devices. Off by default.
+            Shows frame rate and responsiveness at the top of the screen. Off by
+            default.
           </Trans>
         }
       >

@@ -1,3 +1,4 @@
+import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -7,6 +8,9 @@ import {
 
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
+import { useLeaveSpace } from './use-leave-space';
+import { useSpaceCan } from './use-space-can';
+import { useSpaceDisplayTitle } from './use-space-display-title';
 
 export type LeaveSpaceConfirmModalProps = {
   visible: boolean;
@@ -130,6 +134,27 @@ export function LeaveSpaceConfirmModal(
       taskId="leave-space-confirm"
       submitDataSet={{ testid: Handles.spaceLeaveConfirm }}
       dismissDataSet={{ testid: Handles.spaceMutationDismiss }}
+    />
+  );
+}
+
+export function ConnectedLeaveSpaceConfirmModal(props: {
+  readonly spaceId: string;
+  readonly visible: boolean;
+  readonly onClose: () => void;
+  readonly onSuccess: () => void;
+}): JSX.Element {
+  const leaveSpace = useLeaveSpace();
+  const canStopSpace = useSpaceCan(() => props.spaceId, PERMISSION.spacesStop);
+  const title = useSpaceDisplayTitle(() => props.spaceId);
+  return (
+    <LeaveSpaceConfirmModal
+      visible={props.visible}
+      onClose={props.onClose}
+      operation={() => leaveSpace(props.spaceId)}
+      asHost={canStopSpace()}
+      spaceName={title() || undefined}
+      onSuccess={props.onSuccess}
     />
   );
 }

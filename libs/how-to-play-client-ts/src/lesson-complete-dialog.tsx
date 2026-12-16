@@ -40,7 +40,7 @@ export function PracticeSecondaryActions(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Section purpose="heading">
+    <>
       <Show when={!props.complete || !props.last}>
         <Action
           scope="choice"
@@ -59,7 +59,7 @@ export function PracticeSecondaryActions(props: {
         dataSet={{ testid: 'practice-retry' }}
         run={props.onRetry}
       />
-    </Section>
+    </>
   );
 }
 
@@ -101,12 +101,14 @@ function LessonCompleteActions(props: {
           </Narrative>
         }
       >
-        <PracticeSecondaryActions
-          complete
-          last={props.last}
-          onRetry={props.onRetry}
-          onLeave={props.onLeave}
-        />
+        <Section purpose="heading">
+          <PracticeSecondaryActions
+            complete
+            last={props.last}
+            onRetry={props.onRetry}
+            onLeave={props.onLeave}
+          />
+        </Section>
       </Show>
     </Show>
   );

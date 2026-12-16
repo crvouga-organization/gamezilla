@@ -13,6 +13,7 @@ import {
   untrack,
   useContext,
 } from 'solid-js';
+import { scheduleAfterRevealOrInteraction } from './after-reveal-schedule';
 
 type AnimationFramePort = {
   readonly request: (callback: (timestampMs: number) => void) => number;
@@ -41,6 +42,7 @@ const PASS_THROUGH_OPENING: Opening = {
   quietActivity: () => false,
   afterReveal: (callback) => callback(),
   stage: (run) => run(),
+  step: (run) => run(),
 };
 
 type Startup = Pick<Opening, 'afterReveal' | 'quietActivity' | 'queryTimers'>;
@@ -58,22 +60,28 @@ function createRevealGate(
 ): {
   readonly request: () => void;
   readonly stage: (run: () => void) => void;
+  readonly step: (run: () => void) => void;
 } {
   let waiting = 0;
   let requested = false;
+  const finish = (run: () => void): void => {
+    waiting -= 1;
+    run();
+    if (waiting === 0 && requested) timers.setTimeout(request, 0);
+  };
   const request = (): void => {
     requested = true;
     if (waiting === 0) reveal();
   };
   const stage = (run: () => void): void => {
     waiting += 1;
-    void afterFirstRender(timers, frames).then(() => {
-      waiting -= 1;
-      run();
-      if (waiting === 0 && requested) timers.setTimeout(request, 0);
-    });
+    void afterFirstRender(timers, frames).then(() => finish(run));
   };
-  return { request, stage };
+  const step = (run: () => void): void => {
+    waiting += 1;
+    timers.setTimeout(() => finish(run), 0);
+  };
+  return { request, stage, step };
 }
 
 function createShellReveal(
@@ -147,6 +155,7 @@ export function BrowserOpening(props: {
         quietActivity,
         afterReveal,
         stage: gate.stage,
+        step: gate.step,
       }}
     >
       {props.children}
@@ -174,10 +183,46 @@ export function OpeningStage(props: {
   return <Show when={due()}>{props.children}</Show>;
 }
 
-export {
-  registerUiAgentTools,
-  renderApplication,
-} from '@pkgs/ui-root-client-ts/render-application';
+export function OpeningStep(props: {
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const opening = useTransition();
+  const timers = opening.queryTimers();
+  if (timers === null) return props.children;
+  const [due, setDue] = createSignal(false);
+  let alive = true;
+  onCleanup(() => {
+    alive = false;
+  });
+  const advance = (): void => {
+    if (alive) setDue(true);
+  };
+  if (opening.step !== undefined) opening.step(advance);
+  else timers.setTimeout(advance, 0);
+  return <Show when={due()}>{props.children}</Show>;
+}
+
+export type AfterRevealProps = {
+  readonly timers: Timers;
+  readonly delayMs: number;
+  readonly immediateEvent?: string | undefined;
+  readonly onDue: () => void;
+};
+
+export function AfterReveal(props: AfterRevealProps): JSX.Element {
+  const opening = useContext(OpeningContext);
+  const cancel = scheduleAfterRevealOrInteraction({
+    opening,
+    timers: props.timers,
+    fn: () => props.onDue(),
+    delayMs: props.delayMs,
+    ...(props.immediateEvent === undefined
+      ? {}
+      : { immediateEvent: props.immediateEvent }),
+  });
+  onCleanup(cancel);
+  return null;
+}
 
 export {
   ConnectionDiagnostics,

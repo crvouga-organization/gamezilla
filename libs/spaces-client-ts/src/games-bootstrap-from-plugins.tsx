@@ -2,7 +2,6 @@ import type {
   GameClientDefinition,
   GameDefinition,
 } from '@libs/spaces-shared-ts/game';
-import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
 import { useClock } from '@pkgs/clock-client-ts/solid';
 import { GameFeedback } from '@pkgs/game-sensory-client-ts/feedback';
 import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
@@ -13,12 +12,12 @@ import { createEffect, createMemo, createSignal } from 'solid-js';
 import { GamesRegistryProvider } from './games-registry-context';
 import type { SpaceRoomModule } from './space-module-context';
 import { SpaceModuleProvider } from './space-module-context';
+import {
+  preloadSpaceRoomComposer,
+  SPACE_ROOM_COMPOSER,
+} from './space-room-composer';
 
-const SPACE_ROOM_COMPOSER = deferredModule(
-  () => import('@libs/spaces-shared-ts/load-game-plugins')
-);
-
-export const preloadSpaceRoomComposer = SPACE_ROOM_COMPOSER.load;
+export { preloadSpaceRoomComposer };
 
 export type GamesBootstrapFromPluginsProps = {
   readonly games: readonly GameDefinition[];

@@ -106,6 +106,18 @@
   display: grid;
   gap: var(--ui-space-2);
 }
+.layout[data-layout="stacked"]:not([data-fill="true"])[data-task="puzzle"]
+  .tray:has(.rack:not(:empty)) {
+  min-height: calc(
+    2lh +
+    3rem +
+    var(--ui-space-1) *
+    2 +
+    var(--ui-control-size-lg) +
+    var(--ui-space-2) *
+    2
+  );
+}
 
 .layout[data-layout="wide"] {
   --word-tile-fitted-size: 28rem;
@@ -179,8 +191,20 @@
     var(--ui-control-size-md)
   );
 }
-:global([data-board-workspace="true"])
-  .layout[data-fill="true"][data-layout="stacked"]
+.layout[data-fill="true"][data-layout="stacked"][data-task="puzzle"] .tray {
+  min-height: calc(
+    2lh +
+    3rem +
+    var(--ui-space-1) *
+    2 +
+    var(--ui-control-size-lg)
+  );
+}
+:is(
+    :global([data-board-workspace="true"])
+      .layout[data-fill="true"][data-layout="stacked"],
+    .layout[data-task="puzzle"][data-layout="stacked"]
+  )
   .rack {
   margin-inline: var(--ui-space-4);
   @media (max-width: 359px) {
@@ -200,7 +224,7 @@
   );
   --word-tile-fitted-margin: auto;
 }
-.layout[data-fill="true"][data-layout="stacked"] .board [data-square-details] {
+.layout[data-layout="stacked"] .board [data-square-details] {
   padding-inline: var(--ui-space-4);
 }
 .layout[data-fill="true"][data-layout="wide"] {

@@ -1,9 +1,12 @@
 // @io-wall-ok platform build
+import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { NetworkStatePort } from '@pkgs/device-shared-ts/network-state';
 import { createSignal, onCleanup } from 'solid-js';
 
 import type { OfflineNetworkController } from './offline-network-controller';
 import { createOfflineNetworkState } from './offline-network-state';
+
+const OFFLINE_PLAY_REGISTER_IDLE_MS = 60_000;
 
 type Availability = 'preparing' | 'ready' | 'unavailable';
 const [availability, setAvailability] = createSignal<Availability>();
@@ -30,10 +33,33 @@ async function installGames(workers: ServiceWorkerContainer): Promise<void> {
   }
 }
 
+function scheduleStartAfterReveal(args: {
+  readonly opening: { afterReveal: (callback: () => void) => void } | null;
+  readonly timers: Pick<Timers, 'setTimeout' | 'clearTimeout'>;
+  readonly isDisposed: () => boolean;
+  readonly start: () => void;
+}): () => void {
+  let idleTimer: unknown;
+  let armed = false;
+  args.opening?.afterReveal(() => {
+    if (args.isDisposed()) return;
+    armed = true;
+    idleTimer = args.timers.setTimeout(() => {
+      armed = false;
+      args.start();
+    }, OFFLINE_PLAY_REGISTER_IDLE_MS);
+  });
+  return () => {
+    if (armed) args.timers.clearTimeout(idleTimer);
+    armed = false;
+  };
+}
+
 export function prepareOfflinePlay(
   opening: { afterReveal: (callback: () => void) => void } | null,
   preference: OfflineNetworkController,
-  physical: NetworkStatePort
+  physical: NetworkStatePort,
+  timers: Pick<Timers, 'setTimeout' | 'clearTimeout'>
 ): void {
   if (!import.meta.env.PROD || import.meta.env.MODE === 'mobile') return;
   if (!('serviceWorker' in navigator)) {
@@ -57,12 +83,8 @@ export function prepareOfflinePlay(
     );
   let disposed = false;
   let unsubscribe: (() => void) | undefined;
-  onCleanup(() => {
-    disposed = true;
-    unsubscribe?.();
-    workers.removeEventListener('controllerchange', report);
-  });
-  opening?.afterReveal(() => {
+  const start = (): void => {
+    if (disposed) return;
     void preference.ready().then(() => {
       if (disposed) return;
       workers.addEventListener('controllerchange', report);
@@ -73,6 +95,18 @@ export function prepareOfflinePlay(
         }
       );
     });
+  };
+  const cancelTimer = scheduleStartAfterReveal({
+    opening,
+    timers,
+    isDisposed: () => disposed,
+    start,
+  });
+  onCleanup(() => {
+    disposed = true;
+    cancelTimer();
+    unsubscribe?.();
+    workers.removeEventListener('controllerchange', report);
   });
 }
 

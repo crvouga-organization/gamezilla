@@ -1,9 +1,9 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import type {
   SpaceCardData,
   SpaceCardQuickActions,
 } from '@pkgs/collab-ui-client-ts/space-directory';
-import { useSpaceCardsComplete } from '@pkgs/collab-ui-client-ts/space-directory';
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import {
@@ -13,8 +13,36 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
-import { SpacesList } from './spaces-list';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  Show,
+} from 'solid-js';
+
+const SpacesList = deferredComponent(
+  () => import('./spaces-list'),
+  'SpacesList'
+);
+
+export function preloadSpacesList(): Promise<void> {
+  return SpacesList.preload().then(() => undefined);
+}
+
+function useSpaceCardsComplete(enabled: Accessor<boolean>): Accessor<boolean> {
+  const [complete, setComplete] = createSignal(
+    SpacesList.isLoaded?.() ?? false
+  );
+  createEffect(enabled, (active) => {
+    if (!active || complete()) return;
+    const settled = (): void => {
+      setComplete(true);
+    };
+    void preloadSpacesList().then(settled, settled);
+  });
+  return complete;
+}
 
 export type SpacesLobbyStatus = 'loading' | 'ready';
 
@@ -238,7 +266,7 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
   const hosted = createMemo(() =>
     props.spaces.filter((space) => space.hostedByViewer)
   );
-  const complete = useSpaceCardsComplete();
+  const complete = useSpaceCardsComplete(() => props.spaces.length > 0);
   const shared = createMemo(() =>
     props.spaces.filter((space) => !space.hostedByViewer)
   );
@@ -259,7 +287,9 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
   };
   return (
     <Show
-      when={props.status === 'ready' && complete()}
+      when={
+        props.status === 'ready' && (props.spaces.length === 0 || complete())
+      }
       fallback={
         <Section purpose="process">
           <Loading scope="page" caption={<Trans>Loading your spaces…</Trans>} />

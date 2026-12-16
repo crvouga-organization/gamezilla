@@ -10,7 +10,7 @@ import {
   useAudioPlaybackPort,
   useOptionalSoundEngine,
   useOptionalSoundsPreference,
-} from '@pkgs/sounds-client-ts/solid';
+} from '@pkgs/sounds-client-ts/contexts';
 import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
 import { SONIC_SPEECH } from '@pkgs/sounds-shared-ts/sonic-identity';
 import type {
@@ -71,6 +71,7 @@ type LazyTtsOptions = {
   readonly audio: AudioPlaybackPort;
   readonly volume: () => number;
   readonly initialProgress?: CompanionDownload | null | undefined;
+  readonly preloadOnly?: boolean | undefined;
   readonly setSnapshot: (snapshot: TtsPlayerSnapshot) => void;
   readonly setCurrentText: (text: string) => void;
 };
@@ -163,7 +164,7 @@ function createLazyTtsController(options: LazyTtsOptions) {
   const [progress, report] = createSignal<CompanionDownload | null>(
     options.initialProgress ?? null
   );
-  let preloadOnly = false;
+  let preloadOnly = options.preloadOnly === true;
   let active: AbortSignal | undefined;
   const runtime = createRuntimeLoader(options);
   const loadRuntime = runtime.load;
@@ -233,7 +234,7 @@ export type TtsProviderProps = ParentProps<{
   /** Origin of the API Worker, e.g. `https://api.example.com`. */
   readonly apiUrl: string;
   /** Preload every cue and skip playback if the recording is not ready. */
-  readonly preloadCompanion?: boolean;
+  readonly preloadCompanion?: boolean | Accessor<boolean>;
   /** Optional transport for static recordings. */
   readonly fetch?: FetchFn;
 }>;
@@ -255,18 +256,15 @@ function setupCompanionPreload(
   controller: ReturnType<typeof createLazyTtsController>,
   online: () => boolean,
   origin: ReturnType<typeof useOptionalOriginAvailability>
-): void {
+): (() => void) | undefined {
   let available = online();
   controller.warm(available);
-  if (origin) {
-    onCleanup(
-      origin.subscribe(() => {
-        if (available === online()) return;
-        available = online();
-        controller.warm(available);
-      })
-    );
-  }
+  if (!origin) return undefined;
+  return origin.subscribe(() => {
+    if (available === online()) return;
+    available = online();
+    controller.warm(available);
+  });
 }
 
 function wireTtsEffects(args: {
@@ -308,6 +306,7 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
   const [snapshot, setSnapshot] =
     createSignal<TtsPlayerSnapshot>(IDLE_SNAPSHOT);
   const [currentText, setCurrentText] = createSignal<string | null>(null);
+  const companionOption = untrack(() => props.preloadCompanion);
   const controller = untrack(() =>
     createLazyTtsController({
       apiUrl: props.apiUrl,
@@ -315,9 +314,9 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
       fetch: props.fetch ?? http.fetch.bind(http),
       audio,
       volume: () => untrack(speechVolume),
-      initialProgress: props.preloadCompanion
-        ? { saved: 0, total: 0, busy: true }
-        : null,
+      initialProgress:
+        companionOption === true ? { saved: 0, total: 0, busy: true } : null,
+      preloadOnly: companionOption !== undefined && companionOption !== false,
       setSnapshot,
       setCurrentText,
     })
@@ -325,8 +324,16 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
   wireTtsEffects({ controller, speechVolume, snapshot, soundEngine });
   const origin = useOptionalOriginAvailability();
   const online = () => !origin || origin.getSnapshot().phase === 'available';
-  if (untrack(() => props.preloadCompanion)) {
-    setupCompanionPreload(controller, online, origin);
+  if (companionOption === true) {
+    const unsubscribe = setupCompanionPreload(controller, online, origin);
+    if (unsubscribe) onCleanup(unsubscribe);
+  } else if (typeof companionOption === 'function') {
+    let started = false;
+    createEffect(companionOption, (enabled) => {
+      if (!enabled || started) return undefined;
+      started = true;
+      return setupCompanionPreload(controller, online, origin);
+    });
   }
   const current = createMemo<TtsCurrent | null>(() => {
     const url = snapshot().currentUrl;

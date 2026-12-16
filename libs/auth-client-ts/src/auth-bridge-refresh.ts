@@ -364,6 +364,7 @@ export class AuthBridgeRefresh {
   }
 
   private async ensureAnonUserWithRetries(userId: string): Promise<string> {
+    await this.deps.waitUntilAvailable?.();
     for (let attempt = 0; attempt < MAX_RETRY_ATTEMPTS; attempt++) {
       try {
         const result = await ensureAnonAuth({

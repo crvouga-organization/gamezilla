@@ -6,7 +6,6 @@ import {
   deferredComponent,
   deferredModule,
 } from '@pkgs/async-root-client-ts/deferred-component';
-import { GameReference } from '@pkgs/collab-ui-client-ts/space-directory';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
@@ -15,7 +14,6 @@ import {
   MatchActivityFallback,
   MatchLeaderboardFallback,
 } from './profile-match-fallbacks';
-import { useUnfinishedGame } from './use-unfinished-game';
 
 const MULTIPLAYER_LINK_SCREEN = deferredModule(
   () => import('./multiplayer-link-screen')
@@ -35,20 +33,19 @@ const ReturnToGameInSpace = deferredComponent(
   'ReturnToGameInSpace',
   { fallback: () => null }
 );
-const DeferredReturnToActiveGame = deferredComponent(
-  () => import('./return-to-game-offer'),
-  'ReturnToActiveGame',
+const ReturnToActiveGame = deferredComponent(
+  () => import('./return-to-active-game-dock'),
+  'ReturnToActiveGameDock',
   { fallback: () => null }
 );
 
-function ReturnToActiveGame(): JSX.Element {
-  const { game } = useUnfinishedGame();
-  return (
-    <Show when={game() !== null}>
-      <DeferredReturnToActiveGame />
-    </Show>
-  );
-}
+const GameReference = deferredComponent(
+  () => import('./profile-match-activity'),
+  'GameArtSlot',
+  {
+    fallback: () => <MatchActivityFallback />,
+  }
+);
 
 const MultiplayerLinkScreen = deferredComponent(
   MULTIPLAYER_LINK_SCREEN.load,

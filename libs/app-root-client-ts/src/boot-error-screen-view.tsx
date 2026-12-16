@@ -26,7 +26,7 @@ function BootErrorTitle(props: {
 }): JSX.Element {
   const productName = PRODUCT_NAME;
   return (
-    <Switch fallback={<Trans>Could not start local database</Trans>}>
+    <Switch fallback={<Trans>Could not open saved data</Trans>}>
       <Match when={props.kind === 'otherTab'}>
         <Trans>{productName} is open in another tab</Trans>
       </Match>
@@ -68,9 +68,9 @@ function BootErrorBody(
 /**
  * Full-screen boot failure of this device's local database, presentational:
  * reload first, with a separately confirmed local reset when another tab
- * stopped sharing the database, and a way to report the bug.
- * `LocalDatabaseBootErrorScreen` classifies
- * the error and runs the recovery.
+ * stopped sharing the database or opening saved data failed, and a way to
+ * report the bug. `LocalDatabaseBootErrorScreen` classifies the error and
+ * runs the recovery.
  */
 export function LocalDatabaseBootErrorScreenView(
   props: LocalDatabaseBootErrorScreenViewProps
@@ -89,7 +89,7 @@ export function LocalDatabaseBootErrorScreenView(
           onClick: () => props.onReload(),
         }}
         secondary={
-          props.kind === 'otherTab'
+          props.kind === 'otherTab' || props.kind === 'failed'
             ? {
                 label: t`Reset local data`,
                 onClick: () => setConfirmReset(true),

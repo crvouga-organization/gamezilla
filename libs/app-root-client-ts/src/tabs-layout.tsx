@@ -1,4 +1,6 @@
+import { useLocalDbReady } from '@libs/app-env-client-ts/local-db-ready-context';
 import type { SubRoute } from '@libs/sub-client-ts/client';
+import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import {
   normalizePath,
@@ -10,6 +12,7 @@ import {
   PrimaryJourney,
   useDestinations,
 } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { OpeningStep } from '@pkgs/ui-shell-client-ts/opening';
 import type { RouteSectionProps } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import {
@@ -33,7 +36,11 @@ import {
   monotonicPerfNow,
   scheduleTabSwitchFrameCheck,
 } from './perf-assertions';
-import { SettingsScreen } from './settings-screen';
+
+const SettingsScreen = deferredComponent(
+  () => import('./settings-screen'),
+  'SettingsScreen'
+);
 
 const PersistentTabDeckContext = createContext<boolean>(false);
 
@@ -76,8 +83,9 @@ function TabDeckDocks(props: { readonly shown: boolean }): JSX.Element {
   const pathname = usePathname();
   const router = useRouter();
   const subs = useAppSubs();
+  const dbReady = useLocalDbReady();
   const docks = (): JSX.Element => (
-    <Show when={props.shown}>
+    <Show when={props.shown && dbReady()}>
       <Loading fallback={null}>
         <For each={subs.tabsDocks}>{(Dock) => <Dock />}</For>
       </Loading>
@@ -114,7 +122,11 @@ function TabDeckSurface(props: {
         <OpeningRoute path={route.path} screen={route.component} />
       )}
       fallback={props.fallbackChildren?.()}
-      navigation={<TabDeckDocks shown={routes.active() !== undefined} />}
+      navigation={
+        <OpeningStep>
+          <TabDeckDocks shown={routes.active() !== undefined} />
+        </OpeningStep>
+      }
     />
   );
 }

@@ -46,7 +46,7 @@ test('only offline prefetch loads the leave and stop dialogs when entering a spa
   }
 });
 
-test('spaces sub-client prefetch resolves the /space/:id route component before going offline', async () => {
+test('spaces sub-client prefetch stays lightweight while /space/:id still preloads on demand', async () => {
   const client = createSpacesClient({
     registry: { games: [], clients: [] },
   });
@@ -55,6 +55,14 @@ test('spaces sub-client prefetch resolves the /space/:id route component before 
   expect(route).toBeDefined();
   const SpaceRoute = route?.component;
   expect(SpaceRoute).toBeDefined();
+  if (
+    !SpaceRoute ||
+    !('preload' in SpaceRoute) ||
+    typeof SpaceRoute.preload !== 'function'
+  ) {
+    throw new Error('The space route must be preloadable');
+  }
+  await SpaceRoute.preload();
 
   let showedDeferredFallback = false;
   render(() => (
@@ -65,7 +73,7 @@ test('spaces sub-client prefetch resolves the /space/:id route component before 
           return <Observation testId="deferred-loading" />;
         }}
       >
-        {SpaceRoute !== undefined ? <SpaceRoute /> : null}
+        <SpaceRoute />
       </DeferredFallback>
     </Errored>
   ));

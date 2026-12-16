@@ -1,9 +1,10 @@
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import { z } from 'zod';
+import { PROFILES_BY_IDS_QUERY_NAME } from './profiles-by-ids-name';
 
 export const profilesByIds = defineQuery({
-  name: 'profilesByIds',
+  name: PROFILES_BY_IDS_QUERY_NAME,
   params: z.object({
     ids: z.array(z.string().min(1)).min(1).max(200),
   }),

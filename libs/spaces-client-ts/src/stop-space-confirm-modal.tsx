@@ -4,6 +4,8 @@ import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import { useSpaceDisplayTitle } from './use-space-display-title';
+import { useStopSpace } from './use-stop-space';
 
 export type StopSpaceConfirmModalProps = {
   visible: boolean;
@@ -49,6 +51,25 @@ export function StopSpaceConfirmModal(
       taskId="stop-space-confirm"
       submitDataSet={{ testid: Handles.spaceStopConfirm }}
       dismissDataSet={{ testid: Handles.spaceMutationDismiss }}
+    />
+  );
+}
+
+export function ConnectedStopSpaceConfirmModal(props: {
+  readonly spaceId: string;
+  readonly visible: boolean;
+  readonly onClose: () => void;
+  readonly onSuccess: () => void;
+}): JSX.Element {
+  const stopSpace = useStopSpace();
+  const title = useSpaceDisplayTitle(() => props.spaceId);
+  return (
+    <StopSpaceConfirmModal
+      visible={props.visible}
+      onClose={props.onClose}
+      operation={() => stopSpace(props.spaceId)}
+      spaceName={title() || undefined}
+      onSuccess={props.onSuccess}
     />
   );
 }

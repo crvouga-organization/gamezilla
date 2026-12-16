@@ -13,16 +13,43 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import { useOpening } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
+import { createSignal, onCleanup } from 'solid-js';
+
+const COMPANION_PRELOAD_IDLE_MS = 60_000;
+
+function usePostRevealIdle(): () => boolean {
+  const env = useClientEnv();
+  const opening = useOpening();
+  const [ready, setReady] = createSignal(false);
+  let timer: unknown;
+  onCleanup(() => {
+    if (timer !== undefined) env.timers.clearTimeout(timer);
+  });
+  opening.afterReveal(() => {
+    timer = env.timers.setTimeout(
+      () => setReady(true),
+      COMPANION_PRELOAD_IDLE_MS
+    );
+  });
+  return ready;
+}
 
 const dialogue = deferredModule(
   () => import('@pkgs/game-companion-shared-ts/companion-dialogue')
 );
 
 function preloadDialogue() {
+  const env = useClientEnv();
   const tts = useTts();
   const opening = useOpening();
   const preload = () => void dialogue.load().catch(() => undefined);
-  opening.afterReveal(preload);
+  let timer: unknown;
+  onCleanup(() => {
+    if (timer !== undefined) env.timers.clearTimeout(timer);
+  });
+  opening.afterReveal(() => {
+    timer = env.timers.setTimeout(preload, COMPANION_PRELOAD_IDLE_MS);
+  });
   let choose: ReturnType<typeof createCompanionDialogue> | undefined;
   return (query: CompanionQuery, now: number) => {
     choose ??= dialogue.peek()?.createCompanionDialogue(tts.hasRecording);
@@ -41,9 +68,10 @@ export function AppServicesProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const env = useClientEnv();
+  const companionReady = usePostRevealIdle();
   return (
     <ObjectStoreProvider value={env.objectStore}>
-      <TtsProvider apiUrl={env.serverUrl} preloadCompanion>
+      <TtsProvider apiUrl={env.serverUrl} preloadCompanion={companionReady}>
         <CompanionVoiceProvider
           createDialogue={preloadDialogue}
           value={createSpeak}

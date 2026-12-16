@@ -1,7 +1,11 @@
 import { finalScoring } from '@libs/word-tiles-shared-ts/word-tiles-play';
 import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
 import { t } from '@lingui/core/macro';
-import { BlankChoice, WordPlay } from '@pkgs/game-board-ui-client-ts/letters';
+import {
+  BlankChoice,
+  type LetterCell,
+  WordPlay,
+} from '@pkgs/game-board-ui-client-ts/letters';
 import type { GameFrameBoardSession } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
@@ -14,11 +18,11 @@ import { MoveChoices } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Alert, Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
+import { type Accessor, createMemo, For, Show } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import { wordTilesActions } from './word-tiles-actions';
 import { assignBlank, pressCell } from './word-tiles-candidate';
-import { boardCells, createDraftCells, rackTiles } from './word-tiles-cells';
+import { createDraftCells, rackTiles } from './word-tiles-cells';
 import { useMoveConfirmation } from './word-tiles-confirmation';
 import { createWordTilesDraft, type WordTilesDraft } from './word-tiles-draft';
 import { seatName, WordTilesPreviewPanel } from './word-tiles-panels';
@@ -29,6 +33,7 @@ import { letterRules } from './word-tiles-turn';
 function seatCommands(props: {
   draft: WordTilesDraft;
   position: WordTilesPosition;
+  cells: Accessor<readonly LetterCell[]>;
   random: () => number;
 }) {
   return {
@@ -36,25 +41,25 @@ function seatCommands(props: {
       return <LocalActions draft={props.draft} random={props.random} />;
     },
     get response() {
-      return <DraftControls draft={props.draft} position={props.position} />;
+      return (
+        <DraftControls
+          draft={props.draft}
+          position={props.position}
+          cells={props.cells}
+        />
+      );
     },
   };
 }
-function SeatBoard(props: {
-  draft: WordTilesDraft;
-  position: WordTilesPosition;
-  random: () => number;
-}): JSX.Element {
+function seatTurn(
+  props: {
+    draft: WordTilesDraft;
+    position: WordTilesPosition;
+    random: () => number;
+  },
+  cells: () => readonly LetterCell[]
+) {
   const device = useSpaceSessionStatus();
-  const recent = lastMove.use();
-  const points = tilePoints.use();
-  const bonuses = bonusLabels.use();
-  const cells = createDraftCells(
-    () => props.position,
-    () => props.draft.candidate(),
-    () => props.draft.editable(),
-    () => (recent() ? props.draft.props.lastAction : null)
-  );
   const tiles = createMemo(() =>
     rackTiles(props.draft.candidate(), props.draft.editable())
   );
@@ -65,8 +70,16 @@ function SeatBoard(props: {
       (change) => props.draft.update(change)
     )
   );
-  const controls = () => (device?.readOnly ? null : seatCommands(props));
-  const turn = createMemo(() =>
+  const controls = () =>
+    device?.readOnly
+      ? null
+      : seatCommands({
+          draft: props.draft,
+          position: props.position,
+          cells,
+          random: props.random,
+        });
+  return createMemo(() =>
     props.draft.props.hand === null
       ? null
       : {
@@ -81,6 +94,23 @@ function SeatBoard(props: {
           },
         }
   );
+}
+
+function SeatBoard(props: {
+  draft: WordTilesDraft;
+  position: WordTilesPosition;
+  random: () => number;
+}): JSX.Element {
+  const recent = lastMove.use();
+  const points = tilePoints.use();
+  const bonuses = bonusLabels.use();
+  const cells = createDraftCells(
+    () => props.position,
+    () => props.draft.candidate(),
+    () => props.draft.editable(),
+    () => (recent() ? props.draft.props.lastAction : null)
+  );
+  const turn = seatTurn(props, cells);
   return (
     <>
       <LexiconRecovery draft={props.draft} />
@@ -149,6 +179,7 @@ function DraftBoard(props: {
 function DraftControls(props: {
   draft: WordTilesDraft;
   position: WordTilesPosition;
+  cells: Accessor<readonly LetterCell[]>;
 }): JSX.Element {
   const testId = () => props.draft.props.testId;
   const bonuses = bonusLabels.use();
@@ -161,7 +192,7 @@ function DraftControls(props: {
           <BlankChoice
             bonuses={bonuses()}
             testId={testId()}
-            cells={boardCells(props.position, props.draft.candidate(), false)}
+            cells={props.cells()}
             index={props.draft.candidate().blankAt ?? 0}
             summary={t`Scores: ${props.position.scores
               .map((score, index) => `${seatName(index)} ${score}`)

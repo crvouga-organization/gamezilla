@@ -1,6 +1,9 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
 import { RecommendedSpacesView } from '@libs/spaces-client-ts/recommended-spaces-section';
-import { SpacesScreenView } from '@libs/spaces-client-ts/spaces-screen-view';
+import {
+  preloadSpacesList,
+  SpacesScreenView,
+} from '@libs/spaces-client-ts/spaces-screen-view';
 import {
   ARCHIVED_SPACES,
   LOBBY_SPACES,
@@ -17,7 +20,7 @@ import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 
-beforeAll(() => preloadSpaceCards());
+beforeAll(() => Promise.all([preloadSpaceCards(), preloadSpacesList()]));
 afterEach(cleanup);
 
 const router: AppRouter = {

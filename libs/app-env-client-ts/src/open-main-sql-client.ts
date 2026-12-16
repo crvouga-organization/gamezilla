@@ -1,5 +1,4 @@
 import { getMainSqliteDbName } from '@libs/app-root-shared-ts/main-sqlite-db-name';
-import { technicalName } from '@libs/product-identity-shared-ts/technical-names';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -9,8 +8,9 @@ import {
   recordLocalDatabaseOpen,
   traceBrowserStartup,
 } from './browser-boundaries';
+import { OPFS_WIPE_CHANNEL } from './opfs-wipe-channel';
 
-export const OPFS_WIPE_CHANNEL = technicalName(['opfs', 'wipe']);
+export { OPFS_WIPE_CHANNEL } from './opfs-wipe-channel';
 
 export type CreateWebSqlClient = (
   dbName: string,

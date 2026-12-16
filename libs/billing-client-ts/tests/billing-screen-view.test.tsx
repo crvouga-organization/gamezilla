@@ -77,7 +77,7 @@ describe('billing screen: every caller × row × switch × customer', () => {
       );
       renderView(view);
       expect(screen.getByTestId(Handles.billingTier).textContent).toBe(
-        view.tier
+        view.tier === 'paid' ? 'Plus' : 'Free'
       );
       expect(present(Handles.billingSubscribe)).toBe(
         view.primary === 'subscribe'
@@ -192,30 +192,42 @@ describe('billing screen layout', () => {
     ).not.toBeNull();
     expect(screen.getByTestId(Handles.billingScreen)).toBeTruthy();
   });
+});
 
-  test('renders store-localized display prices when storePrices override catalog prices', () => {
-    const harness = createHarnessClock();
-    const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
-    const view = buildBillingView(inputFor('account', 'none', true, false));
-    render(() => (
-      <I18nProvider i18n={i18n}>
-        <ClockProvider clock={harness.clock} timers={harness.timers}>
-          <TaskContext viewport={{ width: 1024, height: 768 }}>
-            <BillingScreenBody
-              view={view}
-              offer={PLUS_MEMBERSHIP_OFFER}
-              locale="en-US"
-              formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
-              actions={NO_ACTIONS}
-              storePrices={{ subscription_monthly: '£5.99' }}
-            />
-          </TaskContext>
-        </ClockProvider>
-      </I18nProvider>
-    ));
-    const monthly = screen.getByTestId(
-      Handles.billingPrice('subscription_monthly')
-    );
-    expect(monthly.textContent).toContain('£5.99');
-  });
+test('renders store-localized display prices when storePrices override catalog prices', () => {
+  const harness = createHarnessClock();
+  const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
+  const view = buildBillingView(inputFor('account', 'none', true, false));
+  render(() => (
+    <I18nProvider i18n={i18n}>
+      <ClockProvider clock={harness.clock} timers={harness.timers}>
+        <TaskContext viewport={{ width: 1024, height: 768 }}>
+          <BillingScreenBody
+            view={view}
+            offer={PLUS_MEMBERSHIP_OFFER}
+            locale="en-US"
+            formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
+            actions={NO_ACTIONS}
+            storePrices={{
+              subscription_monthly: '£5.99',
+              subscription_yearly: '£39.99',
+            }}
+          />
+        </TaskContext>
+      </ClockProvider>
+    </I18nProvider>
+  ));
+  const monthly = screen.getByTestId(
+    Handles.billingPrice('subscription_monthly')
+  );
+  expect(monthly.textContent).toContain('£5.99');
+  const yearly = screen.getByTestId(
+    Handles.billingPrice('subscription_yearly')
+  );
+  expect(yearly.textContent).toContain('£39.99');
+  expect(yearly.textContent).toContain('per year');
+  expect(yearly.textContent).not.toContain('/month');
+  expect(yearly.textContent).not.toContain('$');
+  expect(screen.getByText('Manage or cancel anytime')).toBeDefined();
+  expect(screen.queryByText(/from the billing portal/)).toBeNull();
 });

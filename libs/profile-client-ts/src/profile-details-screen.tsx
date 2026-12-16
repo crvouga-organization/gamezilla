@@ -84,7 +84,13 @@ function useProfileDetailsDraft() {
 
   createEffect(details, (d) => {
     const hasAny =
-      d.city !== null || d.country !== null || d.playStyle !== null;
+      d.city !== null ||
+      d.region !== null ||
+      d.country !== null ||
+      d.timezone !== null ||
+      d.latitudeMicros !== null ||
+      d.longitudeMicros !== null ||
+      d.playStyle !== null;
     if (initialized() || !hasAny) return;
     setDraft(draftFromDetails(d));
     setInitialized(true);

@@ -44,7 +44,10 @@ export async function billingTier(
   s: ProductHarness,
   actorId: string
 ): Promise<string | null> {
-  return await nodeText(s, actorId, [Handles.billingTier]);
+  return (
+    (await nodeAttribute(s, actorId, [Handles.billingTier], 'data-tier')) ??
+    (await nodeText(s, actorId, [Handles.billingTier]))
+  );
 }
 
 async function creditCentsShown(

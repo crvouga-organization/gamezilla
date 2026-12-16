@@ -19,7 +19,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The open failed outright: its own message, and Reload app. */
+/** The open failed outright: its own message, Reload app, and Reset local data. */
 export const Failed: Story = {};
 
 /** The open hung past the watchdog, as after a stale-worker update. */
@@ -72,5 +72,24 @@ export const ReportBug: Story = {
     const report = await canvas.findByRole('button', { name: 'Send feedback' });
     await userEvent.click(report);
     await expect(args.onReportBug).toHaveBeenCalledOnce();
+  },
+};
+
+/** A failed database open also lets the person reset local data after confirmation. */
+export const FailedResetAndReload: Story = {
+  args: { kind: 'failed' },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const reset = await canvas.findByRole('button', {
+      name: 'Reset local data',
+    });
+    await userEvent.click(reset);
+    await expect(args.onReset).not.toHaveBeenCalled();
+    const confirm = await within(canvasElement.ownerDocument.body).findByRole(
+      'button',
+      { name: 'Reset and reload' }
+    );
+    await userEvent.click(confirm);
+    await expect(args.onReset).toHaveBeenCalledOnce();
   },
 };

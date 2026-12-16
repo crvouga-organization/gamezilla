@@ -74,6 +74,10 @@ function Drawing(props: {
   const remote = createRemoteDrawing(props);
   const drawingPair = createMemo(() => remote()?.pairId ?? drawing.scenePair());
   const state = () => remote()?.state ?? drawing.preview();
+  const joined = createMemo(() => connectedPairs(props.definition, state()), {
+    equals: (a, b) =>
+      a.length === b.length && a.every((pair, index) => pair === b[index]),
+  });
   const severed = createMemo(() => {
     if (!showCutPaths()) return undefined;
     const preview = remote();
@@ -88,7 +92,7 @@ function Drawing(props: {
       labelState={remote()?.state ?? drawing.labelState()}
       definition={props.definition}
       state={state()}
-      joined={connectedPairs(props.definition, state())}
+      joined={joined()}
       severed={severed()}
       drawingPair={drawingPair()}
       rejected={flashBlocked() ? drawing.rejected() : undefined}

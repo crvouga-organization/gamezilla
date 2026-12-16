@@ -1,4 +1,4 @@
-import { changeDestination } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { changeDestination } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { type Accessor, createMemo } from 'solid-js';

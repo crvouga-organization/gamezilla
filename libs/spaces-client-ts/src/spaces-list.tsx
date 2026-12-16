@@ -6,6 +6,7 @@ import {
 } from '@pkgs/collab-ui-client-ts/space-directory';
 import type { JSX } from '@solidjs/web';
 import { SpacePersonAvatar } from './space-person-view';
+
 export function SpacesList(props: {
   readonly spaces: readonly SpaceCardData[];
   readonly onOpenSpace: (spaceId: string) => void;

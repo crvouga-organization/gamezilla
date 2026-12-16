@@ -8,7 +8,7 @@ import {
   ConfirmationModal,
   type ConfirmationModalProps,
 } from '@pkgs/ui-root-client-ts/confirmation-modal';
-import { VictoryArt } from '@pkgs/ui-root-client-ts/illustration';
+import type { IconProps } from '@pkgs/ui-root-client-ts/create-icon';
 import { ModalBackdrop } from '@pkgs/ui-root-client-ts/modal-backdrop';
 import { ModalContent } from '@pkgs/ui-root-client-ts/modal-content';
 import {
@@ -30,9 +30,17 @@ import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
 import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import { iconSize } from '@pkgs/ui-root-shared-ts/sizes';
 import type { JSX } from '@solidjs/web';
 import { render } from '@solidjs/web';
-import { createMemo, Show, untrack } from 'solid-js';
+import {
+  type Component,
+  createMemo,
+  createSignal,
+  dynamicComponent,
+  Show,
+  untrack,
+} from 'solid-js';
 import {
   type Consequence,
   confirmationPolicy,
@@ -244,6 +252,38 @@ export function Prompt(
   );
 }
 
+type VictoryProps = Pick<IconProps, 'size' | 'dataSet'>;
+
+function VictoryPlaceholder(props: VictoryProps): JSX.Element {
+  const edge = (): number =>
+    typeof props.size === 'number' ? props.size : iconSize[props.size ?? 'xl'];
+  return (
+    <svg width={edge()} height={edge()} class="shrink-0" aria-hidden="true" />
+  );
+}
+
+const victoryArtCache: { component?: Component<VictoryProps> } = {};
+
+function DeferredVictoryArt(props: VictoryProps): JSX.Element {
+  const [loaded, setLoaded] = createSignal<{
+    readonly component: Component<VictoryProps>;
+  } | null>(
+    victoryArtCache.component === undefined
+      ? null
+      : { component: victoryArtCache.component }
+  );
+  if (victoryArtCache.component === undefined) {
+    void import('@pkgs/ui-root-client-ts/illustration').then((module) => {
+      victoryArtCache.component = module.VictoryArt;
+      setLoaded({ component: module.VictoryArt });
+    });
+  }
+  const Mark = dynamicComponent(
+    () => loaded()?.component ?? VictoryPlaceholder
+  );
+  return <Mark {...props} />;
+}
+
 export function Milestone(props: {
   visible: boolean;
   title: JSX.Element;
@@ -271,7 +311,7 @@ export function Milestone(props: {
           >
             <Section purpose="description">
               <Section purpose="celebration">
-                <VictoryArt size="2xl" />
+                <DeferredVictoryArt size="2xl" />
               </Section>
               {props.children}
             </Section>
@@ -358,7 +398,6 @@ export function renderReport(
 }
 
 import { Popover } from '@pkgs/ui-root-client-ts/popover';
-import { createSignal } from 'solid-js';
 import { Action } from './semantic-action';
 
 export function SessionOptions(props: {

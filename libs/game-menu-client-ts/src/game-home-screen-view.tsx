@@ -79,18 +79,23 @@ function menuChoice(
   };
 }
 
-function optionsLabel(screen: string): string | undefined {
+function choiceOptions(
+  screen: string
+): { label: string; icon: 'settings' | 'browse' } | undefined {
   switch (screen) {
     case SHARED_GAME_SCREEN.vsBot:
-      return t`Bot settings`;
+      return { label: t`Bot settings`, icon: 'settings' };
     case SHARED_GAME_SCREEN.vsHuman:
-      return t`Invite a friend or change game settings`;
+      return {
+        label: t`Invite a friend or change game settings`,
+        icon: 'settings',
+      };
     case SHARED_GAME_SCREEN.matchmakingHome:
-      return t`Matchmaking settings`;
+      return { label: t`Matchmaking settings`, icon: 'settings' };
     case SHARED_GAME_SCREEN.puzzlesHome:
-      return t`Puzzle settings`;
+      return { label: t`Puzzle settings`, icon: 'settings' };
     case SHARED_GAME_SCREEN.puzzlePacksHome:
-      return t`Browse puzzle packs`;
+      return { label: t`Browse puzzle packs`, icon: 'browse' };
     default:
       return undefined;
   }
@@ -101,14 +106,15 @@ function GameMenuHub(props: {
 }): JSX.Element {
   const choices = createMemo((): GameMenuChoice[] => [
     ...props.game.choices.map((choice) => {
-      const label = optionsLabel(choice.screen);
+      const options = choiceOptions(choice.screen);
       return {
         ...menuChoice(choice, () => props.game.onChoose(choice.screen)),
         settings:
-          label === undefined
+          options === undefined
             ? undefined
             : {
-                label,
+                label: options.label,
+                icon: options.icon,
                 testid: Handles.gameChoiceSettings(choice.screen),
                 open: () => props.game.onChoose(choice.screen, true),
               },

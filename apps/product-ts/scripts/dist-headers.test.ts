@@ -1,26 +1,45 @@
 import { expect, test } from 'bun:test';
-import { distHeadersFile } from './dist-headers';
+import { createHash } from 'node:crypto';
+import { contentSecurityPolicy, distHeadersFile } from './dist-headers';
 
 // regression: offline-reload-frozen-page-holds-local-database
 test('documents stay out of the back/forward cache; hashed assets are immutable', () => {
-  const headers = distHeadersFile([
-    'index.html',
-    '_headers',
-    'favicon.ico',
-    'sw.js',
-    'offline-play.js',
-    'assets/index-DBZfr4vT.js',
-    'assets/index-CvVCyPSu.css',
-    'sql-workers/sqlite-worker.js',
-    'mobile-update/1.0.0.json',
-    'harness/index.html',
-    'harness/harness-a1.js',
-  ]);
+  const inlineScript = "document.documentElement.dataset.theme='dark';";
+  const expectedHash = `'sha256-${createHash('sha256').update(inlineScript).digest('base64')}'`;
+  const indexHtml = `<!doctype html><html><head><script>${inlineScript}</script><script src="/assets/index.js"></script></head></html>`;
+  const expectedCsp = contentSecurityPolicy({
+    html: indexHtml,
+    apiOrigin: 'https://api.example.test',
+  });
+  expect(expectedCsp).toContain(expectedHash);
+  expect(expectedCsp).toContain(
+    "script-src 'self' 'wasm-unsafe-eval' " + expectedHash
+  );
+  expect(expectedCsp).toContain(
+    "connect-src 'self' https://api.example.test wss://api.example.test"
+  );
+  const headers = distHeadersFile(
+    [
+      'index.html',
+      '_headers',
+      'favicon.ico',
+      'sw.js',
+      'offline-play.js',
+      'assets/index-DBZfr4vT.js',
+      'assets/index-CvVCyPSu.css',
+      'sql-workers/sqlite-worker.js',
+      'mobile-update/1.0.0.json',
+      'harness/index.html',
+      'harness/harness-a1.js',
+    ],
+    { indexHtml, apiOrigin: 'https://api.example.test' }
+  );
   expect(headers).toBe(
     [
       '/*',
       '\tCross-Origin-Opener-Policy: same-origin',
       '\tCross-Origin-Embedder-Policy: require-corp',
+      `\tContent-Security-Policy: ${expectedCsp}`,
       '\tX-Content-Type-Options: nosniff',
       '\tX-Frame-Options: DENY',
       '\tReferrer-Policy: strict-origin-when-cross-origin',

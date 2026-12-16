@@ -2,7 +2,7 @@
 
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { HttpClient, HttpFetch } from '@pkgs/http-client-shared-ts/types';
-import { warmWebSqlClient } from '@pkgs/sql-client-sqlite-web-client-ts/web-sql-client';
+import { warmWebSqlClient } from '@pkgs/sql-client-sqlite-web-client-ts/warm-web-sql-client';
 import {
   pendingInteractionRequestTraceparent,
   runInInteractionRequestContext,

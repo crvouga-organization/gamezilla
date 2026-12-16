@@ -7,6 +7,7 @@ export type ModerationRules = {
   readonly current: () => AppModeration;
   readonly at: (atMs: number) => AppModeration;
   readonly subscribe: (listener: () => void) => () => void;
+  readonly ready?: (() => Promise<void>) | undefined;
 };
 
 export type TeamRuleSource = {

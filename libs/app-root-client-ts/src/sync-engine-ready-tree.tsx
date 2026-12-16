@@ -1,3 +1,4 @@
+import { LocalDbReadyProvider } from '@libs/app-env-client-ts/local-db-ready-context';
 import { exposeMutationsForTests } from '@libs/app-root-shared-ts/test-mutations';
 import { AuthModalsProviderCore } from '@libs/auth-client-ts/auth-modals-context';
 import { AuthSyncBridge } from '@libs/auth-client-ts/auth-sync-bridge';
@@ -11,8 +12,9 @@ import {
   SyncEngineProvider,
   useSyncEngine,
 } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { OpeningStep } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
-import { Show, untrack } from 'solid-js';
+import { type Accessor, Show, untrack } from 'solid-js';
 import { AppClientConfig } from './app-client-config';
 import { useAppSubs } from './app-subs-context';
 import { AppUiProvider } from './app-ui-provider';
@@ -80,7 +82,9 @@ function SessionSubProviders(props: {
   return (
     <SyncLocalDataActions>
       <DeviceEntityBootstrap>
-        <subs.Session>{props.children}</subs.Session>
+        <subs.Session>
+          <OpeningStep>{props.children}</OpeningStep>
+        </subs.Session>
       </DeviceEntityBootstrap>
     </SyncLocalDataActions>
   );
@@ -91,6 +95,7 @@ export type ReadyEngineTreeProps = {
   readonly userId: string;
   readonly deviceId: string;
   readonly paintReady: () => boolean;
+  readonly localDbReady?: Accessor<boolean> | undefined;
   readonly children: JSX.Element;
 };
 
@@ -98,35 +103,40 @@ export default function ReadyEngineTree(
   props: ReadyEngineTreeProps
 ): JSX.Element {
   const ready = untrack(() => props.ready);
+  const dbReady = untrack(() => props.localDbReady ?? (() => true));
   return (
-    <SyncEnginePaintGateProvider ready={props.paintReady}>
-      <SyncEngineProvider value={ready.engine}>
-        <SyncStatusBridge>
-          <SqlClientProvider value={ready.engine.db}>
-            <AuthSyncBridge>
-              <MutationClientProvider
-                registry={ready.registry}
-                turnGames={ready.turnGames}
-              >
-                <MutationsTestHook ready={ready} />
-                <AppClientConfig>
-                  <AppUiProvider>
-                    <AuthModalsProviderCore
-                      signInModal={DeferredSignInModal}
-                      signOutModal={DeferredSignOutConfirmationModal}
-                    >
-                      <SignedOutNoticeBannerGate />
-                      <SessionSubProviders>
-                        {props.children}
-                      </SessionSubProviders>
-                    </AuthModalsProviderCore>
-                  </AppUiProvider>
-                </AppClientConfig>
-              </MutationClientProvider>
-            </AuthSyncBridge>
-          </SqlClientProvider>
-        </SyncStatusBridge>
-      </SyncEngineProvider>
-    </SyncEnginePaintGateProvider>
+    <LocalDbReadyProvider value={dbReady}>
+      <SyncEnginePaintGateProvider ready={props.paintReady}>
+        <SyncEngineProvider value={ready.engine}>
+          <SyncStatusBridge>
+            <SqlClientProvider value={ready.engine.db}>
+              <AuthSyncBridge>
+                <MutationClientProvider
+                  registry={ready.registry}
+                  turnGames={ready.turnGames}
+                >
+                  <MutationsTestHook ready={ready} />
+                  <AppClientConfig>
+                    <AppUiProvider>
+                      <AuthModalsProviderCore
+                        signInModal={DeferredSignInModal}
+                        signOutModal={DeferredSignOutConfirmationModal}
+                      >
+                        <SignedOutNoticeBannerGate />
+                        <OpeningStep>
+                          <SessionSubProviders>
+                            {props.children}
+                          </SessionSubProviders>
+                        </OpeningStep>
+                      </AuthModalsProviderCore>
+                    </AppUiProvider>
+                  </AppClientConfig>
+                </MutationClientProvider>
+              </AuthSyncBridge>
+            </SqlClientProvider>
+          </SyncStatusBridge>
+        </SyncEngineProvider>
+      </SyncEnginePaintGateProvider>
+    </LocalDbReadyProvider>
   );
 }

@@ -45,6 +45,13 @@ function readersFor(): Reader {
   let lastBoard:
     | { definition: string; checked: { valid: true; value: SokobanBoard } }
     | undefined;
+  let lastPosition:
+    | {
+        definition: string;
+        state: string;
+        located: { valid: true; value: Located };
+      }
+    | undefined;
 
   const board = (definition: string): Validation<SokobanBoard> => {
     if (lastBoard && lastBoard.definition === definition)
@@ -55,14 +62,22 @@ function readersFor(): Reader {
   };
 
   const position = (definition: string, state: string): Validation<Located> => {
+    if (
+      lastPosition &&
+      lastPosition.definition === definition &&
+      lastPosition.state === state
+    )
+      return lastPosition.located;
     const read = board(definition);
     if (!read.valid) return read;
     const decoded = decodeSokobanPosition(read.value, state);
     if (!decoded.valid) return decoded;
-    return {
+    const located: { valid: true; value: Located } = {
       valid: true,
       value: { board: read.value, position: decoded.value },
     };
+    lastPosition = { definition, state, located };
+    return located;
   };
 
   return { board, position };

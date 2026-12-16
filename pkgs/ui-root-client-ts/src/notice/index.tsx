@@ -16,7 +16,10 @@ import {
 } from '../icons';
 import type { UiCue, UiCueChoice } from '../theme-context/index';
 import { emitCue, useUiCue } from '../theme-context/index';
-import { useClaimAlertDismissal, useInToastStack } from '../toast-stack/index';
+import {
+  useClaimAlertDismissal,
+  useInToastStack,
+} from '../toast-stack/toast-stack-context';
 
 export type NoticeTone = 'neutral' | 'info' | 'success' | 'warning' | 'error';
 

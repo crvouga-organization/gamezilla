@@ -43,7 +43,7 @@ async function fetchAndNote(
 ): Promise<Response> {
   try {
     const response = await inner(input, init);
-    availability.noteSuccess();
+    if (response.ok) availability.noteSuccess();
     return response;
   } catch (err) {
     const classified = classifyHttpFetchError(err);

@@ -252,7 +252,7 @@ import {
   NotificationsArt,
   ProfileArt,
   SearchArt,
-} from '@pkgs/ui-root-client-ts/illustration';
+} from '@pkgs/ui-root-client-ts/illustration-nav';
 
 export type Place =
   | 'home'

@@ -1,6 +1,4 @@
 import { PONG_CONFIG } from '@libs/pong-shared-ts/pong-config';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
-import type { PongState } from '@libs/pong-shared-ts/pong-state';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { usePaddleGuidance } from '@pkgs/game-board-ui-client-ts/rally/instructions';
@@ -18,23 +16,15 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
+import { readPosition } from './pong-position';
 import { pongStatus } from './pong-status';
 import { matchGoal } from './pong-variant';
+
+export { readPosition };
 
 const PongBoard = deferredComponent(() => import('./pong-board'), 'PongBoard');
 
 const paddle = (side: GameSide) => (side === 'white' ? 'left' : 'right');
-
-function positionReader(): (position: string) => PongState | null {
-  let latest: { position: string; state: PongState | null } | undefined;
-  return (position) => {
-    if (latest === undefined || latest.position !== position)
-      latest = { position, state: pongPositionCodec.decode(position) };
-    return latest.state;
-  };
-}
-
-const readPosition = positionReader();
 
 function points(position: string, side: GameSide): number {
   return readPosition(position)?.score[paddle(side)] ?? 0;

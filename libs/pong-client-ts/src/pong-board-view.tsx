@@ -1,5 +1,4 @@
 import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
 import type { PongSide, PongState } from '@libs/pong-shared-ts/pong-state';
 import { t } from '@lingui/core/macro';
 import { PaddlePlay } from '@pkgs/game-board-ui-client-ts/rally';
@@ -23,6 +22,7 @@ import {
   Show,
   untrack,
 } from 'solid-js';
+import { readPosition } from './pong-position';
 import { courtNames, dragSensitivity, serveBanner } from './pong-preferences';
 import { pongStatus } from './pong-status';
 import { useVariantDisplay } from './pong-variant';
@@ -212,21 +212,26 @@ function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
   );
   let rallyHits = 0;
   createEffect(
-    () => ({
-      phase: props.state.phase,
-      paddles: props.state.feedback.paddles,
-      points: props.state.feedback.points,
-    }),
+    () =>
+      `${props.state.phase}:${props.state.feedback.points}:${props.state.feedback.paddles}`,
     (after, before) => {
+      if (before === undefined) {
+        rallyHits = 0;
+        return;
+      }
+      const [phase, pointsText, paddlesText] = after.split(':');
+      const [, beforePointsText, beforePaddlesText] = before.split(':');
       if (
-        before === undefined ||
-        after.phase !== 'playing' ||
-        after.points > before.points
+        phase !== 'playing' ||
+        Number(pointsText) > Number(beforePointsText)
       ) {
         rallyHits = 0;
         return;
       }
-      const delta = Math.max(0, after.paddles - before.paddles);
+      const delta = Math.max(
+        0,
+        Number(paddlesText) - Number(beforePaddlesText)
+      );
       if (delta === 0) return;
       const nextHits = rallyHits + delta;
       if (Math.floor(nextHits / 4) > Math.floor(rallyHits / 4))
@@ -282,7 +287,7 @@ export function PongBoardView(props: PongBoardViewProps): JSX.Element {
   const [reading, setReading] = createSignal(0);
   const state = createMemo(() => {
     reading();
-    return pongPositionCodec.decode(props.position);
+    return readPosition(props.position);
   });
   return (
     <Show

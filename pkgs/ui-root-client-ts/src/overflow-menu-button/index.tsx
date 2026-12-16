@@ -2,7 +2,7 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { dynamicComponent, Show } from 'solid-js';
+import { dynamicComponent, onSettled, Show } from 'solid-js';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
 import { FloatingMenu } from '../floating-menu/index';
@@ -117,6 +117,8 @@ export type OverflowMenuButtonProps = {
   renderMenu?: ((menu: OverflowMenuRenderProps) => JSX.Element) | undefined;
   /** Notified when the trigger is clicked (after the menu opens). */
   onClick?: (() => void) | undefined;
+  /** Open the menu immediately on mount. */
+  defaultOpen?: boolean | undefined;
   /** DOM `data-*` identifiers, applied to the clickable trigger (`data-testid`, …). */
   dataSet?: ComponentDataSet | undefined;
 };
@@ -260,6 +262,9 @@ export function OverflowMenuButton(
   props: OverflowMenuButtonProps
 ): JSX.Element {
   const menu = useAnchoredMenu();
+  if (props.defaultOpen === true) {
+    onSettled(() => menu.openMenu());
+  }
   const content = (): OverflowMenuContent =>
     buildOverflowMenuContent(props.actions, menu.close, props.header);
   const onOpen = (): void => {

@@ -29,13 +29,13 @@ function useCommitProvenance(): Accessor<CommitProvenance | null> {
 
 function detectRuntimePlatform(): string {
   const cap: unknown = Reflect.get(globalThis, 'Capacitor');
-  if (typeof cap !== 'object' || cap === null) return 'web';
+  if (typeof cap !== 'object' || cap === null) return 'Web';
   const getPlatform: unknown = Reflect.get(cap, 'getPlatform');
-  if (typeof getPlatform !== 'function') return 'web';
+  if (typeof getPlatform !== 'function') return 'Web';
   const platform: unknown = Reflect.apply(getPlatform, cap, []);
   if (platform === 'ios') return 'iOS';
   if (platform === 'android') return 'Android';
-  return 'web';
+  return 'Web';
 }
 
 /** `/more/about`: wires `AboutScreenView` to the build-time metadata. */

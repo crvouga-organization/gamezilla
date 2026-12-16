@@ -36,7 +36,7 @@ function useTroubleshootingRows(
       testid: 'settings-sync',
     },
     {
-      title: t`Client config`,
+      title: t`App configuration`,
       caption: t`Settings from the server`,
       topic: 'configuration',
       href: '/more/client-config',

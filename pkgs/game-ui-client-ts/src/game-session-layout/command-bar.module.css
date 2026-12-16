@@ -37,6 +37,14 @@
   & :global([data-component="GameActionBar"]) {
     flex: 1 1 auto;
   }
+  &
+    :global([data-component="GameActions"])
+    :is(
+      :global([data-component="StackVertical"]),
+      :global([data-component="StackHorizontal"])
+    ):not([role]):not(:global([data-component="GameActionBar"] *)):has(
+      :global(.btn)
+    ),
   & :global([data-component="GameActions"]) > div:has(> :global(.btn)),
   & > div:has(> :global(.btn)) {
     display: contents;

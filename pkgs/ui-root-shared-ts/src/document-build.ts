@@ -81,7 +81,7 @@ export function compileOpening(subject: OpeningSubject) {
       `<script>${documentThemeBootScript()}</script><style>${withDocumentPalette(source)}</style>`,
     preload: subject === 'harness' ? null : DISPLAY_FONT_PRELOAD_PATTERN,
     recovery:
-      subject === 'application'
+      subject === 'application' || subject === 'site'
         ? {
             path: 'pkgs/ui-shell-client-ts/src/unregister.html',
             file: 'unregister.html',

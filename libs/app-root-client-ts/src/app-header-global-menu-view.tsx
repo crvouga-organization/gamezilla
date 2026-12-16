@@ -24,6 +24,7 @@ export type AppHeaderGlobalMenuViewProps = {
   readonly connectivity: Availability;
   /** Open the row's screen. */
   readonly onNavigate: (href: string) => void;
+  readonly defaultOpen?: boolean | undefined;
 };
 
 export function connectivityMenuAction(row: {
@@ -118,6 +119,7 @@ export function AppHeaderGlobalMenuView(
       actions={actions()}
       account={{ ...header(), identity: face() }}
       name={t`Account menu`}
+      defaultOpen={props.defaultOpen}
       dataSet={{ testid: Handles.statusCurrentUser }}
     />
   );

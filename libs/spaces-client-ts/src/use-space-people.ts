@@ -1,6 +1,6 @@
 import { useModeration } from '@libs/moderation-client-ts/moderation-context';
 import { usernameText } from '@libs/moderation-shared-ts/display';
-import { writtenText } from '@libs/moderation-shared-ts/user-written';
+import { writtenText } from '@libs/moderation-shared-ts/stored-text';
 import { useProfileRow } from '@libs/profile-client-ts/public-use-profile-row';
 import { type Accessor, createMemo, mapArray } from 'solid-js';
 import type { SpacePerson } from './space-person-view';

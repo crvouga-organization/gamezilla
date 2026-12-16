@@ -1,9 +1,9 @@
-import { EnsureDeviceEntity } from '@libs/auth-client-ts/ensure-device-entity';
+import { useLocalDbReady } from '@libs/app-env-client-ts/local-db-ready-context';
 import { useLogger } from '@pkgs/logger-client-ts/solid';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { useBrowserOpening } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
-import { onSettled } from 'solid-js';
+import { createEffect } from 'solid-js';
 
 export function DeviceEntityBootstrap(props: {
   readonly children: JSX.Element;
@@ -11,11 +11,17 @@ export function DeviceEntityBootstrap(props: {
   const client = useMutationClient();
   const log = useLogger('device-bootstrap');
   const opening = useBrowserOpening();
-  onSettled(() => {
+  const dbReady = useLocalDbReady();
+  let started = false;
+  createEffect(dbReady, (ready) => {
+    if (!ready || started) return;
+    started = true;
     const run = (): void => {
-      void new EnsureDeviceEntity(client).run().catch((error: unknown) => {
-        log.warn('device bootstrap failed', { error: String(error) });
-      });
+      void import('@libs/auth-client-ts/ensure-device-entity')
+        .then(({ EnsureDeviceEntity }) => new EnsureDeviceEntity(client).run())
+        .catch((error: unknown) => {
+          log.warn('device bootstrap failed', { error: String(error) });
+        });
     };
     if (opening === null) run();
     else opening.afterReveal(run);

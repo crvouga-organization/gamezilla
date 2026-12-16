@@ -261,3 +261,33 @@ test('a request made before the first health check answers is sent, not refused'
   expect(calls).toEqual([SESSION, HEALTH, SESSION]);
   starting.stop();
 });
+
+test('non-ok HTTP responses such as 404 or 503 do not promote origin availability', async () => {
+  const { timers } = createManualTimers();
+  let status = 404;
+  const fetchFn: HttpFetch = (input) => {
+    if (String(input) === HEALTH) return new Promise<Response>(() => undefined);
+    return Promise.resolve(new Response(null, { status }));
+  };
+  const availability = createHealthOriginAvailability({
+    healthUrl: HEALTH,
+    fetch: fetchFn,
+    timers,
+    clock: createClock(),
+  });
+  const gated = createOriginAwareFetch({ fetch: fetchFn, availability });
+  availability.start();
+  expect(availability.getSnapshot().phase).toBe('probing');
+
+  expect((await gated(SESSION)).status).toBe(404);
+  expect(availability.getSnapshot().phase).toBe('probing');
+
+  status = 503;
+  expect((await gated(SESSION)).status).toBe(503);
+  expect(availability.getSnapshot().phase).toBe('probing');
+
+  status = 200;
+  expect((await gated(SESSION)).status).toBe(200);
+  expect(availability.getSnapshot().phase).toBe('available');
+  availability.stop();
+});

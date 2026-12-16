@@ -185,6 +185,29 @@ export {
 } from '@pkgs/ui-root-client-ts/companion-voice';
 
 import { MonogramTile } from '@pkgs/ui-root-client-ts/monogram-tile';
+import { OverflowMenuTrigger } from '@pkgs/ui-root-client-ts/overflow-menu-trigger';
+
+export function AccountMenuTrigger(props: {
+  readonly label: string;
+  readonly testId?: string | undefined;
+  readonly onOpen: () => void;
+  readonly onPreload?: (() => void) | undefined;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <OverflowMenuTrigger
+      aria-label={props.label}
+      onClick={props.onOpen}
+      onPreload={props.onPreload}
+      dataSet={
+        props.testId === undefined ? undefined : { testid: props.testId }
+      }
+    >
+      {props.children}
+    </OverflowMenuTrigger>
+  );
+}
+
 export function Emblem(
   props:
     | {

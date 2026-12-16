@@ -2,7 +2,8 @@ import { actorUi } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { deviceMemberIdOf } from '@libs/harness-ts/identity';
 import { bringToFront } from '@libs/harness-ts/observations';
-import { standInName, usernameText } from '@libs/moderation-shared-ts/display';
+import { moderationAlias as standInName } from '@libs/moderation-shared-ts/alias';
+import { usernameText } from '@libs/moderation-shared-ts/display';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {

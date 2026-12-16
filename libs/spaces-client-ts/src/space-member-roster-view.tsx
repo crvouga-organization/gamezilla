@@ -211,7 +211,7 @@ export function SpaceMemberRosterView(
               props.onShare ? (
                 <Trans>No one else is here yet</Trans>
               ) : (
-                <Trans>Presence unavailable</Trans>
+                <Trans>Can’t see who’s here</Trans>
               )
             }
             body={

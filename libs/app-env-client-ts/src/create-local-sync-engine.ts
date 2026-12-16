@@ -364,10 +364,12 @@ export async function createAppLocalSyncEngine(
   const lifecycle = createAppSyncLifecycle(args.network, args.lifecycle);
   const held: { db?: SqlClient | undefined } = {};
   try {
-    const [appResult, dbResult] = await Promise.allSettled([
+    const [appResult, dbResult, moderationResult] = await Promise.allSettled([
       traceBrowserStartup('client.boot.app', args.loadApp),
       openAppLocalDb(args),
+      args.moderation.ready?.() ?? Promise.resolve(),
     ]);
+    if (moderationResult.status === 'rejected') throw moderationResult.reason;
     if (dbResult.status === 'fulfilled') held.db = dbResult.value;
     else if (!isUnusableDeviceData(dbResult.reason)) throw dbResult.reason;
     if (appResult.status === 'rejected') throw appResult.reason;

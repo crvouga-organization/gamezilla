@@ -123,6 +123,7 @@ function WordTileRegions(props: {
  * player's size.
  */
 export function WordTileWorkspace(props: {
+  task?: 'match' | 'puzzle' | undefined;
   notice?: JSX.Element;
   rack: JSX.Element;
   actions?: JSX.Element;
@@ -152,6 +153,8 @@ export function WordTileWorkspace(props: {
       ref={root}
       class={styles['layout']}
       data-word-tile-workspace
+      data-board-fits="itself"
+      data-task={props.task}
       data-layout={wide() ? 'wide' : 'stacked'}
       data-finished={String(props.finished === true)}
       data-fill={room() === undefined ? undefined : 'true'}

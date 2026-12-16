@@ -521,5 +521,5 @@ export {
   useConfirmNavigation,
   usePendingOperation,
 } from '@pkgs/ui-root-client-ts/pending-navigation';
-
 export { useAfterOpeningReveal } from '@pkgs/ui-root-client-ts/render-application';
+export { changeDestination } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';

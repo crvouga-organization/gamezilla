@@ -107,7 +107,8 @@
 @container game-column (width < 550px) {
   .playerRail:not(:has(.chipTrailing)) .chipName:not(:last-child) {
     position: absolute;
-    inset-inline-start: var(--ui-space-6);
+    inset-block-start: 100%;
+    inset-inline-start: 0;
     width: 1px;
     height: 1px;
     overflow: hidden;
@@ -201,8 +202,14 @@
     padding-block: 0;
     align-items: center;
   }
+  .playerRail[data-seats-3plus="true"] {
+    row-gap: calc(var(--ui-space-1) / 2);
+  }
   .playerRail[data-seats-3plus="true"] .chipFrame {
     & .chipNameLine {
+      min-height: 1.125rem;
+    }
+    & .chipFacts {
       min-height: 1.125rem;
     }
     & .chipName,

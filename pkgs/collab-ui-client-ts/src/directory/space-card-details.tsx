@@ -2,24 +2,78 @@ import {
   deferredComponent,
   deferredModule,
 } from '@pkgs/async-root-client-ts/deferred-component';
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useRelativeTimeLabel } from '@pkgs/ui-root-client-ts/relative-time';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createComponent,
+  createEffect,
   createSignal,
-  onSettled,
+  Show,
 } from 'solid-js';
+import {
+  hasSpaceCardFacts,
+  nonEmptyCardFact,
+  type SpaceCardDetailsData,
+  type SpaceCardQuickActions,
+} from './space-card-types';
 
 export {
   hasSpaceCardFacts,
   type SpaceCardDetailsData,
   type SpaceCardQuickActions,
-} from './space-card-types';
+};
 
 const SPACE_CARD_ACTIONS = deferredModule(() => import('./space-card-actions'));
 const loadSpaceCardActions = SPACE_CARD_ACTIONS.load;
 
 export const preloadSpaceCards = SPACE_CARD_ACTIONS.load;
+
+function SpaceStartedFact(props: {
+  readonly spaceId: string;
+  readonly at: string;
+}): JSX.Element {
+  const { t } = useLingui();
+  const ago = useRelativeTimeLabel(() => props.at);
+  return (
+    <Narrative
+      purpose="byline"
+      testId={`space-lobby-started-at-${props.spaceId}`}
+    >
+      {t`Started ${ago()}`}
+    </Narrative>
+  );
+}
+
+export function DeferredSpaceCardFacts(props: {
+  readonly space: SpaceCardDetailsData;
+}): JSX.Element {
+  const game = (): string | null => nonEmptyCardFact(props.space.gameTitle);
+  const startedAt = (): string | null =>
+    nonEmptyCardFact(props.space.startedAt);
+  return (
+    <Show when={game() !== null || startedAt() !== null}>
+      <Section purpose="identity">
+        <Show when={startedAt()} keyed>
+          {(at) => <SpaceStartedFact spaceId={props.space.spaceId} at={at} />}
+        </Show>
+        <Show when={game()} keyed>
+          {(title) => (
+            <Narrative
+              purpose="byline"
+              testId={`space-lobby-game-${props.space.spaceId}`}
+            >
+              {title}
+            </Narrative>
+          )}
+        </Show>
+      </Section>
+    </Show>
+  );
+}
 
 type CardActionsModule = NonNullable<
   ReturnType<typeof SPACE_CARD_ACTIONS.peek>
@@ -41,25 +95,21 @@ function createCardSlot<Props extends object>(
   });
 }
 
-export function useSpaceCardsComplete(): Accessor<boolean> {
+export function useSpaceCardsComplete(
+  enabled: Accessor<boolean> = () => true
+): Accessor<boolean> {
   const [complete, setComplete] = createSignal(
     SPACE_CARD_ACTIONS.peek() !== undefined
   );
-  onSettled(() => {
+  createEffect(enabled, (active) => {
+    if (!active || complete()) return;
     const settled = (): void => {
       setComplete(true);
     };
-    SPACE_CARD_ACTIONS.load().then(settled, settled);
+    void SPACE_CARD_ACTIONS.load().then(settled, settled);
   });
   return complete;
 }
-
-export const DeferredSpaceCardFacts = createCardSlot(
-  deferredComponent(loadSpaceCardActions, 'SpaceCardFacts', {
-    fallback: () => null,
-  }),
-  (mod) => mod.SpaceCardFacts
-);
 
 export const DeferredSpaceCardActionsBar = createCardSlot(
   deferredComponent(loadSpaceCardActions, 'SpaceCardActionsBar', {

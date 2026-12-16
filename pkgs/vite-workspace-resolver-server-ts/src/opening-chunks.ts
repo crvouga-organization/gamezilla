@@ -66,6 +66,7 @@ export function openingChunks(args: {
   readonly startup: string;
   readonly opening: string;
   readonly bootEntries?: readonly string[];
+  readonly deferredEntries?: readonly string[];
   readonly openingGroups?: readonly OpeningSubgroup[];
 }): Plugin {
   let groups: OpeningGroupsState = {
@@ -73,11 +74,18 @@ export function openingChunks(args: {
     opening: new Set(),
   };
   const subgroups = args.openingGroups ?? [];
+  const entryName = (entry: string): string =>
+    entry.slice(entry.lastIndexOf('/') + 1).replace(/\.tsx?$/, '');
   const bootGroups = (args.bootEntries ?? []).map((entry) => ({
-    name: entry.slice(entry.lastIndexOf('/') + 1).replace(/\.tsx?$/, ''),
+    name: entryName(entry),
     test: (id: string) => id.endsWith(entry),
     priority: 0,
     includeDependenciesRecursively: true,
+  }));
+  const deferredGroups = (args.deferredEntries ?? []).map((entry) => ({
+    name: entryName(entry),
+    test: (id: string) => id.endsWith(entry),
+    priority: 0,
   }));
   return {
     name: 'opening-chunks',
@@ -90,6 +98,7 @@ export function openingChunks(args: {
               groups: [
                 ...openingCodeSplittingGroups(() => groups, subgroups),
                 ...bootGroups,
+                ...deferredGroups,
               ],
             },
           },

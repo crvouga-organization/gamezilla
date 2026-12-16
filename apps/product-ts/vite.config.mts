@@ -61,9 +61,10 @@ function devPlugins(): PluginOption[] {
     feedbackDevPlugin({ repoRoot }),
     devFastReload({ preloadEntry: '/src/main.tsx' }),
     workspaceExportsResolver({ repoRoot, scopes: DEFAULT_WORKSPACE_SCOPES }),
-    stageDynamicEntry('/src/main.tsx', CLIENT_BOOT_ENTRIES, CLIENT_STAGES),
+    stageDynamicEntry('/src/main.tsx', [], CLIENT_STAGES),
     openingChunks({
-      bootEntries: [...CLIENT_BOOT_ENTRIES, ...DEFERRED_SCREEN_ENTRIES],
+      bootEntries: [...CLIENT_BOOT_ENTRIES],
+      deferredEntries: [...DEFERRED_SCREEN_ENTRIES],
       startup: '/src/root.ts',
       opening: '/src/main.tsx',
       openingGroups: CLIENT_OPENING_GROUPS,

@@ -274,6 +274,8 @@ function SocialProfile(props: {
   readonly friendCount?: number;
   readonly feed?: StoryFeed;
   readonly friends?: StoryFriendsTab;
+  readonly onRetry?: () => void;
+  readonly onFindFriends?: () => void;
 }) {
   const [tab, setTab] = createSignal<ProfileTabKey>(
     () => props.tab ?? 'activity'
@@ -295,6 +297,8 @@ function SocialProfile(props: {
           profileView={props.view}
           feed={props.feed}
           friends={props.friends}
+          onRetry={props.onRetry ?? props.args.onRetry}
+          onFindFriends={props.onFindFriends}
           friendsPlaying={count() > 0 ? <StoryFriendsPlaying /> : undefined}
         />
       }
@@ -417,6 +421,68 @@ export const SocialFriendsTabEmpty: Story = {
       friends={{ data: { restricted: false, total: 0, friends: [] } }}
     />
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tabs = within(canvas.getByTestId('profile-tabs'));
+    await expect(
+      await tabs.findByRole('button', { name: 'Find friends' })
+    ).toBeVisible();
+  },
+};
+
+/** The Friends tab while offline shows an offline notice with Try again instead of an empty list. */
+export const SocialFriendsTabOffline: Story = {
+  args: SOCIAL_ARGS,
+  render: (args) => (
+    <SocialProfile
+      args={args}
+      view={STORY_PROFILE_VIEW}
+      tab="friends"
+      friends={{ data: null, notDownloaded: 'offline' }}
+    />
+  ),
+};
+
+/** The Friends tab when sync fails shows a failure notice whose Try again retries. */
+export const SocialFriendsTabFailed: Story = {
+  args: { ...SOCIAL_ARGS, onRetry: fn() },
+  render: (args) => (
+    <SocialProfile
+      args={args}
+      view={STORY_PROFILE_VIEW}
+      tab="friends"
+      friends={{ data: null, notDownloaded: 'failed' }}
+    />
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tabs = within(canvas.getByTestId('profile-tabs'));
+    await userEvent.click(
+      await tabs.findByRole('button', { name: 'Try again' })
+    );
+    await expect(args.onRetry).toHaveBeenCalledOnce();
+  },
+};
+
+/** The Activity tab when sync fails offers Try again rather than flashing No activity yet. */
+export const SocialActivityTabFailed: Story = {
+  args: { ...SOCIAL_ARGS, onRetry: fn() },
+  render: (args) => (
+    <SocialProfile
+      args={args}
+      view={STORY_PROFILE_VIEW}
+      tab="activity"
+      feed={{ items: [], notDownloaded: 'failed' }}
+    />
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tabs = within(canvas.getByTestId('profile-tabs'));
+    await userEvent.click(
+      await tabs.findByRole('button', { name: 'Try again' })
+    );
+    await expect(args.onRetry).toHaveBeenCalledOnce();
+  },
 };
 
 /** The Friends tab while the list is still being read. */

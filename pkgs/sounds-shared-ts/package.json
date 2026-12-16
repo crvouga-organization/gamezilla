@@ -6,6 +6,7 @@
     "./audio-failure": "./src/audio-failure.ts",
     "./feedback-decision": "./src/feedback-decision.ts",
     "./in-memory-audio-playback-port": "./src/in-memory-audio-playback-port.ts",
+    "./lazy-web-audio-playback-port": "./src/lazy-web-audio-playback-port.ts",
     "./play-from-start": "./src/play-from-start.ts",
     "./ports": "./src/ports.ts",
     "./recording-audio-playback-port": "./src/recording-audio-playback-port.ts",

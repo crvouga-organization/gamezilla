@@ -66,66 +66,63 @@ type DeferredCatalogueOptions = {
   readonly loadGames: () => Promise<CatalogueGamesSource>;
 };
 
-function deferredCatalogueGamesComponent(
-  options: DeferredCatalogueOptions,
-  loadList: () => Promise<readonly CatalogueGame[]>
-) {
-  return lazy(async () => {
-    const [{ CatalogueGamesRoute }, games] = await Promise.all([
-      GAMES_PAGE.load(),
-      loadList(),
-    ]);
-    return {
-      default: () =>
-        createComponent(CatalogueGamesRoute, {
-          administration: options.administration,
-          games: games.map((game) => ({
-            id: game.id,
-            title: game.copy.title(),
-            caption: game.copy.subtitle(),
-          })),
-          gamePath: (gameId) => catalogueGamePath(options.path, gameId),
-        }),
-    };
-  });
+async function loadDeferredCatalogueList(
+  options: DeferredCatalogueOptions
+): Promise<readonly CatalogueGame[]> {
+  const source = await options.loadGames();
+  return catalogueGames(source.turnGames, source.clients);
 }
 
-function deferredCatalogueLoadComponent(
-  options: DeferredCatalogueOptions,
-  loadList: () => Promise<readonly CatalogueGame[]>
+export async function loadDeferredCatalogueGamesDefault(
+  options: DeferredCatalogueOptions
 ) {
-  return lazy(async () => {
-    const [{ CatalogueGameOrListRoute }, games] = await Promise.all([
-      LOAD_PAGE.load(),
-      loadList(),
-    ]);
-    return {
-      default: () =>
-        createComponent(CatalogueGameOrListRoute, {
-          administration: options.administration,
-          catalogues: options.path,
-          games,
-          gamePath: (gameId) => catalogueGamePath(options.path, gameId),
-        }),
-    };
-  });
+  const [{ CatalogueGamesRoute }, games] = await Promise.all([
+    GAMES_PAGE.load(),
+    loadDeferredCatalogueList(options),
+  ]);
+  return {
+    default: () =>
+      createComponent(CatalogueGamesRoute, {
+        administration: options.administration,
+        games: games.map((game) => ({
+          id: game.id,
+          title: game.copy.title(),
+          caption: game.copy.subtitle(),
+        })),
+        gamePath: (gameId) => catalogueGamePath(options.path, gameId),
+      }),
+  };
+}
+
+export async function loadDeferredCatalogueLoadDefault(
+  options: DeferredCatalogueOptions
+) {
+  const [{ CatalogueGameOrListRoute }, games] = await Promise.all([
+    LOAD_PAGE.load(),
+    loadDeferredCatalogueList(options),
+  ]);
+  return {
+    default: () =>
+      createComponent(CatalogueGameOrListRoute, {
+        administration: options.administration,
+        catalogues: options.path,
+        games,
+        gamePath: (gameId) => catalogueGamePath(options.path, gameId),
+      }),
+  };
 }
 
 function createDeferredCatalogueClient(options: DeferredCatalogueOptions) {
-  const loadList = async () => {
-    const source = await options.loadGames();
-    return catalogueGames(source.turnGames, source.clients);
-  };
   return defineSubClient({
     name: 'puzzle-catalogue',
     routes: [
       {
         path: options.path,
-        component: deferredCatalogueGamesComponent(options, loadList),
+        component: lazy(() => loadDeferredCatalogueGamesDefault(options)),
       },
       {
         path: catalogueGamePath(options.path, ':gameId'),
-        component: deferredCatalogueLoadComponent(options, loadList),
+        component: lazy(() => loadDeferredCatalogueLoadDefault(options)),
       },
     ],
   });

@@ -45,6 +45,7 @@ const meta = {
     onQueryChange: fn(),
     onSelectRecent: fn(),
     onClearRecent: fn(),
+    onRetry: fn(),
   },
 } satisfies Meta<typeof SearchScreenView>;
 export default meta;
@@ -149,11 +150,19 @@ export const OfflineWithLocalResults: Story = {
   },
 };
 
-/** The server could not answer: search needs a connection, and says why. */
+/** The server could not answer: offers Try again when online search fails. */
 export const Failed: Story = {
   args: {
     query: 'jor',
-    search: { ...IDLE, needsConnection: true, failed: true },
+    search: { ...IDLE, failed: true },
+    onRetry: fn(),
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Try again' })
+    );
+    await expect(args.onRetry).toHaveBeenCalledOnce();
   },
 };
 

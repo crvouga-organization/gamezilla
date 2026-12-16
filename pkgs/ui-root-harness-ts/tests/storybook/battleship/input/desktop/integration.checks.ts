@@ -120,9 +120,15 @@ function expectSameBox(
     ).toBeLessThanOrEqual(1);
 }
 
-test('storybook integration: battleship desktop boards stay put when turns switch', async ({
-  page,
-}, info) => {
+async function checkTurnSwitchStability(
+  page: Parameters<typeof openBattleStory>[0],
+  info: Parameters<typeof openBattleStory>[2],
+  size: {
+    width: number;
+    height: number;
+    grids: readonly ('own' | 'target' | 'shown')[];
+  }
+): Promise<void> {
   const measureBoards = async (story: string) => {
     await openBattleStory(page, story, info);
     const box = (grid: 'own' | 'target') =>
@@ -131,31 +137,32 @@ test('storybook integration: battleship desktop boards stay put when turns switc
     const target = await box('target');
     return { own, target, shown: target ?? own };
   };
-  const sizes: {
-    width: number;
-    height: number;
-    grids: readonly ('own' | 'target' | 'shown')[];
-  }[] = [
-    { width: 2560, height: 1318, grids: ['own', 'target'] },
-    { width: 1440, height: 844, grids: ['shown'] },
-  ];
-  for (const size of sizes) {
-    await page.setViewportSize(size);
-    const yourTurn = await measureBoards(
-      'screens-games-battleship-board--your-turn'
-    );
-    for (const story of [
-      'screens-games-battleship-board--waiting-for-opponent',
-      'screens-games-battleship-board--won',
-      'screens-games-battleship-board--lost',
-    ]) {
-      const next = await measureBoards(story);
-      for (const grid of size.grids)
-        expectSameBox(
-          yourTurn[grid],
-          next[grid],
-          `${size.width}x${size.height} ${story} ${grid}`
-        );
-    }
+  await page.setViewportSize(size);
+  const yourTurn = await measureBoards(
+    'screens-games-battleship-board--your-turn'
+  );
+  for (const story of [
+    'screens-games-battleship-board--waiting-for-opponent',
+    'screens-games-battleship-board--won',
+    'screens-games-battleship-board--lost',
+  ]) {
+    const next = await measureBoards(story);
+    for (const grid of size.grids)
+      expectSameBox(
+        yourTurn[grid],
+        next[grid],
+        `${size.width}x${size.height} ${story} ${grid}`
+      );
   }
-});
+}
+
+for (const size of [
+  { width: 2560, height: 1318, grids: ['own', 'target'] as const },
+  { width: 1440, height: 844, grids: ['shown'] as const },
+]) {
+  test(`storybook integration: battleship desktop boards stay put when turns switch at ${size.width}x${size.height}`, async ({
+    page,
+  }, info) => {
+    await checkTurnSwitchStability(page, info, size);
+  });
+}

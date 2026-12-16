@@ -2,7 +2,10 @@ import { expect, test } from 'bun:test';
 import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { SpaceOpenRoomsStoreProvider } from '@libs/spaces-client-ts/space-open-rooms-store';
-import { SpacesLobbyView } from '@libs/spaces-client-ts/spaces-lobby-view';
+import {
+  preloadSpacesList,
+  SpacesLobbyView,
+} from '@libs/spaces-client-ts/spaces-lobby-view';
 import { useSpacesLobby } from '@libs/spaces-client-ts/use-spaces-lobby';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { i18n } from '@lingui/core';
@@ -145,7 +148,7 @@ function hostingCountText(count: number): string | null {
 }
 
 async function identityResolved(): Promise<void> {
-  await preloadSpaceCards();
+  await Promise.all([preloadSpaceCards(), preloadSpacesList()]);
   for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
 }
 

@@ -160,7 +160,9 @@ export const KeyboardHelp: Story = {
       return;
     }
     const initial = puzzleRectangle(canvasElement);
-    const help = canvas.getByRole('button', { name: 'Keyboard controls' });
+    const help = await canvas.findByRole('button', {
+      name: 'Keyboard controls',
+    });
     await expect(help).toBeVisible();
     await userEvent.click(help);
     await assertStablePuzzleRectangle(canvasElement, initial, 'keyboard-help');

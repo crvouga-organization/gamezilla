@@ -1,17 +1,15 @@
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import type { JSX } from '@solidjs/web';
 import { createContext, createSignal, Show, useContext } from 'solid-js';
-import { useSpaceDisplayTitle } from './use-space-display-title';
-import { useStopSpace } from './use-stop-space';
 
-const StopSpaceConfirmModal = deferredComponent(
+const ConnectedStopSpaceConfirmModal = deferredComponent(
   () => import('./stop-space-confirm-modal'),
-  'StopSpaceConfirmModal',
+  'ConnectedStopSpaceConfirmModal',
   { fallback: () => null }
 );
 
 export function prefetchStopSpaceConfirmModal(): Promise<unknown> {
-  return StopSpaceConfirmModal.preload();
+  return ConnectedStopSpaceConfirmModal.preload();
 }
 
 export type RequestStopSpaceOptions = {
@@ -57,19 +55,14 @@ export function StopSpaceModalProvider(props: {
     <Ctx value={modals}>
       {props.children}
       <Show when={pending()}>
-        {(request) => {
-          const stopSpace = useStopSpace();
-          const title = useSpaceDisplayTitle(() => request().spaceId);
-          return (
-            <StopSpaceConfirmModal
-              visible={pending() !== null}
-              onClose={() => setPending(() => null)}
-              operation={() => stopSpace(request().spaceId)}
-              spaceName={title() || undefined}
-              onSuccess={() => pending()?.onSuccess?.()}
-            />
-          );
-        }}
+        {(request) => (
+          <ConnectedStopSpaceConfirmModal
+            spaceId={request().spaceId}
+            visible={pending() !== null}
+            onClose={() => setPending(() => null)}
+            onSuccess={() => pending()?.onSuccess?.()}
+          />
+        )}
       </Show>
     </Ctx>
   );

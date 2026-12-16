@@ -1,6 +1,7 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
 import type { SpaceJoinSnapshot } from '@libs/spaces-shared-ts/resolve-space-join-snapshot';
+import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
@@ -11,7 +12,6 @@ import { useRequestLeaveSpace } from './leave-space-modal-provider';
 import type { SpaceJoinStatus } from './space-join-screen-view';
 import { SpaceJoinScreenView } from './space-join-screen-view';
 import { SpaceProbe } from './space-probe';
-import { SpaceStoppedScreen } from './space-stopped-screen';
 import { useCheckConnection } from './use-check-connection';
 import { useJoinSpace } from './use-join-space';
 import { useSpaceCan } from './use-space-can';
@@ -26,6 +26,12 @@ export type SpaceJoinPromptProps = {
   /** The server has answered for this link (see `useSpaceByLink`). */
   linkAnswered: boolean;
 };
+
+const SpaceStoppedScreen = deferredComponent(
+  () => import('./space-stopped-screen'),
+  'SpaceStoppedScreen',
+  { fallback: () => null }
+);
 
 function useJoinAction(spaceId: () => string, onOffline: () => void) {
   const { t } = useLingui();

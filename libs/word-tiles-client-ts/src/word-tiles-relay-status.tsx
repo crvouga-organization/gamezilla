@@ -14,6 +14,7 @@ type RelayProps = {
   disabled: boolean;
   target: number;
   lexicon: LexiconState;
+  shellOffersWayOn?: boolean | undefined;
   onRetryLexicon: () => void;
   onReturnToLibrary: () => void;
   onUndo: () => void;
@@ -109,7 +110,9 @@ export function RelayStatus(props: RelayProps) {
               </Show>
             }
           >
-            <Action label={t`Library`} run={props.onReturnToLibrary} />
+            <Show when={props.shellOffersWayOn !== true}>
+              <Action label={t`Puzzle library`} run={props.onReturnToLibrary} />
+            </Show>
           </Show>
         </Section>
       )}

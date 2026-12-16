@@ -127,6 +127,52 @@ function boardKeyboard(
   };
 }
 
+function watchPrecisionViewport(
+  element: HTMLDivElement,
+  center: () => void
+): () => void {
+  let disposed = false;
+  let first = true;
+  let userMoved = false;
+  const movedByUser = () => {
+    userMoved = true;
+  };
+  element.addEventListener('pointerdown', movedByUser, { passive: true });
+  element.addEventListener('wheel', movedByUser, { passive: true });
+  element.addEventListener('keydown', movedByUser);
+  const fit = () => {
+    if (disposed || !element.isConnected) return;
+    const x = element.offsetWidth - element.clientWidth;
+    const y = element.offsetHeight - element.clientHeight;
+    if (!first || x)
+      element.parentElement?.style.setProperty(
+        '--word-tile-gutter-x',
+        `${x}px`
+      );
+    if (!first || y)
+      element.style.setProperty('--word-tile-gutter-y', `${y}px`);
+    if (element.clientWidth > 0 && element.clientHeight > 0) {
+      if (!userMoved) untrack(center);
+      first = false;
+    }
+  };
+  fit();
+  queueMicrotask(fit);
+  const stopListeners = () => {
+    disposed = true;
+    element.removeEventListener('pointerdown', movedByUser);
+    element.removeEventListener('wheel', movedByUser);
+    element.removeEventListener('keydown', movedByUser);
+  };
+  if (typeof ResizeObserver === 'undefined') return stopListeners;
+  const observer = new ResizeObserver(fit);
+  observer.observe(element);
+  return () => {
+    stopListeners();
+    observer.disconnect();
+  };
+}
+
 function createPrecisionCenter(
   viewport: () => HTMLDivElement | undefined,
   root: () => HTMLDivElement | undefined,
@@ -148,40 +194,7 @@ function createPrecisionCenter(
   };
   createEffect(
     () => (enlarged() ? viewport() : undefined),
-    (element) => {
-      if (!element) return undefined;
-      let disposed = false;
-      let first = true;
-      const fit = () => {
-        if (disposed || !element.isConnected) return;
-        const x = element.offsetWidth - element.clientWidth;
-        const y = element.offsetHeight - element.clientHeight;
-        if (!first || x)
-          element.parentElement?.style.setProperty(
-            '--word-tile-gutter-x',
-            `${x}px`
-          );
-        if (!first || y)
-          element.style.setProperty('--word-tile-gutter-y', `${y}px`);
-        if (first && element.clientWidth > 0 && element.clientHeight > 0) {
-          untrack(center);
-          first = false;
-        }
-      };
-      fit();
-      queueMicrotask(fit);
-      if (typeof ResizeObserver === 'undefined') {
-        return () => {
-          disposed = true;
-        };
-      }
-      const observer = new ResizeObserver(fit);
-      observer.observe(element);
-      return () => {
-        disposed = true;
-        observer.disconnect();
-      };
-    }
+    (element) => (element ? watchPrecisionViewport(element, center) : undefined)
   );
 }
 

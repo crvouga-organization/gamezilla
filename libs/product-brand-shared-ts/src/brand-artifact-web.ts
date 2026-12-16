@@ -48,6 +48,14 @@ export const WEB_BRAND_ARTIFACTS: readonly BrandArtifact[] = [
     render: renderWebManifest,
   },
   {
+    path: 'apps/product-ts/public/pwa/mark.svg',
+    render: renderBrandMark,
+  },
+  {
+    path: 'apps/product-ts/public/pwa/manifest.webmanifest',
+    render: renderWebManifest,
+  },
+  {
     path: 'apps/product-ts/public/.well-known/security.txt',
     render: renderSecurityTxt,
   },

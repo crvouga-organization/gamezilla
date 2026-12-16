@@ -19,6 +19,7 @@ export function WordTilesPuzzleStatus(props: {
   readonly lexicon: LexiconState;
   readonly onRetryLexicon: () => void;
   readonly onReturnToLibrary: () => void;
+  readonly shellOffersWayOn?: boolean | undefined;
 }) {
   return (
     <>
@@ -45,11 +46,13 @@ export function WordTilesPuzzleStatus(props: {
         >
           {t`Target reached. Puzzle solved!`}
         </Narrative>
-        <Action
-          scope="step"
-          label={t`Puzzle library`}
-          run={props.onReturnToLibrary}
-        />
+        <Show when={props.shellOffersWayOn !== true}>
+          <Action
+            scope="step"
+            label={t`Puzzle library`}
+            run={props.onReturnToLibrary}
+          />
+        </Show>
       </Show>
       <Show when={props.disabled && !props.complete}>
         <Narrative
@@ -71,27 +74,39 @@ export function PuzzleLexiconNotice(props: {
   readonly lexicon: LexiconState;
   readonly onRetryLexicon: () => void;
 }) {
+  const alert = () => (
+    <Show when={!props.hidden}>
+      <Alert
+        severity={props.lexicon.status === 'unavailable' ? 'warning' : 'info'}
+      >
+        <Narrative purpose="body" update="event">
+          {props.lexicon.status === 'loading'
+            ? t`Loading the word list. Your tiles are kept.`
+            : t`The word list could not load. Your tiles are kept. Retry to check and play your word.`}
+        </Narrative>
+        <Show when={props.lexicon.status === 'unavailable'}>
+          <Section purpose="navigation">
+            <Action
+              label={t`Retry word list`}
+              run={() => props.onRetryLexicon()}
+            />
+          </Section>
+        </Show>
+      </Alert>
+    </Show>
+  );
   return (
-    <Alerts scope="prerequisite" lifetime="condition">
-      <Show when={!props.hidden}>
-        <Alert
-          severity={props.lexicon.status === 'unavailable' ? 'warning' : 'info'}
-        >
-          <Narrative purpose="body" update="event">
-            {props.lexicon.status === 'loading'
-              ? t`Loading the word list. Your tiles are kept.`
-              : t`The word list could not load. Your tiles are kept. Retry to check and play your word.`}
-          </Narrative>
-          <Show when={props.lexicon.status === 'unavailable'}>
-            <Section purpose="navigation">
-              <Action
-                label={t`Retry word list`}
-                run={() => props.onRetryLexicon()}
-              />
-            </Section>
-          </Show>
-        </Alert>
-      </Show>
-    </Alerts>
+    <Show
+      when={props.lexicon.status === 'loading'}
+      fallback={
+        <Alerts scope="prerequisite" lifetime="condition">
+          {alert()}
+        </Alerts>
+      }
+    >
+      <Alerts scope="play" lifetime="condition">
+        {alert()}
+      </Alerts>
+    </Show>
   );
 }

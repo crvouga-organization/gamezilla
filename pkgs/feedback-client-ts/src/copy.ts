@@ -2,8 +2,14 @@ import {
   MAX_ATTACHMENT_MB,
   MAX_ATTACHMENTS,
   MAX_DESCRIPTION_LENGTH,
+  MAX_SCREENSHOT_BYTES,
   MAX_SCREENSHOTS,
 } from '@pkgs/feedback-shared-ts/bug-report';
+import { numberFormat } from '@pkgs/intl-format-client-ts/intl-format';
+
+export const MAX_SCREENSHOT_MB = Math.round(
+  MAX_SCREENSHOT_BYTES / (1024 * 1024)
+);
 
 export type BugReportNotice =
   | 'describe'
@@ -28,8 +34,7 @@ const NOTICE: Record<BugReportNotice, string> = {
     'Your feedback could not be sent. Try again, or remove a screenshot or attachment first.',
   'too-many': `Feedback carries at most ${MAX_SCREENSHOTS} screenshots. Remove one to add another.`,
   'too-many-attachments': `Feedback carries at most ${MAX_ATTACHMENTS} attachments. Remove one to add another.`,
-  'too-large':
-    'That picture is too large. Pictures can be up to 5 MB. Choose a smaller one.',
+  'too-large': `That picture is too large. Pictures can be up to ${MAX_SCREENSHOT_MB} MB. Choose a smaller one.`,
   'attachment-too-large': `That file is too large. A file can be up to ${MAX_ATTACHMENT_MB} MB. Choose a smaller one.`,
 };
 
@@ -67,7 +72,11 @@ export function waitingText(count: number): string {
     : `${count} pieces of feedback are waiting to be sent.`;
 }
 
-export const DESCRIPTION_FULL = `Your description is full at ${MAX_DESCRIPTION_LENGTH.toLocaleString('en-US')} characters.`;
+export function descriptionFullText(locale?: string): string {
+  return `Your description is full at ${numberFormat(locale).format(MAX_DESCRIPTION_LENGTH)} characters.`;
+}
+
+export const DESCRIPTION_FULL = descriptionFullText();
 
 export function screenshotsText(count: number): string {
   return count === 1

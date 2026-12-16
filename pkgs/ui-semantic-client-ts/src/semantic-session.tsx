@@ -6,6 +6,10 @@ import {
   SunIcon,
 } from '@pkgs/ui-root-client-ts/icons';
 
+import {
+  HistoryStore,
+  type HistoryStoreOptions,
+} from '@pkgs/ui-root-shared-ts/history-store';
 import type { JSX } from '@solidjs/web';
 import {
   createContext,
@@ -490,3 +494,17 @@ export type RoomPuzzlePack = {
   readonly undo: () => void;
   readonly restart: () => void;
 };
+
+export type RecentTasks = Pick<
+  HistoryStore,
+  'getSnapshot' | 'getIds' | 'subscribe' | 'touch'
+>;
+
+export function recentTasks(
+  kv: HistoryStoreOptions['kv'],
+  storageKey: NonNullable<HistoryStoreOptions['storageKey']>
+): RecentTasks {
+  const recent = new HistoryStore({ kv, storageKey, limit: 8 });
+  void recent.hydrate();
+  return recent;
+}

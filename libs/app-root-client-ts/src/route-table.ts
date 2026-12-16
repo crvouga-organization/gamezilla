@@ -8,7 +8,8 @@ import {
   AccountLoading,
 } from './account-route-loading';
 import { DEV_INSPECTOR_ENABLED } from './dev-inspector-enabled';
-import MoreScreen from './more';
+
+const MoreScreen = deferredComponent(() => import('./more'));
 
 export type AppRouteEntry = SubRoute;
 

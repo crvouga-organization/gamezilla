@@ -1,5 +1,6 @@
 // @io-wall-ok network build storage
 
+import { hasAnyPriorLocalDatabase } from '@libs/app-root-client-ts/local-db-boot-marker';
 import {
   showBrowserStartupFailure,
   startBrowserApplication,
@@ -33,7 +34,7 @@ if (import.meta.env.DEV)
     reportError(new LayoutStabilityError([describeLayoutShift(shift)]))
   );
 
-warmLocalDatabase();
+if (hasAnyPriorLocalDatabase()) warmLocalDatabase();
 
 const STARTUP_RECOVERY_KEY = technicalKey('dev-startup-recovery', ':');
 const STARTUP_STALL_RELOAD_KEY = technicalKey('startup-stall-reload', ':');

@@ -1,14 +1,8 @@
-import type { Written } from '@pkgs/moderation-shared-ts/written';
 import { z } from 'zod';
 import type { ContentKind } from './policy';
+import { isWritten, type UserWritten } from './stored-text';
 
-export type UserWritten<K extends ContentKind = ContentKind> = Written<K>;
-
-function isWritten<K extends ContentKind>(
-  value: unknown
-): value is UserWritten<K> {
-  return typeof value === 'string';
-}
+export { storedText, type UserWritten, writtenText } from './stored-text';
 
 export function userWritten<K extends ContentKind>(
   _kind: K
@@ -23,22 +17,4 @@ export function markWritten<K extends ContentKind>(
   const marked: unknown = value;
   if (isWritten<K>(marked)) return marked;
   throw new TypeError('moderation: user text must be a string');
-}
-
-export function writtenText<K extends ContentKind>(
-  _kind: K,
-  value: unknown
-): UserWritten<K> | null {
-  return value !== '' && isWritten<K>(value) ? value : null;
-}
-
-export function storedText(value: UserWritten | string): string;
-export function storedText(
-  value: UserWritten | string | null | undefined
-): string | null;
-export function storedText(
-  value: UserWritten | string | null | undefined
-): string | null {
-  const stored: unknown = value;
-  return typeof stored === 'string' ? stored : null;
 }

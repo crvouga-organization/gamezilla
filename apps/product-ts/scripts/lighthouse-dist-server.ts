@@ -7,6 +7,7 @@ import {
 } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { wallClock } from '@pkgs/clock-shared-ts/wall';
 
 const MIME: Readonly<Record<string, string>> = {
   '.css': 'text/css; charset=utf-8',
@@ -87,11 +88,34 @@ function sendFile(
   send(response, { status: 200, body, type, extra: headers });
 }
 
-function staticDistRoute(path: string): {
-  readonly status: number;
-  readonly body: string;
-  readonly type: string;
-} | null {
+const JSON_TYPE = 'application/json; charset=utf-8';
+
+function readJsonRecord(raw: string): Record<string, unknown> | null {
+  if (raw.length === 0) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return typeof parsed === 'object' &&
+      parsed !== null &&
+      !Array.isArray(parsed)
+      ? Object.fromEntries(Object.entries(parsed))
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function readRequestBody(request: IncomingMessage): Promise<string> {
+  return new Promise((resolveBody) => {
+    const chunks: Buffer[] = [];
+    request.on('data', (chunk: Buffer) => chunks.push(chunk));
+    request.on('end', () =>
+      resolveBody(Buffer.concat(chunks).toString('utf8'))
+    );
+    request.on('error', () => resolveBody(''));
+  });
+}
+
+function staticDistRoute(path: string): Reply | null {
   if (path === '/robots.txt') {
     return { status: 200, body: ROBOTS, type: 'text/plain; charset=utf-8' };
   }
@@ -99,14 +123,117 @@ function staticDistRoute(path: string): {
     return {
       status: 200,
       body: '{"status":"ok"}',
-      type: 'application/json; charset=utf-8',
+      type: JSON_TYPE,
+    };
+  }
+  if (path === '/api/tts/recordings') {
+    return { status: 200, body: '[]', type: JSON_TYPE };
+  }
+  if (
+    path.startsWith('/api/observability/v1/') ||
+    path === '/api/observatory-live/heartbeat' ||
+    path.startsWith('/api/sync/')
+  ) {
+    return { status: 200, body: '{}', type: JSON_TYPE };
+  }
+  if (path === '/api/mutations') {
+    return {
+      status: 200,
+      body: JSON.stringify({
+        ok: true,
+        serverTimeMs: wallClock.now(),
+        ackSeq: 1,
+        verdicts: [],
+      }),
+      type: JSON_TYPE,
+    };
+  }
+  return null;
+}
+
+const RESULT_QUERY_DEFAULTS: Readonly<Record<string, unknown>> = {
+  recommendedSpaces: { spaces: [] },
+  recommendedFriends: { recommendations: [] },
+  billingSummary: { membership: null, confirmedBy: 'provider' },
+  matchRecord: { finished: 0, won: 0, drawn: 0 },
+  matchActivity: { recent: [] },
+  matchLeaderboard: { overall: { entries: [], total: 0 }, games: [] },
+  'observatory.onlineNow': { entries: [] },
+  'observatory.liveSession': { online: false },
+};
+
+function replyForQueryItem(item: unknown): Record<string, unknown> {
+  if (typeof item !== 'object' || item === null || Array.isArray(item)) {
+    return { status: 'not_modified' };
+  }
+  const entry: Record<string, unknown> = Object.fromEntries(
+    Object.entries(item)
+  );
+  const name = entry['name'];
+  const lastHash = entry['lastHash'];
+  if (
+    typeof name !== 'string' ||
+    name.length === 0 ||
+    (typeof lastHash === 'string' && lastHash.length > 0)
+  ) {
+    return { status: 'not_modified' };
+  }
+  if (Object.hasOwn(RESULT_QUERY_DEFAULTS, name)) {
+    const period = typeof entry['period'] === 'string' ? entry['period'] : null;
+    return {
+      status: 'ok',
+      checkpoint: '1',
+      hash: 'lh-empty',
+      result: {
+        value: RESULT_QUERY_DEFAULTS[name],
+        sources: [],
+        sourceAsOf: null,
+        period,
+      },
+    };
+  }
+  return {
+    status: 'ok',
+    checkpoint: '1',
+    hash: 'lh-empty',
+    tables: {},
+  };
+}
+
+async function dynamicApiRoute(
+  path: string,
+  request: IncomingMessage
+): Promise<Reply | null> {
+  if (path === '/api/identity/anon/ensure') {
+    const payload = readJsonRecord(await readRequestBody(request));
+    const proposed = payload?.['userId'];
+    const userId =
+      typeof proposed === 'string' && proposed.length > 0
+        ? proposed
+        : 'lighthouse-anon-user';
+    return {
+      status: 200,
+      body: JSON.stringify({ userId, accountId: userId, isAnon: true }),
+      type: JSON_TYPE,
+    };
+  }
+  if (path === '/api/query') {
+    const payload = readJsonRecord(await readRequestBody(request));
+    const queries = payload?.['queries'];
+    const items = Array.isArray(queries) ? queries : [];
+    return {
+      status: 200,
+      body: JSON.stringify({
+        responses: items.map((item) => replyForQueryItem(item)),
+      }),
+      type: JSON_TYPE,
     };
   }
   if (path.startsWith('/api/')) {
     return {
       status: 404,
       body: '{"error":"not_found"}',
-      type: 'application/json; charset=utf-8',
+      type: JSON_TYPE,
     };
   }
   return null;
@@ -127,13 +254,17 @@ function resolveDistTarget(root: string, path: string): string {
     : join(root, 'index.html');
 }
 
-function serveDistRequest(
+async function serveDistRequest(
   root: string,
   request: IncomingMessage,
   response: ServerResponse
-): void {
-  const path = new URL(request.url ?? '/', 'http://127.0.0.1').pathname;
-  const route = staticDistRoute(path);
+): Promise<void> {
+  const rawUrl = request.url ?? '/';
+  const normalizedUrl = rawUrl.startsWith('//')
+    ? rawUrl.replace(/^\/+/, '/')
+    : rawUrl;
+  const path = new URL(normalizedUrl, 'http://127.0.0.1').pathname;
+  const route = staticDistRoute(path) ?? (await dynamicApiRoute(path, request));
   if (route !== null) {
     send(response, route);
     return;
@@ -155,9 +286,9 @@ export function startDistServer(dist: string): Promise<{
   readonly close: () => Promise<void>;
 }> {
   const root = resolve(dist);
-  const server = createServer((request, response) =>
-    serveDistRequest(root, request, response)
-  );
+  const server = createServer((request, response) => {
+    void serveDistRequest(root, request, response);
+  });
   return new Promise((ready, reject) => {
     server.once('error', reject);
     server.listen(0, '127.0.0.1', () => {

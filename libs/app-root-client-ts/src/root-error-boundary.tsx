@@ -1,4 +1,5 @@
 import { i18n } from '@libs/app-root-shared-ts/i18n-boot';
+import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useClock } from '@pkgs/clock-client-ts/solid';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
 import { createLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
@@ -6,7 +7,11 @@ import { InteractionHost } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { OpeningContent } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Errored, onSettled } from 'solid-js';
-import { CrashScreen } from './crash-screen';
+
+const CrashScreen = deferredComponent(
+  () => import('./crash-screen'),
+  'CrashScreen'
+);
 
 type RecoveryProps = {
   readonly copyError: (text: string) => Promise<void>;

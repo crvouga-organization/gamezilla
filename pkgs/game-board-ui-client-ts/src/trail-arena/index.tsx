@@ -5,6 +5,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, createUniqueId, For, Show } from 'solid-js';
 import {
   ArenaSurface,
+  type ArenaSurfaceRider,
   controlledSlots,
   trailArenaInput,
 } from '../trail-arena-input';
@@ -62,6 +63,40 @@ function arenaShape(width: number, height: number, room: number) {
   } satisfies JSX.CSSProperties;
 }
 
+function sameSurfaceRiders(
+  a: readonly ArenaSurfaceRider[],
+  b: readonly ArenaSurfaceRider[]
+): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    const left = a[i];
+    const right = b[i];
+    if (
+      left?.index !== right?.index ||
+      left?.label !== right?.label ||
+      left?.alive !== right?.alive ||
+      left?.controlSlot !== right?.controlSlot
+    )
+      return false;
+  }
+  return true;
+}
+
+function createSurfaceRiders(
+  riders: () => readonly TrailRider[]
+): () => readonly ArenaSurfaceRider[] {
+  return createMemo(
+    () =>
+      riders().map(({ index, label, alive, controlSlot }) => ({
+        index,
+        label,
+        alive,
+        controlSlot,
+      })),
+    { equals: sameSurfaceRiders }
+  );
+}
+
 /**
  * A grid arena of light trails. Coordinates are cells: the viewBox is fixed
  * by the grid size, so resizing scales the drawing and never moves a cell.
@@ -76,11 +111,12 @@ export function TrailArena(props: TrailArenaProps): JSX.Element {
     followed: () => follow.rider()?.index,
     select: follow.select,
   });
+  const surfaceRiders = createSurfaceRiders(() => props.riders);
   const interactive = () => props.enabled && controlledSlots(props) > 0;
   return (
     <ArenaSurface
       enabled={props.enabled}
-      riders={props.riders}
+      riders={surfaceRiders()}
       onDirection={props.onDirection}
       class={styles['arena']}
       data-game-surface="light-cycles"

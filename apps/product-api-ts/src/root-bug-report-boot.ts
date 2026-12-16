@@ -28,6 +28,11 @@ import {
 } from '@pkgs/feedback-shared-ts/bug-report';
 import { bugReportOrigins } from './bug-report-origins';
 import { createOnceCell } from './once-cell';
+import {
+  corsAllowedOriginsForEnv,
+  corsHeadersForRequest,
+  hidesErrorDetail,
+} from './worker-route-responses';
 
 class NotConfigured extends Error {}
 
@@ -143,16 +148,26 @@ function createGitHubRecords(
   });
 }
 
-function bugReportUnavailable(error: unknown): Response {
+function bugReportUnavailable(
+  error: unknown,
+  request: Request,
+  env: ApiWorkerEnv
+): Response {
   const reason =
     error instanceof NotConfigured
       ? 'GITHUB_ADMIN_TOKEN or FEEDBACK_GITHUB_REPOSITORY is not set'
       : 'storage is unavailable';
   console.error('bug reports cannot be received', reason, error);
-  return Response.json(
-    { error: 'Bug reports cannot be received right now', reason },
-    { status: 503 }
-  );
+  const body = hidesErrorDetail(env)
+    ? { error: 'Bug reports cannot be received right now' }
+    : { error: 'Bug reports cannot be received right now', reason };
+  return Response.json(body, {
+    status: 503,
+    headers: {
+      'Cache-Control': 'no-store',
+      ...corsHeadersForRequest(request, corsAllowedOriginsForEnv(env, request)),
+    },
+  });
 }
 
 async function askDailyLimit(
@@ -219,7 +234,7 @@ export async function handleRootBugReport(
       onFailure: (error) => console.error('bug report not received', error),
     })(request);
   } catch (error) {
-    return bugReportUnavailable(error);
+    return bugReportUnavailable(error, request, env);
   }
 }
 
