@@ -5,7 +5,7 @@ import { ApiSecretName } from '@libs/app-root-shared-ts/secret-names';
 import type { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store';
 import type { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 
-const REQUEST_DATABASE_CONNECTIONS = 4;
+const REQUEST_DATABASE_CONNECTIONS = 5;
 
 type BootState<TBooted> =
   | { readonly kind: 'pending' }
