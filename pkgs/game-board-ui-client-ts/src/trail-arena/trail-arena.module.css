@@ -113,6 +113,9 @@
   stroke: var(--ui-color-destructive-surface);
   stroke-width: 0.12;
 }
+.crash {
+  pointer-events: none;
+}
 .crashBadge {
   fill: var(--ui-color-destructive-surface);
   stroke: var(--ui-color-background);

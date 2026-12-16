@@ -336,6 +336,7 @@ export function ScreenshotAnnotator(
           ref={session.setCanvas}
           class={styles['canvas']}
           data-testid="annotator-canvas"
+          data-ready={String(session.ready())}
           aria-label="Screenshot annotation canvas"
           onPointerDown={session.onDown}
           onPointerMove={session.onMove}

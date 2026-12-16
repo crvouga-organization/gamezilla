@@ -172,41 +172,43 @@ function ScreenshotCard(props: {
 }): JSX.Element {
   return (
     <div class={styles['shotCard']} data-testid="bug-report-screenshot">
-      <Show
-        when={props.onAnnotate && props.screenshot.url}
-        fallback={
-          <img
-            class={styles['thumbImage']}
-            src={props.screenshot.url ?? ''}
-            alt={`Screenshot ${props.index + 1}`}
-            width={160}
-            height={120}
-          />
-        }
-      >
-        <button
-          type="button"
-          class={styles['thumbButton']}
-          disabled={props.busy}
-          aria-label={`Mark up screenshot ${props.index + 1}`}
-          data-testid="bug-report-annotate-screenshot"
-          onClick={() => props.onAnnotate?.(props.screenshot.id)}
+      <div class={styles['shotFrame']}>
+        <Show
+          when={props.onAnnotate && props.screenshot.url}
+          fallback={
+            <img
+              class={styles['thumbImage']}
+              src={props.screenshot.url ?? ''}
+              alt={`Screenshot ${props.index + 1}`}
+              width={160}
+              height={120}
+            />
+          }
         >
-          <img
-            class={styles['thumbImage']}
-            src={props.screenshot.url ?? ''}
-            alt={`Screenshot ${props.index + 1}`}
-            width={160}
-            height={120}
-          />
-        </button>
-      </Show>
-      <span class={styles['shotBadge']} aria-hidden="true">
-        <SquarePenIcon size="xs" />
-        <Show when={props.screenshot.annotated}>
-          <span>Edited</span>
+          <button
+            type="button"
+            class={styles['thumbButton']}
+            disabled={props.busy}
+            aria-label={`Mark up screenshot ${props.index + 1}`}
+            data-testid="bug-report-annotate-screenshot"
+            onClick={() => props.onAnnotate?.(props.screenshot.id)}
+          >
+            <img
+              class={styles['thumbImage']}
+              src={props.screenshot.url ?? ''}
+              alt={`Screenshot ${props.index + 1}`}
+              width={160}
+              height={120}
+            />
+          </button>
         </Show>
-      </span>
+        <span class={styles['shotBadge']} aria-hidden="true">
+          <SquarePenIcon size="xs" />
+          <Show when={props.screenshot.annotated}>
+            <span>Edited</span>
+          </Show>
+        </span>
+      </div>
       <button
         type="button"
         class={styles['shotRemove']}

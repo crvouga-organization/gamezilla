@@ -52,7 +52,7 @@ export const BetterMove: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('companion-review-best'));
     await expect(
-      await canvas.findByText(/was the better move/)
+      await canvas.findByText(/Here, \S+ was stronger\./)
     ).toBeInTheDocument();
   },
 };

@@ -9,12 +9,13 @@ import {
 const SEED = 1;
 
 test.each([
-  [2445, 84, 'beforeCommit'],
-  [5068, 94, 'afterCommit'],
-  [5068, 97, 'beforeCommit'],
+  [2445, 0, 'beforeCommit'],
+  [5068, 3, 'afterCommit'],
+  [5068, 0, 'beforeCommit'],
 ] as const)(
-  'a crash while settling seed %i at boundary %i %s restarts the device',
-  async (seed, at, when) => {
+  'a crash while settling seed %i, %i boundaries before the last, %s restarts the device',
+  async (seed, beforeLast, when) => {
+    const at = (await recordDurableBoundaries(seed)).length - beforeLast;
     const result = await runCrashPoint(seed, at, when);
     expect(result.verdict?.crash?.boundary.index).toBe(at);
     expect(result.verdict?.crash?.when).toBe(when);

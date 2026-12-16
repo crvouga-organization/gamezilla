@@ -1,0 +1,4 @@
+{
+  "summary": "In the bug report the remove button sat on top of the screenshot's annotate button, pinned-element remove buttons were 12x12, and the markup canvas jumped when its picture loaded.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/storybook/stories.checks.ts"
+}

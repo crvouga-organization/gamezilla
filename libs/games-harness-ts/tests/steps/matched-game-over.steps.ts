@@ -23,8 +23,12 @@ async function notOffered(
   await w.s.until((s) => multiplayerText(s, device, shows), {
     pred: (text) => text !== null,
   });
-  for (const control of controls)
+  for (const control of controls) {
+    await w.s.until((s) => shownMultiplayerText(s, device, control), {
+      pred: (text) => text === null,
+    });
     expect(await w.s.read(shownMultiplayerText, device, control)).toBeNull();
+  }
 }
 
 Given(

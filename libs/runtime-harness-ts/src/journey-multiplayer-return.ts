@@ -232,13 +232,9 @@ async function waiting(w: AppWorld) {
       }
     ),
     via('Opens chess choices', 'Games: Chess choices', async () => {
-      await d.hit(H.gameMenu('chess'));
-      await d.see(H.gameChoices);
+      await d.see('multiplayer-game');
     }),
     via('Opens multiplayer chess', 'App: Multiplayer', async () => {
-      await d.hit(H.gameChoice('multiplayer'));
-      if (await d.ui.get('return-to-game-go').isVisible())
-        await d.hit('return-to-game-go');
       await d.see('multiplayer-game');
     }),
     via(

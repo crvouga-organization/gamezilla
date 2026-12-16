@@ -32,6 +32,12 @@ function unwrap(
   return actual;
 }
 
+function heardSource(source: unknown, cue: string | undefined): unknown {
+  if (cue === undefined || typeof source !== 'string' || source.includes('#'))
+    return source;
+  return `${source}#event=${cue}`;
+}
+
 function createRecordedPlayer(
   state: RecordingState,
   actual: AudioPlayerHandle,
@@ -39,6 +45,12 @@ function createRecordedPlayer(
 ): AudioPlayerHandle {
   const { played, sources } = state;
   const player: AudioPlayerHandle = {
+    get cue() {
+      return actual.cue;
+    },
+    set cue(value) {
+      actual.cue = value;
+    },
     get volume() {
       return actual.volume;
     },
@@ -47,7 +59,7 @@ function createRecordedPlayer(
     },
     play: () => {
       const result = actual.play();
-      played.push(sources.get(player));
+      played.push(heardSource(sources.get(player), actual.cue));
       return result;
     },
     pause: () => actual.pause(),

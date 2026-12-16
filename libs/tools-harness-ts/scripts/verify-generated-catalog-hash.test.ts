@@ -8,7 +8,12 @@ import { asArrayOf, asRecord, asString, requiredField } from './json-checks';
 import { readTurboTasks } from './turbo-config';
 
 const REPO = join(import.meta.dir, '../../..');
-const TASKS = ['ci:i18n', 'verify:brand-policy', 'verify:rebrand'] as const;
+const TASKS = [
+  'ci:goals',
+  'ci:i18n',
+  'verify:brand-policy',
+  'verify:rebrand',
+] as const;
 
 function fixture(root: string): void {
   const write = (path: string, value: unknown) =>

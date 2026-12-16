@@ -170,7 +170,7 @@
   min-height: var(--word-tile-board-least);
 }
 .layout[data-fill="true"] .board > * {
-  --word-tile-enlarged-height: calc(100cqb - var(--ui-space-6));
+  --word-tile-enlarged-height: calc(100cqb - var(--ui-space-5));
   --word-tile-enlarged-least: calc(var(--ui-control-size-md) * 3);
 }
 
