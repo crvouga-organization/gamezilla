@@ -1,0 +1,4 @@
+{
+  "summary": "Production served every file under /sql-workers/ with Cache-Control: no-store, so each visit downloaded the SQLite engine (about 410 kB compressed) and its worker scripts again before the home screen could read local data. The header generator kept a whole directory under the document no-store rule as soon as one HTML document sat in it, and /sql-workers/ holds sql-host.html. Fixed: documents stay no-store, and each other file beside one is detached on its own so the browser keeps and revalidates it (issue 2453).",
+  "regressionTest": "apps/product-ts/scripts/dist-headers.test.ts"
+}

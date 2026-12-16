@@ -379,6 +379,7 @@ async function expectBugReportIssue(
     'bug',
     'bug-report',
     'env:dev',
+    'has-visuals',
   ]);
   const screenshot = /!\[Screenshot 1\]\(([^)]+)\)/.exec(issues[0]?.body ?? '');
   const read = await worker.fetch(
