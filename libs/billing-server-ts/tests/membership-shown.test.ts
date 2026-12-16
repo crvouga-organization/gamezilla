@@ -79,6 +79,7 @@ async function openWorld(current: () => MembershipChange | null) {
   return { db, time, counted, drain, show };
 }
 
+// regression: billing-membership-changes-never-measured
 describe('membership changes shown within fifteen minutes', () => {
   test('a change shown soon after the payment company made it is good', async () => {
     const world = await openWorld(() => null);
