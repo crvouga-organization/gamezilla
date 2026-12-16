@@ -62,6 +62,8 @@ export const connectFourPresentation: GameClientPresentation = {
   ),
   canFlip: false,
   companionTip: connectFourCompanionTip,
+  companion: async () =>
+    (await import('./connect-four-review')).connectFourCompanion,
   cues: connectFourCues,
   name: () => t`Connect Four`,
   ruleReminder: () => t`Four in a row counts across, down, or diagonally.`,

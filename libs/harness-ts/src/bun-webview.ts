@@ -12,13 +12,12 @@ import { globalHttpFetch } from '@pkgs/http-client-shared-ts/global';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import { createWebSocketPubSub } from '@pkgs/pubsub-websocket-shared-ts/create-websocket-pubsub';
 import { platformSocket } from '@pkgs/pubsub-websocket-shared-ts/socket';
+import { timerBackoff } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
 import type { HarnessComposition } from './composition';
 import type { ProductExtra } from './ports';
 import { ensureRealStack } from './real-stack';
 import { openHarnessServerSqlFromSeedBytes } from './sql';
-import { sqlDataCheckpoint } from './sql-data-checkpoint';
 import type { HarnessSql } from './sql-types';
-import { sharedSqlClient } from './sql-types';
 
 export type BunWebviewRuntimeOptions = {
   readonly composition: HarnessComposition;
@@ -47,33 +46,12 @@ async function openSeededServerSql(
   );
 }
 
-function postgresHandle(pg: {
-  readonly pool: Awaited<
-    ReturnType<typeof import('./boot-harness-postgres').bootHarnessPostgres>
-  >['pool'];
-  readonly sqlClient: Awaited<
-    ReturnType<typeof import('./boot-harness-postgres').bootHarnessPostgres>
-  >['sqlClient'];
-  stop(): Promise<void>;
-}): HarnessSql {
-  const shared = sharedSqlClient(pg.sqlClient);
-  return {
-    pool: pg.pool,
-    get sqlClient() {
-      return shared;
-    },
-    databaseName: 'harness_postgres',
-    disconnect: () => pg.stop(),
-    reset: () => Promise.resolve(),
-    ...sqlDataCheckpoint(pg.sqlClient),
-  };
-}
-
 async function openRealPostgresSql(
   composition: HarnessComposition
 ): Promise<HarnessSql> {
   const { isolatedPostgres } = await import('./isolated-postgres');
   await ensureRealStack();
+  const { postgresHandle } = await import('./postgres-handle');
   return postgresHandle(await isolatedPostgres(composition));
 }
 
@@ -118,7 +96,7 @@ async function openStackExtra(
   >
 > {
   const { readStackAddresses } = await import('./stack-manifest');
-  const { bootHarnessPostgres } = await import('./boot-harness-postgres');
+  const { openStackSql } = await import('./postgres-handle');
   const addresses = await readStackAddresses();
   const roomToken = await readRoomToken(addresses.dataDir);
   const accountTag = crypto.randomUUID().slice(0, 8);
@@ -140,7 +118,13 @@ async function openStackExtra(
       fetch: globalHttpFetch,
     }),
     checkpointSqlFormat: 'logical',
-    sql: postgresHandle(await bootHarnessPostgres(addresses.databaseUrl)),
+    sql: await openStackSql(
+      addresses.databaseUrl,
+      timerBackoff({
+        setTimeout: (fn, ms) => session.ports.timers.setTimeout(fn, ms),
+        random: session.ports.random,
+      })
+    ),
     ui: {
       kind: 'bun-webview' as const,
       webOrigin: addresses.webOrigin,

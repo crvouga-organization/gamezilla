@@ -16,9 +16,16 @@ import {
   listArtifacts,
 } from './ci-artifacts';
 import { isRecord } from './json-narrow';
+import { activeProfile } from './verify-profile';
+
 export const TASK_COSTS_PATH = join(
   import.meta.dirname,
   'verify-task-costs.json'
+);
+
+export const NIGHTLY_TASK_COSTS_PATH = join(
+  import.meta.dirname,
+  'verify-task-costs.nightly.json'
 );
 
 export type TaskCosts = Readonly<Record<string, number>>;
@@ -32,11 +39,17 @@ function isTaskCosts(value: unknown): value is TaskCosts {
   );
 }
 
-export function readTaskCosts(): TaskCosts {
-  const parsed: unknown = JSON.parse(readFileSync(TASK_COSTS_PATH, 'utf8'));
+export function readTaskCosts(path = TASK_COSTS_PATH): TaskCosts {
+  const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
   if (!isTaskCosts(parsed))
-    throw new Error(`${TASK_COSTS_PATH}: expected task ids mapped to seconds`);
+    throw new Error(`${path}: expected task ids mapped to seconds`);
   return parsed;
+}
+
+function committedCostsPath(env?: NodeJS.ProcessEnv): string {
+  return activeProfile(env).name === 'nightly'
+    ? NIGHTLY_TASK_COSTS_PATH
+    : TASK_COSTS_PATH;
 }
 
 export const MEASURED_COSTS_PATH = join(
@@ -44,8 +57,14 @@ export const MEASURED_COSTS_PATH = join(
   '../../../.cache/verify-ci/measured-costs.json'
 );
 
-export function readScheduleCosts(path = MEASURED_COSTS_PATH): TaskCosts {
-  const committed = readTaskCosts();
+export function readScheduleCosts(
+  path = MEASURED_COSTS_PATH,
+  env?: NodeJS.ProcessEnv
+): TaskCosts {
+  const committed = {
+    ...readTaskCosts(),
+    ...readTaskCosts(committedCostsPath(env)),
+  };
   if (!existsSync(path)) return committed;
   try {
     const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
@@ -279,6 +298,7 @@ async function downloadRunSummaries(runId: string): Promise<string[]> {
 const USAGE = [
   'usage: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bun run libs/tools-harness-ts/scripts/verify-task-costs.ts --harvest <Verify run id>',
   '       bun run libs/tools-harness-ts/scripts/verify-task-costs.ts --write-costs <turbo run summary.json>…',
+  'Set VERIFY_PROFILE=nightly to record a nightly run in verify-task-costs.nightly.json.',
 ].join('\n');
 
 async function summariesForArguments(
@@ -304,10 +324,11 @@ async function runCli(argv: readonly string[]): Promise<void> {
     console.error('verify-task-costs: no turbo run summaries to read');
     process.exit(1);
   }
-  const costs = mergeCosts(readTaskCosts(), summaries);
-  writeFileSync(TASK_COSTS_PATH, `${JSON.stringify(costs, null, 2)}\n`);
+  const path = committedCostsPath();
+  const costs = mergeCosts(readTaskCosts(path), summaries);
+  writeFileSync(path, `${JSON.stringify(costs, null, 2)}\n`);
   process.stdout.write(
-    `verify-task-costs: ${String(summaries.length)} summaries → ${String(Object.keys(costs).length)} task costs in ${TASK_COSTS_PATH}\n`
+    `verify-task-costs: ${String(summaries.length)} summaries → ${String(Object.keys(costs).length)} task costs in ${path}\n`
   );
 }
 

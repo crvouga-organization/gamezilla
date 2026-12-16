@@ -65,9 +65,18 @@ for (const width of [320, 1440]) {
       await openStory(page, story);
       const names = page.locator('[data-component="GamePlayerChip"] [title]');
       await expect(names.first()).toBeVisible();
+      const mayCutShort =
+        width === 320 && story === 'screens-matchmaking-stage--long-name';
       for (const name of await names.all()) {
         expect(
-          await name.evaluate((node) => node.scrollWidth <= node.clientWidth)
+          await name.evaluate(
+            (node, cuts) =>
+              node.scrollWidth <= node.clientWidth ||
+              (cuts &&
+                getComputedStyle(node).textOverflow === 'ellipsis' &&
+                node.getAttribute('title') === node.textContent),
+            mayCutShort
+          )
         ).toBe(true);
       }
       const actions = page.locator(

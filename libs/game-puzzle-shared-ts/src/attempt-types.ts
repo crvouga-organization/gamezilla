@@ -38,7 +38,11 @@ export type ContentCompletion = {
 
 export const attemptCommandSchema = z.discriminatedUnion('kind', [
   z
-    .object({ kind: z.literal('play'), action: z.string().max(65_536) })
+    .object({
+      kind: z.literal('play'),
+      action: z.string().max(65_536),
+      hint: z.literal(true).optional(),
+    })
     .strict(),
   z.object({ kind: z.literal('undo') }).strict(),
   z.object({ kind: z.literal('redo') }).strict(),
@@ -60,6 +64,7 @@ export const attemptHistorySchema = z
       )
       .min(1)
       .max(10_000),
+    hintsUsed: z.number().int().nonnegative().optional(),
     cursor: z.number().int().min(0).max(9_999),
   })
   .strict();

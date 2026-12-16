@@ -4,7 +4,10 @@ import {
   attachmentType,
   bugReportTitle,
   isDescribed,
+  isFeedbackCategory,
+  isImageCandidate,
   isVideoAttachment,
+  MAX_ANNOTATIONS,
   MAX_ATTACHMENT_BYTES,
   MAX_ATTACHMENT_MB,
   MAX_DESCRIPTION_LENGTH,
@@ -187,4 +190,69 @@ test('attachments allow up to 25 MB and videos are identified by type or extensi
   expect(isVideoAttachment('application/octet-stream', 'bug.webm')).toBe(true);
   expect(isVideoAttachment('application/pdf', 'fake.mp4')).toBe(false);
   expect(isVideoAttachment('', 'console.log')).toBe(false);
+});
+
+test('image candidates recognize phone screenshots including HEIC/HEIF and reject SVG', () => {
+  expect(isImageCandidate('image/heic', 'IMG_001.heic')).toBe(true);
+  expect(isImageCandidate('image/heif', 'photo.heif')).toBe(true);
+  expect(isImageCandidate('image/avif', 'shot.avif')).toBe(true);
+  expect(isImageCandidate('', 'Screenshot 2026-12-16 at 4.16.34 AM.HEIC')).toBe(
+    true
+  );
+  expect(isImageCandidate('image/svg+xml', 'evil.svg')).toBe(false);
+  expect(isImageCandidate('video/mp4', 'clip.mp4')).toBe(false);
+  expect(isImageCandidate('application/pdf', 'doc.pdf')).toBe(false);
+});
+
+test('feedback categories and pinned element annotations are validated and stripped cleanly', () => {
+  expect(isFeedbackCategory('bug')).toBe(true);
+  expect(isFeedbackCategory('ui')).toBe(true);
+  expect(isFeedbackCategory('idea')).toBe(true);
+  expect(isFeedbackCategory('perf')).toBe(true);
+  expect(isFeedbackCategory('other')).toBe(false);
+
+  const parsed = readBugReportSubmission({
+    ...VALID,
+    category: 'ui',
+    annotations: [
+      { index: 1, subject: SUBJECT, note: '  Clipped on mobile  ', extra: 1 },
+      { index: 2, subject: SUBJECT, note: '   ' },
+    ],
+  });
+  const expectedSubject = readBugReportSubmission({
+    ...VALID,
+    subject: SUBJECT,
+  }).subject;
+  expect(expectedSubject).toBeDefined();
+  expect(parsed.category).toBe('ui');
+  expect(parsed.annotations).toEqual([
+    {
+      index: 1,
+      subject: expectedSubject ?? SUBJECT,
+      note: 'Clipped on mobile',
+    },
+    {
+      index: 2,
+      subject: expectedSubject ?? SUBJECT,
+    },
+  ]);
+
+  expect(() =>
+    readBugReportSubmission({ ...VALID, category: 'unknown' })
+  ).toThrow();
+  expect(() =>
+    readBugReportSubmission({
+      ...VALID,
+      annotations: Array.from({ length: MAX_ANNOTATIONS + 1 }, (_, i) => ({
+        index: i + 1,
+        subject: SUBJECT,
+      })),
+    })
+  ).toThrow();
+  expect(() =>
+    readBugReportSubmission({
+      ...VALID,
+      annotations: [{ index: 0, subject: SUBJECT }],
+    })
+  ).toThrow();
 });

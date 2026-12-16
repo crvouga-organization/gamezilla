@@ -1,0 +1,4 @@
+{
+  "summary": "The joined date appeared only once the profile row arrived. On a phone, where the identity's facts stack, the new line grew the header and shifted it. The line is now held from the first paint.",
+  "regressionTest": "libs/profile-client-ts/tests/profile-identity-facts.test.tsx"
+}

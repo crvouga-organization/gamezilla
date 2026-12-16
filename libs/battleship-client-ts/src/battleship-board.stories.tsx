@@ -17,6 +17,7 @@ import {
   type GameSetups,
   TWO_PLAYER_SIDES,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+import { advanceStoryTime } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { createSignal, merge, untrack } from 'solid-js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -239,8 +240,12 @@ async function assertShotOutcome(
   await expect(cell()).toHaveAttribute('aria-disabled', 'true');
   await userEvent.click(cell());
   await expect(cell()).toHaveAccessibleName(outcome);
-  if (wins)
-    await expect(canvas.getByText('You won', { exact: true })).toBeVisible();
+  if (wins) {
+    advanceStoryTime(canvasElement, 1250);
+    await expect(
+      await canvas.findByText('You won', { exact: true })
+    ).toBeVisible();
+  }
   await expect(
     canvas.getByTestId('game-session-board-target-e6')
   ).toHaveAccessibleName(wins ? 'E6: not fired at' : 'Queue a shot at E6');

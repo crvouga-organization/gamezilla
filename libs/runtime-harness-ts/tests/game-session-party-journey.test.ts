@@ -31,11 +31,11 @@ test('the recorded Hill position chooses a legal move past the occupied f5', () 
     'g5',
     'e4',
     'd4h',
-    'e5v',
-    'c5v',
-    'f4',
-    'c6',
     'e6',
+    'd5h',
+    'f4',
+    'e4v',
+    'd6',
     'f5',
   ];
   const position = game.turnGame.rules.replay(actions, actions.length);
@@ -60,11 +60,11 @@ test('the party returns from review15 to live16 before choosing a human move', a
     'g5',
     'e4',
     'd4h',
-    'e5v',
-    'c5v',
-    'f4',
-    'c6',
     'e6',
+    'd5h',
+    'f4',
+    'e4v',
+    'd6',
     'f5',
   ]);
   expect(moves[16]).toBe('f6');
@@ -78,7 +78,7 @@ test('the party re-reads the acting board after Blue g6 rebases to f5', async ()
   const result = await completeGameSessionParty(host, QUORIDOR_HILL_PLAYABLE);
   expect(rebased()).toBe(true);
   expect(moves.slice(0, 16).join(',')).toBe(
-    'e2,b5,e8,h5,e3,c5,e7,g5,e4,d4h,e5v,c5v,f4,c6,e6,f5'
+    'e2,b5,e8,h5,e3,c5,e7,g5,e4,d4h,e6,d5h,f4,e4v,d6,f5'
   );
   expect(moves[16]).toBe('f6');
   expect(result.status).toBe('completed');
@@ -87,7 +87,7 @@ test('the party re-reads the acting board after Blue g6 rebases to f5', async ()
 
 test('both provisional g6 and authoritative f5 are real bot choices', () => {
   const game = QUORIDOR_HILL_PLAYABLE.shared;
-  const actions = 'e2,b5,e8,h5,e3,c5,e7,g5,e4,d4h,e5v,c5v,f4,c6,e6'.split(',');
+  const actions = 'e2,b5,e8,h5,e3,c5,e7,g5,e4,d4h,e6,d5h,f4,e4v,d6'.split(',');
   const position = game.turnGame.rules.replay(actions, actions.length);
   expect(game.automation.turns.choose(position, () => 0.25, null)).toBe('g6');
   expect(game.automation.turns.choose(position, () => 0.75, null)).toBe('f5');
@@ -124,7 +124,7 @@ test('the party reselects a pending acting board without repeating a move', asyn
   expect(delayed).toBe(true);
   expect(fixture.returnsLive()).toBe(0);
   expect(finished.status).toBe('completed');
-  expect(fixture.players).toHaveLength(10);
+  expect(fixture.players).toHaveLength(14);
 });
 
 test('the party observes completion received when the acting device activates', async () => {
@@ -142,7 +142,8 @@ test('the party observes completion received when the acting device activates', 
         fixture.moves.length === 16 &&
         !completedElsewhere
       ) {
-        for (const action of ['f5', 'c7', 'e5']) fixture.externalMove(action);
+        for (const action of ['f5', 'd5', 'd7', 'g7', 'f6', 'e5'])
+          fixture.externalMove(action);
         completedElsewhere = true;
       }
     },
@@ -150,7 +151,7 @@ test('the party observes completion received when the acting device activates', 
   const finished = await completeGameSessionParty(host, QUORIDOR_HILL_PLAYABLE);
   expect(completedElsewhere).toBe(true);
   expect(finished.status).toBe('completed');
-  expect(finished.ply).toBe(19);
+  expect(finished.ply).toBe(22);
   expect(fixture.players).toHaveLength(8);
 });
 

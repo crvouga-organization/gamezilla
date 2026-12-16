@@ -275,7 +275,7 @@ export function mountFrame(
 ) {
   const time = createHarnessClock();
 
-  return renderWithI18n(() => (
+  const view = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <TaskContext viewport={{ width, height: width === 390 ? 844 : 900 }}>
         <Show
@@ -289,4 +289,5 @@ export function mountFrame(
       </TaskContext>
     </ClockProvider>
   ));
+  return Object.assign(view, { clock: time.clock });
 }

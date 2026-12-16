@@ -1,0 +1,4 @@
+{
+  "summary": "Nightly shards were planned from gate-depth task seconds whenever the measured-costs cache had been evicted, so a plan expected about 8,000 task-seconds of nightly work that takes about 30,000 and shards ran out of time. Nightly measurements are now committed in verify-task-costs.nightly.json.",
+  "regressionTest": "libs/tools-harness-ts/scripts/verify-task-costs.test.ts"
+}

@@ -106,6 +106,7 @@
   fill: var(--rider-color);
 }
 
+.sparks,
 .impact {
   fill: none;
   opacity: 0;
@@ -189,6 +190,11 @@
   overflow: hidden;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .sparks {
+    stroke: var(--ui-color-game-light-cycles-accent);
+    stroke-linecap: round;
+    animation: impact var(--ui-duration-slow) var(--ui-easing-exit);
+  }
   .impact {
     animation: impact var(--ui-duration-normal) var(--ui-easing-standard);
   }
@@ -257,4 +263,14 @@
   stroke-width: 0.19;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+:global([data-reduced-motion="true"]) .followingField {
+  transition: none;
+}
+:global([data-reduced-motion="true"]) .sparks,
+:global([data-reduced-motion="true"]) .impact,
+:global([data-reduced-motion="true"]) .next,
+:global([data-reduced-motion="true"]) .crashBadge {
+  animation: none;
 }

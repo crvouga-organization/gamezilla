@@ -54,3 +54,27 @@
     background: var(--ui-color-interactive-press);
   }
 }
+
+[data-game-column]:has(> [data-game-fixed][data-puzzle-attempt])
+  > [data-game-heading][data-component][data-keep-title]:first-child {
+  flex-flow: row wrap;
+  place-content: center flex-start;
+  align-items: center;
+  & > [data-game-facts] {
+    display: contents;
+  }
+}
+
+@container game-column (width >= 880px) or (
+  (width >= 550px) and (height < 440px)
+) {
+  [data-game-fixed]
+    [data-component="GameActions"]
+    > [data-component="StackVertical"],
+  [data-game-fixed]
+    [data-component="GameActions"]
+    > [data-component="StackVertical"]
+    > [data-component="StackHorizontal"] {
+    display: contents;
+  }
+}

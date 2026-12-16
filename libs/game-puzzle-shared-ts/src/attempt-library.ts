@@ -64,6 +64,7 @@ export function projectAttemptHistory(args: {
   if (!validation.valid) return null;
   return {
     state,
+    hintsUsed: history.hintsUsed ?? 0,
     complete: args.game.rules.complete(args.definition, state),
     canUndo: args.game.history === 'snapshots' && history.cursor > 0,
     canRedo:

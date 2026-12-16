@@ -9,13 +9,16 @@ const SEQUENCES = {
     'screens-game-sessions-stage--no-moves-yet',
     'screens-game-sessions-stage--your-turn',
     'screens-game-sessions-stage--opponents-turn',
-    'screens-game-sessions-stage--timed',
     'screens-game-sessions-stage--connection-needed',
     'screens-game-sessions-stage--choice-refused',
     'screens-game-sessions-stage--draw-offered',
     'screens-game-sessions-stage--long-record',
     'screens-game-sessions-result--you-win',
     'screens-game-sessions-result--draw',
+  ],
+  'timed game session': [
+    'screens-game-sessions-stage--timed',
+    'screens-game-sessions-stage--timed-opponents-turn',
   ],
   matchmaking: [
     'screens-matchmaking-stage--no-moves-yet',

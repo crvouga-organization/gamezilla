@@ -9,6 +9,7 @@ import {
   replayQuoridor,
 } from '@libs/quoridor-shared-ts/quoridor';
 import { QUORIDOR_SIDES } from '@libs/quoridor-shared-ts/quoridor-rules';
+import { advanceStoryTime } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { QuoridorBoard } from './quoridor-board';
@@ -305,6 +306,7 @@ export const ReachTheHill: Story = {
     await expect(
       canvas.getByTestId('game-session-board-action-e5')
     ).not.toHaveTextContent('★');
+    advanceStoryTime(canvasElement, 1250);
     await expect(await canvas.findByText('You won')).toBeVisible();
     await expect(
       canvas.queryByTestId('game-session-board-tools')

@@ -75,3 +75,29 @@ test('a failed offline board-asset preload does not reject MainMenu and warms on
   expect(attempts).toBe(2);
   third.unmount();
 }, 30_000);
+
+test('a slow board download leaves the game menu available', async () => {
+  const assets = Promise.withResolvers<void>();
+  let attempts = 0;
+  const game = defineGameClient({
+    shared: defineGame({ id: 'slow-board', puzzleContent: content }),
+    title: 'Slow board',
+    caption: 'Push crates onto goals',
+    subtitle: () => 'Push every crate onto a goal, one at a time.',
+    loadBoardAssets: () => {
+      attempts += 1;
+      return assets.promise;
+    },
+    puzzleContent: { cues: () => [], Player: () => null, frame: contentFrame },
+  });
+
+  const prepared = game.preloadMenu();
+  try {
+    const view = await mountMainMenu(game.MainMenu);
+    expect(attempts).toBe(1);
+    view.unmount();
+  } finally {
+    assets.resolve();
+    await prepared;
+  }
+}, 30_000);

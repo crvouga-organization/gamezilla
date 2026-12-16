@@ -1,5 +1,6 @@
 const CATCH_UP_TICKS = 20;
 const MAX_RATE_SHIFT = 0.08;
+const MIN_RATE_SHIFT = 0.02;
 const SNAP_SECONDS = 0.5;
 
 export class SimulationPlayhead {
@@ -23,11 +24,13 @@ export class SimulationPlayhead {
       this.playhead = target;
       return target;
     }
-    const shift = Math.max(
-      -MAX_RATE_SHIFT,
-      Math.min(MAX_RATE_SHIFT, (target - playhead) / CATCH_UP_TICKS)
+    const error = target - playhead;
+    const rate = Math.min(
+      MAX_RATE_SHIFT,
+      Math.max(MIN_RATE_SHIFT, Math.abs(error) / CATCH_UP_TICKS)
     );
-    this.playhead = playhead + elapsed * (1 + shift);
+    const shift = Math.sign(error) * Math.min(Math.abs(error), elapsed * rate);
+    this.playhead = playhead + elapsed + shift;
     return this.playhead;
   }
 

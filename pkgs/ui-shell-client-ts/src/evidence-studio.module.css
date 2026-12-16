@@ -1,0 +1,388 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  flex-direction: column;
+  background: var(--ui-color-bg);
+  pointer-events: auto;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  background: var(--ui-color-surface-elevated);
+  border-bottom: 1px solid var(--ui-color-border);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+}
+
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--ui-radius-control);
+  border: 1px solid var(--ui-color-border);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text);
+  cursor: pointer;
+  padding: 0;
+}
+
+.iconBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ui-space-4);
+  overflow: hidden;
+}
+
+.canvas {
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+  border-radius: var(--ui-radius-card);
+  border: 1px solid var(--ui-color-border);
+  box-shadow: var(--ui-elev-float);
+  touch-action: none;
+  cursor: crosshair;
+  background: var(--ui-color-bg);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  background: var(--ui-color-surface-elevated);
+  border-top: 1px solid var(--ui-color-border);
+}
+
+.toolGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-1);
+}
+
+.toolButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  min-height: 36px;
+  padding: 0 var(--ui-space-3);
+  border-radius: var(--ui-radius-control);
+  border: 1px solid var(--ui-color-border);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text);
+  font: var(--ui-font-label);
+  cursor: pointer;
+}
+
+.toolButton[aria-pressed="true"] {
+  background: var(--ui-color-tint-subtle);
+  border-color: var(--ui-color-tint);
+  color: var(--ui-color-tint);
+}
+
+.iconBtn:focus-visible,
+.toolButton:focus-visible,
+.swatch:focus-visible,
+.noteInput:focus-visible,
+.thumbButton:focus-visible,
+.categoryButton:focus-visible {
+  outline: 2px solid var(--ui-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.swatchGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding-left: var(--ui-space-2);
+  border-left: 1px solid var(--ui-color-border);
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--ui-radius-pill);
+  border: 2px solid var(--ui-color-border);
+  cursor: pointer;
+  padding: 0;
+}
+
+.swatch[aria-pressed="true"] {
+  outline: 2px solid var(--ui-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.swatch[data-ink="red"] {
+  background: var(--ui-color-destructive);
+}
+
+.swatch[data-ink="amber"] {
+  background: var(--ui-color-amber);
+}
+
+.swatch[data-ink="sky"] {
+  background: var(--ui-color-sky);
+}
+
+.swatch[data-ink="green"] {
+  background: var(--ui-color-success);
+}
+
+.pickerOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.pickerCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pickerHud {
+  position: fixed;
+  top: max(var(--ui-space-3), env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10051;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  width: min(460px, calc(100vw - var(--ui-space-6)));
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-radius-card);
+  border: 1px solid var(--ui-color-border);
+  background: var(--ui-color-surface-elevated);
+  box-shadow: var(--ui-elev-float);
+  pointer-events: auto;
+}
+
+.pickerLabel {
+  flex: 1 1 160px;
+  min-width: 0;
+  font: var(--ui-font-label);
+  color: var(--ui-color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pickerMeta {
+  font: var(--ui-font-caption);
+  color: var(--ui-color-text-secondary);
+}
+
+.pickerTray {
+  position: fixed;
+  bottom: max(var(--ui-space-4), env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10051;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  width: min(460px, calc(100vw - var(--ui-space-6)));
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-card);
+  border: 1px solid var(--ui-color-border);
+  background: var(--ui-color-surface-elevated);
+  box-shadow: var(--ui-elev-float);
+  pointer-events: auto;
+}
+
+.pins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.pinChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-pill);
+  border: 1px solid var(--ui-color-border);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text);
+  font: var(--ui-font-caption);
+}
+
+.pinChip[data-selected="true"] {
+  border-color: var(--ui-color-tint);
+  background: var(--ui-color-tint-subtle);
+}
+
+.pinSelect {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
+.pinRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--ui-color-text-secondary);
+  cursor: pointer;
+  padding: 0;
+}
+
+.noteInput {
+  width: 100%;
+  min-height: 36px;
+  padding: var(--ui-space-1) var(--ui-space-3);
+  border-radius: var(--ui-radius-control);
+  border: 1px solid var(--ui-color-border);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text);
+  font: var(--ui-font-body);
+}
+
+.categoryBar {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--ui-space-2);
+  overflow-x: auto;
+}
+
+.categoryButton {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  min-height: 28px;
+  padding: 0 var(--ui-space-2);
+  border-radius: var(--ui-radius-pill);
+  border: 1px solid var(--ui-color-border);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text-secondary);
+  font: var(--ui-font-caption);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.categoryButton[aria-pressed="true"] {
+  background: var(--ui-color-tint-subtle);
+  border-color: var(--ui-color-tint);
+  color: var(--ui-color-text);
+}
+
+.gallery {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--ui-space-2);
+  overflow-x: auto;
+}
+
+.shotCard {
+  position: relative;
+  flex: 0 0 104px;
+  height: 78px;
+  border-radius: var(--ui-radius-card);
+  border: 1px solid transparent;
+  background: var(--ui-color-surface);
+  box-shadow: var(--ui-elev-card);
+  overflow: hidden;
+}
+
+.thumbButton {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--ui-color-bg);
+  cursor: pointer;
+}
+
+.thumbImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.shotRemove {
+  position: absolute;
+  top: var(--ui-space-1);
+  right: var(--ui-space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: var(--ui-radius-pill);
+  border: 1px solid var(--ui-color-border);
+  background: var(--ui-color-surface-elevated);
+  color: var(--ui-color-text);
+  cursor: pointer;
+}
+
+.shotRemove:focus-visible {
+  outline: 2px solid var(--ui-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.shotBadge {
+  position: absolute;
+  left: var(--ui-space-1);
+  bottom: var(--ui-space-1);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-pill);
+  border: 1px solid var(--ui-color-border);
+  background: var(--ui-color-surface-elevated);
+  color: var(--ui-color-text);
+  font: var(--ui-font-caption);
+  pointer-events: none;
+}
+
+.mediaActions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  overflow-x: auto;
+}

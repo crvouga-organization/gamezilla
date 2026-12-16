@@ -13,6 +13,7 @@
     "./browser-entry": "./src/browser-entry.ts",
     "./evidence": "./src/evidence.ts",
     "./evidence-draft": "./src/evidence-draft.tsx",
+    "./evidence-studio": "./src/evidence-studio.tsx",
     "./external-session": "./src/external-session.tsx",
     "./notification-session": "./src/notification-session.ts",
     "./opening": "./src/opening.tsx",

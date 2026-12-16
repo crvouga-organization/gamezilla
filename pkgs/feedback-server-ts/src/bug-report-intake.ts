@@ -106,10 +106,14 @@ async function alreadyReceived(
   store: BugReportStore,
   submission: BugReportSubmission
 ): Promise<IntakeOutcome | null> {
-  const sender = (await store.records.find(submission.id))?.reporterId ?? null;
+  const [found, kept] = await Promise.all([
+    store.records.find(submission.id),
+    keptSender(store, submission.id),
+  ]);
+  const sender = found?.reporterId ?? null;
   if (sender === submission.reporterId)
     return { status: 200, id: submission.id };
-  const used = sender ?? (await keptSender(store, submission.id));
+  const used = sender ?? kept;
   return used !== null && used !== submission.reporterId
     ? { status: 409, error: 'Bug report id already used' }
     : null;
@@ -120,21 +124,22 @@ async function storePictures(
   id: string,
   pictures: readonly Picture[]
 ): Promise<readonly Screenshot[]> {
-  const screenshots: Screenshot[] = [];
-  for (const [index, picture] of pictures.entries()) {
-    await options.store.attachments.put(
-      id,
-      `screenshots/${index + 1}`,
-      picture.bytes,
-      picture.contentType
-    );
-    screenshots.push({
-      contentType: picture.contentType,
-      size: picture.bytes.byteLength,
-      url: `${options.reportsUrl}/${id}/screenshots/${index + 1}`,
-    });
-  }
-  return screenshots;
+  return Promise.all(
+    pictures.map(async (picture, index): Promise<Screenshot> => {
+      const slot = index + 1;
+      await options.store.attachments.put(
+        id,
+        `screenshots/${slot}`,
+        picture.bytes,
+        picture.contentType
+      );
+      return {
+        contentType: picture.contentType,
+        size: picture.bytes.byteLength,
+        url: `${options.reportsUrl}/${id}/screenshots/${slot}`,
+      };
+    })
+  );
 }
 
 async function storeAttachments(
@@ -142,22 +147,23 @@ async function storeAttachments(
   id: string,
   files: readonly AttachmentFile[]
 ): Promise<readonly Attachment[]> {
-  const attachments: Attachment[] = [];
-  for (const [index, file] of files.entries()) {
-    await options.store.attachments.put(
-      id,
-      `attachments/${index + 1}`,
-      file.bytes,
-      STORED_ATTACHMENT_TYPE
-    );
-    attachments.push({
-      name: file.name,
-      contentType: file.contentType,
-      size: file.bytes.byteLength,
-      url: `${options.reportsUrl}/${id}/attachments/${index + 1}`,
-    });
-  }
-  return attachments;
+  return Promise.all(
+    files.map(async (file, index): Promise<Attachment> => {
+      const slot = index + 1;
+      await options.store.attachments.put(
+        id,
+        `attachments/${slot}`,
+        file.bytes,
+        STORED_ATTACHMENT_TYPE
+      );
+      return {
+        name: file.name,
+        contentType: file.contentType,
+        size: file.bytes.byteLength,
+        url: `${options.reportsUrl}/${id}/attachments/${slot}`,
+      };
+    })
+  );
 }
 
 async function overLimit(
@@ -187,14 +193,14 @@ async function receive(
   if (received) return received;
   const refused = await overLimit(options, submission.reporterId, limit);
   if (refused) return refused;
+  const [screenshots, attachments] = await Promise.all([
+    storePictures(options, submission.id, files.pictures),
+    storeAttachments(options, submission.id, files.attachments),
+  ]);
   const report: BugReport = {
     ...submission,
-    screenshots: await storePictures(options, submission.id, files.pictures),
-    attachments: await storeAttachments(
-      options,
-      submission.id,
-      files.attachments
-    ),
+    screenshots,
+    attachments,
   };
   await options.store.attachments.put(
     report.id,

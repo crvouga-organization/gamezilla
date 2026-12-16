@@ -1,38 +1,125 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
-import { legalQuoridorActions } from './quoridor';
+import { legalQuoridorActions, playQuoridor } from './quoridor';
 import {
   type Quoridor,
   quoridorCellName,
   quoridorDistance,
   quoridorGoal,
+  quoridorWall,
 } from './quoridor-geometry';
 import { pawnMoves } from './quoridor-movement';
-import { legalQuoridorWalls } from './quoridor-walls';
 
-function movementScore(game: Quoridor, cell: number): number {
-  if (quoridorGoal(game, game.turn, cell)) return -1_000;
-  return quoridorDistance(game, game.turn, cell);
+export type QuoridorEvaluation = {
+  readonly action: string;
+  readonly score: number;
+  readonly win: boolean;
+  readonly winningReply: string | null;
+  readonly routes: readonly number[];
+};
+
+function routeAfterStep(game: Quoridor, seat: number): number {
+  const targets = pawnMoves(game, seat);
+  if (!targets.length) return quoridorDistance(game, seat) + 1;
+  return (
+    1 + Math.min(...targets.map((cell) => quoridorDistance(game, seat, cell)))
+  );
 }
 
-function wallScore(game: Quoridor, action: string): number {
-  const next = { ...game, walls: [...game.walls, action] };
-  const ownCost =
-    quoridorDistance(next, game.turn) - quoridorDistance(game, game.turn);
-  let benefit = 0;
-  for (let player = 0; player < game.pawns.length; player++) {
-    if (player === game.turn) continue;
-    const distance = quoridorDistance(game, player);
-    const delay = quoridorDistance(next, player) - distance;
-    const before = pawnMoves({ ...game, turn: player }).some((cell) =>
-      quoridorGoal(game, player, cell)
+function classicReplyMargin(game: Quoridor, seat: number): number {
+  const opponent = game.turn;
+  let margin = Infinity;
+  for (const cell of pawnMoves(game)) {
+    const pawns = [...game.pawns];
+    pawns[opponent] = cell;
+    const returnTrip = routeAfterStep({ ...game, pawns }, seat);
+    margin = Math.min(
+      margin,
+      1 + quoridorDistance(game, opponent, cell) - returnTrip
     );
-    const after = pawnMoves({ ...next, turn: player }).some((cell) =>
-      quoridorGoal(game, player, cell)
-    );
-    benefit += before && !after ? 100 : delay / Math.max(1, distance);
   }
-  return benefit - ownCost * 2;
+  return margin;
+}
+
+function raceMargin(
+  game: Quoridor,
+  seat: number,
+  routes: readonly number[],
+  deep: boolean
+): number {
+  const own = present(routes[seat], 'own route');
+  const rivals = routes.map((distance, player) =>
+    player === seat ? Infinity : distance
+  );
+  const baseline = Math.min(...rivals) - own;
+  if (game.mode === 'hill') {
+    const nearest = Math.min(
+      ...rivals.map((distance, player) =>
+        player === seat || (distance > 2 && !deep)
+          ? distance
+          : routeAfterStep(game, player)
+      )
+    );
+    return nearest - own - (nearest === 1 ? 5 : 0);
+  }
+  if (!deep) return baseline;
+  const replies = classicReplyMargin(game, seat);
+  return Number.isFinite(replies) ? replies * 0.8 + baseline * 0.2 : baseline;
+}
+
+function evaluate(
+  game: Quoridor,
+  action: string,
+  deep: boolean
+): QuoridorEvaluation {
+  const next = present(playQuoridor(game, action), 'legal action');
+  const routes = next.pawns.map((_, player) => quoridorDistance(next, player));
+  const win = next.winner === game.turn;
+  const reply = pawnMoves(next).find((cell) =>
+    quoridorGoal(next, next.turn, cell)
+  );
+  const reserve = quoridorWall(action) === null ? 0 : deep ? 0.35 : 1.25;
+  const score = win
+    ? 100
+    : reply !== undefined
+      ? -100
+      : raceMargin(next, game.turn, routes, deep) - reserve;
+  return {
+    action,
+    win,
+    score,
+    routes,
+    winningReply: reply === undefined ? null : quoridorCellName(reply),
+  };
+}
+
+export function evaluateQuoridor(
+  game: Quoridor,
+  deep = true
+): readonly QuoridorEvaluation[] {
+  return legalQuoridorActions(game)
+    .map((action) => evaluate(game, action, deep))
+    .sort((a, b) => b.score - a.score);
+}
+
+function pick(actions: readonly string[], random: () => number): string | null {
+  if (actions.length === 0) return null;
+  const index = Math.min(
+    actions.length - 1,
+    Math.max(0, Math.floor(random() * actions.length))
+  );
+  return present(actions[index], 'actions[index]');
+}
+
+function race(game: Quoridor, random: () => number): string | null {
+  const moves = pawnMoves(game);
+  if (moves.length === 0) return legalQuoridorActions(game)[0] ?? null;
+  const distance = (cell: number) => quoridorDistance(game, game.turn, cell);
+  const best = Math.min(...moves.map(distance));
+  return pick(
+    moves.filter((cell) => distance(cell) === best).map(quoridorCellName),
+    random
+  );
 }
 
 export function chooseQuoridorAction(
@@ -40,34 +127,17 @@ export function chooseQuoridorAction(
   difficulty: BotDifficulty,
   random: () => number
 ): string | null {
-  const moves = pawnMoves(game);
-  if (moves.length === 0) return legalQuoridorActions(game)[0] ?? null;
-  const bestDistance = Math.min(
-    ...moves.map((cell) => movementScore(game, cell))
+  if (difficulty === 'easy') return race(game, random);
+  const finish = pawnMoves(game).find((cell) =>
+    quoridorGoal(game, game.turn, cell)
   );
-  const candidates = moves.filter(
-    (cell) => movementScore(game, cell) === bestDistance
+  if (finish !== undefined) return quoridorCellName(finish);
+  const choices = evaluateQuoridor(game, difficulty === 'hard');
+  const best = choices[0];
+  if (best === undefined) return null;
+  const tied = choices.filter((choice) => choice.score === best.score);
+  return pick(
+    tied.map((choice) => choice.action),
+    random
   );
-  const index = Math.min(
-    candidates.length - 1,
-    Math.max(0, Math.floor(random() * candidates.length))
-  );
-  const move = quoridorCellName(
-    present(candidates[index], 'candidates[index]')
-  );
-  if (
-    bestDistance < 0 ||
-    difficulty === 'easy' ||
-    game.remaining[game.turn] === 0
-  )
-    return move;
-  let selected = move;
-  let best = difficulty === 'hard' ? 0.75 : 2;
-  for (const action of legalQuoridorWalls(game)) {
-    const score = wallScore(game, action);
-    if (score <= best) continue;
-    best = score;
-    selected = action;
-  }
-  return selected;
 }

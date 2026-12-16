@@ -140,3 +140,19 @@ test('resigning only asks, and the confirmation outlives the game ending under i
   view.set({ confirming: null });
   expect(screen.getByTestId('game-result-close')).toBeTruthy();
 });
+
+test('a rematch cancels the pending result and the next finish gets a full pause', () => {
+  const view = mountScreen({ stage: 'playing' });
+  const board = screen.getByTestId('slot-board');
+  view.set({ game: FINISHED });
+  view.setStage('finished');
+  expect(screen.getByTestId('slot-board')).toBe(board);
+  expect(screen.queryByTestId('game-result-close')).toBeNull();
+  view.advance(800);
+  view.setStage('playing');
+  view.setStage('finished');
+  view.advance(500);
+  expect(screen.queryByTestId('game-result-close')).toBeNull();
+  view.advance(750);
+  expect(screen.getByTestId('game-result-close')).toBeTruthy();
+});

@@ -1,3 +1,4 @@
+import { useResultReveal } from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import {
@@ -413,6 +414,10 @@ export function MatchmakingSetupView(props: {
 export function MatchmakingPlayView(props: {
   readonly match: Props;
 }): JSX.Element {
+  const reveal = useResultReveal(
+    () => props.match.stage === 'finished',
+    () => props.match.confirming !== null
+  );
   return (
     <Switch>
       <Match when={props.match.stage === 'searching'}>
@@ -429,7 +434,12 @@ export function MatchmakingPlayView(props: {
             <Match when={props.match.stage === 'setup'}>
               <PrivateSetupPlace match={props.match} game={game()} />
             </Match>
-            <Match when={props.match.stage === 'playing'}>
+            <Match
+              when={
+                props.match.stage === 'playing' ||
+                (props.match.stage === 'finished' && !reveal())
+              }
+            >
               <PlayPlace match={props.match} game={game()} />
             </Match>
             <Match when={props.match.stage === 'finished'}>

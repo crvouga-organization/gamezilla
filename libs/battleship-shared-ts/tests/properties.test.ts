@@ -2,7 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import type { BattleshipSide } from '@libs/battleship-shared-ts/battleship-position';
 import { decodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import {
+  assertProperty,
+  propertyNumRuns,
+} from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 import {
   occupancy,
@@ -21,6 +24,7 @@ import {
 
 type Drawn = { readonly seed: number; readonly plies: number };
 
+const REPLAY_PARTS = 4;
 const gameSeed = fc.integer({ min: 0, max: 1_000_000 });
 const games = fc.record({
   seed: gameSeed,
@@ -270,18 +274,25 @@ describe('combat properties', () => {
         expect(drawnGame(drawn)).toEqual(drawnGame(drawn));
       })
     ));
-  test('P-017 replaying the actions reproduces every position and label', () =>
-    assertProperty(
-      'replay equivalence',
-      fc.property(games, (drawn) => {
-        const { steps, actions, position } = drawnGame(drawn);
-        expect(rules.replay(actions, 0)).toBe(rules.initial());
-        for (const [ply, step] of steps.entries())
-          expect(rules.replay(actions, ply + 1)).toBe(step.played.position);
-        expect(moveLabels(position, actions)).toEqual(playedLabels(steps));
-        expect(rules.recognizes(position)).toBe(true);
-      })
-    ));
+  test.each(Array.from({ length: REPLAY_PARTS }, (_, part) => part))(
+    'P-017 replaying the actions reproduces every position and label (part %i)',
+    (part) =>
+      assertProperty(
+        'replay equivalence',
+        fc.property(
+          games.filter((drawn) => drawn.seed % REPLAY_PARTS === part),
+          (drawn) => {
+            const { steps, actions, position } = drawnGame(drawn);
+            expect(rules.replay(actions, 0)).toBe(rules.initial());
+            for (const [ply, step] of steps.entries())
+              expect(rules.replay(actions, ply + 1)).toBe(step.played.position);
+            expect(moveLabels(position, actions)).toEqual(playedLabels(steps));
+            expect(rules.recognizes(position)).toBe(true);
+          }
+        ),
+        { numRuns: Math.ceil(propertyNumRuns() / REPLAY_PARTS) }
+      )
+  );
 });
 
 describe('P-025 symmetry', () => {

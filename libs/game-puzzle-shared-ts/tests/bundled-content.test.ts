@@ -250,3 +250,46 @@ test('before sync a guest can solve a shipped edition, but a server must know th
     ).toBe(1);
   });
 });
+
+test('replaying improves pack stars without duplicating or downgrading completion', async () => {
+  await withPublished(async (f) => {
+    async function solve(attemptId: string, hinted: boolean) {
+      const parentId = attemptId + '-start';
+      const positionId = attemptId + '-done';
+      if (!first || !pack) throw new Error('missing editions');
+      await f.db.transaction((tx) =>
+        start(f.puzzleContents).run(
+          { tx, env: f.env },
+          {
+            attemptId,
+            positionId: parentId,
+            revisionId: first.id,
+            packRevisionId: pack.id,
+          }
+        )
+      );
+      await f.db.transaction((tx) =>
+        changePuzzleAttemptMutation(f.puzzleContents).run(
+          { tx, env: f.env },
+          {
+            attemptId,
+            parentId,
+            positionId,
+            command: {
+              kind: 'play',
+              action: 'take2',
+              ...(hinted ? { hint: true } : {}),
+            },
+          }
+        )
+      );
+      const play = await readAttemptLibrary(f.db);
+      expect(play.completions).toHaveLength(1);
+      return packProgress({ content: library, play, packRevisionId: pack.id })
+        ?.items[0]?.stars;
+    }
+    expect(await solve('assisted', true)).toBe(2);
+    expect(await solve('perfect', false)).toBe(3);
+    expect(await solve('repeat', true)).toBe(3);
+  });
+});

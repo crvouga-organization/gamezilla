@@ -171,6 +171,19 @@ test('a wall waits for confirmation unless confirmation is turned off', async ()
   instant.view.unmount();
 });
 
+test('a gap released on the board places at once when confirmation is off', async () => {
+  const { view, actions } = await mountBoard({ 'confirm-walls': false });
+  const square = (id: string) => view.getByTestId('pref-action-' + id);
+  square('a9').getBoundingClientRect = () => new DOMRect(0, 0, 40, 40);
+  square('i1').getBoundingClientRect = () => new DOMRect(320, 320, 40, 40);
+  const contact = { pointerId: 1, button: 0, clientX: 148, clientY: 200 };
+  fireEvent.pointerDown(view.getByTestId('pref'), contact);
+  fireEvent.pointerUp(view.getByTestId('pref'), contact);
+  expect(actions).toEqual(['d4h']);
+  expect(view.queryByTestId('pref-wall-commit')).toBeNull();
+  view.unmount();
+});
+
 test('an illegal wall still waits to be corrected when confirmation is off', async () => {
   const { view, actions } = await mountBoard({ 'confirm-walls': false });
   fireEvent.click(view.getByTestId('pref-coordinates'));

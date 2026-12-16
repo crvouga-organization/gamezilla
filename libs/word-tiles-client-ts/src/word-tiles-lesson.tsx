@@ -4,7 +4,10 @@ import {
   puzzleLessonStep,
 } from '@libs/how-to-play-client-ts/lesson';
 import { parseCell } from '@libs/word-tiles-shared-ts/word-tiles-board';
-import { DEFAULT_LEXICON_KEY } from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+import {
+  DEFAULT_LEXICON_KEY,
+  loadLexicon,
+} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
 import { EMPTY_BOARD } from '@libs/word-tiles-shared-ts/word-tiles-position';
 import {
   encodePuzzle,
@@ -19,10 +22,13 @@ import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useWordTilesLexicon } from './use-word-tiles-lexicon';
 
-const WordTilesPuzzlePlayerView = deferredComponent(
-  () => import('./word-tiles-puzzle-player-view'),
-  'WordTilesPuzzlePlayerView'
-);
+const WordTilesPuzzlePlayerView = deferredComponent(async () => {
+  const [view] = await Promise.all([
+    import('./word-tiles-puzzle-player-view'),
+    loadLexicon(DEFAULT_LEXICON_KEY).catch(() => undefined),
+  ]);
+  return view;
+}, 'WordTilesPuzzlePlayerView');
 
 function Placement(props: PuzzlePlayerProps & { onLeave: () => void }) {
   const lexicon = useWordTilesLexicon(() => DEFAULT_LEXICON_KEY);

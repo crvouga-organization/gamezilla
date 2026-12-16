@@ -3,7 +3,10 @@ import type {
   PolicyInputs,
 } from '@libs/synthetic-population-shared-ts/decision-policy';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
-import { observeAvailableSpaces } from './application-navigation';
+import {
+  isMatchUnderway,
+  observeAvailableSpaces,
+} from './application-navigation';
 
 export type TickContext = {
   paused: boolean;
@@ -21,8 +24,8 @@ export async function policyInputsFor(
   waiting: readonly OpponentDemand[]
 ): Promise<PolicyInputs> {
   return {
-    hasActiveMatch: false,
     hasQueueEntry: await driver.get('multiplayer-waiting').isVisible(),
+    hasActiveMatch: await isMatchUnderway(driver),
     availableSpaces: await observeAvailableSpaces(driver),
     paused: context.paused,
     draining: context.draining,

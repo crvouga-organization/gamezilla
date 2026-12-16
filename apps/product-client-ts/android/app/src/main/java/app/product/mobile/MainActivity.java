@@ -1,5 +1,6 @@
 package app.product.mobile;
 
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -7,6 +8,9 @@ import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
 import android.net.Uri;
+import android.os.Looper;
+import android.util.Base64;
+import android.view.PixelCopy;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.webkit.WebMessage;
@@ -22,10 +26,12 @@ import android.os.SystemClock;
 import android.view.accessibility.AccessibilityManager;
 import android.view.Surface;
 import android.view.SurfaceControl;
+import java.io.ByteArrayOutputStream;
 import java.util.function.Consumer;
 import android.view.MotionEvent;
 import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -621,9 +627,95 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    @CapacitorPlugin(name = "FeedbackCapture")
+    public static class FeedbackCapturePlugin extends Plugin {
+        @PluginMethod
+        public void captureScreen(PluginCall call) {
+            final int maxWidth = call.getInt("maxWidth", 1280);
+            final double qualityOpt = call.getDouble("quality", 0.82);
+            final int quality = Math.max(30, Math.min(95, (int) Math.round(qualityOpt * 100)));
+            final android.app.Activity activity = getActivity();
+            final WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+            if (activity == null || webView == null) {
+                call.reject("WebView unavailable");
+                return;
+            }
+            activity.runOnUiThread(() -> {
+                final int width = webView.getWidth();
+                final int height = webView.getHeight();
+                if (width <= 0 || height <= 0) {
+                    call.reject("WebView has zero size");
+                    return;
+                }
+                final Bitmap raw = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                if (android.os.Build.VERSION.SDK_INT >= 26 && activity.getWindow() != null) {
+                    final int[] loc = new int[2];
+                    webView.getLocationInWindow(loc);
+                    final Rect region = new Rect(loc[0], loc[1], loc[0] + width, loc[1] + height);
+                    try {
+                        PixelCopy.request(
+                            activity.getWindow(),
+                            region,
+                            raw,
+                            result -> {
+                                if (result == PixelCopy.SUCCESS) {
+                                    encodeAndResolve(raw, maxWidth, quality, call);
+                                } else {
+                                    drawFallback(webView, raw, maxWidth, quality, call);
+                                }
+                            },
+                            new Handler(Looper.getMainLooper())
+                        );
+                    } catch (IllegalArgumentException error) {
+                        drawFallback(webView, raw, maxWidth, quality, call);
+                    }
+                } else {
+                    drawFallback(webView, raw, maxWidth, quality, call);
+                }
+            });
+        }
+
+        private void drawFallback(WebView webView, Bitmap raw, int maxWidth, int quality, PluginCall call) {
+            try {
+                final Canvas canvas = new Canvas(raw);
+                webView.draw(canvas);
+                encodeAndResolve(raw, maxWidth, quality, call);
+            } catch (RuntimeException error) {
+                raw.recycle();
+                call.reject("Capture failed: " + error.getMessage());
+            }
+        }
+
+        private void encodeAndResolve(Bitmap raw, int maxWidth, int quality, PluginCall call) {
+            new Thread(() -> {
+                Bitmap output = raw;
+                try {
+                    if (maxWidth > 0 && raw.getWidth() > maxWidth) {
+                        final int scaledHeight = Math.max(1, (int) Math.round(raw.getHeight() * (maxWidth / (double) raw.getWidth())));
+                        output = Bitmap.createScaledBitmap(raw, maxWidth, scaledHeight, true);
+                    }
+                    final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                    output.compress(Bitmap.CompressFormat.JPEG, quality, bytes);
+                    final JSObject payload = new JSObject();
+                    payload.put("base64", Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP));
+                    payload.put("contentType", "image/jpeg");
+                    payload.put("width", output.getWidth());
+                    payload.put("height", output.getHeight());
+                    call.resolve(payload);
+                } catch (RuntimeException error) {
+                    call.reject("Encoding failed: " + error.getMessage());
+                } finally {
+                    if (output != raw) output.recycle();
+                    raw.recycle();
+                }
+            }, "FeedbackCaptureEncode").start();
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(DrawingInputPlugin.class);
+        registerPlugin(FeedbackCapturePlugin.class);
         registerPlugin(StoreBillingPlugin.class);
         registerPlugin(SystemChromePlugin.class);
         super.onCreate(savedInstanceState);

@@ -133,5 +133,6 @@ export async function createContentAttempt(
     game,
     definition: source.definition,
     state: initial.state,
+    hintsUsed: 0,
   });
 }
