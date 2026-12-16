@@ -1,0 +1,325 @@
+name: UI Quality
+
+run-name: "UI Quality · ${{ github.event_name == 'schedule' && 'schedule' || github.event_name == 'pull_request' && format('pr #{0}', github.event.pull_request.number) || 'manual' }}"
+
+on:
+  schedule:
+    - cron: '45 11 * * *'
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'pkgs/ui-quality-harness-ts/**'
+      - '.github/workflows/ui-quality.yml'
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Which Storybook stories to score
+        type: choice
+        options: [screens, all]
+        default: screens
+      pattern:
+        description: Optional story-id regex filter (empty scores every matching story)
+        type: string
+        default: ''
+      max_shards:
+        description: Maximum parallel runners to fan out across (capped by live headroom up to 18)
+        type: string
+        default: '18'
+      page_concurrency:
+        description: Concurrent Chromium pages per shard runner
+        type: string
+        default: '3'
+      pr_number:
+        description: Optional PR number to post or update the UI quality report comment on
+        type: string
+        default: ''
+
+concurrency:
+  group: ui-quality-${{ github.event.pull_request.number || github.ref }}-${{ inputs.scope || 'screens' }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+
+permissions:
+  contents: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  TURBO_UI: stream
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  SECRETS_ENV: dev
+  UICLIP_SCOPE: ${{ inputs.scope || 'screens' }}
+  UICLIP_PATTERN: ${{ inputs.pattern || '' }}
+  UICLIP_MAX_SHARDS: ${{ inputs.max_shards || '18' }}
+  UICLIP_PAGE_CONCURRENCY: ${{ inputs.page_concurrency || '3' }}
+  UICLIP_MODEL_REV: '505d4731'
+
+defaults:
+  run:
+    shell: ci-budget-shell {0} # zizmor: ignore[misfeature]
+
+jobs:
+  ui-quality-prepare:
+    name: ui-quality:prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read # read workflow attempt start time and live runner headroom
+    outputs:
+      started: ${{ steps.budget.outputs.started }}
+      shards: ${{ steps.size.outputs.shards }}
+      scenarios: ${{ steps.size.outputs.scenarios }}
+    steps:
+      - &budget
+        name: Check remaining workflow time
+        id: budget
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGE_SECONDS: '1140'
+        run: |
+          set -euo pipefail
+          if [[ "${SHARED_STARTED:-}" == "$GITHUB_RUN_ATTEMPT/"* ]]; then
+            created=${SHARED_STARTED#*/}
+          else
+            read_created() {
+              timeout 10 gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" --jq ".run_started_at // .created_at"
+            }
+            created=$(read_created) || {
+              status=$?
+              (( status == 124 )) || exit "$status"
+              created=$(read_created)
+            }
+          fi
+          [[ "$created" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]
+          echo "started=$GITHUB_RUN_ATTEMPT/$created" >> "$GITHUB_OUTPUT"
+          created_epoch=$(date -d "$created" +%s)
+          deadline=$(( created_epoch + STAGE_SECONDS ))
+          remaining=$(( deadline - $(date +%s) ))
+          if (( remaining <= 0 )); then
+            message="UI quality sweep incomplete at job admission: $(( STAGE_SECONDS - remaining ))s elapsed (budget: ${STAGE_SECONDS}s)."
+            echo "::error::$message"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "CI_STAGE_DEADLINE=$deadline" >> "$GITHUB_ENV"
+          echo "minutes=$(( (remaining + 59) / 60 ))" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/ci-budget"
+          cat > "$RUNNER_TEMP/ci-budget/ci-budget-shell" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          remaining=$(( CI_STAGE_DEADLINE - $(date +%s) ))
+          if (( remaining <= 1 )); then
+            echo "::error::The workflow deadline expired."
+            exit 124
+          fi
+          exec timeout --kill-after=1 "$(( remaining - 1 ))" bash --noprofile --norc -eo pipefail "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/ci-budget/ci-budget-shell"
+          echo "$RUNNER_TEMP/ci-budget" >> "$GITHUB_PATH"
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: ./.github/actions/setup
+        timeout-minutes: ${{ fromJSON(steps.budget.outputs.minutes) }}
+        with:
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          tools: bun node gh
+          generate: runtime
+      - name: Restore cached UIClip vision ONNX
+        id: vision-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: uiclip-vision-v2-${{ env.UICLIP_MODEL_REV }}
+          path: pkgs/ui-quality-harness-ts/.cache/uiclip/models/vision
+      - name: Restore cached UIClip text ONNX
+        id: text-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: uiclip-text-v1-${{ env.UICLIP_MODEL_REV }}
+          path: pkgs/ui-quality-harness-ts/.cache/uiclip/models/text
+      - name: Build static Storybook
+        run: bun run storybook:build
+      - name: Precompute UIClip prompt embeddings and manifest
+        run: |
+          args=(--scope "$UICLIP_SCOPE")
+          if [[ -n "$UICLIP_PATTERN" ]]; then
+            args+=(--pattern "$UICLIP_PATTERN")
+          fi
+          bun run pkgs/ui-quality-harness-ts/scripts/prepare.ts "${args[@]}"
+      - name: Save cached UIClip vision ONNX
+        if: steps.vision-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: uiclip-vision-v2-${{ env.UICLIP_MODEL_REV }}
+          path: pkgs/ui-quality-harness-ts/.cache/uiclip/models/vision
+      - name: Save cached UIClip text ONNX
+        if: steps.text-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: uiclip-text-v1-${{ env.UICLIP_MODEL_REV }}
+          path: pkgs/ui-quality-harness-ts/.cache/uiclip/models/text
+      - name: Size parallel shard matrix from runner headroom
+        id: size
+        run: >-
+          bun run pkgs/ui-quality-harness-ts/scripts/ci-size.ts
+          --manifest pkgs/ui-quality-harness-ts/.cache/uiclip/manifest.json
+          --max-shards "$UICLIP_MAX_SHARDS"
+          --repo "$GITHUB_REPOSITORY"
+          --run-id "$GITHUB_RUN_ID"
+          --github-output "$GITHUB_OUTPUT"
+      - name: Pack Storybook bundle and manifest for shards
+        run: >-
+          tar -czf "$RUNNER_TEMP/ui-quality-bundle.tar.gz"
+          pkgs/ui-root-harness-ts/.cache/storybook
+          pkgs/ui-quality-harness-ts/.cache/uiclip/manifest.json
+      - name: Upload shard input bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-quality-bundle-${{ github.run_id }}
+          path: ${{ runner.temp }}/ui-quality-bundle.tar.gz
+          retention-days: 3
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  ui-quality-shard:
+    name: ui-quality:shard (${{ matrix.shard }}/${{ strategy.job-total }})
+    needs: [ui-quality-prepare]
+    if: needs.ui-quality-prepare.outputs.scenarios != '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read # read workflow attempt start time for stage deadline
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.ui-quality-prepare.outputs.shards) }}
+    env:
+      SHARED_STARTED: ${{ needs.ui-quality-prepare.outputs.started }}
+      UICLIP_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+    steps:
+      - *budget
+      - *checkout
+      - uses: ./.github/actions/setup
+        timeout-minutes: ${{ fromJSON(steps.budget.outputs.minutes) }}
+        with:
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          tools: bun node
+          generate: runtime
+      - uses: ./.github/actions/visual-renderer
+        timeout-minutes: 2
+      - name: Restore cached UIClip vision ONNX
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: uiclip-vision-v2-${{ env.UICLIP_MODEL_REV }}
+          path: pkgs/ui-quality-harness-ts/.cache/uiclip/models/vision
+      - name: Download shard input bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ui-quality-bundle-${{ github.run_id }}
+          path: ${{ runner.temp }}
+      - name: Unpack Storybook bundle and manifest
+        run: tar -xzf "$RUNNER_TEMP/ui-quality-bundle.tar.gz"
+      - name: Capture screenshots and score with UIClip ONNX
+        run: >-
+          bun run pkgs/ui-quality-harness-ts/scripts/shard.ts
+          --shard "$UICLIP_SHARD"
+          --concurrency "$UICLIP_PAGE_CONCURRENCY"
+          --batch-size 16
+          --thumbnails 16
+      - name: Upload shard scores and worst thumbnails
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-quality-shard-${{ github.run_id }}-${{ matrix.shard }}
+          path: pkgs/ui-quality-harness-ts/.cache/uiclip/shards
+          retention-days: 3
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  ui-quality-report:
+    name: ui-quality:report
+    needs: [ui-quality-prepare, ui-quality-shard]
+    if: always() && !cancelled() && needs.ui-quality-prepare.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # read workflow attempt start time for stage deadline
+      pull-requests: write # post or update the UI quality report comment on the triggering PR
+    env:
+      SHARED_STARTED: ${{ needs.ui-quality-prepare.outputs.started }}
+      UICLIP_PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number || '' }}
+    steps:
+      - *budget
+      - *checkout
+      - uses: ./.github/actions/setup
+        timeout-minutes: ${{ fromJSON(steps.budget.outputs.minutes) }}
+        with:
+          workspace: 'false'
+          tools: bun gh
+      - name: Download all shard score artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ui-quality-shard-${{ github.run_id }}-*
+          path: pkgs/ui-quality-harness-ts/.cache/uiclip/shards-in
+      - name: Restore main branch UIClip baseline
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: uiclip-baseline-v1-${{ env.UICLIP_SCOPE }}-${{ env.UICLIP_MODEL_REV }}-${{ github.run_id }}
+          restore-keys: uiclip-baseline-v1-${{ env.UICLIP_SCOPE }}-${{ env.UICLIP_MODEL_REV }}-
+          path: pkgs/ui-quality-harness-ts/.cache/uiclip/baseline
+      - name: Merge shards and publish UI quality summary
+        run: >-
+          bun run pkgs/ui-quality-harness-ts/scripts/report-cli.ts
+          --shards-dir pkgs/ui-quality-harness-ts/.cache/uiclip/shards-in
+          --out-dir pkgs/ui-quality-harness-ts/.cache/uiclip/report
+          --baseline pkgs/ui-quality-harness-ts/.cache/uiclip/baseline/baseline.json
+          --sha "$GITHUB_SHA"
+          --summary-file "$GITHUB_STEP_SUMMARY"
+      - name: Post UI quality report comment on PR
+        if: env.UICLIP_PR_NUMBER != '' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+        run: |
+          set -euo pipefail
+          [[ "$UICLIP_PR_NUMBER" =~ ^[0-9]+$ ]]
+          comment_file="pkgs/ui-quality-harness-ts/.cache/uiclip/report/pr-comment.md"
+          test -s "$comment_file"
+          marker="<!-- uiclip-ui-quality-report -->"
+          body_file="$RUNNER_TEMP/uiclip-pr-comment.md"
+          {
+            printf '%s\n' "$marker"
+            cat "$comment_file"
+            printf '\n\n_CI Run: %s/%s/actions/runs/%s_\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+          } > "$body_file"
+          existing_id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$UICLIP_PR_NUMBER/comments?per_page=100" --jq "first(.[] | select((.body // \"\") | contains(\"$marker\")) | .id) // empty")
+          if [[ -n "$existing_id" ]]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existing_id" -F "body=@$body_file" > /dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$UICLIP_PR_NUMBER/comments" -F "body=@$body_file" > /dev/null
+          fi
+      - name: Update main baseline cache
+        if: github.ref == 'refs/heads/main' && env.UICLIP_PATTERN == '' && needs.ui-quality-shard.result == 'success'
+        run: |
+          mkdir -p pkgs/ui-quality-harness-ts/.cache/uiclip/baseline
+          cp pkgs/ui-quality-harness-ts/.cache/uiclip/report/baseline.json pkgs/ui-quality-harness-ts/.cache/uiclip/baseline/baseline.json
+      - name: Save updated main baseline
+        if: github.ref == 'refs/heads/main' && env.UICLIP_PATTERN == '' && needs.ui-quality-shard.result == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: uiclip-baseline-v1-${{ env.UICLIP_SCOPE }}-${{ env.UICLIP_MODEL_REV }}-${{ github.run_id }}
+          path: pkgs/ui-quality-harness-ts/.cache/uiclip/baseline
+      - name: Retain UI quality report and thumbnails
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-quality-report-${{ github.run_id }}
+          path: pkgs/ui-quality-harness-ts/.cache/uiclip/report
+          retention-days: 3
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore

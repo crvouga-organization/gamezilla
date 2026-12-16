@@ -75,6 +75,7 @@
     "@rolldown/binding-*": "bundler of Vite",
     "@img/sharp-libvips-*": "image processing",
     "wrangler": "Worker build and deploy",
-    "@capacitor/android": "Native Android WebView runtime for the bundled SolidJS client."
+    "@capacitor/android": "Native Android WebView runtime for the bundled SolidJS client.",
+    "onnxruntime-node": "Native CPU ONNX Runtime for automated Storybook UIClip visual quality scoring in CI and locally without adding a Python runtime."
   }
 }

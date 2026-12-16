@@ -198,6 +198,20 @@
         }
       ]
     },
+    "ui_quality": {
+      "targetSeconds": {
+        "min": 90,
+        "max": 360
+      },
+      "ceilingSeconds": 1200,
+      "stopSeconds": 1140,
+      "cancelOnBreach": true,
+      "workflows": [
+        {
+          "file": "ui-quality.yml"
+        }
+      ]
+    },
     "infra": {
       "targetSeconds": {
         "min": 60,
