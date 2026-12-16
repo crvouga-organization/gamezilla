@@ -4,8 +4,8 @@ import { userTopic } from '@libs/sub-shared-ts/sync';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
-import { formatCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+import { nextComposedCheckpoint } from './outbox-drain';
 
 export type NotifyUserChannelsOptions = {
   readonly tables?: readonly string[];
@@ -35,7 +35,7 @@ function optionalFanout(options: NotifyUserChannelsOptions, now: () => number) {
       : undefined;
   const checkpoint =
     options.checkpoint ??
-    (rows !== undefined ? formatCheckpoint(now(), 0) : undefined);
+    (rows !== undefined ? nextComposedCheckpoint(now) : undefined);
   return {
     ...(options.tables !== undefined && options.tables.length > 0
       ? { tables: options.tables }

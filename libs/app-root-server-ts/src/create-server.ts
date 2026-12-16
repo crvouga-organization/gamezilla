@@ -180,12 +180,14 @@ function buildDesiredClientConfig(args: {
   };
 }
 
-function createSyncAppMount(
-  env: ServerEnv,
-  app: ComposedSubs,
-  args: CreateServerArgs,
-  hosts: ServerHosts
-) {
+function createSyncAppMount(params: {
+  readonly env: ServerEnv;
+  readonly app: ComposedSubs;
+  readonly args: CreateServerArgs;
+  readonly hosts: ServerHosts;
+  readonly nextCheckpoint: () => string;
+}) {
+  const { env, app, args, hosts, nextCheckpoint } = params;
   return createSyncApp({
     app,
     outboxConsumers: args.servers.outboxConsumers,
@@ -198,6 +200,7 @@ function createSyncAppMount(
     ...(args.rooms === undefined ? {} : { rooms: args.rooms }),
     now: () => env.clock.now(),
     createId: env.createId,
+    nextCheckpoint,
     moderation: env.moderation,
     ...(env.protection === 'production' ? {} : { strictQueryLimits: true }),
   });
@@ -234,6 +237,16 @@ function mountSubRouters(
   for (const router of subRouters) shell.route('/', router);
 }
 
+function buildAuthApiRoutes(env: ServerEnv, nextCheckpoint: () => string) {
+  return new AuthApiRoutes(env.clock, env.createId, (userIds, tables, rows) =>
+    notifyUserChannels(userIds, 'auth-domain-write', {
+      tables,
+      ...(rows === undefined ? {} : { rows, checkpoint: nextCheckpoint() }),
+      pubsub: env.events ?? undefined,
+    })
+  ).build();
+}
+
 function createServerRouter(args: {
   readonly env: ServerEnv;
   readonly auth: AuthProvider;
@@ -241,6 +254,7 @@ function createServerRouter(args: {
   readonly servers: ComposedSubServers;
   readonly sync: Awaited<ReturnType<typeof createSyncApp>>;
   readonly log: ReturnType<typeof createAppLogger>;
+  readonly nextCheckpoint: () => string;
 }) {
   const { env, auth, desiredClientConfig, servers, sync, log } = args;
   const { secrets, protection } = env;
@@ -271,20 +285,8 @@ function createServerRouter(args: {
     .route('/', createHealthApp({ clock: env.clock, timers: env.timers }));
   mountBrowserTelemetryIngress(shell, env);
   mountAuthHandler(shell, auth);
-  const nextAuthCheckpoint = createMonotonicCheckpoint(env.clock.now).next;
   shell
-    .route(
-      '/',
-      new AuthApiRoutes(env.clock, env.createId, (userIds, tables, rows) =>
-        notifyUserChannels(userIds, 'auth-domain-write', {
-          tables,
-          ...(rows === undefined
-            ? {}
-            : { rows, checkpoint: nextAuthCheckpoint() }),
-          pubsub: env.events ?? undefined,
-        })
-      ).build()
-    )
+    .route('/', buildAuthApiRoutes(env, args.nextCheckpoint))
     .route('/', sync)
     .route('/', createPubSubApp(servers, env.events ?? undefined))
     .route('/', createRoomApp(servers.roomGrants))
@@ -330,7 +332,8 @@ function installServerHosts(
 function startServerModules(
   env: ServerEnv,
   args: CreateServerArgs,
-  hosts: ServerHosts
+  hosts: ServerHosts,
+  nextCheckpoint: () => string
 ) {
   return Promise.all([
     createAuthProvider({
@@ -345,13 +348,14 @@ function startServerModules(
         outboxConsumers: args.servers.outboxConsumers,
         clock: env.clock,
         createId: env.createId,
+        nextCheckpoint,
       }),
       onProviderTokenReleased: recordReleasedProviderToken({
         clock: env.clock,
         createId: env.createId,
       }),
     }),
-    createSyncAppMount(env, args.app, args, hosts),
+    createSyncAppMount({ env, app: args.app, args, hosts, nextCheckpoint }),
     prepareTurnGames(args.app.turnGames),
   ]);
 }
@@ -375,11 +379,21 @@ function resolveDesiredClientConfig(
 
 export async function createServer(env: ServerEnv, args: CreateServerArgs) {
   const log = createAppLogger(env);
+  const nextCheckpoint = createMonotonicCheckpoint(() => env.clock.now()).next;
   registerTelemetryConsumers(args.servers, env);
-  setOutboxConsumerRegistry(args.servers.outboxConsumers, args.app.topicMap);
+  setOutboxConsumerRegistry(
+    args.servers.outboxConsumers,
+    args.app.topicMap,
+    nextCheckpoint
+  );
 
   const hosts = installServerHosts(env, args);
-  const [auth, sync] = await startServerModules(env, args, hosts);
+  const [auth, sync] = await startServerModules(
+    env,
+    args,
+    hosts,
+    nextCheckpoint
+  );
 
   registerAuthConsumers(args.servers, auth);
   const desiredClientConfig = resolveDesiredClientConfig(env, args, {
@@ -395,6 +409,7 @@ export async function createServer(env: ServerEnv, args: CreateServerArgs) {
       servers: args.servers,
       sync,
       log,
+      nextCheckpoint,
     })
   );
 }

@@ -22,6 +22,7 @@ import { hasDueOutboxWork } from '@pkgs/outbox-shared-ts/due-work';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
+import { createMonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
 import {
   type TopicMap,
   topicMapCtxFromEnv,
@@ -83,6 +84,7 @@ function createActiveRegistry(): ActiveRegistry {
 
 const activeRegistry = createActiveRegistry();
 const topicMaps = new WeakMap<OutboxConsumerRegistry, TopicMap>();
+const checkpointSources = new WeakMap<OutboxConsumerRegistry, () => string>();
 
 export function requestOutboxRegistry(
   all: OutboxConsumerRegistry
@@ -99,15 +101,26 @@ export function requestOutboxRegistry(
   );
   const topicMap = topicMaps.get(all);
   if (topicMap !== undefined) topicMaps.set(requests, topicMap);
+  const nextCheckpoint = checkpointSources.get(all);
+  if (nextCheckpoint !== undefined)
+    checkpointSources.set(requests, nextCheckpoint);
   return requests;
 }
 
 export function setOutboxConsumerRegistry(
   next: OutboxConsumerRegistry,
-  topicMap: TopicMap
+  topicMap: TopicMap,
+  nextCheckpoint?: () => string
 ): void {
   activeRegistry.set(next);
   topicMaps.set(next, topicMap);
+  if (nextCheckpoint !== undefined) checkpointSources.set(next, nextCheckpoint);
+}
+
+export function nextComposedCheckpoint(now: () => number): string {
+  const registry = activeRegistry.get();
+  const next = registry === null ? undefined : checkpointSources.get(registry);
+  return next !== undefined ? next() : createMonotonicCheckpoint(now).next();
 }
 
 export function getOutboxConsumerRegistry(): OutboxConsumerRegistry {

@@ -108,6 +108,7 @@ type SyncAppDeps = {
   readonly rooms?: RoomServicePort;
   readonly now: () => number;
   readonly createId: () => string;
+  readonly nextCheckpoint?: () => string;
   readonly moderation: ModerationRules;
   readonly strictQueryLimits?: boolean;
 };
@@ -190,7 +191,8 @@ function syncEngineRequestSettings(
 }
 
 export async function createSyncApp(deps: SyncAppDeps) {
-  const nextCheckpoint = createCheckpointSource(deps.now);
+  const nextCheckpoint =
+    deps.nextCheckpoint ?? createCheckpointSource(deps.now);
   const mutations = await deps.app.mutations();
   const authorize = composeAuthorize(deps);
   const executors = deps.executors ?? {};

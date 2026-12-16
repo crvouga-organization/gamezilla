@@ -12,8 +12,10 @@ export function changedAuthUserOutbox(ports: {
   readonly outboxConsumers: OutboxConsumerRegistry;
   readonly clock: Clock;
   readonly createId: CreateId;
+  readonly nextCheckpoint?: () => string;
 }) {
-  const nextCheckpoint = createMonotonicCheckpoint(ports.clock.now).next;
+  const nextCheckpoint =
+    ports.nextCheckpoint ?? createMonotonicCheckpoint(ports.clock.now).next;
   return async (
     externalUserId: string,
     tx: SqlTx

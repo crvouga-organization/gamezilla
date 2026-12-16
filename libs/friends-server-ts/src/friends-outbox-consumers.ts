@@ -124,7 +124,7 @@ export const friendRequestAcceptedNotifyConsumer = defineOutboxConsumer({
   on: FriendRequestAccepted,
   async handler({ tx, clock, createId }, payload) {
     const notifications = new Notifications({ tx, clock, createId });
-    await notifications.deactivate({
+    const deactivated = await notifications.deactivate({
       userId: payload.toUserId,
       source: friendRequestSource(payload.requestId),
     });
@@ -147,7 +147,11 @@ export const friendRequestAcceptedNotifyConsumer = defineOutboxConsumer({
       groupKey: 'friends:accepted',
       priority: 5,
     });
-    return { notifyUserIds: [payload.fromUserId, payload.toUserId] };
+    return {
+      notifyUserIds: deactivated
+        ? [payload.fromUserId, payload.toUserId]
+        : [payload.fromUserId],
+    };
   },
 });
 
@@ -155,11 +159,15 @@ export const friendRequestClosedNotifyConsumer = defineOutboxConsumer({
   id: 'friends.notify.request-closed',
   on: FriendRequestClosed,
   async handler({ tx, clock, createId }, payload) {
-    await new Notifications({ tx, clock, createId }).deactivate({
+    const deactivated = await new Notifications({
+      tx,
+      clock,
+      createId,
+    }).deactivate({
       userId: payload.toUserId,
       source: friendRequestSource(payload.requestId),
     });
-    return { notifyUserIds: [payload.toUserId] };
+    return deactivated ? { notifyUserIds: [payload.toUserId] } : undefined;
   },
 });
 
