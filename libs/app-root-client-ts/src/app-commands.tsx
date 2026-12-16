@@ -1,6 +1,9 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { DeviceTasks } from '@pkgs/design-system-client-ts/design-system-commands';
-import { bugReportCommand } from '@pkgs/feedback-client-ts/request-bug-report';
+import {
+  bugReportAnnotateCommand,
+  bugReportCommand,
+} from '@pkgs/feedback-client-ts/request-bug-report';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import {
@@ -85,6 +88,10 @@ function BugReportCommands(): JSX.Element {
   const { t } = useLingui();
   useAvailableTasks(() => [
     bugReportCommand({ title: t`Send feedback`, category: t`Help` }),
+    bugReportAnnotateCommand({
+      title: t`Pinpoint and annotate screen`,
+      category: t`Help`,
+    }),
   ]);
   return null;
 }

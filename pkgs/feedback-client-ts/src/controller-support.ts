@@ -2,18 +2,22 @@ import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { DebugBuffer } from '@pkgs/feedback-shared-ts/debug-buffer';
 import { collectDiagnostics } from '@pkgs/feedback-shared-ts/diagnostics';
 import type {
+  ImageNormalizationPort,
+  ScreenshotAnnotationMark,
   ScreenshotPort,
   VideoCompressionPort,
 } from '@pkgs/feedback-shared-ts/evidence';
 import type {
+  BugReportAnnotation,
   BugReportSubject,
   DebugEvent,
   DiagnosticProvider,
+  FeedbackCategory,
   ScreenshotFile,
 } from '@pkgs/feedback-shared-ts/types';
 import type { BugReportNotice } from './copy';
 import type { ConnectionPort } from './ports';
-import type { SendBugReport } from './sender';
+import type { SendBugReport, SendOutcome } from './sender';
 import type { BugReportStorage, Draft, KeptBugReport } from './storage';
 
 const MAX_KEPT_EVENTS = 300;
@@ -22,11 +26,16 @@ export type BugReportPhase = 'draft' | 'sending' | 'done';
 
 export type BugReportState = {
   readonly open: boolean;
+  readonly picking: boolean;
+  readonly annotatingId: string | null;
   readonly phase: BugReportPhase;
   readonly description: string;
+  readonly category: FeedbackCategory | null;
+  readonly annotations: readonly BugReportAnnotation[];
   readonly screenshots: readonly {
     readonly id: string;
     readonly url: string | null;
+    readonly annotated?: boolean;
   }[];
   readonly attachments: readonly {
     readonly id: string;
@@ -43,6 +52,7 @@ export type BugReportControllerOptions = {
   readonly storage: BugReportStorage;
   readonly send: SendBugReport;
   readonly screenshot: ScreenshotPort;
+  readonly normalizeImage?: ImageNormalizationPort | undefined;
   readonly compressVideo?: VideoCompressionPort | undefined;
   readonly connection: ConnectionPort;
   readonly debug: DebugBuffer;
@@ -54,8 +64,12 @@ export type BugReportControllerOptions = {
 
 export const INITIAL_BUG_REPORT_STATE: BugReportState = {
   open: false,
+  picking: false,
+  annotatingId: null,
   phase: 'draft',
   description: '',
+  category: null,
+  annotations: [],
   screenshots: [],
   attachments: [],
   adding: 0,
@@ -69,24 +83,10 @@ export function hasStartedDraft(draft: Draft): boolean {
     draft.description.trim() !== '' ||
     draft.screenshotRemoved === true ||
     draft.attachments.length > 0 ||
-    draft.screenshots.some((screenshot) => !screenshot.auto)
+    draft.screenshots.some((screenshot) => !screenshot.auto) ||
+    (draft.annotations?.length ?? 0) > 0 ||
+    draft.category != null
   );
-}
-
-export function withDeadline<T>(
-  work: Promise<T>,
-  timers: Timers,
-  ms: number,
-  late: T
-): Promise<T> {
-  return new Promise((resolve) => {
-    const handle = timers.setTimeout(() => resolve(late), ms);
-    const finish = (value: T): void => {
-      timers.clearTimeout(handle);
-      resolve(value);
-    };
-    work.then(finish, () => finish(late));
-  });
 }
 
 export type ActiveScreenshotCapture = {
@@ -99,6 +99,7 @@ export function startScreenshotCapture(args: {
   readonly timers: Timers;
   readonly deadlineMs: number;
   readonly highlight?: BugReportSubject['box'] | undefined;
+  readonly marks?: readonly ScreenshotAnnotationMark[] | undefined;
 }): ActiveScreenshotCapture {
   const controller = new AbortController();
   let taking: Promise<ScreenshotFile | null>;
@@ -106,6 +107,7 @@ export function startScreenshotCapture(args: {
     taking = Promise.resolve(
       args.screenshot.capture({
         ...(args.highlight ? { highlight: args.highlight } : {}),
+        ...(args.marks ? { marks: args.marks } : {}),
         signal: controller.signal,
       })
     );
@@ -164,7 +166,7 @@ export class DraftSaveDebounce {
   }
 }
 
-export function mergeEvents(
+function mergeEvents(
   kept: readonly DebugEvent[],
   fresh: readonly DebugEvent[]
 ): readonly DebugEvent[] {
@@ -173,7 +175,57 @@ export function mergeEvents(
   return [...before, ...fresh].slice(-MAX_KEPT_EVENTS);
 }
 
-export async function buildDraftPayload(
+export function untilLimitStartsAgain(nowMs: number): number {
+  const dayMs = 24 * 60 * 60_000;
+  const hourMs = 60 * 60_000;
+  const sinceMidnight = nowMs % dayMs;
+  return sinceMidnight < hourMs ? hourMs : dayMs - sinceMidnight;
+}
+
+export async function flushWaitingReports(args: {
+  readonly options: BugReportControllerOptions;
+  readonly isDisposed: () => boolean;
+  readonly currentRetryMs: number;
+  readonly baseRetryMs: number;
+  readonly maxRetryMs: number;
+}): Promise<{
+  readonly held: 'later' | 'limit' | null;
+  readonly nextRetryMs: number;
+  readonly waiting: number;
+}> {
+  const { options, isDisposed, currentRetryMs, baseRetryMs, maxRetryMs } = args;
+  const { storage, connection, send, clock } = options;
+  let nextRetryMs = baseRetryMs;
+  let held: 'later' | 'limit' | null = null;
+  for (const id of await storage.waitingIds()) {
+    if (isDisposed() || !connection.online()) break;
+    let outcome: SendOutcome;
+    try {
+      const kept = await storage.readWaiting(id);
+      outcome = kept ? await send(kept.submission, kept.files) : 'failed';
+    } catch {
+      outcome = 'later';
+    }
+    if (outcome === 'limit') {
+      held = outcome;
+      nextRetryMs = untilLimitStartsAgain(clock.now());
+      break;
+    }
+    if (outcome === 'later') {
+      held = outcome;
+      nextRetryMs = Math.min(currentRetryMs * 2, maxRetryMs);
+      continue;
+    }
+    await storage.dropWaiting(id);
+  }
+  return {
+    held,
+    nextRetryMs,
+    waiting: (await storage.waitingIds()).length,
+  };
+}
+
+async function buildDraftPayload(
   options: BugReportControllerOptions,
   draft: Draft,
   detailsDeadlineMs: number
@@ -189,6 +241,10 @@ export async function buildDraftPayload(
     const file = await storage.readAttachment(attachment);
     if (file) attachments.push(file);
   }
+  const annotations =
+    draft.annotations && draft.annotations.length > 0
+      ? draft.annotations
+      : undefined;
   return {
     submission: {
       schema: 'bug-report/v1',
@@ -205,7 +261,159 @@ export async function buildDraftPayload(
         ),
       },
       ...(draft.subject ? { subject: draft.subject } : {}),
+      ...(draft.category ? { category: draft.category } : {}),
+      ...(annotations ? { annotations } : {}),
     },
     files: { pictures, attachments },
+  };
+}
+
+type SendAttempt = {
+  readonly outcome: SendOutcome | 'offline';
+  readonly keptAs: string | null;
+};
+
+export function openDraftPatch(
+  draft: Draft,
+  screenshots: BugReportState['screenshots'],
+  attachments: BugReportState['attachments'],
+  picking = false
+): Partial<BugReportState> {
+  return {
+    open: true,
+    picking,
+    annotatingId: null,
+    phase: 'draft',
+    notice: null,
+    description: draft.description,
+    category: draft.category ?? null,
+    annotations: draft.annotations ?? [],
+    screenshots,
+    attachments,
+  };
+}
+
+export function resetFreshDraft(
+  draft: Draft,
+  debug: DebugBuffer,
+  subject?: BugReportSubject
+): readonly string[] {
+  const stale = draft.screenshots.map(({ id }) => id);
+  draft.screenshots = [];
+  draft.events = debug.snapshot();
+  if (subject) draft.subject = subject;
+  else delete draft.subject;
+  return stale;
+}
+
+export const CLEARED_DRAFT_STATE: Partial<BugReportState> = {
+  picking: false,
+  annotatingId: null,
+  description: '',
+  category: null,
+  annotations: [],
+  screenshots: [],
+  attachments: [],
+};
+
+async function attemptSendReport(args: {
+  readonly options: BugReportControllerOptions;
+  readonly report: KeptBugReport;
+  readonly waiting: () => number;
+  readonly held: () => 'later' | 'limit' | null;
+  readonly flush: () => Promise<void>;
+}): Promise<SendAttempt> {
+  if (!args.options.connection.online())
+    return { outcome: 'offline', keptAs: null };
+  if (args.waiting() > 0) await args.flush();
+  if (args.waiting() > 0 && args.held() === 'limit')
+    return { outcome: 'limit', keptAs: null };
+  const keptAs = await args.options.storage.keep(args.report).catch(() => null);
+  if (keptAs === null) return { outcome: 'failed', keptAs };
+  return {
+    outcome: await args.options.send(args.report.submission, args.report.files),
+    keptAs,
+  };
+}
+
+async function settleSendAttempt(args: {
+  readonly storage: BugReportStorage;
+  readonly draft: Draft;
+  readonly report: KeptBugReport;
+  readonly attempt: SendAttempt;
+}): Promise<
+  | { readonly cleared: false; readonly waiting: number }
+  | {
+      readonly cleared: true;
+      readonly nextDraft: Draft;
+      readonly waiting: number;
+    }
+> {
+  const { storage, draft, report, attempt } = args;
+  const { outcome, keptAs } = attempt;
+  const delivered = outcome === 'sent' || outcome === 'failed';
+  if (delivered && keptAs !== null) await storage.dropWaiting(keptAs);
+  if (outcome === 'failed') {
+    return { cleared: false, waiting: (await storage.waitingIds()).length };
+  }
+  if (!delivered && keptAs === null) {
+    try {
+      await storage.keep(report);
+    } catch {
+      return { cleared: false, waiting: (await storage.waitingIds()).length };
+    }
+  }
+  const nextDraft = await storage.clearDraft(draft);
+  return {
+    cleared: true,
+    nextDraft,
+    waiting: (await storage.waitingIds()).length,
+  };
+}
+
+export type DeliverDraftResult =
+  | { readonly ok: false; readonly waiting?: number }
+  | {
+      readonly ok: true;
+      readonly nextDraft: Draft;
+      readonly outcome: SendOutcome | 'offline';
+      readonly waiting: number;
+    };
+
+export async function deliverDraftReport(args: {
+  readonly options: BugReportControllerOptions;
+  readonly draft: Draft;
+  readonly detailsDeadlineMs: number;
+  readonly enqueue: <T>(work: () => Promise<T>) => Promise<T | undefined>;
+  readonly waiting: () => number;
+  readonly held: () => 'later' | 'limit' | null;
+  readonly flush: () => Promise<void>;
+}): Promise<DeliverDraftResult> {
+  const ready = await args.enqueue(() =>
+    buildDraftPayload(args.options, args.draft, args.detailsDeadlineMs)
+  );
+  if (!ready) return { ok: false };
+  const attempt = await attemptSendReport({
+    options: args.options,
+    report: ready,
+    waiting: args.waiting,
+    held: args.held,
+    flush: args.flush,
+  });
+  const settled = await args.enqueue(() =>
+    settleSendAttempt({
+      storage: args.options.storage,
+      draft: args.draft,
+      report: ready,
+      attempt,
+    })
+  );
+  if (!settled) return { ok: false };
+  if (!settled.cleared) return { ok: false, waiting: settled.waiting };
+  return {
+    ok: true,
+    nextDraft: settled.nextDraft,
+    outcome: attempt.outcome,
+    waiting: settled.waiting,
   };
 }

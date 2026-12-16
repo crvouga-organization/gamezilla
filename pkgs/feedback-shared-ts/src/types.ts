@@ -76,6 +76,14 @@ export type BugReportSubject = {
   readonly selectedText: string | null;
 };
 
+export type FeedbackCategory = 'bug' | 'ui' | 'idea' | 'perf';
+
+export type BugReportAnnotation = {
+  readonly index: number;
+  readonly subject: BugReportSubject;
+  readonly note?: string;
+};
+
 export type BugReportSubmission = {
   readonly schema: 'bug-report/v1';
   readonly id: string;
@@ -84,6 +92,8 @@ export type BugReportSubmission = {
   readonly createdAt: string;
   readonly debugInfo: DebugInfo;
   readonly subject?: BugReportSubject;
+  readonly category?: FeedbackCategory;
+  readonly annotations?: readonly BugReportAnnotation[];
 };
 
 export type BugReport = BugReportSubmission & {

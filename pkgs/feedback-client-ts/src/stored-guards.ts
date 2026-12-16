@@ -1,9 +1,12 @@
+import { isFeedbackCategory } from '@pkgs/feedback-shared-ts/bug-report';
 import type {
+  BugReportAnnotation,
   BugReportSubject,
   BugReportSubmission,
   DebugEvent,
   DebugEventKind,
   Diagnostic,
+  FeedbackCategory,
 } from '@pkgs/feedback-shared-ts/types';
 
 export type Check = (value: unknown) => boolean;
@@ -102,6 +105,20 @@ export function isDiagnostic(value: unknown): value is Diagnostic {
   );
 }
 
+export function isBugReportAnnotation(
+  value: unknown
+): value is BugReportAnnotation {
+  return hasFields(value, {
+    index: isNumber,
+    subject: isBugReportSubject,
+    note: optional(isText),
+  });
+}
+
+export function isStoredCategory(value: unknown): value is FeedbackCategory {
+  return isFeedbackCategory(value);
+}
+
 export function isBugReportSubmission(
   value: unknown
 ): value is BugReportSubmission {
@@ -117,6 +134,8 @@ export function isBugReportSubmission(
         details: listOf(isDiagnostic),
       }),
     subject: optional(isBugReportSubject),
+    category: optional(isStoredCategory),
+    annotations: optional(listOf(isBugReportAnnotation)),
   });
 }
 
