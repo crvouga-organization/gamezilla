@@ -191,6 +191,24 @@ async function applyOrQueueRefetch(
   wakeRefetch(bag, topic, payload, scopes);
 }
 
+async function advanceUnsubscribedPushSeq(
+  bag: PushSubscriptions,
+  topic: Topic,
+  lastPushSeq: string | null,
+  pushSeq: string
+): Promise<void> {
+  const fetching = bag.pendingTopicPushSeqs.get(topic);
+  if (fetching !== undefined) {
+    if (isContiguousNext(fetching, pushSeq)) {
+      bag.pendingTopicPushSeqs.set(topic, pushSeq);
+    }
+    return;
+  }
+  if (isContiguousNext(lastPushSeq, pushSeq)) {
+    await recordPendingPushSeq(bag, topic, pushSeq);
+  }
+}
+
 export async function handlePush(
   bag: PushSubscriptions,
   topic: Topic,
@@ -215,12 +233,12 @@ export async function handlePush(
 
   const scopes = filterScopesByTables(bag, topicScopes, payload.tables);
   if (scopes.size === 0) {
-    if (
-      !bag.pendingTopicPushSeqs.has(topic) &&
-      isContiguousNext(read.lastPushSeq, payload.pushSeq)
-    ) {
-      await recordPendingPushSeq(bag, topic, payload.pushSeq);
-    }
+    await advanceUnsubscribedPushSeq(
+      bag,
+      topic,
+      read.lastPushSeq,
+      payload.pushSeq
+    );
     return;
   }
   await applyOrQueueRefetch(bag, topic, payload, scopes);
@@ -266,12 +284,16 @@ export async function commitPendingPushSeqs(
     const topicScopes = bag.topicToScopes.get(topic);
     if (topicScopes === undefined) {
       settlePeerShows(bag, topic, false);
-      bag.pendingTopicPushSeqs.delete(topic);
+      if (bag.pendingTopicPushSeqs.get(topic) === pushSeq) {
+        bag.pendingTopicPushSeqs.delete(topic);
+      }
       continue;
     }
     if (!overlapsSwept(topicScopes, swept)) continue;
     settlePeerShows(bag, topic, true);
     await recordPendingPushSeq(bag, topic, pushSeq);
-    bag.pendingTopicPushSeqs.delete(topic);
+    if (bag.pendingTopicPushSeqs.get(topic) === pushSeq) {
+      bag.pendingTopicPushSeqs.delete(topic);
+    }
   }
 }

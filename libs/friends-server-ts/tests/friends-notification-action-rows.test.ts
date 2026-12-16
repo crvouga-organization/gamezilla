@@ -1,0 +1,96 @@
+import { expect, test } from 'bun:test';
+import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
+import { HandleFriendsNotificationsActionUseCase } from '@libs/friends-server-ts/handle-friends-notifications-action-use-case';
+import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
+import { openConformanceDb } from '@libs/permissions-shared-ts/world';
+import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
+import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
+import sql from '@pkgs/sql-root-shared-ts/sql';
+
+const STAMP = '2026-10-01T00:00:00.000Z';
+
+function makeClock() {
+  return { now: () => 1_790_812_800_000 };
+}
+
+function makeIds() {
+  let n = 0;
+  return () => `id-${String(++n)}`;
+}
+
+async function seedPendingRequest() {
+  const db = await openConformanceDb([
+    ...FRIENDS_TABLES,
+    ...PROFILE_TABLES,
+    ...BILLING_TABLES,
+    ...OUTBOX_TABLES,
+  ]);
+  await db.run(sql`
+    INSERT INTO profile (id, created_at, updated_at, username, username_norm)
+    VALUES
+      (${'alice'}, ${STAMP}, ${STAMP}, ${'Alice'}, ${'alice'}),
+      (${'bob'}, ${STAMP}, ${STAMP}, ${'Bob'}, ${'bob'})
+  `);
+  await db.run(sql`
+    INSERT INTO friends_requests (id, from_user_id, to_user_id, status, created_at, updated_at)
+    VALUES (${'req-1'}, ${'alice'}, ${'bob'}, ${'pending'}, ${STAMP}, ${STAMP})
+  `);
+  return db;
+}
+
+test('accepting a friend request via notifications returns row images for requests, friendships, and profiles', async () => {
+  const db = await seedPendingRequest();
+  try {
+    const result = await new HandleFriendsNotificationsActionUseCase(db, {
+      clock: makeClock(),
+      createId: makeIds(),
+    }).execute({
+      actorId: 'bob',
+      deviceId: 'device-bob',
+      actionId: 'accept',
+      requestId: 'req-1',
+    });
+
+    expect(result.userIds).toEqual(['alice', 'bob']);
+    expect(result.tables).toEqual([
+      'friends_friendships',
+      'friends_requests',
+      'profile',
+    ]);
+    expect(Object.keys(result.rows ?? {}).sort()).toEqual([
+      'friends_friendships',
+      'friends_requests',
+      'profile',
+    ]);
+    expect(result.rows?.['friends_requests']).toHaveLength(1);
+    expect(result.rows?.['friends_friendships']).toHaveLength(1);
+    expect(result.rows?.['profile']?.map((row) => row['id']).sort()).toEqual([
+      'alice',
+      'bob',
+    ]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('declining a friend request via notifications returns row images for friends_requests', async () => {
+  const db = await seedPendingRequest();
+  try {
+    const result = await new HandleFriendsNotificationsActionUseCase(db, {
+      clock: makeClock(),
+      createId: makeIds(),
+    }).execute({
+      actorId: 'bob',
+      deviceId: 'device-bob',
+      actionId: 'decline',
+      requestId: 'req-1',
+    });
+
+    expect(result.userIds).toEqual(['alice', 'bob']);
+    expect(result.tables).toEqual(['friends_requests']);
+    expect(Object.keys(result.rows ?? {})).toEqual(['friends_requests']);
+    expect(result.rows?.['friends_requests']?.[0]?.['status']).toBe('declined');
+  } finally {
+    await db.disconnect();
+  }
+});

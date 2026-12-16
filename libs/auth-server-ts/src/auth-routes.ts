@@ -10,11 +10,17 @@ import {
 import type { AuthContext } from '@libs/auth-shared-ts/types';
 import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 import type { Context } from 'hono';
 import { Hono } from 'hono';
 import { EnsureAnonUserUseCase } from './ensure-anon-user-use-case';
+import {
+  readAnonEnsurePushRows,
+  readRefreshIdentityPushRows,
+  readSyntheticDevicePushRows,
+} from './identity-push-rows';
 import { AuthSnapshotRefresher } from './refresh-auth-snapshot';
 
 type AuthRouteContext = Context<ApiHonoEnv<AuthContext>>;
@@ -100,7 +106,8 @@ export class AuthApiRoutes {
     private readonly createId: CreateId,
     private readonly onUserDomainWrite?: (
       userIds: readonly string[],
-      tables: readonly string[]
+      tables: readonly string[],
+      rows?: Readonly<Record<string, readonly QueryRow[]>>
     ) => void | Promise<void>
   ) {}
 
@@ -115,8 +122,11 @@ export class AuthApiRoutes {
     return { clock: this.clock, createId: this.createId };
   }
 
-  private async userDomainWritten(userIds: readonly string[]): Promise<void> {
-    await this.onUserDomainWrite?.(userIds, IDENTITY_CHANGED_TABLES);
+  private async userDomainWritten(
+    userIds: readonly string[],
+    rows?: Readonly<Record<string, readonly QueryRow[]>>
+  ): Promise<void> {
+    await this.onUserDomainWrite?.(userIds, IDENTITY_CHANGED_TABLES, rows);
   }
 
   private async ensureAnonUser(c: AuthRouteContext) {
@@ -132,7 +142,16 @@ export class AuthApiRoutes {
       ...(body.userId !== undefined ? { userId: body.userId } : {}),
     });
 
-    await this.userDomainWritten([result.userId, ...result.leftAccountIds]);
+    if (result.changed) {
+      const rows =
+        result.leftAccountIds.length === 0
+          ? await readAnonEnsurePushRows(sql, result.userId, deviceId)
+          : undefined;
+      await this.userDomainWritten(
+        [result.userId, ...result.leftAccountIds],
+        rows
+      );
+    }
 
     return c.json(
       { userId: result.userId, accountId: result.userId, isAnon: true },
@@ -172,7 +191,11 @@ export class AuthApiRoutes {
       createId: this.resolved.createId,
     });
 
-    await this.userDomainWritten([accountId, ...leftAccountIds]);
+    const rows =
+      leftAccountIds.length === 0
+        ? await readRefreshIdentityPushRows(sql, accountId, deviceId)
+        : undefined;
+    await this.userDomainWritten([accountId, ...leftAccountIds], rows);
 
     return c.json({ accountId, userId: accountId, isAnon: false }, 200);
   }
@@ -186,12 +209,14 @@ export class AuthApiRoutes {
     if (presented.length === 0 || !(await recognize(presented)))
       return c.json({ error: 'unauthorized' }, 401);
     const deviceId = requireDeviceId(c.req.header(ANON_ID_HEADER));
+    const sql = c.get('sqlClient');
     const userId = await new AnonUserService(
-      c.get('sqlClient'),
+      sql,
       this.resolved
     ).markDeviceUserSynthetic(deviceId, this.resolved.clock.now);
     if (userId === null) return c.json({ error: 'device_not_bound' }, 409);
-    await this.userDomainWritten([userId]);
+    const rows = await readSyntheticDevicePushRows(sql, userId);
+    await this.userDomainWritten([userId], rows);
     return c.json({ userId }, 200);
   }
 }

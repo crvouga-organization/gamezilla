@@ -4,9 +4,13 @@ import { userTopic } from '@libs/sub-shared-ts/sync';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
+import { formatCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
+import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 
 export type NotifyUserChannelsOptions = {
   readonly tables?: readonly string[];
+  readonly rows?: Readonly<Record<string, readonly QueryRow[]>>;
+  readonly checkpoint?: string;
   readonly sql?: SqlClient;
   readonly now?: () => number;
   readonly pubsub?: PubSub | undefined;
@@ -24,6 +28,23 @@ function resolveNotifyContext(options: NotifyUserChannelsOptions) {
   return { sql, now, pubsub };
 }
 
+function optionalFanout(options: NotifyUserChannelsOptions, now: () => number) {
+  const rows =
+    options.rows !== undefined && Object.keys(options.rows).length > 0
+      ? options.rows
+      : undefined;
+  const checkpoint =
+    options.checkpoint ??
+    (rows !== undefined ? formatCheckpoint(now(), 0) : undefined);
+  return {
+    ...(options.tables !== undefined && options.tables.length > 0
+      ? { tables: options.tables }
+      : {}),
+    ...(rows !== undefined ? { rows } : {}),
+    ...(checkpoint !== undefined ? { checkpoint } : {}),
+  };
+}
+
 export async function notifyUserChannels(
   userIds: readonly string[],
   label: string,
@@ -35,12 +56,11 @@ export async function notifyUserChannels(
     .filter((id) => id.length > 0)
     .map((id) => userTopic(id));
   if (topics.length === 0) return;
-  const tables = options.tables;
   await notifyChannels({
     pubsub: ctx.pubsub,
     sql: ctx.sql,
     topics,
-    ...(tables !== undefined && tables.length > 0 ? { tables } : {}),
+    ...optionalFanout(options, ctx.now),
     label,
     now: ctx.now,
   });
