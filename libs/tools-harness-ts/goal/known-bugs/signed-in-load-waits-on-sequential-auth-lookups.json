@@ -1,0 +1,4 @@
+{
+  "summary": "Every signed-in request read its account link and then its telemetry population one after the other, spending an extra database round trip before any query could start and slowing device-measured loads.",
+  "regressionTest": "libs/auth-shared-ts/tests/bearer-resolve-round-trips.test.ts"
+}

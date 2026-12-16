@@ -1,0 +1,45 @@
+import { afterAll, expect, test } from 'bun:test';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { openSqlClientForBoot } from '@apps/product-api-ts/boot-dependencies';
+import { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store';
+import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
+import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
+import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
+import sql from '@pkgs/sql-root-shared-ts/sql';
+
+const WORKER_SIMULTANEOUS_CONNECTIONS = 6;
+
+const sessions = new Set<number>();
+const pg = await startEmulatesPostgres({
+  port: await freePostgresPort(),
+  dataDir: mkdtempSync(join(tmpdir(), 'pg-request-connections-')),
+  onLog: (entry) => {
+    if (entry.sql.includes('load_row')) sessions.add(entry.pid);
+  },
+});
+
+afterAll(async () => {
+  await pg.stop();
+});
+
+// regression: full-load-queued-behind-four-database-sessions
+test('a request spreads its reads over every Worker connection but the one kept for a fetch', async () => {
+  const db = await openSqlClientForBoot({
+    env: {},
+    secretStore: createApiSecretStore({}, () => 0),
+    databaseUrlOverride: pg.url,
+    dbScope: appPostgresDbScope(),
+  });
+  try {
+    await Promise.all(
+      Array.from({ length: 30 }, (_, row) =>
+        db.query(sql<{ load_row: number }>`SELECT ${row} AS load_row`)
+      )
+    );
+    expect(sessions.size).toBe(WORKER_SIMULTANEOUS_CONNECTIONS - 1);
+  } finally {
+    await db.disconnect();
+  }
+});

@@ -8,7 +8,6 @@ import {
   WEBHOOK_TIMELINESS_METRIC,
   type WebhookTimeliness,
 } from '@pkgs/observability-root-shared-ts/billing-metrics';
-import { createServiceRecorder } from '@pkgs/observability-root-shared-ts/experience-metrics';
 import {
   createMetric,
   type MetricContract,
@@ -34,10 +33,6 @@ export function recordReconciliationRound(round: ReconciliationRound): void {
   recordAge(RECONCILIATION_OLDEST_AGE_METRIC, round.oldestUnreconciledAgeMs);
   recordAge(RECONCILIATION_SCAN_AGE_METRIC, round.lastFullScanAgeMs);
   recordAge(PROVIDER_UNAVAILABLE_METRIC, round.providerUnavailableMs);
-}
-
-export function recordMembershipReflected(lagMs: number | null): void {
-  createServiceRecorder().record('membership-reconciled', lagMs);
 }
 
 export function countWebhookTimeliness(timeliness: WebhookTimeliness): void {

@@ -21,6 +21,7 @@ import { billingSummaryRunner } from './billing-summary-runner';
 import { registerCheckoutSettlement } from './checkout-settlement-consumer';
 import { registerMembershipDiscovery } from './membership-discovery-consumer';
 import { registerMembershipRecheck } from './membership-recheck-consumer';
+import { registerMembershipShown } from './membership-shown';
 import { registerPaymentAccessCheck } from './payment-access-consumer';
 
 function billingServices(
@@ -80,6 +81,7 @@ export function createBillingServer(
       registerMembershipDiscovery(registry, billing);
       registerCheckoutSettlement(registry, billing);
       registerPaymentAccessCheck(registry);
+      registerMembershipShown(registry);
     },
     queryRunners: [billingSummaryRunner(() => billing)],
     mutationExecutors: billingExecutors(services),
