@@ -12,8 +12,8 @@ import {
   matchResultFor,
 } from '@libs/game-matchmaking-shared-ts/profile-match-standings';
 import { readPersonScope } from '@libs/permissions-shared-ts/access-scope';
+import { scopedDeciderForActor } from '@libs/permissions-shared-ts/decide-for-actor';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { decideInQuery } from '@libs/permissions-shared-ts/query-permission';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
   wireCount,
@@ -30,15 +30,22 @@ async function canViewUserMatchData(
   params: OwnParams,
   key: typeof PERMISSION.profileViewMatches | typeof PERMISSION.profileViewStats
 ): Promise<boolean> {
-  const person = await readPersonScope(ctx.db, {
-    viewerId: ctx.env.actorId,
-    targetId: params.userId,
-  });
-  const [view, matchmaking] = await Promise.all([
-    decideInQuery(ctx, key, { person }),
-    decideInQuery(ctx, PERMISSION.matchmakingView),
+  const nowMs = ctx.env.now().getTime();
+  const [person, decide] = await Promise.all([
+    readPersonScope(ctx.db, {
+      viewerId: ctx.env.actorId,
+      targetId: params.userId,
+    }),
+    scopedDeciderForActor(ctx.db, {
+      identity: ctx.env,
+      nowMs,
+      clientAtMs: nowMs,
+    }),
   ]);
-  return view.allowed && matchmaking.allowed;
+  return (
+    decide(key, { person }).allowed &&
+    decide(PERMISSION.matchmakingView).allowed
+  );
 }
 
 const authorizeMatches = (ctx: QueryCtx, params: OwnParams) =>

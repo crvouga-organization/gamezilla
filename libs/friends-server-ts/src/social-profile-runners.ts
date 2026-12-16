@@ -1,10 +1,8 @@
 import { writtenText } from '@libs/moderation-shared-ts/user-written';
-import {
-  type PersonScope,
-  readPersonScope,
-} from '@libs/permissions-shared-ts/access-scope';
+import type { PersonScope } from '@libs/permissions-shared-ts/access-scope';
 import { decideGrantsForActor } from '@libs/permissions-shared-ts/decide-for-actor';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { readAccess } from '@libs/permissions-shared-ts/read-access';
 import {
   type UserProfileViewResult,
   userProfileView,
@@ -79,7 +77,16 @@ function ownFriendTotalCte(userId: string) {
     )`;
 }
 
+function pairOf(a: string, b: string): readonly [string, string] {
+  return a < b ? [a, b] : [b, a];
+}
+
+function flagOf(value: unknown): boolean {
+  return value === true || value === 1;
+}
+
 function friendAndMutualTotalsCtes(viewerId: string, userId: string) {
+  const [low, high] = pairOf(viewerId, userId);
   return sql`
     viewer_friends AS (
       SELECT user_high AS fid
@@ -106,6 +113,22 @@ function friendAndMutualTotalsCtes(viewerId: string, userId: string) {
       SELECT COUNT(*) AS mutual_count
       FROM viewer_friends AS v
       INNER JOIN target_friends AS t ON v.fid = t.fid
+    ),
+    blocked_fact AS (
+      SELECT MIN(1) AS is_blocked FROM (
+        SELECT 1 AS marker FROM friends_blocks
+        WHERE deleted_at IS NULL
+          AND blocker_id = ${viewerId} AND blocked_id = ${userId}
+        UNION ALL
+        SELECT 1 AS marker FROM friends_blocks
+        WHERE deleted_at IS NULL
+          AND blocker_id = ${userId} AND blocked_id = ${viewerId}
+      ) AS blocked_hits
+    ),
+    friend_fact AS (
+      SELECT MIN(1) AS is_friend
+      FROM friends_friendships
+      WHERE user_low = ${low} AND user_high = ${high} AND deleted_at IS NULL
     )`;
 }
 
@@ -170,10 +193,13 @@ function otherProfileSql(
     return sql`
       WITH ${profileRowCte(viewerId, userId)},
         ${friendAndMutualTotalsCtes(viewerId, userId)}
-      SELECT profile_row.*, friend_total.cnt, mutual_total.mutual_count
+      SELECT profile_row.*, friend_total.cnt, mutual_total.mutual_count,
+        blocked_fact.is_blocked, friend_fact.is_friend
       FROM profile_row AS profile_row
       CROSS JOIN friend_total AS friend_total
       CROSS JOIN mutual_total AS mutual_total
+      CROSS JOIN blocked_fact AS blocked_fact
+      CROSS JOIN friend_fact AS friend_fact
     `;
   }
   return sql`
@@ -181,10 +207,13 @@ function otherProfileSql(
       ${friendAndMutualTotalsCtes(viewerId, userId)},
       ${userGamesCte(userId)}, ${matchTotalSql(userId)}
     SELECT profile_row.*, friend_total.cnt, mutual_total.mutual_count,
+      blocked_fact.is_blocked, friend_fact.is_friend,
       match_total.total, match_total.wins
     FROM profile_row AS profile_row
     CROSS JOIN friend_total AS friend_total
     CROSS JOIN mutual_total AS mutual_total
+    CROSS JOIN blocked_fact AS blocked_fact
+    CROSS JOIN friend_fact AS friend_fact
     CROSS JOIN match_total AS match_total
   `;
 }
@@ -373,19 +402,55 @@ function buildProfileView(args: {
   };
 }
 
+function personScopeFromProfileRow(
+  viewerId: string,
+  userId: string,
+  row: Record<string, unknown> | undefined,
+  privacy: SocialPrivacySettings
+): PersonScope {
+  const isSelf = viewerId === userId;
+  const relation: PersonScope['relation'] = isSelf
+    ? 'self'
+    : flagOf(row?.['is_blocked'])
+      ? 'blocked'
+      : flagOf(row?.['is_friend'])
+        ? 'friend'
+        : 'other';
+  return {
+    relation,
+    friendInCommon: isSelf ? false : wireCount(row?.['mutual_count'] ?? 0) > 0,
+    accountPrivate: privacy.accountPrivate,
+    friendRequestsFrom: privacy.friendRequestsPolicy,
+    spaceInvitesFrom: privacy.spaceInvitesPolicy,
+    sections: {
+      profile: privacy.profileVisibility,
+      activity: privacy.activityVisibility,
+      friends: privacy.friendsVisibility,
+      matches: privacy.matchesVisibility,
+      stats: privacy.statsVisibility,
+      presence: privacy.presenceVisibility,
+    },
+  };
+}
+
 export const userProfileViewRunner = implementQuery(userProfileView, {
+  singleStatement: true,
+  async authorize({ db, env }) {
+    if (env.actorId.length === 0) return false;
+    await readAccess(db, env, env.now().getTime());
+    return true;
+  },
   async run({ db, env }, { userId }) {
     const viewerId = env.actorId;
-    const [{ row, matchCounts }, person] = await Promise.all([
-      loadProfileViewRow(db, viewerId, userId),
-      readPersonScope(db, { viewerId, targetId: userId }),
-    ]);
+    const { row, matchCounts } = await loadProfileViewRow(db, viewerId, userId);
+    const privacy = privacyFromRow(row);
+    const person = personScopeFromProfileRow(viewerId, userId, row, privacy);
     return buildProfileView({
       userId,
       relation: person.relation === 'blocked' ? 'other' : person.relation,
       blocked: person.relation === 'blocked',
       flags: await decideProfileFlags({ db, env }, person),
-      privacy: privacyFromRow(row),
+      privacy,
       row,
       counts: { ...matchCounts, friendsCount: wireCount(row?.['cnt'] ?? 0) },
       mutual: wireCount(row?.['mutual_count'] ?? 0),

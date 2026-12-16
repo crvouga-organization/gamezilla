@@ -1,6 +1,10 @@
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import {
+  getRequestReadScope,
+  withScopedRequestCache,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { operationOutcomeQuery } from '@pkgs/sync-engine-results-shared-ts/operation-query';
 import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
@@ -218,4 +222,104 @@ test('runBatch starts composed queries concurrently with parallel queries', asyn
   });
   expect(res.status).toBe(200);
   expect(maxConcurrency).toBe(2);
+});
+
+function buildScopeQueries(
+  seen: Array<readonly [string, object | undefined]>
+) {
+  const entityScopeQuery = defineQuery({
+    name: 'entityScopeQuery',
+    async authorize(ctx) {
+      seen.push(['entity.authorize', getRequestReadScope(ctx.db)]);
+      return true;
+    },
+    async run(ctx) {
+      seen.push(['entity.run', getRequestReadScope(ctx.db)]);
+      return { games: await ctx.db.query(sql`SELECT id FROM games`) };
+    },
+  });
+  const singleResult = defineQuery({
+    name: 'singleResultScope',
+    result: z.number(),
+    sources: ['games'],
+  });
+  const snapshotResult = defineQuery({
+    name: 'snapshotResultScope',
+    result: z.number(),
+    sources: ['games'],
+  });
+  const runners = resultRunnerRegistry([
+    implementQuery(singleResult, {
+      singleStatement: true,
+      async authorize(ctx) {
+        seen.push(['single.authorize', getRequestReadScope(ctx.db)]);
+        return true;
+      },
+      async run(ctx) {
+        seen.push(['single.run', getRequestReadScope(ctx.db)]);
+        const rows = await ctx.db.query(sql`SELECT id FROM games`);
+        return rows.length;
+      },
+    }),
+    implementQuery(snapshotResult, {
+      async authorize(ctx) {
+        seen.push(['snapshot.authorize', getRequestReadScope(ctx.db)]);
+        return true;
+      },
+      async run(ctx) {
+        seen.push(['snapshot.run', getRequestReadScope(ctx.db)]);
+        const rows = await ctx.db.query(sql`SELECT id FROM games`);
+        return rows.length;
+      },
+    }),
+  ]);
+  return {
+    registry: queryRegistry([entityScopeQuery, singleResult, snapshotResult]),
+    runners,
+  };
+}
+
+test('runQuery preserves RequestReadScope inside entity, singleStatement, and snapshot query bodies', async () => {
+  const seen: Array<readonly [string, object | undefined]> = [];
+  const { registry, runners } = buildScopeQueries(seen);
+  const rawDb = await openGamesDb();
+  try {
+    const db = withScopedRequestCache(rawDb);
+    const rootScope = getRequestReadScope(db);
+    expect(rootScope).toBeDefined();
+    const deps = {
+      db,
+      registry,
+      runners,
+      auth: {
+        actorId: 'alice',
+        deviceId: 'dev-1',
+        accountId: 'alice',
+        isAnon: false,
+        now: () => new Date('2026-12-09T00:00:00.000Z'),
+      },
+      nextCheckpoint: () => '1',
+    };
+    for (const name of [
+      'entityScopeQuery',
+      'singleResultScope',
+      'snapshotResultScope',
+    ]) {
+      const res = await runQuery(deps, { name, params: {} });
+      expect(res.status).toBe('ok');
+    }
+    expect(seen.map(([label]) => label)).toEqual([
+      'entity.authorize',
+      'entity.run',
+      'single.authorize',
+      'single.run',
+      'snapshot.authorize',
+      'snapshot.run',
+    ]);
+    for (const [, scope] of seen) {
+      expect(scope).toBe(rootScope);
+    }
+  } finally {
+    await rawDb.disconnect();
+  }
 });

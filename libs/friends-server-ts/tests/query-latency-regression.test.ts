@@ -1,8 +1,34 @@
 import { expect, test } from 'bun:test';
+import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
 import { recommendedFriendsRunner } from '@libs/friends-server-ts/recommended-friends-runner';
-import { userActivityFeedRunner } from '@libs/friends-server-ts/social-activity-runners';
+import {
+  userActivityFeedRunner,
+  userFriendsListRunner,
+} from '@libs/friends-server-ts/social-activity-runners';
+import { userProfileViewRunner } from '@libs/friends-server-ts/social-profile-runners';
+import { recommendedFriends } from '@libs/friends-shared-ts/recommended-friends-query';
+import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
+import { openConformanceDb } from '@libs/permissions-shared-ts/world';
+import {
+  userActivityFeed,
+  userFriendsList,
+  userProfileView,
+} from '@libs/profile-shared-ts/social-result-queries';
+import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
+import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { withScopedRequestCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@pkgs/sql-root-shared-ts/sql';
+import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
+import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
+import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
+import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
 import { isComputedResult } from '@pkgs/sync-engine-shared-ts/result-query';
+import {
+  SYNC_PROTOCOL_HEADER,
+  SYNC_PROTOCOL_VERSION,
+} from '@pkgs/sync-engine-shared-ts/v2';
 
 test('recommendedFriendsRunner scopes mutual_counts and shared_space_counts to candidate_profiles and pipelines independent reads', async () => {
   let inFlight = 0;
@@ -84,4 +110,229 @@ test('userActivityFeedRunner pipelines visibility checks concurrently for non-se
   const feed = isComputedResult(result) ? result.value : result;
   expect(feed.restricted).toBe(true);
   expect(maxInFlight).toBeGreaterThanOrEqual(3);
+});
+
+const spacesTable = defineTable({
+  domain: 'spaces',
+  name: 'spaces',
+  columns: { title: 'text', host_id: 'text' },
+});
+const spacesUsersTable = defineTable({
+  domain: 'spaces',
+  name: 'spaces_users',
+  columns: {
+    space_id: 'text',
+    user_id: 'text',
+    joined: { type: 'boolean', backfill: { sql: 'TRUE' } },
+  },
+});
+const lessonsTable = defineTable({
+  domain: 'game',
+  name: 'game_lesson_completions',
+  columns: { owner_id: 'text', game_id: 'text', lesson_id: 'text' },
+});
+const revTable = defineTable({
+  domain: 'puzzle_content',
+  name: 'puzzle_content_revisions',
+  columns: {
+    document_id: 'text',
+    owner_id: 'text',
+    game_id: 'text',
+    kind: 'text',
+    title: 'text',
+  },
+});
+const compTable = defineTable({
+  domain: 'puzzle_content',
+  name: 'puzzle_content_completions',
+  columns: { owner_id: 'text', puzzle_id: 'text', puzzle_revision_id: 'text' },
+});
+const pubTable = defineTable({
+  domain: 'puzzle_content',
+  name: 'puzzle_content_publications',
+  columns: {
+    owner_id: 'text',
+    game_id: 'text',
+    kind: 'text',
+    published_revision_id: 'text',
+    status: 'text',
+    published_at: 'timestamp',
+  },
+});
+const ratingEventsTable = defineTable({
+  domain: 'chess_puzzle',
+  name: 'chess_puzzle_rating_events',
+  columns: {
+    owner_id: 'text',
+    puzzle_id: 'text',
+    puzzle_rating: 'integer',
+    outcome: 'text',
+    at: 'timestamp',
+  },
+});
+const matchGamesTable = defineTable({
+  domain: 'chess_multiplayer',
+  name: 'chess_multiplayer_games',
+  columns: {
+    outcome: 'text',
+    white_id: 'text',
+    black_id: 'text',
+    red_id: 'text',
+    blue_id: 'text',
+  },
+});
+
+const FULL_SOCIAL_TABLES = [
+  ...BILLING_TABLES,
+  ...FRIENDS_TABLES,
+  ...PROFILE_TABLES,
+  spacesTable,
+  spacesUsersTable,
+  lessonsTable,
+  revTable,
+  compTable,
+  pubTable,
+  ratingEventsTable,
+  matchGamesTable,
+];
+
+test('social result runners declare singleStatement so query batches avoid serial snapshot transactions', () => {
+  for (const runner of [
+    userProfileViewRunner,
+    userActivityFeedRunner,
+    userFriendsListRunner,
+    recommendedFriendsRunner,
+  ]) {
+    expect('singleStatement' in runner && runner.singleStatement).toBe(true);
+  }
+});
+
+async function setupSocialBatchFixture() {
+  const rawDb = await openConformanceDb(FULL_SOCIAL_TABLES);
+  const stamp = '2026-10-01T00:00:00.000Z';
+  await rawDb.run(sql`
+    INSERT INTO profile (id, username, username_norm, created_at, updated_at)
+    VALUES ('alice', 'alice', 'alice', ${stamp}, ${stamp}),
+           ('bob', 'bob', 'bob', ${stamp}, ${stamp})
+  `);
+  await rawDb.run(sql`
+    INSERT INTO profile_activity_reactions (id, target_key, target_owner_id, user_id, emoji, created_at, updated_at)
+    VALUES ('r1', 'joined:alice', 'alice', 'bob', 'heart', ${stamp}, ${stamp})
+  `);
+  let txCount = 0;
+  let isAnon = false;
+  const statements: string[] = [];
+  const instrumented: SqlClient = {
+    connect: () => rawDb.connect(),
+    disconnect: () => rawDb.disconnect(),
+    query: (q) => {
+      statements.push(q.sql);
+      return rawDb.query(q);
+    },
+    run: (q) => rawDb.run(q),
+    prepare: (q) => rawDb.prepare(q),
+    transaction: (fn, mode) => {
+      txCount += 1;
+      return rawDb.transaction(fn, mode);
+    },
+  };
+  const app = createSyncApp({
+    resolveAuth: async () => ({
+      actorId: 'alice',
+      deviceId: 'dev-1',
+      accountId: isAnon ? null : 'alice',
+      isAnon,
+    }),
+    getSql: () => withScopedRequestCache(instrumented),
+    queries: queryRegistry([
+      userProfileView,
+      userActivityFeed,
+      userFriendsList,
+      recommendedFriends,
+    ]),
+    queryRunners: resultRunnerRegistry([
+      userProfileViewRunner,
+      userActivityFeedRunner,
+      userFriendsListRunner,
+      recommendedFriendsRunner,
+    ]),
+    mutations: mutationRegistry([]),
+    now: () => Date.parse(stamp),
+    createId: () => 'id',
+    nextCheckpoint: () => '1',
+  });
+  const postBatch = () =>
+    app.request('http://test/query', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
+      },
+      body: JSON.stringify({
+        queries: [
+          { name: 'userProfileView', params: { userId: 'alice' } },
+          { name: 'userActivityFeed', params: { userId: 'alice' } },
+          { name: 'userFriendsList', params: { userId: 'alice' } },
+          { name: 'recommendedFriends', params: { limit: 8 } },
+        ],
+      }),
+    });
+  return {
+    rawDb,
+    statements,
+    getTxCount: () => txCount,
+    setAnon: (next: boolean) => {
+      isAnon = next;
+    },
+    postBatch,
+  };
+}
+
+test('social result queries execute in parallel with zero snapshot transactions, single-query activity reactions, and zero candidate scans for guests', async () => {
+  const fixture = await setupSocialBatchFixture();
+  try {
+    const res = await fixture.postBatch();
+    expect(res.status).toBe(200);
+    const parsed: unknown = await res.json();
+    const responses =
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      'responses' in parsed &&
+      Array.isArray(parsed.responses)
+        ? parsed.responses
+        : [];
+    expect(responses.map((r: { status?: string }) => r.status)).toEqual([
+      'ok',
+      'ok',
+      'ok',
+      'ok',
+    ]);
+    expect(fixture.getTxCount()).toBe(0);
+    expect(responses[1]?.result?.value?.items?.[0]?.id).toBe('joined:alice');
+    expect(responses[1]?.result?.value?.items?.[0]?.reactions).toEqual([
+      { emoji: 'heart', count: 1 },
+    ]);
+    expect(
+      responses[3]?.result?.value?.recommendations?.map(
+        (r: { userId?: string }) => r.userId
+      )
+    ).toEqual(['bob']);
+    expect(
+      fixture.statements.filter((s) => s.includes('client_config'))
+    ).toHaveLength(1);
+    expect(
+      fixture.statements.filter((s) => s.includes('profile_activity_reactions'))
+    ).toHaveLength(1);
+
+    fixture.statements.length = 0;
+    fixture.setAnon(true);
+    const guestRes = await fixture.postBatch();
+    expect(guestRes.status).toBe(200);
+    expect(fixture.getTxCount()).toBe(0);
+    expect(
+      fixture.statements.some((s) => s.includes('candidate_profiles'))
+    ).toBe(false);
+  } finally {
+    await fixture.rawDb.disconnect();
+  }
 });
