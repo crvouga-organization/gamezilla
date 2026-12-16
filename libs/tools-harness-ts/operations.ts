@@ -11,6 +11,7 @@ const operations = {
   alerts: async () => (await import('./scripts/tools/alerts')).default(),
   health: async () =>
     (await import('./scripts/tools/reports')).productionDiagnostics(),
+  'prod:sql': async () => (await import('./scripts/tools/prod-sql')).default(),
   feedback: async () => (await import('./scripts/tools/feedback')).default(),
   'billing:feedback': async () =>
     (await import('./scripts/tools/billing')).default(),
