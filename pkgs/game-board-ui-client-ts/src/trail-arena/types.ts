@@ -14,6 +14,7 @@ export type TrailRider = {
   readonly mark: string;
   readonly controlSlot: TrailSlot | null;
   readonly label: string;
+  readonly danger?: boolean | undefined;
   readonly drawn?: { readonly x: number; readonly y: number } | undefined;
 };
 
@@ -73,6 +74,7 @@ export type TrailArenaProps = TrailControls & {
    */
   readonly heads?: 'regular' | 'large' | undefined;
   readonly camera?: 'follow' | 'arena' | undefined;
+  readonly framing?: 'active' | 'overview' | undefined;
 };
 
 export const TRAIL_RIDER_INDICES: readonly TrailRiderIndex[] = [0, 1, 2, 3];

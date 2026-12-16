@@ -1,6 +1,8 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   CELLS,
+  cellAt,
+  cellCoordinates,
   isShipId,
   offsetCell,
   SHIP_IDS,
@@ -142,22 +144,108 @@ export function drawIndex(random: () => number, count: number): number {
   if (!(value > 0)) return 0;
   return Math.min(count - 1, Math.floor(value * count));
 }
+
+type FleetSpreadState = {
+  readonly occupied: Set<string>;
+  readonly orthogonalHalo: Set<string>;
+  readonly halo: Set<string>;
+  readonly rowLoad: number[];
+  readonly colLoad: number[];
+};
+
+const HALO_OFFSETS = [
+  [-1, -1],
+  [0, -1],
+  [1, -1],
+  [-1, 0],
+  [0, 0],
+  [1, 0],
+  [-1, 1],
+  [0, 1],
+  [1, 1],
+] as const;
+
+function addCellHalos(state: FleetSpreadState, cell: string): void {
+  const at = cellCoordinates(cell);
+  if (at === null) return;
+  state.rowLoad[at.row] = (state.rowLoad[at.row] ?? 0) + 1;
+  state.colLoad[at.column] = (state.colLoad[at.column] ?? 0) + 1;
+  for (const [dc, dr] of HALO_OFFSETS) {
+    const col = at.column + dc;
+    const row = at.row + dr;
+    if (col < 0 || col > 9 || row < 0 || row > 9) continue;
+    const near = cellAt(col, row);
+    state.halo.add(near);
+    if (Math.abs(dc) + Math.abs(dr) <= 1) state.orthogonalHalo.add(near);
+  }
+}
+
+function placementWeight(
+  cells: readonly string[],
+  state: FleetSpreadState
+): number {
+  let diag = 0;
+  let stack = 0;
+  let center = 0;
+  for (const cell of cells) {
+    if (state.halo.has(cell)) diag += 1;
+    const at = cellCoordinates(cell);
+    if (at === null) continue;
+    stack += (state.rowLoad[at.row] ?? 0) + (state.colLoad[at.column] ?? 0);
+    if (at.row >= 3 && at.row <= 6) center += 1;
+    if (at.column >= 3 && at.column <= 6) center += 1;
+  }
+  const avgStack = stack / cells.length;
+  const centerRatio = center / (2 * cells.length);
+  return 0.25 ** diag / ((1 + avgStack) ** 2 * (0.4 + 1.8 * centerRatio));
+}
+
+function drawWeightedIndex(
+  random: () => number,
+  weights: readonly number[]
+): number {
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  const value = random();
+  if (!(total > 0) || !(value > 0)) return 0;
+  const roll = Math.min(0.999_999_999, value) * total;
+  let acc = 0;
+  for (let index = 0; index < weights.length; index += 1) {
+    acc += weights[index] ?? 0;
+    if (roll < acc) return index;
+  }
+  return weights.length - 1;
+}
+
 export function randomFleet(random: () => number): string {
-  const occupied = new Set<string>();
+  const state: FleetSpreadState = {
+    occupied: new Set<string>(),
+    orthogonalHalo: new Set<string>(),
+    halo: new Set<string>(),
+    rowLoad: new Array<number>(10).fill(0),
+    colLoad: new Array<number>(10).fill(0),
+  };
   const fleet: PlacedShip[] = [];
   for (const { id, length } of SHIPS) {
     const open = present(
       FLEET_PLACEMENTS.get(length),
       'FLEET_PLACEMENTS.get(length)'
     ).filter((placement) =>
-      placement.cells.every((cell) => !occupied.has(cell))
+      placement.cells.every((cell) => !state.occupied.has(cell))
     );
     if (open.length === 0) throw new Error(`No placement left for ${id}`);
-    const chosen = present(
-      open[drawIndex(random, open.length)],
-      'open[drawIndex(random, open.length)]'
+    const separated = open.filter((placement) =>
+      placement.cells.every((cell) => !state.orthogonalHalo.has(cell))
     );
-    for (const cell of chosen.cells) occupied.add(cell);
+    const pool = separated.length > 0 ? separated : open;
+    const weights = pool.map((p) => placementWeight(p.cells, state));
+    const chosen = present(
+      pool[drawWeightedIndex(random, weights)],
+      'pool[drawWeightedIndex(random, weights)]'
+    );
+    for (const cell of chosen.cells) {
+      state.occupied.add(cell);
+      addCellHalos(state, cell);
+    }
     fleet.push({ ship: id, length, ...chosen });
   }
   return encodeFleet(fleet);

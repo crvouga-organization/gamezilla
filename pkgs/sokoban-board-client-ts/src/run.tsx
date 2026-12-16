@@ -24,7 +24,9 @@ import { type Target, WarehouseChip, WarehouseTargets } from './view-tools';
 
 type Props = {
   readonly board: SokobanBoard;
-  readonly pieces: SokobanPosition;
+  readonly pieces: SokobanPosition & {
+    readonly facing?: TileBoardDirection | undefined;
+  };
   readonly words: Words;
   readonly active: boolean;
   readonly preference?: 'closer' | 'whole' | undefined;

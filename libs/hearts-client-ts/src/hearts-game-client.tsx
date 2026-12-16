@@ -12,5 +12,6 @@ export const heartsGameClient = defineGameClient({
   subtitle: () => <Trans>Duck the tricks. Dodge the queen. Lowest wins.</Trans>,
   lesson: heartsLesson,
   presentation: heartsPresentation,
+  quickActions: ['vs-bot', 'vs-human'],
   settings: heartsSettings,
 });

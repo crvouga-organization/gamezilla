@@ -33,8 +33,7 @@ test('an unreadable definition offers the puzzle library without a move', () => 
 });
 
 // regression: word-tiles-puzzle-solved-no-next-action
-test('the solved eight-point move against target six offers a library action', () => {
-  let opened = 0;
+test('the solved eight-point move against target six reports completion without duplicate library button', () => {
   const view = render(() => (
     <TaskContext scope="content">
       <WordTilesPuzzleStatus
@@ -46,17 +45,14 @@ test('the solved eight-point move against target six offers a library action', (
         onRetryLexicon={() => {
           throw new Error('Completion must not retry');
         }}
-        onReturnToLibrary={() => {
-          opened += 1;
-        }}
+        onReturnToLibrary={() => undefined}
       />
     </TaskContext>
   ));
   expect(view.getByTestId('word-tiles-puzzle-complete').textContent).toContain(
     'Puzzle solved'
   );
-  fireEvent.click(view.getByRole('button', { name: 'Puzzle library' }));
-  expect(opened).toBe(1);
+  expect(view.queryByRole('button', { name: 'Puzzle library' })).toBeNull();
   flush();
   expect(screen.queryByRole('button', { name: 'Retry word list' })).toBeNull();
 });

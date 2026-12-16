@@ -21,6 +21,7 @@ import {
   quoridorBoardCells,
   quoridorBoundary,
   quoridorWallMessage,
+  withSuggestedAction,
   withWallPreview,
 } from './quoridor-board-cells';
 import {
@@ -45,7 +46,13 @@ export type QuoridorProps = GameBoardProps & {
 
 export type BoardViewProps = Pick<
   QuoridorProps,
-  'position' | 'syncKey' | 'interactive' | 'onAction' | 'training' | 'testId'
+  | 'position'
+  | 'syncKey'
+  | 'interactive'
+  | 'onAction'
+  | 'training'
+  | 'testId'
+  | 'suggested'
 > & { readonly state: BoardState };
 
 function refusalReason(props: BoardViewProps, wall: string | null): string {
@@ -237,9 +244,10 @@ export function createBoardSelection(props: BoardViewProps) {
     })
   );
   const cells = createMemo(() => {
+    const base = withSuggestedAction(targets(), props.suggested);
     const action = previewAction();
     return withWallPreview(
-      targets(),
+      base,
       action,
       action !== null && wallRefusal(game(), action) !== null
     );

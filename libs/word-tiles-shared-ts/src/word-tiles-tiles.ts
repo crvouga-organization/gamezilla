@@ -57,6 +57,10 @@ function expand(kinds: readonly TileKind[]): readonly Tile[] {
 export const TILES: readonly Tile[] = expand(TILE_KINDS);
 export const TILE_COUNT = TILES.length;
 
+const POINTS_BY_SYMBOL: ReadonlyMap<string, number> = new Map(
+  TILE_KINDS.map((kind) => [kind.symbol, kind.points])
+);
+
 export function tileOf(id: number): Tile | null {
   return Number.isInteger(id) ? (TILES[id] ?? null) : null;
 }
@@ -70,7 +74,7 @@ export function isBlankTile(id: number): boolean {
 }
 
 export function letterPoints(letter: string): number {
-  return TILE_KINDS.find((kind) => kind.symbol === letter)?.points ?? 0;
+  return POINTS_BY_SYMBOL.get(letter) ?? 0;
 }
 
 export function isLetter(letter: string): boolean {

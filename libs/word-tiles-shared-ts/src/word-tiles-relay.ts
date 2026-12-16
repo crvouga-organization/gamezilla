@@ -4,15 +4,17 @@ import type {
   PuzzleIssue,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type { PlacedLetter } from './word-tiles-action';
-import { parseCell } from './word-tiles-board';
+import { cellName, parseCell } from './word-tiles-board';
 import { loadedLexicon } from './word-tiles-lexicon';
+import { type GeneratedMove, generateMoves } from './word-tiles-moves';
 import {
   evaluatePlacement,
   type PlacementScore,
   unknownWords,
 } from './word-tiles-placement';
 import type { WordTilesPuzzle } from './word-tiles-puzzle';
-import { BLANK } from './word-tiles-tiles';
+import { BLANK, TILES } from './word-tiles-tiles';
+import type { WordTrie } from './word-tiles-trie';
 
 type Decoded<T> =
   | { readonly valid: true; readonly value: T }
@@ -213,4 +215,121 @@ export function playRelay(
   return checked.valid
     ? { accepted: true, state: next }
     : { accepted: false, issues: checked.issues };
+}
+
+export function rackTileIds(rack: string): readonly number[] {
+  const taken = new Set<number>();
+  return [...rack].map((symbol) => {
+    const tile = TILES.find((t) => t.symbol === symbol && !taken.has(t.id));
+    if (tile === undefined) throw new Error(`no ${symbol} tile for the rack`);
+    taken.add(tile.id);
+    return tile.id;
+  });
+}
+
+function topMoves(
+  board: string,
+  rack: string,
+  trie: WordTrie,
+  budget: number
+): readonly GeneratedMove[] {
+  const search = generateMoves({
+    board,
+    rack: rackTileIds(rack),
+    trie,
+    budget,
+  });
+  return [...search.moves].sort((a, b) => b.score - a.score);
+}
+
+function applyPlaced(board: string, move: GeneratedMove): string | null {
+  const next = evaluatePlacement(board, move.placed);
+  return next.ok ? next.board : null;
+}
+
+function twoRackBestScore(
+  board: string,
+  racks: readonly string[],
+  trie: WordTrie
+): number {
+  const firstMoves = topMoves(
+    board,
+    present(racks[0], 'racks[0]'),
+    trie,
+    30_000
+  ).slice(0, 3);
+  const second = racks[1];
+  if (second === undefined) return firstMoves[0]?.score ?? 0;
+  let best = 0;
+  for (const move of firstMoves) {
+    const nextBoard = applyPlaced(board, move);
+    if (nextBoard === null) continue;
+    const reply = topMoves(nextBoard, second, trie, 15_000)[0];
+    const total = move.score + (reply?.score ?? 0);
+    if (total > best) best = total;
+  }
+  return best;
+}
+
+function isBetterLine(
+  total: number,
+  needed: number,
+  bestTotal: number
+): boolean {
+  const hits = total >= needed;
+  const bestHits = bestTotal >= needed;
+  return hits !== bestHits ? hits : total > bestTotal;
+}
+
+function relayLookahead(
+  board: string,
+  racks: readonly string[],
+  trie: WordTrie,
+  needed: number
+): GeneratedMove | null {
+  const candidates = topMoves(
+    board,
+    present(racks[0], 'racks[0]'),
+    trie,
+    140_000
+  );
+  if (racks.length <= 1)
+    return candidates.find((m) => m.score >= needed) ?? null;
+  let chosen = candidates[0] ?? null;
+  let bestTotal = -1;
+  for (const move of candidates.slice(0, 8)) {
+    const nextBoard = applyPlaced(board, move);
+    if (nextBoard === null) continue;
+    const total =
+      move.score + twoRackBestScore(nextBoard, racks.slice(1), trie);
+    if (isBetterLine(total, needed, bestTotal)) {
+      chosen = move;
+      bestTotal = total;
+    }
+  }
+  return chosen;
+}
+
+export function relayHint(
+  puzzle: WordTilesPuzzle,
+  state: string
+): string | null {
+  const relay = replayRelay(puzzle, state);
+  if (!relay.valid || relay.value.finished) return null;
+  const lexicon = loadedLexicon(puzzle.lexicon);
+  if (lexicon === null) return null;
+  const racks = relay.value.racks.slice(relay.value.moves.length);
+  const rack = racks[0];
+  if (rack === undefined) return null;
+  const best = relayLookahead(
+    relay.value.board,
+    racks,
+    lexicon.trie,
+    puzzle.target - relay.value.total
+  );
+  if (best === null) return null;
+  const ids = rackTileIds(rack);
+  return `play:${best.tiles
+    .map((t) => `${cellName(t.cell)}=${ids.indexOf(t.tile)}${t.assigned ?? ''}`)
+    .join('.')}`;
 }

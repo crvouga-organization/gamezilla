@@ -58,8 +58,14 @@ function sharedLead(position: string): string | undefined {
 }
 
 const presentation = (seats: WordTilesSeatCount): GameClientPresentation => ({
+  Study: deferredComponent(
+    () => import('./word-tiles-study'),
+    'WordTilesStudy'
+  ),
   canFlip: false,
   companionTip: wordTilesCompanionTip,
+  companion: async () =>
+    (await import('./word-tiles-review')).wordTilesCompanion,
   cues: wordTilesCues,
   name: () => t`Word Tiles`,
   ruleReminder: () =>
@@ -93,6 +99,7 @@ export const wordTilesGameClient = defineGameClient({
   ),
   lesson: wordTilesLesson,
   settings: wordTilesSettings,
+  quickActions: ['puzzle-packs', 'matchmaking'],
   presentation: presentation(2),
   puzzleContent: {
     cues: wordTilesPuzzleCues,

@@ -22,6 +22,7 @@ import type {
   LiveStroke,
   PathInterruption,
 } from '@pkgs/game-board-ui-client-ts/paths';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import {
   type Accessor,
@@ -234,10 +235,30 @@ function shouldStopExtension(
   );
 }
 
+function playStrokeCue(
+  gameCues: ReturnType<typeof useGameCuePort>,
+  previousLength: number,
+  nextLength: number
+): void {
+  if (nextLength > previousLength) {
+    const segments = nextLength - 1;
+    const playbackRate = Math.min(
+      1.3,
+      0.95 + Math.max(0, segments - 1) * 0.025
+    );
+    gameCues.play('path-extend', { playbackRate });
+    return;
+  }
+  if (nextLength < previousLength) {
+    gameCues.play('select', { playbackRate: 0.85 });
+  }
+}
+
 function createDrawingStroke(
   ports: DrawingPorts,
   drawing: Gesture,
-  rejection: Rejection
+  rejection: Rejection,
+  gameCues: ReturnType<typeof useGameCuePort>
 ) {
   const cue = useFeedback();
   let rejectionCued = false;
@@ -272,7 +293,10 @@ function createDrawingStroke(
     } else if (releaseBlocked && hasCell(move.drawing.cells, at)) {
       releaseBlocked = false;
     }
-    if (move.drawing !== current) drawing.set(move.drawing, true);
+    if (move.drawing !== current) {
+      playStrokeCue(gameCues, current.cells.length, move.drawing.cells.length);
+      drawing.set(move.drawing, true);
+    }
   };
   const extend = (index: number, outside = false): void => {
     const current = drawing.current();
@@ -290,13 +314,20 @@ function createDrawingStroke(
   return { reset, extend, releaseBlocked: () => releaseBlocked };
 }
 
+function hasSavedPath(ports: DrawingPorts, pairId: string): boolean {
+  return ports
+    .state()
+    .paths.some((path) => path.pairId === pairId && path.cells.length > 0);
+}
+
 function createDrawingCommands(
   ports: DrawingPorts,
   drawing: Gesture,
-  rejection: Rejection
+  rejection: Rejection,
+  gameCues: ReturnType<typeof useGameCuePort>
 ) {
   const cell = (index: number): Cell => cellAt(index, ports.definition().width);
-  const stroke = createDrawingStroke(ports, drawing, rejection);
+  const stroke = createDrawingStroke(ports, drawing, rejection, gameCues);
   const cancel = (): void => stroke.reset(null);
   const begin = (index: number): void => {
     if (ports.disabled()) return;
@@ -317,6 +348,9 @@ function createDrawingCommands(
     const action = drawing.current();
     cancel();
     if (action === null) return;
+    if (action.cells.length < 2 && hasSavedPath(ports, action.pairId)) {
+      gameCues.play('card-deal', { playbackRate: 0.9 });
+    }
     commitIfChanged(
       ports,
       action.cells.length < 2 ? { pairId: action.pairId, cells: [] } : action
@@ -330,7 +364,8 @@ type DrawingCommands = ReturnType<typeof createDrawingCommands>;
 function createDrawingInput(
   ports: DrawingPorts,
   drawing: Gesture,
-  commands: DrawingCommands
+  commands: DrawingCommands,
+  gameCues: ReturnType<typeof useGameCuePort>
 ) {
   const cue = useFeedback();
   const cancel = (): void => {
@@ -348,6 +383,8 @@ function createDrawingInput(
     const id = pairAt(ports.definition(), ports.state(), commands.cell(index));
     commands.cancel();
     if (id !== undefined && !ports.disabled()) {
+      if (hasSavedPath(ports, id))
+        gameCues.play('card-deal', { playbackRate: 0.9 });
       ports.onAction({ pairId: id, cells: [] });
     }
   };
@@ -355,10 +392,11 @@ function createDrawingInput(
 }
 
 export function createNumberlinkDrawing(ports: DrawingPorts) {
+  const gameCues = useGameCuePort();
   const drawing = createGesture(ports);
   const rejection = createRejection();
-  const commands = createDrawingCommands(ports, drawing, rejection);
-  const input = createDrawingInput(ports, drawing, commands);
+  const commands = createDrawingCommands(ports, drawing, rejection, gameCues);
+  const input = createDrawingInput(ports, drawing, commands, gameCues);
   return {
     gesture: drawing.shown,
     scenePair: drawing.scenePair,

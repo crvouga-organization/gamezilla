@@ -67,6 +67,7 @@ export function ArenaPatterns(props: {
 export function TrailPath(props: {
   arenaId: string;
   index: TrailRiderIndex;
+  status?: 'active' | 'eliminated' | undefined;
   shape: () => TrailShape | undefined;
   testId: string;
 }): JSX.Element {
@@ -76,6 +77,7 @@ export function TrailPath(props: {
     <path
       class={styles['trail']}
       data-rider={props.index}
+      data-alive={props.status === 'eliminated' ? 'false' : 'true'}
       data-testid={`${props.testId}-trail-${props.index}`}
       data-trail-count={count()}
       fill={`url(#${trailPatternId(props.arenaId, props.index)})`}
@@ -137,8 +139,7 @@ function FollowTarget(): JSX.Element {
   );
 }
 
-/** The chassis shows the current heading. A detached chevron shows the queued turn. */
-export function RiderHead(props: {
+type RiderHeadProps = {
   visible: boolean;
   focused: boolean;
   toggle: ((index: TrailRiderIndex) => void) | undefined;
@@ -147,7 +148,32 @@ export function RiderHead(props: {
   /** How much larger than a cell's measure the head is drawn (a phone's small cells). */
   scale?: number | undefined;
   testId: string;
-}): JSX.Element {
+};
+
+function followAriaPressed(
+  toggle: RiderHeadProps['toggle'],
+  focused: boolean
+): 'true' | 'false' | undefined {
+  if (!toggle) return undefined;
+  return focused ? 'true' : 'false';
+}
+
+function onHeadKeyDown(event: KeyboardEvent, props: RiderHeadProps): void {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault();
+  if (!event.repeat && props.toggle) props.toggle(props.rider.index);
+}
+
+function onHeadClick(event: MouseEvent, props: RiderHeadProps): void {
+  if (event.detail === 0 && props.toggle) props.toggle(props.rider.index);
+}
+
+function riderInDanger(rider: TrailRider): boolean {
+  return rider.alive && rider.danger === true;
+}
+
+/** The chassis shows the current heading. A detached chevron shows the queued turn. */
+export function RiderHead(props: RiderHeadProps): JSX.Element {
   return (
     <g
       class={styles['head']}
@@ -155,17 +181,9 @@ export function RiderHead(props: {
       role={props.toggle ? 'button' : undefined}
       tabindex={props.toggle ? 0 : undefined}
       aria-label={props.toggle ? t`Follow ${props.rider.label}` : undefined}
-      aria-pressed={
-        props.toggle ? (props.focused ? 'true' : 'false') : undefined
-      }
-      onKeyDown={(event) => {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
-        event.preventDefault();
-        if (!event.repeat) props.toggle?.(props.rider.index);
-      }}
-      onClick={(event) => {
-        if (event.detail === 0) props.toggle?.(props.rider.index);
-      }}
+      aria-pressed={followAriaPressed(props.toggle, props.focused)}
+      onKeyDown={(event) => onHeadKeyDown(event, props)}
+      onClick={(event) => onHeadClick(event, props)}
       style={{ '--rider-color': TRAIL_PALETTE.riders[props.rider.index] }}
       data-rider={props.rider.index}
       data-testid={`${props.testId}-rider-${props.rider.index}`}
@@ -174,6 +192,7 @@ export function RiderHead(props: {
       data-heading={props.rider.heading}
       data-next={props.rider.next ?? props.rider.heading}
       data-alive={String(props.rider.alive)}
+      data-danger={riderInDanger(props.rider) ? 'true' : undefined}
       data-controlled={String(props.rider.controlSlot !== null)}
       data-mark={props.rider.mark}
       data-trail-count={props.trailCount}
@@ -186,6 +205,9 @@ export function RiderHead(props: {
       </Show>
       <Show when={props.rider.controlSlot !== null}>
         <circle class={styles['ring']} r="1.45" />
+      </Show>
+      <Show when={riderInDanger(props.rider)}>
+        <circle class={styles['dangerRing']} r="1.85" />
       </Show>
       <RiderChassis rider={props.rider} />
       <PreviewTurn rider={props.rider} />
@@ -244,6 +266,7 @@ export function CrashMarker(props: {
         d="M-0.24 -0.24L0.24 0.24M0.24 -0.24L-0.24 0.24"
       />
       <g transform={`translate(${-CRASH_BADGE_OFFSET} ${CRASH_BADGE_OFFSET})`}>
+        <circle class={styles['shockwave']} r="1.35" />
         <circle class={styles['impact']} r="0.85" />
         <path
           class={styles['sparks']}

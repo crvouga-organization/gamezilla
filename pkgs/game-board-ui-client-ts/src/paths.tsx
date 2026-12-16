@@ -50,6 +50,12 @@ type Solution = Trace & {
   drawingPair: string | undefined;
   severed: readonly Path[] | undefined;
   rejected: PathGridRejection | undefined;
+  deadEndCells?: readonly number[] | undefined;
+  unreachableCells?: readonly number[] | undefined;
+  blockedPairs?: readonly string[] | undefined;
+  hintedCell?: number | undefined;
+  hintedPair?: string | undefined;
+  solved?: boolean | undefined;
   tip: (index: number) => number;
   clear: (index: number) => void;
   cancel: () => void;
@@ -357,6 +363,55 @@ function createBoardLines(
   return { prepared, setNative };
 }
 
+function createEndpointMarkers(
+  props: Drawing,
+  connected: () => ReadonlySet<string>,
+  hintedPair: () => string | undefined
+) {
+  const tracing = createMemo(() => props.drawingPair);
+  const activePair = createMemo(() => tracing() ?? hintedPair());
+  const activeOrigin = createMemo(
+    () => {
+      const id = activePair();
+      return id === undefined
+        ? undefined
+        : props.state.paths.find((path) => path.pairId === id)?.cells[0];
+    },
+    {
+      equals: (a, b) =>
+        a === b ||
+        (a !== undefined && b !== undefined && a.x === b.x && a.y === b.y),
+    }
+  );
+  return createMemo(() => {
+    const active = activePair();
+    const origin = activeOrigin();
+    return props.definition.pairs.flatMap((pair) =>
+      pair.endpoints.map((cell) => ({
+        cell: cell.y * props.definition.width + cell.x,
+        label: pair.label,
+        tracing: tracing() === pair.id,
+        target:
+          active === pair.id &&
+          !connected().has(pair.id) &&
+          (origin === undefined || cell.x !== origin.x || cell.y !== origin.y),
+        tone: pair.color,
+        connected: connected().has(pair.id),
+      }))
+    );
+  });
+}
+
+function topologyOf(attempt: Solution | undefined) {
+  if (attempt === undefined) return undefined;
+  return {
+    deadEndCells: attempt.deadEndCells,
+    unreachableCells: attempt.unreachableCells,
+    blockedPairs: attempt.blockedPairs,
+    hintedCell: attempt.hintedCell,
+  };
+}
+
 /** Present the path constraints and accept route changes during a solve attempt. */
 export function PathPuzzle(input: Puzzle): JSX.Element {
   const props = pathsOf(input);
@@ -370,17 +425,10 @@ export function PathPuzzle(input: Puzzle): JSX.Element {
       equals: sameMembers,
     }
   );
-  const tracing = createMemo(() => props.drawingPair);
-  const endpoints = createMemo(() =>
-    props.definition.pairs.flatMap((pair) =>
-      pair.endpoints.map((cell) => ({
-        cell: cell.y * props.definition.width + cell.x,
-        label: pair.label,
-        tracing: tracing() === pair.id,
-        tone: pair.color,
-        connected: connected().has(pair.id),
-      }))
-    )
+  const endpoints = createEndpointMarkers(
+    props,
+    connected,
+    () => attempt()?.hintedPair
   );
   const layers = createBoardLines(props, connected);
   const layout = createLayout(
@@ -409,6 +457,8 @@ export function PathPuzzle(input: Puzzle): JSX.Element {
       disabled={input.task === 'inspect' || input.disabled}
       selectedCell={input.task === 'edit' ? input.selectedCell : undefined}
       rejected={attempt()?.rejected}
+      topology={topologyOf(attempt())}
+      solved={attempt()?.solved}
       onActivate={trace()?.onActivate}
       onNavigate={attempt()?.extend}
       onCellKey={(key, index) => request(input, key, index)}

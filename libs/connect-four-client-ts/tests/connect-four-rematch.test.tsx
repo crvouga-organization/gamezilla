@@ -56,3 +56,51 @@ test('a replay branch can cancel a pending bot, undo a loss and defend without a
   await click('exit');
   expect(exits).toBe(1);
 });
+
+test('post-game tactical exercises open from exercises, hint the answer, explain the fix, and advance', async () => {
+  const { clock, timers } = createHarnessClock();
+  const view = renderWithI18n(() => (
+    <OnDevice saved={{}}>
+      <ClockProvider clock={clock} timers={timers}>
+        <TaskContext viewport={{ width: 390, height: 844 }}>
+          <ConnectFourRematch
+            position="c4:1:0010203"
+            exercises={[
+              {
+                position: 'c4:1:00102',
+                actions: ['3'],
+                title: 'Retry move 3',
+                explanation: 'That closes the gap before Red makes four.',
+              },
+              {
+                position: 'c4:1:43355632',
+                actions: ['4'],
+                title: 'Both ends open',
+                explanation: 'Column 5 forks both sides of the row.',
+              },
+            ]}
+            onExit={() => undefined}
+          />
+        </TaskContext>
+      </ClockProvider>
+    </OnDevice>
+  ));
+  const click = async (id: string) => {
+    view.getByTestId('rematch-' + id).click();
+    await settled();
+  };
+  await settled();
+  expect(view.container.textContent).toContain('Retry move 3 · 1 of 2');
+  await click('hint');
+  expect(
+    view.getByTestId('rematch-board-column-4').getAttribute('data-previewed')
+  ).toBe('true');
+  await click('board-column-4');
+  expect(view.container.textContent).toContain(
+    'That closes the gap before Red makes four.'
+  );
+  clock.advance(500);
+  await settled();
+  await click('next');
+  expect(view.container.textContent).toContain('Both ends open · 2 of 2');
+});

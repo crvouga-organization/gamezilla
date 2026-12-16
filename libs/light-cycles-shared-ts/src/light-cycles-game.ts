@@ -30,6 +30,7 @@ import {
   lightCyclesResult,
 } from './light-cycles-result';
 import { retireLightCyclesRider } from './light-cycles-retire';
+import type { LightCyclesState } from './light-cycles-state';
 import {
   createLightCyclesInterpolation,
   createLightCyclesStep,
@@ -78,6 +79,51 @@ function positionRules(mode: LightCyclesMode): GamePositionRules {
   };
 }
 
+function roundMilestoneLabel(state: LightCyclesState): {
+  readonly label: string;
+} {
+  const scoreText = state.scores.join('–');
+  if (state.result !== null) {
+    const who =
+      state.result.winner === 'draw'
+        ? 'Draw'
+        : lightCyclesSideLabel(state.result.winner);
+    return { label: `R${state.round} · ${who} (${scoreText})` };
+  }
+  if (state.roundWinner === 'draw')
+    return { label: `R${state.round} · Draw (${scoreText})` };
+  if (state.roundWinner !== null) {
+    return {
+      label: `R${state.round} · ${lightCyclesSideLabel(state.roundWinner)} (${scoreText})`,
+    };
+  }
+  return { label: `R${state.round} · ${scoreText}` };
+}
+
+function lightCyclesMilestone(
+  before: LightCyclesState,
+  after: LightCyclesState
+): { readonly label: string } | null {
+  if (
+    (after.phase === 'round-over' && before.phase !== 'round-over') ||
+    (after.phase === 'completed' && before.phase !== 'completed')
+  ) {
+    return roundMilestoneLabel(after);
+  }
+  if (after.round > before.round && before.phase !== 'round-over') {
+    return { label: `R${before.round} · Draw (${after.scores.join('–')})` };
+  }
+  if (after.crashes.length > before.crashes.length) {
+    const newest = after.crashes[after.crashes.length - 1];
+    if (newest !== undefined) {
+      return {
+        label: `R${after.round} · ${lightCyclesSideLabel(newest.seat)} out`,
+      };
+    }
+  }
+  return null;
+}
+
 function simulationOf(mode: LightCyclesMode): RegisteredSimulation {
   const modeConfig = lightCyclesModeConfig(mode);
   const step = createLightCyclesStep(modeConfig);
@@ -90,6 +136,7 @@ function simulationOf(mode: LightCyclesMode): RegisteredSimulation {
       result: lightCyclesResult,
       phase: lightCyclesPhase,
       checkpointKey: lightCyclesCheckpointKey,
+      milestone: lightCyclesMilestone,
     },
     lightCyclesPositionCodec(mode),
     {

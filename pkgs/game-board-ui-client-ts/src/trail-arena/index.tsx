@@ -220,6 +220,16 @@ function followOrigin(board: TrailArenaProps, follow: RiderCamera) {
     const session = follow.session();
     const rider = follow.rider();
     if (!session || !rider) return;
+    if (board.framing === 'overview') {
+      return {
+        session,
+        contains: () => true,
+        x: 0.5,
+        y: 0.5,
+        jump: false,
+        transform: 'matrix(1,0,0,1,0,0)',
+      };
+    }
     const margin = wallRoom(board);
     const width = board.width + 2 * margin,
       height = board.height + 2 * margin;
@@ -326,6 +336,10 @@ function RiderTrails(props: {
   shapes: readonly (TrailShape | undefined)[];
   tipped: (index: TrailRiderIndex) => number;
 }) {
+  const statusOf = (index: TrailRiderIndex): 'active' | 'eliminated' => {
+    const rider = props.board.riders.find((one) => one.index === index);
+    return rider?.alive === false ? 'eliminated' : 'active';
+  };
   return (
     <>
       <For each={TRAIL_RIDER_INDICES}>
@@ -333,6 +347,7 @@ function RiderTrails(props: {
           <TrailPath
             arenaId={props.arenaId}
             index={index}
+            status={statusOf(index)}
             shape={() => {
               const shape = props.shapes[index];
               return (

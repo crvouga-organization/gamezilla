@@ -156,3 +156,25 @@ test('bots use limited rounds from public information and complete a replayable 
   expect(state.spent?.black).toHaveLength(3);
   expect(rules.replay(state.actions, state.actions.length)).toBe(position);
 });
+test('round power choice scales cleanly across easy, medium, and hard', () => {
+  expect(chooseBattleshipShot(combo, 'easy', () => 0.43)).toBe('d5');
+  expect(chooseBattleshipShot(combo, 'medium', () => 0.43)).toMatch(
+    /^pulse\/[a-j](?:10|[1-9])$/
+  );
+  expect(chooseBattleshipShot(combo, 'hard', () => 0.43)).toMatch(
+    /^[a-j](?:10|[1-9])$/
+  );
+
+  const aligned = encodeBattleshipPosition(
+    [
+      'combo/single/e5:hit',
+      'combo/single/a1:miss',
+      'combo/single/f5:hit',
+      'combo/single/a2:miss',
+    ],
+    'combo'
+  );
+  expect(chooseBattleshipShot(aligned, 'hard', () => 0.43)).toMatch(
+    /^row\/[a-j]5$/
+  );
+});

@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   decodeQuoridor,
   playQuoridor,
@@ -8,11 +10,22 @@ import {
   quoridorRules,
 } from '@libs/quoridor-shared-ts/quoridor-rules';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import type { MoveVerdict } from '@pkgs/turn-game-shared-ts/game-companion';
 import { quoridorCompanion } from '../src/quoridor-companion';
 import {
   quoridorGameClient,
   quoridorHillGameClient,
 } from '../src/quoridor-game-client';
+
+const VALID_QUORIDOR_TOPICS = new Set([
+  'pathRace',
+  'pathAhead',
+  'pathBehind',
+  'pathWin',
+  'pathBlock',
+  'pathJump',
+  'pathWalls',
+]);
 
 test('review identifies the missed defensive wall and credits the winning step', async () => {
   const guide = await quoridorGameClient.presentation.companion?.();
@@ -72,4 +85,68 @@ test('all four hill seats receive individual review and staged hints', async () 
   const hint = quoridorCompanion.suggest(before);
   expect(hint?.steps[0]).not.toContain('e5');
   expect(hint?.steps.at(-1)).toContain('e5');
+});
+
+test('quoridor-companion lazy-imports heavy bot analysis and yields in budget slices', async () => {
+  const source = readFileSync(
+    join(import.meta.dir, '../src/quoridor-companion.tsx'),
+    'utf8'
+  );
+  expect(source).not.toMatch(
+    /import\s*\{[^}]*\}\s*from\s*['"]@libs\/quoridor-shared-ts\/quoridor-bot['"]/
+  );
+  expect(source).toMatch(
+    /import\(\s*['"]@libs\/quoridor-shared-ts\/quoridor-bot['"]\s*\)/
+  );
+  await quoridorGameClient.presentation.companion?.();
+  const moves = quoridorRules.moves('quoridor:1:classic:e2,e8,e3', '', []);
+  const quickReviewer = quoridorCompanion.review({
+    moves,
+    from: 0,
+    viewer: 'white',
+    quick: true,
+  });
+  expect(quickReviewer.total).toBe(3);
+  let yielded = 0;
+  const verdicts: MoveVerdict[] = [];
+  for (let guard = 0; guard < 200 && verdicts.length < 3; guard++) {
+    if (!quickReviewer.think()) {
+      yielded += 1;
+      continue;
+    }
+    const next = quickReviewer.next();
+    if (next !== null) verdicts.push(next);
+  }
+  expect(yielded).toBeGreaterThan(0);
+  expect(verdicts).toHaveLength(3);
+  expect(quickReviewer.next()).toBeNull();
+});
+
+test('4P Hill review attributes +2/+3 threats to the right seat and emits valid tableScript topics', async () => {
+  await quoridorHillGameClient.presentation.companion?.();
+  const moves = quoridorHillRules.moves(
+    'quoridor:1:hill:e2,a4,e8,h5,e3,a3,e7,g5,e2,a2,e8,f5,e3',
+    '',
+    []
+  );
+  const review = quoridorCompanion.review({
+    moves,
+    from: 12,
+    viewer: 'white',
+  });
+  const blunder = present(review.next(), 'blunder verdict');
+  expect(blunder.grade).toBe('blunder');
+  expect(blunder.firstSeatShare).toBe(0);
+  expect(blunder.better?.action).toBe('e4v');
+  expect(blunder.message).toContain('e5');
+  for (const remark of [
+    ...blunder.remarks,
+    quoridorCompanion.greet({}),
+    quoridorCompanion.outlook('quoridor:1:hill:e2,a4,e8,h5', 'red'),
+    ...quoridorCompanion.watch(
+      'quoridor:1:hill:e2,a4,e8,h5,e3,a3,e7,g5,e2,a2,e8,f5'
+    ),
+  ]) {
+    expect(VALID_QUORIDOR_TOPICS.has(remark.topic)).toBe(true);
+  }
 });

@@ -24,6 +24,7 @@ export type MoveSearch = {
 type RackTiles = {
   readonly byLetter: number[][];
   readonly blanks: number[];
+  readonly count: number;
 };
 
 type Line = {
@@ -97,17 +98,15 @@ function letterIndex(letter: string): number {
 function rackTiles(rack: readonly number[]): RackTiles {
   const byLetter: number[][] = Array.from({ length: 26 }, () => []);
   const blanks: number[] = [];
+  let count = 0;
   for (const id of rack) {
     const tile = tileOf(id);
     if (tile === null) continue;
+    count++;
     if (tile.symbol === BLANK) blanks.push(id);
-    else
-      present(
-        byLetter[letterIndex(tile.symbol)],
-        'byLetter[letterIndex(tile.symbol)]'
-      ).push(id);
+    else byLetter[letterIndex(tile.symbol)]?.push(id);
   }
-  return { byLetter, blanks };
+  return { byLetter, blanks, count };
 }
 
 function walk(trie: WordTrie, letters: string, from = ROOT_NODE): number {
@@ -156,8 +155,14 @@ function crossCheck(
   return allowed;
 }
 
-const BOARD_LINES = (['across', 'down'] as const).flatMap((direction) =>
-  Array.from({ length: BOARD_SIZE }, (_, line) => ({
+const CENTER_OUT = Array.from({ length: BOARD_SIZE }, (_, i) => i).sort(
+  (a, b) =>
+    Math.abs(a - Math.floor(BOARD_SIZE / 2)) -
+      Math.abs(b - Math.floor(BOARD_SIZE / 2)) || a - b
+);
+
+const BOARD_LINES = CENTER_OUT.flatMap((line) =>
+  (['across', 'down'] as const).map((direction) => ({
     direction,
     cells: Array.from({ length: BOARD_SIZE }, (_, i) =>
       direction === 'across' ? line * BOARD_SIZE + i : i * BOARD_SIZE + line
@@ -180,8 +185,9 @@ function searchLines(search: Search): void {
           : crossCheck(search, cell, perpendicular)
       ),
     };
-    for (const [index, cell] of cells.entries()) {
+    for (const index of CENTER_OUT) {
       if (search.remainingSteps <= 0) return;
+      const cell = present(cells[index], 'cells[index]');
       if (search.anchors.has(cell)) searchAnchor(search, line, index);
     }
   }
@@ -227,33 +233,27 @@ function record(search: Search, path: Path): void {
 }
 
 function canSpend(rack: RackTiles, letter: number): boolean {
-  return (
-    present(rack.byLetter[letter], 'rack.byLetter[letter]').length > 0 ||
-    rack.blanks.length > 0
-  );
+  return (rack.byLetter[letter]?.length ?? 0) > 0 || rack.blanks.length > 0;
 }
 
 function spendOptions(rack: RackTiles, letter: number): Use[] {
-  const real = present(rack.byLetter[letter], 'rack.byLetter[letter]');
+  const real = rack.byLetter[letter] ?? [];
   const options: Use[] = [];
-  if (real.length > 0)
-    options.push({ tile: present(real.at(-1), 'real.at(-1)'), blank: false });
-  if (rack.blanks.length > 0)
-    options.push({
-      tile: present(rack.blanks.at(-1), 'rack.blanks.at(-1)'),
-      blank: true,
-    });
+  const realTile = real.at(-1);
+  if (realTile !== undefined) options.push({ tile: realTile, blank: false });
+  const blankTile = rack.blanks.at(-1);
+  if (blankTile !== undefined) options.push({ tile: blankTile, blank: true });
   return options;
 }
 
 function removeFromRack(rack: RackTiles, letter: number, use: Use): void {
   if (use.blank) rack.blanks.pop();
-  else present(rack.byLetter[letter], 'rack.byLetter[letter]').pop();
+  else rack.byLetter[letter]?.pop();
 }
 
 function returnToRack(rack: RackTiles, letter: number, use: Use): void {
   if (use.blank) rack.blanks.push(use.tile);
-  else present(rack.byLetter[letter], 'rack.byLetter[letter]').push(use.tile);
+  else rack.byLetter[letter]?.push(use.tile);
 }
 
 function placeAt(
@@ -406,27 +406,42 @@ function occupiedRunStart(
 ): number {
   let length = 0;
   for (let distance = 1; distance <= anchor; distance++) {
-    const cell = present(cells[anchor - distance], 'cells[anchor - distance]');
-    if (!isOccupied(board, cell)) break;
+    const cell = cells[anchor - distance];
+    if (cell === undefined || !isOccupied(board, cell)) break;
     length = distance;
   }
   return anchor - length;
 }
 
+function canFillAnchor(
+  rack: RackTiles,
+  allowed: ReadonlySet<number> | null | undefined
+): boolean {
+  if (allowed === null || allowed === undefined) return true;
+  if (allowed.size === 0) return false;
+  if (rack.blanks.length > 0) return true;
+  for (const letter of allowed) if (canSpend(rack, letter)) return true;
+  return false;
+}
+
 function openRunLength(search: Search, line: Line, anchor: number): number {
+  const maxDistance = Math.min(anchor, Math.max(0, search.rack.count - 1));
   let length = 0;
-  for (let distance = 1; distance <= anchor; distance++) {
-    const cell = present(
-      line.cells[anchor - distance],
-      'line.cells[anchor - distance]'
-    );
-    if (isOccupied(search.board, cell) || search.anchors.has(cell)) break;
+  for (let distance = 1; distance <= maxDistance; distance++) {
+    const cell = line.cells[anchor - distance];
+    if (
+      cell === undefined ||
+      isOccupied(search.board, cell) ||
+      search.anchors.has(cell)
+    )
+      break;
     length = distance;
   }
   return length;
 }
 
 function searchAnchor(search: Search, line: Line, anchor: number): void {
+  if (!canFillAnchor(search.rack, line.allowed[anchor])) return;
   const { board } = search;
   const left = line.cells[anchor - 1];
   if (left !== undefined && isOccupied(board, left)) {

@@ -266,7 +266,10 @@ function RivalWaters(args: {
   const inspect = () =>
     !props.interactive && !props.queueing && props.firing === null;
   const confirming = () =>
-    !inspect() && (args.view() === 'target' || props.queued !== null);
+    !inspect() &&
+    (args.view() === 'target' ||
+      props.queued !== null ||
+      props.firing !== null);
   return (
     <TargetBoardPanel
       preferences={props.preferences}
@@ -344,6 +347,20 @@ export function FleetEncounter(props: PanelProps): JSX.Element {
   );
 }
 
+function incomingShotCount(cells: readonly Water[]): number {
+  let count = 0;
+  for (const cell of cells) {
+    if (
+      cell.report === 'miss' ||
+      cell.report === 'hit' ||
+      cell.report === 'sunk'
+    ) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
 function createView(props: PanelProps) {
   const [view, setViewRaw] = createSignal<BoardView>('own');
   const setView = (next: BoardView): void => {
@@ -356,6 +373,23 @@ function createView(props: PanelProps) {
     () => props.interactive || props.won,
     (targeting) => {
       if (targeting) setViewRaw('target');
+    }
+  );
+  createEffect(
+    () => props.seated && props.finished && !props.won,
+    (defeated) => {
+      if (defeated) setViewRaw('own');
+    }
+  );
+  createEffect(
+    () => ({
+      count: incomingShotCount(props.own),
+      autoOwn: props.seated && !props.interactive && !props.won,
+    }),
+    (cur, prev) => {
+      if (prev !== undefined && cur.count > prev.count && cur.autoOwn) {
+        setViewRaw('own');
+      }
     }
   );
   return { view, setView };

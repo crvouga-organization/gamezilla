@@ -6,8 +6,11 @@ import {
   newQuoridor,
   playQuoridor,
   quoridorDistance,
+  replayQuoridor,
 } from '../src/quoridor';
 import {
+  practiceQuoridorStart,
+  quoridorStudySetups,
   routePreview,
   routeSquares,
   trialAction,
@@ -76,3 +79,29 @@ for (const mode of ['classic', 'hill'] as const) {
     );
   }
 }
+
+test('study setups provide valid missed-wall, path-swing, and tactical positions for classic and hill', () => {
+  for (const mode of ['classic', 'hill'] as const) {
+    const setups = quoridorStudySetups(mode);
+    expect(setups.map((setup) => setup.kind)).toEqual([
+      'missed-wall',
+      'path-swing',
+      'tactic',
+    ]);
+    for (const setup of setups) {
+      const game = decodeQuoridor(setup.position);
+      expect(game.winner).toBeNull();
+      const firstAction = present(setup.actions[0], 'study action');
+      expect(playQuoridor(game, firstAction)).not.toBeNull();
+    }
+  }
+  const finished = replayQuoridor(
+    'classic',
+    'e2 d9 e3 c9 e4 b9 e5 a9 e6 a8 e7 a7 e8 a6 e9'.split(' ')
+  );
+  expect(finished.winner).toBe(0);
+  const rewound = practiceQuoridorStart(finished);
+  expect(rewound.winner).toBeNull();
+  expect(rewound.turn).toBe(1);
+  expect(playQuoridor(rewound, 'd8h')).not.toBeNull();
+});

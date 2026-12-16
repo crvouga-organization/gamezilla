@@ -2,6 +2,7 @@ import { cellCoordinates } from '@libs/battleship-shared-ts/battleship-board';
 import {
   POWERS,
   type Power,
+  parseProposal,
   type Round,
   roundCells,
 } from '@libs/battleship-shared-ts/battleship-rounds';
@@ -73,7 +74,6 @@ export function createRoundAim(input: {
       return {
         ...cell,
         enabled: true,
-        report: 'water' as const,
         proposal: round,
         label: t`${name} at ${at}`,
       };
@@ -90,7 +90,8 @@ export function createRoundAim(input: {
 export function markAim(
   cells: readonly Water[],
   target: string | null,
-  round: Round
+  round: Round,
+  mode: 'aim' | 'queued' = 'aim'
 ): readonly Water[] {
   if (target === null) return cells;
   const footprint = roundCells(
@@ -102,7 +103,31 @@ export function markAim(
         .map((c) => c.id)
     )
   );
+  const queued = mode === 'queued';
+  const proposal = queued && round === 'single' ? 'queued' : round;
   return cells.map((cell) =>
-    footprint.includes(cell.id) ? { ...cell, proposal: 'single' } : cell
+    footprint.includes(cell.id)
+      ? { ...cell, proposal, ...(queued ? { queued: true } : {}) }
+      : cell
+  );
+}
+
+export function markSuggested(
+  cells: readonly Water[],
+  suggested: string | null | undefined
+): readonly Water[] {
+  if (!suggested) return cells;
+  const parsed = parseProposal(suggested);
+  if (parsed === null) return cells;
+  const targeted = new Set(
+    cells
+      .filter((c) => c.report !== 'water' && c.report !== 'pending')
+      .map((c) => c.id)
+  );
+  const goalCells = roundCells(parsed.round, parsed.cell, targeted);
+  if (goalCells.length === 0) return cells;
+  const goalSet = new Set(goalCells);
+  return cells.map((cell) =>
+    goalSet.has(cell.id) ? { ...cell, suggested: true } : cell
   );
 }

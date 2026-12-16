@@ -195,6 +195,42 @@ function gestureHint(wide: boolean, steering: boolean) {
     : t`Tap a rider to follow or release`;
 }
 
+function withDanger(
+  riders: readonly ReturnType<typeof trailRiders>[number][],
+  dangerSeats: TrailRaceProps['dangerSeats'],
+  state: TrailRaceProps['state']
+) {
+  if (!dangerSeats || dangerSeats.length === 0) return riders;
+  return riders.map((rider, index) => {
+    const seat = state.riders[index]?.seat;
+    return seat !== undefined && dangerSeats.includes(seat)
+      ? { ...rider, danger: true }
+      : rider;
+  });
+}
+
+function raceRiders(
+  state: TrailRaceProps['state'],
+  controls: TrailRaceProps['controls'],
+  options: {
+    names: TrailRaceProps['names'];
+    turnPreview: boolean;
+    dangerSeats: TrailRaceProps['dangerSeats'];
+  }
+) {
+  return withDanger(
+    trailRiders(state, controls, options.names, options.turnPreview),
+    options.dangerSeats,
+    state
+  );
+}
+
+function raceFraming(phase: TrailRaceProps['state']['phase']) {
+  return phase === 'round-over' || phase === 'completed'
+    ? 'overview'
+    : 'active';
+}
+
 /** Connect the race state to the controls and instructions for the current participant. */
 export function TrailRace(props: TrailRaceProps): JSX.Element {
   const instructionsId = createUniqueId();
@@ -223,12 +259,11 @@ export function TrailRace(props: TrailRaceProps): JSX.Element {
         cells={props.state.trails}
         barriers={props.barriers}
         gates={props.gates}
-        riders={trailRiders(
-          props.state,
-          props.controls,
-          props.names,
-          props.preferences.turnPreview
-        )}
+        riders={raceRiders(props.state, props.controls, {
+          names: props.names,
+          turnPreview: props.preferences.turnPreview,
+          dangerSeats: props.dangerSeats,
+        })}
         crashes={trailCrashes(props.state)}
         overlay={
           away() || props.state.phase === 'countdown' ? props.report : undefined
@@ -239,6 +274,7 @@ export function TrailRace(props: TrailRaceProps): JSX.Element {
         label={t`Light Cycles arena`}
         heads={plan().heads}
         camera={props.preferences.camera}
+        framing={raceFraming(props.state.phase)}
         instructionsId={`${canSteerHere() ? instructionsId : statusId} ${descriptionId}`}
         testId={`${props.testId}-arena`}
       />

@@ -9,6 +9,7 @@ import {
   watchTraceBounds,
 } from './path-grid-board/geometry';
 import type { LiveStroke } from './path-grid-board/live-stroke';
+import type { PathGridTopology } from './path-grid-board/topology';
 
 export { pathGridSegment };
 export type PathGridTone = PathTone;
@@ -16,6 +17,7 @@ export type PathGridTone = PathTone;
 export type PathGridEndpoint = {
   readonly cell: number;
   readonly tracing?: boolean | undefined;
+  readonly target?: boolean | undefined;
   readonly label: string;
   readonly tone: PathGridTone;
   readonly connected: boolean;
@@ -58,6 +60,8 @@ export type PathGridBoardProps = {
   /** The endpoint chosen for editing; marked independently of pair color and focus. */
   readonly selectedCell?: number | undefined;
   readonly rejected?: PathGridRejection | undefined;
+  readonly topology?: PathGridTopology | undefined;
+  readonly solved?: boolean | undefined;
   readonly disabled?: boolean | undefined;
   readonly describedBy?: string | undefined;
   readonly traceHint?: string;
@@ -503,23 +507,19 @@ const trace = definePrimitive({
     }
     return {
       cells: () => pathCells(context.options().board),
-      beginPath(value: unknown) {
-        const board = writable();
-        board.onTraceStart?.(index(board, value));
+      beginPath: (v: unknown) => {
+        const b = writable();
+        b.onTraceStart?.(index(b, v));
       },
-      extendPath(value: unknown) {
-        const board = writable();
-        board.onTraceMove?.(index(board, value));
+      extendPath: (v: unknown) => {
+        const b = writable();
+        b.onTraceMove?.(index(b, v));
       },
-      finishPath() {
-        writable().onTraceEnd?.();
-      },
-      cancelPath() {
-        writable().onTraceCancel?.('interrupted');
-      },
-      clearPathAt(value: unknown) {
-        const board = writable();
-        if (!board.onCellKey?.('Delete', index(board, value)))
+      finishPath: () => writable().onTraceEnd?.(),
+      cancelPath: () => writable().onTraceCancel?.('interrupted'),
+      clearPathAt: (v: unknown) => {
+        const b = writable();
+        if (!b.onCellKey?.('Delete', index(b, v)))
           throw new Error('This board does not clear paths.');
       },
     };

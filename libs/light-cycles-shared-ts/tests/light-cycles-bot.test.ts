@@ -83,7 +83,7 @@ function duel(
 const steady = { ...stepContext(config, 'bot', 1), random: () => 0.99 };
 const leaning = { ...stepContext(config, 'bot', 1), random: () => 0 };
 
-test('a bot turns away from a wall, choosing either side on equal space', () => {
+test('a bot turns away from a wall, choosing larger Voronoi space or tiebreak on equal space', () => {
   const state = duel(
     { x: 39, y: 5, heading: 'right' },
     { x: 10, y: 20, heading: 'left' }
@@ -93,14 +93,115 @@ test('a bot turns away from a wall, choosing either side on equal space', () => 
       bot(state, 'white', difficulty, steady).heading
     );
   for (const difficulty of ['medium', 'hard'] as const) {
-    expect(bot(state, 'white', difficulty, leaning).heading).toBe('up');
+    expect(bot(state, 'white', difficulty, leaning).heading).toBe('down');
     expect(bot(state, 'white', difficulty, steady).heading).toBe('down');
+  }
+  const oddArena = initialLightCyclesState(
+    lightCyclesConfig({ width: 9, height: 9 }),
+    LIGHT_CYCLES_SEATS[2]
+  );
+  const symmetric = {
+    ...oddArena,
+    phase: 'running' as const,
+    phaseTick: config.movementTicks - 1,
+    riders: [
+      {
+        ...present(oddArena.riders[0], 'white'),
+        x: 8,
+        y: 4,
+        heading: 'right' as const,
+      },
+      {
+        ...present(oddArena.riders[1], 'black'),
+        x: 0,
+        y: 4,
+        heading: 'left' as const,
+      },
+    ],
+  };
+  for (const difficulty of DIFFICULTIES) {
+    expect(bot(symmetric, 'white', difficulty, leaning).heading).toBe('up');
+    expect(bot(symmetric, 'white', difficulty, steady).heading).toBe('down');
   }
   const cornered = duel(
     { x: 39, y: 0, heading: 'right' },
     { x: 10, y: 20, heading: 'left' }
   );
   expect(bot(cornered, 'white', 'hard', steady).heading).toBe('down');
+});
+
+test('easy bot never drives into a wall even at low random thresholds', () => {
+  const wallAhead = duel(
+    { x: 39, y: 5, heading: 'right' },
+    { x: 10, y: 20, heading: 'left' }
+  );
+  for (const roll of [0, 0.01, 0.1, 0.5, 0.99]) {
+    const decision = bot(wallAhead, 'white', 'easy', {
+      ...stepContext(config, 'bot', 1),
+      random: () => roll,
+    });
+    expect(['up', 'down']).toContain(decision.heading);
+  }
+});
+
+test('hard bot respects checkerboard parity inside isolated chambers', () => {
+  const pocketed = painted(
+    duel({ x: 2, y: 2, heading: 'right' }, { x: 20, y: 20, heading: 'left' }),
+    [
+      { mark: '0', cells: span(0, 4, (y) => [4, y]) },
+      { mark: '0', cells: span(0, 3, (x) => [x, 0]) },
+      { mark: '0', cells: span(0, 3, (x) => [x, 4]) },
+      {
+        mark: '0',
+        cells: [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [1, 2],
+          [2, 2],
+        ],
+      },
+    ]
+  );
+  const pick = bot(pocketed, 'white', 'hard', steady);
+  expect(['up', 'down']).toContain(pick.heading);
+});
+
+test('hard bot avoids multi-rival pinches in Trio and Quad', () => {
+  const quadBase = initialLightCyclesState(config, LIGHT_CYCLES_SEATS[4]);
+  const pinched = {
+    ...quadBase,
+    phase: 'running' as const,
+    phaseTick: config.movementTicks - 1,
+    riders: [
+      {
+        ...present(quadBase.riders[0], 'white'),
+        x: 20,
+        y: 14,
+        heading: 'right' as const,
+      },
+      {
+        ...present(quadBase.riders[1], 'black'),
+        x: 22,
+        y: 13,
+        heading: 'down' as const,
+      },
+      {
+        ...present(quadBase.riders[2], 'red'),
+        x: 22,
+        y: 15,
+        heading: 'up' as const,
+      },
+      {
+        ...present(quadBase.riders[3], 'blue'),
+        x: 5,
+        y: 5,
+        heading: 'right' as const,
+      },
+    ],
+  };
+  const escape = bot(pinched, 'white', 'hard', steady);
+  expect(escape.heading).not.toBe('right');
 });
 
 test('hard and medium bots steer away from a cell another rider may enter', () => {

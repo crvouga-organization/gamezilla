@@ -70,6 +70,7 @@ export type TrailRaceProps = {
   readonly report: RaceSummary | undefined;
   readonly guidance: string;
   readonly description: string;
+  readonly dangerSeats?: readonly Rider[] | undefined;
   readonly testId: string;
 };
 

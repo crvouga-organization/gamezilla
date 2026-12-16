@@ -57,6 +57,16 @@
     animation: hullReveal var(--ui-duration-normal) var(--ui-easing-standard);
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .shipSlot[data-ship-state="sunk"] .shipSvg {
+    animation: none;
+  }
+}
+:global([data-reduced-motion="true"])
+  .shipSlot[data-ship-state="sunk"]
+  .shipSvg {
+  animation: none;
+}
 @keyframes hullReveal {
   from {
     opacity: 0;

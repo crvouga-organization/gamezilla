@@ -191,6 +191,42 @@ describe('fleet placement', () => {
   });
 });
 
+function countTouchingPairs(owner: ReadonlyMap<string, string>): number {
+  const pairs = new Set<string>();
+  for (const [cell, ship] of owner) {
+    const col = cell.charCodeAt(0) - 97;
+    const row = Number(cell.slice(1));
+    for (const [dc, dr] of [
+      [1, 0],
+      [0, 1],
+    ] as const) {
+      const near = `${String.fromCharCode(97 + col + dc)}${row + dr}`;
+      const other = owner.get(near);
+      if (other && other !== ship) {
+        pairs.add(ship < other ? `${ship}:${other}` : `${other}:${ship}`);
+      }
+    }
+  }
+  return pairs.size;
+}
+
+function fleetClusteringMetrics(setup: string): {
+  readonly touchPairs: number;
+  readonly centerCells: number;
+} {
+  const fleet = present(parseFleet(setup), 'parseFleet');
+  const owner = new Map<string, string>();
+  let centerCells = 0;
+  for (const ship of fleet) {
+    for (const cell of ship.cells) {
+      owner.set(cell, ship.ship);
+      const row = Number(cell.slice(1));
+      if (row >= 4 && row <= 7) centerCells += 1;
+    }
+  }
+  return { touchPairs: countTouchingPairs(owner), centerCells };
+}
+
 function assertRandomFleetIsLegal(seed: number): void {
   const setup = setupRules.random(createSeededRng(seed).random);
   expect(accept(setup)).toBe(setup);
@@ -211,5 +247,22 @@ describe('random fleets', () => {
       const setup = setupRules.random(() => draw);
       expect(accept(setup)).toBe(setup);
     }
+  });
+  test('anti-clustering spreads ships across rows and avoids heavy touching clusters', () => {
+    let totalTouchPairs = 0;
+    let totalCenterCells = 0;
+    const runs = 120;
+    for (let seed = 0; seed < runs; seed++) {
+      const setup = setupRules.random(
+        createSeededRng(`cluster-${seed}`).random
+      );
+      const metrics = fleetClusteringMetrics(setup);
+      totalTouchPairs += metrics.touchPairs;
+      totalCenterCells += metrics.centerCells;
+    }
+    expect(totalTouchPairs / runs).toBeLessThan(1.5);
+    const centerRatio = totalCenterCells / (runs * 17);
+    expect(centerRatio).toBeGreaterThan(0.15);
+    expect(centerRatio).toBeLessThan(0.55);
   });
 });

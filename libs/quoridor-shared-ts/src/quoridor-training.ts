@@ -136,6 +136,64 @@ export function trialAction(
   return finishRound(next, rounds, raceLimit(game.mode, trial));
 }
 
+export function practiceQuoridorStart(game: Quoridor): Quoridor {
+  if (game.winner === null) return game;
+  const keep = Math.max(0, game.actions.length - game.pawns.length);
+  return replayQuoridor(game.mode, game.actions, keep);
+}
+
+export type QuoridorStudySetup = {
+  readonly kind: 'missed-wall' | 'path-swing' | 'tactic';
+  readonly position: string;
+  readonly actions: readonly string[];
+};
+
+const STUDY_SETUPS: Readonly<
+  Record<QuoridorMode, readonly QuoridorStudySetup[]>
+> = {
+  classic: [
+    {
+      kind: 'missed-wall',
+      position: 'quoridor:1:classic:e2,d9,e3,d8,e4,d7,e5,d6,e6,d5,e7,d4,e8',
+      actions: ['d8h'],
+    },
+    {
+      kind: 'path-swing',
+      position: 'quoridor:1:classic:e2,e8,d2,e7,c2,d6v',
+      actions: ['e6h'],
+    },
+    {
+      kind: 'tactic',
+      position: 'quoridor:1:classic:e2,e8,e3,e7,e4,e6,e5,d1v',
+      actions: ['e7'],
+    },
+  ],
+  hill: [
+    {
+      kind: 'missed-wall',
+      position: 'quoridor:1:hill:e2,a4,e8,i4,e3,a3,e7,i3,e2,a2,e6,i2',
+      actions: ['d5h'],
+    },
+    {
+      kind: 'path-swing',
+      position:
+        'quoridor:1:hill:e2,b5,e8,h5,e3,c5,e7,g5,d5v,c6,e6,g4,a1h,d6,e7,g3',
+      actions: ['e6h'],
+    },
+    {
+      kind: 'tactic',
+      position: 'quoridor:1:hill:e2,b5,e8,h5,e3,c5,e7,g5,e4,d5,e6,f5',
+      actions: ['e5'],
+    },
+  ],
+};
+
+export function quoridorStudySetups(
+  mode: QuoridorMode
+): readonly QuoridorStudySetup[] {
+  return STUDY_SETUPS[mode];
+}
+
 function finishRound(
   next: Quoridor,
   rounds: number,

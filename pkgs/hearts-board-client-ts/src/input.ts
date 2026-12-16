@@ -17,7 +17,10 @@ function within(rect: DOMRect, at: Point) {
   );
 }
 class TableContacts {
-  constructor(private readonly root: HTMLElement) {}
+  constructor(
+    private readonly root: HTMLElement,
+    private readonly onPickup?: () => void
+  ) {}
   readonly contacts = new Map<number, Point>();
   pickup: HTMLButtonElement | undefined;
   suppress = false;
@@ -73,6 +76,7 @@ class TableContacts {
       this.suppress = true;
       pickup.dataset['pickedUp'] = 'true';
       this.root.dataset['dragging'] = 'true';
+      this.onPickup?.();
     }
     pickup.style.transform = `translate(${at.x - start.x}px, ${at.y - start.y}px)`;
   }
@@ -102,10 +106,14 @@ class TableContacts {
   }
 }
 
-function tableInput(root: HTMLElement, signal: AbortSignal) {
+function tableInput(
+  root: HTMLElement,
+  signal: AbortSignal,
+  onPickup?: () => void
+) {
   const win = root.ownerDocument.defaultView;
   if (!win) return;
-  const input = new TableContacts(root);
+  const input = new TableContacts(root, onPickup);
   signal.addEventListener('abort', () => input.cancel(), { once: true });
   listen({
     root,
@@ -163,12 +171,12 @@ function listen(h: Handlers) {
   );
 }
 
-export function createHeartsInput() {
+export function createHeartsInput(onPickup?: () => void) {
   let root: HTMLElement | undefined;
   onSettled(() => {
     if (!root) return undefined;
     const controller = new AbortController();
-    tableInput(root, controller.signal);
+    tableInput(root, controller.signal, onPickup);
     return () => controller.abort();
   });
   return {

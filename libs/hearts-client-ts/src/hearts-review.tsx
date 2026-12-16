@@ -1,18 +1,42 @@
 import {
+  parseCards,
+  QUEEN_OF_SPADES,
+  suitOf,
+} from '@libs/hearts-shared-ts/hearts-cards';
+import { suggestHardMove } from '@libs/hearts-shared-ts/hearts-hard-bot';
+import {
   decodeHearts,
   encodeHearts,
+  type HeartsPosition,
+  passDirection,
   seatAfter,
+  seatOfSide,
   sideOfSeat,
 } from '@libs/hearts-shared-ts/hearts-position';
 import {
   currentTrick,
+  seatToPlay,
   tricksOf,
   trickWinner,
 } from '@libs/hearts-shared-ts/hearts-tricks';
 import { t } from '@lingui/core/macro';
+import type {
+  CompanionRemark,
+  CompanionSuggestion,
+  GameCompanion,
+} from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
+import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
+import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { createMemo, createSignal } from 'solid-js';
-import { cardName, heartsSeatName } from './hearts-copy';
+import { heartsCompanionTip } from './hearts-companion';
+import { cardName, heartsSeatName, suitName } from './hearts-copy';
+import {
+  collectDeals,
+  explainHardReason,
+  verdictForPass,
+  verdictForPlay,
+} from './hearts-grading';
 import { tableCard } from './hearts-table-view';
 
 export function useTrickReview(read: () => string, nameOf: GamePlayerName) {
@@ -112,3 +136,156 @@ function winningCards(text: string, index: number, stepLabel: string) {
       ];
     });
 }
+
+function guideRemark(tip: GameCompanionTip): CompanionRemark {
+  return {
+    topic: tip.topic,
+    mood: tip.mood,
+    lines: [tip.message],
+    minimumTurns: 0,
+    tone: 'guide',
+  };
+}
+
+function generalRemark(): CompanionRemark {
+  return {
+    topic: 'heartsPass',
+    mood: 'curious',
+    lines: [
+      t`Watch where the queen of spades falls and note who runs out of a suit.`,
+    ],
+    minimumTurns: 0,
+    tone: 'guide',
+  };
+}
+
+function passSuggestion(
+  before: HeartsPosition,
+  action: string
+): CompanionSuggestion {
+  const cards = parseCards(action) ?? [];
+  const label = cards.map(cardName).join(', ');
+  const direction = passDirection(before.deal);
+  const prompt =
+    direction === 'right'
+      ? t`Before passing right, shed unguarded high cards and void a short suit.`
+      : direction === 'across'
+        ? t`Before passing across, clear dangerous spades or short minor honors.`
+        : t`Before passing left, can you void a short suit and drop high honors?`;
+  return { action, label, steps: [prompt, t`Pass ${label}.`] };
+}
+
+function watchRemark(
+  pos: HeartsPosition,
+  viewer: GameSide
+): CompanionRemark | null {
+  const lead = currentTrick(pos)?.cards[0];
+  const trick = currentTrick(pos);
+  if (lead && trick?.cards.some((card) => suitOf(card) !== suitOf(lead))) {
+    const suit = suitName(suitOf(lead));
+    return {
+      topic: 'heartsVoid',
+      mood: 'curious',
+      lines: [t`Someone just showed a void in ${suit}.`],
+      minimumTurns: 0,
+      tone: 'guide',
+    };
+  }
+  const heartsLeft = 13 - pos.plays.filter((c) => suitOf(c) === 'H').length;
+  if (heartsLeft < 13 && seatToPlay(pos) !== seatOfSide(viewer)) {
+    return {
+      topic: 'heartsBroken',
+      mood: 'thinking',
+      lines: [t`Hearts are in play with ${heartsLeft} left.`],
+      minimumTurns: 0,
+      tone: 'guide',
+    };
+  }
+  return null;
+}
+
+export const heartsCompanion: GameCompanion = {
+  review: ({ moves, from = 0 }) => {
+    const deals = collectDeals(moves);
+    let ply = from;
+    return {
+      total: moves.length,
+      think: () => true,
+      next: () => {
+        const move = moves[ply];
+        if (!move) return null;
+        ply += 1;
+        const before = decodeHearts(move.before);
+        if (!before) return null;
+        return before.phase === 'pass'
+          ? verdictForPass(move, ply)
+          : verdictForPlay(move, ply, before, deals);
+      },
+    };
+  },
+  suggest: (position, hand) => {
+    const pos = decodeHearts(position);
+    const held = hand ? parseCards(hand) : null;
+    if (!pos || !held || held.length === 0 || pos.phase === 'done') return null;
+    const suggestion = suggestHardMove(pos, held);
+    if (!suggestion) return null;
+    if (pos.phase === 'pass') return passSuggestion(pos, suggestion.action);
+    const card = parseCards(suggestion.action)?.[0];
+    if (!card) return null;
+    return {
+      action: card,
+      label: cardName(card),
+      steps: [
+        t`Check the suit led, any points on the trick, and who is out of this suit.`,
+        explainHardReason(suggestion.reason, card),
+      ],
+    };
+  },
+  greet: generalRemark,
+  watch: (position) => {
+    const pos = decodeHearts(position);
+    if (!pos || pos.phase === 'done') return [];
+    const trick = currentTrick(pos);
+    if (trick?.cards.includes(QUEEN_OF_SPADES)) {
+      return [
+        {
+          topic: 'heartsRisk',
+          mood: 'concerned',
+          lines: [t`The queen of spades is on the table—watch who takes her.`],
+          minimumTurns: 0,
+          tone: 'guide',
+        },
+      ];
+    }
+    const tip = heartsCompanionTip(position, sideOfSeat(seatToPlay(pos) ?? 0));
+    return tip?.urgent ? [guideRemark(tip)] : [];
+  },
+  outlook: (position, viewer) => {
+    const pos = decodeHearts(position);
+    if (pos?.phase === 'play') {
+      const sideNote = watchRemark(pos, viewer);
+      if (sideNote) return sideNote;
+    }
+    const tip = heartsCompanionTip(position, viewer);
+    return tip ? guideRemark(tip) : generalRemark();
+  },
+  reading: () => ({
+    mood: 'thinking',
+    message: t`Scanning every trick, void, and danger card…`,
+  }),
+  recap: ({ verdicts, viewer }) => {
+    const turning = verdicts.find(
+      (move) => move.better && (viewer === null || viewer === move.side)
+    );
+    if (turning) {
+      return {
+        mood: 'curious',
+        message: t`Revisit play ${turning.ply} (${turning.label}) to compare a safer card.`,
+      };
+    }
+    return {
+      mood: 'pleased',
+      message: t`Step through the tricks to track broken hearts and where the queen fell.`,
+    };
+  },
+};

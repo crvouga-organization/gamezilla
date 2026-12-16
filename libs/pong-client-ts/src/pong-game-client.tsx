@@ -24,6 +24,7 @@ export const pongGameClient = defineGameClient({
     goal: () => t`Get the ball past the other paddle to score.`,
     canFlip: false,
     companionTip: pongCompanionTip,
+    companion: async () => (await import('./pong-review')).pongCompanion,
     cues: pongCues,
     Board: PongBoard,
     sideLabel: (side) => (side === 'white' ? t`Left` : t`Right`),

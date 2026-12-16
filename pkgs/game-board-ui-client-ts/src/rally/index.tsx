@@ -12,10 +12,14 @@ import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createUniqueId, Match, Show, Switch } from 'solid-js';
 import {
+  type CourtGoalImpact,
   type CourtSide,
   PaddleCourt,
   type PaddleCourtProps,
 } from '../paddle-court/index';
+
+export type { CourtGoalImpact };
+
 import { paddlePlan, reachedTarget } from '../paddle-court/policy';
 
 type PongSide = 'left' | 'right';
@@ -70,6 +74,7 @@ type Round = {
   readonly stakes:
     | { readonly label: () => string; readonly detail: () => string }
     | undefined;
+  readonly goalImpact?: CourtGoalImpact | undefined;
 };
 const seat = (side: CourtSide) =>
   side === 'first' ? ('white' as const) : ('black' as const);
@@ -321,10 +326,10 @@ function courtPaddles(props: Round) {
 function courtBall(props: Round) {
   return {
     get x() {
-      return props.state.ball.x;
+      return props.goalImpact?.x ?? props.state.ball.x;
     },
     get y() {
-      return props.state.ball.y;
+      return props.goalImpact?.y ?? props.state.ball.y;
     },
     get vx() {
       return props.state.phase === 'playing' ? (props.state.ball.vx ?? 0) : 0;
@@ -439,6 +444,7 @@ export function PaddlePlay(props: Round): JSX.Element {
         scoreboard="short-landscape"
         sideLabels={labels()}
         halfControl={halfSlider(props, enabled)}
+        goalImpact={props.goalImpact}
         width={props.rules.width}
         height={props.rules.height}
         testId={props.board.testId}

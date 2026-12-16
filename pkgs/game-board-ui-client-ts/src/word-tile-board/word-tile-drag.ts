@@ -65,7 +65,7 @@ export function startTileMove(
         tile.getAttribute('aria-disabled') !== 'false'
       )
         return;
-      input.cue(hit === rack ? 'cancel' : 'pick');
+      if (hit === rack) input.cue('cancel');
       input.board.onMoveTile?.(source, hit.dataset['cell'] ?? null);
     },
     cancel: clear,

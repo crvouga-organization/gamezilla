@@ -12,6 +12,7 @@ import { sokobanSettings } from './sokoban-settings';
 
 export const sokobanPuzzleFrame: PuzzleContentFrame = {
   stats: { moves: () => t`Moves`, pushes: () => t`Pushes` },
+  statTotals: { moves: 'parMoves', pushes: 'parPushes' },
   turnStatus: () => null,
 };
 

@@ -172,3 +172,25 @@ test('public end records explain settlement for every seat count and both ending
     expect(finalScoring(out, 'pass;end:4')).toEqual([]);
   }
 });
+
+test('relayHint uses multi-rack lookahead to solve three-rack targets', () => {
+  const def = encodePuzzle({
+    ruleset: 'r1',
+    lexicon: DEFAULT_LEXICON_KEY,
+    board: newPosition(2, DEFAULT_LEXICON_KEY).board,
+    rack: 'ZAX',
+    target: 36,
+    nextRacks: ['E', 'S'],
+  });
+  const initial = rules.initial(def);
+  if (!initial.accepted) throw new Error('relay init');
+  let current = initial.state;
+  for (let step = 0; step < 3; step++) {
+    const action = content.hint?.(def, current);
+    expect(action).not.toBeNull();
+    const applied = rules.apply(def, current, present(action, 'action'));
+    if (!applied.accepted) throw new Error('relay apply');
+    current = applied.state;
+  }
+  expect(rules.complete(def, current)).toBe(true);
+});

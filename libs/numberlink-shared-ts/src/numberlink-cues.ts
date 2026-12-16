@@ -4,11 +4,7 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-cue';
 import { parseNumberlinkAction } from './numberlink-action';
 import { decodeNumberlinkDefinition } from './numberlink-definition';
-import {
-  connectedPairs,
-  decodeNumberlinkState,
-  numberlinkComplete,
-} from './numberlink-state';
+import { connectedPairs, decodeNumberlinkState } from './numberlink-state';
 import type {
   NumberlinkAction,
   NumberlinkDefinition,
@@ -42,7 +38,6 @@ export function numberlinkCues(
   const played = readPlayed(transition);
   if (played === null || played.action.cells.length === 0) return [];
   const { board, from, to, action } = played;
-  if (numberlinkComplete(board, to)) return [];
   if (
     connectedPairs(board, to).includes(action.pairId) &&
     !connectedPairs(board, from).includes(action.pairId)

@@ -20,8 +20,10 @@ function everyScoreLevel(position: string): boolean {
 }
 
 export const heartsPresentation: GameClientPresentation = {
+  Study: deferredComponent(() => import('./hearts-study'), 'HeartsStudy'),
   canFlip: false,
   companionTip: heartsCompanionTip,
+  companion: async () => (await import('./hearts-review')).heartsCompanion,
   cues: heartsCues,
   name: () => t`Hearts`,
   ruleReminder: () => t`Follow the suit that was led if you can.`,

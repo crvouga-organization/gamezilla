@@ -132,6 +132,9 @@
     transition: none;
   }
 }
+:global([data-reduced-motion="true"]) .cell {
+  transition: none;
+}
 
 .board[data-board-theme="checkered"] {
   --ui-color-text: var(--ui-color-board-card-ink);
@@ -320,6 +323,9 @@
   .cell[data-emphasis="refused"] {
     animation: none;
   }
+}
+:global([data-reduced-motion="true"]) .cell[data-emphasis="refused"] {
+  animation: none;
 }
 
 @keyframes wobble {

@@ -390,6 +390,7 @@ export function createQuoridorBoard(
         onAction={props.onAction}
         testId={props.testId}
         training={props.training}
+        suggested={props.suggested}
         state={state}
       />
     ),

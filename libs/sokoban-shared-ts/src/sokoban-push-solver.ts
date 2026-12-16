@@ -5,8 +5,19 @@ import {
   SOKOBAN_DIRECTIONS,
   type SokobanBoard,
   type SokobanDirection,
+  type SokobanPosition,
   squareAt,
 } from './sokoban-types';
+
+export type SokobanDeadlockReason =
+  | 'dead-square'
+  | 'frozen-block'
+  | 'unreachable-goal';
+
+export type SokobanDeadlockReport = {
+  readonly deadlocked: boolean;
+  readonly reason: SokobanDeadlockReason | null;
+};
 
 export type SokobanPushSolverOptions = {
   readonly maxExpansions: number;
@@ -208,23 +219,21 @@ function reach(
 ): number[] {
   const seen = new Set([worker]);
   const queue = [worker];
-  for (let head = 0; head < queue.length; head += 1)
+  for (let head = 0; head < queue.length; head += 1) {
+    const at = present(queue[head], 'queue[head]');
     for (const direction of SOKOBAN_DIRECTIONS) {
-      const next = neighbour(
-        grid,
-        present(queue[head], 'queue[head]'),
-        direction
-      );
+      const next = neighbour(grid, at, direction);
       if (
-        next >= 0 &&
-        grid.walkable[next] &&
-        !crates.has(next) &&
-        !seen.has(next)
-      ) {
-        seen.add(next);
-        queue.push(next);
-      }
+        next < 0 ||
+        !grid.walkable[next] ||
+        crates.has(next) ||
+        seen.has(next)
+      )
+        continue;
+      seen.add(next);
+      queue.push(next);
     }
+  }
   return queue;
 }
 
@@ -276,6 +285,12 @@ class MinHeap {
     return this.#items.length;
   }
 
+  static swap(items: Frontier[], a: number, b: number): void {
+    const first = present(items[a], 'items[a]');
+    items[a] = present(items[b], 'items[b]');
+    items[b] = first;
+  }
+
   push(item: Frontier): void {
     const items = this.#items;
     items.push(item);
@@ -289,47 +304,35 @@ class MinHeap {
         )
       )
         break;
-      [items[at], items[up]] = [
-        present(items[up], 'items[up]'),
-        present(items[at], 'items[at]'),
-      ];
+      MinHeap.swap(items, at, up);
       at = up;
     }
+  }
+
+  static pickBest(items: Frontier[], a: number, b: number): number {
+    if (b >= items.length) return a;
+    return MinHeap.before(
+      present(items[b], 'items[b]'),
+      present(items[a], 'items[a]')
+    )
+      ? b
+      : a;
   }
 
   pop(): Frontier | undefined {
     const items = this.#items;
     const top = items[0];
     const last = items.pop();
-    if (last === undefined || top === undefined) return top;
-    if (items.length === 0) return top;
+    if (last === undefined || top === undefined || items.length === 0)
+      return top;
     items[0] = last;
     let at = 0;
     for (let level = 0; level < HEAP_LEVELS; level += 1) {
       const left = at * 2 + 1;
-      const right = left + 1;
-      let best = at;
-      if (
-        left < items.length &&
-        MinHeap.before(
-          present(items[left], 'items[left]'),
-          present(items[best], 'items[best]')
-        )
-      )
-        best = left;
-      if (
-        right < items.length &&
-        MinHeap.before(
-          present(items[right], 'items[right]'),
-          present(items[best], 'items[best]')
-        )
-      )
-        best = right;
+      let best = MinHeap.pickBest(items, at, left);
+      best = MinHeap.pickBest(items, best, left + 1);
       if (best === at) return top;
-      [items[at], items[best]] = [
-        present(items[best], 'items[best]'),
-        present(items[at], 'items[at]'),
-      ];
+      MinHeap.swap(items, at, best);
       at = best;
     }
     return top;
@@ -397,23 +400,21 @@ function walk(
     [from, null],
   ]);
   const queue = [from];
-  for (let head = 0; head < queue.length && !before.has(to); head += 1)
+  for (let head = 0; head < queue.length && !before.has(to); head += 1) {
+    const at = present(queue[head], 'queue[head]');
     for (const direction of SOKOBAN_DIRECTIONS) {
-      const next = neighbour(
-        grid,
-        present(queue[head], 'queue[head]'),
-        direction
-      );
+      const next = neighbour(grid, at, direction);
       if (
-        next >= 0 &&
-        grid.walkable[next] &&
-        !crates.has(next) &&
-        !before.has(next)
-      ) {
-        before.set(next, [present(queue[head], 'queue[head]'), direction]);
-        queue.push(next);
-      }
+        next < 0 ||
+        !grid.walkable[next] ||
+        crates.has(next) ||
+        before.has(next)
+      )
+        continue;
+      before.set(next, [at, direction]);
+      queue.push(next);
     }
+  }
   return pathBack(before, to);
 }
 
@@ -448,12 +449,49 @@ function movesOf(grid: Grid, start: SokobanBoard, goal: Node): string {
   return moves.map((direction) => encodeSokobanAction(direction)).join('');
 }
 
+type CachedBoardAnalysis = {
+  readonly grid: Grid;
+  readonly reachableGoals: readonly (readonly number[])[];
+};
+
+const BOARD_ANALYSIS = new WeakMap<SokobanBoard, CachedBoardAnalysis>();
+
+function cachedBoardAnalysis(board: SokobanBoard): CachedBoardAnalysis {
+  const cached = BOARD_ANALYSIS.get(board);
+  if (cached !== undefined) return cached;
+  const grid = gridOf(board);
+  const built = { grid, reachableGoals: reachableGoalsOf(grid) };
+  BOARD_ANALYSIS.set(board, built);
+  return built;
+}
+
+export function detectSokobanDeadlock(
+  board: SokobanBoard,
+  position: Pick<SokobanPosition, 'crates'>
+): SokobanDeadlockReport {
+  if (position.crates.length === 0) return { deadlocked: false, reason: null };
+  const { grid, reachableGoals } = cachedBoardAnalysis(board);
+  const crates = position.crates.map((crate) => crate.y * grid.width + crate.x);
+  if (crates.every((at) => grid.goal[at]))
+    return { deadlocked: false, reason: null };
+  const trapped = crates.some(
+    (at) => !grid.goal[at] && grid.distance[at] === Number.POSITIVE_INFINITY
+  );
+  if (trapped) return { deadlocked: true, reason: 'dead-square' };
+  const crateSet = new Set(crates);
+  if (crates.some((at) => !grid.goal[at] && frozenSquare(grid, crateSet, at)))
+    return { deadlocked: true, reason: 'frozen-block' };
+  if (!canMatchCratesToGoals(crates, reachableGoals))
+    return { deadlocked: true, reason: 'unreachable-goal' };
+  return { deadlocked: false, reason: null };
+}
+
 export function solveSokobanByPushes(
   board: SokobanBoard,
   options: SokobanPushSolverOptions
 ): SokobanPushSolution {
   if (board.worker === null) return { status: 'unsolved' };
-  const grid = gridOf(board);
+  const { grid, reachableGoals } = cachedBoardAnalysis(board);
   const crates = board.crates.map((crate) => crate.y * grid.width + crate.x);
   const root: Node = {
     crates,
@@ -463,11 +501,8 @@ export function solveSokobanByPushes(
     direction: 'up',
     pushes: 0,
   };
-  const done = (node: Node): boolean =>
-    node.crates.every((at) => grid.goal[at]);
   if (crates.some((at) => grid.distance[at] === Number.POSITIVE_INFINITY))
     return { status: 'unsolved' };
-  const reachableGoals = reachableGoalsOf(grid);
   const weight = options.weight ?? 1;
   const seen = new Set([
     keyOf(root.crates, reach(grid, new Set(root.crates), root.worker)),
@@ -481,7 +516,7 @@ export function solveSokobanByPushes(
     expanded += 1
   ) {
     const { node } = present(frontier.pop(), 'frontier.pop()');
-    if (done(node))
+    if (node.crates.every((at) => grid.goal[at]))
       return {
         status: 'solved',
         moves: movesOf(grid, board, node),

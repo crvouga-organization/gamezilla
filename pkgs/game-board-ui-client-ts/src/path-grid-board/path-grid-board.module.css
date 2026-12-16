@@ -173,6 +173,14 @@
   stroke-dasharray: 2 26;
   opacity: 0.65;
 }
+.cell[data-hinted="true"]:not([data-hole]) {
+  background-color: var(--ui-color-tint-subtle);
+  box-shadow: inset 0 0 0 var(--ui-ring-hairline) var(--ui-color-tint);
+}
+.cell[data-dead-end="true"]:not([data-hole]),
+.cell[data-unreachable="true"]:not([data-hole]) {
+  box-shadow: inset 0 0 0 var(--ui-ring-band) var(--ui-color-destructive);
+}
 .cell[data-rejected] {
   outline: calc(3 * var(--ui-space-hairline)) solid transparent;
   outline-offset: calc(-3 * var(--ui-space-hairline));
@@ -200,12 +208,67 @@
   }
 }
 
+.endpoint[data-target="true"]::after {
+  content: "";
+  position: absolute;
+  inset: calc(-2 * var(--ui-space-hairline));
+  border-radius: inherit;
+  border: calc(2 * var(--ui-space-hairline)) solid var(--path-color);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.cell[data-joined] .endpoint::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: calc(2 * var(--ui-space-hairline)) solid var(--path-color);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.topology-warning {
+  position: absolute;
+  inset-inline: 50%;
+  transform: translateX(-50%);
+  inset-block-end: var(--ui-space-2);
+  z-index: 5;
+  max-width: 92%;
+  padding: var(--ui-space-1) var(--ui-space-3);
+  border-radius: var(--ui-radius-control);
+  border: var(--ui-space-hairline) solid var(--ui-color-destructive);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-xs);
+  line-height: var(--ui-line-height-xs);
+  font-weight: var(--ui-font-weight-semibold);
+  text-align: center;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .endpoint {
     transition: transform var(--ui-duration-fast) var(--ui-easing-standard);
   }
   .cell[data-joined] .endpoint {
     animation: join-path var(--ui-duration-slow) var(--ui-easing-standard);
+  }
+  .cell[data-joined] .endpoint::before {
+    animation: join-halo var(--ui-duration-slow) var(--ui-easing-standard)
+      forwards;
+  }
+  .endpoint[data-target="true"]::after {
+    animation: target-beacon var(--ui-duration-slow) var(--ui-easing-standard)
+      infinite alternate;
+  }
+  .board[data-solved="true"] .lines[data-layer="cables"] {
+    animation: solve-cascade var(--ui-duration-slow) var(--ui-easing-standard)
+      both;
+    animation-delay: calc(
+      min(var(--line-order, 0), 8) *
+      var(--ui-duration-fast)
+    );
   }
   @keyframes join-path {
     from {
@@ -218,12 +281,73 @@
       scale: 1;
     }
   }
+  @keyframes join-halo {
+    from {
+      transform: scale(1);
+      opacity: 0.8;
+    }
+    to {
+      transform: scale(1.45);
+      opacity: 0;
+    }
+  }
+  @keyframes target-beacon {
+    from {
+      transform: scale(1);
+      opacity: 0.85;
+    }
+    to {
+      transform: scale(1.26);
+      opacity: 0.2;
+    }
+  }
+  @keyframes solve-cascade {
+    from {
+      opacity: 0.72;
+      transform: scale(0.97);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.015);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
   .board[data-input="keyboard"] .endpoint[data-tracing="true"] {
     transform: scale(0.92);
   }
 }
 
-:global([data-reduced-motion="true"]) .cell .endpoint {
+@media (prefers-reduced-motion: reduce) {
+  .cell[data-rejected="0"],
+  .cell[data-rejected="1"] {
+    animation: none;
+    outline-color: var(--ui-color-destructive);
+  }
+  .cell .endpoint,
+  .cell[data-joined] .endpoint::before,
+  .endpoint[data-target="true"]::after,
+  .board[data-solved="true"] .lines[data-layer="cables"] {
+    transition: none;
+    animation: none;
+    transform: none;
+  }
+}
+
+:global([data-reduced-motion="true"]) .cell[data-rejected="0"],
+:global([data-reduced-motion="true"]) .cell[data-rejected="1"] {
+  animation: none;
+  outline-color: var(--ui-color-destructive);
+}
+
+:global([data-reduced-motion="true"]) .cell .endpoint,
+:global([data-reduced-motion="true"]) .cell[data-joined] .endpoint::before,
+:global([data-reduced-motion="true"]) .endpoint[data-target="true"]::after,
+:global([data-reduced-motion="true"])
+  .board[data-solved="true"]
+  .lines[data-layer="cables"] {
   transition: none;
   animation: none;
   transform: none;

@@ -102,6 +102,14 @@ const simulation = defineSimulation(
           },
     phase: (state) => (state.phase === 'playing' ? 'running' : state.phase),
     checkpointKey: (state) => String(state.feedback.points),
+    milestone: (before, after) => {
+      if (
+        after.score.left === before.score.left &&
+        after.score.right === before.score.right
+      )
+        return null;
+      return { label: `${after.score.left}–${after.score.right}` };
+    },
     resetInputs: (state) => ({
       ...state,
       paddles: {

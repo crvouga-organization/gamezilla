@@ -26,12 +26,24 @@ function mountRackFace(
   face.className = styles['floating'] ?? '';
   face.setAttribute('aria-hidden', 'true');
   if (tile.hasAttribute('data-cell')) {
-    face.textContent = tile.dataset['letter'] ?? '';
+    const letter = doc.createElement('span');
+    letter.className = styles['letter'] ?? '';
+    letter.textContent = tile.dataset['letter'] ?? '';
+    if (tile.dataset['blank'] === 'true')
+      letter.setAttribute('data-blank', 'true');
+    face.append(letter);
+    const points = tile.dataset['points'];
+    if (points !== undefined && points !== '') {
+      const pts = doc.createElement('span');
+      pts.className = styles['points'] ?? '';
+      pts.textContent = points;
+      face.append(pts);
+    }
   } else
     face.append(...Array.from(tile.children, (part) => part.cloneNode(true)));
   face.popover = 'manual';
   rack.append(face);
-  face.showPopover();
+  if (typeof face.showPopover === 'function') face.showPopover();
   tile.setAttribute('data-lifted', 'true');
   return face;
 }

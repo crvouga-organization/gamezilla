@@ -15,12 +15,20 @@ export type Water = {
   readonly report: Report;
   readonly recent?: boolean;
   readonly selected?: boolean;
+  readonly suggested?: boolean;
+  readonly queued?: boolean;
   readonly edges?: readonly Boundary[] | undefined;
   readonly previewEdges?: readonly Boundary[] | undefined;
-  readonly proposal?: Round | 'valid' | 'invalid';
+  readonly proposal?: Round | 'queued' | 'valid' | 'invalid';
 };
 
-const marks = { single: '◎', row: '↔', column: '↕', pulse: '✚' };
+const marks = {
+  single: '◎',
+  row: '↔',
+  column: '↕',
+  pulse: '✚',
+  queued: '◇',
+};
 
 export function roundInstruction(round: Round, instruction: string) {
   return marks[round] + ' ' + instruction;
@@ -39,18 +47,25 @@ export const reportMarks = {
 >;
 
 function plan(cell: Water) {
-  const { proposal, report } = cell;
+  const { proposal, report, queued } = cell;
   const mark = reportMarks[report];
+  const queueMark =
+    queued || proposal === 'queued' ? ({ identity: 'two' } as const) : {};
   if (proposal === 'invalid')
     return { glyph: '⊘', tone: 'alert', emphasis: 'refused' } as const;
   if (proposal === 'valid')
     return { ...mark, glyph: mark.glyph || '+', emphasis: 'preview' } as const;
-  if (proposal)
+  if (proposal) {
+    if (report !== 'water') {
+      return { ...mark, emphasis: 'preview', ...queueMark } as const;
+    }
     return {
       glyph: marks[proposal],
       tone: 'open',
       emphasis: 'preview',
+      ...queueMark,
     } as const;
+  }
   if (cell.recent) return { ...mark, emphasis: 'recent' } as const;
   if (report === 'pending') return { ...mark, emphasis: 'pending' } as const;
   return mark;
@@ -93,6 +108,7 @@ export function createWaterRenderer() {
       edges: cell.edges,
       previewEdges: cell.previewEdges,
       outlined: cell.selected,
+      goal: cell.suggested === true,
       arrivingShot: cell[arrival],
       ...plan(cell),
     };

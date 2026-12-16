@@ -12,6 +12,7 @@ import {
   type BotDifficulty,
   chooseConnectFourColumn,
 } from '@libs/connect-four-shared-ts/connect-four-bot';
+import { connectFourRules } from '@libs/connect-four-shared-ts/connect-four-rules';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
@@ -236,4 +237,15 @@ describe('bounded bot decisions', () => {
     'planning takes immediate wins and blocks all single immediate threats',
     tacticsBeatImmediateThreats
   );
+});
+
+describe('recorded moves', () => {
+  test('populates action on every recorded drop for review and replay consistency', () => {
+    const actions = ['3', '0', '4', '1'];
+    const position = connectFourRules.replay(actions, actions.length);
+    const moves = connectFourRules.moves(position, '', actions);
+    expect(moves.map((move) => move.action)).toEqual(actions);
+    expect(moves.map((move) => move.label)).toEqual(['4', '1', '5', '2']);
+    expect(moves.at(-1)?.after).toBe(position);
+  });
 });

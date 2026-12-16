@@ -31,6 +31,9 @@ import {
 import {
   CardTableContext,
   ConfirmSlot,
+  HeartsBrokenBadge,
+  PassDirectionMark,
+  PassReturnButton,
   Pile,
   TrickStep,
 } from './table-context';
@@ -64,6 +67,8 @@ export type CardTableHandCard = CardTableCard & {
   readonly enabled: boolean;
   readonly selected: boolean | null;
   readonly refusal?: string | undefined;
+  readonly suggested?: boolean | undefined;
+  readonly recent?: boolean | undefined;
 };
 
 export type CardTableAction = {
@@ -80,6 +85,13 @@ export type CardTableProps = {
   readonly hearts?: {
     remove: (name: string) => string;
     confirm: CardTableAction | undefined;
+    broken?:
+      | {
+          readonly active: boolean;
+          readonly pulse: boolean;
+          readonly label: string;
+        }
+      | undefined;
     pile:
       | {
           count: number;
@@ -137,6 +149,7 @@ export type CardTablePass = {
   readonly label: string;
   readonly size: number;
   readonly cards: readonly CardTableCard[];
+  readonly direction?: 'left' | 'right' | 'across' | 'hold' | undefined;
 };
 
 function spokenName(card: CardTableCard): string {
@@ -324,6 +337,8 @@ function HandCard(props: HandCardProps): JSX.Element {
       class={styles['card']}
       style={handCardStyle(index(), props.suits())}
       data-refused={String(card().refusal !== undefined)}
+      data-suggested={card().suggested ? 'true' : undefined}
+      data-recent={card().recent ? 'true' : undefined}
       data-suit={card().suit}
       data-testid={props.hand.cardTestId(card().id)}
       data-card={card().id}
@@ -400,7 +415,6 @@ function PassArea(props: {
   pass: CardTablePass;
   table: CardTableProps;
 }): JSX.Element {
-  const cue = useUiCue();
   const places = createMemo((): readonly (CardTableCard | null)[] => {
     const cards = props.pass.cards;
     return Array.from(
@@ -414,6 +428,10 @@ function PassArea(props: {
       aria-hidden={props.table.action ? undefined : 'true'}
     >
       <span class={[styles['passLabel'], componentStyles['passLabel']]}>
+        <PassDirectionMark
+          direction={props.pass.direction}
+          class={styles['passDirection']}
+        />
         {props.pass.label}
       </span>
       <span class={styles['passPlaces']} data-pass-tray="">
@@ -424,25 +442,7 @@ function PassArea(props: {
                 {(shown) => (
                   <span class={styles['card']} data-suit={shown().suit}>
                     <CardFace card={shown()} />
-                    <Show
-                      when={
-                        props.table.action &&
-                        !props.table.action.pending &&
-                        props.table.hearts
-                      }
-                    >
-                      {(controls) => (
-                        <SdkButton
-                          type="button"
-                          data-return-card=""
-                          aria-label={controls().remove(shown().label)}
-                          onClick={() => {
-                            cue('cancel');
-                            props.table.onCard(shown().id);
-                          }}
-                        />
-                      )}
-                    </Show>
+                    <PassReturnButton card={shown()} table={props.table} />
                   </span>
                 )}
               </Show>
@@ -659,6 +659,11 @@ export function CardTable(props: CardTableProps): JSX.Element {
           <Show when={props.hearts}>
             {(controls) => <Pile hearts={controls()} />}
           </Show>
+          <HeartsBrokenBadge
+            broken={props.hearts?.broken}
+            class={styles['heartsBroken']}
+            testId={props.testId}
+          />
         </div>
       </CardTableContext>
       <HandTray {...props} />

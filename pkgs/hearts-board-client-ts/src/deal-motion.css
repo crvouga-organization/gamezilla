@@ -29,12 +29,17 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-hearts-table] [data-pass-tray] [data-suit] {
+  [data-hearts-table] [data-pass-tray] [data-suit],
+  [data-hearts-table] [role="toolbar"] > button[data-recent="true"] {
     animation: hearts-land var(--ui-duration-fast) var(--ui-easing-standard);
   }
   [data-hearts-table] [data-won="true"] {
     animation: hearts-take var(--ui-duration-normal) var(--ui-easing-standard)
       var(--ui-duration-fast);
+  }
+  [data-hearts-viewport] [data-hearts-broken="pulse"] {
+    animation: hearts-broken-pulse var(--ui-duration-normal)
+      var(--ui-easing-standard) 2;
   }
 }
 @keyframes hearts-take {
@@ -42,8 +47,25 @@
     transform: scale(1.08);
   }
 }
+@keyframes hearts-broken-pulse {
+  50% {
+    transform: scale(1.16);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-hearts-table] [data-position] > [data-card],
+  [data-hearts-table] [data-pass-tray] [data-suit],
+  [data-hearts-table] [role="toolbar"] > button[data-recent="true"],
+  [data-hearts-table] [data-won="true"],
+  [data-hearts-viewport] [data-hearts-broken] {
+    animation: none;
+    transition: none;
+  }
+}
 [data-reduced-motion="true"] [data-hearts-table] [data-won],
-[data-reduced-motion="true"] [data-hearts-table] [data-suit] {
+[data-reduced-motion="true"] [data-hearts-table] [data-suit],
+[data-reduced-motion="true"] [data-hearts-table] [data-card],
+[data-reduced-motion="true"] [data-hearts-viewport] [data-hearts-broken] {
   animation: none;
   transition: none;
 }

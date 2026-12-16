@@ -29,9 +29,12 @@ function activateCell(
   props.onFocusIndex(props.index);
   if (props.board.readOnly || !cell?.enabled) return;
   const id = cell.id;
-  if (props.board.canActivate?.(id) !== false)
-    cue(cell.state === 'tentative' ? 'cancel' : 'pick');
-  props.board.onActivate?.(id);
+  if (props.board.canActivate?.(id) !== false) {
+    if (cell.state === 'tentative') cue('cancel');
+    props.board.onActivate?.(id);
+  } else {
+    props.board.onCursorCell?.(id);
+  }
 }
 
 function CellContent(props: {
@@ -102,17 +105,44 @@ function BoardCellAxes(props: {
   );
 }
 
+function sameEmptyCell(
+  previous: WordTileBoardCell | undefined,
+  next: WordTileBoardCell | undefined
+): boolean {
+  return (
+    previous !== undefined &&
+    next !== undefined &&
+    previous.state === 'empty' &&
+    next.state === 'empty' &&
+    previous.label === next.label &&
+    previous.square === next.square &&
+    previous.id === next.id &&
+    previous.suggested === next.suggested &&
+    previous.cursor === next.cursor
+  );
+}
+
+function cellPointsAttr(
+  showPoints: boolean | undefined,
+  cell: WordTileBoardCell | undefined
+): string | undefined {
+  const points = cell?.points;
+  if (showPoints === false || points === undefined || points === null)
+    return undefined;
+  return String(points);
+}
+
+function cellBlankAttr(
+  cell: WordTileBoardCell | undefined
+): 'true' | undefined {
+  return cell?.points === 0 && cell.letter !== '' ? 'true' : undefined;
+}
+
 function BoardCell(props: BoardCellProps): JSX.Element {
   const current = createMemo(() => props.cells()[props.index]);
   const cell = createMemo<WordTileBoardCell | undefined>((previous) => {
     const next = current();
-    return previous?.state === 'empty' &&
-      next?.state === 'empty' &&
-      previous.label === next.label &&
-      previous.square === next.square &&
-      previous.id === next.id
-      ? previous
-      : next;
+    return sameEmptyCell(previous, next) ? previous : next;
   });
   const arrived = createBoardArrival(
     () => cell()?.state === 'committed' || cell()?.state === 'recent'
@@ -126,6 +156,10 @@ function BoardCell(props: BoardCellProps): JSX.Element {
         data-cell={cell()?.id}
         data-companion-cell={cell()?.id}
         data-letter={cell()?.letter}
+        data-points={cellPointsAttr(props.board.showPoints, cell())}
+        data-blank={cellBlankAttr(cell())}
+        data-suggested={cell()?.suggested ? 'true' : undefined}
+        data-cursor={cell()?.cursor}
         data-testid={`${props.board.testId}-cell-${cell()?.id ?? ''}`}
         data-arrived={arrived() || undefined}
         data-state={cell()?.state ?? 'empty'}

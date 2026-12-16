@@ -103,6 +103,15 @@ function completeSingle(position: HeartsPosition): boolean {
   );
 }
 
+function completeDeal(position: HeartsPosition): boolean {
+  return (
+    position.lead !== null &&
+    position.plays.length === 52 &&
+    position.plays[0] === '2C' &&
+    new Set(position.plays).size === 52
+  );
+}
+
 function consistent(position: HeartsPosition): boolean {
   if (position.deal < 1 || position.deal > 9999) return false;
   if (position.format === 'single') return validSingle(position);
@@ -112,9 +121,8 @@ function consistent(position: HeartsPosition): boolean {
   if (over !== (position.phase === 'done')) return false;
   if (position.phase === 'play') return inPlay(position);
   const idle = position.lead === null && position.plays.length === 0;
-  return position.phase === 'pass'
-    ? idle && (position.deal - 1) % 4 !== 3
-    : idle;
+  if (position.phase === 'pass') return idle && (position.deal - 1) % 4 !== 3;
+  return idle || completeDeal(position);
 }
 
 function fieldsOf(text: string): readonly string[] | null {

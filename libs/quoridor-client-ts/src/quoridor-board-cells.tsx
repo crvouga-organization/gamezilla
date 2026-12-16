@@ -2,6 +2,7 @@ import {
   pawnMoves,
   type Quoridor,
   type QuoridorWallRefusal,
+  quoridorCell,
   quoridorCellName,
   quoridorWall,
 } from '@libs/quoridor-shared-ts/quoridor';
@@ -140,10 +141,10 @@ function previewEdge(offset: number, horizontal: boolean): Boundary {
   return offset === 1 || offset === -8 ? 'left' : 'right';
 }
 
-export function withWallPreview(
+function applyWallOverlay(
   cells: readonly Square[],
   action: string | null,
-  refused: boolean
+  kind: 'allowed' | 'refused' | 'suggested'
 ): readonly Square[] {
   const wall = action === null ? null : quoridorWall(action);
   if (!wall) return cells;
@@ -161,10 +162,33 @@ export function withWallPreview(
         ...cell,
         previewEdges: walled ? [] : [edge],
         previewWall: offset === 0 ? wall.direction : undefined,
-        proposal: refused ? 'refused' : 'allowed',
+        ...(kind === 'suggested'
+          ? { suggested: 'wall' as const }
+          : { proposal: kind, suggested: undefined }),
       };
   }
   return next;
+}
+
+export function withWallPreview(
+  cells: readonly Square[],
+  action: string | null,
+  refused: boolean
+): readonly Square[] {
+  return applyWallOverlay(cells, action, refused ? 'refused' : 'allowed');
+}
+
+export function withSuggestedAction(
+  cells: readonly Square[],
+  suggested: string | null | undefined
+): readonly Square[] {
+  if (!suggested || suggested === 'pass') return cells;
+  if (quoridorWall(suggested) !== null)
+    return applyWallOverlay(cells, suggested, 'suggested');
+  if (quoridorCell(suggested) === null) return cells;
+  return cells.map((cell) =>
+    cell.id === suggested ? { ...cell, suggested: 'pawn' } : cell
+  );
 }
 
 export function quoridorBoundary(action: string): string {

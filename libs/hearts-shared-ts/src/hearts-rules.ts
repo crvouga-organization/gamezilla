@@ -283,10 +283,16 @@ export const heartsRules: GameRules = {
   canWin: (text) => decodeHearts(text)?.phase !== 'done',
   moves: (_position, _history, actions) => {
     const steps = replayHearts(actions);
-    return steps.map((step, index) => ({
-      label: step.label,
-      before: encodeHearts(steps[index - 1]?.position ?? replayStart(actions)),
-      after: encodeHearts(step.position),
-    }));
+    return steps.map((step, index) => {
+      const action = actions[index];
+      return {
+        label: step.label,
+        before: encodeHearts(
+          steps[index - 1]?.position ?? replayStart(actions)
+        ),
+        after: encodeHearts(step.position),
+        ...(action === undefined ? {} : { action }),
+      };
+    });
   },
 };

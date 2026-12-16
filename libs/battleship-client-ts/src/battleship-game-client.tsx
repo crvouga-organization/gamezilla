@@ -14,5 +14,6 @@ export const battleshipGameClient = defineGameClient({
   ),
   lesson: battleshipLesson,
   presentation: battleshipPresentation,
+  quickActions: ['matchmaking'],
   settings: battleshipSettings,
 });
