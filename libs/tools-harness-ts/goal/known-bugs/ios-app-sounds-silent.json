@@ -1,0 +1,4 @@
+{
+  "summary": "The iOS app played no sounds: the iOS web view serves the app's own audio files without an HTTP status, so reading one answered 0, the sound engine treated it as a failed request and every such read was logged as trouble. Web and Android answered 200. Fixed in the Capacitor platform layer, which now answers a read of an app file the same way on every platform.",
+  "regressionTest": "pkgs/device-capacitor-client-ts/tests/wall-capacitor-app-files.test.ts"
+}

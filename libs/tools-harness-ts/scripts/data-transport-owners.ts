@@ -266,6 +266,12 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     reason: AUTH_PORT,
   },
   {
+    path: 'pkgs/device-capacitor-client-ts/src/wall-capacitor-app-files.ts',
+    category: 'ENGINE_TRANSPORT',
+    reason:
+      'makes the iOS web view answer a read of a shipped file like every other platform',
+  },
+  {
     path: 'pkgs/feedback-client-ts/src/debug-recording.ts',
     category: 'OBSERVABILITY',
     reason: 'records the requests a bug report attaches',
