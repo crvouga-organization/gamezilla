@@ -79,6 +79,7 @@
     "obs": "bun run libs/secrets-server-ts/scripts/obs.ts",
     "own": "bun run libs/tools-harness-ts/scripts/owned-command.ts",
     "p10:coverage": "turbo run //#task:p10:coverage --",
+    "prod:sql": "bun run pkgs/observability-cli-server-ts/src/prod-sql-io.ts",
     "proof": "turbo run //#task:proof --",
     "puzzles:seed-packs": "bun run libs/secrets-server-ts/scripts/secrets-run.ts -- turbo run @libs/runtime-server-ts#migrate:packs --only --",
     "sounds:check": "turbo run //#task:sounds:check --",

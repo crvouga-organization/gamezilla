@@ -73,6 +73,14 @@ const groups: Record<string, readonly Entry[]> = {
         ),
     ],
     [
+      'prod:sql',
+      'Production SQL',
+      async () =>
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'prod:sql'
+        ),
+    ],
+    [
       'inspect',
       'Inspect storage',
       async () =>

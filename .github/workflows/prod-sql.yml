@@ -1,0 +1,65 @@
+name: Prod SQL
+
+run-name: Prod SQL · ${{ inputs.request_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      request:
+        description: Sealed request from bun prod:sql. The SQL is encrypted to the runner key.
+        type: string
+        required: true
+      request_id:
+        description: Random id bun prod:sql uses to find this run and its sealed result.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prod-sql
+  cancel-in-progress: false
+
+jobs:
+  prod-sql-read:
+    name: prod-sql:read
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 6
+    steps:
+      - name: Check request id
+        shell: bash
+        env:
+          REQUEST_ID: ${{ inputs.request_id }}
+        run: |
+          [[ "$REQUEST_ID" =~ ^[a-f0-9]{16,64}$ ]] || { echo "request_id must be 16-64 lowercase hex characters"; exit 1; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node
+          generate: runtime
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+
+      - name: Run the sealed read-only query
+        shell: bash
+        env:
+          PROD_SQL_REQUEST: ${{ inputs.request }}
+          PROD_SQL_RUNNER_PRIVATE_KEY: ${{ secrets.PROD_SQL_RUNNER_PRIVATE_KEY }}
+          OBS_READONLY_DATABASE_URL: ${{ secrets.OBS_READONLY_DATABASE_URL }}
+        run: |
+          bun --no-env-file pkgs/observability-cli-server-ts/src/prod-sql-runner-io.ts "$RUNNER_TEMP/result.sealed"
+
+      - name: Upload the sealed result
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: prod-sql-${{ inputs.request_id }}
+          path: ${{ runner.temp }}/result.sealed
+          retention-days: 1
+          if-no-files-found: error
