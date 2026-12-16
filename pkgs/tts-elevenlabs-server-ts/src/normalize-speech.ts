@@ -5,23 +5,122 @@ export type NormalizeCompanionSpeechOptions = {
   readonly ffmpegPath?: string;
 };
 
+type LoudnormStats = {
+  readonly input_i: string;
+  readonly input_tp: string;
+  readonly input_lra: string;
+  readonly input_thresh: string;
+  readonly target_offset: string;
+};
+
+const BASE_CHAIN = [
+  'adelay=20|20',
+  'afade=t=in:st=0:d=0.008:curve=qsin',
+  'highpass=f=65',
+] as const;
+
+const LOUDNORM_BASE = `I=${SONIC_SPEECH.sourceLoudnessDecibels}:TP=${SONIC_SPEECH.peakCeilingDecibels}:LRA=11`;
+
+function isFiniteNumericString(value: unknown): value is string {
+  if (typeof value !== 'string' || value.trim().length === 0) return false;
+  return Number.isFinite(Number(value));
+}
+
+function parseLoudnormStats(stderr: string): LoudnormStats | null {
+  const match = /\{[\s\S]*?"input_i"[\s\S]*?\}/.exec(stderr);
+  if (!match) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(match[0]);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== 'object' || parsed === null) return null;
+  const inputI = Reflect.get(parsed, 'input_i');
+  const inputTp = Reflect.get(parsed, 'input_tp');
+  const inputLra = Reflect.get(parsed, 'input_lra');
+  const inputThresh = Reflect.get(parsed, 'input_thresh');
+  const targetOffset = Reflect.get(parsed, 'target_offset');
+  if (
+    !isFiniteNumericString(inputI) ||
+    !isFiniteNumericString(inputTp) ||
+    !isFiniteNumericString(inputLra) ||
+    !isFiniteNumericString(inputThresh) ||
+    !isFiniteNumericString(targetOffset)
+  )
+    return null;
+  return {
+    input_i: inputI,
+    input_tp: inputTp,
+    input_lra: inputLra,
+    input_thresh: inputThresh,
+    target_offset: targetOffset,
+  };
+}
+
+async function runFfmpeg(
+  ffmpegPath: string,
+  args: readonly string[],
+  stdin: Uint8Array
+) {
+  const proc = Bun.spawn([ffmpegPath, ...args], {
+    stdin,
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
+  const [out, err, code] = await Promise.all([
+    new Response(proc.stdout).arrayBuffer(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  return { out: new Uint8Array(out), err, code };
+}
+
+function buildRenderFilter(stats: LoudnormStats | null): string {
+  const loudnorm =
+    stats !== null
+      ? `loudnorm=${LOUDNORM_BASE}:measured_I=${stats.input_i}:measured_TP=${stats.input_tp}:measured_LRA=${stats.input_lra}:measured_thresh=${stats.input_thresh}:offset=${stats.target_offset}:linear=true`
+      : `loudnorm=${LOUDNORM_BASE}`;
+  return [...BASE_CHAIN, loudnorm].join(',');
+}
+
+async function measureLoudnorm(
+  ffmpegPath: string,
+  bytes: Uint8Array
+): Promise<LoudnormStats | null> {
+  const measureFilter = [
+    ...BASE_CHAIN,
+    `loudnorm=${LOUDNORM_BASE}:print_format=json`,
+  ].join(',');
+  const measured = await runFfmpeg(
+    ffmpegPath,
+    [
+      '-v',
+      'info',
+      '-f',
+      'mp3',
+      '-i',
+      'pipe:0',
+      '-af',
+      measureFilter,
+      '-f',
+      'null',
+      '-',
+    ],
+    bytes
+  );
+  return measured.code === 0 ? parseLoudnormStats(measured.err) : null;
+}
+
 export async function normalizeCompanionSpeech(
   bytes: Uint8Array,
   options?: NormalizeCompanionSpeechOptions
 ): Promise<Uint8Array> {
   const ffmpegPath = options?.ffmpegPath ?? 'ffmpeg';
-  const filter = [
-    'adelay=35|35',
-    'afade=t=in:st=0.035:d=0.04:curve=qsin',
-    'highpass=f=85',
-    'equalizer=f=2800:t=q:w=1.2:g=-2',
-    'highshelf=f=5200:g=-2.5',
-    'acompressor=threshold=-20dB:ratio=2.5:attack=15:release=120:makeup=1',
-    `loudnorm=I=${SONIC_SPEECH.sourceLoudnessDecibels}:TP=${SONIC_SPEECH.peakCeilingDecibels}:LRA=6`,
-  ].join(',');
-  const proc = Bun.spawn(
+  const stats = await measureLoudnorm(ffmpegPath, bytes);
+  const rendered = await runFfmpeg(
+    ffmpegPath,
     [
-      ffmpegPath,
       '-v',
       'error',
       '-f',
@@ -29,7 +128,7 @@ export async function normalizeCompanionSpeech(
       '-i',
       'pipe:0',
       '-af',
-      filter,
+      buildRenderFilter(stats),
       '-ac',
       '1',
       '-ar',
@@ -37,17 +136,14 @@ export async function normalizeCompanionSpeech(
       '-codec:a',
       'libmp3lame',
       '-b:a',
-      '128k',
+      '192k',
       '-f',
       'mp3',
       'pipe:1',
     ],
-    { stdin: bytes, stdout: 'pipe', stderr: 'pipe' }
+    bytes
   );
-  const [out, , code] = await Promise.all([
-    new Response(proc.stdout).arrayBuffer(),
-    new Response(proc.stderr).arrayBuffer(),
-    proc.exited,
-  ]);
-  return code === 0 && out.byteLength > 0 ? new Uint8Array(out) : bytes;
+  return rendered.code === 0 && rendered.out.byteLength > 0
+    ? rendered.out
+    : bytes;
 }

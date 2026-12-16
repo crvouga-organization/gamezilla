@@ -75,3 +75,31 @@ test("a Synthetic User that cannot look for a waiting person's game and match ch
     { name: 'OpenedSpaces', action: Handles.tabSpaces },
   ]);
 });
+
+// regression: synthetic-user-leaves-match-before-its-board-is-drawn
+test('a Synthetic User whose match is on screen without its board yet stays with it', async () => {
+  const { driver, actions } = automationDriver({
+    visible: new Set(['multiplayer-screen', Handles.tabSpaces]),
+    attributes: new Map([['multiplayer-screen:data-stage', 'playing']]),
+  });
+  const events: ApplicationEvent[] = [];
+  const application = new SyntheticUserApplication(driver, {
+    clock: { now: () => 0 },
+    random: () => 0.5,
+    username: 'cedar',
+    games: [],
+    emit: (event) => events.push(event),
+  });
+  application.authenticated();
+  expect(
+    await application.tick({
+      paused: false,
+      draining: false,
+      elapsedMs: 0,
+      sessionMs: 60_000,
+    })
+  ).toBe(true);
+  application.close();
+  expect(actions).toEqual([]);
+  expect(events.map((event) => event.name)).not.toContain('OpenedSpaces');
+});

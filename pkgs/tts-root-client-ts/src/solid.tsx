@@ -13,6 +13,7 @@ import {
 } from '@pkgs/sounds-client-ts/contexts';
 import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
 import { SONIC_SPEECH } from '@pkgs/sounds-shared-ts/sonic-identity';
+import { normalizeTextForTts } from '@pkgs/tts-root-shared-ts/normalize-text-for-tts';
 import type {
   TtsAudioFormat,
   TtsSynthesizeResponse,
@@ -59,6 +60,7 @@ type TtsRuntime = {
   ) => Promise<ReadonlySet<string> | undefined>;
   readonly preloadRecording: (args: RecordingRequest) => Promise<OpenRecording>;
   readonly loadRecording: (args: TtsArgs) => Promise<TtsSynthesizeResponse>;
+  readonly readEnvelope: (hash: string) => Promise<readonly number[] | null>;
   readonly player: TtsPlayerController;
   readonly runPlay: typeof playSynthesized;
   readonly dispose: () => void;
@@ -74,6 +76,7 @@ type LazyTtsOptions = {
   readonly preloadOnly?: boolean | undefined;
   readonly setSnapshot: (snapshot: TtsPlayerSnapshot) => void;
   readonly setCurrentText: (text: string) => void;
+  readonly setEnvelope: (envelope: readonly number[] | null) => void;
 };
 
 const TTS_CLIENT = deferredModule(() => import('./tts-client'));
@@ -105,6 +108,7 @@ async function buildTtsRuntime(options: {
     localRecordings: (signal) => client.localRecordings(signal),
     preloadRecording: (args) => client.preloadRecording(args),
     loadRecording: (args) => client.loadRecording(args),
+    readEnvelope: (hash) => client.readEnvelope(hash),
     player,
     runPlay: playMod.playSynthesized,
     dispose: () => {
@@ -171,7 +175,8 @@ function createLazyTtsController(options: LazyTtsOptions) {
   const download = createCompanionDownload(loadRuntime, report);
   return {
     progress,
-    hasRecording: (text: string) => download.ready.has(text),
+    hasRecording: (text: string) =>
+      download.ready.has(normalizeTextForTts(text)),
     warm: (online: boolean) => {
       preloadOnly = true;
       void download.refresh(online);
@@ -179,7 +184,8 @@ function createLazyTtsController(options: LazyTtsOptions) {
     loadRecording: (args: TtsArgs): Promise<TtsSynthesizeResponse> =>
       loadRuntime().then((rt) => rt.loadRecording(args)),
     play: async (args: TtsArgs): Promise<void> => {
-      const ready = download.ready.get(args.text);
+      const normalized = normalizeTextForTts(args.text);
+      const ready = download.ready.get(normalized);
       if (preloadOnly && (!ready || runtime.playing())) return;
       active = args.signal;
       const rt = await loadRuntime();
@@ -187,6 +193,13 @@ function createLazyTtsController(options: LazyTtsOptions) {
       await rt.runPlay(args, ready ?? rt.loadRecording, async (result) => {
         if (active !== args.signal) return;
         options.setCurrentText(args.text);
+        options.setEnvelope(null);
+        void rt
+          .readEnvelope(result.hash)
+          .then((env) => {
+            if (active === args.signal) options.setEnvelope(env);
+          })
+          .catch(() => undefined);
         await rt.player.play(result.url);
         await rt.player.settledStart();
       });
@@ -194,6 +207,7 @@ function createLazyTtsController(options: LazyTtsOptions) {
     stop: (owner?: AbortSignal): void => {
       if (owner && owner !== active) return;
       active = undefined;
+      options.setEnvelope(null);
       runtime.stop();
     },
     syncVolume: (): void => {
@@ -201,6 +215,7 @@ function createLazyTtsController(options: LazyTtsOptions) {
     },
     dispose: (): void => {
       active = undefined;
+      options.setEnvelope(null);
       runtime.dispose();
       download.dispose();
     },
@@ -226,6 +241,7 @@ export type TtsApi = {
   readonly isPlaying: Accessor<boolean>;
   readonly current: Accessor<TtsCurrent | null>;
   readonly durationMs: Accessor<number | null>;
+  readonly envelope: Accessor<readonly number[] | null>;
 };
 
 const TtsContext = defineContext<TtsApi>('Tts');
@@ -307,6 +323,7 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
     createSignal<TtsPlayerSnapshot>(IDLE_SNAPSHOT);
   const [currentText, setCurrentText] = createSignal<string | null>(null);
   const companionOption = untrack(() => props.preloadCompanion);
+  const [envelope, setEnvelope] = createSignal<readonly number[] | null>(null);
   const controller = untrack(() =>
     createLazyTtsController({
       apiUrl: props.apiUrl,
@@ -319,6 +336,7 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
       preloadOnly: companionOption !== undefined && companionOption !== false,
       setSnapshot,
       setCurrentText,
+      setEnvelope,
     })
   );
   wireTtsEffects({ controller, speechVolume, snapshot, soundEngine });
@@ -350,6 +368,7 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
     isPlaying: () => snapshot().isPlaying,
     current,
     durationMs: () => snapshot().durationMs,
+    envelope: () => (snapshot().isPlaying ? envelope() : null),
   };
   return (
     <TtsContext.Provider value={api}>{props.children}</TtsContext.Provider>
@@ -376,7 +395,36 @@ export type SpeakResult = {
   readonly isLoading: Accessor<boolean>;
   readonly isSpeaking: Accessor<boolean>;
   readonly durationMs: Accessor<number | null>;
+  readonly envelope: Accessor<readonly number[] | null>;
 };
+
+function triggerSpeak(args: {
+  readonly tts: TtsApi;
+  readonly text: string;
+  readonly spoken: SpeakArgs;
+  readonly setIsLoading: (loading: boolean) => void;
+}): () => void {
+  const controller = new AbortController();
+  void args.tts
+    .play({
+      text: args.text,
+      voice: args.spoken.voice ?? DEFAULT_TTS_VOICE,
+      format: args.spoken.format ?? 'mp3',
+      signal: controller.signal,
+    })
+    .then(() => {
+      if (controller.signal.aborted || args.tts.isPlaying()) return;
+      args.setIsLoading(false);
+    })
+    .catch(() => {
+      if (controller.signal.aborted) return;
+      args.setIsLoading(false);
+    });
+  return () => {
+    controller.abort();
+    args.tts.stop(controller.signal);
+  };
+}
 
 export function createSpeak(args: Accessor<SpeakArgs>): SpeakResult {
   const tts = useTts();
@@ -394,34 +442,19 @@ export function createSpeak(args: Accessor<SpeakArgs>): SpeakResult {
         lastSpoken = null;
         setIsLoading(false);
         setDurationMs(null);
-        return;
+        return undefined;
       }
       const utteranceKey = `${key}\u0000${value}`;
-      if (lastSpoken === utteranceKey) return;
+      if (lastSpoken === utteranceKey) return undefined;
       lastSpoken = utteranceKey;
       setIsLoading(true);
       setDurationMs(null);
-      const controller = new AbortController();
-      const spoken = untrack(args);
-      void tts
-        .play({
-          text: value,
-          voice: spoken.voice ?? DEFAULT_TTS_VOICE,
-          format: spoken.format ?? 'mp3',
-          signal: controller.signal,
-        })
-        .then(() => {
-          if (controller.signal.aborted || tts.isPlaying()) return;
-          setIsLoading(false);
-        })
-        .catch(() => {
-          if (controller.signal.aborted) return;
-          setIsLoading(false);
-        });
-      return () => {
-        controller.abort();
-        tts.stop(controller.signal);
-      };
+      return triggerSpeak({
+        tts,
+        text: value,
+        spoken: untrack(args),
+        setIsLoading,
+      });
     }
   );
 
@@ -439,5 +472,10 @@ export function createSpeak(args: Accessor<SpeakArgs>): SpeakResult {
     }
   );
 
-  return { isLoading, isSpeaking, durationMs };
+  return {
+    isLoading,
+    isSpeaking,
+    durationMs,
+    envelope: () => (isSpeaking() ? tts.envelope() : null),
+  };
 }

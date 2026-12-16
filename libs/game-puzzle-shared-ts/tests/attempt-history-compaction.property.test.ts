@@ -149,3 +149,19 @@ test('a history whose cursor or keyframe lost its state is refused', () => {
   ])
     expect(decodeAttemptHistory(JSON.stringify(broken))).toBeNull();
 });
+
+test('hint use stays with an attempt through undo, redo and resume', () => {
+  const start: AttemptHistory = {
+    entries: [{ action: null, state: 'at:0' }],
+    cursor: 0,
+  };
+  const move = (history: AttemptHistory, command: AttemptCommand) =>
+    advanceAttemptHistory({ game: walk, definition: 'line', history, command });
+  const hint = { kind: 'play', action: 'forward', hint: true } as const;
+  const undone = move(move(start, hint), { kind: 'undo' });
+  expect(undone.hintsUsed).toBe(1);
+  const redone = move(undone, { kind: 'redo' });
+  expect(redone.hintsUsed).toBe(1);
+  const saved = decodeAttemptHistory(JSON.stringify(move(redone, hint)));
+  expect(saved?.hintsUsed).toBe(2);
+});

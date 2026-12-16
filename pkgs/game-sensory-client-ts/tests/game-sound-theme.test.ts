@@ -228,3 +228,23 @@ test('a new move arc cancels stale pending move beats without interleaving or ca
     { at: 1350, cue: 'lose' },
   ]);
 });
+
+test('the winning disc drops and lands before the victory sound', async () => {
+  const { clock, timers } = createHarnessClock();
+  const heard: string[] = [];
+  const port = createArbitratedGameCuePort({
+    clock,
+    timers,
+    play: () => undefined,
+    playCue: (cue) => heard.push(cue),
+  });
+  port.play('win');
+  port.play('drop');
+  port.play('land');
+  await Promise.resolve();
+  expect(heard).toEqual(['drop']);
+  clock.advance(150);
+  expect(heard).toEqual(['drop', 'land']);
+  clock.advance(330);
+  expect(heard).toEqual(['drop', 'land', 'win']);
+});

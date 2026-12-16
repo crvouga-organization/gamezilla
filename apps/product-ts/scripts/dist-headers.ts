@@ -17,6 +17,26 @@ function isDocument(path: string): boolean {
   return path.endsWith('.html');
 }
 
+function topDirectory(path: string): string | undefined {
+  const slash = path.indexOf('/');
+  return slash === -1 ? undefined : path.slice(0, slash);
+}
+
+function revalidatedPaths(
+  files: readonly string[],
+  documentDirectories: ReadonlySet<string>
+): readonly string[] {
+  const paths = files.flatMap((file) => {
+    if (isDocument(file) || noStoreFiles.has(file)) return [];
+    const top = topDirectory(file);
+    if (top === undefined) return [`/${file}`];
+    if (top === HASHED_ASSET_DIRECTORY || noStoreDirectories.has(top))
+      return [];
+    return [documentDirectories.has(top) ? `/${file}` : `/${top}/*`];
+  });
+  return [...new Set(paths)].sort();
+}
+
 export type DistHeadersOptions = {
   readonly indexHtml?: string | undefined;
   readonly unregisterHtml?: string | undefined;
@@ -67,30 +87,15 @@ function collectDistPaths(files: readonly string[]): {
   readonly hasHashedAssets: boolean;
   readonly detached: readonly string[];
 } {
-  const directories = new Map<string, boolean>();
-  const plainFiles: string[] = [];
-  for (const file of files) {
-    const slash = file.indexOf('/');
-    if (slash === -1) {
-      if (!isDocument(file) && !noStoreFiles.has(file)) plainFiles.push(file);
-      continue;
-    }
-    const top = file.slice(0, slash);
-    directories.set(top, (directories.get(top) ?? false) || isDocument(file));
-  }
-  const detached = [
-    ...[...directories]
-      .filter(
-        ([name, hasDocument]) =>
-          !hasDocument &&
-          name !== HASHED_ASSET_DIRECTORY &&
-          !noStoreDirectories.has(name)
-      )
-      .map(([name]) => `/${name}/*`),
-    ...plainFiles.map((name) => `/${name}`),
-  ].sort();
+  const documentDirectories = new Set(
+    files.filter(isDocument).flatMap((file) => topDirectory(file) ?? [])
+  );
+  const hasHashedAssets =
+    files.some((file) => topDirectory(file) === HASHED_ASSET_DIRECTORY) &&
+    !documentDirectories.has(HASHED_ASSET_DIRECTORY);
+  const detached = revalidatedPaths(files, documentDirectories);
   return {
-    hasHashedAssets: directories.get(HASHED_ASSET_DIRECTORY) === false,
+    hasHashedAssets,
     detached,
   };
 }

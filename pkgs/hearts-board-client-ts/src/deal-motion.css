@@ -1,0 +1,49 @@
+@media (prefers-reduced-motion: no-preference) {
+  [data-hearts-table] [data-position="top"] {
+    --deal-y: -34%;
+  }
+  [data-hearts-table] [data-position="left"] {
+    --deal-x: -48%;
+    --deal-y: 0%;
+    --deal-turn: -8deg;
+  }
+  [data-hearts-table] [data-position="right"] {
+    --deal-x: 48%;
+    --deal-y: 0%;
+    --deal-turn: 8deg;
+  }
+  [data-hearts-table] [data-position="bottom"] {
+    --deal-y: 34%;
+  }
+  [data-hearts-table] [data-position] > [data-card] {
+    animation: hearts-land var(--ui-duration-fast) var(--ui-easing-standard);
+  }
+}
+@keyframes hearts-land {
+  from {
+    transform: translate(var(--deal-x, 0%), var(--deal-y, -10%))
+      rotate(var(--deal-turn, 0deg)) scale(0.94);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-hearts-table] [data-pass-tray] [data-suit] {
+    animation: hearts-land var(--ui-duration-fast) var(--ui-easing-standard);
+  }
+  [data-hearts-table] [data-won="true"] {
+    animation: hearts-take var(--ui-duration-normal) var(--ui-easing-standard)
+      var(--ui-duration-fast);
+  }
+}
+@keyframes hearts-take {
+  50% {
+    transform: scale(1.08);
+  }
+}
+[data-reduced-motion="true"] [data-hearts-table] [data-won],
+[data-reduced-motion="true"] [data-hearts-table] [data-suit] {
+  animation: none;
+  transition: none;
+}

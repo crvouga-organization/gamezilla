@@ -330,3 +330,18 @@
     grid-column: 1 / -1;
   }
 }
+
+.wake {
+  stroke: var(--ui-color-game-pong-ink);
+  stroke-linecap: round;
+  opacity: 0.25;
+  pointer-events: none;
+}
+:global([data-reduced-motion="true"]) .wake {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wake {
+    display: none;
+  }
+}

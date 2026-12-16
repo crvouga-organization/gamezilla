@@ -184,6 +184,7 @@ export function mountScreen(options: {
   flush();
   return {
     ...view,
+    advance: (ms: number) => settled(() => time.clock.advance(ms)),
     props,
     setStage: (next: MultiplayerStage) => settled(() => setStage(next)),
     set: (next: Overrides) =>

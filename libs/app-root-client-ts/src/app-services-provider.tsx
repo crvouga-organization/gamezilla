@@ -51,10 +51,15 @@ function preloadDialogue() {
     timer = env.timers.setTimeout(preload, COMPANION_PRELOAD_IDLE_MS);
   });
   let choose: ReturnType<typeof createCompanionDialogue> | undefined;
-  return (query: CompanionQuery, now: number) => {
+  return (
+    query: CompanionQuery,
+    now: number,
+    preferredText?: string,
+    exactOnly?: boolean
+  ) => {
     choose ??= dialogue.peek()?.createCompanionDialogue(tts.hasRecording);
     if (choose) {
-      const result = choose(query, now);
+      const result = choose(query, now, preferredText, exactOnly);
       return result.pending && tts.progress()?.busy === false
         ? { text: null }
         : result;

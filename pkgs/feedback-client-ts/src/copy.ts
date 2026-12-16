@@ -95,13 +95,12 @@ export const FORM = {
   send: 'Send feedback',
   sending: 'Sending…',
   label: 'Your feedback',
-  placeholder:
-    'A bug, an idea, anything at all. What happened, or what would make it better?',
+  placeholder: 'What happened, or what would make it better?',
 } as const;
 
 export const DROP = {
   label: 'Add files',
-  hint: 'Drop pictures, videos or any other file here, or choose them.',
+  hint: 'Tap a screenshot to mark it up, paste from clipboard, or drop files here.',
   over: 'Drop to add to your feedback',
   refused: 'These files cannot be added to your feedback',
   add: 'Add files',
@@ -116,4 +115,4 @@ export const DISCARD = {
 } as const;
 
 export const DEBUG_INFO_NOTE =
-  'Your feedback includes debug info: where you went and what you chose in the last 5 minutes, any trouble the app ran into, your device and the app version. It never includes what you typed.';
+  'Includes recent debug info (never what you typed).';

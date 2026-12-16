@@ -9,6 +9,7 @@ import type {
 } from '@pkgs/tts-root-shared-ts/tts-types';
 import { ttsContentTypeFor } from '@pkgs/tts-root-shared-ts/tts-types';
 import { ttsProviderIdForVoice } from '@pkgs/tts-root-shared-ts/tts-voice';
+import { extractSpeechEnvelope } from './speech-envelope';
 import { TtsAudioCache, type TtsAudioCacheLimits } from './tts-audio-cache';
 import { TtsClientError } from './tts-client-error';
 
@@ -48,6 +49,10 @@ export class TtsClient {
   private readonly fetchFn: FetchFn;
   private readonly cache: TtsAudioCache;
   private readonly liveUrls: string[] = [];
+  private readonly envelopes = new Map<
+    string,
+    Promise<readonly number[] | null>
+  >();
   private disposed = false;
 
   constructor(options: TtsClientOptions) {
@@ -65,7 +70,40 @@ export class TtsClient {
 
   dispose(): void {
     this.disposed = true;
+    this.envelopes.clear();
     for (const url of this.liveUrls.splice(0)) revokeObjectUrl(url);
+  }
+
+  readEnvelope(hash: string): Promise<readonly number[] | null> {
+    const hit = this.envelopes.get(hash);
+    if (hit !== undefined) {
+      this.envelopes.delete(hash);
+      this.envelopes.set(hash, hit);
+      return hit;
+    }
+    const task = this.decodeEnvelopeFromCache(hash);
+    this.envelopes.set(hash, task);
+    const overflow = this.envelopes.size - TTS_LIVE_OBJECT_URLS;
+    for (let i = 0; i < overflow; i += 1) {
+      const oldest = this.envelopes.keys().next().value;
+      if (oldest === undefined) break;
+      this.envelopes.delete(oldest);
+    }
+    return task;
+  }
+
+  private async decodeEnvelopeFromCache(
+    hash: string
+  ): Promise<readonly number[] | null> {
+    if (this.disposed) return null;
+    try {
+      const stored = await this.cache.store.get(hash);
+      if (!stored || this.disposed) return null;
+      const bytes = await new Response(stored.body).arrayBuffer();
+      return this.disposed ? null : extractSpeechEnvelope(bytes);
+    } catch {
+      return null;
+    }
   }
 
   private async issueUri(key: string): Promise<string | null> {

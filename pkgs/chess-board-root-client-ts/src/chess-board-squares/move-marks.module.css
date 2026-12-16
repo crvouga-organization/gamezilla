@@ -62,3 +62,39 @@
   background: var(--chess-border);
   clip-path: polygon(0 0, 24% 0, 100% 76%, 100% 100%);
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mark[data-kind="selected"]::after {
+    animation: select-square min(var(--chess-move-ms), var(--ui-duration-fast))
+      var(--ui-easing-standard);
+  }
+  .mark[data-kind="last-move"][data-arrival]::before {
+    animation: mark-landing var(--chess-move-ms) var(--ui-easing-spring);
+    transform-origin: top right;
+  }
+  .mark[data-kind="check"]::after {
+    animation: check-warning calc(2 * var(--chess-move-ms))
+      var(--ui-easing-standard);
+    transform-origin: bottom;
+  }
+}
+@keyframes select-square {
+  from {
+    scale: 1.12;
+    opacity: 0.5;
+  }
+}
+@keyframes mark-landing {
+  from {
+    scale: 0.4;
+  }
+}
+@keyframes check-warning {
+  45% {
+    scale: 1.12 1.7;
+  }
+}
+:global([data-reduced-motion="true"]) .mark[data-kind]::before,
+:global([data-reduced-motion="true"]) .mark[data-kind]::after {
+  animation: none;
+}

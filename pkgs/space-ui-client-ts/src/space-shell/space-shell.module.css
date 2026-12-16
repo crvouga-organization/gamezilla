@@ -85,7 +85,7 @@
 .shell:has(.viewActions, .barViewActions)
   [data-game-fixed]
   > [data-game-slot="controls"],
-.shell:has([data-action="focus-board"][aria-pressed="true"])
+.shell.shell:has([data-action="focus-board"][aria-pressed="true"])
   :is(
     [data-game-heading],
     [data-screen="game-replay"] [data-game-column] > [data-screen-intro],
@@ -98,7 +98,7 @@
 .shell:has([data-action="focus-board"][aria-pressed="true"])
   [data-game-board-stage]
   > [data-game-board] {
-  margin-block: auto;
+  justify-content: center;
 }
 .stage[data-scroll="fixed"] {
   overflow: hidden;

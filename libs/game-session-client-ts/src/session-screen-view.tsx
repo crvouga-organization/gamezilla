@@ -1,3 +1,4 @@
+import { useResultReveal } from '@pkgs/game-ui-client-ts/game-activity';
 import {
   Activity,
   useSpaceSessionStatus,
@@ -90,6 +91,10 @@ function SessionPlay(props: {
   confirming: boolean;
 }): JSX.Element {
   const [moves, setMoves] = createSignal(false);
+  const reveal = useResultReveal(
+    () => props.session.phase === 'completed',
+    () => props.confirming || moves()
+  );
   const showMoves = (shown: boolean): void => {
     setMoves(shown);
     props.session.onReviewing?.(shown);
@@ -115,7 +120,12 @@ function SessionPlay(props: {
           return <FrameMovesPlace session={review} onClose={closeMoves} />;
         }}
       </Match>
-      <Match when={props.session.phase === 'active'}>
+      <Match
+        when={
+          props.session.phase === 'active' ||
+          (props.session.phase === 'completed' && !reveal())
+        }
+      >
         <props.pages.Stage session={active} />
       </Match>
       <Match when={framePlays(props.session.phase)}>

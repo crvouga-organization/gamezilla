@@ -57,9 +57,32 @@ test('documents stay out of the back/forward cache; hashed assets are immutable'
       '/favicon.ico',
       '\t! Cache-Control',
       '',
+      '/harness/harness-a1.js',
+      '\t! Cache-Control',
+      '',
       '/sql-workers/*',
       '\t! Cache-Control',
       '',
     ].join('\n')
   );
+});
+
+// regression: sql-worker-files-downloaded-again-every-visit
+test('a document beside the SQLite engine leaves the engine revalidatable', () => {
+  const headers = distHeadersFile([
+    'index.html',
+    'sql-workers/sql-host.html',
+    'sql-workers/sql-host.js',
+    'sql-workers/sqlite-worker.js',
+    'sql-workers/sqlite3.wasm',
+  ]);
+  const detached = headers
+    .split('\n')
+    .filter((_line, at, lines) => lines[at + 1] === '\t! Cache-Control');
+
+  expect(detached).toEqual([
+    '/sql-workers/sql-host.js',
+    '/sql-workers/sqlite-worker.js',
+    '/sql-workers/sqlite3.wasm',
+  ]);
 });

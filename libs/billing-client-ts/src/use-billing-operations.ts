@@ -6,11 +6,13 @@ import {
   startCheckout,
 } from '@libs/billing-shared-ts/billing-operations';
 import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
+import { webOrigin } from '@libs/product-identity-shared-ts/brand-hosts';
 import { createBoundedCache } from '@pkgs/cache-shared-ts/bounded-cache';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useOpenExternalUrl } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { billingReturnOrigin } from './manage-membership';
 import type { BillingOperationDeps } from './run-billing-operation';
 import { runConfirmation, runProviderHandoff } from './run-billing-operation';
 
@@ -42,7 +44,11 @@ export function useManageSubscription(): (
   const deps = useBillingOperationDeps();
   const openExternalUrl = useOpenExternalUrl();
   return async (allowDeparture) => {
-    const origin = env?.origin() ?? '';
+    const origin = billingReturnOrigin({
+      appOrigin: env?.origin() ?? '',
+      hostedBillingAvailable: env?.hostedBillingAvailable !== false,
+      webOrigin: webOrigin(),
+    });
     const url = await runProviderHandoff(deps, openBillingPortal, {
       returnUrl: `${origin}${PLUS_MEMBERSHIP_OFFER.portal.defaultReturnUrlPath}`,
     });

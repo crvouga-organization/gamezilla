@@ -6,6 +6,8 @@ import {
   EditableBugReport,
   fullAttachments,
   fullScreenshots,
+  markedUpScreenshots,
+  sampleAnnotations,
   someAttachments,
 } from './bug-report-form.example';
 import { DISCARD, DROP } from './copy';
@@ -25,6 +27,12 @@ const meta = {
     notice: null,
     waiting: 0,
     onDescribe: fn(),
+    onSelectCategory: fn(),
+    onPickElements: fn(),
+    onRemoveAnnotation: fn(),
+    onCaptureScreen: fn(),
+    onAnnotateScreenshot: fn(),
+    onRetryWaiting: fn(),
     onAddFiles: fn(),
     onRemoveScreenshot: fn(),
     onRemoveAttachment: fn(),
@@ -43,6 +51,17 @@ export const Opened: Story = {};
 
 /** Described and ready to send. */
 export const Described: Story = { args: { description: described } };
+
+/** Pinned UI elements, category tag, and marked-up screenshot ready for the software factory. */
+export const PinnedAndMarkedUp: Story = {
+  args: {
+    description:
+      '#1: Clipped behind safe-area bar on iPhone\n#2: Label wraps awkwardly at narrow widths',
+    category: 'ui',
+    annotations: sampleAnnotations,
+    screenshots: markedUpScreenshots,
+  },
+};
 
 /** The device could not take a screenshot; the bug report still goes. */
 export const NoScreenshot: Story = { args: { screenshots: [] } };

@@ -5,9 +5,13 @@ import {
   renderReport,
   Surface,
 } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import {
+  ElementPickerOverlay,
+  ScreenshotAnnotator,
+} from '@pkgs/ui-shell-client-ts/evidence-draft';
 import type { SubjectActions } from '@pkgs/ui-shell-client-ts/subject';
 import { SubjectTasks } from '@pkgs/ui-shell-client-ts/tasks';
-import { createEffect, createMemo, omit, Show } from 'solid-js';
+import { createEffect, createMemo, Errored, omit, Show } from 'solid-js';
 import {
   BugReportFormView,
   type BugReportFormViewProps,
@@ -39,6 +43,8 @@ export function BugReportSurfaceView(props: BugReportSurfaceViewProps) {
     >
       <BugReportFormView
         description={form.description}
+        category={form.category}
+        annotations={form.annotations}
         screenshots={form.screenshots}
         attachments={form.attachments}
         adding={form.adding}
@@ -47,6 +53,12 @@ export function BugReportSurfaceView(props: BugReportSurfaceViewProps) {
         notice={form.notice}
         waiting={form.waiting}
         onDescribe={form.onDescribe}
+        onSelectCategory={form.onSelectCategory}
+        onPickElements={form.onPickElements}
+        onRemoveAnnotation={form.onRemoveAnnotation}
+        onCaptureScreen={form.onCaptureScreen}
+        onAnnotateScreenshot={form.onAnnotateScreenshot}
+        onRetryWaiting={form.onRetryWaiting}
         onAddFiles={form.onAddFiles}
         onRemoveScreenshot={form.onRemoveScreenshot}
         onRemoveAttachment={form.onRemoveAttachment}
@@ -58,10 +70,55 @@ export function BugReportSurfaceView(props: BugReportSurfaceViewProps) {
   );
 }
 
+function BugReportOverlays(props: {
+  readonly controller: BugReportController;
+  readonly state: () => ReturnType<BugReportController['state']>;
+}) {
+  const annotatingShot = createMemo(() => {
+    const id = props.state().annotatingId;
+    if (!id) return null;
+    const found = props.state().screenshots.find((shot) => shot.id === id);
+    return found?.url ? { id: found.id, url: found.url } : null;
+  });
+  return (
+    <Errored
+      fallback={(_error, reset) => {
+        props.controller.cancelPicking();
+        props.controller.cancelAnnotating();
+        queueMicrotask(reset);
+        return null;
+      }}
+    >
+      <Show when={props.state().picking}>
+        <ElementPickerOverlay
+          initialAnnotations={props.state().annotations}
+          onConfirm={props.controller.commitAnnotations}
+          onCancel={props.controller.cancelPicking}
+        />
+      </Show>
+      <Show when={annotatingShot()}>
+        {(shot) => (
+          <ScreenshotAnnotator
+            imageUrl={shot().url}
+            onSave={(file) =>
+              void props.controller.saveAnnotatedScreenshot(shot().id, file)
+            }
+            onCancel={props.controller.cancelAnnotating}
+          />
+        )}
+      </Show>
+    </Errored>
+  );
+}
+
 function BugReportSurface(props: { controller: BugReportController }) {
   const state = useBugReportState(() => props.controller);
-  const open = createMemo(() => state().open);
+  const visible = createMemo(
+    () => state().open && !state().picking && state().annotatingId === null
+  );
   const description = createMemo(() => state().description);
+  const category = createMemo(() => state().category);
+  const annotations = createMemo(() => state().annotations);
   const screenshots = createMemo(() => state().screenshots);
   const attachments = createMemo(() => state().attachments);
   const adding = createMemo(() => state().adding);
@@ -83,24 +140,35 @@ function BugReportSurface(props: { controller: BugReportController }) {
     }
   );
   return (
-    <BugReportSurfaceView
-      visible={open()}
-      description={description()}
-      screenshots={screenshots()}
-      attachments={attachments()}
-      adding={adding()}
-      compressing={compressing()}
-      phase={phase()}
-      notice={notice()}
-      waiting={waiting()}
-      onDescribe={props.controller.describe}
-      onAddFiles={(files) => void props.controller.addFiles(files)}
-      onRemoveScreenshot={props.controller.removeScreenshot}
-      onRemoveAttachment={props.controller.removeAttachment}
-      onSend={() => void props.controller.send()}
-      onDiscard={() => void props.controller.discard()}
-      onClose={props.controller.close}
-    />
+    <>
+      <BugReportSurfaceView
+        visible={visible()}
+        description={description()}
+        category={category()}
+        annotations={annotations()}
+        screenshots={screenshots()}
+        attachments={attachments()}
+        adding={adding()}
+        compressing={compressing()}
+        phase={phase()}
+        notice={notice()}
+        waiting={waiting()}
+        onDescribe={props.controller.describe}
+        onSelectCategory={props.controller.selectCategory}
+        onPickElements={props.controller.startPicking}
+        onRemoveAnnotation={props.controller.removeAnnotation}
+        onCaptureScreen={props.controller.captureAnotherScreenshot}
+        onAnnotateScreenshot={props.controller.startAnnotating}
+        onRetryWaiting={() => void props.controller.flush()}
+        onAddFiles={(files) => void props.controller.addFiles(files)}
+        onRemoveScreenshot={props.controller.removeScreenshot}
+        onRemoveAttachment={props.controller.removeAttachment}
+        onSend={() => void props.controller.send()}
+        onDiscard={() => void props.controller.discard()}
+        onClose={props.controller.close}
+      />
+      <BugReportOverlays controller={props.controller} state={state} />
+    </>
   );
 }
 

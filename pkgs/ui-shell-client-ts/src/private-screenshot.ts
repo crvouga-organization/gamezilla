@@ -1,19 +1,33 @@
 import type {
+  ScreenshotAnnotationMark,
   ScreenshotOptions,
   ScreenshotPort,
 } from '@pkgs/feedback-shared-ts/evidence';
 import type { ScreenBox, ScreenshotFile } from '@pkgs/feedback-shared-ts/types';
-import { EXCLUDED_SELECTOR } from './private-content-host';
+import { EXCLUDED_SELECTOR, PRIVATE_REGIONS } from './private-content-host';
 
 type BrowserWindow = Window & typeof globalThis;
 
+type NativeCaptureResult = {
+  readonly base64?: unknown;
+  readonly contentType?: unknown;
+};
+
+type NativeCapturePlugin = {
+  captureScreen(options: {
+    readonly maxWidth: number;
+    readonly quality: number;
+  }): Promise<NativeCaptureResult>;
+};
+
 const MAX_WIDTH = 1280;
-const QUALITY = 0.8;
+const QUALITY = 0.82;
 const ASSET_TIMEOUT_MS = 750;
 const IMAGE_REDRAW_INTERVAL_MS = 16;
 const MAX_WEBKIT_REDRAWS = 2;
 const CLONE_SLICE_MS = 8;
 const MARK_PX = 3;
+const BADGE_RADIUS_PX = 12;
 const CSS_IMAGE_PROPERTIES = [
   'background-image',
   'border-image-source',
@@ -72,27 +86,213 @@ function normalizeClonedNodeCssUrls(node: Node, view: BrowserWindow): void {
   }
 }
 
-function mark(
+type MarkPalette = {
+  readonly accent: string;
+  readonly contrast: string;
+};
+
+function markPalette(view: Window): MarkPalette {
+  const root = view.getComputedStyle(view.document.documentElement);
+  const body = view.getComputedStyle(view.document.body);
+  const accent =
+    root.getPropertyValue('--color-destructive').trim() ||
+    root.getPropertyValue('--ui-color-destructive').trim() ||
+    body.color;
+  const contrast =
+    root.getPropertyValue('--ui-color-on-warning').trim() ||
+    root.getPropertyValue('--ui-color-surface').trim() ||
+    body.backgroundColor;
+  return { accent, contrast };
+}
+
+function drawBadge(args: {
+  readonly context: CanvasRenderingContext2D;
+  readonly x: number;
+  readonly y: number;
+  readonly label: string;
+  readonly scale: number;
+  readonly palette: MarkPalette;
+}): void {
+  const { context, x, y, label, scale, palette } = args;
+  const radius = BADGE_RADIUS_PX * scale;
+  const cx = Math.max(radius + 2, x);
+  const cy = Math.max(radius + 2, y);
+  context.save();
+  context.beginPath();
+  context.arc(cx, cy, radius, 0, Math.PI * 2);
+  context.fillStyle = palette.accent;
+  context.fill();
+  context.lineWidth = 2 * scale;
+  context.strokeStyle = palette.contrast;
+  context.stroke();
+  context.fillStyle = palette.contrast;
+  context.font = `700 ${Math.round(12 * scale)}px system-ui, -apple-system, sans-serif`;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText(label, cx, cy + 0.5 * scale);
+  context.restore();
+}
+
+function drawMarkBox(args: {
+  readonly context: CanvasRenderingContext2D;
+  readonly scale: number;
+  readonly palette: MarkPalette;
+  readonly box: ScreenBox;
+  readonly label?: string | undefined;
+}): void {
+  const { context, scale, palette, box, label } = args;
+  const inset = (MARK_PX / 2) * scale;
+  const rx = box.x * scale - inset;
+  const ry = box.y * scale - inset;
+  const rw = box.width * scale + inset * 2;
+  const rh = box.height * scale + inset * 2;
+  context.save();
+  context.strokeStyle = palette.contrast;
+  context.lineWidth = (MARK_PX + 2) * scale;
+  context.strokeRect(rx, ry, rw, rh);
+  context.strokeStyle = palette.accent;
+  context.lineWidth = MARK_PX * scale;
+  context.strokeRect(rx, ry, rw, rh);
+  context.restore();
+  if (label) {
+    drawBadge({ context, x: rx, y: ry, label, scale, palette });
+  }
+}
+
+function applyMarks(
   canvas: HTMLCanvasElement,
   view: Window,
   width: number,
-  highlight: ScreenBox
+  options: ScreenshotOptions | undefined
 ): void {
   const context = canvas.getContext('2d');
-  if (!context) return;
+  if (!context || width <= 0) return;
   const scale = canvas.width / width;
-  const root = view.getComputedStyle(view.document.documentElement);
-  context.strokeStyle =
-    root.getPropertyValue('--color-destructive').trim() ||
-    view.getComputedStyle(view.document.body).color;
-  context.lineWidth = MARK_PX * scale;
-  const inset = (MARK_PX / 2) * scale;
-  context.strokeRect(
-    highlight.x * scale - inset,
-    highlight.y * scale - inset,
-    highlight.width * scale + inset * 2,
-    highlight.height * scale + inset * 2
-  );
+  const palette = markPalette(view);
+  const marks: readonly ScreenshotAnnotationMark[] =
+    options?.marks && options.marks.length > 0
+      ? options.marks
+      : options?.highlight
+        ? [{ box: options.highlight }]
+        : [];
+  for (const item of marks) {
+    drawMarkBox({
+      context,
+      scale,
+      palette,
+      box: item.box,
+      label: item.label,
+    });
+  }
+}
+
+function isNativeCaptureResult(value: unknown): value is NativeCaptureResult {
+  return typeof value === 'object' && value !== null;
+}
+
+function nativeCapturePlugin(view: BrowserWindow): NativeCapturePlugin | null {
+  const cap: unknown = Reflect.get(view, 'Capacitor');
+  if (typeof cap !== 'object' || cap === null) return null;
+  const isNative: unknown = Reflect.get(cap, 'isNativePlatform');
+  if (typeof isNative !== 'function' || !isNative.call(cap)) return null;
+  const plugins: unknown = Reflect.get(cap, 'Plugins');
+  if (typeof plugins !== 'object' || plugins === null) return null;
+  const plugin: unknown = Reflect.get(plugins, 'FeedbackCapture');
+  if (typeof plugin !== 'object' || plugin === null) return null;
+  const fn: unknown = Reflect.get(plugin, 'captureScreen');
+  if (typeof fn !== 'function') return null;
+  return {
+    captureScreen: async (opts) => {
+      const value: unknown = await Promise.resolve(fn.call(plugin, opts));
+      return isNativeCaptureResult(value) ? value : {};
+    },
+  };
+}
+
+function decodeBase64(view: BrowserWindow, encoded: string): Uint8Array {
+  const binary = view.atob(encoded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function hidePrivateRegions(document: Document): () => void {
+  const saved: Array<readonly [HTMLElement, string]> = [];
+  for (const node of document.querySelectorAll<HTMLElement>(PRIVATE_REGIONS)) {
+    saved.push([node, node.style.visibility]);
+    node.style.visibility = 'hidden';
+  }
+  return () => {
+    for (const [node, visibility] of saved) {
+      node.style.visibility = visibility;
+    }
+  };
+}
+
+async function annotateNativeBytes(args: {
+  readonly document: Document;
+  readonly view: BrowserWindow;
+  readonly bytes: Uint8Array;
+  readonly contentType: string;
+  readonly options: ScreenshotOptions | undefined;
+}): Promise<ScreenshotFile | null> {
+  const { document, view, bytes, contentType, options } = args;
+  const hasMarks =
+    Boolean(options?.highlight) || (options?.marks?.length ?? 0) > 0;
+  if (!hasMarks) return { contentType, bytes };
+  if (typeof view.createImageBitmap !== 'function')
+    return { contentType, bytes };
+  const blob = new Blob([bytes.slice()], { type: contentType });
+  const bitmap = await view.createImageBitmap(blob);
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  try {
+    canvas.getContext('2d')?.drawImage(bitmap, 0, 0);
+  } finally {
+    bitmap.close();
+  }
+  applyMarks(canvas, view, view.innerWidth, options);
+  return encodeCanvas(canvas, options?.signal);
+}
+
+async function tryNativeCapture(
+  document: Document,
+  view: BrowserWindow,
+  options: ScreenshotOptions | undefined
+): Promise<ScreenshotFile | null> {
+  const plugin = nativeCapturePlugin(view);
+  if (!plugin || options?.signal?.aborted) return null;
+  const restore = hidePrivateRegions(document);
+  try {
+    await nextFrame(view, options?.signal);
+    if (options?.signal?.aborted) return null;
+    const result = await plugin.captureScreen({
+      maxWidth: MAX_WIDTH,
+      quality: QUALITY,
+    });
+    if (options?.signal?.aborted || typeof result.base64 !== 'string')
+      return null;
+    const bytes = decodeBase64(view, result.base64);
+    const contentType =
+      typeof result.contentType === 'string' &&
+      result.contentType.startsWith('image/')
+        ? result.contentType
+        : 'image/jpeg';
+    return await annotateNativeBytes({
+      document,
+      view,
+      bytes,
+      contentType,
+      options,
+    });
+  } catch {
+    return null;
+  } finally {
+    restore();
+  }
 }
 
 function yieldToMain(view: Window): Promise<void> {
@@ -190,6 +390,8 @@ async function capture(
   const view = document.defaultView;
   const signal = options?.signal;
   if (!view || signal?.aborted) return null;
+  const native = await tryNativeCapture(document, view, options);
+  if (native !== null || signal?.aborted) return native;
   const [module] = await Promise.all([library(), afterPaint(view, signal)]);
   if (signal?.aborted) return null;
   const { createContext, destroyContext, domToCanvas } = module;
@@ -206,8 +408,7 @@ async function capture(
     throwIfAborted(signal);
     const canvas = await domToCanvas(context);
     throwIfAborted(signal);
-    if (options?.highlight)
-      mark(canvas, view, captureOptions.width, options.highlight);
+    applyMarks(canvas, view, captureOptions.width, options);
     return await encodeCanvas(canvas, signal);
   } finally {
     destroyContext(context);

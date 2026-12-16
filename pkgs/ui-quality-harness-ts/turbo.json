@@ -1,0 +1,25 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "ui-quality": {
+      "dependsOn": ["@pkgs/ui-root-harness-ts#storybook:build"],
+      "cache": false,
+      "passThroughEnv": ["BUN_CHROME_PATH"]
+    },
+    "ui-quality:prepare": {
+      "dependsOn": ["@pkgs/ui-root-harness-ts#storybook:build"],
+      "cache": false
+    },
+    "ui-quality:shard": {
+      "cache": false,
+      "passThroughEnv": ["BUN_CHROME_PATH"]
+    },
+    "ui-quality:report": {
+      "cache": false
+    },
+    "src": {
+      "dependsOn": []
+    }
+  }
+}

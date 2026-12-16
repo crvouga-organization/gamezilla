@@ -96,6 +96,7 @@
     "storybook:build": "turbo run @pkgs/ui-root-harness-ts#storybook:build --",
     "storybook:coverage": "turbo run @pkgs/ui-root-harness-ts#storybook:coverage --",
     "storybook:test": "turbo run @pkgs/ui-root-harness-ts#storybook:test --",
+    "storybook:ui-quality": "turbo run @pkgs/ui-quality-harness-ts#ui-quality --",
     "synthetic": "bun run libs/secrets-server-ts/scripts/secrets-run.ts -- turbo run @apps/product-ts#synthetic --only --",
     "synthetic:prd": "SECRETS_ENV=prd bun run synthetic",
     "task:agents:sync": "bun run libs/tools-harness-ts/scripts/sync-agent-commands.ts",

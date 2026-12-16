@@ -5,7 +5,7 @@ import type { PlaySoundOptions } from '@pkgs/sounds-shared-ts/sound-engine';
 import type { SoundThemeId } from '@pkgs/sounds-shared-ts/sound-presets';
 import { type SoundId, sounds } from '@pkgs/sounds-shared-ts/sounds.generated';
 import type { UiCue, UiCuePort } from '@pkgs/ui-root-client-ts/theme-context';
-import { createUiCuePort } from '@pkgs/ui-root-client-ts/ui-cue-policy';
+import { createUiCuePort } from './ui-cue-policy';
 
 export function uiSoundFor(cue: UiCue, theme?: SoundThemeId): SoundId | null {
   return sounds.eventIdFor(`ui.${cue}`, theme);

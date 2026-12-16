@@ -92,3 +92,16 @@ test('a long list of themes wraps under the puzzle rating', () => {
   const themes = screen.getByTestId('chess-puzzle-feed-puzzle-themes');
   expect(themes.parentElement?.className).toContain('flex-wrap');
 });
+
+test('only a solved line shows stars alongside the rating', () => {
+  mountPlay(SOLVED);
+  expect(screen.getByRole('img', { name: '3 of 3 stars' })).toBeVisible();
+  cleanup();
+  mountPlay({
+    ...SOLVED,
+    status: 'revealed',
+    statusKind: 'failed',
+    hintStage: 'solution',
+  });
+  expect(screen.queryByRole('img', { name: /of 3 stars/ })).toBeNull();
+});

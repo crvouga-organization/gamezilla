@@ -5,6 +5,7 @@ import { createReportHost } from '@pkgs/ui-recovery-client-ts/opening';
 import type { BrowserBugReportsOptions, EarlyErrorRecord } from './wall-boot';
 
 const BUG_REPORT_REQUEST_EVENT = 'bug-report:open';
+const BUG_REPORT_PICK_EVENT = 'bug-report:pick';
 export const FEEDBACK_READY_EVENT = 'feedback:app-usable';
 const FALLBACK_BOOT_MS = 60_000;
 
@@ -60,6 +61,20 @@ function createBootTrigger(
   };
 }
 
+function listenForEarlyRequestEvents(
+  doc: EventTarget,
+  buffers: EarlyBuffers,
+  signal: AbortSignal,
+  loadNow: () => void
+): void {
+  const queueRequest = (event: Event): void => {
+    buffers.requests.push(event);
+    loadNow();
+  };
+  doc.addEventListener(BUG_REPORT_REQUEST_EVENT, queueRequest, { signal });
+  doc.addEventListener(BUG_REPORT_PICK_EVENT, queueRequest, { signal });
+}
+
 function attachEarlyListeners(args: {
   readonly win: EventTarget;
   readonly doc: EventTarget;
@@ -110,14 +125,7 @@ function attachEarlyListeners(args: {
       { signal }
     );
   }
-  doc.addEventListener(
-    BUG_REPORT_REQUEST_EVENT,
-    (event: Event) => {
-      buffers.requests.push(event);
-      loadNow();
-    },
-    { signal }
-  );
+  listenForEarlyRequestEvents(doc, buffers, signal, loadNow);
 }
 
 export function bootBrowserBugReports(

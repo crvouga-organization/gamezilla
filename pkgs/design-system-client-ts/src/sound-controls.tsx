@@ -72,8 +72,15 @@ function VolumeRow(props: {
       title={t`Volume`}
       iconTone="warning"
       value={
-        <span class="inline-block min-w-12 text-right tabular-nums">
-          <SwapText>{percent()}</SwapText>
+        <span class="inline-grid text-right tabular-nums">
+          <span
+            class="controlReserve col-start-1 row-start-1"
+            data-reserve="100%"
+            aria-hidden="true"
+          />
+          <span class="col-start-1 row-start-1">
+            <SwapText>{percent()}</SwapText>
+          </span>
         </span>
       }
       leading={

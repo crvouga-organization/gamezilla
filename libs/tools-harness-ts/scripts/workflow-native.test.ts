@@ -52,6 +52,7 @@ const EXPECTED_WORKFLOW_FILES = [
   'production-diagnostics.yml',
   'slo-watch.yml',
   'typecheck-cache.yml',
+  'ui-quality.yml',
   'verify-full.yml',
   'verify-merge-queue.yml',
   'verify-nightly.yml',

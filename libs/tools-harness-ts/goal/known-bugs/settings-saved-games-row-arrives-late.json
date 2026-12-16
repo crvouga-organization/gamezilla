@@ -1,0 +1,4 @@
+{
+  "summary": "The settings screen's saved-games row had no status until after the opening was revealed, so the row appeared late and pushed the rows under it down. Its status is known as soon as offline play is prepared.",
+  "regressionTest": "libs/app-root-client-ts/tests/offline-play-status.test.ts"
+}

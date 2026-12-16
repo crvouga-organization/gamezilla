@@ -140,7 +140,7 @@ function SeatIdentity(props: {
   const side = () => props.seat.side;
   return (
     <Section purpose="seat">
-      <Phrase purpose="participant" testId={`game-session-${side()}-person`}>
+      <Phrase purpose="name" testId={`game-session-${side()}-person`}>
         <FrameHolderName
           holder={props.seat.holder}
           plainName={props.seat.plainName}

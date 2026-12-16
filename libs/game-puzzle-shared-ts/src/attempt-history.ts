@@ -77,7 +77,7 @@ export function attemptHistoryActions(
 
 function compact(history: AttemptHistory, cursorState: string): AttemptHistory {
   return {
-    cursor: history.cursor,
+    ...history,
     entries: history.entries.map((entry, index) =>
       index === history.cursor
         ? { action: entry.action, state: cursorState }
@@ -138,7 +138,10 @@ export function advanceAttemptHistory(args: {
       { issues: change.issues }
     );
   const entry = { action: command.action, state: change.state };
-  if (game.history !== 'snapshots') return { entries: [entry], cursor: 0 };
+  const hintsUsed = (history.hintsUsed ?? 0) + (command.hint ? 1 : 0);
+  const assistance = hintsUsed > 0 ? { hintsUsed } : {};
+  if (game.history !== 'snapshots')
+    return { ...assistance, entries: [entry], cursor: 0 };
   if (history.cursor >= 9_999)
     throw new MutationError(
       'PUZZLE_HISTORY_FULL',
@@ -146,6 +149,7 @@ export function advanceAttemptHistory(args: {
     );
   return compact(
     {
+      ...assistance,
       entries: [...history.entries.slice(0, history.cursor + 1), entry],
       cursor: history.cursor + 1,
     },

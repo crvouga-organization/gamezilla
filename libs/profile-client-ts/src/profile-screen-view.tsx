@@ -208,24 +208,19 @@ function ProfileFacts(props: {
   readonly joinedAt: string | null;
 }): JSX.Element {
   const joined = useJoinedLabel(() => props.joinedAt);
+  const month = () => joined() ?? '–';
   return (
-    <Show when={props.friendsCount !== undefined || joined() !== null}>
-      <Section purpose="biography" testId={Handles.profileFacts}>
-        <Show when={props.friendsCount !== undefined}>
-          <ProfileFriendsFact
-            count={props.friendsCount}
-            onOpenFriends={props.onOpenFriends}
-          />
-        </Show>
-        <Show when={joined()}>
-          {(month) => (
-            <Narrative purpose="metadata">
-              <Trans>Joined {month()}</Trans>
-            </Narrative>
-          )}
-        </Show>
-      </Section>
-    </Show>
+    <Section purpose="biography" testId={Handles.profileFacts}>
+      <Show when={props.friendsCount !== undefined}>
+        <ProfileFriendsFact
+          count={props.friendsCount}
+          onOpenFriends={props.onOpenFriends}
+        />
+      </Show>
+      <Narrative purpose="metadata">
+        <Trans>Joined {month()}</Trans>
+      </Narrative>
+    </Section>
   );
 }
 

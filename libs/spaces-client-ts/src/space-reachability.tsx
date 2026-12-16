@@ -11,6 +11,7 @@ import {
   Show,
   untrack,
 } from 'solid-js';
+import { spaceMembershipUploadPending } from './space-membership-upload';
 import {
   type SpaceRoomAdmission,
   useSpaceRoomAdmission,
@@ -111,12 +112,13 @@ export function useSpaceReach(spaceId: Accessor<string>): SpaceReach {
   const [attempt, setAttempt] = createSignal(0);
 
   const ask = async (asks: number): Promise<AskOutcome> => {
-    const admission = await askAdmission();
-    return reportAdmission(
-      logger,
-      { spaceId: untrack(spaceId), asks },
-      admission
-    );
+    const context = { spaceId: untrack(spaceId), asks };
+    if (await spaceMembershipUploadPending(engine.db, context.spaceId)) {
+      logger.info('Space not uploaded yet; not asking about it', context);
+      engine.wakeUploads();
+      return 'ask-again';
+    }
+    return reportAdmission(logger, context, await askAdmission());
   };
   const asks = useAskChain({
     ask,

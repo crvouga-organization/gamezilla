@@ -26,7 +26,12 @@ type Rally = {
   readonly winner: PongSide | null;
   readonly variant?: { readonly scoring: string } | undefined;
   readonly paddles: Readonly<Record<PongSide, { readonly y: number }>>;
-  readonly ball: { readonly x: number; readonly y: number };
+  readonly ball: {
+    readonly x: number;
+    readonly y: number;
+    readonly vx?: number;
+    readonly vy?: number;
+  };
 };
 type PaddleSeat = 'white' | 'black';
 type PaddleInput =
@@ -324,6 +329,12 @@ function courtBall(props: Round) {
     },
     get y() {
       return props.state.ball.y;
+    },
+    get vx() {
+      return props.state.phase === 'playing' ? (props.state.ball.vx ?? 0) : 0;
+    },
+    get vy() {
+      return props.state.phase === 'playing' ? (props.state.ball.vy ?? 0) : 0;
     },
     get size() {
       return props.rules.ballRadius * 2;

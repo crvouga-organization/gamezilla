@@ -62,3 +62,31 @@
     opacity: 1;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .shell [data-shot-arrived][data-tone="quiet"]::after {
+    content: "";
+    position: absolute;
+    inset: 14%;
+    border-radius: 50%;
+    border: var(--ui-ring-hairline) solid var(--ui-color-game-battleship-ink);
+    pointer-events: none;
+    animation: ripple var(--ui-duration-slow) var(--ui-easing-exit) both;
+  }
+}
+@keyframes ripple {
+  from {
+    scale: 0.45;
+  }
+  to {
+    scale: 1.36;
+    opacity: 0;
+  }
+}
+:global([data-reduced-motion="true"]) .shell [data-shot-arrived] > span,
+:global([data-reduced-motion="true"]) .shell [data-emphasis] > span {
+  animation: none;
+}
+:global([data-reduced-motion="true"]) .shell [data-shot-arrived]::after {
+  content: none;
+}

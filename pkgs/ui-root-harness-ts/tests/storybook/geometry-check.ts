@@ -29,152 +29,148 @@ export async function expectUsableGeometry(page: Page): Promise<void> {
   ).toEqual([]);
 }
 
-export type ControlLabelOverflow = {
-  readonly label: string;
-  readonly clippedBy: string;
-};
+export async function controlLabelOverflows(page: Page) {
+  const painting = await page.evaluateHandle(labelPainting);
+  const clipping = await page.evaluateHandle(labelClipping);
+  return page
+    .locator(
+      '.controlLabel, .btn p, .chip .textLabel, .segment .textLabel, [data-speech-heading], button:not(:has(*)):not(:empty)'
+    )
+    .evaluateAll(measureControlLabels, { painting, clipping });
+}
 
-const CONTROL_LABEL_SELECTOR =
-  '.controlLabel, .btn p, .chip .textLabel, .segment .textLabel, [data-speech-heading], button:not(:has(*)):not(:empty)';
+function labelPainting() {
+  function screenReaderOnly(el: Element) {
+    return getComputedStyle(el).clipPath === 'inset(50%)';
+  }
+  function unpainted(el: Element) {
+    if (screenReaderOnly(el)) return true;
+    if (getComputedStyle(el).display === 'contents') return false;
+    return !el.checkVisibility({
+      checkOpacity: true,
+      checkVisibilityCSS: true,
+    });
+  }
+  function rectsOf(node: Node) {
+    const range = document.createRange();
+    range.selectNode(node);
+    return Array.from(range.getClientRects());
+  }
+  function paintedRects(root: Node): DOMRect[] {
+    const pending: Node[] = [root];
+    const rects: DOMRect[] = [];
+    for (let visit = 0; visit < 4096; visit++) {
+      const node = pending.pop();
+      if (!node) return rects;
+      if (node instanceof Element && unpainted(node)) continue;
+      const mixed =
+        node instanceof Element &&
+        Array.from(node.querySelectorAll('*')).some(unpainted);
+      if (mixed) pending.push(...Array.from(node.childNodes));
+      else rects.push(...rectsOf(node));
+    }
+    throw new Error('Control content exceeds the geometry audit size');
+  }
+  function paintedBounds(label: Element) {
+    const rects = Array.from(label.childNodes).flatMap(paintedRects);
+    if (rects.length === 0) return null;
+    const left = Math.min(...rects.map((rect) => rect.left));
+    const top = Math.min(...rects.map((rect) => rect.top));
+    return new DOMRect(
+      left,
+      top,
+      Math.max(...rects.map((rect) => rect.right)) - left,
+      Math.max(...rects.map((rect) => rect.bottom)) - top
+    );
+  }
+  return { screenReaderOnly, paintedBounds };
+}
 
-const CONTROL_LABEL_OVERFLOW_SCRIPT = `(function (selector) {
-  var CLIP_RECT = /^rect\\(\\s*0(px)?[,\\s]+0(px)?[,\\s]+0(px)?[,\\s]+0(px)?\\s*\\)$/;
-  var CONTROL_SELECTOR = 'button, a, [role="option"], [role="radio"], [role="combobox"], .badge, [data-component="ListItem"], [data-component="FloatingMenuHeader"], [data-speech-heading]';
-  function outside(box, text, horizontal) {
-    var start = horizontal ? 'left' : 'top';
-    var end = horizontal ? 'right' : 'bottom';
+function labelClipping() {
+  function outside(box: DOMRect, text: DOMRect, horizontal: boolean) {
+    const start = horizontal ? 'left' : 'top';
+    const end = horizontal ? 'right' : 'bottom';
     return text[start] < box[start] - 1 || text[end] > box[end] + 1;
   }
-  function scrollable(el, overflow, horizontal) {
+  function scrollable(el: Element, overflow: string, horizontal: boolean) {
     if (overflow !== 'auto' && overflow !== 'scroll') return false;
     return horizontal
       ? el.scrollWidth > el.clientWidth
       : el.scrollHeight > el.clientHeight;
   }
-  function visible(label) {
+  function clipped(
+    parents: Element[],
+    control: Element,
+    text: DOMRect,
+    horizontal: boolean
+  ) {
+    for (const el of parents) {
+      const style = getComputedStyle(el);
+      const overflow = horizontal ? style.overflowX : style.overflowY;
+      const boundsText =
+        style.display !== 'contents' &&
+        (el === control || overflow === 'hidden' || overflow === 'clip');
+      if (boundsText && outside(el.getBoundingClientRect(), text, horizontal))
+        return el;
+      if (style.position === 'fixed' || scrollable(el, overflow, horizontal))
+        break;
+    }
+    return null;
+  }
+  function clippingAncestor(
+    parents: Element[],
+    control: Element,
+    text: DOMRect
+  ) {
+    return (
+      clipped(parents, control, text, true) ??
+      clipped(parents, control, text, false)
+    );
+  }
+  return { clippingAncestor };
+}
+
+function measureControlLabels(
+  labels: Element[],
+  {
+    painting,
+    clipping,
+  }: {
+    painting: ReturnType<typeof labelPainting>;
+    clipping: ReturnType<typeof labelClipping>;
+  }
+) {
+  function visible(label: Element) {
     return (
       label.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) &&
       !label.closest('[aria-hidden="true"], [inert]')
     );
   }
-  function hiddenAncestor(el) {
-    if (
-      el.hasAttribute('hidden') ||
-      el.getAttribute('aria-hidden') === 'true' ||
-      el.hasAttribute('inert')
-    )
-      return true;
-    var style = getComputedStyle(el);
-    if (
-      style.display === 'none' ||
-      style.visibility === 'hidden' ||
-      style.visibility === 'collapse' ||
-      style.opacity === '0' ||
-      style.clipPath === 'inset(50%)' ||
-      CLIP_RECT.test(style.clip)
-    )
-      return true;
-    if (style.overflowX !== 'visible' && style.overflowY !== 'visible') {
-      var box = el.getBoundingClientRect();
-      if (box.width <= 1 && box.height <= 1) return true;
+  return labels.filter(visible).flatMap((label) => {
+    const control = label.closest(
+      'button, a, [role="option"], [role="radio"], [role="combobox"], .badge, [data-component="ListItem"], [data-component="FloatingMenuHeader"], [data-speech-heading]'
+    );
+    if (!control) return [];
+    const bounds = painting.paintedBounds(label);
+    if (!bounds) return [];
+    const parents: Element[] = [];
+    let parent: Element | null = label;
+    for (let depth = 0; depth < 256 && parent; depth++) {
+      if (painting.screenReaderOnly(parent)) return [];
+      parents.push(parent);
+      parent = parent.parentElement;
     }
-    return false;
-  }
-  function visibleTextNode(node, root) {
-    if (!(node.nodeValue || '').trim()) return false;
-    var el = node.parentElement;
-    while (el) {
-      if (hiddenAncestor(el)) return false;
-      el = el === root ? null : el.parentElement;
-    }
-    return true;
-  }
-  function measureLabelText(label) {
-    var walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
-    var left = Infinity;
-    var top = Infinity;
-    var right = -Infinity;
-    var bottom = -Infinity;
-    var hasRect = false;
-    var parts = [];
-    for (var step = 0; step < 100000; step++) {
-      var current = walker.nextNode();
-      if (!current) break;
-      if (current.nodeType !== Node.TEXT_NODE || !visibleTextNode(current, label))
-        continue;
-      var range = document.createRange();
-      range.selectNodeContents(current);
-      var rects = Array.prototype.filter.call(
-        range.getClientRects(),
-        function (rect) {
-          return rect.width > 0 || rect.height > 0;
-        }
-      );
-      if (rects.length === 0) continue;
-      parts.push(current.nodeValue || '');
-      for (var i = 0; i < rects.length; i++) {
-        var rect = rects[i];
-        left = Math.min(left, rect.left);
-        top = Math.min(top, rect.top);
-        right = Math.max(right, rect.right);
-        bottom = Math.max(bottom, rect.bottom);
-        hasRect = true;
-      }
-    }
-    if (!hasRect) return null;
-    return {
-      text: new DOMRect(left, top, right - left, bottom - top),
-      label: parts.join(''),
-    };
-  }
-  return Array.prototype.filter
-    .call(document.querySelectorAll(selector), visible)
-    .flatMap(function (label) {
-      var control = label.closest(CONTROL_SELECTOR);
-      if (!control) return [];
-      var measured = measureLabelText(label);
-      if (!measured) return [];
-      var parents = [];
-      var parent = label;
-      for (var depth = 0; depth < 256 && parent; depth++) {
-        if (getComputedStyle(parent).clipPath === 'inset(50%)') return [];
-        parents.push(parent);
-        parent = parent.parentElement;
-      }
-      if (parent)
-        throw new Error('Control nesting exceeds the geometry audit depth');
-      function clipped(horizontal) {
-        for (var i = 0; i < parents.length; i++) {
-          var el = parents[i];
-          var style = getComputedStyle(el);
-          var overflow = horizontal ? style.overflowX : style.overflowY;
-          var boundsText =
-            el === control || overflow === 'hidden' || overflow === 'clip';
-          if (
-            boundsText &&
-            outside(el.getBoundingClientRect(), measured.text, horizontal)
-          )
-            return el;
-          if (style.position === 'fixed' || scrollable(el, overflow, horizontal))
-            break;
-        }
-        return null;
-      }
-      var item = clipped(true) || clipped(false);
-      if (!item) return [];
-      return [
-        {
-          label: measured.label,
-          clippedBy: item.getAttribute('data-component') || item.tagName,
-        },
-      ];
-    });
-})(${JSON.stringify(CONTROL_LABEL_SELECTOR)})`;
-
-export async function controlLabelOverflows(
-  page: Page
-): Promise<readonly ControlLabelOverflow[]> {
-  return page.evaluate<ControlLabelOverflow[]>(CONTROL_LABEL_OVERFLOW_SCRIPT);
+    if (parent)
+      throw new Error('Control nesting exceeds the geometry audit depth');
+    const item = clipping.clippingAncestor(parents, control, bounds);
+    if (!item) return [];
+    return [
+      {
+        label: label.textContent,
+        clippedBy: item.getAttribute('data-component') ?? item.tagName,
+      },
+    ];
+  });
 }
 
 export async function expectControlLabelsToFit(page: Page): Promise<void> {

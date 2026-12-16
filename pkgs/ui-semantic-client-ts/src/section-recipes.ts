@@ -291,6 +291,7 @@ export const recipes = {
     minHeight: 'row',
     gap: 'sm',
     align: 'start',
+    wrap: true,
   },
   instruction: {
     direction: 'vertical',

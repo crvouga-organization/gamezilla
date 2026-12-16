@@ -20,12 +20,12 @@ import type { FramePlaceProps } from './game-session-screen-view';
 type Props = FramePlaceProps;
 
 function resultTip(verdict: SessionVerdict) {
-  if (verdict === 'won') return t`Which choice made the difference for you?`;
+  if (verdict === 'won')
+    return t`Nice win. Everything came together cleanly there.`;
   if (verdict === 'lost')
-    return t`Pick one moment you’d play differently next time.`;
-  if (verdict === 'drawn')
-    return t`Where was the best chance to break the tie?`;
-  return t`What stood out to you in that game?`;
+    return t`Good effort. Let's look back at the key moment.`;
+  if (verdict === 'drawn') return t`A fair draw. Both sides held steady.`;
+  return t`Good game. Thanks for playing.`;
 }
 
 function drawn(result: Props['result']): boolean {
@@ -100,7 +100,11 @@ function duelists(
   return [player(one), player(two)];
 }
 
-function resultPrompt(session: Props, result: SessionVerdict) {
+function resultPrompt(
+  session: Props,
+  result: SessionVerdict,
+  exactOnly = false
+) {
   const outcome =
     result === 'won'
       ? 'win'
@@ -113,6 +117,7 @@ function resultPrompt(session: Props, result: SessionVerdict) {
   return {
     scope: 'bot',
     key: session.gameKey + ':result',
+    ...(exactOnly ? { exactOnly: true } : {}),
     query: { concept: 'gameEnded', outcome, ...session.companionFacts },
   };
 }
@@ -155,7 +160,7 @@ export function FrameOutcomeCard(props: {
           >
             {(review) => (
               <Guidance
-                prompt={resultPrompt(props.session, verdict())}
+                prompt={resultPrompt(props.session, verdict(), true)}
                 message={review().summary.message}
                 mood={review().summary.mood}
                 contextKey={`${review().id}:result`}

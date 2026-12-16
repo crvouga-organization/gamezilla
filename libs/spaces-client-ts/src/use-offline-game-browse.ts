@@ -120,8 +120,9 @@ export function useOfflineGameBrowse(
   const chooseGame = (game: SelectedGameId): void => {
     if (session?.readOnly) return;
     const online = engine.status().online;
-    if (online && synced()) choose({ kind: 'room' });
-    else {
+    if (online && synced()) {
+      if (!stored.ready() || local().kind !== 'room') choose({ kind: 'room' });
+    } else {
       choose(game === null ? { kind: 'list' } : { kind: 'game', game });
       if (online) return;
     }

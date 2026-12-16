@@ -14,18 +14,18 @@ function cheer(topic: string, lines: readonly string[]): CompanionRemark {
 
 function recovered(): CompanionRemark {
   return cheer('recovered', [
-    t`Back on track. Let's build on that move.`,
-    t`Good answer. One slip doesn't decide a game.`,
-    t`Good response. What might they try next?`,
-    t`That was a steady reply.`,
+    t`Nice recovery. Back on steady ground.`,
+    t`Calm reply. That stabilizes the position right away.`,
+    t`Good response. You steadied the board nicely.`,
+    t`Smart bounce back after a tricky spot.`,
   ]);
 }
 
 function foundHint(): CompanionRemark {
   return cheer('found hint', [
-    t`That's the one. You found it.`,
-    t`Yes. That's the idea behind the hint.`,
-    t`There it is. Well worked out.`,
+    t`That's the one. Nicely spotted.`,
+    t`Yes. You worked out the whole idea.`,
+    t`Exact move. Great follow-through.`,
   ]);
 }
 

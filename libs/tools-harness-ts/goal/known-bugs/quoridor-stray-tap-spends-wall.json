@@ -1,0 +1,4 @@
+{
+  "summary": "Releasing a tap or slide beside a Quoridor board gap placed the wall at once, ignoring Confirm walls, so a tap meant for a square irreversibly spent a wall. A released gap now stays a preview until Place wall unless confirmation is turned off.",
+  "regressionTest": "libs/quoridor-client-ts/tests/quoridor-direct-play.test.tsx"
+}

@@ -29,6 +29,7 @@
   height: 100%;
   border-radius: 10%;
   background: var(--tile-board-wall);
+  box-shadow: var(--ui-elev-bevel);
 }
 [data-board-theme="warehouse"][data-game-surface="sokoban"][data-interactive="true"] {
   touch-action: pinch-zoom;
@@ -294,4 +295,17 @@
   [data-tone="actor"]
   > span:has([data-pilot="false"]) {
   transform: none;
+}
+
+:global([data-reduced-motion="true"])
+  [data-board-theme="warehouse"]
+  [data-tone]
+  > [data-piece-token],
+:global([data-reduced-motion="true"])
+  [data-board-theme="warehouse"]:has(
+    > [data-board-feedback] > [data-refused-move]
+  )
+  [data-tone="actor"]
+  > [data-piece-token] {
+  animation: none;
 }

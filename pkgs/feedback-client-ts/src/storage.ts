@@ -1,9 +1,11 @@
 import type {
   AttachmentFile,
+  BugReportAnnotation,
   BugReportFiles,
   BugReportSubject,
   BugReportSubmission,
   DebugEvent,
+  FeedbackCategory,
   ScreenshotFile,
 } from '@pkgs/feedback-shared-ts/types';
 import {
@@ -17,21 +19,25 @@ import {
   type Check,
   hasFields,
   isBoolean,
+  isBugReportAnnotation,
   isBugReportSubject,
   isBugReportSubmission,
   isDebugEvent,
   isDebugEventList,
   isKeptAttachmentList,
   isNumber,
+  isStoredCategory,
   isText,
   listOf,
   optional,
+  orNull,
 } from './stored-guards';
 
 export type DraftScreenshot = {
   readonly id: string;
   readonly contentType: string;
   readonly auto: boolean;
+  readonly annotated?: boolean;
 };
 
 export type DraftAttachment = {
@@ -49,6 +55,8 @@ export type Draft = {
   screenshotRemoved?: boolean;
   events: readonly DebugEvent[];
   subject?: BugReportSubject;
+  category?: FeedbackCategory | null;
+  annotations?: BugReportAnnotation[];
 };
 
 type StoredDraft = Omit<Draft, 'attachments'> & {
@@ -67,7 +75,12 @@ const TURN_DIGITS = 12;
 const MAX_TRAIL_WRITES = 64;
 
 const isDraftScreenshot: Check = (value) =>
-  hasFields(value, { id: isText, contentType: isText, auto: isBoolean });
+  hasFields(value, {
+    id: isText,
+    contentType: isText,
+    auto: isBoolean,
+    annotated: optional(isBoolean),
+  });
 
 const isDraftAttachment: Check = (value) =>
   hasFields(value, {
@@ -86,6 +99,8 @@ function isStoredDraft(value: unknown): value is StoredDraft {
     screenshotRemoved: optional(isBoolean),
     events: listOf(isDebugEvent),
     subject: optional(isBugReportSubject),
+    category: optional(orNull(isStoredCategory)),
+    annotations: optional(listOf(isBugReportAnnotation)),
   });
 }
 

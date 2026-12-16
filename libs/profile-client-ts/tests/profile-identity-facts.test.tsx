@@ -161,6 +161,29 @@ test('without a friends sub only the facts it knows: when they joined', () => {
   expect(facts.textContent).toContain('Joined');
 });
 
+// regression: profile-joined-date-arrives-late
+test('the joined line is held before the date is known', () => {
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={PHONE} destination={router}>
+      <ModerationProvider rules={shippedModerationRules()}>
+        <ProfileScreenView
+          status="ready"
+          identity={{ ...STORY_IDENTITY, joinedAt: null }}
+          standInName={null}
+          usernameChange={null}
+          onChangeAvatar={() => undefined}
+          onEditProfile={() => undefined}
+          onOpenSettings={() => undefined}
+          onChooseUsername={() => undefined}
+          onRetry={() => undefined}
+        />
+      </ModerationProvider>
+    </TaskContext>
+  ));
+  const facts = screen.getByTestId(Handles.profileFacts);
+  expect(facts.textContent).toContain('Joined –');
+});
+
 // regression: profile-phone-avatar-echoes-header
 test('on a phone the picture stands over the banner, beside the name', () => {
   const container = mountProfile(true);

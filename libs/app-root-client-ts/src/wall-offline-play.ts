@@ -9,7 +9,10 @@ import { createOfflineNetworkState } from './offline-network-state';
 const OFFLINE_PLAY_REGISTER_IDLE_MS = 60_000;
 
 type Availability = 'preparing' | 'ready' | 'unavailable';
-const [availability, setAvailability] = createSignal<Availability>();
+const [availability, setAvailability] = createSignal<Availability | undefined>(
+  undefined,
+  { ownedWrite: true }
+);
 
 export { availability as offlinePlayStatus };
 

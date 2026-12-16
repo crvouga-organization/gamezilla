@@ -48,7 +48,7 @@ test('the Hill party returns a real reviewed board to the live position', async 
           );
           if (view.ply === 16) {
             expect(view.position).toBe(
-              'quoridor:1:hill:e2,b5,e8,h5,e3,c5,e7,g5,e4,d4h,e5v,c5v,f4,c6,e6,f5'
+              'quoridor:1:hill:e2,b5,e8,h5,e3,c5,e7,g5,e4,e4h,e6,e5h,d4,d5,d5v,f5'
             );
             await ui.get('game-session-review-move-15').tap();
             reviewed = true;

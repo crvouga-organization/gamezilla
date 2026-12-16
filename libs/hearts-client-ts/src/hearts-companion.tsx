@@ -65,9 +65,10 @@ function leading(game: HeartsPosition): GameCompanionTip {
   return {
     topic: 'heartsLead',
     mood: 'thinking',
+    quiet: true,
     message:
       game.plays.length === 0
-        ? t`Start with the two of clubs. Watch who runs out of clubs.`
+        ? t`Lead the two of clubs and watch who runs short.`
         : t`A low lead gives someone else a chance to take the trick.`,
   };
 }
@@ -104,11 +105,13 @@ function following(
     ? {
         topic: 'heartsLast',
         mood: 'calm',
-        message: t`Last to play. Can you shed a high card without beating ${high}?`,
+        quiet: true,
+        message: t`Last to play — shed a high card safely below ${high}.`,
       }
     : {
         topic: 'heartsFollow',
         mood: 'calm',
+        quiet: true,
         message: t`Follow ${suit} if you can. ${high} is winning so far.`,
       };
 }
@@ -123,6 +126,7 @@ export function heartsCompanionTip(
     return {
       topic: 'heartsPass',
       mood: 'thinking',
+      quiet: true,
       message: passing(game),
     };
   if (seatToPlay(game) !== seatOfSide(viewer)) return null;
