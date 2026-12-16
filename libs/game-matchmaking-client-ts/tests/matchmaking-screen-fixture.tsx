@@ -150,7 +150,12 @@ function Screen(props: {
         </Playfield>
       )}
       status={<Observation testId="slot-status">status</Observation>}
-      setup={{ board: <Observation testId="slot-setup">setup</Observation> }}
+      setup={{
+        get pending() {
+          return props.screen.setup?.pending ?? false;
+        },
+        board: <Observation testId="slot-setup">setup</Observation>,
+      }}
     />
   );
 }

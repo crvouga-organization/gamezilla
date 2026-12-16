@@ -229,7 +229,13 @@ export function composeSubs(roots: readonly SubManifest[]): ComposedSubs {
     sessionQueries: collectSessionQueries(subs),
     topicMap: collectTopicMap(subs, ownerOfTable),
     mutations: () => {
-      pending ??= loadMutations(subs);
+      if (pending === null) {
+        const load = loadMutations(subs).catch((error: unknown) => {
+          if (pending === load) pending = null;
+          throw error;
+        });
+        pending = load;
+      }
       return pending;
     },
   };

@@ -53,12 +53,9 @@ Given(
   }
 );
 
-Given(
-  '{actor} has come back online before {actor}',
-  async (w, first: Actor, _other: Actor) => {
-    await w.s.apply(restoreActorConnection, first);
-  }
-);
+Given('{actor} has come back online before Bob', async (w, first: Actor) => {
+  await w.s.apply(restoreActorConnection, first);
+});
 
 When('{actor} comes back online', async (w, actor: Actor) => {
   await w.s.apply(restoreActorConnection, actor);

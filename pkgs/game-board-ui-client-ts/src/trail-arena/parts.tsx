@@ -84,7 +84,7 @@ export function TrailPath(props: {
   );
 }
 
-/** Draws the stretch of trail behind a gliding head, between the last claimed cell and where the head is now. */
+/** Leading glide segment extending a rider's trail between path updates. */
 export function TrailTip(props: {
   arenaId: string;
   rider: TrailRider;

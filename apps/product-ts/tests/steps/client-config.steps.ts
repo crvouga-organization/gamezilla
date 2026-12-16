@@ -7,6 +7,12 @@ import type { ClientConfigDbRow } from '@libs/app-config-shared-ts/parse-client-
 import { parseClientConfigRows } from '@libs/app-config-shared-ts/parse-client-config';
 import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { PERMISSION_POLICY_VERSION } from '@libs/permissions-shared-ts/permission-policy';
+import { openSignInOptions } from '@libs/runtime-harness-ts/anonymous-gestures';
+import {
+  expectVisible,
+  JOURNEY_WAIT_MS,
+} from '@libs/runtime-harness-ts/journey-gestures';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { eventually, Then, WARMUP_MS } from './define';
@@ -52,27 +58,38 @@ export async function awaitApiAnswered(w: LiveWorld): Promise<void> {
   w.memo.set(API_ANSWERED, true);
 }
 
-Then('the app is given every setting it needs', async (w) => {
-  await awaitApiAnswered(w);
-  const rows = await liveRows();
-  const ids = new Set(rows.map((row) => row.id));
-  expect(CLIENT_CONFIG_KEYS.filter((k) => !ids.has(k))).toEqual([]);
-  const raw = rows.find(
-    (row) => row.id === ClientConfigKey.permissionPolicy
-  )?.value;
-  const policy: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
-  const version =
-    policy && typeof policy === 'object' && 'version' in policy
-      ? policy.version
-      : null;
-  expect(version, 'deployed permission policy version').toBe(
-    PERMISSION_POLICY_VERSION
-  );
-});
+Then(
+  'the app receives every required setting and the current version of the permission rules',
+  async (w) => {
+    await awaitApiAnswered(w);
+    const rows = await liveRows();
+    const ids = new Set(rows.map((row) => row.id));
+    expect(CLIENT_CONFIG_KEYS.filter((k) => !ids.has(k))).toEqual([]);
+    const raw = rows.find(
+      (row) => row.id === ClientConfigKey.permissionPolicy
+    )?.value;
+    const policy: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    const version =
+      policy && typeof policy === 'object' && 'version' in policy
+        ? policy.version
+        : null;
+    expect(version, 'deployed permission policy version').toBe(
+      PERMISSION_POLICY_VERSION
+    );
+  }
+);
 
 Then('people are offered Google sign-in and not Apple sign-in', async (w) => {
   await awaitApiAnswered(w);
   const config = parseClientConfigRows(await liveRows());
   expect(config[ClientConfigKey.googleEnabled]).toBe(true);
   expect(config[ClientConfigKey.appleEnabled]).toBe(false);
+  await w.journey.open('anonymous');
+  await w.journey.act('check sign-in choices', async (ui) => {
+    await openSignInOptions(ui);
+    await expectVisible(ui, Handles.authMethodGoogle);
+    await ui
+      .get(Handles.authMethodApple)
+      .expect.hidden({ timeoutMs: JOURNEY_WAIT_MS });
+  });
 });

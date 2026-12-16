@@ -1,5 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import { ElementNotFoundError } from '@pkgs/ui-testing-root-shared-ts/element-not-found-error';
+import { TimeoutError } from '@pkgs/ui-testing-root-shared-ts/timeout-error';
 
 export type ContentJourneyDevice = { ui: Driver; timeoutMs: number };
 export type PublishedJourneyContent = {
@@ -194,11 +196,12 @@ const SETTLED = [
 
 const SECTION_STEPS = 8;
 
-async function confirmExit(device: ContentJourneyDevice): Promise<boolean> {
-  const exit = device.ui.get('game-back-confirm');
-  if (!(await exit.isVisible())) return false;
-  await exit.tap(device);
-  return true;
+export function contentControlDisappeared(error: unknown): boolean {
+  return (
+    error instanceof ElementNotFoundError ||
+    error instanceof TimeoutError ||
+    (error instanceof Error && error.message.endsWith('the element is gone'))
+  );
 }
 
 async function tapSectionChoice(
@@ -207,16 +210,18 @@ async function tapSectionChoice(
   mark: string
 ): Promise<void> {
   const { ui } = device;
+  const reachedSection = () =>
+    ui.get(mark).wait('visible', { ...device, visibleOr: SETTLED });
   try {
     await ui.get(choice).tap(device);
   } catch (error) {
-    await ui
-      .get(mark)
-      .wait('visible', { ...device, visibleOr: SETTLED })
-      .catch(() => {
-        throw error;
-      });
+    if (!contentControlDisappeared(error)) throw error;
+    await reachedSection().catch(() => {
+      throw error;
+    });
+    return;
   }
+  await reachedSection();
 }
 
 export async function openContentSection(
@@ -228,8 +233,7 @@ export async function openContentSection(
   for (let steps = 0; steps < SECTION_STEPS; steps += 1) {
     await ui
       .get(mark)
-      .wait('visible', { ...device, visibleOr: [choice, ...SETTLED] })
-      .catch(() => undefined);
+      .wait('visible', { ...device, visibleOr: [choice, ...SETTLED] });
     if (await ui.get(mark).isVisible()) return;
     if (await confirmExit(device)) continue;
     if (await ui.get(choice).isVisible()) {
@@ -239,6 +243,12 @@ export async function openContentSection(
     for (const stage of [BUILDER, ATTEMPT])
       if (await ui.get(stage.root).isVisible())
         await waitUntilSaved(device, stage);
+    const result = ui.get('game-result-close');
+    if (await result.isVisible()) {
+      await result.tap(device);
+      await result.expect.hidden(device);
+      continue;
+    }
     await ui.get(Handles.navBack).wait('enabled', device);
     await ui.get(Handles.navBack).tap(device);
   }

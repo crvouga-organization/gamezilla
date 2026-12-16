@@ -206,16 +206,19 @@ function syncMusicState(accessors: EngineAccessors, state: MusicState): void {
   }
   const player = playerForMusic(state, accessors.audio, track.id);
   player.volume = volume;
+  const markBlocked = (): void => {
+    if (state.activeId === track.id) state.playing = false;
+  };
   if (state.activeId !== track.id) {
     stopActiveMusic(state);
     state.activeId = track.id;
     state.playing = true;
-    playAudioOrIgnoreAutoplayBlock(() => player.play());
+    playAudioOrIgnoreAutoplayBlock(() => player.play(), markBlocked);
     return;
   }
   if (!state.playing) {
     state.playing = true;
-    playAudioOrIgnoreAutoplayBlock(() => player.play());
+    playAudioOrIgnoreAutoplayBlock(() => player.play(), markBlocked);
   }
 }
 
@@ -408,11 +411,10 @@ function createDispatcher(args: {
     decisionState = decision.nextState;
     for (const command of decision.commands) {
       if (command.kind !== 'play') continue;
-      const taggedUrl = `${command.url}#event=${command.event}`;
       const player = getOrCreateEffectPlayer(
         args.players,
         args.accessors.audio,
-        taggedUrl
+        command.url
       );
       player.volume = command.volume;
       void playFromStart(player);

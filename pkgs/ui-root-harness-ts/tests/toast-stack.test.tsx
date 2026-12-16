@@ -141,12 +141,12 @@ test('an alert nearer the edge that leaves keeps its room, so the other stays pu
   const [right, setRight] = createSignal(true);
   renderUi(() => (
     <>
-      <ToastStack>
+      <ToastStack placement="above-commands">
         <Show when={left()}>
           <Notice tone="info">Left.</Notice>
         </Show>
       </ToastStack>
-      <ToastStack>
+      <ToastStack placement="above-commands">
         <Show when={right()}>
           <Notice tone="info">Right.</Notice>
         </Show>
@@ -165,6 +165,9 @@ test('an alert nearer the edge that leaves keeps its room, so the other stays pu
   flush();
   expect(places()).toBe(1);
   expect(host?.firstElementChild?.hasAttribute('data-toast-place')).toBe(true);
+  expect(host?.firstElementChild?.getAttribute('data-placement')).toBe(
+    'above-commands'
+  );
   nearest.other(false);
   flush();
   expect(places()).toBe(0);

@@ -13,7 +13,7 @@ import { savePuzzleContentDraftMutation as save } from '@libs/game-puzzle-shared
 import { startPuzzlePlaytestMutation } from '@libs/game-puzzle-shared-ts/start-playtest-mutation';
 import { validatePuzzleContentDraftMutation as validate } from '@libs/game-puzzle-shared-ts/validate-content-mutation';
 import { withdrawPuzzleContentMutation as withdraw } from '@libs/game-puzzle-shared-ts/withdraw-content-mutation';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import {
   CONTENT_BODY,
   createContentFixture,
@@ -230,5 +230,65 @@ test('a title the rules now refuse cannot be published from an earlier draft', a
     expect(
       await readContentRevision(fixture.db, 'saved-earlier-first')
     ).toBeNull();
+  });
+});
+
+test('a withdrawn publication can republish the same draft revision', async () => {
+  await withContentFixture(async (fixture) => {
+    const { db, env } = fixture;
+    await createContentFixture(fixture, { id: 'river', title: 'River' });
+    await publishContentFixture(fixture, 'river');
+    await db.transaction((tx) =>
+      withdraw.run({ tx, env }, { documentId: 'river' })
+    );
+    await publishContentFixture(fixture, 'river');
+    expect(await readContentDocument(db, 'river')).toMatchObject({
+      status: 'published',
+      publication_count: 2,
+      published_revision_id: 'river-first',
+    });
+    expect(await readContentRevision(db, 'river-first')).toMatchObject({
+      edition: 2,
+      deleted_at: null,
+    });
+  });
+});
+
+test('republishing after an edition soft-deletion restores the revision and advances the edition', async () => {
+  await withContentFixture(async (fixture) => {
+    const { db, env } = fixture;
+    await createContentFixture(fixture, { id: 'river', title: 'River' });
+    await publishContentFixture(fixture, 'river');
+    await db.transaction((tx) =>
+      withdraw.run({ tx, env }, { documentId: 'river' })
+    );
+    await db.run(sql`
+      UPDATE puzzle_content_revisions
+      SET deleted_at = ${'2026-01-01T00:00:00.000Z'}
+      WHERE id = ${'river-first'}
+    `);
+    await publishContentFixture(fixture, 'river');
+    expect(await readContentDocument(db, 'river')).toMatchObject({
+      status: 'published',
+      publication_count: 2,
+      published_revision_id: 'river-first',
+    });
+    expect(await readContentRevision(db, 'river-first')).toMatchObject({
+      edition: 2,
+      deleted_at: null,
+    });
+    await db.transaction((tx) =>
+      withdraw.run({ tx, env }, { documentId: 'river' })
+    );
+    await publishContentFixture(fixture, 'river');
+    expect(await readContentDocument(db, 'river')).toMatchObject({
+      status: 'published',
+      publication_count: 3,
+      published_revision_id: 'river-first',
+    });
+    expect(await readContentRevision(db, 'river-first')).toMatchObject({
+      edition: 3,
+      deleted_at: null,
+    });
   });
 });

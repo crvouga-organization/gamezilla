@@ -7,12 +7,13 @@ import {
   isOptimisticGameSettled,
   isOptimisticSearchSettled,
 } from '@libs/game-matchmaking-client-ts/optimistic-matchmaking';
+import { useUnmatchedSearch } from '@libs/game-matchmaking-client-ts/use-multiplayer-data';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   createTurnGames,
   type GameRules,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { createRoot, flush } from 'solid-js';
+import { createRoot, createSignal, flush } from 'solid-js';
 
 function makeGame(overrides: Partial<MultiplayerGame> = {}): MultiplayerGame {
   return {
@@ -83,17 +84,71 @@ const FIXTURE_RULES: GameRules = {
   },
 };
 
+test('a late waiting update cannot replace a result, but a new search can', () => {
+  const waiting = {
+    search_id: 'first',
+    standing: 'waiting',
+    time_control: 'connect-four/5+0',
+    joined_at_ms: 5000,
+  };
+  const [search, setSearch] = createSignal(waiting);
+  const [game, setGame] = createSignal<MultiplayerGame | null>(null);
+  const state = createRoot((dispose) => ({
+    visible: useUnmatchedSearch(search, game),
+    dispose,
+  }));
+  try {
+    expect(state.visible()).toEqual(waiting);
+    setGame(makeGame({ outcome: 'ongoing' }));
+    flush();
+    expect(state.visible()).toBeNull();
+    setGame(makeGame({ outcome: 'white' }));
+    setSearch({ ...waiting });
+    flush();
+    expect(state.visible()).toBeNull();
+    setSearch({ ...waiting, search_id: 'next' });
+    flush();
+    expect(state.visible()?.search_id).toBe('next');
+  } finally {
+    state.dispose();
+  }
+});
+
+const pending = {
+  kind: 'searching' as const,
+  token: 1,
+  requestId: 'req-1',
+  timeControl: 'fixture/5+0',
+  joinedAtMs: 5_000,
+  previousGameId: 'old-game',
+};
+const serverSearch = {
+  search_id: 'srv-1',
+  standing: 'waiting',
+  time_control: 'fixture/5+0',
+  joined_at_ms: 5_100,
+};
+
+test('a confirmed match can arrive already finished without reviving its search', () => {
+  const result = makeGame({ id: 'new-game', outcome: 'white' });
+  const confirmed = {
+    ...serverSearch,
+    standing: 'matched',
+    match_id: result.id,
+  };
+  expect(applyOptimisticSearch(confirmed, result, pending)).toEqual(confirmed);
+  expect(isOptimisticSearchSettled(confirmed, result, pending)).toBe(true);
+  expect(
+    isOptimisticSearchSettled(confirmed, result, {
+      ...pending,
+      previousGameId: result.id,
+    })
+  ).toBe(false);
+});
+
 describe('optimistic search overlays', () => {
   test('starting a search shows waiting immediately and hands off when server confirms or matches', () => {
     const previous = makeGame({ id: 'old-game', outcome: 'white' });
-    const pending = {
-      kind: 'searching' as const,
-      token: 1,
-      requestId: 'req-1',
-      timeControl: 'fixture/5+0',
-      joinedAtMs: 5_000,
-      previousGameId: 'old-game',
-    };
 
     expect(applyOptimisticSearch(null, previous, pending)).toEqual({
       search_id: 'pending:req-1',
@@ -103,12 +158,6 @@ describe('optimistic search overlays', () => {
     });
     expect(isOptimisticSearchSettled(null, previous, pending)).toBe(false);
 
-    const serverSearch = {
-      search_id: 'srv-1',
-      standing: 'waiting',
-      time_control: 'fixture/5+0',
-      joined_at_ms: 5_100,
-    };
     expect(isOptimisticSearchSettled(serverSearch, previous, pending)).toBe(
       true
     );

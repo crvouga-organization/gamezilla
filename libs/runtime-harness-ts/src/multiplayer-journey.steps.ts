@@ -32,7 +32,7 @@ Given(
   'Alice and Bob have accounts and an unfinished multiplayer chess game',
   (w) => prepareUnfinishedMultiplayerGame(w.journey)
 );
-Given('{actor} is a guest on a fresh device', (w) =>
+Given('Alice is a guest on a fresh device', (w) =>
   prepareMultiplayerGuest(w.journey)
 );
 Given(

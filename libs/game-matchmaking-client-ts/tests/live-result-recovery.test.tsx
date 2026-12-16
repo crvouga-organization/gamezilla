@@ -68,23 +68,25 @@ test.each([
   }
 );
 
-// regression: live-result-settle-runaway
-test('saving its own settle request does not send the next one before the retry delay', async () => {
+test('a refreshed copy of the same unsettled result waits for the next retry', async () => {
   const time = createHarnessClock();
-  const initial = { ...MATCH, revision: 0, turn: '' };
-  const winner = { ...initial, revision: 7, outcome: 'black' } as const;
-  const [status, setStatus] = createSignal({ online: true, pending: 0 });
-  let requests = 0;
+  const initial = { ...MATCH, turn: '' };
+  const result = {
+    ...initial,
+    outcome: 'black',
+    reason: 'resignation',
+  } as const;
+  const [stored, write] = createSignal<MultiplayerGame>(initial);
+  const requests: string[] = [];
   function Device() {
     useDeadlineSettle({
-      stored: () => initial,
-      game: () => winner,
-      online: () => status().online,
-      settle: async () => {
-        requests += 1;
-        if (requests < 20) setStatus({ online: true, pending: requests });
+      stored,
+      game: () => result,
+      online: () => true,
+      settle: async (id) => {
+        requests.push(id);
       },
-      refresh: async () => undefined,
+      refresh: async () => {},
     });
     return null;
   }
@@ -93,15 +95,23 @@ test('saving its own settle request does not send the next one before the retry 
       <Device />
     </ClockProvider>
   ));
-  const drain = async () => {
-    for (let turn = 0; turn < 50; turn += 1) {
-      await Promise.resolve();
-      flush();
-    }
-  };
-  await drain();
-  expect(requests).toBe(1);
-  time.clock.advance(2_000);
-  await drain();
-  expect(requests).toBe(2);
+  flush();
+  for (let i = 0; i < 10 && time.clock.nextDueAt() === null; i++)
+    await Promise.resolve();
+  expect(time.clock.nextDueAt()).toBe(2000);
+  write({ ...initial });
+  flush();
+  expect(requests).toEqual([initial.id]);
+  time.clock.advance(1999);
+  flush();
+  expect(requests).toHaveLength(1);
+  time.clock.advance(1);
+  await Promise.resolve();
+  flush();
+  expect(requests).toEqual([initial.id, initial.id]);
+  write(result);
+  flush();
+  time.clock.advance(5000);
+  await Promise.resolve();
+  expect(requests).toHaveLength(2);
 });

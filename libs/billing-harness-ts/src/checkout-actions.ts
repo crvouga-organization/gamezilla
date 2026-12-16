@@ -2,25 +2,38 @@ import { letTimePass } from '@libs/harness-ts/actions';
 import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { HARNESS_LOAD_BALANCER_ID } from '@libs/harness-ts/load-balancer';
-import { membershipStatusOf } from '@pkgs/billing-stripe-shared-ts/membership-status';
 import {
   BILLING_WAIT_MS,
   backOnBilling,
+  enterTestPaymentMethod,
   payOnCheckoutPage,
   pressBillingButton,
   releaseConfirmationLookups,
   STRIPE_PAGE,
 } from './billing-gestures';
-import {
-  billingProviders,
-  customerAt,
-  subscriptionsEverywhere,
-} from './billing-provider-driver';
+import { billingProviders } from './billing-provider-driver';
 import {
   billingButtonEnabled,
   billingTier,
   subscribeRefusalShown,
 } from './billing-reads';
+
+export const fillTestCheckout = scenarioAction({
+  name: 'fillTestCheckout',
+  act: async (s, actor: string) =>
+    enterTestPaymentMethod(await actorUi(s, actor)),
+});
+export const returnFromPortal = scenarioAction({
+  name: 'returnFromPortal',
+  act: async (s, actor: string) => {
+    const ui = await actorUi(s, actor);
+    await ui.get(STRIPE_PAGE.portalReturn).tap({ timeoutMs: BILLING_WAIT_MS });
+    await backOnBilling(s, actor);
+    await ui
+      .get(STRIPE_PAGE.portalReturn)
+      .expect.hidden({ timeoutMs: BILLING_WAIT_MS });
+  },
+});
 
 export async function onCheckout(
   s: ProductHarness,
@@ -28,22 +41,6 @@ export async function onCheckout(
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
   return await ui.get(STRIPE_PAGE.checkoutCard).isVisible();
-}
-
-export async function newestOpenCheckout(
-  s: ProductHarness,
-  accountId: string
-): Promise<string | null> {
-  const provider = billingProviders(s).checkout();
-  const customer = await customerAt(s, accountId, provider);
-  if (customer === null) return null;
-  const open = await provider.stripe.checkout.sessions.list({
-    customer,
-    status: 'open',
-    limit: 100,
-  });
-  const newest = [...open.data].sort((a, b) => b.created - a.created)[0];
-  return newest?.id ?? null;
 }
 
 export const openCheckout = scenarioAction({
@@ -132,30 +129,9 @@ export const trySubscribingAgain = scenarioAction({
   },
 });
 
-export async function checkoutTakesPayment(
-  s: ProductHarness,
-  checkoutId: string
-): Promise<boolean> {
-  for (const provider of billingProviders(s).all()) {
-    const found = await provider.stripe.checkout.sessions
-      .retrieve(checkoutId)
-      .catch(() => null);
-    if (found !== null) return found.status === 'open';
-  }
-  throw new Error(`billing: no provider holds checkout ${checkoutId}`);
-}
-
-export async function membershipsCharged(
-  s: ProductHarness,
-  accountId: string
-): Promise<number> {
-  const everywhere = await subscriptionsEverywhere(s, accountId);
-  return everywhere
-    .flatMap((at) => at.subscriptions)
-    .filter((sub) => membershipStatusOf(sub.status) !== 'ended').length;
-}
-
 export const CHECKOUT_HARNESS_ACTIONS = [
+  fillTestCheckout,
+  returnFromPortal,
   openCheckout,
   goBackFromCheckout,
   payAtCheckoutUnconfirmed,

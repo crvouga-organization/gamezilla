@@ -29,7 +29,7 @@ Feature: End a game of Word Tiles
     Scenario: A placement that scores starts the count of scoreless turns again
       Given Alice and Bob have passed five turns in a row with Alice holding C, A, T, D, O, G and S
       When Alice places CAT from g8 to i8
-      Then Bob has the turn
+      Then it is Bob's turn
       And the game has no scoreless turns in a row
 
   Rule: Players tied for the highest score share the win

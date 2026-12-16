@@ -6,6 +6,7 @@ import {
   formatScenarioFailure,
   undefinedStepSnippet,
 } from '@pkgs/gherkin-shared-ts/failure';
+import { takeObservedCases } from '@pkgs/gherkin-shared-ts/observed-cases';
 import type { SpecScenario, SpecStep } from '@pkgs/gherkin-shared-ts/parse';
 import { parseFeature } from '@pkgs/gherkin-shared-ts/parse';
 import type {
@@ -14,7 +15,6 @@ import type {
   StepMatch,
 } from '@pkgs/gherkin-shared-ts/registry';
 import {
-  isHostLimit,
   matchStep,
   scenarioVariants,
   worldLifecycle,
@@ -123,10 +123,11 @@ function variantContext(
 async function runScenario(
   run: ScenarioRun,
   ctx: ScenarioContext
-): Promise<boolean> {
+): Promise<string[]> {
   const { options, scenario } = run;
   const lifecycle = worldLifecycle(ctx);
   const world = await lifecycle.create(ctx);
+  takeObservedCases(world);
   const outcomes: StepOutcome[] = [];
   return withScenarioCleanup(
     async () => {
@@ -137,13 +138,6 @@ async function runScenario(
           await runWorldStep({ world, lifecycle }, match, step);
           outcomes.push(outcome(step, 'passed'));
         } catch (cause) {
-          if (isHostLimit(cause)) {
-            const skipped = scenario.steps.length - index - 1;
-            console.warn(
-              `${options.featureUri}:${String(step.line)} ${runName(scenario, ctx)}: ${messageOf(cause)} — ${String(skipped)} later step(s) skipped`
-            );
-            return false;
-          }
           await lifecycle.failed?.(world, cause).catch((error: unknown) => {
             console.warn(
               `${options.featureUri}:${String(step.line)} ${runName(scenario, ctx)}: capturing failure evidence failed: ${String(error)}`
@@ -170,7 +164,7 @@ async function runScenario(
           );
         }
       }
-      return true;
+      return takeObservedCases(world);
     },
     () => lifecycle.dispose(world)
   );
@@ -182,6 +176,7 @@ async function scenarioTest(
   source: string
 ): Promise<void> {
   const { options } = run;
+  let cases: string[] = [];
   const record = (status: 'pass' | 'fail', detail?: string) => {
     if (options.reportDir === undefined) return;
     recordScenario({
@@ -191,19 +186,19 @@ async function scenarioTest(
       featureSource: source,
       layer: options.layer ?? 'system',
       scenarioName: run.scenario.name,
+      cases,
       variant: ctx.variant?.id,
       status,
       detail,
     });
   };
-  let completed: boolean;
   try {
-    completed = await runScenario(run, ctx);
+    cases = await runScenario(run, ctx);
   } catch (cause) {
     record('fail', failureDetail(cause));
     throw cause;
   }
-  if (completed) record('pass');
+  record('pass');
 }
 
 const MAX_AGGREGATE_DEPTH = 32;
@@ -227,7 +222,15 @@ function failureDetail(error: unknown): string {
   return text.split('\n')[0] ?? text;
 }
 
-export function runFeature(source: string, options: RunFeatureOptions): void {
+export function runFeature(
+  source: string,
+  options: RunFeatureOptions,
+  register: (
+    name: string,
+    run: () => Promise<void>,
+    timeout?: number
+  ) => void = test
+): void {
   const feature = parseFeature(source, options.featureUri);
   const selected = tagFilter(options.tags ?? process.env['SPEC_TAGS']);
   const skipped = new Set(options.skip ?? []);
@@ -238,7 +241,7 @@ export function runFeature(source: string, options: RunFeatureOptions): void {
       if (!selected(scenario.tags) || skipped.has(scenario.name)) continue;
       const run = { options, featureName: feature.name, scenario };
       for (const { name, ctx } of scenarioRuns(run))
-        test(
+        register(
           name,
           () =>
             ctx instanceof Error

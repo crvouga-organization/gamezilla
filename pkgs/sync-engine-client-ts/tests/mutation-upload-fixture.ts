@@ -31,9 +31,7 @@ export async function queueWith(args: readonly string[]) {
 
 export async function drain(
   db: Awaited<ReturnType<typeof queueWith>>,
-  postBatch: (
-    rows: readonly MutationUploadRow[]
-  ) => Promise<MutationUploadResult>,
+  postBatch: (rows: readonly MutationUploadRow[]) => Promise<unknown>,
   requiresOnline?: (name: string) => Promise<boolean>
 ) {
   const { clock, timers } = createHarnessClock({ startMs: 10_000 });

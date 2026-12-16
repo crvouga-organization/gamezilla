@@ -8,7 +8,7 @@ Feature: Place words on the board
       Given Alice and Bob have started Word Tiles with Alice holding C, A, T, D, O, G and S
       When Alice places CAT from g8 to i8
       Then the board shows CAT from g8 to i8
-      And Bob has the turn
+      And it is Bob's turn
 
     Scenario: A first word away from the centre square is refused
       Given Alice and Bob have started Word Tiles with Alice holding C, A, T, D, O, G and S

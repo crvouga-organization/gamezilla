@@ -21,6 +21,16 @@ export type PullToRefreshPhase =
   | 'refreshing'
   | 'settling';
 
+export type PullToRefreshContentAttrs = {
+  readonly 'data-pulling'?: '' | undefined;
+  readonly 'data-pull-settling'?: '' | undefined;
+  readonly 'data-pull-refreshing'?: '' | undefined;
+};
+
+export type PullToRefreshHostAttrs = {
+  readonly 'data-pull-refresh-phase'?: PullToRefreshPhase | undefined;
+};
+
 export type PullToRefreshState =
   | { readonly phase: 'idle' }
   | { readonly phase: 'pending'; readonly start: PullPoint }

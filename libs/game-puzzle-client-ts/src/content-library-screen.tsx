@@ -363,9 +363,13 @@ function useLibraryHome(props: {
   });
   const preview = game.client.Preview;
   const Preview = dynamicComponent(() => preview);
-  const packs = createMemo(() =>
-    props.room ? [roomEdition(props.room), ...lists.bundled()] : lists.bundled()
-  );
+  const openedWithRoom = untrack(() => props.room !== undefined);
+  const packs = createMemo(() => {
+    const starters = lists.bundled();
+    if (!props.room) return starters;
+    const shared = roomEdition(props.room);
+    return openedWithRoom ? [shared, ...starters] : [...starters, shared];
+  });
   const { openEdition, player, resume } = usePackActions(props);
   return {
     game,

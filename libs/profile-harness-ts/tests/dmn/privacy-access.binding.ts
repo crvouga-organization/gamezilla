@@ -1,7 +1,12 @@
+import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
 import { capabilityKey } from '@libs/permissions-shared-ts/capabilities';
 import { CASE_NOW_MS, factsOf } from '@libs/permissions-shared-ts/people';
 import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
 import { decidePrivacyAccess } from '@libs/permissions-shared-ts/privacy-permission';
+import {
+  authorizeOperation,
+  serverEnforcementLayer,
+} from '@libs/permissions-shared-ts/server';
 import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
 import { decide } from '@pkgs/permissions-shared-ts/decision';
 import type { DenialReason } from '@pkgs/permissions-shared-ts/policy';
@@ -21,6 +26,28 @@ function hasReasonText(reason: DenialReason): reason is keyof typeof REASONS {
 bindDecisions({
   spec: 'privacy-access',
   layers: {
+    'server enforcement': serverEnforcementLayer({
+      tables: BILLING_TABLES,
+      operationFor(input) {
+        if (input['has a connection'] !== 'yes') return null;
+        const command =
+          input['what they want to do'] === 'delete their account'
+            ? 'confirmAccountDeletion'
+            : 'requestPersonalDataExport';
+        return (c) =>
+          authorizeOperation(command)({
+            ...c,
+            env: {
+              ...c.env,
+              authenticatedAtMs:
+                c.nowMs -
+                (input['account proof is less than 10 minutes old'] === 'yes'
+                  ? 0
+                  : 600_000),
+            },
+          });
+      },
+    }),
     'application decision': {
       decide(input) {
         const policy = policyAt(DEFAULT_PERMISSION_POLICY, CASE_NOW_MS);

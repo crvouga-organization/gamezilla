@@ -1,0 +1,10 @@
+line	comparison	review
+1	"it is {actor}'s turn" (libs/games-harness-ts/tests/steps/game-sessions.steps.ts:180) vs "{actor} has the turn" (libs/word-tiles-harness-ts/tests/steps/word-tiles-table.steps.ts:171)	UNVERIFIED
+2	"{actor} turns sounds on" (libs/games-harness-ts/tests/steps/puzzle-hearing.steps.ts:65) vs "{actor} turns sounds back on" (libs/runtime-harness-ts/tests/steps/connection-continuity.steps.ts:15)	UNVERIFIED
+3	"{actor} is back on their own profile" (libs/profile-harness-ts/tests/steps/avatar-shortcut.steps.ts:22) vs "{actor} is (still )on Profile" (libs/runtime-harness-ts/tests/steps/app-shell.steps.ts:34)	UNVERIFIED
+4	"her device could not save her first step to the right" (libs/runtime-harness-ts/src/sokoban-recovery.steps.ts:100) vs "his device could not save his first step to the right" (libs/sokoban-harness-ts/tests/steps/save-retry.steps.ts:31)	UNVERIFIED
+5	"Alice's board has {int} columns and {int} rows" (libs/sokoban-harness-ts/tests/steps/building.steps.ts:116) vs "Alice's board still has {int} columns and {int} rows" (libs/sokoban-harness-ts/tests/steps/building.steps.ts:122)	UNVERIFIED
+6	"Alice is offered undo but no redo for her draft" (libs/sokoban-harness-ts/tests/steps/building.steps.ts:179) vs "Alice is offered redo but no undo for her draft" (libs/sokoban-harness-ts/tests/steps/building.steps.ts:182)	UNVERIFIED
+7	"the worker stands on {string}" (libs/sokoban-harness-ts/tests/steps/play.steps.ts:127) vs "the worker still stands on {string}" (libs/sokoban-harness-ts/tests/steps/play.steps.ts:131)	UNVERIFIED
+8	"a crate stands on {string}" (libs/sokoban-harness-ts/tests/steps/play.steps.ts:146) vs "a crate still stands on {string}" (libs/sokoban-harness-ts/tests/steps/play.steps.ts:150)	UNVERIFIED
+9	"Bob sees {int} move(s) and {int} push(es)" (libs/sokoban-harness-ts/tests/steps/play.steps.ts:154) vs "Bob still sees {int} move(s) and {int} push(es)" (libs/sokoban-harness-ts/tests/steps/play.steps.ts:161)	UNVERIFIED

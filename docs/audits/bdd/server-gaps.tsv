@@ -1,0 +1,19 @@
+path	obligation	input	outputs_required	verdict	owner_review
+specs/billing/access.dmn	agree:access:server enforcement	who is asking=guest/what they want to do=see the billing plans/payments are offered=yes	answer	FAIL	Bundled plans
+specs/billing/access.dmn	agree:access:server enforcement	who is asking=guest/what they want to do=see the billing plans/payments are offered=no	answer	FAIL	Bundled plans
+specs/billing/access.dmn	agree:access:server enforcement	who is asking=free account/what they want to do=see the billing plans/payments are offered=yes	answer	FAIL	Bundled plans
+specs/billing/access.dmn	agree:access:server enforcement	who is asking=free account/what they want to do=see the billing plans/payments are offered=no	answer	FAIL	Bundled plans
+specs/billing/access.dmn	agree:access:server enforcement	who is asking=Plus member/what they want to do=see the billing plans/payments are offered=yes	answer	FAIL	Bundled plans
+specs/billing/access.dmn	agree:access:server enforcement	who is asking=Plus member/what they want to do=see the billing plans/payments are offered=no	answer	FAIL	Bundled plans
+specs/profile/privacy-access.dmn	agree:privacy-access:server enforcement	who is asking=guest/what they want to do=delete their account/has a connection=no/account proof is less than 10 minutes old=yes	answer	FAIL	Offline refusal
+specs/profile/privacy-access.dmn	agree:privacy-access:server enforcement	who is asking=guest/what they want to do=delete their account/has a connection=no/account proof is less than 10 minutes old=no	answer	FAIL	Offline refusal
+specs/profile/privacy-access.dmn	agree:privacy-access:server enforcement	who is asking=guest/what they want to do=take a personal-data export/has a connection=no/account proof is less than 10 minutes old=yes	answer	FAIL	Offline refusal
+specs/profile/privacy-access.dmn	agree:privacy-access:server enforcement	who is asking=guest/what they want to do=take a personal-data export/has a connection=no/account proof is less than 10 minutes old=no	answer	FAIL	Offline refusal
+specs/profile/privacy-access.dmn	agree:privacy-access:server enforcement	who is asking=free account/what they want to do=delete their account/has a connection=no/account proof is less than 10 minutes old=yes	answer	FAIL	Offline refusal
+specs/profile/privacy-access.dmn	agree:privacy-access:server enforcement	who is asking=free account/what they want to do=delete their account/has a connection=no/account proof is less than 10 minutes old=no	answer	FAIL	Offline refusal
+specs/profile/privacy-access.dmn	agree:privacy-access:server enforcement	who is asking=free account/what they want to do=take a personal-data export/has a connection=no/account proof is less than 10 minutes old=yes	answer	FAIL	Offline refusal
+specs/profile/privacy-access.dmn	agree:privacy-access:server enforcement	who is asking=free account/what they want to do=take a personal-data export/has a connection=no/account proof is less than 10 minutes old=no	answer	FAIL	Offline refusal
+specs/profile/privacy-access.dmn	agree:privacy-access:server enforcement	who is asking=Plus member/what they want to do=delete their account/has a connection=no/account proof is less than 10 minutes old=yes	answer	FAIL	Offline refusal
+specs/profile/privacy-access.dmn	agree:privacy-access:server enforcement	who is asking=Plus member/what they want to do=delete their account/has a connection=no/account proof is less than 10 minutes old=no	answer	FAIL	Offline refusal
+specs/profile/privacy-access.dmn	agree:privacy-access:server enforcement	who is asking=Plus member/what they want to do=take a personal-data export/has a connection=no/account proof is less than 10 minutes old=yes	answer	FAIL	Offline refusal
+specs/profile/privacy-access.dmn	agree:privacy-access:server enforcement	who is asking=Plus member/what they want to do=take a personal-data export/has a connection=no/account proof is less than 10 minutes old=no	answer	FAIL	Offline refusal

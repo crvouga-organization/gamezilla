@@ -5,6 +5,7 @@ import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 import { errors } from '@pkgs/ui-testing-root-shared-ts/observations';
 import {
+  closeApp,
   partition,
   resetActor,
   restartApp,
@@ -198,6 +199,7 @@ export function defineProductSystem(
     actions: [
       spawnActor,
       resetActor,
+      closeApp,
       restartApp,
       partition,
       restoreNetwork,

@@ -158,6 +158,23 @@ function createLockState(props: GameBoardProps) {
   });
 }
 
+function createCountdownTimer(timers: ReturnType<typeof useTimers>) {
+  let handle: unknown = null;
+  const stop = (): void => {
+    if (handle !== null) timers.clearTimeout(handle);
+    handle = null;
+  };
+  const start = (delayMs: number, onFire: () => void): void => {
+    stop();
+    handle = timers.setTimeout(() => {
+      handle = null;
+      onFire();
+    }, delayMs);
+  };
+  onCleanup(stop);
+  return { stop, start };
+}
+
 function createLockOn(
   props: GameBoardProps,
   canFire: () => boolean,
@@ -165,37 +182,41 @@ function createLockOn(
 ) {
   const cues = useGameCuePort();
   const clock = useClock();
-  const timers = useTimers();
+  const timer = createCountdownTimer(useTimers());
   const [lock, setLock] = createLockState(props);
   const locked = (): string | null => lock()?.cell ?? null;
   const remaining = createLockCountdown(() => lock()?.deadline ?? null);
-  let countdown: unknown = null;
-  const stopCountdown = (): void => {
-    if (countdown !== null) timers.clearTimeout(countdown);
-    countdown = null;
-  };
   const release = (): void => {
-    stopCountdown();
+    timer.stop();
     setLock(null);
   };
-  onCleanup(stopCountdown);
+  createEffect(
+    () => `${props.position}\0${props.syncKey}`,
+    (value, previous) => {
+      if (previous !== undefined && value !== previous) timer.stop();
+    }
+  );
   createEffect(canFire, (live) => {
     if (!live) release();
   });
   const lockOn = (cell: string): void => {
-    stopCountdown();
     setLock({ cell, deadline: clock.now() + LOCK_ON_MS });
     cues.play('sonar-ping');
-    countdown = timers.setTimeout(
-      () =>
-        untrack(() => {
-          countdown = null;
-          if (locked() !== cell || !canFire()) return;
+    timer.start(LOCK_ON_MS, () =>
+      untrack(() => {
+        if (locked() === cell && canFire()) {
           setLock(null);
           fire(cell);
-        }),
-      LOCK_ON_MS
+        }
+      })
     );
+  };
+  const toggle = (cell: string): void => {
+    if (!canFire()) return;
+    if (locked() === cell) {
+      cues.feel?.('deselect');
+      release();
+    } else lockOn(cell);
   };
   return {
     locked,
@@ -204,13 +225,7 @@ function createLockOn(
     lockOn: (cell: string): void => {
       if (canFire()) lockOn(cell);
     },
-    toggle: (cell: string): void => {
-      if (!canFire()) return;
-      if (locked() === cell) {
-        cues.feel?.('deselect');
-        release();
-      } else lockOn(cell);
-    },
+    toggle,
   };
 }
 

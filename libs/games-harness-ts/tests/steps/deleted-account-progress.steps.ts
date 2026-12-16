@@ -69,22 +69,19 @@ export async function puzzleProgressBeforeDeletion(
   await w.s.apply(leaveGamePuzzleStats, actor);
 }
 
-Given(
-  '{actor} had a settled puzzle rating on the deleted account',
-  async (w) => {
-    expect(recall(w, DELETED_RATING)).toBeGreaterThan(1500);
-    expect(recall(w, DELETED_LABEL)).not.toContain('?');
-  }
-);
+Given('Alice had a settled puzzle rating on the deleted account', async (w) => {
+  expect(recall(w, DELETED_RATING)).toBeGreaterThan(1500);
+  expect(recall(w, DELETED_LABEL)).not.toContain('?');
+});
 
 Given(
-  "{actor}'s deleted account had solved puzzles in its game log",
+  "Alice's deleted account had solved puzzles in its game log",
   async (w) => {
     expect(recall(w, DELETED_SOLVED)).toBeGreaterThan(0);
   }
 );
 
-Given("{actor}'s deleted account had saved a custom feed target", async (w) => {
+Given("Alice's deleted account had saved a custom feed target", async (w) => {
   expect(recall(w, DELETED_FEED_TARGET)).toMatchObject({ mode: 'custom' });
 });
 

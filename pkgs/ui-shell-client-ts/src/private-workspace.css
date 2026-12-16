@@ -25,8 +25,7 @@ body {
   visibility: hidden;
 }
 
-.msh-switcher button,
-.msh-bar button {
-  min-width: var(--ui-space-xl);
-  min-height: var(--ui-space-xl);
+.msh-bar [role="group"] button {
+  min-width: 24px;
+  min-height: 24px;
 }

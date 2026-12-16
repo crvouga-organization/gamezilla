@@ -90,6 +90,7 @@ export const stopWaiting = defineAction({
   ) => {
     const client = deviceAt(s, spec);
     await client.refresh();
+    s.last.leavePerson = spec.person;
     s.last.leave = await client.stop({
       participantId:
         spec.participantId ?? client.view()?.participantId ?? 'unknown-wait',
@@ -128,6 +129,7 @@ export const changeRange = defineAction({
           : {}),
       },
     ];
+    s.last.updatePerson = spec.person;
     s.last.update = await client.change(request, formulas);
     s.last.offline = s.last.update === null;
     if (s.last.update?.updated) {
@@ -217,6 +219,7 @@ export const repeatChange = defineAction({
       spec.participantId ?? s.refs.get(spec.person) ?? 'unknown-wait';
     const record = s.changes.get(participantId)?.[(spec.number ?? 1) - 1];
     if (record === undefined) throw new Error('no earlier change request');
+    s.last.updatePerson = spec.person;
     s.last.update = await deviceAt(s, spec).change(
       record.request,
       record.formulas

@@ -62,7 +62,7 @@ export const recipes = {
     align: 'center',
     justify: 'center',
   },
-  prompt: { direction: 'horizontal', justify: 'center' },
+  prompt: { direction: 'horizontal', justify: 'center', self: 'stretch' },
   diagnostics: {
     direction: 'vertical',
     kind: 'well',

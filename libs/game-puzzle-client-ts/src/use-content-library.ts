@@ -1,5 +1,8 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { starterEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
+import {
+  BUNDLED_OWNER_ID,
+  starterEditions,
+} from '@libs/game-puzzle-shared-ts/bundled-content';
 import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
 import { contentDocuments } from '@libs/game-puzzle-shared-ts/content-publication';
 import {
@@ -67,4 +70,30 @@ export function useContentLibrary(
       revisions.isLoading()
   );
   return { library, isLoading };
+}
+
+export function usePlatformPacksReady(
+  gameId: Accessor<string>,
+  ready: Accessor<boolean>,
+  library: Accessor<ContentLibrary>
+): Accessor<boolean> {
+  const packs = createQuery(
+    () => sql<{ id: string }>`SELECT r.id
+      FROM puzzle_content_publications p
+      INNER JOIN puzzle_content_revisions r ON r.id = p.published_revision_id
+      WHERE p.game_id = ${ready() ? gameId() : null} AND p.owner_id = ${BUNDLED_OWNER_ID}
+        AND p.kind = 'pack' AND p.status = 'published'
+        AND p.deleted_at IS NULL AND r.deleted_at IS NULL`
+  );
+  return createMemo(() => {
+    if (!ready() || packs.isLoading()) return false;
+    const { documents, revisions } = library();
+    return packs
+      .rows()
+      .every(
+        ({ id }) =>
+          documents.some((row) => row.published_revision_id === id) &&
+          revisions.some((row) => row.id === id)
+      );
+  });
 }

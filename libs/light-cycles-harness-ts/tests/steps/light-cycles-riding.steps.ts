@@ -156,27 +156,19 @@ When(
 );
 
 Given(
-  '{actor} has quickly steered {lightCyclesRider} {lightCyclesHeading} and then {lightCyclesHeading}',
+  'Alice has quickly steered {lightCyclesRider} {lightCyclesHeading} and then {lightCyclesHeading}',
   async (
     w,
-    ...[, rider, first, then]: [
-      string,
-      LightCyclesRiderName,
-      LightCyclesDirection,
-      LightCyclesDirection,
-    ]
+    rider: LightCyclesRiderName,
+    first: LightCyclesDirection,
+    then: LightCyclesDirection
   ) => {
     await w.s.apply(steerQuickly, rider, [first, then]);
   }
 );
 Given(
-  '{actor} has quickly steered {lightCyclesRider} {lightCyclesHeading}',
-  async (
-    w,
-    _actor: string,
-    rider: LightCyclesRiderName,
-    heading: LightCyclesDirection
-  ) => {
+  'Alice has quickly steered {lightCyclesRider} {lightCyclesHeading}',
+  async (w, rider: LightCyclesRiderName, heading: LightCyclesDirection) => {
     await w.s.apply(steerQuickly, rider, [heading]);
   }
 );
@@ -222,15 +214,12 @@ Given(
     w.s.apply(winRound, rider, round)
 );
 Given(
-  '{actor} had steered {lightCyclesRider} {lightCyclesHeading} when the {lightCyclesRound} round ended',
+  'Alice had steered {lightCyclesRider} {lightCyclesHeading} when the {lightCyclesRound} round ended',
   (
     w,
-    ...[, rider, heading, round]: [
-      string,
-      LightCyclesRiderName,
-      LightCyclesDirection,
-      number,
-    ]
+    rider: LightCyclesRiderName,
+    heading: LightCyclesDirection,
+    round: number
   ) => w.s.apply(steerAsRoundEnds, { rider, heading }, round)
 );
 

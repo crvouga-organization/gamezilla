@@ -46,6 +46,7 @@ type ProductShell = (props: {
   story: () => JSX.Element;
   id: string;
   route: unknown;
+  table: unknown;
   args: unknown;
 }) => JSX.Element;
 
@@ -76,6 +77,7 @@ function withOptionalRouter(
             story={story}
             id={shellStory.id}
             route={parameters['storyRoute']}
+            table={parameters['table']}
             spaceViewpoint={shellStory.spaceViewpoint}
             args={shellStory.args}
           />

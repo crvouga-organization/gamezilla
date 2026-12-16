@@ -2,6 +2,10 @@ import { expect, setDefaultTimeout, test } from 'bun:test';
 import { SeedPlatformPacks } from '@libs/game-puzzle-server-ts/seed-platform-packs';
 import { platformEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
 import {
+  discoverContent,
+  readContentLibrary,
+} from '@libs/game-puzzle-shared-ts/content-library';
+import {
   PLATFORM_PACK_LIMIT,
   puzzleContentPlatformPacks,
   puzzleContentPublished,
@@ -281,5 +285,57 @@ test('more packs than a library lists are refused before anything is written', a
       `exceed the ${String(PLATFORM_PACK_LIMIT)}`
     );
     expect(Object.values(await counts(db)).every((n) => n === 0)).toBe(true);
+  });
+});
+
+test('obsolete bundled packs absent from the catalog are withdrawn and republished if restored', async () => {
+  await withDb(async (db) => {
+    const [alpha, beta] = packs();
+    if (alpha === undefined || beta === undefined) throw new Error('packs');
+    await seeder(db).run(SET([alpha, beta]));
+    await seeder(db, 60_000).run(SET([alpha]));
+    const active = await puzzleContentPlatformPacks.run(
+      { db: query(db), env },
+      { gameId: 'pile' }
+    );
+    expect(
+      (active['puzzle_content_publications'] ?? []).map((row) => ({
+        id: row['id'],
+        status: row['status'],
+      }))
+    ).toEqual([
+      { id: 'bundled:pile:alpha', status: 'published' },
+      { id: 'bundled:pile:beta', status: 'withdrawn' },
+    ]);
+    const discoveredAfterRetire = discoverContent(
+      await readContentLibrary(db),
+      'pile'
+    ).map((rev) => rev.document_id);
+    expect(discoveredAfterRetire).toContain('bundled:pile:alpha');
+    expect(discoveredAfterRetire).not.toContain('bundled:pile:beta');
+    const retired = await db.query(
+      sql<QueryRow>`SELECT status FROM puzzle_content_documents WHERE id = ${'bundled:pile:beta'}`
+    );
+    expect(retired[0]?.['status']).toBe('withdrawn');
+
+    await seeder(db, 120_000).run(SET([alpha, beta]));
+    const restored = await puzzleContentPlatformPacks.run(
+      { db: query(db), env },
+      { gameId: 'pile' }
+    );
+    expect(
+      (restored['puzzle_content_publications'] ?? []).map((row) => ({
+        id: row['id'],
+        status: row['status'],
+      }))
+    ).toEqual([
+      { id: 'bundled:pile:alpha', status: 'published' },
+      { id: 'bundled:pile:beta', status: 'published' },
+    ]);
+    const discoveredAfterRestore = discoverContent(
+      await readContentLibrary(db),
+      'pile'
+    ).map((rev) => rev.document_id);
+    expect(discoveredAfterRestore).toContain('bundled:pile:beta');
   });
 });

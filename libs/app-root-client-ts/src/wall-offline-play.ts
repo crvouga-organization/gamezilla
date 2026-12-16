@@ -44,10 +44,20 @@ export function prepareOfflinePlay(
     return;
   }
   const workers = navigator.serviceWorker;
-  const controlled = () =>
-    workers.controller?.scriptURL.endsWith('/offline-play.js') === true;
-  setAvailability(controlled() ? 'ready' : 'preparing');
-  const report = () => setAvailability(controlled() ? 'ready' : 'unavailable');
+  const connected = !preference.isOffline() && navigator.onLine !== false;
+  setAvailability(
+    workers.controller?.scriptURL.endsWith('/offline-play.js')
+      ? 'ready'
+      : connected
+        ? 'preparing'
+        : 'unavailable'
+  );
+  const report = () =>
+    setAvailability(
+      workers.controller?.scriptURL.endsWith('/offline-play.js')
+        ? 'ready'
+        : 'unavailable'
+    );
   let disposed = false;
   let unsubscribe: (() => void) | undefined;
   onCleanup(() => {

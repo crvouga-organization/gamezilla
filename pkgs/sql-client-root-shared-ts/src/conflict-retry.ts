@@ -1,5 +1,8 @@
-import type { SqlClient } from './interface';
-import { propagateRequestMeta } from './statement-cache';
+import type { SqlClient, SqlTransactionMode } from './interface';
+import {
+  propagateRequestMeta,
+  RETRIES_CONFLICTS_SYMBOL,
+} from './statement-cache';
 import { isTransientConflict } from './transient-conflict';
 
 export const CONFLICT_RETRY_ATTEMPTS = 6;
@@ -15,10 +18,10 @@ export function backoffWindowMs(attempt: number): number {
   return Math.min(MAX_BACKOFF_MS, BASE_BACKOFF_MS * 2 ** (attempt - 1));
 }
 
-const RETRYING = Symbol('retries-conflicting-transactions');
+const RETRYING = RETRIES_CONFLICTS_SYMBOL;
 
 function retriesConflicts(client: SqlClient): boolean {
-  return RETRYING in client && client[RETRYING] === true;
+  return Reflect.get(client, RETRYING) === true;
 }
 
 export async function withConflictRetry<T>(
@@ -41,10 +44,11 @@ export async function withConflictRetry<T>(
 
 export async function retryConflictingTransaction<T>(
   db: SqlClient,
-  body: (tx: SqlClient) => Promise<T>
+  body: (tx: SqlClient) => Promise<T>,
+  mode?: SqlTransactionMode
 ): Promise<T> {
-  if (retriesConflicts(db)) return db.transaction(body);
-  return withConflictRetry(() => db.transaction(body));
+  if (retriesConflicts(db)) return db.transaction(body, mode);
+  return withConflictRetry(() => db.transaction(body, mode));
 }
 
 export function retryingConflicts(

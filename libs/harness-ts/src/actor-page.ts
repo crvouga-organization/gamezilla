@@ -89,10 +89,10 @@ export async function tabTo(
 ): Promise<void> {
   if (productExtra(s).ui.kind === 'solid-dom') {
     const page = await actorPage(s, actorId);
-    const lap = () => sequentialFocusOrder(page).length + 1;
-    for (let press = 0; press <= lap(); press += 1) {
+    const lap = sequentialFocusOrder(page).length + 2;
+    for (let press = 0; press <= lap; press += 1) {
       if (keyboardElement(page)?.getAttribute('data-testid') === testId) return;
-      await pressTab(s, page);
+      if (press < lap) await pressTab(s, page);
     }
     throw new Error(`${actorId}'s keyboard never reached ${testId}`);
   }

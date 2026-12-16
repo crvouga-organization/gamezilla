@@ -2,6 +2,10 @@ import { t } from '@lingui/core/macro';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 
 function errorText(reason: string): string {
+  if (reason.startsWith('already chosen: ')) {
+    const cell = reason.slice('already chosen: '.length);
+    return t`You already chose square ${cell}.`;
+  }
   const messages: Readonly<Record<string, string>> = {
     'choose Play Bots to play against a bot': t`Choose Play against bots to play against a bot.`,
     'choose Play Friend to play with another person': t`Choose Play with friends to play with another person.`,
@@ -21,6 +25,11 @@ function errorText(reason: string): string {
     cancelled: t`This game is cancelled.`,
     'invalid time choice': t`Choose whole minutes from 1 to 180 and whole added seconds from 0 to 60.`,
     'difficulty not offered': t`Choose a bot difficulty offered by this game.`,
+    'not a Quoridor player': t`You are watching this Quoridor game. Only players can move.`,
+    'Quoridor turn: South': t`It is South's turn.`,
+    'Quoridor turn: North': t`It is North's turn.`,
+    'Quoridor turn: West': t`It is West's turn.`,
+    'Quoridor turn: East': t`It is East's turn.`,
     'move is illegal': t`That move is not legal in this position.`,
     'only the participant to move may play': t`Only the participant whose turn it is can move.`,
     'not your invitation': t`That invitation is no longer yours to accept or decline.`,

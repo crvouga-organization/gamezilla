@@ -48,5 +48,14 @@ describe('localhost OAuth callback origins', () => {
     expect(
       isTrustedCallbackUrl('https://localhost/sso-callback', trusted)
     ).toBe(false);
+    expect(isTrustedCallbackUrl('exp://evil/sso-callback', trusted)).toBe(
+      false
+    );
+    expect(
+      isTrustedCallbackUrl('http://localhost:5173/sso-callback', trusted)
+    ).toBe(false);
+    expect(
+      isTrustedCallbackUrl('http://127.0.0.1:8081/sso-callback', trusted)
+    ).toBe(false);
   });
 });

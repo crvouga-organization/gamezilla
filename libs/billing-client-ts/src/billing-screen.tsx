@@ -293,8 +293,42 @@ function useCheckoutActions(
   };
 }
 
-/** `/more/billing`: wires `BillingScreenView` to membership, permissions and checkout. */
+function useNativeStorePrices(
+  storeBilling: StoreBillingPort | undefined
+): Accessor<Readonly<Record<string, string>>> {
+  const [prices, setPrices] = createSignal<Readonly<Record<string, string>>>(
+    {}
+  );
+  createEffect(
+    () => storeBilling,
+    (billing) => {
+      if (billing === undefined) {
+        setPrices({});
+        return;
+      }
+      let active = true;
+      void billing
+        .loadProducts(PLUS_MEMBERSHIP_OFFER.switchablePriceKeys)
+        .then((offers) => {
+          if (!active) return;
+          const map: Record<string, string> = {};
+          for (const item of offers) {
+            map[item.priceKey] = item.displayPrice;
+          }
+          setPrices(map);
+        })
+        .catch(() => undefined);
+      return () => {
+        active = false;
+      };
+    }
+  );
+  return prices;
+}
+
 export function BillingScreen(): JSX.Element {
+  const env = useOptionalClientEnv();
+  const storePrices = useNativeStorePrices(env?.storeBilling);
   const subscribeDecision = useDecision(PERMISSION.billingSubscribe);
   const checkoutReturn = useCheckoutReturnTracking();
   const view = useBillingView(subscribeDecision, checkoutReturn);
@@ -330,6 +364,7 @@ export function BillingScreen(): JSX.Element {
       offer={PLUS_MEMBERSHIP_OFFER}
       locale={i18n().locale}
       formatDate={dateFormatterFor(() => i18n().locale)}
+      storePrices={storePrices()}
       onRefresh={refresh}
       actions={{
         subscribe: startCheckout,

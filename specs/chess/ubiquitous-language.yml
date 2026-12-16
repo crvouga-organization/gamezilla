@@ -1,7 +1,7 @@
 # The ubiquitous language of the Chess context: chess puzzles played in a
 # space, and game sessions. Chess rules are cited from the FIDE Laws of Chess, not redefined.
 # Terms other contexts own are borrowed (from: <domain>) with the spelling the
-# context map publishes.
+# context map in “Product behavior and evidence” publishes.
 context: Chess
 purpose: >-
   game sessions with configurable White and Black, and an endless feed of chess puzzles a person solves in their space, with
@@ -345,8 +345,11 @@ terms:
 
   - term: half credit
     definition: >-
-      What a solve after a hint earns toward the puzzle rating: the same
-      rating change as a wrong move, and less than a clean solve.
+      A solve after a hint and a wrong move earn equal credit, less than
+      a clean solve. With the same starting rating and uncertainty on the
+      same puzzle, both change the rating equally. For a settled rating of
+      1500 and a puzzle rated 1300, both lower the rating. At the floor
+      of 400 both leave the rating at 400.
 
   - term: retry the puzzle
     definition: >-
@@ -455,10 +458,12 @@ terms:
 
   - term: rating change
     definition: >-
-      How much one rated attempt moved the solver's puzzle rating. It shows as
-      soon as the attempt's outcome is decided: "+N" after a solve, "−N"
-      after a wrong move, a skip or a shown solution. An unrated attempt shows
-      that it is unrated instead, and a watcher sees none.
+      How much one rated attempt moved the solver's puzzle rating, shown as
+      soon as the outcome is decided. A clean solve earns full credit. Skipping
+      or showing the solution earns no credit. The direction for half credit
+      depends on difficulty relative to the solver's rating. No result takes
+      the rating below 400 or above 3000. An unrated attempt is marked as
+      such. A watcher sees no rating change.
     forms: [rating changes]
     avoid: [delta, rating diff, rating difference]
 

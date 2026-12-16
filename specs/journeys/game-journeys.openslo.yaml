@@ -36,6 +36,7 @@ metadata:
   name: people-can-play-games-end-to-end
   displayName: People can play games from start to finish
   labels:
+    evidence-schedule: daily
     tier: "0"
 spec:
   description: >-

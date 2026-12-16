@@ -8,6 +8,8 @@ import type { SpecVariants } from '@pkgs/conformance-shared-ts/variants';
 
 import type { EvidenceRule, LineId, Rule } from './lines';
 import { LINES, SERVER_AGREEMENT } from './lines';
+import type { RequiredEvidence } from './required-evidence';
+import { comparisonProblem } from './required-evidence';
 import type { VariantCell, VariantEvidence } from './variant-evidence';
 import {
   key,
@@ -26,6 +28,7 @@ export type ReportSpec = {
   readonly live: boolean;
   readonly accessibility: boolean;
   readonly scenarios: readonly string[];
+  readonly required?: readonly RequiredEvidence[];
   readonly temporalProperties: readonly string[];
 };
 
@@ -39,6 +42,11 @@ export type ReportInput = {
   readonly records: readonly EvidenceRecord[];
   readonly malformed: readonly string[];
   readonly variants: ReadonlyMap<string, SpecVariants>;
+  readonly routes: readonly {
+    name: string;
+    feature: string | undefined;
+    caseId: string;
+  }[];
   readonly closure: readonly string[];
   readonly capabilities: readonly {
     readonly id: string;
@@ -196,6 +204,33 @@ function coverageProblems(
   });
 }
 
+function requiredProblems(
+  rule: EvidenceRule,
+  spec: ReportSpec,
+  fresh: ReadonlyMap<string, Obligation>
+): string[] {
+  const out: string[] = [];
+  if (spec.kind !== 'objectives' && spec.kind !== 'decisions') return out;
+  const requirements =
+    spec.required?.filter(
+      (r) => r.layer === rule.layer && (rule.obligation?.test(r.id) ?? true)
+    ) ?? [];
+  if (!requirements.length)
+    out.push(
+      `${spec.path}: missing required evidence manifest for ${rule.layer}`
+    );
+  for (const required of requirements) {
+    const actual = fresh.get(key(rule.layer, required.id));
+    if (!actual) {
+      out.push(`${spec.path}: not run — ${required.id}`);
+    } else if (actual.status === 'pass') {
+      const problem = comparisonProblem(required, actual);
+      if (problem) out.push(`${spec.path}: ${required.id} — ${problem}`);
+    }
+  }
+  return out;
+}
+
 function specProblems(
   rule: EvidenceRule,
   spec: ReportSpec,
@@ -216,6 +251,7 @@ function specProblems(
         : ` matching ${String(rule.obligation)}`;
     out.push(`${spec.path}: not run — no ${rule.layer} obligation${which}`);
   }
+  out.push(...requiredProblems(rule, spec, fresh));
   out.push(...coverageProblems(rule, spec, index, variants));
   if (spec.kind === 'dynamics' && rule.layer === 'specification') {
     for (const property of spec.temporalProperties) {
@@ -314,12 +350,65 @@ function coverageLine(input: ReportInput, index: Index): Tally {
           (o) =>
             `capability "${capability.id}": ${failure(capability.specUri, o)}`
         );
-      if (!agreements.some((o) => SERVER_AGREEMENT.test(o.id))) {
+      const spec = input.specs.find((s) => s.path === capability.specUri);
+      const required =
+        spec?.required?.filter(
+          (r) =>
+            r.id.startsWith(`agree:${capability.decision}:`) &&
+            SERVER_AGREEMENT.test(r.id)
+        ) ?? [];
+      for (const expected of required) {
+        const actual = agreements.find(
+          (a) => a.id === expected.id && a.layer === expected.layer
+        );
+        if (!actual) {
+          if (agreements.some((o) => SERVER_AGREEMENT.test(o.id)))
+            out.push(`capability "${capability.id}": missing ${expected.id}`);
+          continue;
+        }
+        const problem = comparisonProblem(expected, actual, capability.id);
+        if (problem)
+          out.push(
+            `capability "${capability.id}": ${expected.id} — ${problem}`
+          );
+      }
+      if (
+        !required.length ||
+        !agreements.some((o) => SERVER_AGREEMENT.test(o.id))
+      ) {
         out.push(
           `capability "${capability.id}": no server enforcement of "${capability.decision}" was verified`
         );
       }
       return out;
+    })
+  );
+}
+
+function routesLine(input: ReportInput, index: Index): Tally {
+  return tally(
+    input.routes.map(({ name, feature, caseId }) => {
+      if (!feature)
+        return [name + ': missing product driver or feature reference'];
+      const spec = input.specs.find((entry) => entry.path === feature);
+      const fresh = index.get(feature)?.fresh;
+      const variants = input.variants.get(feature)?.required;
+      const suffixes = variants
+        ? variants.map((game) => ' [' + game + ']')
+        : [''];
+      const matched =
+        suffixes.length > 0 &&
+        suffixes.every((suffix) =>
+          spec?.scenarios.some((scenario) => {
+            const result = fresh?.get(
+              key('system', 'scenario:' + scenario + suffix)
+            );
+            return result?.status === 'pass' && result.cases?.includes(caseId);
+          })
+        );
+      return matched
+        ? []
+        : [name + ': missing current product observations in ' + feature];
     })
   );
 }
@@ -367,6 +456,7 @@ function ruleTally(rule: Rule, input: ReportInput, index: Index): Tally {
       problems: input.closure,
     };
   }
+  if (rule.type === 'product-routes') return routesLine(input, index);
   if (rule.type === 'gates') return gatesLine(input);
   if (rule.type === 'capabilities') return capabilityLine(input, index);
   if (rule.type === 'permission-coverage') return coverageLine(input, index);

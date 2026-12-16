@@ -41,6 +41,7 @@ function ReviewBoard(input: { board: PuzzleBoardProps }): JSX.Element {
       fen={input.board.position}
       fenSyncKey={input.board.syncKey}
       orientation={requireTwoPlayerSide(input.board.orientation)}
+      lastMove={chessPuzzleLastMove(input.board.lastAction)}
     />
   );
 }

@@ -6,7 +6,16 @@ export const CHECKOUT_ACTION_LIFETIME_MS = 30 * 60_000;
 export const PORTAL_ACTION_LIFETIME_MS = 5 * 60_000;
 export const BILLING_REQUEST_EXPIRY_MS = 60 * 60_000;
 
-const returnTarget = z.object({ returnUrl: z.url() });
+const returnTarget = z.object({
+  returnUrl: z.url().refine((value) => {
+    try {
+      const protocol = new URL(value).protocol;
+      return protocol === 'http:' || protocol === 'https:';
+    } catch {
+      return false;
+    }
+  }, 'Return URL must use HTTP or HTTPS'),
+});
 
 const providerLanding = z.object({ provider: z.string().min(1) });
 

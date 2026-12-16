@@ -8,25 +8,26 @@ Feature: Serving people
     No counter-example: the team checks this from outside, and nothing a person does is refused.
 
     Scenario: The app answers people
-      Then the app answers people
+      Then the running app answers the team’s health check successfully
 
     Scenario: Everything the app needs to answer people is ready
-      Then everything the app needs to answer people is ready
+      Then the app reports ready and confirms it can read from the store of saved records
 
     Scenario: What people saved is ready for the app as it is now
-      Then what people saved is ready for the app as it is now
+      Then the saved records need no further table changes for this edition
 
     Scenario: The app has every setting it needs
-      Then the app is given every setting it needs
+      Then the app receives every required setting and the current version of the permission rules
 
   Rule: The app brings up what people saved without keeping them waiting
     No counter-example: the team checks this from outside, and nothing a person does is refused.
 
     Scenario: The app brings up what people saved without keeping them waiting
-      Then the app brings up what people saved without keeping them waiting
+      Then all three checks can read the store of saved records and at least one reaches it within 60 milliseconds
 
   Rule: The app finishes the work it does after answering people
     No counter-example: the team checks this from outside, and nothing a person does is refused.
 
     Scenario: The app finishes the work it does after answering people
-      Then the app finishes the work it does after answering people
+      Then scheduled deliveries ran in the last three minutes and no more than one in four runs failed
+      And at least one scheduled delivery finishes and all deliveries already due finish before the check ends

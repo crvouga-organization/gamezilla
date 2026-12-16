@@ -7,16 +7,20 @@ import {
   matchmakingWaiting,
 } from '@pkgs/matchmaking-sql-shared-ts/tables';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { multiplayerRatings } from '../src/multiplayer-tables';
 
 async function waitingWorld() {
   const db = await openConformanceDb([
     ...PROFILE_TABLES,
+    multiplayerRatings,
     matchmakingOwners,
     matchmakingWaiting,
   ]);
   await db.run(
     sql`INSERT INTO profile (id, account_kind) VALUES ('cedar', 'synthetic'), ('maple', 'synthetic'), ('bob', NULL)`
   );
+  await db.run(sql`INSERT INTO chess_multiplayer_ratings (id, owner_id, speed, rating)
+    VALUES ('cedar-rapid', 'cedar', 'rapid', 1675), ('bob-rapid', 'bob', 'rapid', 1325)`);
   const wait = async (owner: string, rating: number, joined: number) => {
     await db.run(
       sql`INSERT INTO matchmaking_owners (id, current_id, available) VALUES (${owner}, ${`w-${owner}`}, ${true})`
@@ -34,14 +38,14 @@ test('a Synthetic User searches at the level of the person waiting longest in it
   expect(
     await searchRating(db, {
       ownerId: 'cedar',
-      ownRating: 1675,
+      ratingPool: 'rapid',
       poolSignature: 'pool',
     })
   ).toBe(1180);
   expect(
     await searchRating(db, {
       ownerId: 'cedar',
-      ownRating: 1675,
+      ratingPool: 'rapid',
       poolSignature: 'other',
     })
   ).toBe(1675);
@@ -53,7 +57,7 @@ test('a person always searches at their own rating', async () => {
   expect(
     await searchRating(db, {
       ownerId: 'bob',
-      ownRating: 1325,
+      ratingPool: 'rapid',
       poolSignature: 'pool',
     })
   ).toBe(1325);

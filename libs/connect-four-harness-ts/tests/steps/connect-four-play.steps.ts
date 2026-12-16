@@ -10,13 +10,13 @@ function isFixtureName(
   return Object.hasOwn(CONNECT_FOUR_FIXTURES, name);
 }
 
-Given('{actor} has a new Connect Four game', async (w) => setupFour(w));
-Given('{actor} has a Connect Four game with column 4 full', async (w) =>
+Given('Alice has a new Connect Four game', async (w) => setupFour(w));
+Given('Alice has a Connect Four game with column 4 full', async (w) =>
   setupFour(w, { moves: [3, 3, 3, 3, 3, 3] })
 );
 Given(
-  '{actor} has a Connect Four game one drop before a {fourDirection} winning alignment',
-  async (w, _actor: string, direction: string) => {
+  'Alice has a Connect Four game one drop before a {fourDirection} winning alignment',
+  async (w, direction: string) => {
     const moves = isFixtureName(direction)
       ? CONNECT_FOUR_FIXTURES[direction]
       : undefined;
@@ -26,7 +26,7 @@ Given(
   }
 );
 Given(
-  '{actor} has a Connect Four game one drop before a full-board draw',
+  'Alice has a Connect Four game one drop before a full-board draw',
   async (w) => {
     const moves = CONNECT_FOUR_FIXTURES.draw;
     await setupFour(w, {

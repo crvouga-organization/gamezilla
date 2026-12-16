@@ -11,27 +11,30 @@ import { connectPostgresProbe } from '@pkgs/sql-client-postgres-server-ts/ping';
 import { Then } from './define';
 import { requireSecret } from './live-world';
 
-Then('what people saved is ready for the app as it is now', async () => {
-  const dbScope = appPostgresDbScope();
-  const connectionString = requireSecret('DATABASE_URL');
-  const { sqlClient } = await connectPostgresProbe(
-    () =>
-      openPgClient({
-        connectionString,
-        dbScope,
-        clientOptions: { connectionTimeoutMillis: 5000 },
-      }),
-    wallTimers
-  );
-  try {
-    const declared = appSchema._declared;
-    const catalog = await readPostgresCatalog(sqlClient, declared);
-    const plan = planServer(declared, catalog, { operations: 'table' });
-    const pending = plan.ok
-      ? plan.operations.map((op) => JSON.stringify(op))
-      : plan.drift.map((d) => `drift ${d.path}: ${d.message}`);
-    expect(pending, 'pending DDL — run `bun db:migrate`').toEqual([]);
-  } finally {
-    await sqlClient.disconnect();
+Then(
+  'the saved records need no further table changes for this edition',
+  async () => {
+    const dbScope = appPostgresDbScope();
+    const connectionString = requireSecret('DATABASE_URL');
+    const { sqlClient } = await connectPostgresProbe(
+      () =>
+        openPgClient({
+          connectionString,
+          dbScope,
+          clientOptions: { connectionTimeoutMillis: 5000 },
+        }),
+      wallTimers
+    );
+    try {
+      const declared = appSchema._declared;
+      const catalog = await readPostgresCatalog(sqlClient, declared);
+      const plan = planServer(declared, catalog, { operations: 'table' });
+      const pending = plan.ok
+        ? plan.operations.map((op) => JSON.stringify(op))
+        : plan.drift.map((d) => `drift ${d.path}: ${d.message}`);
+      expect(pending, 'pending DDL — run `bun db:migrate`').toEqual([]);
+    } finally {
+      await sqlClient.disconnect();
+    }
   }
-});
+);

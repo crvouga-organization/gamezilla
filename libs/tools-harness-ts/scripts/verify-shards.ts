@@ -1,5 +1,6 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { PlannedTask } from './turbo-preflight';
+import { timingSensitiveTask } from './verify-shard-exclusive';
 import { transferable, verifyStages } from './verify-stages';
 
 export type VerifyTask = PlannedTask & {
@@ -63,6 +64,11 @@ function solverTask(taskId: string): boolean {
 
 function modelCount(tasks: readonly VerifyTask[]): number {
   return tasks.filter((task) => !task.hit && solverTask(task.taskId)).length;
+}
+
+function timingSensitiveCount(tasks: readonly VerifyTask[]): number {
+  return tasks.filter((task) => !task.hit && timingSensitiveTask(task.taskId))
+    .length;
 }
 
 function lighter(a: VerifyShard, b: VerifyShard): boolean {
@@ -235,11 +241,22 @@ function chooseBin(
 ): Bin {
   const leastModels = Math.min(...bins.map((bin) => modelCount(bin.tasks)));
   const free = bins.filter((bin) => modelCount(bin.tasks) === 0);
-  const candidates = modelCount(group)
-    ? bins.filter((bin) => modelCount(bin.tasks) === leastModels)
-    : isolate && free.length > 0
-      ? free
-      : bins;
+  let candidates: Bin[];
+  if (modelCount(group) > 0) {
+    candidates = bins.filter((bin) => modelCount(bin.tasks) === leastModels);
+  } else {
+    const pool = isolate && free.length > 0 ? free : bins;
+    if (timingSensitiveCount(group) > 0) {
+      const leastTiming = Math.min(
+        ...pool.map((bin) => timingSensitiveCount(bin.tasks))
+      );
+      candidates = pool.filter(
+        (bin) => timingSensitiveCount(bin.tasks) === leastTiming
+      );
+    } else {
+      candidates = pool;
+    }
+  }
   return candidates.reduce((best, candidate) =>
     lighter(candidate, best) ? candidate : best
   );

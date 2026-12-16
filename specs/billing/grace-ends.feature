@@ -60,3 +60,25 @@ Feature: When paid access runs out
       And Alice signs in with Google
       And 8 days pass
       Then Alice has free access
+
+  Rule: The last instant of seven days is included in grace
+    Cancellation counts from the end of the paid period. A disconnected
+    device counts from its last confirmation. A renewing membership with
+    no reply from the provider counts from the last verified period end.
+
+    Scenario Outline: Access <moment> the seven-day deadline for <cause>
+      Given the grace period is 7 days for <cause>
+      When access is checked <moment> the seven-day deadline
+      Then the membership grants <tier> access
+
+      Examples:
+        | cause                            | moment                 | tier |
+        | a canceled membership            | one millisecond before | paid |
+        | a canceled membership            | exactly at             | paid |
+        | a canceled membership            | one millisecond after  | free |
+        | a disconnected device            | one millisecond before | paid |
+        | a disconnected device            | exactly at             | paid |
+        | a disconnected device            | one millisecond after  | free |
+        | an unreachable payment provider  | one millisecond before | paid |
+        | an unreachable payment provider  | exactly at             | paid |
+        | an unreachable payment provider  | one millisecond after  | free |

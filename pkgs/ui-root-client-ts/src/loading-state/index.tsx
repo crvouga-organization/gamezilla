@@ -9,6 +9,7 @@ import { Spinner } from '../spinner/index';
 import { quietActivityAtMount } from '../spinner-context/index';
 import type { StateBlockVariant } from '../state-block/index';
 import { StateBlock } from '../state-block/index';
+import { SwapText } from '../text/index';
 
 const MAX_DEPTH = 128;
 const SIDE_BY_SIDE = new Set(['flex-row', 'grid', 'inline-flex']);
@@ -131,7 +132,7 @@ export function LoadingState(props: LoadingStateProps): JSX.Element {
         ref={(element) => {
           content = element;
         }}
-        class="box items-center gap-2 loadingReveal"
+        class="box w-full items-center gap-2 loadingReveal"
       >
         <Show when={!quiet}>
           <Spinner
@@ -141,9 +142,9 @@ export function LoadingState(props: LoadingStateProps): JSX.Element {
         <Show when={caption() != null}>
           <p
             role={quiet ? 'status' : undefined}
-            class="text textCaption text-center"
+            class="text w-full textCaption text-center"
           >
-            {caption()}
+            <SwapText>{caption()}</SwapText>
           </p>
         </Show>
       </div>

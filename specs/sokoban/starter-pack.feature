@@ -55,6 +55,6 @@ Feature: Play the Sokoban starter pack
 
     Scenario: Retrying the first step saves it once
       Given Bob is playing the first starter puzzle
-      And his device could not save his first step to the right
+      And Bob stepped right once but his device could not save the move
       When Bob retries the move after his device can save again
       Then Bob sees one saved step to the right

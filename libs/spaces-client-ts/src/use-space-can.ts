@@ -18,16 +18,24 @@ type Viewer = {
 function useSpaceViewer(spaceId: string | Accessor<string>) {
   const presence = useSpacePresence(spaceId);
   const admissions = useSpaceAdmissionsInFlight();
-  const viewer = (): Viewer => {
-    const current = presence();
-    if (current.status !== 'loading')
-      return { known: true, role: current.role };
+  const state = createMemo<{
+    readonly id: string;
+    readonly viewer: Viewer;
+  }>((previous) => {
     const id = typeof spaceId === 'string' ? spaceId : spaceId();
-    return admissions?.startedHere(id) === true
-      ? { known: true, role: 'host' }
-      : { known: false, role: null };
-  };
-  return { presence, viewer };
+    const current = presence();
+    if (current.status !== 'loading') {
+      return { id, viewer: { known: true, role: current.role } };
+    }
+    if (admissions?.startedHere(id) === true) {
+      return { id, viewer: { known: true, role: 'host' } };
+    }
+    if (previous?.id === id && previous.viewer.known) {
+      return previous;
+    }
+    return { id, viewer: { known: false, role: null } };
+  });
+  return { presence, viewer: () => state().viewer };
 }
 
 type SpaceGrant =

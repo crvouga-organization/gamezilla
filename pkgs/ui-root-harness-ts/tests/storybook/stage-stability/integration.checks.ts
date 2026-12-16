@@ -101,10 +101,13 @@ test('storybook integration: stage stability 390 keeps the board in place when a
     page.getByTestId('game-session-connection-needed')
   ).toBeVisible();
   await expect(
-    page
-      .getByRole('status')
-      .filter({ hasText: 'Moves in this game need a connection.' })
+    page.getByRole('status', {
+      name: 'On this device. Changes sync when connected.',
+    })
   ).toBeVisible();
+  await expect(page.getByTestId('game-session-connection-needed')).toHaveText(
+    'Moves in this game need a connection.'
+  );
   expect(await boardRect(page)).toEqual(before);
 });
 

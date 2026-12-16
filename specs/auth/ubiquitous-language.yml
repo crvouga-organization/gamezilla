@@ -6,7 +6,7 @@
 # borrows Identity's published terms (account, sign in, sign out, sign-in
 # method, Google, Apple) and publishes the terms of signing in with a sign-in
 # link (email address, mailbox, sign-in link, ask for a sign-in link); see the
-# context map.
+# context map in “Product behavior and evidence”.
 context: Auth
 purpose: >-
   People get into their accounts with the outside accounts they already have
@@ -19,6 +19,9 @@ purpose: >-
 
 terms:
   # --- Borrowed -----------------------------------------------------------------
+
+  - term: address
+    from: runtime
 
   - term: account
     from: profile

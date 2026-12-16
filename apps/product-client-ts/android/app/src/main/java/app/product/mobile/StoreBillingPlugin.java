@@ -35,7 +35,10 @@ public class StoreBillingPlugin extends Plugin implements PurchasesUpdatedListen
             billingClient = BillingClient.newBuilder(getContext())
                 .setListener(this)
                 .enablePendingPurchases(
-                    PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()
+                    PendingPurchasesParams.newBuilder()
+                        .enableOneTimeProducts()
+                        .enablePrepaidPlans()
+                        .build()
                 )
                 .build();
         }
@@ -49,13 +52,25 @@ public class StoreBillingPlugin extends Plugin implements PurchasesUpdatedListen
                 if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
                     onReady.run();
                 } else {
+                    clearPendingPurchaseCallWithError("Google Play Billing unavailable: " + result.getDebugMessage());
                     errorCall.reject("Google Play Billing unavailable: " + result.getDebugMessage());
                 }
             }
 
             @Override
-            public void onBillingServiceDisconnected() {}
+            public void onBillingServiceDisconnected() {
+                clearPendingPurchaseCallWithError("Google Play Billing service disconnected");
+            }
         });
+    }
+
+    private synchronized void clearPendingPurchaseCallWithError(String reason) {
+        if (pendingPurchaseCall != null) {
+            PluginCall active = pendingPurchaseCall;
+            pendingPurchaseCall = null;
+            pendingProductId = null;
+            active.reject(reason);
+        }
     }
 
     @PluginMethod
@@ -188,10 +203,17 @@ public class StoreBillingPlugin extends Plugin implements PurchasesUpdatedListen
             return;
         }
         Purchase purchase = purchases.get(0);
-        if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) {
+        if (purchase.getPurchaseState() == Purchase.PurchaseState.PENDING) {
             JSObject pending = new JSObject();
-            pending.put("canceled", true);
+            pending.put("canceled", false);
+            pending.put("pending", true);
             call.resolve(pending);
+            return;
+        }
+        if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) {
+            JSObject unresolved = new JSObject();
+            unresolved.put("canceled", true);
+            call.resolve(unresolved);
             return;
         }
         String productId = purchase.getProducts().isEmpty() ? fallbackProduct : purchase.getProducts().get(0);

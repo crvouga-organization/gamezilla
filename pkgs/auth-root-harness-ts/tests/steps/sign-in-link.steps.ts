@@ -60,7 +60,8 @@ When('{actor} asks for a sign-in link at {string}', askAt);
 
 Then(
   '{actor} is told a sign-in link is on its way to {string}',
-  async (w, actor: string, _email: string) => {
+  async (w, actor: string, email: string) => {
+    expect(w.asked[linkOf(w, actor) - 1]).toBe(email);
     expect(await w.s.read(lastOutcome, device(w, actor))).toEqual({
       kind: 'ok',
     });

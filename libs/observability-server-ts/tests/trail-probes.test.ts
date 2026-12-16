@@ -80,10 +80,12 @@ test('an environment no deployment owns is named, the probes own are not', async
 
 test('requests that need an account but name none are counted', async () => {
   const http = tempo((url) => {
-    const named = (url.searchParams.get('q') ?? '').includes('user.id != nil');
+    const nameless = (url.searchParams.get('q') ?? '').includes(
+      'user.id = nil'
+    );
     return {
       body: {
-        traces: Array.from({ length: named ? 3 : 5 }, () => ({
+        traces: Array.from({ length: nameless ? 2 : 5 }, () => ({
           startTimeUnixNano: '1',
         })),
       },
@@ -92,6 +94,24 @@ test('requests that need an account but name none are counted', async () => {
   expect(
     await signedInRequests(http, ACCESS, { ...WINDOW, environment: 'prd' })
   ).toEqual({ answered: 5, nameless: 2 });
+});
+
+test('nameless requests are still counted when traffic hits the Tempo trace cap', async () => {
+  const http = tempo((url) => {
+    const nameless = (url.searchParams.get('q') ?? '').includes(
+      'user.id = nil'
+    );
+    return {
+      body: {
+        traces: Array.from({ length: nameless ? 3 : 50 }, () => ({
+          startTimeUnixNano: '1',
+        })),
+      },
+    };
+  });
+  expect(
+    await signedInRequests(http, ACCESS, { ...WINDOW, environment: 'prd' })
+  ).toEqual({ answered: 50, nameless: 3 });
 });
 
 test('a drain that mostly fails is counted, so it cannot hide behind quiet traffic', async () => {

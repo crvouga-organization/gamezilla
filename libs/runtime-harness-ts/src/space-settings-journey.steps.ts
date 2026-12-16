@@ -2,25 +2,40 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
 import { expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import type { JourneyWorld } from './journey-types';
+import { expectInSpace, joinFromLink } from './space-gestures';
 
 const { When, Then } = stepsFor<JourneyWorld>();
 const tab = (section: 'general' | 'people' | 'sharing'): string =>
   `${Handles.spaceManagementTabs}-${section}`;
 
-When('Alice opens the people in her space', (w) =>
-  w.journey.act('showPeople', async (ui) => {
-    await tap(ui, Handles.spaceMembersButton);
-    await expectVisible(ui, Handles.spaceMembersClose);
-    await expectVisible(ui, tab('sharing'));
-  })
+When(
+  'Alice shares the space link from the list of people in her space',
+  async (w) => {
+    await w.journey.act('showPeople', async (ui) => {
+      await tap(ui, Handles.spaceMembersButton);
+      await expectVisible(ui, Handles.spaceMembersClose);
+      await expectVisible(ui, tab('sharing'));
+    });
+    const space = await w.journey.spaceLink();
+    await w.journey.act('showPeopleSharing', async (ui) => {
+      await tap(ui, tab('sharing'));
+      await expectVisible(ui, Handles.spaceCopyLink);
+      await tap(ui, Handles.spaceCopyLink);
+      await ui.get('toast').expect.text('Link copied', {
+        timeoutMs: JOURNEY_WAIT_MS,
+        exact: false,
+      });
+    });
+    if ((await w.journey.copiedSpaceLink()) !== space)
+      throw new Error('Alice copied a different space');
+  }
 );
 
-Then('Alice can share the space link from the same place', (w) =>
-  w.journey.act('showPeopleSharing', async (ui) => {
-    await tap(ui, tab('sharing'));
-    await expectVisible(ui, Handles.spaceCopyLink);
-  })
-);
+Then('a guest can join Alice’s game space with the copied link', async (w) => {
+  await w.journey.openGuest(await w.journey.copiedSpaceLink());
+  await w.journey.actAsGuest('join the shared space', joinFromLink);
+  await w.journey.actAsGuest('see the shared space', expectInSpace);
+});
 
 When('Alice opens her space settings', (w) =>
   w.journey.act('showSpaceSettings', async (ui) => {
@@ -30,24 +45,42 @@ When('Alice opens her space settings', (w) =>
   })
 );
 
-Then('Alice can change the space name and manage its people and sharing', (w) =>
-  w.journey.act('manageSpace', async (ui) => {
-    await tap(ui, tab('people'));
-    await expectVisible(ui, Handles.spaceMembersClose);
-    await tap(ui, tab('sharing'));
-    await expectVisible(ui, Handles.spaceCopyLink);
-    await expectVisible(ui, Handles.searchDenied);
-    await tap(ui, tab('general'));
-    await tap(ui, Handles.spaceRename);
-    const input = ui.get(Handles.spaceRenameInput);
-    await input.clear();
-    await input.input('Quoridor club');
-    await tap(ui, Handles.spaceRenameConfirm);
-    await tap(ui, Handles.spaceMutationDismiss);
-    await ui
-      .get(Handles.spaceSettingsName)
-      .expect.text('Quoridor club', { timeoutMs: JOURNEY_WAIT_MS });
-  })
+Then(
+  'Alice removes the guest, shares the link again and renames the space to Quoridor club',
+  async (w) => {
+    const guest = await w.journey.guestMember();
+    const space = await w.journey.spaceLink();
+    await w.journey.act('manageSpace', async (ui) => {
+      await tap(ui, tab('people'));
+      await expectVisible(ui, Handles.spaceMembersClose);
+      await tap(ui, tab('sharing'));
+      await expectVisible(ui, Handles.spaceCopyLink);
+      await expectVisible(ui, Handles.searchDenied);
+      const remove = Handles.spaceRemovePerson(guest);
+      await tap(ui, remove);
+      await tap(ui, Handles.spaceRemoveConfirm);
+      await expectVisible(ui, Handles.spaceRemoveSuccess);
+      await tap(ui, Handles.spaceMutationDismiss);
+      await ui.get(remove).expect.hidden({ timeoutMs: JOURNEY_WAIT_MS });
+      await tap(ui, Handles.spaceCopyLink);
+      await ui.get('toast').expect.text('Link copied', {
+        timeoutMs: JOURNEY_WAIT_MS,
+        exact: false,
+      });
+      await tap(ui, tab('general'));
+      await tap(ui, Handles.spaceRename);
+      const input = ui.get(Handles.spaceRenameInput);
+      await input.clear();
+      await input.input('Quoridor club');
+      await tap(ui, Handles.spaceRenameConfirm);
+      await tap(ui, Handles.spaceMutationDismiss);
+      await ui
+        .get(Handles.spaceSettingsName)
+        .expect.text('Quoridor club', { timeoutMs: JOURNEY_WAIT_MS });
+    });
+    if ((await w.journey.copiedSpaceLink()) !== space)
+      throw new Error('Settings copied a different space');
+  }
 );
 
 When('Alice returns from settings to her board', (w) =>

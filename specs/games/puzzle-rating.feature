@@ -93,7 +93,9 @@ Feature: Puzzle rating
       Given Alice's puzzle rating has settled at 400
       And Alice is playing puzzles in their space
       When Alice plays a wrong move
-      Then Alice's puzzle rating cannot go below 400
+      Then Alice's game log records that puzzle as failed
+      And Alice's puzzle rating is 400
+      And Alice's puzzle rating cannot go below 400
 
     Scenario: Failing at the rating ceiling lowers the puzzle rating
       Given Alice's puzzle rating has settled at 3000
@@ -105,7 +107,9 @@ Feature: Puzzle rating
       Given Alice's puzzle rating has settled at 3000
       And Alice is playing puzzles in their space
       When Alice solves the puzzle
-      Then Alice's puzzle rating cannot go above 3000
+      Then Alice's game log records that puzzle as solved
+      And Alice's puzzle rating is 3000
+      And Alice's puzzle rating cannot go above 3000
 
   Rule: A solve after a hint earns half credit: the same as a wrong move, and less than a clean solve
     No counter-example: a hint is always available while solving, and a solve after one always earns half credit.
@@ -115,8 +119,8 @@ Feature: Puzzle rating
 
     @regression:puzzle-wrong-move-half-credit
     Scenario: A wrong move costs the same as a hint
-      Given Alice is solving a puzzle rated 1300
-      And Bob is solving a puzzle rated 1300
+      Given Alice and Bob have settled puzzle ratings of 1500
+      And Alice and Bob are solving the same puzzle rated 1300
       And Bob has taken a hint
       And Bob has solved the puzzle
       When Alice plays a wrong move

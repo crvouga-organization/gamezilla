@@ -1,12 +1,15 @@
+import { requireSearchRole } from '@libs/game-matchmaking-shared-ts/opponent-search';
 import { StartPuzzlePlay } from '@libs/game-puzzle-shared-ts/play-messages';
 import { PUZZLE_SESSIONS } from '@libs/game-puzzle-shared-ts/puzzle-sessions';
 import { spaceRolesApplicationLayer } from '@libs/permissions-harness-ts/application';
 import { clientGatingLayer } from '@libs/permissions-harness-ts/client';
 import { grantKeyOf } from '@libs/permissions-shared-ts/capabilities';
+import { readMutationPermissionSnapshot } from '@libs/permissions-shared-ts/mutation-permission-snapshot';
 import { capabilityOf } from '@libs/permissions-shared-ts/people';
 import type { ServerOperation } from '@libs/permissions-shared-ts/server';
 import {
   allOperations,
+  checkMutationScope,
   replayOperation,
   serverEnforcementLayer,
 } from '@libs/permissions-shared-ts/server';
@@ -21,6 +24,7 @@ import {
   chooseGame,
   leadSpaceClassroom,
   roomCommandOperation,
+  runRoom,
   showSpaceScreen,
   takePartInSpace,
 } from '@libs/spaces-harness-ts/space-room-operations';
@@ -32,6 +36,8 @@ import { renameSpaceMutation } from '@libs/spaces-shared-ts/rename-space-mutatio
 import { stopSpaceMutation } from '@libs/spaces-shared-ts/stop-space-mutation';
 import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
 
+import { controlMatchedGame } from './matched-space-control';
+
 const PUZZLE_ROOM: GameDefinition = {
   id: 'puzzle-room',
   commandRouters: [],
@@ -41,6 +47,18 @@ const PUZZLE_ROOM: GameDefinition = {
 };
 
 const OPERATIONS: Readonly<Record<string, ServerOperation>> = {
+  'run the space from their device': runRoom,
+  'find an opponent for the space': checkMutationScope(
+    'findChessOpponent',
+    async (ctx) => {
+      await requireSearchRole(
+        ctx,
+        SPACE_ID,
+        await readMutationPermissionSnapshot(ctx)
+      );
+    }
+  ),
+  'control a matched game for the space': controlMatchedGame,
   'take part in the space': takePartInSpace,
   'leave the space': replayOperation(leaveSpaceMutation, () => ({
     spaceId: SPACE_ID,

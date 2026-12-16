@@ -81,7 +81,13 @@ export function journeyBrowser(
     googleAuthorizationOrigin: target.googleAuthorizationOrigin,
     oauthCallbackOrigin: target.oauthCallbackOrigin,
     ...createBrowserNavigation({
-      readUrl: () => readLocation(device.view),
+      readUrl: async () => {
+        const { entries, currentIndex } = await device.view.cdp<{
+          entries: { url: string }[];
+          currentIndex: number;
+        }>('Page.getNavigationHistory');
+        return entries[currentIndex]?.url ?? '';
+      },
       clock: wallClock,
       timers: wallTimers,
     }),

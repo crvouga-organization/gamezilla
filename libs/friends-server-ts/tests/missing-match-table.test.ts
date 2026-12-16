@@ -160,10 +160,17 @@ test('profile details and privacy are read independently of the profile row', as
     username: null,
     joinedAt: null,
     playStyle: 'social',
-    distanceKm: 111,
+    distanceKm: null,
     canViewProfile: true,
   });
   expect(storedText(publicView.locationLabel)).toBe('US');
+
+  await db.run(sql`
+    UPDATE profile_privacy_settings SET location_visibility = 'city' WHERE owner_id = 'bob'
+  `);
+  expect(await viewBob(db, 'alice')).toMatchObject({
+    distanceKm: 111,
+  });
 
   await db.run(sql`
     UPDATE profile_privacy_settings SET account_private = TRUE WHERE owner_id = 'bob'

@@ -1,4 +1,5 @@
 // @io-wall-ok network
+import { enterTestPaymentMethod } from '@libs/billing-harness-ts/billing-gestures';
 import { registerBillingPages } from '@libs/billing-harness-ts/provider-pages.steps';
 import { viewBillingPlans } from '@libs/runtime-harness-ts/billing-gestures';
 import {
@@ -74,10 +75,21 @@ async function arrive(
     .evaluate(
       `window.dispatchEvent(new Event(${JSON.stringify(releaseResponse)}))`
     );
-  await browser.waitForNavigation(
-    (url) => new URL(url).origin === origin,
-    JOURNEY_WAIT_MS
-  );
+  try {
+    await browser.waitForNavigation(
+      (url) => new URL(url).origin === origin,
+      JOURNEY_WAIT_MS
+    );
+  } catch (cause) {
+    const failure = await w
+      .hostView()
+      .evaluate(
+        `document.querySelector('[data-testid="${Handles.billingActionFailure}"]')?.textContent`
+      );
+    if (failure)
+      throw new Error(`Billing handoff failed. ${String(failure)}`, { cause });
+    throw cause;
+  }
   await w.journey.act('see the provider page', (ui) =>
     expectVisible(ui, control)
   );
@@ -97,8 +109,24 @@ export function registerReleaseBillingPages(providerOrigin: string): void {
       await showAction(w, Handles.billingManage);
     },
     openCheckout: (w) => choose(w, 'checkout'),
-    seeCheckout: (w) => arrive(w, providerOrigin, checkoutCard),
+    seeCheckout: async (w) => {
+      await arrive(w, providerOrigin, checkoutCard);
+      await w.journey.act(
+        'enter a test method without paying',
+        enterTestPaymentMethod
+      );
+    },
     openPortal: (w) => choose(w, 'portal'),
-    seePortal: (w) => arrive(w, providerOrigin, portalReturn),
+    seePortal: async (w) => {
+      await arrive(w, providerOrigin, portalReturn);
+      await w.journey.act('return to the app', (ui) => tap(ui, portalReturn));
+      const browser = w.journey.browser;
+      if (!browser) throw new Error('Missing billing browser');
+      await browser.waitForNavigation(
+        (url) => new URL(url).origin === new URL(w.origins.web).origin,
+        JOURNEY_WAIT_MS
+      );
+      await showAction(w, Handles.billingManage);
+    },
   });
 }

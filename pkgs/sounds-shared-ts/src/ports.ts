@@ -31,4 +31,5 @@ export type AudioPlaybackPort = {
   readonly canPlayCues?: () => boolean;
   readonly prepareForInteraction?: () => void;
   readonly setForeground?: (active: boolean) => void;
+  readonly dispose?: () => void;
 };

@@ -30,7 +30,7 @@ import { Given, When } from '@libs/harness-ts/define';
 import type { Actor } from '@libs/harness-ts/parameter-types';
 import { SEEN_FILE } from './puzzle-file-world';
 
-Given('{actor} is checking for the saved puzzle file', (w) =>
+Given('Alice is checking for the saved puzzle file', (w) =>
   w.s.apply(beginCheckingPuzzleFile)
 );
 

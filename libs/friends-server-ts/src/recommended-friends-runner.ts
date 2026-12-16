@@ -77,12 +77,24 @@ const PLACE_MATCHES = [
   { field: 'country', score: 6, code: 'same_country' },
 ] as const;
 
+function allowsPlaceField(
+  field: 'city' | 'region' | 'country',
+  locVis: LocationVisibilityLevel
+): boolean {
+  if (locVis === 'nobody') return false;
+  if (field === 'city') return locVis === 'city';
+  if (field === 'region') return locVis === 'city' || locVis === 'region';
+  return true;
+}
+
 function scorePlaceMatch(
   row: Record<string, unknown>,
   viewer: ViewerSignal,
+  locVis: LocationVisibilityLevel,
   acc: ScoreAccum
 ): void {
   for (const { field, score, code } of PLACE_MATCHES) {
+    if (!allowsPlaceField(field, locVis)) continue;
     const place = strOrNull(row[field]);
     if (place === null || !sameText(viewer[field], place)) continue;
     acc.score += score;
@@ -92,18 +104,20 @@ function scorePlaceMatch(
   }
 }
 
-function scoreLocationSignals(
-  row: Record<string, unknown>,
-  viewer: ViewerSignal,
-  distanceKm: number | null,
-  acc: ScoreAccum
-): void {
+function scoreLocationSignals(args: {
+  readonly row: Record<string, unknown>;
+  readonly viewer: ViewerSignal;
+  readonly distanceKm: number | null;
+  readonly locVis: LocationVisibilityLevel;
+  readonly acc: ScoreAccum;
+}): void {
+  const { row, viewer, distanceKm, locVis, acc } = args;
   if (distanceKm !== null && distanceKm <= 50) {
     acc.score += distanceKm <= 15 ? 35 : 22;
     acc.reasons.push({ code: 'nearby', count: distanceKm });
     return;
   }
-  scorePlaceMatch(row, viewer, acc);
+  scorePlaceMatch(row, viewer, locVis, acc);
 }
 
 function scorePlayStyle(
@@ -139,7 +153,7 @@ function scoreCandidate(
   const mutual = Number(row['mutual_count'] ?? 0);
   const locVis = asLocVis(strOrNull(row['location_visibility']));
   const distanceKm =
-    locVis === 'nobody'
+    locVis !== 'city'
       ? null
       : haversineKm(
           viewer.latitudeMicros,
@@ -149,7 +163,7 @@ function scoreCandidate(
         );
   const acc: ScoreAccum = { score: 0, reasons: [] };
   scoreSocialSignals(row, acc);
-  scoreLocationSignals(row, viewer, distanceKm, acc);
+  scoreLocationSignals({ row, viewer, distanceKm, locVis, acc });
   scorePlayStyle(row, viewer, acc);
   return {
     userId: String(row['id'] ?? ''),

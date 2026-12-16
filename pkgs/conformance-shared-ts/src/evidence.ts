@@ -25,6 +25,8 @@ export type Obligation = {
   readonly layer: Layer;
   readonly status: ObligationStatus;
   readonly detail?: string;
+  readonly cases?: readonly string[];
+  readonly outputs?: readonly string[];
 };
 
 export type EvidenceRecord = {
@@ -65,6 +67,15 @@ function isObligation(value: unknown): value is Obligation {
     typeof value['id'] === 'string' &&
     typeof value['layer'] === 'string' &&
     LAYERS.includes(value['layer']) &&
+    (value['detail'] === undefined || typeof value['detail'] === 'string') &&
+    ['cases', 'outputs'].every((field) => {
+      const entries = value[field];
+      return (
+        entries === undefined ||
+        (Array.isArray(entries) &&
+          entries.every((entry) => typeof entry === 'string'))
+      );
+    }) &&
     (value['status'] === 'pass' || value['status'] === 'fail')
   );
 }

@@ -170,7 +170,7 @@ function RetainedProfileEditHub(props: {
   );
   const idle = useIdleWarm(
     () => props.canPrewarm() && pathname() === '/profile',
-    450
+    5500
   );
   const retained = createMemo<boolean>((was) => {
     const path = pathname();

@@ -37,3 +37,5 @@ The PR gate runs it too. Reproduce the Health report with Actions read access.
 ```sh
 GITHUB_REPOSITORY=owner/repo bun libs/tools-harness-ts/scripts/ci-duration.ts
 ```
+
+See [behavior guidance](docs/BDD.md).

@@ -11,6 +11,7 @@ export type ScenarioVerdict = {
   readonly scenarioName: string;
   readonly variant?: string | undefined;
   readonly status: 'pass' | 'fail';
+  readonly cases?: readonly string[];
   readonly detail?: string | undefined;
 };
 
@@ -34,6 +35,9 @@ export function recordScenario(verdict: ScenarioVerdict): void {
         id: scenarioObligationId(verdict.scenarioName, verdict.variant),
         layer: verdict.layer,
         status: verdict.status,
+        ...(verdict.status === 'pass' && verdict.cases?.length
+          ? { cases: verdict.cases }
+          : {}),
         ...(verdict.detail === undefined ? {} : { detail: verdict.detail }),
       },
     ],

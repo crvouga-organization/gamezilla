@@ -49,9 +49,9 @@ async function readyWithRandomFleet(
   await w.s.apply(becomeBattleshipReady, actor);
 }
 
-Given('{actor} is placing her Battleship fleet', async (w) => setupPlacing(w));
+Given('Alice is placing her Battleship fleet', async (w) => setupPlacing(w));
 Given(
-  '{actor} is placing her Battleship fleet with the keyboard alone',
+  'Alice is placing her Battleship fleet with the keyboard alone',
   async (w) => setupPlacing(w)
 );
 Given(

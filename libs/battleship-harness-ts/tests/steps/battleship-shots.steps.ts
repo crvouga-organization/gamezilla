@@ -61,43 +61,39 @@ function shotSeen(view: BattleshipView, board: 'own' | 'target', cell: string) {
 }
 
 Given(
-  "{actor} and {actor} have started Battleship with {actor}'s destroyer on C3 and C4",
+  "Alice and Bob have started Battleship with Bob's destroyer on C3 and C4",
   async (w) =>
     setupBattleship(w, {
       host: SPACE_HOST,
       fleets: { second: RED_FLEET_DESTROYER_C3 },
     })
 );
-Given('{actor} and {actor} have started Battleship', async (w) =>
+Given('Alice and Bob have started Battleship', async (w) =>
   setupBattleship(w, { host: SPACE_HOST })
 );
-Given(
-  '{actor} has hit/missed {word}',
-  async (w, _actor: string, cell: string) => shots(w, [cellNamed(cell)])
+Given('Alice has hit/missed {word}', async (w, cell: string) =>
+  shots(w, [cellNamed(cell)])
 );
 Given(
-  '{actor} has hit/missed {word} and {actor} has shot in reply',
-  async (w, _actor: string, cell: string) =>
-    shots(w, answeredShots([cellNamed(cell)]))
+  'Alice has hit/missed {word} and Bob has shot in reply',
+  async (w, cell: string) => shots(w, answeredShots([cellNamed(cell)]))
 );
 Given(
-  '{actor} has missed {word} and hit {word}, and {actor} has shot in reply to each',
-  async (w, _actor: string, miss: string, hit: string) =>
+  'Alice has missed {word} and hit {word}, and Bob has shot in reply to each',
+  async (w, miss: string, hit: string) =>
     shots(w, answeredShots([cellNamed(miss), cellNamed(hit)]))
 );
 Given(
-  "{actor} has hit all but the last cell of {actor}'s {word}",
-  async (w, _actor: string, _owner: string, ship: string) =>
+  "Alice has hit all but the last cell of Bob's {word}",
+  async (w, ship: string) =>
     shots(w, answeredShots(RED_SHIP_CELLS[shipNamed(ship)].slice(0, -1)))
 );
-Given(
-  "{actor} has hit one cell of {actor}'s {word}",
-  async (w, _actor: string, _owner: string, ship: string) =>
-    shots(w, answeredShots(RED_SHIP_CELLS[shipNamed(ship)].slice(0, 1)))
+Given("Alice has hit one cell of Bob's {word}", async (w, ship: string) =>
+  shots(w, answeredShots(RED_SHIP_CELLS[shipNamed(ship)].slice(0, 1)))
 );
 Given(
-  "{actor} has sunk {int} of {actor}'s ships and hit one cell of his destroyer",
-  async (w, _actor: string, sunk: number) =>
+  "Alice has sunk {int} of Bob's ships and hit one cell of his destroyer",
+  async (w, sunk: number) =>
     shots(
       w,
       answeredShots([
@@ -106,7 +102,7 @@ Given(
       ])
     )
 );
-Given('{actor} has won Battleship against {actor}', async (w) =>
+Given('Alice has won Battleship against Bob', async (w) =>
   shots(w, BLUE_VICTORY)
 );
 Given("{actor}'s phone is offline", async (w, actor: string) => {
@@ -124,8 +120,8 @@ When('{actor} shoots at {word}', async (w, actor: string, cell: string) => {
   await w.s.apply(shootBattleship, actor, cellNamed(cell));
 });
 When(
-  "{actor} shoots at the last cell of {actor}'s {word}",
-  async (w, actor: string, _owner: string, ship: string) => {
+  "{actor} shoots at the last cell of Bob's {word}",
+  async (w, actor: string, ship: string) => {
     await w.s.apply(
       shootBattleship,
       actor,
@@ -137,8 +133,8 @@ When(
   }
 );
 When(
-  "{actor} shoots at a second cell of {actor}'s {word}",
-  async (w, actor: string, _owner: string, ship: string) => {
+  "{actor} shoots at a second cell of Bob's {word}",
+  async (w, actor: string, ship: string) => {
     await w.s.apply(shootBattleship, actor, RED_SHIP_CELLS[shipNamed(ship)][1]);
   }
 );
@@ -186,12 +182,9 @@ Then(
     );
   }
 );
-Then(
-  '{actor} is told she has already shot at {word}',
-  async (w, actor: string) => {
-    expect((await sees(w, actor)).screen.error).toBe('move is illegal');
-  }
-);
+Then('{actor} is told she has already shot at C3', async (w, actor: string) => {
+  expect((await sees(w, actor)).screen.error).toBe('already chosen: C3');
+});
 Then('{actor} is told the game is over', async (w, actor: string) => {
   expect((await sees(w, actor)).screen.error).toBe('finished');
 });
@@ -217,15 +210,15 @@ Then("{actor}'s targeting board is empty", async (w, actor: string) => {
   expect(view.screen.current?.moves).toEqual([]);
 });
 Then(
-  "{actor}'s own board shows {actor}'s shot at {word}",
-  async (w, actor: string, _shooter: string, cell: string) => {
+  "{actor}'s own board shows Bob's shot at {word}",
+  async (w, actor: string, cell: string) => {
     const at = cellNamed(cell);
     await seesOnce(w, actor, (v) => shotCells(v.own).includes(at));
   }
 );
 Then(
-  "{actor}'s own board does not show {actor}'s shot at {word}",
-  async (w, actor: string, _shooter: string, cell: string) => {
+  "{actor}'s own board does not show Bob's shot at {word}",
+  async (w, actor: string, cell: string) => {
     const at = cellNamed(cell);
     await w.s.advanceTime(OFFLINE_WAIT_MS);
     expect(shotCells((await sees(w, actor)).own)).not.toContain(at);
@@ -256,8 +249,8 @@ Then(
   }
 );
 Then(
-  "{actor}'s targeting board shows only {actor}'s sunk {word} on {}",
-  async (w, ...[actor, , ship, cells]: [string, string, string, string]) => {
+  "{actor}'s targeting board shows only Bob's sunk {word} on {}",
+  async (w, actor: string, ship: string, cells: string) => {
     expect(marked((await sees(w, actor)).target)).toEqual(
       cellsNamed(cells).map((cell) => ({
         cell,
@@ -268,8 +261,8 @@ Then(
   }
 );
 Then(
-  "{actor} and {actor} see {actor}'s {word} is sunk",
-  async (w, ...[shooter, owner, , ship]: [string, string, string, string]) => {
+  "{actor} and {actor} see Bob's {word} is sunk",
+  async (w, shooter: string, owner: string, ship: string) => {
     const cells: readonly string[] = RED_SHIP_CELLS[shipNamed(ship)];
     const sunk = (board: BattleshipBoardShown) =>
       cells.every(

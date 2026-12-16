@@ -60,8 +60,8 @@ Then(
   }
 );
 Then(
-  "{actor} cannot see {actor}'s cancellation feedback",
-  async (w, observer: Actor, _owner: Actor) => {
+  "{actor} cannot see Alice's cancellation feedback",
+  async (w, observer: Actor) => {
     expect(await w.s.read(feedbackShown, observer)).toBeNull();
   }
 );

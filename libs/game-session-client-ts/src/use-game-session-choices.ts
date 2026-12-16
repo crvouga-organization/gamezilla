@@ -240,7 +240,7 @@ export function useGameSessionChoices(options: ChoiceOptions) {
     });
   const send = (input: GameSessionInput) => sendFor(input, options.current());
   let creating = false;
-  const create = async (mode: PlayMode) => {
+  const create = async (mode: PlayMode, difficulty?: BotDifficulty) => {
     const current = options.current();
     if (creating || (current !== null && !gameSessionTerminal(current)))
       return null;
@@ -250,7 +250,11 @@ export function useGameSessionChoices(options: ChoiceOptions) {
         mode === 'vs-bot'
           ? options.privateSetup.preview?.()?.draft()
           : undefined;
-      const id = await send({ operation: 'create', mode });
+      const id = await send({
+        operation: 'create',
+        mode,
+        ...(difficulty === undefined ? {} : { difficulty }),
+      });
       if (id !== null && draft !== undefined)
         options.privateSetup.adopt?.(id, draft);
       return id;
@@ -259,7 +263,8 @@ export function useGameSessionChoices(options: ChoiceOptions) {
     }
   };
   const choose = async (input: GameSessionInput): Promise<void> => {
-    if (input.operation === 'create') await create(input.mode);
+    if (input.operation === 'create')
+      await create(input.mode, input.difficulty);
     else await send(input);
   };
   const resignCurrent = async (gameId: string): Promise<boolean> => {

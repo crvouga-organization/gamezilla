@@ -68,7 +68,7 @@ When(
     w.s.apply(crashRiders, [first, second], true)
 );
 Given(
-  '{lightCyclesRider} won the {lightCyclesRound} round after {lightCyclesRider} crashed',
+  '{lightCyclesRider} won the {lightCyclesRound} round after Ember crashed',
   (w, winner: LightCyclesRiderName, round: number) =>
     w.s.apply(winRound, winner, round)
 );
@@ -103,5 +103,29 @@ Then(
       pred: (shown) => shown.round === round && shown.phase === 'countdown',
     });
     expect(board.riders.every((rider) => rider.trail.length === 1)).toBe(true);
+  }
+);
+
+When(
+  'the result of the round won by {lightCyclesRider} has been shown for {int} seconds',
+  async (w, rider: LightCyclesRiderName, seconds: number) => {
+    const duration = seconds * 1000;
+    const clock = () => w.s.read((s) => s.session.ports.clock.now());
+    const deadline = (await clock()) + duration;
+    const checks = Math.ceil(duration / 100);
+    for (let index = 0; index < checks; index++) {
+      const remaining = deadline - (await clock());
+      if (remaining <= 100) break;
+      const banners = await w.s.read(bannersShown);
+      expect(banners.length).toBeGreaterThan(0);
+      for (const banner of banners)
+        expect(banner, String(remaining)).toStartWith(
+          `${rider} wins the round.`
+        );
+      const left = deadline - (await clock());
+      if (left > 100) await w.s.advanceTime(100);
+    }
+    const last = deadline - (await clock());
+    if (last > 0) await w.s.advanceTime(last);
   }
 );

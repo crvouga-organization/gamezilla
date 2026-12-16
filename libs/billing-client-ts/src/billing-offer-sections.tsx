@@ -51,8 +51,10 @@ function PriceRow(props: {
   readonly price: PriceSummary;
   readonly locale: string;
   readonly current: boolean;
+  readonly displayPriceOverride?: string | undefined;
 }): JSX.Element {
   const amount = (): string =>
+    props.displayPriceOverride ??
     formatMinorUnits(
       props.price.unitAmount,
       props.price.currency,
@@ -107,6 +109,7 @@ export function BillingPricing(props: {
   readonly locale: string;
   readonly currentPriceKey: string | null;
   readonly trialDays: number;
+  readonly storePrices?: Readonly<Record<string, string>> | undefined;
 }): JSX.Element {
   return (
     <Collection
@@ -128,6 +131,7 @@ export function BillingPricing(props: {
             price={price}
             locale={props.locale}
             current={price.key === props.currentPriceKey}
+            displayPriceOverride={props.storePrices?.[price.key]}
           />
         )}
       </For>

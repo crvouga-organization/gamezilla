@@ -1,75 +1,120 @@
 import { scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import {
-  checkReplacement,
   type PreparationPolicy,
-  preparationOutcome,
   type ReleasePolicy,
-  releaseAfterCheck,
-  startedReleaseAfterCancel,
+  ReleaseRehearsal,
 } from '@libs/runtime-server-ts/environment-release';
 
-function remember(
+function requireFact(
   s: ProductHarness,
-  releaseState: string,
-  checkState: string,
-  openState: string
-): void {
-  s.probes.environmentRelease = { releaseState, checkState, openState };
+  fact: ProductHarness['probes']['releaseFact']
+) {
+  if (s.probes.releaseFact !== fact)
+    throw new Error('Expected initial release condition ' + fact);
 }
 
+const initial = {
+  releaseState: 'none',
+  checkState: 'idle',
+  told: false,
+  canOpen: false,
+};
 export const prepareDespiteFailure = scenarioAction({
   name: 'prepareDespiteFailure',
   act: (s, policy: PreparationPolicy) => {
-    remember(s, 'none', 'idle', preparationOutcome(policy));
+    requireFact(s, 'setup-failure');
+    s.probes.environmentRelease = {
+      ...initial,
+      told: policy.preparationFailureIsTold,
+      canOpen: policy.preparationFailureStillOpens,
+    };
   },
 });
-
-export const releaseAfterPass = scenarioAction({
-  name: 'releaseAfterPass',
+export const runCheckedRelease = scenarioAction({
+  name: 'runCheckedRelease',
   act: (s, policy: ReleasePolicy) => {
-    remember(s, releaseAfterCheck(policy, 'passed'), 'passed', 'closed');
+    const result = releaseFact(s);
+    if (result !== 'passed' && result !== 'failed')
+      throw new Error('No completed check');
+    const run = new ReleaseRehearsal(policy);
+    const checks = new Map(
+      policy.requiredChecks.map((name) => [name, result] as const)
+    );
+    run.release('edition-a', checks);
+    const done = run.published.has('edition-a');
+    if (!done && (run.runs.length || run.staged.size))
+      throw new Error('The failed edition reached deployment');
+    s.probes.environmentRelease = {
+      ...initial,
+      releaseState: done ? 'finished' : 'refused',
+      checkState: result,
+    };
   },
 });
+function releaseQueue(
+  policy: ReleasePolicy,
+  condition: ProductHarness['probes']['releaseFact']
+) {
+  switch (condition) {
+    case 'proposal':
+      return policy.proposal;
+    case 'release-check':
+      return policy.build;
+    case 'started':
+    case 'unfinished':
+      return policy.promotion;
+    default:
+      throw new Error('Expected an active job');
+  }
+}
 
-export const releaseAfterFailure = scenarioAction({
-  name: 'releaseAfterFailure',
-  act: (s, policy: ReleasePolicy) => {
-    remember(s, releaseAfterCheck(policy, 'failed'), 'failed', 'closed');
-  },
-});
+function compete(
+  rehearsal: ReleaseRehearsal,
+  condition: ProductHarness['probes']['releaseFact']
+) {
+  const queue = releaseQueue(rehearsal.policy, condition);
+  const second = rehearsal.start(queue, 42, 'edition-b');
+  if (condition === 'proposal') {
+    const other = rehearsal.start(queue, 43, 'edition-c');
+    if (second.status !== 'running' || other.status !== 'running')
+      throw new Error('Independent checks interfered');
+    rehearsal.finish(second);
+  }
+  if (condition === 'release-check' && second.status !== 'running')
+    throw new Error('An independent release check was blocked');
+}
 
-export const replaceRunningCheck = scenarioAction({
-  name: 'replaceRunningCheck',
+export const overlapReleases = scenarioAction({
+  name: 'overlapReleases',
   act: (s, policy: ReleasePolicy) => {
-    remember(s, 'none', checkReplacement(policy, 'proposal'), 'closed');
-  },
-});
-
-export const keepReleaseCheck = scenarioAction({
-  name: 'keepReleaseCheck',
-  act: (s, policy: ReleasePolicy) => {
-    remember(s, 'none', checkReplacement(policy, 'release'), 'closed');
-  },
-});
-
-export const keepUnfinishedRelease = scenarioAction({
-  name: 'keepUnfinishedRelease',
-  act: (s, policy: ReleasePolicy) => {
-    remember(s, startedReleaseAfterCancel(policy), 'kept', 'closed');
-  },
-});
-
-export const stopStartedRelease = scenarioAction({
-  name: 'stopStartedRelease',
-  act: (s, policy: ReleasePolicy) => {
-    remember(s, startedReleaseAfterCancel(policy), 'idle', 'closed');
+    const condition = releaseFact(s);
+    const rehearsal = new ReleaseRehearsal(policy);
+    const queue = releaseQueue(policy, condition);
+    const first = rehearsal.start(queue, 42, 'edition-a');
+    if (condition === 'started' || condition === 'unfinished')
+      rehearsal.staged.add('edition-a');
+    if (condition === 'started') {
+      rehearsal.stop(first, 'edition-a');
+      if (first.status !== 'cancelled')
+        throw new Error('Release is still running');
+    } else {
+      compete(rehearsal, condition);
+    }
+    const preserved =
+      rehearsal.staged.has('edition-a') &&
+      (condition === 'started' || first.status === 'running');
+    s.probes.environmentRelease = {
+      ...initial,
+      releaseState: preserved ? 'unfinished' : 'none',
+      checkState: first.status,
+    };
   },
 });
 
 export const noteReleaseFact = scenarioAction({
   name: 'noteReleaseFact',
-  act: (s, fact: 'passed' | 'failed' | 'unfinished' | 'release-check') => {
+  act: (s, fact: NonNullable<ProductHarness['probes']['releaseFact']>) => {
     s.probes.releaseFact = fact;
   },
 });
@@ -81,8 +126,4 @@ export const releaseFact = (s: ProductHarness) => {
 };
 
 export const environmentView = (s: ProductHarness) =>
-  s.probes.environmentRelease ?? {
-    releaseState: 'none',
-    checkState: 'idle',
-    openState: 'closed',
-  };
+  s.probes.environmentRelease ?? initial;

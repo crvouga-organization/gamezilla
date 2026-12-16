@@ -42,6 +42,7 @@ export type DrainOutboxDeps = {
   readonly createId: CreateId;
   readonly registry: OutboxConsumerRegistry;
   readonly limit?: number;
+  readonly shouldYield?: () => boolean;
   readonly eventIds?: readonly string[];
   readonly causationIds?: readonly string[];
   readonly reconcileSinceMs?: number;
@@ -65,25 +66,18 @@ export type DrainOutboxResult = {
   readonly notifyUserIds: readonly string[];
 };
 
-export async function drainOutbox(
-  deps: DrainOutboxDeps
-): Promise<DrainOutboxResult> {
+async function claimDeliveries(
+  deps: DrainOutboxDeps,
+  observe: ObserveOutboxPhase
+) {
   if (
     deps.causationIds?.length === 0 ||
     deps.eventIds?.length === 0 ||
-    deps.registry.all().length === 0
+    deps.registry.all().length === 0 ||
+    deps.shouldYield?.()
   )
-    return { processed: 0, exhausted: 0, notifyUserIds: [] };
-  const observe: ObserveOutboxPhase =
-    deps.observePhase ?? ((_phase, run) => run());
-  const limit = deps.limit ?? 50;
-  const log = createLogger({
-    name: 'outbox-drain',
-    now: deps.clock.now,
-  });
-  const notifyUserIds = new Set<string>();
-
-  const claims = await materializeClaims(deps, observe, limit);
+    return [];
+  const claims = await materializeClaims(deps, observe, deps.limit ?? 50);
   deps.observeOldestReady?.(
     claims.length === 0
       ? null
@@ -93,9 +87,27 @@ export async function drainOutbox(
     deps.observeClaimed?.(
       claims.map((claim) => new Date(claim.available_at).getTime())
     );
+  return claims;
+}
+
+export async function drainOutbox(
+  deps: DrainOutboxDeps
+): Promise<DrainOutboxResult> {
+  const observe: ObserveOutboxPhase =
+    deps.observePhase ?? ((_phase, run) => run());
+  const claims = await claimDeliveries(deps, observe);
+  const log = createLogger({
+    name: 'outbox-drain',
+    now: deps.clock.now,
+  });
+  const notifyUserIds = new Set<string>();
   let processed = 0;
   let exhausted = 0;
   for (const [index, claim] of claims.entries()) {
+    if (index > 0 && deps.shouldYield?.()) {
+      await releaseLeases(deps.db, claims.slice(index));
+      break;
+    }
     try {
       const result = await deliverClaim({
         deps,

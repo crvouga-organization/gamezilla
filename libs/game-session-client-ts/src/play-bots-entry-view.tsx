@@ -50,7 +50,13 @@ function EntryCommands(props: {
         intent="change-options"
         label={<Trans>Change options</Trans>}
         run={() =>
-          props.session.onChoose({ operation: 'create', mode: 'vs-bot' })
+          props.session.onChoose({
+            operation: 'create',
+            mode: 'vs-bot',
+            ...(props.level === undefined || props.level === 'medium'
+              ? {}
+              : { difficulty: props.level }),
+          })
         }
         dataSet={{ testid: 'game-session-create' }}
       />

@@ -12,9 +12,12 @@ Given('{actor} has opened Settings', async (w, actor: Actor) => {
   await w.s.apply(openSettings, actor);
 });
 
-When('{actor} turns sounds back on', async (w, actor: Actor) => {
-  await w.s.apply(turnSoundsOnInPlace, actor);
-});
+When(
+  '{actor} enables sounds in Settings while offline',
+  async (w, actor: Actor) => {
+    await w.s.apply(turnSoundsOnInPlace, actor);
+  }
+);
 
 Then("{actor}'s sounds are on", async (w, actor: Actor) => {
   await w.s.until((s) => readSoundsOn(s, actor), {

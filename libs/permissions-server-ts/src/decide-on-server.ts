@@ -17,7 +17,7 @@ export function decideGrantsOnServer(
 ): Promise<readonly AppGrantKey[]> {
   return decideGrantsForActor(db, {
     identity: {
-      actorId: args.actor.deviceId,
+      actorId: args.actor.accountId ?? args.actor.deviceId,
       accountId: args.actor.accountId,
       isAnon: args.actor.accountId === null,
     },

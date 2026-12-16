@@ -2,7 +2,9 @@
 import type { IAsyncProperty, IProperty, Parameters } from 'fast-check';
 import fc from 'fast-check';
 
-export type AssertPropertyParams = Parameters<unknown>;
+export type AssertPropertyParams = Parameters<unknown> & {
+  readonly maxRuns?: number;
+};
 
 export function propertyNumRuns(): number {
   const fromEnv = process.env['PBT_NUM_RUNS'];
@@ -31,18 +33,23 @@ function seedFor(params: AssertPropertyParams | undefined): number | undefined {
   );
 }
 
+function positiveSafeInt(
+  value: number | undefined,
+  label: string
+): number | undefined {
+  if (value !== undefined && (!Number.isSafeInteger(value) || value < 1))
+    throw new RangeError(`${label} must be a positive safe integer`);
+  return value;
+}
+
 function runsFor(params: AssertPropertyParams | undefined): number {
-  if (
-    params?.numRuns !== undefined &&
-    (!Number.isSafeInteger(params.numRuns) || params.numRuns < 1)
-  )
-    throw new RangeError('numRuns must be a positive safe integer');
+  const explicitRuns = positiveSafeInt(params?.numRuns, 'numRuns');
+  const maxRuns = positiveSafeInt(params?.maxRuns, 'maxRuns');
   const budget = propertyNumRuns();
-  const requested = process.env['PBT_NUM_RUNS'];
-  if (requested !== undefined && requested.length > 0) {
-    return Math.max(params?.numRuns ?? 0, budget);
-  }
-  return params?.numRuns ?? budget;
+  const base = process.env['PBT_NUM_RUNS']
+    ? Math.max(explicitRuns ?? 0, budget)
+    : (explicitRuns ?? budget);
+  return maxRuns === undefined ? base : Math.min(base, maxRuns);
 }
 
 export function assertProperty<Ts>(
@@ -64,9 +71,10 @@ export function assertProperty<Ts>(
   const numRuns = runsFor(params);
   if (params?.reporter || params?.asyncReporter)
     throw new Error('Property reporters cannot override failure handling');
+  const { maxRuns: _maxRuns, ...fcParams } = params ?? {};
   return fc.assert(property, {
     verbose: 1,
-    ...params,
+    ...fcParams,
     numRuns,
     markInterruptAsFailure: true,
     ...(seed === undefined ? {} : { seed }),

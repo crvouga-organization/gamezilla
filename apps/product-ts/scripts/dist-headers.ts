@@ -10,6 +10,7 @@ export const HASHED_ASSET_CACHE_CONTROL = 'public, max-age=31536000, immutable';
 const HASHED_ASSET_DIRECTORY = 'assets';
 
 const noStoreFiles = new Set(['_headers', 'sw.js', 'offline-play.js']);
+const noStoreDirectories = new Set(['mobile-update']);
 
 function isDocument(path: string): boolean {
   return path.endsWith('.html');
@@ -31,7 +32,10 @@ export function distHeadersFile(files: readonly string[]): string {
   const detached = [
     ...[...directories]
       .filter(
-        ([name, hasDocument]) => !hasDocument && name !== HASHED_ASSET_DIRECTORY
+        ([name, hasDocument]) =>
+          !hasDocument &&
+          name !== HASHED_ASSET_DIRECTORY &&
+          !noStoreDirectories.has(name)
       )
       .map(([name]) => `/${name}/*`),
     ...plainFiles.map((name) => `/${name}`),
@@ -40,6 +44,11 @@ export function distHeadersFile(files: readonly string[]): string {
     '/*',
     `\tCross-Origin-Opener-Policy: ${SQLITE_WEB_COOP}`,
     `\tCross-Origin-Embedder-Policy: ${SQLITE_WEB_COEP}`,
+    '\tX-Content-Type-Options: nosniff',
+    '\tX-Frame-Options: DENY',
+    '\tReferrer-Policy: strict-origin-when-cross-origin',
+    '\tStrict-Transport-Security: max-age=31536000; includeSubDomains',
+    '\tPermissions-Policy: camera=(), microphone=(), geolocation=()',
     `\tCache-Control: ${DOCUMENT_CACHE_CONTROL}`,
     '',
     ...(files.includes('.well-known/apple-app-site-association')

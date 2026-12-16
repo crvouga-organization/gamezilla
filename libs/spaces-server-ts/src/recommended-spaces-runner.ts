@@ -62,7 +62,8 @@ function hostPresenceAllowed(
 
 function computeSpaceScore(
   row: Record<string, unknown>,
-  viewerCity: string | null
+  viewerCity: string | null,
+  locVis: LocationVisibilityLevel
 ): { readonly score: number; readonly reason: SpaceRecommendationReason } {
   const hostIsFriend = numOrZero(row['host_is_friend']) > 0;
   const friendsInside = numOrZero(row['friends_inside']);
@@ -76,7 +77,7 @@ function computeSpaceScore(
     score += 32;
     reason = 'hosted_by_friend';
   }
-  const hostCity = strOrNull(row['host_city']);
+  const hostCity = locVis === 'city' ? strOrNull(row['host_city']) : null;
   if (
     viewerCity !== null &&
     hostCity !== null &&
@@ -94,14 +95,15 @@ function scoreSpace(
 ): RecommendedSpace | null {
   const hostIsFriend = numOrZero(row['host_is_friend']) > 0;
   if (!hostPresenceAllowed(row, hostIsFriend)) return null;
-  const { score, reason } = computeSpaceScore(row, viewerCity);
+  const locVis = asLocVis(strOrNull(row['host_loc_vis']));
+  const { score, reason } = computeSpaceScore(row, viewerCity, locVis);
   const hostLocationLabel = formatVisibleLocation(
     {
       city: strOrNull(row['host_city']),
       region: strOrNull(row['host_region']),
       country: strOrNull(row['host_country']),
     },
-    asLocVis(strOrNull(row['host_loc_vis']))
+    locVis
   );
   return {
     spaceId: String(row['id'] ?? ''),

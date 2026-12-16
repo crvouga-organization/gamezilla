@@ -157,7 +157,11 @@ const PRODUCTION_READINESS: ProofTable = {
     line('permission-enforcement'),
     line('permission-coverage'),
   ],
-  'assembled system acceptance': [line('acceptance'), line('journeys')],
+  'assembled system acceptance': [
+    line('acceptance'),
+    line('journeys'),
+    line('product-routes'),
+  ],
   'accessibility conformance': [line('accessibility')],
   'production-safe synthetics': [line('synthetics')],
   'quality objectives': [line('harness-objectives'), line('live-objectives')],

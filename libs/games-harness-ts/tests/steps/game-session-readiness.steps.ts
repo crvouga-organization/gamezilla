@@ -17,7 +17,7 @@ async function startOffered(w: HarnessWorld): Promise<boolean> {
   return w.s.read(gameSessionStartOffered, hostOf(w));
 }
 
-Given("the game session's set-up changed before {actor}'s start", async (w) => {
+Given("the game session's set-up changed before Alice's start", async (w) => {
   await rememberGameSession(w);
   await chosen(w, hostOf(w), { operation: 'clock', ...clockChoice('5+2') });
 });

@@ -21,32 +21,23 @@ Given(
     await w.s.apply(givenFinishedSyntheticGame, name, game);
   }
 );
-When(
-  'the Synthetic User {string} closes and reopens the app',
-  async (w, _name: string) => {
-    const before = await rememberContinuity(w);
-    await w.s.apply(reopenSyntheticApp, before.board.gameId);
-  }
-);
+When('the Synthetic User "Cedar" closes and reopens the app', async (w) => {
+  const before = await rememberContinuity(w);
+  await w.s.apply(reopenSyntheticApp, before.board.gameId);
+});
+Then('the Synthetic User "Cedar" keeps its account and username', async (w) => {
+  const before = recallContinuity(w);
+  const after = await w.s.read(syntheticContinuity);
+  expect(after.account).toBe(before.account);
+  expect(after.account).not.toBeNull();
+  expect(await w.s.read(syntheticUsername)).toBe('cedar');
+});
+Then('the Synthetic User "Cedar" remains available', async (w) => {
+  expect(await w.s.read(syntheticAvailable)).toBe(true);
+});
 Then(
-  'the Synthetic User {string} keeps its account and username',
-  async (w, _name: string) => {
-    const before = recallContinuity(w);
-    const after = await w.s.read(syntheticContinuity);
-    expect(after.account).toBe(before.account);
-    expect(after.account).not.toBeNull();
-    expect(await w.s.read(syntheticUsername)).toBe('cedar');
-  }
-);
-Then(
-  'the Synthetic User {string} remains available',
-  async (w, _name: string) => {
-    expect(await w.s.read(syntheticAvailable)).toBe(true);
-  }
-);
-Then(
-  'the Synthetic User {string} continues its same multiplayer game',
-  async (w, _name: string) => {
+  'the Synthetic User "Cedar" continues its same multiplayer game',
+  async (w) => {
     const before = recallContinuity(w);
     const after = await w.s.read(syntheticGameShown, before.board.position);
     expect(after.board.gameId).toBe(before.board.gameId);
@@ -55,8 +46,8 @@ Then(
   }
 );
 Then(
-  'the Synthetic User {string} keeps its finished multiplayer result',
-  async (w, _name: string) => {
+  'the Synthetic User "Cedar" keeps its finished multiplayer result',
+  async (w) => {
     const before = recallContinuity(w);
     const after = await w.s.read(syntheticGameShown, before.board.position);
     expect(after.board.gameId).toBeNull();

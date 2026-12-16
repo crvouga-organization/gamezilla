@@ -147,18 +147,25 @@ function MenuRowValue(props: {
     <Show when={value.present()}>
       <div
         class={[
-          'box justify-center min-w-0 text-right',
+          'box min-w-0 text-right',
           props.chevron ? '-me-1' : '',
           props.arrives
-            ? `${styles['arrives']} shrink-0 w-2/5`
-            : 'items-end shrink max-w-9/20',
+            ? `${styles['arrives']} flex-row items-center justify-end text text-text-secondary shrink-0 w-2/5`
+            : 'justify-center items-end shrink max-w-9/20',
         ]}
       >
-        <span
-          class={`text text-text-secondary text-right min-w-0 max-w-full ${textStyleClass({ lines: props.lines })}`}
+        <Show
+          when={props.arrives}
+          fallback={
+            <span
+              class={`text text-text-secondary text-right min-w-0 max-w-full ${textStyleClass({ lines: props.lines })}`}
+            >
+              {value.content()}
+            </span>
+          }
         >
           {value.content()}
-        </span>
+        </Show>
       </div>
     </Show>
   );

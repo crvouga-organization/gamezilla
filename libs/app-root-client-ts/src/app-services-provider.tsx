@@ -11,6 +11,7 @@ import {
   type CompanionQuery,
   CompanionVoiceProvider,
 } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import { useOpening } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
 
 const dialogue = deferredModule(
@@ -19,8 +20,9 @@ const dialogue = deferredModule(
 
 function preloadDialogue() {
   const tts = useTts();
+  const opening = useOpening();
   const preload = () => void dialogue.load().catch(() => undefined);
-  preload();
+  opening.afterReveal(preload);
   let choose: ReturnType<typeof createCompanionDialogue> | undefined;
   return (query: CompanionQuery, now: number) => {
     choose ??= dialogue.peek()?.createCompanionDialogue(tts.hasRecording);

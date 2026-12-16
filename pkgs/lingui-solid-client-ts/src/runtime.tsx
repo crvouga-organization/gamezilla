@@ -36,10 +36,18 @@ export type TransProps = {
 
 type TranslateValues = Parameters<I18n['_']>[1];
 
-export const LinguiContext = createContext<I18nContext>();
+export const LinguiContext = createContext<I18nContext | null>(null);
+
+export function useOptionalLingui(): I18nContext | null {
+  return useContext(LinguiContext);
+}
 
 export function useLingui(): I18nContext {
-  return useContext(LinguiContext);
+  const ctx = useContext(LinguiContext);
+  if (ctx === null) {
+    throw new Error('useLingui must be used within an I18nProvider');
+  }
+  return ctx;
 }
 
 /**

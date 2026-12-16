@@ -130,6 +130,16 @@ function initialLaunch(window: BrowserWindow): Launch | null {
   };
 }
 
+function registerCurrentLaunchTracker(tracker: LaunchTracker): () => void {
+  const earlierUsable = launchRegistry.read().usableBeforeTracker;
+  launchRegistry.update({ current: tracker, usableBeforeTracker: undefined });
+  if (earlierUsable !== undefined) tracker.usable(earlierUsable);
+  return () => {
+    if (launchRegistry.read().current === tracker)
+      launchRegistry.update({ current: undefined });
+  };
+}
+
 export function installLaunchExperience(args: {
   readonly window: BrowserWindow;
   readonly now: () => number;
@@ -137,12 +147,15 @@ export function installLaunchExperience(args: {
   const { window } = args;
   let pending: Launch | null = initialLaunch(window);
   let frame: number | null = null;
+  let usableAtMs: number | undefined;
   const settle = (usableAt?: number): void => {
     frame = null;
     const launch = pending;
     pending = null;
+    const stamped = usableAt ?? usableAtMs;
+    usableAtMs = undefined;
     if (launch === null) return;
-    const at = usableAt ?? args.now();
+    const at = stamped ?? args.now();
     recordExperience(launch.stage, Math.max(0, at - launch.startMs));
     if (launch.loaded) recordLoad(window, at);
   };
@@ -150,14 +163,17 @@ export function installLaunchExperience(args: {
     usable: (at) => {
       rememberOpened(window);
       if (pending === null || frame !== null) return;
+      const stamped = at ?? args.now();
       if (at !== undefined) {
-        settle(at);
+        settle(stamped);
         return;
       }
-      frame = window.requestAnimationFrame(() => settle());
+      usableAtMs = stamped;
+      frame = window.requestAnimationFrame(() => settle(stamped));
     },
     restored: (atMs) => {
       if (pending !== null) return;
+      usableAtMs = undefined;
       pending = { stage: 'relaunch', startMs: atMs, loaded: false };
       frame = window.requestAnimationFrame(() => settle());
     },
@@ -167,21 +183,20 @@ export function installLaunchExperience(args: {
         settle();
         return;
       }
+      usableAtMs = undefined;
       const launch = pending;
       pending = null;
       if (launch !== null) recordExperience(launch.stage, null);
     },
   };
-  const earlierUsable = launchRegistry.read().usableBeforeTracker;
-  launchRegistry.update({ current: tracker, usableBeforeTracker: undefined });
-  if (earlierUsable !== undefined) tracker.usable(earlierUsable);
+  const unregister = registerCurrentLaunchTracker(tracker);
   return {
     ...tracker,
     release: () => {
       if (frame !== null) window.cancelAnimationFrame(frame);
       frame = null;
-      if (launchRegistry.read().current === tracker)
-        launchRegistry.update({ current: undefined });
+      usableAtMs = undefined;
+      unregister();
     },
   };
 }

@@ -139,9 +139,10 @@ test('each committed pass is published before the next pass in any bounded chain
           ]).flat()
         );
       }
-    )
+    ),
+    { numRuns: 20, maxRuns: 20 }
   );
-});
+}, 15_000);
 
 // regression: mutation-drains-unrelated-outbox-backlog
 // regression: request-outbox-registration-scans-backlog

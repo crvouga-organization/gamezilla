@@ -1,4 +1,5 @@
 import {
+  allowedCorsOriginsForServer,
   corsHeadersForRequest,
   preflightResponse,
 } from '@libs/app-root-shared-ts/cors';
@@ -10,6 +11,27 @@ import {
 import { resolveWebClientOrigin } from '@libs/app-root-shared-ts/web-client-origin';
 
 export { corsHeadersForRequest, preflightResponse };
+
+export function corsAllowedOriginsForEnv(
+  env: ApiWorkerEnv,
+  request?: Request
+): ReadonlySet<string> | null {
+  try {
+    const protection = readDeploymentProtection(env);
+    const serverUrl =
+      readOptionalApiUrlOverride(env) ??
+      env.API_URL?.trim() ??
+      (request !== undefined ? new URL(request.url).origin : null);
+    return allowedCorsOriginsForServer({ serverUrl, protection });
+  } catch {
+    const fallbackUrl =
+      request !== undefined ? new URL(request.url).origin : null;
+    return allowedCorsOriginsForServer({
+      serverUrl: fallbackUrl,
+      protection: 'production',
+    });
+  }
+}
 
 export function hidesErrorDetail(env: ApiWorkerEnv): boolean {
   try {
@@ -32,17 +54,20 @@ export function fatalConfigResponse(
     headers: {
       'Content-Type': 'application/json',
       'Cache-Control': 'no-store',
-      ...corsHeadersForRequest(request),
+      ...corsHeadersForRequest(request, corsAllowedOriginsForEnv(env, request)),
     },
   });
 }
 
 export function handleHealthRequest(
   request: Request,
-  pathname: string
+  pathname: string,
+  env?: ApiWorkerEnv
 ): Response | null {
   if (pathname !== '/api/health') return null;
-  const cors = corsHeadersForRequest(request);
+  const allowed =
+    env === undefined ? null : corsAllowedOriginsForEnv(env, request);
+  const cors = corsHeadersForRequest(request, allowed);
   if (request.method === 'HEAD') {
     return new Response(null, {
       status: 200,

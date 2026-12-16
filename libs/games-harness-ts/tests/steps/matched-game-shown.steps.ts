@@ -146,7 +146,7 @@ Given(
 Then('{actor} sees both first moves in the move list', (w, actor: string) =>
   seesVictoryMoves(w, actor, 2)
 );
-Then("{actor} sees {actor}'s first move in the move list", (w, actor: string) =>
+Then("{actor} sees Alice's first move in the move list", (w, actor: string) =>
   seesVictoryMoves(w, actor, 1)
 );
 Then(
@@ -157,11 +157,11 @@ Then(
   }
 );
 Then(
-  "{actor} sees both first moves and {actor}'s next move in the move list",
+  "{actor} sees both first moves and Alice's next move in the move list",
   (w, actor: string) => seesVictoryMoves(w, actor, 3)
 );
 Then(
-  "both people see both first moves and {actor}'s next move in the move list",
+  "both people see both first moves and Alice's next move in the move list",
   async (w) => {
     for (const person of pairOf(w)) await seesVictoryMoves(w, person, 3);
   }

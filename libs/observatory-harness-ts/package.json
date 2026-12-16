@@ -30,6 +30,7 @@
     "@pkgs/permissions-shared-ts": "workspace:*"
   },
   "devDependencies": {
+    "@libs/billing-shared-ts": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"

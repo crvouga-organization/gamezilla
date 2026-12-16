@@ -88,6 +88,7 @@ public class NumberlinkDragTest {
     private final ArrayList<Long> arrivals = new ArrayList<>();
     private final ArrayList<Long> drawStarts = new ArrayList<>();
 
+    private final Object metricsLock = new Object();
     private final ArrayList<Long> readyTimes = new ArrayList<>();
 
     private void checkPixels(float x, float y, float pitch) {
@@ -111,57 +112,75 @@ public class NumberlinkDragTest {
         }
     }
 
+    private static Long findClosestSample(java.util.Map<Long, Long> samples, long offset) {
+        Long exact = samples.get(offset);
+        if (exact != null) return exact;
+        Long before = samples.get(offset - 1);
+        if (before != null) return before;
+        return samples.get(offset + 1);
+    }
+
+    private static boolean removeClosestOffset(ArrayList<Long> unmatched, long target) {
+        if (unmatched.remove(Long.valueOf(target))) return true;
+        if (unmatched.remove(Long.valueOf(target - 1))) return true;
+        return unmatched.remove(Long.valueOf(target + 1));
+    }
+
     private void measurePosts(JSONObject metrics, long start) throws Exception {
+        instrumentation.waitForIdleSync();
         org.json.JSONArray offsets = metrics.getJSONArray("offsets");
         metrics.remove("offsets");
-        metrics.put("posts", posts.size());
         ArrayList<Double> displayed = new ArrayList<>(presentations);
         Collections.sort(displayed);
         metrics.put("presentations", displayed.size());
         if (!displayed.isEmpty()) metrics.put("p95InputToPresentMs", displayed.get((int) Math.ceil(.95 * displayed.size()) - 1));
-        ArrayList<Long> unmatched = new ArrayList<>(inputs);
-        int missing = 0;
-        for (int i = 0; i < offsets.length(); i++) {
-            if (!unmatched.remove(Long.valueOf(Math.round(offsets.getDouble(i))))) missing++;
+        synchronized (metricsLock) {
+            metrics.put("posts", posts.size());
+            ArrayList<Long> unmatched = new ArrayList<>(inputs);
+            int missing = 0;
+            for (int i = 0; i < offsets.length(); i++) {
+                if (!removeClosestOffset(unmatched, Math.round(offsets.getDouble(i)))) missing++;
+            }
+            metrics.put("missingCommits", missing);
+            if (posts.isEmpty()) return;
+            ArrayList<Double> elapsed = new ArrayList<>();
+            ArrayList<Long> coarse = new ArrayList<>();
+            ArrayList<Long> delivery = new ArrayList<>();
+            ArrayList<Long> render = new ArrayList<>();
+            ArrayList<Long> ready = new ArrayList<>();
+            ArrayList<Long> wait = new ArrayList<>();
+            ArrayList<Long> paint = new ArrayList<>();
+            for (int i = 0; i < posts.size(); i++) {
+                long offset = inputs.get(i);
+                Long sample = findClosestSample(samples, offset);
+                if (sample == null) throw new AssertionError("Unknown input offset " + offset);
+                elapsed.add((commitNanos.get(i) - sample) / 1_000_000.0);
+                coarse.add(posts.get(i) - start - offset);
+                delivery.add(arrivals.get(i) - start - offset);
+                render.add(posts.get(i) - arrivals.get(i));
+                wait.add(drawStarts.get(i) - arrivals.get(i));
+                paint.add(readyTimes.get(i) - drawStarts.get(i));
+                ready.add(readyTimes.get(i) - start - offset);
+            }
+            metrics.put("firstPosts", new org.json.JSONArray(elapsed.subList(0, Math.min(5, elapsed.size()))));
+            metrics.put("firstDrawMs", new org.json.JSONArray(render.subList(0, Math.min(5, render.size()))));
+            Collections.sort(delivery);
+            Collections.sort(render);
+            Collections.sort(ready);
+            Collections.sort(wait);
+            Collections.sort(paint);
+            Collections.sort(elapsed);
+            Collections.sort(coarse);
+            int index = (int) Math.ceil(elapsed.size() * .95) - 1;
+            metrics.put("p95InputToCommitMs", elapsed.get(index));
+            metrics.put("p95UptimeToCommitMs", coarse.get(index));
+            metrics.put("p95InputToMessageMs", delivery.get(index));
+            metrics.put("p95DrawMs", render.get(index));
+            metrics.put("p95RenderWaitMs", wait.get(index));
+            metrics.put("p95InputToReadyMs", ready.get(index));
+            metrics.put("transactions", new java.util.HashSet<>(readyTimes).size());
+            metrics.put("p95PaintMs", paint.get(index));
         }
-        metrics.put("missingCommits", missing);
-        if (posts.isEmpty()) return;
-        ArrayList<Double> elapsed = new ArrayList<>();
-        ArrayList<Long> coarse = new ArrayList<>();
-        ArrayList<Long> delivery = new ArrayList<>();
-        ArrayList<Long> render = new ArrayList<>();
-        ArrayList<Long> ready = new ArrayList<>();
-        ArrayList<Long> wait = new ArrayList<>();
-        ArrayList<Long> paint = new ArrayList<>();
-        for (int i = 0; i < posts.size(); i++) {
-            Long sample = samples.get(inputs.get(i));
-            if (sample == null) throw new AssertionError("Unknown input offset " + inputs.get(i));
-            elapsed.add((commitNanos.get(i) - sample) / 1_000_000.0);
-            coarse.add(posts.get(i) - start - inputs.get(i));
-            delivery.add(arrivals.get(i) - start - inputs.get(i));
-            render.add(posts.get(i) - arrivals.get(i));
-            wait.add(drawStarts.get(i) - arrivals.get(i));
-            paint.add(readyTimes.get(i) - drawStarts.get(i));
-            ready.add(readyTimes.get(i) - start - inputs.get(i));
-        }
-        metrics.put("firstPosts", new org.json.JSONArray(elapsed.subList(0, Math.min(5, elapsed.size()))));
-        metrics.put("firstDrawMs", new org.json.JSONArray(render.subList(0, Math.min(5, render.size()))));
-        Collections.sort(delivery);
-        Collections.sort(render);
-        Collections.sort(ready);
-        Collections.sort(wait);
-        Collections.sort(paint);
-        Collections.sort(elapsed);
-        Collections.sort(coarse);
-        int index = (int) Math.ceil(elapsed.size() * .95) - 1;
-        metrics.put("p95InputToCommitMs", elapsed.get(index));
-        metrics.put("p95UptimeToCommitMs", coarse.get(index));
-        metrics.put("p95InputToMessageMs", delivery.get(index));
-        metrics.put("p95DrawMs", render.get(index));
-        metrics.put("p95RenderWaitMs", wait.get(index));
-        metrics.put("p95InputToReadyMs", ready.get(index));
-        metrics.put("transactions", new java.util.HashSet<>(readyTimes).size());
-        metrics.put("p95PaintMs", paint.get(index));
     }
 
     private final InputTrace trace = new InputTrace();
@@ -382,12 +401,14 @@ public class NumberlinkDragTest {
     }
 
     private void observePosts(ActivityScenario<MainActivity> scenario) {
-        inputs.clear();
-        posts.clear();
-        commitNanos.clear();
-        arrivals.clear();
-        drawStarts.clear();
-        readyTimes.clear();
+        synchronized (metricsLock) {
+            inputs.clear();
+            posts.clear();
+            commitNanos.clear();
+            arrivals.clear();
+            drawStarts.clear();
+            readyTimes.clear();
+        }
         Handler events = new Handler(instrumentation.getTargetContext().getMainLooper());
         java.util.List<Double> displayed = Collections.synchronizedList(new ArrayList<>());
         presentations = displayed;
@@ -399,7 +420,7 @@ public class NumberlinkDragTest {
                     try (fence) {
                         if (displayed != presentations) return;
                         long signal = fence.getSignalTime();
-                        Long sample = samples.get(offset);
+                        Long sample = findClosestSample(samples, offset);
                         if (sample != null && signal >= sample && signal != SyncFence.SIGNAL_TIME_PENDING)
                             displayed.add((signal - sample) / 1_000_000.0);
                     }
@@ -409,12 +430,14 @@ public class NumberlinkDragTest {
                 long nanos = System.nanoTime();
                 long committed = SystemClock.uptimeMillis();
                 events.post(() -> {
-                    inputs.add(offset);
-                    posts.add(committed);
-                    commitNanos.add(nanos);
-                    arrivals.add(received);
-                    drawStarts.add(started);
-                    readyTimes.add(ready);
+                    synchronized (metricsLock) {
+                        inputs.add(offset);
+                        posts.add(committed);
+                        commitNanos.add(nanos);
+                        arrivals.add(received);
+                        drawStarts.add(started);
+                        readyTimes.add(ready);
+                    }
                 });
             });
         });

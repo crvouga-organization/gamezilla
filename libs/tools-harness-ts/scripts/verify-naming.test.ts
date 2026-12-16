@@ -18,6 +18,18 @@ import {
 } from '../naming/workspace-resolver';
 
 describe('naming rules', () => {
+  test('only the published audit links use lower-case report filenames', () => {
+    expect(convertPath('docs/audits/bdd/REMEDIATION_PLAN.md')).toBe(
+      'docs/audits/bdd/remediation-plan.md'
+    );
+    expect(convertPath('docs/audits/bdd/summary.md')).toBe(
+      'docs/audits/bdd/summary.md'
+    );
+    expect(convertPath('docs/audits/bdd/other.md')).toBe(
+      'docs/audits/bdd/OTHER.md'
+    );
+    expect(convertPath('docs/summary.md')).toBe('docs/SUMMARY.md');
+  });
   test.each([
     ['src/foo-bar.ts', true],
     ['src/foo-bar.test.ts', true],

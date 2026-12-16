@@ -32,6 +32,10 @@ const REQUEST_SCOPE_SYMBOL = Symbol.for(
   '@pkgs/sql-client-root-shared-ts/request-read-scope'
 );
 
+export const RETRIES_CONFLICTS_SYMBOL = Symbol.for(
+  '@pkgs/sql-client-root-shared-ts/retries-conflicting-transactions'
+);
+
 class RequestReadScopeBox {
   readonly versions = new Map<string, number>();
 }
@@ -84,6 +88,9 @@ export function propagateRequestMeta<T extends object>(
     !('dbScope' in target)
   ) {
     Reflect.set(target, 'dbScope', source.dbScope);
+  }
+  if (Reflect.get(source, RETRIES_CONFLICTS_SYMBOL) === true) {
+    Reflect.set(target, RETRIES_CONFLICTS_SYMBOL, true);
   }
   return target;
 }

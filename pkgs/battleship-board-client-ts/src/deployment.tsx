@@ -117,7 +117,7 @@ function SetupProgress(props: {
         testId={`${props.testId}-progress`}
         id={props.statusId}
       >
-        {props.setup.status()}
+        <span class="tabular-nums">{props.setup.status()}</span>
       </Narrative>
     </Show>
   );

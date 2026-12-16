@@ -50,16 +50,22 @@ async function eventualStatus(
   return last;
 }
 
-Then('what happens in a space can reach everyone in it', async (w) => {
-  expect(await eventualStatus(w, hubUrl(w), 401)).toBe(401);
-});
-
-Then('the app can pass on what happens in a space', async (w) => {
-  expect(await eventualStatus(w, hubUrl(w, '/health'), 204)).toBe(204);
-});
+Then(
+  'an unidentified listener is refused access to what happens in a space',
+  async (w) => {
+    expect(await eventualStatus(w, hubUrl(w), 401)).toBe(401);
+  }
+);
 
 Then(
-  "people's apps follow what happens in this environment's spaces",
+  'the space update service answers its health check successfully',
+  async (w) => {
+    expect(await eventualStatus(w, hubUrl(w, '/health'), 204)).toBe(204);
+  }
+);
+
+Then(
+  'people’s apps are directed to the space updates service in this same environment',
   async (w) => {
     await awaitApiAnswered(w);
     const config = parseClientConfigRows(await liveRows());

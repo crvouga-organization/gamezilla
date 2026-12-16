@@ -34,6 +34,7 @@ metadata:
   name: people-can-sign-in
   displayName: People can sign in
   labels:
+    evidence-schedule: daily
     tier: "0"
 spec:
   description: >-

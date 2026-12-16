@@ -37,8 +37,8 @@ Then(
 );
 
 Then(
-  '{actor} cannot find {actor} by {username}',
-  async (w, actor: Actor, _person: Actor, username: string) => {
+  '{actor} cannot find Bob by {username}',
+  async (w, actor: Actor, username: string) => {
     expect(await w.s.read(searchResultVisible, actor, username)).toBe(false);
   }
 );

@@ -161,7 +161,7 @@ Given(
 Given('trails cover {lightCyclesCells}', (w, cells: LightCyclesCell[]) =>
   w.s.apply(placeLightCyclesArena, { anyTrails: cells })
 );
-When('the bot steers {lightCyclesRider}', (w) => w.s.apply(takeNextStep));
+When('the bot steers Ember', (w) => w.s.apply(takeNextStep));
 Then(
   "{lightCyclesRider}'s next step is {lightCyclesHeadings}",
   async (w, rider: LightCyclesRiderName, headings: LightCyclesDirection[]) => {
@@ -271,8 +271,8 @@ Given(
   }
 );
 Then(
-  "{actor}'s Light Cycles {lightCyclesMode} practice is still {lightCyclesStage}",
-  async (w, actor: string, _count: number, stage: LightCyclesStage) => {
+  "{actor}'s Light Cycles Duel practice is still {lightCyclesStage}",
+  async (w, actor: string, stage: LightCyclesStage) => {
     expect(await w.s.read(stageShown, actor)).toBe(stage);
   }
 );

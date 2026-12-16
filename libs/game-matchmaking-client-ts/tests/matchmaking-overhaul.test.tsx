@@ -216,6 +216,12 @@ describe('private setup status and rating progression', () => {
     ));
     const announcement = view.getByTestId('multiplayer-announcement');
     expect(announcement.textContent).toContain('Choose your private setup.');
+    expect(announcement).toHaveAttribute('role', 'status');
+    expect(
+      announcement.contains(
+        view.getByTestId('multiplayer-first-move-countdown')
+      )
+    ).toBe(false);
     expect(announcement.textContent).not.toContain('Your turn.');
     expect(
       view.getByTestId('multiplayer-first-move-countdown').textContent

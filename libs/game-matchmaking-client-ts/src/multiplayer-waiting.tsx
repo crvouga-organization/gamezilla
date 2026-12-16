@@ -150,12 +150,15 @@ function WaitingElapsed(props: {
   readonly search: MultiplayerSearchView;
   readonly offline: boolean;
 }): JSX.Element {
-  const tick = createMemo(() => ({ seconds: props.search.seconds }));
+  const tick = createMemo(() => ({
+    seconds: props.search.seconds,
+    offline: props.offline,
+  }));
   return (
     <Show when={tick()} keyed>
       {(shown) => (
         <Phrase purpose="citation">
-          <ElapsedWords seconds={shown.seconds} offline={props.offline} />
+          <ElapsedWords seconds={shown.seconds} offline={shown.offline} />
         </Phrase>
       )}
     </Show>
@@ -175,7 +178,7 @@ function ElapsedWords(props: {
       <Switch
         fallback={
           <>
-            <Phrase purpose="citation" testId="multiplayer-waiting-seconds">
+            <Phrase purpose="reference" testId="multiplayer-waiting-seconds">
               {seconds()}
             </Phrase>{' '}
             <Plural value={seconds()} one="second" other="seconds" />
@@ -209,17 +212,24 @@ function ElapsedWords(props: {
 function WaitingRange(props: {
   readonly range: OpponentSearchRange;
 }): JSX.Element {
+  const shown = createMemo(() => ({
+    widest: props.range.widest,
+    radius: props.range.radius,
+    maxRadius: props.range.maxRadius,
+  }));
   return (
-    <Phrase purpose="citation" testId="multiplayer-waiting-range">
-      <Phrase purpose="citation">
-        <Show
-          when={props.range.widest}
-          fallback={<Trans>Matching within ±{props.range.radius} rating</Trans>}
-        >
-          <Trans>Widest rating range (±{props.range.maxRadius})</Trans>
-        </Show>
-      </Phrase>
-    </Phrase>
+    <Show when={shown()} keyed>
+      {(range) => (
+        <Phrase purpose="reference" testId="multiplayer-waiting-range">
+          <Show
+            when={range.widest}
+            fallback={<Trans>Matching within ±{range.radius} rating</Trans>}
+          >
+            <Trans>Widest rating range (±{range.maxRadius})</Trans>
+          </Show>
+        </Phrase>
+      )}
+    </Show>
   );
 }
 

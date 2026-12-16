@@ -7,6 +7,7 @@ import {
   pgQueryWithOptionalSearchPathPin,
   pgRawQueryWithSearchPathPin,
   pgRunResultFromQuery,
+  postgresTransactionClause,
   readLastInsertRowid,
 } from '@pkgs/sql-client-postgres-shared-ts/impl-pg-shared';
 import type { PoolClient } from '@pkgs/sql-client-postgres-shared-ts/pg-types';
@@ -153,5 +154,19 @@ describe('pgRawQueryWithSearchPathPin', () => {
     );
     expect(calls[2]?.vals).toEqual(['oauth-state']);
     expect(calls[3]?.text).toBe('COMMIT');
+  });
+});
+
+describe('postgresTransactionClause', () => {
+  test('maps transaction modes to the expected PostgreSQL isolation clauses', () => {
+    expect(postgresTransactionClause(undefined)).toBe(
+      'ISOLATION LEVEL SERIALIZABLE'
+    );
+    expect(postgresTransactionClause('read-only-snapshot')).toBe(
+      'ISOLATION LEVEL REPEATABLE READ READ ONLY'
+    );
+    expect(postgresTransactionClause('read-committed')).toBe(
+      'ISOLATION LEVEL READ COMMITTED'
+    );
   });
 });

@@ -1,0 +1,12 @@
+path	line	broken_pointer	review	finding
+specs/auth/ubiquitous-language.yml	9	# context map.	FAIL	U03
+specs/billing/ubiquitous-language.yml	3	# free account and paid access (see the context map).	FAIL	U03
+specs/chess/ubiquitous-language.yml	4	# context map publishes.	FAIL	U03
+specs/conformance.yaml	3	# the rulebook beside this file, parts 11, 12, 18, 22, 23 and 25).	FAIL	U03
+specs/friends/ubiquitous-language.yml	4	# context map); the shared kernel needs no borrowing.	FAIL	U03
+specs/journeys/ubiquitous-language.yml	3	# The shared kernel needs no borrowing. See the context map.	FAIL	U03
+specs/profile/ubiquitous-language.yml	5	# `from: profile`; see the context map.	FAIL	U03
+specs/room/ubiquitous-language.yml	3	# the context map): it borrows nothing from another context. A few words here	FAIL	U03
+specs/runtime/ubiquitous-language.yml	2	# (from: <domain>); the shared kernel needs no borrowing. See the context map.	FAIL	U03
+specs/spaces/ubiquitous-language.yml	4	# see the context map.	FAIL	U03
+specs/sync-engine/ubiquitous-language.yml	3	# context map): it borrows nothing from another context. A shared space is not	FAIL	U03

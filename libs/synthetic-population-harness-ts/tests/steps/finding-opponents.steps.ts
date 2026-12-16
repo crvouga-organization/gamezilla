@@ -39,8 +39,8 @@ Given(
   }
 );
 Given(
-  "{actor}'s latest multiplayer opponent for {string} was {string}",
-  async (w, _actor: Actor, game: string, name: string) => {
+  "Bob's latest multiplayer opponent for {string} was {string}",
+  async (w, game: string, name: string) => {
     await w.s.apply(givenFinishedGameAgainst, game, name);
   }
 );

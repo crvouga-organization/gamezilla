@@ -17,6 +17,7 @@ const settledOpeningPaths = new Set([
   '/more/sync',
   '/more/troubleshooting',
   '/profile',
+  '/profile/edit',
   '/profile/friends',
   '/profile/details',
   '/profile/account',

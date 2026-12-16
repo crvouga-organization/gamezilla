@@ -25,15 +25,15 @@ async function hearsWithin(
   );
 }
 
-Then('{actor} hears {actor} go live', async (w, actor: Actor) => {
+Then('{actor} hears Bob go live', async (w, actor: Actor) => {
   await hearsWithin(w, actor, 'friend-online');
 });
 
-Then('{actor} hears {actor} stop being live', async (w, actor: Actor) => {
+Then('{actor} hears Bob stop being live', async (w, actor: Actor) => {
   await hearsWithin(w, actor, 'friend-offline');
 });
 
-Then('{actor} does not hear {actor} go live', async (w, actor: Actor) => {
+Then('{actor} does not hear Bob go live', async (w, actor: Actor) => {
   await w.s.advanceTime(SILENCE_CONFIRMED_AFTER_MS);
   expect(await w.s.read(cuesHeardSinceBoundary, actor)).not.toContain(
     'friend-online'

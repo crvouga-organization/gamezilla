@@ -95,3 +95,42 @@ terms:
   - term: progress
     definition: >-
       How far a person has reached in the app on their own test device.
+
+  - term: room ownership
+    definition: The right of the first person to claim the example room to decide who may stay in it.
+
+  - term: Apple
+    from: profile
+
+  - term: Synthetic User
+    from: synthetic-population
+
+  - term: User Observatory
+    from: observatory
+
+  - term: account
+    from: profile
+
+  - term: add puzzles
+    from: games
+
+  - term: board
+    from: chess
+
+  - term: bot
+    from: games
+
+  - term: chess
+    from: chess
+
+  - term: game
+    from: games
+
+  - term: puzzle
+    from: chess
+
+  - term: sign in
+    from: profile
+
+  - term: sign-in method
+    from: profile

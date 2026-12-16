@@ -26,6 +26,27 @@ import { prepareFixedWidthPromotion } from '@pkgs/chess-board-root-harness-ts/wi
 import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
 import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
+async function expectDisabledGesture(w: Run<BoardWorld>, gesture: string) {
+  const interaction = await w.read(readInteraction);
+  const board = await w.read(readBoard);
+  expect(interaction.interactive).toBe(false);
+  expect(board).toMatchObject({ holding: false, moves: [] });
+  switch (gesture) {
+    case 'select':
+      expect(interaction.selected).toBeNull();
+      expect(interaction.legalDestinations).toEqual([]);
+      break;
+    case 'move':
+      expect(interaction.lastMove).toBeNull();
+      break;
+    case 'hold':
+      expect(board.holding).toBe(false);
+      break;
+    default:
+      throw new Error(`Unknown chessboard gesture: ${gesture}`);
+  }
+}
+
 const { Given, When, Then } = stepsFor<Run<BoardWorld>>();
 Given('Alice has a chessboard facing Black with coordinates hidden', (w) =>
   w.apply(setupBoard, { orientation: 'black', showCoordinates: false })
@@ -128,13 +149,7 @@ Then('Alice sees no selection', async (w) =>
 );
 Then(
   'Alice cannot {word} a piece while the chessboard is a preview',
-  async (w, _gesture: string) => {
-    expect((await w.read(readInteraction)).interactive).toBe(false);
-    expect(await w.read(readBoard)).toMatchObject({
-      holding: false,
-      moves: [],
-    });
-  }
+  expectDisabledGesture
 );
 Then('Alice can select the piece on e2', async (w) => {
   expect((await w.read(readInteraction)).interactive).toBe(true);
@@ -222,13 +237,7 @@ When("Alice's activity chooses brown and cream board colors", (w) =>
 );
 Then(
   'Alice cannot {word} a piece while interactivity is disabled',
-  async (w, _gesture: string) => {
-    expect((await w.read(readInteraction)).interactive).toBe(false);
-    expect(await w.read(readBoard)).toMatchObject({
-      holding: false,
-      moves: [],
-    });
-  }
+  expectDisabledGesture
 );
 Then('Alice sees brown and cream squares', async (w) =>
   expect(await w.read(readOptions)).toMatchObject({

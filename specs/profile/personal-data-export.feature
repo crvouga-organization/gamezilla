@@ -12,6 +12,13 @@ Feature: Take a private copy of personal data
       Then Alice sees that the export is being prepared
       And Alice sees when it must be ready
 
+    Scenario: At the ten-minute deadline, proof requires signing in again
+      Given Alice completed signing in exactly 10 minutes ago
+      When Alice asks for a personal-data export
+      Then Alice is told to prove the account again before exporting personal data
+      And no personal-data export has been prepared for Alice
+      And Alice is told export and deletion need a sign-in from the last 10 minutes
+
     Scenario: Old proof requires signing in again
       Given Alice completed signing in more than 10 minutes ago
       When Alice asks for a personal-data export

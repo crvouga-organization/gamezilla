@@ -28,12 +28,9 @@ When('Alice playtests her puzzle draft', async (w) => {
   await w.run.apply(playtestContentDraft, 'alice:phone');
 });
 
-When(
-  "Bob playtests Alice's puzzle draft {string}",
-  async (w, _title: string) => {
-    await w.run.apply(playtestContentDraft, 'bob:phone');
-  }
-);
+When('Bob playtests Alice\'s puzzle draft "River"', async (w) => {
+  await w.run.apply(playtestContentDraft, 'bob:phone');
+});
 
 Then('Alice sees that the playtest is complete', async (w) => {
   expect(await w.run.read(currentAttemptView, 'alice:phone')).toMatchObject({

@@ -1,3 +1,4 @@
+// @io-wall-ok timers
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Capacitor, registerPlugin } from '@capacitor/core';
@@ -108,16 +109,55 @@ export function createAuthSessionOpener(
   };
 }
 
-export async function capacitorNavigation(policy: LinkPolicy) {
-  const state: {
+const OAUTH_CANCEL_GRACE_MS = 400;
+
+export type AuthNavigationCoordinatorPorts = {
+  readonly presentRoute: (path: string) => void;
+  readonly closeBrowser?: (() => Promise<void>) | undefined;
+  readonly scheduleTimeout?:
+    | ((fn: () => void, ms: number) => () => void)
+    | undefined;
+};
+
+function wallScheduleTimeout(fn: () => void, ms: number): () => void {
+  const id = globalThis.setTimeout(fn, ms);
+  return () => globalThis.clearTimeout(id);
+}
+
+export function createAuthNavigationHandlers(
+  policy: LinkPolicy,
+  state: {
     pending: ((result: OpenAuthSessionResult) => void) | undefined;
-    received: boolean;
-  } = { pending: undefined, received: false };
+    received?: boolean;
+  },
+  ports: AuthNavigationCoordinatorPorts = {
+    presentRoute,
+    closeBrowser: () => Browser.close(),
+  }
+) {
+  const schedule = ports.scheduleTimeout ?? wallScheduleTimeout;
+  let cancelTimer: (() => void) | undefined;
+
+  const clearCancel = () => {
+    cancelTimer?.();
+    cancelTimer = undefined;
+  };
+
   const finish = (result: OpenAuthSessionResult) => {
+    clearCancel();
     const resolve = state.pending;
     state.pending = undefined;
     resolve?.(result);
   };
+
+  const onBrowserFinished = () => {
+    if (state.pending === undefined || cancelTimer !== undefined) return;
+    cancelTimer = schedule(() => {
+      cancelTimer = undefined;
+      finish({ type: 'cancel' });
+    }, OAUTH_CANCEL_GRACE_MS);
+  };
+
   const onLink = ({ url }: { url: string }) => {
     const route = policy.route(url);
     if (route === null) return;
@@ -128,17 +168,30 @@ export async function capacitorNavigation(policy: LinkPolicy) {
       parsed.origin + parsed.pathname === policy.callbackUrl
     ) {
       finish({ type: 'success', url });
-      void Browser.close().catch(() => undefined);
+      void ports.closeBrowser?.().catch(() => undefined);
     } else {
-      presentRoute(route);
+      ports.presentRoute(route);
     }
   };
+
+  return { finish, onBrowserFinished, onLink };
+}
+
+export async function capacitorNavigation(policy: LinkPolicy) {
+  const state: {
+    pending: ((result: OpenAuthSessionResult) => void) | undefined;
+    received: boolean;
+  } = { pending: undefined, received: false };
+  const { onBrowserFinished, onLink } = createAuthNavigationHandlers(
+    policy,
+    state
+  );
   const [, , , launch] = await Promise.all([
     App.addListener('appUrlOpen', onLink),
     App.addListener('backButton', ({ canGoBack }) =>
       handleBackButton(canGoBack)
     ),
-    Browser.addListener('browserFinished', () => finish({ type: 'cancel' })),
+    Browser.addListener('browserFinished', onBrowserFinished),
     App.getLaunchUrl(),
   ]);
   if (launch && !state.received) onLink(launch);

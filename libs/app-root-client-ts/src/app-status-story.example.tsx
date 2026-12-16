@@ -21,12 +21,17 @@ function argOf(args: unknown, name: string): unknown {
     : undefined;
 }
 
-export function storyConnectionCause(args: unknown): ConnectionCause {
+export function storyConnectionCause(
+  args: unknown,
+  table?: unknown
+): ConnectionCause {
   const offline =
     argOf(args, 'online') === false ||
     argOf(args, 'offline') === true ||
     argOf(args, 'connectivity') === 'offline' ||
-    DEVICE_OFFLINE_CONNECTIONS.includes(argOf(args, 'connection'));
+    DEVICE_OFFLINE_CONNECTIONS.includes(
+      argOf(args, 'connection') ?? argOf(table, 'connection')
+    );
   return offline ? 'deviceOffline' : 'connected';
 }
 

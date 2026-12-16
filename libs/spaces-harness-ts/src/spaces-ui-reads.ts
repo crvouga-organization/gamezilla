@@ -94,6 +94,14 @@ export async function spaceMemberVisible(
   }
 }
 
+export function spaceMemberRowText(
+  s: ProductHarness,
+  actorId: string,
+  memberId: string
+): Promise<string | null> {
+  return textOf(s, actorId, Handles.spaceMemberRow(memberId));
+}
+
 export function spaceMemberName(
   s: ProductHarness,
   actorId: string,

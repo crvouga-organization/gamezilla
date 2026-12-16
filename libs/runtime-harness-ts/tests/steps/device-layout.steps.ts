@@ -4,6 +4,7 @@ import type { Actor } from '@libs/harness-ts/parameter-types';
 import { recall, remember } from '@libs/harness-ts/spec-world';
 import {
   changeAvailableSpace,
+  layoutControls,
   layoutControlsReachable,
   layoutPlaceAndPreferences,
   saveLayoutPreferences,
@@ -32,18 +33,33 @@ Given(
 When(
   '{actor} turns the phone from portrait to landscape',
   async (w, actor: Actor) => {
+    remember(
+      w,
+      'controls-before-resize',
+      await w.s.read(layoutControls, actor)
+    );
     await w.s.apply(changeAvailableSpace, actor, 844, 390);
   }
 );
 When(
   '{actor} turns the tablet from landscape to portrait',
   async (w, actor: Actor) => {
+    remember(
+      w,
+      'controls-before-resize',
+      await w.s.read(layoutControls, actor)
+    );
     await w.s.apply(changeAvailableSpace, actor, 820, 1180);
   }
 );
 When(
   '{actor} narrows the space available to the app',
   async (w, actor: Actor) => {
+    remember(
+      w,
+      'controls-before-resize',
+      await w.s.read(layoutControls, actor)
+    );
     await w.s.apply(changeAvailableSpace, actor, 360, 900);
   }
 );
@@ -58,6 +74,16 @@ Then(
 Then(
   '{actor} can reach every control offered there',
   async (w, actor: Actor) => {
+    expect(await w.s.read(layoutControlsReachable, actor)).toBe(true);
+  }
+);
+
+Then(
+  '{actor} can still reach all the controls available before the size change',
+  async (w, actor: Actor) => {
+    expect<unknown>(await w.s.read(layoutControls, actor)).toEqual(
+      recall(w, 'controls-before-resize')
+    );
     expect(await w.s.read(layoutControlsReachable, actor)).toBe(true);
   }
 );

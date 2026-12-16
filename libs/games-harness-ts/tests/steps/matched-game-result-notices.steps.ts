@@ -92,8 +92,8 @@ Then(
     noticesAfter(w, actor, { kind: 'result', count: 0, seconds })
 );
 Then(
-  "{actor}'s inbox stops showing the result notice of their daily game against {actor} within {int} seconds",
-  (w, actor: string, _opponent: string, seconds: number) =>
+  "{actor}'s inbox stops showing the result notice of their daily game against Bob within {int} seconds",
+  (w, actor: string, seconds: number) =>
     noticesWithin(w, actor, { kind: 'result', count: 0, seconds })
 );
 Then(

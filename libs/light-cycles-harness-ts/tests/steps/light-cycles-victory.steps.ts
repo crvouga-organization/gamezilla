@@ -104,7 +104,7 @@ Given(
   }
 );
 
-When('{actor} starts the game session', (w) => w.s.apply(startLightCyclesGame));
+When('Alice starts the game session', (w) => w.s.apply(startLightCyclesGame));
 When(
   '{actor} chooses a target score of {int}',
   (w, actor: string, target: number) =>

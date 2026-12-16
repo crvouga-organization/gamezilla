@@ -12,7 +12,6 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
 
 type DraftPlaytestProps = {
   documentId: string;
@@ -88,16 +87,16 @@ function OpenPlaytestButton(props: { attemptId: string | null }): JSX.Element {
   const { t } = useLingui();
   const game = useContentGame();
   return (
-    <Show when={props.attemptId}>
-      {(id) => (
-        <Action
-          purpose="alternative"
-          label={t`Open playtest`}
-          run={() => game.open({ kind: 'attempt', attemptId: id() })}
-          dataSet={{ testid: 'content-open-playtest' }}
-        />
-      )}
-    </Show>
+    <Action
+      purpose="alternative"
+      label={t`Open playtest`}
+      disabled={props.attemptId === null}
+      run={() => {
+        const attemptId = props.attemptId;
+        if (attemptId !== null) game.open({ kind: 'attempt', attemptId });
+      }}
+      dataSet={{ testid: 'content-open-playtest' }}
+    />
   );
 }
 

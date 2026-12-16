@@ -1,6 +1,7 @@
 import Capacitor
 import Foundation
 import SQLite3
+import UIKit
 
 private enum NativeSqliteError: Error, LocalizedError {
     case invalidDatabaseName(String)
@@ -40,9 +41,38 @@ public final class NativeSqlitePlugin: CAPPlugin, CAPBridgedPlugin {
         qos: .userInitiated
     )
     private var databases: [String: OpaquePointer] = [:]
+    private var lifecycleObservers: [NSObjectProtocol] = []
+
+    public override func load() {
+        super.load()
+        let center = NotificationCenter.default
+        let names: [Notification.Name] = [
+            UIApplication.didEnterBackgroundNotification,
+            UIApplication.willTerminateNotification,
+        ]
+        for name in names {
+            let token = center.addObserver(forName: name, object: nil, queue: nil) { [weak self] _ in
+                self?.checkpointAllDatabases()
+            }
+            lifecycleObservers.append(token)
+        }
+    }
+
+    private func checkpointAllDatabases() {
+        queue.async {
+            for handle in self.databases.values {
+                sqlite3_wal_checkpoint_v2(handle, nil, SQLITE_CHECKPOINT_TRUNCATE, nil, nil)
+            }
+        }
+    }
 
     deinit {
+        for observer in lifecycleObservers {
+            NotificationCenter.default.removeObserver(observer)
+        }
+        lifecycleObservers.removeAll()
         for handle in databases.values {
+            sqlite3_wal_checkpoint_v2(handle, nil, SQLITE_CHECKPOINT_TRUNCATE, nil, nil)
             sqlite3_close_v2(handle)
         }
         databases.removeAll()

@@ -5,6 +5,8 @@ import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscrip
 import type { JSX } from '@solidjs/web';
 import { type Accessor, onCleanup, type ParentProps } from 'solid-js';
 
+export { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+
 const SecureStorageContext = defineContext<SecureStorage>('SecureStorage');
 
 export type SecureStorageProviderProps = ParentProps<{

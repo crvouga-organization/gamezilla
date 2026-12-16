@@ -6,13 +6,13 @@ Feature: Retire only indexes that remain unused
   Rule: Retirement requires the complete configured window
 
     Scenario: A newly obsolete index remains while its window begins
-      Given the indexing fixture is "new retirement"
+      Given an owned index is no longer needed and has no retirement date
       When the reconciler runs
       Then the owned index is present
       And the retirement window starts now
 
     Scenario Outline: The thirty-day window has an exact boundary — <days> days
-      Given the indexing fixture is "expired retirement"
+      Given the retiring author index has had no scans since retirement began
       And the retirement age is <days> days
       When the reconciler runs
       Then the owned index is <presence>
@@ -27,19 +27,19 @@ Feature: Retire only indexes that remain unused
   Rule: Observed use restarts retirement rather than permitting removal
 
     Scenario: New use at an expired window keeps the index
-      Given the indexing fixture is "used retirement"
+      Given the retiring author index has had one new scan in 31 days
       When the reconciler runs
       Then the owned index is present
       And the retirement window starts now
 
     Scenario: A reset usage counter cannot authorize removal
-      Given the indexing fixture is "reset usage"
+      Given the scan count at retirement was 5 and is now 0
       When the reconciler runs
       Then the owned index is present
       And no removal was attempted
 
     Scenario: Missing usage evidence cannot authorize removal from a nonzero baseline
-      Given the indexing fixture is "missing usage"
+      Given the scan count at retirement was 5 and is now unavailable
       When the reconciler runs
       Then the owned index is present
       And no removal was attempted
@@ -47,13 +47,13 @@ Feature: Retire only indexes that remain unused
   Rule: A desired index stops retiring
 
     Scenario: Reintroducing a lookup clears its retirement
-      Given the indexing fixture is "desired retirement"
+      Given a retiring author index is needed again
       When the reconciler runs
       Then the owned index is present
       And the owned index is not retiring
 
     Scenario: An obsolete index does not clear its retirement
-      Given the indexing fixture is "expired retirement"
+      Given the retiring author index has had no scans since retirement began
       And the retirement age is 29 days
       When the reconciler runs
       Then the owned index is present
