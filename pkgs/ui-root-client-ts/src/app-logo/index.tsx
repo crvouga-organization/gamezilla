@@ -11,6 +11,7 @@ import { Show } from 'solid-js';
 import bellImage from '../../assets/fluent-emoji/bell.webp?inline';
 import identificationCardImage from '../../assets/fluent-emoji/identification-card.webp?inline';
 import magnifyingGlassTiltedLeftImage from '../../assets/fluent-emoji/magnifying-glass-tilted-left.webp?inline';
+import robotImage from '../../assets/fluent-emoji/robot.webp?inline';
 import videoGameImage from '../../assets/fluent-emoji/video-game.webp?inline';
 import { type IconProps, iconEdge } from '../create-icon/index';
 import { useThemeTokens } from '../theme-context/index';
@@ -119,6 +120,13 @@ export function GamesArt(
   props: Pick<IconProps, 'size' | 'dataSet'>
 ): JSX.Element {
   return <NavArt {...props} src={videoGameImage} />;
+}
+
+/** Decorative robot illustration for bot avatars and automation states. */
+export function AutomationArt(
+  props: Pick<IconProps, 'size' | 'dataSet'>
+): JSX.Element {
+  return <NavArt {...props} src={robotImage} />;
 }
 
 /** Decorative bell illustration for notifications navigation and alerts. */

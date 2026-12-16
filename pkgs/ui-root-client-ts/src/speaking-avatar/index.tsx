@@ -5,6 +5,7 @@ import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, createSignal, For, omit, Show, untrack } from 'solid-js';
 import robotImage from '../../assets/fluent-emoji/robot.webp?inline';
+import { AutomationArt } from '../app-logo/index';
 import {
   type CompanionPrompt,
   type SpeakingAvatarSpeaker,
@@ -14,7 +15,6 @@ import {
   useCompanionVoice,
 } from '../companion-voice';
 import { iconPixels } from '../create-icon/index';
-import { AutomationArt } from '../illustration/index';
 import { ResponsiveSurface } from '../responsive-surface/index';
 import { useScreenActive } from '../screen-focus/index';
 import type { SoundIndicatorState } from '../sound-indicator/index';

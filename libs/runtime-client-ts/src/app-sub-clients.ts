@@ -1,5 +1,5 @@
 import { ACCOUNT_PRIVACY_CLIENT } from '@libs/account-privacy-client-ts/sub-client';
-import { deferredModule } from '@libs/app-root-client-ts/create-client';
+import { deferredModule } from '@libs/app-root-client-ts/cold-spaces-shell';
 import {
   evaluateStagedModulesOnWall,
   preloadStagedModulesOnWall,

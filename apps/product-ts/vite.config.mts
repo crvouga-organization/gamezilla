@@ -74,6 +74,7 @@ function devPlugins(): PluginOption[] {
     openingChunks({
       bootEntries: [
         ...BOOT_LEAF_ENTRIES,
+        '/ui-semantic-client-ts/src/semantic-page.tsx',
         '/app-root-client-ts/src/wall-client-env.ts',
         '/runtime-client-ts/src/app-sub-clients.ts',
         '/src/full-browser-runtime.tsx',

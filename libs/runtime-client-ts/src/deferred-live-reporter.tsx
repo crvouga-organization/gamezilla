@@ -1,6 +1,6 @@
 import { useClientEnv } from '@libs/app-env-client-ts/client-env-context';
 import { useLocalDbReady } from '@libs/app-env-client-ts/local-db-ready-context';
-import { deferredModule } from '@libs/app-root-client-ts/create-client';
+import { deferredModule } from '@libs/app-root-client-ts/cold-spaces-shell';
 import { AfterReveal } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
 import { type Component, createSignal, Show } from 'solid-js';
