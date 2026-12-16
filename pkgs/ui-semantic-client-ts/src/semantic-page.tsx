@@ -1,12 +1,10 @@
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
 import {
   HouseIcon,
   PlusIcon,
   RefreshCwIcon,
 } from '@pkgs/ui-root-client-ts/icons';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
 import { usePendingNavigation } from '@pkgs/ui-root-client-ts/pending-navigation';
 import {
   type ScreenRefreshHandler,
@@ -32,6 +30,7 @@ import {
   Show,
   useContext,
 } from 'solid-js';
+import { lazyUiComponent } from './semantic-content';
 import { Section } from './semantic-section';
 import type { Tracking } from './structure-policy';
 import { directoryPlan, type PagePurpose, pagePlan } from './structure-policy';
@@ -85,6 +84,14 @@ type PageProps = {
       purpose: Exclude<PagePurpose, 'workbench' | 'missing'>;
       decision?: JSX.Element;
     }
+);
+
+const ContentScreen = lazyUiComponent(() =>
+  import('@pkgs/ui-root-client-ts/content-screen').then((m) => m.ContentScreen)
+);
+
+const MenuScreen = lazyUiComponent(() =>
+  import('@pkgs/ui-root-client-ts/menu-screen').then((m) => m.MenuScreen)
 );
 
 /** A routed task. Its trail supplies the page title and ancestor destinations. */

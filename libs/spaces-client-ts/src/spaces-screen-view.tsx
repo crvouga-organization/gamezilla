@@ -36,6 +36,7 @@ export type SpacesScreenViewProps = {
   readonly onOpenSpace: (spaceId: string) => void;
   /** Quick actions shown on each space card (Stop, Leave, Rename, Copy link). */
   readonly cardActions?: SpaceCardQuickActions | undefined;
+  readonly wrapLobby?: ((lobby: JSX.Element) => JSX.Element) | undefined;
 };
 
 /**
@@ -59,6 +60,22 @@ export function SpacesScreenView(props: SpacesScreenViewProps): JSX.Element {
       dataSet: { testid: Handles.spaceStart },
     })
   );
+  const lobby = (
+    <SpacesLobbyView
+      status={props.status}
+      hostedCount={props.hostedCount}
+      spaces={props.spaces}
+      filter={props.filter}
+      onFilterChange={props.onFilterChange}
+      stoppedCount={props.stoppedCount}
+      showDiscover={props.showDiscover}
+      showStopped={props.showStopped}
+      stopped={props.stopped}
+      recommended={props.recommended}
+      onOpenSpace={props.onOpenSpace}
+      cardActions={props.cardActions}
+    />
+  );
   return (
     <Directory
       route="spaces"
@@ -68,20 +85,7 @@ export function SpacesScreenView(props: SpacesScreenViewProps): JSX.Element {
       <Alerts scope="session" lifetime="event">
         {props.notice}
       </Alerts>
-      <SpacesLobbyView
-        status={props.status}
-        hostedCount={props.hostedCount}
-        spaces={props.spaces}
-        filter={props.filter}
-        onFilterChange={props.onFilterChange}
-        stoppedCount={props.stoppedCount}
-        showDiscover={props.showDiscover}
-        showStopped={props.showStopped}
-        stopped={props.stopped}
-        recommended={props.recommended}
-        onOpenSpace={props.onOpenSpace}
-        cardActions={props.cardActions}
-      />
+      {props.wrapLobby ? props.wrapLobby(lobby) : lobby}
     </Directory>
   );
 }

@@ -1,3 +1,41 @@
+function matchesUiRootSegment(
+  id: string,
+  segments: readonly string[]
+): boolean {
+  if (!id.includes('/pkgs/ui-root-client-ts/src/')) return false;
+  return segments.some((segment) => id.includes(segment));
+}
+
+const UI_ROOT_CHROME_SEGMENTS = [
+  '/app-',
+  '/bottom-tab-bar',
+  '/screen-',
+  '/collection-screen',
+  '/action-bar',
+  '/overflow-menu',
+  '/pull-to-refresh',
+  '/card/',
+  '/top-bar/',
+  '/landmarks/',
+  '/scroll',
+] as const;
+
+const UI_ROOT_FEEDBACK_SEGMENTS = [
+  '/toast',
+  '/notice',
+  '/empty-state',
+  '/error-state',
+  '/loading-state',
+  '/state-block',
+  '/spinner',
+  '/badge',
+  '/status-dot',
+  '/badged-icon',
+  '/visually-hidden',
+  '/overlay-portal',
+  '/surface-stack',
+] as const;
+
 export const CLIENT_OPENING_GROUPS = [
   {
     name: 'opening-zod',
@@ -6,6 +44,14 @@ export const CLIENT_OPENING_GROUPS = [
   {
     name: 'opening-otel',
     match: (id: string) => id.includes('/node_modules/@opentelemetry/'),
+  },
+  {
+    name: 'opening-ui-sdk-foundation',
+    match: (id: string) => id.includes('/@ui-sdk/core/dist/foundation/'),
+  },
+  {
+    name: 'opening-ui-sdk-core',
+    match: (id: string) => id.includes('/@ui-sdk/core/'),
   },
   {
     name: 'opening-ui-sdk',
@@ -39,6 +85,14 @@ export const CLIENT_OPENING_GROUPS = [
   {
     name: 'opening-pkgs-shared',
     match: (id: string) => id.includes('/pkgs/') && id.includes('-shared-ts/'),
+  },
+  {
+    name: 'opening-pkgs-ui-root-chrome',
+    match: (id: string) => matchesUiRootSegment(id, UI_ROOT_CHROME_SEGMENTS),
+  },
+  {
+    name: 'opening-pkgs-ui-root-feedback',
+    match: (id: string) => matchesUiRootSegment(id, UI_ROOT_FEEDBACK_SEGMENTS),
   },
   {
     name: 'opening-pkgs-ui-root',
@@ -83,7 +137,6 @@ export const NAVIGATION_STAGE = 'navigation';
 const NAVIGATION_ENTRIES = [
   '/search-client-ts/src/search.tsx',
   '/spaces-client-ts/src/space.tsx',
-  ...GAME_PLUGIN_ENTRIES,
   '/runtime-shared-ts/src/app-subs-mutations.ts',
 ] as const;
 

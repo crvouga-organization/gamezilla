@@ -22,7 +22,7 @@ import {
   Section,
   useDestinations,
 } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { OpeningContent, useOpening } from '@pkgs/ui-shell-client-ts/opening';
+import { OpeningStep, useOpening } from '@pkgs/ui-shell-client-ts/opening';
 import { createRouter } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { createMemo, onSettled } from 'solid-js';
@@ -122,7 +122,9 @@ function ColdSpacesWorkspace(props: {
       primary={
         <Destinations
           routes={routes}
-          open={() => props.renderSpaces(startSpace)}
+          open={() => (
+            <OpeningStep>{props.renderSpaces(startSpace)}</OpeningStep>
+          )}
           navigation={
             <AppTabBarView
               tabs={props.tabs}
@@ -167,13 +169,13 @@ function ColdSpacesBody(props: {
         />
       }
     >
-      <OpeningContent>
+      <OpeningStep>
         <ColdSpacesWorkspace
           tabs={tabs()}
           renderSpaces={props.renderSpaces}
           onIntent={props.onIntent}
         />
-      </OpeningContent>
+      </OpeningStep>
     </Application>
   );
 }
@@ -197,11 +199,13 @@ export function ColdSpacesShell(props: ColdSpacesShellProps): JSX.Element {
             {() => (
               <Journey history="document">
                 <InteractionHost scope="application">
-                  <ColdSpacesBody
-                    renderSpaces={props.renderSpaces}
-                    onUsable={props.onUsable}
-                    onIntent={props.onIntent}
-                  />
+                  <OpeningStep>
+                    <ColdSpacesBody
+                      renderSpaces={props.renderSpaces}
+                      onUsable={props.onUsable}
+                      onIntent={props.onIntent}
+                    />
+                  </OpeningStep>
                 </InteractionHost>
               </Journey>
             )}

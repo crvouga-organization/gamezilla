@@ -1,11 +1,14 @@
-import { CodeBlock } from '@pkgs/ui-root-client-ts/code-block';
-import { Collapsible } from '@pkgs/ui-root-client-ts/collapsible';
-import { DisclosureCard } from '@pkgs/ui-root-client-ts/disclosure-card';
 import { H1, H2, H3 } from '@pkgs/ui-root-client-ts/heading';
 import { Code, P, SwapText, Text } from '@pkgs/ui-root-client-ts/text';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { JSX } from '@solidjs/web';
-import { Show, untrack } from 'solid-js';
+import {
+  type Component,
+  createSignal,
+  dynamicComponent,
+  Show,
+  untrack,
+} from 'solid-js';
 import {
   type ContentPurpose,
   changeMeaning,
@@ -18,6 +21,34 @@ import {
   significancePolicy,
 } from './content-policy';
 import type { Tracking } from './structure-policy';
+
+function EmptyLazyComponent(): JSX.Element {
+  return null;
+}
+
+export function lazyUiComponent<P extends object>(
+  load: () => Promise<Component<P>>,
+  fallback: Component<P> = EmptyLazyComponent
+): Component<P> {
+  let cached: Component<P> | undefined;
+  let pending: Promise<Component<P>> | undefined;
+  return function LazyUiComponent(props: P): JSX.Element {
+    const [loaded, setLoaded] = createSignal<{
+      readonly component: Component<P>;
+    } | null>(cached === undefined ? null : { component: cached });
+    if (cached === undefined) {
+      pending ??= load().then((component) => {
+        cached = component;
+        return component;
+      });
+      void pending.then((component) => {
+        setLoaded({ component });
+      });
+    }
+    const Target = dynamicComponent(() => loaded()?.component ?? fallback);
+    return <Target {...props} />;
+  };
+}
 
 type ContentProps = {
   children: JSX.Element;
@@ -140,6 +171,20 @@ export function Notation(props: {
     </Code>
   );
 }
+
+const CodeBlock = lazyUiComponent(() =>
+  import('@pkgs/ui-root-client-ts/code-block').then((m) => m.CodeBlock)
+);
+
+const DisclosureCard = lazyUiComponent(() =>
+  import('@pkgs/ui-root-client-ts/disclosure-card').then(
+    (m) => m.DisclosureCard
+  )
+);
+
+const Collapsible = lazyUiComponent(() =>
+  import('@pkgs/ui-root-client-ts/collapsible').then((m) => m.Collapsible)
+);
 
 /** A diagnostic value is copied verbatim, including spaces and newlines. */
 export function Diagnostic(
