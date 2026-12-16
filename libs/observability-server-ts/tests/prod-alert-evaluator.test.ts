@@ -154,7 +154,7 @@ spec:
 `,
 };
 
-test('evaluateLiveObjectives fails on silent scheduled checks per liveNoEvidencePolicy', async () => {
+test('evaluateLiveObjectives fails on silent checks across all SLOs', async () => {
   const silentClient: PrometheusClient = {
     instant: async () => [],
     series: async () => [],
@@ -251,4 +251,58 @@ test('mergeWorkItemsDocuments merges duplicate ids and deduplicates checks by id
     'alert:a-slo:k1',
   ]);
   expect(merged.items[0]?.whatIsBroken).toBe('Objective broken');
+});
+
+test('mergeWorkItemsDocuments preserves collected evidence over skipped or unavailable', () => {
+  const base = sampleBaseWorkItems();
+  const baseItem = base.items[0];
+  if (baseItem === undefined) throw new Error('expected base item');
+  const collectedEvidence = {
+    command: 'bun obs errors --since 1h --source prod --env prd',
+    status: 'collected' as const,
+    note: null,
+    routes: [
+      {
+        route: 'POST /api/sync',
+        traces: 1,
+        errorTraces: 1,
+        slowestMs: 120,
+      },
+    ],
+    messages: [{ message: 'boom', count: 1 }],
+    traces: [
+      {
+        traceId: 'abc123',
+        route: 'POST /api/sync',
+        durationMs: 120,
+        errorCount: 1,
+        startedAt: '2026-01-01T00:00:00Z',
+      },
+    ],
+    truncated: [],
+  };
+  const upgraded = mergeWorkItemsDocuments(
+    base,
+    [{ ...baseItem, evidence: collectedEvidence }],
+    '2026-01-01T00:15:00Z'
+  );
+  expect(upgraded.items[0]?.evidence.status).toBe('collected');
+  expect(upgraded.items[0]?.evidence.traces).toHaveLength(1);
+
+  const preserved = mergeWorkItemsDocuments(
+    upgraded,
+    [
+      {
+        ...baseItem,
+        evidence: {
+          ...baseItem.evidence,
+          status: 'unavailable',
+          note: 'later run had no creds',
+        },
+      },
+    ],
+    '2026-01-01T00:30:00Z'
+  );
+  expect(preserved.items[0]?.evidence.status).toBe('collected');
+  expect(preserved.items[0]?.evidence.traces).toHaveLength(1);
 });

@@ -86,7 +86,12 @@ export function mountBrowserTelemetryIngress(
       metrics: env.observabilityMetricsUrl,
     };
     const endpoint = endpoints[signal]?.trim();
-    if (endpoint === undefined || endpoint.length === 0) {
+    const acceptsLocalMetrics =
+      signal === 'metrics' && env.ingestBrowserMetrics !== undefined;
+    if (
+      !acceptsLocalMetrics &&
+      (endpoint === undefined || endpoint.length === 0)
+    ) {
       return c.json({ error: 'observability_unavailable' }, 503);
     }
     const denied = preflightDenied(c, env);
@@ -100,21 +105,29 @@ export function mountBrowserTelemetryIngress(
     const outgoingBody = diagnosticBody(body, signal, env);
     if (outgoingBody === undefined)
       return c.json({ error: 'observability_schema_denied' }, 422);
-    return forwardTelemetrySignal({ env, signal, endpoint, outgoingBody });
+    return forwardTelemetrySignal({
+      env,
+      signal,
+      endpoint,
+      outgoingBody,
+    });
   });
 }
 
 async function forwardTelemetrySignal(input: {
   readonly env: BrowserTelemetryEnv;
   readonly signal: Signal;
-  readonly endpoint: string;
+  readonly endpoint: string | undefined;
   readonly outgoingBody: ArrayBuffer;
 }): Promise<Response> {
-  const { env, signal, outgoingBody } = input;
+  const { env, signal, endpoint, outgoingBody } = input;
   if (signal === 'metrics' && env.ingestBrowserMetrics !== undefined) {
     const ingested = await env.ingestBrowserMetrics(outgoingBody);
     await ingested.body?.cancel();
     return new Response(null, { status: ingested.ok ? 200 : ingested.status });
+  }
+  if (endpoint === undefined || endpoint.length === 0) {
+    return new Response(null, { status: 503 });
   }
   const headers = new Headers({ 'content-type': 'application/json' });
   const authorization = otlpAuthorization({
@@ -124,7 +137,7 @@ async function forwardTelemetrySignal(input: {
   if (authorization !== undefined) {
     headers.set('authorization', authorization);
   }
-  const response = await env.fetch(input.endpoint, {
+  const response = await env.fetch(endpoint, {
     method: 'POST',
     headers,
     body: outgoingBody,
