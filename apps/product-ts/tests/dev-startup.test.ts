@@ -22,7 +22,11 @@ function declaresAppearanceBeforeStartup(): void {
       source(`apps/${app}/index.html`)
     );
     expect(html).toContain('<meta name="color-scheme" content="dark light"');
-    expect(html).not.toMatch(
+    const withoutLaunchImages = html.replace(
+      /<link\b[^<>]*apple-touch-startup-image[^<>]*\/>/g,
+      ''
+    );
+    expect(withoutLaunchImages).not.toMatch(
       /prefers-color-scheme|ui\.prefs\/color-scheme|data-theme/
     );
   }

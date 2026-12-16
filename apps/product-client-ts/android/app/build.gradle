@@ -19,7 +19,6 @@ android {
     defaultConfig {
         applicationId config.appId
         resValue 'string', 'app_name', config.appName
-        resValue 'color', 'ic_launcher_background', identity.brand.backgroundColor
         manifestPlaceholders = [webHost: 'www.' + identity.brand.domain]
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode providers.environmentVariable("MOBILE_BUILD_NUMBER").orElse("1").get().toInteger()

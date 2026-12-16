@@ -157,6 +157,7 @@ apps/product-client-swift/src/assets.xcassets/table-*.colorset/Contents.json
 /apps/product-client-ts/public/pwa/apple-splash-dark-640-1136.png
 /apps/product-client-ts/public/pwa/apple-splash-dark-750-1334.png
 /apps/product-client-ts/public/pwa/apple-splash-dark-828-1792.png
+/apps/product-client-ts/public/pwa/apple-splash-light-*.png
 /apps/product-client-ts/public/pwa/favicon-196.png
 /apps/product-client-ts/public/pwa/manifest-icon-192.maskable.png
 /apps/product-client-ts/public/pwa/manifest-icon-512.maskable.png

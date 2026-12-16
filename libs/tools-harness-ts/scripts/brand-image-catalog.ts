@@ -23,15 +23,32 @@ const brandImageArtifactShape = objectOf({
   transparent: optional(isBoolean),
 });
 
+function withLightSplash(
+  artifact: BrandImageArtifact
+): readonly BrandImageArtifact[] {
+  const dark = '/apple-splash-dark-';
+  if (!artifact.path.includes(dark)) return [artifact];
+  return [
+    artifact,
+    {
+      ...artifact,
+      scheme: 'light',
+      path: artifact.path.replace(dark, '/apple-splash-light-'),
+    },
+  ];
+}
+
 export const BRAND_IMAGE_ARTIFACTS: readonly BrandImageArtifact[] = readdirSync(
   directory
 )
   .filter((name) => name.endsWith('.json'))
   .sort()
-  .map((name) =>
-    parseChecked(
-      brandImageArtifactShape,
-      readFileSync(join(directory, name), 'utf8'),
-      `brand image artifact ${name}`
+  .flatMap((name) =>
+    withLightSplash(
+      parseChecked(
+        brandImageArtifactShape,
+        readFileSync(join(directory, name), 'utf8'),
+        `brand image artifact ${name}`
+      )
     )
   );

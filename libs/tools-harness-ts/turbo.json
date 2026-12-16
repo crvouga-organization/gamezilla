@@ -689,6 +689,7 @@
         "$TURBO_ROOT$/apps/product-client-ts/public/pwa/apple-splash-dark-640-1136.png",
         "$TURBO_ROOT$/apps/product-client-ts/public/pwa/apple-splash-dark-750-1334.png",
         "$TURBO_ROOT$/apps/product-client-ts/public/pwa/apple-splash-dark-828-1792.png",
+        "$TURBO_ROOT$/apps/product-client-ts/public/pwa/apple-splash-light-*.png",
         "$TURBO_ROOT$/apps/product-client-ts/public/pwa/favicon-196.png",
         "$TURBO_ROOT$/apps/product-client-ts/public/pwa/manifest-icon-192.maskable.png",
         "$TURBO_ROOT$/apps/product-client-ts/public/pwa/manifest-icon-512.maskable.png",
