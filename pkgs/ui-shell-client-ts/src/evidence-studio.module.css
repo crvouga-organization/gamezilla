@@ -67,6 +67,11 @@
   background: var(--ui-color-bg);
 }
 
+/* Until the picture is drawn the canvas has its default size; shown then, it would jump. */
+.canvas[data-ready="false"] {
+  visibility: hidden;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -233,7 +238,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ui-space-1);
-  padding: var(--ui-space-1) var(--ui-space-2);
+  min-height: var(--ui-space-6);
+  padding: 0 var(--ui-space-1) 0 var(--ui-space-2);
   border-radius: var(--ui-radius-pill);
   border: 1px solid var(--ui-color-border);
   background: var(--ui-color-surface);
@@ -257,6 +263,8 @@
 
 .pinRemove {
   display: inline-flex;
+  min-width: var(--ui-space-6);
+  min-height: var(--ui-space-6);
   align-items: center;
   justify-content: center;
   border: 0;
@@ -314,8 +322,15 @@
 }
 
 .shotCard {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  gap: var(--ui-space-1);
+}
+
+.shotFrame {
   position: relative;
-  flex: 0 0 104px;
+  width: 104px;
   height: 78px;
   border-radius: var(--ui-radius-card);
   border: 1px solid transparent;
@@ -342,10 +357,8 @@
 }
 
 .shotRemove {
-  position: absolute;
-  top: var(--ui-space-1);
-  right: var(--ui-space-1);
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   width: 24px;

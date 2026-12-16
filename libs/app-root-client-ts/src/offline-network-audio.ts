@@ -41,6 +41,54 @@ function localAudioSource(source: unknown): boolean {
   );
 }
 
+function createOfflinePlayer(
+  offline: OfflineNetworkController,
+  audio: AudioPlaybackPort,
+  ...[source, kind]: Parameters<AudioPlaybackPort['createPlayer']>
+): { player: AudioPlayerHandle; inner: AudioPlayerHandle } {
+  let requested = source;
+  let removed = false;
+  const allowed = (): boolean =>
+    !offline.isOffline() || localAudioSource(requested);
+  const inner = audio.createPlayer(allowed() ? requested : undefined, kind);
+  const stopOffline = offline.subscribe(() => {
+    if (!localAudioSource(requested)) {
+      inner.pause();
+      inner.replace(allowed() ? requested : undefined);
+    }
+  });
+  const player: AudioPlayerHandle = {
+    get volume() {
+      return inner.volume;
+    },
+    set volume(value) {
+      inner.volume = value;
+    },
+    get cue() {
+      return inner.cue;
+    },
+    set cue(value) {
+      inner.cue = value;
+    },
+    play: () =>
+      allowed() ? inner.play() : Promise.reject(offlineNetworkError()),
+    pause: () => inner.pause(),
+    seekTo: (seconds) => inner.seekTo(seconds),
+    replace(next) {
+      if (removed) return;
+      requested = next;
+      inner.replace(allowed() ? next : undefined);
+    },
+    remove() {
+      if (removed) return;
+      removed = true;
+      stopOffline();
+      inner.remove();
+    },
+  };
+  return { player, inner };
+}
+
 export function createOfflineAudioPlayback(
   offline: OfflineNetworkController,
   audio: AudioPlaybackPort
@@ -53,46 +101,12 @@ export function createOfflineAudioPlayback(
   };
   return {
     createPlayer(source, kind) {
-      let requested = source;
-      let removed = false;
-      const allowed = (): boolean =>
-        !offline.isOffline() || localAudioSource(requested);
-      const inner = audio.createPlayer(allowed() ? requested : undefined, kind);
-      const stopOffline = offline.subscribe(() => {
-        if (!localAudioSource(requested)) {
-          inner.pause();
-          inner.replace(allowed() ? requested : undefined);
-        }
-      });
-      const player: AudioPlayerHandle = {
-        get volume() {
-          return inner.volume;
-        },
-        set volume(value) {
-          inner.volume = value;
-        },
-        get cue() {
-          return inner.cue;
-        },
-        set cue(value) {
-          inner.cue = value;
-        },
-        play: () =>
-          allowed() ? inner.play() : Promise.reject(offlineNetworkError()),
-        pause: () => inner.pause(),
-        seekTo: (seconds) => inner.seekTo(seconds),
-        replace(next) {
-          if (removed) return;
-          requested = next;
-          inner.replace(allowed() ? next : undefined);
-        },
-        remove() {
-          if (removed) return;
-          removed = true;
-          stopOffline();
-          inner.remove();
-        },
-      };
+      const { player, inner } = createOfflinePlayer(
+        offline,
+        audio,
+        source,
+        kind
+      );
       players.set(player, inner);
       return player;
     },

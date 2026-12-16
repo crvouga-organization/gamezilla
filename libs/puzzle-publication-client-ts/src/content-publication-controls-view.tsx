@@ -329,12 +329,7 @@ function PublishedEdition(props: {
             <Action
               scope="turn"
               purpose="alternative"
-              label={
-                props.controls.pending !== null ||
-                props.controls.copyState.kind === 'reading'
-                  ? t`View saved edition`
-                  : t`View published edition`
-              }
+              label={t`View published edition`}
               run={() => props.controls.onViewPublication()}
               dataSet={{ testid: 'content-view-publication' }}
             />

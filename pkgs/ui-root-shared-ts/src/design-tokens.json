@@ -497,9 +497,12 @@
       "$value": "{color.coral}"
     },
     "destructiveSurface": {
-      "$value": "{color.coral}",
-      "$extensions": {
-        "ui.alpha": 0.14
+      "$description": "Coral 14% painted over bg, opaque so destructive text holds AA on sheets and overlays too.",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.2314, 0.149, 0.1686],
+        "alpha": 1,
+        "hex": "#3b262b"
       }
     },
     "success": {
@@ -1824,6 +1827,14 @@
     }
   },
   "colorLight": {
+    "destructiveSurface": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.902, 0.8196, 0.8431],
+        "alpha": 1,
+        "hex": "#e6d1d7"
+      }
+    },
     "$type": "color",
     "$description": "The light-mode primitive set and ink overrides over the same roles: white cards on a pale neutral page.",
     "bg": {

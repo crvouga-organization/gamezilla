@@ -94,10 +94,7 @@ export function sqlite(schema: Schema, client: SqlClient): SqliteDriver {
   };
 }
 
-function restoreUniqueIndex(
-  client: SqlClient,
-  def: IndexDef
-): Promise<void> {
+function restoreUniqueIndex(client: SqlClient, def: IndexDef): Promise<void> {
   const [table, ...columns] = def;
   const keys = join(
     columns.map((column) => ident(column)),

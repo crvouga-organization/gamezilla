@@ -46,6 +46,7 @@ export default defineConfig({
     '**/essentials.checks.ts',
     '**/game-layout.checks.ts',
     '**/dual-theme-boards.checks.ts',
+    '**/zz-probe.checks.ts',
   ],
   outputDir: '../.cache/storybook-test-results',
   ...(shard ? { shard: storybookShard(shard) } : {}),

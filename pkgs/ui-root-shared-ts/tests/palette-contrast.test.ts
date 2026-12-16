@@ -265,6 +265,26 @@ describe('palette contrast', () => {
       }
     });
 
+    // regression: destructive-tint-lost-contrast-on-sheets
+    test(`${scheme}: destructive text holds AA on its tint over every surface`, () => {
+      const colors = COLOR_PALETTES[scheme];
+      const ink = parseColor(colors.destructive);
+      const tint = parseCssColor(colors.destructiveSurface);
+      if (!ink || !tint) throw new Error('Invalid destructive tokens');
+      for (const name of [
+        'surface',
+        'surfaceElevated',
+        'surfaceOverlay',
+      ] as const) {
+        const base = parseCssColor(colors[name]);
+        if (!base) throw new Error(`Invalid surface: ${name}`);
+        expect(
+          contrastRatio(ink, rgbaToRgb8(compositeOver(tint, base))),
+          `${scheme} ${name}`
+        ).toBeGreaterThanOrEqual(TEXT);
+      }
+    });
+
     test(`${scheme}: every text and glyph pair meets WCAG AA`, () => {
       const colors = COLOR_PALETTES[scheme];
       const failures = PAIRS.flatMap(([fg, bg, minimum]) => {
