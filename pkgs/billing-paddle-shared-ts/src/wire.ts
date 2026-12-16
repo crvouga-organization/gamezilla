@@ -105,6 +105,7 @@ export type PaddleSubscription = {
   } | null;
   readonly canceled_at: string | null;
   readonly paused_at: string | null;
+  readonly updated_at?: string;
   readonly items: readonly {
     readonly status: string;
     readonly price: PaddlePrice;

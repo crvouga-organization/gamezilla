@@ -1,3 +1,4 @@
+import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
 import type {
   CallbackResult,
   Membership,
@@ -33,6 +34,7 @@ import {
   readNumber,
   readOfferPriceKey,
   readString,
+  stripeChangedAt,
   toMembership,
 } from './stripe-subscription-fields';
 
@@ -279,7 +281,11 @@ export class StripeMembershipBilling implements MembershipBilling {
     );
     return change === null
       ? { kind: 'ignored' }
-      : { kind: 'membership', ...change };
+      : {
+          kind: 'membership',
+          ...change,
+          ...changedAt([event.created * 1000]),
+        };
   }
 
   async readMembership(subscriptionId: string) {
@@ -336,6 +342,7 @@ export class StripeMembershipBilling implements MembershipBilling {
       subscriptionId,
       offerPriceKey: readOfferPriceKey(subscription, this.offer),
       membership: await this.membershipOf(subscription, deleted),
+      ...stripeChangedAt(subscription),
       ...(creditCents === undefined ? {} : { creditCents }),
     };
   }

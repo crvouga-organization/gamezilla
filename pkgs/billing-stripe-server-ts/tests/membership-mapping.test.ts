@@ -135,6 +135,7 @@ function expected(c: Case): CallbackResult {
       periodEndMs: ended ? c.endedAt[2] : PERIOD_END_S * 1000,
       endsAtPeriodEnd: !ended && c.cancel,
     },
+    ...(c.endedAt[1] === null ? {} : { changedAtMs: c.endedAt[1] * 1000 }),
   };
 }
 
@@ -232,4 +233,53 @@ describe('Stripe → membership mapping, every combination', () => {
       });
     }
   }
+});
+
+describe('Stripe → when a membership last changed', () => {
+  const at = (daysAgo: number) => NOW_MS / 1000 - daysAgo * 86_400;
+  const subscription = {
+    id: 'sub_when',
+    object: 'subscription',
+    customer: 'cus_when',
+    status: 'active',
+    created: at(70),
+    canceled_at: at(2),
+    items: {
+      object: 'list',
+      data: [{ id: 'si_when', current_period_start: at(10) }],
+    },
+  };
+
+  test('a check reports the latest time Stripe recorded on the subscription', async () => {
+    const rig = openBilling();
+    rig.serve(subscription);
+    expect((await rig.billing.readMembership('sub_when'))?.changedAtMs).toBe(
+      at(2) * 1000
+    );
+  });
+
+  test('a callback reports when Stripe made the event', async () => {
+    const rig = openBilling();
+    rig.serve(subscription);
+    const rawBody = JSON.stringify({
+      id: 'evt_when',
+      object: 'event',
+      type: 'customer.subscription.updated',
+      created: at(0),
+      data: { object: subscription },
+    });
+    const header = await Stripe.webhooks.generateTestHeaderStringAsync({
+      payload: rawBody,
+      secret: WEBHOOK_SECRET,
+      timestamp: NOW_MS / 1000,
+    });
+    const result = await rig.billing.readCallback({
+      headers: new Headers({ 'stripe-signature': header }),
+      rawBody,
+    });
+    expect(result).toMatchObject({
+      kind: 'membership',
+      changedAtMs: at(0) * 1000,
+    });
+  });
 });
