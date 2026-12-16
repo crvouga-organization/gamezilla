@@ -8,7 +8,11 @@ import {
   parseProdSqlResult,
   prodSqlRequest,
 } from '../src/protocol';
-import { type ReadOnlySession, runReadOnly } from '../src/read-only-run';
+import {
+  type ReadOnlySession,
+  runReadOnly,
+  WRITABLE_ROLE,
+} from '../src/read-only-run';
 import { renderProdSqlResult } from '../src/render';
 
 const webCrypto = globalThis.crypto;
@@ -130,7 +134,7 @@ describe('running a query', () => {
       () => 0
     );
 
-    expect(result.ok).toBe(false);
+    expect(result).toEqual({ ok: false, error: WRITABLE_ROLE, refused: true });
     expect(log.some((line) => line.startsWith('single:'))).toBe(false);
     expect(log.at(-1)).toBe('ROLLBACK');
   });
@@ -163,7 +167,43 @@ describe('running a query', () => {
     ).toEqual({
       ok: false,
       error: 'cannot execute INSERT in a read-only transaction',
+      refused: false,
     });
+  });
+});
+
+describe('failing closed', () => {
+  test('refuses when the role check itself fails, without running the query', async () => {
+    const log: string[] = [];
+    const session: ReadOnlySession = {
+      async query(text, options) {
+        log.push(options?.singleStatement === true ? `single:${text}` : text);
+        if (text.includes('AS can_write'))
+          throw new Error('permission denied for pg_roles');
+        return { columns: [], rows: [] };
+      },
+    };
+    const result = await runReadOnly(
+      session,
+      prodSqlRequest({ sql: 'SELECT 1', reply: 'k' }),
+      () => 0
+    );
+
+    expect(result.ok === false && result.refused).toBe(true);
+    expect(log.some((line) => line.startsWith('single:'))).toBe(false);
+  });
+
+  test('a refusal is loud and survives the trip back', () => {
+    const refused: ProdSqlResult = {
+      ok: false,
+      error: WRITABLE_ROLE,
+      refused: true,
+    };
+
+    expect(parseProdSqlResult(JSON.stringify(refused))).toEqual(refused);
+    expect(renderProdSqlResult(refused, 'table')).toStartWith(
+      '!!! PROD SQL REFUSED'
+    );
   });
 });
 

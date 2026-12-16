@@ -7,6 +7,8 @@ export function renderProdSqlResult(
   format: 'table' | 'json'
 ): string {
   if (format === 'json') return JSON.stringify(result, null, 2);
+  if (!result.ok && result.refused)
+    return `!!! PROD SQL REFUSED — SAFETY CHECK FAILED !!!\n${result.error}`;
   if (!result.ok) return `error: ${result.error}`;
   const body = result.rows.map((row) => row.map(cellText));
   const widths = result.columns.map((column, index) =>

@@ -48,9 +48,12 @@ async function main(): Promise<number> {
     sql,
     maxRows: options.maxRows,
   });
-  process.stdout.write(
-    `${renderProdSqlResult(result, options.json ? 'json' : 'table')}\n`
-  );
+  const rendered = renderProdSqlResult(result, options.json ? 'json' : 'table');
+  if (!result.ok && result.refused) {
+    process.stderr.write(`${rendered}\n`);
+    return 3;
+  }
+  process.stdout.write(`${rendered}\n`);
   return result.ok ? 0 : 1;
 }
 

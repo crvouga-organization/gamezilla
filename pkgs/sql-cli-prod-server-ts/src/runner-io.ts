@@ -25,6 +25,12 @@ async function main(output: string | undefined): Promise<number> {
     return 1;
   }
   await writeSealedResult(output, outcome.sealed);
+  if (outcome.refused !== null) {
+    process.stderr.write(
+      `::error title=prod-sql refused::${outcome.refused}\n`
+    );
+    return 1;
+  }
   process.stdout.write(
     `prod-sql: sealed ${outcome.ok ? 'result' : 'error'} for the requester\n`
   );

@@ -87,7 +87,7 @@ async function waitForRun(
   ports: ClientPorts,
   repo: string,
   runId: string
-): Promise<void> {
+): Promise<boolean> {
   for (let attempt = 0; attempt < FINISH_ATTEMPTS; attempt += 1) {
     const state = await ports.gh([
       'run',
@@ -101,11 +101,7 @@ async function waitForRun(
       '.status + " " + .conclusion',
     ]);
     const [status, conclusion] = state.split(' ');
-    if (status === 'completed' && conclusion === 'success') return;
-    if (status === 'completed')
-      throw new Error(
-        `The workflow run ended as ${conclusion}. See gh run view ${runId} --repo ${repo} --log-failed`
-      );
+    if (status === 'completed') return conclusion === 'success';
     await ports.sleep(FINISH_INTERVAL_MS);
   }
   throw new Error(`Timed out waiting for run ${runId}.`);
@@ -144,13 +140,23 @@ export async function queryProduction(
   );
   const runId = dispatchedRunId(dispatched);
   ports.progress(`prod-sql: run ${runId} queued, waiting for the runner…`);
-  await waitForRun(ports, repo, runId);
-  const result = await ports.downloadArtifact(
-    repo,
-    runId,
-    `prod-sql-${requestId}`
+  const succeeded = await waitForRun(ports, repo, runId);
+  const sealedResult = await ports
+    .downloadArtifact(repo, runId, `prod-sql-${requestId}`)
+    .catch((error: unknown) => {
+      if (succeeded) throw error;
+      return null;
+    });
+  if (sealedResult === null)
+    throw new Error(
+      `The workflow run failed before it produced a result. See gh run view ${runId} --repo ${repo} --log-failed`
+    );
+  const result = parseProdSqlResult(
+    await open(ports.webCrypto, reply.privateKey, sealedResult)
   );
-  return parseProdSqlResult(
-    await open(ports.webCrypto, reply.privateKey, result)
-  );
+  if (!succeeded && result.ok)
+    throw new Error(
+      `The workflow run failed after the query. See gh run view ${runId} --repo ${repo} --log-failed`
+    );
+  return result;
 }

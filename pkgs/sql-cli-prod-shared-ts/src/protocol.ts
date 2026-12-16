@@ -18,7 +18,11 @@ export type ProdSqlResult =
       readonly truncated: boolean;
       readonly elapsedMs: number;
     }
-  | { readonly ok: false; readonly error: string };
+  | {
+      readonly ok: false;
+      readonly error: string;
+      readonly refused: boolean;
+    };
 
 export function prodSqlRequest(input: {
   readonly sql: string;
@@ -60,8 +64,9 @@ export function parseProdSqlRequest(text: string): ProdSqlRequest {
 
 export function parseProdSqlResult(text: string): ProdSqlResult {
   const fields = record(text, 'result');
-  const { ok, error, columns, rows, truncated, elapsedMs } = fields;
-  if (ok === false && typeof error === 'string') return { ok: false, error };
+  const { ok, error, refused, columns, rows, truncated, elapsedMs } = fields;
+  if (ok === false && typeof error === 'string')
+    return { ok: false, error, refused: refused === true };
   if (
     ok !== true ||
     !Array.isArray(columns) ||

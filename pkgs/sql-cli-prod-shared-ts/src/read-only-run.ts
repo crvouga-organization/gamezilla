@@ -42,16 +42,25 @@ const CAN_WRITE = `
   WHERE r.rolname = current_user
 `;
 
-const WRITABLE_ROLE =
-  'Refused: the configured database role can write. Point OBS_READONLY_DATABASE_URL at the SELECT-only obs_read role.';
+export const WRITABLE_ROLE =
+  'REFUSED: the database URL this runner was given can write. No query was run. Point OBS_READONLY_DATABASE_URL at the SELECT-only obs_read role and rotate the exposed credential.';
 
-async function refusal(session: ReadOnlySession): Promise<string | null> {
+async function unsafeReason(session: ReadOnlySession): Promise<string | null> {
   const role = await session.query(CAN_WRITE);
   if (role.rows[0]?.[0] !== false) return WRITABLE_ROLE;
   const transaction = await session.query('SHOW transaction_read_only');
   if (transaction.rows[0]?.[0] !== 'on')
-    return 'Refused: the transaction is not read-only.';
+    return 'REFUSED: the transaction is not read-only. No query was run.';
   return null;
+}
+
+async function refusal(session: ReadOnlySession): Promise<string | null> {
+  try {
+    return await unsafeReason(session);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return `REFUSED: could not prove the database role is read-only (${message}). No query was run.`;
+  }
 }
 
 export async function runReadOnly(
@@ -67,7 +76,7 @@ export async function runReadOnly(
     );
     await session.query("SET LOCAL lock_timeout = '2s'");
     const refused = await refusal(session);
-    if (refused !== null) return { ok: false, error: refused };
+    if (refused !== null) return { ok: false, error: refused, refused: true };
     const result = await session.query(request.sql, { singleStatement: true });
     return {
       ok: true,
@@ -80,6 +89,7 @@ export async function runReadOnly(
     return {
       ok: false,
       error: error instanceof Error ? error.message : String(error),
+      refused: false,
     };
   } finally {
     await session.query('ROLLBACK').catch(() => undefined);

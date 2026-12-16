@@ -20,7 +20,12 @@ export type RunnerInput = {
 };
 
 export type RunnerOutcome =
-  | { readonly kind: 'sealed'; readonly ok: boolean; readonly sealed: string }
+  | {
+      readonly kind: 'sealed';
+      readonly ok: boolean;
+      readonly refused: string | null;
+      readonly sealed: string;
+    }
   | { readonly kind: 'unopenable' };
 
 async function openRequest(input: RunnerInput): Promise<ProdSqlRequest | null> {
@@ -43,7 +48,11 @@ async function execute(
     opened = await input.openSession();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return { ok: false, error: `Could not connect: ${message}` };
+    return {
+      ok: false,
+      error: `Could not connect: ${message}`,
+      refused: false,
+    };
   }
   try {
     return await runReadOnly(opened.session, request, input.now);
@@ -61,6 +70,7 @@ export async function answerSealedRequest(
   return {
     kind: 'sealed',
     ok: result.ok,
+    refused: !result.ok && result.refused ? result.error : null,
     sealed: await seal(input.webCrypto, request.reply, JSON.stringify(result)),
   };
 }
