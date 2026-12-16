@@ -167,10 +167,13 @@ async function showHub(
     if (await ui.get(stage.home).isVisible()) return;
     await waitUntilSaved(device, stage);
     if (stage.root === ATTEMPT.root) {
-      if (!(await ui.get('game-result-close').isVisible())) {
-        await ui.get(Handles.navBack).tap(device);
-      }
       const home = ui.get(stage.home);
+      const progress = ui.get(PLACES.progress.mark);
+      await home.wait('visible', {
+        ...device,
+        visibleOr: [PLACES.progress.mark, 'game-result-close'],
+      });
+      if (await progress.isVisible()) await ui.get(Handles.navBack).tap(device);
       await home.wait('visible', {
         ...device,
         visibleOr: ['game-result-close'],
@@ -248,8 +251,15 @@ export async function openContentSection(
       await result.expect.hidden(device);
       continue;
     }
-    await ui.get(Handles.navBack).wait('enabled', device);
-    await ui.get(Handles.navBack).tap(device);
+    const back = ui.get(Handles.navBack);
+    await back.wait('enabled', device);
+    try {
+      await back.tap(device);
+    } catch (error) {
+      if (!(await result.isVisible())) throw error;
+      await result.tap(device);
+      await result.expect.hidden(device);
+    }
   }
   await ui.get(mark).expect.visible(device);
 }

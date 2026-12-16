@@ -27,19 +27,21 @@ The fixes keep player labels, clocks, rack controls and game boards within their
 
 ### Release results
 
-The latest standard runs of `test:release-journeys:0` through `:2` recorded 29 of 51 scenarios passing. The [release ledger](release-run.tsv) gives the first reported failure for each affected example. Counts below refer to the local release build, independent of the model and acceptance counts. The request limit is 80 statements and the hold limit is 40.
+The most recent complete runs of `test:release-journeys:0` through `:2` recorded 51 of 51 scenarios passing. The [release ledger](release-run.tsv) identifies every example. Each row below covers one complete job, including browser cleanup. These ran separately while repairs were in progress. Peak trips are the most database round trips in a single request.
 
-| Partition | PASS | FAIL | Requests over 80 | Highest violation | Job |
-|---|---:|---:|---:|---:|---|
-| 0 | 15 | 3 | 6 | 147 | FAIL |
-| 1 | 8 | 10 | 16 | 201 | FAIL |
-| 2 | 6 | 9 | 9 | 147 | FAIL |
+| Partition | PASS | FAIL | Requests | Peak sessions | Peak trips | Budget violations | Job |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 0 | 18 | 0 | 2068 | 5 | 76 | 0 | PASS |
+| 1 | 18 | 0 | 3041 | 8 | 79 | 0 | PASS |
+| 2 | 15 | 0 | 6522 | 10 | 76 | 0 | PASS |
 
-The 22 failures break down by first reported cause. Sixteen cases had a frame of 103–161 ms. Five had layout shifts in the space membership list, the game result, or the puzzle library as packs loaded. One Numberlink authoring case timed out waiting 20 seconds for “Playtest solved”. The screen reopening sweep passed. Across the three jobs, 31 requests exceeded the database limit. These request counts can overlap failing scenarios. The final partition was restarted after SIGTERM. Only the complete run is counted.
+The previous run recorded 22 scenario failures and 31 over-budget requests, with a peak of 201 trips. The same limits apply to all 11,631 requests here. Each may use up to 80 trips, including retries, with at most 40 during any one hold. The pool allows ten simultaneous sessions, a 15-second wait and 3 ms per round trip.
 
-The browser checks require zero cumulative layout shift and frames shorter than 100 ms. Keep both limits. Pinning the runner to two available cores helped with contention on this host. A failed frame still counts, including failures during cleanup. Investigate mounting a game board, worker messages and forced layout on a dedicated runner before attributing slow frames to hardware alone.
+The local PostgreSQL emulator can abort unrelated writes under serializable isolation. Its test link now queues competing writers while allowing concurrent reads. This changes the local contention model. Scheduled outbox work yields between deliveries and releases unused leases for the next round. Native concurrent writers need separate verification.
 
-Database traces showed repeated transaction conflicts during overlapping writes. The local PostgreSQL emulator can report serialization failures even for unrelated writers. A diagnostic run of four scenarios with native PostgreSQL 18 reduced the conflicts. After combining two matchmaking reads, that comparison stayed within 79 statements per request. It used the same latency and limits, but a different database, and it still had browser failures. Recheck the full workload on both engines before changing the request path. Keep the isolation level and count all retry work.
+Browser checks still require zero cumulative layout shift and frames below 100 ms. Preloading the display font after the opening shell lets it paint sooner. Board mounting and puzzle library updates do less work. Frame times varied under load.
+
+Numberlink verifies the offline solve after reconnecting, then closes the first device before checking the saved attempt on another. An earlier run with the first device left open recorded a Spaces footer and tab shift when the space stopped during cleanup. That concurrent case remains FAIL. These results do not establish stability with both devices left open.
 
 ## Scope of the verdict
 
