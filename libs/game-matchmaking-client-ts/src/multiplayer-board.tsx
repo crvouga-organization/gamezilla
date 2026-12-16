@@ -49,6 +49,7 @@ type BoardProps = {
   /** Hears the board's own words about live play, for the status line. */
   readonly onBoardLine?: ((line: string | null) => void) | undefined;
   readonly onSimulation?: ((report: SimulationReport) => void) | undefined;
+  readonly suggested?: string | null | undefined;
 };
 
 function Seats(props: {
@@ -146,6 +147,9 @@ function useStageBoardProps(
     },
     get arrival() {
       return props.arrival;
+    },
+    get suggested() {
+      return props.suggested ?? null;
     },
     testId: 'multiplayer-board',
     get setup() {
@@ -264,6 +268,7 @@ export function MultiplayerBoard(props: BoardProps): JSX.Element {
       feedback={props.feedback}
       onBoardLine={props.onBoardLine}
       onSimulation={props.onSimulation}
+      suggested={props.suggested}
       viewer={viewer()}
       ownSide={ownSide()}
       canMove={canMove()}

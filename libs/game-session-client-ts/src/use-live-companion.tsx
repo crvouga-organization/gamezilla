@@ -241,7 +241,9 @@ function outlookLine({ game, side, guide, facts }: Guided): Line {
   };
 }
 
-type AccompaniedModel = Pick<GameSessionFrameModel, 'current' | 'mySide'>;
+type AccompaniedModel = Pick<GameSessionFrameModel, 'current' | 'mySide'> & {
+  readonly ownHand?: Accessor<string | null> | undefined;
+};
 
 function accompaniedGame(model: AccompaniedModel): Accompanied | null {
   const game = model.current();
@@ -252,7 +254,10 @@ function accompaniedGame(model: AccompaniedModel): Accompanied | null {
     : null;
 }
 
-function useHinting(guided: Accessor<Guided | null>) {
+function useHinting(
+  guided: Accessor<Guided | null>,
+  ownHand: Accessor<string | null> | undefined
+) {
   const [asked, setAsked] = createSignal<Hint | null>(null);
   const hint = createMemo(() => {
     const found = guided();
@@ -267,7 +272,7 @@ function useHinting(guided: Accessor<Guided | null>) {
       setAsked({ ...given, step: given.step + 1 });
       return;
     }
-    const suggestion = found.guide.suggest(found.game.fen);
+    const suggestion = found.guide.suggest(found.game.fen, ownHand?.() ?? null);
     if (suggestion !== null)
       setAsked({ at: positionKey(found), suggestion, step: 0 });
   };
@@ -293,7 +298,7 @@ export function useLiveCompanion(model: AccompaniedModel) {
     },
     { equals: samePosition }
   );
-  const { asked, hint, ask } = useHinting(guided);
+  const { asked, hint, ask } = useHinting(guided, model.ownHand);
   const said = useCompanionSession(guided, asked, memory);
   const line = (found: Guided): Line => {
     const given = hint();

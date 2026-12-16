@@ -264,4 +264,32 @@ describe('feedback decision gates and determinism', () => {
     expect(traceOn).toEqual(runSimulatedGame('muted'));
     expect(traceOn).toEqual(runSimulatedGame('failing'));
   });
+
+  test('clamps playbackRate to safe bounds and falls back to 1 when non-finite', () => {
+    const base = createFeedbackState(11);
+    const low = decideFeedback(
+      base,
+      { event: 'game.bounce-paddle', atMs: 1000, playbackRate: 0.2 },
+      baseContext()
+    );
+    const high = decideFeedback(
+      base,
+      { event: 'game.bounce-paddle', atMs: 1000, playbackRate: 2.5 },
+      baseContext()
+    );
+    const mid = decideFeedback(
+      base,
+      { event: 'game.bounce-paddle', atMs: 1000, playbackRate: 1.2 },
+      baseContext()
+    );
+    const invalid = decideFeedback(
+      base,
+      { event: 'game.bounce-paddle', atMs: 1000, playbackRate: Number.NaN },
+      baseContext()
+    );
+    expect(low.commands[0]?.playbackRate).toBe(0.75);
+    expect(high.commands[0]?.playbackRate).toBe(1.45);
+    expect(mid.commands[0]?.playbackRate).toBe(1.2);
+    expect(invalid.commands[0]?.playbackRate).toBe(1);
+  });
 });

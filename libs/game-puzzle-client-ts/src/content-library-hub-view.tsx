@@ -55,6 +55,8 @@ function PackSolved(props: {
   const { t } = useLingui();
   const label = () =>
     t`${props.progress.completed} of ${props.progress.total} solved`;
+  const earnedStars = () => props.progress.earnedStars ?? 0;
+  const maxStars = () => props.progress.maxStars ?? 0;
   return (
     <Section purpose="sequence">
       <Phrase
@@ -64,6 +66,15 @@ function PackSolved(props: {
       >
         {label()}
       </Phrase>
+      <Show when={maxStars() > 0 && earnedStars() > 0}>
+        <Phrase
+          purpose="byline"
+          meaning={earnedStars() >= maxStars() ? 'reward' : 'inactive'}
+          testId={props.scope === 'item' ? 'content-pack-stars' : undefined}
+        >
+          {t`${earnedStars()} of ${maxStars()} stars`}
+        </Phrase>
+      </Show>
       <Progress
         scope={props.scope}
         state={isComplete(props.progress) ? 'completed' : 'active'}

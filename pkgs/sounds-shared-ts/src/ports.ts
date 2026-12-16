@@ -1,5 +1,6 @@
 export type AudioPlayerHandle = {
   volume: number;
+  playbackRate?: number;
   play: () => void | Promise<void>;
   pause: () => void;
   seekTo: (seconds: number) => Promise<void>;

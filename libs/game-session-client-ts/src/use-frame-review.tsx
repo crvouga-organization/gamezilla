@@ -1,4 +1,5 @@
 import { gameSessionWinners } from '@libs/game-session-shared-ts/game-session-outcome';
+import { simulationMilestoneMoves } from '@libs/game-session-shared-ts/game-session-position';
 import type {
   GameSession,
   GameSessionSide,
@@ -41,13 +42,18 @@ export function useFrameReview(
   });
   const subject = (): ReviewedGame | null => {
     const game = finished();
-    const turns = game === null ? undefined : rules.turnsForPosition(game.fen);
-    if (game === null || turns === undefined) return null;
+    if (game === null) return null;
+    const turns = rules.turnsForPosition(game.fen);
     const played = game.moves.map((move) => move.uci);
+    const moves =
+      turns !== undefined
+        ? turns.moves(game.fen, '', played)
+        : simulationMilestoneMoves(game, rules);
+    if (moves.length === 0) return null;
     return {
       id: game.id,
       position: game.fen,
-      moves: turns.moves(game.fen, '', played),
+      moves,
       viewer: model.mySide(),
       outcome: outcomeFor(game, model.mySide()),
     };

@@ -46,7 +46,12 @@ type Contest = {
   testId: string;
   titleId?: string;
 } & (
-  | { activity: 'match'; verdict: MatchVerdict; rating?: JSX.Element }
+  | {
+      activity: 'match';
+      verdict: MatchVerdict;
+      rating?: JSX.Element;
+      review?: JSX.Element;
+    }
   | {
       activity: 'session';
       verdict: SessionVerdict;
@@ -128,8 +133,7 @@ export function Standings(props: {
 export function Outcome(props: Contest): JSX.Element {
   const { t } = useLingui();
   const label = useVerdictLabel();
-  const review = () =>
-    props.activity === 'session' ? props.review : undefined;
+  const review = () => props.review;
   const standings = () =>
     props.activity === 'session' ? props.standings : undefined;
   const change = () => (props.activity === 'match' ? props.rating : undefined);

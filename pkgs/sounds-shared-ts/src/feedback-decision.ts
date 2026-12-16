@@ -26,6 +26,7 @@ export type FeedbackOccurrence = {
   readonly mergeKey?: string | undefined;
   readonly variantSlot?: number | undefined;
   readonly volumeMultiplier?: number | undefined;
+  readonly playbackRate?: number | undefined;
 };
 
 export type FeedbackContext = {
@@ -68,6 +69,7 @@ export type PlaybackCommand = {
   readonly volume: number;
   readonly ducked: boolean;
   readonly loop: boolean;
+  readonly playbackRate?: number | undefined;
 };
 
 export type ActiveVoice = {
@@ -366,6 +368,34 @@ function buildNextFeedbackState(args: {
   };
 }
 
+function clampOccurrencePlaybackRate(rate: number): number {
+  return Math.min(1.45, Math.max(0.75, Number.isFinite(rate) ? rate : 1));
+}
+
+function commandForDecision(args: {
+  readonly family: SoundFamily<SoundId>;
+  readonly occurrence: FeedbackOccurrence;
+  readonly variant: SoundFamily<SoundId>['variants'][number];
+  readonly volume: number;
+  readonly speechActive: boolean;
+}): FeedbackDecision['commands'][number] {
+  const { family, occurrence, variant, volume, speechActive } = args;
+  return {
+    kind: family.loop ? 'start-ambience' : 'play',
+    event: occurrence.event,
+    soundId: family.id,
+    bus: family.bus,
+    variantSlot: variant.slot,
+    url: variant.url,
+    volume: Number(volume.toFixed(4)),
+    ducked: speechActive,
+    loop: family.loop,
+    ...(occurrence.playbackRate === undefined
+      ? {}
+      : { playbackRate: clampOccurrencePlaybackRate(occurrence.playbackRate) }),
+  };
+}
+
 function buildPlayedDecision(args: {
   readonly state: FeedbackState;
   readonly stateWithAction: FeedbackState;
@@ -406,17 +436,13 @@ function buildPlayedDecision(args: {
   return {
     nextState,
     commands: [
-      {
-        kind: family.loop ? 'start-ambience' : 'play',
-        event: occurrence.event,
-        soundId: family.id,
-        bus: family.bus,
-        variantSlot: variant.slot,
-        url: variant.url,
-        volume: Number(volume.toFixed(4)),
-        ducked: context.speechActive,
-        loop: family.loop,
-      },
+      commandForDecision({
+        family,
+        occurrence,
+        variant,
+        volume,
+        speechActive: context.speechActive,
+      }),
     ],
     outcome: 'play',
     reason: 'played',

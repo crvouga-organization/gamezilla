@@ -21,11 +21,12 @@ type Point = { readonly x: number; readonly y: number };
 
 function pointsOf(
   verdicts: readonly MoveVerdict[],
-  total: number
+  total: number,
+  baselineShare: number
 ): readonly Point[] {
   const last = Math.max(1, total);
   return [
-    { x: 0, y: 50 },
+    { x: 0, y: 100 - baselineShare * 100 },
     ...verdicts.map((verdict) => ({
       x: (verdict.ply / last) * 100,
       y: 100 - verdict.firstSeatShare * 100,
@@ -45,6 +46,29 @@ function percent(value: number): string {
   return `${value.toFixed(2)}%`;
 }
 
+function GraphDots(props: {
+  readonly marks: readonly MoveVerdict[];
+  readonly total: number;
+}): JSX.Element {
+  const left = (ply: number): string =>
+    percent((ply / Math.max(1, props.total)) * 100);
+  return (
+    <For each={props.marks}>
+      {(verdict) => (
+        <span
+          class={styles['dot']}
+          data-grade={verdict.grade}
+          style={{
+            left: left(verdict.ply),
+            top: percent(100 - verdict.firstSeatShare * 100),
+          }}
+          aria-hidden="true"
+        />
+      )}
+    </For>
+  );
+}
+
 /**
  * How a reviewed game swung: the first seat's share of the winning chances
  * after every move, with the moves that turned it marked. Dragging or
@@ -58,15 +82,18 @@ export function EvaluationGraph(props: {
   readonly onSeek: (ply: number) => void;
   /** `sm` is one thin strip under the companion. Defaults to `md`. */
   readonly size?: 'sm' | 'md' | undefined;
+  readonly baselineShare?: number | undefined;
   readonly dataSet?: ComponentDataSet | undefined;
 }): JSX.Element {
   const { t } = useLingui();
-  const points = createMemo(() => pointsOf(props.verdicts, props.total));
+  const baseline = () => props.baselineShare ?? 0.5;
+  const baselineY = () => (100 - baseline() * 100).toFixed(2);
+  const points = createMemo(() =>
+    pointsOf(props.verdicts, props.total, baseline())
+  );
   const marks = createMemo(() =>
     props.verdicts.filter((verdict) => MARKED.has(verdict.grade))
   );
-  const left = (ply: number): string =>
-    percent((ply / Math.max(1, props.total)) * 100);
   return (
     <div
       class={styles['graph']}
@@ -75,26 +102,14 @@ export function EvaluationGraph(props: {
     >
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path d={areaOf(points())} />
-        <line x1="0" x2="100" y1="50" y2="50" />
+        <line x1="0" x2="100" y1={baselineY()} y2={baselineY()} />
       </svg>
       <span
         class={styles['cursor']}
-        style={{ left: left(props.ply) }}
+        style={{ left: percent((props.ply / Math.max(1, props.total)) * 100) }}
         aria-hidden="true"
       />
-      <For each={marks()}>
-        {(verdict) => (
-          <span
-            class={styles['dot']}
-            data-grade={verdict.grade}
-            style={{
-              left: left(verdict.ply),
-              top: percent(100 - verdict.firstSeatShare * 100),
-            }}
-            aria-hidden="true"
-          />
-        )}
-      </For>
+      <GraphDots marks={marks()} total={props.total} />
       <input
         type="range"
         class={styles['seek']}

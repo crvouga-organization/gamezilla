@@ -8,6 +8,7 @@ export type AudioBufferLike = { readonly duration: number };
 export type AudioSourceNodeLike = {
   buffer: AudioBufferLike | null;
   loop?: boolean;
+  playbackRate?: { value: number };
   onended: (() => void) | null;
   connect(destination: unknown): unknown;
   disconnect(): void;
@@ -58,9 +59,15 @@ export type PlayerBackend = {
   pause(): void;
   seekTo(seconds: number): void;
   setVolume(value: number): void;
+  setPlaybackRate?: (value: number) => void;
   status(): Omit<AudioPlayerStatus, 'didJustFinish'>;
   dispose(): void;
 };
+
+export function clampPlaybackRate(value: number | undefined): number {
+  if (value === undefined || !Number.isFinite(value)) return 1;
+  return Math.min(1.45, Math.max(0.75, value));
+}
 
 export type PlayerBackendEvents = {
   readonly changed: () => void;
@@ -87,6 +94,7 @@ type Playhead = {
   readonly loop: boolean;
   buffer: AudioBufferLike | null;
   playback: Playback | null;
+  playbackRate: number;
   offset: number;
   wantedAt: number | null;
   disposed: boolean;
@@ -111,6 +119,9 @@ function begin(head: Playhead, decoded: AudioBufferLike): void {
   if (head.offset >= decoded.duration) head.offset = 0;
   const source = context.createBufferSource();
   source.buffer = decoded;
+  if (source.playbackRate !== undefined) {
+    source.playbackRate.value = head.playbackRate;
+  }
   if (head.loop) source.loop = true;
   source.connect(head.gain);
   source.onended = () => {
@@ -221,6 +232,7 @@ function createPlayhead(
     loop: args.loop === true,
     buffer: null,
     playback: null,
+    playbackRate: 1,
     offset: 0,
     wantedAt: null,
     disposed: false,
@@ -296,6 +308,9 @@ export function createBufferBackend(args: BufferBackendArgs): PlayerBackend {
     seekTo: (seconds) => seekBuffered(head, seconds),
     setVolume(value) {
       rampGain(context, gain.gain, value, args.loop === true ? 0.04 : 0.015);
+    },
+    setPlaybackRate(value) {
+      head.playbackRate = clampPlaybackRate(value);
     },
     status: () => statusBuffered(head),
     dispose: () => {

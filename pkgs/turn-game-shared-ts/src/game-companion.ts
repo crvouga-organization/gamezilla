@@ -117,7 +117,10 @@ export type CompanionHabits = Readonly<Record<string, number>>;
 
 export type GameCompanion = {
   readonly review: (request: ReviewRequest) => GameReviewer;
-  readonly suggest: (position: string) => CompanionSuggestion | null;
+  readonly suggest: (
+    position: string,
+    hand?: string | null
+  ) => CompanionSuggestion | null;
   readonly greet: (habits: CompanionHabits) => CompanionRemark;
   readonly watch: (position: string) => readonly CompanionRemark[];
   readonly outlook: (position: string, viewer: GameSide) => CompanionRemark;

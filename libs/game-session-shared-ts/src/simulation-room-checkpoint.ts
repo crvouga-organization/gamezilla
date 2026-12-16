@@ -12,7 +12,14 @@ import type {
   RoomState,
 } from '@pkgs/room-root-shared-ts/types';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { SimulationResult } from '@pkgs/turn-game-shared-ts/game-simulation';
+import type {
+  RegisteredSimulation,
+  SimulationResult,
+} from '@pkgs/turn-game-shared-ts/game-simulation';
+import {
+  MAX_SIMULATION_MILESTONES,
+  type SimulationMilestone,
+} from '@pkgs/turn-game-shared-ts/game-simulation';
 import { finishGameSession } from './game-session-play';
 import { changedGameSessions, refuseGameSession } from './game-session-result';
 import {
@@ -96,23 +103,43 @@ function decodedLiveState(
   return { simulation, decoded };
 }
 
+function nextMilestones(
+  game: GameSession,
+  simulation: RegisteredSimulation,
+  position: string
+): SimulationMilestone[] | undefined {
+  if (position === game.fen || simulation.milestone === undefined)
+    return game.milestones ? [...game.milestones] : undefined;
+  const existing = game.milestones ?? [];
+  if (existing.length >= MAX_SIMULATION_MILESTONES) return [...existing];
+  const noted = simulation.milestone(game.fen, position);
+  if (noted === null) return game.milestones ? [...game.milestones] : undefined;
+  return [...existing, { position, label: noted.label }];
+}
+
 function checkpointedGameSession(
   game: GameSession,
   checkpoint: SimulationCheckpoint,
-  result: SimulationResult | null,
+  outcome: {
+    readonly result: SimulationResult | null;
+    readonly simulation: RegisteredSimulation;
+  },
   ctx: GameCommandContext
 ): GameSession {
+  const { result, simulation } = outcome;
   const execution = {
     ...checkpoint.execution,
     phase:
       result === null ? checkpoint.execution.phase : ('completed' as const),
     expiresAt: result === null ? checkpoint.execution.expiresAt : null,
   };
+  const milestones = nextMilestones(game, simulation, checkpoint.position);
   const recorded: GameSession = {
     ...game,
     fen: checkpoint.position,
     execution,
     revision: game.revision + 1,
+    ...(milestones === undefined ? {} : { milestones }),
   };
   if (result !== null)
     return finishGameSession(
@@ -152,7 +179,12 @@ export function checkpointRoomSimulation(
   const result = live.simulation.result(live.decoded);
   if (result === null && checkpoint.execution.phase === 'completed')
     return refuseGameSession('the game has not finished');
-  const next = checkpointedGameSession(game, checkpoint, result, ctx);
+  const next = checkpointedGameSession(
+    game,
+    checkpoint,
+    { result, simulation: live.simulation },
+    ctx
+  );
   return recordSimulationGames({ ...games, current: next }, ctx, rules);
 }
 

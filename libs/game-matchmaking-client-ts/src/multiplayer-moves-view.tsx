@@ -1,3 +1,8 @@
+import { CompanionReviewCommands } from '@libs/game-session-client-ts/companion-review-commands';
+import {
+  type CompanionReview,
+  CompanionReviewPanel,
+} from '@libs/game-session-client-ts/companion-review-view';
 import { t } from '@lingui/core/macro';
 import { TurnActions } from '@pkgs/game-ui-client-ts/game-command';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
@@ -207,6 +212,7 @@ export function MultiplayerMovesView(props: {
   readonly commands: MultiplayerGameCommands;
   readonly onClose: () => void;
   readonly visible?: boolean | undefined;
+  readonly companionReview?: CompanionReview | null | undefined;
 }): JSX.Element {
   const close = (): void => {
     props.commands.returnToCurrent();
@@ -222,6 +228,16 @@ export function MultiplayerMovesView(props: {
       dataSet={{ screen: 'matchmaking-moves' }}
     >
       <Section purpose="workflow">
+        <Show when={props.visible !== false ? props.companionReview : null}>
+          {(review) => (
+            <CompanionReviewPanel
+              review={review()}
+              ply={props.game.moves?.shownPly ?? 0}
+              onSeek={props.commands.chooseMove}
+              opened={props.game.moves?.shownPly === 0}
+            />
+          )}
+        </Show>
         <Show when={props.game.moves}>
           {(moves) => (
             <>
@@ -232,6 +248,11 @@ export function MultiplayerMovesView(props: {
                 onChoose={props.commands.chooseMove}
               />
               <MoveSteps moves={moves()} commands={props.commands} />
+              <CompanionReviewCommands
+                review={props.companionReview}
+                ply={moves().shownPly}
+                onSeek={props.commands.chooseMove}
+              />
             </>
           )}
         </Show>

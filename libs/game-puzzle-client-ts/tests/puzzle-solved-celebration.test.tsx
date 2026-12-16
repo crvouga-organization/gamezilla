@@ -5,6 +5,8 @@ import {
 } from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { GameCuePortProvider } from '@pkgs/turn-game-client-ts/game-cue-port';
+import type { GameCue } from '@pkgs/turn-game-shared-ts/game-cue';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { mergeProps } from '@solidjs/web';
@@ -180,4 +182,73 @@ test('a private playtest earns no stars', () => {
   mount({ complete: true, playtest: true });
   expect(screen.getByTestId('puzzle-solved')).toBeVisible();
   expect(screen.queryByRole('img', { name: /of 3 stars/ })).toBeNull();
+});
+
+function mountStarChimeHarness() {
+  const time = createHarnessClock();
+  const [complete, setComplete] = createSignal(false);
+  const played: { readonly at: number; readonly cue: GameCue }[] = [];
+  const baseState: PuzzlePackStageScreenViewProps = {
+    status: 'ready',
+    place: { screen: 'attempt' },
+    onOpen: () => undefined,
+    attempt: {
+      id: 'attempt-stars',
+      sourceId: 'revision-1',
+      packRevisionId: null,
+      title: 'Two crates',
+      difficulty: 'Easy',
+      description: 'Push each crate onto a goal.',
+    },
+    playtest: false,
+    saving: false,
+    changeError: null,
+    get complete() {
+      return complete();
+    },
+    rulesChanged: false,
+    unopenable: false,
+    get player() {
+      return <Observation testId="player">board</Observation>;
+    },
+    onRetryChange: () => undefined,
+    onReturnToLibrary: () => undefined,
+  };
+  const state = mergeProps(baseState, {});
+  renderWithI18n(() => (
+    <StageProviders time={time} viewport={{ width: 390, height: 844 }}>
+      <GameCuePortProvider
+        port={{
+          play: (cue) => played.push({ at: time.clock.now(), cue }),
+        }}
+      >
+        {attemptView(state)}
+      </GameCuePortProvider>
+    </StageProviders>
+  ));
+  return { time, setComplete, played };
+}
+
+test('plays staggered puzzle-correct star chimes only on fresh non-playtest reveals', () => {
+  const { time, setComplete, played } = mountStarChimeHarness();
+  setComplete(true);
+  flush();
+  time.clock.advance(1250);
+  flush();
+  expect(played).toEqual([{ at: 1250, cue: 'puzzle-correct' }]);
+  time.clock.advance(179);
+  expect(played).toHaveLength(1);
+  time.clock.advance(1);
+  expect(played).toEqual([
+    { at: 1250, cue: 'puzzle-correct' },
+    { at: 1430, cue: 'puzzle-correct' },
+  ]);
+  time.clock.advance(179);
+  expect(played).toHaveLength(2);
+  time.clock.advance(1);
+  expect(played).toEqual([
+    { at: 1250, cue: 'puzzle-correct' },
+    { at: 1430, cue: 'puzzle-correct' },
+    { at: 1610, cue: 'puzzle-correct' },
+  ]);
 });

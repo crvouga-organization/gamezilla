@@ -1,6 +1,6 @@
 import type { Random } from '@pkgs/uuid-shared-ts/create-id';
 import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
-import type { BotDifficulty, GameSide } from './game-rules';
+import type { BotDifficulty, GameSide, RecordedMove } from './game-rules';
 import type {
   SimulationCodec,
   SimulationContext,
@@ -17,6 +17,69 @@ export type SimulationResult = {
   readonly winner: GameSide | 'draw';
   readonly reason: string;
 };
+export type SimulationMilestone = {
+  readonly position: string;
+  readonly label: string;
+};
+
+export const MAX_SIMULATION_MILESTONES = 100;
+const MILESTONES_PREFIX = 'milestones:';
+
+function isMilestoneEntry(value: unknown): value is SimulationMilestone {
+  if (typeof value !== 'object' || value === null) return false;
+  const position = Reflect.get(value, 'position');
+  const label = Reflect.get(value, 'label');
+  return (
+    typeof position === 'string' &&
+    position.length > 0 &&
+    typeof label === 'string' &&
+    label.length > 0
+  );
+}
+
+export function encodeSimulationMilestones(
+  milestones: readonly SimulationMilestone[]
+): string {
+  return milestones.length === 0
+    ? ''
+    : `${MILESTONES_PREFIX}${JSON.stringify(milestones.slice(0, MAX_SIMULATION_MILESTONES))}`;
+}
+
+export function decodeSimulationMilestones(
+  encoded: string
+): readonly SimulationMilestone[] {
+  if (!encoded.startsWith(MILESTONES_PREFIX)) return [];
+  try {
+    const parsed: unknown = JSON.parse(encoded.slice(MILESTONES_PREFIX.length));
+    if (!Array.isArray(parsed)) return [];
+    const out: SimulationMilestone[] = [];
+    for (const entry of parsed) {
+      if (out.length >= MAX_SIMULATION_MILESTONES) break;
+      if (isMilestoneEntry(entry)) out.push({ ...entry });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+export function milestonesToRecordedMoves(
+  milestones: readonly SimulationMilestone[],
+  initialPosition: string
+): readonly RecordedMove[] {
+  let previous = initialPosition;
+  return milestones.map((entry) => {
+    const move: RecordedMove = {
+      action: entry.position,
+      label: entry.label,
+      before: previous,
+      after: entry.position,
+    };
+    previous = entry.position;
+    return move;
+  });
+}
+
 export type SimulationMechanics<S, I> = {
   readonly initialize: (random: Random) => S;
   readonly step: SimulationStep<S, I>;
@@ -24,6 +87,10 @@ export type SimulationMechanics<S, I> = {
   readonly result: (state: S) => SimulationResult | null;
   readonly phase?: (state: S) => 'countdown' | 'running' | 'completed';
   readonly checkpointKey?: (state: S) => string;
+  readonly milestone?: (
+    before: S,
+    after: S
+  ) => { readonly label: string } | null;
   readonly resetInputs?: (state: S) => S;
 };
 export type SimulationBotInputs<S, I> = {
@@ -81,6 +148,7 @@ export type RegisteredSimulation = {
   result(state: unknown): SimulationResult | null;
   phase?(state: unknown): 'countdown' | 'running' | 'completed';
   checkpointKey?(state: unknown): string;
+  milestone?(before: string, after: string): { readonly label: string } | null;
   resetInputs?(state: unknown): unknown;
   readonly bots?: SimulationBotInputs<unknown, unknown>;
   readonly commands?: SimulationCommands<unknown>;
@@ -149,10 +217,11 @@ export function defineSimulation<S, I>(
     throw new Error('a realtime simulation must interpolate between ticks');
   if (typeof features.presentation.settle !== 'function')
     throw new Error('a realtime simulation must settle its corrections');
+  const storedCodec = memoizedCodec(codec);
   return {
     timing: Object.freeze({ ...timing }),
-    ...erasedCore(mechanics, codec),
-    ...erasedStateHooks(mechanics),
+    ...erasedCore(mechanics, storedCodec),
+    ...erasedStateHooks(mechanics, storedCodec),
     ...erasedBots(features.bots),
     ...erasedCommands(features.commands),
     ...erasedPresentation(features.presentation),
@@ -194,20 +263,33 @@ function erasedCore<S, I>(
       context: SimulationContext
     ) => mechanics.step(state, inputs, context),
     parseInput: mechanics.parseInput,
-    codec: memoizedCodec(codec),
+    codec,
     result: (state: S) => mechanics.result(state),
   };
 }
 
 function erasedStateHooks<S, I>(
-  mechanics: SimulationMechanics<S, I>
-): Pick<RegisteredSimulation, 'phase' | 'checkpointKey' | 'resetInputs'> {
-  const { phase, checkpointKey, resetInputs } = mechanics;
+  mechanics: SimulationMechanics<S, I>,
+  codec: SimulationCodec<S>
+): Pick<
+  RegisteredSimulation,
+  'phase' | 'checkpointKey' | 'milestone' | 'resetInputs'
+> {
+  const { phase, checkpointKey, milestone, resetInputs } = mechanics;
   return {
     ...(phase === undefined ? {} : { phase: (state: S) => phase(state) }),
     ...(checkpointKey === undefined
       ? {}
       : { checkpointKey: (state: S) => checkpointKey(state) }),
+    ...(milestone === undefined
+      ? {}
+      : {
+          milestone: (before: string, after: string) => {
+            const prev = codec.decode(before);
+            const next = codec.decode(after);
+            return prev != null && next != null ? milestone(prev, next) : null;
+          },
+        }),
     ...(resetInputs === undefined
       ? {}
       : { resetInputs: (state: S) => resetInputs(state) }),

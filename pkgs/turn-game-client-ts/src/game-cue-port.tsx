@@ -12,8 +12,12 @@ import {
 
 export { clockCountdownCue, countdownCue } from './game-cue-moments';
 
+export type GameCuePlayOptions = {
+  readonly playbackRate?: number | undefined;
+};
+
 export type GameCuePort = {
-  readonly play: (cue: GameCue) => void;
+  readonly play: (cue: GameCue, options?: GameCuePlayOptions) => void;
   readonly feel?: (cue: GameCue) => void;
   readonly ambience?: (theme: GameAmbienceTheme) => () => void;
 };

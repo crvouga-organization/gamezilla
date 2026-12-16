@@ -7,6 +7,8 @@ import { Show } from 'solid-js';
 export type ContentLibraryProgress = {
   readonly completed: number;
   readonly total: number;
+  readonly earnedStars?: number | undefined;
+  readonly maxStars?: number | undefined;
 };
 
 /**

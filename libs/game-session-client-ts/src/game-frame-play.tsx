@@ -234,11 +234,12 @@ function reviewNavigation(
   return {
     get onBrowse() {
       if (!enabled()) return undefined;
-      return browsePly(
-        review.displayedPly(),
-        review.game()?.moves.length ?? 0,
-        review.seek
-      );
+      const shown = review.game();
+      const total =
+        (shown?.milestones?.length ?? 0) > 0
+          ? (shown?.milestones?.length ?? 0)
+          : (shown?.moves.length ?? 0);
+      return browsePly(review.displayedPly(), total, review.seek);
     },
   };
 }

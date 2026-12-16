@@ -81,10 +81,12 @@ export type ShownPackPuzzle = Omit<PackPuzzleProgress, 'title'> & {
 
 export type ContentPackProgress = Omit<
   NonNullable<ReturnType<typeof packProgress>>,
-  'items' | 'next'
+  'items' | 'next' | 'earnedStars' | 'maxStars'
 > & {
   readonly items: readonly ShownPackPuzzle[];
   readonly next: ShownPackPuzzle | null;
+  readonly earnedStars?: number | undefined;
+  readonly maxStars?: number | undefined;
 };
 
 function shownProgress(

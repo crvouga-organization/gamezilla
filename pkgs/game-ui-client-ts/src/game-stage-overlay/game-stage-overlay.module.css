@@ -191,6 +191,12 @@ button.scrim {
       both;
   }
 }
+:global([data-reduced-motion="true"]) .trophy,
+:global([data-reduced-motion="true"]) .spark,
+:global([data-reduced-motion="true"]) .card,
+:global([data-reduced-motion="true"]) .scrim {
+  animation: none;
+}
 @container (max-height: 336px) or (max-width: 480px) {
   .result {
     align-items: flex-start;

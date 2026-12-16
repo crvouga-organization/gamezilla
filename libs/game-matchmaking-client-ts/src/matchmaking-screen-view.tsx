@@ -1,3 +1,4 @@
+import type { CompanionReview } from '@libs/game-session-client-ts/companion-review-view';
 import { useResultReveal } from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
@@ -98,6 +99,7 @@ export type MatchmakingScreenViewProps = {
     | undefined;
   /** How the matched game ended, for the result card. */
   readonly result?: MultiplayerResultShown | undefined;
+  readonly companionReview?: CompanionReview | null | undefined;
   /** The confirmation open now, if any. */
   readonly confirming: MultiplayerConfirm | null;
   /** The game seats more than two: resigning draws the round for everyone. */
@@ -272,6 +274,7 @@ function GameSheets(props: {
         game={props.game}
         commands={props.match.commands}
         onClose={() => props.onSheet(null)}
+        companionReview={props.match.companionReview}
       />
     </>
   );
@@ -378,6 +381,7 @@ function ResultPlace(
         online={props.match.online}
         onMoves={() => setSheet('moves')}
         movesOpen={sheet() === 'moves'}
+        companionReview={props.match.companionReview}
       />
       <GameSheets
         match={props.match}

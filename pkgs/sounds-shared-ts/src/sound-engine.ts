@@ -35,6 +35,7 @@ export type SoundEngineOptions = {
 export type PlaySoundOptions = {
   readonly volume?: number | undefined;
   readonly variantSlot?: number | undefined;
+  readonly playbackRate?: number | undefined;
   readonly actionId?: string | undefined;
   readonly origin?: FeedbackOrigin | undefined;
   readonly intensity?: number | undefined;
@@ -54,6 +55,7 @@ const SPEECH_INTERFACE_DUCK = 0.5;
 
 type AudioPlayerLike = {
   volume: number;
+  playbackRate?: number;
   seekTo: (seconds: number) => Promise<void>;
   play: () => void;
   pause?: () => void;
@@ -391,6 +393,7 @@ function playDirectSound(args: {
   );
   const player = getOrCreateEffectPlayer(players, accessors.audio, variant.url);
   player.volume = Math.min(1, Math.max(0, volume));
+  player.playbackRate = playOptions?.playbackRate ?? 1;
   void playFromStart(player);
   syncMusic();
 }
@@ -417,6 +420,7 @@ function createDispatcher(args: {
         command.url
       );
       player.volume = command.volume;
+      player.playbackRate = command.playbackRate ?? 1;
       void playFromStart(player);
     }
     if (decision.commands.length > 0) args.syncMusic();
@@ -453,6 +457,7 @@ function buildOccurrence(
     mergeKey: playOptions?.mergeKey,
     variantSlot: playOptions?.variantSlot,
     volumeMultiplier: playOptions?.volume,
+    playbackRate: playOptions?.playbackRate,
   };
 }
 

@@ -1,3 +1,7 @@
+import {
+  CompanionResultGuidance,
+  type CompanionReview,
+} from '@libs/game-session-client-ts/companion-review-view';
 import { t } from '@lingui/core/macro';
 import {
   GameInformation,
@@ -39,6 +43,7 @@ type ResultProps = MultiplayerPlaceFrame & {
   readonly onMoves: () => void;
   /** The moves sheet is open over the board, with its own list. */
   readonly movesOpen?: boolean | undefined;
+  readonly companionReview?: CompanionReview | null | undefined;
 };
 
 function AcceptRematchButton(props: {
@@ -256,7 +261,16 @@ export function MultiplayerResultView(props: ResultProps): JSX.Element {
         task="match-result"
         notices={props.notices}
         status={null}
-        outcome={<MultiplayerResultCard result={props.result} />}
+        outcome={
+          <MultiplayerResultCard
+            result={props.result}
+            review={
+              <Show when={props.companionReview}>
+                {(review) => <CompanionResultGuidance review={review()} />}
+              </Show>
+            }
+          />
+        }
         next={<ResultPrimaryAction match={props} />}
         commands={
           <TurnActions scope="result" name={t`What next`}>

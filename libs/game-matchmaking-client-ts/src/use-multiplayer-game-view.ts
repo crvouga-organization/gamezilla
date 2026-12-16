@@ -147,7 +147,7 @@ function movesViewOf(
   hasTurns: boolean,
   deps: GameViewDeps
 ): MultiplayerGameView['moves'] {
-  if (!hasTurns) return null;
+  if (!hasTurns && deps.view.moves().length === 0) return null;
   return {
     ...movesOf(deps.view, participantAt(game, deps)),
     heading: deps.presentation(game.fen).moveHeading?.() || undefined,

@@ -19,7 +19,13 @@ import type {
 } from '@pkgs/room-root-shared-ts/types';
 import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { SimulationResult } from '@pkgs/turn-game-shared-ts/game-simulation';
+import {
+  decodeSimulationMilestones,
+  encodeSimulationMilestones,
+  MAX_SIMULATION_MILESTONES,
+  type RegisteredSimulation,
+  type SimulationResult,
+} from '@pkgs/turn-game-shared-ts/game-simulation';
 import {
   simulationAbsenceWinner,
   simulationAwaitsAbsence,
@@ -81,16 +87,35 @@ function ongoingCheckpointRefusal(
   return null;
 }
 
+function nextMatchPgn(
+  game: MatchRoomGame,
+  simulation: RegisteredSimulation,
+  position: string
+): string {
+  if (position === game.fen || simulation.milestone === undefined)
+    return game.pgn;
+  const existing = decodeSimulationMilestones(game.pgn);
+  if (existing.length >= MAX_SIMULATION_MILESTONES) return game.pgn;
+  const noted = simulation.milestone(game.fen, position);
+  if (noted === null) return game.pgn;
+  return encodeSimulationMilestones([
+    ...existing,
+    { position, label: noted.label },
+  ]);
+}
+
 function advanceMatchSimulation(
   game: MatchRoomGame,
   checkpoint: SimulationCheckpoint,
-  result: SimulationResult | null
+  result: SimulationResult | null,
+  simulation: RegisteredSimulation
 ): HandleResult {
   if (result === null && checkpoint.execution.phase === 'completed')
     return refuseMatchSimulation('the game has not finished');
   const next: MatchRoomGame = {
     ...game,
     fen: checkpoint.position,
+    pgn: nextMatchPgn(game, simulation, checkpoint.position),
     revision: game.revision + 1,
     execution: checkpoint.execution,
     ...(result === null
@@ -129,7 +154,12 @@ export function checkpointMatchSimulation(
     simulationCommandKey(simulation, checkpoint.position)
   )
     return retainMatchSimulation(game);
-  return advanceMatchSimulation(game, checkpoint, simulation.result(decoded));
+  return advanceMatchSimulation(
+    game,
+    checkpoint,
+    simulation.result(decoded),
+    simulation
+  );
 }
 
 function retainMatchSimulation(game: MatchRoomGame): HandleResult {

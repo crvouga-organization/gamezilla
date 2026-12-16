@@ -248,3 +248,56 @@ test('the winning disc drops and lands before the victory sound', async () => {
   clock.advance(330);
   expect(heard).toEqual(['drop', 'land', 'win']);
 });
+
+test('forwards playbackRate options through the arbitrated cue port', async () => {
+  const { clock, timers } = createHarnessClock();
+  const rates: (number | undefined)[] = [];
+  const port = createArbitratedGameCuePort({
+    clock,
+    timers,
+    play: () => undefined,
+    playCue: (_cue, _slot, options) => rates.push(options?.playbackRate),
+  });
+  port.play('bounce-paddle', { playbackRate: 1.3 });
+  await Promise.resolve();
+  expect(rates).toEqual([1.3]);
+});
+
+test('orders final impact hits and trick-taken before win cues', async () => {
+  const { clock, timers } = createHarnessClock();
+  const heard: { readonly at: number; readonly cue: string }[] = [];
+  const port = createArbitratedGameCuePort({
+    clock,
+    timers,
+    play: () => undefined,
+    playCue: (cue) => heard.push({ at: clock.now(), cue }),
+  });
+  port.play('hit');
+  port.play('win');
+  await Promise.resolve();
+  expect(heard).toEqual([{ at: 0, cue: 'hit' }]);
+  clock.advance(420);
+  expect(heard).toEqual([
+    { at: 0, cue: 'hit' },
+    { at: 420, cue: 'win' },
+  ]);
+
+  const { clock: clock2, timers: timers2 } = createHarnessClock();
+  const trickHeard: { readonly at: number; readonly cue: string }[] = [];
+  const port2 = createArbitratedGameCuePort({
+    clock: clock2,
+    timers: timers2,
+    play: () => undefined,
+    playCue: (cue) => trickHeard.push({ at: clock2.now(), cue }),
+  });
+  port2.play('card-play');
+  port2.play('trick-taken');
+  port2.play('win');
+  await Promise.resolve();
+  clock2.advance(500);
+  expect(trickHeard.map((entry) => entry.cue)).toEqual([
+    'card-play',
+    'trick-taken',
+    'win',
+  ]);
+});

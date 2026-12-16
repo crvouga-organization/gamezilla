@@ -1,11 +1,14 @@
 import { expect, test } from 'bun:test';
+import { multiplayerMoves } from '@libs/game-matchmaking-client-ts/multiplayer-format';
 import {
   awaitsMatchRoom,
   matchingMultiplayerRoomGame,
 } from '@libs/game-matchmaking-client-ts/multiplayer-room-game';
 import type { MatchRoomGame } from '@libs/game-matchmaking-shared-ts/match-room';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { encodeSimulationMilestones } from '@pkgs/turn-game-shared-ts/game-simulation';
 import fc from 'fast-check';
+import { fixtureTurnGames } from './fixture-turn-games';
 
 function liveRoom(id: string, revision: number): MatchRoomGame {
   return {
@@ -103,4 +106,28 @@ test("a reopened live game's ongoing stored row waits for its match room", () =>
     awaitsMatchRoom({ outcome: 'ongoing', fen: 'turn-race:0' }, true, rules)
   ).toBe(false);
   expect(awaitsMatchRoom(null, true, rules)).toBe(false);
+});
+
+test('multiplayerMoves decodes simulation milestones stored in match pgn', () => {
+  const base = fixtureTurnGames();
+  const rules = {
+    ...base,
+    forPosition: () => ({
+      id: 'rally',
+      recognizes: () => true,
+      initial: () => 'rally:0',
+      configuration: { apply: () => null, restart: () => 'rally:0' },
+    }),
+  };
+  const pgn = encodeSimulationMilestones([
+    { position: 'rally:1', label: 'Point white (1-0)' },
+    { position: 'rally:2', label: 'Point black (1-1)' },
+  ]);
+  const moves = multiplayerMoves({ fen: 'rally:2', pgn }, rules);
+  expect(
+    moves.map((m) => ({ ply: m.ply, san: m.san, after: m.after }))
+  ).toEqual([
+    { ply: 1, san: 'Point white (1-0)', after: 'rally:1' },
+    { ply: 2, san: 'Point black (1-1)', after: 'rally:2' },
+  ]);
 });

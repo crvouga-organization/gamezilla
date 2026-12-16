@@ -1,9 +1,12 @@
 import {
   type GameBotChoices,
+  type GamePositionRules,
   type GameRules,
   gameSides,
+  type RecordedMove,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+import { milestonesToRecordedMoves } from '@pkgs/turn-game-shared-ts/game-simulation';
 import type { GameSession } from './game-session-state';
 
 const VERIFIED = new WeakMap<GameRules, Set<string>>();
@@ -27,6 +30,41 @@ export function rememberGameSessionPosition(
 }
 
 import { simulationCommandKey } from './simulation-command-state';
+
+function simulationInitialPosition(
+  position: string,
+  rules: GamePositionRules
+): string {
+  return rules.configuration?.restart(position) ?? rules.initial();
+}
+
+export function simulationMilestoneMoves(
+  game: Pick<GameSession, 'fen' | 'milestones'>,
+  rules: TurnGames
+): readonly RecordedMove[] {
+  const milestones = game.milestones ?? [];
+  if (milestones.length === 0) return [];
+  const positionRules = rules.forPosition(game.fen);
+  return milestonesToRecordedMoves(
+    milestones,
+    simulationInitialPosition(game.fen, positionRules)
+  );
+}
+
+function assertSimulationSession(
+  game: GameSession,
+  positionRules: GamePositionRules,
+  rules: TurnGames
+): void {
+  const simulation = rules.simulation(positionRules.id);
+  if (simulation === undefined || simulation.codec.decode(game.fen) === null)
+    throw new Error('The retained simulation position is invalid');
+  for (const milestone of game.milestones ?? []) {
+    if (simulation.codec.decode(milestone.position) === null)
+      throw new Error('The retained simulation milestone is invalid');
+  }
+}
+
 export function assertGameSessionPosition(
   game: GameSession,
   rules: TurnGames
@@ -43,9 +81,7 @@ export function assertGameSessionPosition(
     return;
   const actions = game.moves.map((move) => move.uci);
   if (turns === undefined) {
-    const simulation = rules.simulation(positionRules.id);
-    if (simulation === undefined || simulation.codec.decode(game.fen) === null)
-      throw new Error('The retained simulation position is invalid');
+    assertSimulationSession(game, positionRules, rules);
     return;
   }
   const replayed = replaySession(turns, game.fen, actions, actions.length);
@@ -71,15 +107,28 @@ function replaySession(
     return turns.configuration.restart(position);
   return turns.replay(actions, ply);
 }
+function simulationPositionAt(
+  game: GameSession,
+  ply: number,
+  rules: TurnGames
+): string | null {
+  const milestones = game.milestones ?? [];
+  if (!Number.isInteger(ply) || ply < 0 || ply > milestones.length) return null;
+  if (milestones.length === 0) return game.fen;
+  if (ply === 0)
+    return simulationInitialPosition(game.fen, rules.forPosition(game.fen));
+  return milestones[ply - 1]?.position ?? null;
+}
+
 export function gameSessionPositionAt(
   game: GameSession,
   ply: number,
   rules: TurnGames
 ): string | null {
   assertGameSessionPosition(game, rules);
-  if (!Number.isInteger(ply) || ply < 0 || ply > game.moves.length) return null;
   const turns = rules.turnsForPosition(game.fen);
-  if (turns === undefined) return ply === 0 ? game.fen : null;
+  if (turns === undefined) return simulationPositionAt(game, ply, rules);
+  if (!Number.isInteger(ply) || ply < 0 || ply > game.moves.length) return null;
   return replaySession(
     turns,
     game.fen,

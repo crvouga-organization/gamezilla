@@ -13,7 +13,10 @@ import type {
   PlayerBackend,
   PlayerBackendEvents,
 } from './web-audio-buffer-backend';
-import { createBufferBackend } from './web-audio-buffer-backend';
+import {
+  clampPlaybackRate,
+  createBufferBackend,
+} from './web-audio-buffer-backend';
 
 const MAX_DECODED_BUFFERS = 64;
 
@@ -151,6 +154,7 @@ type WebPlayerState = {
   readonly loop: boolean;
   didJustFinish: boolean;
   volumeLevel: number;
+  playbackRate: number;
   element: ElementBackend | null;
 };
 
@@ -215,26 +219,40 @@ function openWebBackend(
   return state.element;
 }
 
+function initWebPlayerState(loop: boolean): WebPlayerState {
+  return {
+    listeners: new Set<StatusListener>(),
+    loop,
+    didJustFinish: false,
+    volumeLevel: 1,
+    playbackRate: 1,
+    element: null,
+  };
+}
+
 function createWebPlayer(
   engine: () => BufferAudioEngine | null,
   source: unknown,
   effects: EffectChannel | undefined,
   loop: boolean
 ): WebPlayer {
-  const state: WebPlayerState = {
-    listeners: new Set<StatusListener>(),
-    loop,
-    didJustFinish: false,
-    volumeLevel: 1,
-    element: null,
-  };
+  const state = initWebPlayerState(loop);
   const { status, emit, events } = createStatusEmitter(
     state,
     () => backend,
     () => effects?.release(backend)
   );
   let backend = openWebBackend(state, engine, events, source);
-
+  const replace = (next: unknown): void => {
+    state.didJustFinish = false;
+    const previous = backend;
+    effects?.release(previous);
+    backend = openWebBackend(state, engine, events, next);
+    backend.setPlaybackRate?.(state.playbackRate);
+    if (previous === backend) return;
+    previous.dispose();
+    emit();
+  };
   return {
     get volume() {
       return state.volumeLevel;
@@ -243,28 +261,27 @@ function createWebPlayer(
       state.volumeLevel = Math.min(1, Math.max(0, value));
       backend.setVolume(state.volumeLevel);
     },
-    play() {
+    get playbackRate() {
+      return state.playbackRate;
+    },
+    set playbackRate(value: number) {
+      state.playbackRate = clampPlaybackRate(value);
+      backend.setPlaybackRate?.(state.playbackRate);
+    },
+    play: () => {
       state.didJustFinish = false;
       return effects === undefined ? backend.play() : effects.play(backend);
     },
-    pause() {
+    pause: () => {
       effects?.release(backend);
       backend.pause();
     },
-    seekTo(seconds: number) {
+    seekTo: (seconds: number) => {
       backend.seekTo(seconds);
       return Promise.resolve();
     },
-    replace(next: unknown) {
-      state.didJustFinish = false;
-      const previous = backend;
-      effects?.release(previous);
-      backend = openWebBackend(state, engine, events, next);
-      if (previous === backend) return;
-      previous.dispose();
-      emit();
-    },
-    remove() {
+    replace,
+    remove: () => {
       effects?.release(backend);
       backend.dispose();
       state.listeners.clear();

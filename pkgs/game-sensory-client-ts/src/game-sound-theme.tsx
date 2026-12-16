@@ -7,10 +7,10 @@ import {
   type HapticsPort,
 } from '@pkgs/device-shared-ts/haptics';
 import { useOptionalSoundEngine } from '@pkgs/sounds-client-ts/solid';
-import { SONIC_LAYER_NAMES } from '@pkgs/sounds-shared-ts/sonic-identity';
 import type { SoundThemeId } from '@pkgs/sounds-shared-ts/sound-presets';
 import { type SoundId, sounds } from '@pkgs/sounds-shared-ts/sounds.generated';
 import {
+  type GameCuePlayOptions,
   type GameCuePort,
   GameCuePortProvider,
 } from '@pkgs/turn-game-client-ts/game-cue-port';
@@ -24,7 +24,7 @@ import {
 } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
 import { onCleanup } from 'solid-js';
-import { endingGap, withFinalImpact } from './ending-cues';
+import { createCueSequencer, selectCueArc } from './cue-sequencer';
 import { createSuccessLadder } from './success-ladder';
 
 export function gameCueSoundFor(
@@ -203,100 +203,18 @@ export const GAME_CUE_COOLDOWN_MS = 40;
 
 const MAX_TRACKED_GAME_CUES = 128;
 
-const LAUNCH_PRELUDE_CUES: ReadonlySet<GameCue> = new Set<GameCue>([
-  'shot-fired',
-  'card-play',
-  'drop',
-  'place',
-]);
-
-const DRAMATIC_MILESTONE_CUES: ReadonlySet<GameCue> = new Set<GameCue>([
-  'sunk',
-  'checkmate',
-  'stalemate',
-  'hearts-broken',
-  'queen-of-spades',
-  'shoot-the-moon',
-  'crate-home',
-  'pair-connected',
-  'word-accepted',
-]);
-
-const LAUNCH_CONSEQUENCE_CUES: ReadonlySet<GameCue> = new Set<GameCue>([
-  ...DRAMATIC_MILESTONE_CUES,
-  'hit',
-  'trick-taken',
-]);
-
-const BOARD_ENDING_LEAD_DELAY_MS = 400;
-
-const DEFAULT_SEQUENCE_GAP_MS = 180;
-
-const SEQUENCE_GAP_AFTER: Readonly<Partial<Record<GameCue, number>>> = {
-  drop: 150,
-  'shot-fired': 230,
-  'card-play': 160,
-  place: 130,
-  'crate-home': 240,
-  'pair-connected': 240,
-  'word-accepted': 240,
-  'hearts-broken': 380,
-  'queen-of-spades': 380,
-  checkmate: 540,
-  stalemate: 460,
-  sunk: 640,
-};
-
-function cueWeight(cue: GameCue, theme?: SoundThemeId): number {
-  const family = sounds.forEvent(`game.${cue}`, theme);
-  return family === null ? 0 : SONIC_LAYER_NAMES.indexOf(family.layer);
-}
-
-function sequenceLeadDelayMs(first: GameCue): number {
-  return first === 'checkmate' || first === 'stalemate'
-    ? BOARD_ENDING_LEAD_DELAY_MS
-    : 0;
-}
-
-function sequenceGapAfter(cue: GameCue, next: GameCue | undefined): number {
-  return (
-    endingGap(cue, next) ?? SEQUENCE_GAP_AFTER[cue] ?? DEFAULT_SEQUENCE_GAP_MS
-  );
-}
-
-function selectCueArc(
-  cues: readonly GameCue[],
-  timers: Timers | undefined,
-  theme?: SoundThemeId
-): readonly GameCue[] {
-  if (cues.length <= 1) return cues;
-  const maxWeight = Math.max(...cues.map((cue) => cueWeight(cue, theme)));
-  const top: GameCue[] = [];
-  const dramatic: GameCue[] = [];
-  const launch: GameCue[] = [];
-  const seen = new Set<GameCue>();
-  for (const cue of cues) {
-    if (seen.has(cue)) continue;
-    seen.add(cue);
-    if (cueWeight(cue, theme) === maxWeight) {
-      top.push(cue);
-    } else if (DRAMATIC_MILESTONE_CUES.has(cue)) {
-      dramatic.push(cue);
-    } else if (LAUNCH_PRELUDE_CUES.has(cue)) {
-      launch.push(cue);
-    }
-  }
-  const beats = withFinalImpact(seen, top, dramatic, timers);
-  const keepLaunch =
-    launch.length > 0 &&
-    (beats.length > 0 || top.some((cue) => LAUNCH_CONSEQUENCE_CUES.has(cue)));
-  return [...(keepLaunch ? launch : []), ...beats, ...top];
-}
-
 export function createGameCuePort(args: {
   readonly clock: Clock;
-  readonly play: (sound: SoundId, variantSlot?: number) => void;
-  readonly playCue?: (cue: GameCue, variantSlot?: number) => void;
+  readonly play: (
+    sound: SoundId,
+    variantSlot?: number,
+    options?: GameCuePlayOptions
+  ) => void;
+  readonly playCue?: (
+    cue: GameCue,
+    variantSlot?: number,
+    options?: GameCuePlayOptions
+  ) => void;
   readonly haptics?: HapticsPort | undefined;
   readonly startMusic?: (sound: SoundId) => () => void;
   readonly theme?: () => SoundThemeId | undefined;
@@ -316,14 +234,14 @@ export function createGameCuePort(args: {
     args.haptics?.[GAME_CUE_HAPTICS[cue]]();
   };
   return {
-    play: (cue) => {
+    play: (cue, options) => {
       if (!shouldEmit(lastPlayed, cue)) return;
       const slot = ladder.slotFor(cue);
       if (args.playCue !== undefined) {
-        args.playCue(cue, slot);
+        args.playCue(cue, slot, options);
       } else {
         const sound = gameCueSoundFor(cue, args.theme?.());
-        if (sound !== null) args.play(sound, slot);
+        if (sound !== null) args.play(sound, slot, options);
       }
       emitHaptic(cue);
     },
@@ -344,97 +262,19 @@ export type ArbitratedGameCuePort = GameCuePort & {
   readonly dispose?: () => void;
 };
 
-const PROTECTED_PENDING_CUES: ReadonlySet<GameCue> = new Set<GameCue>([
-  'checkmate',
-  'stalemate',
-  'win',
-  'lose',
-  'draw',
-  'resign',
-  'time-expired',
-  'game-end',
-]);
-
-type ScheduledBeat = {
-  readonly cue: GameCue;
-  readonly handle: unknown;
-};
-
-function isSupersedingArc(chosen: readonly GameCue[], first: GameCue): boolean {
-  return (
-    chosen.length > 1 ||
-    LAUNCH_PRELUDE_CUES.has(first) ||
-    PROTECTED_PENDING_CUES.has(first)
-  );
-}
-
-function pruneUnprotectedBeats(
-  scheduled: readonly ScheduledBeat[],
-  timers: Timers
-): ScheduledBeat[] {
-  const kept: ScheduledBeat[] = [];
-  for (const beat of scheduled) {
-    if (PROTECTED_PENDING_CUES.has(beat.cue)) {
-      kept.push(beat);
-    } else {
-      timers.clearTimeout(beat.handle);
-    }
-  }
-  return kept;
-}
-
-function createCueSequencer(
-  base: GameCuePort,
-  timers: Timers | undefined
-): {
-  readonly dispatch: (chosen: readonly GameCue[]) => void;
-  readonly clear: () => void;
-} {
-  let scheduled: ScheduledBeat[] = [];
-  const clear = (): void => {
-    if (timers === undefined) return;
-    for (const beat of scheduled) timers.clearTimeout(beat.handle);
-    scheduled = [];
-  };
-  const scheduleBeat = (cue: GameCue, delayMs: number): void => {
-    if (delayMs <= 0 || timers === undefined) {
-      base.play(cue);
-      return;
-    }
-    const handle = timers.setTimeout(() => {
-      scheduled = scheduled.filter((item) => item.handle !== handle);
-      base.play(cue);
-    }, delayMs);
-    scheduled.push({ cue, handle });
-  };
-  const dispatch = (chosen: readonly GameCue[]): void => {
-    const [first] = chosen;
-    if (first === undefined) return;
-    if (timers === undefined) {
-      for (const each of chosen) base.play(each);
-      return;
-    }
-    if (isSupersedingArc(chosen, first)) {
-      scheduled = pruneUnprotectedBeats(scheduled, timers);
-    }
-    let offsetMs = sequenceLeadDelayMs(first);
-    if (chosen.length === 1 && offsetMs === 0) {
-      base.play(first);
-      return;
-    }
-    for (const [index, each] of chosen.entries()) {
-      scheduleBeat(each, offsetMs);
-      offsetMs += sequenceGapAfter(each, chosen[index + 1]);
-    }
-  };
-  return { dispatch, clear };
-}
-
 export function createArbitratedGameCuePort(args: {
   readonly clock: Clock;
   readonly timers?: Timers | undefined;
-  readonly play: (sound: SoundId, variantSlot?: number) => void;
-  readonly playCue?: (cue: GameCue, variantSlot?: number) => void;
+  readonly play: (
+    sound: SoundId,
+    variantSlot?: number,
+    options?: GameCuePlayOptions
+  ) => void;
+  readonly playCue?: (
+    cue: GameCue,
+    variantSlot?: number,
+    options?: GameCuePlayOptions
+  ) => void;
   readonly haptics?: HapticsPort | undefined;
   readonly startMusic?: (sound: SoundId) => () => void;
   readonly theme?: () => SoundThemeId | undefined;
@@ -442,21 +282,26 @@ export function createArbitratedGameCuePort(args: {
   const base = createGameCuePort(args);
   const sequencer = createCueSequencer(base, args.timers);
   let pending: GameCue[] = [];
+  let pendingOptions = new Map<GameCue, GameCuePlayOptions>();
   return {
-    play: (cue) => {
+    play: (cue, options) => {
       const start = pending.length === 0;
       pending.push(cue);
+      if (options !== undefined) pendingOptions.set(cue, options);
       if (!start) return;
       queueMicrotask(() => {
         const chosen = selectCueArc(pending, args.timers, args.theme?.());
+        const optionsSnapshot = pendingOptions;
         pending = [];
-        sequencer.dispatch(chosen);
+        pendingOptions = new Map();
+        sequencer.dispatch(chosen, optionsSnapshot);
       });
     },
     ...(base.feel !== undefined ? { feel: base.feel } : {}),
     ...(base.ambience !== undefined ? { ambience: base.ambience } : {}),
     dispose: () => {
       pending = [];
+      pendingOptions.clear();
       sequencer.clear();
     },
   };
@@ -490,9 +335,16 @@ export function GameSensoryProvider(
     clock,
     timers,
     theme: () => colorScheme?.(),
-    play: (sound, variantSlot) => engine?.().play(sound, { variantSlot }),
-    playCue: (cue, variantSlot) => {
-      engine?.().playEvent(`game.${cue}`, { variantSlot });
+    play: (sound, variantSlot, options) =>
+      engine?.().play(sound, {
+        variantSlot,
+        playbackRate: options?.playbackRate,
+      }),
+    playCue: (cue, variantSlot, options) => {
+      engine?.().playEvent(`game.${cue}`, {
+        variantSlot,
+        playbackRate: options?.playbackRate,
+      });
     },
     haptics: guardedHaptics,
     startMusic: (sound) => engine?.().startMusic(sound) ?? (() => undefined),

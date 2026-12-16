@@ -9,6 +9,7 @@ import {
   ownGameSessionHand,
 } from '@libs/game-session-shared-ts/game-session-hands';
 import { gameSessionWinners } from '@libs/game-session-shared-ts/game-session-outcome';
+import { simulationMilestoneMoves } from '@libs/game-session-shared-ts/game-session-position';
 import {
   GameSessionSetupsAttr,
   ownGameSessionSetup,
@@ -26,8 +27,13 @@ import type {
   GamePositionRules,
   GameSide,
   RecordedMove,
+  TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { isTurnRules } from '@pkgs/turn-game-shared-ts/game-rules';
+import {
+  decodeSimulationMilestones,
+  milestonesToRecordedMoves,
+} from '@pkgs/turn-game-shared-ts/game-simulation';
 import { createMemo } from 'solid-js';
 export type GameHistoryRecord = {
   readonly id: string;
@@ -80,6 +86,7 @@ export function useGameRecords(gameId: () => string) {
       setups: localSetups(),
       hands: localHands(),
       gameRules,
+      rules,
       myId: myId(),
     });
     const remote = matchedRecords(matches.rows(), {
@@ -126,7 +133,11 @@ function matchedRecords(
       reason: g.reason ?? '',
       moves: isTurnRules(context.gameRules)
         ? context.gameRules.moves(g.fen, g.pgn, [])
-        : [],
+        : milestonesToRecordedMoves(
+            decodeSimulationMilestones(g.pgn),
+            context.gameRules.configuration?.restart(g.fen) ??
+              context.gameRules.initial()
+          ),
       setup: context.setups.find((row) => row.game_id === g.id)?.setup ?? null,
       hand: context.hands.find((row) => row.game_id === g.id)?.hand ?? null,
       endedAt: g.updated_at ?? null,
@@ -140,6 +151,7 @@ function customRecords(
     readonly setups: ReturnType<typeof GameSessionSetupsAttr.from>;
     readonly hands: ReturnType<typeof GameSessionHandsAttr.from>;
     readonly gameRules: GamePositionRules;
+    readonly rules: TurnGames;
     readonly myId: string;
   }
 ): GameHistoryRecord[] {
@@ -169,7 +181,7 @@ function customRecords(
             '',
             g.moves.map((move) => move.uci)
           )
-        : [],
+        : simulationMilestoneMoves(g, context.rules),
       setup: ownGameSessionSetup(
         GameSessionSetupsAttr(context.setups),
         g,

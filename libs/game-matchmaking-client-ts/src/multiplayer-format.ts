@@ -1,8 +1,13 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   gameSides,
+  type RecordedMove,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+import {
+  decodeSimulationMilestones,
+  milestonesToRecordedMoves,
+} from '@pkgs/turn-game-shared-ts/game-simulation';
 
 const TENTHS_THRESHOLD_MS = 10_000;
 
@@ -70,19 +75,33 @@ export type MultiplayerMove = {
   readonly after: string;
 };
 
+function recordedGameMoves(
+  game: Pick<MultiplayerGame, 'fen' | 'pgn'>,
+  rules: TurnGames
+): readonly RecordedMove[] {
+  const turns = rules.turnsForPosition(game.fen);
+  if (turns !== undefined) return turns.moves(game.fen, game.pgn, []);
+  const milestones = decodeSimulationMilestones(game.pgn);
+  if (milestones.length === 0) return [];
+  const gameRules = rules.forPosition(game.fen);
+  const initial =
+    gameRules.configuration?.restart(game.fen) ?? gameRules.initial();
+  return milestonesToRecordedMoves(milestones, initial);
+}
+
 export function multiplayerMoves(
   game: Pick<MultiplayerGame, 'fen' | 'pgn'>,
   rules: TurnGames
 ): readonly MultiplayerMove[] {
   const gameRules = rules.forPosition(game.fen);
-  const seats = gameSides(gameRules).length;
   const turns = rules.turnsForPosition(game.fen);
-  return (turns?.moves(game.fen, game.pgn, []) ?? []).map((move, index) => {
+  const seats = turns === undefined ? 1 : gameSides(gameRules).length;
+  return recordedGameMoves(game, rules).map((move, index) => {
     const round = Math.floor(index / seats) + 1;
     const seat = index % seats;
     const ordinal =
-      seats === 2
-        ? `${round}${seat === 0 ? '.' : '...'}`
+      seats <= 2
+        ? `${round}${seats === 2 && seat !== 0 ? '...' : '.'}`
         : `${round}.${seat + 1}.`;
     return {
       action: move.action,

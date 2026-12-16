@@ -9,6 +9,7 @@ import {
   type GameSide,
   requireTwoPlayerSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+import { MAX_SIMULATION_MILESTONES } from '@pkgs/turn-game-shared-ts/game-simulation';
 import { z } from 'zod';
 
 export const GAME_SESSION_SIDES = GAME_SIDES;
@@ -46,6 +47,13 @@ export const CLOSED_GAME_SESSION_SIDE: GameSessionParticipant = {
 
 export const PLAY_MODES = ['vs-human', 'vs-bot'] as const;
 export type PlayMode = (typeof PLAY_MODES)[number];
+
+const simulationMilestoneSchema = z
+  .object({
+    position: z.string().min(1).max(16_384),
+    label: z.string().min(1).max(128),
+  })
+  .strict();
 
 export const gameSessionSchema = z
   .object({
@@ -101,6 +109,10 @@ export const gameSessionSchema = z
         .object({ uci: z.string().min(1).max(256), san: z.string().min(1) })
         .strict()
     ),
+    milestones: z
+      .array(simulationMilestoneSchema)
+      .max(MAX_SIMULATION_MILESTONES)
+      .optional(),
     outcome: z.string(),
     outcomeReason: z.string().default(''),
     drawAcceptedBy: z.array(z.string()).default([]),

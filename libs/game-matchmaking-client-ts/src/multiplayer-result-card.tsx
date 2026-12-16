@@ -16,6 +16,7 @@ export type MultiplayerResultShown = {
 
 export function MultiplayerResultCard(props: {
   readonly result: MultiplayerResultShown | undefined;
+  readonly review?: JSX.Element;
 }): JSX.Element {
   return (
     <Show when={props.result}>
@@ -27,6 +28,7 @@ export function MultiplayerResultCard(props: {
           explanation={result().caption}
           players={result().players}
           rating={result().rating}
+          review={props.review}
           testId="multiplayer-announcement"
         />
       )}

@@ -204,6 +204,22 @@ function CompanionReviewReport(
   );
 }
 
+export function CompanionResultGuidance(props: {
+  readonly review: CompanionReview;
+  readonly prompt?: CompanionPrompt | undefined;
+}): JSX.Element {
+  return (
+    <Guidance
+      prompt={props.prompt}
+      message={props.review.summary.message}
+      mood={props.review.summary.mood}
+      contextKey={`${props.review.id}:result`}
+      purpose="summary"
+      settled={reviewRead(props.review)}
+    />
+  );
+}
+
 /** The companion's words, figures and report beside a finished game's board. */
 export function CompanionReviewPanel(
   props: ReviewProps & { readonly opened: boolean }

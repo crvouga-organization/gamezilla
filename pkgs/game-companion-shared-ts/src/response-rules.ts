@@ -150,6 +150,15 @@ const boardRules = Object.keys(tableScript)
     rule(topic, 'urgent', { concept: 'board', topic, urgent: true }, 2),
   ]);
 
+const tableMoveRules = Object.keys(tableScript)
+  .filter(isTableTopic)
+  .map((topic) =>
+    rule(topic, boardEvents.has(topic) ? 'moment' : 'strategy', {
+      concept: 'movePlayed',
+      topic,
+    })
+  );
+
 const started = { concept: 'gameStarted' };
 const ended = (outcome: string) => ({ concept: 'gameEnded', outcome });
 
@@ -432,6 +441,7 @@ const reviewRules = [
 
 export const responseRules = [
   ...boardRules,
+  ...tableMoveRules,
   ...sessionRules,
   ...chessRules,
   ...practiceRules,

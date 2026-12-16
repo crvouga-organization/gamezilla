@@ -143,8 +143,9 @@ export function useFrameNext(
       canCreate: model.canCreate(),
       reviewable:
         game !== null &&
-        game.moves.length > 0 &&
-        rules.turnsForPosition(game.fen) !== undefined,
+        ((game.moves.length > 0 &&
+          rules.turnsForPosition(game.fen) !== undefined) ||
+          (game.milestones?.length ?? 0) > 0),
     };
   });
 }
@@ -183,7 +184,13 @@ export function useFrameRecord(
   const rules = useTurnGames();
   const refusal = useRefusalText();
   const moves = createMemo(
-    (): readonly string[] => review.game()?.moves.map((move) => move.san) ?? [],
+    (): readonly string[] => {
+      const shown = review.game();
+      if (!shown) return [];
+      return (shown.milestones?.length ?? 0) > 0
+        ? (shown.milestones ?? []).map((item) => item.label)
+        : shown.moves.map((move) => move.san);
+    },
     {
       equals: (a, b) =>
         a.length === b.length && a.every((label, index) => label === b[index]),
@@ -192,18 +199,21 @@ export function useFrameRecord(
   const movers = useRecordMovers(review);
   const presentation = useGamePresentation();
   return createMemo(() => {
-    if (model.current() === null) return null;
+    const current = model.current();
+    if (current === null) return null;
+    const shown = review.game();
     return {
       moveHeading: presentation(review.fen()).moveHeading?.() ?? '',
       earlier: model.games().history.map((game) => game.id),
       selection: review.selection(),
-      turns: rules.turnsForPosition(review.fen()) !== undefined,
+      turns:
+        rules.turnsForPosition(review.fen()) !== undefined ||
+        (shown?.milestones?.length ?? 0) > 0,
       moves: moves(),
       ...movers(),
       displayedPly: review.displayedPly(),
       error: refusal(review.error()),
-      history:
-        model.current()?.status !== 'active' && model.openHistory !== undefined,
+      history: current.status !== 'active' && model.openHistory !== undefined,
       outline: presentation(review.fen()).frame.outline?.(review.fen()) ?? [],
     };
   });

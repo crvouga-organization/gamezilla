@@ -44,6 +44,8 @@ export function MoveAnalysis(
       name,
     }))
   );
+  const baselineShare = () =>
+    props.review.sides.length > 2 ? 1 / props.review.sides.length : 0.5;
   return (
     <Section purpose="workflow">
       <EvaluationGraph
@@ -51,6 +53,7 @@ export function MoveAnalysis(
         total={props.review.total}
         ply={props.ply}
         onSeek={props.onSeek}
+        baselineShare={baselineShare()}
       />
       <ReviewReport sides={sides()} grades={plan().grades} />
       <Show when={plan().fraction < 1}>

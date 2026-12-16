@@ -4,6 +4,8 @@ import type { GameCue } from '@pkgs/turn-game-shared-ts/game-cue';
 const ENDING_GAPS: Readonly<Partial<Record<GameCue, number>>> = {
   land: 330,
   capture: 360,
+  hit: 340,
+  'trick-taken': 340,
   move: 300,
   'pawn-jump': 360,
   'wall-placed': 320,
@@ -33,6 +35,8 @@ function isResultCue(cue: GameCue): boolean {
 const FINAL_IMPACTS: readonly GameCue[] = [
   'land',
   'capture',
+  'hit',
+  'trick-taken',
   'pawn-jump',
   'wall-placed',
   'crash',

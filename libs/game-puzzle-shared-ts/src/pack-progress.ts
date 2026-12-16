@@ -50,6 +50,23 @@ function indexOrdinaryAttempts(
   return { latestBySource, active };
 }
 
+function summarizePackItems(
+  items: readonly PackPuzzleProgress[],
+  total: number
+) {
+  const completedCount = items.filter(
+    (item) => item.status === 'completed'
+  ).length;
+  const earnedStars = items.reduce((sum, item) => sum + (item.stars ?? 0), 0);
+  return {
+    completedCount,
+    total,
+    earnedStars,
+    maxStars: total * 3,
+    complete: total > 0 && completedCount === total,
+  };
+}
+
 export function packProgress(args: {
   readonly content: ContentLibrary;
   readonly play: AttemptLibrary;
@@ -96,15 +113,9 @@ export function packProgress(args: {
       : items.find((item) => item.revisionId === active.source_id)) ??
     items.find((item) => item.status !== 'completed') ??
     null;
-  const completedCount = items.filter(
-    (item) => item.status === 'completed'
-  ).length;
   return {
     items,
-    completedCount,
-    total: definition.items.length,
-    complete:
-      definition.items.length > 0 && completedCount === definition.items.length,
+    ...summarizePackItems(items, definition.items.length),
     next,
   };
 }

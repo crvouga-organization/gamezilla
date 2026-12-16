@@ -204,7 +204,7 @@ sounds:
 events:
   ambience.battleship-ocean: ambience.ocean
   game.bounce-paddle: tabletop.glass.tap
-  game.bounce-wall: tabletop.metal.shot
+  game.bounce-wall: tabletop.resin.clack
   game.capture: tabletop.oak.capture
   game.card-deal: tabletop.card.slide
   game.card-pass: tabletop.card.slide
@@ -215,8 +215,8 @@ events:
   game.clock-tick: null
   game.combo: motif.success.step
   game.countdown-final: motif.timer.warn
-  game.countdown-tick: null
-  game.crash: tabletop.metal.shot
+  game.countdown-tick: ui.switch.detent
+  game.crash: tabletop.explosion.sunk
   game.crate-home: motif.success.step
   game.danger: motif.check
   game.deselect: null
@@ -226,7 +226,7 @@ events:
   game.fleet-ready: motif.match.found
   game.game-end: motif.game.end
   game.game-start: motif.match.found
-  game.hearts-broken: motif.check
+  game.hearts-broken: tabletop.glass.chime
   game.hit: tabletop.metal.hit
   game.land: tabletop.oak.place
   game.lose: motif.defeat
@@ -265,7 +265,7 @@ events:
   game.sonar-ping: motif.sonar.ping
   game.spectator-joined: motif.presence.in
   game.stalemate: motif.stalemate
-  game.steer: null
+  game.steer: ui.switch.detent
   game.sunk: tabletop.explosion.sunk
   game.tile-place: tabletop.resin.tile
   game.tile-remove: tabletop.resin.clack

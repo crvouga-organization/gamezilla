@@ -27,9 +27,21 @@ export function reviewQuery(
     concept: 'moveReviewed',
     perspective: viewer ? (player ? 'player' : 'opponent') : 'spectator',
     mistake: isRegretted(verdict.grade),
-    loosePiece: verdict.remarks.some((r) => r.topic === 'gift piece'),
-    missedMate: verdict.remarks.some((r) => r.topic === 'slip missed mate'),
-    missedCapture: verdict.remarks.some((r) => r.topic === 'slip free piece'),
+    loosePiece: verdict.remarks.some(
+      (r) => r.topic === 'gift piece' || r.tone === 'critique'
+    ),
+    missedMate: verdict.remarks.some(
+      (r) =>
+        r.topic === 'slip missed mate' ||
+        r.topic === 'discWin' ||
+        r.topic === 'pathWin'
+    ),
+    missedCapture: verdict.remarks.some(
+      (r) =>
+        r.topic === 'slip free piece' ||
+        r.topic === 'discBlock' ||
+        r.topic === 'pathBlock'
+    ),
   } as const;
 }
 

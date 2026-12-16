@@ -75,3 +75,49 @@ test('after the last puzzle played is completed, the first unfinished one is off
     packProgress({ content, play, packRevisionId: 'pack' })?.next?.revisionId
   ).toBe('first');
 });
+
+test('tracks earnedStars and maxStars across completed pack puzzles', () => {
+  const items = ['first', 'second', 'third'].map((id) => ({
+    puzzleId: `${id}-doc`,
+    revisionId: id,
+  }));
+  const content = {
+    documents: [],
+    drafts: [],
+    revisions: [
+      edition('pack', 'pack', JSON.stringify({ items })),
+      edition('first', 'puzzle'),
+      edition('second', 'puzzle'),
+      edition('third', 'puzzle'),
+    ],
+  };
+  const play: AttemptLibrary = {
+    attempts: [],
+    positions: [],
+    completions: [
+      {
+        id: 'bob:first',
+        owner_id: 'bob',
+        puzzle_id: 'first-doc',
+        puzzle_revision_id: 'first',
+        attempt_id: 'attempt-first',
+        position_id: 'position-first',
+        statistics: JSON.stringify({ stars: 3 }),
+        deleted_at: null,
+      },
+      {
+        id: 'bob:second',
+        owner_id: 'bob',
+        puzzle_id: 'second-doc',
+        puzzle_revision_id: 'second',
+        attempt_id: 'attempt-second',
+        position_id: 'position-second',
+        statistics: JSON.stringify({ stars: 2 }),
+        deleted_at: null,
+      },
+    ],
+  };
+  const progress = packProgress({ content, play, packRevisionId: 'pack' });
+  expect(progress?.earnedStars).toBe(5);
+  expect(progress?.maxStars).toBe(9);
+});

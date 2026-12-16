@@ -75,7 +75,12 @@ function progressOf(
   const progress = packProgress({ content, play, packRevisionId: edition.id });
   return progress === null
     ? undefined
-    : { completed: progress.completedCount, total: progress.total };
+    : {
+        completed: progress.completedCount,
+        total: progress.total,
+        earnedStars: progress.earnedStars,
+        maxStars: progress.maxStars,
+      };
 }
 
 function withPreview(
