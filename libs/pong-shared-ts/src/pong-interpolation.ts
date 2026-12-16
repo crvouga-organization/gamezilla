@@ -118,14 +118,32 @@ export function createPongInterpolation(config: PongConfig) {
     fraction: number
   ): PongState => {
     const t = Math.max(0, Math.min(1, fraction));
+    const blend = (a: number, b: number) => a + (b - a) * t;
+    const paddles = {
+      left: {
+        ...current.paddles.left,
+        y: blend(previous.paddles.left.y, current.paddles.left.y),
+      },
+      right: {
+        ...current.paddles.right,
+        y: blend(previous.paddles.right.y, current.paddles.right.y),
+      },
+    };
     if (
       previous.phase !== current.phase ||
       previous.feedback.points !== current.feedback.points ||
       previous.feedback.serves !== current.feedback.serves
     )
-      return t < 1 ? previous : current;
+      return t < 1
+        ? {
+            ...previous,
+            paddles: {
+              left: { ...previous.paddles.left, y: paddles.left.y },
+              right: { ...previous.paddles.right, y: paddles.right.y },
+            },
+          }
+        : current;
     const between = ballBetween({ previous, current }, t, surfaces);
-    const blend = (a: number, b: number) => a + (b - a) * t;
     return {
       ...current,
       ball: between.ball,
@@ -140,16 +158,7 @@ export function createPongInterpolation(config: PongConfig) {
         paddles: previous.feedback.paddles + between.paddles,
         walls: previous.feedback.walls + between.walls,
       },
-      paddles: {
-        left: {
-          ...current.paddles.left,
-          y: blend(previous.paddles.left.y, current.paddles.left.y),
-        },
-        right: {
-          ...current.paddles.right,
-          y: blend(previous.paddles.right.y, current.paddles.right.y),
-        },
-      },
+      paddles,
     };
   };
 }

@@ -1,10 +1,6 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import {
-  type RegisteredSimulation,
-  simulationInputPolicy,
-} from '@pkgs/turn-game-shared-ts/game-simulation';
+import { simulationInputPolicy } from '@pkgs/turn-game-shared-ts/game-simulation';
 import type { RollbackTimeline } from './rollback-timeline';
 import { SimulationAuthorityClock } from './simulation-authority-clock';
 import { SimulationCommandOutbox } from './simulation-command-outbox';
@@ -23,6 +19,8 @@ import {
   type SimulationSnapshotPayload,
   SubmitSimulationInput,
 } from './simulation-messages';
+import { simulationPredictionErrors } from './simulation-prediction-errors';
+import type { ReplicaOptions } from './simulation-replica-options';
 import {
   replicaTimeline,
   type SimulationOrigin,
@@ -32,28 +30,12 @@ import {
   acceptedSnapshot,
   startsNewPlayback,
 } from './simulation-replica-snapshots';
+import {
+  type SimulationSpectatorPlayback,
+  spectatorPlayback,
+} from './simulation-spectator-playback';
 
-export type SimulationReplicaSample = {
-  readonly snapshotAgeMs: number;
-  readonly presentationDelayMs: number | null;
-  readonly arrivalIntervalMs: number | null;
-  readonly playbackSnaps: number;
-  readonly resyncs: number;
-  readonly inputRenderMs: readonly number[];
-  readonly pendingInputs: number;
-  readonly reconciled: boolean;
-  readonly acknowledgmentMs: readonly number[];
-  readonly predictionErrors: readonly number[];
-};
-
-type ReplicaOptions = {
-  readonly simulation: RegisteredSimulation;
-  readonly clock: Clock;
-  readonly send: (message: Message) => string | null;
-  readonly measure: (sample: SimulationReplicaSample) => void;
-  readonly origin?: () => SimulationOrigin;
-  readonly onDevice?: boolean;
-};
+export type { SimulationReplicaSample } from './simulation-replica-options';
 
 type Rendered = { readonly epoch: string; readonly tick: number };
 
@@ -80,9 +62,11 @@ export class SimulationReplica {
   private heldOn: { readonly epoch: string; readonly paused: boolean } | null =
     null;
   private readonly commands: SimulationCommandOutbox | null;
+  private readonly spectator: SimulationSpectatorPlayback | null;
 
   constructor(private readonly options: ReplicaOptions) {
     const timing = options.simulation.timing;
+    this.spectator = spectatorPlayback(options.simulation);
     this.playback = new SimulationAuthorityClock(timing.tickRate);
     this.inputTiming = new SimulationInputTiming(
       Math.min(64, timing.maxQueuedInputs)
@@ -119,7 +103,10 @@ export class SimulationReplica {
       this.options.simulation.rounds?.current(state)
     );
     this.receivedAt = this.options.clock.now();
-    if (!snapshot.paused) this.playback.arrive(snapshot.tick, this.receivedAt);
+    if (!snapshot.paused) {
+      this.playback.arrive(snapshot.tick, this.receivedAt);
+      this.spectator?.arrive(snapshot.tick, state, this.receivedAt);
+    }
     const predictionErrors = this.reconcile(snapshot, state);
     this.measure(
       previous !== null,
@@ -177,6 +164,7 @@ export class SimulationReplica {
     }
     this.commands?.reset(snapshot.acknowledged);
     this.playback.reset();
+    this.spectator?.reset();
   }
 
   private reconcile(
@@ -220,15 +208,15 @@ export class SimulationReplica {
     authoritative: unknown,
     agreed: 0 | null
   ): readonly number[] {
-    const measure = this.options.simulation.presentation?.predictionError;
-    if (measure === undefined) return [];
-    const errors: number[] = [];
-    for (const side of this.held.keys()) {
-      const error = agreed ?? measure(predicted, authoritative, side);
-      if (error !== null && Number.isFinite(error) && error >= 0 && error <= 1)
-        errors.push(error);
-    }
-    return errors;
+    return simulationPredictionErrors(
+      this.options.simulation,
+      this.held.keys(),
+      {
+        predicted,
+        authoritative,
+        agreed,
+      }
+    );
   }
 
   private acknowledge(snapshot: SimulationSnapshotPayload): readonly number[] {
@@ -394,6 +382,23 @@ export class SimulationReplica {
     this.measureIfDue(now);
     const timeline = this.timeline;
     if (timeline === null || snapshot.paused) return this.latestState;
+    const watched = this.watched(snapshot.epoch, now);
+    if (watched !== null) return watched.state;
+    return this.predicted(snapshot, timeline, now);
+  }
+
+  private watched(epoch: string, now: number): { state: unknown } | null {
+    if (this.options.watching?.() !== true) return null;
+    const watched = this.spectator?.sample(now) ?? null;
+    if (watched !== null) this.rendered = { epoch, tick: watched.tick };
+    return watched;
+  }
+
+  private predicted(
+    snapshot: SimulationSnapshotPayload,
+    timeline: RollbackTimeline<unknown, unknown>,
+    now: number
+  ): unknown | null {
     const target = Math.max(
       this.presentTarget(snapshot, now),
       this.rendered?.tick ?? Number.NEGATIVE_INFINITY
@@ -481,6 +486,7 @@ export class SimulationReplica {
     this.stamped.clear();
     this.inputTiming.clear();
     this.playback.reset();
+    this.spectator?.reset();
     this.lead.reset();
   }
 
