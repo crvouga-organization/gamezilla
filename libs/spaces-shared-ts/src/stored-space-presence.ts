@@ -29,33 +29,29 @@ function hostsSpace(row: SpaceHostRow, actor: SpaceActor): boolean {
   });
 }
 
-async function joinedSpace(
-  db: Pick<SqlClient, 'query'>,
-  spaceId: string,
-  actor: SpaceActor
-): Promise<boolean> {
-  const rows = await db.query(sql<{ readonly id: string }>`
-    SELECT id FROM spaces_users
-    WHERE id = ${spaceUserEntityId(spaceId, actor.memberId)}
-      AND deleted_at IS NULL
-      AND joined = ${true}
-    LIMIT 1
-  `);
-  return rows.length > 0;
-}
+type SpacePresenceRow = SpaceHostRow & {
+  readonly joined_id: string | null;
+};
 
 export async function storedSpacePresence(
   db: Pick<SqlClient, 'query'>,
   spaceId: string,
   actor: SpaceActor
 ): Promise<SpacePresenceRole | null> {
-  const rows = await db.query(sql<SpaceHostRow>`
-    SELECT host_id, host_member_id, host_account_id
-    FROM spaces WHERE id = ${spaceId}
-      AND deleted_at IS NULL AND (stopped_at IS NULL AND ended_at IS NULL) LIMIT 1
+  const rows = await db.query(sql<SpacePresenceRow>`
+    SELECT s.host_id, s.host_member_id, s.host_account_id, su.id AS joined_id
+    FROM spaces AS s
+    LEFT JOIN spaces_users AS su
+      ON su.id = ${spaceUserEntityId(spaceId, actor.memberId)}
+      AND su.deleted_at IS NULL
+      AND su.joined = ${true}
+    WHERE s.id = ${spaceId}
+      AND s.deleted_at IS NULL
+      AND (s.stopped_at IS NULL AND s.ended_at IS NULL)
+    LIMIT 1
   `);
   const row = rows[0];
   if (row === undefined || (row.host_id ?? '').length === 0) return null;
   if (hostsSpace(row, actor)) return 'host';
-  return (await joinedSpace(db, spaceId, actor)) ? 'guest' : null;
+  return row.joined_id !== null && row.joined_id !== undefined ? 'guest' : null;
 }

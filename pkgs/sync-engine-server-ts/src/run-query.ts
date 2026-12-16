@@ -157,10 +157,10 @@ function enforcedCtx(
   limit: number
 ): QueryCtx {
   return {
-    db: {
+    db: propagateRequestMeta(deps.db, {
       query: async (query: Sql<unknown>) =>
         deps.db.query(enforceEntitySql(query, limit)),
-    },
+    }),
     env,
   };
 }
