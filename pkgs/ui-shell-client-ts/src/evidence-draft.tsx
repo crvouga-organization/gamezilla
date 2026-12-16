@@ -20,7 +20,6 @@ import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import type { EvidenceDraft } from './evidence';
-import { subjectSummary } from './evidence-studio';
 import styles from './evidence-studio.module.css';
 
 export {
@@ -33,9 +32,9 @@ const CATEGORIES: readonly {
   readonly label: string;
 }[] = [
   { id: 'bug', label: 'Bug' },
-  { id: 'ui', label: 'UI polish' },
+  { id: 'ui', label: 'UI' },
   { id: 'idea', label: 'Idea' },
-  { id: 'perf', label: 'Performance' },
+  { id: 'perf', label: 'Perf' },
 ];
 
 function fileSizeText(bytes: number): string {
@@ -95,6 +94,17 @@ function CategoryBar(props: { readonly report: EvidenceDraft }): JSX.Element {
   );
 }
 
+function shortPinLabel(
+  pin: NonNullable<EvidenceDraft['annotations']>[number]
+): string {
+  const name =
+    pin.subject.name ??
+    pin.subject.component ??
+    pin.subject.testIds[0] ??
+    'Element';
+  return `#${pin.index} ${name}`;
+}
+
 function PinnedElements(props: {
   readonly report: EvidenceDraft;
 }): JSX.Element {
@@ -109,11 +119,7 @@ function PinnedElements(props: {
               class={styles['pinChip']}
               data-testid={`bug-report-annotation-${pin.index}`}
             >
-              <span>
-                {pin.note
-                  ? `#${pin.index} ${subjectSummary(pin.subject)} — ${pin.note}`
-                  : `#${pin.index} ${subjectSummary(pin.subject)}`}
-              </span>
+              <span>{shortPinLabel(pin)}</span>
               <Show when={props.report.onRemoveAnnotation}>
                 {(onRemove) => (
                   <button
@@ -195,19 +201,22 @@ function ScreenshotCard(props: {
           />
         </button>
       </Show>
-      <div class={styles['shotBar']}>
-        <span class={styles['shotTag']}>
-          <SquarePenIcon size="xs" />
-          {props.screenshot.annotated ? 'Marked up' : `#${props.index + 1}`}
-        </span>
-        <Command
-          intent="remove-attachment"
-          label={`Remove screenshot ${props.index + 1}`}
-          disabled={props.busy}
-          run={() => props.onRemove(props.screenshot.id)}
-          dataSet={{ testid: 'bug-report-remove-screenshot' }}
-        />
-      </div>
+      <span class={styles['shotBadge']} aria-hidden="true">
+        <SquarePenIcon size="xs" />
+        <Show when={props.screenshot.annotated}>
+          <span>Edited</span>
+        </Show>
+      </span>
+      <button
+        type="button"
+        class={styles['shotRemove']}
+        disabled={props.busy}
+        aria-label={`Remove screenshot ${props.index + 1}`}
+        data-testid="bug-report-remove-screenshot"
+        onClick={() => props.onRemove(props.screenshot.id)}
+      >
+        <XIcon size="xs" />
+      </button>
     </div>
   );
 }
@@ -249,7 +258,8 @@ function MediaActions(props: {
             variant="outline"
             size="sm"
             icon={CompassIcon}
-            title="Pinpoint element"
+            title="Pinpoint"
+            aria-label="Pinpoint element"
             disabled={busy()}
             onClick={() => pick()()}
             dataSet={{ testid: 'bug-report-pick-elements' }}
@@ -262,7 +272,8 @@ function MediaActions(props: {
             variant="outline"
             size="sm"
             icon={ImageIcon}
-            title="Snap screen"
+            title="Snap"
+            aria-label="Snap screen"
             disabled={busy() || props.report.adding > 0}
             onClick={() => snap()()}
             dataSet={{ testid: 'bug-report-capture-screen' }}
@@ -298,9 +309,6 @@ function Files(props: {
         open={props.open}
       />
       <Attachments report={props.report} />
-      <Narrative purpose="metadata" testId="bug-report-drop-hint">
-        {props.labels.hint}
-      </Narrative>
       <Show when={props.report.compressing}>
         <Narrative
           purpose="metadata"
@@ -358,21 +366,33 @@ type Submission = {
   readonly description: JSX.Element;
   readonly notices: JSX.Element;
   readonly discard: JSX.Element;
+  readonly footnote?: JSX.Element | undefined;
   readonly onAdd: (files: readonly File[]) => void;
 };
+
+function isSubmitShortcut(event: KeyboardEvent): boolean {
+  return (event.metaKey || event.ctrlKey) && event.key === 'Enter';
+}
+
+function handleDraftPaste(
+  event: ClipboardEvent,
+  busy: boolean,
+  onAdd: (files: readonly File[]) => void
+): void {
+  if (busy) return;
+  const files = pastedFiles(event);
+  if (files.length === 0) return;
+  event.preventDefault();
+  onAdd(files);
+}
 
 /** Track a feedback draft through submission and recovery from failure. */
 export function EvidenceSubmission(props: Submission): JSX.Element {
   const busy = () => props.draft.phase === 'sending';
-  const onPaste = (event: ClipboardEvent): void => {
-    if (busy()) return;
-    const files = pastedFiles(event);
-    if (files.length === 0) return;
-    event.preventDefault();
-    props.onAdd(files);
-  };
+  const onPaste = (event: ClipboardEvent): void =>
+    handleDraftPaste(event, busy(), props.onAdd);
   const onKeyDown = (event: KeyboardEvent): void => {
-    if ((event.metaKey || event.ctrlKey) && event.key === 'Enter' && !busy()) {
+    if (isSubmitShortcut(event) && !busy()) {
       event.preventDefault();
       props.draft.onSend();
     }
@@ -415,6 +435,7 @@ export function EvidenceSubmission(props: Submission): JSX.Element {
                 dataSet={{ testid: 'bug-report-send' }}
               />
               {props.discard}
+              {props.footnote}
             </Form>
           </div>
         )}

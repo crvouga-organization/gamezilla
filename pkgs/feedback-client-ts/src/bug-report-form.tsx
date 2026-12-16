@@ -190,9 +190,6 @@ function Notices(props: {
           )}
         </Show>
       </Show>
-      <Alert severity="neutral" dataSet={{ testid: 'bug-report-debug-info' }}>
-        {DEBUG_INFO_NOTE}
-      </Alert>
     </>
   );
 }
@@ -218,6 +215,11 @@ export function BugReportFormView(props: BugReportFormViewProps) {
       description={<Description report={props} />}
       notices={<Notices report={props} />}
       discard={<Discard report={props} />}
+      footnote={
+        <Narrative purpose="metadata" testId="bug-report-debug-info">
+          {DEBUG_INFO_NOTE}
+        </Narrative>
+      }
       onAdd={(files) => props.onAddFiles(files.map(chosen))}
     />
   );

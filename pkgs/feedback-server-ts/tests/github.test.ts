@@ -290,3 +290,77 @@ test('extra factory labels from the labels callback are deduplicated and applied
     'type-visual-polish',
   ]);
 });
+
+function annotatedForm(clock: Clock): FormData {
+  const form = new FormData();
+  form.set(
+    'report',
+    JSON.stringify({
+      schema: 'bug-report/v1',
+      id: reportId(99),
+      reporterId: ALICE,
+      description: '#1: Clipped button on mobile',
+      category: 'ui',
+      annotations: [
+        {
+          index: 1,
+          subject: {
+            testIds: ['play-cta', 'lobby'],
+            component: 'Button',
+            screen: 'lobby',
+            name: 'Start match',
+            role: 'button',
+            box: { x: 16, y: 740, width: 358, height: 48 },
+            viewport: { width: 390, height: 844 },
+            pointer: null,
+            selectedText: null,
+          },
+          note: 'Clipped behind safe area',
+        },
+      ],
+      createdAt: new Date(clock.now()).toISOString(),
+      debugInfo: {
+        events: [],
+        details: [
+          {
+            name: 'app',
+            status: 'available',
+            value: { path: '/spaces/home', screens: ['lobby'] },
+          },
+          {
+            name: 'device',
+            status: 'available',
+            value: {
+              agent: 'Mobile Safari',
+              width: 390,
+              height: 844,
+              theme: 'dark',
+              platform: 'ios-capacitor',
+            },
+          },
+        ],
+      },
+    })
+  );
+  form.append('screenshot', new Blob([PNG], { type: 'image/png' }), 's1.png');
+  form.append('screenshot', new Blob([PNG], { type: 'image/png' }), 's2.png');
+  return form;
+}
+
+test('end-to-end intake with category, multi-pin annotations, and parallel screenshots produces a factory-ready issue', async () => {
+  const { app, clock, openBugReports } = await backend();
+  const res = await app(
+    new Request(`${ORIGIN}${BUG_REPORT_PATH}`, {
+      method: 'POST',
+      body: annotatedForm(clock),
+      headers: { Origin: ORIGIN },
+    })
+  );
+  expect(res.status).toBe(201);
+  const [issue] = await openBugReports();
+  expect(issue?.body).toContain('**Kind** `UI polish`');
+  expect(issue?.body).toContain('**#1** Name `Start match`');
+  expect(issue?.body).toContain('Theme `dark` · Platform `ios-capacitor`');
+  expect(issue?.body).toContain('![Screenshot 1](');
+  expect(issue?.body).toContain('![Screenshot 2](');
+});

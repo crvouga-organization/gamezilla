@@ -458,10 +458,12 @@ export function loadCanvasImage(
   url: string,
   maxEdge: number,
   onLoaded: (image: HTMLImageElement, dims: CanvasSize) => void
-): void {
+): () => void {
+  let cancelled = false;
   const next = new Image();
   next.crossOrigin = 'anonymous';
   next.onload = () => {
+    if (cancelled) return;
     const dims = fitCanvasSize(
       next.naturalWidth || next.width || 640,
       next.naturalHeight || next.height || 480,
@@ -470,6 +472,10 @@ export function loadCanvasImage(
     onLoaded(next, dims);
   };
   next.src = url;
+  return () => {
+    cancelled = true;
+    next.onload = null;
+  };
 }
 
 export type EvidenceScreenshot = {
