@@ -27,7 +27,13 @@ type Interaction = { readonly children: JSX.Element } & (
   | { readonly task: 'access' }
   | { readonly task: 'target' }
   | { readonly task: 'choices'; readonly testId: string }
-  | { readonly task: 'wall'; readonly input: 'coordinate' | 'board' }
+  | { readonly task: 'wall'; readonly input: 'coordinate' }
+  | {
+      readonly task: 'wall';
+      readonly input: 'board';
+      /** The board edge farthest from the pending wall. */
+      readonly edge: 'top' | 'bottom';
+    }
 );
 
 /** The selected input determines when the pending wall decision must be revealed. */
@@ -47,9 +53,7 @@ export function QuoridorInteraction(props: Interaction): JSX.Element {
         </StackHorizontal>
       }
     >
-      {(wall) => (
-        <WallDecision input={wall().input}>{props.children}</WallDecision>
-      )}
+      {(wall) => <WallDecision wall={wall()}>{props.children}</WallDecision>}
     </Show>
   );
 }
@@ -63,12 +67,12 @@ function availability(props: Interaction): Record<string, string> | undefined {
 }
 
 function WallDecision(props: {
-  readonly input: 'coordinate' | 'board';
+  readonly wall: Extract<Interaction, { task: 'wall' }>;
   readonly children: JSX.Element;
 }) {
   const reveal = createScrollTarget();
   onSettled(() => {
-    if (props.input === 'coordinate')
+    if (props.wall.input === 'coordinate')
       reveal.scrollIntoView({
         behavior: 'instant',
         block: 'nearest',
@@ -84,6 +88,9 @@ function WallDecision(props: {
       dataSet={{
         component: 'QuoridorWallConfirmation',
         'quoridor-confirmation': 'true',
+        ...(props.wall.input === 'board'
+          ? { 'quoridor-edge': props.wall.edge }
+          : {}),
       }}
     >
       {props.children}
