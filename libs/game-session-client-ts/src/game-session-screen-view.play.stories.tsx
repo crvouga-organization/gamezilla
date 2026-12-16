@@ -102,6 +102,38 @@ export const Timed: Story = {
   },
 };
 
+/** A timed game once the turn has passed: the other clock is running. */
+export const TimedOpponentsTurn: Story = {
+  render: (args) => onBoard(OPPONENT_TURN_MOVES)(args),
+  args: {
+    record: record(MID_GAME_RECORD.slice(0, 7)),
+    status: status({
+      description: 'Yellow diamond to move.',
+      actor: 'opponent',
+      minutes: 5,
+      increment: 3,
+    }),
+    table: {
+      shape: 'strip',
+      near: playSeat(
+        seat('white', person('avery'), 'avery', {
+          value: '4:09',
+          active: false,
+        })
+      ),
+      others: [
+        playSeat(
+          seat('black', person('jordan'), 'jordan_plays', {
+            value: '3:58',
+            active: true,
+          }),
+          { deciding: true }
+        ),
+      ],
+    },
+  },
+};
+
 const BOT_LINEUP = 'Red circle: avery. Yellow diamond: Bot (medium).';
 
 function companion(mine: boolean): FrameCompanion {

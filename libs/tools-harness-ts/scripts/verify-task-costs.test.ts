@@ -7,6 +7,7 @@ import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import {
   measuredCosts,
   mergeCosts,
+  NIGHTLY_TASK_COSTS_PATH,
   readScheduleCosts,
   readTaskCosts,
 } from './verify-task-costs';
@@ -134,7 +135,7 @@ describe('measured costs', () => {
     const path = join(fixture, 'measured-costs.json');
     try {
       const committed = readTaskCosts();
-      expect(readScheduleCosts(path)).toEqual(committed);
+      expect(readScheduleCosts(path, {})).toEqual(committed);
       const known = present(Object.keys(committed)[0], 'a committed task cost');
       writeFileSync(
         path,
@@ -145,15 +146,32 @@ describe('measured costs', () => {
           '@p/zero#test': 0,
         })
       );
-      expect(readScheduleCosts(path)).toEqual({
+      expect(readScheduleCosts(path, {})).toEqual({
         ...committed,
         [known]: 4321,
         '@p/new#test:spec:0': 208,
       });
       writeFileSync(path, 'not json');
-      expect(readScheduleCosts(path)).toEqual(committed);
+      expect(readScheduleCosts(path, {})).toEqual(committed);
     } finally {
       removeTree(fixture, { whenLocked: 'leave' });
     }
   });
+});
+
+// regression: nightly-planned-from-gate-depth-costs
+test('a nightly plans from nightly seconds, and the gate does not', () => {
+  const absent = join(tmpdir(), 'no-measured-costs.json');
+  const nightly = readTaskCosts(NIGHTLY_TASK_COSTS_PATH);
+  const slower = present(
+    Object.entries(nightly).find(
+      ([id, seconds]) => seconds > (readTaskCosts()[id] ?? seconds)
+    ),
+    'a task measured slower at nightly depth'
+  );
+  const [taskId, seconds] = slower;
+  expect(readScheduleCosts(absent, { VERIFY_PROFILE: 'nightly' })[taskId]).toBe(
+    seconds
+  );
+  expect(readScheduleCosts(absent, {})[taskId]).toBe(readTaskCosts()[taskId]);
 });

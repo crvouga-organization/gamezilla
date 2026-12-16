@@ -76,6 +76,15 @@ function stripSensitive(root: Element): void {
     node.remove();
 }
 
+function emptyUnshown(root: Element): void {
+  for (const node of root.querySelectorAll('[hidden], [style*="display"]'))
+    if (
+      node.hasAttribute('hidden') ||
+      /(^|;)\s*display\s*:\s*none/i.test(node.getAttribute('style') ?? '')
+    )
+      node.replaceChildren();
+}
+
 function redactTextNodes(
   root: Element,
   redact: (text: string) => string
@@ -144,6 +153,7 @@ export function sanitizeDomSnapshot(
   if (!(root instanceof Element))
     throw new TypeError('cloneNode of an element must yield an element');
   stripSensitive(root);
+  if (mode === 'screen') emptyUnshown(root);
   sanitizeAttributes(root, mode, redact);
   redactTextNodes(root, redact);
   const limit = mode === 'screen' ? 400_000 : 200_000;

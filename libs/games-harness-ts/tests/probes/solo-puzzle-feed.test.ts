@@ -16,9 +16,11 @@ import { writeKnownPuzzlePool } from '@libs/game-session-harness-ts/puzzle-pool'
 import { readPuzzleOnBoard } from '@libs/game-session-harness-ts/puzzle-probe';
 import { openGamePuzzles } from '@libs/game-session-harness-ts/puzzle-screen';
 import { isEmptyFeedShown } from '@libs/game-session-harness-ts/puzzle-screen-observations';
+import { actorUi } from '@libs/harness-ts/actor-ui';
 import { returnToTabs, signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
 import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { matchStep } from '@pkgs/gherkin-shared-ts/registry';
 import { openConformanceHarness } from '../conformance-world';
 import '../steps/puzzle-feed.steps';
@@ -65,7 +67,7 @@ test('the shared themed-pool precondition completes an already served solo puzzl
   expect(await s.read(readFeedHistoryLabel, 'alice')).toBe('Any');
 }, 120_000);
 
-test('Solve puzzles places the first puzzle directly and Back leaves setup open', async () => {
+test('Solve puzzles places the first puzzle directly and Back asks before returning to the game menu', async () => {
   await using s = await openConformanceHarness();
   const id = SOLO_COUNT_GAME.shared.id;
   const puzzle = 'solo-count/two-twos';
@@ -80,8 +82,9 @@ test('Solve puzzles places the first puzzle directly and Back leaves setup open'
     { maxMs: 10_000 }
   );
   await s.apply(goBackInGame, 'alice');
-  await s.until((world) => isPuzzleSetupShown(world, 'alice'), {
-    maxMs: 5_000,
-  });
+  const ui = await s.read((world) => actorUi(world, 'alice'));
+  await ui.get('game-back-confirm').tap();
+  await ui.get(Handles.gameChoices).expect.visible();
+  expect(await s.read(isPuzzleSetupShown, 'alice')).toBe(false);
   expect(await s.read(readPuzzleOnBoard, 'alice')).toBeNull();
 });

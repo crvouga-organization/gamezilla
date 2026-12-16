@@ -108,7 +108,7 @@ export const LocationCaptured: Story = {
   },
 };
 
-/** The browser refused the location: the toast points at its permissions. */
+/** The device refused the location: the toast points at its permissions. */
 export const LocationDenied: Story = {
   args: {
     onCaptureLocation: fn(() => Promise.reject(new Error('denied'))),

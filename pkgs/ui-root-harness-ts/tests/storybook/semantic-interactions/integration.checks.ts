@@ -144,7 +144,7 @@ test('storybook integration: native range keeps its accessible value and limits 
 test('storybook integration: the player list is reachable, scrollable and escapable by keyboard', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 844 });
+  await page.setViewportSize({ width: 1440, height: 780 });
   await page.goto(
     '/iframe.html?id=screens-game-sessions-stage-board-priority--four-players&viewMode=story'
   );

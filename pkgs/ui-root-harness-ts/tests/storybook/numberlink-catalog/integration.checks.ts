@@ -10,11 +10,10 @@ test.use({ viewport: { width: 390, height: 844 } });
 const STORY = 'screens-games-numberlink-catalog';
 
 const ROUTES = [
-  [0, 1, 2, 3, 4],
-  [6, 5, 10, 15, 16],
-  [7, 8, 13],
-  [9, 14, 19, 24, 23, 22, 21, 20],
-  [11, 12, 17, 18],
+  [0, 1, 2, 3],
+  [5, 6, 7, 8],
+  [4, 9, 14, 19, 24, 23, 22, 21, 20, 15, 10, 11, 12],
+  [13, 18, 17, 16],
 ];
 
 function routeKey(previous: number, current: number): string {
