@@ -16,14 +16,14 @@ test('storybook integration: play Sokoban catalog from Receiving dock', async ({
   await capture(page, info, 'sokoban-catalog-start');
 
   for (const key of [
-    'ArrowRight',
-    'ArrowUp',
-    'ArrowRight',
     'ArrowUp',
     'ArrowLeft',
+    'ArrowUp',
+    'ArrowRight',
+    'ArrowRight',
   ])
     await board.press(key);
-  await counts(page, 5, 2);
+  await counts(page, 5, 3);
   await expect(page.getByTestId('sokoban-solved')).toHaveText(
     'All crates are on goals'
   );

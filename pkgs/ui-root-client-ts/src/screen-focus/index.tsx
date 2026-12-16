@@ -111,6 +111,13 @@ function keyboardLost(document: Document): boolean {
   return active === null || active === document.body || !active.isConnected;
 }
 
+function keyboardStranded(document: Document): boolean {
+  return (
+    keyboardLost(document) ||
+    document.activeElement?.closest('[inert], [hidden]') != null
+  );
+}
+
 function titleOf(root: HTMLElement): HTMLElement {
   const titleId = root.getAttribute('aria-labelledby');
   const title =
@@ -197,7 +204,7 @@ function handOver(memory: ScreenFocusMemory): void {
   const screen = memory.live.findLast((live) => live.root.isConnected);
   if (screen === undefined) return;
   memory.pending = false;
-  if (!keyboardLost(screen.root.ownerDocument)) return;
+  if (!keyboardStranded(screen.root.ownerDocument)) return;
   const place = memory.places.get(screen.id());
   const remembered = resolveRememberedTarget(screen.root, place);
   const target =

@@ -9,6 +9,13 @@ function samePlay(a: PongState, b: PongState): boolean {
   );
 }
 
+const UNSEEN_OFFSET = 0.5;
+
+const eased = (now: number, before: number, after: number, weight: number) =>
+  Math.abs(before - after) < UNSEEN_OFFSET
+    ? now
+    : now + (before - after) * weight;
+
 const within = (value: number, low: number, high: number) =>
   Math.max(low, Math.min(high, value));
 
@@ -22,7 +29,7 @@ export function createPongSettle(config: PongConfig) {
     weight: number
   ): PongState => {
     const shift = (now: number, before: number, after: number) =>
-      now + (before - after) * weight;
+      eased(now, before, after, weight);
     const paddle = (side: 'left' | 'right') => ({
       ...state.paddles[side],
       y: within(

@@ -167,11 +167,9 @@ export function useMultiplayerConfirm(
   } | null>(null);
   const confirming = () => {
     const selected = choice();
-    return selected &&
-      selected.id === data.game()?.id &&
-      selected.kind === leaveAction()
-      ? selected.kind
-      : null;
+    if (!selected || selected.id !== data.game()?.id) return null;
+    const offered = leaveAction();
+    return offered === null || offered === selected.kind ? selected.kind : null;
   };
   return {
     confirming,

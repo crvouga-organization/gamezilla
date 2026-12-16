@@ -1,7 +1,7 @@
 import type { VirtualListPanelPlace } from '@pkgs/ui-root-client-ts/virtual-list';
 
 type Purpose = 'inbox' | 'friends' | 'search' | 'activity';
-const estimates = { inbox: 72, friends: 56, search: 60, activity: 60 };
+const estimates = { inbox: 72, friends: 56, search: 60, activity: 64 };
 export function recordEstimate(purpose: Purpose) {
   return estimates[purpose];
 }
