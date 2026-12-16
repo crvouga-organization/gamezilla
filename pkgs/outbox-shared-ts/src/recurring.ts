@@ -27,7 +27,6 @@ export function isOutboxRecurringSlot(
 
 export function defineRecurringOutboxConsumer<Prepared>(def: {
   readonly id: string;
-  readonly delivery?: 'background';
   readonly on: import('@pkgs/message-shared-ts/message').MessageTag<OutboxRecurringSlot>;
   readonly retryPolicy?: OutboxRetryPolicy;
   readonly everyMs: number;
@@ -43,7 +42,6 @@ export function defineRecurringOutboxConsumer<Prepared>(def: {
 }): OutboxConsumerDef<OutboxRecurringSlot>;
 export function defineRecurringOutboxConsumer(def: {
   readonly id: string;
-  readonly delivery?: 'background';
   readonly on: import('@pkgs/message-shared-ts/message').MessageTag<OutboxRecurringSlot>;
   readonly retryPolicy?: OutboxRetryPolicy;
   readonly everyMs: number;
@@ -55,7 +53,6 @@ export function defineRecurringOutboxConsumer(def: {
 }): OutboxConsumerDef<OutboxRecurringSlot>;
 export function defineRecurringOutboxConsumer<Prepared = undefined>(def: {
   readonly id: string;
-  readonly delivery?: 'background';
   readonly on: import('@pkgs/message-shared-ts/message').MessageTag<OutboxRecurringSlot>;
   readonly retryPolicy?: OutboxRetryPolicy;
   readonly everyMs: number;
@@ -79,7 +76,7 @@ export function defineRecurringOutboxConsumer<Prepared = undefined>(def: {
   const base = {
     id: consumer.id,
     on: consumer.on,
-    ...(consumer.delivery === undefined ? {} : { delivery: consumer.delivery }),
+    delivery: 'background' as const,
     ...(consumer.retryPolicy === undefined
       ? {}
       : { retryPolicy: consumer.retryPolicy }),

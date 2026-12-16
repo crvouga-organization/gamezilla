@@ -11,15 +11,25 @@ import type {
   AudioPlayerHandle,
 } from '@pkgs/sounds-shared-ts/ports';
 import type { SpeakArgs, SpeakResult } from '@pkgs/tts-root-client-ts/solid';
-import { createSpeak, TtsProvider } from '@pkgs/tts-root-client-ts/solid';
-import { companionScript } from '@pkgs/tts-root-shared-ts/companion-script';
+import {
+  createSpeak,
+  TtsProvider,
+  useTts,
+} from '@pkgs/tts-root-client-ts/solid';
+import {
+  companionRecordings,
+  companionScript,
+} from '@pkgs/tts-root-shared-ts/companion-script';
 import { ttsCacheKey } from '@pkgs/tts-root-shared-ts/tts-cache-key';
 import {
   DEFAULT_TTS_VOICE,
   ttsProviderIdForVoice,
 } from '@pkgs/tts-root-shared-ts/tts-voice';
 import { render } from '@solidjs/testing-library';
-import { type Accessor, createSignal } from 'solid-js';
+import { type Accessor, createEffect, createSignal } from 'solid-js';
+
+const ORIGIN = 'https://example.test';
+const atOnce = (start: () => void): void => start();
 
 async function drain(): Promise<void> {
   for (let i = 0; i < 20; i++) await Promise.resolve();
@@ -254,7 +264,7 @@ test('preloading never starts playback and early cues cannot arrive late', async
     >
       <ObjectStoreProvider value={store}>
         <AudioPlaybackProvider value={audio}>
-          <TtsProvider apiUrl="https://example.test" preloadCompanion>
+          <TtsProvider apiUrl={ORIGIN} preloadCompanionAfter={atOnce}>
             <Companion args={args} />
           </TtsProvider>
         </AudioPlaybackProvider>
@@ -312,4 +322,101 @@ test('normalizes typographic apostrophes when matching cached speech clips', asy
   expect(audio.players()).toHaveLength(1);
   expect(firstPlayerIsPlaying(audio)).toBe(true);
   mounted.unmount();
+});
+
+function CacheProbe(props: { readonly onSaved: () => void }) {
+  const tts = useTts();
+  createEffect(
+    () => tts.progress()?.saved ?? 0,
+    (saved) => {
+      if (saved > 0) props.onSaved();
+    }
+  );
+  return null;
+}
+
+async function settle(): Promise<void> {
+  for (let i = 0; i < 20; i++) {
+    await new Promise<void>((resolve) => setImmediate(resolve));
+  }
+}
+
+async function cacheCue(store: ObjectStoreImplInMemory, text: string) {
+  const key = await ttsCacheKey({
+    providerId: ttsProviderIdForVoice(DEFAULT_TTS_VOICE),
+    voice: DEFAULT_TTS_VOICE,
+    text,
+    format: 'mp3',
+  });
+  await store.put(
+    `${ObjectStorePrefix.ttsAudio}${key}`,
+    new Uint8Array([1]),
+    'audio/mpeg'
+  );
+}
+
+async function mountOpeningApp() {
+  const store = new ObjectStoreImplInMemory();
+  const audio = createInMemoryAudioPlaybackPort();
+  const onDevice = present([...companionRecordings()].at(-1), 'last cue');
+  await cacheCue(store, onDevice);
+  const starts: (() => void)[] = [];
+  const scanned = Promise.withResolvers<void>();
+  const requested = Promise.withResolvers<void>();
+  let requests = 0;
+  const fetch = async () => {
+    requests += 1;
+    requested.resolve();
+    return new Response('audio', {
+      headers: { 'Content-Type': 'audio/mpeg' },
+    });
+  };
+  const [args, setArgs] = createSignal<SpeakArgs>({ text: '', enabled: false });
+  const mounted = render(() => (
+    <HttpClientProvider value={{ fetch }}>
+      <ObjectStoreProvider value={store}>
+        <AudioPlaybackProvider value={audio}>
+          <TtsProvider
+            apiUrl="https://example.test"
+            preloadCompanionAfter={(start) => starts.push(start)}
+          >
+            <CacheProbe onSaved={scanned.resolve} />
+            <Companion args={args} />
+          </TtsProvider>
+        </AudioPlaybackProvider>
+      </ObjectStoreProvider>
+    </HttpClientProvider>
+  ));
+  await scanned.promise;
+  await settle();
+  return {
+    audio,
+    requests: () => requests,
+    requested: requested.promise,
+    cueOnDevice: () => setArgs({ text: onDevice, contextKey: 'opening' }),
+    openFirstScreen: async () => {
+      for (const start of starts.splice(0)) start();
+      await settle();
+    },
+    unmount: mounted.unmount,
+  };
+}
+
+test('voice lines wait for the first screen, while cached ones already play', async () => {
+  const app = await mountOpeningApp();
+  app.cueOnDevice();
+  await settle();
+  expect(firstPlayerIsPlaying(app.audio)).toBe(true);
+  expect(app.requests()).toBe(0);
+  await app.openFirstScreen();
+  await app.requested;
+  expect(app.requests()).toBeGreaterThan(0);
+  app.unmount();
+});
+
+test('leaving before the first screen downloads no voice lines', async () => {
+  const app = await mountOpeningApp();
+  app.unmount();
+  await app.openFirstScreen();
+  expect(app.requests()).toBe(0);
 });

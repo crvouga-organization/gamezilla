@@ -39,13 +39,26 @@ async function scan(
   await Promise.all(Array.from({ length: 4 }, worker));
 }
 
+async function download(
+  runtime: Loader,
+  missing: readonly string[],
+  { signal, opened }: { signal: AbortSignal; opened: () => Promise<void> },
+  update: (text: string, open: OpenRecording | null) => void
+) {
+  if (!missing.length) return;
+  await opened();
+  if (!signal.aborted)
+    await scan(runtime, missing, { signal, localOnly: false }, update);
+}
+
 const script = deferredModule(
   () => import('@pkgs/tts-root-shared-ts/companion-script')
 );
 
 export function createCompanionDownload(
   load: () => Promise<Loader>,
-  report: (progress: CompanionDownload) => void
+  report: (progress: CompanionDownload) => void,
+  opened: () => Promise<void> = () => Promise.resolve()
 ) {
   let lines = new Set<string>();
   const ready = new Map<string, OpenRecording>();
@@ -81,8 +94,7 @@ export function createCompanionDownload(
       await scan(runtime, lines, { signal, localOnly: true }, update);
       if (online && !signal.aborted) {
         const missing = [...lines].filter((text) => !ready.has(text));
-        if (missing.length)
-          await scan(runtime, missing, { signal, localOnly: false }, update);
+        await download(runtime, missing, { signal, opened }, update);
       }
     }
     if (current === controller) {

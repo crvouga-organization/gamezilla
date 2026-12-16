@@ -1,0 +1,4 @@
+{
+  "summary": "A delivery whose commit hit a serialization conflict started a new latency measurement on every retry and left the earlier ones open. Each abandoned one was later recorded bad, so one change delivered on time counted as several changes held back. Fixed by timing a delivery once across the retries of its commit.",
+  "regressionTest": "libs/app-root-server-ts/tests/outbox-held-back-changes.test.ts"
+}
