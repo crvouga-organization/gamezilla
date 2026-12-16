@@ -145,19 +145,14 @@ function useIdleWarm(
   return warm;
 }
 
-function RetainedMoreHub(props: {
-  readonly canPrewarm: Accessor<boolean>;
-}): JSX.Element {
+function RetainedMoreHub(): JSX.Element {
   const pathname = usePathname();
   const inMore = () =>
     pathname() === '/more' || pathname().startsWith('/more/');
   const atMore = () => pathname() === '/more';
-  const idle = useIdleWarm(
-    () => props.canPrewarm() && !pathname().startsWith('/space'),
-    500
-  );
+  const retained = createMemo<boolean>((was) => was === true || inMore());
   return (
-    <Show when={inMore() || idle()}>
+    <Show when={retained()}>
       <PrimaryJourney purpose="retained-pane" paneId="/more" active={atMore}>
         <OpeningRoute path="/more" screen={SettingsScreen} />
       </PrimaryJourney>
@@ -218,7 +213,7 @@ export function PersistentTabDeck(props: {
         retained={retainedPaths()}
         primary={<TabDeckSurface prewarmReady={() => props.prewarmReady()} />}
       >
-        <RetainedMoreHub canPrewarm={canPrewarmHubs} />
+        <RetainedMoreHub />
         <RetainedProfileEditHub canPrewarm={canPrewarmHubs} />
         {props.children}
       </PrimaryJourney>
