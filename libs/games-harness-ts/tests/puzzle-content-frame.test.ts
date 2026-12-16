@@ -27,6 +27,41 @@ function solutionStates(
   return states;
 }
 
+function missingLabels(
+  frame: PuzzleContentFrame,
+  figures: readonly string[]
+): string[] {
+  const required = new Set(figures);
+  const labelled = new Set<string>();
+  for (const [key, total] of Object.entries(frame.statTotals ?? {})) {
+    required.add(key);
+    required.add(total);
+  }
+  for (const key of figures) {
+    if (!frame.stats[key]?.().trim()) continue;
+    labelled.add(key);
+    const total = frame.statTotals?.[key];
+    if (total && figures.includes(total)) labelled.add(total);
+  }
+  return [...required].filter((key) => !labelled.has(key));
+}
+
+test('a total needs both parts of a labelled fraction', () => {
+  const frame = {
+    stats: { done: () => 'Completed' },
+    statTotals: { done: 'count' },
+    turnStatus: () => null,
+  };
+  expect(missingLabels(frame, ['done', 'count'])).toEqual([]);
+  expect(missingLabels(frame, ['done'])).toEqual(['count']);
+  expect(missingLabels(frame, ['count'])).toContain('done');
+  expect(missingLabels({ ...frame, stats: {} }, ['done', 'count'])).toEqual([
+    'done',
+    'count',
+  ]);
+  expect(missingLabels(frame, ['done', 'count', 'extra'])).toEqual(['extra']);
+});
+
 function unlabelled(
   content: PuzzleContent,
   frame: PuzzleContentFrame,
@@ -38,9 +73,7 @@ function unlabelled(
     );
     const status = frame.turnStatus(puzzle.definition, state);
     return [
-      ...figures.filter(
-        (figure) => (frame.stats[figure]?.() ?? '').trim() === ''
-      ),
+      ...missingLabels(frame, figures),
       ...(status !== null && status.trim() === '' ? ['status'] : []),
     ].map((what) => `${puzzle.id}: ${what}`);
   });

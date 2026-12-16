@@ -85,7 +85,7 @@ function ItemTextColumn(props: { item: MainMenuItem }): JSX.Element {
         </div>
       </Show>
       <div class="box flex-row flex-wrap items-center gap-2 min-w-0 max-w-full">
-        <p class="text textBody textRowTitle line-clamp-1 min-w-0 max-w-full">
+        <p class="text textBody textRowTitle controlLabel">
           {props.item.title}
         </p>
         <Show
@@ -143,7 +143,7 @@ function ItemBody(props: {
             <ItemTrailing item={props.item} interactive={props.interactive} />
           }
         >
-          <p class="text textCaption line-clamp-1 shrink max-w-9/20">
+          <p class="text textCaption controlLabel shrink max-w-9/20">
             {props.item.caption}
           </p>
         </Show>
@@ -172,7 +172,7 @@ function TileBody(props: {
       </div>
       <div class="box gap-1 min-w-0 items-start">
         <div class="box flex-row flex-wrap items-center gap-2 min-w-0 max-w-full">
-          <p class="text textBody textRowTitle line-clamp-1 min-w-0 max-w-full">
+          <p class="text textBody textRowTitle controlLabel">
             {props.item.title}
           </p>
           <Show when={props.item.meta !== undefined}>

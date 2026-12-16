@@ -101,7 +101,7 @@ test('players are one list: a row on a phone, a column beside a wide board', () 
   );
   expect(wide).toMatch(/\.playerRail \{\s*flex-flow: column;/);
   expect(rule(file, '.chipFacts')).toMatch(
-    /flex-wrap: wrap;[\s\S]*overflow: hidden;/
+    /flex-wrap: nowrap;[\s\S]*overflow-x: auto;/
   );
 });
 
@@ -288,7 +288,7 @@ test("a rail's chips share their row's height, a stacked chip's lines from its t
   expect(source).toMatch(/class="box min-w-0 flex-1"\s*role=/);
   expect(
     rule('game-player-rail/game-player-rail.module.css', '.chipFacts')
-  ).toMatch(/flex-wrap: wrap;[\s\S]*overflow: hidden;/);
+  ).toMatch(/flex-wrap: nowrap;[\s\S]*overflow-x: auto;/);
 });
 
 // regression: setup-players-card-stretched

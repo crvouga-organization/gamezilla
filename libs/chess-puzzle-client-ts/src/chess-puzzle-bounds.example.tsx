@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { assertPuzzleTouchSize } from './chess-puzzle-geometry.example';
 import { puzzleAncestors } from './puzzle-ancestors';
 
@@ -64,6 +64,7 @@ export async function checkPuzzleFirstRank(canvasElement: HTMLElement) {
   await assertPuzzleBounds(canvasElement);
   const canvas = within(canvasElement);
   const king = canvas.getByRole('button', { name: /^e1, White king/ });
+  await waitFor(() => expect(king).toHaveAttribute('aria-disabled', 'false'));
   const bounds = king.getBoundingClientRect();
   await userEvent.pointer({
     target: canvas.getByRole('application', { name: /Chess board/ }),

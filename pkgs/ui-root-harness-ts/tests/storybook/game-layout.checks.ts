@@ -1,8 +1,14 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../storybook/browser-test';
+import { expectControlLabelsToFit } from './geometry-check';
 
-async function openGame(page: Page, story: string, width: number) {
-  await page.setViewportSize({ width, height: 900 });
+async function openGame(
+  page: Page,
+  story: string,
+  width: number,
+  height = 900
+) {
+  await page.setViewportSize({ width, height });
   await page.goto(`/iframe.html?id=${story}&viewMode=story`);
   await expect(page.locator('#storybook-root')).toHaveAttribute(
     'data-story-ready',
@@ -250,3 +256,50 @@ test('storybook integration: social chrome narrow steps keep status words inside
   );
   expect(clippedWords).toEqual([]);
 });
+
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+  [768, 1024],
+  [844, 390],
+  [1024, 768],
+  [1440, 900],
+] as const) {
+  test(`storybook integration: puzzle feedback and action labels fit at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await openGame(
+      page,
+      'screens-puzzles-stage--wrong-move&args=ratingChange:unrated;elapsedMs:160000',
+      width,
+      height
+    );
+    await expect(
+      page.getByTestId('chess-puzzle-feed-unrated-label')
+    ).toBeVisible();
+    if (width === 320) {
+      await expect(page.getByTestId('chess-puzzle-move-ply-0')).toBeInViewport({
+        ratio: 1,
+      });
+    }
+    const heading = page.locator('[data-speech-heading]');
+    await expect(heading).toContainText('Wrong move');
+    await expect(heading.getByTestId('chess-puzzle-status-row')).toBeVisible();
+    expect(
+      await containedItems(
+        page.locator('[data-game-slot="companion"]'),
+        '[data-component="SpeechBubble"]'
+      )
+    ).toEqual([]);
+    expect(
+      await containedItems(heading, '[data-testid="chess-puzzle-status-row"]')
+    ).toEqual([]);
+    const controls = page.locator('[data-game-slot="controls"]');
+    await expect(
+      controls.getByRole('button', { name: 'Reveal and end attempt' })
+    ).toBeVisible();
+    const labels = controls.locator('button p');
+    await expect(labels.filter({ hasText: /^Reveal/ })).toBeVisible();
+    await expectControlLabelsToFit(page);
+  });
+}

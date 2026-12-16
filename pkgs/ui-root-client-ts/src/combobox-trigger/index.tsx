@@ -53,7 +53,7 @@ function SingleSummary<T extends ComboboxValue>(props: {
       </Show>
       <label
         class={[
-          'text textBody line-clamp-1 flex-1 min-w-0',
+          'text textBody controlLabel flex-1 min-w-0',
           {
             'text-text': props.selected !== undefined,
             'text-text-secondary': props.selected === undefined,
@@ -72,7 +72,7 @@ function MultipleSummary(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <label class="text textBody line-clamp-1 flex-1 min-w-0 text-text-secondary">
+    <label class="text textBody controlLabel flex-1 min-w-0 text-text-secondary">
       {props.hasChips ? t`Add…` : props.placeholder}
     </label>
   );

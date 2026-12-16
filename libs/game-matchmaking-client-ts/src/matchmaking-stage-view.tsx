@@ -32,7 +32,6 @@ type PlayProps = MultiplayerPlaceFrame & {
   readonly title: string;
   readonly goal?: string | undefined;
   readonly menuOpen: boolean;
-  readonly onBrowse: () => void;
   /** The seats around the board on the live position, with its information. */
   readonly board: MultiplayerBoardSlot | undefined;
   /** The line that says whose turn it is. */
@@ -271,15 +270,6 @@ function MatchCommandBar(props: { readonly match: PlayProps }): JSX.Element {
             task="list"
             run={() => props.match.onMoves()}
             dataSet={{ testid: 'multiplayer-open-moves' }}
-          />
-        }
-        browse={
-          <Action
-            purpose="alternative"
-            label={<Trans>Games</Trans>}
-            task="new-game"
-            run={props.match.onBrowse}
-            dataSet={{ testid: 'multiplayer-browse-games' }}
           />
         }
         response={(state) => (

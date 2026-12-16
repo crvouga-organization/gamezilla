@@ -34,7 +34,7 @@ export type GamePlayerRailProps = {
  * The name has its own line. The swatch, viewer badge, clock and facts
  * share the next line. Narrow timed seats make room by hiding avatars. The
  * facts line keeps, in order, the figure, the out / reconnecting word, then
- * the tags: one that does not fit whole is hidden whole, never cut.
+ * the tags. Extra facts scroll horizontally within the seat.
  *
  * The active chip (the player to move) is the soft tint (`tintSubtle` fill,
  * `primaryStrong` border) and `aria-current="step"`. With `onPress` a chip is
