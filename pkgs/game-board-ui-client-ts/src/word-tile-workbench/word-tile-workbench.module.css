@@ -145,17 +145,17 @@
   box-sizing: border-box;
   height: var(--word-tile-room);
 }
+:global([data-game-fixed] [data-board-workspace]) .layout[data-fill="true"] {
+  flex: 1 1 0;
+  min-height: 0;
+}
 .layout[data-fill="true"] .board {
   align-self: stretch;
   container-type: size;
   min-height: var(--word-tile-board-least);
 }
 .layout[data-fill="true"] .board > * {
-  --word-tile-enlarged-height: calc(
-    100cqb -
-    var(--ui-space-6) -
-    var(--ui-space-1)
-  );
+  --word-tile-enlarged-height: calc(100cqb - var(--ui-space-5));
   --word-tile-enlarged-least: calc(var(--ui-control-size-md) * 3);
 }
 

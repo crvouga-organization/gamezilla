@@ -277,6 +277,11 @@ for (const [width, height] of [
     await expect(
       page.getByTestId('chess-puzzle-feed-unrated-label')
     ).toBeVisible();
+    if (width === 320) {
+      await expect(page.getByTestId('chess-puzzle-move-ply-0')).toBeInViewport({
+        ratio: 1,
+      });
+    }
     const heading = page.locator('[data-speech-heading]');
     await expect(heading).toContainText('Wrong move');
     await expect(heading.getByTestId('chess-puzzle-status-row')).toBeVisible();

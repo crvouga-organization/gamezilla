@@ -203,3 +203,7 @@
     white-space: nowrap;
   }
 }
+
+.row [data-component="GameActionBar"] > :has([data-component="MenuSection"]) {
+  grid-column: 1 / -1;
+}

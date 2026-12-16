@@ -83,7 +83,7 @@ function ListItemContent(props: {
       </Show>
       <div class="panelRule box flex-1 min-w-0 flex-row items-center gap-3 py-3 pr-4">
         <div class="box flex-1 min-w-0 items-start">
-          <p class="text textBody textRowTitle line-clamp-1 max-w-full">
+          <p class="text textBody textRowTitle controlLabel max-w-full">
             {props.title}
           </p>
           <Show when={props.subtitle}>

@@ -300,7 +300,16 @@
     display: none;
   }
 }
+@container game-column (width < 23rem) and (height >= 440px) {
+  [data-game-column]:has([data-word-tile-workspace])
+    > [data-game-heading]:first-child {
+    --game-heading-room: 1.75rem;
+  }
+}
 @container game-column (width < 23rem) and (aspect-ratio > 0.58) {
+  .fixed[data-puzzle-attempt] {
+    --puzzle-top: 10rem;
+  }
   .fixed[data-puzzle-attempt] > .companion[data-game-slot] {
     block-size: 7.25rem;
     & [data-component="SpeakingAvatar"]:not(:has([data-spectating])) {
