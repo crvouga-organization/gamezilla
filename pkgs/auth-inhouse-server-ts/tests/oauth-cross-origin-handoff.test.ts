@@ -120,3 +120,33 @@ test('same-origin and native callbacks retain their direct handoff', () => {
     expect(response.headers.get('cache-control')).toBe('no-store');
   }
 });
+
+test('replaying OAuth callback with a completed state rejects instead of re-minting an exchange code', async () => {
+  const db = SqlClientImplEmulatesSqlite.open({ seed: 42 });
+  await reconcileIdpSqlite(db);
+  const { clock } = createHarnessClock();
+  const { createId } = createHarnessIds(42);
+  const repo = new IdpRepository(db, clock, createId, HANDOFF_SECRET);
+  const userId = createId();
+  await repo.insertUser({ id: userId, email: null, name: null, image: null });
+  const { state } = await repo.createOauthState({
+    provider: 'google',
+    callbackUrl: HANDOFF_CALLBACK_URL,
+    intent: 'sign_in',
+    linkUserId: null,
+    pendingLinkId: null,
+  });
+  const stored = await repo.findOauthStateByState(state);
+  if (stored === null) throw new Error('expected oauth state');
+  await repo.attachExchangeCode({ stateId: stored.id, userId });
+  const app = handoffApp(db, clock, createId);
+  try {
+    const replay = await app.request(
+      `http://127.0.0.1:53434/auth/callback/google?state=${encodeURIComponent(state)}`
+    );
+    expect(replay.status).toBe(400);
+    expect(await replay.json()).toEqual({ error: 'invalid_state' });
+  } finally {
+    await db.disconnect();
+  }
+});

@@ -250,10 +250,12 @@ test('GoogleMembershipBilling verifies purchase, acknowledges, and handles RTDN 
   });
 
   const paid = await billing.readPaidCheckout('tok_abc');
-  expect(acknowledged).toBe(true);
+  expect(acknowledged).toBe(false);
   expect(paid?.accountId).toBe('acc-999');
   expect(paid?.change.offerPriceKey).toBe('subscription_monthly');
   expect(paid?.change.membership.status).toBe('active');
+  await billing.acknowledgePaidCheckout('tok_abc');
+  expect(acknowledged).toBe(true);
 
   const rtdnData = Buffer.from(
     JSON.stringify({

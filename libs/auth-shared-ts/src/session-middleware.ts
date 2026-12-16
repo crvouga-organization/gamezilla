@@ -1,14 +1,13 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import querySql from '@pkgs/sql-root-shared-ts/sql';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 import { AnonUserService } from './anon-user-service';
 import type { AppAuth, AppAuthContext, AppClientContext } from './auth-context';
 import { appAuth, buildAppAuthContext } from './auth-context';
 import { BearerAuthResolver } from './bearer-resolve';
-import { assertDeviceId } from './device-id';
 
 export const ANON_ID_HEADER = 'x-anon-id';
 
@@ -19,7 +18,7 @@ async function buildAnonAppAuthContext(
   deviceId: string,
   time: { readonly clock: Clock; readonly createId: CreateId }
 ): Promise<AppAuthContext | null> {
-  assertDeviceId(deviceId);
+  if (!isUuid(deviceId)) return null;
   const state = await new AnonUserService(sql, time).findAnonStateByDeviceId(
     deviceId
   );
@@ -55,9 +54,11 @@ export class SessionAuth {
     }
 
     const token = header.slice('Bearer '.length).trim();
-    assert.ok(token.length > 0, 'Bearer token must be non-empty');
+    if (token.length === 0) {
+      return UNAUTH_CLIENT_CONTEXT;
+    }
 
-    if (anonRaw.length === 0) {
+    if (anonRaw.length === 0 || !isUuid(anonRaw)) {
       return UNAUTH_CLIENT_CONTEXT;
     }
     return this.resolveBearerContext(sql, request, token, anonRaw);
@@ -108,7 +109,7 @@ async function isAccountDeletedRequest(
   ) {
     return false;
   }
-  assertDeviceId(deviceId);
+  if (!isUuid(deviceId)) return false;
   const deleted = await sql.query(
     querySql<{
       id: string;

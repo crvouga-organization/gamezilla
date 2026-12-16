@@ -60,6 +60,10 @@ type ElementBackend = PlayerBackend & {
 function createEffectChannel(maxVoices = 1) {
   const limit = Math.max(1, Math.floor(maxVoices));
   const active: PlayerBackend[] = [];
+  const release = (player: PlayerBackend): void => {
+    const index = active.indexOf(player);
+    if (index >= 0) active.splice(index, 1);
+  };
   return {
     play(next: PlayerBackend): void | Promise<void> {
       const existingIndex = active.indexOf(next);
@@ -70,12 +74,21 @@ function createEffectChannel(maxVoices = 1) {
         evicted?.pause();
       }
       active.push(next);
-      return next.play();
+      try {
+        const playing = next.play();
+        if (playing instanceof Promise) {
+          return playing.catch((error: unknown) => {
+            release(next);
+            throw error;
+          });
+        }
+        return playing;
+      } catch (error) {
+        release(next);
+        throw error;
+      }
     },
-    release(player: PlayerBackend): void {
-      const index = active.indexOf(player);
-      if (index >= 0) active.splice(index, 1);
-    },
+    release,
   };
 }
 
@@ -94,6 +107,9 @@ function createElementBackend(
     el.addEventListener(event, events.changed);
   }
   el.addEventListener('ended', events.ended);
+  if (events.failed !== undefined) {
+    el.addEventListener('error', events.failed);
+  }
   return {
     play: () => el.play(),
     pause: () => el.pause(),
@@ -115,6 +131,13 @@ function createElementBackend(
       el.load();
     },
     dispose() {
+      for (const event of STATUS_EVENTS) {
+        el.removeEventListener(event, events.changed);
+      }
+      el.removeEventListener('ended', events.ended);
+      if (events.failed !== undefined) {
+        el.removeEventListener('error', events.failed);
+      }
       el.pause();
       el.removeAttribute('src');
       el.load();
@@ -134,7 +157,8 @@ type EffectChannel = ReturnType<typeof createEffectChannel>;
 
 function createStatusEmitter(
   state: WebPlayerState,
-  backend: () => PlayerBackend
+  backend: () => PlayerBackend,
+  onInactive: () => void
 ): {
   readonly status: () => AudioPlayerStatus;
   readonly emit: () => void;
@@ -151,10 +175,12 @@ function createStatusEmitter(
   const events: PlayerBackendEvents = {
     changed: emit,
     ended() {
+      if (!state.loop) onInactive();
       state.didJustFinish = true;
       emit();
       state.didJustFinish = false;
     },
+    failed: onInactive,
   };
   return { status, emit, events };
 }
@@ -201,7 +227,11 @@ function createWebPlayer(
     volumeLevel: 1,
     element: null,
   };
-  const { status, emit, events } = createStatusEmitter(state, () => backend);
+  const { status, emit, events } = createStatusEmitter(
+    state,
+    () => backend,
+    () => effects?.release(backend)
+  );
   let backend = openWebBackend(state, engine, events, source);
 
   return {
@@ -284,14 +314,20 @@ export type WebAudioPlaybackOptions = {
   readonly shown?: () => boolean;
   readonly gestures?: EventTarget;
   readonly maxEffectVoices?: number;
+  readonly isMuted?: () => boolean;
 };
 
 const ACTIVATION_EVENTS = ['pointerup', 'keydown'] as const;
 
-function onGestureUnlock(target: EventTarget, unlock: () => void): void {
+function onGestureUnlock(target: EventTarget, unlock: () => void): () => void {
   for (const name of ACTIVATION_EVENTS) {
     target.addEventListener(name, unlock, { capture: true, passive: true });
   }
+  return () => {
+    for (const name of ACTIVATION_EVENTS) {
+      target.removeEventListener(name, unlock, { capture: true });
+    }
+  };
 }
 
 function whenShown(
@@ -352,7 +388,8 @@ function createDecodedCache(
 }
 
 function createEngineAccessor(
-  options: WebAudioPlaybackOptions
+  options: WebAudioPlaybackOptions,
+  onResume: (listener: () => void) => () => void
 ): () => BufferAudioEngine | null {
   let context = options.context;
   let cachedEngine: BufferAudioEngine | null | undefined;
@@ -373,6 +410,7 @@ function createEngineAccessor(
       context: activeContext,
       load,
       loadBuffer: createDecodedCache(load, () => activeContext),
+      onResume,
       now: options.now,
     };
     return cachedEngine;
@@ -392,26 +430,96 @@ function webPlayerOf(
 
 export function createWebAudioPlaybackPort(
   options: WebAudioPlaybackOptions
-): AudioPlaybackPort & { readonly prepareContext: () => void } {
-  const engine = createEngineAccessor(options);
+): AudioPlaybackPort & {
+  readonly prepareContext: () => void;
+  readonly dispose: () => void;
+} {
+  const resumeListeners = new Set<() => void>();
+  const subscribeResume = (listener: () => void): (() => void) => {
+    resumeListeners.add(listener);
+    return () => {
+      resumeListeners.delete(listener);
+    };
+  };
+  const notifyResumed = (): void => {
+    for (const listener of [...resumeListeners]) listener();
+  };
+  const engine = createEngineAccessor(options, subscribeResume);
   const effects = createEffectChannel(options.maxEffectVoices ?? 1);
   const music = createEffectChannel(1);
   const players = new WeakMap<AudioPlayerHandle, WebPlayer>();
   const shown = options.shown ?? pageIsShown;
+  const isMuted = options.isMuted ?? (() => false);
   const gestures =
     options.gestures ??
     (typeof document === 'undefined' ? undefined : document);
-  if (gestures !== undefined) {
-    onGestureUnlock(gestures, () => {
-      const context = engine()?.context;
-      if (context?.state === 'suspended' || context?.state === 'interrupted') {
-        void context.resume().catch(() => undefined);
-      }
-    });
-  }
+  let disposed = false;
+  let stopGestures: (() => void) | null = null;
+  let watchedContext: AudioContextLike | null = null;
+  const detachGestures = (): void => {
+    stopGestures?.();
+    stopGestures = null;
+  };
+  const onContextStateChange = (): void => {
+    if (disposed || watchedContext === null) return;
+    if (watchedContext.state === 'running') {
+      detachGestures();
+      notifyResumed();
+      return;
+    }
+    if (
+      watchedContext.state === 'suspended' ||
+      watchedContext.state === 'interrupted'
+    ) {
+      ensureGestures();
+    }
+  };
+  const watchContext = (context: AudioContextLike | undefined): void => {
+    if (context === undefined || watchedContext === context) return;
+    watchedContext?.removeEventListener?.('statechange', onContextStateChange);
+    watchedContext = context;
+    context.addEventListener?.('statechange', onContextStateChange);
+  };
+  const handleGestureUnlock = (): void => {
+    if (disposed || isMuted()) return;
+    const context = engine()?.context;
+    if (context === undefined) return;
+    watchContext(context);
+    if (context.state === 'running') {
+      detachGestures();
+      notifyResumed();
+      return;
+    }
+    if (context.state === 'suspended' || context.state === 'interrupted') {
+      void context
+        .resume()
+        .then(() => {
+          if (!disposed && context.state === 'running') {
+            detachGestures();
+            notifyResumed();
+          }
+        })
+        .catch(() => undefined);
+    }
+  };
+  const ensureGestures = (): void => {
+    if (disposed || gestures === undefined || stopGestures !== null) return;
+    stopGestures = onGestureUnlock(gestures, handleGestureUnlock);
+  };
+  ensureGestures();
   return {
     prepareContext: () => {
       if (shown()) engine();
+    },
+    dispose: () => {
+      disposed = true;
+      detachGestures();
+      resumeListeners.clear();
+      watchedContext?.removeEventListener?.(
+        'statechange',
+        onContextStateChange
+      );
+      watchedContext = null;
     },
     setForeground: (active) => {
       const context = engine()?.context;
@@ -422,7 +530,12 @@ export function createWebAudioPlaybackPort(
         context.state === 'suspended' ||
         context.state === 'interrupted'
       ) {
-        void context.resume().catch(() => undefined);
+        void context
+          .resume()
+          .then(() => {
+            if (!disposed && context.state === 'running') notifyResumed();
+          })
+          .catch(() => undefined);
       }
     },
     createPlayer: (source, kind) => {

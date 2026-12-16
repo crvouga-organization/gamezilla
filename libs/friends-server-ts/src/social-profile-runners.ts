@@ -314,7 +314,7 @@ function computeDistanceAndLocation(args: {
     locVis
   );
   const showDist =
-    args.privacy.locationVisibility !== 'nobody' && args.relation !== 'self';
+    args.privacy.locationVisibility === 'city' && args.relation !== 'self';
   const distanceKm = showDist
     ? haversineKm(
         numOrNull(args.row?.['viewer_latitude_micros']),

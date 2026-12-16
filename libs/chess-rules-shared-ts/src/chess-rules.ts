@@ -5,6 +5,7 @@ import type {
   GameRules,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Chess, DEFAULT_POSITION, validateFen } from 'chess.js';
+import { chooseChessBotMove } from './chess-bots';
 import { chessMoves, playChess, replayChess } from './chess-line';
 import { chessRecord } from './chess-record';
 
@@ -34,11 +35,8 @@ export const chessRules: GameRules = {
   moves: chessMoves,
 };
 export const chessBots: GameBots = {
-  difficulties: [],
-  choose(position, _difficulty, random) {
-    const legal = chessRules.legal(position);
-    return legal[Math.floor(random() * legal.length)] ?? null;
-  },
+  difficulties: ['easy', 'medium', 'hard'],
+  choose: chooseChessBotMove,
 };
 export function chessGameRecord(
   position: string,

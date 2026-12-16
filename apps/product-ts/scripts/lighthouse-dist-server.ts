@@ -101,10 +101,18 @@ function serveDistRequest(
     });
     return;
   }
-  if (path === '/api/health') {
+  if (path === '/api/health' || path === '/api/health/ready') {
     send(response, {
       status: 200,
       body: '{"ok":true}',
+      type: 'application/json; charset=utf-8',
+    });
+    return;
+  }
+  if (path.startsWith('/api/')) {
+    send(response, {
+      status: 404,
+      body: '{"error":"not_found"}',
       type: 'application/json; charset=utf-8',
     });
     return;

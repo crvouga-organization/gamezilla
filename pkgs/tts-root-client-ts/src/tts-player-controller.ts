@@ -214,16 +214,14 @@ class TtsPlayerControllerImpl implements TtsPlayerController {
       if (result !== undefined && typeof result.then === 'function') {
         void result.then(
           () => this.release(),
-          (error: unknown) => {
-            if (!isIgnorablePlayError(error)) throw error;
+          () => {
             clearLeadIn();
           }
         );
       } else {
         this.release();
       }
-    } catch (error) {
-      if (!isIgnorablePlayError(error)) throw error;
+    } catch {
       clearLeadIn();
     }
   }

@@ -155,7 +155,7 @@ export const sendFriendRequestMutation = defineMutation({
       toUserId,
       'send a friend request to'
     );
-    const nowDate = env.now();
+    const nowDate = (env.serverNow ?? env.now)();
     if (
       !(await validateSendFriendRequest(
         { tx, env },

@@ -10,6 +10,7 @@ import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
 import {
   createPgSessionClient,
+  createPgSessionTxControl,
   pgQueryRows,
   pgQueryWithOptionalSearchPathPin,
   pgRunResultFromQuery,
@@ -78,6 +79,7 @@ export class SqlClientImplPg implements PostgresSqlClient {
     mode?: SqlTransactionMode
   ): Promise<T> {
     const client = await this.pool.connect();
+    const txControl = createPgSessionTxControl();
     try {
       await client.query(`BEGIN ${postgresTransactionClause(mode)}`);
       if (this.pinSearchPathEachQuery) {
@@ -85,12 +87,14 @@ export class SqlClientImplPg implements PostgresSqlClient {
       }
       const txSql = propagateRequestMeta(
         this,
-        createPgSessionClient(client, this.dbScope)
+        createPgSessionClient(client, this.dbScope, txControl)
       );
       const out = await fn(txSql);
+      await txControl.closeAndDrain();
       await client.query('COMMIT');
       return out;
     } catch (err) {
+      await txControl.closeAndDrain();
       await client.query('ROLLBACK');
       throw err;
     } finally {

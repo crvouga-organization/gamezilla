@@ -11,7 +11,8 @@ import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consu
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import type { OutboxConsumerCtx } from '@pkgs/outbox-shared-ts/types';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
+import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
 import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import {
   exportDeadlineOf,
@@ -37,11 +38,14 @@ async function updateWithdrawalStatus(
   contributions: readonly AccountPrivacyContribution[]
 ) {
   const context = accountContext(ctx, accountId);
-  const states = await Promise.all(
-    contributions.map(
-      (contribution) => contribution.withdrawalStatus?.(context) ?? 'complete'
-    )
-  );
+  const states: Array<'pending' | 'complete'> = [];
+  for (const contribution of contributions) {
+    states.push(
+      contribution.withdrawalStatus === undefined
+        ? 'complete'
+        : await contribution.withdrawalStatus(context)
+    );
+  }
   const status = states.includes('pending') ? 'pending' : 'complete';
   await ctx.tx.run(
     sql`UPDATE profile_account_privacy SET cancellation_status = ${status} WHERE owner_id = ${accountId}`
@@ -67,6 +71,9 @@ async function generateExport(
   if (state[0]?.deletion_at != null || state[0]?.export_status !== 'Preparing')
     return;
   const deadline = exportDeadlineOf(await privacyRequestOf(ctx, accountId));
+  const exportKey = `privacy/exports/${accountId}.json`;
+  await ctx.tx.run(raw('SAVEPOINT export_work'));
+  let uploaded = false;
   try {
     const categories: Record<string, unknown> = {};
     for (const contribution of contributions)
@@ -77,11 +84,6 @@ async function generateExport(
     const detail = JSON.stringify({ accountId, categories }, null, 2);
     if (ctx.objectStore === undefined)
       throw new Error('Export storage port missing');
-    await ctx.objectStore.put(
-      `privacy/exports/${accountId}.json`,
-      new TextEncoder().encode(detail),
-      'application/json'
-    );
     const summary = `Personal data for your account\nPrepared ${new Date(ctx.clock.now()).toISOString()}\n\n${Object.entries(
       categories
     )
@@ -95,8 +97,21 @@ async function generateExport(
       message: expireExport({ accountId }),
       availableAt: new Date(ctx.clock.now() + 7 * 86_400_000),
     });
+    await ctx.objectStore.put(
+      exportKey,
+      new TextEncoder().encode(detail),
+      'application/json'
+    );
+    uploaded = true;
+    await ctx.tx.run(raw('RELEASE SAVEPOINT export_work'));
     if (deadline !== null && ctx.clock.now() <= deadline) ports.judged(true);
-  } catch {
+  } catch (error) {
+    if (isTransientConflict(error)) throw error;
+    await ctx.tx.run(raw('ROLLBACK TO SAVEPOINT export_work'));
+    await ctx.tx.run(raw('RELEASE SAVEPOINT export_work'));
+    if (uploaded && ctx.objectStore !== undefined) {
+      await ctx.objectStore.delete(exportKey).catch(() => undefined);
+    }
     await ctx.tx.run(
       sql`UPDATE profile_account_privacy SET export_status = ${'ExportFailed'}, export_detail = ${null}, export_summary = ${null} WHERE owner_id = ${accountId} AND deletion_at IS NULL`
     );
@@ -135,20 +150,25 @@ async function expireReadyExport(ctx: OutboxConsumerCtx, accountId: string) {
   const cutoff = new Date(ctx.clock.now() - 7 * 86_400_000).toISOString();
   const rows = await ctx.tx.query(
     sql<{
+      export_status: string;
       ready_at: string | null;
-    }>`SELECT ready_at FROM profile_account_privacy WHERE owner_id = ${accountId}`
+    }>`SELECT export_status, ready_at FROM profile_account_privacy WHERE owner_id = ${accountId}`
   );
+  const current = rows[0];
   if (
-    rows[0]?.ready_at == null ||
-    Date.parse(String(rows[0].ready_at)) > Date.parse(cutoff)
+    current === undefined ||
+    current.export_status !== 'Ready' ||
+    current.ready_at == null ||
+    Date.parse(String(current.ready_at)) > Date.parse(cutoff)
   )
     return;
   if (ctx.objectStore === undefined)
     throw new Error('Privacy storage port missing');
-  await ctx.objectStore.delete(`privacy/exports/${accountId}.json`);
-  await ctx.tx.run(
-    sql`UPDATE profile_account_privacy SET export_status = ${'Expired'}, export_detail = ${null}, export_summary = ${null} WHERE owner_id = ${accountId}`
+  const updated = await ctx.tx.run(
+    sql`UPDATE profile_account_privacy SET export_status = ${'Expired'}, export_detail = ${null}, export_summary = ${null} WHERE owner_id = ${accountId} AND export_status = ${'Ready'} AND ready_at = ${current.ready_at}`
   );
+  if (updated.changes === 0) return;
+  await ctx.objectStore.delete(`privacy/exports/${accountId}.json`);
   return { notifyUserIds: [accountId] };
 }
 

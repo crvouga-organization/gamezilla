@@ -34,6 +34,29 @@ export type ReconcileBillingCallback = Reconcile<
   BillingCallbackReconciliation
 >;
 
+function extractCallbackEventId(hint: BillingCallbackHint): string {
+  if (hint.change.eventId !== undefined && hint.change.eventId.length > 0) {
+    return hint.change.eventId;
+  }
+  if (hint.provider.provider === 'stripe') {
+    try {
+      const parsed: unknown = JSON.parse(hint.callback.rawBody);
+      if (
+        typeof parsed === 'object' &&
+        parsed !== null &&
+        'id' in parsed &&
+        typeof parsed.id === 'string' &&
+        parsed.id.startsWith('evt_')
+      ) {
+        return parsed.id;
+      }
+    } catch {
+      // fall through to body digest
+    }
+  }
+  return sha256Hex(hint.callback.rawBody);
+}
+
 export function reconcileBillingCallback(
   deps: BillingRouteDeps
 ): ReconcileBillingCallback {
@@ -51,7 +74,7 @@ export function reconcileBillingCallback(
     };
     const recorded = await recordExternalEvent(eventDeps, {
       source,
-      eventId: sha256Hex(hint.callback.rawBody),
+      eventId: extractCallbackEventId(hint),
       orderKey: null,
       payload: JSON.stringify(payload),
     });

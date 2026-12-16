@@ -14,8 +14,10 @@ type NativeProductItem = {
 
 type NativePurchaseResult =
   | { readonly canceled: true }
+  | { readonly canceled: false; readonly pending: true }
   | {
       readonly canceled: false;
+      readonly pending?: false;
       readonly provider: StoreBillingProvider;
       readonly token: string;
       readonly productId: string;
@@ -65,7 +67,7 @@ export function createCapacitorStoreBilling(): StoreBillingPort | undefined {
         productId: priceKey,
         accountId,
       });
-      if (result.canceled) return null;
+      if (result.canceled || result.pending === true) return null;
       return {
         provider: result.provider,
         token: result.token,

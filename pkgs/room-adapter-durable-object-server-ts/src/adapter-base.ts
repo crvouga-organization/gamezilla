@@ -212,7 +212,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     if (topic.length === 0) return errorResponse(400, 'missing topic');
     const moduleName = this.parseModuleQuery(url);
     if (moduleName instanceof Response) return moduleName;
-    if (request.headers.get('Upgrade') !== 'websocket') {
+    if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
       return errorResponse(426, 'expected WebSocket upgrade');
     }
     const auth = this.parseUpgradeIdentity(request);
@@ -307,6 +307,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       const routed = this.routeSocket(ws);
       if (routed === null) return;
       const { server, meta } = routed;
+      this.wsMeta.delete(ws);
       await observeRoomError(meta, error, () => {
         server.detach(meta.id);
       });
@@ -318,6 +319,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
   webSocketClose(ws: WebSocket): void {
     const meta = this.wsMeta.get(ws);
     if (meta === undefined) return;
+    this.wsMeta.delete(ws);
     this.servers.get(meta.moduleName)?.detach(meta.id);
   }
 

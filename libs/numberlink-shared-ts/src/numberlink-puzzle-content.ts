@@ -131,6 +131,48 @@ function samePath(a: readonly Cell[], b: readonly Cell[]): boolean {
   return forward === drawn.join('|') || forward === drawn.reverse().join('|');
 }
 
+const MAX_SOLVED_WITNESSES = 64;
+const solvedWitnesses = new Map<string, readonly NumberlinkPath[]>();
+let bundledWitnessesLoaded = false;
+
+function ensureBundledWitnesses(): void {
+  if (bundledWitnessesLoaded) return;
+  bundledWitnessesLoaded = true;
+  for (const puzzle of crossroads.puzzles) {
+    if (!puzzle.witness?.length) continue;
+    const paths: NumberlinkPath[] = [];
+    for (const raw of puzzle.witness) {
+      const parsed: unknown = JSON.parse(raw);
+      if (
+        typeof parsed === 'object' &&
+        parsed !== null &&
+        'pairId' in parsed &&
+        typeof parsed.pairId === 'string' &&
+        'cells' in parsed &&
+        Array.isArray(parsed.cells)
+      ) {
+        paths.push({
+          pairId: parsed.pairId,
+          cells: parsed.cells as readonly Cell[],
+        });
+      }
+    }
+    if (paths.length > 0) solvedWitnesses.set(puzzle.definition, paths);
+  }
+}
+
+function rememberSolvedPaths(
+  definition: string,
+  paths: readonly NumberlinkPath[]
+): void {
+  if (solvedWitnesses.has(definition)) return;
+  if (solvedWitnesses.size >= MAX_SOLVED_WITNESSES) {
+    const oldest = solvedWitnesses.keys().next().value;
+    if (oldest !== undefined) solvedWitnesses.delete(oldest);
+  }
+  solvedWitnesses.set(definition, paths);
+}
+
 function hint(
   memo: NumberlinkMemo,
   definition: string,
@@ -140,9 +182,15 @@ function hint(
   if (!board.valid) return null;
   const progress = memo.progress(board.value, state);
   if (!progress.valid) return null;
-  const result = solveNumberlink(board.value);
-  if (result.status !== 'solved') return null;
-  const next = result.solution.paths.find((path: NumberlinkPath) => {
+  ensureBundledWitnesses();
+  let paths = solvedWitnesses.get(definition);
+  if (paths === undefined) {
+    const result = solveNumberlink(board.value);
+    if (result.status !== 'solved') return null;
+    paths = result.solution.paths;
+    rememberSolvedPaths(definition, paths);
+  }
+  const next = paths.find((path: NumberlinkPath) => {
     const drawn = progress.value.paths.find(
       (entry) => entry.pairId === path.pairId
     );

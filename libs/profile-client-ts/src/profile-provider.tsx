@@ -2,15 +2,38 @@ import { useAuthClientPort } from '@libs/auth-client-ts/auth-client-provider';
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { SESSION_EXTERNAL_USER_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
 import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
+import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
 import { createSecureStorageItemOptional } from '@pkgs/secure-storage-root-client-ts/solid';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { useAfterOpeningReveal } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
-import { createEffect, type ParentProps } from 'solid-js';
+import { createEffect, createSignal, type ParentProps } from 'solid-js';
 
 const PROFILE_ENSURER = deferredModule(() => import('./ensure-profile'));
 
-function ProfileEntityBootstrap(): JSX.Element {
+export type ProfileBootstrapState =
+  | 'settling'
+  | 'ensured'
+  | 'failed'
+  | 'unmanaged';
+
+const ProfileBootstrapContext = defineContext<{
+  readonly stateFor: (id: string | null) => ProfileBootstrapState;
+}>('ProfileBootstrap');
+
+export function useProfileBootstrapState(): (
+  id: string | null
+) => ProfileBootstrapState {
+  return ProfileBootstrapContext.useOptional()?.stateFor ?? (() => 'unmanaged');
+}
+
+function ProfileEntityBootstrap(props: {
+  readonly onSettledId: (outcome: {
+    readonly id: string;
+    readonly ok: boolean;
+  }) => void;
+  readonly onBootstrapError?: ((error: Error) => void) | undefined;
+}): JSX.Element {
   const myId = useMyId();
   const externalUserItem = createSecureStorageItemOptional(
     SESSION_EXTERNAL_USER_ID_KEY
@@ -30,9 +53,22 @@ function ProfileEntityBootstrap(): JSX.Element {
               typeof externalId === 'string' ? externalId : null
             )
           )
-          .catch((error: unknown) => {
-            throw new Error('Profile bootstrap failed', { cause: error });
-          });
+          .then(
+            () => {
+              props.onSettledId({ id, ok: true });
+            },
+            (error: unknown) => {
+              props.onSettledId({ id, ok: false });
+              const bootstrapError = new Error('Profile bootstrap failed', {
+                cause: error,
+              });
+              if (props.onBootstrapError !== undefined) {
+                props.onBootstrapError(bootstrapError);
+                return;
+              }
+              throw bootstrapError;
+            }
+          );
       };
       if (afterReveal === null) run();
       else afterReveal(run);
@@ -46,11 +82,32 @@ function ProfileEntityBootstrap(): JSX.Element {
  * Mounts {@link ProfileEntityBootstrap}. Responds to identity changes via
  * {@link useMyId}.
  */
-export function ProfileProvider(props: ParentProps): JSX.Element {
+export function ProfileProvider(
+  props: ParentProps<{
+    readonly onBootstrapError?: ((error: Error) => void) | undefined;
+  }>
+): JSX.Element {
+  const myId = useMyId();
+  const [settled, setSettled] = createSignal<{
+    readonly id: string;
+    readonly ok: boolean;
+  } | null>(null);
+  const stateFor = (id: string | null): ProfileBootstrapState => {
+    const activeId = myId();
+    if (id === null || activeId.length === 0 || id !== activeId) {
+      return 'settling';
+    }
+    const done = settled();
+    if (done === null || done.id !== id) return 'settling';
+    return done.ok ? 'ensured' : 'failed';
+  };
   return (
-    <>
-      <ProfileEntityBootstrap />
+    <ProfileBootstrapContext.Provider value={{ stateFor }}>
+      <ProfileEntityBootstrap
+        onSettledId={setSettled}
+        onBootstrapError={props.onBootstrapError}
+      />
       {props.children}
-    </>
+    </ProfileBootstrapContext.Provider>
   );
 }

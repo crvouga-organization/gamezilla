@@ -239,14 +239,12 @@ export class IdpRepository {
   }): Promise<string> {
     const code = this.createId();
     const codeHash = hashAuthSecret(this.secret, code);
-    const expiresAt = isoFromMs(this.clock.now() + AUTH_OAUTH_STATE_TTL_MS);
     await this.db.run(sql`
       UPDATE idp_oauth_states
       SET exchange_code_hash = ${codeHash},
           user_id = ${args.userId},
-          expires_at = ${expiresAt},
           updated_at = ${this.nowIso()}
-      WHERE id = ${args.stateId}
+      WHERE id = ${args.stateId} AND deleted_at IS NULL
     `);
     return code;
   }
@@ -260,10 +258,9 @@ export class IdpRepository {
       intent: OauthIntent;
       pending_link_id: string | null;
     }>`
-      SELECT id, user_id, expires_at, intent, pending_link_id
-      FROM idp_oauth_states
+      DELETE FROM idp_oauth_states
       WHERE exchange_code_hash = ${codeHash} AND deleted_at IS NULL
-      LIMIT 1
+      RETURNING id, user_id, expires_at, intent, pending_link_id
     `);
     const row = rows[0];
     if (row === undefined || row.user_id === null) return null;
@@ -271,7 +268,6 @@ export class IdpRepository {
     if (row.intent === 'link' && row.pending_link_id !== null) {
       await this.deleteSessionByHash(row.pending_link_id);
     }
-    await this.deleteOauthState(row.id);
     return row.user_id;
   }
 
@@ -305,32 +301,32 @@ export class IdpRepository {
     readonly sessionTokenHash: string;
   } | null> {
     const tokenHash = hashAuthSecret(this.secret, ticket);
-    const rows = await this.db.query(sql<{
+    const deleted = await this.db.query(sql<{
       id: string;
       user_id: string;
       expires_at: string;
       session_token_hash: string;
-      session_expires_at: string | null;
     }>`
-      SELECT t.id, t.user_id, t.expires_at, t.session_token_hash,
-             s.expires_at AS session_expires_at
-      FROM idp_link_tickets t
-      LEFT JOIN idp_sessions s
-        ON s.token_hash = t.session_token_hash
-       AND s.user_id = t.user_id
-       AND s.deleted_at IS NULL
-      WHERE t.token_hash = ${tokenHash}
+      DELETE FROM idp_link_tickets
+      WHERE token_hash = ${tokenHash}
+      RETURNING id, user_id, expires_at, session_token_hash
+    `);
+    const row = deleted[0];
+    if (row === undefined) return null;
+    const nowMs = this.clock.now();
+    if (!isLive(row.expires_at, nowMs)) return null;
+    const sessions = await this.db.query(sql<{ expires_at: string }>`
+      SELECT expires_at
+      FROM idp_sessions
+      WHERE token_hash = ${row.session_token_hash}
+        AND user_id = ${row.user_id}
+        AND deleted_at IS NULL
       LIMIT 1
     `);
-    const row = rows[0];
-    if (row === undefined) return null;
-    await this.db.run(
-      sql`DELETE FROM idp_link_tickets WHERE idp_link_tickets.id = ${row.id}`
-    );
-    const nowMs = this.clock.now();
+    const sessionRow = sessions[0];
     const sessionLive =
-      row.session_expires_at !== null && isLive(row.session_expires_at, nowMs);
-    return isLive(row.expires_at, nowMs) && sessionLive
+      sessionRow !== undefined && isLive(sessionRow.expires_at, nowMs);
+    return sessionLive
       ? { userId: row.user_id, sessionTokenHash: row.session_token_hash }
       : null;
   }

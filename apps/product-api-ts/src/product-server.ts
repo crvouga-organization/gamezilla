@@ -2,6 +2,7 @@ import { drainOutboxOnCron } from '@libs/app-root-server-ts/outbox-cron';
 import { toHonoExecutionContext } from './worker-execution-context';
 import { runWorkerHttp } from './worker-http';
 import {
+  corsAllowedOriginsForEnv,
   corsHeadersForRequest,
   fatalConfigResponse,
   handleHealthRequest,
@@ -199,7 +200,8 @@ async function openSqlClientForBoot(
   env: ApiWorkerEnv,
   secretStore: ReturnType<typeof createApiSecretStore>,
   databaseUrlOverride: ReturnType<typeof readOptionalDatabaseUrlOverride>,
-  dbScope: ReturnType<typeof appPostgresDbScope>
+  dbScope: ReturnType<typeof appPostgresDbScope>,
+  connections = REQUEST_DATABASE_CONNECTIONS
 ) {
   const override = databaseUrlOverride?.trim();
   const url =
@@ -209,7 +211,7 @@ async function openSqlClientForBoot(
   const opened = await openRequestDb(
     postgresConnectionString(env, url),
     dbScope,
-    { connections: REQUEST_DATABASE_CONNECTIONS }
+    { connections }
   );
   return opened.sqlClient;
 }
@@ -240,8 +242,14 @@ function buildServerEnv(args: {
     createId: () => crypto.randomUUID(),
     random: () => Math.random(),
     seed: bootStore.getWallSeed(),
-    openSqlClient: () =>
-      openSqlClientForBoot(env, secretStore, databaseUrlOverride, dbScope),
+    openSqlClient: (args) =>
+      openSqlClientForBoot(
+        env,
+        secretStore,
+        databaseUrlOverride,
+        dbScope,
+        args?.connections
+      ),
     events:
       env.PUBSUB_HUB === undefined ? null : createHubPublisher(env.PUBSUB_HUB),
     kv: null,
@@ -335,14 +343,14 @@ async function handleWorkerFetch(
 ): Promise<Response> {
   const url = new URL(request.url);
 
-  const health = handleHealthRequest(request, url.pathname);
+  const health = handleHealthRequest(request, url.pathname, env);
   if (health !== null) return health;
 
   const ssoBounce = handleMisroutedSsoCallback(request, env);
   if (ssoBounce !== null) return ssoBounce;
 
   if (request.method === 'OPTIONS') {
-    return preflightResponse(request);
+    return preflightResponse(request, corsAllowedOriginsForEnv(env, request));
   }
 
   const booted = await ensureApp(env);
@@ -422,7 +430,7 @@ function handleFetchError(
   if (!hidesErrorDetail(env)) throw err;
 
   if (request.method === 'OPTIONS') {
-    return preflightResponse(request);
+    return preflightResponse(request, corsAllowedOriginsForEnv(env, request));
   }
 
   return new Response(
@@ -435,7 +443,10 @@ function handleFetchError(
       headers: {
         'Content-Type': 'application/json',
         'Cache-Control': 'no-store',
-        ...corsHeadersForRequest(request),
+        ...corsHeadersForRequest(
+          request,
+          corsAllowedOriginsForEnv(env, request)
+        ),
       },
     }
   );

@@ -131,18 +131,142 @@ function emptyBattle(mode: BattleMode): BattleshipPosition {
     ...(mode === 'classic' ? {} : { mode, spent: { white: [], black: [] } }),
   };
 }
+function sunkCellsConsistentFromHits(
+  hitCells: ReadonlySet<string>,
+  { cell, cells, ship }: Shot
+): boolean {
+  if (cells === undefined) return true;
+  const bow = cells[0];
+  if (bow === undefined || ship === undefined || !cells.includes(cell))
+    return false;
+  const length = shipLength(ship);
+  return (
+    cells.length === length &&
+    ORIENTATIONS.some((orientation) => {
+      const placement = placementCells({ bow, orientation }, length);
+      return placement?.every((at, index) => at === cells[index]);
+    }) &&
+    cells.every((at) => at === cell || hitCells.has(at))
+  );
+}
+
+type ReplaySideState = {
+  readonly shots: Shot[];
+  readonly shotCells: Set<string>;
+  readonly hitCells: Set<string>;
+  hits: number;
+  readonly sunkShips: Set<ShipId>;
+  sunkLength: number;
+  readonly spent: Power[];
+  readonly spentSet: Set<Power>;
+};
+
+function emptyReplaySideState(): ReplaySideState {
+  return {
+    shots: [],
+    shotCells: new Set<string>(),
+    hitCells: new Set<string>(),
+    hits: 0,
+    sunkShips: new Set<ShipId>(),
+    sunkLength: 0,
+    spent: [],
+    spentSet: new Set<Power>(),
+  };
+}
+
 export function replayBattleship(
   actions: readonly string[],
   mode: BattleMode = actionMode(actions[0] ?? '')
 ): BattleshipPosition | null {
   if (actions.length > MAX_ACTIONS) return null;
-  let battle = emptyBattle(mode);
+  const powers = hasPowers(mode);
+  const sides: Record<BattleshipSide, ReplaySideState> = {
+    white: emptyReplaySideState(),
+    black: emptyReplaySideState(),
+  };
+  let turn: BattleshipSide = 'white';
+  let winner: BattleshipSide | null = null;
+  let lastMover: BattleshipSide | undefined;
   for (const action of actions) {
-    const next = stepBattleship(battle, action);
-    if (!next) return null;
-    battle = next;
+    if (winner !== null || action.length > 256 || actionMode(action) !== mode)
+      return null;
+    const mover = turn;
+    const state = sides[mover];
+    const parsed = parseRound(action);
+    const anchor = parsed?.shots[0];
+    if (
+      !parsed ||
+      !anchor ||
+      (parsed.round !== 'single' &&
+        (!powers || state.spentSet.has(parsed.round)))
+    )
+      return null;
+    const expected =
+      parsed.round === 'single'
+        ? [anchor.cell]
+        : roundCells(parsed.round, anchor.cell, state.shotCells);
+    let won = false;
+    let hit = false;
+    for (const [index, shot] of parsed.shots.entries()) {
+      if (won || shot.cell !== expected[index]) return null;
+      if (state.shotCells.has(shot.cell)) return null;
+      if (shot.outcome !== 'miss') {
+        if (!sunkCellsConsistentFromHits(state.hitCells, shot)) return null;
+        if (shot.ship !== undefined && state.sunkShips.has(shot.ship))
+          return null;
+        const nextHits = state.hits + 1;
+        if (nextHits > FLEET_CELL_COUNT) return null;
+        const nextSunkCount =
+          state.sunkShips.size + (shot.ship === undefined ? 0 : 1);
+        const nextSunkLength =
+          state.sunkLength +
+          (shot.ship === undefined ? 0 : shipLength(shot.ship));
+        if (
+          nextSunkLength > nextHits ||
+          (nextSunkCount === SHIP_IDS.length) !==
+            (nextHits === FLEET_CELL_COUNT)
+        )
+          return null;
+        state.hits = nextHits;
+        if (shot.ship === undefined) state.hitCells.add(shot.cell);
+        else {
+          state.sunkShips.add(shot.ship);
+          state.sunkLength = nextSunkLength;
+        }
+        won = nextSunkCount === SHIP_IDS.length;
+        hit = true;
+      }
+      state.shotCells.add(shot.cell);
+      state.shots.push(
+        parsed.shots.length > 1 && index === parsed.shots.length - 1
+          ? { ...shot, roundSize: parsed.shots.length }
+          : shot
+      );
+    }
+    if (!won && parsed.shots.length !== expected.length) return null;
+    if (powers) {
+      lastMover = mover;
+      if (parsed.round !== 'single') {
+        state.spent.push(parsed.round);
+        state.spentSet.add(parsed.round);
+      }
+    }
+    turn = keepsTurn(mode) && hit && !won ? mover : otherSide(mover);
+    winner = won ? mover : null;
   }
-  return battle;
+  return {
+    actions: [...actions],
+    shots: { white: sides.white.shots, black: sides.black.shots },
+    turn,
+    winner,
+    ...(mode === 'classic'
+      ? {}
+      : {
+          mode,
+          ...(lastMover !== undefined ? { lastMover } : {}),
+          spent: { white: sides.white.spent, black: sides.black.spent },
+        }),
+  };
 }
 function positionPrefix(mode: BattleMode): string {
   return mode === 'classic' ? BATTLESHIP_PREFIX : `bs:2:${mode}:`;
@@ -313,6 +437,17 @@ function cachePosition(
     );
   READ_POSITIONS.set(position, battle);
   return battle;
+}
+
+export function advanceBattleshipPosition(
+  prev: BattleshipPosition,
+  action: string,
+  nextPosition: string
+): BattleshipPosition | null {
+  const cached = READ_POSITIONS.get(nextPosition);
+  if (cached !== undefined) return cached;
+  const next = stepBattleship(prev, action);
+  return next === null ? null : cachePosition(nextPosition, next);
 }
 
 export function readBattleshipPosition(

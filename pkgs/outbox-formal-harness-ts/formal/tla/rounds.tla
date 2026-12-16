@@ -18,7 +18,7 @@ ASSUME RecurringConsumers \subseteq SlotConsumers
 ASSUME InitSubs \subseteq Consumers
 ASSUME RefuseSharedRecurring => ~SharesRecurringType
 
-RecIds == RecurringConsumers \X (0..MaxTime)
+RecIds == { <<c, t>> \in RecurringConsumers \X (0..MaxTime) : ~SlotKeyed \/ t % Period = 0 }
 Events == PlainEvents \cup RecIds
 TypeOf(e) == IF e \in PlainEvents THEN "ping" ELSE "slot"
 SlotOf(t) == (t \div Period) * Period

@@ -10,6 +10,7 @@ import {
   validatePlan,
 } from './verify-shards';
 import { publishedTasks, requiredTasks } from './verify-stage-cache';
+import { estimateTask } from './verify-task-estimates';
 
 // regression: github-model-verifications-share-solver-slot
 test('cold chess, board and room model verifications use separate runners', () => {
@@ -320,4 +321,38 @@ test('a task whose script exited non-zero is over, not "running" until its budge
   expect(stream.snapshot().failed.map((failed) => failed.taskId)).toEqual([
     '@libs/tools-harness-ts#ci:x',
   ]);
+});
+
+test('cold model verification tasks default to 300s fallback and timing-sensitive tasks spread across runners', () => {
+  expect(estimateTask('@libs/chess-root-harness-ts#verify:models', {})).toEqual(
+    {
+      seconds: 300,
+      durationSource: 'fallback',
+    }
+  );
+  expect(estimateTask('@libs/chess-root-harness-ts#tc', {})).toEqual({
+    seconds: 60,
+    durationSource: 'fallback',
+  });
+
+  const plan = balanceShards(
+    [
+      task('@apps/product-ts#test:release-journeys:0', 10),
+      task('@apps/product-ts#test:release-journeys:1', 10),
+      task('@pkgs/chess-board-root-harness-ts#test:contract', 10),
+      task('@libs/other#test', 10),
+    ],
+    4
+  );
+  const timingShards = plan.shards
+    .slice(0, 4)
+    .filter((shard) =>
+      shard.tasks.some(
+        (item) =>
+          item.taskId.startsWith('@apps/product-ts#test:release-journeys:') ||
+          item.taskId === '@pkgs/chess-board-root-harness-ts#test:contract'
+      )
+    );
+  expect(timingShards).toHaveLength(3);
+  validatePlan(plan);
 });

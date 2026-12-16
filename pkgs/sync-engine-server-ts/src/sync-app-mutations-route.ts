@@ -168,7 +168,8 @@ export function mountMutationsRoute(
       userId: auth.accountId ?? auth.actorId,
       deviceId: auth.deviceId,
     });
-    const parsed = parseMutationsBatchBody(await c.req.json());
+    const body = await c.req.json().catch(() => null);
+    const parsed = parseMutationsBatchBody(body);
     if (parsed === null) {
       return c.json({ error: 'invalid_batch' }, 400);
     }

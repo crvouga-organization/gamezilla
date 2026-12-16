@@ -22,7 +22,11 @@ export function mobileAssociations(
         details: [
           {
             appIDs,
-            components: [{ '/': '/sso-callback' }, { '/': '/chess/puzzle/*' }],
+            components: [
+              { '/': '/sso-callback' },
+              { '/': '/chess/puzzle/*' },
+              { '/': '/profile/user/*' },
+            ],
           },
         ],
       },

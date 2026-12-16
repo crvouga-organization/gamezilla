@@ -16,6 +16,8 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
+  justify-content: center;
+  min-block-size: 3.5rem;
   gap: var(--ui-space-1);
   width: 100%;
   max-width: var(--ui-max-width-prose);

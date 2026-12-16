@@ -128,43 +128,43 @@ async function markMutationsDeleted(
   });
 }
 
-async function storeVerdicts(
+async function storeVerdictsInTx(
+  tx: SqlClient,
   options: MutationUploadQueueOptions,
   pending: readonly StoredMutation[],
   result: MutationUploadResult,
   nowIso: string
 ): Promise<void> {
   const clientId = options.clientId();
-  await options.db.transaction(async (tx) => {
-    for (const verdict of result.verdicts) {
-      if (verdict.status === 'rejected') {
-        const origin = pending.find((row) => row.id === verdict.mutationId);
-        if (
-          origin !== undefined &&
-          (await options.retainsLocalRows?.(origin.name)) === true
-        ) {
-          await clearOptimisticRowsForMutation(tx, verdict.mutationId, nowIso);
-        }
-        await storeRejection(tx, clientId, verdict, nowIso);
-      } else {
+  for (const verdict of result.verdicts) {
+    if (verdict.status === 'rejected') {
+      const origin = pending.find((row) => row.id === verdict.mutationId);
+      if (
+        origin !== undefined &&
+        (await options.retainsLocalRows?.(origin.name)) === true
+      ) {
         await clearOptimisticRowsForMutation(tx, verdict.mutationId, nowIso);
       }
+      await storeRejection(tx, clientId, verdict, nowIso);
+    } else {
+      await clearOptimisticRowsForMutation(tx, verdict.mutationId, nowIso);
     }
-    await markMutationsDeleted(
-      tx,
-      result.verdicts.map((v) => v.mutationId),
-      nowIso
-    );
-  });
+  }
+  await markMutationsDeleted(
+    tx,
+    result.verdicts.map((v) => v.mutationId),
+    nowIso
+  );
 }
 
 async function recordTopicPushes(
+  db: SqlClient,
   options: MutationUploadQueueOptions,
   result: MutationUploadResult
 ): Promise<void> {
   if (result.topicPushSeqs === undefined) return;
   for (const [topic, pushSeq] of Object.entries(result.topicPushSeqs)) {
-    await recordPushApplied(options.db, topic, pushSeq, {
+    await recordPushApplied(db, topic, pushSeq, {
       now: options.now,
     });
   }
@@ -221,8 +221,10 @@ async function applyUploadResult(
   if (result.verdicts.some((v) => v.status !== 'rejected')) {
     options.onAckFence?.();
   }
-  await storeVerdicts(options, pending, result, nowIso);
-  await recordTopicPushes(options, result);
+  await options.db.transaction(async (tx) => {
+    await storeVerdictsInTx(tx, options, pending, result, nowIso);
+    await recordTopicPushes(tx, options, result);
+  });
   options.onCommitted?.(
     result.verdicts.map((verdict) => verdict.mutationId),
     result.verdicts.some((verdict) => verdict.status === 'rejected')

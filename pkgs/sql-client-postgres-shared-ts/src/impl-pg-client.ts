@@ -10,6 +10,7 @@ import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
 import {
   createPgSessionClient,
+  createPgSessionTxControl,
   pgQueryRows,
   pgQueryWithOptionalSearchPathPin,
   pgRunResultFromQuery,
@@ -137,9 +138,10 @@ export class SqlClientImplPgClient implements PostgresSqlClient {
   ): Promise<T> {
     return this.runExclusive(async () => {
       const beginSql = `BEGIN ${postgresTransactionClause(mode)}`;
+      const txControl = createPgSessionTxControl();
       const txSql = propagateRequestMeta(
         this,
-        createPgSessionClient(this.client, this.dbScope)
+        createPgSessionClient(this.client, this.dbScope, txControl)
       );
       if (this.client.pipeline === true && !this.pinSearchPathEachQuery) {
         let beginFailed = false;
@@ -152,11 +154,13 @@ export class SqlClientImplPgClient implements PostgresSqlClient {
           });
         try {
           const out = await fn(txSql);
+          await txControl.closeAndDrain();
           await beginPromise;
           if (beginFailed) throw beginError;
           await this.client.query('COMMIT');
           return out;
         } catch (err) {
+          await txControl.closeAndDrain();
           await beginPromise;
           if (beginFailed) throw beginError;
           await this.client.query('ROLLBACK');
@@ -169,9 +173,11 @@ export class SqlClientImplPgClient implements PostgresSqlClient {
           await setPgSessionSchema(this.client, this.dbScope);
         }
         const out = await fn(txSql);
+        await txControl.closeAndDrain();
         await this.client.query('COMMIT');
         return out;
       } catch (err) {
+        await txControl.closeAndDrain();
         await this.client.query('ROLLBACK');
         throw err;
       }

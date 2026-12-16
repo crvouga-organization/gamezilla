@@ -2,6 +2,7 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
 import { raw } from '@pkgs/sql-root-shared-ts/sql';
 import type { MutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
 import { MAX_MUTATIONS_BATCH } from '@pkgs/sync-engine-shared-ts/bounds';
@@ -176,10 +177,9 @@ function replaySavepoint(tx: SqlClient, finalRecord: boolean): SqlClient {
       } catch (error) {
         await savepoint;
         if (savepointFailed) throw savepointError;
-        await Promise.all([
-          tx.run(raw('ROLLBACK TO SAVEPOINT sync_engine_mutation')),
-          tx.run(raw('RELEASE SAVEPOINT sync_engine_mutation')),
-        ]);
+        if (isTransientConflict(error)) throw error;
+        await tx.run(raw('ROLLBACK TO SAVEPOINT sync_engine_mutation'));
+        await tx.run(raw('RELEASE SAVEPOINT sync_engine_mutation'));
         throw error;
       }
     },

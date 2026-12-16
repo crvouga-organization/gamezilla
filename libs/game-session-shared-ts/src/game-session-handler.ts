@@ -87,6 +87,7 @@ function createdGameSession(
     position,
     sides: gameSides(rules.byId(id)),
     mode,
+    difficulty: choice.operation === 'create' ? choice.difficulty : undefined,
   });
 }
 

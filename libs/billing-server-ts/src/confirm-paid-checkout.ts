@@ -123,8 +123,18 @@ export async function confirmPaidCheckout(args: {
   const sql = deps.getSqlClient();
   const links = new CustomerLinks(sql);
   const held = await links.customerOf(accountId, provider.provider);
+  let shouldRebind = false;
   if (held !== null && held !== paid.change.customerId) {
-    return { kind: 'taken' };
+    if (provider.provider !== 'google') {
+      return { kind: 'taken' };
+    }
+    try {
+      const prior = await provider.readLiveMembership(held);
+      if (prior !== null) return { kind: 'taken' };
+    } catch {
+      return { kind: 'unavailable' };
+    }
+    shouldRebind = true;
   }
   if (
     await ownedByAnother(
@@ -148,7 +158,20 @@ export async function confirmPaidCheckout(args: {
     await deps.notifyUser(accountId, 'billing:customer', [
       'auth_external_accounts',
     ]);
+  } else if (shouldRebind) {
+    await sql.transaction((tx) =>
+      new CustomerLinks(tx).rebind({
+        accountId,
+        provider: provider.provider,
+        customerId: paid.change.customerId,
+        now: () => deps.clock.now(),
+      })
+    );
+    await deps.notifyUser(accountId, 'billing:customer', [
+      'auth_external_accounts',
+    ]);
   }
   await applyAndNotify({ deps, sql, provider, accountId, paid, readAtMs });
+  await provider.acknowledgePaidCheckout?.(sessionId);
   return { kind: 'confirmed' };
 }

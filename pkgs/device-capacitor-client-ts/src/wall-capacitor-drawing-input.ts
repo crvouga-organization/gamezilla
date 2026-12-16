@@ -98,13 +98,25 @@ function nativeStroke() {
     const ink = resolveThemeColor(color);
     const outline = resolveThemeColor(border);
     if (ink === undefined || outline === undefined) return;
+    const packet = vertices
+      ? [width, height, ink, outline, vertices].join(';')
+      : '';
+    if (vertices === '' || vertices.startsWith('pair,')) {
+      if (pending !== undefined && vertices !== '') {
+        port.postMessage(pending);
+      }
+      pending = undefined;
+      port.postMessage(packet);
+      event.preventDefault();
+      return;
+    }
     if (pending === undefined) {
       queueMicrotask(() => {
         if (pending !== undefined) port?.postMessage(pending);
         pending = undefined;
       });
     }
-    pending = vertices ? [width, height, ink, outline, vertices].join(';') : '';
+    pending = packet;
     event.preventDefault();
   });
   return (board: HTMLElement | undefined) => {

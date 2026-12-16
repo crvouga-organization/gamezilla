@@ -166,6 +166,11 @@ async function applyReplayMutationInTxn(args: {
   readonly parsedValue: unknown;
 }): Promise<ReplayOutcome> {
   const { txc, deps, m, mutation, parsedValue } = args;
+  const serverNowMs = deps.now();
+  const parsedCreatedMs = Date.parse(m.createdAt);
+  const clampedClientMs = Number.isFinite(parsedCreatedMs)
+    ? Math.min(parsedCreatedMs, serverNowMs + 5 * 60_000)
+    : serverNowMs;
   const env: MutationEnv = {
     ...(deps.auth.synthetic === undefined
       ? {}
@@ -174,9 +179,9 @@ async function applyReplayMutationInTxn(args: {
     deviceId: deps.auth.deviceId,
     accountId: deps.auth.accountId,
     isAnon: deps.auth.isAnon,
-    now: () => new Date(m.createdAt),
+    now: () => new Date(clampedClientMs),
     createId: deps.createId,
-    serverNow: () => new Date(deps.now()),
+    serverNow: () => new Date(serverNowMs),
     ...(deps.auth.authenticatedAtMs === undefined
       ? {}
       : { authenticatedAtMs: deps.auth.authenticatedAtMs }),
@@ -187,8 +192,8 @@ async function applyReplayMutationInTxn(args: {
       : {
           contentRules: deps.contentRulesAt(
             mutation.contentRulesTime === 'replayed'
-              ? deps.now()
-              : Date.parse(m.createdAt)
+              ? serverNowMs
+              : clampedClientMs
           ),
         }),
   };

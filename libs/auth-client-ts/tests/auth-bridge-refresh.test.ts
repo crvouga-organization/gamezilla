@@ -446,3 +446,50 @@ test('AuthBridgeRefresh waits for origin availability: network failure retries a
   await done;
   expect(attempts).toBe(2);
 });
+
+test('AuthBridgeRefresh pending follow-up refresh keeps its own expiresAt and externalUserId instead of inheriting the finished pass', async () => {
+  const store = createSecureStorageStore(createInMemorySecureStorage());
+  let releaseFirst!: () => void;
+  const firstInFlight = new Promise<void>((resolve) => {
+    releaseFirst = resolve;
+  });
+  let call = 0;
+  const deps = makeDeps(store, async (input) => {
+    call += 1;
+    const url = String(input);
+    if (!url.includes('/identity/refresh')) {
+      throw new Error(`unexpected fetch: ${url}`);
+    }
+    if (call === 1) await firstInFlight;
+    return jsonResponse(200, {
+      userId: SERVER_ID,
+      accountId: SERVER_ID,
+      isAnon: false,
+    });
+  });
+
+  const refresh = new AuthBridgeRefresh(deps);
+  const first = refresh.runRefresh({
+    token: 'token-a',
+    expiresAt: '2026-01-01T00:00:00.000Z',
+    externalUserId: 'ext-a',
+    force: true,
+  });
+  await Promise.resolve();
+  expect(deps.inFlightRef.current).toBe(true);
+
+  await refresh.runRefresh({
+    token: 'token-b',
+    expiresAt: '2027-02-02T00:00:00.000Z',
+    externalUserId: 'ext-b',
+    force: true,
+  });
+  deps.signingInTokenRef.current = 'token-b';
+  releaseFirst();
+  await first;
+
+  const session = new SessionCapabilityStore(store);
+  expect(session.readToken()).toBe('token-b');
+  expect(session.readExpiresAt()).toBe('2027-02-02T00:00:00.000Z');
+  expect(session.readExternalUserId()).toBe('ext-b');
+});

@@ -1,3 +1,5 @@
+const SUPPORTED_LINK = /^\/(?:chess\/puzzle|profile\/user)\/[^/]+$/;
+
 export function localLink(href: string, webOrigin: string): string | null {
   let url: URL;
   try {
@@ -7,7 +9,6 @@ export function localLink(href: string, webOrigin: string): string | null {
   }
   if (url.origin !== webOrigin || url.username || url.password) return null;
   const route = url.pathname;
-  if (route !== '/sso-callback' && !/^\/chess\/puzzle\/[^/]+$/.test(route))
-    return null;
+  if (route !== '/sso-callback' && !SUPPORTED_LINK.test(route)) return null;
   return route + url.search + url.hash;
 }

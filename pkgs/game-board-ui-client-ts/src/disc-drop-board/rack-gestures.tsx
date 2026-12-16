@@ -104,41 +104,41 @@ type AimSession = {
 
 function bindAimSessionListeners(session: AimSession): void {
   const options = { signal: session.abort.signal };
+  const win = session.isMouse ? session.frame.ownerDocument.defaultView : null;
   let moved = false;
-  session.frame.addEventListener(
-    'pointermove',
-    (event) => {
-      if (event.pointerId !== session.start.pointerId) return;
-      if (!moved && pointerDragged(session.start, event)) moved = true;
-      if (session.isMouse && !moved) return;
-      if (verticalSwipe(session.start, event)) {
-        session.cancel();
-        return;
-      }
-      session.enterAim(rackColumnAt(session.frame, event) ?? -1);
-    },
-    options
-  );
-  session.frame.addEventListener(
-    'pointerup',
-    (event) => {
-      if (event.pointerId !== session.start.pointerId) return;
-      releaseAim({
-        frame: session.frame,
-        props: session.props,
-        start: session.start,
-        event,
-        cells: session.cells,
-        column: session.column,
-        isMouse: session.isMouse,
-        moved,
-        abort: session.abort,
-        cancel: session.cancel,
-        onDeferClick: session.onDeferClick,
-      });
-    },
-    options
-  );
+  const onMove = (event: PointerEvent) => {
+    if (event.pointerId !== session.start.pointerId) return;
+    if (!moved && pointerDragged(session.start, event)) moved = true;
+    if (session.isMouse && !moved) return;
+    if (verticalSwipe(session.start, event)) {
+      session.cancel();
+      return;
+    }
+    session.enterAim(rackColumnAt(session.frame, event) ?? -1);
+  };
+  const onUp = (event: PointerEvent) => {
+    if (event.pointerId !== session.start.pointerId) return;
+    releaseAim({
+      frame: session.frame,
+      props: session.props,
+      start: session.start,
+      event,
+      cells: session.cells,
+      column: session.column,
+      isMouse: session.isMouse,
+      moved,
+      abort: session.abort,
+      cancel: session.cancel,
+      onDeferClick: session.onDeferClick,
+    });
+  };
+  if (win !== null) {
+    win.addEventListener('pointermove', onMove, options);
+    win.addEventListener('pointerup', onUp, options);
+  } else {
+    session.frame.addEventListener('pointermove', onMove, options);
+    session.frame.addEventListener('pointerup', onUp, options);
+  }
   bindCancellation(session.frame, session.cancel, options);
 }
 

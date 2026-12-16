@@ -155,6 +155,7 @@ function GameChoices(props: {
       <GameHomeScreenView
         title={props.game.mode?.game ?? props.game.title}
         gameId={props.game.shared.id}
+        active={props.active}
         subtitle={<Subtitle />}
         Study={props.game.presentation?.Study}
         lesson={props.game.lesson}

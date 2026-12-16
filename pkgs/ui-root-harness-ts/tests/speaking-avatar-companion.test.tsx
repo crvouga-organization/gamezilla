@@ -331,3 +331,76 @@ test('leaving the puzzle stops its line, but a game line plays on when its scree
   advance(10);
   expect(speaking()).toBe(true);
 });
+
+test('puzzle-review and pack silence on unmount and scope transition, while bot to puzzle keeps playing', async () => {
+  const lines: { text: string; enabled: boolean }[] = [];
+  const [onScreen, setOnScreen] = createSignal(true);
+  const [prompt, setPrompt] = createSignal<CompanionPrompt>({
+    scope: 'puzzle-review',
+    key: 'started',
+    query: { concept: 'puzzleStarted', game: 'sokoban' },
+  });
+  const { clock } = renderUi(() => (
+    <CompanionVoiceProvider
+      createDialogue={createCompanionDialogue}
+      value={(args) => {
+        createEffect(args, (line) => {
+          lines.push(line);
+        });
+        return { isLoading: () => false, isSpeaking: () => false };
+      }}
+    >
+      <SurfaceStackProvider>
+        <Show when={onScreen()}>
+          <SpeakingAvatar message="On screen" prompt={prompt()} />
+        </Show>
+      </SurfaceStackProvider>
+    </CompanionVoiceProvider>
+  ));
+  const advance = (ms: number) => {
+    flush();
+    clock.advance(ms);
+    flush();
+  };
+  const speaking = () => lines.at(-1)?.enabled === true;
+  await Promise.resolve();
+  advance(2000);
+  expect(speaking()).toBe(true);
+
+  setOnScreen(false);
+  advance(10);
+  expect(speaking()).toBe(false);
+
+  setPrompt({
+    scope: 'pack',
+    key: 'pack-step',
+    query: { concept: 'puzzleHint' },
+  });
+  setOnScreen(true);
+  advance(2000);
+  expect(speaking()).toBe(true);
+  const afterPack = lines.length;
+
+  setPrompt({
+    scope: 'bot',
+    key: 'end',
+    query: { concept: 'gameEnded', outcome: 'win' },
+  });
+  advance(10);
+  expect(lines.slice(afterPack).some((line) => !line.enabled)).toBe(true);
+
+  const countBeforePuzzle = lines.length;
+  advance(1000);
+  expect(speaking()).toBe(true);
+
+  setPrompt({
+    scope: 'puzzle',
+    key: 'next',
+    query: { concept: 'puzzleSolved', game: 'sokoban' },
+  });
+  advance(2000);
+  const disabledBetweenBotAndPuzzle = lines
+    .slice(countBeforePuzzle)
+    .some((line) => !line.enabled);
+  expect(disabledBetweenBotAndPuzzle).toBe(false);
+});

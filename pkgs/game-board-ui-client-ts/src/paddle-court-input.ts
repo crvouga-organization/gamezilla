@@ -321,14 +321,18 @@ function isPageTarget(target: EventTarget | null): boolean {
 
 function forwardsToCourt(event: KeyboardEvent, props: CourtControls): boolean {
   const name = event.key.toLowerCase();
+  if (
+    !props.enabled ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey ||
+    !isPageTarget(event.target)
+  )
+    return false;
+  if (event.key === ' ' && props.onServe !== undefined) return true;
   const firstKey = name === 'w' || name === 's';
   return (
-    props.enabled &&
     props.controlled.length > 0 &&
-    !event.ctrlKey &&
-    !event.metaKey &&
-    !event.altKey &&
-    isPageTarget(event.target) &&
     PADDLE_KEYS.has(name) &&
     !(firstKey && !props.controlled.includes('first'))
   );

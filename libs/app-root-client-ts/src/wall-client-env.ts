@@ -187,6 +187,7 @@ export type PlatformPorts = Pick<
   readonly createSqlClient?: (
     dbName: string
   ) => Awaited<ReturnType<ClientEnv['openSqlClient']>>;
+  readonly resetLocalSql?: () => Promise<void>;
 };
 
 export type WallClientEnvArgs = {
@@ -290,7 +291,11 @@ function wallAuthClientFactory(
     });
 }
 
-async function resetWallLocalStorage(returnTo?: string): Promise<void> {
+async function resetWallLocalStorage(
+  resetLocalSql?: () => Promise<void>,
+  returnTo?: string
+): Promise<void> {
+  await resetLocalSql?.().catch(() => undefined);
   if (typeof window !== 'undefined') {
     await clearWebClientPersistentState();
   }
@@ -346,7 +351,8 @@ export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
     serverUrl,
     origin: () => readBrowserOrigin() ?? serverUrl,
     hardReload: openAppAt,
-    resetLocalStorage: resetWallLocalStorage,
+    resetLocalStorage: (returnTo) =>
+      resetWallLocalStorage(args.platform?.resetLocalSql, returnTo),
     ...(geolocation === undefined ? {} : { geolocation }),
     createAuthClient: wallAuthClientFactory(
       args,

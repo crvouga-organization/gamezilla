@@ -71,8 +71,12 @@ export type CallbackResult =
       readonly provider: string;
       readonly customerId: string;
       readonly paidAtMs: number;
+      readonly eventId?: string;
     }
-  | ({ readonly kind: 'membership' } & MembershipChange);
+  | ({
+      readonly kind: 'membership';
+      readonly eventId?: string;
+    } & MembershipChange);
 
 export type MembershipListing = {
   readonly subscriptionId: string;
@@ -106,4 +110,5 @@ export interface MembershipBilling {
   readMembership(subscriptionId: string): Promise<MembershipChange | null>;
   listMemberships(request: MembershipListRequest): Promise<MembershipListPage>;
   readPaidCheckout(sessionId: string): Promise<PaidCheckout | null>;
+  acknowledgePaidCheckout?(sessionId: string): Promise<void>;
 }

@@ -27,6 +27,7 @@ const WINDOWS = Array.from({ length: 42 }, (_, i) =>
 type Search = {
   readonly board: number[];
   readonly heights: number[];
+  readonly maxNodes: number;
   nodes: number;
   discs: number;
 };
@@ -111,7 +112,7 @@ function openNode(
   const player = searchState.discs % 2 === 0 ? 1 : 2;
   searchState.nodes++;
   if (searchState.discs === 42) return 0;
-  if (depth === 0 || searchState.nodes >= MAX_NODES)
+  if (depth === 0 || searchState.nodes >= searchState.maxNodes)
     return evaluate(searchState, player);
   return {
     depth,
@@ -191,12 +192,17 @@ export function chooseConnectFourColumn(
     );
   const candidates = connectFourTacticalColumns(game);
   if (candidates.length === 1) return present(candidates[0], 'candidates[0]');
+  const perColumnBudget = Math.max(
+    2_000,
+    Math.floor(MAX_NODES / candidates.length)
+  );
   const state: Search = {
     board: [...game.board],
     heights: Array.from(
       { length: 7 },
       (_, c) => game.board.filter((disc, i) => i % 7 === c && disc !== 0).length
     ),
+    maxNodes: perColumnBudget,
     nodes: 0,
     discs: game.moves.length,
   };
@@ -204,6 +210,7 @@ export function chooseConnectFourColumn(
   let best = -Infinity;
   for (const column of ORDER) {
     if (!candidates.includes(column)) continue;
+    state.nodes = 0;
     const cell = place(state, column, game.turn);
     const score = wins(state, cell, game.turn)
       ? WIN + DEPTH[difficulty]

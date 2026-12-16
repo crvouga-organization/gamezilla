@@ -17,6 +17,7 @@ import {
 import type { ContentMutationCtx } from './content-store';
 import {
   contentGame,
+  readContentDocument,
   readContentDraft,
   readContentRevision,
   requireContentAuthor,
@@ -72,7 +73,6 @@ async function writeContentRevision(
       description = excluded.description, difficulty = excluded.difficulty,
       definition = excluded.definition, rules_version = excluded.rules_version, deleted_at = NULL
     WHERE puzzle_content_revisions.document_id = excluded.document_id
-      AND puzzle_content_revisions.deleted_at IS NOT NULL
   `);
 }
 
@@ -115,7 +115,14 @@ async function claimPublicationEdition(
       AND publication_count = ${doc.publication_count} AND deleted_at IS NULL
   `);
   if (changed.changes > 0) return true;
-  if ((await readContentRevision(ctx.tx, draft.id)) !== null) return false;
+  const latest = await readContentDocument(ctx.tx, doc.id);
+  if (
+    latest !== null &&
+    latest.deleted_at === null &&
+    latest.status === 'published' &&
+    latest.published_revision_id === draft.id
+  )
+    return false;
   throw new MutationError(
     'PUZZLE_DRAFT_CHANGED',
     'Your working draft changed. Review your kept draft copies before publishing.'
@@ -161,7 +168,9 @@ async function draftAlreadyPublished(
       'PUZZLE_EDITION_ID_REUSED',
       'Choose a saved draft belonging to this puzzle.'
     );
-  return true;
+  if (existing.deleted_at !== null) return false;
+  if (doc.working_draft_id !== draftId) return true;
+  return doc.status === 'published' && doc.published_revision_id === draftId;
 }
 
 export const publishPuzzleContentMutation = (

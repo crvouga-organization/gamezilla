@@ -47,6 +47,7 @@ export type GameHomeScreenViewProps = {
   /** The game's name. */
   readonly title: string;
   readonly gameId: string;
+  readonly active?: boolean | undefined;
   readonly speaker?: CompanionSpeaker | undefined;
   /** One line under the name: what the game is. */
   readonly subtitle: JSX.Element;
@@ -177,31 +178,35 @@ export function GameHomeScreenView(
       showingHub={showingHub}
       hub={() => <GameMenuHub game={props} />}
     >
-      <Switch>
-        <Match when={props.place.screen === 'study' && props.Study} keyed>
-          {(Study) => <Study onExit={() => props.onOpen({ screen: 'home' })} />}
-        </Match>
-        <Match when={!showingHub()}>
-          <Show when={course()} keyed>
-            {({ lesson, gameId }) => (
-              <GameHowToPlayView
-                title={props.title}
-                lesson={lesson}
-                gameId={gameId}
-                speaker={props.speaker}
-                cues={props.cues}
-                onCue={cuePort.play}
-                progress={props.progress}
-                activeId={
-                  props.place.screen === 'lesson' ? props.place.id : undefined
-                }
-                onOpen={(id) => props.onOpen({ screen: 'lesson', id })}
-                onSyllabus={() => props.onOpen({ screen: 'how-to-play' })}
-              />
+      <Show when={props.active !== false}>
+        <Switch>
+          <Match when={props.place.screen === 'study' && props.Study} keyed>
+            {(Study) => (
+              <Study onExit={() => props.onOpen({ screen: 'home' })} />
             )}
-          </Show>
-        </Match>
-      </Switch>
+          </Match>
+          <Match when={!showingHub()}>
+            <Show when={course()} keyed>
+              {({ lesson, gameId }) => (
+                <GameHowToPlayView
+                  title={props.title}
+                  lesson={lesson}
+                  gameId={gameId}
+                  speaker={props.speaker}
+                  cues={props.cues}
+                  onCue={cuePort.play}
+                  progress={props.progress}
+                  activeId={
+                    props.place.screen === 'lesson' ? props.place.id : undefined
+                  }
+                  onOpen={(id) => props.onOpen({ screen: 'lesson', id })}
+                  onSyllabus={() => props.onOpen({ screen: 'how-to-play' })}
+                />
+              )}
+            </Show>
+          </Match>
+        </Switch>
+      </Show>
     </GameHubDeck>
   );
 }

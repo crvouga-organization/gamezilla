@@ -51,6 +51,11 @@ type RefreshRequest = {
 const MAX_REFRESH_PASSES = Number.MAX_SAFE_INTEGER;
 const MAX_RETRY_ATTEMPTS = Number.MAX_SAFE_INTEGER;
 
+const pendingRequests = new WeakMap<
+  AuthBridgeRefreshDeps['pendingTokenRef'],
+  Omit<RefreshRequest, 'force'>
+>();
+
 function readStoredAccountId(store: SecureStorageStore): string | null {
   const value = store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY);
   return typeof value === 'string' && value.length > 0 ? value : null;
@@ -110,6 +115,11 @@ export class AuthBridgeRefresh {
       this.deps.signingInTokenRef.current = token;
     }
     if (this.deps.inFlightRef.current) {
+      pendingRequests.set(this.deps.pendingTokenRef, {
+        token,
+        expiresAt: args.expiresAt,
+        externalUserId: args.externalUserId,
+      });
       this.deps.pendingTokenRef.current = token;
       return;
     }
@@ -179,7 +189,7 @@ export class AuthBridgeRefresh {
         failure = { error };
       }
       this.deps.inFlightRef.current = false;
-      pass = this.takePendingPass(pass);
+      pass = this.takePendingPass();
     }
     if (failure !== null) throw failure.error;
   }
@@ -192,16 +202,29 @@ export class AuthBridgeRefresh {
     this.deps.pendingTokenRef.current = null;
   }
 
-  private takePendingPass(finished: RefreshRequest): RefreshRequest | null {
+  private takePendingPass(): RefreshRequest | null {
     const pending = this.deps.pendingTokenRef.current;
     this.deps.pendingTokenRef.current = null;
+    const stored = pendingRequests.get(this.deps.pendingTokenRef);
+    pendingRequests.delete(this.deps.pendingTokenRef);
     if (pending === null || pending === this.deps.lastSyncedTokenRef.current) {
       return null;
     }
+    if (stored !== undefined && stored.token === pending) {
+      return {
+        token: pending,
+        expiresAt: stored.expiresAt,
+        externalUserId: stored.externalUserId,
+        force: true,
+      };
+    }
+    const session = this.session();
     return {
       token: pending,
-      expiresAt: finished.expiresAt,
-      externalUserId: finished.externalUserId,
+      expiresAt:
+        session.readToken() === pending ? session.readExpiresAt() : null,
+      externalUserId:
+        session.readToken() === pending ? session.readExternalUserId() : null,
       force: true,
     };
   }
@@ -321,6 +344,21 @@ export class AuthBridgeRefresh {
       'auth/refresh discarded; session token changed during request'
     );
     if (currentToken !== null) {
+      const stored = pendingRequests.get(this.deps.pendingTokenRef);
+      if (stored === undefined || stored.token !== currentToken) {
+        const session = this.session();
+        pendingRequests.set(this.deps.pendingTokenRef, {
+          token: currentToken,
+          expiresAt:
+            session.readToken() === currentToken
+              ? session.readExpiresAt()
+              : null,
+          externalUserId:
+            session.readToken() === currentToken
+              ? session.readExternalUserId()
+              : null,
+        });
+      }
       this.deps.pendingTokenRef.current = currentToken;
     }
   }

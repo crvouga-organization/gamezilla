@@ -13,6 +13,7 @@ import {
   useOptionalReducedMotion,
   useUiCue,
 } from '../theme-context/index';
+import { type Toaster, useToast } from '../toaster/index';
 import {
   advancePullSettle,
   cancelPull,
@@ -32,7 +33,7 @@ const SETTLE_DURATION_MS = 180;
 const MAX_ANCESTOR_DEPTH = 32;
 const SCROLL_TOP_TOLERANCE_PX = 1;
 const IGNORED_SELECTOR =
-  'input, textarea, select, [contenteditable="true"], [role="slider"], [draggable="true"], [data-pull-refresh-ignore], [data-swipe-ignore], [data-game-board], canvas';
+  'button, a, [role="button"], [role="switch"], input, textarea, select, [contenteditable="true"], [role="slider"], [draggable="true"], [data-pull-refresh-ignore], [data-swipe-ignore], [data-game-board], canvas';
 const OVERLAY_SELECTOR =
   '[data-component="ModalContent"], [data-component="Popover"], [data-component="ContextMenu"], [data-component="FloatingPanel"]';
 
@@ -43,6 +44,7 @@ export type UsePullToRefreshOptions = {
   readonly onRefresh: Accessor<ScreenRefreshHandler | undefined>;
   readonly enabled?: Accessor<boolean> | undefined;
   readonly config?: PullToRefreshConfig | undefined;
+  readonly refreshFailedLabel?: (() => string) | undefined;
 };
 
 export type PullToRefreshContentAttrs = {
@@ -77,6 +79,8 @@ type PullSignals = {
 
 type ActivePull = {
   pointerId: number | null;
+  pointerType: string;
+  startClientX: number;
   startTarget: EventTarget | null;
   state: PullToRefreshState;
   refreshGeneration: number;
@@ -92,6 +96,8 @@ type PullRuntime = {
   readonly options: UsePullToRefreshOptions;
   readonly timers: TimersApi;
   readonly cue: UiCuePort;
+  readonly toast: Toaster;
+  readonly refreshFailedLabel: () => string;
   readonly reducedMotion: () => boolean;
 };
 
@@ -110,23 +116,40 @@ function setCaptureSafely(
   }
 }
 
-function isMouseOnScrollbar(host: HTMLElement, event: PointerEvent): boolean {
-  if (event.pointerType !== 'mouse' || host.clientWidth <= 0) return false;
+function isMouseOnScrollbar(
+  host: HTMLElement,
+  clientX: number,
+  pointerType: string
+): boolean {
+  if (pointerType !== 'mouse' || host.clientWidth <= 0) return false;
   const { left, width } = host.getBoundingClientRect();
-  return width > host.clientWidth && event.clientX >= left + host.clientWidth;
+  return width > host.clientWidth && clientX >= left + host.clientWidth;
 }
 
 function isPullIgnoredTarget(
+  target: EventTarget | null,
+  host: HTMLElement
+): boolean {
+  let node: Element | null = target instanceof Element ? target : null;
+  for (let depth = 0; depth < MAX_ANCESTOR_DEPTH && node !== null; depth += 1) {
+    if (node.matches(IGNORED_SELECTOR)) return true;
+    if (node !== host && node.matches(OVERLAY_SELECTOR)) return true;
+    if (node === host) return false;
+    node = node.parentElement;
+  }
+  return false;
+}
+
+function hasSelectableMouseTextTarget(
   target: EventTarget | null,
   host: HTMLElement,
   pointerType: string
 ): boolean {
   const view = pointerType === 'mouse' ? host.ownerDocument.defaultView : null;
+  if (view === null) return false;
   let node: Element | null = target instanceof Element ? target : null;
   for (let depth = 0; depth < MAX_ANCESTOR_DEPTH && node !== null; depth += 1) {
-    if (node.matches(IGNORED_SELECTOR)) return true;
-    if (node !== host && node.matches(OVERLAY_SELECTOR)) return true;
-    if (view?.getComputedStyle(node).userSelect === 'text') return true;
+    if (view.getComputedStyle(node).userSelect === 'text') return true;
     if (node === host) return false;
     node = node.parentElement;
   }
@@ -250,8 +273,11 @@ function runRefresh(
   void Promise.allSettled([
     invokeRefresh(handler),
     waitMinimumRefresh(rt),
-  ]).then(() => {
+  ]).then(([refreshOutcome]) => {
     if (rt.active.refreshGeneration !== generation) return;
+    if (refreshOutcome?.status === 'rejected') {
+      rt.toast.error(rt.refreshFailedLabel());
+    }
     rt.active.state = advancePullSettle(rt.active.state);
     syncSignals(rt.signals, rt.active.state);
     scheduleSettleFinish(rt);
@@ -307,6 +333,19 @@ function finishDrag(
   if (rt.active.state.phase === 'settling') scheduleSettleFinish(rt);
 }
 
+function canEngagePullDrag(rt: PullRuntime, hostEl: HTMLElement): boolean {
+  const { active } = rt;
+  if (isMouseOnScrollbar(hostEl, active.startClientX, active.pointerType)) {
+    return false;
+  }
+  if (
+    hasSelectableMouseTextTarget(active.startTarget, hostEl, active.pointerType)
+  ) {
+    return false;
+  }
+  return canEngageAtScrollTop(active.startTarget, hostEl);
+}
+
 function applyPointerMove(
   rt: PullRuntime,
   hostEl: HTMLElement,
@@ -319,7 +358,7 @@ function applyPointerMove(
     prev,
     { x: event.clientX, y: event.clientY },
     options.config,
-    () => canEngageAtScrollTop(active.startTarget, hostEl)
+    () => canEngagePullDrag(rt, hostEl)
   );
   active.state = next;
   if (next.phase === 'rejected') {
@@ -374,12 +413,12 @@ function attachDocListeners(rt: PullRuntime, hostEl: HTMLElement): void {
       finishDrag(rt, hostEl, 'cancel');
   };
   doc.addEventListener('pointermove', onMove);
-  doc.addEventListener('touchmove', onTouchMove, { passive: false });
+  hostEl.addEventListener('touchmove', onTouchMove, { passive: false });
   doc.addEventListener('pointerup', onUp);
   doc.addEventListener('pointercancel', onCancel);
   rt.active.stopDocListeners = () => {
     doc.removeEventListener('pointermove', onMove);
-    doc.removeEventListener('touchmove', onTouchMove);
+    hostEl.removeEventListener('touchmove', onTouchMove);
     doc.removeEventListener('pointerup', onUp);
     doc.removeEventListener('pointercancel', onCancel);
   };
@@ -400,11 +439,7 @@ function canStartPull(
     return false;
   }
   if (event.pointerType === 'mouse' && event.button !== 0) return false;
-  if (isMouseOnScrollbar(hostEl, event)) return false;
-  if (isPullIgnoredTarget(event.target, hostEl, event.pointerType)) {
-    return false;
-  }
-  return canEngageAtScrollTop(event.target, hostEl);
+  return !isPullIgnoredTarget(event.target, hostEl);
 }
 
 function runCleanup(
@@ -437,6 +472,8 @@ function bindPullHost(rt: PullRuntime, hostEl: HTMLElement): () => void {
     claimedDownEvents.add(event);
     runCleanup(rt.active, 'stopSettleTimer');
     rt.active.pointerId = event.pointerId;
+    rt.active.pointerType = event.pointerType;
+    rt.active.startClientX = event.clientX;
     rt.active.startTarget = event.target;
     rt.active.state = startPull({ x: event.clientX, y: event.clientY });
     attachDocListeners(rt, hostEl);
@@ -456,6 +493,8 @@ function buildPullRuntime(
   return {
     active: {
       pointerId: null,
+      pointerType: '',
+      startClientX: 0,
       startTarget: null,
       state: { phase: 'idle' },
       refreshGeneration: 0,
@@ -468,6 +507,10 @@ function buildPullRuntime(
     options,
     timers: useOptionalTimers(),
     cue: useUiCue(),
+    toast: useToast(),
+    refreshFailedLabel:
+      options.refreshFailedLabel ??
+      (() => 'Couldn’t refresh. Pull again to retry.'),
     reducedMotion: () => reducedMotion?.() === true,
   };
 }

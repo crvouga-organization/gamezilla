@@ -4,6 +4,7 @@ import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { sql } from '@pkgs/sql-root-shared-ts/sql';
 import {
   createNativeSqliteClient,
+  createResettableSqlFactory,
   type EncodedSqlParam,
   encodeSqlParam,
   type NativeSqliteExecuteResult,
@@ -206,4 +207,25 @@ test('serializes concurrent queries around transactions and rolls back on failur
   );
   expect(afterRollback.map((r) => r.body)).toEqual(['committed', 'nested']);
   await client.disconnect();
+});
+
+test('resettable SQL factory resets every opened database name and clears tracking', async () => {
+  const resetCalls: string[] = [];
+  const basePlugin = createFakeNativePlugin();
+  const plugin: NativeSqlitePlugin = {
+    ...basePlugin,
+    async reset(options) {
+      resetCalls.push(options.dbName);
+      return basePlugin.reset(options);
+    },
+  };
+  const factory = createResettableSqlFactory(plugin);
+  const first = factory.createSqlClient('main-db');
+  const second = factory.createSqlClient('aux-db');
+  await first.connect();
+  await second.connect();
+  await factory.resetLocalSql();
+  expect(resetCalls).toEqual(['main-db', 'aux-db']);
+  await factory.resetLocalSql();
+  expect(resetCalls).toEqual(['main-db', 'aux-db']);
 });

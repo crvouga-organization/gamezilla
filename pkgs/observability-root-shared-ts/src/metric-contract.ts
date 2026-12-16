@@ -202,6 +202,7 @@ const NO_MEASUREMENT: SyncMeasurement = Object.assign(() => undefined, {
 function startSyncMeasurement(args: {
   readonly stage: SyncPerformanceStage;
   readonly cohort: SyncCohort;
+  readonly currentCohort?: (() => SyncCohort) | undefined;
   readonly now: () => number;
   readonly timers?: MeasurementTimers;
   readonly target: RecordMetric;
@@ -217,6 +218,12 @@ function startSyncMeasurement(args: {
   const recordTargets = (success: boolean, elapsed: number) => {
     if (settled) return;
     settled = true;
+    if (
+      args.cohort === 'foreground' &&
+      args.currentCohort?.() === 'background'
+    ) {
+      return;
+    }
     for (const target of targets)
       args.target(1, {
         'app.sync.target': target.id,
@@ -327,6 +334,7 @@ function createRecorder(now: () => number, options: MeasurementOptions) {
     const complete = startSyncMeasurement({
       stage,
       cohort,
+      currentCohort: options.cohort,
       elapsedBeforeStartMs,
       now,
       target,

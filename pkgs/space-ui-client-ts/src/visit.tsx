@@ -4,7 +4,6 @@ import {
   KeepAlivePane,
   useScreenActive,
 } from '@pkgs/ui-root-client-ts/screen-focus';
-import { useStageReady } from '@pkgs/ui-root-client-ts/screen-slot';
 import { useActivityNavigation } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
@@ -14,6 +13,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  onCleanup,
   Show,
   untrack,
   useContext,
@@ -53,17 +53,28 @@ type VisitShellOverride = {
 };
 
 type VisitShellHost = {
-  readonly claim: (read: Accessor<VisitShellOverride>) => () => void;
+  readonly claim: (
+    read: Accessor<VisitShellOverride | undefined>
+  ) => () => void;
 };
 
 const VisitShellContext = createContext<VisitShellHost | null>(null);
 
 function createVisitShellOverrides() {
   const [stack, setStack] = createSignal<
-    readonly Accessor<VisitShellOverride>[]
+    readonly Accessor<VisitShellOverride | undefined>[]
   >([], { ownedWrite: true });
-  const current = (): VisitShellOverride | undefined => stack().at(-1)?.();
-  const claim = (read: Accessor<VisitShellOverride>): (() => void) => {
+  const current = (): VisitShellOverride | undefined => {
+    const entries = stack();
+    for (let i = entries.length - 1; i >= 0; i -= 1) {
+      const entry = entries[i]?.();
+      if (entry !== undefined) return entry;
+    }
+    return undefined;
+  };
+  const claim = (
+    read: Accessor<VisitShellOverride | undefined>
+  ): (() => void) => {
     setStack((prev) => [...prev, read]);
     let held = true;
     return () => {
@@ -181,7 +192,7 @@ function GatherBody(props: {
         />
       }
     >
-      <Show when={props.active()}>{props.gathering.offer}</Show>
+      {props.gathering.offer}
       <Show when={props.controlsReady()}>
         <SpaceLauncher
           controlsPainted
@@ -215,10 +226,7 @@ function VisitGather(props: {
     title: props.gathering.visit.spaceName,
     component: 'SpaceStageTemplate',
   }));
-  createEffect(
-    () => screenActive(),
-    (active) => (active ? props.host.claim(override) : undefined)
-  );
+  onCleanup(props.host.claim(() => (screenActive() ? override() : undefined)));
   return (
     <GatherBody
       gathering={props.gathering}
@@ -230,7 +238,6 @@ function VisitGather(props: {
 
 function StandaloneGather(props: Gathering): JSX.Element {
   useClaimSpaceShell();
-  const controlsReady = useStageReady('after-controls');
   return (
     <SpaceStageTemplate
       spaceName={props.visit.spaceName}
@@ -252,7 +259,7 @@ function StandaloneGather(props: Gathering): JSX.Element {
     >
       <GatherBody
         gathering={props}
-        controlsReady={controlsReady}
+        controlsReady={() => true}
         active={() => true}
       />
     </SpaceStageTemplate>

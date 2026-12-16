@@ -13,6 +13,7 @@ import {
 import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
 import type { CompanionFacts } from '@pkgs/game-companion-shared-ts/companion-session';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
@@ -328,27 +329,49 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
   );
 }
 
-function useMenuStart(props: FrameProps) {
+export function useMenuStart(props: {
+  readonly model: Pick<
+    GameSessionScreenModel,
+    | 'current'
+    | 'elsewhere'
+    | 'canCreate'
+    | 'quickStart'
+    | 'connected'
+    | 'entry'
+    | 'startBots'
+    | 'challenge'
+    | 'openTable'
+  >;
+  readonly mode: PlayMode;
+}) {
   const model = props.model;
   const device = useSpaceSessionStatus();
+  const sync = useSyncEngine();
   const mode = untrack(() => props.mode);
   const launch = useGameLaunch(mode);
   let requested = launch !== undefined;
   const [opening, setOpening] = createSignal(requested);
   createEffect(
-    () =>
-      requested &&
-      !device?.readOnly &&
-      model.current() === null &&
-      model.elsewhere() === null &&
-      model.canCreate() &&
-      (mode === 'vs-bot'
-        ? model.quickStart()
-        : model.connected() && (launch !== 'local' || model.entry().local)),
-    (allowed) => {
-      if (!requested) return;
+    (): 'wait' | 'skip' | 'start' => {
+      if (
+        !requested ||
+        device?.readOnly ||
+        model.current() !== null ||
+        model.elsewhere() !== null
+      )
+        return 'skip';
+      if (mode === 'vs-bot')
+        return model.quickStart() && model.canCreate() ? 'start' : 'skip';
+      if (!sync.status().online) return 'skip';
+      if (!model.connected()) return 'wait';
+      return model.canCreate() && (launch !== 'local' || model.entry().local)
+        ? 'start'
+        : 'skip';
+    },
+    (action) => {
+      if (action === 'wait' || !requested) return;
       requested = false;
-      if (!allowed) {
+      if (action !== 'start') {
         setOpening(false);
         return;
       }

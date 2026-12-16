@@ -127,6 +127,47 @@ function validatePublication(
 
 const HINT_MAX_EXPANSIONS = 50_000;
 
+function positionKey(
+  position: Pick<SokobanPosition, 'worker' | 'crates'>
+): string {
+  const crates = [...position.crates]
+    .map((crate) => `${crate.x},${crate.y}`)
+    .sort()
+    .join(';');
+  return `${position.worker.x},${position.worker.y}|${crates}`;
+}
+
+let starterWitnesses: Map<string, ReadonlyMap<string, string>> | undefined;
+
+function starterWitnessFor(
+  reader: Reader,
+  definition: string
+): ReadonlyMap<string, string> | undefined {
+  if (starterWitnesses === undefined) {
+    starterWitnesses = new Map();
+    for (const puzzle of sokobanStarterPack.puzzles) {
+      const board = reader.board(puzzle.definition);
+      if (!board.valid || !puzzle.witness?.length) continue;
+      const start = initialSokobanPosition(board.value);
+      if (!start.valid) continue;
+      const byPosition = new Map<string, string>();
+      let current = start.value;
+      for (const action of puzzle.witness) {
+        const direction = decodeSokobanAction(action);
+        if (!direction.valid) break;
+        const key = positionKey(current);
+        if (!byPosition.has(key)) byPosition.set(key, action);
+        const next = applySokobanMove(board.value, current, direction.value);
+        if (!next.valid) break;
+        current = next.value;
+      }
+      if (byPosition.size > 0)
+        starterWitnesses.set(puzzle.definition, byPosition);
+    }
+  }
+  return starterWitnesses.get(definition);
+}
+
 function hintOf(
   reader: Reader,
   definition: string,
@@ -135,6 +176,10 @@ function hintOf(
   const read = reader.position(definition, state);
   if (!read.valid) return null;
   const { board, position } = read.value;
+  const witness = starterWitnessFor(reader, definition)?.get(
+    positionKey(position)
+  );
+  if (witness !== undefined) return witness;
   const solved = solveSokobanByPushes(
     { ...board, worker: position.worker, crates: position.crates },
     { maxExpansions: HINT_MAX_EXPANSIONS }

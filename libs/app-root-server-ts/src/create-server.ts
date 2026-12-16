@@ -5,7 +5,10 @@ import {
   API_PATH_PREFIX,
   createAuthProvider,
 } from '@libs/app-root-shared-ts/auth-provider';
-import { apiCors } from '@libs/app-root-shared-ts/cors';
+import {
+  allowedCorsOriginsForServer,
+  createApiCors,
+} from '@libs/app-root-shared-ts/cors';
 import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
 import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
 import { AuthApiRoutes } from '@libs/auth-server-ts/auth-routes';
@@ -144,7 +147,7 @@ function createApiErrorHandler(
     const traceId = currentCorrelation().traceId ?? requestTraceId;
     return c.json(
       {
-        error: message,
+        error: exposeTraceId ? message : 'Internal server error',
         ...traceIdField(exposeTraceId, traceId),
       },
       500
@@ -246,7 +249,15 @@ function createServerRouter(args: {
 
   const shell = new Hono<ApiHonoEnv<AuthContext>>()
     .use('*', createRequestTelemetryMiddleware(env.clock.now))
-    .use('*', apiCors)
+    .use(
+      '*',
+      createApiCors(
+        allowedCorsOriginsForServer({
+          serverUrl: env.serverUrl,
+          protection,
+        })
+      )
+    )
     .route('/', createCompanionAudioApp(env.blob, protection !== 'production'))
     .use(
       '*',

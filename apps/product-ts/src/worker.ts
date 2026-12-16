@@ -41,7 +41,12 @@ export default {
         publisher !== undefined && /^ca-pub-\d{16}$/.test(publisher)
           ? new Response(
               `google.com, ${publisher.slice(3)}, DIRECT, f08c47fec0942fa0\n`,
-              { headers: { 'content-type': 'text/plain; charset=utf-8' } }
+              {
+                headers: {
+                  'content-type': 'text/plain; charset=utf-8',
+                  'x-content-type-options': 'nosniff',
+                },
+              }
             )
           : new Response(null, { status: 404 })
       );
@@ -49,7 +54,10 @@ export default {
     if (path === '/robots.txt') {
       return Promise.resolve(
         new Response('User-agent: *\nAllow: /\n', {
-          headers: { 'content-type': 'text/plain; charset=utf-8' },
+          headers: {
+            'content-type': 'text/plain; charset=utf-8',
+            'x-content-type-options': 'nosniff',
+          },
         })
       );
     }

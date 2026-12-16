@@ -131,8 +131,11 @@ test('storybook integration: closing the literal two-line outcome reveals the fi
 // regression: game-record-current-selection-labeled-live
 for (const sample of [
   { story: 'stage--your-turn', says: null },
-  { story: 'stage--connection-needed', says: 'Moves need a connection' },
-  { story: 'stage--offline-local', says: 'Your local game can continue' },
+  {
+    story: 'stage--connection-needed',
+    says: 'Moves in this game need a connection.',
+  },
+  { story: 'stage--offline-local', says: null },
   { story: 'stage--move-waiting', says: 'when the connection returns' },
   { story: 'stage--stopped', says: 'Game stopped.' },
   { story: 'stage--earlier-move', says: 'Move 3 of 8, Red circle' },
@@ -146,6 +149,10 @@ for (const sample of [
       await open(page, sample.story, { width, height: 900 });
       const content = page.getByTestId('game-session-content');
       await expect(content.getByText('Live', { exact: true })).toHaveCount(0);
+      if (sample.story === 'stage--offline-local')
+        await expect(
+          page.getByTestId('game-session-connection-needed')
+        ).toHaveCount(0);
       if (sample.says !== null)
         await expect(
           page.getByText(sample.says, { exact: false }).first()

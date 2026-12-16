@@ -56,7 +56,9 @@ export function GamePlayerRail(props: GamePlayerRailProps): JSX.Element {
         .toArray()
         .filter(
           (node) =>
-            node instanceof Element && node.getAttribute('role') === 'listitem'
+            node instanceof Element &&
+            (node.hasAttribute('data-seat-item') ||
+              node.getAttribute('role') === 'listitem')
         ).length
   );
   return (
@@ -223,6 +225,7 @@ export function GamePlayerChip(props: GamePlayerChipProps): JSX.Element {
     <div
       class="box min-w-0 flex-1"
       role={props.placeTestId === undefined ? 'listitem' : undefined}
+      data-seat-item=""
       aria-current={active() ? 'step' : undefined}
       data-active={active() ? 'true' : 'false'}
       data-state={props.state?.kind}
@@ -261,7 +264,12 @@ export function GamePlayerChip(props: GamePlayerChipProps): JSX.Element {
   return (
     <Show when={props.placeTestId} fallback={chip()}>
       {(place) => (
-        <div class="box min-w-0" role="listitem" data-testid={place()}>
+        <div
+          class="box min-w-0"
+          data-seat-item=""
+          role="listitem"
+          data-testid={place()}
+        >
           {chip()}
         </div>
       )}

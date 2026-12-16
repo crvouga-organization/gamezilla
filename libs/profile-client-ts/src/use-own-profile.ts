@@ -5,6 +5,7 @@ import type {
   ProfileIdentity,
   ProfileScreenStatus,
 } from './profile-screen-view';
+import { useProfileBootstrapState } from './profile-provider';
 import { useMyProfileId } from './public-use-my-profile-id';
 import { useProfileRow } from './public-use-profile-row';
 import { useFirstSyncError } from './use-first-sync-error';
@@ -15,13 +16,23 @@ export function useOwnProfile() {
   const profileId = useMyProfileId();
   const profile = useProfileRow(profileId);
   const firstSyncError = useFirstSyncError();
+  const bootstrapState = useProfileBootstrapState();
   const row = createMemo(() => {
     const current = profile.row();
     return engine.paintReady() && current?.id === profileId() ? current : null;
   });
   const standInName = useStandInName(row);
   const status = createMemo((): ProfileScreenStatus => {
-    if (!engine.paintReady() || (profile.isLoading() && row() === null))
+    const id = profileId();
+    const bootstrap = bootstrapState(id);
+    if (
+      !engine.paintReady() ||
+      id === null ||
+      (row() === null &&
+        (profile.isLoading() ||
+          bootstrap === 'settling' ||
+          bootstrap === 'ensured'))
+    )
       return 'loading';
     return row() === null && firstSyncError() ? 'failed' : 'ready';
   });

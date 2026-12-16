@@ -83,11 +83,14 @@ export const claimUsernameMutation = defineMutation({
     const username = normalizeUsername(rawUsername).toLowerCase();
     const validationError = validateUsername(username, contentRulesIn(env));
     if (validationError !== null) usernameFailure(validationError);
-    const now = env.now().toISOString();
+    const authoritativeNow = (env.serverNow ?? env.now)();
+    const now = authoritativeNow.toISOString();
     await seedProfile(tx, env, serializeDefaultAvatarConfig(env.actorId));
     const row = await getUsernameRow(tx, env.actorId);
     if (row.username === username) return;
-    if (!canChangeUsername(row.username_changed_at, env.now().getTime())) {
+    if (
+      !canChangeUsername(row.username_changed_at, authoritativeNow.getTime())
+    ) {
       throw new MutationError(
         'USERNAME_COOLDOWN',
         'Username was changed recently.'

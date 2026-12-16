@@ -179,6 +179,12 @@ function createLockOn(
     setLock(null);
   };
   onCleanup(stopCountdown);
+  createEffect(
+    () => `${props.position}\0${props.syncKey}`,
+    (value, previous) => {
+      if (previous !== undefined && value !== previous) stopCountdown();
+    }
+  );
   createEffect(canFire, (live) => {
     if (!live) release();
   });

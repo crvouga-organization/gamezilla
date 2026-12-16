@@ -1,13 +1,14 @@
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { Preferences } from './preferences';
 import { SoundAuditionExample } from './sound-audition.example';
 
 const meta = {
   id: 'foundations-sound-audition',
   title: 'Foundations/SoundAudition',
-  component: SoundAuditionExample,
+  component: Preferences,
   tags: ['autodocs'],
-} satisfies Meta<typeof SoundAuditionExample>;
+} satisfies Meta<typeof Preferences>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

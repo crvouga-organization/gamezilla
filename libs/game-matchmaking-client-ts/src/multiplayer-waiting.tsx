@@ -152,13 +152,15 @@ function WaitingElapsed(props: {
 }): JSX.Element {
   const tick = createMemo(() => ({ seconds: props.search.seconds }));
   return (
-    <Phrase purpose="citation">
-      <Show when={tick()} keyed>
-        {(shown) => (
-          <ElapsedWords seconds={shown.seconds} offline={props.offline} />
-        )}
-      </Show>
-    </Phrase>
+    <Show when={tick()} keyed>
+      {(shown) => (
+        <Phrase purpose="citation">
+          <span class="tabular-nums inline-block min-w-12 text-center">
+            <ElapsedWords seconds={shown.seconds} offline={props.offline} />
+          </span>
+        </Phrase>
+      )}
+    </Show>
   );
 }
 
@@ -209,17 +211,26 @@ function ElapsedWords(props: {
 function WaitingRange(props: {
   readonly range: OpponentSearchRange;
 }): JSX.Element {
+  const shown = createMemo(() => ({
+    widest: props.range.widest,
+    radius: props.range.radius,
+    maxRadius: props.range.maxRadius,
+  }));
   return (
-    <Phrase purpose="citation" testId="multiplayer-waiting-range">
-      <Phrase purpose="citation">
-        <Show
-          when={props.range.widest}
-          fallback={<Trans>Matching within ±{props.range.radius} rating</Trans>}
-        >
-          <Trans>Widest rating range (±{props.range.maxRadius})</Trans>
-        </Show>
-      </Phrase>
-    </Phrase>
+    <Show when={shown()} keyed>
+      {(range) => (
+        <Phrase purpose="citation" testId="multiplayer-waiting-range">
+          <span class="tabular-nums">
+            <Show
+              when={range.widest}
+              fallback={<Trans>Matching within ±{range.radius} rating</Trans>}
+            >
+              <Trans>Widest rating range (±{range.maxRadius})</Trans>
+            </Show>
+          </span>
+        </Phrase>
+      )}
+    </Show>
   );
 }
 

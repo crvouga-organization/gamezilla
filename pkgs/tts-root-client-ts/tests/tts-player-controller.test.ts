@@ -127,3 +127,22 @@ test('createTtsPlayerController applies calibrated speech loudness and syncs liv
   expect(player.getSnapshot().isPlaying).toBe(false);
   player.dispose();
 });
+
+test('non-ignorable play rejections reset playing state and settle settledStart cleanly', async () => {
+  const memory = createInMemoryAudioPlaybackPort();
+  const audio: AudioPlaybackPort = {
+    ...memory,
+    createPlayer(source, kind) {
+      const target = memory.createPlayer(source, kind);
+      target.play = () => Promise.reject(new Error('decode failed'));
+      return target;
+    },
+  };
+  const player = createTtsPlayerController({ audio });
+  const start = player.play('https://cdn/broken.mp3');
+  await start;
+  await flush();
+  await player.settledStart();
+  expect(player.getSnapshot().isPlaying).toBe(false);
+  player.dispose();
+});

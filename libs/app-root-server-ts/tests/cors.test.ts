@@ -1,6 +1,11 @@
 // regression: auth-responses-missing-cors
 import { describe, expect, test } from 'bun:test';
-import { apiCors, preflightResponse } from '@libs/app-root-shared-ts/cors';
+import {
+  allowedCorsOriginsForServer,
+  apiCors,
+  createApiCors,
+  preflightResponse,
+} from '@libs/app-root-shared-ts/cors';
 import { Hono } from 'hono';
 
 async function reflectsOriginOnPost(): Promise<void> {
@@ -125,4 +130,37 @@ describe('apiCors', () => {
     'document: recreating Response with undefined body empties JSON (RN/Hono)',
     recreatedResponseLosesBody
   );
+  test('production CORS restricts origins to allowlist and Capacitor origins', async () => {
+    const allowed = allowedCorsOriginsForServer({
+      serverUrl: 'https://api.gamezilla.app',
+      protection: 'production',
+    });
+    const app = new Hono()
+      .use('*', createApiCors(allowed))
+      .get('/x', (c) => c.json({ ok: true }));
+
+    for (const okOrigin of [
+      'https://www.gamezilla.app',
+      'https://gamezilla.app',
+      'capacitor://localhost',
+      'https://localhost',
+    ]) {
+      const res = await app.request('http://harness.local/x', {
+        headers: { origin: okOrigin },
+      });
+      expect(res.status).toBe(200);
+      expect(res.headers.get('Access-Control-Allow-Origin')).toBe(okOrigin);
+    }
+
+    const badGet = await app.request('http://harness.local/x', {
+      headers: { origin: 'https://evil.example' },
+    });
+    expect(badGet.headers.get('Access-Control-Allow-Origin')).toBeNull();
+
+    const badPre = await app.request('http://harness.local/x', {
+      method: 'OPTIONS',
+      headers: { origin: 'https://evil.example' },
+    });
+    expect(badPre.status).toBe(403);
+  });
 });

@@ -59,9 +59,69 @@ const client = createClient(env, {
   offlineController: offline,
 });
 
-function AppBoot(): JSX.Element {
+function createAfterRevealLoader() {
+  let revealed = false;
+  let disposed = false;
+  let cancelSchedule: (() => void) | undefined;
+  let waiters: Array<() => void> = [];
+  const flush = (): void => {
+    cancelSchedule = undefined;
+    if (disposed || revealed) return;
+    revealed = true;
+    for (const notify of waiters.splice(0)) notify();
+  };
+  const scheduleReveal = (
+    opening: ReturnType<typeof useBrowserOpening>
+  ): void => {
+    const runAfterReveal = (): void => {
+      if (disposed) return;
+      if (typeof requestIdleCallback === 'function') {
+        const id = requestIdleCallback(flush, { timeout: 1_500 });
+        cancelSchedule = () => cancelIdleCallback(id);
+      } else {
+        const id = setTimeout(flush, 150);
+        cancelSchedule = () => clearTimeout(id);
+      }
+    };
+    if (opening) opening.afterReveal(runAfterReveal);
+    else runAfterReveal();
+  };
+  const deferUiAgent = <T,>(load: () => Promise<T>) =>
+    deferredModule(
+      () =>
+        new Promise<T>((resolve, reject) => {
+          if (disposed) return;
+          const start = (): void => {
+            if (!disposed) void load().then(resolve, reject);
+          };
+          if (revealed) start();
+          else waiters.push(start);
+        })
+    );
+  const dispose = (): void => {
+    disposed = true;
+    cancelSchedule?.();
+    cancelSchedule = undefined;
+    waiters = [];
+  };
+  return { scheduleReveal, deferUiAgent, dispose };
+}
+
+function AppBoot(props: {
+  readonly scheduleAgentReveal: (
+    opening: ReturnType<typeof useBrowserOpening>
+  ) => void;
+  readonly onDisposeAgent: () => void;
+}): JSX.Element {
   const opening = useBrowserOpening();
-  opening?.afterReveal(preloadNavigation);
+  props.scheduleAgentReveal(opening);
+  opening?.afterReveal(() => {
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(() => void preloadNavigation(), { timeout: 1_500 });
+    } else {
+      setTimeout(() => void preloadNavigation(), 150);
+    }
+  });
   opening?.afterReveal(() => env.audio.prepareForInteraction?.());
   prepareOfflinePlay(opening, offline, env.network);
   bootBrowserObservability({
@@ -82,6 +142,7 @@ function AppBoot(): JSX.Element {
   window.addEventListener('pagehide', onPageHide);
   onCleanup(() => {
     window.removeEventListener('pagehide', onPageHide);
+    props.onDisposeAgent();
     void client.close();
   });
   return <client.App />;
@@ -89,6 +150,7 @@ function AppBoot(): JSX.Element {
 
 function renderAppBoot(root: HTMLElement): void {
   root.replaceChildren();
+  const uiAgent = createAfterRevealLoader();
   const dispose = renderApplication(
     () => (
       <BrowserOpening
@@ -96,12 +158,21 @@ function renderAppBoot(root: HTMLElement): void {
         timers={wallTimers}
         frames={wallWebAnimationFramePort()}
       >
-        <AppBoot />
+        <AppBoot
+          scheduleAgentReveal={uiAgent.scheduleReveal}
+          onDisposeAgent={uiAgent.dispose}
+        />
       </BrowserOpening>
     ),
-    root
+    root,
+    uiAgent.deferUiAgent
   );
-  if (import.meta.hot) import.meta.hot.dispose(dispose);
+  if (import.meta.hot) {
+    import.meta.hot.dispose(() => {
+      uiAgent.dispose();
+      dispose();
+    });
+  }
 }
 
 renderAppBoot(root);

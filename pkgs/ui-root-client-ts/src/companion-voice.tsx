@@ -76,6 +76,11 @@ const KEPT: ReadonlySet<string> = new Set([
 const LOAD_TIMEOUT_MS = 3000;
 const FOCUS_LINGER_MS = 1200;
 const STALLED_PLAYER_MS = 15000;
+const SILENCED_SCOPES: ReadonlySet<string> = new Set([
+  'puzzle',
+  'puzzle-review',
+  'pack',
+]);
 
 function delay(query: CompanionQuery) {
   switch (query.concept) {
@@ -412,9 +417,17 @@ export function CompanionVoiceProvider(props: CompanionVoiceProps) {
     caption: () => line().text,
     focus,
     show(source, prompt) {
+      const previousScope = scope;
       timers.clearTimeout(release);
       setOwner(source);
       scope = prompt.scope;
+      if (
+        previousScope !== undefined &&
+        previousScope !== prompt.scope &&
+        SILENCED_SCOPES.has(previousScope)
+      ) {
+        director.silence();
+      }
       if (!untrack(muted) && visibility?.isVisible() !== false)
         director.show(prompt);
     },
@@ -424,7 +437,8 @@ export function CompanionVoiceProvider(props: CompanionVoiceProps) {
       release = timers.setTimeout(() => {
         if (untrack(owner) !== source) return;
         setOwner(undefined);
-        if (unmounted && scope === 'puzzle') director.silence();
+        if (unmounted && scope !== undefined && SILENCED_SCOPES.has(scope))
+          director.silence();
         else director.leave();
       }, 0);
     },

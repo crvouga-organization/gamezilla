@@ -7,16 +7,35 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return isRecord(value) && !Array.isArray(value);
+}
+
+function isValidTopicPushSeqs(value: unknown): boolean {
+  if (value === undefined) return true;
+  if (!isPlainRecord(value)) return false;
+  for (const [topic, pushSeq] of Object.entries(value)) {
+    if (
+      topic.length === 0 ||
+      typeof pushSeq !== 'string' ||
+      pushSeq.length === 0
+    )
+      return false;
+  }
+  return true;
+}
+
 function isAcceptedVerdict(verdict: unknown, pending: Set<string>): boolean {
-  if (!isRecord(verdict)) return false;
-  const { mutationId, status, code, message } = verdict;
+  if (!isPlainRecord(verdict)) return false;
+  const { mutationId, status, code, message, meta } = verdict;
   if (typeof mutationId !== 'string' || !pending.delete(mutationId))
     return false;
+  if (status === 'applied') return true;
   return (
-    status === 'applied' ||
-    (status === 'rejected' &&
-      typeof code === 'string' &&
-      typeof message === 'string')
+    status === 'rejected' &&
+    typeof code === 'string' &&
+    typeof message === 'string' &&
+    (meta === undefined || isPlainRecord(meta))
   );
 }
 
@@ -24,8 +43,8 @@ export function validMutationResponse(
   value: unknown,
   mutations: readonly MutationUploadRow[]
 ): value is MutationUploadResult {
-  if (!isRecord(value)) return false;
-  const { ok, serverTimeMs, ackSeq, verdicts } = value;
+  if (!isPlainRecord(value)) return false;
+  const { ok, serverTimeMs, ackSeq, verdicts, topicPushSeqs } = value;
   if (
     ok !== true ||
     !Number.isFinite(serverTimeMs) ||
@@ -33,7 +52,8 @@ export function validMutationResponse(
     !Number.isSafeInteger(ackSeq) ||
     ackSeq < 0 ||
     !Array.isArray(verdicts) ||
-    verdicts.length !== mutations.length
+    verdicts.length !== mutations.length ||
+    !isValidTopicPushSeqs(topicPushSeqs)
   )
     return false;
   const pending = new Set(mutations.map((row) => row.id));

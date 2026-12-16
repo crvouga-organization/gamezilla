@@ -21,9 +21,13 @@ import type {
 export function postgresTransactionClause(
   mode: SqlTransactionMode | undefined
 ): string {
-  return mode === 'read-only-snapshot'
-    ? 'ISOLATION LEVEL REPEATABLE READ READ ONLY'
-    : 'ISOLATION LEVEL SERIALIZABLE';
+  if (mode === 'read-only-snapshot') {
+    return 'ISOLATION LEVEL REPEATABLE READ READ ONLY';
+  }
+  if (mode === 'read-committed') {
+    return 'ISOLATION LEVEL READ COMMITTED';
+  }
+  return 'ISOLATION LEVEL SERIALIZABLE';
 }
 
 export function readLastInsertRowid(
@@ -245,56 +249,109 @@ export function wrapPgPoolWithSearchPathPin(
   return pool;
 }
 
+export type PgSessionTxControl = {
+  readonly guard: <T>(run: () => Promise<T>) => Promise<T>;
+  readonly closeAndDrain: () => Promise<void>;
+  readonly isClosed: () => boolean;
+};
+
+export function createPgSessionTxControl(): PgSessionTxControl {
+  let closed = false;
+  const inFlight = new Set<Promise<void>>();
+  return {
+    isClosed: () => closed,
+    guard: <T>(run: () => Promise<T>): Promise<T> => {
+      if (closed) {
+        return Promise.reject(
+          new Error(
+            'Transaction has already ended; queries are not permitted after transaction completion'
+          )
+        );
+      }
+      let p: Promise<T>;
+      try {
+        p = run();
+      } catch (error) {
+        p = Promise.reject(error);
+      }
+      const tracked = p.then(
+        () => {
+          inFlight.delete(tracked);
+        },
+        () => {
+          inFlight.delete(tracked);
+        }
+      );
+      inFlight.add(tracked);
+      return p;
+    },
+    closeAndDrain: async (): Promise<void> => {
+      closed = true;
+      while (inFlight.size > 0) {
+        await Promise.all([...inFlight]);
+      }
+    },
+  };
+}
+
 export function createPgSessionClient(
   poolClient: PgExecutor,
-  dbScope: PostgresDbScope
+  dbScope: PostgresDbScope,
+  control: PgSessionTxControl = createPgSessionTxControl()
 ): PostgresSqlClient {
   const self: PostgresSqlClient = {
     dbScope,
     connect: async () => {},
     disconnect: async () => {},
-    query: async <T extends Record<string, unknown>>(
-      query: Sql<T>
-    ): Promise<T[]> => {
-      const [text, vals] = questionMarkParamsToDollarParams(
-        query.sql,
-        query.values
-      );
-      const res = await poolClient.query(text, vals);
-      return pgQueryRows<T>(res);
-    },
-    run: async (query: Sql<unknown>): Promise<RunResult> => {
-      const [text, vals] = questionMarkParamsToDollarParams(
-        query.sql,
-        query.values
-      );
-      const res = await poolClient.query(text, vals);
-      return pgRunResultFromQuery(res);
-    },
+    query: <T extends Record<string, unknown>>(query: Sql<T>): Promise<T[]> =>
+      control.guard(async () => {
+        const [text, vals] = questionMarkParamsToDollarParams(
+          query.sql,
+          query.values
+        );
+        const res = await poolClient.query(text, vals);
+        return pgQueryRows<T>(res);
+      }),
+    run: (query: Sql<unknown>): Promise<RunResult> =>
+      control.guard(async () => {
+        const [text, vals] = questionMarkParamsToDollarParams(
+          query.sql,
+          query.values
+        );
+        const res = await poolClient.query(text, vals);
+        return pgRunResultFromQuery(res);
+      }),
     prepare: <T extends Record<string, unknown>>(
       query: Sql<T>
     ): PreparedStatement<T> => {
       const statementSql = query.sql;
       return {
-        query: async (params?: Value[]) => {
-          const [text, vals] = questionMarkParamsToDollarParams(
-            statementSql,
-            params
-          );
-          const res = await poolClient.query(text, vals);
-          return pgQueryRows<T>(res);
-        },
-        run: async (params?: Value[]) => {
-          const [text, vals] = questionMarkParamsToDollarParams(
-            statementSql,
-            params
-          );
-          const res = await poolClient.query(text, vals);
-          return pgRunResultFromQuery(res);
-        },
+        query: (params?: Value[]) =>
+          control.guard(async () => {
+            const [text, vals] = questionMarkParamsToDollarParams(
+              statementSql,
+              params
+            );
+            const res = await poolClient.query(text, vals);
+            return pgQueryRows<T>(res);
+          }),
+        run: (params?: Value[]) =>
+          control.guard(async () => {
+            const [text, vals] = questionMarkParamsToDollarParams(
+              statementSql,
+              params
+            );
+            const res = await poolClient.query(text, vals);
+            return pgRunResultFromQuery(res);
+          }),
       };
     },
     transaction: async <T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> => {
+      if (control.isClosed()) {
+        throw new Error(
+          'Transaction has already ended; queries are not permitted after transaction completion'
+        );
+      }
       return fn(self);
     },
   };

@@ -78,3 +78,49 @@ test('malformed batch verdicts preserve every queued write until a complete retr
     )
   );
 });
+
+test('malformed topicPushSeqs and rejection meta reject the response before retiring work', async () => {
+  for (const badResponse of [
+    (good: ReturnType<typeof applied>) => ({
+      ...good,
+      topicPushSeqs: { '': '1' },
+    }),
+    (good: ReturnType<typeof applied>) => ({
+      ...good,
+      topicPushSeqs: { friends: '' },
+    }),
+    (good: ReturnType<typeof applied>) => ({
+      ...good,
+      verdicts: good.verdicts.map((v) => ({
+        mutationId: v.mutationId,
+        status: 'rejected',
+        code: 'bad',
+        message: 'bad',
+        meta: ['not-a-record'],
+      })),
+    }),
+  ]) {
+    const db = await queueWith([JSON.stringify({ n: 1 })]);
+    let calls = 0;
+    try {
+      const result = await drain(db, async (rows) => {
+        calls += 1;
+        if (calls > 1) return applied(rows);
+        return badResponse(applied(rows)) as unknown as ReturnType<
+          typeof applied
+        >;
+      });
+      expect(calls).toBe(2);
+      expect(result.errors).toHaveLength(1);
+      expect(
+        await db.query(
+          sql<{
+            id: string;
+          }>`SELECT id FROM sync_engine_mutations WHERE deleted_at IS NULL`
+        )
+      ).toEqual([]);
+    } finally {
+      await db.disconnect();
+    }
+  }
+});

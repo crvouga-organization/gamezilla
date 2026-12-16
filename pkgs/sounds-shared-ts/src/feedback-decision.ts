@@ -431,24 +431,21 @@ export function decideFeedback(
   context: FeedbackContext
 ): FeedbackDecision {
   const family = sounds.forEvent(occurrence.event, context.theme);
+  if (family === null) return skipDecision(state, 'silent-event');
   const actionId = occurrence.actionId;
-  const alreadySeen =
+  if (
     actionId !== undefined &&
     actionId.length > 0 &&
-    state.seenActionIds.includes(actionId);
-  const stateWithAction: FeedbackState = {
-    ...state,
-    seenActionIds: recordActionId(state.seenActionIds, actionId),
-  };
-  if (family === null) return skipDecision(stateWithAction, 'silent-event');
-  if (alreadySeen) {
-    return skipDecision(stateWithAction, 'deduped-action', family.id);
+    state.seenActionIds.includes(actionId)
+  ) {
+    return skipDecision(state, 'deduped-action', family.id);
   }
-  const blocked =
-    checkContextGates(family, occurrence, context) ??
-    checkTimingGates(state, family, occurrence);
-  if (blocked !== null)
-    return skipDecision(stateWithAction, blocked, family.id);
+  const contextBlocked = checkContextGates(family, occurrence, context);
+  if (contextBlocked !== null)
+    return skipDecision(state, contextBlocked, family.id);
+  const timingBlocked = checkTimingGates(state, family, occurrence);
+  if (timingBlocked !== null)
+    return skipDecision(state, timingBlocked, family.id);
   const volume = computeEffectiveVolume(
     family,
     occurrence,
@@ -456,8 +453,12 @@ export function decideFeedback(
     clampUnit(occurrence.intensity ?? 1)
   );
   if (volume <= 0) {
-    return skipDecision(stateWithAction, 'zero-volume', family.id);
+    return skipDecision(state, 'zero-volume', family.id);
   }
+  const stateWithAction: FeedbackState = {
+    ...state,
+    seenActionIds: recordActionId(state.seenActionIds, actionId),
+  };
   return buildPlayedDecision({
     state,
     stateWithAction,

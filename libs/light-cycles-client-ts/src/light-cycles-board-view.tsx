@@ -203,7 +203,7 @@ function useArenaCues(
         space > 0 &&
         space <= 2
       )
-        untrack(() => cues.feel?.('danger'));
+        untrack(() => cues.play('danger'));
     }
   );
 }

@@ -183,7 +183,7 @@ export function SignInModal(props: SignInModalProps): JSX.Element {
         }}
         onContinueWithEmail={email.open}
       />
-      <Show when={capabilities.email}>
+      <Show when={capabilities.email && email.visible()}>
         <EmailSignInSurface
           visible={email.visible()}
           onClose={email.close}

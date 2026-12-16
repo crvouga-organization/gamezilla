@@ -130,7 +130,7 @@
   (width >= 550px) and (height < 440px)
 ) {
   [data-game-column] > * + .railed {
-    --game-side-head: 6.5rem;
+    --game-side-head: 5.25rem;
   }
   [data-game-column]:has(> .railed)
     > :is([data-game-heading], [data-screen-intro]):first-child:not(
@@ -146,7 +146,7 @@
     justify-content: center;
     gap: var(--ui-space-1);
     inline-size: clamp(16rem, 32cqi, var(--ui-max-width-panel));
-    block-size: 6.5rem;
+    block-size: 5.25rem;
     padding-block: var(--ui-space-2);
     padding-inline: var(--ui-space-4);
     border-block-end: 1px solid var(--ui-color-border);
@@ -185,7 +185,7 @@
     }
     & > [data-game-slot="companion"] {
       grid-area: 2 / 2;
-      block-size: 9.5rem;
+      block-size: 8.5rem;
       &:has([data-companion-figures]) {
         block-size: clamp(10rem, 43cqb, 26rem);
         justify-content: flex-start;
@@ -202,7 +202,7 @@
       grid-area: 3 / 2;
       align-self: stretch;
       overflow: auto;
-      padding: var(--ui-space-2);
+      padding: var(--ui-space-1) var(--ui-space-2);
       border-block-end: 1px solid var(--ui-color-border);
     }
     & [data-game-information] {
@@ -239,7 +239,7 @@
   .railed > [data-game-slot="controls"][data-component="GameControls"] {
     grid-area: 6 / 2;
     align-items: stretch;
-    padding: var(--ui-space-3);
+    padding: var(--ui-space-2) var(--ui-space-3);
     border-block-start: 1px solid var(--ui-color-border);
     max-height: 42cqb;
     overflow: auto;
