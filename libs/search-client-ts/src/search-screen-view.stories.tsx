@@ -242,3 +242,43 @@ export const IdleWithFriendRequests: Story = {
     />
   ),
 };
+
+/**
+ * Mobile shell with a minimized live space docked above the tab bar and an
+ * iPhone bottom safe-area inset: scrollable results reach the dock cleanly
+ * with zero extra bottom safe-area gap and 16px horizontal pill alignment.
+ */
+export const WithMinimizedSpace: Story = {
+  args: { recentQueries: ['jordan', 'morgan'] },
+  parameters: { minimizedSpace: 'live', safeArea: 'iphone' },
+  render: (args) => (
+    <SearchScreenView
+      query={args.query}
+      recentQueries={args.recentQueries}
+      search={args.search}
+      denial={args.denial}
+      renderUserRow={args.renderUserRow}
+      aside={args.aside}
+      requests={args.requests}
+      onQueryChange={args.onQueryChange}
+      onSelectRecent={args.onSelectRecent}
+      onClearRecent={args.onClearRecent}
+      suggestions={<StorySuggestions />}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pill = await canvas.findByTestId('space-miniplayer');
+    await expect(pill).toBeVisible();
+    if (canvasElement.ownerDocument.documentElement.clientWidth < 768) {
+      await expect(pill.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+        16
+      );
+      for (const safeBody of canvasElement.querySelectorAll(
+        '[data-tab-viewport] .safeBottom'
+      )) {
+        await expect(getComputedStyle(safeBody).paddingBottom).toBe('0px');
+      }
+    }
+  },
+};
