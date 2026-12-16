@@ -25,11 +25,6 @@ export async function renderMarkup(
       await Promise.resolve();
     }
     flush();
-    for (const host of view.container.querySelectorAll(
-      '.themeHost[data-theme]'
-    )) {
-      host.removeAttribute('data-theme');
-    }
     return view.container.innerHTML;
   } finally {
     view.unmount();

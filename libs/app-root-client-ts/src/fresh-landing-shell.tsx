@@ -149,7 +149,7 @@ export function FreshLandingShell(props: {
       <AppPreferences
         kv={kv}
         motion={ports.motion}
-        location="application"
+        location="embedded"
         viewport={props.viewport}
       >
         <Router>
