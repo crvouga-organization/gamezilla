@@ -1,5 +1,6 @@
 import { GamePreferencesDevice } from '@libs/game-menu-client-ts/game-preferences-device';
 import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
+import { advanceStoryTime } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SokobanHistory } from './sokoban-history.example';
@@ -275,9 +276,8 @@ export const LetterKeyRecovery: Story = {
     board.focus();
     await userEvent.keyboard('aawdd');
     await expect(canvas.getByTestId('sokoban-solved')).toBeVisible();
-    await userEvent.click(
-      await canvas.findByTestId('game-result-close', {}, { timeout: 3000 })
-    );
+    advanceStoryTime(canvasElement, 1250);
+    await userEvent.click(await canvas.findByTestId('game-result-close'));
     await userEvent.click(canvas.getByRole('button', { name: 'Restart' }));
     await expect(canvas.getByTestId('sokoban-counts')).toHaveAttribute(
       'data-moves',
@@ -335,9 +335,8 @@ export const CornerRecovery: Story = {
       'data-pushes',
       '2'
     );
-    await userEvent.click(
-      await canvas.findByTestId('game-result-close', {}, { timeout: 3000 })
-    );
+    advanceStoryTime(canvasElement, 1250);
+    await userEvent.click(await canvas.findByTestId('game-result-close'));
     await userEvent.click(canvas.getByRole('button', { name: 'Restart' }));
     await expect(canvas.getByTestId('sokoban-counts')).toHaveAttribute(
       'data-moves',

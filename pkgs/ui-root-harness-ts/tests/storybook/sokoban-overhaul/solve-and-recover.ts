@@ -59,6 +59,14 @@ async function solveBoard(page: Page, board: Locator, resting: ControlTops) {
       Math.round(element.getBoundingClientRect().top + window.scrollY)
     );
   expect(boardTop).toBe(resting.grid);
+  await expect(page.getByTestId('game-result-close')).toHaveCount(0);
+  await page
+    .locator('#storybook-root')
+    .evaluate((root) =>
+      root.dispatchEvent(
+        new CustomEvent('advance-story-time', { detail: 1250 })
+      )
+    );
   await expect(
     page.getByRole('button', { name: 'Undo', exact: true })
   ).toHaveCount(0);
