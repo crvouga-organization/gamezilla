@@ -27,6 +27,7 @@ import {
 } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import { queryBatchSize } from '@pkgs/sync-engine-server-ts/parse-batch-body';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import type { MiddlewareHandler } from 'hono';
 import { notifyClientConfigChannels } from './notify-client-config-channels';
@@ -129,21 +130,18 @@ type AttachRequestDatabaseArgs = {
   readonly clientConfigLatch: ClientConfigLatch;
 };
 
+type RequestConnections = NonNullable<Parameters<OpenSqlClient>[0]>;
+
 async function openObservedSqlClient(
   openSqlClient: OpenSqlClient,
-  connections?: number
+  connections?: RequestConnections
 ): Promise<SqlClient> {
-  return withSpan(
-    'db.open',
-    () =>
-      openSqlClient(connections === undefined ? undefined : { connections }),
-    {
-      [ATTR.DB_SYSTEM_NAME]: 'postgresql',
-      [ATTR.CODE_FILE_PATH]:
-        'libs/app-root-server-ts/src/request-db-middleware.ts',
-      [ATTR.CODE_FUNCTION_NAME]: 'openObservedSqlClient',
-    }
-  );
+  return withSpan('db.open', () => openSqlClient(connections), {
+    [ATTR.DB_SYSTEM_NAME]: 'postgresql',
+    [ATTR.CODE_FILE_PATH]:
+      'libs/app-root-server-ts/src/request-db-middleware.ts',
+    [ATTR.CODE_FUNCTION_NAME]: 'openObservedSqlClient',
+  });
 }
 
 async function materializeClientConfigIfNeeded(
@@ -167,7 +165,7 @@ async function materializeClientConfigIfNeeded(
 
 async function openRequestSqlClient(
   options: RequestDbMiddlewareOptions,
-  connections?: number
+  connections?: RequestConnections
 ): Promise<SqlClient> {
   const raw = await openObservedSqlClient(options.openSqlClient, connections);
   return attachRequestReadScope(
@@ -217,6 +215,17 @@ async function disconnectRequestSqlClient(sqlClient: SqlClient): Promise<void> {
 }
 
 export const READINESS_PATH = '/api/health/ready';
+const QUERY_PATH = '/api/query';
+
+async function requestConnections(
+  request: Request
+): Promise<RequestConnections | undefined> {
+  const { pathname } = new URL(request.url);
+  if (pathname === READINESS_PATH) return { connections: 1 };
+  if (pathname !== QUERY_PATH) return undefined;
+  const expectedReads = await queryBatchSize(request);
+  return expectedReads === undefined ? undefined : { expectedReads };
+}
 
 type WaitUntil = (work: Promise<unknown>) => void;
 
@@ -267,7 +276,7 @@ async function attachRequestDatabase(
   const { authServer, clock, timers, createId } = options;
   const sqlClient = await openRequestSqlClient(
     options,
-    isReadinessProbe ? 1 : undefined
+    await requestConnections(c.req.raw)
   );
   const kv = new KvImplPostgres(sqlClient, clock.now);
   const sessionAuth = createSessionAuth(options);

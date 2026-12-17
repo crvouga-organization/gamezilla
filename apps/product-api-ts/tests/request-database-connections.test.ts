@@ -52,3 +52,32 @@ test('a request spreads its reads over every Worker connection but the one kept 
     await db.disconnect();
   }
 });
+
+test('a load told of its size opens its connections before it reads anything', async () => {
+  const db = await openSqlClientForBoot({
+    env: {},
+    secretStore: createApiSecretStore({}, () => 0),
+    databaseUrlOverride: pg.url,
+    dbScope: appPostgresDbScope(),
+    expectedReads: 30,
+    now: () => 0,
+  });
+  try {
+    let open = 0;
+    for (
+      let ask = 0;
+      ask < MAX_BATCHES && open < WORKER_SIMULTANEOUS_CONNECTIONS - 1;
+      ask += 1
+    ) {
+      const [row] = await db.query(
+        sql<{
+          open: number;
+        }>`SELECT COUNT(*)::int AS open FROM pg_stat_activity`
+      );
+      open = row?.open ?? 0;
+    }
+    expect(open).toBe(WORKER_SIMULTANEOUS_CONNECTIONS - 1);
+  } finally {
+    await db.disconnect();
+  }
+});
