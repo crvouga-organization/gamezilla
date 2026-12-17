@@ -4,7 +4,7 @@ import { wireCount } from '@pkgs/sync-engine-results-shared-ts/result-values';
 import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import { computedAsOf } from '@pkgs/sync-engine-shared-ts/result-query';
-import { z } from 'zod';
+import * as z from 'zod';
 import {
   insertGame,
   okResult,

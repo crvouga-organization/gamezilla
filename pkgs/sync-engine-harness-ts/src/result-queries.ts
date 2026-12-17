@@ -1,7 +1,7 @@
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import type { ResultPeriod } from '@pkgs/sync-engine-shared-ts/result-query';
-import { z } from 'zod';
+import * as z from 'zod';
 import { NOTES_ALL_TOPIC } from './topics';
 
 const count = z.number().int().min(0);

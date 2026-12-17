@@ -5,7 +5,7 @@ import type {
   GameRules,
   GameSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { z } from 'zod';
+import * as z from 'zod';
 
 type Hidden = {
   readonly pile: readonly number[];

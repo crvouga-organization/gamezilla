@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import { activitySchema } from './config';
 
 export const applicationEventSchema = z.object({

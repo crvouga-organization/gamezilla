@@ -11,7 +11,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import type { BunPlugin } from 'bun';
-import { z } from 'zod';
+import * as z from 'zod';
 import { isolatedFrameworkProof } from './isolated-framework';
 
 const ROOT = realpathSync(join(import.meta.dir, '../../..'));

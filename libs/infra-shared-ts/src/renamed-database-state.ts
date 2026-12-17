@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 
 const DATABASE_MODULE = 'module.database';
 const BRANCH = { type: 'planetscale_postgres_branch', name: 'production' };

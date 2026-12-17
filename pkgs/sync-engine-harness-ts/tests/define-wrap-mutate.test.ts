@@ -10,7 +10,7 @@ import {
   softDeleteById,
 } from '@pkgs/sync-engine-shared-ts/soft-delete';
 import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
-import { z } from 'zod';
+import * as z from 'zod';
 
 function testEnv() {
   let n = 0;

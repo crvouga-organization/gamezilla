@@ -10,7 +10,7 @@ import {
   type MutationCtx,
   MutationError,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { z } from 'zod';
+import * as z from 'zod';
 import { multiplayerSpaceScope } from './multiplayer-space-access';
 
 export const multiplayerSpaceControl = z.object({

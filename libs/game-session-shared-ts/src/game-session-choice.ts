@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import { gameSessionSideSchema, PLAY_MODES } from './game-session-state';
 
 const reference = {

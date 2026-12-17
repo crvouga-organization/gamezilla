@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 
 export const VISIBILITY_LEVELS = ['everyone', 'friends', 'nobody'] as const;
 export type VisibilityLevel = (typeof VISIBILITY_LEVELS)[number];

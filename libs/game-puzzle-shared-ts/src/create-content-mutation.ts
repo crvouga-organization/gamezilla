@@ -4,7 +4,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
-import { z } from 'zod';
+import * as z from 'zod';
 import type { ContentMutationCtx } from './content-store';
 import {
   contentGame,

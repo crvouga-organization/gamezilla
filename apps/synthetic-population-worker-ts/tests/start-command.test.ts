@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { startProcess } from '@pkgs/os-server-ts/streaming-process';
-import { z } from 'zod';
+import * as z from 'zod';
 import { runtimeBackend } from './runtime-backend';
 import { awaitRuntimeUsers } from './runtime-session';
 

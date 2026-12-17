@@ -1,6 +1,6 @@
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { z } from 'zod';
+import * as z from 'zod';
 
 import { actorVisibleSpacesPredicateSql } from './actor-visible-spaces-sql';
 

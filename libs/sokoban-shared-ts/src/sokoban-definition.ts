@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import {
   readSokobanNotation,
   SOKOBAN_DEFINITION_TEXT_LIMIT,

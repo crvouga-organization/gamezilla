@@ -6,7 +6,7 @@ import type {
   GameSide,
   PlayedPosition,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const SIDES = ['white', 'black', 'red', 'blue'] as const;
 type Seat = 0 | 1 | 2 | 3;

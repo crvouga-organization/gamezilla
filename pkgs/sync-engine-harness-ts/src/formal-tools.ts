@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { delimiter, join } from 'node:path';
 
-import { z } from 'zod';
+import * as z from 'zod';
 
 const FORMAL_DIR = join(import.meta.dirname, '../formal');
 const LEAN_DIR = join(FORMAL_DIR, 'lean');

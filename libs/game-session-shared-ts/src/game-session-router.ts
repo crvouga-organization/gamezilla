@@ -4,7 +4,7 @@ import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
 import { createMessageRouter } from '@pkgs/message-shared-ts/router';
 import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { z } from 'zod';
+import * as z from 'zod';
 import { GameSessionAbsenceAttr } from './game-session-absence';
 import { GameSessionAvailableAttr } from './game-session-availability';
 import {

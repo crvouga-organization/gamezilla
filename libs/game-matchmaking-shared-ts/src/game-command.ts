@@ -8,7 +8,7 @@ import {
   requireTurnGames,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { z } from 'zod';
+import * as z from 'zod';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import { runLiveMatchCommand } from './live-match-command';

@@ -11,7 +11,7 @@ import {
   defineQuery,
   RetryableQueryError,
 } from '@pkgs/sync-engine-shared-ts/define-query';
-import { z } from 'zod';
+import * as z from 'zod';
 
 type SearchStamp = { readonly at: number; readonly query: string };
 

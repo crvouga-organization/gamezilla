@@ -17,7 +17,7 @@ import { numberlinkSymmetryKey } from '@libs/numberlink-shared-ts/numberlink-sym
 import { analyzeTsunagiQuality } from '@libs/numberlink-shared-ts/tsunagi-import';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assertPuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const puzzles = numberlinkCatalogPacks.flatMap((pack) => pack.puzzles);
 

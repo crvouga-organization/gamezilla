@@ -5,7 +5,7 @@ import {
   type PuzzleEvidence,
   replayPuzzleEvidence,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { z } from 'zod';
+import * as z from 'zod';
 import { attemptHistoryActions } from './attempt-history';
 import type { AttemptHistory, ContentAttempt } from './attempt-types';
 

@@ -18,7 +18,7 @@ import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
 } from '@pkgs/sync-engine-shared-ts/v2';
-import { z } from 'zod';
+import * as z from 'zod';
 
 async function yieldMicrotasks(steps: number): Promise<void> {
   for (let i = 0; i < steps; i += 1) {

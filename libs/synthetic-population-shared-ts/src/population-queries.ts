@@ -1,6 +1,6 @@
 import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { z } from 'zod';
+import * as z from 'zod';
 import {
   POPULATION_RESULT_BYTES,
   syntheticPopulationDirectoryPageSchema,

@@ -2,7 +2,7 @@ import { applicationEventSchema } from '@libs/synthetic-population-shared-ts/app
 import { checkpointSchema } from '@libs/synthetic-population-shared-ts/config';
 import { inspectionSchema } from '@libs/synthetic-population-shared-ts/inspection';
 import type { IsolatedWorker } from '@pkgs/os-server-ts/wall-isolated-worker';
-import { z } from 'zod';
+import * as z from 'zod';
 import type { SessionInput, SessionOutput } from './session-messages';
 
 const sessionOutputSchema = z.discriminatedUnion('type', [

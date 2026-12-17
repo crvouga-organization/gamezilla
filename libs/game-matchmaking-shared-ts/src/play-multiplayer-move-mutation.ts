@@ -1,6 +1,6 @@
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { requireTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { z } from 'zod';
+import * as z from 'zod';
 import { playMultiplayerMove } from './game';
 import { gameCommandArgs, runGameCommand } from './game-command';
 import {

@@ -3,7 +3,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import type { TopicMapEntry } from '@pkgs/sync-engine-shared-ts/topic-map';
-import { z } from 'zod';
+import * as z from 'zod';
 
 export const lessonCompletions = defineTable({
   domain: 'game',

@@ -7,7 +7,7 @@ import type {
   MutationEnv,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { z } from 'zod';
+import * as z from 'zod';
 import { PUZZLE_POOL_RATING_CEILING } from './feed-config';
 import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
 import { nextPuzzleInteractionActivity } from './puzzle-interaction-activity';

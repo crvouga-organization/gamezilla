@@ -499,6 +499,14 @@
       ]
     },
     {
+      "path": "./libs/tools-harness-ts/biome-plugins/no-zod-named-z.grit",
+      "includes": [
+        "**/apps/**/*.{ts,tsx}",
+        "**/libs/**/*.{ts,tsx}",
+        "**/pkgs/**/*.{ts,tsx}"
+      ]
+    },
+    {
       "path": "./libs/tools-harness-ts/biome-plugins/no-zod-in-pkgs.grit",
       "includes": [
         "**/pkgs/**/*.{ts,tsx}",

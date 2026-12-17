@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import { drainWorklist } from './bounded-worklist';
 import type { Value } from './hcl-value';
 import {

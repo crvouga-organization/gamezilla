@@ -1,5 +1,5 @@
 import type { MutationRequestItem } from '@pkgs/sync-engine-shared-ts/v2';
-import { z } from 'zod';
+import * as z from 'zod';
 
 type AcknowledgedMove = Pick<MutationRequestItem, 'id' | 'name' | 'args'>;
 const acknowledgedMoveSchema = z.object({

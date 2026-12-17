@@ -1,5 +1,5 @@
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { z } from 'zod';
+import * as z from 'zod';
 import { notificationRef } from './notification-mutations';
 
 export const NOTIFICATION_ACTION_EXPIRY_MS = 60 * 60_000;

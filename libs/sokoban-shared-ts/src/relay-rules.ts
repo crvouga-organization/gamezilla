@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import { walkingRoute } from './sokoban-position';
 import type { SokobanDirection } from './sokoban-types';
 

@@ -1,6 +1,6 @@
 import type { Random } from '@pkgs/uuid-shared-ts/create-id';
 import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
-import { z } from 'zod';
+import * as z from 'zod';
 import { localHourAt } from './daily-schedule';
 import { HOME_REGIONS } from './persona-regions';
 import { provisionUsername } from './persona-usernames';

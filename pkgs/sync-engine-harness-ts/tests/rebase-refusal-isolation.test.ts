@@ -17,7 +17,7 @@ import { exampleAppSchema } from '@pkgs/sync-engine-harness-ts/schema';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const editFiledNote = defineMutation({
   name: 'editFiledNote',

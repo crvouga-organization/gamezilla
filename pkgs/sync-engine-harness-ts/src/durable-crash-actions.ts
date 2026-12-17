@@ -1,7 +1,7 @@
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { z } from 'zod';
+import * as z from 'zod';
 import { appendedTokens, appendNoteToken } from './append-note-mutation';
 import type {
   CrashMoment,

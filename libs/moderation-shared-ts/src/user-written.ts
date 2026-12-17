@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import type { ContentKind } from './policy';
 import { isWritten, type UserWritten } from './stored-text';
 

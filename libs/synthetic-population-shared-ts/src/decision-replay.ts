@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import { chooseActivity } from './decision-policy';
 
 export const decisionReplaySchema = z.object({

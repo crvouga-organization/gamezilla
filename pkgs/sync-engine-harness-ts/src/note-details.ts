@@ -1,6 +1,6 @@
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { z } from 'zod';
+import * as z from 'zod';
 import { requireClient } from './regression-support';
 import type { SyncHarness } from './scenario-system';
 import { rows } from './sync-observations';

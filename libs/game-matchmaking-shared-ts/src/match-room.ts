@@ -5,7 +5,7 @@ import { defineRoom } from '@pkgs/room-root-shared-ts/module';
 import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import { z } from 'zod';
+import * as z from 'zod';
 import { simulationExecutionSchema } from './simulation-execution';
 
 export const MATCH_GAME_KEY = asKeyword('chess-match/game');

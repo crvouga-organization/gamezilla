@@ -5,7 +5,7 @@ import {
   ALLOWED_LEAN_AXIOMS,
   checkLean,
 } from '@pkgs/sync-engine-harness-ts/formal-tools';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const LEAN_DIR = join(import.meta.dirname, '../formal/lean');
 const FORBIDDEN =

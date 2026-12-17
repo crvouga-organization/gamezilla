@@ -7,7 +7,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { MAX_BLOB_BYTES } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
 import type { PuzzleCatalogueSource } from '@pkgs/turn-game-shared-ts/game-puzzles';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { z } from 'zod';
+import * as z from 'zod';
 
 export const CATALOGUE_UPLOAD_MAX_BYTES = 256_000;
 export const CATALOGUE_UPLOAD_MAX_CHUNKS = 100_000;

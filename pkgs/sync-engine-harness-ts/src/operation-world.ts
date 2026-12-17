@@ -11,7 +11,7 @@ import { SYNC_ENGINE_OPERATIONS } from '@pkgs/sync-engine-shared-ts/tables';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { createSeededCreateId } from '@pkgs/uuid-shared-ts/seeded-create-id';
 import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
-import { z } from 'zod';
+import * as z from 'zod';
 import type { FakeBlobStore } from './fake-blob-store';
 import { createFakeBlobStore } from './fake-blob-store';
 import type {

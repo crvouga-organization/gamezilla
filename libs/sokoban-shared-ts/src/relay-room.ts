@@ -11,7 +11,7 @@ import {
   ROOM_ERROR_TYPE,
   type RoomState,
 } from '@pkgs/room-root-shared-ts/types';
-import { z } from 'zod';
+import * as z from 'zod';
 import {
   delivered,
   frameSchema,

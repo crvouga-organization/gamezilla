@@ -1,0 +1,9 @@
+language js
+
+file($body) where {
+  $body <: includes "zod",
+  $body <: contains bubble JsImport() as $statement where {
+    $statement <: r"(?s)^import\s+(?:type\s+)?\{[^}]*\bz\b[^}]*\}\s+from\s+['\"]zod(?:/v4)?['\"];?",
+    register_diagnostic(span=$statement, message="Import zod as `import * as z from 'zod'`. The named `z` object keeps every zod translation in the bundle, which each cold start then loads.", severity="error")
+  }
+}

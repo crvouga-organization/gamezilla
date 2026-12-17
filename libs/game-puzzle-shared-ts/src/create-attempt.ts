@@ -1,7 +1,7 @@
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { z } from 'zod';
+import * as z from 'zod';
 import { nextAttemptActivity } from './attempt-activity';
 import { recordAttemptCompletion } from './attempt-completion';
 import { readAttemptPosition, readContentAttempt } from './attempt-store';

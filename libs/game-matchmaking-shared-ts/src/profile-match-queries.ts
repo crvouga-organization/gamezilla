@@ -1,5 +1,5 @@
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const count = z.number().int().min(0);
 const ownParams = z.object({ userId: z.string().min(1) });

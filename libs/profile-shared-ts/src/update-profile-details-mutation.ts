@@ -1,7 +1,7 @@
 import { userTextArg } from '@libs/moderation-shared-ts/moderated-args';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { z } from 'zod';
+import * as z from 'zod';
 import { isTimeZone, playStyleSchema } from './social-types';
 
 const emptyAsNull = (v: string | null | undefined) =>

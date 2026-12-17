@@ -91,6 +91,18 @@ const PLUGIN_CASES: readonly PluginCase[] = [
     expectedLines: [1, 2, 3, 4],
   },
   {
+    name: 'no-zod-named-z.grit',
+    filename: 'schema.ts',
+    source: [
+      "import { z } from 'zod';",
+      "import { z as schema } from 'zod/v4';",
+      "import type { z } from 'zod';",
+      "import * as z from 'zod';",
+      "import { ZodError } from 'zod';",
+    ].join('\n'),
+    expectedLines: [1, 2, 3],
+  },
+  {
     name: 'no-vitest.grit',
     filename: 'unit.test.ts',
     source: [

@@ -2,7 +2,7 @@ import {
   createMessageNamespace,
   type Message,
 } from '@pkgs/message-shared-ts/message';
-import { z } from 'zod';
+import * as z from 'zod';
 import { gameSessionAbsenceSchema } from './game-session-absence';
 import type { GameSessionChoice } from './game-session-choice';
 import { gameSessionChoiceSchema } from './game-session-choice';

@@ -1,5 +1,5 @@
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { z } from 'zod';
+import * as z from 'zod';
 import type { WorkerDomain, WorkerNamespace } from './worker-lifecycle';
 
 const namespaceSchema = z.object({

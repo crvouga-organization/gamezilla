@@ -9,7 +9,7 @@ import {
   leaveOperationUnresolved,
   rejectOperation,
 } from '@pkgs/sync-engine-server-ts/operation-errors';
-import { z } from 'zod';
+import * as z from 'zod';
 import type { PopulationRun } from './population-execution';
 import { populationRun } from './population-execution';
 import type { BulkBatch } from './synthetic-population-bulk-command';

@@ -6,7 +6,7 @@ import {
 import { decideInQuery } from '@libs/permissions-shared-ts/query-permission';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { z } from 'zod';
+import * as z from 'zod';
 
 export const downloadPersonalDataExport = defineQuery({
   name: 'downloadPersonalDataExport',

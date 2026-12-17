@@ -3,7 +3,7 @@ import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import type { GameCommitments } from '@pkgs/turn-game-shared-ts/game-rules';
-import { z } from 'zod';
+import * as z from 'zod';
 import { gameSessionEvtNs } from './game-session-commands';
 import { creatorAloneInGameSession } from './game-session-solo';
 import type {

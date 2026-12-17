@@ -1,6 +1,6 @@
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import { MAX_RESULT_BYTES } from '@pkgs/sync-engine-shared-ts/v2';
-import { z } from 'zod';
+import * as z from 'zod';
 import {
   LIVE_FRAME_INTERVAL_MS,
   liveFrameSchema,

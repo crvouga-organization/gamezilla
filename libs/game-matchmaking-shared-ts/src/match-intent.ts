@@ -2,7 +2,7 @@ import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
 import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { z } from 'zod';
+import * as z from 'zod';
 import { playMultiplayerMove } from './game';
 import {
   abortGame,

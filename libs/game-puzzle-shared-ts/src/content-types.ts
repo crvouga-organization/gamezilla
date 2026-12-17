@@ -3,7 +3,7 @@ import {
   storedText,
   type UserWritten,
 } from '@libs/moderation-shared-ts/user-written';
-import { z } from 'zod';
+import * as z from 'zod';
 
 export const contentId = z.string().min(1).max(160);
 export const CONTENT_DIFFICULTIES = [

@@ -15,7 +15,7 @@ import {
   assertPuzzleContent,
   type BundledPuzzlePack,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { z } from 'zod';
+import * as z from 'zod';
 import { type ContentFixture, withContentFixture } from './content-fixture';
 import { pileContent } from './pile-game';
 

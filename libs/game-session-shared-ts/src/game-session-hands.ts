@@ -6,7 +6,7 @@ import type {
   DealtHandsRules,
   TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { z } from 'zod';
+import * as z from 'zod';
 import { gameSessionEvtNs } from './game-session-commands';
 import { creatorAloneInGameSession } from './game-session-solo';
 import type {

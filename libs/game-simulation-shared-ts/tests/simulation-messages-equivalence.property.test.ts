@@ -6,7 +6,7 @@ import {
 } from '@libs/game-simulation-shared-ts/simulation-messages';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const integer = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 const epoch = z.string().min(1).max(256);

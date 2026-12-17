@@ -3,7 +3,7 @@ import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-
 import { SimulationFailure } from '@libs/game-simulation-shared-ts/simulation-failure';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
-import { z } from 'zod';
+import * as z from 'zod';
 import {
   type RaceState,
   raceSimulation,

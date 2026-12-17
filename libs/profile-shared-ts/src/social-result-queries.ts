@@ -1,6 +1,6 @@
 import { userWritten } from '@libs/moderation-shared-ts/user-written';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { z } from 'zod';
+import * as z from 'zod';
 import { playStyleSchema, reactionEmojiSchema } from './social-types';
 
 const count = z.number().int().min(0);
