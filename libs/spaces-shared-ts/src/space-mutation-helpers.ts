@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { settleAll } from '@pkgs/async-root-shared-ts/settle-all';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type {
   MutationDb,
@@ -133,18 +134,20 @@ export async function stopSpace(
   env: MutationEnv,
   spaceId: string
 ): Promise<void> {
-  await changeSpaceRoomMembership(
+  const announced = changeSpaceRoomMembership(
     { tx, env },
     spaceId,
     'stopped',
     memberId(env)
   );
   const now = env.now().toISOString();
-  await tx.run(sql`
+  await settleAll([
+    announced,
+    tx.run(sql`
     UPDATE spaces SET stopped_at = ended_at
     WHERE id = ${spaceId} AND stopped_at IS NULL AND ended_at IS NOT NULL
-  `);
-  await tx.run(sql`
+  `),
+    tx.run(sql`
     UPDATE spaces
     SET stopped_at = ${now},
         ended_at = ${now},
@@ -152,16 +155,17 @@ export async function stopSpace(
         host_member_id = ${memberId(env)},
         host_account_id = ${env.accountId}
     WHERE id = ${spaceId} AND (stopped_at IS NULL AND ended_at IS NULL)
-  `);
-  await tx.run(sql`
+  `),
+    tx.run(sql`
     UPDATE spaces_open_sessions
     SET deleted_at = ${now}
     WHERE space_id = ${spaceId} AND deleted_at IS NULL
-  `);
-  await tx.run(sql`
+  `),
+    tx.run(sql`
     UPDATE spaces_open_sessions
     SET deleted_at = ${now}
     WHERE deleted_at IS NULL
       AND space_id IN (SELECT id FROM spaces WHERE (stopped_at IS NOT NULL OR ended_at IS NOT NULL))
-  `);
+  `),
+  ]);
 }

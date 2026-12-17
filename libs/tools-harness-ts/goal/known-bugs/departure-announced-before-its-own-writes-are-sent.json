@@ -1,0 +1,4 @@
+{
+  "summary": "Joining, leaving and stopping a space stamped the membership message first and then waited on each of the save's own writes in turn before committing, so the time until anyone was told included up to six database round trips of the save itself. Independent writes now travel the pipelined transaction together with the message.",
+  "regressionTest": "libs/spaces-harness-ts/tests/departure-save-round-trips.test.ts"
+}
