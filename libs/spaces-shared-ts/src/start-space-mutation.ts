@@ -7,7 +7,7 @@ import * as z from 'zod';
 import { spaceUserEntityId } from './participation-ids';
 import { reconcileHostedLimit } from './reconcile-hosted-limit';
 import { memberId, openSession } from './space-mutation-helpers';
-import { changeSpaceRoomMembership } from './space-withdrawal';
+import { changeSpaceRoomMembership, foundSpaceRoom } from './space-withdrawal';
 import { spaceCreatedEvent } from './telemetry';
 
 function assertSpaceUnclaimed(
@@ -100,7 +100,14 @@ export const startSpaceMutation = defineMutation({
         }
       ),
       insertHostSeat({ tx, env }, spaceId, actorMemberId, now),
-      changeSpaceRoomMembership({ tx, env }, spaceId, 'joined', actorMemberId),
+      owner === undefined
+        ? foundSpaceRoom({ tx, env }, spaceId, actorMemberId)
+        : changeSpaceRoomMembership(
+            { tx, env },
+            spaceId,
+            'joined',
+            actorMemberId
+          ),
     ]);
     await settleAll([
       openSession(tx, env, spaceId, true),

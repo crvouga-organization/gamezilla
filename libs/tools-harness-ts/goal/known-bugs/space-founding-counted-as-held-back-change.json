@@ -1,0 +1,4 @@
+{
+  "summary": "Starting a space sent its founder's seat as an ordinary membership change, so it was timed as a change passed on to other people although nobody else could be there. A new space now sends its own founding message; rejoining a space that already exists is still a timed change.",
+  "regressionTest": "libs/spaces-harness-ts/tests/space-membership-delivery.test.ts"
+}
