@@ -1,0 +1,4 @@
+{
+  "summary": "A Health run sent its check results only after every lane had finished. On 2026-12-11 the journeys outlived the run's deadline, so the data-copy check that had already finished recorded nothing and \"A fresh copy of everyone's data is always kept\" lost that day's evidence. Each lane's results are now sent as soon as it finishes.",
+  "regressionTest": "apps/product-ts/scripts/health.test.ts"
+}

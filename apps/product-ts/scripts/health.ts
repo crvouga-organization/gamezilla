@@ -15,7 +15,7 @@ import {
   PACKAGE_DIR,
   REPO_ROOT,
 } from './health-paths';
-import { keepObjectiveFailures, recordChecks } from './health-recording';
+import { checkRecorder, keepObjectiveFailures } from './health-recording';
 import type { Cli } from './health-scope';
 import {
   liveDomains,
@@ -49,7 +49,7 @@ function environmentOffers(): {
 function writeStubs(
   cli: Cli,
   environment: { readonly name: string; readonly offers: Environment }
-): { readonly lanes: HealthLanes; readonly features: readonly string[] } {
+): { readonly lanes: HealthLanes; readonly features: HealthLanes } {
   const { offers } = environment;
   const selection = selectSpecs({ all: scopedSpecs(cli), cli });
   if (!selection.ok) {
@@ -67,18 +67,23 @@ function writeStubs(
         ),
         browserFree: [],
       },
-      features: [],
+      features: { browser: [], browserFree: [] },
     };
   }
   const lanes = healthLanes(selection.specs);
+  const stubbed = (specs: readonly string[]) =>
+    specs
+      .map((path) => slashPath(relative(REPO_ROOT, path)))
+      .filter((uri) => !hostSkips(offers, uri).wholeFeature);
   return {
     lanes: {
       browser: writeFeatureStubs(offers, lanes.browser, FEATURE_DIRS),
       browserFree: writeFeatureStubs(offers, lanes.browserFree, FEATURE_DIRS),
     },
-    features: selection.specs
-      .map((path) => slashPath(relative(REPO_ROOT, path)))
-      .filter((uri) => !hostSkips(offers, uri).wholeFeature),
+    features: {
+      browser: stubbed(lanes.browser),
+      browserFree: stubbed(lanes.browserFree),
+    },
   };
 }
 
@@ -133,24 +138,45 @@ export function lanesStatus(statuses: readonly (number | null)[]): number {
 
 export type LaneRun = {
   readonly stubs: readonly string[];
+  readonly features: readonly string[];
   readonly browser: boolean;
 };
 
-export function laneRuns(lanes: HealthLanes): readonly LaneRun[] {
+export function laneRuns(
+  lanes: HealthLanes,
+  features: HealthLanes
+): readonly LaneRun[] {
   return [
     ...(lanes.browser.length === 0
       ? []
-      : [{ stubs: lanes.browser, browser: true }]),
-    ...lanes.browserFree.map((stub) => ({ stubs: [stub], browser: false })),
+      : [{ stubs: lanes.browser, features: features.browser, browser: true }]),
+    ...lanes.browserFree.map((stub, index) => ({
+      stubs: [stub],
+      features: features.browserFree.slice(index, index + 1),
+      browser: false,
+    })),
   ];
 }
 
-async function runLanes(
+export function runLanes(input: {
+  readonly runs: readonly LaneRun[];
+  readonly run: (lane: LaneRun) => Promise<number | null>;
+  readonly finished: (features: readonly string[]) => Promise<void>;
+}): Promise<readonly (number | null)[]> {
+  return Promise.all(
+    input.runs.map(async (lane) => {
+      const status = await input.run(lane);
+      if (status !== null) await input.finished(lane.features);
+      return status;
+    })
+  );
+}
+
+function spawnLane(
   cli: Cli,
-  lanes: HealthLanes,
   environment: Omit<Parameters<typeof healthTestEnvironment>[0], 'browser'>
-): Promise<readonly (number | null)[]> {
-  const run = ({ stubs, browser }: LaneRun) =>
+): (lane: LaneRun) => Promise<number | null> {
+  return ({ stubs, browser }) =>
     new Promise<number | null>((done) => {
       const output: Buffer[] = [];
       const child = spawn('bun', healthTestArguments(cli, stubs), {
@@ -169,7 +195,6 @@ async function runLanes(
           done(code);
         });
     });
-  return Promise.all(laneRuns(lanes).map(run));
 }
 
 if (import.meta.main) {
@@ -200,18 +225,18 @@ if (import.meta.main) {
     process.exit(1);
   }
   const secrets = await exportSecretsMapLive(name);
-  const statuses = await runLanes(cli, lanes, {
-    environment: name,
-    tags,
-    vars: process.env,
-    secrets,
+  const recorder = checkRecorder({ cli, environment: name, secrets });
+  const statuses = await runLanes({
+    runs: laneRuns(lanes, features),
+    run: spawnLane(cli, {
+      environment: name,
+      tags,
+      vars: process.env,
+      secrets,
+    }),
+    finished: recorder.record,
   });
-  const evidenceLanded = await recordChecks({
-    cli,
-    environment: name,
-    features,
-    secrets,
-  });
+  const evidenceLanded = await recorder.confirm();
   if (cli.objectives) keepObjectiveFailures(name);
   process.exit(lanesStatus(statuses) || (evidenceLanded ? 0 : 1));
 }
