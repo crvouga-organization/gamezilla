@@ -422,8 +422,14 @@ type Session = Round & {
   status?: JSX.Element;
   commands: JSX.Element;
   history?: JSX.Element;
+  seats?: number | undefined;
 };
-function sessionMark(round: Round) {
+function sessionMark(session: Session) {
+  const mark = taskMark(session);
+  if (mark === undefined || (session.seats ?? 0) < 3) return mark;
+  return { ...mark, 'seats-3plus': 'true' };
+}
+function taskMark(round: Round) {
   if (round.task === 'match') return { 'can-flip': String(round.canFlip) };
   if (round.task === 'puzzle') return { 'puzzle-attempt': 'true' };
   if (!('phase' in round)) return undefined;

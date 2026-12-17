@@ -103,6 +103,31 @@ test('a match can start private preparation before the public position mounts', 
   expect(screen.getByTestId('board')).toBeDefined();
 });
 
+test('a crowded table is marked before its board and player rail arrive', () => {
+  const view = liveStage(true, () => (
+    <SurfaceStackProvider>
+      <PlaySession
+        task="play"
+        mode="vs-bot"
+        phase="active"
+        canFlip={false}
+        turnExplained={false}
+        companion={null}
+        review={undefined}
+        seats={4}
+        commands={<button type="button">Resign</button>}
+      >
+        <p data-testid="board">Position</p>
+      </PlaySession>
+    </SurfaceStackProvider>
+  ));
+  expect(screen.queryByTestId('board')).toBeNull();
+  expect(
+    screen.getByTestId('game-session-content').getAttribute('data-seats-3plus')
+  ).toBe('true');
+  view.dispose();
+});
+
 test('a page without a frame port still plans commands for its viewport before the stage is measured', () => {
   Object.defineProperty(document.documentElement, 'clientWidth', {
     configurable: true,
