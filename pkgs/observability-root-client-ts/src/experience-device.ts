@@ -122,8 +122,10 @@ function dispatchedInputs(window: BrowserWindow): Map<string, number> | null {
   return dispatched;
 }
 
-function observeInputs(window: BrowserWindow) {
-  let baseline = dispatchedInputs(window);
+const QUICK_INPUT_COUNT_MS = 5_000;
+
+function observeInputs(window: BrowserWindow, timers: IntervalTimers) {
+  const baseline = dispatchedInputs(window);
   if (baseline === null || !supports(window, 'event')) return null;
   const reported = new Map<string, number>();
   const take = (entries: readonly PerformanceEntry[]): void => {
@@ -142,21 +144,27 @@ function observeInputs(window: BrowserWindow) {
     durationThreshold: INPUT_DURATION_THRESHOLD_MS,
   };
   observer.observe(options);
+  let counted = 0;
+  let paintedByNow = baseline;
+  const countFast = (dispatched: ReadonlyMap<string, number>): void => {
+    take(observer.takeRecords());
+    const fast = unreportedInputs(dispatched, baseline, reported) - counted;
+    for (let index = 0; index < fast; index++)
+      recordExperience('input', INPUT_DURATION_THRESHOLD_MS);
+    counted += Math.max(0, fast);
+  };
+  const timer = timers.setInterval(() => {
+    countFast(paintedByNow);
+    paintedByNow = dispatchedInputs(window) ?? paintedByNow;
+  }, QUICK_INPUT_COUNT_MS);
   return {
     tally(): void {
-      take(observer.takeRecords());
-      const dispatched = dispatchedInputs(window) ?? new Map();
-      const fast = unreportedInputs(
-        dispatched,
-        baseline ?? new Map(),
-        reported
-      );
-      for (let index = 0; index < fast; index++)
-        recordExperience('input', INPUT_DURATION_THRESHOLD_MS);
-      baseline = dispatched;
-      reported.clear();
+      countFast(dispatchedInputs(window) ?? paintedByNow);
     },
-    release: () => observer.disconnect(),
+    release: () => {
+      timers.clearInterval(timer);
+      observer.disconnect();
+    },
   };
 }
 
@@ -221,7 +229,7 @@ export function installDeviceExperience(args: {
   const { window } = args;
   const document = window.document;
   const launch = installLaunchExperience({ window, now: args.now });
-  const inputs = observeInputs(window);
+  const inputs = observeInputs(window, args.timers);
   const releasePainted = observeInputsToPaint(args);
   const visit = createVisit(window);
   const ended = (): void => {

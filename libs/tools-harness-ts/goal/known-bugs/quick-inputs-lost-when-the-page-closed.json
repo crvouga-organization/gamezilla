@@ -1,0 +1,4 @@
+{
+  "summary": "the-app-answers-instantly counted a tap or key press too quick for Event Timing to report only as the page was hidden, while slow ones were counted at once and exported with the next metric batch. A page closed, reloaded or navigated away from lost that last count, so the quick inputs of the visit never arrived and the slow ones did, inflating the bad share. Quick inputs are now counted every few seconds during the visit, after the pass that lets a slow one paint and be reported first.",
+  "regressionTest": "pkgs/observability-root-client-ts/tests/experience-device.test.ts"
+}
