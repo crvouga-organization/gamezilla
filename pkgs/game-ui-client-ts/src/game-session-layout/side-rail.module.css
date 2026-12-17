@@ -364,6 +364,7 @@
 
 @container game-column (width < 550px) and (height < 720px) {
   [data-game-column]:has(
+      > .railed[data-seats-3plus="true"],
       > .railed [data-component="GamePlayerRail"][data-seats-3plus="true"]
     )
     > [data-game-heading]:first-child {
@@ -383,6 +384,7 @@
   [data-game-column]:has(
       > .railed > [data-game-slot="companion"],
       > .railed[data-puzzle-attempt],
+      > .railed[data-seats-3plus="true"],
       > .railed [data-component="GamePlayerRail"][data-seats-3plus="true"]
     )
     > :is([data-game-heading], [data-screen-intro]):first-child:not(.railed) {

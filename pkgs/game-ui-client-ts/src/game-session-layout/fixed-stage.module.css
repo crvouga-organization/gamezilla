@@ -473,6 +473,7 @@
   [data-game-column]:has(
       > .fixed > [data-game-slot="companion"],
       > .fixed[data-puzzle-attempt],
+      > .fixed[data-seats-3plus="true"],
       > .fixed [data-component="GamePlayerRail"][data-seats-3plus="true"]
     )
     > [data-game-heading]:first-child {
