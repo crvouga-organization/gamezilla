@@ -174,7 +174,23 @@ type PassState = {
   eventTypes: Set<string> | undefined;
 };
 
+type PublishQueue = {
+  readonly later: (publish: () => Promise<void>) => void;
+  readonly sent: () => Promise<void>;
+};
+
+function orderedPublishes(): PublishQueue {
+  let tail = Promise.resolve();
+  return {
+    later: (publish) => {
+      tail = tail.then(publish);
+    },
+    sent: () => tail,
+  };
+}
+
 type PassContext = {
+  readonly publishes: PublishQueue;
   readonly args: DrainAndNotifyArgs;
   readonly consumers: OutboxConsumerRegistry;
   readonly targets: OutboxServiceTargets;
@@ -203,10 +219,22 @@ export async function drainAndNotifyOutbox(
       args.eventTypes === undefined ? undefined : new Set(args.eventTypes),
   };
   const reportReadyAge = args.reportReadyAge ?? longestReadyAgeReporter();
-  return drainPasses(
-    { args: passArgs, consumers, targets, state, reportReadyAge },
-    args.maxPasses ?? 8
-  );
+  const publishes = orderedPublishes();
+  try {
+    return await drainPasses(
+      {
+        args: passArgs,
+        consumers,
+        targets,
+        state,
+        reportReadyAge,
+        publishes,
+      },
+      args.maxPasses ?? 8
+    );
+  } finally {
+    await publishes.sent();
+  }
 }
 
 async function drainPasses(
@@ -287,9 +315,8 @@ function observeDeliveryFor(tracker: PassTracker): ObserveDelivery {
 }
 
 function afterDeliveryFor(
-  args: DrainAndNotifyArgs,
+  { args, targets, publishes }: PassContext,
   registry: OutboxConsumerRegistry,
-  targets: OutboxServiceTargets,
   tracker: PassTracker
 ): AfterDelivery {
   return async (result) => {
@@ -305,7 +332,8 @@ function afterDeliveryFor(
       args,
       registry,
       tracker.committed.slice(tracker.notified),
-      result.notifyUserIds
+      result.notifyUserIds,
+      publishes
     );
     tracker.notified = tracker.committed.length;
   };
@@ -344,10 +372,11 @@ function optionalDrainBounds(
 }
 
 function capturedPass(
-  { args, targets, reportReadyAge }: PassContext,
+  context: PassContext,
   registry: OutboxConsumerRegistry,
   eventIds: readonly string[] | undefined
 ) {
+  const { args, targets, reportReadyAge } = context;
   const tracker: PassTracker = {
     attempted: [],
     committed: [],
@@ -368,7 +397,7 @@ function capturedPass(
       ),
     observeClaimed: targets.claimed,
     ...(args.shouldYield ? { shouldYield: args.shouldYield } : {}),
-    afterDelivery: afterDeliveryFor(args, registry, targets, tracker),
+    afterDelivery: afterDeliveryFor(context, registry, tracker),
     observeDelivery: observeDeliveryFor(tracker),
     ...optionalDrainBounds(args, eventIds),
     wrapConsumerTx: wrapConsumerTxFor(args, tracker),
@@ -387,7 +416,8 @@ async function notifyCommittedPass(
   args: DrainAndNotifyArgs,
   consumers: OutboxConsumerRegistry,
   captures: readonly ReturnType<typeof wrapMutationDb>[],
-  notifyUserIds: readonly string[]
+  notifyUserIds: readonly string[],
+  publishes: PublishQueue
 ): Promise<void> {
   const plan = await outboxNotificationPlan({
     topicMap: args.topicMap ?? topicMaps.get(consumers),
@@ -416,5 +446,6 @@ async function notifyCommittedPass(
     ].sort(),
     label: 'outbox-drain',
     now: args.clock.now,
+    publishLater: publishes.later,
   });
 }

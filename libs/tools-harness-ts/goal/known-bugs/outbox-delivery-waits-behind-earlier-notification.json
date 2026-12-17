@@ -1,0 +1,4 @@
+{
+  "summary": "One save often passes several things on, and they are delivered one after another. Each delivery waited until the one before had also published its live update to the push hub, so every later change was passed on late by that network round trip. Updates are now published in order alongside the next delivery, and the drain still waits for them before it returns.",
+  "regressionTest": "libs/app-root-server-ts/tests/outbox-pass-on-waits.test.ts"
+}
