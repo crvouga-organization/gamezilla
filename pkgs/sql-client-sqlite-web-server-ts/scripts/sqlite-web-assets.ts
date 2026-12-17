@@ -405,10 +405,7 @@ function contentHashedSqliteWorker(sqlWorkersDir: string) {
   };
 }
 
-type HashedSqliteWorkerPlugin = Omit<
-  Plugin,
-  'config' | 'generateBundle'
-> & {
+type HashedSqliteWorkerPlugin = Omit<Plugin, 'config' | 'generateBundle'> & {
   config: () => Promise<Omit<UserConfig, 'plugins'>>;
   generateBundle: (this: {
     emitFile: (file: {
