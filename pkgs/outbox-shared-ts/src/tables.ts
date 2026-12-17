@@ -14,12 +14,7 @@ export const outboxEvents = defineTable({
     available_at: 'timestamp',
     causation_id: 'text',
   },
-  indexes: [
-    ['type', 'created_at'],
-    'available_at',
-    'causation_id',
-    'created_at',
-  ],
+  indexes: ['available_at', 'causation_id', 'created_at'],
 });
 
 export const outboxDeliveries = defineTable({

@@ -1,0 +1,4 @@
+{
+  "summary": "Five declared indexes on the outbox and sync observability tables served no production query. They slowed every write and, once large enough, failed the daily database hygiene check as unused after a database restart reset the scan counts.",
+  "regressionTest": "libs/runtime-server-ts/tests/retired-unread-indexes.test.ts"
+}
