@@ -1,0 +1,4 @@
+{
+  "summary": "GitHub started the daily Health schedule of 2026-12-14 about twenty hours late, leaving a day with no production checks, so the daily objectives had incomplete evidence. CI Watchdog now dispatches Health once a day has passed since its last run on main.",
+  "regressionTest": "libs/tools-harness-ts/scripts/health-catch-up.test.ts"
+}

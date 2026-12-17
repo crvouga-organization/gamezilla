@@ -24,6 +24,7 @@ import {
   type WatchdogAction,
 } from './ci-watchdog';
 import { isQueuedBehind, isRunnerStall } from './ci-watchdog-stall';
+import { dispatchOverdueHealth } from './health-catch-up';
 
 function printLine(text: string): void {
   process.stdout.write(`${text}\n`);
@@ -354,18 +355,22 @@ function main(): number {
   const budgets = parseCiBudgets(
     readFileSync(new URL('../ci-budgets.json', import.meta.url), 'utf8')
   );
+  const nowMs = Date.now();
   const result = runWatchdog({
     budgets,
     gh: ghCommand,
     checkedOutWorkflows: checkedOutWorkflows(),
     repo,
-    nowSeconds: Math.floor(Date.now() / 1000),
+    nowSeconds: Math.floor(nowMs / 1000),
   });
-  printLine(result.report);
+  const sweeping = process.argv.includes('--sweep');
+  const report = sweeping
+    ? result.report
+    : `${result.report}\n\n${dispatchOverdueHealth({ gh: ghCommand, repo, nowMs })}`;
+  printLine(report);
   const summary = process.env['GITHUB_STEP_SUMMARY'];
   if (summary !== undefined && summary !== '')
-    appendFileSync(summary, `${result.report}\n`);
-  const sweeping = process.argv.includes('--sweep');
+    appendFileSync(summary, `${report}\n`);
   return result.failed && !sweeping ? 1 : 0;
 }
 
