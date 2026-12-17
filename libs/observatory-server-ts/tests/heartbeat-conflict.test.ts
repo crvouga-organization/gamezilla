@@ -14,26 +14,24 @@ function conflicting(db: SqlClient, failures: number, code: string) {
     connect: () => db.connect(),
     disconnect: () => db.disconnect(),
     query: (query) => db.query(query),
-    run: (query) => db.run(query),
+    run: async (query) => {
+      attempts += 1;
+      if (attempts <= failures)
+        throw Object.assign(
+          new Error('could not serialize access due to concurrent update'),
+          { code }
+        );
+      return db.run(query);
+    },
     prepare: (query) => db.prepare(query),
-    transaction: (body) =>
-      db.transaction(async (tx) => {
-        attempts += 1;
-        const result = await body(tx);
-        if (attempts <= failures)
-          throw Object.assign(
-            new Error('could not serialize access due to concurrent update'),
-            { code }
-          );
-        return result;
-      }),
+    transaction: (body, mode) => db.transaction(body, mode),
   };
   return { client, attempts: () => attempts };
 }
 
 // regression: live-heartbeat-serialization-conflict
 test.each(['40001', '40P01'])(
-  'heartbeat recovers a %s rollback and publishes presence once',
+  'heartbeat recovers a %s conflict and publishes presence once',
   async (code) => {
     const f = await observatoryFixture();
     try {
@@ -98,7 +96,7 @@ test('a notification failure never replays a committed heartbeat', async () => {
   }
 });
 
-test('rolled-back heartbeats never leak presence notifications or duplicate sessions', async () => {
+test('refused heartbeats never leak presence notifications or duplicate sessions', async () => {
   await assertProperty(
     'heartbeat conflict atomicity',
     fc.asyncProperty(

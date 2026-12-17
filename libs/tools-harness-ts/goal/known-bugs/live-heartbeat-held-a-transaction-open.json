@@ -1,0 +1,4 @@
+{
+  "summary": "Every open app's presence heartbeat ran a serializable transaction around a read, an upsert and a watch check: BEGIN, three round trips and a COMMIT, with the first read waiting behind BEGIN and counted as a slow storage answer. Fixed by reading the previous session and the watch in one statement and upserting without a transaction.",
+  "regressionTest": "libs/observatory-server-ts/tests/heartbeat-statements.test.ts"
+}
