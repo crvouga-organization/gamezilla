@@ -83,8 +83,10 @@ export async function fanoutRowsForCapture(
   }
 ): Promise<Record<string, QueryRow[]> | undefined> {
   if (Object.keys(capture.images).length > 0) {
-    if (capture.tables.some((table) => capture.images[table] === undefined))
+    if (capture.tables.some((table) => capture.images[table] === undefined)) {
+      process.stderr.write(`NOIMAGE mutation missing=${capture.tables.filter((t) => capture.images[t] === undefined).join(',')} have=${Object.keys(capture.images).join(',')}\n`);
       return undefined;
+    }
     if (!fanoutRowsWithinCap(capture.images)) return undefined;
     const copy: Record<string, QueryRow[]> = {};
     for (const [table, rows] of Object.entries(capture.images)) {

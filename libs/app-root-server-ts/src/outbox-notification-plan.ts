@@ -21,7 +21,10 @@ function capturedTopicRows(
     for (const table of capture.tables) {
       if (args.topicMap[table] === undefined) continue;
       const images = capture.images[table];
-      if (images === undefined) return undefined;
+      if (images === undefined) {
+        process.stderr.write(`NOIMAGE drain missing=${table} tables=${capture.tables.join(',')}\n`);
+        return undefined;
+      }
       const byId = new Map(
         (rows[table] ?? []).map((row) => [String(row['id']), row])
       );
