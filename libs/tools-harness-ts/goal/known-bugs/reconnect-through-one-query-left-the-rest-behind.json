@@ -1,0 +1,4 @@
+{
+  "summary": "After the app had been out of reach, the first request to get through could be for a single query, such as a newly opened screen. The other open queries stayed stale until the retry backoff fired, up to 30 seconds later, and the reconnection counted as one that stalled. Finding the app again now asks for every query that request did not cover.",
+  "regressionTest": "pkgs/sync-engine-client-ts/tests/reconnect-timing.test.ts"
+}

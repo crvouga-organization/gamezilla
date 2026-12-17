@@ -71,3 +71,13 @@ test('side-by-side paired panels have a max width and sit next to each other on 
   expect(PAIRED_PANELS).toMatch(/:first-of-type \{\s*justify-items: end;/);
   expect(PAIRED_PANELS).toMatch(/:last-of-type \{\s*justify-items: start;/);
 });
+
+// regression: solving-a-puzzle-pushes-the-move-line-aside
+test("on a phone the result's facts follow the line, so the moves stay put", () => {
+  const css = source(
+    'game-ui-client-ts/src/puzzle-screen/puzzle-screen.module.css'
+  );
+  expect(css).toMatch(
+    /\.record \{\s*flex-direction: row;[\s\S]*?& > \.info \{\s*order: 1;\s*\}/
+  );
+});

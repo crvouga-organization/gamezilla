@@ -2,7 +2,12 @@ import { retryConflictingTransaction } from '@pkgs/sql-client-root-shared-ts/con
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { bulk, empty, join } from '@pkgs/sql-root-shared-ts/sql';
 import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
-import { type ClaimRow, leaseDueDeliveries } from './delivery-claim';
+import {
+  byDueTime,
+  type ClaimRow,
+  leaseDueDeliveries,
+  releaseLeases,
+} from './delivery-claim';
 import type { DrainOutboxDeps, ObserveOutboxPhase } from './drain';
 
 export const OUTBOX_RECONCILIATION_WINDOW_MS = 60 * 60_000;
@@ -220,34 +225,80 @@ export async function ensureDeliveries(
   await insertDeliveries(tx, deps, await findMissingDeliveries(tx, deps));
 }
 
-export async function materializeClaims(
+type LeasePorts = {
+  readonly check: () => Promise<readonly DeliveryCandidate[]>;
+  readonly lease: (db: SqlTx, room: number) => Promise<readonly ClaimRow[]>;
+  readonly writeThenLease: (
+    missing: readonly DeliveryCandidate[],
+    room: number
+  ) => Promise<readonly ClaimRow[]>;
+};
+
+function leasePorts(
   deps: DrainOutboxDeps,
-  observe: ObserveOutboxPhase,
-  limit: number
-): Promise<readonly ClaimRow[]> {
-  const missing = await observe('outbox-materialize', () =>
-    findMissingDeliveries(deps.db, deps)
-  );
+  observe: ObserveOutboxPhase
+): LeasePorts {
   const claimScope = {
     clock: deps.clock,
-    limit,
     consumerIds: deps.registry.all().map((consumer) => consumer.id),
     ...(deps.eventIds === undefined ? {} : { eventIds: deps.eventIds }),
     ...(deps.causationIds === undefined
       ? {}
       : { causationIds: deps.causationIds }),
   };
-  if (missing.length === 0) {
-    return observe('outbox-claim', () =>
-      leaseDueDeliveries(deps.db, claimScope)
+  const lease = (db: SqlTx, room: number) =>
+    observe('outbox-claim', () =>
+      leaseDueDeliveries(db, { ...claimScope, limit: room })
     );
+  return {
+    check: () =>
+      observe('outbox-materialize', () => findMissingDeliveries(deps.db, deps)),
+    lease,
+    writeThenLease: (missing, room) =>
+      retryConflictingTransaction(
+        deps.db,
+        async (tx) => {
+          await insertDeliveries(tx, deps, missing);
+          return lease(tx, room);
+        },
+        'read-committed'
+      ),
+  };
+}
+
+async function claimWhileChecking(
+  db: DrainOutboxDeps['db'],
+  { check, lease, writeThenLease }: LeasePorts,
+  limit: number
+): Promise<readonly ClaimRow[]> {
+  const [checked, leased] = await Promise.allSettled([
+    check(),
+    lease(db, limit),
+  ]);
+  if (leased.status === 'rejected') throw leased.reason;
+  const claims = leased.value;
+  try {
+    if (checked.status === 'rejected') throw checked.reason;
+    if (checked.value.length === 0) return claims;
+    const added = await writeThenLease(checked.value, limit - claims.length);
+    return [...claims, ...added].sort(byDueTime);
+  } catch (error) {
+    await releaseLeases(db, claims).catch(() => undefined);
+    throw error;
   }
-  return retryConflictingTransaction(
-    deps.db,
-    async (tx) => {
-      await insertDeliveries(tx, deps, missing);
-      return observe('outbox-claim', () => leaseDueDeliveries(tx, claimScope));
-    },
-    'read-committed'
-  );
+}
+
+export async function materializeClaims(
+  deps: DrainOutboxDeps,
+  observe: ObserveOutboxPhase,
+  limit: number
+): Promise<readonly ClaimRow[]> {
+  const ports = leasePorts(deps, observe);
+  const passesOnASave =
+    deps.eventIds !== undefined || deps.causationIds !== undefined;
+  if (passesOnASave) return claimWhileChecking(deps.db, ports, limit);
+  const missing = await ports.check();
+  return missing.length === 0
+    ? ports.lease(deps.db, limit)
+    : ports.writeThenLease(missing, limit);
 }

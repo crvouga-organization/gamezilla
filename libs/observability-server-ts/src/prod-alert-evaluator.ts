@@ -320,6 +320,7 @@ function objectiveFailureFromResult(input: {
     budgetRemaining: null,
     response: sloResponse(binding, slo, slo.timeWindow.duration),
     detail: result.evaluation.detail,
+    noEvidence: result.evaluation.noEvidence,
   };
 }
 
@@ -347,6 +348,7 @@ function alertFailureFromResult(input: {
       alert.firing?.response ??
       sloResponse(binding, slo, slo.timeWindow.duration),
     detail: alert.detail,
+    noEvidence: alert.noEvidence,
   };
 }
 

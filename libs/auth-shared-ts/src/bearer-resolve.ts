@@ -165,6 +165,14 @@ export class BearerAuthResolver {
     const session = await this.authServer.verifySessionToken(trimmed);
     if (session === null) return null;
 
+    return this.resolveSessionAccountId(session, deviceId);
+  }
+
+  async resolveSessionAccountId(
+    session: VerifiedSession,
+    deviceId: string
+  ): Promise<string | null> {
+    assertUuid(deviceId, 'deviceId must be a valid UUID');
     return this.resolveOrProvision(session, deviceId, () =>
       sessionTelemetryPopulation(this.sql, session)
     );

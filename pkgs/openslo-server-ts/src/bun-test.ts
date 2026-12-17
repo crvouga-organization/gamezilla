@@ -225,6 +225,7 @@ function registerAlerts(input: {
         }
         const failure: ObjectiveFailure = {
           ...sloFields(reporting, slo),
+          noEvidence: found?.noEvidence,
           check: { kind: 'alert', policy: policy.name, severity },
           target: slo.objectives[0]?.target ?? null,
           observed: null,
@@ -279,6 +280,7 @@ function objectiveFailure(input: {
   const { slo, evaluation, binding } = input;
   return {
     ...sloFields(input.reporting, slo),
+    noEvidence: evaluation.noEvidence,
     check: { kind: 'objective', objective: input.objective.displayName },
     target: evaluation.target,
     observed: evaluation.observed,

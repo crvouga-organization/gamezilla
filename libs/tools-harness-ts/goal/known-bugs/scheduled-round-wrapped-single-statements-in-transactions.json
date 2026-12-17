@@ -1,0 +1,4 @@
+{
+  "summary": "The once-a-minute round and its sweeps wrapped single statements in serializable transactions (taking and releasing the round lease, claiming due operations, re-sending a recurring slot already sent), so each statement waited behind BEGIN and was often counted as a slow storage answer. Fixed by sending single statements on their own and reading whether a recurring slot was already sent before opening a transaction.",
+  "regressionTest": "pkgs/outbox-harness-ts/tests/round-statements.test.ts"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "When a game ended under a player, Offer draw and Resign left the command bar and the remaining commands widened and moved under the player's finger. Both now stay in place, unusable, until the result screen takes over.",
+  "regressionTest": "libs/game-session-client-ts/tests/game-frame-end-places.test.tsx"
+}

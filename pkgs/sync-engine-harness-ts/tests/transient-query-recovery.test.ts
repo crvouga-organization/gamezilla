@@ -14,7 +14,8 @@ async function settle(): Promise<void> {
 
 async function openTransientQuery(
   failures: number,
-  failure: () => Error = () => new HttpNetworkError('net::ERR_FAILED')
+  failure: () => Error = () => new HttpNetworkError('net::ERR_FAILED'),
+  fails: (request: number) => boolean = (request) => request <= failures
 ) {
   const db = SqlClientImplBunSqlite.openMemory();
   const time = createHarnessClock();
@@ -35,7 +36,7 @@ async function openTransientQuery(
     sessionQueries: [{ name: 'notes', params: {} }],
     postQueries: async (batch) => {
       requests += 1;
-      if (requests <= failures) throw failure();
+      if (fails(requests)) throw failure();
       return batch.map(() => ({ status: 'not_modified' as const }));
     },
     postMutations: async () => ({
@@ -120,7 +121,11 @@ test('disconnect cancels recovery before its pending network retry can run', asy
 });
 
 test('an unrelated query answering does not cancel recovery of an unanswered lookup', async () => {
-  const fixture = await openTransientQuery(1);
+  const fixture = await openTransientQuery(
+    1,
+    undefined,
+    (request) => request === 1 || request === 3
+  );
   try {
     await fixture.engine.connect();
     await settle();
@@ -129,6 +134,7 @@ test('an unrelated query answering does not cancel recovery of an unanswered loo
     });
     await unrelated.waitForFirstSync();
     await settle();
+    expect(fixture.requests()).toBe(3);
     expect(fixture.answered()).toBe(false);
     fixture.time.clock.advance(1000);
     await settle();

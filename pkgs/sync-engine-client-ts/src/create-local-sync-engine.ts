@@ -221,7 +221,7 @@ function openReachability(
     isOnline: online,
     now: options.now,
     timers: options.timers,
-    found: () => readState(stateRef).recovery.found(),
+    found: () => catchUpAfterOutage(readState(stateRef)),
     ...createOnlineOnlyRefusal(options, bus, engineError(stateRef)),
   });
   status.patch({ online: online() });
@@ -230,6 +230,15 @@ function openReachability(
 
 function activeScopes(state: LocalEngineState): readonly string[] {
   return state.runtime.listActive().map((entry) => entry.scope);
+}
+
+function catchUpAfterOutage(state: LocalEngineState): void {
+  state.recovery.found();
+  state.runtime.wakeScopes(
+    activeScopes(state).filter(
+      (scope) => !state.runtime.activity.get(scope).refreshing
+    )
+  );
 }
 
 function startRecovery(state: LocalEngineState): void {

@@ -121,7 +121,7 @@ function notBehindEarlierOperation() {
 }
 
 export async function claimDueOperations(
-  db: SqlClient,
+  db: Pick<SqlClient, 'query'>,
   claim: {
     readonly nowMs: number;
     readonly token: string;
@@ -130,32 +130,30 @@ export async function claimDueOperations(
   }
 ): Promise<readonly OperationRow[]> {
   const nowIso = iso(claim.nowMs);
-  return db.transaction(async (tx) =>
-    tx.query(sql<OperationRow>`
-      UPDATE sync_engine_operations
-      SET status = ${'running'}, lease_owner = ${claim.token},
-          lease_until = ${iso(claim.nowMs + claim.leaseMs)},
-          attempts = attempts + 1, updated_at = ${nowIso}
-      WHERE id IN (
-        WITH due AS (
-          SELECT o.id, o.serial_key, o.accepted_at
-          FROM sync_engine_operations o
-          WHERE o.deleted_at IS NULL
-            AND ${eligible(nowIso)}
-        )
-        SELECT o.id FROM due o
-        WHERE ${notBehindEarlierOperation()}
-        ORDER BY o.accepted_at ASC, o.id ASC
-        LIMIT ${claim.limit}
+  return db.query(sql<OperationRow>`
+    UPDATE sync_engine_operations
+    SET status = ${'running'}, lease_owner = ${claim.token},
+        lease_until = ${iso(claim.nowMs + claim.leaseMs)},
+        attempts = attempts + 1, updated_at = ${nowIso}
+    WHERE id IN (
+      WITH due AS (
+        SELECT o.id, o.serial_key, o.accepted_at
+        FROM sync_engine_operations o
+        WHERE o.deleted_at IS NULL
+          AND ${eligible(nowIso)}
       )
-      AND deleted_at IS NULL
-      AND (
-        (status IN (${'accepted'}, ${'retrying'}) AND next_attempt_at <= ${nowIso})
-        OR (status = ${'running'} AND lease_until <= ${nowIso})
-      )
-      RETURNING *
-    `)
-  );
+      SELECT o.id FROM due o
+      WHERE ${notBehindEarlierOperation()}
+      ORDER BY o.accepted_at ASC, o.id ASC
+      LIMIT ${claim.limit}
+    )
+    AND deleted_at IS NULL
+    AND (
+      (status IN (${'accepted'}, ${'retrying'}) AND next_attempt_at <= ${nowIso})
+      OR (status = ${'running'} AND lease_until <= ${nowIso})
+    )
+    RETURNING *
+  `);
 }
 
 export type OperationFinish =

@@ -88,7 +88,7 @@ export const SOURCE_MUTANTS: readonly Mutant[] = [
   {
     id: 'round-acquire-ignores-lease',
     file: 'drain-round.ts',
-    search: '       WHERE outbox_drain_rounds.held_until <= ${nowIso}\n',
+    search: '     WHERE outbox_drain_rounds.held_until <= ${nowIso}\n',
     replace: '',
     model: 'rounds-mutant-acquire-ignores-lease.cfg',
     killedBy: {
@@ -132,8 +132,8 @@ export const SOURCE_MUTANTS: readonly Mutant[] = [
   {
     id: 'no-materialization',
     file: 'ensure-deliveries.ts',
-    search: '  if (missing.length === 0) {\n',
-    replace: '  if (missing.length >= 0) {\n',
+    search: '        await insertDeliveries(tx, deps, missing);\n',
+    replace: '',
     model: 'rounds-mutant-no-reconcile.cfg',
     killedBy: {
       file: 'new-consumer-backfill.test.ts',

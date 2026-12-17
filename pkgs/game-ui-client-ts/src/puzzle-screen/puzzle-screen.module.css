@@ -68,6 +68,9 @@
     & > * {
       flex-shrink: 0;
     }
+    & > .info {
+      order: 1;
+    }
   }
   [data-game-fixed] [data-game-information]:has(.record) {
     align-items: start;

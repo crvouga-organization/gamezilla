@@ -1,0 +1,4 @@
+{
+  "summary": "The deferred steps of the opening screen each waited only for a zero-delay timer, so the browser could run several before painting. On a cold open of a space link they added up to one frame over 100 ms, and the check that people can host and join spaces failed on a frozen main thread.",
+  "regressionTest": "libs/app-root-client-ts/tests/opening-stage.test.tsx"
+}

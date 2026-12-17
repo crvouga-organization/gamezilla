@@ -60,21 +60,19 @@ async function acquireRound(
 ): Promise<{ readonly reconciledUntilMs: number | null } | null> {
   const nowIso = new Date(now).toISOString();
   const heldUntil = new Date(now + OUTBOX_DRAIN_ROUND_LEASE_MS).toISOString();
-  const rows = await deps.db.transaction((tx) =>
-    tx.query(sql<{ reconciled_until: string | null }>`
-      INSERT INTO outbox_drain_rounds (
-        id, holder, held_until, reconciled_until, created_at, updated_at, deleted_at
-      ) VALUES (
-        ${SCHEDULED_ROUND}, ${holder}, ${heldUntil}, ${null}, ${nowIso}, ${nowIso}, ${null}
-      )
-      ON CONFLICT (id) DO UPDATE
-         SET holder = excluded.holder,
-             held_until = excluded.held_until,
-             updated_at = excluded.updated_at
-       WHERE outbox_drain_rounds.held_until <= ${nowIso}
-      RETURNING reconciled_until
-    `)
-  );
+  const rows = await deps.db.query(sql<{ reconciled_until: string | null }>`
+    INSERT INTO outbox_drain_rounds (
+      id, holder, held_until, reconciled_until, created_at, updated_at, deleted_at
+    ) VALUES (
+      ${SCHEDULED_ROUND}, ${holder}, ${heldUntil}, ${null}, ${nowIso}, ${nowIso}, ${null}
+    )
+    ON CONFLICT (id) DO UPDATE
+       SET holder = excluded.holder,
+           held_until = excluded.held_until,
+           updated_at = excluded.updated_at
+     WHERE outbox_drain_rounds.held_until <= ${nowIso}
+    RETURNING reconciled_until
+  `);
   const row = rows[0];
   if (row === undefined) return null;
   return {
@@ -95,13 +93,11 @@ async function releaseRound(
     reconciledUntilMs === null
       ? sql`reconciled_until`
       : sql`${new Date(reconciledUntilMs).toISOString()}`;
-  await deps.db.transaction((tx) =>
-    tx.run(sql`
-      UPDATE outbox_drain_rounds
-         SET held_until = ${nowIso},
-             reconciled_until = ${reconciledUntil},
-             updated_at = ${nowIso}
-       WHERE id = ${SCHEDULED_ROUND} AND holder = ${holder}
-    `)
-  );
+  await deps.db.run(sql`
+    UPDATE outbox_drain_rounds
+       SET held_until = ${nowIso},
+           reconciled_until = ${reconciledUntil},
+           updated_at = ${nowIso}
+     WHERE id = ${SCHEDULED_ROUND} AND holder = ${holder}
+  `);
 }

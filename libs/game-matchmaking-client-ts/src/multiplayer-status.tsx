@@ -744,6 +744,7 @@ export function MultiplayerStatus(props: StatusProps): JSX.Element {
         awaitingFirstMoves(props) && !multiplayerStatusHasDetail(props)
       }
       testId="multiplayer-announcement"
+      wording={titleWords()}
       title={
         <Show
           when={drawOfferedToMe(props)}
