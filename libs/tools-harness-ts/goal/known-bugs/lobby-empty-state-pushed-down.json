@@ -1,0 +1,4 @@
+{
+  "summary": "The Spaces lobby said both 'Hosting 1 space' and 'No spaces yet' while a new space's card was still loading, and the heading pushed the empty state down. Fixed: the empty state is shown only when no space is counted.",
+  "regressionTest": "libs/spaces-client-ts/tests/spaces-lobby-first-paint.test.tsx"
+}

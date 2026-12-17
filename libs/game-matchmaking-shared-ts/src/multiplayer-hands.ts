@@ -46,7 +46,8 @@ async function writeHands(
           null,
         ])
       )}
-      ON CONFLICT (id) DO UPDATE SET hand = excluded.hand, updated_at = excluded.updated_at`);
+      ON CONFLICT (id) DO UPDATE SET hand = excluded.hand, updated_at = excluded.updated_at
+      WHERE chess_multiplayer_hands.hand <> excluded.hand`);
   }
   await tx.run(sql`INSERT INTO chess_multiplayer_hidden
     (id, game_id, hidden, created_at, updated_at, deleted_at)

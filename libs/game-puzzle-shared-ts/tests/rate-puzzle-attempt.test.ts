@@ -16,7 +16,12 @@ import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcil
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type {
+  MutationDb,
+  MutationEnv,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { fanoutRowsForCapture } from '@pkgs/sync-engine-shared-ts/select-fanout-rows';
+import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
 
 import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { SOLO_PILE_GAME } from './solver-only-game';
@@ -26,7 +31,7 @@ const LINE = 'e2e4 e7e5';
 const SEEDED_AT = '2024-01-01T00:00:00.000Z';
 
 async function seedCatalogue(
-  db: SqlClient,
+  db: MutationDb,
   puzzleId: string,
   rating: number,
   ratingDeviation = 80
@@ -68,7 +73,10 @@ function withBigintCatalogue(db: SqlClient): SqlClient {
   };
 }
 
-async function seedPlayerMoves(db: SqlClient, puzzleId: string): Promise<void> {
+async function seedPlayerMoves(
+  db: MutationDb,
+  puzzleId: string
+): Promise<void> {
   const moves = chessPuzzlePlayerMoves(LINE);
   for (let index = 0; index < moves.length; index += 1) {
     const uci = moves[index];
@@ -118,7 +126,7 @@ type Attempt = {
 };
 
 async function rate(
-  db: SqlClient,
+  db: MutationDb,
   attempt: Attempt,
   options?: {
     readonly moves?: boolean;
@@ -228,6 +236,27 @@ describe('§8 ratePuzzleAttempt', () => {
     expect(await readProfile(db)).toEqual(afterFirst);
     expect(await readEvents(db)).toHaveLength(1);
   });
+});
+
+// regression: rated-attempt-push-reloads-instead-of-applying
+test('rating a later attempt yields a row image for every table it writes', async () => {
+  const db = await openDb();
+  await rate(db, SOLVED_P1);
+  await seedCatalogue(db, 'p2', SOLVED_P1.puzzleRating);
+
+  const wrapped = wrapMutationDb(db, env(SOLVED_P1.atMs + 1_000));
+  await rate(wrapped.tx, {
+    ...SOLVED_P1,
+    attemptKey: 'first-p2',
+    puzzleId: 'p2',
+    outcome: 'failed',
+    scorePermille: PUZZLE_SCORE_PERMILLE.loss,
+  });
+  const capture = wrapped.getCapture();
+  const rows = await fanoutRowsForCapture(db, capture);
+
+  expect(capture.tables).toContain('chess_puzzle_profiles');
+  expect(Object.keys(rows ?? {}).sort()).toEqual([...capture.tables]);
 });
 
 describe('§8 ratePuzzleAttempt repeats', () => {
