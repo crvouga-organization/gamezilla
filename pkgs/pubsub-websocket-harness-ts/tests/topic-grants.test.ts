@@ -86,6 +86,28 @@ test('a room joined after connecting asks for one fresh connection and is delive
   }
 });
 
+test('a topic added to a live connection keeps its link; a new socket changes it', async () => {
+  const c = connection([['user:me', 'room:held']]);
+  try {
+    c.pubsub.subscribe('user:me', () => {});
+    await settle();
+    const first = c.pubsub.connection?.();
+    expect(first).toBeDefined();
+
+    c.pubsub.subscribe('room:held', () => {});
+    expect(c.pubsub.status()).toBe('connecting');
+    await settle();
+    expect(c.pubsub.status()).toBe('connected');
+    expect(c.pubsub.connection?.()).toBe(first);
+
+    c.pubsub.subscribe('room:ungranted', () => {});
+    await later(c, 1_000);
+    expect(c.pubsub.connection?.()).not.toBe(first);
+  } finally {
+    c.pubsub.close();
+  }
+});
+
 // regression: mqtt-ungranted-publish-drops-session
 test('a publish the grants do not name fails alone and the connection stays up', async () => {
   const c = connection([['user:me']]);

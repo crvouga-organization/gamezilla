@@ -12,6 +12,7 @@ export interface PubSub {
   publishBatch?(messages: readonly PubSubBatchMessage[]): Promise<void>;
   subscribe(topic: Topic, handler: (data: unknown) => void): () => void;
   status(): PubSubStatus;
+  connection?(): object | null;
   onStatus(cb: (s: PubSubStatus) => void): () => void;
   close(): void;
 }
