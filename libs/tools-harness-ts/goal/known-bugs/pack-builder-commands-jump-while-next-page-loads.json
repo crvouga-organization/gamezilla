@@ -1,0 +1,4 @@
+{
+  "summary": "The pack builder's published puzzles list ends in a spinner that goes as soon as it asks for the next page. With few puzzles to add, the list shrank by the spinner's height and the command bar under it jumped up. The list now keeps one height whatever it holds.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/storybook/content/integration.checks.ts"
+}
