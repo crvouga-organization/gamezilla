@@ -60,6 +60,8 @@ export type GameHomeScreenViewProps = {
   /** The template screens the game offers, in the one order every game shares. */
   readonly choices: readonly GameMenuChoiceView[];
   readonly onChoose: (screen: string, settings?: boolean) => void;
+  /** The choice tapped and on its way open, marked busy until it shows. */
+  readonly opening?: string | undefined;
   /** The small screen this device shows: the choices, or how to play. */
   readonly place: GameMenuPlace;
   readonly onOpen: (place: GameMenuPlace) => void;
@@ -153,6 +155,7 @@ function GameMenuHub(props: {
       gameId={props.game.gameId}
       subtitle={props.game.subtitle}
       choices={choices()}
+      opening={props.game.opening}
     />
   );
 }

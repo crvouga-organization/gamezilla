@@ -67,6 +67,23 @@ export function useOptionalVisibilityPort(): VisibilityPort | undefined {
   return ClockContext.useOptional()?.visibility;
 }
 
+export function afterPaint(
+  frame: FramePort | undefined,
+  timers: Timers,
+  run: () => void
+): () => void {
+  if (!frame?.synchronizedWithPaint) {
+    run();
+    return () => undefined;
+  }
+  let stop = (): void => frame.cancel(request);
+  const request = frame.request(() => {
+    const handle = timers.setTimeout(run, 0);
+    stop = () => timers.clearTimeout(handle);
+  });
+  return () => stop();
+}
+
 export function createTimedValue<T>(
   compute: (nowMs: number) => T,
   changesAt: (value: T, nowMs: number) => number | null

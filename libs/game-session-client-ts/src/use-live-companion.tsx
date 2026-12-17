@@ -1,6 +1,6 @@
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import {
-  type FramePort,
+  afterPaint,
   useOptionalFramePort,
   useTimers,
 } from '@pkgs/clock-client-ts/solid';
@@ -286,23 +286,6 @@ function accompaniedGame(model: AccompaniedModel): Accompanied | null {
   return game.mode === 'vs-bot' && game.status === 'active'
     ? { game, side }
     : null;
-}
-
-function afterPaint(
-  frame: FramePort | undefined,
-  timers: ReturnType<typeof useTimers>,
-  run: () => void
-): () => void {
-  if (!frame?.synchronizedWithPaint) {
-    run();
-    return () => undefined;
-  }
-  let stop = (): void => frame.cancel(request);
-  const request = frame.request(() => {
-    const handle = timers.setTimeout(run, 0);
-    stop = () => timers.clearTimeout(handle);
-  });
-  return () => stop();
 }
 
 function useHinting(guided: Accessor<Guided | null>) {

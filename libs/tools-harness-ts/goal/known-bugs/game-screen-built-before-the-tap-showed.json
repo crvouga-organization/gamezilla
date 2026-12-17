@@ -1,0 +1,4 @@
+{
+  "summary": "Choosing how to play on a game's menu built the whole game screen inside the tap, so a slower phone showed nothing for about a fifth of a second. The tapped choice is now marked as opening and painted before the screen is built.",
+  "regressionTest": "libs/game-menu-client-ts/tests/shown-choice.test.tsx"
+}

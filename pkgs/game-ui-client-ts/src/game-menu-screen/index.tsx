@@ -66,10 +66,15 @@ export type GameMenuScreenProps = {
   subtitle?: JSX.Element | undefined;
   /** Destinations in display order, all with equal visual emphasis. */
   choices: readonly GameMenuChoice[];
+  /** The `key` of the choice on its way open, marked busy until it shows. */
+  opening?: string | undefined;
   dataSet?: ComponentDataSet | undefined;
 };
 
-function ChoiceTile(props: { choice: GameMenuChoice }): JSX.Element {
+function ChoiceTile(props: {
+  choice: GameMenuChoice;
+  opening: boolean;
+}): JSX.Element {
   const confirmNavigation = useConfirmNavigation();
   const cue = useUiCue();
 
@@ -78,6 +83,7 @@ function ChoiceTile(props: { choice: GameMenuChoice }): JSX.Element {
       <SdkButton
         type="button"
         class={`${styles['tile']} clickable clickableTint`}
+        aria-busy={props.opening ? 'true' : undefined}
         onClick={() => {
           cue('forward');
           confirmNavigation(props.choice.onClick);
@@ -145,7 +151,10 @@ export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
         <For each={props.choices}>
           {(choice) => (
             <li class={styles['item']}>
-              <ChoiceTile choice={choice} />
+              <ChoiceTile
+                choice={choice}
+                opening={props.opening === choice.key}
+              />
             </li>
           )}
         </For>
