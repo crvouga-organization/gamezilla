@@ -1,0 +1,40 @@
+$ turbo run //#task:prod:sql --ui=stream -- --json "SELECT CASE WHEN d.user_agent IS NULL THEN 'unknown' WHEN d.user_agent ILIKE '%headless%' THEN 'headless' ELSE coalesce(d.os_name,'?') || ' ' || coalesce(d.device_model_name,'') END AS dev, count(*) AS n, min(m.created_at::text) AS first_at, max(m.created_at::text) AS last_at FROM sync_engine_mutations_applied m LEFT JOIN auth_devices d ON m.client_id = d.id WHERE m.created_at::text >= '2026-12-17T10:40' OR m.created_at::text >= '2026-12-17 10:40' GROUP BY 1 ORDER BY 2 DESC"
+
+   • turbo 2.11.10
+   • Packages in scope: //
+   • Running //#task:prod:sql in 1 package
+   • Remote caching disabled
+
+//:task:prod:sql: cache bypass, force executing 1424c0451b2e30a3
+//:task:prod:sql: $ bun run pkgs/sql-cli-prod-server-ts/src/cli-io.ts --json "SELECT CASE WHEN d.user_agent IS NULL THEN 'unknown' WHEN d.user_agent ILIKE '%headless%' THEN 'headless' ELSE coalesce(d.os_name,'?') || ' ' || coalesce(d.device_model_name,'') END AS dev, count(*) AS n, min(m.created_at::text) AS first_at, max(m.created_at::text) AS last_at FROM sync_engine_mutations_applied m LEFT JOIN auth_devices d ON m.client_id = d.id WHERE m.created_at::text >= '2026-12-17T10:40' OR m.created_at::text >= '2026-12-17 10:40' GROUP BY 1 ORDER BY 2 DESC"
+//:task:prod:sql: prod-sql: run 50161827107 queued, waiting for the runner…
+//:task:prod:sql: {
+//:task:prod:sql:   "ok": true,
+//:task:prod:sql:   "columns": [
+//:task:prod:sql:     "dev",
+//:task:prod:sql:     "n",
+//:task:prod:sql:     "first_at",
+//:task:prod:sql:     "last_at"
+//:task:prod:sql:   ],
+//:task:prod:sql:   "rows": [
+//:task:prod:sql:     [
+//:task:prod:sql:       "headless",
+//:task:prod:sql:       "2815",
+//:task:prod:sql:       "2026-12-17 10:51:46.075+00",
+//:task:prod:sql:       "2026-12-17 21:28:33.465+00"
+//:task:prod:sql:     ],
+//:task:prod:sql:     [
+//:task:prod:sql:       "unknown",
+//:task:prod:sql:       "3",
+//:task:prod:sql:       "2026-12-17 21:15:32.603+00",
+//:task:prod:sql:       "2026-12-17 21:21:40.543+00"
+//:task:prod:sql:     ]
+//:task:prod:sql:   ],
+//:task:prod:sql:   "truncated": false,
+//:task:prod:sql:   "elapsedMs": 241
+//:task:prod:sql: }
+
+ Tasks:    1 successful, 1 total
+Cached:    0 cached, 1 total
+  Time:    41.262s 
+
