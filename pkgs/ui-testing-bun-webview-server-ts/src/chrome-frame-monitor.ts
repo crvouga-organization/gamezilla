@@ -21,6 +21,7 @@ export type LongFrame = {
   readonly durationMs: number;
   readonly blockingMs: number;
   readonly renderMs: number;
+  readonly endedBeforeFirstPaint: boolean;
   readonly scripts: readonly FrameScript[];
 };
 
@@ -28,6 +29,9 @@ type MonitoredPage = object & {
   readonly PerformanceObserver?: typeof PerformanceObserver;
   readonly location: { readonly href: string };
   readonly document: { readonly visibilityState: string };
+  readonly performance?: {
+    getEntriesByType(type: string): readonly { readonly startTime: number }[];
+  };
 };
 
 function wholeMs(value: unknown): number {
@@ -56,6 +60,11 @@ function frameScriptOf(script: unknown): FrameScript {
   };
 }
 
+function endedBeforeFirstPaint(end: number, page: MonitoredPage): boolean {
+  const paints = page.performance?.getEntriesByType('paint');
+  return paints?.every((paint) => end <= paint.startTime) ?? false;
+}
+
 function describeFrameEntry(
   entry: PerformanceEntry,
   page: MonitoredPage
@@ -71,6 +80,7 @@ function describeFrameEntry(
     durationMs: wholeMs(entry.duration),
     blockingMs: wholeMs(Reflect.get(entry, 'blockingDuration')),
     renderMs: renderStart > 0 ? wholeMs(end - renderStart) : -1,
+    endedBeforeFirstPaint: endedBeforeFirstPaint(end, page),
     scripts: (Array.isArray(scripts) ? scripts : [])
       .map(frameScriptOf)
       .sort((a, b) => b.durationMs - a.durationMs)
@@ -110,6 +120,7 @@ const INJECTED = [
   wholeMs,
   frameText,
   frameScriptOf,
+  endedBeforeFirstPaint,
   describeFrameEntry,
   installFrameMonitor,
 ];
@@ -155,6 +166,7 @@ export function isLongFrame(value: unknown): value is LongFrame {
     ['atMs', 'durationMs', 'blockingMs', 'renderMs'].every(
       (key) => typeof value[key] === 'number'
     ) &&
+    typeof value['endedBeforeFirstPaint'] === 'boolean' &&
     Array.isArray(value['scripts']) &&
     value['scripts'].every(isFrameScript)
   );

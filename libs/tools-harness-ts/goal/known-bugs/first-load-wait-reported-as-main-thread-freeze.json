@@ -1,0 +1,4 @@
+{
+  "summary": "The browser checks called a first load a frozen main thread while it only waited for its stylesheets and preloaded fonts before anything was drawn: Chrome reports that wait as one long animation frame with no blocking time, so opening checks failed on runs where the app did no slow work.",
+  "regressionTest": "pkgs/ui-testing-bun-webview-server-ts/tests/chrome-frame-watch.test.ts"
+}

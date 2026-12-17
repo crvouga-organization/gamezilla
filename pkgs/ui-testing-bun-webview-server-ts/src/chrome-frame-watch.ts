@@ -73,6 +73,10 @@ function bindingPayload(event: Event): unknown {
     : undefined;
 }
 
+function waitedToFirstPaint(frame: LongFrame): boolean {
+  return frame.endedBeforeFirstPaint && frame.blockingMs === 0;
+}
+
 function createFrameTally(appOrigin: string) {
   const problems: string[] = [];
   let lagging = 0;
@@ -90,6 +94,7 @@ function createFrameTally(appOrigin: string) {
       lagging++;
       if (worst === null || frame.durationMs > worst.durationMs) worst = frame;
       if (frame.durationMs < FROZEN_FRAME_MS) return;
+      if (waitedToFirstPaint(frame)) return;
       frozen++;
       problems.push(describeLongFrame(frame));
     },
