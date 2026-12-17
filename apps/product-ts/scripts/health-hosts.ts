@@ -23,11 +23,6 @@ export type HostLimit = {
 
 export const HOST_LIMITS: readonly HostLimit[] = [
   {
-    feature: 'specs/journeys/critical-journeys.feature',
-    needs: 'production',
-    why: 'the critical journeys drive a real browser against the production web app',
-  },
-  {
     feature: 'specs/billing/payments.feature',
     scenario: 'People can pay for Plus in production',
     needs: 'production',
