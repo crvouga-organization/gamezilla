@@ -24,7 +24,13 @@ import {
   useMutationButton,
 } from '@pkgs/ui-root-client-ts/use-mutation-button';
 import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { createRouter, memoryHistory } from '@solidjs/router';
+import {
+  browserHistory,
+  createRouter,
+  memoryHistory,
+  useBeforeLeave,
+  useLocation,
+} from '@solidjs/router';
 import { fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { createEffect, createSignal, onCleanup, Show } from 'solid-js';
 import { renderUi } from './render';
@@ -77,6 +83,84 @@ function deferredWork() {
   });
   return { work, resolve, reject };
 }
+
+function LeaveStopwatch(props: {
+  now: () => number;
+  arrived: (ms: number) => void;
+}) {
+  const location = useLocation();
+  let leftAt: number | null = null;
+  useBeforeLeave(() => {
+    leftAt = props.now();
+  });
+  createEffect(
+    () => location.pathname,
+    () => {
+      if (leftAt !== null) props.arrived(props.now() - leftAt);
+    }
+  );
+  return null;
+}
+
+test.each(['link', 'browser back'] as const)(
+  'a %s held by the leave prompt is timed from when the person leaves',
+  async (way) => {
+    const history = browserHistory();
+    const original = history.get();
+    history.set({ value: '/previous', replace: true, scroll: false });
+    history.set({ value: '/editor', scroll: false });
+    const arrivals: number[] = [];
+    let now = 0;
+    const Router = createRouter({
+      history,
+      routes: [
+        { path: '/editor', component: () => <a href="/previous">Previous</a> },
+        { path: '/previous', component: () => <p>Previous place</p> },
+      ],
+    });
+    const rendered = renderUi(() => (
+      <Router>
+        {(props) => (
+          <AppRouterProvider>
+            <SurfaceStackProvider>
+              <LeaveStopwatch
+                now={() => now}
+                arrived={(ms) => arrivals.push(ms)}
+              />
+              <BackgroundWork cancel={() => undefined} />
+              {props.children}
+              <PendingNavigationConfirmation />
+            </SurfaceStackProvider>
+          </AppRouterProvider>
+        )}
+      </Router>
+    ));
+    const WindowEvent = eventConstructor(window);
+    const popState = () => window.dispatchEvent(new WindowEvent('popstate'));
+    try {
+      if (way === 'link') {
+        fireEvent.click(screen.getByRole('link', { name: 'Previous' }));
+      } else {
+        window.history.back();
+        popState();
+        popState();
+      }
+      const leave = await screen.findByTestId('pending-navigation-leave');
+      now = 9_000;
+      fireEvent.click(leave);
+      if (way === 'browser back') popState();
+      await screen.findByText('Previous place');
+      expect(arrivals).toEqual([0]);
+    } finally {
+      rendered.unmount();
+      history.set({
+        value: typeof original === 'string' ? original : original.value,
+        replace: true,
+        scroll: false,
+      });
+    }
+  }
+);
 
 function setup(inDialog = false, cancelBackground?: () => void) {
   const { work, resolve, reject } = deferredWork();
