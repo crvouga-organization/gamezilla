@@ -1,4 +1,4 @@
 {
-  "summary": "Solving a puzzle on a phone put the solved mark in front of the status words and the result's rating facts in front of the move line, shoving both sideways. Marked status words are now a fresh run of text, and the result's facts follow the move line in its row.",
+  "summary": "Solving a puzzle put the solved mark in front of the status words and pushed them sideways. Marked status words are now a fresh run of text.",
   "regressionTest": "libs/game-puzzle-client-ts/tests/puzzle-solve-places.test.tsx"
 }
