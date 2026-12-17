@@ -270,9 +270,9 @@ function measureDeliveryFor(
   registry: OutboxConsumerRegistry
 ): MeasureDelivery {
   return (info) =>
-    registry.get(info.consumerId)?.delivery === 'background'
-      ? () => undefined
-      : beginSyncMeasurement('delivery', clock.now() - info.eligibleAtMs);
+    registry.get(info.consumerId)?.delivery === undefined
+      ? beginSyncMeasurement('delivery', clock.now() - info.eligibleAtMs)
+      : () => undefined;
 }
 
 function observeDeliveryFor(tracker: PassTracker): ObserveDelivery {

@@ -1,5 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
-import { drainAndNotifyOutbox } from '@libs/app-root-server-ts/outbox-drain';
+import {
+  drainAndNotifyOutbox,
+  requestOutboxRegistry,
+} from '@libs/app-root-server-ts/outbox-drain';
 import { registerTelemetryConsumers } from '@libs/app-root-server-ts/telemetry-consumers';
 import { metrics } from '@opentelemetry/api';
 import {
@@ -142,6 +145,36 @@ test('a change whose commit is retried after a conflict is counted once', async 
     await h.close();
   }
   expect(h.outcomes).toEqual(['delivery-fast:good', 'delivery-tail:good']);
+});
+
+// regression: outbox-space-founding-counted-as-held-back-change
+test('a change nobody else waits on leaves with its request and is not held back', async () => {
+  const h = await openMeasuredOutbox();
+  try {
+    let handled = 0;
+    h.registry.register({
+      id: 'found',
+      delivery: 'unshared',
+      on: Moved,
+      handler: async () => {
+        handled += 1;
+      },
+    });
+    await new Outbox({
+      tx: h.db,
+      env: { now: () => new Date(SERVER_MS - 700), createId: h.createId },
+    }).send({ id: 'founded-1', message: Moved({ n: 1 }) });
+    expect(
+      requestOutboxRegistry(h.registry)
+        .all()
+        .map((consumer) => consumer.id)
+    ).toEqual(['found']);
+    expect(await h.drain()).toBe(1);
+    expect(handled).toBe(1);
+  } finally {
+    await h.close();
+  }
+  expect(h.outcomes).toEqual([]);
 });
 
 // regression: outbox-telemetry-export-held-inside-delivery-transaction
