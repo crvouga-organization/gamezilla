@@ -9,9 +9,9 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 export const retryWaitingOpponents = scenarioAction({
   name: 'retryWaitingOpponents',
   act: (s) =>
-    s.harness.serverSql.sqlClient.transaction((tx) =>
-      scheduleFormationRetry(tx, s.harness.clock.now())
-    ),
+    s.harness.serverSql.sqlClient.transaction(async (tx) => {
+      await scheduleFormationRetry(tx, s.harness.clock.now());
+    }),
 });
 
 export async function opponentRetryDelays(s: ProductHarness) {
