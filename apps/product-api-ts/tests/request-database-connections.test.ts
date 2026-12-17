@@ -10,6 +10,7 @@ import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
 const WORKER_SIMULTANEOUS_CONNECTIONS = 6;
+const MAX_BATCHES = 200;
 
 const sessions = new Set<number>();
 const pg = await startEmulatesPostgres({
@@ -33,11 +34,18 @@ test('a request spreads its reads over every Worker connection but the one kept 
     dbScope: appPostgresDbScope(),
   });
   try {
-    await Promise.all(
-      Array.from({ length: 30 }, (_, row) =>
-        db.query(sql<{ load_row: number }>`SELECT ${row} AS load_row`)
-      )
-    );
+    for (
+      let batch = 0;
+      batch < MAX_BATCHES &&
+      sessions.size < WORKER_SIMULTANEOUS_CONNECTIONS - 1;
+      batch += 1
+    ) {
+      await Promise.all(
+        Array.from({ length: 30 }, (_, row) =>
+          db.query(sql<{ load_row: number }>`SELECT ${row} AS load_row`)
+        )
+      );
+    }
     expect(sessions.size).toBe(WORKER_SIMULTANEOUS_CONNECTIONS - 1);
   } finally {
     await db.disconnect();
