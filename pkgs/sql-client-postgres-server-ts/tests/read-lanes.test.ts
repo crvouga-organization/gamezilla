@@ -283,3 +283,67 @@ test('an opened Postgres client spreads a read batch over its own sessions', asy
     await sqlClient.disconnect();
   }
 });
+
+async function openingFor(expectedReads: number) {
+  const started: string[] = [];
+  const primaryMayOpen = Promise.withResolvers<void>();
+  const opening = openPgClientWithReadLanes({
+    connectionString: pg.url,
+    dbScope,
+    skipDefaultPublicPin: true,
+    connections: 4,
+    expectedReads,
+    observeConnection: async (open, role) => {
+      started.push(role);
+      if (role === 'primary') await primaryMayOpen.promise;
+      return open();
+    },
+  });
+  const beforeFirstOpened = [...started].sort();
+  primaryMayOpen.resolve();
+  const { sqlClient } = await opening;
+  await sqlClient.disconnect();
+  return { beforeFirstOpened, started: started.length };
+}
+
+// regression: load-batch-waited-for-connections-opened-after-sign-in
+test('a batch that fills every connection opens them all without waiting for the first', async () => {
+  expect(await openingFor(30)).toEqual({
+    beforeFirstOpened: ['primary', 'read-lane', 'read-lane', 'read-lane'],
+    started: 4,
+  });
+});
+
+test('a batch too small to fill them opens one connection up front', async () => {
+  expect(await openingFor(3)).toEqual({
+    beforeFirstOpened: ['primary'],
+    started: 1,
+  });
+});
+
+test('a load is not answered when its first connection fails, and the others are closed', async () => {
+  const closed: string[] = [];
+  const refused = openPgClientWithReadLanes({
+    connectionString: pg.url,
+    dbScope,
+    skipDefaultPublicPin: true,
+    connections: 3,
+    expectedReads: 30,
+    observeConnection: async (open, role) => {
+      if (role === 'primary') throw new Error('refused');
+      const opened = await open();
+      return {
+        client: opened.client,
+        sqlClient: {
+          ...opened.sqlClient,
+          disconnect: async () => {
+            await opened.client.end();
+            closed.push(role);
+          },
+        },
+      };
+    },
+  });
+  await expect(refused).rejects.toThrow('refused');
+  expect(closed).toEqual(['read-lane', 'read-lane']);
+});

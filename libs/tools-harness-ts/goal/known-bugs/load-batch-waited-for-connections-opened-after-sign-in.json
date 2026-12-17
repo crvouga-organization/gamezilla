@@ -1,0 +1,4 @@
+{
+  "summary": "A large load opened its extra database connections only after sign-in had been checked and its reads had been issued, so most of them waited on one connection while the others connected and device-measured loads were slower than they needed to be.",
+  "regressionTest": "pkgs/sql-client-postgres-server-ts/tests/read-lanes.test.ts"
+}
