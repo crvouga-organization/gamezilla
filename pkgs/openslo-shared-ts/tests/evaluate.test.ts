@@ -383,3 +383,46 @@ describe('scheduled checks in a rolling week', () => {
     ).toBe(true);
   });
 });
+
+const MINUTE = HOUR / 60;
+const reportedEveryMinute = (skippedMinute?: number) =>
+  Array.from({ length: 180 }, (_, minute) => minute)
+    .filter((minute) => minute !== skippedMinute)
+    .map((minute) =>
+      at(NOW - 2 * HOUR + minute * MINUTE + (minute % 2 ? 16 : 14) * 1000, true)
+    );
+const judgedAtSecond = (second: number, skippedMinute?: number) =>
+  evaluate({
+    nowMs: NOW + second * 1000,
+    slo: slo({
+      budgetingMethod: 'Timeslices',
+      labels: { 'evidence-schedule': ['every-slice'] },
+      window: { duration: '1h', isRolling: true, calendar: null },
+    }),
+    objective: objective({
+      timeSliceWindow: '1m',
+      timeSliceTarget: 1,
+      target: 1,
+    }),
+    measurement: {
+      kind: 'events',
+      events: reportedEveryMinute(skippedMinute),
+    },
+  });
+
+describe('a report every minute, judged at any second', () => {
+  // regression: slo-minutes-cut-from-the-judging-instant
+  test('send times a little early or late leave no minute missing', () => {
+    for (let second = 0; second < 60; second++) {
+      const result = judgedAtSecond(second);
+      expect(result.observed, result.detail).toBe(1);
+    }
+  });
+
+  test('a minute that sent no report is still missing', () => {
+    for (let second = 0; second < 60; second++) {
+      const result = judgedAtSecond(second, 90);
+      expect(result.met, result.detail).toBe(false);
+    }
+  });
+});
