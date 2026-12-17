@@ -47,7 +47,7 @@ function transactionClient(db: SqlClient, changed: Set<string>): SqlClient {
     },
     run: async (query) => {
       const result = await db.run(query);
-      recordChange(changed, query);
+      if (result.changes !== 0) recordChange(changed, query);
       return result;
     },
     prepare: (query) =>
