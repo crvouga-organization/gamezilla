@@ -63,6 +63,11 @@
 .tile:active {
   box-shadow: var(--ui-elev-button-pressed);
 }
+.tile[aria-busy='true'] {
+  border-color: var(--ui-color-outline);
+  background-image: none;
+  box-shadow: var(--ui-elev-button-pressed);
+}
 @media (hover: hover) and (pointer: fine) {
   .tile:hover {
     z-index: 1;

@@ -34,6 +34,11 @@ import {
   GameHubDeck,
   GameSubject,
 } from '@pkgs/game-ui-client-ts/game-subject';
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useTimers,
+} from '@pkgs/clock-client-ts/solid';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
@@ -47,7 +52,9 @@ import type { JSX } from '@solidjs/web';
 import {
   createEffect,
   createMemo,
+  createSignal,
   dynamicComponent,
+  onCleanup,
   Show,
   untrack,
   useContext,
@@ -139,6 +146,7 @@ function GameChoices(props: {
   offers: Offers;
   navigation: VisitedGameScreen;
   onBackToGames: () => void;
+  opening: string | undefined;
 }): JSX.Element {
   const model = useGameChoiceModel(props);
   const Subtitle = model.Subtitle;
@@ -163,6 +171,7 @@ function GameChoices(props: {
         progress={model.progress}
         choices={model.choices()}
         onChoose={props.onChoose}
+        opening={props.opening}
         place={model.nav.place()}
         onOpen={model.open}
       />
@@ -265,12 +274,22 @@ function useMenuLaunch(navigation: VisitedGameScreen, game: () => string) {
   };
   const takePuzzleStart = () =>
     takeStart(SHARED_GAME_SCREEN.puzzlesHome) === 'play';
+  const frame = useOptionalFramePort();
+  const timers = useTimers();
+  const [opening, setOpening] = createSignal<string | undefined>(undefined);
+  let stop = (): void => undefined;
+  onCleanup(() => stop());
   const onChoose = (screen: string, settings?: boolean) => {
     const target = launchDestination(screen);
     requested = { ...target, settings: settings === true || !canShow() };
-    navigation.show(target.screen);
+    stop();
+    setOpening(screen);
+    stop = afterPaint(frame, timers, () => {
+      setOpening(undefined);
+      navigation.show(target.screen);
+    });
   };
-  return { onChoose, takeStart, takePuzzleStart };
+  return { opening, onChoose, takeStart, takePuzzleStart };
 }
 
 function GameMenuDeck(props: {
@@ -280,6 +299,7 @@ function GameMenuDeck(props: {
   readonly activeScreen: () => (() => JSX.Element) | undefined;
   readonly onChoose: (screen: string, settings?: boolean) => void;
   readonly onBackToGames: () => void;
+  readonly opening: string | undefined;
 }): JSX.Element {
   const atChoices = createMemo(() => props.activeScreen() === undefined);
   return (
@@ -291,6 +311,7 @@ function GameMenuDeck(props: {
           <GameChoices
             active={atChoices()}
             onChoose={props.onChoose}
+            opening={props.opening}
             game={props.game}
             offers={props.offers}
             navigation={props.navigation}
@@ -315,7 +336,7 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
     navigation,
     () => offers('matchmaking')
   );
-  const { onChoose, takeStart, takePuzzleStart } = useMenuLaunch(
+  const { opening, onChoose, takeStart, takePuzzleStart } = useMenuLaunch(
     navigation,
     () => props.menu.game.shared.id
   );
@@ -342,6 +363,7 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
                 navigation={navigation}
                 activeScreen={activeScreen}
                 onChoose={onChoose}
+                opening={opening()}
                 onBackToGames={props.menu.onBackToGames}
               />
             </GameLaunchContext>

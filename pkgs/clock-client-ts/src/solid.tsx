@@ -67,6 +67,28 @@ export function useOptionalVisibilityPort(): VisibilityPort | undefined {
   return ClockContext.useOptional()?.visibility;
 }
 
+/**
+ * Runs once the frame now due has been painted, so a screen can show a tap
+ * before doing its slow work. Where no frame port is synchronised with paint,
+ * runs at once. Returns how to call it off.
+ */
+export function afterPaint(
+  frame: FramePort | undefined,
+  timers: Timers,
+  run: () => void
+): () => void {
+  if (!frame?.synchronizedWithPaint) {
+    run();
+    return () => undefined;
+  }
+  let stop = (): void => frame.cancel(request);
+  const request = frame.request(() => {
+    const handle = timers.setTimeout(run, 0);
+    stop = () => timers.clearTimeout(handle);
+  });
+  return () => stop();
+}
+
 export function createTimedValue<T>(
   compute: (nowMs: number) => T,
   changesAt: (value: T, nowMs: number) => number | null
