@@ -7,6 +7,7 @@ import {
   compareCanaryToBaseline,
   DEFAULT_CANARY_POLICY,
   measureWindow,
+  versionOverride,
 } from '../src/canary.ts';
 import { deploymentsOf, scheduledCrons } from '../src/cloudflare-wire.ts';
 import {
@@ -175,11 +176,20 @@ async function runCanaryStage(
   ports.log(
     `Version ${request.versionId} serving ${String(candidatePct)}% canary traffic; measuring health.`
   );
-  const canary = await measureWindow(ports, request.healthUrls, {
-    ...windowOptions,
-    samples: policy.canarySamples,
-  });
-  const verdict = compareCanaryToBaseline(baseline, canary, policy);
+  const judgeCandidate = async () => {
+    if (policy.settleMs > 0) await ports.sleep(policy.settleMs);
+    const canary = await measureWindow(ports, request.healthUrls, {
+      ...windowOptions,
+      samples: policy.canarySamples,
+      headers: versionOverride(request.workerName, request.versionId),
+    });
+    return compareCanaryToBaseline(baseline, canary, policy);
+  };
+  let verdict = await judgeCandidate();
+  if (!verdict.ok) {
+    ports.log(`Canary looked unhealthy (${verdict.reason}); measuring again.`);
+    verdict = await judgeCandidate();
+  }
   if (!verdict.ok) {
     return rollBack(ports, request, previousVersionId, {
       message: canaryRollbackMessage(request.commit, verdict.reason),

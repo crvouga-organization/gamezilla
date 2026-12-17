@@ -6,6 +6,7 @@ import { type Deployment, deploymentsOf } from '../src/cloudflare-wire.ts';
 import { isRollbackMessage } from '../src/promotion.ts';
 import { requireReleaseWorkflow } from '../src/release-context.ts';
 import {
+  type ProbeHeaders,
   RECOVERY_SMOKE_POLICY,
   ROLLBACK_READ_TIMEOUT_MS,
   ROLLBACK_SWITCH_TIMEOUT_MS,
@@ -168,19 +169,42 @@ export function cloudflare(token: string): CloudflareCall {
   };
 }
 
+function isHealthyBody(url: string, body: unknown): boolean {
+  if (url.endsWith('/api/health/ready')) return isReadinessBody(body);
+  return isReadinessBody(body) || fieldOf(body, 'status') === 'ok';
+}
+
+export type ProbeIo = {
+  readonly send: (url: string, init: RequestInit) => Promise<Response>;
+  readonly report: (line: string) => void;
+};
+
+const PROBE_IO: ProbeIo = {
+  send: (url, init) => fetch(url, init),
+  report: writeLine,
+};
+
 export async function healthy(
   url: string,
-  timeoutMs: number
+  timeoutMs: number,
+  headers: ProbeHeaders = {},
+  { send, report }: ProbeIo = PROBE_IO
 ): Promise<boolean> {
   try {
-    const response = await fetch(url, {
+    const response = await send(url, {
+      headers,
       signal: AbortSignal.timeout(timeoutMs),
     });
-    if (response.status !== 200) return false;
-    const body: unknown = await response.json();
-    if (url.endsWith('/api/health/ready')) return isReadinessBody(body);
-    return isReadinessBody(body) || fieldOf(body, 'status') === 'ok';
-  } catch {
+    const answer = await response.text();
+    if (response.status === 200 && isHealthyBody(url, JSON.parse(answer))) {
+      return true;
+    }
+    report(
+      `Probe ${url} answered ${String(response.status)}: ${answer.slice(0, 500)}`
+    );
+    return false;
+  } catch (error) {
+    report(`Probe ${url} failed: ${String(error)}`);
     return false;
   }
 }
