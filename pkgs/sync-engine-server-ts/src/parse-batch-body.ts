@@ -1,6 +1,7 @@
 import {
   MAX_MUTATIONS_BATCH,
   MAX_QUERY_BATCH,
+  MAX_QUERY_BODY_BYTES,
 } from '@pkgs/sync-engine-shared-ts/v2';
 
 export type QueryBatchItem = {
@@ -138,6 +139,18 @@ export function parseQueryBatchBody(value: unknown): QueryBatchBody | null {
     items.push(item);
   }
   return { queries: items };
+}
+
+export async function queryBatchSize(
+  request: Request
+): Promise<number | undefined> {
+  const declared = Number(request.headers.get('content-length') ?? Number.NaN);
+  if (!(declared > 0 && declared <= MAX_QUERY_BODY_BYTES)) return undefined;
+  const body: unknown = await request
+    .clone()
+    .json()
+    .catch(() => null);
+  return parseQueryBatchBody(body)?.queries.length;
 }
 
 function parseCorrelation(value: unknown): Correlation | null {

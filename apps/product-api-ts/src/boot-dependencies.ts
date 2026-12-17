@@ -50,6 +50,7 @@ export async function openSqlClientForBoot(args: {
   readonly databaseUrlOverride: string | null | undefined;
   readonly dbScope: ReturnType<typeof appPostgresDbScope>;
   readonly connections?: number | undefined;
+  readonly expectedReads?: number | undefined;
   readonly now: () => number;
 }) {
   const override = args.databaseUrlOverride?.trim();
@@ -65,6 +66,7 @@ export async function openSqlClientForBoot(args: {
     {
       now: args.now,
       connections: args.connections ?? REQUEST_DATABASE_CONNECTIONS,
+      expectedReads: args.expectedReads,
     }
   );
   return opened.sqlClient;

@@ -115,26 +115,54 @@ export async function openPgClient(
 
 export type PgConnectionRole = 'primary' | 'read-lane';
 
+type OpenPgConnection = (role: PgConnectionRole) => Promise<OpenPgClientResult>;
+
+function openLanesAhead(open: OpenPgConnection, count: number) {
+  return Array.from({ length: count }, () => {
+    const lane = open('read-lane');
+    lane.catch(() => undefined);
+    return lane;
+  });
+}
+
+async function closeLanes(
+  lanes: readonly Promise<OpenPgClientResult>[]
+): Promise<void> {
+  await Promise.allSettled(
+    lanes.map(async (lane) => (await lane).sqlClient.disconnect())
+  );
+}
+
 export async function openPgClientWithReadLanes(
   args: OpenPgClientArgs & {
     readonly connections: number;
+    readonly expectedReads?: number;
     readonly observeConnection?: (
       open: () => Promise<OpenPgClientResult>,
       role: PgConnectionRole
     ) => Promise<OpenPgClientResult>;
   }
 ): Promise<OpenPgClientResult> {
-  const open = (role: PgConnectionRole) => {
+  const open: OpenPgConnection = (role) => {
     const connect = () => openPgClient(args);
     return args.observeConnection?.(connect, role) ?? connect();
   };
-  const primary = await open('primary');
-  if (args.connections <= 1) return primary;
+  if (args.connections <= 1) return open('primary');
+  const fillsEveryConnection = (args.expectedReads ?? 0) >= args.connections;
+  const ahead = openLanesAhead(
+    open,
+    fillsEveryConnection ? args.connections - 1 : 0
+  );
+  const primary = await open('primary').catch(async (error: unknown) => {
+    await closeLanes(ahead);
+    throw error;
+  });
   return {
     client: primary.client,
     sqlClient: withReadLanes({
       primary: primary.sqlClient,
       openLane: async () => (await open('read-lane')).sqlClient,
+      openingLanes: ahead.map(async (lane) => (await lane).sqlClient),
       connections: args.connections,
     }),
   };
