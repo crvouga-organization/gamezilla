@@ -80,10 +80,10 @@ async function uploadAcknowledgementReplacesPushRefetch(): Promise<void> {
     present(runtime.listActive()[0], 'active subscription').scope
   );
   await started.promise;
-  runtime.bumpGenerations();
+  runtime.fenceAcknowledged(null);
   response.resolve([{ status: 'not_modified' }]);
   for (let turn = 0; turn < 100; turn += 1) await Promise.resolve();
-  runtime.bumpGenerations();
+  runtime.fenceAcknowledged(null);
   for (let turn = 0; turn < 100; turn += 1) await Promise.resolve();
   await runtime.stopAndDrain();
   expect(requests).toBe(3);

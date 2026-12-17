@@ -1,0 +1,4 @@
+{
+  "summary": "Each confirmed save threw away every answer of the load in flight and asked for all of them again, so opening the app repeated its full load several times.",
+  "regressionTest": "pkgs/sync-engine-client-ts/tests/ack-fence-scope.test.ts"
+}

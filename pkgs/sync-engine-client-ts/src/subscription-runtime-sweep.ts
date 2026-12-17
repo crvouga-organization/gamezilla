@@ -50,6 +50,7 @@ export type SubscriptionSweepContext = {
     notice: QueryRetryNotice | null
   ) => void;
   readonly onScopeSettled?: (scope: string) => void;
+  readonly rereadIfReadBeforeAck?: (scope: string) => boolean;
   readonly ensureBusWatch: () => void;
   readonly cleanScopes: Set<string>;
   readonly dataVersion?: () => number;
@@ -339,7 +340,10 @@ async function handleNonNotModifiedResponse(
     return false;
   }
   ctx.onQueryNotice?.(entry.scope, null);
-  if (response.status === 'denied') return settleDenied(ctx, entry, settlement);
+  if (response.status === 'denied') {
+    if (ctx.rereadIfReadBeforeAck?.(entry.scope) === true) return false;
+    return settleDenied(ctx, entry, settlement);
+  }
   if (response.status === 'unsupported') {
     ctx.activity.fail(entry.scope, 'incompatible');
     markSweepFirst(entry);
