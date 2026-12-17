@@ -268,16 +268,20 @@ function OpenProgress(props: {
     !props.attempt.packComplete &&
     props.attempt.next === undefined;
   return (
-    <Action
-      purpose={lead() ? 'primary' : 'alternative'}
-      label={lead() ? t`What next` : t`Progress`}
-      task="review-progress"
-      run={() => props.attempt.onOpen({ screen: 'progress' })}
-      dataSet={{
-        testid: 'content-open-progress',
-        complete: String(props.attempt.complete),
-      }}
-    />
+    <Show when={lead() ? 'lead' : 'quiet'} keyed>
+      {(face) => (
+        <Action
+          purpose={face === 'lead' ? 'primary' : 'alternative'}
+          label={face === 'lead' ? t`What next` : t`Progress`}
+          task="review-progress"
+          run={() => props.attempt.onOpen({ screen: 'progress' })}
+          dataSet={{
+            testid: 'content-open-progress',
+            complete: String(props.attempt.complete),
+          }}
+        />
+      )}
+    </Show>
   );
 }
 
