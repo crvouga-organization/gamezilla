@@ -44,3 +44,55 @@ test('a game that was never offered those answers shows none spent', async () =>
   expect(screen.queryByTestId('game-session-offer-spent')).toBeNull();
   expect(screen.queryByTestId('game-session-resign-spent')).toBeNull();
 });
+
+// regression: ending-a-bot-game-moves-the-command-bar
+test('when a game against bots ends, every command keeps its place', async () => {
+  const [ended, setEnded] = createSignal(false);
+  const companion = { line: null, canHint: true, onHint: () => undefined };
+  mountFrame(
+    () =>
+      ended()
+        ? frameProps({
+            phase: 'completed',
+            play: FRAME_NO_PLAY,
+            companion: null,
+          })
+        : frameProps({
+            play: { ...FRAME_NO_PLAY, canResign: true },
+            companion,
+          }),
+    390,
+    'vs-bot'
+  );
+  const playing = barWords();
+  expect(playing.length).toBeGreaterThan(2);
+
+  setEnded(true);
+  await Promise.resolve();
+
+  expect(barWords()).toEqual(playing);
+  for (const spent of ['play-bots-hint', 'game-session-resign'])
+    expect(screen.getByTestId(`${spent}-spent`)).toHaveProperty(
+      'disabled',
+      true
+    );
+});
+
+// regression: ending-a-bot-game-moves-the-command-bar
+test('a bot game won while the move was still sending keeps Resign in place', async () => {
+  const [ended, setEnded] = createSignal(false);
+  mountFrame(
+    () =>
+      ended()
+        ? frameProps({ phase: 'completed', play: FRAME_NO_PLAY })
+        : frameProps({ play: { ...FRAME_NO_PLAY, heldResign: true } }),
+    390,
+    'vs-bot'
+  );
+  const playing = barWords();
+
+  setEnded(true);
+  await Promise.resolve();
+
+  expect(barWords()).toEqual(playing);
+});

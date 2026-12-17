@@ -1,0 +1,4 @@
+{
+  "summary": "Once a game passed forty moves, the record listed only the latest forty and reused its chips by position, so every new move handed each chip its neighbour's text and they changed width where they stood: a layout shift beside the turn status on a phone. Each listed turn now keeps its own element.",
+  "regressionTest": "pkgs/game-ui-client-ts/tests/game-move-list-latest-only.test.tsx"
+}

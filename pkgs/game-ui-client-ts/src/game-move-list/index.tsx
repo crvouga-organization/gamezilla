@@ -490,6 +490,10 @@ function createTurns(props: GameMoveListProps) {
   });
 }
 
+function turnKey(turn: Turn, layout: GameMoveListProps['layout']): number {
+  return layout === 'table' ? turn.number : 0;
+}
+
 function createFrameCallback(
   readRoot: () => HTMLDivElement | undefined,
   run: (node: HTMLDivElement) => void
@@ -569,7 +573,7 @@ function TurnList(props: GameMoveListProps): JSX.Element {
         class={styles['turns']}
         aria-label={props['aria-label']}
       >
-        <For keyed={false} each={turns()}>
+        <For keyed={(turn) => turnKey(turn, props.layout)} each={turns()}>
           {(turn) => <TurnItem {...props} turn={turn()} />}
         </For>
       </ol>
