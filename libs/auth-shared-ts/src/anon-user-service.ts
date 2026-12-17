@@ -14,6 +14,19 @@ type DeviceUserRow = {
   readonly user_id: string | null;
 };
 
+type DeviceBindingRow = {
+  readonly user_id: string | null;
+  readonly deleted_at: string | null;
+  readonly live_user_id: string | null;
+  readonly is_anon: unknown;
+};
+
+type DeviceBinding = {
+  readonly deviceExists: boolean;
+  readonly boundUserId: string | null;
+  readonly boundIsAnon: boolean | null;
+};
+
 type UserAnonRow = {
   readonly id: string;
   readonly is_anon: boolean | number | string | null;
@@ -69,44 +82,74 @@ export class AnonUserService {
     const createId = args.createId ?? this.time.createId;
     assertDeviceId(deviceId);
 
-    if (!forceNew) {
-      const boundUserId = await this.readDeviceUserId(deviceId);
-      if (boundUserId !== null) {
-        const anon = await this.readUserIsAnon(boundUserId);
-        if (anon === true) {
-          assertUuid(boundUserId, 'userId must be UUID');
-          return {
-            userId: boundUserId,
-            isAnon: true as const,
-            leftAccountIds: [],
-            changed: false,
-          };
-        }
-      }
+    const [binding, proposedTaken] = await Promise.all([
+      this.readDeviceBinding(deviceId),
+      this.isUserIdTaken(args.userId),
+    ]);
+    const { boundUserId, boundIsAnon } = binding;
+
+    if (!forceNew && boundUserId !== null && boundIsAnon === true) {
+      assertUuid(boundUserId, 'userId must be UUID');
+      return {
+        userId: boundUserId,
+        isAnon: true as const,
+        leftAccountIds: [],
+        changed: false,
+      };
     }
 
-    const userId = await this.resolveMintUserId(args.userId, createId);
+    const userId =
+      args.userId === undefined || proposedTaken ? createId() : args.userId;
     assertUuid(userId, 'userId must be UUID');
-    await this.insertAnonUser(userId, now, createId);
-    const leftAccountIds = await this.bindDeviceToUser({
-      deviceId,
-      userId,
-      now,
-      createId,
-    });
+    const [, , leftAccountIds] = await Promise.all([
+      this.insertAnonUser(userId, now, createId),
+      this.writeDeviceUser({
+        deviceId,
+        userId,
+        deviceExists: binding.deviceExists,
+        now,
+        createId,
+      }),
+      new AccountDeviceMembership(this.tx, { now, createId }).move({
+        deviceId,
+        fromAccountId: boundIsAnon === false ? boundUserId : null,
+        toUserId: userId,
+        toIsAccount: false,
+      }),
+    ]);
     return { userId, isAnon: true as const, leftAccountIds, changed: true };
   }
 
-  private async resolveMintUserId(
-    proposed: string | undefined,
-    createId: CreateId
-  ): Promise<string> {
-    if (proposed === undefined) return createId();
+  private async isUserIdTaken(proposed: string | undefined): Promise<boolean> {
+    if (proposed === undefined) return false;
     assertUuid(proposed, 'userId must be UUID');
     const rows = await this.tx.query(sql<{ id: string }>`
       SELECT id FROM auth_users WHERE id = ${proposed} LIMIT 1
     `);
-    return rows.length > 0 ? createId() : proposed;
+    return rows.length > 0;
+  }
+
+  private async readDeviceBinding(deviceId: string): Promise<DeviceBinding> {
+    const rows = await this.tx.query(sql<DeviceBindingRow>`
+      SELECT d.user_id, d.deleted_at, u.id AS live_user_id, u.is_anon
+      FROM auth_devices d
+      LEFT JOIN auth_users u ON u.id = d.user_id AND u.deleted_at IS NULL
+      WHERE d.id = ${deviceId}
+      LIMIT 1
+    `);
+    const row = rows[0];
+    const boundUserId =
+      row === undefined || row.deleted_at !== null || !row.user_id
+        ? null
+        : row.user_id;
+    return {
+      deviceExists: row !== undefined,
+      boundUserId,
+      boundIsAnon:
+        boundUserId === null || row?.live_user_id == null
+          ? null
+          : isAnonFlag(row.is_anon),
+    };
   }
 
   async findUserIdByDeviceId(deviceId: string): Promise<string | null> {
@@ -193,11 +236,6 @@ export class AnonUserService {
     return typeof userId === 'string' && userId.length > 0 ? userId : null;
   }
 
-  private async readUserIsAnon(userId: string): Promise<boolean | null> {
-    const row = await this.readUserRow(userId);
-    return row === null ? null : isAnonFlag(row.is_anon);
-  }
-
   private async readUserRow(userId: string): Promise<UserAnonRow | null> {
     const rows = await this.tx.query(sql<UserAnonRow>`
       SELECT id, is_anon, synthetic_at
@@ -226,39 +264,16 @@ export class AnonUserService {
     `);
   }
 
-  private async bindDeviceToUser(args: {
-    readonly deviceId: string;
-    readonly userId: string;
-    readonly now: () => number;
-    readonly createId: CreateId;
-  }): Promise<readonly string[]> {
-    const { deviceId, userId, now, createId } = args;
-    const previous = await this.readDeviceUserId(deviceId);
-    const fromAccountId =
-      previous !== null && (await this.readUserIsAnon(previous)) === false
-        ? previous
-        : null;
-    await this.writeDeviceUser({ deviceId, userId, now, createId });
-    return await new AccountDeviceMembership(this.tx, { now, createId }).move({
-      deviceId,
-      fromAccountId,
-      toUserId: userId,
-      toIsAccount: false,
-    });
-  }
-
   private async writeDeviceUser(args: {
     readonly deviceId: string;
     readonly userId: string;
+    readonly deviceExists: boolean;
     readonly now: () => number;
     readonly createId: CreateId;
   }): Promise<void> {
     const { deviceId, userId, now, createId } = args;
     const nowIso = managedUpdatedAtIso(now);
-    const rows = await this.tx.query(sql<{ readonly id: string }>`
-      SELECT id FROM auth_devices WHERE id = ${deviceId} LIMIT 1
-    `);
-    if (rows[0] === undefined) {
+    if (!args.deviceExists) {
       const managed = managedInsertColumns(createId, now, deviceId);
       await this.tx.run(sql<void>`
         INSERT INTO auth_devices (

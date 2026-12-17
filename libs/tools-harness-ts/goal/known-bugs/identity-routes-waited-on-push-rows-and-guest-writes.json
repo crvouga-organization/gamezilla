@@ -1,0 +1,4 @@
+{
+  "summary": "The identity routes made a person wait on database work that did not have to come first: the rows pushed to their other devices were read before answering, and minting a guest read the device binding up to three times and wrote one statement at a time. Both count toward the quarter second signing in promises.",
+  "regressionTest": "libs/auth-server-ts/tests/identity-refresh-round-trips.test.ts"
+}

@@ -142,3 +142,72 @@ test('refreshing a signed-in identity runs independent database work together', 
     await db.disconnect();
   }
 });
+
+async function identityRoutes(
+  run: (args: {
+    readonly db: SqlClient;
+    readonly post: (
+      path: string
+    ) => Promise<{ readonly status: number; readonly waited: number }>;
+  }) => Promise<void>
+) {
+  const db = SqlClientImplBunSqlite.open(':memory:');
+  await db.connect();
+  try {
+    await reconcileSqliteSchema(db, registerTables(AUTH_TABLES));
+    const waits = databaseWaits();
+    const ports = createHarnessAdapters({ seed: 1 });
+    const app = new Hono<ApiHonoEnv>()
+      .use('*', async (c, next) => {
+        c.set('sqlClient', waiting(db, waits));
+        c.set('authServer', signedIn(waits, []));
+        await next();
+      })
+      .route(
+        '/api',
+        new AuthApiRoutes(ports.clock, ports.createId, () => {}).build()
+      );
+    const post = async (path: string) => {
+      waits.reset();
+      const response = await app.request(`http://api.test${path}`, {
+        method: 'POST',
+        headers: {
+          [ANON_ID_HEADER]: DEVICE,
+          Authorization: 'Bearer session-token',
+        },
+        body: JSON.stringify({ userId: ACCOUNT }),
+      });
+      return { status: response.status, waited: waits.taken() };
+    };
+    await run({ db, post });
+  } finally {
+    await db.disconnect();
+  }
+}
+
+// regression: identity-routes-waited-on-push-rows-and-guest-writes
+test('a guest is minted and then recognised without waiting on each statement', async () => {
+  await identityRoutes(async ({ post }) => {
+    const minted = await post('/api/identity/anon/ensure');
+    const returning = await post('/api/identity/anon/ensure');
+
+    expect([minted.status, returning.status]).toEqual([200, 200]);
+    expect(minted.waited).toBeLessThanOrEqual(3);
+    expect(returning.waited).toBeLessThanOrEqual(2);
+  });
+});
+
+// regression: identity-routes-waited-on-push-rows-and-guest-writes
+test('a refresh is answered before the rows it pushes are read', async () => {
+  await identityRoutes(async ({ db, post }) => {
+    await db.run(sql`INSERT INTO auth_users (id) VALUES (${ACCOUNT})`);
+    await db.run(sql`INSERT INTO auth_external_accounts (id, user_id, provider, external_id)
+      VALUES (${'idp:external-person'}, ${ACCOUNT}, ${'idp'}, ${'external-person'})`);
+    await post('/api/identity/refresh');
+
+    const again = await post('/api/identity/refresh');
+
+    expect(again.status).toBe(200);
+    expect(again.waited).toBeLessThanOrEqual(4);
+  });
+});
