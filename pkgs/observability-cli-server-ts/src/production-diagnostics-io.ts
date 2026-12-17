@@ -2,6 +2,11 @@ import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
+  loadHangQueries,
+  slowestTraceIds,
+  summarizeTraceSpans,
+} from './load-trace-diagnostics';
+import {
   diagnosticsEnd,
   planetScaleTarget,
   safeLibraryList,
@@ -172,7 +177,7 @@ async function databaseDiagnostics(options: DiagnosticsOptions) {
   }
 }
 
-async function tempoDiagnostics(options: DiagnosticsOptions, end: number) {
+function tempoReader(options: DiagnosticsOptions) {
   const url = new URL(required(options, 'OBS_TEMPO_URL'));
   if (
     url.protocol !== 'https:' ||
@@ -188,15 +193,43 @@ async function tempoDiagnostics(options: DiagnosticsOptions, end: number) {
   const authorization = user
     ? `Basic ${btoa(`${user}:${token}`)}`
     : `Bearer ${token}`;
+  return (path: string) =>
+    readJson(options, `${url.href.replace(/\/$/, '')}${path}`, authorization);
+}
+
+async function tempoDiagnostics(options: DiagnosticsOptions, end: number) {
+  const read = tempoReader(options);
   return Promise.all(
-    saveHangQueries(end).map(async ({ seconds, condition, params }) => {
-      const result = await readJson(
-        options,
-        `${url.href.replace(/\/$/, '')}/api/search?${params}`,
-        authorization
-      );
-      return { seconds, condition, ...summarizeTraceHits(result) };
-    })
+    saveHangQueries(end).map(async ({ seconds, condition, params }) => ({
+      seconds,
+      condition,
+      ...summarizeTraceHits(await read(`/api/search?${params}`)),
+    }))
+  );
+}
+
+async function loadTraceDiagnostics(options: DiagnosticsOptions, end: number) {
+  const read = tempoReader(options);
+  const windows = await Promise.all(
+    loadHangQueries(end).map(async ({ seconds, params }) => ({
+      seconds,
+      ...summarizeTraceHits(await read(`/api/search?${params}`)),
+    }))
+  );
+  const ids = slowestTraceIds(windows.flatMap((window) => window.traces));
+  const traces = await Promise.all(
+    ids.map(async (id) => ({
+      id,
+      ...summarizeTraceSpans(await read(`/api/traces/${id}`)),
+    }))
+  );
+  return { windows, traces };
+}
+
+function windowEnd(options: DiagnosticsOptions): number {
+  return diagnosticsEnd(
+    options.env['DIAGNOSTICS_WINDOW_END'] ?? '',
+    options.now
   );
 }
 
@@ -237,13 +270,17 @@ export async function collectProductionDiagnostics(
     ),
     report('Postgres catalog', () => databaseDiagnostics(options)),
     report('Save-hang Tempo samples', async () => {
-      const end = diagnosticsEnd(
-        options.env['DIAGNOSTICS_WINDOW_END'] ?? '',
-        options.now
-      );
+      const end = windowEnd(options);
       return {
         endUtc: new Date(end * 1000).toISOString(),
         windows: await tempoDiagnostics(options, end),
+      };
+    }),
+    report('Slow-load Tempo samples', async () => {
+      const end = windowEnd(options);
+      return {
+        endUtc: new Date(end * 1000).toISOString(),
+        ...(await loadTraceDiagnostics(options, end)),
       };
     }),
   ]);
