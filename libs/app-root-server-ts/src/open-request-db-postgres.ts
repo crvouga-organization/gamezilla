@@ -133,6 +133,7 @@ export async function openRequestDb(
   options: {
     readonly now: () => number;
     readonly connections?: number;
+    readonly expectedReads?: number | undefined;
   }
 ): Promise<RequestDb & { readonly ping: () => Promise<void> }> {
   let unjudged: SqlClient | undefined;
@@ -147,6 +148,9 @@ export async function openRequestDb(
     },
     observeOpen: (stage, run) => observeSync(stage, run),
     connections: options.connections ?? 1,
+    ...(options.expectedReads === undefined
+      ? {}
+      : { expectedReads: options.expectedReads }),
     observeConnection: (open, role) =>
       openJudgedConnection({
         open: async () => {
