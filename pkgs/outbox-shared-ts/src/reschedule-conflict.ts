@@ -17,6 +17,7 @@ import {
   heldClaim,
   lockDeliveryClaim,
   markDeliveryProcessed,
+  type PendingEventRow,
 } from './delivery-claim';
 import type { DrainOutboxDeps } from './drain';
 import type {
@@ -24,14 +25,6 @@ import type {
   OutboxConsumerDef,
   OutboxPreparedHandler,
 } from './types';
-
-export type PendingEventRow = {
-  readonly id: string;
-  readonly type: string;
-  readonly payload: unknown;
-  readonly causation_id: string | null;
-  readonly available_at: string | null;
-};
 
 export async function loadOutboxEvent(
   tx: SqlTx,
@@ -156,7 +149,7 @@ async function loadValidatedPreparedEvent(args: {
     }
 > {
   const { db, clock, claim, consumer, log } = args;
-  const event = await loadOutboxEvent(db, claim.event_id);
+  const event = claim.event ?? (await loadOutboxEvent(db, claim.event_id));
   if (event === null) {
     await db.transaction(async (tx) => {
       const nowIso = new Date(clock.now()).toISOString();
