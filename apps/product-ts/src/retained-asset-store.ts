@@ -5,7 +5,8 @@ import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 
 export async function retainedAssetStore(
   env: ApiWorkerEnv,
-  http: HttpClient
+  http: HttpClient,
+  maxAttempts = 1
 ): Promise<ObjectStore | null> {
   const {
     S3_ACCESS_KEY_ID: accessKeyId,
@@ -27,5 +28,6 @@ export async function retainedAssetStore(
     region,
     rootPrefix: `${NAMESPACE}/release-assets/`,
     http,
+    maxAttempts,
   });
 }

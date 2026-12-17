@@ -120,7 +120,7 @@ class ObjectStoreImplS3 implements ObjectStore {
     this.namespace = normalizeObjectStoreRootPrefix(config.rootPrefix);
     this.client = new S3Client({
       requestHandler: createFetchRequestHandler(config.http),
-      maxAttempts: 1,
+      maxAttempts: config.maxAttempts ?? 1,
       region: config.region,
       endpoint: config.endpoint,
       credentials: {

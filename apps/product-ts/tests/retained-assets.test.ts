@@ -4,8 +4,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { retainReleaseAssets } from '../scripts/retain-release-assets';
+import {
+  RELEASE_STORE_ATTEMPTS,
+  retainReleaseAssets,
+} from '../scripts/retain-release-assets';
 import { serveAsset } from '../src/asset-fallback';
+import { retainedAssetStore } from '../src/retained-asset-store';
 import { serveRetainedAsset } from '../src/retained-assets';
 
 const scratch: string[] = [];
@@ -179,6 +183,36 @@ test('a release fails if any asset cannot be archived', async () => {
       },
     })
   ).rejects.toThrow('Upload failed');
+});
+
+// regression: release-fails-on-one-storage-500
+test('a release survives a storage server error that clears on retry', async () => {
+  const requests: string[] = [];
+  const store = await retainedAssetStore(
+    {
+      S3_ACCESS_KEY_ID: 'key',
+      S3_SECRET_ACCESS_KEY: 'secret',
+      S3_BUCKET: 'releases',
+      S3_ENDPOINT: 'https://s3.test',
+      S3_REGION: 'auto',
+    },
+    {
+      async fetch(_input, init) {
+        const method = String(init?.method);
+        const failedBefore = requests.includes(method);
+        requests.push(method);
+        if (!failedBefore) return new Response(null, { status: 500 });
+        return new Response(null, { status: method === 'HEAD' ? 404 : 200 });
+      },
+    },
+    RELEASE_STORE_ATTEMPTS
+  );
+  if (store === null) throw new Error('Expected a release asset store');
+  await retainReleaseAssets(
+    await release({ 'board-12345678.js': 'board' }),
+    store
+  );
+  expect(requests).toEqual(['HEAD', 'HEAD', 'PUT', 'PUT']);
 });
 
 test('unversioned files cannot enter the immutable archive', async () => {
