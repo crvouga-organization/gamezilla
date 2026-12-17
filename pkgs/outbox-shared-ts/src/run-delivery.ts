@@ -109,9 +109,9 @@ async function invokeConsumerHandler(
       args.preparedHandler !== undefined
         ? await args.preparedHandler(consumerCtx)
         : await consumer.handler(consumerCtx, payload);
-    await savepoint;
+    const marked = markDeliveryProcessed(tx, claim, clock);
+    await Promise.all([savepoint, marked]);
     if (savepointFailed) throw savepointError;
-    await markDeliveryProcessed(tx, claim, clock);
     return {
       ok: true,
       parked: false,
