@@ -59,36 +59,38 @@ async function prepareMutationNotifyIn(
   mutationRows: readonly MutationRow[],
   tx: SqlClient
 ) {
-  const result = await processMutationsBatch({
-    transaction: tx,
-    registry: deps.mutations,
-    auth,
-    mutations: mutationRows,
-    now: deps.now,
-    createId: deps.createId,
-    ...(deps.authorize !== undefined ? { authorize: deps.authorize } : {}),
-    ...(deps.wrapMutationTx === undefined
-      ? {}
-      : { wrapMutationTx: deps.wrapMutationTx }),
-    ...(deps.turnGames === undefined ? {} : { turnGames: deps.turnGames }),
-    ...(deps.rooms === undefined ? {} : { rooms: deps.rooms }),
-    ...(deps.contentRulesAt !== undefined
-      ? { contentRulesAt: deps.contentRulesAt }
-      : {}),
-    ...(deps.executors === undefined ? {} : { executors: deps.executors }),
-  });
-  const push =
-    deps.pubsub === undefined || result.applied.length === 0
-      ? undefined
-      : await prepareMutationPush({
-          db: tx,
-          auth,
-          captures: result.applied.map((applied) => applied.capture),
-          topicMap: deps.topicMap,
-          rowImageFanout: deps.rowImageFanout === true,
-          now: deps.now,
-        });
-  return { result, push };
+  const result = await processMutationsBatch(
+    {
+      transaction: tx,
+      registry: deps.mutations,
+      auth,
+      mutations: mutationRows,
+      now: deps.now,
+      createId: deps.createId,
+      ...(deps.authorize !== undefined ? { authorize: deps.authorize } : {}),
+      ...(deps.wrapMutationTx === undefined
+        ? {}
+        : { wrapMutationTx: deps.wrapMutationTx }),
+      ...(deps.turnGames === undefined ? {} : { turnGames: deps.turnGames }),
+      ...(deps.rooms === undefined ? {} : { rooms: deps.rooms }),
+      ...(deps.contentRulesAt !== undefined
+        ? { contentRulesAt: deps.contentRulesAt }
+        : {}),
+      ...(deps.executors === undefined ? {} : { executors: deps.executors }),
+    },
+    async ({ applied }) =>
+      deps.pubsub === undefined || applied.length === 0
+        ? undefined
+        : prepareMutationPush({
+            db: tx,
+            auth,
+            captures: applied.map((item) => item.capture),
+            topicMap: deps.topicMap,
+            rowImageFanout: deps.rowImageFanout === true,
+            now: deps.now,
+          })
+  );
+  return { result, push: result.alongside };
 }
 
 export type MountMutationsRouteDeps = MutationLifecycle & {

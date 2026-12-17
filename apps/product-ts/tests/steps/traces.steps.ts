@@ -32,6 +32,8 @@ import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { eventually, Then } from './define';
 import { type LiveWorld, requireSecret } from './live-world';
+import { postSyncQueries, signInMonitorSession } from './monitor-session';
+import { attributionOfOwnRequest } from './request-attribution';
 import { wallWait } from './wall-wait';
 
 const TOKEN_WARMUP_MS = 3 * 60 * 1000;
@@ -188,11 +190,19 @@ Then(
 Then(
   'at least one request needing an account was answered and every such answer names its account',
   async (w) => {
-    const seen = await signedInRequests(w.http, trailAccess(), {
-      environment: w.env.env,
-      nowMs: wallClock.now(),
-      lookbackMs: RECENT_MS,
-    });
+    const session = await signInMonitorSession(w);
+    const seen = await attributionOfOwnRequest(
+      {
+        ask: () => postSyncQueries(w, session, [{ name: 'ownProfile' }]),
+        read: () =>
+          signedInRequests(w.http, trailAccess(), {
+            environment: w.env.env,
+            nowMs: wallClock.now(),
+            lookbackMs: RECENT_MS,
+          }),
+      },
+      { maxWaitMs: TOKEN_WARMUP_MS, retryMs: RETRY_MS, ...wallWait }
+    );
     expect(
       seen.answered,
       'No answered account requests to check for attribution'

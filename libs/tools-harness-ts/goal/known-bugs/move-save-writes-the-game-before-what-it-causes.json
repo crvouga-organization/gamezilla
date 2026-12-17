@@ -1,0 +1,4 @@
+{
+  "summary": "A move wrote the game row, waited for the database, and only then sent the notices, deadline and room delivery it causes, though none of them reads that row.",
+  "regressionTest": "libs/game-matchmaking-shared-ts/tests/multiplayer-save-latency-regression.test.ts"
+}

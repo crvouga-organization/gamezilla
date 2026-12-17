@@ -46,7 +46,9 @@ export function awayOpponent(model: GameSessionFrameModel): string | null {
   return other?.person ?? null;
 }
 
-const allPeople = (game: GameSession): boolean =>
+const takesDrawOffer = (game: GameSession): boolean =>
+  game.status === 'active' &&
+  game.drawOfferedBy === '' &&
   game.sides.every((side) => game[side].kind === 'person');
 
 function drawFacts(
@@ -57,7 +59,7 @@ function drawFacts(
   const offer = game.drawOfferedBy;
   const playing = model.mySide() !== null && model.canPlay();
   const declined = game.declinedOffers.includes(model.myId());
-  const offerable = drawOffers && playing && allPeople(game) && offer === '';
+  const offerable = drawOffers && playing && takesDrawOffer(game);
   return {
     drawOffered: offer !== '',
     offerAgainLater: offerable && declined,

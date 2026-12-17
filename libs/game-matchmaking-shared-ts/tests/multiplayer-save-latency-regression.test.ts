@@ -132,6 +132,7 @@ function createTrackedTx(db: SqlTx) {
   };
 }
 
+// regression: move-save-writes-the-game-before-what-it-causes
 test('playMultiplayerMove on server pipelines reads and writes into minimal waves without duplicate game or owner queries', async () => {
   const db = await openConformanceDb([
     ...MULTIPLAYER_TABLES,
@@ -185,7 +186,7 @@ test('playMultiplayerMove on server pipelines reads and writes into minimal wave
         entry.sql.includes('INSERT INTO matchmaking_owners')
       )
     ).toBe(false);
-    expect(tracker.waves()).toBeLessThanOrEqual(3);
+    expect(tracker.waves()).toBeLessThanOrEqual(2);
   } finally {
     await db.disconnect();
   }
