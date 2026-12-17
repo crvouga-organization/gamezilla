@@ -88,7 +88,7 @@ export const SOURCE_MUTANTS: readonly Mutant[] = [
   {
     id: 'round-acquire-ignores-lease',
     file: 'drain-round.ts',
-    search: '       WHERE outbox_drain_rounds.held_until <= ${nowIso}\n',
+    search: '     WHERE outbox_drain_rounds.held_until <= ${nowIso}\n',
     replace: '',
     model: 'rounds-mutant-acquire-ignores-lease.cfg',
     killedBy: {
