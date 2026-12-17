@@ -341,6 +341,11 @@ export function GameResponse(props: {
   facts: SessionFacts;
   resign: () => void;
   offer?: () => Promise<void>;
+  /**
+   * The game is over: the answers that were on offer stay where they were,
+   * unusable, so the commands beside them don't move.
+   */
+  spent?: boolean;
 }): JSX.Element {
   const space = useCommandSpace();
   const choices = createMemo(() => sessionPlan(props.facts, space.capacity()));
@@ -351,10 +356,13 @@ export function GameResponse(props: {
           <GameCommand
             intent="offer-draw"
             label={<Trans>Offer draw</Trans>}
+            disabled={props.spent === true}
             dataSet={{
-              testid: choices().menu
-                ? 'game-session-offer-draw'
-                : 'game-session-offer',
+              testid: props.spent
+                ? 'game-session-offer-spent'
+                : choices().menu
+                  ? 'game-session-offer-draw'
+                  : 'game-session-offer',
             }}
             run={offer()}
           />
@@ -370,13 +378,16 @@ export function GameResponse(props: {
           purpose="request-removal"
           label={<Trans>Resign</Trans>}
           task="resign"
+          disabled={props.spent === true}
           run={props.resign}
           dataSet={{
-            testid: choices().menu
-              ? props.offer
-                ? 'game-session-resign-now'
-                : 'play-bots-resign-now'
-              : 'game-session-resign',
+            testid: props.spent
+              ? 'game-session-resign-spent'
+              : choices().menu
+                ? props.offer
+                  ? 'game-session-resign-now'
+                  : 'play-bots-resign-now'
+                : 'game-session-resign',
           }}
         />
       </Show>

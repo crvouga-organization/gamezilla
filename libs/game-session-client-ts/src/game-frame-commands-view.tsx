@@ -168,7 +168,11 @@ export function sessionFacts(props: Props) {
   } as const;
 }
 
-export function FrameGameMenu(props: { session: Props }): JSX.Element {
+export function FrameGameMenu(props: {
+  session: Props;
+  /** What the bar holds, when that differs from what may be done now. */
+  facts?: ReturnType<typeof sessionFacts>;
+}): JSX.Element {
   return (
     <>
       <Perspective
@@ -176,7 +180,7 @@ export function FrameGameMenu(props: { session: Props }): JSX.Element {
         reversible={props.session.canFlip === true}
       />
       <SessionDecisions
-        facts={sessionFacts(props.session)}
+        facts={props.facts ?? sessionFacts(props.session)}
         review={props.session.onOpenMoves}
         history={props.session.onOpenHistory}
         confirm={(choice) => props.session.onConfirm(choice)}

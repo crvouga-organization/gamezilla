@@ -11,7 +11,7 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { FrameGameMenu, sessionFacts } from './game-frame-commands-view';
 import {
   FrameDrawOfferLine,
@@ -146,7 +146,40 @@ function PlayActions(props: { readonly session: Props }): JSX.Element {
   );
 }
 
+function useBarFacts(props: { readonly session: Props }) {
+  const held = createMemo(
+    (before: { offer: boolean; resign: boolean } | undefined) => {
+      const { phase, play } = props.session;
+      if (before && (phase === 'completed' || phase === 'cancelled'))
+        return before;
+      return {
+        offer: play.canOfferDraw,
+        resign: play.canResign,
+      };
+    }
+  );
+  const spent = (): boolean =>
+    (props.session.phase === 'completed' ||
+      props.session.phase === 'cancelled') &&
+    (held().offer || held().resign);
+  const facts = () => {
+    const now = sessionFacts(props.session);
+    return spent()
+      ? {
+          ...now,
+          play: {
+            ...now.play,
+            canOfferDraw: held().offer,
+            canResign: held().resign,
+          },
+        }
+      : now;
+  };
+  return { facts, spent };
+}
+
 function LiveActions(props: { readonly session: Props }): JSX.Element {
+  const bar = useBarFacts(props);
   return (
     <TurnActions
       scope="session"
@@ -169,7 +202,7 @@ function LiveActions(props: { readonly session: Props }): JSX.Element {
       </Show>
       <HeldActions session={props.session} />
       <Show
-        when={commandsOffered(props.session)}
+        when={commandsOffered(props.session) || bar.spent()}
         fallback={
           <Perspective
             viewer="player"
@@ -177,7 +210,7 @@ function LiveActions(props: { readonly session: Props }): JSX.Element {
           />
         }
       >
-        <FrameGameMenu session={props.session} />
+        <FrameGameMenu session={props.session} facts={bar.facts()} />
       </Show>
       <Show
         when={
@@ -187,7 +220,8 @@ function LiveActions(props: { readonly session: Props }): JSX.Element {
         <Perspective viewer="spectator" />
       </Show>
       <GameResponse
-        facts={sessionFacts(props.session)}
+        facts={bar.facts()}
+        spent={bar.spent()}
         offer={() => props.session.onChoose({ operation: 'offer' })}
         resign={() => props.session.onConfirm('resign')}
       />
