@@ -14,6 +14,7 @@ import { resolveRetryPolicy } from './define-consumer';
 import {
   type ClaimRow,
   deliveryLock,
+  heldClaim,
   lockDeliveryClaim,
   markDeliveryProcessed,
 } from './delivery-claim';
@@ -344,11 +345,7 @@ export async function rescheduleConflict(
            SET available_at = ${new Date(now + delay).toISOString()},
                claimed_until = ${null},
                last_error = ${message}
-         WHERE event_id = ${claim.event_id} AND consumer_id = ${claim.consumer_id}
-           AND attempts = ${claim.attempts} AND processed_at IS NULL
-           AND deleted_at IS NULL
-           AND claimed_until = ${claim.claimed_until}
-           AND available_at <= ${new Date(now).toISOString()}
+         WHERE ${heldClaim(claim, new Date(now).toISOString())}
       `);
   });
 }
