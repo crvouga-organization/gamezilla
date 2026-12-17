@@ -243,6 +243,24 @@ function ActionCard(props: {
   );
 }
 
+function holdPlaces<T extends { readonly key: string }>(
+  previous: readonly T[],
+  next: readonly T[]
+): readonly T[] {
+  const slots = new Map(previous.map((item, index) => [item.key, index]));
+  const held = new Map<number, T>();
+  const free: T[] = [];
+  for (const item of next) {
+    const slot = slots.get(item.key);
+    if (slot === undefined || slot >= next.length) free.push(item);
+    else held.set(slot, item);
+  }
+  const newcomers = free.values();
+  return next.map(
+    (item, index) => held.get(index) ?? newcomers.next().value ?? item
+  );
+}
+
 function SpaceLauncherActionSection(props: {
   readonly artwork: boolean;
   readonly title: string;
@@ -251,6 +269,9 @@ function SpaceLauncherActionSection(props: {
   readonly onAction?: ((action: SpaceLauncherAction) => void) | undefined;
   readonly testId?: string | undefined;
 }): JSX.Element {
+  const actions = createMemo((previous: readonly SpaceLauncherAction[] = []) =>
+    holdPlaces(previous, props.actions)
+  );
   return (
     <Show when={props.actions.length > 0}>
       <section
@@ -262,7 +283,7 @@ function SpaceLauncherActionSection(props: {
           {props.title}
         </h3>
         <div class={styles['actionsGrid']}>
-          <For each={props.actions} keyed={(action) => action.key}>
+          <For each={actions()} keyed={(action) => action.key}>
             {(action) => (
               <ActionCard
                 action={action()}

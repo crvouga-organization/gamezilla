@@ -463,3 +463,54 @@ test('guest launcher remounts the hint paragraph and spinner when hint text chan
   expect(nextSpinner).not.toBeNull();
   expect(nextSpinner).not.toBe(initialSpinner);
 });
+
+test('a quick action keeps its place when someone arrives', () => {
+  const action = (gameKey: string, screenName: string) => ({
+    key: `${gameKey}:${screenName}`,
+    gameKey,
+    screen: screenName,
+    title: gameKey,
+    caption: screenName,
+    testId: `quick-${gameKey}-${screenName}`,
+  });
+  const alone = [
+    action('numberlink', 'puzzles'),
+    action('sokoban', 'puzzles'),
+    action('chess', 'bots'),
+    action('connect-four', 'bots'),
+  ];
+  const together = [
+    action('chess', 'friends'),
+    action('connect-four', 'friends'),
+    action('numberlink', 'puzzles'),
+    action('sokoban', 'puzzles'),
+  ];
+  const [quickActions, setQuickActions] = createSignal(alone);
+  const { container } = renderUi(() => (
+    <SpaceLauncher
+      can={HOST_CAN}
+      hostName="bob"
+      present={1}
+      games={[
+        { key: 'chess', name: 'Chess', players: { counts: [2], bots: true } },
+      ]}
+      quickActions={quickActions()}
+    />
+  ));
+  const shown = () =>
+    [...container.querySelectorAll('[data-testid^="quick-"]')].map((card) =>
+      card.getAttribute('data-testid')
+    );
+  const expected = [
+    'quick-numberlink-puzzles',
+    'quick-sokoban-puzzles',
+    'quick-chess-friends',
+    'quick-connect-four-friends',
+  ];
+  setQuickActions(together);
+  flush();
+  expect(shown()).toEqual(expected);
+  setQuickActions(alone);
+  flush();
+  expect(shown()).toEqual(alone.map((each) => each.testId));
+});
