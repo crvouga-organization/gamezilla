@@ -18,6 +18,7 @@ export type NotifyChannelsOptions = {
   readonly label?: string;
   readonly now: () => number;
   readonly checkpoint?: string;
+  readonly publishLater?: (publish: () => Promise<void>) => void;
 };
 
 export async function notifyChannels(
@@ -30,9 +31,10 @@ export async function notifyChannels(
       options.topics,
       options.now
     );
-    if (options.pubsub === null) return;
-    await publishPushMessages({
-      pubsub: options.pubsub,
+    const pubsub = options.pubsub;
+    if (pubsub === null) return;
+    const message = {
+      pubsub,
       pushSeqs,
       ...(options.tables !== undefined ? { tables: options.tables } : {}),
       ...(options.rows !== undefined ? { rows: options.rows } : {}),
@@ -43,7 +45,9 @@ export async function notifyChannels(
         ? {}
         : { checkpoint: options.checkpoint }),
       label,
-    });
+    };
+    if (options.publishLater === undefined) await publishPushMessages(message);
+    else options.publishLater(() => publishPushMessages(message));
   } catch (error: unknown) {
     warnPush(`[pubsub] allocate/publish failed label=${label}`, error);
   }

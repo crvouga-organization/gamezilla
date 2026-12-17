@@ -65,7 +65,9 @@ export type MutationUploadQueueOptions = {
     ids: readonly string[],
     requiresRepair: boolean
   ) => void;
-  readonly onAckFence?: (() => void) | undefined;
+  readonly onAckFence?:
+    | ((mutationIds: readonly string[]) => Promise<void>)
+    | undefined;
   readonly onRejected?: (() => Promise<void>) | undefined;
   readonly requiresOnline?: ((name: string) => Promise<boolean>) | undefined;
   readonly retainsLocalRows?:
@@ -222,7 +224,7 @@ async function applyUploadResult(
 
   const nowIso = new Date(now()).toISOString();
   if (result.verdicts.some((v) => v.status !== 'rejected')) {
-    options.onAckFence?.();
+    await options.onAckFence?.(pending.map((mutation) => mutation.id));
   }
   await options.db.transaction(async (tx) => {
     await storeVerdictsInTx({ tx, options, pending, result, nowIso });

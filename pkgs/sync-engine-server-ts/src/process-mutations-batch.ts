@@ -16,7 +16,12 @@ import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-cap
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import type { MutationTxWrapper } from './mutation-lifecycle';
-import type { MutationRow, ReplayAuth, ReplayOutcome } from './replay-mutation';
+import type {
+  MutationRow,
+  ReplayAuth,
+  ReplayMutationDeps,
+  ReplayOutcome,
+} from './replay-mutation';
 import { replayMutation } from './replay-mutation';
 
 export type MutationVerdict =
@@ -59,9 +64,14 @@ export type ProcessMutationsBatchDeps = {
   readonly onAfterMutation?: (index: number) => void;
 };
 
-export async function processMutationsBatch(
-  deps: ProcessMutationsBatchDeps
-): Promise<ProcessMutationsBatchResult> {
+type AlongsideLastRecord<T> = (
+  result: ProcessMutationsBatchResult
+) => Promise<T>;
+
+export async function processMutationsBatch<T = undefined>(
+  deps: ProcessMutationsBatchDeps,
+  alongside?: AlongsideLastRecord<T>
+): Promise<ProcessMutationsBatchResult & { readonly alongside?: T }> {
   assert.ok(
     deps.mutations.length <= MAX_MUTATIONS_BATCH,
     'mutation batch size'
@@ -71,29 +81,11 @@ export async function processMutationsBatch(
   const applied: AppliedMutationRef[] = [];
   let ackSeq = 0;
   let accepted = 0;
+  const record = heldRecord();
 
   for (const [index, row] of sorted.entries()) {
     const outcome: ReplayOutcome = await replayMutation(
-      {
-        serverDb: replaySavepoint(
-          deps.transaction,
-          index === sorted.length - 1
-        ),
-        registry: deps.registry,
-        auth: deps.auth,
-        now: deps.now,
-        createId: deps.createId,
-        ...(deps.authorize !== undefined ? { authorize: deps.authorize } : {}),
-        ...(deps.wrapMutationTx === undefined
-          ? {}
-          : { wrapMutationTx: deps.wrapMutationTx }),
-        ...(deps.turnGames === undefined ? {} : { turnGames: deps.turnGames }),
-        ...(deps.rooms === undefined ? {} : { rooms: deps.rooms }),
-        ...(deps.contentRulesAt !== undefined
-          ? { contentRulesAt: deps.contentRulesAt }
-          : {}),
-        ...(deps.executors === undefined ? {} : { executors: deps.executors }),
-      },
+      replayDeps(deps, index === sorted.length - 1 ? record.hold : undefined),
       row
     );
     const entry = verdictOf(deps.registry, row, outcome);
@@ -106,7 +98,57 @@ export async function processMutationsBatch(
 
   assert.equals(verdicts.length, sorted.length, 'mutation verdict count');
 
-  return { ok: true, verdicts, applied, ackSeq, accepted };
+  const result = { ok: true, verdicts, applied, ackSeq, accepted } as const;
+  return settleAlongside(result, record.written(), alongside);
+}
+
+function heldRecord() {
+  let held = Promise.resolve();
+  return {
+    hold: (write: Promise<void>) => {
+      held = write;
+    },
+    written: () => held,
+  };
+}
+
+function replayDeps(
+  deps: ProcessMutationsBatchDeps,
+  holdRecord: ReplayMutationDeps['holdRecord']
+): ReplayMutationDeps {
+  return {
+    serverDb: replaySavepoint(deps.transaction, holdRecord !== undefined),
+    rewind: () =>
+      deps.transaction.run(raw('ROLLBACK TO SAVEPOINT sync_engine_mutation')),
+    ...(holdRecord === undefined ? {} : { holdRecord }),
+    registry: deps.registry,
+    auth: deps.auth,
+    now: deps.now,
+    createId: deps.createId,
+    ...(deps.authorize !== undefined ? { authorize: deps.authorize } : {}),
+    ...(deps.wrapMutationTx === undefined
+      ? {}
+      : { wrapMutationTx: deps.wrapMutationTx }),
+    ...(deps.turnGames === undefined ? {} : { turnGames: deps.turnGames }),
+    ...(deps.rooms === undefined ? {} : { rooms: deps.rooms }),
+    ...(deps.contentRulesAt !== undefined
+      ? { contentRulesAt: deps.contentRulesAt }
+      : {}),
+    ...(deps.executors === undefined ? {} : { executors: deps.executors }),
+  };
+}
+
+async function settleAlongside<T>(
+  result: ProcessMutationsBatchResult,
+  recorded: Promise<void>,
+  alongside: AlongsideLastRecord<T> | undefined
+): Promise<ProcessMutationsBatchResult & { readonly alongside?: T }> {
+  const followed = alongside?.(result);
+  await Promise.allSettled([recorded, followed]);
+  await recorded;
+  return followed === undefined
+    ? result
+    : { ...result, alongside: await followed };
 }
 
 function verdictOf(
