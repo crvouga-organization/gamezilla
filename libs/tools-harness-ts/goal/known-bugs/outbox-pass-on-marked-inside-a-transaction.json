@@ -1,0 +1,4 @@
+{
+  "summary": "A delivery whose whole effect is a call to a room wrote nothing, yet was marked delivered inside a transaction that locked the row first and committed afterwards, so the change waited on extra database answers. It is now marked by one fenced statement.",
+  "regressionTest": "libs/app-root-server-ts/tests/outbox-pass-on-waits.test.ts"
+}
