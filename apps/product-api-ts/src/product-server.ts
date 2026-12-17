@@ -198,6 +198,7 @@ function buildServerEnv(args: {
         databaseUrlOverride,
         dbScope,
         connections: sqlArgs?.connections,
+        expectedReads: sqlArgs?.expectedReads,
         now: wallClock.now,
       }),
     events:

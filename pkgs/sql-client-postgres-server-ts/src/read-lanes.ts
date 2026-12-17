@@ -33,6 +33,7 @@ type ReadLanesArgs = {
   readonly primary: PostgresSqlClient;
   readonly openLane: () => Promise<SqlClient>;
   readonly connections: number;
+  readonly openingLanes?: readonly Promise<SqlClient>[];
 };
 
 function hasRoom(lane: Lane): lane is ReadyLane {
@@ -95,7 +96,9 @@ function createLanes(args: ReadLanesArgs) {
   const { primary, openLane, connections } = args;
   const first: ReadyLane = { client: primary, inFlight: 0 };
   const pool: Pool = { lanes: [first], waiting: [], unanswered: 0 };
-  const opening: Promise<void>[] = [];
+  const opening = (args.openingLanes ?? []).map((lane) =>
+    openInto(pool, () => lane)
+  );
 
   const read = <T extends Record<string, unknown>>(
     query: Sql<T>,
