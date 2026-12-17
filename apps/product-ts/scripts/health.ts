@@ -6,6 +6,7 @@ import { relative } from 'node:path';
 import { isProductionEnv } from '@libs/infra-shared-ts/env-file';
 import { LOCAL_SECRETS_ENV, secretsEnv } from '@libs/infra-shared-ts/envs';
 import { exportSecretsMapLive } from '@libs/secrets-server-ts/secrets-io';
+import { wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import type { Environment, HealthLanes } from './health-hosts';
 import { ENVIRONMENT_NEEDS, healthLanes, hostSkips } from './health-hosts';
@@ -158,17 +159,42 @@ export function laneRuns(
   ];
 }
 
+const BROWSER_HEAD_START_MS = 90_000;
+
+async function othersSettled(
+  others: readonly Promise<unknown>[],
+  capMs: number
+): Promise<void> {
+  let cap: ReturnType<typeof wallTimers.setTimeout> | undefined;
+  await Promise.race([
+    Promise.allSettled(others),
+    new Promise<void>((done) => {
+      cap = wallTimers.setTimeout(done, capMs);
+    }),
+  ]);
+  wallTimers.clearTimeout(cap);
+}
+
 export function runLanes(input: {
   readonly runs: readonly LaneRun[];
   readonly run: (lane: LaneRun) => Promise<number | null>;
   readonly finished: (features: readonly string[]) => Promise<void>;
+  readonly browserHeadStartMs?: number;
 }): Promise<readonly (number | null)[]> {
+  const start = async (lane: LaneRun): Promise<number | null> => {
+    const status = await input.run(lane);
+    if (status !== null) await input.finished(lane.features);
+    return status;
+  };
+  const others = input.runs.map((lane) => (lane.browser ? null : start(lane)));
+  const quiet = othersSettled(
+    others.filter((other) => other !== null),
+    input.browserHeadStartMs ?? BROWSER_HEAD_START_MS
+  );
   return Promise.all(
-    input.runs.map(async (lane) => {
-      const status = await input.run(lane);
-      if (status !== null) await input.finished(lane.features);
-      return status;
-    })
+    input.runs.map(
+      (lane, index) => others[index] ?? quiet.then(() => start(lane))
+    )
   );
 }
 

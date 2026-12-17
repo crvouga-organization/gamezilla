@@ -1,0 +1,4 @@
+{
+  "summary": "The first-visit startup script chose the wide or compact screen by reading window.innerWidth, which on a phone forces the browser to lay the page out before the script can go on, and again after it swaps the screen in. It now asks a media query, which forces no layout.",
+  "regressionTest": "pkgs/vite-workspace-resolver-server-ts/tests/fresh-landing.test.ts"
+}
