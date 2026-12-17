@@ -303,3 +303,44 @@ for (const [width, height] of [
     await expectControlLabelsToFit(page);
   });
 }
+
+async function heartsTableSize(page: Page) {
+  return page.locator('[data-hearts-table]').evaluate((table) => {
+    const height = (element: Element | null | undefined) =>
+      Math.round(element?.getBoundingClientRect().height ?? 0);
+    return {
+      felt: height(table.querySelector('[data-table-felt]')),
+      tray: height(table.lastElementChild),
+      fit: table.parentElement?.style.zoom ?? '',
+    };
+  });
+}
+
+// regression: hearts-table-resizes-between-phases
+for (const viewport of [
+  { width: 390, height: 757 },
+  { width: 390, height: 844 },
+]) {
+  test(`storybook integration: the Hearts table keeps one size from choosing a pass into play at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    const sizes: Awaited<ReturnType<typeof heartsTableSize>>[] = [];
+    for (const phase of [
+      'passing',
+      'pass-three-cards',
+      'cards-on-their-way',
+      'your-turn-to-play',
+    ]) {
+      await openGame(
+        page,
+        `screens-games-hearts-board--${phase}`,
+        viewport.width,
+        viewport.height
+      );
+      sizes.push(await heartsTableSize(page));
+    }
+    const [dealt, ...later] = sizes;
+    expect(dealt?.fit).toBe('');
+    for (const size of later) expect(size).toEqual(dealt);
+  });
+}
