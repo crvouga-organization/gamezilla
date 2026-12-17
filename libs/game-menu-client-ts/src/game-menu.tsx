@@ -58,6 +58,7 @@ import { GameHomeScreenView } from './game-home-screen-view';
 import { gameChoices, type Offers, sharedScreens } from './game-menu-choices';
 import { GAME_MENU_PLACES, type GameMenuPlace } from './game-menu-places';
 import { SHARED_GAME_SCREEN } from './shared-game-screens';
+import { useShownChoice } from './use-shown-choice';
 
 function menuBackLabel(
   screen: string,
@@ -139,6 +140,7 @@ function GameChoices(props: {
   offers: Offers;
   navigation: VisitedGameScreen;
   onBackToGames: () => void;
+  opening: string | undefined;
 }): JSX.Element {
   const model = useGameChoiceModel(props);
   const Subtitle = model.Subtitle;
@@ -163,6 +165,7 @@ function GameChoices(props: {
         progress={model.progress}
         choices={model.choices()}
         onChoose={props.onChoose}
+        opening={props.opening}
         place={model.nav.place()}
         onOpen={model.open}
       />
@@ -265,12 +268,13 @@ function useMenuLaunch(navigation: VisitedGameScreen, game: () => string) {
   };
   const takePuzzleStart = () =>
     takeStart(SHARED_GAME_SCREEN.puzzlesHome) === 'play';
+  const { opening, openAfterShowing } = useShownChoice();
   const onChoose = (screen: string, settings?: boolean) => {
     const target = launchDestination(screen);
     requested = { ...target, settings: settings === true || !canShow() };
-    navigation.show(target.screen);
+    openAfterShowing(screen, () => navigation.show(target.screen));
   };
-  return { onChoose, takeStart, takePuzzleStart };
+  return { opening, onChoose, takeStart, takePuzzleStart };
 }
 
 function GameMenuDeck(props: {
@@ -280,6 +284,7 @@ function GameMenuDeck(props: {
   readonly activeScreen: () => (() => JSX.Element) | undefined;
   readonly onChoose: (screen: string, settings?: boolean) => void;
   readonly onBackToGames: () => void;
+  readonly opening: string | undefined;
 }): JSX.Element {
   const atChoices = createMemo(() => props.activeScreen() === undefined);
   return (
@@ -291,6 +296,7 @@ function GameMenuDeck(props: {
           <GameChoices
             active={atChoices()}
             onChoose={props.onChoose}
+            opening={props.opening}
             game={props.game}
             offers={props.offers}
             navigation={props.navigation}
@@ -315,7 +321,7 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
     navigation,
     () => offers('matchmaking')
   );
-  const { onChoose, takeStart, takePuzzleStart } = useMenuLaunch(
+  const { opening, onChoose, takeStart, takePuzzleStart } = useMenuLaunch(
     navigation,
     () => props.menu.game.shared.id
   );
@@ -342,6 +348,7 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
                 navigation={navigation}
                 activeScreen={activeScreen}
                 onChoose={onChoose}
+                opening={opening()}
                 onBackToGames={props.menu.onBackToGames}
               />
             </GameLaunchContext>
