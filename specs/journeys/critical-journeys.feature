@@ -47,8 +47,9 @@ Feature: Critical journeys
     Scenario: A guest solves a puzzle and the next one is ready
       Given a person opens the app on a fresh device
       And they are hosting a space
-      And they have started a chess puzzle in the space
-      When they solve the puzzle
+      And they have opened the shared four-move mate-in-two chess puzzle
+      And they have played g6-g5 on the chess puzzle board
+      When they play a2-g2 on the chess puzzle board
       Then the next puzzle is ready to play
 
     Scenario: A signed-in person can see what Plus offers

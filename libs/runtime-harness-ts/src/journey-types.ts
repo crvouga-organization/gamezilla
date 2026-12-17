@@ -64,7 +64,6 @@ export type JourneyHost = {
   elapse(milliseconds: number): Promise<void>;
   readonly browser: JourneyBrowser | null;
   readonly providerNavigation?: JourneyBrowser | undefined;
-  readonly showsPuzzleAnswers: boolean;
   open(access: JourneyAccess): Promise<void>;
   openAndChooseSettings(): Promise<OpeningResult>;
   reopenEachScreen(): Promise<ScreensOpening>;

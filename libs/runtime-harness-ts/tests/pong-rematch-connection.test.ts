@@ -58,7 +58,6 @@ function hostOn(ui: Driver): JourneyHost {
   return {
     runId: 'reconnecting-pong',
     browser: null,
-    showsPuzzleAnswers: false,
     now: unused,
     elapse: unused,
     open: unused,

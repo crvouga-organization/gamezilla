@@ -248,7 +248,6 @@ function liveJourneyHost(
         ? null
         : journeyBrowser(devices.host, target);
     },
-    showsPuzzleAnswers: false,
     open: (access) => openLiveDevice(target, devices, access),
     openAndChooseSettings: () => measureAppOpening(target, devices),
     reopenEachScreen: async () =>

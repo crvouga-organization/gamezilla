@@ -1,0 +1,4 @@
+{
+  "summary": "The critical journey \"A guest solves a puzzle and the next one is ready\" read the answer from a probe that exists only in test builds, so it failed on every production check and \"People can play games from start to finish\" could not be met. It now solves the shared mate-in-two puzzle move by move, as a person would.",
+  "regressionTest": "libs/runtime-harness-ts/tests/critical-journey-puzzle.test.ts"
+}

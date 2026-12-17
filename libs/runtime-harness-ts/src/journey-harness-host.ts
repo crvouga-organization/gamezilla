@@ -244,7 +244,6 @@ export function harnessJourneyHost(w: HarnessJourneyWorld): JourneyHost {
     get providerNavigation() {
       return state.inProcess ? providerNavigation(w) : undefined;
     },
-    showsPuzzleAnswers: true,
     open: (access) => openHost(w, state, access),
     openAndChooseSettings: () => openHostSettings(w),
     reopenEachScreen: () => reopenHostScreens(w),

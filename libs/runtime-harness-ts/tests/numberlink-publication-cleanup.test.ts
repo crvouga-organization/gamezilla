@@ -18,7 +18,6 @@ test('publication cleanup withdraws from the current library without reloading i
     now: unused,
     elapse: unused,
     browser: null,
-    showsPuzzleAnswers: false,
     open: async () => {},
     openAndChooseSettings: unused,
     reopenEachScreen: unused,

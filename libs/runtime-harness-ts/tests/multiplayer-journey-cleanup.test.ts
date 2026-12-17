@@ -47,7 +47,6 @@ function quietJourneyHost(clock: {
       clock.now += ms;
     },
     browser: null,
-    showsPuzzleAnswers: false,
     open: async () => undefined,
     openAndChooseSettings: unused,
     reopenEachScreen: unused,

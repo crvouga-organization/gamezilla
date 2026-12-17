@@ -34,7 +34,6 @@ export function unfinishedSetupHost(
       clock.elapsed += milliseconds;
     },
     browser: null,
-    showsPuzzleAnswers: false,
     open: async () => {},
     openAndChooseSettings: async () => {
       throw new Error('Unexpected app opening');
