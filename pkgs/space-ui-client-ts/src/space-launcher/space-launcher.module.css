@@ -24,6 +24,19 @@
   margin-inline: auto;
   text-align: center;
 }
+.namedTitle {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-block-size: 2lh;
+}
+.namedTitle > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
 .muted {
   color: var(--ui-color-text-secondary);
 }

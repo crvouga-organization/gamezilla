@@ -174,7 +174,10 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
       {...dataAttrs({ component: 'SpaceLauncher', ...props.dataSet })}
     >
       <section class={styles['status']}>
-        <h2 class="text textTitle" data-testid={props.testIds?.status}>
+        <h2
+          class={`text textTitle ${props.can.chooseGame ? '' : styles['namedTitle']}`}
+          data-testid={props.testIds?.status}
+        >
           <SwapText>{copy.status()}</SwapText>
         </h2>
         <Show when={copy.hint()} keyed>
