@@ -1,0 +1,4 @@
+{
+  "summary": "A departure is passed on to the matched-game rooms and to the space room, and the space room was told only after the other delivery had finished, so it was always passed on late. Deliveries of one change that write nothing now run side by side.",
+  "regressionTest": "libs/app-root-server-ts/tests/outbox-pass-on-waits.test.ts"
+}

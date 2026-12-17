@@ -164,6 +164,7 @@ type PendingDelivery = {
 
 type PassTracker = {
   readonly attempted: WrappedCapture[];
+  unobserved: WrappedCapture | undefined;
   readonly committed: WrappedCapture[];
   pending: PendingDelivery | undefined;
   notified: number;
@@ -305,7 +306,8 @@ function measureDeliveryFor(
 
 function observeDeliveryFor(tracker: PassTracker): ObserveDelivery {
   return (info, run) => {
-    const capture = tracker.attempted.at(-1);
+    const capture = tracker.unobserved;
+    tracker.unobserved = undefined;
     return observeOutboxDelivery(info, async () => {
       const result = await run();
       if (result.ok) tracker.pending = { capture, dueAtMs: info.dueAtMs };
@@ -347,6 +349,7 @@ function wrapConsumerTxFor(
       hardDeletable: new Set(consumer.erases ?? []),
     });
     tracker.attempted.push(wrapped);
+    tracker.unobserved = wrapped;
     return wrapped.tx;
   };
 }
@@ -379,6 +382,7 @@ function capturedPass(
   const tracker: PassTracker = {
     attempted: [],
     committed: [],
+    unobserved: undefined,
     pending: undefined,
     notified: 0,
   };

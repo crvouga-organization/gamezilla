@@ -59,6 +59,12 @@ test('match-room-state consumer prepares room delivery outside any SQL transacti
   const consumer = registry.consumersForType(MultiplayerGameChanged.type)[0];
   expect(consumer).toBeDefined();
   expect(consumer?.prepareAndBind).toBeDefined();
+  expect(
+    registry.all().map(({ id, writesNothing }) => ({ id, writesNothing }))
+  ).toEqual([
+    { id: 'chess.match-room-state', writesNothing: true },
+    { id: 'chess.match-room-membership', writesNothing: true },
+  ]);
 });
 
 const DAILY_GAME_ROW = {
