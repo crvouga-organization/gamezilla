@@ -1,0 +1,4 @@
+{
+  "summary": "Production's sign-in objectives counted the live-update connections of the team's scripted sessions as people signing in: the Bun WebSocket that opens them sends no user agent. A request that names no client is now counted in the machine group.",
+  "regressionTest": "libs/app-root-server-ts/tests/request-metrics.test.ts"
+}

@@ -8,6 +8,7 @@ import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
 
 type OpenConnection = {
   readonly sqlClient: SqlClient;
+  readonly ping: () => Promise<void>;
   readonly close: () => Promise<void>;
 };
 
@@ -63,9 +64,18 @@ export async function withRoundConnection<T>(
         (await connected()).prepare(query).run(params),
     }),
   };
+  const closeIfDead = async (): Promise<void> => {
+    const held = current;
+    if (held === undefined) return;
+    try {
+      await (await held).ping();
+    } catch {
+      await close();
+    }
+  };
   const pause = async (ms: number): Promise<void> => {
-    await close();
     await args.wait(ms);
+    await closeIfDead();
   };
   try {
     return await round(db, pause);

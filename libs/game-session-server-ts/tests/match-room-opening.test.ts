@@ -8,7 +8,12 @@ import {
   opponentPool,
   opponentPoolSignature,
 } from '@libs/game-matchmaking-search-shared-ts/search-config';
-import { matchRoomTopic } from '@libs/game-matchmaking-shared-ts/match-room';
+import { createMultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-creation';
+import { rematchIdForGame } from '@libs/game-matchmaking-shared-ts/match-handoff';
+import {
+  MultiplayerGameChanged,
+  matchRoomTopic,
+} from '@libs/game-matchmaking-shared-ts/match-room';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { OpponentRequested } from '@libs/game-matchmaking-shared-ts/opponent-requested';
 import { createGameSessionServer } from '@libs/game-session-server-ts/sub-server';
@@ -77,6 +82,26 @@ function recordingRooms(opened: string[]): RoomServicePort {
   };
 }
 
+async function openRoomDb() {
+  const db = await openConformanceDb([
+    ...FRIENDS_TABLES,
+    ...MULTIPLAYER_TABLES,
+    matchmakingActivePartitions,
+    matchmakingMatched,
+    matchmakingOwners,
+    matchmakingRestrictions,
+    matchmakingWaiting,
+  ]);
+  await reconcileOutbox(db);
+  return db;
+}
+
+function registryFor(rooms: RoomServicePort): OutboxConsumerRegistry {
+  const registry = new OutboxConsumerRegistry();
+  createGameSessionServer(rooms, GAMES).registerOutbox?.(registry);
+  return registry;
+}
+
 async function search(db: SqlClient, owner: string, joinedAtMs: number) {
   const searchId = `search-${owner}`;
   await db.run(sql`INSERT INTO matchmaking_owners (id, current_id, available)
@@ -103,22 +128,10 @@ async function search(db: SqlClient, owner: string, joinedAtMs: number) {
 
 // regression: match-room-first-opened-by-the-delivery-the-players-wait-on
 test("a waiting player's match room is opened before the opponent arrives", async () => {
-  const db = await openConformanceDb([
-    ...FRIENDS_TABLES,
-    ...MULTIPLAYER_TABLES,
-    matchmakingActivePartitions,
-    matchmakingMatched,
-    matchmakingOwners,
-    matchmakingRestrictions,
-    matchmakingWaiting,
-  ]);
+  const db = await openRoomDb();
   try {
-    await reconcileOutbox(db);
     const opened: string[] = [];
-    const registry = new OutboxConsumerRegistry();
-    createGameSessionServer(recordingRooms(opened), GAMES).registerOutbox?.(
-      registry
-    );
+    const registry = registryFor(recordingRooms(opened));
     let nextId = 0;
     const deliver = () =>
       drainOutbox({
@@ -141,6 +154,91 @@ test("a waiting player's match room is opened before the opponent arrives", asyn
     );
     expect(games.map((game) => matchRoomTopic(game.id))).toEqual(waitingFor);
     expect(opened).toEqual(waitingFor);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+function timedRoomSteps(db: SqlClient, createId: () => string) {
+  const steps: string[] = [];
+  const registry = registryFor({
+    ...recordingRooms([]),
+    read: async (topic) => {
+      steps.push(`opened ${topic}`);
+      return {};
+    },
+  });
+  const deliver = () =>
+    drainOutbox({
+      db,
+      clock: { now: () => NOW_MS },
+      createId,
+      registry,
+      measureDelivery: () => {
+        steps.push('timing');
+        return () => steps.push('timed');
+      },
+    });
+  return { steps, deliver };
+}
+
+async function offerRematch(db: SqlClient, gameId: string) {
+  await db.run(sql`UPDATE chess_multiplayer_games
+    SET outcome = 'white', rematch_offer_by = 'alice' WHERE id = ${gameId}`);
+  await db.transaction((tx) =>
+    insertOutboxEvent(tx, {
+      id: `rematch-offered-${gameId}`,
+      message: MultiplayerGameChanged({
+        id: gameId,
+        white_id: 'alice',
+        black_id: 'bob',
+        fen: 'stub:0',
+        pgn: '',
+        revision: 1,
+        turn: 'alice',
+        outcome: 'white',
+        reason: null,
+        paused_at_ms: null,
+      }),
+      nowIso: new Date(NOW_MS).toISOString(),
+      availableAt: new Date(NOW_MS),
+    })
+  );
+}
+
+// regression: rematch-room-first-opened-by-the-delivery-the-players-wait-on
+test("an offered rematch's room is opened outside the timed delivery", async () => {
+  const db = await openRoomDb();
+  try {
+    let nextId = 0;
+    const createId = () => `generated-${++nextId}`;
+    const { steps, deliver } = timedRoomSteps(db, createId);
+    await db.transaction((tx) =>
+      createMultiplayerGame(
+        tx,
+        {
+          id: 'first-game',
+          whiteId: 'alice',
+          blackId: 'bob',
+          timeControl: '5+0',
+          rematchOf: null,
+          nowMs: NOW_MS,
+          createId,
+        },
+        GAMES
+      )
+    );
+    await deliver();
+    expect(steps).toEqual(['timing', 'timed']);
+
+    steps.length = 0;
+    await offerRematch(db, 'first-game');
+    await deliver();
+    expect(steps).toEqual([
+      'timing',
+      'timed',
+      `opened ${matchRoomTopic(rematchIdForGame('first-game'))}`,
+    ]);
   } finally {
     await db.disconnect();
   }
