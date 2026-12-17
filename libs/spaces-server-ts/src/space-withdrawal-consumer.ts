@@ -5,9 +5,12 @@ import {
   spaceRoomJoined,
   spaceRoomMembershipChanged,
 } from '@libs/spaces-shared-ts/space-withdrawal';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { OutboxConsumerCtx } from '@pkgs/outbox-shared-ts/types';
+import {
+  defineOutboxPassOn,
+  type OutboxConsumerRegistry,
+} from '@pkgs/outbox-shared-ts/define-consumer';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { SpaceBlockRelation } from './space-restrictions';
 import { refreshSpaceRestrictions } from './space-restrictions';
 
@@ -18,7 +21,7 @@ export function registerSpaceWithdrawal(
   rooms: RoomServicePort,
   relation: SpaceBlockRelation | null = null
 ): void {
-  const apply = async (ctx: OutboxConsumerCtx, payload: Membership) => {
+  const apply = async (tx: SqlTx, payload: Membership) => {
     const sent = await rooms.send(
       spaceRoomTopic(payload.spaceId),
       `space-membership:${payload.id}`,
@@ -30,7 +33,7 @@ export function registerSpaceWithdrawal(
     );
     if (payload.change === 'joined' && relation !== null)
       await refreshSpaceRestrictions({
-        tx: ctx.tx,
+        tx,
         rooms,
         relation,
         spaceId: payload.spaceId,
@@ -49,16 +52,20 @@ export function registerSpaceWithdrawal(
     id: 'spaces-room-founding',
     delivery: 'unshared',
     on: spaceRoomFounded,
-    handler: (ctx, founded) => apply(ctx, { ...founded, change: 'joined' }),
+    handler: (ctx, founded) => apply(ctx.tx, { ...founded, change: 'joined' }),
   });
-  registry.register({
-    id: 'spaces-room-join',
-    on: spaceRoomJoined,
-    handler: (ctx, joined) => apply(ctx, { ...joined, change: 'joined' }),
-  });
-  registry.register({
-    id: 'spaces-room-membership',
-    on: spaceRoomMembershipChanged,
-    handler: apply,
-  });
+  registry.register(
+    defineOutboxPassOn({
+      id: 'spaces-room-join',
+      on: spaceRoomJoined,
+      passOn: (ctx, joined) => apply(ctx.db, { ...joined, change: 'joined' }),
+    })
+  );
+  registry.register(
+    defineOutboxPassOn({
+      id: 'spaces-room-membership',
+      on: spaceRoomMembershipChanged,
+      passOn: (ctx, change) => apply(ctx.db, change),
+    })
+  );
 }
