@@ -9,6 +9,7 @@ import {
   drainAndNotifyOutbox,
   getOutboxConsumerRegistry,
 } from './outbox-drain';
+import { longestReadyAgeReporter } from './outbox-health';
 import type { ServerHosts } from './server-hosts';
 
 type ScheduledRoundArgs = Omit<
@@ -16,7 +17,9 @@ type ScheduledRoundArgs = Omit<
   'eventIds' | 'causationIds' | 'eventTypes' | 'reconcileSinceMs' | 'maxPasses'
 > & { readonly hosts?: ServerHosts };
 
-const SCHEDULED_DELIVERIES_PER_ROUND = 6;
+const SCHEDULED_DELIVERIES_PER_BATCH = 6;
+const SCHEDULED_BATCHES_PER_DRAIN = 40;
+const SCHEDULED_ROUND_BUDGET_MS = 40_000;
 const LIVE_ONLINE_CUTOFF_MS = 40_000;
 
 function isMissingLiveSessionsTable(error: unknown): boolean {
@@ -54,6 +57,10 @@ export async function runScheduledOutboxRound(
   const registry = args.consumerRegistry ?? getOutboxConsumerRegistry();
   const nextCheckpoint =
     args.nextCheckpoint ?? createMonotonicCheckpoint(args.clock.now).next;
+  const deadlineMs = args.clock.now() + SCHEDULED_ROUND_BUDGET_MS;
+  const shouldYield = (): boolean =>
+    args.clock.now() >= deadlineMs || (args.shouldYield?.() ?? false);
+  const reportReadyAge = args.reportReadyAge ?? longestReadyAgeReporter();
   const round = await runOutboxDrainRound(
     { ...args, registry },
     async ({ reconcileSinceMs }) => {
@@ -63,17 +70,18 @@ export async function runScheduledOutboxRound(
         registry,
       });
       await sweepQuietLiveSessions(args.db, args.clock.now());
-      const capacity = args.limit ?? SCHEDULED_DELIVERIES_PER_ROUND;
-      const deliver = (limit: number) =>
+      const deliver = () =>
         drainAndNotifyOutbox({
           ...args,
           nextCheckpoint,
           consumerRegistry: registry,
           reconcileSinceMs,
-          limit,
-          maxPasses: 1,
+          shouldYield,
+          reportReadyAge,
+          limit: args.limit ?? SCHEDULED_DELIVERIES_PER_BATCH,
+          maxPasses: SCHEDULED_BATCHES_PER_DRAIN,
         });
-      const processed = await deliver(capacity);
+      const processed = await deliver();
       await reconcileConfirmedChanges(args);
       const operations =
         (await hosts?.operations
@@ -81,10 +89,7 @@ export async function runScheduledOutboxRound(
           ?.runDue(args.db, args.objectStore)) ?? 0;
       const events =
         (await hosts?.externalEvents.current()?.drain(args.db)) ?? 0;
-      const settled =
-        operations + events > 0 && processed < capacity
-          ? await deliver(capacity - processed)
-          : 0;
+      const settled = operations + events > 0 ? await deliver() : 0;
       return processed + operations + events + settled;
     }
   );

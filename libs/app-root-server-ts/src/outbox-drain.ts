@@ -36,7 +36,7 @@ import {
 } from './outbox-event-scope';
 import {
   countExhaustedOutboxDeliveries,
-  observeOutboxReadyAge,
+  longestReadyAgeReporter,
 } from './outbox-health';
 import { outboxNotificationPlan } from './outbox-notification-plan';
 import {
@@ -149,6 +149,7 @@ type DrainAndNotifyArgs = {
   readonly limit?: number;
   readonly shouldYield?: () => boolean;
   readonly service?: ServiceRecorder;
+  readonly reportReadyAge?: (elapsedMs: number) => void;
 };
 
 type WrappedCapture = ReturnType<typeof wrapMutationDb>;
@@ -178,6 +179,7 @@ type PassContext = {
   readonly consumers: OutboxConsumerRegistry;
   readonly targets: OutboxServiceTargets;
   readonly state: PassState;
+  readonly reportReadyAge: (elapsedMs: number) => void;
 };
 
 type PassOutcome = {
@@ -200,8 +202,9 @@ export async function drainAndNotifyOutbox(
     eventTypes:
       args.eventTypes === undefined ? undefined : new Set(args.eventTypes),
   };
+  const reportReadyAge = args.reportReadyAge ?? longestReadyAgeReporter();
   return drainPasses(
-    { args: passArgs, consumers, targets, state },
+    { args: passArgs, consumers, targets, state, reportReadyAge },
     args.maxPasses ?? 8
   );
 }
@@ -223,14 +226,13 @@ async function drainPass(
   context: PassContext,
   isLastPass: boolean
 ): Promise<PassOutcome> {
-  const { args, consumers, targets, state } = context;
+  const { args, consumers, state } = context;
   const capture = capturedPass(
-    args,
+    context,
     state.eventTypes === undefined
       ? consumers
       : consumersForEvents(consumers, state.eventTypes),
-    state.eventIds === undefined ? undefined : [...state.eventIds],
-    targets
+    state.eventIds === undefined ? undefined : [...state.eventIds]
   );
   const result = await drainOutbox(capture.deps);
   const captured = capturedOutboxScope(
@@ -342,10 +344,9 @@ function optionalDrainBounds(
 }
 
 function capturedPass(
-  args: DrainAndNotifyArgs,
+  { args, targets, reportReadyAge }: PassContext,
   registry: OutboxConsumerRegistry,
-  eventIds: readonly string[] | undefined,
-  targets: OutboxServiceTargets
+  eventIds: readonly string[] | undefined
 ) {
   const tracker: PassTracker = {
     attempted: [],
@@ -362,7 +363,7 @@ function capturedPass(
     observePhase: (stage, run) => observeSync(stage, run),
     measureDelivery: measureDeliveryFor(args.clock, registry),
     observeOldestReady: (eligibleAtMs) =>
-      observeOutboxReadyAge(
+      reportReadyAge(
         eligibleAtMs === null ? 0 : args.clock.now() - eligibleAtMs
       ),
     observeClaimed: targets.claimed,

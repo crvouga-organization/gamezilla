@@ -1,0 +1,4 @@
+{
+  "summary": "A drain that took several batches recorded the oldest ready work of every batch into one last-value gauge, so a later batch of fresh work, or an empty one, replaced the longest wait and the minute read as healthy. A drain, and a scheduled round across its drains, now records only a wait longer than any it has already recorded.",
+  "regressionTest": "libs/app-root-server-ts/tests/outbox-health.test.ts"
+}

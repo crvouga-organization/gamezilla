@@ -28,7 +28,16 @@ export async function observeScheduledOutboxDrain<T>(
   }
 }
 
-export function observeOutboxReadyAge(elapsedMs: number): void {
+function observeOutboxReadyAge(elapsedMs: number): void {
   if (!Number.isFinite(elapsedMs) || elapsedMs < 0) return;
   createMetric(OUTBOX_READY_AGE_METRIC)(elapsedMs / 1000, {});
+}
+
+export function longestReadyAgeReporter(): (elapsedMs: number) => void {
+  let longestMs = Number.NEGATIVE_INFINITY;
+  return (elapsedMs) => {
+    if (elapsedMs <= longestMs) return;
+    longestMs = elapsedMs;
+    observeOutboxReadyAge(elapsedMs);
+  };
 }

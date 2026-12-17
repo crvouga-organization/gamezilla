@@ -34,10 +34,8 @@ function withSqlCommenter<T>(query: Sql<T>): Sql<T> {
 
 async function runObservedSql<Q, R>(
   query: Sql<Q>,
-  run: (observed: Sql<Q>) => Promise<R>,
-  meter?: SqlMeter
+  run: (observed: Sql<Q>) => Promise<R>
 ): Promise<R> {
-  if (meter) meter.statements += 1;
   return withSpan('db.query', () => run(withSqlCommenter(query)), {
     [ATTR.DB_SYSTEM_NAME]: 'postgresql',
     [ATTR.DB_OPERATION_NAME]: sqlOperation(query.sql),
@@ -47,13 +45,11 @@ async function runObservedSql<Q, R>(
   });
 }
 
-type SqlMeter = { statements: number };
-type SqlClientObserver = (inner: SqlClient, meter?: SqlMeter) => SqlClient;
+type SqlClientObserver = (inner: SqlClient) => SqlClient;
 
 function observeSqlClient(
   inner: SqlClient,
-  observeNested: SqlClientObserver,
-  meter?: SqlMeter
+  observeNested: SqlClientObserver
 ): SqlClient {
   return propagateRequestMeta(inner, {
     ...('dbScope' in inner && inner.dbScope !== undefined
@@ -62,19 +58,18 @@ function observeSqlClient(
     connect: () => inner.connect(),
     disconnect: () => inner.disconnect(),
     query: <T extends Record<string, unknown>>(query: Sql<T>) =>
-      runObservedSql(query, (observed) => inner.query(observed), meter),
+      runObservedSql(query, (observed) => inner.query(observed)),
     run: (query: Sql<unknown>) =>
-      runObservedSql(query, (observed) => inner.run(observed), meter),
+      runObservedSql(query, (observed) => inner.run(observed)),
     transaction: <T>(
       fn: (tx: SqlClient) => Promise<T>,
       mode?: SqlTransactionMode
     ) => {
-      if (meter) meter.statements += 2;
       return withSpan(
         'db.transaction',
         () =>
           inner.transaction(
-            (tx) => fn(observeNested(propagateRequestMeta(inner, tx), meter)),
+            (tx) => fn(observeNested(propagateRequestMeta(inner, tx))),
             mode
           ),
         {
@@ -91,8 +86,7 @@ function observeSqlClient(
 }
 
 const sqlClientObservers: { readonly observe: SqlClientObserver } = {
-  observe: (inner, meter) =>
-    observeSqlClient(inner, sqlClientObservers.observe, meter),
+  observe: (inner) => observeSqlClient(inner, sqlClientObservers.observe),
 };
 
 export const wrapSqlClientForObservability: SqlClientObserver =

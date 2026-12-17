@@ -176,7 +176,8 @@ test('an event appended during a scheduled round does not fail the round', async
   }
 });
 
-test('scheduled delivery drains a burst in bounded rounds without losing or repeating work', async () => {
+// regression: outbox-scheduled-round-capped-at-six
+test('a burst larger than one batch is delivered in the same round, once each and in order', async () => {
   const h = await openScheduledOutbox();
   try {
     await h.round();
@@ -184,12 +185,34 @@ test('scheduled delivery drains a burst in bounded rounds without losing or repe
       await h.send(h.db, 'burst-' + String(index), index);
       h.advance(1);
     }
-    expect(await h.round()).toBe(6);
-    expect(await h.round()).toBe(6);
-    expect(await h.round()).toBe(3);
+    expect(await h.round()).toBe(15);
     expect(await h.round()).toBe(0);
     expect(h.seen).toEqual(
       Array.from({ length: 15 }, (_, index) => 'ping-' + String(index))
+    );
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('a round stops taking work before the next minute and leaves the rest for the next round', async () => {
+  const h = await openScheduledOutbox();
+  try {
+    await h.round();
+    for (let index = 0; index < 10; index++) {
+      await h.send(h.db, 'slow-' + String(index), index);
+      h.advance(1);
+    }
+    const tenSecondsEach = () => {
+      h.advance(10_000);
+      return false;
+    };
+    const first = await h.round(h.db, tenSecondsEach);
+    expect(first).toBeGreaterThan(0);
+    expect(first).toBeLessThan(10);
+    expect(await h.round()).toBe(10 - first);
+    expect(h.seen).toEqual(
+      Array.from({ length: 10 }, (_, index) => 'ping-' + String(index))
     );
   } finally {
     await h.db.disconnect();

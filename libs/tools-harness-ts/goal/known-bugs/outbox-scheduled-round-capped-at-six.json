@@ -1,0 +1,4 @@
+{
+  "summary": "Production reported queued work waiting more than five minutes whenever the Health journeys ran. Only the minute cron delivers background and telemetry work, and each round stopped after one batch of six deliveries or forty database statements, so a burst queued far faster than it drained. A round now keeps taking batches of six until nothing is due or forty seconds have passed, which leaves it time to finish before the next minute's round.",
+  "regressionTest": "libs/app-root-server-ts/tests/scheduled-outbox-round-postgres.test.ts"
+}
