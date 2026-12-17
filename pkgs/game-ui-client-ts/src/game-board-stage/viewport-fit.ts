@@ -5,7 +5,12 @@ import {
 import { BREAKPOINT_MIN_TABLET } from '@pkgs/ui-root-shared-ts/breakpoints';
 import { spacing } from '@pkgs/ui-root-shared-ts/scale';
 import { maxWidth } from '@pkgs/ui-root-shared-ts/sizes';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+} from 'solid-js';
 
 type ElementRef = Accessor<HTMLElement | undefined>;
 
@@ -273,8 +278,9 @@ export function createViewportSquareFit(
   content?: Accessor<HTMLElement | undefined>
 ): Accessor<number | undefined> {
   const [limit, setLimit] = createSignal<number>();
+  const fitting = createMemo(() => enabled());
   createEffect(
-    () => [enabled(), root(), region?.(), content?.()] as const,
+    () => [fitting(), root(), region?.(), content?.()] as const,
     ([on, stage, regionBox, drawnBoard]) => {
       if (!on) {
         setLimit(undefined);
