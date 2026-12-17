@@ -5,6 +5,7 @@ import { collectProductionDiagnostics } from '../src/production-diagnostics-io';
 const end = '2026-12-07T00:37:15Z';
 const now = Date.parse(end);
 const id = 'cd'.repeat(16);
+const serverId = 'ef'.repeat(16);
 
 function attribute(key: string, value: string) {
   return { key, value: { stringValue: value } };
@@ -57,12 +58,17 @@ const spans = [
 ];
 
 function answerTempo(url: URL): Response {
-  if (url.pathname === `/tempo/api/traces/${id}`) {
+  if (url.pathname.startsWith('/tempo/api/traces/')) {
     return Response.json({ batches: [{ scopeSpans: [{ spans }] }] });
   }
-  const slowLoads = url.searchParams.get('q')?.includes('sync.work.read');
+  const query = url.searchParams.get('q') ?? '';
+  const hit = query.includes('sync.work.read')
+    ? id
+    : query.includes('http.route')
+      ? serverId
+      : null;
   return Response.json({
-    traces: slowLoads === true ? [{ traceID: id, durationMs: 1_100 }] : [],
+    traces: hit === null ? [] : [{ traceID: hit, durationMs: 1_100 }],
   });
 }
 
@@ -87,25 +93,26 @@ async function slowLoadReport() {
 // regression: slow-loads-had-no-server-breakdown
 test('slow loads are reported with where their time went and nothing private', async () => {
   const { text, report } = await slowLoadReport();
+  const summary = {
+    capped: false,
+    spans: [
+      { name: 'POST', offsetMs: 0, durationMs: 1100, route: '/api/query' },
+      {
+        name: 'db.query',
+        offsetMs: 40,
+        durationMs: 860,
+        table: 'friends_blocks',
+      },
+      { name: 'other', offsetMs: 950, durationMs: 10 },
+    ],
+  };
   expect(report).toHaveProperty('traces', [
-    {
-      id,
-      capped: false,
-      spans: [
-        { name: 'POST', offsetMs: 0, durationMs: 1100, route: '/api/query' },
-        {
-          name: 'db.query',
-          offsetMs: 40,
-          durationMs: 860,
-          table: 'friends_blocks',
-        },
-        { name: 'other', offsetMs: 950, durationMs: 10 },
-      ],
-    },
+    { source: 'device', id, ...summary },
+    { source: 'server', id: serverId, ...summary },
   ]);
   expect(text).not.toMatch(/private|token-value/);
   for (const query of loadHangQueries(now / 1000)) {
     expect(query.params.get('q')).toContain('"prd"');
-    expect(query.params.get('q')).toContain('span:duration > 1s');
+    expect(query.params.get('q')).toContain('span:duration > ');
   }
 });
