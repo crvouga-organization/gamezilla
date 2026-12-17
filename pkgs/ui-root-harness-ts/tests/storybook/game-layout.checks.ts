@@ -303,3 +303,49 @@ for (const [width, height] of [
     await expectControlLabelsToFit(page);
   });
 }
+
+async function heartsTableSize(page: Page) {
+  return page.locator('[data-hearts-table]').evaluate((table) => {
+    const height = (element: Element | null | undefined) =>
+      Math.round(element?.getBoundingClientRect().height ?? 0);
+    return {
+      felt: height(table.querySelector('[data-table-felt]')),
+      tray: height(table.lastElementChild),
+      fit: table.parentElement?.style.zoom ?? '',
+    };
+  });
+}
+
+async function expectOneHeartsTableSize(
+  page: Page,
+  width: number,
+  height: number
+) {
+  const sizes: Awaited<ReturnType<typeof heartsTableSize>>[] = [];
+  for (const phase of [
+    'passing',
+    'pass-three-cards',
+    'cards-on-their-way',
+    'your-turn-to-play',
+  ]) {
+    await openGame(page, `screens-games-hearts-board--${phase}`, width, height);
+    sizes.push(await heartsTableSize(page));
+  }
+  const [dealt, ...later] = sizes;
+  expect(dealt?.fit).toBe('');
+  for (const size of later) expect(size).toEqual(dealt);
+}
+
+// regression: hearts-table-resizes-between-phases
+test('storybook integration: the Hearts table keeps one size from choosing a pass into play on a short phone', async ({
+  page,
+}) => {
+  await expectOneHeartsTableSize(page, 390, 757);
+});
+
+// regression: hearts-table-resizes-between-phases
+test('storybook integration: the Hearts table keeps one size from choosing a pass into play on a tall phone', async ({
+  page,
+}) => {
+  await expectOneHeartsTableSize(page, 390, 844);
+});
