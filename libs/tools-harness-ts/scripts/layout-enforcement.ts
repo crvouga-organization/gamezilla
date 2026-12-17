@@ -77,6 +77,7 @@ export const LAYOUT_ENFORCEMENT: readonly EnforcementPoint[] = [
     holds: [
       'Page.addScriptToEvaluateOnNewDocument',
       'if (frame.durationMs < FROZEN_FRAME_MS) return;',
+      'return frame.endedBeforeFirstPaint && frame.blockingMs === 0;',
       'throw new MainThreadFreezeError(problems);',
     ],
     why: 'any frame that blocks the main thread for a tenth of a second fails the browser test',

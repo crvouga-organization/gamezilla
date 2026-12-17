@@ -39,6 +39,7 @@ function frameOf(durationMs: number, url = `${APP}/space`): LongFrame {
     durationMs,
     blockingMs: durationMs - 50,
     renderMs: 12,
+    endedBeforeFirstPaint: false,
     scripts: [
       {
         invoker: 'TimerHandler:setTimeout',
@@ -145,6 +146,41 @@ test('a frame of a tenth of a second fails the next step and the close, naming t
   expect(page.closed()).toBe(true);
 });
 
+function firstLoadWait(durationMs: number): LongFrame {
+  return {
+    ...frameOf(durationMs),
+    blockingMs: 0,
+    renderMs: 1,
+    endedBeforeFirstPaint: true,
+    scripts: [],
+  };
+}
+
+test('a first load waiting on its stylesheets before anything is drawn is not a freeze (regression: first-load-wait-reported-as-main-thread-freeze)', async () => {
+  const page = await openedPage('long-animation-frame');
+  page.frame(JSON.stringify(firstLoadWait(114)));
+  expect(messageField(await page.call('node', 'isVisible'), 'error')).toBe(
+    undefined
+  );
+  expect(messageField(await page.call('driver', 'close'), 'error')).toBe(
+    undefined
+  );
+  expect(page.reports).toEqual([
+    `main thread: worst frame 114 ms on ${APP}/space; 1 lagging (>= 50 ms), 0 frozen (>= 100 ms)`,
+  ]);
+});
+
+test.each([
+  ['blocked the thread before anything was drawn', { blockingMs: 1 }],
+  ['held a drawn screen still', { endedBeforeFirstPaint: false }],
+  ['has no measure of blocking', { blockingMs: -1 }],
+])('a frame that %s is still a freeze', async (_, change) => {
+  const page = await openedPage('long-animation-frame');
+  page.frame(JSON.stringify({ ...firstLoadWait(114), ...change }));
+  const closing = await page.call('driver', 'close');
+  expect(messageField(closing, 'errorName')).toBe('MainThreadFreezeError');
+});
+
 test('a revived freeze is still recognised across the process boundary', () => {
   expect(
     isMainThreadFreezeError(
@@ -178,7 +214,7 @@ test('a sign-in provider the app does not draw is not judged', async () => {
   );
 });
 
-function monitoredPage() {
+function monitoredPage(paints: readonly number[] = [1_100]) {
   const observed: string[] = [];
   const reported: string[] = [];
   const delivery: { deliver: (entries: unknown[]) => void } = {
@@ -197,6 +233,10 @@ function monitoredPage() {
     PerformanceObserver: FakeObserver,
     location: { href: `${APP}/space` },
     document: { visibilityState: 'visible' },
+    performance: {
+      getEntriesByType: (type: string) =>
+        type === 'paint' ? paints.map((startTime) => ({ startTime })) : [],
+    },
     [MAIN_THREAD_FRAME_BINDING]: (payload: string) => reported.push(payload),
   };
   page['globalThis'] = page;
@@ -254,3 +294,20 @@ test('the in-page monitor prefers long animation frames and reports each lagging
     worstMs: 240,
   });
 });
+
+test.each([
+  ['nothing is drawn yet', [], true],
+  ['it ended before the first paint', [150, 180], true],
+  ['the screen was drawn while it ran', [60, 180], false],
+])(
+  'the in-page monitor says whether a frame ended before the first paint when %s',
+  (_, paints, endedBeforeFirstPaint) => {
+    const { page, reported, deliver } = monitoredPage(paints);
+    runInNewContext(frameMonitorScript(), page);
+    deliver([
+      { entryType: 'long-animation-frame', startTime: 30, duration: 114 },
+    ]);
+    const frame: unknown = JSON.parse(reported[0] ?? '');
+    expect(frame).toMatchObject({ endedBeforeFirstPaint });
+  }
+);

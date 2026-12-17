@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { billingSummary } from '@libs/billing-shared-ts/billing-summary-query';
 import type { MembershipChange } from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import {
+  createMembershipProviders,
+  type MembershipProviders,
+} from '@pkgs/billing-root-shared-ts/providers';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
 import { createExternalReads } from '@pkgs/sync-engine-server-ts/external-reads';
 import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
@@ -73,7 +76,19 @@ async function seeded(args: SummaryArgs) {
 
 async function answer(args: SummaryArgs, auth: typeof ACCOUNT | typeof GUEST) {
   const { db, time, asked, providers, external } = await seeded(args);
-  const response = await runQuery(
+  const response = await ask({ db, time, providers, external, auth });
+  return { response, asked, db };
+}
+
+function ask(args: {
+  readonly db: SqlClient;
+  readonly providers: MembershipProviders;
+  readonly time: ReturnType<typeof createHarnessClock>;
+  readonly external: ReturnType<typeof createExternalReads>;
+  readonly auth: typeof ACCOUNT | typeof GUEST;
+}) {
+  const { db, providers, time, external, auth } = args;
+  return runQuery(
     {
       db,
       registry: queryRegistry([billingSummary]),
@@ -88,7 +103,6 @@ async function answer(args: SummaryArgs, auth: typeof ACCOUNT | typeof GUEST) {
     },
     { name: 'billingSummary', params: {} }
   );
-  return { response, asked, db };
 }
 
 async function summarize(args: SummaryArgs) {
@@ -184,5 +198,84 @@ describe('billingSummary, reading the provider repeatedly or not at all', () => 
     const { value, asOf } = await summarize({ reading: 'down', linked: true });
     expect(value).toEqual({ membership: null, confirmedBy: 'materialized' });
     expect(asOf).toBeNull();
+  });
+});
+
+function byRound(db: SqlClient) {
+  const rounds: string[][] = [];
+  let waiting: { sql: string; answer: () => void }[] = [];
+  const release = async (): Promise<void> => {
+    for (let turn = 0; turn < 20; turn += 1) await Promise.resolve();
+    const round = waiting;
+    waiting = [];
+    rounds.push(round.map((held) => held.sql));
+    for (const held of round) held.answer();
+  };
+  const counted: SqlClient = {
+    connect: () => db.connect(),
+    disconnect: () => db.disconnect(),
+    run: (statement) => db.run(statement),
+    prepare: (statement) => db.prepare(statement),
+    transaction: (fn, mode) => db.transaction(fn, mode),
+    query: <T extends Record<string, unknown>>(statement: Sql<T>) =>
+      new Promise<T[]>((resolve, reject) => {
+        if (waiting.length === 0) void release();
+        waiting.push({
+          sql: statement.sql,
+          answer: () => void db.query(statement).then(resolve, reject),
+        });
+      }),
+  };
+  return { db: counted, rounds };
+}
+
+function roundsReading(
+  rounds: readonly (readonly string[])[],
+  text: string
+): readonly number[] {
+  return rounds.flatMap((round, index) =>
+    round.filter((statement) => statement.includes(text)).map(() => index)
+  );
+}
+
+describe('billingSummary, round trips', () => {
+  // regression: billing-summary-asks-providers-one-at-a-time
+  test('every provider link is read at once, alongside the stored membership', async () => {
+    const db = await dbs.open();
+    await offerBilling(db, true);
+    await linkCustomer(db, 'third', 'cus_third');
+    const time = createHarnessClock({ startMs: NOW });
+    const asked: string[] = [];
+    const providers = createMembershipProviders({
+      all: ['first', 'second', 'third'].map((name) =>
+        stubProvider({
+          provider: name,
+          readLiveMembership: async (customerId) => {
+            asked.push(`${name}:${customerId}`);
+            return null;
+          },
+        })
+      ),
+      checkout: 'first',
+    });
+    const counted = byRound(db);
+
+    await ask({
+      db: counted.db,
+      providers,
+      time,
+      external: createExternalReads({
+        now: time.clock.now,
+        timers: time.timers,
+      }),
+      auth: ACCOUNT,
+    });
+
+    const stored = roundsReading(counted.rounds, 'credit_cents, confirmed_at');
+    expect(stored).toHaveLength(1);
+    expect(
+      roundsReading(counted.rounds, 'FROM auth_external_accounts')
+    ).toEqual(stored);
+    expect(asked).toEqual(['third:cus_third']);
   });
 });

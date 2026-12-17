@@ -7,9 +7,12 @@ import {
 import { governingRow } from '@libs/billing-shared-ts/governing-row';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
-import type { MembershipChange } from '@pkgs/billing-root-shared-ts/membership';
+import type {
+  MembershipBilling,
+  MembershipChange,
+} from '@pkgs/billing-root-shared-ts/membership';
 import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import type { ComposeCtx } from '@pkgs/sync-engine-results-shared-ts/result-runner';
 import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
 import { RetryableQueryError } from '@pkgs/sync-engine-shared-ts/define-query';
@@ -108,18 +111,34 @@ function providerRow(live: LiveMembership): SummaryRow {
   };
 }
 
-async function linkedCustomer(
+type CustomerLink = {
+  readonly provider: MembershipBilling;
+  readonly customerId: string;
+};
+
+async function linkedCustomers(
   ctx: ComposeCtx,
-  provider: string
-): Promise<string | null> {
-  const rows = await ctx.db.query(sql<{ external_id: string | null }>`
-    SELECT external_id FROM auth_external_accounts
-    WHERE user_id = ${ctx.env.actorId}
-      AND provider = ${billingCustomerLinkProvider(provider)}
-    LIMIT 1
+  providers: MembershipProviders | null
+): Promise<readonly CustomerLink[]> {
+  if (providers === null) return [];
+  const configured = [...providers.byId.values()];
+  const names = configured.map((p) => billingCustomerLinkProvider(p.provider));
+  const rows = await ctx.db.query(sql<{
+    provider: string;
+    external_id: string | null;
+  }>`
+    SELECT provider, external_id FROM auth_external_accounts
+    WHERE user_id = ${ctx.env.actorId} AND provider IN (${join(names)})
+    ORDER BY provider, id
+    LIMIT 50
   `);
-  const id = rows[0]?.['external_id'];
-  return typeof id === 'string' && id.length > 0 ? id : null;
+  return configured.flatMap((provider) => {
+    const link = billingCustomerLinkProvider(provider.provider);
+    const id = rows.find((row) => row['provider'] === link)?.['external_id'];
+    return typeof id === 'string' && id.length > 0
+      ? [{ provider, customerId: id }]
+      : [];
+  });
 }
 
 type LiveMembership = {
@@ -129,11 +148,9 @@ type LiveMembership = {
 
 async function liveAtProviders(
   ctx: ComposeCtx,
-  providers: MembershipProviders
+  links: readonly CustomerLink[]
 ): Promise<LiveMembership | null> {
-  for (const provider of providers.byId.values()) {
-    const customerId = await linkedCustomer(ctx, provider.provider);
-    if (customerId === null) continue;
+  for (const { provider, customerId } of links) {
     const read = await ctx.external.read(
       {
         key: billingLiveReadKey(provider.provider, ctx.env.actorId),
@@ -160,24 +177,25 @@ export function billingSummaryRunner(
   return implementQuery(billingSummary, {
     authorize: queryRequires(PERMISSION.billingManage),
     async compose(ctx): Promise<BillingSummaryValue> {
-      const found = await ctx.db.query(sql<QueryRow>`
-        SELECT provider, status, price_key, current_period_end, cancel_at_period_end, credit_cents, confirmed_at
-        FROM billing_subscriptions
-        WHERE account_id = ${ctx.env.actorId} AND deleted_at IS NULL
-        ORDER BY updated_at DESC, id ASC
-        LIMIT 50
-      `);
+      const [found, links] = await Promise.all([
+        ctx.db.query(sql<QueryRow>`
+          SELECT provider, status, price_key, current_period_end, cancel_at_period_end, credit_cents, confirmed_at
+          FROM billing_subscriptions
+          WHERE account_id = ${ctx.env.actorId} AND deleted_at IS NULL
+          ORDER BY updated_at DESC, id ASC
+          LIMIT 50
+        `),
+        linkedCustomers(ctx, providers()),
+      ]);
       const rows = found.map(storedRowOf);
       const governing = governingRow(rows);
       const materialized: BillingSummaryValue = {
         membership: governing === null ? null : materializedRow(governing),
         confirmedBy: 'materialized',
       };
-      const configured = providers();
-      if (configured === null || !UNCONFIRMED.has(governing?.status ?? null))
-        return materialized;
+      if (!UNCONFIRMED.has(governing?.status ?? null)) return materialized;
       try {
-        const live = await liveAtProviders(ctx, configured);
+        const live = await liveAtProviders(ctx, links);
         return live === null
           ? materialized
           : { membership: providerRow(live), confirmedBy: 'provider' };
