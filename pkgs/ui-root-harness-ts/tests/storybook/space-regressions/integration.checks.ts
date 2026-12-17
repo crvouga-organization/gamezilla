@@ -37,6 +37,43 @@ test('screens-space-join--live regression space-join-badge-above-title', async (
   });
 });
 
+// regression: space-guest-title-moves-games-when-host-name-arrives
+test('storybook integration: the games a guest sees hold still whatever the host is called', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(
+    '/iframe.html?id=space-choosing--screen&viewMode=story&globals=theme:light;spaceViewpoint:guest'
+  );
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  await page.evaluate(() => document.fonts.ready);
+  const title = page.locator('[data-component="SpaceLauncher"] h2');
+  const games = page.getByRole('region', { name: 'Games', exact: true });
+  const tops: number[] = [];
+  for (const name of [
+    'The host',
+    'bob',
+    'EncouragingRhinoceros123',
+    'W'.repeat(32),
+  ]) {
+    await title.locator('span').evaluate((words, text) => {
+      const next = document.createElement('span');
+      next.textContent = text;
+      words.replaceWith(next);
+    }, `${name} is choosing a game`);
+    const box = await games.boundingBox();
+    if (!box) throw new Error('Missing games');
+    tops.push(box.y);
+    expect(
+      await title.evaluate((node) => node.scrollWidth - node.clientWidth)
+    ).toBeLessThanOrEqual(0);
+  }
+  expect(new Set(tops).size).toBe(1);
+});
+
 // regression: space-recovery-off-center
 test('screens-space-stopped--long-content regression space-recovery-off-center', async ({
   page,
