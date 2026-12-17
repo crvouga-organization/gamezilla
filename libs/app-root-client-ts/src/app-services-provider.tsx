@@ -17,20 +17,37 @@ import { onCleanup } from 'solid-js';
 
 const COMPANION_PRELOAD_IDLE_MS = 60_000;
 
-function usePostRevealIdle(): (start: () => void) => void {
+function useCompanionDownloadGate() {
   const env = useClientEnv();
   const opening = useOpening();
+  const waiting: (() => void)[] = [];
   let timer: unknown;
+  let opened = false;
+  let needed = false;
   let disposed = false;
   onCleanup(() => {
     disposed = true;
     if (timer !== undefined) env.timers.clearTimeout(timer);
   });
-  return (start: () => void) => {
-    opening.afterReveal(() => {
-      if (disposed) return;
-      timer = env.timers.setTimeout(start, COMPANION_PRELOAD_IDLE_MS);
-    });
+  const open = () => {
+    if (disposed) return;
+    opened = true;
+    for (const start of waiting.splice(0)) start();
+  };
+  opening.afterReveal(() => {
+    if (disposed || opened) return;
+    timer = env.timers.setTimeout(open, COMPANION_PRELOAD_IDLE_MS);
+  });
+  return {
+    after: (start: () => void): void => {
+      if (opened) start();
+      else waiting.push(start);
+    },
+    openNow: (): void => {
+      if (needed) return;
+      needed = true;
+      opening.afterReveal(open);
+    },
   };
 }
 
@@ -38,18 +55,10 @@ const dialogue = deferredModule(
   () => import('@pkgs/game-companion-shared-ts/companion-dialogue')
 );
 
-function preloadDialogue() {
-  const env = useClientEnv();
+function useDialogue(downloads: ReturnType<typeof useCompanionDownloadGate>) {
   const tts = useTts();
-  const opening = useOpening();
   const preload = () => void dialogue.load().catch(() => undefined);
-  let timer: unknown;
-  onCleanup(() => {
-    if (timer !== undefined) env.timers.clearTimeout(timer);
-  });
-  opening.afterReveal(() => {
-    timer = env.timers.setTimeout(preload, COMPANION_PRELOAD_IDLE_MS);
-  });
+  downloads.after(preload);
   let choose: ReturnType<typeof createCompanionDialogue> | undefined;
   return (
     query: CompanionQuery,
@@ -57,6 +66,7 @@ function preloadDialogue() {
     preferredText?: string,
     exactOnly?: boolean
   ) => {
+    downloads.openNow();
     choose ??= dialogue.peek()?.createCompanionDialogue(tts.hasRecording);
     if (choose) {
       const result = choose(query, now, preferredText, exactOnly);
@@ -73,15 +83,15 @@ export function AppServicesProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const env = useClientEnv();
-  const afterRevealIdle = usePostRevealIdle();
+  const downloads = useCompanionDownloadGate();
   return (
     <ObjectStoreProvider value={env.objectStore}>
       <TtsProvider
         apiUrl={env.serverUrl}
-        preloadCompanionAfter={afterRevealIdle}
+        preloadCompanionAfter={downloads.after}
       >
         <CompanionVoiceProvider
-          createDialogue={preloadDialogue}
+          createDialogue={() => useDialogue(downloads)}
           value={createSpeak}
         >
           {props.children}

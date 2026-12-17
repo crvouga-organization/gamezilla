@@ -37,6 +37,13 @@ export function isDeferredDownloadError(error: unknown): boolean {
   return error instanceof Error && DEFERRED_DOWNLOAD_ERROR.test(error.message);
 }
 
+const PREFETCH_DEPTH = 16;
+
 export async function prefetchDeferred(): Promise<void> {
-  await Promise.allSettled(declared.map((load) => load()));
+  let next = 0;
+  for (let pass = 0; pass < PREFETCH_DEPTH && next < declared.length; pass++) {
+    const batch = declared.slice(next);
+    next = declared.length;
+    await Promise.allSettled(batch.map((load) => load()));
+  }
 }

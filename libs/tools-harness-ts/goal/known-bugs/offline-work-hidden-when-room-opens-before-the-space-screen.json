@@ -1,0 +1,4 @@
+{
+  "summary": "A host's space room could open before the space screen was showing, under the away client id. It judged the device commands saved offline as another device's, and nothing recomputed them once the screen showed, so work done offline was missing after a reopen. A saved device command now replays as the device that issued it.",
+  "regressionTest": "libs/spaces-client-ts/tests/space-session-reopen.test.ts"
+}

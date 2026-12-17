@@ -2,7 +2,11 @@ import {
   initialSpaceDeviceToken,
   SpaceDeviceControlAttr,
 } from '@libs/spaces-device-shared-ts/space-device-state';
-import { UseSpaceDevice } from '@libs/spaces-shared-ts/space-device-control';
+import { spaceDeviceClientId } from '@libs/spaces-device-shared-ts/space-presence-client-id';
+import {
+  SpaceDeviceCommand,
+  UseSpaceDevice,
+} from '@libs/spaces-shared-ts/space-device-control';
 import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
@@ -16,6 +20,7 @@ import {
 } from '@pkgs/room-root-shared-ts/builtin';
 import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
 import type {
+  RoomCommand,
   RoomCommandPayload,
   RoomError,
   RoomEvent,
@@ -126,7 +131,10 @@ export class SpaceRoomFactory {
           hostsSpace ? withHostSeat(state, myId, this.clock) : state,
           params.clientId === undefined
             ? command
-            : { ...command, clientId: params.clientId() },
+            : {
+                ...command,
+                clientId: issuingDeviceId(command, params.clientId()),
+              },
           identity
         );
         return UseSpaceDevice.is(command.payload) && result.ok
@@ -135,6 +143,14 @@ export class SpaceRoomFactory {
       },
     };
   }
+}
+
+function issuingDeviceId(command: RoomCommand, presenceId: string): string {
+  const deviceId = spaceDeviceClientId(presenceId);
+  return SpaceDeviceCommand.is(command.payload) &&
+    command.payload.payload.clientId === deviceId
+    ? deviceId
+    : presenceId;
 }
 
 function initialDeviceState(

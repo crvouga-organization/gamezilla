@@ -248,3 +248,24 @@ test('away presence reopens the same durable device queue', async () => {
   expect(await storage.loadQueued()).toEqual(pending);
   away.close();
 });
+
+// regression: offline-work-hidden-when-room-opens-before-the-space-screen
+test('offline work still shows when the room reopens before the space screen', async () => {
+  let serial = 0;
+  const { storage, open } = await offlinePhone(
+    () => `id-${String(++serial)}`,
+    'owner'
+  );
+  const owner = await open('owner');
+  owner.command(Increment({}));
+  await owner.persistence.flush();
+  const pending = await storage.loadQueued();
+  owner.close();
+  const away = await open('away:owner');
+  try {
+    expect(CounterRoomAttr.count.from(away.state.read())).toBe(1);
+    expect(await storage.loadQueued()).toEqual(pending);
+  } finally {
+    away.close();
+  }
+});
