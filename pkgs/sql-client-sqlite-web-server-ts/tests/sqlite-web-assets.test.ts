@@ -13,9 +13,10 @@ import { join, resolve, win32 } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import {
   buildSqlWorkers,
+  hashedSqliteWorker,
   sqliteWebAssets,
 } from '@pkgs/sql-client-sqlite-web-server-ts/sqlite-web-assets';
-import { createServer } from 'vite';
+import { build, createServer } from 'vite';
 
 const REPO_ROOT = resolve(import.meta.dirname, '../../..');
 
@@ -155,5 +156,53 @@ process.stdout.write(String(written));
     ]);
   } finally {
     removeTree(outDir, { whenLocked: 'leave' });
+  }
+});
+
+// regression: database-worker-revalidated-on-every-return
+test('a release names the database worker and its engine by their content', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'sqlite-web-hashed-'));
+  const urlModule = resolve(
+    REPO_ROOT,
+    'pkgs/sql-client-sqlite-web-shared-ts/src/sqlite-worker-url.ts'
+  );
+  writeFileSync(
+    join(root, 'index.html'),
+    '<!doctype html><script type="module" src="./entry.js"></script>'
+  );
+  writeFileSync(
+    join(root, 'entry.js'),
+    `import { SQLITE_WORKER_URL } from ${JSON.stringify(urlModule)};\nglobalThis.workerUrl = SQLITE_WORKER_URL;\n`
+  );
+  try {
+    await build({
+      root,
+      configFile: false,
+      logLevel: 'silent',
+      publicDir: false,
+      plugins: [
+        hashedSqliteWorker({
+          repoRoot: REPO_ROOT,
+          sqlWorkersDir: join(root, 'sql-workers'),
+        }),
+      ],
+    });
+    const assets = readdirSync(join(root, 'dist/assets'));
+    const worker = assets.find((name) =>
+      /^sqlite-worker-[0-9a-f]{16}\.js$/.test(name)
+    );
+    const wasm = assets.find((name) =>
+      /^sqlite3-[0-9a-f]{16}\.wasm$/.test(name)
+    );
+    const entry = assets.find((name) => /^index-.*\.js$/.test(name));
+    const read = (name: string | undefined): string =>
+      readFileSync(join(root, 'dist/assets', name ?? 'missing'), 'utf8');
+
+    expect(read(entry)).toContain(`/assets/${worker}`);
+    expect(read(entry)).not.toContain('/sql-workers/sqlite-worker.js');
+    expect(read(worker)).toContain(wasm ?? 'missing');
+    expect(read(worker)).not.toContain('sqlite3.wasm');
+  } finally {
+    removeTree(root, { whenLocked: 'leave' });
   }
 });
