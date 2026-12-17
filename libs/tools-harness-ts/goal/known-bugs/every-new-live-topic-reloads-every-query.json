@@ -1,0 +1,4 @@
+{
+  "summary": "The live-update socket reads as connecting until a newly subscribed topic is acknowledged, and the app treated the return to connected as a reconnect. So each screen that followed one more topic loaded every open query again, the app's largest and slowest load. It now loads everything only on a new link, and otherwise only the queries on the new topics.",
+  "regressionTest": "pkgs/sync-engine-client-ts/tests/push-topic-ack.test.ts"
+}

@@ -41,6 +41,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { prefix: '/api/auth', group: 'session' },
   { prefix: '/api/identity', group: 'session' },
   { prefix: '/api/pubsub', group: 'session' },
+  { prefix: '/api/pubsub/health', group: 'machine' },
   { prefix: '/api/room', group: 'room' },
   { prefix: '/api/billing', group: 'billing' },
   { prefix: '/api/tts', group: 'media' },
@@ -73,13 +74,13 @@ export function routeGroupOf(routePattern: string): RouteGroup {
   return explicitRouteGroup(routePattern) ?? DEFAULT_ROUTE_GROUP;
 }
 
-const AUTOMATED_BROWSER = /HeadlessChrome\//;
+const TEAM_CHECK_AGENT = /HeadlessChrome\/|^Bun\//;
 
 export function requestGroupOf(
   routePattern: string,
   userAgent: string | undefined
 ): RouteGroup {
-  return userAgent !== undefined && AUTOMATED_BROWSER.test(userAgent)
+  return userAgent !== undefined && TEAM_CHECK_AGENT.test(userAgent)
     ? 'machine'
     : routeGroupOf(routePattern);
 }

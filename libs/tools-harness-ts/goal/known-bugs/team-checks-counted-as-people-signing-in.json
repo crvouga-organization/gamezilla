@@ -1,0 +1,4 @@
+{
+  "summary": "Production's sign-in objectives counted the team's own checks as people signing in: the synthetic monitoring broker probe, whose path sits under the live-update route, and the Health run's scripted clients. Both are now counted in the machine group.",
+  "regressionTest": "libs/app-root-server-ts/tests/request-metrics.test.ts"
+}

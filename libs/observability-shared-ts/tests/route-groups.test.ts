@@ -30,6 +30,7 @@ describe('the group a route belongs to', () => {
     ['/api/auth/synthetic-monitor/code', 'session'],
     ['/api/identity/anon/ensure', 'session'],
     ['/api/pubsub/token', 'session'],
+    ['/api/pubsub/health', 'machine'],
     ['/api/room', 'room'],
     ['/api/room/ticket', 'room'],
     ['/api/billing/callback/:provider', 'billing'],
