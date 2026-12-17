@@ -40,7 +40,10 @@ import { retainedAssetStore } from '../src/retained-asset-store';
 import { assertDistBuiltFor } from './dist-commit';
 import { distHeadersFile } from './dist-headers';
 import { buildMobileUpdate } from './mobile-update';
-import { retainReleaseAssets } from './retain-release-assets';
+import {
+  RELEASE_STORE_ATTEMPTS,
+  retainReleaseAssets,
+} from './retain-release-assets';
 
 const productDir = join(import.meta.dirname, '..');
 
@@ -192,7 +195,8 @@ if (phase === 'upload') {
       );
       const assets = await retainedAssetStore(
         process.env,
-        createGlobalHttpClient()
+        createGlobalHttpClient(),
+        RELEASE_STORE_ATTEMPTS
       );
       if (assets === null)
         throw new Error('Release asset storage requires S3 credentials');
