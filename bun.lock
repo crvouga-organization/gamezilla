@@ -8284,6 +8284,7 @@
       "dependencies": {
         "@opentelemetry/api": "catalog:",
         "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/async-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/object-store-root-shared-ts": "workspace:*",
         "@pkgs/observability-root-shared-ts": "workspace:*",
