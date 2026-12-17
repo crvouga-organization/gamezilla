@@ -1,3 +1,4 @@
+import { settleAll } from '@pkgs/async-root-shared-ts/settle-all';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
@@ -88,31 +89,31 @@ export const startSpaceMutation = defineMutation({
       memberId: actorMemberId,
       now,
     });
-    await insertSpaceRow(
-      { tx, env },
-      {
-        spaceId,
-        actorMemberId,
-        now,
-        hostingLimitReached: outcome === 'collapsed',
-      }
-    );
-    await insertHostSeat({ tx, env }, spaceId, actorMemberId, now);
-    await changeSpaceRoomMembership(
-      { tx, env },
-      spaceId,
-      'joined',
-      actorMemberId
-    );
-    await openSession(tx, env, spaceId, true);
-    if (owner === undefined)
-      await spaceCreatedEvent.record(
+    await settleAll([
+      insertSpaceRow(
         { tx, env },
         {
-          id: spaceId,
-          attributes: { 'space.id': spaceId, 'subject.id': env.actorId },
+          spaceId,
+          actorMemberId,
+          now,
+          hostingLimitReached: outcome === 'collapsed',
         }
-      );
+      ),
+      insertHostSeat({ tx, env }, spaceId, actorMemberId, now),
+      changeSpaceRoomMembership({ tx, env }, spaceId, 'joined', actorMemberId),
+    ]);
+    await settleAll([
+      openSession(tx, env, spaceId, true),
+      owner === undefined
+        ? spaceCreatedEvent.record(
+            { tx, env },
+            {
+              id: spaceId,
+              attributes: { 'space.id': spaceId, 'subject.id': env.actorId },
+            }
+          )
+        : null,
+    ]);
   },
 });
 
