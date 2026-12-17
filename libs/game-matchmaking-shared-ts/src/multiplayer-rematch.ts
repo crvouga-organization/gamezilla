@@ -18,6 +18,7 @@ import { createMultiplayerGame } from './game-creation';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import { isFinished, otherPerson } from './game-state';
+import { rematchIdForGame } from './match-handoff';
 import {
   type MultiplayerControlArgs,
   requireOwnedMultiplayerDeviceControl,
@@ -136,7 +137,7 @@ async function startRematch(
   await createMultiplayerGame(
     ctx.tx,
     {
-      id: `rematch:${game.id}`,
+      id: rematchIdForGame(game.id),
       ...rotatedSeatOwners(game, seats),
       timeControl: game.time_control ?? '',
       rematchOf: game.id,

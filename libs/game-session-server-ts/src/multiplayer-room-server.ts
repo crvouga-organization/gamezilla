@@ -1,5 +1,8 @@
 import { MULTIPLAYER_GAME_COLUMNS } from '@libs/game-matchmaking-shared-ts/game-state';
-import { matchIdForSearch } from '@libs/game-matchmaking-shared-ts/match-handoff';
+import {
+  matchIdForSearch,
+  rematchIdForGame,
+} from '@libs/game-matchmaking-shared-ts/match-handoff';
 import {
   MATCH_ROOM_MODULE,
   MultiplayerGameChanged,
@@ -44,13 +47,18 @@ export async function multiplayerRoomGrants(
   return [];
 }
 
+async function openMatchRooms(
+  rooms: RoomServicePort,
+  gameIds: readonly string[]
+): Promise<void> {
+  await Promise.all(gameIds.map((id) => rooms.read(matchRoomTopic(id))));
+}
+
 export async function openWaitingMatchRooms(
   rooms: RoomServicePort,
   searchIds: readonly string[]
 ): Promise<void> {
-  await Promise.all(
-    searchIds.map((id) => rooms.read(matchRoomTopic(matchIdForSearch(id))))
-  );
+  await openMatchRooms(rooms, searchIds.map(matchIdForSearch));
 }
 
 export function registerMatchRoomConsumers(
@@ -75,8 +83,14 @@ export function registerMatchRoomConsumers(
         );
         if (!receipt.ok)
           throw new Error('matched room refused its SQL projection');
+        return current.rematch_offer_by
+          ? rematchIdForGame(current.id)
+          : undefined;
       },
-      handler: async () => undefined,
+      handler: async (_ctx, _game, offeredRematchId) =>
+        offeredRematchId === undefined
+          ? undefined
+          : { afterCommit: () => openMatchRooms(rooms, [offeredRematchId]) },
     })
   );
   registry.register({
