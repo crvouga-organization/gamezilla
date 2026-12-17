@@ -199,6 +199,11 @@ jobs:
             demand=$((demand + count))
           done
           echo "runs=$demand" >> "$GITHUB_OUTPUT"
+      # Storybook hashes BUN_CHROME_PATH, so a plan that holds those tasks needs the value its shards set.
+      - name: Select the renderer before planning Storybook
+        if: env.VERIFY_CI_STAGE == 'nightly' && env.VERIFY_NIGHTLY_VISUAL_MATRIX != 'true'
+        uses: ./.github/actions/visual-renderer
+        timeout-minutes: 2
       - name: Plan all owners once
         id: plan
         env:
