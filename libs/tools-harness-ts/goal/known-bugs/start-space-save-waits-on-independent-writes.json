@@ -1,0 +1,4 @@
+{
+  "summary": "Saving a new space waited one database round trip at a time for writes that do not read each other (the space, the host's seat, the membership message, the open session and the creation record), so the save often passed 400 ms once the device had also paid a CORS preflight. Those writes now travel the pipelined transaction together.",
+  "regressionTest": "libs/spaces-harness-ts/tests/start-space-save-round-trips.test.ts"
+}
