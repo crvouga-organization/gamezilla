@@ -163,6 +163,7 @@ const APP_FILES = [
   'preload style /assets/full-abc.css',
 ];
 
+// regression: returning-app-found-its-files-one-import-at-a-time
 test('a returning device asks for every app file at once', () => {
   expect(preloadsOnVisit({ path: '/', account: 'account-1' })).toEqual(
     APP_FILES
