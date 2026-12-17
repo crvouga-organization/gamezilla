@@ -1,5 +1,9 @@
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
+import {
+  type FramePort,
+  useOptionalFramePort,
+  useTimers,
+} from '@pkgs/clock-client-ts/solid';
 import { standingWords } from '@pkgs/game-companion-shared-ts/companion-conversation';
 import {
   type CompanionFacts,
@@ -22,6 +26,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  onCleanup,
   untrack,
 } from 'solid-js';
 import { encouragement } from './companion-encouragement';
