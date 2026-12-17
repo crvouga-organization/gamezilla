@@ -59,6 +59,18 @@ async function captureMetrics(...[input, init]: Parameters<typeof fetch>) {
 spyOn(globalThis, 'fetch').mockImplementation(
   Object.assign(captureMetrics, { preconnect: () => {} })
 );
+const hubRequests: string[] = [];
+const hubNamespace = {
+  idFromName: (name: string) => ({ name }),
+  get: (id: object) => ({
+    fetch: async (request: Request) => {
+      hubRequests.push(
+        `${String(Reflect.get(id, 'name'))} ${new URL(request.url).pathname}`
+      );
+      return new Response(null, { status: 204 });
+    },
+  }),
+};
 const { default: worker } = await import('@apps/product-api-ts/worker');
 const background: Promise<unknown>[] = [];
 const ctx = {
@@ -76,6 +88,7 @@ const env = {
   DEPLOYMENT_PROTECTION: 'production',
   DEPLOYMENT_ENVIRONMENT: 'prd',
   OBSERVABILITY_METRICS_URL: metricsUrl,
+  ...(process.argv.includes('--hub') ? { PUBSUB_HUB: hubNamespace } : {}),
   ...(process.argv.includes('--self-binding')
     ? {
         SELF: {
@@ -127,5 +140,7 @@ process.stdout.write(
     openedByPublicRequest: handoff.opened - openedByCron,
     fetchMetricExports: fetchMetricExports + metrics.length - cronMetricExports,
     metrics,
+    hubPublishes: hubRequests.filter((request) => request === 'hub /publish')
+      .length,
   })
 );
