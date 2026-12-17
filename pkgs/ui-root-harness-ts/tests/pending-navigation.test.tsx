@@ -102,6 +102,7 @@ function LeaveStopwatch(props: {
   return null;
 }
 
+// regression: leave-prompt-timed-as-slow-return
 test.each(['link', 'browser back'] as const)(
   'a %s held by the leave prompt is timed from when the person leaves',
   async (way) => {
