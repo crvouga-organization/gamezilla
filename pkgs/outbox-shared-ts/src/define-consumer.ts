@@ -8,6 +8,7 @@ import type {
 import type {
   OutboxConsumerCtx,
   OutboxConsumerDef,
+  OutboxConsumerResult,
   OutboxHandlerResult,
   OutboxPrepareCtx,
   OutboxPreparedHandler,
@@ -122,7 +123,10 @@ type PassOnDef<P> = {
   readonly delivery?: OutboxConsumerDef['delivery'];
   readonly on: MessageTag<P>;
   readonly retryPolicy?: OutboxRetryPolicy;
-  readonly passOn: (ctx: OutboxPrepareCtx, payload: P) => Promise<void>;
+  readonly passOn: (
+    ctx: OutboxPrepareCtx,
+    payload: P
+  ) => Promise<void | Pick<OutboxConsumerResult, 'afterCommit'>>;
 };
 
 export function defineOutboxPassOn<P>({
@@ -133,7 +137,7 @@ export function defineOutboxPassOn<P>({
     ...defineOutboxConsumer({
       ...def,
       prepare: passOn,
-      handler: async () => undefined,
+      handler: async (_ctx, _payload, passedOn) => passedOn,
     }),
     writesNothing: true,
   };

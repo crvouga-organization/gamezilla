@@ -254,19 +254,29 @@ async function commitUnpreparedClaim(
 }
 
 async function completePassedOnClaim(
-  { deps, claim }: ClaimCommitArgs,
+  { deps, claim, afterCommit }: ClaimCommitArgs,
   consumer: OutboxConsumerDef,
-  event: PendingEventRow
+  prepared: {
+    readonly event: PendingEventRow;
+    readonly runBound: OutboxPreparedHandler;
+  }
 ): Promise<{ processed: number; exhausted: number }> {
+  const passedOn = await prepared.runBound({
+    tx: deps.db,
+    clock: deps.clock,
+    createId: deps.createId,
+  });
   let completed = false;
   const complete = async (): Promise<DeliveryResult> => {
     completed = await completeHeldClaim(deps.db, claim, deps.clock);
     return { ok: true, parked: false, notifyUserIds: [] };
   };
   await (deps.observeDelivery?.(
-    deliveryInfo(consumer, event, claim),
+    deliveryInfo(consumer, prepared.event, claim),
     complete
   ) ?? complete());
+  if (completed && passedOn?.afterCommit !== undefined)
+    afterCommit.push(passedOn.afterCommit);
   return { processed: completed ? 1 : 0, exhausted: 0 };
 }
 
@@ -297,7 +307,7 @@ async function commitPreparedClaim(
     }
     const result =
       consumer.writesNothing === true
-        ? await completePassedOnClaim(args, consumer, prepared.event)
+        ? await completePassedOnClaim(args, consumer, prepared)
         : await commitLockedTx(args, () => undefined, {
             preparedHandler: prepared.runBound,
             preloadedEvent: prepared.event,

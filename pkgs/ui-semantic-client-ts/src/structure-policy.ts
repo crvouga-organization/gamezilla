@@ -388,7 +388,12 @@ const regions = {
   diagnostics: { maxHeight: 'sm', flushEdge: false, role: 'region' },
   recovery: { grow: true, flushEdge: false },
   moves: { horizontal: true, hideScrollbar: true, role: 'group' },
-  candidates: { maxHeight: 'md', role: 'region', flushEdge: false },
+  candidates: {
+    maxHeight: 'md',
+    holdHeight: true,
+    role: 'region',
+    flushEdge: false,
+  },
   switcher: { maxHeight: 'lg' },
   workspace: {
     grow: true,

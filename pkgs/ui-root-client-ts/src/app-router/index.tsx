@@ -161,7 +161,14 @@ function leaveGuard(
     return;
   }
   event.preventDefault();
-  navigation.request(() => event.retry(true));
+  navigation.request(() => {
+    cursor.confirmed = true;
+    try {
+      event.retry();
+    } finally {
+      cursor.confirmed = false;
+    }
+  });
 }
 
 type AppRouterParts = {
