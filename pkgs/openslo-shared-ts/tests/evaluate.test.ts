@@ -282,8 +282,13 @@ describe('timeslices', () => {
 });
 
 const day = 24 * HOUR;
-function scheduled(schedule: string | string[], ages: readonly number[]) {
+function scheduled(
+  schedule: string | string[],
+  ages: readonly number[],
+  nowMs = NOW
+) {
   return evaluate({
+    nowMs,
     slo: slo({
       budgetingMethod: 'Timeslices',
       labels: {
@@ -299,10 +304,46 @@ function scheduled(schedule: string | string[], ages: readonly number[]) {
     }),
     measurement: {
       kind: 'events',
-      events: ages.map((age) => at(NOW - age, true)),
+      events: ages.map((age) => at(nowMs - age, true)),
     },
   });
 }
+const healthRunStarts = [
+  '2026-12-05T06:44:19Z',
+  '2026-12-06T06:44:10Z',
+  '2026-12-07T06:57:35Z',
+  '2026-12-08T06:46:32Z',
+  '2026-12-09T06:54:41Z',
+  '2026-12-10T06:55:35Z',
+  '2026-12-11T06:55:16Z',
+];
+const dailyAt = (now: string, runs: readonly string[]) =>
+  scheduled(
+    'daily',
+    runs.map((run) => Date.parse(now) - Date.parse(run)),
+    Date.parse(now)
+  );
+describe('daily checks across calendar days', () => {
+  // regression: daily-check-days-drift-with-run-time
+  test('a check on each of the seven days counts when runs drift by minutes', () => {
+    expect(dailyAt('2026-12-11T06:55:30Z', healthRunStarts)).toMatchObject({
+      met: true,
+      observed: 1,
+    });
+  });
+  test("today's check is not missing before it has run", () => {
+    expect(dailyAt('2026-12-12T06:40:00Z', healthRunStarts).met).toBe(true);
+  });
+  test('a day with no check leaves the week incomplete', () => {
+    const skipped = healthRunStarts.filter(
+      (run) => !run.startsWith('2026-12-08')
+    );
+    const result = dailyAt('2026-12-11T06:55:30Z', skipped);
+    expect(result).toMatchObject({ met: false, noEvidence: true });
+    expect(result.detail).toContain('6/7 required check days');
+  });
+});
+
 describe('scheduled checks in a rolling week', () => {
   test('a schedule must identify exactly one obligation', () => {
     expect(() => scheduled(['every-slice', 'daily'], [0])).toThrow(
