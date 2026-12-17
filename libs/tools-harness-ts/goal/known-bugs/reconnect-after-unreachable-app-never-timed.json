@@ -1,0 +1,4 @@
+{
+  "summary": "Production counted no reconnections at all while the success measure for reconnecting did. A device that could not reach the app while its browser still reported a connection was counted as reconnected, but never timed: timing only started on the browser's own offline and online events. Each refresh attempted while the app is out of reach is now timed from its start, and counted only if the app answers it.",
+  "regressionTest": "pkgs/sync-engine-client-ts/tests/reconnect-timing.test.ts"
+}

@@ -22,8 +22,38 @@ export type SyncReachability = {
   readonly synced: () => void;
   readonly answered: () => void;
   readonly failed: (error: unknown) => void;
+  readonly away: () => boolean;
   readonly stop: () => void;
 };
+
+function createOutage(args: {
+  readonly timers?: Pick<Timers, 'setTimeout' | 'clearTimeout'>;
+  readonly isOnline: () => boolean;
+  readonly found: () => void;
+}) {
+  let away = false;
+  const reconnect =
+    args.timers === undefined
+      ? null
+      : createReconnectOutcome({
+          timers: args.timers,
+          isOnline: args.isOnline,
+        });
+  return {
+    away: () => away,
+    lost: (): void => {
+      away = true;
+      reconnect?.lost();
+    },
+    over: (): void => {
+      reconnect?.inStep();
+      if (!away) return;
+      away = false;
+      args.found();
+    },
+    stop: (): void => reconnect?.stop(),
+  };
+}
 
 export function createSyncReachability(args: {
   readonly status: LocalSyncStatusStore;
@@ -32,15 +62,10 @@ export function createSyncReachability(args: {
   readonly timers?: Pick<Timers, 'setTimeout' | 'clearTimeout'>;
   readonly troubleBegan: () => void;
   readonly lost: () => void;
+  readonly found: () => void;
 }): SyncReachability {
   let unanswered = 0;
-  const reconnect =
-    args.timers === undefined
-      ? null
-      : createReconnectOutcome({
-          timers: args.timers,
-          isOnline: args.isOnline,
-        });
+  const outage = createOutage(args);
   const unreachable = (error: unknown): boolean => {
     if (!isHttpNetworkError(error)) return false;
     if (unanswered === 0) args.troubleBegan();
@@ -50,7 +75,7 @@ export function createSyncReachability(args: {
   return {
     synced: () => {
       unanswered = 0;
-      reconnect?.inStep();
+      outage.over();
       args.status.patch({
         connection: 'connected',
         online: args.isOnline(),
@@ -74,11 +99,12 @@ export function createSyncReachability(args: {
         ...(upgradeRequired ? { upgradeRequired: true } : {}),
       });
       if (lost) {
-        reconnect?.lost();
+        outage.lost();
         args.lost();
       }
     },
-    stop: () => reconnect?.stop(),
+    away: outage.away,
+    stop: outage.stop,
   };
 }
 
