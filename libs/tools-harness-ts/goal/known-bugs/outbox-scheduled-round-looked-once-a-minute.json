@@ -1,0 +1,4 @@
+{
+  "summary": "Production reported queued work taking more than a minute to start. Only the minute cron delivers background and telemetry work, and each round looked for due work once, as it began. Work that became ready just after that waited a whole minute, plus however much later the next round began. A round now looks again fifteen and thirty seconds in, so ready work waits for at most about half a minute between looks.",
+  "regressionTest": "libs/app-root-server-ts/tests/scheduled-outbox-round-postgres.test.ts"
+}
