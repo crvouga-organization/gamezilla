@@ -1,0 +1,4 @@
+{
+  "summary": "A delivery whose consumer read or wrote nothing inside its transaction, such as passing a match move to its room, waited for the database to answer the savepoint before sending the statement that marks it delivered. Both are now sent together, one database round trip fewer.",
+  "regressionTest": "libs/app-root-server-ts/tests/outbox-pass-on-waits.test.ts"
+}
