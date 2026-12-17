@@ -64,6 +64,7 @@
   "devDependencies": {
     "@libs/auth-shared-ts": "workspace:*",
     "@libs/billing-shared-ts": "workspace:*",
+    "@opentelemetry/api": "catalog:",
     "@pkgs/a11y-shared-ts": "workspace:*",
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",

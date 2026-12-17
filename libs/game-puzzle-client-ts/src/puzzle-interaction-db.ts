@@ -2,7 +2,10 @@ import {
   type AppendPuzzleInteractionInput,
   appendPuzzleInteractionMutation,
 } from '@libs/game-puzzle-shared-ts/append-puzzle-interaction-mutation';
-import type { PuzzleOutcomeKind } from '@libs/game-puzzle-shared-ts/interaction-entities';
+import {
+  PUZZLE_INTERACTION_KIND,
+  type PuzzleOutcomeKind,
+} from '@libs/game-puzzle-shared-ts/interaction-entities';
 import { ratePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/rate-puzzle-attempt-mutation';
 import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
@@ -21,6 +24,11 @@ function mutationRejected(
     `${mutation} rejected${detail.length > 0 ? `: ${detail}` : ''}`
   );
 }
+
+const recordPuzzleOpened = {
+  ...appendPuzzleInteractionMutation,
+  startedByApp: true,
+};
 
 export type FinalizePlayInput = {
   readonly attemptKey: string;
@@ -46,7 +54,9 @@ export class PuzzleInteractionDb {
     attemptKey?: string | null
   ): Promise<void> {
     const result = await this.mutationClient.mutate(
-      appendPuzzleInteractionMutation,
+      args.kind === PUZZLE_INTERACTION_KIND.started
+        ? recordPuzzleOpened
+        : appendPuzzleInteractionMutation,
       {
         interactionId:
           attemptKey && args.kind === 'moved' && args.correct
