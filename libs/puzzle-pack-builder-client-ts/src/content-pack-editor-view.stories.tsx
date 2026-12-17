@@ -106,6 +106,29 @@ export const Empty: Story = {
 /** No published puzzle is left to add: said under the search. */
 export const NothingToAdd: Story = { args: { candidates: [] } };
 
+const ONE_CANDIDATE = PACK_STORY_CANDIDATES.slice(0, 1);
+
+/** The last page is in: nothing follows the one published puzzle. */
+export const LastPage: Story = { args: { candidates: ONE_CANDIDATE } };
+
+/**
+ * A further page is on its way. The commands under the list stand where they
+ * do once it is in.
+ */
+export const NextPageOnTheWay: Story = {
+  args: { candidates: ONE_CANDIDATE },
+  render: (args) =>
+    renderInBuilder(args, {
+      loadMore: (
+        <Continuation
+          page={{ hasMore: () => true, more: fn() }}
+          loadedCount={ONE_CANDIDATE.length}
+          label="Load more published puzzles"
+        />
+      ),
+    }),
+};
+
 const MANY_CANDIDATES = [
   ...PACK_STORY_CANDIDATES,
   {

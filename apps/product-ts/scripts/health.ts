@@ -143,14 +143,32 @@ export type LaneRun = {
   readonly browser: boolean;
 };
 
+function isGameJourney(featureUri: string): boolean {
+  return (
+    featureUri.startsWith('specs/journeys/') ||
+    featureUri.endsWith('-health.feature')
+  );
+}
+
+function browserRun(
+  lanes: HealthLanes,
+  features: HealthLanes,
+  journeys: boolean
+): readonly LaneRun[] {
+  const picks = (_: string, index: number) =>
+    isGameJourney(features.browser[index] ?? '') === journeys;
+  const stubs = lanes.browser.filter(picks);
+  if (stubs.length === 0) return [];
+  return [{ stubs, features: features.browser.filter(picks), browser: true }];
+}
+
 export function laneRuns(
   lanes: HealthLanes,
   features: HealthLanes
 ): readonly LaneRun[] {
   return [
-    ...(lanes.browser.length === 0
-      ? []
-      : [{ stubs: lanes.browser, features: features.browser, browser: true }]),
+    ...browserRun(lanes, features, false),
+    ...browserRun(lanes, features, true),
     ...lanes.browserFree.map((stub, index) => ({
       stubs: [stub],
       features: features.browserFree.slice(index, index + 1),
@@ -191,10 +209,15 @@ export function runLanes(input: {
     others.filter((other) => other !== null),
     input.browserHeadStartMs ?? BROWSER_HEAD_START_MS
   );
+  let browserTurn: Promise<unknown> = quiet;
   return Promise.all(
-    input.runs.map(
-      (lane, index) => others[index] ?? quiet.then(() => start(lane))
-    )
+    input.runs.map((lane, index) => {
+      const other = others[index];
+      if (other) return other;
+      const turn = browserTurn.then(() => start(lane));
+      browserTurn = turn;
+      return turn;
+    })
   );
 }
 

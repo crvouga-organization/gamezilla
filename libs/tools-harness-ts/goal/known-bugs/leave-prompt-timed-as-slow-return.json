@@ -1,0 +1,4 @@
+{
+  "summary": "A link tap or browser back made while a change was in progress was held behind the leave prompt. The held attempt started the screen timing and the release skipped the leave handlers, so time on the prompt counted as a slow return. A released departure now goes through the handlers again.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/pending-navigation.test.tsx"
+}
