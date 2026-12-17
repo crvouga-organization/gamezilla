@@ -1,0 +1,4 @@
+{
+  "summary": "The live-updates check ran at the end of the journeys' process, which sends its results only when it finishes. A Health run that reached its deadline in the journeys (2026-12-17 15:22) recorded no browser check at all, so \"Live updates can reach everyone\" could lose a day of evidence. The browser checks that are not game journeys now run first, in their own process, and send their results before the journeys start.",
+  "regressionTest": "apps/product-ts/scripts/health-lanes.test.ts"
+}
