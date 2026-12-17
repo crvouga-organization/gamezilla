@@ -1,11 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import type { AlertRule } from '@libs/observability-server-ts/alert-rule';
-import type { WorkItemsDocument } from '@libs/observability-server-ts/alert-work-items';
 import {
-  evaluateAlertRules,
-  evaluateLiveObjectives,
   isAlertFiring,
   isTopLevelBoolExpr,
+} from '@libs/observability-server-ts/alert-samples';
+import type { WorkItemsDocument } from '@libs/observability-server-ts/alert-work-items';
+import { ciWorkflowAlerts } from '@libs/observability-server-ts/ci-workflow-alerts';
+import { ciWorkflowResultRequest } from '@libs/observability-server-ts/ci-workflow-results';
+import {
+  evaluateAlertGate,
+  evaluateAlertRules,
+  evaluateLiveObjectives,
   mergeWorkItemsDocuments,
 } from '@libs/observability-server-ts/prod-alert-evaluator';
 import type { PrometheusClient } from '@pkgs/observability-root-shared-ts/prometheus';
@@ -305,4 +310,60 @@ test('mergeWorkItemsDocuments preserves collected evidence over skipped or unava
   );
   expect(preserved.items[0]?.evidence.status).toBe('collected');
   expect(preserved.items[0]?.evidence.traces).toHaveLength(1);
+});
+
+function failedRuns(...workflows: readonly string[]): PrometheusClient {
+  return {
+    series: async () => [],
+    instant: async () =>
+      workflows.map((workflow) => ({
+        labels: { app_ci_workflow: workflow },
+        value: 0,
+      })),
+  };
+}
+
+describe('the CI workflow alert inside the run that reports a verdict', () => {
+  const gate = (
+    client: PrometheusClient,
+    judging: 'health' | undefined
+  ): ReturnType<typeof evaluateAlertGate> =>
+    evaluateAlertGate({
+      rules: ciWorkflowAlerts(),
+      client,
+      environment: 'prd',
+      nowMs: 0,
+      scope: 'non-burn',
+      judging,
+    });
+
+  test('still reports its own previous failure without failing on it', async () => {
+    const { items, blocking } = await gate(failedRuns('health'), 'health');
+    expect(items.map((item) => item.slo)).toEqual([
+      'alert:ci-workflow-failing',
+    ]);
+    expect(blocking).toEqual([]);
+  });
+
+  test('fails on another workflow that is failing', async () => {
+    const client = failedRuns('health', 'verify-nightly');
+    expect((await gate(client, 'health')).blocking).toHaveLength(1);
+  });
+
+  test('fails on every firing workflow outside such a run', async () => {
+    const client = failedRuns('health');
+    expect((await gate(client, undefined)).blocking).toHaveLength(1);
+  });
+});
+
+test('a CI result series is not split by the commit that ran', () => {
+  const request = ciWorkflowResultRequest({
+    workflow: 'health',
+    passed: true,
+    environment: 'prd',
+    atMs: 0,
+  });
+  expect(JSON.stringify(request)).toContain(
+    '{"key":"service.version","value":{"stringValue":"main"}}'
+  );
 });
