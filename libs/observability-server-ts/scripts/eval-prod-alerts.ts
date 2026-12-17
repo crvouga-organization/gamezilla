@@ -30,9 +30,10 @@ import {
   isWorkItemsDocument,
   renderWorkItems,
 } from '../src/alert-work-items-render';
+import { type CiWorkflow, isCiWorkflow } from '../src/ci-workflow-results';
 import { parseObjectiveFiles } from '../src/objective-files';
 import {
-  evaluateAlertRules,
+  evaluateAlertGate,
   evaluateLiveObjectives,
   mergeWorkItemsDocuments,
   type ObjectiveSourceText,
@@ -159,7 +160,17 @@ type EvalArgs = {
   readonly alertsOnly: boolean;
   readonly failOnAlerts: boolean;
   readonly mergePath: string | undefined;
+  readonly judging: CiWorkflow | undefined;
 };
+
+function judgingWorkflow(argv: readonly string[]): CiWorkflow | undefined {
+  const value = flagValue(argv, 'judging-workflow')?.trim();
+  if (value === undefined) return undefined;
+  if (!isCiWorkflow(value)) {
+    throw new Error(`eval-prod-alerts: unknown workflow ${value}`);
+  }
+  return value;
+}
 
 function parseArgs(argv: readonly string[]): EvalArgs {
   return {
@@ -174,11 +185,12 @@ function parseArgs(argv: readonly string[]): EvalArgs {
     alertsOnly: argv.includes('--alerts-only'),
     failOnAlerts: argv.includes('--fail-on-alerts'),
     mergePath: flagValue(argv, 'merge')?.trim(),
+    judging: judgingWorkflow(argv),
   };
 }
 
 async function runEvaluation(): Promise<void> {
-  const { environment, outPath, alertsOnly, failOnAlerts, mergePath } =
+  const { environment, outPath, alertsOnly, failOnAlerts, mergePath, judging } =
     parseArgs(process.argv.slice(2));
   const nowMs = wallClock.now();
   const generatedAt = new Date(nowMs).toISOString();
@@ -208,20 +220,21 @@ async function runEvaluation(): Promise<void> {
     });
     base = mergeWorkItemsDocuments(base, objectiveDoc.items, generatedAt);
   }
-  const rawRuleItems: readonly WorkItem[] = await evaluateAlertRules({
+  const gate = await evaluateAlertGate({
     rules,
     client,
     environment,
     nowMs,
     scope: 'non-burn',
+    judging,
   });
-  const ruleItems = attachRuleEvidence(rawRuleItems, ports);
+  const ruleItems = attachRuleEvidence(gate.items, ports);
   const finalDoc = mergeWorkItemsDocuments(base, ruleItems, generatedAt);
   writeOutput({ outPath, doc: finalDoc, alertsOnly });
   const evalFailed = ruleItems.some(
     (item) => item.slo === 'alert:prometheus-evaluation-failed'
   );
-  if (evalFailed || (failOnAlerts && ruleItems.length > 0)) {
+  if (evalFailed || (failOnAlerts && gate.blocking.length > 0)) {
     process.exitCode = 1;
   }
 }

@@ -12,12 +12,18 @@ import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
 import type { ObjectivesBinding } from '@pkgs/openslo-shared-ts/registry';
 import { ENVIRONMENT_PLACEHOLDER } from './alert-links';
 import type { AlertRule } from './alert-rule';
+import {
+  isAlertFiring,
+  onlyReportsOwnVerdict,
+  sampleSummary,
+} from './alert-samples';
 import type {
   WorkItem,
   WorkItemCheck,
   WorkItemsDocument,
 } from './alert-work-items';
 import { missingEvidence, redact } from './alert-work-items';
+import type { CiWorkflow } from './ci-workflow-results';
 import { alertingBinding } from './slo-alerts';
 import { metricMeasures } from './slo-live';
 
@@ -28,26 +34,10 @@ const PRODUCTION_ENVIRONMENTS: ReadonlySet<string> = new Set([
 
 const QUERY_BATCH_SIZE = 8;
 
-const TOP_LEVEL_BOOL_RE = /[<>!=]=?\s+bool\s+[0-9.]+\)?$/;
-
 export type ObjectiveSourceText = {
   readonly path: string;
   readonly text: string;
 };
-
-export function isTopLevelBoolExpr(expr: string): boolean {
-  return TOP_LEVEL_BOOL_RE.test(expr.trim());
-}
-
-export function isAlertFiring(
-  expr: string,
-  samples: readonly Pick<InstantSample, 'value'>[]
-): boolean {
-  if (isTopLevelBoolExpr(expr)) {
-    return samples.some((sample) => sample.value >= 1);
-  }
-  return samples.length > 0;
-}
 
 function targetSloForRule(rule: AlertRule): {
   readonly slo: string;
@@ -59,18 +49,6 @@ function targetSloForRule(rule: AlertRule): {
   }
   const alertSlo = `alert:${rule.key}`;
   return { slo: alertSlo, key: alertSlo };
-}
-
-function sampleSummary(samples: readonly InstantSample[]): string {
-  const parts = samples.slice(0, 5).map((sample) => {
-    const labelEntries = Object.entries(sample.labels)
-      .slice(0, 4)
-      .map(([k, v]) => `${k}=${v}`)
-      .join(',');
-    const valueText = String(Number(sample.value.toPrecision(4)));
-    return labelEntries === '' ? valueText : `{${labelEntries}}=${valueText}`;
-  });
-  return parts.join(', ');
 }
 
 function alertNumbers(window: string, considered: number): WorkItem['numbers'] {
@@ -190,8 +168,13 @@ async function queryRule(input: {
   readonly client: PrometheusClient;
   readonly environment: string;
   readonly nowMs: number;
+  readonly judging: CiWorkflow | undefined;
 }): Promise<
-  | { readonly kind: 'ok'; readonly item: WorkItem | null }
+  | {
+      readonly kind: 'ok';
+      readonly item: WorkItem | null;
+      readonly blocking: boolean;
+    }
   | { readonly kind: 'err'; readonly error: string }
 > {
   const expr = input.rule.expr.replaceAll(
@@ -200,9 +183,12 @@ async function queryRule(input: {
   );
   try {
     const samples = await input.client.instant(expr, input.nowMs);
-    if (!isAlertFiring(expr, samples)) return { kind: 'ok', item: null };
+    if (!isAlertFiring(expr, samples)) {
+      return { kind: 'ok', item: null, blocking: false };
+    }
     return {
       kind: 'ok',
+      blocking: !onlyReportsOwnVerdict(samples, input.judging),
       item: workItemFromRule({
         rule: input.rule,
         samples,
@@ -215,15 +201,22 @@ async function queryRule(input: {
   }
 }
 
-export async function evaluateAlertRules(input: {
+type AlertEvaluationInput = {
   readonly rules: readonly AlertRule[];
   readonly client: PrometheusClient;
   readonly environment: string;
   readonly nowMs: number;
   readonly scope: 'all' | 'non-burn';
-}): Promise<readonly WorkItem[]> {
+};
+
+export async function evaluateAlertGate(
+  input: AlertEvaluationInput & { readonly judging?: CiWorkflow | undefined }
+): Promise<{
+  readonly items: readonly WorkItem[];
+  readonly blocking: readonly WorkItem[];
+}> {
   const rules = applicableRules(input);
-  const items: WorkItem[] = [];
+  const fired: { readonly item: WorkItem; readonly blocking: boolean }[] = [];
   const errors: string[] = [];
   const batchCount = Math.ceil(rules.length / QUERY_BATCH_SIZE);
   for (let batchIndex = 0; batchIndex < batchCount; batchIndex += 1) {
@@ -236,18 +229,33 @@ export async function evaluateAlertRules(input: {
           client: input.client,
           environment: input.environment,
           nowMs: input.nowMs,
+          judging: input.judging,
         })
       )
     );
     for (const entry of settled) {
       if (entry.kind === 'err') errors.push(entry.error);
-      else if (entry.item !== null) items.push(entry.item);
+      else if (entry.item !== null) {
+        fired.push({ item: entry.item, blocking: entry.blocking });
+      }
     }
   }
   if (errors.length > 0) {
-    items.push(prometheusErrorItem(input.environment, errors));
+    const item = prometheusErrorItem(input.environment, errors);
+    fired.push({ item, blocking: true });
   }
-  return items;
+  return {
+    items: fired.map((entry) => entry.item),
+    blocking: fired
+      .filter((entry) => entry.blocking)
+      .map((entry) => entry.item),
+  };
+}
+
+export async function evaluateAlertRules(
+  input: AlertEvaluationInput
+): Promise<readonly WorkItem[]> {
+  return (await evaluateAlertGate(input)).items;
 }
 
 function specNameFromPath(path: string): string {

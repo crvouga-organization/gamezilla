@@ -24,16 +24,17 @@ export const CI_WORKFLOW_METRIC: MetricContract = {
 
 export const CI_SERVICE_NAME = technicalName(['ci']);
 
+const CI_SERIES_VERSION = 'main';
+
 export function ciWorkflowResultRequest(input: {
   readonly workflow: CiWorkflow;
   readonly passed: boolean;
   readonly environment: string;
   readonly atMs: number;
-  readonly version: string;
 }): unknown {
   return otlpGaugeRequest({
     contract: CI_WORKFLOW_METRIC,
-    service: { name: CI_SERVICE_NAME, version: input.version },
+    service: { name: CI_SERVICE_NAME, version: CI_SERIES_VERSION },
     environment: input.environment,
     atMs: input.atMs,
     readings: [

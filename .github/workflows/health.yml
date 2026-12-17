@@ -388,7 +388,7 @@ jobs:
 
       - name: Evaluate production alert rules
         if: ${{ !cancelled() }}
-        run: bun run libs/observability-server-ts/scripts/eval-prod-alerts.ts --alerts-only --fail-on-alerts --env prd --merge .cache/health-alerts/work-items.json --out .cache/health-alerts/work-items.json
+        run: bun run libs/observability-server-ts/scripts/eval-prod-alerts.ts --alerts-only --fail-on-alerts --judging-workflow health --env prd --merge .cache/health-alerts/work-items.json --out .cache/health-alerts/work-items.json
 
       - name: Queue failing objectives as factory issues
         if: ${{ !cancelled() }}
