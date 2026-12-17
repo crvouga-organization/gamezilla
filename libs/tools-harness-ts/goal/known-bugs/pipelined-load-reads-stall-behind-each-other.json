@@ -1,0 +1,4 @@
+{
+  "summary": "A load sent each database connection a second read before the first was answered. In production, reads that overlapped finished in steps of exactly 50 ms while reads sent alone took 14 to 20 ms, so app-start loads took about half a second. Each connection now holds one unanswered read.",
+  "regressionTest": "pkgs/sql-client-postgres-server-ts/tests/read-lanes.test.ts"
+}
