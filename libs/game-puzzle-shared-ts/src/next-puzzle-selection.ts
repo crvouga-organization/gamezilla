@@ -374,6 +374,20 @@ export function buildPuzzleBandCountSql(args: {
   `;
 }
 
+export function buildPuzzlePoolArrivalReadSql(args: {
+  readonly namespace: string;
+  readonly poolArrived: boolean;
+}): Sql<PuzzleCountRow> {
+  return sql<PuzzleCountRow>`
+    SELECT ${args.poolArrived ? 1 : 0} AS value
+    FROM chess_puzzles
+    WHERE deleted_at IS NULL
+      AND ${puzzleNamespaceCondition(args.namespace)}
+    ORDER BY id
+    LIMIT 1
+  `;
+}
+
 export function pickPuzzleIdFromPool(args: {
   rows: readonly PuzzleCandidateRow[];
   rating: number;
