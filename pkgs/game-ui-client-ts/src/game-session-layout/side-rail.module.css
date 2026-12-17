@@ -53,14 +53,8 @@
     & [data-game-facts] {
       flex-wrap: nowrap;
       max-width: 100%;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scrollbar-width: none;
       font-size: var(--ui-text-caption-size);
       line-height: var(--ui-text-caption-leading);
-      & > * {
-        flex-shrink: 0;
-      }
     }
     & [data-component="GameWatcherCount"] {
       margin-block: calc(-1 * var(--ui-space-2));

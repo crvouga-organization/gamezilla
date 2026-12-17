@@ -120,13 +120,15 @@ function takesTurn(
   const board = `${state.round}:${state.phase}:${state.phaseTick}`;
   const last = asked.get(rider.seat);
   const turns = last?.board === board ? last.turns : rider.turns;
-  if (heading === (turns.at(-1) ?? rider.heading)) return true;
+  const repeated = heading === (turns.at(-1) ?? rider.heading);
   if (refuses(rider, turns, heading)) {
-    cues.play('refused');
+    if (!repeated) cues.play('refused');
     return !refuses(rider, rider.turns, heading);
   }
-  cues.feel?.('select');
-  asked.set(rider.seat, { board, turns: [...turns, heading] });
+  if (!repeated) {
+    cues.feel?.('select');
+    asked.set(rider.seat, { board, turns: [...turns, heading] });
+  }
   return true;
 }
 

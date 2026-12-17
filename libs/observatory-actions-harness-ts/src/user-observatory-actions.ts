@@ -95,6 +95,12 @@ export async function observatoryDenied(
   );
 }
 
+function finishIdleStartup(): void {
+  if (document.documentElement.dataset['appPrefetched'] !== 'pending') return;
+  const view = present(document.defaultView, 'document.defaultView');
+  document.dispatchEvent(new view.Event('app:prefetch-now'));
+}
+
 export const openPersonApp = scenarioAction({
   name: 'openPersonApp',
   act: async (s, actor: string) => {
@@ -104,7 +110,11 @@ export const openPersonApp = scenarioAction({
     await Promise.resolve(backToTabs.act(s, actor));
     await pollUntil(
       s,
-      async () => ((await heartbeatReceived(s, actor)) ? true : null),
+      async () => {
+        if (await heartbeatReceived(s, actor)) return true;
+        finishIdleStartup();
+        return null;
+      },
       { maxMs: ONLINE_MS, description: `${actor}'s app is online now` }
     );
     await usernameOf(s, actor);

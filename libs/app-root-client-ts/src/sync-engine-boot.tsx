@@ -13,7 +13,10 @@ import {
 } from 'solid-js';
 import { AfterFirstScreenIdle } from './after-first-screen-idle';
 import { BootLoadingShell } from './boot-loading-shell';
-import { createDeferredSyncEngine } from './deferred-sync-engine';
+import {
+  createDeferredSyncEngine,
+  localDbReadiness,
+} from './deferred-sync-engine';
 import { useAppHost } from './embedded-app-context';
 import { IdentityBootPending } from './identity-boot-pending';
 import { useLocalIdentity } from './identity-context';
@@ -110,7 +113,7 @@ function SyncEngineBootWithUser(props: {
               userId={props.userId}
               deviceId={props.deviceId}
               paintReady={() => deferred !== null || views.ready() === value}
-              localDbReady={() => deferred === null || views.ready() === value}
+              localDbReady={localDbReadiness(deferred, views.ready)}
             >
               {props.children}
             </ReadyEngineTree>

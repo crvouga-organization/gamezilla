@@ -5,6 +5,10 @@ import {
   markWritten,
   writtenText,
 } from '@libs/moderation-shared-ts/user-written';
+import {
+  NO_MATCHES_YET,
+  ProfileBioMetaView,
+} from '@libs/profile-client-ts/profile-bio-meta-view';
 import { ProfileScreenView } from '@libs/profile-client-ts/profile-screen-view';
 import { STORY_IDENTITY } from '@libs/profile-client-ts/profile-story.example';
 import { SocialProfileTabs } from '@libs/profile-client-ts/social-profile-tabs-view';
@@ -16,7 +20,8 @@ import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, screen, waitFor } from '@solidjs/testing-library';
+import { createSignal } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -182,6 +187,23 @@ test('the joined line is held before the date is known', () => {
   ));
   const facts = screen.getByTestId(Handles.profileFacts);
   expect(facts.textContent).toContain('Joined –');
+});
+
+// regression: profile-stat-placeholder-shifts-when-numbers-arrive
+test('the numbers replace their placeholders instead of rewriting them', async () => {
+  const [view, setView] = createSignal<UserProfileViewResult | null>(null);
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={PHONE} destination={router}>
+      <ModerationProvider rules={shippedModerationRules()}>
+        <ProfileBioMetaView view={view()} reserveStats hideFriendsCount />
+      </ModerationProvider>
+    </TaskContext>
+  ));
+  const placeholders = screen.getAllByText(NO_MATCHES_YET);
+  setView(SOCIAL_VIEW);
+  await waitFor(() => expect(screen.getAllByText('0')).toHaveLength(2));
+  for (const placeholder of placeholders)
+    expect(placeholder.isConnected).toBe(false);
 });
 
 // regression: profile-phone-avatar-echoes-header

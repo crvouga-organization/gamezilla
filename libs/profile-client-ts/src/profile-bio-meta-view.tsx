@@ -187,14 +187,27 @@ export function ProfileBioMetaView(props: {
   return (
     <Show when={props.view || props.reserveStats}>
       <Section purpose="chapter">
-        <Show when={props.view}>
-          {(view) => <ProfileAbout view={view()} />}
+        <Show
+          when={props.view}
+          fallback={
+            <ProfileStatTiles
+              view={null}
+              hideFriendsCount={props.hideFriendsCount}
+              onSelectTab={props.onSelectTab}
+            />
+          }
+        >
+          {(view) => (
+            <>
+              <ProfileAbout view={view()} />
+              <ProfileStatTiles
+                view={view()}
+                hideFriendsCount={props.hideFriendsCount}
+                onSelectTab={props.onSelectTab}
+              />
+            </>
+          )}
         </Show>
-        <ProfileStatTiles
-          view={props.view}
-          hideFriendsCount={props.hideFriendsCount}
-          onSelectTab={props.onSelectTab}
-        />
       </Section>
     </Show>
   );

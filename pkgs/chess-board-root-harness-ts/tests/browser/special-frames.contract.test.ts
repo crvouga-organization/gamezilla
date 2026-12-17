@@ -90,6 +90,7 @@ function checkFrame(
 // regression: browser-frame-contract-host-capabilities
 // regression: chess-slide-overshoots-destination
 // regression: chess-browser-example-missing-tokens
+// regression: chess-check-pulse-held-mid-raster
 for (const fixture of SPECIAL_FRAMES)
   test(`${fixture.name} paints a coherent native path and independent final raster`, async () => {
     const chess = new Chess(fixture.fen);
@@ -122,7 +123,9 @@ for (const fixture of SPECIAL_FRAMES)
           checkFrame(frame, time, previous, move);
           previous = frame;
         }
-        await act('window.boardExample.advance(150)');
+        await act(
+          'window.boardExample.advance(150); document.getAnimations().forEach((animation) => animation.finish())'
+        );
         const completed = await raster();
         await act(
           `window.boardExample.reset({fen:${JSON.stringify(chess.fen())},size:${size},orientation:"${orientation}",showCoordinates:false,animations:false})`

@@ -1,0 +1,4 @@
+{
+  "summary": "The board frame contract froze every animation at the end of the slide and compared that picture with a still board. The check warning lasts longer than the slide, so a capture promotion that gives check was photographed mid-pulse. The contract now lets the animations finish before the picture.",
+  "regressionTest": "pkgs/chess-board-root-harness-ts/tests/browser/special-frames.contract.test.ts"
+}

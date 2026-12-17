@@ -33,6 +33,10 @@ describe('deferredModule', () => {
   });
 });
 
+async function loadNested(): Promise<string> {
+  return 'nested';
+}
+
 describe('prefetchDeferred', () => {
   test('starts every declared load and settles past a failure', async () => {
     const started: string[] = [];
@@ -48,6 +52,12 @@ describe('prefetchDeferred', () => {
     expect(started).toEqual(['ok', 'broken']);
     expect(ok.peek()).toBe('ok');
     expect(broken.peek()).toBeUndefined();
+  });
+
+  test('also loads what a loading module declares', async () => {
+    const outer = deferredModule(async () => deferredModule(loadNested));
+    await prefetchDeferred();
+    expect(outer.peek()?.peek()).toBe('nested');
   });
 
   test('loads a module declared before it only once', async () => {
