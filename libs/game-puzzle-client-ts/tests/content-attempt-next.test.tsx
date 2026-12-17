@@ -315,6 +315,34 @@ test.each([
   );
 });
 
+// regression: relabelling-progress-shifts-the-layout
+test('solving a puzzle on its own never rewrites the Progress label in place', async () => {
+  const [complete, setComplete] = createSignal(false);
+  mount(
+    () => (
+      <SolvingPuzzle
+        complete={complete()}
+        solved={{ ...attempt, pack_revision_id: null }}
+      />
+    ),
+    unused,
+    unused
+  );
+  const label = within(screen.getByTestId('content-open-progress')).getByText(
+    'Progress'
+  ).firstChild;
+
+  setComplete(true);
+  flush();
+
+  await waitFor(() =>
+    expect(screen.getByTestId('content-open-progress').textContent).toBe(
+      'What next'
+    )
+  );
+  expect(label?.textContent).toBe('Progress');
+});
+
 test('the pack overview shows a retry toast only for a non-empty failure', () => {
   const [failure, setFailure] = createSignal('');
   const onRetry = mock(() => undefined);
