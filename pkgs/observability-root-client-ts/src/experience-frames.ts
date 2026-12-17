@@ -122,18 +122,6 @@ export function installIdleExperience(args: {
   const recordMinute = (longest: number | null): void => {
     if (longest !== null) recordExperience('on-screen-minute', longest);
   };
-  const active = (): void => idle.active(args.now());
-  const visibility = (): void => {
-    if (window.document.visibilityState === 'hidden') {
-      idle.hidden();
-      heartbeat?.hidden();
-      recordMinute(onScreen.hidden(args.now()));
-    } else {
-      active();
-      heartbeat?.shown();
-      onScreen.shown(args.now());
-    }
-  };
   const check = (): void => {
     const at = args.now();
     recordMinute(onScreen.due(at));
@@ -145,6 +133,19 @@ export function installIdleExperience(args: {
     );
     if (due.memory)
       readMemory(window, (bytes) => recordExperience('idle-memory', bytes));
+  };
+  const active = (): void => idle.active(args.now());
+  const visibility = (): void => {
+    if (window.document.visibilityState === 'hidden') {
+      idle.hidden(args.now());
+      heartbeat?.hidden();
+      recordMinute(onScreen.hidden(args.now()));
+    } else {
+      check();
+      active();
+      heartbeat?.shown();
+      onScreen.shown(args.now());
+    }
   };
   const options = { capture: true, passive: true } as const;
   for (const type of ACTIVITY) window.addEventListener(type, active, options);

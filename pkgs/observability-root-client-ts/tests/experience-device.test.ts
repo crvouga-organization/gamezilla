@@ -105,7 +105,10 @@ function asBrowserWindow(candidate: object): BrowserWindow {
   return candidate;
 }
 
-function fakeWindow(supportedEntryTypes: readonly string[]) {
+function fakeWindow(
+  supportedEntryTypes: readonly string[],
+  usedHeapBytes?: number
+) {
   const events = emitter();
   const document = { ...emitter(), visibilityState: 'visible' };
   const eventCounts = new Map<string, number>();
@@ -124,6 +127,9 @@ function fakeWindow(supportedEntryTypes: readonly string[]) {
     PerformanceObserver: Observer,
     performance: {
       eventCounts,
+      ...(usedHeapBytes === undefined
+        ? {}
+        : { memory: { usedJSHeapSize: usedHeapBytes } }),
       getEntriesByName: () => [],
       getEntriesByType: () => [],
     },
@@ -144,6 +150,11 @@ function fakeWindow(supportedEntryTypes: readonly string[]) {
     },
     hide() {
       document.visibilityState = 'hidden';
+      document.fire('visibilitychange', 0);
+      events.fire('visibilitychange', 0);
+    },
+    show() {
+      document.visibilityState = 'visible';
       document.fire('visibilitychange', 0);
       events.fire('visibilitychange', 0);
     },
@@ -171,7 +182,10 @@ afterEach(() => {
   for (const release of releases.splice(0)) release();
 });
 
-function install(supportedEntryTypes: readonly string[]) {
+function install(
+  supportedEntryTypes: readonly string[],
+  usedHeapBytes?: number
+) {
   const clock = virtualClock();
   const counted: string[] = [];
   releases.push(
@@ -188,7 +202,7 @@ function install(supportedEntryTypes: readonly string[]) {
       })
     )
   );
-  const page = fakeWindow(supportedEntryTypes);
+  const page = fakeWindow(supportedEntryTypes, usedHeapBytes);
   const painted = fakePaint();
   releases.push(
     installDeviceExperience({
@@ -243,6 +257,41 @@ describe('a browser without Event Timing or long frames', () => {
     expect(counted).toContain('session-without-crash:good');
     expect(counted.some((c) => c.startsWith('layout-stable'))).toBe(false);
     expect(counted.some((c) => c.startsWith('idle-memory'))).toBe(false);
+  });
+});
+
+// regression: idle-memory-never-counted-once-the-app-was-backgrounded
+describe('memory of an app left in the background', () => {
+  const memory = (counted: readonly string[]) =>
+    counted.filter((c) => c.startsWith('idle-memory'));
+
+  test('is read once, five minutes after the last input', () => {
+    const { clock, counted, page } = install(WEBKIT, 40_000_000);
+    clock.advanceTo(30_000);
+    page.hide();
+    clock.advanceTo(290_000);
+    expect(memory(counted)).toEqual([]);
+    clock.advanceTo(900_000);
+    expect(memory(counted)).toEqual(['idle-memory:good']);
+  });
+
+  test('is read on return when the browser froze the page meanwhile', () => {
+    const { clock, counted, page } = install(WEBKIT, 200_000_000);
+    clock.advanceTo(30_000);
+    page.hide();
+    clock.block(600_000);
+    page.show();
+    expect(memory(counted)).toEqual(['idle-memory:bad']);
+  });
+
+  test('is not read for an app brought back within five minutes', () => {
+    const { clock, counted, page } = install(WEBKIT, 40_000_000);
+    clock.advanceTo(30_000);
+    page.hide();
+    clock.advanceTo(200_000);
+    page.show();
+    clock.advanceTo(450_000);
+    expect(memory(counted)).toEqual([]);
   });
 });
 
