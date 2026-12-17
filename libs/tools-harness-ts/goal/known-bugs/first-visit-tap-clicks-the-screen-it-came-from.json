@@ -1,0 +1,4 @@
+{
+  "summary": "On a first visit, tapping New space or the account menu did nothing until the full application had loaded on its own, about 13 seconds later. The tap loaded the application, then replayed itself at once on the control it found, which was still the first screen's own button, so the tap was lost. It is now replayed on the control that replaces it. The Health journeys did not see this because the opening measurement repeats its taps.",
+  "regressionTest": "apps/product-ts/tests/replay-cold-action.test.ts"
+}
