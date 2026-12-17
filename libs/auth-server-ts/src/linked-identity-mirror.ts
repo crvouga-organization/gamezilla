@@ -39,11 +39,14 @@ export class LinkedIdentityMirror {
     userId: string,
     identities: readonly AuthIdentity[]
   ): Promise<void> {
-    for (const provider of OAUTH_PROVIDER_IDS) {
-      const identity = identities.find((row) => row.provider === provider);
-      if (identity === undefined) await this.tombstone(userId, provider);
-      else await this.upsert(userId, identity);
-    }
+    await Promise.all(
+      OAUTH_PROVIDER_IDS.map((provider) => {
+        const identity = identities.find((row) => row.provider === provider);
+        return identity === undefined
+          ? this.tombstone(userId, provider)
+          : this.upsert(userId, identity);
+      })
+    );
   }
 
   private async rowFor(
@@ -100,8 +103,10 @@ export class LinkedIdentityMirror {
   }
 
   private async upsert(userId: string, identity: AuthIdentity): Promise<void> {
-    const mine = await this.rowFor(userId, identity.provider);
-    const elsewhere = await this.rowForIdentity(identity);
+    const [mine, elsewhere] = await Promise.all([
+      this.rowFor(userId, identity.provider),
+      this.rowForIdentity(identity),
+    ]);
     if (mine !== null) {
       if (elsewhere !== null && elsewhere.id !== mine.id) {
         await this.retire(elsewhere, identity);

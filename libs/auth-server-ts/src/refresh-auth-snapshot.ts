@@ -32,65 +32,67 @@ export class AuthSnapshotRefresher {
   ) {}
 
   async refresh(args: {
-    bearerToken: string;
+    session: VerifiedSession;
+    user: AuthUser | null;
     accountId: string;
     deviceId: string;
     deviceAttributes: Record<string, string | null>;
     now: () => number;
     createId: CreateId;
   }): Promise<readonly string[]> {
-    const {
-      bearerToken,
-      accountId,
-      deviceId,
-      deviceAttributes,
-      now,
-      createId,
-    } = args;
+    const { session, user, accountId, deviceId, now, createId } = args;
     assertUuid(accountId, 'accountId must be UUID');
     assertDeviceId(deviceId);
 
-    let session: VerifiedSession | null = null;
-    try {
-      session = await this.authServer.verifySessionToken(bearerToken);
-    } catch {
-      session = null;
-    }
-    let user: AuthUser | null = null;
-    if (session !== null) {
-      try {
-        user = await this.authServer.getUser(session.externalUserId);
-      } catch {
-        user = null;
-      }
-    }
-
     return await this.db.transaction(async (tx) => {
-      if (session !== null) {
-        await upsertVerifiedIdentity(tx, this.authServer.provider, {
+      const [, leftAccountIds] = await Promise.all([
+        upsertVerifiedIdentity(tx, this.authServer.provider, {
           accountId,
           session,
           user,
           now,
           createId,
-        });
-      }
-      const fromAccountId = await accountHoldingDevice(tx, deviceId);
-      await upsertDeviceRow(tx, {
-        deviceId,
-        userId: accountId,
-        attributes: deviceAttributes,
-        now,
-        createId,
-      });
-      return await new AccountDeviceMembership(tx, { now, createId }).move({
-        deviceId,
-        fromAccountId,
-        toUserId: accountId,
-        toIsAccount: true,
-      });
+        }),
+        bindDevice(tx, {
+          deviceId,
+          userId: accountId,
+          attributes: args.deviceAttributes,
+          now,
+          createId,
+        }),
+      ]);
+      return leftAccountIds;
     });
   }
+}
+
+async function bindDevice(
+  tx: SqlClient,
+  args: DeviceWriteArgs
+): Promise<readonly string[]> {
+  const { deviceId, userId, now, createId } = args;
+  const [fromAccountId, existing] = await Promise.all([
+    accountHoldingDevice(tx, deviceId),
+    readDeviceRow(tx, deviceId),
+  ]);
+  const [, leftAccountIds] = await Promise.all([
+    existing === undefined
+      ? insertDeviceRow(tx, args)
+      : updateDeviceRow(tx, {
+          deviceId,
+          userId,
+          attributes: args.attributes,
+          existing,
+          nowIso: new Date(now()).toISOString(),
+        }),
+    new AccountDeviceMembership(tx, { now, createId }).move({
+      deviceId,
+      fromAccountId,
+      toUserId: userId,
+      toIsAccount: true,
+    }),
+  ]);
+  return leftAccountIds;
 }
 
 async function accountHoldingDevice(
@@ -130,48 +132,35 @@ async function upsertVerifiedIdentity(
 ): Promise<void> {
   const { accountId, session, user, now, createId } = args;
   const email = session.email ?? user?.email ?? undefined;
-  const externalAccounts = new ExternalAccountRepository(tx);
-  await externalAccounts.upsertExternalAccount({
-    userId: accountId,
-    provider,
-    externalId: session.externalUserId,
-    metadata: email === undefined ? {} : { email },
-    now,
-    createId,
-  });
-  if (user !== null) {
-    await new LinkedIdentityMirror(tx, { now, createId }).mirror(
-      accountId,
-      user.identities
-    );
-  }
+  await Promise.all([
+    new ExternalAccountRepository(tx).upsertExternalAccount({
+      userId: accountId,
+      provider,
+      externalId: session.externalUserId,
+      metadata: email === undefined ? {} : { email },
+      now,
+      createId,
+    }),
+    user === null
+      ? undefined
+      : new LinkedIdentityMirror(tx, { now, createId }).mirror(
+          accountId,
+          user.identities
+        ),
+  ]);
 }
 
-async function upsertDeviceRow(
+async function readDeviceRow(
   tx: SqlClient,
-  args: DeviceWriteArgs
-): Promise<void> {
-  const { deviceId, userId, attributes, now } = args;
+  deviceId: string
+): Promise<DeviceRow | undefined> {
   const rows = await tx.query(sql<DeviceRow>`
     SELECT *
     FROM auth_devices
     WHERE id = ${deviceId}
     LIMIT 1
   `);
-  const existing = rows[0];
-  const nowIso = new Date(now()).toISOString();
-
-  if (existing === undefined) {
-    await insertDeviceRow(tx, args);
-    return;
-  }
-  await updateDeviceRow(tx, {
-    deviceId,
-    userId,
-    attributes,
-    existing,
-    nowIso,
-  });
+  return rows[0];
 }
 
 async function insertDeviceRow(
