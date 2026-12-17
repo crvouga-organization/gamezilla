@@ -1,0 +1,4 @@
+{
+  "summary": "Every open, visible app asked for all of its queries again every 30 seconds, even while live updates were connected and nothing had changed. Each of those was a full load of some 40 queries, one of the slowest the app makes, and counted against the load promises. A query that live updates cover and that keeps answering unchanged is now asked half as often each time, up to every eighth tick; a changed answer, a saved change or a lost live connection returns it to every tick.",
+  "regressionTest": "pkgs/sync-engine-client-ts/tests/reconcile-backoff.test.ts"
+}

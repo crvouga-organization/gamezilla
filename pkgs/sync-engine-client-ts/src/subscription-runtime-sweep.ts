@@ -50,6 +50,7 @@ export type SubscriptionSweepContext = {
     notice: QueryRetryNotice | null
   ) => void;
   readonly onScopeSettled?: (scope: string) => void;
+  readonly onAnswered?: (scope: string, response: QueryResponse) => void;
   readonly rereadIfReadBeforeAck?: (scope: string) => boolean;
   readonly ensureBusWatch: () => void;
   readonly cleanScopes: Set<string>;
@@ -415,6 +416,7 @@ async function applyEntryResponse(input: {
       args.ctx.isRunning() &&
       !entry.stopped,
   };
+  args.ctx.onAnswered?.(entry.scope, response);
   if (response.status === 'not_modified') {
     await collectNotModified({ args, entry, settlement, deferred, newlyClean });
     return;

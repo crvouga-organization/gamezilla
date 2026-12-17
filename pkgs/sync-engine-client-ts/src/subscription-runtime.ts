@@ -24,6 +24,7 @@ import type { MergeApplierDeps } from './merge';
 import { detachScope } from './merge';
 import { createQueryNetworkRetry } from './query-network-retry';
 import { createQueryRetryOutcomes } from './query-retry-outcomes';
+import { createReconcileTick } from './reconcile-backoff';
 import {
   applyBusTableVersions,
   resolveScopeTables,
@@ -118,18 +119,17 @@ export class SubscriptionRuntime {
   private readonly entries = new Map<string, Entry>();
   private readonly changeListeners = new Set<() => void>();
   private afterSweep: ((scopes: readonly string[]) => void) | null = null;
+  private readonly reconcileTick: ReturnType<typeof createReconcileTick>;
   private readonly lifecycle: AppLifecycle;
   private readonly timers: Timers;
   private readonly queryRetry: ReturnType<typeof createQueryNetworkRetry>;
   private readonly coalesceMs: number;
-  private readonly reconcileIntervalMs: number;
   private running = false;
   private foregrounded = true;
   private disposeLifecycle: (() => void) | null = null;
   private disposeBus: (() => void) | null = null;
   private pending: PendingSweep | null = null;
   private coalesceTimer: unknown = null;
-  private reconcileTimer: unknown = null;
   private inFlight = false;
   private requestAbort = new AbortController();
   private inFlightScopes: readonly string[] = [];
@@ -162,8 +162,13 @@ export class SubscriptionRuntime {
       this.wakeAll()
     );
     this.coalesceMs = options.coalesceMs ?? QUERY_COALESCE_MS;
-    this.reconcileIntervalMs =
-      options.reconcileIntervalMs ?? QUERY_RECONCILE_INTERVAL_MS;
+    this.reconcileTick = createReconcileTick({
+      timers: this.timers,
+      intervalMs: options.reconcileIntervalMs ?? QUERY_RECONCILE_INTERVAL_MS,
+      canAsk: () => this.canWake(),
+      scopes: () => this.listSweepEntries().map((entry) => entry.scope),
+      ask: (scopes) => this.enqueue(scopes),
+    });
     this.foregrounded = this.lifecycle.isForeground();
     this.runScheduledFlush = () => {
       void this.flushPending().catch(this.options.onError);
@@ -195,6 +200,7 @@ export class SubscriptionRuntime {
       pinnedScopes: () => new Set(this.entries.keys()),
       retention: this.options.retention ?? DEFAULT_RETENTION_LIMITS,
       onScopeSettled: (scope) => this.options.onScopeSettled?.(scope),
+      onAnswered: this.reconcileTick.answered,
       rereadIfReadBeforeAck: this.ackFence.rereadIfReadBeforeAck,
       ensureBusWatch: () => this.ensureBusWatch(),
       cleanScopes: this.cleanScopes,
@@ -213,7 +219,7 @@ export class SubscriptionRuntime {
       this.onLifecycle(event)
     );
     this.ensureBusWatch();
-    this.startReconcileTick();
+    this.reconcileTick.start();
     this.enqueue('all');
   }
 
@@ -255,7 +261,7 @@ export class SubscriptionRuntime {
     this.clearCoalesceTimer();
     this.queryRetry.reset();
     this.queryOutcomes.stop();
-    this.clearReconcileTick();
+    this.reconcileTick.stop();
     this.pending = null;
     this.cleanScopes.clear();
     this.disposeBus?.();
@@ -276,6 +282,7 @@ export class SubscriptionRuntime {
 
   reset(): void {
     for (const entry of this.entries.values()) resetSweepEntry(entry);
+    this.reconcileTick.reset();
   }
 
   wakeAll(): void {
@@ -284,6 +291,7 @@ export class SubscriptionRuntime {
   }
 
   fenceAcknowledged(written: ReadonlySet<string> | null): void {
+    this.reconcileTick.reset();
     this.ackFence.acknowledged(written);
   }
 
@@ -330,6 +338,10 @@ export class SubscriptionRuntime {
     this.afterSweep = cb;
   }
 
+  setPushCovers(covers: ((scope: string) => boolean) | null): void {
+    this.reconcileTick.setPushCovers(covers);
+  }
+
   waitForScopes(scopes?: readonly string[]): Promise<void> {
     const wanted = scopes === undefined ? null : new Set(scopes);
     const waits = [...this.entries.values()]
@@ -368,7 +380,7 @@ export class SubscriptionRuntime {
   private onLifecycle(event: AppLifecycleEvent): void {
     if (event === 'foreground') {
       this.foregrounded = true;
-      this.startReconcileTick();
+      this.reconcileTick.start();
       this.wakeAll();
       return;
     }
@@ -379,7 +391,7 @@ export class SubscriptionRuntime {
     }
     if (event === 'online') {
       if (this.foregrounded) {
-        this.startReconcileTick();
+        this.reconcileTick.start();
         this.wakeAll();
       }
       return;
@@ -387,21 +399,6 @@ export class SubscriptionRuntime {
     if (event === 'offline') {
       this.clearCoalesceTimer();
     }
-  }
-
-  private startReconcileTick(): void {
-    if (this.reconcileTimer !== null) return;
-    if (this.reconcileIntervalMs <= 0) return;
-    if (!this.running) return;
-    this.reconcileTimer = this.timers.setInterval(() => {
-      this.wakeAll();
-    }, this.reconcileIntervalMs);
-  }
-
-  private clearReconcileTick(): void {
-    if (this.reconcileTimer === null) return;
-    this.timers.clearInterval(this.reconcileTimer);
-    this.reconcileTimer = null;
   }
 
   private ensureEntry(spec: QuerySubscriptionSpec): Entry {
@@ -420,6 +417,7 @@ export class SubscriptionRuntime {
     entry.generation += 1;
     this.entries.delete(entry.scope);
     this.queryOutcomes.remove(entry.scope);
+    this.reconcileTick.forget(entry.scope);
     this.activity.forget(entry.scope);
     this.emitSubscriptionsChange();
     void detachScope(this.options.getMergeDeps(), entry.scope).catch(
