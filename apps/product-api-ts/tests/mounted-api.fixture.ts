@@ -17,7 +17,7 @@ export const noRooms: Parameters<typeof appSubServers>[0]['rooms'] = {
   eraseIdentity: () => Promise.reject(new Error('no rooms in this test')),
 };
 
-export async function mountedApi() {
+export async function mountedApi(overrides: Partial<ServerEnv> = {}) {
   const { clock, timers } = createHarnessClock({ startMs: 0 });
   let ids = 0;
   const env: ServerEnv = {
@@ -42,6 +42,7 @@ export async function mountedApi() {
     serverUrl: 'https://api.example.test',
     skipDatabaseUrlPolicy: true,
     fetch: () => Promise.reject(new Error('no network in this test')),
+    ...overrides,
   };
   return await createServer(env, {
     app: APP,

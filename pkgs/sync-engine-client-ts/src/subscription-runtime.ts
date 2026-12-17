@@ -426,6 +426,10 @@ export class SubscriptionRuntime {
 
   private enqueue(scopes: 'all' | Iterable<string>): void {
     if (!this.running || !this.foregrounded) return;
+    if (process.env['ZZ_TRACE']) {
+      const who = (new Error().stack ?? '').split('\n').slice(2, 6).map((l) => l.trim().replace(/\(.*\/(src\/)?/, '(')).join(' < ');
+      console.log('ZZ enqueue', (this as any).options.actorId().slice(0, 6), scopes === 'all' ? 'ALL ' + who : [...scopes].map((x) => this.entries.get(x)?.spec.name).join(',').slice(0, 120) + ' < ' + who.split(' < ')[0]);
+    }
     this.pending = mergePending(this.pending, scopes);
     this.scheduleFlush();
   }
@@ -479,6 +483,7 @@ export class SubscriptionRuntime {
     const ctx = this.sweepContext();
     try {
       this.activity.begin(this.inFlightScopes);
+      if (process.env['ZZ_TRACE']) console.log('ZZ SWEEP', this.options.actorId().slice(0, 6), active.length, pending === 'all' ? 'all' : 'some');
       this.options.onSweepStarted?.(active.map((entry) => entry.scope));
       await runSubscriptionSweep(ctx, active);
       if (ctx.isRunning()) this.commitSweep(pending, active);
