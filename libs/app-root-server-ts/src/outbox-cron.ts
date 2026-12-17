@@ -44,12 +44,13 @@ async function resolveCronDbUrl(
   return dbUrl;
 }
 
-async function openRoundDb(connectionString: string, clock: Clock) {
+export async function openRoundDb(connectionString: string, clock: Clock) {
   const opened = await openRequestDb(connectionString, appPostgresDbScope(), {
     now: clock.now,
   });
   return {
     sqlClient: opened.sqlClient,
+    ping: opened.ping,
     close: async () => {
       if (opened.kind === 'postgres') await opened.pool.end();
     },
