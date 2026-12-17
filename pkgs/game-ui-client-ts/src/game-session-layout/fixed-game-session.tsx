@@ -58,6 +58,12 @@ export type FixedGameSessionProps = {
   /** A complete GameCommandBar for features with grouped actions. */
   readonly commandBar?: JSX.Element;
   readonly primaryAction?: JSX.Element;
+  /**
+   * The bar already holds the next step in its row: `primaryAction` is for
+   * the result dialog only, so it never arrives beside or above the row and
+   * moves it.
+   */
+  readonly primaryInResultOnly?: boolean | undefined;
   readonly actions?: JSX.Element;
   readonly notices?: JSX.Element;
   readonly sheet?: JSX.Element;
@@ -220,7 +226,7 @@ function FixedGameSessionSheet(props: SheetSlots): JSX.Element {
 type StageControlsProps = {
   readonly commandBar?: JSX.Element;
   readonly open: boolean;
-  readonly primary: ReturnType<typeof createScreenSlot>;
+  readonly primary: ReturnType<typeof createScreenSlot> | undefined;
   readonly actions: JSX.Element;
 };
 
@@ -238,7 +244,7 @@ function StageControls(props: StageControlsProps): JSX.Element {
         {props.commandBar ?? (
           <GameCommandBar
             primary={
-              props.primary.present() ? props.primary.content() : undefined
+              props.primary?.present() ? props.primary.content() : undefined
             }
           >
             <GameActions>{props.actions}</GameActions>
@@ -332,7 +338,7 @@ function SessionContent(content: {
       <StageControls
         open={dialog.open()}
         commandBar={props.commandBar}
-        primary={primary}
+        primary={props.primaryInResultOnly ? undefined : primary}
         actions={actions()}
       />
       <FixedGameSessionSheet

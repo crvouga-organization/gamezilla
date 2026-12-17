@@ -1,4 +1,5 @@
 import { afterEach, expect, mock, test } from 'bun:test';
+import { ContentAttemptControls } from '@libs/game-puzzle-client-ts/content-attempt-controls';
 import {
   ContentAttemptNext,
   ContentAttemptNextButton,
@@ -203,6 +204,116 @@ function mountSolvedPuzzle(
     open
   );
 }
+
+function barCommands(): (string | null)[] {
+  const bar = document.querySelector('[data-component="GameCommandBar"]');
+  expect(bar?.querySelector('[data-command-part="primary"]')).toBeNull();
+  return [...(bar?.querySelectorAll('button') ?? [])].map((button) =>
+    button.getAttribute('data-testid')
+  );
+}
+
+function SolvingControls(props: {
+  complete: boolean;
+  solved: ContentAttempt;
+}): JSX.Element {
+  const [error] = createSignal<string | null>(null);
+  return (
+    <ContentAttemptControls
+      writer={{
+        pending: () => false,
+        error,
+        expected: () => null,
+        execute: unused,
+        retry: unused,
+      }}
+      restart={{
+        ask: unused,
+        asking: () => false,
+        close: unused,
+        restart: unused,
+        created: error,
+        open: unused,
+        replaying: () => false,
+        playAgain: unused,
+      }}
+      progress={{ complete: props.complete, canUndo: true, canRedo: false }}
+      unreadable={false}
+      hint={{ disabled: () => props.complete, run: unused }}
+      solved={props.complete ? props.solved : undefined}
+    />
+  );
+}
+
+function SolvingPuzzle(props: {
+  complete: boolean;
+  solved: ContentAttempt;
+}): JSX.Element {
+  return (
+    <PuzzlePackStageScreenView
+      status="ready"
+      place={{ screen: 'attempt' }}
+      onOpen={unused}
+      attempt={{
+        id: props.solved.id,
+        sourceId: first.id,
+        packRevisionId: props.solved.pack_revision_id,
+        title: 'First puzzle',
+        difficulty: '',
+        description: '',
+      }}
+      playtest={false}
+      saving={false}
+      changeError={null}
+      complete={props.complete}
+      rulesChanged={false}
+      unopenable={false}
+      next={
+        props.complete && props.solved.pack_revision_id !== null ? (
+          <ContentAttemptNextButton attempt={props.solved} complete />
+        ) : undefined
+      }
+      controls={
+        <SolvingControls complete={props.complete} solved={props.solved} />
+      }
+      onRetryChange={unused}
+      onReturnToLibrary={unused}
+    />
+  );
+}
+
+// regression: solving-a-puzzle-squeezes-the-command-bar
+test.each([
+  { of: 'a pack puzzle', solved: attempt, step: 'content-board-next-puzzle' },
+  {
+    of: 'a puzzle on its own',
+    solved: { ...attempt, pack_revision_id: null },
+    step: 'content-hint',
+  },
+])('solving $of keeps every command where it was', async ({ solved, step }) => {
+  const [complete, setComplete] = createSignal(false);
+  mount(
+    () => <SolvingPuzzle complete={complete()} solved={solved} />,
+    unused,
+    unused
+  );
+  const before = [
+    'content-undo',
+    'content-redo',
+    'content-hint',
+    'content-restart',
+    'content-open-progress',
+  ];
+  expect(barCommands()).toEqual(before);
+
+  setComplete(true);
+  flush();
+  await waitFor(() =>
+    expect(barCommands()).toEqual(
+      before.map((id) => (id === 'content-hint' ? step : id))
+    )
+  );
+});
 
 test('the pack overview shows a retry toast only for a non-empty failure', () => {
   const [failure, setFailure] = createSignal('');

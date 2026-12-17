@@ -91,6 +91,11 @@
       min-height: var(--ui-control-size-md);
     }
   }
+  & :global(.btn) > span,
+  & :global(.btn) > span > div {
+    width: 100%;
+    justify-content: center;
+  }
   & :global(.btn) > span > div {
     flex-direction: column;
     gap: var(--ui-space-xs);
@@ -100,8 +105,13 @@
     }
   }
   & :global(.btn) > span > div > p {
+    align-self: stretch;
+    text-align: center;
     font-size: var(--ui-text-caption-size);
     line-height: 1.2;
+    @media (max-height: 560px) {
+      align-self: center;
+    }
   }
   & :global(.btn[data-variant="outline"]:not([aria-pressed="true"])),
   & :global(.btn[data-variant="ghost"]:not([aria-pressed="true"])) {

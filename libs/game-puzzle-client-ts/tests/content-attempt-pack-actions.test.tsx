@@ -63,11 +63,12 @@ test("a solved pack puzzle's way on sits in its pack card, not the command row",
   const row = screen
     .getByTestId('controls')
     .closest('[data-component="GameActions"]');
-  expect(row?.textContent).toBe('Undo Redo Restart');
+  expect(row?.textContent).toBe('Undo Redo RestartWhat next');
   const bar = screen
     .getByTestId('content-open-progress')
     .closest('[data-component="GameCommandBar"]');
-  expect(bar?.textContent).toBe('What nextUndo Redo Restart');
+  expect(bar?.textContent).toBe('Undo Redo RestartWhat next');
+  expect(bar?.querySelector('[data-command-part="primary"]')).toBeNull();
 });
 
 test('a completed pack celebrates and leads back to pack selection', () => {
