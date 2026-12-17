@@ -25,7 +25,9 @@ function isPublicGameSession(value: unknown): value is PublicGameSession {
 export async function readPublicGameSession(
   ui: Driver
 ): Promise<PublicGameSession> {
-  const raw = await ui.get('game-session-public').attribute('data-state');
+  const board = ui.get('game-session-public');
+  await board.expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+  const raw = await board.attribute('data-state');
   check(raw !== null, 'The game session has no public board state');
   const value: unknown = JSON.parse(raw);
   check(isPublicGameSession(value), 'The public game session is incomplete');

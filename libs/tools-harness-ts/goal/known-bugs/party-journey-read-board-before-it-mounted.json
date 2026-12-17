@@ -1,0 +1,4 @@
+{
+  "summary": "The party journey read the public board once, without waiting for it to mount, so Health failed with no public board state while the board was still coming up.",
+  "regressionTest": "libs/runtime-harness-ts/tests/party-board-late-mount.test.ts"
+}
