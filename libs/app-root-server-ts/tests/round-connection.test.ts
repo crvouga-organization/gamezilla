@@ -49,6 +49,7 @@ function serverThatDropsIdleConnections(db: SqlClient) {
     };
     return {
       sqlClient,
+      ping: async () => alive(),
       close: async () => {
         open.delete(socket);
         alive();
@@ -150,6 +151,43 @@ test('a scheduled round finishes although the database drops connections that si
     expect(Date.parse(String(lease?.held_until))).toBeLessThanOrEqual(
       h.clock.now()
     );
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('a scheduled round keeps its connection through waits it survives', async () => {
+  const h = await openOutbox();
+  try {
+    const server = serverThatDropsIdleConnections(h.db);
+    let waits = 0;
+
+    await withRoundConnection(
+      {
+        open: server.connect,
+        dbScope: h.db.dbScope,
+        now: h.clock.now,
+        wait: async (ms) => {
+          waits += 1;
+          await h.passTimeAndQueueWork(ms);
+        },
+      },
+      (connected, pause) =>
+        runScheduledOutboxRound({
+          db: connected,
+          clock: h.clock,
+          createId: h.createId,
+          consumerRegistry: h.registry,
+          objectStore: new ObjectStoreImplInMemory(),
+          pubsub: null,
+          pause,
+        })
+    );
+
+    expect(waits).toBe(2);
+    expect(h.seen).toEqual([1, 2]);
+    expect(server.opened()).toBe(1);
+    expect(server.stillOpen()).toBe(0);
   } finally {
     await h.db.disconnect();
   }

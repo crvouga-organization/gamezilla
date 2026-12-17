@@ -3,6 +3,8 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openRequestDb } from '@libs/app-root-server-ts/open-request-db-postgres';
+import { openRoundDb } from '@libs/app-root-server-ts/outbox-cron';
+import { withRoundConnection } from '@libs/app-root-server-ts/round-connection';
 import {
   createNoopMeter,
   type Meter,
@@ -122,6 +124,34 @@ test('the first read or write is charged the wait for its connection', async () 
   } finally {
     await sqlClient.disconnect();
   }
+});
+
+// regression: scheduled-round-reconnected-after-every-pause
+test('a scheduled round is charged for no new connection after a wait', async () => {
+  let reading = 0;
+  const clock = {
+    now: () => {
+      reading += OPEN_MS;
+      return reading;
+    },
+  };
+  const readOne = sql<{ one: number }>`SELECT 1 AS one`;
+
+  await withRoundConnection(
+    {
+      open: () => openRoundDb(pg.url, clock),
+      dbScope,
+      now: () => measured.clockMs,
+      wait: async () => undefined,
+    },
+    async (db, pause) => {
+      await db.query(readOne);
+      await pause(15_000);
+      await db.query(readOne);
+    }
+  );
+
+  expect(measured.outcomes).toEqual(['bad', 'good']);
 });
 
 test('reads spread over several connections are each judged once', async () => {
