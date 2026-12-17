@@ -1,0 +1,4 @@
+{
+  "summary": "Health marked every failed alert check of an objective with no events as an alert, so the SLO issue queue held a closed issue for only the two hours meant for a burning alert and refiled it the same day, again and again, with nothing measured to fix.",
+  "regressionTest": "libs/observability-server-ts/tests/slo-failure-issues.test.ts"
+}
