@@ -19,6 +19,7 @@ import type {
   FullBrowserAppProps,
 } from './full-browser-runtime';
 import './polyfill-entry';
+import { replayOnReplacement } from './replay-cold-action';
 
 const POST_REVEAL_IDLE_MS = 60_000;
 
@@ -80,21 +81,22 @@ function createBrowserAnimationFramePort(): ColdSpacesShellProps['frame'] {
   };
 }
 
-function replayColdAction(selector: string): void {
-  const target = document.querySelector<HTMLElement>(selector);
-  if (target !== null) {
-    target.click();
-    return;
-  }
-  document.addEventListener(
-    'product-ready',
-    () => {
-      wallTimers.setTimeout(() => {
-        document.querySelector<HTMLElement>(selector)?.click();
-      }, 0);
-    },
-    { once: true }
-  );
+function replayColdAction(selector: string): () => void {
+  const find = (): HTMLElement | null =>
+    document.querySelector<HTMLElement>(selector);
+  const cold = find();
+  return () =>
+    replayOnReplacement(cold, {
+      find,
+      watch: (changed) => {
+        const observer = new MutationObserver(changed);
+        observer.observe(document.body, { childList: true, subtree: true });
+        return () => observer.disconnect();
+      },
+      after: (ms, run) => {
+        wallTimers.setTimeout(run, ms);
+      },
+    });
 }
 
 type FullRuntimeSlot = {
@@ -115,19 +117,16 @@ function dispatchPrefetchNow(): void {
   );
 }
 
-function applyPendingColdIntent(
-  intent: ColdSpacesIntent | null,
-  prefetchRequested: boolean
-): void {
-  if (prefetchRequested || intent !== null) dispatchPrefetchNow();
-  if (intent?.kind === 'start-space') {
-    replayColdAction('[data-testid="space-start"]');
-  } else if (intent?.kind === 'account-menu') {
-    replayColdAction('[data-testid="status-current-user"]');
-  } else if (intent?.kind === 'discover') {
-    replayColdAction(
-      '[data-testid="spaces-list-ready"] [role="tab"]:nth-of-type(2)'
-    );
+function coldIntentSelector(intent: ColdSpacesIntent | null): string | null {
+  switch (intent?.kind) {
+    case 'start-space':
+      return '[data-testid="space-start"]';
+    case 'account-menu':
+      return '[data-testid="status-current-user"]';
+    case 'discover':
+      return '[data-testid="spaces-list-ready"] [role="tab"]:nth-of-type(2)';
+    default:
+      return null;
   }
 }
 
@@ -151,8 +150,11 @@ function createColdRuntimeBridge(args: {
         if (intent?.kind === 'tab') {
           window.history.pushState(null, '', intent.href);
         }
+        const selector = coldIntentSelector(intent);
+        const replay = selector === null ? null : replayColdAction(selector);
         args.onLoaded({ component: mod.FullBrowserApp });
-        applyPendingColdIntent(intent, prefetchRequested);
+        if (prefetchRequested || intent !== null) dispatchPrefetchNow();
+        replay?.();
       })
       .catch(() => {
         loading = false;
