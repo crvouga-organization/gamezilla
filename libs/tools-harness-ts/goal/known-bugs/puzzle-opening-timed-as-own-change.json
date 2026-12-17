@@ -1,0 +1,4 @@
+{
+  "summary": "Opening a puzzle makes the app record on its own that the puzzle was opened, and that write was timed as a change the person made. It runs while the board is still being put on screen, so it spent the error budget for a person's own changes showing at once. It is now marked as started by the app and is not timed; the person's moves and hints still are.",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/puzzle-opening-measurement.test.ts"
+}
