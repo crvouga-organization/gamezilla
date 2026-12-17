@@ -333,6 +333,7 @@ function attemptControlSlots(input: AttemptSlotInput) {
           progress={input.rulesChanged() ? null : input.progress()}
           unreadable={input.unreadable()}
           hint={input.hint}
+          solved={input.progress()?.complete ? input.active.attempt : undefined}
         />
       );
     },
