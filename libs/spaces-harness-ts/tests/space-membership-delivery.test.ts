@@ -4,17 +4,27 @@ import { createInProcessRoomNode } from '@libs/spaces-harness-ts/in-process-room
 import { SPACE_TABLES } from '@libs/spaces-harness-ts/space-decision-world';
 import { spaceRoomGrants } from '@libs/spaces-server-ts/space-room-grants';
 import { registerSpaceWithdrawal } from '@libs/spaces-server-ts/space-withdrawal-consumer';
-import { spaceSeatMemberIds } from '@libs/spaces-shared-ts/space-members-messages';
+import {
+  SpaceMembersRoomAttr,
+  spaceSeatMemberIds,
+} from '@libs/spaces-shared-ts/space-members-messages';
+import { changeSpaceRoomMembership } from '@libs/spaces-shared-ts/space-withdrawal';
 import { startSpaceMutation } from '@libs/spaces-shared-ts/start-space-mutation';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
 import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
 import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
 
-// regression: space-membership-wrong-room-topic
-test('membership deliveries update the room devices connect to', async () => {
+const BlockChanged = createMessageNamespace('space-membership-delivery')(
+  'block-changed',
+  (value): value is { blockerId: string; blockedId: string } =>
+    typeof value === 'object' && value !== null
+);
+
+async function openDeliveryWorld() {
   const spaceId = 'f724f291-a735-477a-b014-e07c4d070f8c';
   const memberId = 'bd77dc60-49af-491b-91d4-21e8856ca939';
   const { clock, timers } = createHarnessClock({ startMs: 1_000 });
@@ -42,22 +52,88 @@ test('membership deliveries update the room devices connect to', async () => {
     serverNow: () => new Date(clock.now()),
     createId,
   };
+  await db.transaction(async (raw) => {
+    const { tx } = wrapMutationDb(raw, env);
+    await startSpaceMutation.run({ tx, env }, { spaceId });
+  });
+  return {
+    spaceId,
+    memberId,
+    topic: `space:${spaceId}`,
+    db,
+    node,
+    env,
+    drain: (registry: OutboxConsumerRegistry) =>
+      drainOutbox({ db, clock, createId, registry }),
+    async close() {
+      node.dispose();
+      await db.disconnect();
+    },
+  };
+}
+
+// regression: space-membership-wrong-room-topic
+test('membership deliveries update the room devices connect to', async () => {
+  const world = await openDeliveryWorld();
   try {
-    await db.transaction(async (raw) => {
-      const { tx } = wrapMutationDb(raw, env);
-      await startSpaceMutation.run({ tx, env }, { spaceId });
-    });
     const registry = new OutboxConsumerRegistry();
-    registerSpaceWithdrawal(registry, node.services);
+    registerSpaceWithdrawal(registry, world.node.services);
+    expect((await world.drain(registry)).processed).toBe(1);
+    expect(world.node.listTopics()).toEqual([world.topic]);
     expect(
-      (await drainOutbox({ db, clock, createId, registry })).processed
-    ).toBe(1);
-    expect(node.listTopics()).toEqual([`space:${spaceId}`]);
-    expect(
-      spaceSeatMemberIds(await node.services.read(`space:${spaceId}`))
-    ).toEqual([memberId]);
+      spaceSeatMemberIds(await world.node.services.read(world.topic))
+    ).toEqual([world.memberId]);
   } finally {
-    node.dispose();
-    await db.disconnect();
+    await world.close();
+  }
+});
+
+// regression: space-join-read-its-room-a-second-time
+test('a join is passed on to its room without reading the room back', async () => {
+  const world = await openDeliveryWorld();
+  const other = '0b6f1f52-52f4-4c43-9d55-0d4d4a6d8a57';
+  const roomReads: string[] = [];
+  const blockLookups: (readonly string[])[] = [];
+  try {
+    const registry = new OutboxConsumerRegistry();
+    registerSpaceWithdrawal(
+      registry,
+      {
+        ...world.node.services,
+        read: (topic) => {
+          roomReads.push(topic);
+          return world.node.services.read(topic);
+        },
+      },
+      {
+        changed: BlockChanged,
+        blocks: async (_tx, people) => {
+          blockLookups.push(people);
+          return [[world.memberId, other]];
+        },
+      }
+    );
+    expect((await world.drain(registry)).processed).toBe(1);
+    expect(blockLookups).toEqual([]);
+
+    await world.db.transaction(async (raw) => {
+      const { tx } = wrapMutationDb(raw, world.env);
+      await changeSpaceRoomMembership(
+        { tx, env: world.env },
+        world.spaceId,
+        'joined',
+        other
+      );
+    });
+    expect((await world.drain(registry)).processed).toBe(1);
+    expect(blockLookups).toEqual([[other, world.memberId]]);
+    expect(roomReads).toEqual([]);
+    expect(
+      SpaceMembersRoomAttr.restrictions.from(
+        await world.node.services.read(world.topic)
+      )
+    ).toEqual([[other, world.memberId]]);
+  } finally {
+    await world.close();
   }
 });
