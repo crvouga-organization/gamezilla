@@ -1,4 +1,8 @@
 import { isSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
+import {
+  PUZZLE_HINT_LABEL,
+  puzzleSolutionLabel,
+} from '@pkgs/chess-board-core-shared-ts/puzzle-labels';
 import type {
   BoardArrow,
   CellFeedback,
@@ -73,14 +77,14 @@ export function puzzleBoardFeedback(
       kind: 'dot',
       corner: 'center',
       shape: 'outline',
-      label: 'Hint: move this piece',
+      label: PUZZLE_HINT_LABEL,
     };
   const { from, to } = marks.solution ?? { from: null, to: null };
   if (from && to && isSquare(from) && isSquare(to)) {
     feedback[from] = {
       kind: 'dot',
       shape: 'outline',
-      label: `Solution: move from ${from} to ${to}`,
+      label: puzzleSolutionLabel(from, to),
     };
     feedback[to] = {
       kind: 'dot',
