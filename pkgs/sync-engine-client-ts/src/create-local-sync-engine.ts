@@ -40,6 +40,7 @@ import {
   createOutboundLiveBuffer,
   relayLocalMutationFanout,
 } from './optimistic-fanout';
+import { readTablesAtRisk } from './optimistic-peer-rows';
 import {
   bindRecoveryScopes,
   type createRecoveryObservation,
@@ -58,7 +59,6 @@ import {
   type SyncReachability,
 } from './sync-reachability';
 import { createTableChangeSqlClient } from './table-change-sql-client';
-import { readTablesAtRisk } from './tables-at-risk';
 
 type LocalEngineState = {
   readonly options: ResolvedLocalSyncEngineOptions;

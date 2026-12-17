@@ -20,7 +20,6 @@ import type { RetentionLimits } from '@pkgs/sync-engine-snapshots-client-ts/resu
 import { DEFAULT_RETENTION_LIMITS } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
 import type { ScopeActivityStore } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
 import { createScopeActivity } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
-import { createAckFence } from './ack-fence';
 import type { MergeApplierDeps } from './merge';
 import { detachScope } from './merge';
 import { createQueryNetworkRetry } from './query-network-retry';
@@ -30,6 +29,7 @@ import {
   resolveScopeTables,
 } from './subscription-cache-keys';
 import {
+  createAckFence,
   createSweepEntry,
   type FlushWaiter,
   mergePending,
