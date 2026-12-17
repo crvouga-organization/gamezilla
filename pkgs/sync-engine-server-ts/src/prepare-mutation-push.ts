@@ -83,6 +83,11 @@ function scopeCaptureToTopicMap(
   return { tables, ids, images };
 }
 
+function whyProbe(entry: Record<string, unknown>): void {
+  const fs = (globalThis as any).process?.getBuiltinModule?.('node:fs');
+  fs?.appendFileSync('/var/tmp/claude-1000/-home-chris-vouga--t3-worktrees-gamezilla-t3-fix-issue-2511-20261-3463d91a757d578c/04259a8d-1ed5-495e-bce0-6f8ddbf77ad1/scratchpad/why-probe.jsonl', `${JSON.stringify(entry)}\n`);
+}
+
 function filterPublishableTopics(
   partitioned: ReadonlyMap<Topic, Record<string, QueryRow[]>>,
   topicMap: TopicMap,
@@ -226,6 +231,28 @@ async function resolveTopicsAndFanout(args: {
     fanoutRows === undefined
       ? undefined
       : filterPublishableTopics(partitioned, topicMap, ctx);
+  {
+    const scoped = scopeCaptureToTopicMap(capture, topicMap);
+    const missingImages = scoped.tables.filter((t) => scoped.images[t] === undefined);
+    const rejected: string[] = [];
+    for (const [, topicRows] of partitioned)
+      for (const [t, list] of Object.entries(topicRows))
+        if (filterPublishableImages({ [t]: list }, topicMap, ctx)[t]?.length !== list.length) rejected.push(t);
+    const lacking = topics.filter((t) => rowsByTopic?.get(t) === undefined);
+    if (lacking.length > 0)
+      whyProbe({
+        tables: capture.tables,
+        missingImages,
+        noIds: scoped.tables.filter((t) => scoped.ids[t] === undefined),
+        imageTables: Object.keys(scoped.images),
+        fanout: fanoutRows === undefined ? 'undefined' : Object.keys(fanoutRows),
+        imageCount: Object.values(scoped.images).reduce((n, l) => n + l.length, 0),
+        imageBytes: JSON.stringify(scoped.images).length,
+        rejected: [...new Set(rejected)],
+        topics: topics.length,
+        lacking: lacking.map((t) => `${t.split(':')[0]}:${Object.keys(partitioned.get(t) ?? {}).join('+')}`),
+      });
+  }
   return {
     topics,
     ...(rowsByTopic !== undefined && rowsByTopic.size > 0

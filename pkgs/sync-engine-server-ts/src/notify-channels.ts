@@ -20,6 +20,16 @@ export type NotifyChannelsOptions = {
   readonly checkpoint?: string;
 };
 
+function serverProbe(entry: Record<string, unknown>): void {
+  const fs = (globalThis as any).process?.getBuiltinModule?.('node:fs');
+  const stack = (new Error().stack ?? '')
+    .split('\n')
+    .filter((line) => line.includes('/gamezilla/') && !line.includes('node_modules'))
+    .slice(2, 9)
+    .map((line) => line.trim().replace(/^.*?\/t3-fix[^/]*\//, ''));
+  fs?.appendFileSync('/var/tmp/claude-1000/-home-chris-vouga--t3-worktrees-gamezilla-t3-fix-issue-2511-20261-3463d91a757d578c/04259a8d-1ed5-495e-bce0-6f8ddbf77ad1/scratchpad/server-probe.jsonl', `${JSON.stringify({ ...entry, stack })}\n`);
+}
+
 export async function notifyChannels(
   options: NotifyChannelsOptions
 ): Promise<void> {
@@ -81,6 +91,16 @@ export async function publishPushMessages(options: {
     return { topic, data: payload };
   });
   if (messages.length === 0) return;
+  for (const message of messages) {
+    if (message.data.rows !== undefined) continue;
+    serverProbe({
+      kind: 'rowless',
+      label,
+      topic: message.topic.split(':')[0],
+      tables: message.data.tables ?? null,
+    });
+    break;
+  }
   if (messages.length > 1 && options.pubsub.publishBatch !== undefined) {
     try {
       await options.pubsub.publishBatch(messages);

@@ -21,6 +21,11 @@ import {
   resultScopesAmong,
 } from './push-subscriptions';
 
+function probe(entry: unknown): void {
+  const fs = (globalThis as any).process?.getBuiltinModule?.('node:fs');
+  fs?.appendFileSync('/var/tmp/claude-1000/-home-chris-vouga--t3-worktrees-gamezilla-t3-fix-issue-2511-20261-3463d91a757d578c/04259a8d-1ed5-495e-bce0-6f8ddbf77ad1/scratchpad/push-probe.jsonl', `${JSON.stringify(entry)}\n`);
+}
+
 async function fenceScopesAtPush(
   bag: PushSubscriptions,
   topic: Topic,
@@ -70,6 +75,7 @@ async function tryApplyRows(
     await applyRowImages(fanout.getMergeDeps(), fanout.rows, raise);
     return true;
   } catch (error) {
+    probe({ topic, applyFailed: String(error), tables: payload.tables });
     warnPush('[push] row fanout apply failed; falling back', topic, error);
     return false;
   }
@@ -199,6 +205,10 @@ async function applyOrQueueRefetch(
   scopes: Set<string>
 ): Promise<void> {
   const shown = beginSyncMeasurement('peer');
+  const before = {
+    pending: bag.pendingTopicPushSeqs.get(topic) ?? null,
+    last: (await readLastPushSeqOrWarn(bag, topic))?.lastPushSeq ?? null,
+  };
   if (await tryApplyInOrder(bag, topic, payload)) {
     shown(true);
     wakeResultProjections(bag, scopes);
@@ -208,6 +218,15 @@ async function applyOrQueueRefetch(
     shown(true);
     return;
   }
+  probe({
+    topic,
+    ...before,
+    pushSeq: payload.pushSeq,
+    tables: payload.tables,
+    rows: payload.rows === undefined ? null : Object.keys(payload.rows),
+    hasCheckpoint: payload.checkpoint !== undefined,
+    scopes: [...scopes],
+  });
   bag.pendingPeerShows.set(topic, [
     ...(bag.pendingPeerShows.get(topic) ?? []),
     shown,
