@@ -6,7 +6,10 @@ import {
   isPlainRecord,
 } from '@pkgs/message-shared-ts/message';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
+import {
+  defineOutboxPassOn,
+  OutboxConsumerRegistry,
+} from '@pkgs/outbox-shared-ts/define-consumer';
 import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
@@ -14,6 +17,7 @@ import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
 
 const Moved = createMessageNamespace('delivery', 'pass-on-waits')(
@@ -156,5 +160,96 @@ test('a delivery that only passes a change on is marked without waiting for its 
     expect(counted.trips()).toBeLessThanOrEqual(4);
   } finally {
     await world.db.disconnect();
+  }
+});
+
+async function drainPassOns(ids: readonly string[], passOn = async () => {}) {
+  const registry = new OutboxConsumerRegistry();
+  for (const id of ids)
+    registry.register(defineOutboxPassOn({ id, on: Moved, passOn }));
+  const world = await openWorld();
+  await syncOutboxSubscriptions(world.db, { registry, clock: world.clock });
+  await world.send('move-1');
+  const counted = countRoundTrips(world.db);
+  let transactions = 0;
+  const drained = drainOutbox({
+    db: {
+      ...counted.db,
+      transaction: (body, mode) => {
+        transactions += 1;
+        return counted.db.transaction(body, mode);
+      },
+    },
+    clock: world.clock,
+    createId: world.createId,
+    registry,
+    eventIds: ['move-1'],
+  });
+  return {
+    world,
+    drained,
+    trips: counted.trips,
+    transactions: () => transactions,
+  };
+}
+
+// regression: outbox-pass-on-marked-inside-a-transaction
+test('a delivery with nothing to write is marked by one statement', async () => {
+  const run = await drainPassOns(['tell-room']);
+  try {
+    expect((await run.drained).processed).toBe(1);
+    expect(run.transactions()).toBe(0);
+    expect(run.trips()).toBeLessThanOrEqual(2);
+    expect(
+      await run.world.db.query(
+        sql<{
+          claimed_until: string | null;
+        }>`SELECT claimed_until FROM outbox_deliveries WHERE processed_at IS NOT NULL`
+      )
+    ).toEqual([{ claimed_until: null }]);
+  } finally {
+    await run.world.db.disconnect();
+  }
+});
+
+// regression: outbox-room-told-only-after-the-other-room
+test('two rooms are told of one change side by side', async () => {
+  const answers: Array<() => void> = [];
+  const run = await drainPassOns(
+    ['first-room', 'second-room'],
+    () => new Promise<void>((resolve) => answers.push(resolve))
+  );
+  try {
+    await settle();
+    expect(answers).toHaveLength(2);
+    for (const answer of answers) answer();
+    expect((await run.drained).processed).toBe(2);
+  } finally {
+    await run.world.db.disconnect();
+  }
+});
+
+// regression: outbox-room-told-only-after-the-other-room
+test('a room that refuses keeps its delivery while the other is marked', async () => {
+  let calls = 0;
+  const run = await drainPassOns(['first-room', 'second-room'], async () => {
+    calls += 1;
+    if (calls === 1) throw new Error('room refused');
+  });
+  try {
+    expect((await run.drained).processed).toBe(1);
+    expect(
+      await run.world.db.query(
+        sql<{
+          consumer_id: string;
+          attempts: number;
+          last_error: string | null;
+        }>`SELECT consumer_id, attempts, last_error FROM outbox_deliveries WHERE processed_at IS NULL`
+      )
+    ).toEqual([
+      { consumer_id: 'first-room', attempts: 1, last_error: 'room refused' },
+    ]);
+  } finally {
+    await run.world.db.disconnect();
   }
 });

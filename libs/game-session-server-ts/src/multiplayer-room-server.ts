@@ -11,7 +11,7 @@ import { spaceRoomMembershipChanged } from '@libs/spaces-shared-ts/space-withdra
 import { storedSpacePresence } from '@libs/spaces-shared-ts/stored-space-presence';
 import type { RoomGrantsCtx } from '@libs/sub-shared-ts/server';
 import {
-  defineOutboxConsumer,
+  defineOutboxPassOn,
   type OutboxConsumerRegistry,
 } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
@@ -58,10 +58,10 @@ export function registerMatchRoomConsumers(
   rooms: RoomServicePort
 ): void {
   registry.register(
-    defineOutboxConsumer({
+    defineOutboxPassOn({
       id: 'chess.match-room-state',
       on: MultiplayerGameChanged,
-      prepare: async (ctx, game) => {
+      passOn: async (ctx, game) => {
         const rows = await ctx.db.query(sql<
           typeof game
         >`SELECT ${idents(MULTIPLAYER_GAME_COLUMNS)}
@@ -76,23 +76,24 @@ export function registerMatchRoomConsumers(
         if (!receipt.ok)
           throw new Error('matched room refused its SQL projection');
       },
-      handler: async () => undefined,
     })
   );
-  registry.register({
-    id: 'chess.match-room-membership',
-    on: spaceRoomMembershipChanged,
-    handler: async (ctx, change) => {
-      if (change.change === 'joined') return;
-      const games = await ctx.tx.query(sql<{
-        game_id: string;
-      }>`SELECT p.game_id FROM chess_multiplayer_players AS p
+  registry.register(
+    defineOutboxPassOn({
+      id: 'chess.match-room-membership',
+      on: spaceRoomMembershipChanged,
+      passOn: async (ctx, change) => {
+        if (change.change === 'joined') return;
+        const games = await ctx.db.query(sql<{
+          game_id: string;
+        }>`SELECT p.game_id FROM chess_multiplayer_players AS p
         JOIN spaces AS s ON s.host_member_id = p.owner_id WHERE s.id = ${change.spaceId}`);
-      for (const game of games)
-        await rooms.disconnect(
-          matchRoomTopic(game.game_id),
-          change.change === 'ended' ? null : change.memberId
-        );
-    },
-  });
+        for (const game of games)
+          await rooms.disconnect(
+            matchRoomTopic(game.game_id),
+            change.change === 'ended' ? null : change.memberId
+          );
+      },
+    })
+  );
 }

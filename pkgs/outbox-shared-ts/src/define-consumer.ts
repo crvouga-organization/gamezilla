@@ -117,6 +117,28 @@ export function defineOutboxConsumer<P, Prepared>(
   };
 }
 
+type PassOnDef<P> = {
+  readonly id: string;
+  readonly delivery?: OutboxConsumerDef['delivery'];
+  readonly on: MessageTag<P>;
+  readonly retryPolicy?: OutboxRetryPolicy;
+  readonly passOn: (ctx: OutboxPrepareCtx, payload: P) => Promise<void>;
+};
+
+export function defineOutboxPassOn<P>({
+  passOn,
+  ...def
+}: PassOnDef<P>): OutboxConsumerDef<P> {
+  return {
+    ...defineOutboxConsumer({
+      ...def,
+      prepare: passOn,
+      handler: async () => undefined,
+    }),
+    writesNothing: true,
+  };
+}
+
 function eraseConsumer<P>(consumer: OutboxConsumerDef<P>): OutboxConsumerDef {
   return {
     id: consumer.id,
@@ -129,6 +151,7 @@ function eraseConsumer<P>(consumer: OutboxConsumerDef<P>): OutboxConsumerDef {
       ? { recurEveryMs: consumer.recurEveryMs }
       : {}),
     ...(consumer.erases !== undefined ? { erases: consumer.erases } : {}),
+    ...(consumer.writesNothing === undefined ? {} : { writesNothing: true }),
     ...(consumer.prepareAndBind === undefined
       ? {}
       : { prepareAndBind: consumer.prepareAndBind }),
