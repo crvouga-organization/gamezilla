@@ -2,6 +2,8 @@ import { resolveSessionReplayAuth } from '@libs/app-root-shared-ts/query-auth';
 import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
 import type { ModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { authorizeAppMutation } from '@libs/permissions-shared-ts/authorize-app-mutation';
+import { MUTATION_ACTIONS } from '@libs/permissions-shared-ts/mutation-actions';
+import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { serverPubSub } from '@libs/pubsub-server-ts/server-pubsub';
 import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
@@ -118,10 +120,35 @@ function createCheckpointSource(now: () => number): () => string {
   return createMonotonicCheckpoint(now).next;
 }
 
+function authorizesByReadingOnly(name: string): boolean {
+  const action = MUTATION_ACTIONS[name];
+  return action !== 'quota' && action !== PERMISSION.profileDeleteAccount;
+}
+
+async function checkInOneRoundTrip(
+  first: MutationAuthorize,
+  second: MutationAuthorize,
+  ctx: Parameters<MutationAuthorize>[0]
+): Promise<void> {
+  const permission = Promise.resolve(first(ctx));
+  const privacy = Promise.resolve(second(ctx));
+  await Promise.allSettled([permission, privacy]);
+  await permission;
+  await privacy;
+}
+
 function composeAuthorize(deps: SyncAppDeps): MutationAuthorize {
   return async (ctx) => {
-    await authorizeAppMutation(ctx);
-    await deps.app.authorizeMutation(ctx);
+    if (authorizesByReadingOnly(ctx.name)) {
+      await checkInOneRoundTrip(
+        authorizeAppMutation,
+        deps.app.authorizeMutation,
+        ctx
+      );
+    } else {
+      await authorizeAppMutation(ctx);
+      await deps.app.authorizeMutation(ctx);
+    }
     await deps.authorizeServerMutation?.(ctx);
   };
 }

@@ -1,0 +1,4 @@
+{
+  "summary": "A save waited on one database round trip to read its permission and then another to read the account's privacy state, though neither read depends on the other.",
+  "regressionTest": "libs/app-root-server-ts/tests/save-permission-round-trips.test.ts"
+}
