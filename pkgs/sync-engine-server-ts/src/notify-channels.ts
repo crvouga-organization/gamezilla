@@ -81,6 +81,8 @@ export async function publishPushMessages(options: {
     return { topic, data: payload };
   });
   if (messages.length === 0) return;
+  const fs = await import('node:fs');
+  for (const m of messages) fs.appendFileSync('/var/tmp/claude-1000/-home-chris-vouga--t3-worktrees-gamezilla-t3-fix-issue-2512-12170-166f18c739ff1d12/3913f4f9-fa26-4d87-af5b-eee191cb3ff9/scratchpad/pushes.jsonl', JSON.stringify({label, topic: String(m.topic).split(':')[0], tables: m.data.tables, rows: m.data.rows === undefined ? null : Object.keys(m.data.rows), cp: m.data.checkpoint !== undefined}) + '\n');
   if (messages.length > 1 && options.pubsub.publishBatch !== undefined) {
     try {
       await options.pubsub.publishBatch(messages);
