@@ -30,6 +30,10 @@ const DEVICE_ID = '11111111-1111-4111-8111-111111111111';
 const AT = '2026-12-13T00:00:00.000Z';
 const PERMISSION_READ = 'FROM client_config';
 const PRIVACY_READ = 'SELECT deleted_at FROM auth_users';
+const CLAIM = 'INSERT INTO sync_engine_mutations_applied';
+const RECORD = 'INSERT INTO sync_engine_observability_events';
+const HANDLER_READ = 'SELECT id FROM auth_devices WHERE user_id';
+const SERVER_READ = 'SELECT is_anon FROM auth_users';
 
 type Statement = { readonly text: string; readonly wave: number };
 
@@ -42,7 +46,7 @@ function recordingDatabase(db: SqlClient) {
     inFlight += 1;
     statements.push({ text: text.replace(/\s+/g, ' ').trim(), wave });
     try {
-      await Promise.resolve();
+      await new Promise((resolve) => setImmediate(resolve));
       return await run();
     } finally {
       inFlight -= 1;
@@ -98,8 +102,13 @@ function saveApp(args: {
         validate: () => ({ value: {} }),
       },
     },
-    async run() {
+    async run(ctx) {
       ran.push(args.name);
+      await ctx.tx.query(
+        sql<{
+          id: string;
+        }>`SELECT id FROM auth_devices WHERE user_id = ${ctx.env.actorId}`
+      );
     },
   });
   const app = composeSubs([
@@ -114,6 +123,9 @@ function saveApp(args: {
           sql<{
             deleted_at: string | null;
           }>`SELECT deleted_at FROM auth_users WHERE id = ${ctx.env.actorId}`
+        );
+        await ctx.tx.run(
+          sql`UPDATE auth_users SET updated_at = updated_at || '+' WHERE id = ${ctx.env.actorId}`
         );
         if (args.refusedByPrivacy)
           throw new MutationError(
@@ -161,6 +173,13 @@ async function saveServer(
       await createSyncApp({
         app,
         outboxConsumers: consumers,
+        authorizeServerMutation: async (ctx) => {
+          await ctx.tx.query(
+            sql<{
+              is_anon: number;
+            }>`SELECT is_anon FROM auth_users WHERE id = ${ctx.env.actorId}`
+          );
+        },
         timers: ports.timers,
         hosts: createServerHosts(),
         now: ports.clock.now,
@@ -198,6 +217,7 @@ function saveRequest(name: string, atMs: number): RequestInit {
 async function save(args: {
   readonly name: string;
   readonly refusedByPrivacy?: boolean;
+  readonly sends?: number;
 }) {
   const db = await openGuestDatabase();
   const recorded = recordingDatabase(db);
@@ -206,21 +226,30 @@ async function save(args: {
     refusedByPrivacy: args.refusedByPrivacy === true,
   });
   const { server, ports } = await saveServer(recorded.client, app);
-  const response = await server.request(
-    '/mutations',
-    saveRequest(args.name, ports.clock.now())
-  );
-  const body: unknown = await response.json();
+  let body: unknown;
+  for (let sent = 0; sent < (args.sends ?? 1); sent += 1) {
+    const response = await server.request(
+      '/mutations',
+      saveRequest(args.name, ports.clock.now())
+    );
+    body = await response.json();
+  }
   const events = await db.query(
     sql<{
       event_name: string;
     }>`SELECT event_name FROM sync_engine_observability_events`
+  );
+  const [account] = await db.query(
+    sql<{
+      updated_at: string;
+    }>`SELECT updated_at FROM auth_users WHERE id = ${'guest'}`
   );
   await db.disconnect();
   return {
     body,
     ran,
     events: events.map((event) => event.event_name),
+    guardWrites: account?.updated_at.slice(AT.length),
     waveOf: recorded.waveOf,
   };
 }
@@ -254,4 +283,26 @@ test('a save without permission is refused for that reason before any other', as
   });
   expect(refused.ran).toEqual([]);
   expect(refused.events).toHaveLength(1);
+});
+
+// regression: save-waits-for-its-claim-and-record
+test('a save claims itself while it is checked, and logs itself while it writes', async () => {
+  const saved = await save({ name: 'startSpace' });
+  const claim = saved.waveOf(CLAIM);
+  expect(claim).toBeDefined();
+  expect(saved.waveOf(PERMISSION_READ)).toBe(claim);
+  expect(saved.waveOf(SERVER_READ)).toBe(claim);
+  const handler = saved.waveOf(HANDLER_READ);
+  expect(handler).toBeDefined();
+  expect(saved.waveOf(RECORD)).toBe(handler);
+});
+
+test('a save sent again runs once and keeps nothing its repeated checks wrote', async () => {
+  const replayed = await save({ name: 'startSpace', sends: 2 });
+  expect(replayed.body).toMatchObject({
+    verdicts: [{ mutationId: 'm-1', status: 'applied' }],
+  });
+  expect(replayed.ran).toEqual(['startSpace']);
+  expect(replayed.events).toHaveLength(1);
+  expect(replayed.guardWrites).toBe('+');
 });

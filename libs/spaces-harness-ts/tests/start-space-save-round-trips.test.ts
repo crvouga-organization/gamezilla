@@ -109,7 +109,7 @@ test('saving a new space does not wait on each independent write in turn', async
           (SELECT COUNT(*) FROM spaces_open_sessions WHERE space_id = ${SPACE}) AS sessions
       `)
     ).toEqual([{ spaces: 1, seats: 1, sessions: 1 }]);
-    expect(roundTrips()).toBeLessThanOrEqual(8);
+    expect(roundTrips()).toBeLessThanOrEqual(6);
   } finally {
     await raw.disconnect();
   }
