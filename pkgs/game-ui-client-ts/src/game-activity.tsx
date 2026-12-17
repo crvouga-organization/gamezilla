@@ -422,8 +422,18 @@ type Session = Round & {
   status?: JSX.Element;
   commands: JSX.Element;
   history?: JSX.Element;
+  /**
+   * How many seats the table has. Said up front because the player rail
+   * arrives with the stage, and a crowded table's layout must not wait for it.
+   */
+  seats?: number | undefined;
 };
-function sessionMark(round: Round) {
+function sessionMark(session: Session) {
+  const mark = taskMark(session);
+  if (mark === undefined || (session.seats ?? 0) < 3) return mark;
+  return { ...mark, 'seats-3plus': 'true' };
+}
+function taskMark(round: Round) {
   if (round.task === 'match') return { 'can-flip': String(round.canFlip) };
   if (round.task === 'puzzle') return { 'puzzle-attempt': 'true' };
   if (!('phase' in round)) return undefined;

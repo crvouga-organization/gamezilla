@@ -11,7 +11,10 @@ import {
 import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
-import { CurrentValue } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import {
+  CurrentValue,
+  ValueExplanation,
+} from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { useConnectivityStatusLabel } from './connection-copy';
@@ -73,6 +76,25 @@ function AccountSection(props: {
   );
 }
 
+/**
+ * The count climbs while recordings arrive, so it takes the finished count's
+ * room from the start instead of widening by a digit at a time.
+ */
+function SavedCount(props: {
+  readonly progress: CompanionDownload;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <ValueExplanation
+      possibilities={['saved', 'total'] as const}
+      current="saved"
+      describe={(count: 'saved' | 'total') =>
+        t`${props.progress[count]} of ${props.progress.total}`
+      }
+    />
+  );
+}
+
 function PreferencesSection(props: {
   readonly settings: Pick<
     SettingsScreenViewProps,
@@ -95,7 +117,7 @@ function PreferencesSection(props: {
                   : t`Connect and tap to retry missing recordings.`
             }
             valueKind="progress"
-            value={t`${progress().saved} of ${progress().total}`}
+            value={<SavedCount progress={progress()} />}
             disabled={progress().busy}
             whenAvailable={props.settings.repairCompanion}
           />

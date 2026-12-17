@@ -28,6 +28,8 @@ const rowBoardSize = fc.tuple(
 test.each(Array.from({ length: BOARD_PARTS }, (_, part) => part))(
   'known row tilings conserve cells, survive codecs and accept either endpoint direction (part %i)',
   (part) => {
+    const share = Math.ceil(propertyNumRuns() / BOARD_PARTS);
+    let runs = 0;
     assertProperty(
       'complete row tilings',
       fc.property(
@@ -35,6 +37,7 @@ test.each(Array.from({ length: BOARD_PARTS }, (_, part) => part))(
           ([width, height]) => (width + height) % BOARD_PARTS === part
         ),
         ([width, height]) => {
+          runs += 1;
           const { definition, solution } = rowBoard(width, height);
           expect(numberlinkComplete(definition, solution)).toBe(true);
           const reversed = {
@@ -64,8 +67,9 @@ test.each(Array.from({ length: BOARD_PARTS }, (_, part) => part))(
           }
         }
       ),
-      { numRuns: Math.ceil(propertyNumRuns() / BOARD_PARTS) }
+      { numRuns: share, maxRuns: share }
     );
+    expect(runs).toBe(share);
   }
 );
 
