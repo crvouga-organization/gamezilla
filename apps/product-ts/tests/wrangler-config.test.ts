@@ -32,6 +32,7 @@ import {
   deletedDurableObjectClasses,
   HYPERDRIVE_BINDING,
   renderWranglerConfig,
+  SELF_BINDING,
   workerName,
 } from '@libs/infra-shared-ts/wrangler';
 import { IDENTITY_PLACEHOLDERS } from '@libs/product-identity-shared-ts/identity-placeholders';
@@ -182,6 +183,13 @@ describe('wrangler.toml', () => {
       });
     }
     expect(databasePlacement('us-west')).toEqual({ region: 'aws:us-west-2' });
+  });
+  test('the Worker binds itself, so a cron can run its round where it is placed', () => {
+    for (const env of Object.values(ENV_FILES)) {
+      expect(renderWranglerConfig(base, env)['services']).toEqual([
+        { binding: SELF_BINDING, service: workerName(env) },
+      ]);
+    }
   });
   test('a database region without a known cloud region fails the render', () => {
     expect(() => databasePlacement('mars-north')).toThrow('mars-north');
