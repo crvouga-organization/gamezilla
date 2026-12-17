@@ -117,3 +117,7 @@ export function starterEditions(
 export function isBundledContent(id: string): boolean {
   return id.startsWith(PREFIX);
 }
+
+export function bundledIdPattern(gameId: string): string {
+  return `${PREFIX}${gameId}:%`;
+}
