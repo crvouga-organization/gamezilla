@@ -16,4 +16,5 @@ export type S3ObjectStoreConfig = {
   readonly region: string;
   readonly rootPrefix: string;
   readonly http: HttpClient;
+  readonly maxAttempts?: number;
 };
