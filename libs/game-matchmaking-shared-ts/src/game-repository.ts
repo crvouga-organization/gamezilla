@@ -166,9 +166,12 @@ export class MultiplayerGameRepository {
     const { server, publish } = write;
     const ended = endsGame(before, after);
     const game = await this.finalGame(before, after, nowMs, server);
-    await this.tx.run(updateGameRow(game, nowMs));
-    if (!server) return game;
-    await Promise.all([
+    const written = this.tx.run(updateGameRow(game, nowMs));
+    if (!server) {
+      await written;
+      return game;
+    }
+    const followed = Promise.all([
       publish === undefined
         ? Promise.resolve()
         : publishMatchGame(
@@ -183,6 +186,9 @@ export class MultiplayerGameRepository {
         synthetic: publish?.synthetic,
       }),
     ]);
+    await Promise.allSettled([written, followed]);
+    await written;
+    await followed;
     return game;
   }
 
