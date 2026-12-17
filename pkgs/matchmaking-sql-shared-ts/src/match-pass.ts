@@ -43,6 +43,7 @@ export type FormationPorts = {
   readonly radius: RadiusOptions;
   readonly nowMs: number;
   readonly createId: () => string;
+  readonly matchIdFor?: (participants: readonly FormedParticipant[]) => string;
   readonly restrictionsFor?: (
     tx: SqlTx,
     owners: readonly string[]
@@ -110,7 +111,7 @@ async function commitGroup(
   );
   if (claimed.length !== group.length)
     throw new StaleMatchCandidates('Search ended during match formation');
-  const matchId = args.createId();
+  const matchId = args.matchIdFor?.(group) ?? args.createId();
   await tx.run(
     insertMatchedRowsQuery(
       group.map((member) => ({

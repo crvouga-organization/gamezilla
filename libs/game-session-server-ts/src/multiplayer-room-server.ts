@@ -1,4 +1,5 @@
 import { MULTIPLAYER_GAME_COLUMNS } from '@libs/game-matchmaking-shared-ts/game-state';
+import { matchIdForSearch } from '@libs/game-matchmaking-shared-ts/match-handoff';
 import {
   MATCH_ROOM_MODULE,
   MultiplayerGameChanged,
@@ -41,6 +42,15 @@ export async function multiplayerRoomGrants(
     if (grants.includes(PERMISSION.gameMultiplayerWatch)) return grants;
   }
   return [];
+}
+
+export async function openWaitingMatchRooms(
+  rooms: RoomServicePort,
+  searchIds: readonly string[]
+): Promise<void> {
+  await Promise.all(
+    searchIds.map((id) => rooms.read(matchRoomTopic(matchIdForSearch(id))))
+  );
 }
 
 export function registerMatchRoomConsumers(
