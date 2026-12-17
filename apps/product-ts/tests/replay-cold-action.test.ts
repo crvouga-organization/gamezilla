@@ -1,0 +1,54 @@
+import { expect, test } from 'bun:test';
+import { replayOnReplacement } from '@apps/product-ts/replay-cold-action';
+
+function screen() {
+  const taps: string[] = [];
+  const button = (name: string) => ({ click: () => void taps.push(name) });
+  let shown: { click(): void } | null = null;
+  let changed: (() => void) | null = null;
+  let expire: () => void = () => undefined;
+  return {
+    taps,
+    button,
+    ports: {
+      find: () => shown,
+      watch: (listener: () => void) => {
+        changed = listener;
+        return () => {
+          changed = null;
+        };
+      },
+      after: (_ms: number, run: () => void) => {
+        expire = run;
+      },
+    },
+    show(next: { click(): void } | null) {
+      shown = next;
+      changed?.();
+    },
+    expire: () => expire(),
+  };
+}
+
+// regression: first-visit-tap-clicks-the-screen-it-came-from
+test('a tap made on the first screen reaches the app that replaces it, once', () => {
+  const page = screen();
+  const cold = page.button('cold');
+  page.show(cold);
+  replayOnReplacement(cold, page.ports);
+  page.show(cold);
+  page.show(null);
+  expect(page.taps).toEqual([]);
+
+  page.show(page.button('full'));
+  page.show(page.button('full again'));
+  expect(page.taps).toEqual(['full']);
+});
+
+test('a tap whose control never appears is dropped, not made later', () => {
+  const page = screen();
+  replayOnReplacement(page.button('cold'), page.ports);
+  page.expire();
+  page.show(page.button('full'));
+  expect(page.taps).toEqual([]);
+});
