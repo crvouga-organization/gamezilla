@@ -94,7 +94,7 @@ export function SessionCompanion(props: {
       when={
         props.session.mode === 'vs-bot' &&
         props.session.viewerSide !== null &&
-        props.session.companion
+        props.session.companion?.line
       }
       fallback={
         <Show when={guidance()}>
@@ -110,7 +110,7 @@ export function SessionCompanion(props: {
         </Show>
       }
     >
-      {(companion) => <Guidance purpose="move" commentary={companion().line} />}
+      {(line) => <Guidance purpose="move" commentary={line()} />}
     </Show>
   );
 }

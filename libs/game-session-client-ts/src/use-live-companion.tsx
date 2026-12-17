@@ -68,11 +68,19 @@ function fullyShown(hint: Hint | null): boolean {
   return hint !== null && hint.step >= hint.suggestion.steps.length - 1;
 }
 
-function useLoadedCompanion(
-  accompanied: Accessor<Accompanied | null>
-): Accessor<GameCompanion | null> {
+const ARRIVING: FrameCompanion = {
+  line: null,
+  canHint: false,
+  onHint: () => undefined,
+};
+
+function useLoadedCompanion(accompanied: Accessor<Accompanied | null>): {
+  readonly guide: Accessor<GameCompanion | null>;
+  readonly expected: Accessor<boolean>;
+} {
   const presentation = useGamePresentation();
   const [companion, setCompanion] = createSignal<GameCompanion | null>(null);
+  const [failed, setFailed] = createSignal(false);
   const taught = createMemo(
     () => {
       const found = accompanied();
@@ -83,17 +91,22 @@ function useLoadedCompanion(
   createEffect(taught, (game) => {
     let left = false;
     setCompanion(null);
+    setFailed(false);
     game?.companion?.().then(
       (loaded) => {
         if (!left) setCompanion(loaded);
       },
-      () => undefined
+      () => {
+        if (!left) setFailed(true);
+      }
     );
     return () => {
       left = true;
     };
   });
-  return companion;
+  const expected = (): boolean =>
+    taught()?.companion !== undefined && !failed();
+  return { guide: companion, expected };
 }
 
 function samePosition(a: Guided | null, b: Guided | null): boolean {
@@ -294,13 +307,13 @@ function useHinting(guided: Accessor<Guided | null>) {
 
 export function useLiveCompanion(model: AccompaniedModel) {
   const accompanied = createMemo(() => accompaniedGame(model));
-  const companion = useLoadedCompanion(accompanied);
+  const loading = useLoadedCompanion(accompanied);
   const memory = useCompanionMemory();
   const presentation = useGamePresentation();
   const guided = createMemo(
     (): Guided | null => {
       const found = accompanied();
-      const guide = companion();
+      const guide = loading.guide();
       if (found === null || guide === null || !memory.ready()) return null;
       const id = presentation(found.game.fen).id;
       return {
@@ -328,7 +341,7 @@ export function useLiveCompanion(model: AccompaniedModel) {
           canHint: myTurn(found) && !fullyShown(hint()),
           onHint: ask,
         };
-      return null;
+      return loading.expected() ? ARRIVING : null;
     }),
     pointed: (): string | null => {
       const given = hint();
