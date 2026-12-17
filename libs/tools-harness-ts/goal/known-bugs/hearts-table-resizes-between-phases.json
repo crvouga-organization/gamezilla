@@ -1,0 +1,4 @@
+{
+  "summary": "On a short 390px phone, choosing the third Hearts pass card squeezed the pass button into a tall column, so the board fit zoomed the whole table down and never restored it. The pass area and the trick also needed different felt heights, so the table moved when the bots' cards arrived. The browser regression requires one table size from choosing a pass into play.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/storybook/game-layout.checks.ts"
+}
