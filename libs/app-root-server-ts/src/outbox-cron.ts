@@ -87,6 +87,7 @@ export async function drainOutboxOnCron(
       db,
       clock,
       createId,
+      pause: backoff.wait,
     });
   } finally {
     if (opened.kind === 'postgres') {

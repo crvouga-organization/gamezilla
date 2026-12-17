@@ -315,6 +315,7 @@ test('a scheduled outbox round fences its deliveries with a checkpoint so row im
       consumerRegistry,
       pubsub,
       topicMap,
+      pause: async () => {},
     });
     expect(frames.get('user:bob')?.checkpoint).toBeTruthy();
     expect(

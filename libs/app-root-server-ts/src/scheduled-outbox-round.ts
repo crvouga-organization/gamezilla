@@ -15,11 +15,15 @@ import type { ServerHosts } from './server-hosts';
 type ScheduledRoundArgs = Omit<
   Parameters<typeof drainAndNotifyOutbox>[0],
   'eventIds' | 'causationIds' | 'eventTypes' | 'reconcileSinceMs' | 'maxPasses'
-> & { readonly hosts?: ServerHosts };
+> & {
+  readonly hosts?: ServerHosts;
+  readonly pause: (ms: number) => Promise<void>;
+};
 
 const SCHEDULED_DELIVERIES_PER_BATCH = 6;
 const SCHEDULED_BATCHES_PER_DRAIN = 40;
 const SCHEDULED_ROUND_BUDGET_MS = 40_000;
+const SCHEDULED_LATER_SWEEPS_AT_MS = [15_000, 30_000] as const;
 const LIVE_ONLINE_CUTOFF_MS = 40_000;
 
 function isMissingLiveSessionsTable(error: unknown): boolean {
@@ -53,11 +57,12 @@ async function sweepQuietLiveSessions(
 export async function runScheduledOutboxRound(
   roundArgs: ScheduledRoundArgs
 ): Promise<number> {
-  const { hosts, ...args } = roundArgs;
+  const { hosts, pause, ...args } = roundArgs;
   const registry = args.consumerRegistry ?? getOutboxConsumerRegistry();
   const nextCheckpoint =
     args.nextCheckpoint ?? createMonotonicCheckpoint(args.clock.now).next;
-  const deadlineMs = args.clock.now() + SCHEDULED_ROUND_BUDGET_MS;
+  const startedMs = args.clock.now();
+  const deadlineMs = startedMs + SCHEDULED_ROUND_BUDGET_MS;
   const shouldYield = (): boolean =>
     args.clock.now() >= deadlineMs || (args.shouldYield?.() ?? false);
   const reportReadyAge = args.reportReadyAge ?? longestReadyAgeReporter();
@@ -81,16 +86,26 @@ export async function runScheduledOutboxRound(
           limit: args.limit ?? SCHEDULED_DELIVERIES_PER_BATCH,
           maxPasses: SCHEDULED_BATCHES_PER_DRAIN,
         });
-      const processed = await deliver();
-      await reconcileConfirmedChanges(args);
-      const operations =
-        (await hosts?.operations
-          .current()
-          ?.runDue(args.db, args.objectStore)) ?? 0;
-      const events =
-        (await hosts?.externalEvents.current()?.drain(args.db)) ?? 0;
-      const settled = operations + events > 0 ? await deliver() : 0;
-      return processed + operations + events + settled;
+      const sweep = async (): Promise<number> => {
+        const processed = await deliver();
+        await reconcileConfirmedChanges(args);
+        const operations =
+          (await hosts?.operations
+            .current()
+            ?.runDue(args.db, args.objectStore)) ?? 0;
+        const events =
+          (await hosts?.externalEvents.current()?.drain(args.db)) ?? 0;
+        const settled = operations + events > 0 ? await deliver() : 0;
+        return processed + operations + events + settled;
+      };
+      let swept = await sweep();
+      for (const atMs of SCHEDULED_LATER_SWEEPS_AT_MS) {
+        const waitMs = startedMs + atMs - args.clock.now();
+        if (waitMs > 0) await pause(waitMs);
+        if (shouldYield()) break;
+        swept += await sweep();
+      }
+      return swept;
     }
   );
   return round.ran ? round.value : 0;

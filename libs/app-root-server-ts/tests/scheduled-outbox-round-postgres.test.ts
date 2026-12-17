@@ -88,7 +88,11 @@ async function openScheduledOutbox() {
         (id, type, payload, available_at, causation_id, created_at, updated_at, deleted_at)
         VALUES (${id}, ${Ping.type}, ${JSON.stringify({ n })}, ${iso}, ${null}, ${iso}, ${iso}, ${null})`);
     },
-    round: (client: SqlClient = db, shouldYield?: () => boolean) =>
+    round: (
+      client: SqlClient = db,
+      shouldYield?: () => boolean,
+      paused?: (ms: number) => Promise<void>
+    ) =>
       runScheduledOutboxRound({
         db: client,
         ...(shouldYield ? { shouldYield } : {}),
@@ -98,6 +102,10 @@ async function openScheduledOutbox() {
         objectStore: new ObjectStoreImplInMemory(),
         pubsub: null,
         service: countedService(counted),
+        pause: async (ms) => {
+          now += ms;
+          await paused?.(ms);
+        },
       }),
   };
 }
@@ -219,6 +227,30 @@ test('a round stops taking work before the next minute and leaves the rest for t
   }
 });
 
+// regression: outbox-scheduled-round-looked-once-a-minute
+test('work queued after a round starts is delivered by that round, well within a minute', async () => {
+  const h = await openScheduledOutbox();
+  try {
+    await h.round();
+    const startedMs = h.env.now().getTime();
+    const waits: number[] = [];
+    let queued = 0;
+    const delivered = await h.round(h.db, undefined, async (ms) => {
+      waits.push(ms);
+      await h.send(h.db, 'late-' + String(queued), queued);
+      queued += 1;
+    });
+    expect(delivered).toBe(queued);
+    expect(queued).toBeGreaterThan(0);
+    expect(h.seen).toHaveLength(queued);
+    expect(h.env.now().getTime() - startedMs).toBeLessThan(40_000);
+    expect(Math.max(...waits)).toBeLessThanOrEqual(15_000);
+    expect(h.env.now().getTime() - startedMs).toBeGreaterThanOrEqual(30_000);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
 test('a scheduled round reconciles only events inside the recent window', async () => {
   const h = await openScheduledOutbox();
   try {
@@ -319,6 +351,7 @@ test('a recurring consumer runs once in each of its periods, however often round
         consumerRegistry: registry,
         objectStore: new ObjectStoreImplInMemory(),
         pubsub: null,
+        pause: async () => {},
       });
     const start = h.env.now().getTime();
     await round();
