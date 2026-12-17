@@ -86,6 +86,49 @@ function attemptMeaning(
   return kind === 'failed' ? 'failure' : undefined;
 }
 
+function attemptWords(props: PuzzleStatusHeaderProps): JSX.Element {
+  return (
+    <Narrative
+      purpose="attempt"
+      meaning={attemptMeaning(props)}
+      testId="chess-puzzle-status-label"
+    >
+      <Show
+        when={
+          !props.solutionShown && props.kind === 'started'
+            ? props.solverSide
+            : null
+        }
+        fallback={
+          props.solutionShown ? (
+            <Trans>Solution shown</Trans>
+          ) : props.retryOpen === true && props.kind === 'failed' ? (
+            <Trans>Wrong move</Trans>
+          ) : (
+            statusLabel(shownKind(props))
+          )
+        }
+      >
+        {(side) => (
+          <Phrase
+            purpose="instruction"
+            meaning={props.correct === true ? 'success' : undefined}
+            testId="chess-puzzle-your-move"
+            dataSet={{ correct: String(props.correct === true) }}
+          >
+            {yourTurnLabel(side(), props.correct === true)}
+          </Phrase>
+        )}
+      </Show>
+    </Narrative>
+  );
+}
+
+function marked(props: PuzzleStatusHeaderProps): boolean {
+  const kind = shownKind(props);
+  return !props.solutionShown && kind !== 'loading' && kind !== 'started';
+}
+
 /**
  * The status line's headline: whose move it is, or how the attempt stands.
  * A solve is said in the success colour and a miss in the destructive one,
@@ -97,42 +140,10 @@ export function PuzzleStatusHeader(
   return (
     <Section purpose="scoreboard" testId="chess-puzzle-status-row">
       <Section purpose="score">
-        <Show when={!props.solutionShown && shownKind(props) !== 'loading'}>
+        <Show when={marked(props)} fallback={attemptWords(props)}>
           <Signal event="attempt" attempt={shownKind(props)} />
+          {attemptWords(props)}
         </Show>
-        <Narrative
-          purpose="attempt"
-          meaning={attemptMeaning(props)}
-          testId="chess-puzzle-status-label"
-        >
-          <Show
-            when={
-              !props.solutionShown && props.kind === 'started'
-                ? props.solverSide
-                : null
-            }
-            fallback={
-              props.solutionShown ? (
-                <Trans>Solution shown</Trans>
-              ) : props.retryOpen === true && props.kind === 'failed' ? (
-                <Trans>Wrong move</Trans>
-              ) : (
-                statusLabel(shownKind(props))
-              )
-            }
-          >
-            {(side) => (
-              <Phrase
-                purpose="instruction"
-                meaning={props.correct === true ? 'success' : undefined}
-                testId="chess-puzzle-your-move"
-                dataSet={{ correct: String(props.correct === true) }}
-              >
-                {yourTurnLabel(side(), props.correct === true)}
-              </Phrase>
-            )}
-          </Show>
-        </Narrative>
       </Section>
       <Section purpose="heading">{props.trailing}</Section>
     </Section>
