@@ -177,8 +177,11 @@ function createRuntime(
 ): SubscriptionRuntime {
   const registry = options.queryRegistry ?? options.push?.queryRegistry;
   return new SubscriptionRuntime({
-    onSweepStarted: (scopes) =>
-      readState(stateRef).recovery.scopesStarted(scopes),
+    onSweepStarted: (scopes) => {
+      const state = readState(stateRef);
+      if (reachability.away()) state.recovery.attempt(activeScopes(state));
+      state.recovery.scopesStarted(scopes);
+    },
     onScopeSettled: (scope) => readState(stateRef).recovery.scopeSettled(scope),
     db: options.db,
     postQueries: options.postQueries,
@@ -206,15 +209,20 @@ function openReachability(
     isOnline: online,
     now: options.now,
     timers: options.timers,
+    found: () => readState(stateRef).recovery.found(),
     ...createOnlineOnlyRefusal(options, bus, engineError(stateRef)),
   });
   status.patch({ online: online() });
   return reachability;
 }
 
+function activeScopes(state: LocalEngineState): readonly string[] {
+  return state.runtime.listActive().map((entry) => entry.scope);
+}
+
 function startRecovery(state: LocalEngineState): void {
   if (!(state.options.lifecycle?.isForeground() ?? true)) return;
-  state.recovery.start(state.runtime.listActive().map((entry) => entry.scope));
+  state.recovery.start(activeScopes(state));
 }
 
 function wakeUploads(state: LocalEngineState): void {

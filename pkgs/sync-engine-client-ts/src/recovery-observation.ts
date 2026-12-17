@@ -15,6 +15,8 @@ type Recovery = {
   readonly startedScopes: Set<string>;
   readonly acknowledged: Set<string>;
   pending: Set<string>;
+  found: boolean;
+  judge: (() => void) | null;
   finish: SyncMeasurement | null;
 };
 
@@ -47,8 +49,10 @@ function clearQualification(state: RecoveryObservation): void {
 
 function cancelRecovery(state: RecoveryObservation): void {
   clearQualification(state);
-  if (state.current?.finish === null) recordUnknownSyncMeasurement('reconnect');
-  state.current?.finish?.(false);
+  const run = state.current;
+  if (run?.found && run.finish === null)
+    recordUnknownSyncMeasurement('reconnect');
+  run?.finish?.(false);
   state.current = null;
 }
 
@@ -66,6 +70,18 @@ function completeRecovery(state: RecoveryObservation): void {
   state.current = null;
 }
 
+function judgeFound(state: RecoveryObservation, run: Recovery): void {
+  if (state.current !== run || !run.found) return;
+  const judge = run.judge;
+  run.judge = null;
+  judge?.();
+}
+
+function judgeUnknown(state: RecoveryObservation): void {
+  recordUnknownSyncMeasurement('reconnect');
+  state.current = null;
+}
+
 async function qualifyRecovery(
   state: RecoveryObservation,
   run: Recovery,
@@ -76,15 +92,17 @@ async function qualifyRecovery(
     if (state.current !== run) return;
     clearQualification(state);
     if (!isQualifiedBacklog(rows, run.acknowledged)) {
-      recordUnknownSyncMeasurement('reconnect');
-      state.current = null;
-      return;
+      run.judge = () => judgeUnknown(state);
+    } else {
+      run.pending = new Set(
+        rows.map((row) => row.id).filter((id) => !run.acknowledged.has(id))
+      );
+      run.judge = () => {
+        run.finish = begin('reconnect');
+        completeRecovery(state);
+      };
     }
-    run.pending = new Set(
-      rows.map((row) => row.id).filter((id) => !run.acknowledged.has(id))
-    );
-    run.finish = begin('reconnect');
-    completeRecovery(state);
+    judgeFound(state, run);
   } catch {
     if (state.current !== run) return;
     cancelRecovery(state);
@@ -93,20 +111,37 @@ async function qualifyRecovery(
 
 function startRecovery(
   state: RecoveryObservation,
-  scopes: readonly string[]
+  scopes: readonly string[],
+  found: boolean
 ): void {
   cancelRecovery(state);
   if (!syncPerformanceEnabled()) return;
+  const run = recoveryState(scopes, found);
+  state.current = run;
   if (!state.uploadsLocally) {
-    recordUnknownSyncMeasurement('reconnect');
+    run.judge = () => judgeUnknown(state);
+    judgeFound(state, run);
     return;
   }
-  const run = recoveryState(scopes);
-  state.current = run;
   state.qualificationTimer = state.timers.setTimeout(() => {
     if (state.current === run && run.finish === null) cancelRecovery(state);
   }, QUALIFICATION_DEADLINE_MS);
   void qualifyRecovery(state, run, captureSyncMeasurement());
+}
+
+function attemptRecovery(
+  state: RecoveryObservation,
+  scopes: readonly string[]
+): void {
+  if (state.current?.found) return;
+  startRecovery(state, scopes, false);
+}
+
+function confirmRecovery(state: RecoveryObservation): void {
+  const run = state.current;
+  if (run === null) return;
+  run.found = true;
+  judgeFound(state, run);
 }
 
 function markScopesStarted(
@@ -179,7 +214,9 @@ export function createRecoveryObservation(
     uploadsLocally: options.uploadsLocally,
   };
   return {
-    start: (scopes: readonly string[]) => startRecovery(state, scopes),
+    start: (scopes: readonly string[]) => startRecovery(state, scopes, true),
+    attempt: (scopes: readonly string[]) => attemptRecovery(state, scopes),
+    found: () => confirmRecovery(state),
     scopesStarted: (scopes: readonly string[]) =>
       markScopesStarted(state, scopes),
     scopeSettled: (scope: string) => settleScope(state, scope),
@@ -192,8 +229,10 @@ export function createRecoveryObservation(
   };
 }
 
-function recoveryState(scopes: readonly string[]): Recovery {
+function recoveryState(scopes: readonly string[], found: boolean): Recovery {
   return {
+    found,
+    judge: null,
     scopes: new Set(scopes),
     originalScopes: new Set(scopes),
     startedScopes: new Set(),
