@@ -27,6 +27,11 @@ export type ScrollRole =
 export type ScrollFrameProps = FlexItemProps & {
   /** Cap the scroller height; it scrolls past it. */
   maxHeight?: ScrollMaxHeight | undefined;
+  /**
+   * Keep the `maxHeight` cap as the height however little the scroller holds,
+   * so rows that arrive or leave never move what follows it.
+   */
+  holdHeight?: boolean | undefined;
   /** What the scroller is: the `canvas` it sits on, a `panel` or a `well`. Default transparent. */
   kind?: RegionKind | undefined;
   /** Fill role. Design-system internals only; screens choose a `kind`. */
@@ -63,10 +68,22 @@ const MAX_HEIGHT: Readonly<Record<ScrollMaxHeight, string>> = {
   lg: 'max-h-120',
 };
 
+const HELD_HEIGHT: Readonly<Record<ScrollMaxHeight, string>> = {
+  sm: 'h-48 shrink-0',
+  md: 'h-90 shrink-0',
+  lg: 'h-120 shrink-0',
+};
+
+function heightClass(frame: ScrollFrameProps): string | undefined {
+  if (frame.maxHeight === undefined) return undefined;
+  const heights = frame.holdHeight === true ? HELD_HEIGHT : MAX_HEIGHT;
+  return heights[frame.maxHeight];
+}
+
 export function scrollFrameClass(frame: ScrollFrameProps): string {
   return spaced([
     flexItemClass(frame),
-    frame.maxHeight === undefined ? undefined : MAX_HEIGHT[frame.maxHeight],
+    heightClass(frame),
     regionClass(frame.kind, frame.tone),
   ]);
 }
