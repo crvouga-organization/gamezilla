@@ -2,8 +2,6 @@ import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 
 export const MAX_AGGREGATE_SERIES = 4_096;
 export const AGGREGATE_INSTANCE_ID = 'aggregate';
-const PAGE_HIGH_WATER_TTL_MS = 900_000;
-const MAX_TRACKED_PAGES = 4_000;
 
 export type JsonRecord = Record<string, unknown>;
 
@@ -52,14 +50,16 @@ export type AggregateState = {
 };
 
 export type PageHighWater =
-  | { readonly kind: 'sum'; value: number; updatedAtMs: number }
+  | { readonly kind: 'sum'; value: number }
   | {
       readonly kind: 'histogram';
       count: number;
       sum: number;
       readonly bucketCounts: number[];
-      updatedAtMs: number;
     };
+
+export type PageMarks = Record<string, PageHighWater>;
+export type PageHighWaters = Map<string, PageMarks>;
 
 export function isRecord(value: unknown): value is JsonRecord {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -145,23 +145,17 @@ function isDeltaTemporality(temporality: unknown): boolean {
   return temporality === 1 || temporality === 'AGGREGATION_TEMPORALITY_DELTA';
 }
 
-function pruneHighWater(
-  highWater: Map<string, PageHighWater>,
-  nowMs: number
-): void {
-  for (const [key, entry] of highWater) {
-    if (nowMs - entry.updatedAtMs > PAGE_HIGH_WATER_TTL_MS) {
-      highWater.delete(key);
-    }
-  }
-  if (highWater.size <= MAX_TRACKED_PAGES) return;
-  const excess = highWater.size - MAX_TRACKED_PAGES;
-  let removed = 0;
-  for (const key of highWater.keys()) {
-    if (removed >= excess) break;
-    highWater.delete(key);
-    removed += 1;
-  }
+function advanceMark(
+  highWater: PageHighWaters,
+  pageId: string,
+  seriesKey: string,
+  mark: PageHighWater
+): PageHighWater | undefined {
+  const marks = highWater.get(pageId) ?? {};
+  highWater.set(pageId, marks);
+  const previous = marks[seriesKey];
+  marks[seriesKey] = mark;
+  return previous;
 }
 
 function sumDelta(input: {
@@ -169,30 +163,28 @@ function sumDelta(input: {
   readonly temporality: unknown;
   readonly seriesKey: string;
   readonly value: number;
-  readonly highWater: Map<string, PageHighWater>;
-  readonly nowMs: number;
+  readonly highWater: PageHighWaters;
 }): number {
-  const { pageId, temporality, seriesKey, value, highWater, nowMs } = input;
+  const { pageId, temporality, seriesKey, value, highWater } = input;
   if (isDeltaTemporality(temporality) || pageId === undefined) return value;
-  const hwKey = `${pageId}\u0002${seriesKey}`;
-  const prev = highWater.get(hwKey);
-  highWater.set(hwKey, { kind: 'sum', value, updatedAtMs: nowMs });
+  const prev = advanceMark(highWater, pageId, seriesKey, {
+    kind: 'sum',
+    value,
+  });
   if (prev?.kind !== 'sum') return value;
   return value >= prev.value ? value - prev.value : value;
 }
 
 function foldSum(input: {
   readonly state: AggregateState;
-  readonly highWater: Map<string, PageHighWater>;
+  readonly highWater: PageHighWaters;
   readonly serviceName: string;
   readonly pageId: string | undefined;
   readonly meta: ReturnType<typeof readMeta>;
   readonly sumBlock: JsonRecord;
-  readonly nowMs: number;
   readonly onSeriesDropped: () => void;
 }): void {
-  const { state, highWater, serviceName, pageId, meta, sumBlock, nowMs } =
-    input;
+  const { state, highWater, serviceName, pageId, meta, sumBlock } = input;
   const points = sumBlock['dataPoints'];
   if (!Array.isArray(points)) return;
   const temporality = sumBlock['aggregationTemporality'];
@@ -212,7 +204,6 @@ function foldSum(input: {
       seriesKey: key,
       value: raw,
       highWater,
-      nowMs,
     });
     const existing = state.series[key];
     if (existing?.kind === 'sum') {
@@ -258,10 +249,9 @@ function histogramDeltas(input: {
   readonly temporality: unknown;
   readonly seriesKey: string;
   readonly parsed: NonNullable<ReturnType<typeof parseHistogramPoint>>;
-  readonly highWater: Map<string, PageHighWater>;
-  readonly nowMs: number;
+  readonly highWater: PageHighWaters;
 }) {
-  const { pageId, temporality, seriesKey, parsed, highWater, nowMs } = input;
+  const { pageId, temporality, seriesKey, parsed, highWater } = input;
   if (isDeltaTemporality(temporality) || pageId === undefined) {
     return {
       count: parsed.count,
@@ -269,14 +259,11 @@ function histogramDeltas(input: {
       buckets: parsed.bucketCounts,
     };
   }
-  const hwKey = `${pageId}\u0002${seriesKey}`;
-  const prev = highWater.get(hwKey);
-  highWater.set(hwKey, {
+  const prev = advanceMark(highWater, pageId, seriesKey, {
     kind: 'histogram',
     count: parsed.count,
     sum: parsed.sum,
     bucketCounts: [...parsed.bucketCounts],
-    updatedAtMs: nowMs,
   });
   if (
     prev?.kind !== 'histogram' ||
@@ -341,16 +328,14 @@ function mergeHistogramSeries(
 
 function foldHistogram(input: {
   readonly state: AggregateState;
-  readonly highWater: Map<string, PageHighWater>;
+  readonly highWater: PageHighWaters;
   readonly serviceName: string;
   readonly pageId: string | undefined;
   readonly meta: ReturnType<typeof readMeta>;
   readonly histBlock: JsonRecord;
-  readonly nowMs: number;
   readonly onSeriesDropped: () => void;
 }): void {
-  const { state, highWater, serviceName, pageId, meta, histBlock, nowMs } =
-    input;
+  const { state, highWater, serviceName, pageId, meta, histBlock } = input;
   const points = histBlock['dataPoints'];
   if (!Array.isArray(points)) return;
   const temporality = histBlock['aggregationTemporality'];
@@ -370,7 +355,6 @@ function foldHistogram(input: {
       seriesKey: key,
       parsed,
       highWater,
-      nowMs,
     });
     mergeHistogramSeries(
       state,
@@ -426,7 +410,7 @@ function foldGauge(input: {
 
 function foldMetric(input: {
   readonly state: AggregateState;
-  readonly highWater: Map<string, PageHighWater>;
+  readonly highWater: PageHighWaters;
   readonly serviceName: string;
   readonly pageId: string | undefined;
   readonly metric: unknown;
@@ -447,7 +431,7 @@ function foldMetric(input: {
 
 function ingestResourceScopes(input: {
   readonly state: AggregateState;
-  readonly highWater: Map<string, PageHighWater>;
+  readonly highWater: PageHighWaters;
   readonly resourceEntry: unknown;
   readonly defaultServiceName: string;
   readonly nowMs: number;
@@ -480,9 +464,21 @@ function ingestResourceScopes(input: {
   }
 }
 
+export function payloadPageIds(payload: unknown): string[] {
+  if (!isRecord(payload) || !Array.isArray(payload['resourceMetrics']))
+    return [];
+  const pageIds = payload['resourceMetrics'].flatMap((entry: unknown) => {
+    if (!isRecord(entry) || !isRecord(entry['resource'])) return [];
+    const attributes = readAttributes(entry['resource']['attributes']);
+    const pageId = attributes[ATTR.SERVICE_INSTANCE_ID];
+    return pageId === undefined ? [] : [pageId];
+  });
+  return [...new Set(pageIds)];
+}
+
 export function ingestOtlpMetricsPayload(input: {
   readonly state: AggregateState;
-  readonly highWater: Map<string, PageHighWater>;
+  readonly highWater: PageHighWaters;
   readonly payload: unknown;
   readonly nowMs: number;
   readonly defaultServiceName: string;
@@ -503,6 +499,5 @@ export function ingestOtlpMetricsPayload(input: {
       },
     });
   }
-  pruneHighWater(input.highWater, input.nowMs);
   return { droppedPoints };
 }

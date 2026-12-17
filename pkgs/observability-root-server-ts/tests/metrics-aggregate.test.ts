@@ -11,7 +11,7 @@ import {
   AGGREGATE_INSTANCE_ID,
   ingestOtlpMetricsPayload,
   MAX_AGGREGATE_SERIES,
-  type PageHighWater,
+  type PageHighWaters,
 } from '@pkgs/observability-root-server-ts/metrics-aggregate-fold';
 import {
   createAggregateMetricExporter,
@@ -25,6 +25,11 @@ import {
 function createMemoryStorage() {
   const store = new Map<string, unknown>();
   const storage: MetricsAggregateStorage = {
+    list: async ({ prefix }) =>
+      new Map([...store].filter(([key]) => key.startsWith(prefix))),
+    delete: async (keys) => {
+      for (const key of keys) store.delete(key);
+    },
     get: async (key) => store.get(key),
     put: async (entries) => {
       for (const [k, v] of Object.entries(entries)) store.set(k, v);
@@ -192,7 +197,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 test('folds delta sums across isolates into one series with constant instance id', () => {
   const state = createEmptyAggregateState(1_000_000);
-  const highWater = new Map<string, PageHighWater>();
+  const highWater: PageHighWaters = new Map();
   ingestOtlpMetricsPayload({
     state,
     highWater,
@@ -240,7 +245,7 @@ test('folds delta sums across isolates into one series with constant instance id
 
 test('tracks per-page cumulative high-water marks so repeated browser flushes do not double count', () => {
   const state = createEmptyAggregateState(1_000_000);
-  const highWater = new Map<string, PageHighWater>();
+  const highWater: PageHighWaters = new Map();
   const pageA = '11111111-1111-4111-8111-111111111111';
   const pageB = '22222222-2222-4222-8222-222222222222';
   for (const total of [5, 8, 2]) {
@@ -266,7 +271,7 @@ test('tracks per-page cumulative high-water marks so repeated browser flushes do
 
 test('prunes stale gauges after 10 minutes and caps total active series at MAX_AGGREGATE_SERIES', () => {
   const state = createEmptyAggregateState(1_000_000);
-  const highWater = new Map<string, PageHighWater>();
+  const highWater: PageHighWaters = new Map();
   ingestOtlpMetricsPayload({
     state,
     highWater,

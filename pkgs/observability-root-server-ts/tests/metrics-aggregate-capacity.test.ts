@@ -86,6 +86,11 @@ const timers: Timers = {
 function harness() {
   const stored = new Map<string, unknown>();
   const storage: MetricsAggregateStorage = {
+    list: async ({ prefix }) =>
+      new Map([...stored].filter(([key]) => key.startsWith(prefix))),
+    delete: async (keys) => {
+      for (const key of keys) stored.delete(key);
+    },
     get: async (key) => stored.get(key),
     put: async (entries) => {
       for (const [key, value] of Object.entries(entries))

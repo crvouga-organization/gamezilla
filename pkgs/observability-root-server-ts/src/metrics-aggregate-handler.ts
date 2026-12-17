@@ -12,19 +12,24 @@ import {
   type AggregateState,
   ingestOtlpMetricsPayload,
   MAX_AGGREGATE_SERIES,
-  type PageHighWater,
+  type PageHighWaters,
+  payloadPageIds,
 } from './metrics-aggregate-fold';
+import {
+  loadPageMarks,
+  type MetricsAggregateStorage,
+  pageMarkEntries,
+  prunePageMarks,
+  trimPageCache,
+} from './metrics-aggregate-pages';
+
+export type { MetricsAggregateStorage };
 
 export const METRICS_AGGREGATE_NAME = 'metrics-aggregate';
 export const METRICS_INGEST_PATH = '/__metrics/ingest';
 export const METRICS_FLUSH_PATH = '/__metrics/flush';
 
 const STATE_STORAGE_KEY = 'metrics:state:v1';
-
-export type MetricsAggregateStorage = {
-  get(key: string): Promise<unknown>;
-  put(entries: Record<string, unknown>): Promise<void>;
-};
 
 export type MetricsAggregateFetcher = (request: Request) => Promise<Response>;
 
@@ -44,7 +49,6 @@ export type MetricsAggregatorConfig = {
 type StateBox = {
   state: AggregateState | undefined;
   hydration: Promise<AggregateState> | undefined;
-  dirty: boolean;
   droppedPoints: number;
 };
 
@@ -115,7 +119,7 @@ function loadAggregateState(
 async function handleIngestRequest(input: {
   readonly request: Request;
   readonly box: StateBox;
-  readonly highWater: Map<string, PageHighWater>;
+  readonly highWater: PageHighWaters;
   readonly config: MetricsAggregatorConfig;
 }): Promise<Response> {
   let payload: unknown;
@@ -129,20 +133,29 @@ async function handleIngestRequest(input: {
     input.config.storage,
     input.config.clock
   );
+  const pageIds = payloadPageIds(payload);
+  await loadPageMarks(input.config.storage, input.highWater, pageIds);
+  const nowMs = input.config.clock.now();
   const { droppedPoints } = ingestOtlpMetricsPayload({
     state: loaded,
     highWater: input.highWater,
     payload,
-    nowMs: input.config.clock.now(),
+    nowMs,
     defaultServiceName: input.config.defaultServiceName,
   });
   input.box.droppedPoints += droppedPoints;
-  input.box.dirty = true;
+  const stored = input.config.storage.put({
+    ...pageMarkEntries(input.highWater, pageIds, nowMs),
+    ...aggregateStateEntries(loaded, STATE_STORAGE_KEY),
+  });
+  trimPageCache(input.highWater);
+  await stored;
   return new Response(null, { status: 204 });
 }
 
 async function handleFlushRequest(
   box: StateBox,
+  highWater: PageHighWaters,
   config: MetricsAggregatorConfig
 ): Promise<Response> {
   const loaded = await loadAggregateState(box, config.storage, config.clock);
@@ -171,26 +184,15 @@ async function handleFlushRequest(
       ...(config.onWarn === undefined ? {} : { onWarn: config.onWarn }),
     });
   }
-  if (box.dirty) {
-    box.dirty = false;
-    try {
-      await config.storage.put(
-        aggregateStateEntries(loaded, STATE_STORAGE_KEY)
-      );
-    } catch (error) {
-      box.dirty = true;
-      throw error;
-    }
-  }
+  await prunePageMarks(config.storage, highWater, config.clock.now());
   return new Response(null, { status: ok ? 204 : 502 });
 }
 
 export function createMetricsAggregator(config: MetricsAggregatorConfig) {
-  const highWater = new Map<string, PageHighWater>();
+  const highWater: PageHighWaters = new Map();
   const box: StateBox = {
     state: undefined,
     hydration: undefined,
-    dirty: false,
     droppedPoints: 0,
   };
   return {
@@ -200,7 +202,7 @@ export function createMetricsAggregator(config: MetricsAggregatorConfig) {
         return handleIngestRequest({ request, box, highWater, config });
       }
       if (path === METRICS_FLUSH_PATH && request.method === 'POST') {
-        return handleFlushRequest(box, config);
+        return handleFlushRequest(box, highWater, config);
       }
       return new Response(null, { status: 404 });
     },
