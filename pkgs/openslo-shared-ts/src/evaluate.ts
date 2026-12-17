@@ -191,40 +191,73 @@ function goodWhen(input: EvaluateInput): string {
     : `samples ${op} ${String(value)}`;
 }
 
+const DAY_MS = 86_400_000;
+
+function utcDay(atMs: number): number {
+  return Math.floor(atMs / DAY_MS);
+}
+
+function dailyCheckDays(
+  bounds: WindowBounds,
+  outcomes: readonly Outcome[],
+  days: number
+): number {
+  const seen = new Set(outcomes.map(({ atMs }) => utcDay(atMs)));
+  const today = utcDay(bounds.endMs);
+  const last = seen.has(today) ? today : today - 1;
+  return [...seen].filter((day) => day > last - days && day <= last).length;
+}
+
+function drillDays(
+  bounds: WindowBounds,
+  outcomes: readonly Outcome[],
+  days: number
+): number {
+  return new Set(
+    outcomes.map(({ atMs }) =>
+      Math.min(days - 1, Math.floor((atMs - bounds.startMs) / DAY_MS))
+    )
+  ).size;
+}
+
+function checkSchedule(
+  slo: Slo,
+  days: number
+): 'daily' | 'two-days-per-week' | null {
+  const schedule = slo.labels['evidence-schedule'];
+  if (schedule === undefined) return null;
+  const [only] = schedule;
+  if (schedule.length === 1 && only === 'every-slice') return null;
+  if (
+    schedule.length !== 1 ||
+    days !== 7 ||
+    (only !== 'daily' && only !== 'two-days-per-week')
+  ) {
+    throw new Error(`Invalid evidence schedule for ${slo.name}`);
+  }
+  return only;
+}
+
 function missingCheckDays(
   slo: Slo,
   bounds: WindowBounds,
   outcomes: readonly Outcome[]
 ) {
-  const schedule = slo.labels['evidence-schedule'];
-  if (schedule !== undefined && schedule.length !== 1) {
-    throw new Error(`Invalid evidence schedule for ${slo.name}`);
-  }
-  if (schedule !== undefined && schedule[0] !== 'every-slice') {
-    const dailyMs = 86_400_000;
-    const days = (bounds.endMs - bounds.startMs) / dailyMs;
-    const required = schedule[0] === 'daily' ? days : 2;
-    if (
-      days !== 7 ||
-      (schedule[0] !== 'daily' && schedule[0] !== 'two-days-per-week')
-    ) {
-      throw new Error(`Invalid evidence schedule for ${slo.name}`);
-    }
-    const seen = new Set(
-      outcomes.map(({ atMs }) =>
-        Math.min(days - 1, Math.floor((atMs - bounds.startMs) / dailyMs))
-      )
-    );
-    if (seen.size < required) {
-      return {
-        good: 0,
-        total: required,
-        missing: true as const,
-        label: `${String(seen.size)}/${String(required)} required check days`,
-      };
-    }
-  }
-  return null;
+  const days = (bounds.endMs - bounds.startMs) / DAY_MS;
+  const schedule = checkSchedule(slo, days);
+  if (schedule === null) return null;
+  const required = schedule === 'daily' ? days : 2;
+  const seen =
+    schedule === 'daily'
+      ? dailyCheckDays(bounds, outcomes, days)
+      : drillDays(bounds, outcomes, days);
+  if (seen >= required) return null;
+  return {
+    good: 0,
+    total: required,
+    missing: true as const,
+    label: `${String(seen)}/${String(required)} required check days`,
+  };
 }
 
 function countSlices(
