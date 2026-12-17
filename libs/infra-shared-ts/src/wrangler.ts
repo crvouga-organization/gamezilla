@@ -16,6 +16,7 @@ export type WorkerResources = {
 };
 
 export const HYPERDRIVE_BINDING = 'HYPERDRIVE';
+export const SELF_BINDING = 'SELF';
 
 type Migration = {
   readonly tag: string;
@@ -117,6 +118,7 @@ export function renderWranglerConfig(
     },
   };
   rendered['placement'] = databasePlacement(GLOBAL.planetscale.region);
+  rendered['services'] = [{ binding: SELF_BINDING, service: workerName(env) }];
   if (resources.hyperdriveId !== undefined) {
     rendered['hyperdrive'] = [
       { binding: HYPERDRIVE_BINDING, id: resources.hyperdriveId },

@@ -6,6 +6,7 @@ import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
 type SqlClient = Awaited<ReturnType<ServerEnv['openSqlClient']>>;
 
 const counts = { composed: 0, queried: 0, closed: 0 };
+const handoff = { active: false, requests: 0, opened: 0, openedOutside: 0 };
 const db: SqlClient = {
   connect: async () => {},
   disconnect: async () => {},
@@ -20,15 +21,19 @@ const db: SqlClient = {
   },
 };
 await mock.module('@libs/app-root-server-ts/open-request-db-postgres', () => ({
-  openRequestDb: async () => ({
-    kind: 'postgres',
-    sqlClient: db,
-    pool: {
-      end: async () => {
-        counts.closed++;
+  openRequestDb: async () => {
+    handoff.opened++;
+    if (!handoff.active) handoff.openedOutside++;
+    return {
+      kind: 'postgres',
+      sqlClient: db,
+      pool: {
+        end: async () => {
+          counts.closed++;
+        },
       },
-    },
-  }),
+    };
+  },
 }));
 await mock.module('@libs/app-root-server-ts/object-store', () => ({
   createApiObjectStore: async () => ({}),
@@ -71,6 +76,21 @@ const env = {
   DEPLOYMENT_PROTECTION: 'production',
   DEPLOYMENT_ENVIRONMENT: 'prd',
   OBSERVABILITY_METRICS_URL: metricsUrl,
+  ...(process.argv.includes('--self-binding')
+    ? {
+        SELF: {
+          fetch: async (request: Request) => {
+            handoff.requests++;
+            handoff.active = true;
+            try {
+              return await worker.fetch(request, env, ctx);
+            } finally {
+              handoff.active = false;
+            }
+          },
+        },
+      }
+    : {}),
 };
 await worker.fetch(new Request('https://api.example/api/health'), env, ctx);
 await Promise.all(background.splice(0));
@@ -90,11 +110,21 @@ await Promise.all(background.splice(0));
 const cronMetricExports = metrics.length;
 await worker.fetch(new Request('https://api.example/api/health'), env, ctx);
 await Promise.all(background.splice(0));
+const openedByCron = handoff.opened;
+await worker.fetch(
+  new Request('https://api.example/api/scheduled-round', { method: 'POST' }),
+  env,
+  ctx
+);
+await Promise.all(background.splice(0));
 process.stdout.write(
   JSON.stringify({
     composed: counts.composed,
     queried: counts.queried > 0,
     closed: counts.closed,
+    handoffs: handoff.requests,
+    openedOutsideHandoff: handoff.openedOutside,
+    openedByPublicRequest: handoff.opened - openedByCron,
     fetchMetricExports: fetchMetricExports + metrics.length - cronMetricExports,
     metrics,
   })

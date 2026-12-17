@@ -1,0 +1,4 @@
+{
+  "summary": "Cloudflare placement applies only to fetch handlers, so the once-a-minute cron round ran wherever Cloudflare had spare machines, far from the one region Postgres lives in, and every statement it made paid the distance. That kept \"Storage answers quickly\" and \"Storage never lags\" failing. The cron now hands its round to the same Worker's placed fetch over a service binding.",
+  "regressionTest": "apps/product-api-ts/tests/worker-cron-bootstrap.test.ts"
+}
