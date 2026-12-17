@@ -1,6 +1,6 @@
 // @io-wall-ok filesystem process environment
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { findChrome } from '@pkgs/ui-testing-bun-webview-server-ts/test-browser';
 import { liveScreenPaths } from '../src/live-screen-paths';
@@ -20,6 +20,7 @@ const CATEGORIES = [
 ] as const;
 
 const FLOOR = 90;
+const RECORDING_ATTEMPTS = 3;
 
 type LighthouseReport = {
   readonly runtimeError?: {
@@ -301,6 +302,24 @@ const FORM_FACTOR = {
   desktop: ['--preset=desktop'],
 } as const satisfies Record<AuditRun['form'], readonly string[]>;
 
+export async function recordAudit(
+  record: () => Promise<number | null>,
+  reportedError: () => string | undefined
+): Promise<void> {
+  for (let attempt = 1; attempt <= RECORDING_ATTEMPTS; attempt += 1) {
+    const code = await record();
+    if (code === 0) return;
+    if (attempt === RECORDING_ATTEMPTS || reportedError() !== 'NO_NAVSTART')
+      throw new Error(`lighthouse exited ${String(code)}`);
+  }
+}
+
+function reportedRuntimeError(out: string): string | undefined {
+  if (!existsSync(out)) return undefined;
+  return parseLighthouseReport(JSON.parse(readFileSync(out, 'utf8')))
+    .runtimeError?.code;
+}
+
 async function runLighthouse(
   url: string,
   form: AuditRun['form'],
@@ -316,17 +335,18 @@ async function runLighthouse(
     '--only-categories=performance,accessibility,best-practices,seo',
     ...FORM_FACTOR[form],
   ];
-  await new Promise<void>((ready, reject) => {
-    const child = spawn('bunx', ['lighthouse@13.7.0', ...args], {
-      stdio: 'inherit',
-      env: { ...process.env, CHROME_PATH: chrome },
+  const record = (): Promise<number | null> => {
+    rmSync(out, { force: true });
+    return new Promise((exited, reject) => {
+      const child = spawn('bunx', ['lighthouse@13.7.0', ...args], {
+        stdio: 'inherit',
+        env: { ...process.env, CHROME_PATH: chrome },
+      });
+      child.on('error', reject);
+      child.on('exit', exited);
     });
-    child.on('error', reject);
-    child.on('exit', (code) => {
-      if (code === 0) ready();
-      else reject(new Error(`lighthouse exited ${String(code)}`));
-    });
-  });
+  };
+  await recordAudit(record, () => reportedRuntimeError(out));
 }
 
 function isTable(value: unknown): value is Record<string, unknown> {

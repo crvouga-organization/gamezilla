@@ -1,0 +1,4 @@
+{
+  "summary": "One Lighthouse run that lost the navigation from its trace failed the nightly performance audit without measuring anything.",
+  "regressionTest": "apps/product-ts/scripts/lighthouse-audit.test.ts"
+}

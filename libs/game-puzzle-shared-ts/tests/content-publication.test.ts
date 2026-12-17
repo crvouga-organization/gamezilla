@@ -287,3 +287,26 @@ test('republishing after an edition soft-deletion restores the revision and adva
     });
   });
 });
+
+// regression: replayed-publication-left-the-puzzle-a-draft
+test('replaying a publication over an older document row publishes it again', async () => {
+  await withContentFixture(async (fixture) => {
+    const { db } = fixture;
+    await createContentFixture(fixture, { id: 'river', title: 'River' });
+    await publishContentFixture(fixture, 'river');
+    await db.run(sql`
+      UPDATE puzzle_content_documents
+      SET status = ${'draft'}, publication_count = ${0}, published_revision_id = ${null}
+      WHERE id = ${'river'}
+    `);
+    await publishContentFixture(fixture, 'river');
+    expect(await readContentDocument(db, 'river')).toMatchObject({
+      status: 'published',
+      publication_count: 1,
+      published_revision_id: 'river-first',
+    });
+    expect(await readContentRevision(db, 'river-first')).toMatchObject({
+      edition: 1,
+    });
+  });
+});
