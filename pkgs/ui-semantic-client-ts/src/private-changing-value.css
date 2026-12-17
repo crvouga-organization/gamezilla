@@ -14,7 +14,3 @@
 [data-value-explanations] > * {
   grid-area: 1 / 1;
 }
-
-[data-value-explanations] > [aria-hidden="true"] {
-  visibility: hidden;
-}

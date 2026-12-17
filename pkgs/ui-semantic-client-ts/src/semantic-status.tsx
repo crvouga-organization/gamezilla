@@ -247,9 +247,14 @@ export function ValueExplanation<T>(props: {
     <Text variant="inherit" dataSet={{ 'value-explanations': '' }}>
       <For each={props.possibilities}>
         {(value) => (
-          <Text variant="inherit" aria-hidden={props.current !== value}>
+          <span
+            aria-hidden={props.current === value ? 'false' : 'true'}
+            style={{
+              visibility: props.current === value ? 'visible' : 'hidden',
+            }}
+          >
             {props.describe(value)}
-          </Text>
+          </span>
         )}
       </For>
     </Text>

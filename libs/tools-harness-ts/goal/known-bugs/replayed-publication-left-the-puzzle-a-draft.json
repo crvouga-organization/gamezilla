@@ -1,0 +1,4 @@
+{
+  "summary": "A publication replayed over an older server row stopped at its own local edition, so the author saw the published puzzle as a draft and could not add it to a pack.",
+  "regressionTest": "libs/game-puzzle-shared-ts/tests/content-publication.test.ts"
+}

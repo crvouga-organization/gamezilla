@@ -7,6 +7,7 @@ import {
   categoryScores,
   lighthouseFailures,
   performanceDiagnostics,
+  recordAudit,
 } from './lighthouse-audit';
 import { startDistServer } from './lighthouse-dist-server';
 import {
@@ -325,4 +326,31 @@ test('every route is visited at every size, and visiting none fails', async () =
   expect(await routeShiftFailures('http://127.0.0.1:1', [])).toEqual([
     'no app route was visited',
   ]);
+});
+
+// regression: lighthouse-lost-trace-failed-the-audit
+test('only a recording that lost its navigation is made again', async () => {
+  const run = async (codes: readonly number[], error: string) => {
+    let attempts = 0;
+    const outcome = await recordAudit(
+      () => Promise.resolve(codes[attempts++] ?? 0),
+      () => error
+    ).then(
+      () => 'recorded',
+      () => 'failed'
+    );
+    return { attempts, outcome };
+  };
+  expect(await run([1, 0], 'NO_NAVSTART')).toEqual({
+    attempts: 2,
+    outcome: 'recorded',
+  });
+  expect(await run([1, 1, 1, 1], 'NO_NAVSTART')).toEqual({
+    attempts: 3,
+    outcome: 'failed',
+  });
+  expect(await run([1, 0], 'NO_FCP')).toEqual({
+    attempts: 1,
+    outcome: 'failed',
+  });
 });

@@ -1,0 +1,4 @@
+{
+  "summary": "The hidden wording that holds a row count width was hidden only by a stylesheet, so the accessibility audit read it as visible label text missing from the row name.",
+  "regressionTest": "pkgs/ui-semantic-client-ts/tests/value-explanation.test.tsx"
+}
