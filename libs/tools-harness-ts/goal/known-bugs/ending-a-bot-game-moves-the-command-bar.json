@@ -1,0 +1,4 @@
+{
+  "summary": "When a game against bots ended, Hint and Resign left the command bar and Moves, History and the game menu moved and widened under the player's finger. Both now stay in place, unusable, as the answers in a game against a person already did.",
+  "regressionTest": "libs/game-session-client-ts/tests/game-frame-end-places.test.tsx"
+}

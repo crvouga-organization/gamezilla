@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone, opening Quoridor's coordinate controls pulled the board area up by 48px and padded it back down. The board did not visibly move, but the browser measures what it holds against that area, so it counted as a layout shift and failed the King of the Hill checks in production. The area now keeps its place and lets the wall decision draw above it.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/storybook/quoridor-regressions/integration.checks.ts"
+}
