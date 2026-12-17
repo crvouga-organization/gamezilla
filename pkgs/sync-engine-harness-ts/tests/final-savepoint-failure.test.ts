@@ -9,12 +9,18 @@ import {
   openFinalSavepoint,
 } from './final-savepoint-fixture';
 
+const FAULTS = [
+  { name: 'earlier observability', stage: 'observability', at: 1 },
+  { name: 'late observability', stage: 'observability', at: 2 },
+  { name: 'late fanout', stage: 'fanout', at: 1 },
+] as const;
+
 for (const driver of ['sqlite', 'postgres'] as const)
-  for (const stage of ['observability', 'fanout'] as const)
-    test(`late ${stage} failure rolls the entire HTTP batch back before acknowledgement (${driver})`, async () => {
+  for (const { name, stage, at } of FAULTS)
+    test(`${name} failure rolls the entire HTTP batch back before acknowledgement (${driver})`, async () => {
       const h = await openFinalSavepoint(driver);
       try {
-        h.arm(stage, stage === 'observability' ? 2 : 1);
+        h.arm(stage, at);
         const rows = [noteRow('milk', 1), noteRow('bread', 2)];
         expect((await h.send(rows)).status).toBe(503);
         expect(await h.notes()).toEqual([]);
