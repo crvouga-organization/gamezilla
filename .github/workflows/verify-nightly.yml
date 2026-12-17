@@ -632,6 +632,7 @@ jobs:
         timeout-minutes: ${{ fromJSON(steps.budget.outputs.minutes) }}
         with:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: ${{ github.ref == 'refs/heads/main' && 'configured' || 'fixture' }}
           tools: bun gh
       - name: verify-nightly:end
         id: verdict

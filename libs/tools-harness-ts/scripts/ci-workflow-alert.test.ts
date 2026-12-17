@@ -118,3 +118,14 @@ test.each([
 );
 
 const OUTSIDE_VERDICT = new Set<string>();
+
+// regression: nightly-result-recorded-under-fixture-identity
+test.each([
+  ['health.yml', 'health-verdict'],
+  ['verify-nightly.yml', 'verify-nightly-end'],
+])('%s records its result under this repository identity', (file, jobName) => {
+  const setup = workflow(file).jobs[jobName]?.steps?.find(
+    (step) => step.uses === './.github/actions/setup'
+  );
+  expect(setup?.with?.['product-identity-mode']).toMatch(/\bconfigured\b/);
+});
