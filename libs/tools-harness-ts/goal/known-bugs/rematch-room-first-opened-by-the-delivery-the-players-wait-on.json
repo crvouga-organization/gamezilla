@@ -1,0 +1,4 @@
+{
+  "summary": "A rematch's room was first opened by the delivery that fills it, so both players waited while a new room started, and the old game's room waited behind it. Fixed by opening the rematch's room as soon as it is offered.",
+  "regressionTest": "libs/game-session-server-ts/tests/match-room-opening.test.ts"
+}
