@@ -1,0 +1,4 @@
+{
+  "summary": "Space cards on the Spaces tab appeared without their menu, then the menu loaded and pushed each card's title, text and label aside. Fixed: the list is shown once the code for the card menu has loaded too.",
+  "regressionTest": "libs/spaces-client-ts/tests/spaces-lobby-first-paint.test.tsx"
+}
