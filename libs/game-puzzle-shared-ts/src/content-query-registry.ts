@@ -1,6 +1,7 @@
 import {
   puzzleContentAttemptsOwned,
   puzzleContentCompletionsOwned,
+  puzzleContentPackProgress,
   puzzleContentPositionsOwned,
 } from './attempt-query';
 import {
@@ -25,5 +26,6 @@ export const CONTENT_QUERIES = [
   puzzleContentAttemptsOwned,
   puzzleContentPositionsOwned,
   puzzleContentCompletionsOwned,
+  puzzleContentPackProgress,
   puzzleContentDocumentsById,
 ] as const;

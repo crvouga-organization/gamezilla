@@ -2,9 +2,13 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+import {
+  DEFAULT_QUERY_LIMIT,
+  type QueryCtx,
+} from '@pkgs/sync-engine-shared-ts/queries-types';
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 import * as z from 'zod';
+import { bundledIdPattern } from './bundled-content';
 import { CONTENT_PAGE_SIZE, contentIds } from './content-query-scope';
 import { contentId } from './content-types';
 
@@ -146,6 +150,34 @@ export const puzzleContentCompletionsOwned = defineQuery({
       puzzle_content_completions: await ctx.db.query(
         sql`SELECT * FROM puzzle_content_completions WHERE owner_id = ${ctx.env.actorId} AND puzzle_revision_id IN (${contentIds(revisionIds)}) ORDER BY id`
       ),
+    };
+  },
+});
+
+export const PACK_PROGRESS_LIMIT = DEFAULT_QUERY_LIMIT * 2;
+
+export const puzzleContentPackProgress = defineQuery({
+  name: 'puzzleContentPackProgress',
+  params: z.object({ gameId: contentId }).strict(),
+  sampleParams: { gameId: 'game' },
+  limit: PACK_PROGRESS_LIMIT,
+  authorize: queryRequires(PERMISSION.puzzlesPlay),
+  async run(ctx, { gameId }) {
+    const actor = ctx.env.actorId;
+    const bundled = bundledIdPattern(gameId);
+    const [attempts, completions] = await Promise.all([
+      ctx.db.query(sql`
+      SELECT * FROM puzzle_content_attempts WHERE owner_id = ${actor} AND game_id = ${gameId} AND pack_revision_id LIKE ${bundled}
+        AND NOT EXISTS (SELECT c.id FROM puzzle_content_completions c WHERE c.owner_id = ${actor} AND c.puzzle_revision_id = puzzle_content_attempts.source_id)
+        ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
+    `),
+      ctx.db.query(
+        sql`SELECT * FROM puzzle_content_completions WHERE owner_id = ${actor} AND puzzle_revision_id LIKE ${bundled} ORDER BY id`
+      ),
+    ]);
+    return {
+      ...(await loadAttemptDetails(ctx, actor, attempts)),
+      puzzle_content_completions: completions,
     };
   },
 });

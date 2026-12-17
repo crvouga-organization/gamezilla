@@ -147,6 +147,7 @@ const QUERY_NAMES = [
   'puzzleContentEditions',
   'puzzleContentOwned',
   'puzzleContentPackItems',
+  'puzzleContentPackProgress',
   'puzzleContentPlatformPacks',
   'puzzleContentPositionsOwned',
   'puzzleContentPublished',

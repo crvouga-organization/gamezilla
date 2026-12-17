@@ -1,0 +1,4 @@
+{
+  "summary": "Opening a puzzle game asked for progress and unfinished attempts once per shipped pack, so a game with 33 packs sent about a hundred queries on every visit and loads went over a second. It now asks once per game.",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/content-platform-pack-preload.test.ts"
+}

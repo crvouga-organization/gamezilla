@@ -130,40 +130,54 @@ function viewRequests(selection: Selection): Plan {
   }
 }
 
-function rootBatchRequests(
+function editionRequests(
   rootIds: readonly string[],
-  items: PackDefinition['items'],
-  hydrated = false
+  items: PackDefinition['items']
 ): Plan {
-  const editionIds = [
+  return [
+    ...batches('puzzleContentEditions', editionIdsOf(rootIds, items)),
+    ...batches(
+      'puzzleContentDocumentsById',
+      items
+        .filter((item) => item.revisionId === null)
+        .map((item) => item.puzzleId)
+    ),
+  ];
+}
+
+function editionIdsOf(
+  rootIds: readonly string[],
+  items: PackDefinition['items']
+): string[] {
+  return [
     ...rootIds,
     ...items.flatMap((item) =>
       item.revisionId === null ? [] : [item.revisionId]
     ),
   ];
-  const unresolvedPuzzleIds = items
-    .filter((item) => item.revisionId === null)
-    .map((item) => item.puzzleId);
+}
+
+function rootBatchRequests(
+  rootIds: readonly string[],
+  items: PackDefinition['items']
+): Plan {
   return [
-    ...(hydrated
-      ? []
-      : [
-          ...batches('puzzleContentEditions', editionIds),
-          ...batches('puzzleContentDocumentsById', unresolvedPuzzleIds),
-        ]),
-    ...batches('puzzleContentCompletionsOwned', editionIds, 'revisionIds'),
+    ...editionRequests(rootIds, items),
+    ...batches(
+      'puzzleContentCompletionsOwned',
+      editionIdsOf(rootIds, items),
+      'revisionIds'
+    ),
   ];
 }
 
-function packRequests(
-  gameId: string,
-  revisionId: string,
-  hydrated = false
-): Plan {
+function packItemsRequest(revisionId: string): Plan {
+  return [{ name: 'puzzleContentPackItems', params: { revisionId } }];
+}
+
+function packRequests(gameId: string, revisionId: string): Plan {
   return [
-    ...(hydrated
-      ? []
-      : [{ name: 'puzzleContentPackItems', params: { revisionId } }]),
+    ...packItemsRequest(revisionId),
     {
       name: 'puzzleContentAttemptsOwned',
       params: { gameId, packRevisionId: revisionId, unfinishedOnly: true },
@@ -189,20 +203,22 @@ export function contentSubscriptionPlan(selection: Selection): Plan {
 export function contentPreloadPlan(selection: Selection): Plan {
   const { content, gameId } = selection;
   const loaded = new Set(content.revisions.map((edition) => edition.id));
-  return content.revisions
-    .filter(
-      (edition) => edition.kind === 'pack' && isBundledContent(edition.id)
-    )
-    .flatMap((pack) => {
+  const packs = content.revisions.filter(
+    (edition) => edition.kind === 'pack' && isBundledContent(edition.id)
+  );
+  if (packs.length === 0) return [];
+  return [
+    { name: 'puzzleContentPackProgress', params: { gameId } },
+    ...packs.flatMap((pack) => {
       const items = decodePackDefinition(pack.definition)?.items ?? [];
       const hydrated =
         items.length > 0 &&
         items.every(
           (item) => item.revisionId !== null && loaded.has(item.revisionId)
         );
-      return [
-        ...rootBatchRequests([pack.id], items, hydrated),
-        ...packRequests(gameId, pack.id, hydrated),
-      ];
-    });
+      return hydrated
+        ? []
+        : [...editionRequests([pack.id], items), ...packItemsRequest(pack.id)];
+    }),
+  ];
 }
