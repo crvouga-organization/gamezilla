@@ -28,11 +28,17 @@ type QueryAuthorize<P> = {
   bivarianceHack(ctx: QueryCtx, params: P): Promise<boolean>;
 }['bivarianceHack'];
 
+export type QueryTables = Readonly<Record<string, readonly QueryRow[]>>;
+
 type QueryRun<P> = {
+  bivarianceHack(ctx: QueryCtx, params: P): Promise<QueryTables>;
+}['bivarianceHack'];
+
+type QueryRunMany<P> = {
   bivarianceHack(
     ctx: QueryCtx,
-    params: P
-  ): Promise<Readonly<Record<string, readonly QueryRow[]>>>;
+    params: readonly P[]
+  ): Promise<readonly QueryTables[]>;
 }['bivarianceHack'];
 
 type QueryEntryChannel<P> = {
@@ -51,6 +57,7 @@ export type QueryDef<
   readonly authority: 'server';
   readonly name: string;
   readonly run: QueryRun<P>;
+  readonly runMany?: QueryRunMany<P>;
   readonly limit?: number;
   readonly limitIsDefault?: boolean;
   readonly params?: StandardSchemaV1<unknown, P>;
