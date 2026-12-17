@@ -265,6 +265,35 @@ test('two-seat listeners retain their relative turn alongside frame instructions
   );
 });
 
+// regression: matched-status-words-slide-sideways-when-they-change
+test('changed live-play words are a new line, not the old one pushed sideways', () => {
+  const [line, setLine] = createSignal('You play the right paddle.');
+  const view = renderMatchFrame(frameFixture(), () => (
+    <MultiplayerStatus
+      game={MATCH}
+      viewer={VIEWER}
+      winnerName="Bob"
+      lowOnTime={null}
+      boardLine={line()}
+    />
+  ));
+  const drawn = () =>
+    view
+      .getByTestId('multiplayer-announcement')
+      .querySelector('[data-turn-pill-line="title"]');
+  for (const said of [
+    'Paused while a player returns.',
+    'Reconnecting. Your paddle moves again when the game returns.',
+    'You play the right paddle.',
+  ]) {
+    const before = drawn();
+    setLine(said);
+    flush();
+    expect(drawn()).toHaveTextContent(said);
+    expect(before?.isConnected).toBe(false);
+  }
+});
+
 test('winning adds no mark that would push the turn line sideways', () => {
   const [game, setGame] = createSignal(MATCH);
   const view = renderMatchFrame(
