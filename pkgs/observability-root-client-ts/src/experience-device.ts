@@ -225,6 +225,7 @@ export function installDeviceExperience(args: {
   readonly now: () => number;
   readonly timers: IntervalTimers;
   readonly paint: PaintSchedulers;
+  readonly send: () => void;
 }): () => void {
   const { window } = args;
   const document = window.document;

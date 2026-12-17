@@ -80,6 +80,13 @@ function readMemory(
   if (used !== undefined) record(used);
 }
 
+function recordIdleMemory(window: BrowserWindow, send: () => void): void {
+  readMemory(window, (bytes) => {
+    recordExperience('idle-memory', bytes);
+    send();
+  });
+}
+
 function createBusyHeartbeat(
   args: { readonly now: () => number; readonly timers: IntervalTimers },
   seen: (span: Span) => void
@@ -108,6 +115,7 @@ export function installIdleExperience(args: {
   readonly window: BrowserWindow;
   readonly now: () => number;
   readonly timers: IntervalTimers;
+  readonly send: () => void;
 }): () => void {
   const { window } = args;
   const idle = createIdleWatch();
@@ -131,8 +139,7 @@ export function installIdleExperience(args: {
     frames = frames.filter(
       (span) => span.startTime + span.duration > at - LONG_FRAME_KEEP_MS
     );
-    if (due.memory)
-      readMemory(window, (bytes) => recordExperience('idle-memory', bytes));
+    if (due.memory) recordIdleMemory(window, args.send);
   };
   const active = (): void => idle.active(args.now());
   const visibility = (): void => {
