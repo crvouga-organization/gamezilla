@@ -7,9 +7,11 @@ export type HyperdriveBinding = {
   readonly connectionString: string;
 };
 
-export type WorkerAssets = {
+export type ServiceBinding = {
   readonly fetch: (request: Request) => Promise<Response>;
 };
+
+export type WorkerAssets = ServiceBinding;
 
 export type ApiWorkerEnv = {
   SECRETS_ENV?: string;
@@ -41,6 +43,7 @@ export type ApiWorkerEnv = {
   PUBSUB_HUB?: RoomNamespace;
   HYPERDRIVE?: HyperdriveBinding;
   ASSETS?: WorkerAssets;
+  SELF?: ServiceBinding;
   [key: string]:
     | string
     | RoomNamespace

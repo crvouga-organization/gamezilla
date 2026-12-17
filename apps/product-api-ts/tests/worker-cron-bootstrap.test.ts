@@ -67,6 +67,21 @@ test('deployed cron exports bounded metrics and releases each database session',
   expectScheduledMetrics(metrics);
 }, 60_000);
 
+// regression: cron-round-runs-far-from-its-database
+test('a deployed cron runs its round inside a placed fetch of the same Worker', async () => {
+  const { result } = await runWorker('--self-binding');
+  expect(result).toMatchObject({
+    composed: 1,
+    queried: true,
+    closed: 2,
+    handoffs: 2,
+    openedOutsideHandoff: 0,
+    openedByPublicRequest: 0,
+    fetchMetricExports: 0,
+  });
+  expectScheduledMetrics(arrayField(result, 'metrics'));
+}, 60_000);
+
 function arrayField(value: unknown, key: string): readonly unknown[] {
   if (typeof value !== 'object' || value === null || !(key in value))
     throw new Error(`Missing ${key} in worker metrics`);
