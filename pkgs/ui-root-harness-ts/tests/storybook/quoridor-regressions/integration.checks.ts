@@ -47,6 +47,25 @@ test('storybook integration: Quoridor phone keeps the hill board and coordinate 
   await placeByCoordinate(page, info, 'hill');
 });
 
+// regression: quoridor-coordinates-shift-board-region
+test('storybook integration: opening Quoridor coordinates on a phone leaves the board area where it was', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectQuoridorStoryPasses(
+    page,
+    'screens-games-quoridor-hill--direct-manipulation',
+    'system'
+  );
+  const region = page.locator('[data-game-board]');
+  const closed = await region.boundingBox();
+  await page.getByTestId('game-session-board-coordinates').press('Enter');
+  await expect(
+    page.getByTestId('game-session-board-precise-target')
+  ).toBeVisible();
+  expect((await region.boundingBox())?.y).toBe(closed?.y);
+});
+
 async function placeByCoordinate(
   page: Page,
   info: TestInfo,
