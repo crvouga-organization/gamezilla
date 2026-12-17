@@ -1,0 +1,4 @@
+{
+  "summary": "The metrics aggregator forgot what it had counted from a page on every restart or 15 idle minutes while keeping the total, so one page's loads were counted again and again in production objectives.",
+  "regressionTest": "pkgs/observability-root-server-ts/tests/metrics-aggregate-page-replay.test.ts"
+}
