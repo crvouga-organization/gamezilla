@@ -15,7 +15,7 @@ export function registerSpaceWithdrawal(
     id: 'spaces-room-membership',
     on: spaceRoomMembershipChanged,
     handler: async (ctx, payload) => {
-      await rooms.send(
+      const sent = await rooms.send(
         spaceRoomTopic(payload.spaceId),
         `space-membership:${payload.id}`,
         ApplySpaceMembership({
@@ -31,6 +31,7 @@ export function registerSpaceWithdrawal(
           relation,
           spaceId: payload.spaceId,
           commandId: `space-restrictions:${payload.id}`,
+          sent,
         });
       if (payload.change !== 'joined')
         await rooms.disconnect(
