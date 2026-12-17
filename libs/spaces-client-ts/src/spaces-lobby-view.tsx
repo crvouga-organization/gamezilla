@@ -1,8 +1,9 @@
 import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-handles';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import type {
-  SpaceCardData,
-  SpaceCardQuickActions,
+import {
+  type SpaceCardData,
+  type SpaceCardQuickActions,
+  useSpaceCardsComplete,
 } from '@pkgs/collab-ui-client-ts/space-directory';
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
@@ -30,7 +31,7 @@ export function preloadSpacesList(): Promise<void> {
   return SpacesList.preload().then(() => undefined);
 }
 
-function useSpaceCardsComplete(enabled: Accessor<boolean>): Accessor<boolean> {
+function useSpaceListComplete(enabled: Accessor<boolean>): Accessor<boolean> {
   const [complete, setComplete] = createSignal(
     SpacesList.isLoaded?.() ?? false
   );
@@ -169,7 +170,9 @@ function EmptyLobbyBody(props: {
         spaces={[]}
         onOpenSpace={props.onOpenSpace}
       />
-      <SpacesEmptyState />
+      <Show when={props.hostedCount === 0}>
+        <SpacesEmptyState />
+      </Show>
     </>
   );
 }
@@ -266,7 +269,9 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
   const hosted = createMemo(() =>
     props.spaces.filter((space) => space.hostedByViewer)
   );
-  const complete = useSpaceCardsComplete(() => props.spaces.length > 0);
+  const listed = () => props.spaces.length > 0;
+  const listComplete = useSpaceListComplete(listed);
+  const menusComplete = useSpaceCardsComplete(listed);
   const shared = createMemo(() =>
     props.spaces.filter((space) => !space.hostedByViewer)
   );
@@ -288,7 +293,8 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
   return (
     <Show
       when={
-        props.status === 'ready' && (props.spaces.length === 0 || complete())
+        props.status === 'ready' &&
+        (props.spaces.length === 0 || (listComplete() && menusComplete()))
       }
       fallback={
         <Section purpose="process">
