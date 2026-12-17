@@ -82,3 +82,25 @@ test('on a desktop every settings group says what it holds in a short line', () 
   expect(descriptions.length).toBeGreaterThan(2);
   for (const text of descriptions) expect(text.length).toBeLessThanOrEqual(24);
 });
+
+test('the companion count holds the finished count\u2019s room while it climbs', () => {
+  renderChrome(() => (
+    <SettingsScreenView
+      connectivity="online"
+      offline={false}
+      companion={{ saved: 0, total: 120, busy: true }}
+      canViewBilling={false}
+      version="1.0.0"
+      bugReportsWaiting={0}
+      onReportBug={() => undefined}
+      onOfflineChange={() => undefined}
+      onNavigate={() => undefined}
+    />
+  ));
+  expect(screen.getByText('0 of 120').getAttribute('aria-hidden')).toBe(
+    'false'
+  );
+  expect(screen.getByText('120 of 120').getAttribute('aria-hidden')).toBe(
+    'true'
+  );
+});

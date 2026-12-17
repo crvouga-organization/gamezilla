@@ -69,6 +69,7 @@ Then(
       });
       await tap(ui, tab('general'));
       await tap(ui, Handles.spaceRename);
+      await expectVisible(ui, Handles.spaceRenameInput);
       const input = ui.get(Handles.spaceRenameInput);
       await input.clear();
       await input.input('Quoridor club');

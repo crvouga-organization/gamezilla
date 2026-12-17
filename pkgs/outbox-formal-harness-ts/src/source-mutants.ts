@@ -10,15 +10,16 @@ export const SOURCE_MUTANTS: readonly Mutant[] = [
     id: 'lock-no-token',
     file: 'delivery-claim.ts',
     search:
-      '      AND claimed_until = ${claim.claimed_until}\n      AND available_at <= ${nowIso}\n',
-    replace: '      AND available_at <= ${nowIso}\n',
+      '      AND claimed_until = ${claim.claimed_until}\n      AND (available_at <= ${nowIso}) IS TRUE',
+    replace: '      AND (available_at <= ${nowIso}) IS TRUE',
     model: 'delivery-mutant-lock-no-token.cfg',
     killedBy: fencing('cannot lock the delivery'),
   },
   {
     id: 'lock-no-processed',
     file: 'delivery-claim.ts',
-    search: 'AND attempts = ${claim.attempts} AND processed_at IS NULL',
+    search:
+      'AND attempts = ${claim.attempts} AND (processed_at IS NULL) IS TRUE',
     replace: 'AND attempts = ${claim.attempts}',
     model: 'delivery-mutant-lock-no-processed.cfg',
     killedBy: fencing('never locked to run twice'),
@@ -27,8 +28,8 @@ export const SOURCE_MUTANTS: readonly Mutant[] = [
     id: 'lock-no-due',
     file: 'delivery-claim.ts',
     search:
-      '      AND claimed_until = ${claim.claimed_until}\n      AND available_at <= ${nowIso}\n',
-    replace: '      AND claimed_until = ${claim.claimed_until}\n',
+      '      AND claimed_until = ${claim.claimed_until}\n      AND (available_at <= ${nowIso}) IS TRUE',
+    replace: '      AND claimed_until = ${claim.claimed_until}',
     model: 'delivery-mutant-lock-no-due.cfg',
     killedBy: fencing('not locked early'),
   },
@@ -57,8 +58,9 @@ export const SOURCE_MUTANTS: readonly Mutant[] = [
   {
     id: 'reschedule-no-token',
     file: 'reschedule-conflict.ts',
-    search: '           AND claimed_until = ${claim.claimed_until}\n',
-    replace: '',
+    search: 'WHERE ${heldClaim(claim, new Date(now).toISOString())}',
+    replace:
+      'WHERE id = ${claim.id} AND attempts = ${claim.attempts} AND processed_at IS NULL',
     model: 'delivery-mutant-reschedule-no-token.cfg',
     killedBy: fencing('cannot reschedule the delivery'),
   },

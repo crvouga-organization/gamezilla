@@ -87,6 +87,9 @@ export function GameSessionBoardLayout(props: SessionPlay): JSX.Element {
         mode={props.session.mode}
         phase={props.session.phase}
         canFlip={!!props.session.canFlip}
+        seats={
+          props.session.table.others.length + (props.session.table.near ? 1 : 0)
+        }
         status={
           <Show
             when={active()}
