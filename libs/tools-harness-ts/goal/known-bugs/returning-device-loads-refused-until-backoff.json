@@ -1,0 +1,4 @@
+{
+  "summary": "After one request failed to reach the app, every load was refused unsent until the health probe's backoff (up to 30 s) succeeded. Coming back to the app or back online did not re-check, so loads made on return failed at once although the network was fine again.",
+  "regressionTest": "libs/app-root-client-ts/tests/origin-recheck-on-return.test.ts"
+}

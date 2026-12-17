@@ -48,6 +48,7 @@ import { createTimerAnimationFramePort } from './in-memory-client-ports';
 import { clearLocalDatabaseReady } from './local-db-boot-marker';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { offlineNetworkError } from './offline-network-http';
+import { onDeviceReturn } from './on-device-return';
 import { webDevicePorts } from './test-device-ports';
 import {
   createWallOpenAuthSession,
@@ -343,14 +344,15 @@ async function resetWallLocalStorage(
 export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
   const serverUrl = args.serverUrl ?? getServerBaseUrl();
   const innerFetch = measuredApiFetch(args, serverUrl);
+  const platform = wallPlatformSurface(args);
   const availability = createHealthOriginAvailability({
     healthUrl: apiHealthUrl(serverUrl),
     fetch: innerFetch,
     timers: wallTimers,
     clock: wallClock,
+    onDeviceReturn: onDeviceReturn(platform.lifecycle),
   });
   const server = createOriginAwareFetch({ fetch: innerFetch, availability });
-  const platform = wallPlatformSurface(args);
   const pubsubLogger = createLogger({ name: 'pubsub', now: wallClock.now });
   const kv = new KvImplWeb();
   const geolocation = wallWebGeolocationPort();

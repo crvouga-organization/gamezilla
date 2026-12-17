@@ -38,6 +38,7 @@ export type CreateHealthOriginAvailabilityArgs = {
   readonly clock: Clock;
   readonly initialBackoffMs?: number;
   readonly maxBackoffMs?: number;
+  readonly onDeviceReturn?: (returned: () => void) => void;
 };
 
 type Waiter = {
@@ -122,6 +123,13 @@ class HealthOriginAvailability implements OriginAvailability {
       this.timerHandle = null;
       void this.runProbe({ silent: false });
     };
+    args.onDeviceReturn?.(() => this.recheckAfterReturn());
+  }
+
+  private recheckAfterReturn(): void {
+    if (!this.started || this.phase === 'available') return;
+    this.lastCheckFailed = false;
+    void this.refresh();
   }
 
   getSnapshot(): OriginAvailabilitySnapshot {
