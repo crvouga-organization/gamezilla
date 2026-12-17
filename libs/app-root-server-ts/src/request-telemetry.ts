@@ -1,7 +1,7 @@
 import { stampConnectionPlace } from '@libs/app-root-shared-ts/stamp-connection-place';
 import {
   ROUTE_GROUPS,
-  routeGroupOf,
+  requestGroupOf,
 } from '@libs/observability-shared-ts/route-groups';
 import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
@@ -67,7 +67,7 @@ export function createRequestTelemetryMiddleware(
         method: c.req.method,
         status: c.res.status,
         durationMs: now() - started,
-        routeGroup: routeGroupOf(routePath(c)),
+        routeGroup: requestGroupOf(routePath(c), c.req.header('user-agent')),
       });
     }
   };
