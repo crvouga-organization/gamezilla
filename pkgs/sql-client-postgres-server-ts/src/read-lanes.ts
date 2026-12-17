@@ -12,7 +12,7 @@ function isPlainRead(statement: string): boolean {
   return READ_HEAD.test(statement) && !LOCKS_OR_WRITES.test(statement);
 }
 
-const READS_PER_LANE = 2;
+const READS_PER_LANE = 1;
 
 type Lane = {
   client: SqlClient | null;
@@ -42,9 +42,7 @@ function hasRoom(lane: Lane): lane is ReadyLane {
 
 function dispatch({ lanes, waiting }: Pool): void {
   for (let left = waiting.length; left > 0; left -= 1) {
-    const [lane] = lanes
-      .filter(hasRoom)
-      .sort((one, other) => one.inFlight - other.inFlight);
+    const lane = lanes.find(hasRoom);
     if (lane === undefined) return;
     waiting.shift()?.(lane);
   }
