@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
+import { startsOnColdShell } from '@apps/product-ts/cold-entry';
 import { startupShellIssues } from '@pkgs/ui-root-shared-ts/testing';
 import { openingDocument } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 import { transformFreshLandingDocument } from '@pkgs/vite-workspace-resolver-server-ts/fresh-landing';
@@ -156,4 +157,31 @@ test('fresh visitor on / mounts the viewport-matched landing shell while returni
   const search = runLandingBoot({ script, pathname: '/search', width: 390 });
   expect(search.inserted).toHaveLength(0);
   expect(search.startupShell.removed).toBe(false);
+});
+
+test('a fresh visitor who got the landing shell is not made to wait a second time for the full runtime', async () => {
+  const source = await Bun.file(
+    join(import.meta.dir, '..', 'index.html')
+  ).text();
+  const result = transformFreshLandingDocument(opening.render(source), {
+    compact: '<div class="themeHost"></div>',
+    wide: '<div class="themeHost"></div>',
+  });
+  const script = result.tags.find((tag) => tag.tag === 'script')?.children;
+  const run = runLandingBoot({
+    script: typeof script === 'string' ? script : '',
+    pathname: '/',
+    width: 390,
+  });
+  const mounted = run.inserted[0];
+  expect(mounted?.attrs['data-fresh-landing-shell']).toBe('compact');
+
+  const visit = { pathname: '/', hasLocalDatabase: false };
+  const landed = {
+    querySelector: (selector: string) =>
+      selector === '[data-fresh-landing-shell]' ? mounted : null,
+  };
+  const unlanded = { querySelector: () => null };
+  expect(startsOnColdShell({ ...visit, document: landed })).toBe(false);
+  expect(startsOnColdShell({ ...visit, document: unlanded })).toBe(true);
 });

@@ -1,0 +1,4 @@
+{
+  "summary": "A visitor who opened / for the first time and only looked got no anonymous account, sync or anything else from the full runtime for about 68 seconds: the document waited 8 seconds before loading the application, and the application then showed a cold shell and waited another 60. The production Health journeys give that account 40 seconds, so most of them failed to mark their device synthetic. A document that mounted the prerendered landing shell has already deferred once, so the application now loads the full runtime at once.",
+  "regressionTest": "apps/product-ts/tests/startup-shell.test.ts"
+}
