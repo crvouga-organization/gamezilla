@@ -3,8 +3,8 @@ import type {
   LiveHeartbeat,
   LiveHeartbeatAnswer,
 } from '@libs/observatory-shared-ts/live-session';
+import { withConflictRetry } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { heartbeatTransaction } from './heartbeat-transaction';
 import { type LiveDevice, LiveSessions } from './live-sessions';
 import type { ObservatoryPorts } from './ports';
 
@@ -18,12 +18,9 @@ export class UserObservatory {
     device: LiveDevice,
     value: LiveHeartbeat
   ): Promise<LiveHeartbeatAnswer> {
-    const { changed, watched } = await heartbeatTransaction({
-      db: this.db,
-      ports: this.ports,
-      device,
-      value,
-    });
+    const { changed, watched } = await withConflictRetry(() =>
+      new LiveSessions(this.db, this.ports).heartbeat(device, value)
+    );
     if (changed) await this.ports.presenceChanged();
     return { watched };
   }
