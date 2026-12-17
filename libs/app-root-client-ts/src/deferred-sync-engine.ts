@@ -15,6 +15,13 @@ export type DeferredSyncEngine = {
   readonly fail: (error: Error) => void;
 };
 
+export function localDbReadiness(
+  standIn: DeferredSyncEngine | null,
+  opened: () => ReadySyncEngine | null
+): () => boolean {
+  return () => standIn === null || opened() !== null;
+}
+
 type AttachHook = (engine: SyncEngine) => void;
 type SnapshotSource<T> = {
   readonly getSnapshot: () => T;

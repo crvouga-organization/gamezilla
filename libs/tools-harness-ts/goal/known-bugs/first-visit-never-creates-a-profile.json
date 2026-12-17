@@ -1,0 +1,4 @@
+{
+  "summary": "A first visit never counted its local database as ready, so no profile was created until a reload and both players at a new table had blank names. Fixed: readiness follows the opened database, not the stand-in the screens paint over.",
+  "regressionTest": "libs/app-root-client-ts/tests/local-db-readiness.test.ts"
+}
