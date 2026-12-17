@@ -487,6 +487,7 @@ export function PlaySession(props: Session): JSX.Element {
       allMoves={moveAccess(props)}
       companion={'companion' in props ? props.companion : undefined}
       primaryAction={'next' in props ? props.next : undefined}
+      primaryInResultOnly={props.task === 'puzzle'}
       actions={props.commands}
       sheet={'outcome' in props ? props.outcome : undefined}
       sheetActions={props.task === 'puzzle' ? props.progress : undefined}

@@ -1,0 +1,4 @@
+{
+  "summary": "Solving a puzzle took Progress out of the command row and put a filled button in a separate part of the bar. On a phone that part sits beside the row, so the row shrank from 382 to 257 pixels and moved right under the player's finger. The bar now keeps every button in place: the step onward takes the spent hint's place, or Progress itself becomes What next, and the separate filled button is only in the result dialog.",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/content-attempt-next.test.tsx"
+}
