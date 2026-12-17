@@ -1,0 +1,4 @@
+{
+  "summary": "The membership summary, part of every start-up load, read the stored membership and then looked up the person's customer link at each payment provider one after another. For anyone without a confirmed membership, which is most people, each configured provider added a database round trip to the end of the load. The links are now read in one statement, alongside the stored membership.",
+  "regressionTest": "libs/billing-server-ts/tests/billing-summary.test.ts"
+}
