@@ -1,0 +1,4 @@
+{
+  "summary": "Solving a puzzle rewrote the Progress button's centred label to What next in place. The box stayed still but the first letter moved, which the browser counts as a layout shift, so the Numberlink pack journeys failed on the zero-shift check. The button is now replaced, not relabelled.",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/content-attempt-next.test.tsx"
+}
