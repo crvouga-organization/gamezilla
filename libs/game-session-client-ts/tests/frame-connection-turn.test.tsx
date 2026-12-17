@@ -66,3 +66,19 @@ test('a watcher is never held by the connection', () => {
   fixture.setConnection('needed');
   expect(frameSeatDeciding(fixture.initial, 'white', fixture.model)).toBe(true);
 });
+
+test('a finished game withdraws the draw offer together with resigning', () => {
+  const fixture = pendingFrameModel();
+  const person = {
+    ...fixture.initial,
+    black: { kind: 'person', person: 'bob' },
+  } as const;
+  fixture.setCurrent(person);
+  const frame = mount(fixture);
+  expect(frame.play().canResign).toBe(true);
+  expect(frame.play().canOfferDraw).toBe(true);
+  fixture.setCurrent({ ...person, status: 'completed' });
+  expect(frame.play().canResign).toBe(false);
+  expect(frame.play().canOfferDraw).toBe(false);
+  expect(frame.play().heldOfferDraw).toBe(false);
+});
