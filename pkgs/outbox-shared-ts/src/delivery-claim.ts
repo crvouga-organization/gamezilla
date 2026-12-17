@@ -84,14 +84,18 @@ export async function releaseLeases(
   `);
 }
 
+export function heldClaim(claim: ClaimRow, nowIso: string) {
+  return sql`id = ${claim.id}
+      AND attempts = ${claim.attempts} AND (processed_at IS NULL) IS TRUE
+      AND deleted_at IS NULL
+      AND claimed_until = ${claim.claimed_until}
+      AND (available_at <= ${nowIso}) IS TRUE`;
+}
+
 export function deliveryLock(claim: ClaimRow, nowIso: string) {
   return sql`
     UPDATE outbox_deliveries SET updated_at = updated_at
-    WHERE event_id = ${claim.event_id} AND consumer_id = ${claim.consumer_id}
-      AND attempts = ${claim.attempts} AND processed_at IS NULL
-      AND deleted_at IS NULL
-      AND claimed_until = ${claim.claimed_until}
-      AND available_at <= ${nowIso}
+    WHERE ${heldClaim(claim, nowIso)}
   `;
 }
 
