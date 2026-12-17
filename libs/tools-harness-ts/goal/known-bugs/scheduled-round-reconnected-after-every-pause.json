@@ -1,0 +1,4 @@
+{
+  "summary": "The once-a-minute round closed its database connection before each of its two waits between sweeps and opened a fresh one afterwards. The first read or write on a new connection also carries the time the connection took to open, so each reopen made a slow one (storage-answers-quickly). The round now keeps its connection, checks it after each wait, and reconnects only if it has gone.",
+  "regressionTest": "apps/product-api-ts/tests/storage-answer-measurement.test.ts"
+}

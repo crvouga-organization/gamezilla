@@ -17,7 +17,7 @@ import type {
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { type Sql, type Value } from '@pkgs/sql-root-shared-ts/sql';
 
 type StorageWork = SqlTx & Pick<SqlClient, 'prepare'>;
 type StorageJudge = ReturnType<typeof storageJudge>;
@@ -134,7 +134,8 @@ export async function openRequestDb(
     readonly now: () => number;
     readonly connections?: number;
   }
-): Promise<RequestDb> {
+): Promise<RequestDb & { readonly ping: () => Promise<void> }> {
+  let unjudged: SqlClient | undefined;
   const { client, sqlClient } = await openPgClientWithReadLanes({
     connectionString,
     dbScope,
@@ -147,10 +148,21 @@ export async function openRequestDb(
     observeOpen: (stage, run) => observeSync(stage, run),
     connections: options.connections ?? 1,
     observeConnection: (open, role) =>
-      openJudgedConnection({ open, role, now: options.now }),
+      openJudgedConnection({
+        open: async () => {
+          const opened = await open();
+          if (role === 'primary') unjudged = opened.sqlClient;
+          return opened;
+        },
+        role,
+        now: options.now,
+      }),
   });
+  const ping = async () => {
+    await unjudged?.query(sql<{ alive: number }>`SELECT 1 AS alive`);
+  };
   const pool = adaptPgClientAsPool(client, dbScope, connectionString, {
     skipDefaultPublicPin: true,
   });
-  return { kind: 'postgres', sqlClient, pool };
+  return { kind: 'postgres', sqlClient, pool, ping };
 }

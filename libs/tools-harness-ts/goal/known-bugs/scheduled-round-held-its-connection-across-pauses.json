@@ -1,4 +1,4 @@
 {
-  "summary": "The once-a-minute round held one database connection open through its two waits of up to fifteen seconds between sweeps. When that connection was closed while idle, the next sweep failed with \"Connection terminated unexpectedly\", the round counted as unfinished (background-work-gets-done), and its lease could not be released, so queued work waited up to five minutes. The round now closes its connection before each wait and opens a fresh one for the next sweep.",
+  "summary": "The once-a-minute round held one database connection open through its two waits of up to fifteen seconds between sweeps. When that connection was closed while idle, the next sweep failed with \"Connection terminated unexpectedly\", the round counted as unfinished (background-work-gets-done), and its lease could not be released, so queued work waited up to five minutes. The round now checks the connection after each wait and opens a fresh one for the next sweep if it has gone.",
   "regressionTest": "libs/app-root-server-ts/tests/round-connection.test.ts"
 }
