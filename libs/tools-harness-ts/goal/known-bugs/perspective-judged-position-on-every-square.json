@@ -1,0 +1,4 @@
+{
+  "summary": "the-app-answers-instantly: a board in a space asked whether it could be flipped, which parses and validates the whole position, before asking whether it had been flipped. Every square and piece reads the orientation, so each move validated the position many times inside the tap. The cheap question is asked first.",
+  "regressionTest": "libs/spaces-client-ts/tests/space-board-perspective.test.tsx"
+}
