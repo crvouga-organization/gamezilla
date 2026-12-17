@@ -1,0 +1,4 @@
+{
+  "summary": "A save waited on one database round trip to claim itself before its permission was read, another to write its log record before its push was numbered, and, for a signed-in person, another for the server's own check, though none of these needs the one before.",
+  "regressionTest": "libs/app-root-server-ts/tests/save-permission-round-trips.test.ts"
+}

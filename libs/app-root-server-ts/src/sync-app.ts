@@ -126,30 +126,30 @@ function authorizesByReadingOnly(name: string): boolean {
 }
 
 async function checkInOneRoundTrip(
-  first: MutationAuthorize,
-  second: MutationAuthorize,
+  checks: readonly (MutationAuthorize | undefined)[],
   ctx: Parameters<MutationAuthorize>[0]
 ): Promise<void> {
-  const permission = Promise.resolve(first(ctx));
-  const privacy = Promise.resolve(second(ctx));
-  await Promise.allSettled([permission, privacy]);
-  await permission;
-  await privacy;
+  const pending = checks.map(async (check) => check?.(ctx));
+  await Promise.allSettled(pending);
+  for (const check of pending) await check;
 }
 
 function composeAuthorize(deps: SyncAppDeps): MutationAuthorize {
   return async (ctx) => {
     if (authorizesByReadingOnly(ctx.name)) {
       await checkInOneRoundTrip(
-        authorizeAppMutation,
-        deps.app.authorizeMutation,
+        [
+          authorizeAppMutation,
+          deps.app.authorizeMutation,
+          deps.authorizeServerMutation,
+        ],
         ctx
       );
     } else {
       await authorizeAppMutation(ctx);
       await deps.app.authorizeMutation(ctx);
+      await deps.authorizeServerMutation?.(ctx);
     }
-    await deps.authorizeServerMutation?.(ctx);
   };
 }
 
