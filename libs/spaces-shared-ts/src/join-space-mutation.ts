@@ -1,5 +1,6 @@
 import { decideInMutation } from '@libs/permissions-shared-ts/mutation-permission';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { settleAll } from '@pkgs/async-root-shared-ts/settle-all';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
@@ -111,13 +112,10 @@ export const joinSpaceMutation = defineMutation({
       sql`UPDATE spaces_users SET joined = ${true} WHERE id = ${id} AND deleted_at IS NULL`
     );
     await transferHostIfHosting(ctx, row, spaceId, actorMemberId);
-    const membershipEventId = await changeSpaceRoomMembership(
-      { tx, env },
-      spaceId,
-      'joined',
-      actorMemberId
-    );
-    await openSession(tx, env, spaceId);
+    const [membershipEventId] = await settleAll([
+      changeSpaceRoomMembership({ tx, env }, spaceId, 'joined', actorMemberId),
+      openSession(tx, env, spaceId),
+    ]);
     if (!alreadyParticipant)
       await playerJoinedEvent.record(
         { tx, env },
