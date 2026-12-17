@@ -1,0 +1,4 @@
+{
+  "summary": "One HTTP 500 from object storage while archiving hashed assets failed the Release upload, because the S3 client made a single attempt. The release archive now lets the SDK retry transient storage errors, while the Worker still makes one attempt.",
+  "regressionTest": "apps/product-ts/tests/retained-assets.test.ts"
+}
