@@ -1,0 +1,4 @@
+{
+  "summary": "Quick play dropped its start and left the Puzzles setup screen up, because the pool was marked arrived while local reads still held the empty result from before it, so the screen briefly said there were no puzzles",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/puzzle-pool-arrival.test.tsx"
+}

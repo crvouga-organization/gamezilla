@@ -3,6 +3,7 @@ import type { PuzzleFeedHistoryFilter } from '@libs/game-puzzle-shared-ts/feed-c
 import type { PuzzlePickSource } from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
 import {
   buildPuzzleBandCountSql,
+  buildPuzzlePoolArrivalReadSql,
   computeNextPuzzleLoading,
   PUZZLE_NEXT_MAX_BAND,
   pickNextPuzzle,
@@ -76,6 +77,16 @@ function useLocalPuzzleTotal(rating: Accessor<number>): {
   };
 }
 
+function useReadingSincePoolArrived(
+  poolReady: Accessor<boolean>
+): Accessor<boolean> {
+  const { namespace } = usePuzzleGame();
+  const { isLoading } = createQuery(() =>
+    buildPuzzlePoolArrivalReadSql({ namespace, poolArrived: poolReady() })
+  );
+  return isLoading;
+}
+
 function usePickOffset(args: {
   readonly seed: Accessor<string>;
   readonly rating: Accessor<number>;
@@ -117,9 +128,11 @@ function useNextPuzzleLoading(args: {
   readonly online: () => boolean;
 }): Accessor<boolean> {
   const { banded, fallback, exhausted } = args.queries;
+  const readingSincePoolArrived = useReadingSincePoolArrived(args.poolReady);
   return createMemo(
     () =>
       args.waiting() ||
+      (args.puzzleId() === null && readingSincePoolArrived()) ||
       computeNextPuzzleLoading({
         myId: args.myId(),
         banded: { rows: banded.rows(), isLoading: banded.isLoading() },

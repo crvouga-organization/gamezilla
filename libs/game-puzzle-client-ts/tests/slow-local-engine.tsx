@@ -8,6 +8,7 @@ import type {
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
 import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';
+import { PUZZLE_NAMESPACE } from './puzzle-turn-games';
 import { syncEngineDouble } from './sync-engine-double';
 
 type Row = Record<string, unknown>;
@@ -78,6 +79,72 @@ export function slowLocalEngine(
       hydrated = true;
       for (const listener of listeners) listener();
       flush();
+    },
+  };
+}
+
+function emptyPuzzleDatabase(): Database {
+  const db = new Database(':memory:');
+  db.run(
+    'CREATE TABLE chess_puzzles (id, rating, popularity, nb_plays, themes, namespace, deleted_at)'
+  );
+  db.run(
+    'CREATE TABLE chess_puzzle_interactions (puzzle_id, owner_id, "at", activity_order, kind, deleted_at)'
+  );
+  for (const table of ['chess_puzzle_profiles', 'chess_puzzle_rating_events'])
+    db.run(
+      `CREATE TABLE ${table} (id, owner_id, puzzle_id, rating, rating_deviation, deleted_at)`
+    );
+  return db;
+}
+
+export function arrivingPoolEngine() {
+  const db = emptyPuzzleDatabase();
+  const reads = new Set<() => void>();
+  const unread = new Set<() => void>();
+  const engine: SyncEngine = {
+    ...syncEngineDouble(),
+    watch: <T extends Record<string, unknown>>(
+      query: Sql<T>
+    ): WatchSubscription<readonly T[]> => {
+      let rows: readonly T[] | undefined;
+      const listeners = new Set<() => void>();
+      const read = (): void => {
+        rows = readRows(db, query);
+        for (const listener of listeners) listener();
+      };
+      reads.add(read);
+      unread.add(read);
+      return {
+        getSnapshot: () => rows ?? [],
+        getHydrated: () => rows !== undefined,
+        subscribe: (listener: () => void) => {
+          listeners.add(listener);
+          return () => listeners.delete(listener);
+        },
+      };
+    },
+    status: {
+      getSnapshot: () => ({ ...INITIAL_SYNC_STATUS, online: true }),
+      subscribe: () => () => undefined,
+    },
+  };
+  return {
+    Provider: (props: { readonly children: JSX.Element }): JSX.Element => (
+      <SyncEngineProvider value={engine}>{props.children}</SyncEngineProvider>
+    ),
+    arrive: (): void => {
+      db.run(
+        `INSERT INTO chess_puzzles VALUES ('${PUZZLE_NAMESPACE}p1', 1500, 100, 1000, '[]', '', NULL)`
+      );
+      for (const read of reads) unread.add(read);
+    },
+    answer: (): void => {
+      for (const read of unread) {
+        unread.delete(read);
+        read();
+        flush();
+      }
     },
   };
 }
