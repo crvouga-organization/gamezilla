@@ -47,7 +47,17 @@ const NAVIGATION_ENTRIES = [
   '/runtime-shared-ts/src/app-subs-mutations.ts',
 ] as const;
 
+const RETURNING_BOOT_ENTRIES = [
+  '/product-ts/src/boot.ts',
+  '/product-ts/src/full-browser-runtime.tsx',
+  ...CLIENT_BOOT_ENTRIES,
+  '/profile-client-ts/src/ensure-profile.ts',
+  '/moderation-shared-ts/src/moderation-rules.ts',
+  '/sync-engine-shared-ts/src/write-capture.ts',
+] as const;
+
 export const CLIENT_STAGES = {
+  returning: RETURNING_BOOT_ENTRIES,
   [GAME_PLUGIN_STAGE]: GAME_PLUGIN_ENTRIES,
   [NAVIGATION_STAGE]: [
     '/spaces-shared-ts/src/load-game-plugins.ts',

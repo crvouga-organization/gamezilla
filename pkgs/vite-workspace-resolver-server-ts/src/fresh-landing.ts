@@ -11,6 +11,30 @@ const FRESH_LANDING_STYLE =
   'html[data-app-shell] [data-fresh-landing-shell]>.themeHost{background:transparent}' +
   '[data-fresh-landing-shell]~#root{visibility:hidden;position:fixed;inset:0;pointer-events:none}';
 
+export const RETURNING_STAGE = 'returning';
+
+const MODULE_PRELOAD_PATTERN = /\s*<link\s+rel="modulepreload"[^>]*>\n?/g;
+const RETURNING_STAGE_PATTERN = new RegExp(
+  `<meta name="staged:${RETURNING_STAGE}" content="([^"]*)"`
+);
+
+function scriptPreloadingAppUnlessFreshLanding(
+  hrefs: readonly string[]
+): string {
+  return [
+    '(function(){',
+    'var k="lastLocalAccountId",fresh=location.pathname==="/";',
+    'if(fresh){try{fresh=!localStorage.getItem(k)&&!sessionStorage.getItem(k);}catch(_){}}',
+    'if(fresh)return;',
+    `${JSON.stringify(hrefs)}.forEach(function(h){`,
+    'var l=document.createElement("link");',
+    'if(h.slice(-4)===".css"){l.rel="preload";l.as="style";}else l.rel="modulepreload";',
+    'l.crossOrigin="";l.href=h;document.head.appendChild(l);',
+    '});',
+    '})();',
+  ].join('');
+}
+
 const FRESH_LANDING_BOOT_SCRIPT = [
   '(function(){',
   'var k="lastLocalAccountId",ok=location.pathname==="/";',
@@ -102,6 +126,48 @@ export type FreshLandingMarkup = {
   readonly wide: string;
 };
 
+function appPreloadTagsAfterStylesheets(
+  html: string,
+  modulePreloads: readonly string[]
+): HtmlTagDescriptor[] {
+  const staged = RETURNING_STAGE_PATTERN.exec(html)?.[1] ?? '';
+  const hrefs = [
+    ...new Set([...modulePreloads, ...staged.split(/[ ,]/).filter(Boolean)]),
+  ];
+  if (hrefs.length === 0) return [];
+  return [
+    {
+      tag: 'script',
+      children: scriptPreloadingAppUnlessFreshLanding(hrefs),
+      injectTo: 'body',
+    },
+  ];
+}
+
+function freshLandingBodyTags(
+  rendered: FreshLandingMarkup
+): HtmlTagDescriptor[] {
+  return [
+    {
+      tag: 'template',
+      attrs: { id: 'fresh-landing-compact' },
+      children: rendered.compact,
+      injectTo: 'body',
+    },
+    {
+      tag: 'template',
+      attrs: { id: 'fresh-landing-wide' },
+      children: rendered.wide,
+      injectTo: 'body',
+    },
+    {
+      tag: 'script',
+      children: FRESH_LANDING_BOOT_SCRIPT,
+      injectTo: 'body',
+    },
+  ];
+}
+
 export function transformFreshLandingDocument(
   html: string,
   rendered: FreshLandingMarkup,
@@ -111,9 +177,14 @@ export function transformFreshLandingDocument(
     /<link\s+rel="preload"\s+as="style"([^>]*)>/g,
     '<link rel="stylesheet"$1>'
   );
+  const appPreloads: string[] = [];
   const withoutPreloads = withStylesheets.replace(
-    /\s*<link\s+rel="modulepreload"[^>]*>\n?/g,
-    '\n'
+    MODULE_PRELOAD_PATTERN,
+    (tag) => {
+      const href = /href="([^"]+)"/.exec(tag)?.[1];
+      if (href !== undefined) appPreloads.push(href);
+      return '\n';
+    }
   );
   const extracted = extractFontPreloadHrefs(withoutPreloads);
   const fontHrefs = [...new Set([...extracted.hrefs, ...extraFontPreloads])];
@@ -133,26 +204,15 @@ export function transformFreshLandingDocument(
     },
     injectTo: 'head',
   }));
-  const bodyTags: HtmlTagDescriptor[] = [
-    {
-      tag: 'template',
-      attrs: { id: 'fresh-landing-compact' },
-      children: rendered.compact,
-      injectTo: 'body',
-    },
-    {
-      tag: 'template',
-      attrs: { id: 'fresh-landing-wide' },
-      children: rendered.wide,
-      injectTo: 'body',
-    },
-    {
-      tag: 'script',
-      children: FRESH_LANDING_BOOT_SCRIPT,
-      injectTo: 'body',
-    },
-  ];
-  return { html: extracted.html, tags: [styleTag, ...fontTags, ...bodyTags] };
+  return {
+    html: extracted.html,
+    tags: [
+      styleTag,
+      ...fontTags,
+      ...freshLandingBodyTags(rendered),
+      ...appPreloadTagsAfterStylesheets(extracted.html, appPreloads),
+    ],
+  };
 }
 
 function parseLandingMarkup(raw: string): FreshLandingMarkup {

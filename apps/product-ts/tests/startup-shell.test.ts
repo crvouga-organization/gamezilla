@@ -1,15 +1,31 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
+import { CLIENT_STAGES } from '@libs/runtime-client-ts/game-chunks';
 import { startupShellIssues } from '@pkgs/ui-root-shared-ts/testing';
 import { openingDocument } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
-import { transformFreshLandingDocument } from '@pkgs/vite-workspace-resolver-server-ts/fresh-landing';
+import {
+  RETURNING_STAGE,
+  transformFreshLandingDocument,
+} from '@pkgs/vite-workspace-resolver-server-ts/fresh-landing';
 
 const opening = openingDocument(join(import.meta.dir, '../../..'), 'site');
 
 test('the opening document paints navigation in the product palette', async () => {
   const html = await Bun.file(join(import.meta.dir, '..', 'index.html')).text();
   expect(startupShellIssues(opening.render(html), 'product')).toEqual([]);
+});
+
+test('every file a returning device preloads at once still exists', () => {
+  const repoRoot = join(import.meta.dir, '../../..');
+  const entries = CLIENT_STAGES[RETURNING_STAGE];
+  expect(entries.length).toBeGreaterThan(0);
+  const missing = entries.filter(
+    (entry) =>
+      [...new Bun.Glob(`{apps,libs,pkgs}${entry}`).scanSync(repoRoot)]
+        .length === 0
+  );
+  expect(missing).toEqual([]);
 });
 
 type FakeNode = {
