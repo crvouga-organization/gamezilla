@@ -2,6 +2,7 @@ import { spaceRoomTopic } from '@libs/spaces-shared-ts/space-room-topic';
 import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
 import {
   spaceRoomFounded,
+  spaceRoomJoined,
   spaceRoomMembershipChanged,
 } from '@libs/spaces-shared-ts/space-withdrawal';
 import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
@@ -49,6 +50,11 @@ export function registerSpaceWithdrawal(
     delivery: 'unshared',
     on: spaceRoomFounded,
     handler: (ctx, founded) => apply(ctx, { ...founded, change: 'joined' }),
+  });
+  registry.register({
+    id: 'spaces-room-join',
+    on: spaceRoomJoined,
+    handler: (ctx, joined) => apply(ctx, { ...joined, change: 'joined' }),
   });
   registry.register({
     id: 'spaces-room-membership',

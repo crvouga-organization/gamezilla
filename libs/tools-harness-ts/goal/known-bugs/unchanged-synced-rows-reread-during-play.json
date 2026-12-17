@@ -1,0 +1,4 @@
+{
+  "summary": "Each sync reply rewrote every row it carried, even rows the device already held, and announced the table as changed. After each puzzle move the replies carried the same puzzle editions back, so the app read every puzzle of the game again, several times, while the person was making their next move. A change of their own then waited behind those reads. Rows that are already held are now left alone and their table is not announced.",
+  "regressionTest": "pkgs/sync-engine-client-ts/tests/merge-unchanged-rows.test.ts"
+}

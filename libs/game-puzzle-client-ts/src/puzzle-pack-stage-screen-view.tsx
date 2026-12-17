@@ -340,16 +340,7 @@ function AttemptBoardActions(props: {
   return (
     <>
       {props.attempt.controls}
-      <Show
-        when={
-          !props.attempt.complete ||
-          props.attempt.packComplete ||
-          props.attempt.next !== undefined
-        }
-      >
-        <OpenProgress attempt={props.attempt} />
-      </Show>
-      <Show when={!props.attempt.complete}>{props.attempt.next}</Show>
+      <OpenProgress attempt={props.attempt} />
     </>
   );
 }
