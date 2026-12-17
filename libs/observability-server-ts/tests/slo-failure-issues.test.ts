@@ -381,3 +381,54 @@ test('re-queues active alert items after ACTIVE_ALERT_COOLDOWN_MS while holding 
   expect(plan.create.map((i) => i.id)).toEqual(['prd:alert-item']);
   expect(plan.recentlyResolved.map((i) => i.id)).toEqual(['prd:obj-item']);
 });
+
+// regression: unmeasured-alerts-refiled-as-active
+test('an alert that measured nothing does not refile a closed issue as if it were burning', () => {
+  const unmeasured: ObjectiveFailure = {
+    ...failure('reconnecting'),
+    check: {
+      kind: 'alert',
+      policy: 'reconnecting-fast-burn',
+      severity: 'page',
+    },
+    observed: null,
+    considered: null,
+    detail: 'no evidence: no events were counted',
+    noEvidence: true,
+  };
+  const measured: ObjectiveFailure = {
+    ...unmeasured,
+    check: {
+      kind: 'alert',
+      policy: 'reconnecting-slow-burn',
+      severity: 'page',
+    },
+    detail: 'PAGE reconnecting is firing',
+    noEvidence: undefined,
+  };
+  const closedAgo = (ms: number): readonly SloIssue[] => [
+    {
+      number: 1,
+      body: '<!-- slo-failure:prd:reconnecting -->',
+      closedAtMs: NOW - ms,
+    },
+  ];
+  const plan = (failures: readonly ObjectiveFailure[], agoMs: number) =>
+    planSloIssues({
+      document: documentOf(failures),
+      open: [],
+      closed: closedAgo(agoMs),
+      nowMs: NOW,
+    });
+  const afterActiveCooldown = ACTIVE_ALERT_COOLDOWN_MS + 60_000;
+
+  expect(plan([unmeasured], afterActiveCooldown).create).toEqual([]);
+  expect(
+    plan([unmeasured], RESOLVED_COOLDOWN_MS + 1).create.map((item) => item.id)
+  ).toEqual(['prd:reconnecting']);
+  expect(
+    plan([unmeasured, measured], afterActiveCooldown).create.map(
+      (item) => item.id
+    )
+  ).toEqual(['prd:reconnecting']);
+});

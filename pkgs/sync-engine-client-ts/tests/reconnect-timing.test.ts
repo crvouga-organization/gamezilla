@@ -39,7 +39,8 @@ async function openDevice() {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   const time = createHarnessClock();
-  const app = { reachable: true, answersAfterMs: 0 };
+  const asked: string[] = [];
+  const app = { reachable: true, answersAfterMs: 0, asked };
   const stop = installSyncPerformance(time.clock.now, {
     timers: time.timers,
     cohort: () => 'foreground',
@@ -61,6 +62,7 @@ async function openDevice() {
     postQueries: async (batch) => {
       time.clock.advance(app.answersAfterMs);
       if (!app.reachable) throw new HttpNetworkError('net::ERR_FAILED');
+      app.asked.push(...batch.map((query) => query.name));
       return batch.map(() => ({ status: 'not_modified' as const }));
     },
     postMutations: async () => ({
@@ -114,6 +116,27 @@ test('an app out of reach of a browser that stayed online is timed once found ag
 
     await device.refresh();
     expect(reconnects).toHaveLength(2);
+  } finally {
+    await device.close();
+  }
+});
+
+// regression: reconnect-through-one-query-left-the-rest-behind
+test('an app found again by one query is asked for the rest at once', async () => {
+  const reconnects = recordReconnects();
+  const device = await openDevice();
+  try {
+    device.app.reachable = false;
+    await device.refresh();
+    await device.refresh();
+    device.app.reachable = true;
+    device.app.asked.length = 0;
+
+    device.engine.subscribeQuery('tasks', {});
+    await settle();
+
+    expect(device.app.asked).toEqual(['tasks', 'notes']);
+    expect(reconnects).toEqual(['reconnect-fast:good', 'reconnect-tail:good']);
   } finally {
     await device.close();
   }

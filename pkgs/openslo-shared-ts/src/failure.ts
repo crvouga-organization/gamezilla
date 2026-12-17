@@ -30,6 +30,7 @@ export type ObjectiveFailure = {
   readonly budgetRemaining: number | null;
   readonly response: AlertResponse | null;
   readonly detail: string;
+  readonly noEvidence?: true | undefined;
 };
 
 export function failureWhere(

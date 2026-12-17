@@ -65,6 +65,7 @@ export type WorkItemCheck = {
   readonly name: string;
   readonly severity: string | null;
   readonly detail: string;
+  readonly noEvidence?: true;
 };
 
 export type WorkItem = {
@@ -460,6 +461,7 @@ export function buildWorkItem(
       name: f.check.kind === 'objective' ? f.check.objective : f.check.policy,
       severity: f.check.kind === 'alert' ? f.check.severity : null,
       detail: redact(f.detail),
+      ...(f.noEvidence === true ? { noEvidence: true as const } : {}),
     })),
     numbers: {
       window: first.window,
