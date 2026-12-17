@@ -1,0 +1,4 @@
+{
+  "summary": "A guest joining a space was sent as a membership change, which the matched-game room consumer also takes and ignores for joins. That delivery ran first, so the join reached its room one whole delivery later, and the ignored one was timed as a change passed on to people. A join is now its own message that only the room's join consumer takes.",
+  "regressionTest": "libs/spaces-harness-ts/tests/space-membership-delivery.test.ts"
+}

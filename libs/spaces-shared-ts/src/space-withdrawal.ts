@@ -7,14 +7,20 @@ import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
 
 const membershipMessages = createMessageNamespace('space', 'membership');
 
-export const spaceRoomFounded = membershipMessages(
-  'founded',
-  (value): value is { id: string; spaceId: string; memberId: string } =>
+function isSeating(
+  value: unknown
+): value is { id: string; spaceId: string; memberId: string } {
+  return (
     isPlainRecord(value) &&
     typeof value['id'] === 'string' &&
     typeof value['spaceId'] === 'string' &&
     typeof value['memberId'] === 'string'
-);
+  );
+}
+
+export const spaceRoomFounded = membershipMessages('founded', isSeating);
+
+export const spaceRoomJoined = membershipMessages('joined', isSeating);
 
 export const spaceRoomMembershipChanged = membershipMessages(
   'changed',
@@ -52,6 +58,19 @@ async function sendMembershipChange(
   return id;
 }
 
+async function sendJoin(
+  ctx: MutationCtx,
+  spaceId: string,
+  memberId: string
+): Promise<string> {
+  const id = ctx.env.createId();
+  await new Outbox(ctx).send({
+    id,
+    message: spaceRoomJoined({ id, spaceId, memberId }),
+  });
+  return id;
+}
+
 export async function foundSpaceRoom(
   ctx: MutationCtx,
   spaceId: string,
@@ -70,7 +89,9 @@ export function changeSpaceRoomMembership(
   change: 'joined' | 'left' | 'stopped',
   memberId: string
 ): Promise<string> {
-  return sendMembershipChange(ctx, { spaceId, change, memberId });
+  return change === 'joined'
+    ? sendJoin(ctx, spaceId, memberId)
+    : sendMembershipChange(ctx, { spaceId, change, memberId });
 }
 
 export function removeSpaceRoomMember(

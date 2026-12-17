@@ -8,7 +8,10 @@ import {
   SpaceMembersRoomAttr,
   spaceSeatMemberIds,
 } from '@libs/spaces-shared-ts/space-members-messages';
-import { changeSpaceRoomMembership } from '@libs/spaces-shared-ts/space-withdrawal';
+import {
+  changeSpaceRoomMembership,
+  spaceRoomMembershipChanged,
+} from '@libs/spaces-shared-ts/space-withdrawal';
 import { startSpaceMutation } from '@libs/spaces-shared-ts/start-space-mutation';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
@@ -114,7 +117,7 @@ test('only a new space is founded without anyone waiting on it', async () => {
         { spaceId: world.spaceId }
       );
     });
-    expect(await delivery()).toEqual(['timed', 'unshared']);
+    expect(await delivery()).toEqual(['unshared', 'timed']);
   } finally {
     await world.close();
   }
@@ -165,6 +168,51 @@ test('a join is passed on to its room without reading the room back', async () =
         await world.node.services.read(world.topic)
       )
     ).toEqual([[other, world.memberId]]);
+  } finally {
+    await world.close();
+  }
+});
+
+// regression: space-join-queued-behind-a-consumer-that-ignores-joins
+test('a guest join reaches its room without queueing behind those awaiting departures', async () => {
+  const world = await openDeliveryWorld();
+  const guest = '0b6f1f52-52f4-4c43-9d55-0d4d4a6d8a57';
+  const departures: string[] = [];
+  const change = (kind: 'joined' | 'left') =>
+    world.db.transaction(async (raw) => {
+      const { tx } = wrapMutationDb(raw, world.env);
+      await changeSpaceRoomMembership(
+        { tx, env: world.env },
+        world.spaceId,
+        kind,
+        guest
+      );
+    });
+  try {
+    const registry = new OutboxConsumerRegistry();
+    registry.register({
+      id: 'chess.match-room-membership',
+      on: spaceRoomMembershipChanged,
+      handler: async (_ctx, membership) => {
+        departures.push(membership.change);
+      },
+    });
+    registerSpaceWithdrawal(registry, world.node.services);
+    expect((await world.drain(registry)).processed).toBe(1);
+
+    await change('joined');
+    expect((await world.drain(registry)).processed).toBe(1);
+    expect(departures).toEqual([]);
+    expect(
+      spaceSeatMemberIds(await world.node.services.read(world.topic))
+    ).toContain(guest);
+
+    await change('left');
+    expect((await world.drain(registry)).processed).toBe(2);
+    expect(departures).toEqual(['left']);
+    expect(
+      spaceSeatMemberIds(await world.node.services.read(world.topic))
+    ).not.toContain(guest);
   } finally {
     await world.close();
   }
