@@ -4,6 +4,10 @@ import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 
 type IdentityPushRows = Readonly<Record<string, readonly QueryRow[]>>;
 
+export type IdentityPushRowsReader = () => Promise<
+  IdentityPushRows | undefined
+>;
+
 function redactDeletedExternalAccount(row: QueryRow): QueryRow {
   return row['deleted_at'] == null
     ? row
