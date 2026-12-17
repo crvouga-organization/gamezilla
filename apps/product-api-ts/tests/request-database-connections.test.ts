@@ -32,6 +32,7 @@ test('a request spreads its reads over every Worker connection but the one kept 
     secretStore: createApiSecretStore({}, () => 0),
     databaseUrlOverride: pg.url,
     dbScope: appPostgresDbScope(),
+    now: () => 0,
   });
   try {
     for (
