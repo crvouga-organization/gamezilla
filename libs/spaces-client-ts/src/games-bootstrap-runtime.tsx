@@ -81,11 +81,11 @@ export function GamesBootstrapRuntime(props: {
       rules: rules(),
       presentations: presentations(),
     }),
-    (next) => props.onRuntime(next)
+    (next) => {
+      props.onRuntime(next);
+    }
   );
-  onCleanup(() => {
-    props.onCuePort(undefined);
-  });
+  onCleanup(() => props.onCuePort(undefined));
   return (
     <GameFeedback>
       <CuePortReader onPort={props.onCuePort} />
