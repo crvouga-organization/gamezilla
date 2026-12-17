@@ -119,6 +119,13 @@ test.each([
 
 const OUTSIDE_VERDICT = new Set<string>();
 
+test('Health does not gate its alert step on its own previous verdict', () => {
+  const { jobs } = workflow('health.yml');
+  expect(runs(jobs['health-objectives'])).toContain(
+    'eval-prod-alerts.ts --alerts-only --fail-on-alerts --judging-workflow health '
+  );
+});
+
 // regression: nightly-result-recorded-under-fixture-identity
 test.each([
   ['health.yml', 'health-verdict'],

@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// @io-wall-ok process environment
+// @io-wall-ok process
 
 import {
   ciWorkflowResultRequest,
@@ -55,7 +55,6 @@ if (import.meta.main) {
           passed,
           environment,
           atMs: wallClock.now(),
-          version: process.env['GITHUB_SHA']?.trim() || 'local',
         })
       ),
       secrets: await exportSecretsMapLive(environment),
