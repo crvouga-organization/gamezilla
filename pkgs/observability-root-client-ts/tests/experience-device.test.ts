@@ -188,6 +188,7 @@ function install(
 ) {
   const clock = virtualClock();
   const counted: string[] = [];
+  const sent: string[][] = [];
   releases.push(
     installExperience(
       createExperienceRecorder({
@@ -210,9 +211,10 @@ function install(
       now: clock.now,
       timers: clock.timers,
       paint: painted.paint,
+      send: () => sent.push([...counted]),
     })
   );
-  return { clock, counted, page, painted };
+  return { clock, counted, page, painted, sent };
 }
 
 const WEBKIT = ['mark', 'measure', 'navigation', 'paint', 'resource'] as const;
@@ -282,6 +284,18 @@ describe('memory of an app left in the background', () => {
     clock.block(600_000);
     page.show();
     expect(memory(counted)).toEqual(['idle-memory:bad']);
+  });
+
+  // regression: idle-memory-reading-left-unsent-on-a-hidden-page
+  test('is sent as soon as it is read, before the page can be dropped', () => {
+    const { clock, page, sent } = install(WEBKIT, 40_000_000);
+    clock.advanceTo(30_000);
+    page.hide();
+    clock.advanceTo(290_000);
+    expect(sent).toEqual([]);
+    clock.advanceTo(900_000);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toContain('idle-memory:good');
   });
 
   test('is not read for an app brought back within five minutes', () => {
@@ -361,6 +375,7 @@ describe('an app that became usable before telemetry started', () => {
         now: clock.now,
         timers: clock.timers,
         paint: fakePaint().paint,
+        send: () => undefined,
       })
     );
     expect(recorded.filter((entry) => entry.stage === 'cold-launch')).toEqual([
