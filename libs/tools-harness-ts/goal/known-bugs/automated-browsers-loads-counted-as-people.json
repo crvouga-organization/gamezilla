@@ -1,0 +1,4 @@
+{
+  "summary": "In production every objective judged on a device's sync work (loads, saves, others' changes, reconnects, a person's own changes) counted the Health and release journeys' own browsers as people: the browser reported cohort foreground whenever its page was visible, so loads the automated runs made from a CI runner spent the people's error budget. A browser driven by automation (navigator.webdriver) now reports cohort synthetic, which those objectives do not judge.",
+  "regressionTest": "pkgs/observability-root-client-ts/tests/browser-sync-cohort.test.ts"
+}
