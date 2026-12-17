@@ -258,7 +258,7 @@ export const syncEngineObservabilityEvents = defineTable({
     trace_id: 'text',
     build_sha: 'text',
   },
-  indexes: ['user_id', 'session_id', 'device_id', 'mutation_id', 'build_sha'],
+  indexes: ['mutation_id'],
 });
 
 export const syncEngineScopeMeta = defineTable({
