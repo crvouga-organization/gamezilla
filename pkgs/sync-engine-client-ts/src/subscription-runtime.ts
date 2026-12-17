@@ -16,6 +16,7 @@ import type {
   QueryResponse,
 } from '@pkgs/sync-engine-shared-ts/v2';
 import { raceUntilAborted } from '@pkgs/sync-engine-snapshots-client-ts/race-until-aborted';
+import { createReconcileTick } from '@pkgs/sync-engine-snapshots-client-ts/reconcile-tick';
 import type { RetentionLimits } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
 import { DEFAULT_RETENTION_LIMITS } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
 import type { ScopeActivityStore } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
@@ -24,7 +25,6 @@ import type { MergeApplierDeps } from './merge';
 import { detachScope } from './merge';
 import { createQueryNetworkRetry } from './query-network-retry';
 import { createQueryRetryOutcomes } from './query-retry-outcomes';
-import { createReconcileTick } from './reconcile-backoff';
 import {
   applyBusTableVersions,
   resolveScopeTables,

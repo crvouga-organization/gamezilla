@@ -1,7 +1,7 @@
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
 
-export const RECONCILE_MAX_TICKS = 8;
+const RECONCILE_MAX_TICKS = 8;
 
 type QuietScope = {
   hash: string | null;
