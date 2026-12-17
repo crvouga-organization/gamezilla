@@ -125,6 +125,74 @@ test('a load batch is answered over several connections instead of one statement
   ]);
 });
 
+test('a connection that is slow to open holds none of the load back', async () => {
+  const proxy = oneStatementAtATimeProxy();
+  const slow = Promise.withResolvers<PostgresSqlClient>();
+  let asked = 0;
+  const db = withReadLanes({
+    primary: proxy.open(),
+    openLane: () => {
+      asked += 1;
+      return asked === 1 ? slow.promise : Promise.resolve(proxy.open());
+    },
+    connections: 4,
+  });
+
+  expect(await proxy.roundTrips(loadBatch(db, 12))).toBe(4);
+  expect(proxy.connections).toHaveLength(3);
+
+  slow.resolve(proxy.open());
+  await db.disconnect();
+  expect(proxy.connections.map((c) => c.closed)).toEqual([
+    true,
+    true,
+    true,
+    true,
+  ]);
+});
+
+test('a slow read holds back at most the one read sent behind it', async () => {
+  const proxy = oneStatementAtATimeProxy();
+  const db = lanesOver(proxy, 4);
+  let answered = 0;
+  const reads = Array.from({ length: 40 }, () =>
+    db.query(sql<Row>`SELECT id FROM games`).then(() => {
+      answered += 1;
+    })
+  );
+  const slow = proxy.connections[0]?.waiting.shift();
+
+  for (let turn = 0; turn < MAX_TURNS; turn += 1) {
+    await yieldMicrotasks();
+    for (const connection of proxy.connections.slice(1))
+      connection.waiting.shift()?.();
+  }
+  expect(answered).toBe(38);
+
+  slow?.();
+  await proxy.roundTrips(Promise.all(reads));
+  expect(answered).toBe(40);
+});
+
+test('a read still waiting for a connection is sent ahead of a write', async () => {
+  const proxy = oneStatementAtATimeProxy();
+  const db = lanesOver(proxy, 4);
+  await proxy.roundTrips(
+    Promise.all([
+      db.query(sql<Row>`SELECT 1`),
+      db.query(sql<Row>`SELECT 2`),
+      db.query(sql<Row>`SELECT 3`),
+      db.run(sql`DELETE FROM games`),
+    ])
+  );
+  expect(proxy.connections[0]?.statements).toEqual([
+    'SELECT 1',
+    'SELECT 2',
+    'SELECT 3',
+    'DELETE FROM games',
+  ]);
+});
+
 test('reads that follow one another open no extra connection', async () => {
   const proxy = oneStatementAtATimeProxy();
   const db = lanesOver(proxy, 4);
@@ -182,12 +250,16 @@ test('an opened Postgres client spreads a read batch over its own sessions', asy
     connections: 4,
   });
   try {
-    const rows = await Promise.all(
-      Array.from({ length: 16 }, () =>
-        sqlClient.query(sql<{ pid: number }>`SELECT pg_backend_pid() AS pid`)
-      )
-    );
-    expect(new Set(rows.map((row) => Number(row[0]?.pid))).size).toBe(4);
+    const sessions = new Set<number>();
+    for (let batch = 0; batch < MAX_TURNS && sessions.size < 4; batch += 1) {
+      const rows = await Promise.all(
+        Array.from({ length: 16 }, () =>
+          sqlClient.query(sql<{ pid: number }>`SELECT pg_backend_pid() AS pid`)
+        )
+      );
+      for (const row of rows) sessions.add(Number(row[0]?.pid));
+    }
+    expect(sessions.size).toBe(4);
   } finally {
     await sqlClient.disconnect();
   }
