@@ -126,7 +126,7 @@ test('diagnostics use fixed authenticated GETs and isolate sanitized failures', 
     [
       target.concat('/extensions'),
       target.concat('/parameters'),
-      ...Array.from({ length: 4 }, () => '/tempo/api/search'),
+      ...Array.from({ length: 8 }, () => '/tempo/api/search'),
     ].sort()
   );
   expect(result.ok).toBe(false);

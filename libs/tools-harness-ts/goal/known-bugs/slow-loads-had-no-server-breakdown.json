@@ -1,0 +1,4 @@
+{
+  "summary": "Production loads went over a second and no diagnostic said where the server spent that time, so the cause could not be found from a run of the read-only collector. It now reports the spans of the slowest loads.",
+  "regressionTest": "pkgs/observability-cli-server-ts/tests/load-trace-diagnostics.test.ts"
+}

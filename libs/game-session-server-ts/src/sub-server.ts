@@ -24,6 +24,7 @@ import {
 } from './multiplayer-notices-consumer';
 import {
   multiplayerRoomGrants,
+  openWaitingMatchRooms,
   registerMatchRoomConsumers,
 } from './multiplayer-room-server';
 import { createMultiplayerTurnReminderConsumer } from './multiplayer-turn-reminder-consumer';
@@ -47,7 +48,11 @@ async function gameSessionRoomGrants(
   });
 }
 
-async function formWaitingMatches(ctx: OutboxConsumerCtx, rules: TurnGames) {
+async function formWaitingMatches(
+  ctx: OutboxConsumerCtx,
+  rules: TurnGames,
+  rooms: RoomServicePort
+) {
   const ids = await formGameMatches(
     ctx.tx,
     {
@@ -56,24 +61,27 @@ async function formWaitingMatches(ctx: OutboxConsumerCtx, rules: TurnGames) {
     },
     rules
   );
-  await scheduleFormationRetry(ctx.tx, ctx.clock.now());
-  return { notifyUserIds: ids };
+  const waiting = await scheduleFormationRetry(ctx.tx, ctx.clock.now());
+  return {
+    notifyUserIds: ids,
+    afterCommit: () => openWaitingMatchRooms(rooms, waiting),
+  };
 }
 
-function formOpponentMatchConsumer(rules: TurnGames) {
+function formOpponentMatchConsumer(rules: TurnGames, rooms: RoomServicePort) {
   return defineOutboxConsumer({
     id: 'chess.form-opponent-match',
     on: OpponentRequested,
-    handler: (ctx) => formWaitingMatches(ctx, rules),
+    handler: (ctx) => formWaitingMatches(ctx, rules, rooms),
   });
 }
 
-function retryOpponentMatchConsumer(rules: TurnGames) {
+function retryOpponentMatchConsumer(rules: TurnGames, rooms: RoomServicePort) {
   return defineOutboxConsumer({
     id: 'chess.retry-opponent-match',
     on: OpponentRetryDue,
     delivery: 'background',
-    handler: (ctx) => formWaitingMatches(ctx, rules),
+    handler: (ctx) => formWaitingMatches(ctx, rules, rooms),
   });
 }
 
@@ -123,8 +131,8 @@ export function createGameSessionServer(
       registry.register(createMultiplayerNoticesConsumer(rules));
       registry.register(createMultiplayerTurnReminderConsumer(rules));
       registry.register(createMultiplayerAvailabilityConsumer(rules));
-      registry.register(formOpponentMatchConsumer(rules));
-      registry.register(retryOpponentMatchConsumer(rules));
+      registry.register(formOpponentMatchConsumer(rules, rooms));
+      registry.register(retryOpponentMatchConsumer(rules, rooms));
       registry.register(settleMultiplayerDeadlineConsumer(rules, rooms));
     },
   });

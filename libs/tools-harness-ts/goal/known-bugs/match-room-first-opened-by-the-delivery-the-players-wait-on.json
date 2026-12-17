@@ -1,0 +1,4 @@
+{
+  "summary": "A matched game's room was first opened by the delivery that fills it, so both players waited while a new room started and each match counted as a change held back. Fixed by naming the match after its earliest search and opening that room while the person is still waiting.",
+  "regressionTest": "libs/game-session-server-ts/tests/match-room-opening.test.ts"
+}
