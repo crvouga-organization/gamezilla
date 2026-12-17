@@ -100,7 +100,10 @@ test('requests are counted by the route group that answered, with machine traffi
     ['GET', '/api/something-new/7'],
     ['GET', '/api/nothing-here'],
   ] as const) {
-    await app.request(path, { method });
+    await app.request(path, {
+      method,
+      headers: { 'user-agent': PERSONS_CHROME },
+    });
   }
   await runtime.forceFlush();
   const data = exporter
@@ -213,5 +216,46 @@ test('the broker probe and scripted checks are counted as a machine’s', async 
       ])
     )
   ).toEqual({ 'GET machine': 1, 'POST machine': 1, 'POST session': 1 });
+  await runtime.shutdown();
+});
+
+// regression: scripted-live-update-sockets-counted-as-people-signing-in
+test('a Bun script’s live-update socket, which names no client, is counted as a machine’s', async () => {
+  const exporter = new InMemoryMetricExporter(
+    AggregationTemporality.CUMULATIVE
+  );
+  const runtime = createWorkerTelemetry({
+    serviceName: 'request-test',
+    serviceVersion: '1',
+    environment: 'test',
+    buildSha: 'abc',
+    exporter: new InMemorySpanExporter(),
+    sampler: new AlwaysOffSampler(),
+    metricExporter: exporter,
+  });
+  const app = new Hono()
+    .use(
+      '*',
+      createRequestTelemetryMiddleware(() => 0)
+    )
+    .get('/api/pubsub', (c) => c.json({ error: 'upgrade_refused' }, 401));
+  const socketUpgrade = { upgrade: 'websocket', connection: 'Upgrade' };
+  await app.request('/api/pubsub', { headers: socketUpgrade });
+  await app.request('/api/pubsub', {
+    headers: { ...socketUpgrade, 'user-agent': PERSONS_CHROME },
+  });
+  await runtime.forceFlush();
+  const data = exporter
+    .getMetrics()
+    .flatMap((r) => r.scopeMetrics.flatMap((s) => s.metrics));
+  const counts = data.find((m) => m.descriptor.name === 'http.server.requests');
+  expect(
+    Object.fromEntries(
+      (counts?.dataPoints ?? []).map((p) => [
+        String(p.attributes['app.http.route_group']),
+        p.value,
+      ])
+    )
+  ).toEqual({ machine: 1, session: 1 });
   await runtime.shutdown();
 });

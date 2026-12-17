@@ -80,7 +80,7 @@ export function requestGroupOf(
   routePattern: string,
   userAgent: string | undefined
 ): RouteGroup {
-  return userAgent !== undefined && TEAM_CHECK_AGENT.test(userAgent)
+  return userAgent === undefined || TEAM_CHECK_AGENT.test(userAgent)
     ? 'machine'
     : routeGroupOf(routePattern);
 }
