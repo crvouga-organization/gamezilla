@@ -373,3 +373,22 @@ test('storybook integration: a deleted profile has a readable heading and direct
   ).toHaveAttribute('href', '/profile/friends');
   await expect(page.getByRole('button', { name: 'Add friend' })).toHaveCount(0);
 });
+
+// regression: pack-builder-commands-jump-while-next-page-loads
+test('storybook integration: the pack builder commands stand still while published puzzles page in', async ({
+  page,
+}) => {
+  const commandsTop = async (story: 'last-page' | 'next-page-on-the-way') => {
+    await open(page, `screens-puzzle-packs-builder-pack-editor--${story}`, 390);
+    const spinner = page.getByRole('status', {
+      name: 'Load more published puzzles',
+    });
+    await expect(spinner).toHaveCount(story === 'last-page' ? 0 : 1);
+    const bar = page.getByRole('group', { name: 'Building commands' });
+    await expect(bar).toBeVisible();
+    return (await bar.boundingBox())?.y;
+  };
+  expect(await commandsTop('next-page-on-the-way')).toBe(
+    await commandsTop('last-page')
+  );
+});
