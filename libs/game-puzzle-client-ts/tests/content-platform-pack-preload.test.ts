@@ -176,14 +176,33 @@ test('hydrated bundled packs skip static edition and item preloads while keeping
   expect(plan.map((request) => request.name)).not.toContain(
     'puzzleContentPackItems'
   );
-  expect(plan).toContainEqual({
-    name: 'puzzleContentCompletionsOwned',
-    params: { revisionIds: [PACK_ID, ...puzzleIds].sort().slice(0, 32) },
+  expect(plan).toEqual([
+    { name: 'puzzleContentPackProgress', params: { gameId: GAME_ID } },
+  ]);
+});
+
+// regression: platform-pack-progress-fanned-out-per-pack
+test('progress for every platform pack is one query, however many packs ship', () => {
+  const packs = Array.from({ length: 33 }, (_, index) =>
+    revision(`bundled:garden:plots-${index}:aaaaaaaa`, 'pack', pack.definition)
+  );
+  const plan = contentPreloadPlan({
+    gameId: GAME_ID,
+    subject: { kind: 'library' },
+    content: {
+      documents: [],
+      drafts: [],
+      revisions: [
+        ...packs,
+        ...puzzleIds.map((id) => revision(id, 'puzzle', '')),
+      ],
+    },
+    play: { attempts: [], completions: [], positions: [] },
+    pages: noPages,
   });
-  expect(plan).toContainEqual({
-    name: 'puzzleContentAttemptsOwned',
-    params: { gameId: GAME_ID, packRevisionId: PACK_ID, unfinishedOnly: true },
-  });
+  expect(plan).toEqual([
+    { name: 'puzzleContentPackProgress', params: { gameId: GAME_ID } },
+  ]);
 });
 
 // regression: platform-pack-preload-scope-churn
