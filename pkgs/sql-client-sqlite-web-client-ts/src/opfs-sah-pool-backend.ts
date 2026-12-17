@@ -42,6 +42,10 @@ export const OPFS_SAH_POOL_ROOT = '/sqlite-web';
 
 const INITIAL_POOL_CAPACITY = 6;
 
+const OPEN_A_WRITE_AHEAD_LOG_FILE = 'PRAGMA locking_mode=EXCLUSIVE';
+const OPEN_PRAGMAS =
+  'PRAGMA journal_mode=PERSIST; PRAGMA synchronous=NORMAL; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-16384';
+
 export function opfsSahPoolDirectory(dbName: string): string {
   assertDatabaseName(dbName);
   return `${OPFS_SAH_POOL_ROOT}/${dbName}`;
@@ -88,9 +92,7 @@ export class OpfsSahPoolBackend implements SqliteWorkerBackend {
     const openDb = (): WasmDatabase => {
       const handle = util.openDb(filename);
       try {
-        handle.exec(
-          'PRAGMA journal_mode=PERSIST; PRAGMA synchronous=NORMAL; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-16384'
-        );
+        handle.exec(`${OPEN_A_WRITE_AHEAD_LOG_FILE}; ${OPEN_PRAGMAS}`);
         return handle;
       } catch (error) {
         handle.close();
