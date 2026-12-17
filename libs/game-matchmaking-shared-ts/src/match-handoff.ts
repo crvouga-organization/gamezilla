@@ -35,6 +35,10 @@ export function matchIdForSearch(searchId: string): string {
   return `match-${sha256Hex(searchId).slice(0, 32)}`;
 }
 
+export function rematchIdForGame(gameId: string): string {
+  return `rematch:${gameId}`;
+}
+
 function matchIdFor(participants: readonly FormedParticipant[]): string {
   const first = participants.reduce((earliest, next) =>
     next.joinedAtMs < earliest.joinedAtMs ? next : earliest
