@@ -1,0 +1,4 @@
+{
+  "summary": "A first visit to a puzzle game asked for editions and pack items once per shipped pack, up to 64 queries in one request, and the server ran every one's statements separately on its few database connections, so the load went over a second. The request's queries for the same thing are now read together.",
+  "regressionTest": "libs/game-puzzle-shared-ts/tests/pack-preload-batch-reads.test.ts"
+}

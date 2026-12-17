@@ -18,6 +18,8 @@ import type { SyncSqlVariables } from './resolve-request-sql';
 import { resolveRequestSql } from './resolve-request-sql';
 import {
   type QueryTruncation,
+  type RunQueryInput,
+  runGroupedQuery,
   runQuery,
   type SharedQueryCache,
 } from './run-query';
@@ -39,16 +41,20 @@ type RunQueryDeps = {
   readonly batchTopicSeqPromises?: Map<Topic, Promise<string | null>>;
 };
 
+function queryInput(body: QueryBatchItem): RunQueryInput {
+  return {
+    name: body.name,
+    params: body.params,
+    ...(body.lastHash !== undefined ? { lastHash: body.lastHash } : {}),
+    ...(body.checkpoint !== undefined ? { checkpoint: body.checkpoint } : {}),
+    ...(body.version !== undefined ? { version: body.version } : {}),
+    ...(body.period !== undefined ? { period: body.period } : {}),
+  };
+}
+
 async function runOne(deps: RunQueryDeps, body: QueryBatchItem) {
   try {
-    return await runQuery(deps, {
-      name: body.name,
-      params: body.params,
-      ...(body.lastHash !== undefined ? { lastHash: body.lastHash } : {}),
-      ...(body.checkpoint !== undefined ? { checkpoint: body.checkpoint } : {}),
-      ...(body.version !== undefined ? { version: body.version } : {}),
-      ...(body.period !== undefined ? { period: body.period } : {}),
-    });
+    return await runQuery(deps, queryInput(body));
   } catch (error) {
     if (
       !(error instanceof RetryableQueryError) ||
@@ -60,6 +66,35 @@ async function runOne(deps: RunQueryDeps, body: QueryBatchItem) {
       code: error.code,
       retryAfterMs: error.retryAfterMs,
     };
+  }
+}
+
+type IndexedItem = readonly [number, QueryBatchItem];
+type BatchResponse = Awaited<ReturnType<typeof runOne>>;
+
+function groupedDef(deps: RunQueryDeps, item: QueryBatchItem) {
+  const def = deps.registry[item.name];
+  if (def === undefined || isResultQuery(def)) return undefined;
+  return def.runMany === undefined ? undefined : def;
+}
+
+async function runGroup(
+  deps: RunQueryDeps,
+  group: readonly IndexedItem[],
+  responses: BatchResponse[]
+): Promise<void> {
+  const [first] = group;
+  const def = first === undefined ? undefined : groupedDef(deps, first[1]);
+  assert.defined(def, 'query group needs a query that reads together');
+  const answers = await runGroupedQuery(
+    deps,
+    def,
+    group.map(([, item]) => queryInput(item))
+  );
+  for (const [position, [index]] of group.entries()) {
+    const answer = answers[position];
+    assert.defined(answer, 'query group response missing');
+    responses[index] = answer;
   }
 }
 
@@ -80,18 +115,24 @@ function needsSnapshotTransaction(
 async function runBatch(
   deps: RunQueryDeps,
   items: readonly QueryBatchItem[]
-): Promise<Awaited<ReturnType<typeof runOne>>[]> {
-  const responses = new Array<Awaited<ReturnType<typeof runOne>>>(items.length);
-  const parallel: (readonly [number, QueryBatchItem])[] = [];
-  const transactional: (readonly [number, QueryBatchItem])[] = [];
-  const composed: (readonly [number, QueryBatchItem])[] = [];
+): Promise<BatchResponse[]> {
+  const responses = new Array<BatchResponse>(items.length);
+  const parallel: IndexedItem[] = [];
+  const transactional: IndexedItem[] = [];
+  const composed: IndexedItem[] = [];
+  const groups = new Map<string, IndexedItem[]>();
   for (const [index, item] of items.entries()) {
     if (isComposed(deps, item)) composed.push([index, item]);
     else if (needsSnapshotTransaction(deps, item))
       transactional.push([index, item]);
-    else parallel.push([index, item]);
+    else if (groupedDef(deps, item) !== undefined) {
+      const group = groups.get(item.name);
+      if (group === undefined) groups.set(item.name, [[index, item]]);
+      else group.push([index, item]);
+    } else parallel.push([index, item]);
   }
   await Promise.all([
+    ...[...groups.values()].map((group) => runGroup(deps, group, responses)),
     ...parallel.map(async ([index, item]) => {
       responses[index] = await runOne(deps, item);
     }),

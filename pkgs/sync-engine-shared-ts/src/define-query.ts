@@ -4,6 +4,7 @@ import type {
   QueryCtx,
   QueryDef,
   QueryDefInput,
+  QueryTables,
   ReadableQueryDef,
 } from './queries-types';
 import { DEFAULT_QUERY_LIMIT } from './queries-types';
@@ -81,8 +82,37 @@ function defineEntityQuery(q: QueryDefInput<unknown>): QueryDef<unknown> {
 
   const baseParams = q.params ?? emptyObjectSchema;
 
+  const checkTableKeys = (tables: QueryTables): void => {
+    const keys = Object.keys(tables).sort();
+    assert.ok(keys.length > 0, `Query ${q.name}: run must return table keys`);
+    if (resolvedHydrates === null) {
+      resolvedHydrates = keys;
+    } else {
+      const expected = [...resolvedHydrates].sort().join('\0');
+      const got = keys.join('\0');
+      assert.ok(
+        expected === got,
+        `Query ${q.name}: run keys [${keys.join(',')}] !== hydrates [${resolvedHydrates.join(',')}]`
+      );
+    }
+  };
+  const { runMany } = q;
+
   const def: QueryDef<unknown> = {
     ...q,
+    ...(runMany === undefined
+      ? {}
+      : {
+          async runMany(ctx: QueryCtx, params: readonly unknown[]) {
+            const results = await runMany(ctx, params);
+            assert.ok(
+              results.length === params.length,
+              `Query ${q.name}: runMany must answer every request`
+            );
+            results.forEach(checkTableKeys);
+            return results;
+          },
+        }),
     storage: 'entities',
     authority: 'server',
     limit,
@@ -93,18 +123,7 @@ function defineEntityQuery(q: QueryDefInput<unknown>): QueryDef<unknown> {
     },
     async run(ctx, params) {
       const tables = await q.run(ctx, params);
-      const keys = Object.keys(tables).sort();
-      assert.ok(keys.length > 0, `Query ${q.name}: run must return table keys`);
-      if (resolvedHydrates === null) {
-        resolvedHydrates = keys;
-      } else {
-        const expected = [...resolvedHydrates].sort().join('\0');
-        const got = keys.join('\0');
-        assert.ok(
-          expected === got,
-          `Query ${q.name}: run keys [${keys.join(',')}] !== hydrates [${resolvedHydrates.join(',')}]`
-        );
-      }
+      checkTableKeys(tables);
       return tables;
     },
   };
