@@ -117,35 +117,44 @@ async function upsertRowsSameCols(args: {
   readonly table: string;
   readonly cols: readonly string[];
   readonly filledRows: readonly QueryRow[];
-}): Promise<void> {
+}): Promise<number> {
   const { tx, table, cols, filledRows } = args;
-  if (filledRows.length === 0) return;
+  if (filledRows.length === 0) return 0;
   assert.ok(cols.includes('id'), `${table}: id required`);
 
   const colIdents = cols.map((c) => ident(c));
-  const assignments = cols
-    .filter((c) => c !== 'id')
-    .map((c) => sql`${ident(c)} = excluded.${ident(c)}`);
+  const values = cols.filter((c) => c !== 'id');
+  const assignments = values.map(
+    (c) => sql`${ident(c)} = excluded.${ident(c)}`
+  );
+  const differences = values.map(
+    (c) => sql`${ident(table)}.${ident(c)} IS NOT excluded.${ident(c)}`
+  );
 
   const maxRows = Math.max(2, Math.floor(MAX_SQLITE_VARS / cols.length));
+  let changes = 0;
   await runSqlChunks(filledRows, maxRows, async (chunk) => {
     const data = chunk.map((row) => cols.map((c) => sqliteWireValue(row[c])));
 
     if (assignments.length === 0) {
-      await tx.run(sql`
+      const inserted = await tx.run(sql`
         INSERT INTO ${ident(table)} (${join(colIdents)})
         VALUES ${bulk(data)}
         ON CONFLICT (id) DO NOTHING
       `);
+      changes += inserted.changes;
       return;
     }
 
-    await tx.run(sql`
+    const written = await tx.run(sql`
       INSERT INTO ${ident(table)} (${join(colIdents)})
       VALUES ${bulk(data)}
       ON CONFLICT (id) DO UPDATE SET ${join(assignments)}
+      WHERE ${join(differences, ' OR ')}
     `);
+    changes += written.changes;
   });
+  return changes;
 }
 
 export async function upsertRowsIntersect(args: {
@@ -173,16 +182,16 @@ export async function upsertRowsIntersect(args: {
     table,
     skipInvalidIds: args.skipInvalidIds === true,
   });
-  if (bySig.size === 0) return false;
+  let changes = 0;
   for (const group of bySig.values()) {
-    await upsertRowsSameCols({
+    changes += await upsertRowsSameCols({
       tx,
       table,
       cols: group.cols,
       filledRows: group.rows,
     });
   }
-  return true;
+  return changes > 0;
 }
 
 function groupRowsForUpsert(args: {
