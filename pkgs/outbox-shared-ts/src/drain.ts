@@ -12,6 +12,7 @@ import type { OutboxConsumerRegistry } from './define-consumer';
 import {
   type ClaimRow,
   markDeliveryProcessed,
+  type PendingEventRow,
   releaseLeases,
 } from './delivery-claim';
 import { materializeClaims } from './ensure-deliveries';
@@ -19,7 +20,6 @@ import {
   EXHAUSTED_DELIVERY_RETRY_INTERVAL_MS,
   loadOutboxEvent,
   lockAndLoadClaim,
-  type PendingEventRow,
   prepareClaimOutsideTx,
   rescheduleConflict,
   runPostCommitObservers,

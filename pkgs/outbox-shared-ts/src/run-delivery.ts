@@ -7,12 +7,12 @@ import { raw } from '@pkgs/sql-root-shared-ts/sql';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { withOutboxCausation } from './causation';
 import { resolveRetryPolicy } from './define-consumer';
-import { type ClaimRow, markDeliveryProcessed } from './delivery-claim';
 import {
-  failDelivery,
+  type ClaimRow,
+  markDeliveryProcessed,
   type PendingEventRow,
-  parseEventPayload,
-} from './reschedule-conflict';
+} from './delivery-claim';
+import { failDelivery, parseEventPayload } from './reschedule-conflict';
 import type {
   OutboxAfterCommit,
   OutboxConsumerDef,

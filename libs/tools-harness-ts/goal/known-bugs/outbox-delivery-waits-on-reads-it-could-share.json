@@ -1,0 +1,4 @@
+{
+  "summary": "Passing a change on waited for the check that no delivery row was missing before claiming the rows written with the change, then read the event again before preparing a room send. Each wait is a database round trip inside the 150 ms the delivery is judged by. The claim now travels with the check and returns the event.",
+  "regressionTest": "libs/app-root-server-ts/tests/outbox-drain-latency-regression.test.ts"
+}
