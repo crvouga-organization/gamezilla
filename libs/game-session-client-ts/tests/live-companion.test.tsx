@@ -8,7 +8,7 @@ import {
 } from '@libs/game-session-shared-ts/game-session-state';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type {
@@ -80,6 +80,7 @@ function slip(
 
 function companionFixture(opinions: Opinions) {
   const asked: ReviewRequest[] = [];
+  const searched: string[] = [];
   const companion: GameCompanion = {
     review: (request) => {
       asked.push(request);
@@ -107,18 +108,21 @@ function companionFixture(opinions: Opinions) {
         },
       };
     },
-    suggest: () => ({
-      action: 'best',
-      label: 'BEST',
-      steps: ['look for it', 'look here', 'play this'],
-    }),
+    suggest: (position) => {
+      searched.push(position);
+      return {
+        action: 'best',
+        label: 'BEST',
+        steps: ['look for it', 'look here', 'play this'],
+      };
+    },
     greet: () => remark('hello', { mood: 'pleased' }),
     watch: () => opinions.dangers ?? [],
     outlook: () => remark('bring your pieces out'),
     reading: () => ({ message: 'reading', mood: 'thinking' }),
     recap: () => ({ message: 'the story', mood: 'pleased' }),
   };
-  return { companion, asked };
+  return { companion, asked, searched };
 }
 
 function presentationWith(
@@ -164,6 +168,30 @@ function botGame(moves: readonly string[]): GameSession {
 
 type CompanionLoad = 'loaded' | 'still loading' | 'failed to load' | 'none';
 
+function paintedScreen() {
+  const waiting = new Map<number, (at: number) => void>();
+  let requested = 0;
+  const port: FramePort = {
+    synchronizedWithPaint: true,
+    request: (callback) => {
+      requested += 1;
+      waiting.set(requested, callback);
+      return requested;
+    },
+    cancel: (handle) => {
+      waiting.delete(handle);
+    },
+  };
+  return {
+    port,
+    paint: (): void => {
+      const due = [...waiting.values()];
+      waiting.clear();
+      for (const callback of due) callback(0);
+    },
+  };
+}
+
 function presentationLoading(
   companion: GameCompanion,
   load: CompanionLoad
@@ -186,9 +214,10 @@ function presentationLoading(
 async function accompanied(
   initial: GameSession,
   opinions: Opinions = {},
-  load: CompanionLoad = 'loaded'
+  load: CompanionLoad = 'loaded',
+  screen?: FramePort
 ) {
-  const { companion, asked } = companionFixture(opinions);
+  const { companion, asked, searched } = companionFixture(opinions);
   const harness = createHarnessClock();
   const [current, setCurrent] = createSignal(initial);
   const model: Pick<GameSessionFrameModel, 'current' | 'mySide'> = {
@@ -205,7 +234,7 @@ async function accompanied(
   }
   const games = createTurnGames([{ rules, capabilities: {} }]);
   renderWithI18n(() => (
-    <ClockProvider clock={harness.clock} timers={harness.timers}>
+    <ClockProvider clock={harness.clock} timers={harness.timers} frame={screen}>
       <TurnGamesProvider
         rules={games}
         presentations={[presentationLoading(companion, load)]}
@@ -219,6 +248,7 @@ async function accompanied(
   flush();
   return {
     asked: () => asked,
+    searched: () => searched,
     line: () => present(present(shown(), 'the companion').line, 'what it says'),
     companion: () => present(shown(), 'the companion'),
     shown: () => shown(),
@@ -361,6 +391,47 @@ describe('asking the companion in a game against a bot', () => {
       black: { kind: 'person', person: 'bob' },
     });
     expect(live.shown()).toBeNull();
+  });
+});
+
+describe('the first tap on the hint', () => {
+  // regression: hint-searched-before-the-tap-showed
+  test('a tap on the hint is shown before the move is searched for', async () => {
+    const screen = paintedScreen();
+    const live = await accompanied(
+      botGame(['a', 'b']),
+      {},
+      'loaded',
+      screen.port
+    );
+    live.settle();
+    live.companion().onHint();
+    flush();
+    expect(live.line()).toMatchObject({ message: QUIET, mood: 'thinking' });
+    live.companion().onHint();
+    flush();
+    expect(live.searched()).toEqual([]);
+    screen.paint();
+    live.settle();
+    expect(live.searched()).toEqual(['fixture:2']);
+    expect(live.line().message).toBe('look for it');
+  });
+
+  test('gives up a search when the position moves on before it starts', async () => {
+    const screen = paintedScreen();
+    const live = await accompanied(
+      botGame(['a', 'b']),
+      {},
+      'loaded',
+      screen.port
+    );
+    live.companion().onHint();
+    flush();
+    live.to(botGame(['a', 'b', 'c']));
+    screen.paint();
+    live.settle();
+    expect(live.searched()).toEqual([]);
+    expect(live.pointed()).toBeNull();
   });
 });
 

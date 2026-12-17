@@ -1,0 +1,4 @@
+{
+  "summary": "In a game against a bot, the first tap on Hint searched for the move inside the tap itself, so a phone showed nothing for about a quarter of a second and the app felt stuck. The companion now shows that it is thinking and the screen is painted before the search starts.",
+  "regressionTest": "libs/game-session-client-ts/tests/live-companion.test.tsx"
+}

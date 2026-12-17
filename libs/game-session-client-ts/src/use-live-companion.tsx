@@ -1,5 +1,9 @@
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
+import {
+  type FramePort,
+  useOptionalFramePort,
+  useTimers,
+} from '@pkgs/clock-client-ts/solid';
 import { standingWords } from '@pkgs/game-companion-shared-ts/companion-conversation';
 import {
   type CompanionFacts,
@@ -22,6 +26,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  onCleanup,
   untrack,
 } from 'solid-js';
 import { encouragement } from './companion-encouragement';
@@ -283,13 +288,43 @@ function accompaniedGame(model: AccompaniedModel): Accompanied | null {
     : null;
 }
 
+function afterPaint(
+  frame: FramePort | undefined,
+  timers: ReturnType<typeof useTimers>,
+  run: () => void
+): () => void {
+  if (!frame?.synchronizedWithPaint) {
+    run();
+    return () => undefined;
+  }
+  let stop = (): void => frame.cancel(request);
+  const request = frame.request(() => {
+    const handle = timers.setTimeout(run, 0);
+    stop = () => timers.clearTimeout(handle);
+  });
+  return () => stop();
+}
+
 function useHinting(guided: Accessor<Guided | null>) {
+  const frame = useOptionalFramePort();
+  const timers = useTimers();
   const [asked, setAsked] = createSignal<Hint | null>(null);
+  const [sought, setSought] = createSignal<Guided | null>(null);
   const hint = createMemo(() => {
     const found = guided();
     const given = asked();
     return found !== null && given?.at === positionKey(found) ? given : null;
   });
+  let stop = (): void => undefined;
+  onCleanup(() => stop());
+  const search = (found: Guided): void => {
+    setSought(null);
+    if (!samePosition(found, untrack(guided))) return;
+    const suggestion = found.guide.suggest(found.game.fen);
+    if (suggestion !== null)
+      setAsked({ at: positionKey(found), suggestion, step: 0 });
+  };
+  const seeking = (found: Guided): boolean => samePosition(found, sought());
   const ask = (): void => {
     const found = guided();
     const given = hint();
@@ -298,11 +333,12 @@ function useHinting(guided: Accessor<Guided | null>) {
       setAsked({ ...given, step: given.step + 1 });
       return;
     }
-    const suggestion = found.guide.suggest(found.game.fen);
-    if (suggestion !== null)
-      setAsked({ at: positionKey(found), suggestion, step: 0 });
+    if (seeking(found)) return;
+    stop();
+    setSought(found);
+    stop = afterPaint(frame, timers, () => search(found));
   };
-  return { asked, hint, ask };
+  return { asked, hint, ask, seeking };
 }
 
 export function useLiveCompanion(model: AccompaniedModel) {
@@ -324,13 +360,19 @@ export function useLiveCompanion(model: AccompaniedModel) {
     },
     { equals: samePosition }
   );
-  const { asked, hint, ask } = useHinting(guided);
+  const { asked, hint, ask, seeking } = useHinting(guided);
   const said = useCompanionSession(guided, asked, memory);
+  const spoken = (found: Guided): Line => {
+    const words = said();
+    return words === null ? outlookLine(found) : saidLine(found, words);
+  };
   const line = (found: Guided): Line => {
     const given = hint();
     if (given !== null) return hintLine(given, found.facts);
-    const words = said();
-    return words === null ? outlookLine(found) : saidLine(found, words);
+    const current = spoken(found);
+    return current !== null && seeking(found)
+      ? { ...current, mood: 'thinking' }
+      : current;
   };
   return {
     companion: createMemo((): FrameCompanion | null => {
