@@ -21,6 +21,7 @@ import { retryingConflicts } from '@pkgs/sql-client-root-shared-ts/conflict-retr
 import { createApiObjectStore } from './object-store';
 import { openRequestDb } from './open-request-db-postgres';
 import type { drainAndNotifyOutbox } from './outbox-drain';
+import { withRoundConnection } from './round-connection';
 import { runScheduledOutboxRound } from './scheduled-outbox-round';
 import type { ServerHosts } from './server-hosts';
 
@@ -41,6 +42,18 @@ async function resolveCronDbUrl(
     });
   }
   return dbUrl;
+}
+
+async function openRoundDb(connectionString: string, clock: Clock) {
+  const opened = await openRequestDb(connectionString, appPostgresDbScope(), {
+    now: clock.now,
+  });
+  return {
+    sqlClient: opened.sqlClient,
+    close: async () => {
+      if (opened.kind === 'postgres') await opened.pool.end();
+    },
+  };
 }
 
 export async function drainOutboxOnCron(
@@ -65,34 +78,31 @@ export async function drainOutboxOnCron(
     clock.now
   );
   const dbUrl = await resolveCronDbUrl(env, secretStore, secretsEnv);
-  const opened = await openRequestDb(
-    postgresConnectionString(env, dbUrl),
-    appPostgresDbScope(),
-    { now: clock.now }
+  return withRoundConnection(
+    {
+      open: () => openRoundDb(postgresConnectionString(env, dbUrl), clock),
+      dbScope: appPostgresDbScope(),
+      wait: backoff.wait,
+      now: clock.now,
+    },
+    async (connected, pause) =>
+      runScheduledOutboxRound({
+        ...ports.consumers,
+        ...(hosts === undefined ? {} : { hosts }),
+        pubsub:
+          ports.pubsub !== undefined ? ports.pubsub : (serverPubSub() ?? null),
+        objectStore: await createApiObjectStore(secretStore, {
+          secretsEnv,
+          now: clock.now,
+          http,
+        }),
+        db: retryingConflicts(
+          wrapSqlClientForObservability(connected),
+          backoff
+        ),
+        clock,
+        createId,
+        pause,
+      })
   );
-  try {
-    const db = retryingConflicts(
-      wrapSqlClientForObservability(opened.sqlClient),
-      backoff
-    );
-    return await runScheduledOutboxRound({
-      ...ports.consumers,
-      ...(hosts === undefined ? {} : { hosts }),
-      pubsub:
-        ports.pubsub !== undefined ? ports.pubsub : (serverPubSub() ?? null),
-      objectStore: await createApiObjectStore(secretStore, {
-        secretsEnv,
-        now: clock.now,
-        http,
-      }),
-      db,
-      clock,
-      createId,
-      pause: backoff.wait,
-    });
-  } finally {
-    if (opened.kind === 'postgres') {
-      await opened.pool.end();
-    }
-  }
 }
