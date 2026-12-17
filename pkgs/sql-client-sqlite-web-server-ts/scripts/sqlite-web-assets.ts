@@ -378,3 +378,64 @@ export function sqliteWebAssets(
     },
   };
 }
+
+function contentName(
+  stem: string,
+  extension: string,
+  content: Buffer | string
+) {
+  const digest = createHash('sha256').update(content).digest('hex');
+  return `${stem}-${digest.slice(0, 16)}.${extension}`;
+}
+
+function contentHashedSqliteWorker(sqlWorkersDir: string) {
+  const wasm = readFileSync(join(sqlWorkersDir, 'sqlite3.wasm'));
+  const wasmName = contentName('sqlite3', 'wasm', wasm);
+  const built = readFileSync(join(sqlWorkersDir, 'sqlite-worker.js'), 'utf8');
+  if (!built.includes('sqlite3.wasm'))
+    throw new Error('The SQLite worker no longer names sqlite3.wasm');
+  const worker = built.replaceAll('sqlite3.wasm', wasmName);
+  const workerName = contentName('sqlite-worker', 'js', worker);
+  return {
+    workerPath: `/assets/${workerName}`,
+    files: [
+      { fileName: `assets/${wasmName}`, source: wasm },
+      { fileName: `assets/${workerName}`, source: worker },
+    ],
+  };
+}
+
+type HashedSqliteWorkerPlugin = Omit<Plugin, 'config' | 'generateBundle'> & {
+  config: () => Promise<Omit<UserConfig, 'plugins'>>;
+  generateBundle: (this: {
+    emitFile: (file: {
+      type: 'asset';
+      fileName: string;
+      source: string | Uint8Array;
+    }) => string;
+  }) => void;
+};
+
+export function hashedSqliteWorker(
+  options: Pick<SqliteWebAssetsOptions, 'repoRoot' | 'sqlWorkersDir'>
+): HashedSqliteWorkerPlugin {
+  const { repoRoot, sqlWorkersDir } = options;
+  let emitted: ReturnType<typeof contentHashedSqliteWorker>['files'] = [];
+  return {
+    name: 'hashed-sqlite-worker',
+    apply: 'build',
+
+    async config() {
+      await buildSqlWorkers({ repoRoot, outDir: sqlWorkersDir });
+      const { workerPath, files } = contentHashedSqliteWorker(sqlWorkersDir);
+      emitted = files;
+      return {
+        define: { __SQLITE_WORKER_PATH__: JSON.stringify(workerPath) },
+      };
+    },
+
+    generateBundle() {
+      for (const file of emitted) this.emitFile({ type: 'asset', ...file });
+    },
+  };
+}

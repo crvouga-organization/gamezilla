@@ -1,0 +1,4 @@
+{
+  "summary": "Every return to the app asked the server again about the on-device database worker, its broker and the SQLite engine: they were served with no Cache-Control, so the browser sent three conditional requests and waited for them before it could open the local database. With 150 ms of network latency a return took about 900 ms, against 450 ms once they are reused. Fixed: a release publishes the dedicated worker and the engine under content-hashed /assets/ names, and the broker, whose address must not change while its name stays the same, is kept for a day (issue 2732).",
+  "regressionTest": "pkgs/sql-client-sqlite-web-server-ts/tests/sqlite-web-assets.test.ts"
+}

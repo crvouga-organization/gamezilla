@@ -12,6 +12,8 @@ const database = [
   'sqlite3.wasm',
 ];
 
+const hashedAsAsset = new Set(['sqlite-worker.js', 'sqlite3.wasm']);
+
 export function offlinePlay(publicDir: string): Plugin {
   return {
     name: 'offline-play',
@@ -34,7 +36,12 @@ export function offlinePlay(publicDir: string): Plugin {
         );
         if (!entry || html.type !== 'asset')
           throw new Error('Missing offline entry');
-        const sql = database.map((name) => '/sql-workers/' + name);
+        const hashedWorker = assets.some((path) =>
+          path.startsWith('assets/sqlite-worker-')
+        );
+        const sql = database
+          .filter((name) => !(hashedWorker && hashedAsAsset.has(name)))
+          .map((name) => '/sql-workers/' + name);
         const worker = readFileSync(
           new URL('./offline-worker.js', import.meta.url),
           'utf8'

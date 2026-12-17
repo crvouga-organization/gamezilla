@@ -95,6 +95,21 @@ test('a document beside the SQLite engine leaves the engine revalidatable', () =
   ]);
 });
 
+test('the database broker is reused between returns without asking again', () => {
+  const headers = distHeadersFile([
+    'index.html',
+    'sql-workers/sql-host.html',
+    'sql-workers/db-host-shared-worker.js',
+  ]);
+
+  expect(headers).toContain(
+    '/sql-workers/db-host-shared-worker.js\n\t! Cache-Control\n\tCache-Control: public, max-age=86400\n'
+  );
+  expect(headers.split('/sql-workers/db-host-shared-worker.js\n')).toHaveLength(
+    2
+  );
+});
+
 test('inlineScriptHashes handles spaced script end tags and skips external scripts', () => {
   const inlineCode = 'window.x=1;';
   const expectedHash = `'sha256-${createHash('sha256').update(inlineCode).digest('base64')}'`;

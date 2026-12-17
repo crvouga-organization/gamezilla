@@ -8,6 +8,13 @@ export function sqlDbHostSharedWorkerName(
   return successor === 0 ? name : `${name}-successor-${successor}`;
 }
 
+export function sqlDbHostSharedWorkerUrl(
+  protocolVersion: number = SQL_DB_HOST_PROTOCOL_VERSION
+): string {
+  const path = '/sql-workers/db-host-shared-worker.js';
+  return protocolVersion === 1 ? path : `${path}?protocol=${protocolVersion}`;
+}
+
 export function sqlDbHostPageLockPrefix(workerName: string): string {
   return `${workerName}:page`;
 }
