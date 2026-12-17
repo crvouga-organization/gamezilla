@@ -58,6 +58,7 @@ import {
   type SyncReachability,
 } from './sync-reachability';
 import { createTableChangeSqlClient } from './table-change-sql-client';
+import { readTablesAtRisk } from './tables-at-risk';
 
 type LocalEngineState = {
   readonly options: ResolvedLocalSyncEngineOptions;
@@ -122,6 +123,16 @@ function engineError(ref: LocalEngineStateRef) {
   return (error: unknown) => handleError(readState(ref), error);
 }
 
+async function tablesAtRisk(
+  options: ResolvedLocalSyncEngineOptions,
+  mutationIds: readonly string[]
+): Promise<ReadonlySet<string> | null> {
+  const registry = await resolveMutationRegistry(options.mutationRegistry);
+  return readTablesAtRisk(options.db, mutationIds, (name) =>
+    Boolean(registry[name]?.startedByApp)
+  );
+}
+
 function createUploadQueue(
   options: ResolvedLocalSyncEngineOptions,
   bus: ReturnType<typeof createTableChangeBus>,
@@ -136,9 +147,10 @@ function createUploadQueue(
       markInterrupted: (ids) => readState(stateRef).blobs.markInterrupted(ids),
     }),
     lifecycle: options.lifecycle,
-    onAckFence: () => {
+    onAckFence: async (mutationIds) => {
+      const written = await tablesAtRisk(options, mutationIds);
       const state = readState(stateRef);
-      state.runtime.bumpGenerations();
+      state.runtime.fenceAcknowledged(written);
       state.refreshTopics?.();
     },
     requiresOnline: async (name) => {

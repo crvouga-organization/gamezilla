@@ -20,6 +20,7 @@ import type { RetentionLimits } from '@pkgs/sync-engine-snapshots-client-ts/resu
 import { DEFAULT_RETENTION_LIMITS } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
 import type { ScopeActivityStore } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
 import { createScopeActivity } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
+import { createAckFence } from './ack-fence';
 import type { MergeApplierDeps } from './merge';
 import { detachScope } from './merge';
 import { createQueryNetworkRetry } from './query-network-retry';
@@ -141,6 +142,12 @@ export class SubscriptionRuntime {
   private readonly resultSources = new Map<string, readonly string[]>();
   readonly activity: ScopeActivityStore = createScopeActivity();
   private readonly runScheduledFlush: () => void;
+  private readonly ackFence = createAckFence({
+    entries: this.entries,
+    inFlightScopes: () => this.inFlightScopes,
+    scopeTables: (scope) => this.scopeTables(scope),
+    enqueue: (scopes) => this.enqueue(scopes),
+  });
 
   constructor(private readonly options: SubscriptionRuntimeOptions) {
     this.lifecycle = options.lifecycle ?? alwaysOnLifecycle();
@@ -188,6 +195,7 @@ export class SubscriptionRuntime {
       pinnedScopes: () => new Set(this.entries.keys()),
       retention: this.options.retention ?? DEFAULT_RETENTION_LIMITS,
       onScopeSettled: (scope) => this.options.onScopeSettled?.(scope),
+      rereadIfReadBeforeAck: this.ackFence.rereadIfReadBeforeAck,
       ensureBusWatch: () => this.ensureBusWatch(),
       cleanScopes: this.cleanScopes,
       dataVersion: () => this.dataVersion,
@@ -275,13 +283,8 @@ export class SubscriptionRuntime {
     this.enqueue('all');
   }
 
-  bumpGenerations(): void {
-    for (const entry of this.entries.values()) entry.generation += 1;
-    const needRefetch = [...this.entries.values()]
-      .filter((e) => !e.firstDone && !e.stopped && e.refs > 0)
-      .map((e) => e.scope);
-    needRefetch.push(...this.inFlightScopes);
-    if (needRefetch.length > 0) this.enqueue(needRefetch);
+  fenceAcknowledged(written: ReadonlySet<string> | null): void {
+    this.ackFence.acknowledged(written);
   }
 
   wakeAllAndDrain(): Promise<void> {
@@ -476,6 +479,7 @@ export class SubscriptionRuntime {
   ): Promise<void> {
     this.inFlight = true;
     this.inFlightScopes = active.map((entry) => entry.scope);
+    this.ackFence.sweepStarted();
     const ctx = this.sweepContext();
     try {
       this.activity.begin(this.inFlightScopes);
