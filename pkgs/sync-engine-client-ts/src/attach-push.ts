@@ -209,6 +209,9 @@ function syncTopicsIncremental(
     warnPush('[push] clearRemovedPushApplied failed', error);
   });
 
+  if (bag.pubsub.status() !== 'connected') {
+    for (const scope of addedScopes) bag.awaitingAck.add(scope);
+  }
   wakeForAddedTopics(bag, addedScopes, liveBefore);
 }
 
@@ -230,12 +233,26 @@ function onStatus(bag: PushSubscriptions, next: PubSubStatus): void {
   const prev = bag.lastStatus;
   bag.lastStatus = next;
   if (next !== prev && (next === 'connected' || next === 'down')) {
-    bag.options.runtime.wakeAll();
+    rereadForStatus(bag, next);
   }
+}
+
+function rereadForStatus(bag: PushSubscriptions, next: PubSubStatus): void {
+  const awaited = [...bag.awaitingAck];
+  bag.awaitingAck.clear();
+  const link =
+    next === 'connected' ? (bag.pubsub.connection?.() ?? null) : null;
+  const sameLink = link !== null && link === bag.connection;
+  bag.connection = link;
+  if (sameLink) bag.options.runtime.wakeScopes(awaited);
+  else bag.options.runtime.wakeAll();
 }
 
 function bindStatus(bag: PushSubscriptions, instance: PubSub): void {
   bag.lastStatus = instance.status();
+  bag.connection =
+    bag.lastStatus === 'connected' ? (instance.connection?.() ?? null) : null;
+  bag.awaitingAck.clear();
   bag.unbindStatus = instance.onStatus((next) => onStatus(bag, next));
 }
 

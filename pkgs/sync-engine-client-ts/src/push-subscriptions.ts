@@ -46,6 +46,8 @@ export type PushSubscriptions = {
   pubsub: PubSub;
   disposed: boolean;
   lastStatus: PubSubStatus;
+  connection: object | null;
+  readonly awaitingAck: Set<string>;
   unbindStatus: (() => void) | null;
   readonly topicUnsubs: Map<Topic, () => void>;
   readonly topicToScopes: Map<Topic, Set<string>>;
@@ -69,6 +71,8 @@ export function createPushSubscriptions(
     pubsub: options.pubsub,
     disposed: false,
     lastStatus: options.pubsub.status(),
+    connection: null,
+    awaitingAck: new Set(),
     unbindStatus: null,
     topicUnsubs: new Map(),
     topicToScopes: new Map(),

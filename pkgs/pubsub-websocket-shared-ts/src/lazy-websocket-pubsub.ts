@@ -103,6 +103,7 @@ export function createLazyWebSocketPubSub(
     },
     status: () =>
       state.closed ? 'down' : (state.loaded?.status() ?? 'connecting'),
+    connection: () => state.loaded?.connection?.() ?? null,
     onStatus: (cb) => {
       if (state.loaded !== null) return state.loaded.onStatus(cb);
       state.statusListeners.add(cb);

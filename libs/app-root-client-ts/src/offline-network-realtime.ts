@@ -110,6 +110,7 @@ export function createOfflinePubSub(
       state.closed || offline.isOffline()
         ? 'down'
         : (state.inner?.status() ?? 'down'),
+    connection: () => state.inner?.connection?.() ?? null,
     onStatus(listener) {
       if (state.closed) return () => undefined;
       state.statusListeners.add(listener);
