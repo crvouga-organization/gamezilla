@@ -20,16 +20,21 @@ import {
 
 const REPO_ROOT = resolve(import.meta.dir, '../../..');
 const LIST_LIMIT = '200';
+const GH_MAX_BUFFER = 256 * 1_048_576;
 
 function printLine(text: string): void {
   process.stdout.write(`${text}\n`);
 }
 
 function gh(args: readonly string[], input?: string): string {
-  const run = spawnSync('gh', args, { encoding: 'utf8', input });
-  if (run.status !== 0)
+  const run = spawnSync('gh', args, {
+    encoding: 'utf8',
+    input,
+    maxBuffer: GH_MAX_BUFFER,
+  });
+  if (run.error !== undefined || run.status !== 0)
     throw new Error(
-      `gh ${args[0] ?? ''} ${args[1] ?? ''} failed: ${run.stderr}`
+      `gh ${args[0] ?? ''} ${args[1] ?? ''} failed: ${run.error?.message ?? run.stderr}`
     );
   return run.stdout.trim();
 }
