@@ -3,8 +3,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { relative } from 'node:path';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { readEvidence } from '@pkgs/conformance-server-ts/evidence-store';
+import type { EvidenceRecord } from '@pkgs/conformance-shared-ts/evidence';
 import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
+import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
 import { createPrometheusClient } from '@pkgs/observability-root-shared-ts/prometheus';
 import { readFailures } from '@pkgs/openslo-server-ts/failures';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
@@ -37,46 +39,60 @@ export function keepObjectiveFailures(environment: string): void {
   }
 }
 
+type RecorderSources = {
+  readonly now: () => number;
+  readonly evidence: () => readonly EvidenceRecord[];
+  readonly fetch: HttpFetch;
+};
+
 type RecorderInput = {
   readonly cli: Cli;
   readonly environment: string;
   readonly secrets: ReadonlyMap<string, string>;
+  readonly sources?: RecorderSources;
 };
 
-type Sent = {
-  readonly version: string;
-  readonly names: string[];
-  firstSentAtMs: number | undefined;
-  lost: boolean;
-};
-
-async function sendLaneResults(
-  input: RecorderInput,
-  sent: Sent,
-  features: readonly string[]
-): Promise<void> {
-  const nowMs = wallClock.now();
-  const outcome = await recordCheckResults({
-    verdicts: featureVerdicts({
-      featureUris: features,
-      records: readEvidence(FEATURE_DIRS.reportDir).records,
-    }),
-    environment: input.environment,
-    version: sent.version,
-    secrets: input.secrets,
+function liveSources(): RecorderSources {
+  return {
+    now: () => wallClock.now(),
+    evidence: () => readEvidence(FEATURE_DIRS.reportDir).records,
     fetch: createDeadlineFetch({
       fetch: createGlobalHttpClient().fetch,
       timers: wallTimers,
       timeoutMs: 15_000,
     }),
-    nowMs,
+  };
+}
+
+type Sent = {
+  readonly version: string;
+  readonly runAtMs: number;
+  readonly names: string[];
+  lost: boolean;
+};
+
+async function sendLaneResults(
+  input: RecorderInput,
+  sources: RecorderSources,
+  sent: Sent,
+  features: readonly string[]
+): Promise<void> {
+  const outcome = await recordCheckResults({
+    verdicts: featureVerdicts({
+      featureUris: features,
+      records: sources.evidence(),
+    }),
+    environment: input.environment,
+    version: sent.version,
+    secrets: input.secrets,
+    fetch: sources.fetch,
+    nowMs: sent.runAtMs,
   });
   if (!outcome.recorded) {
     sent.lost = true;
     console.error(`health: check results not recorded: ${outcome.reason}`);
     return;
   }
-  sent.firstSentAtMs ??= nowMs;
   sent.names.push(...outcome.names);
   process.stdout.write(
     `health: recorded ${String(outcome.checks)} check results for the objectives\n`
@@ -87,11 +103,11 @@ async function confirmSentResults(
   input: RecorderInput,
   sent: Sent
 ): Promise<boolean> {
-  if (sent.firstSentAtMs === undefined) return false;
+  if (sent.names.length === 0) return false;
   if (input.cli.release) return !sent.lost;
   const confirmed = await confirmRecorded({
     names: sent.names,
-    sinceMs: sent.firstSentAtMs,
+    sinceMs: sent.runAtMs,
     environment: input.environment,
     version: sent.version,
     secrets: input.secrets,
@@ -109,15 +125,16 @@ export function checkRecorder(input: RecorderInput): {
   readonly confirm: () => Promise<boolean>;
 } {
   const skipped = input.cli.objectives || input.cli.tags !== undefined;
+  const sources = input.sources ?? liveSources();
   const sent: Sent = {
     version: process.env['GITHUB_SHA']?.trim() || 'local',
+    runAtMs: sources.now(),
     names: [],
-    firstSentAtMs: undefined,
     lost: false,
   };
   return {
     record: async (features) => {
-      if (!skipped) await sendLaneResults(input, sent, features);
+      if (!skipped) await sendLaneResults(input, sources, sent, features);
     },
     confirm: async () => skipped || confirmSentResults(input, sent),
   };
