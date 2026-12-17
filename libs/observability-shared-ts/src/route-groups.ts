@@ -72,3 +72,14 @@ export function explicitRouteGroup(routePattern: string): RouteGroup | null {
 export function routeGroupOf(routePattern: string): RouteGroup {
   return explicitRouteGroup(routePattern) ?? DEFAULT_ROUTE_GROUP;
 }
+
+const AUTOMATED_BROWSER = /HeadlessChrome\//;
+
+export function requestGroupOf(
+  routePattern: string,
+  userAgent: string | undefined
+): RouteGroup {
+  return userAgent !== undefined && AUTOMATED_BROWSER.test(userAgent)
+    ? 'machine'
+    : routeGroupOf(routePattern);
+}

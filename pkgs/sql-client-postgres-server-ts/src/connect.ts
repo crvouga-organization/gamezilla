@@ -113,22 +113,28 @@ export async function openPgClient(
   };
 }
 
+export type PgConnectionRole = 'primary' | 'read-lane';
+
 export async function openPgClientWithReadLanes(
   args: OpenPgClientArgs & {
     readonly connections: number;
-    readonly observePrimaryOpen?: (
-      open: () => Promise<OpenPgClientResult>
+    readonly observeConnection?: (
+      open: () => Promise<OpenPgClientResult>,
+      role: PgConnectionRole
     ) => Promise<OpenPgClientResult>;
   }
 ): Promise<OpenPgClientResult> {
-  const open = () => openPgClient(args);
-  const primary = await (args.observePrimaryOpen?.(open) ?? open());
+  const open = (role: PgConnectionRole) => {
+    const connect = () => openPgClient(args);
+    return args.observeConnection?.(connect, role) ?? connect();
+  };
+  const primary = await open('primary');
   if (args.connections <= 1) return primary;
   return {
     client: primary.client,
     sqlClient: withReadLanes({
       primary: primary.sqlClient,
-      openLane: async () => (await open()).sqlClient,
+      openLane: async () => (await open('read-lane')).sqlClient,
       connections: args.connections,
     }),
   };
