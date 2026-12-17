@@ -1,0 +1,4 @@
+{
+  "summary": "Refreshing a signed-in identity verified the same session twice and then read and wrote its account, linked identities and device one statement at a time, about seventeen database waits, so most refreshes took longer than the quarter second signing in promises.",
+  "regressionTest": "libs/auth-server-ts/tests/identity-refresh-round-trips.test.ts"
+}

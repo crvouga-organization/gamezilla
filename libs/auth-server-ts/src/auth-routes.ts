@@ -167,11 +167,18 @@ export class AuthApiRoutes {
     );
     const deviceId = requireDeviceId(c.req.header(ANON_ID_HEADER));
 
-    const accountId = await new BearerAuthResolver(
-      sql,
-      authServer,
-      this.resolved
-    ).resolveAccountId(bearerToken, deviceId);
+    const session = await authServer.verifySessionToken(bearerToken);
+    if (session === null) {
+      throw new UnauthorizedError('Invalid or expired session');
+    }
+    const [accountId, user] = await Promise.all([
+      new BearerAuthResolver(
+        sql,
+        authServer,
+        this.resolved
+      ).resolveSessionAccountId(session, deviceId),
+      authServer.getUser(session.externalUserId).catch(() => null),
+    ]);
     if (accountId === null) {
       throw new UnauthorizedError('Invalid or expired session');
     }
@@ -183,7 +190,8 @@ export class AuthApiRoutes {
       sql,
       authServer
     ).refresh({
-      bearerToken,
+      session,
+      user,
       accountId,
       deviceId,
       deviceAttributes: body.device,

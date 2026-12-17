@@ -74,13 +74,13 @@ async function getUser(
   externalUserId: string,
   tx: SqlTx = deps.getSql()
 ): Promise<AuthUser | null> {
-  const user = await repository(deps, tx).findUserById(externalUserId);
+  const [user, identities] = await Promise.all([
+    repository(deps, tx).findUserById(externalUserId),
+    new IdentityRepository(tx, deps.clock, deps.createId).listForUser(
+      externalUserId
+    ),
+  ]);
   if (user === null) return null;
-  const identities = await new IdentityRepository(
-    tx,
-    deps.clock,
-    deps.createId
-  ).listForUser(externalUserId);
   return {
     externalUserId: user.id,
     email: user.email,
