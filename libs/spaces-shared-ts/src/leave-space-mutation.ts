@@ -1,4 +1,5 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { settleAll } from '@pkgs/async-root-shared-ts/settle-all';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
@@ -48,20 +49,17 @@ export const leaveSpaceMutation = defineMutation({
     }
     const now = env.now().toISOString();
     const actorMemberId = memberId(env);
-    const membershipEventId = await changeSpaceRoomMembership(
-      { tx, env },
-      spaceId,
-      'left',
-      actorMemberId
-    );
-    await tx.run(sql`
+    const [membershipEventId] = await settleAll([
+      changeSpaceRoomMembership({ tx, env }, spaceId, 'left', actorMemberId),
+      tx.run(sql`
       UPDATE spaces_users
       SET deleted_at = ${now}, joined = ${false},
         participation_revision = participation_revision + 1
       WHERE id = ${spaceUserEntityId(spaceId, actorMemberId)}
         AND deleted_at IS NULL
-    `);
-    await closeSession(tx, env, spaceId);
+    `),
+      closeSession(tx, env, spaceId),
+    ]);
     await playerLeftEvent.record(
       { tx, env },
       {
