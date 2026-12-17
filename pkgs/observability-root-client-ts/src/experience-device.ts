@@ -2,6 +2,7 @@ import {
   type ExperienceOsFamily,
   recordExperience,
 } from '@pkgs/observability-root-shared-ts/experience-metrics';
+import type { SyncCohort } from '@pkgs/observability-root-shared-ts/metric-contract';
 import {
   type BrowserWindow,
   type IntervalTimers,
@@ -29,8 +30,19 @@ function readDeviceOs(window: BrowserWindow): ExperienceOsFamily {
 export function personDeviceOs(
   window: BrowserWindow
 ): ExperienceOsFamily | undefined {
-  if (window.navigator.webdriver === true) return undefined;
+  if (drivenByAutomation(window)) return undefined;
   return readDeviceOs(window);
+}
+
+export function syncCohortOf(window: BrowserWindow): SyncCohort {
+  if (drivenByAutomation(window)) return 'synthetic';
+  return window.document.visibilityState === 'visible'
+    ? 'foreground'
+    : 'background';
+}
+
+function drivenByAutomation(window: BrowserWindow): boolean {
+  return window.navigator.webdriver === true;
 }
 
 function platformOf(data: unknown): string | undefined {

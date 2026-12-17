@@ -13,6 +13,7 @@ import {
   installDeviceExperience,
   noteLayoutShift,
   personDeviceOs,
+  syncCohortOf,
 } from '@pkgs/observability-root-client-ts/experience-device';
 import { createHttpSpanExporter } from '@pkgs/observability-root-client-ts/http-span-exporter';
 import { reportLayoutStability } from '@pkgs/observability-root-client-ts/layout-stability-telemetry';
@@ -94,8 +95,7 @@ function openTelemetry(
     monotonicNow: args.monotonicNow,
     performanceTimers: args.env.timers,
     ...(deviceOs === undefined ? {} : { deviceOs }),
-    syncCohort: () =>
-      document.visibilityState === 'visible' ? 'foreground' : 'background',
+    syncCohort: () => syncCohortOf(window),
     metricExporter: acknowledgedMetricExporter(
       signalUrl(args.env.serverUrl, 'metrics'),
       { fetch: createOfflineHttp(args.offline, args.env.server) },

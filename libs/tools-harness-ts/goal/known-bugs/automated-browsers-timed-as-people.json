@@ -1,0 +1,4 @@
+{
+  "summary": "In production the sync timing objectives (loads-arrive-quickly and its siblings, judged on the foreground cohort) counted the Health journeys' own browsers as people: #2053 stopped them recording device experience, but their loads, saves and reconnects, driven headless from a CI runner against prd, were still labelled foreground. A browser driven by automation (navigator.webdriver) is now labelled synthetic.",
+  "regressionTest": "pkgs/observability-root-client-ts/tests/experience-device.test.ts"
+}

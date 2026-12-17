@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import {
   installDeviceExperience,
   personDeviceOs,
+  syncCohortOf,
 } from '@pkgs/observability-root-client-ts/experience-device';
 import type { BrowserWindow } from '@pkgs/observability-root-client-ts/experience-frames';
 import {
@@ -332,5 +333,28 @@ describe('whose device the experience belongs to', () => {
   test('a person at their device is measured on its platform', () => {
     expect(personDeviceOs(deviceDriven(false))).toBe('ios');
     expect(personDeviceOs(deviceDriven(undefined))).toBe('ios');
+  });
+});
+
+function visibleAs(
+  webdriver: boolean | undefined,
+  visibilityState: DocumentVisibilityState
+): BrowserWindow {
+  return asBrowserWindow({
+    ...deviceDriven(webdriver),
+    document: { visibilityState },
+  });
+}
+
+// regression: automated-browsers-timed-as-people
+describe('whose timing a sync measurement is', () => {
+  test('a browser driven by automation is synthetic, on screen or off', () => {
+    expect(syncCohortOf(visibleAs(true, 'visible'))).toBe('synthetic');
+    expect(syncCohortOf(visibleAs(true, 'hidden'))).toBe('synthetic');
+  });
+
+  test("a person's device is timed by whether its page is on screen", () => {
+    expect(syncCohortOf(visibleAs(false, 'visible'))).toBe('foreground');
+    expect(syncCohortOf(visibleAs(undefined, 'hidden'))).toBe('background');
   });
 });
