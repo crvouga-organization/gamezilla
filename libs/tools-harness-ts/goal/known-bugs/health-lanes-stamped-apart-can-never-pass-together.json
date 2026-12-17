@@ -1,0 +1,4 @@
+{
+  "summary": "Each lane of a Health run stamped its check results with the time it finished. Objectives whose checks span lanes count a run as good only when every check shares its minute, so \"The app answers people\", \"The team can see what happened\" and \"The services the app relies on answer\" counted passing runs as failed and kept Health, and the CI workflow alert, red. Every lane's results now carry the time the run started.",
+  "regressionTest": "apps/product-ts/scripts/health-recording.test.ts"
+}
