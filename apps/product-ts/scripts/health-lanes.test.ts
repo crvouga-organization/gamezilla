@@ -43,3 +43,43 @@ describe('the browser lane of a health run', () => {
     await journeys.promise;
   });
 });
+
+describe('the browser checks of a health run', () => {
+  const uris = [
+    'specs/battleship/battleship-health.feature',
+    'specs/journeys/game-session.feature',
+    'specs/spaces/live-updates.feature',
+  ];
+  const runs = laneRuns(
+    { browser: ['battleship', 'journey', 'updates'], browserFree: [] },
+    { browser: uris, browserFree: [] }
+  );
+
+  // regression: health-journey-deadline-discards-quick-browser-checks
+  test('are recorded before the game journeys, which may outlive the run', async () => {
+    const recorded: string[] = [];
+    const journeysStarted = Promise.withResolvers<readonly string[]>();
+    void runLanes({
+      runs,
+      run: ({ stubs }) => {
+        if (!stubs.includes('journey')) return Promise.resolve(0);
+        journeysStarted.resolve([...recorded]);
+        return new Promise<number>(() => undefined);
+      },
+      finished: async (features) => {
+        recorded.push(...features);
+      },
+      browserHeadStartMs: 1,
+    });
+    expect(await journeysStarted.promise).toEqual([
+      'specs/spaces/live-updates.feature',
+    ]);
+  });
+
+  test('keep every game check in one process with the journeys', () => {
+    expect(runs.map((run) => run.stubs)).toEqual([
+      ['updates'],
+      ['battleship', 'journey'],
+    ]);
+  });
+});
