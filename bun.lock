@@ -3142,6 +3142,7 @@
         "@pkgs/os-shared-ts": "workspace:*",
       },
       "devDependencies": {
+        "@pkgs/fs-server-ts": "workspace:*",
         "@pkgs/gherkin-shared-ts": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
