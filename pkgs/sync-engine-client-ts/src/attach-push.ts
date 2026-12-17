@@ -242,6 +242,7 @@ function bindStatus(bag: PushSubscriptions, instance: PubSub): void {
 function disposePushSubscriptions(bag: PushSubscriptions): void {
   if (bag.disposed) return;
   bag.disposed = true;
+  bag.options.runtime.setPushCovers(null);
   clearTopicState(bag);
   bag.unbindStatus?.();
   bag.unbindStatus = null;
@@ -267,6 +268,10 @@ export function attachPush(options: AttachPushOptions): () => void {
       warnPush('[push] commitPendingPushSeqs failed', error);
     });
   });
+  options.runtime.setPushCovers(
+    (scope) =>
+      bag.pubsub.status() === 'connected' && scopesWithTopics(bag).has(scope)
+  );
   options.onBindTopicRefresh?.(() => {
     if (!bag.disposed) scheduleTopicSync(bag);
   });
