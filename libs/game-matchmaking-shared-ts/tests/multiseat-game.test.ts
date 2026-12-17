@@ -15,7 +15,7 @@ import {
 } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { multiplayerNotices } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { z } from 'zod';
+import * as z from 'zod';
 import { MULTISEAT_GAMES, multiseatGame } from './multiseat-fixture';
 
 test('all declared participants own their turns and the third seat can win', () => {

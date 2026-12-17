@@ -2,7 +2,7 @@ import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
 import { insertOutboxEvent } from '@pkgs/outbox-shared-ts/outbox';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { z } from 'zod';
+import * as z from 'zod';
 import { GAME_PLATFORM_NAMESPACE } from './durable-names';
 import { MultiplayerGameRepository } from './game-repository';
 import { settleMultiplayerClock } from './multiplayer-clock';

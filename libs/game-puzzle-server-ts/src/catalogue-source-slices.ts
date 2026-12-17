@@ -15,7 +15,7 @@ import type {
   BlobRef,
 } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
 import type { PuzzleCatalogueSource } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import { z } from 'zod';
+import * as z from 'zod';
 
 export const SLICE_BYTES = 8 * 1024 * 1024;
 export const ROWS_PER_PART = 250;

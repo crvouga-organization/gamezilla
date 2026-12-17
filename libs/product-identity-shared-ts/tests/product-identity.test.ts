@@ -6,7 +6,7 @@ import {
   productIdentitySchema,
 } from '@libs/product-identity-shared-ts/identity-schema';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { z } from 'zod';
+import * as z from 'zod';
 import { mobileAssociations } from '../src/mobile-identity';
 
 type JsonSchema = {

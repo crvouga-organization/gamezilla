@@ -1,5 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { z } from 'zod';
+import * as z from 'zod';
 import { validateNumberlinkDefinition } from './numberlink-definition';
 import { endpointOwners, pathIssues } from './numberlink-path-validation';
 import { slots, track } from './numberlink-terrain';

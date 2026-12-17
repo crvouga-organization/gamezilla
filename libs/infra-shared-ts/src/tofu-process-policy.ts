@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import { type Target, type TofuPaths, varFileArgs } from './tofu-command';
 
 export function mayPrintToolStdout(

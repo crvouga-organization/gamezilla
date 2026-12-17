@@ -1,5 +1,5 @@
 import { resolveIdentityPlaceholders } from '@libs/product-identity-shared-ts/identity-placeholders';
-import { z } from 'zod';
+import * as z from 'zod';
 import type { EnvFile } from './env-file';
 import { apiWorkerVars } from './env-file';
 import { GLOBAL } from './global';

@@ -2,7 +2,7 @@ import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durabl
 import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
 import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const absencePauseSchema = z
   .object({

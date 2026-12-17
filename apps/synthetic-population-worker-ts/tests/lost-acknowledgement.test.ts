@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { ManagedSession } from '@apps/synthetic-population-worker-ts/managed-session';
-import { z } from 'zod';
+import * as z from 'zod';
 import { present } from '../src/present';
 import { runtimeBackend } from './runtime-backend';
 import {

@@ -12,7 +12,7 @@ import {
   RetryableQueryError,
 } from '@pkgs/sync-engine-shared-ts/define-query';
 import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
-import { z } from 'zod';
+import * as z from 'zod';
 
 async function settle(): Promise<void> {
   for (let i = 0; i < 200; i += 1) await Promise.resolve();

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import type { Block } from './hcl-ast';
 import { evaluate } from './hcl-eval';
 import { addressOf } from './hcl-refs';

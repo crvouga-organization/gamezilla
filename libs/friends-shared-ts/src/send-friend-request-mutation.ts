@@ -8,7 +8,7 @@ import type {
   MutationEnv,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { z } from 'zod';
+import * as z from 'zod';
 import { friendsActor } from './friends-actor';
 import {
   FRIEND_REQUEST_RESEND_COOLDOWN_MS,

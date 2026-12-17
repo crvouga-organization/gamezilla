@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readTlcManifest } from '@pkgs/sync-engine-harness-ts/formal-tools';
-import { z } from 'zod';
+import * as z from 'zod';
 import { MUTANTS } from '../scripts/mutation-evidence';
 
 const PACKAGE_DIR = join(import.meta.dirname, '..');

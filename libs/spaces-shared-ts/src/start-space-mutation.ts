@@ -2,7 +2,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { z } from 'zod';
+import * as z from 'zod';
 import { spaceUserEntityId } from './participation-ids';
 import { reconcileHostedLimit } from './reconcile-hosted-limit';
 import { memberId, openSession } from './space-mutation-helpers';

@@ -1,6 +1,6 @@
 import { simulationExecutionSchema } from '@libs/game-matchmaking-shared-ts/simulation-execution';
 import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const integer = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 export const SIMULATION_DISCONNECT_MS = 30_000;

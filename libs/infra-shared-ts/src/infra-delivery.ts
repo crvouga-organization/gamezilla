@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import { compareText } from './hcl-value';
 
 export type Verb = 'apply' | 'release' | 'rollback' | 'check';

@@ -16,7 +16,7 @@ import {
   OperationFault,
   rejectOperation,
 } from '@pkgs/sync-engine-server-ts/operation-errors';
-import { z } from 'zod';
+import * as z from 'zod';
 
 export type BillingServices = {
   readonly billing: MembershipProviders | null;

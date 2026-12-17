@@ -5,7 +5,7 @@ import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { exampleAppSchema } from '@pkgs/sync-engine-harness-ts/schema';
-import { z } from 'zod';
+import * as z from 'zod';
 import {
   insertNotes,
   openPostgresWorld,

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 
 export const LIVE_HEARTBEAT_MS = 15_000;
 export const LIVE_ONLINE_WINDOW_MS = 40_000;

@@ -1,7 +1,7 @@
 import type { PongConfig } from '@libs/pong-shared-ts/pong-config';
 import type { PongState } from '@libs/pong-shared-ts/pong-state';
 import type { SimulationCodec } from '@pkgs/turn-game-shared-ts/simulation';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const inputSchema = z.discriminatedUnion('kind', [
   z

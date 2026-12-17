@@ -4,7 +4,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { z } from 'zod';
+import * as z from 'zod';
 import { friendsActor, requireRequestPart } from './friends-actor';
 import { FRIENDS_NOT_FOUND } from './friends-mutation-codes';
 import { FriendRequestClosed } from './friends-outbox-messages';

@@ -23,7 +23,7 @@ import {
   PRODUCT_NAME,
 } from '@libs/product-identity-shared-ts/product-identity';
 import { technicalName } from '@libs/product-identity-shared-ts/technical-names';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const FILES = resolvedVarFiles();
 const ACCOUNT = '2698e76355a8c8d1ee21e15fa9fd44f7';

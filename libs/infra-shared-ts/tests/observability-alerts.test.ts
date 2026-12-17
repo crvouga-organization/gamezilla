@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const Rule = z.looseObject({
   key: z.string(),

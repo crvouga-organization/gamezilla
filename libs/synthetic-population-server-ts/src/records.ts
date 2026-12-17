@@ -5,7 +5,7 @@ import {
 } from '@libs/synthetic-population-shared-ts/persona';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import { z } from 'zod';
+import * as z from 'zod';
 
 export type SyntheticPopulationPorts = {
   readonly clock: Clock;

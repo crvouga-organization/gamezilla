@@ -1,6 +1,6 @@
 import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { SimulationExecution } from '@pkgs/turn-game-shared-ts/simulation-execution';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const integer = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 export const simulationExecutionSchema: z.ZodType<SimulationExecution> = z

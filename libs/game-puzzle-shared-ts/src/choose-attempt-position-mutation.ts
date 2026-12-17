@@ -1,5 +1,5 @@
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { z } from 'zod';
+import * as z from 'zod';
 import { readAttemptPosition, requireAttemptPlayer } from './attempt-store';
 import { contentId } from './content-types';
 import { saveAttemptPosition } from './save-attempt-position';

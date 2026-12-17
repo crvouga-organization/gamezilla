@@ -1,7 +1,7 @@
 import { puzzleCatalogueChannels } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { z } from 'zod';
+import * as z from 'zod';
 
 export const chessPuzzleById = defineQuery({
   name: 'chessPuzzleById',

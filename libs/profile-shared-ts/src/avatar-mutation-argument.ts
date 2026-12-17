@@ -1,5 +1,5 @@
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { z } from 'zod';
+import * as z from 'zod';
 
 import { parseAvatarConfig, serializeAvatarConfig } from './avatar-config';
 

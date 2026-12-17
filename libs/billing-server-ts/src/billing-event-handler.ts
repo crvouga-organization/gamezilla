@@ -4,7 +4,7 @@ import type {
   ExternalEvent,
   ExternalEventOutcome,
 } from '@pkgs/sync-engine-results-shared-ts/external-event';
-import { z } from 'zod';
+import * as z from 'zod';
 import { membershipChangeShape } from './membership-change-schema';
 import { reconcileVerifiedChange } from './reconcile-verified-change';
 

@@ -1,7 +1,7 @@
 import { resolveReplayUsername } from '@libs/auth-shared-ts/replay-username';
 import { contentRulesIn } from '@libs/moderation-shared-ts/mutation-content';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { z } from 'zod';
+import * as z from 'zod';
 import { applyPreferredUsernameIfAvailable } from './apply-preferred-username';
 import { assignUniqueUsernameIfEmpty } from './assign-unique-username';
 import { serializeDefaultAvatarConfig } from './avatar-config';

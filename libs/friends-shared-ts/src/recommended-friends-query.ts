@@ -1,6 +1,6 @@
 import { userWritten } from '@libs/moderation-shared-ts/user-written';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { z } from 'zod';
+import * as z from 'zod';
 
 export const RECOMMENDED_FRIENDS_LIMIT = 12;
 

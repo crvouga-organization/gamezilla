@@ -1,5 +1,5 @@
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { z } from 'zod';
+import * as z from 'zod';
 
 export const BILLING_EXTERNAL_SOURCE = 'external:billing';
 export const BILLING_SUMMARY_STALE_MS = 60_000;

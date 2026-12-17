@@ -11,7 +11,7 @@ import {
 } from '@pkgs/sync-engine-server-ts/operation-errors';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import { z } from 'zod';
+import * as z from 'zod';
 import { dispatchNotificationAction } from './action-registry';
 import { findNotificationById } from './publish';
 

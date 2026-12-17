@@ -2,7 +2,7 @@ import type { SpaceDeviceControls } from '@libs/spaces-shared-ts/space-device-co
 import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
 import type { RoomActor } from '@pkgs/room-root-shared-ts/types';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const ns = createMessageNamespace('game-simulation');
 const claimSchema = z.object({ version: z.literal(1) }).strict();

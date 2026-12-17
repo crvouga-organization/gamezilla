@@ -14,7 +14,7 @@ import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
 import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
-import { z } from 'zod';
+import * as z from 'zod';
 import {
   insertGame,
   okResult,

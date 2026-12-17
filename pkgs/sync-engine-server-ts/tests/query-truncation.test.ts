@@ -10,7 +10,7 @@ import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
 } from '@pkgs/sync-engine-shared-ts/v2';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const EntitySnapshotBody = z.object({
   responses: z.tuple([

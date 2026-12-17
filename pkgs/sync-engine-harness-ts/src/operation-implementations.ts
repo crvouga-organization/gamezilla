@@ -12,7 +12,7 @@ import {
   retryOperation,
 } from '@pkgs/sync-engine-server-ts/operation-errors';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { z } from 'zod';
+import * as z from 'zod';
 import type { FakeProvider } from './fake-provider';
 import { ProviderError } from './fake-provider';
 import {

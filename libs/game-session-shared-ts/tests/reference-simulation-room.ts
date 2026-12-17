@@ -18,7 +18,7 @@ import {
   assertRoomModuleName,
   type RoomState,
 } from '@pkgs/room-root-shared-ts/types';
-import { z } from 'zod';
+import * as z from 'zod';
 import { bots, rules } from './reference-game';
 import { type RaceState, raceSimulation } from './reference-simulation';
 

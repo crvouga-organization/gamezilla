@@ -4,7 +4,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
-import { z } from 'zod';
+import * as z from 'zod';
 import { CONTENT_PAGE_SIZE, contentIds } from './content-query-scope';
 import { contentId } from './content-types';
 

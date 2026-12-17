@@ -1,6 +1,6 @@
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { z } from 'zod';
+import * as z from 'zod';
 import { PROFILES_BY_IDS_QUERY_NAME } from './profiles-by-ids-name';
 
 export const profilesByIds = defineQuery({

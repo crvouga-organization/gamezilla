@@ -1,0 +1,4 @@
+{
+  "summary": "In production a cold API Worker isolate answered the outside readiness probe about half a second slower than a warm one, failing the-app-opens-quickly. Part of that start-up was never used: importing zod as the named `z` object keeps every zod translation (about 400 KB of a 8 MB script) and other unreachable parts in the bundle, which each fresh isolate parses and evaluates. zod is now imported as a namespace so the bundler drops what nothing calls.",
+  "regressionTest": "apps/product-api-ts/tests/worker-bundle.test.ts"
+}

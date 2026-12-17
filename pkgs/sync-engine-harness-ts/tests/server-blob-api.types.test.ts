@@ -9,7 +9,7 @@ import { implementMutation } from '@pkgs/sync-engine-server-ts/implement-mutatio
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type { MutationArgs } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { EngineBlobs } from '@pkgs/sync-engine-snapshots-client-ts/engine-blobs';
-import { z } from 'zod';
+import * as z from 'zod';
 
 type Equals<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2

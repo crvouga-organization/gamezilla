@@ -7,7 +7,7 @@ import type {
   MutationEnv,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { z } from 'zod';
+import * as z from 'zod';
 import { friendsActor } from './friends-actor';
 import { FRIENDS_SELF } from './friends-mutation-codes';
 import { BlockChanged, FriendRequestClosed } from './friends-outbox-messages';

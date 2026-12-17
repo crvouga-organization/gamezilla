@@ -1,6 +1,6 @@
 import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import { defineSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
-import { z } from 'zod';
+import * as z from 'zod';
 import { rules } from './reference-game';
 import {
   type RaceState,

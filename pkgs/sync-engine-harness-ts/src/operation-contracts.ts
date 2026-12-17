@@ -2,7 +2,7 @@ import type { BlobRef } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
 import { blobField } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { z } from 'zod';
+import * as z from 'zod';
 
 export const PROVIDER_SOURCE = 'external:provider';
 

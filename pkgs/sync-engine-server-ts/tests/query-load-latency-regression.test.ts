@@ -23,7 +23,7 @@ import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
 } from '@pkgs/sync-engine-shared-ts/v2';
-import { z } from 'zod';
+import * as z from 'zod';
 import { openGamesDb } from './result-query-fixture';
 
 async function yieldMicrotasks(steps: number): Promise<void> {

@@ -7,7 +7,7 @@ import {
   MutationError,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
-import { z } from 'zod';
+import * as z from 'zod';
 import { resolvePackDraft, writePackReferences } from './content-pack';
 import {
   scheduleSyntheticPublicationExpiry,

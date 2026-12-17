@@ -1,7 +1,7 @@
 import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { defineSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
-import { z } from 'zod';
+import * as z from 'zod';
 import { simulationOptions } from './reference-simulation';
 
 export type ArenaState = {

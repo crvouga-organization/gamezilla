@@ -1,6 +1,6 @@
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const deviceSnapshot = z.object({
   platform: z.string().nullable(),

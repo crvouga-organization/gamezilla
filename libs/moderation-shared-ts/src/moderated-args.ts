@@ -2,7 +2,7 @@ import {
   type ModeratedTextRule,
   registerModeratedText,
 } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { z } from 'zod';
+import * as z from 'zod';
 import type { ContentKind } from './policy';
 
 const RULES: Readonly<Record<ContentKind, Omit<ModeratedTextRule, 'kind'>>> = {

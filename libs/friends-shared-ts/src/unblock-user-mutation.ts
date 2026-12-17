@@ -2,7 +2,7 @@ import { lockOwners } from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { z } from 'zod';
+import * as z from 'zod';
 import { friendsActor } from './friends-actor';
 import { FRIENDS_SELF } from './friends-mutation-codes';
 import { BlockChanged } from './friends-outbox-messages';

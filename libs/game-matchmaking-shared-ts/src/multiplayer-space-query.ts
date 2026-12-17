@@ -6,7 +6,7 @@ import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
-import { z } from 'zod';
+import * as z from 'zod';
 
 function isRecordRow<T extends Record<string, unknown>>(
   row: unknown

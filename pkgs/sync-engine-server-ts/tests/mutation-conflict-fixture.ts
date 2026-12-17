@@ -10,7 +10,7 @@ import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
 } from '@pkgs/sync-engine-shared-ts/v2';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const AT = '2026-11-15T16:33:00.605Z';
 const UPLOAD = {

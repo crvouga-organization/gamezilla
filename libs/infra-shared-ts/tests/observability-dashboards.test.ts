@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
 import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const directory = join(
   import.meta.dirname,

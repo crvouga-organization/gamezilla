@@ -11,7 +11,7 @@ import { buildInfraModel } from '@libs/infra-shared-ts/infra-model';
 import { workerAppOf } from '@libs/infra-shared-ts/infra-worker-app';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { z } from 'zod';
+import * as z from 'zod';
 import { renderInfraMap } from '../src/infra-render';
 import {
   APP,

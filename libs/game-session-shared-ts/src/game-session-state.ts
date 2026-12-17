@@ -9,7 +9,7 @@ import {
   type GameSide,
   requireTwoPlayerSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { z } from 'zod';
+import * as z from 'zod';
 
 export const GAME_SESSION_SIDES = GAME_SIDES;
 export type GameSessionSide = (typeof GAME_SESSION_SIDES)[number];

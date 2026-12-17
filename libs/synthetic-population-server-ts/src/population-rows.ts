@@ -1,7 +1,7 @@
 import { checkpointSchema } from '@libs/synthetic-population-shared-ts/config';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
-import { z } from 'zod';
+import * as z from 'zod';
 import type { EventRecord, UserRecord, WorkerRecord } from './records';
 import { jsonValue, personaOf } from './records';
 

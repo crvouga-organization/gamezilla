@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import raw from '../tofu/global.tfvars.json';
 import { resolveGlobalVars } from './tofu-vars';
 

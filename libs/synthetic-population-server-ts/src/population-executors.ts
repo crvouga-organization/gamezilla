@@ -9,7 +9,7 @@ import {
 import type { MutationExecutor } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
 import { implementMutation } from '@pkgs/sync-engine-server-ts/implement-mutation';
 import { rejectOperation } from '@pkgs/sync-engine-server-ts/operation-errors';
-import { z } from 'zod';
+import * as z from 'zod';
 import { bulkCommandExecutor } from './population-bulk-executor';
 import type { PopulationRun } from './population-execution';
 import { populationRun } from './population-execution';

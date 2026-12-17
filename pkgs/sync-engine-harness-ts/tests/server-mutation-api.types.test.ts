@@ -25,7 +25,7 @@ import type {
   ServerMutationInput,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { QueryState } from '@pkgs/sync-engine-snapshots-client-ts/query-state';
-import { z } from 'zod';
+import * as z from 'zod';
 
 type Equals<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2

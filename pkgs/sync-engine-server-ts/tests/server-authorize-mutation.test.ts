@@ -15,7 +15,7 @@ import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
 } from '@pkgs/sync-engine-shared-ts/v2';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const SERVER_NOW = Date.parse('2026-09-19T12:00:00.000Z');
 const CLIENT_AT = '2026-09-19T08:00:00.000Z';

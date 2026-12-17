@@ -6,7 +6,7 @@ import type { LocalDomainSchema } from '@pkgs/sync-engine-client-ts/local-schema
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { z } from 'zod';
+import * as z from 'zod';
 import { NOTES_ALL_TOPIC } from './topics';
 
 export const exampleAppSchemaExtraColumn = registerTables([

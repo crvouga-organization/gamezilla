@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import { LIGHT_CYCLES_HEADINGS } from './light-cycles-heading';
 
 const inputSchema = z

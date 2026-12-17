@@ -4,7 +4,7 @@ import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { z } from 'zod';
+import * as z from 'zod';
 import { spaceUserEntityId } from './participation-ids';
 import { spaceIdArgs } from './space-mutation-helpers';
 import { requireSpacePermission } from './space-permission';

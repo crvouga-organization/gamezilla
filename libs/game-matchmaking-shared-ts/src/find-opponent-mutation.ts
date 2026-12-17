@@ -1,5 +1,5 @@
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { z } from 'zod';
+import * as z from 'zod';
 import { multiplayerSpaceControl } from './multiplayer-device-control';
 import { beginOpponentSearch } from './opponent-search';
 

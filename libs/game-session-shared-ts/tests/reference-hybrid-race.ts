@@ -2,7 +2,7 @@ import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
 import { defineSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
-import { z } from 'zod';
+import * as z from 'zod';
 import { rules } from './reference-game';
 import {
   type RaceState,

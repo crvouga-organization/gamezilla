@@ -4,7 +4,7 @@ import { checkpointSchema } from '@libs/synthetic-population-shared-ts/config';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
-import { z } from 'zod';
+import * as z from 'zod';
 import { LeaseRepository } from './lease-repository';
 import {
   leaseSchema,

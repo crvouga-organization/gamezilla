@@ -1,5 +1,5 @@
 import sql, { join, type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { z } from 'zod';
+import * as z from 'zod';
 import { contentId } from './content-types';
 
 export const CONTENT_PAGE_SIZE = 32;

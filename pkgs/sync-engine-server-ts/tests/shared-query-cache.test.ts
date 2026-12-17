@@ -13,7 +13,7 @@ import {
 } from '@pkgs/sync-engine-server-ts/run-query';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const TOPIC = 'system:test-content' as const;
 

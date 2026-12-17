@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import { checkpointSchema, syntheticPopulationConfigSchema } from './config';
 import { inspectionSchema } from './inspection';
 import { personaSchema } from './persona';
