@@ -1,0 +1,4 @@
+{
+  "summary": "A save carrying several changes waited, for every change but the last, one database round trip for its log record and another to release its savepoint before the next change could start, so batched saves (about half of saves) took longer to be confirmed. Both now travel the pipelined transaction with the next change's claim.",
+  "regressionTest": "pkgs/sync-engine-server-ts/tests/batch-save-round-trips.test.ts"
+}

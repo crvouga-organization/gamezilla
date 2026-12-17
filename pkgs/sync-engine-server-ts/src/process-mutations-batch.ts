@@ -1,4 +1,5 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { settleAll } from '@pkgs/async-root-shared-ts/settle-all';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
@@ -81,13 +82,20 @@ export async function processMutationsBatch<T = undefined>(
   const applied: AppliedMutationRef[] = [];
   let ackSeq = 0;
   let accepted = 0;
-  const record = heldRecord();
+  let trailing = heldWrites();
 
   for (const [index, row] of sorted.entries()) {
-    const outcome: ReplayOutcome = await replayMutation(
-      replayDeps(deps, index === sorted.length - 1 ? record.hold : undefined),
-      row
+    const writes = heldWrites();
+    const outcome: ReplayOutcome = await replayBehind(trailing, () =>
+      replayMutation(
+        replayDeps(deps, {
+          final: index === sorted.length - 1,
+          hold: writes.hold,
+        }),
+        row
+      )
     );
+    trailing = writes;
     const entry = verdictOf(deps.registry, row, outcome);
     verdicts.push(entry.verdict);
     if (entry.applied !== null) applied.push(entry.applied);
@@ -99,28 +107,52 @@ export async function processMutationsBatch<T = undefined>(
   assert.equals(verdicts.length, sorted.length, 'mutation verdict count');
 
   const result = { ok: true, verdicts, applied, ackSeq, accepted } as const;
-  return settleAlongside(result, record.written(), alongside);
+  return settleAlongside(result, trailing.written(), alongside);
 }
 
-function heldRecord() {
-  let held = Promise.resolve();
+type HeldWrites = {
+  readonly hold: (write: Promise<unknown>) => void;
+  readonly written: () => Promise<void>;
+};
+
+function heldWrites(): HeldWrites {
+  const held: Promise<unknown>[] = [];
   return {
-    hold: (write: Promise<void>) => {
-      held = write;
+    hold: (write) => {
+      write.catch(() => undefined);
+      held.push(write);
     },
-    written: () => held,
+    written: async () => {
+      await settleAll(held);
+    },
   };
 }
 
+async function replayBehind(
+  earlier: HeldWrites,
+  replay: () => Promise<ReplayOutcome>
+): Promise<ReplayOutcome> {
+  const written = earlier.written();
+  const replayed = replay();
+  await Promise.allSettled([written, replayed]);
+  await written;
+  return replayed;
+}
+
+type HeldMutation = {
+  readonly final: boolean;
+  readonly hold: HeldWrites['hold'];
+};
+
 function replayDeps(
   deps: ProcessMutationsBatchDeps,
-  holdRecord: ReplayMutationDeps['holdRecord']
+  held: HeldMutation
 ): ReplayMutationDeps {
   return {
-    serverDb: replaySavepoint(deps.transaction, holdRecord !== undefined),
+    serverDb: replaySavepoint(deps.transaction, held),
     rewind: () =>
       deps.transaction.run(raw('ROLLBACK TO SAVEPOINT sync_engine_mutation')),
-    ...(holdRecord === undefined ? {} : { holdRecord }),
+    holdRecord: held.hold,
     registry: deps.registry,
     auth: deps.auth,
     now: deps.now,
@@ -188,7 +220,7 @@ function verdictOf(
   };
 }
 
-function replaySavepoint(tx: SqlClient, finalRecord: boolean): SqlClient {
+function replaySavepoint(tx: SqlClient, held: HeldMutation): SqlClient {
   return propagateRequestMeta(tx, {
     connect: () => tx.connect(),
     disconnect: () => Promise.resolve(),
@@ -213,8 +245,10 @@ function replaySavepoint(tx: SqlClient, finalRecord: boolean): SqlClient {
           result !== null &&
           'status' in result &&
           result.status === 'applied';
-        if (!finalRecord || !applied)
+        if (!applied)
           await tx.run(raw('RELEASE SAVEPOINT sync_engine_mutation'));
+        else if (!held.final)
+          held.hold(tx.run(raw('RELEASE SAVEPOINT sync_engine_mutation')));
         return result;
       } catch (error) {
         await savepoint;
