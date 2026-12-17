@@ -1,0 +1,4 @@
+{
+  "summary": "Every move rewrote every dealt hand, and a hand never travels as a row image, so the opponent's push lost all its rows and their device reloaded to see another person's move. A move now writes only the hands it changes.",
+  "regressionTest": "libs/game-matchmaking-shared-ts/tests/multiplayer-hands.test.ts"
+}
