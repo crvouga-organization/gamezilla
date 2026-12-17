@@ -348,7 +348,7 @@ export function usePerspective(
   const view = useBoardView();
   useLiveBoardControls(live);
   return (): Side => {
-    if (!reversible() || !view?.flipped()) return start();
+    if (!view?.flipped() || !reversible()) return start();
     return start() === 'white' ? 'black' : 'white';
   };
 }
