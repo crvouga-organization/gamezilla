@@ -22,6 +22,7 @@ export type MutationBatchItem = {
   readonly name: string;
   readonly args: string;
   readonly clientId: string;
+  readonly queueId?: string;
   readonly seq: number;
   readonly createdAt: string;
   readonly originTraceparent: string | null;
@@ -51,9 +52,9 @@ type Correlation = {
   readonly buildSha: string;
 };
 
-type MutationBase = Omit<MutationBatchItem, 'correlation'>;
+type MutationBase = Omit<MutationBatchItem, 'correlation' | 'queueId'>;
 
-const CORRELATION_MAX_LENGTH = 128;
+const TOKEN_MAX_LENGTH = 128;
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -63,8 +64,8 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.length >= 1;
 }
 
-function isCorrelationToken(value: unknown): value is string {
-  return isNonEmptyString(value) && value.length <= CORRELATION_MAX_LENGTH;
+function isToken(value: unknown): value is string {
+  return isNonEmptyString(value) && value.length <= TOKEN_MAX_LENGTH;
 }
 
 function isSequence(value: unknown): value is number {
@@ -140,11 +141,16 @@ export function parseQueryBatchBody(value: unknown): QueryBatchBody | null {
   return { queries: items };
 }
 
+function optionalToken(value: unknown): Optional<string> {
+  if (value === undefined) return { ok: true, value: undefined };
+  return isToken(value) ? { ok: true, value } : { ok: false };
+}
+
 function parseCorrelation(value: unknown): Correlation | null {
   if (!isPlainObject(value)) return null;
   const sessionId = value['sessionId'];
   const buildSha = value['buildSha'];
-  if (!isCorrelationToken(sessionId) || !isCorrelationToken(buildSha)) {
+  if (!isToken(sessionId) || !isToken(buildSha)) {
     return null;
   }
   return { sessionId, buildSha };
@@ -187,9 +193,11 @@ function parseMutationItem(value: unknown): MutationBatchItem | null {
   if (!isPlainObject(value)) return null;
   const base = parseMutationBase(value);
   const correlation = optionalCorrelation(value['correlation']);
-  if (base === null || !correlation.ok) return null;
+  const queueId = optionalToken(value['queueId']);
+  if (base === null || !correlation.ok || !queueId.ok) return null;
   return {
     ...base,
+    ...(queueId.value === undefined ? {} : { queueId: queueId.value }),
     ...(correlation.value === undefined
       ? {}
       : { correlation: correlation.value }),

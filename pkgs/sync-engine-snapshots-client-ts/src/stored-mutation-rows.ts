@@ -1,3 +1,4 @@
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -8,6 +9,7 @@ export type StoredMutation = {
   readonly name: string;
   readonly args: string;
   readonly client_id: string;
+  readonly queue_id?: string;
   readonly seq: number;
   readonly created_at: string;
   readonly origin_traceparent: string | null;
@@ -21,6 +23,7 @@ export function toWireRow(row: StoredMutation): MutationRequestItem {
     name: row.name,
     args: row.args,
     clientId: row.client_id,
+    ...(row.queue_id === undefined ? {} : { queueId: row.queue_id }),
     seq: row.seq,
     createdAt: row.created_at,
     originTraceparent: row.origin_traceparent,
@@ -33,6 +36,17 @@ export function toWireRow(row: StoredMutation): MutationRequestItem {
           },
         }),
   };
+}
+
+async function readQueueId(db: SqlClient, clientId: string): Promise<string> {
+  const rows = await db.query(sql<{ id: string }>`
+    SELECT id FROM sync_engine_mutations
+    WHERE client_id = ${clientId}
+    ORDER BY seq ASC, id ASC
+    LIMIT 1
+  `);
+  return present(rows[0], 'the first change of a queue with pending changes')
+    .id;
 }
 
 export async function readPending(
@@ -58,5 +72,7 @@ export async function readPending(
     assert.ok(row.id.length > 0, 'sync_engine_mutations id must be non-empty');
     assert.ok(row.seq > 0, 'sync_engine_mutations seq must be positive');
   }
-  return rows;
+  if (rows.length === 0) return rows;
+  const queueId = await readQueueId(db, clientId);
+  return rows.map((row) => ({ ...row, queue_id: queueId }));
 }

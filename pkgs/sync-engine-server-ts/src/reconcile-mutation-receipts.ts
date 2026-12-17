@@ -64,7 +64,8 @@ function settledReceipts(args: {
   const { persisted, rejected } = REPLAY_LOG_EVENTS;
   return sql<ReceiptRow>`
     WITH settled AS (
-      SELECT a.id, a.mutation_id, a.client_id, a.seq, a.status, a.created_at
+      SELECT a.id, a.mutation_id, a.client_id, a.queue_id, a.seq, a.status,
+             a.created_at
         FROM sync_engine_mutations_applied a
        WHERE a.deleted_at IS NULL
          AND a.created_at <= ${args.settledAt}
@@ -93,6 +94,7 @@ function settledReceipts(args: {
         INNER JOIN event_counts ec ON ec.mutation_id = a.mutation_id
         INNER JOIN sync_engine_mutations_applied b
           ON b.client_id = a.client_id
+         AND COALESCE(b.queue_id, '') = COALESCE(a.queue_id, '')
          AND b.seq < a.seq
          AND b.deleted_at IS NULL
        WHERE EXISTS (
