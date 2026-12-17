@@ -5,6 +5,7 @@ import {
   BrowserOpening,
   OpeningContent,
   OpeningStage,
+  OpeningStep,
 } from '@pkgs/ui-shell-client-ts/opening';
 import { render } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
@@ -79,6 +80,57 @@ test('sibling stages share the next paint and the opening waits for both', async
     expect(opening.shell.isConnected).toBe(false);
   } finally {
     opening.dispose();
+  }
+});
+
+// regression: opening-steps-run-back-to-back-in-one-frame
+test('each step waits for the one before it to be painted', async () => {
+  const shell = document.createElement('div');
+  shell.dataset['startupShell'] = '';
+  const root = document.createElement('div');
+  document.body.append(shell, root);
+  const time = createHarnessClock();
+  const frames = heldFrames();
+  const view = render(
+    () => (
+      <BrowserOpening root={root} timers={time.timers} frames={frames}>
+        <OpeningStep>
+          <Observation>Session</Observation>
+          <OpeningStep>
+            <Observation>Directory</Observation>
+          </OpeningStep>
+        </OpeningStep>
+        <OpeningStep>
+          <Observation subject="navigation">Tabs</Observation>
+        </OpeningStep>
+      </BrowserOpening>
+    ),
+    { container: root }
+  );
+  const runQueued = async (): Promise<void> => {
+    for (let task = 0; task < 4; task++) {
+      await drain();
+      flush();
+      time.clock.advance(0);
+      flush();
+    }
+  };
+  try {
+    await runQueued();
+    expect(root.textContent).toBe('');
+    frames.paint();
+    await runQueued();
+    expect(root.textContent).toBe('Session');
+    frames.paint();
+    await runQueued();
+    expect(root.textContent).toBe('SessionTabs');
+    frames.paint();
+    await runQueued();
+    expect(root.textContent).toBe('SessionDirectoryTabs');
+  } finally {
+    view.unmount();
+    shell.remove();
+    root.remove();
   }
 });
 

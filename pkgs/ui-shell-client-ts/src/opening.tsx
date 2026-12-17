@@ -90,9 +90,12 @@ function createRevealGate(
     waiting += 1;
     void afterFirstRender(timers, frames).then(() => finish(run));
   };
+  let lastStep = Promise.resolve();
   const step = (run: () => void): void => {
     waiting += 1;
-    timers.setTimeout(() => finish(run), 0);
+    lastStep = lastStep
+      .then(() => afterFirstRender(timers, frames))
+      .then(() => finish(run));
   };
   return { request, stage, step };
 }
