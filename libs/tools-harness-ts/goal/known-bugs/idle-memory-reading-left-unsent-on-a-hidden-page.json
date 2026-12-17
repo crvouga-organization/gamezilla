@@ -1,0 +1,4 @@
+{
+  "summary": "A device's idle memory reading is mostly taken while the app is in the background, but it stayed in the page until the next timed export, up to a minute later. A page the browser froze and then dropped, or one closed meanwhile, never sent it, so production could count no idle spells. The reading is now sent as soon as it is taken.",
+  "regressionTest": "pkgs/observability-root-client-ts/tests/experience-device.test.ts"
+}
