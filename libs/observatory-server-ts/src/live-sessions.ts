@@ -27,32 +27,45 @@ export class LiveSessions {
     return onlineCutoff(this.ports.clock.now());
   }
 
-  async heartbeat(device: LiveDevice, value: LiveHeartbeat): Promise<boolean> {
+  async heartbeat(
+    device: LiveDevice,
+    value: LiveHeartbeat
+  ): Promise<{ changed: boolean; watched: boolean }> {
     const now = this.now();
     const before = await this.tx.query(sql<{
-      place: string;
-      activity: string;
+      place: string | null;
+      activity: string | null;
       game: string | null;
-      heartbeat_at: string;
+      heartbeat_at: string | null;
       deleted_at: string | null;
-    }>`SELECT place, activity, game, heartbeat_at, deleted_at FROM population_live_sessions
-      WHERE account_id = ${device.accountId} AND device_id = ${device.deviceId}`);
+      watch_id: string | null;
+    }>`SELECT s.place, s.activity, s.game, s.heartbeat_at, s.deleted_at, w.id AS watch_id
+      FROM (SELECT 1 AS one) AS device
+      LEFT JOIN population_live_sessions s
+        ON s.account_id = ${device.accountId} AND s.device_id = ${device.deviceId}
+      LEFT JOIN population_live_watches w
+        ON w.account_id = ${device.accountId} AND w.device_id = ${device.deviceId}
+        AND w.deleted_at IS NULL AND w.watched_until > ${now}`);
     const previous = before[0];
     await this.tx.run(sql`
       INSERT INTO population_live_sessions (id, created_at, updated_at, account_id, device_id, place, activity, game, heartbeat_at)
       VALUES (${this.ports.createId()}, ${now}, ${now}, ${device.accountId}, ${device.deviceId}, ${value.place}, ${value.activity}, ${value.game}, ${now})
       ON CONFLICT (account_id, device_id) DO UPDATE SET place = excluded.place, activity = excluded.activity,
         game = excluded.game, heartbeat_at = excluded.heartbeat_at, updated_at = excluded.updated_at, deleted_at = NULL`);
+    const lastBeat = previous?.heartbeat_at ?? null;
     const arrived =
-      previous === undefined ||
-      previous.deleted_at !== null ||
-      new Date(previous.heartbeat_at).toISOString() <= this.cutoff();
+      lastBeat === null ||
+      previous?.deleted_at !== null ||
+      new Date(lastBeat).toISOString() <= this.cutoff();
     const moved =
-      previous !== undefined &&
-      (previous.place !== value.place ||
+      lastBeat !== null &&
+      (previous?.place !== value.place ||
         previous.activity !== value.activity ||
         previous.game !== value.game);
-    return arrived || moved;
+    return {
+      changed: arrived || moved,
+      watched: (previous?.watch_id ?? null) !== null,
+    };
   }
 
   async endQuiet(): Promise<boolean> {
