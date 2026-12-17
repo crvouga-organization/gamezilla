@@ -151,7 +151,26 @@ test('a connection that is slow to open holds none of the load back', async () =
   ]);
 });
 
-test('a slow read holds back at most the one read sent behind it', async () => {
+// regression: pipelined-load-reads-stall-behind-each-other
+test('a connection is sent its next read only after it answers the last', async () => {
+  const proxy = oneStatementAtATimeProxy();
+  const db = lanesOver(proxy, 4);
+  const batch = loadBatch(db, 40);
+  let mostUnanswered = 0;
+
+  for (let turn = 0; turn < MAX_TURNS; turn += 1) {
+    await yieldMicrotasks();
+    for (const connection of proxy.connections) {
+      mostUnanswered = Math.max(mostUnanswered, connection.waiting.length);
+      connection.waiting.shift()?.();
+    }
+  }
+  await batch;
+
+  expect(mostUnanswered).toBe(1);
+});
+
+test('a slow read holds back no other read', async () => {
   const proxy = oneStatementAtATimeProxy();
   const db = lanesOver(proxy, 4);
   let answered = 0;
@@ -167,7 +186,7 @@ test('a slow read holds back at most the one read sent behind it', async () => {
     for (const connection of proxy.connections.slice(1))
       connection.waiting.shift()?.();
   }
-  expect(answered).toBe(38);
+  expect(answered).toBe(39);
 
   slow?.();
   await proxy.roundTrips(Promise.all(reads));
