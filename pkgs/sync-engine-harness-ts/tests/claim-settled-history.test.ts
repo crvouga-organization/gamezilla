@@ -70,3 +70,20 @@ test('claiming keeps serial order and finishes in time after a thousand settled 
 
   expect(claimed.sort()).toEqual(['first', 'other']);
 }, 10_000);
+
+test('claiming due operations is one statement with no transaction around it', async () => {
+  const db = await openOperations();
+  const sent: string[] = [];
+  await claimDueOperations(
+    {
+      query: (query) => {
+        sent.push(query.sql.trimStart().split(/\s+/, 1)[0] ?? '');
+        return db.query(query);
+      },
+    },
+    { nowMs: NOW_MS, token: 'worker', leaseMs: 60_000, limit: 10 }
+  );
+  await db.disconnect();
+
+  expect(sent).toEqual(['UPDATE']);
+}, 10_000);
