@@ -1,0 +1,4 @@
+{
+  "summary": "Time-sliced objectives cut their minutes from the second they were judged at, so a report sent once a minute, a second or two early or late, landed twice in one slice and not at all in the next. Production judged 1287 minutes of on-time membership recheck reports as 1133 good ones (issue 2697). Cut slices on the calendar, and count the partly covered slices at either end only once they have reported.",
+  "regressionTest": "pkgs/openslo-shared-ts/tests/evaluate.test.ts"
+}

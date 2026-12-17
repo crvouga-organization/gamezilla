@@ -132,6 +132,14 @@ async function fastBurn(
   return fast;
 }
 
+function sentEarlyOrLate(samples: Samples): Samples {
+  const points = samples.points.map((point, minute) => ({
+    ...point,
+    atMs: point.atMs + (minute % 2 ? 16_000 : 14_000),
+  }));
+  return { ...samples, points };
+}
+
 const NOW = START + WEEK;
 const STALL: Outage = { fromMs: NOW - 2 * HOUR, toMs: NOW - 30 * MINUTE };
 
@@ -152,6 +160,27 @@ describe('membership recovery with webhooks down', () => {
       'membership-rechecks-finish',
     ])
       expect(results[name]?.met, results[name]?.detail).toBe(true);
+  });
+});
+
+describe('membership recovery: reports sent a little early or late', () => {
+  test('keeps the minute objectives whichever second they are judged at', async () => {
+    const jittered = recoverySamples(NOW).map(sentEarlyOrLate);
+    for (const second of [7, 15, 23, 46]) {
+      const results = await verdicts(
+        {
+          nowMs: NOW + second * 1000,
+          samples: jittered,
+          slis: GAUGE_SLIS,
+        },
+        RECOVERY
+      );
+      for (const name of [
+        'no-membership-change-waits-long',
+        'memberships-are-rechecked-regularly',
+      ])
+        expect(results[name]?.met, results[name]?.detail).toBe(true);
+    }
   });
 });
 

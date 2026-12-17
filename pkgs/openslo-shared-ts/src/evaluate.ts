@@ -260,6 +260,17 @@ function missingCheckDays(
   };
 }
 
+function unreportedSlices(
+  reported: readonly number[],
+  bounds: WindowBounds,
+  sliceMs: number
+): number {
+  const first = Math.ceil(bounds.startMs / sliceMs);
+  const end = Math.floor(bounds.endMs / sliceMs);
+  const whole = reported.filter((index) => index >= first && index < end);
+  return Math.max(0, end - first - whole.length);
+}
+
 function countSlices(
   outcomes: readonly Outcome[],
   objective: Objective,
@@ -279,16 +290,10 @@ function countSlices(
     );
   }
   const schedule = slo.labels['evidence-schedule'];
-  const periods = Math.max(
-    1,
-    Math.ceil((bounds.endMs - bounds.startMs) / sliceMs)
-  );
+  const newest = Math.ceil(bounds.endMs / sliceMs) - 1;
   const slices = new Map<number, { good: number; total: number }>();
   for (const outcome of outcomes) {
-    const index = Math.min(
-      periods - 1,
-      Math.floor((outcome.atMs - bounds.startMs) / sliceMs)
-    );
+    const index = Math.min(newest, Math.floor(outcome.atMs / sliceMs));
     const slice = slices.get(index) ?? { good: 0, total: 0 };
     slice.total += 1;
     if (outcome.good) slice.good += 1;
@@ -296,7 +301,10 @@ function countSlices(
   }
   const gap = missingCheckDays(slo, bounds, outcomes);
   if (gap) return gap;
-  const total = schedule?.[0] === 'every-slice' ? periods : slices.size;
+  const total =
+    schedule?.[0] === 'every-slice'
+      ? slices.size + unreportedSlices([...slices.keys()], bounds, sliceMs)
+      : slices.size;
   const good = [...slices.values()].filter(
     (slice) => slice.good / slice.total + EPSILON >= sliceTarget
   ).length;
