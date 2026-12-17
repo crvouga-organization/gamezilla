@@ -123,3 +123,59 @@ test('the first visit picks its screen size without forcing a layout', () => {
   expect(firstVisitWidth(false)).toBe('compact');
   expect(firstVisitWidth(true)).toBe('wide');
 });
+
+const BUILT_HTML = SAMPLE_HTML.replace(
+  '</head>',
+  '  <meta name="staged:returning" content="/assets/full-abc.js,/assets/full-abc.css /assets/opening-vendor-xyz.js">\n</head>'
+);
+
+function appPreloadScript(): string {
+  const tag = transformFreshLandingDocument(BUILT_HTML, {
+    compact: '',
+    wide: '',
+  }).tags.findLast((candidate) => candidate.tag === 'script');
+  expect(tag?.injectTo).toBe('body');
+  return String(tag?.children);
+}
+
+function preloadsOnVisit(args: {
+  readonly path: string;
+  readonly account: string | null;
+}): readonly string[] {
+  const links: { rel: string; as?: string; href: string }[] = [];
+  runInNewContext(appPreloadScript(), {
+    location: { pathname: args.path },
+    localStorage: { getItem: () => args.account },
+    sessionStorage: { getItem: () => null },
+    document: {
+      createElement: () => ({ rel: '', href: '' }),
+      head: {
+        appendChild: (link: { rel: string; href: string }) => links.push(link),
+      },
+    },
+  });
+  return links.map((link) => `${link.rel} ${link.as ?? '-'} ${link.href}`);
+}
+
+const APP_FILES = [
+  'modulepreload - /assets/opening-vendor-xyz.js',
+  'modulepreload - /assets/full-abc.js',
+  'preload style /assets/full-abc.css',
+];
+
+// regression: returning-app-found-its-files-one-import-at-a-time
+test('a returning device asks for every app file at once', () => {
+  expect(preloadsOnVisit({ path: '/', account: 'account-1' })).toEqual(
+    APP_FILES
+  );
+});
+
+test('a first visit to a screen without a landing asks for the app files too', () => {
+  expect(preloadsOnVisit({ path: '/search', account: null })).toEqual(
+    APP_FILES
+  );
+});
+
+test('a first visit that shows the landing downloads no app files', () => {
+  expect(preloadsOnVisit({ path: '/', account: null })).toEqual([]);
+});
