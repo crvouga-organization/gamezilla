@@ -132,6 +132,7 @@
     "puzzleContentEditions",
     "puzzleContentOwned",
     "puzzleContentPackItems",
+    "puzzleContentPackProgress",
     "puzzleContentPlatformPacks",
     "puzzleContentPositionsOwned",
     "puzzleContentPublished",
