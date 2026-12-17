@@ -22,8 +22,41 @@ export type SyncReachability = {
   readonly synced: () => void;
   readonly answered: () => void;
   readonly failed: (error: unknown) => void;
+  readonly networkChanged: () => void;
   readonly stop: () => void;
 };
+
+function createLossMemory(regained: () => void) {
+  let lost = false;
+  return {
+    remember: (): void => {
+      lost = true;
+    },
+    forget: (): void => {
+      lost = false;
+    },
+    found: (): void => {
+      if (!lost) return;
+      lost = false;
+      regained();
+    },
+  };
+}
+
+function markConnected(args: {
+  readonly status: LocalSyncStatusStore;
+  readonly isOnline: () => boolean;
+  readonly now: () => number;
+}): void {
+  args.status.patch({
+    connection: 'connected',
+    online: args.isOnline(),
+    hasSynced: true,
+    lastSyncedAtMs: args.now(),
+    lastError: null,
+    upgradeRequired: false,
+  });
+}
 
 export function createSyncReachability(args: {
   readonly status: LocalSyncStatusStore;
@@ -32,8 +65,10 @@ export function createSyncReachability(args: {
   readonly timers?: Pick<Timers, 'setTimeout' | 'clearTimeout'>;
   readonly troubleBegan: () => void;
   readonly lost: () => void;
+  readonly regained: () => void;
 }): SyncReachability {
   let unanswered = 0;
+  const loss = createLossMemory(args.regained);
   const reconnect =
     args.timers === undefined
       ? null
@@ -47,22 +82,17 @@ export function createSyncReachability(args: {
     unanswered += 1;
     return !args.status.status.getSnapshot().hasSynced || unanswered > 1;
   };
+  const answered = (): void => {
+    unanswered = 0;
+    loss.found();
+  };
   return {
     synced: () => {
-      unanswered = 0;
       reconnect?.inStep();
-      args.status.patch({
-        connection: 'connected',
-        online: args.isOnline(),
-        hasSynced: true,
-        lastSyncedAtMs: args.now(),
-        lastError: null,
-        upgradeRequired: false,
-      });
+      markConnected(args);
+      answered();
     },
-    answered: () => {
-      unanswered = 0;
-    },
+    answered,
     failed: (error) => {
       const upgradeRequired =
         error instanceof SyncApiAuthError &&
@@ -74,11 +104,17 @@ export function createSyncReachability(args: {
         ...(upgradeRequired ? { upgradeRequired: true } : {}),
       });
       if (lost) {
+        const { hasSynced } = args.status.status.getSnapshot();
+        if (hasSynced && args.isOnline()) loss.remember();
         reconnect?.lost();
         args.lost();
       }
     },
-    stop: () => reconnect?.stop(),
+    networkChanged: loss.forget,
+    stop: () => {
+      loss.forget();
+      reconnect?.stop();
+    },
   };
 }
 

@@ -152,8 +152,8 @@ function createUploadQueue(
     onRejected: () => readState(stateRef).runtime.wakeAllAndDrain(),
     onCommitted: (ids, requiresRepair) => {
       const state = readState(stateRef);
-      state.reachability.answered();
       state.recovery.acknowledged(ids, requiresRepair);
+      state.reachability.answered();
       state.blobs
         .release(ids)
         .catch((error: unknown) => handleError(state, error));
@@ -207,6 +207,7 @@ function openReachability(
     now: options.now,
     timers: options.timers,
     ...createOnlineOnlyRefusal(options, bus, engineError(stateRef)),
+    regained: () => catchUp(readState(stateRef)),
   });
   status.patch({ online: online() });
   return reachability;
@@ -220,6 +221,13 @@ function startRecovery(state: LocalEngineState): void {
 function wakeUploads(state: LocalEngineState): void {
   state.uploadQueue.wake();
   state.blobs.wake();
+}
+
+function catchUp(state: LocalEngineState): void {
+  if (!state.connected) return;
+  startRecovery(state);
+  wakeUploads(state);
+  state.runtime.wakeAll();
 }
 
 function createState(
@@ -283,7 +291,11 @@ async function connectState(state: LocalEngineState): Promise<void> {
   state.disposeConnectivity ??= bindSyncConnectivity(
     state.options.lifecycle,
     state.status,
-    (online) => (online ? startRecovery(state) : state.recovery.cancel()),
+    (online) => {
+      state.reachability.networkChanged();
+      if (online) startRecovery(state);
+      else state.recovery.cancel();
+    },
     () => state.recovery.discard()
   );
   if (state.connected) {
