@@ -7,7 +7,7 @@ import {
   EntryOperation,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { createFrameChoices, FrameChoiceRow } from './game-frame-choice';
 import { recordPlayed } from './game-frame-moves-view';
 import type { FramePlayProps } from './game-session-screen-view';
@@ -166,6 +166,38 @@ export function sessionFacts(props: Props) {
         : 'none',
     history: props.record?.history === true,
   } as const;
+}
+
+export function useBarFacts(props: { readonly session: Props }) {
+  const over = (): boolean =>
+    props.session.phase === 'completed' || props.session.phase === 'cancelled';
+  const held = createMemo(
+    (
+      before: { offer: boolean; resign: boolean; hint: boolean } | undefined
+    ) => {
+      const { play, companion } = props.session;
+      if (before && over()) return before;
+      return {
+        offer: play.canOfferDraw,
+        resign: play.canResign || play.heldResign,
+        hint: !!companion,
+      };
+    }
+  );
+  const spent = (): boolean => over() && (held().offer || held().resign);
+  const hintSpent = (): boolean =>
+    over() && held().hint && !props.session.companion;
+  const facts = () => {
+    const now = sessionFacts(props.session);
+    return {
+      ...now,
+      accompanied: now.accompanied || hintSpent(),
+      play: spent()
+        ? { ...now.play, canOfferDraw: held().offer, canResign: held().resign }
+        : now.play,
+    };
+  };
+  return { facts, spent, hintSpent };
 }
 
 export function FrameGameMenu(props: {

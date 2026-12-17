@@ -425,8 +425,8 @@
     & [data-game-board-stage] > [data-game-board] {
       grid-row: 4 / -1;
       z-index: 2;
-      padding-block: var(--ui-space-12) var(--controls-room);
-      margin-block-start: calc(-1 * var(--ui-space-12));
+      padding-block-end: var(--controls-room);
+      overflow: visible;
       pointer-events: none;
       & > :is([data-game-board-content], [data-game-board-feedback]) {
         pointer-events: auto;

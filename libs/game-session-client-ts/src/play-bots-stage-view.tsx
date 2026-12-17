@@ -12,7 +12,7 @@ import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import { FrameGameMenu, sessionFacts } from './game-frame-commands-view';
+import { FrameGameMenu, useBarFacts } from './game-frame-commands-view';
 import {
   FrameStageConditionLine,
   FrameStatusView,
@@ -62,14 +62,27 @@ function ClaimWinAction(props: {
 }
 
 function companionItems(
-  companion: Props['companion']
+  companion: Props['companion'],
+  spent: boolean
 ): readonly TurnOperation[] {
+  const hint = {
+    id: 'hint',
+    label: t`Hint`,
+    intent: 'companion-hint',
+  } as const;
+  if (spent)
+    return [
+      {
+        ...hint,
+        testId: 'play-bots-hint-spent',
+        run: () => undefined,
+        enabled: false,
+      },
+    ];
   if (companion === null || companion === undefined) return [];
   return [
     {
-      id: 'hint',
-      label: t`Hint`,
-      intent: 'companion-hint',
+      ...hint,
       testId: 'play-bots-hint',
       run: companion.onHint,
       enabled: companion.canHint,
@@ -86,6 +99,7 @@ function companionExplainsTurn(props: Props): boolean {
 }
 
 function PlayActions(props: { readonly session: Props }): JSX.Element {
+  const bar = useBarFacts(props);
   return (
     <Show
       when={!(props.session.stopped && props.session.onReopen !== undefined)}
@@ -105,12 +119,13 @@ function PlayActions(props: { readonly session: Props }): JSX.Element {
         name={t`Game actions`}
         operations={[
           ...props.session.play.sessionActions,
-          ...companionItems(props.session.companion),
+          ...companionItems(props.session.companion, bar.hintSpent()),
         ]}
       >
         <ClaimWinAction session={props.session} />
         <GameResponse
-          facts={sessionFacts(props.session)}
+          facts={bar.facts()}
+          spent={bar.spent()}
           resign={() => props.session.onConfirm('resign')}
         />
         <Show when={props.session.play.heldResign}>
@@ -123,7 +138,7 @@ function PlayActions(props: { readonly session: Props }): JSX.Element {
           />
         </Show>
         <Show
-          when={commandsOffered(props.session)}
+          when={commandsOffered(props.session) || bar.spent()}
           fallback={
             <Perspective
               viewer="player"
@@ -131,7 +146,7 @@ function PlayActions(props: { readonly session: Props }): JSX.Element {
             />
           }
         >
-          <FrameGameMenu session={props.session} />
+          <FrameGameMenu session={props.session} facts={bar.facts()} />
         </Show>
       </TurnActions>
     </Show>

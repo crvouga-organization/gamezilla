@@ -11,8 +11,8 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
-import { FrameGameMenu, sessionFacts } from './game-frame-commands-view';
+import { Show } from 'solid-js';
+import { FrameGameMenu, useBarFacts } from './game-frame-commands-view';
 import {
   FrameDrawOfferLine,
   FrameStageConditionLine,
@@ -144,38 +144,6 @@ function PlayActions(props: { readonly session: Props }): JSX.Element {
       <LiveActions session={props.session} />
     </Show>
   );
-}
-
-function useBarFacts(props: { readonly session: Props }) {
-  const held = createMemo(
-    (before: { offer: boolean; resign: boolean } | undefined) => {
-      const { phase, play } = props.session;
-      if (before && (phase === 'completed' || phase === 'cancelled'))
-        return before;
-      return {
-        offer: play.canOfferDraw,
-        resign: play.canResign,
-      };
-    }
-  );
-  const spent = (): boolean =>
-    (props.session.phase === 'completed' ||
-      props.session.phase === 'cancelled') &&
-    (held().offer || held().resign);
-  const facts = () => {
-    const now = sessionFacts(props.session);
-    return spent()
-      ? {
-          ...now,
-          play: {
-            ...now.play,
-            canOfferDraw: held().offer,
-            canResign: held().resign,
-          },
-        }
-      : now;
-  };
-  return { facts, spent };
 }
 
 function LiveActions(props: { readonly session: Props }): JSX.Element {
