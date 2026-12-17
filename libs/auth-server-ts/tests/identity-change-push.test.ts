@@ -165,8 +165,8 @@ test('identity routes carry row images a new device accepts and skip no-op anon 
     const routes = new AuthApiRoutes(
       ports.clock,
       ports.createId,
-      (userIds, tables, rows) => {
-        pushes.push({ userIds, tables, rows });
+      async (userIds, tables, readRows) => {
+        pushes.push({ userIds, tables, rows: await readRows?.() });
       }
     );
     const app = new Hono<ApiHonoEnv>()
