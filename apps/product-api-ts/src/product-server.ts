@@ -1,5 +1,6 @@
 import { drainOutboxOnCron } from '@libs/app-root-server-ts/outbox-cron';
 import { createBootStore, openSqlClientForBoot } from './boot-dependencies';
+import { isPlacedRound, runNearDatabase } from './placed-round';
 import { toHonoExecutionContext } from './worker-execution-context';
 import { runWorkerHttp } from './worker-http';
 import {
@@ -397,12 +398,68 @@ function handleFetchError(
   });
 }
 
+async function drainScheduledRound(
+  env: ApiWorkerEnv,
+  ctx: ExecutionContext
+): Promise<void> {
+  const telemetry = ensureWorkerTelemetry(
+    env,
+    () => crypto.randomUUID(),
+    workerHttp
+  );
+  const scheduledMetrics = recordScheduledHeartbeat(env, workerHttp);
+  try {
+    await withSpan(
+      'outbox.drain',
+      async () => {
+        const processed = await observeScheduledOutboxDrain(async () => {
+          const booted = await ensureApp(env);
+          if (booted === null)
+            throw new ConfigurationError(
+              'Cannot drain outbox: application boot failed'
+            );
+          return drainOutboxOnCron(env, {
+            hosts: booted.hosts,
+            pubsub:
+              env.PUBSUB_HUB === undefined
+                ? null
+                : createHubPublisher(env.PUBSUB_HUB),
+            http: workerHttp,
+            clock: wallClock,
+            createId: () => crypto.randomUUID(),
+            backoff: timerBackoff({
+              setTimeout: (fn, ms) => wallTimers.setTimeout(fn, ms),
+              random: () => Math.random(),
+            }),
+          });
+        }, scheduledMetrics?.recordDrain);
+        if (processed > 0) log.info('outbox cron drained', { processed });
+      },
+      {
+        [ATTR.CODE_FILE_PATH]: 'apps/product-api-ts/src/product-server.ts',
+        [ATTR.CODE_FUNCTION_NAME]: 'scheduled',
+      }
+    );
+  } catch (err: unknown) {
+    log.error('outbox cron drain failed', { error: err });
+    if (!hidesErrorDetail(env)) throw err;
+  } finally {
+    ctx.waitUntil(
+      telemetry.forceFlush().then(() => scheduledMetrics?.forceFlush())
+    );
+  }
+}
+
 const workerImplementation = {
   async fetch(
     request: Request,
     env: ApiWorkerEnv,
     ctx: ExecutionContext
   ): Promise<Response> {
+    if (isPlacedRound(request)) {
+      await drainScheduledRound(env, ctx);
+      return new Response(null, { status: 204 });
+    }
     const trace: { traceId?: string } = {};
     let telemetry: WorkerTelemetryRuntime = {
       flushWith: () => undefined,
@@ -422,57 +479,12 @@ const workerImplementation = {
     }
   },
 
-  async scheduled(
+  scheduled(
     _controller: ScheduledController,
     env: ApiWorkerEnv,
     ctx: ExecutionContext
   ): Promise<void> {
-    const telemetry = ensureWorkerTelemetry(
-      env,
-      () => crypto.randomUUID(),
-      workerHttp
-    );
-    const scheduledMetrics = recordScheduledHeartbeat(env, workerHttp);
-    try {
-      await withSpan(
-        'outbox.drain',
-        async () => {
-          const processed = await observeScheduledOutboxDrain(async () => {
-            const booted = await ensureApp(env);
-            if (booted === null)
-              throw new ConfigurationError(
-                'Cannot drain outbox: application boot failed'
-              );
-            return drainOutboxOnCron(env, {
-              hosts: booted.hosts,
-              pubsub:
-                env.PUBSUB_HUB === undefined
-                  ? null
-                  : createHubPublisher(env.PUBSUB_HUB),
-              http: workerHttp,
-              clock: wallClock,
-              createId: () => crypto.randomUUID(),
-              backoff: timerBackoff({
-                setTimeout: (fn, ms) => wallTimers.setTimeout(fn, ms),
-                random: () => Math.random(),
-              }),
-            });
-          }, scheduledMetrics?.recordDrain);
-          if (processed > 0) log.info('outbox cron drained', { processed });
-        },
-        {
-          [ATTR.CODE_FILE_PATH]: 'apps/product-api-ts/src/product-server.ts',
-          [ATTR.CODE_FUNCTION_NAME]: 'scheduled',
-        }
-      );
-    } catch (err: unknown) {
-      log.error('outbox cron drain failed', { error: err });
-      if (!hidesErrorDetail(env)) throw err;
-    } finally {
-      ctx.waitUntil(
-        telemetry.forceFlush().then(() => scheduledMetrics?.forceFlush())
-      );
-    }
+    return runNearDatabase(env, () => drainScheduledRound(env, ctx));
   },
 } satisfies ExportedHandler<ApiWorkerEnv>;
 

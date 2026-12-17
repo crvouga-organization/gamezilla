@@ -1,0 +1,4 @@
+{
+  "summary": "Worker placement never applies to scheduled handlers, so the once-a-minute outbox round ran wherever Cloudflare had spare capacity while Postgres lives in one region. Each of its statements paid the distance, and on a quiet day they are nearly all the reads and writes the storage latency objectives judge. The cron now hands the round to its own fetch handler through a self service binding, which placement does apply to.",
+  "regressionTest": "apps/product-api-ts/tests/worker-cron-bootstrap.test.ts"
+}

@@ -72,30 +72,76 @@ const env = {
   DEPLOYMENT_ENVIRONMENT: 'prd',
   OBSERVABILITY_METRICS_URL: metricsUrl,
 };
-await worker.fetch(new Request('https://api.example/api/health'), env, ctx);
-await Promise.all(background.splice(0));
-const fetchMetricExports = metrics.length;
-await worker.scheduled(
-  { cron: '*/1 * * * *', scheduledTime: 0, noRetry: false },
-  env,
-  ctx
-);
-await Promise.all(background.splice(0));
-await worker.scheduled(
-  { cron: '*/1 * * * *', scheduledTime: 60_000, noRetry: false },
-  env,
-  ctx
-);
-await Promise.all(background.splice(0));
-const cronMetricExports = metrics.length;
-await worker.fetch(new Request('https://api.example/api/health'), env, ctx);
-await Promise.all(background.splice(0));
-process.stdout.write(
-  JSON.stringify({
+const cron = (scheduledTime: number) => ({
+  cron: '*/1 * * * *',
+  scheduledTime,
+  noRetry: false,
+});
+
+async function settle<T>(work: Promise<T>): Promise<T> {
+  const value = await work;
+  await Promise.all(background.splice(0));
+  return value;
+}
+
+const health = () =>
+  settle(worker.fetch(new Request('https://api.example/api/health'), env, ctx));
+
+async function boundedMetricsRun() {
+  await health();
+  const fetchMetricExports = metrics.length;
+  await settle(worker.scheduled(cron(0), env, ctx));
+  await settle(worker.scheduled(cron(60_000), env, ctx));
+  const cronMetricExports = metrics.length;
+  await health();
+  return {
     composed: counts.composed,
     queried: counts.queried > 0,
     closed: counts.closed,
     fetchMetricExports: fetchMetricExports + metrics.length - cronMetricExports,
     metrics,
-  })
-);
+  };
+}
+
+async function placedRun() {
+  const handedOn: Request[] = [];
+  const self = (status: number) => ({
+    fetch: async (request: Request) => {
+      handedOn.push(request);
+      return new Response(null, { status });
+    },
+  });
+  await settle(worker.scheduled(cron(0), { ...env, SELF: self(204) }, ctx));
+  const queriedByCron = counts.queried;
+  const failure = await worker
+    .scheduled(cron(60_000), { ...env, SELF: self(503) }, ctx)
+    .then(
+      () => null,
+      (error: unknown) => String(error)
+    );
+  const [round] = handedOn;
+  if (round === undefined) throw new Error('The cron handed no round on');
+  await settle(
+    worker.fetch(
+      new Request(
+        `https://api.example${new URL(round.url).pathname}`,
+        round.clone()
+      ),
+      env,
+      ctx
+    )
+  );
+  const queriedByStranger = counts.queried;
+  const answered = await settle(worker.fetch(round, env, ctx));
+  return {
+    queriedByCron,
+    queriedByStranger,
+    queriedByRound: counts.queried,
+    closed: counts.closed,
+    answered: answered.status,
+    failure,
+  };
+}
+
+const run = process.argv.includes('--placed') ? placedRun : boundedMetricsRun;
+process.stdout.write(JSON.stringify(await run()));

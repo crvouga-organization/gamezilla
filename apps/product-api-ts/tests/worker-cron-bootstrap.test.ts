@@ -67,6 +67,19 @@ test('deployed cron exports bounded metrics and releases each database session',
   expectScheduledMetrics(metrics);
 }, 60_000);
 
+// regression: cron-ran-far-from-its-database
+test('the cron hands its round to the Worker placed beside the database', async () => {
+  const { result } = await runWorker('--placed');
+  expect(result).toMatchObject({
+    queriedByCron: 0,
+    queriedByStranger: 0,
+    answered: 204,
+    closed: 1,
+    failure: 'Error: The scheduled round answered HTTP 503',
+  });
+  expect(result).not.toHaveProperty('queriedByRound', 0);
+}, 60_000);
+
 function arrayField(value: unknown, key: string): readonly unknown[] {
   if (typeof value !== 'object' || value === null || !(key in value))
     throw new Error(`Missing ${key} in worker metrics`);
