@@ -178,7 +178,7 @@ export type FramePlay = {
 };
 
 export type FrameCompanion = {
-  readonly line: Commentary;
+  readonly line: Commentary | null;
   readonly canHint: boolean;
   readonly onHint: () => void;
 };

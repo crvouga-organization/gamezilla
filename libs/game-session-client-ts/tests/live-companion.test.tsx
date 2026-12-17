@@ -162,10 +162,31 @@ function botGame(moves: readonly string[]): GameSession {
   };
 }
 
+type CompanionLoad = 'loaded' | 'still loading' | 'failed to load' | 'none';
+
+function presentationLoading(
+  companion: GameCompanion,
+  load: CompanionLoad
+): GamePresentation<JSX.Element> {
+  const { companion: _unused, ...unaccompanied } = presentationWith(companion);
+  if (load === 'none') return unaccompanied;
+  if (load === 'still loading')
+    return {
+      ...unaccompanied,
+      companion: () => new Promise<GameCompanion>(() => undefined),
+    };
+  if (load === 'failed to load')
+    return {
+      ...unaccompanied,
+      companion: () => Promise.reject(new Error('offline')),
+    };
+  return presentationWith(companion);
+}
+
 async function accompanied(
   initial: GameSession,
   opinions: Opinions = {},
-  withCompanion = true
+  load: CompanionLoad = 'loaded'
 ) {
   const { companion, asked } = companionFixture(opinions);
   const harness = createHarnessClock();
@@ -183,14 +204,11 @@ async function accompanied(
     return null;
   }
   const games = createTurnGames([{ rules, capabilities: {} }]);
-  const { companion: _unused, ...unaccompanied } = presentationWith(companion);
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
       <TurnGamesProvider
         rules={games}
-        presentations={[
-          withCompanion ? presentationWith(companion) : unaccompanied,
-        ]}
+        presentations={[presentationLoading(companion, load)]}
       >
         <Probe />
       </TurnGamesProvider>
@@ -201,7 +219,7 @@ async function accompanied(
   flush();
   return {
     asked: () => asked,
-    line: () => present(shown(), 'the companion').line,
+    line: () => present(present(shown(), 'the companion').line, 'what it says'),
     companion: () => present(shown(), 'the companion'),
     shown: () => shown(),
     pointed: () => pointed(),
@@ -288,7 +306,7 @@ describe('the companion in a game against a bot', () => {
 
 describe('a game against a bot whose game has no companion of its own', () => {
   test('leaves public guidance to the board and never offers private hints', async () => {
-    const live = await accompanied(botGame([]), {}, false);
+    const live = await accompanied(botGame([]), {}, 'none');
     expect(live.shown()).toBeNull();
     live.to({ ...botGame(['a']), turn: 'black' });
     expect(live.shown()).toBeNull();
@@ -303,7 +321,7 @@ describe('a game against a bot whose game has no companion of its own', () => {
         black: { kind: 'person', person: 'bob' },
       },
       {},
-      false
+      'none'
     );
     expect(live.shown()).toBeNull();
   });
@@ -342,6 +360,22 @@ describe('asking the companion in a game against a bot', () => {
       mode: 'vs-human',
       black: { kind: 'person', person: 'bob' },
     });
+    expect(live.shown()).toBeNull();
+  });
+});
+
+describe('a companion that is not ready yet', () => {
+  // regression: game-actions-shift-when-companion-arrives
+  test('holds the hint in its place, unable to be asked, while it loads', async () => {
+    const live = await accompanied(botGame([]), {}, 'still loading');
+    expect(live.shown()).toMatchObject({ line: null, canHint: false });
+    live.to(botGame(['a']));
+    live.settle();
+    expect(live.shown()).toMatchObject({ line: null, canHint: false });
+  });
+
+  test('gives the place up when it cannot be loaded', async () => {
+    const live = await accompanied(botGame([]), {}, 'failed to load');
     expect(live.shown()).toBeNull();
   });
 });
