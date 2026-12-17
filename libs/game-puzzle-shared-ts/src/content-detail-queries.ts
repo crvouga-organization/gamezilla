@@ -1,7 +1,9 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
+import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 import * as z from 'zod';
 import {
   CONTENT_PAGE_SIZE,
@@ -12,6 +14,66 @@ import {
 import { puzzleContentTopic } from './content-topic-map';
 import { contentId } from './content-types';
 
+async function editionTables(
+  ctx: QueryCtx,
+  requests: readonly { readonly ids: readonly string[] }[]
+) {
+  const ids = [...new Set(requests.flatMap((request) => request.ids))];
+  const revisions = await ctx.db.query(sql`
+    SELECT r.* FROM puzzle_content_revisions r
+    INNER JOIN puzzle_content_publications d ON d.id = r.document_id
+    WHERE r.id IN (${contentIds(ids)}) AND d.published_revision_id IS NOT NULL ORDER BY r.id
+  `);
+  const documents = [
+    ...new Set(revisions.map((row) => String(row['document_id']))),
+  ];
+  const publications =
+    documents.length === 0
+      ? []
+      : await ctx.db.query(
+          sql`SELECT * FROM puzzle_content_publications WHERE id IN (${contentIds(documents)}) ORDER BY id`
+        );
+  return requests.map((request) => {
+    const wanted = new Set(request.ids);
+    const found = revisions.filter((row) => wanted.has(String(row['id'])));
+    const owners = new Set(found.map((row) => String(row['document_id'])));
+    return {
+      puzzle_content_revisions: found,
+      puzzle_content_publications: publications.filter((row) =>
+        owners.has(String(row['id']))
+      ),
+    };
+  });
+}
+
+async function packItemTables(
+  ctx: QueryCtx,
+  requests: readonly { readonly revisionId: string }[]
+) {
+  const ids = [...new Set(requests.map((request) => request.revisionId))];
+  const items = await ctx.db.query(sql`
+    SELECT i.* FROM puzzle_content_pack_items i
+    INNER JOIN puzzle_content_revisions r ON r.id = i.pack_revision_id
+    INNER JOIN puzzle_content_publications d ON d.id = r.document_id
+    WHERE r.id IN (${contentIds(ids)}) AND d.published_revision_id IS NOT NULL ORDER BY i.position ASC NULLS LAST, i.id ASC
+  `);
+  return requests.map((request) => ({
+    puzzle_content_pack_items: items.filter(
+      (row) => row['pack_revision_id'] === request.revisionId
+    ),
+  }));
+}
+
+async function onlyTables<P, T>(
+  read: (ctx: QueryCtx, requests: readonly P[]) => Promise<readonly T[]>,
+  ctx: QueryCtx,
+  params: P
+): Promise<T> {
+  const [tables] = await read(ctx, [params]);
+  assert.defined(tables, 'puzzle content read answered nothing');
+  return tables;
+}
+
 export const puzzleContentEditions = defineQuery({
   name: 'puzzleContentEditions',
   params: contentEditionParams,
@@ -20,23 +82,8 @@ export const puzzleContentEditions = defineQuery({
   authorize: queryRequires(PERMISSION.puzzlesPlay),
   entryChannel: () => [puzzleContentTopic],
   sharedCacheTopic: puzzleContentTopic,
-  async run(ctx, { ids }) {
-    const revisions = await ctx.db.query(sql`
-      SELECT r.* FROM puzzle_content_revisions r
-      INNER JOIN puzzle_content_publications d ON d.id = r.document_id
-      WHERE r.id IN (${contentIds(ids)}) AND d.published_revision_id IS NOT NULL ORDER BY r.id
-    `);
-    const documents = revisions.map((row) => String(row['document_id']));
-    return {
-      puzzle_content_revisions: revisions,
-      puzzle_content_publications:
-        documents.length === 0
-          ? []
-          : await ctx.db.query(
-              sql`SELECT * FROM puzzle_content_publications WHERE id IN (${contentIds(documents)}) ORDER BY id`
-            ),
-    };
-  },
+  runMany: editionTables,
+  run: (ctx, params) => onlyTables(editionTables, ctx, params),
 });
 
 export const puzzleContentDraftCopies = defineQuery({
@@ -65,14 +112,6 @@ export const puzzleContentPackItems = defineQuery({
   authorize: queryRequires(PERMISSION.puzzlesPlay),
   entryChannel: () => [puzzleContentTopic],
   sharedCacheTopic: puzzleContentTopic,
-  async run(ctx, { revisionId }) {
-    return {
-      puzzle_content_pack_items: await ctx.db.query(sql`
-      SELECT i.* FROM puzzle_content_pack_items i
-      INNER JOIN puzzle_content_revisions r ON r.id = i.pack_revision_id
-      INNER JOIN puzzle_content_publications d ON d.id = r.document_id
-      WHERE r.id = ${revisionId} AND d.published_revision_id IS NOT NULL ORDER BY i.position ASC NULLS LAST, i.id ASC
-    `),
-    };
-  },
+  runMany: packItemTables,
+  run: (ctx, params) => onlyTables(packItemTables, ctx, params),
 });
