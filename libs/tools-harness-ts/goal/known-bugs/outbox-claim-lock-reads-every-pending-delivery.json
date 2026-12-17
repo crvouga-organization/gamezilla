@@ -1,0 +1,4 @@
+{
+  "summary": "A delivery checked its claim with an update that filtered on event_id, consumer_id, processed_at and available_at. Once almost every delivery was processed, Postgres chose the pending-delivery index, read every pending delivery of that consumer and took predicate locks up to the whole table. Delivery transactions then lost 'could not serialize access' races against saves inserting deliveries and against each other, so saves retried and took over a second. The claim is now checked by primary key, with the pending conditions written so no other index serves them.",
+  "regressionTest": "libs/app-root-server-ts/tests/outbox-claim-lock-postgres.test.ts"
+}
