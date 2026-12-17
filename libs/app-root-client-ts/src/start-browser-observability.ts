@@ -10,6 +10,7 @@ import { installLayoutStabilityMonitor } from '@pkgs/layout-stability-shared-ts/
 import { createBrowserTelemetry } from '@pkgs/observability-root-client-ts/browser';
 import {
   browserPaintSchedulers,
+  browserSyncCohort,
   installDeviceExperience,
   noteLayoutShift,
   personDeviceOs,
@@ -94,8 +95,7 @@ function openTelemetry(
     monotonicNow: args.monotonicNow,
     performanceTimers: args.env.timers,
     ...(deviceOs === undefined ? {} : { deviceOs }),
-    syncCohort: () =>
-      document.visibilityState === 'visible' ? 'foreground' : 'background',
+    syncCohort: () => browserSyncCohort(window),
     metricExporter: acknowledgedMetricExporter(
       signalUrl(args.env.serverUrl, 'metrics'),
       { fetch: createOfflineHttp(args.offline, args.env.server) },
