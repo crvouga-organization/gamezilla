@@ -9,7 +9,10 @@ import {
 } from '@libs/runtime-client-ts/game-chunks';
 import { getConfig } from '@lingui/conf';
 import { feedbackDevPlugin } from '@pkgs/feedback-server-ts/vite';
-import { sqliteWebAssets } from '@pkgs/sql-client-sqlite-web-server-ts/sqlite-web-assets';
+import {
+  hashedSqliteWorker,
+  sqliteWebAssets,
+} from '@pkgs/sql-client-sqlite-web-server-ts/sqlite-web-assets';
 import {
   DEFAULT_WORKSPACE_SCOPES,
   workspaceExportsResolver,
@@ -91,6 +94,10 @@ function devPlugins(): PluginOption[] {
       repoRoot,
       sqlWorkersDir: resolve(publicDir, 'sql-workers'),
       sqliteWasmDir: resolve(publicDir, 'generated/sqlite-wasm'),
+    }),
+    hashedSqliteWorker({
+      repoRoot,
+      sqlWorkersDir: resolve(publicDir, 'sql-workers'),
     }),
     compileDesignSystem(),
     linguiMacro({ descriptorFields: 'all', linguiConfig }),

@@ -7,7 +7,9 @@ function isCorePath(path) {
   return (
     path === release.entry ||
     path.startsWith('/sql-workers/') ||
-    /\/assets\/(startup|opening|index|fonts)-/.test(path) ||
+    /\/assets\/(startup|opening|index|fonts|sqlite-worker|sqlite3)-/.test(
+      path
+    ) ||
     path.endsWith('.css')
   );
 }
@@ -93,7 +95,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   const path = url.pathname;
-  if (paths.has(path) && (!url.search || path.startsWith('/sql-workers/'))) {
+  const flagged =
+    path.startsWith('/sql-workers/') ||
+    path.startsWith('/assets/sqlite-worker-');
+  if (paths.has(path) && (!url.search || flagged)) {
     event.respondWith(cached(path).catch(() => fetch(request)));
     return;
   }

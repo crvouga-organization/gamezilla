@@ -89,7 +89,7 @@ export class OpfsSahPoolBackend implements SqliteWorkerBackend {
       const handle = util.openDb(filename);
       try {
         handle.exec(
-          'PRAGMA locking_mode=EXCLUSIVE; PRAGMA journal_mode=PERSIST; PRAGMA synchronous=NORMAL; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-16384'
+          'PRAGMA locking_mode=EXCLUSIVE; PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-16384'
         );
         return handle;
       } catch (error) {

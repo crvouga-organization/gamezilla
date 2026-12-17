@@ -2,11 +2,11 @@
 import {
   SQL_DB_HOST_PROTOCOL_VERSION,
   sqlDbHostSharedWorkerName,
+  sqlDbHostSharedWorkerUrl,
 } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-db-host-protocol';
 import { warmSqliteWorker } from './spawn-sqlite-worker';
 
-export const DEFAULT_DB_HOST_SHARED_WORKER_URL =
-  '/sql-workers/db-host-shared-worker.js';
+export const DEFAULT_DB_HOST_SHARED_WORKER_URL = sqlDbHostSharedWorkerUrl();
 
 export function canUseSharedWorker(scope?: {
   readonly SharedWorker?: unknown;

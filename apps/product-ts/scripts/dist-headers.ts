@@ -10,6 +10,9 @@ export const HASHED_ASSET_CACHE_CONTROL = 'public, max-age=31536000, immutable';
 
 const HASHED_ASSET_DIRECTORY = 'assets';
 
+const DB_HOST_WORKER = 'sql-workers/db-host-shared-worker.js';
+const DB_HOST_WORKER_CACHE_CONTROL = 'public, max-age=86400';
+
 const noStoreFiles = new Set(['_headers', 'sw.js', 'offline-play.js']);
 const noStoreDirectories = new Set(['mobile-update']);
 
@@ -28,6 +31,7 @@ function revalidatedPaths(
 ): readonly string[] {
   const paths = files.flatMap((file) => {
     if (isDocument(file) || noStoreFiles.has(file)) return [];
+    if (file === DB_HOST_WORKER) return [];
     const top = topDirectory(file);
     if (top === undefined) return [`/${file}`];
     if (top === HASHED_ASSET_DIRECTORY || noStoreDirectories.has(top))
@@ -192,6 +196,14 @@ function optionalSections(args: {
     SSO_CALLBACK_PATH,
     `\tCross-Origin-Opener-Policy: ${SSO_CALLBACK_COOP}`,
     '',
+    ...(args.files.includes(DB_HOST_WORKER)
+      ? [
+          `/${DB_HOST_WORKER}`,
+          '\t! Cache-Control',
+          `\tCache-Control: ${DB_HOST_WORKER_CACHE_CONTROL}`,
+          '',
+        ]
+      : []),
     ...(args.hasHashedAssets
       ? [
           `/${HASHED_ASSET_DIRECTORY}/*`,
