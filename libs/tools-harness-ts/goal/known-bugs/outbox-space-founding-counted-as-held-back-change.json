@@ -1,0 +1,4 @@
+{
+  "summary": "Founding a space seats its founder in a room that does not exist yet, and creating that room took over half a second for every new space. Nobody else is in a space at its founding, yet the delivery counted as a change passed on to other people and was most of what read as held back. A delivery nobody else waits on is now marked unshared: it still leaves with its request, and is not timed.",
+  "regressionTest": "libs/app-root-server-ts/tests/outbox-held-back-changes.test.ts"
+}

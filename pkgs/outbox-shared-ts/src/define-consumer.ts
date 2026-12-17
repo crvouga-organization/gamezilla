@@ -41,7 +41,7 @@ function assertConsumerPayload<P>(
 
 type UnpreparedDef<P> = {
   readonly id: string;
-  readonly delivery?: 'background';
+  readonly delivery?: OutboxConsumerDef['delivery'];
   readonly on: MessageTag<P>;
   readonly retryPolicy?: OutboxRetryPolicy;
   readonly prepare?: undefined;
@@ -53,7 +53,7 @@ type UnpreparedDef<P> = {
 
 type PreparedDef<P, Prepared> = {
   readonly id: string;
-  readonly delivery?: 'background';
+  readonly delivery?: OutboxConsumerDef['delivery'];
   readonly on: MessageTag<P>;
   readonly retryPolicy?: OutboxRetryPolicy;
   readonly prepare: (ctx: OutboxPrepareCtx, payload: P) => Promise<Prepared>;

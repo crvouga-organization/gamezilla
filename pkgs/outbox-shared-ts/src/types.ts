@@ -55,7 +55,7 @@ export type OutboxPreparedHandler = (
 
 export type OutboxConsumerDef<P = unknown> = {
   readonly id: string;
-  readonly delivery?: 'background';
+  readonly delivery?: 'background' | 'unshared';
   readonly on: MessageTag<P>;
   readonly retryPolicy?: OutboxRetryPolicy;
   readonly recurEveryMs?: number;

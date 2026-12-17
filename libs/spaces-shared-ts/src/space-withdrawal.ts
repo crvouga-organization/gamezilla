@@ -5,10 +5,18 @@ import {
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
 
-export const spaceRoomMembershipChanged = createMessageNamespace(
-  'space',
-  'membership'
-)(
+const membershipMessages = createMessageNamespace('space', 'membership');
+
+export const spaceRoomFounded = membershipMessages(
+  'founded',
+  (value): value is { id: string; spaceId: string; memberId: string } =>
+    isPlainRecord(value) &&
+    typeof value['id'] === 'string' &&
+    typeof value['spaceId'] === 'string' &&
+    typeof value['memberId'] === 'string'
+);
+
+export const spaceRoomMembershipChanged = membershipMessages(
   'changed',
   (
     value
@@ -42,6 +50,18 @@ async function sendMembershipChange(
     message: spaceRoomMembershipChanged({ id, ...change }),
   });
   return id;
+}
+
+export async function foundSpaceRoom(
+  ctx: MutationCtx,
+  spaceId: string,
+  memberId: string
+): Promise<void> {
+  const id = ctx.env.createId();
+  await new Outbox(ctx).send({
+    id,
+    message: spaceRoomFounded({ id, spaceId, memberId }),
+  });
 }
 
 export function changeSpaceRoomMembership(
