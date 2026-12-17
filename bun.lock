@@ -859,6 +859,7 @@
       },
       "devDependencies": {
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
+        "@pkgs/logger-shared-ts": "workspace:*",
         "@pkgs/ui-evidence-client-ts": "workspace:*",
         "@solidjs/router": "catalog:",
         "@solidjs/testing-library": "catalog:",

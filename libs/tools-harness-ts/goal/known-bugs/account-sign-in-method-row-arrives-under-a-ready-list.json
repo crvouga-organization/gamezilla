@@ -1,0 +1,4 @@
+{
+  "summary": "Account showed its sign-in methods as ready before the server had said which providers it offers, so a provider's row arrived under a finished list and pushed the rest of the screen down. The list now stays loading until that answer arrives, unless the first sync has failed.",
+  "regressionTest": "libs/auth-client-ts/tests/sign-in-methods-await-server-config.test.tsx"
+}
