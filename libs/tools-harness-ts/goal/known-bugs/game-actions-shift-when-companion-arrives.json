@@ -1,0 +1,4 @@
+{
+  "summary": "In a game against a bot, the Hint button did not exist until the companion had loaded, so it appeared about a second late in front of Resign, Moves and Cancel game and moved them all, and a person could tap the wrong one. The hint now holds its place, disabled, while the companion is on its way.",
+  "regressionTest": "libs/game-session-client-ts/tests/live-companion.test.tsx"
+}
