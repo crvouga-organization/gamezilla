@@ -25,6 +25,7 @@ import {
 import { createServer } from '@libs/app-root-server-ts/create-server';
 import { createApiObjectStore } from '@libs/app-root-server-ts/object-store';
 import { observeScheduledOutboxDrain } from '@libs/app-root-server-ts/outbox-health';
+import { PUBSUB_HEALTH_TOPIC } from '@libs/app-root-server-ts/pubsub-route';
 import type { ServerHosts } from '@libs/app-root-server-ts/server-hosts';
 import { createServerHosts } from '@libs/app-root-server-ts/server-hosts';
 import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
@@ -370,6 +371,18 @@ function observedExecutionContext(
   };
 }
 
+async function touchPubSubHub(
+  namespace: NonNullable<ApiWorkerEnv['PUBSUB_HUB']>
+): Promise<void> {
+  try {
+    await createHubPublisher(namespace).publish(PUBSUB_HEALTH_TOPIC, {
+      ok: true,
+    });
+  } catch (error: unknown) {
+    log.warn('pubsub hub touch failed', { error });
+  }
+}
+
 function handleFetchError(
   request: Request,
   env: ApiWorkerEnv,
@@ -433,6 +446,8 @@ const workerImplementation = {
       workerHttp
     );
     const scheduledMetrics = recordScheduledHeartbeat(env, workerHttp);
+    if (env.PUBSUB_HUB !== undefined)
+      ctx.waitUntil(touchPubSubHub(env.PUBSUB_HUB));
     try {
       await withSpan(
         'outbox.drain',
