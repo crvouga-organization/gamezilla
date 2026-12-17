@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone the solved puzzle's rating facts arrived in front of the move line and shoved it sideways. The facts now follow the move line in its row.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/phone-puzzle-layout-css.test.ts"
+}

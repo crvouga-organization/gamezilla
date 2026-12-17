@@ -1,0 +1,4 @@
+{
+  "summary": "Solving a puzzle put the solved mark in front of the status words and pushed them sideways. Marked status words are now a fresh run of text.",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/puzzle-solve-places.test.tsx"
+}
