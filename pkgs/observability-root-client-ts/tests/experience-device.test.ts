@@ -108,12 +108,14 @@ function asBrowserWindow(candidate: object): BrowserWindow {
 function fakeWindow(supportedEntryTypes: readonly string[]) {
   const events = emitter();
   const document = { ...emitter(), visibilityState: 'visible' };
+  const eventCounts = new Map<string, number>();
+  const queued: { name: string; duration: number }[] = [];
   class Observer {
     static readonly supportedEntryTypes = supportedEntryTypes;
     observe() {}
     disconnect() {}
     takeRecords() {
-      return [];
+      return queued.splice(0);
     }
   }
   const window = {
@@ -121,6 +123,7 @@ function fakeWindow(supportedEntryTypes: readonly string[]) {
     document,
     PerformanceObserver: Observer,
     performance: {
+      eventCounts,
       getEntriesByName: () => [],
       getEntriesByType: () => [],
     },
@@ -133,6 +136,12 @@ function fakeWindow(supportedEntryTypes: readonly string[]) {
   return {
     window: asBrowserWindow(window),
     fire: events.fire,
+    dispatch(type: string) {
+      eventCounts.set(type, (eventCounts.get(type) ?? 0) + 1);
+    },
+    paintedSlowly(name: string, duration: number) {
+      queued.push({ name, duration });
+    },
     hide() {
       document.visibilityState = 'hidden';
       document.fire('visibilitychange', 0);
@@ -308,6 +317,40 @@ describe('an app that became usable before telemetry started', () => {
     expect(recorded.filter((entry) => entry.stage === 'cold-launch')).toEqual([
       { stage: 'cold-launch', value: 1_200 },
     ]);
+  });
+});
+
+// regression: quick-inputs-lost-when-the-page-closed
+describe('a browser with Event Timing, which reports only the slower inputs', () => {
+  const EVENT_TIMING = [...WEBKIT, 'event', 'longtask'] as const;
+  const fast = (counted: readonly string[]) =>
+    counted.filter((entry) => entry.startsWith('input-fast:'));
+
+  test('counts quick inputs while the page is still open, once each', () => {
+    const { clock, counted, page } = install(EVENT_TIMING);
+    page.dispatch('pointerdown');
+    page.dispatch('click');
+    page.dispatch('click');
+    page.paintedSlowly('click', 120);
+    clock.advanceTo(10_000);
+    expect(fast(counted).toSorted()).toEqual([
+      'input-fast:bad',
+      'input-fast:good',
+      'input-fast:good',
+    ]);
+    page.hide();
+    expect(fast(counted)).toHaveLength(3);
+  });
+
+  test('an input still waiting to paint is not counted as quick', () => {
+    const { clock, counted, page } = install(EVENT_TIMING);
+    clock.advanceTo(4_999);
+    page.dispatch('click');
+    clock.advanceTo(5_000);
+    expect(fast(counted)).toEqual([]);
+    page.paintedSlowly('click', 400);
+    clock.advanceTo(60_000);
+    expect(fast(counted)).toEqual(['input-fast:bad']);
   });
 });
 
