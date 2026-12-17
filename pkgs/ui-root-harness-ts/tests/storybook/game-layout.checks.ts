@@ -316,31 +316,36 @@ async function heartsTableSize(page: Page) {
   });
 }
 
-for (const viewport of [
-  { width: 390, height: 757 },
-  { width: 390, height: 844 },
-]) {
-  // regression: hearts-table-resizes-between-phases
-  test(`storybook integration: the Hearts table keeps one size from choosing a pass into play at ${viewport.width}x${viewport.height}`, async ({
-    page,
-  }) => {
-    const sizes: Awaited<ReturnType<typeof heartsTableSize>>[] = [];
-    for (const phase of [
-      'passing',
-      'pass-three-cards',
-      'cards-on-their-way',
-      'your-turn-to-play',
-    ]) {
-      await openGame(
-        page,
-        `screens-games-hearts-board--${phase}`,
-        viewport.width,
-        viewport.height
-      );
-      sizes.push(await heartsTableSize(page));
-    }
-    const [dealt, ...later] = sizes;
-    expect(dealt?.fit).toBe('');
-    for (const size of later) expect(size).toEqual(dealt);
-  });
+async function expectOneHeartsTableSize(
+  page: Page,
+  width: number,
+  height: number
+) {
+  const sizes: Awaited<ReturnType<typeof heartsTableSize>>[] = [];
+  for (const phase of [
+    'passing',
+    'pass-three-cards',
+    'cards-on-their-way',
+    'your-turn-to-play',
+  ]) {
+    await openGame(page, `screens-games-hearts-board--${phase}`, width, height);
+    sizes.push(await heartsTableSize(page));
+  }
+  const [dealt, ...later] = sizes;
+  expect(dealt?.fit).toBe('');
+  for (const size of later) expect(size).toEqual(dealt);
 }
+
+// regression: hearts-table-resizes-between-phases
+test('storybook integration: the Hearts table keeps one size from choosing a pass into play on a short phone', async ({
+  page,
+}) => {
+  await expectOneHeartsTableSize(page, 390, 757);
+});
+
+// regression: hearts-table-resizes-between-phases
+test('storybook integration: the Hearts table keeps one size from choosing a pass into play on a tall phone', async ({
+  page,
+}) => {
+  await expectOneHeartsTableSize(page, 390, 844);
+});
