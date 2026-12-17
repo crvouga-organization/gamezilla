@@ -1,0 +1,4 @@
+{
+  "summary": "Each local database on a device numbers its own queued changes from one, but all of them share the device's client id, so the confirmed-change check compared numbers across queues and counted a change applied in its queue's order as reordered. Uploads now name their queue, receipts keep it, and order is checked within a queue.",
+  "regressionTest": "pkgs/sync-engine-harness-ts/tests/device-queue-order.test.ts"
+}

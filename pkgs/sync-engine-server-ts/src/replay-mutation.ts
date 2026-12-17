@@ -52,6 +52,7 @@ export type MutationRow = {
   readonly name: string;
   readonly args: string;
   readonly clientId: string;
+  readonly queueId?: string;
   readonly seq: number;
   readonly createdAt: string;
   readonly originTraceparent: string | null;
@@ -147,11 +148,12 @@ async function claimAppliedInTxn(args: {
   const status = args.status ?? 'applied';
   const claimed = await args.txc.query(sql<{ id: string }>`
     INSERT INTO sync_engine_mutations_applied (
-      id, mutation_id, client_id, seq, status,
+      id, mutation_id, client_id, queue_id, seq, status,
       created_at, updated_at, deleted_at
     )
     VALUES (
-      ${applied.id}, ${args.m.id}, ${args.m.clientId}, ${args.m.seq},
+      ${applied.id}, ${args.m.id}, ${args.m.clientId},
+      ${args.m.queueId ?? null}, ${args.m.seq},
       ${status}, ${applied.created_at}, ${applied.updated_at}, ${null}
     )
     ON CONFLICT (id) DO NOTHING

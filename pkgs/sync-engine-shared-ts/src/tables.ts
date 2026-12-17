@@ -30,6 +30,7 @@ export const syncEngineMutationsApplied = defineTable({
   columns: {
     mutation_id: 'text',
     client_id: 'text',
+    queue_id: 'text',
     seq: 'integer',
     status: 'text',
   },

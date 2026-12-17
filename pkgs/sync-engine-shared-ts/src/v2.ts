@@ -78,6 +78,7 @@ export type MutationRequestItem = {
   readonly name: string;
   readonly args: string;
   readonly clientId: string;
+  readonly queueId?: string;
   readonly seq: number;
   readonly createdAt: string;
   readonly originTraceparent: string | null;
