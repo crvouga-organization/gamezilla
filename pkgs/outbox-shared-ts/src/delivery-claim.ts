@@ -151,6 +151,22 @@ export async function lockDeliveryClaim(
   return locked.changes > 0;
 }
 
+export async function completeHeldClaim(
+  db: SqlTx,
+  claim: ClaimRow,
+  clock: Clock
+): Promise<boolean> {
+  const nowIso = new Date(clock.now()).toISOString();
+  const completed = await db.run(sql`
+    UPDATE outbox_deliveries
+       SET processed_at = ${nowIso},
+           claimed_until = ${null},
+           last_error = ${null}
+     WHERE ${heldClaim(claim, nowIso)}
+  `);
+  return completed.changes > 0;
+}
+
 export async function markDeliveryProcessed(
   tx: SqlTx,
   claim: ClaimRow,

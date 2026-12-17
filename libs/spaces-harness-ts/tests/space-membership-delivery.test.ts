@@ -76,6 +76,25 @@ async function openDeliveryWorld() {
   };
 }
 
+test('deliveries someone is waiting on write nothing to the database', async () => {
+  const world = await openDeliveryWorld();
+  try {
+    const registry = new OutboxConsumerRegistry();
+    registerSpaceWithdrawal(registry, world.node.services);
+    expect(
+      registry
+        .all()
+        .filter((consumer) => consumer.delivery === undefined)
+        .map(({ id, writesNothing }) => ({ id, writesNothing }))
+    ).toEqual([
+      { id: 'spaces-room-join', writesNothing: true },
+      { id: 'spaces-room-membership', writesNothing: true },
+    ]);
+  } finally {
+    await world.close();
+  }
+});
+
 // regression: space-membership-wrong-room-topic
 test('membership deliveries update the room devices connect to', async () => {
   const world = await openDeliveryWorld();
