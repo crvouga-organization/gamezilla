@@ -320,16 +320,32 @@ describe('idle watch', () => {
     expect(idle.due(400_000).memory).toBe(false);
   });
 
-  test('input starts a new spell; hidden pages are never idle', () => {
+  test('input starts a new spell; a hidden page has no idle minutes', () => {
     const idle = createIdleWatch();
     idle.active(0);
     idle.active(50_000);
     expect(idle.due(100_000).minutes).toEqual([]);
     expect(idle.due(110_000).minutes).toEqual([[50_000, 110_000]]);
-    idle.hidden();
-    expect(idle.due(900_000)).toEqual({ minutes: [], memory: false });
+    idle.hidden(120_000);
+    expect(idle.due(200_000)).toEqual({ minutes: [], memory: false });
     idle.active(900_000);
     expect(idle.due(1_200_000).memory).toBe(true);
+  });
+
+  test('a spell goes on while the page is hidden, from the last input', () => {
+    const idle = createIdleWatch();
+    idle.active(0);
+    idle.hidden(100_000);
+    expect(idle.due(299_999)).toEqual({ minutes: [], memory: false });
+    expect(idle.due(300_000)).toEqual({ minutes: [], memory: true });
+    expect(idle.due(900_000).memory).toBe(false);
+  });
+
+  test('a page first seen hidden starts its spell there', () => {
+    const idle = createIdleWatch();
+    idle.hidden(50_000);
+    expect(idle.due(349_999).memory).toBe(false);
+    expect(idle.due(350_000)).toEqual({ minutes: [], memory: true });
   });
 });
 
