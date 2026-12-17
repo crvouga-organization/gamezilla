@@ -72,6 +72,8 @@ export type ReplayAuth = {
 
 export type ReplayMutationDeps = {
   readonly serverDb: SqlClient;
+  readonly rewind: () => Promise<unknown>;
+  readonly holdRecord?: (write: Promise<void>) => void;
   readonly registry: MutationRegistry;
   readonly auth: ReplayAuth;
   readonly now: () => number;
@@ -220,21 +222,42 @@ async function applyReplayMutationInTxn(args: {
       auth: deps.auth,
       mutationId: m.id,
     }) ?? wrapped.tx;
-  await deps.authorize?.({
-    name: m.name,
-    args: parsedValue,
-    tx,
-    env,
-    serverNow: () => new Date(deps.now()),
-  });
+  const claimed = await claimWhileAuthorizing(
+    claimAppliedInTxn({ txc, deps, m }),
+    async () =>
+      deps.authorize?.({
+        name: m.name,
+        args: parsedValue,
+        tx,
+        env,
+        serverNow: () => new Date(deps.now()),
+      })
+  );
+  if (!claimed) {
+    await deps.rewind();
+    return duplicateVerdict(txc, deps, m);
+  }
   const capture = await applyOrAccept({ ...args, tx, env, wrapped });
-  await appendObservabilityEvent({
+  const recorded = appendObservabilityEvent({
     txc,
     deps,
     m,
     eventName: REPLAY_LOG_EVENTS.persisted,
   });
+  if (deps.holdRecord === undefined) await recorded;
+  else deps.holdRecord(recorded);
   return { status: 'applied' as const, capture };
+}
+
+async function claimWhileAuthorizing(
+  claim: Promise<boolean>,
+  authorize: () => Promise<void>
+): Promise<boolean> {
+  const authorized = authorize();
+  await Promise.allSettled([claim, authorized]);
+  if (!(await claim)) return false;
+  await authorized;
+  return true;
 }
 
 async function applyOrAccept(args: {
@@ -317,30 +340,40 @@ function parseArgsJson(args: string): ParsedArgsJson {
   }
 }
 
-async function replayInTxn(
-  txc: Pick<SqlClient, 'query' | 'run'>,
+type MutationInput =
+  | {
+      readonly ok: true;
+      readonly mutation: NonNullable<MutationRegistry[string]>;
+      readonly parsedValue: unknown;
+    }
+  | { readonly ok: false; readonly failure: MutationFailure };
+
+async function readMutationInput(
   deps: ReplayMutationDeps,
   m: MutationRow
-): Promise<ReplayOutcome> {
-  const claimed = await claimAppliedInTxn({ txc, deps, m });
-  if (!claimed) return duplicateVerdict(txc, deps, m);
-
+): Promise<MutationInput> {
   const mutation = deps.registry[m.name];
   if (mutation === undefined) {
-    return rejectInTxn(txc, deps, m, {
-      rule: m.name,
-      code: 'UNKNOWN_MUTATION',
-      message: 'Unknown operation.',
-    });
+    return {
+      ok: false,
+      failure: {
+        rule: m.name,
+        code: 'UNKNOWN_MUTATION',
+        message: 'Unknown operation.',
+      },
+    };
   }
 
   const rawArgs = parseArgsJson(m.args);
   if (!rawArgs.ok) {
-    return rejectInTxn(txc, deps, m, {
-      rule: m.name,
-      code: 'INVALID_ARGS',
-      message: 'Malformed mutation args.',
-    });
+    return {
+      ok: false,
+      failure: {
+        rule: m.name,
+        code: 'INVALID_ARGS',
+        message: 'Malformed mutation args.',
+      },
+    };
   }
 
   const parsed = await parseStandardSchema(mutation.args, rawArgs.value);
@@ -349,16 +382,29 @@ async function replayInTxn(
       schemaIssuesToFailures(parsed.issues, m.name)[0],
       'the first schema issue of a rejected mutation'
     );
-    return rejectInTxn(txc, deps, m, failure);
+    return { ok: false, failure };
   }
 
-  return applyReplayMutationInTxn({
-    txc,
-    deps,
-    m,
-    mutation,
-    parsedValue: parsed.value,
-  });
+  return { ok: true, mutation, parsedValue: parsed.value };
+}
+
+async function replayInTxn(
+  txc: Pick<SqlClient, 'query' | 'run'>,
+  deps: ReplayMutationDeps,
+  m: MutationRow
+): Promise<ReplayOutcome> {
+  const input = await readMutationInput(deps, m);
+  if (input.ok)
+    return applyReplayMutationInTxn({
+      txc,
+      deps,
+      m,
+      mutation: input.mutation,
+      parsedValue: input.parsedValue,
+    });
+  if (!(await claimAppliedInTxn({ txc, deps, m })))
+    return duplicateVerdict(txc, deps, m);
+  return rejectInTxn(txc, deps, m, input.failure);
 }
 
 async function rejectThrownError(
