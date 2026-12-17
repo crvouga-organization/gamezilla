@@ -30,8 +30,14 @@ export const ROLLBACK_READ_TIMEOUT_MS = 5000;
 export const ROLLBACK_SWITCH_TIMEOUT_MS = 10_000;
 export const ROLLBACK_BUDGET_SECONDS = 30;
 
+export type ProbeHeaders = Readonly<Record<string, string>>;
+
 export type HealthPorts = {
-  readonly probe: (url: string, timeoutMs: number) => Promise<boolean>;
+  readonly probe: (
+    url: string,
+    timeoutMs: number,
+    headers?: ProbeHeaders
+  ) => Promise<boolean>;
   readonly sleep: (ms: number) => Promise<void>;
 };
 

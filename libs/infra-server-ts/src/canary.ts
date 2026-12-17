@@ -1,4 +1,4 @@
-import type { HealthPorts } from './release-health.ts';
+import type { HealthPorts, ProbeHeaders } from './release-health.ts';
 import { fieldOf, isJsonRecord } from './wire-shape.ts';
 
 export type CanaryPolicy = {
@@ -7,6 +7,7 @@ export type CanaryPolicy = {
   readonly canarySamples: number;
   readonly sampleIntervalMs: number;
   readonly probeTimeoutMs: number;
+  readonly settleMs: number;
   readonly maxErrorRate: number;
   readonly maxLatencyMultiplier: number;
   readonly minLatencyHeadroomMs: number;
@@ -36,6 +37,7 @@ export const DEFAULT_CANARY_POLICY: CanaryPolicy = {
   canarySamples: 4,
   sampleIntervalMs: 500,
   probeTimeoutMs: 5000,
+  settleMs: 5000,
   maxErrorRate: 0,
   maxLatencyMultiplier: 3,
   minLatencyHeadroomMs: 1000,
@@ -63,6 +65,15 @@ export function canaryMessage(commit: string, percentage: number): string {
   return `canary ${String(percentage)}%: ${commit}`;
 }
 
+export function versionOverride(
+  workerName: string,
+  versionId: string
+): ProbeHeaders {
+  return {
+    'Cloudflare-Workers-Version-Overrides': `${workerName}="${versionId}"`,
+  };
+}
+
 export function canaryRollbackMessage(commit: string, reason: string): string {
   return `rollback: ${commit} failed canary (${reason})`;
 }
@@ -83,6 +94,7 @@ export async function measureWindow(
     readonly samples: number;
     readonly intervalMs: number;
     readonly probeTimeoutMs: number;
+    readonly headers?: ProbeHeaders;
   }
 ): Promise<ProbeWindow> {
   const now = ports.now ?? (() => 0);
@@ -96,7 +108,11 @@ export async function measureWindow(
     const round = await Promise.all(
       urls.map(async (url) => {
         const started = now();
-        const ok = await ports.probe(url, options.probeTimeoutMs);
+        const ok = await ports.probe(
+          url,
+          options.probeTimeoutMs,
+          options.headers
+        );
         return { ok, elapsed: Math.max(0, now() - started) };
       })
     );

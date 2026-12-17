@@ -34,6 +34,7 @@ const REQUEST = {
     canarySamples: 2,
     sampleIntervalMs: 0,
     probeTimeoutMs: 5000,
+    settleMs: 0,
     maxErrorRate: 0,
     maxLatencyMultiplier: 3,
     minLatencyHeadroomMs: 1000,
@@ -274,6 +275,36 @@ test('a canary error regression rolls back without switching to 100% traffic', a
   );
   expect(w.live()).toBe(OLD_VERSION);
   expect(w.puts).toEqual([]);
+});
+
+// regression: canary-probed-the-old-version
+test('the canary judges the candidate, not whichever version the split picks', async () => {
+  const w = world({ relation: 'ahead' });
+  const pin = `app-prod="${NEW_VERSION}"`;
+  const ports: PromotePorts = {
+    ...w.ports,
+    probe: async (_url, _timeoutMs, headers) =>
+      headers?.['Cloudflare-Workers-Version-Overrides'] !== pin,
+  };
+  await expect(promote(ports, REQUEST)).rejects.toThrow('failed canary');
+  expect(w.live()).toBe(OLD_VERSION);
+});
+
+test('one round of failures while traffic is switching does not fail the release', async () => {
+  const w = world({ relation: 'ahead' });
+  let restarting = URLS.length;
+  const ports: PromotePorts = {
+    ...w.ports,
+    probe: async (url, timeoutMs, headers) => {
+      if (w.posts.length === 1 && restarting > 0) {
+        restarting -= 1;
+        return false;
+      }
+      return w.ports.probe(url, timeoutMs, headers);
+    },
+  };
+  const outcome = await promote(ports, REQUEST);
+  expect(outcome).toEqual({ kind: 'promoted', from: OLD_VERSION });
 });
 
 test('a canary latency regression triggers automatic rollback', async () => {

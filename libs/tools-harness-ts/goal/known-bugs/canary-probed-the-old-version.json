@@ -1,0 +1,4 @@
+{
+  "summary": "The release canary split traffic 90/10 and probed readiness without pinning a version, so most probes answered from the old release, and one round of failures while the switch was settling rolled the new release back without saying why. The canary probes now pin the new version, look a second time before rolling back, and log what a failed probe answered.",
+  "regressionTest": "libs/infra-server-ts/tests/promote.test.ts"
+}
