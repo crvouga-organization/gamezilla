@@ -55,6 +55,7 @@ export function startBrowserObservability(
       now: args.monotonicNow,
       timers: args.env.timers,
       paint: browserPaintSchedulers(window),
+      send: () => void runtime.forceFlush().catch(() => undefined),
     });
   const removePerformance = installBrowserPerformanceTelemetry(
     args.env.clock.now,
