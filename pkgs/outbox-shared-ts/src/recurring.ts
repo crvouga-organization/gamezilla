@@ -2,6 +2,7 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import { isPlainRecord } from '@pkgs/message-shared-ts/message';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import type { OutboxConsumerRegistry } from './define-consumer';
 import { defineOutboxConsumer } from './define-consumer';
 import { Outbox } from './outbox';
@@ -104,10 +105,25 @@ export async function ensureRecurringOutboxEvents(
   }
 ): Promise<void> {
   const nowMs = deps.clock.now();
-  for (const consumer of deps.registry.all()) {
-    if (consumer.recurEveryMs === undefined) continue;
+  const slots = deps.registry.all().flatMap((consumer) => {
+    if (consumer.recurEveryMs === undefined) return [];
     const slotMs = recurringSlotOf(nowMs, consumer.recurEveryMs);
     const id = `recurring:${consumer.id}:${String(slotMs)}`;
+    return [{ consumer, slotMs, id }];
+  });
+  if (slots.length === 0) return;
+  const ids: readonly string[] = slots.map((slot) => slot.id);
+  const sent = new Set(
+    (
+      await db.query(
+        sql<{
+          id: string;
+        }>`SELECT id FROM outbox_events WHERE id IN (${join(ids)})`
+      )
+    ).map((row) => row.id)
+  );
+  for (const { consumer, slotMs, id } of slots) {
+    if (sent.has(id)) continue;
     await db.transaction((tx) =>
       new Outbox({
         tx,
