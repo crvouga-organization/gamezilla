@@ -1,17 +1,139 @@
 // @api-wall-ok
 
 import type { RequestDb } from '@libs/app-root-shared-ts/open-request-db';
+import { beginSyncMeasurement } from '@pkgs/observability-root-shared-ts/metric-contract';
 import { observeSync } from '@pkgs/observability-root-shared-ts/span';
 import {
   adaptPgClientAsPool,
+  type OpenPgClientResult,
   openPgClientWithReadLanes,
+  type PgConnectionRole,
 } from '@pkgs/sql-client-postgres-server-ts/connect';
+import type {
+  PostgresSqlClient,
+  SqlClient,
+  SqlTransactionMode,
+  SqlTx,
+} from '@pkgs/sql-client-root-shared-ts/interface';
 import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+
+type StorageWork = SqlTx & Pick<SqlClient, 'prepare'>;
+type StorageJudge = ReturnType<typeof storageJudge>;
+
+function storageJudge(openedInMs: number) {
+  let unchargedOpenMs = openedInMs;
+  const begin = () => {
+    const finish = beginSyncMeasurement('database', unchargedOpenMs);
+    unchargedOpenMs = 0;
+    return finish;
+  };
+  const answer = async <T>(work: () => Promise<T>): Promise<T> => {
+    const finish = begin();
+    try {
+      const result = await work();
+      finish(true);
+      return result;
+    } catch (error) {
+      finish(false);
+      throw error;
+    }
+  };
+  return { begin, answer };
+}
+
+function judgedStatements(client: StorageWork, judge: StorageJudge) {
+  return {
+    query: <T extends Record<string, unknown>>(query: Sql<T>) =>
+      judge.answer(() => client.query(query)),
+    run: (query: Sql<unknown>) => judge.answer(() => client.run(query)),
+    prepare: <T extends Record<string, unknown>>(query: Sql<T>) => {
+      const statement = client.prepare(query);
+      return {
+        query: (params?: Value[]) =>
+          judge.answer(() => statement.query(params)),
+        run: (params?: Value[]) => judge.answer(() => statement.run(params)),
+      };
+    },
+  };
+}
+
+function judgedSession(tx: SqlClient, judge: StorageJudge): SqlClient {
+  const session: SqlClient = propagateRequestMeta(tx, {
+    ...judgedStatements(tx, judge),
+    connect: () => tx.connect(),
+    disconnect: () => tx.disconnect(),
+    transaction: <T>(
+      fn: (inner: SqlClient) => Promise<T>,
+      mode?: SqlTransactionMode
+    ) => tx.transaction(() => fn(session), mode),
+  });
+  return session;
+}
+
+async function judgedTransaction<T>(
+  client: SqlClient,
+  judge: StorageJudge,
+  fn: (tx: SqlClient) => Promise<T>,
+  mode?: SqlTransactionMode
+): Promise<T> {
+  let started = false;
+  let commit: ReturnType<StorageJudge['begin']> | undefined;
+  try {
+    const result = await client.transaction(async (tx) => {
+      started = true;
+      const out = await fn(judgedSession(tx, judge));
+      commit = judge.begin();
+      return out;
+    }, mode);
+    commit?.(true);
+    return result;
+  } catch (error) {
+    commit?.(false);
+    if (!started) judge.begin()(false);
+    throw error;
+  }
+}
+
+function judgeStorage(
+  client: PostgresSqlClient,
+  openedInMs: number
+): PostgresSqlClient {
+  const judge = storageJudge(openedInMs);
+  return {
+    dbScope: client.dbScope,
+    connect: () => client.connect(),
+    disconnect: () => client.disconnect(),
+    ...judgedStatements(client, judge),
+    transaction: (fn, mode) => judgedTransaction(client, judge, fn, mode),
+  };
+}
+
+async function openJudgedConnection(args: {
+  readonly open: () => Promise<OpenPgClientResult>;
+  readonly role: PgConnectionRole;
+  readonly now: () => number;
+}): Promise<OpenPgClientResult> {
+  const startedAt = args.now();
+  const waitedMs = () => (args.role === 'primary' ? args.now() - startedAt : 0);
+  try {
+    const { client, sqlClient } = await args.open();
+    return { client, sqlClient: judgeStorage(sqlClient, waitedMs()) };
+  } catch (error) {
+    if (args.role === 'primary')
+      beginSyncMeasurement('database', waitedMs())(false);
+    throw error;
+  }
+}
 
 export async function openRequestDb(
   connectionString: string,
   dbScope: PostgresDbScope,
-  options: { readonly connections?: number } = {}
+  options: {
+    readonly now: () => number;
+    readonly connections?: number;
+  }
 ): Promise<RequestDb> {
   const { client, sqlClient } = await openPgClientWithReadLanes({
     connectionString,
@@ -24,7 +146,8 @@ export async function openRequestDb(
     },
     observeOpen: (stage, run) => observeSync(stage, run),
     connections: options.connections ?? 1,
-    observePrimaryOpen: (open) => observeSync('database', open),
+    observeConnection: (open, role) =>
+      openJudgedConnection({ open, role, now: options.now }),
   });
   const pool = adaptPgClientAsPool(client, dbScope, connectionString, {
     skipDefaultPublicPin: true,

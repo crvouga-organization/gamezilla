@@ -1,0 +1,4 @@
+{
+  "summary": "The storage latency objectives judge how long reads and writes of stored data take, but the only thing recorded under them was how long a request's first Postgres connection took to open: a TCP, startup and authentication exchange of several round trips. No statement or commit was ever judged, so a failed or slow one was invisible and the objective failed on handshakes alone. Each statement, prepared statement and commit is now judged, and the first one on a request also carries the time it waited for the connection.",
+  "regressionTest": "apps/product-api-ts/tests/storage-answer-measurement.test.ts"
+}
