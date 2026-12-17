@@ -72,9 +72,10 @@ function recentlyClosed(
   item: WorkItem,
   nowMs: number
 ): boolean {
-  const cooldownMs = item.checks.some((check) => check.kind === 'alert')
-    ? ACTIVE_ALERT_COOLDOWN_MS
-    : RESOLVED_COOLDOWN_MS;
+  const burning = item.checks.some(
+    (check) => check.kind === 'alert' && check.noEvidence !== true
+  );
+  const cooldownMs = burning ? ACTIVE_ALERT_COOLDOWN_MS : RESOLVED_COOLDOWN_MS;
   return closed.some(
     (issue) =>
       sloIssueId(issue.body) === item.id &&
