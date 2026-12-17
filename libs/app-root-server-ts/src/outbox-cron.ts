@@ -67,7 +67,8 @@ export async function drainOutboxOnCron(
   const dbUrl = await resolveCronDbUrl(env, secretStore, secretsEnv);
   const opened = await openRequestDb(
     postgresConnectionString(env, dbUrl),
-    appPostgresDbScope()
+    appPostgresDbScope(),
+    { now: clock.now }
   );
   try {
     const db = retryingConflicts(

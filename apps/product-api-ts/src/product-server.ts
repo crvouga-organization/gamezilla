@@ -197,6 +197,7 @@ function buildServerEnv(args: {
         databaseUrlOverride,
         dbScope,
         connections: sqlArgs?.connections,
+        now: wallClock.now,
       }),
     events:
       env.PUBSUB_HUB === undefined ? null : createHubPublisher(env.PUBSUB_HUB),
