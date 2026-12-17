@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { runInNewContext } from 'node:vm';
 import {
   parseViteCssModuleExports,
   rewriteSwapFontDisplay,
@@ -80,4 +81,45 @@ test('rewriteSwapFontDisplay enforces font-display:optional so webfonts never sh
   ).toBe(
     '@font-face{font-family:Nunito Sans Variable;font-display:optional;src:url(a.woff2)}'
   );
+});
+
+function firstVisitWidth(wideViewport: boolean): string | undefined {
+  const script = transformFreshLandingDocument(SAMPLE_HTML, {
+    compact: '<div></div>',
+    wide: '<div></div>',
+  }).tags.find((tag) => tag.tag === 'script')?.children;
+  let chosen: string | undefined;
+  const template = { content: { cloneNode: () => null }, remove: () => null };
+  const storage = { getItem: () => null };
+  runInNewContext(String(script), {
+    location: { pathname: '/' },
+    localStorage: storage,
+    sessionStorage: storage,
+    window: {
+      get innerWidth(): number {
+        throw new Error('reading innerWidth forces a layout');
+      },
+      matchMedia: (query: string) => ({
+        matches: wideViewport && query === '(min-width: 1024px)',
+      }),
+    },
+    document: {
+      getElementById: (id: string) => (id === 'root' ? null : template),
+      querySelector: () => null,
+      createElement: () => ({
+        setAttribute: (_name: string, value: string) => {
+          chosen = value;
+        },
+        appendChild: () => null,
+        addEventListener: () => null,
+      }),
+    },
+  });
+  return chosen;
+}
+
+// regression: first-visit-forced-a-layout-before-first-paint
+test('the first visit picks its screen size without forcing a layout', () => {
+  expect(firstVisitWidth(false)).toBe('compact');
+  expect(firstVisitWidth(true)).toBe('wide');
 });

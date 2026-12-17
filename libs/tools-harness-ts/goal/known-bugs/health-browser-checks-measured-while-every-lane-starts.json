@@ -1,0 +1,4 @@
+{
+  "summary": "A Health run started the browser checks at the same moment as a dozen other test processes on a four-core runner. The first pages they opened were measured while the machine was saturated, so sign-in checks failed as frozen frames (110 ms with no blocking task) and \"People can sign in\" stayed broken. The browser checks now wait, for a bounded time, until the other checks have finished.",
+  "regressionTest": "apps/product-ts/scripts/health-lanes.test.ts"
+}

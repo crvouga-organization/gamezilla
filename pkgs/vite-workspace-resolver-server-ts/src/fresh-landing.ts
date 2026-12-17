@@ -17,7 +17,7 @@ const FRESH_LANDING_BOOT_SCRIPT = [
   'if(ok){try{ok=!localStorage.getItem(k)&&!sessionStorage.getItem(k);}catch(_){}}',
   'var tc=document.getElementById("fresh-landing-compact"),tw=document.getElementById("fresh-landing-wide");',
   'if(ok&&tc&&tw){',
-  'var w=window.innerWidth>=1024,t=w?tw:tc,s=document.createElement("div");',
+  'var w=window.matchMedia("(min-width: 1024px)").matches,t=w?tw:tc,s=document.createElement("div");',
   's.setAttribute("data-fresh-landing-shell",w?"wide":"compact");',
   's.appendChild(t.content.cloneNode(true));',
   'var r=document.getElementById("root"),sh=document.querySelector("[data-startup-shell]");',
