@@ -326,6 +326,7 @@ export function MatchmakingStageView(props: PlayProps): JSX.Element {
       <PlaySession
         task="match"
         canFlip={props.game.flip !== null}
+        seats={props.game.players}
         notices={props.notices}
         status={device?.readOnly ? undefined : props.status}
         review={device?.readOnly ? undefined : allMovesLink(props)}

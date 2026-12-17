@@ -15,6 +15,7 @@ import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
 import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
 
@@ -83,6 +84,37 @@ test('membership deliveries update the room devices connect to', async () => {
     expect(
       spaceSeatMemberIds(await world.node.services.read(world.topic))
     ).toEqual([world.memberId]);
+  } finally {
+    await world.close();
+  }
+});
+
+// regression: space-founding-counted-as-held-back-change
+test('only a new space is founded without anyone waiting on it', async () => {
+  const world = await openDeliveryWorld();
+  try {
+    const registry = new OutboxConsumerRegistry();
+    registerSpaceWithdrawal(registry, world.node.services);
+    const sent = () =>
+      world.db.query(
+        sql<{
+          type: string;
+        }>`SELECT type FROM outbox_events WHERE type LIKE ${'space.membership/%'} ORDER BY type`
+      );
+    const delivery = async () =>
+      (await sent()).map(
+        ({ type }) => registry.consumersForType(type)[0]?.delivery ?? 'timed'
+      );
+    expect(await delivery()).toEqual(['unshared']);
+
+    await world.db.transaction(async (raw) => {
+      const { tx } = wrapMutationDb(raw, world.env);
+      await startSpaceMutation.run(
+        { tx, env: world.env },
+        { spaceId: world.spaceId }
+      );
+    });
+    expect(await delivery()).toEqual(['timed', 'unshared']);
   } finally {
     await world.close();
   }
