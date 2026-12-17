@@ -241,7 +241,7 @@
   }
   [data-hearts-table] [data-table-felt][role="group"] {
     --card-w: 46px;
-    min-height: clamp(16rem, 100dvh - 36.5rem, 21rem);
+    min-height: clamp(18rem, 100dvh - 36.5rem, 21rem);
   }
 }
 @media (max-height: 700px) {
@@ -289,7 +289,7 @@
   }
   [data-hearts-table] [data-table-felt][role="group"] {
     --card-w: 36px;
-    min-height: 14rem;
+    min-height: 16.5rem;
     padding-block: var(--ui-space-1);
     row-gap: var(--ui-space-1);
   }
@@ -300,8 +300,11 @@
   [data-hearts-table] div:has(> p[aria-live] + button) {
     flex-direction: row;
     align-items: center;
+    & > p {
+      flex: 0 0 45%;
+    }
     & > button {
-      flex: 1;
+      flex: 1 1 0;
     }
   }
 }
