@@ -169,3 +169,49 @@ test('requests an automated browser makes are counted as a machine’s', async (
   ).toEqual({ machine: 2, sync: 1 });
   await runtime.shutdown();
 });
+
+// regression: team-checks-counted-as-people-signing-in
+test('the broker probe and scripted checks are counted as a machine’s', async () => {
+  const exporter = new InMemoryMetricExporter(
+    AggregationTemporality.CUMULATIVE
+  );
+  const runtime = createWorkerTelemetry({
+    serviceName: 'request-test',
+    serviceVersion: '1',
+    environment: 'test',
+    buildSha: 'abc',
+    exporter: new InMemorySpanExporter(),
+    sampler: new AlwaysOffSampler(),
+    metricExporter: exporter,
+  });
+  const app = new Hono()
+    .use(
+      '*',
+      createRequestTelemetryMiddleware(() => 0)
+    )
+    .get('/api/pubsub/health', (c) => c.body(null, 204))
+    .post('/api/identity/refresh', (c) => c.json({ ok: true }));
+  await app.request('/api/pubsub/health', {
+    headers: { 'user-agent': 'synthetic-monitoring-agent/v0.40.0' },
+  });
+  for (const userAgent of ['Bun/1.4.3', PERSONS_CHROME]) {
+    await app.request('/api/identity/refresh', {
+      method: 'POST',
+      headers: { 'user-agent': userAgent },
+    });
+  }
+  await runtime.forceFlush();
+  const data = exporter
+    .getMetrics()
+    .flatMap((r) => r.scopeMetrics.flatMap((s) => s.metrics));
+  const counts = data.find((m) => m.descriptor.name === 'http.server.requests');
+  expect(
+    Object.fromEntries(
+      (counts?.dataPoints ?? []).map((p) => [
+        `${String(p.attributes['http.request.method'])} ${String(p.attributes['app.http.route_group'])}`,
+        p.value,
+      ])
+    )
+  ).toEqual({ 'GET machine': 1, 'POST machine': 1, 'POST session': 1 });
+  await runtime.shutdown();
+});
