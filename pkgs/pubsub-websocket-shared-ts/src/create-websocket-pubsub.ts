@@ -125,6 +125,10 @@ class WebSocketPubSub implements PubSub {
     return this.closed ? 'down' : this.currentStatus;
   }
 
+  connection(): object | null {
+    return this.live;
+  }
+
   onStatus(cb: (s: PubSubStatus) => void): () => void {
     if (this.closed) return () => undefined;
     this.statusListeners.add(cb);
