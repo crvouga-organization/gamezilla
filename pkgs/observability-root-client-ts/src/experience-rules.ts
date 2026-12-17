@@ -199,33 +199,35 @@ export function createIdleWatch(options?: {
   const memoryAfterMs = options?.memoryAfterMs ?? 300_000;
   const minuteMs = options?.minuteMs ?? 60_000;
   let spellStart: number | null = null;
-  let minuteStart = 0;
+  let minuteStart: number | null = null;
   let memoryTaken = false;
-  const begin = (atMs: number): void => {
-    spellStart = atMs;
-    minuteStart = atMs;
-    memoryTaken = false;
-  };
   return {
-    active: begin,
-    hidden(): void {
-      spellStart = null;
+    active(atMs: number): void {
+      spellStart = atMs;
+      minuteStart = atMs;
+      memoryTaken = false;
+    },
+    hidden(atMs: number): void {
+      spellStart ??= atMs;
+      minuteStart = null;
     },
     due(atMs: number): {
       readonly minutes: readonly (readonly [number, number])[];
       readonly memory: boolean;
     } {
-      if (spellStart === null) return { minutes: [], memory: false };
       const minutes: (readonly [number, number])[] = [];
-      const completed = Math.max(
-        0,
-        Math.floor((atMs - minuteStart) / minuteMs)
-      );
-      for (let index = 0; index < completed; index++) {
+      const completed =
+        minuteStart === null
+          ? 0
+          : Math.max(0, Math.floor((atMs - minuteStart) / minuteMs));
+      for (let index = 0; index < completed && minuteStart !== null; index++) {
         minutes.push([minuteStart, minuteStart + minuteMs]);
         minuteStart += minuteMs;
       }
-      const memory = !memoryTaken && atMs - spellStart >= memoryAfterMs;
+      const memory =
+        spellStart !== null &&
+        !memoryTaken &&
+        atMs - spellStart >= memoryAfterMs;
       if (memory) memoryTaken = true;
       return { minutes, memory };
     },

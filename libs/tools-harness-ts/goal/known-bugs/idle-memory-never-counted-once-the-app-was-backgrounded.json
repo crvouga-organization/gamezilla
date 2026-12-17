@@ -1,0 +1,4 @@
+{
+  "summary": "In production the objective that the app stays small when idle counted no idle spells at all once automated browsers stopped counting: a device only read its memory if the app stayed on screen, untouched, for five minutes, and going to the background (switching tab or app, a locked screen) threw the spell away. A spell now runs from the last input whether or not the app is on screen, and is read on return when the browser froze the page meanwhile.",
+  "regressionTest": "pkgs/observability-root-client-ts/tests/experience-device.test.ts"
+}
