@@ -94,9 +94,11 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
     }
     await refresh();
   };
+  const arriving = () =>
+    linked.isLoading() || (!capabilities.ready && !syncFailed());
   const view = createMemo(
     (): SignInMethodsView => ({
-      status: linked.isLoading() ? 'loading' : 'ready',
+      status: arriving() ? 'loading' : 'ready',
       syncFailed: syncFailed(),
       identities: linked.identities(),
       providers: providers(),
