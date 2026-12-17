@@ -134,6 +134,7 @@ export async function confirmCheckResults(input: {
   readonly checks: readonly string[];
   readonly environment: string;
   readonly version: string;
+  readonly sinceMs: number;
   readonly prometheus: PrometheusClient;
   readonly now: () => number;
   readonly wait: (ms: number) => Promise<void>;
@@ -142,12 +143,16 @@ export async function confirmCheckResults(input: {
   if (metric.series.kind !== 'gauge')
     throw new Error('health: synthetic.check.result is not a gauge');
   const check = labelOf(SYNTHETIC_CHECK_DIMENSION);
-  const query = `count by (${check})(count_over_time(${metric.series.value}{deployment_environment_name=${JSON.stringify(input.environment)},service_version=${JSON.stringify(input.version)}}[30m]))`;
+  const selector = `${metric.series.value}{deployment_environment_name=${JSON.stringify(input.environment)},service_version=${JSON.stringify(input.version)}}`;
+  const query = () => {
+    const sentFor = Math.ceil((input.now() - input.sinceMs) / 60_000) + 1;
+    return `count by (${check})(count_over_time(${selector}[${String(Math.max(30, sentFor))}m]))`;
+  };
   let missing: readonly string[] = input.checks;
   for (let attempt = 1; attempt <= CONFIRM_ATTEMPTS; attempt += 1) {
     try {
       const found = new Set(
-        (await input.prometheus.instant(query, input.now())).map(
+        (await input.prometheus.instant(query(), input.now())).map(
           (sample) => sample.labels[check] ?? ''
         )
       );

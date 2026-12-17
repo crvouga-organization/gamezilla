@@ -20,6 +20,7 @@ import { REPO_ROOT, readPackageJson } from '../tests/health/health-fixtures';
 import { runHostLimitTests } from '../tests/health/health-host-limits-suite';
 import { runHealthRunTests } from '../tests/health/health-runs-suite';
 import { runHealthSelectionTests } from '../tests/health/health-selection-suite';
+import { laneRuns, runLanes } from './health';
 import { HOST_LIMITS } from './health-hosts';
 import { allSpecs, parseCli, selectSpecs } from './health-scope';
 import type { StackManifest } from './manifest';
@@ -207,6 +208,35 @@ describe('the browser-free lane runs beside the journeys', () => {
     const { browserFreeJourney } = await import('../tests/steps/live-world');
     expect(() => browserFreeJourney().open).toThrow('BROWSER_FREE_FEATURES');
   });
+});
+
+async function recordsAFinishedLaneBesideAHungOne(): Promise<void> {
+  const recorded: (readonly string[])[] = [];
+  const first = Promise.withResolvers<void>();
+  void runLanes({
+    runs: laneRuns(
+      { browser: ['journeys'], browserFree: ['killed', 'copies'] },
+      { browser: ['J'], browserFree: ['stopped', 'data-copies'] }
+    ),
+    run: ({ stubs }) => {
+      if (stubs[0] === 'journeys') return new Promise<number>(() => undefined);
+      return Promise.resolve(stubs[0] === 'killed' ? null : 0);
+    },
+    finished: async (features) => {
+      recorded.push(features);
+      first.resolve();
+    },
+  });
+  await first.promise;
+  expect(recorded).toEqual([['data-copies']]);
+}
+
+describe('a health run the deadline cuts short', () => {
+  // regression: health-deadline-discards-finished-check-results
+  test(
+    'has already recorded the checks that finished, and none that were stopped',
+    recordsAFinishedLaneBesideAHungOne
+  );
 });
 
 describe('the live objectives', () => {

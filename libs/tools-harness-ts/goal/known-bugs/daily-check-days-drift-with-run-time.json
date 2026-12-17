@@ -1,0 +1,4 @@
+{
+  "summary": "Daily checks were counted in 24-hour periods measured back from the moment of judging, so a run that started minutes earlier or later than the day before left a period empty. Seven checks on seven days could read as 5 of 7, and daily objectives such as \"What the app keeps stays clean and well formed\" stayed failed with no failed check. Daily checks are now counted by calendar day.",
+  "regressionTest": "pkgs/openslo-shared-ts/tests/evaluate.test.ts"
+}

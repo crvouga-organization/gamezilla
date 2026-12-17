@@ -1,0 +1,4 @@
+{
+  "summary": "the-app-answers-instantly: a square board's size fit was torn down and bound again each time the game's state changed, because its effect returned a new array from an unmemoised condition. Every move re-read the stage's layout in the middle of the update, inside the tap that made it. The condition is memoised, so the fit is bound again only when it or an element it measures changes.",
+  "regressionTest": "pkgs/game-ui-client-ts/tests/game-board-stage-fit-on-move.test.tsx"
+}

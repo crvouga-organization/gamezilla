@@ -1,0 +1,4 @@
+{
+  "summary": "A guest's space title names the host, so it took one line or two depending on the name. When the name synced, every game tile moved 36px under the person's finger, a layout shift that failed the production spaces check.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/storybook/space-regressions/integration.checks.ts"
+}
