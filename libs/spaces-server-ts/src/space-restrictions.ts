@@ -7,7 +7,10 @@ import { spaceRoomTopic } from '@libs/spaces-shared-ts/space-room-topic';
 import { ApplySpaceRestrictions } from '@libs/spaces-shared-ts/space-service-command';
 import type { MessageTag } from '@pkgs/message-shared-ts/message';
 import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import type {
+  RoomServicePort,
+  RoomServiceReceipt,
+} from '@pkgs/room-root-shared-ts/room-service';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
@@ -28,10 +31,14 @@ export async function refreshSpaceRestrictions(args: {
   readonly relation: SpaceBlockRelation;
   readonly spaceId: string;
   readonly commandId: string;
+  readonly sent?: RoomServiceReceipt;
 }): Promise<void> {
   const topic = spaceRoomTopic(args.spaceId);
-  const state = await args.rooms.read(topic);
-  const blocks = await args.relation.blocks(args.tx, spaceSeatMemberIds(state));
+  const state =
+    args.sent?.ok === true ? args.sent.state : await args.rooms.read(topic);
+  const seated = spaceSeatMemberIds(state);
+  const blocks =
+    seated.length < 2 ? [] : await args.relation.blocks(args.tx, seated);
   const pairs = spaceRestrictionPairs(blocks);
   const current = SpaceMembersRoomAttr.restrictions.from(state);
   if (JSON.stringify(pairs) === JSON.stringify(current)) return;

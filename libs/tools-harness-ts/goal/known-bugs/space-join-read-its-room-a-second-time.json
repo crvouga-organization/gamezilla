@@ -1,0 +1,4 @@
+{
+  "summary": "Delivering a join to a space room called the room twice: once to seat the person, then again to read the state the first reply already carried, followed by a block lookup even when only one person was seated. The delivery is timed until it commits, so both added to 'Changes are passed on quickly' and 'never held back'. The join now reuses the send receipt's state and asks about blocks only when two or more people are seated.",
+  "regressionTest": "libs/spaces-harness-ts/tests/space-membership-delivery.test.ts"
+}
