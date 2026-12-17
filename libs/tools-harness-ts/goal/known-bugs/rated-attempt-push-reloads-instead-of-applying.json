@@ -1,0 +1,4 @@
+{
+  "summary": "Recording a puzzle result read back only the id of the updated rating profile, so the save had no row image for that table and its whole push went out rowless, making the device reload its puzzle queries.",
+  "regressionTest": "libs/game-puzzle-shared-ts/tests/rate-puzzle-attempt.test.ts"
+}

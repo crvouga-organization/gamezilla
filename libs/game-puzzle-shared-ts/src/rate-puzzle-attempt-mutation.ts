@@ -334,7 +334,7 @@ async function writeProfile(
         AND rating = ${next.before.rating}
         AND rating_deviation = ${next.before.ratingDeviation}
         AND volatility_micros = ${next.before.volatilityMicros}
-      RETURNING id
+      RETURNING *
     `);
     if (written.length !== 1) {
       throw new Error('Puzzle rating changed while this result was recorded.');
