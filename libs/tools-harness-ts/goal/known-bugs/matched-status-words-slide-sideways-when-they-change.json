@@ -1,0 +1,4 @@
+{
+  "summary": "A matched game's status line is centred and changed its words in place, so each change during live play moved them sideways: in Pong, between the paddle hint, \"Paused while a player returns.\" and the reconnecting sentence. Health's Pong rematch journey measured these as layout shifts. A new wording is now drawn as a new line.",
+  "regressionTest": "libs/game-matchmaking-client-ts/tests/multiplayer-frame-status.test.tsx"
+}

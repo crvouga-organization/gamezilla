@@ -44,6 +44,12 @@ export type GameTurnPillProps = {
   look?: 'pill' | 'plain' | undefined;
   /** `data-*` for the words, the element that carries the status role. */
   dataSet?: ComponentDataSet;
+  /**
+   * The headline as text, for words that change in place under a player
+   * (live play: a hint, a player reconnecting). A new wording is drawn as a
+   * new line, so centred words are never pushed sideways.
+   */
+  wording?: string | undefined;
 };
 
 function said(words: {
@@ -59,7 +65,7 @@ function PillWords(
 ): JSX.Element {
   const plain = (): boolean => props.look === 'plain';
   const value = createMemo(() => said(props));
-  const words = createMemo(() => ({ said: value() }));
+  const words = createMemo(() => ({ said: value(), wording: props.wording }));
   return (
     <div
       class={`${styles['turnWords']} box min-w-0`}
@@ -339,6 +345,7 @@ type Update = {
       detail: JSX.Element;
       deadline: JSX.Element;
       countdownOnly?: boolean;
+      wording?: string;
     })
   | (Extract<TurnFacts, { event: 'review' }> & {
       mover: Participant | undefined;
@@ -353,6 +360,7 @@ export function TurnUpdate(props: Update): JSX.Element {
       live
       title={props.title}
       dataSet={{ testid: props.testId }}
+      wording={props.event === 'match' ? props.wording : undefined}
       tone={plan().tone}
       emphasis={plan().emphasis}
       look={plan().look}
