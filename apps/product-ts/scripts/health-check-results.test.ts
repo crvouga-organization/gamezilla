@@ -158,6 +158,7 @@ function confirmationBase() {
     checks: ['auth.sign-in', 'spaces.spaces'],
     environment: 'prd',
     version: 'abc',
+    sinceMs: 0,
     now: () => 0,
     wait: async (_ms: number) => undefined,
   };
@@ -179,6 +180,16 @@ async function waitsUntilEveryCheckIsQueryable(): Promise<void> {
   expect(backend.queries[0]).toContain(
     'deployment_environment_name="prd",service_version="abc"'
   );
+}
+
+async function looksBackToTheFirstResultSent(): Promise<void> {
+  const backend = fakePrometheus([['auth.sign-in', 'spaces.spaces']]);
+  await confirmCheckResults({
+    ...confirmationBase(),
+    now: () => 45 * 60_000,
+    prometheus: backend.client,
+  });
+  expect(backend.queries[0]).toContain('[46m]');
 }
 
 async function acknowledgedWriteThatNeverLandsIsAFailure(): Promise<void> {
@@ -211,6 +222,11 @@ describe('reading a run’s results back', () => {
   test(
     'waits until every recorded check is queryable for this run',
     waitsUntilEveryCheckIsQueryable
+  );
+
+  test(
+    'looks back as far as the first result this run sent',
+    looksBackToTheFirstResultSent
   );
 
   // regression: health-results-acknowledged-then-dropped

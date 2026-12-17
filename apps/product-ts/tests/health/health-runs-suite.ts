@@ -211,6 +211,25 @@ function expectBrowserChecks(browser: readonly string[]) {
     expect(browser).toContain('specs/' + feature + '.feature');
 }
 
+function expectOneProcessForJourneys(): void {
+  expect(
+    laneRuns(
+      { browser: ['a', 'b'], browserFree: ['c', 'd'] },
+      { browser: ['A', 'B'], browserFree: ['C', 'D'] }
+    )
+  ).toEqual([
+    { stubs: ['a', 'b'], features: ['A', 'B'], browser: true },
+    { stubs: ['c'], features: ['C'], browser: false },
+    { stubs: ['d'], features: ['D'], browser: false },
+  ]);
+  expect(
+    laneRuns(
+      { browser: [], browserFree: ['c'] },
+      { browser: [], browserFree: ['C'] }
+    )
+  ).toEqual([{ stubs: ['c'], features: ['C'], browser: false }]);
+}
+
 function defineBrowserFreeLaneTests(): void {
   describe('the browser-free lane runs beside the journeys', () => {
     const uri = (path: string) => slashPath(relative(REPO_ROOT, path));
@@ -253,18 +272,10 @@ function defineBrowserFreeLaneTests(): void {
       expect(lane()).toBeUndefined();
     });
 
-    test('the journeys share one process; each browser-free feature runs alone', () => {
-      expect(
-        laneRuns({ browser: ['a', 'b'], browserFree: ['c', 'd'] })
-      ).toEqual([
-        { stubs: ['a', 'b'], browser: true },
-        { stubs: ['c'], browser: false },
-        { stubs: ['d'], browser: false },
-      ]);
-      expect(laneRuns({ browser: [], browserFree: ['c'] })).toEqual([
-        { stubs: ['c'], browser: false },
-      ]);
-    });
+    test(
+      'the journeys share one process; each browser-free feature runs alone',
+      expectOneProcessForJourneys
+    );
 
     test('the run fails when either lane fails', () => {
       expect(lanesStatus([0, 0])).toBe(0);
