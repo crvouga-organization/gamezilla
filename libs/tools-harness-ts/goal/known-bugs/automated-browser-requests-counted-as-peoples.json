@@ -1,0 +1,4 @@
+{
+  "summary": "The server's request metrics grouped a request by its route alone, so the team's own headless Health journeys were counted as people's saves and loads, which the request objectives say machine requests are not. A request from an automated browser is now counted in the machine group.",
+  "regressionTest": "libs/app-root-server-ts/tests/request-metrics.test.ts"
+}

@@ -122,3 +122,50 @@ test('requests are counted by the route group that answered, with machine traffi
   });
   await runtime.shutdown();
 });
+
+const HEADLESS_CHROME =
+  'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.0.0 Safari/537.36';
+const PERSONS_CHROME =
+  'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';
+
+// regression: automated-browser-requests-counted-as-peoples
+test('requests an automated browser makes are counted as a machine’s', async () => {
+  const exporter = new InMemoryMetricExporter(
+    AggregationTemporality.CUMULATIVE
+  );
+  const runtime = createWorkerTelemetry({
+    serviceName: 'request-test',
+    serviceVersion: '1',
+    environment: 'test',
+    buildSha: 'abc',
+    exporter: new InMemorySpanExporter(),
+    sampler: new AlwaysOffSampler(),
+    metricExporter: exporter,
+  });
+  const app = new Hono()
+    .use(
+      '*',
+      createRequestTelemetryMiddleware(() => 0)
+    )
+    .post('/api/query', (c) => c.json({ ok: true }));
+  for (const userAgent of [HEADLESS_CHROME, HEADLESS_CHROME, PERSONS_CHROME]) {
+    await app.request('/api/query', {
+      method: 'POST',
+      headers: { 'user-agent': userAgent },
+    });
+  }
+  await runtime.forceFlush();
+  const data = exporter
+    .getMetrics()
+    .flatMap((r) => r.scopeMetrics.flatMap((s) => s.metrics));
+  const counts = data.find((m) => m.descriptor.name === 'http.server.requests');
+  expect(
+    Object.fromEntries(
+      (counts?.dataPoints ?? []).map((p) => [
+        String(p.attributes['app.http.route_group']),
+        p.value,
+      ])
+    )
+  ).toEqual({ machine: 2, sync: 1 });
+  await runtime.shutdown();
+});
