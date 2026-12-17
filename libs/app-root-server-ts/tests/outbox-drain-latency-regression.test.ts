@@ -3,7 +3,11 @@ import {
   createMessageNamespace,
   isPlainRecord,
 } from '@pkgs/message-shared-ts/message';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
+import { withOutboxCausation } from '@pkgs/outbox-shared-ts/causation';
+import {
+  defineOutboxConsumer,
+  OutboxConsumerRegistry,
+} from '@pkgs/outbox-shared-ts/define-consumer';
 import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
@@ -104,7 +108,9 @@ function assertPipelinedDeliveryWaves(
   );
   const loadEntry = waveOf.find(
     (entry) =>
-      entry.sql.includes('FROM outbox_events') && entry.sql.includes('payload')
+      !entry.sql.includes('SET claimed_until') &&
+      entry.sql.includes('FROM outbox_events') &&
+      entry.sql.includes('payload')
   );
   const savepointEntry = waveOf.find((entry) =>
     entry.sql.includes('SAVEPOINT outbox_delivery')
@@ -165,6 +171,101 @@ test('drainOutbox skips opening a materialize transaction when no deliveries are
     });
     expect(second.processed).toBe(0);
     expect(tracker.transactions()).toBe(0);
+  } finally {
+    await raw.disconnect();
+  }
+});
+
+async function announcedWithItsDelivery(
+  registry: OutboxConsumerRegistry,
+  clock: { readonly now: () => number }
+) {
+  const raw = SqlClientImplBunSqlite.open(':memory:');
+  await raw.connect();
+  await reconcileOutbox(raw);
+  let seq = 0;
+  const createId = () => `id-${++seq}`;
+  await raw.transaction((tx) =>
+    new Outbox({
+      tx: withOutboxCausation(tx, 'save-1', registry),
+      env: { now: () => new Date(clock.now()), createId },
+    }).send({ id: 'evt-1', message: Ping({ n: 1 }) })
+  );
+  return { raw, createId };
+}
+
+// regression: outbox-delivery-waits-on-reads-it-could-share
+test('a delivery written with its event is claimed, and its event read, without waiting twice', async () => {
+  const clock = { now: () => Date.UTC(2026, 11, 9) };
+  const handled: number[] = [];
+  const registry = new OutboxConsumerRegistry();
+  registry.register(
+    defineOutboxConsumer({
+      id: 'room',
+      on: Ping,
+      prepare: async (_ctx, ping) => {
+        handled.push(ping.n);
+      },
+      handler: async () => undefined,
+    })
+  );
+  const { raw, createId } = await announcedWithItsDelivery(registry, clock);
+  try {
+    const tracker = wrapTracker(raw);
+    const result = await drainOutbox({
+      db: tracker.db,
+      clock,
+      createId,
+      registry,
+      eventIds: ['evt-1'],
+    });
+    expect(result.processed).toBe(1);
+    expect(handled).toEqual([1]);
+    const check = tracker.waveOf.find((entry) =>
+      entry.sql.startsWith('WITH pending AS')
+    );
+    const claim = tracker.waveOf.find((entry) =>
+      entry.sql.startsWith('UPDATE outbox_deliveries\n       SET claimed_until')
+    );
+    expect(check).toBeDefined();
+    expect(claim?.wave).toBe(check?.wave);
+    expect(
+      tracker.waveOf.filter((entry) =>
+        entry.sql.startsWith('SELECT id, type, payload')
+      )
+    ).toEqual([]);
+  } finally {
+    await raw.disconnect();
+  }
+});
+
+test('a claim is let go when the check for missing deliveries fails', async () => {
+  const clock = { now: () => Date.UTC(2026, 11, 9) };
+  const registry = new OutboxConsumerRegistry();
+  registry.register({ id: 'worker', on: Ping, handler: async () => undefined });
+  const { raw, createId } = await announcedWithItsDelivery(registry, clock);
+  try {
+    const db: SqlClient = {
+      connect: () => raw.connect(),
+      disconnect: () => raw.disconnect(),
+      prepare: (q) => raw.prepare(q),
+      query: (q) =>
+        q.sql.trim().startsWith('WITH pending AS')
+          ? Promise.reject(new Error('check failed'))
+          : raw.query(q),
+      run: (q) => raw.run(q),
+      transaction: (fn, mode) => raw.transaction(fn, mode),
+    };
+    await expect(
+      drainOutbox({ db, clock, createId, registry, eventIds: ['evt-1'] })
+    ).rejects.toThrow('check failed');
+    expect(
+      await raw.query(
+        sql<{
+          claimed_until: string | null;
+        }>`SELECT claimed_until FROM outbox_deliveries`
+      )
+    ).toEqual([{ claimed_until: null }]);
   } finally {
     await raw.disconnect();
   }

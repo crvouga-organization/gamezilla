@@ -83,7 +83,7 @@ test('a committed mutation publishes its root and chained child before acknowled
       statements.filter((text) =>
         text.includes('RETURNING id, event_id, consumer_id, attempts')
       )
-    ).toHaveLength(2);
+    ).toHaveLength(4);
     expect(
       statements.filter((text) => text.includes('SELECT 1 AS due_work'))
     ).toHaveLength(1);

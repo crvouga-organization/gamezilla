@@ -13,7 +13,45 @@ export type ClaimRow = {
   readonly attempts: number;
   readonly available_at: string;
   readonly claimed_until: string;
+  readonly event?: PendingEventRow;
 };
+
+export type PendingEventRow = {
+  readonly id: string;
+  readonly type: string;
+  readonly payload: unknown;
+  readonly causation_id: string | null;
+  readonly available_at: string | null;
+};
+
+type LeasedRow = Omit<ClaimRow, 'claimed_until' | 'event'> & {
+  readonly event_type: string | null;
+  readonly event_payload: unknown;
+  readonly event_causation_id: string | null;
+  readonly event_available_at: string | null;
+};
+
+function leasedClaim(row: LeasedRow, claimedUntil: string): ClaimRow {
+  const {
+    event_type: type,
+    event_payload: payload,
+    event_causation_id,
+    event_available_at,
+    ...claim
+  } = row;
+  const leased = { ...claim, claimed_until: claimedUntil };
+  if (type === null) return leased;
+  return {
+    ...leased,
+    event: {
+      id: claim.event_id,
+      type,
+      payload,
+      causation_id: event_causation_id,
+      available_at: event_available_at,
+    },
+  };
+}
 
 export const OUTBOX_DELIVERY_LEASE_MS = 5 * 60_000;
 
@@ -40,7 +78,8 @@ export async function leaseDueDeliveries(
   const now = clock.now();
   const nowIso = new Date(now).toISOString();
   const claimedUntil = new Date(now + OUTBOX_DELIVERY_LEASE_MS).toISOString();
-  const rows = await tx.query(sql<Omit<ClaimRow, 'claimed_until'>>`
+  const event = sql`FROM outbox_events WHERE id = outbox_deliveries.event_id AND deleted_at IS NULL`;
+  const rows = await tx.query(sql<LeasedRow>`
     UPDATE outbox_deliveries
        SET claimed_until = ${claimedUntil}
      WHERE ${unleased(nowIso)}
@@ -57,16 +96,20 @@ export async function leaseDueDeliveries(
           ORDER BY available_at ASC, id ASC
           LIMIT ${limit}
        )
-    RETURNING id, event_id, consumer_id, attempts, available_at
+    RETURNING id, event_id, consumer_id, attempts, available_at,
+              (SELECT type ${event}) AS event_type,
+              (SELECT payload ${event}) AS event_payload,
+              (SELECT causation_id ${event}) AS event_causation_id,
+              (SELECT available_at ${event}) AS event_available_at
   `);
-  return rows
-    .map((row) => ({ ...row, claimed_until: claimedUntil }))
-    .sort(
-      (a, b) =>
-        new Date(a.available_at).getTime() -
-          new Date(b.available_at).getTime() ||
-        (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
-    );
+  return rows.map((row) => leasedClaim(row, claimedUntil)).sort(byDueTime);
+}
+
+export function byDueTime(a: ClaimRow, b: ClaimRow): number {
+  return (
+    new Date(a.available_at).getTime() - new Date(b.available_at).getTime() ||
+    (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+  );
 }
 
 export async function releaseLeases(
