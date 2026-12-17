@@ -92,7 +92,11 @@ function runLandingBoot(args: {
       ? [['lastLocalAccountId', args.savedAccountId]]
       : []
   );
-  const win: Record<string, unknown> = { innerWidth: args.width };
+  const win: Record<string, unknown> = {
+    matchMedia: (query: string) => ({
+      matches: args.width >= Number(/min-width: (\d+)px/.exec(query)?.[1]),
+    }),
+  };
   runInNewContext(args.script, {
     document: doc,
     window: win,
