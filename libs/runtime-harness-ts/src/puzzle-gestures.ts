@@ -1,13 +1,27 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { ChessBoardFlows } from '@pkgs/chess-board-core-shared-ts/flows';
-import { isSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
-import { expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
+import {
+  isSquare,
+  squareFromIndex,
+} from '@pkgs/chess-board-core-shared-ts/geometry';
+import { chessBoardSquareTestId } from '@pkgs/chess-board-core-shared-ts/probe';
+import {
+  PUZZLE_HINT_LABEL,
+  readPuzzleSolutionLabel,
+} from '@pkgs/chess-board-core-shared-ts/puzzle-labels';
+import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+import type {
+  Driver,
+  TapPosition,
+} from '@pkgs/ui-testing-root-shared-ts/driver';
+import { check, expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import { expectPuzzlePlayable } from './space-gestures';
 
 const MOVE_LIMIT = 16;
 const LOOK_LIMIT = 40;
 const LOOK_SETTLE_MS = 500;
+const SQUARE_COUNT = 64;
+const HINT_PATIENCE = 8;
 
 function stripProbe(text: string | null): string {
   return (text ?? '').replace(/​/g, '').trim().toLowerCase();
@@ -25,12 +39,85 @@ async function expectedMove(ui: Driver): Promise<string> {
   }
 }
 
-async function nextMove(ui: Driver, played: string): Promise<string | null> {
+type Solver = {
+  readonly read: (ui: Driver, played: string) => Promise<string>;
+  readonly play: (ui: Driver, from: Square, to: Square) => Promise<void>;
+};
+
+const PROBED: Solver = {
+  read: expectedMove,
+  play: (ui, from, to) =>
+    new ChessBoardFlows(ui, Handles.chessPuzzleBoard).drag(from, to),
+};
+
+function squareId(square: Square): string {
+  return chessBoardSquareTestId(Handles.chessPuzzleBoard, square);
+}
+
+async function squarePosition(
+  ui: Driver,
+  square: Square
+): Promise<TapPosition> {
+  const board = await ui.get(Handles.chessPuzzleBoard).layout();
+  const box = await ui.get(squareId(square)).layout();
+  check(board !== null && box !== null, `${square} is not on the board`);
+  return {
+    xRatio: (box.x + box.width / 2 - board.x) / board.width,
+    yRatio: (box.y + box.height / 2 - board.y) / board.height,
+  };
+}
+
+async function boardMarks(
+  ui: Driver
+): Promise<{ readonly hinted: string; readonly solution: string }> {
+  let hinted = '';
+  for (let index = 0; index < SQUARE_COUNT; index += 1) {
+    const square = squareFromIndex(index);
+    const label =
+      (await ui.get(squareId(square)).attribute('aria-label')) ?? '';
+    const solution = readPuzzleSolutionLabel(label);
+    if (solution !== null)
+      return { hinted, solution: `${solution.from}${solution.to}` };
+    if (label.includes(PUZZLE_HINT_LABEL)) hinted = square;
+  }
+  return { hinted, solution: '' };
+}
+
+function hinted(): Solver {
+  let asked = '';
+  let waited = 0;
+  return {
+    read: async (ui, played) => {
+      const marks = await boardMarks(ui);
+      if (marks.solution !== '')
+        return marks.solution === played.slice(0, 4) ? '' : marks.solution;
+      const stage = `${played}:${marks.hinted}`;
+      waited += 1;
+      if (stage !== asked || waited > HINT_PATIENCE) {
+        await tap(ui, Handles.chessPuzzleActionHint);
+        asked = stage;
+        waited = 0;
+      }
+      return '';
+    },
+    play: async (ui, from, to) => {
+      const start = await squarePosition(ui, from);
+      const end = await squarePosition(ui, to);
+      await ui.get(Handles.chessPuzzleBoard).drag(start, end);
+    },
+  };
+}
+
+async function nextMove(
+  ui: Driver,
+  solver: Solver,
+  played: string
+): Promise<string | null> {
   for (let look = 0; look < LOOK_LIMIT; look += 1) {
     if (await solved(ui)) return null;
     const frame = ui.get(Handles.chessPuzzleBoardFrame);
     if (await frame.isVisible()) await frame.layout();
-    const uci = await expectedMove(ui);
+    const uci = await solver.read(ui, played);
     if (uci.length >= 4 && uci !== played) return uci;
     await ui
       .get(Handles.chessPuzzleSummary)
@@ -40,22 +127,29 @@ async function nextMove(ui: Driver, played: string): Promise<string | null> {
   throw new Error(`the puzzle offered no move after ${played || 'its start'}`);
 }
 
-export async function solveChessPuzzle(ui: Driver): Promise<void> {
+async function solveWith(ui: Driver, solver: Solver): Promise<void> {
   await expectPuzzlePlayable(ui);
-  const board = new ChessBoardFlows(ui, Handles.chessPuzzleBoard);
   let played = '';
   for (let move = 0; move < MOVE_LIMIT; move += 1) {
-    const uci = await nextMove(ui, played);
+    const uci = await nextMove(ui, solver, played);
     if (uci === null) break;
     await ui.get(Handles.chessPuzzleBoard).layout();
     const from = uci.slice(0, 2);
     const to = uci.slice(2, 4);
     if (!isSquare(from) || !isSquare(to))
       throw new Error(`the puzzle offered a move on no square: ${uci}`);
-    await board.drag(from, to);
+    await solver.play(ui, from, to);
     played = uci;
   }
   await expectVisible(ui, Handles.chessPuzzleSummary);
+}
+
+export async function solveChessPuzzle(ui: Driver): Promise<void> {
+  await solveWith(ui, PROBED);
+}
+
+export async function solveChessPuzzleByHint(ui: Driver): Promise<void> {
+  await solveWith(ui, hinted());
 }
 
 export async function expectNextPuzzleReady(ui: Driver): Promise<void> {

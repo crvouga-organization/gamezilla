@@ -18,4 +18,3 @@ libs/harness-ts/src/email-link-actions.ts	18	throw hostLimit(	UNVERIFIED
 libs/harness-ts/src/platform.ts	73	if (refused) throw hostLimit('this host cannot cut the connection');	UNVERIFIED
 libs/harness-ts/src/webview-actor-ports.ts	53	throw hostLimit(	UNVERIFIED
 libs/runtime-harness-ts/src/journeys.steps.ts	42	throw hostLimit('no real browser to follow the identity provider');	UNVERIFIED
-libs/runtime-harness-ts/src/journeys.steps.ts	49	throw hostLimit('this app build does not show puzzle answers');	UNVERIFIED

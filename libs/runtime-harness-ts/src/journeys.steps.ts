@@ -19,7 +19,11 @@ import { expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import { hostDeferringStop, stopHostedSpace } from './journey-space';
 import type { JourneyBrowser, JourneyWorld } from './journey-types';
 import { playProductRoute } from './product-journey-driver';
-import { expectNextPuzzleReady, solveChessPuzzle } from './puzzle-gestures';
+import {
+  expectNextPuzzleReady,
+  solveChessPuzzle,
+  solveChessPuzzleByHint,
+} from './puzzle-gestures';
 import {
   expectGamesOffered,
   expectInSpace,
@@ -44,12 +48,6 @@ function providerNavigation(w: JourneyWorld): JourneyBrowser {
   const navigation = w.journey.browser ?? w.journey.providerNavigation;
   if (!navigation) throw hostLimit('No provider navigation is observable');
   return navigation;
-}
-
-function answersShown(w: JourneyWorld): void {
-  if (!w.journey.showsPuzzleAnswers) {
-    throw hostLimit('this app build does not show puzzle answers');
-  }
 }
 
 Step('a person opens the app on a fresh device', async (w) => {
@@ -149,8 +147,10 @@ Given('they have started a chess puzzle in the space', async (w) => {
 });
 
 When('they solve the puzzle', async (w) => {
-  answersShown(w);
-  await w.journey.act('solveChessPuzzle', solveChessPuzzle);
+  await w.journey.act(
+    'solveChessPuzzle',
+    w.journey.showsPuzzleAnswers ? solveChessPuzzle : solveChessPuzzleByHint
+  );
 });
 
 Then('the next puzzle is ready to play', async (w) => {
