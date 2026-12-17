@@ -8,16 +8,24 @@ const spanLimit = 250;
 const route = /^\/api\/[a-z0-9_:/-]{0,60}$/i;
 const firstTable = /\b(?:from|into|update|join)\s+([a-z_][a-z0-9_]{0,62})\b/i;
 
+const slowLoads = {
+  device: 'span:name = "sync.work.read" && span:duration > 1s',
+  server: 'span.http.route =~ ".*query" && span:duration > 750ms',
+} as const;
+
 export function loadHangQueries(end: number) {
-  return [3600, 86_400].map((seconds) => ({
-    seconds,
-    params: new URLSearchParams({
-      q: '{ resource."deployment.environment.name" = "prd" && span:name = "sync.work.read" && span:duration > 1s }',
-      start: String(end - seconds),
-      end: String(end),
-      limit: String(searchLimit),
-    }),
-  }));
+  return (['device', 'server'] as const).flatMap((source) =>
+    [3600, 86_400].map((seconds) => ({
+      source,
+      seconds,
+      params: new URLSearchParams({
+        q: `{ resource."deployment.environment.name" = "prd" && ${slowLoads[source]} }`,
+        start: String(end - seconds),
+        end: String(end),
+        limit: String(searchLimit),
+      }),
+    }))
+  );
 }
 
 export function slowestTraceIds(

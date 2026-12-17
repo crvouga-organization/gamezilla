@@ -211,14 +211,22 @@ async function tempoDiagnostics(options: DiagnosticsOptions, end: number) {
 async function loadTraceDiagnostics(options: DiagnosticsOptions, end: number) {
   const read = tempoReader(options);
   const windows = await Promise.all(
-    loadHangQueries(end).map(async ({ seconds, params }) => ({
+    loadHangQueries(end).map(async ({ source, seconds, params }) => ({
+      source,
       seconds,
       ...summarizeTraceHits(await read(`/api/search?${params}`)),
     }))
   );
-  const ids = slowestTraceIds(windows.flatMap((window) => window.traces));
+  const samples = (['device', 'server'] as const).flatMap((source) =>
+    slowestTraceIds(
+      windows
+        .filter((window) => window.source === source)
+        .flatMap((window) => window.traces)
+    ).map((id) => ({ source, id }))
+  );
   const traces = await Promise.all(
-    ids.map(async (id) => ({
+    samples.map(async ({ source, id }) => ({
+      source,
       id,
       ...summarizeTraceSpans(await read(`/api/traces/${id}`)),
     }))
