@@ -82,6 +82,11 @@ test('a deployed cron runs its round inside a placed fetch of the same Worker', 
   expectScheduledMetrics(arrayField(result, 'metrics'));
 }, 60_000);
 
+test('each cron tick touches the live-update hub before it can be evicted', async () => {
+  const { result } = await runWorker('--hub', '--self-binding');
+  expect(result).toMatchObject({ hubPublishes: 2 });
+}, 60_000);
+
 function arrayField(value: unknown, key: string): readonly unknown[] {
   if (typeof value !== 'object' || value === null || !(key in value))
     throw new Error(`Missing ${key} in worker metrics`);

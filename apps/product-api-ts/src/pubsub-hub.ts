@@ -16,10 +16,13 @@ import {
   type HubDurableObjectState,
 } from '@pkgs/pubsub-websocket-server-ts/durable-object-hub';
 
+const HUB_IDLE_RESIDENCY_MS = 120_000;
+
 const hubLog = createLogger({ name: 'pubsub-hub', now: wallClock.now });
 const BasePubSubHub = createHubDurableObjectClass({
   createId: () => crypto.randomUUID(),
   logger: hubLog,
+  residency: { timers: wallTimers, idleMs: HUB_IDLE_RESIDENCY_MS },
 });
 
 function aggregateMetricsUrl(env: ApiWorkerEnv): string | undefined {

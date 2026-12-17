@@ -1,3 +1,4 @@
+import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import {
   KEEPALIVE_PING,
@@ -37,6 +38,10 @@ type UpgradeResponseInit = ResponseInit & { readonly webSocket: WebSocket };
 export type HubDurableObjectConfig = {
   readonly createId: () => string;
   readonly logger: Logger;
+  readonly residency?: {
+    readonly timers: Pick<Timers, 'setTimeout' | 'clearTimeout'>;
+    readonly idleMs: number;
+  };
 };
 
 declare const WebSocketPair:
@@ -160,6 +165,7 @@ async function acceptUpgrade(
 export function createHubDurableObjectClass(config: HubDurableObjectConfig) {
   return class PubSubHubHost {
     private readonly hub: PubSubHub;
+    private residencyTimer: unknown;
 
     constructor(private readonly ctx: HubDurableObjectState) {
       this.hub = new PubSubHub({
@@ -170,7 +176,18 @@ export function createHubDurableObjectClass(config: HubDurableObjectConfig) {
       installAutoResponse(ctx);
     }
 
+    private stayResident(): void {
+      const residency = config.residency;
+      if (residency === undefined) return;
+      residency.timers.clearTimeout(this.residencyTimer);
+      this.residencyTimer = residency.timers.setTimeout(
+        () => undefined,
+        residency.idleMs
+      );
+    }
+
     async fetch(request: Request): Promise<Response> {
+      this.stayResident();
       const path = new URL(request.url).pathname;
       if (path === HUB_PUBLISH_PATH && request.method === 'POST') {
         return await publishOver(this.hub, request);
