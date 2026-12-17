@@ -1,0 +1,4 @@
+{
+  "summary": "The landing transform removed every module preload from the document so that a first visit would not download the app, which also removed them for every visit that shows no landing. A returning device found the app's files one import at a time, a chain of requests on the first return after each release: with 100 ms of network latency that return took 960 ms, against 680 ms once they are asked for together. Fixed: a script below the stylesheets asks for all of them at once on any visit without a landing (issue 2731).",
+  "regressionTest": "pkgs/vite-workspace-resolver-server-ts/tests/fresh-landing.test.ts"
+}
