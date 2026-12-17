@@ -1,7 +1,6 @@
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { warmWebSqlClient } from '@pkgs/sql-client-sqlite-web-client-ts/warm-web-sql-client';
-import { AfterReveal } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,
@@ -12,6 +11,7 @@ import {
   Switch,
   untrack,
 } from 'solid-js';
+import { AfterFirstScreenIdle } from './after-first-screen-idle';
 import { BootLoadingShell } from './boot-loading-shell';
 import { createDeferredSyncEngine } from './deferred-sync-engine';
 import { useAppHost } from './embedded-app-context';
@@ -28,8 +28,6 @@ const LocalDatabaseBootErrorScreen = deferredComponent(
   () => import('./boot-error-screen'),
   'LocalDatabaseBootErrorScreen'
 );
-
-const POST_REVEAL_BOOT_DELAY_MS = 60_000;
 
 function wireDeferredSyncLifecycle(args: {
   readonly userId: string;
@@ -56,12 +54,7 @@ function SyncEngineBootTrigger(props: {
   const timers = useTimers();
   return (
     <Show when={props.active}>
-      <AfterReveal
-        timers={timers}
-        delayMs={POST_REVEAL_BOOT_DELAY_MS}
-        immediateEvent="app:prefetch-now"
-        onDue={props.onDue}
-      />
+      <AfterFirstScreenIdle timers={timers} onDue={props.onDue} />
     </Show>
   );
 }

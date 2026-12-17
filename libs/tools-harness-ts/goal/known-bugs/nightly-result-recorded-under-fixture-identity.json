@@ -1,0 +1,4 @@
+{
+  "summary": "The Verify Nightly verdict job set up with the fixture product identity, so its result reached Grafana under the placeholder CI service name instead of this repository's.",
+  "regressionTest": "libs/tools-harness-ts/scripts/ci-workflow-alert.test.ts"
+}

@@ -1,5 +1,6 @@
 // @io-wall-ok network timers
 
+import { AfterFirstScreenIdle } from '@libs/app-root-client-ts/after-first-screen-idle';
 import {
   type ColdSpacesIntent,
   ColdSpacesShell,
@@ -200,12 +201,7 @@ function AppBoot(props: {
   return (
     <>
       <Show when={coldEntry && full() === null}>
-        <AfterReveal
-          timers={wallTimers}
-          delayMs={POST_REVEAL_IDLE_MS}
-          immediateEvent="app:prefetch-now"
-          onDue={bridge.activate}
-        />
+        <AfterFirstScreenIdle timers={wallTimers} onDue={bridge.activate} />
       </Show>
       <Show
         when={full()}

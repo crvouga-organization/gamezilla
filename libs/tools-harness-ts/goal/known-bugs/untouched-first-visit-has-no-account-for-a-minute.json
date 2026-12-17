@@ -1,0 +1,4 @@
+{
+  "summary": "A first visit nobody touched got no account for over a minute, and no local database for another minute, because both waited for a tap or 60 s after the first screen. Every anonymous live journey timed out. Fixed by AfterFirstScreenIdle: a tap, or a few idle seconds.",
+  "regressionTest": "libs/app-root-client-ts/tests/after-first-screen-idle.test.tsx"
+}

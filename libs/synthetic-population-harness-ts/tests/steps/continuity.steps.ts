@@ -51,7 +51,7 @@ Then(
     const before = recallContinuity(w);
     const after = await w.s.read(syntheticGameShown, before.board.position);
     expect(after.board.gameId).toBeNull();
-    expect(before.board.announcement).toContain('Victory');
+    expect(before.board.announcement).toContain('You won');
     await w.s.apply(openGameHistory, 'cedar');
     const history = await w.s.read(gameHistoryStatistics, 'cedar');
     expect(history).toMatchObject({ wins: 1, losses: 0, draws: 0 });
