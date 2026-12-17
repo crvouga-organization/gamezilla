@@ -24,7 +24,7 @@ import type { MergeApplierDeps } from './merge';
 import { detachScope } from './merge';
 import { createQueryNetworkRetry } from './query-network-retry';
 import { createQueryRetryOutcomes } from './query-retry-outcomes';
-import { createReconcileTick } from './reconcile-backoff';
+import { createReconcileTick } from '@pkgs/sync-engine-snapshots-client-ts/reconcile-tick';
 import {
   applyBusTableVersions,
   resolveScopeTables,
