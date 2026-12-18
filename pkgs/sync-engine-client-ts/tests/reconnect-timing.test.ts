@@ -35,12 +35,29 @@ function recordReconnects(): string[] {
   return reconnects;
 }
 
-async function openDevice() {
+function answering(app: App, time: ReturnType<typeof createHarnessClock>) {
+  return async (batch: readonly { readonly name: string }[]) => {
+    app.attempts += 1;
+    time.clock.advance(app.answersAfterMs);
+    if (!app.reachable) throw new HttpNetworkError('net::ERR_FAILED');
+    app.asked.push(...batch.map((query) => query.name));
+    return batch.map(() => ({ status: 'not_modified' as const }));
+  };
+}
+
+async function openDevice(reconcileIntervalMs = 0) {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   const time = createHarnessClock();
   const asked: string[] = [];
-  const app = { reachable: true, answersAfterMs: 0, asked };
+  const waiting: Array<() => void> = [];
+  const app = {
+    reachable: true,
+    answersAfterMs: 0,
+    asked,
+    attempts: 0,
+    waiting,
+  };
   const stop = installSyncPerformance(time.clock.now, {
     timers: time.timers,
     cohort: () => 'foreground',
@@ -59,12 +76,11 @@ async function openDevice() {
     }),
     getClientId: () => 'device',
     sessionQueries: [{ name: 'notes', params: {} }],
-    postQueries: async (batch) => {
-      time.clock.advance(app.answersAfterMs);
-      if (!app.reachable) throw new HttpNetworkError('net::ERR_FAILED');
-      app.asked.push(...batch.map((query) => query.name));
-      return batch.map(() => ({ status: 'not_modified' as const }));
-    },
+    waitUntilAvailable: () =>
+      app.reachable
+        ? Promise.resolve()
+        : new Promise<void>((resolve) => waiting.push(resolve)),
+    postQueries: answering(app, time),
     postMutations: async () => ({
       ok: true,
       serverTimeMs: 0,
@@ -76,22 +92,48 @@ async function openDevice() {
     now: time.clock.now,
     timers: time.timers,
     createId: () => 'id',
-    reconcileIntervalMs: 0,
+    reconcileIntervalMs,
   });
   await engine.connect();
   await engine.waitForFirstSync();
   await settle();
+  return deviceHandle(app, engine, time, async () => {
+    await engine.disconnect();
+    await db.disconnect();
+    stop();
+  });
+}
+
+type App = {
+  reachable: boolean;
+  answersAfterMs: number;
+  attempts: number;
+  readonly asked: string[];
+  readonly waiting: Array<() => void>;
+};
+
+function deviceHandle(
+  app: App,
+  engine: Awaited<ReturnType<typeof createLocalSyncEngine>>,
+  time: ReturnType<typeof createHarnessClock>,
+  close: () => Promise<void>
+) {
   return {
     app,
     engine,
+    close,
+    pass: async (ms: number) => {
+      time.clock.advance(ms);
+      await settle();
+    },
+    reach: async () => {
+      app.reachable = true;
+      for (const resolve of app.waiting.splice(0)) resolve();
+      await settle();
+    },
     refresh: async () => {
       await engine.refreshQueries();
       await settle();
-    },
-    close: async () => {
-      await engine.disconnect();
-      await db.disconnect();
-      stop();
     },
   };
 }
@@ -151,6 +193,26 @@ test('one unanswered refresh on a live connection times no reconnection', async 
     device.app.reachable = true;
     await device.refresh();
     expect(reconnects).toEqual([]);
+  } finally {
+    await device.close();
+  }
+});
+
+// regression: reads-refused-while-out-of-reach-counted-as-failed-loads
+test('an app out of reach is not asked again until it can be reached', async () => {
+  const device = await openDevice(30_000);
+  try {
+    device.app.reachable = false;
+    await device.refresh();
+    await device.pass(1_000);
+    const attempts = device.app.attempts;
+
+    for (let minute = 0; minute < 10; minute += 1) await device.pass(30_000);
+    expect(device.app.attempts).toBe(attempts);
+
+    device.app.asked.length = 0;
+    await device.reach();
+    expect(device.app.asked).toEqual(['notes']);
   } finally {
     await device.close();
   }
