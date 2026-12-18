@@ -8,12 +8,15 @@ import {
 import { join } from 'node:path';
 import { ownedBunArgs } from './dev-owner-command.cjs';
 import {
+  ensureDevOwnerGate,
   type OwnedProcess,
   ownerProcess,
   writeOwnerRecord,
 } from './dev-owner-state';
 
 const HOOK = join(import.meta.dirname, 'dev-owner-hook.cjs');
+const GATE = join(import.meta.dirname, 'dev-owner-gate.sh');
+ensureDevOwnerGate(GATE);
 const GATE_STOP_ATTEMPTS = 100;
 const children = new Set<ChildProcess>();
 
@@ -64,17 +67,11 @@ function recordGatedProcess(launch: GatedLaunch, pid: number): void {
 
 function launchGated(launch: GatedLaunch): ChildProcess {
   const launchArgs = ownedBunArgs(launch.command, launch.args, HOOK);
-  const child = spawn(
-    '/bin/sh',
-    [
-      '-c',
-      'kill -STOP $$; exec "$@"',
-      'dev-owner-gate',
-      launch.command,
-      ...launchArgs,
-    ],
-    { ...launch.options, env: launch.env, detached: true }
-  );
+  const child = spawn(GATE, ['dev-owner-gate', launch.command, ...launchArgs], {
+    ...launch.options,
+    env: launch.env,
+    detached: true,
+  });
   children.add(child);
   child.once('close', () => children.delete(child));
   const pid = child.pid;
