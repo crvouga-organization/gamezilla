@@ -1,0 +1,4 @@
+{
+  "summary": "A person opening the app for the first time saw the prerendered landing, and the app itself started only after a tap or after eight idle seconds. The app counts as usable only after it starts, so every first visit that was not touched in its first moments took eight seconds or more against a two second limit for 'The app never starts slowly'. The app now starts half a second after the page loads, and a tap, key or resize still starts it at once.",
+  "regressionTest": "apps/product-ts/tests/startup-shell.test.ts"
+}

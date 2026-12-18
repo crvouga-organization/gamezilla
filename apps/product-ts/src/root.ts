@@ -7,8 +7,7 @@ import {
 } from '@pkgs/layout-stability-shared-ts/layout-stability';
 import { installLayoutStabilityMonitor } from '@pkgs/layout-stability-shared-ts/layout-stability-monitor';
 import type { FreshLandingClick } from './boot';
-
-const IDLE_BOOT_DELAY_MS = 8_000;
+import { armIdleBoot } from './fresh-landing-idle-boot';
 
 const layoutStability = installLayoutStabilityMonitor(
   window,
@@ -54,13 +53,13 @@ function captureClickTarget(event: Event): FreshLandingClick | null {
 function startWithFreshLanding(shell: HTMLElement): void {
   let pendingClick: FreshLandingClick | null = readEarlyClicks().at(-1) ?? null;
   let started = false;
-  let idleTimer: ReturnType<typeof setTimeout> | undefined;
+  let idle: { readonly cancel: () => void } | undefined;
   const listeners = new AbortController();
 
   const launch = (): void => {
     if (started) return;
     started = true;
-    if (idleTimer !== undefined) clearTimeout(idleTimer);
+    idle?.cancel();
     listeners.abort();
     void import('./boot').then((mod) => mod.bootProductApp(() => pendingClick));
   };
@@ -83,16 +82,20 @@ function startWithFreshLanding(shell: HTMLElement): void {
     return;
   }
 
-  const armIdle = (): void => {
-    if (started) return;
-    idleTimer = setTimeout(launch, IDLE_BOOT_DELAY_MS);
-  };
-  if (document.readyState === 'complete') armIdle();
-  else
-    window.addEventListener('load', armIdle, {
-      once: true,
-      signal: listeners.signal,
-    });
+  idle = armIdleBoot({
+    loaded: document.readyState === 'complete',
+    whenLoaded: (arm) =>
+      window.addEventListener('load', arm, {
+        once: true,
+        signal: listeners.signal,
+      }),
+    setTimer: (run, ms) => {
+      const timer = setTimeout(run, ms);
+      return () => clearTimeout(timer);
+    },
+    started: () => started,
+    launch,
+  });
 }
 
 const freshShell = document.querySelector<HTMLElement>(
