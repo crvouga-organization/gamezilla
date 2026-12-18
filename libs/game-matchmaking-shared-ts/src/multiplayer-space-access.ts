@@ -24,12 +24,25 @@ export async function multiplayerSpaceScope(ctx: MutationCtx, spaceId: string) {
   };
 }
 
+export type MultiplayerSpaceScope = Awaited<
+  ReturnType<typeof multiplayerSpaceScope>
+>;
+
 export async function requireMultiplayerSpace(
   ctx: MutationCtx,
   spaceId: string,
   permissions: MutationPermissionSnapshot
 ) {
-  const scope = await multiplayerSpaceScope(ctx, spaceId);
+  return requireMultiplayerSpaceScope(
+    await multiplayerSpaceScope(ctx, spaceId),
+    permissions
+  );
+}
+
+export function requireMultiplayerSpaceScope(
+  scope: MultiplayerSpaceScope,
+  permissions: MutationPermissionSnapshot
+): MultiplayerSpaceScope {
   const decision = decideInMutationSnapshot(
     permissions,
     PERMISSION.gameMultiplayerWatch,
