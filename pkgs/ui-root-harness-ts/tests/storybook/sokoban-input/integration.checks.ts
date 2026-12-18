@@ -1,3 +1,4 @@
+import type { CDPSession } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import {
   accessibility,
@@ -168,4 +169,79 @@ test('storybook integration: co-op robot seats and shared undo live on the same 
   await expect(page.getByText(/2 moves/)).toBeVisible();
   await page.getByRole('button', { name: 'Undo', exact: true }).tap();
   await expect(page.getByText(/1 moves/)).toBeVisible();
+});
+
+async function dispatchTouchSwipe(
+  touch: CDPSession,
+  id: number,
+  from: { x: number; y: number },
+  to: { x: number; y: number }
+) {
+  await touch.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x: from.x, y: from.y, id }],
+  });
+  await touch.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ x: to.x, y: to.y, id }],
+  });
+  await touch.send('Input.dispatchTouchEvent', {
+    type: 'touchEnd',
+    touchPoints: [],
+  });
+}
+
+test('storybook integration: Sokoban accepts touch swipes in the white space above and below the board without moving it', async ({
+  page,
+}, info) => {
+  await openSokoban(page, 'puzzle--fresh');
+  const board = page.getByTestId('sokoban-board');
+  const region = page.locator('[data-game-board]');
+  const stageInfo = page.locator('[data-game-information]');
+  const controls = page.locator('[data-game-slot="controls"]');
+  await expect(region).toHaveCSS('touch-action', 'pinch-zoom');
+  await expect(stageInfo).toHaveCSS('touch-action', 'pinch-zoom');
+  const boardBox = await board.boundingBox();
+  const regionBox = await region.boundingBox();
+  const infoBox = await stageInfo.boundingBox();
+  const controlsBox = await controls.boundingBox();
+  if (!boardBox || !regionBox || !infoBox || !controlsBox)
+    throw new Error('Sokoban stage geometry is missing');
+  const belowY = Math.round((boardBox.y + boardBox.height + controlsBox.y) / 2);
+  const aboveInRegionY = Math.round((regionBox.y + boardBox.y) / 2);
+  const aboveInInfoY = Math.round(infoBox.y + infoBox.height / 2);
+  expect(belowY).toBeGreaterThan(boardBox.y + boardBox.height + 4);
+  expect(aboveInRegionY).toBeLessThan(boardBox.y - 4);
+  expect(infoBox.height).toBeGreaterThan(8);
+  const x = Math.round(boardBox.x + boardBox.width / 2);
+  const touch = await page.context().newCDPSession(page);
+  try {
+    await dispatchTouchSwipe(
+      touch,
+      1,
+      { x, y: belowY },
+      { x: x + 60, y: belowY }
+    );
+    await counts(page, 1, 1);
+    await dispatchTouchSwipe(
+      touch,
+      2,
+      { x, y: aboveInInfoY },
+      { x: x - 60, y: aboveInInfoY }
+    );
+    await counts(page, 2, 1);
+    await dispatchTouchSwipe(
+      touch,
+      3,
+      { x, y: aboveInRegionY },
+      { x, y: aboveInRegionY - 60 }
+    );
+    await counts(page, 3, 1);
+    await dispatchTouchSwipe(touch, 4, { x, y: belowY }, { x, y: belowY });
+    await counts(page, 3, 1);
+    expect(await board.boundingBox()).toEqual(boardBox);
+    await capture(page, info, 'whitespace-swipes');
+  } finally {
+    await touch.detach();
+  }
 });
