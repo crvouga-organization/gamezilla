@@ -44,14 +44,20 @@ function dedupeTopics(topics: readonly Topic[]): Topic[] {
 export async function allocateTopicPushSeqs(
   db: SqlClient,
   topics: readonly Topic[],
-  now: () => number
+  now: () => number,
+  onFinalQuerySent?: () => void
 ): Promise<ReadonlyMap<Topic, string>> {
   const unique = dedupeTopics(topics);
   const out = new Map<Topic, string>();
-  if (unique.length === 0) return out;
+  if (unique.length === 0) {
+    onFinalQuerySent?.();
+    return out;
+  }
   if (unique.length === 1) {
     const topic = present(unique[0], 'the only topic');
-    out.set(topic, await allocateTopicPushSeq(db, topic, now));
+    const pending = allocateTopicPushSeq(db, topic, now);
+    onFinalQuerySent?.();
+    out.set(topic, await pending);
     return out;
   }
 
@@ -59,7 +65,7 @@ export async function allocateTopicPushSeqs(
   const valueFrags = unique.map(
     (topic) => sql`(${topicRowId(topic)}, ${topic}, 1, ${ts}, ${ts}, ${null})`
   );
-  const rows = await db.query(sql<{
+  const pending = db.query(sql<{
     topic: string;
     n: number | string | bigint;
   }>`
@@ -73,6 +79,8 @@ export async function allocateTopicPushSeqs(
           deleted_at = NULL
     RETURNING topic, n
   `);
+  onFinalQuerySent?.();
+  const rows = await pending;
   for (const row of rows) {
     out.set(row.topic, String(row.n));
   }

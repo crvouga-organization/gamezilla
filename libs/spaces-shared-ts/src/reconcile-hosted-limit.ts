@@ -1,5 +1,12 @@
-import { decideLimitForActor } from '@libs/permissions-shared-ts/decide-for-actor';
+import {
+  decideLimitForActor,
+  decideLimitFromAccess,
+} from '@libs/permissions-shared-ts/decide-for-actor';
 import { LIMIT } from '@libs/permissions-shared-ts/permission-catalog';
+import {
+  type AccessSnapshot,
+  readAccess,
+} from '@libs/permissions-shared-ts/read-access';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type {
   MutationDb,
@@ -8,18 +15,13 @@ import type {
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { stopSpace } from './space-mutation-helpers';
 
-type LiveHosted = { readonly id: string; readonly created_at: string };
+export type LiveHosted = { readonly id: string; readonly created_at: string };
 
-export async function reconcileHostedLimit(
+export function readLiveHostedSpaces(
   tx: MutationDb,
-  env: MutationEnv,
-  args: {
-    readonly spaceId: string;
-    readonly memberId: string;
-    readonly now: string;
-  }
-): Promise<'ok' | 'collapsed'> {
-  const others = await tx.query<LiveHosted>(sql`
+  args: { readonly spaceId: string; readonly memberId: string }
+): Promise<LiveHosted[]> {
+  return tx.query<LiveHosted>(sql`
     SELECT id, created_at
     FROM spaces
     WHERE (stopped_at IS NULL AND ended_at IS NULL)
@@ -28,14 +30,49 @@ export async function reconcileHostedLimit(
       AND id <> ${args.spaceId}
     ORDER BY created_at ASC NULLS LAST
   `);
+}
+
+export function readHostedLimitAccess(
+  tx: MutationDb,
+  env: MutationEnv
+): Promise<AccessSnapshot> {
   const nowMs = (env.serverNow ?? env.now)().getTime();
-  const decision = await decideLimitForActor(tx, {
-    identity: env,
-    limit: LIMIT.hostedSpaces,
-    used: others.length,
-    nowMs,
-    clientAtMs: Math.min(env.now().getTime(), nowMs),
-  });
+  return readAccess(tx, env, nowMs);
+}
+
+export async function reconcileHostedLimit(
+  tx: MutationDb,
+  env: MutationEnv,
+  args: {
+    readonly spaceId: string;
+    readonly memberId: string;
+    readonly now: string;
+    readonly others?: readonly LiveHosted[];
+    readonly access?: AccessSnapshot;
+  }
+): Promise<'ok' | 'collapsed'> {
+  const nowMs = (env.serverNow ?? env.now)().getTime();
+  const clientAtMs = Math.min(env.now().getTime(), nowMs);
+  const others =
+    args.others ??
+    (await readLiveHostedSpaces(tx, {
+      spaceId: args.spaceId,
+      memberId: args.memberId,
+    }));
+  const decision =
+    args.access === undefined
+      ? await decideLimitForActor(tx, {
+          identity: env,
+          limit: LIMIT.hostedSpaces,
+          used: others.length,
+          nowMs,
+          clientAtMs,
+        })
+      : decideLimitFromAccess(args.access, {
+          limit: LIMIT.hostedSpaces,
+          used: others.length,
+          clientAtMs,
+        });
   if (decision.allowed) return 'ok';
   const earliest = others[0];
   if (earliest !== undefined && args.now < earliest.created_at) {
