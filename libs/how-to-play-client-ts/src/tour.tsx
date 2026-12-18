@@ -98,14 +98,13 @@ function LessonControls(
   } & {
     reveal: boolean;
     complete: boolean;
-    modalOpen: boolean;
     resultAvailable: boolean;
     dialog: LessonResult;
   }
 ): JSX.Element {
   const { t } = useLingui();
   return (
-    <Show when={!props.modalOpen}>
+    <>
       <Show when={props.resultAvailable}>
         <ReviewAchievement result={props.dialog} />
       </Show>
@@ -141,7 +140,7 @@ function LessonControls(
           onLeave={() => props.lesson.room.choose(null)}
         />
       </Show>
-    </Show>
+    </>
   );
 }
 
@@ -369,6 +368,7 @@ function PracticeBody(props: {
   return (
     <GuidedPlay
       task="lesson"
+      controlsCovered={props.dialog.open()}
       objective={
         <LessonCompanion
           lesson={props.practice}
@@ -379,13 +379,7 @@ function PracticeBody(props: {
         />
       }
       primaryAction={
-        <Show
-          when={
-            !props.dialog.open() &&
-            !props.practice.room.watching() &&
-            props.state.complete()
-          }
-        >
+        <Show when={!props.practice.room.watching() && props.state.complete()}>
           <PracticeNext
             last={props.practice.index + 1 === props.practice.total}
             onNext={props.practice.onNext}
@@ -397,7 +391,6 @@ function PracticeBody(props: {
           lesson={props.practice}
           reveal={props.state.reveal()}
           complete={props.state.complete()}
-          modalOpen={props.dialog.open()}
           resultAvailable={props.resultAvailable}
           dialog={props.dialog}
         />

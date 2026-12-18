@@ -2,7 +2,7 @@ import { afterEach, expect, mock, test } from 'bun:test';
 import { PuzzlePackStageScreenView } from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { StageProviders } from './puzzle-stage-providers';
 
 afterEach(cleanup);
@@ -53,12 +53,17 @@ test("a solved pack puzzle's way on sits in its pack card, not the command row",
   cleanup();
   view('attempt');
   expect(screen.queryByTestId('next')).toBeNull();
-  expect(screen.getByTestId('puzzle-solved-title').textContent).toBe(
+  const dialog = screen.getByRole('dialog', { name: 'Puzzle solved' });
+  expect(within(dialog).getByTestId('puzzle-solved-title').textContent).toBe(
     'Puzzle solved!'
   );
-  expect(screen.getByTestId('content-open-progress').textContent).toBe(
+  expect(within(dialog).getByTestId('content-open-progress').textContent).toBe(
     'What next'
   );
+  const barWhileOpen = document.querySelector<HTMLElement>(
+    '[data-game-slot="controls"] [data-component="GameCommandBar"]'
+  );
+  expect(barWhileOpen?.textContent).toBe('Undo Redo RestartWhat next');
   fireEvent.click(screen.getByTestId('game-result-close'));
   const row = screen
     .getByTestId('controls')

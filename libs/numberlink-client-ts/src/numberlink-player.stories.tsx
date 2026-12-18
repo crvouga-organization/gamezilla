@@ -148,7 +148,8 @@ export const InProgress: Story = {
 export const Solved: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByTestId('content-open-progress'));
+    const dialog = await canvas.findByRole('dialog', { name: 'Puzzle solved' });
+    await userEvent.click(within(dialog).getByTestId('content-open-progress'));
     await expect(
       canvas.getByTestId('content-attempt-complete')
     ).toHaveTextContent('Completion saved');
@@ -191,7 +192,8 @@ export const NextPuzzle: Story = {
     await expect(
       canvas.getAllByRole('button', { name: /endpoint .*, connected$/ })
     ).toHaveLength(10);
-    await userEvent.click(canvas.getByTestId('content-open-progress'));
+    const dialog = await canvas.findByRole('dialog', { name: 'Puzzle solved' });
+    await userEvent.click(within(dialog).getByTestId('content-open-progress'));
     await userEvent.click(canvas.getByTestId('content-next-puzzle'));
     await userEvent.click(canvas.getByTestId('content-return-board'));
     await expect(

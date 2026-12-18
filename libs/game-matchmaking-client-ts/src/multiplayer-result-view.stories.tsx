@@ -185,7 +185,10 @@ export const CommandRefused: Story = {
 export const OpenMoves: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByTestId('multiplayer-open-moves'));
+    const dialog = await canvas.findByRole('dialog', { name: 'Game over' });
+    await userEvent.click(
+      await within(dialog).findByTestId('multiplayer-open-moves')
+    );
     const copy = await canvas.findByTestId('multiplayer-copy-game-record');
     await userEvent.click(copy);
     await expect(args.commands.copy).toHaveBeenCalledWith(
@@ -201,8 +204,9 @@ export const OpenMoves: Story = {
 export const NewOpponent: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
+    const dialog = await canvas.findByRole('dialog', { name: 'Game over' });
     await userEvent.click(
-      await canvas.findByTestId('multiplayer-new-opponent')
+      await within(dialog).findByTestId('multiplayer-new-opponent')
     );
     await expect(args.commands.newOpponent).toHaveBeenCalled();
   },

@@ -281,7 +281,7 @@
     min-width: 0;
   }
 }
-.commands[data-empty="true"] {
+.commands[inert] {
   pointer-events: none;
 }
 
