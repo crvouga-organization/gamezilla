@@ -75,13 +75,15 @@ export const givenFinishedSyntheticGame = scenarioAction({
   act: async (s, name: string, game?: string) => {
     await Promise.resolve(givenSyntheticUser.act(s, name, true, game));
     await Promise.resolve(completeSyntheticGame.act(s));
+    const ui = await actorUi(s, 'cedar');
     await pollUntil(
       s,
       async () => {
         const board = await syntheticGameView(s, 'cedar');
         return board.gameId !== null &&
           board.outcome !== null &&
-          ['white', 'black', 'draw'].includes(board.outcome)
+          ['white', 'black', 'draw'].includes(board.outcome) &&
+          (await ui.get('game-result-close').isVisible())
           ? board
           : null;
       },
