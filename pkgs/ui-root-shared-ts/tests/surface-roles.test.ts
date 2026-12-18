@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  aliasPath,
   isTokenTree,
   type TokenTree,
 } from '@pkgs/ui-root-shared-ts/design-tokens';
@@ -28,13 +29,21 @@ function quantity(value: unknown): number {
   throw new Error(`expected a quantity, got ${JSON.stringify(value)}`);
 }
 
+function colorName(value: unknown): string {
+  const path = aliasPath(value);
+  if (path === undefined || !path.startsWith('color.')) {
+    throw new Error(`expected a color alias, got ${JSON.stringify(value)}`);
+  }
+  return path.slice('color.'.length);
+}
+
 function elevationLayers(name: string): readonly Layer[] {
   const shadows: TokenTree = tokens.shadow;
   const token = shadows[name];
   const value = isTokenTree(token) ? token['$value'] : undefined;
   if (!Array.isArray(value)) throw new Error(`elevation ${name} has no layers`);
   return value.filter(isTokenTree).map((layer) => ({
-    color: String(layer['color']).replace('{color.', '').replace('}', ''),
+    color: colorName(layer['color']),
     inset: layer['inset'] === true,
     x: quantity(layer['offsetX']),
     y: quantity(layer['offsetY']),
@@ -88,6 +97,17 @@ describe('surface roles', () => {
     expect(pairingAllowed('surface', ['button'])).toBe(false);
     expect(pairingAllowed('raised', ['button'])).toBe(true);
     expect(pairingAllowed('slot', ['inset', 'card'])).toBe(true);
+  });
+});
+
+describe('shadow color aliases', () => {
+  test('a second closing brace does not become a color name', () => {
+    expect(colorName('{color.highlight}')).toBe('highlight');
+    expect(aliasPath('{color.highlight}')).toBe('color.highlight');
+    expect(aliasPath('{color.highlight}}')).toBeUndefined();
+    expect(() => colorName('{color.highlight}}')).toThrow(
+      'expected a color alias'
+    );
   });
 });
 
