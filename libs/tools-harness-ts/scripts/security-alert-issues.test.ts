@@ -2,13 +2,13 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  type SecurityIssue,
-  DISABLED_DETECTORS,
-  codeScanningAlertFromApi,
   codeqlSetupError,
+  codeScanningAlertFromApi,
+  DISABLED_DETECTORS,
   planSecurityAlerts,
+  type SecurityIssue,
   secretScanningAlertFromApi,
-} from './security-alert-issues';
+} from './security-alert-plan';
 
 const ROOT = join(import.meta.dirname, '../../..');
 
