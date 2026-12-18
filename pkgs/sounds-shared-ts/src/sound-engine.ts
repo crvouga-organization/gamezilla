@@ -10,8 +10,10 @@ import {
 } from './feedback-decision';
 import type { AudioPlaybackPort } from './ports';
 import { playAudioOrIgnoreAutoplayBlock } from './safe-audio-play';
+import { SPEECH_DUCK_FACTOR } from './semantic-sound';
 import type { SoundBus, SoundThemeId } from './sound-presets';
 import { type FeedbackEventId, type SoundId, sounds } from './sounds.generated';
+import { clampUnitVolume, perceptualVolumeGain } from './volume-curve';
 
 export type SoundEngineOptions = {
   readonly muted?: (() => boolean) | undefined;
@@ -44,13 +46,10 @@ export type PlaySoundOptions = {
 
 const WARM_SOUND_IDS: readonly SoundId[] = [
   'ui.switch.soft',
+  'ui.switch.back',
   'ui.switch.confirm',
   'ui.switch.error',
 ];
-
-const SPEECH_AMBIENCE_DUCK = 0.25;
-const SPEECH_EFFECT_DUCK = 0.35;
-const SPEECH_INTERFACE_DUCK = 0.5;
 
 type AudioPlayerLike = {
   volume: number;
@@ -172,10 +171,14 @@ function desiredMusicVolume(
   }
   if (accessors.respectReducedMotion && accessors.reducedMotion()) return 0;
   const family = sounds.get(track.id);
-  const base = track.options?.volume ?? family.gain;
-  const duck = accessors.isSpeechActive() ? SPEECH_AMBIENCE_DUCK : 1;
-  return (
-    base * accessors.masterVolume() * accessors.busVolume('ambience') * duck
+  const multiplier = clampUnitVolume(track.options?.volume ?? 1);
+  const duck = accessors.isSpeechActive() ? SPEECH_DUCK_FACTOR.ambience : 1;
+  return clampUnitVolume(
+    family.gain *
+      multiplier *
+      perceptualVolumeGain(accessors.masterVolume()) *
+      perceptualVolumeGain(accessors.busVolume('ambience')) *
+      duck
   );
 }
 
@@ -337,9 +340,7 @@ function createAccessors(
 }
 
 function speechDuckForBus(bus: SoundBus): number {
-  if (bus === 'interface') return SPEECH_INTERFACE_DUCK;
-  if (bus === 'ambience') return SPEECH_AMBIENCE_DUCK;
-  return SPEECH_EFFECT_DUCK;
+  return SPEECH_DUCK_FACTOR[bus];
 }
 
 function getOrCreateEffectPlayer(
@@ -383,11 +384,14 @@ function playDirectSound(args: {
   const family = sounds.get(id);
   if (isDirectBlocked(accessors, family.bus)) return;
   const duck = accessors.isSpeechActive() ? speechDuckForBus(family.bus) : 1;
-  const volume =
-    (playOptions?.volume ?? family.gain) *
-    accessors.masterVolume() *
-    accessors.busVolume(family.bus) *
-    duck;
+  const multiplier = clampUnitVolume(playOptions?.volume ?? 1);
+  const volume = clampUnitVolume(
+    family.gain *
+      multiplier *
+      perceptualVolumeGain(accessors.masterVolume()) *
+      perceptualVolumeGain(accessors.busVolume(family.bus)) *
+      duck
+  );
   if (volume <= 0) return;
   const variant = pickDirectVariant(
     id,
@@ -395,7 +399,7 @@ function playDirectSound(args: {
     playOptions?.variantSlot
   );
   const player = getOrCreateEffectPlayer(players, accessors.audio, variant.url);
-  player.volume = Math.min(1, Math.max(0, volume));
+  player.volume = volume;
   void playFromStart(player);
   syncMusic();
 }

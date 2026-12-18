@@ -50,9 +50,22 @@ describe('the sound theme', () => {
     }
   });
 
-  test('connection state transitions are intentionally silent while primary and destructive controls sound distinct', () => {
-    expect(UI_SOUND_THEME['connection-lost']).toBeNull();
-    expect(UI_SOUND_THEME['connection-restored']).toBeNull();
+  test('connectivity transitions are audible and directional pairs have distinct voices', () => {
+    expect(UI_SOUND_THEME['connection-lost']).toBe('motif.connection.lost');
+    expect(UI_SOUND_THEME['connection-restored']).toBe(
+      'motif.connection.restored'
+    );
+    expect(UI_SOUND_THEME.back).toBe('ui.switch.back');
+    expect(UI_SOUND_THEME.forward).toBe('ui.switch.soft');
+    expect(UI_SOUND_THEME['toggle-on']).toBe('ui.switch.toggle-on');
+    expect(UI_SOUND_THEME['toggle-off']).toBe('ui.switch.toggle-off');
+    expect(UI_SOUND_THEME['step-up']).toBe('ui.switch.step-up');
+    expect(UI_SOUND_THEME['step-down']).toBe('ui.switch.step-down');
+    expect(UI_SOUND_THEME.commit).toBe('ui.switch.settle');
+    expect(UI_SOUND_THEME.delete).toBe('ui.switch.destructive');
+    expect(UI_SOUND_THEME.warning).toBe('ui.switch.warning');
+    expect(UI_SOUND_THEME.error).toBe('ui.switch.error');
+    expect(UI_SOUND_THEME['validation-success']).toBeNull();
     expect(UI_SOUND_THEME.press).not.toBeNull();
     expect(UI_SOUND_THEME['press-primary']).not.toBe(UI_SOUND_THEME.press);
     expect(UI_SOUND_THEME['press-destructive']).not.toBe(
@@ -63,6 +76,7 @@ describe('the sound theme', () => {
   test('theme overrides resolve differently between dark and light themes without feature edits', () => {
     expect(uiSoundFor('press', 'dark')).toBe('ui.switch.soft');
     expect(uiSoundFor('press', 'light')).toBe('ui.switch.detent');
+    expect(uiSoundFor('press-secondary', 'light')).toBe('ui.switch.detent');
   });
 });
 
@@ -118,7 +132,9 @@ describe('the cue policy on a virtual clock', () => {
 
   test('intentionally silent cues emit zero sound', async () => {
     const { heard, cue, settle } = playedThrough();
-    cue('connection-lost');
+    cue('modal-open');
+    cue('tab');
+    cue('validation-success');
     await settle();
     expect(heard).toEqual([]);
   });
@@ -202,12 +218,8 @@ describe('one gesture, one sound', () => {
   });
 });
 
-const NAVIGATION_AND_CHROME: readonly UiCue[] = [
+const SILENT_CHROME: readonly UiCue[] = [
   'tab',
-  'forward',
-  'back',
-  'page-forward',
-  'page-back',
   'modal-open',
   'modal-close',
   'menu-open',
@@ -215,6 +227,19 @@ const NAVIGATION_AND_CHROME: readonly UiCue[] = [
   'collapse',
   'picker-open',
   'cancel',
+  'info',
+  'toast',
+  'validation-success',
+];
+
+const WHISPER_NAVIGATION: readonly UiCue[] = [
+  'forward',
+  'back',
+  'page-forward',
+  'page-back',
+  'tick',
+  'step-up',
+  'step-down',
 ];
 
 const ROUTINE_CONTROLS: readonly UiCue[] = [
@@ -223,10 +248,11 @@ const ROUTINE_CONTROLS: readonly UiCue[] = [
   'pick',
   'choose',
   'picker-select',
-  'tick',
   'commit',
-  'step-up',
-  'step-down',
+  'toggle-on',
+  'toggle-off',
+  'check-on',
+  'check-off',
 ];
 
 const COMMON_OUTCOMES: readonly UiCue[] = [
@@ -234,34 +260,49 @@ const COMMON_OUTCOMES: readonly UiCue[] = [
   'space-left',
   'success',
   'copy',
-];
-
-const CELEBRATIONS_AND_ALERTS: readonly UiCue[] = [
-  'error',
-  'warning',
-  'friend-request-accepted',
-  'notification',
-  'connection-lost',
+  'delete',
+  'archive',
   'connection-restored',
 ];
 
+const ATTENTION_CUES: readonly UiCue[] = [
+  'error',
+  'warning',
+  'validation-error',
+  'notification',
+  'connection-lost',
+];
+
 describe('loudness hierarchy', () => {
-  test('every cue has a positive playback volume within (0, 1]', () => {
+  test('every audible cue has a positive playback volume within (0, 1] and silent chrome is 0', () => {
     for (const cue of UI_CUES) {
       const volume = cuePlaybackVolume(cue);
-      expect(volume).toBeGreaterThan(0);
-      expect(volume).toBeLessThanOrEqual(1);
+      if (UI_SOUND_THEME[cue] === null) {
+        expect(volume).toBe(0);
+      } else {
+        expect(volume).toBeGreaterThan(0);
+        expect(volume).toBeLessThanOrEqual(1);
+      }
+    }
+    for (const cue of SILENT_CHROME) {
+      expect(cuePlaybackVolume(cue)).toBe(0);
     }
   });
 
-  test('navigation and chrome transitions stay whisper-quiet compared to primary presses and alerts', () => {
+  test('whisper navigation stays strictly below routine controls, primary presses, outcomes, and alerts', () => {
+    const routine = cuePlaybackVolume('press');
     const primary = cuePlaybackVolume('press-primary');
+    const outcome = cuePlaybackVolume('success');
     const alert = cuePlaybackVolume('warning');
-    for (const cue of NAVIGATION_AND_CHROME) {
-      expect(cuePlaybackVolume(cue)).toBeLessThanOrEqual(0.2);
+    for (const cue of WHISPER_NAVIGATION) {
+      expect(cuePlaybackVolume(cue)).toBeGreaterThan(0);
+      expect(cuePlaybackVolume(cue)).toBeLessThan(routine);
       expect(cuePlaybackVolume(cue)).toBeLessThan(primary / 2);
-      expect(cuePlaybackVolume(cue)).toBeLessThan(alert / 4);
+      expect(cuePlaybackVolume(cue)).toBeLessThan(alert / 3);
     }
+    expect(routine).toBeLessThan(primary);
+    expect(primary).toBeLessThan(outcome);
+    expect(outcome).toBeLessThan(alert);
   });
 
   test('routine non-mutating controls stay quieter than deliberate primary presses', () => {
@@ -271,15 +312,17 @@ describe('loudness hierarchy', () => {
     }
   });
 
-  test('common everyday outcomes stay restrained below alerts and celebrations', () => {
+  test('common everyday outcomes sit above primary presses and below attention alerts', () => {
     const primary = cuePlaybackVolume('press-primary');
-    const celebration = cuePlaybackVolume('friend-request-accepted');
+    const alert = cuePlaybackVolume('warning');
     for (const cue of COMMON_OUTCOMES) {
       expect(cuePlaybackVolume(cue)).toBeGreaterThan(primary);
-      expect(cuePlaybackVolume(cue)).toBeLessThan(celebration * 0.6);
+      expect(cuePlaybackVolume(cue)).toBeLessThan(alert);
     }
-    for (const cue of CELEBRATIONS_AND_ALERTS) {
-      expect(cuePlaybackVolume(cue)).toBeGreaterThanOrEqual(0.9);
+    for (const cue of ATTENTION_CUES) {
+      expect(cuePlaybackVolume(cue)).toBeGreaterThan(
+        cuePlaybackVolume('success')
+      );
     }
   });
 });

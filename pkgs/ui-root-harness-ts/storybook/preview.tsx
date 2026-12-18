@@ -2,6 +2,7 @@ import { i18n as globalI18n, setupI18n } from '@lingui/core';
 import { compileMessage } from '@lingui/message-utils/compileMessage';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import {
   applyStorySafeArea,
   ExampleHost,
@@ -11,6 +12,7 @@ import {
   type ScenarioRouter,
 } from '@pkgs/design-system-client-ts/testing/examples';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
+import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
 import {
   SPACE_STORY_VIEWPOINT_GLOBAL,
   SPACE_STORY_VIEWPOINT_TOOLBAR,
@@ -25,8 +27,10 @@ import { addons } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 import { createJSXDecorator, type Preview } from 'storybook-solidjs-vite';
 import { applyDecorators as applySolidDecorators } from 'storybook-solidjs-vite/renderer/solid-next';
+import { createStoryAudioPort, createStoryLiveClock } from './story-audio';
 import { loadStoryCode } from './story-code';
 import { loadStoryFonts } from './story-fonts';
+import { createStoryLiveTimers } from './story-live-timers';
 import { trackStoryReadiness } from './story-readiness';
 import { untrackedStory } from './untracked-story';
 
@@ -115,6 +119,38 @@ function advanceTimeOnEvent(
   );
 }
 
+type StoryRuntime = {
+  readonly clock: Clock;
+  readonly timers: Timers;
+  readonly audio?: AudioPlaybackPort | undefined;
+};
+
+function createStoryRuntime(
+  liveAudio: boolean,
+  canvasElement: HTMLElement,
+  timeStep: () => unknown
+): StoryRuntime {
+  if (liveAudio) {
+    const audio = createStoryAudioPort();
+    const timers = createStoryLiveTimers();
+    onCleanup(() => {
+      timers.dispose();
+      audio.dispose();
+    });
+    return {
+      clock: createStoryLiveClock(),
+      timers,
+      audio,
+    };
+  }
+  const harness = createHarnessClock({ startMs: 1_700_000_000_000 });
+  advanceTimeOnEvent(canvasElement, harness.clock.advance, timeStep);
+  return {
+    clock: harness.clock,
+    timers: harness.timers,
+  };
+}
+
 const withProviders = createJSXDecorator((Story, context) => {
   const safeArea =
     context.parameters['safeArea'] ?? context.globals['safeArea'] ?? 'none';
@@ -129,19 +165,19 @@ const withProviders = createJSXDecorator((Story, context) => {
       )
     );
   }
-  const harness = createHarnessClock({ startMs: 1_700_000_000_000 });
-  advanceTimeOnEvent(
+  const runtime = createStoryRuntime(
+    context.parameters['liveAudio'] === true,
     context.canvasElement,
-    harness.clock.advance,
     () => context.globals['timeStep']
   );
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
   i18n.setMessagesCompiler(compileMessage);
   return (
     <I18nProvider i18n={i18n}>
-      <ClockProvider clock={harness.clock} timers={harness.timers}>
+      <ClockProvider clock={runtime.clock} timers={runtime.timers}>
         <ExampleHost
           globals={context.globals}
+          audio={runtime.audio}
           scope={
             context.parameters['appRouter'] === true
               ? 'application'

@@ -13,6 +13,7 @@ import {
 } from '@pkgs/sounds-client-ts/contexts';
 import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
 import { SONIC_SPEECH } from '@pkgs/sounds-shared-ts/sonic-identity';
+import { perceptualVolumeGain } from '@pkgs/sounds-shared-ts/volume-curve';
 import { normalizeTextForTts } from '@pkgs/tts-root-shared-ts/normalize-text-for-tts';
 import type {
   TtsAudioFormat,
@@ -266,8 +267,8 @@ function computeSpeechVolume(
   }
   return (
     SONIC_SPEECH.playbackGain *
-    (soundsPref?.masterVolume() ?? 1) *
-    (soundsPref?.speechVolume() ?? 1)
+    perceptualVolumeGain(soundsPref?.masterVolume() ?? 1) *
+    perceptualVolumeGain(soundsPref?.speechVolume() ?? 1)
   );
 }
 

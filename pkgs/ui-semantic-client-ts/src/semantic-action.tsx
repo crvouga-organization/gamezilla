@@ -58,7 +58,10 @@ import {
 } from '@pkgs/ui-root-client-ts/icons';
 import { getLayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { useOptionalBreakpoint } from '@pkgs/ui-root-client-ts/theme-context';
+import {
+  type UiCueChoice,
+  useOptionalBreakpoint,
+} from '@pkgs/ui-root-client-ts/theme-context';
 import {
   type UseMutationButtonParams,
   type UseMutationButtonResult,
@@ -76,7 +79,7 @@ import {
   type CommandIntent,
   commandPlan,
 } from './action-policy';
-import { commandCue } from './interaction-policy';
+import { commandCue, resolveActionCue } from './interaction-policy';
 import type { Tracking } from './structure-policy';
 
 export type OperationLabels = UseMutationButtonParams['labels'];
@@ -197,6 +200,7 @@ export type ActionProps = ActionSource & {
   purpose?: ActionPurpose | undefined;
   scope?: ActionScope | undefined;
   task?: ActionTask | undefined;
+  cue?: UiCueChoice | undefined;
   name?: string | undefined;
   selected?: boolean | undefined;
   expanded?: boolean | undefined;
@@ -226,7 +230,7 @@ export function Action(props: ActionProps): JSX.Element {
       title={source()?.title ?? props.label}
       onClick={source()?.onClick ?? props.run}
       type={props.submit ? 'submit' : 'button'}
-      cue={source()?.cue ?? (props.task === 'copy' ? 'copy' : undefined)}
+      cue={resolveActionCue(props.cue, source()?.cue, props.task)}
       locked={props.purpose === 'prerequisite'}
       intent={treatment().intent}
       variant={treatment().variant}

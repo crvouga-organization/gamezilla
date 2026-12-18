@@ -361,6 +361,7 @@ export function Refusal(props: {
         <ModalButton
           label={props.denial.action === undefined ? t`OK` : t`Not now`}
           variant={props.denial.action === undefined ? 'default' : 'cancel'}
+          cue="cancel"
           onClick={() => props.onDismiss()}
           dataSet={{ testid: `${testId()}-dismiss` }}
         />
@@ -423,6 +424,7 @@ export function SessionOptions(props: {
         <Action
           purpose="alternative"
           task="more"
+          cue="none"
           label={props.name}
           run={trigger.onPress}
           opens={trigger['aria-haspopup']}
@@ -436,6 +438,7 @@ export function SessionOptions(props: {
         {props.choices(close)}
         <Action
           label={props.resumeLabel}
+          cue="cancel"
           run={close}
           dataSet={{ testid: 'game-session-resume' }}
         />

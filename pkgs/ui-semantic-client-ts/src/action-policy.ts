@@ -394,6 +394,7 @@ export function outcomePlan(
 }
 
 export type OperationOutcome =
+  | 'copy'
   | 'friend-request-sent'
   | 'friend-request-accepted'
   | 'friend-request-declined'

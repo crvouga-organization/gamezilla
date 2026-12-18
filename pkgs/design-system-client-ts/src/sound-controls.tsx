@@ -10,7 +10,7 @@ import { Show } from 'solid-js';
 import { useSoundsControlState } from './private-sounds';
 
 const PERCENT = 100;
-const VOLUME_STEP = 10;
+const VOLUME_STEP = 5;
 
 export type SoundPreferenceRowsProps = {
   /** Optional `data-*` attributes on the mute toggle row. */

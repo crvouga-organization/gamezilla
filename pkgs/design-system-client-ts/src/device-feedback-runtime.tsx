@@ -51,7 +51,10 @@ function CueBinder(props: {
     () => reducedMotion?.() !== true && hapticsPref?.enabled() !== false
   );
   const port = createPolicedCuePort(
-    (sound, options) => engine?.().play(sound, options),
+    (sound, options, event) => {
+      if (event !== undefined) engine?.().playEvent(event);
+      else engine?.().play(sound, options);
+    },
     clock,
     guardedHaptics,
     () => colorScheme?.()

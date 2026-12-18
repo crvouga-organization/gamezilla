@@ -32,6 +32,7 @@ export function CommandPaletteTrigger(
     <IconButton
       size={iconButtonPixels(props.size ?? 40)}
       label={props['aria-label'] ?? t`Open command palette`}
+      cue="none"
       onClick={() => palette.toggle()}
       aria-haspopup="dialog"
       aria-expanded={palette.isOpen()}

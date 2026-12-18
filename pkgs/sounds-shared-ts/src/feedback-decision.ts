@@ -1,10 +1,11 @@
-import type {
-  SoundBus,
-  SoundFamily,
-  SoundPresetName,
-  SoundThemeId,
-} from './sound-presets';
+import {
+  computeSemanticEffectiveVolume,
+  semanticBusFor,
+  semanticWeightFor,
+} from './semantic-sound';
+import type { SoundBus, SoundFamily, SoundThemeId } from './sound-presets';
 import { type FeedbackEventId, type SoundId, sounds } from './sounds.generated';
+import { clampUnitVolume } from './volume-curve';
 
 export type FeedbackOrigin =
   | 'local'
@@ -105,21 +106,6 @@ const SUPPRESSED_ORIGINS: ReadonlySet<FeedbackOrigin> = new Set<FeedbackOrigin>(
   ['echo', 'hydrate', 'reconnect', 'rollback', 'seek']
 );
 
-const PRESET_PRIORITY: Readonly<Record<SoundPresetName, number>> = {
-  ambience: 1,
-  control: 2,
-  contact: 3,
-  feedback: 4,
-  message: 5,
-  reward: 6,
-};
-
-const SPEECH_DUCK_FACTOR: Readonly<Record<SoundBus, number>> = {
-  interface: 0.5,
-  effects: 0.35,
-  ambience: 0.25,
-};
-
 export function createFeedbackState(seed = 0x9e3779b9): FeedbackState {
   return {
     rngState: seed >>> 0 || 1,
@@ -189,27 +175,28 @@ function checkLifecycleGates(
 }
 
 function checkMuteGates(
-  family: SoundFamily<SoundId>,
+  bus: SoundBus,
   context: FeedbackContext
 ): FeedbackReason | null {
   if (context.masterMuted) return 'master-muted';
-  if (context.busMuted[family.bus]) return 'bus-muted';
+  if (context.busMuted[bus]) return 'bus-muted';
   if (context.canPlayCues === false) return 'audio-unavailable';
   const motionBlocked =
     context.respectReducedMotion === true &&
     context.reducedMotion === true &&
-    family.bus === 'ambience';
+    bus !== 'effects';
   return motionBlocked ? 'reduced-motion' : null;
 }
 
 function checkContextGates(
   family: SoundFamily<SoundId>,
+  bus: SoundBus,
   occurrence: FeedbackOccurrence,
   context: FeedbackContext
 ): FeedbackReason | null {
   return (
     checkLifecycleGates(family, occurrence, context) ??
-    checkMuteGates(family, context)
+    checkMuteGates(bus, context)
   );
 }
 
@@ -289,23 +276,22 @@ function trimBoundedMap(
   return next;
 }
 
-function computeEffectiveVolume(
-  family: SoundFamily<SoundId>,
-  occurrence: FeedbackOccurrence,
-  context: FeedbackContext,
-  intensity: number
-): number {
-  const duckFactor = context.speechActive ? SPEECH_DUCK_FACTOR[family.bus] : 1;
-  const intensityScale = 0.5 + 0.5 * intensity;
-  const multiplier = clampUnit(occurrence.volumeMultiplier ?? 1);
-  return clampUnit(
-    family.gain *
-      clampUnit(context.masterVolume) *
-      clampUnit(context.busVolume[family.bus]) *
-      duckFactor *
-      intensityScale *
-      multiplier
-  );
+function computeEffectiveVolume(args: {
+  readonly family: SoundFamily<SoundId>;
+  readonly bus: SoundBus;
+  readonly occurrence: FeedbackOccurrence;
+  readonly context: FeedbackContext;
+  readonly intensity: number;
+}): number {
+  return computeSemanticEffectiveVolume({
+    event: args.occurrence.event,
+    familyGain: args.family.gain,
+    masterVolume: args.context.masterVolume,
+    busVolume: args.context.busVolume[args.bus],
+    speechActive: args.context.speechActive,
+    intensity: args.intensity,
+    multiplier: args.occurrence.volumeMultiplier,
+  });
 }
 
 function checkTimingGates(
@@ -370,11 +356,13 @@ function buildPlayedDecision(args: {
   readonly state: FeedbackState;
   readonly stateWithAction: FeedbackState;
   readonly family: SoundFamily<SoundId>;
+  readonly bus: SoundBus;
   readonly occurrence: FeedbackOccurrence;
   readonly context: FeedbackContext;
   readonly volume: number;
 }): FeedbackDecision {
-  const { state, stateWithAction, family, occurrence, context, volume } = args;
+  const { state, stateWithAction, family, bus, occurrence, context, volume } =
+    args;
   const selection = selectVariantIndex(state, family, occurrence.variantSlot);
   const variant = family.variants[selection.index] ?? family.variants[0];
   const liveVoices = state.activeVoices.filter(
@@ -384,8 +372,8 @@ function buildPlayedDecision(args: {
     liveVoices,
     {
       soundId: family.id,
-      bus: family.bus,
-      priority: PRESET_PRIORITY[family.preset],
+      bus,
+      priority: semanticWeightFor(occurrence.event),
       startedAtMs: occurrence.atMs,
       endsAtMs: occurrence.atMs + Math.max(40, variant.durationMs),
     },
@@ -410,7 +398,7 @@ function buildPlayedDecision(args: {
         kind: family.loop ? 'start-ambience' : 'play',
         event: occurrence.event,
         soundId: family.id,
-        bus: family.bus,
+        bus,
         variantSlot: variant.slot,
         url: variant.url,
         volume: Number(volume.toFixed(4)),
@@ -432,6 +420,7 @@ export function decideFeedback(
 ): FeedbackDecision {
   const family = sounds.forEvent(occurrence.event, context.theme);
   if (family === null) return skipDecision(state, 'silent-event');
+  const bus = semanticBusFor(occurrence.event);
   const actionId = occurrence.actionId;
   if (
     actionId !== undefined &&
@@ -440,18 +429,19 @@ export function decideFeedback(
   ) {
     return skipDecision(state, 'deduped-action', family.id);
   }
-  const contextBlocked = checkContextGates(family, occurrence, context);
+  const contextBlocked = checkContextGates(family, bus, occurrence, context);
   if (contextBlocked !== null)
     return skipDecision(state, contextBlocked, family.id);
   const timingBlocked = checkTimingGates(state, family, occurrence);
   if (timingBlocked !== null)
     return skipDecision(state, timingBlocked, family.id);
-  const volume = computeEffectiveVolume(
+  const volume = computeEffectiveVolume({
     family,
+    bus,
     occurrence,
     context,
-    clampUnit(occurrence.intensity ?? 1)
-  );
+    intensity: clampUnitVolume(occurrence.intensity ?? 1),
+  });
   if (volume <= 0) {
     return skipDecision(state, 'zero-volume', family.id);
   }
@@ -463,6 +453,7 @@ export function decideFeedback(
     state,
     stateWithAction,
     family,
+    bus,
     occurrence,
     context,
     volume,
