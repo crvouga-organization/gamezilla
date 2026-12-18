@@ -12,10 +12,11 @@ function isPlainRead(statement: string): boolean {
   return READ_HEAD.test(statement) && !LOCKS_OR_WRITES.test(statement);
 }
 
+const READS_PER_LANE = 1;
+
 type Lane = {
   client: SqlClient | null;
   inFlight: number;
-  opening: boolean;
 };
 
 type ReadyLane = Lane & { client: SqlClient };
@@ -25,7 +26,6 @@ type Read = (lane: ReadyLane) => void;
 type Pool = {
   readonly lanes: Lane[];
   readonly waiting: Read[];
-  readonly connections: number;
   unanswered: number;
 };
 
@@ -36,30 +36,13 @@ type ReadLanesArgs = {
   readonly openingLanes?: readonly Promise<SqlClient>[];
 };
 
-function readsPerLane(pool: Pool): number {
-  const stillOpening = pool.lanes.some((lane) => lane.opening);
-  const notAllRequested = pool.lanes.length < pool.connections;
-  return stillOpening || notAllRequested ? 1 : Number.POSITIVE_INFINITY;
+function hasRoom(lane: Lane): lane is ReadyLane {
+  return lane.client !== null && lane.inFlight < READS_PER_LANE;
 }
 
-function hasRoom(lane: Lane, cap: number): lane is ReadyLane {
-  return lane.client !== null && lane.inFlight < cap;
-}
-
-function freestLane(pool: Pool): ReadyLane | undefined {
-  const cap = readsPerLane(pool);
-  let best: ReadyLane | undefined;
-  for (const lane of pool.lanes) {
-    if (!hasRoom(lane, cap)) continue;
-    if (best === undefined || lane.inFlight < best.inFlight) best = lane;
-  }
-  return best;
-}
-
-function dispatch(pool: Pool): void {
-  const { waiting } = pool;
+function dispatch({ lanes, waiting }: Pool): void {
   for (let left = waiting.length; left > 0; left -= 1) {
-    const lane = freestLane(pool);
+    const lane = lanes.find(hasRoom);
     if (lane === undefined) return;
     waiting.shift()?.(lane);
   }
@@ -97,27 +80,20 @@ async function openInto(
   pool: Pool,
   openLane: () => Promise<SqlClient>
 ): Promise<void> {
-  const lane: Lane = { client: null, inFlight: 0, opening: true };
+  const lane: Lane = { client: null, inFlight: 0 };
   pool.lanes.push(lane);
   try {
     lane.client = await openLane();
   } catch {
     return;
-  } finally {
-    lane.opening = false;
-    dispatch(pool);
   }
+  dispatch(pool);
 }
 
 function createLanes(args: ReadLanesArgs) {
   const { primary, openLane, connections } = args;
-  const first: ReadyLane = { client: primary, inFlight: 0, opening: false };
-  const pool: Pool = {
-    lanes: [first],
-    waiting: [],
-    connections,
-    unanswered: 0,
-  };
+  const first: ReadyLane = { client: primary, inFlight: 0 };
+  const pool: Pool = { lanes: [first], waiting: [], unanswered: 0 };
   const opening = (args.openingLanes ?? []).map((lane) =>
     openInto(pool, () => lane)
   );
