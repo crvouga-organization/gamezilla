@@ -107,11 +107,7 @@ export function GameSessionBoardLayout(props: SessionPlay): JSX.Element {
         status={
           <Show
             when={active()}
-            fallback={
-              <Show when={!session?.paused}>
-                <ReadOnlyLine session={props.session} />
-              </Show>
-            }
+            fallback={<ReadOnlyLine session={props.session} />}
           >
             {props.statusLine}
           </Show>

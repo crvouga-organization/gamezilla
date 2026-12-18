@@ -1,11 +1,19 @@
 import { expect, test } from 'bun:test';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
+import { PROFILE_MATCH_QUERIES } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
 import { profileMatchRunners } from '@libs/game-session-server-ts/profile-match-runners';
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import {
+  bumpRequestReadVersion,
+  withScopedRequestCache,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
+import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
+import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 import type { ComputedResult } from '@pkgs/sync-engine-shared-ts/result-query';
 import { isComputedResult } from '@pkgs/sync-engine-shared-ts/result-query';
@@ -185,6 +193,78 @@ test('a stranger cannot read a record its owner keeps to themself', async () => 
     expect(await record.authorize?.(ctxFor(db, 'me'), { userId: 'me' })).toBe(
       true
     );
+  } finally {
+    await db.disconnect();
+  }
+});
+
+function countingMatchQueries(db: SqlClient) {
+  let matchReads = 0;
+  const counting: SqlClient = {
+    connect: () => db.connect(),
+    disconnect: () => db.disconnect(),
+    run: (statement) => db.run(statement),
+    prepare: (statement) => db.prepare(statement),
+    transaction: (fn, mode) => db.transaction(fn, mode),
+    query: <T extends Record<string, unknown>>(statement: Sql<T>) => {
+      if (statement.sql.includes('chess_multiplayer_games')) matchReads += 1;
+      return db.query(statement);
+    },
+  };
+  return {
+    db: withScopedRequestCache(counting),
+    matchReads: () => matchReads,
+  };
+}
+
+test('record, activity, and leaderboard share one finished-games read within a request batch', async () => {
+  const { db } = await open();
+  try {
+    const counted = countingMatchQueries(db);
+    const deps = {
+      db: counted.db,
+      registry: queryRegistry(PROFILE_MATCH_QUERIES),
+      runners: resultRunnerRegistry(profileMatchRunners(rules)),
+      auth: {
+        actorId: 'me',
+        deviceId: 'device',
+        accountId: 'me',
+        isAnon: false,
+        now: () => new Date(0),
+      },
+      nextCheckpoint: () => 'cp-1',
+    };
+
+    const [recordRes, activityRes, leaderboardRes] = await Promise.all([
+      runQuery(deps, { name: 'matchRecord', params: { userId: 'me' } }),
+      runQuery(deps, { name: 'matchActivity', params: { userId: 'me' } }),
+      runQuery(deps, { name: 'matchLeaderboard', params: { userId: 'me' } }),
+    ]);
+
+    expect(counted.matchReads()).toBe(1);
+    expect(recordRes).toMatchObject({
+      status: 'ok',
+      result: {
+        value: { finished: 4, won: 2, drawn: 1 },
+        sources: ['chess_multiplayer_games'],
+      },
+    });
+    expect(activityRes).toMatchObject({
+      status: 'ok',
+      result: {
+        sources: ['chess_multiplayer_games'],
+      },
+    });
+    expect(leaderboardRes).toMatchObject({
+      status: 'ok',
+      result: {
+        sources: ['chess_multiplayer_games'],
+      },
+    });
+
+    bumpRequestReadVersion(counted.db, 'chess_multiplayer_games');
+    await runQuery(deps, { name: 'matchRecord', params: { userId: 'me' } });
+    expect(counted.matchReads()).toBe(2);
   } finally {
     await db.disconnect();
   }

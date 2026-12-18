@@ -112,15 +112,18 @@ function localEditions(ctx: ContentMutationCtx, id: string) {
   return game && starterEditions(gameId, game);
 }
 
+export function bundledEdition(
+  ctx: ContentMutationCtx,
+  id: string
+): ContentRevision | null {
+  return localEditions(ctx, id)?.revisions.find((row) => row.id === id) ?? null;
+}
+
 export async function readEdition(
   ctx: ContentMutationCtx,
   id: string
 ): Promise<ContentRevision | null> {
-  return (
-    (await readContentRevision(ctx.tx, id)) ??
-    localEditions(ctx, id)?.revisions.find((row) => row.id === id) ??
-    null
-  );
+  return (await readContentRevision(ctx.tx, id)) ?? bundledEdition(ctx, id);
 }
 
 export async function readEditionDocument(

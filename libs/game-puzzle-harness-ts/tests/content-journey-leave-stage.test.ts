@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
 import {
   leaveContentStage,
-  showContentHome,
+  openContentPlace,
+  openContentSection,
 } from '@libs/game-puzzle-harness-ts/content-journey-device';
 import { journeyScreensDriver } from './journey-screens-driver';
 
@@ -12,38 +13,6 @@ const SCREENS = {
   author: ['content-author', 'content-author-stage'],
   packPuzzleTapped: ['content-author', 'content-author-stage'],
   pack: ['content-author', 'content-author-stage', 'content-pack-order'],
-  details: [
-    'content-author',
-    'content-author-details',
-    'content-draft-save-status',
-  ],
-  detailsTapped: [
-    'content-author',
-    'content-author-details',
-    'content-draft-save-status',
-  ],
-  packPuzzlePreview: [
-    'content-author',
-    'content-author-preview',
-    'content-draft-save-status',
-  ],
-  packPuzzlePreviewTapped: [
-    'content-author',
-    'content-author-preview',
-    'content-draft-save-status',
-  ],
-  packPreview: [
-    'content-author',
-    'content-author-preview',
-    'content-step-done',
-    'content-draft-save-status',
-  ],
-  packPreviewTapped: [
-    'content-author',
-    'content-author-preview',
-    'content-step-done',
-    'content-draft-save-status',
-  ],
   edition: ['content-edition'],
   editionTapped: ['content-edition'],
 } as const;
@@ -109,35 +78,105 @@ test('leaving a pack puzzle finishes when the parent pack order arrives on the s
   expect(device.screen()).toBe('pack');
 });
 
-// regression: content-journey-hub-double-tapped-deferred-back
-test('returning to the author stage waits for deferred Back from subpages and pack puzzle preview', async () => {
-  const details = journeyScreensDriver({
-    start: 'details',
-    screens: SCREENS,
-    leads: { 'details:nav-back': 'detailsTapped' },
-    arrives: { detailsTapped: 'author' },
+const DEFERRED_BUILDER_SCREENS = {
+  library: ['content-library', 'content-library-mine'],
+  play: ['content-library', 'content-play-packs'],
+  playTapped: ['content-library', 'content-play-packs'],
+  choices: ['game-choices', 'game-choice-puzzle-build'],
+  board: [
+    'content-author',
+    'content-author-stage',
+    'content-open-publish',
+    'content-draft-save-status',
+  ],
+  preview: [
+    'content-author',
+    'content-author-preview',
+    'content-step-done',
+    'content-draft-save-status',
+  ],
+  previewTapped: [
+    'content-author',
+    'content-author-preview',
+    'content-step-done',
+    'content-draft-save-status',
+  ],
+  packPuzzlePreview: [
+    'content-author',
+    'content-author-preview',
+    'content-draft-save-status',
+  ],
+  packPuzzlePreviewTapped: [
+    'content-author',
+    'content-author-preview',
+    'content-draft-save-status',
+  ],
+  publish: [
+    'content-author',
+    'content-author-publish',
+    'content-draft-save-status',
+  ],
+} as const;
+
+// regression: content-journey-tapped-back-before-deferred-back-landed
+test('returning from a builder sub-screen waits for a deferred Back instead of exiting the builder', async () => {
+  const device = journeyScreensDriver({
+    start: 'preview',
+    screens: DEFERRED_BUILDER_SCREENS,
+    leads: {
+      'preview:nav-back': 'previewTapped',
+      'board:nav-back': 'library',
+      'board:content-open-publish': 'publish',
+    },
+    arrives: { previewTapped: 'board' },
+    textArrives: { 'previewTapped:content-draft-save-status': 'board' },
   });
 
-  await showContentHome({ ui: details.ui, timeoutMs: 100 });
+  await openContentPlace({ ui: device.ui, timeoutMs: 100 }, 'publish');
 
-  expect(details.taps).toEqual(['nav-back']);
-  expect(details.screen()).toBe('author');
+  expect(device.taps).toEqual(['nav-back', 'content-open-publish']);
+  expect(device.screen()).toBe('publish');
+});
 
-  const preview = journeyScreensDriver({
+// regression: content-journey-tapped-back-before-deferred-back-landed
+test('returning from a nested pack puzzle preview waits for each deferred Back step', async () => {
+  const device = journeyScreensDriver({
     start: 'packPuzzlePreview',
-    screens: SCREENS,
+    screens: DEFERRED_BUILDER_SCREENS,
     leads: {
       'packPuzzlePreview:nav-back': 'packPuzzlePreviewTapped',
-      'packPreview:nav-back': 'packPreviewTapped',
+      'packPuzzlePreviewTapped:nav-back': 'packPuzzlePreviewTapped',
+      'preview:nav-back': 'previewTapped',
+      'previewTapped:nav-back': 'previewTapped',
+      'board:content-open-publish': 'publish',
     },
     arrives: {
-      packPuzzlePreviewTapped: 'packPreview',
-      packPreviewTapped: 'pack',
+      packPuzzlePreviewTapped: 'preview',
+      previewTapped: 'board',
     },
   });
 
-  await showContentHome({ ui: preview.ui, timeoutMs: 100 });
+  await openContentPlace({ ui: device.ui, timeoutMs: 100 }, 'publish');
 
-  expect(preview.taps).toEqual(['nav-back', 'nav-back']);
-  expect(preview.screen()).toBe('pack');
+  expect(device.taps).toEqual(['nav-back', 'nav-back', 'content-open-publish']);
+  expect(device.screen()).toBe('publish');
+});
+
+// regression: content-journey-tapped-back-before-deferred-back-landed
+test('switching library sections waits for a deferred Back to leave the current section', async () => {
+  const device = journeyScreensDriver({
+    start: 'play',
+    screens: DEFERRED_BUILDER_SCREENS,
+    leads: {
+      'play:nav-back': 'playTapped',
+      'playTapped:nav-back': 'playTapped',
+      'choices:game-choice-puzzle-build': 'library',
+    },
+    arrives: { playTapped: 'choices' },
+  });
+
+  await openContentSection({ ui: device.ui, timeoutMs: 100 }, 'build');
+
+  expect(device.taps).toEqual(['nav-back', 'game-choice-puzzle-build']);
+  expect(device.screen()).toBe('library');
 });

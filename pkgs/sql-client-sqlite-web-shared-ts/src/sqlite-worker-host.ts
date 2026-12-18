@@ -1,4 +1,7 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type {
+  RunResult,
+  SqlClient,
+} from '@pkgs/sql-client-root-shared-ts/interface';
 import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
 import type {
   SqliteWorkerOp,
@@ -9,6 +12,7 @@ import type {
   SqliteWorkerResponse,
 } from './protocol';
 import { isSqliteWorkerRequest } from './protocol';
+import type { SqlWire } from './rpc';
 import { serializeError } from './rpc';
 import { sqlBatchFromWire, sqlFromWire } from './sql-wire';
 
@@ -39,6 +43,8 @@ function unknownOpError(request: { readonly op?: unknown }): Error {
 
 class SqliteWorkerHostImpl implements SqliteWorkerHost {
   private opened: SqliteWorkerOpenedDatabase | null = null;
+  private inTx = false;
+  private failedBegin: unknown = null;
 
   constructor(private readonly backend: SqliteWorkerBackend) {}
 
@@ -49,10 +55,77 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
     return this.opened.db;
   }
 
+  private resetTxState(): void {
+    this.inTx = false;
+    this.failedBegin = null;
+  }
+
+  private assertBeginHealthy(): void {
+    if (this.failedBegin !== null) throw this.failedBegin;
+  }
+
+  private async runBegin(
+    db: SqliteWorkerDatabase,
+    wire: SqlWire
+  ): Promise<RunResult> {
+    try {
+      const result = await db.run(sqlFromWire(wire));
+      this.inTx = true;
+      this.failedBegin = null;
+      return result;
+    } catch (error: unknown) {
+      if (!this.inTx) this.failedBegin = error;
+      throw error;
+    }
+  }
+
+  private async runRollback(
+    db: SqliteWorkerDatabase,
+    wire: SqlWire
+  ): Promise<RunResult> {
+    if (this.failedBegin !== null) {
+      this.failedBegin = null;
+      return { changes: 0, lastInsertRowid: 0 };
+    }
+    try {
+      return await db.run(sqlFromWire(wire));
+    } finally {
+      this.inTx = false;
+    }
+  }
+
+  private async runCommit(
+    db: SqliteWorkerDatabase,
+    wire: SqlWire
+  ): Promise<RunResult> {
+    if (this.failedBegin !== null) {
+      const error = this.failedBegin;
+      this.failedBegin = null;
+      throw error;
+    }
+    try {
+      return await db.run(sqlFromWire(wire));
+    } finally {
+      this.inTx = false;
+    }
+  }
+
+  private runOp(wire: SqlWire): Promise<RunResult> {
+    const db = this.requireDb();
+    if (wire.values.length === 0) {
+      if (wire.sql === 'BEGIN') return this.runBegin(db, wire);
+      if (wire.sql === 'ROLLBACK') return this.runRollback(db, wire);
+      if (wire.sql === 'COMMIT') return this.runCommit(db, wire);
+    }
+    this.assertBeginHealthy();
+    return db.run(sqlFromWire(wire));
+  }
+
   private async open(dbName: string): Promise<SqliteWorkerOpenResult> {
     await this.closeDb();
     const opened = await this.backend.open(dbName);
     this.opened = opened;
+    this.resetTxState();
     return {
       persistent: opened.persistent,
       vfs: opened.vfs,
@@ -61,6 +134,7 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
   }
 
   private async closeDb(): Promise<void> {
+    this.resetTxState();
     const opened = this.opened;
     if (opened === null) return;
     this.opened = null;
@@ -68,6 +142,7 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
   }
 
   private async importOp(bytes: Uint8Array): Promise<null> {
+    this.resetTxState();
     await this.requireDb().importDatabaseBytes(bytes);
     return null;
   }
@@ -90,10 +165,12 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
       case 'open':
         return this.open(request.args.dbName);
       case 'query':
+        this.assertBeginHealthy();
         return this.requireDb().query(sqlFromWire(request.args));
       case 'run':
-        return this.requireDb().run(sqlFromWire(request.args));
+        return this.runOp(request.args);
       case 'runBatch':
+        this.assertBeginHealthy();
         await runSqlStatements(
           this.requireDb(),
           sqlBatchFromWire(request.args.statements)

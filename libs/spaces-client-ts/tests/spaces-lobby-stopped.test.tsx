@@ -61,3 +61,11 @@ test('stopped spaces are offered even when nothing is live', () => {
   expect(screen.getByText('No spaces yet')).not.toBeNull();
   expect(screen.getByRole('tab', { name: /Stopped/ })).not.toBeNull();
 });
+
+test('Stopped tab omits a count while Active tab keeps its count', () => {
+  mount([HOSTED_SPACE], STOPPED_SPACES);
+  const stoppedTab = screen.getByRole('tab', { name: /^Stopped$/ });
+  expect(stoppedTab.textContent).not.toMatch(/\d/);
+  expect(screen.queryByRole('tab', { name: /Stopped.*\d/ })).toBeNull();
+  expect(screen.getByRole('tab', { name: /Active.*1/ })).not.toBeNull();
+});

@@ -4,7 +4,6 @@ import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import * as z from 'zod';
 
 import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
-import { nextPuzzleInteractionActivity } from './puzzle-interaction-activity';
 import { puzzleAttemptedEvent, puzzleCompletedEvent } from './telemetry';
 
 const interactionArgs = z.object({
@@ -33,39 +32,46 @@ export const appendPuzzleInteractionMutation = defineMutation({
         'You can only update your own puzzle activity.'
       );
     }
-    await tx.run(sql`
-      INSERT INTO chess_puzzle_interactions (
-        id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, uci, correct,
-        "at", activity_order
-      )
-      VALUES (
-        ${args.interactionId}, ${args.ownerId}, ${args.puzzleId},
-        ${args.puzzleRating}, ${args.kind}, ${args.solveIdx},
-        ${args.uci ?? null},
-        ${
-          args.correct === undefined || args.correct === null
-            ? null
-            : args.correct
-              ? 1
-              : 0
-        },
-        ${env.now().toISOString()}, ${await nextPuzzleInteractionActivity(tx, args.ownerId)}
-      )
-      ON CONFLICT (id) DO NOTHING
-    `);
     const event =
       args.kind === PUZZLE_INTERACTION_KIND.started
         ? puzzleAttemptedEvent
         : args.kind === PUZZLE_INTERACTION_KIND.solved
           ? puzzleCompletedEvent
           : undefined;
-    if (event !== undefined)
-      await event.record(
-        { tx, env },
-        {
-          id: `${args.ownerId}:${args.puzzleId}:${args.solveIdx}:${args.kind}`,
-          attributes: { 'puzzle.id': args.puzzleId, 'subject.id': env.actorId },
-        }
-      );
+    await Promise.all([
+      tx.run(sql`
+        INSERT INTO chess_puzzle_interactions (
+          id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, uci, correct,
+          "at", activity_order
+        )
+        VALUES (
+          ${args.interactionId}, ${args.ownerId}, ${args.puzzleId},
+          ${args.puzzleRating}, ${args.kind}, ${args.solveIdx},
+          ${args.uci ?? null},
+          ${
+            args.correct === undefined || args.correct === null
+              ? null
+              : args.correct
+                ? 1
+                : 0
+          },
+          ${env.now().toISOString()},
+          (SELECT COALESCE(MAX(activity_order), 0) + 1 FROM chess_puzzle_interactions WHERE owner_id = ${args.ownerId})
+        )
+        ON CONFLICT (id) DO NOTHING
+      `),
+      event === undefined
+        ? Promise.resolve()
+        : event.record(
+            { tx, env },
+            {
+              id: `${args.ownerId}:${args.puzzleId}:${args.solveIdx}:${args.kind}`,
+              attributes: {
+                'puzzle.id': args.puzzleId,
+                'subject.id': env.actorId,
+              },
+            }
+          ),
+    ]);
   },
 });

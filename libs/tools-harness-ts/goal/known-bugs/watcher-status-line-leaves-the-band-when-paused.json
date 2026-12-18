@@ -1,0 +1,4 @@
+{
+  "summary": "health-prd: GameSessionBoardLayout unmounted a watching device's ReadOnlyLine when session.paused became true, collapsing GameStageStatus and shifting GameStageStrip across the full width (LayoutStabilityError). ReadOnlyLine now stays in the status band when a watched session pauses.",
+  "regressionTest": "libs/game-session-client-ts/tests/game-frame-end-places.test.tsx"
+}

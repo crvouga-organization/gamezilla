@@ -158,48 +158,6 @@ const HUB_HELD: readonly (readonly [RegExp, Stage])[] = [
   ],
 ];
 
-function subpagesOf(stage: Stage): readonly string[] {
-  return Object.values(PLACES)
-    .filter((place) => place.root === stage.root && place.mark !== stage.home)
-    .map((place) => place.mark);
-}
-
-async function visibleSubpage(
-  device: ContentJourneyDevice,
-  stage: Stage
-): Promise<string | undefined> {
-  for (const mark of subpagesOf(stage))
-    if (await device.ui.get(mark).isVisible()) return mark;
-  return undefined;
-}
-
-async function visibleAnySubpage(
-  device: ContentJourneyDevice
-): Promise<string | undefined> {
-  for (const stage of [LIBRARY, BUILDER, ATTEMPT]) {
-    const found = await visibleSubpage(device, stage);
-    if (found !== undefined) return found;
-  }
-  return undefined;
-}
-
-async function tapBackFromSubpage(
-  device: ContentJourneyDevice,
-  subpage: string,
-  visibleOr: readonly string[]
-): Promise<void> {
-  const ui = device.ui;
-  const stepDone =
-    subpage === 'content-author-preview' &&
-    !(await ui.get('content-step-done').isVisible());
-  await ui.get(Handles.navBack).wait('enabled', device);
-  await ui.get(Handles.navBack).tap(device);
-  await ui.get(subpage).wait('hidden', {
-    ...device,
-    visibleOr: stepDone ? [...visibleOr, 'content-step-done'] : visibleOr,
-  });
-}
-
 async function showHub(
   device: ContentJourneyDevice,
   stage: Stage
@@ -223,14 +181,15 @@ async function showHub(
       await home.expect.visible(device);
       return;
     }
-    const subpage = await visibleSubpage(device, stage);
-    if (subpage !== undefined) {
-      await tapBackFromSubpage(device, subpage, [stage.home]);
-      continue;
-    }
+    const nestedPreview =
+      (await ui.get('content-author-preview').isVisible()) &&
+      !(await ui.get('content-step-done').isVisible());
     await ui.get(Handles.navBack).wait('enabled', device);
     await ui.get(Handles.navBack).tap(device);
-    await ui.get(stage.home).expect.visible(device);
+    await ui.get(stage.home).wait('visible', {
+      ...device,
+      ...(nestedPreview ? { visibleOr: ['content-step-done'] } : {}),
+    });
   }
   await ui.get(stage.home).expect.visible(device);
 }
@@ -256,6 +215,7 @@ async function confirmExit(device: ContentJourneyDevice): Promise<boolean> {
   const exit = device.ui.get('game-back-confirm');
   if (!(await exit.isVisible())) return false;
   await exit.tap(device);
+  await exit.wait('hidden', device);
   return true;
 }
 
@@ -285,16 +245,10 @@ async function stepBackTowardSection(
   mark: string
 ): Promise<void> {
   const { ui } = device;
-  const subpage = await visibleAnySubpage(device);
-  if (subpage !== undefined) {
-    await tapBackFromSubpage(device, subpage, [
-      mark,
-      choice,
-      'game-back-confirm',
-    ]);
-    return;
-  }
-  const leaving = await visibleRoot(device);
+  await showContentHome(device);
+  const leaving = (await ui.get(PLACES.playtests.mark).isVisible())
+    ? PLACES.playtests.mark
+    : await visibleRoot(device);
   const targets =
     leaving === undefined
       ? []

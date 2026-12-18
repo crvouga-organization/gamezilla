@@ -130,3 +130,21 @@ test.each(['vs-bot', 'vs-human'] as const)(
     expect(band()?.textContent).toContain('Second side wins by resignation.');
   }
 );
+
+// regression: watcher-status-line-leaves-the-band-when-paused
+test.each(['vs-bot', 'vs-human'] as const)(
+  'a device that only watches a %s game keeps the status line in its band when the session pauses',
+  async (mode) => {
+    const [paused, setPaused] = createSignal(false);
+    const watched = frameProps();
+    mountFrame(() => watched, 390, mode, { access: 'mirror', paused });
+    const band = () => document.querySelector('[data-stage-status]');
+    expect(band()?.textContent).toContain('avery to move.');
+
+    setPaused(true);
+    flush();
+    await Promise.resolve();
+
+    expect(band()?.textContent).toContain('avery to move.');
+  }
+);
