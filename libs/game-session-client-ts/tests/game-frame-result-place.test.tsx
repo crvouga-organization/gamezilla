@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { mountFrame, status } from './frame-fixture';
 import { over, precedes, shown, stage } from './frame-place-fixture';
 
@@ -12,20 +12,38 @@ function resultPlacePart1(): void {
     'at %ipx the outcome leads the commands beside the final board, with one real rematch',
     (width) => {
       mountFrame(() => over(), width);
-      const headline = screen.getByTestId('game-session-result-headline');
-      const rematch = screen.getAllByTestId('game-session-rematch');
+      const dialog = screen.getByRole('dialog', { name: 'Game over' });
+      const headline = within(dialog).getByTestId(
+        'game-session-result-headline'
+      );
+      const rematch = within(dialog).getAllByTestId('game-session-rematch');
       expect(rematch).toHaveLength(1);
       expect(stage().contains(headline)).toBe(false);
       expect(precedes(stage(), headline)).toBe(true);
       expect(
         precedes(headline, present(rematch[0], 'the rematch control'))
       ).toBe(true);
-      expect(screen.getAllByTestId('game-session-history-stats')).toHaveLength(
-        1
-      );
+      expect(
+        within(dialog).getAllByTestId('game-session-history-stats')
+      ).toHaveLength(1);
       expect(document.body.textContent).not.toContain('Live');
       expect(
-        document.querySelectorAll('button[data-variant="solid"]')
+        dialog.querySelectorAll('button[data-variant="solid"]')
+      ).toHaveLength(1);
+      const controls = present(
+        document.querySelector<HTMLElement>('[data-game-slot="controls"]'),
+        'the main screen controls'
+      );
+      expect(controls).toHaveAttribute('inert');
+      expect(controls).toHaveAttribute('aria-hidden', 'true');
+      expect(
+        within(controls).getAllByTestId('game-session-rematch')
+      ).toHaveLength(1);
+      expect(
+        within(controls).getAllByTestId('game-session-history-stats')
+      ).toHaveLength(1);
+      expect(
+        controls.querySelectorAll('button[data-variant="solid"]')
       ).toHaveLength(1);
     }
   );
@@ -105,7 +123,8 @@ function resultPlacePart3(): void {
     const outcome = screen.getByTestId('game-session-outcome').textContent;
     expect(outcome).toContain('Cancelled');
     expect(outcome).toContain('Nobody won; the game was stopped');
-    fireEvent.click(screen.getByTestId('game-session-new'));
+    const dialog = screen.getByRole('dialog', { name: 'Game over' });
+    fireEvent.click(within(dialog).getByTestId('game-session-new'));
     expect(choices).toEqual([{ operation: 'create', mode: 'vs-human' }]);
   });
 }
@@ -121,12 +140,11 @@ function resultPlacePart4(): void {
       'The rematch did not reach the space.'
     );
     expect(refusal.closest('[data-component="ToastStack"]')).not.toBeNull();
+    const dialog = screen.getByRole('dialog', { name: 'Game over' });
+    expect(dialog.contains(refusal)).toBe(false);
     expect(
-      screen.getByRole('dialog', { name: 'Game over' }).contains(refusal)
-    ).toBe(false);
-    expect(screen.getByTestId('game-session-rematch').textContent).toContain(
-      'Retry rematch'
-    );
+      within(dialog).getByTestId('game-session-rematch').textContent
+    ).toContain('Retry rematch');
   });
 }
 

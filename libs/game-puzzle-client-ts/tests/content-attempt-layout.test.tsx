@@ -6,7 +6,7 @@ import type {
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { mergeProps } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 import { attemptView } from './puzzle-fixture-views';
@@ -121,13 +121,28 @@ test('the stage has one status line: the save', () => {
 
 test('once solved, the control onward is the one filled command', () => {
   mount(390, 'attempt', { complete: true });
-  const onward = screen.getByTestId('content-open-progress');
+  const dialog = screen.getByRole('dialog', { name: 'Puzzle solved' });
+  const onward = within(dialog).getByTestId('content-open-progress');
   expect(onward.textContent).toBe('What next');
   expect(onward.getAttribute('data-variant')).toBe('solid');
   expect(onward.getAttribute('data-complete')).toBe('true');
   expect(
-    document.querySelectorAll('[data-component="Button"][data-variant="solid"]')
+    dialog.querySelectorAll('[data-component="Button"][data-variant="solid"]')
   ).toHaveLength(1);
+  const controls = document.querySelector<HTMLElement>(
+    '[data-game-slot="controls"]'
+  );
+  expect(controls).not.toBeNull();
+  if (controls !== null) {
+    expect(
+      within(controls).getByTestId('content-open-progress').textContent
+    ).toBe('What next');
+    expect(
+      controls.querySelectorAll(
+        '[data-component="Button"][data-variant="solid"]'
+      )
+    ).toHaveLength(1);
+  }
 });
 
 // regression: puzzle-attempt-rule-at-bottom

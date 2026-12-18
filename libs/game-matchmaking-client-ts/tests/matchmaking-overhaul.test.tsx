@@ -10,7 +10,7 @@ import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, screen, within } from '@solidjs/testing-library';
 import { FINISHED, GAME, mountScreen } from './matchmaking-screen-fixture';
 import {
   frameFixture,
@@ -160,7 +160,9 @@ describe('draw and rematch offered states and offline command safety', () => {
       screen.getByTestId('multiplayer-flip-board').hasAttribute('disabled')
     ).toBe(false);
   });
+});
 
+describe('rematch offered states and main controls', () => {
   test('shows Rematch offered, vote counts, and clock on New opponent', () => {
     const view = mountScreen({
       stage: 'finished',
@@ -173,10 +175,21 @@ describe('draw and rematch offered states and offline command safety', () => {
         },
       },
     });
+    const dialog = screen.getByRole('dialog', { name: 'Game over' });
     expect(
-      screen.getByTestId('multiplayer-new-opponent').textContent
+      within(dialog).getByTestId('multiplayer-new-opponent').textContent
     ).toContain('5+0');
-    const offered = screen.getByTestId('multiplayer-rematch-offered');
+    const controls = document.querySelector<HTMLElement>(
+      '[data-game-slot="controls"]'
+    );
+    expect(controls).not.toBeNull();
+    expect(controls).toHaveAttribute('inert');
+    if (controls !== null) {
+      expect(
+        within(controls).getByTestId('multiplayer-new-opponent').textContent
+      ).toContain('5+0');
+    }
+    const offered = within(dialog).getByTestId('multiplayer-rematch-offered');
     expect(offered.hasAttribute('disabled')).toBe(true);
     expect(offered.textContent).toContain('Rematch offered (2/4)');
 
@@ -188,7 +201,7 @@ describe('draw and rematch offered states and offline command safety', () => {
       },
     });
     expect(
-      screen.getByTestId('multiplayer-accept-rematch').textContent
+      within(dialog).getByTestId('multiplayer-accept-rematch').textContent
     ).toContain('(2/4)');
   });
 });

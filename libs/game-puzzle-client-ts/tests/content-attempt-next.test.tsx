@@ -21,6 +21,7 @@ import {
   type ContentLibraryState,
 } from '@libs/puzzle-draft-client-ts/library-context';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
 import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
 import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
@@ -114,7 +115,8 @@ const library: ContentLibraryState = {
 function mount(
   content: () => JSX.Element,
   mutate: MutationClient['mutate'],
-  open: ContentGame['open']
+  open: ContentGame['open'],
+  time = createHarnessClock()
 ): void {
   const engine = {
     ...syncEngineDouble(),
@@ -150,7 +152,7 @@ function mount(
   const mutations: MutationClient = { query: unused, mutate, drain: unused };
   let id = 0;
   renderWithI18n(() => (
-    <StageProviders viewport={{ width: 390, height: 844 }}>
+    <StageProviders time={time} viewport={{ width: 390, height: 844 }}>
       <SyncEngineProvider value={engine}>
         <SecureStorageStoreProvider value={store}>
           <MutationClientContext value={mutations}>
@@ -290,30 +292,41 @@ test.each([
     solved: { ...attempt, pack_revision_id: null },
     step: 'content-hint',
   },
-])('solving $of keeps every command where it was', async ({ solved, step }) => {
-  const [complete, setComplete] = createSignal(false);
-  mount(
-    () => <SolvingPuzzle complete={complete()} solved={solved} />,
-    unused,
-    unused
-  );
-  const before = [
-    'content-undo',
-    'content-redo',
-    'content-hint',
-    'content-restart',
-    'content-open-progress',
-  ];
-  expect(barCommands()).toEqual(before);
+])(
+  'solving $of keeps every command where it was even while the solved modal is open',
+  async ({ solved, step }) => {
+    const time = createHarnessClock();
+    const [complete, setComplete] = createSignal(false);
+    mount(
+      () => <SolvingPuzzle complete={complete()} solved={solved} />,
+      unused,
+      unused,
+      time
+    );
+    const before = [
+      'content-undo',
+      'content-redo',
+      'content-hint',
+      'content-restart',
+      'content-open-progress',
+    ];
+    const expected = before.map((id) => (id === 'content-hint' ? step : id));
+    expect(barCommands()).toEqual(before);
 
-  setComplete(true);
-  flush();
-  await waitFor(() =>
-    expect(barCommands()).toEqual(
-      before.map((id) => (id === 'content-hint' ? step : id))
-    )
-  );
-});
+    setComplete(true);
+    flush();
+    await waitFor(() => expect(barCommands()).toEqual(expected));
+
+    time.clock.advance(1250);
+    flush();
+    expect(screen.getByRole('dialog', { name: 'Puzzle solved' })).toBeVisible();
+    expect(barCommands()).toEqual(expected);
+
+    fireEvent.click(screen.getByTestId('game-result-close'));
+    expect(screen.queryByRole('dialog', { name: 'Puzzle solved' })).toBeNull();
+    expect(barCommands()).toEqual(expected);
+  }
+);
 
 // regression: relabelling-progress-shifts-the-layout
 test('solving a puzzle on its own never rewrites the Progress label in place', async () => {

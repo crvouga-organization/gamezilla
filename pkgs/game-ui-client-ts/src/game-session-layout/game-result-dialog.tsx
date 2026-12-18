@@ -46,9 +46,10 @@ export function createGameResultDialog(
  * `GameResultDialog` -- how a game ended, as a dialog over the final board
  * (centred in the screen at every width): the outcome card and what to do next
  * together, so the end of a game is an event and never a strip squeezed in
- * beside the board. Closing it shows the whole final position; the
- * commands return to the bar and `Show result` opens it again. The board
- * under it never moves.
+ * beside the board. The main screen's commands stay visible in their bar
+ * behind the scrim while the dialog is open; closing it makes them interactive
+ * again and `Show result` opens the dialog again. The board under it never
+ * moves.
  */
 export function GameResultDialog(props: {
   readonly state: GameResultDialogState;

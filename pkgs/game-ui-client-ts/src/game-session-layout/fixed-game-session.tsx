@@ -72,6 +72,8 @@ export type FixedGameSessionProps = {
   readonly dialogLabel?: string | undefined;
   readonly initialResultDismissed?: boolean | undefined;
   readonly onResultDismissedChange?: ((dismissed: boolean) => void) | undefined;
+  /** Another modal (e.g. a lesson completion dialog) covers the stage's controls. */
+  readonly controlsCovered?: boolean | undefined;
   readonly dataSet?: ComponentDataSet | undefined;
 };
 
@@ -184,13 +186,18 @@ type SheetSlots = {
   readonly source: FixedGameSessionProps;
   readonly outcome: ReturnType<typeof createScreenSlot>;
   readonly dialog: ReturnType<typeof createGameResultDialog>;
-  readonly primary: ReturnType<typeof createScreenSlot>;
-  readonly sheetActions: ReturnType<typeof createScreenSlot>;
-  readonly actions: JSX.Element;
   readonly alerts: JSX.Element;
 };
 
 function FixedGameSessionSheet(props: SheetSlots): JSX.Element {
+  const primary = createScreenSlot(() =>
+    props.dialog.open() ? props.source.primaryAction : undefined
+  );
+  const sheetActions = createScreenSlot(() =>
+    props.dialog.open() && props.source.activity === 'puzzle'
+      ? props.source.sheetActions
+      : undefined
+  );
   return (
     <Show when={props.outcome.present()}>
       <GameResultDialog
@@ -200,20 +207,16 @@ function FixedGameSessionSheet(props: SheetSlots): JSX.Element {
         outcome={props.outcome.content()}
         alerts={<Show when={props.dialog.open()}>{props.alerts}</Show>}
         primaryAction={
-          <Show when={props.dialog.open()}>
-            <Show when={props.primary.present()}>
-              {props.primary.content()}
-            </Show>
-          </Show>
+          <Show when={primary.present()}>{primary.content()}</Show>
         }
         actions={
           <Show when={props.dialog.open()}>
             <Show
               when={props.source.activity === 'puzzle'}
-              fallback={<GameActions>{props.actions}</GameActions>}
+              fallback={<GameActions>{props.source.actions}</GameActions>}
             >
-              <Show when={props.sheetActions.present()}>
-                <GameActions>{props.sheetActions.content()}</GameActions>
+              <Show when={sheetActions.present()}>
+                <GameActions>{sheetActions.content()}</GameActions>
               </Show>
             </Show>
           </Show>
@@ -224,33 +227,31 @@ function FixedGameSessionSheet(props: SheetSlots): JSX.Element {
 }
 
 type StageControlsProps = {
-  readonly commandBar?: JSX.Element;
-  readonly open: boolean;
-  readonly primary: ReturnType<typeof createScreenSlot> | undefined;
-  readonly actions: JSX.Element;
+  readonly source: FixedGameSessionProps;
+  readonly covered: boolean;
+  readonly includePrimary: boolean;
 };
 
 function StageControls(props: StageControlsProps): JSX.Element {
+  const primary = createScreenSlot(() =>
+    props.includePrimary ? props.source.primaryAction : undefined
+  );
   return (
     <div
       class={styles['commands']}
       data-game-slot="controls"
       data-component="GameControls"
       data-bar=""
-      data-empty={props.open ? 'true' : undefined}
-      aria-hidden={props.open ? 'true' : undefined}
+      inert={props.covered ? true : undefined}
+      aria-hidden={props.covered ? 'true' : undefined}
     >
-      <Show when={!props.open}>
-        {props.commandBar ?? (
-          <GameCommandBar
-            primary={
-              props.primary?.present() ? props.primary.content() : undefined
-            }
-          >
-            <GameActions>{props.actions}</GameActions>
-          </GameCommandBar>
-        )}
-      </Show>
+      {props.source.commandBar ?? (
+        <GameCommandBar
+          primary={primary.present() ? primary.content() : undefined}
+        >
+          <GameActions>{props.source.actions}</GameActions>
+        </GameCommandBar>
+      )}
     </div>
   );
 }
@@ -316,10 +317,9 @@ function SessionContent(content: {
   const space = useCommandSpace();
   const outcome = createScreenSlot(() => props.sheet);
   const dialog = sessionResult(props, outcome.present);
-  const primary = createScreenSlot(() => props.primaryAction);
-  const sheetActions = createScreenSlot(() => props.sheetActions);
-  const actions = children(() => props.actions);
   const alerts = children(() => props.notices);
+  const covered = (): boolean =>
+    dialog.open() || props.controlsCovered === true;
   return (
     <div
       class={`${styles['fixed']} ${layoutStyles['compactFixed']} ${railStyles['railed']}`}
@@ -336,18 +336,14 @@ function SessionContent(content: {
       <StageCompanion>{props.companion}</StageCompanion>
       <SessionStage source={props} outcome={outcome} dialog={dialog} />
       <StageControls
-        open={dialog.open()}
-        commandBar={props.commandBar}
-        primary={props.primaryInResultOnly ? undefined : primary}
-        actions={actions()}
+        source={props}
+        covered={covered()}
+        includePrimary={props.primaryInResultOnly !== true}
       />
       <FixedGameSessionSheet
         source={props}
         outcome={outcome}
         dialog={dialog}
-        primary={primary}
-        sheetActions={sheetActions}
-        actions={actions()}
         alerts={alerts()}
       />
       <Show when={!dialog.open()}>

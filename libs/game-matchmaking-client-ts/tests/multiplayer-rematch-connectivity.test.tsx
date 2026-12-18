@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, screen, within } from '@solidjs/testing-library';
 import { FINISHED, mountScreen } from './matchmaking-screen-fixture';
 
 afterEach(cleanup);
@@ -10,31 +10,36 @@ test('rematch commands follow connectivity without losing the offered game', () 
     stage: 'finished',
     props: { game: { ...FINISHED, rematch: 'answer' } },
   });
-  const accept = screen.getByTestId('multiplayer-accept-rematch');
-  const decline = screen.getByTestId('multiplayer-decline-rematch');
+  const dialog = screen.getByRole('dialog', { name: 'Game over' });
+  const accept = within(dialog).getByTestId('multiplayer-accept-rematch');
+  const decline = within(dialog).getByTestId('multiplayer-decline-rematch');
   expect(accept).not.toHaveAttribute('disabled');
   view.set({ online: false });
   expect(accept.hasAttribute('disabled')).toBe(true);
   expect(decline.hasAttribute('disabled')).toBe(true);
   view.set({ online: true });
-  expect(screen.getByTestId('multiplayer-accept-rematch')).toBe(accept);
+  expect(within(dialog).getByTestId('multiplayer-accept-rematch')).toBe(accept);
   expect(accept).not.toHaveAttribute('disabled');
   expect(decline).not.toHaveAttribute('disabled');
   view.set({ game: FINISHED });
-  const offer = screen.getByTestId('multiplayer-offer-rematch');
+  const offer = within(dialog).getByTestId('multiplayer-offer-rematch');
   expect(offer).not.toHaveAttribute('disabled');
   view.set({ online: false });
   expect(offer.hasAttribute('disabled')).toBe(true);
   expect(screen.getByTestId('multiplayer-announcement')).toBeTruthy();
   expect(
-    screen.getByTestId('multiplayer-new-opponent').hasAttribute('disabled')
+    within(dialog)
+      .getByTestId('multiplayer-new-opponent')
+      .hasAttribute('disabled')
   ).toBe(true);
   expect(
-    screen.getByTestId('multiplayer-open-moves').hasAttribute('disabled')
+    within(dialog)
+      .getByTestId('multiplayer-open-moves')
+      .hasAttribute('disabled')
   ).toBe(false);
   view.set({ online: true });
   expect(offer).not.toHaveAttribute('disabled');
-  expect(screen.getByTestId('multiplayer-new-opponent')).not.toHaveAttribute(
-    'disabled'
-  );
+  expect(
+    within(dialog).getByTestId('multiplayer-new-opponent')
+  ).not.toHaveAttribute('disabled');
 });

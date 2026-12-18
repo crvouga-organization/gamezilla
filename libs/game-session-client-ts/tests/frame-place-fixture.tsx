@@ -2,7 +2,12 @@ import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
 import { screen } from '@solidjs/testing-library';
 import { frameProps, status } from './frame-fixture';
 
-export const shown = (id: string): boolean => screen.queryByTestId(id) !== null;
+export const shown = (id: string): boolean =>
+  screen
+    .queryAllByTestId(id)
+    .some(
+      (element) => element.closest('[inert], [aria-hidden="true"]') === null
+    );
 
 export function precedes(first: Element, second: Element): boolean {
   return Boolean(

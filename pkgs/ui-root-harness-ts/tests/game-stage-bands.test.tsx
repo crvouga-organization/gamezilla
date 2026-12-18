@@ -245,29 +245,80 @@ describe('GameSessionLayout fixed stage', () => {
 });
 
 describe('GameSessionLayout fixed stage outcome', () => {
-  test('the outcome is a dialog with the commands in it, and the bar keeps its height', () => {
-    renderUi(stage({ sheet: <p data-testid="outcome">{'You win'}</p> }));
+  test('the outcome is a dialog with the commands in it, while the bar keeps its own commands mounted and inert', () => {
+    renderUi(() => (
+      <SurfaceStackProvider>
+        <FixedGameSession
+          primaryAction={<button type="button">{'Rematch'}</button>}
+          actions={<button type="button">{'Resign'}</button>}
+          sheet={<p data-testid="outcome">{'You win'}</p>}
+        >
+          {(information) => (
+            <GameBoardStage information={information} players={<p>Players</p>}>
+              <div data-testid="board" />
+            </GameBoardStage>
+          )}
+        </FixedGameSession>
+      </SurfaceStackProvider>
+    ));
     const dialog = screen.getByRole('dialog', { name: 'Game over' });
     expect(dialog.contains(screen.getByTestId('outcome'))).toBe(true);
+    expect(
+      dialog.contains(screen.getByRole('button', { name: 'Rematch' }))
+    ).toBe(true);
     expect(
       dialog.contains(screen.getByRole('button', { name: 'Resign' }))
     ).toBe(true);
     expect(dialog.closest('[data-game-slot="stage"]')).toBeNull();
     const controls = mustQuery('[data-game-slot="controls"]');
-    expect(controls.querySelector('button')).toBeNull();
-    expect(controls).toHaveAttribute('data-empty', 'true');
+    const barButtons = [...controls.querySelectorAll('button')];
+    expect(barButtons.map((button) => button.textContent)).toEqual([
+      'Rematch',
+      'Resign',
+    ]);
+    expect(controls).toHaveAttribute('inert');
     expect(controls).toHaveAttribute('aria-hidden', 'true');
     fireEvent.click(screen.getByTestId('game-result-close'));
     expect(screen.queryByRole('dialog', { name: 'Game over' })).toBeNull();
-    expect(controls).not.toHaveAttribute('data-empty');
+    expect(controls).not.toHaveAttribute('inert');
     expect(controls).not.toHaveAttribute('aria-hidden');
+    expect([...controls.querySelectorAll('button')]).toEqual(barButtons);
     expect(
       controls.contains(screen.getByRole('button', { name: 'Resign' }))
     ).toBe(true);
     fireEvent.click(screen.getByTestId('game-show-result'));
     expect(screen.getByRole('dialog', { name: 'Game over' })).toBeTruthy();
-    expect(controls).toHaveAttribute('data-empty', 'true');
+    expect(controls).toHaveAttribute('inert');
+    expect(controls).toHaveAttribute('aria-hidden', 'true');
+    expect([...controls.querySelectorAll('button')]).toEqual(barButtons);
   });
+});
+
+test('controlsCovered keeps the stage controls mounted while making them inert', () => {
+  const [covered, setCovered] = createSignal(false);
+  renderUi(() => (
+    <SurfaceStackProvider>
+      <FixedGameSession
+        controlsCovered={covered()}
+        actions={<button type="button">{'Restart'}</button>}
+      >
+        {(information) => (
+          <GameBoardStage information={information}>
+            <div data-testid="board" />
+          </GameBoardStage>
+        )}
+      </FixedGameSession>
+    </SurfaceStackProvider>
+  ));
+  const controls = mustQuery('[data-game-slot="controls"]');
+  const button = controls.querySelector('button');
+  expect(button?.textContent).toBe('Restart');
+  expect(controls).not.toHaveAttribute('inert');
+  setCovered(true);
+  flush();
+  expect(controls).toHaveAttribute('inert');
+  expect(controls).toHaveAttribute('aria-hidden', 'true');
+  expect(controls.querySelector('button')).toBe(button);
 });
 
 describe('GameSessionLayout fixed stage moves and notices', () => {
