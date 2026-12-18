@@ -81,10 +81,10 @@ function TopBarVariants(): JSX.Element {
 
 export default function ScreenBaseExample(): JSX.Element {
   return (
-    <ExampleRoot>
+    <ExampleRoot gap="md">
       <TopBarVariants />
       <SectionLabel label="ScreenBase: scroll the body, primary action pinned" />
-      <ExampleRoot bounded>
+      <div class="box h-80 min-h-0 overflow-hidden rounded-card border border-border">
         <ScreenBase
           screenId="screen-base-example"
           breadcrumbs={[
@@ -112,7 +112,7 @@ export default function ScreenBaseExample(): JSX.Element {
             </For>
           )}
         />
-      </ExampleRoot>
+      </div>
     </ExampleRoot>
   );
 }

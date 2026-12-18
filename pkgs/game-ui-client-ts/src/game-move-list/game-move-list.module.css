@@ -197,6 +197,15 @@
     grid-column: auto;
     padding-inline-start: var(--ui-space-1);
   }
+  [data-game-fixed="true"]
+    [data-game-slot="history"]
+    .list[data-layout="table"][data-one-a-row="true"]
+    .moveButton {
+    min-width: var(--ui-space-6);
+    justify-content: center;
+    font-size: var(--ui-font-size-sm);
+    padding-inline: var(--ui-space-1);
+  }
 }
 @container game-column (max-width: 879.98px) {
   [data-game-fixed="true"]

@@ -4,6 +4,7 @@ import { createRenderEffect, For, untrack } from 'solid-js';
 import type { MutationFace, MutationStepProps } from '../mutation-step/index';
 import { useMutationStep } from '../mutation-step/index';
 import { ResponsiveSurface } from '../responsive-surface/index';
+import { useLayoutMode } from '../use-layout-mode';
 
 export { resolveMutationSurfaceClose } from '../mutation-step/index';
 
@@ -55,6 +56,7 @@ const FACES: readonly MutationFace[] = ['idle', 'loading', 'success', 'error'];
  */
 export function MutationModal(props: MutationModalProps): JSX.Element {
   const step = useMutationStep(props);
+  const mode = useLayoutMode();
   createRenderEffect(
     () => props.visible,
     (visible) => {
@@ -71,7 +73,7 @@ export function MutationModal(props: MutationModalProps): JSX.Element {
             closable
             title={step.title(face)}
             presentation="modal"
-            size="small"
+            size={mode() === 'wide' ? 'medium' : 'small'}
             inset={!(props.form ?? 'children' in props)}
             stackId={
               props.stackId === undefined

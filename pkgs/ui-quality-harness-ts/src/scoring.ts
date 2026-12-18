@@ -11,6 +11,8 @@ export type StoryCatalogEntry = {
   readonly tags: readonly string[];
 };
 
+export type FormFactor = 'mobile' | 'tablet' | 'desktop';
+
 export type ScreenScenarioSpec = {
   readonly key: string;
   readonly storyId: string;
@@ -18,6 +20,7 @@ export type ScreenScenarioSpec = {
   readonly storyName: string;
   readonly width: number;
   readonly height: number;
+  readonly formFactor: FormFactor;
   readonly suffix: string;
   readonly globals: Readonly<Record<string, string>>;
   readonly caption: string;
@@ -36,15 +39,46 @@ function compareCodeUnits(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0;
 }
 
+function formFactorOfWidth(width: number): FormFactor {
+  if (width <= 480) return 'mobile';
+  if (width <= 900) return 'tablet';
+  return 'desktop';
+}
+
+function formFactorLabel(formFactor: FormFactor): string {
+  switch (formFactor) {
+    case 'mobile':
+      return 'mobile app screen';
+    case 'tablet':
+      return 'tablet web screen';
+    case 'desktop':
+      return 'desktop web screen';
+  }
+}
+
+function isScreenStory(
+  story: string | Pick<StoryCatalogEntry, 'id' | 'title'>
+): boolean {
+  const id = typeof story === 'string' ? story : story.id;
+  const title = typeof story === 'string' ? '' : story.title;
+  return (
+    id.startsWith('screens-') ||
+    id.startsWith('space-') ||
+    id.startsWith('templates-') ||
+    id.startsWith('layouts-') ||
+    title.startsWith('Screens/') ||
+    title.startsWith('Templates/')
+  );
+}
+
 export function matchesScopeAndPattern(
-  storyId: string,
+  story: string | Pick<StoryCatalogEntry, 'id' | 'title'>,
   scope: UiClipScope,
   pattern?: RegExp
 ): boolean {
-  const isScreen =
-    storyId.startsWith('screens-') || storyId.startsWith('space-');
-  if (scope === 'screens' && !isScreen) return false;
-  if (pattern && !pattern.test(storyId)) return false;
+  const id = typeof story === 'string' ? story : story.id;
+  if (scope === 'screens' && !isScreenStory(story)) return false;
+  if (pattern && !pattern.test(id)) return false;
   return true;
 }
 
@@ -63,12 +97,7 @@ export function screenCaptionOf(options: {
   readonly width: number;
   readonly globals: Readonly<Record<string, string>>;
 }): string {
-  const formFactor =
-    options.width <= 480
-      ? 'mobile app screen'
-      : options.width <= 900
-        ? 'tablet web screen'
-        : 'desktop web screen';
+  const formFactor = formFactorLabel(formFactorOfWidth(options.width));
   const cleanedTitle = humanizeSegment(
     options.title.replace(/^screens\//i, '')
   );
@@ -83,13 +112,14 @@ export function screenCaptionOf(options: {
   return `${formFactor} for ${parts.join(', ')}`;
 }
 
-export function promptsForCaption(caption: string): {
+export function promptsForFormFactor(formFactor: FormFactor): {
   readonly positive: string;
   readonly negative: string;
 } {
+  const label = formFactorLabel(formFactor);
   return {
-    positive: `${POSITIVE_PREFIX}${caption}`,
-    negative: `${NEGATIVE_PREFIX}${caption}`,
+    positive: `${POSITIVE_PREFIX}${label}`,
+    negative: `${NEGATIVE_PREFIX}${label}`,
   };
 }
 

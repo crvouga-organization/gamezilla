@@ -52,6 +52,11 @@
   margin-top: auto;
   text-align: center;
 }
+@media (min-width: 768px) {
+  .actions {
+    margin-top: var(--ui-space-2);
+  }
+}
 .board {
   display: flex;
   flex-direction: column;

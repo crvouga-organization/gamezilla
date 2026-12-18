@@ -1,9 +1,20 @@
+import {
+  expandVisualScenarios,
+  formFactorForWidth,
+  type VisualScenario,
+} from '@pkgs/ui-quality-shared-ts/presets';
 import type {
-  DefectEmbeddingBank,
+  DefectCalibrationEntry,
+  DefectCalibrationMap,
   DefectFeedbackItem,
+  FixtureWarning,
   HighlightedElement,
   PatchHotspot,
-} from './feedback';
+  Violation,
+  ViolationCategory,
+  VlmCritique,
+} from '@pkgs/ui-quality-shared-ts/types';
+import type { DefectEmbeddingBank } from './feedback';
 import type {
   BaselineSnapshot,
   ScreenScoreRecord,
@@ -13,29 +24,36 @@ import type {
 } from './report';
 import {
   decodeFloat32Base64,
+  type FormFactor,
   type ScreenScenarioSpec,
   type UiClipScope,
 } from './scoring';
 
-const VIEWPORT_PHONE = { width: 390, height: 844 } as const;
-const VIEWPORT_TABLET = { width: 768, height: 1024 } as const;
-const VIEWPORT_DESKTOP = { width: 1440, height: 900 } as const;
-const MIN_DESKTOP_WIDTH = 1024;
-
-const SPACE_STORY_VIEWPOINTS = [
-  'host',
-  'hostControl',
-  'hostMirror',
-  'hostOffline',
-  'guest',
-  'guestMirror',
-  'guestHostOffline',
-] as const;
+export { expandVisualScenarios, formFactorForWidth, type VisualScenario };
 
 export type ManifestScenario = ScreenScenarioSpec & {
-  readonly posEmbedding: string;
-  readonly negEmbedding: string;
+  readonly posEmbedding?: string;
+  readonly negEmbedding?: string;
 };
+
+export type ManifestPromptPair = {
+  readonly positive: string;
+  readonly negative: string;
+};
+
+export type ManifestPromptBank = Readonly<
+  Record<FormFactor, ManifestPromptPair>
+>;
+
+export type DecodedPromptBank = Readonly<
+  Record<
+    FormFactor,
+    {
+      readonly positive: Float32Array;
+      readonly negative: Float32Array;
+    }
+  >
+>;
 
 export type ManifestDefectBank = {
   readonly globalPoorEmbedding: string;
@@ -47,109 +65,10 @@ export type UiQualityManifest = {
   readonly revision: string;
   readonly scope: UiClipScope;
   readonly generatedAt: string;
+  readonly promptBank?: ManifestPromptBank;
   readonly defectBank: ManifestDefectBank;
   readonly scenarios: readonly ManifestScenario[];
 };
-
-export type VisualScenario = {
-  readonly width: number;
-  readonly height: number;
-  readonly suffix: string;
-  readonly globals: Readonly<Record<string, string>>;
-};
-
-type StoryGlobalsMatrix = Readonly<Record<string, readonly string[]>>;
-
-const SPACE_GAMES = [
-  'light-cycles',
-  'chess',
-  'hearts',
-  'battleship',
-  'word-tiles',
-] as const;
-
-const GLOBALS_MATRICES: Readonly<Record<string, StoryGlobalsMatrix>> = {
-  'space-choosing--screen': {
-    spaceGame: ['light-cycles'],
-    spaceViewpoint: SPACE_STORY_VIEWPOINTS,
-  },
-  'space-setting-up--screen': {
-    spaceGame: SPACE_GAMES,
-    spaceViewpoint: SPACE_STORY_VIEWPOINTS,
-  },
-  'space-in-game--screen': {
-    spaceGame: SPACE_GAMES,
-    spaceViewpoint: SPACE_STORY_VIEWPOINTS,
-  },
-  'space-person-menu--viewpoint': {
-    spaceGame: ['light-cycles'],
-    spaceViewpoint: SPACE_STORY_VIEWPOINTS,
-  },
-  'screens-space-home--viewpoint': {
-    spaceGame: ['light-cycles'],
-    spaceViewpoint: SPACE_STORY_VIEWPOINTS,
-  },
-  'screens-space-device-control--viewpoint': {
-    spaceGame: ['light-cycles'],
-    spaceViewpoint: SPACE_STORY_VIEWPOINTS,
-  },
-  'screens-spaces-members-viewpoint--viewpoint': {
-    spaceGame: ['light-cycles'],
-    spaceViewpoint: SPACE_STORY_VIEWPOINTS,
-  },
-};
-
-function expandGlobals(
-  matrix: StoryGlobalsMatrix | undefined
-): Readonly<Record<string, string>>[] {
-  return Object.entries(matrix ?? {}).reduce<Record<string, string>[]>(
-    (acc, [name, values]) =>
-      acc.flatMap((combo) =>
-        values.map((value) => ({ ...combo, [name]: value }))
-      ),
-    [{}]
-  );
-}
-
-export function expandVisualScenarios(story: {
-  readonly id: string;
-  readonly tags?: readonly string[];
-}): VisualScenario[] {
-  const responsive =
-    /^(templates|layouts|screens|space)-/.test(story.id) ||
-    story.tags?.includes('viewport-responsive') === true;
-  const widths: number[] = responsive
-    ? [VIEWPORT_PHONE.width, VIEWPORT_DESKTOP.width]
-    : [VIEWPORT_PHONE.width];
-  if (story.id.startsWith('layouts-appframe'))
-    widths.push(VIEWPORT_TABLET.width);
-  const heights: Record<number, number> = {
-    [VIEWPORT_PHONE.width]: VIEWPORT_PHONE.height,
-    [VIEWPORT_TABLET.width]: VIEWPORT_TABLET.height,
-    [VIEWPORT_DESKTOP.width]: VIEWPORT_DESKTOP.height,
-  };
-  const desktopOnly = story.tags?.includes('viewport-desktop') === true;
-  const native = story.tags?.includes('viewport-native-height') === true;
-  return widths
-    .filter((width) => !desktopOnly || width >= MIN_DESKTOP_WIDTH)
-    .flatMap((width) =>
-      expandGlobals(GLOBALS_MATRICES[story.id]).map((globals) => ({
-        width,
-        globals,
-      }))
-    )
-    .map(({ width, globals }) => ({
-      width,
-      height: native
-        ? (heights[width] ?? VIEWPORT_PHONE.height)
-        : VIEWPORT_PHONE.height,
-      suffix: [
-        width === VIEWPORT_PHONE.width ? '' : `-${String(width)}`,
-        ...Object.values(globals).map((value) => `-${value}`),
-      ].join(''),
-      globals,
-    }));
-}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -182,20 +101,49 @@ function readStringMap(
   return out;
 }
 
+function parseFormFactor(value: unknown, width: number): FormFactor {
+  if (value === 'mobile' || value === 'tablet' || value === 'desktop') {
+    return value;
+  }
+  return formFactorForWidth(width);
+}
+
+function parsePromptPair(value: unknown): ManifestPromptPair {
+  if (!isRecord(value)) throw new TypeError('Prompt pair must be object');
+  return {
+    positive: readStringField(value, 'positive'),
+    negative: readStringField(value, 'negative'),
+  };
+}
+
+function parsePromptBank(value: unknown): ManifestPromptBank | undefined {
+  if (value === undefined) return undefined;
+  if (!isRecord(value)) throw new TypeError('Prompt bank must be object');
+  return {
+    mobile: parsePromptPair(value['mobile']),
+    tablet: parsePromptPair(value['tablet']),
+    desktop: parsePromptPair(value['desktop']),
+  };
+}
+
 function parseManifestScenario(value: unknown): ManifestScenario {
   if (!isRecord(value)) throw new TypeError('Manifest scenario is not object');
+  const width = readNumberField(value, 'width');
+  const posEmbedding = value['posEmbedding'];
+  const negEmbedding = value['negEmbedding'];
   return {
     key: readStringField(value, 'key'),
     storyId: readStringField(value, 'storyId'),
     title: readStringField(value, 'title'),
     storyName: readStringField(value, 'storyName'),
-    width: readNumberField(value, 'width'),
+    width,
     height: readNumberField(value, 'height'),
+    formFactor: parseFormFactor(value['formFactor'], width),
     suffix: readStringField(value, 'suffix'),
     globals: readStringMap(value, 'globals'),
     caption: readStringField(value, 'caption'),
-    posEmbedding: readStringField(value, 'posEmbedding'),
-    negEmbedding: readStringField(value, 'negEmbedding'),
+    ...(typeof posEmbedding === 'string' ? { posEmbedding } : {}),
+    ...(typeof negEmbedding === 'string' ? { negEmbedding } : {}),
   };
 }
 
@@ -212,11 +160,13 @@ export function parseUiQualityManifest(text: string): UiQualityManifest {
   ) {
     throw new TypeError('Malformed UI quality manifest header');
   }
+  const promptBank = parsePromptBank(parsed['promptBank']);
   return {
     modelId: readStringField(parsed, 'modelId'),
     revision: readStringField(parsed, 'revision'),
     scope,
     generatedAt: readStringField(parsed, 'generatedAt'),
+    ...(promptBank ? { promptBank } : {}),
     defectBank: {
       globalPoorEmbedding: readStringField(defectBank, 'globalPoorEmbedding'),
       tagEmbeddings: readStringMap(defectBank, 'tagEmbeddings'),
@@ -237,6 +187,7 @@ function parseTimings(value: unknown, fallbackMs: number): ScreenTimings {
     readyMs: optNum(rec, 'readyMs'),
     fontsMs: optNum(rec, 'fontsMs'),
     domMs: optNum(rec, 'domMs'),
+    geometryMs: optNum(rec, 'geometryMs'),
     screenshotMs: isRecord(value) ? optNum(rec, 'screenshotMs') : fallbackMs,
     cropMs: optNum(rec, 'cropMs'),
     inferenceWaitMs: optNum(rec, 'inferenceWaitMs'),
@@ -244,14 +195,50 @@ function parseTimings(value: unknown, fallbackMs: number): ScreenTimings {
   };
 }
 
+function parseViolationCategory(value: unknown): ViolationCategory {
+  if (
+    value === 'layout' ||
+    value === 'a11y' ||
+    value === 'contrast' ||
+    value === 'runtime' ||
+    value === 'typography'
+  ) {
+    return value;
+  }
+  return 'layout';
+}
+
+function parseViolation(value: unknown): Violation {
+  if (!isRecord(value)) throw new TypeError('Violation must be object');
+  return {
+    category: parseViolationCategory(value['category']),
+    rule: readStringField(value, 'rule'),
+    target: readStringField(value, 'target'),
+    detail: readStringField(value, 'detail'),
+  };
+}
+
+function parseFixtureWarning(value: unknown): FixtureWarning {
+  if (!isRecord(value)) throw new TypeError('Fixture warning must be object');
+  return {
+    rule: 'empty-canvas-fixture',
+    detail: readStringField(value, 'detail'),
+    nonBgInkRatio: optNum(value, 'nonBgInkRatio'),
+  };
+}
+
 function parseFeedbackItem(value: unknown): DefectFeedbackItem {
   if (!isRecord(value)) throw new TypeError('Feedback item must be object');
+  const zScore = value['zScore'];
+  const corpusMedian = value['corpusMedian'];
   return {
     tag: readStringField(value, 'tag'),
     category: readStringField(value, 'category'),
     tip: readStringField(value, 'tip'),
     score: readNumberField(value, 'score'),
     delta: readNumberField(value, 'delta'),
+    ...(typeof zScore === 'number' ? { zScore } : {}),
+    ...(typeof corpusMedian === 'number' ? { corpusMedian } : {}),
     triggered: value['triggered'] === true,
   };
 }
@@ -285,10 +272,48 @@ function parseHotspot(value: unknown): PatchHotspot {
   };
 }
 
+function parseCritiqueSeverity(
+  value: unknown
+): VlmCritique['issues'][number]['severity'] {
+  if (value === 'critical' || value === 'major') return value;
+  return 'minor';
+}
+
+function parseOptionalCritique(value: unknown): VlmCritique | undefined {
+  if (!isRecord(value)) return undefined;
+  const rawIssues = Array.isArray(value['issues']) ? value['issues'] : [];
+  const issues = rawIssues.filter(isRecord).map((entry) => ({
+    severity: parseCritiqueSeverity(entry['severity']),
+    category: String(entry['category'] ?? 'visual'),
+    element: String(entry['element'] ?? 'screen'),
+    description: String(entry['description'] ?? ''),
+    suggestion: String(entry['suggestion'] ?? ''),
+  }));
+  return {
+    model: readStringField(value, 'model'),
+    summary: readStringField(value, 'summary'),
+    overallScore: readNumberField(value, 'overallScore'),
+    issues,
+  };
+}
+
+function parseArrayField<T>(value: unknown, parser: (item: unknown) => T): T[] {
+  return Array.isArray(value) ? value.map(parser) : [];
+}
+
+function parseViolationsField(record: Record<string, unknown>): Violation[] {
+  const source = Array.isArray(record['violations'])
+    ? record['violations']
+    : record['layoutViolations'];
+  return parseArrayField(source, parseViolation);
+}
+
 function parseScoreRecord(value: unknown): ScreenScoreRecord {
   if (!isRecord(value)) throw new TypeError('Score record is not an object');
   const captureMs = readNumberField(value, 'captureMs');
   const thumbnail = value['thumbnail'];
+  const rawScreenshot = value['rawScreenshot'];
+  const critique = parseOptionalCritique(value['critique']);
   return {
     key: readStringField(value, 'key'),
     storyId: readStringField(value, 'storyId'),
@@ -302,18 +327,20 @@ function parseScoreRecord(value: unknown): ScreenScoreRecord {
     rawScore: readNumberField(value, 'rawScore'),
     poorScore: readNumberField(value, 'poorScore'),
     margin: readNumberField(value, 'margin'),
+    nonBgInkRatio: optNum(value, 'nonBgInkRatio'),
     captureMs,
     timings: parseTimings(value['timings'], captureMs),
-    feedbackWords: Array.isArray(value['feedbackWords'])
-      ? value['feedbackWords'].map(parseFeedbackItem)
-      : [],
-    highlightedElements: Array.isArray(value['highlightedElements'])
-      ? value['highlightedElements'].map(parseHighlightedElement)
-      : [],
-    hotspots: Array.isArray(value['hotspots'])
-      ? value['hotspots'].map(parseHotspot)
-      : [],
+    feedbackWords: parseArrayField(value['feedbackWords'], parseFeedbackItem),
+    highlightedElements: parseArrayField(
+      value['highlightedElements'],
+      parseHighlightedElement
+    ),
+    hotspots: parseArrayField(value['hotspots'], parseHotspot),
+    violations: parseViolationsField(value),
+    warnings: parseArrayField(value['warnings'], parseFixtureWarning),
+    ...(critique ? { critique } : {}),
     ...(typeof thumbnail === 'string' ? { thumbnail } : {}),
+    ...(typeof rawScreenshot === 'string' ? { rawScreenshot } : {}),
   };
 }
 
@@ -372,6 +399,22 @@ export function parseShardOutput(text: string): ShardOutput {
   };
 }
 
+function parseDefectCalibration(
+  value: unknown
+): DefectCalibrationMap | undefined {
+  if (!isRecord(value)) return undefined;
+  const out: Record<string, DefectCalibrationEntry> = {};
+  for (const [tag, entry] of Object.entries(value)) {
+    if (!isRecord(entry)) continue;
+    const median = entry['median'];
+    const scale = entry['scale'];
+    if (typeof median === 'number' && typeof scale === 'number') {
+      out[tag] = { median, scale };
+    }
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 export function parseBaselineSnapshot(text: string): BaselineSnapshot | null {
   const parsed: unknown = JSON.parse(text);
   if (!isRecord(parsed) || !isRecord(parsed['scores'])) return null;
@@ -385,12 +428,34 @@ export function parseBaselineSnapshot(text: string): BaselineSnapshot | null {
     }
   }
   const sha = parsed['sha'];
+  const defectCalibration = parseDefectCalibration(parsed['defectCalibration']);
   return {
     generatedAt: readStringField(parsed, 'generatedAt'),
     ...(typeof sha === 'string' ? { sha } : {}),
     modelId: readStringField(parsed, 'modelId'),
     revision: readStringField(parsed, 'revision'),
+    ...(defectCalibration ? { defectCalibration } : {}),
     scores,
+  };
+}
+
+export function decodePromptBank(
+  encoded: ManifestPromptBank | undefined
+): DecodedPromptBank | null {
+  if (!encoded) return null;
+  return {
+    mobile: {
+      positive: decodeFloat32Base64(encoded.mobile.positive),
+      negative: decodeFloat32Base64(encoded.mobile.negative),
+    },
+    tablet: {
+      positive: decodeFloat32Base64(encoded.tablet.positive),
+      negative: decodeFloat32Base64(encoded.tablet.negative),
+    },
+    desktop: {
+      positive: decodeFloat32Base64(encoded.desktop.positive),
+      negative: decodeFloat32Base64(encoded.desktop.negative),
+    },
   };
 }
 

@@ -18,6 +18,6 @@ test('on a phone the switch under the grid is a compact control, centred', () =>
     'utf8'
   );
   expect(css).toMatch(
-    /\.pair\[data-switch-placement="below"\] > \.switch \{\s*order: 1;\s*justify-self: center;\s*width: min\(100%, 18rem\);/
+    /\.pair\[data-switch-placement="below"\] > \.switch \{\s*order: 1;\s*justify-self: center;\s*width: min\(100%, 24rem\);/
   );
 });
