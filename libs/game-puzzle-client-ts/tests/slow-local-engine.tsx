@@ -41,7 +41,11 @@ function readRows<T extends Record<string, unknown>>(
 }
 
 export function slowLocalEngine(
-  tables: Readonly<Record<string, readonly Row[]>>
+  tables: Readonly<Record<string, readonly Row[]>>,
+  observe?: (
+    query: Sql<Record<string, unknown>>,
+    rows: readonly Record<string, unknown>[]
+  ) => void
 ) {
   const db = new Database(':memory:');
   for (const [name, rows] of Object.entries(tables))
@@ -54,7 +58,12 @@ export function slowLocalEngine(
     watch: <T extends Record<string, unknown>>(
       query: Sql<T>
     ): WatchSubscription<readonly T[]> => ({
-      getSnapshot: () => (hydrated ? readRows(db, query) : []),
+      getSnapshot: () => {
+        if (!hydrated) return [];
+        const rows = readRows(db, query);
+        observe?.(query, rows);
+        return rows;
+      },
       getHydrated: () => hydrated,
       subscribe: (listener: () => void) => {
         listeners.add(listener);
