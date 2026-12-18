@@ -174,7 +174,7 @@ jobs:
                 }
                 direct.add(match[1]);
                 if (path === previous_filename || fileStatus === 'removed' ||
-                    /^(src\/|scripts\/|(?:package|turbo)\.json$)/.test(match[2])) sources.add(match[1]);
+                    /^(src\/|scripts\/|tofu\/(?!modules\/repository\/)|(?:package|turbo)\.json$)/.test(match[2])) sources.add(match[1]);
               }
             }
             if (!sources.size) return direct.size <= 3 ? 1 : Math.min(12, direct.size);
