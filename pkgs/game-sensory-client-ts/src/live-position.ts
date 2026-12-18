@@ -41,6 +41,7 @@ export function observeLivePosition(options: {
   frames?: FrameScheduler | undefined;
   visibility?: PresentationVisibility;
   framed?: (intervalMs: number) => void;
+  playing?: (sample: LivePosition) => boolean;
   sample: () => LivePosition;
   changed: (sample: LivePosition) => void;
   refresh: () => void;
@@ -66,8 +67,9 @@ export function observeLivePosition(options: {
     handle = null;
     if (stopped || !visible()) return;
     if (!Number.isNaN(previous)) options.framed?.(at - previous);
-    previous = at;
-    options.changed(options.sample());
+    const sample = options.sample();
+    previous = options.playing?.(sample) === false ? Number.NaN : at;
+    options.changed(sample);
     scheduleFrame();
   };
   nextFrame.callback = frame;

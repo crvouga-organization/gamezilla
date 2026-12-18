@@ -1,0 +1,4 @@
+{
+  "summary": "Since #1790 the Storybook suite ran three browsers where Verify Nightly set no limit, on four CPUs. Visual shard 8 failed from then on: stories missed their load limit and frames their time budget.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/storybook-workers.test.ts"
+}
