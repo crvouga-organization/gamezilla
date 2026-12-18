@@ -1,7 +1,10 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { withScopedRequestCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import {
+  requestReadSharing,
+  withScopedRequestCache,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { ResultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
 import { RetryableQueryError } from '@pkgs/sync-engine-shared-ts/define-query';
 import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
@@ -116,6 +119,12 @@ async function runBatch(
   deps: RunQueryDeps,
   items: readonly QueryBatchItem[]
 ): Promise<BatchResponse[]> {
+  if (items.length > 1) {
+    requestReadSharing.setBatchQueryNames(
+      deps.db,
+      new Set(items.map((item) => item.name))
+    );
+  }
   const responses = new Array<BatchResponse>(items.length);
   const parallel: IndexedItem[] = [];
   const transactional: IndexedItem[] = [];

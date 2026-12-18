@@ -44,6 +44,7 @@ export const userProfileView = defineQuery({
     'friends_friendships',
     'friends_blocks',
     'client_config',
+    'chess_multiplayer_games',
   ],
   result: userProfileViewResultSchema,
 });

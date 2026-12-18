@@ -12,13 +12,17 @@ import {
   type PlayStyle,
   type SocialPrivacySettings,
 } from '@libs/profile-shared-ts/social-types';
+import { requestReadSharing } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
   wireCount,
   wireInstant,
 } from '@pkgs/sync-engine-results-shared-ts/result-values';
 import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+import {
+  DEFAULT_QUERY_LIMIT,
+  type QueryCtx,
+} from '@pkgs/sync-engine-shared-ts/queries-types';
 import { isMissingRelation, rowsOrEmpty } from './missing-relation';
 import { haversineKm, privacyFromRow } from './social-privacy-db';
 
@@ -254,11 +258,140 @@ async function loadMatchCounts(db: QueryDb, userId: string) {
   return readMatchCounts(row);
 }
 
+const FINISHED_OUTCOMES = new Set<unknown>([
+  'white',
+  'black',
+  'red',
+  'blue',
+  'draw',
+]);
+
+function isActiveRow(row: Record<string, unknown>): boolean {
+  return row['deleted_at'] === null || row['deleted_at'] === undefined;
+}
+
+function wonByUser(row: Record<string, unknown>, userId: string): boolean {
+  const outcome = row['outcome'];
+  return (
+    (outcome === 'white' && row['white_id'] === userId) ||
+    (outcome === 'black' && row['black_id'] === userId) ||
+    (outcome === 'red' && row['red_id'] === userId) ||
+    (outcome === 'blue' && row['blue_id'] === userId)
+  );
+}
+
+const SHARED_PROFILE_KEYS = ['username', 'created_at'] as const;
+const SHARED_DETAILS_KEYS = [
+  'city',
+  'region',
+  'country',
+  'latitude_micros',
+  'longitude_micros',
+  'play_style',
+] as const;
+const SHARED_PRIVACY_KEYS = [
+  'account_private',
+  'profile_visibility',
+  'location_visibility',
+  'activity_visibility',
+  'friends_visibility',
+  'matches_visibility',
+  'stats_visibility',
+  'presence_visibility',
+  'friend_requests_policy',
+  'space_invites_policy',
+  'discoverable_in_search',
+  'discoverable_in_recommendations',
+] as const;
+
+function copyFieldsOrNull(
+  target: Record<string, unknown>,
+  source: Record<string, unknown> | undefined,
+  keys: readonly string[]
+): void {
+  for (const key of keys) {
+    target[key] = source?.[key] ?? null;
+  }
+}
+
+function buildSharedSelfRow(args: {
+  readonly profile: Record<string, unknown> | undefined;
+  readonly details: Record<string, unknown> | undefined;
+  readonly privacy: Record<string, unknown> | undefined;
+  readonly friendsCount: number;
+}): Record<string, unknown> {
+  const row: Record<string, unknown> = { cnt: args.friendsCount };
+  copyFieldsOrNull(row, args.profile, SHARED_PROFILE_KEYS);
+  copyFieldsOrNull(row, args.details, SHARED_DETAILS_KEYS);
+  copyFieldsOrNull(row, args.privacy, SHARED_PRIVACY_KEYS);
+  return row;
+}
+
+function countFinishedMatches(
+  games: readonly Record<string, unknown>[],
+  userId: string
+): { readonly matchesCount: number; readonly winsCount: number } {
+  let matchesCount = 0;
+  let winsCount = 0;
+  for (const game of games) {
+    if (!isActiveRow(game) || !FINISHED_OUTCOMES.has(game['outcome'])) continue;
+    matchesCount += 1;
+    if (wonByUser(game, userId)) winsCount += 1;
+  }
+  return { matchesCount, winsCount };
+}
+
+async function loadSharedSelfProfileViewRow(db: QueryDb, userId: string) {
+  const slots = [
+    requestReadSharing.getRows(db, 'profile', `own_profile:${userId}`),
+    requestReadSharing.getRows(
+      db,
+      'profile_details',
+      `own_profile_details:${userId}`
+    ),
+    requestReadSharing.getRows(db, 'access', `own_privacy_settings:${userId}`),
+    requestReadSharing.getRows(
+      db,
+      'friends_friendships',
+      `friendships_bundle:${userId}`
+    ),
+    requestReadSharing.getRows(
+      db,
+      'chess_multiplayer_games',
+      `chess_multiplayer_games:${userId}`
+    ),
+  ] as const;
+  if (slots.some((slot) => slot === undefined)) return undefined;
+  const resolved = await Promise.all(
+    slots.map((slot) => slot ?? Promise.resolve([]))
+  );
+  if (resolved.some((rows) => rows.length > DEFAULT_QUERY_LIMIT)) {
+    return undefined;
+  }
+  const [profiles, details, privacies, friendships, games] = resolved;
+  const friendsCount = (friendships ?? []).filter(
+    (row) => row['row_kind'] === 'friendship' && isActiveRow(row)
+  ).length;
+  return {
+    row: buildSharedSelfRow({
+      profile: (profiles ?? []).find(isActiveRow),
+      details: (details ?? []).find(isActiveRow),
+      privacy: (privacies ?? []).find(isActiveRow),
+      friendsCount,
+    }),
+    matchCounts: countFinishedMatches(games ?? [], userId),
+  };
+}
+
 async function loadProfileViewRow(
   db: QueryDb,
   viewerId: string,
   userId: string
 ) {
+  if (viewerId === userId) {
+    const shared = await loadSharedSelfProfileViewRow(db, userId);
+    if (shared !== undefined) return shared;
+  }
   try {
     const [row] = await db.query(profileViewStatement(viewerId, userId, true));
     return { row, matchCounts: readMatchCounts(row) };

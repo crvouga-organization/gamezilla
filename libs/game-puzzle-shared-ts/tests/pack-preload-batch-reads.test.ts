@@ -1,6 +1,10 @@
 import { expect, test } from 'bun:test';
+import { BUNDLED_OWNER_ID } from '@libs/game-puzzle-shared-ts/bundled-content';
 import { CONTENT_QUERIES } from '@libs/game-puzzle-shared-ts/content-query-registry';
-import { puzzleContentPublications } from '@libs/game-puzzle-shared-ts/content-tables';
+import {
+  puzzleContentPublications,
+  puzzleContentRevisions,
+} from '@libs/game-puzzle-shared-ts/content-tables';
 import { MANAGED_IMPLICIT_COLUMN_NAMES } from '@pkgs/db-schema-root-shared-ts/types';
 import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
 import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
@@ -157,3 +161,87 @@ test('a first visit’s pack queries are read together and answered as if read a
     );
   });
 }, 30_000);
+
+const SAMPLE_GAME = 'sample-game';
+
+async function seedCatalogEntries(fixture: ContentFixture): Promise<void> {
+  const stamp = '2026-12-18T00:00:00.000Z';
+  await fixture.db.run(sql`
+    INSERT INTO puzzle_content_publications (
+      id, owner_id, game_id, kind, published_revision_id, publication_count,
+      status, published_at, created_at, updated_at
+    ) VALUES
+      ('pack-1', ${BUNDLED_OWNER_ID}, ${SAMPLE_GAME}, 'pack', 'pack-1-rev', 1, 'published', ${stamp}, ${stamp}, ${stamp}),
+      ('pub-1', 'author-1', ${SAMPLE_GAME}, 'puzzle', 'pub-1-rev', 1, 'published', ${stamp}, ${stamp}, ${stamp})
+  `);
+  await fixture.db.run(sql`
+    INSERT INTO puzzle_content_revisions (
+      id, owner_id, document_id, game_id, kind, edition, title,
+      description, difficulty, definition, rules_version, created_at, updated_at
+    ) VALUES
+      ('pack-1-rev', ${BUNDLED_OWNER_ID}, 'pack-1', ${SAMPLE_GAME}, 'pack', 1, 'Starter Pack', '', 1, '{}', 1, ${stamp}, ${stamp}),
+      ('pub-1-rev', 'author-1', 'pub-1', ${SAMPLE_GAME}, 'puzzle', 1, 'Community Puzzle', '', 2, '{}', 1, ${stamp}, ${stamp})
+  `);
+}
+
+function assertCatalogAnswer(
+  answer: unknown,
+  revId: string,
+  expectedRevKeys: readonly string[]
+): void {
+  const parsed = z
+    .object({
+      status: z.literal('ok'),
+      tables: z.object({
+        puzzle_content_publications: z.array(z.record(z.string(), z.unknown())),
+        puzzle_content_revisions: z.array(z.record(z.string(), z.unknown())),
+      }),
+    })
+    .parse(answer);
+  expect(parsed.tables.puzzle_content_publications).toHaveLength(1);
+  expect(parsed.tables.puzzle_content_revisions).toHaveLength(1);
+  expect(parsed.tables.puzzle_content_revisions[0]?.['id']).toBe(revId);
+  expect(
+    Object.keys(parsed.tables.puzzle_content_revisions[0] ?? {}).sort()
+  ).toEqual([...expectedRevKeys]);
+}
+
+test('puzzleContentPlatformPacks and puzzleContentPublished read publications and revisions in one joined statement each', async () => {
+  await withContentQueryFixture(async (fixture) => {
+    await seedCatalogEntries(fixture);
+    const read = fixture.db.query.bind(fixture.db);
+    const statements: string[] = [];
+    fixture.db.query = (statement) => {
+      statements.push(statement.sql);
+      return read(statement);
+    };
+    const deps = {
+      db: fixture.db,
+      registry: queryRegistry(CONTENT_QUERIES),
+      auth: fixture.env,
+      nextCheckpoint: () => '1',
+    };
+    const packAnswer = await runQuery(deps, {
+      name: 'puzzleContentPlatformPacks',
+      params: { gameId: SAMPLE_GAME },
+    });
+    expect(
+      statements.filter((s) => s.includes('puzzle_content_'))
+    ).toHaveLength(1);
+    statements.length = 0;
+
+    const pubAnswer = await runQuery(deps, {
+      name: 'puzzleContentPublished',
+      params: { gameId: SAMPLE_GAME },
+    });
+    expect(
+      statements.filter((s) => s.includes('puzzle_content_'))
+    ).toHaveLength(1);
+    const expectedRevKeys = [
+      ...MANAGED_IMPLICIT_COLUMN_NAMES,
+      ...Object.keys(puzzleContentRevisions._slice.columns),
+    ].sort();
+    assertCatalogAnswer(packAnswer, 'pack-1-rev', expectedRevKeys);
+    assertCatalogAnswer(pubAnswer, 'pub-1-rev', expectedRevKeys);
+  });
+});

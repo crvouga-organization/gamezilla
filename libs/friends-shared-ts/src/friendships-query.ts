@@ -1,3 +1,4 @@
+import { requestReadSharing } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 
@@ -5,7 +6,12 @@ export const friendships = defineQuery({
   name: 'friendships',
   async run(ctx) {
     const actor = ctx.env.actorId;
-    const rows = await ctx.db.query(sql`
+    const rows = await requestReadSharing.shareRows(
+      ctx.db,
+      'friends_friendships',
+      `friendships_bundle:${actor}`,
+      () =>
+        ctx.db.query(sql`
       WITH friendship_rows AS (
         SELECT id, user_low, user_high, created_at, source_request_id, deleted_at
         FROM friends_friendships
@@ -43,7 +49,8 @@ export const friendships = defineQuery({
       LEFT JOIN friendship_rows AS f ON payload.row_kind = 'friendship' AND f.id = payload.id
       LEFT JOIN peer_profiles AS p ON payload.row_kind = 'profile' AND p.id = payload.id
       ORDER BY payload.id
-    `);
+    `)
+    );
     return splitRows(rows);
   },
 });
