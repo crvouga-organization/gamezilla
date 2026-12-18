@@ -1,0 +1,4 @@
+{
+  "summary": "Grok workers whose shell failed before every command spent about eight minutes reading files, then delegated the work to Claude children or died, and the manager kept choosing Grok. Every worker now checks its shell and gh first and, if either fails, renames its thread 'Factory · unfit ·' and stops, which blocks that provider.",
+  "regressionTest": "libs/tools-harness-ts/scripts/factory-manager.test.ts"
+}
