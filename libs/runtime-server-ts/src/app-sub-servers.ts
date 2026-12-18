@@ -1,45 +1,27 @@
-import { createAccountPrivacyServer } from '@libs/account-privacy-server-ts/sub-server';
-import { AUTH_SERVER } from '@libs/auth-server-ts/sub-server';
-import { createBillingServer } from '@libs/billing-server-ts/sub-server';
-import { FRIENDS_SERVER } from '@libs/friends-server-ts/sub-server';
-import { FRIENDS_BLOCK_RELATION } from '@libs/friends-shared-ts/block-relation';
 import { TURN_GAMES } from '@libs/game-catalog-shared-ts/turn-games';
 import { catalogueLoadServers } from '@libs/game-puzzle-server-ts/catalogue-load-server';
 import { gamePuzzleServers } from '@libs/game-puzzle-shared-ts/puzzle-sub-server';
 import { createGameSessionServer } from '@libs/game-session-server-ts/sub-server';
 import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { NOTIFICATIONS_SERVER } from '@libs/notifications-server-ts/sub-server';
-import { createObservatoryServer } from '@libs/observatory-server-ts/observatory-server';
-import { createLiveReportingServer } from '@libs/observatory-server-ts/sub-server';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
-import { createSpacesServer } from '@libs/spaces-server-ts/sub-server';
 import type { SubServer } from '@libs/sub-shared-ts/server';
-import { SYNTHETIC_POPULATION_ADMIN_SERVER } from '@libs/synthetic-population-server-ts/admin-server';
-import { syntheticPopulationForObservatory } from '@libs/synthetic-population-server-ts/observatory-port';
-import { SYNTHETIC_POPULATION_SERVER } from '@libs/synthetic-population-server-ts/sub-server';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import {
+  type AppSubServerDeps,
+  appSubServerCore,
+} from './app-sub-servers-core';
 
-export type AppSubServerDeps = {
-  readonly rooms: RoomServicePort;
-  readonly billing: MembershipProviders | null;
-  readonly externalReads?: Parameters<typeof createBillingServer>[1];
-};
+export type { AppSubServerDeps } from './app-sub-servers-core';
 
-export function appSubServers(deps: AppSubServerDeps): readonly SubServer[] {
+export function gameAppSubServers(
+  deps: AppSubServerDeps
+): readonly SubServer[] {
   return [
-    AUTH_SERVER,
-    createAccountPrivacyServer(APP.accountPrivacy, deps.rooms),
-    createSpacesServer(deps.rooms, FRIENDS_BLOCK_RELATION),
     ...gamePuzzleServers(GAME_DEFINITIONS),
     ...catalogueLoadServers(TURN_GAMES),
     createGameSessionServer(deps.rooms, TURN_GAMES),
-    FRIENDS_SERVER,
-    NOTIFICATIONS_SERVER,
-    SYNTHETIC_POPULATION_SERVER,
-    createLiveReportingServer(syntheticPopulationForObservatory),
-    createObservatoryServer(syntheticPopulationForObservatory),
-    SYNTHETIC_POPULATION_ADMIN_SERVER,
-    createBillingServer(deps.billing, deps.externalReads),
   ];
+}
+
+export function appSubServers(deps: AppSubServerDeps): readonly SubServer[] {
+  const core = appSubServerCore(deps);
+  return [...core.beforeGames, ...gameAppSubServers(deps), ...core.afterGames];
 }

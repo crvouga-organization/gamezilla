@@ -30,7 +30,11 @@ import {
 } from './mutation-outbox';
 import type { OperationHost } from './operation-host';
 import { createOperationHost } from './operation-host';
-import { drainAndNotifyOutbox, requestOutboxRegistry } from './outbox-drain';
+import {
+  drainAndNotifyOutbox,
+  prepareOutboxConsumers,
+  requestOutboxRegistry,
+} from './outbox-drain';
 import { countTruncatedQuery } from './query-truncation';
 import type { ServerHosts } from './server-hosts';
 
@@ -159,6 +163,7 @@ function committedMutationsDrain(
   nextCheckpoint: () => string
 ): NonNullable<CreateSyncAppDeps['onCommittedMutations']> {
   return async (batch) => {
+    await prepareOutboxConsumers();
     const store = apiRequestAsyncLocalStorage.getStore();
     assert.defined(store, 'sync outbox: request store missing');
     await drainCommittedMutationOutbox({
@@ -254,13 +259,15 @@ export async function createSyncApp(deps: SyncAppDeps) {
     ...syncEngineRequestSettings(deps, mutations, authorize, nextCheckpoint),
     executors,
     composed: { external, timers: deps.timers },
-    onOperationsAccepted: () =>
-      runAcceptedOperations(
+    onOperationsAccepted: async () => {
+      await prepareOutboxConsumers();
+      await runAcceptedOperations(
         operations,
         requestOutboxRegistry(deps.outboxConsumers),
         nextCheckpoint,
         deps
-      ),
+      );
+    },
     onCommittedMutations: committedMutationsDrain(deps, nextCheckpoint),
     settleCommitted: settleAfterResponse,
   });

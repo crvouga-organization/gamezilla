@@ -8,6 +8,7 @@ import { reconcileConfirmedChanges } from './change-reconciliation';
 import {
   drainAndNotifyOutbox,
   getOutboxConsumerRegistry,
+  prepareOutboxConsumers,
 } from './outbox-drain';
 import { longestReadyAgeReporter } from './outbox-health';
 import type { ServerHosts } from './server-hosts';
@@ -57,6 +58,7 @@ async function sweepQuietLiveSessions(
 export async function runScheduledOutboxRound(
   roundArgs: ScheduledRoundArgs
 ): Promise<number> {
+  await prepareOutboxConsumers();
   const { hosts, pause, ...args } = roundArgs;
   const registry = args.consumerRegistry ?? getOutboxConsumerRegistry();
   const nextCheckpoint =
