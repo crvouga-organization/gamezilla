@@ -8,11 +8,13 @@ import type { ObservabilityIdentity } from '@pkgs/observability-root-shared-ts/i
 type BrowserIdentityState = {
   identity: ObservabilityIdentity;
   recentTraceId: string | undefined;
+  timeZone: string | undefined;
 };
 
 const identityState: BrowserIdentityState = {
   identity: {},
   recentTraceId: undefined,
+  timeZone: undefined,
 };
 
 export const BROWSER_STARTUP_STAGES = [
@@ -72,7 +74,9 @@ function deviceTimeZone(): string | undefined {
 }
 
 export function browserObservabilityIdentity(): ObservabilityIdentity {
-  const zone = deviceTimeZone();
+  // Every span reads this, and asking Intl for the zone is slow enough to show.
+  identityState.timeZone ??= deviceTimeZone();
+  const { timeZone: zone } = identityState;
   const { identity } = identityState;
   return zone === undefined ? identity : { ...identity, deviceTimeZone: zone };
 }

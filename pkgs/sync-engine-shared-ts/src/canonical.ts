@@ -444,18 +444,14 @@ function hashTables(
 ): string {
   const s = createHashStreamState();
   try {
-    observeSyncNow('encode', () => writeStreamText(s, 'hqtv2'));
+    writeStreamText(s, 'hqtv2');
     const tableNames = Object.keys(tables).sort();
     for (const name of tableNames) {
-      const src = tables[name] ?? [];
-      const rows = observeSyncNow('sort', () => sortedRowsById(src));
-      observeSyncNow('encode', () => encodeTableRows(s, name, rows));
+      encodeTableRows(s, name, sortedRowsById(tables[name] ?? []));
     }
     activeSpan()?.setAttribute(ATTR.APP_SYNC_BYTES, s.totalBytes + s.pos);
-    return observeSyncNow('digest', () => {
-      flushStream(s);
-      return s.hasher.digestHex();
-    });
+    flushStream(s);
+    return s.hasher.digestHex();
   } finally {
     if (s.shared) SHARED_STREAM_LOCK.busy = false;
   }
