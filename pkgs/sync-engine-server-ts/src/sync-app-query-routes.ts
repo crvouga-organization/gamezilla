@@ -168,6 +168,7 @@ export type MountQueryRoutesDeps = {
   readonly strictQueryLimits?: boolean;
   readonly onQueryTruncated?: (clip: QueryTruncation) => void;
   readonly sharedQueryCache?: SharedQueryCache;
+  readonly wrapQueryBatchDb?: (db: SqlClient) => SqlClient;
 };
 
 export function mountQueryRoutes(
@@ -176,7 +177,7 @@ export function mountQueryRoutes(
 ): void {
   const now = (): Date => new Date(deps.now());
   app.post('/query', syncBodyCap(MAX_QUERY_BODY_BYTES), async (c) => {
-    const db = withScopedRequestCache(resolveRequestSql(c, deps.getSql));
+    const scopedDb = withScopedRequestCache(resolveRequestSql(c, deps.getSql));
     const protocolErr = assertSyncProtocol(c.req.raw);
     if (protocolErr !== null) return c.json(protocolErr, 401);
     const auth = await deps.resolveAuth(c.req.raw);
@@ -188,6 +189,10 @@ export function mountQueryRoutes(
     if (parsed === null) {
       return c.json({ status: 'denied' as const }, 400);
     }
+    const db =
+      deps.wrapQueryBatchDb === undefined
+        ? scopedDb
+        : deps.wrapQueryBatchDb(scopedDb);
     const runDeps: RunQueryDeps = {
       db,
       registry: deps.queries,
