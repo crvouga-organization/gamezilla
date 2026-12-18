@@ -54,14 +54,20 @@ export async function postMutationBatch(args: {
   return httpClient(args).postMutations(args.mutations);
 }
 
-export function primeAppWrites(args: {
+type PrimeArgs = {
   readonly config: ConfigService;
   readonly fetchFn: SyncApiFetch;
   readonly auth: SyncClientAuth;
   readonly getFreshAuthToken?: GetFreshAuthToken | undefined;
   readonly clock: Clock;
   readonly timers: Timers;
-}): Promise<void> {
+};
+
+export function primeAppReads(args: PrimeArgs): Promise<void> {
+  return httpClient(args).primeReads();
+}
+
+export function primeAppWrites(args: PrimeArgs): Promise<void> {
   return httpClient(args).primeWrites();
 }
 
