@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import {
   appendFileSync,
+  chmodSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -35,6 +36,10 @@ export type OwnerBoot = {
 };
 export const ownerDir = (root: string) =>
   join(realpathSync(root), '.cache/dev-owner');
+
+export function ensureDevOwnerGate(gate: string): void {
+  chmodSync(gate, 0o755);
+}
 
 export function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
