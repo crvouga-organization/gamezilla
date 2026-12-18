@@ -106,9 +106,23 @@ function WidePageHeader(
   );
 }
 
-function WidePinnedFooter(props: { children: JSX.Element }): JSX.Element {
+function WidePinnedFooter(props: {
+  children: JSX.Element;
+  measure: ScreenBaseProps['measure'];
+}): JSX.Element {
+  const measure = useScreenMeasure(() => props.measure);
   return (
-    <div class="box pt-3 mt-3" data-component="ScreenFooter">
+    <div
+      class={[
+        'box pt-3 mt-3',
+        {
+          'w-full': props.measure !== undefined,
+          'mx-auto': measure().centered,
+        },
+      ]}
+      style={{ 'max-width': measure().maxWidth }}
+      data-component="ScreenFooter"
+    >
       {props.children}
     </div>
   );
@@ -119,7 +133,11 @@ function WideBodyContent(props: BodyProps): JSX.Element {
     <>
       {props.content(buildBodyContentProps(props.scroll, undefined))}
       <Show when={props.footer}>
-        {(footer) => <WidePinnedFooter>{footer()}</WidePinnedFooter>}
+        {(footer) => (
+          <WidePinnedFooter measure={props.measure}>
+            {footer()}
+          </WidePinnedFooter>
+        )}
       </Show>
       <Show when={props.bottomBar}>
         {(bottomBar) => (

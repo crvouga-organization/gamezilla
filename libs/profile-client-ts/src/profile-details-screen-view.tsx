@@ -196,7 +196,7 @@ export function ProfileDetailsScreenView(
   const d = () => props.draft;
   return (
     <Page
-      purpose="settings"
+      purpose="editor"
       route="profile-details"
       trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
