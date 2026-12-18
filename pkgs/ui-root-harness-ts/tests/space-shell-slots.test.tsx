@@ -17,9 +17,15 @@ import type {
   SpacePerson,
   SpaceViewerCan,
 } from '@pkgs/space-ui-client-ts/space-types';
+import {
+  Gather,
+  SpaceHomeDeck,
+  SpaceVisit,
+} from '@pkgs/space-ui-client-ts/visit';
 import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
+import { createSignal, flush, Show } from 'solid-js';
 import { renderUi } from './render';
 
 function renderSpace(ui: () => JSX.Element) {
@@ -197,6 +203,59 @@ describe('SpaceStageTemplate', () => {
     ).toBe('scroll');
     expect(document.querySelectorAll('[data-person]')).toHaveLength(0);
     expect(document.querySelector('[data-space-row="people"]')).toBeNull();
+  });
+});
+
+describe('SpaceHomeDeck stage scroll mode', () => {
+  // regression: space-home-scroll-stage-leaked-into-game
+  test('leaving Space Home inside SpaceHomeDeck releases its scroll stage back to fixed', () => {
+    const [atHome, setAtHome] = createSignal(true);
+    const visit = { ...CHROME, title: 'Quoridor', hostName: 'bob' };
+    renderSpace(() => (
+      <SpaceVisit visit={visit} notice={null}>
+        <SpaceHomeDeck
+          showingHome={atHome}
+          home={() => (
+            <Gather
+              visit={visit}
+              notice={null}
+              roleKnown
+              offer={null}
+              permissions={HOST}
+              present={1}
+              games={[]}
+              quickActions={[]}
+              choose={() => {}}
+              open={() => {}}
+              references={{
+                waiting: 'space-waiting',
+                shortcuts: 'space-shortcuts',
+                loading: 'space-loading',
+              }}
+            />
+          )}
+        >
+          <Show when={!atHome()}>
+            <div data-testid="game-stage" />
+          </Show>
+        </SpaceHomeDeck>
+      </SpaceVisit>
+    ));
+    const scrollMode = () =>
+      document
+        .querySelector('[data-space-row="stage"]')
+        ?.getAttribute('data-scroll');
+
+    expect(scrollMode()).toBe('scroll');
+    setAtHome(false);
+    flush();
+    expect(scrollMode()).toBe('fixed');
+    setAtHome(true);
+    flush();
+    expect(scrollMode()).toBe('scroll');
+    setAtHome(false);
+    flush();
+    expect(scrollMode()).toBe('fixed');
   });
 });
 

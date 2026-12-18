@@ -9,11 +9,13 @@ export {
 
 export function VisitSession(props: {
   readonly access: 'active' | 'mirror' | 'following';
+  readonly paused?: boolean;
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
     <SpaceSessionStatusProvider
       following={props.access === 'following'}
+      paused={props.paused === true}
       readOnly={props.access !== 'active'}
       content={null}
     >

@@ -13,7 +13,6 @@ import {
   createEffect,
   createRenderEffect,
   createSignal,
-  onCleanup,
   Show,
   untrack,
   useContext,
@@ -240,8 +239,7 @@ function VisitGather(props: {
         : undefined,
     (next) => {
       if (next === undefined) return;
-      const release = next.host.claim(() => next.override);
-      onCleanup(release);
+      return next.host.claim(() => next.override);
     }
   );
   return (

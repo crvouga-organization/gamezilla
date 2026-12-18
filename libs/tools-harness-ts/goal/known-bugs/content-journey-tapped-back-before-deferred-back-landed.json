@@ -1,0 +1,4 @@
+{
+  "summary": "health-prd: after Back became deferred by one frame, showHub and openContentSection in content-journey-device tapped Back without waiting for the previous sub-screen or section to settle, causing Numberlink and Sokoban authoring journeys to either double-tap Back out of the builder to Build puzzles or collapse nested pack-preview Backs and time out after 40s. Both loops now wait for the deferred Back target to settle.",
+  "regressionTest": "libs/game-puzzle-harness-ts/tests/content-journey-leave-stage.test.ts"
+}

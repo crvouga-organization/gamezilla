@@ -97,16 +97,22 @@ function driverNode(
     attribute: async (name) => model.attribute?.(id, name) ?? null,
     isVisible: async () => shownOn(model, state, id),
     wait: async (condition, options) => {
+      const satisfied = (): boolean =>
+        (options?.visibleOr?.some((other) => shownOn(model, state, other)) ??
+          false) ||
+        (condition === 'hidden'
+          ? !shownOn(model, state, id)
+          : shownOn(model, state, id));
+      if (satisfied()) return;
       settle(model, state);
-      if (options?.visibleOr?.some((other) => shownOn(model, state, other)))
-        return;
-      if (condition === 'hidden' && !shownOn(model, state, id)) return;
+      if (satisfied()) return;
       if (condition === 'hidden') throw new Error(`${id} is still visible`);
       requireVisible(model, state, id);
     },
     tap: tapNode(model, state, id),
     expect: {
       visible: async () => {
+        if (shownOn(model, state, id)) return;
         settle(model, state);
         requireVisible(model, state, id);
       },

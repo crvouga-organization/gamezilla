@@ -1,0 +1,4 @@
+{
+  "summary": "health-prd: VisitGather registered its SpaceVisit shell override cleanup with onCleanup inside a createRenderEffect callback instead of returning the disposer, so hiding Space Home inside KeepAlivePane left data-scroll=\"scroll\" on the stage during games and let 4-player King of the Hill sprout a scrollbar mid-game (LayoutStabilityError). VisitGather now returns the claim disposer from createRenderEffect.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/space-shell-slots.test.tsx"
+}
