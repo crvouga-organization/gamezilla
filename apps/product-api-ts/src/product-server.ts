@@ -293,6 +293,17 @@ function ensureApp(env: ApiWorkerEnv): Promise<BootedApp | null> {
   });
 }
 
+async function bootAfterResponse(env: ApiWorkerEnv): Promise<void> {
+  await new Promise<void>((resolve) => {
+    wallTimers.setTimeout(resolve, 0);
+  });
+  try {
+    await ensureApp(env);
+  } catch (error: unknown) {
+    log.warn('api boot ahead of the next request failed', { error });
+  }
+}
+
 async function handleWorkerFetch(
   request: Request,
   env: ApiWorkerEnv,
@@ -307,7 +318,13 @@ async function handleWorkerFetch(
   if (ssoBounce !== null) return ssoBounce;
 
   if (request.method === 'OPTIONS') {
-    return preflightResponse(request, corsAllowedOriginsForEnv(env, request));
+    const preflight = preflightResponse(
+      request,
+      corsAllowedOriginsForEnv(env, request)
+    );
+    if (preflight.ok && bootStore.getState().kind === 'pending')
+      ctx.waitUntil(bootAfterResponse(env));
+    return preflight;
   }
 
   const booted = await ensureApp(env);
