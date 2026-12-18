@@ -7,15 +7,19 @@ import type {
   ScheduledController,
 } from '@libs/app-root-shared-ts/worker-handler';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { BUG_REPORT_PATH } from '@pkgs/feedback-server-ts/bug-report-http-app';
+import { BUG_REPORT_PATH } from '@pkgs/feedback-shared-ts/bug-report';
 import { isPlacedRoundRequest, runRoundInPlacedFetch } from './placed-schedule';
-import {
-  countedBugReportSend,
-  handleRootBugReport,
-} from './root-bug-report-boot';
 
 export { PubSubHub } from './pubsub-hub';
 export { RoomServer } from './room';
+
+function isRootHealthRequest(pathname: string, method: string): boolean {
+  if (pathname === '/api/health') return method === 'GET' || method === 'HEAD';
+  if (pathname === '/api/health/ready' || pathname === '/api/pubsub/health') {
+    return method === 'GET';
+  }
+  return false;
+}
 
 async function runPlacedRound(
   env: ApiWorkerEnv,
@@ -38,13 +42,21 @@ export default {
   ): Promise<Response> {
     if (isPlacedRoundRequest(request)) return runPlacedRound(env, ctx);
     const { pathname } = new URL(request.url);
-    if (pathname === BUG_REPORT_PATH && request.method === 'POST')
+    if (isRootHealthRequest(pathname, request.method)) {
+      const { handleRootHealth } = await import('./root-health-boot');
+      return handleRootHealth(request, pathname, env, ctx);
+    }
+    if (pathname === BUG_REPORT_PATH && request.method === 'POST') {
+      const { countedBugReportSend } = await import('./root-bug-report-boot');
       return countedBugReportSend(request, env, ctx);
+    }
     if (
       pathname === BUG_REPORT_PATH ||
       pathname.startsWith(`${BUG_REPORT_PATH}/`)
-    )
+    ) {
+      const { handleRootBugReport } = await import('./root-bug-report-boot');
       return handleRootBugReport(request, env, ctx);
+    }
     const product = await import('./product-server');
     return product.default.fetch(request, env, ctx);
   },
