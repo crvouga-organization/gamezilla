@@ -15,6 +15,10 @@ import {
 
 const REPO_ROOT = resolve(import.meta.dirname, '../../..');
 
+function expandAliasWildcards(target: string, segment: string): string {
+  return target.replaceAll('*', segment);
+}
+
 describe('client-critical-path-imports', () => {
   test('collectStaticSpecifiers skips type-only and dynamic imports', () => {
     const specs = collectStaticSpecifiers(`
@@ -123,11 +127,20 @@ describe('client-critical-path resolution', () => {
     const aliases = loadPathAliases(
       join(REPO_ROOT, 'apps/product-client-ts/tsconfig.json')
     );
-    const target = aliases
-      .find((alias) => alias.pattern === '@pkgs/object-store-opfs-shared-ts/*')
-      ?.targets[0]?.replace('*', 'impl-cache-api');
+    const pattern = aliases.find(
+      (alias) => alias.pattern === '@pkgs/object-store-opfs-shared-ts/*'
+    )?.targets[0];
+    const target = expandAliasWildcards(pattern ?? '', 'impl-cache-api');
+    expect(target.includes('*')).toBe(false);
     expect(resolve(REPO_ROOT, 'apps/product-client-ts', `${target}.ts`)).toBe(
       join(REPO_ROOT, 'pkgs/object-store-opfs-shared-ts/src/impl-cache-api.ts')
+    );
+  });
+
+  // regression: incomplete-sanitization-alias-wildcard
+  test('alias wildcard expansion replaces every star', () => {
+    expect(expandAliasWildcards('pkgs/*/src/*', 'impl-cache-api')).toBe(
+      'pkgs/impl-cache-api/src/impl-cache-api'
     );
   });
 });

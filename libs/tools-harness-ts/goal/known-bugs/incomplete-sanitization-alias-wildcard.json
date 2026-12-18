@@ -1,0 +1,4 @@
+{
+  "summary": "The critical-path test expanded a path alias wildcard with a single-star string replace, leaving every later star in place.",
+  "regressionTest": "apps/product-client-ts/scripts/client-critical-path-imports.test.ts"
+}
