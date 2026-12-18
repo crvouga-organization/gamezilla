@@ -3,26 +3,20 @@ import { monotonicClock } from '@pkgs/clock-shared-ts/wall';
 // @io-wall-ok random
 
 import type { RoomNamespace } from '@libs/app-root-shared-ts/env';
-import { createRoomServerDurableObject } from '@libs/room-app-server-ts/create-room-server-durable-object';
+import {
+  type DurableObjectClass,
+  type DurableObjectInstance,
+  type DurableObjectInstanceState,
+  installPingAutoResponse,
+} from '@libs/room-app-server-ts/ping-auto-response';
 import type { RoomServerEnv } from '@libs/room-app-shared-ts/room-server-env';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import {
-  createAggregateMetricExporter,
-  METRICS_AGGREGATE_NAME,
-} from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
 import type { WorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
-import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
 import { deploymentTelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
 import { otlpAuthorization } from '@pkgs/observability-root-shared-ts/otlp-auth';
 import { createOnceCell } from './once-cell';
-import {
-  collector,
-  deployedMetricsAggregate,
-  localMetricsCollector,
-  ROOM_SERVICE_NAME,
-} from './worker-telemetry';
 
 type RoomWorkerEnv = {
   readonly ROOM?: RoomNamespace;
@@ -42,13 +36,25 @@ type RoomTelemetryRuntime = Pick<WorkerTelemetry, 'flushWith'>;
 
 const roomTelemetryCell = createOnceCell<RoomTelemetryRuntime>();
 
-function ensureWorkerTelemetry(env: RoomWorkerEnv): RoomTelemetryRuntime {
-  return roomTelemetryCell.get(() => buildRoomTelemetry(env));
-}
+type RoomTelemetryDeps = {
+  readonly createWorkerTelemetry: typeof import('@pkgs/observability-root-server-ts/worker-worker').createWorkerTelemetry;
+  readonly createAggregateMetricExporter: typeof import('@pkgs/observability-root-server-ts/metrics-aggregate-handler').createAggregateMetricExporter;
+  readonly METRICS_AGGREGATE_NAME: string;
+  readonly collector: typeof import('./worker-telemetry').collector;
+  readonly deployedMetricsAggregate: typeof import('./worker-telemetry').deployedMetricsAggregate;
+  readonly localMetricsCollector: typeof import('./worker-telemetry').localMetricsCollector;
+  readonly ROOM_SERVICE_NAME: string;
+};
 
-function buildRoomTelemetry(env: RoomWorkerEnv): RoomTelemetryRuntime {
-  const collectorUrl = collector(env, env.OBSERVABILITY_COLLECTOR_URL);
-  const aggregate = deployedMetricsAggregate(env);
+function buildRoomTelemetry(
+  env: RoomWorkerEnv,
+  telemetryDeps: RoomTelemetryDeps
+): RoomTelemetryRuntime {
+  const collectorUrl = telemetryDeps.collector(
+    env,
+    env.OBSERVABILITY_COLLECTOR_URL
+  );
+  const aggregate = telemetryDeps.deployedMetricsAggregate(env);
   if (
     env.OBSERVABILITY_ENABLED?.trim() === '0' ||
     (collectorUrl === undefined && aggregate === undefined)
@@ -59,17 +65,20 @@ function buildRoomTelemetry(env: RoomWorkerEnv): RoomTelemetryRuntime {
     user: env.OBSERVABILITY_COLLECTOR_USER,
     token: env.OBSERVABILITY_COLLECTOR_TOKEN?.trim(),
   });
-  const logsUrl = collector(env, env.OBSERVABILITY_LOGS_URL);
-  const metricsUrl = localMetricsCollector(env, env.OBSERVABILITY_METRICS_URL);
+  const logsUrl = telemetryDeps.collector(env, env.OBSERVABILITY_LOGS_URL);
+  const metricsUrl = telemetryDeps.localMetricsCollector(
+    env,
+    env.OBSERVABILITY_METRICS_URL
+  );
   const instanceId = crypto.randomUUID();
-  return createWorkerTelemetry({
+  return telemetryDeps.createWorkerTelemetry({
     monotonicNow: monotonicClock.now,
     performanceTimers: wallTimers,
     syncCohort: () => 'server',
     http: createGlobalHttpClient(),
     timers: wallTimers,
     instanceId,
-    serviceName: ROOM_SERVICE_NAME,
+    serviceName: telemetryDeps.ROOM_SERVICE_NAME,
     serviceVersion: buildSha,
     environment: deploymentTelemetryEnvironment(env.DEPLOYMENT_ENVIRONMENT),
     buildSha,
@@ -77,9 +86,9 @@ function buildRoomTelemetry(env: RoomWorkerEnv): RoomTelemetryRuntime {
     ...(logsUrl === undefined ? {} : { logsUrl }),
     ...(aggregate !== undefined
       ? {
-          metricExporter: createAggregateMetricExporter((req) =>
+          metricExporter: telemetryDeps.createAggregateMetricExporter((req) =>
             aggregate
-              .get(aggregate.idFromName(METRICS_AGGREGATE_NAME))
+              .get(aggregate.idFromName(telemetryDeps.METRICS_AGGREGATE_NAME))
               .fetch(req)
           ),
         }
@@ -100,7 +109,7 @@ function unpredictableRandom(): number {
   );
 }
 
-const env: RoomServerEnv = {
+const roomEnv: RoomServerEnv = {
   clock: wallClock,
   timers: wallTimers,
   createId: () => crypto.randomUUID(),
@@ -108,7 +117,92 @@ const env: RoomServerEnv = {
   seed: 1n,
 };
 
-export const RoomServer = createRoomServerDurableObject(
-  env,
-  ensureWorkerTelemetry
-);
+function createRoomClassLoader() {
+  let pending: Promise<DurableObjectClass<RoomWorkerEnv>> | undefined;
+  return (): Promise<DurableObjectClass<RoomWorkerEnv>> => {
+    pending ??= Promise.all([
+      import('@libs/room-app-server-ts/create-room-server-durable-object'),
+      import('@pkgs/observability-root-server-ts/worker-worker'),
+      import('@pkgs/observability-root-server-ts/metrics-aggregate-handler'),
+      import('./worker-telemetry'),
+    ])
+      .then(([roomMod, workerMod, aggregateMod, telemetryMod]) =>
+        roomMod.createRoomServerDurableObject(roomEnv, (env: RoomWorkerEnv) =>
+          roomTelemetryCell.get(() =>
+            buildRoomTelemetry(env, {
+              createWorkerTelemetry: workerMod.createWorkerTelemetry,
+              createAggregateMetricExporter:
+                aggregateMod.createAggregateMetricExporter,
+              METRICS_AGGREGATE_NAME: aggregateMod.METRICS_AGGREGATE_NAME,
+              collector: telemetryMod.collector,
+              deployedMetricsAggregate: telemetryMod.deployedMetricsAggregate,
+              localMetricsCollector: telemetryMod.localMetricsCollector,
+              ROOM_SERVICE_NAME: telemetryMod.ROOM_SERVICE_NAME,
+            })
+          )
+        )
+      )
+      .catch((error: unknown) => {
+        pending = undefined;
+        throw error;
+      });
+    return pending;
+  };
+}
+
+const loadRoomServerClass = createRoomClassLoader();
+
+export class RoomServer implements DurableObjectInstance {
+  private readonly ctx: DurableObjectInstanceState;
+  private readonly env: RoomWorkerEnv;
+  private inner: DurableObjectInstance | undefined;
+  private innerPending: Promise<DurableObjectInstance> | undefined;
+
+  constructor(ctx: DurableObjectInstanceState, env: RoomWorkerEnv) {
+    this.ctx = ctx;
+    this.env = env;
+    installPingAutoResponse(ctx);
+  }
+
+  private ensureInner(): Promise<DurableObjectInstance> {
+    if (this.inner !== undefined) return Promise.resolve(this.inner);
+    this.innerPending ??= loadRoomServerClass()
+      .then((RuntimeRoomServer) => {
+        const instance = new RuntimeRoomServer(this.ctx, this.env);
+        this.inner = instance;
+        return instance;
+      })
+      .catch((error: unknown) => {
+        this.innerPending = undefined;
+        throw error;
+      });
+    return this.innerPending;
+  }
+
+  async alarm(): Promise<void> {
+    const inner = await this.ensureInner();
+    await inner.alarm?.();
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    const inner = await this.ensureInner();
+    return inner.fetch(request);
+  }
+
+  async webSocketMessage(
+    ws: WebSocket,
+    message: string | ArrayBuffer
+  ): Promise<void> {
+    const inner = await this.ensureInner();
+    await inner.webSocketMessage?.(ws, message);
+  }
+
+  async webSocketError(ws: WebSocket, error: unknown): Promise<void> {
+    const inner = await this.ensureInner();
+    await inner.webSocketError?.(ws, error);
+  }
+
+  webSocketClose(ws: WebSocket, code: number, reason: string): void {
+    this.inner?.webSocketClose?.(ws, code, reason);
+  }
+}

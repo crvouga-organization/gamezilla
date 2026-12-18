@@ -24,6 +24,7 @@ export const playMultiplayerMoveMutation = defineMutation({
       { ...args, kind: 'move' },
       async (game, actorId, nowMs, tx) => {
         const rules = requireTurnGames(ctx.env);
+        await rules.turnsForPosition(game.fen)?.prepare?.();
         const dealt = multiplayerHandsRules(game, rules) !== undefined;
         const moved = playMultiplayerMove(
           game,

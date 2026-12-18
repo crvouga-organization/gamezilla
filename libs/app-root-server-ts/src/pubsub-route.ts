@@ -16,8 +16,9 @@ import {
 } from '@pkgs/pubsub-websocket-server-ts/hub-http';
 import { isAuthErrorBody } from '@pkgs/sync-engine-server-ts/auth-error';
 import { Hono } from 'hono';
+import { PUBSUB_HEALTH_TOPIC } from './pubsub-health-topic';
 
-export const PUBSUB_HEALTH_TOPIC = 'health-ping';
+export { PUBSUB_HEALTH_TOPIC };
 
 function sessionRequest(request: Request): Request {
   const url = new URL(request.url);

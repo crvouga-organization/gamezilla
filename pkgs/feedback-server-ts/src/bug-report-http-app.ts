@@ -1,6 +1,7 @@
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import {
   BUG_REPORT_ID,
+  BUG_REPORT_PATH,
   DAILY_BUG_REPORT_LIMIT,
   type DailyBugReportLimit,
   MAX_ATTACHMENT_BYTES,
@@ -13,7 +14,7 @@ import type { BugReportStore } from '@pkgs/feedback-shared-ts/types';
 import { boundedBodyStream } from './bounded-body';
 import { createBugReportIntake } from './bug-report-intake';
 
-export const BUG_REPORT_PATH = '/api/bug-reports';
+export { BUG_REPORT_PATH };
 export const MAX_REQUEST_BYTES =
   MAX_SCREENSHOTS * MAX_SCREENSHOT_BYTES +
   MAX_ATTACHMENTS * MAX_ATTACHMENT_BYTES +

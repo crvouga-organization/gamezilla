@@ -1,5 +1,5 @@
 import { requireRequestStore } from '@libs/app-root-shared-ts/request-scope';
-import { AUTH_SECRET } from '@libs/secrets-shared-ts/auth-secrets';
+import { ApiSecretName } from '@libs/app-root-shared-ts/secret-names';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 
@@ -35,7 +35,7 @@ function decodeBase64Url(value: string): Uint8Array<ArrayBuffer> {
 
 async function roomTicketKey(): Promise<CryptoKey> {
   const { secretStore } = requireRequestStore();
-  const secret = await secretStore.getRequired(AUTH_SECRET.name);
+  const secret = await secretStore.getRequired(ApiSecretName.authSecret);
   return crypto.subtle.importKey(
     'raw',
     encoder.encode(secret.readSecretValue()),

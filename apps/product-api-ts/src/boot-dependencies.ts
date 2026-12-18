@@ -7,6 +7,22 @@ import type { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 
 const REQUEST_DATABASE_CONNECTIONS = 5;
 
+function createBootFatalLatch() {
+  let fatal = false;
+  let logged = false;
+  return {
+    isFatal: () => fatal,
+    markFatal(): boolean {
+      fatal = true;
+      const shouldLog = !logged;
+      logged = true;
+      return shouldLog;
+    },
+  };
+}
+
+export const bootFatal = createBootFatalLatch();
+
 type BootState<TBooted> =
   | { readonly kind: 'pending' }
   | { readonly kind: 'ready'; readonly booted: TBooted }

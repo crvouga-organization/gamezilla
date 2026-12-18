@@ -1,13 +1,18 @@
+// @io-wall-ok random
+
 import type { ApiWorkerEnv, RoomNamespace } from '@libs/app-root-shared-ts/env';
+import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
 import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
 import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
 import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import {
   monotonicClock,
   wallClock,
   wallTimers,
 } from '@pkgs/clock-shared-ts/wall';
+import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
+import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-client';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import { createBusinessEventDelivery } from '@pkgs/observability-root-server-ts/event-delivery';
@@ -18,6 +23,7 @@ import {
   METRICS_INGEST_PATH,
   sendMetricsAggregateRequest,
 } from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
+import { observeBackgroundWork } from '@pkgs/observability-root-server-ts/observe-background-work';
 import {
   createWorkerMetrics,
   createWorkerTelemetry,
@@ -99,7 +105,7 @@ function trailRecordOptions(env: ApiWorkerEnv) {
   };
 }
 
-export function businessEventDeliveryOptions(
+function businessEventDeliveryOptions(
   env: ApiWorkerEnv,
   http: HttpClient,
   timers: Timers
@@ -197,7 +203,11 @@ function buildWorkerTelemetry(
   });
 }
 
-export function telemetryEndpointOptions(env: ApiWorkerEnv) {
+export function serverTelemetryOptions(
+  env: ApiWorkerEnv,
+  http: HttpClient,
+  timers: Timers
+) {
   const aggregate = deployedMetricsAggregate(env);
   return {
     observabilityCollectorUrl:
@@ -221,6 +231,7 @@ export function telemetryEndpointOptions(env: ApiWorkerEnv) {
               payload
             ),
         }),
+    ...businessEventDeliveryOptions(env, http, timers),
   };
 }
 
@@ -339,3 +350,90 @@ export function traceBugReportRequest(
     )
   );
 }
+
+const readinessWorkerHttp = createScopedHttpClient(createGlobalHttpClient());
+
+async function traceWorkerFetch(args: {
+  readonly request: Request;
+  readonly env: ApiWorkerEnv;
+  readonly ctx: ExecutionContext;
+  readonly codeFilePath: string;
+  readonly handle: (observedCtx: ExecutionContext) => Promise<Response>;
+  readonly onError: (error: unknown) => Response;
+}): Promise<Response> {
+  let telemetry: WorkerTelemetryRuntime = NO_TELEMETRY;
+  try {
+    telemetry = ensureWorkerTelemetry(
+      args.env,
+      () => crypto.randomUUID(),
+      readinessWorkerHttp
+    );
+    const observedCtx: ExecutionContext = {
+      waitUntil: (work) =>
+        args.ctx.waitUntil(observeBackgroundWork(work, telemetry.forceFlush)),
+      passThroughOnException: () => args.ctx.passThroughOnException(),
+    };
+    const parent = extractRequestContext(args.request.headers);
+    return await context.with(parent, () =>
+      withSpan(
+        'worker.fetch',
+        async (span) => {
+          const response = await args.handle(observedCtx);
+          span.setAttribute(ATTR.HTTP_RESPONSE_STATUS_CODE, response.status);
+          if (response.status >= 500) {
+            span.setStatus({ code: SpanStatusCode.ERROR });
+          }
+          return response;
+        },
+        {
+          [ATTR.HTTP_REQUEST_METHOD]: args.request.method,
+          [ATTR.CODE_FILE_PATH]: args.codeFilePath,
+          [ATTR.CODE_FUNCTION_NAME]: 'fetch',
+        },
+        { kind: SpanKind.SERVER }
+      )
+    );
+  } catch (err: unknown) {
+    return args.onError(err);
+  } finally {
+    telemetry.flushWith(args.ctx.waitUntil.bind(args.ctx));
+  }
+}
+
+function traceDbOpen<T>(
+  codeFilePath: string,
+  run: () => Promise<T>
+): Promise<T> {
+  return withSpan('db.open', run, {
+    [ATTR.DB_SYSTEM_NAME]: 'postgresql',
+    [ATTR.CODE_FILE_PATH]: codeFilePath,
+    [ATTR.CODE_FUNCTION_NAME]: 'openReadinessSqlClient',
+  });
+}
+
+function traceDbDisconnectError(
+  codeFilePath: string,
+  error: unknown
+): Promise<void> {
+  return withSpan('db.disconnect', () => Promise.reject(error), {
+    [ATTR.DB_SYSTEM_NAME]: 'postgresql',
+    [ATTR.CODE_FILE_PATH]: codeFilePath,
+    [ATTR.CODE_FUNCTION_NAME]: 'disconnect',
+  }).catch(() => undefined);
+}
+
+export const readinessTelemetry: {
+  readonly http: ReturnType<typeof createScopedHttpClient>;
+  readonly clock: Clock;
+  readonly timers: Timers;
+  readonly traceFetch: typeof traceWorkerFetch;
+  readonly traceDbOpen: typeof traceDbOpen;
+  readonly traceDbDisconnectError: typeof traceDbDisconnectError;
+} = {
+  http: readinessWorkerHttp,
+  clock: wallClock,
+  timers: wallTimers,
+  traceFetch: traceWorkerFetch,
+  traceDbOpen,
+  traceDbDisconnectError,
+};
