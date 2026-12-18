@@ -1,0 +1,4 @@
+{
+  "summary": "Attribute reads built a browser function from JSON.stringify, which leaves <, >, /, and Unicode line separators inside the generated script. The attribute name and its selector are escaped in that script literal before evaluation.",
+  "regressionTest": "pkgs/ui-testing-bun-webview-shared-ts/tests/bun-webview-driver.test.ts"
+}

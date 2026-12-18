@@ -1,5 +1,3 @@
-// JSON.stringify leaves <, >, / and Unicode line separators raw. In a script
-// element those characters close the element or break the source line.
 const SCRIPT_BREAKOUT = /[<>/\u2028\u2029]/g;
 
 export function embedInScript(value: unknown): string {

@@ -17,6 +17,8 @@ test('embedInScript keeps script breakout characters out of the literal', () => 
   };
   const embedded = embedInScript(payload);
   expect(embedded.includes('<')).toBe(false);
+  expect(embedded.includes('>')).toBe(false);
+  expect(embedded.includes('/')).toBe(false);
   expect(embedded.includes('</script>')).toBe(false);
   expect(embedded.includes('\u2028')).toBe(false);
   expect(embedded.includes('\u2029')).toBe(false);
@@ -24,19 +26,30 @@ test('embedInScript keeps script breakout characters out of the literal', () => 
   expect(() => embedInScript(undefined)).toThrow(TypeError);
 });
 
-test('driver scripts escape values that would close a script element', async () => {
-  // regression: bun-webview-script-breakout
-  const testId = `tile${BREAKOUT}`;
-  const attributeName = `data-${BREAKOUT}`;
-  const typed = `hello${BREAKOUT}`;
-  const fileName = `shot${BREAKOUT}.png`;
+const SCRIPT_MARKERS = [
+  'el?.getAttribute(',
+  'visibleText',
+  "el.type === 'range'",
+  "el.value = ''",
+  'scrollBy',
+  'x: r.x',
+  'DataTransfer',
+  "inline: 'center'",
+  'pointerdown',
+  'controlIsEnabled',
+] as const;
+
+function createBreakoutHarness(ids: {
+  readonly testId: string;
+  readonly fileTestId: string;
+}) {
   const window = new Window({ settings: { enableJavaScriptEvaluation: true } });
   const input = window.document.createElement('input');
-  input.setAttribute('data-testid', testId);
-  input.setAttribute(attributeName, 'kept');
+  input.setAttribute('data-testid', ids.testId);
+  input.setAttribute('data-keep', 'kept');
   input.setAttribute('type', 'text');
   const fileInput = window.document.createElement('input');
-  fileInput.setAttribute('data-testid', `file${BREAKOUT}`);
+  fileInput.setAttribute('data-testid', ids.fileTestId);
   fileInput.setAttribute('type', 'file');
   window.document.body.appendChild(input);
   window.document.body.appendChild(fileInput);
@@ -56,9 +69,53 @@ test('driver scripts escape values that would close a script element', async () 
     view,
     timers: createHarnessClock().timers,
   });
+  return { driver, fileInput, scripts, window };
+}
+
+function assertEscapedScript(script: string, marker: string): void {
+  expect(script.includes(BREAKOUT)).toBe(false);
+  expect(script.includes('</script>')).toBe(false);
+  expect(script.includes('</')).toBe(false);
+  expect(script.includes('\u2028')).toBe(false);
+  expect(script.includes('\u2029')).toBe(false);
+  if (marker !== 'pointerdown') {
+    expect(script.includes('\\u003c')).toBe(true);
+    expect(script.includes('\\u003e')).toBe(true);
+    expect(script.includes('\\u002f')).toBe(true);
+    expect(script.includes('\\u2028')).toBe(true);
+    expect(script.includes('\\u2029')).toBe(true);
+  }
+}
+
+function assertBreakoutScripts(scripts: readonly string[]): void {
+  for (const marker of SCRIPT_MARKERS) {
+    const matched = scripts.filter((script) => script.includes(marker));
+    expect(matched.length).toBeGreaterThan(0);
+    for (const script of matched) {
+      assertEscapedScript(script, marker);
+    }
+  }
+}
+
+test('driver scripts escape values that would close a script element', async () => {
+  const testId = `tile${BREAKOUT}`;
+  const attributeName = `data-${BREAKOUT}`;
+  const typed = `hello${BREAKOUT}`;
+  const fileName = `shot${BREAKOUT}.png`;
+  const fileTestId = `file${BREAKOUT}`;
+  const { driver, fileInput, scripts, window } = createBreakoutHarness({
+    testId,
+    fileTestId,
+  });
   try {
     const node = driver.get(testId);
-    expect(await node.attribute(attributeName)).toBe('kept');
+    expect(await node.attribute('data-keep')).toBe('kept');
+    expect(await node.attribute(attributeName)).toBeNull();
+    expect(
+      scripts.some((script) =>
+        script.includes(`getAttribute(${embedInScript(attributeName)})`)
+      )
+    ).toBe(true);
     expect(await node.text()).toBe('');
     await node.input(typed);
     expect(await node.text()).toBe(typed);
@@ -73,38 +130,12 @@ test('driver scripts escape values that would close a script element', async () 
     expect(Number.isFinite(box.height)).toBe(true);
     await node.drag({ xRatio: 0, yRatio: 0 }, { xRatio: 1, yRatio: 1 });
     await node.wait('enabled');
-    await driver.get(`file${BREAKOUT}`).selectFile({
+    await driver.get(fileTestId).selectFile({
       name: fileName,
       bytes: [9, 8, 7],
     });
     expect(fileInput.files?.[0]?.name).toBe(fileName);
-    const markers = [
-      'el?.getAttribute(',
-      'visibleText',
-      "el.type === 'range'",
-      "el.value = ''",
-      'scrollBy',
-      'x: r.x',
-      'DataTransfer',
-      "inline: 'center'",
-      'pointerdown',
-      'controlIsEnabled',
-    ];
-    for (const marker of markers) {
-      const matched = scripts.filter((script) => script.includes(marker));
-      expect(matched.length).toBeGreaterThan(0);
-      for (const script of matched) {
-        expect(script.includes(BREAKOUT)).toBe(false);
-        expect(script.includes('</script>')).toBe(false);
-        expect(script.includes('<')).toBe(false);
-        expect(script.includes('\u2028')).toBe(false);
-        expect(script.includes('\u2029')).toBe(false);
-        if (marker !== 'pointerdown') {
-          expect(script.includes('\\u003c')).toBe(true);
-          expect(script.includes('\\u2028')).toBe(true);
-        }
-      }
-    }
+    assertBreakoutScripts(scripts);
   } finally {
     await driver.close();
     await window.happyDOM.close();

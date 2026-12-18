@@ -83,8 +83,9 @@ async function bootProduction(): Promise<{ readonly wire: Wire }> {
       input instanceof Request && init === undefined
         ? input
         : new Request(href, init);
-    if (href.startsWith(IDP_URL)) return await google(request);
-    const host = hosts.get(new URL(href).origin);
+    const origin = new URL(href).origin;
+    if (origin === IDP_URL) return await google(request);
+    const host = hosts.get(origin);
     if (host === undefined) throw new Error(`no route to ${href}`);
     return await host.request(request);
   };
@@ -152,6 +153,17 @@ describe('oauth callback origin (black-box)', () => {
       );
       expect(code.length).toBeGreaterThan(0);
       expect((await exchange(wire, API, code)).ok).toBe(true);
+    }
+  );
+
+  test.each([
+    'https://accounts.idp.test.evil.example/token',
+    'https://accounts.idp.test@evil.example/token',
+  ])(
+    'a lookalike IdP URL %s is not the identity provider',
+    async (lookalike) => {
+      const { wire } = await bootProduction();
+      await expect(wire(lookalike)).rejects.toThrow(`no route to ${lookalike}`);
     }
   );
 
