@@ -386,7 +386,6 @@
   transform: none;
 }
 
-/* A visible activity mark is the status. Stopping it leaves a frozen spinner. */
 [data-reduced-motion="true"] :not([data-activity-motion]),
 [data-reduced-motion="true"] :not([data-activity-motion])::before,
 [data-reduced-motion="true"] :not([data-activity-motion])::after {

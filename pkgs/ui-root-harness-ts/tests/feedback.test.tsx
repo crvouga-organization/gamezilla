@@ -89,6 +89,10 @@ describe('Spinner', () => {
   });
 });
 
+function readSibling(path: string): Promise<string> {
+  return Bun.file(new URL(path, import.meta.url)).text();
+}
+
 describe('Spinner ring and provider', () => {
   test('the ring steps once per petal each revolution', async () => {
     const css = await Bun.file(
@@ -127,7 +131,9 @@ describe('Spinner ring and provider', () => {
       `animation-delay:-${300 % SPIN_DURATION_MS}ms`
     );
   });
+});
 
+describe('Visible activity marks', () => {
   // regression: frozen-visible-spinner
   test('a dial on screen steps before the first tap', () => {
     renderUi(() => (
@@ -151,28 +157,22 @@ describe('Spinner ring and provider', () => {
   });
 
   test('stylesheets do not stop a visible activity mark', async () => {
-    const read = (path: string) =>
-      Bun.file(new URL(path, import.meta.url)).text();
-    const spinner = await read(
-      '../../ui-root-client-ts/src/spinner/spinner.module.css'
-    );
-    const motion = await read('../../ui-root-client-ts/src/motion.css');
-    const skin = await read('../../ui-root-client-ts/skin.css');
-    const harness = await read(
-      '../../ui-shell-client-ts/src/harness-opening.css'
-    );
-    const browser = await read(
-      '../../ui-shell-client-ts/src/browser-opening.css'
-    );
-    const thinking = await read(
-      '../../game-ui-client-ts/src/game-ui.module.css'
+    const [spinner, harness, browser, thinking] = await Promise.all(
+      [
+        '../../ui-root-client-ts/src/spinner/spinner.module.css',
+        '../../ui-shell-client-ts/src/harness-opening.css',
+        '../../ui-shell-client-ts/src/browser-opening.css',
+        '../../game-ui-client-ts/src/game-ui.module.css',
+      ].map(readSibling)
     );
     for (const css of [spinner, harness, browser, thinking]) {
       expect(css).not.toContain('animation: none');
     }
+    const motion = await readSibling('../../ui-root-client-ts/src/motion.css');
     expect(motion).not.toMatch(
       /pullRefreshSpinning[\s\S]{0,120}animation:\s*none/
     );
+    const skin = await readSibling('../../ui-root-client-ts/skin.css');
     expect(skin).toContain(':not([data-activity-motion])');
     expect(skin).not.toContain('[data-reduced-motion="true"] *');
   });
