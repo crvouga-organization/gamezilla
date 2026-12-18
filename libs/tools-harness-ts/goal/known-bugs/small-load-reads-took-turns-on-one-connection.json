@@ -1,0 +1,4 @@
+{
+  "summary": "Once each database connection held one unanswered read, a load of fewer than five queries still opened only one connection up front. Reads written to run together, such as a signed-in person's two identity lookups or a permission check beside a topic read, waited in turn, adding a database round trip to the load. A load now opens a connection for each query beside the first, up to the five a request may use.",
+  "regressionTest": "pkgs/sql-client-postgres-server-ts/tests/read-lanes.test.ts"
+}
