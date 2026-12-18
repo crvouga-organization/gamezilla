@@ -182,3 +182,73 @@ test('accepting a pair reads its histories once and inserts both player pointers
     await pass.db.disconnect();
   }
 });
+
+async function yieldMicrotasks(steps: number): Promise<void> {
+  for (let i = 0; i < steps; i += 1) await Promise.resolve();
+}
+
+function createWaveTrackedTx(db: SqlTx, onWave?: (wave: number) => void) {
+  let inFlight = 0;
+  let waves = 0;
+  const track = async <T>(work: () => Promise<T>): Promise<T> => {
+    if (inFlight === 0) {
+      waves += 1;
+      onWave?.(waves);
+    }
+    inFlight += 1;
+    await yieldMicrotasks(2);
+    try {
+      return await work();
+    } finally {
+      inFlight -= 1;
+    }
+  };
+  return {
+    tx: {
+      query: (q) => track(() => db.query(q)),
+      run: (q) => track(() => db.run(q)),
+    } satisfies SqlTx,
+    waves: () => waves,
+  };
+}
+
+// regression: match-formation-waits-on-independent-writes
+test('accepting a pair pipelines reads and writes into two waves and stamps the match event with live serverNow', async () => {
+  const pass = await recordingTx([]);
+  try {
+    let clockMs = ports.nowMs;
+    const tracked = createWaveTrackedTx(pass.db, () => {
+      clockMs += 40;
+    });
+    let ids = 0;
+    await acceptGameMatch(
+      tracked.tx,
+      {
+        matchId: 'pipelined-pair',
+        participants: ['alice', 'bob'].map((ownerId) => ({
+          id: ownerId,
+          ownerId,
+          joinedAtMs: ports.nowMs,
+          data: { 'chess/time-control': '5+0' },
+          metadata: null,
+        })),
+      },
+      {
+        nowMs: ports.nowMs,
+        serverNow: () => new Date(clockMs),
+        tieBreak: () => true,
+        createId: () => `id-${++ids}`,
+      },
+      rules
+    );
+    expect(tracked.waves()).toBeLessThanOrEqual(2);
+    const events = await pass.db.query(sql<{ available_at: string }>`
+      SELECT available_at FROM outbox_events WHERE type = ${'chess-match/game-changed'}`);
+    expect(events).toHaveLength(1);
+    expect(Date.parse(events[0]?.available_at ?? '')).toBeGreaterThan(
+      ports.nowMs
+    );
+  } finally {
+    await pass.db.disconnect();
+  }
+});

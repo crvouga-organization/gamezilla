@@ -197,13 +197,22 @@ test('storybook integration: the label audit catches clipping inside and outside
     <style>button {width: 150px; height: 50px; white-space: nowrap}</style>
     <button style="width: 32px">Overflowing action</button>
     <button><span style="display:block;width:20px;overflow:hidden"><span class="controlLabel">Inner cutoff</span></span></button>
+    <button><span class="controlLabel" style="display:block;width:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Button ellipsis</span></button>
     <div style="overflow:clip;height:14px"><button>Parent cutoff</button></div>
     <div style="overflow:auto;width:72px"><button>Scrollable</button></div>
     <button><span class="controlLabel" style="visibility:hidden">Reserved</span>Visible</button>
+    <span class="badge" style="display:inline-flex;max-width:48px"><span class="controlLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Ellipsized badge label</span></span>
+    <span class="badge" style="display:inline-flex;max-width:48px"><span class="controlLabel" style="overflow:hidden;white-space:nowrap">Hard clipped badge</span></span>
   `);
   expect(
     (await controlLabelOverflows(page)).map((issue) => issue.label)
-  ).toEqual(['Overflowing action', 'Inner cutoff', 'Parent cutoff']);
+  ).toEqual([
+    'Overflowing action',
+    'Inner cutoff',
+    'Button ellipsis',
+    'Parent cutoff',
+    'Hard clipped badge',
+  ]);
 });
 
 test('storybook integration: a temporary resize after input fails the stability check', async ({

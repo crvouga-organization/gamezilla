@@ -5,6 +5,7 @@ import type {
   QueryResult,
   QueryResultRow,
 } from '@pkgs/sql-client-postgres-shared-ts/pg-types';
+import { schedulePipelinedCommit } from '@pkgs/sql-client-root-shared-ts/interface';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
@@ -143,6 +144,91 @@ test('SqlClientImplPgClient drains un-awaited in-flight tx queries before COMMIT
   expect(tracker.executed).toEqual([
     'BEGIN ISOLATION LEVEL SERIALIZABLE',
     'SELECT 42 AS n',
+    'COMMIT',
+  ]);
+});
+
+test('SqlClientImplPgClient pipelines COMMIT with the final wave when scheduled and blocks later queries', async () => {
+  const tracker = createWaveTrackingPgClient({ pipeline: true });
+  const db = new SqlClientImplPgClient(
+    tracker.client,
+    createPostgresDbScope('public'),
+    false
+  );
+
+  let postSealError: unknown;
+  await db.transaction(async (tx) => {
+    const query = tx.query(sql<{ n: number }>`SELECT 1 AS n`);
+    expect(schedulePipelinedCommit(tx)).toBe(true);
+    try {
+      await tx.query(sql<{ n: number }>`SELECT 2 AS n`);
+    } catch (error) {
+      postSealError = error;
+    }
+    await query;
+  });
+
+  expect(postSealError).toBeInstanceOf(Error);
+  if (postSealError instanceof Error) {
+    expect(postSealError.message).toContain('Transaction has already ended');
+  }
+  expect(tracker.executed).toEqual([
+    'BEGIN ISOLATION LEVEL SERIALIZABLE',
+    'SELECT 1 AS n',
+    'COMMIT',
+  ]);
+  expect(tracker.waves()).toBe(1);
+});
+
+test('SqlClientImplPgClient surfaces the original error without duplicate ROLLBACK when a final query fails before pipelined COMMIT', async () => {
+  const tracker = createWaveTrackingPgClient({
+    pipeline: true,
+    failOn: 'SELECT fail',
+  });
+  const db = new SqlClientImplPgClient(
+    tracker.client,
+    createPostgresDbScope('public'),
+    false
+  );
+
+  await expect(
+    db.transaction(async (tx) => {
+      const pending = tx.query(sql<{ n: number }>`SELECT fail`);
+      expect(schedulePipelinedCommit(tx)).toBe(true);
+      await pending;
+    })
+  ).rejects.toThrow('boom:SELECT fail');
+
+  expect(tracker.executed).toEqual([
+    'BEGIN ISOLATION LEVEL SERIALIZABLE',
+    'SELECT fail',
+    'COMMIT',
+  ]);
+  expect(tracker.executed).not.toContain('ROLLBACK');
+});
+
+test('SqlClientImplPgClient propagates pipelined COMMIT failure without sending ROLLBACK', async () => {
+  const tracker = createWaveTrackingPgClient({
+    pipeline: true,
+    failOn: 'COMMIT',
+  });
+  const db = new SqlClientImplPgClient(
+    tracker.client,
+    createPostgresDbScope('public'),
+    false
+  );
+
+  await expect(
+    db.transaction(async (tx) => {
+      const pending = tx.query(sql<{ n: number }>`SELECT 1 AS n`);
+      expect(schedulePipelinedCommit(tx)).toBe(true);
+      await pending;
+    })
+  ).rejects.toThrow('boom:COMMIT');
+
+  expect(tracker.executed).toEqual([
+    'BEGIN ISOLATION LEVEL SERIALIZABLE',
+    'SELECT 1 AS n',
     'COMMIT',
   ]);
 });

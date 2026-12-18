@@ -1,7 +1,10 @@
 import { bindIdentity } from '@pkgs/observability-root-shared-ts/identity-scope';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import {
+  type SqlClient,
+  schedulePipelinedCommit,
+} from '@pkgs/sql-client-root-shared-ts/interface';
 import { withScopedRequestCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { MutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
 import type {
@@ -78,17 +81,21 @@ async function prepareMutationNotifyIn(
         : {}),
       ...(deps.executors === undefined ? {} : { executors: deps.executors }),
     },
-    async ({ applied }) =>
-      deps.pubsub === undefined || applied.length === 0
-        ? undefined
-        : prepareMutationPush({
-            db: tx,
-            auth,
-            captures: applied.map((item) => item.capture),
-            topicMap: deps.topicMap,
-            rowImageFanout: deps.rowImageFanout === true,
-            now: deps.now,
-          })
+    async ({ applied }) => {
+      if (deps.pubsub === undefined || applied.length === 0) {
+        schedulePipelinedCommit(tx);
+        return undefined;
+      }
+      return prepareMutationPush({
+        db: tx,
+        auth,
+        captures: applied.map((item) => item.capture),
+        topicMap: deps.topicMap,
+        rowImageFanout: deps.rowImageFanout === true,
+        now: deps.now,
+        onFinalQuerySent: () => schedulePipelinedCommit(tx),
+      });
+    }
   );
   return { result, push: result.alongside };
 }

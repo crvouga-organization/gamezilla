@@ -132,36 +132,48 @@ function createTrackedTx(db: SqlTx) {
   };
 }
 
-// regression: move-save-writes-the-game-before-what-it-causes
-test('playMultiplayerMove on server pipelines reads and writes into minimal waves without duplicate game or owner queries', async () => {
+async function openSeededMoveDb() {
   const db = await openConformanceDb([
     ...MULTIPLAYER_TABLES,
     ...SPACES_TABLES,
     matchmakingOwners,
     billingSubscriptions,
   ]);
-  try {
-    await reconcileOutbox(db);
-    await db.run(sql`INSERT INTO spaces (id, title, host_id, host_member_id, host_account_id)
-      VALUES (${'space-1'}, ${'Room'}, ${'alice'}, ${'alice'}, ${'alice'})`);
-    await db.run(sql`INSERT INTO matchmaking_owners (id, current_id, available)
-      VALUES (${'alice'}, ${null}, ${false}), (${'bob'}, ${null}, ${false})`);
-    await seedMultiplayerGame(db, GAME);
-    await db.run(sql`INSERT INTO chess_multiplayer_players (id, owner_id, game_id)
-      VALUES (${'p-alice'}, ${'alice'}, ${GAME.id}), (${'p-bob'}, ${'bob'}, ${GAME.id})`);
+  await reconcileOutbox(db);
+  await db.run(sql`INSERT INTO spaces (id, title, host_id, host_member_id, host_account_id)
+    VALUES (${'space-1'}, ${'Room'}, ${'alice'}, ${'alice'}, ${'alice'})`);
+  await db.run(sql`INSERT INTO matchmaking_owners (id, current_id, available)
+    VALUES (${'alice'}, ${null}, ${false}), (${'bob'}, ${null}, ${false})`);
+  await seedMultiplayerGame(db, GAME);
+  await db.run(sql`INSERT INTO chess_multiplayer_players (id, owner_id, game_id)
+    VALUES (${'p-alice'}, ${'alice'}, ${GAME.id}), (${'p-bob'}, ${'bob'}, ${GAME.id})`);
+  return db;
+}
 
+// regression: move-save-writes-the-game-before-what-it-causes
+test('playMultiplayerMove on server pipelines reads and writes into minimal waves without duplicate game or owner queries', async () => {
+  const db = await openSeededMoveDb();
+  try {
     const tracker = createTrackedTx(db);
+    let clockMs = 1_000;
     let idSeq = 0;
     await playMultiplayerMoveMutation.run(
       {
-        tx: tracker.tx,
+        tx: {
+          query: async (q) => {
+            const rows = await tracker.tx.query(q);
+            clockMs += 50;
+            return rows;
+          },
+          run: (q) => tracker.tx.run(q),
+        },
         env: {
           actorId: 'alice',
           accountId: 'alice',
           deviceId: 'dev-1',
           isAnon: false,
           now: () => new Date(1_000),
-          serverNow: () => new Date(1_000),
+          serverNow: () => new Date(clockMs),
           createId: () => `id-${++idSeq}`,
           turnGames: GAMES,
         },
@@ -187,6 +199,10 @@ test('playMultiplayerMove on server pipelines reads and writes into minimal wave
       )
     ).toBe(false);
     expect(tracker.waves()).toBeLessThanOrEqual(2);
+    const published = await db.query(sql<{ available_at: string }>`
+      SELECT available_at FROM outbox_events WHERE type = ${'chess-match/game-changed'}`);
+    expect(published).toHaveLength(1);
+    expect(Date.parse(published[0]?.available_at ?? '')).toBeGreaterThan(1_000);
   } finally {
     await db.disconnect();
   }

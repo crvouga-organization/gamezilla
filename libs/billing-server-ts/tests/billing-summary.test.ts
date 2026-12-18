@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
+import { ownExternalAccounts } from '@libs/auth-shared-ts/own-external-accounts-query';
 import { billingSummary } from '@libs/billing-shared-ts/billing-summary-query';
+import { mySubscription } from '@libs/billing-shared-ts/my-subscription-query';
 import type { MembershipChange } from '@pkgs/billing-root-shared-ts/membership';
 import {
   createMembershipProviders,
@@ -7,6 +9,7 @@ import {
 } from '@pkgs/billing-root-shared-ts/providers';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { withScopedRequestCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
 import { createExternalReads } from '@pkgs/sync-engine-server-ts/external-reads';
@@ -271,11 +274,97 @@ describe('billingSummary, round trips', () => {
       auth: ACCOUNT,
     });
 
-    const stored = roundsReading(counted.rounds, 'credit_cents, confirmed_at');
-    expect(stored).toHaveLength(1);
+    const subscriptions = roundsReading(
+      counted.rounds,
+      'FROM billing_subscriptions'
+    );
+    expect(subscriptions).toHaveLength(1);
     expect(
       roundsReading(counted.rounds, 'FROM auth_external_accounts')
-    ).toEqual(stored);
+    ).toHaveLength(1);
     expect(asked).toEqual(['third:cus_third']);
+  });
+});
+
+async function seedSharedStartupBilling() {
+  const db = await dbs.open();
+  await offerBilling(db, true);
+  await linkCustomer(db, 'stub', 'cus_shared');
+  await db.run(
+    sql`INSERT INTO billing_subscriptions (id, account_id, provider, provider_subscription_id, price_key, status, current_period_end, cancel_at_period_end, credit_cents, confirmed_at)
+      VALUES (${'stub:sub_shared'}, ${'acc_1'}, ${'stub'}, ${'sub_shared'}, ${'monthly'}, ${'active'}, ${'2999-01-01T00:00:00.000Z'}, ${0}, ${500}, ${'2026-12-01T00:00:00.000Z'})`
+  );
+  const time = createHarnessClock({ startMs: NOW });
+  const providers = createMembershipProviders({
+    all: [stubProvider({ readLiveMembership: async () => null })],
+    checkout: 'stub',
+  });
+  const counted = byRound(db);
+  return {
+    counted,
+    deps: {
+      db: withScopedRequestCache(counted.db),
+      registry: queryRegistry([
+        ownExternalAccounts,
+        mySubscription,
+        billingSummary,
+      ]),
+      runners: resultRunnerRegistry([billingSummaryRunner(() => providers)]),
+      composed: {
+        external: createExternalReads({
+          now: time.clock.now,
+          timers: time.timers,
+        }),
+        timers: time.timers,
+      },
+      auth: {
+        ...ACCOUNT,
+        deviceId: 'dev_1',
+        now: () => new Date(time.clock.now()),
+      },
+      nextCheckpoint: () => 'cp_1',
+    },
+  };
+}
+
+test('startup batch shares billing_subscriptions and auth_external_accounts reads across queries', async () => {
+  const { counted, deps } = await seedSharedStartupBilling();
+  const [extRes, subRes, summaryRes] = await Promise.all([
+    runQuery(deps, { name: 'ownExternalAccounts', params: {} }),
+    runQuery(deps, { name: 'mySubscription', params: {} }),
+    runQuery(deps, { name: 'billingSummary', params: {} }),
+  ]);
+
+  expect(
+    roundsReading(counted.rounds, 'FROM billing_subscriptions')
+  ).toHaveLength(1);
+  expect(roundsReading(counted.rounds, 'auth_external_accounts')).toHaveLength(
+    1
+  );
+  expect(extRes).toMatchObject({ status: 'ok' });
+  expect(subRes).toMatchObject({
+    status: 'ok',
+    tables: {
+      billing_subscriptions: [
+        expect.objectContaining({
+          id: 'stub:sub_shared',
+          status: 'active',
+          credit_cents: 500,
+        }),
+      ],
+    },
+  });
+  expect(summaryRes).toMatchObject({
+    status: 'ok',
+    result: {
+      value: {
+        confirmedBy: 'materialized',
+        membership: expect.objectContaining({
+          provider: 'stub',
+          status: 'active',
+          credit_cents: 500,
+        }),
+      },
+    },
   });
 });

@@ -99,7 +99,12 @@ function BadgeHost(props: {
       })}
     >
       {props.dot}
-      <span class="text controlLabel text-center">{props.label}</span>
+      <span
+        class="text controlLabel text-center"
+        title={typeof props.label === 'string' ? props.label : undefined}
+      >
+        {props.label}
+      </span>
     </span>
   );
 }

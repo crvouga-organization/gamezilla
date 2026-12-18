@@ -43,6 +43,41 @@ export interface PostgresSqlClient extends SqlClient {
   readonly dbScope: PostgresDbScope;
 }
 
+const PIPELINED_COMMIT_SYMBOL = Symbol.for(
+  '@pkgs/sql-client-root-shared-ts/pipelined-commit'
+);
+
+class PipelinedCommitBox {
+  constructor(readonly commit: () => void) {}
+}
+
+export function attachPipelinedCommit<T extends object>(
+  target: T,
+  commit: () => void
+): T {
+  Reflect.set(target, PIPELINED_COMMIT_SYMBOL, new PipelinedCommitBox(commit));
+  return target;
+}
+
+export function schedulePipelinedCommit(tx: object): boolean {
+  const box: unknown = Reflect.get(tx, PIPELINED_COMMIT_SYMBOL);
+  if (!(box instanceof PipelinedCommitBox)) return false;
+  box.commit();
+  return true;
+}
+
+export function copyPipelinedCommit(source: object, target: object): void {
+  const box: unknown = Reflect.get(source, PIPELINED_COMMIT_SYMBOL);
+  if (
+    box instanceof PipelinedCommitBox &&
+    !(
+      Reflect.get(target, PIPELINED_COMMIT_SYMBOL) instanceof PipelinedCommitBox
+    )
+  ) {
+    Reflect.set(target, PIPELINED_COMMIT_SYMBOL, box);
+  }
+}
+
 export function assertQuery<T extends Record<string, unknown>>(
   query: Sql<T>,
   sqlClient: SqlClient
