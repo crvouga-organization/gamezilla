@@ -98,9 +98,7 @@ describe('the former name of the companion', () => {
     expect(hits("screenshot: 'chess-com-play-coach-2.png',")).toBe(0);
     expect(
       bannedWordViolations({
-        paths: [
-          'docs/competitor-ui-catalog/chess-com-play-coach-choose-coach-1.png',
-        ],
+        paths: ['docs/ui-inspo/chess-com-play-coach-choose-coach-1.png'],
         files: [
           {
             path: 'libs/word-tiles-shared-ts/src/word-tiles-lexicon-enable-data.ts',

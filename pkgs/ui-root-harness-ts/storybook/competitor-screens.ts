@@ -5,7 +5,7 @@ export type CompetitorScreen = {
   readonly storyTitle: string;
 };
 
-export const COMPETITOR_CATALOG = 'docs/competitor-ui-catalog';
+export const COMPETITOR_CATALOG = 'docs/ui-inspo';
 
 export const competitorScreens: readonly CompetitorScreen[] = [
   {
