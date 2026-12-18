@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone, opening the app while a space was minimized drew the screen's last controls (the New space button) and then, about half a second later, the minimized space's pill arrived above the tab bar and pushed them up 52px. The pill is read from local data after the first paint, so nothing could draw it sooner. The device now remembers it had a live space and holds the pill's row, empty, from the first frame until the read finds the pill or finds none.",
+  "regressionTest": "libs/spaces-client-ts/tests/space-dock-reservation.test.tsx"
+}

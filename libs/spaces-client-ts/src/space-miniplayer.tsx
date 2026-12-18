@@ -2,11 +2,12 @@ import { useLocalDbReady } from '@libs/app-env-client-ts/local-db-ready-context'
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createEffect, createMemo, Show } from 'solid-js';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
+import { useReportLiveSpaces } from './space-dock-reservation';
 import { resolveMiniplayerMode } from './space-miniplayer-layout';
 import { useRequestStopSpace } from './stop-space-modal-provider';
-import { useSpaceMiniplayerVisibleSpaceIds } from './use-space-miniplayer-visible-space-ids';
+import { useSpaceMiniplayerReading } from './use-space-miniplayer-visible-space-ids';
 
 const ReturnToSpace = deferredComponent(
   () => import('./return-to-space'),
@@ -23,9 +24,19 @@ const ActiveSpaces = deferredComponent(
 export function SpaceMiniplayer(): JSX.Element {
   const { paintReady } = useSyncEngine();
   const dbReady = useLocalDbReady();
-  const visibleSpaceIds = useSpaceMiniplayerVisibleSpaceIds();
+  const reading = useSpaceMiniplayerReading();
+  const reportLiveSpaces = useReportLiveSpaces();
   const spaceIds = createMemo(() =>
-    paintReady() && dbReady() ? visibleSpaceIds() : []
+    paintReady() && dbReady() ? reading.spaceIds() : []
+  );
+  createEffect(
+    () =>
+      paintReady() && dbReady() && reading.answered()
+        ? spaceIds().length
+        : undefined,
+    (count) => {
+      if (count !== undefined) reportLiveSpaces(count);
+    }
   );
   const requestStopSpace = useRequestStopSpace();
   const requestLeaveSpace = useRequestLeaveSpace();

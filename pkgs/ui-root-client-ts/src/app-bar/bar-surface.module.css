@@ -276,6 +276,9 @@
     0 0 0 var(--ui-ring-hairline) var(--ui-color-border);
   color: var(--ui-color-text);
 }
+.livePill[data-reserved="true"] {
+  visibility: hidden;
+}
 .livePill[data-placement="dock"] .pillExpand {
   display: inline-flex;
   align-items: center;
