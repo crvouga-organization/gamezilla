@@ -64,9 +64,9 @@
 .body:has(> [data-component="GameResultCard"] > :first-child [role="status"])
   .actions {
   --result-action-flex: 1 1 calc(50% - var(--ui-space-2));
-  --result-action-min-w: 0;
-  --result-action-max-w: calc(50% - var(--ui-space-1));
-  --result-action-solid-basis: calc(50% - var(--ui-space-2));
+  --result-action-min-w: max-content;
+  --result-action-max-w: none;
+  --result-action-solid-basis: 100%;
 }
 .body:has(> [data-component="GameResultCard"] > :first-child [role="status"])
   .actions:not(:empty) {

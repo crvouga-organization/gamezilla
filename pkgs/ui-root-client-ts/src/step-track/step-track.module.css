@@ -47,6 +47,9 @@
   align-items: flex-start;
   min-width: 0;
 }
+.step:not(:has(> .action)) > .body {
+  grid-column: 2 / -1;
+}
 .name {
   overflow-wrap: anywhere;
   color: var(--ui-color-text);

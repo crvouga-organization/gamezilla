@@ -3,6 +3,7 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { ModalBody, ModalButton, ModalFooter } from '../modal-parts/index';
 import { ResponsiveSurface } from '../responsive-surface/index';
+import { useLayoutMode } from '../use-layout-mode';
 
 export type ConfirmationModalProps = {
   visible: boolean;
@@ -45,6 +46,7 @@ export type ConfirmationModalProps = {
  */
 export function ConfirmationModal(props: ConfirmationModalProps): JSX.Element {
   const { t } = useLingui();
+  const mode = useLayoutMode();
   const handleConfirm = (): void => {
     props.onConfirm();
   };
@@ -55,7 +57,7 @@ export function ConfirmationModal(props: ConfirmationModalProps): JSX.Element {
       closable
       title={props.title}
       presentation="modal"
-      size="small"
+      size={mode() === 'wide' ? 'medium' : 'small'}
       inset
       dataSet={{ component: 'ConfirmationModal', ...props.dataSet }}
     >

@@ -140,7 +140,7 @@ function HostActions(props: SpaceSetupTemplateProps): JSX.Element {
           <Button
             title={t`Choose another game`}
             intent="neutral"
-            variant="ghost"
+            variant="outline"
             fullWidth
             onClick={() => change()()}
             dataSet={{ action: 'change-game' }}

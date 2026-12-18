@@ -16,18 +16,18 @@
       "$description": "Lowest raised plastic: panels, cards (`--surface-1`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1451, 0.1412, 0.1647],
+        "components": [0.149, 0.1451, 0.1725],
         "alpha": 1,
-        "hex": "#25242a"
+        "hex": "#26252c"
       }
     },
     "surface2": {
       "$description": "Card highlight stop; secondary keys (`--surface-2`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1882, 0.1843, 0.2118],
+        "components": [0.1922, 0.1882, 0.2196],
         "alpha": 1,
-        "hex": "#302f36"
+        "hex": "#313038"
       }
     },
     "surface3": {
@@ -254,9 +254,9 @@
       "$description": "Secondary ink (`--text-muted`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.7098, 0.702, 0.7451],
+        "components": [0.7529, 0.7451, 0.7922],
         "alpha": 1,
-        "hex": "#b5b3be"
+        "hex": "#c0beca"
       }
     },
     "textFaint": {
@@ -273,7 +273,7 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [1.0, 1.0, 1.0],
-        "alpha": 0.08,
+        "alpha": 0.15,
         "hex": "#ffffff"
       }
     },
@@ -397,7 +397,7 @@
       "$description": "The hairline around a text field at rest.",
       "$value": "{color.outline}",
       "$extensions": {
-        "ui.alpha": 0.45
+        "ui.alpha": 0.62
       }
     },
     "bannerAccent": {
@@ -528,9 +528,12 @@
       "$value": "{color.sky}"
     },
     "infoSurface": {
-      "$value": "{color.sky}",
-      "$extensions": {
-        "ui.alpha": 0.14
+      "$description": "Sky 14% painted over bg, opaque so info text holds AA on sheets and overlays too.",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1333, 0.1882, 0.2431],
+        "alpha": 1,
+        "hex": "#22303e"
       }
     },
     "live": {
@@ -981,7 +984,7 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [0, 0, 0],
-        "alpha": 0.6,
+        "alpha": 0.46,
         "hex": "#000000"
       }
     },
@@ -1833,6 +1836,14 @@
         "components": [0.902, 0.8196, 0.8431],
         "alpha": 1,
         "hex": "#e6d1d7"
+      }
+    },
+    "infoSurface": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.8392, 0.902, 0.9608],
+        "alpha": 1,
+        "hex": "#d6e6f5"
       }
     },
     "$type": "color",

@@ -162,7 +162,7 @@ export function createVisionBatcher(
   }
 ): VisionBatcher {
   const batchSize = Math.max(1, options.batchSize ?? 16);
-  const maxDelayMs = Math.max(1, options.maxDelayMs ?? 8);
+  const maxDelayMs = Math.max(1, options.maxDelayMs ?? 20);
   const originMs = options.originMs ?? options.now();
   const queue: PendingItem[] = [];
   const stats: MutableStats = {

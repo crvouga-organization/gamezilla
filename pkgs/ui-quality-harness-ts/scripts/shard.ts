@@ -3,41 +3,37 @@ import { readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import type { Browser, Page } from '@playwright/test';
+import type { Browser } from '@playwright/test';
 import * as ort from 'onnxruntime-node';
+import type { DefectEmbeddingBank } from '../src/feedback';
 import {
-  computePatchHotspots,
-  type DefectEmbeddingBank,
-  evaluateDefectFeedback,
-  highlightUiElements,
-} from '../src/feedback';
-import {
+  type DecodedPromptBank,
   decodeDefectBank,
+  decodePromptBank,
   type ManifestScenario,
   parseUiQualityManifest,
   storyIframeUrl,
 } from '../src/manifest';
-import type {
-  ScreenScoreRecord,
-  ScreenTimings,
-  ShardOutput,
-} from '../src/report';
+import type { ScreenScoreRecord, ShardOutput } from '../src/report';
+import { partitionBalanced } from '../src/scoring';
 import {
-  decodeFloat32Base64,
-  partitionBalanced,
-  scoreAgainstPrompts,
-} from '../src/scoring';
-import {
+  buildAuditTreeInitScript,
   captureStoryFrame,
+  closeWorkerPage,
   ensureFreshPage,
   launchPinnedBrowser,
   openWorkerPage,
   startStaticStorybook,
+  type WorkerPageHandle,
 } from './browser-pool';
 import {
+  buildScoredOutcome,
+  type CapturedFrame,
   type HighlightCandidate,
   recordHighlight,
   screenshotToClipCrops,
+  toScreenTimings,
+  writeRawScreenshot,
 } from './crops';
 import { ensureUiClipModels } from './model-store';
 import { persistShardArtifacts } from './report-cli';
@@ -45,15 +41,7 @@ import {
   createVisionBatcher,
   type TraceEvent,
   type VisionBatcher,
-  type VisionEncodingResult,
 } from './vision-batcher';
-
-type Viewport = { width: number; height: number };
-
-type ScoredOutcome = {
-  readonly record: ScreenScoreRecord;
-  readonly highlight: HighlightCandidate;
-};
 
 type ShardRunOptions = {
   readonly manifestPath: string;
@@ -65,6 +53,7 @@ type ShardRunOptions = {
   readonly batchSize: number;
   readonly thumbnails: number;
   readonly ortThreads?: number;
+  readonly saveScreenshotsDir?: string;
 };
 
 type ShardAccumulator = {
@@ -77,138 +66,17 @@ type ShardAccumulator = {
 
 type WorkerContext = {
   readonly baseUrl: string;
+  readonly auditInitScript: string;
   readonly batcher: VisionBatcher;
+  readonly promptBank: DecodedPromptBank | null;
   readonly defectBank: DefectEmbeddingBank;
   readonly accumulator: ShardAccumulator;
   readonly highlightLimit: number;
   readonly originMs: number;
+  readonly saveScreenshotsDir?: string;
+  readonly pendingPost: Set<Promise<void>>;
+  readonly maxPendingPost: number;
 };
-
-type WorkerState = {
-  readonly page: Page;
-  readonly viewport: Viewport;
-  readonly workerId: number;
-};
-
-function buildScoredOutcome(options: {
-  readonly scenario: ManifestScenario;
-  readonly frame: Awaited<ReturnType<typeof captureStoryFrame>>;
-  readonly prepared: Awaited<ReturnType<typeof screenshotToClipCrops>>;
-  readonly encoded: VisionEncodingResult;
-  readonly defectBank: DefectEmbeddingBank;
-  readonly timings: ScreenTimings;
-}): ScoredOutcome {
-  const { scenario, frame, prepared, encoded, defectBank, timings } = options;
-  const posEmb = decodeFloat32Base64(scenario.posEmbedding);
-  const negEmb = decodeFloat32Base64(scenario.negEmbedding);
-  const scored = scoreAgainstPrompts(encoded.imageEmbedding, posEmb, negEmb);
-  const hotspots = computePatchHotspots({
-    patchEmbeddings: encoded.patchEmbeddings,
-    plan: prepared.plan,
-    origWidth: prepared.width,
-    origHeight: prepared.height,
-    posEmbedding: posEmb,
-    negEmbedding: negEmb,
-    bank: defectBank,
-  });
-  const elements = highlightUiElements(frame.domElements, hotspots);
-  return {
-    highlight: {
-      key: scenario.key,
-      score: scored.score,
-      width: prepared.width,
-      height: prepared.height,
-      png: frame.png,
-      hotspots,
-      elements,
-    },
-    record: {
-      key: scenario.key,
-      storyId: scenario.storyId,
-      title: scenario.title,
-      storyName: scenario.storyName,
-      width: scenario.width,
-      height: scenario.height,
-      caption: scenario.caption,
-      crops: prepared.crops.length,
-      ...scored,
-      captureMs: Math.round(
-        frame.navMs +
-          frame.readyMs +
-          frame.fontsMs +
-          frame.domMs +
-          frame.screenshotMs
-      ),
-      timings,
-      feedbackWords: evaluateDefectFeedback(encoded.imageEmbedding, defectBank),
-      highlightedElements: elements,
-      hotspots: hotspots.slice(0, 6),
-    },
-  };
-}
-
-function toScreenTimings(
-  frame: Awaited<ReturnType<typeof captureStoryFrame>>,
-  cropMs: number,
-  inferenceWaitMs: number,
-  totalMs: number
-): ScreenTimings {
-  return {
-    navMs: Math.round(frame.navMs),
-    readyMs: Math.round(frame.readyMs),
-    fontsMs: Math.round(frame.fontsMs),
-    domMs: Math.round(frame.domMs),
-    screenshotMs: Math.round(frame.screenshotMs),
-    cropMs: Math.round(cropMs),
-    inferenceWaitMs: Math.round(inferenceWaitMs),
-    totalMs,
-  };
-}
-
-async function captureAndScoreOne(
-  ctx: WorkerContext,
-  state: WorkerState,
-  scenario: ManifestScenario
-): Promise<ScoredOutcome> {
-  const started = performance.now();
-  const frame = await captureStoryFrame({
-    page: state.page,
-    url: storyIframeUrl(ctx.baseUrl, scenario),
-    width: scenario.width,
-    height: scenario.height,
-    viewport: state.viewport,
-    now: () => performance.now(),
-  });
-  const tCrop = performance.now();
-  const prepared = await screenshotToClipCrops(frame.png);
-  const cropMs = performance.now() - tCrop;
-  const tInfer = performance.now();
-  const encoded = await ctx.batcher.encode(prepared.crops);
-  const inferenceWaitMs = performance.now() - tInfer;
-  const totalMs = Math.round(performance.now() - started);
-  const outcome = buildScoredOutcome({
-    scenario,
-    frame,
-    prepared,
-    encoded,
-    defectBank: ctx.defectBank,
-    timings: toScreenTimings(frame, cropMs, inferenceWaitMs, totalMs),
-  });
-  ctx.accumulator.traces.push({
-    name: scenario.key,
-    cat: 'screen',
-    ph: 'X',
-    ts: Math.round((started - ctx.originMs) * 1000),
-    dur: totalMs * 1000,
-    pid: 1,
-    tid: state.workerId,
-    args: {
-      scorePct: Math.round(outcome.record.score * 1000) / 10,
-      crops: prepared.crops.length,
-    },
-  });
-  return outcome;
-}
 
 const PROGRESS_INTERVAL = 100;
 
@@ -226,13 +94,51 @@ function logShardProgress(
   );
 }
 
-async function scoreScenarioIntoAccumulator(
-  ctx: WorkerContext,
-  state: WorkerState,
-  scenario: ManifestScenario
-): Promise<void> {
+async function scoreCapturedFrame(options: {
+  readonly ctx: WorkerContext;
+  readonly scenario: ManifestScenario;
+  readonly frame: CapturedFrame;
+  readonly started: number;
+  readonly workerId: number;
+  readonly total: number;
+}): Promise<void> {
+  const { ctx, scenario, frame, started, workerId, total } = options;
   try {
-    const outcome = await captureAndScoreOne(ctx, state, scenario);
+    const tCrop = performance.now();
+    const prepared = await screenshotToClipCrops(frame.png);
+    const cropMs = performance.now() - tCrop;
+    const tInfer = performance.now();
+    const encoded = await ctx.batcher.encode(prepared.crops);
+    const inferenceWaitMs = performance.now() - tInfer;
+    const totalMs = Math.round(performance.now() - started);
+    const rawScreenshot = ctx.saveScreenshotsDir
+      ? writeRawScreenshot(ctx.saveScreenshotsDir, scenario.key, frame.png)
+      : undefined;
+    const outcome = buildScoredOutcome({
+      scenario,
+      frame,
+      prepared,
+      encoded,
+      promptBank: ctx.promptBank,
+      defectBank: ctx.defectBank,
+      timings: toScreenTimings(frame, cropMs, inferenceWaitMs, totalMs),
+      ...(rawScreenshot ? { rawScreenshot } : {}),
+    });
+    ctx.accumulator.traces.push({
+      name: scenario.key,
+      cat: 'screen',
+      ph: 'X',
+      ts: Math.round((started - ctx.originMs) * 1000),
+      dur: totalMs * 1000,
+      pid: 1,
+      tid: workerId,
+      args: {
+        scorePct: Math.round(outcome.record.score * 1000) / 10,
+        crops: prepared.crops.length,
+        violations: outcome.record.violations.length,
+        warnings: outcome.record.warnings.length,
+      },
+    });
     ctx.accumulator.results.push(outcome.record);
     recordHighlight(
       ctx.accumulator.highlights,
@@ -244,7 +150,58 @@ async function scoreScenarioIntoAccumulator(
       key: scenario.key,
       message: error instanceof Error ? error.message : String(error),
     });
+  } finally {
+    logShardProgress(ctx.accumulator, total, ctx.originMs);
   }
+}
+
+async function captureWithRetry(
+  ctx: WorkerContext,
+  browser: Browser,
+  current: WorkerPageHandle,
+  scenario: ManifestScenario
+): Promise<{
+  readonly handle: WorkerPageHandle;
+  readonly frame: CapturedFrame;
+}> {
+  const url = storyIframeUrl(ctx.baseUrl, scenario);
+  let handle = current;
+  try {
+    const frame = await captureStoryFrame({
+      handle,
+      url,
+      storyId: scenario.storyId,
+      globals: scenario.globals,
+      width: scenario.width,
+      height: scenario.height,
+      now: () => performance.now(),
+    });
+    return { handle, frame };
+  } catch {
+    handle = await ensureFreshPage(browser, handle, ctx.auditInitScript, true);
+    const frame = await captureStoryFrame({
+      handle,
+      url,
+      storyId: scenario.storyId,
+      globals: scenario.globals,
+      width: scenario.width,
+      height: scenario.height,
+      now: () => performance.now(),
+    });
+    return { handle, frame };
+  }
+}
+
+function enqueuePostProcess(
+  ctx: WorkerContext,
+  task: Promise<void>
+): Promise<void> {
+  ctx.pendingPost.add(task);
+  void task.finally(() => {
+    ctx.pendingPost.delete(task);
+  });
+  if (ctx.pendingPost.size < ctx.maxPendingPost) return Promise.resolve();
+  return Promise.race(ctx.pendingPost);
 }
 
 async function runWorkerLoop(
@@ -253,43 +210,81 @@ async function runWorkerLoop(
   assigned: readonly ManifestScenario[],
   workerId: number
 ): Promise<void> {
-  let page = await openWorkerPage(browser);
-  let handledOnPage = 0;
-  const viewport: Viewport = { width: 390, height: 844 };
+  let handle = await openWorkerPage(browser, ctx.auditInitScript);
   try {
     for (let guard = 0; guard < assigned.length; guard++) {
       const scenario = assigned[ctx.accumulator.cursor];
       ctx.accumulator.cursor += 1;
       if (!scenario) break;
-      const refreshed = await ensureFreshPage(
-        browser,
-        page,
-        handledOnPage,
-        viewport
-      );
-      page = refreshed.page;
-      handledOnPage = refreshed.handled + 1;
-      await scoreScenarioIntoAccumulator(
-        ctx,
-        { page, viewport, workerId },
-        scenario
-      );
-      logShardProgress(ctx.accumulator, assigned.length, ctx.originMs);
+      handle = await ensureFreshPage(browser, handle, ctx.auditInitScript);
+      const started = performance.now();
+      try {
+        const captured = await captureWithRetry(ctx, browser, handle, scenario);
+        handle = captured.handle;
+        handle.handled += 1;
+        await enqueuePostProcess(
+          ctx,
+          scoreCapturedFrame({
+            ctx,
+            scenario,
+            frame: captured.frame,
+            started,
+            workerId,
+            total: assigned.length,
+          })
+        );
+      } catch (error) {
+        handle = await ensureFreshPage(
+          browser,
+          handle,
+          ctx.auditInitScript,
+          true
+        );
+        ctx.accumulator.errors.push({
+          key: scenario.key,
+          message: error instanceof Error ? error.message : String(error),
+        });
+        logShardProgress(ctx.accumulator, assigned.length, ctx.originMs);
+      }
     }
   } finally {
-    await page
-      .context()
-      .close()
-      .catch(() => undefined);
+    await closeWorkerPage(handle);
   }
 }
 
 type ShardPoolRuntime = {
   readonly session: ort.InferenceSession;
   readonly assigned: readonly ManifestScenario[];
+  readonly promptBank: DecodedPromptBank | null;
   readonly defectBank: DefectEmbeddingBank;
   readonly originMs: number;
 };
+
+function createWorkerContext(options: {
+  readonly run: ShardRunOptions;
+  readonly runtime: ShardPoolRuntime;
+  readonly baseUrl: string;
+  readonly auditInitScript: string;
+  readonly batcher: VisionBatcher;
+  readonly accumulator: ShardAccumulator;
+  readonly workers: number;
+}): WorkerContext {
+  return {
+    baseUrl: options.baseUrl,
+    auditInitScript: options.auditInitScript,
+    batcher: options.batcher,
+    promptBank: options.runtime.promptBank,
+    defectBank: options.runtime.defectBank,
+    accumulator: options.accumulator,
+    highlightLimit: options.run.thumbnails,
+    originMs: options.runtime.originMs,
+    ...(options.run.saveScreenshotsDir
+      ? { saveScreenshotsDir: options.run.saveScreenshotsDir }
+      : {}),
+    pendingPost: new Set(),
+    maxPendingPost: Math.max(8, options.workers * 3),
+  };
+}
 
 async function executeShardPool(
   options: ShardRunOptions,
@@ -308,6 +303,7 @@ async function executeShardPool(
     originMs: runtime.originMs,
     onTrace: (event) => accumulator.traces.push(event),
   });
+  const auditInitScript = await buildAuditTreeInitScript();
   const tServer = performance.now();
   const server = startStaticStorybook(options.storybookDir);
   const serverStartMs = performance.now() - tServer;
@@ -318,14 +314,15 @@ async function executeShardPool(
     1,
     Math.min(options.concurrency, runtime.assigned.length || 1)
   );
-  const ctx: WorkerContext = {
+  const ctx = createWorkerContext({
+    run: options,
+    runtime,
     baseUrl: server.baseUrl,
+    auditInitScript,
     batcher,
-    defectBank: runtime.defectBank,
     accumulator,
-    highlightLimit: options.thumbnails,
-    originMs: runtime.originMs,
-  };
+    workers,
+  });
   const tWork = performance.now();
   try {
     await Promise.all(
@@ -333,6 +330,7 @@ async function executeShardPool(
         runWorkerLoop(ctx, browser, runtime.assigned, idx + 1)
       )
     );
+    await Promise.all(ctx.pendingPost);
     await batcher.flush();
   } finally {
     await browser.close();
@@ -348,12 +346,13 @@ async function executeShardPool(
   };
 }
 
-function sortByViewport(
+function sortByViewportAndStory(
   scenarios: readonly ManifestScenario[]
 ): ManifestScenario[] {
   return [...scenarios].sort((a, b) => {
     if (a.width !== b.width) return a.width - b.width;
     if (a.height !== b.height) return a.height - b.height;
+    if (a.storyId !== b.storyId) return a.storyId < b.storyId ? -1 : 1;
     return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
   });
 }
@@ -365,7 +364,7 @@ export async function runUiQualityShard(
   const manifest = parseUiQualityManifest(
     readFileSync(options.manifestPath, 'utf8')
   );
-  const assigned = sortByViewport(
+  const assigned = sortByViewportAndStory(
     partitionBalanced(manifest.scenarios, options.shard)
   );
   const tModel = performance.now();
@@ -384,6 +383,7 @@ export async function runUiQualityShard(
   const run = await executeShardPool(options, {
     session,
     assigned,
+    promptBank: decodePromptBank(manifest.promptBank),
     defectBank: decodeDefectBank(manifest.defectBank),
     originMs,
   }).finally(() => session.release());
@@ -422,10 +422,11 @@ if (import.meta.main) {
       'model-dir': { type: 'string', default: join(cacheDir, 'models') },
       out: { type: 'string', default: join(cacheDir, 'shards') },
       shard: { type: 'string', default: '1/1' },
-      concurrency: { type: 'string', default: '3' },
-      'batch-size': { type: 'string', default: '16' },
+      concurrency: { type: 'string', default: '4' },
+      'batch-size': { type: 'string', default: '24' },
       thumbnails: { type: 'string', default: '16' },
       'ort-threads': { type: 'string' },
+      'save-screenshots': { type: 'string' },
     },
   });
   const ortThreads = values['ort-threads']
@@ -442,6 +443,9 @@ if (import.meta.main) {
     thumbnails: Number(values.thumbnails),
     ...(ortThreads !== undefined && Number.isFinite(ortThreads)
       ? { ortThreads }
+      : {}),
+    ...(values['save-screenshots']
+      ? { saveScreenshotsDir: resolve(values['save-screenshots']) }
       : {}),
   });
   process.stdout.write(

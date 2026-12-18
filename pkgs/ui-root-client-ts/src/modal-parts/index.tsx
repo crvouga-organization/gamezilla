@@ -118,7 +118,7 @@ const MODAL_BUTTON_FACE: Record<
 > = {
   default: { intent: 'primary', variant: 'solid' },
   destructive: { intent: 'danger', variant: 'solid' },
-  cancel: { intent: 'neutral', variant: 'ghost' },
+  cancel: { intent: 'neutral', variant: 'outline' },
 };
 
 /** Action button used inside {@link ModalFooter}; backed by {@link Button}. */
