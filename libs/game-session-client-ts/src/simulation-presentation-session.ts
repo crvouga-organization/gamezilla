@@ -25,6 +25,7 @@ type PresentationOptions = {
   readonly origin?: () => SimulationOrigin;
   readonly onDevice?: boolean;
   readonly watching: () => boolean;
+  readonly seated?: () => boolean;
   readonly isReady: () => boolean;
   readonly send: (message: Signal) => string | null;
   readonly subscribeSignal: (receive: (message: Signal) => void) => () => void;
@@ -47,6 +48,11 @@ function startPresentationLoop(
     frames: options.frames,
     ...(options.visibility !== undefined && { visibility: options.visibility }),
     ...(options.framed !== undefined && { framed: options.framed }),
+    playing: (shown) =>
+      !shown.paused &&
+      !shown.stale &&
+      !options.watching() &&
+      (options.seated?.() ?? true),
     refresh,
     release: () => replica.release(),
     changed: options.changed,

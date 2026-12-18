@@ -63,6 +63,7 @@ type RoomSimulationOptions = {
     typeof connectSimulationPresentation
   >[0]['accepted'];
   readonly steered?: (steering: Readonly<Record<string, string>>) => void;
+  readonly seated?: () => boolean;
 };
 
 type RoomSignalReceiver = Parameters<
@@ -144,6 +145,14 @@ function refreshOnceSettled(
   else local.flush().then(refresh, failed);
 }
 
+function devicePorts({ frames, visibility, seated }: RoomSimulationOptions) {
+  return {
+    ...(frames === undefined ? {} : { frames }),
+    ...(visibility === undefined ? {} : { visibility }),
+    ...(seated === undefined ? {} : { seated }),
+  };
+}
+
 function connectSimulationDevice(
   options: RoomSimulationOptions,
   ownsControl: () => boolean,
@@ -161,10 +170,7 @@ function connectSimulationDevice(
   const connection = connectSimulationPresentation({
     simulation: definition,
     clock,
-    ...(options.frames === undefined ? {} : { frames: options.frames }),
-    ...(options.visibility === undefined
-      ? {}
-      : { visibility: options.visibility }),
+    ...devicePorts(options),
     framed: simulationFrameMeasures(mode),
     onDevice: local !== null,
     watching: () => !ownsControl(),

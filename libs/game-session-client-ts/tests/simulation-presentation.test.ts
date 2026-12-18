@@ -176,3 +176,53 @@ test('a court that has not moved is not encoded again on every refresh', () => {
     connection.dispose();
   }
 });
+
+test.each([
+  ['running court', false, false, true],
+  ['paused court', true, false, false],
+  ['watched court', false, true, false],
+] as const)(
+  'refreshes of a %s are judged only when it is being played',
+  (_, paused, watching, judged) => {
+    const time = createHarnessClock();
+    const intervals: number[] = [];
+    const { connection, listeners } = connectRaceCourt(time, {
+      generation: () => 'race:1',
+      isReady: () => true,
+      watching: () => watching,
+      framed: (interval) => intervals.push(interval),
+    });
+    try {
+      connection.refresh();
+      listeners.receive(snapshot('race:1', paused));
+      for (let ms = 0; ms < 500; ms += 10) time.clock.advance(10);
+      expect(intervals.length > 0).toBe(judged);
+    } finally {
+      connection.dispose();
+    }
+  }
+);
+
+test('refreshes are not judged while the court is out of date', () => {
+  const time = createHarnessClock();
+  let ready = true;
+  let judged = 0;
+  const { connection, listeners } = connectRaceCourt(time, {
+    generation: () => 'race:1',
+    isReady: () => ready,
+    framed: () => judged++,
+  });
+  try {
+    connection.refresh();
+    listeners.receive(snapshot('race:1', false));
+    for (let ms = 0; ms < 200; ms += 10) time.clock.advance(10);
+    expect(judged).toBeGreaterThan(0);
+    ready = false;
+    for (let ms = 0; ms < 100; ms += 10) time.clock.advance(10);
+    const whenItWentStale = judged;
+    for (let ms = 0; ms < 300; ms += 10) time.clock.advance(10);
+    expect(judged).toBe(whenItWentStale);
+  } finally {
+    connection.dispose();
+  }
+});

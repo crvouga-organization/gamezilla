@@ -23,6 +23,8 @@ export type RaceCourtOptions = {
   readonly sent?: unknown[];
   readonly changed?: (view: SimulationPresentation) => void;
   readonly simulation?: Options['simulation'];
+  readonly watching?: () => boolean;
+  readonly framed?: (intervalMs: number) => void;
 };
 
 export function connectRaceCourt(time: HarnessTime, options: RaceCourtOptions) {
@@ -31,7 +33,8 @@ export function connectRaceCourt(time: HarnessTime, options: RaceCourtOptions) {
     roomChanged: () => {},
   };
   const connection = connectSimulationPresentation({
-    watching: () => false,
+    watching: options.watching ?? (() => false),
+    ...(options.framed === undefined ? {} : { framed: options.framed }),
     simulation:
       options.simulation ??
       present(

@@ -60,7 +60,8 @@ type SimulationSignals = ReturnType<typeof createSimulationSignals>;
 function useSimulationLink(
   current: Accessor<GameSession | null>,
   myId: Accessor<string>,
-  signals: SimulationSignals
+  signals: SimulationSignals,
+  seated: () => boolean
 ) {
   const rules = useTurnGames();
   const clock = useClock();
@@ -89,6 +90,7 @@ function useSimulationLink(
         signals.setElsewhere(connection?.runsElsewhere() ?? false);
       },
       steered: signals.setSteering,
+      seated,
       failed: (error) => {
         signals.setError(true);
         reportStopped(logger, error);
@@ -116,7 +118,17 @@ export function useRoomSimulation(
   const spaceId = useSpaceRoomSessionId();
   const entry = useSpaceOpenRoomEntry(() => spaceId() ?? '');
   const signals = createSimulationSignals();
-  const link = useSimulationLink(current, myId, signals);
+  const sides = useSteeredSides(current, myId, allowed, {
+    steering: signals.steering,
+    elsewhere: signals.elsewhere,
+    clientId: () => entry()?.clientId,
+  });
+  const link = useSimulationLink(
+    current,
+    myId,
+    signals,
+    () => untrack(sides.here).length > 0
+  );
   const key = useSimulationKey(current, myId);
   createEffect(
     () => ({ attempt: signals.attempt(), entry: entry(), id: key() }),
@@ -129,11 +141,6 @@ export function useRoomSimulation(
       return link.connect(now.entry);
     }
   );
-  const sides = useSteeredSides(current, myId, allowed, {
-    steering: signals.steering,
-    elsewhere: signals.elsewhere,
-    clientId: () => entry()?.clientId,
-  });
   const controls = useSimulationControls(link.connection, sides, {
     paused: signals.paused,
     stale: createSettledConnectionLoss(signals.stale),
