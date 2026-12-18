@@ -161,14 +161,19 @@ export function registerMultiplayerNoticeActions(): void {
           'NOTIFICATIONS_UNKNOWN_ACTION',
           `Unknown multiplayer notice action: ${ctx.actionId}`
         );
-      await ctx.db.transaction((tx) =>
+      const rows = await ctx.db.transaction((tx) =>
         dismissMultiplayerResultNotice(
           tx,
           { gameId, userId: ctx.actorId },
           ctx.clock.now()
         )
       );
-      return { notifyUserIds: [ctx.actorId], tables: ['notifications'] };
+      if (rows.length === 0) return { notifyUserIds: [], tables: [] };
+      return {
+        notifyUserIds: [ctx.actorId],
+        tables: ['notifications'],
+        rows: { notifications: rows },
+      };
     }
   );
 }
