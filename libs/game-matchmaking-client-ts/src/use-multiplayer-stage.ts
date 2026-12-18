@@ -195,6 +195,35 @@ export function useMultiplayerConfirm(
   };
 }
 
+type MenuSearchStep = 'skip' | 'wait' | 'find';
+
+function menuSearchHeld(facts: {
+  readonly requested: boolean;
+  readonly readOnly: boolean;
+  readonly checking: boolean;
+  readonly online: boolean;
+}): boolean {
+  return !facts.requested || facts.readOnly || facts.checking || !facts.online;
+}
+
+function menuSearchStep(facts: {
+  readonly requested: boolean;
+  readonly readOnly: boolean;
+  readonly checking: boolean;
+  readonly online: boolean;
+  readonly stage: MultiplayerStage;
+  readonly seeks: boolean;
+  readonly returnInstead: boolean;
+  readonly loading: boolean;
+  readonly hydrated: boolean;
+}): MenuSearchStep {
+  if (menuSearchHeld(facts)) return 'skip';
+  if (facts.stage === 'loading') return 'wait';
+  if (facts.stage !== 'idle' || !facts.seeks || facts.returnInstead)
+    return 'skip';
+  return facts.loading || !facts.hydrated ? 'wait' : 'find';
+}
+
 export function useMenuSearch(
   props: { data: MultiplayerData; controls: MultiplayerControlsModel },
   screen: {
@@ -208,21 +237,18 @@ export function useMenuSearch(
     useGameLaunch(SHARED_MATCHMAKING_SCREEN) === 'play'
   );
   createEffect(
-    () => {
-      if (!requested() || device?.readOnly || !sync.status().online)
-        return 'skip';
-      const stage = screen.stage();
-      if (stage === 'loading') return 'wait';
-      if (
-        stage !== 'idle' ||
-        !props.data.seeksForSpace() ||
-        props.controls.returnInstead()
-      )
-        return 'skip';
-      return props.controls.loading() || !screen.finding.hydrated()
-        ? 'wait'
-        : 'find';
-    },
+    () =>
+      menuSearchStep({
+        requested: requested(),
+        readOnly: device?.readOnly === true,
+        checking: device?.checking === true,
+        online: sync.status().online,
+        stage: screen.stage(),
+        seeks: props.data.seeksForSpace(),
+        returnInstead: props.controls.returnInstead() !== null,
+        loading: props.controls.loading(),
+        hydrated: screen.finding.hydrated(),
+      }),
     (action) => {
       if (action === 'wait' || !untrack(requested)) return;
       setRequested(false);

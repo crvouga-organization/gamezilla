@@ -92,7 +92,7 @@ export function useMenuStart(props: {
     () =>
       resolveMenuStartAction({
         requested,
-        readOnly: device?.readOnly === true,
+        readOnly: device?.readOnly === true || device?.checking === true,
         online: sync.status().online,
         model,
         mode,

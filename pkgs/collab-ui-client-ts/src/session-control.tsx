@@ -290,6 +290,12 @@ export function SessionControl(props: {
     })
   );
   const locked = () => props.access !== 'play';
+  const catchingUp = () =>
+    props.access === 'play' &&
+    props.device.runsRoom === true &&
+    props.device.checking === true &&
+    !props.device.hostOffline &&
+    !props.device.following;
   const transient = createMemo(
     () =>
       syncing(props.device) ||
@@ -302,6 +308,7 @@ export function SessionControl(props: {
       following={props.device.following}
       paused={locked() && waiting(props.device)}
       readOnly={locked()}
+      checking={catchingUp()}
       liveReadOnly={props.access === 'watch'}
       transientNotice={transient()}
       toolbar={

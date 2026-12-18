@@ -44,6 +44,7 @@ import {
   useRouter,
 } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,
@@ -184,6 +185,7 @@ function useOpenLinkedMultiplayer(
   }>();
   const router = useRouter();
   const session = useSpaceSessionUi();
+  const device = useSpaceSessionStatus();
   const visit = useModeVisit();
   const showsScreen = useSpaceCan(
     () => session.spaceId,
@@ -195,6 +197,7 @@ function useOpenLinkedMultiplayer(
       const linkedGame = params()[SPACE_GAME_PARAM];
       return {
         linked:
+          device?.checking !== true &&
           params()[LINKED_MULTIPLAYER_PARAM] !== undefined &&
           (linkedGame === undefined || linkedGame === gameId()) &&
           offered() &&

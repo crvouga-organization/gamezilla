@@ -1,10 +1,11 @@
 // @io-wall-ok network
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type {
-  PreparedStatement,
-  RunResult,
-  SqlClient,
+import {
+  attachPipelinedCommit,
+  type PreparedStatement,
+  type RunResult,
+  type SqlClient,
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import type {
   CreateOwnerRuntimeArgs,
@@ -313,14 +314,12 @@ function buildPrepared<T extends Record<string, unknown>>(args: {
   };
 }
 
-async function runTransaction<T>(
+function openWebTx(
   transport: WebSqlTransport,
   prepare: SqlClient['prepare'],
-  fn: (tx: SqlClient) => Promise<T>,
-  logger: Logger
-): Promise<T> {
-  const begin = await transport.request('beginTx', {});
-  const txId = parseTxId(begin);
+  txId: string,
+  begin: unknown
+): SqlClient {
   const tx: SqlClient = {
     connect: () => Promise.resolve(),
     disconnect: () => Promise.resolve(),
@@ -351,19 +350,60 @@ async function runTransaction<T>(
       });
     };
   }
+  return tx;
+}
+
+function armPipelinedCommit(
+  transport: WebSqlTransport,
+  tx: SqlClient,
+  txId: string
+): () => Promise<unknown> | undefined {
+  let commitPromise: Promise<unknown> | undefined;
+  attachPipelinedCommit(tx, () => {
+    if (commitPromise !== undefined) return;
+    const pending = transport.request('commitTx', { txId });
+    commitPromise = pending;
+    void pending.catch(() => undefined);
+  });
+  return () => commitPromise;
+}
+
+async function rollbackWebTx(
+  transport: WebSqlTransport,
+  txId: string,
+  commitPromise: Promise<unknown> | undefined,
+  logger: Logger
+): Promise<void> {
+  if (commitPromise !== undefined) {
+    await commitPromise.catch(() => undefined);
+    return;
+  }
+  await transport
+    .request('rollbackTx', { txId })
+    .catch((rollbackError: unknown) => {
+      logger.warn('rollback after a failed transaction failed', {
+        txId,
+        error: rollbackError,
+      });
+    });
+}
+
+async function runTransaction<T>(
+  transport: WebSqlTransport,
+  prepare: SqlClient['prepare'],
+  fn: (tx: SqlClient) => Promise<T>,
+  logger: Logger
+): Promise<T> {
+  const begin = await transport.request('beginTx', {});
+  const txId = parseTxId(begin);
+  const tx = openWebTx(transport, prepare, txId, begin);
+  const scheduledCommit = armPipelinedCommit(transport, tx, txId);
   try {
     const result = await fn(tx);
-    await transport.request('commitTx', { txId });
+    await (scheduledCommit() ?? transport.request('commitTx', { txId }));
     return result;
   } catch (error: unknown) {
-    await transport
-      .request('rollbackTx', { txId })
-      .catch((rollbackError: unknown) => {
-        logger.warn('rollback after a failed transaction failed', {
-          txId,
-          error: rollbackError,
-        });
-      });
+    await rollbackWebTx(transport, txId, scheduledCommit(), logger);
     throw error;
   }
 }

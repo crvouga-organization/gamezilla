@@ -56,7 +56,12 @@ function useOpenLinkedGame(
   createEffect(
     () => {
       const game = params()[SPACE_GAME_PARAM];
-      if (game === undefined || !canSelectGame() || session?.readOnly)
+      if (
+        game === undefined ||
+        !canSelectGame() ||
+        session?.readOnly ||
+        session?.checking
+      )
         return undefined;
       return games.find((g) => g.id === game)?.id;
     },

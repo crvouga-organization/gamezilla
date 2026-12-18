@@ -45,6 +45,7 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
   private opened: SqliteWorkerOpenedDatabase | null = null;
   private inTx = false;
   private failedBegin: unknown = null;
+  private statementFailed = false;
 
   constructor(private readonly backend: SqliteWorkerBackend) {}
 
@@ -58,6 +59,12 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
   private resetTxState(): void {
     this.inTx = false;
     this.failedBegin = null;
+    this.statementFailed = false;
+  }
+
+  private failOpenStatement(error: unknown): never {
+    if (this.inTx) this.statementFailed = true;
+    throw error;
   }
 
   private assertBeginHealthy(): void {
@@ -72,6 +79,7 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
       const result = await db.run(sqlFromWire(wire));
       this.inTx = true;
       this.failedBegin = null;
+      this.statementFailed = false;
       return result;
     } catch (error: unknown) {
       if (!this.inTx) this.failedBegin = error;
@@ -85,12 +93,14 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
   ): Promise<RunResult> {
     if (this.failedBegin !== null) {
       this.failedBegin = null;
+      this.statementFailed = false;
       return { changes: 0, lastInsertRowid: 0 };
     }
     try {
       return await db.run(sqlFromWire(wire));
     } finally {
       this.inTx = false;
+      this.statementFailed = false;
     }
   }
 
@@ -103,6 +113,17 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
       this.failedBegin = null;
       throw error;
     }
+    if (this.statementFailed) {
+      this.statementFailed = false;
+      try {
+        await db.run(sqlFromWire({ sql: 'ROLLBACK', values: [] }));
+      } finally {
+        this.inTx = false;
+      }
+      throw new Error(
+        'SQLite transaction rolled back after a failed statement'
+      );
+    }
     try {
       return await db.run(sqlFromWire(wire));
     } finally {
@@ -110,7 +131,7 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
     }
   }
 
-  private runOp(wire: SqlWire): Promise<RunResult> {
+  private async runOp(wire: SqlWire): Promise<RunResult> {
     const db = this.requireDb();
     if (wire.values.length === 0) {
       if (wire.sql === 'BEGIN') return this.runBegin(db, wire);
@@ -118,7 +139,11 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
       if (wire.sql === 'COMMIT') return this.runCommit(db, wire);
     }
     this.assertBeginHealthy();
-    return db.run(sqlFromWire(wire));
+    try {
+      return await db.run(sqlFromWire(wire));
+    } catch (error: unknown) {
+      this.failOpenStatement(error);
+    }
   }
 
   private async open(dbName: string): Promise<SqliteWorkerOpenResult> {
@@ -158,6 +183,25 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
     return null;
   }
 
+  private async queryOp(wire: SqlWire): Promise<Record<string, unknown>[]> {
+    this.assertBeginHealthy();
+    try {
+      return await this.requireDb().query(sqlFromWire(wire));
+    } catch (error: unknown) {
+      this.failOpenStatement(error);
+    }
+  }
+
+  private async batchOp(statements: readonly SqlWire[]): Promise<null> {
+    this.assertBeginHealthy();
+    try {
+      await runSqlStatements(this.requireDb(), sqlBatchFromWire(statements));
+      return null;
+    } catch (error: unknown) {
+      this.failOpenStatement(error);
+    }
+  }
+
   private async dispatch(
     request: SqliteWorkerRequest
   ): Promise<SqliteWorkerResult> {
@@ -165,17 +209,11 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
       case 'open':
         return this.open(request.args.dbName);
       case 'query':
-        this.assertBeginHealthy();
-        return this.requireDb().query(sqlFromWire(request.args));
+        return this.queryOp(request.args);
       case 'run':
         return this.runOp(request.args);
       case 'runBatch':
-        this.assertBeginHealthy();
-        await runSqlStatements(
-          this.requireDb(),
-          sqlBatchFromWire(request.args.statements)
-        );
-        return null;
+        return this.batchOp(request.args.statements);
       case 'exportBytes':
         return this.requireDb().exportDatabaseBytes();
       case 'importBytes':
