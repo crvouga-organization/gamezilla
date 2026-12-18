@@ -1,3 +1,4 @@
+import { fixtureBrandName } from './fixture-brand';
 import { describe, expect, test } from 'bun:test';
 import type { GeometrySnapshot } from '@pkgs/a11y-shared-ts/geometry-snapshot';
 import {
@@ -199,7 +200,7 @@ describe('Stage 1 orchestrator & presets', () => {
         brokenImages: [],
         brokenSvgs: [],
         unloadedFonts: [],
-        visibleTextChunks: [{ target: 'h1', text: 'Unnamed App' }],
+        visibleTextChunks: [{ target: 'h1', text: fixtureBrandName }],
       },
       typographySamples: [],
       keyValueRows: [],

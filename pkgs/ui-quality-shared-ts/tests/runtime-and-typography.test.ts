@@ -1,3 +1,4 @@
+import { fixtureBrandName } from './fixture-brand';
 import { describe, expect, test } from 'bun:test';
 import { evaluateRuntimeHygiene } from '../src/runtime-hygiene';
 import type { RawRgbaFrame } from '../src/types';
@@ -58,7 +59,7 @@ describe('runtime visual hygiene', () => {
       ],
       unloadedFonts: ['Inter'],
       visibleTextChunks: [
-        { target: 'h1', text: 'Unnamed App' },
+        { target: 'h1', text: fixtureBrandName },
         { target: 'p', text: 'Score: NaN' },
         { target: 'span', text: 'Value is [object Object]' },
         { target: 'p', text: 'Lorem ipsum dolor sit amet' },
