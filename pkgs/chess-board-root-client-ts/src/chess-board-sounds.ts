@@ -54,29 +54,25 @@ const BOARD_CUES: Readonly<Record<BoardSoundKey, BoardGameCue>> = {
 
 type Bank = {
   readonly players: Readonly<Record<BoardSoundKey, AudioPlayerHandle>>;
-  readonly variantIndex: Map<BoardSoundKey, number>;
+  readonly loadedUrl: Map<BoardSoundKey, string>;
   boards: number;
   readonly owners: Map<BoardSoundKey, symbol>;
 };
 
 const banks = new WeakMap<AudioPlaybackPort, Bank>();
 
-function resolveBoardVariantUrl(
+function resolveBoardSound(
   key: BoardSoundKey,
-  index: number,
   theme?: 'dark' | 'light'
-): { readonly url: string; readonly gain: number; readonly nextIndex: number } {
+): { readonly url: string; readonly gain: number } {
   const event = `game.${BOARD_CUES[key]}` as const;
   const family = sounds.forEvent(event, theme);
   if (family === null) {
-    return { url: '', gain: 0, nextIndex: 0 };
+    return { url: '', gain: 0 };
   }
-  const slot =
-    family.variants[index % family.variants.length] ?? family.variants[0];
   return {
-    url: `${slot.url}#board=${key}`,
+    url: `${family.variants[0].url}#board=${key}`,
     gain: family.gain * semanticTierGain(event),
-    nextIndex: (index + 1) % family.variants.length,
   };
 }
 
@@ -97,13 +93,15 @@ function soundRecord<Value>(
 }
 
 function createBank(port: AudioPlaybackPort): Bank {
+  const loadedUrl = new Map<BoardSoundKey, string>();
   const players = soundRecord((key) => {
-    const initial = resolveBoardVariantUrl(key, 0);
+    const initial = resolveBoardSound(key);
+    loadedUrl.set(key, initial.url);
     return port.createPlayer(initial.url, 'effect');
   });
   return {
     players,
-    variantIndex: new Map(),
+    loadedUrl,
     boards: 0,
     owners: new Map(),
   };
@@ -146,11 +144,10 @@ function boardPlayers(args: {
     },
     play: () => {
       if (!audible()) return;
-      const idx = bank.variantIndex.get(key) ?? 0;
-      const resolved = resolveBoardVariantUrl(key, idx, theme());
+      const resolved = resolveBoardSound(key, theme());
       if (resolved.url.length === 0) return;
-      bank.variantIndex.set(key, resolved.nextIndex);
-      if (idx > 0 || theme() !== undefined) {
+      if (bank.loadedUrl.get(key) !== resolved.url) {
+        bank.loadedUrl.set(key, resolved.url);
         bank.players[key].replace(resolved.url);
       }
       bank.owners.set(key, owner);

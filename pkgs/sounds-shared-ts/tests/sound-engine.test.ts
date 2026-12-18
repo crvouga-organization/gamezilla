@@ -84,7 +84,7 @@ test('looping game music respects musicMuted, muted, volume, speech ducking, for
   engine.dispose();
 });
 
-test('playEvent deduplicates optimistic echoes, skips intentional silence, and varies takes without immediate repeat', () => {
+test('playEvent deduplicates optimistic echoes, skips intentional silence, and plays one consistent sound per key', () => {
   const audio = createInMemoryAudioPlaybackPort();
   let nowMs = 1000;
   const engine = createSoundEngine({ audio, now: () => nowMs, seed: 42 });
@@ -104,6 +104,7 @@ test('playEvent deduplicates optimistic echoes, skips intentional silence, and v
   });
   expect(first.outcome).toBe('play');
   expect(first.soundId).toBe('tabletop.oak.move');
+  expect(first.variantSlot).toBe(1);
 
   nowMs += 200;
   const echo = engine.playEvent('game.move', {
@@ -119,7 +120,18 @@ test('playEvent deduplicates optimistic echoes, skips intentional silence, and v
     origin: 'local',
   });
   expect(second.outcome).toBe('play');
-  expect(second.variantSlot).not.toBe(first.variantSlot);
+  expect(second.variantSlot).toBe(1);
+
+  nowMs += 300;
+  const firstSuccess = engine.playEvent('ui.success');
+  nowMs += 300;
+  const secondSuccess = engine.playEvent('ui.success');
+  expect(firstSuccess.variantSlot).toBe(1);
+  expect(secondSuccess.variantSlot).toBe(1);
+
+  nowMs += 300;
+  const ladderStep = engine.playEvent('game.combo', { variantSlot: 4 });
+  expect(ladderStep.variantSlot).toBe(4);
 
   engine.dispose();
 });
