@@ -34,6 +34,30 @@
 [data-board-theme="warehouse"][data-game-surface="sokoban"][data-interactive="true"] {
   touch-action: pinch-zoom;
 }
+[data-game-board]:has(
+  [data-board-theme="warehouse"][data-game-surface="sokoban"][data-interactive="true"]
+),
+[data-game-board-content]:has(
+  [data-board-theme="warehouse"][data-game-surface="sokoban"][data-interactive="true"]
+) {
+  touch-action: pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@container game-column (width < 550px) or (
+  (width < 880px) and (height >= 440px)
+) {
+  [data-game-board-stage]:has(
+      [data-board-theme="warehouse"][data-game-surface="sokoban"][data-interactive="true"]
+    )
+    > [data-game-information]:not([data-has-status="true"]):not(
+      [data-has-history="true"]
+    ) {
+    touch-action: pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
 
 [data-board-theme="warehouse"] [data-board-layer="pieces"] [data-tone] > span {
   width: 86%;

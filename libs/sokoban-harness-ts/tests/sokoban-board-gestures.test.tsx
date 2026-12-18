@@ -99,3 +99,94 @@ test('a tap that starts on a target acts on it, however far its box reaches past
   fireEvent.pointerUp(target, press);
   expect(moves).toEqual([Number(target.dataset['square'])]);
 });
+
+function swipePointer(
+  target: HTMLElement,
+  id: number,
+  from: { x: number; y: number },
+  to: { x: number; y: number }
+) {
+  for (const [type, point] of [
+    ['pointerdown', from],
+    ['pointermove', to],
+    ['pointerup', to],
+  ] as const) {
+    fireEvent(
+      target,
+      new PointerEvent(type, {
+        pointerId: id,
+        clientX: point.x,
+        clientY: point.y,
+        button: 0,
+        bubbles: true,
+      })
+    );
+  }
+}
+
+function stagedWarehouse(options?: {
+  infoRect?: DOMRect;
+  regionRect?: DOMRect;
+  hasStatus?: boolean;
+}) {
+  const level = decodeSokobanBoard(TWO_CRATES);
+  if (!level.valid) throw new Error('Invalid two-crate level');
+  const start = initialSokobanPosition(level.value);
+  if (!start.valid) throw new Error('Invalid starting position');
+  const moves: (string | number)[] = [];
+  const view = renderWithI18n(() => (
+    <div data-game-board-stage="">
+      <div
+        data-game-information=""
+        data-testid="stage-info"
+        data-has-status={options?.hasStatus ? 'true' : undefined}
+      />
+      <div data-game-board="" data-testid="stage-region">
+        <div data-game-board-content="" data-testid="stage-content">
+          <WarehouseRun
+            active={false}
+            words={useSokobanWords()}
+            board={level.value}
+            pieces={start.value}
+            onDirection={(direction) => moves.push(direction)}
+            onTile={(index) => moves.push(index)}
+          />
+        </div>
+      </div>
+    </div>
+  ));
+  const board = view.getByTestId('sokoban-board');
+  const info = view.getByTestId('stage-info');
+  const region = view.getByTestId('stage-region');
+  const content = view.getByTestId('stage-content');
+  info.getBoundingClientRect = () =>
+    options?.infoRect ?? new DOMRect(0, 200, 390, 52);
+  region.getBoundingClientRect = () =>
+    options?.regionRect ?? new DOMRect(0, 252, 390, 480);
+  board.getBoundingClientRect = () => new DOMRect(0, 340, 390, 300);
+  return { board, info, region, content, swipe: swipePointer, moves };
+}
+
+test('swipes in the white space above and below the board steer it while taps do nothing', () => {
+  const { info, content, swipe, moves } = stagedWarehouse();
+  swipe(content, 1, { x: 180, y: 700 }, { x: 240, y: 700 });
+  swipe(content, 2, { x: 180, y: 290 }, { x: 180, y: 230 });
+  swipe(info, 3, { x: 180, y: 220 }, { x: 120, y: 220 });
+  expect(moves).toEqual(['right', 'up', 'left']);
+  swipe(content, 4, { x: 180, y: 700 }, { x: 180, y: 700 });
+  swipe(info, 5, { x: 180, y: 220 }, { x: 180, y: 220 });
+  expect(moves).toEqual(['right', 'up', 'left']);
+});
+
+test('non-empty stage info and side-rail info do not capture board swipes', () => {
+  const withStatus = stagedWarehouse({ hasStatus: true });
+  withStatus.swipe(withStatus.info, 1, { x: 180, y: 220 }, { x: 240, y: 220 });
+  expect(withStatus.moves).toEqual([]);
+
+  const sideRail = stagedWarehouse({
+    regionRect: new DOMRect(0, 0, 600, 700),
+    infoRect: new DOMRect(616, 200, 300, 200),
+  });
+  sideRail.swipe(sideRail.info, 2, { x: 700, y: 250 }, { x: 760, y: 250 });
+  expect(sideRail.moves).toEqual([]);
+});
