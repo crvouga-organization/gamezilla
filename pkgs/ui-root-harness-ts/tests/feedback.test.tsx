@@ -128,7 +128,6 @@ describe('Spinner ring and provider', () => {
     );
   });
 
-  // regression: frozen-visible-spinner
   test('a dial on screen steps before the first tap', () => {
     renderUi(() => (
       <SpinnerProvider quietActivity={() => true}>
