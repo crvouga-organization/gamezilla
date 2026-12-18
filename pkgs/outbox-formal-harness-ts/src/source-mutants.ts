@@ -110,8 +110,8 @@ export const SOURCE_MUTANTS: readonly Mutant[] = [
   {
     id: 'round-window-from-now',
     file: 'drain-round.ts',
-    search: '(acquired.reconciledUntilMs ?? startedMs) -',
-    replace: 'startedMs -',
+    search: ': acquired.reconciledUntilMs - OUTBOX_COMMIT_LAG_MS',
+    replace: ': startedMs - OUTBOX_COMMIT_LAG_MS',
     model: 'rounds-mutant-window-from-now.cfg',
     killedBy: {
       file: 'new-consumer-backfill.test.ts',
