@@ -238,3 +238,38 @@ test('the readiness probe answers without refreshing client configuration or wai
     await db.disconnect();
   }
 });
+
+test('the pubsub health probe answers without opening a database connection', async () => {
+  let opens = 0;
+  const app = new Hono()
+    .use(
+      '*',
+      createRequestDbMiddleware(new RecordSecretStore({}), {
+        ...createHarnessAdapters({ seed: 1 }),
+        http: {
+          fetch: async () => {
+            throw new Error('unexpected HTTP');
+          },
+        },
+        objectStore: new ObjectStoreImplInMemory(),
+        authServer: {
+          provider: 'idp',
+          verifySessionToken: async () => null,
+          getUser: async () => null,
+          deleteUser: async () => {},
+        },
+        protection: 'standard',
+        skipDatabaseUrlPolicy: true,
+        openSqlClient: async () => {
+          opens += 1;
+          throw new Error('database must not open');
+        },
+        desiredClientConfig: COMPLETE_CONFIG,
+      })
+    )
+    .get('/api/pubsub/health', (c) => c.body(null, 204));
+
+  const response = await app.request('/api/pubsub/health');
+  expect(response.status).toBe(204);
+  expect(opens).toBe(0);
+});
