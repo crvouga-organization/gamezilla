@@ -152,3 +152,38 @@ test('storybook integration: battleship finished game keeps the switch and own s
     }
   }
 });
+
+// regression: battleship-fleet-switch-overshoot-shrinks-board
+test('storybook integration: switching fleets never widens the board region past its edge', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await openBattleStory(page, 'screens-games-battleship-board--opening');
+  const radios = page.getByTestId('game-session-board-view').getByRole('radio');
+  await radios.nth(0).click();
+  await settleMotion(page);
+  await radios.nth(1).click();
+  const overshoot = await page.evaluate(() => {
+    const region = document.querySelector('[data-game-board]');
+    const indicator = document.querySelector(
+      '[data-component="SegmentIndicator"]'
+    );
+    if (!region || !indicator) throw new Error('No board region or switch');
+    const springs = indicator.getAnimations();
+    let widest = 0;
+    for (let at = 0; at <= 240; at += 10) {
+      for (const spring of springs) {
+        spring.pause();
+        spring.currentTime = at;
+      }
+      widest = Math.max(widest, region.scrollWidth - region.clientWidth);
+    }
+    for (const spring of springs) spring.finish();
+    return widest;
+  });
+  expect(overshoot).toBe(0);
+  await expect(page.locator('[data-game-board-content]')).not.toHaveAttribute(
+    'style',
+    /zoom/
+  );
+});

@@ -93,7 +93,10 @@ function SegmentButton<K extends string>(props: {
  * secondary ink. The indicator is sized as a fraction of the track
  * (`width: calc(100% / n)`, translated by index), so it needs no
  * measurement, and springs across in 200ms (`skin.css` `.segmentIndicator`;
- * reduced motion snaps it). Each segment is at least 36px tall with a 44px hit area that
+ * reduced motion snaps it). The spring overshoots the track's end, so the
+ * indicator lives in a clipping layer: an overshoot never widens the
+ * scrollable area of whatever holds the control, which would make a
+ * zoom-to-fit stage shrink its board for good. Each segment is at least 36px tall with a 44px hit area that
  * reaches the track edge. Unselected segments take the hover / press tint;
  * every segment shows the focus ring; `disabled` fades the whole control.
  *
@@ -142,15 +145,21 @@ export function SegmentedControl<K extends string = string>(
     >
       <Show when={props.segments.length > 0}>
         <div
-          class="box segmentIndicator absolute top-1 bottom-1 rounded-sm bg-surface-overlay pointer-events-none"
-          data-component="SegmentIndicator"
-          style={{
-            left: indicator().left,
-            width: indicator().width,
-            transform: indicator().transform,
-          }}
+          class="box absolute inset-0 rounded-control overflow-clip pointer-events-none"
+          data-component="SegmentIndicatorTrack"
           aria-hidden="true"
-        />
+        >
+          <div
+            class="box segmentIndicator absolute top-1 bottom-1 rounded-sm bg-surface-overlay pointer-events-none"
+            data-component="SegmentIndicator"
+            style={{
+              left: indicator().left,
+              width: indicator().width,
+              transform: indicator().transform,
+            }}
+            aria-hidden="true"
+          />
+        </div>
       </Show>
       <For each={props.segments}>
         {(seg) => (
