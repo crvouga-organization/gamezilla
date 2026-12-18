@@ -251,6 +251,7 @@ export function wrapPgPoolWithSearchPathPin(
 
 export type PgSessionTxControl = {
   readonly guard: <T>(run: () => Promise<T>) => Promise<T>;
+  readonly seal: () => void;
   readonly closeAndDrain: () => Promise<void>;
   readonly isClosed: () => boolean;
 };
@@ -260,6 +261,9 @@ export function createPgSessionTxControl(): PgSessionTxControl {
   const inFlight = new Set<Promise<void>>();
   return {
     isClosed: () => closed,
+    seal: () => {
+      closed = true;
+    },
     guard: <T>(run: () => Promise<T>): Promise<T> => {
       if (closed) {
         return Promise.reject(

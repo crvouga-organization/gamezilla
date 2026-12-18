@@ -71,49 +71,28 @@ export function isHost(env: MutationEnv, row: SpaceHostRow): boolean {
   });
 }
 
-export async function openSession(
+export async function writeOpenSession(
   tx: MutationDb,
   env: MutationEnv,
-  spaceId: string,
-  options:
-    | boolean
-    | {
-        readonly joinAnnounced?: boolean;
-        readonly participationRevision?: number;
-      } = false
-): Promise<void> {
-  const joinAnnounced =
-    typeof options === 'boolean' ? options : (options.joinAnnounced ?? false);
-  const knownRevision =
-    typeof options === 'boolean' ? undefined : options.participationRevision;
-  const id = spaceOpenSessionEntityId(env.deviceId, spaceId);
-  const now = env.now().toISOString();
-  let revision = knownRevision;
-  if (revision === undefined) {
-    const access = await tx.query(sql<{
-      readonly participation_revision: number;
-    }>`
-      SELECT participation_revision FROM spaces_users
-      WHERE space_id = ${spaceId} AND user_id = ${memberId(env)} AND deleted_at IS NULL
-    `);
-    revision = access[0]?.participation_revision;
+  args: {
+    readonly spaceId: string;
+    readonly joinAnnounced: boolean;
+    readonly revision: number;
   }
-  if (revision === undefined)
-    throw new MutationError(
-      'SPACE_MEMBERSHIP_MISSING',
-      'Choose Join to enter this space.'
-    );
+): Promise<void> {
+  const id = spaceOpenSessionEntityId(env.deviceId, args.spaceId);
+  const now = env.now().toISOString();
   await tx.run(sql`
     INSERT INTO spaces_open_sessions (
       id, space_id, device_id, opened_at, join_announced, participation_revision, deleted_at
     )
     VALUES (
       ${id},
-      ${spaceId},
+      ${args.spaceId},
       ${env.deviceId},
       ${now},
-      ${joinAnnounced},
-      ${revision},
+      ${args.joinAnnounced},
+      ${args.revision},
       ${null}
     )
     ON CONFLICT (id) DO UPDATE SET
@@ -124,6 +103,27 @@ export async function openSession(
       space_id = excluded.space_id,
       device_id = excluded.device_id
   `);
+}
+
+export async function openSession(
+  tx: MutationDb,
+  env: MutationEnv,
+  spaceId: string,
+  joinAnnounced = false
+): Promise<void> {
+  const access = await tx.query(sql<{
+    readonly participation_revision: number;
+  }>`
+    SELECT participation_revision FROM spaces_users
+    WHERE space_id = ${spaceId} AND user_id = ${memberId(env)} AND deleted_at IS NULL
+  `);
+  const revision = access[0]?.participation_revision;
+  if (revision === undefined)
+    throw new MutationError(
+      'SPACE_MEMBERSHIP_MISSING',
+      'Choose Join to enter this space.'
+    );
+  await writeOpenSession(tx, env, { spaceId, joinAnnounced, revision });
 }
 
 export async function closeSession(

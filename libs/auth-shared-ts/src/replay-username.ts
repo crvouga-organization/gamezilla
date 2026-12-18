@@ -6,6 +6,7 @@ export async function resolveReplayUsername(
   userId: string,
   passed: string | undefined
 ): Promise<string | undefined> {
+  if (passed === undefined) return undefined;
   const anon = await tx.query<{
     is_anon: boolean | number | string | null;
   }>(sql`

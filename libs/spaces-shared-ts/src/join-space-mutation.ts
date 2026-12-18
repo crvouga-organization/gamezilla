@@ -10,8 +10,8 @@ import {
   getSpaceHost,
   isHost,
   memberId,
-  openSession,
   spaceIdArgs,
+  writeOpenSession,
 } from './space-mutation-helpers';
 import { isSpaceStopped } from './space-participation-policy';
 import { spaceActorOf } from './space-permission';
@@ -130,7 +130,11 @@ export const joinSpaceMutation = defineMutation({
           memberId: actorMemberId,
         }
       ),
-      openSession(tx, env, spaceId, { participationRevision }),
+      writeOpenSession(tx, env, {
+        spaceId,
+        joinAnnounced: false,
+        revision: participationRevision,
+      }),
     ];
     if (!alreadyParticipant)
       writes.push(
