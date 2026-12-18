@@ -262,6 +262,7 @@ export async function prepareMutationPush(args: {
   readonly topicMap: TopicMap | undefined;
   readonly rowImageFanout: boolean;
   readonly now: () => number;
+  readonly onFinalQuerySent?: () => void;
 }): Promise<PreparedMutationPush> {
   const { db, topicMap } = args;
   const capture = mergeCaptures(args.captures);
@@ -273,6 +274,7 @@ export async function prepareMutationPush(args: {
       ctx,
       rowImageFanout: args.rowImageFanout,
     });
+    args.onFinalQuerySent?.();
     return {
       tables: capture.tables,
       pushSeqs: new Map<Topic, string>(),
@@ -286,7 +288,12 @@ export async function prepareMutationPush(args: {
     ctx,
     rowImageFanout: args.rowImageFanout,
   });
-  const pushSeqs = await allocateTopicPushSeqs(db, topics, args.now);
+  const pushSeqs = await allocateTopicPushSeqs(
+    db,
+    topics,
+    args.now,
+    args.onFinalQuerySent
+  );
   return {
     tables: capture.tables,
     pushSeqs,

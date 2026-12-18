@@ -71,14 +71,46 @@ export function isHost(env: MutationEnv, row: SpaceHostRow): boolean {
   });
 }
 
+export async function writeOpenSession(
+  tx: MutationDb,
+  env: MutationEnv,
+  args: {
+    readonly spaceId: string;
+    readonly joinAnnounced: boolean;
+    readonly revision: number;
+  }
+): Promise<void> {
+  const id = spaceOpenSessionEntityId(env.deviceId, args.spaceId);
+  const now = env.now().toISOString();
+  await tx.run(sql`
+    INSERT INTO spaces_open_sessions (
+      id, space_id, device_id, opened_at, join_announced, participation_revision, deleted_at
+    )
+    VALUES (
+      ${id},
+      ${args.spaceId},
+      ${env.deviceId},
+      ${now},
+      ${args.joinAnnounced},
+      ${args.revision},
+      ${null}
+    )
+    ON CONFLICT (id) DO UPDATE SET
+      deleted_at = NULL,
+      opened_at = excluded.opened_at,
+      join_announced = excluded.join_announced,
+      participation_revision = excluded.participation_revision,
+      space_id = excluded.space_id,
+      device_id = excluded.device_id
+  `);
+}
+
 export async function openSession(
   tx: MutationDb,
   env: MutationEnv,
   spaceId: string,
   joinAnnounced = false
 ): Promise<void> {
-  const id = spaceOpenSessionEntityId(env.deviceId, spaceId);
-  const now = env.now().toISOString();
   const access = await tx.query(sql<{
     readonly participation_revision: number;
   }>`
@@ -91,27 +123,7 @@ export async function openSession(
       'SPACE_MEMBERSHIP_MISSING',
       'Choose Join to enter this space.'
     );
-  await tx.run(sql`
-    INSERT INTO spaces_open_sessions (
-      id, space_id, device_id, opened_at, join_announced, participation_revision, deleted_at
-    )
-    VALUES (
-      ${id},
-      ${spaceId},
-      ${env.deviceId},
-      ${now},
-      ${joinAnnounced},
-      ${revision},
-      ${null}
-    )
-    ON CONFLICT (id) DO UPDATE SET
-      deleted_at = NULL,
-      opened_at = excluded.opened_at,
-      join_announced = excluded.join_announced,
-      participation_revision = excluded.participation_revision,
-      space_id = excluded.space_id,
-      device_id = excluded.device_id
-  `);
+  await writeOpenSession(tx, env, { spaceId, joinAnnounced, revision });
 }
 
 export async function closeSession(

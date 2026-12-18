@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
 import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
+import { schedulePipelinedCommit } from '@pkgs/sql-client-root-shared-ts/interface';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
@@ -53,6 +54,51 @@ test('openPgClient enables wire-protocol pipelining when requested on unpinned p
     ]);
     expect(txA).toEqual([101, 102]);
     expect(txB).toEqual([201]);
+  } finally {
+    await sqlClient.disconnect();
+  }
+});
+
+test('openPgClient commits pipelined final waves and keeps the connection clean after a final-wave error', async () => {
+  const { sqlClient } = await openPgClient({
+    connectionString: pg.url,
+    dbScope: createPostgresDbScope('public'),
+    skipDefaultPublicPin: true,
+    clientOptions: {
+      pipeline: true,
+    },
+  });
+  try {
+    await sqlClient.run(
+      sql`CREATE TABLE IF NOT EXISTS pipeline_commit_items (id TEXT PRIMARY KEY)`
+    );
+    const committed = await sqlClient.transaction(async (tx) => {
+      const inserted = tx.query(
+        sql<{
+          id: string;
+        }>`INSERT INTO pipeline_commit_items (id) VALUES (${'ok-1'}) RETURNING id`
+      );
+      expect(schedulePipelinedCommit(tx)).toBe(true);
+      return inserted;
+    });
+    expect(committed).toEqual([{ id: 'ok-1' }]);
+
+    await expect(
+      sqlClient.transaction(async (tx) => {
+        const duplicate = tx.query(
+          sql<{
+            id: string;
+          }>`INSERT INTO pipeline_commit_items (id) VALUES (${'ok-1'}) RETURNING id`
+        );
+        expect(schedulePipelinedCommit(tx)).toBe(true);
+        await duplicate;
+      })
+    ).rejects.toThrow();
+
+    const after = await sqlClient.query(
+      sql<{ id: string }>`SELECT id FROM pipeline_commit_items ORDER BY id`
+    );
+    expect(after).toEqual([{ id: 'ok-1' }]);
   } finally {
     await sqlClient.disconnect();
   }

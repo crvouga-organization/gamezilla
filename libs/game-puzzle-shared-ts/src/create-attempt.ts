@@ -2,7 +2,6 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import * as z from 'zod';
-import { nextAttemptActivity } from './attempt-activity';
 import { recordAttemptCompletion } from './attempt-completion';
 import { readAttemptPosition, readContentAttempt } from './attempt-store';
 import type { ContentAttempt } from './attempt-types';
@@ -61,13 +60,13 @@ async function reopenContentAttempt(
     );
 }
 
-async function insertContentAttempt(
+function buildContentAttempt(
   ctx: ContentMutationCtx,
   args: AttemptStart,
   source: AttemptSource,
   rulesVersion: number
-): Promise<ContentAttempt> {
-  const attempt: ContentAttempt = {
+): ContentAttempt {
+  return {
     id: args.attemptId,
     owner_id: ctx.env.actorId,
     puzzle_id: source.puzzleId,
@@ -76,29 +75,35 @@ async function insertContentAttempt(
     mode: source.mode,
     pack_revision_id: source.packRevisionId,
     current_position_id: args.positionId,
-    activity_order: await nextAttemptActivity(ctx.tx, ctx.env.actorId),
+    activity_order: 0,
     rules_version: rulesVersion,
     deleted_at: null,
     updated_at: ctx.env.now().toISOString(),
   };
-  await ctx.tx.run(sql`
-    INSERT INTO puzzle_content_attempts (id, owner_id, puzzle_id, source_id, game_id, mode, pack_revision_id, current_position_id, activity_order, rules_version)
-    VALUES (${attempt.id}, ${attempt.owner_id}, ${attempt.puzzle_id}, ${attempt.source_id}, ${attempt.game_id}, ${attempt.mode}, ${attempt.pack_revision_id}, ${args.positionId}, ${attempt.activity_order}, ${attempt.rules_version})
-  `);
-  return attempt;
 }
 
-async function insertStartingPosition(
+function insertContentAttempt(
+  ctx: ContentMutationCtx,
+  args: AttemptStart,
+  attempt: ContentAttempt
+): Promise<unknown> {
+  return ctx.tx.run(sql`
+    INSERT INTO puzzle_content_attempts (id, owner_id, puzzle_id, source_id, game_id, mode, pack_revision_id, current_position_id, activity_order, rules_version)
+    VALUES (${attempt.id}, ${attempt.owner_id}, ${attempt.puzzle_id}, ${attempt.source_id}, ${attempt.game_id}, ${attempt.mode}, ${attempt.pack_revision_id}, ${args.positionId}, (SELECT COALESCE(MAX(activity_order), 0) + 1 FROM puzzle_content_attempts WHERE owner_id = ${attempt.owner_id}), ${attempt.rules_version})
+  `);
+}
+
+function insertStartingPosition(
   ctx: ContentMutationCtx,
   attempt: ContentAttempt,
   positionId: string,
   state: string
-): Promise<void> {
+): Promise<unknown> {
   const history = JSON.stringify({
     entries: [{ action: null, state }],
     cursor: 0,
   });
-  await ctx.tx.run(sql`
+  return ctx.tx.run(sql`
     INSERT INTO puzzle_content_positions (id, owner_id, attempt_id, parent_id, history, conflicted)
     VALUES (${positionId}, ${attempt.owner_id}, ${attempt.id}, ${null}, ${history}, ${false})
   `);
@@ -107,9 +112,13 @@ async function insertStartingPosition(
 export async function createContentAttempt(
   ctx: ContentMutationCtx,
   args: AttemptStart,
-  source: AttemptSource
+  source: AttemptSource,
+  preloadedExisting?: ContentAttempt | null
 ): Promise<void> {
-  const existing = await readContentAttempt(ctx.tx, args.attemptId);
+  const existing =
+    preloadedExisting === undefined
+      ? await readContentAttempt(ctx.tx, args.attemptId)
+      : preloadedExisting;
   if (existing !== null)
     return reopenContentAttempt(ctx, args, existing, source);
   const game = contentGame(ctx.puzzleContents, source.gameId);
@@ -120,19 +129,17 @@ export async function createContentAttempt(
       'PUZZLE_DETAILS_INVALID',
       initial.issues[0]?.message ?? 'Choose a valid puzzle.'
     );
-  const attempt = await insertContentAttempt(
-    ctx,
-    args,
-    source,
-    game.rulesVersion
-  );
-  await insertStartingPosition(ctx, attempt, args.positionId, initial.state);
-  await recordAttemptCompletion(ctx, {
-    attempt,
-    positionId: args.positionId,
-    game,
-    definition: source.definition,
-    state: initial.state,
-    hintsUsed: 0,
-  });
+  const attempt = buildContentAttempt(ctx, args, source, game.rulesVersion);
+  await Promise.all([
+    insertContentAttempt(ctx, args, attempt),
+    insertStartingPosition(ctx, attempt, args.positionId, initial.state),
+    recordAttemptCompletion(ctx, {
+      attempt,
+      positionId: args.positionId,
+      game,
+      definition: source.definition,
+      state: initial.state,
+      hintsUsed: 0,
+    }),
+  ]);
 }

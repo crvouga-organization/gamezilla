@@ -7,7 +7,11 @@ import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
 
 import type { AccessScope } from './access-scope';
 import type { AppGrantKey, AppLimit, AppPolicyKey } from './permission-catalog';
-import type { AccessIdentity, AccessReader } from './read-access';
+import type {
+  AccessIdentity,
+  AccessReader,
+  AccessSnapshot,
+} from './read-access';
 import { readAccess } from './read-access';
 import { resolveScopedSubject } from './resource-roles';
 
@@ -67,6 +71,19 @@ export async function decideGrantsForActor(
   );
 }
 
+export function decideLimitFromAccess(
+  access: AccessSnapshot,
+  args: {
+    readonly limit: AppLimit;
+    readonly used: number;
+    readonly clientAtMs: number;
+  }
+): Decision {
+  const policy = policyAt(access.policy, args.clientAtMs);
+  const subject = resolveSubject(policy, access.facts, []);
+  return decideLimit(policy, subject, args.limit, args.used);
+}
+
 export async function decideLimitForActor(
   db: AccessReader,
   args: {
@@ -78,9 +95,7 @@ export async function decideLimitForActor(
   }
 ): Promise<Decision> {
   const access = await readAccess(db, args.identity, args.nowMs);
-  const policy = policyAt(access.policy, args.clientAtMs);
-  const subject = resolveSubject(policy, access.facts, []);
-  return decideLimit(policy, subject, args.limit, args.used);
+  return decideLimitFromAccess(access, args);
 }
 
 export type ScopedDecider = (

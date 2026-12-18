@@ -1,4 +1,3 @@
-import { requireInMutation } from '@libs/permissions-shared-ts/mutation-permission';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type {
@@ -9,6 +8,11 @@ import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
 import { isBundledContent, starterEditions } from './bundled-content';
+import {
+  type ContentAuthorPermission,
+  requireAuthorOfDocument,
+  scopedMutationDecider,
+} from './content-author-access';
 import type {
   ContentDocument,
   ContentDraft,
@@ -61,26 +65,13 @@ export async function readContentDocument(
 export async function requireContentAuthor(
   ctx: MutationCtx,
   id: string,
-  permission:
-    | typeof PERMISSION.puzzlesEditContent
-    | typeof PERMISSION.puzzlesPublishContent
-    | typeof PERMISSION.puzzlesPlaytestContent = PERMISSION.puzzlesEditContent
+  permission: ContentAuthorPermission = PERMISSION.puzzlesEditContent
 ): Promise<ContentDocument & { readonly working_draft_id: string }> {
-  const doc = await readContentDocument(ctx.tx, id);
-  await requireInMutation(ctx, permission, {
-    puzzleOwnerId: doc?.owner_id ?? '',
-  });
-  if (doc === null)
-    throw new MutationError(
-      'PUZZLE_CONTENT_UNAVAILABLE',
-      'This puzzle or pack is unavailable. Return to your drafts.'
-    );
-  if (doc.working_draft_id === null)
-    throw new MutationError(
-      'PUZZLE_DRAFT_UNAVAILABLE',
-      'Reconnect and open one of your saved draft copies.'
-    );
-  return { ...doc, working_draft_id: doc.working_draft_id };
+  const [doc, decider] = await Promise.all([
+    readContentDocument(ctx.tx, id),
+    scopedMutationDecider(ctx),
+  ]);
+  return requireAuthorOfDocument(ctx, doc, permission, decider);
 }
 
 export async function readContentDraft(
