@@ -31,6 +31,7 @@ import { UiTestError } from '@pkgs/ui-testing-root-shared-ts/ui-test-error';
 import { waitUntil } from '@pkgs/ui-testing-root-shared-ts/wait';
 import { pressBrowserKey } from './browser-key';
 import type { BunWebviewHost } from './bun-webview-host';
+import { embedInScript } from './embed-in-script';
 import { nativeClick } from './native-click';
 import { diagnosePress } from './press-diagnosis';
 import { pressableTargetScript } from './pressable-target';
@@ -106,15 +107,12 @@ const DISPATCH_DRAG = `function (pts) {
   fire('pointerup', 'mouseup', pts.end, pressed, 0);
 }`;
 
-function escapeScriptLiteral(json: string): string {
-  return json.replace(/[<>/\u2028\u2029]/g, (char) => {
-    const code = char.charCodeAt(0).toString(16).padStart(4, '0');
-    return `\\u${code}`;
-  });
-}
-
 function cssPath(path: readonly string[]): string {
   return path.map((id) => `[data-testid=${JSON.stringify(id)}]`).join(' ');
+}
+
+function selectorLiteral(path: readonly string[]): string {
+  return embedInScript(cssPath(path));
 }
 
 export function createPressIdSequence(): () => number {
@@ -202,12 +200,12 @@ export class BunWebviewDriverNode implements DriverNode {
     const mid = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
     const secondary = options?.button === 'secondary';
     await (await this.view()).evaluate(
-      `(${DISPATCH_DRAG})(${JSON.stringify({ start, mid, end, secondary })})`
+      `(${DISPATCH_DRAG})(${embedInScript({ start, mid, end, secondary })})`
     );
   }
 
   async layout(): Promise<ElementLayout | null> {
-    const sel = JSON.stringify(cssPath(this.path));
+    const sel = selectorLiteral(this.path);
     const box = await (await this.view()).evaluate(
       `(function(){ const el = ${firstVisibleExpr(sel)}; if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })()`
     );
@@ -221,15 +219,15 @@ export class BunWebviewDriverNode implements DriverNode {
 
   async input(text: string, options?: UiWaitOptions): Promise<void> {
     await this.waitVisible(options);
-    const sel = JSON.stringify(cssPath(this.path));
-    const value = JSON.stringify(text);
+    const sel = selectorLiteral(this.path);
+    const value = embedInScript(text);
     await (await this.view()).evaluate(
       `(function(){ const el = ${textFieldExpr(sel)}; if (!el) return; el.focus(); el.value = el.type === 'range' ? ${value} : el.value + ${value}; el.dispatchEvent(new Event('input', { bubbles: true })); })()`
     );
   }
 
   async clear(): Promise<void> {
-    const sel = JSON.stringify(cssPath(this.path));
+    const sel = selectorLiteral(this.path);
     await (await this.view()).evaluate(
       `(function(){ const el = ${textFieldExpr(sel)}; if (!el) return; el.focus(); el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); })()`
     );
@@ -240,9 +238,9 @@ export class BunWebviewDriverNode implements DriverNode {
     readonly bytes: readonly number[];
   }): Promise<void> {
     await this.waitVisible();
-    const sel = JSON.stringify(cssPath(this.path));
+    const sel = selectorLiteral(this.path);
     await (await this.view()).evaluate(
-      `(function(){ const root = ${firstVisibleExpr(sel)}; const input = root?.matches('input[type="file"]') ? root : root?.querySelector('input[type="file"]'); if (!input) throw new Error('File input not found'); const file = ${JSON.stringify(file)}; const data = new DataTransfer(); data.items.add(new File([new Uint8Array(file.bytes)], file.name)); input.files = data.files; input.dispatchEvent(new Event('change', { bubbles: true })); })()`
+      `(function(){ const root = ${firstVisibleExpr(sel)}; const input = root?.matches('input[type="file"]') ? root : root?.querySelector('input[type="file"]'); if (!input) throw new Error('File input not found'); const file = ${embedInScript(file)}; const data = new DataTransfer(); data.items.add(new File([new Uint8Array(file.bytes)], file.name)); input.files = data.files; input.dispatchEvent(new Event('change', { bubbles: true })); })()`
     );
   }
 
@@ -257,7 +255,7 @@ export class BunWebviewDriverNode implements DriverNode {
 
   async scroll(direction: ScrollDirection, amount = 100): Promise<void> {
     const delta = scrollDelta(direction, amount);
-    const sel = JSON.stringify(cssPath(this.path));
+    const sel = selectorLiteral(this.path);
     await (await this.view()).evaluate(
       `(function(){ ${FIND_SCROLLER} const el = ${firstVisibleExpr(sel)}; if (!el) return; const target = findScroller(el); target.scrollBy(${delta.x}, ${delta.y}); })()`
     );
@@ -293,7 +291,7 @@ export class BunWebviewDriverNode implements DriverNode {
     const visible = await this.isVisible();
     if (state !== 'enabled') return state === 'visible' ? visible : !visible;
     if (!visible) return false;
-    const sel = JSON.stringify(cssPath(this.path));
+    const sel = selectorLiteral(this.path);
     const enabled = await (await this.view()).evaluate(
       `(function(){ const el = ${firstVisibleExpr(sel)}; return el !== null && (${controlIsEnabled.toString()})(el.getAttribute('disabled'), el.getAttribute('aria-disabled')); })()`
     );
@@ -332,9 +330,9 @@ export class BunWebviewDriverNode implements DriverNode {
   }
 
   async text(): Promise<string | null> {
-    const sel = JSON.stringify(cssPath(this.path));
+    const sel = selectorLiteral(this.path);
     const result = await (await this.view()).evaluate(
-      `(function(){ const el = ${firstVisibleExpr(sel)}; if (!el) return ${JSON.stringify(ELEMENT_NOT_FOUND_SENTINEL)}; if (${IS_TEXT_FIELD}) return el.value; const fields = el.querySelectorAll('input, textarea'); if (fields.length === 1) return fields[0].value; const shown = (${VISIBLE_TEXT})(el).replace(/\\s+/g, ' ').trim(); if (shown.length > 0) return shown; const label = el.getAttribute('aria-label'); return label !== null && label.length > 0 ? label : null; })()`
+      `(function(){ const el = ${firstVisibleExpr(sel)}; if (!el) return ${embedInScript(ELEMENT_NOT_FOUND_SENTINEL)}; if (${IS_TEXT_FIELD}) return el.value; const fields = el.querySelectorAll('input, textarea'); if (fields.length === 1) return fields[0].value; const shown = (${VISIBLE_TEXT})(el).replace(/\\s+/g, ' ').trim(); if (shown.length > 0) return shown; const label = el.getAttribute('aria-label'); return label !== null && label.length > 0 ? label : null; })()`
     );
     if (result === ELEMENT_NOT_FOUND_SENTINEL) {
       throw new ElementNotFoundError(formatTestIdPath(this.path));
@@ -344,10 +342,9 @@ export class BunWebviewDriverNode implements DriverNode {
   }
 
   async attribute(name: string): Promise<string | null> {
-    const sel = escapeScriptLiteral(JSON.stringify(cssPath(this.path)));
-    const attributeName = escapeScriptLiteral(JSON.stringify(name));
+    const sel = selectorLiteral(this.path);
     const result = await (await this.view()).evaluate(
-      `(function(){ const el = ${firstVisibleExpr(sel)}; return el?.getAttribute(${attributeName}) ?? null; })()`
+      `(function(){ const el = ${firstVisibleExpr(sel)}; return el?.getAttribute(${embedInScript(name)}) ?? null; })()`
     );
     return typeof result === 'string' ? result : null;
   }
@@ -357,7 +354,7 @@ export class BunWebviewDriverNode implements DriverNode {
   }
 
   private async scrollIntoView(): Promise<void> {
-    const selector = JSON.stringify(cssPath(this.path));
+    const selector = selectorLiteral(this.path);
     await (await this.view()).evaluate(
       `(function(){ const el = ${firstVisibleExpr(selector)}; el?.scrollIntoView({ block: 'center', inline: 'center' }); })()`
     );
