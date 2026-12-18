@@ -1,11 +1,17 @@
 import { describe, expect, test } from 'bun:test';
 import { surfaceEdge } from '@pkgs/ui-root-client-ts/layout-props';
-import { actionCapacity, actionTreatment } from '../src/action-policy';
+import {
+  actionCapacity,
+  actionTreatment,
+  optionPolicy,
+} from '../src/action-policy';
 import { alertPolicy, messagePlan, statePolicy } from '../src/content-policy';
 import {
+  commandCue,
   compareTogether,
   confirmationPolicy,
   fieldPlan,
+  resolveActionCue,
   responsePlan,
   selectionPolicy,
   surfacePlan,
@@ -169,3 +175,65 @@ test.each(['compact', 'wide'] as const)(
           });
   }
 );
+
+describe('semantic action and option audio cues', () => {
+  test('resolveActionCue maps directional, retry, cancel, copy, and destructive tasks', () => {
+    expect(resolveActionCue('confirm', 'back', 'cancel')).toBe('confirm');
+    expect(resolveActionCue(undefined, 'forward', 'cancel')).toBe('forward');
+    expect(resolveActionCue(undefined, undefined, 'copy')).toBe('copy');
+    expect(resolveActionCue(undefined, undefined, 'cancel')).toBe('cancel');
+    expect(resolveActionCue(undefined, undefined, 'back')).toBe('back');
+    expect(resolveActionCue(undefined, undefined, 'return-to-board')).toBe(
+      'back'
+    );
+    expect(resolveActionCue(undefined, undefined, 'undo-move')).toBe('back');
+    expect(resolveActionCue(undefined, undefined, 'previous')).toBe(
+      'page-back'
+    );
+    expect(resolveActionCue(undefined, undefined, 'next')).toBe('page-forward');
+    expect(resolveActionCue(undefined, undefined, 'retry')).toBe('retry');
+    expect(resolveActionCue(undefined, undefined, 'resign')).toBe(
+      'press-destructive'
+    );
+    expect(resolveActionCue(undefined, undefined, 'leave')).toBe(
+      'press-destructive'
+    );
+  });
+
+  test('commandCue and optionPolicy map directional, cancel, and destructive cues', () => {
+    expect(commandCue({ intent: 'undo-wall' })).toBe('back');
+    expect(commandCue({ intent: 'reload-snapshot' })).toBe('retry');
+    expect(commandCue({ intent: 'move-earlier' })).toBe('step-up');
+    expect(commandCue({ intent: 'move-later' })).toBe('step-down');
+    expect(
+      optionPolicy(
+        { task: 'close', label: 'Close', run: () => undefined },
+        undefined
+      ).cue
+    ).toBe('cancel');
+    expect(
+      optionPolicy(
+        { task: 'leave', label: 'Leave', run: () => undefined },
+        undefined
+      ).cue
+    ).toBe('press-destructive');
+    expect(
+      optionPolicy(
+        { task: 'clear-results', label: 'Clear', run: () => undefined },
+        undefined
+      ).cue
+    ).toBe('press-destructive');
+    expect(
+      optionPolicy(
+        { task: 'up', label: 'Move up', run: () => undefined },
+        undefined
+      ).cue
+    ).toBe('step-up');
+    expect(
+      optionPolicy(
+        { task: 'down', label: 'Move down', run: () => undefined },
+        undefined
+      ).cue
+    ).toBe('step-down');
+  });
+});

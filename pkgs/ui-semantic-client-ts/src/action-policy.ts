@@ -313,17 +313,28 @@ export function optionsPolicy(scope: OptionScope) {
   return triggers[scope];
 }
 
-function cue(task: OptionTask) {
-  if (task === 'archive') return 'archive';
-  if (
-    task === 'copy-link' ||
-    task === 'json' ||
-    task === 'csv' ||
-    task === 'export'
-  )
-    return 'copy';
-  if (task === 'connectivity' || tasks[task][1] === 'navigation')
-    return 'forward';
+const OPTION_TASK_CUES: Readonly<
+  Partial<Record<OptionTask, OverflowMenuAction['cue']>>
+> = {
+  archive: 'archive',
+  'copy-link': 'copy',
+  json: 'copy',
+  csv: 'copy',
+  export: 'copy',
+  connectivity: 'forward',
+  close: 'cancel',
+  up: 'step-up',
+  down: 'step-down',
+  reset: 'retry',
+  unfriend: 'press-destructive',
+};
+
+function cue(task: OptionTask): OverflowMenuAction['cue'] {
+  const direct = OPTION_TASK_CUES[task];
+  if (direct !== undefined) return direct;
+  const group = tasks[task][1];
+  if (group === 'navigation') return 'forward';
+  if (group === 'exit' || group === 'clear') return 'press-destructive';
   return undefined;
 }
 
