@@ -194,3 +194,113 @@ test('rejects writes, locking reads, and commented SQL from coalescing and prese
   const wrapped = withPostgresReadBatching(base);
   expect(getRequestReadScope(wrapped)).toBe(scope);
 });
+
+test('coalesces reads separated by authorize and prepareQuery microtask hops into one wave', async () => {
+  const seen: string[] = [];
+  const rawClient = createMockPgClient(async (text) => {
+    seen.push(text);
+    const count = (text.match(/AS _r\d+/g) ?? []).length;
+    if (count === 0) return [{ id: 'direct' }];
+    const row: Record<string, unknown> = {};
+    for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
+    return [row];
+  });
+  const db = withPostgresReadBatching(rawClient, { lanes: 5 });
+
+  const authorizeReads = [
+    db.query(sql<{ id: number }>`SELECT id FROM client_config`),
+    db.query(sql<{ id: number }>`SELECT id FROM profile_privacy_settings`),
+  ];
+  const entityReads = Promise.resolve()
+    .then(() => Promise.resolve())
+    .then(() =>
+      Promise.all(
+        Array.from({ length: 18 }, (_, i) =>
+          db.query(
+            sql<{
+              id: number;
+            }>`SELECT id FROM entities WHERE id = ${String(i)}`
+          )
+        )
+      )
+    );
+
+  const [authRows, entityRows] = await Promise.all([
+    Promise.all(authorizeReads),
+    entityReads,
+  ]);
+  expect(authRows).toHaveLength(2);
+  expect(entityRows).toHaveLength(18);
+  expect(seen).toHaveLength(5);
+  expect(
+    seen.every((text) => text.startsWith('WITH _b0 AS MATERIALIZED'))
+  ).toBe(true);
+});
+
+test('coalesces a follow-up wave into available lanes while earlier statements are still in flight', async () => {
+  const seen: string[] = [];
+  const releaseBlockers: (() => void)[] = [];
+  const rawClient = createMockPgClient(async (text) => {
+    seen.push(text);
+    if (text.includes('FROM slow_lane')) {
+      await new Promise<void>((resolve) => {
+        releaseBlockers.push(resolve);
+      });
+      return [{ id: 'slow' }];
+    }
+    const count = (text.match(/AS _r\d+/g) ?? []).length;
+    if (count === 0) return [{ id: 'fast' }];
+    const row: Record<string, unknown> = {};
+    for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
+    return [row];
+  });
+  const db = withPostgresReadBatching(rawClient, { lanes: 5 });
+
+  const slowWave = Promise.all(
+    Array.from({ length: 4 }, (_, i) =>
+      db.query(sql<{ id: string }>`SELECT id FROM slow_lane WHERE k = ${i}`)
+    )
+  );
+  for (let tick = 0; tick < 20 && releaseBlockers.length < 4; tick += 1) {
+    await Promise.resolve();
+  }
+  expect(seen).toHaveLength(4);
+
+  const followUp = await Promise.all(
+    Array.from({ length: 7 }, (_, i) =>
+      db.query(sql<{ id: number }>`SELECT id FROM wave_two WHERE k = ${i}`)
+    )
+  );
+  expect(followUp).toHaveLength(7);
+  expect(seen).toHaveLength(5);
+  expect(seen[4]?.startsWith('WITH _b0 AS MATERIALIZED')).toBe(true);
+
+  for (const release of releaseBlockers) release();
+  await slowWave;
+});
+
+test('write barrier flushes queued reads synchronously before executing run without double-dispatch', async () => {
+  const order: string[] = [];
+  const base = createMockPgClient(async (text) => {
+    order.push(`query:${text}`);
+    return [{ id: 'r1' }];
+  });
+  const rawClient: PostgresSqlClient = {
+    ...base,
+    run: async (q) => {
+      order.push(`run:${q.sql}`);
+      return { changes: 1, lastInsertRowid: 0 };
+    },
+  };
+  const db = withPostgresReadBatching(rawClient, { lanes: 5 });
+
+  const readPromise = db.query(sql<{ id: string }>`SELECT id FROM items`);
+  await db.run(sql`UPDATE items SET id = ${'x'}`);
+  await readPromise;
+  for (let i = 0; i < 10; i += 1) await Promise.resolve();
+
+  expect(order).toEqual([
+    'query:SELECT id FROM items',
+    'run:UPDATE items SET id = ?',
+  ]);
+});
