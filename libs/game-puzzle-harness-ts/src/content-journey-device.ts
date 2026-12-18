@@ -289,11 +289,11 @@ export async function showContentHome(
   }
 }
 
-async function visibleStage(
+async function visibleRoot(
   device: ContentJourneyDevice
-): Promise<Stage | undefined> {
-  for (const stage of [BUILDER, ATTEMPT])
-    if (await device.ui.get(stage.root).isVisible()) return stage;
+): Promise<string | undefined> {
+  for (const root of SETTLED)
+    if (await device.ui.get(root).isVisible()) return root;
   return undefined;
 }
 
@@ -301,13 +301,13 @@ export async function leaveContentStage(
   device: ContentJourneyDevice
 ): Promise<void> {
   await showContentHome(device);
-  const leaving = await visibleStage(device);
+  const leaving = await visibleRoot(device);
   await device.ui.get(Handles.navBack).wait('enabled', device);
   await device.ui.get(Handles.navBack).tap(device);
   if (leaving !== undefined)
-    await device.ui.get('game-back-confirm').wait('visible', {
+    await device.ui.get(leaving).wait('hidden', {
       ...device,
-      visibleOr: SETTLED.filter((root) => root !== leaving.root),
+      visibleOr: ['game-back-confirm'],
     });
   await confirmExit(device);
 }
