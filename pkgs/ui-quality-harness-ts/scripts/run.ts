@@ -3,7 +3,10 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { resolvePresetConfig } from '@pkgs/ui-quality-shared-ts/presets';
+import {
+  parseThemesArg,
+  resolvePresetConfig,
+} from '@pkgs/ui-quality-shared-ts/presets';
 import type { PresetMode } from '@pkgs/ui-quality-shared-ts/types';
 import type { UiClipScope } from '../src/scoring';
 import { prepareManifest } from './prepare';
@@ -59,6 +62,7 @@ const { values } = parseArgs({
     },
     preset: { type: 'string', default: 'full' },
     scope: { type: 'string' },
+    themes: { type: 'string', default: 'dark' },
     pattern: { type: 'string' },
     'changed-base': { type: 'string', default: 'origin/main' },
     'changed-files': { type: 'string' },
@@ -89,6 +93,7 @@ const manifestPath = resolve(outDir, 'manifest.json');
 const shardsDir = resolve(outDir, 'shards');
 const reportDir = resolve(outDir, 'report');
 const scope: UiClipScope = values.scope === 'all' ? 'all' : presetConfig.scope;
+const themes = parseThemesArg(values.themes);
 const limit = values.limit ? Number(values.limit) : undefined;
 const thumbnails = values.thumbnails
   ? Number(values.thumbnails)
@@ -110,6 +115,7 @@ const manifest = await prepareManifest({
   modelDir,
   outPath: manifestPath,
   scope,
+  themes,
   ...(values.pattern ? { pattern: new RegExp(values.pattern) } : {}),
   ...(changedFiles && changedFiles.length > 0 ? { changedFiles } : {}),
   ...(limit !== undefined && Number.isFinite(limit) ? { limit } : {}),

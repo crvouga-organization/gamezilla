@@ -3,7 +3,11 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { matchChangedStoryIds } from '@pkgs/ui-quality-shared-ts/presets';
+import {
+  matchChangedStoryIds,
+  parseThemesArg,
+  type UiTheme,
+} from '@pkgs/ui-quality-shared-ts/presets';
 import * as ort from 'onnxruntime-node';
 import {
   defectPromptFor,
@@ -87,6 +91,7 @@ function readVocab(path: string): Record<string, number> {
 function collectScenarios(options: {
   readonly stories: readonly StoryCatalogEntry[];
   readonly scope: UiClipScope;
+  readonly themes?: readonly UiTheme[];
   readonly pattern?: RegExp;
   readonly changedFiles?: readonly string[];
   readonly limit?: number;
@@ -101,7 +106,7 @@ function collectScenarios(options: {
       continue;
     }
     if (changedStoryIds && !changedStoryIds.has(story.id)) continue;
-    for (const scenario of expandVisualScenarios(story)) {
+    for (const scenario of expandVisualScenarios(story, options.themes)) {
       scenarios.push({
         key: `${story.id}${scenario.suffix}`,
         storyId: story.id,
@@ -233,6 +238,7 @@ export async function prepareManifest(options: {
   readonly modelDir: string;
   readonly outPath: string;
   readonly scope: UiClipScope;
+  readonly themes?: readonly UiTheme[];
   readonly pattern?: RegExp;
   readonly changedFiles?: readonly string[];
   readonly limit?: number;
@@ -242,6 +248,7 @@ export async function prepareManifest(options: {
   const specs = collectScenarios({
     stories,
     scope: options.scope,
+    ...(options.themes ? { themes: options.themes } : {}),
     ...(options.pattern ? { pattern: options.pattern } : {}),
     ...(options.changedFiles ? { changedFiles: options.changedFiles } : {}),
     ...(options.limit !== undefined ? { limit: options.limit } : {}),
@@ -294,17 +301,20 @@ if (import.meta.main) {
         ),
       },
       scope: { type: 'string', default: 'screens' },
+      themes: { type: 'string', default: 'dark' },
       pattern: { type: 'string' },
       limit: { type: 'string' },
     },
   });
   const scope: UiClipScope = values.scope === 'all' ? 'all' : 'screens';
+  const themes = parseThemesArg(values.themes);
   const limit = values.limit ? Number(values.limit) : undefined;
   const manifest = await prepareManifest({
     storybookDir: resolve(values['storybook-dir']),
     modelDir: resolve(values['model-dir']),
     outPath: resolve(values.out),
     scope,
+    themes,
     ...(values.pattern ? { pattern: new RegExp(values.pattern) } : {}),
     ...(limit !== undefined && Number.isFinite(limit) ? { limit } : {}),
   });

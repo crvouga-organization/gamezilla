@@ -83,11 +83,35 @@ function expandGlobals(
   );
 }
 
-export function expandVisualScenarios(story: {
-  readonly id: string;
-  readonly title?: string;
-  readonly tags?: readonly string[];
-}): VisualScenario[] {
+export type UiTheme = 'dark' | 'light';
+
+export function parseThemesArg(raw: string | undefined): readonly UiTheme[] {
+  if (!raw) return ['dark'];
+  const parsed: UiTheme[] = [];
+  for (const token of raw.split(',')) {
+    const t = token.trim().toLowerCase();
+    if ((t === 'dark' || t === 'light') && !parsed.includes(t)) parsed.push(t);
+  }
+  return parsed.length > 0 ? parsed : ['dark'];
+}
+
+function withTheme(scenario: VisualScenario, theme: UiTheme): VisualScenario {
+  if (theme === 'dark') return scenario;
+  return {
+    ...scenario,
+    suffix: `${scenario.suffix}-${theme}`,
+    globals: { ...scenario.globals, theme },
+  };
+}
+
+export function expandVisualScenarios(
+  story: {
+    readonly id: string;
+    readonly title?: string;
+    readonly tags?: readonly string[];
+  },
+  themes: readonly UiTheme[] = ['dark']
+): VisualScenario[] {
   const responsive =
     /^(templates|layouts|screens|space)-/.test(story.id) ||
     story.title?.startsWith('Screens/') === true ||
@@ -106,7 +130,7 @@ export function expandVisualScenarios(story: {
   };
   const desktopOnly = story.tags?.includes('viewport-desktop') === true;
   const native = story.tags?.includes('viewport-native-height') === true;
-  return widths
+  const base = widths
     .filter((width) => !desktopOnly || width >= MIN_DESKTOP_WIDTH)
     .flatMap((width) =>
       expandGlobals(GLOBALS_MATRICES[story.id]).map((globals) => ({
@@ -125,6 +149,10 @@ export function expandVisualScenarios(story: {
       ].join(''),
       globals,
     }));
+  const activeThemes = themes.length > 0 ? themes : (['dark'] as const);
+  return base.flatMap((scenario) =>
+    activeThemes.map((theme) => withTheme(scenario, theme))
+  );
 }
 
 export type PresetConfig = {
