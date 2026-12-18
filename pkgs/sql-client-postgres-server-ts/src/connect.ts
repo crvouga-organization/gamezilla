@@ -148,10 +148,9 @@ export async function openPgClientWithReadLanes(
     return args.observeConnection?.(connect, role) ?? connect();
   };
   if (args.connections <= 1) return open('primary');
-  const fillsEveryConnection = (args.expectedReads ?? 0) >= args.connections;
   const ahead = openLanesAhead(
     open,
-    fillsEveryConnection ? args.connections - 1 : 0
+    Math.min(args.expectedReads ?? 0, args.connections - 1)
   );
   const primary = await open('primary').catch(async (error: unknown) => {
     await closeLanes(ahead);

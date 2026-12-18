@@ -4,7 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
 import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
-import { openPgClientWithReadLanes } from '@pkgs/sql-client-postgres-server-ts/connect';
+import {
+  openPgClient,
+  openPgClientWithReadLanes,
+} from '@pkgs/sql-client-postgres-server-ts/connect';
 import { withReadLanes } from '@pkgs/sql-client-postgres-server-ts/read-lanes';
 import type {
   PostgresSqlClient,
@@ -314,11 +317,56 @@ test('a batch that fills every connection opens them all without waiting for the
   });
 });
 
-test('a batch too small to fill them opens one connection up front', async () => {
-  expect(await openingFor(3)).toEqual({
+test('a small batch opens one connection for each query beside the first', async () => {
+  expect(await openingFor(2)).toEqual({
+    beforeFirstOpened: ['primary', 'read-lane', 'read-lane'],
+    started: 3,
+  });
+});
+
+test('an empty batch opens only the first connection', async () => {
+  expect(await openingFor(0)).toEqual({
     beforeFirstOpened: ['primary'],
     started: 1,
   });
+});
+
+// regression: small-load-reads-took-turns-on-one-connection
+test('a load of one query sends two reads that start together at once', async () => {
+  const real = await openPgClient({
+    connectionString: pg.url,
+    dbScope,
+    skipDefaultPublicPin: true,
+  });
+  const proxy = oneStatementAtATimeProxy();
+  const stillOpening: (() => void)[] = [];
+  const opening = openPgClientWithReadLanes({
+    connectionString: pg.url,
+    dbScope,
+    connections: 4,
+    expectedReads: 1,
+    observeConnection: async () => {
+      await new Promise<void>((resolve) => {
+        stillOpening.push(resolve);
+      });
+      return { client: real.client, sqlClient: proxy.open() };
+    },
+  });
+  for (const opened of stillOpening.splice(0)) opened();
+  const { sqlClient } = await opening;
+  const reads = Promise.all([
+    sqlClient.query(sql<Row>`SELECT 1`),
+    sqlClient.query(sql<Row>`SELECT 2`),
+  ]);
+  await yieldMicrotasks();
+
+  expect(
+    proxy.connections.flatMap((connection) => connection.statements).sort()
+  ).toEqual(['SELECT 1', 'SELECT 2']);
+
+  await proxy.roundTrips(reads);
+  await sqlClient.disconnect();
+  await real.client.end();
 });
 
 test('a load is not answered when its first connection fails, and the others are closed', async () => {
