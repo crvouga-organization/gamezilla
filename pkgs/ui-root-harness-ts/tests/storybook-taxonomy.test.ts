@@ -134,7 +134,7 @@ test("an area's stories share its prefix in every level", () => {
   ).toEqual([]);
 });
 
-test('the sidebar lists the most composed level first and folds the building blocks', () => {
+test('the sidebar lists the most composed level first and collapses every root by default', () => {
   const read = (file: string) =>
     readFileSync(
       resolve(ROOT, 'pkgs/ui-root-harness-ts/storybook', file),
@@ -150,7 +150,9 @@ test('the sidebar lists the most composed level first and folds the building blo
     ...order.slice(1),
   ]);
   expect(read('preview.tsx')).toContain("method: 'alphabetical'");
-  expect(read('manager.ts')).toContain(
-    "collapsedRoots: ['templates', 'organisms', 'molecules', 'atoms']"
-  );
+  const collapsed =
+    /collapsedRoots: \[([\s\S]*?)\],/.exec(read('manager.ts'))?.[1] ?? '';
+  expect(
+    [...collapsed.matchAll(/'([^']+)'/g)].map((match) => match[1])
+  ).toEqual(order.map((level) => level.toLowerCase()));
 });

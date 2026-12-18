@@ -5,6 +5,13 @@ addons.setConfig({
   theme: create({ base: 'dark', brandTitle: 'Design system' }),
   enableShortcuts: true,
   sidebar: {
-    collapsedRoots: ['templates', 'organisms', 'molecules', 'atoms'],
+    collapsedRoots: [
+      'screens',
+      'templates',
+      'organisms',
+      'molecules',
+      'atoms',
+      'foundations',
+    ],
   },
 });
