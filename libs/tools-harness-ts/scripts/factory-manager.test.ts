@@ -71,7 +71,7 @@ test('checked-in factory manager config prefers Grok, then the personal Claude a
     'environmentId="c62419fd-a559-4ef1-83f7-6efb46d94f4b"'
   );
   expect(managerPrompt.endsWith('on this manager thread and stop.')).toBe(true);
-  expect(managerPrompt).toContain('Set REPO="crvouga-organization/gamezilla".');
+  expect(managerPrompt).toContain('This sweep needs no local checkout');
   expect(managerPrompt).not.toContain('gh repo view');
   expect(managerPrompt).toContain('--repo "$REPO"');
 });

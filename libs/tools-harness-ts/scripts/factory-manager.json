@@ -2,7 +2,7 @@
   "intervalMs": 300000,
   "managerPrompt": [
     "Run one management sweep for this repository's software factory. This automation runs ONLY on MacBook Air as the manager and delegates all coding/babysitting work to worker machines — never run coding work locally on MacBook Air, never leave PRs or issues accumulating, and never park items for a human.",
-    "Set REPO=\"crvouga-organization/gamezilla\". Every gh command passes --repo \"$REPO\". This sweep needs no local checkout: do not search the disk for a clone, and do not stop because the working directory is not a git repository.",
+    "REPO is the `owner/name` repository this file was read from, as named by the scheduled task. Every gh command passes --repo \"$REPO\". This sweep needs no local checkout: do not search the disk for a clone, and do not stop because the working directory is not a git repository.",
     "",
     "Worker fleet (skip any unreachable machine instead of failing):",
     "- MS-A2-2: environmentId=\"7f0953b7-0e00-41b1-958f-b386a11f7d3a\", projectId=\"01ffb088-28b4-497c-96f4-a83439be7f11\", maxActive=2",
