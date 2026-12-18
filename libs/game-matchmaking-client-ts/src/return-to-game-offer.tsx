@@ -226,6 +226,26 @@ export function ReturnToActiveGame(): JSX.Element {
   );
 }
 
+export function matchedGameToRestore(input: {
+  readonly waiting: UnfinishedGame | null;
+  readonly hosting: boolean;
+  readonly readOnly: boolean;
+  readonly canShow: boolean;
+  readonly online: boolean;
+  readonly onBoard: boolean;
+}): string | null {
+  const { waiting } = input;
+  return waiting?.kind === 'matched' &&
+    waiting.daily === null &&
+    input.hosting &&
+    !input.readOnly &&
+    input.canShow &&
+    input.online &&
+    !input.onBoard
+    ? waiting.gameId
+    : null;
+}
+
 /**
  * In a space, over whatever it shows, unless it shows the game's own board:
  * the game session's own space stays on it, and a space showing finding an
@@ -253,14 +273,14 @@ export function ReturnToGameInSpace(): JSX.Element {
       : selected() === waiting.gameId && screen() === SHARED_MATCHMAKING_SCREEN;
   const restore = createMemo(() => {
     const waiting = game();
-    return waiting?.kind === 'matched' &&
-      hosting() &&
-      !device?.readOnly &&
-      canShow() &&
-      sync.status().online &&
-      !onItsBoard(waiting)
-      ? waiting.gameId
-      : null;
+    return matchedGameToRestore({
+      waiting,
+      hosting: hosting(),
+      readOnly: Boolean(device?.readOnly),
+      canShow: canShow(),
+      online: sync.status().online,
+      onBoard: waiting !== null && onItsBoard(waiting),
+    });
   });
   createEffect(restore, (id) => {
     if (id) open(id, SHARED_MATCHMAKING_SCREEN);

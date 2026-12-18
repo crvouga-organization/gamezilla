@@ -36,14 +36,23 @@ export const seekOpponentWithKeyboard = scenarioAction({
   },
 });
 
+export async function activateControlWithKeyboard(
+  s: ProductHarness,
+  actor: string,
+  testId: string
+): Promise<void> {
+  const ui = await actorUi(s, actor);
+  await openWithKeyboard(s, actor, multiplayerPlaceHolding(testId));
+  await ui.get(testId).wait('visible');
+  await ui.get(testId).key('enter');
+  await s.session.waitForIdle();
+}
+
 export const pressControlWithKeyboard = scenarioAction({
   name: 'pressControlWithKeyboard',
   act: async (s, actor: string, gameId: string, testId: string) => {
     await Promise.resolve(openFindingAnOpponent.act(s, actor, gameId));
-    const ui = await actorUi(s, actor);
-    await openWithKeyboard(s, actor, multiplayerPlaceHolding(testId));
-    await ui.get(testId).key('enter');
-    await s.session.waitForIdle();
+    await activateControlWithKeyboard(s, actor, testId);
   },
 });
 

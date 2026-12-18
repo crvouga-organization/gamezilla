@@ -1,0 +1,4 @@
+{
+  "summary": "health-prd: showHub and openContentSection checked already-visible stage roots after tapping deferred Back on builder subpages, causing double-taps that left the builder before the subpage closed; they now wait for the subpage to hide (or content-step-done in pack puzzle preview).",
+  "regressionTest": "libs/game-puzzle-harness-ts/tests/content-journey-leave-stage.test.ts"
+}

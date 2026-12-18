@@ -1,0 +1,4 @@
+{
+  "summary": "verify-nightly:gate: leaving a pack puzzle back to its parent pack timed out waiting for content-author to hide because both screens share the content-author root; leaveContentStage now treats content-pack-order becoming visible as leaving the puzzle.",
+  "regressionTest": "libs/game-puzzle-harness-ts/tests/content-journey-leave-stage.test.ts"
+}

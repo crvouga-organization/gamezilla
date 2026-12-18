@@ -1,6 +1,7 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { isFinished } from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
+import { isDailyTimeControl } from '@libs/game-matchmaking-shared-ts/time-control';
 import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
 import { useUnlock } from '@libs/permissions-client-ts/unlock';
 import { useDecisionRead } from '@libs/permissions-client-ts/use-can';
@@ -298,10 +299,56 @@ function searchingHere(data: ScreenProps['data']): boolean {
   );
 }
 
-function matchLoading(data: ScreenProps['data']) {
-  return data.game()?.outcome === 'ongoing' && data.participant()
-    ? ({ phase: 'locked' } as const)
-    : ({ phase: 'setup' } as const);
+export type MatchNavigationInput = {
+  readonly game: Pick<MultiplayerGame, 'id' | 'outcome' | 'time_control'> | null;
+  readonly stored: Pick<MultiplayerGame, 'outcome' | 'time_control'> | null;
+  readonly participant: boolean;
+  readonly searching: boolean;
+  readonly playing: boolean;
+  readonly leaveAction: 'abort' | 'resign' | null;
+  readonly manyPlayers: boolean;
+  readonly stop: () => void;
+  readonly onBackFromBoard: (reset: boolean) => void;
+  readonly submitLeave: (action: 'abort' | 'resign', id: string) => Promise<boolean>;
+};
+
+export function matchNavigationState(input: MatchNavigationInput) {
+  const { game } = input;
+  if (
+    !game &&
+    input.stored?.outcome === 'ongoing' &&
+    !isDailyTimeControl(input.stored.time_control)
+  )
+    return { phase: 'locked' } as const;
+  if (input.searching)
+    return { phase: 'searching', stop: input.stop } as const;
+  if (!input.playing)
+    return game?.outcome === 'ongoing' &&
+      input.participant &&
+      !isDailyTimeControl(game.time_control)
+      ? ({ phase: 'locked' } as const)
+      : ({ phase: 'setup' } as const);
+  if (!game || !input.participant)
+    return {
+      phase: 'watching',
+      leave: () => input.onBackFromBoard(true),
+    } as const;
+  if (game.outcome !== 'ongoing')
+    return { phase: 'finished', id: game.id } as const;
+  if (isDailyTimeControl(game.time_control))
+    return {
+      phase: 'watching',
+      leave: () => input.onBackFromBoard(false),
+    } as const;
+  const action = input.leaveAction;
+  if (!action) return { phase: 'locked' } as const;
+  return {
+    phase: 'playing',
+    id: game.id,
+    action,
+    draw: input.manyPlayers,
+    submit: () => input.submitLeave(action, game.id),
+  } as const;
 }
 
 function useMatchNavigation(
@@ -310,31 +357,24 @@ function useMatchNavigation(
 ) {
   const { data, controls } = props;
   return usePlayNavigation(
-    () => {
-      const game = data.game();
-      if (!game && data.stored()?.outcome === 'ongoing')
-        return { phase: 'locked' };
-      if (searchingHere(data))
-        return { phase: 'searching', stop: controls.stop };
-      if (!multiplayerPlaying(screen.stage())) return matchLoading(data);
-      if (!game || !data.participant())
-        return { phase: 'watching', leave: () => props.onBackFromBoard(true) };
-      if (game.outcome !== 'ongoing') return { phase: 'finished', id: game.id };
-      const action = screen.game()?.leave;
-      if (!action) return { phase: 'locked' };
-      return {
-        phase: 'playing',
-        id: game.id,
-        action,
-        draw: screen.confirm.manyPlayers(),
-        submit: async () => {
-          if (data.rawGame()?.id !== game.id) return false;
+    () =>
+      matchNavigationState({
+        game: data.game() ?? null,
+        stored: data.stored() ?? null,
+        participant: data.participant(),
+        searching: searchingHere(data),
+        playing: multiplayerPlaying(screen.stage()),
+        leaveAction: screen.game()?.leave ?? null,
+        manyPlayers: screen.confirm.manyPlayers(),
+        stop: controls.stop,
+        onBackFromBoard: props.onBackFromBoard,
+        submitLeave: async (action, id) => {
+          if (data.rawGame()?.id !== id) return false;
           if (action === 'abort') await controls.abort();
           else await controls.resign();
           return true;
         },
-      };
-    },
+      }),
     { menu: props.onLeave }
   );
 }
