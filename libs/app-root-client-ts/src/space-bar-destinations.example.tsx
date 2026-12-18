@@ -26,6 +26,7 @@ function notificationsClients(unread: number): ComposedSubClients {
     Chrome: Passthrough,
     Session: Passthrough,
     tabsDocks: [],
+    tabsDockPlaces: [],
     prefetch: () => Promise.resolve(),
   };
 }
