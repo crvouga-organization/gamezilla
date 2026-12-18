@@ -1,6 +1,6 @@
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { readChessPuzzleFeedSettingsRows } from './puzzle-session-batch-read';
+import { readChessPuzzleFeedSettingsRows } from './profile-query';
 
 export const chessPuzzleFeedSettings = defineQuery({
   name: 'chessPuzzleFeedSettings',
