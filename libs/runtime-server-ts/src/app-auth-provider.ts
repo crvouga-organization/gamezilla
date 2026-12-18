@@ -3,6 +3,7 @@ import { inhouseAuthProviderWith } from '@pkgs/auth-inhouse-server-ts/inhouse-au
 import type { AuthProviderModule } from '@pkgs/auth-root-shared-ts/auth-provider-module';
 
 export const APP_AUTH_PROVIDER: AuthProviderModule = inhouseAuthProviderWith({
+  linkAppAccount: true,
   emailLinks: (env) =>
     syntheticPopulationSignInMail({
       getDb: env.getSql,
