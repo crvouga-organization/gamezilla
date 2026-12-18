@@ -4,8 +4,10 @@ import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql, { join, raw, retypeSql } from '@pkgs/sql-root-shared-ts/sql';
 
 const DEFAULT_READ_LANES = 5;
-const DEFAULT_MAX_PER_STATEMENT = 8;
+const DEFAULT_MAX_PER_STATEMENT = 12;
 const MAX_COMBINED_VALUES = 2_000;
+const QUIET_MICROTASK_TICKS = 4;
+const MAX_SETTLE_TICKS = 10;
 
 const READ_HEAD = /^\s*(?:select|with)\b/i;
 const UNSAFE_READ_CLAUSES =
@@ -31,7 +33,7 @@ type QueuedRead = {
     cell: unknown,
     timestampColumns: ReadonlySet<string>
   ) => () => void;
-  readonly runDirect: (db: SqlClient) => void;
+  readonly runDirect: (db: SqlClient, finish: () => void) => void;
 };
 
 function isPostgresSqlClient(db: SqlClient): boolean {
@@ -154,46 +156,115 @@ function chunkReadWave(
   return chunks;
 }
 
-function runIndividually(db: SqlClient, chunk: readonly QueuedRead[]): void {
-  for (const item of chunk) item.runDirect(db);
+type FlightTracker = {
+  readonly begin: () => () => void;
+  readonly count: () => number;
+};
+
+function createFlightTracker(): FlightTracker {
+  let active = 0;
+  return {
+    begin: () => {
+      active += 1;
+      let done = false;
+      return () => {
+        if (done) return;
+        done = true;
+        active = Math.max(0, active - 1);
+      };
+    },
+    count: () => active,
+  };
+}
+
+function runIndividually(
+  db: SqlClient,
+  chunk: readonly QueuedRead[],
+  flights: FlightTracker
+): void {
+  for (const item of chunk) {
+    const finish = flights.begin();
+    item.runDirect(db, finish);
+  }
+}
+
+function settleCombinedRows(
+  chunk: readonly QueuedRead[],
+  container: Record<string, unknown>,
+  timestampColumns: ReadonlySet<string>
+): (() => void)[] | null {
+  const settlers: (() => void)[] = [];
+  try {
+    for (let index = 0; index < chunk.length; index += 1) {
+      const item = chunk[index];
+      if (item === undefined) continue;
+      settlers.push(
+        item.parseCell(container[`_r${String(index)}`], timestampColumns)
+      );
+    }
+  } catch {
+    return null;
+  }
+  return settlers;
 }
 
 function dispatchChunk(
   db: SqlClient,
   chunk: readonly QueuedRead[],
-  timestampColumns: ReadonlySet<string>
+  timestampColumns: ReadonlySet<string>,
+  flights: FlightTracker
 ): void {
   if (chunk.length === 1) {
-    runIndividually(db, chunk);
+    runIndividually(db, chunk, flights);
     return;
   }
   const combined = buildCombinedReadSql(chunk);
+  const finish = flights.begin();
   db.query(combined).then(
     (rows) => {
+      finish();
       const container = rows[0];
-      if (container === undefined) {
-        runIndividually(db, chunk);
-        return;
-      }
-      const settlers: (() => void)[] = [];
-      try {
-        for (let index = 0; index < chunk.length; index += 1) {
-          const item = chunk[index];
-          if (item === undefined) continue;
-          settlers.push(
-            item.parseCell(container[`_r${String(index)}`], timestampColumns)
-          );
-        }
-      } catch {
-        runIndividually(db, chunk);
+      const settlers =
+        container === undefined
+          ? null
+          : settleCombinedRows(chunk, container, timestampColumns);
+      if (settlers === null) {
+        runIndividually(db, chunk, flights);
         return;
       }
       for (const settle of settlers) settle();
     },
     () => {
-      runIndividually(db, chunk);
+      finish();
+      runIndividually(db, chunk, flights);
     }
   );
+}
+
+function createQueuedRead<T extends Record<string, unknown>>(
+  query: Sql<T>,
+  resolve: (rows: T[]) => void,
+  reject: (error: unknown) => void
+): QueuedRead {
+  return {
+    query: retypeSql<Record<string, unknown>>(query),
+    parseCell: (cell, tsCols) => {
+      const rows = parseRowsCell<T>(cell, tsCols);
+      return () => resolve(rows);
+    },
+    runDirect: (inner, finish) => {
+      inner.query(query).then(
+        (rows) => {
+          finish();
+          resolve(rows);
+        },
+        (error: unknown) => {
+          finish();
+          reject(error);
+        }
+      );
+    },
+  };
 }
 
 function createReadQueue(
@@ -203,15 +274,39 @@ function createReadQueue(
   timestampColumns: ReadonlySet<string>
 ) {
   const pending: QueuedRead[] = [];
+  const flights = createFlightTracker();
   let scheduled = false;
+  let generation = 0;
 
   const flush = (): void => {
+    generation += 1;
     scheduled = false;
     if (pending.length === 0) return;
     const wave = pending.splice(0);
-    for (const chunk of chunkReadWave(wave, lanes, maxPerStatement)) {
-      dispatchChunk(db, chunk, timestampColumns);
+    const availableLanes = Math.max(1, lanes - flights.count());
+    for (const chunk of chunkReadWave(wave, availableLanes, maxPerStatement)) {
+      dispatchChunk(db, chunk, timestampColumns, flights);
     }
+  };
+
+  const settleWave = async (
+    gen: number,
+    initialCount: number
+  ): Promise<void> => {
+    let lastSeenCount = initialCount;
+    let quietTicks = 0;
+    for (let tick = 0; tick < MAX_SETTLE_TICKS; tick += 1) {
+      await Promise.resolve();
+      if (gen !== generation || !scheduled || pending.length === 0) return;
+      if (pending.length > lastSeenCount) {
+        lastSeenCount = pending.length;
+        quietTicks = 0;
+      } else {
+        quietTicks += 1;
+      }
+      if (quietTicks >= QUIET_MICROTASK_TICKS) break;
+    }
+    if (gen === generation && scheduled && pending.length > 0) flush();
   };
 
   const enqueue = <T extends Record<string, unknown>>(
@@ -219,19 +314,10 @@ function createReadQueue(
   ): Promise<T[]> => {
     if (!isCoalescableRead(query)) return db.query(query);
     return new Promise<T[]>((resolve, reject) => {
-      pending.push({
-        query: retypeSql<Record<string, unknown>>(query),
-        parseCell: (cell, tsCols) => {
-          const rows = parseRowsCell<T>(cell, tsCols);
-          return () => resolve(rows);
-        },
-        runDirect: (inner) => {
-          inner.query(query).then(resolve, reject);
-        },
-      });
+      pending.push(createQueuedRead(query, resolve, reject));
       if (!scheduled) {
         scheduled = true;
-        queueMicrotask(flush);
+        void settleWave(generation, pending.length);
       }
     });
   };

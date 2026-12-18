@@ -161,7 +161,7 @@ async function postQuery(
   return parseQueryResponseBody(await res.json());
 }
 
-test('startup POST /api/query coalesces Postgres reads into far fewer statements with identical responses and hashes', async () => {
+async function migrateAndSeed(): Promise<void> {
   const setup = await openRequestDb(pg.url, appPostgresDbScope(), {
     now: () => Date.parse(NOW_ISO),
     connections: 1,
@@ -179,38 +179,65 @@ test('startup POST /api/query coalesces Postgres reads into far fewer statements
   } finally {
     await setup.sqlClient.disconnect();
   }
+}
+
+function stripCheckpoint(
+  entry: Record<string, unknown>
+): Record<string, unknown> {
+  const { checkpoint: _ignored, ...rest } = entry;
+  return rest;
+}
+
+const STARTUP_QUERIES = [
+  ...APP.sessionQueries.map((name) => ({ name, params: {} })),
+  { name: 'matchRecord', params: { userId: ACTOR_ID } },
+  { name: 'matchActivity', params: { userId: ACTOR_ID } },
+  { name: 'matchLeaderboard', params: { userId: ACTOR_ID } },
+  { name: 'billingSummary', params: {} },
+] as const;
+
+const EXTENDED_QUERIES = [
+  ...STARTUP_QUERIES,
+  { name: 'userProfileView', params: { userId: ACTOR_ID } },
+  { name: 'userActivityFeed', params: { userId: ACTOR_ID } },
+  { name: 'recommendedFriends', params: {} },
+  { name: 'puzzleContentPlatformPacks', params: { afterId: '' } },
+  { name: 'puzzleContentPublished', params: { afterId: '' } },
+  { name: 'puzzleContentOwned', params: { afterId: '' } },
+  { name: 'puzzleContentAttemptsOwned', params: { afterId: '' } },
+  { name: 'puzzleContentPackProgress', params: { afterId: '' } },
+] as const;
+
+test('startup POST /api/query coalesces Postgres reads into far fewer statements with identical responses and hashes', async () => {
+  await migrateAndSeed();
 
   const statements: string[] = [];
   const server = await bootServer(statements);
-  const startupQueries = [
-    ...APP.sessionQueries.map((name) => ({ name, params: {} })),
-    { name: 'matchRecord', params: { userId: ACTOR_ID } },
-    { name: 'matchActivity', params: { userId: ACTOR_ID } },
-    { name: 'matchLeaderboard', params: { userId: ACTOR_ID } },
-    { name: 'billingSummary', params: {} },
-  ];
-
   await postQuery(server, [{ name: 'ownUser', params: {} }]);
 
   statements.length = 0;
-  const batched = await postQuery(server, startupQueries);
-  const batchedCount = statements.length;
+  const batched = await postQuery(server, STARTUP_QUERIES);
+  const batchedStatements = [...statements];
 
   const singleResponses: Record<string, unknown>[] = [];
-  for (const item of startupQueries) {
+  for (const item of STARTUP_QUERIES) {
     const single = await postQuery(server, [item]);
     const first = single.responses[0];
     expect(first).toBeDefined();
     if (first !== undefined) singleResponses.push(first);
   }
 
-  expect(batched.responses).toHaveLength(startupQueries.length);
-  const stripCheckpoint = (entry: Record<string, unknown>) => {
-    const { checkpoint: _ignored, ...rest } = entry;
-    return rest;
-  };
+  expect(batched.responses).toHaveLength(STARTUP_QUERIES.length);
   expect(batched.responses.map(stripCheckpoint)).toEqual(
     singleResponses.map(stripCheckpoint)
   );
-  expect(batchedCount).toBeLessThanOrEqual(12);
+  expect(batchedStatements.length).toBeLessThanOrEqual(8);
+  expect(batchedStatements[1]?.startsWith('WITH _b0 AS MATERIALIZED')).toBe(
+    true
+  );
+
+  statements.length = 0;
+  const extended = await postQuery(server, EXTENDED_QUERIES);
+  expect(extended.responses).toHaveLength(EXTENDED_QUERIES.length);
+  expect(statements.length).toBeLessThanOrEqual(10);
 });

@@ -365,18 +365,39 @@ function commonTableExpressionNames(root: unknown, out: Set<string>): void {
 }
 
 const TABLE_LIST_ENTRY = /^[a-z]+::[^:]*::(.+)$/;
+const sourceTablesCache = new Map<string, readonly string[] | null>();
+
+function touchSourceTablesCache(
+  text: string,
+  tables: readonly string[] | null
+): void {
+  if (sourceTablesCache.has(text)) sourceTablesCache.delete(text);
+  else if (sourceTablesCache.size >= AST_CACHE_MAX) {
+    const oldest = sourceTablesCache.keys().next().value;
+    if (oldest !== undefined) sourceTablesCache.delete(oldest);
+  }
+  sourceTablesCache.set(text, tables);
+}
 
 export function selectSourceTables(
   query: Sql<unknown>
 ): readonly string[] | null {
   const text = sqlTextForAst(query);
+  if (sourceTablesCache.has(text)) {
+    const hit = sourceTablesCache.get(text) ?? null;
+    touchSourceTablesCache(text, hit);
+    return hit;
+  }
   const ast = parseSqlAst(query);
-  if (ast === undefined || String(ast['type']).toLowerCase() !== 'select')
+  if (ast === undefined || String(ast['type']).toLowerCase() !== 'select') {
+    touchSourceTablesCache(text, null);
     return null;
+  }
   let entries: string[];
   try {
     entries = sqlParser().tableList(text, { database: 'PostgreSQL' });
   } catch {
+    touchSourceTablesCache(text, null);
     return null;
   }
   const ctes = new Set<string>();
@@ -386,7 +407,9 @@ export function selectSourceTables(
     const name = TABLE_LIST_ENTRY.exec(entry)?.[1];
     if (name !== undefined && !ctes.has(name)) tables.add(name);
   }
-  return [...tables].sort();
+  const sorted = [...tables].sort();
+  touchSourceTablesCache(text, sorted);
+  return sorted;
 }
 
 export function hasReturningClause(query: Sql<unknown>): boolean {

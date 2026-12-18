@@ -1,6 +1,7 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { selectSourceTables } from '@pkgs/sync-engine-shared-ts/classify';
+import { Parser } from 'node-sql-parser/build/postgresql';
 
 describe('selectSourceTables', () => {
   test('reads a plain table', () => {
@@ -54,4 +55,21 @@ describe('selectSourceTables', () => {
     expect(selectSourceTables(sql`UPDATE notes SET body = ${'b'}`)).toBeNull();
     expect(selectSourceTables(sql`THIS IS NOT SQL`)).toBeNull();
   });
+});
+
+test('selectSourceTables caches inferred source tables across repeated calls with different parameter values', () => {
+  const tableListSpy = spyOn(Parser.prototype, 'tableList');
+  try {
+    const first = selectSourceTables(
+      sql`SELECT u.id FROM cache_check_users u JOIN cache_check_games g ON g.owner_id = u.id WHERE u.id = ${'u-1'}`
+    );
+    const second = selectSourceTables(
+      sql`SELECT u.id FROM cache_check_users u JOIN cache_check_games g ON g.owner_id = u.id WHERE u.id = ${'u-2'}`
+    );
+    expect(first).toEqual(['cache_check_games', 'cache_check_users']);
+    expect(second).toEqual(['cache_check_games', 'cache_check_users']);
+    expect(tableListSpy).toHaveBeenCalledTimes(1);
+  } finally {
+    tableListSpy.mockRestore();
+  }
 });
