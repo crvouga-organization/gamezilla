@@ -23,6 +23,7 @@ import type { ScopeActivityStore } from '@pkgs/sync-engine-snapshots-client-ts/s
 import { createScopeActivity } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
 import type { MergeApplierDeps } from './merge';
 import { detachScope } from './merge';
+import * as queryRetry from './query-network-retry';
 import { createQueryRetryOutcomes } from './query-retry-outcomes';
 import {
   applyBusTableVersions,
@@ -44,7 +45,6 @@ import type {
   SweepEntry,
 } from './subscription-runtime-sweep';
 import { runSubscriptionSweep } from './subscription-runtime-sweep';
-import * as unpromptedReads from './unprompted-reads';
 
 export const QUERY_COALESCE_MS = 0;
 
@@ -90,7 +90,7 @@ export type SubscriptionRuntimeOptions = {
   readonly onSweepStarted?: (scopes: readonly string[]) => void;
   readonly onScopeSettled?: (scope: string) => void;
   readonly lifecycle?: AppLifecycle | undefined;
-  readonly untilReachable?: unpromptedReads.UntilReachable | undefined;
+  readonly untilReachable?: queryRetry.UntilReachable | undefined;
   readonly timers: Timers;
   readonly coalesceMs?: number;
   readonly reconcileIntervalMs?: number | undefined;
@@ -123,7 +123,7 @@ export class SubscriptionRuntime {
   private readonly reconcileTick: ReturnType<typeof createReconcileTick>;
   private readonly lifecycle: AppLifecycle;
   private readonly timers: Timers;
-  private readonly unasked: unpromptedReads.UnpromptedReads;
+  private readonly unasked: queryRetry.UnpromptedReads;
   private readonly coalesceMs: number;
   private running = false;
   private foregrounded = true;
@@ -159,7 +159,7 @@ export class SubscriptionRuntime {
       (scope, notice) =>
         this.activity.retry(scope, notice === null ? null : notice.retryAfterMs)
     );
-    this.unasked = unpromptedReads.createUnpromptedReads(options, {
+    this.unasked = queryRetry.createUnpromptedReads(options, {
       signal: () => this.requestAbort.signal,
       ask: (scopes) => this.enqueue(scopes),
     });
