@@ -1,0 +1,4 @@
+{
+  "summary": "the-app-answers-instantly: dropping a Connect Four disc committed to the room and laid out the whole screen inside the click before the disc painted (88 to 136 ms on a phone slowed 4 times). ConnectFourBoard now paints the dropped disc optimistically inside its contained rack and commits onDrop after paint.",
+  "regressionTest": "libs/connect-four-client-ts/tests/drop-shown-before-committing.test.tsx"
+}

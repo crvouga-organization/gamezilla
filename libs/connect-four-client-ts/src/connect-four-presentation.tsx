@@ -32,13 +32,14 @@ export function ConnectFourGameBoard(
     | 'drawToAnswer'
     | 'testId'
     | 'onAction'
-  >
+  > & { readonly syncKey?: number | undefined }
 ): JSX.Element {
   return (
     <ConnectFourBoard
       position={props.position}
       suggested={props.suggested}
       interactive={props.interactive}
+      syncKey={props.syncKey}
       drawToAnswer={props.drawToAnswer === true}
       testId={props.testId}
       onDrop={(column) => props.onAction(String(column))}

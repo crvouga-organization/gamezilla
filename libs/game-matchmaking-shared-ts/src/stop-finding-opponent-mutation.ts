@@ -52,11 +52,11 @@ export const stopFindingOpponentMutation = defineMutation({
     });
     if (!result.removed) {
       const iso = new Date(now()).toISOString();
-      const repaired = await ctx.tx.query(sql<{ id: string }>`
+      const repaired = await ctx.tx.run(sql`
         UPDATE chess_opponent_searches SET standing = 'ended', updated_at = ${iso}
         WHERE owner_id = ${ctx.env.actorId} AND search_id = ${args.searchId}
-          AND standing = 'waiting' AND deleted_at IS NULL RETURNING id`);
-      if (repaired.length === 0)
+          AND standing = 'waiting' AND deleted_at IS NULL`);
+      if (repaired.changes === 0)
         throw new MutationError(
           'CHESS_NO_SEARCH',
           'You have no opponent search to stop.'
