@@ -1,10 +1,10 @@
-import { useDrawingTurn } from '@pkgs/ui-root-client-ts/drawing-turn';
 import { BooksArt, PuzzleArt } from '@pkgs/ui-root-client-ts/illustration';
 import {
   PreviewCard,
   PreviewCardGrid,
 } from '@pkgs/ui-root-client-ts/preview-card-grid';
 import { PreviewThumbnail } from '@pkgs/ui-root-client-ts/preview-thumbnail';
+import { useDrawingTurn } from '@pkgs/ui-root-client-ts/screen-slot';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 
