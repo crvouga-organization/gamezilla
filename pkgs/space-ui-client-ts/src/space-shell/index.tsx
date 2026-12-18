@@ -1,3 +1,4 @@
+import { useShownChoice } from '@pkgs/clock-client-ts/solid';
 import { GameCommandBar } from '@pkgs/game-ui-client-ts/game-action-bar';
 import { ReplayHost } from '@pkgs/game-ui-client-ts/game-screen';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
@@ -367,6 +368,7 @@ type BarButtonProps = {
 
 function BarButton(props: BarButtonProps): JSX.Element {
   const mode = useLayoutMode();
+  const { opening, openAfterShowing } = useShownChoice();
   const dataSet = () => spaceDataSet({ action: props.action }, props.testId);
   return (
     <Show when={props.onPress} keyed>
@@ -383,7 +385,8 @@ function BarButton(props: BarButtonProps): JSX.Element {
                 props.cue ??
                 (props.destructive ? 'press-destructive' : 'press-secondary')
               }
-              onClick={press}
+              onClick={() => openAfterShowing(props.action, press)}
+              busy={opening() !== undefined}
               disabled={props.disabled}
               dataSet={dataSet()}
             >
@@ -402,7 +405,8 @@ function BarButton(props: BarButtonProps): JSX.Element {
             intent={props.destructive ? 'danger' : 'neutral'}
             variant="ghost"
             cue={props.cue}
-            onClick={press}
+            onClick={() => openAfterShowing(props.action, press)}
+            pressed={opening() !== undefined}
             disabled={props.disabled}
             dataSet={dataSet()}
           />
