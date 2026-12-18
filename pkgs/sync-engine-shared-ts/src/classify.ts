@@ -29,7 +29,11 @@ export type ClassifiedStatement =
 
 export type SqlTextSource = Pick<Sql<unknown>, 'text'>;
 
-const parser = new Parser();
+let parser: Parser | undefined;
+function sqlParser(): Parser {
+  parser ??= new Parser();
+  return parser;
+}
 
 type AstNode = Record<string, unknown>;
 
@@ -283,7 +287,7 @@ export function parseSqlAst(query: Sql<unknown>): AstNode | undefined {
     return hit;
   }
   try {
-    const ast = parser.astify(text, { database: 'PostgreSQL' });
+    const ast = sqlParser().astify(text, { database: 'PostgreSQL' });
     const first = asArray(ast)[0];
     const node = asNode(first);
     if (node === undefined) return undefined;
@@ -305,7 +309,7 @@ export function classify(
     return classifyAst(cached);
   }
   try {
-    const ast = parser.astify(text, { database: 'PostgreSQL' });
+    const ast = sqlParser().astify(text, { database: 'PostgreSQL' });
     const first = asArray(ast)[0];
     const node = asNode(first);
     if (node === undefined) {
@@ -367,7 +371,7 @@ export function selectSourceTables(
     return null;
   let entries: string[];
   try {
-    entries = parser.tableList(text, { database: 'PostgreSQL' });
+    entries = sqlParser().tableList(text, { database: 'PostgreSQL' });
   } catch {
     return null;
   }

@@ -1,5 +1,5 @@
 import { appObjectStoreRootPrefix } from '@libs/db-shared-ts/scope';
-import { SHARED_DATA_SECRET_NAMES } from '@libs/secrets-shared-ts/shared-data-credentials';
+import { SHARED_DATA_SECRET_NAMES } from '@libs/secrets-shared-ts/shared-data-secret-names';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';

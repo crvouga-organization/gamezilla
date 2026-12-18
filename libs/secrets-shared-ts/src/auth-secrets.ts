@@ -1,5 +1,6 @@
 // @io-wall-ok clock timers random network environment
 
+import { AUTH_SECRET_NAME } from './auth-secret-names';
 import { cliCreateId, cliHttp } from './cli-io';
 import {
   exchangeUnissuedGoogleCode,
@@ -60,7 +61,7 @@ async function validateGoogleClientSecret(input: SecretInput): Promise<void> {
 }
 
 export const AUTH_SECRET = new Secret({
-  name: 'AUTH_SECRET',
+  name: AUTH_SECRET_NAME,
   hint: 'IdP signing secret (≥32 chars)',
   pushToApiWorker: true,
   managedBy: 'tofu',

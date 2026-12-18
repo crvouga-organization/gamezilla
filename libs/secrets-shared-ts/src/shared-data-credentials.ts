@@ -1,13 +1,8 @@
 // @io-wall-ok environment
 import { requireNonEmpty, Secret } from './secret';
+import { SHARED_DATA_SECRET_NAMES } from './shared-data-secret-names';
 
-export const SHARED_DATA_SECRET_NAMES = [
-  'SHARED_DATA_BUCKET',
-  'SHARED_DATA_ENDPOINT',
-  'SHARED_DATA_REGION',
-  'SHARED_DATA_ACCESS_KEY_ID',
-  'SHARED_DATA_SECRET_ACCESS_KEY',
-] as const;
+export { SHARED_DATA_SECRET_NAMES };
 
 export const SHARED_DATA_SECRETS = SHARED_DATA_SECRET_NAMES.map(
   (name) =>

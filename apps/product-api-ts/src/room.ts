@@ -1,114 +1,61 @@
-import { monotonicClock } from '@pkgs/clock-shared-ts/wall';
-
-// @io-wall-ok random
-
-import type { RoomNamespace } from '@libs/app-root-shared-ts/env';
-import { createRoomServerDurableObject } from '@libs/room-app-server-ts/create-room-server-durable-object';
-import type { RoomServerEnv } from '@libs/room-app-shared-ts/room-server-env';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import {
-  createAggregateMetricExporter,
-  METRICS_AGGREGATE_NAME,
-} from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
-import type { WorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
-import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
-import { deploymentTelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
-import { otlpAuthorization } from '@pkgs/observability-root-shared-ts/otlp-auth';
-import { createOnceCell } from './once-cell';
-import {
-  collector,
-  deployedMetricsAggregate,
-  localMetricsCollector,
-  ROOM_SERVICE_NAME,
-} from './worker-telemetry';
+  type DurableObjectInstance,
+  type DurableObjectInstanceState,
+  installPingAutoResponse,
+} from '@libs/room-app-server-ts/ping-auto-response';
+import type { RoomWorkerEnv } from './room-runtime';
 
-type RoomWorkerEnv = {
-  readonly ROOM?: RoomNamespace;
-  readonly PUBSUB_HUB?: RoomNamespace;
-  readonly BUILD_SHA?: string;
-  readonly OBSERVABILITY_COLLECTOR_TOKEN?: string;
-  readonly OBSERVABILITY_COLLECTOR_URL?: string;
-  readonly OBSERVABILITY_LOGS_URL?: string;
-  readonly OBSERVABILITY_METRICS_URL?: string;
-  readonly OBSERVABILITY_COLLECTOR_USER?: string;
-  readonly OBSERVABILITY_ENABLED?: string;
-  readonly DEPLOYMENT_ENVIRONMENT?: string;
-  readonly DEPLOYMENT_PROTECTION?: string;
-};
+export class RoomServer implements DurableObjectInstance {
+  private readonly ctx: DurableObjectInstanceState;
+  private readonly env: RoomWorkerEnv;
+  private inner: DurableObjectInstance | undefined;
+  private innerPending: Promise<DurableObjectInstance> | undefined;
 
-type RoomTelemetryRuntime = Pick<WorkerTelemetry, 'flushWith'>;
+  constructor(ctx: DurableObjectInstanceState, env: RoomWorkerEnv) {
+    this.ctx = ctx;
+    this.env = env;
+    installPingAutoResponse(ctx);
+  }
 
-const roomTelemetryCell = createOnceCell<RoomTelemetryRuntime>();
+  private ensureInner(): Promise<DurableObjectInstance> {
+    if (this.inner !== undefined) return Promise.resolve(this.inner);
+    this.innerPending ??= import('./room-runtime')
+      .then(({ RoomServerRuntime }) => {
+        const instance = new RoomServerRuntime(this.ctx, this.env);
+        this.inner = instance;
+        return instance;
+      })
+      .catch((error: unknown) => {
+        this.innerPending = undefined;
+        throw error;
+      });
+    return this.innerPending;
+  }
 
-function ensureWorkerTelemetry(env: RoomWorkerEnv): RoomTelemetryRuntime {
-  return roomTelemetryCell.get(() => buildRoomTelemetry(env));
+  async alarm(): Promise<void> {
+    const inner = await this.ensureInner();
+    await inner.alarm?.();
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    const inner = await this.ensureInner();
+    return inner.fetch(request);
+  }
+
+  async webSocketMessage(
+    ws: WebSocket,
+    message: string | ArrayBuffer
+  ): Promise<void> {
+    const inner = await this.ensureInner();
+    await inner.webSocketMessage(ws, message);
+  }
+
+  async webSocketError(ws: WebSocket, error: unknown): Promise<void> {
+    const inner = await this.ensureInner();
+    await inner.webSocketError(ws, error);
+  }
+
+  webSocketClose(ws: WebSocket): void {
+    this.inner?.webSocketClose(ws);
+  }
 }
-
-function buildRoomTelemetry(env: RoomWorkerEnv): RoomTelemetryRuntime {
-  const collectorUrl = collector(env, env.OBSERVABILITY_COLLECTOR_URL);
-  const aggregate = deployedMetricsAggregate(env);
-  if (
-    env.OBSERVABILITY_ENABLED?.trim() === '0' ||
-    (collectorUrl === undefined && aggregate === undefined)
-  )
-    return { flushWith: () => undefined };
-  const buildSha = env.BUILD_SHA?.trim() || 'development';
-  const authorization = otlpAuthorization({
-    user: env.OBSERVABILITY_COLLECTOR_USER,
-    token: env.OBSERVABILITY_COLLECTOR_TOKEN?.trim(),
-  });
-  const logsUrl = collector(env, env.OBSERVABILITY_LOGS_URL);
-  const metricsUrl = localMetricsCollector(env, env.OBSERVABILITY_METRICS_URL);
-  const instanceId = crypto.randomUUID();
-  return createWorkerTelemetry({
-    monotonicNow: monotonicClock.now,
-    performanceTimers: wallTimers,
-    syncCohort: () => 'server',
-    http: createGlobalHttpClient(),
-    timers: wallTimers,
-    instanceId,
-    serviceName: ROOM_SERVICE_NAME,
-    serviceVersion: buildSha,
-    environment: deploymentTelemetryEnvironment(env.DEPLOYMENT_ENVIRONMENT),
-    buildSha,
-    ...(collectorUrl === undefined ? {} : { otlpUrl: collectorUrl }),
-    ...(logsUrl === undefined ? {} : { logsUrl }),
-    ...(aggregate !== undefined
-      ? {
-          metricExporter: createAggregateMetricExporter((req) =>
-            aggregate
-              .get(aggregate.idFromName(METRICS_AGGREGATE_NAME))
-              .fetch(req)
-          ),
-        }
-      : metricsUrl === undefined
-        ? {}
-        : { metricsUrl }),
-    ...(authorization === undefined
-      ? {}
-      : { otlpHeaders: { Authorization: authorization } }),
-  });
-}
-
-function unpredictableRandom(): number {
-  const [high, low] = crypto.getRandomValues(new Uint32Array(2));
-  return (
-    ((present(high, 'high') >>> 5) * 67108864 + (present(low, 'low') >>> 6)) /
-    9007199254740992
-  );
-}
-
-const env: RoomServerEnv = {
-  clock: wallClock,
-  timers: wallTimers,
-  createId: () => crypto.randomUUID(),
-  random: unpredictableRandom,
-  seed: 1n,
-};
-
-export const RoomServer = createRoomServerDurableObject(
-  env,
-  ensureWorkerTelemetry
-);

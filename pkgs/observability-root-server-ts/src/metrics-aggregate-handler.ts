@@ -26,8 +26,12 @@ import {
 export type { MetricsAggregateStorage };
 
 export const METRICS_AGGREGATE_NAME = 'metrics-aggregate';
-export const METRICS_INGEST_PATH = '/__metrics/ingest';
-export const METRICS_FLUSH_PATH = '/__metrics/flush';
+import {
+  METRICS_FLUSH_PATH,
+  METRICS_INGEST_PATH,
+} from './metrics-aggregate-paths';
+
+export { METRICS_FLUSH_PATH, METRICS_INGEST_PATH };
 
 const STATE_STORAGE_KEY = 'metrics:state:v1';
 
