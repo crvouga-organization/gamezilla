@@ -75,7 +75,8 @@ function usePromoteStoredBrowse(
   createEffect(
     () => ({
       choice: stored.local(),
-      online: engine.status().online && !session?.readOnly,
+      online:
+        engine.status().online && !session?.readOnly && !session?.checking,
       selected: selectedGame(),
       ready: stored.ready(),
       following: session?.following ?? false,
@@ -118,7 +119,7 @@ export function useOfflineGameBrowse(
   const session = useSpaceSessionStatus();
   const synced = useSpaceRoomStatusField('isSynced');
   const chooseGame = (game: SelectedGameId): void => {
-    if (session?.readOnly) return;
+    if (session?.readOnly || session?.checking) return;
     const online = engine.status().online;
     if (online && synced()) {
       if (!stored.ready() || local().kind !== 'room') choose({ kind: 'room' });

@@ -126,7 +126,7 @@ function useVisitedNavigation(args: {
   const { shared, space, lead } = args;
   const lock = useContext(PlayLockContext);
   const session = useSpaceSessionStatus();
-  const blocked = () => session?.readOnly || lock?.held();
+  const blocked = () => session?.readOnly || session?.checking || lock?.held();
   const [personal, setPersonal] = createSignal<string | null>(() => {
     shared.screen();
     space();

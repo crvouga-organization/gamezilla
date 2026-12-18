@@ -22,6 +22,7 @@ export function useIsPuzzleDriver(): Accessor<boolean> {
       spaceId() !== null &&
       leads() &&
       !session?.readOnly &&
+      !session?.checking &&
       (!engine.status().online || synced())
   );
 }
