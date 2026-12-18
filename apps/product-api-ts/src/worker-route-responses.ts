@@ -43,13 +43,9 @@ export function hidesErrorDetail(env: ApiWorkerEnv): boolean {
 
 export function fatalConfigResponse(
   request: Request,
-  env: ApiWorkerEnv,
-  reason: string
+  env: ApiWorkerEnv
 ): Response {
-  const body = hidesErrorDetail(env)
-    ? { error: 'api misconfigured' }
-    : { error: 'api misconfigured', reason };
-  return new Response(JSON.stringify(body), {
+  return new Response(JSON.stringify({ error: 'api misconfigured' }), {
     status: 503,
     headers: {
       'Content-Type': 'application/json',

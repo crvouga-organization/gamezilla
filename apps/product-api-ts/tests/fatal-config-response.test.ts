@@ -10,7 +10,7 @@ const ctx: ExecutionContext = {
   passThroughOnException: () => {},
 };
 
-async function boot(protection: 'production') {
+async function boot(protection: 'production' | 'standard') {
   const env: ApiWorkerEnv = { DEPLOYMENT_PROTECTION: protection };
   const response = await productServer.fetch(
     new Request('https://api.example/api/query', {
@@ -26,10 +26,12 @@ async function boot(protection: 'production') {
 }
 
 // regression: misconfiguration-reason-public-in-production
-test('production answers a boot failure without naming its configuration', async () => {
-  const production = await boot('production');
-  expect(production.status).toBe(503);
-  expect(production.body).toEqual({ error: 'api misconfigured' });
+test('a boot failure response never includes the configuration exception', async () => {
+  for (const protection of ['production', 'standard'] as const) {
+    const result = await boot(protection);
+    expect(result.status).toBe(503);
+    expect(result.body).toEqual({ error: 'api misconfigured' });
+  }
 });
 
 test('health responses disable caching and sniffing', () => {
