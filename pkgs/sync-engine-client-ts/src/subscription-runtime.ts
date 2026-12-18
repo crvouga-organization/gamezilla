@@ -23,7 +23,7 @@ import type { ScopeActivityStore } from '@pkgs/sync-engine-snapshots-client-ts/s
 import { createScopeActivity } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
 import type { MergeApplierDeps } from './merge';
 import { detachScope } from './merge';
-import { createQueryNetworkRetry } from './query-network-retry';
+import * as queryRetry from './query-network-retry';
 import { createQueryRetryOutcomes } from './query-retry-outcomes';
 import {
   applyBusTableVersions,
@@ -90,6 +90,7 @@ export type SubscriptionRuntimeOptions = {
   readonly onSweepStarted?: (scopes: readonly string[]) => void;
   readonly onScopeSettled?: (scope: string) => void;
   readonly lifecycle?: AppLifecycle | undefined;
+  readonly untilReachable?: queryRetry.UntilReachable | undefined;
   readonly timers: Timers;
   readonly coalesceMs?: number;
   readonly reconcileIntervalMs?: number | undefined;
@@ -122,7 +123,7 @@ export class SubscriptionRuntime {
   private readonly reconcileTick: ReturnType<typeof createReconcileTick>;
   private readonly lifecycle: AppLifecycle;
   private readonly timers: Timers;
-  private readonly queryRetry: ReturnType<typeof createQueryNetworkRetry>;
+  private readonly unasked: queryRetry.UnpromptedReads;
   private readonly coalesceMs: number;
   private running = false;
   private foregrounded = true;
@@ -158,16 +159,17 @@ export class SubscriptionRuntime {
       (scope, notice) =>
         this.activity.retry(scope, notice === null ? null : notice.retryAfterMs)
     );
-    this.queryRetry = createQueryNetworkRetry(this.timers, () =>
-      this.wakeAll()
-    );
+    this.unasked = queryRetry.createUnpromptedReads(options, {
+      signal: () => this.requestAbort.signal,
+      ask: (scopes) => this.enqueue(scopes),
+    });
     this.coalesceMs = options.coalesceMs ?? QUERY_COALESCE_MS;
     this.reconcileTick = createReconcileTick({
       timers: this.timers,
       intervalMs: options.reconcileIntervalMs ?? QUERY_RECONCILE_INTERVAL_MS,
       canAsk: () => this.canWake(),
       scopes: () => this.listSweepEntries().map((entry) => entry.scope),
-      ask: (scopes) => this.enqueue(scopes),
+      ask: this.unasked.reconcile,
     });
     this.foregrounded = this.lifecycle.isForeground();
     this.runScheduledFlush = () => {
@@ -259,7 +261,7 @@ export class SubscriptionRuntime {
     this.running = false;
     this.requestAbort.abort();
     this.clearCoalesceTimer();
-    this.queryRetry.reset();
+    this.unasked.retry.reset();
     this.queryOutcomes.stop();
     this.reconcileTick.stop();
     this.pending = null;
@@ -492,7 +494,7 @@ export class SubscriptionRuntime {
   }
 
   private commitSweep(pending: PendingSweep, active: readonly Entry[]): void {
-    if (pending === 'all') this.queryRetry.reset();
+    if (pending === 'all') this.unasked.retry.reset();
     this.afterSweep?.(
       active
         .filter((entry) => !this.queryOutcomes.failed(entry.scope))
@@ -505,7 +507,7 @@ export class SubscriptionRuntime {
     error: unknown
   ): void {
     if (error === STOPPED_QUERY) return;
-    if (ctx.isRunning()) this.markRetrying(this.queryRetry.failed(error));
+    if (ctx.isRunning()) this.markRetrying(this.unasked.retry.failed(error));
     this.options.onError(error);
   }
 
