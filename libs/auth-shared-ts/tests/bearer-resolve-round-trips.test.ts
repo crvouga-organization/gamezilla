@@ -28,11 +28,13 @@ const authServer: AuthServerPort = {
 function countingRoundTrips(db: SqlClient) {
   let inFlight = 0;
   let roundTrips = 0;
+  let statements = 0;
   const client = new Proxy(db, {
     get(target, property) {
       if (property !== 'query') return Reflect.get(target, property, target);
       return async (statement: Parameters<SqlClient['query']>[0]) => {
         if (inFlight === 0) roundTrips += 1;
+        statements += 1;
         inFlight += 1;
         try {
           return await target.query(statement);
@@ -42,7 +44,11 @@ function countingRoundTrips(db: SqlClient) {
       };
     },
   });
-  return { client, roundTrips: () => roundTrips };
+  return {
+    client,
+    roundTrips: () => roundTrips,
+    statements: () => statements,
+  };
 }
 
 // regression: signed-in-load-waits-on-sequential-auth-lookups
@@ -73,6 +79,41 @@ test('a signed-in request reads its account and population in one database round
       'auth/telemetry-population': 'real',
     });
     expect(counted.roundTrips()).toBe(1);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+// regression: signed-in-load-queues-population-lookup-behind-account-lookup
+test('a signed-in request answers account and population from one statement', async () => {
+  const db = SqlClientImplBunSqlite.open(':memory:');
+  await db.connect();
+  try {
+    await reconcileSqliteSchema(
+      db,
+      registerTables([
+        authUsers,
+        authExternalAccounts,
+        syntheticPopulationUsers,
+      ])
+    );
+    await db.run(sql`INSERT INTO auth_users (id) VALUES (${'account'})`);
+    await db.run(sql`INSERT INTO auth_external_accounts (id, user_id, provider, external_id)
+      VALUES (${'link'}, ${'account'}, ${'idp'}, ${'external-player'})`);
+    await db.run(sql`INSERT INTO population_users (id, email, account_id)
+      VALUES (${'bot'}, ${'player@example.test'}, ${'account'})`);
+    const counted = countingRoundTrips(db);
+
+    const context = await new BearerAuthResolver(counted.client, authServer, {
+      clock: { now: () => 0 },
+      createId: () => 'unused',
+    }).buildAppAuthContext('token', DEVICE_ID);
+
+    expect(context).toMatchObject({
+      'auth/account-id': 'account',
+      'auth/telemetry-population': 'synthetic',
+    });
+    expect(counted.statements()).toBe(1);
   } finally {
     await db.disconnect();
   }

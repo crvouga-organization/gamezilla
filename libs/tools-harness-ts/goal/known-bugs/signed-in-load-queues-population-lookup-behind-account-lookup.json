@@ -1,0 +1,4 @@
+{
+  "summary": "A signed-in request read its account link and its telemetry population as two statements. Reads of one request wait for a database connection that is still opening and share the first one, so the population read ran after the account read and added a database round trip to every device-measured load. One statement now answers both.",
+  "regressionTest": "libs/auth-shared-ts/tests/bearer-resolve-round-trips.test.ts"
+}
