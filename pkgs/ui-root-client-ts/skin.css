@@ -136,6 +136,13 @@
     font-variant-numeric: tabular-nums lining-nums;
   }
 
+  .badge .controlLabel {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .badge[data-tone="solid"] {
     box-shadow: var(--ui-elev-piece);
   }

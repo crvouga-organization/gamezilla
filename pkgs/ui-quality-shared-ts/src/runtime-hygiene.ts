@@ -3,12 +3,21 @@ import type { RuntimeSignals, Violation } from './types';
 const PLACEHOLDER_PATTERNS: readonly {
   readonly label: string;
   readonly regex: RegExp;
+  readonly skipInCode?: boolean;
 }[] = [
   { label: 'Unnamed App', regex: /\bUnnamed App\b/i },
   { label: 'Lorem ipsum', regex: /\bLorem ipsum\b/i },
   { label: '[object Object]', regex: /\[object Object\]/ },
-  { label: 'undefined', regex: /(?:^|[\s:(\[,])undefined(?:$|[\s.,)\]])/ },
-  { label: 'NaN', regex: /(?:^|[\s:(\[,])NaN(?:$|[\s.,)\]])/ },
+  {
+    label: 'undefined',
+    regex: /(?:^|[\s:(\[,])undefined(?:$|[\s.,)\]])/,
+    skipInCode: true,
+  },
+  {
+    label: 'NaN',
+    regex: /(?:^|[\s:(\[,])NaN(?:$|[\s.,)\]])/,
+    skipInCode: true,
+  },
 ];
 
 const IGNORED_CONSOLE_PATTERNS: readonly RegExp[] = [
@@ -26,6 +35,7 @@ function collectPlaceholderViolations(
   const seen = new Set<string>();
   for (const chunk of chunks) {
     for (const spec of PLACEHOLDER_PATTERNS) {
+      if (spec.skipInCode && chunk.isCode) continue;
       if (!spec.regex.test(chunk.text)) continue;
       const key = `${spec.label}:${chunk.target}`;
       if (seen.has(key)) continue;

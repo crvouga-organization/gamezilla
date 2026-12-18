@@ -94,6 +94,13 @@ const PROBE_HELPERS = `
     }
     return bands.length;
   }
+  function isUnoccluded(el, box) {
+    var cx = box.x + Math.floor(box.width / 2);
+    var cy = box.y + Math.floor(box.height / 2);
+    var top = document.elementFromPoint(cx, cy);
+    if (!top) return false;
+    return el.contains(top) || top.contains(el);
+  }
   function activeScopeRoot() {
     var modals = Array.prototype.slice.call(document.body.querySelectorAll('[aria-modal="true"], dialog[open]')).filter(function (m) {
       var s = getComputedStyle(m);
@@ -167,17 +174,23 @@ const COLLECT_TEXT_AND_MEDIA = `
     if (!tb || tb.width < 4 || tb.height < 6) continue;
     var tgt = describe(parent);
     if (visibleTextChunks.length < 300) {
-      visibleTextChunks.push({ target: tgt, text: rawText.slice(0, 140) });
+      visibleTextChunks.push({
+        target: tgt,
+        text: rawText.slice(0, 140),
+        isCode: Boolean(parent.closest('pre, code, [data-component="CodeBlock"]'))
+      });
     }
-    if (textSamples.length < 80 && rawText.length >= 2) {
+    if (textSamples.length < 80 && rawText.length >= 2 && isUnoccluded(parent, tb)) {
       var col = parseRgba(pst.color);
       var disabled = Boolean(parent.closest(':disabled, [aria-disabled="true"]'));
       var isCtrl = Boolean(parent.closest('button, a[href], input, select, textarea, [role="button"], [role="tab"]'));
+      var pbox = clampBox(parent.getBoundingClientRect(), vw, vh);
       if (col) {
         textSamples.push({
           target: tgt,
           text: rawText.slice(0, 60),
           rect: tb,
+          bgRect: pbox || tb,
           fontSizePx: parseFloat(pst.fontSize) || 14,
           fontWeight: parseInt(pst.fontWeight, 10) || 400,
           color: col,
@@ -225,9 +238,11 @@ const COLLECT_TYPOGRAPHY = `
   var typoNodes = scopeRoot.querySelectorAll('button, [role="tab"], [data-component="Badge"], [data-component="Chip"], [data-component="Tag"], .badge, .chip');
   for (var tyi = 0; tyi < typoNodes.length && typographySamples.length < 80; tyi++) {
     var tel = typoNodes[tyi];
-    if (isDenseBtn(tel)) continue;
+    if (isDenseBtn(tel) || tel.closest('th') !== null) continue;
     var tst = getComputedStyle(tel);
     if (!isVisibleEl(tel, tst)) continue;
+    var tbox = clampBox(tel.getBoundingClientRect(), vw, vh);
+    if (!tbox || !isUnoccluded(tel, tbox)) continue;
     var labelText = (tel.textContent || '').replace(/\\s+/g, ' ').trim();
     if (!labelText || labelText.length < 2) continue;
     var lines = 1;
@@ -243,8 +258,6 @@ const COLLECT_TYPOGRAPHY = `
       if (nodeLines > lines) lines = nodeLines;
     }
     if (lines < 2) continue;
-    var tbox = clampBox(tel.getBoundingClientRect(), vw, vh);
-    if (!tbox) continue;
     var compName = tel.getAttribute('data-component') || '';
     var kind = compName === 'Badge' || tel.classList.contains('badge')
       ? 'badge'

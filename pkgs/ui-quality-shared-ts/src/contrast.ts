@@ -103,17 +103,38 @@ function isLargeText(fontSizePx: number, fontWeight: number): boolean {
   return fontSizePx >= 24 || (fontSizePx >= 18.66 && fontWeight >= 700);
 }
 
-function sampleRingPixels(frame: RawRgbaFrame, rect: PixelBox): Rgb[] {
+function clampCoord(val: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, val));
+}
+
+function sampleRingPixels(
+  frame: RawRgbaFrame,
+  rect: PixelBox,
+  bgRect?: PixelBox
+): Rgb[] {
   const pixels: Rgb[] = [];
-  const x0 = Math.max(0, Math.floor(rect.x));
-  const y0 = Math.max(0, Math.floor(rect.y));
-  const x1 = Math.min(frame.width - 1, Math.ceil(rect.x + rect.width));
-  const y1 = Math.min(frame.height - 1, Math.ceil(rect.y + rect.height));
+  const bound = bgRect ?? {
+    x: 0,
+    y: 0,
+    width: frame.width,
+    height: frame.height,
+  };
+  const minX = Math.max(0, Math.floor(bound.x));
+  const minY = Math.max(0, Math.floor(bound.y));
+  const maxX = Math.min(frame.width - 1, Math.ceil(bound.x + bound.width) - 1);
+  const maxY = Math.min(
+    frame.height - 1,
+    Math.ceil(bound.y + bound.height) - 1
+  );
+  const x0 = clampCoord(Math.floor(rect.x), minX, maxX);
+  const y0 = clampCoord(Math.floor(rect.y), minY, maxY);
+  const x1 = clampCoord(Math.ceil(rect.x + rect.width), minX, maxX);
+  const y1 = clampCoord(Math.ceil(rect.y + rect.height), minY, maxY);
   const spanX = Math.max(0, x1 - x0);
   const stepX = Math.max(1, Math.floor(spanX / 10));
   const countX = Math.floor(spanX / stepX) + 1;
-  const topY = Math.max(0, y0 - 2);
-  const botY = Math.min(frame.height - 1, y1 + 2);
+  const topY = clampCoord(y0 - 2, minY, maxY);
+  const botY = clampCoord(y1 + 2, minY, maxY);
   for (let i = 0; i < countX; i++) {
     const x = x0 + i * stepX;
     const pTop = readPixel(frame, x, topY);
@@ -122,8 +143,8 @@ function sampleRingPixels(frame: RawRgbaFrame, rect: PixelBox): Rgb[] {
     if (pBot) pixels.push(pBot);
   }
   const midY = Math.round((y0 + y1) / 2);
-  const pLeft = readPixel(frame, Math.max(0, x0 - 2), midY);
-  const pRight = readPixel(frame, Math.min(frame.width - 1, x1 + 2), midY);
+  const pLeft = readPixel(frame, clampCoord(x0 - 2, minX, maxX), midY);
+  const pRight = readPixel(frame, clampCoord(x1 + 2, minX, maxX), midY);
   if (pLeft) pixels.push(pLeft);
   if (pRight) pixels.push(pRight);
   return pixels;
@@ -132,9 +153,10 @@ function sampleRingPixels(frame: RawRgbaFrame, rect: PixelBox): Rgb[] {
 function sampleBackgroundPixels(
   frame: RawRgbaFrame,
   rect: PixelBox,
-  fgApprox: Rgb
+  fgApprox: Rgb,
+  bgRect?: PixelBox
 ): { readonly bg: Rgb; readonly highVariance: boolean } | null {
-  const ring = sampleRingPixels(frame, rect);
+  const ring = sampleRingPixels(frame, rect, bgRect);
   if (ring.length === 0) return null;
   const filtered = ring.filter((p) => rgbDistance(p, fgApprox) > 12);
   const pool = filtered.length >= 4 ? filtered : ring;
@@ -209,11 +231,12 @@ function checkTextSample(
   sample: TextContrastSample
 ): Violation | null {
   if (!isEvaluableTextSample(sample)) return null;
-  const bgSample = sampleBackgroundPixels(frame, sample.rect, [
-    sample.color.r,
-    sample.color.g,
-    sample.color.b,
-  ]);
+  const bgSample = sampleBackgroundPixels(
+    frame,
+    sample.rect,
+    [sample.color.r, sample.color.g, sample.color.b],
+    sample.bgRect
+  );
   if (!bgSample || bgSample.highVariance) return null;
   const { ratio, apca } = effectiveContrastMetrics(frame, sample, bgSample.bg);
   const large = isLargeText(sample.fontSizePx, sample.fontWeight);

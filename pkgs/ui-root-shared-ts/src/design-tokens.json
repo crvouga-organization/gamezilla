@@ -528,9 +528,12 @@
       "$value": "{color.sky}"
     },
     "infoSurface": {
-      "$value": "{color.sky}",
-      "$extensions": {
-        "ui.alpha": 0.14
+      "$description": "Sky 14% painted over bg, opaque so info text holds AA on sheets and overlays too.",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1333, 0.1882, 0.2431],
+        "alpha": 1,
+        "hex": "#22303e"
       }
     },
     "live": {
@@ -1833,6 +1836,14 @@
         "components": [0.902, 0.8196, 0.8431],
         "alpha": 1,
         "hex": "#e6d1d7"
+      }
+    },
+    "infoSurface": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.8392, 0.902, 0.9608],
+        "alpha": 1,
+        "hex": "#d6e6f5"
       }
     },
     "$type": "color",

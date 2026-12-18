@@ -32,6 +32,7 @@ export type TextContrastSample = {
   readonly target: string;
   readonly text: string;
   readonly rect: PixelBox;
+  readonly bgRect?: PixelBox;
   readonly fontSizePx: number;
   readonly fontWeight: number;
   readonly color: RgbaColor;
@@ -72,6 +73,7 @@ export type RuntimeSignals = {
   readonly visibleTextChunks: readonly {
     readonly target: string;
     readonly text: string;
+    readonly isCode?: boolean;
   }[];
 };
 
