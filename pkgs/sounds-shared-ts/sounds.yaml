@@ -68,73 +68,73 @@ sounds:
     gainDb: -2
   ui.switch.soft:
     preset: control
-    description: quiet mechanical switch tap for physical interface control
-    variants: 5
+    description: quiet matte tactile tap for routine interface controls and forward navigation
+    variants: 1
     gainDb: -3
   ui.switch.back:
     preset: control
-    description: quiet receding wooden tap for navigating back or stepping backward
-    variants: 3
+    description: quiet receding matte tap for navigating back or stepping backward
+    variants: 1
     gainDb: -3
   ui.switch.primary:
     preset: control
-    description: crisp mechanical switch select for primary control
-    variants: 4
+    description: confident matte mechanical switch press for primary controls and retries
+    variants: 1
     gainDb: -3
   ui.switch.toggle-on:
     preset: control
-    description: crisp ascending wooden switch click for turning a toggle or checkbox on
-    variants: 3
+    description: crisp two-stage mechanical switch latching on
+    variants: 1
     gainDb: -1
   ui.switch.toggle-off:
     preset: control
-    description: warm descending wooden settle click for turning a toggle or checkbox off
-    variants: 3
+    description: soft two-stage mechanical switch settling off
+    variants: 1
     gainDb: -2
   ui.switch.detent:
     preset: control
-    description: subtle mechanical detent tick for slider or stepper
-    variants: 3
+    description: feather-light watch-crown detent tick for sliders and subtle controls
+    variants: 1
     gainDb: -3
   ui.switch.step-up:
     preset: control
     description: crisp upward mechanical notch for incrementing a stepper
-    variants: 3
+    variants: 1
     gainDb: -2
   ui.switch.step-down:
     preset: control
     description: warm downward mechanical notch for decrementing a stepper
-    variants: 3
+    variants: 1
     gainDb: -2
   ui.switch.settle:
     preset: control
-    description: gentle wooden detent settle for committing a slider value
-    variants: 3
+    description: gentle cushioned settle for committing a slider value
+    variants: 1
     gainDb: -2
   ui.switch.drop:
     preset: control
-    description: low tactile drop click for commit or destructive control
-    variants: 4
+    description: grounded low walnut thock for destructive control presses
+    variants: 1
     gainDb: -1
   ui.switch.confirm:
     preset: feedback
-    description: gentle two-tone confirmation click
-    variants: 4
+    description: warm understated two-note felt-marimba confirmation in D major
+    variants: 1
     gainDb: -4
   ui.switch.destructive:
     preset: feedback
-    description: firm low-register wooden latch for completed destructive or exit outcomes
-    variants: 3
+    description: firm low-register damped walnut double-latch for completed destructive or exit outcomes
+    variants: 1
     gainDb: -4
   ui.switch.warning:
     preset: feedback
-    description: calm amber single-pulse wood nudge for locked controls or cautionary alerts
-    variants: 3
+    description: calm amber single-pulse felt-marimba nudge for locked controls or cautionary alerts
+    variants: 1
     gainDb: -5
   ui.switch.error:
     preset: feedback
-    description: soft muted wooden two-note descending nudge for a refused or mistaken action
-    variants: 3
+    description: empathetic muted double walnut knock for a refused or mistaken action
+    variants: 1
     gainDb: -5
   motif.victory:
     preset: reward

@@ -155,6 +155,45 @@ const DESTRUCTIVE_COMMANDS: ReadonlySet<CommandIntent> = new Set<CommandIntent>(
   ['purge-snapshots', 'delete-cell', 'remove-attachment', 'remove-instance']
 );
 
+const COMMAND_CUES: Readonly<Partial<Record<CommandIntent, UiCueChoice>>> = {
+  'copy-seed': 'copy',
+  'undo-wall': 'back',
+  'undo-round': 'back',
+  'reload-snapshot': 'retry',
+  'move-earlier': 'step-up',
+  'move-later': 'step-down',
+};
+
+const ACTION_TASK_CUES: Readonly<Record<string, UiCueChoice>> = {
+  copy: 'copy',
+  cancel: 'cancel',
+  back: 'back',
+  return: 'back',
+  'return-to-board': 'back',
+  undo: 'back',
+  'undo-move': 'back',
+  previous: 'page-back',
+  first: 'page-back',
+  start: 'page-back',
+  next: 'page-forward',
+  forward: 'page-forward',
+  end: 'page-forward',
+  latest: 'page-forward',
+  skip: 'page-forward',
+  advance: 'page-forward',
+  'next-puzzle': 'page-forward',
+  'continue-lesson': 'page-forward',
+  retry: 'retry',
+  reload: 'retry',
+  refresh: 'retry',
+  restart: 'retry',
+  'restart-attempt': 'retry',
+  resign: 'press-destructive',
+  stop: 'press-destructive',
+  leave: 'press-destructive',
+  clear: 'press-destructive',
+};
+
 export function commandCue(command: {
   readonly intent: CommandIntent;
   readonly movement?: 'start' | 'back' | 'forward' | 'end';
@@ -168,9 +207,8 @@ export function commandCue(command: {
   if (command.intent === 'more-moves') {
     return command.expanded ? 'collapse' : 'expand';
   }
-  if (command.intent === 'copy-seed') return 'copy';
   if (DESTRUCTIVE_COMMANDS.has(command.intent)) return 'press-destructive';
-  return undefined;
+  return COMMAND_CUES[command.intent];
 }
 
 export function resolveActionCue(
@@ -178,5 +216,9 @@ export function resolveActionCue(
   sourceCue: UiCueChoice | undefined,
   task: string | undefined
 ): UiCueChoice | undefined {
-  return explicitCue ?? sourceCue ?? (task === 'copy' ? 'copy' : undefined);
+  return (
+    explicitCue ??
+    sourceCue ??
+    (task !== undefined ? ACTION_TASK_CUES[task] : undefined)
+  );
 }
