@@ -155,6 +155,10 @@ async function raisePushApplied(
       updated_at = ${ts},
       deleted_at = NULL
     WHERE id = ${id}
+      AND (
+        deleted_at IS NOT NULL
+        OR CAST(last_push_seq AS BIGINT) < CAST(${pushSeq} AS BIGINT)
+      )
   `);
   if (updated.changes > 0) return true;
 

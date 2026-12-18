@@ -1,0 +1,4 @@
+{
+  "summary": "Verify Nightly run 50183889944 planned the gate without the pinned Chrome, so Storybook task hashes lacked BUN_CHROME_PATH. Every shard set it and rejected its task hash before running anything.",
+  "regressionTest": "libs/tools-harness-ts/scripts/ci-stage.test.ts"
+}

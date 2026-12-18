@@ -31,6 +31,13 @@ async function tapSpaceChoice(driver: Driver, testId: string): Promise<void> {
   await choice.tap();
 }
 
+async function openFindAnOpponent(driver: Driver): Promise<void> {
+  await tapSpaceChoice(driver, FIND_AN_OPPONENT);
+  await driver
+    .get('multiplayer-screen')
+    .wait('visible', { timeoutMs: SPACE_STAGE_WAIT_MS });
+}
+
 export async function openMultiplayer(
   driver: Driver,
   games: readonly { readonly rules: Pick<GamePositionRules, 'id'> }[],
@@ -40,7 +47,7 @@ export async function openMultiplayer(
   await awaitSpaceStage(driver);
   await takeOverFromOtherDevice(driver);
   if (await driver.get(FIND_AN_OPPONENT).isVisible()) {
-    await tapSpaceChoice(driver, FIND_AN_OPPONENT);
+    await openFindAnOpponent(driver);
     return;
   }
   const offered: (typeof games)[number][] = [];
@@ -55,7 +62,7 @@ export async function openMultiplayer(
   const selected = choices[index];
   if (selected === undefined) throw new Error('Invalid game selection draw');
   await tapSpaceChoice(driver, Handles.gameMenu(selected.rules.id));
-  await tapSpaceChoice(driver, FIND_AN_OPPONENT);
+  await openFindAnOpponent(driver);
 }
 
 const RESULT = 'multiplayer-new-opponent';
