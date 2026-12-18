@@ -52,10 +52,10 @@ test('checked-in factory manager config prefers Grok, then the personal Claude a
   expect(grok).toBeGreaterThanOrEqual(0);
   expect(personal).toBeGreaterThan(grok);
   expect(managerPrompt).toContain(
-    'Do not pass `claudeAgent`, `codex`, `antigravity`, or any other model.'
+    'Do not pass `claudeAgent`, `codex`, or any model that is not one of the three candidates.'
   );
   expect(managerPrompt).toContain(
-    'If both candidates are disabled or blocked, launch no workers this sweep.'
+    'If every candidate is disabled or blocked, launch no workers this sweep.'
   );
   expect(managerPrompt).not.toContain('instanceId `claudeAgent`');
   expect(managerPrompt).not.toContain('instanceId `codex`');
@@ -117,4 +117,24 @@ test('an item that keeps failing moves to another provider and then rests (regre
     'launch that item on a candidate other than the one that last failed it'
   );
   expect(managerPrompt).toContain('At 3 or more, skip that item this sweep');
+});
+
+test('a broken shell or a usage limit does not skip the item (regression: factory-infra-failure-skips-item)', () => {
+  const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
+  expect(config).not.toBeNull();
+  if (config === null) return;
+  const { managerPrompt } = config;
+  expect(managerPrompt).toContain(
+    'does not count, so a broken shell or a usage limit cannot skip the item'
+  );
+  expect(managerPrompt).toContain(
+    'blocks that provider on every worker machine'
+  );
+  expect(managerPrompt).toContain('itemCount is at least 15');
+  expect(managerPrompt).toContain(
+    'displayName is Antigravity, model `gemini-4-neon`'
+  );
+  expect(managerPrompt).toContain(
+    'If every candidate is disabled or blocked, launch no workers this sweep.'
+  );
 });
