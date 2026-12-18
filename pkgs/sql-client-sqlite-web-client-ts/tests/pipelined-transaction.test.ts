@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import { schedulePipelinedCommit } from '@pkgs/sql-client-root-shared-ts/interface';
 import { createWebSqlClient } from '@pkgs/sql-client-sqlite-web-client-ts/web-sql-client';
 import { createMemorySqliteWorkerBackend } from '@pkgs/sql-client-sqlite-web-shared-ts/memory-backend';
 import type { Sqlite3Static } from '@pkgs/sql-client-sqlite-web-shared-ts/oo1-sql-client';
@@ -291,6 +292,65 @@ test('a failed BEGIN prevents pipelined writes from running outside a transactio
     sql<{ label: string }>`SELECT label FROM items WHERE id = ${'z'}`
   );
   expect(after).toEqual([{ label: 'clean' }]);
+});
+
+test('schedulePipelinedCommit queues COMMIT with the in-flight write', async () => {
+  await using fixture = await openGatedFixture();
+  fixture.gated.pause();
+  const txDone = fixture.client.transaction(async (tx) => {
+    const write = tx.run(
+      sql`UPDATE items SET label = ${'piped'} WHERE id = ${'a'}`
+    );
+    expect(schedulePipelinedCommit(tx)).toBe(true);
+    await write;
+  });
+  await flushMicrotasks();
+  expect(requestLabels(fixture.gated.received)).toEqual([
+    'BEGIN',
+    'run',
+    'COMMIT',
+  ]);
+  await fixture.gated.resume();
+  await txDone;
+  const updated = await fixture.client.query(
+    sql<{ label: string }>`SELECT label FROM items WHERE id = ${'a'}`
+  );
+  expect(updated).toEqual([{ label: 'piped' }]);
+});
+
+test('a failed statement and a pipelined commit do not keep the earlier write', async () => {
+  await using fixture = await openGatedFixture();
+  fixture.gated.pause();
+  let caught: unknown;
+  const txDone = fixture.client.transaction(async (tx) => {
+    const dirty = tx.run(
+      sql`UPDATE items SET label = ${'dirty'} WHERE id = ${'a'}`
+    );
+    const failing = tx.run(
+      sql`INSERT INTO items (id, label) VALUES (${'a'}, ${'dup'})`
+    );
+    expect(schedulePipelinedCommit(tx)).toBe(true);
+    await dirty;
+    await failing;
+  });
+  await flushMicrotasks();
+  expect(requestLabels(fixture.gated.received)).toEqual([
+    'BEGIN',
+    'run',
+    'run',
+    'COMMIT',
+  ]);
+  await fixture.gated.resume();
+  try {
+    await txDone;
+  } catch (error: unknown) {
+    caught = error;
+  }
+  expect(caught).toBeInstanceOf(Error);
+  const rows = await fixture.client.query(
+    sql<{ label: string }>`SELECT label FROM items WHERE id = ${'a'}`
+  );
+  expect(rows).toEqual([{ label: 'one' }]);
 });
 
 test('keeps concurrent reads outside an active pipelined transaction until commit', async () => {

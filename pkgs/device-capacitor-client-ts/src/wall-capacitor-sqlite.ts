@@ -1,8 +1,9 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import type {
-  PreparedStatement,
-  RunResult,
-  SqlClient,
+import {
+  attachPipelinedCommit,
+  type PreparedStatement,
+  type RunResult,
+  type SqlClient,
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
 import { createNativeSqlQueue, laneOfSql } from './sqlite-queue';
@@ -257,12 +258,23 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
   transaction<T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> {
     return this.runExclusive(async () => {
       await this.execRun('BEGIN', []);
+      let commitPromise: Promise<RunResult> | undefined;
+      attachPipelinedCommit(this.txClient, () => {
+        if (commitPromise !== undefined) return;
+        const pending = this.execRun('COMMIT', []);
+        commitPromise = pending;
+        void pending.catch(() => undefined);
+      });
       try {
         const result = await fn(this.txClient);
-        await this.execRun('COMMIT', []);
+        await (commitPromise ?? this.execRun('COMMIT', []));
         return result;
       } catch (error: unknown) {
-        await this.execRun('ROLLBACK', []).catch(() => undefined);
+        if (commitPromise !== undefined) {
+          await commitPromise.catch(() => undefined);
+        } else {
+          await this.execRun('ROLLBACK', []).catch(() => undefined);
+        }
         throw error;
       }
     }, 'transaction');
