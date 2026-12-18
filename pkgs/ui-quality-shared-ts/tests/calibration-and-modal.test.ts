@@ -10,7 +10,12 @@ import {
   activeModalRect,
   scopeElementsToActiveModal,
 } from '../src/modal-scope';
-import { matchChangedStoryIds, resolvePresetConfig } from '../src/presets';
+import {
+  expandVisualScenarios,
+  matchChangedStoryIds,
+  parseThemesArg,
+  resolvePresetConfig,
+} from '../src/presets';
 import type { DefectFeedbackItem, RawRgbaFrame } from '../src/types';
 import { fixtureBrandName } from './fixture-brand';
 
@@ -233,5 +238,22 @@ describe('presets', () => {
       ]
     );
     expect([...matched]).toEqual(['screens-modal--default']);
+  });
+
+  test('dual-theme expansion appends -light suffix and theme global without duplicating dark', () => {
+    expect(parseThemesArg('dark, light, dark')).toEqual(['dark', 'light']);
+    expect(parseThemesArg(undefined)).toEqual(['dark']);
+    const scenarios = expandVisualScenarios(
+      { id: 'screens-demo--open', title: 'Screens/Demo', tags: [] },
+      ['dark', 'light']
+    );
+    expect(scenarios.map((s) => s.suffix)).toEqual([
+      '',
+      '-light',
+      '-1440',
+      '-1440-light',
+    ]);
+    expect(scenarios[1]?.globals).toEqual({ theme: 'light' });
+    expect(scenarios[0]?.globals).toEqual({});
   });
 });

@@ -66,6 +66,10 @@ const PROBE_HELPERS = `
     if (Number(style.opacity) <= 0.01) return false;
     if (el.closest('[aria-hidden="true"], [inert], .sb-errordisplay, .sb-nopreview, .sb-preparing-story, .sb-preparing-docs')) return false;
     if (isSrOnly(el, style)) return false;
+    for (var p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      var ps = getComputedStyle(p);
+      if (Number(ps.opacity) <= 0.01 || isSrOnly(p, ps)) return false;
+    }
     return true;
   }
   function parseRgba(str) {
