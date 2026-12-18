@@ -13,6 +13,7 @@ import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { PlayConditions } from '@pkgs/game-ui-client-ts/game-subject';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
@@ -109,7 +110,11 @@ function BotBoardSetup(props: {
       activity="play"
       mode="vs-bot"
       name={props.session.title}
-      facts={<Trans>Play against bots</Trans>}
+      facts={
+        <Phrase purpose="citation" testId="play-bots-mode">
+          <Trans>Play against bots</Trans>
+        </Phrase>
+      }
     >
       <PlaySession
         task="preparation"

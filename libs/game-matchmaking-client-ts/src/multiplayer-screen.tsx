@@ -21,6 +21,7 @@ import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
+import { matchNavigationState } from './match-navigation-state';
 import type { MatchedGamesLeftView } from './matchmaking-home-view';
 import {
   MatchmakingConfirmView,
@@ -298,43 +299,30 @@ function searchingHere(data: ScreenProps['data']): boolean {
   );
 }
 
-function matchLoading(data: ScreenProps['data']) {
-  return data.game()?.outcome === 'ongoing' && data.participant()
-    ? ({ phase: 'locked' } as const)
-    : ({ phase: 'setup' } as const);
-}
-
 function useMatchNavigation(
   props: ScreenProps,
   screen: ReturnType<typeof useMultiplayerScreen>
 ) {
   const { data, controls } = props;
   return usePlayNavigation(
-    () => {
-      const game = data.game();
-      if (!game && data.stored()?.outcome === 'ongoing')
-        return { phase: 'locked' };
-      if (searchingHere(data))
-        return { phase: 'searching', stop: controls.stop };
-      if (!multiplayerPlaying(screen.stage())) return matchLoading(data);
-      if (!game || !data.participant())
-        return { phase: 'watching', leave: () => props.onBackFromBoard(true) };
-      if (game.outcome !== 'ongoing') return { phase: 'finished', id: game.id };
-      const action = screen.game()?.leave;
-      if (!action) return { phase: 'locked' };
-      return {
-        phase: 'playing',
-        id: game.id,
-        action,
-        draw: screen.confirm.manyPlayers(),
-        submit: async () => {
-          if (data.rawGame()?.id !== game.id) return false;
+    () =>
+      matchNavigationState({
+        game: data.game() ?? null,
+        stored: data.stored() ?? null,
+        participant: data.participant(),
+        searching: searchingHere(data),
+        playing: multiplayerPlaying(screen.stage()),
+        leaveAction: screen.game()?.leave ?? null,
+        manyPlayers: screen.confirm.manyPlayers(),
+        stop: controls.stop,
+        onBackFromBoard: props.onBackFromBoard,
+        submitLeave: async (action, id) => {
+          if (data.rawGame()?.id !== id) return false;
           if (action === 'abort') await controls.abort();
           else await controls.resign();
           return true;
         },
-      };
-    },
+      }),
     { menu: props.onLeave }
   );
 }
