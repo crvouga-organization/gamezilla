@@ -2181,6 +2181,7 @@
       "devDependencies": {
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@pkgs/logger-shared-ts": "workspace:*",
+        "@pkgs/observability-root-shared-ts": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
         "@pkgs/room-adapter-memory-shared-ts": "workspace:*",
         "@pkgs/ui-evidence-client-ts": "workspace:*",
