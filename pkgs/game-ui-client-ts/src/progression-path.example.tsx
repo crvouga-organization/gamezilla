@@ -1,407 +1,603 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
-import { iconPixels } from '@pkgs/ui-root-client-ts/create-icon';
-import { ChevronDownIcon, ListIcon } from '@pkgs/ui-root-client-ts/icons';
-import { AutomationArt } from '@pkgs/ui-root-client-ts/illustration-nav';
-import { SpeechBubble } from '@pkgs/ui-root-client-ts/speech-bubble';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import {
+  CheckIcon,
+  ChevronRightIcon,
+  CrownIcon,
+  PlayIcon,
+} from '@pkgs/ui-root-client-ts/icons';
+import { VictoryArt } from '@pkgs/ui-root-client-ts/illustration';
 import type { JSX } from '@solidjs/web';
-import { createUniqueId, For, onSettled, Show } from 'solid-js';
-import type { ProgressionGlyph } from '../storybook/progression-path/progression-glyphs';
-import { ProgressionGlyphArt } from '../storybook/progression-path/progression-glyphs';
-import styles from '../storybook/progression-path/progression-path.module.css';
-import tileStyles from '../storybook/progression-path/progression-tile.module.css';
+import { createMemo, For, Show } from 'solid-js';
+import {
+  MiniBoardPreview,
+  type PreviewKind,
+  ProgressScaleBar,
+  SegmentBar,
+  StarGlyph,
+  TileStars,
+} from '../storybook/progression-path/parts';
+import styles from '../storybook/progression-path/progression.module.css';
+import listStyles from '../storybook/progression-path/progression-lists.module.css';
 
-export type ProgressionMark =
-  | 'done'
-  | 'current'
-  | 'ahead'
-  | 'locked'
-  | 'missed';
+export type PuzzleTileState = 'solved' | 'current' | 'open';
 
-export type { ProgressionGlyph };
-
-export type ProgressionNode = {
-  id: string;
-  label: string;
-  mark: ProgressionMark;
-  glyph?: ProgressionGlyph;
-  callout?: string;
+export type PuzzleProgressItem = {
+  readonly id: string;
+  readonly number: number;
+  readonly title: string;
+  readonly state: PuzzleTileState;
+  readonly stars?: 1 | 2 | 3 | undefined;
+  readonly capstone?: boolean | undefined;
 };
 
-export type ProgressionTheme =
-  | 'grove'
-  | 'stone'
-  | 'keys'
-  | 'frost'
-  | 'coral'
-  | 'laurel'
-  | 'study'
-  | 'mist';
-
-export type ProgressionStretch = {
-  id: string;
-  theme: ProgressionTheme;
-  nodes: readonly ProgressionNode[];
-  veiled?: boolean;
-  intro?: { eyebrow: string; title: string };
+export type PuzzlePackProgressionProps = {
+  readonly title: string;
+  readonly subtitle: string;
+  readonly puzzles: readonly PuzzleProgressItem[];
+  readonly nextLabel: string;
+  readonly completeHeading?: string | undefined;
+  readonly onContinue: () => void;
+  readonly onSelectPuzzle: (id: string) => void;
 };
 
-export type ProgressionFocus = 'start' | 'end' | 'current';
+export type LessonNodeState = 'done' | 'current' | 'upcoming';
 
-export type ProgressionPathProps = {
-  kind: 'puzzles' | 'lessons';
-  title: string;
-  message: string;
-  mood?: 'curious' | 'kind';
-  stretches: readonly ProgressionStretch[];
-  action: string;
-  onAction: () => void;
-  onOpenList: () => void;
-  caption?: { eyebrow?: string; title: string };
-  focus?: ProgressionFocus;
+export type LessonProgressItem = {
+  readonly id: string;
+  readonly number: number;
+  readonly title: string;
+  readonly objective: string;
+  readonly state: LessonNodeState;
 };
 
-const PUZZLE_TRAIL = [
-  74, 60, 44, 28, 24, 36, 52, 68, 78, 66, 48, 30, 22, 34, 50, 66, 76, 62, 44,
-  30,
-];
-const LESSON_TRAIL = [26, 70, 20, 76, 32, 68, 24, 74];
-const CLOUDS = ['0', '1', '2', '3', '4', '5'] as const;
+export type LessonProgressSection = {
+  readonly id: string;
+  readonly title: string;
+  readonly lessons: readonly LessonProgressItem[];
+};
 
-function trail(kind: ProgressionPathProps['kind'], index: number): number {
-  const table = kind === 'lessons' ? LESSON_TRAIL : PUZZLE_TRAIL;
-  return table[index % table.length] ?? 50;
-}
+export type LearnCourseProgressionProps = {
+  readonly title: string;
+  readonly subtitle: string;
+  readonly sections: readonly LessonProgressSection[];
+  readonly onSelectLesson: (id: string) => void;
+};
 
-function topStretch(
-  stretches: readonly ProgressionStretch[]
-): ProgressionStretch | undefined {
-  return stretches[stretches.length - 1];
-}
+export type PackHubItem = {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly difficulty?: string | undefined;
+  readonly difficultyTone?: 'easy' | 'medium' | 'hard' | undefined;
+  readonly solved: number;
+  readonly total: number;
+  readonly stars: number;
+  readonly maxStars: number;
+  readonly previewKind: PreviewKind;
+};
 
-function scrollFocusTarget(
-  root: HTMLDivElement | undefined,
-  mode: ProgressionFocus | undefined
-): void {
-  if (mode === undefined || root === undefined) return;
-  const nodes = root.querySelectorAll('button[data-mark]');
-  const target =
-    mode === 'start'
-      ? nodes[0]
-      : mode === 'end'
-        ? nodes[nodes.length - 1]
-        : root.querySelector('[data-mark="current"]');
-  target?.scrollIntoView({
-    block: mode === 'start' ? 'end' : 'center',
-  });
-}
+export type PuzzlePacksHomeProgressionProps = {
+  readonly title: string;
+  readonly packs: readonly PackHubItem[];
+  readonly onOpenPack: (id: string) => void;
+};
 
-function PuzzleMark(): JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d={
-          'M8.2 2.2h2.4a1.7 1.7 0 0 1 3.3 0H16a2 2 0 0 1 2 2v2.1' +
-          'a1.7 1.7 0 0 1 0 3.3V14a2 2 0 0 1-2 2h-2.1a1.7 1.7 0 0 0' +
-          '-3.3 0H8.2a2 2 0 0 1-2-2V9.6a1.7 1.7 0 0 0 0-3.3V4.2a2' +
-          ' 2 0 0 1 2-2z'
-        }
-      />
-    </svg>
-  );
-}
-
-function CapMark(): JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="currentColor" d="M2 9.2 12 4.2l10 5-10 5z" />
-      <path
-        fill="currentColor"
-        d="M6.2 11.2v4.2c1.6 1.6 9.8 1.6 11.6 0v-4.2l-5.8 2.8z"
-      />
-      <path fill="currentColor" d="M20.2 9.6v5.2h1.4V9.6z" />
-    </svg>
-  );
-}
-
-function StretchBackdrop(): JSX.Element {
-  const id = createUniqueId();
-  return (
-    <svg
-      class={styles['backdrop']}
-      aria-hidden="true"
-      preserveAspectRatio="none"
-    >
-      <defs>
-        <pattern
-          id={id}
-          width="56"
-          height="56"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-        >
-          <rect
-            width="28"
-            height="28"
-            fill="var(--stretch-check)"
-            fill-opacity="0.34"
-          />
-          <rect
-            x="28"
-            y="28"
-            width="28"
-            height="28"
-            fill="var(--stretch-check)"
-            fill-opacity="0.34"
-          />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill={`url(#${id})`} />
-    </svg>
-  );
-}
-
-function CloudVeil(): JSX.Element {
-  return (
-    <svg viewBox="0 0 220 110" aria-hidden="true">
-      <g fill="var(--ui-color-game-word-tiles-two)" fill-opacity="0.85">
-        <circle cx="56" cy="64" r="30" />
-        <circle cx="106" cy="54" r="38" />
-        <circle cx="158" cy="66" r="28" />
-        <ellipse cx="108" cy="78" rx="68" ry="22" />
-      </g>
-      <g fill="currentColor">
-        <circle cx="58" cy="58" r="28" />
-        <circle cx="106" cy="46" r="36" />
-        <circle cx="156" cy="60" r="26" />
-        <ellipse cx="108" cy="72" rx="64" ry="20" />
-      </g>
-    </svg>
-  );
-}
-
-function GroveScenery(): JSX.Element {
-  return (
-    <div class={styles['grove']} aria-hidden="true">
-      <span class={styles['tree']} data-place="left" />
-      <span class={styles['tree']} data-place="mid" />
-      <span class={styles['tree']} data-place="far" />
-      <span class={styles['pond']} />
-      <span class={styles['cabin']} />
-    </div>
-  );
-}
-
-function CompanionGreeting(props: { message: string }): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <div class={styles['companion']}>
-      <div class={styles['companionRow']}>
-        <div class={styles['companionPortrait']}>
-          <div class={styles['companionAvatar']}>
-            <AutomationArt size={iconPixels(44)} />
-          </div>
-          <P variant="caption">{t`Companion`}</P>
-        </div>
-        <SpeechBubble text={props.message} numberOfLines={3} />
-      </div>
-    </div>
-  );
-}
-
-function Step(props: {
-  kind: ProgressionPathProps['kind'];
-  theme: ProgressionTheme;
-  node: ProgressionNode;
-  index: number;
-}): JSX.Element {
-  const { t } = useLingui();
-  const closed = (): boolean => props.node.mark === 'locked';
-  const name = (): string => {
-    const callout = props.node.callout;
-    const label =
-      props.kind === 'puzzles'
-        ? t`Puzzle ${props.node.label}`
-        : props.node.label;
-    return callout === undefined ? label : `${label}, ${callout}`;
-  };
-  return (
-    <button
-      type="button"
-      class={tileStyles['node']}
-      data-kind={props.kind}
-      data-theme={props.theme}
-      data-mark={props.node.mark}
-      data-testid={`progression-node-${props.node.id}`}
-      aria-current={props.node.mark === 'current' ? 'step' : undefined}
-      aria-label={name()}
-      disabled={closed()}
-      style={{ '--trail': String(trail(props.kind, props.index)) }}
-    >
-      <Show when={props.node.callout}>
-        {(callout) => <span class={tileStyles['callout']}>{callout()}</span>}
-      </Show>
-      <span class={tileStyles['tile']} data-glyph={props.node.glyph}>
-        <span class={tileStyles['face']}>
-          <Show when={props.node.glyph} fallback={props.node.label} keyed>
-            {(glyph) => <ProgressionGlyphArt glyph={glyph} />}
-          </Show>
-        </span>
-      </span>
-    </button>
-  );
-}
-
-function StretchSection(props: {
-  kind: ProgressionPathProps['kind'];
-  stretch: ProgressionStretch;
+function StandingProgressCard(props: {
+  complete: boolean;
+  completeHeading?: string | undefined;
+  ariaLabel: string;
+  countText: string;
+  rightMeta: JSX.Element;
+  segmentLabel: string;
+  states: readonly ('done' | 'current' | 'open')[];
+  doneCount: number;
+  footer: JSX.Element;
 }): JSX.Element {
   return (
     <section
-      class={styles['stretch']}
-      data-theme={props.stretch.theme}
-      data-veiled={props.stretch.veiled === true ? 'true' : undefined}
-      aria-label={props.stretch.intro?.title}
+      class={styles['standingCard']}
+      data-complete={props.complete ? 'true' : 'false'}
+      aria-label={props.ariaLabel}
     >
-      <StretchBackdrop />
-      <Show when={props.stretch.intro}>
-        {(intro) => (
-          <div class={styles['intro']}>
-            <p class={styles['eyebrow']}>{intro().eyebrow}</p>
-            <p class={styles['introTitle']}>{intro().title}</p>
+      <div class={styles['standingTop']}>
+        <Show when={props.complete}>
+          <VictoryArt size="2xl" />
+        </Show>
+        <div class={styles['standingBody']}>
+          <Show when={props.complete && props.completeHeading}>
+            {(heading) => <h2 class={styles['standingTitle']}>{heading()}</h2>}
+          </Show>
+          <div class={styles['standingMeta']}>
+            <span class={styles['standingCount']}>{props.countText}</span>
+            {props.rightMeta}
           </div>
-        )}
-      </Show>
-      <For each={props.stretch.nodes}>
-        {(node, index) => (
-          <Step
-            kind={props.kind}
-            theme={props.stretch.theme}
-            node={node}
-            index={index()}
+          <SegmentBar
+            label={props.segmentLabel}
+            states={props.states}
+            doneCount={props.doneCount}
+          />
+        </div>
+      </div>
+      {props.footer}
+    </section>
+  );
+}
+
+function PuzzleTileButton(props: {
+  item: PuzzleProgressItem;
+  onSelect: (id: string) => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  const label = () =>
+    props.item.stars !== undefined
+      ? t`${props.item.title}, ${props.item.stars} of 3 stars`
+      : props.item.state === 'current'
+        ? t`${props.item.title}, up next`
+        : props.item.title;
+  return (
+    <li>
+      <button
+        type="button"
+        class={styles['puzzleTile']}
+        data-state={props.item.state}
+        data-capstone={props.item.capstone ? 'true' : 'false'}
+        aria-current={props.item.state === 'current' ? 'true' : undefined}
+        aria-label={label()}
+        data-testid={`pack-tile-${props.item.number}`}
+        onClick={() => props.onSelect(props.item.id)}
+      >
+        <Show when={props.item.capstone}>
+          <span class={styles['tileCornerIcon']} aria-hidden="true">
+            <CrownIcon size="xs" tone="inherit" />
+          </span>
+        </Show>
+        <Show
+          when={props.item.state === 'solved' && props.item.stars === undefined}
+        >
+          <span class={styles['tileSolvedDot']} aria-hidden="true">
+            <CheckIcon size="xs" tone="inherit" bold />
+          </span>
+        </Show>
+        <span class={styles['tileNumber']} aria-hidden="true">
+          {props.item.number}
+        </span>
+        <Show when={props.item.stars}>
+          {(stars) => <TileStars count={stars()} />}
+        </Show>
+        <Show when={props.item.state === 'current'}>
+          <span class={styles['tileNextTag']} aria-hidden="true">
+            {t`Next`}
+          </span>
+        </Show>
+      </button>
+    </li>
+  );
+}
+
+function toSegmentState(
+  state: PuzzleTileState | LessonNodeState
+): 'done' | 'current' | 'open' {
+  if (state === 'solved' || state === 'done') return 'done';
+  return state === 'current' ? 'current' : 'open';
+}
+
+export function PuzzlePackProgression(
+  props: PuzzlePackProgressionProps
+): JSX.Element {
+  const { t } = useLingui();
+  const solvedCount = createMemo(
+    () => props.puzzles.filter((item) => item.state === 'solved').length
+  );
+  const earnedStars = createMemo(() =>
+    props.puzzles.reduce((sum, item) => sum + (item.stars ?? 0), 0)
+  );
+  const states = createMemo(() =>
+    props.puzzles.map((item) => toSegmentState(item.state))
+  );
+  return (
+    <main class={styles['screen']} data-testid="puzzle-pack-progression">
+      <header class={styles['header']}>
+        <h1 class={styles['title']}>{props.title}</h1>
+        <p class={styles['subtitle']}>{props.subtitle}</p>
+      </header>
+      <StandingProgressCard
+        complete={
+          props.puzzles.length > 0 && solvedCount() === props.puzzles.length
+        }
+        completeHeading={props.completeHeading}
+        ariaLabel={t`Pack progress`}
+        countText={t`${solvedCount()} of ${props.puzzles.length} solved`}
+        rightMeta={
+          <span class={styles['starCount']}>
+            <StarGlyph earned styleClass={styles['starGlyph'] ?? ''} />
+            {t`${earnedStars()} / ${props.puzzles.length * 3}`}
+          </span>
+        }
+        segmentLabel={t`Pack progress`}
+        states={states()}
+        doneCount={solvedCount()}
+        footer={
+          <Button
+            title={props.nextLabel}
+            icon={PlayIcon}
+            fullWidth
+            size="lg"
+            onClick={props.onContinue}
+            dataSet={{ testid: 'pack-progression-continue' }}
+          />
+        }
+      />
+      <ul
+        class={styles['puzzleGrid']}
+        aria-label={t`Puzzles in ${props.title}`}
+      >
+        <For each={props.puzzles}>
+          {(item) => (
+            <PuzzleTileButton item={item} onSelect={props.onSelectPuzzle} />
+          )}
+        </For>
+      </ul>
+    </main>
+  );
+}
+
+function railUpperState(
+  prev: LessonProgressItem | undefined,
+  current: LessonProgressItem
+): 'done' | 'next' | undefined {
+  if (prev?.state !== 'done') return undefined;
+  if (current.state === 'done') return 'done';
+  return current.state === 'current' ? 'next' : undefined;
+}
+
+function railLowerState(
+  current: LessonProgressItem,
+  next: LessonProgressItem | undefined
+): 'done' | undefined {
+  if (!next || current.state !== 'done') return undefined;
+  return next.state === 'done' || next.state === 'current' ? 'done' : undefined;
+}
+
+function LessonRailRow(props: {
+  lesson: LessonProgressItem;
+  prev: LessonProgressItem | undefined;
+  next: LessonProgressItem | undefined;
+  onSelect: (id: string) => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <li class={listStyles['lessonItem']}>
+      <button
+        type="button"
+        class={listStyles['lessonButton']}
+        data-state={props.lesson.state}
+        aria-current={props.lesson.state === 'current' ? 'step' : undefined}
+        data-testid={`lesson-step-${props.lesson.number}`}
+        onClick={() => props.onSelect(props.lesson.id)}
+      >
+        <span class={listStyles['railCell']} aria-hidden="true">
+          <Show when={props.prev !== undefined}>
+            <span
+              class={listStyles['railUpper']}
+              data-lit={railUpperState(props.prev, props.lesson)}
+            />
+          </Show>
+          <Show when={props.next !== undefined}>
+            <span
+              class={listStyles['railLower']}
+              data-lit={railLowerState(props.lesson, props.next)}
+            />
+          </Show>
+          <span class={listStyles['railNode']} data-state={props.lesson.state}>
+            <Show
+              when={props.lesson.state === 'done'}
+              fallback={props.lesson.number}
+            >
+              <CheckIcon size="sm" tone="inherit" bold />
+            </Show>
+          </span>
+        </span>
+        <span class={listStyles['lessonText']}>
+          <span class={listStyles['lessonName']}>{props.lesson.title}</span>
+          <span class={listStyles['lessonObjective']}>
+            {props.lesson.objective}
+          </span>
+        </span>
+        <span class={listStyles['lessonTrail']}>
+          <Show when={props.lesson.state === 'current'}>
+            <span class={listStyles['upNextBadge']}>{t`Up next`}</span>
+          </Show>
+          <ChevronRightIcon size="sm" tone="inherit" />
+        </span>
+      </button>
+    </li>
+  );
+}
+
+function LessonSectionBlock(props: {
+  section: LessonProgressSection;
+  onSelect: (id: string) => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  const done = () =>
+    props.section.lessons.filter((lesson) => lesson.state === 'done').length;
+  return (
+    <section class={listStyles['section']}>
+      <div class={listStyles['sectionHeader']}>
+        <h2 class={listStyles['sectionTitle']}>{props.section.title}</h2>
+        <span class={listStyles['sectionMeta']}>
+          {t`${done()} / ${props.section.lessons.length}`}
+        </span>
+      </div>
+      <ol class={listStyles['lessonList']}>
+        <For each={props.section.lessons}>
+          {(lesson, index) => (
+            <LessonRailRow
+              lesson={lesson}
+              prev={props.section.lessons[index() - 1]}
+              next={props.section.lessons[index() + 1]}
+              onSelect={props.onSelect}
+            />
+          )}
+        </For>
+      </ol>
+    </section>
+  );
+}
+
+function LearnContinueFooter(props: {
+  nextLesson: LessonProgressItem | undefined;
+  onSelect: (id: string) => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Show
+      when={props.nextLesson}
+      fallback={
+        <p class={styles['subtitle']}>
+          {t`Choose any lesson below to practice again.`}
+        </p>
+      }
+    >
+      {(lesson) => (
+        <Button
+          title={t`Continue: ${lesson().title}`}
+          icon={PlayIcon}
+          fullWidth
+          size="lg"
+          onClick={() => props.onSelect(lesson().id)}
+          dataSet={{ testid: 'learn-progression-continue' }}
+        />
+      )}
+    </Show>
+  );
+}
+
+export function LearnCourseProgression(
+  props: LearnCourseProgressionProps
+): JSX.Element {
+  const { t } = useLingui();
+  const allLessons = createMemo(() =>
+    props.sections.flatMap((section) => section.lessons)
+  );
+  const doneCount = createMemo(
+    () => allLessons().filter((lesson) => lesson.state === 'done').length
+  );
+  const nextLesson = createMemo(() =>
+    allLessons().find((lesson) => lesson.state === 'current')
+  );
+  const pct = () =>
+    allLessons().length === 0
+      ? 0
+      : Math.round((doneCount() / allLessons().length) * 100);
+  const states = createMemo(() =>
+    allLessons().map((lesson) => toSegmentState(lesson.state))
+  );
+  return (
+    <main class={styles['screen']} data-testid="learn-course-progression">
+      <header class={styles['header']}>
+        <h1 class={styles['title']}>{props.title}</h1>
+        <p class={styles['subtitle']}>{props.subtitle}</p>
+      </header>
+      <StandingProgressCard
+        complete={
+          allLessons().length > 0 && doneCount() === allLessons().length
+        }
+        completeHeading={t`Course complete!`}
+        ariaLabel={t`Course progress`}
+        countText={t`${doneCount()} of ${allLessons().length} lessons complete`}
+        rightMeta={<span class={styles['standingSecondary']}>{pct()}%</span>}
+        segmentLabel={t`Course progress`}
+        states={states()}
+        doneCount={doneCount()}
+        footer={
+          <LearnContinueFooter
+            nextLesson={nextLesson()}
+            onSelect={props.onSelectLesson}
+          />
+        }
+      />
+      <For each={props.sections}>
+        {(section) => (
+          <LessonSectionBlock
+            section={section}
+            onSelect={props.onSelectLesson}
           />
         )}
       </For>
-      <Show when={props.stretch.theme === 'grove'}>
-        <GroveScenery />
-      </Show>
-      <Show
-        when={props.stretch.veiled === true || props.stretch.theme === 'mist'}
-      >
-        <For each={CLOUDS}>
-          {(cloud) => (
-            <span class={styles['veil']} data-cloud={cloud}>
-              <CloudVeil />
-            </span>
-          )}
-        </For>
-      </Show>
-    </section>
+    </main>
   );
 }
 
-function PathFooter(props: {
-  caption: ProgressionPathProps['caption'];
-  action: string;
-  onAction: () => void;
-  onOpenList: () => void;
+function ContinuePackHero(props: {
+  pack: PackHubItem;
+  onOpen: (id: string) => void;
 }): JSX.Element {
   const { t } = useLingui();
+  const fraction = () =>
+    props.pack.total === 0 ? 0 : props.pack.solved / props.pack.total;
   return (
-    <>
-      <Show when={props.caption}>
-        {(caption) => (
-          <div class={styles['caption']}>
-            <Show when={caption().eyebrow}>
-              {(eyebrow) => <p class={styles['eyebrow']}>{eyebrow()}</p>}
-            </Show>
-            <p class={styles['captionTitle']}>{caption().title}</p>
+    <section class={styles['standingCard']} aria-label={t`Continue pack`}>
+      <div class={listStyles['packHeroTop']}>
+        <MiniBoardPreview kind={props.pack.previewKind} />
+        <div class={styles['standingBody']}>
+          <span class={listStyles['packEyebrow']}>{t`In progress`}</span>
+          <h2 class={styles['standingTitle']}>{props.pack.title}</h2>
+          <p class={styles['subtitle']}>{props.pack.description}</p>
+          <div class={styles['standingMeta']}>
+            <span class={styles['standingSecondary']}>
+              {t`${props.pack.solved} of ${props.pack.total} solved`}
+            </span>
+            <span class={styles['starCount']}>
+              <StarGlyph earned styleClass={styles['starGlyph'] ?? ''} />
+              {t`${props.pack.stars} / ${props.pack.maxStars}`}
+            </span>
           </div>
-        )}
-      </Show>
-      <footer class={styles['dock']}>
-        <button
-          type="button"
-          class={styles['index']}
-          data-testid="progression-index"
-          aria-label={t`Open the list`}
-          onClick={() => props.onOpenList()}
-        >
-          <ListIcon size="md" />
-        </button>
-        <div class={styles['action']} data-testid="progression-action">
-          <Button
-            title={props.action}
-            intent="primary"
-            fullWidth
-            onClick={() => props.onAction()}
-          />
+          <ProgressScaleBar fraction={fraction()} />
         </div>
-      </footer>
-    </>
+      </div>
+      <Button
+        title={props.pack.solved > 0 ? t`Continue` : t`Start`}
+        icon={PlayIcon}
+        fullWidth
+        size="lg"
+        onClick={() => props.onOpen(props.pack.id)}
+        dataSet={{ testid: 'packs-hub-continue' }}
+      />
+    </section>
   );
 }
 
-export function ProgressionPath(props: ProgressionPathProps): JSX.Element {
+function PackHubRowBody(props: {
+  pack: PackHubItem;
+  complete: boolean;
+}): JSX.Element {
   const { t } = useLingui();
-  let scroller: HTMLDivElement | undefined;
-  const showGreeting = (): boolean => {
-    const top = topStretch(props.stretches);
-    return top !== undefined && top.veiled !== true && top.theme !== 'mist';
-  };
-  onSettled(() => {
-    scrollFocusTarget(scroller, props.focus);
-  });
+  const fraction = () =>
+    props.pack.total === 0 ? 0 : props.pack.solved / props.pack.total;
   return (
-    <section
-      class={styles['screen']}
-      data-kind={props.kind}
-      {...dataAttrs({
-        component: 'ProgressionPath',
-        testid: 'progression-path',
-      })}
-    >
-      <header class={styles['bar']}>
-        <span class={styles['kind']}>
-          <Show when={props.kind === 'lessons'} fallback={<PuzzleMark />}>
-            <CapMark />
-          </Show>
-        </span>
-        <h1>{props.title}</h1>
-      </header>
-      <div class={styles['path']} ref={scroller}>
-        <Show when={showGreeting()}>
-          <CompanionGreeting message={props.message} />
+    <span class={listStyles['packRowBody']}>
+      <span class={listStyles['packRowHead']}>
+        <span class={listStyles['packRowTitle']}>{props.pack.title}</span>
+        <Show when={props.pack.difficulty}>
+          {(label) => (
+            <span
+              class={listStyles['difficultyChip']}
+              data-tone={props.pack.difficultyTone ?? 'easy'}
+            >
+              {label()}
+            </span>
+          )}
         </Show>
-        <div class={styles['trail']}>
-          <For each={props.stretches}>
-            {(stretch) => (
-              <StretchSection kind={props.kind} stretch={stretch} />
-            )}
-          </For>
-        </div>
-      </div>
+      </span>
+      <span class={listStyles['packRowDesc']}>{props.pack.description}</span>
+      <span class={listStyles['packRowStats']}>
+        <span>{t`${props.pack.solved} of ${props.pack.total} solved`}</span>
+        <Show when={props.pack.stars > 0}>
+          <span class={styles['starCount']}>
+            <StarGlyph earned styleClass={styles['starGlyph'] ?? ''} />
+            {t`${props.pack.stars} / ${props.pack.maxStars}`}
+          </span>
+        </Show>
+      </span>
+      <ProgressScaleBar fraction={fraction()} complete={props.complete} />
+    </span>
+  );
+}
+
+function PackHubRow(props: {
+  pack: PackHubItem;
+  active: boolean;
+  onOpen: (id: string) => void;
+}): JSX.Element {
+  const complete = () =>
+    props.pack.total > 0 && props.pack.solved >= props.pack.total;
+  const state = () =>
+    complete() ? 'complete' : props.active ? 'active' : 'open';
+  return (
+    <li>
       <button
         type="button"
-        class={styles['jump']}
-        aria-label={t`Jump to the start`}
-        onClick={() => {
-          scroller
-            ?.querySelector('button[data-mark]')
-            ?.scrollIntoView({ block: 'end', behavior: 'smooth' });
-        }}
+        class={listStyles['packRowButton']}
+        data-state={state()}
+        data-testid={`pack-row-${props.pack.id}`}
+        onClick={() => props.onOpen(props.pack.id)}
       >
-        <ChevronDownIcon size="md" tone="inherit" />
+        <MiniBoardPreview kind={props.pack.previewKind} />
+        <PackHubRowBody pack={props.pack} complete={complete()} />
+        <span class={listStyles['packRowStatus']} aria-hidden="true">
+          <Show
+            when={complete()}
+            fallback={<ChevronRightIcon size="sm" tone="inherit" />}
+          >
+            <span class={listStyles['completeBadge']}>
+              <CheckIcon size="xs" tone="inherit" bold />
+            </span>
+          </Show>
+        </span>
       </button>
-      <PathFooter
-        caption={props.caption}
-        action={props.action}
-        onAction={props.onAction}
-        onOpenList={props.onOpenList}
-      />
-    </section>
+    </li>
+  );
+}
+
+export function PuzzlePacksHomeProgression(
+  props: PuzzlePacksHomeProgressionProps
+): JSX.Element {
+  const { t } = useLingui();
+  const totals = createMemo(() =>
+    props.packs.reduce(
+      (acc, pack) => ({
+        solved: acc.solved + pack.solved,
+        total: acc.total + pack.total,
+        stars: acc.stars + pack.stars,
+      }),
+      { solved: 0, total: 0, stars: 0 }
+    )
+  );
+  const activePack = createMemo(
+    () =>
+      props.packs.find((pack) => pack.solved > 0 && pack.solved < pack.total) ??
+      props.packs.find((pack) => pack.solved < pack.total)
+  );
+  const completedPacks = () =>
+    props.packs.filter((pack) => pack.solved >= pack.total).length;
+  return (
+    <main class={styles['screen']} data-testid="puzzle-packs-home-progression">
+      <header class={styles['header']}>
+        <div class={styles['headerRow']}>
+          <h1 class={styles['title']}>{props.title}</h1>
+          <span class={styles['summaryPill']}>
+            <span>{t`${totals().solved} / ${totals().total} solved`}</span>
+            <span class={styles['starCount']}>
+              <StarGlyph earned styleClass={styles['starGlyph'] ?? ''} />
+              {totals().stars}
+            </span>
+          </span>
+        </div>
+      </header>
+      <Show when={activePack()}>
+        {(pack) => <ContinuePackHero pack={pack()} onOpen={props.onOpenPack} />}
+      </Show>
+      <section class={listStyles['section']}>
+        <div class={listStyles['sectionHeader']}>
+          <h2 class={listStyles['sectionTitle']}>{t`Packs`}</h2>
+          <span class={listStyles['sectionMeta']}>
+            {t`${completedPacks()} of ${props.packs.length} complete`}
+          </span>
+        </div>
+        <ul class={listStyles['packCardList']}>
+          <For each={props.packs}>
+            {(pack) => (
+              <PackHubRow
+                pack={pack}
+                active={activePack()?.id === pack.id}
+                onOpen={props.onOpenPack}
+              />
+            )}
+          </For>
+        </ul>
+      </section>
+    </main>
   );
 }

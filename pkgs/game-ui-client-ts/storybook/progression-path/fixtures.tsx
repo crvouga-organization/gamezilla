@@ -1,203 +1,200 @@
 import type {
-  ProgressionMark,
-  ProgressionNode,
-  ProgressionPathProps,
-  ProgressionStretch,
-  ProgressionTheme,
+  LearnCourseProgressionProps,
+  LessonProgressItem,
+  PuzzlePackProgressionProps,
+  PuzzlePacksHomeProgressionProps,
 } from '../../src/progression-path.example';
 
-type Handlers = Partial<Pick<ProgressionPathProps, 'onAction' | 'onOpenList'>>;
+const noop = () => undefined;
 
-const quiet = {
-  onAction: () => undefined,
-  onOpenList: () => undefined,
-};
+const GUIDED_LESSONS: readonly LessonProgressItem[] = [
+  {
+    id: 'l-1',
+    number: 1,
+    title: 'Advance your pawn',
+    objective: 'Use your turn to move one square.',
+    state: 'done',
+  },
+  {
+    id: 'l-2',
+    number: 2,
+    title: 'Block a crossing',
+    objective: 'Preview and place a wall across two paths.',
+    state: 'done',
+  },
+  {
+    id: 'l-3',
+    number: 3,
+    title: 'Reach your goal',
+    objective: 'Win by reaching your destination.',
+    state: 'current',
+  },
+  {
+    id: 'l-4',
+    number: 4,
+    title: 'Jump an opponent',
+    objective: 'Leap straight over an adjacent opposing pawn.',
+    state: 'upcoming',
+  },
+];
 
-function steps(
-  prefix: string,
-  count: number,
-  markAt: (index: number) => ProgressionMark
-): ProgressionNode[] {
-  return Array.from({ length: count }, (_, index) => ({
-    id: `${prefix}-${index + 1}`,
-    label: String(index + 1),
-    mark: markAt(index),
-  }));
+const SKILL_CHECK_LESSONS: readonly LessonProgressItem[] = [
+  {
+    id: 'l-5',
+    number: 5,
+    title: 'Diagonal sidestep',
+    objective: 'Jump diagonally when a wall blocks the square behind.',
+    state: 'upcoming',
+  },
+  {
+    id: 'l-6',
+    number: 6,
+    title: 'Place a vertical wall',
+    objective: 'Use a vertical wall to seal a side corridor.',
+    state: 'upcoming',
+  },
+  {
+    id: 'l-7',
+    number: 7,
+    title: 'Design a detour',
+    objective: 'Force the longer route while keeping a path open.',
+    state: 'upcoming',
+  },
+  {
+    id: 'l-8',
+    number: 8,
+    title: 'Defend your lane',
+    objective: 'Spend a wall only when it gains more steps than moving.',
+    state: 'upcoming',
+  },
+  {
+    id: 'l-9',
+    number: 9,
+    title: 'Endgame race',
+    objective: 'Count tempos and reach the far edge first.',
+    state: 'upcoming',
+  },
+];
+
+export function dockPackInProgress(): PuzzlePackProgressionProps {
+  return {
+    title: 'Dock',
+    subtitle: 'Twelve warehouse puzzles, in order.',
+    nextLabel: 'Play Dock 05',
+    onContinue: noop,
+    onSelectPuzzle: noop,
+    puzzles: [
+      { id: 'dock-1', number: 1, title: 'Dock 01', state: 'solved', stars: 3 },
+      { id: 'dock-2', number: 2, title: 'Dock 02', state: 'solved', stars: 3 },
+      { id: 'dock-3', number: 3, title: 'Dock 03', state: 'solved', stars: 2 },
+      { id: 'dock-4', number: 4, title: 'Dock 04', state: 'solved', stars: 3 },
+      { id: 'dock-5', number: 5, title: 'Dock 05', state: 'current' },
+      { id: 'dock-6', number: 6, title: 'Dock 06', state: 'open' },
+      { id: 'dock-7', number: 7, title: 'Dock 07', state: 'open' },
+      { id: 'dock-8', number: 8, title: 'Dock 08', state: 'open' },
+      { id: 'dock-9', number: 9, title: 'Dock 09', state: 'open' },
+      { id: 'dock-10', number: 10, title: 'Dock 10', state: 'open' },
+      { id: 'dock-11', number: 11, title: 'Dock 11', state: 'open' },
+      {
+        id: 'dock-12',
+        number: 12,
+        title: 'Dock 12',
+        state: 'open',
+        capstone: true,
+      },
+    ],
+  };
 }
 
-function withHandlers(
-  path: Omit<ProgressionPathProps, 'onAction' | 'onOpenList'>,
-  handlers: Handlers
-): ProgressionPathProps {
-  return { ...path, ...quiet, ...handlers };
+export function dockPackCompleted(): PuzzlePackProgressionProps {
+  const starPattern: readonly (1 | 2 | 3)[] = [
+    3, 3, 3, 2, 3, 3, 2, 3, 3, 3, 3, 3,
+  ];
+  return {
+    title: 'Dock',
+    subtitle: 'Twelve warehouse puzzles, in order.',
+    nextLabel: 'Next pack: Freight yard',
+    completeHeading: 'Pack complete!',
+    onContinue: noop,
+    onSelectPuzzle: noop,
+    puzzles: starPattern.map((stars, index) => ({
+      id: `dock-${index + 1}`,
+      number: index + 1,
+      title: `Dock ${String(index + 1).padStart(2, '0')}`,
+      state: 'solved' as const,
+      stars,
+      capstone: index === starPattern.length - 1,
+    })),
+  };
 }
 
-export function puzzleGrove(handlers: Handlers = {}): ProgressionPathProps {
-  return withHandlers(
-    {
-      kind: 'puzzles',
-      title: 'Puzzles',
-      message: 'Feel the need for speed? How about a game of Puzzle Rush?',
-      mood: 'curious',
-      action: 'Solve puzzles',
-      stretches: [
-        {
-          id: 'grove',
-          theme: 'grove',
-          nodes: steps('grove', 20, (index) => {
-            if (index < 7) return 'done';
-            if (index === 7) return 'current';
-            return 'ahead';
-          }),
-        },
-      ],
-    },
-    handlers
-  );
+export function quoridorCourseInProgress(): LearnCourseProgressionProps {
+  return {
+    title: 'Classic Quoridor classroom',
+    subtitle: 'Learn the rules and core tactics, one step at a time.',
+    onSelectLesson: noop,
+    sections: [
+      { id: 'guided', title: 'Guided lessons', lessons: GUIDED_LESSONS },
+      { id: 'checks', title: 'Skill checks', lessons: SKILL_CHECK_LESSONS },
+    ],
+  };
 }
 
-export function puzzleClimb(handlers: Handlers = {}): ProgressionPathProps {
-  return withHandlers(
-    {
-      kind: 'puzzles',
-      title: 'Puzzles',
-      message: 'The next stretch is still under the clouds.',
-      action: 'Solve puzzles',
-      stretches: [
-        {
-          id: 'grove-peek',
-          theme: 'grove',
-          nodes: [{ id: 'grove-20', label: '20', mark: 'done' }],
-        },
-        {
-          id: 'stone',
-          theme: 'stone',
-          veiled: true,
-          nodes: steps('stone', 20, () => 'locked'),
-        },
-      ],
-    },
-    handlers
-  );
+export function quoridorCourseCompleted(): LearnCourseProgressionProps {
+  const base = quoridorCourseInProgress();
+  return {
+    ...base,
+    sections: base.sections.map((section) => ({
+      ...section,
+      lessons: section.lessons.map((lesson) => ({
+        ...lesson,
+        state: 'done' as const,
+      })),
+    })),
+  };
 }
 
-export function puzzleLocked(handlers: Handlers = {}): ProgressionPathProps {
-  return withHandlers(
-    {
-      kind: 'puzzles',
-      title: 'Puzzles',
-      message: 'Later puzzles stay hidden until you reach them.',
-      action: 'Solve puzzles',
-      stretches: [
-        {
-          id: 'mist',
-          theme: 'mist',
-          veiled: true,
-          nodes: steps('mist', 20, () => 'locked'),
-        },
-      ],
-    },
-    handlers
-  );
-}
-
-const TIERS: readonly ProgressionTheme[] = ['keys', 'frost', 'coral', 'laurel'];
-
-export function puzzleTiers(handlers: Handlers = {}): ProgressionPathProps {
-  const stretches: ProgressionStretch[] = TIERS.map((theme) => ({
-    id: theme,
-    theme,
-    nodes: steps(theme, 8, (index) => (index < 2 ? 'done' : 'ahead')),
-  }));
-  return withHandlers(
-    {
-      kind: 'puzzles',
-      title: 'Puzzles',
-      message: 'Each stretch has its own ground.',
-      mood: 'curious',
-      action: 'Solve puzzles',
-      stretches,
-    },
-    handlers
-  );
-}
-
-export function learnNow(handlers: Handlers = {}): ProgressionPathProps {
-  return withHandlers(
-    {
-      kind: 'lessons',
-      title: 'Learn',
-      message: 'Learn how to move the king, the most important piece in chess.',
-      mood: 'kind',
-      action: 'Next lesson',
-      caption: { title: 'Learn to play' },
-      focus: 'current',
-      stretches: [
-        {
-          id: 'play',
-          theme: 'study',
-          nodes: [
-            { id: 'pawn', label: 'Pawns', mark: 'done', glyph: 'pawn' },
-            {
-              id: 'king',
-              label: 'The king',
-              mark: 'current',
-              glyph: 'king',
-              callout: 'Next',
-            },
-            { id: 'rook', label: 'Rooks', mark: 'ahead', glyph: 'rook' },
-            { id: 'bishop', label: 'Bishops', mark: 'ahead', glyph: 'bishop' },
-            { id: 'knight', label: 'Knights', mark: 'ahead', glyph: 'knight' },
-            { id: 'queen', label: 'The queen', mark: 'ahead', glyph: 'queen' },
-            { id: 'target', label: 'Check', mark: 'ahead', glyph: 'target' },
-          ],
-        },
-      ],
-    },
-    handlers
-  );
-}
-
-export function learnAhead(handlers: Handlers = {}): ProgressionPathProps {
-  return withHandlers(
-    {
-      kind: 'lessons',
-      title: 'Learn',
-      message: 'Learn how to move the king, the most important piece in chess.',
-      mood: 'kind',
-      action: 'Next lesson',
-      caption: { title: 'Learn to play' },
-      focus: 'current',
-      stretches: [
-        {
-          id: 'play',
-          theme: 'study',
-          nodes: [
-            { id: 'pawn', label: 'Pawns', mark: 'done', glyph: 'pawn' },
-            { id: 'capture', label: 'Captures', mark: 'done', glyph: 'pawn' },
-            {
-              id: 'king',
-              label: 'The king',
-              mark: 'current',
-              glyph: 'king',
-              callout: 'Next',
-            },
-          ],
-        },
-        {
-          id: 'beginner',
-          theme: 'study',
-          intro: { eyebrow: 'Next section', title: 'Beginner' },
-          nodes: [
-            { id: 'rook', label: 'Rooks', mark: 'ahead', glyph: 'rook' },
-            { id: 'bishop', label: 'Bishops', mark: 'ahead', glyph: 'bishop' },
-            { id: 'knight', label: 'Knights', mark: 'ahead', glyph: 'knight' },
-            { id: 'queen', label: 'The queen', mark: 'ahead', glyph: 'queen' },
-            { id: 'mates', label: 'Checkmate', mark: 'ahead', glyph: 'target' },
-          ],
-        },
-      ],
-    },
-    handlers
-  );
+export function puzzlePacksHub(): PuzzlePacksHomeProgressionProps {
+  return {
+    title: 'Play puzzles',
+    onOpenPack: noop,
+    packs: [
+      {
+        id: 'warm-up',
+        title: 'Warm up',
+        description: 'One step at a time.',
+        difficulty: 'Easy',
+        difficultyTone: 'easy',
+        solved: 4,
+        total: 4,
+        stars: 12,
+        maxStars: 12,
+        previewKind: 'strip',
+      },
+      {
+        id: 'starter',
+        title: 'Counting starter pack',
+        description: 'Five short counts to learn the rules.',
+        difficulty: 'Medium',
+        difficultyTone: 'medium',
+        solved: 2,
+        total: 5,
+        stars: 5,
+        maxStars: 15,
+        previewKind: 'grid-sm',
+      },
+      {
+        id: 'long-count',
+        title: 'The long count',
+        description: 'Past twenty, with no room to spare.',
+        difficulty: 'Hard',
+        difficultyTone: 'hard',
+        solved: 0,
+        total: 12,
+        stars: 0,
+        maxStars: 36,
+        previewKind: 'grid-lg',
+      },
+    ],
+  };
 }
