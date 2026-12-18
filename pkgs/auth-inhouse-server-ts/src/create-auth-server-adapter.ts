@@ -8,9 +8,13 @@ import {
   idpSessions,
   idpUsers,
 } from '@pkgs/auth-inhouse-shared-ts/tables';
+import { hashAuthSecret } from '@pkgs/auth-inhouse-shared-ts/token-hash';
 import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
 import type { AuthUser } from '@pkgs/auth-root-shared-ts/auth-user';
-import type { VerifiedSession } from '@pkgs/auth-root-shared-ts/verified-session';
+import type {
+  LinkedSessionAccount,
+  VerifiedSession,
+} from '@pkgs/auth-root-shared-ts/verified-session';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type {
   SqlClient,
@@ -20,7 +24,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { identityJson } from './identity-handlers';
 import { IdentityRepository } from './identity-repository';
-import { IdpRepository } from './idp-repository';
+import { IdpRepository, isLive } from './idp-repository';
 import {
   isSyntheticMonitor,
   monitorTokenMatches,
@@ -43,7 +47,73 @@ export type CreateAuthServerAdapterDeps = {
   readonly createId: CreateId;
   readonly secret: string;
   readonly syntheticMonitor?: SyntheticMonitorConfig;
+  readonly linkAppAccount?: boolean;
 };
+
+type LinkedSessionRow = {
+  readonly created_at: string;
+  readonly user_id: string;
+  readonly expires_at: string;
+  readonly email: string | null;
+  readonly account_id: string | null;
+  readonly account_deleted_at: string | null;
+  readonly population_address: number | string | boolean | null;
+};
+
+function flagIsSet(flag: LinkedSessionRow['population_address']): boolean {
+  return flag === true || flag === 1 || flag === '1' || flag === 't';
+}
+
+function linkedAccountFrom(row: LinkedSessionRow): LinkedSessionAccount | null {
+  const accountId = row.account_id;
+  if (accountId === null) return null;
+  if (accountId.length === 0 || row.account_deleted_at !== null) {
+    return { accountId, deleted: true, populationAddress: false };
+  }
+  const populationAddress =
+    isSyntheticMonitor(row.user_id) || row.email === null
+      ? false
+      : flagIsSet(row.population_address);
+  return { accountId, deleted: false, populationAddress };
+}
+
+async function verifyLinkedSession(
+  deps: CreateAuthServerAdapterDeps,
+  token: string
+): Promise<VerifiedSession | null> {
+  const tokenHash = hashAuthSecret(deps.secret, token);
+  const rows = await deps.getSql().query(sql<LinkedSessionRow>`
+    SELECT s.created_at, s.user_id, s.expires_at, u.email,
+           ea.user_id AS account_id,
+           au.deleted_at AS account_deleted_at,
+           CASE WHEN p.id IS NULL THEN 0 ELSE 1 END AS population_address
+    FROM idp_sessions s
+    INNER JOIN idp_users u ON u.id = s.user_id
+    LEFT JOIN auth_external_accounts ea
+      ON ea.provider = ${IDP_PROVIDER_LABEL}
+     AND ea.external_id = s.user_id
+    LEFT JOIN auth_users au ON au.id = ea.user_id
+    LEFT JOIN population_users p ON p.email = u.email
+    WHERE s.token_hash = ${tokenHash}
+      AND s.deleted_at IS NULL
+      AND u.deleted_at IS NULL
+    ORDER BY s.id, ea.id, au.id
+    LIMIT 1
+  `);
+  const row = rows[0];
+  if (row === undefined || !isLive(row.expires_at, deps.clock.now())) {
+    return null;
+  }
+  return {
+    synthetic: isSyntheticMonitor(row.user_id),
+    externalUserId: row.user_id,
+    accountId: null,
+    email: row.email,
+    expiresAt: new Date(row.expires_at),
+    authenticatedAt: new Date(row.created_at),
+    linkedAccount: linkedAccountFrom(row),
+  };
+}
 
 function repository(
   deps: CreateAuthServerAdapterDeps,
@@ -57,6 +127,7 @@ async function verifySessionToken(
   token: string
 ): Promise<VerifiedSession | null> {
   if (token.length === 0) return null;
+  if (deps.linkAppAccount === true) return verifyLinkedSession(deps, token);
   const found = await repository(deps).findSessionByToken(token);
   if (found === null) return null;
   return {
