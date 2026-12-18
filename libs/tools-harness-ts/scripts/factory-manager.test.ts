@@ -4,25 +4,36 @@ import { join } from 'node:path';
 
 const FILE = join(import.meta.dirname, 'factory-manager.json');
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === 'string';
+}
+
+function hasManagerKeys(value: Record<string, unknown>): boolean {
+  const keys = Object.keys(value);
+  return (
+    keys.length === 2 &&
+    keys.includes('intervalMs') &&
+    keys.includes('managerPrompt')
+  );
+}
+
+function stringLines(value: unknown): readonly string[] | null {
+  if (!Array.isArray(value) || !value.every(isString)) return null;
+  return value;
+}
+
 function managerConfig(value: unknown): {
   readonly intervalMs: number;
   readonly managerPrompt: string;
 } | null {
-  if (value === null || typeof value !== 'object' || Array.isArray(value))
-    return null;
-  const keys = Object.keys(value);
-  if (
-    keys.length !== 2 ||
-    !keys.includes('intervalMs') ||
-    !keys.includes('managerPrompt')
-  )
-    return null;
-  if (!('intervalMs' in value) || !('managerPrompt' in value)) return null;
-  const { intervalMs, managerPrompt } = value;
-  if (typeof intervalMs !== 'number' || !Array.isArray(managerPrompt))
-    return null;
-  if (!managerPrompt.every((line) => typeof line === 'string')) return null;
-  return { intervalMs, managerPrompt: managerPrompt.join('\n') };
+  if (!isRecord(value) || !hasManagerKeys(value)) return null;
+  const lines = stringLines(value.managerPrompt);
+  if (typeof value.intervalMs !== 'number' || lines === null) return null;
+  return { intervalMs: value.intervalMs, managerPrompt: lines.join('\n') };
 }
 
 test('checked-in factory manager config prefers Grok, then the personal Claude account', () => {
@@ -58,9 +69,7 @@ test('checked-in factory manager config prefers Grok, then the personal Claude a
   expect(managerPrompt).toContain(
     'environmentId="c62419fd-a559-4ef1-83f7-6efb46d94f4b"'
   );
-  expect(managerPrompt.endsWith('on this manager thread and stop.')).toBe(
-    true
-  );
+  expect(managerPrompt.endsWith('on this manager thread and stop.')).toBe(true);
   expect(managerPrompt).toContain(
     'gh repo view --json nameWithOwner --jq .nameWithOwner'
   );
