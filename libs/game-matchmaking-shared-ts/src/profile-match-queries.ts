@@ -28,6 +28,7 @@ const own = {
   params: ownParams,
   sampleParams: { userId: 'player-sample' },
   retention: 'essential',
+  sources: ['chess_multiplayer_games'],
   prewarm: ({ actorId }: { readonly actorId: string }) =>
     actorId.length > 0 ? { userId: actorId } : null,
   entryChannel: ownerChannel,

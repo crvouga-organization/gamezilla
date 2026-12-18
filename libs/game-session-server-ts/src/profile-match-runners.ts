@@ -14,6 +14,11 @@ import {
 import { readPersonScope } from '@libs/permissions-shared-ts/access-scope';
 import { scopedDeciderForActor } from '@libs/permissions-shared-ts/decide-for-actor';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import {
+  getRequestReadScope,
+  type RequestReadScope,
+  requestReadVersion,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
   wireCount,
@@ -78,29 +83,91 @@ function userFinishedGamesCte(viewer: string) {
   `;
 }
 
+const FINISHED_GAMES_CACHE_KEY = 'chess_multiplayer_games';
+
+type FinishedGameRow = Record<string, unknown>;
+
+type FinishedGamesCacheEntry = {
+  readonly version: number;
+  readonly byUser: Map<string, Promise<readonly FinishedGameRow[]>>;
+};
+
+const finishedGamesCaches = new WeakMap<
+  RequestReadScope,
+  FinishedGamesCacheEntry
+>();
+
+function finishedGamesBucketFor(
+  scope: RequestReadScope,
+  version: number
+): Map<string, Promise<readonly FinishedGameRow[]>> {
+  const existing = finishedGamesCaches.get(scope);
+  if (existing !== undefined && existing.version === version) {
+    return existing.byUser;
+  }
+  const fresh: FinishedGamesCacheEntry = { version, byUser: new Map() };
+  finishedGamesCaches.set(scope, fresh);
+  return fresh.byUser;
+}
+
+function queryFinishedGames(
+  db: QueryCtx['db'],
+  userId: string
+): Promise<readonly FinishedGameRow[]> {
+  return db.query(sql`
+    WITH ${userFinishedGamesCte(userId)}
+    SELECT id, fen, time_control, outcome, created_at,
+      white_id, black_id, red_id, blue_id
+    FROM user_games
+    ORDER BY created_at DESC, id ASC
+  `);
+}
+
+function readFinishedGames(
+  db: QueryCtx['db'],
+  userId: string
+): Promise<readonly FinishedGameRow[]> {
+  const scope = getRequestReadScope(db);
+  if (scope === undefined) return queryFinishedGames(db, userId);
+  const byUser = finishedGamesBucketFor(
+    scope,
+    requestReadVersion(scope, FINISHED_GAMES_CACHE_KEY)
+  );
+  const cached = byUser.get(userId);
+  if (cached !== undefined) return cached;
+  const promise = queryFinishedGames(db, userId).catch((error: unknown) => {
+    if (byUser.get(userId) === promise) byUser.delete(userId);
+    throw error;
+  });
+  byUser.set(userId, promise);
+  return promise;
+}
+
+function wonByUser(row: FinishedGameRow, userId: string): boolean {
+  const outcome = row['outcome'];
+  return (
+    (outcome === 'white' && row['white_id'] === userId) ||
+    (outcome === 'black' && row['black_id'] === userId) ||
+    (outcome === 'red' && row['red_id'] === userId) ||
+    (outcome === 'blue' && row['blue_id'] === userId)
+  );
+}
+
 const matchRecordRunner = implementQuery(matchRecord, {
   singleStatement: true,
   authorize: authorizeStats,
   async run({ db }, { userId }) {
-    const [row] = await db.query(sql<{
-      finished: number | string;
-      drawn: number | string | null;
-      won: number | string | null;
-    }>`
-      WITH ${userFinishedGamesCte(userId)}
-      SELECT
-        COUNT(*) AS finished,
-        SUM(CASE WHEN outcome = 'draw' THEN 1 ELSE 0 END) AS drawn,
-        SUM(CASE WHEN (outcome = 'white' AND white_id = ${userId})
-          OR (outcome = 'black' AND black_id = ${userId})
-          OR (outcome = 'red' AND red_id = ${userId})
-          OR (outcome = 'blue' AND blue_id = ${userId}) THEN 1 ELSE 0 END) AS won
-      FROM user_games
-    `);
+    const rows = await readFinishedGames(db, userId);
+    let won = 0;
+    let drawn = 0;
+    for (const row of rows) {
+      if (row['outcome'] === 'draw') drawn += 1;
+      else if (wonByUser(row, userId)) won += 1;
+    }
     return {
-      finished: wireCount(row?.['finished'] ?? 0),
-      won: wireCount(row?.['won'] ?? 0),
-      drawn: wireCount(row?.['drawn'] ?? 0),
+      finished: wireCount(rows.length),
+      won: wireCount(won),
+      drawn: wireCount(drawn),
     };
   },
 });
@@ -111,14 +178,10 @@ function activityRunner(rules: TurnGames) {
     singleStatement: true,
     authorize: authorizeMatches,
     async run({ db }, { userId }) {
-      const rows = await db.query(sql`
-        WITH ${userFinishedGamesCte(userId)}
-        SELECT id, fen, time_control, outcome, created_at,
-          white_id, black_id, red_id, blue_id
-        FROM user_games
-        ORDER BY created_at DESC, id ASC
-        LIMIT ${PROFILE_ACTIVITY_LIMIT}
-      `);
+      const rows = (await readFinishedGames(db, userId)).slice(
+        0,
+        PROFILE_ACTIVITY_LIMIT
+      );
       return {
         recent: rows.map((row) => {
           const match = finishedMatchOf(row);
@@ -140,11 +203,7 @@ function leaderboardRunner(rules: TurnGames) {
     singleStatement: true,
     authorize: authorizeStats,
     async run({ db }, { userId }) {
-      const rows = await db.query(sql`
-        WITH ${userFinishedGamesCte(userId)}
-        SELECT fen, time_control, outcome, white_id, black_id, red_id, blue_id
-        FROM user_games
-      `);
+      const rows = await readFinishedGames(db, userId);
       const matches = rows.map(finishedMatchOf);
       return {
         overall: boardOf(matches),
