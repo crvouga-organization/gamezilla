@@ -10,7 +10,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { GameAutomation } from '@pkgs/turn-game-shared-ts/game-automation';
 import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
-import { automationDriver } from './automation-driver';
+import { automationDriver, stubDriver, stubNode } from './automation-driver';
 
 const RULES: GameRules = {
   id: 'counting',
@@ -47,6 +47,8 @@ test('any offered game can be selected; the existing game resumes without a new 
         visible.clear();
         visible.add('game-choice-multiplayer-settings');
       }
+      if (id === 'game-choice-multiplayer-settings')
+        visible.add('multiplayer-screen');
     },
   });
   await openMultiplayer(driver, [COUNTING, STONES], () => 0.9);
@@ -63,7 +65,12 @@ test('one offered game needs no random draw and unavailable games are never sele
   const visible = new Set(['game-menu-stones']);
   const { driver, actions } = automationDriver({
     visible,
-    onTap: () => visible.add('game-choice-multiplayer-settings'),
+    onTap: (id) =>
+      visible.add(
+        id === 'game-menu-stones'
+          ? 'game-choice-multiplayer-settings'
+          : 'multiplayer-screen'
+      ),
   });
   await openMultiplayer(driver, [COUNTING, STONES], noRandom);
   expect(actions).toEqual([
@@ -79,6 +86,22 @@ test('one offered game needs no random draw and unavailable games are never sele
   expect(() => gameForPosition([COUNTING], 'unknown')).toThrow('unique');
 });
 
+// regression: synthetic-user-left-before-the-chosen-screen-opened
+test('choosing to find an opponent returns only once that screen has opened', async () => {
+  const visible = new Set(['game-choice-multiplayer-settings']);
+  const driver = stubDriver((id) =>
+    stubNode({
+      isVisible: async () => visible.has(id),
+      tap: async () => undefined,
+      wait: async () => {
+        if (id === 'multiplayer-screen') visible.add(id);
+      },
+    })
+  );
+  await openMultiplayer(driver, [COUNTING], noRandom);
+  expect(visible.has('multiplayer-screen')).toBe(true);
+});
+
 test('a session resumed on a new device takes over before it plays', async () => {
   // regression: synthetic-replacement-realm-stays-spectator
   const visible = new Set([
@@ -89,6 +112,7 @@ test('a session resumed on a new device takes over before it plays', async () =>
     visible,
     onTap: (id) => {
       if (id === 'space-use-this-device') visible.delete(id);
+      else visible.add('multiplayer-screen');
     },
   });
   await openMultiplayer(driver, [COUNTING], noRandom);
