@@ -1,0 +1,4 @@
+{
+  "summary": "Opening a puzzle game asked for each shipped pack's unfinished attempts as its own query, and the server ran every one's five statements separately on its few database connections, so reads queued behind each other and answered past the 15 ms storage promise. The unfinished attempts of all the packs in one request are now read together.",
+  "regressionTest": "libs/game-puzzle-shared-ts/tests/pack-attempts-batch-reads.test.ts"
+}
