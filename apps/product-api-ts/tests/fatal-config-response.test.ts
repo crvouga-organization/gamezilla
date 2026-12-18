@@ -1,7 +1,10 @@
 import { expect, test } from 'bun:test';
 import productServer from '@apps/product-api-ts/product-server';
 import { handleRootBugReport } from '@apps/product-api-ts/root-bug-report-boot';
-import { handleHealthRequest } from '@apps/product-api-ts/worker-route-responses';
+import {
+  fatalConfigResponse,
+  handleHealthRequest,
+} from '@apps/product-api-ts/worker-route-responses';
 import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
 import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
 
@@ -10,7 +13,7 @@ const ctx: ExecutionContext = {
   passThroughOnException: () => {},
 };
 
-async function boot(protection: 'production') {
+async function boot(protection: 'production' | 'standard') {
   const env: ApiWorkerEnv = { DEPLOYMENT_PROTECTION: protection };
   const response = await productServer.fetch(
     new Request('https://api.example/api/query', {
@@ -26,10 +29,29 @@ async function boot(protection: 'production') {
 }
 
 // regression: misconfiguration-reason-public-in-production
-test('production answers a boot failure without naming its configuration', async () => {
+test('a boot failure response never includes the configuration exception', async () => {
   const production = await boot('production');
   expect(production.status).toBe(503);
   expect(production.body).toEqual({ error: 'api misconfigured' });
+
+  for (const protection of ['production', 'standard'] as const) {
+    const response = fatalConfigResponse(
+      new Request('https://api.example/api/query'),
+      { DEPLOYMENT_PROTECTION: protection }
+    );
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: 'api misconfigured' });
+  }
+});
+
+test('a standard boot failure surfaces no configuration detail', async () => {
+  let message = '';
+  try {
+    await boot('standard');
+  } catch (error) {
+    message = error instanceof Error ? error.message : String(error);
+  }
+  expect(message).toBe('Worker returned HTTP 503 in a standard environment');
 });
 
 test('health responses disable caching and sniffing', () => {

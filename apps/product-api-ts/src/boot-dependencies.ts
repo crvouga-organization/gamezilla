@@ -10,7 +10,7 @@ const REQUEST_DATABASE_CONNECTIONS = 5;
 type BootState<TBooted> =
   | { readonly kind: 'pending' }
   | { readonly kind: 'ready'; readonly booted: TBooted }
-  | { readonly kind: 'fatal'; readonly reason: string };
+  | { readonly kind: 'fatal' };
 
 export function createBootStore<TBooted>(mintWallSeed: () => bigint) {
   let wallSeed: bigint | undefined;
@@ -20,8 +20,8 @@ export function createBootStore<TBooted>(mintWallSeed: () => bigint) {
   return {
     getWallSeed: () => (wallSeed ??= mintWallSeed()),
     getState: () => state,
-    markFatal(reason: string): boolean {
-      state = { kind: 'fatal', reason };
+    markFatal(): boolean {
+      state = { kind: 'fatal' };
       const shouldLog = !fatalLogged;
       fatalLogged = true;
       return shouldLog;
