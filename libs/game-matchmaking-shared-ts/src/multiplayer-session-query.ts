@@ -1,7 +1,87 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
+import {
+  getRequestReadScope,
+  type RequestReadScope,
+  requestReadVersion,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
+import { DEFAULT_QUERY_LIMIT } from '@pkgs/sync-engine-shared-ts/queries-types';
+
+type Row = Record<string, unknown>;
+
+const MULTIPLAYER_GAMES_CACHE_KEY = 'chess_multiplayer_games';
+export const MULTIPLAYER_SESSION_GAMES_LIMIT = DEFAULT_QUERY_LIMIT;
+
+type UserGamesCacheEntry = {
+  readonly version: number;
+  readonly byUser: Map<string, Promise<readonly Row[]>>;
+};
+
+const userMultiplayerGamesCaches = new WeakMap<
+  RequestReadScope,
+  UserGamesCacheEntry
+>();
+
+function userGamesBucketFor(
+  scope: RequestReadScope,
+  version: number
+): Map<string, Promise<readonly Row[]>> {
+  const existing = userMultiplayerGamesCaches.get(scope);
+  if (existing !== undefined && existing.version === version) {
+    return existing.byUser;
+  }
+  const fresh: UserGamesCacheEntry = { version, byUser: new Map() };
+  userMultiplayerGamesCaches.set(scope, fresh);
+  return fresh.byUser;
+}
+
+export function readCachedUserMultiplayerGames(
+  db: object,
+  userId: string
+): Promise<readonly Row[]> | undefined {
+  const scope = getRequestReadScope(db);
+  if (scope === undefined) return undefined;
+  const entry = userMultiplayerGamesCaches.get(scope);
+  if (
+    entry === undefined ||
+    entry.version !== requestReadVersion(scope, MULTIPLAYER_GAMES_CACHE_KEY)
+  ) {
+    return undefined;
+  }
+  return entry.byUser.get(userId);
+}
+
+function queryUserGames(
+  db: { readonly query: (q: ReturnType<typeof sql>) => Promise<Row[]> },
+  actor: string
+): Promise<readonly Row[]> {
+  const statement = sql`
+      WITH user_games AS (
+        SELECT * FROM chess_multiplayer_games WHERE white_id = ${actor}
+        UNION
+        SELECT * FROM chess_multiplayer_games WHERE black_id = ${actor}
+        UNION
+        SELECT * FROM chess_multiplayer_games WHERE red_id = ${actor}
+        UNION
+        SELECT * FROM chess_multiplayer_games WHERE blue_id = ${actor}
+      )
+      SELECT * FROM user_games
+      ORDER BY created_at DESC NULLS LAST, id ASC`;
+  const scope = getRequestReadScope(db);
+  if (scope === undefined) return db.query(statement);
+  const byUser = userGamesBucketFor(
+    scope,
+    requestReadVersion(scope, MULTIPLAYER_GAMES_CACHE_KEY)
+  );
+  const pending = db.query(statement).catch((error: unknown) => {
+    if (byUser.get(actor) === pending) byUser.delete(actor);
+    throw error;
+  });
+  byUser.set(actor, pending);
+  return pending;
+}
 
 function participantProfilesSql(actor: string) {
   return sql`
@@ -45,18 +125,7 @@ export const multiplayerSessionQuery = defineQuery({
         ctx.db.query(
           sql`SELECT * FROM chess_multiplayer_players WHERE owner_id = ${actor} ORDER BY id`
         ),
-        ctx.db.query(sql`
-      WITH user_games AS (
-        SELECT * FROM chess_multiplayer_games WHERE white_id = ${actor}
-        UNION
-        SELECT * FROM chess_multiplayer_games WHERE black_id = ${actor}
-        UNION
-        SELECT * FROM chess_multiplayer_games WHERE red_id = ${actor}
-        UNION
-        SELECT * FROM chess_multiplayer_games WHERE blue_id = ${actor}
-      )
-      SELECT * FROM user_games
-      ORDER BY created_at DESC NULLS LAST, id ASC`),
+        queryUserGames(ctx.db, actor),
         ctx.db.query(
           sql`SELECT * FROM chess_opponent_searches WHERE owner_id = ${actor} ORDER BY id`
         ),

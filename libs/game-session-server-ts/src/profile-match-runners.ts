@@ -1,4 +1,8 @@
 import {
+  MULTIPLAYER_SESSION_GAMES_LIMIT,
+  readCachedUserMultiplayerGames,
+} from '@libs/game-matchmaking-shared-ts/multiplayer-session-query';
+import {
   matchActivity,
   matchLeaderboard,
   matchRecord,
@@ -123,6 +127,54 @@ function queryFinishedGames(
   `);
 }
 
+const FINISHED_OUTCOMES = new Set<unknown>([
+  'white',
+  'black',
+  'red',
+  'blue',
+  'draw',
+]);
+
+function createdAtIso(value: unknown): string {
+  if (value instanceof Date) return value.toISOString();
+  return typeof value === 'string' ? value : '';
+}
+
+function compareFinishedGame(a: FinishedGameRow, b: FinishedGameRow): number {
+  const ca = createdAtIso(a['created_at']);
+  const cb = createdAtIso(b['created_at']);
+  if (ca !== cb) return ca > cb ? -1 : 1;
+  const ia = String(a['id'] ?? '');
+  const ib = String(b['id'] ?? '');
+  return ia < ib ? -1 : ia > ib ? 1 : 0;
+}
+
+function finishedGamesFromSession(
+  rows: readonly FinishedGameRow[]
+): readonly FinishedGameRow[] {
+  return rows
+    .filter(
+      (row) =>
+        (row['deleted_at'] === null || row['deleted_at'] === undefined) &&
+        FINISHED_OUTCOMES.has(row['outcome'])
+    )
+    .sort(compareFinishedGame);
+}
+
+async function resolveFinishedGames(
+  db: QueryCtx['db'],
+  userId: string
+): Promise<readonly FinishedGameRow[]> {
+  const sessionGames = readCachedUserMultiplayerGames(db, userId);
+  if (sessionGames !== undefined) {
+    const shared = await sessionGames;
+    if (shared.length <= MULTIPLAYER_SESSION_GAMES_LIMIT) {
+      return finishedGamesFromSession(shared);
+    }
+  }
+  return queryFinishedGames(db, userId);
+}
+
 function readFinishedGames(
   db: QueryCtx['db'],
   userId: string
@@ -135,7 +187,7 @@ function readFinishedGames(
   );
   const cached = byUser.get(userId);
   if (cached !== undefined) return cached;
-  const promise = queryFinishedGames(db, userId).catch((error: unknown) => {
+  const promise = resolveFinishedGames(db, userId).catch((error: unknown) => {
     if (byUser.get(userId) === promise) byUser.delete(userId);
     throw error;
   });
