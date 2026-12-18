@@ -189,9 +189,11 @@ async function receive(
   files: BugReportFiles,
   limit: DailyBugReportLimit
 ): Promise<IntakeOutcome> {
+  const limitCheck = overLimit(options, submission.reporterId, limit);
+  limitCheck.catch(() => undefined);
   const received = await alreadyReceived(options.store, submission);
   if (received) return received;
-  const refused = await overLimit(options, submission.reporterId, limit);
+  const refused = await limitCheck;
   if (refused) return refused;
   const [screenshots, attachments] = await Promise.all([
     storePictures(options, submission.id, files.pictures),
