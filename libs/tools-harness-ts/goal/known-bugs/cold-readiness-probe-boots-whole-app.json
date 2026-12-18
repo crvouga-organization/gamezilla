@@ -1,0 +1,4 @@
+{
+  "summary": "In production, cold API Worker isolates answering GET /api/health/ready evaluated RoomServer's game definitions and telemetry at Worker startup, then evaluated the entire product-server module graph and ran full app boot (including Word Tiles trie construction, auth, sync, and billing) before running SELECT 1 and pubsub health sequentially, pushing probes past the 0.5 s and 1 s opening promises. RoomServer and PubSubHub metrics aggregation now load lazily on first Durable Object use, and /api/health, /api/health/ready, and /api/pubsub/health run on a lightweight root path that checks Postgres and PubSub in parallel without loading product-server.",
+  "regressionTest": "apps/product-api-ts/tests/cold-readiness-fast-path.test.ts"
+}
