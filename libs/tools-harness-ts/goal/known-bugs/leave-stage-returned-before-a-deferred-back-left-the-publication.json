@@ -1,0 +1,4 @@
+{
+  "summary": "health-prd: leaving a published puzzle returned as soon as Back was tapped, but Back now goes a frame later, so the next step still saw the publication, tapped Back again and landed on the game menu where the author screen never showed. The journey now waits for the screen it left to go away.",
+  "regressionTest": "libs/game-puzzle-harness-ts/tests/content-journey-leave-stage.test.ts"
+}
