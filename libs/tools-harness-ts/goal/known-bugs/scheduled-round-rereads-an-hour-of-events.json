@@ -1,0 +1,4 @@
+{
+  "summary": "Every scheduled outbox round re-read the last hour of events several times to look for missing deliveries, although the round before had already verified all but the latest ones. The read grew with traffic until it took over 13 ms on the database, past what storage may take to answer.",
+  "regressionTest": "pkgs/outbox-harness-ts/tests/new-consumer-backfill.test.ts"
+}
