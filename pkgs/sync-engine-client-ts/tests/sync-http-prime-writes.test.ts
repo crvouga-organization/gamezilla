@@ -42,8 +42,9 @@ function recordingFetch(sent: Sent[]) {
       url: String(url),
       headers: [...new Headers(init?.headers).keys()].sort(),
     });
-    return init?.method === 'OPTIONS'
-      ? new Response(null, { status: 204 })
+    if (init?.method === 'OPTIONS') return new Response(null, { status: 204 });
+    return String(url).endsWith('/api/query')
+      ? Response.json({ responses: [{ status: 'not_modified' }] })
       : Response.json({
           ok: true,
           serverTimeMs: 1,
@@ -75,4 +76,20 @@ test('priming never counts as a measured save and never throws', async () => {
     throw new Error('offline');
   });
   await expect(client.primeWrites()).resolves.toBeUndefined();
+});
+
+test('priming asks the load route for permission with the headers a load will carry', async () => {
+  const sent: Sent[] = [];
+  const client = clientOver(recordingFetch(sent));
+
+  await client.primeReads();
+  await client.postQueries([{ name: 'probe', params: {} }]);
+
+  const [prime, load] = sent;
+  expect(sent).toHaveLength(2);
+  expect(prime?.method).toBe('OPTIONS');
+  expect(prime?.url).toBe('https://api.test/api/query');
+  expect(load?.method).toBe('POST');
+  expect(load?.url).toBe(prime?.url);
+  expect(prime?.headers).toEqual(load?.headers ?? []);
 });
