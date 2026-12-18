@@ -1,6 +1,6 @@
 import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
 import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { useOptionalFramePort, useTimers } from '@pkgs/clock-client-ts/solid';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { getLayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
 import { useOptionalBreakpoint } from '@pkgs/ui-root-client-ts/theme-context';
@@ -49,9 +49,11 @@ export function ChessBoard(input: ChessBoardProps): JSX.Element {
     },
   });
   const timers = useTimers();
+  const frame = useOptionalFramePort();
   const ctrl = createBoardController({
     props,
     timers,
+    frame,
     cues: useGameCuePort(),
     turn: () => setTurned((v) => !v),
   });
