@@ -23,11 +23,14 @@ import {
   trimPageCache,
 } from './metrics-aggregate-pages';
 
-export type { MetricsAggregateStorage };
+import {
+  METRICS_AGGREGATE_NAME,
+  METRICS_FLUSH_PATH,
+  METRICS_INGEST_PATH,
+} from './metrics-aggregate-paths';
 
-export const METRICS_AGGREGATE_NAME = 'metrics-aggregate';
-export const METRICS_INGEST_PATH = '/__metrics/ingest';
-export const METRICS_FLUSH_PATH = '/__metrics/flush';
+export type { MetricsAggregateStorage };
+export { METRICS_AGGREGATE_NAME, METRICS_FLUSH_PATH, METRICS_INGEST_PATH };
 
 const STATE_STORAGE_KEY = 'metrics:state:v1';
 

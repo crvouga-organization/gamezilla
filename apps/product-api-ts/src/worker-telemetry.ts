@@ -1,4 +1,5 @@
 import type { ApiWorkerEnv, RoomNamespace } from '@libs/app-root-shared-ts/env';
+import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
 import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
 import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
 import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
@@ -18,6 +19,7 @@ import {
   METRICS_INGEST_PATH,
   sendMetricsAggregateRequest,
 } from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
+import { observeBackgroundWork } from '@pkgs/observability-root-server-ts/observe-background-work';
 import {
   createWorkerMetrics,
   createWorkerTelemetry,
@@ -79,9 +81,22 @@ export function deployedMetricsAggregate(
   return env.PUBSUB_HUB;
 }
 
+export type DbOpenObserver = <T>(work: () => Promise<T>) => Promise<T>;
+
+export type TraceFetchArgs = {
+  readonly request: Request;
+  readonly ctx: ExecutionContext;
+  readonly codeFilePath: string;
+  readonly run: (
+    ctx: ExecutionContext,
+    observeDbOpen: DbOpenObserver
+  ) => Promise<Response>;
+};
+
 export type WorkerTelemetryRuntime = {
   readonly forceFlush: () => Promise<void>;
   readonly flushWith: (waitUntil: (promise: Promise<unknown>) => void) => void;
+  readonly traceFetch?: (args: TraceFetchArgs) => Promise<Response>;
 };
 
 const workerTelemetryCell = createOnceCell<WorkerTelemetryRuntime>();
@@ -127,9 +142,12 @@ export function businessEventDeliveryOptions(
   return deliverBusinessEvent === undefined ? {} : { deliverBusinessEvent };
 }
 
+const passthroughDbOpen: DbOpenObserver = (work) => work();
+
 const NO_TELEMETRY: WorkerTelemetryRuntime = {
   flushWith: () => undefined,
   forceFlush: async () => undefined,
+  traceFetch: ({ ctx, run }) => run(ctx, passthroughDbOpen),
 };
 
 export function ensureWorkerTelemetry(
@@ -166,7 +184,7 @@ function buildWorkerTelemetry(
   const aggregate = deployedMetricsAggregate(env);
   const metricsUrl = localMetricsCollector(env, env.OBSERVABILITY_METRICS_URL);
   const instanceId = createId();
-  return createWorkerTelemetry({
+  const runtime = createWorkerTelemetry({
     monotonicNow: monotonicClock.now,
     performanceTimers: wallTimers,
     syncCohort: () => 'server',
@@ -195,6 +213,52 @@ function buildWorkerTelemetry(
       ? {}
       : { otlpHeaders: { Authorization: authorization } }),
   });
+  return {
+    ...runtime,
+    traceFetch: (args) => runTracedWorkerFetch(runtime, args),
+  };
+}
+
+async function runTracedWorkerFetch(
+  telemetry: Pick<WorkerTelemetryRuntime, 'flushWith' | 'forceFlush'>,
+  args: TraceFetchArgs
+): Promise<Response> {
+  const { request, ctx, codeFilePath, run } = args;
+  const observedCtx: ExecutionContext = {
+    waitUntil: (work) =>
+      ctx.waitUntil(observeBackgroundWork(work, telemetry.forceFlush)),
+    passThroughOnException: () => ctx.passThroughOnException(),
+  };
+  const observeDbOpen: DbOpenObserver = (work) =>
+    withSpan('db.open', work, {
+      [ATTR.DB_SYSTEM_NAME]: 'postgresql',
+      [ATTR.CODE_FILE_PATH]: codeFilePath,
+      [ATTR.CODE_FUNCTION_NAME]: 'openReadinessSqlClient',
+    });
+  const parent = extractRequestContext(request.headers);
+  try {
+    return await context.with(parent, () =>
+      withSpan(
+        'worker.fetch',
+        async (span) => {
+          const response = await run(observedCtx, observeDbOpen);
+          span.setAttribute(ATTR.HTTP_RESPONSE_STATUS_CODE, response.status);
+          if (response.status >= 500) {
+            span.setStatus({ code: SpanStatusCode.ERROR });
+          }
+          return response;
+        },
+        {
+          [ATTR.HTTP_REQUEST_METHOD]: request.method,
+          [ATTR.CODE_FILE_PATH]: codeFilePath,
+          [ATTR.CODE_FUNCTION_NAME]: 'fetch',
+        },
+        { kind: SpanKind.SERVER }
+      )
+    );
+  } finally {
+    telemetry.flushWith(ctx.waitUntil.bind(ctx));
+  }
 }
 
 export function telemetryEndpointOptions(env: ApiWorkerEnv) {
