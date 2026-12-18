@@ -294,7 +294,14 @@ function useExperienceState(props: ContentExperienceProps) {
     () => props.gameId,
     () => props.content
   );
-  const play = useContentAttempts(() => props.gameId);
+  const trailState = useContentTrailState(() => props.gameId);
+  const openAttemptId = createMemo(() => {
+    const subject = decodeContentTrail(props.section, trailState.value()).at(
+      -1
+    );
+    return subject?.kind === 'attempt' ? subject.attemptId : null;
+  });
+  const play = useContentAttempts(() => props.gameId, openAttemptId);
   const nav = useContentNavigation(
     () => props.gameId,
     () => props.section,
