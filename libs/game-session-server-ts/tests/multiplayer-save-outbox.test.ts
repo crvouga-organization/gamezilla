@@ -38,6 +38,7 @@ function testRooms(sent: string[]): RoomServicePort {
     },
     read: async () => ({}),
     disconnect: async () => undefined,
+    sendAndDisconnect: async () => ({ ok: true, state: {} }),
     setAvailability: async () => undefined,
     eraseIdentity: async () => undefined,
   };

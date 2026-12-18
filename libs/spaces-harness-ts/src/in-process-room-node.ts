@@ -323,7 +323,12 @@ async function admitLoopbackTransport(
 
 function createRoomServices(state: RoomNodeState): RoomServerApp['services'] {
   const { getOrCreate } = state;
-  return {
+  const services: RoomServerApp['services'] = {
+    async sendAndDisconnect(topic, commandId, payload, identity) {
+      const receipt = await services.send(topic, commandId, payload);
+      await services.disconnect(topic, identity);
+      return receipt;
+    },
     async setAvailability(topic, available) {
       const entry = getOrCreate(topic);
       await entry.ready;
@@ -358,6 +363,7 @@ function createRoomServices(state: RoomNodeState): RoomServerApp['services'] {
       }
     },
   };
+  return services;
 }
 
 function inspectRoomTopic(state: RoomNodeState, topic: string) {

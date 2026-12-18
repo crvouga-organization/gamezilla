@@ -91,12 +91,18 @@ async function sendOperation<
   const payload = input['payload'];
   if (typeof commandId !== 'string' || commandId.length === 0) return null;
   if (!isMessageEnvelope(payload)) return null;
+  const leaving = input['disconnect'];
+  if (leaving !== undefined && leaving !== null && typeof leaving !== 'string')
+    return null;
   const receipt = await server.injectServiceCommand({
     id: commandId,
     payload,
     identity: control.identity,
   });
-  return Response.json(receipt);
+  if (leaving === undefined) return Response.json(receipt);
+  server.disconnectActor(leaving);
+  control.disconnect(leaving);
+  return Response.json({ ...receipt, disconnected: true });
 }
 
 async function eraseOperation<

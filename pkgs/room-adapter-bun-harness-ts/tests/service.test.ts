@@ -155,3 +155,34 @@ test('private service commands use the same authoritative room as sockets and de
     host.dispose();
   }
 });
+
+// regression: space-departure-called-its-room-twice
+test('one send applies a command and then disconnects who left', async () => {
+  const { host, wakes } = startTestHost();
+  try {
+    let closed = false;
+    const frames: string[] = [];
+    await openAliceSocket(host, frames, () => {
+      closed = true;
+    });
+    const response = await serviceCall(
+      host,
+      'space:literal'
+    )({
+      operation: 'send',
+      commandId: 'space-membership:4c0c8f0e-8d0a-4f55-9a53-2f3f3c1c9a10',
+      payload: AddOne({}),
+      disconnect: 'alice',
+    });
+    const body: unknown = await response.clone().json();
+    expect(body).toMatchObject({ ok: true, disconnected: true });
+    expect(
+      readTally(await readAcceptedState(response, 'command was refused'))
+    ).toBe(1);
+    expect(frames.some((frame) => frame.includes('tally-changed'))).toBe(true);
+    expect(closed).toBe(true);
+  } finally {
+    await Promise.all(wakes);
+    host.dispose();
+  }
+});

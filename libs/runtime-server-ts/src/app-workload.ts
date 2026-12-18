@@ -21,6 +21,7 @@ const rooms: RoomServicePort = {
   setAvailability: unavailable,
   send: unavailable,
   disconnect: unavailable,
+  sendAndDisconnect: unavailable,
   eraseIdentity: unavailable,
 };
 

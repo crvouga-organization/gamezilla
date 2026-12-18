@@ -22,16 +22,26 @@ export function registerSpaceWithdrawal(
   relation: SpaceBlockRelation | null = null
 ): void {
   const apply = async (tx: SqlTx, payload: Membership) => {
-    const sent = await rooms.send(
+    const command = [
       spaceRoomTopic(payload.spaceId),
       `space-membership:${payload.id}`,
       ApplySpaceMembership({
         memberId: payload.memberId,
         change: payload.change,
         ...(payload.by === undefined ? {} : { by: payload.by }),
-      })
-    );
-    if (payload.change === 'joined' && relation !== null)
+      }),
+    ] as const;
+    if (payload.change !== 'joined') {
+      await rooms.sendAndDisconnect(
+        ...command,
+        payload.change === 'stopped' || payload.change === 'ended'
+          ? null
+          : payload.memberId
+      );
+      return;
+    }
+    const sent = await rooms.send(...command);
+    if (relation !== null)
       await refreshSpaceRestrictions({
         tx,
         rooms,
@@ -40,13 +50,6 @@ export function registerSpaceWithdrawal(
         commandId: `space-restrictions:${payload.id}`,
         sent,
       });
-    if (payload.change !== 'joined')
-      await rooms.disconnect(
-        spaceRoomTopic(payload.spaceId),
-        payload.change === 'stopped' || payload.change === 'ended'
-          ? null
-          : payload.memberId
-      );
   };
   registry.register({
     id: 'spaces-room-founding',

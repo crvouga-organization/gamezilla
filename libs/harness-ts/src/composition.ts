@@ -110,6 +110,7 @@ export function noRoomNode(compositionName: string): HarnessRoomNode {
       send: absent,
       eraseIdentity: absent,
       disconnect: absent,
+      sendAndDisconnect: absent,
     },
     createTransport: () => {
       throw new Error(

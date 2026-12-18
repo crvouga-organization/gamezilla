@@ -69,7 +69,27 @@ export function roomServiceClient(
     }
     return response;
   };
+  const disconnect = async (
+    topic: string,
+    identity: string | null
+  ): Promise<void> => {
+    const response = await call(topic, { operation: 'disconnect', identity });
+    await response.body?.cancel();
+  };
   return {
+    async sendAndDisconnect(topic, commandId, payload: Message, identity) {
+      const response = await call(topic, {
+        operation: 'send',
+        commandId,
+        payload,
+        disconnect: identity,
+      });
+      const body: unknown = await response.json();
+      const receipt = requireRoomServiceReceipt(body);
+      if (!isPlainRecord(body) || body['disconnected'] !== true)
+        await disconnect(topic, identity);
+      return receipt;
+    },
     async setAvailability(topic, available) {
       const response = await call(topic, {
         operation: 'availability',
@@ -100,9 +120,6 @@ export function roomServiceClient(
       });
       await response.body?.cancel();
     },
-    async disconnect(topic, identity) {
-      const response = await call(topic, { operation: 'disconnect', identity });
-      await response.body?.cancel();
-    },
+    disconnect,
   };
 }

@@ -36,6 +36,7 @@ const rooms = {
   read: unexpectedRoomService,
   send: unexpectedRoomService,
   disconnect: unexpectedRoomService,
+  sendAndDisconnect: unexpectedRoomService,
   eraseIdentity: unexpectedRoomService,
 };
 

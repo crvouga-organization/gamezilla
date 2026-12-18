@@ -99,3 +99,49 @@ test('room refusal cancels its body before throwing', async () => {
   );
   expect(canceled).toBe(true);
 });
+
+async function operationsToSendAndDisconnect(
+  answer: object
+): Promise<unknown[]> {
+  const operations: unknown[] = [];
+  const service = createRoomService({
+    idFromName: () => ({}),
+    get: () => ({
+      fetch: async (request) => {
+        const input: unknown = await request.json();
+        operations.push(input);
+        return Response.json(answer);
+      },
+    }),
+  });
+  await service.sendAndDisconnect(
+    'space:fixture',
+    'command-1',
+    createMessageNamespace('fixture')(
+      'command',
+      (payload): payload is object => typeof payload === 'object'
+    )({}),
+    'actor-1'
+  );
+  return operations;
+}
+
+// regression: space-departure-called-its-room-twice
+test('a room told of a departure is asked once to apply it and disconnect', async () => {
+  expect(
+    await operationsToSendAndDisconnect({
+      ok: true,
+      state: {},
+      disconnected: true,
+    })
+  ).toMatchObject([{ operation: 'send', disconnect: 'actor-1' }]);
+});
+
+test('a room still running older code is asked to disconnect on its own', async () => {
+  expect(
+    await operationsToSendAndDisconnect({ ok: true, state: {} })
+  ).toMatchObject([
+    { operation: 'send', disconnect: 'actor-1' },
+    { operation: 'disconnect', identity: 'actor-1' },
+  ]);
+});

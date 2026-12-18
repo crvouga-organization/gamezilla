@@ -15,6 +15,12 @@ export type RoomServicePort = {
     payload: Message
   ): Promise<RoomServiceReceipt>;
   disconnect(topic: string, identity: string | null): Promise<void>;
+  sendAndDisconnect(
+    topic: string,
+    commandId: string,
+    payload: Message,
+    identity: string | null
+  ): Promise<RoomServiceReceipt>;
   eraseIdentity(
     topic: string,
     identity: string,
