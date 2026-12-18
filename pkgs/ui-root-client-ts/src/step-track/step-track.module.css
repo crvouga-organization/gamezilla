@@ -94,3 +94,213 @@
 .step[data-state="done"] .state {
   color: var(--ui-color-success);
 }
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  padding-inline: var(--ui-space-1);
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--ui-color-text);
+  font-family: var(--ui-font-display);
+  font-size: var(--ui-font-size-base);
+  font-weight: var(--ui-font-weight-bold);
+  line-height: var(--ui-leading-base);
+}
+
+.sectionMeta {
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-font-size-xs);
+  font-weight: var(--ui-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ui-leading-xs);
+}
+
+.railList {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.railItem {
+  position: relative;
+}
+
+.railItem + .railItem::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: var(--ui-space-4);
+  left: var(--ui-space-16);
+  height: var(--ui-space-hairline);
+  background: var(--ui-color-highlight-faint);
+  pointer-events: none;
+}
+
+.railRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--ui-space-10) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--ui-space-3);
+  width: 100%;
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 0;
+  background: transparent;
+  color: var(--ui-color-text);
+  text-align: start;
+  transition: background-color var(--ui-duration-fast) var(--ui-easing-standard);
+}
+
+.railRow[data-interactive="true"] {
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .railRow[data-interactive="true"]:hover {
+    background: var(--ui-color-interactive-hover);
+  }
+}
+
+.railRow:focus-visible {
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+  outline-offset: calc(-1 * var(--ui-ring-edge));
+}
+
+.railRow[data-state="current"] {
+  background: var(--ui-color-tint-subtle);
+  border-inline-start: var(--ui-ring-focus) solid var(--ui-color-primary);
+  padding-inline-start: calc(var(--ui-space-4) - var(--ui-ring-focus));
+}
+
+.railCell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+}
+
+.railUpper,
+.railLower {
+  position: absolute;
+  left: 50%;
+  width: var(--ui-ring-edge);
+  transform: translateX(-50%);
+  background: var(--ui-color-border);
+  pointer-events: none;
+}
+
+.railUpper {
+  top: calc(-1 * var(--ui-space-3));
+  bottom: 50%;
+}
+
+.railLower {
+  top: 50%;
+  bottom: calc(-1 * var(--ui-space-3));
+}
+
+.railUpper[data-lit="done"],
+.railLower[data-lit="done"] {
+  background: var(--ui-color-mint);
+}
+
+.railUpper[data-lit="next"] {
+  background: var(--ui-color-primary);
+}
+
+.railNode {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--ui-space-8);
+  height: var(--ui-space-8);
+  border: var(--ui-ring-edge) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-surface2);
+  color: var(--ui-color-text-secondary);
+  font-family: var(--ui-font-display);
+  font-size: var(--ui-font-size-xs);
+  font-weight: var(--ui-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.railNode[data-state="done"] {
+  border-color: var(--ui-color-mint);
+  background: var(--ui-color-mint);
+  box-shadow: var(--ui-elev-piece);
+  color: var(--ui-color-on-success);
+}
+
+.railNode[data-state="current"] {
+  border-color: var(--ui-color-primary-glow);
+  background: var(--ui-finish-action-primary) var(--ui-color-primary-face);
+  box-shadow: 0 0 0 var(--ui-ring-focus) var(--ui-color-banner-accent);
+  color: var(--ui-color-on-primary);
+}
+
+.railText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+
+.railName {
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-base);
+  font-weight: var(--ui-font-weight-semibold);
+  line-height: var(--ui-leading-sm);
+}
+
+.railRow[data-state="done"] .railName {
+  color: var(--ui-color-text-secondary);
+}
+
+.railDescription {
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-font-size-sm);
+  line-height: var(--ui-leading-sm);
+}
+
+.railTrail {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  color: var(--ui-color-text-faint);
+}
+
+.railBadge {
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-banner-accent);
+  color: var(--ui-color-on-primary-soft);
+  font-size: var(--ui-font-size-xs);
+  font-weight: var(--ui-font-weight-bold);
+  line-height: var(--ui-leading-xs);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .railRow {
+    transition: none;
+  }
+}

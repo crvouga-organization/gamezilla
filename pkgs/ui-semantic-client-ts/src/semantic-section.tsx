@@ -197,9 +197,15 @@ export function Section(props: SectionProps): JSX.Element {
 
 /** A self-contained step of a workflow, with an independent section landmark. */
 export function Task(
-  props: Pick<Content, 'children' | 'dataSet'>
+  props: Pick<Content, 'children' | 'dataSet'> & {
+    readonly complete?: boolean | undefined;
+  }
 ): JSX.Element {
-  return <Card dataSet={props.dataSet}>{props.children}</Card>;
+  return (
+    <Card tone={props.complete ? 'success' : undefined} dataSet={props.dataSet}>
+      {props.children}
+    </Card>
+  );
 }
 
 /** Related units retain their document order as available space changes. */

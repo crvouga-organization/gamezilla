@@ -2,9 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  ProgressionList,
   StepTrack,
   type StepTrackStep,
 } from '@pkgs/ui-root-client-ts/step-track';
+import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { mustQuery, renderUi } from './render';
 
@@ -75,5 +77,55 @@ describe('StepTrack', () => {
     );
     expect(css).not.toContain('@container');
     expect(css).toMatch(/\.step \{\s*display: grid;/);
+  });
+});
+
+describe('ProgressionList', () => {
+  test('connects done, current, and upcoming steps and handles clicks and read-only rows', () => {
+    const chosen: string[] = [];
+    renderUi(() => (
+      <ProgressionList
+        title="Guided lessons"
+        summary="1 / 3"
+        items={[
+          {
+            key: 'a',
+            number: 1,
+            title: 'Opening',
+            description: 'Move one square.',
+            state: 'done',
+            onPress: () => chosen.push('a'),
+          },
+          {
+            key: 'b',
+            number: 2,
+            title: 'Walls',
+            description: 'Place a wall.',
+            state: 'current',
+            badge: 'Up next',
+            onPress: () => chosen.push('b'),
+          },
+          {
+            key: 'c',
+            number: 3,
+            title: 'Spectator row',
+            state: 'upcoming',
+          },
+        ]}
+      />
+    ));
+    const steps = [
+      ...document.querySelectorAll('[data-component="ProgressionStep"]'),
+    ];
+    expect(steps.map((el) => el.getAttribute('data-state'))).toEqual([
+      'done',
+      'current',
+      'upcoming',
+    ]);
+    expect(steps[1]?.getAttribute('aria-current')).toBe('step');
+    expect(steps[2]?.tagName).toBe('DIV');
+    if (steps[1] === undefined) throw new Error('expected active step');
+    fireEvent.click(steps[1]);
+    expect(chosen).toEqual(['b']);
   });
 });
