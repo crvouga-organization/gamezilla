@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { matchChangedStoryIds } from '@pkgs/ui-quality-shared-ts/presets';
 import * as ort from 'onnxruntime-node';
 import {
   defectPromptFor,
@@ -87,13 +88,19 @@ function collectScenarios(options: {
   readonly stories: readonly StoryCatalogEntry[];
   readonly scope: UiClipScope;
   readonly pattern?: RegExp;
+  readonly changedFiles?: readonly string[];
   readonly limit?: number;
 }): ScreenScenarioSpec[] {
+  const changedStoryIds =
+    options.changedFiles && options.changedFiles.length > 0
+      ? matchChangedStoryIds(options.changedFiles, options.stories)
+      : null;
   const scenarios: ScreenScenarioSpec[] = [];
   for (const story of options.stories) {
     if (!matchesScopeAndPattern(story, options.scope, options.pattern)) {
       continue;
     }
+    if (changedStoryIds && !changedStoryIds.has(story.id)) continue;
     for (const scenario of expandVisualScenarios(story)) {
       scenarios.push({
         key: `${story.id}${scenario.suffix}`,
@@ -227,6 +234,7 @@ export async function prepareManifest(options: {
   readonly outPath: string;
   readonly scope: UiClipScope;
   readonly pattern?: RegExp;
+  readonly changedFiles?: readonly string[];
   readonly limit?: number;
 }): Promise<UiQualityManifest> {
   const models = await ensureUiClipModels(options.modelDir);
@@ -235,6 +243,7 @@ export async function prepareManifest(options: {
     stories,
     scope: options.scope,
     ...(options.pattern ? { pattern: options.pattern } : {}),
+    ...(options.changedFiles ? { changedFiles: options.changedFiles } : {}),
     ...(options.limit !== undefined ? { limit: options.limit } : {}),
   });
   const uniquePrompts = new Set<string>([

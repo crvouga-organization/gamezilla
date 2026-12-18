@@ -8623,12 +8623,25 @@
       "devDependencies": {
         "@pkgs/a11y-shared-ts": "workspace:*",
         "@pkgs/fs-server-ts": "workspace:*",
+        "@pkgs/ui-quality-shared-ts": "workspace:*",
         "@pkgs/ui-testing-bun-webview-server-ts": "workspace:*",
         "@playwright/test": "catalog:",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "onnxruntime-node": "1.31.1",
         "sharp": "0.35.5",
+        "typescript": "catalog:",
+      },
+    },
+    "pkgs/ui-quality-shared-ts": {
+      "name": "@pkgs/ui-quality-shared-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/a11y-shared-ts": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -10567,6 +10580,8 @@
     "@pkgs/ui-evidence-shared-ts": ["@pkgs/ui-evidence-shared-ts@workspace:pkgs/ui-evidence-shared-ts"],
 
     "@pkgs/ui-quality-harness-ts": ["@pkgs/ui-quality-harness-ts@workspace:pkgs/ui-quality-harness-ts"],
+
+    "@pkgs/ui-quality-shared-ts": ["@pkgs/ui-quality-shared-ts@workspace:pkgs/ui-quality-shared-ts"],
 
     "@pkgs/ui-records-client-ts": ["@pkgs/ui-records-client-ts@workspace:pkgs/ui-records-client-ts"],
 

@@ -1,6 +1,15 @@
 // @io-wall-ok filesystem
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { evaluateScreenStage1 } from '@pkgs/ui-quality-shared-ts/evaluate';
+import { scopeElementsToActiveModal } from '@pkgs/ui-quality-shared-ts/modal-scope';
+import {
+  computeSlidingWindows,
+  extractClipChwCrop,
+  type SlidingWindowPlan,
+  UICLIP_IMAGE_SIZE,
+} from '@pkgs/ui-quality-shared-ts/preprocess';
+import type { RawRgbaFrame } from '@pkgs/ui-quality-shared-ts/types';
 import sharp from 'sharp';
 import {
   computePatchHotspots,
@@ -11,12 +20,6 @@ import {
   type PatchHotspot,
 } from '../src/feedback';
 import type { DecodedPromptBank, ManifestScenario } from '../src/manifest';
-import {
-  computeSlidingWindows,
-  extractClipChwCrop,
-  type SlidingWindowPlan,
-  UICLIP_IMAGE_SIZE,
-} from '../src/preprocess';
 import type { ScreenScoreRecord, ScreenTimings } from '../src/report';
 import { decodeFloat32Base64, scoreAgainstPrompts } from '../src/scoring';
 import type { captureStoryFrame } from './browser-pool';
@@ -55,36 +58,30 @@ export type PreparedCropBatch = {
   readonly width: number;
   readonly height: number;
   readonly plan: SlidingWindowPlan;
+  readonly pixels: RawRgbaFrame;
 };
-
-const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const;
-
-function readPngDimensions(
-  buffer: Uint8Array
-): { readonly width: number; readonly height: number } | null {
-  if (buffer.byteLength < 24) return null;
-  for (let i = 0; i < PNG_SIGNATURE.length; i++) {
-    if (buffer[i] !== PNG_SIGNATURE[i]) return null;
-  }
-  const view = new DataView(buffer.buffer, buffer.byteOffset, 24);
-  const width = view.getUint32(16, false);
-  const height = view.getUint32(20, false);
-  return width > 0 && height > 0 ? { width, height } : null;
-}
 
 export async function screenshotToClipCrops(
   pngBuffer: Uint8Array,
   imageSize = UICLIP_IMAGE_SIZE
 ): Promise<PreparedCropBatch> {
-  const fastDims = readPngDimensions(pngBuffer);
-  const dims = fastDims ?? (await sharp(pngBuffer).metadata());
-  const width = dims.width ?? 0;
-  const height = dims.height ?? 0;
+  const decoded = await sharp(pngBuffer)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height } = decoded.info;
   if (width <= 0 || height <= 0) {
     throw new Error('Captured screenshot has invalid dimensions');
   }
+  const rgba = new Uint8Array(
+    decoded.data.buffer,
+    decoded.data.byteOffset,
+    decoded.data.byteLength
+  );
   const plan = computeSlidingWindows(width, height, imageSize);
-  const resized = await sharp(pngBuffer)
+  const resized = await sharp(rgba, {
+    raw: { width, height, channels: 4 },
+  })
     .resize(plan.resizedWidth, plan.resizedHeight, {
       fit: 'fill',
       kernel: sharp.kernel.cubic,
@@ -95,7 +92,13 @@ export async function screenshotToClipCrops(
   const crops = plan.crops.map((box) =>
     extractClipChwCrop(resized, plan.resizedWidth, box)
   );
-  return { crops, width, height, plan };
+  return {
+    crops,
+    width,
+    height,
+    plan,
+    pixels: { width, height, data: rgba },
+  };
 }
 
 export function safeScreenshotName(key: string): string {
@@ -160,7 +163,33 @@ function captureDurationMs(frame: CapturedFrame): number {
   );
 }
 
-export function buildScoredOutcome(options: {
+function runStage1ForFrame(
+  scenario: ManifestScenario,
+  frame: CapturedFrame,
+  prepared: PreparedCropBatch
+) {
+  return evaluateScreenStage1({
+    key: scenario.key,
+    storyId: scenario.storyId,
+    title: scenario.title,
+    storyName: scenario.storyName,
+    width: scenario.width,
+    height: scenario.height,
+    pixels: prepared.pixels,
+    domElements: frame.domBundle.domElements,
+    geometrySnapshot: frame.geometrySnapshot,
+    probePoints: frame.probePoints,
+    probeResults: frame.probeResults,
+    a11yFailures: frame.a11yFailures,
+    textSamples: frame.domBundle.textSamples,
+    surfaceSamples: frame.domBundle.surfaceSamples,
+    runtimeSignals: frame.runtimeSignals,
+    typographySamples: frame.domBundle.typographySamples,
+    keyValueRows: frame.domBundle.keyValueRows,
+  });
+}
+
+type ScoredOutcomeInput = {
   readonly scenario: ManifestScenario;
   readonly frame: CapturedFrame;
   readonly prepared: PreparedCropBatch;
@@ -169,8 +198,43 @@ export function buildScoredOutcome(options: {
   readonly defectBank: DefectEmbeddingBank;
   readonly timings: ScreenTimings;
   readonly rawScreenshot?: string;
-}): ScoredOutcome {
+};
+
+function assembleScoreRecord(params: {
+  readonly input: ScoredOutcomeInput;
+  readonly stage1: ReturnType<typeof evaluateScreenStage1>;
+  readonly scored: ReturnType<typeof scoreAgainstPrompts>;
+  readonly hotspots: readonly PatchHotspot[];
+  readonly elements: readonly HighlightedElement[];
+}): ScreenScoreRecord {
+  const { scenario, frame, prepared, encoded, defectBank } = params.input;
+  return {
+    key: scenario.key,
+    storyId: scenario.storyId,
+    title: scenario.title,
+    storyName: scenario.storyName,
+    width: scenario.width,
+    height: scenario.height,
+    caption: scenario.caption,
+    crops: prepared.crops.length,
+    ...params.scored,
+    nonBgInkRatio: params.stage1.nonBgInkRatio,
+    captureMs: captureDurationMs(frame),
+    timings: params.input.timings,
+    feedbackWords: evaluateDefectFeedback(encoded.imageEmbedding, defectBank),
+    highlightedElements: params.elements,
+    hotspots: params.hotspots.slice(0, 6),
+    violations: params.stage1.violations,
+    warnings: params.stage1.warnings,
+    ...(params.input.rawScreenshot
+      ? { rawScreenshot: params.input.rawScreenshot }
+      : {}),
+  };
+}
+
+export function buildScoredOutcome(options: ScoredOutcomeInput): ScoredOutcome {
   const { scenario, frame, prepared, encoded, defectBank } = options;
+  const stage1 = runStage1ForFrame(scenario, frame, prepared);
   const { posEmb, negEmb } = resolvePromptEmbeddings(
     scenario,
     options.promptBank
@@ -185,7 +249,13 @@ export function buildScoredOutcome(options: {
     negEmbedding: negEmb,
     bank: defectBank,
   });
-  const elements = highlightUiElements(frame.domElements, hotspots);
+  const elements = highlightUiElements(
+    scopeElementsToActiveModal(
+      frame.domBundle.domElements,
+      frame.geometrySnapshot
+    ),
+    hotspots
+  );
   return {
     highlight: {
       key: scenario.key,
@@ -196,26 +266,13 @@ export function buildScoredOutcome(options: {
       hotspots,
       elements,
     },
-    record: {
-      key: scenario.key,
-      storyId: scenario.storyId,
-      title: scenario.title,
-      storyName: scenario.storyName,
-      width: scenario.width,
-      height: scenario.height,
-      caption: scenario.caption,
-      crops: prepared.crops.length,
-      ...scored,
-      captureMs: captureDurationMs(frame),
-      timings: options.timings,
-      feedbackWords: evaluateDefectFeedback(encoded.imageEmbedding, defectBank),
-      highlightedElements: elements,
-      hotspots: hotspots.slice(0, 6),
-      layoutViolations: frame.layoutViolations,
-      ...(options.rawScreenshot
-        ? { rawScreenshot: options.rawScreenshot }
-        : {}),
-    },
+    record: assembleScoreRecord({
+      input: options,
+      stage1,
+      scored,
+      hotspots,
+      elements,
+    }),
   };
 }
 

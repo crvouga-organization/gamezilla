@@ -1,28 +1,36 @@
+import {
+  calibrateDefectFeedback,
+  resolveCorpusCalibration,
+} from '@pkgs/ui-quality-shared-ts/calibration';
+import {
+  type AggregateProfile,
+  aggregateProfiles,
+  buildShardProfile,
+  percentile,
+  type ScreenTimings,
+  type ShardProfile,
+  sumScreenTimings,
+} from '@pkgs/ui-quality-shared-ts/profiling';
 import type {
+  DefectCalibrationMap,
   DefectFeedbackItem,
+  FixtureWarning,
   HighlightedElement,
   PatchHotspot,
-} from './feedback';
+  Violation,
+  ViolationCategory,
+  VlmCritique,
+} from '@pkgs/ui-quality-shared-ts/types';
+
+export {
+  type AggregateProfile,
+  buildShardProfile,
+  type ScreenTimings,
+  type ShardProfile,
+  sumScreenTimings,
+};
 
 export const UICLIP_PASS_THRESHOLD = 0.5;
-
-export type LayoutViolation = {
-  readonly rule: string;
-  readonly target: string;
-  readonly detail: string;
-};
-
-export type ScreenTimings = {
-  readonly navMs: number;
-  readonly readyMs: number;
-  readonly fontsMs: number;
-  readonly domMs: number;
-  readonly geometryMs: number;
-  readonly screenshotMs: number;
-  readonly cropMs: number;
-  readonly inferenceWaitMs: number;
-  readonly totalMs: number;
-};
 
 export type ScreenScoreRecord = {
   readonly key: string;
@@ -37,30 +45,17 @@ export type ScreenScoreRecord = {
   readonly rawScore: number;
   readonly poorScore: number;
   readonly margin: number;
+  readonly nonBgInkRatio: number;
   readonly captureMs: number;
   readonly timings: ScreenTimings;
   readonly feedbackWords: readonly DefectFeedbackItem[];
   readonly highlightedElements: readonly HighlightedElement[];
   readonly hotspots: readonly PatchHotspot[];
-  readonly layoutViolations: readonly LayoutViolation[];
+  readonly violations: readonly Violation[];
+  readonly warnings: readonly FixtureWarning[];
+  readonly critique?: VlmCritique;
   readonly thumbnail?: string;
   readonly rawScreenshot?: string;
-};
-
-export type ShardProfile = {
-  readonly modelLoadMs: number;
-  readonly browserLaunchMs: number;
-  readonly serverStartMs: number;
-  readonly workWallMs: number;
-  readonly overlayMs: number;
-  readonly totalWallMs: number;
-  readonly workerCount: number;
-  readonly batchCount: number;
-  readonly avgBatchSize: number;
-  readonly cropsPerSec: number;
-  readonly screensPerSec: number;
-  readonly peakRssMb: number;
-  readonly phases: ScreenTimings & { readonly onnxComputeMs: number };
 };
 
 export type ShardOutput = {
@@ -83,6 +78,7 @@ export type BaselineSnapshot = {
   readonly sha?: string;
   readonly modelId: string;
   readonly revision: string;
+  readonly defectCalibration?: DefectCalibrationMap;
   readonly scores: Readonly<
     Record<string, { readonly score: number; readonly rawScore: number }>
   >;
@@ -108,35 +104,10 @@ export type RecurringDefectStat = {
   readonly tip: string;
   readonly triggeredCount: number;
   readonly meanDelta: number;
+  readonly meanZScore: number;
 };
 
-export type AggregateProfile = {
-  readonly shardCount: number;
-  readonly minShardMs: number;
-  readonly medianShardMs: number;
-  readonly maxShardMs: number;
-  readonly imbalanceRatio: number;
-  readonly totalCpuWallMs: number;
-  readonly totalInferenceMs: number;
-  readonly totalBatches: number;
-  readonly avgBatchSize: number;
-  readonly avgModelLoadMs: number;
-  readonly avgBrowserLaunchMs: number;
-  readonly peakRssMb: number;
-  readonly screensPerSec: number;
-  readonly cropsPerSec: number;
-  readonly p50ScreenMs: number;
-  readonly p95ScreenMs: number;
-  readonly phaseTotalsMs: ScreenTimings & { readonly onnxComputeMs: number };
-  readonly slowestScreens: readonly {
-    readonly key: string;
-    readonly totalMs: number;
-    readonly navMs: number;
-    readonly screenshotMs: number;
-    readonly cropMs: number;
-    readonly inferenceWaitMs: number;
-  }[];
-};
+export type ViolationBreakdown = Readonly<Record<ViolationCategory, number>>;
 
 export type UiQualitySummary = {
   readonly generatedAt: string;
@@ -145,8 +116,11 @@ export type UiQualitySummary = {
   readonly totalScreens: number;
   readonly passingScreens: number;
   readonly failingScoreScreens: number;
-  readonly screensWithLayoutViolations: number;
-  readonly totalLayoutViolations: number;
+  readonly screensWithViolations: number;
+  readonly totalViolations: number;
+  readonly violationsByCategory: ViolationBreakdown;
+  readonly screensWithFixtureWarnings: number;
+  readonly totalFixtureWarnings: number;
   readonly errorCount: number;
   readonly totalCrops: number;
   readonly maxShardMs: number;
@@ -159,9 +133,12 @@ export type UiQualitySummary = {
   readonly maxScore: number;
   readonly hasBaseline: boolean;
   readonly regressionThreshold: number;
+  readonly defectCalibration: DefectCalibrationMap;
   readonly regressions: readonly RankedScreen[];
   readonly improvements: readonly RankedScreen[];
   readonly lowest: readonly RankedScreen[];
+  readonly violatedScreens: readonly RankedScreen[];
+  readonly fixtureWarningScreens: readonly RankedScreen[];
   readonly areas: readonly AreaStats[];
   readonly recurringDefects: readonly RecurringDefectStat[];
   readonly profile: AggregateProfile;
@@ -171,78 +148,6 @@ export type UiQualitySummary = {
     readonly message: string;
   }[];
 };
-
-function percentile(sortedAsc: readonly number[], p: number): number {
-  if (sortedAsc.length === 0) return 0;
-  const idx = Math.min(
-    sortedAsc.length - 1,
-    Math.max(0, Math.floor((sortedAsc.length - 1) * p))
-  );
-  return sortedAsc[idx] ?? 0;
-}
-
-export function sumScreenTimings(
-  results: readonly ScreenScoreRecord[],
-  onnxComputeMs: number
-): ScreenTimings & { readonly onnxComputeMs: number } {
-  const sum = {
-    navMs: 0,
-    readyMs: 0,
-    fontsMs: 0,
-    domMs: 0,
-    geometryMs: 0,
-    screenshotMs: 0,
-    cropMs: 0,
-    inferenceWaitMs: 0,
-    totalMs: 0,
-    onnxComputeMs: Math.round(onnxComputeMs),
-  };
-  for (const item of results) {
-    sum.navMs += item.timings.navMs;
-    sum.readyMs += item.timings.readyMs;
-    sum.fontsMs += item.timings.fontsMs;
-    sum.domMs += item.timings.domMs;
-    sum.geometryMs += item.timings.geometryMs;
-    sum.screenshotMs += item.timings.screenshotMs;
-    sum.cropMs += item.timings.cropMs;
-    sum.inferenceWaitMs += item.timings.inferenceWaitMs;
-    sum.totalMs += item.timings.totalMs;
-  }
-  return sum;
-}
-
-export function buildShardProfile(options: {
-  readonly modelLoadMs: number;
-  readonly browserLaunchMs: number;
-  readonly serverStartMs: number;
-  readonly workWallMs: number;
-  readonly overlayMs: number;
-  readonly totalWallMs: number;
-  readonly workers: number;
-  readonly totalCrops: number;
-  readonly totalBatches: number;
-  readonly inferenceMs: number;
-  readonly peakRssMb: number;
-  readonly results: readonly ScreenScoreRecord[];
-}): ShardProfile {
-  const wallSec = Math.max(0.001, options.totalWallMs / 1000);
-  return {
-    modelLoadMs: Math.round(options.modelLoadMs),
-    browserLaunchMs: Math.round(options.browserLaunchMs),
-    serverStartMs: Math.round(options.serverStartMs),
-    workWallMs: Math.round(options.workWallMs),
-    overlayMs: Math.round(options.overlayMs),
-    totalWallMs: Math.round(options.totalWallMs),
-    workerCount: options.workers,
-    batchCount: options.totalBatches,
-    avgBatchSize:
-      options.totalBatches > 0 ? options.totalCrops / options.totalBatches : 0,
-    cropsPerSec: options.totalCrops / wallSec,
-    screensPerSec: options.results.length / wallSec,
-    peakRssMb: Math.round(options.peakRssMb),
-    phases: sumScreenTimings(options.results, options.inferenceMs),
-  };
-}
 
 function groupAreas(ranked: readonly RankedScreen[]): AreaStats[] {
   const byArea = new Map<string, number[]>();
@@ -269,7 +174,13 @@ function summarizeRecurringDefects(
 ): RecurringDefectStat[] {
   const map = new Map<
     string,
-    { category: string; tip: string; count: number; deltaSum: number }
+    {
+      category: string;
+      tip: string;
+      count: number;
+      deltaSum: number;
+      zSum: number;
+    }
   >();
   for (const screen of ranked) {
     for (const item of screen.feedbackWords) {
@@ -279,9 +190,11 @@ function summarizeRecurringDefects(
         tip: item.tip,
         count: 0,
         deltaSum: 0,
+        zSum: 0,
       };
       prev.count += 1;
       prev.deltaSum += item.delta;
+      prev.zSum += item.zScore ?? 0;
       map.set(item.tag, prev);
     }
   }
@@ -292,86 +205,9 @@ function summarizeRecurringDefects(
       tip: stat.tip,
       triggeredCount: stat.count,
       meanDelta: stat.deltaSum / stat.count,
+      meanZScore: stat.zSum / stat.count,
     }))
     .sort((left, right) => right.triggeredCount - left.triggeredCount);
-}
-
-function sumShardPhases(
-  shards: readonly ShardOutput[]
-): ScreenTimings & { readonly onnxComputeMs: number } {
-  const phases = {
-    navMs: 0,
-    readyMs: 0,
-    fontsMs: 0,
-    domMs: 0,
-    geometryMs: 0,
-    screenshotMs: 0,
-    cropMs: 0,
-    inferenceWaitMs: 0,
-    totalMs: 0,
-    onnxComputeMs: 0,
-  };
-  for (const s of shards) {
-    phases.navMs += s.profile.phases.navMs;
-    phases.readyMs += s.profile.phases.readyMs;
-    phases.fontsMs += s.profile.phases.fontsMs;
-    phases.domMs += s.profile.phases.domMs;
-    phases.geometryMs += s.profile.phases.geometryMs;
-    phases.screenshotMs += s.profile.phases.screenshotMs;
-    phases.cropMs += s.profile.phases.cropMs;
-    phases.inferenceWaitMs += s.profile.phases.inferenceWaitMs;
-    phases.totalMs += s.profile.phases.totalMs;
-    phases.onnxComputeMs += s.profile.phases.onnxComputeMs;
-  }
-  return phases;
-}
-
-function aggregateProfiles(
-  shards: readonly ShardOutput[],
-  ranked: readonly RankedScreen[]
-): AggregateProfile {
-  const wallAsc = shards.map((s) => s.durationMs).sort((a, b) => a - b);
-  const screenMsAsc = ranked
-    .map((r) => r.timings.totalMs)
-    .sort((a, b) => a - b);
-  const totalBatches = shards.reduce((sum, s) => sum + s.profile.batchCount, 0);
-  const totalCrops = shards.reduce((sum, s) => sum + s.totalCrops, 0);
-  const maxShardMs = wallAsc[wallAsc.length - 1] ?? 0;
-  const medianShardMs = percentile(wallAsc, 0.5);
-  const wallSec = Math.max(0.001, maxShardMs / 1000);
-  const count = Math.max(1, shards.length);
-  return {
-    shardCount: shards.length,
-    minShardMs: wallAsc[0] ?? 0,
-    medianShardMs,
-    maxShardMs,
-    imbalanceRatio: medianShardMs > 0 ? maxShardMs / medianShardMs : 1,
-    totalCpuWallMs: shards.reduce((sum, s) => sum + s.durationMs, 0),
-    totalInferenceMs: shards.reduce((sum, s) => sum + s.inferenceMs, 0),
-    totalBatches,
-    avgBatchSize: totalBatches > 0 ? totalCrops / totalBatches : 0,
-    avgModelLoadMs:
-      shards.reduce((sum, s) => sum + s.profile.modelLoadMs, 0) / count,
-    avgBrowserLaunchMs:
-      shards.reduce((sum, s) => sum + s.profile.browserLaunchMs, 0) / count,
-    peakRssMb: Math.max(0, ...shards.map((s) => s.profile.peakRssMb)),
-    screensPerSec: ranked.length / wallSec,
-    cropsPerSec: totalCrops / wallSec,
-    p50ScreenMs: percentile(screenMsAsc, 0.5),
-    p95ScreenMs: percentile(screenMsAsc, 0.95),
-    phaseTotalsMs: sumShardPhases(shards),
-    slowestScreens: [...ranked]
-      .sort((a, b) => b.timings.totalMs - a.timings.totalMs)
-      .slice(0, 10)
-      .map((item) => ({
-        key: item.key,
-        totalMs: item.timings.totalMs,
-        navMs: item.timings.navMs,
-        screenshotMs: item.timings.screenshotMs,
-        cropMs: item.timings.cropMs,
-        inferenceWaitMs: item.timings.inferenceWaitMs,
-      })),
-  };
 }
 
 export function buildBaselineSnapshot(
@@ -381,6 +217,7 @@ export function buildBaselineSnapshot(
     readonly sha?: string;
     readonly modelId: string;
     readonly revision: string;
+    readonly defectCalibration?: DefectCalibrationMap;
   }
 ): BaselineSnapshot {
   const scores: Record<string, { score: number; rawScore: number }> = {};
@@ -395,21 +232,36 @@ export function buildBaselineSnapshot(
     ...(meta.sha ? { sha: meta.sha } : {}),
     modelId: meta.modelId,
     revision: meta.revision,
+    ...(meta.defectCalibration
+      ? { defectCalibration: meta.defectCalibration }
+      : {}),
     scores,
   };
 }
 
-function rankScreens(
+function rankAndCalibrateScreens(
   shards: readonly ShardOutput[],
   baseline: BaselineSnapshot | undefined
-): RankedScreen[] {
-  return shards
-    .flatMap((shard) => shard.results)
+): {
+  readonly ranked: RankedScreen[];
+  readonly calibration: DefectCalibrationMap;
+} {
+  const raw = shards.flatMap((shard) => shard.results);
+  const calibration = resolveCorpusCalibration(
+    raw,
+    baseline?.defectCalibration
+  );
+  const ranked = [...raw]
     .sort((left, right) => left.score - right.score)
     .map((item, idx) => {
       const base = baseline?.scores[item.key];
+      const feedbackWords = calibrateDefectFeedback(
+        item.feedbackWords,
+        calibration
+      );
       return {
         ...item,
+        feedbackWords,
         rank: idx + 1,
         ...(base
           ? {
@@ -420,27 +272,46 @@ function rankScreens(
           : {}),
       };
     });
+  return { ranked, calibration };
 }
 
 function countQualityStats(ranked: readonly RankedScreen[]) {
   let passingScreens = 0;
   let failingScoreScreens = 0;
-  let screensWithLayoutViolations = 0;
-  let totalLayoutViolations = 0;
+  let screensWithViolations = 0;
+  let totalViolations = 0;
+  let screensWithFixtureWarnings = 0;
+  let totalFixtureWarnings = 0;
+  const violationsByCategory: Record<ViolationCategory, number> = {
+    layout: 0,
+    a11y: 0,
+    contrast: 0,
+    runtime: 0,
+    typography: 0,
+  };
   for (const item of ranked) {
-    const violations = item.layoutViolations.length;
-    totalLayoutViolations += violations;
-    if (violations > 0) screensWithLayoutViolations += 1;
+    const vCount = item.violations.length;
+    totalViolations += vCount;
+    if (vCount > 0) screensWithViolations += 1;
+    for (const v of item.violations) {
+      violationsByCategory[v.category] += 1;
+    }
+    const wCount = item.warnings.length;
+    totalFixtureWarnings += wCount;
+    if (wCount > 0) screensWithFixtureWarnings += 1;
     if (item.score < UICLIP_PASS_THRESHOLD) failingScoreScreens += 1;
-    if (item.score >= UICLIP_PASS_THRESHOLD && violations === 0) {
+    if (item.score >= UICLIP_PASS_THRESHOLD && vCount === 0) {
       passingScreens += 1;
     }
   }
   return {
     passingScreens,
     failingScoreScreens,
-    screensWithLayoutViolations,
-    totalLayoutViolations,
+    screensWithViolations,
+    totalViolations,
+    violationsByCategory,
+    screensWithFixtureWarnings,
+    totalFixtureWarnings,
   };
 }
 
@@ -454,7 +325,10 @@ export function summarizeShards(options: {
   const threshold = options.regressionThreshold ?? 0.05;
   const lowestLimit = options.lowestLimit ?? 25;
   const errors = options.shards.flatMap((shard) => shard.errors);
-  const ranked = rankScreens(options.shards, options.baseline);
+  const { ranked, calibration } = rankAndCalibrateScreens(
+    options.shards,
+    options.baseline
+  );
   const scores = ranked.map((item) => item.score);
   const meanScore =
     scores.length > 0
@@ -479,6 +353,7 @@ export function summarizeShards(options: {
     maxScore: scores[scores.length - 1] ?? 0,
     hasBaseline: options.baseline !== undefined,
     regressionThreshold: threshold,
+    defectCalibration: calibration,
     regressions: ranked
       .filter((item) => item.delta !== undefined && item.delta <= -threshold)
       .sort((a, b) => (a.delta ?? 0) - (b.delta ?? 0)),
@@ -486,6 +361,10 @@ export function summarizeShards(options: {
       .filter((item) => item.delta !== undefined && item.delta >= threshold)
       .sort((a, b) => (b.delta ?? 0) - (a.delta ?? 0)),
     lowest: ranked.slice(0, lowestLimit),
+    violatedScreens: ranked
+      .filter((item) => item.violations.length > 0)
+      .sort((a, b) => b.violations.length - a.violations.length),
+    fixtureWarningScreens: ranked.filter((item) => item.warnings.length > 0),
     areas: groupAreas(ranked),
     recurringDefects: summarizeRecurringDefects(ranked),
     profile: aggregateProfiles(options.shards, ranked),

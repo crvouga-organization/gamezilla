@@ -10,6 +10,7 @@ import {
 } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import type { VlmCritique } from '@pkgs/ui-quality-shared-ts/types';
 import { formatMarkdownReport, formatPrComment } from '../src/format-report';
 import { parseBaselineSnapshot, parseShardOutput } from '../src/manifest';
 import {
@@ -146,6 +147,7 @@ function writeReportArtifacts(options: {
         ...(options.sha ? { sha: options.sha } : {}),
         modelId: options.summary.modelId,
         revision: options.summary.revision,
+        defectCalibration: options.summary.defectCalibration,
       }),
       null,
       2
@@ -166,6 +168,27 @@ function writeReportArtifacts(options: {
   }
 }
 
+function attachCritiques(
+  summary: UiQualitySummary,
+  critiques?: ReadonlyMap<string, VlmCritique>
+): UiQualitySummary {
+  if (!critiques || critiques.size === 0) return summary;
+  const apply = <T extends { readonly key: string }>(items: readonly T[]) =>
+    items.map((item) => {
+      const critique = critiques.get(item.key);
+      return critique ? { ...item, critique } : item;
+    });
+  return {
+    ...summary,
+    results: apply(summary.results),
+    lowest: apply(summary.lowest),
+    regressions: apply(summary.regressions),
+    improvements: apply(summary.improvements),
+    violatedScreens: apply(summary.violatedScreens),
+    fixtureWarningScreens: apply(summary.fixtureWarningScreens),
+  };
+}
+
 export function generateUiQualityReport(options: {
   readonly shardsDir: string;
   readonly outDir: string;
@@ -175,6 +198,7 @@ export function generateUiQualityReport(options: {
   readonly sha?: string;
   readonly summaryFile?: string;
   readonly prCommentOut?: string;
+  readonly critiques?: ReadonlyMap<string, VlmCritique>;
 }): UiQualitySummary {
   const artifacts = collectShardArtifacts(options.shardsDir);
   if (artifacts.shardFiles.length === 0) {
@@ -185,7 +209,7 @@ export function generateUiQualityReport(options: {
   );
   const baseline = loadOptionalBaseline(options.baselinePath);
   const generatedAt = new Date().toISOString();
-  const summary = summarizeShards({
+  const rawSummary = summarizeShards({
     shards,
     ...(baseline ? { baseline } : {}),
     ...(options.regressionThreshold !== undefined
@@ -196,6 +220,7 @@ export function generateUiQualityReport(options: {
       : {}),
     generatedAt,
   });
+  const summary = attachCritiques(rawSummary, options.critiques);
   writeReportArtifacts({
     outDir: options.outDir,
     summary,

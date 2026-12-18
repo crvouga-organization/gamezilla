@@ -1,5 +1,16 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  computeSlidingWindows,
+  extractClipChwCrop,
+  rgbBytesToClipChw,
+} from '@pkgs/ui-quality-shared-ts/preprocess';
 import { computeShardCount, runWeight } from '../scripts/ci-size';
+import {
+  parseVlmCritiqueResponse,
+  resolveVlmConfigFromEnv,
+  runSelectiveVlmCritique,
+  selectVlmCandidates,
+} from '../scripts/vlm-critique';
 import {
   computePatchHotspots,
   type DefectEmbeddingBank,
@@ -14,11 +25,6 @@ import {
   parseBaselineSnapshot,
   parseShardOutput,
 } from '../src/manifest';
-import {
-  computeSlidingWindows,
-  extractClipChwCrop,
-  rgbBytesToClipChw,
-} from '../src/preprocess';
 import {
   buildBaselineSnapshot,
   type ScreenScoreRecord,
@@ -60,6 +66,7 @@ function fixtureScore(
     rawScore: 24.5,
     poorScore: 24.82,
     margin: -0.32,
+    nonBgInkRatio: 0.32,
     captureMs: 210,
     timings: {
       navMs: 60,
@@ -97,7 +104,8 @@ function fixtureScore(
       },
     ],
     hotspots: [],
-    layoutViolations: [],
+    violations: [],
+    warnings: [],
     ...overrides,
   };
 }
@@ -307,8 +315,9 @@ describe('worst-to-best report and profiling', () => {
     });
     const bad = fixtureScore({
       score: 0.42,
-      layoutViolations: [
+      violations: [
         {
+          category: 'layout',
           rule: 'controls-overlap',
           target: 'Play Now',
           detail: 'overlaps Banner',
@@ -343,9 +352,70 @@ describe('worst-to-best report and profiling', () => {
     });
     expect(summary.results.map((r) => r.key)).toEqual([bad.key, good.key]);
     expect(summary.passingScreens).toBe(1);
-    expect(summary.screensWithLayoutViolations).toBe(1);
+    expect(summary.screensWithViolations).toBe(1);
+    expect(summary.violationsByCategory.layout).toBe(1);
     expect(formatMarkdownReport(summary)).toContain('controls-overlap');
     expect(formatPrComment(summary)).toContain('Worst 2 Screens');
+  });
+});
+
+describe('Stage 3 selective VLM critique', () => {
+  test('skips cleanly when disabled or unconfigured and parses JSON responses', async () => {
+    const disabled = await runSelectiveVlmCritique(
+      [],
+      resolveVlmConfigFromEnv({ enabled: false, topK: 5, env: {} })
+    );
+    expect(disabled.skippedReason).toContain('disabled');
+    expect(disabled.critiques.size).toBe(0);
+
+    const unconfigured = await runSelectiveVlmCritique(
+      [],
+      resolveVlmConfigFromEnv({ enabled: true, topK: 5, env: {} })
+    );
+    expect(unconfigured.skippedReason).toContain('unconfigured');
+
+    const parsed = parseVlmCritiqueResponse(
+      '```json\n{"summary":"Crisp dark UI","overallScore":84,"issues":[{"severity":"minor","category":"Spacing","element":"Header","description":"Tight padding","suggestion":"Increase padding"}]}\n```',
+      'gpt-4.1-mini'
+    );
+    expect(parsed?.overallScore).toBe(84);
+    expect(parsed?.issues).toHaveLength(1);
+
+    const candidates = selectVlmCandidates(
+      [
+        {
+          ...fixtureScore({
+            key: 'bare',
+            rawScreenshot: 'bare.png',
+            warnings: [
+              {
+                rule: 'empty-canvas-fixture',
+                detail: 'sparse',
+                nonBgInkRatio: 0.02,
+              },
+            ],
+          }),
+          rank: 1,
+        },
+        {
+          ...fixtureScore({
+            key: 'violated',
+            rawScreenshot: 'violated.png',
+            violations: [
+              {
+                category: 'contrast',
+                rule: 'low-text-contrast',
+                target: 'p',
+                detail: 'low',
+              },
+            ],
+          }),
+          rank: 2,
+        },
+      ],
+      3
+    );
+    expect(candidates.map((c) => c.key)).toEqual(['violated']);
   });
 });
 

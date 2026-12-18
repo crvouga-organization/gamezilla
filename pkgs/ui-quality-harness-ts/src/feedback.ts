@@ -1,6 +1,19 @@
-import type { SlidingWindowPlan } from './preprocess';
+import type { SlidingWindowPlan } from '@pkgs/ui-quality-shared-ts/preprocess';
+import type {
+  DefectFeedbackItem,
+  DomElementBox,
+  HighlightedElement,
+  PatchHotspot,
+} from '@pkgs/ui-quality-shared-ts/types';
 import { l2Normalize, UICLIP_LOGIT_SCALE } from './scoring';
 import { CLIP_DIMS } from './transformer-ops';
+
+export type {
+  DefectFeedbackItem,
+  DomElementBox,
+  HighlightedElement,
+  PatchHotspot,
+};
 
 export type DefectTagSpec = {
   readonly tag: string;
@@ -73,40 +86,6 @@ export const UICLIP_DEFECT_TAGS: readonly DefectTagSpec[] = [
 
 export const UICLIP_GLOBAL_POOR_PROMPT = 'ui screenshot. poor design.';
 
-export type DefectFeedbackItem = {
-  readonly tag: string;
-  readonly category: string;
-  readonly tip: string;
-  readonly score: number;
-  readonly delta: number;
-  readonly triggered: boolean;
-};
-
-export type DomElementBox = {
-  readonly label: string;
-  readonly component: string;
-  readonly role: string;
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-};
-
-export type PatchHotspot = {
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-  readonly heat: number;
-  readonly topTag: string;
-};
-
-export type HighlightedElement = DomElementBox & {
-  readonly heat: number;
-  readonly peakHeat: number;
-  readonly topTag: string;
-};
-
 export type DefectEmbeddingBank = {
   readonly globalPoor: Float32Array;
   readonly tags: ReadonlyMap<string, Float32Array>;
@@ -127,7 +106,7 @@ function dot(left: Float32Array, right: Float32Array): number {
 export function evaluateDefectFeedback(
   imageEmbedding: Float32Array,
   bank: DefectEmbeddingBank,
-  topLimit = 5
+  topLimit?: number
 ): DefectFeedbackItem[] {
   const basePoor = UICLIP_LOGIT_SCALE * dot(imageEmbedding, bank.globalPoor);
   const scored: DefectFeedbackItem[] = [];
@@ -146,6 +125,7 @@ export function evaluateDefectFeedback(
     });
   }
   scored.sort((left, right) => right.delta - left.delta);
+  if (topLimit === undefined) return scored;
   const triggered = scored.filter((item) => item.triggered);
   const selected = triggered.length >= 3 ? triggered : scored.slice(0, 3);
   return selected.slice(0, topLimit);

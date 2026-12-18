@@ -14,10 +14,18 @@ function escapeCell(text: string): string {
 }
 
 function formatFeedbackWords(item: RankedScreen): string {
-  if (item.feedbackWords.length === 0) return '—';
-  return item.feedbackWords
+  const triggered = item.feedbackWords.filter((f) => f.triggered);
+  const shown = triggered.length > 0 ? triggered : item.feedbackWords;
+  if (shown.length === 0) return '—';
+  return shown
     .slice(0, 3)
-    .map((f) => `${f.tag} (${f.delta >= 0 ? '+' : ''}${f.delta.toFixed(1)})`)
+    .map((f) => {
+      const metric =
+        f.zScore !== undefined
+          ? `z=${f.zScore >= 0 ? '+' : ''}${f.zScore.toFixed(1)}`
+          : `${f.delta >= 0 ? '+' : ''}${f.delta.toFixed(1)}`;
+      return `${f.tag} (${metric})`;
+    })
     .join(', ');
 }
 
@@ -29,43 +37,117 @@ function formatHighlightedElements(item: RankedScreen): string {
     .join('; ');
 }
 
-function formatLayoutViolations(item: RankedScreen): string {
-  if (item.layoutViolations.length === 0) return '—';
-  return item.layoutViolations
+function formatViolationsCell(item: RankedScreen): string {
+  if (item.violations.length === 0) {
+    return item.warnings.length > 0 ? 'fixture warning' : '—';
+  }
+  return item.violations
     .slice(0, 2)
-    .map((v) => `${v.rule}: ${escapeCell(v.target)}`)
+    .map((v) => `${v.category}/${v.rule}: ${escapeCell(v.target)}`)
     .join('; ');
 }
 
 function screenRow(item: RankedScreen): string {
-  const layoutSuffix =
-    item.layoutViolations.length > 0
-      ? ` · **${String(item.layoutViolations.length)} layout** (${formatLayoutViolations(item)})`
-      : '';
-  return `| ${String(item.rank)} | \`${item.key}\` | ${String(item.width)}x${String(item.height)} | ${fmtPct(item.score)} | ${fmtDelta(item.delta)} | ${item.rawScore.toFixed(1)} (${item.margin >= 0 ? '+' : ''}${item.margin.toFixed(2)}) | ${escapeCell(formatFeedbackWords(item))}${layoutSuffix} | ${escapeCell(formatHighlightedElements(item))} | ${String(item.timings.totalMs)}ms |`;
+  const vSuffix =
+    item.violations.length > 0
+      ? ` · **${String(item.violations.length)} hard** (${formatViolationsCell(item)})`
+      : item.warnings.length > 0
+        ? ' · *(fixture warning)*'
+        : '';
+  return `| ${String(item.rank)} | \`${item.key}\` | ${String(item.width)}x${String(item.height)} | ${fmtPct(item.score)} | ${fmtDelta(item.delta)} | ${item.rawScore.toFixed(1)} (${item.margin >= 0 ? '+' : ''}${item.margin.toFixed(2)}) | ${escapeCell(formatFeedbackWords(item))}${vSuffix} | ${escapeCell(formatHighlightedElements(item))} | ${String(item.timings.totalMs)}ms |`;
 }
 
 function summaryMetricsSection(summary: UiQualitySummary): string[] {
   const p = summary.profile;
+  const vb = summary.violationsByCategory;
   const passPct =
     summary.totalScreens > 0
       ? ((summary.passingScreens / summary.totalScreens) * 100).toFixed(1)
       : '0.0';
   return [
-    '## Automated UI Quality Report (UIClip + Storybook)',
+    '## Automated UI Quality Report (3-Stage Pipeline: Deterministic + UIClip)',
     '',
     `Model: \`${summary.modelId}\` (\`${summary.revision.slice(0, 8)}\`) · Ordered **worst → best** (\`#1\` = lowest UIClip score)`,
     '',
     '| Metric | Value |',
     '| --- | --- |',
     `| Screens analyzed | **${String(summary.totalScreens)}** (${String(summary.totalCrops)} crops, ${String(summary.errorCount)} render errors) |`,
-    `| Passing (>= 50% & 0 layout issues) | **${String(summary.passingScreens)} / ${String(summary.totalScreens)} (${passPct}%)** · ${String(summary.failingScoreScreens)} below 50% · ${String(summary.screensWithLayoutViolations)} with layout violations (${String(summary.totalLayoutViolations)} total) |`,
-    `| Score distribution | Min **${fmtPct(summary.minScore)}** · P10 **${fmtPct(summary.p10Score)}** · Median **${fmtPct(summary.medianScore)}** · Mean **${fmtPct(summary.meanScore)}** · P90 **${fmtPct(summary.p90Score)}** · Max **${fmtPct(summary.maxScore)}** |`,
+    `| Hard deterministic violations (zero-tolerance) | **${String(summary.totalViolations)}** across **${String(summary.screensWithViolations)}** screens (layout: ${String(vb.layout)}, a11y: ${String(vb.a11y)}, contrast: ${String(vb.contrast)}, runtime: ${String(vb.runtime)}, typography: ${String(vb.typography)}) |`,
+    `| Fixture warnings (non-blocking) | **${String(summary.totalFixtureWarnings)}** across **${String(summary.screensWithFixtureWarnings)}** screens (<5% non-bg ink) |`,
+    `| Passing (>= 50% & 0 hard violations) | **${String(summary.passingScreens)} / ${String(summary.totalScreens)} (${passPct}%)** · ${String(summary.failingScoreScreens)} below 50% |`,
+    `| Visual score distribution | Min **${fmtPct(summary.minScore)}** · P10 **${fmtPct(summary.p10Score)}** · Median **${fmtPct(summary.medianScore)}** · Mean **${fmtPct(summary.meanScore)}** · P90 **${fmtPct(summary.p90Score)}** · Max **${fmtPct(summary.maxScore)}** |`,
     `| Baseline regressions (>= ${(summary.regressionThreshold * 100).toFixed(0)}pp drop) | ${summary.hasBaseline ? String(summary.regressions.length) : 'baseline initialized'} |`,
     `| Wall time & throughput | **${(p.maxShardMs / 1000).toFixed(1)}s** slowest shard (${String(p.shardCount)} shard${p.shardCount === 1 ? '' : 's'}, skew ${p.imbalanceRatio.toFixed(2)}×) · **${p.screensPerSec.toFixed(1)} screens/s** · **${p.cropsPerSec.toFixed(1)} crops/s** |`,
     `| ONNX inference | **${(p.totalInferenceMs / 1000).toFixed(1)}s** across ${String(p.totalBatches)} batches (avg ${p.avgBatchSize.toFixed(1)} crops/batch, ${summary.totalCrops > 0 ? (p.totalInferenceMs / summary.totalCrops).toFixed(1) : '0.0'} ms/crop) |`,
     '',
   ];
+}
+
+function hardViolationsSection(summary: UiQualitySummary): string[] {
+  if (summary.violatedScreens.length === 0) return [];
+  const lines = [
+    `### Hard Deterministic Violations (${String(summary.totalViolations)} total across ${String(summary.screensWithViolations)} screens)`,
+    '',
+    '| Screen | Viewport | Count | Violations |',
+    '| --- | --- | --- | --- |',
+  ];
+  for (const item of summary.violatedScreens.slice(0, 25)) {
+    const details = item.violations
+      .slice(0, 3)
+      .map(
+        (v) =>
+          `\`${v.category}/${v.rule}\` (${escapeCell(v.target)}): ${escapeCell(v.detail)}`
+      )
+      .join('; ');
+    lines.push(
+      `| \`${item.key}\` | ${String(item.width)}x${String(item.height)} | ${String(item.violations.length)} | ${details} |`
+    );
+  }
+  lines.push('');
+  return lines;
+}
+
+function fixtureWarningsSection(summary: UiQualitySummary): string[] {
+  if (summary.fixtureWarningScreens.length === 0) return [];
+  const lines = [
+    `### Fixture Warnings (${String(summary.screensWithFixtureWarnings)} sparse / empty-canvas stories)`,
+    '',
+    '| Screen | Viewport | Non-Bg Ink | Warning |',
+    '| --- | --- | --- | --- |',
+  ];
+  for (const item of summary.fixtureWarningScreens.slice(0, 15)) {
+    lines.push(
+      `| \`${item.key}\` | ${String(item.width)}x${String(item.height)} | ${(item.nonBgInkRatio * 100).toFixed(1)}% | ${escapeCell(item.warnings[0]?.detail ?? '')} |`
+    );
+  }
+  lines.push('');
+  return lines;
+}
+
+function vlmCritiquesSection(summary: UiQualitySummary): string[] {
+  const critiqued = summary.results.filter(
+    (item) => item.critique !== undefined
+  );
+  if (critiqued.length === 0) return [];
+  const lines = [
+    `### Stage 3 VLM Visual Critiques (${String(critiqued.length)} screens)`,
+    '',
+  ];
+  for (const item of critiqued.slice(0, 10)) {
+    const critique = item.critique;
+    if (!critique) continue;
+    lines.push(
+      `#### \`${item.key}\` — VLM **${String(critique.overallScore)}/100** (\`${critique.model}\`)`,
+      `- **Summary:** ${escapeCell(critique.summary)}`
+    );
+    for (const issue of critique.issues.slice(0, 4)) {
+      lines.push(
+        `- **[${issue.severity}] ${issue.category}** (${escapeCell(issue.element)}): ${escapeCell(issue.description)} → *${escapeCell(issue.suggestion)}*`
+      );
+    }
+    lines.push('');
+  }
+  return lines;
 }
 
 function profilingSection(summary: UiQualitySummary): string[] {
@@ -83,7 +165,7 @@ function profilingSection(summary: UiQualitySummary): string[] {
       ph.inferenceWaitMs
   );
   const pct = (ms: number) => `${((ms / phaseSum) * 100).toFixed(1)}%`;
-  const lines = [
+  return [
     '### Performance & Profiling Breakdown',
     '',
     `Model load: **${(p.avgModelLoadMs / 1000).toFixed(2)}s** · Browser launch: **${(p.avgBrowserLaunchMs / 1000).toFixed(2)}s** · Per-screen p50/p95: **${String(p.p50ScreenMs)}ms / ${String(p.p95ScreenMs)}ms** · Peak RSS: **${String(p.peakRssMb)} MB**`,
@@ -93,41 +175,27 @@ function profilingSection(summary: UiQualitySummary): string[] {
     `| Navigation / story switch | ${(ph.navMs / 1000).toFixed(1)}s | ${pct(ph.navMs)} |`,
     `| Story ready wait | ${(ph.readyMs / 1000).toFixed(1)}s | ${pct(ph.readyMs)} |`,
     `| Web fonts ready | ${(ph.fontsMs / 1000).toFixed(1)}s | ${pct(ph.fontsMs)} |`,
-    `| DOM element bounds | ${(ph.domMs / 1000).toFixed(1)}s | ${pct(ph.domMs)} |`,
+    `| DOM + a11y + Stage 1 probes | ${(ph.domMs / 1000).toFixed(1)}s | ${pct(ph.domMs)} |`,
     `| Deterministic geometry audit | ${(ph.geometryMs / 1000).toFixed(1)}s | ${pct(ph.geometryMs)} |`,
     `| Screenshot capture | ${(ph.screenshotMs / 1000).toFixed(1)}s | ${pct(ph.screenshotMs)} |`,
-    `| Sharp sliding-window crop | ${(ph.cropMs / 1000).toFixed(1)}s | ${pct(ph.cropMs)} |`,
+    `| Sharp decode + Stage 1 pixels + crops | ${(ph.cropMs / 1000).toFixed(1)}s | ${pct(ph.cropMs)} |`,
     `| ONNX inference wait (compute: ${(ph.onnxComputeMs / 1000).toFixed(1)}s) | ${(ph.inferenceWaitMs / 1000).toFixed(1)}s | ${pct(ph.inferenceWaitMs)} |`,
     '',
   ];
-  if (p.slowestScreens.length > 0) {
-    lines.push(
-      '#### Slowest Screens by Total Time (Top 10)',
-      '',
-      '| Screen | Total | Nav | Screenshot | Crop | ONNX Wait |',
-      '| --- | --- | --- | --- | --- | --- |',
-      ...p.slowestScreens.map(
-        (s) =>
-          `| \`${s.key}\` | ${String(s.totalMs)}ms | ${String(s.navMs)}ms | ${String(s.screenshotMs)}ms | ${String(s.cropMs)}ms | ${String(s.inferenceWaitMs)}ms |`
-      ),
-      ''
-    );
-  }
-  return lines;
 }
 
 function recurringDefectsSection(summary: UiQualitySummary): string[] {
   if (summary.recurringDefects.length === 0) return [];
   return [
-    '### Top Recurring UIClip Feedback Words',
+    '### Top Recurring Calibrated UIClip Defect Tags (z >= +1.5)',
     '',
-    '| UIClip Feedback Tag | Category | Triggered Screens | Mean Delta | Actionable Tip |',
-    '| --- | --- | --- | --- | --- |',
+    '| UIClip Feedback Tag | Category | Triggered Screens | Mean z-score | Mean Raw Delta | Actionable Tip |',
+    '| --- | --- | --- | --- | --- | --- |',
     ...summary.recurringDefects
       .slice(0, 12)
       .map(
         (d) =>
-          `| \`${d.tag}\` | ${d.category} | ${String(d.triggeredCount)} / ${String(summary.totalScreens)} | +${d.meanDelta.toFixed(2)} | ${d.tip} |`
+          `| \`${d.tag}\` | ${d.category} | ${String(d.triggeredCount)} / ${String(summary.totalScreens)} | +${d.meanZScore.toFixed(2)}σ | ${d.meanDelta >= 0 ? '+' : ''}${d.meanDelta.toFixed(2)} | ${d.tip} |`
       ),
     '',
   ];
@@ -138,30 +206,28 @@ function worstDetailsSection(
   limit: number
 ): string[] {
   const lines = [
-    `### Worst ${String(Math.min(limit, items.length))} Screens — UIClip Words & Highlighted UI Elements`,
+    `### Worst ${String(Math.min(limit, items.length))} Screens — Violations, Calibrated Tags & Highlighted Elements`,
     '',
   ];
   for (const item of items.slice(0, limit)) {
-    const words = item.feedbackWords
-      .slice(0, 4)
-      .map(
-        (f) => `\`${f.tag}\` (${f.delta >= 0 ? '+' : ''}${f.delta.toFixed(2)})`
-      )
-      .join(', ');
     lines.push(
-      `#### #${String(item.rank)} \`${item.key}\` (${String(item.width)}×${String(item.height)}) — Score **${fmtPct(item.score)}** (raw ${item.rawScore.toFixed(2)}, margin ${item.margin >= 0 ? '+' : ''}${item.margin.toFixed(2)})`,
-      `- **UIClip words:** ${words || 'none triggered'}`,
-      `- **Top tip:** ${item.feedbackWords[0]?.tip ?? 'Review visual balance and contrast.'}`
+      `#### #${String(item.rank)} \`${item.key}\` (${String(item.width)}×${String(item.height)}) — Score **${fmtPct(item.score)}** (margin ${item.margin >= 0 ? '+' : ''}${item.margin.toFixed(2)}, ink ${(item.nonBgInkRatio * 100).toFixed(1)}%)`,
+      `- **Calibrated UIClip tags:** ${formatFeedbackWords(item)}`
     );
-    if (item.layoutViolations.length > 0) {
-      const violations = item.layoutViolations
+    if (item.violations.length > 0) {
+      const violations = item.violations
         .slice(0, 4)
         .map(
           (v) =>
-            `\`${v.rule}\` (${escapeCell(v.target)}): ${escapeCell(v.detail)}`
+            `\`${v.category}/${v.rule}\` (${escapeCell(v.target)}): ${escapeCell(v.detail)}`
         )
         .join('; ');
-      lines.push(`- **Layout violations:** ${violations}`);
+      lines.push(`- **Hard violations:** ${violations}`);
+    }
+    if (item.warnings.length > 0) {
+      lines.push(
+        `- **Fixture warning:** ${escapeCell(item.warnings[0]?.detail ?? '')}`
+      );
     }
     if (item.highlightedElements.length > 0) {
       const els = item.highlightedElements
@@ -173,22 +239,22 @@ function worstDetailsSection(
         .join('; ');
       lines.push(`- **Highlighted UI elements:** ${els}`);
     }
-    if (item.thumbnail) {
-      lines.push(`- **Highlight overlay:** \`${item.thumbnail}\``);
-    }
     lines.push('');
   }
   return lines;
 }
 
 const SCREEN_TABLE_HEADER = [
-  '| Rank | Screen | Viewport | Score | Delta | Raw (Margin) | UIClip Feedback Words | Highlighted UI Elements | Time |',
+  '| Rank | Screen | Viewport | Score | Delta | Raw (Margin) | Calibrated Tags & Violations | Highlighted UI Elements | Time |',
   '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
 ];
 
 export function formatMarkdownReport(summary: UiQualitySummary): string {
   const lines: string[] = [
     ...summaryMetricsSection(summary),
+    ...hardViolationsSection(summary),
+    ...fixtureWarningsSection(summary),
+    ...vlmCritiquesSection(summary),
     ...profilingSection(summary),
     ...recurringDefectsSection(summary),
   ];
@@ -232,9 +298,11 @@ export function formatMarkdownReport(summary: UiQualitySummary): string {
 
 export function formatPrComment(summary: UiQualitySummary): string {
   const topWorst = summary.results.slice(0, 25);
-  const remaining = summary.results.slice(25);
   const lines: string[] = [
     ...summaryMetricsSection(summary),
+    ...hardViolationsSection(summary),
+    ...fixtureWarningsSection(summary),
+    ...vlmCritiquesSection(summary),
     ...profilingSection(summary),
     ...recurringDefectsSection(summary),
   ];
@@ -253,18 +321,7 @@ export function formatPrComment(summary: UiQualitySummary): string {
     '',
     ...SCREEN_TABLE_HEADER,
     ...topWorst.map(screenRow),
-    ''
-  );
-  if (remaining.length > 0) {
-    lines.push(
-      `#### Remaining ${String(remaining.length)} Screens Ordered Worst → Best (#${String(topWorst.length + 1)}–#${String(summary.totalScreens)})`,
-      '',
-      ...SCREEN_TABLE_HEADER,
-      ...remaining.map(screenRow),
-      ''
-    );
-  }
-  lines.push(
+    '',
     '### By Area (Worst Mean First)',
     '',
     '| Area | Screens | Mean | Min |',

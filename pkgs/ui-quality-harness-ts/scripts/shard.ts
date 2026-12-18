@@ -17,6 +17,7 @@ import {
 import type { ScreenScoreRecord, ShardOutput } from '../src/report';
 import { partitionBalanced } from '../src/scoring';
 import {
+  buildAuditTreeInitScript,
   captureStoryFrame,
   closeWorkerPage,
   ensureFreshPage,
@@ -65,6 +66,7 @@ type ShardAccumulator = {
 
 type WorkerContext = {
   readonly baseUrl: string;
+  readonly auditInitScript: string;
   readonly batcher: VisionBatcher;
   readonly promptBank: DecodedPromptBank | null;
   readonly defectBank: DefectEmbeddingBank;
@@ -133,7 +135,8 @@ async function scoreCapturedFrame(options: {
       args: {
         scorePct: Math.round(outcome.record.score * 1000) / 10,
         crops: prepared.crops.length,
-        layoutViolations: outcome.record.layoutViolations.length,
+        violations: outcome.record.violations.length,
+        warnings: outcome.record.warnings.length,
       },
     });
     ctx.accumulator.results.push(outcome.record);
@@ -175,7 +178,7 @@ async function captureWithRetry(
     });
     return { handle, frame };
   } catch {
-    handle = await ensureFreshPage(browser, handle, true);
+    handle = await ensureFreshPage(browser, handle, ctx.auditInitScript, true);
     const frame = await captureStoryFrame({
       handle,
       url,
@@ -207,13 +210,13 @@ async function runWorkerLoop(
   assigned: readonly ManifestScenario[],
   workerId: number
 ): Promise<void> {
-  let handle = await openWorkerPage(browser);
+  let handle = await openWorkerPage(browser, ctx.auditInitScript);
   try {
     for (let guard = 0; guard < assigned.length; guard++) {
       const scenario = assigned[ctx.accumulator.cursor];
       ctx.accumulator.cursor += 1;
       if (!scenario) break;
-      handle = await ensureFreshPage(browser, handle);
+      handle = await ensureFreshPage(browser, handle, ctx.auditInitScript);
       const started = performance.now();
       try {
         const captured = await captureWithRetry(ctx, browser, handle, scenario);
@@ -231,7 +234,12 @@ async function runWorkerLoop(
           })
         );
       } catch (error) {
-        handle = await ensureFreshPage(browser, handle, true);
+        handle = await ensureFreshPage(
+          browser,
+          handle,
+          ctx.auditInitScript,
+          true
+        );
         ctx.accumulator.errors.push({
           key: scenario.key,
           message: error instanceof Error ? error.message : String(error),
@@ -256,12 +264,14 @@ function createWorkerContext(options: {
   readonly run: ShardRunOptions;
   readonly runtime: ShardPoolRuntime;
   readonly baseUrl: string;
+  readonly auditInitScript: string;
   readonly batcher: VisionBatcher;
   readonly accumulator: ShardAccumulator;
   readonly workers: number;
 }): WorkerContext {
   return {
     baseUrl: options.baseUrl,
+    auditInitScript: options.auditInitScript,
     batcher: options.batcher,
     promptBank: options.runtime.promptBank,
     defectBank: options.runtime.defectBank,
@@ -293,6 +303,7 @@ async function executeShardPool(
     originMs: runtime.originMs,
     onTrace: (event) => accumulator.traces.push(event),
   });
+  const auditInitScript = await buildAuditTreeInitScript();
   const tServer = performance.now();
   const server = startStaticStorybook(options.storybookDir);
   const serverStartMs = performance.now() - tServer;
@@ -307,6 +318,7 @@ async function executeShardPool(
     run: options,
     runtime,
     baseUrl: server.baseUrl,
+    auditInitScript,
     batcher,
     accumulator,
     workers,
