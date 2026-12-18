@@ -19,6 +19,47 @@ type ServiceBody = Record<string, unknown>;
 const NO_CONTENT = (): Response => new Response(null, { status: 204 });
 const BAD_REQUEST = (): Response => new Response(null, { status: 400 });
 
+export type ParsedRoomServiceRequest =
+  | { readonly ok: true; readonly body: ServiceBody }
+  | { readonly ok: false; readonly response: Response };
+
+export async function parseRoomServiceRequest(
+  request: Request
+): Promise<ParsedRoomServiceRequest> {
+  if (request.method !== 'POST')
+    return { ok: false, response: new Response(null, { status: 405 }) };
+  const input: unknown = await request.json();
+  if (!isPlainRecord(input)) return { ok: false, response: BAD_REQUEST() };
+  return { ok: true, body: input };
+}
+
+export function disconnectServiceIdentity(
+  body: ServiceBody
+):
+  | { readonly valid: true; readonly identity: string | null }
+  | { readonly valid: false }
+  | null {
+  if (body['operation'] !== 'disconnect') return null;
+  const identity = body['identity'];
+  if (identity !== null && typeof identity !== 'string')
+    return { valid: false };
+  return { valid: true, identity };
+}
+
+export async function handleRoomServiceBody<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+  Identity,
+>(
+  body: ServiceBody,
+  server: RoomServer<S, C, E, Identity>,
+  control: ServiceControl<Identity>
+): Promise<Response> {
+  const answer = await dispatchServiceOperation(body, server, control);
+  return answer ?? BAD_REQUEST();
+}
+
 export async function handleRoomService<
   S extends RoomState,
   C extends RoomCommandPayload,
@@ -29,11 +70,9 @@ export async function handleRoomService<
   server: RoomServer<S, C, E, Identity>,
   control: ServiceControl<Identity>
 ): Promise<Response> {
-  if (request.method !== 'POST') return new Response(null, { status: 405 });
-  const input: unknown = await request.json();
-  if (!isPlainRecord(input)) return BAD_REQUEST();
-  const answer = await dispatchServiceOperation(input, server, control);
-  return answer ?? BAD_REQUEST();
+  const parsed = await parseRoomServiceRequest(request);
+  if (!parsed.ok) return parsed.response;
+  return handleRoomServiceBody(parsed.body, server, control);
 }
 
 async function dispatchServiceOperation<
