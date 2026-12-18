@@ -2,7 +2,11 @@ import {
   VS_BOT_SCREEN,
   VS_HUMAN_SCREEN,
 } from '@libs/game-session-shared-ts/game-session-state';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@libs/harness-ts/actor-ui';
 import { gameTile } from '@libs/harness-ts/game-tiles';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { bringToFront, visible } from '@libs/harness-ts/observations';
@@ -82,8 +86,30 @@ async function backToGameChoices(
       await closeGameSessionSheets(s, actor);
     if (!(await ui.get(Handles.navBack).isVisible())) return false;
     await dismissGameResult(ui, SPACE_WAIT_MS);
+    const stageBefore = await ui
+      .get('multiplayer-screen')
+      .attribute('data-stage')
+      .catch(() => null);
     await ui.get(Handles.navBack).tap();
-    await s.session.waitForIdle();
+    await pollUntil(
+      s,
+      async () => {
+        if (await ui.get(GAME_CHOICES).isVisible()) return true;
+        if (await ui.get('game-back-stay').isVisible()) return true;
+        if (!(await ui.get(Handles.navBack).isVisible())) return true;
+        const stageNow = await ui
+          .get('multiplayer-screen')
+          .attribute('data-stage')
+          .catch(() => null);
+        return stageNow !== stageBefore ? true : null;
+      },
+      {
+        maxMs: SPACE_WAIT_MS,
+        stepMs: 1,
+        actor,
+        description: `${actor} navigates back toward game choices`,
+      }
+    );
   }
   return ui.get(GAME_CHOICES).isVisible();
 }

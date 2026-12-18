@@ -42,6 +42,7 @@ export const pressControlWithKeyboard = scenarioAction({
     await Promise.resolve(openFindingAnOpponent.act(s, actor, gameId));
     const ui = await actorUi(s, actor);
     await openWithKeyboard(s, actor, multiplayerPlaceHolding(testId));
+    await ui.get(testId).wait('visible');
     await ui.get(testId).key('enter');
     await s.session.waitForIdle();
   },

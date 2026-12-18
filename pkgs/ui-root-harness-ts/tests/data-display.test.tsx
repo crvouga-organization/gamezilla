@@ -32,6 +32,10 @@ describe('Badge', () => {
     renderUi(() => <Badge label="Beta" intent="success" tone="solid" />);
     const root = byComponent('Badge');
     expect(root).toHaveTextContent('Beta');
+    expect(root.querySelector('.controlLabel')).toHaveAttribute(
+      'title',
+      'Beta'
+    );
     expect(root).toHaveAttribute('data-intent', 'success');
     expect(root).toHaveAttribute('data-tone', 'solid');
     expect(root.className).toContain('badge');

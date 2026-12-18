@@ -1,4 +1,6 @@
 import { describe, expect, mock, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
 import { FormActionsFooter } from '@pkgs/ui-root-client-ts/form-actions-footer';
@@ -45,6 +47,28 @@ describe('EmptyState', () => {
     expect(back).toHaveAttribute('data-testid', 'not-found-secondary');
     fireEvent.click(back);
     expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  test('artwork in StateBlockIcon reserves explicit box dimensions to avoid layout shifts', () => {
+    const css = readFileSync(
+      resolve(
+        import.meta.dirname,
+        '../../ui-root-client-ts/src/state-block/state-block.module.css'
+      ),
+      'utf8'
+    );
+    const open = css.indexOf(
+      '{',
+      css.indexOf('.icon > [data-icon-family="artwork"]')
+    );
+    const rule = css
+      .slice(open + 1, css.indexOf('}', open))
+      .replace(/\s+/g, ' ');
+    expect(rule).toContain('width: 100%;');
+    expect(rule).toContain('height: 100%;');
+    expect(rule).toContain('object-fit: contain;');
+    expect(rule).not.toContain('width: auto');
+    expect(rule).not.toContain('height: auto');
   });
 });
 

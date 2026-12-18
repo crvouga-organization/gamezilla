@@ -226,6 +226,12 @@ export function ReturnToActiveGame(): JSX.Element {
   );
 }
 
+export function shouldAutoRestoreMatchedGame(
+  waiting: UnfinishedGame | null
+): boolean {
+  return waiting?.kind === 'matched' && waiting.daily === null;
+}
+
 /**
  * In a space, over whatever it shows, unless it shows the game's own board:
  * the game session's own space stays on it, and a space showing finding an
@@ -253,7 +259,8 @@ export function ReturnToGameInSpace(): JSX.Element {
       : selected() === waiting.gameId && screen() === SHARED_MATCHMAKING_SCREEN;
   const restore = createMemo(() => {
     const waiting = game();
-    return waiting?.kind === 'matched' &&
+    return waiting !== null &&
+      shouldAutoRestoreMatchedGame(waiting) &&
       hosting() &&
       !device?.readOnly &&
       canShow() &&

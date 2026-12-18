@@ -1,5 +1,9 @@
 import { expect, mock, test } from 'bun:test';
-import { ReturnOffer } from '@libs/game-matchmaking-client-ts/return-to-game-offer';
+import { ongoingMatchLeavesWithoutConfirm } from '@libs/game-matchmaking-client-ts/multiplayer-screen';
+import {
+  ReturnOffer,
+  shouldAutoRestoreMatchedGame,
+} from '@libs/game-matchmaking-client-ts/return-to-game-offer';
 import { fireEvent } from '@solidjs/testing-library';
 import {
   frameFixture,
@@ -47,3 +51,32 @@ test.each([true, false])(
     view.unmount();
   }
 );
+
+test('ongoing daily games leave the board without resign confirmation and do not auto-restore over another game', () => {
+  expect(ongoingMatchLeavesWithoutConfirm('chess/daily/1d')).toBe(true);
+  expect(ongoingMatchLeavesWithoutConfirm('daily/3d')).toBe(true);
+  expect(ongoingMatchLeavesWithoutConfirm('chess/5+0')).toBe(false);
+
+  expect(
+    shouldAutoRestoreMatchedGame({
+      kind: 'matched',
+      gameId: 'chess',
+      href: '/games/chess',
+      daily: {
+        game: 'Chess',
+        myTurn: true,
+        playerId: 'bob',
+        lastMove: null,
+        figures: null,
+      },
+    })
+  ).toBe(false);
+  expect(
+    shouldAutoRestoreMatchedGame({
+      kind: 'matched',
+      gameId: 'chess',
+      href: '/games/chess',
+      daily: null,
+    })
+  ).toBe(true);
+});

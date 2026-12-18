@@ -1,6 +1,7 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { isFinished } from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
+import { isDailyTimeControl } from '@libs/game-matchmaking-shared-ts/time-control';
 import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
 import { useUnlock } from '@libs/permissions-client-ts/unlock';
 import { useDecisionRead } from '@libs/permissions-client-ts/use-can';
@@ -304,6 +305,12 @@ function matchLoading(data: ScreenProps['data']) {
     : ({ phase: 'setup' } as const);
 }
 
+export function ongoingMatchLeavesWithoutConfirm(
+  timeControl: string
+): boolean {
+  return isDailyTimeControl(timeControl);
+}
+
 function useMatchNavigation(
   props: ScreenProps,
   screen: ReturnType<typeof useMultiplayerScreen>
@@ -320,6 +327,8 @@ function useMatchNavigation(
       if (!game || !data.participant())
         return { phase: 'watching', leave: () => props.onBackFromBoard(true) };
       if (game.outcome !== 'ongoing') return { phase: 'finished', id: game.id };
+      if (ongoingMatchLeavesWithoutConfirm(game.time_control))
+        return { phase: 'watching', leave: () => props.onBackFromBoard(false) };
       const action = screen.game()?.leave;
       if (!action) return { phase: 'locked' };
       return {

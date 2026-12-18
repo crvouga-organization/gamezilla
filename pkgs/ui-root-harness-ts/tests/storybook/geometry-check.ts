@@ -98,19 +98,40 @@ function labelClipping() {
       ? el.scrollWidth > el.clientWidth
       : el.scrollHeight > el.clientHeight;
   }
+  function ellipsizes(
+    el: Element,
+    style: CSSStyleDeclaration,
+    control: Element,
+    horizontal: boolean
+  ) {
+    return (
+      horizontal &&
+      control.matches(
+        '.badge, [data-component="BottomTabBarItem"], [data-component="AppTabButton"]'
+      ) &&
+      style.overflowX === 'hidden' &&
+      style.textOverflow === 'ellipsis' &&
+      style.whiteSpace === 'nowrap'
+    );
+  }
   function clipped(
     parents: Element[],
     control: Element,
     text: DOMRect,
     horizontal: boolean
   ) {
+    let bounds = text;
     for (const el of parents) {
       const style = getComputedStyle(el);
       const overflow = horizontal ? style.overflowX : style.overflowY;
+      if (ellipsizes(el, style, control, horizontal)) {
+        bounds = el.getBoundingClientRect();
+        continue;
+      }
       const boundsText =
         style.display !== 'contents' &&
         (el === control || overflow === 'hidden' || overflow === 'clip');
-      if (boundsText && outside(el.getBoundingClientRect(), text, horizontal))
+      if (boundsText && outside(el.getBoundingClientRect(), bounds, horizontal))
         return el;
       if (style.position === 'fixed' || scrollable(el, overflow, horizontal))
         break;

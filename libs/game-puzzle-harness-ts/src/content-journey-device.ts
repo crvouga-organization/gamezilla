@@ -231,6 +231,31 @@ async function tapSectionChoice(
   await reachedSection();
 }
 
+async function leaveCurrentRoot(
+  device: ContentJourneyDevice,
+  visibleOr: readonly string[] = []
+): Promise<void> {
+  const leaving = await visibleRoot(device);
+  const wasPack =
+    leaving === BUILDER.root &&
+    (await device.ui.get('content-pack-order').isVisible());
+  const wasPlaytests =
+    leaving === LIBRARY.root &&
+    (await device.ui.get('content-library-playtests').isVisible());
+  await device.ui.get(Handles.navBack).wait('enabled', device);
+  await device.ui.get(Handles.navBack).tap(device);
+  if (leaving === undefined) return;
+  await device.ui.get(leaving).wait('hidden', {
+    ...device,
+    visibleOr: [
+      'game-back-confirm',
+      ...visibleOr,
+      ...(leaving === BUILDER.root && !wasPack ? ['content-pack-order'] : []),
+      ...(leaving === LIBRARY.root && wasPlaytests ? [LIBRARY.home] : []),
+    ],
+  });
+}
+
 export async function openContentSection(
   device: ContentJourneyDevice,
   section: ContentJourneySection
@@ -256,8 +281,7 @@ export async function openContentSection(
       await result.expect.hidden(device);
       continue;
     }
-    await ui.get(Handles.navBack).wait('enabled', device);
-    await ui.get(Handles.navBack).tap(device);
+    await leaveCurrentRoot(device, [mark, choice]);
   }
   await ui.get(mark).expect.visible(device);
 }
@@ -301,14 +325,7 @@ export async function leaveContentStage(
   device: ContentJourneyDevice
 ): Promise<void> {
   await showContentHome(device);
-  const leaving = await visibleRoot(device);
-  await device.ui.get(Handles.navBack).wait('enabled', device);
-  await device.ui.get(Handles.navBack).tap(device);
-  if (leaving !== undefined)
-    await device.ui.get(leaving).wait('hidden', {
-      ...device,
-      visibleOr: ['game-back-confirm'],
-    });
+  await leaveCurrentRoot(device);
   await confirmExit(device);
 }
 

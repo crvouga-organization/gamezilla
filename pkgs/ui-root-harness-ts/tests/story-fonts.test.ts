@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { loadStoryFonts, type StoryFontSet } from '../storybook/story-fonts';
 
 function registeredFonts(load: StoryFontSet['load']): StoryFontSet {
@@ -62,4 +64,12 @@ test('font network failures propagate to the native Storybook loader', async () 
     registeredFonts(() => Promise.reject(failure))
   ).catch((error: unknown) => error);
   expect(result).toBe(failure);
+});
+
+test('all app @font-face stylesheets are registered upfront in ui-root fonts.ts', () => {
+  const fontsEntry = readFileSync(
+    resolve(import.meta.dirname, '../../ui-root-client-ts/src/fonts.ts'),
+    'utf8'
+  );
+  expect(fontsEntry).toContain('./social-sign-in-button/google-font.css');
 });

@@ -117,6 +117,9 @@ function botBoardPreparation(): void {
       })
     );
     expect(screen.getByText('Your fleet')).toBeDefined();
+    expect(screen.getByTestId('play-bots-mode').textContent).toContain(
+      'Play against bots'
+    );
     expect(filled()).toEqual(['game-session-start']);
     expect(calls).toEqual([]);
     fireEvent.click(screen.getByTestId('game-session-setup-random'));
