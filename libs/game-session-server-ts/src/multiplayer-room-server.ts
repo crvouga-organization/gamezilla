@@ -99,11 +99,14 @@ export function registerMatchRoomConsumers(
           game_id: string;
         }>`SELECT p.game_id FROM chess_multiplayer_players AS p
         JOIN spaces AS s ON s.host_member_id = p.owner_id WHERE s.id = ${change.spaceId}`);
-        for (const game of games)
-          await rooms.disconnect(
-            matchRoomTopic(game.game_id),
-            change.change === 'ended' ? null : change.memberId
-          );
+        await Promise.all(
+          games.map((game) =>
+            rooms.disconnect(
+              matchRoomTopic(game.game_id),
+              change.change === 'ended' ? null : change.memberId
+            )
+          )
+        );
       },
     })
   );

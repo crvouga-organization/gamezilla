@@ -10,12 +10,12 @@ import {
   getSpaceHost,
   isHost,
   memberId,
-  openSession,
   spaceIdArgs,
+  writeOpenSession,
 } from './space-mutation-helpers';
 import { isSpaceStopped } from './space-participation-policy';
 import { spaceActorOf } from './space-permission';
-import { changeSpaceRoomMembership } from './space-withdrawal';
+import { announceSpaceRoomMembership } from './space-withdrawal';
 import { playerJoinedEvent } from './telemetry';
 
 type SpaceHost = Awaited<ReturnType<typeof getSpaceHost>>;
@@ -98,12 +98,19 @@ export const joinSpaceMutation = defineMutation({
     assertSpaceNotStopped(row);
     const actorMemberId = memberId(env);
     const id = spaceUserEntityId(spaceId, actorMemberId);
-    const present = await tx.query(sql<{ readonly id: string }>`
-      SELECT id FROM spaces_users
-      WHERE id = ${id} AND deleted_at IS NULL
+    const present = await tx.query(sql<{
+      readonly id: string;
+      readonly participation_revision: number;
+      readonly deleted_at: string | null;
+    }>`
+      SELECT id, participation_revision, deleted_at FROM spaces_users
+      WHERE id = ${id}
       LIMIT 1
     `);
-    const alreadyParticipant = present.length > 0;
+    const existing = present[0];
+    const alreadyParticipant =
+      existing !== undefined && existing.deleted_at === null;
+    const participationRevision = existing?.participation_revision ?? 0;
     await assertMayJoin(ctx, spaceId);
     if (!alreadyParticipant) {
       await registerParticipant(ctx, spaceId, id, actorMemberId);
@@ -112,17 +119,33 @@ export const joinSpaceMutation = defineMutation({
       sql`UPDATE spaces_users SET joined = ${true} WHERE id = ${id} AND deleted_at IS NULL`
     );
     await transferHostIfHosting(ctx, row, spaceId, actorMemberId);
-    const [membershipEventId] = await settleAll([
-      changeSpaceRoomMembership({ tx, env }, spaceId, 'joined', actorMemberId),
-      openSession(tx, env, spaceId),
-    ]);
-    if (!alreadyParticipant)
-      await playerJoinedEvent.record(
+    const membershipEventId = env.createId();
+    const writes: Promise<unknown>[] = [
+      announceSpaceRoomMembership(
         { tx, env },
         {
           id: membershipEventId,
-          attributes: { 'space.id': spaceId, 'subject.id': env.actorId },
+          spaceId,
+          change: 'joined',
+          memberId: actorMemberId,
         }
+      ),
+      writeOpenSession(tx, env, {
+        spaceId,
+        joinAnnounced: false,
+        revision: participationRevision,
+      }),
+    ];
+    if (!alreadyParticipant)
+      writes.push(
+        playerJoinedEvent.record(
+          { tx, env },
+          {
+            id: membershipEventId,
+            attributes: { 'space.id': spaceId, 'subject.id': env.actorId },
+          }
+        )
       );
+    await settleAll(writes);
   },
 });

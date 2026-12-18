@@ -1,0 +1,4 @@
+{
+  "summary": "Mutation replay froze env.serverNow before authorization and pre-write reads ran, and match-game publishing dropped serverNow in favor of an earlier nowMs. Outbox events were stamped 70-180 ms before they were written, charging pre-save reads to delivery latency. Keep env.serverNow live on replay and forward serverNow when publishing match-game outbox events.",
+  "regressionTest": "libs/app-root-server-ts/tests/outbox-delivery-clock.test.ts"
+}

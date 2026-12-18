@@ -142,6 +142,9 @@ async function startRematch(
       timeControl: game.time_control ?? '',
       rematchOf: game.id,
       nowMs,
+      ...(ctx.env.serverNow === undefined
+        ? {}
+        : { serverNow: ctx.env.serverNow }),
       createId: ctx.env.createId,
       ...(rules.forPosition(game.fen).configuration === undefined
         ? {}

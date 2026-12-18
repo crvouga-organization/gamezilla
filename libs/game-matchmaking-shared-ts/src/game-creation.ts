@@ -31,22 +31,19 @@ export type NewMultiplayerGame = {
   readonly timeControl: string;
   readonly rematchOf: string | null;
   readonly nowMs: number;
+  readonly serverNow?: () => Date;
+  readonly preloadedRatings?: ReadonlyMap<string, string>;
   readonly createId?: () => string;
   readonly initialPosition?: string;
 };
 
-async function shownRatings(
+export async function readShownRatings(
   tx: SqlTx,
-  input: NewMultiplayerGame
+  people: readonly string[],
+  timeControl: string
 ): Promise<ReadonlyMap<string, string>> {
-  const control = matchChoiceOf(input.timeControl);
+  const control = matchChoiceOf(timeControl);
   if (control === null) return new Map();
-  const people = [
-    input.whiteId,
-    input.blackId,
-    input.redId,
-    input.blueId,
-  ].filter((person): person is string => Boolean(person));
   const ratings = await new MultiplayerRatingRepository(tx).readMany(
     people,
     control.ratingPool
@@ -57,6 +54,19 @@ async function shownRatings(
       formatMultiplayerRating(rating),
     ])
   );
+}
+
+async function shownRatings(
+  tx: SqlTx,
+  input: NewMultiplayerGame
+): Promise<ReadonlyMap<string, string>> {
+  const people = [
+    input.whiteId,
+    input.blackId,
+    input.redId,
+    input.blueId,
+  ].filter((person): person is string => Boolean(person));
+  return readShownRatings(tx, people, input.timeControl);
 }
 
 function startingPosition(
@@ -116,11 +126,11 @@ function ratingFields(
   };
 }
 
-async function initialMultiplayerGame(
-  tx: SqlTx,
+function buildInitialMultiplayerGame(
   input: NewMultiplayerGame,
-  rules: TurnGames
-): Promise<MultiplayerGame> {
+  rules: TurnGames,
+  ratings: ReadonlyMap<string, string>
+): MultiplayerGame {
   requirePlayers(input, rules);
   const gameRules = rules.forControl(input.timeControl);
   const simulation = rules.simulation(gameRules.id);
@@ -129,7 +139,6 @@ async function initialMultiplayerGame(
   const ms = timed ? startingMs(input.timeControl) : null;
   const position = startingPosition(input, gameRules, simulation);
   requireRecognizedPosition(position, gameRules, simulation);
-  const ratings = await shownRatings(tx, input);
   return {
     id: input.id,
     white_id: input.whiteId,
@@ -204,38 +213,48 @@ export async function createMultiplayerGame(
   input: NewMultiplayerGame,
   rules: TurnGames
 ): Promise<void> {
-  const game = await initialMultiplayerGame(tx, input, rules);
-  await insertGame(tx, game, input.nowMs);
-  await dealMultiplayerHands(tx, game, {
-    rules,
-    createId: input.createId,
-    nowMs: input.nowMs,
-  });
+  const ratings = input.preloadedRatings ?? (await shownRatings(tx, input));
+  const game = buildInitialMultiplayerGame(input, rules, ratings);
   const iso = new Date(input.nowMs).toISOString();
   const people = multiplayerPeople(game);
-  await tx.run(sql`INSERT INTO chess_multiplayer_players (id, owner_id, game_id, created_at, updated_at, deleted_at)
-    VALUES ${join(people.map((ownerId) => sql`(${ownerId}, ${ownerId}, ${game.id}, ${iso}, ${iso}, ${null})`))}
-    ON CONFLICT (id) DO UPDATE SET game_id = excluded.game_id, updated_at = excluded.updated_at`);
-  await changeAvailabilities(tx, {
-    ownerIds: people,
-    available: false,
-    nowMs: input.nowMs,
-  });
-  await scheduleMultiplayerDeadline(tx, game, input.nowMs);
-  await scheduleMultiplayerNotices(
-    tx,
-    { before: null, after: game },
-    input.nowMs
-  );
-  await announceGame(tx, game, input);
-  if (input.createId !== undefined)
-    await publishMatchGame(
-      {
-        tx,
-        env: { now: () => new Date(input.nowMs), createId: input.createId },
-      },
-      game
-    );
+  const writes: Promise<unknown>[] = [
+    insertGame(tx, game, input.nowMs),
+    dealMultiplayerHands(tx, game, {
+      rules,
+      createId: input.createId,
+      nowMs: input.nowMs,
+    }),
+    tx.run(sql`INSERT INTO chess_multiplayer_players (id, owner_id, game_id, created_at, updated_at, deleted_at)
+      VALUES ${join(people.map((ownerId) => sql`(${ownerId}, ${ownerId}, ${game.id}, ${iso}, ${iso}, ${null})`))}
+      ON CONFLICT (id) DO UPDATE SET game_id = excluded.game_id, updated_at = excluded.updated_at`),
+    changeAvailabilities(tx, {
+      ownerIds: people,
+      available: false,
+      nowMs: input.nowMs,
+    }),
+    scheduleMultiplayerDeadline(tx, game, input.nowMs),
+    scheduleMultiplayerNotices(tx, { before: null, after: game }, input.nowMs),
+    announceGame(tx, game, input),
+    ...(input.createId === undefined
+      ? []
+      : [
+          publishMatchGame(
+            {
+              tx,
+              env: {
+                now: () => new Date(input.nowMs),
+                createId: input.createId,
+                ...(input.serverNow === undefined
+                  ? {}
+                  : { serverNow: input.serverNow }),
+              },
+            },
+            game
+          ),
+        ]),
+  ];
+  await Promise.allSettled(writes);
+  await Promise.all(writes);
 }
 
 async function announceGame(

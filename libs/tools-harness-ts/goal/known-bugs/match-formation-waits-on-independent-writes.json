@@ -1,0 +1,4 @@
+{
+  "summary": "Accepting a formed match executed its eligibility/rating reads and game, player, availability, outbox and search-projection writes sequentially, causing chess.form-opponent-match to take over 10 database round trips and miss the 150 ms delivery target. Pipeline independent formation reads and writes into single waves and stamp the published match event with live serverNow.",
+  "regressionTest": "libs/game-matchmaking-shared-ts/tests/formation-statements.test.ts"
+}
