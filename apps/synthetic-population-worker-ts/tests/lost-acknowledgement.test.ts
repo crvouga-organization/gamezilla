@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import type { ManagedSession } from '@apps/synthetic-population-worker-ts/managed-session';
 import * as z from 'zod';
 import { present } from '../src/present';
+import { lostMoveAcknowledgement } from './lost-acknowledgement';
 import { runtimeBackend } from './runtime-backend';
 import {
   awaitRuntimeUsers,
@@ -48,3 +49,12 @@ test('a lost move acknowledgement retries the ordinary upload with one effective
     await backend.close();
   }
 }, 60_000);
+
+test('a body-less preflight to the mutation endpoint is not read as an upload', async () => {
+  const acknowledgement = lostMoveAcknowledgement();
+  acknowledgement.arm();
+  const preflight = new Request('http://localhost/api/mutations', {
+    method: 'OPTIONS',
+  });
+  expect(await acknowledgement.observe(preflight)).toBeNull();
+});

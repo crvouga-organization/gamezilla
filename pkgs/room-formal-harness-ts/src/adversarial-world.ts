@@ -149,6 +149,7 @@ export class AdversarialWorld {
       clock: this.time.clock,
       timers: this.time.timers,
       effectHandlers: [schedule.handler],
+      onError: (error) => this.record(error),
     });
     schedule.bindInject((command) => this.server.injectCommand(command));
     await this.guard(() => this.server.ready);
