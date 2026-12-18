@@ -199,6 +199,10 @@ jobs:
             demand=$((demand + count))
           done
           echo "runs=$demand" >> "$GITHUB_OUTPUT"
+      - name: Select the renderer before planning Storybook
+        if: env.VERIFY_CI_STAGE == 'nightly' && env.VERIFY_NIGHTLY_VISUAL_MATRIX != 'true'
+        uses: ./.github/actions/visual-renderer
+        timeout-minutes: 2
       - name: Plan all owners once
         id: plan
         env:

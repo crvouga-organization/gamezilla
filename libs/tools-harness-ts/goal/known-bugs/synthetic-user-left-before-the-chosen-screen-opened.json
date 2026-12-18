@@ -1,0 +1,4 @@
+{
+  "summary": "A game menu choice began to open its screen after a paint, while Synthetic Users still looked for the search hub the moment they tapped. They found none, left their space and never entered matchmaking.",
+  "regressionTest": "libs/synthetic-population-behavior-shared-ts/tests/game-automation.test.ts"
+}
