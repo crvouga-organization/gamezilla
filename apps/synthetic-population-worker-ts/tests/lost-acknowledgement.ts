@@ -22,7 +22,11 @@ export function lostMoveAcknowledgement() {
     accepted: () => accepted,
     attempts: () => attempts,
     async observe(request: Request) {
-      if (new URL(request.url).pathname !== '/api/mutations') return null;
+      if (
+        request.method !== 'POST' ||
+        new URL(request.url).pathname !== '/api/mutations'
+      )
+        return null;
       const body = mutationBatchSchema.parse(await request.clone().json());
       const move = body.mutations.find(
         (mutation) =>
