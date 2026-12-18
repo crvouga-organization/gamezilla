@@ -35,6 +35,7 @@ export async function rateFinishedGame(
     )
   );
   const deltas: Partial<MultiplayerGame> = {};
+  const writes: Promise<void>[] = [];
   for (const [index, side] of sides.entries()) {
     const player = present(prior[index], 'prior[index]');
     const results = sides.flatMap((opponent, other) => {
@@ -47,15 +48,18 @@ export async function rateFinishedGame(
       ];
     });
     const next = rateMultiplayerRound(player, results);
-    await ratings.write(
-      multiplayerOwner(game, side),
-      control.ratingPool,
-      next,
-      nowMs
+    writes.push(
+      ratings.write(
+        multiplayerOwner(game, side),
+        control.ratingPool,
+        next,
+        nowMs
+      )
     );
     Object.assign(deltas, {
       [`${side}_rating_diff`]: next.rating - player.rating,
     });
   }
+  await Promise.all(writes);
   return { ...game, ...deltas };
 }
