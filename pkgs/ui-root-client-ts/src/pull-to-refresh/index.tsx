@@ -175,6 +175,7 @@ function PullDial(props: {
     >
       <svg
         class={props.spinning ? 'pullRefreshSpinning' : 'pullRefreshPetals'}
+        data-activity-motion={props.spinning ? '' : undefined}
         viewBox={ACTIVITY_VIEWBOX}
         fill="currentColor"
         aria-hidden="true"

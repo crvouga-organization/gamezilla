@@ -123,6 +123,10 @@ test('ScrollView pulls down, triggers onRefresh with cues, shows spinner, and se
   expect(content).toHaveAttribute('data-pull-refreshing');
   const spinner = mustQuery('[data-component="PullToRefreshSpinner"]');
   expect(spinner).toHaveAttribute('data-spinning', 'true');
+  expect(spinner.querySelector('svg')).toHaveAttribute(
+    'data-activity-motion',
+    ''
+  );
   expect(spinner.className).not.toContain('loadingReveal');
   expect(
     screen.getByRole('status', { name: 'Refreshing…' })

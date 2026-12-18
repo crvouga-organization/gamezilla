@@ -34,8 +34,8 @@ export type SpinnerProps = {
    */
   decorative?: boolean | undefined;
   /**
-   * While activity is quiet, hold the dial still instead of writing the label
-   * out. For a slot with no room for words, such as a bar.
+   * While activity is quiet, keep the dial instead of writing the label out.
+   * For a slot with no room for words, such as a bar. The dial still steps.
    */
   dialOnly?: boolean | undefined;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
@@ -58,11 +58,12 @@ function colorClass(color: SpinnerColor): string {
   return color === 'current' ? '' : toneClass(color);
 }
 
-function SpinnerPetals(props: { still: boolean }): JSX.Element {
+function SpinnerPetals(): JSX.Element {
   const delay = useSharedSpinnerDelay();
   return (
     <svg
-      class={props.still ? 'size-full' : `${styles['petals']} size-full`}
+      class={`${styles['petals']} size-full`}
+      data-activity-motion=""
       viewBox={ACTIVITY_VIEWBOX}
       fill="currentColor"
       aria-hidden="true"
@@ -120,14 +121,15 @@ function spinnerAccessibility(
  * - `label`: the accessible name ("Loading…" when unset). `decorative`
  *   hides it from assistive tech where the host already says it is busy.
  * - `dialOnly`: never write the label out. Quiet activity (before the first
- *   interaction after a cold load) otherwise shows it as text.
+ *   interaction after a cold load) otherwise shows it as text. The dial,
+ *   whenever it is on screen, steps.
  *
  * A standalone spinner stays invisible until it has outlasted the reveal
  * delay (`loadingReveal`), so a wait the device answers at once never
  * flashes; a `decorative` one sits in a control that owns its own timing.
- * Under `prefers-reduced-motion` the ring holds still. Mount under a
- * {@link SpinnerProvider} to keep the phase continuous when sibling loading
- * states swap.
+ * The step is the status, so reduced motion does not hold the ring still.
+ * Mount under a {@link SpinnerProvider} to keep the phase continuous when
+ * sibling loading states swap.
  *
  * @example
  * ```tsx
@@ -165,7 +167,7 @@ export function Spinner(props: SpinnerProps): JSX.Element {
         data-activity-indicator=""
         {...spinnerAccessibility(props.decorative === true, label())}
       >
-        <SpinnerPetals still={quiet} />
+        <SpinnerPetals />
       </span>
     </Show>
   );

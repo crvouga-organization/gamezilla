@@ -23,13 +23,3 @@
     transform: rotate(360deg);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .petals {
-    animation: none;
-  }
-}
-
-:global([data-reduced-motion="true"]) .petals {
-  animation: none;
-}

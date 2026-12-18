@@ -472,11 +472,6 @@
 .thinking > span:nth-child(3) {
   animation-delay: calc(var(--ui-duration-breathe) / 3);
 }
-@media (prefers-reduced-motion: reduce) {
-  .thinking > span {
-    animation: none;
-  }
-}
 
 @keyframes breathe {
   0%,

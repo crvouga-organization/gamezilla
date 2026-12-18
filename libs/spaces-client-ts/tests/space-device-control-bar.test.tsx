@@ -461,6 +461,9 @@ test.each([
     const toast = () =>
       document.querySelector('[data-component="SpaceSessionNotice"]');
     expect(syncSpinner()?.closest('header')).toBeTruthy();
+    expect(
+      syncSpinner()?.querySelector('svg')?.getAttribute('data-activity-motion')
+    ).toBe('');
     expect(toast()).toBeNull();
     expect(screen.queryByText('Offline')).toBeNull();
     setChecking(false);
@@ -501,7 +504,9 @@ test.each([
     expect(
       screen.getByTestId('space-device-control-status').textContent
     ).not.toContain('Waiting for the space to sync');
-    expect(syncSpinner()?.querySelector('svg')).toBeTruthy();
+    const dial = syncSpinner()?.querySelector('svg');
+    expect(dial?.getAttribute('data-activity-motion')).toBe('');
+    expect(dial?.getAttribute('class')).not.toBe('size-full');
   }
 );
 

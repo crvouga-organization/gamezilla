@@ -386,9 +386,10 @@
   transform: none;
 }
 
-[data-reduced-motion="true"] *,
-[data-reduced-motion="true"] *::before,
-[data-reduced-motion="true"] *::after {
+/* A visible activity mark is the status. Stopping it leaves a frozen spinner. */
+[data-reduced-motion="true"] :not([data-activity-motion]),
+[data-reduced-motion="true"] :not([data-activity-motion])::before,
+[data-reduced-motion="true"] :not([data-activity-motion])::after {
   animation: none !important;
   transition: none !important;
   scroll-behavior: auto !important;

@@ -122,9 +122,59 @@ describe('Spinner ring and provider', () => {
       .getByRole('status', { name: 'Loading…' })
       .querySelector('svg');
     if (svg === null) throw new Error('spinner has no svg');
+    expect(svg.getAttribute('data-activity-motion')).toBe('');
     expect(cssOf(svg)).toContain(
       `animation-delay:-${300 % SPIN_DURATION_MS}ms`
     );
+  });
+
+  // regression: frozen-visible-spinner
+  test('a dial on screen steps before the first tap', () => {
+    renderUi(() => (
+      <SpinnerProvider quietActivity={() => true}>
+        <Spinner
+          dialOnly
+          label="Waiting for the space to sync…"
+          dataSet={{ testid: 'bar' }}
+        />
+      </SpinnerProvider>
+    ));
+    const svg = screen.getByTestId('bar').querySelector('svg');
+    if (svg === null) throw new Error('quiet dial has no svg');
+    expect(svg.getAttribute('data-activity-motion')).toBe('');
+    const classes = svg.getAttribute('class')?.split(/\s+/) ?? [];
+    expect(classes).toContain('size-full');
+    expect(classes.length).toBeGreaterThan(1);
+    expect(screen.getByTestId('bar').textContent).not.toContain(
+      'Waiting for the space to sync'
+    );
+  });
+
+  test('stylesheets do not stop a visible activity mark', async () => {
+    const read = (path: string) =>
+      Bun.file(new URL(path, import.meta.url)).text();
+    const spinner = await read(
+      '../../ui-root-client-ts/src/spinner/spinner.module.css'
+    );
+    const motion = await read('../../ui-root-client-ts/src/motion.css');
+    const skin = await read('../../ui-root-client-ts/skin.css');
+    const harness = await read(
+      '../../ui-shell-client-ts/src/harness-opening.css'
+    );
+    const browser = await read(
+      '../../ui-shell-client-ts/src/browser-opening.css'
+    );
+    const thinking = await read(
+      '../../game-ui-client-ts/src/game-ui.module.css'
+    );
+    for (const css of [spinner, harness, browser, thinking]) {
+      expect(css).not.toContain('animation: none');
+    }
+    expect(motion).not.toMatch(
+      /pullRefreshSpinning[\s\S]{0,120}animation:\s*none/
+    );
+    expect(skin).toContain(':not([data-activity-motion])');
+    expect(skin).not.toContain('[data-reduced-motion="true"] *');
   });
 });
 
