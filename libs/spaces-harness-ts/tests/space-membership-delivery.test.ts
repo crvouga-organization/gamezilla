@@ -236,3 +236,56 @@ test('a guest join reaches its room without queueing behind those awaiting depar
     await world.close();
   }
 });
+
+// regression: space-departure-called-its-room-twice
+test('a departure reaches its room in one call', async () => {
+  const world = await openDeliveryWorld();
+  const guest = '0b6f1f52-52f4-4c43-9d55-0d4d4a6d8a57';
+  const calls: string[] = [];
+  const change = (kind: 'joined' | 'left') =>
+    world.db.transaction(async (raw) => {
+      const { tx } = wrapMutationDb(raw, world.env);
+      await changeSpaceRoomMembership(
+        { tx, env: world.env },
+        world.spaceId,
+        kind,
+        guest
+      );
+    });
+  try {
+    const registry = new OutboxConsumerRegistry();
+    registerSpaceWithdrawal(registry, {
+      ...world.node.services,
+      send: (topic, id, payload) => {
+        calls.push('send');
+        return world.node.services.send(topic, id, payload);
+      },
+      disconnect: (topic, identity) => {
+        calls.push('disconnect');
+        return world.node.services.disconnect(topic, identity);
+      },
+      sendAndDisconnect: (topic, id, payload, identity) => {
+        calls.push(`send and disconnect ${identity}`);
+        return world.node.services.sendAndDisconnect(
+          topic,
+          id,
+          payload,
+          identity
+        );
+      },
+    });
+    await world.drain(registry);
+    await change('joined');
+    await world.drain(registry);
+    calls.length = 0;
+
+    await change('left');
+    expect((await world.drain(registry)).processed).toBe(1);
+    expect(calls).toEqual([`send and disconnect ${guest}`]);
+    expect(
+      spaceSeatMemberIds(await world.node.services.read(world.topic))
+    ).not.toContain(guest);
+  } finally {
+    await world.close();
+  }
+});

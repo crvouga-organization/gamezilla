@@ -305,13 +305,14 @@ async function commitPreparedClaim(
       finish(false);
       return prepared.result;
     }
-    const result =
-      consumer.writesNothing === true
-        ? await completePassedOnClaim(args, consumer, prepared)
-        : await commitLockedTx(args, () => undefined, {
-            preparedHandler: prepared.runBound,
-            preloadedEvent: prepared.event,
-          });
+    if (consumer.writesNothing === true) {
+      finish(true);
+      return await completePassedOnClaim(args, consumer, prepared);
+    }
+    const result = await commitLockedTx(args, () => undefined, {
+      preparedHandler: prepared.runBound,
+      preloadedEvent: prepared.event,
+    });
     finish(result.processed > 0);
     return result;
   } catch (error) {

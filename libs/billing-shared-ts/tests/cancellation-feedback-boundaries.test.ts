@@ -47,6 +47,7 @@ const rooms: RoomsPort = {
   setAvailability: forbidRooms,
   send: forbidRooms,
   disconnect: forbidRooms,
+  sendAndDisconnect: forbidRooms,
   eraseIdentity: forbidRooms,
 };
 

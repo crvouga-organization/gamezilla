@@ -1,0 +1,4 @@
+{
+  "summary": "A delivery that only tells a room of a change was timed until the database had recorded it as sent, so a change already on its way to people was judged by one more database answer. It is now timed until the room has taken it.",
+  "regressionTest": "libs/app-root-server-ts/tests/outbox-delivery-clock.test.ts"
+}

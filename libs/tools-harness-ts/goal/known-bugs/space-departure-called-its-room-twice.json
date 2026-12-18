@@ -1,0 +1,4 @@
+{
+  "summary": "A departure from a space was told to its room and then, after that answer, the room was asked again to disconnect who left, so passing the change on waited on two room calls in turn. One call now applies the change and disconnects.",
+  "regressionTest": "libs/spaces-harness-ts/tests/space-membership-delivery.test.ts"
+}

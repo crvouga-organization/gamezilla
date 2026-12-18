@@ -23,6 +23,9 @@ const NO_ROOMS: RoomsArg = {
   disconnect: async () => {
     throw new Error('unused');
   },
+  sendAndDisconnect: async () => {
+    throw new Error('unused');
+  },
   eraseIdentity: async () => {
     throw new Error('unused');
   },

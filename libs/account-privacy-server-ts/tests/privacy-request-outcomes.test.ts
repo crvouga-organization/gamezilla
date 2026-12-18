@@ -37,6 +37,7 @@ const NO_ROOMS: RoomServicePort = {
   setAvailability: roomsNotUsed,
   send: roomsNotUsed,
   disconnect: roomsNotUsed,
+  sendAndDisconnect: roomsNotUsed,
   eraseIdentity: roomsNotUsed,
 };
 

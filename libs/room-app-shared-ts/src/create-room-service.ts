@@ -58,6 +58,34 @@ function roomServiceRequest(topic: string, input: object): Request {
   });
 }
 
+type RoomCall = (topic: string, input: object) => Promise<Response>;
+
+function disconnectWith(call: RoomCall): RoomServicePort['disconnect'] {
+  return async (topic, identity) => {
+    const response = await call(topic, { operation: 'disconnect', identity });
+    await response.body?.cancel();
+  };
+}
+
+function sendAndDisconnectWith(
+  call: RoomCall
+): RoomServicePort['sendAndDisconnect'] {
+  const disconnect = disconnectWith(call);
+  return async (topic, commandId, payload, identity) => {
+    const response = await call(topic, {
+      operation: 'send',
+      commandId,
+      payload,
+      disconnect: identity,
+    });
+    const body: unknown = await response.json();
+    const receipt = requireRoomServiceReceipt(body);
+    if (!isPlainRecord(body) || body['disconnected'] !== true)
+      await disconnect(topic, identity);
+    return receipt;
+  };
+}
+
 export function roomServiceClient(
   deliver: (topic: string, request: Request) => Promise<Response>
 ): RoomServicePort {
@@ -70,6 +98,7 @@ export function roomServiceClient(
     return response;
   };
   return {
+    sendAndDisconnect: sendAndDisconnectWith(call),
     async setAvailability(topic, available) {
       const response = await call(topic, {
         operation: 'availability',
@@ -100,9 +129,6 @@ export function roomServiceClient(
       });
       await response.body?.cancel();
     },
-    async disconnect(topic, identity) {
-      const response = await call(topic, { operation: 'disconnect', identity });
-      await response.body?.cancel();
-    },
+    disconnect: disconnectWith(call),
   };
 }

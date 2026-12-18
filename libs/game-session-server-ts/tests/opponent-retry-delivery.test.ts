@@ -35,6 +35,7 @@ const ROOMS: RoomServicePort = {
   send: async () => ({ ok: true, state: {} }),
   read: async () => ({}),
   disconnect: async () => undefined,
+  sendAndDisconnect: async () => ({ ok: true, state: {} }),
   setAvailability: async () => undefined,
   eraseIdentity: async () => undefined,
 };
