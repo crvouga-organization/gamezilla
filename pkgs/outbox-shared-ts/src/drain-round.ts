@@ -9,6 +9,7 @@ import {
 } from './ensure-deliveries';
 
 export const OUTBOX_DRAIN_ROUND_LEASE_MS = 5 * 60_000;
+export const OUTBOX_COMMIT_LAG_MS = 5 * 60_000;
 
 const SCHEDULED_ROUND = 'scheduled';
 
@@ -36,7 +37,9 @@ export async function runOutboxDrainRound<T>(
   const acquired = await acquireRound(deps, holder, startedMs);
   if (acquired === null) return { ran: false };
   const reconcileSinceMs =
-    (acquired.reconciledUntilMs ?? startedMs) - OUTBOX_RECONCILIATION_WINDOW_MS;
+    acquired.reconciledUntilMs === null
+      ? startedMs - OUTBOX_RECONCILIATION_WINDOW_MS
+      : acquired.reconciledUntilMs - OUTBOX_COMMIT_LAG_MS;
   let value: T;
   try {
     value = await run({ reconcileSinceMs });
