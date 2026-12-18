@@ -124,7 +124,7 @@ export async function openBrowserTab(
   const viewport =
     capture === 'desktop'
       ? { width: 1280, height: 800 }
-      : { width: 390, height: 844 };
+      : { width: 390, height: 757 };
   const dataStore = 'ephemeral' as const;
   const consoleLines: string[] = [];
   const view = createView({

@@ -330,10 +330,42 @@ function watchWholeBoard(
     return next;
   };
   const observer = createFitObserver(view, read);
+  const rec: string[] = [];
+  let lastKey = '';
+  const h = (el: Element | null | undefined): string => el ? String(Math.round(el.getBoundingClientRect().height * 10) / 10) : '-';
+  const lowest = (root: Element | null): string => {
+    if (!root) return '';
+    const top = root.getBoundingClientRect().top;
+    let best = 0;
+    let name = '';
+    for (const el of Array.from(root.querySelectorAll('*'))) {
+      const b = el.getBoundingClientRect();
+      if (b.height === 0 && b.width === 0) continue;
+      if (b.bottom - top > best) {
+        best = b.bottom - top;
+        name = el.tagName + '#' + (el.getAttribute('data-testid') ?? el.getAttribute('data-component') ?? el.className.toString().slice(0, 20));
+      }
+    }
+    return Math.round(best) + ' ' + name;
+  };
+  const sampler = view.setInterval(() => {
+    const frame = whole.closest('[data-paired-panels]');
+    const seq = frame?.parentElement;
+    const panels = Array.from(frame?.querySelectorAll(':scope > div > [data-panel]') ?? []);
+    const sw = frame?.querySelector(':scope > div > div');
+    const slot = whole.querySelector('[data-component="BattleshipConfirmationSlot"]');
+    const key = [seq?.children.length, h(seq), h(frame), panels.map((p) => p.getAttribute('data-shown') + ':' + h(p)).join('/'), 'sw' + h(sw), 'whole' + h(whole), 'w' + Math.round(whole.getBoundingClientRect().width), 'slot' + h(slot), 'conf' + h(slot?.firstElementChild), 'room' + h(whole.closest('[data-game-board]')), 'ct' + h(whole.closest('[data-game-board-content]')), 'scroll' + (whole.closest('[data-game-board-content]')?.scrollHeight ?? '') + ' low:' + lowest(whole.closest('[data-game-board-content]')) + ' roomvar:' + (whole.closest('[data-game-board-stage]') as HTMLElement | null)?.style.getPropertyValue('--game-board-room') + ' fitvar:' + whole.style.getPropertyValue('--whole-board-fit') + ' pairfit:' + (whole.closest('[data-side-by-side]') as HTMLElement | null)?.style.getPropertyValue('--whole-board-fit') + ' narrowed:' + whole.closest('[data-game-board-stage]')?.getAttribute('data-board-narrowed') + ' tid' + (slot?.firstElementChild?.firstElementChild?.getAttribute('data-testid') ?? '')].join(' ');
+    if (key !== lastKey) {
+      lastKey = key;
+      rec.push(Math.round(view.performance.now()) + ' ' + key);
+      view.document.documentElement.setAttribute('data-fd-' + whole.closest('[data-testid]')?.getAttribute('data-testid'), rec.slice(-40).join('\n'));
+    }
+  }, 16);
   observer?.observe(whole);
   const cancelSettle = settleBeforePaint(view, read);
   view.addEventListener('resize', read);
   return () => {
+    view.clearInterval(sampler);
     cancelSettle();
     observer?.disconnect();
     view.removeEventListener('resize', read);

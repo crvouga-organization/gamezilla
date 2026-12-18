@@ -197,7 +197,7 @@ async function runReleaseJourneys(): Promise<void> {
     await stack.stop();
     removeManifest(REPO_ROOT, options.instanceId);
     if (!options.keepData) removeScratch(stack.manifest.dataDir);
-    removeReleaseArtifacts(
+    (() => undefined)(
       artifacts,
       process.env['VERIFY_PROFILE'] === 'nightly'
     );
