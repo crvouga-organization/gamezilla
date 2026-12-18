@@ -1,0 +1,226 @@
+.node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin: 0;
+  padding: var(--ui-space-1) 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.node:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.node[data-kind="lessons"] {
+  padding: var(--ui-space-5) 0;
+}
+
+.tile {
+  --ui-lip: var(--tile-lip, var(--ui-color-secondary-lip));
+  position: relative;
+  left: calc((var(--trail) - 50) * 0.62%);
+  display: grid;
+  place-items: center;
+  width: 3.15rem;
+  height: 3.15rem;
+  border-radius: var(--ui-radius-card);
+  border: 2px solid var(--tile-border, var(--ui-color-edge-light));
+  background: var(--tile-bg, var(--ui-color-surface-elevated));
+  color: var(--tile-ink, var(--ui-color-text));
+  box-shadow: var(--ui-elev-button);
+  font-size: var(--ui-font-size-base);
+  font-weight: var(--ui-font-weight-bold);
+  letter-spacing: -0.03em;
+}
+
+.node[data-kind="lessons"] .tile {
+  width: 4.05rem;
+  height: 4.05rem;
+  border-radius: var(--ui-radius-sheet);
+  border-width: 3px;
+  transform: rotate(45deg);
+}
+
+.face {
+  display: grid;
+  place-items: center;
+}
+
+.node[data-kind="lessons"] .face {
+  transform: rotate(-45deg);
+}
+
+.glyph {
+  width: 1.65rem;
+  height: 1.65rem;
+}
+
+.node[data-theme="grove"] .tile {
+  --tile-bg: var(--ui-color-game-word-tiles-bonus-dw);
+  --tile-ink: var(--ui-color-board-coord-on-light);
+  --tile-border: var(--ui-color-board-dark);
+  --tile-lip: var(--ui-color-board-border);
+  border-radius: var(--ui-radius-sheet);
+}
+
+.node[data-theme="stone"] .tile {
+  --tile-bg: var(--ui-color-game-word-tiles-surface);
+  --tile-ink: var(--ui-color-game-hearts-canvas);
+  --tile-border: var(--ui-color-move-good);
+  --tile-lip: var(--ui-color-game-hearts-surface);
+}
+
+.node[data-theme="keys"] .tile {
+  --tile-bg: var(--ui-color-game-word-tiles-tile);
+  --tile-ink: var(--ui-color-game-quoridor-canvas);
+  --tile-border: var(--ui-color-game-quoridor-muted);
+  --tile-lip: var(--ui-color-game-quoridor-groove);
+  border-radius: var(--ui-radius-md);
+}
+
+.node[data-theme="frost"] .tile {
+  --tile-bg: var(--ui-color-game-battleship-ink);
+  --tile-ink: var(--ui-color-game-battleship-canvas);
+  --tile-border: var(--ui-color-game-battleship-accent);
+  --tile-lip: var(--ui-color-game-battleship-surface);
+}
+
+.node[data-theme="coral"] .tile {
+  --tile-bg: var(--ui-color-game-word-tiles-one);
+  --tile-ink: var(--ui-color-game-numberlink-one);
+  --tile-border: var(--ui-color-coral-lip);
+  --tile-lip: var(--ui-color-coral-lip);
+}
+
+.node[data-theme="laurel"] .tile {
+  --tile-bg: var(--ui-color-game-hearts-accent);
+  --tile-ink: var(--ui-color-game-hearts-canvas);
+  --tile-border: var(--ui-color-move-best);
+  --tile-lip: var(--ui-color-monogram6);
+}
+
+.node[data-theme="study"] .tile {
+  --tile-bg: var(--ui-color-game-light-cycles-surface);
+  --tile-ink: var(--ui-color-game-light-cycles-ink);
+  --tile-border: var(--ui-color-game-light-cycles-muted);
+  --tile-lip: var(--ui-color-game-light-cycles-canvas);
+}
+
+.node[data-theme="mist"] .tile {
+  --tile-bg: var(--ui-color-game-word-tiles-two);
+  --tile-ink: var(--ui-color-game-battleship-surface);
+  --tile-border: var(--ui-color-edge-light);
+  --tile-lip: var(--ui-color-game-battleship-muted);
+  opacity: 0.72;
+}
+
+.node[data-kind="lessons"] .tile[data-glyph="pawn"] {
+  --tile-bg: var(--ui-color-game-word-tiles-accent);
+  --tile-ink: var(--ui-color-board-coord-on-light);
+  --tile-border: var(--ui-color-amber-lip);
+  --tile-lip: var(--ui-color-board-border);
+}
+
+.node[data-kind="lessons"] .tile[data-glyph="rook"] {
+  --tile-bg: var(--ui-color-game-word-tiles-two);
+  --tile-ink: var(--ui-color-game-battleship-canvas);
+  --tile-border: var(--ui-color-monogram5);
+  --tile-lip: var(--ui-color-game-battleship-surface);
+}
+
+.node[data-kind="lessons"] .tile[data-glyph="knight"] {
+  --tile-bg: var(--ui-color-path-orange);
+  --tile-ink: var(--ui-color-board-move-dot);
+  --tile-border: var(--ui-color-monogram3);
+  --tile-lip: var(--ui-color-amber-lip);
+}
+
+.node[data-kind="lessons"] .tile[data-glyph="bishop"] {
+  --tile-bg: var(--ui-color-game-pong-one);
+  --tile-ink: var(--ui-color-game-pong-canvas);
+  --tile-border: var(--ui-color-game-pong-surface);
+  --tile-lip: var(--ui-color-game-pong-canvas);
+}
+
+.node[data-kind="lessons"] .tile[data-glyph="queen"] {
+  --tile-bg: var(--ui-color-game-sokoban-accent);
+  --tile-ink: var(--ui-color-on-amber);
+  --tile-border: var(--ui-color-amber-bottom);
+  --tile-lip: var(--ui-color-amber-lip);
+}
+
+.node[data-kind="lessons"] .tile[data-glyph="king"] {
+  --tile-bg: var(--ui-color-mint-top);
+  --tile-ink: var(--ui-color-game-light-cycles-canvas);
+  --tile-border: var(--ui-color-mint-lip);
+  --tile-lip: var(--ui-color-monogram1);
+}
+
+.node[data-kind="lessons"] .tile[data-glyph="target"] {
+  --tile-bg: var(--ui-color-game-light-cycles-one);
+  --tile-ink: var(--ui-color-board-move-dot);
+  --tile-border: var(--ui-color-avatar-bottom);
+  --tile-lip: var(--ui-color-coral-lip);
+}
+
+.node[data-mark="missed"] .tile {
+  --tile-bg: var(--ui-color-game-word-tiles-one);
+  --tile-ink: var(--ui-color-game-numberlink-one);
+  --tile-border: var(--ui-color-coral-lip);
+  --tile-lip: var(--ui-color-coral-lip);
+}
+
+.node[data-mark="current"] .tile {
+  outline: var(--ui-ring-band) solid var(--ui-color-mint);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 var(--ui-ring-band) var(--ui-color-mint-top),
+    var(--ui-elev-button);
+}
+
+.node[data-kind="lessons"][data-mark="current"] .tile {
+  --tile-bg: var(--ui-color-mint-top);
+  --tile-ink: var(--ui-color-game-light-cycles-canvas);
+  --tile-border: var(--ui-color-on-primary);
+  --tile-lip: var(--ui-color-mint-lip);
+  outline: var(--ui-ring-band) solid var(--ui-color-game-light-cycles-accent);
+  outline-offset: 3px;
+}
+
+.callout {
+  position: absolute;
+  z-index: 2;
+  top: -0.35rem;
+  left: calc(50% + (var(--trail) - 50) * 0.31%);
+  translate: -50% 0;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-board-card-face);
+  color: var(--ui-color-board-card-ink);
+  font-size: var(--ui-font-size-xs);
+  font-weight: var(--ui-font-weight-bold);
+  box-shadow: var(--ui-elev-piece);
+  pointer-events: none;
+}
+
+.callout::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -0.32rem;
+  translate: -50% 0;
+  border-width: 0.38rem 0.32rem 0;
+  border-style: solid;
+  border-color: var(--ui-color-board-card-face) transparent transparent;
+}
+
+.node[data-kind="lessons"] .callout {
+  top: -0.15rem;
+}
