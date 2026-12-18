@@ -40,6 +40,14 @@ function unescape(text: string): string {
   return text.replace(/&(?:amp|lt|gt|quot|#39);/g, (e) => ENTITIES[e] ?? e);
 }
 
+function withoutTags(markup: string): string {
+  let text = markup;
+  for (let pass = 0; pass < markup.length; pass++) {
+    text = text.replace(/<[^>]*>/g, '');
+  }
+  return text;
+}
+
 function attributes(tag: string): ReadonlyMap<string, string> {
   const found = new Map<string, string>();
   for (const match of tag.matchAll(/([a-z-]+)="([^"]*)"/g))
@@ -73,9 +81,7 @@ export function boardShownIn(
       mark: MARKS[attrs.get('data-tone') ?? ''] ?? 'open',
       ship: namedShip(label),
       label,
-      glyph: unescape(
-        present(match[2], 'match[2]').replace(/<[^>]*>/g, '')
-      ).trim(),
+      glyph: unescape(withoutTags(present(match[2], 'match[2]'))).trim(),
       enabled: attrs.get('aria-disabled') === 'false',
     };
   }
