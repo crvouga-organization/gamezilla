@@ -12,6 +12,7 @@ export type ComposedSubClients = {
   readonly Chrome: SubProvider;
   readonly Session: SubProvider;
   readonly tabsDocks: readonly Component[];
+  readonly tabsDockPlaces: readonly Component[];
   readonly prefetch: () => Promise<void>;
 };
 
@@ -69,6 +70,9 @@ export function composeSubClients(
     Chrome: nest(subs.flatMap((c) => (c.chrome ? [c.chrome] : []))),
     Session: nest(subs.flatMap((c) => (c.session ? [c.session] : []))),
     tabsDocks: subs.flatMap((c) => (c.tabsDock ? [c.tabsDock] : [])),
+    tabsDockPlaces: subs.flatMap((c) =>
+      c.tabsDockPlace ? [c.tabsDockPlace] : []
+    ),
     prefetch: async () => {
       const pending = subs.flatMap((client) => {
         const load = client.prefetch;

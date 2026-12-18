@@ -85,11 +85,20 @@ function TabDeckDocks(props: { readonly shown: boolean }): JSX.Element {
   const subs = useAppSubs();
   const dbReady = useLocalDbReady();
   const docks = (): JSX.Element => (
-    <Show when={props.shown && dbReady()}>
-      <Loading fallback={null}>
-        <For each={subs.tabsDocks}>{(Dock) => <Dock />}</For>
-      </Loading>
-    </Show>
+    <>
+      <Show when={props.shown && dbReady()}>
+        <For each={subs.tabsDocks}>
+          {(Dock) => (
+            <Loading fallback={null}>
+              <Dock />
+            </Loading>
+          )}
+        </For>
+      </Show>
+      <Show when={props.shown}>
+        <For each={subs.tabsDockPlaces}>{(Place) => <Place />}</For>
+      </Show>
+    </>
   );
   return (
     <AppTabBar

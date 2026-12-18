@@ -12,6 +12,7 @@ import {
   type BarProps,
   useActivityLocation,
   useAppFrameBreadcrumbs,
+  useAppFrameDockedPill,
   useAppFrameGlobalTrailing,
   useAppFrameLiveSpace,
   useAppFrameScreenActions,
@@ -27,7 +28,13 @@ import { BreadcrumbPills } from '../screen-breadcrumb-trail/pills';
 import { useUiCue } from '../theme-context/index';
 import styles from './bar-surface.module.css';
 
-export { ApplicationNavigation, Bar, type BarProps, useActivityLocation };
+export {
+  ApplicationNavigation,
+  Bar,
+  type BarProps,
+  useActivityLocation,
+  useAppFrameDockedPill,
+};
 
 export type AppNavItem = {
   readonly id: string;
@@ -210,6 +217,25 @@ export function LiveSpacePill(props: LiveSpacePillProps): JSX.Element {
       </Show>
       <LiveSpacePillButton {...props} />
     </>
+  );
+}
+
+/**
+ * The empty place of a `LiveSpacePill` docked above the tab bar, held while
+ * the person's live spaces are still being read from this device, so the
+ * pill arriving later does not push the screen's last controls up. It takes
+ * the pill's row, shows nothing and is never reachable.
+ */
+export function LiveSpacePillReservation(): JSX.Element {
+  return (
+    <div
+      class={styles['livePill']}
+      data-placement="dock"
+      data-reserved="true"
+      aria-hidden="true"
+      inert
+      {...dataAttrs({ component: 'LiveSpacePillReservation' })}
+    />
   );
 }
 

@@ -41,6 +41,7 @@ const CLIENTS = {
   Chrome: Passthrough,
   Session: Passthrough,
   tabsDocks: [],
+  tabsDockPlaces: [],
   prefetch: () => Promise.resolve(),
 } satisfies ComposedSubClients;
 

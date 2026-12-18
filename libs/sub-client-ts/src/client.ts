@@ -33,6 +33,7 @@ export type SubClient = {
   readonly chrome?: SubProvider;
   readonly session?: SubProvider;
   readonly tabsDock?: Component;
+  readonly tabsDockPlace?: Component;
   readonly prefetch?: () => Promise<unknown>;
 };
 

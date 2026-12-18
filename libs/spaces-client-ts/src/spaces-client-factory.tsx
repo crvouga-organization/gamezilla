@@ -12,6 +12,10 @@ import {
   createSpaceAdmissionsInFlight,
   SpaceAdmissionsInFlightContext,
 } from './space-admissions-in-flight';
+import {
+  SpaceDockPlace,
+  SpaceDockReservationProvider,
+} from './space-dock-reservation';
 import { preloadSpaceRoomComposer } from './space-room-composer';
 import { SPACE_SCREEN } from './space-screen-module';
 import SpacesScreen from './spaces';
@@ -62,7 +66,9 @@ export function buildSpacesSubClient<R>(options: {
     const Provider = options.GamesProvider;
     return (
       <SpaceAdmissionsInFlightContext value={admissions}>
-        <Provider registry={options.registry}>{props.children}</Provider>
+        <SpaceDockReservationProvider>
+          <Provider registry={options.registry}>{props.children}</Provider>
+        </SpaceDockReservationProvider>
       </SpaceAdmissionsInFlightContext>
     );
   }
@@ -86,6 +92,7 @@ export function buildSpacesSubClient<R>(options: {
     chrome: SpacesChrome,
     session: SessionProvider,
     tabsDock: SpaceMiniplayer,
+    tabsDockPlace: SpaceDockPlace,
     prefetch: () =>
       Promise.all([
         prefetchSpaceConfirmationModals(),
