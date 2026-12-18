@@ -162,6 +162,65 @@ export function inProcessDevice(
   };
 }
 
+const DEVICE_PROBE_HOOK = '__testDevicePorts';
+
+const ZERO_ARG_PROBE_SCRIPTS: Readonly<
+  Record<Exclude<keyof TestDevicePorts, 'setReducedMotion'>, string>
+> = {
+  clipboardWrites:
+    '(async () => JSON.stringify(await globalThis.__testDevicePorts.' +
+    'clipboardWrites()))()',
+  hapticCalls:
+    '(async () => JSON.stringify(await globalThis.__testDevicePorts.' +
+    'hapticCalls()))()',
+  soundsOn:
+    '(async () => JSON.stringify(await globalThis.__testDevicePorts.' +
+    'soundsOn()))()',
+  playedAudioSources:
+    '(async () => JSON.stringify(await globalThis.__testDevicePorts.' +
+    'playedAudioSources()))()',
+  audioState:
+    '(async () => JSON.stringify(await globalThis.__testDevicePorts.' +
+    'audioState()))()',
+  audioFailures:
+    '(async () => JSON.stringify(await globalThis.__testDevicePorts.' +
+    'audioFailures()))()',
+  failAudio:
+    '(async () => JSON.stringify(await globalThis.__testDevicePorts.' +
+    'failAudio()))()',
+};
+
+const SET_REDUCED_MOTION_SCRIPTS = {
+  enabled:
+    '(async () => JSON.stringify(await globalThis.__testDevicePorts.' +
+    'setReducedMotion(true)))()',
+  disabled:
+    '(async () => JSON.stringify(await globalThis.__testDevicePorts.' +
+    'setReducedMotion(false)))()',
+} as const;
+
+function assertDeviceProbeHook(hook: string): void {
+  if (hook !== DEVICE_PROBE_HOOK)
+    throw new Error('The device probe scripts name a different hook');
+}
+
+function deviceProbeScript(
+  method: keyof TestDevicePorts,
+  arg: boolean | undefined
+): string {
+  assertDeviceProbeHook(TEST_DEVICE_PORTS_GLOBAL);
+  if (method === 'setReducedMotion') {
+    if (arg === undefined)
+      throw new Error('The device motion probe needs a boolean');
+    return arg
+      ? SET_REDUCED_MOTION_SCRIPTS.enabled
+      : SET_REDUCED_MOTION_SCRIPTS.disabled;
+  }
+  if (arg !== undefined)
+    throw new Error('The device probe does not take an argument');
+  return ZERO_ARG_PROBE_SCRIPTS[method];
+}
+
 export function webviewDevice(view: {
   evaluate(script: string): Promise<unknown>;
 }): HarnessDevice {
@@ -169,9 +228,7 @@ export function webviewDevice(view: {
     method: M,
     arg?: boolean
   ): Promise<Awaited<ReturnType<TestDevicePorts[M]>>> {
-    const hook = `globalThis[${JSON.stringify(TEST_DEVICE_PORTS_GLOBAL)}]`;
-    const script = `(async () => JSON.stringify(await ${hook}.${method}(${arg === undefined ? '' : String(arg)})))()`;
-    const raw = await view.evaluate(script);
+    const raw = await view.evaluate(deviceProbeScript(method, arg));
     const parsed: unknown =
       typeof raw === 'string' ? JSON.parse(raw) : undefined;
     const check = DEVICE_RESULT_CHECKS[method];
