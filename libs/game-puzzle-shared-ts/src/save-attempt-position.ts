@@ -3,7 +3,6 @@ import {
   type MutationCtx,
   MutationError,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { nextAttemptActivity } from './attempt-activity';
 import type { AttemptPosition, ContentAttempt } from './attempt-types';
 
 type SaveAttemptPositionArgs = {
@@ -51,9 +50,10 @@ export async function saveAttemptPosition(
 ): Promise<void> {
   const existing = await resolveExistingPosition(ctx, args);
   if (existing !== undefined) assertExistingPositionMatches(existing, args);
-  const activityOrder =
-    args.activityOrder ??
-    (await nextAttemptActivity(ctx.tx, args.attempt.owner_id));
+  const activityOrderSql =
+    args.activityOrder === undefined
+      ? sql`(SELECT COALESCE(MAX(activity_order), 0) + 1 FROM puzzle_content_attempts WHERE owner_id = ${args.attempt.owner_id})`
+      : sql`${args.activityOrder}`;
   const [, changed] = await Promise.all([
     existing === undefined
       ? ctx.tx.run(sql`
@@ -63,7 +63,7 @@ export async function saveAttemptPosition(
       : Promise.resolve(),
     ctx.tx.run(sql`
       UPDATE puzzle_content_attempts SET current_position_id = ${args.positionId},
-        activity_order = ${activityOrder}
+        activity_order = ${activityOrderSql}
       WHERE id = ${args.attempt.id} AND current_position_id = ${args.parentId} AND deleted_at IS NULL
     `),
     args.afterWrite?.() ?? Promise.resolve(),
