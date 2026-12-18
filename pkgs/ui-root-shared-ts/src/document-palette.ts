@@ -184,10 +184,30 @@ export function withDocumentPalette(css: string): string {
   ].join('\n');
 }
 
+const SCRIPT_LITERAL_ESCAPE: Readonly<Record<string, string>> = {
+  '<': '\\u003c',
+  '>': '\\u003e',
+  '\b': '\\b',
+  '\f': '\\f',
+  '\n': '\\n',
+  '\r': '\\r',
+  '\t': '\\t',
+  '\0': '\\0',
+  '\u2028': '\\u2028',
+  '\u2029': '\\u2029',
+};
+
+export function scriptLiteral(value: string): string {
+  return JSON.stringify(value).replace(
+    /[<>\b\f\n\r\t\0\u2028\u2029]/g,
+    (character) => SCRIPT_LITERAL_ESCAPE[character] ?? character
+  );
+}
+
 export function documentThemeBootScript(): string {
-  const key = JSON.stringify(THEME_PREFERENCE_STORAGE_KEY);
-  const attr = JSON.stringify(THEME_PREFERENCE_VALUE_ATTR);
-  const darkBg = JSON.stringify(COLOR_PALETTES.dark.background);
-  const lightBg = JSON.stringify(COLOR_PALETTES.light.background);
+  const key = scriptLiteral(THEME_PREFERENCE_STORAGE_KEY);
+  const attr = scriptLiteral(THEME_PREFERENCE_VALUE_ATTR);
+  const darkBg = scriptLiteral(COLOR_PALETTES.dark.background);
+  const lightBg = scriptLiteral(COLOR_PALETTES.light.background);
   return `(function(){var s;try{var r=JSON.parse(localStorage.getItem(${key})||"null");s=r&&r[${attr}];}catch(_){}if(s!=="light"&&s!=="dark"){s=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";}document.documentElement.setAttribute("data-theme",s);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",s==="light"?${lightBg}:${darkBg});})();`;
 }
