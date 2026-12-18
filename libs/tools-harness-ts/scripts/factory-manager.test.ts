@@ -61,4 +61,8 @@ test('checked-in factory manager config prefers Grok, then the personal Claude a
   expect(managerPrompt.endsWith('on this manager thread and stop.')).toBe(
     true
   );
+  expect(managerPrompt).toContain(
+    'gh repo view --json nameWithOwner --jq .nameWithOwner'
+  );
+  expect(managerPrompt).toContain('--repo "$REPO"');
 });
