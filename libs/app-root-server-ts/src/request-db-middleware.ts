@@ -326,6 +326,7 @@ export function createRequestDbMiddleware(
     const path = new URL(c.req.url).pathname;
     if (
       path === '/api/health' ||
+      path === '/api/pubsub/health' ||
       /^\/api\/observability\/v1\/(traces|logs|metrics)$/.test(path)
     ) {
       return next();

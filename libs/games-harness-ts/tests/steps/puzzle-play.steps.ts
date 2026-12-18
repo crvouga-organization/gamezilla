@@ -515,6 +515,7 @@ Given(
   async (w, actor: Actor) => {
     await w.s.apply(focusActor, actor);
     await w.s.apply(advancePuzzlesAfterASecond, actor);
+    await trackPuzzle(w, actor);
   }
 );
 

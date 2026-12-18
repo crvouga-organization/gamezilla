@@ -267,13 +267,25 @@ export function FrameScenario(input: {
   );
 }
 
+type FrameSpace =
+  | boolean
+  | 'mirror'
+  | { readonly access: 'active' | 'mirror'; readonly paused: () => boolean };
+
 export function mountFrame(
   props: () => GameSessionScreenViewProps,
   width: 390 | 1440 = 390,
   mode: keyof typeof SCREEN_VIEWS = 'vs-human',
-  inSpace: boolean | 'mirror' = false
+  inSpace: FrameSpace = false
 ) {
   const time = createHarnessClock();
+  const access =
+    typeof inSpace === 'object'
+      ? inSpace.access
+      : inSpace === 'mirror'
+        ? 'mirror'
+        : 'active';
+  const paused = typeof inSpace === 'object' ? inSpace.paused : undefined;
 
   const view = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
@@ -282,7 +294,7 @@ export function mountFrame(
           when={inSpace !== false}
           fallback={<FrameScenario session={props} mode={mode} />}
         >
-          <VisitSession access={inSpace === 'mirror' ? 'mirror' : 'active'}>
+          <VisitSession access={access} paused={paused?.() === true}>
             <FrameScenario session={props} mode={mode} />
           </VisitSession>
         </Show>
