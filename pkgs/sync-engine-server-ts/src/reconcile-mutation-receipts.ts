@@ -85,22 +85,20 @@ function settledReceipts(args: {
        INNER JOIN settled s ON s.mutation_id = e.mutation_id
        GROUP BY e.mutation_id
     ),
-    prior_receipts AS (
-      SELECT
-        a.id AS settled_id,
-        b.created_at AS previous_at,
-        ROW_NUMBER() OVER (PARTITION BY a.id ORDER BY b.seq DESC) AS rn
+    settled_queues AS (
+      SELECT DISTINCT a.client_id, COALESCE(a.queue_id, '') AS queue_key, ec.user_id
         FROM settled a
         INNER JOIN event_counts ec ON ec.mutation_id = a.mutation_id
+    ),
+    prior_receipts AS (
+      SELECT b.id AS settled_id, q.user_id,
+        LAG(b.created_at) OVER (PARTITION BY q.client_id, q.queue_key, q.user_id ORDER BY b.seq ASC, b.id ASC) AS previous_at
+        FROM settled_queues q
         INNER JOIN sync_engine_mutations_applied b
-          ON b.client_id = a.client_id
-         AND COALESCE(b.queue_id, '') = COALESCE(a.queue_id, '')
-         AND b.seq < a.seq
-         AND b.deleted_at IS NULL
+          ON b.client_id = q.client_id AND COALESCE(b.queue_id, '') = q.queue_key AND b.deleted_at IS NULL
        WHERE EXISTS (
          SELECT 1 FROM sync_engine_observability_events eb
-          WHERE eb.mutation_id = b.mutation_id
-            AND eb.user_id = ec.user_id)
+          WHERE eb.mutation_id = b.mutation_id AND eb.user_id = q.user_id)
     )
     SELECT a.id, a.mutation_id, a.created_at,
       COALESCE(ec.logged, 0) AS logged,
@@ -112,7 +110,7 @@ function settledReceipts(args: {
       pr.previous_at
       FROM settled a
       LEFT JOIN event_counts ec ON ec.mutation_id = a.mutation_id
-      LEFT JOIN prior_receipts pr ON pr.settled_id = a.id AND pr.rn = 1
+      LEFT JOIN prior_receipts pr ON pr.settled_id = a.id AND pr.user_id = ec.user_id
      ORDER BY a.created_at, a.id
   `;
 }

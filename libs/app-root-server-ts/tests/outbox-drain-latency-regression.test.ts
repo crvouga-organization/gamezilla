@@ -222,7 +222,7 @@ test('a delivery written with its event is claimed, and its event read, without 
     expect(result.processed).toBe(1);
     expect(handled).toEqual([1]);
     const check = tracker.waveOf.find((entry) =>
-      entry.sql.startsWith('WITH pending AS')
+      entry.sql.startsWith('WITH raw_expected AS')
     );
     const claim = tracker.waveOf.find((entry) =>
       entry.sql.startsWith('UPDATE outbox_deliveries\n       SET claimed_until')
@@ -250,7 +250,7 @@ test('a claim is let go when the check for missing deliveries fails', async () =
       disconnect: () => raw.disconnect(),
       prepare: (q) => raw.prepare(q),
       query: (q) =>
-        q.sql.trim().startsWith('WITH pending AS')
+        q.sql.trim().startsWith('WITH raw_expected AS')
           ? Promise.reject(new Error('check failed'))
           : raw.query(q),
       run: (q) => raw.run(q),
