@@ -1,0 +1,4 @@
+{
+  "summary": "On a device that only watches a game, the line under the board said whose turn it was and then vanished when the game ended, so the move record beside it jumped from 40% to the full width of the band under the watcher's eyes. The line now says how the game ended, in the same place.",
+  "regressionTest": "libs/game-session-client-ts/tests/game-frame-end-places.test.tsx"
+}
