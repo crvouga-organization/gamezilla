@@ -23,7 +23,15 @@ export const SPACES_PRIVACY: AccountPrivacyContribution = {
         host_id: string | null;
         host_account_id: string | null;
         host_member_id: string | null;
-      }>`SELECT DISTINCT s.id, s.host_id, s.host_account_id, s.host_member_id FROM spaces s LEFT JOIN spaces_users u ON u.space_id = s.id WHERE s.host_id = ${env.actorId} OR s.host_account_id = ${env.actorId} OR s.host_member_id = ${env.actorId} OR u.user_id = ${env.actorId}`
+      }>`
+        SELECT id, host_id, host_account_id, host_member_id FROM spaces WHERE host_id = ${env.actorId}
+        UNION
+        SELECT id, host_id, host_account_id, host_member_id FROM spaces WHERE host_account_id = ${env.actorId}
+        UNION
+        SELECT id, host_id, host_account_id, host_member_id FROM spaces WHERE host_member_id = ${env.actorId}
+        UNION
+        SELECT s.id, s.host_id, s.host_account_id, s.host_member_id FROM spaces_users u INNER JOIN spaces s ON s.id = u.space_id WHERE u.user_id = ${env.actorId}
+      `
     );
     for (const place of places)
       await changeSpaceRoomMembership(
@@ -51,7 +59,15 @@ export const SPACES_PRIVACY: AccountPrivacyContribution = {
     const places = await tx.query(
       sql<{
         id: string;
-      }>`SELECT DISTINCT s.id FROM spaces s LEFT JOIN spaces_users u ON u.space_id = s.id WHERE s.host_id = ${env.actorId} OR s.host_account_id = ${env.actorId} OR s.host_member_id = ${env.actorId} OR u.user_id = ${env.actorId}`
+      }>`
+        SELECT id FROM spaces WHERE host_id = ${env.actorId}
+        UNION
+        SELECT id FROM spaces WHERE host_account_id = ${env.actorId}
+        UNION
+        SELECT id FROM spaces WHERE host_member_id = ${env.actorId}
+        UNION
+        SELECT s.id FROM spaces_users u INNER JOIN spaces s ON s.id = u.space_id WHERE u.user_id = ${env.actorId}
+      `
     );
     for (const place of places)
       await rooms.eraseIdentity(

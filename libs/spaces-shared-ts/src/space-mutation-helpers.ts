@@ -173,11 +173,5 @@ export async function stopSpace(
     SET deleted_at = ${now}
     WHERE space_id = ${spaceId} AND deleted_at IS NULL
   `),
-    tx.run(sql`
-    UPDATE spaces_open_sessions
-    SET deleted_at = ${now}
-    WHERE deleted_at IS NULL
-      AND space_id IN (SELECT id FROM spaces WHERE (stopped_at IS NOT NULL OR ended_at IS NOT NULL))
-  `),
   ]);
 }

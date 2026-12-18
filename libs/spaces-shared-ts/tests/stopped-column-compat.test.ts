@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
+import { closeStoppedOpenSessionsMutation } from '@libs/spaces-shared-ts/close-stopped-open-sessions-mutation';
 import { SPACE_MUTATIONS } from '@libs/spaces-shared-ts/mutations';
 import { stopSpace } from '@libs/spaces-shared-ts/space-mutation-helpers';
 import {
@@ -137,4 +138,73 @@ describe('mutations queued by older clients', () => {
       expect(old?.run).toBe(next?.run);
     }
   });
+});
+
+async function seedOpenSession(db: SqlClient, id: string): Promise<void> {
+  await db.run(sql`
+    INSERT INTO spaces_open_sessions (
+      id, space_id, device_id, opened_at, join_announced,
+      participation_revision, created_at, updated_at, deleted_at
+    ) VALUES (
+      ${id}, ${'s1'}, ${HOST}, ${EARLIER}, ${true},
+      ${1}, ${EARLIER}, ${EARLIER}, ${null}
+    )
+  `);
+}
+
+async function recordOpenSessionUpdates(
+  db: SqlClient,
+  run: (tx: ReturnType<typeof wrapMutationDb>['tx']) => Promise<void>
+): Promise<readonly string[]> {
+  const statements: string[] = [];
+  await db.transaction(async (txc) => {
+    const { tx } = wrapMutationDb(txc, env);
+    await run({
+      ...tx,
+      run: (query) => {
+        statements.push(query.sql);
+        return tx.run(query);
+      },
+    });
+  });
+  return statements.filter((s) => s.includes('UPDATE spaces_open_sessions'));
+}
+
+async function liveOpenSessions(db: SqlClient): Promise<readonly string[]> {
+  const rows = await db.query(
+    sql<{ id: string }>`
+      SELECT id FROM spaces_open_sessions WHERE deleted_at IS NULL
+    `
+  );
+  return rows.map((row) => row.id);
+}
+
+type WrappedTx = ReturnType<typeof wrapMutationDb>['tx'];
+
+const runStop = (tx: WrappedTx) => stopSpace(tx, env, 's1');
+const runCloseStopped = (tx: WrappedTx) =>
+  closeStoppedOpenSessionsMutation.run({ tx, env }, {});
+
+describe('closing open sessions avoids scanning all stopped spaces', () => {
+  test('stopSpace closes only sessions for the stopped space', () =>
+    withDb(async (db) => {
+      await seed(db, { stopped: null, ended: null });
+      await seedOpenSession(db, 'os-1');
+      const updates = await recordOpenSessionUpdates(db, runStop);
+      expect(updates).toHaveLength(1);
+      expect(updates[0]).toContain('WHERE space_id =');
+      expect(updates[0]).not.toContain('SELECT id FROM spaces');
+      expect(await liveOpenSessions(db)).toEqual([]);
+    }));
+
+  test('closeStoppedOpenSessions probes spaces with EXISTS instead of IN', () =>
+    withDb(async (db) => {
+      await seed(db, { stopped: EARLIER, ended: EARLIER });
+      await seedOpenSession(db, 'os-2');
+      const updates = await recordOpenSessionUpdates(db, runCloseStopped);
+      expect(updates).toHaveLength(1);
+      expect(updates[0]).toContain('EXISTS');
+      expect(updates[0]).not.toContain('space_id IN');
+      expect(await liveOpenSessions(db)).toEqual([]);
+    }));
 });

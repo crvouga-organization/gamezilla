@@ -146,3 +146,34 @@ test('the first pass starts a bounded time back, not at the beginning', async ()
     await db.disconnect();
   }
 });
+
+test('prior receipt lookup uses LAG over each queue instead of a quadratic b.seq < a.seq self-join', async () => {
+  const db = await openReceipts([
+    alice('a1', 1, 1),
+    alice('a2', 2, 2),
+    alice('a3', 3, 3),
+    alice('a4', 4, 2),
+  ]);
+  try {
+    const queries: string[] = [];
+    const tracked: SqlClient = {
+      ...db,
+      query: (query) => {
+        queries.push(query.sql);
+        return db.query(query);
+      },
+    };
+    expect(await pass(tracked, SETTLED)).toEqual([
+      'a1:kept',
+      'a2:kept',
+      'a4:out_of_order',
+      'a3:kept',
+    ]);
+    const receiptQuery = queries.find((q) => q.includes('WITH settled AS'));
+    expect(receiptQuery).toBeDefined();
+    expect(receiptQuery).toContain('LAG(b.created_at)');
+    expect(receiptQuery).not.toContain('b.seq < a.seq');
+  } finally {
+    await db.disconnect();
+  }
+});
