@@ -49,23 +49,35 @@ export async function expectBoardFirst(
 
 export async function expectTerminalVisible(canvasElement: HTMLElement) {
   const { canvas, view, board } = await expectBoardFirst(canvasElement, true);
-  const headline = canvas.getByTestId('game-session-result-headline');
-  const rematch = canvas.getByTestId('game-session-rematch');
+  const dialog = canvas.getByRole('dialog', { name: 'Game over' });
+  const headline = within(dialog).getByTestId('game-session-result-headline');
+  const rematch = within(dialog).getByTestId('game-session-rematch');
   await expect(headline.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
   await expect(rematch.getBoundingClientRect().bottom).toBeLessThan(
     view.innerHeight
   );
-  const dialog = canvas.getByRole('dialog', { name: 'Game over' });
   await expect(dialog.contains(headline)).toBe(true);
   await expect(dialog.contains(rematch)).toBe(true);
+  const controls = canvasElement.querySelector<HTMLElement>(
+    '[data-game-slot="controls"]'
+  );
+  await expect(controls).not.toBeNull();
+  if (controls !== null) {
+    await expect(
+      within(controls).getAllByTestId('game-session-rematch')
+    ).toHaveLength(1);
+  }
   const before = board.getBoundingClientRect().toJSON();
   await userEvent.click(canvas.getByTestId('game-result-close'));
   await expect(board.getBoundingClientRect().toJSON()).toEqual(before);
   await userEvent.click(canvas.getByTestId('game-show-result'));
   await expect(board.getBoundingClientRect().toJSON()).toEqual(before);
-  await expect(canvas.getAllByTestId('game-session-rematch')).toHaveLength(1);
+  const reopened = canvas.getByRole('dialog', { name: 'Game over' });
   await expect(
-    canvas.getAllByTestId('game-session-history-stats')
+    within(reopened).getAllByTestId('game-session-rematch')
+  ).toHaveLength(1);
+  await expect(
+    within(reopened).getAllByTestId('game-session-history-stats')
   ).toHaveLength(1);
 }
 

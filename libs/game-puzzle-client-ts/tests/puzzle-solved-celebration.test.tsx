@@ -6,7 +6,7 @@ import {
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { mergeProps } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 import { attemptView } from './puzzle-fixture-views';
@@ -65,17 +65,30 @@ test('an unsolved puzzle shows no celebration', () => {
 
 test('solving celebrates in the result dialog with replay and the next action', () => {
   mount({ complete: true });
-  expect(screen.getByTestId('puzzle-solved-title').textContent).toBe(
+  const dialog = screen.getByRole('dialog', { name: 'Puzzle solved' });
+  expect(within(dialog).getByTestId('puzzle-solved-title').textContent).toBe(
     'Puzzle solved!'
   );
-  const solved = screen.getByTestId('puzzle-solved');
+  const solved = within(dialog).getByTestId('puzzle-solved');
   expect(solved.textContent).not.toContain('Moves 12');
   expect(solved.textContent).not.toMatch(/\bSolved\b/);
-  expect(screen.getByTestId('content-open-progress').textContent).toBe(
+  expect(within(dialog).getByTestId('content-open-progress').textContent).toBe(
     'What next'
   );
-  expect(screen.getByTestId('replay')).toBeDefined();
+  expect(within(dialog).getByTestId('replay')).toBeDefined();
   expect(screen.getByTestId('player')).toBeDefined();
+  const controls = document.querySelector<HTMLElement>(
+    '[data-game-slot="controls"]'
+  );
+  expect(controls).not.toBeNull();
+  expect(controls).toHaveAttribute('inert');
+  expect(controls).toHaveAttribute('aria-hidden', 'true');
+  if (controls !== null) {
+    expect(within(controls).getByTestId('controls')).toBeDefined();
+    expect(
+      within(controls).getByTestId('content-open-progress').textContent
+    ).toBe('What next');
+  }
 });
 
 // regression: puzzle-controls-dismiss-celebration
@@ -164,7 +177,7 @@ test('a new solve leaves the final board visible before awarding stars', () => {
   const player = screen.getByTestId('player');
   setComplete(true);
   flush();
-  time.clock.advance(1249);
+  time.clock.advance(599);
   flush();
   expect(screen.queryByTestId('puzzle-solved')).toBeNull();
   expect(screen.getByTestId('player')).toBe(player);

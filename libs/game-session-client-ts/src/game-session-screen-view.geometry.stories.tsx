@@ -90,9 +90,10 @@ export const Win: Story = {
   args: { ...FRAME_OVER },
   play: async ({ args, canvasElement }) => {
     await expectTerminalVisible(canvasElement);
-    await userEvent.click(
-      within(canvasElement).getByTestId('game-session-rematch')
-    );
+    const dialog = within(canvasElement).getByRole('dialog', {
+      name: 'Game over',
+    });
+    await userEvent.click(within(dialog).getByTestId('game-session-rematch'));
     await expect(args.onChoose).toHaveBeenCalledWith({ operation: 'rematch' });
   },
 };

@@ -276,7 +276,7 @@ export const LetterKeyRecovery: Story = {
     board.focus();
     await userEvent.keyboard('aawdd');
     await expect(canvas.getByTestId('sokoban-solved')).toBeVisible();
-    advanceStoryTime(canvasElement, 1250);
+    advanceStoryTime(canvasElement, 600);
     await userEvent.click(await canvas.findByTestId('game-result-close'));
     await userEvent.click(canvas.getByRole('button', { name: 'Restart' }));
     await expect(canvas.getByTestId('sokoban-counts')).toHaveAttribute(
@@ -335,7 +335,7 @@ export const CornerRecovery: Story = {
       'data-pushes',
       '2'
     );
-    advanceStoryTime(canvasElement, 1250);
+    advanceStoryTime(canvasElement, 600);
     await userEvent.click(await canvas.findByTestId('game-result-close'));
     await userEvent.click(canvas.getByRole('button', { name: 'Restart' }));
     await expect(canvas.getByTestId('sokoban-counts')).toHaveAttribute(

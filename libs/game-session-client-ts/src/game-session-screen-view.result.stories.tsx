@@ -221,8 +221,9 @@ export const RematchRetry: Story = {
 export const OpenMoves: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
+    const dialog = await canvas.findByRole('dialog', { name: 'Game over' });
     await userEvent.click(
-      await canvas.findByTestId('game-session-review-start')
+      await within(dialog).findByTestId('game-session-review-start')
     );
     await expect(args.onSeek).toHaveBeenCalledWith(0);
     await expect(

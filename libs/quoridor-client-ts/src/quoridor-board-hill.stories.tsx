@@ -306,7 +306,7 @@ export const ReachTheHill: Story = {
     await expect(
       canvas.getByTestId('game-session-board-action-e5')
     ).not.toHaveTextContent('★');
-    advanceStoryTime(canvasElement, 1250);
+    advanceStoryTime(canvasElement, 600);
     await expect(await canvas.findByText('You won')).toBeVisible();
     await expect(
       canvas.queryByTestId('game-session-board-tools')
