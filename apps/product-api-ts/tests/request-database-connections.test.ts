@@ -7,6 +7,7 @@ import { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store';
 import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
 import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
+import { supportsCoalescedJsonReads } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
 const WORKER_SIMULTANEOUS_CONNECTIONS = 6;
@@ -77,6 +78,7 @@ test('a load told of its size opens its connections before it reads anything', a
       open = row?.open ?? 0;
     }
     expect(open).toBe(WORKER_SIMULTANEOUS_CONNECTIONS - 1);
+    expect(supportsCoalescedJsonReads(db)).toBe(true);
   } finally {
     await db.disconnect();
   }

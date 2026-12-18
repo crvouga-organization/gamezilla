@@ -14,7 +14,10 @@ import {
   setPgSessionSchema,
   withPostgresSearchPathOption,
 } from '@pkgs/sql-client-postgres-shared-ts/session-schema';
-import type { PostgresSqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import {
+  markSupportsCoalescedJsonReads,
+  type PostgresSqlClient,
+} from '@pkgs/sql-client-root-shared-ts/interface';
 import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { quotePgIdent } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { Client as PgClient, Pool as PgPool } from 'pg';
@@ -105,10 +108,8 @@ export async function openPgClient(
   });
   return {
     client,
-    sqlClient: new SqlClientImplPgClient(
-      client,
-      args.dbScope,
-      pinSearchPathEachQuery
+    sqlClient: markSupportsCoalescedJsonReads(
+      new SqlClientImplPgClient(client, args.dbScope, pinSearchPathEachQuery)
     ),
   };
 }

@@ -8,6 +8,7 @@ import { serverPubSub } from '@libs/pubsub-server-ts/server-pubsub';
 import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
+import { MANAGED_IMPLICIT_COLUMNS } from '@pkgs/db-schema-root-shared-ts/types';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
@@ -178,6 +179,17 @@ type SyncEngineRequestSettings = Omit<
   'executors' | 'composed' | 'onOperationsAccepted' | 'onCommittedMutations'
 >;
 
+function batchReadSchemaOf(
+  app: ComposedSubs
+): NonNullable<CreateSyncAppDeps['batchReadSchema']> {
+  const snapshot = app.schema.snapshot();
+  const out: Record<string, Readonly<Record<string, string>>> = {};
+  for (const [table, columns] of Object.entries(snapshot.tables)) {
+    out[table] = { ...MANAGED_IMPLICIT_COLUMNS, ...columns };
+  }
+  return out;
+}
+
 function syncEngineRequestSettings(
   deps: SyncAppDeps,
   mutations: SyncEngineRequestSettings['mutations'],
@@ -189,6 +201,7 @@ function syncEngineRequestSettings(
     resolveAuth: resolveSessionReplayAuth,
     getSql: openRequestSqlClient,
     queries: deps.app.queries,
+    batchReadSchema: batchReadSchemaOf(deps.app),
     ...(deps.queryRunners === undefined
       ? {}
       : { queryRunners: deps.queryRunners }),
