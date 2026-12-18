@@ -282,7 +282,6 @@ function buildContext(accessors: EngineAccessors): FeedbackContext {
 
 function pickDirectVariant(
   id: SoundId,
-  lastSlotBySound: Map<SoundId, number>,
   requestedSlot?: number
 ): { readonly slot: number; readonly url: string } {
   const family = sounds.get(id);
@@ -290,16 +289,7 @@ function pickDirectVariant(
     const matched = family.variants.find((v) => v.slot === requestedSlot);
     if (matched !== undefined) return matched;
   }
-  if (family.variants.length <= 1) return family.variants[0];
-  const prevSlot = lastSlotBySound.get(id);
-  const prevIdx =
-    prevSlot === undefined
-      ? -1
-      : family.variants.findIndex((v) => v.slot === prevSlot);
-  const nextIdx = (prevIdx + 1) % family.variants.length;
-  const chosen = family.variants[nextIdx] ?? family.variants[0];
-  lastSlotBySound.set(id, chosen.slot);
-  return chosen;
+  return family.variants[0];
 }
 
 function createFallbackNow(): () => number {
@@ -376,11 +366,9 @@ function playDirectSound(args: {
   readonly playOptions: PlaySoundOptions | undefined;
   readonly accessors: EngineAccessors;
   readonly players: Map<string, AudioPlayerLike>;
-  readonly lastDirectSlot: Map<SoundId, number>;
   readonly syncMusic: () => void;
 }): void {
-  const { id, playOptions, accessors, players, lastDirectSlot, syncMusic } =
-    args;
+  const { id, playOptions, accessors, players, syncMusic } = args;
   const family = sounds.get(id);
   if (isDirectBlocked(accessors, family.bus)) return;
   const duck = accessors.isSpeechActive() ? speechDuckForBus(family.bus) : 1;
@@ -393,11 +381,7 @@ function playDirectSound(args: {
       duck
   );
   if (volume <= 0) return;
-  const variant = pickDirectVariant(
-    id,
-    lastDirectSlot,
-    playOptions?.variantSlot
-  );
+  const variant = pickDirectVariant(id, playOptions?.variantSlot);
   const player = getOrCreateEffectPlayer(players, accessors.audio, variant.url);
   player.volume = volume;
   void playFromStart(player);
@@ -440,9 +424,8 @@ function warmEffectIds(
 ): void {
   void (async () => {
     for (const id of ids) {
-      for (const variant of sounds.get(id).variants) {
-        await warmPlayer(getOrCreateEffectPlayer(players, audio, variant.url));
-      }
+      const variant = sounds.get(id).variants[0];
+      await warmPlayer(getOrCreateEffectPlayer(players, audio, variant.url));
     }
   })();
 }
@@ -472,7 +455,6 @@ export function createSoundEngine(options: SoundEngineOptions): SoundEngine {
   const runtimeFlags = { speechActive: false, foreground: true };
   const accessors = createAccessors(options, runtimeFlags);
   const players = new Map<string, AudioPlayerLike>();
-  const lastDirectSlot = new Map<SoundId, number>();
   const music = createMusicController(accessors);
   const dispatch = createDispatcher({
     seed: options.seed,
@@ -487,7 +469,6 @@ export function createSoundEngine(options: SoundEngineOptions): SoundEngine {
         playOptions,
         accessors,
         players,
-        lastDirectSlot,
         syncMusic: music.sync,
       }),
     playEvent: (event, playOptions) =>

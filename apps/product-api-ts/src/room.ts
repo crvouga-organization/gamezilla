@@ -1,85 +1,75 @@
-import { monotonicClock } from '@pkgs/clock-shared-ts/wall';
-
 // @io-wall-ok random
 
-import type { RoomNamespace } from '@libs/app-root-shared-ts/env';
-import { createRoomServerDurableObject } from '@libs/room-app-server-ts/create-room-server-durable-object';
-import type { RoomServerEnv } from '@libs/room-app-shared-ts/room-server-env';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+import { createLazyRoomServerDurableObject } from '@libs/room-app-server-ts/lazy-room-server-durable-object';
+import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import {
-  createAggregateMetricExporter,
-  METRICS_AGGREGATE_NAME,
-} from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
 import type { WorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
-import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
-import { deploymentTelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
-import { otlpAuthorization } from '@pkgs/observability-root-shared-ts/otlp-auth';
 import { createOnceCell } from './once-cell';
-import {
-  collector,
-  deployedMetricsAggregate,
-  localMetricsCollector,
-  ROOM_SERVICE_NAME,
-} from './worker-telemetry';
-
-type RoomWorkerEnv = {
-  readonly ROOM?: RoomNamespace;
-  readonly PUBSUB_HUB?: RoomNamespace;
-  readonly BUILD_SHA?: string;
-  readonly OBSERVABILITY_COLLECTOR_TOKEN?: string;
-  readonly OBSERVABILITY_COLLECTOR_URL?: string;
-  readonly OBSERVABILITY_LOGS_URL?: string;
-  readonly OBSERVABILITY_METRICS_URL?: string;
-  readonly OBSERVABILITY_COLLECTOR_USER?: string;
-  readonly OBSERVABILITY_ENABLED?: string;
-  readonly DEPLOYMENT_ENVIRONMENT?: string;
-  readonly DEPLOYMENT_PROTECTION?: string;
-};
+import type { RoomWorkerEnv } from './room-boot';
 
 type RoomTelemetryRuntime = Pick<WorkerTelemetry, 'flushWith'>;
 
 const roomTelemetryCell = createOnceCell<RoomTelemetryRuntime>();
 
-function ensureWorkerTelemetry(env: RoomWorkerEnv): RoomTelemetryRuntime {
-  return roomTelemetryCell.get(() => buildRoomTelemetry(env));
+async function loadRoomTelemetryDeps() {
+  const [aggregate, workerObs, deployEnv, otlpAuth, helpers] =
+    await Promise.all([
+      import('@pkgs/observability-root-server-ts/metrics-aggregate-handler'),
+      import('@pkgs/observability-root-server-ts/worker-worker'),
+      import('@pkgs/observability-root-shared-ts/deployment-environment'),
+      import('@pkgs/observability-root-shared-ts/otlp-auth'),
+      import('./worker-telemetry'),
+    ]);
+  return { aggregate, workerObs, deployEnv, otlpAuth, helpers };
 }
 
-function buildRoomTelemetry(env: RoomWorkerEnv): RoomTelemetryRuntime {
-  const collectorUrl = collector(env, env.OBSERVABILITY_COLLECTOR_URL);
-  const aggregate = deployedMetricsAggregate(env);
+type RoomTelemetryDeps = Awaited<ReturnType<typeof loadRoomTelemetryDeps>>;
+
+function buildRoomTelemetry(
+  env: RoomWorkerEnv,
+  deps: RoomTelemetryDeps
+): RoomTelemetryRuntime {
+  const collectorUrl = deps.helpers.collector(
+    env,
+    env.OBSERVABILITY_COLLECTOR_URL
+  );
+  const aggregate = deps.helpers.deployedMetricsAggregate(env);
   if (
     env.OBSERVABILITY_ENABLED?.trim() === '0' ||
     (collectorUrl === undefined && aggregate === undefined)
-  )
+  ) {
     return { flushWith: () => undefined };
+  }
   const buildSha = env.BUILD_SHA?.trim() || 'development';
-  const authorization = otlpAuthorization({
+  const authorization = deps.otlpAuth.otlpAuthorization({
     user: env.OBSERVABILITY_COLLECTOR_USER,
     token: env.OBSERVABILITY_COLLECTOR_TOKEN?.trim(),
   });
-  const logsUrl = collector(env, env.OBSERVABILITY_LOGS_URL);
-  const metricsUrl = localMetricsCollector(env, env.OBSERVABILITY_METRICS_URL);
-  const instanceId = crypto.randomUUID();
-  return createWorkerTelemetry({
+  const logsUrl = deps.helpers.collector(env, env.OBSERVABILITY_LOGS_URL);
+  const metricsUrl = deps.helpers.localMetricsCollector(
+    env,
+    env.OBSERVABILITY_METRICS_URL
+  );
+  return deps.workerObs.createWorkerTelemetry({
     monotonicNow: monotonicClock.now,
     performanceTimers: wallTimers,
     syncCohort: () => 'server',
     http: createGlobalHttpClient(),
     timers: wallTimers,
-    instanceId,
-    serviceName: ROOM_SERVICE_NAME,
+    instanceId: crypto.randomUUID(),
+    serviceName: deps.helpers.ROOM_SERVICE_NAME,
     serviceVersion: buildSha,
-    environment: deploymentTelemetryEnvironment(env.DEPLOYMENT_ENVIRONMENT),
+    environment: deps.deployEnv.deploymentTelemetryEnvironment(
+      env.DEPLOYMENT_ENVIRONMENT
+    ),
     buildSha,
     ...(collectorUrl === undefined ? {} : { otlpUrl: collectorUrl }),
     ...(logsUrl === undefined ? {} : { logsUrl }),
     ...(aggregate !== undefined
       ? {
-          metricExporter: createAggregateMetricExporter((req) =>
+          metricExporter: deps.aggregate.createAggregateMetricExporter((req) =>
             aggregate
-              .get(aggregate.idFromName(METRICS_AGGREGATE_NAME))
+              .get(aggregate.idFromName(deps.aggregate.METRICS_AGGREGATE_NAME))
               .fetch(req)
           ),
         }
@@ -92,23 +82,15 @@ function buildRoomTelemetry(env: RoomWorkerEnv): RoomTelemetryRuntime {
   });
 }
 
-function unpredictableRandom(): number {
-  const [high, low] = crypto.getRandomValues(new Uint32Array(2));
-  return (
-    ((present(high, 'high') >>> 5) * 67108864 + (present(low, 'low') >>> 6)) /
-    9007199254740992
+async function loadRoomServerClass() {
+  const [{ createRoomServerClass }, telemetryDeps] = await Promise.all([
+    import('./room-boot'),
+    loadRoomTelemetryDeps(),
+  ]);
+  return createRoomServerClass((env) =>
+    roomTelemetryCell.get(() => buildRoomTelemetry(env, telemetryDeps))
   );
 }
 
-const env: RoomServerEnv = {
-  clock: wallClock,
-  timers: wallTimers,
-  createId: () => crypto.randomUUID(),
-  random: unpredictableRandom,
-  seed: 1n,
-};
-
-export const RoomServer = createRoomServerDurableObject(
-  env,
-  ensureWorkerTelemetry
-);
+export const RoomServer =
+  createLazyRoomServerDurableObject(loadRoomServerClass);

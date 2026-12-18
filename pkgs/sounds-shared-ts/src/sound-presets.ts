@@ -51,7 +51,7 @@ export const SOUND_PRESETS: Readonly<Record<SoundPresetName, SoundPreset>> = {
     gain: 1,
     maxSimultaneous: 3,
     cooldownMs: 40,
-    repeatPolicy: 'no-immediate-repeat',
+    repeatPolicy: 'single',
     edit: {
       trimThresholdDb: -48,
       fadeInMs: 2,
@@ -70,7 +70,7 @@ export const SOUND_PRESETS: Readonly<Record<SoundPresetName, SoundPreset>> = {
     gain: 1,
     maxSimultaneous: 2,
     cooldownMs: 30,
-    repeatPolicy: 'no-immediate-repeat',
+    repeatPolicy: 'single',
     edit: {
       trimThresholdDb: -50,
       fadeInMs: 2,
@@ -89,7 +89,7 @@ export const SOUND_PRESETS: Readonly<Record<SoundPresetName, SoundPreset>> = {
     gain: 1,
     maxSimultaneous: 2,
     cooldownMs: 120,
-    repeatPolicy: 'no-immediate-repeat',
+    repeatPolicy: 'single',
     edit: {
       trimThresholdDb: -50,
       fadeInMs: 3,
@@ -108,7 +108,7 @@ export const SOUND_PRESETS: Readonly<Record<SoundPresetName, SoundPreset>> = {
     gain: 1,
     maxSimultaneous: 2,
     cooldownMs: 180,
-    repeatPolicy: 'no-immediate-repeat',
+    repeatPolicy: 'single',
     edit: {
       trimThresholdDb: -50,
       fadeInMs: 4,
@@ -127,7 +127,7 @@ export const SOUND_PRESETS: Readonly<Record<SoundPresetName, SoundPreset>> = {
     gain: 1,
     maxSimultaneous: 1,
     cooldownMs: 250,
-    repeatPolicy: 'no-immediate-repeat',
+    repeatPolicy: 'single',
     edit: {
       trimThresholdDb: -52,
       fadeInMs: 4,
