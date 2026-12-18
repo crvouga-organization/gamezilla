@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
+import { multiplayerSessionQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { PROFILE_MATCH_QUERIES } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
 import { profileMatchRunners } from '@libs/game-session-server-ts/profile-match-runners';
@@ -265,6 +266,80 @@ test('record, activity, and leaderboard share one finished-games read within a r
     bumpRequestReadVersion(counted.db, 'chess_multiplayer_games');
     await runQuery(deps, { name: 'matchRecord', params: { userId: 'me' } });
     expect(counted.matchReads()).toBe(2);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+function countingUserGamesScans(db: SqlClient) {
+  let scans = 0;
+  const counting: SqlClient = {
+    ...db,
+    query: (statement) => {
+      if (
+        statement.sql.includes('chess_multiplayer_games') &&
+        !statement.sql.includes('participant_ids')
+      ) {
+        scans += 1;
+      }
+      return db.query(statement);
+    },
+  };
+  return {
+    db: withScopedRequestCache(counting),
+    scans: () => scans,
+  };
+}
+
+test('profile match queries reuse chessMultiplayerSession games scan in the same request batch', async () => {
+  const { db } = await open();
+  try {
+    const counted = countingUserGamesScans(db);
+    const deps = {
+      db: counted.db,
+      registry: queryRegistry([
+        multiplayerSessionQuery,
+        ...PROFILE_MATCH_QUERIES,
+      ]),
+      runners: resultRunnerRegistry(profileMatchRunners(rules)),
+      auth: {
+        actorId: 'me',
+        deviceId: 'device',
+        accountId: 'me',
+        isAnon: false,
+        now: () => new Date(0),
+      },
+      nextCheckpoint: () => 'cp-1',
+    };
+
+    const [sessionRes, recordRes, activityRes, leaderboardRes] =
+      await Promise.all([
+        runQuery(deps, { name: 'chessMultiplayerSession', params: {} }),
+        runQuery(deps, { name: 'matchRecord', params: { userId: 'me' } }),
+        runQuery(deps, { name: 'matchActivity', params: { userId: 'me' } }),
+        runQuery(deps, { name: 'matchLeaderboard', params: { userId: 'me' } }),
+      ]);
+
+    expect(counted.scans()).toBe(1);
+    expect(sessionRes).toMatchObject({ status: 'ok' });
+    expect(recordRes).toMatchObject({
+      status: 'ok',
+      result: { value: { finished: 4, won: 2, drawn: 1 } },
+    });
+    expect(activityRes).toMatchObject({
+      status: 'ok',
+      result: {
+        value: {
+          recent: [
+            { id: 'blue-loss', result: 'lost' },
+            { id: 'red-win', result: 'won' },
+            { id: 'black-draw', result: 'draw' },
+            { id: 'white-win', result: 'won' },
+          ],
+        },
+      },
+    });
+    expect(leaderboardRes).toMatchObject({ status: 'ok' });
   } finally {
     await db.disconnect();
   }

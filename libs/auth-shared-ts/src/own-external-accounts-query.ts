@@ -1,11 +1,60 @@
+import {
+  getRequestReadScope,
+  type RequestReadScope,
+  requestReadVersion,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 
+type Row = Record<string, unknown>;
+
+const EXTERNAL_ACCOUNTS_CACHE_KEY = 'auth_external_accounts';
+export const OWN_EXTERNAL_ACCOUNTS_LIMIT = 20;
+
+type ExternalAccountsCacheEntry = {
+  readonly version: number;
+  readonly byActor: Map<string, Promise<readonly Row[]>>;
+};
+
+const externalAccountsCaches = new WeakMap<
+  RequestReadScope,
+  ExternalAccountsCacheEntry
+>();
+
+function externalAccountsBucketFor(
+  scope: RequestReadScope,
+  version: number
+): Map<string, Promise<readonly Row[]>> {
+  const existing = externalAccountsCaches.get(scope);
+  if (existing !== undefined && existing.version === version) {
+    return existing.byActor;
+  }
+  const fresh: ExternalAccountsCacheEntry = { version, byActor: new Map() };
+  externalAccountsCaches.set(scope, fresh);
+  return fresh.byActor;
+}
+
+export function readCachedOwnExternalAccounts(
+  db: object,
+  actorId: string
+): Promise<readonly Row[]> | undefined {
+  const scope = getRequestReadScope(db);
+  if (scope === undefined) return undefined;
+  const entry = externalAccountsCaches.get(scope);
+  if (
+    entry === undefined ||
+    entry.version !== requestReadVersion(scope, EXTERNAL_ACCOUNTS_CACHE_KEY)
+  ) {
+    return undefined;
+  }
+  return entry.byActor.get(actorId);
+}
+
 export const ownExternalAccounts = defineQuery({
   name: 'ownExternalAccounts',
-  limit: 20,
+  limit: OWN_EXTERNAL_ACCOUNTS_LIMIT,
   async run(ctx) {
-    const rows = await ctx.db.query(sql<Record<string, unknown>>`
+    const query = sql<Row>`
       WITH targets AS (
         SELECT ${ctx.env.actorId} AS user_id
         UNION
@@ -25,7 +74,26 @@ export const ownExternalAccounts = defineQuery({
       FROM targets
       JOIN auth_external_accounts AS a ON a.user_id = targets.user_id
       ORDER BY a.id
-`);
+`;
+    const scope = getRequestReadScope(ctx.db);
+    let rowsPromise: Promise<readonly Row[]>;
+    if (scope === undefined) {
+      rowsPromise = ctx.db.query(query);
+    } else {
+      const byActor = externalAccountsBucketFor(
+        scope,
+        requestReadVersion(scope, EXTERNAL_ACCOUNTS_CACHE_KEY)
+      );
+      const pending = ctx.db.query(query).catch((error: unknown) => {
+        if (byActor.get(ctx.env.actorId) === pending) {
+          byActor.delete(ctx.env.actorId);
+        }
+        throw error;
+      });
+      byActor.set(ctx.env.actorId, pending);
+      rowsPromise = pending;
+    }
+    const rows = await rowsPromise;
     return {
       auth_external_accounts: rows
         .filter(

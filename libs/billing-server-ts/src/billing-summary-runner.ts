@@ -1,5 +1,9 @@
 import { billingCustomerLinkProvider } from '@libs/auth-shared-ts/external-account-providers';
 import {
+  OWN_EXTERNAL_ACCOUNTS_LIMIT,
+  readCachedOwnExternalAccounts,
+} from '@libs/auth-shared-ts/own-external-accounts-query';
+import {
   BILLING_EXTERNAL_SOURCE,
   type BillingSummaryValue,
   billingSummary,
@@ -7,6 +11,7 @@ import {
 import { governingRow } from '@libs/billing-shared-ts/governing-row';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
+import { readActiveAccountSubscriptions } from '@libs/permissions-shared-ts/read-access';
 import type {
   MembershipBilling,
   MembershipChange,
@@ -116,14 +121,36 @@ type CustomerLink = {
   readonly customerId: string;
 };
 
-async function linkedCustomers(
+function compareProviderAndId(a: QueryRow, b: QueryRow): number {
+  const pa = String(a['provider'] ?? '');
+  const pb = String(b['provider'] ?? '');
+  if (pa !== pb) return pa < pb ? -1 : 1;
+  const ia = String(a['id'] ?? '');
+  const ib = String(b['id'] ?? '');
+  return ia < ib ? -1 : ia > ib ? 1 : 0;
+}
+
+async function readLinkedCustomerRows(
   ctx: ComposeCtx,
-  providers: MembershipProviders | null
-): Promise<readonly CustomerLink[]> {
-  if (providers === null) return [];
-  const configured = [...providers.byId.values()];
-  const names = configured.map((p) => billingCustomerLinkProvider(p.provider));
-  const rows = await ctx.db.query(sql<{
+  names: readonly string[]
+): Promise<readonly QueryRow[]> {
+  const cached = readCachedOwnExternalAccounts(ctx.db, ctx.env.actorId);
+  if (cached !== undefined) {
+    const shared = await cached;
+    if (shared.length <= OWN_EXTERNAL_ACCOUNTS_LIMIT) {
+      const wanted = new Set(names);
+      return shared
+        .filter(
+          (row) =>
+            row['user_id'] === ctx.env.actorId &&
+            typeof row['provider'] === 'string' &&
+            wanted.has(row['provider'])
+        )
+        .sort(compareProviderAndId)
+        .slice(0, 50);
+    }
+  }
+  return ctx.db.query(sql<{
     provider: string;
     external_id: string | null;
   }>`
@@ -132,6 +159,16 @@ async function linkedCustomers(
     ORDER BY provider, id
     LIMIT 50
   `);
+}
+
+async function linkedCustomers(
+  ctx: ComposeCtx,
+  providers: MembershipProviders | null
+): Promise<readonly CustomerLink[]> {
+  if (providers === null) return [];
+  const configured = [...providers.byId.values()];
+  const names = configured.map((p) => billingCustomerLinkProvider(p.provider));
+  const rows = await readLinkedCustomerRows(ctx, names);
   return configured.flatMap((provider) => {
     const link = billingCustomerLinkProvider(provider.provider);
     const id = rows.find((row) => row['provider'] === link)?.['external_id'];
@@ -178,13 +215,7 @@ export function billingSummaryRunner(
     authorize: queryRequires(PERMISSION.billingManage),
     async compose(ctx): Promise<BillingSummaryValue> {
       const [found, links] = await Promise.all([
-        ctx.db.query(sql<QueryRow>`
-          SELECT provider, status, price_key, current_period_end, cancel_at_period_end, credit_cents, confirmed_at
-          FROM billing_subscriptions
-          WHERE account_id = ${ctx.env.actorId} AND deleted_at IS NULL
-          ORDER BY updated_at DESC, id ASC
-          LIMIT 50
-        `),
+        readActiveAccountSubscriptions(ctx.db, ctx.env.actorId),
         linkedCustomers(ctx, providers()),
       ]);
       const rows = found.map(storedRowOf);
