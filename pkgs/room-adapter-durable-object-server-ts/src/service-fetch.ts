@@ -1,0 +1,95 @@
+import {
+  readRoomSocketAttachment,
+  writeRoomSocketAttachment,
+} from '@pkgs/room-adapter-durable-object-shared-ts/socket-attachment';
+import type { DurableObjectInstanceState } from '@pkgs/room-adapter-durable-object-shared-ts/types';
+import {
+  disconnectServiceIdentity,
+  handleRoomServiceBody,
+  parseRoomServiceRequest,
+} from '@pkgs/room-root-server-ts/handle-room-service';
+import type { RoomServer } from '@pkgs/room-root-server-ts/room-server';
+import type {
+  RoomCommandPayload,
+  RoomEvent,
+  RoomModuleName,
+  RoomState,
+} from '@pkgs/room-root-shared-ts/types';
+import type { WsMeta } from './hibernation-restore';
+
+type RoomServiceFetchDeps<S extends RoomState> = {
+  readonly ctx: DurableObjectInstanceState;
+  readonly servers: ReadonlyMap<
+    RoomModuleName,
+    RoomServer<S, RoomCommandPayload, RoomEvent, string>
+  >;
+  readonly wsMeta: WeakMap<WebSocket, WsMeta<string>>;
+  readonly serviceIdentity: string;
+  readonly ensureRestored: () => Promise<void>;
+  readonly getOrCreateServer: (
+    topic: string,
+    moduleName: RoomModuleName
+  ) => Promise<RoomServer<S, RoomCommandPayload, RoomEvent, string>>;
+};
+
+function hasMatchingSocket(
+  ctx: DurableObjectInstanceState,
+  moduleName: RoomModuleName,
+  identity: string | null
+): boolean {
+  for (const socket of ctx.getWebSockets(String(moduleName))) {
+    if (identity === null) return true;
+    if (readRoomSocketAttachment(socket)?.identityRaw === identity) return true;
+  }
+  return false;
+}
+
+function disconnectSockets(
+  ctx: DurableObjectInstanceState,
+  wsMeta: WeakMap<WebSocket, WsMeta<string>>,
+  moduleName: RoomModuleName,
+  identity: string | null
+): void {
+  for (const socket of ctx.getWebSockets(String(moduleName))) {
+    const attached = readRoomSocketAttachment(socket);
+    if (identity !== null && attached?.identityRaw !== identity) continue;
+    if (attached !== null)
+      writeRoomSocketAttachment(socket, {
+        ...attached,
+        identityRaw: 'withdrawn',
+        grants: [],
+        traceparent: null,
+      });
+    wsMeta.delete(socket);
+    socket.close(4001, 'Space access ended');
+  }
+}
+
+export async function handleDoRoomServiceFetch<S extends RoomState>(
+  request: Request,
+  moduleName: RoomModuleName,
+  topic: string,
+  deps: RoomServiceFetchDeps<S>
+): Promise<Response> {
+  const parsed = await parseRoomServiceRequest(request);
+  if (!parsed.ok) return parsed.response;
+  const disconnect = disconnectServiceIdentity(parsed.body);
+  if (disconnect !== null) {
+    if (!disconnect.valid) return new Response(null, { status: 400 });
+    if (
+      !deps.servers.has(moduleName) &&
+      !hasMatchingSocket(deps.ctx, moduleName, disconnect.identity)
+    )
+      return new Response(null, { status: 204 });
+  }
+  await deps.ensureRestored();
+  return await handleRoomServiceBody(
+    parsed.body,
+    await deps.getOrCreateServer(topic, moduleName),
+    {
+      identity: deps.serviceIdentity,
+      disconnect: (identity) =>
+        disconnectSockets(deps.ctx, deps.wsMeta, moduleName, identity),
+    }
+  );
+}

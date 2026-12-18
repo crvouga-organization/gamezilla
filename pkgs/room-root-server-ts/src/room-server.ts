@@ -292,10 +292,11 @@ export class RoomServer<
   }
 
   disconnectActor(identity: string | null): void {
+    const before = this.connections.size;
     for (const conn of this.connections.values())
       if (identity === null || conn.actor.id === identity)
         this.connections.delete(conn.id);
-    this.broadcastRoster();
+    if (this.connections.size !== before) this.broadcastRoster();
   }
 
   getRoster(): readonly RoomActor[] {
