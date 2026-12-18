@@ -58,6 +58,7 @@ export type CreateSyncAppDeps = MutationLifecycle & {
   readonly rowImageFanout?: boolean;
   readonly topicMap?: TopicMap;
   readonly strictQueryLimits?: boolean;
+  readonly wrapQueryBatchDb?: (db: SqlClient) => SqlClient;
   readonly onQueryTruncated?: (clip: QueryTruncation) => void;
   readonly authorizeMutation?: MutationAuthorize;
   readonly turnGames?: TurnGames;
@@ -100,6 +101,9 @@ function queryRoutesDeps(
     nextCheckpoint: registries.nextCheckpoint,
     now: deps.now,
     ...(deps.strictQueryLimits === true ? { strictQueryLimits: true } : {}),
+    ...(deps.wrapQueryBatchDb === undefined
+      ? {}
+      : { wrapQueryBatchDb: deps.wrapQueryBatchDb }),
     ...(deps.onQueryTruncated === undefined
       ? {}
       : { onQueryTruncated: deps.onQueryTruncated }),

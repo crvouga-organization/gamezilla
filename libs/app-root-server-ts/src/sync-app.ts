@@ -13,6 +13,7 @@ import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consu
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import { PubSubNotSupportedError } from '@pkgs/pubsub-root-shared-ts/pubsub-not-supported-error';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import { withPostgresReadBatching } from '@pkgs/sql-client-postgres-server-ts/coalesce-postgres-reads';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { MutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
 import type { ResultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
@@ -173,6 +174,21 @@ function committedMutationsDrain(
   };
 }
 
+function collectTimestampColumns(
+  tables: ComposedSubs['schema']['_declared']['tables']
+): ReadonlySet<string> {
+  const columns = new Set<string>(['created_at', 'updated_at', 'deleted_at']);
+  const nonTimestamp = new Set<string>();
+  for (const table of Object.values(tables)) {
+    for (const [name, col] of Object.entries(table)) {
+      if (col.type === 'timestamp') columns.add(name);
+      else nonTimestamp.add(name);
+    }
+  }
+  for (const name of nonTimestamp) columns.delete(name);
+  return columns;
+}
+
 type SyncEngineRequestSettings = Omit<
   CreateSyncAppDeps,
   'executors' | 'composed' | 'onOperationsAccepted' | 'onCommittedMutations'
@@ -184,6 +200,9 @@ function syncEngineRequestSettings(
   authorize: MutationAuthorize,
   nextCheckpoint: () => string
 ): SyncEngineRequestSettings {
+  const timestampColumns = collectTimestampColumns(
+    deps.app.schema._declared.tables
+  );
   return {
     blobs: requestBlobStore,
     resolveAuth: resolveSessionReplayAuth,
@@ -204,6 +223,8 @@ function syncEngineRequestSettings(
     rowImageFanout: true,
     topicMap: deps.app.topicMap,
     nextCheckpoint,
+    wrapQueryBatchDb: (db) =>
+      withPostgresReadBatching(db, { timestampColumns }),
     ...(deps.strictQueryLimits === true ? { strictQueryLimits: true } : {}),
     onQueryTruncated: countTruncatedQuery(
       createLogger({ name: 'sync:query', now: deps.now })
