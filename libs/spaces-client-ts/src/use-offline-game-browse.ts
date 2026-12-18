@@ -119,7 +119,7 @@ export function useOfflineGameBrowse(
   const session = useSpaceSessionStatus();
   const synced = useSpaceRoomStatusField('isSynced');
   const chooseGame = (game: SelectedGameId): void => {
-    if (session?.readOnly || session?.checking) return;
+    if (session?.readOnly) return;
     const online = engine.status().online;
     if (online && synced()) {
       if (!stored.ready() || local().kind !== 'room') choose({ kind: 'room' });
