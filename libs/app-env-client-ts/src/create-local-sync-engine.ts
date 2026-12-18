@@ -49,6 +49,7 @@ import {
   primeAppReads,
   primeAppWrites,
 } from './sync-api';
+import { keepWritePermissionWarm } from './write-permission';
 
 export type CreateAppLocalSyncEngineArgs = {
   readonly loadApp: () => Promise<ComposedSubs>;
@@ -234,7 +235,6 @@ function buildEngine(params: {
     userId: args.userId,
   });
   const pubsubUrlHolder = pubsubUrlHolderFor(args.databaseName);
-  if (isOwner) void primeAppWrites(args);
   return createLocalSyncEngine({
     db,
     localSchema: {
@@ -312,6 +312,38 @@ async function openDisposableSqlClient(
 
 type OpenedEngine = { readonly engine: SyncEngine; readonly db: SqlClient };
 
+type EngineLifecycle = DisposableAppLifecycle & {
+  readonly warmWrites: (isOwner: boolean) => void;
+};
+
+function engineLifecycle(
+  args: CreateAppLocalSyncEngineArgs,
+  isOwner: boolean
+): EngineLifecycle {
+  const lifecycle = createAppSyncLifecycle(args.network, args.lifecycle);
+  let stop: (() => void) | undefined;
+  const warmWrites = (owner: boolean): void => {
+    if (!owner || stop !== undefined) return;
+    stop = keepWritePermissionWarm({
+      prime: () => primeAppWrites(args),
+      timers: args.timers,
+      lifecycle,
+    });
+  };
+  warmWrites(isOwner);
+  return {
+    isForeground: () => lifecycle.isForeground(),
+    isOnline: () => lifecycle.isOnline(),
+    subscribe: (cb) => lifecycle.subscribe(cb),
+    warmWrites,
+    dispose: () => {
+      stop?.();
+      stop = undefined;
+      lifecycle.dispose();
+    },
+  };
+}
+
 type DurableOpen = {
   readonly result: PromiseSettledResult<SqlClient>;
   readonly held: { db?: SqlClient | undefined };
@@ -322,7 +354,7 @@ async function buildOnUsableDb(
   args: CreateAppLocalSyncEngineArgs,
   app: ComposedSubs,
   durable: DurableOpen,
-  lifecycle: DisposableAppLifecycle
+  lifecycle: EngineLifecycle
 ): Promise<OpenedEngine> {
   const { result, held } = durable;
   try {
@@ -351,6 +383,7 @@ async function buildOnUsableDb(
     await held.db?.disconnect().catch(() => undefined);
     const db = await openDisposableSqlClient(args, error);
     held.db = db;
+    lifecycle.warmWrites(true);
     return {
       engine: await buildEngine({ args, app, db, isOwner: true, lifecycle }),
       db,
@@ -365,7 +398,7 @@ export async function createAppLocalSyncEngine(
   const syncLease = await traceBrowserStartup('client.boot.lease', () =>
     acquireSyncLease(args)
   );
-  const lifecycle = createAppSyncLifecycle(args.network, args.lifecycle);
+  const lifecycle = engineLifecycle(args, syncLease.isOwner);
   const held: { db?: SqlClient | undefined } = {};
   try {
     const [appResult, dbResult, moderationResult] = await Promise.allSettled([
