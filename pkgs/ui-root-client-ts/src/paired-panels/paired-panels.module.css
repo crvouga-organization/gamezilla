@@ -21,7 +21,7 @@
 .pair[data-switch-placement="below"] > .switch {
   order: 1;
   justify-self: center;
-  width: min(100%, 18rem);
+  width: min(100%, 24rem);
   position: sticky;
   bottom: var(--ui-space-1);
   z-index: 1;

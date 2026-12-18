@@ -81,7 +81,30 @@ export function measureNonBgInkRatio(frame: RawRgbaFrame): number {
   return total > 0 ? ink / total : 0;
 }
 
+function checkControlLabelWrap(sample: TypographySample): Violation | null {
+  if (sample.rect.height <= sample.lineHeightPx * 1.55) return null;
+  if (sample.inCommandBar && sample.lineCount <= 2) return null;
+  if (sample.kind !== 'tab' && sample.text.length > MAX_SHORT_BUTTON_CHARS)
+    return null;
+  return {
+    category: 'typography',
+    rule: 'control-label-wrapped',
+    target: sample.target,
+    detail: `${sample.kind} label "${sample.text.slice(0, 32)}" wrapped onto ${String(sample.lineCount)} lines`,
+    rect: sample.rect,
+  };
+}
+
 function checkTypographySample(sample: TypographySample): Violation | null {
+  if (sample.overflowing) {
+    return {
+      category: 'typography',
+      rule: 'control-label-overflow',
+      target: sample.target,
+      detail: `${sample.kind} label "${sample.text.slice(0, 32)}" overflows its container bounds`,
+      rect: sample.rect,
+    };
+  }
   if (sample.lineCount < 2 || sample.text.includes('\n')) return null;
   if (sample.kind === 'badge' || sample.kind === 'chip') {
     return {
@@ -92,18 +115,7 @@ function checkTypographySample(sample: TypographySample): Violation | null {
       rect: sample.rect,
     };
   }
-  const exceedsSingleLine = sample.rect.height > sample.lineHeightPx * 1.55;
-  if (!exceedsSingleLine) return null;
-  if (sample.kind === 'tab' || sample.text.length <= MAX_SHORT_BUTTON_CHARS) {
-    return {
-      category: 'typography',
-      rule: 'control-label-wrapped',
-      target: sample.target,
-      detail: `${sample.kind} label "${sample.text.slice(0, 32)}" wrapped onto ${String(sample.lineCount)} lines`,
-      rect: sample.rect,
-    };
-  }
-  return null;
+  return checkControlLabelWrap(sample);
 }
 
 export function evaluateTypographyViolations(

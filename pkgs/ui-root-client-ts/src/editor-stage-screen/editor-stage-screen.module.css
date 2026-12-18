@@ -9,6 +9,12 @@
   padding-bottom: var(--ui-space-6);
 }
 
+:global([data-place="details"]) .column,
+:global([data-place="publish"]) .column,
+:global([data-place="copies"]) .column {
+  max-width: var(--ui-max-width-prose);
+}
+
 .header {
   display: flex;
   align-items: center;

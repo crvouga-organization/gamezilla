@@ -83,6 +83,8 @@ export type TypographySample = {
   readonly text: string;
   readonly lineCount: number;
   readonly lineHeightPx: number;
+  readonly inCommandBar?: boolean;
+  readonly overflowing?: boolean;
   readonly rect: PixelBox;
 };
 

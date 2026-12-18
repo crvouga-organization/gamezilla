@@ -239,13 +239,17 @@ const COLLECT_TYPOGRAPHY = `
   for (var tyi = 0; tyi < typoNodes.length && typographySamples.length < 80; tyi++) {
     var tel = typoNodes[tyi];
     if (isDenseBtn(tel) || tel.closest('th') !== null) continue;
+    var compName = tel.getAttribute('data-component') || '';
+    if (compName === 'MenuRow' || compName === 'ListItem' || (tel.tagName === 'BUTTON' && tel.closest('[data-component="MenuList"]') !== null && tel.querySelector('p, [data-component="Subtitle"]'))) continue;
     var tst = getComputedStyle(tel);
     if (!isVisibleEl(tel, tst)) continue;
-    var tbox = clampBox(tel.getBoundingClientRect(), vw, vh);
+    var rawRect = tel.getBoundingClientRect();
+    var tbox = clampBox(rawRect, vw, vh);
     if (!tbox || !isUnoccluded(tel, tbox)) continue;
     var labelText = (tel.textContent || '').replace(/\\s+/g, ' ').trim();
     if (!labelText || labelText.length < 2) continue;
     var lines = 1;
+    var overflowing = false;
     var tw = document.createTreeWalker(tel, NodeFilter.SHOW_TEXT);
     var tchild;
     while ((tchild = tw.nextNode())) {
@@ -256,9 +260,13 @@ const COLLECT_TYPOGRAPHY = `
       cr.selectNodeContents(tchild);
       var nodeLines = countVisualLines(Array.prototype.slice.call(cr.getClientRects()));
       if (nodeLines > lines) lines = nodeLines;
+      var tcr = cr.getBoundingClientRect();
+      if (tcr.width > 0 && tcr.height > 0 && (tcr.right > rawRect.right + 2 || tcr.left < rawRect.left - 2)) {
+        var cpOv = cp ? getComputedStyle(cp).overflowX : 'visible';
+        if (cpOv === 'visible' && tst.overflowX === 'visible') overflowing = true;
+      }
     }
-    if (lines < 2) continue;
-    var compName = tel.getAttribute('data-component') || '';
+    if (lines < 2 && !overflowing) continue;
     var kind = compName === 'Badge' || tel.classList.contains('badge')
       ? 'badge'
       : compName === 'Chip' || compName === 'Tag' || tel.classList.contains('chip')
@@ -274,6 +282,12 @@ const COLLECT_TYPOGRAPHY = `
       text: labelText.slice(0, 60),
       lineCount: lines,
       lineHeightPx: Number.isFinite(lh) ? lh : fs * 1.25,
+      inCommandBar: Boolean(
+        tel.getAttribute('role') === 'combobox' ||
+        tel.getAttribute('aria-haspopup') === 'listbox' ||
+        tel.closest('[data-component="GameActionBar"], [data-component="GameCommandBar"]')
+      ),
+      overflowing: overflowing,
       rect: tbox
     });
   }

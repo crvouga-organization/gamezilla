@@ -131,6 +131,47 @@ describe('typography wrapping', () => {
   });
 });
 
+describe('typography overflow and command-bar labels', () => {
+  test('detects overflowing control labels and allows 2-line command-bar labels', () => {
+    const violations = evaluateTypographyViolations(
+      [
+        {
+          target: 'button[submit] "Play word"',
+          kind: 'button',
+          text: 'Play word',
+          lineCount: 1,
+          lineHeightPx: 20,
+          overflowing: true,
+          rect: { x: 10, y: 10, width: 72, height: 44 },
+        },
+        {
+          target: 'button[bar] "Offer draw"',
+          kind: 'button',
+          text: 'Offer draw',
+          lineCount: 2,
+          lineHeightPx: 16,
+          inCommandBar: true,
+          rect: { x: 10, y: 60, width: 64, height: 44 },
+        },
+        {
+          target: 'button[bar] "Offer another draw"',
+          kind: 'button',
+          text: 'Offer another draw',
+          lineCount: 3,
+          lineHeightPx: 16,
+          inCommandBar: true,
+          rect: { x: 10, y: 110, width: 64, height: 64 },
+        },
+      ],
+      []
+    );
+    expect(violations.map((v) => v.rule)).toEqual([
+      'control-label-overflow',
+      'control-label-wrapped',
+    ]);
+  });
+});
+
 describe('fixture hygiene', () => {
   test('flags empty-canvas screen fixtures (<5% ink) as warnings, not errors', () => {
     const sparse = frameWithInkBox(200, 200, 20, 20);

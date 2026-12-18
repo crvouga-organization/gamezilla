@@ -124,7 +124,7 @@
 .layout[data-layout="wide"] {
   --word-tile-fitted-size: 28rem;
   --word-tile-fitted-margin: 0;
-  grid-template-columns: 25rem minmax(0, 5.5rem) minmax(0, 1fr);
+  grid-template-columns: 23.5rem minmax(0, 5.5rem) minmax(0, 1fr);
   grid-template-areas:
     "board board side"
     "feedback feedback feedback"
@@ -153,9 +153,27 @@
   grid-area: actions;
   align-self: center;
 }
+.layout[data-layout="wide"][data-task="puzzle"] .actions > * {
+  flex-wrap: wrap;
+}
+.layout[data-layout="wide"][data-task="puzzle"] .actions > * > * {
+  flex: 0 0 auto;
+  min-width: max-content;
+}
+.layout[data-layout="wide"][data-task="puzzle"] .actions :global(.btn) {
+  flex: 0 0 auto;
+  min-width: max-content;
+  width: auto;
+  padding-inline: var(--ui-space-4);
+  white-space: nowrap;
+}
 .layout[data-layout="wide"] .actions :global(.btn) {
   flex-shrink: 0;
   white-space: nowrap;
+}
+.layout[data-layout="wide"] .actions :global(.controlLabel) {
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 
 .layout[data-fill="true"] {
