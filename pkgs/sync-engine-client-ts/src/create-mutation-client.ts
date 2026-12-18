@@ -3,10 +3,6 @@ import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import { serializeTraceContext } from '@pkgs/observability-root-shared-ts/correlation';
 import { observeSync, withSpan } from '@pkgs/observability-root-shared-ts/span';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { retrySqlBounded } from '@pkgs/sql-root-shared-ts/sql-batches';
 import {
   isMutationError,
   mutationErrorToFailure,
@@ -28,19 +24,18 @@ import {
 } from '@pkgs/sync-engine-shared-ts/standard-schema';
 import { isStorageFullError } from '@pkgs/sync-engine-shared-ts/storage-full-error';
 import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
-import { linkMutationBlobs } from '@pkgs/sync-engine-snapshots-client-ts/mutation-blob-links';
 import { reobserveParsedPendingChoice } from '@pkgs/sync-engine-snapshots-client-ts/reobserve-pending-choice';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import { assertUuid } from '@pkgs/uuid-shared-ts/uuid';
-import { createUuidV7 } from '@pkgs/uuid-shared-ts/uuid-v7';
+import {
+  nextUniqueMutationId,
+  type QueuedMutationOutcome,
+  type QueueMutationArgs,
+  writeQueuedMutation,
+} from './apply-queued-mutation';
 import { bindTxToDb } from './merge-upsert';
 import type { MutationVerdict } from './mutation-status';
 import { OFFLINE_REFUSAL } from './online-only-refusal';
-import { buildOptimisticOwnRowStatements } from './optimistic-own-rows';
-import {
-  buildStoreMutationChoiceSql,
-  storeLocalRefusal,
-} from './store-mutation-choice';
+import { storeLocalRefusal } from './store-mutation-choice';
 
 export const LOCAL_WRITE_CAPTURE = deferredModule(
   () => import('@pkgs/sync-engine-shared-ts/write-capture')
@@ -50,7 +45,10 @@ export const AST_MUTATION_SQL = deferredModule(
 );
 
 export async function prefetchMutationCapture(): Promise<void> {
-  await LOCAL_WRITE_CAPTURE.load();
+  await Promise.all([
+    LOCAL_WRITE_CAPTURE.load(),
+    import('./coalesce-local-write'),
+  ]);
 }
 
 export type MutationClientIds = {
@@ -105,43 +103,6 @@ async function withServerVerdict<A>(
   };
 }
 
-function mintMutationId(createId: CreateId, nowMs: number): string {
-  const mutationId = createUuidV7(nowMs, createId());
-  assertUuid(mutationId, 'sync_engine_mutations id must be a UUID');
-  return mutationId;
-}
-
-async function nextUniqueMutationId(
-  tx: SqlClient,
-  createId: CreateId,
-  nowMs: number
-): Promise<string> {
-  const seen = new Set<string>();
-  const allocated = await retrySqlBounded(4096, async (attempt) => {
-    const mutationId = mintMutationId(createId, nowMs);
-    if (seen.has(mutationId)) {
-      assert.fail('sync_engine createId returned a duplicate', {
-        table: 'sync_engine_mutations',
-        mutationId,
-        attempt,
-      });
-    }
-    seen.add(mutationId);
-    const existing = await tx.query(sql<{ id: string }>`
-      SELECT id FROM sync_engine_mutations WHERE id = ${mutationId} LIMIT 1
-    `);
-    return existing.length === 0
-      ? { done: true, value: mutationId }
-      : { done: false };
-  });
-  if (allocated !== undefined) return allocated;
-  assert.fail('sync_engine mutation ID allocator produced collisions', {
-    table: 'sync_engine_mutations',
-    attempts: 4096,
-    uniqueGenerated: seen.size,
-  });
-}
-
 function isMutationQueueUniqueError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);
   return /unique constraint failed:\s*sync_engine_mutations(?:\.id)?/i.test(
@@ -168,18 +129,6 @@ function assertNoInternalTableError(
     error: message,
   });
 }
-
-type QueueMutationArgs<A> = {
-  readonly db: SqlClient;
-  readonly mutation: Mutation<A>;
-  readonly value: A;
-  readonly env: MutationEnv;
-  readonly clientId: string;
-  readonly createId: CreateId;
-  readonly originTraceparent: string | null;
-  readonly originSessionId: string | null;
-  readonly originBuildSha: string | null;
-};
 
 async function recordLocalMutationRefusal<A>(
   args: QueueMutationArgs<A>,
@@ -211,68 +160,10 @@ async function recordLocalMutationRefusal<A>(
   });
 }
 
-type QueueOutcome = {
-  readonly mutationId: string;
-  readonly capture: WriteCaptureSnapshot;
-  readonly reobserved: boolean;
-};
-
-async function writeQueuedMutation<A>(
-  txc: SqlClient,
-  args: QueueMutationArgs<A>,
-  attempt: number,
-  wrapMutationDbWithFallback: Awaited<
-    ReturnType<typeof LOCAL_WRITE_CAPTURE.load>
-  >['wrapMutationDbWithFallback']
-): Promise<QueueOutcome> {
-  const nowDate = args.env.now();
-  const nowMs = nowDate.getTime();
-  const mutationId =
-    attempt === 0
-      ? mintMutationId(args.createId, nowMs)
-      : await nextUniqueMutationId(txc, args.createId, nowMs);
-  const createdAt = nowDate.toISOString();
-  attachRequestReadScope(txc);
-  const wrapped = wrapMutationDbWithFallback(txc, args.env, () =>
-    AST_MUTATION_SQL.load()
-  );
-  await args.mutation.run({ tx: wrapped.tx, env: args.env }, args.value);
-  const capture = wrapped.getCapture();
-  const choiceSql = buildStoreMutationChoiceSql({
-    id: mutationId,
-    name: args.mutation.name,
-    args: args.value,
-    clientId: args.clientId,
-    originTraceparent: args.originTraceparent,
-    originSessionId: args.originSessionId,
-    originBuildSha: args.originBuildSha,
-    createdAt,
-    deletedAt: null,
-    optimisticWrites: capture.tables.length > 0,
-  });
-  const optimisticSql = buildOptimisticOwnRowStatements(
-    txc,
-    mutationId,
-    capture,
-    createdAt
-  );
-  await runSqlStatements(txc, [choiceSql, ...optimisticSql]);
-  await linkMutationBlobs(txc, {
-    mutationId,
-    args: args.value,
-    acceptsBlobs: args.mutation.execution === 'server',
-    nowMs,
-  });
-  return { mutationId, capture, reobserved: false };
-}
-
 async function runQueueAttempt<A>(
   args: QueueMutationArgs<A>,
-  attempt: number,
-  wrapMutationDbWithFallback: Awaited<
-    ReturnType<typeof LOCAL_WRITE_CAPTURE.load>
-  >['wrapMutationDbWithFallback']
-): Promise<QueueOutcome> {
+  attempt: number
+): Promise<QueuedMutationOutcome> {
   return args.db.transaction(async (txc) => {
     bindTxToDb(txc, args.db);
     if (args.mutation.pendingUx === 'pending') {
@@ -290,22 +181,23 @@ async function runQueueAttempt<A>(
         };
       }
     }
-    return writeQueuedMutation(txc, args, attempt, wrapMutationDbWithFallback);
+    return writeQueuedMutation({
+      tx: txc,
+      args,
+      attempt,
+      loadAst: () => AST_MUTATION_SQL.load(),
+    });
   });
 }
 
 async function queueMutation<A>(
   args: QueueMutationArgs<A>
-): Promise<QueueOutcome> {
-  const { wrapMutationDbWithFallback } = await LOCAL_WRITE_CAPTURE.load();
-  let outcome: QueueOutcome | undefined;
+): Promise<QueuedMutationOutcome> {
+  await LOCAL_WRITE_CAPTURE.load();
+  let outcome: QueuedMutationOutcome | undefined;
   for (let attempt = 0; attempt < 8 && outcome === undefined; attempt += 1) {
     try {
-      outcome = await runQueueAttempt(
-        args,
-        attempt,
-        wrapMutationDbWithFallback
-      );
+      outcome = await runQueueAttempt(args, attempt);
     } catch (e) {
       if (args.mutation.pendingUx === 'local' && isMutationError(e)) {
         await recordLocalMutationRefusal(args, e);

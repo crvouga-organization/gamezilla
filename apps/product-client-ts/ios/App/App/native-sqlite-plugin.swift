@@ -41,6 +41,7 @@ public final class NativeSqlitePlugin: CAPPlugin, CAPBridgedPlugin {
         qos: .userInitiated
     )
     private var databases: [String: OpaquePointer] = [:]
+    private var rollbackInsteadOfCommit: Set<String> = []
     private var lifecycleObservers: [NSObjectProtocol] = []
 
     public override func load() {
@@ -449,14 +450,37 @@ public final class NativeSqlitePlugin: CAPPlugin, CAPBridgedPlugin {
                 guard let handle = self.databases[dbName] else {
                     throw NativeSqliteError.databaseNotOpen(dbName)
                 }
+                let verb = sql
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                    .uppercased()
+                if verb == "COMMIT" && self.rollbackInsteadOfCommit.contains(dbName) {
+                    self.rollbackInsteadOfCommit.remove(dbName)
+                    let result = try self.executeStatement(
+                        handle,
+                        sql: "ROLLBACK",
+                        params: [],
+                        isQuery: false
+                    )
+                    call.resolve(result)
+                    return
+                }
+                if verb == "BEGIN" || verb == "ROLLBACK" {
+                    self.rollbackInsteadOfCommit.remove(dbName)
+                }
                 let result = try self.executeStatement(
                     handle,
                     sql: sql,
                     params: params,
                     isQuery: isQuery
                 )
+                if verb == "COMMIT" {
+                    self.rollbackInsteadOfCommit.remove(dbName)
+                }
                 call.resolve(result)
             } catch {
+                if let handle = self.databases[dbName], sqlite3_get_autocommit(handle) == 0 {
+                    self.rollbackInsteadOfCommit.insert(dbName)
+                }
                 call.reject(error.localizedDescription)
             }
         }

@@ -54,6 +54,7 @@ const RETURNING_BOOT_ENTRIES = [
   '/profile-client-ts/src/ensure-profile.ts',
   '/moderation-shared-ts/src/moderation-rules.ts',
   '/sync-engine-shared-ts/src/write-capture.ts',
+  '/sync-engine-client-ts/src/coalesce-local-write.ts',
 ] as const;
 
 export const CLIENT_STAGES = {
