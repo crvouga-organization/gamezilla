@@ -46,6 +46,7 @@ import {
   appBlobTransport,
   postAppQueries,
   postMutationBatch,
+  primeAppReads,
   primeAppWrites,
 } from './sync-api';
 
@@ -360,6 +361,7 @@ async function buildOnUsableDb(
 export async function createAppLocalSyncEngine(
   args: CreateAppLocalSyncEngineArgs
 ): Promise<SyncEngine> {
+  void primeAppReads(args);
   const syncLease = await traceBrowserStartup('client.boot.lease', () =>
     acquireSyncLease(args)
   );

@@ -188,6 +188,7 @@ export type SyncHttpClient = {
   readonly postMutations: (
     mutations: readonly MutationUploadRow[]
   ) => Promise<unknown>;
+  readonly primeReads: () => Promise<void>;
   readonly primeWrites: () => Promise<void>;
   readonly blobs: BlobTransport;
 };
@@ -438,7 +439,7 @@ async function sendAuthed(
   });
 }
 
-function primeWriteRoute(
+function primeRoute(
   options: CreateSyncHttpClientOptions,
   anonIdHeader: string,
   path: string
@@ -503,7 +504,8 @@ export function createSyncHttpClient(
           }
         )
       ),
-    primeWrites: () => primeWriteRoute(options, anonIdHeader, paths.mutations),
+    primeReads: () => primeRoute(options, anonIdHeader, paths.query),
+    primeWrites: () => primeRoute(options, anonIdHeader, paths.mutations),
     blobs: createBlobTransport(blobBase, blobRequest),
   };
 }

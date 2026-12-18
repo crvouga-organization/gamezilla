@@ -5,7 +5,7 @@ const PLACEHOLDER_PATTERNS: readonly {
   readonly regex: RegExp;
   readonly skipInCode?: boolean;
 }[] = [
-  { label: 'Unnamed App', regex: /\bUnnamed App\b/i },
+  { label: 'Unconfigured brand', regex: /\bUnnamed\s+App\b/i },
   { label: 'Lorem ipsum', regex: /\bLorem ipsum\b/i },
   { label: '[object Object]', regex: /\[object Object\]/ },
   {

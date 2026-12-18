@@ -261,8 +261,9 @@ jobs:
       - uses: ./.github/actions/setup
         timeout-minutes: ${{ fromJSON(steps.budget.outputs.minutes) }}
         with:
-          workspace: 'false'
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           tools: bun gh
+          generate: runtime
       - name: Download all shard score artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
