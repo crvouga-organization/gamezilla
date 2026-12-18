@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
+import { chessPuzzleFeedSettings } from '@libs/game-puzzle-shared-ts/feed-settings-query';
 import { chessPuzzleProfile } from '@libs/game-puzzle-shared-ts/profile-query';
 import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
 import {
@@ -16,6 +17,10 @@ import { uniqueTables } from '@libs/permissions-shared-ts/world';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import {
+  attachRequestReadScope,
+  requestReadSharing,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { rowQuery } from './query-rows';
@@ -111,6 +116,49 @@ test('the synced puzzle profile carries rating, deviation and volatility', async
       rating: expected.rating,
       rating_deviation: expected.ratingDeviation,
       volatility_micros: expected.volatilityMicros,
+    }),
+  ]);
+});
+
+test('chessPuzzleProfile and chessPuzzleFeedSettings share one SQL statement when batched together', async () => {
+  const db = SqlClientImplEmulatesSqlite.open();
+  await db.connect();
+  await reconcileSqliteSchema(db, registerTables(PUZZLE_TABLES));
+  const stamp = '2026-12-18T00:00:00.000Z';
+  await db.run(sql`
+    INSERT INTO chess_puzzle_profiles (
+      id, owner_id, rating, rating_deviation, volatility_micros, created_at, updated_at
+    ) VALUES ('pp-1', ${OWNER}, ${1550}, ${90}, ${60000}, ${stamp}, ${stamp})
+  `);
+  await db.run(sql`
+    INSERT INTO chess_puzzle_feed_settings (
+      id, owner_id, config, created_at, updated_at
+    ) VALUES ('fs-1', ${OWNER}, '{"themes":["fork"]}', ${stamp}, ${stamp})
+  `);
+  let statements = 0;
+  const scoped = attachRequestReadScope({
+    query: (q: Parameters<typeof rowQuery>[0]) => {
+      statements += 1;
+      return db.query(rowQuery(q));
+    },
+  });
+  requestReadSharing.setBatchQueryNames(
+    scoped,
+    new Set(['chessPuzzleProfile', 'chessPuzzleFeedSettings'])
+  );
+  const [profileRes, settingsRes] = await Promise.all([
+    chessPuzzleProfile.run({ db: scoped, env }, {}),
+    chessPuzzleFeedSettings.run({ db: scoped, env }, {}),
+  ]);
+  expect(statements).toBe(1);
+  expect(profileRes['chess_puzzle_profiles']).toEqual([
+    expect.objectContaining({ id: 'pp-1', owner_id: OWNER, rating: 1550 }),
+  ]);
+  expect(settingsRes['chess_puzzle_feed_settings']).toEqual([
+    expect.objectContaining({
+      id: 'fs-1',
+      owner_id: OWNER,
+      config: '{"themes":["fork"]}',
     }),
   ]);
 });
