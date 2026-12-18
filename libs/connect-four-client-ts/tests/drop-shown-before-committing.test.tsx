@@ -1,0 +1,133 @@
+import { afterEach, expect, test } from 'bun:test';
+import { ConnectFourBoard } from '@libs/connect-four-client-ts/connect-four-board';
+import {
+  encodeConnectFour,
+  newConnectFour,
+} from '@libs/connect-four-shared-ts/connect-four';
+import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createSignal, flush } from 'solid-js';
+import { renderOnDevice, settled } from './render';
+
+const EMPTY = encodeConnectFour(newConnectFour());
+
+function paintedScreen() {
+  const waiting = new Map<number, (at: number) => void>();
+  let requested = 0;
+  const port: FramePort = {
+    synchronizedWithPaint: true,
+    request: (callback) => {
+      requested += 1;
+      waiting.set(requested, callback);
+      return requested;
+    },
+    cancel: (handle) => {
+      waiting.delete(handle);
+    },
+  };
+  return {
+    port,
+    paint: (): void => {
+      const due = [...waiting.values()];
+      waiting.clear();
+      for (const callback of due) callback(0);
+    },
+  };
+}
+
+const cleanups: (() => void)[] = [];
+
+afterEach(() => {
+  for (const stop of cleanups.splice(0)) stop();
+});
+
+async function mountPaintedBoard(
+  options: { readonly synchronized?: boolean } = {}
+) {
+  const { clock, timers } = createHarnessClock();
+  const screen = paintedScreen();
+  const [position, setPosition] = createSignal(EMPTY);
+  const [syncKey, setSyncKey] = createSignal(0);
+  const drops: number[] = [];
+  const view = renderOnDevice({}, () => (
+    <ClockProvider
+      clock={clock}
+      timers={timers}
+      frame={options.synchronized === false ? undefined : screen.port}
+    >
+      <ConnectFourBoard
+        position={position()}
+        syncKey={syncKey()}
+        interactive={true}
+        testId="board"
+        onDrop={(column) => drops.push(column)}
+      />
+    </ClockProvider>
+  ));
+  cleanups.push(view.unmount);
+  await settled();
+
+  const paintThenRun = () => {
+    screen.paint();
+    clock.advance(0);
+    flush();
+  };
+
+  return {
+    view,
+    drops,
+    paintThenRun,
+    column: (n: number) => view.getByTestId(`board-column-${n}`),
+    cell: (index: number) => view.getByTestId(`board-cell-${index}`),
+    setPosition: (next: string) => {
+      setPosition(next);
+      flush();
+    },
+    bumpSyncKey: () => {
+      setSyncKey((k) => k + 1);
+      flush();
+    },
+  };
+}
+
+// regression: connect-four-drop-committed-before-painting
+test('a tapped Connect Four column paints the dropped disc before committing', async () => {
+  const board = await mountPaintedBoard();
+
+  board.column(5).click();
+  flush();
+
+  expect(board.cell(4).getAttribute('data-disc')).toBe('1');
+  expect(board.cell(4).getAttribute('data-last')).toBe('true');
+  expect(board.drops).toEqual([]);
+
+  board.column(4).click();
+  flush();
+
+  board.paintThenRun();
+
+  expect(board.drops).toEqual([4]);
+});
+
+test('a rejected Connect Four drop clears the optimistic disc when syncKey advances', async () => {
+  const board = await mountPaintedBoard();
+
+  board.column(5).click();
+  flush();
+  expect(board.cell(4).getAttribute('data-disc')).toBe('1');
+
+  board.paintThenRun();
+  expect(board.drops).toEqual([4]);
+
+  board.bumpSyncKey();
+  expect(board.cell(4).getAttribute('data-disc')).toBe('0');
+});
+
+test('Connect Four drops at once where no frame port is synchronized with paint', async () => {
+  const board = await mountPaintedBoard({ synchronized: false });
+
+  board.column(5).click();
+  flush();
+
+  expect(board.drops).toEqual([4]);
+});

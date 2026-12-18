@@ -1,0 +1,4 @@
+{
+  "summary": "the-app-answers-instantly: making a chess move notified the parent room and laid out the whole screen inside pointerup before the moved piece painted (88 to 160 ms on a phone slowed 4 times, 56 ms even unthrottled on desktop), and selecting a piece forced a synchronous style recalculation via tabindex/popover/grabbing cursor on pointerdown. ChessBoard now flushes roving tabindex before focusing, delays the grabbing cursor until drag movement, and delivers onMove after the board's local move has painted.",
+  "regressionTest": "pkgs/chess-board-root-client-ts/tests/move-shown-before-parent.test.tsx"
+}

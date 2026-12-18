@@ -2,6 +2,7 @@ import { ChessGame } from '@pkgs/chess-board-core-shared-ts/game';
 import { xyToSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
 import type {
   BoardOrientation,
+  Move,
   Square,
 } from '@pkgs/chess-board-core-shared-ts/types';
 import type { MotionPolicy } from '@pkgs/chess-board-root-shared-ts/board-motion';
@@ -20,6 +21,7 @@ import {
 } from '@pkgs/chess-board-root-shared-ts/piece-drag';
 import type { PointerSession } from '@pkgs/chess-board-root-shared-ts/pointer-session';
 import { createPointerSession } from '@pkgs/chess-board-root-shared-ts/pointer-session';
+import { afterPaint, type FramePort } from '@pkgs/clock-client-ts/solid';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { GameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { observeElementResize } from '@pkgs/ui-root-client-ts/observe-element-resize';
@@ -159,15 +161,62 @@ function createMotion(props: ChessBoardProps) {
   return { motion, animator, hidden: env.hidden };
 }
 
+function createMoveDelivery(args: {
+  readonly frame?: FramePort | undefined;
+  readonly timers: Timers;
+  readonly fen: Accessor<string | undefined>;
+  readonly fenSyncKey: Accessor<number | undefined>;
+  readonly onMove: (move: Move) => void;
+}): (move: Move) => void {
+  const queued: Move[] = [];
+  let stop = (): void => undefined;
+  let scheduled = false;
+  const clear = (): void => {
+    stop();
+    stop = () => undefined;
+    scheduled = false;
+    queued.length = 0;
+  };
+  onCleanup(clear);
+  createEffect(() => [args.fen(), args.fenSyncKey()] as const, clear, {
+    defer: true,
+  });
+  const deliver = (): void => {
+    stop = () => undefined;
+    scheduled = false;
+    for (const next of queued.splice(0, queued.length)) {
+      args.onMove(next);
+    }
+  };
+  return (move) => {
+    if (!args.frame?.synchronizedWithPaint) {
+      args.onMove(move);
+      return;
+    }
+    queued.push(move);
+    if (scheduled) return;
+    scheduled = true;
+    stop = afterPaint(args.frame, args.timers, deliver);
+  };
+}
+
 function createModel(args: {
   props: ChessBoardProps;
   motion: Accessor<MotionPolicy>;
   timers: Timers;
+  frame?: FramePort | undefined;
   boardPx: Accessor<number>;
   cues: GameCuePort;
   onIllegal: () => void;
 }): ChessBoardModel {
-  const { props, motion, timers, cues, onIllegal } = args;
+  const { props, motion, timers, frame, cues, onIllegal } = args;
+  const deliverMove = createMoveDelivery({
+    frame,
+    timers,
+    fen: () => props.fen,
+    fenSyncKey: () => props.fenSyncKey,
+    onMove: (m) => props.onMove?.(m),
+  });
   return createChessBoardModel({
     game: untrack(() => new ChessGame(props.fen)),
     fen: () => props.fen,
@@ -178,7 +227,7 @@ function createModel(args: {
       args.boardPx() <= 16384,
     animated: () => motion().slides,
     moveDurationMs: () => motion().durationMs,
-    onMove: (m) => props.onMove?.(m),
+    onMove: deliverMove,
     onIllegal,
     sounds: createChessBoardSounds(() => props.sound !== false, cues),
     soundEnabled: () => props.sound !== false,
@@ -328,6 +377,7 @@ function createTouchTrackedModel(args: {
   readonly props: ChessBoardProps;
   readonly motion: Accessor<MotionPolicy>;
   readonly timers: Timers;
+  readonly frame?: FramePort | undefined;
   readonly boardPx: Accessor<number>;
   readonly cues: GameCuePort;
 }): {
@@ -339,6 +389,7 @@ function createTouchTrackedModel(args: {
     props: args.props,
     motion: args.motion,
     timers: args.timers,
+    frame: args.frame,
     boardPx: args.boardPx,
     cues: args.cues,
     onIllegal: () => {
@@ -385,6 +436,7 @@ function turnBoard(model: ChessBoardModel, rotate: () => void) {
 type ControllerOptions = {
   readonly props: ChessBoardProps;
   readonly timers: Timers;
+  readonly frame?: FramePort | undefined;
   readonly cues: GameCuePort;
   readonly turn: () => void;
 };
