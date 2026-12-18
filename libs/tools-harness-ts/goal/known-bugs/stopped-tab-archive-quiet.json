@@ -1,0 +1,4 @@
+{
+  "summary": "The Stopped filter wore a count that stayed at the archive page size, so starting and stopping spaces never made it grow, and the number pulled attention to a record the person opens on purpose. The tab is now the word Stopped, with no count. Active still shows how many spaces are live.",
+  "regressionTest": "libs/spaces-client-ts/tests/spaces-lobby-stopped.test.tsx"
+}

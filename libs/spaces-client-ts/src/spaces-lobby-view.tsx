@@ -223,7 +223,6 @@ function useSpacesFilterTopics(
   const hasDiscover = (): boolean =>
     props.showDiscover === true || props.recommended !== undefined;
   const activeCount = createMemo(() => props.spaces.length);
-  const stoppedCount = (): number => props.stoppedCount ?? 0;
   const hasStopped = (): boolean => {
     if (props.showStopped === true || currentFilter() === 'stopped') {
       return true;
@@ -243,11 +242,7 @@ function useSpacesFilterTopics(
       items.push({ value: 'discover', label: t`Discover` });
     }
     if (hasStopped()) {
-      items.push({
-        value: 'stopped',
-        label: t`Stopped`,
-        badge: stoppedCount() > 0 ? stoppedCount() : undefined,
-      });
+      items.push({ value: 'stopped', label: t`Stopped` });
     }
     return items;
   });

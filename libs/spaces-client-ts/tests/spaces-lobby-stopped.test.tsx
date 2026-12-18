@@ -35,6 +35,16 @@ function mount(spaces: typeof STOPPED_SPACES, stopped: typeof STOPPED_SPACES) {
   ));
 }
 
+// regression: stopped-tab-archive-quiet
+test('the stopped filter is an archive label and shows no count', () => {
+  mount([HOSTED_SPACE], STOPPED_SPACES);
+  const tab = screen.getByRole('tab', { name: 'Stopped' });
+  expect(tab.textContent?.replace(/\s+/g, '')).toBe('Stopped');
+  expect(
+    screen.getByRole('tab', { name: /Active/ }).textContent?.replace(/\s+/g, '')
+  ).toBe('Active1');
+});
+
 test('stopped spaces sit under the Stopped filter tab and open on selection', () => {
   mount([HOSTED_SPACE], STOPPED_SPACES);
   const tab = screen.getByRole('tab', { name: /Stopped/ });
