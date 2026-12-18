@@ -1,0 +1,4 @@
+{
+  "summary": "While the app was out of reach, its open queries kept being read again after 1, 2, 4 and up to 30 seconds, and every 30 seconds besides. Each of those loads was refused on the device without being sent and counted as a failed load, about two a minute, and the queries could stay stale for up to 30 seconds after the app answered again. Once the outage is established they now wait, and are read as soon as the app can be reached.",
+  "regressionTest": "pkgs/sync-engine-client-ts/tests/reconnect-timing.test.ts"
+}
