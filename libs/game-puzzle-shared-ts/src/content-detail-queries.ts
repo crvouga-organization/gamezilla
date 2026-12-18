@@ -5,6 +5,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 import * as z from 'zod';
+import { compareCodeUnit } from './code-unit-compare';
 import {
   CONTENT_PAGE_SIZE,
   contentCopyParams,
@@ -14,36 +15,94 @@ import {
 import { puzzleContentTopic } from './content-topic-map';
 import { contentId } from './content-types';
 
+const PUB_PREFIX = '__pub_';
+
+type Row = Record<string, unknown>;
+
+function splitJoinedEditionRow(row: Row): {
+  readonly revision: Row;
+  readonly publication: Row;
+} {
+  const revision: Row = {};
+  const publication: Row = {};
+  for (const [key, value] of Object.entries(row)) {
+    if (key.startsWith(PUB_PREFIX)) {
+      publication[key.slice(PUB_PREFIX.length)] = value;
+    } else {
+      revision[key] = value;
+    }
+  }
+  return { revision, publication };
+}
+
+function indexJoinedEditions(rows: readonly Row[]) {
+  const revisionsById = new Map<string, Row>();
+  const publicationsById = new Map<string, Row>();
+  for (const row of rows) {
+    const { revision, publication } = splitJoinedEditionRow(row);
+    revisionsById.set(String(revision['id']), revision);
+    const pubId = String(publication['id']);
+    if (!publicationsById.has(pubId)) publicationsById.set(pubId, publication);
+  }
+  return { revisionsById, publicationsById };
+}
+
+function editionResultFor(
+  request: { readonly ids: readonly string[] },
+  revisionsById: ReadonlyMap<string, Row>,
+  publicationsById: ReadonlyMap<string, Row>
+) {
+  const found: Row[] = [];
+  const ownerIds = new Set<string>();
+  for (const id of new Set(request.ids)) {
+    const revision = revisionsById.get(id);
+    if (revision === undefined) continue;
+    found.push(revision);
+    ownerIds.add(String(revision['document_id']));
+  }
+  found.sort((a, b) => compareCodeUnit(String(a['id']), String(b['id'])));
+  const publications: Row[] = [];
+  for (const ownerId of ownerIds) {
+    const publication = publicationsById.get(ownerId);
+    if (publication !== undefined) publications.push(publication);
+  }
+  publications.sort((a, b) =>
+    compareCodeUnit(String(a['id']), String(b['id']))
+  );
+  return {
+    puzzle_content_revisions: found,
+    puzzle_content_publications: publications,
+  };
+}
+
 async function editionTables(
   ctx: QueryCtx,
   requests: readonly { readonly ids: readonly string[] }[]
 ) {
   const ids = [...new Set(requests.flatMap((request) => request.ids))];
-  const revisions = await ctx.db.query(sql`
-    SELECT r.* FROM puzzle_content_revisions r
+  const joined = await ctx.db.query(sql`
+    SELECT
+      r.*,
+      d.id AS __pub_id,
+      d.created_at AS __pub_created_at,
+      d.updated_at AS __pub_updated_at,
+      d.deleted_at AS __pub_deleted_at,
+      d.owner_id AS __pub_owner_id,
+      d.game_id AS __pub_game_id,
+      d.kind AS __pub_kind,
+      d.published_revision_id AS __pub_published_revision_id,
+      d.publication_count AS __pub_publication_count,
+      d.status AS __pub_status,
+      d.published_at AS __pub_published_at,
+      d.synthetic_at AS __pub_synthetic_at
+    FROM puzzle_content_revisions r
     INNER JOIN puzzle_content_publications d ON d.id = r.document_id
     WHERE r.id IN (${contentIds(ids)}) AND d.published_revision_id IS NOT NULL ORDER BY r.id
   `);
-  const documents = [
-    ...new Set(revisions.map((row) => String(row['document_id']))),
-  ];
-  const publications =
-    documents.length === 0
-      ? []
-      : await ctx.db.query(
-          sql`SELECT * FROM puzzle_content_publications WHERE id IN (${contentIds(documents)}) ORDER BY id`
-        );
-  return requests.map((request) => {
-    const wanted = new Set(request.ids);
-    const found = revisions.filter((row) => wanted.has(String(row['id'])));
-    const owners = new Set(found.map((row) => String(row['document_id'])));
-    return {
-      puzzle_content_revisions: found,
-      puzzle_content_publications: publications.filter((row) =>
-        owners.has(String(row['id']))
-      ),
-    };
-  });
+  const { revisionsById, publicationsById } = indexJoinedEditions(joined);
+  return requests.map((request) =>
+    editionResultFor(request, revisionsById, publicationsById)
+  );
 }
 
 async function packItemTables(
@@ -57,10 +116,15 @@ async function packItemTables(
     INNER JOIN puzzle_content_publications d ON d.id = r.document_id
     WHERE r.id IN (${contentIds(ids)}) AND d.published_revision_id IS NOT NULL ORDER BY i.position ASC NULLS LAST, i.id ASC
   `);
+  const itemsByPack = new Map<string, Row[]>();
+  for (const row of items) {
+    const packId = String(row['pack_revision_id']);
+    const bucket = itemsByPack.get(packId);
+    if (bucket === undefined) itemsByPack.set(packId, [row]);
+    else bucket.push(row);
+  }
   return requests.map((request) => ({
-    puzzle_content_pack_items: items.filter(
-      (row) => row['pack_revision_id'] === request.revisionId
-    ),
+    puzzle_content_pack_items: itemsByPack.get(request.revisionId) ?? [],
   }));
 }
 
