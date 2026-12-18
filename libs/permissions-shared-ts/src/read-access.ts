@@ -6,10 +6,12 @@ import type { PermissionPolicy } from '@pkgs/permissions-shared-ts/policy';
 import {
   getRequestReadScope,
   type RequestReadScope,
+  requestReadSharing,
   requestReadVersion,
 } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { DEFAULT_QUERY_LIMIT } from '@pkgs/sync-engine-shared-ts/queries-types';
 import type { SubscriptionRow } from './access-facts';
 import { governingSubscription, resolveAccessFacts } from './access-facts';
 import { parsePermissionPolicy } from './parse-permission-policy';
@@ -88,9 +90,46 @@ const subscriptionReadCaches = new WeakMap<
   SubscriptionCacheEntry
 >();
 
+const ACCESS_CONFIG_KEY_SET: ReadonlySet<string> = new Set(ACCESS_CONFIG_KEYS);
+
+function accessConfigRowsFromAll(
+  rows: readonly Row[]
+): readonly ClientConfigDbRow[] {
+  return clientConfigRowsOf(rows).filter(
+    (row) =>
+      ACCESS_CONFIG_KEY_SET.has(row.id) &&
+      (row.deleted_at === null || row.deleted_at === undefined)
+  );
+}
+
 async function queryAccessConfig(
   db: AccessReader
 ): Promise<readonly ClientConfigDbRow[]> {
+  const shared = requestReadSharing.getRows(
+    db,
+    ACCESS_CACHE_KEY,
+    'client_config:all'
+  );
+  if (shared !== undefined) {
+    const rows = await shared;
+    if (rows.length <= DEFAULT_QUERY_LIMIT) {
+      return accessConfigRowsFromAll(rows);
+    }
+  }
+  if (requestReadSharing.getBatchQueryNames(db)?.has('clientConfig') === true) {
+    const rows = await requestReadSharing.shareRows(
+      db,
+      ACCESS_CACHE_KEY,
+      'client_config:all',
+      () =>
+        db.query(sql<Row>`
+          SELECT id, value, deleted_at FROM client_config ORDER BY id
+        `)
+    );
+    if (rows.length <= DEFAULT_QUERY_LIMIT) {
+      return accessConfigRowsFromAll(rows);
+    }
+  }
   return clientConfigRowsOf(
     await db.query(sql<Row>`
     SELECT id, value, deleted_at FROM client_config

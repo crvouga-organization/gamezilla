@@ -1,3 +1,4 @@
+import { requestReadSharing } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import { ClientConfigKey } from './client-config-keys';
@@ -8,8 +9,14 @@ export const clientConfig = defineQuery({
   name: 'clientConfig',
   entryChannel: () => clientConfigChannels(),
   async run(ctx) {
-    const rows = await ctx.db.query(
-      sql`SELECT id, value, deleted_at FROM client_config ORDER BY id`
+    const rows = await requestReadSharing.shareRows(
+      ctx.db,
+      'access',
+      'client_config:all',
+      () =>
+        ctx.db.query(
+          sql`SELECT id, value, deleted_at FROM client_config ORDER BY id`
+        )
     );
     return {
       client_config: rows.map((row) =>
