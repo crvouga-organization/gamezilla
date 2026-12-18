@@ -1,9 +1,15 @@
 import { expect, test } from 'bun:test';
+import { appendPuzzleInteractionMutation } from '@libs/game-puzzle-shared-ts/append-puzzle-interaction-mutation';
 import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-attempt-mutation';
 import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
+import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+import sql from '@pkgs/sql-root-shared-ts/sql';
+import { wrapMutationDbWithFallback } from '@pkgs/sync-engine-shared-ts/write-capture';
+import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
 
 const billingSubscriptions = defineTable({
   domain: 'billing',
@@ -16,10 +22,6 @@ const billingSubscriptions = defineTable({
     confirmed_at: 'timestamp',
   },
 });
-
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
 
 async function yieldMicrotasks(steps: number): Promise<void> {
   for (let i = 0; i < steps; i += 1) {
@@ -45,7 +47,27 @@ const CATALOG = createPuzzleContentCatalog([
   { id: 'counter', puzzleContent: counterPuzzle },
 ]);
 
-test('changePuzzleAttempt pipelines reads and writes into at most 3 waves', async () => {
+function waveTrackingTx(db: SqlTx) {
+  let inFlight = 0;
+  let waves = 0;
+  const track = async <T>(work: () => Promise<T>): Promise<T> => {
+    if (inFlight === 0) waves += 1;
+    inFlight += 1;
+    await yieldMicrotasks(2);
+    try {
+      return await work();
+    } finally {
+      inFlight -= 1;
+    }
+  };
+  const tx: SqlTx = {
+    query: (q) => track(() => db.query(q)),
+    run: (q) => track(() => db.run(q)),
+  };
+  return { tx, waveCount: () => waves };
+}
+
+test('changePuzzleAttempt pipelines reads and writes into at most 2 waves without AST fallback', async () => {
   const db = await openConformanceDb([...CONTENT_TABLES, billingSubscriptions]);
   try {
     await db.run(sql`INSERT INTO puzzle_content_revisions
@@ -58,36 +80,24 @@ test('changePuzzleAttempt pipelines reads and writes into at most 3 waves', asyn
       (id, owner_id, attempt_id, parent_id, history, conflicted)
       VALUES (${'pos-0'}, ${'alice'}, ${'att-1'}, ${null}, ${JSON.stringify({ entries: [{ action: null, state: '0' }], cursor: 0 })}, ${false})`);
 
-    let inFlight = 0;
-    let waves = 0;
-    const track = async <T>(work: () => Promise<T>): Promise<T> => {
-      if (inFlight === 0) waves += 1;
-      inFlight += 1;
-      await yieldMicrotasks(2);
-      try {
-        return await work();
-      } finally {
-        inFlight -= 1;
-      }
+    const env = {
+      actorId: 'alice',
+      accountId: 'alice',
+      deviceId: 'dev-1',
+      isAnon: false,
+      now: () => new Date('2026-12-09T00:00:01.000Z'),
+      createId: () => 'id-1',
     };
-    const tx: SqlTx = {
-      query: (q) => track(() => db.query(q)),
-      run: (q) => track(() => db.run(q)),
-    };
+    const tracked = waveTrackingTx(db);
+    let astLoaded = false;
+    const wrapped = wrapMutationDbWithFallback(tracked.tx, env, () => {
+      astLoaded = true;
+      return Promise.reject(new Error('unexpected AST fallback'));
+    });
 
     const mutation = changePuzzleAttemptMutation(CATALOG);
     await mutation.run(
-      {
-        tx,
-        env: {
-          actorId: 'alice',
-          accountId: 'alice',
-          deviceId: 'dev-1',
-          isAnon: false,
-          now: () => new Date('2026-12-09T00:00:01.000Z'),
-          createId: () => 'id-1',
-        },
-      },
+      { tx: wrapped.tx, env },
       {
         attemptId: 'att-1',
         parentId: 'pos-0',
@@ -96,7 +106,63 @@ test('changePuzzleAttempt pipelines reads and writes into at most 3 waves', asyn
       }
     );
 
-    expect(waves).toBeLessThanOrEqual(3);
+    expect(tracked.waveCount()).toBeLessThanOrEqual(2);
+    expect(astLoaded).toBe(false);
+    const [attempt] = await db.query(
+      sql<{
+        current_position_id: string;
+        activity_order: number;
+      }>`SELECT current_position_id, activity_order FROM puzzle_content_attempts WHERE id = ${'att-1'}`
+    );
+    expect(attempt).toEqual({
+      current_position_id: 'pos-1',
+      activity_order: 2,
+    });
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('appendPuzzleInteraction writes in 1 wave without AST fallback', async () => {
+  const db = await openConformanceDb([...PUZZLE_TABLES, billingSubscriptions]);
+  try {
+    const env = {
+      actorId: 'alice',
+      accountId: 'alice',
+      deviceId: 'dev-1',
+      isAnon: false,
+      now: () => new Date('2026-12-09T00:00:01.000Z'),
+      createId: () => 'id-1',
+    };
+    const tracked = waveTrackingTx(db);
+    let astLoaded = false;
+    const wrapped = wrapMutationDbWithFallback(tracked.tx, env, () => {
+      astLoaded = true;
+      return Promise.reject(new Error('unexpected AST fallback'));
+    });
+
+    await appendPuzzleInteractionMutation.run(
+      { tx: wrapped.tx, env },
+      {
+        interactionId: 'int-1',
+        ownerId: 'alice',
+        puzzleId: 'puz-1',
+        puzzleRating: 1500,
+        kind: 'moved',
+        solveIdx: 0,
+        uci: 'e2e4',
+        correct: true,
+      }
+    );
+
+    expect(tracked.waveCount()).toBe(1);
+    expect(astLoaded).toBe(false);
+    const [row] = await db.query(
+      sql<{
+        activity_order: number;
+      }>`SELECT activity_order FROM chess_puzzle_interactions WHERE id = ${'int-1'}`
+    );
+    expect(row).toEqual({ activity_order: 1 });
   } finally {
     await db.disconnect();
   }

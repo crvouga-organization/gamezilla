@@ -8,20 +8,65 @@ import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
 import * as z from 'zod';
-import { nextAttemptActivity } from './attempt-activity';
 import { recordAttemptCompletion } from './attempt-completion';
 import { advanceAttemptHistory, currentAttemptState } from './attempt-history';
-import { attemptDefinition, readContentAttempt } from './attempt-store';
 import {
   type AttemptPosition,
   attemptCommandSchema,
+  type ContentAttempt,
   decodeAttemptHistory,
 } from './attempt-types';
 import type { ContentMutationCtx } from './content-store';
-import { contentGame } from './content-store';
+import { bundledEdition, contentGame } from './content-store';
 import { contentId } from './content-types';
 import { requireAttemptRules } from './create-attempt';
 import { saveAttemptPosition } from './save-attempt-position';
+
+type AttemptWithSourceRow = ContentAttempt & {
+  readonly source_document_id: string | null;
+  readonly source_definition: string | null;
+};
+
+function readAttemptWithSource(
+  ctx: ContentMutationCtx,
+  attemptId: string
+): Promise<AttemptWithSourceRow[]> {
+  return ctx.tx.query(sql<AttemptWithSourceRow>`
+    SELECT a.id, a.owner_id, a.puzzle_id, a.source_id, a.game_id, a.mode,
+           a.pack_revision_id, a.current_position_id, a.activity_order,
+           a.rules_version, a.deleted_at, a.updated_at,
+           CASE WHEN a.mode = 'playtest' THEN d.document_id ELSE r.document_id END AS source_document_id,
+           CASE WHEN a.mode = 'playtest' THEN d.definition ELSE r.definition END AS source_definition
+      FROM puzzle_content_attempts a
+      LEFT JOIN puzzle_content_drafts d
+        ON a.mode = 'playtest' AND d.id = a.source_id AND d.deleted_at IS NULL
+      LEFT JOIN puzzle_content_revisions r
+        ON a.mode <> 'playtest' AND r.id = a.source_id AND r.deleted_at IS NULL
+     WHERE a.id = ${attemptId} AND a.deleted_at IS NULL
+  `);
+}
+
+function resolveAttemptDefinition(
+  ctx: ContentMutationCtx,
+  attempt: AttemptWithSourceRow
+): string {
+  if (
+    attempt.source_definition !== null &&
+    attempt.source_document_id === attempt.puzzle_id
+  ) {
+    return attempt.source_definition;
+  }
+  if (attempt.mode !== 'playtest') {
+    const edition = bundledEdition(ctx, attempt.source_id);
+    if (edition !== null && edition.document_id === attempt.puzzle_id) {
+      return edition.definition;
+    }
+  }
+  throw new MutationError(
+    'PUZZLE_EDITION_UNAVAILABLE',
+    'This puzzle edition is unavailable. Your attempt is kept; choose another available puzzle.'
+  );
+}
 
 async function loadChangeAttemptInputs(
   ctx: ContentMutationCtx,
@@ -31,16 +76,14 @@ async function loadChangeAttemptInputs(
     readonly positionId: string;
   }
 ) {
-  const [attempt, permissions, parentRows, existingRows] = await Promise.all([
-    readContentAttempt(ctx.tx, args.attemptId),
+  const [attemptRows, permissions, positionRows] = await Promise.all([
+    readAttemptWithSource(ctx, args.attemptId),
     readMutationPermissionSnapshot(ctx),
     ctx.tx.query(
-      sql<AttemptPosition>`SELECT * FROM puzzle_content_positions WHERE id = ${args.parentId} AND attempt_id = ${args.attemptId} AND deleted_at IS NULL`
-    ),
-    ctx.tx.query(
-      sql<AttemptPosition>`SELECT * FROM puzzle_content_positions WHERE id = ${args.positionId}`
+      sql<AttemptPosition>`SELECT * FROM puzzle_content_positions WHERE id IN (${args.parentId}, ${args.positionId})`
     ),
   ]);
+  const attempt = attemptRows[0] ?? null;
   requireInMutationSnapshot(permissions, PERMISSION.puzzlesEditAttempt, {
     puzzlePlayerId: attempt?.owner_id ?? '',
   });
@@ -49,7 +92,12 @@ async function loadChangeAttemptInputs(
       'PUZZLE_ATTEMPT_UNAVAILABLE',
       'Open one of your saved puzzle attempts.'
     );
-  const parent = parentRows[0];
+  const parent = positionRows.find(
+    (row) =>
+      row.id === args.parentId &&
+      row.attempt_id === args.attemptId &&
+      row.deleted_at === null
+  );
   if (parent === undefined)
     throw new MutationError(
       'PUZZLE_POSITION_UNAVAILABLE',
@@ -63,9 +111,11 @@ async function loadChangeAttemptInputs(
     );
   return {
     attempt,
+    definition: resolveAttemptDefinition(ctx, attempt),
     parent,
     history,
-    existingPosition: existingRows[0] ?? null,
+    existingPosition:
+      positionRows.find((row) => row.id === args.positionId) ?? null,
   };
 }
 
@@ -85,12 +135,8 @@ export const changePuzzleAttemptMutation = (
       .strict(),
     async run(baseCtx, args) {
       const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };
-      const { attempt, parent, history, existingPosition } =
+      const { attempt, definition, parent, history, existingPosition } =
         await loadChangeAttemptInputs(ctx, args);
-      const [definition, activityOrder] = await Promise.all([
-        attemptDefinition(ctx, attempt),
-        nextAttemptActivity(ctx.tx, attempt.owner_id),
-      ]);
       const game = contentGame(ctx.puzzleContents, attempt.game_id);
       requireAttemptRules(game, attempt.rules_version);
       const next = advanceAttemptHistory({
@@ -113,7 +159,6 @@ export const changePuzzleAttemptMutation = (
         history: JSON.stringify(next),
         onConflict: 'keep',
         existingPosition,
-        activityOrder,
         afterWrite: () =>
           recordAttemptCompletion(ctx, {
             attempt,

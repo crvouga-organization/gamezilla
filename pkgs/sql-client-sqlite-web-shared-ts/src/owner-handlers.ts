@@ -76,6 +76,7 @@ function checkedPayload<T>(
 export type ActiveTx = {
   readonly txId: string;
   readonly client: SqlClient;
+  readonly begin?: Promise<unknown>;
   readonly origin?: string;
   idleTimerId: unknown | null;
   resolveGate: () => void;
@@ -156,11 +157,19 @@ async function handleBeginTx(
             const id = deps.nextTxId();
             const gate = Promise.withResolvers<void>();
             deps.setTxGate(gate.promise);
-            await c.run(sqlFromWire({ sql: 'BEGIN', values: [] }));
+            const bypass = deps.createBypassClient(c);
+            let begin: Promise<unknown> | undefined;
+            if (bypass !== c) {
+              begin = bypass.run(sqlFromWire({ sql: 'BEGIN', values: [] }));
+              void begin.catch(() => undefined);
+            } else {
+              await c.run(sqlFromWire({ sql: 'BEGIN', values: [] }));
+            }
             const origin = requestOrigin(request);
             const activeTx: ActiveTx = {
               txId: id,
-              client: deps.createBypassClient(c),
+              client: bypass,
+              ...(begin !== undefined ? { begin } : {}),
               ...(origin !== undefined ? { origin } : {}),
               idleTimerId: null,
               resolveGate: gate.resolve,
@@ -427,6 +436,9 @@ async function finishTx(
   try {
     await tx.client.run(sqlFromWire({ sql, values: [] }));
   } finally {
+    if (tx.begin !== undefined) {
+      await tx.begin.catch(() => undefined);
+    }
     deps.setActiveTx(null);
     tx.resolveGate();
     deps.setTxGate(null);
