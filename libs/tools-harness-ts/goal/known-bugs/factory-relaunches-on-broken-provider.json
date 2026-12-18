@@ -1,0 +1,4 @@
+{
+  "summary": "The factory manager blocked a provider only when the newest Factory thread on that machine failed with a usage limit, and it decided that by reading the thread. Failed threads were settled and then ignored, so two Grok workers that died on a rate limit after a broken shell were relaunched on Grok two minutes later. Any Factory failure on a provider in the last 90 minutes, settled or not, now blocks that provider on that machine.",
+  "regressionTest": "libs/tools-harness-ts/scripts/factory-manager.test.ts"
+}
