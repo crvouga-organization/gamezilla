@@ -13,12 +13,26 @@ export async function activeGameSessionsOf(
   person: string
 ): Promise<number> {
   const spaces = await tx.query(sql<{ readonly id: string }>`
-    SELECT DISTINCT s.id FROM spaces s
-    LEFT JOIN spaces_users u
-      ON u.space_id = s.id AND u.user_id = ${person} AND u.deleted_at IS NULL
-    WHERE s.deleted_at IS NULL AND s.stopped_at IS NULL AND s.ended_at IS NULL
-      AND (s.host_member_id = ${person} OR u.id IS NOT NULL)
-    ORDER BY s.id
+    WITH active_spaces AS (
+      SELECT s.id
+      FROM spaces s
+      WHERE s.host_member_id = ${person}
+        AND s.deleted_at IS NULL
+        AND s.stopped_at IS NULL
+        AND s.ended_at IS NULL
+      UNION
+      SELECT s.id
+      FROM spaces_users u
+      INNER JOIN spaces s ON s.id = u.space_id
+      WHERE u.user_id = ${person}
+        AND u.deleted_at IS NULL
+        AND s.deleted_at IS NULL
+        AND s.stopped_at IS NULL
+        AND s.ended_at IS NULL
+    )
+    SELECT active_spaces.id
+    FROM active_spaces
+    ORDER BY active_spaces.id
   `);
   let active = 0;
   for (const space of spaces) {

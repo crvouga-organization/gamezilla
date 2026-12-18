@@ -10,7 +10,12 @@ export const closeStoppedOpenSessionsMutation = defineMutation({
       UPDATE spaces_open_sessions
       SET deleted_at = ${env.now().toISOString()}
       WHERE deleted_at IS NULL
-        AND space_id IN (SELECT id FROM spaces WHERE (stopped_at IS NOT NULL OR ended_at IS NOT NULL))
+        AND EXISTS (
+          SELECT 1
+          FROM spaces s
+          WHERE s.id = spaces_open_sessions.space_id
+            AND (s.stopped_at IS NOT NULL OR s.ended_at IS NOT NULL)
+        )
     `);
   },
 });

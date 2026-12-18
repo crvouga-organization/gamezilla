@@ -27,7 +27,6 @@
     "@libs/permissions-shared-ts": "workspace:*",
     "@libs/product-identity-shared-ts": "workspace:*",
     "@libs/pubsub-server-ts": "workspace:*",
-    "@libs/secrets-shared-ts": "workspace:*",
     "@libs/sub-shared-ts": "workspace:*",
     "@opentelemetry/api": "catalog:",
     "@pkgs/assert-root-shared-ts": "workspace:*",
@@ -53,7 +52,6 @@
     "@pkgs/sync-engine-server-ts": "workspace:*",
     "@pkgs/sync-engine-shared-ts": "workspace:*",
     "@pkgs/tts-root-server-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*",
     "@pkgs/uuid-shared-ts": "workspace:*",
     "hono": "catalog:"
   },

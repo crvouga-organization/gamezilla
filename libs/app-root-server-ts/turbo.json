@@ -16,7 +16,6 @@
         "@libs/permissions-shared-ts#src",
         "@libs/product-identity-shared-ts#src",
         "@libs/pubsub-server-ts#src",
-        "@libs/secrets-shared-ts#src",
         "@libs/sub-shared-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/auth-root-shared-ts#src",
@@ -41,7 +40,6 @@
         "@pkgs/sync-engine-server-ts#src",
         "@pkgs/sync-engine-shared-ts#src",
         "@pkgs/tts-root-server-ts#src",
-        "@pkgs/turn-game-shared-ts#src",
         "@pkgs/uuid-shared-ts#src"
       ]
     }
