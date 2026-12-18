@@ -137,3 +137,43 @@ test('minting retains issued bindings for one lifetime after expiry', async () =
     });
   });
 });
+
+test('minting and consuming a ticket run read committed so racing prunes never conflict', async () => {
+  await withTicketFixture(async ({ store }) => {
+    const modes: (string | undefined)[] = [];
+    const inner = store.sqlClient;
+    const watched = {
+      ...inner,
+      query: inner.query.bind(inner),
+      run: inner.run.bind(inner),
+      prepare: inner.prepare.bind(inner),
+      transaction: <T>(
+        fn: Parameters<typeof inner.transaction<T>>[0],
+        mode?: Parameters<typeof inner.transaction<T>>[1]
+      ) => {
+        modes.push(mode);
+        return inner.transaction(fn, mode);
+      },
+    };
+    await apiRequestAsyncLocalStorage.run(
+      { ...store, sqlClient: watched },
+      async () => {
+        const ticket = await issueTicket();
+        const params = new URLSearchParams({
+          topic: TOPIC,
+          ticket,
+          anonId: INSTALL_ID,
+        });
+        const admitted = await app.request(
+          `/room?${params}`,
+          {},
+          {
+            ROOM: recordingRoomHost().ROOM,
+          }
+        );
+        expect(admitted.status).toBe(204);
+        expect(modes).toEqual(['read-committed', 'read-committed']);
+      }
+    );
+  });
+});
