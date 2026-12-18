@@ -14,6 +14,7 @@ export const noRooms: Parameters<typeof appSubServers>[0]['rooms'] = {
   setAvailability: () => Promise.reject(new Error('no rooms in this test')),
   send: () => Promise.reject(new Error('no rooms in this test')),
   disconnect: () => Promise.reject(new Error('no rooms in this test')),
+  sendAndDisconnect: () => Promise.reject(new Error('no rooms in this test')),
   eraseIdentity: () => Promise.reject(new Error('no rooms in this test')),
 };
 

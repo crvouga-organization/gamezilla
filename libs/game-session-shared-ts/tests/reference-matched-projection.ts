@@ -34,6 +34,15 @@ function projectionRoomService(rig: ProjectionRig): RoomServicePort {
       rig.server.setAvailability(available),
     disconnect: async (_topic, identity) =>
       rig.server.disconnectActor(identity),
+    sendAndDisconnect: async (_topic, id, payload, identity) => {
+      const receipt = await rig.server.injectServiceCommand({
+        id,
+        payload,
+        identity: ROOM_SERVICE_IDENTITY,
+      });
+      rig.server.disconnectActor(identity);
+      return receipt;
+    },
     eraseIdentity: async (_topic, identity, replacement) =>
       rig.server.eraseIdentity({ identity, replacement }),
   };

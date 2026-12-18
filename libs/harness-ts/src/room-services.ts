@@ -49,6 +49,8 @@ export function createHarnessRooms(args: {
       roomNode.services.eraseIdentity(topic, identity, replacement),
     disconnect: (topic, identity) =>
       roomNode.services.disconnect(topic, identity),
+    sendAndDisconnect: (topic, id, payload, identity) =>
+      roomNode.services.sendAndDisconnect(topic, id, payload, identity),
   };
   const roomNode: HarnessRoomNode =
     composition.roomNode?.(

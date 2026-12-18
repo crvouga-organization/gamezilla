@@ -77,6 +77,7 @@ function recordingRooms(opened: string[]): RoomServicePort {
       return {};
     },
     disconnect: async () => undefined,
+    sendAndDisconnect: async () => ({ ok: true, state: {} }),
     setAvailability: async () => undefined,
     eraseIdentity: async () => undefined,
   };

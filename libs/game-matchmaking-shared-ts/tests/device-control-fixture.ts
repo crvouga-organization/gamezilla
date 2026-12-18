@@ -75,6 +75,7 @@ export async function deviceControlFixture() {
     send: async () => ({ ok: true, state: {} }),
     setAvailability: async () => {},
     disconnect: async () => {},
+    sendAndDisconnect: async () => ({ ok: true, state: {} }),
     eraseIdentity: async () => {},
   };
   const env = { ...identity, turnGames: MULTISEAT_GAMES, rooms };
