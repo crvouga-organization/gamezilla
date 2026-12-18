@@ -46,6 +46,7 @@ import {
   appBlobTransport,
   postAppQueries,
   postMutationBatch,
+  primeAppWrites,
 } from './sync-api';
 
 export type CreateAppLocalSyncEngineArgs = {
@@ -232,6 +233,7 @@ function buildEngine(params: {
     userId: args.userId,
   });
   const pubsubUrlHolder = pubsubUrlHolderFor(args.databaseName);
+  if (isOwner) void primeAppWrites(args);
   return createLocalSyncEngine({
     db,
     localSchema: {
