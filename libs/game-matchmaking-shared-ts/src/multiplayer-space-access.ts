@@ -66,13 +66,23 @@ export async function readMultiplayerParticipant(
   args: { spaceId: string; gameId: string },
   existingPermissions?: MutationPermissionSnapshot
 ): Promise<AuthorizedMultiplayerParticipant> {
-  const [scope, permissions] =
+  const [scope, permissions, rows] = await Promise.all([
+    multiplayerSpaceScope(ctx, args.spaceId),
     existingPermissions === undefined
-      ? await Promise.all([
-          multiplayerSpaceScope(ctx, args.spaceId),
-          readMutationPermissionSnapshot(ctx),
-        ])
-      : [await multiplayerSpaceScope(ctx, args.spaceId), existingPermissions];
+      ? readMutationPermissionSnapshot(ctx)
+      : Promise.resolve(existingPermissions),
+    ctx.tx.query(sql<{
+      white_id: string;
+      black_id: string;
+      red_id: string | null;
+      blue_id: string | null;
+    }>`
+      SELECT g.white_id, g.black_id, g.red_id, g.blue_id FROM chess_multiplayer_games AS g
+      JOIN chess_multiplayer_players AS p ON p.game_id = g.id
+      JOIN spaces AS s ON s.host_member_id = p.owner_id
+      WHERE g.id = ${args.gameId} AND s.id = ${args.spaceId}
+        AND (s.stopped_at IS NULL AND s.ended_at IS NULL) AND s.deleted_at IS NULL AND g.deleted_at IS NULL AND p.deleted_at IS NULL`),
+  ]);
   const watch = decideInMutationSnapshot(
     permissions,
     PERMISSION.gameMultiplayerWatch,
@@ -83,17 +93,6 @@ export async function readMultiplayerParticipant(
       'CHESS_GAME_UNAVAILABLE',
       'No multiplayer game is available to you.'
     );
-  const rows = await ctx.tx.query(sql<{
-    white_id: string;
-    black_id: string;
-    red_id: string | null;
-    blue_id: string | null;
-  }>`
-    SELECT g.white_id, g.black_id, g.red_id, g.blue_id FROM chess_multiplayer_games AS g
-    JOIN chess_multiplayer_players AS p ON p.game_id = g.id
-    JOIN spaces AS s ON s.host_member_id = p.owner_id
-    WHERE g.id = ${args.gameId} AND s.id = ${args.spaceId}
-      AND (s.stopped_at IS NULL AND s.ended_at IS NULL) AND s.deleted_at IS NULL AND g.deleted_at IS NULL AND p.deleted_at IS NULL`);
   const game = rows[0];
   if (game === undefined)
     throw new MutationError(

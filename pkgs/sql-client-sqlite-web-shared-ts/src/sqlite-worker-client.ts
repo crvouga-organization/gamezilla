@@ -61,9 +61,24 @@ export function createSqliteWorkerRpc(port: SqliteWorkerPort): SqliteWorkerRpc {
 }
 
 export type SqliteWorkerSqlClient = SqlClient & {
+  readonly directClient?: SqlClient;
   exportDatabaseBytesAsync: () => Promise<Uint8Array>;
   importDatabaseBytesAsync: (bytes: Uint8Array) => Promise<void>;
 };
+
+function hasDirectClient(
+  client: SqlClient
+): client is SqlClient & { readonly directClient: SqlClient } {
+  return (
+    'directClient' in client &&
+    typeof client.directClient === 'object' &&
+    client.directClient !== null
+  );
+}
+
+export function directWorkerSqlClient(client: SqlClient): SqlClient {
+  return hasDirectClient(client) ? client.directClient : client;
+}
 
 function toRunResult(result: RunResult): RunResult {
   return { changes: result.changes, lastInsertRowid: result.lastInsertRowid };
@@ -162,6 +177,7 @@ export function createSqliteWorkerSqlClient(
   const { runBatch } = client;
   return {
     ...createSerializedSqliteClient(client, enqueue),
+    directClient: client,
     ...(runBatch && {
       runBatch: (statements) => enqueue(() => runBatch(statements)),
     }),

@@ -24,6 +24,7 @@ import {
 } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
 import type { SqlOwner } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-owner';
 import { sqlFromWire } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-wire';
+import { directWorkerSqlClient } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-client';
 import { createSqliteWorkerSqlOwner } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-sql-owner';
 import { openSqlOwnerWithRecovery } from './recover-in-process';
 import { spawnSqliteWorker } from './spawn-sqlite-worker';
@@ -62,7 +63,7 @@ function txError(code: string, message: string): Error {
 }
 
 function createBypassClient(owner: SqlClient): SqlClient {
-  return owner;
+  return directWorkerSqlClient(owner);
 }
 
 type ExportAsyncPort = {
@@ -212,6 +213,9 @@ class OwnerRuntimeImpl implements OwnerRuntime {
         txId: tx.txId,
         error: rollbackError,
       });
+    }
+    if (tx.begin !== undefined) {
+      await tx.begin.catch(() => undefined);
     }
     tx.rejectGate(error);
     this.txGate = null;
