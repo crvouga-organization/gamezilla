@@ -7,7 +7,6 @@ import { attachPipelinedCommit } from '@pkgs/sql-client-root-shared-ts/interface
 import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
-  AST_MUTATION_SQL,
   createMutationClient,
   prefetchMutationCapture,
 } from '@pkgs/sync-engine-client-ts/create-mutation-client';
@@ -120,7 +119,6 @@ function gatedDb(
 test('a local write posts the row, bookkeeping, and commit before sqlite replies', async () => {
   const { raw, env, createId } = await openFixture();
   await prefetchMutationCapture();
-  await AST_MUTATION_SQL.load();
   const posted: string[] = [];
   let release = (): void => undefined;
   const gate = new Promise<void>((resolve) => {
