@@ -387,6 +387,25 @@ test('completing a lesson focuses the next-lesson button without scrolling the v
   }
 });
 
+function expectControlsKeptBehindLessonModal(
+  container: HTMLElement
+): HTMLElement {
+  const controls = container.querySelector<HTMLElement>(
+    '[data-game-slot="controls"]'
+  );
+  expect(controls).not.toBeNull();
+  expect(controls).toHaveAttribute('inert');
+  expect(controls).toHaveAttribute('aria-hidden', 'true');
+  expect(
+    controls?.querySelector('[data-testid="practice-next"]')
+  ).not.toBeNull();
+  expect(
+    controls?.querySelector('[data-testid="practice-retry"]')
+  ).not.toBeNull();
+  if (controls === null) throw new Error('Expected lesson controls bar');
+  return controls;
+}
+
 test('lessons show concept explanations, play game cues, and celebrate completion in a dismissible modal', () => {
   const [board, setBoard] = createSignal<LessonAttempt | null>(
     startLesson('skill-check-tactic', 'run-1')
@@ -427,10 +446,14 @@ test('lessons show concept explanations, play game cues, and celebrate completio
     expect(dialog.textContent).toContain('Course complete!');
     expect(dialog.textContent).toContain('Tactic solved!');
     expect(view.getByTestId('practice-complete-dialog')).toBeTruthy();
-    expect(view.getByTestId('practice-next')).toBeTruthy();
+    expect(
+      dialog.querySelector('[data-testid="practice-next"]')
+    ).not.toBeNull();
+    const controls = expectControlsKeptBehindLessonModal(view.container);
 
     view.getByTestId('game-result-close').click();
     expect(view.queryByRole('dialog')).toBeNull();
+    expect(controls).not.toHaveAttribute('inert');
     expect(view.getByTestId('practice-next')).toBeTruthy();
     view.getByTestId('practice-details').click();
     expect(view.getByTestId('practice-explanation').textContent).toContain(

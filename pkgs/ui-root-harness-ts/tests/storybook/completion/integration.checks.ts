@@ -37,6 +37,38 @@ async function expectOnTop(control: Locator) {
   ).toBe(true);
 }
 
+const RESULT_ACTION_IDS = [
+  'game-session-rematch',
+  'game-session-new',
+  'game-session-review-start',
+  'game-session-back',
+] as const;
+
+const RESULT_ACTION_SELECTOR = RESULT_ACTION_IDS.map(
+  (id) => `[data-testid="${id}"]`
+).join(', ');
+
+async function expectSingleActionsPerSurface(
+  dialog: Locator,
+  controls: Locator
+) {
+  await expect(controls).toHaveAttribute('inert', '');
+  await expect(controls).toHaveAttribute('aria-hidden', 'true');
+  expect(
+    await controls.locator(RESULT_ACTION_SELECTOR).count()
+  ).toBeGreaterThan(0);
+  for (const id of RESULT_ACTION_IDS) {
+    expect(await dialog.getByTestId(id).count()).toBeLessThanOrEqual(1);
+    expect(await controls.getByTestId(id).count()).toBeLessThanOrEqual(1);
+  }
+  expect(
+    await dialog.locator('button[data-variant="solid"]').count()
+  ).toBeLessThanOrEqual(1);
+  expect(
+    await controls.locator('button[data-variant="solid"]').count()
+  ).toBeLessThanOrEqual(1);
+}
+
 // regression: completed-game-next-actions-below-board
 for (const screen of [
   { width: 390, height: 844 },
@@ -56,51 +88,37 @@ for (const screen of [
       await open(page, `result--${state}`, screen);
       const headline = page.getByTestId('game-session-result-headline');
       await expect(headline).toHaveCount(1);
-      const actions = page.locator(
-        '[data-testid="game-session-rematch"], [data-testid="game-session-new"], [data-testid="game-session-review-start"], [data-testid="game-session-back"]'
-      );
-      const first = await box(actions.first());
-      const last = await box(actions.last());
+      const dialog = page.getByRole('dialog', { name: 'Game over' });
+      const dialogActions = dialog.locator(RESULT_ACTION_SELECTOR);
+      const first = await box(dialogActions.first());
+      const last = await box(dialogActions.last());
       expect(first.y).toBeGreaterThanOrEqual(0);
       expect(last.y + last.height).toBeLessThanOrEqual(screen.height);
-      const dialog = page.getByRole('dialog', { name: 'Game over' });
       await expect(
         dialog.getByTestId('game-session-result-headline')
       ).toBeInViewport({ ratio: 1 });
       const board = page.getByTestId('game-session-board');
       const before = await box(board);
-      for (const action of await actions.all()) {
+      for (const action of await dialogActions.all()) {
         await expect(action).toBeInViewport({ ratio: 1 });
         await expectOnTop(action);
       }
-      for (const id of [
-        'game-session-rematch',
-        'game-session-new',
-        'game-session-review-start',
-        'game-session-back',
-      ]) {
-        expect(await page.getByTestId(id).count()).toBeLessThanOrEqual(1);
-      }
-      expect(
-        await page
-          .locator(
-            'button[data-variant="solid"]:not([data-component="SpaceBar"] *)'
-          )
-          .count()
-      ).toBeLessThanOrEqual(1);
+      const controls = page.locator('[data-game-slot="controls"]');
+      await expectSingleActionsPerSurface(dialog, controls);
       if (state === 'you-placed-second') {
         await expect(dialog).toContainText(/19\s*–\s*26/);
         await expect(
           dialog.getByText('jordan_plays', { exact: true }).first()
         ).toBeVisible();
       }
-      await expect(page.getByTestId('game-session-history-stats')).toHaveCount(
-        1
-      );
+      await expect(
+        dialog.getByTestId('game-session-history-stats')
+      ).toHaveCount(1);
       await dialog.getByTestId('game-result-close').click();
       await expect(dialog).toHaveCount(0);
+      await expect(controls).not.toHaveAttribute('inert');
       expect(await box(board)).toEqual(before);
-      for (const action of await actions.all()) {
+      for (const action of await page.locator(RESULT_ACTION_SELECTOR).all()) {
         await expect(action).toBeInViewport({ ratio: 1 });
         await expectActionClearOfBoard(action, board);
         await expectOnTop(action);
@@ -224,8 +242,16 @@ test('storybook integration: resigning from the game menu keeps one outcome and 
   const done = page.getByTestId('game-session-resign-done');
   await expect(done).toBeVisible();
   await done.click();
-  await expect(page.getByTestId('game-session-result-headline')).toHaveCount(1);
-  await expect(page.getByTestId('game-session-rematch')).toHaveCount(1);
+  const dialog = page.getByRole('dialog', { name: 'Game over' });
+  await expect(dialog.getByTestId('game-session-result-headline')).toHaveCount(
+    1
+  );
+  await expect(dialog.getByTestId('game-session-rematch')).toHaveCount(1);
+  await expect(
+    page
+      .locator('[data-game-slot="controls"]')
+      .getByTestId('game-session-rematch')
+  ).toHaveCount(1);
   await expect(page.getByTestId('game-session-result-headline')).toContainText(
     'You lost'
   );

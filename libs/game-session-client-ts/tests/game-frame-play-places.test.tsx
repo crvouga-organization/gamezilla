@@ -527,7 +527,8 @@ describe('the moves', () => {
     );
     cleanup();
     mountFrame(() => over());
-    fireEvent.click(screen.getByTestId('game-session-review-start'));
+    const dialog = screen.getByRole('dialog', { name: 'Game over' });
+    fireEvent.click(within(dialog).getByTestId('game-session-review-start'));
     expect(screen.getByTestId('game-session-back-to-live').textContent).toBe(
       'Back to the result'
     );
