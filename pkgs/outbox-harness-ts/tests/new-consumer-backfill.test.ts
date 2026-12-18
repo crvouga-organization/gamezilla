@@ -1,12 +1,16 @@
 import { expect, test } from 'bun:test';
 import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { runOutboxDrainRound } from '@pkgs/outbox-shared-ts/drain-round';
+import {
+  OUTBOX_COMMIT_LAG_MS,
+  runOutboxDrainRound,
+} from '@pkgs/outbox-shared-ts/drain-round';
 import { OUTBOX_RECONCILIATION_WINDOW_MS } from '@pkgs/outbox-shared-ts/ensure-deliveries';
+import { insertOutboxEvent } from '@pkgs/outbox-shared-ts/outbox';
 import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import fc from 'fast-check';
-import { openDueWork } from './due-work-fixture';
+import { NOW, openDueWork, Ping } from './due-work-fixture';
 
 const MINUTE_MS = 60_000;
 
@@ -88,6 +92,42 @@ test('a database with no completed round reconciles only the last hour', async (
     h.register(['ping-worker']);
     expect(await scheduledRound(h)).toEqual({ ran: true, value: 0 });
     expect(h.attempts).toEqual([]);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+// regression: scheduled-round-rereads-an-hour-of-events
+test('after a completed round the next reads back only as far as a late commit can land', async () => {
+  const h = await openDueWork();
+  try {
+    h.register(['ping-worker']);
+    await scheduledRound(h);
+    h.advance(MINUTE_MS);
+    const read = await runOutboxDrainRound(
+      h.deps,
+      async ({ reconcileSinceMs }) => reconcileSinceMs
+    );
+    expect(read).toEqual({ ran: true, value: NOW - OUTBOX_COMMIT_LAG_MS });
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('an event committed after a round, stamped before it, still gets its deliveries', async () => {
+  const h = await openDueWork();
+  try {
+    h.register(['ping-worker']);
+    await scheduledRound(h);
+    await h.db.run(sql`DELETE FROM outbox_subscriptions`);
+    await insertOutboxEvent(h.db, {
+      id: 'late-commit',
+      message: Ping({ n: 1 }),
+      nowIso: new Date(NOW - OUTBOX_COMMIT_LAG_MS + 1).toISOString(),
+    });
+    h.advance(MINUTE_MS);
+    await scheduledRound(h);
+    expect(h.attempts).toEqual(['late-commit:ping-worker']);
   } finally {
     await h.db.disconnect();
   }
