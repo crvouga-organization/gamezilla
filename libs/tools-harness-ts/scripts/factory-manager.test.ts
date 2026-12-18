@@ -55,7 +55,7 @@ test('checked-in factory manager config prefers Grok, then the personal Claude a
     'Do not pass `claudeAgent`, `codex`, `antigravity`, or any other model.'
   );
   expect(managerPrompt).toContain(
-    'If both candidates are disabled or usage-blocked, launch no workers this sweep.'
+    'If both candidates are disabled or blocked, launch no workers this sweep.'
   );
   expect(managerPrompt).not.toContain('instanceId `claudeAgent`');
   expect(managerPrompt).not.toContain('instanceId `codex`');
@@ -71,8 +71,50 @@ test('checked-in factory manager config prefers Grok, then the personal Claude a
     'environmentId="c62419fd-a559-4ef1-83f7-6efb46d94f4b"'
   );
   expect(managerPrompt.endsWith('on this manager thread and stop.')).toBe(true);
-  expect(managerPrompt).toContain(
-    'gh repo view --json nameWithOwner --jq .nameWithOwner'
-  );
+  expect(managerPrompt).toContain('This sweep needs no local checkout');
+  expect(managerPrompt).not.toContain('gh repo view');
   expect(managerPrompt).toContain('--repo "$REPO"');
+});
+
+test('a failed worker blocks its provider even after the thread is settled (regression: factory-relaunches-on-broken-provider)', () => {
+  const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
+  expect(config).not.toBeNull();
+  if (config === null) return;
+  const { managerPrompt } = config;
+  expect(managerPrompt).toContain('(settled and unsettled alike)');
+  expect(managerPrompt).toContain(
+    'within the last 90 minutes has status `failed`'
+  );
+  expect(managerPrompt).toContain('Apply this rule mechanically');
+  expect(managerPrompt).toContain('Settling a thread does not clear a block');
+  expect(managerPrompt).not.toContain('Any other failure does not block it');
+  expect(managerPrompt).not.toContain('newest `Factory ·` thread');
+});
+
+test('a worker with a broken shell marks itself unfit instead of working around it (regression: factory-worker-broken-shell)', () => {
+  const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
+  expect(config).not.toBeNull();
+  if (config === null) return;
+  const { managerPrompt } = config;
+  expect(managerPrompt).toContain('git rev-parse HEAD && gh auth status');
+  expect(managerPrompt).toContain('`Factory · unfit ·`');
+  expect(managerPrompt).toContain(
+    'Do not delegate the task to another provider or model to get around a broken tool'
+  );
+  const steps = managerPrompt.split(
+    '`message`, with the Worker preflight as its step 0:'
+  );
+  expect(steps.length).toBe(3);
+});
+
+test('an item that keeps failing moves to another provider and then rests (regression: factory-item-churn)', () => {
+  const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
+  expect(config).not.toBeNull();
+  if (config === null) return;
+  const { managerPrompt } = config;
+  expect(managerPrompt).toContain('Retry budget:');
+  expect(managerPrompt).toContain(
+    'launch that item on a candidate other than the one that last failed it'
+  );
+  expect(managerPrompt).toContain('At 3 or more, skip that item this sweep');
 });
