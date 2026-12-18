@@ -2,16 +2,26 @@ import { expect, test } from 'bun:test';
 import { MultiplayerGameChanged } from '@libs/game-matchmaking-shared-ts/match-room';
 import { MultiplayerDeadline } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
 import {
+  DISMISS_RESULT_NOTICE_ACTION,
   MULTIPLAYER_NOTICE_NAMESPACE,
+  MULTIPLAYER_RESULT_NOTICE,
   MULTIPLAYER_TURN_NOTICE,
   MultiplayerNoticesDue,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
-import { createMultiplayerNoticesConsumer } from '@libs/game-session-server-ts/multiplayer-notices-consumer';
+import {
+  createMultiplayerNoticesConsumer,
+  registerMultiplayerNoticeActions,
+} from '@libs/game-session-server-ts/multiplayer-notices-consumer';
 import { registerMatchRoomConsumers } from '@libs/game-session-server-ts/multiplayer-room-server';
 import { createGameSessionServer } from '@libs/game-session-server-ts/sub-server';
+import { dispatchNotificationAction } from '@libs/notifications-server-ts/action-registry';
+import { rowToNotification } from '@libs/notifications-shared-ts/row-mapper';
 import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+import type {
+  SqlClient,
+  SqlTx,
+} from '@pkgs/sql-client-root-shared-ts/interface';
 import {
   createTurnGames,
   type GameRules,
@@ -208,4 +218,73 @@ test('multiplayer-notices consumer reads each player profile once and skips noti
     MultiplayerNoticesDue({ gameId: 'game-1' }).payload
   );
   expect(emptyResult?.notifyUserIds ?? []).toEqual([]);
+});
+
+function createDismissNoticeDb(
+  dismissedRow: Record<string, unknown>,
+  updated: boolean
+): SqlClient {
+  const client: SqlClient = {
+    connect: async () => undefined,
+    disconnect: async () => undefined,
+    query: async <T extends Record<string, unknown>>(q: {
+      readonly sql: string;
+    }): Promise<T[]> => {
+      const text = q.sql.trim();
+      const rows = text.includes('multiplayer_games')
+        ? [DAILY_GAME_ROW]
+        : updated && text.includes('UPDATE notifications')
+          ? [dismissedRow]
+          : [];
+      if (!isRowRecords<T>(rows)) throw new TypeError('fake rows');
+      return rows;
+    },
+    run: async () => ({ changes: updated ? 1 : 0, lastInsertRowid: 0 }),
+    prepare: () => {
+      throw new Error('unexpected prepare');
+    },
+    transaction: async (fn) => fn(client),
+  };
+  return client;
+}
+
+test('dismissing a multiplayer result notice via inbox action returns captured notification row images', async () => {
+  registerMultiplayerNoticeActions();
+  const activeRow = {
+    ...storedTurnNotice('n-res-1'),
+    source_type: MULTIPLAYER_RESULT_NOTICE,
+    category: 'informational' as const,
+    group_key: 'chess:multiplayer-results',
+    payload: JSON.stringify({ gameId: 'game-1' }),
+    actions: JSON.stringify([]),
+  };
+  const dismissedRow = {
+    ...activeRow,
+    dismissed_at: '1970-01-01T00:00:02.000Z',
+  };
+  const interaction = rowToNotification(activeRow);
+  const updatedEffects = await dispatchNotificationAction({
+    db: createDismissNoticeDb(dismissedRow, true),
+    actorId: 'alice',
+    deviceId: 'phone',
+    interaction,
+    actionId: DISMISS_RESULT_NOTICE_ACTION,
+    clock: { now: () => 2_000 },
+    createId: () => 'id-1',
+  });
+  expect(updatedEffects.notifyUserIds).toEqual(['alice']);
+  expect(updatedEffects.tables).toEqual(['notifications']);
+  expect(updatedEffects.rows?.['notifications']).toEqual([dismissedRow]);
+
+  const noopEffects = await dispatchNotificationAction({
+    db: createDismissNoticeDb(dismissedRow, false),
+    actorId: 'alice',
+    deviceId: 'phone',
+    interaction,
+    actionId: DISMISS_RESULT_NOTICE_ACTION,
+    clock: { now: () => 2_000 },
+    createId: () => 'id-2',
+  });
+  expect(noopEffects.notifyUserIds).toEqual([]);
+  expect(noopEffects.rows).toBeUndefined();
 });

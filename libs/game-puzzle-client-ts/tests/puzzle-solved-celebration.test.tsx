@@ -164,7 +164,7 @@ test('a new solve leaves the final board visible before awarding stars', () => {
   const player = screen.getByTestId('player');
   setComplete(true);
   flush();
-  time.clock.advance(1249);
+  time.clock.advance(599);
   flush();
   expect(screen.queryByTestId('puzzle-solved')).toBeNull();
   expect(screen.getByTestId('player')).toBe(player);

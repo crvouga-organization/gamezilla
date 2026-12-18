@@ -148,12 +148,12 @@ test('a rematch cancels the pending result and the next finish gets a full pause
   view.setStage('finished');
   expect(screen.getByTestId('slot-board')).toBe(board);
   expect(screen.queryByTestId('game-result-close')).toBeNull();
-  view.advance(800);
+  view.advance(400);
   view.setStage('playing');
   view.setStage('finished');
-  view.advance(500);
+  view.advance(300);
   expect(screen.queryByTestId('game-result-close')).toBeNull();
-  view.advance(750);
+  view.advance(300);
   expect(screen.getByTestId('game-result-close')).toBeTruthy();
 });
 
@@ -170,6 +170,6 @@ test('while the final position is held, every command stays put and held back', 
   view.setStage('finished');
   expect(ids()).toEqual(playing);
   expect(leave()?.hasAttribute('disabled')).toBe(true);
-  view.advance(1250);
+  view.advance(600);
   expect(leave()).toBeNull();
 });

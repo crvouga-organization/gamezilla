@@ -241,7 +241,7 @@ async function assertShotOutcome(
   await userEvent.click(cell());
   await expect(cell()).toHaveAccessibleName(outcome);
   if (wins) {
-    advanceStoryTime(canvasElement, 1250);
+    advanceStoryTime(canvasElement, 600);
     await expect(
       await canvas.findByText('You won', { exact: true })
     ).toBeVisible();

@@ -63,11 +63,11 @@ export async function changeMultiplayerAvailability(
     game.outcome !== 'ongoing' ||
     input.available === (game.paused_at_ms === null)
   ) {
-    if (game !== stored)
-      await repository.save(stored, game, input.nowMs, {
-        server: true,
-        publish: input,
-      });
+    if (game === stored) return [];
+    await repository.save(stored, game, input.nowMs, {
+      server: true,
+      publish: input,
+    });
     return multiplayerPeople(game);
   }
   const resumed = input.available && game.paused_at_ms !== null;
