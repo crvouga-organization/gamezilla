@@ -8,6 +8,7 @@ export type Measurement =
       readonly events: readonly {
         readonly atMs: number;
         readonly good: boolean;
+        readonly slow?: readonly string[];
       }[];
     }
   | {
@@ -42,7 +43,11 @@ export type EvaluateInput = {
 
 const EPSILON = 1e-9;
 
-type Outcome = { readonly atMs: number; readonly good: boolean };
+type Outcome = {
+  readonly atMs: number;
+  readonly good: boolean;
+  readonly slow?: readonly string[];
+};
 
 export function compare(op: Operator, left: number, right: number): boolean {
   switch (op) {
@@ -271,6 +276,42 @@ function unreportedSlices(
   return Math.max(0, end - first - whole.length);
 }
 
+type SliceTally = { good: number; total: number; slow: Set<string> };
+
+function bucketSlices(
+  outcomes: readonly Outcome[],
+  sliceMs: number,
+  bounds: WindowBounds
+): Map<number, SliceTally> {
+  const newest = Math.ceil(bounds.endMs / sliceMs) - 1;
+  const slices = new Map<number, SliceTally>();
+  for (const outcome of outcomes) {
+    const index = Math.min(newest, Math.floor(outcome.atMs / sliceMs));
+    const slice = slices.get(index) ?? { good: 0, total: 0, slow: new Set() };
+    slice.total += 1;
+    if (outcome.good) slice.good += 1;
+    for (const check of outcome.slow ?? []) slice.slow.add(check);
+    slices.set(index, slice);
+  }
+  return slices;
+}
+
+function spoiledBy(
+  spoiled: readonly { readonly slow: ReadonlySet<string> }[],
+  unreported: number
+): string {
+  const byCheck = new Map<string, number>();
+  for (const slice of spoiled)
+    for (const check of slice.slow)
+      byCheck.set(check, (byCheck.get(check) ?? 0) + 1);
+  if (byCheck.size === 0) return '';
+  const parts = [...byCheck]
+    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+    .map(([check, count]) => `${check} ${String(count)}`);
+  if (unreported > 0) parts.push(`no report ${String(unreported)}`);
+  return `; bad slices by check: ${parts.join(', ')}`;
+}
+
 function countSlices(
   outcomes: readonly Outcome[],
   objective: Objective,
@@ -290,28 +331,21 @@ function countSlices(
     );
   }
   const schedule = slo.labels['evidence-schedule'];
-  const newest = Math.ceil(bounds.endMs / sliceMs) - 1;
-  const slices = new Map<number, { good: number; total: number }>();
-  for (const outcome of outcomes) {
-    const index = Math.min(newest, Math.floor(outcome.atMs / sliceMs));
-    const slice = slices.get(index) ?? { good: 0, total: 0 };
-    slice.total += 1;
-    if (outcome.good) slice.good += 1;
-    slices.set(index, slice);
-  }
+  const slices = bucketSlices(outcomes, sliceMs, bounds);
   const gap = missingCheckDays(slo, bounds, outcomes);
   if (gap) return gap;
   const total =
     schedule?.[0] === 'every-slice'
       ? slices.size + unreportedSlices([...slices.keys()], bounds, sliceMs)
       : slices.size;
-  const good = [...slices.values()].filter(
+  const kept = [...slices.values()].filter(
     (slice) => slice.good / slice.total + EPSILON >= sliceTarget
-  ).length;
+  );
+  const spoiled = [...slices.values()].filter((slice) => !kept.includes(slice));
   return {
-    good,
+    good: kept.length,
     total,
-    label: `${String(good)}/${String(total)} good ${objective.timeSliceWindow ?? ''} slices at ${formatRatio(sliceTarget)}, ${String(outcomes.length)} events`,
+    label: `${String(kept.length)}/${String(total)} good ${objective.timeSliceWindow ?? ''} slices at ${formatRatio(sliceTarget)}, ${String(outcomes.length)} events${spoiledBy(spoiled, total - slices.size)}`,
   };
 }
 

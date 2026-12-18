@@ -245,6 +245,40 @@ describe('timeslices', () => {
   });
 });
 
+describe('timeslices with named slow checks', () => {
+  const named = (index: number, slow: readonly string[]) => ({
+    atMs: NOW - 4 * HOUR + index * HOUR,
+    good: slow.length === 0,
+    ...(slow.length === 0 ? {} : { slow }),
+  });
+
+  test('say which checks spoiled the bad slices', () => {
+    const measurement: Measurement = {
+      kind: 'events',
+      events: [
+        named(0, []),
+        named(1, ['api-ready']),
+        named(2, ['api-ready', 'app-shell']),
+        named(3, ['app-shell']),
+      ],
+    };
+    const result = evaluate({ slo: hourly, objective: perHour, measurement });
+    expect(result.met).toBe(false);
+    expect(result.detail).toContain(
+      '1/4 good 1h slices at 0.9, 4 events; bad slices by check: api-ready 2, app-shell 2'
+    );
+  });
+
+  test('stay silent when no event names a slow check', () => {
+    const measurement: Measurement = {
+      kind: 'events',
+      events: [...slice(0, 10, 10), ...slice(1, 1, 10)],
+    };
+    const result = evaluate({ slo: hourly, objective: perHour, measurement });
+    expect(result.detail).not.toContain('bad slices by check');
+  });
+});
+
 describe('timeslices', () => {
   test('an hour with no events counts neither way', () => {
     const measurement: Measurement = {
