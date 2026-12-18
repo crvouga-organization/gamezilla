@@ -155,25 +155,45 @@ test('a connection that is slow to open holds none of the load back', async () =
 });
 
 // regression: pipelined-load-reads-stall-behind-each-other
-test('a connection is sent its next read only after it answers the last', async () => {
+test('a connection stays one read deep while another lane is still opening', async () => {
+  const proxy = oneStatementAtATimeProxy();
+  const slow = Promise.withResolvers<PostgresSqlClient>();
+  let asked = 0;
+  const db = withReadLanes({
+    primary: proxy.open(),
+    openLane: () => {
+      asked += 1;
+      return asked === 1 ? slow.promise : Promise.resolve(proxy.open());
+    },
+    connections: 4,
+  });
+  const batch = loadBatch(db, 12);
+  await yieldMicrotasks();
+
+  expect(proxy.connections).toHaveLength(3);
+  expect(
+    proxy.connections.every((connection) => connection.waiting.length <= 1)
+  ).toBe(true);
+
+  slow.resolve(proxy.open());
+  await proxy.roundTrips(batch);
+  await db.disconnect();
+});
+
+test('once every lane is open, the rest of a load is sent without waiting for answers', async () => {
   const proxy = oneStatementAtATimeProxy();
   const db = lanesOver(proxy, 4);
   const batch = loadBatch(db, 40);
-  let mostUnanswered = 0;
+  await yieldMicrotasks();
 
-  for (let turn = 0; turn < MAX_TURNS; turn += 1) {
-    await yieldMicrotasks();
-    for (const connection of proxy.connections) {
-      mostUnanswered = Math.max(mostUnanswered, connection.waiting.length);
-      connection.waiting.shift()?.();
-    }
-  }
-  await batch;
-
-  expect(mostUnanswered).toBe(1);
+  expect(
+    proxy.connections.map((connection) => connection.waiting.length)
+  ).toEqual([10, 10, 10, 10]);
+  expect(await proxy.roundTrips(batch)).toBe(10);
+  await db.disconnect();
 });
 
-test('a slow read holds back no other read', async () => {
+test('a slow read holds back only the reads already sent on its lane', async () => {
   const proxy = oneStatementAtATimeProxy();
   const db = lanesOver(proxy, 4);
   let answered = 0;
@@ -189,7 +209,8 @@ test('a slow read holds back no other read', async () => {
     for (const connection of proxy.connections.slice(1))
       connection.waiting.shift()?.();
   }
-  expect(answered).toBe(39);
+  expect(answered).toBe(30);
+  expect(proxy.connections[0]?.waiting).toHaveLength(9);
 
   slow?.();
   await proxy.roundTrips(Promise.all(reads));
