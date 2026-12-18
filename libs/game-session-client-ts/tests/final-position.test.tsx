@@ -20,10 +20,10 @@ test.each(['vs-human', 'vs-bot'] as const)(
     flush();
     expect(stage()).toBe(board);
     expect(shown('game-result-close')).toBe(false);
-    view.clock.advance(1000);
+    view.clock.advance(599);
     flush();
     expect(shown('game-result-close')).toBe(false);
-    view.clock.advance(250);
+    view.clock.advance(1);
     flush();
     expect(shown('game-result-close')).toBe(true);
     fireEvent.click(screen.getByTestId('game-result-close'));
