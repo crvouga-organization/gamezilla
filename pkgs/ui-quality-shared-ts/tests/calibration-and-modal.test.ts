@@ -12,6 +12,7 @@ import {
 } from '../src/modal-scope';
 import { matchChangedStoryIds, resolvePresetConfig } from '../src/presets';
 import type { DefectFeedbackItem, RawRgbaFrame } from '../src/types';
+import { fixtureBrandName } from './fixture-brand';
 
 function makeTag(tag: string, delta: number): DefectFeedbackItem {
   return {
@@ -199,7 +200,7 @@ describe('Stage 1 orchestrator & presets', () => {
         brokenImages: [],
         brokenSvgs: [],
         unloadedFonts: [],
-        visibleTextChunks: [{ target: 'h1', text: 'Unnamed App' }],
+        visibleTextChunks: [{ target: 'h1', text: fixtureBrandName }],
       },
       typographySamples: [],
       keyValueRows: [],
