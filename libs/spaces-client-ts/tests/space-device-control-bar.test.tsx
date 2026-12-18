@@ -229,6 +229,50 @@ test('host return mounts fresh SpaceSessionNotice and connection section nodes w
   expect(reconnectedConnection).not.toBe(hostOfflineConnection);
 });
 
+test('a host keeps pressing while this device reconnects', () => {
+  const time = createHarnessClock();
+  let presses = 0;
+  function Court(): JSX.Element {
+    const session = useSpaceSessionStatus();
+    return (
+      <>
+        <Observation>{session?.paused ? 'Held' : 'Running'}</Observation>
+        <SampleAction
+          run={() => {
+            presses += 1;
+          }}
+        >
+          Move
+        </SampleAction>
+      </>
+    );
+  }
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width: 414, height: 714 }}>
+        <SpaceControlSession
+          runsRoom
+          online={false}
+          checking
+          following={false}
+          onTakeControl={() => {}}
+        >
+          <GameVisit members={() => {}} back={() => {}} leave={() => {}}>
+            <Court />
+          </GameVisit>
+        </SpaceControlSession>
+      </TaskContext>
+    </ClockProvider>
+  ));
+  flush();
+  const move = screen.getByRole('button', { name: 'Move' });
+  expect(screen.getByText('Running')).toBeTruthy();
+  expect(move.closest('fieldset')?.disabled).toBe(false);
+  expect(screen.queryByText('Waiting to reconnect')).toBeNull();
+  fireEvent.click(move);
+  expect(presses).toBe(1);
+});
+
 test('a guest cannot play while disconnected, checking the host or spectating', () => {
   const { disabled, setOnline, setHostOffline, setChecking, setFollowing } =
     renderGuestSession();

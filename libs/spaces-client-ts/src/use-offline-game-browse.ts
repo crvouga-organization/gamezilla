@@ -75,7 +75,8 @@ function usePromoteStoredBrowse(
   createEffect(
     () => ({
       choice: stored.local(),
-      online: engine.status().online && !session?.readOnly,
+      online:
+        engine.status().online && !session?.readOnly && !session?.checking,
       selected: selectedGame(),
       ready: stored.ready(),
       following: session?.following ?? false,
