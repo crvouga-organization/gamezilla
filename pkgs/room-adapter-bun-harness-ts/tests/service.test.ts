@@ -156,7 +156,6 @@ test('private service commands use the same authoritative room as sockets and de
   }
 });
 
-// regression: space-departure-called-its-room-twice
 test('one send applies a command and then disconnects who left', async () => {
   const { host, wakes } = startTestHost();
   try {

@@ -126,7 +126,6 @@ async function operationsToSendAndDisconnect(
   return operations;
 }
 
-// regression: space-departure-called-its-room-twice
 test('a room told of a departure is asked once to apply it and disconnect', async () => {
   expect(
     await operationsToSendAndDisconnect({
