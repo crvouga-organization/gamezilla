@@ -1,0 +1,4 @@
+{
+  "summary": "A freshly started API Worker answered the browser's preflight without building the app, then built it while the person's request waited, so a first sign-in request paid for the whole boot inside the quarter second signing in promises. The preflight now starts that boot after it has answered.",
+  "regressionTest": "apps/product-api-ts/tests/worker-cron-bootstrap.test.ts"
+}

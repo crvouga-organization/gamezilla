@@ -105,6 +105,30 @@ const env = {
       }
     : {}),
 };
+if (process.argv.includes('--preflight')) {
+  const preflight = await worker.fetch(
+    new Request('https://api.example/api/auth/session', {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://api.example',
+        'Access-Control-Request-Method': 'GET',
+      },
+    }),
+    env,
+    ctx
+  );
+  const composedWhenAnswered = counts.composed;
+  await Promise.all(background.splice(0));
+  process.stdout.write(
+    JSON.stringify({
+      status: preflight.status,
+      composedWhenAnswered,
+      composed: counts.composed,
+      opened: handoff.opened,
+    })
+  );
+  process.exit(0);
+}
 await worker.fetch(new Request('https://api.example/api/health'), env, ctx);
 await Promise.all(background.splice(0));
 const fetchMetricExports = metrics.length;
