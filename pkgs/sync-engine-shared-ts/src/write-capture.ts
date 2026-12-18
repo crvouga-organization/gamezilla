@@ -15,6 +15,7 @@ import {
 import { injectInsert, injectUpdate } from './managed-columns';
 import type { MutationDb, MutationEnv } from './mutations-types';
 import { MutationError } from './mutations-types';
+import { changesOf, settlePredictedQuery } from './predicted-write';
 import type { QueryRow } from './v2';
 
 export type WriteCaptureBag = {
@@ -477,13 +478,14 @@ async function executeManagedWrite<T extends Record<string, unknown>>(
     bumpRequestReadVersion(deps.tx, 'access');
   }
   const fullReturning = isFullReturning(request.query);
-  const injected = rewriteManagedWrite(request, deps.env);
-  const rows = await deps.tx.query(withReturning(injected));
-  if (rows.length > 0) {
-    if (fullReturning) deps.capture.addImages(request.table, rows);
-    else deps.capture.addIds(request.table, rows);
-  }
-  return rows;
+  const sent = withReturning(rewriteManagedWrite(request, deps.env));
+  return settlePredictedQuery({
+    rows: await deps.tx.query(sent),
+    sent,
+    fullReturning,
+    table: request.table,
+    capture: deps.capture,
+  });
 }
 
 function queryMutation<T extends Record<string, unknown>>(
@@ -510,7 +512,7 @@ function runMutation(deps: WrapDeps, query: Sql<unknown>): Promise<RunResult> {
         query: sql<QueryRow>`${query}`,
         table: analyzed.stmt.table,
         op: analyzed.stmt.op,
-      }).then((rows) => ({ changes: rows.length, lastInsertRowid: 0 }));
+      }).then((rows) => changesOf(rows));
     }
     if (analyzed.source === 'ast')
       rejectUnclassifiableWrite(analyzed.stmt, query);

@@ -1,6 +1,7 @@
-import type {
-  PreparedStatement,
-  SqlClient,
+import {
+  copyPipelinedCommit,
+  type PreparedStatement,
+  type SqlClient,
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { bindTxToDb } from './merge-upsert';
@@ -61,6 +62,7 @@ function transactionClient(db: SqlClient, changed: Set<string>): SqlClient {
       for (const statement of statements) recordChange(changed, statement);
     };
   }
+  copyPipelinedCommit(db, client);
   return client;
 }
 
