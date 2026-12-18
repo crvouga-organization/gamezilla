@@ -1,4 +1,4 @@
-import type { SqlClient } from './interface';
+import { copyPipelinedCommit, type SqlClient } from './interface';
 
 const LIMIT = 256;
 
@@ -92,12 +92,13 @@ export function propagateRequestMeta<T extends object>(
   if (Reflect.get(source, RETRIES_CONFLICTS_SYMBOL) === true) {
     Reflect.set(target, RETRIES_CONFLICTS_SYMBOL, true);
   }
+  copyPipelinedCommit(source, target);
   return target;
 }
 
 export function withScopedRequestCache(db: SqlClient): SqlClient {
   const scope = createRequestReadScope();
-  const scoped: SqlClient = {
+  const scoped: SqlClient = propagateRequestMeta(db, {
     ...('dbScope' in db && db.dbScope !== undefined
       ? { dbScope: db.dbScope }
       : {}),
@@ -108,6 +109,6 @@ export function withScopedRequestCache(db: SqlClient): SqlClient {
     prepare: (q) => db.prepare(q),
     transaction: (fn, mode) =>
       db.transaction((tx) => fn(attachRequestReadScope(tx, scope)), mode),
-  };
+  });
   return attachRequestReadScope(scoped, scope);
 }

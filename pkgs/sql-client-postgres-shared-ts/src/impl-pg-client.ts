@@ -1,9 +1,10 @@
-import type {
-  PostgresSqlClient,
-  PreparedStatement,
-  RunResult,
-  SqlClient,
-  SqlTransactionMode,
+import {
+  attachPipelinedCommit,
+  type PostgresSqlClient,
+  type PreparedStatement,
+  type RunResult,
+  type SqlClient,
+  type SqlTransactionMode,
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
@@ -132,6 +133,46 @@ export class SqlClientImplPgClient implements PostgresSqlClient {
     };
   }
 
+  private async runPipelinedTransaction<T>(
+    beginSql: string,
+    txControl: ReturnType<typeof createPgSessionTxControl>,
+    txSql: SqlClient,
+    fn: (tx: SqlClient) => Promise<T>
+  ): Promise<T> {
+    let beginFailed = false;
+    let beginError: unknown;
+    const beginPromise = this.client.query(beginSql).catch((error: unknown) => {
+      beginFailed = true;
+      beginError = error;
+    });
+    let commitPromise: Promise<unknown> | undefined;
+    attachPipelinedCommit(txSql, () => {
+      if (commitPromise !== undefined) return;
+      txControl.seal();
+      const pending = this.client.query('COMMIT');
+      commitPromise = pending;
+      pending.catch(() => undefined);
+    });
+    try {
+      const out = await fn(txSql);
+      await txControl.closeAndDrain();
+      await beginPromise;
+      if (beginFailed) throw beginError;
+      await (commitPromise ?? this.client.query('COMMIT'));
+      return out;
+    } catch (err) {
+      await txControl.closeAndDrain();
+      await beginPromise;
+      if (beginFailed) throw beginError;
+      if (commitPromise !== undefined) {
+        await commitPromise.catch(() => undefined);
+      } else {
+        await this.client.query('ROLLBACK');
+      }
+      throw err;
+    }
+  }
+
   transaction<T>(
     fn: (tx: SqlClient) => Promise<T>,
     mode?: SqlTransactionMode
@@ -144,28 +185,7 @@ export class SqlClientImplPgClient implements PostgresSqlClient {
         createPgSessionClient(this.client, this.dbScope, txControl)
       );
       if (this.client.pipeline === true && !this.pinSearchPathEachQuery) {
-        let beginFailed = false;
-        let beginError: unknown;
-        const beginPromise = this.client
-          .query(beginSql)
-          .catch((error: unknown) => {
-            beginFailed = true;
-            beginError = error;
-          });
-        try {
-          const out = await fn(txSql);
-          await txControl.closeAndDrain();
-          await beginPromise;
-          if (beginFailed) throw beginError;
-          await this.client.query('COMMIT');
-          return out;
-        } catch (err) {
-          await txControl.closeAndDrain();
-          await beginPromise;
-          if (beginFailed) throw beginError;
-          await this.client.query('ROLLBACK');
-          throw err;
-        }
+        return this.runPipelinedTransaction(beginSql, txControl, txSql, fn);
       }
       await this.client.query(beginSql);
       try {

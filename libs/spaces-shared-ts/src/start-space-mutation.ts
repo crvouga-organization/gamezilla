@@ -5,8 +5,12 @@ import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import * as z from 'zod';
 import { spaceUserEntityId } from './participation-ids';
-import { reconcileHostedLimit } from './reconcile-hosted-limit';
-import { memberId, openSession } from './space-mutation-helpers';
+import {
+  readHostedLimitAccess,
+  readLiveHostedSpaces,
+  reconcileHostedLimit,
+} from './reconcile-hosted-limit';
+import { memberId, writeOpenSession } from './space-mutation-helpers';
 import { changeSpaceRoomMembership, foundSpaceRoom } from './space-withdrawal';
 import { spaceCreatedEvent } from './telemetry';
 
@@ -69,6 +73,29 @@ async function insertHostSeat(
   `);
 }
 
+function readStartSpaceState(
+  ctx: MutationCtx,
+  spaceId: string,
+  actorMemberId: string
+) {
+  return Promise.all([
+    ctx.tx.query<{ host_account_id: string }>(sql`
+      SELECT host_account_id
+      FROM spaces
+      WHERE id = ${spaceId} AND deleted_at IS NULL
+      LIMIT 1
+    `),
+    readLiveHostedSpaces(ctx.tx, { spaceId, memberId: actorMemberId }),
+    ctx.tx.query<{ readonly participation_revision: number }>(sql`
+      SELECT participation_revision
+      FROM spaces_users
+      WHERE space_id = ${spaceId} AND user_id = ${actorMemberId}
+      LIMIT 1
+    `),
+    readHostedLimitAccess(ctx.tx, ctx.env),
+  ]);
+}
+
 export const startSpaceMutation = defineMutation({
   name: 'startSpace',
   args: z.object({ spaceId: z.string().min(1) }),
@@ -76,19 +103,21 @@ export const startSpaceMutation = defineMutation({
     const actorAccountId = env.accountId;
     const actorMemberId = memberId(env);
     const now = env.now().toISOString();
-    const existing = await tx.query<{ host_account_id: string }>(sql`
-      SELECT host_account_id
-      FROM spaces
-      WHERE id = ${spaceId} AND deleted_at IS NULL
-      LIMIT 1
-    `);
+    const [existing, others, seats, access] = await readStartSpaceState(
+      { tx, env },
+      spaceId,
+      actorMemberId
+    );
     const owner = existing[0]?.host_account_id;
     assertSpaceUnclaimed(owner, actorAccountId);
     const outcome = await reconcileHostedLimit(tx, env, {
       spaceId,
       memberId: actorMemberId,
       now,
+      others,
+      access,
     });
+    const revision = seats[0]?.participation_revision ?? 0;
     await settleAll([
       insertSpaceRow(
         { tx, env },
@@ -108,9 +137,11 @@ export const startSpaceMutation = defineMutation({
             'joined',
             actorMemberId
           ),
-    ]);
-    await settleAll([
-      openSession(tx, env, spaceId, true),
+      writeOpenSession(tx, env, {
+        spaceId,
+        joinAnnounced: true,
+        revision,
+      }),
       owner === undefined
         ? spaceCreatedEvent.record(
             { tx, env },
