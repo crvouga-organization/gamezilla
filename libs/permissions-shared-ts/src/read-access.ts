@@ -65,15 +65,21 @@ function subscriptionRowsOf(rows: readonly Row[]): SubscriptionRow[] {
 }
 
 const ACCESS_CACHE_KEY = 'access';
+export const ACCOUNT_SUBSCRIPTIONS_CACHE_LIMIT = 50;
 
 type ConfigCacheEntry = {
   readonly version: number;
   readonly promise: Promise<readonly ClientConfigDbRow[]>;
 };
 
+type CachedSubscriptionRead = {
+  readonly limit: number;
+  readonly promise: Promise<readonly Row[]>;
+};
+
 type SubscriptionCacheEntry = {
   readonly version: number;
-  readonly byAccount: Map<string, Promise<SubscriptionRow[]>>;
+  readonly byAccount: Map<string, CachedSubscriptionRead>;
 };
 
 const configReadCaches = new WeakMap<RequestReadScope, ConfigCacheEntry>();
@@ -139,26 +145,37 @@ export type AccessSnapshot = {
   readonly facts: Facts;
 };
 
-async function querySubscriptionRows(
+async function queryAccountSubscriptionRows(
   db: AccessReader,
   accountId: string
-): Promise<SubscriptionRow[]> {
-  return subscriptionRowsOf(
-    await db.query(sql<Row>`
-          SELECT status, current_period_end, cancel_at_period_end, confirmed_at
-          FROM billing_subscriptions
-          WHERE account_id = ${accountId}
-            AND deleted_at IS NULL
-          ORDER BY updated_at DESC NULLS LAST, id ASC
-          LIMIT 50
-        `)
-  );
+): Promise<readonly Row[]> {
+  return db.query(sql<Row>`
+        SELECT *
+        FROM billing_subscriptions
+        WHERE account_id = ${accountId}
+        ORDER BY updated_at DESC NULLS LAST, id ASC
+        LIMIT ${ACCOUNT_SUBSCRIPTIONS_CACHE_LIMIT + 1}
+      `);
+}
+
+async function queryActiveSubscriptionRows(
+  db: AccessReader,
+  accountId: string
+): Promise<readonly Row[]> {
+  return db.query(sql<Row>`
+        SELECT *
+        FROM billing_subscriptions
+        WHERE account_id = ${accountId}
+          AND deleted_at IS NULL
+        ORDER BY updated_at DESC NULLS LAST, id ASC
+        LIMIT ${ACCOUNT_SUBSCRIPTIONS_CACHE_LIMIT}
+      `);
 }
 
 function subscriptionBucketFor(
   scope: RequestReadScope,
   version: number
-): Map<string, Promise<SubscriptionRow[]>> {
+): Map<string, CachedSubscriptionRead> {
   const existing = subscriptionReadCaches.get(scope);
   if (existing !== undefined && existing.version === version) {
     return existing.byAccount;
@@ -168,28 +185,92 @@ function subscriptionBucketFor(
   return fresh.byAccount;
 }
 
+export function shareAccountSubscriptionsRead(
+  db: object,
+  accountId: string,
+  limit: number,
+  load: () => Promise<readonly Row[]>
+): Promise<readonly Row[]> {
+  const scope = getRequestReadScope(db);
+  if (scope === undefined) return load();
+  const byAccount = subscriptionBucketFor(
+    scope,
+    requestReadVersion(scope, ACCESS_CACHE_KEY)
+  );
+  const existing = byAccount.get(accountId);
+  if (existing !== undefined) return existing.promise;
+  const promise = load().catch((error: unknown) => {
+    if (byAccount.get(accountId)?.promise === promise) {
+      byAccount.delete(accountId);
+    }
+    throw error;
+  });
+  byAccount.set(accountId, { limit, promise });
+  return promise;
+}
+
+function updatedAtKey(value: unknown): string | null {
+  if (value instanceof Date) return value.toISOString();
+  return typeof value === 'string' && value.length > 0 ? value : null;
+}
+
+function compareSubscriptionRecency(a: Row, b: Row): number {
+  const ua = updatedAtKey(a['updated_at']);
+  const ub = updatedAtKey(b['updated_at']);
+  if (ua !== ub) {
+    if (ua === null) return 1;
+    if (ub === null) return -1;
+    return ua > ub ? -1 : 1;
+  }
+  const ia = String(a['id'] ?? '');
+  const ib = String(b['id'] ?? '');
+  return ia < ib ? -1 : ia > ib ? 1 : 0;
+}
+
+export async function readActiveAccountSubscriptions(
+  db: AccessReader,
+  accountId: string
+): Promise<readonly Row[]> {
+  const scope = getRequestReadScope(db);
+  if (scope === undefined) return queryActiveSubscriptionRows(db, accountId);
+  const byAccount = subscriptionBucketFor(
+    scope,
+    requestReadVersion(scope, ACCESS_CACHE_KEY)
+  );
+  let cached = byAccount.get(accountId);
+  if (cached === undefined) {
+    const promise = queryAccountSubscriptionRows(db, accountId).catch(
+      (error: unknown) => {
+        if (byAccount.get(accountId)?.promise === promise) {
+          byAccount.delete(accountId);
+        }
+        throw error;
+      }
+    );
+    cached = { limit: ACCOUNT_SUBSCRIPTIONS_CACHE_LIMIT, promise };
+    byAccount.set(accountId, cached);
+  }
+  const rows = await cached.promise;
+  if (rows.length > cached.limit) {
+    return queryActiveSubscriptionRows(db, accountId);
+  }
+  return rows
+    .filter(
+      (row) => row['deleted_at'] === null || row['deleted_at'] === undefined
+    )
+    .sort(compareSubscriptionRecency)
+    .slice(0, ACCOUNT_SUBSCRIPTIONS_CACHE_LIMIT);
+}
+
 async function readSubscriptionRows(
   db: AccessReader,
   identity: AccessIdentity
 ): Promise<SubscriptionRow[]> {
   const accountId = identity.accountId;
   if (identity.isAnon || accountId === null) return [];
-  const scope = getRequestReadScope(db);
-  if (scope === undefined) return querySubscriptionRows(db, accountId);
-  const byAccount = subscriptionBucketFor(
-    scope,
-    requestReadVersion(scope, ACCESS_CACHE_KEY)
+  return subscriptionRowsOf(
+    await readActiveAccountSubscriptions(db, accountId)
   );
-  const cached = byAccount.get(accountId);
-  if (cached !== undefined) return cached;
-  const promise = querySubscriptionRows(db, accountId).catch(
-    (error: unknown) => {
-      if (byAccount.get(accountId) === promise) byAccount.delete(accountId);
-      throw error;
-    }
-  );
-  byAccount.set(accountId, promise);
-  return promise;
 }
 
 export async function readAccess(

@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 import { CONTENT_QUERIES } from '@libs/game-puzzle-shared-ts/content-query-registry';
+import { puzzleContentPublications } from '@libs/game-puzzle-shared-ts/content-tables';
+import { MANAGED_IMPLICIT_COLUMN_NAMES } from '@pkgs/db-schema-root-shared-ts/types';
 import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
 import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
 import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
@@ -134,6 +136,24 @@ test('a first visit’s pack queries are read together and answered as if read a
     const { answers, contentStatements } = await oneBatch(fixture);
 
     expect(JSON.stringify(answers)).toBe(JSON.stringify(alone));
-    expect(contentStatements).toHaveLength(3);
+    expect(contentStatements).toHaveLength(2);
+    const firstOk = z
+      .object({
+        status: z.literal('ok'),
+        tables: z.object({
+          puzzle_content_publications: z.array(
+            z.record(z.string(), z.unknown())
+          ),
+        }),
+      })
+      .parse(answers[0]);
+    const firstPub = firstOk.tables.puzzle_content_publications[0];
+    expect(firstPub).toBeDefined();
+    expect(Object.keys(firstPub ?? {}).sort()).toEqual(
+      [
+        ...MANAGED_IMPLICIT_COLUMN_NAMES,
+        ...Object.keys(puzzleContentPublications._slice.columns),
+      ].sort()
+    );
   });
 }, 30_000);
