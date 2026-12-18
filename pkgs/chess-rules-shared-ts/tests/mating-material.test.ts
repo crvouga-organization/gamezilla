@@ -183,6 +183,8 @@ const WALK_STARTS = [
   'k7/1b6/1K6/8/8/8/8/5B2 w - - 0 1',
 ] as const;
 
+const FIVEFOLD_NIGHTLY_WALKS_TIMEOUT_MS = 60_000;
+
 function walkWithoutImpossibleMate(start: string, picks: readonly number[]) {
   const chess = new Chess(start);
   const cannot = { w: false, b: false };
@@ -201,14 +203,18 @@ function walkWithoutImpossibleMate(start: string, picks: readonly number[]) {
 }
 
 describe('canCheckmate: "cannot" is never contradicted by play', () => {
-  test('a side that cannot checkmate never gets a mating move, and never regains the material', () => {
-    assertProperty(
-      'no checkmate from material that cannot checkmate',
-      fc.property(
-        fc.constantFrom(...WALK_STARTS),
-        fc.array(fc.nat(), { minLength: 60, maxLength: 60 }),
-        walkWithoutImpossibleMate
-      )
-    );
-  });
+  test(
+    'a side that cannot checkmate never gets a mating move, and never regains the material',
+    () => {
+      assertProperty(
+        'no checkmate from material that cannot checkmate',
+        fc.property(
+          fc.constantFrom(...WALK_STARTS),
+          fc.array(fc.nat(), { minLength: 60, maxLength: 60 }),
+          walkWithoutImpossibleMate
+        )
+      );
+    },
+    FIVEFOLD_NIGHTLY_WALKS_TIMEOUT_MS
+  );
 });
