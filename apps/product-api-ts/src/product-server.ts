@@ -160,7 +160,7 @@ function observedFetch(
 }
 
 function latchFatal(reason: string): void {
-  if (bootStore.markFatal(reason)) {
+  if (bootStore.markFatal()) {
     log.error('api fatal: refusing to serve', { reason });
   }
 }
@@ -328,11 +328,7 @@ async function handleWorkerFetch(
   }
 
   const booted = await ensureApp(env);
-  if (booted === null) {
-    const state = bootStore.getState();
-    const reason = state.kind === 'fatal' ? state.reason : 'unknown';
-    return fatalConfigResponse(request, env, reason);
-  }
+  if (booted === null) return fatalConfigResponse(request, env);
   return booted.app.fetch(request, env, toHonoExecutionContext(ctx));
 }
 
@@ -409,7 +405,7 @@ function handleFetchError(
   const message = err instanceof Error ? err.message : String(err);
   if (err instanceof ConfigurationError) {
     latchFatal(message);
-    return fatalConfigResponse(request, env, message);
+    return fatalConfigResponse(request, env);
   }
   log.error('top-level handler error', { error: err });
   if (!hidesErrorDetail(env)) throw err;
