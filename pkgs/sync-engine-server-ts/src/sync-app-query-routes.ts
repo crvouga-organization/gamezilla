@@ -1,7 +1,10 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { withScopedRequestCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import {
+  requestReadSharing,
+  withScopedRequestCache,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { ResultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
 import { RetryableQueryError } from '@pkgs/sync-engine-shared-ts/define-query';
 import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
@@ -116,6 +119,12 @@ async function runBatch(
   deps: RunQueryDeps,
   items: readonly QueryBatchItem[]
 ): Promise<BatchResponse[]> {
+  if (items.length > 1) {
+    requestReadSharing.setBatchQueryNames(
+      deps.db,
+      new Set(items.map((item) => item.name))
+    );
+  }
   const responses = new Array<BatchResponse>(items.length);
   const parallel: IndexedItem[] = [];
   const transactional: IndexedItem[] = [];
@@ -159,6 +168,7 @@ export type MountQueryRoutesDeps = {
   readonly strictQueryLimits?: boolean;
   readonly onQueryTruncated?: (clip: QueryTruncation) => void;
   readonly sharedQueryCache?: SharedQueryCache;
+  readonly wrapQueryBatchDb?: (db: SqlClient) => SqlClient;
 };
 
 export function mountQueryRoutes(
@@ -167,7 +177,7 @@ export function mountQueryRoutes(
 ): void {
   const now = (): Date => new Date(deps.now());
   app.post('/query', syncBodyCap(MAX_QUERY_BODY_BYTES), async (c) => {
-    const db = withScopedRequestCache(resolveRequestSql(c, deps.getSql));
+    const scopedDb = withScopedRequestCache(resolveRequestSql(c, deps.getSql));
     const protocolErr = assertSyncProtocol(c.req.raw);
     if (protocolErr !== null) return c.json(protocolErr, 401);
     const auth = await deps.resolveAuth(c.req.raw);
@@ -179,6 +189,10 @@ export function mountQueryRoutes(
     if (parsed === null) {
       return c.json({ status: 'denied' as const }, 400);
     }
+    const db =
+      deps.wrapQueryBatchDb === undefined
+        ? scopedDb
+        : deps.wrapQueryBatchDb(scopedDb);
     const runDeps: RunQueryDeps = {
       db,
       registry: deps.queries,

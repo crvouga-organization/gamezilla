@@ -76,6 +76,20 @@ function addressIsPopulation(flag: ExistingAccountRow['population_address']) {
   return flag === true || flag === 1 || flag === '1' || flag === 't';
 }
 
+function joinedAccount(
+  session: VerifiedSession,
+  reportsPopulation: boolean
+): ResolvedAccount | null | undefined {
+  const linked = session.linkedAccount;
+  if (linked === undefined || linked === null) return undefined;
+  if (linked.deleted || linked.accountId.length === 0) return null;
+  return {
+    accountId: linked.accountId,
+    synthetic:
+      reportsPopulation && linked.populationAddress ? true : session.synthetic,
+  };
+}
+
 export class BearerAuthResolver {
   constructor(
     private readonly sql: SqlClient,
@@ -152,42 +166,45 @@ export class BearerAuthResolver {
     return live.length > 0;
   }
 
-  private async resolveOrProvision(
+  private async cachedAccount(
     session: VerifiedSession,
     deviceId: string,
     reportsPopulation: boolean
-  ): Promise<ResolvedAccount | null> {
-    const cacheKey = accountCacheKey(deviceId, session.externalUserId);
-    const cache = cacheFor(this.sql);
-    const cached = readCachedAccountId(cache, cacheKey, this.time.clock.now);
-    if (cached !== null) {
-      const [live, synthetic] = await Promise.all([
-        this.isLiveUser(cached),
-        reportsPopulation
-          ? sessionTelemetryPopulation(this.sql, session)
-          : session.synthetic,
-      ]);
-      return live ? { accountId: cached, synthetic } : null;
-    }
-
-    const existing = await this.lookupExistingAccount(
-      session,
-      reportsPopulation
+  ): Promise<ResolvedAccount | null | undefined> {
+    const cached = readCachedAccountId(
+      cacheFor(this.sql),
+      accountCacheKey(deviceId, session.externalUserId),
+      this.time.clock.now
     );
-    if (existing.kind === 'deleted') return null;
-    if (existing.kind === 'live') {
-      writeCachedAccountId(
-        cache,
-        cacheKey,
-        existing.accountId,
-        this.time.clock.now
-      );
-      return {
-        accountId: existing.accountId,
-        synthetic: existing.populationAddress ? true : session.synthetic,
-      };
-    }
+    if (cached === null) return undefined;
+    const [live, synthetic] = await Promise.all([
+      this.isLiveUser(cached),
+      reportsPopulation
+        ? sessionTelemetryPopulation(this.sql, session)
+        : session.synthetic,
+    ]);
+    return live ? { accountId: cached, synthetic } : null;
+  }
 
+  private remember(
+    session: VerifiedSession,
+    deviceId: string,
+    accountId: string,
+    synthetic: boolean | undefined
+  ): ResolvedAccount {
+    writeCachedAccountId(
+      cacheFor(this.sql),
+      accountCacheKey(deviceId, session.externalUserId),
+      accountId,
+      this.time.clock.now
+    );
+    return { accountId, synthetic };
+  }
+
+  private async provisionAccount(
+    session: VerifiedSession,
+    deviceId: string
+  ): Promise<ResolvedAccount | null> {
     const [upgradeUserId, synthetic] = await Promise.all([
       new AnonUserService(this.sql, this.time).findUserIdByDeviceId(deviceId),
       sessionTelemetryPopulation(this.sql, session),
@@ -201,11 +218,41 @@ export class BearerAuthResolver {
       ...(synthetic === undefined ? {} : { synthetic }),
       upgradeUserId,
     });
-    if (accountId === null || !(await this.isLiveUser(accountId))) {
-      return null;
+    if (accountId === null || !(await this.isLiveUser(accountId))) return null;
+    return this.remember(session, deviceId, accountId, synthetic);
+  }
+
+  private async resolveOrProvision(
+    session: VerifiedSession,
+    deviceId: string,
+    reportsPopulation: boolean
+  ): Promise<ResolvedAccount | null> {
+    const joined = joinedAccount(session, reportsPopulation);
+    if (joined !== undefined) return joined;
+
+    if (session.linkedAccount === undefined) {
+      const cached = await this.cachedAccount(
+        session,
+        deviceId,
+        reportsPopulation
+      );
+      if (cached !== undefined) return cached;
     }
-    writeCachedAccountId(cache, cacheKey, accountId, this.time.clock.now);
-    return { accountId, synthetic };
+
+    const existing =
+      session.linkedAccount === undefined
+        ? await this.lookupExistingAccount(session, reportsPopulation)
+        : { kind: 'missing' as const };
+    if (existing.kind === 'deleted') return null;
+    if (existing.kind === 'live') {
+      return this.remember(
+        session,
+        deviceId,
+        existing.accountId,
+        existing.populationAddress ? true : session.synthetic
+      );
+    }
+    return this.provisionAccount(session, deviceId);
   }
 
   async resolveAccountId(

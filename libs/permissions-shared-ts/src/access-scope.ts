@@ -1,10 +1,12 @@
 import {
   getRequestReadScope,
   type RequestReadScope,
+  requestReadSharing,
   requestReadVersion,
 } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql, SqlFragment } from '@pkgs/sql-root-shared-ts/sql';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { DEFAULT_QUERY_LIMIT } from '@pkgs/sync-engine-shared-ts/queries-types';
 import type { SpacePresenceRole } from './permission-catalog';
 import type { AccessReader } from './read-access';
 import { PROFILE_SECTIONS, type ProfileSection } from './resource-roles';
@@ -293,6 +295,20 @@ async function readSelfPrivacy(
   db: AccessReader,
   targetId: string
 ): Promise<Row> {
+  const shared = requestReadSharing.getRows(
+    db,
+    PERSON_SCOPE_CACHE_KEY,
+    `own_privacy_settings:${targetId}`
+  );
+  if (shared !== undefined) {
+    const rows = await shared;
+    if (rows.length <= DEFAULT_QUERY_LIMIT) {
+      const active = rows.find(
+        (row) => row['deleted_at'] === null || row['deleted_at'] === undefined
+      );
+      return active ?? {};
+    }
+  }
   const rows = await rowsOrEmpty(
     db,
     sql<Row>`

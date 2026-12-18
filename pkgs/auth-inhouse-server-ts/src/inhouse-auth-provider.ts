@@ -22,6 +22,7 @@ export type InhouseAuthProviderOptions = {
   readonly emailLinks?: (
     env: AuthProviderEnv
   ) => EmailLinkDelivery | Promise<EmailLinkDelivery>;
+  readonly linkAppAccount?: boolean;
 };
 
 function authAppFor(
@@ -91,6 +92,7 @@ async function createInhouseAuthProvider(
       ...(config.syntheticMonitor === undefined
         ? {}
         : { syntheticMonitor: config.syntheticMonitor }),
+      ...(options.linkAppAccount === true ? { linkAppAccount: true } : {}),
     }),
     signInMethods: signInMethodsFor(config, emailLinks),
     handler: {
