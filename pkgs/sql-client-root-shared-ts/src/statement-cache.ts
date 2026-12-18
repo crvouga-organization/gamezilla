@@ -1,9 +1,4 @@
-import {
-  copyPipelinedCommit,
-  markSupportsCoalescedJsonReads,
-  type SqlClient,
-  supportsCoalescedJsonReads,
-} from './interface';
+import { copyPipelinedCommit, type SqlClient } from './interface';
 
 const LIMIT = 256;
 
@@ -98,9 +93,6 @@ export function propagateRequestMeta<T extends object>(
     Reflect.set(target, RETRIES_CONFLICTS_SYMBOL, true);
   }
   copyPipelinedCommit(source, target);
-  if (supportsCoalescedJsonReads(source)) {
-    markSupportsCoalescedJsonReads(target);
-  }
   return target;
 }
 

@@ -12,11 +12,6 @@ import { MAX_QUERY_BODY_BYTES } from '@pkgs/sync-engine-shared-ts/v2';
 import type { Hono } from 'hono';
 import { isAuthErrorBody } from './auth-error';
 import { syncBodyCap } from './body-cap';
-import {
-  type BatchReadDb,
-  type BatchReadSchema,
-  withCoalescedBatchReads,
-} from './coalesce-batch-reads';
 import type { QueryBatchItem } from './parse-batch-body';
 import { parseQueryBatchBody } from './parse-batch-body';
 import type { SyncSqlVariables } from './resolve-request-sql';
@@ -33,7 +28,7 @@ import type { SyncAppAuth } from './sync-app-auth';
 import { assertSyncProtocol } from './sync-protocol-gate';
 
 type RunQueryDeps = {
-  readonly db: BatchReadDb;
+  readonly db: SqlClient;
   readonly registry: QueryRegistry;
   readonly runners?: ResultRunnerRegistry;
   readonly composed?: ComposedQueryEnv;
@@ -164,35 +159,8 @@ export type MountQueryRoutesDeps = {
   readonly strictQueryLimits?: boolean;
   readonly onQueryTruncated?: (clip: QueryTruncation) => void;
   readonly sharedQueryCache?: SharedQueryCache;
-  readonly batchReadSchema?: BatchReadSchema;
+  readonly wrapQueryBatchDb?: (db: SqlClient) => SqlClient;
 };
-
-function buildRunQueryDeps(
-  deps: MountQueryRoutesDeps,
-  db: BatchReadDb,
-  auth: SyncAppAuth,
-  now: () => Date
-): RunQueryDeps {
-  return {
-    db,
-    registry: deps.queries,
-    ...(deps.runners === undefined ? {} : { runners: deps.runners }),
-    ...(deps.composed === undefined ? {} : { composed: deps.composed }),
-    auth: { ...auth, now },
-    nextCheckpoint: deps.nextCheckpoint,
-    ...(deps.strictQueryLimits === true ? { strictQueryLimits: true } : {}),
-    ...(deps.onQueryTruncated === undefined
-      ? {}
-      : { onTruncated: deps.onQueryTruncated }),
-    ...(deps.sharedQueryCache === undefined
-      ? {}
-      : {
-          sharedQueryCache: deps.sharedQueryCache,
-          batchTopicSeqs: new Map<Topic, string | null>(),
-          batchTopicSeqPromises: new Map<Topic, Promise<string | null>>(),
-        }),
-  };
-}
 
 export function mountQueryRoutes(
   app: Hono<{ Variables: SyncSqlVariables }>,
@@ -200,7 +168,7 @@ export function mountQueryRoutes(
 ): void {
   const now = (): Date => new Date(deps.now());
   app.post('/query', syncBodyCap(MAX_QUERY_BODY_BYTES), async (c) => {
-    const db = withScopedRequestCache(resolveRequestSql(c, deps.getSql));
+    const scopedDb = withScopedRequestCache(resolveRequestSql(c, deps.getSql));
     const protocolErr = assertSyncProtocol(c.req.raw);
     if (protocolErr !== null) return c.json(protocolErr, 401);
     const auth = await deps.resolveAuth(c.req.raw);
@@ -212,11 +180,29 @@ export function mountQueryRoutes(
     if (parsed === null) {
       return c.json({ status: 'denied' as const }, 400);
     }
-    const batchDb: BatchReadDb =
-      parsed.queries.length > 1 && deps.batchReadSchema !== undefined
-        ? withCoalescedBatchReads(db, { schema: deps.batchReadSchema })
-        : db;
-    const runDeps = buildRunQueryDeps(deps, batchDb, auth, now);
+    const db =
+      deps.wrapQueryBatchDb === undefined
+        ? scopedDb
+        : deps.wrapQueryBatchDb(scopedDb);
+    const runDeps: RunQueryDeps = {
+      db,
+      registry: deps.queries,
+      ...(deps.runners === undefined ? {} : { runners: deps.runners }),
+      ...(deps.composed === undefined ? {} : { composed: deps.composed }),
+      auth: { ...auth, now },
+      nextCheckpoint: deps.nextCheckpoint,
+      ...(deps.strictQueryLimits === true ? { strictQueryLimits: true } : {}),
+      ...(deps.onQueryTruncated === undefined
+        ? {}
+        : { onTruncated: deps.onQueryTruncated }),
+      ...(deps.sharedQueryCache === undefined
+        ? {}
+        : {
+            sharedQueryCache: deps.sharedQueryCache,
+            batchTopicSeqs: new Map<Topic, string | null>(),
+            batchTopicSeqPromises: new Map<Topic, Promise<string | null>>(),
+          }),
+    };
     const responses = await runBatch(runDeps, parsed.queries);
     assert.equals(
       responses.length,

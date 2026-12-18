@@ -2,7 +2,6 @@ import type {
   PostgresSqlClient,
   SqlClient,
 } from '@pkgs/sql-client-root-shared-ts/interface';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 
 const READ_HEAD = /^\s*(select|with)\b/i;
@@ -147,7 +146,7 @@ export function withReadLanes(args: ReadLanesArgs): PostgresSqlClient {
     }
   };
 
-  return propagateRequestMeta<PostgresSqlClient>(primary, {
+  return {
     dbScope: primary.dbScope,
     connect: () => primary.connect(),
     disconnect: lanes.disconnect,
@@ -164,5 +163,5 @@ export function withReadLanes(args: ReadLanesArgs): PostgresSqlClient {
         run: (params) => ordered(() => statement.run(params)),
       };
     },
-  });
+  };
 }

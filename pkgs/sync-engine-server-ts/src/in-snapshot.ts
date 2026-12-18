@@ -2,11 +2,8 @@ import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 
-export type SnapshotDb = {
-  readonly query: (
-    statement: Sql<Record<string, unknown>>
-  ) => Promise<Record<string, unknown>[]>;
-} & Partial<Pick<SqlClient, 'transaction'>>;
+export type SnapshotDb = Pick<SqlClient, 'query'> &
+  Partial<Pick<SqlClient, 'transaction'>>;
 
 type Reader = Pick<SnapshotDb, 'query'>;
 

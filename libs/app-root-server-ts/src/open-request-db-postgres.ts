@@ -101,13 +101,13 @@ function judgeStorage(
   openedInMs: number
 ): PostgresSqlClient {
   const judge = storageJudge(openedInMs);
-  return propagateRequestMeta(client, {
+  return {
     dbScope: client.dbScope,
     connect: () => client.connect(),
     disconnect: () => client.disconnect(),
     ...judgedStatements(client, judge),
     transaction: (fn, mode) => judgedTransaction(client, judge, fn, mode),
-  });
+  };
 }
 
 async function openJudgedConnection(args: {

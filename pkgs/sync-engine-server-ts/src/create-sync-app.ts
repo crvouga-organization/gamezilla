@@ -23,7 +23,6 @@ import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-cap
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { Hono } from 'hono';
-import type { BatchReadSchema } from './coalesce-batch-reads';
 import type { MutationLifecycle } from './mutation-lifecycle';
 import { withFrameworkRunners } from './operation-query-runner';
 import type { SyncSqlVariables } from './resolve-request-sql';
@@ -59,8 +58,8 @@ export type CreateSyncAppDeps = MutationLifecycle & {
   readonly rowImageFanout?: boolean;
   readonly topicMap?: TopicMap;
   readonly strictQueryLimits?: boolean;
+  readonly wrapQueryBatchDb?: (db: SqlClient) => SqlClient;
   readonly onQueryTruncated?: (clip: QueryTruncation) => void;
-  readonly batchReadSchema?: BatchReadSchema;
   readonly authorizeMutation?: MutationAuthorize;
   readonly turnGames?: TurnGames;
   readonly rooms?: RoomServicePort;
@@ -102,12 +101,12 @@ function queryRoutesDeps(
     nextCheckpoint: registries.nextCheckpoint,
     now: deps.now,
     ...(deps.strictQueryLimits === true ? { strictQueryLimits: true } : {}),
+    ...(deps.wrapQueryBatchDb === undefined
+      ? {}
+      : { wrapQueryBatchDb: deps.wrapQueryBatchDb }),
     ...(deps.onQueryTruncated === undefined
       ? {}
       : { onQueryTruncated: deps.onQueryTruncated }),
-    ...(deps.batchReadSchema === undefined
-      ? {}
-      : { batchReadSchema: deps.batchReadSchema }),
     ...(sharedQueryCache === undefined ? {} : { sharedQueryCache }),
   };
 }

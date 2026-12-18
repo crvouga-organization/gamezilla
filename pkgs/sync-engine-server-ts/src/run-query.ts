@@ -84,16 +84,11 @@ export function createSharedQueryCache(
   };
 }
 
-export type RunQueryDb = {
-  readonly query: (
-    query: Sql<Record<string, unknown>>
-  ) => Promise<Record<string, unknown>[]>;
-} & Partial<Pick<SqlClient, 'transaction' | 'run'>> & {
-    readonly dbScope?: { readonly schema: string };
-  };
-
 export type RunQueryDeps = {
-  readonly db: RunQueryDb;
+  readonly db: Pick<SqlClient, 'query'> &
+    Partial<Pick<SqlClient, 'transaction' | 'run'>> & {
+      readonly dbScope?: { readonly schema: string };
+    };
   readonly registry: QueryRegistry;
   readonly runners?: ResultRunnerRegistry;
   readonly composed?: ComposedQueryEnv;
@@ -230,16 +225,13 @@ async function readSharedTopicSeq(
   const pending = (async (): Promise<string | null> => {
     try {
       const rows = await deps.db.query(
-        sql<Record<string, unknown>>`
+        sql<{ readonly n: number | string | bigint }>`
           SELECT n FROM sync_engine_topic_seq
           WHERE id = ${topicRowId(topic)} AND deleted_at IS NULL
         `
       );
-      const n = rows[0]?.['n'];
-      const seq =
-        typeof n === 'number' || typeof n === 'string' || typeof n === 'bigint'
-          ? String(n)
-          : null;
+      const n = rows[0]?.n;
+      const seq = n === undefined || n === null ? null : String(n);
       deps.batchTopicSeqs?.set(topic, seq);
       return seq;
     } catch {
@@ -322,20 +314,10 @@ async function prepareQuery(
   const params = parsedParams.value;
   const limit = def.limit ?? DEFAULT_QUERY_LIMIT;
   const env = authEnv(deps.auth);
-  const needsAsyncPrep =
-    def.authorize !== undefined ||
-    (deps.sharedQueryCache !== undefined && def.sharedCacheTopic !== undefined);
-  let authorized: boolean;
-  let shared: SharedCacheContext | null;
-  if (!needsAsyncPrep) {
-    authorized = def.allowAnon === true || deps.auth.actorId.length > 0;
-    shared = null;
-  } else {
-    [authorized, shared] = await Promise.all([
-      isAuthorized(deps, def, env, params),
-      resolveSharedCache(deps, def, params),
-    ]);
-  }
+  const [authorized, shared] = await Promise.all([
+    isAuthorized(deps, def, env, params),
+    resolveSharedCache(deps, def, params),
+  ]);
   if (!authorized) {
     return { response: { status: 'denied' } };
   }

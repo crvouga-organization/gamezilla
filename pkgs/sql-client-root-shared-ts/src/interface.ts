@@ -78,19 +78,6 @@ export function copyPipelinedCommit(source: object, target: object): void {
   }
 }
 
-const COALESCED_JSON_READS_SYMBOL = Symbol.for(
-  '@pkgs/sql-client-root-shared-ts/coalesced-json-reads'
-);
-
-export function markSupportsCoalescedJsonReads<T extends object>(target: T): T {
-  Reflect.set(target, COALESCED_JSON_READS_SYMBOL, true);
-  return target;
-}
-
-export function supportsCoalescedJsonReads(source: object): boolean {
-  return Reflect.get(source, COALESCED_JSON_READS_SYMBOL) === true;
-}
-
 export function assertQuery<T extends Record<string, unknown>>(
   query: Sql<T>,
   sqlClient: SqlClient
