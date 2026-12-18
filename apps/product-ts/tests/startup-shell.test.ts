@@ -2,12 +2,17 @@ import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { CLIENT_STAGES } from '@libs/runtime-client-ts/game-chunks';
+import { EXPERIENCE_TARGETS } from '@pkgs/observability-root-shared-ts/experience-metrics';
 import { startupShellIssues } from '@pkgs/ui-root-shared-ts/testing';
 import { openingDocument } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 import {
   RETURNING_STAGE,
   transformFreshLandingDocument,
 } from '@pkgs/vite-workspace-resolver-server-ts/fresh-landing';
+import {
+  armIdleBoot,
+  IDLE_BOOT_DELAY_MS,
+} from '../src/fresh-landing-idle-boot';
 
 const opening = openingDocument(join(import.meta.dir, '../../..'), 'site');
 
@@ -176,4 +181,72 @@ test('fresh visitor on / mounts the viewport-matched landing shell while returni
   const search = runLandingBoot({ script, pathname: '/search', width: 390 });
   expect(search.inserted).toHaveLength(0);
   expect(search.startupShell.removed).toBe(false);
+});
+
+function idleBootScene(loaded: boolean) {
+  const timers: { run: () => void; ms: number; cancelled: boolean }[] = [];
+  const loadArms: (() => void)[] = [];
+  let launches = 0;
+  let started = false;
+  const idle = armIdleBoot({
+    loaded,
+    whenLoaded: (arm) => loadArms.push(arm),
+    setTimer: (run, ms) => {
+      const timer = { run, ms, cancelled: false };
+      timers.push(timer);
+      return () => {
+        timer.cancelled = true;
+      };
+    },
+    started: () => started,
+    launch: () => {
+      launches++;
+    },
+  });
+  return {
+    idle,
+    timers,
+    loadArms,
+    launches: () => launches,
+    start: () => {
+      started = true;
+    },
+  };
+}
+
+// regression: first-visit-waited-eight-seconds-before-starting-the-app
+test('an untouched first visit starts the app well inside the cold launch limit', () => {
+  const coldLaunchLimit =
+    EXPERIENCE_TARGETS.find((target) => target.id === 'cold-launch-tail')
+      ?.limit ?? 0;
+  expect(coldLaunchLimit).toBeGreaterThan(0);
+  expect(IDLE_BOOT_DELAY_MS).toBeLessThanOrEqual(coldLaunchLimit / 4);
+});
+
+test('a first visit starts the app by itself once the page has loaded', () => {
+  const scene = idleBootScene(false);
+  expect(scene.timers).toEqual([]);
+  for (const arm of scene.loadArms) arm();
+  expect(scene.timers.map((timer) => timer.ms)).toEqual([IDLE_BOOT_DELAY_MS]);
+  scene.timers[0]?.run();
+  expect(scene.launches()).toBe(1);
+});
+
+test('a first visit on a page that has already loaded starts the timer at once', () => {
+  const scene = idleBootScene(true);
+  expect(scene.loadArms).toEqual([]);
+  expect(scene.timers.map((timer) => timer.ms)).toEqual([IDLE_BOOT_DELAY_MS]);
+});
+
+test('a first visit already started by a tap does not start a timer when the page loads', () => {
+  const scene = idleBootScene(false);
+  scene.start();
+  for (const arm of scene.loadArms) arm();
+  expect(scene.timers).toEqual([]);
+});
+
+test('starting the app early cancels the waiting timer', () => {
+  const scene = idleBootScene(true);
+  scene.idle.cancel();
+  expect(scene.timers[0]?.cancelled).toBe(true);
 });
