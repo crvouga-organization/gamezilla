@@ -153,6 +153,10 @@
   grid-area: actions;
   align-self: center;
 }
+.layout[data-layout="wide"] .actions :global(.btn) {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 
 .layout[data-fill="true"] {
   flex-grow: 1;

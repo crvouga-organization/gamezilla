@@ -13,6 +13,7 @@
   position: relative;
 }
 .feedback {
+  --ui-color-destructive: var(--ui-color-coral);
   position: absolute;
   z-index: 2;
   inset-block-end: var(--ui-space-2);
@@ -20,7 +21,7 @@
   width: fit-content;
   max-width: calc(100% - (var(--ui-space-2) * 2));
   margin-inline: auto;
-  padding-inline: var(--ui-space-2);
+  padding: var(--ui-space-1) var(--ui-space-3);
   border-radius: var(--ui-radius-sm);
   background: var(--ui-finish-surface) var(--ui-color-surface);
   box-shadow: var(--ui-elev-overlay);
