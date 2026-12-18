@@ -11,10 +11,14 @@ const firstTable = /\b(?:from|into|update|join)\s+([a-z_][a-z0-9_]{0,62})\b/i;
 const slowLoads = {
   device: 'span:name = "sync.work.read" && span:duration > 1s',
   server: 'span.http.route =~ ".*query" && span:duration > 750ms',
+  session:
+    'span.http.route =~ "/api/(auth|identity|pubsub).*" && span:duration > 250ms',
 } as const;
 
+export const slowTraceSources = ['device', 'server', 'session'] as const;
+
 export function loadHangQueries(end: number) {
-  return (['device', 'server'] as const).flatMap((source) =>
+  return slowTraceSources.flatMap((source) =>
     [3600, 86_400].map((seconds) => ({
       source,
       seconds,
