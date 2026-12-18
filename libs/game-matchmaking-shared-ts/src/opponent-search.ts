@@ -33,9 +33,13 @@ import {
   type MultiplayerControlArgs,
   requireMultiplayerDeviceControl,
 } from './multiplayer-device-control';
-import { requireMultiplayerSpace } from './multiplayer-space-access';
+import {
+  type MultiplayerSpaceScope,
+  multiplayerSpaceScope,
+  requireMultiplayerSpaceScope,
+} from './multiplayer-space-access';
 import { OpponentRequested } from './opponent-requested';
-import { reconcileLiveGames } from './reconcile-live-games';
+import { readOngoingGames, reconcileLiveGames } from './reconcile-live-games';
 import { projectOpponentSearch } from './search-projection';
 import { searchRating } from './synthetic-search-rating';
 
@@ -66,12 +70,12 @@ function alreadyLooking(): MutationError {
   );
 }
 
-async function refuseWhenAlreadyLooking(ctx: MutationCtx): Promise<void> {
+async function isAlreadyLooking(ctx: MutationCtx): Promise<boolean> {
   const projected = await ctx.tx.query(sql<{ id: string }>`
     SELECT id FROM chess_opponent_searches
     WHERE owner_id = ${ctx.env.actorId} AND standing = ${'waiting'} AND deleted_at IS NULL
     LIMIT 1`);
-  if (projected.length > 0) throw alreadyLooking();
+  return projected.length > 0;
 }
 
 async function endRematchOffer(ctx: MutationCtx, iso: string): Promise<void> {
@@ -143,12 +147,11 @@ async function queueSearch(
   if (result.outcome === 'already_waiting') throw alreadyLooking();
 }
 
-export async function requireSearchRole(
-  ctx: MutationCtx,
-  spaceId: string,
-  permissions: MutationPermissionSnapshot
-) {
-  const scope = await requireMultiplayerSpace(ctx, spaceId, permissions);
+function requireSearchScope(
+  permissions: MutationPermissionSnapshot,
+  spaceScope: MultiplayerSpaceScope
+): void {
+  const scope = requireMultiplayerSpaceScope(spaceScope, permissions);
   requireInMutationSnapshot(
     permissions,
     PERMISSION.matchmakingSeekForSpace,
@@ -156,21 +159,44 @@ export async function requireSearchRole(
   );
 }
 
+export async function requireSearchRole(
+  ctx: MutationCtx,
+  spaceId: string,
+  permissions: MutationPermissionSnapshot
+) {
+  requireSearchScope(permissions, await multiplayerSpaceScope(ctx, spaceId));
+}
+
+function readSearchGates(ctx: MutationCtx, input: SearchInput) {
+  const gates = {
+    permissions: readMutationPermissionSnapshot(ctx),
+    replayed: replayOpponentSearchReceipt(ctx, input.requestId, 'begin'),
+    looking: isAlreadyLooking(ctx),
+    space: multiplayerSpaceScope(ctx, input.spaceId),
+    ongoing:
+      ctx.env.serverNow === undefined
+        ? Promise.resolve(undefined)
+        : readOngoingGames(ctx),
+  };
+  return Promise.allSettled(Object.values(gates)).then(() => gates);
+}
+
 export async function beginOpponentSearch(
   ctx: MutationCtx,
   input: SearchInput
 ): Promise<void> {
-  const permissions = await readMutationPermissionSnapshot(ctx);
+  const gates = await readSearchGates(ctx, input);
+  const permissions = await gates.permissions;
   requireInMutationSnapshot(permissions, PERMISSION.matchmakingUse);
-  if (await replayOpponentSearchReceipt(ctx, input.requestId, 'begin')) return;
-  await refuseWhenAlreadyLooking(ctx);
-  await requireSearchRole(ctx, input.spaceId, permissions);
+  if (await gates.replayed) return;
+  if (await gates.looking) throw alreadyLooking();
+  requireSearchScope(permissions, await gates.space);
   await requireMultiplayerDeviceControl(ctx, input);
   const control = requireOfferedMatchChoice(
     input.timeControl,
     requireTurnGames(ctx.env)
   );
-  await reconcileLiveGames(ctx, input.requestId);
+  await reconcileLiveGames(ctx, input.requestId, await gates.ongoing);
   const serverNow = ctx.env.serverNow;
   if (serverNow === undefined) return;
   const now = () => serverNow().getTime();
