@@ -21,6 +21,7 @@ import {
   PR_TASKS,
 } from './ci-stage';
 import { MAIN_VERIFY_TASKS, RELEASE_JOURNEY_TASKS } from './turbo-ci-run';
+import { readTurboTasks } from './turbo-config';
 
 const workflowShape = objectOf({
   env: recordOf(isAny),
@@ -29,6 +30,8 @@ const workflowShape = objectOf({
       steps: arrayOf(
         objectOf({
           uses: optional(isString),
+          if: optional(isString),
+          run: optional(isString),
           with: optional(recordOf(isAny)),
         })
       ),
@@ -66,6 +69,35 @@ test('the full visual matrix owns browser execution and the gate retains story c
   expect(verifyWorkflow().env['VERIFY_NIGHTLY_VISUAL_MATRIX']).toBe(
     '${{ inputs.visual-matrix }}'
   );
+});
+
+// regression: storybook-planned-without-renderer
+test('planning selects the renderer whenever the plan holds tasks that hash it', () => {
+  const turbo = readTurboTasks();
+  const hashesRenderer = (stage: string, visualMatrix: boolean) =>
+    ciStageTasks(MAIN_VERIFY_TASKS, stage, visualMatrix).some((task) =>
+      turbo[task]?.env?.includes('BUN_CHROME_PATH')
+    );
+  expect([
+    hashesRenderer('release', false),
+    hashesRenderer('nightly', true),
+    hashesRenderer('nightly', false),
+  ]).toEqual([false, false, true]);
+
+  const steps = present(
+    verifyWorkflow().jobs['verify-start'],
+    'verify-start job'
+  ).steps;
+  const renderer = steps.findIndex(
+    (step) =>
+      step.uses === './.github/actions/visual-renderer' &&
+      step.if ===
+        "env.VERIFY_CI_STAGE == 'nightly' && env.VERIFY_NIGHTLY_VISUAL_MATRIX != 'true'"
+  );
+  expect(renderer).toBeGreaterThanOrEqual(0);
+  expect(
+    steps.findIndex((step) => step.run?.includes('scripts/verify-plan.ts'))
+  ).toBeGreaterThan(renderer);
 });
 
 test('a pull request runs only the tasks that cannot wait for Release', () => {
