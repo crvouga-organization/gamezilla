@@ -52,6 +52,8 @@ export type SpaceLauncherProps = {
   quickActions?: readonly SpaceLauncherAction[] | undefined;
   /** The host picked a quick action: jump straight to that game screen. */
   onAction?: ((action: SpaceLauncherAction) => void) | undefined;
+  /** The tile or shortcut tapped and on its way open (its `key`), marked busy. */
+  opening?: string | undefined;
   /**
    * A guest suggested a game to the host. Unset where guests cannot
    * suggest: their tiles only show, and no line offers it.
@@ -160,6 +162,7 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
         artwork={artwork()}
         title={copy.quickActions()}
         actions={props.quickActions ?? []}
+        opening={props.opening}
         onPrepare={props.onPrepare}
         onAction={props.onAction}
         testId={props.testIds?.quickActions}
@@ -207,6 +210,7 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
 function ActionCard(props: {
   readonly artwork: boolean;
   readonly action: SpaceLauncherAction;
+  readonly opening: boolean;
   readonly onPrepare?: ((key: string) => void) | undefined;
   readonly onAction?: ((action: SpaceLauncherAction) => void) | undefined;
 }): JSX.Element {
@@ -219,6 +223,7 @@ function ActionCard(props: {
       onPointerDown={() => props.onPrepare?.(props.action.gameKey)}
       onFocus={() => props.onPrepare?.(props.action.gameKey)}
       aria-disabled={props.onAction === undefined ? 'true' : undefined}
+      aria-busy={props.opening ? 'true' : undefined}
       onClick={() => {
         if (props.onAction === undefined) return;
         cue('press');
@@ -268,6 +273,7 @@ function SpaceLauncherActionSection(props: {
   readonly artwork: boolean;
   readonly title: string;
   readonly actions: readonly SpaceLauncherAction[];
+  readonly opening: string | undefined;
   readonly onPrepare?: ((key: string) => void) | undefined;
   readonly onAction?: ((action: SpaceLauncherAction) => void) | undefined;
   readonly testId?: string | undefined;
@@ -291,6 +297,7 @@ function SpaceLauncherActionSection(props: {
               <ActionCard
                 action={action()}
                 artwork={props.artwork}
+                opening={props.opening === action().key}
                 onPrepare={props.onPrepare}
                 onAction={props.onAction}
               />
@@ -353,6 +360,7 @@ function SpaceLauncherGamesSection(props: {
                 !props.launcher.can.chooseGame &&
                 props.launcher.lookingAt === game.key
               }
+              opening={props.launcher.opening === game.key}
               onPrepare={props.launcher.onPrepare}
               onPress={press(game.key)}
             />
@@ -471,6 +479,8 @@ type SpaceLauncherTileProps = {
   hostName: string;
   /** The host is on this tile (shown to a guest). */
   looking: boolean;
+  /** Tapped and on its way open: marked busy until the screen shows. */
+  opening: boolean;
   onPrepare?: ((key: string) => void) | undefined;
   /** Pressing does something for this viewer: unset, the tile only shows. */
   onPress: (() => void) | undefined;
@@ -507,6 +517,7 @@ export function SpaceLauncherTile(props: SpaceLauncherTileProps): JSX.Element {
       data-dimmed={String(dimmed())}
       data-looking={String(props.looking)}
       aria-disabled={press() === undefined ? 'true' : undefined}
+      aria-busy={props.opening ? 'true' : undefined}
       aria-pressed={props.can.chooseGame ? undefined : pressed()}
       onPointerDown={() => props.onPrepare?.(props.game.key)}
       onFocus={() => props.onPrepare?.(props.game.key)}

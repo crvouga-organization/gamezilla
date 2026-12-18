@@ -1,6 +1,7 @@
 import type { GameClientAction } from '@libs/spaces-shared-ts/game';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { useShownChoice } from '@pkgs/clock-client-ts/solid';
 import {
   type AvailableGame,
   Gather,
@@ -89,17 +90,31 @@ function useSpaceHomeModel(props: SpaceHomeScreenViewProps) {
         )
       : []
   );
+  const { opening, openAfterShowing } = useShownChoice();
   const onAction = (action: {
+    readonly key: string;
     readonly gameKey: string;
     readonly screen: string;
   }): void => {
-    if (props.onSelectAction !== undefined) {
-      props.onSelectAction(action.gameKey, action.screen);
-      return;
-    }
-    props.onSelectGame(action.gameKey);
+    openAfterShowing(action.key, () => {
+      if (props.onSelectAction !== undefined) {
+        props.onSelectAction(action.gameKey, action.screen);
+        return;
+      }
+      props.onSelectGame(action.gameKey);
+    });
   };
-  return { chrome, presentCount, games, quickActions, onAction };
+  const onChoose = (key: string): void =>
+    openAfterShowing(key, () => props.onSelectGame(key));
+  return {
+    chrome,
+    presentCount,
+    games,
+    quickActions,
+    opening,
+    onAction,
+    onChoose,
+  };
 }
 
 /** Choose a game or resume a recent activity with the people in this space. */
@@ -122,7 +137,8 @@ export function SpaceHomeScreenView(
         const game = props.games.find((candidate) => candidate.id === key);
         void game?.preloadMenu?.().catch(() => undefined);
       }}
-      choose={(key) => props.onSelectGame(key)}
+      choose={model.onChoose}
+      opening={model.opening()}
       open={model.onAction}
       references={{
         waiting: Handles.spaceHostChoosesGame,

@@ -174,6 +174,8 @@ type Gathering = Room & {
   quickActions: readonly SpaceLauncherAction[];
   prepare?: (key: string) => void;
   choose: (key: string) => void;
+  /** The tile or shortcut tapped and on its way open (its `key`). */
+  opening?: string | undefined;
   open: (action: SpaceLauncherAction) => void;
   references: { waiting: string; shortcuts: string; loading: string };
 };
@@ -204,6 +206,7 @@ function GatherBody(props: {
           quickActions={props.gathering.quickActions}
           onPrepare={props.gathering.prepare}
           onChoose={props.gathering.choose}
+          opening={props.gathering.opening}
           onAction={props.gathering.open}
           testIds={{
             status: props.gathering.permissions.chooseGame

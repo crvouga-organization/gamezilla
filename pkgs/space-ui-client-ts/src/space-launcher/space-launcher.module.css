@@ -98,6 +98,9 @@
 .tile:not([aria-disabled="true"]):active {
   transform: var(--ui-motion-press);
 }
+.tile[aria-busy="true"] {
+  transform: var(--ui-motion-press);
+}
 .tile:focus-visible {
   outline: 2px solid var(--ui-color-focus-ring);
   outline-offset: 2px;
@@ -231,6 +234,11 @@
   box-shadow: var(--ui-elev-button-pressed);
   transform: var(--ui-motion-press);
 }
+.actionCard[aria-busy="true"] {
+  border-color: var(--ui-color-outline);
+  box-shadow: var(--ui-elev-button-pressed);
+  transform: var(--ui-motion-press);
+}
 .actionCard:focus-visible {
   outline: 2px solid var(--ui-color-focus-ring);
   outline-offset: 2px;
@@ -296,13 +304,17 @@
   }
   .tile:not([aria-disabled="true"]):hover,
   .tile:not([aria-disabled="true"]):active,
+  .tile[aria-busy="true"],
   .actionCard:not([aria-disabled="true"]):hover,
-  .actionCard:not([aria-disabled="true"]):active {
+  .actionCard:not([aria-disabled="true"]):active,
+  .actionCard[aria-busy="true"] {
     transform: none;
   }
 }
 :global([data-reduced-motion="true"]) .tile:not([aria-disabled="true"]):hover,
 :global([data-reduced-motion="true"]) .tile:not([aria-disabled="true"]):active,
+:global([data-reduced-motion="true"]) .tile[aria-busy="true"],
+:global([data-reduced-motion="true"]) .actionCard[aria-busy="true"],
 :global([data-reduced-motion="true"])
   .actionCard:not([aria-disabled="true"]):hover,
 :global([data-reduced-motion="true"])

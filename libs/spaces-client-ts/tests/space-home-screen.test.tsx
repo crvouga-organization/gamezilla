@@ -1,4 +1,5 @@
 import { afterEach, expect, mock, test } from 'bun:test';
+import { SPACE_QUICK_ACTIONS_TEST_ID } from '@libs/spaces-client-ts/space-home-actions';
 import {
   SpaceHomeScreenView,
   spaceHomePeople,
@@ -12,7 +13,7 @@ import { SpaceScreenFrame } from '@libs/spaces-client-ts/space-screen-frame';
 import { GAMES } from '@libs/spaces-client-ts/spaces-story.example';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { SpacePerson as SpaceShellPerson } from '@pkgs/space-ui-client-ts/visit';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
@@ -87,14 +88,17 @@ function mount(input: {
   width?: number;
   preloadMenu?: () => Promise<unknown>;
   onSelectGame?: (id: string) => void;
+  onSelectAction?: (game: string, screen: string) => void;
   onSettings?: () => void;
   onPeople?: () => void;
   onActivity?: () => void;
+  frame?: FramePort;
+  time?: ReturnType<typeof createHarnessClock>;
 }): HTMLElement {
-  const time = createHarnessClock();
+  const time = input.time ?? createHarnessClock();
   const preloadMenu = input.preloadMenu;
   const { container } = renderWithI18n(() => (
-    <ClockProvider clock={time.clock} timers={time.timers}>
+    <ClockProvider clock={time.clock} timers={time.timers} frame={input.frame}>
       <TaskContext viewport={{ width: input.width ?? 390, height: 844 }}>
         <SpaceScreenChromeValueProvider value={chrome(input)}>
           <SpaceScreenFrame>
@@ -113,6 +117,7 @@ function mount(input: {
                 managePeople: input.role === 'host',
               }}
               onSelectGame={input.onSelectGame ?? noop}
+              onSelectAction={input.onSelectAction}
             />
           </SpaceScreenFrame>
         </SpaceScreenChromeValueProvider>
@@ -349,4 +354,87 @@ test('preparing a game on touch or focus leaves the room on the launcher', () =>
   expect(onSelectGame).not.toHaveBeenCalled();
   fireEvent.click(tile);
   expect(onSelectGame).toHaveBeenCalledWith('example-board');
+});
+
+function paintedScreen() {
+  const waiting = new Map<number, (at: number) => void>();
+  let requested = 0;
+  const port: FramePort = {
+    synchronizedWithPaint: true,
+    request: (callback) => {
+      requested += 1;
+      waiting.set(requested, callback);
+      return requested;
+    },
+    cancel: (handle) => {
+      waiting.delete(handle);
+    },
+  };
+  return {
+    port,
+    paint: (): void => {
+      const due = [...waiting.values()];
+      waiting.clear();
+      for (const callback of due) callback(0);
+    },
+  };
+}
+
+// regression: game-opened-inside-the-tap-that-chose-it
+test('a tapped game shows it is opening before its screen is built', () => {
+  const time = createHarnessClock();
+  const painted = paintedScreen();
+  const onSelectGame = mock();
+  mount({
+    role: 'host',
+    people: [you(AVERY)],
+    onSelectGame,
+    frame: painted.port,
+    time,
+  });
+  const tile = screen.getByTestId(Handles.gameMenu('example-cards'));
+
+  fireEvent.click(tile);
+
+  expect(tile.getAttribute('aria-busy')).toBe('true');
+  expect(
+    screen
+      .getByTestId(Handles.gameMenu('example-board'))
+      .getAttribute('aria-busy')
+  ).toBeNull();
+  expect(onSelectGame).not.toHaveBeenCalled();
+
+  painted.paint();
+  time.clock.advance(0);
+
+  expect(onSelectGame).toHaveBeenCalledTimes(1);
+  expect(onSelectGame).toHaveBeenCalledWith('example-cards');
+  expect(tile.getAttribute('aria-busy')).toBeNull();
+});
+
+test('a tapped shortcut shows it is opening before its screen is built', () => {
+  const time = createHarnessClock();
+  const painted = paintedScreen();
+  const onSelectAction = mock();
+  mount({
+    role: 'host',
+    people: [you(AVERY)],
+    onSelectAction,
+    frame: painted.port,
+    time,
+  });
+  const shortcut = screen
+    .getByTestId(SPACE_QUICK_ACTIONS_TEST_ID)
+    .querySelector('button');
+  if (shortcut === null) throw new Error('the host is offered no shortcut');
+
+  fireEvent.click(shortcut);
+
+  expect(shortcut.getAttribute('aria-busy')).toBe('true');
+  expect(onSelectAction).not.toHaveBeenCalled();
+
+  painted.paint();
+  time.clock.advance(0);
+
+  expect(onSelectAction).toHaveBeenCalledTimes(1);
 });

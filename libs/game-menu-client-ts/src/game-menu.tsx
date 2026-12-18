@@ -29,6 +29,7 @@ import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
 import { useSpaceCan } from '@libs/spaces-client-ts/use-space-can';
 import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
+import { useShownChoice } from '@pkgs/clock-client-ts/solid';
 import {
   GameDestination,
   GameHubDeck,
@@ -58,7 +59,6 @@ import { GameHomeScreenView } from './game-home-screen-view';
 import { gameChoices, type Offers, sharedScreens } from './game-menu-choices';
 import { GAME_MENU_PLACES, type GameMenuPlace } from './game-menu-places';
 import { SHARED_GAME_SCREEN } from './shared-game-screens';
-import { useShownChoice } from './use-shown-choice';
 
 function menuBackLabel(
   screen: string,
