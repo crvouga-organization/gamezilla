@@ -1,0 +1,4 @@
+{
+  "summary": "An issue whose worker failed was relaunched every sweep on the same provider, with no limit, so one broken item or provider could fill the fleet with dead threads. A failed item now moves to the other provider, and after three failures in six hours it is skipped for that sweep.",
+  "regressionTest": "libs/tools-harness-ts/scripts/factory-manager.test.ts"
+}
