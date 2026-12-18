@@ -14,7 +14,7 @@ variable "environments" {
 
 variable "probes" {
   type        = list(string)
-  description = "The public probes the checks run from; the first also checks the broker."
+  description = "The public probes the checks run from, each opening check from one of them every interval: the first runs the app shell and the broker, the second the API."
   validation {
     condition     = length(var.probes) > 0
     error_message = "Name at least one probe."
@@ -39,8 +39,8 @@ locals {
         env    = env
         job    = "app-shell-${env}"
         target = "https://${file.hosts.web}/"
-        every  = min(file.synthetic_monitoring.every_seconds * local.probes, local.longest_every_seconds)
-        probes = var.probes
+        every  = min(file.synthetic_monitoring.every_seconds, local.longest_every_seconds)
+        probes = [var.probes[0]]
         status = [200]
         body   = "<title>${var.brand_name}</title>"
         bust   = "sm-run"
@@ -49,8 +49,8 @@ locals {
         env    = env
         job    = "api-ready-${env}"
         target = "https://${file.hosts.api}/api/health/ready"
-        every  = min(file.synthetic_monitoring.every_seconds * local.probes, local.longest_every_seconds)
-        probes = var.probes
+        every  = min(file.synthetic_monitoring.every_seconds, local.longest_every_seconds)
+        probes = [var.probes[1 % local.probes]]
         status = [200]
         body   = "\"status\":\"pass\""
         bust   = ""
