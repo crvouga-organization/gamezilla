@@ -84,6 +84,7 @@ export class BoardPointer {
   private readonly boxes = createBoardBoxCache();
   private host: HTMLElement | null = null;
   private press: Press | null = null;
+  private dragCursorActive = false;
   private review: ReviewInput | undefined;
   private listeners: PressListeners | null = null;
 
@@ -164,14 +165,15 @@ export class BoardPointer {
       wasSelected: this.args.actions.getSnapshot().selected,
     });
     const square = this.squareOf(e);
-    if (square) this.review = this.args.review(square, e, this.box());
-    this.args.session.down(square, e.clientX, e.clientY, e.pointerType);
     if (square !== null) {
       this.args.setCursor(square);
+      flush();
       this.focusSquare(square, touch);
     }
+    if (square) this.review = this.args.review(square, e, this.box());
+    this.args.session.down(square, e.clientX, e.clientY, e.pointerType);
     if (this.args.session.state().kind === 'drag') {
-      flush();
+      this.args.animator.interrupt();
       this.beginDrag(e, touch);
       this.followDrag(e);
     }
@@ -226,6 +228,12 @@ export class BoardPointer {
     }
   }
 
+  private markDragCursor(press: Press): void {
+    if (press.touch || this.dragCursorActive || !this.dragMoved()) return;
+    this.dragCursorActive = true;
+    this.host?.classList.add(this.args.dragActiveClass);
+  }
+
   private readonly onMove = (e: PointerEvent): void => {
     const press = this.press;
     if (press === null || e.pointerId !== press.pointerId) return;
@@ -240,6 +248,7 @@ export class BoardPointer {
     if (this.review && this.host) this.review.preview(this.host, e);
     if (this.args.session.state().kind !== 'drag') return;
     this.args.session.move(e.clientX, e.clientY);
+    this.markDragCursor(press);
     this.followDrag(e);
   };
 
@@ -302,7 +311,6 @@ export class BoardPointer {
       touch,
     });
     this.args.hover.setTouch(touch);
-    host.classList.add(this.args.dragActiveClass);
     if (touch) this.args.cues.feel?.('select');
   }
 
@@ -323,7 +331,10 @@ export class BoardPointer {
     if (this.args.drag.element() === null) return;
     const el = this.args.drag.end(box);
     this.args.hover.hide();
-    this.host?.classList.remove(this.args.dragActiveClass);
+    if (this.dragCursorActive) {
+      this.dragCursorActive = false;
+      this.host?.classList.remove(this.args.dragActiveClass);
+    }
     if (el === null) return;
     const policy = this.args.motion();
     this.args.animator.release(el, {

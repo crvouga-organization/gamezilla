@@ -48,11 +48,25 @@ export type GameHistoryRecord = {
   readonly matched: boolean;
 };
 
+function finishedSessionsOnly(sessions: GameSessions): GameSessions {
+  const current = sessions.current;
+  const finishedCurrent =
+    current !== null &&
+    (current.status === 'completed' || current.status === 'cancelled')
+      ? current
+      : null;
+  return { history: sessions.history, current: finishedCurrent };
+}
+
 type FinishedMatch = MultiplayerGame & { readonly updated_at?: string | null };
 export function useGameRecords(gameId: () => string) {
   const myId = useMyId();
   const rules = useTurnGames();
   const local = useSpaceRoomSelector(GameSessionsAttr.from);
+  const finishedLocal = createMemo(() => finishedSessionsOnly(local()), {
+    equals: (prev, next) =>
+      prev.history === next.history && prev.current === next.current,
+  });
   const localSetups = useSpaceRoomSelector(GameSessionSetupsAttr.from);
   const localHands = useSpaceRoomSelector(GameSessionHandsAttr.from);
   const ownSetups = createQuery(
@@ -76,7 +90,7 @@ export function useGameRecords(gameId: () => string) {
   );
   const records = createMemo(() => {
     const gameRules = rules.byId(gameId());
-    const owned = customRecords(local(), {
+    const owned = customRecords(finishedLocal(), {
       setups: localSetups(),
       hands: localHands(),
       gameRules,
