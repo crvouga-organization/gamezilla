@@ -239,6 +239,29 @@ async function tapSectionChoice(
   await reachedSection();
 }
 
+async function stepBackTowardSection(
+  device: ContentJourneyDevice,
+  choice: string,
+  mark: string
+): Promise<void> {
+  const { ui } = device;
+  await showContentHome(device);
+  const leaving = (await ui.get(PLACES.playtests.mark).isVisible())
+    ? PLACES.playtests.mark
+    : await visibleRoot(device);
+  const targets =
+    leaving === undefined
+      ? []
+      : [mark, choice, ...(await leaveTargets(device, leaving))];
+  await ui.get(Handles.navBack).wait('enabled', device);
+  await ui.get(Handles.navBack).tap(device);
+  if (leaving !== undefined)
+    await ui.get(leaving).wait('hidden', {
+      ...device,
+      visibleOr: targets,
+    });
+}
+
 export async function openContentSection(
   device: ContentJourneyDevice,
   section: ContentJourneySection
@@ -264,17 +287,7 @@ export async function openContentSection(
       await result.expect.hidden(device);
       continue;
     }
-    await showContentHome(device);
-    const leaving = (await ui.get(PLACES.playtests.mark).isVisible())
-      ? PLACES.playtests.mark
-      : await visibleRoot(device);
-    await ui.get(Handles.navBack).wait('enabled', device);
-    await ui.get(Handles.navBack).tap(device);
-    if (leaving !== undefined)
-      await ui.get(leaving).wait('hidden', {
-        ...device,
-        visibleOr: [mark, choice, 'game-back-confirm'],
-      });
+    await stepBackTowardSection(device, choice, mark);
   }
   await ui.get(mark).expect.visible(device);
 }
@@ -314,17 +327,32 @@ async function visibleRoot(
   return undefined;
 }
 
+async function leaveTargets(
+  device: ContentJourneyDevice,
+  leaving: string
+): Promise<readonly string[]> {
+  const targets = ['game-back-confirm'];
+  if (
+    leaving === BUILDER.root &&
+    !(await device.ui.get('content-pack-order').isVisible())
+  )
+    targets.push('content-pack-order');
+  return targets;
+}
+
 export async function leaveContentStage(
   device: ContentJourneyDevice
 ): Promise<void> {
   await showContentHome(device);
   const leaving = await visibleRoot(device);
+  const targets =
+    leaving === undefined ? [] : await leaveTargets(device, leaving);
   await device.ui.get(Handles.navBack).wait('enabled', device);
   await device.ui.get(Handles.navBack).tap(device);
   if (leaving !== undefined)
     await device.ui.get(leaving).wait('hidden', {
       ...device,
-      visibleOr: ['game-back-confirm'],
+      visibleOr: targets,
     });
   await confirmExit(device);
 }

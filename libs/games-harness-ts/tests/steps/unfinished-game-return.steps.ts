@@ -7,7 +7,10 @@ import {
   seekOpponentOffered,
 } from '@libs/game-matchmaking-harness-ts/return-to-game';
 import { pickGame } from '@libs/game-session-harness-ts/game-navigation';
-import { attemptGoBackToGameChoice } from '@libs/game-session-harness-ts/space-game-choice';
+import {
+  attemptGoBackToGameChoice,
+  pickGameOffered,
+} from '@libs/game-session-harness-ts/space-game-choice';
 import {
   returnToTabs,
   signInWithGoogle,
@@ -21,6 +24,7 @@ import type { HarnessWorld } from '@libs/harness-ts/spec-world';
 import {
   returnToLobby,
   startSpace,
+  stopSpace,
 } from '@libs/spaces-harness-ts/space-actions';
 import { anotherGame, gameOf } from './game-world';
 import { actingDevice } from './matched-game';
@@ -86,13 +90,14 @@ When(
 When(
   '{actor} opens finding an opponent for another game',
   async (w, actor: string) => {
+    const other = anotherGame(w, 'matchmaking').shared.id;
     await w.s.apply(focusActor, actor);
     await w.s.apply(attemptGoBackToGameChoice, actor, gameOf(w).shared.id);
-    await w.s.apply(
-      openFindingAnOpponent,
-      actor,
-      anotherGame(w, 'matchmaking').shared.id
-    );
+    if (!(await w.s.read(pickGameOffered, actor, other))) {
+      await w.s.apply(stopSpace, actor);
+      await w.s.apply(startSpace, actor);
+    }
+    await w.s.apply(openFindingAnOpponent, actor, other);
   }
 );
 When(

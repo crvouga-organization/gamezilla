@@ -126,7 +126,7 @@ export const solveKnownPuzzle = scenarioAction({
       s,
       async () =>
         (await readPuzzleProbe(s, actorId))?.status === 'solved' ? true : null,
-      { maxMs: WAIT_MS, stepMs: POLL_MS, description: 'the puzzle solved' }
+      { maxMs: WAIT_MS, stepMs: 1, description: 'the puzzle solved' }
     );
   },
 });

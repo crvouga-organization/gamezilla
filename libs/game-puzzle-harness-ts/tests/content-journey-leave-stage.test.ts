@@ -11,6 +11,8 @@ const SCREENS = {
   tapped: ['content-attempt', 'content-open-progress'],
   confirm: ['content-attempt', 'game-back-confirm'],
   author: ['content-author', 'content-author-stage'],
+  packPuzzleTapped: ['content-author', 'content-author-stage'],
+  pack: ['content-author', 'content-author-stage', 'content-pack-order'],
   edition: ['content-edition'],
   editionTapped: ['content-edition'],
 } as const;
@@ -59,6 +61,21 @@ test('leaving a publication waits for the Back that runs a frame after the tap',
 
   expect(device.taps).toEqual(['nav-back']);
   expect(device.screen()).toBe('author');
+});
+
+// regression: leave-pack-puzzle-waited-for-author-root-to-hide
+test('leaving a pack puzzle finishes when the parent pack order arrives on the same author root', async () => {
+  const device = journeyScreensDriver({
+    start: 'author',
+    screens: SCREENS,
+    leads: { 'author:nav-back': 'packPuzzleTapped' },
+    arrives: { packPuzzleTapped: 'pack' },
+  });
+
+  await leaveContentStage({ ui: device.ui, timeoutMs: 100 });
+
+  expect(device.taps).toEqual(['nav-back']);
+  expect(device.screen()).toBe('pack');
 });
 
 const DEFERRED_BUILDER_SCREENS = {
