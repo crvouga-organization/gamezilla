@@ -55,13 +55,14 @@ function bindImportStatement(
   if (!ts.isImportDeclaration(statement)) return;
   if (!ts.isStringLiteral(statement.moduleSpecifier)) return;
   noteDriver(session, file, statement, bind.engine);
+  const clause = statement.importClause;
+  if (clause === undefined || clause.isTypeOnly) return;
   const imported = importedFacts(
     session,
     file.path,
     statement.moduleSpecifier.text
   );
-  const clause = statement.importClause;
-  if (clause === undefined || imported === null) return;
+  if (imported === null) return;
   bindClause(clause, imported, bind);
 }
 

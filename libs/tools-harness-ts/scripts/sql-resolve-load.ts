@@ -176,6 +176,8 @@ function queueImport(
 ): boolean {
   if (!ts.isImportDeclaration(statement)) return false;
   if (!ts.isStringLiteral(statement.moduleSpecifier)) return false;
+  const clause = statement.importClause;
+  if (clause === undefined || clause.isTypeOnly) return false;
   job.index += 1;
   const resolved = resolveSpecifier(
     session,
@@ -313,7 +315,8 @@ function exportSource(
   job: LoadJob,
   statement: ts.Statement
 ): string | undefined {
-  if (!ts.isExportDeclaration(statement)) return undefined;
+  if (!ts.isExportDeclaration(statement) || statement.isTypeOnly)
+    return undefined;
   const from = statement.moduleSpecifier;
   if (from === undefined || !ts.isStringLiteral(from)) return undefined;
   return resolveSpecifier(session, job.path, from.text) ?? undefined;
@@ -424,13 +427,12 @@ function resolveRelative(
 ): string | null {
   const slash = from.lastIndexOf('/');
   const base = normalize(`${slash < 0 ? '' : from.slice(0, slash)}/${spec}`);
-  return firstExisting(session, base, [
-    '',
-    '.ts',
-    '.tsx',
-    '/index.ts',
-    '/index.tsx',
-  ]);
+  const exact = base.endsWith('.ts') || base.endsWith('.tsx');
+  return firstExisting(
+    session,
+    base,
+    exact ? [''] : ['.ts', '.tsx', '/index.ts', '/index.tsx']
+  );
 }
 
 function resolvePackage(session: Session, spec: string): string | null {

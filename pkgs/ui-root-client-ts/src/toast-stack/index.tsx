@@ -251,6 +251,7 @@ export function ToastStack(props: ToastStackProps): JSX.Element {
 
 function useToastSwipe(
   props: ToastStackProps & { readonly ownDismissal: AlertDismissalClaims },
+  mounted: Accessor<boolean>,
   dismissFallback: () => void
 ) {
   const cue = useUiCue();
@@ -259,7 +260,7 @@ function useToastSwipe(
       props.placement === 'top'
         ? ['up', 'left', 'right']
         : ['down', 'left', 'right'],
-    enabled: () => props.persistent !== true,
+    enabled: () => props.persistent !== true && mounted(),
     fadeElement: true,
     config: { fallbackSpanPx: 160, minDismissPx: 56 },
     onDismiss: () => {
@@ -300,6 +301,7 @@ function createHeldAlerts(alerts: () => JSX.Element) {
 
 function SwipeItem(props: {
   readonly swipe: ReturnType<typeof useToastSwipe>;
+  readonly swap: 'odd' | 'even' | undefined;
   readonly closable: boolean;
   readonly onDismiss: () => void;
   readonly children: JSX.Element;
@@ -309,6 +311,7 @@ function SwipeItem(props: {
       ref={props.swipe.ref}
       class={styles['item']}
       style={props.swipe.style()}
+      data-swap={props.swap}
       {...props.swipe.attrs()}
     >
       {props.children}
@@ -325,6 +328,63 @@ function SwipeItem(props: {
   );
 }
 
+type BottomChromeKind = 'bar' | 'commands' | undefined;
+
+type BottomChromeState = {
+  readonly chrome: BottomChromeKind;
+  readonly bottomActions: boolean;
+};
+
+function hasVisibleMatch(root: ParentNode, selector: string): boolean {
+  for (const el of root.querySelectorAll<HTMLElement>(selector)) {
+    if (el.closest('[hidden]') === null) return true;
+  }
+  return false;
+}
+
+function detectBottomChrome(root: ParentNode): BottomChromeState {
+  const chrome: BottomChromeKind = hasVisibleMatch(
+    root,
+    '[data-component="BottomTabBar"], [data-component="AppTabBar"], [data-component="ScreenFooter"]'
+  )
+    ? 'bar'
+    : hasVisibleMatch(
+          root,
+          '[data-game-slot="controls"] [data-component="GameCommandBar"], [data-view-actions] [data-component="GameCommandBar"]'
+        )
+      ? 'commands'
+      : undefined;
+  return {
+    chrome,
+    bottomActions: hasVisibleMatch(
+      root,
+      '[data-bottom-actions], [data-view-actions]'
+    ),
+  };
+}
+
+function useBottomChrome(
+  anchor: Accessor<'top' | 'dialog' | 'bottom'>,
+  containedPortalHost: Accessor<HTMLElement | undefined>
+) {
+  const dockedPill = useAppFrameDockedPill();
+  const scope = (): ParentNode =>
+    containedPortalHost()?.parentElement ?? document;
+  const chrome = createMemo(() =>
+    anchor() === 'bottom'
+      ? detectBottomChrome(scope())
+      : { chrome: undefined, bottomActions: false }
+  );
+  const hasDockedPill = (): boolean =>
+    dockedPill() ||
+    (anchor() === 'bottom' &&
+      hasVisibleMatch(
+        scope(),
+        '[data-component="LiveSpacePill"][data-placement="dock"]'
+      ));
+  return { chrome, hasDockedPill };
+}
+
 function StackPortal(props: {
   readonly anchor: 'top' | 'dialog' | 'bottom';
   readonly stackProps: ToastStackProps & {
@@ -333,11 +393,15 @@ function StackPortal(props: {
   readonly presence: ReturnType<typeof createPresence>;
   readonly place: ReturnType<typeof createHeldPlace>;
   readonly swipe: ReturnType<typeof useToastSwipe>;
+  readonly swap: Accessor<'odd' | 'even' | undefined>;
   readonly held: Accessor<readonly unknown[]>;
   readonly onDismiss: () => void;
 }): JSX.Element {
   const containedPortalHost = useContainedPortalHost();
-  const dockedPill = useAppFrameDockedPill();
+  const { chrome, hasDockedPill } = useBottomChrome(
+    () => props.anchor,
+    containedPortalHost
+  );
   return (
     <Portal mount={toastHost(props.anchor, containedPortalHost())}>
       <div
@@ -346,7 +410,9 @@ function StackPortal(props: {
         aria-label={t`Alerts`}
         aria-live="polite"
         data-placement={props.stackProps.placement ?? 'bottom'}
-        data-docked-pill={dockedPill() ? '' : undefined}
+        data-docked-pill={hasDockedPill() ? '' : undefined}
+        data-bottom-chrome={chrome().chrome}
+        data-bottom-actions={chrome().bottomActions ? '' : undefined}
         {...dataAttrs({ component: 'ToastStack', ...props.stackProps.dataSet })}
         ref={(element) => {
           props.presence.ref(element);
@@ -357,6 +423,7 @@ function StackPortal(props: {
       >
         <SwipeItem
           swipe={props.swipe}
+          swap={props.swap()}
           closable={
             props.stackProps.persistent !== true &&
             !props.stackProps.ownDismissal.claimed()
@@ -370,6 +437,35 @@ function StackPortal(props: {
   );
 }
 
+function createToastSwap(
+  key: Accessor<string>,
+  shown: Accessor<boolean>,
+  mounted: Accessor<boolean>
+): Accessor<'odd' | 'even' | undefined> {
+  const [swap, setSwap] = createSignal<'odd' | 'even' | undefined>(undefined);
+  let lastKey: string | undefined;
+  let flips = 0;
+  createEffect(mounted, (isMounted) => {
+    if (!isMounted) {
+      lastKey = undefined;
+      flips = 0;
+      setSwap(undefined);
+    }
+  });
+  createEffect(
+    () => (shown() ? key() : undefined),
+    (current) => {
+      if (current === undefined) return;
+      if (lastKey !== undefined && lastKey !== current) {
+        flips += 1;
+        setSwap(flips % 2 === 1 ? 'odd' : 'even');
+      }
+      lastKey = current;
+    }
+  );
+  return swap;
+}
+
 function StackBody(
   props: ToastStackProps & { readonly ownDismissal: AlertDismissalClaims }
 ): JSX.Element {
@@ -381,7 +477,10 @@ function StackBody(
   });
   const shown = (): boolean => nodes().length > 0 && dismissed() !== key();
   const presence = createPresence(shown);
-  const swipe = useToastSwipe(props, () => setDismissed(key()));
+  const swipe = useToastSwipe(props, presence.mounted, () =>
+    setDismissed(key())
+  );
+  const swap = createToastSwap(key, shown, presence.mounted);
   const place = createHeldPlace(presence.mounted);
   return (
     <>
@@ -404,6 +503,7 @@ function StackBody(
             presence={presence}
             place={place}
             swipe={swipe}
+            swap={swap}
             held={held}
             onDismiss={() => setDismissed(key())}
           />
