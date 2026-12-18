@@ -98,7 +98,12 @@ export function registerMatchRoomConsumers(
         const games = await ctx.db.query(sql<{
           game_id: string;
         }>`SELECT p.game_id FROM chess_multiplayer_players AS p
-        JOIN spaces AS s ON s.host_member_id = p.owner_id WHERE s.id = ${change.spaceId}`);
+        JOIN spaces AS s ON s.host_member_id = p.owner_id
+        JOIN chess_multiplayer_games AS g ON g.id = p.game_id
+        WHERE s.id = ${change.spaceId}
+          AND p.deleted_at IS NULL
+          AND g.deleted_at IS NULL
+          AND g.outcome <> ${'aborted'}`);
         await Promise.all(
           games.map((game) =>
             rooms.disconnect(

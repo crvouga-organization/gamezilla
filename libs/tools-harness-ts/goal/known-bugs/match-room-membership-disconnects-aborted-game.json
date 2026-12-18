@@ -1,0 +1,4 @@
+{
+  "summary": "chess.match-room-membership queried chess_multiplayer_players without filtering deleted rows or aborted games, repeatedly waking cold Durable Objects for days-old aborted matches whenever the host stopped a space and pushing delivery latency past 500 ms. Filter out deleted rows and aborted games in chess.match-room-membership.",
+  "regressionTest": "libs/game-session-server-ts/tests/match-room-membership.test.ts"
+}
