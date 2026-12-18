@@ -29,7 +29,7 @@ export type MutationModalIds = {
   dismissDataSet: ComponentDataSet | undefined;
 };
 
-const MUTATION_STATE_AREA_HEIGHT = 200;
+const MUTATION_STATE_AREA_HEIGHT = 160;
 
 function StateArea(props: { children: JSX.Element }): JSX.Element {
   return (
