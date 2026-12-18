@@ -1,3 +1,4 @@
+import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
 import {
   type AppRouter,
   StaticAppRouterProvider,
@@ -16,10 +17,12 @@ export type ScenarioRouter = AppRouter;
 export function ExampleHost(props: {
   globals: Record<string, unknown>;
   scope: 'component' | 'application';
+  audio?: AudioPlaybackPort | undefined;
   children: JSX.Element;
 }): JSX.Element {
   return (
     <DesignSystemProvider
+      audio={props.audio}
       colorScheme={props.globals['theme'] === 'light' ? 'light' : 'dark'}
       reducedMotion={storyReducedMotion(props.globals)}
       transparent={props.scope === 'component'}

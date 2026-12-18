@@ -60,6 +60,7 @@ function JoinPromptFooter(props: {
               <Action
                 scope="turn"
                 purpose="alternative"
+                cue="back"
                 label={<Trans>Back to Spaces</Trans>}
                 run={() => props.space.onBackToSpaces()}
               />
@@ -79,6 +80,7 @@ function JoinPromptFooter(props: {
         </Show>
         <Action
           scope="choice"
+          cue="back"
           label={<Trans>Back to Spaces</Trans>}
           run={() => props.space.onBackToSpaces()}
         />
@@ -132,6 +134,7 @@ export function SpaceJoinRecoveryActions(props: {
       <Action
         scope="choice"
         purpose={offline() ? 'alternative' : undefined}
+        cue="back"
         label={<Trans>Back to Spaces</Trans>}
         run={() => props.joining.onBackToSpaces()}
         dataSet={

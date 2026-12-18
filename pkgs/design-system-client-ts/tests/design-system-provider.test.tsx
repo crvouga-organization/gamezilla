@@ -8,6 +8,7 @@ import { useSoundsPreference } from '@pkgs/sounds-client-ts/solid';
 import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
 import { recordAudioPlayback } from '@pkgs/sounds-shared-ts/recording-audio-playback-port';
 import { soundUrlsForEvent } from '@pkgs/sounds-shared-ts/sound-evidence';
+import { perceptualVolumeGain } from '@pkgs/sounds-shared-ts/volume-curve';
 import { BottomTabBar } from '@pkgs/ui-root-client-ts/bottom-tab-bar';
 import { HouseIcon, SearchIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
@@ -109,6 +110,8 @@ function NavigationControls(): JSX.Element {
   );
 }
 
+const sourceBase = (src: unknown): string => String(src).split('#')[0] ?? '';
+
 // regression: navigation-sounds-too-loud
 test('links stay softly below primary actions and top-level tabs stay calm and silent', async () => {
   const { audio } = mountDesignSystem(NavigationControls);
@@ -120,8 +123,8 @@ test('links stay softly below primary actions and top-level tabs stay calm and s
   await settle();
   const played = audio.playedSources();
   expect(played).toHaveLength(2);
-  expect(PRIMARY_URLS.has(String(played[0]))).toBe(true);
-  expect(FORWARD_URLS.has(String(played[1]))).toBe(true);
+  expect(PRIMARY_URLS.has(sourceBase(played[0]))).toBe(true);
+  expect(FORWARD_URLS.has(sourceBase(played[1]))).toBe(true);
   const primaryVolume = playerMatching(audio, PRIMARY_URLS)?.volume ?? 0;
   expect(playerMatching(audio, FORWARD_URLS)?.volume).toBeLessThan(
     primaryVolume / 2
@@ -180,7 +183,7 @@ describe('DesignSystemProvider cues', () => {
     fireEvent.click(screen.getByRole('button', { name: 'press' }));
     await settle();
     expect(
-      audio.playedSources().some((src) => PRIMARY_URLS.has(String(src)))
+      audio.playedSources().some((src) => PRIMARY_URLS.has(sourceBase(src)))
     ).toBe(true);
     expect(haptics.calls).toEqual(['medium']);
   });
@@ -214,7 +217,7 @@ describe('DesignSystemProvider cues', () => {
     expect(audio.playedSources()).toEqual([]);
   });
 
-  test('a chosen volume sets how loud the sound plays', async () => {
+  test('a chosen volume scales perceptually via the quadratic volume taper', async () => {
     const { audio, clock } = mountDesignSystem();
     fireEvent.click(screen.getByRole('button', { name: 'press' }));
     await settle();
@@ -226,7 +229,7 @@ describe('DesignSystemProvider cues', () => {
     await settle();
     const quieter = playerMatching(audio, PRIMARY_URLS)?.volume ?? 0;
     expect(loudest).toBeGreaterThan(0);
-    expect(quieter).toBeCloseTo(loudest * 0.4, 5);
+    expect(quieter).toBeCloseTo(loudest * perceptualVolumeGain(0.4), 4);
   });
 });
 

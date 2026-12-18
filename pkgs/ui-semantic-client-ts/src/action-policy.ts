@@ -397,6 +397,7 @@ export type OperationOutcome =
   | 'friend-request-sent'
   | 'friend-request-accepted'
   | 'friend-request-declined'
+  | 'copy'
   | 'space-joined';
 
 type KeyBinding = {

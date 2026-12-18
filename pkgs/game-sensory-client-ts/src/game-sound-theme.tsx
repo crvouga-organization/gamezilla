@@ -7,7 +7,7 @@ import {
   type HapticsPort,
 } from '@pkgs/device-shared-ts/haptics';
 import { useOptionalSoundEngine } from '@pkgs/sounds-client-ts/solid';
-import { SONIC_LAYER_NAMES } from '@pkgs/sounds-shared-ts/sonic-identity';
+import { semanticWeightFor } from '@pkgs/sounds-shared-ts/semantic-sound';
 import type { SoundThemeId } from '@pkgs/sounds-shared-ts/sound-presets';
 import { type SoundId, sounds } from '@pkgs/sounds-shared-ts/sounds.generated';
 import {
@@ -249,7 +249,7 @@ const SEQUENCE_GAP_AFTER: Readonly<Partial<Record<GameCue, number>>> = {
 
 function cueWeight(cue: GameCue, theme?: SoundThemeId): number {
   const family = sounds.forEvent(`game.${cue}`, theme);
-  return family === null ? 0 : SONIC_LAYER_NAMES.indexOf(family.layer);
+  return family === null ? 0 : semanticWeightFor(`game.${cue}`);
 }
 
 function sequenceLeadDelayMs(first: GameCue): number {

@@ -44,6 +44,7 @@ function SpaceShareLinkSection(props: {
   const { t } = useLingui();
   const copyButton = useOperation({
     operation: () => props.onCopyLink(),
+    outcome: 'copy',
     get labels() {
       return {
         idle: t`Copy link`,

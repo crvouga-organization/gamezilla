@@ -25,8 +25,10 @@ import { addons } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 import { createJSXDecorator, type Preview } from 'storybook-solidjs-vite';
 import { applyDecorators as applySolidDecorators } from 'storybook-solidjs-vite/renderer/solid-next';
+import { createStoryAudioPort } from './story-audio';
 import { loadStoryCode } from './story-code';
 import { loadStoryFonts } from './story-fonts';
+import { createStoryLiveTimers } from './story-live-timers';
 import { trackStoryReadiness } from './story-readiness';
 import { untrackedStory } from './untracked-story';
 
@@ -115,6 +117,22 @@ function advanceTimeOnEvent(
   );
 }
 
+function createStoryRuntime(
+  liveAudio: boolean,
+  canvasElement: HTMLElement,
+  timeStep: () => unknown
+) {
+  const storyAudio = liveAudio ? createStoryAudioPort() : undefined;
+  if (storyAudio !== undefined) onCleanup(() => storyAudio.dispose());
+  const harness = createHarnessClock({ startMs: 1_700_000_000_000 });
+  advanceTimeOnEvent(canvasElement, harness.clock.advance, timeStep);
+  return {
+    audio: storyAudio?.audio,
+    clock: storyAudio !== undefined ? { now: storyAudio.now } : harness.clock,
+    timers: liveAudio ? createStoryLiveTimers() : harness.timers,
+  };
+}
+
 const withProviders = createJSXDecorator((Story, context) => {
   const safeArea =
     context.parameters['safeArea'] ?? context.globals['safeArea'] ?? 'none';
@@ -129,18 +147,18 @@ const withProviders = createJSXDecorator((Story, context) => {
       )
     );
   }
-  const harness = createHarnessClock({ startMs: 1_700_000_000_000 });
-  advanceTimeOnEvent(
+  const runtime = createStoryRuntime(
+    context.parameters['liveAudio'] === true,
     context.canvasElement,
-    harness.clock.advance,
     () => context.globals['timeStep']
   );
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
   i18n.setMessagesCompiler(compileMessage);
   return (
     <I18nProvider i18n={i18n}>
-      <ClockProvider clock={harness.clock} timers={harness.timers}>
+      <ClockProvider clock={runtime.clock} timers={runtime.timers}>
         <ExampleHost
+          audio={runtime.audio}
           globals={context.globals}
           scope={
             context.parameters['appRouter'] === true

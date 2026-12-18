@@ -53,6 +53,7 @@ function NoticeDismiss(props: { readonly onDismiss: () => void }): JSX.Element {
     <div class="box shrink-0">
       <IconButton
         onClick={() => props.onDismiss()}
+        cue="cancel"
         label={t`Dismiss`}
         aria-label={t`Dismiss`}
         tooltip="none"

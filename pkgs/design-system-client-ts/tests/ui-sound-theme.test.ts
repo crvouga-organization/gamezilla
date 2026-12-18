@@ -50,9 +50,21 @@ describe('the sound theme', () => {
     }
   });
 
-  test('connection state transitions are intentionally silent while primary and destructive controls sound distinct', () => {
-    expect(UI_SOUND_THEME['connection-lost']).toBeNull();
-    expect(UI_SOUND_THEME['connection-restored']).toBeNull();
+  test('chrome transitions stay intentionally silent while connectivity, directional pairs, and action intents sound distinct', () => {
+    expect(UI_SOUND_THEME.tab).toBeNull();
+    expect(UI_SOUND_THEME['modal-open']).toBeNull();
+    expect(UI_SOUND_THEME['modal-close']).toBeNull();
+    expect(UI_SOUND_THEME['validation-success']).toBeNull();
+    expect(UI_SOUND_THEME['connection-lost']).toBe('motif.connection.lost');
+    expect(UI_SOUND_THEME['connection-restored']).toBe(
+      'motif.connection.restored'
+    );
+    expect(UI_SOUND_THEME.forward).toBe('ui.switch.soft');
+    expect(UI_SOUND_THEME.back).toBe('ui.switch.back');
+    expect(UI_SOUND_THEME['toggle-on']).not.toBe(UI_SOUND_THEME['toggle-off']);
+    expect(UI_SOUND_THEME['step-up']).not.toBe(UI_SOUND_THEME['step-down']);
+    expect(UI_SOUND_THEME.warning).not.toBe(UI_SOUND_THEME.error);
+    expect(UI_SOUND_THEME.commit).not.toBe(UI_SOUND_THEME.delete);
     expect(UI_SOUND_THEME.press).not.toBeNull();
     expect(UI_SOUND_THEME['press-primary']).not.toBe(UI_SOUND_THEME.press);
     expect(UI_SOUND_THEME['press-destructive']).not.toBe(
@@ -118,7 +130,9 @@ describe('the cue policy on a virtual clock', () => {
 
   test('intentionally silent cues emit zero sound', async () => {
     const { heard, cue, settle } = playedThrough();
-    cue('connection-lost');
+    cue('tab');
+    cue('modal-open');
+    cue('validation-success');
     await settle();
     expect(heard).toEqual([]);
   });
@@ -202,12 +216,8 @@ describe('one gesture, one sound', () => {
   });
 });
 
-const NAVIGATION_AND_CHROME: readonly UiCue[] = [
+const SILENT_CHROME: readonly UiCue[] = [
   'tab',
-  'forward',
-  'back',
-  'page-forward',
-  'page-back',
   'modal-open',
   'modal-close',
   'menu-open',
@@ -215,18 +225,32 @@ const NAVIGATION_AND_CHROME: readonly UiCue[] = [
   'collapse',
   'picker-open',
   'cancel',
+  'info',
+  'toast',
+  'validation-success',
 ];
 
-const ROUTINE_CONTROLS: readonly UiCue[] = [
+const WHISPER_NAVIGATION_AND_DETENTS: readonly UiCue[] = [
+  'forward',
+  'back',
+  'page-forward',
+  'page-back',
+  'tick',
+  'step-up',
+  'step-down',
+];
+
+const TACTILE_CONTROLS: readonly UiCue[] = [
   'press',
   'press-secondary',
   'pick',
   'choose',
   'picker-select',
-  'tick',
   'commit',
-  'step-up',
-  'step-down',
+  'toggle-on',
+  'toggle-off',
+  'check-on',
+  'check-off',
 ];
 
 const COMMON_OUTCOMES: readonly UiCue[] = [
@@ -234,52 +258,67 @@ const COMMON_OUTCOMES: readonly UiCue[] = [
   'space-left',
   'success',
   'copy',
-];
-
-const CELEBRATIONS_AND_ALERTS: readonly UiCue[] = [
-  'error',
-  'warning',
-  'friend-request-accepted',
-  'notification',
-  'connection-lost',
+  'delete',
+  'archive',
   'connection-restored',
 ];
 
+const ATTENTION_ALERTS: readonly UiCue[] = [
+  'error',
+  'warning',
+  'validation-error',
+  'drop-rejected',
+  'friend-request-accepted',
+  'notification',
+  'connection-lost',
+];
+
 describe('loudness hierarchy', () => {
-  test('every cue has a positive playback volume within (0, 1]', () => {
+  test('every audible cue has a positive tier gain in (0, 1] and silent chrome cues sit at 0', () => {
     for (const cue of UI_CUES) {
       const volume = cuePlaybackVolume(cue);
-      expect(volume).toBeGreaterThan(0);
-      expect(volume).toBeLessThanOrEqual(1);
+      if (UI_SOUND_THEME[cue] === null) {
+        expect(volume).toBe(0);
+      } else {
+        expect(volume).toBeGreaterThan(0);
+        expect(volume).toBeLessThanOrEqual(1);
+      }
+    }
+    for (const cue of SILENT_CHROME) {
+      expect(cuePlaybackVolume(cue)).toBe(0);
     }
   });
 
-  test('navigation and chrome transitions stay whisper-quiet compared to primary presses and alerts', () => {
+  test('navigation and micro-detents stay whisper-quiet compared to primary presses and alerts', () => {
     const primary = cuePlaybackVolume('press-primary');
     const alert = cuePlaybackVolume('warning');
-    for (const cue of NAVIGATION_AND_CHROME) {
-      expect(cuePlaybackVolume(cue)).toBeLessThanOrEqual(0.2);
+    for (const cue of WHISPER_NAVIGATION_AND_DETENTS) {
+      expect(cuePlaybackVolume(cue)).toBeGreaterThan(0);
       expect(cuePlaybackVolume(cue)).toBeLessThan(primary / 2);
-      expect(cuePlaybackVolume(cue)).toBeLessThan(alert / 4);
+      expect(cuePlaybackVolume(cue)).toBeLessThan(alert / 3);
     }
   });
 
-  test('routine non-mutating controls stay quieter than deliberate primary presses', () => {
+  test('routine tactile controls sit cleanly between whisper navigation and deliberate primary presses', () => {
+    const nav = cuePlaybackVolume('forward');
     const primary = cuePlaybackVolume('press-primary');
-    for (const cue of ROUTINE_CONTROLS) {
+    for (const cue of TACTILE_CONTROLS) {
+      expect(cuePlaybackVolume(cue)).toBeGreaterThan(nav);
       expect(cuePlaybackVolume(cue)).toBeLessThan(primary);
     }
   });
 
-  test('common everyday outcomes stay restrained below alerts and celebrations', () => {
+  test('common everyday outcomes sit above primary presses and below attention alerts', () => {
     const primary = cuePlaybackVolume('press-primary');
-    const celebration = cuePlaybackVolume('friend-request-accepted');
+    const alert = cuePlaybackVolume('warning');
     for (const cue of COMMON_OUTCOMES) {
       expect(cuePlaybackVolume(cue)).toBeGreaterThan(primary);
-      expect(cuePlaybackVolume(cue)).toBeLessThan(celebration * 0.6);
+      expect(cuePlaybackVolume(cue)).toBeLessThan(alert);
     }
-    for (const cue of CELEBRATIONS_AND_ALERTS) {
-      expect(cuePlaybackVolume(cue)).toBeGreaterThanOrEqual(0.9);
+    for (const cue of ATTENTION_ALERTS) {
+      expect(cuePlaybackVolume(cue)).toBeGreaterThan(
+        cuePlaybackVolume('success')
+      );
     }
   });
 });
