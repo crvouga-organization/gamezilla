@@ -106,6 +106,13 @@ const DISPATCH_DRAG = `function (pts) {
   fire('pointerup', 'mouseup', pts.end, pressed, 0);
 }`;
 
+function escapeScriptLiteral(json: string): string {
+  return json.replace(/[<>/\u2028\u2029]/g, (char) => {
+    const code = char.charCodeAt(0).toString(16).padStart(4, '0');
+    return `\\u${code}`;
+  });
+}
+
 function cssPath(path: readonly string[]): string {
   return path.map((id) => `[data-testid=${JSON.stringify(id)}]`).join(' ');
 }
@@ -337,9 +344,10 @@ export class BunWebviewDriverNode implements DriverNode {
   }
 
   async attribute(name: string): Promise<string | null> {
-    const sel = JSON.stringify(cssPath(this.path));
+    const sel = escapeScriptLiteral(JSON.stringify(cssPath(this.path)));
+    const attributeName = escapeScriptLiteral(JSON.stringify(name));
     const result = await (await this.view()).evaluate(
-      `(function(){ const el = ${firstVisibleExpr(sel)}; return el?.getAttribute(${JSON.stringify(name)}) ?? null; })()`
+      `(function(){ const el = ${firstVisibleExpr(sel)}; return el?.getAttribute(${attributeName}) ?? null; })()`
     );
     return typeof result === 'string' ? result : null;
   }

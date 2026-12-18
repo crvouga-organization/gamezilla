@@ -318,6 +318,37 @@ describe('BunWebviewDriver menu presses and attributes', () => {
   });
 });
 
+describe('BunWebviewDriver attribute script literal', () => {
+  it('keeps attribute names inside the evaluated script literal', async () => {
+    // regression: bun-webview-attribute-script-literal
+    const view = createFakeView();
+    const scripts: string[] = [];
+    const fallback = view.evaluate.getMockImplementation();
+    view.evaluate.mockImplementation((source: string) => {
+      if (!source.includes('getAttribute')) return fallback?.(source);
+      scripts.push(source);
+      return Promise.resolve('kept');
+    });
+    const name = 'a</script>\u2028\u2029"\\b';
+    const testId = 'row</script>';
+    expect(
+      await new BunWebviewDriver({ view, timers }).get(testId).attribute(name)
+    ).toBe('kept');
+    const script = scripts[0] ?? '';
+    expect(script.includes('</script>')).toBe(false);
+    expect(script.includes('\u2028')).toBe(false);
+    expect(script.includes('\u2029')).toBe(false);
+    const attributeLiteral = /el\?\.getAttribute\(([^)]*)\)/.exec(script)?.[1];
+    const selectorLiteral = /document\.querySelectorAll\(([^)]*)\)/.exec(
+      script
+    )?.[1];
+    expect(JSON.parse(attributeLiteral ?? 'null')).toBe(name);
+    expect(JSON.parse(selectorLiteral ?? 'null')).toBe(
+      `[data-testid=${JSON.stringify(testId)}]`
+    );
+  });
+});
+
 describe('BunWebviewDriver Bun.WebView API mapping', () => {
   it('maps testIds and user intents onto Bun.WebView APIs', async () => {
     const view = createFakeView();
