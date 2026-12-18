@@ -1,0 +1,50 @@
+name: Security Alerts
+
+run-name: "Security Alerts · ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}"
+
+permissions:
+  contents: read
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: security-alerts
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  security-alerts:
+    name: security-alerts
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      issues: write # queue open code and secret scanning alerts as factory issues
+      security-events: read # list open code scanning alerts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            mise.toml
+            libs/tools-harness-ts/scripts/security-alert-issues.ts
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.9.13
+          install_args: bun
+          cache_key_prefix: mise-security-alerts-v1
+      - name: Queue open scanning alerts as factory issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
+        run: bun libs/tools-harness-ts/scripts/security-alert-issues.ts

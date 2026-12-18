@@ -51,6 +51,7 @@ const EXPECTED_WORKFLOW_FILES = [
   'populate.yml',
   'prod-sql.yml',
   'production-diagnostics.yml',
+  'security-alerts.yml',
   'slo-watch.yml',
   'typecheck-cache.yml',
   'ui-quality.yml',
