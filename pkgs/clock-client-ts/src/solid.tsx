@@ -6,6 +6,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  onCleanup,
   type ParentProps,
 } from 'solid-js';
 
@@ -82,6 +83,23 @@ export function afterPaint(
     stop = () => timers.clearTimeout(handle);
   });
   return () => stop();
+}
+
+export function useShownChoice() {
+  const frame = useOptionalFramePort();
+  const timers = useTimers();
+  const [opening, setOpening] = createSignal<string | undefined>(undefined);
+  let stop = (): void => undefined;
+  onCleanup(() => stop());
+  const openAfterShowing = (choice: string, open: () => void): void => {
+    stop();
+    setOpening(choice);
+    stop = afterPaint(frame, timers, () => {
+      setOpening(undefined);
+      open();
+    });
+  };
+  return { opening, openAfterShowing };
 }
 
 export function createTimedValue<T>(

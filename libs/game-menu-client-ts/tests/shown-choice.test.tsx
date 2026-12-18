@@ -3,9 +3,13 @@ import {
   GameHomeScreenView,
   type GameMenuChoiceView,
 } from '@libs/game-menu-client-ts/game-home-screen-view';
-import { useShownChoice } from '@libs/game-menu-client-ts/use-shown-choice';
+
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
+import {
+  ClockProvider,
+  type FramePort,
+  useShownChoice,
+} from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { flush } from 'solid-js';
