@@ -7,7 +7,6 @@ export const SECURITY_ALERT_LABEL = 'security-alert';
 
 export const FACTORY_READY_LABEL = 'agent-ready';
 
-/** Detectors that stay off. The factory does not queue or repair them. */
 export const DISABLED_DETECTORS: readonly string[] = ['code-quality'];
 
 const MARKER = /<!-- security-alert:([a-z]+:[a-z0-9-]+) -->/;
