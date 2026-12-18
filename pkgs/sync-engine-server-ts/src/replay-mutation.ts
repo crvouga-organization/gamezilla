@@ -179,7 +179,7 @@ function buildReplayMutationEnv(args: {
     isAnon: deps.auth.isAnon,
     now: () => new Date(clampedClientMs),
     createId: deps.createId,
-    serverNow: () => new Date(serverNowMs),
+    serverNow: () => new Date(deps.now()),
     ...(deps.auth.authenticatedAtMs === undefined
       ? {}
       : { authenticatedAtMs: deps.auth.authenticatedAtMs }),

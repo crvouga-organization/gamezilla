@@ -75,17 +75,29 @@ export async function openSession(
   tx: MutationDb,
   env: MutationEnv,
   spaceId: string,
-  joinAnnounced = false
+  options:
+    | boolean
+    | {
+        readonly joinAnnounced?: boolean;
+        readonly participationRevision?: number;
+      } = false
 ): Promise<void> {
+  const joinAnnounced =
+    typeof options === 'boolean' ? options : (options.joinAnnounced ?? false);
+  const knownRevision =
+    typeof options === 'boolean' ? undefined : options.participationRevision;
   const id = spaceOpenSessionEntityId(env.deviceId, spaceId);
   const now = env.now().toISOString();
-  const access = await tx.query(sql<{
-    readonly participation_revision: number;
-  }>`
-    SELECT participation_revision FROM spaces_users
-    WHERE space_id = ${spaceId} AND user_id = ${memberId(env)} AND deleted_at IS NULL
-  `);
-  const revision = access[0]?.participation_revision;
+  let revision = knownRevision;
+  if (revision === undefined) {
+    const access = await tx.query(sql<{
+      readonly participation_revision: number;
+    }>`
+      SELECT participation_revision FROM spaces_users
+      WHERE space_id = ${spaceId} AND user_id = ${memberId(env)} AND deleted_at IS NULL
+    `);
+    revision = access[0]?.participation_revision;
+  }
   if (revision === undefined)
     throw new MutationError(
       'SPACE_MEMBERSHIP_MISSING',
