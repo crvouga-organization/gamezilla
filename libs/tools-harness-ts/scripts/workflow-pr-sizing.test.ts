@@ -150,14 +150,13 @@ const PR_SIZING_CASES = [
   [1, { filename: 'libs/profile-client-ts/src/profile.ts' }, 12],
   [
     1,
-    { filename: 'libs/infra-shared-ts/tofu/modules/synthetic-monitoring/main.tf' },
+    {
+      filename:
+        'libs/infra-shared-ts/tofu/modules/synthetic-monitoring/main.tf',
+    },
     12,
   ],
-  [
-    1,
-    { filename: 'libs/infra-shared-ts/tofu/modules/repository/main.tf' },
-    1,
-  ],
+  [1, { filename: 'libs/infra-shared-ts/tofu/modules/repository/main.tf' }, 1],
   [
     1,
     { filename: 'libs/game-puzzle-client-ts/src/puzzle-interaction-db.ts' },
