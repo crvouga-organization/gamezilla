@@ -18,6 +18,7 @@ import {
 } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-for-testing';
 import {
   type Browser,
+  type BrowserContext,
   type CDPSession,
   chromium,
   type Page,
@@ -125,6 +126,47 @@ export async function launchPinnedBrowser(
   return chromium.launch(executablePath ? { executablePath, args } : { args });
 }
 
+const PLAY_INPUT_BINDING = '__playInput__';
+
+async function dispatchPlayClick(page: Page, input: object): Promise<void> {
+  const x: unknown = Reflect.get(input, 'x');
+  const y: unknown = Reflect.get(input, 'y');
+  const times: unknown = Reflect.get(input, 'times');
+  if (typeof x === 'number' && typeof y === 'number') {
+    await page.mouse.click(x, y, { clickCount: times === 2 ? 2 : 1 });
+  }
+}
+
+async function dispatchPlayKeys(page: Page, input: object): Promise<void> {
+  const keys: unknown = Reflect.get(input, 'keys');
+  if (!Array.isArray(keys)) return;
+  for (const step of keys) {
+    if (typeof step !== 'object' || step === null) continue;
+    const press: unknown = Reflect.get(step, 'press');
+    const key: unknown = Reflect.get(step, 'key');
+    if (typeof key !== 'string') continue;
+    if (press === 'press' || press === 'down' || press === 'up') {
+      await page.keyboard[press](key);
+    }
+  }
+}
+
+async function dispatchPlayInput(page: Page, input: unknown): Promise<void> {
+  if (typeof input !== 'object' || input === null) return;
+  const kind: unknown = Reflect.get(input, 'kind');
+  if (kind === 'click') await dispatchPlayClick(page, input);
+  else if (kind === 'keys') await dispatchPlayKeys(page, input);
+}
+
+async function attachPlayInputBridge(context: BrowserContext): Promise<void> {
+  await context.exposeBinding(
+    PLAY_INPUT_BINDING,
+    async ({ page }, input: unknown) => {
+      await dispatchPlayInput(page, input);
+    }
+  );
+}
+
 export async function openWorkerPage(
   browser: Browser
 ): Promise<WorkerPageHandle> {
@@ -136,6 +178,7 @@ export async function openWorkerPage(
     reducedMotion: 'reduce',
     serviceWorkers: 'block',
   });
+  await attachPlayInputBridge(context);
   const page = await context.newPage();
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => {

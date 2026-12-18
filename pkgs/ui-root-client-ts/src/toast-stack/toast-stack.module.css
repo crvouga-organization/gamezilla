@@ -72,6 +72,11 @@
     right: var(--ui-space-6);
     width: min(400px, calc(100vw - 2 * var(--ui-space-6)));
   }
+  .host[data-placement="bottom"] {
+    top: calc(var(--ui-space-4) + 64px);
+    transform: none;
+    flex-direction: column;
+  }
   .host[data-placement="dialog"] {
     width: fit-content;
     max-width: min(400px, 40vw);
@@ -81,6 +86,9 @@
     transform: none;
   }
   .host[data-placement="bottom"]:has([data-placement="above-commands"]) {
+    top: 100%;
+    transform: translateY(calc(-100% - var(--toast-lift)));
+    flex-direction: column-reverse;
     --toast-lift: calc(env(safe-area-inset-bottom, 0px) + 136px);
   }
 }
