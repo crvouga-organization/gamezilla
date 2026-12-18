@@ -39,19 +39,31 @@ function isRowRecords<T extends Record<string, unknown>>(
 function createRecordingTx(): {
   readonly tx: MutationDb;
   readonly statements: string[];
+  readonly waveCount: () => number;
 } {
   const statements: string[] = [];
+  let inFlight = 0;
+  let waves = 0;
   const query = async <T extends Record<string, unknown>>(
     statement: Sql<T>
   ): Promise<T[]> => {
-    const text = statement.sql.trim();
-    statements.push(text);
-    const rows: unknown[] = fixtureRows(text);
-    if (!isRowRecords<T>(rows)) throw new TypeError('fake rows');
-    return rows;
+    if (inFlight === 0) waves += 1;
+    inFlight += 1;
+    try {
+      await Promise.resolve();
+      await Promise.resolve();
+      const text = statement.sql.trim();
+      statements.push(text);
+      const rows: unknown[] = fixtureRows(text);
+      if (!isRowRecords<T>(rows)) throw new TypeError('fake rows');
+      return rows;
+    } finally {
+      inFlight -= 1;
+    }
   };
   return {
     statements,
+    waveCount: () => waves,
     tx: {
       query,
       run: async (statement) => {
@@ -62,8 +74,8 @@ function createRecordingTx(): {
   };
 }
 
-test('a client-side multiplayer move checks access with a single grant snapshot', async () => {
-  const { tx, statements } = createRecordingTx();
+test('a client-side multiplayer move checks access and participant in a single pipelined read wave', async () => {
+  const { tx, statements, waveCount } = createRecordingTx();
   await playMultiplayerMoveMutation.run(
     {
       tx,
@@ -85,6 +97,7 @@ test('a client-side multiplayer move checks access with a single grant snapshot'
     }
   );
 
+  expect(waveCount()).toBe(1);
   expect(
     statements.filter((text) => text.includes('FROM client_config'))
   ).toHaveLength(1);
