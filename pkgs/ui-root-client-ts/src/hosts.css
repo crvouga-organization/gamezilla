@@ -359,7 +359,8 @@
     }
   }
 
-  .clickableTint:not(:disabled):active::after {
+  .clickableTint:not(:disabled):active::after,
+  .clickableTint[aria-busy="true"]::after {
     background: var(--ui-color-interactive-press);
   }
 

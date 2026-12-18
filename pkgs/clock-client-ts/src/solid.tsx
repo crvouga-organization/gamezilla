@@ -87,12 +87,16 @@ export function afterPaint(
 
 export function useShownChoice() {
   const frame = useOptionalFramePort();
-  const timers = useTimers();
+  const timers = useOptionalTimers();
   const [opening, setOpening] = createSignal<string | undefined>(undefined);
   let stop = (): void => undefined;
   onCleanup(() => stop());
   const openAfterShowing = (choice: string, open: () => void): void => {
     stop();
+    if (timers === undefined) {
+      open();
+      return;
+    }
     setOpening(choice);
     stop = afterPaint(frame, timers, () => {
       setOpening(undefined);

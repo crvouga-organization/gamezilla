@@ -1,3 +1,4 @@
+import { useShownChoice } from '@pkgs/clock-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { children, createMemo, Show } from 'solid-js';
 import { ActionBar } from '../action-bar/index';
@@ -52,6 +53,7 @@ function HeaderLeading(props: {
   onBack: () => void;
 }): JSX.Element {
   const chrome = useActionBarChrome();
+  const { opening, openAfterShowing } = useShownChoice();
   return (
     <>
       {props.leading}
@@ -59,7 +61,8 @@ function HeaderLeading(props: {
         <div class={['box', { '-ml-2': props.leading === undefined }]}>
           <BackIconButton
             size={Math.max(chrome().buttonSize, MIN_BACK_BUTTON_SIZE)}
-            onClick={() => props.onBack()}
+            onClick={() => openAfterShowing('back', props.onBack)}
+            busy={opening() !== undefined}
             dataSet={{ testid: 'nav-back' }}
           />
         </div>

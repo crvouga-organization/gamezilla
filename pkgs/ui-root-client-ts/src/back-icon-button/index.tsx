@@ -7,6 +7,8 @@ import { IconButton, iconButtonPixels } from '../icon-button/index';
 
 export type BackIconButtonProps = {
   onClick: () => void;
+  /** Shows the button pressed in while going back. */
+  busy?: boolean | undefined;
   /** Diameter in pixels. Defaults to 40. */
   size?: number | undefined;
   /** Plate color token. Defaults to none (transparent). */
@@ -41,6 +43,7 @@ export function BackIconButton(props: BackIconButtonProps): JSX.Element {
       size={iconButtonPixels(size())}
       background={props.background}
       onClick={() => props.onClick()}
+      busy={props.busy}
       cue="back"
       label={label()}
       aria-label={label()}

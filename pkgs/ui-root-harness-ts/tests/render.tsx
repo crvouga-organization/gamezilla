@@ -1,5 +1,5 @@
 import { setupI18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
@@ -12,6 +12,7 @@ type RenderOptions = {
   width?: number;
   height?: number;
   colorScheme?: ColorScheme;
+  frame?: FramePort;
 };
 
 export function renderUi(ui: () => JSX.Element, options: RenderOptions = {}) {
@@ -19,7 +20,11 @@ export function renderUi(ui: () => JSX.Element, options: RenderOptions = {}) {
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
   const result = render(() => (
     <I18nProvider i18n={i18n}>
-      <ClockProvider clock={harness.clock} timers={harness.timers}>
+      <ClockProvider
+        clock={harness.clock}
+        timers={harness.timers}
+        frame={options.frame}
+      >
         <ThemeProvider
           colorScheme={options.colorScheme ?? 'dark'}
           fixedLayout={{

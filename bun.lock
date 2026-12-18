@@ -7859,6 +7859,7 @@
       "name": "@pkgs/space-ui-client-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/clock-client-ts": "workspace:*",
         "@pkgs/game-ui-client-ts": "workspace:*",
         "@pkgs/lingui-solid-client-ts": "workspace:*",
         "@pkgs/ui-records-client-ts": "workspace:*",
