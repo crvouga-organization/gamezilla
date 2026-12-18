@@ -573,3 +573,36 @@ test('catalog globs cover every production defineTable file', () => {
   expect(missed).toEqual([]);
   expect(unhashed).toEqual([]);
 });
+
+test('module loader ignores type-only imports and non-TypeScript asset imports', () => {
+  const reads: string[] = [];
+  const files: Readonly<Record<string, string>> = {
+    'libs/example-shared-ts/src/query.ts': `import { sql } from '@pkgs/sql-root-shared-ts/sql';
+      import type { Unused } from './types';
+      import styles from './card.module.css';
+      export const q = sql\`SELECT id FROM books WHERE id = \${'b'}\`;
+      export const cls = styles;
+    `,
+    'libs/example-shared-ts/src/types.ts': 'export type Unused = string;\n',
+    'libs/example-shared-ts/src/card.module.css':
+      '.card { color: red; }\n@keyframes enter { from { opacity: 0; } }\n',
+  };
+  const found = sqlVerifyViolations(
+    [
+      {
+        path: 'libs/example-shared-ts/src/query.ts',
+        text: files['libs/example-shared-ts/src/query.ts'] ?? '',
+      },
+    ],
+    {
+      catalog: catalog(),
+      read: (path) => {
+        reads.push(path);
+        return files[path] ?? null;
+      },
+    }
+  );
+  expect(found).toEqual([]);
+  expect(reads).not.toContain('libs/example-shared-ts/src/types.ts');
+  expect(reads).not.toContain('libs/example-shared-ts/src/card.module.css');
+});
