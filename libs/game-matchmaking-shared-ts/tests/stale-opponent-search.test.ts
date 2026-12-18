@@ -13,6 +13,7 @@ import {
   matchmakingWaiting,
 } from '@pkgs/matchmaking-sql-shared-ts/tables';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
 
 // regression: stale-opponent-search-cannot-stop
 test('Stop clears an orphaned waiting search and preserves a newer search', async () => {
@@ -25,18 +26,23 @@ test('Stop clears an orphaned waiting search and preserves a newer search', asyn
   ]);
   const env = mutationEnvFor('guest', CASE_NOW_MS);
   const stop = (searchId: string) =>
-    db.transaction((tx) =>
-      stopFindingOpponentMutation.run(
-        { tx, env },
+    db.transaction(async (tx) => {
+      const wrapped = wrapMutationDb(tx, env);
+      await stopFindingOpponentMutation.run(
+        { tx: wrapped.tx, env },
         { searchId, requestId: searchId }
-      )
-    );
+      );
+      return wrapped.getCapture();
+    });
   try {
     await db.run(sql`INSERT INTO chess_opponent_searches
       (id, owner_id, search_id, standing, time_control, joined_at_ms)
       VALUES (${env.actorId}, ${env.actorId}, 'old', 'waiting', 'connect-four/10+5', ${CASE_NOW_MS - 3244197 * 1000})`);
     await expect(stop('other')).rejects.toThrow('no opponent search');
-    await stop('old');
+    const capture = await stop('old');
+    expect(
+      capture.images['chess_opponent_searches']?.map((row) => row['standing'])
+    ).toEqual(['ended']);
     expect(
       await db.query(
         sql<{
