@@ -17,12 +17,13 @@ import {
   handlePush,
 } from '@pkgs/sync-engine-client-ts/attach-push-handle';
 import { migrateLocalSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
+import { buildOptimisticFanout } from '@pkgs/sync-engine-client-ts/optimistic-fanout';
 import { createPushSubscriptions } from '@pkgs/sync-engine-client-ts/push-subscriptions';
 import { SubscriptionRuntime } from '@pkgs/sync-engine-client-ts/subscription-runtime';
 import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
 import { readLastPushSeq } from '@pkgs/sync-engine-shared-ts/push-applied';
 import type { QueryDef } from '@pkgs/sync-engine-shared-ts/queries-types';
-import { unexpectedCall } from './engine-doubles';
+import { emptySql, unexpectedCall } from './engine-doubles';
 
 afterEach(() => metrics.disable());
 
@@ -283,4 +284,31 @@ test('a fenced push after a sequence gap shows at once and resists a delayed old
   } finally {
     await h.cleanup();
   }
+});
+
+test('optimistic fanout skips system broadcast topics while keeping user topics', async () => {
+  const items = await buildOptimisticFanout({
+    db: emptySql(),
+    env: {
+      actorId: 'alice',
+      deviceId: 'phone',
+      accountId: 'alice',
+      isAnon: false,
+      now: () => new Date(0),
+      createId: () => 'id-1',
+    },
+    capture: {
+      tables: ['publications'],
+      ids: { publications: ['pub-1'] },
+      images: {
+        publications: [{ id: 'pub-1', owner_id: 'alice', status: 'published' }],
+      },
+    },
+    topicMap: {
+      publications: {
+        topics: () => ['user:alice', 'system:game-puzzle-content'],
+      },
+    },
+  });
+  expect(items.map((item) => item.topic)).toEqual(['user:alice']);
 });

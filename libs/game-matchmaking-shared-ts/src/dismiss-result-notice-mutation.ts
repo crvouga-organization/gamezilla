@@ -10,9 +10,9 @@ export async function dismissMultiplayerResultNotice(
   tx: SqlTx,
   notice: { readonly gameId: string; readonly userId: string },
   nowMs: number
-): Promise<void> {
+): Promise<readonly Record<string, unknown>[]> {
   await new MultiplayerGameRepository(tx).owned(notice.gameId, notice.userId);
-  await dismissOwnNotification(
+  return dismissOwnNotification(
     tx,
     {
       id: buildNotificationId(

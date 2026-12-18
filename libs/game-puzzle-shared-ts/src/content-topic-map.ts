@@ -1,34 +1,50 @@
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import type {
+  TopicMap,
+  TopicMapCtx,
+} from '@pkgs/sync-engine-shared-ts/topic-map';
 import { ATTEMPT_TOPIC_MAP } from './attempt-topic-map';
 
 export const puzzleContentTopic = 'system:game-puzzle-content' as const;
 export const puzzlePlatformContentTopic =
   'system:game-puzzle-platform-content' as const;
 
+function ownerTopics(
+  row: Record<string, unknown>,
+  ctx: TopicMapCtx
+): readonly Topic[] {
+  const owner = row['owner_id'];
+  const id =
+    typeof owner === 'string' && owner.length > 0 ? owner : ctx.actorId;
+  return id.length > 0 ? [`user:${id}`] : [];
+}
+
+function publicContentTopics(
+  row: Record<string, unknown>,
+  ctx: TopicMapCtx
+): readonly Topic[] {
+  return [...ownerTopics(row, ctx), puzzleContentTopic];
+}
+
 export const CONTENT_TOPIC_MAP = {
   ...ATTEMPT_TOPIC_MAP,
   puzzle_content_documents: {
-    topics: (_row, ctx) => [`user:${ctx.actorId}`],
+    topics: ownerTopics,
     fallbackTopics: (ctx) => [`user:${ctx.actorId}`],
-    rowImage: { publish: () => false },
   },
   puzzle_content_publications: {
-    topics: (_row, ctx) => [`user:${ctx.actorId}`, puzzleContentTopic],
+    topics: publicContentTopics,
     fallbackTopics: (ctx) => [`user:${ctx.actorId}`, puzzleContentTopic],
-    rowImage: { publish: () => false },
   },
   puzzle_content_drafts: {
-    topics: (_row, ctx) => [`user:${ctx.actorId}`],
-    rowImage: { publish: () => false },
+    topics: ownerTopics,
   },
   puzzle_content_revisions: {
-    topics: (_row, ctx) => [`user:${ctx.actorId}`, puzzleContentTopic],
+    topics: publicContentTopics,
     fallbackTopics: () => [puzzleContentTopic],
-    rowImage: { publish: () => false },
   },
   puzzle_content_pack_items: {
-    topics: (_row, ctx) => [`user:${ctx.actorId}`, puzzleContentTopic],
+    topics: publicContentTopics,
     fallbackTopics: () => [puzzleContentTopic],
-    rowImage: { publish: () => false },
   },
 } satisfies TopicMap;

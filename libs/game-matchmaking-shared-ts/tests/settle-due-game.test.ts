@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { changeMultiplayerAvailability } from '@libs/game-matchmaking-shared-ts/multiplayer-availability';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { settleDueGame } from '@libs/game-matchmaking-shared-ts/settle-due-game';
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
@@ -134,3 +135,18 @@ test.each([
     }
   }
 );
+
+test('an unchanged availability transition notifies no players', async () => {
+  const db = await openConformanceDb(TABLES);
+  try {
+    await seedMultiplayerGame(db, { ...DUE, white_ms: 60_000 });
+    const notified = await changeMultiplayerAvailability(
+      db,
+      { gameId: DUE.id, available: true, nowMs: 500, createId: () => 'id' },
+      GAMES
+    );
+    expect(notified).toEqual([]);
+  } finally {
+    await db.disconnect();
+  }
+});
