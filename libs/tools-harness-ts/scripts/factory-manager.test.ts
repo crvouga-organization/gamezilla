@@ -31,9 +31,10 @@ function managerConfig(value: unknown): {
   readonly managerPrompt: string;
 } | null {
   if (!isRecord(value) || !hasManagerKeys(value)) return null;
-  const lines = stringLines(value.managerPrompt);
-  if (typeof value.intervalMs !== 'number' || lines === null) return null;
-  return { intervalMs: value.intervalMs, managerPrompt: lines.join('\n') };
+  const intervalMs = value['intervalMs'];
+  const lines = stringLines(value['managerPrompt']);
+  if (typeof intervalMs !== 'number' || lines === null) return null;
+  return { intervalMs, managerPrompt: lines.join('\n') };
 }
 
 test('checked-in factory manager config prefers Grok, then the personal Claude account', () => {
