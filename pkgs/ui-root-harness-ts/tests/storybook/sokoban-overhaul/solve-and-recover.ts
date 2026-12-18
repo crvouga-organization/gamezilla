@@ -63,9 +63,7 @@ async function solveBoard(page: Page, board: Locator, resting: ControlTops) {
   await page
     .locator('#storybook-root')
     .evaluate((root) =>
-      root.dispatchEvent(
-        new CustomEvent('advance-story-time', { detail: 1250 })
-      )
+      root.dispatchEvent(new CustomEvent('advance-story-time', { detail: 600 }))
     );
   await expect(
     page.getByRole('button', { name: 'Undo', exact: true })
