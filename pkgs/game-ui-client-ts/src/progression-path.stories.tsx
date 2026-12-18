@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { ProgressionPath } from './index';
 import {
   learnAhead,
   learnNow,
@@ -7,7 +6,8 @@ import {
   puzzleGrove,
   puzzleLocked,
   puzzleTiers,
-} from './progression-path.example';
+} from '../storybook/progression-path/fixtures';
+import { ProgressionPath } from './progression-path.example';
 
 const meta = {
   id: 'screens-progression-path',

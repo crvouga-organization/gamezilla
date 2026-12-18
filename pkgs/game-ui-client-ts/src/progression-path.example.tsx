@@ -8,10 +8,10 @@ import { P } from '@pkgs/ui-root-client-ts/text';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { createUniqueId, For, onSettled, Show } from 'solid-js';
-import type { ProgressionGlyph } from './progression-glyphs';
-import { ProgressionGlyphArt } from './progression-glyphs';
-import styles from './progression-path.module.css';
-import tileStyles from './progression-tile.module.css';
+import type { ProgressionGlyph } from '../storybook/progression-path/progression-glyphs';
+import { ProgressionGlyphArt } from '../storybook/progression-path/progression-glyphs';
+import styles from '../storybook/progression-path/progression-path.module.css';
+import tileStyles from '../storybook/progression-path/progression-tile.module.css';
 
 export type ProgressionMark =
   | 'done'

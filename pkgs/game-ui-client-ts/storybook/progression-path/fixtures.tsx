@@ -4,7 +4,7 @@ import type {
   ProgressionPathProps,
   ProgressionStretch,
   ProgressionTheme,
-} from './index';
+} from '../../src/progression-path.example';
 
 type Handlers = Partial<Pick<ProgressionPathProps, 'onAction' | 'onOpenList'>>;
 

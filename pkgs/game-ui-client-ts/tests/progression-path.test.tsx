@@ -1,12 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ProgressionPath } from '@pkgs/game-ui-client-ts/progression-path';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { cleanup, fireEvent } from '@solidjs/testing-library';
-import {
-  learnNow,
-  puzzleGrove,
-} from '../src/progression-path/progression-path.example';
+import { ProgressionPath } from '../src/progression-path.example';
+import { learnNow, puzzleGrove } from '../storybook/progression-path/fixtures';
 
 afterEach(cleanup);
 
