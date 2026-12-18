@@ -6,6 +6,7 @@ import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 const ROOM_TICKET_LIFETIME_MS = 60_000;
 const MAX_ROOM_TICKET_LENGTH = 4096;
 const ROOM_TICKET_PATTERN = /^([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{43})$/;
+const ROOM_TICKET_TRANSACTION_MODE = 'read-committed';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
@@ -78,7 +79,7 @@ export async function mintRoomTicket({
       INSERT INTO auth_issued_room_tickets (id, device_id, expires_at)
       VALUES (${jti}, ${deviceId}, ${expiresAt})
     `);
-  });
+  }, ROOM_TICKET_TRANSACTION_MODE);
   return `${payload}.${encodeBase64Url(new Uint8Array(signature))}`;
 }
 
@@ -134,7 +135,7 @@ async function consumeRoomTicket(
       RETURNING id
     `);
     return inserted.length === 1;
-  });
+  }, ROOM_TICKET_TRANSACTION_MODE);
 }
 
 async function readSignedClaims(ticket: string): Promise<unknown> {
