@@ -1,0 +1,265 @@
+import { expect, test } from 'bun:test';
+import { CLIENT_CONFIG_TABLES } from '@libs/app-config-shared-ts/tables';
+import { setOutboxConsumerRegistry } from '@libs/app-root-server-ts/outbox-drain';
+import { createRequestDbMiddleware } from '@libs/app-root-server-ts/request-db-middleware';
+import { createServerHosts } from '@libs/app-root-server-ts/server-hosts';
+import { createSyncApp } from '@libs/app-root-server-ts/sync-app';
+import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
+import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
+import { composeSubs } from '@libs/sub-shared-ts/compose';
+import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
+import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
+import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
+import { createInMemoryPubSub } from '@pkgs/pubsub-root-shared-ts/in-memory';
+import { RecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
+import sql from '@pkgs/sql-root-shared-ts/sql';
+import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+import {
+  SYNC_PROTOCOL_HEADER,
+  SYNC_PROTOCOL_VERSION,
+} from '@pkgs/sync-engine-shared-ts/v2';
+import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+import { Hono } from 'hono';
+
+const DEVICE_ID = '11111111-1111-4111-8111-111111111111';
+const AT = '2026-12-13T00:00:00.000Z';
+const PERMISSION_READ = 'FROM client_config';
+const PRIVACY_READ = 'SELECT deleted_at FROM auth_users';
+const CLAIM = 'INSERT INTO sync_engine_mutations_applied';
+const RECORD = 'INSERT INTO sync_engine_observability_events';
+const TOPIC_NUMBER = 'INSERT INTO sync_engine_topic_seq';
+const SERVER_READ = 'SELECT is_anon FROM auth_users';
+
+type Statement = { readonly text: string; readonly wave: number };
+
+function recordingDatabase(db: SqlClient) {
+  const statements: Statement[] = [];
+  let inFlight = 0;
+  let wave = 0;
+  const record = async <T>(text: string, run: () => Promise<T>) => {
+    if (inFlight === 0) wave += 1;
+    inFlight += 1;
+    statements.push({ text: text.replace(/\s+/g, ' ').trim(), wave });
+    try {
+      await new Promise((resolve) => setImmediate(resolve));
+      return await run();
+    } finally {
+      inFlight -= 1;
+    }
+  };
+  const statementsOf = (inner: SqlClient): SqlClient => ({
+    connect: () => inner.connect(),
+    disconnect: () => Promise.resolve(),
+    prepare: (q) => inner.prepare(q),
+    query: (q) => record(q.sql, () => inner.query(q)),
+    run: (q) => record(q.sql, () => inner.run(q)),
+    transaction: (body, mode) => inner.transaction(body, mode),
+  });
+  const client: SqlClient = {
+    ...statementsOf(db),
+    transaction: (body, mode) =>
+      db.transaction((tx) => body(statementsOf(tx)), mode),
+  };
+  const dump = () => statements.map(x=>`${x.wave}: ${x.text.slice(0,110)}`).join('\n');
+  const waveOf = (fragment: string): number | undefined =>
+    statements.find((statement) => statement.text.includes(fragment))?.wave;
+  return { client, waveOf, dump };
+}
+
+async function openGuestDatabase() {
+  const db = SqlClientImplBunSqlite.open(':memory:');
+  await db.connect();
+  await reconcileSqliteSchema(db, syncEngineServerSchema);
+  await reconcileSqliteSchema(
+    db,
+    registerTables([...CLIENT_CONFIG_TABLES, ...AUTH_TABLES])
+  );
+  await reconcileOutbox(db);
+  await db.run(
+    sql`INSERT INTO auth_users (id, is_anon, created_at, updated_at) VALUES (${'guest'}, ${1}, ${AT}, ${AT})`
+  );
+  await db.run(
+    sql`INSERT INTO auth_devices (id, user_id, created_at, updated_at) VALUES (${DEVICE_ID}, ${'guest'}, ${AT}, ${AT})`
+  );
+  return db;
+}
+
+function saveApp(args: {
+  readonly name: string;
+  readonly refusedByPrivacy: boolean;
+}) {
+  const ran: string[] = [];
+  const mutation = defineMutation({
+    name: args.name,
+    args: {
+      '~standard': {
+        version: 1,
+        vendor: 'example',
+        validate: () => ({ value: {} }),
+      },
+    },
+    async run(ctx) {
+      ran.push(args.name);
+      await ctx.tx.run(
+        sql`UPDATE auth_devices SET updated_at = ${AT} WHERE user_id = ${ctx.env.actorId}`
+      );
+    },
+  });
+  const app = composeSubs([
+    {
+      name: 'save',
+      tables: AUTH_TABLES,
+      topicMap: {
+        auth_devices: {
+          topics: () => ['user:guest'],
+          fallbackTopics: () => ['user:guest'],
+        },
+      },
+      queries: [],
+      mutations: async () => [mutation],
+      accountPrivacyGuard: () => async (ctx) => {
+        await ctx.tx.query(
+          sql<{
+            deleted_at: string | null;
+          }>`SELECT deleted_at FROM auth_users WHERE id = ${ctx.env.actorId}`
+        );
+        await ctx.tx.run(
+          sql`UPDATE auth_users SET updated_at = updated_at || '+' WHERE id = ${ctx.env.actorId}`
+        );
+        if (args.refusedByPrivacy)
+          throw new MutationError(
+            'account_deleted',
+            'This account was deleted'
+          );
+      },
+    },
+  ]);
+  return { app, ran };
+}
+
+async function saveServer(
+  client: SqlClient,
+  app: ReturnType<typeof saveApp>['app']
+) {
+  const ports = createHarnessAdapters({ seed: 1 });
+  const consumers = new OutboxConsumerRegistry();
+  setOutboxConsumerRegistry(consumers, app.topicMap);
+  const server = new Hono()
+    .use(
+      '*',
+      createRequestDbMiddleware(new RecordSecretStore({}), {
+        ...ports,
+        http: {
+          fetch: async () => {
+            throw new Error('unexpected HTTP');
+          },
+        },
+        objectStore: new ObjectStoreImplInMemory(),
+        authServer: {
+          provider: 'idp',
+          verifySessionToken: async () => null,
+          getUser: async () => null,
+          deleteUser: async () => {},
+        },
+        protection: 'standard',
+        skipDatabaseUrlPolicy: true,
+        openSqlClient: async () => client,
+        desiredClientConfig: null,
+      })
+    )
+    .route(
+      '/',
+      await createSyncApp({
+        app,
+        outboxConsumers: consumers,
+        authorizeServerMutation: async (ctx) => {
+          await ctx.tx.query(
+            sql<{
+              is_anon: number;
+            }>`SELECT is_anon FROM auth_users WHERE id = ${ctx.env.actorId}`
+          );
+        },
+        timers: ports.timers,
+        hosts: createServerHosts(),
+        now: ports.clock.now,
+        createId: ports.createId,
+        moderation: shippedModerationRules(),
+        pubsub: createInMemoryPubSub({ logger: createNoopLogger() }),
+      })
+    );
+  return { server, ports };
+}
+
+function saveRequest(name: string, atMs: number): RequestInit {
+  return {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-anon-id': DEVICE_ID,
+      [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
+    },
+    body: JSON.stringify({
+      mutations: [
+        {
+          id: 'm-1',
+          name,
+          args: '{}',
+          clientId: 'c-1',
+          seq: 1,
+          createdAt: new Date(atMs).toISOString(),
+          originTraceparent: null,
+        },
+      ],
+    }),
+  };
+}
+
+async function save(args: {
+  readonly name: string;
+  readonly refusedByPrivacy?: boolean;
+  readonly sends?: number;
+}) {
+  const db = await openGuestDatabase();
+  const recorded = recordingDatabase(db);
+  const { app, ran } = saveApp({
+    name: args.name,
+    refusedByPrivacy: args.refusedByPrivacy === true,
+  });
+  const { server, ports } = await saveServer(recorded.client, app);
+  let body: unknown;
+  for (let sent = 0; sent < (args.sends ?? 1); sent += 1) {
+    const response = await server.request(
+      '/mutations',
+      saveRequest(args.name, ports.clock.now())
+    );
+    body = await response.json();
+  }
+  const events = await db.query(
+    sql<{
+      event_name: string;
+    }>`SELECT event_name FROM sync_engine_observability_events`
+  );
+  const [account] = await db.query(
+    sql<{
+      updated_at: string;
+    }>`SELECT updated_at FROM auth_users WHERE id = ${'guest'}`
+  );
+  await db.disconnect();
+  return {
+    body,
+    ran,
+    events: events.map((event) => event.event_name),
+    guardWrites: account?.updated_at.slice(AT.length),
+    waveOf: recorded.waveOf,
+    dump: recorded.dump,
+  };
+}
+
+test('dump', async () => { const saved = await save({ name: 'startSpace' }); console.log(saved.dump()); });
