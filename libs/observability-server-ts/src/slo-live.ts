@@ -83,6 +83,38 @@ function goodSample(indicator: MetricIndicator, value: number): boolean {
     : value >= 1;
 }
 
+type Run = {
+  atMs: number;
+  good: boolean;
+  checks: Set<string>;
+  slow: Set<string>;
+};
+
+function addPoint(input: {
+  readonly runs: Map<number, Run>;
+  readonly indicator: MetricIndicator;
+  readonly labels: Readonly<Record<string, string>>;
+  readonly point: { readonly atMs: number; readonly value: number };
+}): void {
+  const { runs, indicator, labels, point } = input;
+  const key = runOf(indicator, point.atMs);
+  const good = goodSample(indicator, point.value);
+  const seen = runs.get(key);
+  const checks = seen?.checks ?? new Set<string>();
+  const slow = seen?.slow ?? new Set<string>();
+  const check = labels[labelOf(SYNTHETIC_CHECK_DIMENSION)];
+  if (check !== undefined) checks.add(check);
+  const sliced =
+    indicator.sliceBy === null ? undefined : labels[labelOf(indicator.sliceBy)];
+  if (!good && sliced !== undefined) slow.add(sliced);
+  runs.set(key, {
+    checks,
+    slow,
+    atMs: Math.max(seen?.atMs ?? point.atMs, point.atMs),
+    good: (seen?.good ?? true) && good,
+  });
+}
+
 function samplesOf(
   indicator: MetricIndicator,
   environment: string,
@@ -98,29 +130,17 @@ function samplesOf(
       indicator.scope.find(
         (scope) => scope.dimension === SYNTHETIC_CHECK_DIMENSION
       )?.values ?? [];
-    const runs = new Map<
-      number,
-      { atMs: number; good: boolean; checks: Set<string> }
-    >();
+    const runs = new Map<number, Run>();
     for (const each of series) {
       for (const point of each.points) {
-        const key = runOf(indicator, point.atMs);
-        const good = goodSample(indicator, point.value);
-        const seen = runs.get(key);
-        const checks = seen?.checks ?? new Set<string>();
-        const check = each.labels[labelOf(SYNTHETIC_CHECK_DIMENSION)];
-        if (check !== undefined) checks.add(check);
-        runs.set(key, {
-          checks,
-          atMs: Math.max(seen?.atMs ?? point.atMs, point.atMs),
-          good: (seen?.good ?? true) && good,
-        });
+        addPoint({ runs, indicator, labels: each.labels, point });
       }
     }
     const events = [...runs.values()]
       .map((run) => ({
         atMs: run.atMs,
         good: run.good && expected.every((check) => run.checks.has(check)),
+        ...(run.slow.size === 0 ? {} : { slow: [...run.slow].sort() }),
       }))
       .sort((a, b) => a.atMs - b.atMs);
     return { kind: 'events', events };
