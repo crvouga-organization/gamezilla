@@ -3,7 +3,7 @@ import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcil
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { storeMutationChoice } from '@pkgs/sync-engine-client-ts/store-mutation-choice';
+import { storeMutationChoice } from '@pkgs/sync-engine-client-ts/apply-queued-mutation';
 import { pendingNote } from '@pkgs/sync-engine-harness-ts/mutations';
 import { exampleAppSchema } from '@pkgs/sync-engine-harness-ts/schema';
 import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';

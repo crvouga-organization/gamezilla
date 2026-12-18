@@ -8,7 +8,6 @@
     "**/pkgs/sync-engine-shared-ts/src/inject-managed-columns.ts",
     "**/pkgs/sync-engine-shared-ts/src/managed-columns.ts",
     "**/pkgs/sync-engine-shared-ts/src/soft-delete.ts",
-    "**/pkgs/sync-engine-shared-ts/src/table-policy.ts",
     "**/pkgs/sync-engine-shared-ts/src/with-framework-mutations.ts",
     "**/pkgs/sync-engine-shared-ts/src/wrap-mutation-db.ts",
     "**/pkgs/sync-engine-shared-ts/src/app-lifecycle.ts",
@@ -25,7 +24,6 @@
     "**/pkgs/sync-engine-shared-ts/src/inject-managed-columns.ts",
     "**/pkgs/sync-engine-shared-ts/src/managed-columns.ts",
     "**/pkgs/sync-engine-shared-ts/src/soft-delete.ts",
-    "**/pkgs/sync-engine-shared-ts/src/table-policy.ts",
     "**/pkgs/sync-engine-shared-ts/src/with-framework-mutations.ts",
     "**/pkgs/sync-engine-shared-ts/src/wrap-mutation-db.ts",
     "**/pkgs/sync-engine-shared-ts/src/app-lifecycle.ts",
@@ -42,7 +40,6 @@
     "!**/pkgs/sync-engine-shared-ts/src/inject-managed-columns.ts",
     "!**/pkgs/sync-engine-shared-ts/src/managed-columns.ts",
     "!**/pkgs/sync-engine-shared-ts/src/soft-delete.ts",
-    "!**/pkgs/sync-engine-shared-ts/src/table-policy.ts",
     "!**/pkgs/sync-engine-shared-ts/src/with-framework-mutations.ts",
     "!**/pkgs/sync-engine-shared-ts/src/wrap-mutation-db.ts"
   ],

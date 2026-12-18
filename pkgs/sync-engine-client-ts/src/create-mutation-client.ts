@@ -30,12 +30,12 @@ import {
   nextUniqueMutationId,
   type QueuedMutationOutcome,
   type QueueMutationArgs,
+  storeLocalRefusal,
   writeQueuedMutation,
 } from './apply-queued-mutation';
 import { bindTxToDb } from './merge-upsert';
 import type { MutationVerdict } from './mutation-status';
 import { OFFLINE_REFUSAL } from './online-only-refusal';
-import { storeLocalRefusal } from './store-mutation-choice';
 
 export const LOCAL_WRITE_CAPTURE = deferredModule(
   () => import('@pkgs/sync-engine-shared-ts/write-capture')
@@ -47,7 +47,7 @@ export const AST_MUTATION_SQL = deferredModule(
 export async function prefetchMutationCapture(): Promise<void> {
   await Promise.all([
     LOCAL_WRITE_CAPTURE.load(),
-    import('./coalesce-local-write'),
+    import('./apply-queued-mutation'),
   ]);
 }
 
