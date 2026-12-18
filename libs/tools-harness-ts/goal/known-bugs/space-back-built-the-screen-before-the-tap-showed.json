@@ -1,0 +1,4 @@
+{
+  "summary": "the-app-answers-instantly: tapping back in an open space's bar built the games list inside the tap, 56 to 72 ms on a phone slowed 4 times with the handler itself under 5 ms. The bar's buttons are now marked as pressed and painted before the screen is built.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/space-bar-shown-press.test.tsx"
+}
