@@ -451,3 +451,36 @@ test('the health address says whether a bug report sent now would become an issu
     reason: 'the issue destination refused',
   });
 });
+
+test('a new bug report asks the issue tracker whether it was received and how many are sent today at the same time', async () => {
+  const { clock } = createHarnessClock({
+    startMs: Date.parse('2026-03-02T10:00:00.000Z'),
+  });
+  const { records, attachments } = objectStoreBugReportStore(
+    new ObjectStoreImplInMemory(),
+    clock
+  );
+  let counting = false;
+  let countedWhileFinding = false;
+  const app = createBugReportHttpApp({
+    store: {
+      records: {
+        ...records,
+        async find(id) {
+          for (let tick = 0; tick < 10; tick++) await Promise.resolve();
+          countedWhileFinding = counting;
+          return records.find(id);
+        },
+        countOnDay(day, reporterId) {
+          counting = true;
+          return records.countOnDay(day, reporterId);
+        },
+      },
+      attachments,
+    },
+    clock,
+    allowedOrigins: [ORIGIN],
+  });
+  expect((await sendFor(app, clock)(1)).status).toBe(201);
+  expect(countedWhileFinding).toBe(true);
+});
