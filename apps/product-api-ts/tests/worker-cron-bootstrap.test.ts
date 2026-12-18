@@ -87,6 +87,17 @@ test('each cron tick touches the live-update hub before it can be evicted', asyn
   expect(result).toMatchObject({ hubPublishes: 2 });
 }, 60_000);
 
+// regression: sign-in-request-waits-for-the-whole-app-to-boot
+test('a preflight starts the app without holding its own answer', async () => {
+  const { result } = await runWorker('--preflight');
+  expect(result).toEqual({
+    status: 204,
+    composedWhenAnswered: 0,
+    composed: 1,
+    opened: 0,
+  });
+}, 60_000);
+
 function arrayField(value: unknown, key: string): readonly unknown[] {
   if (typeof value !== 'object' || value === null || !(key in value))
     throw new Error(`Missing ${key} in worker metrics`);
