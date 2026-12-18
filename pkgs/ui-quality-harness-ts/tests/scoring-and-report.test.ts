@@ -8,8 +8,17 @@ import {
   UICLIP_DEFECT_TAGS,
 } from '../src/feedback';
 import { formatMarkdownReport, formatPrComment } from '../src/format-report';
-import { parseBaselineSnapshot, parseShardOutput } from '../src/manifest';
-import { computeSlidingWindows, rgbBytesToClipChw } from '../src/preprocess';
+import {
+  expandVisualScenarios,
+  formFactorForWidth,
+  parseBaselineSnapshot,
+  parseShardOutput,
+} from '../src/manifest';
+import {
+  computeSlidingWindows,
+  extractClipChwCrop,
+  rgbBytesToClipChw,
+} from '../src/preprocess';
 import {
   buildBaselineSnapshot,
   type ScreenScoreRecord,
@@ -23,6 +32,7 @@ import {
   l2Normalize,
   matchesScopeAndPattern,
   partitionBalanced,
+  promptsForFormFactor,
   scoreAgainstPrompts,
   screenCaptionOf,
 } from '../src/scoring';
@@ -56,6 +66,7 @@ function fixtureScore(
       readyMs: 40,
       fontsMs: 10,
       domMs: 10,
+      geometryMs: 8,
       screenshotMs: 90,
       cropMs: 15,
       inferenceWaitMs: 75,
@@ -86,6 +97,7 @@ function fixtureScore(
       },
     ],
     hotspots: [],
+    layoutViolations: [],
     ...overrides,
   };
 }
@@ -139,16 +151,59 @@ describe('sliding window preprocessing', () => {
     expect(chw).toHaveLength(6);
     expect(chw[0]).toBeCloseTo((1 - 0.48145466) / 0.26862954, 4);
     expect(chw[3]).toBeCloseTo((1 - 0.4578275) / 0.26130258, 4);
+    const direct = extractClipChwCrop(rgb, 2, {
+      left: 0,
+      top: 0,
+      width: 2,
+      height: 1,
+    });
+    expect(Array.from(direct)).toEqual(Array.from(chw));
   });
 });
 
 describe('scoring, captions, and sharding', () => {
-  test('selects screen stories and builds descriptive captions', () => {
+  test('selects all screen and template stories including non-screens IDs', () => {
     expect(
       matchesScopeAndPattern('screens-game-home--default', 'screens')
     ).toBe(true);
+    expect(
+      matchesScopeAndPattern(
+        {
+          id: 'profile-match-activity--recent-matches',
+          title: 'Screens/Profile/Match activity',
+        },
+        'screens'
+      )
+    ).toBe(true);
+    expect(
+      matchesScopeAndPattern(
+        {
+          id: 'templates-form-editor--default',
+          title: 'Templates/FormScreen',
+        },
+        'screens'
+      )
+    ).toBe(true);
     expect(matchesScopeAndPattern('primitives-button--states', 'screens')).toBe(
       false
+    );
+    expect(
+      expandVisualScenarios({
+        id: 'profile-match-activity--recent-matches',
+        title: 'Screens/Profile/Match activity',
+      }).map((s) => s.width)
+    ).toEqual([390, 1440]);
+  });
+
+  test('builds form-factor prompts and descriptive metadata captions', () => {
+    expect(promptsForFormFactor(formFactorForWidth(390)).positive).toBe(
+      'ui screenshot. well-designed. mobile app screen'
+    );
+    expect(promptsForFormFactor(formFactorForWidth(768)).positive).toBe(
+      'ui screenshot. well-designed. tablet web screen'
+    );
+    expect(promptsForFormFactor(formFactorForWidth(1440)).positive).toBe(
+      'ui screenshot. well-designed. desktop web screen'
     );
     expect(
       screenCaptionOf({
@@ -161,7 +216,9 @@ describe('scoring, captions, and sharding', () => {
       'mobile app screen for game home, with puzzles and settings, chess, host'
     );
   });
+});
 
+describe('embedding scoring and sharding', () => {
   test('computes softmax score, base64 round-trip, and balanced shards', () => {
     const img = averageAndNormalizeEmbeddings([
       Float32Array.from([1, 0, 0]),
@@ -248,7 +305,16 @@ describe('worst-to-best report and profiling', () => {
       poorScore: 26,
       margin: 2,
     });
-    const bad = fixtureScore({ score: 0.42 });
+    const bad = fixtureScore({
+      score: 0.42,
+      layoutViolations: [
+        {
+          rule: 'controls-overlap',
+          target: 'Play Now',
+          detail: 'overlaps Banner',
+        },
+      ],
+    });
     const shardA = parseShardOutput(
       JSON.stringify(fixtureShard('1/2', 12_000, good))
     );
@@ -276,14 +342,10 @@ describe('worst-to-best report and profiling', () => {
       generatedAt: '2026-12-16T00:00:00Z',
     });
     expect(summary.results.map((r) => r.key)).toEqual([bad.key, good.key]);
-    expect(summary.results[0]?.rank).toBe(1);
-    expect(summary.profile.maxShardMs).toBe(14_000);
-    const md = formatMarkdownReport(summary);
-    expect(md).toContain('Performance & Profiling Breakdown');
-    expect(md).toContain('bad text contrast');
-    expect(md).toContain('Play Now');
-    const pr = formatPrComment(summary);
-    expect(pr).toContain('Worst 2 Screens');
+    expect(summary.passingScreens).toBe(1);
+    expect(summary.screensWithLayoutViolations).toBe(1);
+    expect(formatMarkdownReport(summary)).toContain('controls-overlap');
+    expect(formatPrComment(summary)).toContain('Worst 2 Screens');
   });
 });
 

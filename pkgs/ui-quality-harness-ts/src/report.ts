@@ -4,11 +4,20 @@ import type {
   PatchHotspot,
 } from './feedback';
 
+export const UICLIP_PASS_THRESHOLD = 0.5;
+
+export type LayoutViolation = {
+  readonly rule: string;
+  readonly target: string;
+  readonly detail: string;
+};
+
 export type ScreenTimings = {
   readonly navMs: number;
   readonly readyMs: number;
   readonly fontsMs: number;
   readonly domMs: number;
+  readonly geometryMs: number;
   readonly screenshotMs: number;
   readonly cropMs: number;
   readonly inferenceWaitMs: number;
@@ -33,7 +42,9 @@ export type ScreenScoreRecord = {
   readonly feedbackWords: readonly DefectFeedbackItem[];
   readonly highlightedElements: readonly HighlightedElement[];
   readonly hotspots: readonly PatchHotspot[];
+  readonly layoutViolations: readonly LayoutViolation[];
   readonly thumbnail?: string;
+  readonly rawScreenshot?: string;
 };
 
 export type ShardProfile = {
@@ -132,6 +143,10 @@ export type UiQualitySummary = {
   readonly modelId: string;
   readonly revision: string;
   readonly totalScreens: number;
+  readonly passingScreens: number;
+  readonly failingScoreScreens: number;
+  readonly screensWithLayoutViolations: number;
+  readonly totalLayoutViolations: number;
   readonly errorCount: number;
   readonly totalCrops: number;
   readonly maxShardMs: number;
@@ -175,6 +190,7 @@ export function sumScreenTimings(
     readyMs: 0,
     fontsMs: 0,
     domMs: 0,
+    geometryMs: 0,
     screenshotMs: 0,
     cropMs: 0,
     inferenceWaitMs: 0,
@@ -186,6 +202,7 @@ export function sumScreenTimings(
     sum.readyMs += item.timings.readyMs;
     sum.fontsMs += item.timings.fontsMs;
     sum.domMs += item.timings.domMs;
+    sum.geometryMs += item.timings.geometryMs;
     sum.screenshotMs += item.timings.screenshotMs;
     sum.cropMs += item.timings.cropMs;
     sum.inferenceWaitMs += item.timings.inferenceWaitMs;
@@ -287,6 +304,7 @@ function sumShardPhases(
     readyMs: 0,
     fontsMs: 0,
     domMs: 0,
+    geometryMs: 0,
     screenshotMs: 0,
     cropMs: 0,
     inferenceWaitMs: 0,
@@ -298,6 +316,7 @@ function sumShardPhases(
     phases.readyMs += s.profile.phases.readyMs;
     phases.fontsMs += s.profile.phases.fontsMs;
     phases.domMs += s.profile.phases.domMs;
+    phases.geometryMs += s.profile.phases.geometryMs;
     phases.screenshotMs += s.profile.phases.screenshotMs;
     phases.cropMs += s.profile.phases.cropMs;
     phases.inferenceWaitMs += s.profile.phases.inferenceWaitMs;
@@ -403,6 +422,28 @@ function rankScreens(
     });
 }
 
+function countQualityStats(ranked: readonly RankedScreen[]) {
+  let passingScreens = 0;
+  let failingScoreScreens = 0;
+  let screensWithLayoutViolations = 0;
+  let totalLayoutViolations = 0;
+  for (const item of ranked) {
+    const violations = item.layoutViolations.length;
+    totalLayoutViolations += violations;
+    if (violations > 0) screensWithLayoutViolations += 1;
+    if (item.score < UICLIP_PASS_THRESHOLD) failingScoreScreens += 1;
+    if (item.score >= UICLIP_PASS_THRESHOLD && violations === 0) {
+      passingScreens += 1;
+    }
+  }
+  return {
+    passingScreens,
+    failingScoreScreens,
+    screensWithLayoutViolations,
+    totalLayoutViolations,
+  };
+}
+
 export function summarizeShards(options: {
   readonly shards: readonly ShardOutput[];
   readonly baseline?: BaselineSnapshot;
@@ -425,6 +466,7 @@ export function summarizeShards(options: {
     modelId: first?.modelId ?? 'unknown',
     revision: first?.revision ?? 'unknown',
     totalScreens: ranked.length,
+    ...countQualityStats(ranked),
     errorCount: errors.length,
     totalCrops: options.shards.reduce((sum, s) => sum + s.totalCrops, 0),
     maxShardMs: Math.max(0, ...options.shards.map((s) => s.durationMs)),

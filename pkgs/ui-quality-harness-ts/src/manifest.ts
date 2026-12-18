@@ -6,6 +6,7 @@ import type {
 } from './feedback';
 import type {
   BaselineSnapshot,
+  LayoutViolation,
   ScreenScoreRecord,
   ScreenTimings,
   ShardOutput,
@@ -13,9 +14,16 @@ import type {
 } from './report';
 import {
   decodeFloat32Base64,
+  type FormFactor,
   type ScreenScenarioSpec,
   type UiClipScope,
 } from './scoring';
+
+export function formFactorForWidth(width: number): FormFactor {
+  if (width <= 480) return 'mobile';
+  if (width <= 900) return 'tablet';
+  return 'desktop';
+}
 
 const VIEWPORT_PHONE = { width: 390, height: 844 } as const;
 const VIEWPORT_TABLET = { width: 768, height: 1024 } as const;
@@ -33,9 +41,28 @@ const SPACE_STORY_VIEWPOINTS = [
 ] as const;
 
 export type ManifestScenario = ScreenScenarioSpec & {
-  readonly posEmbedding: string;
-  readonly negEmbedding: string;
+  readonly posEmbedding?: string;
+  readonly negEmbedding?: string;
 };
+
+export type ManifestPromptPair = {
+  readonly positive: string;
+  readonly negative: string;
+};
+
+export type ManifestPromptBank = Readonly<
+  Record<FormFactor, ManifestPromptPair>
+>;
+
+export type DecodedPromptBank = Readonly<
+  Record<
+    FormFactor,
+    {
+      readonly positive: Float32Array;
+      readonly negative: Float32Array;
+    }
+  >
+>;
 
 export type ManifestDefectBank = {
   readonly globalPoorEmbedding: string;
@@ -47,6 +74,7 @@ export type UiQualityManifest = {
   readonly revision: string;
   readonly scope: UiClipScope;
   readonly generatedAt: string;
+  readonly promptBank?: ManifestPromptBank;
   readonly defectBank: ManifestDefectBank;
   readonly scenarios: readonly ManifestScenario[];
 };
@@ -113,10 +141,13 @@ function expandGlobals(
 
 export function expandVisualScenarios(story: {
   readonly id: string;
+  readonly title?: string;
   readonly tags?: readonly string[];
 }): VisualScenario[] {
   const responsive =
     /^(templates|layouts|screens|space)-/.test(story.id) ||
+    story.title?.startsWith('Screens/') === true ||
+    story.title?.startsWith('Templates/') === true ||
     story.tags?.includes('viewport-responsive') === true;
   const widths: number[] = responsive
     ? [VIEWPORT_PHONE.width, VIEWPORT_DESKTOP.width]
@@ -182,20 +213,49 @@ function readStringMap(
   return out;
 }
 
+function parseFormFactor(value: unknown, width: number): FormFactor {
+  if (value === 'mobile' || value === 'tablet' || value === 'desktop') {
+    return value;
+  }
+  return formFactorForWidth(width);
+}
+
+function parsePromptPair(value: unknown): ManifestPromptPair {
+  if (!isRecord(value)) throw new TypeError('Prompt pair must be object');
+  return {
+    positive: readStringField(value, 'positive'),
+    negative: readStringField(value, 'negative'),
+  };
+}
+
+function parsePromptBank(value: unknown): ManifestPromptBank | undefined {
+  if (value === undefined) return undefined;
+  if (!isRecord(value)) throw new TypeError('Prompt bank must be object');
+  return {
+    mobile: parsePromptPair(value['mobile']),
+    tablet: parsePromptPair(value['tablet']),
+    desktop: parsePromptPair(value['desktop']),
+  };
+}
+
 function parseManifestScenario(value: unknown): ManifestScenario {
   if (!isRecord(value)) throw new TypeError('Manifest scenario is not object');
+  const width = readNumberField(value, 'width');
+  const posEmbedding = value['posEmbedding'];
+  const negEmbedding = value['negEmbedding'];
   return {
     key: readStringField(value, 'key'),
     storyId: readStringField(value, 'storyId'),
     title: readStringField(value, 'title'),
     storyName: readStringField(value, 'storyName'),
-    width: readNumberField(value, 'width'),
+    width,
     height: readNumberField(value, 'height'),
+    formFactor: parseFormFactor(value['formFactor'], width),
     suffix: readStringField(value, 'suffix'),
     globals: readStringMap(value, 'globals'),
     caption: readStringField(value, 'caption'),
-    posEmbedding: readStringField(value, 'posEmbedding'),
-    negEmbedding: readStringField(value, 'negEmbedding'),
+    ...(typeof posEmbedding === 'string' ? { posEmbedding } : {}),
+    ...(typeof negEmbedding === 'string' ? { negEmbedding } : {}),
   };
 }
 
@@ -212,11 +272,13 @@ export function parseUiQualityManifest(text: string): UiQualityManifest {
   ) {
     throw new TypeError('Malformed UI quality manifest header');
   }
+  const promptBank = parsePromptBank(parsed['promptBank']);
   return {
     modelId: readStringField(parsed, 'modelId'),
     revision: readStringField(parsed, 'revision'),
     scope,
     generatedAt: readStringField(parsed, 'generatedAt'),
+    ...(promptBank ? { promptBank } : {}),
     defectBank: {
       globalPoorEmbedding: readStringField(defectBank, 'globalPoorEmbedding'),
       tagEmbeddings: readStringMap(defectBank, 'tagEmbeddings'),
@@ -237,10 +299,20 @@ function parseTimings(value: unknown, fallbackMs: number): ScreenTimings {
     readyMs: optNum(rec, 'readyMs'),
     fontsMs: optNum(rec, 'fontsMs'),
     domMs: optNum(rec, 'domMs'),
+    geometryMs: optNum(rec, 'geometryMs'),
     screenshotMs: isRecord(value) ? optNum(rec, 'screenshotMs') : fallbackMs,
     cropMs: optNum(rec, 'cropMs'),
     inferenceWaitMs: optNum(rec, 'inferenceWaitMs'),
     totalMs: isRecord(value) ? optNum(rec, 'totalMs') : fallbackMs,
+  };
+}
+
+function parseLayoutViolation(value: unknown): LayoutViolation {
+  if (!isRecord(value)) throw new TypeError('Layout violation must be object');
+  return {
+    rule: readStringField(value, 'rule'),
+    target: readStringField(value, 'target'),
+    detail: readStringField(value, 'detail'),
   };
 }
 
@@ -289,6 +361,7 @@ function parseScoreRecord(value: unknown): ScreenScoreRecord {
   if (!isRecord(value)) throw new TypeError('Score record is not an object');
   const captureMs = readNumberField(value, 'captureMs');
   const thumbnail = value['thumbnail'];
+  const rawScreenshot = value['rawScreenshot'];
   return {
     key: readStringField(value, 'key'),
     storyId: readStringField(value, 'storyId'),
@@ -313,7 +386,11 @@ function parseScoreRecord(value: unknown): ScreenScoreRecord {
     hotspots: Array.isArray(value['hotspots'])
       ? value['hotspots'].map(parseHotspot)
       : [],
+    layoutViolations: Array.isArray(value['layoutViolations'])
+      ? value['layoutViolations'].map(parseLayoutViolation)
+      : [],
     ...(typeof thumbnail === 'string' ? { thumbnail } : {}),
+    ...(typeof rawScreenshot === 'string' ? { rawScreenshot } : {}),
   };
 }
 
@@ -391,6 +468,26 @@ export function parseBaselineSnapshot(text: string): BaselineSnapshot | null {
     modelId: readStringField(parsed, 'modelId'),
     revision: readStringField(parsed, 'revision'),
     scores,
+  };
+}
+
+export function decodePromptBank(
+  encoded: ManifestPromptBank | undefined
+): DecodedPromptBank | null {
+  if (!encoded) return null;
+  return {
+    mobile: {
+      positive: decodeFloat32Base64(encoded.mobile.positive),
+      negative: decodeFloat32Base64(encoded.mobile.negative),
+    },
+    tablet: {
+      positive: decodeFloat32Base64(encoded.tablet.positive),
+      negative: decodeFloat32Base64(encoded.tablet.negative),
+    },
+    desktop: {
+      positive: decodeFloat32Base64(encoded.desktop.positive),
+      negative: decodeFloat32Base64(encoded.desktop.negative),
+    },
   };
 }
 

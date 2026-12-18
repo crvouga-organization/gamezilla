@@ -2,13 +2,32 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import type { HighlightedElement, PatchHotspot } from '../src/feedback';
+import {
+  computePatchHotspots,
+  type DefectEmbeddingBank,
+  evaluateDefectFeedback,
+  type HighlightedElement,
+  highlightUiElements,
+  type PatchHotspot,
+} from '../src/feedback';
+import type { DecodedPromptBank, ManifestScenario } from '../src/manifest';
 import {
   computeSlidingWindows,
-  rgbBytesToClipChw,
+  extractClipChwCrop,
   type SlidingWindowPlan,
   UICLIP_IMAGE_SIZE,
 } from '../src/preprocess';
+import type { ScreenScoreRecord, ScreenTimings } from '../src/report';
+import { decodeFloat32Base64, scoreAgainstPrompts } from '../src/scoring';
+import type { captureStoryFrame } from './browser-pool';
+import type { VisionEncodingResult } from './vision-batcher';
+
+export type CapturedFrame = Awaited<ReturnType<typeof captureStoryFrame>>;
+
+export type ScoredOutcome = {
+  readonly record: ScreenScoreRecord;
+  readonly highlight: HighlightCandidate;
+};
 
 export type HighlightCandidate = {
   readonly key: string;
@@ -38,13 +57,29 @@ export type PreparedCropBatch = {
   readonly plan: SlidingWindowPlan;
 };
 
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const;
+
+function readPngDimensions(
+  buffer: Uint8Array
+): { readonly width: number; readonly height: number } | null {
+  if (buffer.byteLength < 24) return null;
+  for (let i = 0; i < PNG_SIGNATURE.length; i++) {
+    if (buffer[i] !== PNG_SIGNATURE[i]) return null;
+  }
+  const view = new DataView(buffer.buffer, buffer.byteOffset, 24);
+  const width = view.getUint32(16, false);
+  const height = view.getUint32(20, false);
+  return width > 0 && height > 0 ? { width, height } : null;
+}
+
 export async function screenshotToClipCrops(
   pngBuffer: Uint8Array,
   imageSize = UICLIP_IMAGE_SIZE
 ): Promise<PreparedCropBatch> {
-  const meta = await sharp(pngBuffer).metadata();
-  const width = meta.width ?? 0;
-  const height = meta.height ?? 0;
+  const fastDims = readPngDimensions(pngBuffer);
+  const dims = fastDims ?? (await sharp(pngBuffer).metadata());
+  const width = dims.width ?? 0;
+  const height = dims.height ?? 0;
   if (width <= 0 || height <= 0) {
     throw new Error('Captured screenshot has invalid dimensions');
   }
@@ -57,20 +92,131 @@ export async function screenshotToClipCrops(
     .removeAlpha()
     .raw()
     .toBuffer();
-  const rowStride = plan.resizedWidth * 3;
-  const crops: Float32Array[] = [];
-  for (const box of plan.crops) {
-    const patch = new Uint8Array(box.width * box.height * 3);
-    for (let y = 0; y < box.height; y++) {
-      const srcStart = (box.top + y) * rowStride + box.left * 3;
-      patch.set(
-        resized.subarray(srcStart, srcStart + box.width * 3),
-        y * box.width * 3
-      );
-    }
-    crops.push(rgbBytesToClipChw(patch, box.width, box.height));
-  }
+  const crops = plan.crops.map((box) =>
+    extractClipChwCrop(resized, plan.resizedWidth, box)
+  );
   return { crops, width, height, plan };
+}
+
+export function safeScreenshotName(key: string): string {
+  return `${key.replace(/[^a-zA-Z0-9._-]+/g, '_')}.png`;
+}
+
+export function writeRawScreenshot(
+  dir: string,
+  key: string,
+  png: Buffer
+): string {
+  mkdirSync(dir, { recursive: true });
+  const fileName = safeScreenshotName(key);
+  writeFileSync(join(dir, fileName), png);
+  return fileName;
+}
+
+function resolvePromptEmbeddings(
+  scenario: ManifestScenario,
+  promptBank: DecodedPromptBank | null
+): { readonly posEmb: Float32Array; readonly negEmb: Float32Array } {
+  if (promptBank) {
+    const pair = promptBank[scenario.formFactor];
+    return { posEmb: pair.positive, negEmb: pair.negative };
+  }
+  if (scenario.posEmbedding && scenario.negEmbedding) {
+    return {
+      posEmb: decodeFloat32Base64(scenario.posEmbedding),
+      negEmb: decodeFloat32Base64(scenario.negEmbedding),
+    };
+  }
+  throw new Error(`Missing prompt embeddings for ${scenario.key}`);
+}
+
+export function toScreenTimings(
+  frame: CapturedFrame,
+  cropMs: number,
+  inferenceWaitMs: number,
+  totalMs: number
+): ScreenTimings {
+  return {
+    navMs: Math.round(frame.navMs),
+    readyMs: Math.round(frame.readyMs),
+    fontsMs: Math.round(frame.fontsMs),
+    domMs: Math.round(frame.domMs),
+    geometryMs: Math.round(frame.geometryMs),
+    screenshotMs: Math.round(frame.screenshotMs),
+    cropMs: Math.round(cropMs),
+    inferenceWaitMs: Math.round(inferenceWaitMs),
+    totalMs,
+  };
+}
+
+function captureDurationMs(frame: CapturedFrame): number {
+  return Math.round(
+    frame.navMs +
+      frame.readyMs +
+      frame.fontsMs +
+      frame.domMs +
+      frame.geometryMs +
+      frame.screenshotMs
+  );
+}
+
+export function buildScoredOutcome(options: {
+  readonly scenario: ManifestScenario;
+  readonly frame: CapturedFrame;
+  readonly prepared: PreparedCropBatch;
+  readonly encoded: VisionEncodingResult;
+  readonly promptBank: DecodedPromptBank | null;
+  readonly defectBank: DefectEmbeddingBank;
+  readonly timings: ScreenTimings;
+  readonly rawScreenshot?: string;
+}): ScoredOutcome {
+  const { scenario, frame, prepared, encoded, defectBank } = options;
+  const { posEmb, negEmb } = resolvePromptEmbeddings(
+    scenario,
+    options.promptBank
+  );
+  const scored = scoreAgainstPrompts(encoded.imageEmbedding, posEmb, negEmb);
+  const hotspots = computePatchHotspots({
+    patchEmbeddings: encoded.patchEmbeddings,
+    plan: prepared.plan,
+    origWidth: prepared.width,
+    origHeight: prepared.height,
+    posEmbedding: posEmb,
+    negEmbedding: negEmb,
+    bank: defectBank,
+  });
+  const elements = highlightUiElements(frame.domElements, hotspots);
+  return {
+    highlight: {
+      key: scenario.key,
+      score: scored.score,
+      width: prepared.width,
+      height: prepared.height,
+      png: frame.png,
+      hotspots,
+      elements,
+    },
+    record: {
+      key: scenario.key,
+      storyId: scenario.storyId,
+      title: scenario.title,
+      storyName: scenario.storyName,
+      width: scenario.width,
+      height: scenario.height,
+      caption: scenario.caption,
+      crops: prepared.crops.length,
+      ...scored,
+      captureMs: captureDurationMs(frame),
+      timings: options.timings,
+      feedbackWords: evaluateDefectFeedback(encoded.imageEmbedding, defectBank),
+      highlightedElements: elements,
+      hotspots: hotspots.slice(0, 6),
+      layoutViolations: frame.layoutViolations,
+      ...(options.rawScreenshot
+        ? { rawScreenshot: options.rawScreenshot }
+        : {}),
+    },
+  };
 }
 
 type RgbColor = readonly [number, number, number];

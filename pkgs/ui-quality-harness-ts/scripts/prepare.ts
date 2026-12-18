@@ -11,14 +11,17 @@ import {
 } from '../src/feedback';
 import {
   expandVisualScenarios,
+  formFactorForWidth,
+  type ManifestPromptBank,
   type ManifestScenario,
   type UiQualityManifest,
 } from '../src/manifest';
 import {
   encodeFloat32Base64,
+  type FormFactor,
   l2Normalize,
   matchesScopeAndPattern,
-  promptsForCaption,
+  promptsForFormFactor,
   type ScreenScenarioSpec,
   type StoryCatalogEntry,
   screenCaptionOf,
@@ -88,7 +91,7 @@ function collectScenarios(options: {
 }): ScreenScenarioSpec[] {
   const scenarios: ScreenScenarioSpec[] = [];
   for (const story of options.stories) {
-    if (!matchesScopeAndPattern(story.id, options.scope, options.pattern)) {
+    if (!matchesScopeAndPattern(story, options.scope, options.pattern)) {
       continue;
     }
     for (const scenario of expandVisualScenarios(story)) {
@@ -99,6 +102,7 @@ function collectScenarios(options: {
         storyName: story.name,
         width: scenario.width,
         height: scenario.height,
+        formFactor: formFactorForWidth(scenario.width),
         suffix: scenario.suffix,
         globals: scenario.globals,
         caption: screenCaptionOf({
@@ -168,6 +172,34 @@ async function encodeAllPrompts(
   return embeddings;
 }
 
+const FORM_FACTORS: readonly FormFactor[] = ['mobile', 'tablet', 'desktop'];
+
+function buildScoringPrompts(): readonly string[] {
+  return FORM_FACTORS.flatMap((factor) => {
+    const pair = promptsForFormFactor(factor);
+    return [pair.positive, pair.negative];
+  });
+}
+
+function collectPromptBank(
+  encoded: ReadonlyMap<string, string>
+): ManifestPromptBank {
+  function pairFor(factor: FormFactor) {
+    const pair = promptsForFormFactor(factor);
+    const positive = encoded.get(pair.positive);
+    const negative = encoded.get(pair.negative);
+    if (!positive || !negative) {
+      throw new Error(`Missing encoded scoring prompt for ${factor}`);
+    }
+    return { positive, negative };
+  }
+  return {
+    mobile: pairFor('mobile'),
+    tablet: pairFor('tablet'),
+    desktop: pairFor('desktop'),
+  };
+}
+
 function buildDefectPrompts(): readonly string[] {
   return [
     UICLIP_GLOBAL_POOR_PROMPT,
@@ -205,32 +237,23 @@ export async function prepareManifest(options: {
     ...(options.pattern ? { pattern: options.pattern } : {}),
     ...(options.limit !== undefined ? { limit: options.limit } : {}),
   });
-  const uniquePrompts = new Set<string>(buildDefectPrompts());
-  for (const spec of specs) {
-    const pair = promptsForCaption(spec.caption);
-    uniquePrompts.add(pair.positive);
-    uniquePrompts.add(pair.negative);
-  }
+  const uniquePrompts = new Set<string>([
+    ...buildScoringPrompts(),
+    ...buildDefectPrompts(),
+  ]);
   const encoded = await encodeAllPrompts(
     models.textOnnx,
     models.vocabJson,
     models.mergesTxt,
     [...uniquePrompts]
   );
-  const scenarios: ManifestScenario[] = specs.map((spec) => {
-    const pair = promptsForCaption(spec.caption);
-    const posEmbedding = encoded.get(pair.positive);
-    const negEmbedding = encoded.get(pair.negative);
-    if (!posEmbedding || !negEmbedding) {
-      throw new Error(`Missing encoded prompt embedding for ${spec.key}`);
-    }
-    return { ...spec, posEmbedding, negEmbedding };
-  });
+  const scenarios: ManifestScenario[] = specs;
   const manifest: UiQualityManifest = {
     modelId: UICLIP_MODEL_ID,
     revision: UICLIP_REVISION,
     scope: options.scope,
     generatedAt: new Date().toISOString(),
+    promptBank: collectPromptBank(encoded),
     defectBank: collectDefectBank(encoded),
     scenarios,
   };

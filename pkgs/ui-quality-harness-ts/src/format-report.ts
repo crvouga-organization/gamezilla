@@ -29,12 +29,28 @@ function formatHighlightedElements(item: RankedScreen): string {
     .join('; ');
 }
 
+function formatLayoutViolations(item: RankedScreen): string {
+  if (item.layoutViolations.length === 0) return '—';
+  return item.layoutViolations
+    .slice(0, 2)
+    .map((v) => `${v.rule}: ${escapeCell(v.target)}`)
+    .join('; ');
+}
+
 function screenRow(item: RankedScreen): string {
-  return `| ${String(item.rank)} | \`${item.key}\` | ${String(item.width)}x${String(item.height)} | ${fmtPct(item.score)} | ${fmtDelta(item.delta)} | ${item.rawScore.toFixed(1)} (${item.margin >= 0 ? '+' : ''}${item.margin.toFixed(2)}) | ${escapeCell(formatFeedbackWords(item))} | ${escapeCell(formatHighlightedElements(item))} | ${String(item.timings.totalMs)}ms |`;
+  const layoutSuffix =
+    item.layoutViolations.length > 0
+      ? ` · **${String(item.layoutViolations.length)} layout** (${formatLayoutViolations(item)})`
+      : '';
+  return `| ${String(item.rank)} | \`${item.key}\` | ${String(item.width)}x${String(item.height)} | ${fmtPct(item.score)} | ${fmtDelta(item.delta)} | ${item.rawScore.toFixed(1)} (${item.margin >= 0 ? '+' : ''}${item.margin.toFixed(2)}) | ${escapeCell(formatFeedbackWords(item))}${layoutSuffix} | ${escapeCell(formatHighlightedElements(item))} | ${String(item.timings.totalMs)}ms |`;
 }
 
 function summaryMetricsSection(summary: UiQualitySummary): string[] {
   const p = summary.profile;
+  const passPct =
+    summary.totalScreens > 0
+      ? ((summary.passingScreens / summary.totalScreens) * 100).toFixed(1)
+      : '0.0';
   return [
     '## Automated UI Quality Report (UIClip + Storybook)',
     '',
@@ -43,6 +59,7 @@ function summaryMetricsSection(summary: UiQualitySummary): string[] {
     '| Metric | Value |',
     '| --- | --- |',
     `| Screens analyzed | **${String(summary.totalScreens)}** (${String(summary.totalCrops)} crops, ${String(summary.errorCount)} render errors) |`,
+    `| Passing (>= 50% & 0 layout issues) | **${String(summary.passingScreens)} / ${String(summary.totalScreens)} (${passPct}%)** · ${String(summary.failingScoreScreens)} below 50% · ${String(summary.screensWithLayoutViolations)} with layout violations (${String(summary.totalLayoutViolations)} total) |`,
     `| Score distribution | Min **${fmtPct(summary.minScore)}** · P10 **${fmtPct(summary.p10Score)}** · Median **${fmtPct(summary.medianScore)}** · Mean **${fmtPct(summary.meanScore)}** · P90 **${fmtPct(summary.p90Score)}** · Max **${fmtPct(summary.maxScore)}** |`,
     `| Baseline regressions (>= ${(summary.regressionThreshold * 100).toFixed(0)}pp drop) | ${summary.hasBaseline ? String(summary.regressions.length) : 'baseline initialized'} |`,
     `| Wall time & throughput | **${(p.maxShardMs / 1000).toFixed(1)}s** slowest shard (${String(p.shardCount)} shard${p.shardCount === 1 ? '' : 's'}, skew ${p.imbalanceRatio.toFixed(2)}×) · **${p.screensPerSec.toFixed(1)} screens/s** · **${p.cropsPerSec.toFixed(1)} crops/s** |`,
@@ -60,6 +77,7 @@ function profilingSection(summary: UiQualitySummary): string[] {
       ph.readyMs +
       ph.fontsMs +
       ph.domMs +
+      ph.geometryMs +
       ph.screenshotMs +
       ph.cropMs +
       ph.inferenceWaitMs
@@ -72,10 +90,11 @@ function profilingSection(summary: UiQualitySummary): string[] {
     '',
     '| Phase | Aggregate Time | Share of Screen Work |',
     '| --- | --- | --- |',
-    `| Navigation (\`page.goto\`) | ${(ph.navMs / 1000).toFixed(1)}s | ${pct(ph.navMs)} |`,
+    `| Navigation / story switch | ${(ph.navMs / 1000).toFixed(1)}s | ${pct(ph.navMs)} |`,
     `| Story ready wait | ${(ph.readyMs / 1000).toFixed(1)}s | ${pct(ph.readyMs)} |`,
     `| Web fonts ready | ${(ph.fontsMs / 1000).toFixed(1)}s | ${pct(ph.fontsMs)} |`,
     `| DOM element bounds | ${(ph.domMs / 1000).toFixed(1)}s | ${pct(ph.domMs)} |`,
+    `| Deterministic geometry audit | ${(ph.geometryMs / 1000).toFixed(1)}s | ${pct(ph.geometryMs)} |`,
     `| Screenshot capture | ${(ph.screenshotMs / 1000).toFixed(1)}s | ${pct(ph.screenshotMs)} |`,
     `| Sharp sliding-window crop | ${(ph.cropMs / 1000).toFixed(1)}s | ${pct(ph.cropMs)} |`,
     `| ONNX inference wait (compute: ${(ph.onnxComputeMs / 1000).toFixed(1)}s) | ${(ph.inferenceWaitMs / 1000).toFixed(1)}s | ${pct(ph.inferenceWaitMs)} |`,
@@ -134,6 +153,16 @@ function worstDetailsSection(
       `- **UIClip words:** ${words || 'none triggered'}`,
       `- **Top tip:** ${item.feedbackWords[0]?.tip ?? 'Review visual balance and contrast.'}`
     );
+    if (item.layoutViolations.length > 0) {
+      const violations = item.layoutViolations
+        .slice(0, 4)
+        .map(
+          (v) =>
+            `\`${v.rule}\` (${escapeCell(v.target)}): ${escapeCell(v.detail)}`
+        )
+        .join('; ');
+      lines.push(`- **Layout violations:** ${violations}`);
+    }
     if (item.highlightedElements.length > 0) {
       const els = item.highlightedElements
         .slice(0, 4)

@@ -29,7 +29,7 @@ on:
       page_concurrency:
         description: Concurrent Chromium pages per shard runner
         type: string
-        default: '3'
+        default: '4'
       pr_number:
         description: Optional PR number to post or update the UI quality report comment on
         type: string
@@ -50,7 +50,7 @@ env:
   UICLIP_SCOPE: ${{ inputs.scope || 'screens' }}
   UICLIP_PATTERN: ${{ inputs.pattern || '' }}
   UICLIP_MAX_SHARDS: ${{ inputs.max_shards || '18' }}
-  UICLIP_PAGE_CONCURRENCY: ${{ inputs.page_concurrency || '3' }}
+  UICLIP_PAGE_CONCURRENCY: ${{ inputs.page_concurrency || '4' }}
   UICLIP_MODEL_REV: '505d4731'
 
 defaults:
@@ -229,7 +229,7 @@ jobs:
           bun run pkgs/ui-quality-harness-ts/scripts/shard.ts
           --shard "$UICLIP_SHARD"
           --concurrency "$UICLIP_PAGE_CONCURRENCY"
-          --batch-size 16
+          --batch-size 24
           --thumbnails 16
       - name: Upload shard scores and worst thumbnails
         if: always() && !cancelled()

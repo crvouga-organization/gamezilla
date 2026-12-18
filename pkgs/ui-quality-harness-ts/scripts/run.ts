@@ -27,9 +27,11 @@ const { values } = parseArgs({
     scope: { type: 'string', default: 'screens' },
     pattern: { type: 'string' },
     limit: { type: 'string' },
-    concurrency: { type: 'string', default: '3' },
-    'batch-size': { type: 'string', default: '16' },
+    concurrency: { type: 'string', default: '4' },
+    'batch-size': { type: 'string', default: '24' },
     thumbnails: { type: 'string', default: '16' },
+    'ort-threads': { type: 'string' },
+    'save-screenshots': { type: 'string' },
     baseline: { type: 'string' },
     'pr-comment-out': { type: 'string' },
   },
@@ -62,6 +64,10 @@ process.stdout.write(
   `Prepared ${String(manifest.scenarios.length)} scenarios\n`
 );
 
+const ortThreads = values['ort-threads']
+  ? Number(values['ort-threads'])
+  : undefined;
+
 const shard = await runUiQualityShard({
   manifestPath,
   storybookDir,
@@ -71,6 +77,12 @@ const shard = await runUiQualityShard({
   concurrency: Number(values.concurrency),
   batchSize: Number(values['batch-size']),
   thumbnails: Number(values.thumbnails),
+  ...(ortThreads !== undefined && Number.isFinite(ortThreads)
+    ? { ortThreads }
+    : {}),
+  ...(values['save-screenshots']
+    ? { saveScreenshotsDir: resolve(values['save-screenshots']) }
+    : {}),
 });
 process.stdout.write(
   `Scored ${String(shard.results.length)} screens (${String(shard.errors.length)} errors) in ${(shard.durationMs / 1000).toFixed(1)}s (inference ${(shard.inferenceMs / 1000).toFixed(1)}s, ${shard.profile.screensPerSec.toFixed(1)} screens/s, ${String(shard.profile.peakRssMb)} MB RSS)\n`
@@ -85,5 +97,5 @@ const summary = generateUiQualityReport({
     : {}),
 });
 process.stdout.write(
-  `Report: ${resolve(reportDir, 'report.md')} | Profile: ${resolve(reportDir, 'profile.json')} | Trace: ${resolve(reportDir, 'trace.json')} — worst ${(summary.minScore * 100).toFixed(1)}%, mean ${(summary.meanScore * 100).toFixed(1)}%, best ${(summary.maxScore * 100).toFixed(1)}%\n`
+  `Report: ${resolve(reportDir, 'report.md')} | Passing: ${String(summary.passingScreens)}/${String(summary.totalScreens)} (${String(summary.failingScoreScreens)} <50%, ${String(summary.screensWithLayoutViolations)} layout issues) — worst ${(summary.minScore * 100).toFixed(1)}%, mean ${(summary.meanScore * 100).toFixed(1)}%, best ${(summary.maxScore * 100).toFixed(1)}%\n`
 );

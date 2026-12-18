@@ -13,6 +13,7 @@
     "ui-quality:shard": "bun scripts/shard.ts"
   },
   "devDependencies": {
+    "@pkgs/a11y-shared-ts": "workspace:*",
     "@pkgs/fs-server-ts": "workspace:*",
     "@pkgs/ui-testing-bun-webview-server-ts": "workspace:*",
     "@playwright/test": "catalog:",
