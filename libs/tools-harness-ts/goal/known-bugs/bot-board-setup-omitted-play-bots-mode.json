@@ -1,0 +1,4 @@
+{
+  "summary": "verify-nightly:gate: BotBoardSetup rendered 'Play against bots' without the play-bots-mode testId used by FrameLobbyPage, causing non-quickStart bot entry (e.g. Battleship) to miss play-bots-mode.",
+  "regressionTest": "libs/game-session-client-ts/tests/play-bots-start.test.tsx"
+}

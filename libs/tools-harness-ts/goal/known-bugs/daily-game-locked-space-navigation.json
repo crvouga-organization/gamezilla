@@ -1,0 +1,4 @@
+{
+  "summary": "verify-nightly:gate: ongoing daily matched games triggered the live-game resign confirmation on Back and auto-restored the space back to matchmaking instead of letting the host take the space to another game while showing the return offer.",
+  "regressionTest": "libs/game-matchmaking-client-ts/tests/daily-game-leave-space.test.ts"
+}

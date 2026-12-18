@@ -158,6 +158,48 @@ const HUB_HELD: readonly (readonly [RegExp, Stage])[] = [
   ],
 ];
 
+function subpagesOf(stage: Stage): readonly string[] {
+  return Object.values(PLACES)
+    .filter((place) => place.root === stage.root && place.mark !== stage.home)
+    .map((place) => place.mark);
+}
+
+async function visibleSubpage(
+  device: ContentJourneyDevice,
+  stage: Stage
+): Promise<string | undefined> {
+  for (const mark of subpagesOf(stage))
+    if (await device.ui.get(mark).isVisible()) return mark;
+  return undefined;
+}
+
+async function visibleAnySubpage(
+  device: ContentJourneyDevice
+): Promise<string | undefined> {
+  for (const stage of [LIBRARY, BUILDER, ATTEMPT]) {
+    const found = await visibleSubpage(device, stage);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
+
+async function tapBackFromSubpage(
+  device: ContentJourneyDevice,
+  subpage: string,
+  visibleOr: readonly string[]
+): Promise<void> {
+  const ui = device.ui;
+  const stepDone =
+    subpage === 'content-author-preview' &&
+    !(await ui.get('content-step-done').isVisible());
+  await ui.get(Handles.navBack).wait('enabled', device);
+  await ui.get(Handles.navBack).tap(device);
+  await ui.get(subpage).wait('hidden', {
+    ...device,
+    visibleOr: stepDone ? [...visibleOr, 'content-step-done'] : visibleOr,
+  });
+}
+
 async function showHub(
   device: ContentJourneyDevice,
   stage: Stage
@@ -181,8 +223,14 @@ async function showHub(
       await home.expect.visible(device);
       return;
     }
+    const subpage = await visibleSubpage(device, stage);
+    if (subpage !== undefined) {
+      await tapBackFromSubpage(device, subpage, [stage.home]);
+      continue;
+    }
+    await ui.get(Handles.navBack).wait('enabled', device);
     await ui.get(Handles.navBack).tap(device);
-    await ui.get(stage.root).expect.visible(device);
+    await ui.get(stage.home).expect.visible(device);
   }
   await ui.get(stage.home).expect.visible(device);
 }
@@ -231,6 +279,35 @@ async function tapSectionChoice(
   await reachedSection();
 }
 
+async function stepBackTowardSection(
+  device: ContentJourneyDevice,
+  choice: string,
+  mark: string
+): Promise<void> {
+  const { ui } = device;
+  const subpage = await visibleAnySubpage(device);
+  if (subpage !== undefined) {
+    await tapBackFromSubpage(device, subpage, [
+      mark,
+      choice,
+      'game-back-confirm',
+    ]);
+    return;
+  }
+  const leaving = await visibleRoot(device);
+  const targets =
+    leaving === undefined
+      ? []
+      : [mark, choice, ...(await leaveTargets(device, leaving))];
+  await ui.get(Handles.navBack).wait('enabled', device);
+  await ui.get(Handles.navBack).tap(device);
+  if (leaving !== undefined)
+    await ui.get(leaving).wait('hidden', {
+      ...device,
+      visibleOr: targets,
+    });
+}
+
 export async function openContentSection(
   device: ContentJourneyDevice,
   section: ContentJourneySection
@@ -256,8 +333,7 @@ export async function openContentSection(
       await result.expect.hidden(device);
       continue;
     }
-    await ui.get(Handles.navBack).wait('enabled', device);
-    await ui.get(Handles.navBack).tap(device);
+    await stepBackTowardSection(device, choice, mark);
   }
   await ui.get(mark).expect.visible(device);
 }
@@ -297,17 +373,32 @@ async function visibleRoot(
   return undefined;
 }
 
+async function leaveTargets(
+  device: ContentJourneyDevice,
+  leaving: string
+): Promise<readonly string[]> {
+  const targets = ['game-back-confirm'];
+  if (
+    leaving === BUILDER.root &&
+    !(await device.ui.get('content-pack-order').isVisible())
+  )
+    targets.push('content-pack-order');
+  return targets;
+}
+
 export async function leaveContentStage(
   device: ContentJourneyDevice
 ): Promise<void> {
   await showContentHome(device);
   const leaving = await visibleRoot(device);
+  const targets =
+    leaving === undefined ? [] : await leaveTargets(device, leaving);
   await device.ui.get(Handles.navBack).wait('enabled', device);
   await device.ui.get(Handles.navBack).tap(device);
   if (leaving !== undefined)
     await device.ui.get(leaving).wait('hidden', {
       ...device,
-      visibleOr: ['game-back-confirm'],
+      visibleOr: targets,
     });
   await confirmExit(device);
 }

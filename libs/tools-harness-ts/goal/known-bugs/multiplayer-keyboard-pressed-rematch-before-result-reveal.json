@@ -1,0 +1,4 @@
+{
+  "summary": "verify-nightly:gate: pressControlWithKeyboard pressed Enter on multiplayer-offer-rematch before the post-game result reveal delay finished making the control visible; it now waits for the control to become visible first.",
+  "regressionTest": "libs/game-matchmaking-harness-ts/tests/multiplayer-keyboard-wait.test.ts"
+}
