@@ -31,7 +31,8 @@ export async function expectUsableGeometry(page: Page): Promise<void> {
 
 export async function controlLabelOverflows(page: Page) {
   const painting = await page.evaluateHandle(labelPainting);
-  const clipping = await page.evaluateHandle(labelClipping);
+  const rules = await page.evaluateHandle(labelClipRules);
+  const clipping = await page.evaluateHandle(labelClipping, rules);
   return page
     .locator(
       '.controlLabel, .btn p, .chip .textLabel, .segment .textLabel, [data-speech-heading], button:not(:has(*)):not(:empty)'
@@ -86,7 +87,9 @@ function labelPainting() {
   return { screenReaderOnly, paintedBounds };
 }
 
-function labelClipping() {
+function labelClipRules() {
+  const ELLIPSIS_CONTROLS =
+    '.badge, [data-component="BottomTabBarItem"], [data-component="AppTabButton"]';
   function outside(box: DOMRect, text: DOMRect, horizontal: boolean) {
     const start = horizontal ? 'left' : 'top';
     const end = horizontal ? 'right' : 'bottom';
@@ -98,21 +101,55 @@ function labelClipping() {
       ? el.scrollWidth > el.clientWidth
       : el.scrollHeight > el.clientHeight;
   }
+  function ellipsizes(
+    style: CSSStyleDeclaration,
+    control: Element,
+    horizontal: boolean
+  ) {
+    return (
+      horizontal &&
+      control.matches(ELLIPSIS_CONTROLS) &&
+      style.overflowX === 'hidden' &&
+      style.textOverflow === 'ellipsis' &&
+      style.whiteSpace === 'nowrap'
+    );
+  }
+  function boundsText(
+    el: Element,
+    style: CSSStyleDeclaration,
+    control: Element,
+    overflow: string
+  ) {
+    if (style.display === 'contents') return false;
+    return el === control || overflow === 'hidden' || overflow === 'clip';
+  }
+  return { outside, scrollable, ellipsizes, boundsText };
+}
+
+function labelClipping(rules: ReturnType<typeof labelClipRules>) {
   function clipped(
     parents: Element[],
     control: Element,
     text: DOMRect,
     horizontal: boolean
   ) {
+    let bounds = text;
     for (const el of parents) {
       const style = getComputedStyle(el);
       const overflow = horizontal ? style.overflowX : style.overflowY;
-      const boundsText =
-        style.display !== 'contents' &&
-        (el === control || overflow === 'hidden' || overflow === 'clip');
-      if (boundsText && outside(el.getBoundingClientRect(), text, horizontal))
+      if (rules.ellipsizes(style, control, horizontal)) {
+        bounds = el.getBoundingClientRect();
+        continue;
+      }
+      if (
+        rules.boundsText(el, style, control, overflow) &&
+        rules.outside(el.getBoundingClientRect(), bounds, horizontal)
+      )
         return el;
-      if (style.position === 'fixed' || scrollable(el, overflow, horizontal))
+      if (
+        style.position === 'fixed' ||
+        rules.scrollable(el, overflow, horizontal)
+      )
         break;
     }
     return null;

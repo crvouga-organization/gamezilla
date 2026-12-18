@@ -2,7 +2,6 @@ import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
 import { AvatarGroup } from '@pkgs/ui-root-client-ts/avatar-group';
 import { useThemeTokens } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
 import { sampleAvatarSvg } from '../../storybook/fixtures/avatar-sample-svg';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 
@@ -15,7 +14,7 @@ function Section(props: { label: string; children: JSX.Element }): JSX.Element {
   );
 }
 
-const CROWD: readonly number[] = Array.from({ length: 1243 }, (_, i) => i);
+const CROWD_TOTAL = 1243;
 
 function OverlapSections(props: { svg: string }): JSX.Element {
   return (
@@ -54,10 +53,10 @@ function StripSections(): JSX.Element {
   return (
     <>
       <Section label="A big crowd: the +N disc is compact from 1,000">
-        <AvatarGroup size="sm" maxVisible={3}>
-          <For each={CROWD}>
-            {(index) => <Avatar initials={String(index % 10)} size="sm" />}
-          </For>
+        <AvatarGroup size="sm" maxVisible={3} total={CROWD_TOTAL}>
+          <Avatar initials="0" size="sm" />
+          <Avatar initials="1" size="sm" />
+          <Avatar initials="2" size="sm" />
         </AvatarGroup>
       </Section>
       <Section label="Tighter overlap (8px), size 48">
