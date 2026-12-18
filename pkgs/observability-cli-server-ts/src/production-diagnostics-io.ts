@@ -4,6 +4,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
   loadHangQueries,
   slowestTraceIds,
+  slowTraceSources,
   summarizeTraceSpans,
 } from './load-trace-diagnostics';
 import {
@@ -217,7 +218,7 @@ async function loadTraceDiagnostics(options: DiagnosticsOptions, end: number) {
       ...summarizeTraceHits(await read(`/api/search?${params}`)),
     }))
   );
-  const samples = (['device', 'server'] as const).flatMap((source) =>
+  const samples = slowTraceSources.flatMap((source) =>
     slowestTraceIds(
       windows
         .filter((window) => window.source === source)

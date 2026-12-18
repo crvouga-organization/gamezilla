@@ -6,6 +6,7 @@ const end = '2026-12-07T00:37:15Z';
 const now = Date.parse(end);
 const id = 'cd'.repeat(16);
 const serverId = 'ef'.repeat(16);
+const sessionId = 'ab'.repeat(16);
 
 function attribute(key: string, value: string) {
   return { key, value: { stringValue: value } };
@@ -64,9 +65,11 @@ function answerTempo(url: URL): Response {
   const query = url.searchParams.get('q') ?? '';
   const hit = query.includes('sync.work.read')
     ? id
-    : query.includes('http.route')
-      ? serverId
-      : null;
+    : query.includes('pubsub')
+      ? sessionId
+      : query.includes('http.route')
+        ? serverId
+        : null;
   return Response.json({
     traces: hit === null ? [] : [{ traceID: hit, durationMs: 1_100 }],
   });
@@ -91,7 +94,7 @@ async function slowLoadReport() {
 }
 
 // regression: slow-loads-had-no-server-breakdown
-test('slow loads are reported with where their time went and nothing private', async () => {
+test('slow loads and slow sign-in requests are reported with where their time went and nothing private', async () => {
   const { text, report } = await slowLoadReport();
   const summary = {
     capped: false,
@@ -109,6 +112,7 @@ test('slow loads are reported with where their time went and nothing private', a
   expect(report).toHaveProperty('traces', [
     { source: 'device', id, ...summary },
     { source: 'server', id: serverId, ...summary },
+    { source: 'session', id: sessionId, ...summary },
   ]);
   expect(text).not.toMatch(/private|token-value/);
   for (const query of loadHangQueries(now / 1000)) {
