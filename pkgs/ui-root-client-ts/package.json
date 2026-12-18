@@ -71,6 +71,7 @@
     "./disclosure-card": "./src/disclosure-card/index.tsx",
     "./dismissible-top-banner": "./src/dismissible-top-banner/index.tsx",
     "./divider": "./src/divider/index.tsx",
+    "./drawing-turn": "./src/drawing-turn.ts",
     "./editor-stage-screen": "./src/editor-stage-screen/index.tsx",
     "./editor-workbench": "./src/editor-workbench/index.tsx",
     "./element-handle": "./src/element-handle.ts",

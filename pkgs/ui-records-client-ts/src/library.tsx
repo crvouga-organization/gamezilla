@@ -1,3 +1,4 @@
+import { useDrawingTurn } from '@pkgs/ui-root-client-ts/drawing-turn';
 import { BooksArt, PuzzleArt } from '@pkgs/ui-root-client-ts/illustration';
 import {
   PreviewCard,
@@ -22,6 +23,14 @@ type PublicationSource = {
   preview: string | undefined;
   renderPreview: ((definition: string) => JSX.Element) | undefined;
 };
+function PublicationBoard(props: {
+  definition: string;
+  render: (definition: string) => JSX.Element;
+}): JSX.Element {
+  const turn = useDrawingTurn();
+  return <Show when={turn()}>{props.render(props.definition)}</Show>;
+}
+
 export function Publication(
   props: PublicationSource & { purpose: keyof typeof publicationPolicy }
 ): JSX.Element {
@@ -44,7 +53,9 @@ export function Publication(
           </Show>
         }
       >
-        {(render) => <>{render()(definition())}</>}
+        {(render) => (
+          <PublicationBoard definition={definition()} render={render()} />
+        )}
       </Show>
     </PreviewThumbnail>
   );

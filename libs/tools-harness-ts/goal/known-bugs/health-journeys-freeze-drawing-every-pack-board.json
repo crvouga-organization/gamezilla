@@ -1,0 +1,4 @@
+{
+  "summary": "A pack list drew every pack's board in one frame when its game's board chunk arrived. With a dozen packs of up to 15 by 15 cells that froze the page for over a second, and Health's journeys on production failed with MainThreadFreezeError.",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/content-library-rows.test.tsx"
+}
