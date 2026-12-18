@@ -181,8 +181,15 @@ async function showHub(
       await home.expect.visible(device);
       return;
     }
+    const nestedPreview =
+      (await ui.get('content-author-preview').isVisible()) &&
+      !(await ui.get('content-step-done').isVisible());
+    await ui.get(Handles.navBack).wait('enabled', device);
     await ui.get(Handles.navBack).tap(device);
-    await ui.get(stage.root).expect.visible(device);
+    await ui.get(stage.home).wait('visible', {
+      ...device,
+      ...(nestedPreview ? { visibleOr: ['content-step-done'] } : {}),
+    });
   }
   await ui.get(stage.home).expect.visible(device);
 }
@@ -208,6 +215,7 @@ async function confirmExit(device: ContentJourneyDevice): Promise<boolean> {
   const exit = device.ui.get('game-back-confirm');
   if (!(await exit.isVisible())) return false;
   await exit.tap(device);
+  await exit.wait('hidden', device);
   return true;
 }
 
@@ -256,8 +264,17 @@ export async function openContentSection(
       await result.expect.hidden(device);
       continue;
     }
+    await showContentHome(device);
+    const leaving = (await ui.get(PLACES.playtests.mark).isVisible())
+      ? PLACES.playtests.mark
+      : await visibleRoot(device);
     await ui.get(Handles.navBack).wait('enabled', device);
     await ui.get(Handles.navBack).tap(device);
+    if (leaving !== undefined)
+      await ui.get(leaving).wait('hidden', {
+        ...device,
+        visibleOr: [mark, choice, 'game-back-confirm'],
+      });
   }
   await ui.get(mark).expect.visible(device);
 }
