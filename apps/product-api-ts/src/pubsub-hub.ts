@@ -6,16 +6,14 @@ import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import type { createMetricsAggregator } from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
-import {
-  METRICS_FLUSH_PATH,
-  METRICS_INGEST_PATH,
-} from '@pkgs/observability-root-server-ts/metrics-aggregate-paths';
 import { deploymentTelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
 import {
   createHubDurableObjectClass,
   type HubDurableObjectState,
 } from '@pkgs/pubsub-websocket-server-ts/durable-object-hub';
 
+const METRICS_INGEST_PATH = '/__metrics/ingest';
+const METRICS_FLUSH_PATH = '/__metrics/flush';
 const HUB_IDLE_RESIDENCY_MS = 120_000;
 
 const hubLog = createLogger({ name: 'pubsub-hub', now: wallClock.now });
