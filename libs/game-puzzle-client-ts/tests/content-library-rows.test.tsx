@@ -1,13 +1,20 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import type { PuzzlePacksHomeScreenViewProps } from '@libs/game-puzzle-client-ts/puzzle-packs-home-screen-view';
+import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
 import {
   chip,
   PUBLISHED_PUZZLE,
   renderPlace,
   renderWide,
+  VIEW,
 } from './content-library-fixtures';
+import { libraryView } from './puzzle-fixture-views';
 
 const observers: {
   callback: (entries: { isIntersecting: boolean }[]) => void;
@@ -196,4 +203,53 @@ test('over a choice of packs, the one under way leads with Continue', () => {
   cleanup();
   renderPlace('packs', { bundledPacks: [pack('done', 4), pack('done2', 4)] });
   expect(screen.queryByTestId('content-pack-continue')).toBeNull();
+});
+
+// regression: health-journeys-freeze-drawing-every-pack-board
+test('a list of boards draws one board at a time, so no frame freezes the page', () => {
+  const { clock, timers } = createHarnessClock();
+  const frames: ((time: number) => void)[] = [];
+  const frame: FramePort = {
+    synchronizedWithPaint: true,
+    request: (callback) => frames.push(callback),
+    cancel: () => undefined,
+  };
+  const drawn: string[] = [];
+  const names = ['one', 'two', 'three', 'four'];
+  const packs = names.map((name) => ({
+    id: `pack-${name}`,
+    document_id: `document-${name}`,
+    kind: 'pack' as const,
+    title: name,
+    description: '',
+    difficulty: '',
+    preview: `board-${name}`,
+  }));
+  renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers} frame={frame}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+        {libraryView({
+          ...VIEW,
+          bundledPacks: packs,
+          published: [],
+          renderPreview: (definition) => {
+            drawn.push(definition);
+            return <Observation testId={`preview-${definition}`} />;
+          },
+        })}
+      </TaskContext>
+    </ClockProvider>
+  ));
+  flush();
+  expect(drawn).toEqual([]);
+  for (const run of frames.splice(0)) run(clock.now());
+  const perMillisecond: number[] = [];
+  for (let elapsed = 0; elapsed <= 1000; elapsed += 1) {
+    const before = drawn.length;
+    clock.advance(1);
+    flush();
+    perMillisecond.push(drawn.length - before);
+  }
+  expect(Math.max(...perMillisecond)).toBe(1);
+  expect(drawn).toEqual(names.map((name) => `board-${name}`));
 });
