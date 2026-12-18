@@ -1,0 +1,4 @@
+{
+  "summary": "Unfit shells and usage-limit failures were counted as item failures, and with only two candidates the manager skipped the work. Those threads block the provider only. A third enabled Antigravity candidate still runs, and an item is skipped only after three real failures.",
+  "regressionTest": "libs/tools-harness-ts/scripts/factory-manager.test.ts"
+}
