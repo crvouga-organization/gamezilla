@@ -29,6 +29,16 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
+const APPLE_SANDBOX_API_HOST = 'api.storekit-sandbox.itunes.apple.com';
+
+function isAppleSandboxApiUrl(value: string): boolean {
+  try {
+    return new URL(value).hostname === APPLE_SANDBOX_API_HOST;
+  } catch {
+    return false;
+  }
+}
+
 function makeAppleBilling(args: {
   readonly jwsMap: Readonly<Record<string, Record<string, unknown>>>;
   readonly fetch: (input: RequestInfo | URL) => Promise<Response>;
@@ -132,9 +142,35 @@ test('AppleMembershipBilling verifies purchase with sandbox fallback', async () 
   expect(paid?.accountId).toBe('acc-123');
   expect(paid?.change.offerPriceKey).toBe('subscription_monthly');
   expect(paid?.change.membership.status).toBe('active');
+  expect(calls.some((u) => isAppleSandboxApiUrl(u))).toBe(true);
+});
+
+test('Apple sandbox URL check requires the StoreKit sandbox hostname', () => {
   expect(
-    calls.some((u) => u.includes('storekit-sandbox.itunes.apple.com'))
+    isAppleSandboxApiUrl(
+      'https://api.storekit-sandbox.itunes.apple.com/inApps/v1/transactions/tx_55'
+    )
   ).toBe(true);
+  expect(
+    isAppleSandboxApiUrl(
+      'https://evil.example/?q=storekit-sandbox.itunes.apple.com'
+    )
+  ).toBe(false);
+  expect(
+    isAppleSandboxApiUrl(
+      'https://storekit-sandbox.itunes.apple.com.evil.example/inApps/v1/transactions/tx_55'
+    )
+  ).toBe(false);
+  expect(
+    isAppleSandboxApiUrl(
+      'https://notstorekit-sandbox.itunes.apple.com/inApps/v1/transactions/tx_55'
+    )
+  ).toBe(false);
+  expect(
+    isAppleSandboxApiUrl(
+      'https://api.storekit.itunes.apple.com/inApps/v1/transactions/tx_55'
+    )
+  ).toBe(false);
 });
 
 function makeAppleCallbackBilling(expiredAtMs: number): AppleMembershipBilling {
