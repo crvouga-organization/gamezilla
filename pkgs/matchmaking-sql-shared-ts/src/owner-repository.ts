@@ -139,12 +139,19 @@ export async function changeAvailability(
 ): Promise<void> {
   const iso = new Date(args.nowMs).toISOString();
   assert.nonEmptyString(args.ownerId, 'matchmaking: ownerId required');
-  await tx.run(sql<void>`INSERT INTO matchmaking_owners (id, current_id, available, created_at, updated_at, deleted_at)
-    VALUES (${args.ownerId}, ${null}, ${args.available}, ${iso}, ${iso}, ${null})
-    ON CONFLICT (id) DO UPDATE SET available = excluded.available, updated_at = excluded.updated_at`);
-  if (args.available) return;
-  await tx.run(sql<void>`UPDATE matchmaking_waiting SET deleted_at = ${iso}, updated_at = ${iso}, ended_at = ${args.nowMs}
-    WHERE owner_id = ${args.ownerId} AND deleted_at IS NULL`);
+  const writes: Promise<unknown>[] = [
+    tx.run(sql<void>`INSERT INTO matchmaking_owners (id, current_id, available, created_at, updated_at, deleted_at)
+      VALUES (${args.ownerId}, ${null}, ${args.available}, ${iso}, ${iso}, ${null})
+      ON CONFLICT (id) DO UPDATE SET available = excluded.available, updated_at = excluded.updated_at`),
+  ];
+  if (!args.available) {
+    writes.push(
+      tx.run(sql<void>`UPDATE matchmaking_waiting SET deleted_at = ${iso}, updated_at = ${iso}, ended_at = ${args.nowMs}
+        WHERE owner_id = ${args.ownerId} AND deleted_at IS NULL`)
+    );
+  }
+  await Promise.allSettled(writes);
+  await Promise.all(writes);
 }
 
 export async function changeAvailabilities(
@@ -161,12 +168,19 @@ export async function changeAvailabilities(
   const values = owners.map(
     (id) => sql`(${id}, ${null}, ${args.available}, ${iso}, ${iso}, ${null})`
   );
-  await tx.run(sql<void>`INSERT INTO matchmaking_owners (id, current_id, available, created_at, updated_at, deleted_at)
-    VALUES ${join(values)}
-    ON CONFLICT (id) DO UPDATE SET available = excluded.available, updated_at = excluded.updated_at`);
-  if (args.available) return;
-  await tx.run(sql<void>`UPDATE matchmaking_waiting SET deleted_at = ${iso}, updated_at = ${iso}, ended_at = ${args.nowMs}
-    WHERE owner_id IN (${join(owners)}) AND deleted_at IS NULL`);
+  const writes: Promise<unknown>[] = [
+    tx.run(sql<void>`INSERT INTO matchmaking_owners (id, current_id, available, created_at, updated_at, deleted_at)
+      VALUES ${join(values)}
+      ON CONFLICT (id) DO UPDATE SET available = excluded.available, updated_at = excluded.updated_at`),
+  ];
+  if (!args.available) {
+    writes.push(
+      tx.run(sql<void>`UPDATE matchmaking_waiting SET deleted_at = ${iso}, updated_at = ${iso}, ended_at = ${args.nowMs}
+        WHERE owner_id IN (${join(owners)}) AND deleted_at IS NULL`)
+    );
+  }
+  await Promise.allSettled(writes);
+  await Promise.all(writes);
 }
 
 export async function changeRestriction(

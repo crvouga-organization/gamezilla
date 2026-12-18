@@ -81,14 +81,16 @@ async function restrictedPairs(
   args: FormationPorts,
   owners: readonly string[]
 ): Promise<Set<string>> {
-  const rows = await tx.query(sql<{ owner_a: string; owner_b: string }>`
-    SELECT r.owner_a, r.owner_b FROM matchmaking_restrictions AS r
-    JOIN matchmaking_waiting AS a ON a.owner_id = r.owner_a AND a.deleted_at IS NULL
-    JOIN matchmaking_waiting AS b ON b.owner_id = r.owner_b AND b.deleted_at IS NULL
-    WHERE r.restricted = ${true} AND r.deleted_at IS NULL
-      AND a.partition_signature = ${args.partitionSignature} AND a.group_size = ${args.groupSize}
-      AND b.partition_signature = ${args.partitionSignature} AND b.group_size = ${args.groupSize}`);
-  const facts = (await args.restrictionsFor?.(tx, owners)) ?? [];
+  const [rows, facts] = await Promise.all([
+    tx.query(sql<{ owner_a: string; owner_b: string }>`
+      SELECT r.owner_a, r.owner_b FROM matchmaking_restrictions AS r
+      JOIN matchmaking_waiting AS a ON a.owner_id = r.owner_a AND a.deleted_at IS NULL
+      JOIN matchmaking_waiting AS b ON b.owner_id = r.owner_b AND b.deleted_at IS NULL
+      WHERE r.restricted = ${true} AND r.deleted_at IS NULL
+        AND a.partition_signature = ${args.partitionSignature} AND a.group_size = ${args.groupSize}
+        AND b.partition_signature = ${args.partitionSignature} AND b.group_size = ${args.groupSize}`),
+    args.restrictionsFor?.(tx, owners) ?? Promise.resolve([]),
+  ]);
   return new Set(
     [...rows.map((r) => [r.owner_a, r.owner_b]), ...facts].map((pair) =>
       JSON.stringify([...pair].sort())

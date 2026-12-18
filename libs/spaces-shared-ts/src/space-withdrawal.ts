@@ -48,9 +48,10 @@ type MembershipChange = Omit<
 
 async function sendMembershipChange(
   ctx: MutationCtx,
-  change: MembershipChange
+  change: MembershipChange,
+  eventId?: string
 ): Promise<string> {
-  const id = ctx.env.createId();
+  const id = eventId ?? ctx.env.createId();
   await new Outbox(ctx).send({
     id,
     message: spaceRoomMembershipChanged({ id, ...change }),
@@ -61,9 +62,10 @@ async function sendMembershipChange(
 async function sendJoin(
   ctx: MutationCtx,
   spaceId: string,
-  memberId: string
+  memberId: string,
+  eventId?: string
 ): Promise<string> {
-  const id = ctx.env.createId();
+  const id = eventId ?? ctx.env.createId();
   await new Outbox(ctx).send({
     id,
     message: spaceRoomJoined({ id, spaceId, memberId }),
@@ -83,15 +85,35 @@ export async function foundSpaceRoom(
   });
 }
 
+export function announceSpaceRoomMembership(
+  ctx: MutationCtx,
+  input: {
+    readonly id?: string;
+    readonly spaceId: string;
+    readonly change: 'joined' | 'left' | 'stopped';
+    readonly memberId: string;
+  }
+): Promise<string> {
+  return input.change === 'joined'
+    ? sendJoin(ctx, input.spaceId, input.memberId, input.id)
+    : sendMembershipChange(
+        ctx,
+        {
+          spaceId: input.spaceId,
+          change: input.change,
+          memberId: input.memberId,
+        },
+        input.id
+      );
+}
+
 export function changeSpaceRoomMembership(
   ctx: MutationCtx,
   spaceId: string,
   change: 'joined' | 'left' | 'stopped',
   memberId: string
 ): Promise<string> {
-  return change === 'joined'
-    ? sendJoin(ctx, spaceId, memberId)
-    : sendMembershipChange(ctx, { spaceId, change, memberId });
+  return announceSpaceRoomMembership(ctx, { spaceId, change, memberId });
 }
 
 export function removeSpaceRoomMember(

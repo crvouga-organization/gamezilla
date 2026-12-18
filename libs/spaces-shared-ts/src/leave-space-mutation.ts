@@ -16,7 +16,7 @@ import {
   decideSpacePermission,
   requireSpacePermission,
 } from './space-permission';
-import { changeSpaceRoomMembership } from './space-withdrawal';
+import { announceSpaceRoomMembership } from './space-withdrawal';
 import { playerLeftEvent } from './telemetry';
 export const leaveSpaceMutation = defineMutation({
   name: 'leaveSpace',
@@ -49,8 +49,17 @@ export const leaveSpaceMutation = defineMutation({
     }
     const now = env.now().toISOString();
     const actorMemberId = memberId(env);
-    const [membershipEventId] = await settleAll([
-      changeSpaceRoomMembership({ tx, env }, spaceId, 'left', actorMemberId),
+    const membershipEventId = env.createId();
+    await settleAll([
+      announceSpaceRoomMembership(
+        { tx, env },
+        {
+          id: membershipEventId,
+          spaceId,
+          change: 'left',
+          memberId: actorMemberId,
+        }
+      ),
       tx.run(sql`
       UPDATE spaces_users
       SET deleted_at = ${now}, joined = ${false},
@@ -59,13 +68,13 @@ export const leaveSpaceMutation = defineMutation({
         AND deleted_at IS NULL
     `),
       closeSession(tx, env, spaceId),
+      playerLeftEvent.record(
+        { tx, env },
+        {
+          id: membershipEventId,
+          attributes: { 'space.id': spaceId, 'subject.id': env.actorId },
+        }
+      ),
     ]);
-    await playerLeftEvent.record(
-      { tx, env },
-      {
-        id: membershipEventId,
-        attributes: { 'space.id': spaceId, 'subject.id': env.actorId },
-      }
-    );
   },
 });

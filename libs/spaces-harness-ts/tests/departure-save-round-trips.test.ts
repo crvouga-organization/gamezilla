@@ -133,8 +133,8 @@ test('a join, a leave and a stop send their writes with the announcement', async
     const joining = await world.waits(() => world.save(GUEST, 'joinSpace'));
     const leaving = await world.waits(() => world.save(GUEST, 'leaveSpace'));
     const stopping = await world.waits(() => world.save(HOST, 'stopSpace'));
-    expect(joining).toBeLessThanOrEqual(4);
-    expect(leaving).toBeLessThanOrEqual(3);
+    expect(joining).toBeLessThanOrEqual(2);
+    expect(leaving).toBeLessThanOrEqual(2);
     expect(stopping).toBeLessThanOrEqual(2);
     expect(
       await world.raw.query(sql<Record<string, unknown>>`

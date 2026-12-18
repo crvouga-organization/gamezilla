@@ -20,7 +20,7 @@ import {
   gameSides,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { createMultiplayerGame } from './game-creation';
+import { createMultiplayerGame, readShownRatings } from './game-creation';
 import {
   MultiplayerGameRepository,
   type MultiplayerOwnerFacts,
@@ -75,31 +75,45 @@ function colours(
   return firstIsWhite ? [first, second] : [second, first];
 }
 
+async function readAcceptanceFacts(
+  tx: SqlTx,
+  fact: MatchFormation,
+  timeControl: string
+) {
+  const ownerIds = fact.participants.map((person) => person.ownerId);
+  const games = new MultiplayerGameRepository(tx);
+  const [prior, players, preloadedRatings] = await Promise.all([
+    tx.query(
+      sql<{
+        id: string;
+      }>`SELECT id FROM chess_multiplayer_games WHERE match_id = ${fact.matchId}`
+    ),
+    games.matchmakingFacts(ownerIds),
+    readShownRatings(tx, ownerIds, timeControl),
+  ]);
+  return { ownerIds, prior, players, preloadedRatings };
+}
+
 export async function acceptGameMatch(
   tx: SqlTx,
   fact: MatchFormation,
   ports: {
     readonly nowMs: number;
+    readonly serverNow?: () => Date;
     readonly tieBreak: ColourTieBreak;
     readonly createId?: () => string;
   },
   rules: TurnGames
 ): Promise<void> {
-  const seats = gameSides(rules.forControl(timeControlOf(fact)));
+  const timeControl = timeControlOf(fact);
+  const seats = gameSides(rules.forControl(timeControl));
   assert.ok(
     fact.participants.length === seats.length,
     'a game match fills every declared seat'
   );
-  const prior = await tx.query(
-    sql<{
-      id: string;
-    }>`SELECT id FROM chess_multiplayer_games WHERE match_id = ${fact.matchId}`
-  );
+  const { ownerIds, prior, players, preloadedRatings } =
+    await readAcceptanceFacts(tx, fact, timeControl);
   if (prior.length > 0) return;
-  const games = new MultiplayerGameRepository(tx);
-  const players = await games.matchmakingFacts(
-    fact.participants.map((person) => person.ownerId)
-  );
   for (const person of fact.participants)
     assert.ok(
       players.get(person.ownerId)?.unfinished === 0,
@@ -109,32 +123,41 @@ export async function acceptGameMatch(
     seats,
     seats.length === 2
       ? colours(fact.participants, players, ports.tieBreak)
-      : fact.participants.map((person) => person.ownerId)
+      : ownerIds
   );
-  await createMultiplayerGame(
-    tx,
-    {
-      id: fact.matchId,
-      ...owners,
-      timeControl: timeControlOf(fact),
-      rematchOf: null,
+  const writes: Promise<unknown>[] = [
+    createMultiplayerGame(
+      tx,
+      {
+        id: fact.matchId,
+        ...owners,
+        timeControl,
+        rematchOf: null,
+        nowMs: ports.nowMs,
+        ...(ports.serverNow === undefined
+          ? {}
+          : { serverNow: ports.serverNow }),
+        preloadedRatings,
+        ...(ports.createId === undefined ? {} : { createId: ports.createId }),
+      },
+      rules
+    ),
+    projectFormedOpponentSearches(tx, {
+      participantIds: fact.participants.map((person) => person.id),
+      matchId: fact.matchId,
+      timeControl,
       nowMs: ports.nowMs,
-      ...(ports.createId === undefined ? {} : { createId: ports.createId }),
-    },
-    rules
-  );
-  await projectFormedOpponentSearches(tx, {
-    participantIds: fact.participants.map((person) => person.id),
-    matchId: fact.matchId,
-    timeControl: timeControlOf(fact),
-    nowMs: ports.nowMs,
-  });
+    }),
+  ];
+  await Promise.allSettled(writes);
+  await Promise.all(writes);
 }
 
 export async function formGameMatches(
   tx: SqlTx,
   ports: {
     readonly nowMs: number;
+    readonly serverNow?: () => Date;
     readonly createId: () => string;
     readonly tieBreak?: ColourTieBreak;
   },
@@ -167,6 +190,9 @@ export async function formGameMatches(
           fact,
           {
             nowMs: ports.nowMs,
+            ...(ports.serverNow === undefined
+              ? {}
+              : { serverNow: ports.serverNow }),
             tieBreak: ports.tieBreak ?? (() => coinFromId(ports.createId())),
             createId: ports.createId,
           },

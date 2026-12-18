@@ -159,6 +159,7 @@ export class MultiplayerGameRepository {
       readonly server: boolean;
       readonly publish?: {
         readonly createId: () => string;
+        readonly serverNow?: () => Date;
         readonly synthetic?: boolean;
       };
     }
@@ -177,7 +178,13 @@ export class MultiplayerGameRepository {
         : publishMatchGame(
             {
               tx: this.tx,
-              env: { now: () => new Date(nowMs), createId: publish.createId },
+              env: {
+                now: () => new Date(nowMs),
+                createId: publish.createId,
+                ...(publish.serverNow === undefined
+                  ? {}
+                  : { serverNow: publish.serverNow }),
+              },
             },
             game
           ),

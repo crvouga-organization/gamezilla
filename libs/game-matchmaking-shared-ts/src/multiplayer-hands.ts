@@ -31,28 +31,35 @@ async function writeHands(
 ): Promise<void> {
   const iso = new Date(nowMs).toISOString();
   const sides = multiplayerSides(game);
+  const writes: Promise<unknown>[] = [];
   if (sides.length > 0) {
-    await tx.run(sql`INSERT INTO chess_multiplayer_hands
-      (id, game_id, owner_id, side, hand, created_at, updated_at, deleted_at)
-      VALUES ${bulk(
-        sides.map((side) => [
-          JSON.stringify([game.id, side]),
-          game.id,
-          multiplayerOwner(game, side),
-          side,
-          change.hands.hand(change.hidden, side),
-          iso,
-          iso,
-          null,
-        ])
-      )}
-      ON CONFLICT (id) DO UPDATE SET hand = excluded.hand, updated_at = excluded.updated_at
-      WHERE chess_multiplayer_hands.hand <> excluded.hand`);
+    writes.push(
+      tx.run(sql`INSERT INTO chess_multiplayer_hands
+        (id, game_id, owner_id, side, hand, created_at, updated_at, deleted_at)
+        VALUES ${bulk(
+          sides.map((side) => [
+            JSON.stringify([game.id, side]),
+            game.id,
+            multiplayerOwner(game, side),
+            side,
+            change.hands.hand(change.hidden, side),
+            iso,
+            iso,
+            null,
+          ])
+        )}
+        ON CONFLICT (id) DO UPDATE SET hand = excluded.hand, updated_at = excluded.updated_at
+        WHERE chess_multiplayer_hands.hand <> excluded.hand`)
+    );
   }
-  await tx.run(sql`INSERT INTO chess_multiplayer_hidden
-    (id, game_id, hidden, created_at, updated_at, deleted_at)
-    VALUES (${game.id}, ${game.id}, ${change.hidden}, ${iso}, ${iso}, ${null})
-    ON CONFLICT (id) DO UPDATE SET hidden = excluded.hidden, updated_at = excluded.updated_at`);
+  writes.push(
+    tx.run(sql`INSERT INTO chess_multiplayer_hidden
+      (id, game_id, hidden, created_at, updated_at, deleted_at)
+      VALUES (${game.id}, ${game.id}, ${change.hidden}, ${iso}, ${iso}, ${null})
+      ON CONFLICT (id) DO UPDATE SET hidden = excluded.hidden, updated_at = excluded.updated_at`)
+  );
+  await Promise.allSettled(writes);
+  await Promise.all(writes);
 }
 
 export async function dealMultiplayerHands(
