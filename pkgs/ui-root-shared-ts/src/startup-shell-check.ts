@@ -8,9 +8,6 @@ import { COLOR_PALETTE, COLOR_PALETTES } from './color-palette';
 import { readColor } from './design-tokens';
 import { COLOR_TOKEN_NAMES, colorValue } from './document-palette';
 
-const COLOR =
-  /#[0-9a-fA-F]{3,8}\b|color-mix\((?:[^()]|\([^()]*\))*\)|(?:rgba?|hsla?|oklch)\([^)]*\)/g;
-
 const INDICATOR_SIZE = 40;
 
 function activityStep(): string {
@@ -50,17 +47,138 @@ function harnessShellIssues(html: string): string[] {
   return ['the harness opening indicator differs from the design system'];
 }
 
+function isHexDigit(code: number): boolean {
+  return (
+    (code >= 48 && code <= 57) ||
+    (code >= 65 && code <= 70) ||
+    (code >= 97 && code <= 102)
+  );
+}
+
+function isWordChar(code: number): boolean {
+  return (
+    (code >= 48 && code <= 57) ||
+    (code >= 65 && code <= 90) ||
+    (code >= 97 && code <= 122) ||
+    code === 95
+  );
+}
+
+function hexEnd(html: string, start: number): number {
+  const limit = Math.min(html.length, start + 8);
+  for (let end = start; end < limit; end += 1) {
+    if (!isHexDigit(html.charCodeAt(end))) return end;
+  }
+  return limit;
+}
+
+function readHexColor(html: string, index: number): string | null {
+  if (html.charCodeAt(index) !== 35) return null;
+  const end = hexEnd(html, index + 1);
+  if (end - index < 4) return null;
+  if (end < html.length && isWordChar(html.charCodeAt(end))) return null;
+  return html.slice(index, end);
+}
+
+function functionPrefixLength(html: string, index: number): number {
+  if (html.startsWith('rgba(', index) || html.startsWith('hsla(', index))
+    return 5;
+  if (html.startsWith('rgb(', index) || html.startsWith('hsl(', index))
+    return 4;
+  if (html.startsWith('oklch(', index)) return 6;
+  return 0;
+}
+
+type ColorScan = {
+  html: string;
+  at: number;
+  parenFloor: number;
+};
+
+function nestedGroupEnd(html: string, open: number): number {
+  const close = html.indexOf(')', open + 1);
+  if (close === -1) return -1;
+  const nested = html.indexOf('(', open + 1);
+  if (nested !== -1 && nested < close) return -1;
+  return close + 1;
+}
+
+function finishColorMix(
+  html: string,
+  start: number,
+  cursor: number
+): string | null {
+  let resume = cursor;
+  for (let at = cursor; at < html.length; at += 1) {
+    if (at < resume) continue;
+    const code = html.charCodeAt(at);
+    if (code === 41) return html.slice(start, at + 1);
+    if (code !== 40) continue;
+    resume = nestedGroupEnd(html, at);
+    if (resume === -1) return null;
+  }
+  return null;
+}
+
+function readColorMixAt(scan: ColorScan): string | null {
+  if (scan.at >= scan.parenFloor) return null;
+  if (!scan.html.startsWith('color-mix(', scan.at)) return null;
+  const value = finishColorMix(
+    scan.html,
+    scan.at,
+    scan.at + 'color-mix('.length
+  );
+  if (value === null && !scan.html.includes(')', scan.at))
+    scan.parenFloor = scan.at;
+  return value;
+}
+
+function readFunctionAt(scan: ColorScan): string | null {
+  if (scan.at >= scan.parenFloor) return null;
+  const prefix = functionPrefixLength(scan.html, scan.at);
+  if (prefix === 0) return null;
+  const close = scan.html.indexOf(')', scan.at + prefix);
+  if (close === -1) {
+    scan.parenFloor = scan.at;
+    return null;
+  }
+  return scan.html.slice(scan.at, close + 1);
+}
+
+function readNextColor(scan: ColorScan): string | null {
+  return (
+    readHexColor(scan.html, scan.at) ??
+    readColorMixAt(scan) ??
+    readFunctionAt(scan)
+  );
+}
+
+function collectColors(html: string): string[] {
+  const found: string[] = [];
+  const scan: ColorScan = { html, at: 0, parenFloor: html.length };
+  let resume = 0;
+  for (let at = 0; at < html.length; at += 1) {
+    if (at < resume) continue;
+    scan.at = at;
+    const color = readNextColor(scan);
+    if (color === null) continue;
+    found.push(color);
+    resume = at + color.length;
+  }
+  return found;
+}
+
 function colorIssues(html: string): string[] {
   const allowed = new Set([
-    ...(APP_ICON_SVG.match(COLOR) ?? []),
+    ...collectColors(APP_ICON_SVG),
     ...Object.values(COLOR_PALETTES.dark),
     ...Object.values(COLOR_PALETTES.light),
     ...COLOR_TOKEN_NAMES.map((name) => colorValue(name, 'dark')),
     ...COLOR_TOKEN_NAMES.map((name) => colorValue(name, 'light')),
   ]);
-  return [...html.matchAll(COLOR)]
-    .filter((match) => !allowed.has(match[0]))
-    .map((match) => `${match[0]} is not a design-token color`);
+  return collectColors(html)
+    .filter((color) => !allowed.has(color))
+    .map((color) => `${color} is not a design-token color`);
 }
 
 export function startupShellIssues(
