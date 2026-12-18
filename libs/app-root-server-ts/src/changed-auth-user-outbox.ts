@@ -6,7 +6,11 @@ import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consu
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import { createMonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import { drainAndNotifyOutbox, requestOutboxRegistry } from './outbox-drain';
+import {
+  drainAndNotifyOutbox,
+  prepareOutboxConsumers,
+  requestOutboxRegistry,
+} from './outbox-drain';
 
 export function changedAuthUserOutbox(ports: {
   readonly outboxConsumers: OutboxConsumerRegistry;
@@ -22,6 +26,7 @@ export function changedAuthUserOutbox(ports: {
   ): Promise<AfterUserChangeCommitted> => {
     const eventId = await recordChangedAuthUser(tx, ports, externalUserId);
     return async () => {
+      await prepareOutboxConsumers();
       const store = requireRequestStore();
       await drainAndNotifyOutbox({
         db: store.sqlClient,

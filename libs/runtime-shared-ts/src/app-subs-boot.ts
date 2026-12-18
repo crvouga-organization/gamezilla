@@ -115,6 +115,10 @@ export const SURFACED_MUTATION_NAMES: readonly string[] = [
   'stopPuzzleImport',
 ];
 
+export const GAME_SERVER_MUTATIONS_BEFORE_ACCEPT: ReadonlySet<string> = new Set(
+  ['findChessOpponent', 'noteGameSessionSeats', 'performNotificationAction']
+);
+
 const BOOT_SUBS: readonly SubManifest[] = [
   defineSub({
     name: 'auth',
@@ -283,3 +287,5 @@ export const APP: typeof FullApp & ComposedSubs = {
   mutations: () =>
     import('./app-subs-mutations').then((mod) => mod.loadAppMutations()),
 };
+
+export { uploadCatalogueSource } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-source-contracts';

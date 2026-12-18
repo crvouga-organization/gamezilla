@@ -86,6 +86,29 @@ const activeRegistry = createActiveRegistry();
 const topicMaps = new WeakMap<OutboxConsumerRegistry, TopicMap>();
 const checkpointSources = new WeakMap<OutboxConsumerRegistry, () => string>();
 
+function createOutboxDrainPreparation(): {
+  readonly set: (prepare: () => Promise<void>) => void;
+  readonly run: () => Promise<void>;
+} {
+  let prepare: (() => Promise<void>) | null = null;
+  return {
+    set: (next) => {
+      prepare = next;
+    },
+    run: () => prepare?.() ?? Promise.resolve(),
+  };
+}
+
+const outboxDrainPreparation = createOutboxDrainPreparation();
+
+export function setOutboxDrainPreparation(prepare: () => Promise<void>): void {
+  outboxDrainPreparation.set(prepare);
+}
+
+export async function prepareOutboxConsumers(): Promise<void> {
+  await outboxDrainPreparation.run();
+}
+
 export function requestOutboxRegistry(
   all: OutboxConsumerRegistry
 ): OutboxConsumerRegistry {

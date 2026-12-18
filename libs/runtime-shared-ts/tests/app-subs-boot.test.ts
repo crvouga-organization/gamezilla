@@ -1,8 +1,13 @@
 import { describe, expect, test } from 'bun:test';
+import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
+import { noteGameSessionSeatsMutation } from '@libs/game-session-sub-shared-ts/game-session-seats';
+import { performNotificationAction } from '@libs/notifications-shared-ts/perform-notification-action';
 import { APP as FULL_APP } from '@libs/runtime-shared-ts/app-subs';
 import {
   APP as BOOT_APP,
+  GAME_SERVER_MUTATIONS_BEFORE_ACCEPT,
   SURFACED_MUTATION_NAMES,
+  uploadCatalogueSource,
 } from '@libs/runtime-shared-ts/app-subs-boot';
 
 describe('app-subs-boot parity with app-subs', () => {
@@ -32,5 +37,18 @@ describe('app-subs-boot parity with app-subs', () => {
       .map((m) => m.name)
       .sort();
     expect([...SURFACED_MUTATION_NAMES].sort()).toEqual(expectedSurfaced);
+    expect(bootMutations[uploadCatalogueSource.name]).toBe(
+      uploadCatalogueSource
+    );
+  });
+
+  test('locks the saves that must load game servers before accept', () => {
+    expect([...GAME_SERVER_MUTATIONS_BEFORE_ACCEPT].sort()).toEqual(
+      [
+        findOpponentMutation.name,
+        noteGameSessionSeatsMutation.name,
+        performNotificationAction.name,
+      ].sort()
+    );
   });
 });

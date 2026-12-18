@@ -1,5 +1,6 @@
 import { drainOutboxOnCron } from '@libs/app-root-server-ts/outbox-cron';
 import { createBootStore, openSqlClientForBoot } from './boot-dependencies';
+import { mountProductApp } from './product-server-mount';
 import { toHonoExecutionContext } from './worker-execution-context';
 import { runWorkerHttp } from './worker-http';
 import {
@@ -53,9 +54,6 @@ import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
 import { APP_AUTH_PROVIDER } from '@libs/runtime-server-ts/app-auth-provider';
-import { appSubServers } from '@libs/runtime-server-ts/app-sub-servers';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
-import { composeSubServers } from '@libs/sub-shared-ts/compose-server';
 import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
 import { ThrowingCrashHandler } from '@pkgs/assert-root-shared-ts/crash-handler-throwing';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
@@ -260,17 +258,17 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
   });
   const rooms = createRoomService(env.ROOM);
   const hosts = createServerHosts();
+  const mounted = mountProductApp({
+    serverEnv,
+    billing,
+    rooms,
+    externalReads: hosts.externalReads.current,
+  });
   const app = await createServer(serverEnv, {
     rooms,
     hosts,
-    app: APP,
-    servers: composeSubServers(
-      appSubServers({
-        billing,
-        rooms,
-        externalReads: hosts.externalReads.current,
-      })
-    ),
+    app: mounted.app,
+    servers: mounted.servers,
   });
   return { app, hosts };
 }
