@@ -1,0 +1,4 @@
+{
+  "summary": "The sliding indicator of a segmented control springs past its end, so on a phone, where Battleship's Own/Target switch spans the whole stage, it poked a pixel past the stage's right edge when the player's turn moved the switch. The game stage read that as a board that does not fit and zoomed the whole board out for good, a layout shift in every live game. The indicator now sits in a clip the size of its track.",
+  "regressionTest": "pkgs/ui-root-client-ts/tests/segmented-control-indicator-clip.test.tsx"
+}

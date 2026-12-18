@@ -93,8 +93,12 @@ function SegmentButton<K extends string>(props: {
  * secondary ink. The indicator is sized as a fraction of the track
  * (`width: calc(100% / n)`, translated by index), so it needs no
  * measurement, and springs across in 200ms (`skin.css` `.segmentIndicator`;
- * reduced motion snaps it). Each segment is at least 36px tall with a 44px hit area that
- * reaches the track edge. Unselected segments take the hover / press tint;
+ * reduced motion snaps it). The spring overshoots its end, so the indicator
+ * sits in a clip the size of the track: an overshoot past the track's edge
+ * must not count as overflow of whatever holds the control (a game stage
+ * reads that as a board that does not fit and zooms it out for good). Each
+ * segment is at least 36px tall with a 44px hit area that reaches the track
+ * edge. Unselected segments take the hover / press tint;
  * every segment shows the focus ring; `disabled` fades the whole control.
  *
  * Keyboard: the group is one tab stop (the selected segment); the arrow
@@ -142,15 +146,21 @@ export function SegmentedControl<K extends string = string>(
     >
       <Show when={props.segments.length > 0}>
         <div
-          class="box segmentIndicator absolute top-1 bottom-1 rounded-sm bg-surface-overlay pointer-events-none"
-          data-component="SegmentIndicator"
-          style={{
-            left: indicator().left,
-            width: indicator().width,
-            transform: indicator().transform,
-          }}
+          class="box absolute inset-0 overflow-hidden rounded-control pointer-events-none"
+          data-component="SegmentIndicatorClip"
           aria-hidden="true"
-        />
+        >
+          <div
+            class="box segmentIndicator absolute top-1 bottom-1 rounded-sm bg-surface-overlay pointer-events-none"
+            data-component="SegmentIndicator"
+            style={{
+              left: indicator().left,
+              width: indicator().width,
+              transform: indicator().transform,
+            }}
+            aria-hidden="true"
+          />
+        </div>
       </Show>
       <For each={props.segments}>
         {(seg) => (
