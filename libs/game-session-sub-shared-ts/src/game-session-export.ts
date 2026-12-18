@@ -11,7 +11,15 @@ export async function snapshotGameSessions(
   const spaces = await ctx.tx.query(
     sql<{
       id: string;
-    }>`SELECT DISTINCT s.id FROM spaces s LEFT JOIN spaces_users u ON u.space_id = s.id WHERE s.host_id = ${ctx.env.actorId} OR s.host_account_id = ${ctx.env.actorId} OR s.host_member_id = ${ctx.env.actorId} OR u.user_id = ${ctx.env.actorId}`
+    }>`
+      SELECT id FROM spaces WHERE host_id = ${ctx.env.actorId}
+      UNION
+      SELECT id FROM spaces WHERE host_account_id = ${ctx.env.actorId}
+      UNION
+      SELECT id FROM spaces WHERE host_member_id = ${ctx.env.actorId}
+      UNION
+      SELECT s.id FROM spaces_users u INNER JOIN spaces s ON s.id = u.space_id WHERE u.user_id = ${ctx.env.actorId}
+    `
   );
   const result: GameSession[] = [];
   for (const space of spaces) {

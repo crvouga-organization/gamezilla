@@ -6,6 +6,11 @@ import { PUBSUB_HEALTH_TOPIC } from './pubsub-health-topic';
 
 export const READINESS_CHECK_TIMEOUT_MS = 3_000;
 
+export const HEALTH_HEADERS = {
+  'content-type': 'application/health+json',
+  'cache-control': 'no-store',
+} as const;
+
 export type HealthStatus = 'pass' | 'fail';
 
 export type HealthCheckResult = {
@@ -28,10 +33,10 @@ export type HealthAppDeps = {
   readonly pubsub?: PubSub | null;
 };
 
-export const HEALTH_HEADERS = {
-  'content-type': 'application/health+json',
-  'cache-control': 'no-store',
-} as const;
+export type ReadinessDatabaseHandle = {
+  readonly db: SqlClient;
+  readonly release: () => void;
+};
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -121,6 +126,20 @@ export async function probePubSub(
   };
 }
 
+function buildReadinessBody(
+  postgres: HealthCheckResult,
+  hub: HealthCheckResult | undefined
+): ReadinessBody {
+  const checks: Record<string, readonly HealthCheckResult[]> = {
+    'postgres:responseTime': [postgres],
+    ...(hub === undefined ? {} : { 'pubsub:responseTime': [hub] }),
+  };
+  const failed = Object.values(checks)
+    .flat()
+    .some((check) => check.status === 'fail');
+  return { status: failed ? 'fail' : 'pass', checks };
+}
+
 export async function readiness(
   deps: HealthAppDeps,
   db: SqlClient
@@ -132,12 +151,52 @@ export async function readiness(
       ? Promise.resolve(undefined)
       : probePubSub(deps, pubsub),
   ]);
-  const checks: Record<string, readonly HealthCheckResult[]> = {
-    'postgres:responseTime': [postgres],
-    ...(hub === undefined ? {} : { 'pubsub:responseTime': [hub] }),
-  };
-  const failed = Object.values(checks)
-    .flat()
-    .some((check) => check.status === 'fail');
-  return { status: failed ? 'fail' : 'pass', checks };
+  return buildReadinessBody(postgres, hub);
+}
+
+async function probePostgresFromOpener(
+  deps: HealthAppDeps,
+  openDb: () => Promise<ReadinessDatabaseHandle>
+): Promise<HealthCheckResult> {
+  const started = deps.clock.now();
+  let timedOut = false;
+  const opening = openDb().then((opened) => {
+    if (timedOut) opened.release();
+    return opened;
+  });
+  let handle: ReadinessDatabaseHandle;
+  try {
+    handle = await withDeadline(deps.timers, opening, 'postgres');
+  } catch (error) {
+    timedOut = true;
+    void opening.catch(() => undefined);
+    const finished = deps.clock.now();
+    return {
+      componentType: 'datastore',
+      observedValue: finished - started,
+      observedUnit: 'ms',
+      status: 'fail',
+      time: new Date(finished).toISOString(),
+      output: errorMessage(error),
+    };
+  }
+  try {
+    return await probePostgres(deps, handle.db);
+  } finally {
+    handle.release();
+  }
+}
+
+export async function readinessWithDatabase(
+  deps: HealthAppDeps,
+  openDb: () => Promise<ReadinessDatabaseHandle>
+): Promise<ReadinessBody> {
+  const pubsub = deps.pubsub;
+  const [postgres, hub] = await Promise.all([
+    probePostgresFromOpener(deps, openDb),
+    pubsub === undefined || pubsub === null
+      ? Promise.resolve(undefined)
+      : probePubSub(deps, pubsub),
+  ]);
+  return buildReadinessBody(postgres, hub);
 }

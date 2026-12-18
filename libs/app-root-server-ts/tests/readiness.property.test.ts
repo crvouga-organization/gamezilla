@@ -6,6 +6,7 @@ import {
   READINESS_CHECK_TIMEOUT_MS,
   readiness,
 } from '@libs/app-root-server-ts/health-route';
+import { readinessWithDatabase } from '@libs/app-root-server-ts/readiness';
 import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
@@ -190,6 +191,45 @@ describe('PubSub readiness probe', () => {
       );
       expect(badReady.status).toBe('fail');
       expect(badReady.checks['pubsub:responseTime']?.[0]?.status).toBe('fail');
+    } finally {
+      await db.disconnect();
+    }
+  });
+});
+
+describe('readinessWithDatabase', () => {
+  test('releases late-opening connections after a deadline timeout', async () => {
+    const { clock, timers } = createHarnessClock({ startMs: 1_000_000 });
+    const db = SqlClientImplBunSqlite.open(':memory:');
+    await db.connect();
+    let released = 0;
+    const lateOpen = Promise.withResolvers<{
+      readonly db: SqlClient;
+      readonly release: () => void;
+    }>();
+    try {
+      const pending = readinessWithDatabase(
+        { clock, timers },
+        () => lateOpen.promise
+      );
+      await Promise.resolve();
+      const nextDue = clock.nextDueAt();
+      if (nextDue !== null) clock.set(nextDue);
+      const body = await pending;
+      expect(body.status).toBe('fail');
+      expect(body.checks['postgres:responseTime']?.[0]?.output).toContain(
+        'timed out'
+      );
+      expect(released).toBe(0);
+      lateOpen.resolve({
+        db,
+        release: () => {
+          released += 1;
+        },
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(released).toBe(1);
     } finally {
       await db.disconnect();
     }

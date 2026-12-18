@@ -55,18 +55,33 @@ async function liveSpacesOf(
 ): Promise<readonly string[]> {
   const [first = '', second = ''] = people;
   const rows = await tx.query(sql<{ readonly id: string }>`
-    SELECT DISTINCT s.id
-    FROM spaces s
-    LEFT JOIN spaces_users u
-      ON u.space_id = s.id AND u.deleted_at IS NULL
-    WHERE s.deleted_at IS NULL
-      AND (s.stopped_at IS NULL AND s.ended_at IS NULL)
-      AND (
-        u.user_id IN (${first}, ${second})
-        OR s.host_member_id IN (${first}, ${second})
-        OR s.host_account_id IN (${first}, ${second})
-      )
-    ORDER BY s.id
+    WITH live_spaces AS (
+      SELECT s.id
+      FROM spaces s
+      WHERE s.host_member_id IN (${first}, ${second})
+        AND s.deleted_at IS NULL
+        AND s.stopped_at IS NULL
+        AND s.ended_at IS NULL
+      UNION
+      SELECT s.id
+      FROM spaces s
+      WHERE s.host_account_id IN (${first}, ${second})
+        AND s.deleted_at IS NULL
+        AND s.stopped_at IS NULL
+        AND s.ended_at IS NULL
+      UNION
+      SELECT s.id
+      FROM spaces_users u
+      INNER JOIN spaces s ON s.id = u.space_id
+      WHERE u.user_id IN (${first}, ${second})
+        AND u.deleted_at IS NULL
+        AND s.deleted_at IS NULL
+        AND s.stopped_at IS NULL
+        AND s.ended_at IS NULL
+    )
+    SELECT live_spaces.id
+    FROM live_spaces
+    ORDER BY live_spaces.id
   `);
   return rows.map((row) => row.id);
 }

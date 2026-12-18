@@ -147,38 +147,50 @@ async function findMissingDeliveries(
 ): Promise<readonly DeliveryCandidate[]> {
   const types: readonly string[] = deps.registry.messageTypes();
   if (types.length === 0 || limit <= 0) return [];
+  const pairs = types.flatMap((type) =>
+    deps.registry
+      .consumersForType(type)
+      .map((consumer) => ({ type, consumerId: consumer.id }))
+  );
+  if (pairs.length === 0) return [];
   const eventIds: readonly string[] = deps.eventIds ?? [];
   const causationIds: readonly string[] = deps.causationIds ?? [];
   const sinceIso = new Date(
     deps.reconcileSinceMs ?? deps.clock.now() - OUTBOX_RECONCILIATION_WINDOW_MS
   ).toISOString();
   const nowIso = new Date(deps.clock.now()).toISOString();
-  const rows = await db.query(sql<RawDeliveryRow>`
-    WITH pending AS (
-      SELECT e.id, e.type, e.available_at
-        FROM outbox_events AS e
-       WHERE e.deleted_at IS NULL
-         AND e.type IN (${join(types)})
-         ${outboxScopePredicate(eventIds, causationIds, sinceIso, outboxScopeKind(deps.eventIds, deps.causationIds))}
-         AND (
-           SELECT COUNT(*)
-             FROM outbox_deliveries AS d
-            WHERE d.event_id = e.id
-              AND d.deleted_at IS NULL
-              AND (${matchingConsumerPredicate(deps.registry, types)})
-         ) < ${expectedCountCase(deps.registry, types)}
-       ORDER BY e.id
-       LIMIT ${limit}
+  return db.query(sql<DeliveryCandidate>`
+    WITH raw_expected AS (
+      ${join(
+        pairs.map(
+          (pair) =>
+            sql`SELECT ${pair.type} AS type, ${pair.consumerId} AS consumer_id`
+        ),
+        ' UNION ALL '
+      )}
+    ),
+    expected AS (
+      SELECT type, consumer_id
+        FROM raw_expected
+       GROUP BY type, consumer_id
     )
-    SELECT pending.id AS event_id, pending.type,
-           COALESCE(pending.available_at, ${nowIso}) AS available_at,
-           d.consumer_id AS existing_consumer_id
-      FROM pending
-      LEFT JOIN outbox_deliveries AS d
-        ON d.event_id = pending.id
-       AND d.deleted_at IS NULL
+    SELECT e.id AS event_id,
+           c.consumer_id,
+           COALESCE(e.available_at, ${nowIso}) AS available_at
+      FROM outbox_events AS e
+      INNER JOIN expected AS c ON c.type = e.type
+     WHERE e.deleted_at IS NULL
+       ${outboxScopePredicate(eventIds, causationIds, sinceIso, outboxScopeKind(deps.eventIds, deps.causationIds))}
+       AND NOT EXISTS (
+         SELECT 1
+           FROM outbox_deliveries AS d
+          WHERE d.event_id = e.id
+            AND d.consumer_id = c.consumer_id
+            AND d.deleted_at IS NULL
+       )
+     ORDER BY e.id, c.type, c.consumer_id
+     LIMIT ${limit}
   `);
-  return groupMissingFromRows(rows, deps.registry, limit);
 }
 
 export async function hasMissingDeliveries(

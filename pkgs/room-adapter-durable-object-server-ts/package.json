@@ -4,7 +4,8 @@
   "private": true,
   "exports": {
     "./adapter": "./src/adapter.ts",
-    "./observability": "./src/observability.ts"
+    "./observability": "./src/observability.ts",
+    "./ping-auto-response": "./src/ping-auto-response.ts"
   },
   "scripts": {
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",

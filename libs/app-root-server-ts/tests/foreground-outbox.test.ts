@@ -75,9 +75,7 @@ test('a committed mutation publishes its root and chained child before acknowled
     ]);
     const statements = host.statements.slice(start);
     expect(
-      statements.filter((text) =>
-        text.includes('SELECT pending.id AS event_id')
-      )
+      statements.filter((text) => text.includes('SELECT e.id AS event_id'))
     ).toHaveLength(2);
     expect(
       statements.filter((text) =>
@@ -143,9 +141,7 @@ test('a rolled-back append retains the next pass after its sibling succeeds', as
     ).toEqual([]);
     const statements = host.statements.slice(start);
     expect(
-      statements.filter((text) =>
-        text.includes('SELECT pending.id AS event_id')
-      )
+      statements.filter((text) => text.includes('SELECT e.id AS event_id'))
     ).toHaveLength(2);
     expect(
       statements.filter((text) => text.includes('SELECT 1 AS due_work'))

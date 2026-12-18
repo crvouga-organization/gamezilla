@@ -1,0 +1,4 @@
+{
+  "summary": "Cold room Durable Objects ran ready() (initializing turn games), restored schedules and RoomServer storage, and wrote topic state even on disconnect service requests with no matching WebSockets, adding 300-450 ms of cold-wake latency to chess.match-room-membership outbox deliveries. Short-circuit cold no-op disconnect requests with 204 before hydration and skip empty roster broadcasts in RoomServer.disconnectActor.",
+  "regressionTest": "pkgs/room-adapter-durable-object-harness-ts/tests/disconnect-cold-room.test.ts"
+}

@@ -3,21 +3,26 @@ import { Hono } from 'hono';
 import {
   HEALTH_HEADERS,
   type HealthAppDeps,
-  readiness,
-} from './readiness-probe';
-
-export type {
-  HealthAppDeps,
-  HealthCheckResult,
-  HealthStatus,
-  ReadinessBody,
-} from './readiness-probe';
-export {
+  type HealthCheckResult,
+  type HealthStatus,
   probePostgres,
   probePubSub,
   READINESS_CHECK_TIMEOUT_MS,
+  type ReadinessBody,
   readiness,
-} from './readiness-probe';
+} from './readiness';
+
+export {
+  HEALTH_HEADERS,
+  type HealthAppDeps,
+  type HealthCheckResult,
+  type HealthStatus,
+  probePostgres,
+  probePubSub,
+  READINESS_CHECK_TIMEOUT_MS,
+  type ReadinessBody,
+  readiness,
+};
 
 export function createHealthApp(deps: HealthAppDeps) {
   return new Hono<ApiHonoEnv>()

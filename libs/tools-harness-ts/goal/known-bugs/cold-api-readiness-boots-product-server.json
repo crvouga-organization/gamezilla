@@ -1,4 +1,0 @@
-{
-  "summary": "In production a cold API Worker isolate answered the outside readiness probe (/api/health/ready) in about 550-750 ms, missing the half-second the-app-opens-quickly promise, because the Worker entrypoint eagerly evaluated RoomServer game plugins, bug-report storage, Terraform infra schemas, and the full product server (including building the 168k-word Word Tiles trie) before running the readiness checks. The Worker entrypoint now loads Durable Object and bug-report runtimes lazily, validates fatal config and runs Postgres + PubSub readiness checks on a lightweight path while warming the product server in waitUntil, drops Terraform infra schemas from the Worker bundle, and prepares turn games on demand.",
-  "regressionTest": "apps/product-api-ts/tests/worker-readiness-cold-path.test.ts"
-}

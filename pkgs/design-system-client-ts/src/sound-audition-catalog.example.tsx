@@ -70,7 +70,7 @@ function EventCatalogRow(props: {
         title={info().soundId === null ? 'Check silent' : 'Play event'}
         onClick={() => props.onTriggerEvent(props.event)}
       />
-      <Show when={family()}>
+      <Show when={family()?.id === 'motif.success.step' ? family() : null}>
         {(fam) => (
           <For each={fam().variants}>
             {(variant) => (
@@ -78,7 +78,7 @@ function EventCatalogRow(props: {
                 cue="none"
                 size="sm"
                 variant="ghost"
-                title={`Take #${String(variant.slot)}`}
+                title={`Step #${String(variant.slot)}`}
                 onClick={() => props.onPlayVariant(fam().id, variant.slot)}
               />
             )}

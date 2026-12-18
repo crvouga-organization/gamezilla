@@ -13,6 +13,14 @@ import { isPlacedRoundRequest, runRoundInPlacedFetch } from './placed-schedule';
 export { PubSubHub } from './pubsub-hub';
 export { RoomServer } from './room';
 
+function isRootHealthRequest(pathname: string, method: string): boolean {
+  if (pathname === '/api/health') return method === 'GET' || method === 'HEAD';
+  if (pathname === '/api/health/ready' || pathname === '/api/pubsub/health') {
+    return method === 'GET';
+  }
+  return false;
+}
+
 async function runPlacedRound(
   env: ApiWorkerEnv,
   ctx: ExecutionContext
@@ -26,52 +34,6 @@ async function runPlacedRound(
   return new Response(null, { status: 204 });
 }
 
-function isBugReportPath(pathname: string): boolean {
-  return (
-    pathname === BUG_REPORT_PATH || pathname.startsWith(`${BUG_REPORT_PATH}/`)
-  );
-}
-
-async function routeBugReport(
-  request: Request,
-  pathname: string,
-  env: ApiWorkerEnv,
-  ctx: ExecutionContext
-): Promise<Response> {
-  const bugReport = await import('./root-bug-report-boot');
-  if (pathname === BUG_REPORT_PATH && request.method === 'POST') {
-    return bugReport.countedBugReportSend(request, env, ctx);
-  }
-  return bugReport.handleRootBugReport(request, env, ctx);
-}
-
-type FastRoute = 'health' | 'ready' | 'preflight';
-
-function matchFastRoute(pathname: string, method: string): FastRoute | null {
-  if (pathname === '/api/health' && (method === 'GET' || method === 'HEAD')) {
-    return 'health';
-  }
-  if (pathname === '/api/health/ready' && method === 'GET') {
-    return 'ready';
-  }
-  if (method === 'OPTIONS') {
-    return 'preflight';
-  }
-  return null;
-}
-
-async function routeFast(
-  route: FastRoute,
-  request: Request,
-  env: ApiWorkerEnv,
-  ctx: ExecutionContext
-): Promise<Response> {
-  const fast = await import('./readiness-fetch');
-  if (route === 'health') return fast.handleFastHealth(request, env, ctx);
-  if (route === 'ready') return fast.handleFastReadiness(request, env, ctx);
-  return fast.handleFastPreflight(request, env, ctx);
-}
-
 export default {
   async fetch(
     request: Request,
@@ -80,11 +42,21 @@ export default {
   ): Promise<Response> {
     if (isPlacedRoundRequest(request)) return runPlacedRound(env, ctx);
     const { pathname } = new URL(request.url);
-    if (isBugReportPath(pathname)) {
-      return routeBugReport(request, pathname, env, ctx);
+    if (isRootHealthRequest(pathname, request.method)) {
+      const { handleRootHealth } = await import('./root-health-boot');
+      return handleRootHealth(request, pathname, env, ctx);
     }
-    const fastRoute = matchFastRoute(pathname, request.method);
-    if (fastRoute !== null) return routeFast(fastRoute, request, env, ctx);
+    if (pathname === BUG_REPORT_PATH && request.method === 'POST') {
+      const { countedBugReportSend } = await import('./root-bug-report-boot');
+      return countedBugReportSend(request, env, ctx);
+    }
+    if (
+      pathname === BUG_REPORT_PATH ||
+      pathname.startsWith(`${BUG_REPORT_PATH}/`)
+    ) {
+      const { handleRootBugReport } = await import('./root-bug-report-boot');
+      return handleRootBugReport(request, env, ctx);
+    }
     const product = await import('./product-server');
     return product.default.fetch(request, env, ctx);
   },

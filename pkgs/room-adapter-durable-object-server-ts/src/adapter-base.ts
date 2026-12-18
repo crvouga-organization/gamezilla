@@ -9,10 +9,7 @@ import {
   DoAlarmHub,
   openDoModuleSchedule,
 } from '@pkgs/room-adapter-durable-object-shared-ts/do-schedule';
-import {
-  readRoomSocketAttachment,
-  writeRoomSocketAttachment,
-} from '@pkgs/room-adapter-durable-object-shared-ts/socket-attachment';
+import { writeRoomSocketAttachment } from '@pkgs/room-adapter-durable-object-shared-ts/socket-attachment';
 import { roomDoKeyNs } from '@pkgs/room-adapter-durable-object-shared-ts/storage-keys';
 import type {
   DurableObjectInstance,
@@ -21,7 +18,6 @@ import type {
 } from '@pkgs/room-adapter-durable-object-shared-ts/types';
 import { newWebSocketPair } from '@pkgs/room-adapter-durable-object-shared-ts/types';
 import { decodeRoomGrants } from '@pkgs/room-root-server-ts/grants-header';
-import { handleRoomService } from '@pkgs/room-root-server-ts/handle-room-service';
 import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
 import { exceedsClientFrameLimit } from '@pkgs/room-root-shared-ts/bounds';
 import { isReservedRoomIdentity } from '@pkgs/room-root-shared-ts/service-identity';
@@ -46,6 +42,7 @@ import {
   recordSocketFailure,
 } from './observability';
 import { installPingAutoResponse } from './ping-auto-response';
+import { handleDoRoomServiceFetch } from './service-fetch';
 import {
   parseJsonOrNull,
   sendJson,
@@ -165,34 +162,18 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
         url.pathname === '/room-service' &&
         this.config.serviceIdentity !== null
       ) {
-        await this.ensureRestored();
         const name = this.parseModuleQuery(url);
         if (name instanceof Response) return name;
         const topic = url.searchParams.get('topic') ?? '';
         if (topic.length === 0) return errorResponse(400, 'missing topic');
-        return await handleRoomService(
-          request,
-          await this.getOrCreateServer(topic, name),
-          {
-            identity: this.config.serviceIdentity,
-            disconnect: (identity) => {
-              for (const socket of this.ctx.getWebSockets(String(name))) {
-                const attached = readRoomSocketAttachment(socket);
-                if (identity !== null && attached?.identityRaw !== identity)
-                  continue;
-                if (attached !== null)
-                  writeRoomSocketAttachment(socket, {
-                    ...attached,
-                    identityRaw: 'withdrawn',
-                    grants: [],
-                    traceparent: null,
-                  });
-                this.wsMeta.delete(socket);
-                socket.close(4001, 'Space access ended');
-              }
-            },
-          }
-        );
+        return await handleDoRoomServiceFetch(request, name, topic, {
+          ctx: this.ctx,
+          servers: this.servers,
+          wsMeta: this.wsMeta,
+          serviceIdentity: this.config.serviceIdentity,
+          ensureRestored: () => this.ensureRestored(),
+          getOrCreateServer: (t, m) => this.getOrCreateServer(t, m),
+        });
       }
       return await observeRoomUpgrade(
         request,

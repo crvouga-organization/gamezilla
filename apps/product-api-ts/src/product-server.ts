@@ -1,9 +1,5 @@
 import { drainOutboxOnCron } from '@libs/app-root-server-ts/outbox-cron';
-import {
-  bootFatal,
-  createBootStore,
-  openSqlClientForBoot,
-} from './boot-dependencies';
+import { createBootStore, openSqlClientForBoot } from './boot-dependencies';
 import { toHonoExecutionContext } from './worker-execution-context';
 import { runWorkerHttp } from './worker-http';
 import {
@@ -16,9 +12,10 @@ import {
   preflightResponse,
 } from './worker-route-responses';
 import {
+  businessEventDeliveryOptions,
   ensureWorkerTelemetry,
   recordScheduledHeartbeat,
-  serverTelemetryOptions,
+  telemetryEndpointOptions,
   type WorkerTelemetryRuntime,
 } from './worker-telemetry';
 
@@ -163,8 +160,7 @@ function observedFetch(
 }
 
 function latchFatal(reason: string): void {
-  const first = bootFatal.markFatal();
-  if (bootStore.markFatal() && first) {
+  if (bootStore.markFatal()) {
     log.error('api fatal: refusing to serve', { reason });
   }
 }
@@ -217,7 +213,8 @@ function buildServerEnv(args: {
     adminAccountIds: readAdminAccountIds(env),
     featureFlags: readFeatureFlagOverrides(env),
     serverUrl,
-    ...serverTelemetryOptions(env, workerHttp, wallTimers),
+    ...telemetryEndpointOptions(env),
+    ...businessEventDeliveryOptions(env, workerHttp, wallTimers),
     observabilityCollectorToken:
       env.OBSERVABILITY_COLLECTOR_TOKEN?.trim() || null,
     observabilityCollectorUser:
@@ -279,7 +276,6 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
 }
 
 function ensureApp(env: ApiWorkerEnv): Promise<BootedApp | null> {
-  if (bootFatal.isFatal()) return Promise.resolve(null);
   return bootStore.ensure(async () => {
     try {
       return await bootApp(env);
@@ -295,11 +291,6 @@ function ensureApp(env: ApiWorkerEnv): Promise<BootedApp | null> {
       throw err;
     }
   });
-}
-
-export async function warmProductApp(env: ApiWorkerEnv): Promise<void> {
-  if (bootStore.getState().kind !== 'pending') return;
-  await ensureApp(env);
 }
 
 async function bootAfterResponse(env: ApiWorkerEnv): Promise<void> {

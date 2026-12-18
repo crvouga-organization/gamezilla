@@ -6,16 +6,14 @@ import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import type { createMetricsAggregator } from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
-import {
-  METRICS_FLUSH_PATH,
-  METRICS_INGEST_PATH,
-} from '@pkgs/observability-root-server-ts/metrics-aggregate-paths';
 import { deploymentTelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
 import {
   createHubDurableObjectClass,
   type HubDurableObjectState,
 } from '@pkgs/pubsub-websocket-server-ts/durable-object-hub';
 
+const METRICS_INGEST_PATH = '/__metrics/ingest';
+const METRICS_FLUSH_PATH = '/__metrics/flush';
 const HUB_IDLE_RESIDENCY_MS = 120_000;
 
 const hubLog = createLogger({ name: 'pubsub-hub', now: wallClock.now });
@@ -31,16 +29,13 @@ function aggregateMetricsUrl(env: ApiWorkerEnv): string | undefined {
   return trimmed === undefined || trimmed.length === 0 ? undefined : trimmed;
 }
 
+type MetricsAggregator = ReturnType<typeof createMetricsAggregator>;
+
 export class PubSubHub {
   private readonly hubHost: InstanceType<typeof BasePubSubHub>;
   private readonly ctx: HubDurableObjectState;
   private readonly env: ApiWorkerEnv;
-  private metricsAggregator:
-    | ReturnType<typeof createMetricsAggregator>
-    | undefined;
-  private metricsAggregatorPending:
-    | Promise<ReturnType<typeof createMetricsAggregator>>
-    | undefined;
+  private metricsAggregatorPromise: Promise<MetricsAggregator> | undefined;
 
   constructor(ctx: HubDurableObjectState, env: ApiWorkerEnv = {}) {
     this.ctx = ctx;
@@ -48,14 +43,12 @@ export class PubSubHub {
     this.hubHost = new BasePubSubHub(ctx);
   }
 
-  private getAggregator(): Promise<ReturnType<typeof createMetricsAggregator>> {
-    if (this.metricsAggregator !== undefined)
-      return Promise.resolve(this.metricsAggregator);
-    this.metricsAggregatorPending ??= import(
+  private getAggregator(): Promise<MetricsAggregator> {
+    this.metricsAggregatorPromise ??= import(
       '@pkgs/observability-root-server-ts/metrics-aggregate-handler'
     )
-      .then(({ createMetricsAggregator: buildAggregator }) => {
-        const aggregator = buildAggregator({
+      .then(({ createMetricsAggregator: build }) =>
+        build({
           storage: this.ctx.storage,
           defaultServiceName: SERVER_SERVICE_NAME,
           environment: deploymentTelemetryEnvironment(
@@ -68,15 +61,13 @@ export class PubSubHub {
           timers: wallTimers,
           http: createGlobalHttpClient(),
           onWarn: (message, details) => hubLog.warn(message, details),
-        });
-        this.metricsAggregator = aggregator;
-        return aggregator;
-      })
+        })
+      )
       .catch((error: unknown) => {
-        this.metricsAggregatorPending = undefined;
+        this.metricsAggregatorPromise = undefined;
         throw error;
       });
-    return this.metricsAggregatorPending;
+    return this.metricsAggregatorPromise;
   }
 
   async fetch(request: Request): Promise<Response> {
