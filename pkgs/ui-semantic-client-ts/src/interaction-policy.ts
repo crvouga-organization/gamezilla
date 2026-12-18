@@ -124,9 +124,11 @@ export function confirmationPolicy(consequence: Consequence) {
     successCue:
       consequence === 'delete'
         ? 'delete'
-        : consequence === 'leave' || consequence === 'end-session'
-          ? 'space-left'
-          : undefined,
+        : consequence === 'destructive'
+          ? 'archive'
+          : consequence === 'leave' || consequence === 'end-session'
+            ? 'space-left'
+            : undefined,
   } as const;
 }
 
@@ -169,4 +171,12 @@ export function commandCue(command: {
   if (command.intent === 'copy-seed') return 'copy';
   if (DESTRUCTIVE_COMMANDS.has(command.intent)) return 'press-destructive';
   return undefined;
+}
+
+export function resolveActionCue(
+  explicitCue: UiCueChoice | undefined,
+  sourceCue: UiCueChoice | undefined,
+  task: string | undefined
+): UiCueChoice | undefined {
+  return explicitCue ?? sourceCue ?? (task === 'copy' ? 'copy' : undefined);
 }

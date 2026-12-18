@@ -53,7 +53,6 @@ sounds:
     preset: contact
     description: medium glass resonance for connected pair or combo
     variants: 4
-    gainDb: 1
   tabletop.metal.shot:
     preset: contact
     description: metallic knock for naval battery shot or wall impact
@@ -72,36 +71,71 @@ sounds:
     description: quiet mechanical switch tap for physical interface control
     variants: 5
     gainDb: -3
+  ui.switch.back:
+    preset: control
+    description: quiet receding wooden tap for navigating back or stepping backward
+    variants: 3
+    gainDb: -3
   ui.switch.primary:
     preset: control
     description: crisp mechanical switch select for primary control
     variants: 4
-    gainDb: -2
-  ui.switch.toggle:
+    gainDb: -3
+  ui.switch.toggle-on:
     preset: control
-    description: tactile physical switch toggle click
-    variants: 4
+    description: crisp ascending wooden switch click for turning a toggle or checkbox on
+    variants: 3
+    gainDb: -1
+  ui.switch.toggle-off:
+    preset: control
+    description: warm descending wooden settle click for turning a toggle or checkbox off
+    variants: 3
     gainDb: -2
   ui.switch.detent:
     preset: control
     description: subtle mechanical detent tick for slider or stepper
     variants: 3
-    gainDb: -4
+    gainDb: -3
+  ui.switch.step-up:
+    preset: control
+    description: crisp upward mechanical notch for incrementing a stepper
+    variants: 3
+    gainDb: -2
+  ui.switch.step-down:
+    preset: control
+    description: warm downward mechanical notch for decrementing a stepper
+    variants: 3
+    gainDb: -2
+  ui.switch.settle:
+    preset: control
+    description: gentle wooden detent settle for committing a slider value
+    variants: 3
+    gainDb: -2
   ui.switch.drop:
     preset: control
     description: low tactile drop click for commit or destructive control
     variants: 4
-    gainDb: -2
+    gainDb: -1
   ui.switch.confirm:
     preset: feedback
     description: gentle two-tone confirmation click
     variants: 4
-    gainDb: -3
+    gainDb: -4
+  ui.switch.destructive:
+    preset: feedback
+    description: firm low-register wooden latch for completed destructive or exit outcomes
+    variants: 3
+    gainDb: -4
+  ui.switch.warning:
+    preset: feedback
+    description: calm amber single-pulse wood nudge for locked controls or cautionary alerts
+    variants: 3
+    gainDb: -5
   ui.switch.error:
     preset: feedback
     description: soft muted wooden two-note descending nudge for a refused or mistaken action
     variants: 3
-    gainDb: -7
+    gainDb: -5
   motif.victory:
     preset: reward
     description: warm D major tabletop victory cadence
@@ -180,23 +214,37 @@ sounds:
     preset: message
     description: gentle ascending chime for incoming notification
     variants: 1
+    gainDb: -5
+  motif.connection.lost:
+    preset: message
+    description: calm hollow descending wood cadence when connectivity drops
+    variants: 1
+    gainDb: -6
+  motif.connection.restored:
+    preset: message
+    description: warm ascending D major wood resolve when connectivity returns
+    variants: 1
+    gainDb: -7
   motif.presence.in:
     preset: message
     description: soft plucked two-note chime for player joining space
     variants: 1
+    gainDb: -5
   motif.presence.out:
     preset: message
     description: soft descending tone for person leaving space
     variants: 1
-    gainDb: -3
+    gainDb: -6
   motif.friend.online:
     preset: message
     description: bright quiet double pluck for friend going live
     variants: 1
+    gainDb: -5
   motif.friend.offline:
     preset: feedback
     description: quiet settling interval for friend going offline
     variants: 1
+    gainDb: -5
   ambience.ocean:
     preset: ambience
     description: calm seamless naval ocean waves loop
@@ -276,19 +324,19 @@ events:
   game.word-accepted: motif.success.step
   game.word-rejected: ui.switch.error
   game.your-turn: motif.your.turn
-  ui.archive: ui.switch.drop
-  ui.back: null
+  ui.archive: ui.switch.destructive
+  ui.back: ui.switch.back
   ui.cancel: null
-  ui.check-off: ui.switch.toggle
-  ui.check-on: ui.switch.toggle
+  ui.check-off: ui.switch.toggle-off
+  ui.check-on: ui.switch.toggle-on
   ui.choose: ui.switch.soft
   ui.collapse: null
-  ui.commit: ui.switch.drop
+  ui.commit: ui.switch.settle
   ui.confirm: ui.switch.confirm
-  ui.connection-lost: null
-  ui.connection-restored: null
+  ui.connection-lost: motif.connection.lost
+  ui.connection-restored: motif.connection.restored
   ui.copy: ui.switch.confirm
-  ui.delete: ui.switch.drop
+  ui.delete: ui.switch.destructive
   ui.drop-accepted: ui.switch.confirm
   ui.drop-rejected: ui.switch.error
   ui.error: ui.switch.error
@@ -297,41 +345,42 @@ events:
   ui.friend-offline: motif.friend.offline
   ui.friend-online: motif.friend.online
   ui.friend-request-accepted: motif.notification
-  ui.friend-request-declined: ui.switch.drop
+  ui.friend-request-declined: ui.switch.destructive
   ui.friend-request-sent: ui.switch.confirm
   ui.info: null
   ui.menu-open: null
   ui.modal-close: null
   ui.modal-open: null
   ui.notification: motif.notification
-  ui.page-back: null
+  ui.page-back: ui.switch.back
   ui.page-forward: ui.switch.soft
   ui.pick: ui.switch.soft
   ui.picker-open: null
-  ui.picker-select: ui.switch.primary
+  ui.picker-select: ui.switch.soft
   ui.press: ui.switch.soft
   ui.press-destructive: ui.switch.drop
   ui.press-primary: ui.switch.primary
   ui.press-secondary: ui.switch.soft
   ui.retry: ui.switch.primary
   ui.space-joined: ui.switch.confirm
-  ui.space-left: ui.switch.drop
+  ui.space-left: ui.switch.destructive
   ui.space-person-joined: motif.presence.in
   ui.space-person-left: motif.presence.out
-  ui.step-down: ui.switch.detent
-  ui.step-up: ui.switch.detent
+  ui.step-down: ui.switch.step-down
+  ui.step-up: ui.switch.step-up
   ui.success: ui.switch.confirm
   ui.tab: null
   ui.tick: ui.switch.detent
   ui.toast: null
-  ui.toggle-off: ui.switch.toggle
-  ui.toggle-on: ui.switch.toggle
+  ui.toggle-off: ui.switch.toggle-off
+  ui.toggle-on: ui.switch.toggle-on
   ui.validation-error: ui.switch.error
-  ui.validation-success: ui.switch.confirm
-  ui.warning: ui.switch.error
+  ui.validation-success: null
+  ui.warning: ui.switch.warning
 themes:
   light:
     game.move: tabletop.resin.tile
     game.place: tabletop.resin.tile
     game.capture: tabletop.resin.clack
     ui.press: ui.switch.detent
+    ui.press-secondary: ui.switch.detent

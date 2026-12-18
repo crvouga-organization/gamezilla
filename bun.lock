@@ -8751,6 +8751,7 @@
         "@pkgs/layout-stability-shared-ts": "workspace:*",
         "@pkgs/os-shared-ts": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
+        "@pkgs/sounds-shared-ts": "workspace:*",
         "@pkgs/space-ui-client-ts": "workspace:*",
         "@pkgs/tts-root-shared-ts": "workspace:*",
         "@pkgs/ui-catalog-client-ts": "workspace:*",
