@@ -10,6 +10,7 @@ export type BundleFile = {
 export type BundleBudget = {
   readonly name: string;
   readonly maxBytes: number;
+  readonly releaseConfigurationBytes?: number;
   readonly measure: (files: readonly BundleFile[], html: string) => number;
 };
 
@@ -178,6 +179,7 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     name: 'startup code: decoded bytes of every JS and CSS file loaded before the app is usable (startup-code-size SLO)',
     maxBytes: STARTUP_CODE_LIMIT,
+    releaseConfigurationBytes: 2_000,
     measure: startupCodeBudgetBytes,
   },
   {
@@ -221,6 +223,15 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
     },
   },
 ];
+
+export function budgetsWithoutReleaseConfiguration(
+  budgets: readonly BundleBudget[] = BUNDLE_BUDGETS
+): readonly BundleBudget[] {
+  return budgets.map((budget) => ({
+    ...budget,
+    maxBytes: budget.maxBytes - (budget.releaseConfigurationBytes ?? 0),
+  }));
+}
 
 export function bundleBudgetViolations(
   files: readonly BundleFile[],

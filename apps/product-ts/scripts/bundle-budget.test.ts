@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   BUNDLE_BUDGETS,
+  budgetsWithoutReleaseConfiguration,
   bundleBudgetViolations,
   chunkImportCycles,
   dynamicChunkPreloads,
@@ -294,4 +295,26 @@ test('chunkImportCycles accepts acyclic graphs and detects 2-node and 3-node sta
   expect(threeCycle).toEqual([
     'Circular static chunk import: assets/x.js -> assets/y.js -> assets/z.js -> assets/x.js',
   ]);
+});
+
+// regression: release-build-over-startup-budget-after-checks-passed
+test('a build without the release configuration cannot fill the startup budget the release is held to', () => {
+  const startup = (bytes: number) => [{ path: 'assets/main-d.js', bytes }];
+  const checked = (bytes: number) =>
+    bundleBudgetViolations(
+      startup(bytes),
+      '',
+      budgetsWithoutReleaseConfiguration().filter((budget) =>
+        budget.name.startsWith('startup code')
+      )
+    );
+  expect(checked(1_998_000)).toEqual([]);
+  expect(checked(1_999_403)).toHaveLength(1);
+  expect(
+    bundleBudgetViolations(
+      startup(2_000_000),
+      '',
+      BUNDLE_BUDGETS.filter((budget) => budget.name.startsWith('startup code'))
+    )
+  ).toEqual([]);
 });

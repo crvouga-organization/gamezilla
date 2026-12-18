@@ -3,6 +3,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  BUNDLE_BUDGETS,
+  budgetsWithoutReleaseConfiguration,
   bundleBudgetViolations,
   chunkImportCycles,
   dynamicChunkPreloads,
@@ -33,10 +35,14 @@ const stylesheets = files
     path: file.path,
     source: readFileSync(join(dist, file.path), 'utf8'),
   }));
+const budgets = process.argv.includes('--release')
+  ? BUNDLE_BUDGETS
+  : budgetsWithoutReleaseConfiguration();
 const violations = [
   ...bundleBudgetViolations(
     files,
-    readFileSync(join(dist, 'index.html'), 'utf8')
+    readFileSync(join(dist, 'index.html'), 'utf8'),
+    budgets
   ),
   ...chunkImportCycles(files),
   ...stylesheetViolations(stylesheets),

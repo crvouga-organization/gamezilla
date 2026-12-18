@@ -1,0 +1,4 @@
+{
+  "summary": "The release failed because startup code was 98 bytes over its 2,000,000 byte budget, after every pull request check had passed. The checks measure a build without the production configuration, which is about 700 bytes smaller than the one released. They now keep 2,000 bytes of the budget free for it. The command palette also left the startup code: it was loaded before the app was usable although nobody had asked for it.",
+  "regressionTest": "apps/product-ts/scripts/bundle-budget.test.ts"
+}
