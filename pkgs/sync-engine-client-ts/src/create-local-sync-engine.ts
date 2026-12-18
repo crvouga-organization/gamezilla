@@ -199,6 +199,8 @@ function createRuntime(
     postQueries: options.postQueries,
     queryRegistry: registry,
     lifecycle: options.lifecycle,
+    untilReachable: (signal) =>
+      reachability.away() ? options.waitUntilAvailable?.(signal) : undefined,
     timers: options.timers,
     reconcileIntervalMs: options.reconcileIntervalMs,
     getMergeDeps: () => mergeDeps(readState(stateRef)),

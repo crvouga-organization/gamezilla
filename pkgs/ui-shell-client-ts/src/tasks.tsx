@@ -1,3 +1,4 @@
+import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import {
   GaugeIcon,
   WifiIcon,
@@ -39,7 +40,11 @@ export function useAvailableTasks(
   );
 }
 
-import { CommandPalette } from '@pkgs/ui-root-client-ts/command-palette';
+const CommandPalette = deferredComponent(
+  () => import('@pkgs/ui-root-client-ts/command-palette'),
+  'CommandPalette',
+  { fallback: () => null }
+);
 
 type TaskDiscovery =
   | { subject: 'application'; testId: string; queryId: string }

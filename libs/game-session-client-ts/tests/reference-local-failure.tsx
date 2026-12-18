@@ -12,7 +12,7 @@ import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
 import { SpaceDeviceControlAttr } from '@libs/spaces-shared-ts/space-device-control';
 import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
 import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
@@ -124,10 +124,15 @@ function RegisteredRoom(props: {
 export function LocalFailureProviders(props: {
   readonly rig: LocalFailure;
   readonly logger: Logger;
+  readonly frame?: FramePort;
   readonly children: JSX.Element;
 }) {
   return (
-    <ClockProvider clock={props.rig.clock} timers={props.rig.timers}>
+    <ClockProvider
+      clock={props.rig.clock}
+      timers={props.rig.timers}
+      frame={props.frame}
+    >
       <IdProvider createId={props.rig.createId} random={() => 0}>
         <LoggerProvider value={props.logger}>
           <TurnGamesProvider rules={props.rig.rules} presentations={[]}>

@@ -101,7 +101,7 @@ async function checkBuiltWeb(commitHash: string): Promise<void> {
   const apiUrl = `https://${activeEnvFile().hosts.api}`;
   assertDistBuiltFor(join(productDir, 'dist'), commitHash);
   writeDistHeaders();
-  await runAsync('bun', ['run', 'verify:bundle-budget'], {
+  await runAsync('bun', ['run', 'verify:bundle-budget', '--', '--release'], {
     cwd: productDir,
     label: 'product-worker: web bundle budget gate',
   });
