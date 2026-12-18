@@ -127,6 +127,17 @@ function PackNextButton(props: {
   );
 }
 
+function packSegments(pack: ContentPackProgress) {
+  if (pack.items.length !== pack.total) return undefined;
+  return pack.items.map((item) =>
+    item.status === 'completed'
+      ? ('done' as const)
+      : item.revisionId === pack.next?.revisionId
+        ? ('current' as const)
+        : ('open' as const)
+  );
+}
+
 function PackStanding(props: {
   pack: ContentPackProgress;
   nextPack: ContentNextPack | null;
@@ -137,7 +148,10 @@ function PackStanding(props: {
     props.pack.items.reduce((sum, item) => sum + (item.stars ?? 0), 0)
   );
   return (
-    <Task dataSet={{ testid: 'content-pack-standing' }}>
+    <Task
+      complete={props.pack.complete}
+      dataSet={{ testid: 'content-pack-standing' }}
+    >
       <Section purpose="item">
         <Show when={props.pack.complete}>
           <Subject subject="victory" use="preview" />
@@ -165,6 +179,7 @@ function PackStanding(props: {
             state={props.pack.complete ? 'completed' : 'active'}
             name={t`Pack progress`}
             fraction={props.pack.completedCount / Math.max(1, props.pack.total)}
+            segments={packSegments(props.pack)}
           />
         </Section>
       </Section>

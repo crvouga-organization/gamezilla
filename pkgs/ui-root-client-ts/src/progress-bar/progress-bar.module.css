@@ -5,6 +5,31 @@
   transition: transform var(--ui-duration-normal) var(--ui-easing-standard);
 }
 
+.segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--ui-space-1);
+  width: 100%;
+}
+
+.segment {
+  height: var(--ui-space-2);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-well);
+  box-shadow: var(--ui-elev-inset);
+}
+
+.segment[data-state="done"] {
+  background: var(--ui-color-mint);
+  box-shadow: var(--ui-elev-piece);
+}
+
+.segment[data-state="current"] {
+  background: var(--ui-color-primary);
+  box-shadow: 0 0 0 var(--ui-ring-hairline) var(--ui-color-primary-glow);
+}
+
 :dir(rtl) .fill {
   transform-origin: right center;
 }

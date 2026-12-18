@@ -1,66 +1,130 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--ui-space-12), 1fr));
-  gap: var(--ui-space-2);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ui-space-3);
   min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+
+@media (min-width: 520px) {
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
 .item {
   min-width: 0;
 }
+
 .tile {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-1);
   box-sizing: border-box;
   width: 100%;
   aspect-ratio: 1;
-  padding: 0;
-  border: 1px solid var(--ui-color-border);
-  border-radius: var(--ui-radius-control);
+  padding: var(--ui-space-2);
+  border: var(--ui-space-hairline) solid var(--ui-color-highlight-faint);
+  border-radius: var(--ui-radius-lg);
   background: var(--ui-finish-raised) var(--ui-color-surface-elevated);
   box-shadow: var(--ui-elev-button);
-  color: var(--ui-color-text);
-  font-size: var(--ui-font-size-lg);
+  color: var(--ui-color-text-secondary);
+  font-family: var(--ui-font-display);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--ui-font-weight-semibold);
   line-height: 1;
+  transition:
+    transform var(--ui-duration-fast) var(--ui-easing-spring),
+    box-shadow var(--ui-duration-fast) var(--ui-easing-spring),
+    border-color var(--ui-duration-fast) var(--ui-easing-standard);
 }
+
 .tile:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+  outline-offset: var(--ui-ring-edge);
 }
-.tile[data-state="solved"] {
-  border-color: var(--ui-color-success);
-  background: var(--ui-finish-slot) var(--ui-color-success-surface);
+
+.tile:active {
+  transform: var(--ui-motion-press);
   box-shadow: var(--ui-elev-button-pressed);
 }
+
+.tile[data-state="solved"] {
+  --ui-lip: var(--ui-color-mint-lip);
+  border-color: var(--ui-color-success);
+  background: var(--ui-finish-raised) var(--ui-color-success-surface);
+  box-shadow: var(--ui-elev-button);
+  color: var(--ui-color-text);
+}
+
 .tile[data-state="current"] {
-  border-color: var(--ui-color-tint-active);
+  --ui-lip: var(--ui-color-primary-lip);
+  border-color: var(--ui-color-primary-glow);
   background: var(--ui-finish-action-primary) var(--ui-color-tint-active);
-  box-shadow: var(--ui-elev-piece);
+  box-shadow:
+    var(--ui-elev-button),
+    0 0 0 var(--ui-ring-focus) var(--ui-color-tint-subtle);
   color: var(--ui-color-on-primary);
 }
-.number {
-  grid-area: 1 / 1;
-}
-.check {
+
+.nextTag {
   display: inline-flex;
-  grid-area: 1 / 1;
-  align-self: start;
-  justify-self: end;
-  margin: var(--ui-space-1);
-  color: var(--ui-color-success);
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--ui-space-2);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-on-tint-scrim);
+  color: var(--ui-color-on-primary);
+  font-family: var(--ui-font-sans);
+  font-size: var(--ui-font-size-xs);
+  font-weight: var(--ui-font-weight-bold);
+  line-height: var(--ui-leading-xs);
 }
+
+.nextTag::before {
+  content: attr(data-label);
+}
+
+.tile[data-capstone="true"][data-state="open"] {
+  --ui-lip: var(--ui-color-amber-lip);
+  border-color: var(--ui-color-amber);
+  background: var(--ui-color-warning-surface);
+  color: var(--ui-color-text);
+}
+
+.number {
+  font-size: var(--ui-font-size-xl);
+  font-weight: var(--ui-font-weight-bold);
+  line-height: 1;
+}
+
+.check {
+  position: absolute;
+  top: var(--ui-space-1);
+  right: var(--ui-space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ui-space-4);
+  height: var(--ui-space-4);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-mint);
+  color: var(--ui-color-bg);
+}
+
 .award {
   display: flex;
-  grid-area: 1 / 1;
-  align-self: end;
-  padding-bottom: var(--ui-space-1);
+  align-items: center;
+  justify-content: center;
   font-size: var(--ui-font-size-xs);
 }
-.award + .number {
-  padding-bottom: var(--ui-space-3);
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+  }
 }

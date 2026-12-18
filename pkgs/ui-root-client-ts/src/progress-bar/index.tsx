@@ -3,13 +3,17 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Progress } from '@ui-sdk/solid/progress';
-import { Show } from 'solid-js';
+import { For, Show } from 'solid-js';
 import { spaced } from '../layout-classes';
 import styles from './progress-bar.module.css';
 
 export type ProgressBarTone = 'tint' | 'success' | 'destructive';
 
 export type ProgressBarSize = 'sm' | 'md';
+
+export type ProgressSegmentState = 'done' | 'current' | 'open';
+
+const MAX_SEGMENTS = 24;
 
 export type ProgressBarProps = {
   /** Fraction completed, 0..1. */
@@ -27,6 +31,8 @@ export type ProgressBarProps = {
   tone?: ProgressBarTone | undefined;
   /** Default `md`. */
   size?: ProgressBarSize | undefined;
+  /** Distinct step states drawn as a segmented track when 1..24 items. */
+  segments?: readonly ProgressSegmentState[] | undefined;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
   dataSet?: ComponentDataSet | undefined;
 };
@@ -44,6 +50,32 @@ const SIZE: Readonly<Record<ProgressBarSize, string>> = {
 
 function clamp01(v: number): number {
   return Number.isNaN(v) ? 0 : Math.min(Math.max(v, 0), 1);
+}
+
+function SegmentedProgressTrack(props: {
+  value: number;
+  label: string | undefined;
+  segments: readonly ProgressSegmentState[];
+}): JSX.Element {
+  return (
+    <Progress
+      class={styles['segments']}
+      value={props.value}
+      min={0}
+      max={1}
+      aria-label={props.label}
+    >
+      <For each={props.segments}>
+        {(state) => (
+          <span
+            aria-hidden="true"
+            class={styles['segment']}
+            data-state={state}
+          />
+        )}
+      </For>
+    </Progress>
+  );
 }
 
 function ProgressTrack(props: {
@@ -94,6 +126,14 @@ function ProgressTrack(props: {
 export function ProgressBar(props: ProgressBarProps): JSX.Element {
   const { t } = useLingui();
   const value = (): number => clamp01(props.progress);
+  const segments = (): readonly ProgressSegmentState[] | undefined =>
+    props.segments !== undefined &&
+    props.segments.length > 0 &&
+    props.segments.length <= MAX_SEGMENTS
+      ? props.segments
+      : undefined;
+  const accessibleName = () =>
+    props.label ?? props.accessibleLabel ?? t`Progress`;
   return (
     <div
       class="box w-full min-w-0 gap-2"
@@ -109,12 +149,25 @@ export function ProgressBar(props: ProgressBarProps): JSX.Element {
           </div>
         )}
       </Show>
-      <ProgressTrack
-        value={value()}
-        label={props.label ?? props.accessibleLabel ?? t`Progress`}
-        tone={props.tone ?? 'tint'}
-        size={props.size ?? 'md'}
-      />
+      <Show
+        when={segments()}
+        fallback={
+          <ProgressTrack
+            value={value()}
+            label={accessibleName()}
+            tone={props.tone ?? 'tint'}
+            size={props.size ?? 'md'}
+          />
+        }
+      >
+        {(list) => (
+          <SegmentedProgressTrack
+            value={value()}
+            label={accessibleName()}
+            segments={list()}
+          />
+        )}
+      </Show>
       <Show when={props.label !== undefined && props.description}>
         <div class="text textCaption">{props.description}</div>
       </Show>

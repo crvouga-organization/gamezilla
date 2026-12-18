@@ -4,10 +4,14 @@ import { dynamic, type JSX } from '@solidjs/web';
 
 export type CardElement = 'div' | 'section' | 'main' | 'article';
 
+export type CardTone = 'default' | 'success';
+
 export type CardProps = {
   children: JSX.Element;
   /** Host element. Defaults to `section`. */
   as?: CardElement | undefined;
+  /** Emphasize a completed summary card with a subtle success border and tint. */
+  tone?: CardTone | undefined;
   id?: string | undefined;
   tabIndex?: number | undefined;
   dataSet?: ComponentDataSet | undefined;
@@ -37,7 +41,11 @@ export function Card(props: CardProps): JSX.Element {
       id={props.id}
       tabindex={props.tabIndex}
       class="card gap-4 outline-none"
-      {...dataAttrs({ component: 'Card', ...props.dataSet })}
+      {...dataAttrs({
+        component: 'Card',
+        ...(props.tone === 'success' ? { tone: 'success' } : {}),
+        ...props.dataSet,
+      })}
     >
       {props.children}
     </Tag>

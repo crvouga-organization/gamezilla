@@ -2,19 +2,22 @@ import { Audience } from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
-  Collection,
-  Entry,
+  type ProgressionListItem,
+  ProgressionSteps,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import {
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import {
   Activity,
   Progress,
+  type ProgressSegmentState,
 } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Loading, Subject } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
-import { For, Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import type { Classroom } from './classroom';
 import type { GameLesson, LessonStep } from './lesson';
 
@@ -26,35 +29,11 @@ function completedCount(lesson: GameLesson, room: Classroom): number {
   return lesson.filter((step) => room.completed(step.id)).length;
 }
 
-function LessonRow(props: {
-  lesson: GameLesson;
-  step: LessonStep;
-  room: Classroom;
-}) {
-  const { t } = useLingui();
-  const number = () => props.lesson.indexOf(props.step) + 1;
-  const done = () =>
-    !props.room.watching() && props.room.completed(props.step.id);
-  return (
-    <Entry
-      behavior="choose"
-      identity={
-        <Status
-          meaning={done() ? 'success' : 'neutral'}
-          label={String(number())}
-        />
-      }
-      title={props.step.title()}
-      description={props.step.objective()}
-      value={done() ? t`Completed` : undefined}
-      whenAvailable={
-        props.room.watching()
-          ? undefined
-          : () => props.room.choose(props.step.id)
-      }
-      dataSet={{ testid: `practice-lesson-${number()}` }}
-    />
-  );
+function nextIncompleteStep(
+  lesson: GameLesson,
+  room: Classroom
+): LessonStep | undefined {
+  return lesson.find((step) => !room.completed(step.id));
 }
 
 function LessonGroup(props: {
@@ -63,37 +42,92 @@ function LessonGroup(props: {
   challenge: boolean;
 }) {
   const { t } = useLingui();
-  const steps = () =>
-    props.lesson.filter((step) => Boolean(step.challenge) === props.challenge);
+  const steps = createMemo(() =>
+    props.lesson.filter((step) => Boolean(step.challenge) === props.challenge)
+  );
+  const nextId = () =>
+    props.room.watching()
+      ? undefined
+      : nextIncompleteStep(props.lesson, props.room)?.id;
+  const doneInGroup = createMemo(() =>
+    props.room.watching()
+      ? 0
+      : steps().filter((step) => props.room.completed(step.id)).length
+  );
+  const items = createMemo((): ProgressionListItem[] =>
+    steps().map((step) => {
+      const number = props.lesson.indexOf(step) + 1;
+      const done = !props.room.watching() && props.room.completed(step.id);
+      const current = !done && step.id === nextId();
+      return {
+        key: step.id,
+        number,
+        title: step.title(),
+        description: step.objective(),
+        state: done ? 'done' : current ? 'current' : 'upcoming',
+        badge: current ? t`Up next` : undefined,
+        onPress: props.room.watching()
+          ? undefined
+          : () => props.room.choose(step.id),
+        dataSet: { testid: `practice-lesson-${number}` },
+      };
+    })
+  );
   return (
     <Show when={steps().length > 0}>
-      <Collection
-        scope="topic"
+      <ProgressionSteps
         title={props.challenge ? t`Skill checks` : t`Guided lessons`}
-      >
-        <For each={steps()}>
-          {(step) => (
-            <LessonRow lesson={props.lesson} step={step} room={props.room} />
-          )}
-        </For>
-      </Collection>
+        summary={
+          props.room.watching()
+            ? undefined
+            : t`${doneInGroup()} / ${steps().length}`
+        }
+        items={items()}
+      />
     </Show>
+  );
+}
+
+function courseSegments(
+  lesson: GameLesson,
+  room: Classroom,
+  activeId: string | undefined
+): ProgressSegmentState[] {
+  return lesson.map((step) =>
+    room.completed(step.id) ? 'done' : step.id === activeId ? 'current' : 'open'
   );
 }
 
 function CourseContinue(props: { lesson: GameLesson; room: Classroom }) {
   const { t } = useLingui();
   const count = () => completedCount(props.lesson, props.room);
-  const next = () =>
-    props.lesson.find((step) => !props.room.completed(step.id));
+  const next = () => nextIncompleteStep(props.lesson, props.room);
+  const complete = () =>
+    props.lesson.length > 0 && count() === props.lesson.length;
+  const segments = createMemo(() =>
+    courseSegments(props.lesson, props.room, next()?.id)
+  );
   return (
-    <>
-      <Progress
-        scope="sequence"
-        state={count() === props.lesson.length ? 'completed' : 'active'}
-        name={t`Course progress`}
-        fraction={count() / props.lesson.length}
-      />
+    <Task complete={complete()} dataSet={{ testid: 'practice-standing' }}>
+      <Section purpose="item">
+        <Show when={complete()}>
+          <Subject subject="victory" use="preview" />
+        </Show>
+        <Section purpose="overview">
+          <Show when={complete()}>
+            <Heading purpose="topic">
+              <Trans>Course complete!</Trans>
+            </Heading>
+          </Show>
+          <Progress
+            scope="sequence"
+            state={complete() ? 'completed' : 'active'}
+            name={t`Course progress`}
+            fraction={count() / Math.max(1, props.lesson.length)}
+            segments={segments()}
+          />
+        </Section>
+      </Section>
       <Show
         when={next()}
         fallback={
@@ -109,13 +143,17 @@ function CourseContinue(props: { lesson: GameLesson; room: Classroom }) {
       >
         {(step) => (
           <Action
-            label={count() === 0 ? t`Start course` : t`Continue course`}
+            scope="step"
+            task="play"
+            label={
+              count() === 0 ? t`Start course` : t`Continue: ${step().title()}`
+            }
             run={() => props.room.choose(step().id)}
             dataSet={{ testid: 'practice-continue' }}
           />
         )}
       </Show>
-    </>
+    </Task>
   );
 }
 

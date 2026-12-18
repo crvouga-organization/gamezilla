@@ -19,7 +19,10 @@ import {
   Section,
   Task,
 } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Progress } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import {
+  Progress,
+  type ProgressSegmentState,
+} from '@pkgs/ui-semantic-client-ts/semantic-session';
 import {
   Empty,
   Loading,
@@ -48,6 +51,19 @@ function isComplete(progress: ContentLibraryProgress | undefined): boolean {
   );
 }
 
+function packProgressSegments(
+  progress: ContentLibraryProgress
+): readonly ProgressSegmentState[] | undefined {
+  if (progress.total <= 0 || progress.total > 24) return undefined;
+  return Array.from({ length: progress.total }, (_, index) =>
+    index < progress.completed
+      ? 'done'
+      : index === progress.completed
+        ? 'current'
+        : 'open'
+  );
+}
+
 function PackSolved(props: {
   progress: ContentLibraryProgress;
   scope: 'item' | 'sequence';
@@ -69,6 +85,11 @@ function PackSolved(props: {
         state={isComplete(props.progress) ? 'completed' : 'active'}
         name={label()}
         fraction={props.progress.completed / props.progress.total}
+        segments={
+          props.scope === 'sequence'
+            ? packProgressSegments(props.progress)
+            : undefined
+        }
       />
     </Section>
   );

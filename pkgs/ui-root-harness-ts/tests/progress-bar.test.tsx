@@ -58,3 +58,20 @@ test('an unlabelled bar is the bare track, with no percentage or description', (
   expect(screen.queryByText(/%/)).toBeNull();
   expect(screen.queryByText('Hidden copy')).toBeNull();
 });
+
+test('discrete segments render individual states and fall back above 24 steps', () => {
+  renderUi(() => (
+    <ProgressBar
+      accessibleLabel="Pack progress"
+      progress={0.5}
+      segments={['done', 'done', 'current', 'open']}
+    />
+  ));
+  const bar = screen.getByRole('progressbar', { name: 'Pack progress' });
+  expect(bar).toHaveAttribute('aria-valuenow', '0.5');
+  expect(
+    [...bar.querySelectorAll('[data-state]')].map((el) =>
+      el.getAttribute('data-state')
+    )
+  ).toEqual(['done', 'done', 'current', 'open']);
+});

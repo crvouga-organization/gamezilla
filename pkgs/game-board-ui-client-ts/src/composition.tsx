@@ -75,6 +75,8 @@ export function Challenges(props: {
           : item.id === props.resume
             ? 'current'
             : 'open',
+        capstone:
+          props.entries.length >= 2 && index === props.entries.length - 1,
         onPress: () => props.open(item.id),
         dataSet: { testid: `content-pack-puzzle-${item.id}` },
       })

@@ -1,8 +1,10 @@
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
+import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';
-import { CheckIcon } from '../icons';
+import { CheckIcon, ChevronRightIcon } from '../icons';
+import { useUiCue } from '../theme-context/index';
 import styles from './step-track.module.css';
 
 export type StepTrackState = 'done' | 'current' | 'upcoming';
@@ -80,5 +82,182 @@ export function StepTrack(props: StepTrackProps): JSX.Element {
         </For>
       </ol>
     </div>
+  );
+}
+
+export type ProgressionListItem = {
+  readonly key: string;
+  readonly number: number;
+  readonly title: JSX.Element;
+  readonly description?: JSX.Element | undefined;
+  readonly state: StepTrackState;
+  readonly badge?: JSX.Element | undefined;
+  readonly onPress?: (() => void) | undefined;
+  readonly dataSet?: ComponentDataSet | undefined;
+};
+
+export type ProgressionListProps = {
+  readonly title?: JSX.Element | undefined;
+  readonly summary?: JSX.Element | undefined;
+  readonly items: readonly ProgressionListItem[];
+  readonly dataSet?: ComponentDataSet | undefined;
+};
+
+function railUpperLit(
+  prev: ProgressionListItem | undefined,
+  current: ProgressionListItem
+): 'done' | 'next' | undefined {
+  if (prev?.state !== 'done') return undefined;
+  if (current.state === 'done') return 'done';
+  return current.state === 'current' ? 'next' : undefined;
+}
+
+function railLowerLit(
+  current: ProgressionListItem,
+  next: ProgressionListItem | undefined
+): 'done' | undefined {
+  if (!next || current.state !== 'done') return undefined;
+  return next.state === 'done' || next.state === 'current' ? 'done' : undefined;
+}
+
+function ProgressionRowContent(props: {
+  item: ProgressionListItem;
+  prev: ProgressionListItem | undefined;
+  next: ProgressionListItem | undefined;
+  interactive: boolean;
+}): JSX.Element {
+  return (
+    <>
+      <span class={styles['railCell']} aria-hidden="true">
+        <Show when={props.prev !== undefined}>
+          <span
+            class={styles['railUpper']}
+            data-lit={railUpperLit(props.prev, props.item)}
+          />
+        </Show>
+        <Show when={props.next !== undefined}>
+          <span
+            class={styles['railLower']}
+            data-lit={railLowerLit(props.item, props.next)}
+          />
+        </Show>
+        <span class={styles['railNode']} data-state={props.item.state}>
+          <Show when={props.item.state === 'done'} fallback={props.item.number}>
+            <CheckIcon size="sm" tone="inherit" bold />
+          </Show>
+        </span>
+      </span>
+      <span class={styles['railText']}>
+        <span class={styles['railName']}>{props.item.title}</span>
+        <Show when={props.item.description}>
+          {(desc) => <span class={styles['railDescription']}>{desc()}</span>}
+        </Show>
+      </span>
+      <span class={styles['railTrail']}>
+        <Show when={props.item.badge}>
+          {(badge) => <span class={styles['railBadge']}>{badge()}</span>}
+        </Show>
+        <Show when={props.interactive}>
+          <ChevronRightIcon size="sm" tone="inherit" />
+        </Show>
+      </span>
+    </>
+  );
+}
+
+function ProgressionRow(props: {
+  item: ProgressionListItem;
+  prev: ProgressionListItem | undefined;
+  next: ProgressionListItem | undefined;
+}): JSX.Element {
+  const cue = useUiCue();
+  return (
+    <li class={styles['railItem']}>
+      <Show
+        when={props.item.onPress}
+        fallback={
+          <div
+            class={styles['railRow']}
+            {...dataAttrs({
+              component: 'ProgressionStep',
+              state: props.item.state,
+              interactive: 'false',
+              ...props.item.dataSet,
+            })}
+            aria-current={props.item.state === 'current' ? 'step' : undefined}
+          >
+            <ProgressionRowContent
+              item={props.item}
+              prev={props.prev}
+              next={props.next}
+              interactive={false}
+            />
+          </div>
+        }
+      >
+        {(press) => (
+          <SdkButton
+            type="button"
+            class={`clickable clickableTint ${styles['railRow']}`}
+            {...dataAttrs({
+              component: 'ProgressionStep',
+              state: props.item.state,
+              interactive: 'true',
+              ...props.item.dataSet,
+            })}
+            aria-current={props.item.state === 'current' ? 'step' : undefined}
+            onClick={() => {
+              cue('forward');
+              press()();
+            }}
+          >
+            <ProgressionRowContent
+              item={props.item}
+              prev={props.prev}
+              next={props.next}
+              interactive
+            />
+          </SdkButton>
+        )}
+      </Show>
+    </li>
+  );
+}
+
+/**
+ * `ProgressionList` -- an ordered sequence of tappable steps connected by a
+ * vertical progression rail, showing completed checks, the highlighted active
+ * step, and upcoming items in one calm panel.
+ */
+export function ProgressionList(props: ProgressionListProps): JSX.Element {
+  return (
+    <section
+      class={styles['section']}
+      {...dataAttrs({ component: 'ProgressionList', ...props.dataSet })}
+    >
+      <Show when={props.title !== undefined || props.summary !== undefined}>
+        <div class={styles['sectionHeader']}>
+          <Show when={props.title}>
+            {(title) => <h3 class={styles['sectionTitle']}>{title()}</h3>}
+          </Show>
+          <Show when={props.summary}>
+            {(summary) => (
+              <span class={styles['sectionMeta']}>{summary()}</span>
+            )}
+          </Show>
+        </div>
+      </Show>
+      <ol class={`panel panelPlain ${styles['railList']}`}>
+        <For each={props.items}>
+          {(item, index) => (
+            <ProgressionRow
+              item={item}
+              prev={props.items[index() - 1]}
+              next={props.items[index() + 1]}
+            />
+          )}
+        </For>
+      </ol>
+    </section>
   );
 }

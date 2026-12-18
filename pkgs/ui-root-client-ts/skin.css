@@ -41,6 +41,11 @@
     box-shadow: var(--ui-elev-inset);
   }
 
+  .card[data-tone="success"] {
+    border-color: var(--ui-color-success);
+    background: var(--ui-color-success-surface);
+  }
+
   .themeHost {
     display: flex;
     flex-direction: column;

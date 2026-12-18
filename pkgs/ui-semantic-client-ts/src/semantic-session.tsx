@@ -78,7 +78,10 @@ export function useSpaceSessionStatus(): SpaceSessionStatus | null {
 }
 
 import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
+import {
+  ProgressBar,
+  type ProgressSegmentState,
+} from '@pkgs/ui-root-client-ts/progress-bar';
 import {
   type ScreenRefreshHandler,
   useScreenRefresh,
@@ -137,9 +140,12 @@ export function Activity(props: ActivityProps): JSX.Element {
   );
 }
 
+export type { ProgressSegmentState };
+
 type ProgressProps = {
   name: string;
   fraction: number;
+  segments?: readonly ProgressSegmentState[] | undefined;
   dataSet?: Tracking;
 } & (
   | { scope: 'job'; state: ProgressState; summary: JSX.Element }
@@ -162,6 +168,7 @@ export function Progress(props: ProgressProps): JSX.Element {
       description={props.summary}
       size={plan().size}
       tone={plan().tone}
+      segments={props.segments}
       dataSet={props.dataSet}
     />
   );

@@ -1,3 +1,4 @@
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { CheckIcon } from '@pkgs/ui-root-client-ts/icons';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
@@ -16,6 +17,7 @@ export type PuzzleGridTile = {
   readonly number: number;
   readonly label: string;
   readonly state: PuzzleGridTileState;
+  readonly capstone?: boolean | undefined;
   readonly onPress: () => void;
   readonly dataSet?: ComponentDataSet | undefined;
 };
@@ -36,6 +38,7 @@ export type PuzzleGridProps = {
  * one button named by its `label`; tiles wrap to the width they have.
  */
 export function PuzzleGrid(props: PuzzleGridProps): JSX.Element {
+  const { t } = useLingui();
   const cue = useUiCue();
   return (
     <ul
@@ -58,14 +61,18 @@ export function PuzzleGrid(props: PuzzleGridProps): JSX.Element {
               {...dataAttrs({
                 component: 'PuzzleGridTile',
                 state: tile().state,
+                ...(tile().capstone === true ? { capstone: 'true' } : {}),
                 ...tile().dataSet,
               })}
             >
               <Show when={tile().state === 'solved' && !tile().stars}>
                 <span class={styles['check']} aria-hidden="true">
-                  <CheckIcon size="sm" tone="inherit" bold />
+                  <CheckIcon size="xs" tone="inherit" bold />
                 </span>
               </Show>
+              <span class={styles['number']} aria-hidden="true">
+                {tile().number}
+              </span>
               <Show when={tile().stars}>
                 {(stars) => (
                   <span class={styles['award']}>
@@ -73,9 +80,13 @@ export function PuzzleGrid(props: PuzzleGridProps): JSX.Element {
                   </span>
                 )}
               </Show>
-              <span class={styles['number']} aria-hidden="true">
-                {tile().number}
-              </span>
+              <Show when={tile().state === 'current'}>
+                <span
+                  class={styles['nextTag']}
+                  data-label={t`Next`}
+                  aria-hidden="true"
+                />
+              </Show>
             </SdkButton>
           </li>
         )}
