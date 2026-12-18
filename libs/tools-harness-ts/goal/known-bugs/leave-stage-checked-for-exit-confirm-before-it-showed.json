@@ -1,0 +1,4 @@
+{
+  "summary": "health-prd: leaving a content stage looked for the exit dialog right after the Back tap, but Back now goes a frame later, so the dialog came up unanswered and the author screen never showed. The journey now waits for the dialog or the screen beyond the stage.",
+  "regressionTest": "libs/game-puzzle-harness-ts/tests/content-journey-leave-stage.test.ts"
+}

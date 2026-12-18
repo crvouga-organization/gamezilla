@@ -289,12 +289,26 @@ export async function showContentHome(
   }
 }
 
+async function visibleStage(
+  device: ContentJourneyDevice
+): Promise<Stage | undefined> {
+  for (const stage of [BUILDER, ATTEMPT])
+    if (await device.ui.get(stage.root).isVisible()) return stage;
+  return undefined;
+}
+
 export async function leaveContentStage(
   device: ContentJourneyDevice
 ): Promise<void> {
   await showContentHome(device);
+  const leaving = await visibleStage(device);
   await device.ui.get(Handles.navBack).wait('enabled', device);
   await device.ui.get(Handles.navBack).tap(device);
+  if (leaving !== undefined)
+    await device.ui.get('game-back-confirm').wait('visible', {
+      ...device,
+      visibleOr: SETTLED.filter((root) => root !== leaving.root),
+    });
   await confirmExit(device);
 }
 
