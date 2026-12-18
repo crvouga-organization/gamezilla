@@ -22,7 +22,7 @@ const FORBIDDEN_DIRS: readonly RegExp[] = [
 ];
 
 const ALLOWED_DOCS_ASSET =
-  /^docs\/competitor-ui-catalog\/(?:screenshots\.json|[^/]+\.(?:png|mov))$/;
+  /^docs\/ui-inspo\/(?:screenshots\.json|[^/]+\.(?:png|mov))$/;
 
 export const ALLOWED_MARKDOWN_BYTES: Readonly<Record<string, number>> = {
   'README.md': 512,
