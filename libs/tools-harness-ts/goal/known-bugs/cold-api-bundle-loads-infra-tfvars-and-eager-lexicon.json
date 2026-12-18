@@ -1,0 +1,4 @@
+{
+  "summary": "A cold API Worker bundle still shipped Terraform infrastructure files (libs/infra-shared-ts and .tfvars.json) and eagerly ran prepareTurnGames, Stripe SDK evaluation, csv-parse, and node-sql-parser instantiation at startup. Secret-name constants now live in @libs/app-root-shared-ts/secret-names so infra schemas stay out of the Worker bundle, turn games prepare on demand in playMultiplayerMoveMutation, and Stripe, csv-parse, and node-sql-parser initialize lazily.",
+  "regressionTest": "apps/product-api-ts/tests/worker-bundle.test.ts"
+}

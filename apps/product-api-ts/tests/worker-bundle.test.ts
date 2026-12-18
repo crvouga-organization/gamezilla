@@ -52,7 +52,8 @@ function deployedModules(): readonly string[] {
 }
 
 // regression: cold-api-opening-loads-every-zod-translation
-test('the Wrangler bundle a cold API Worker loads has no zod translation but English', () => {
+// regression: cold-api-bundle-loads-infra-tfvars-and-eager-lexicon
+test('the Wrangler bundle a cold API Worker loads has no zod translation but English and no infra tfvars', () => {
   const bundled = deployedModules();
   const translations = bundled.flatMap((path) => {
     const match = ZOD_TRANSLATION.exec(path);
@@ -61,4 +62,10 @@ test('the Wrangler bundle a cold API Worker loads has no zod translation but Eng
 
   expect(bundled.some((path) => path.includes('/zod/v4/core/'))).toBe(true);
   expect(translations).toEqual(['en']);
+  expect(
+    bundled.filter(
+      (path) =>
+        path.includes('libs/infra-shared-ts/') || path.endsWith('.tfvars.json')
+    )
+  ).toEqual([]);
 }, 60_000);

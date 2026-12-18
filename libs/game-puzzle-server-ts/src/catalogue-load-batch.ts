@@ -8,7 +8,6 @@ import { puzzleNamespaceOf } from '@libs/game-puzzle-shared-ts/puzzle-namespace'
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { parse } from 'csv-parse/sync';
 
 export type CatalogueLoadCounts = {
   processed: number;
@@ -22,10 +21,11 @@ export class CatalogueFileError extends Error {}
 
 const MAX_RECORDS_PER_PART = 1000;
 
-function records(
+async function records(
   csv: string,
   offer: CatalogueSourceOffer
-): Record<string, string>[] {
+): Promise<Record<string, string>[]> {
+  const { parse } = await import('csv-parse/sync');
   return parse(csv, {
     bom: true,
     skip_empty_lines: true,
@@ -120,7 +120,7 @@ export async function loadCataloguePart(
   };
   let parsed: Record<string, string>[];
   try {
-    parsed = records(options.csv, options.offer);
+    parsed = await records(options.csv, options.offer);
   } catch (error) {
     throw new CatalogueFileError(
       error instanceof Error ? error.message : String(error)

@@ -34,7 +34,6 @@ import { currentCorrelation } from '@pkgs/observability-root-shared-ts/correlati
 import { activeSpan } from '@pkgs/observability-root-shared-ts/span';
 import { createMonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
 import { createCompanionAudioApp } from '@pkgs/tts-root-server-ts/tts-routes';
-import { prepareTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { buildAuthApiRoutes } from './auth-api-routes';
@@ -383,7 +382,6 @@ function startServerModules(
       }),
     }),
     createSyncAppMount({ env, app: args.app, args, hosts, nextCheckpoint }),
-    prepareTurnGames(args.app.turnGames),
   ]);
 }
 
