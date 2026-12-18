@@ -10,7 +10,7 @@ import {
   MAX_GLOBAL_VOICES,
 } from '../src/feedback-decision';
 import { createSoundEngine } from '../src/sound-engine';
-import { type FeedbackEventId, sounds } from '../src/sounds.generated';
+import type { FeedbackEventId } from '../src/sounds.generated';
 
 function baseContext(
   overrides: Partial<FeedbackContext> = {}
@@ -37,10 +37,12 @@ type ContactStep = {
   readonly intensity: number;
 };
 
-function checkMultiTakeRun(seed: number, steps: readonly ContactStep[]): void {
+function checkConsistentVariantRun(
+  seed: number,
+  steps: readonly ContactStep[]
+): void {
   let state = createFeedbackState(seed);
   let now = 1000;
-  const lastSlotBySound = new Map<string, number>();
   for (const step of steps) {
     now += step.deltaMs;
     const decision = decideFeedback(
@@ -59,12 +61,9 @@ function checkMultiTakeRun(seed: number, steps: readonly ContactStep[]): void {
     );
     expect(state.activeVoices.length).toBeLessThanOrEqual(MAX_GLOBAL_VOICES);
     const cmd = decision.commands[0];
-    if (cmd === undefined || sounds.get(cmd.soundId).variants.length <= 1) {
-      continue;
+    if (cmd !== undefined) {
+      expect(cmd.variantSlot).toBe(1);
     }
-    const prev = lastSlotBySound.get(cmd.soundId);
-    if (prev !== undefined) expect(cmd.variantSlot).not.toBe(prev);
-    lastSlotBySound.set(cmd.soundId, cmd.variantSlot);
   }
 }
 
@@ -196,12 +195,13 @@ const MULTI_TAKE_EVENTS: readonly FeedbackEventId[] = [
   'game.card-play',
   'game.hit',
   'ui.press',
+  'ui.success',
 ];
 
 describe('feedback decision property invariants', () => {
-  test('never repeats variants back-to-back on multi-take contacts and bounds state', () => {
+  test('always plays one consistent signature take per event and bounds state', () => {
     assertProperty(
-      'multi-take non-repeat and bounded state',
+      'consistent signature take and bounded state',
       fc.property(
         fc.integer({ min: 1, max: 100_000 }),
         fc.array(
@@ -215,7 +215,7 @@ describe('feedback decision property invariants', () => {
           }),
           { minLength: 10, maxLength: 120 }
         ),
-        checkMultiTakeRun
+        checkConsistentVariantRun
       ),
       { numRuns: 40 }
     );
