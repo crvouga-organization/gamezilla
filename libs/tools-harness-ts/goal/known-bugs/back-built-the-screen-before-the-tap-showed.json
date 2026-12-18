@@ -1,0 +1,4 @@
+{
+  "summary": "the-app-answers-instantly: tapping a screen header's back button built the screen it returned to inside the tap. The back button is now marked as going back and painted before the screen is built.",
+  "regressionTest": "pkgs/ui-root-client-ts/tests/back-shown-before-leaving.test.tsx"
+}

@@ -80,6 +80,8 @@ export type IconButtonProps = {
   background?: ColorTokenName | undefined;
   variant?: IconButtonVariant | undefined;
   disabled?: boolean | undefined;
+  /** Shows the button pressed in while the press is being carried out. */
+  busy?: boolean | undefined;
   /** Overrides {@link label} for screen readers only. */
   'aria-label'?: string | undefined;
   /** Popup semantics for menu triggers. */
@@ -242,8 +244,6 @@ function IconButtonFace(
   const bgContrast = (): string =>
     plateContrast(props.background, tokens.palette());
 
-  const handleClick = (): void => pressIconButton({ props, cue });
-
   return (
     <SdkButton
       ref={targetRef}
@@ -259,8 +259,9 @@ function IconButtonFace(
         ...props.dataSet,
       })}
       type="button"
-      onClick={handleClick}
+      onClick={() => pressIconButton({ props, cue })}
       disabled={props.disabled === true}
+      aria-busy={props.busy === true ? 'true' : undefined}
       aria-label={resolveAriaLabel(label(), props['aria-label'])}
       aria-haspopup={ariaHasPopup(props['aria-haspopup'])}
       aria-expanded={ariaExpanded(props['aria-expanded'])}
