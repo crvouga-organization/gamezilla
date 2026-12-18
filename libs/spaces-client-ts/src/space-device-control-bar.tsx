@@ -8,7 +8,8 @@ import { useSpaceDeviceControl } from './use-space-device-control';
 function access(state: DeviceControlProps) {
   if (state.following || (state.runsRoom !== true && !state.online))
     return 'watch';
-  if (state.checking || state.hostOffline) return 'suspended';
+  if (state.hostOffline || (state.runsRoom !== true && state.checking))
+    return 'suspended';
   return 'play';
 }
 
