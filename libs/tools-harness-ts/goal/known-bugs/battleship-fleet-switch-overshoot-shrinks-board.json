@@ -1,0 +1,4 @@
+{
+  "summary": "Switching between the two fleets on a phone springs the switch's indicator past the end of its track. The overshoot widened the stage's scrollable area, so the zoom-to-fit saw an overflow, zoomed the board out and kept shrinking it for good: in the live health run the Battleship board dropped from 465 px to 437 px high, 14 px down, right after the second move. The indicator is now clipped to its track.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/storybook/battleship/layout/integration.checks.ts"
+}
