@@ -1,0 +1,4 @@
+{
+  "summary": "Owned process launch built a shell command from an absolute path, so a path containing spaces or shell metacharacters could change the command. Launch through a fixed gate script and pass the program and arguments as positional parameters.",
+  "regressionTest": "pkgs/dev-owner-server-ts/tests/dev-owner-gate.test.ts"
+}

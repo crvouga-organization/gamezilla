@@ -1,10 +1,11 @@
-// @io-wall-ok process environment
+// @io-wall-ok filesystem process environment
 import {
   type ChildProcess,
   execFileSync,
   type SpawnOptions,
   spawn,
 } from 'node:child_process';
+import { chmodSync } from 'node:fs';
 import { join } from 'node:path';
 import { ownedBunArgs } from './dev-owner-command.cjs';
 import {
@@ -14,6 +15,8 @@ import {
 } from './dev-owner-state';
 
 const HOOK = join(import.meta.dirname, 'dev-owner-hook.cjs');
+const GATE = join(import.meta.dirname, 'dev-owner-gate.sh');
+chmodSync(GATE, 0o755);
 const GATE_STOP_ATTEMPTS = 100;
 const children = new Set<ChildProcess>();
 
@@ -65,14 +68,8 @@ function recordGatedProcess(launch: GatedLaunch, pid: number): void {
 function launchGated(launch: GatedLaunch): ChildProcess {
   const launchArgs = ownedBunArgs(launch.command, launch.args, HOOK);
   const child = spawn(
-    '/bin/sh',
-    [
-      '-c',
-      'kill -STOP $$; exec "$@"',
-      'dev-owner-gate',
-      launch.command,
-      ...launchArgs,
-    ],
+    GATE,
+    ['dev-owner-gate', launch.command, ...launchArgs],
     { ...launch.options, env: launch.env, detached: true }
   );
   children.add(child);

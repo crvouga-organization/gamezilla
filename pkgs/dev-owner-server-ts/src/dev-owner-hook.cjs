@@ -5,7 +5,8 @@ const path = require('node:path');
 const moduleApi = require('node:module');
 const { threadId } = require('node:worker_threads');
 const { ownedBunArgs } = require('./dev-owner-command.cjs');
-const gate = 'kill -STOP $$; exec "$@"';
+const gateScript = path.join(__dirname, 'dev-owner-gate.sh');
+fs.chmodSync(gateScript, 0o755);
 const retained = new Set();
 
 const SLEEP_CELL = new Int32Array(new SharedArrayBuffer(4));
@@ -107,7 +108,7 @@ function workerArgs(file, args) {
 function installNodeGate() {
   const original = cp.ChildProcess.prototype.spawn;
   cp.ChildProcess.prototype.spawn = function ownedSpawn(options) {
-    if (!process.env.DEV_OWNER_ROOT || options.args?.includes(gate))
+    if (!process.env.DEV_OWNER_ROOT || options.file === gateScript)
       return original.call(this, options);
     const command = options.file;
     const args = workerArgs(command, options.args.slice(1));
@@ -122,8 +123,8 @@ function installNodeGate() {
     ];
     const result = original.call(this, {
       ...options,
-      file: '/bin/sh',
-      args: ['/bin/sh', '-c', gate, 'dev-owner-gate', command, ...args],
+      file: gateScript,
+      args: [gateScript, 'dev-owner-gate', command, ...args],
       envPairs,
       detached: true,
     });
@@ -140,15 +141,16 @@ function installBunGate() {
   const original = Bun.spawn.bind(Bun);
   Bun.spawn = function ownedBunSpawn(input, options = {}) {
     const request = Array.isArray(input) ? { ...options, cmd: input } : input;
-    if (!process.env.DEV_OWNER_ROOT || request.cmd.includes(gate))
+    if (
+      !process.env.DEV_OWNER_ROOT ||
+      (Array.isArray(request.cmd) && request.cmd[0] === gateScript)
+    )
       return original(input, options);
     const [command, ...args] = request.cmd;
     const child = original({
       ...request,
       cmd: [
-        '/bin/sh',
-        '-c',
-        gate,
+        gateScript,
         'dev-owner-gate',
         command,
         ...workerArgs(command, args),
@@ -175,10 +177,10 @@ function installBunNodeGate() {
       options = args;
       args = [];
     }
-    if (args.includes(gate)) return original(command, args, options);
+    if (command === gateScript) return original(command, args, options);
     const child = original(
-      '/bin/sh',
-      ['-c', gate, 'dev-owner-gate', command, ...workerArgs(command, args)],
+      gateScript,
+      ['dev-owner-gate', command, ...workerArgs(command, args)],
       {
         ...options,
         detached: true,
