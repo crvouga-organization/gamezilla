@@ -19,6 +19,10 @@ const CREATORS: readonly { file: string; label: string }[] = [
   },
   { file: '.github/workflows/ci-failure-issues.yml', label: 'ci-failure' },
   {
+    file: 'libs/tools-harness-ts/scripts/security-alert-issues.ts',
+    label: 'security-alert',
+  },
+  {
     file: 'libs/observability-server-ts/scripts/slo-failure-issues.ts',
     label: 'slo-failure',
   },

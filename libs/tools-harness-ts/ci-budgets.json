@@ -181,6 +181,9 @@
           "file": "ci-watchdog.yml"
         },
         {
+          "file": "security-alerts.yml"
+        },
+        {
           "file": "factory-scope.yml"
         }
       ]
