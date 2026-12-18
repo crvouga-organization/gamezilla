@@ -4,12 +4,7 @@ import {
   type SyncPerformanceStage,
 } from '@pkgs/observability-root-shared-ts/metric-contract';
 import { withSpan } from '@pkgs/observability-root-shared-ts/span';
-import type {
-  BlobChunkUpload,
-  BlobTransport,
-  BlobUploadStatus,
-} from '@pkgs/sync-engine-results-shared-ts/blob-wire';
-import { BLOB_HEADERS } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
+import type { BlobTransport } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
 import {
   BlobRefusedError,
   isBlobRefusalCode,
@@ -22,6 +17,7 @@ import {
 import type { MutationUploadRow } from './mutation-upload-queue';
 import { postQueriesVia } from './post-query-batch';
 import type { QueryRequest } from './subscription-runtime';
+import { createBlobTransport } from './sync-blob-transport';
 import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
 import { SyncHttpRateLimitError } from './sync-http-rate-limit-error';
 import { SyncHttpServerError } from './sync-http-server-error';
@@ -192,11 +188,12 @@ export type SyncHttpClient = {
   readonly postMutations: (
     mutations: readonly MutationUploadRow[]
   ) => Promise<unknown>;
+  readonly primeWrites: () => Promise<void>;
   readonly blobs: BlobTransport;
 };
 
 type SyncRequest = {
-  readonly method: 'GET' | 'POST' | 'PUT';
+  readonly method: 'GET' | 'POST' | 'PUT' | 'OPTIONS';
   readonly path: string;
   readonly body?: string | Uint8Array;
   readonly headers?: Readonly<Record<string, string>>;
@@ -441,6 +438,31 @@ async function sendAuthed(
   });
 }
 
+function primeWriteRoute(
+  options: CreateSyncHttpClientOptions,
+  anonIdHeader: string,
+  path: string
+): Promise<void> {
+  return resolveBearerToken(options.auth, options.getFreshAuthToken, {
+    now: options.now,
+    timers: options.timers,
+  })
+    .then((bearer) =>
+      postJson({
+        options,
+        anonIdHeader,
+        request: { method: 'OPTIONS', path },
+        bearer,
+        deviceId: options.auth.getDeviceId(),
+      })
+    )
+    .then((response) => response.body?.cancel())
+    .then(
+      () => undefined,
+      () => undefined
+    );
+}
+
 export function createSyncHttpClient(
   options: CreateSyncHttpClientOptions
 ): SyncHttpClient {
@@ -481,48 +503,7 @@ export function createSyncHttpClient(
           }
         )
       ),
+    primeWrites: () => primeWriteRoute(options, anonIdHeader, paths.mutations),
     blobs: createBlobTransport(blobBase, blobRequest),
-  };
-}
-
-function isBlobUploadStatus(value: unknown): value is BlobUploadStatus {
-  return (
-    isRecord(value) &&
-    (value.state === 'unknown' ||
-      value.state === 'uploading' ||
-      value.state === 'ready') &&
-    Array.isArray(value.received) &&
-    value.received.every((index) => typeof index === 'number')
-  );
-}
-
-function createBlobTransport(
-  base: string,
-  request: (request: SyncRequest) => Promise<unknown>
-): BlobTransport {
-  return {
-    putChunk: async (chunk: BlobChunkUpload) => {
-      await request({
-        method: 'PUT',
-        path: `${base}/${chunk.id}/chunks/${String(chunk.index)}`,
-        body: chunk.bytes,
-        headers: {
-          'Content-Type': 'application/octet-stream',
-          [BLOB_HEADERS.size]: String(chunk.declaration.size),
-          [BLOB_HEADERS.contentType]: chunk.declaration.contentType,
-          [BLOB_HEADERS.sha256]: chunk.declaration.sha256,
-          [BLOB_HEADERS.chunkSha256]: chunk.sha256,
-        },
-      });
-    },
-    status: async (id) => {
-      const status = await request({ method: 'GET', path: `${base}/${id}` });
-      if (!isBlobUploadStatus(status))
-        throw new Error(`${base}/${id} returned a malformed upload status`);
-      return status;
-    },
-    complete: async (id) => {
-      await request({ method: 'POST', path: `${base}/${id}/complete` });
-    },
   };
 }
