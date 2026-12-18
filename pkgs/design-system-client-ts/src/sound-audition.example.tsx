@@ -1,42 +1,80 @@
+import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { useOptionalSoundEngine } from '@pkgs/sounds-client-ts/solid';
 import type { FeedbackDecision } from '@pkgs/sounds-shared-ts/feedback-decision';
-import type { SoundThemeId } from '@pkgs/sounds-shared-ts/sound-presets';
 import {
   type FeedbackEventId,
   type SoundId,
   sounds,
 } from '@pkgs/sounds-shared-ts/sounds.generated';
 import { Button } from '@pkgs/ui-root-client-ts/button';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
+import { H1, H2 } from '@pkgs/ui-root-client-ts/heading';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
-import { P } from '@pkgs/ui-root-client-ts/text';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For } from 'solid-js';
-import { SoundPreferenceRows } from './sound-controls';
+import { createSignal, For, onCleanup, Show } from 'solid-js';
+import type { SoundAuditionHostControls } from './sound-audition';
+import { CompleteCatalogSection } from './sound-audition-catalog.example';
+import { LiveComponentsSection } from './sound-audition-playground.example';
+import {
+  AuditionBlock,
+  DecisionTraceSection,
+  MixAndCurveSection,
+  PairedComparisonsSection,
+  type PlaySequenceFn,
+  TierLadderSection,
+  type TraceEntry,
+  type TriggerEventFn,
+} from './sound-audition-sections.example';
 
-type TraceEntry = {
-  readonly id: number;
-  readonly label: string;
-  readonly outcome: 'play' | 'skip';
-  readonly reason: string;
-  readonly detail: string;
+export type AuditionView =
+  | 'console'
+  | 'pairs'
+  | 'components'
+  | 'catalog'
+  | 'journeys';
+
+const VIEW_HEADER: Readonly<
+  Record<AuditionView, { readonly title: string; readonly subtitle: string }>
+> = {
+  console: {
+    title: 'Semantic Sound Design System',
+    subtitle:
+      'Perceptual volume curve, bus isolation, and 7-tier loudness ladder',
+  },
+  pairs: {
+    title: 'Paired Contrast Audits',
+    subtitle:
+      'Symmetric navigation, directional controls, valence matching, and escalation',
+  },
+  components: {
+    title: 'Live Component Playground',
+    subtitle:
+      'Real design-system controls wired directly to the semantic sound engine',
+  },
+  catalog: {
+    title: 'Complete Semantic Event Catalog',
+    subtitle:
+      'Every UI, gameplay, and ambience event with live audition and variant takes',
+  },
+  journeys: {
+    title: 'Journeys, Ambience & Stress Checks',
+    subtitle:
+      'Choreographed game arcs, ocean ambience ducking, burst cooldowns, and silent baseline',
+  },
 };
 
-type TriggerEventFn = (
-  event: FeedbackEventId,
-  options?: { readonly actionId?: string; readonly label?: string }
-) => void;
-
 const SILENT_BASELINE_EVENTS: readonly FeedbackEventId[] = [
-  'ui.connection-lost',
-  'ui.connection-restored',
   'ui.tab',
+  'ui.modal-open',
+  'ui.menu-open',
+  'ui.cancel',
+  'ui.validation-success',
   'game.clock-tick',
   'game.steer',
 ];
 
 const CHESS_ARC_EVENTS: readonly FeedbackEventId[] = [
+  'game.game-start',
+  'game.select',
   'game.move',
   'game.capture',
   'game.check',
@@ -48,9 +86,19 @@ const BATTLESHIP_ARC_EVENTS: readonly FeedbackEventId[] = [
   'game.sonar-ping',
   'game.shot-fired',
   'game.miss',
+  'game.shot-fired',
   'game.hit',
   'game.sunk',
   'game.win',
+];
+
+const CARDS_ARC_EVENTS: readonly FeedbackEventId[] = [
+  'game.card-deal',
+  'game.card-play',
+  'game.trick-taken',
+  'game.hearts-broken',
+  'game.queen-of-spades',
+  'game.shoot-the-moon',
 ];
 
 function formatDecisionDetail(decision: FeedbackDecision): string {
@@ -61,241 +109,221 @@ function formatDecisionDetail(decision: FeedbackDecision): string {
       : `${decision.soundId} (${decision.reason})`;
   }
   const duckLabel = command.ducked ? ' ducked' : '';
-  return `${command.soundId}#${String(command.variantSlot)} vol=${String(command.volume)}${duckLabel}`;
+  return `${command.soundId}#${String(command.variantSlot)} vol=${command.volume.toFixed(3)}${duckLabel}`;
 }
 
-function MixSection(props: {
-  readonly theme: () => SoundThemeId;
-  readonly onThemeChange: (next: SoundThemeId) => void;
-  readonly speechActive: () => boolean;
-  readonly onSpeechChange: (on: boolean) => void;
+function TimedJourneysBlock(props: {
+  readonly playSequence: PlaySequenceFn;
+  readonly onStreak: () => void;
 }): JSX.Element {
   return (
-    <MenuSection
-      title="Mix and context"
-      description="Switch theme, Companion speech ducking, and bus toggles"
+    <AuditionBlock
+      title="Timed game journeys"
+      caption="Audition full dynamic arcs spaced cleanly in real time."
     >
-      <MenuRow
-        title="Light theme resin palette"
-        caption={`Active sound theme: ${props.theme()}`}
-        trailing={
-          <Switch
-            value={props.theme() === 'light'}
-            onValueChange={(on) => props.onThemeChange(on ? 'light' : 'dark')}
-            aria-label="Light theme resin palette"
-            dataSet={{ testid: 'audition-theme-switch' }}
-          />
-        }
+      <Button
+        cue="none"
+        size="sm"
+        title="Chess arc"
+        onClick={() => props.playSequence('chess', CHESS_ARC_EVENTS, 580)}
       />
-      <MenuRow
-        title="Companion speech active (ducking)"
-        caption="Reduces gameplay effects to 35% and ambience to 25%"
-        trailing={
-          <Switch
-            value={props.speechActive()}
-            onValueChange={props.onSpeechChange}
-            aria-label="Companion speech active"
-            dataSet={{ testid: 'audition-speech-switch' }}
-          />
-        }
+      <Button
+        cue="none"
+        size="sm"
+        title="Battleship arc"
+        onClick={() => props.playSequence('naval', BATTLESHIP_ARC_EVENTS, 520)}
       />
-      <SoundPreferenceRows />
-    </MenuSection>
+      <Button
+        cue="none"
+        size="sm"
+        title="Cards arc"
+        onClick={() => props.playSequence('cards', CARDS_ARC_EVENTS, 540)}
+      />
+      <Button
+        cue="none"
+        size="sm"
+        title="8-step puzzle streak"
+        onClick={props.onStreak}
+      />
+    </AuditionBlock>
   );
 }
 
-function MatchedAbRow(props: {
-  readonly triggerEvent: TriggerEventFn;
-}): JSX.Element {
-  const [abMode, setAbMode] = createSignal<'a' | 'b'>('a');
-  return (
-    <MenuRow
-      title="Matched-volume A/B"
-      caption={`Compare ${abMode() === 'a' ? 'A: move' : 'B: capture'}`}
-      trailing={
-        <div>
-          <Button
-            cue="none"
-            size="sm"
-            title="Play A (Move)"
-            onClick={() => {
-              setAbMode('a');
-              props.triggerEvent('game.move', { label: 'ab.A:move' });
-            }}
-          />
-          <Button
-            cue="none"
-            size="sm"
-            title="Play B (Capture)"
-            onClick={() => {
-              setAbMode('b');
-              props.triggerEvent('game.capture', { label: 'ab.B:capture' });
-            }}
-          />
-        </div>
-      }
-    />
-  );
-}
-
-function StressJourneyRow(props: {
+function AmbienceAndStressBlock(props: {
+  readonly ambiencePlaying: () => boolean;
+  readonly onToggleAmbience: () => void;
   readonly onBurst: () => void;
-  readonly onChessArc: () => void;
-  readonly onNavalArc: () => void;
   readonly onEchoCheck: () => void;
 }): JSX.Element {
   return (
-    <MenuRow
-      title="Stress and journey checks"
-      caption="Rapid 5x moves, Chess arc, Battleship arc, and offline echo dedup"
-      trailing={
-        <div>
-          <Button
-            cue="none"
-            size="sm"
-            title="5x Rapid moves"
-            onClick={props.onBurst}
-          />
-          <Button
-            cue="none"
-            size="sm"
-            title="Chess arc"
-            onClick={props.onChessArc}
-          />
-          <Button
-            cue="none"
-            size="sm"
-            title="Battleship arc"
-            onClick={props.onNavalArc}
-          />
-          <Button
-            cue="none"
-            size="sm"
-            title="Offline echo check"
-            onClick={props.onEchoCheck}
-          />
-        </div>
-      }
-    />
+    <AuditionBlock
+      title="Ocean ambience loop & stress tests"
+      caption="Toggle Battleship ocean bed (try turning on Companion speech ducking above), or verify burst cooldown & offline echo dedup."
+    >
+      <Button
+        cue="none"
+        size="sm"
+        variant={props.ambiencePlaying() ? 'solid' : 'outline'}
+        title={
+          props.ambiencePlaying()
+            ? 'Stop ocean ambience'
+            : 'Play ocean ambience'
+        }
+        onClick={props.onToggleAmbience}
+      />
+      <Button
+        cue="none"
+        size="sm"
+        variant="outline"
+        title="5x Rapid moves"
+        onClick={props.onBurst}
+      />
+      <Button
+        cue="none"
+        size="sm"
+        variant="outline"
+        title="Offline echo check"
+        onClick={props.onEchoCheck}
+      />
+    </AuditionBlock>
   );
 }
 
-function ScenariosSection(props: {
+function JourneysSection(props: {
   readonly triggerEvent: TriggerEventFn;
+  readonly playSequence: PlaySequenceFn;
+  readonly onStreak: () => void;
   readonly onBurst: () => void;
-  readonly onChessArc: () => void;
-  readonly onNavalArc: () => void;
   readonly onEchoCheck: () => void;
+  readonly ambiencePlaying: () => boolean;
+  readonly onToggleAmbience: () => void;
 }): JSX.Element {
   return (
     <MenuSection
-      title="Scenarios and A/B checks"
-      description="Matched-volume A/B, repeated bursts, match arcs, echo dedup, and silent baseline"
+      title="Choreographed journeys, ambience & stress checks"
+      footer="Click any journey or stress test and watch the Live decision trace below."
     >
-      <MatchedAbRow triggerEvent={props.triggerEvent} />
-      <StressJourneyRow
+      <TimedJourneysBlock
+        playSequence={props.playSequence}
+        onStreak={props.onStreak}
+      />
+      <AmbienceAndStressBlock
+        ambiencePlaying={props.ambiencePlaying}
+        onToggleAmbience={props.onToggleAmbience}
         onBurst={props.onBurst}
-        onChessArc={props.onChessArc}
-        onNavalArc={props.onNavalArc}
         onEchoCheck={props.onEchoCheck}
       />
-      <MenuRow
-        title="Silent baseline"
-        caption="Intentional null cues must report silent-event"
-        trailing={
-          <div>
-            <For each={SILENT_BASELINE_EVENTS}>
-              {(event) => (
-                <Button
-                  cue="none"
-                  size="sm"
-                  title={event}
-                  onClick={() => props.triggerEvent(event)}
-                />
-              )}
-            </For>
-          </div>
-        }
-      />
-    </MenuSection>
-  );
-}
-
-function CatalogSection(props: {
-  readonly onPlayVariant: (id: SoundId, slot: number) => void;
-}): JSX.Element {
-  return (
-    <MenuSection
-      title="Catalog families and takes"
-      description={`${String(sounds.ids.length)} families generated from sounds.yaml`}
-    >
-      <For each={sounds.ids}>
-        {(id) => {
-          const family = sounds.get(id);
-          return (
-            <MenuRow
-              title={id}
-              caption={`${family.preset} · ${family.bus} · ${String(family.variants.length)} take(s)`}
-              trailing={
-                <div>
-                  <For each={family.variants}>
-                    {(variant) => (
-                      <Button
-                        cue="none"
-                        size="sm"
-                        title={`#${String(variant.slot)}`}
-                        onClick={() => props.onPlayVariant(id, variant.slot)}
-                      />
-                    )}
-                  </For>
-                </div>
-              }
+      <AuditionBlock
+        title="Silent baseline verification"
+        caption="Intentional silent chrome & high-frequency cues must report silent-event with zero audio output."
+      >
+        <For each={SILENT_BASELINE_EVENTS}>
+          {(event) => (
+            <Button
+              cue="none"
+              size="sm"
+              variant="outline"
+              title={event}
+              onClick={() => props.triggerEvent(event)}
             />
-          );
-        }}
-      </For>
-    </MenuSection>
-  );
-}
-
-function DecisionTraceSection(props: {
-  readonly entries: () => readonly TraceEntry[];
-}): JSX.Element {
-  return (
-    <MenuSection
-      title="Decision trace"
-      description="Explains why each occurrence played or stayed silent"
-    >
-      <div data-testid="audition-trace">
-        <For each={props.entries()}>
-          {(item) => (
-            <P>
-              {`${item.outcome.toUpperCase()} [${item.reason}] ${item.label} -> ${item.detail}`}
-            </P>
           )}
         </For>
-      </div>
+      </AuditionBlock>
     </MenuSection>
   );
 }
 
-function createScenarioRunners(
+function createDeckScheduler(
+  timers: ReturnType<typeof useTimers>,
+  triggerEvent: TriggerEventFn
+) {
+  let activeHandles: unknown[] = [];
+  const cancelAll = (): void => {
+    for (const handle of activeHandles) timers.clearTimeout(handle);
+    activeHandles = [];
+  };
+  onCleanup(cancelAll);
+  const schedule = (fn: () => void, delayMs: number): void => {
+    if (delayMs <= 0) {
+      fn();
+      return;
+    }
+    const handle = timers.setTimeout(() => {
+      activeHandles = activeHandles.filter((item) => item !== handle);
+      fn();
+    }, delayMs);
+    activeHandles.push(handle);
+  };
+  const playSequence: PlaySequenceFn = (name, events, gapMs) => {
+    cancelAll();
+    events.forEach((event, index) => {
+      schedule(
+        () => triggerEvent(event, { label: `${name}:${event}` }),
+        index * gapMs
+      );
+    });
+  };
+  const runStreak = (): void => {
+    cancelAll();
+    for (let step = 0; step < 8; step += 1) {
+      schedule(
+        () =>
+          triggerEvent('game.combo', {
+            label: `streak#${String(step + 1)}`,
+            variantSlot: step,
+          }),
+        step * 300
+      );
+    }
+  };
+  return { playSequence, runStreak };
+}
+
+function createAmbienceToggle(
+  engine: ReturnType<typeof useOptionalSoundEngine>,
+  appendTrace: (entry: Omit<TraceEntry, 'id'>) => void
+) {
+  const [ambiencePlaying, setAmbiencePlaying] = createSignal(false);
+  let stopAmbience: (() => void) | null = null;
+  onCleanup(() => {
+    stopAmbience?.();
+    stopAmbience = null;
+  });
+  const toggleAmbience = (): void => {
+    if (stopAmbience !== null) {
+      stopAmbience();
+      stopAmbience = null;
+      setAmbiencePlaying(false);
+      appendTrace({
+        label: 'ambience.battleship-ocean',
+        outcome: 'skip',
+        reason: 'stopped',
+        detail: 'ocean loop stopped',
+      });
+      return;
+    }
+    stopAmbience = engine?.().startMusic('ambience.ocean') ?? null;
+    setAmbiencePlaying(stopAmbience !== null);
+    appendTrace({
+      label: 'ambience.battleship-ocean',
+      outcome: 'play',
+      reason: 'ambience-loop',
+      detail: 'ambience.ocean started',
+    });
+  };
+  return { ambiencePlaying, toggleAmbience };
+}
+
+function createStressRunners(
   triggerEvent: TriggerEventFn,
   nextId: () => number
 ) {
-  const runArc = (name: string, events: readonly FeedbackEventId[]): void => {
-    for (const event of events) {
-      triggerEvent(event, { label: `${name}:${event}` });
-    }
-  };
   return {
     onBurst: () => {
       for (let i = 0; i < 5; i += 1) {
         triggerEvent('game.move', { label: `burst.move#${String(i + 1)}` });
       }
     },
-    onChessArc: () => runArc('chess', CHESS_ARC_EVENTS),
-    onNavalArc: () => runArc('naval', BATTLESHIP_ARC_EVENTS),
     onEchoCheck: () => {
       const id = `offline-move-${String(nextId())}`;
       triggerEvent('game.capture', { actionId: id, label: 'offline.local' });
@@ -309,21 +337,20 @@ function createScenarioRunners(
   };
 }
 
-export function AuditionDeck(props: {
-  readonly theme: () => SoundThemeId;
-  readonly onThemeChange: (next: SoundThemeId) => void;
-}): JSX.Element {
+function useDeckController() {
   const engine = useOptionalSoundEngine();
+  const timers = useTimers();
   const [speechActive, setSpeechActive] = createSignal(false);
   const [trace, setTrace] = createSignal<readonly TraceEntry[]>([]);
   let seq = 0;
   const appendTrace = (entry: Omit<TraceEntry, 'id'>): void => {
     seq += 1;
-    setTrace((prev) => [{ ...entry, id: seq }, ...prev].slice(0, 14));
+    setTrace((prev) => [{ ...entry, id: seq }, ...prev].slice(0, 18));
   };
   const triggerEvent: TriggerEventFn = (event, options) => {
     const decision = engine?.().playEvent(event, {
       actionId: options?.actionId,
+      variantSlot: options?.variantSlot,
     });
     if (decision === undefined) return;
     appendTrace({
@@ -339,24 +366,103 @@ export function AuditionDeck(props: {
       label: `${id}/${String(slot)}`,
       outcome: 'play',
       reason: 'audition-take',
-      detail: `gain=${String(sounds.get(id).gain)}`,
+      detail: `gain=${sounds.get(id).gain.toFixed(3)}`,
     });
   };
-  const runners = createScenarioRunners(triggerEvent, () => seq + 1);
+  const scheduler = createDeckScheduler(timers, triggerEvent);
+  const ambience = createAmbienceToggle(engine, appendTrace);
+  const stress = createStressRunners(triggerEvent, () => seq + 1);
+  return {
+    speechActive,
+    setSpeech: (on: boolean) => {
+      setSpeechActive(on);
+      engine?.().setSpeechActive(on);
+    },
+    ...ambience,
+    ...stress,
+    trace,
+    clearTrace: () => setTrace([]),
+    triggerEvent,
+    triggerVariant,
+    playSequence: scheduler.playSequence,
+    runStreak: scheduler.runStreak,
+  };
+}
+
+function AuditionDeckBody(props: {
+  readonly view: () => AuditionView;
+  readonly controls: SoundAuditionHostControls;
+  readonly deck: ReturnType<typeof useDeckController>;
+}): JSX.Element {
   return (
-    <div data-testid="sound-audition-deck">
-      <MixSection
-        theme={props.theme}
-        onThemeChange={props.onThemeChange}
-        speechActive={speechActive}
-        onSpeechChange={(on) => {
-          setSpeechActive(on);
-          engine?.().setSpeechActive(on);
-        }}
-      />
-      <ScenariosSection triggerEvent={triggerEvent} {...runners} />
-      <DecisionTraceSection entries={trace} />
-      <CatalogSection onPlayVariant={triggerVariant} />
+    <>
+      <Show when={props.view() === 'console' || props.view() === 'journeys'}>
+        <MixAndCurveSection
+          theme={props.controls.theme}
+          onThemeChange={props.controls.setTheme}
+          reducedMotion={props.controls.reducedMotion}
+          onReducedMotionChange={props.controls.setReducedMotion}
+          speechActive={props.deck.speechActive}
+          onSpeechChange={props.deck.setSpeech}
+          onTriggerEvent={props.deck.triggerEvent}
+        />
+      </Show>
+      <Show when={props.view() === 'console'}>
+        <TierLadderSection
+          theme={props.controls.theme}
+          onTriggerEvent={props.deck.triggerEvent}
+          onPlaySequence={props.deck.playSequence}
+        />
+      </Show>
+      <Show when={props.view() === 'pairs'}>
+        <PairedComparisonsSection
+          theme={props.controls.theme}
+          onTriggerEvent={props.deck.triggerEvent}
+          onPlaySequence={props.deck.playSequence}
+        />
+      </Show>
+      <Show when={props.view() === 'components'}>
+        <LiveComponentsSection />
+      </Show>
+      <Show when={props.view() === 'catalog'}>
+        <CompleteCatalogSection
+          theme={props.controls.theme}
+          onTriggerEvent={props.deck.triggerEvent}
+          onPlayVariant={props.deck.triggerVariant}
+        />
+      </Show>
+      <Show when={props.view() === 'journeys'}>
+        <JourneysSection
+          triggerEvent={props.deck.triggerEvent}
+          playSequence={props.deck.playSequence}
+          onStreak={props.deck.runStreak}
+          onBurst={props.deck.onBurst}
+          onEchoCheck={props.deck.onEchoCheck}
+          ambiencePlaying={props.deck.ambiencePlaying}
+          onToggleAmbience={props.deck.toggleAmbience}
+        />
+      </Show>
+    </>
+  );
+}
+
+export function AuditionDeck(props: {
+  readonly controls: SoundAuditionHostControls;
+  readonly view?: AuditionView | undefined;
+}): JSX.Element {
+  const deck = useDeckController();
+  const view = (): AuditionView => props.view ?? 'console';
+  const header = () => VIEW_HEADER[view()];
+  return (
+    <div class="box gap-4 min-w-0" data-testid="sound-audition-deck">
+      <div class="box gap-1 px-1">
+        <H1 size="title">{header().title}</H1>
+        <H2 size="label" tone="secondary">
+          {header().subtitle}
+        </H2>
+      </div>
+      <AuditionDeckBody view={view} controls={props.controls} deck={deck} />
+      <DecisionTraceSection entries={deck.trace} onClear={deck.clearTrace} />
     </div>
   );
 }

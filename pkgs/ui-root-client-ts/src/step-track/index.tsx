@@ -207,7 +207,7 @@ function ProgressionRow(props: {
             })}
             aria-current={props.item.state === 'current' ? 'step' : undefined}
             onClick={() => {
-              cue('forward');
+              cue(props.item.state === 'done' ? 'back' : 'forward');
               press()();
             }}
           >

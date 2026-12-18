@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { createInMemoryAudioPlaybackPort } from '../src/in-memory-audio-playback-port';
 import { createSoundEngine } from '../src/sound-engine';
+import { perceptualVolumeGain } from '../src/volume-curve';
 
 test('a cold sound engine allocates only the cue requested by the first interaction', () => {
   const audio = createInMemoryAudioPlaybackPort();
@@ -48,12 +49,14 @@ test('looping game music respects musicMuted, muted, volume, speech ducking, for
 
   volume = 0.4;
   engine.syncMusic();
-  expect(musicPlayer.volume).toBeCloseTo(fullVolume / 2);
+  const expectedHalfSlider =
+    fullVolume * (perceptualVolumeGain(0.4) / perceptualVolumeGain(0.8));
+  expect(musicPlayer.volume).toBeCloseTo(expectedHalfSlider);
 
   engine.setSpeechActive(true);
-  expect(musicPlayer.volume).toBeLessThan(fullVolume / 2);
+  expect(musicPlayer.volume).toBeLessThan(expectedHalfSlider);
   engine.setSpeechActive(false);
-  expect(musicPlayer.volume).toBeCloseTo(fullVolume / 2);
+  expect(musicPlayer.volume).toBeCloseTo(expectedHalfSlider);
 
   engine.setForeground(false);
   expect(audio.getStatus(musicPlayer).playing).toBe(false);
@@ -86,9 +89,14 @@ test('playEvent deduplicates optimistic echoes, skips intentional silence, and v
   let nowMs = 1000;
   const engine = createSoundEngine({ audio, now: () => nowMs, seed: 42 });
 
-  const silent = engine.playEvent('ui.connection-lost');
+  const silent = engine.playEvent('ui.tab');
   expect(silent.outcome).toBe('skip');
   expect(silent.reason).toBe('silent-event');
+
+  const connLost = engine.playEvent('ui.connection-lost');
+  expect(connLost.outcome).toBe('play');
+  expect(connLost.soundId).toBe('motif.connection.lost');
+  expect(connLost.commands[0]?.bus).toBe('interface');
 
   const first = engine.playEvent('game.move', {
     actionId: 'move-1',

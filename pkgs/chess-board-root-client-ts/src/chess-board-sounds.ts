@@ -13,7 +13,9 @@ import type {
   AudioPlaybackPort,
   AudioPlayerHandle,
 } from '@pkgs/sounds-shared-ts/ports';
+import { semanticTierGain } from '@pkgs/sounds-shared-ts/semantic-sound';
 import { sounds } from '@pkgs/sounds-shared-ts/sounds.generated';
+import { perceptualVolumeGain } from '@pkgs/sounds-shared-ts/volume-curve';
 import {
   type GameCuePort,
   useGameCuePort,
@@ -64,7 +66,8 @@ function resolveBoardVariantUrl(
   index: number,
   theme?: 'dark' | 'light'
 ): { readonly url: string; readonly gain: number; readonly nextIndex: number } {
-  const family = sounds.forEvent(`game.${BOARD_CUES[key]}`, theme);
+  const event = `game.${BOARD_CUES[key]}` as const;
+  const family = sounds.forEvent(event, theme);
   if (family === null) {
     return { url: '', gain: 0, nextIndex: 0 };
   }
@@ -72,7 +75,7 @@ function resolveBoardVariantUrl(
     family.variants[index % family.variants.length] ?? family.variants[0];
   return {
     url: `${slot.url}#board=${key}`,
-    gain: family.gain,
+    gain: family.gain * semanticTierGain(event),
     nextIndex: (index + 1) % family.variants.length,
   };
 }
@@ -175,53 +178,21 @@ function cancelBoardSounds(
   };
 }
 
-export function createChessBoardSounds(
-  enabled: Accessor<boolean>,
-  cues?: GameCuePort
-): ChessMoveSoundPlayer & { readonly cancel: () => void } {
-  const port = useAudioPlaybackPort();
-  const fallbackCues = useGameCuePort();
-  const hapticCues = cues ?? fallbackCues;
-  const preference = useOptionalSoundsPreference();
-  const colorScheme = useOptionalColorScheme();
-  const effectiveEnabled = (): boolean =>
-    enabled() &&
-    preference?.muted() !== true &&
-    preference?.effectsMuted() !== true &&
-    (preference?.masterVolume() ?? 1) * (preference?.effectsVolume() ?? 1) > 0;
-  const effectiveVolume = (): number =>
-    (preference?.masterVolume() ?? 1) * (preference?.effectsVolume() ?? 1);
+function acquireBoardBank(port: AudioPlaybackPort): {
+  readonly bank: Bank;
+  readonly isNew: boolean;
+} {
   const existing = banks.get(port);
   const bank = existing ?? createBank(port);
   if (existing === undefined) banks.set(port, bank);
   bank.boards += 1;
-  let closed = false;
-  const audible = (): boolean => !closed && untrack(effectiveEnabled);
-  const owner = Symbol('board-audio');
-  const handles = createPlayFromStartHandles(
-    boardPlayers({
-      bank,
-      owner,
-      audible,
-      effectiveVolume,
-      theme: () => untrack(() => colorScheme?.()),
-    })
-  );
-  const handleList = BOARD_SOUND_KEYS.map((key) => handles[key]);
-  const cancel = cancelBoardSounds(bank, owner, handles);
-  if (existing === undefined) warmBank(bank, handleList);
-  createEffect(effectiveEnabled, (on) => {
-    if (!on) cancel();
-  });
-  onCleanup(() => {
-    closed = true;
-    cancel();
-    releaseBank(port, bank);
-  });
-  const play = (key: BoardSoundKey): void => {
-    if (audible()) handles[key].play();
-    if (!closed && untrack(enabled)) hapticCues.feel?.(BOARD_CUES[key]);
-  };
+  return { bank, isNew: existing === undefined };
+}
+
+function buildBoardPlayerApi(
+  cancel: () => void,
+  play: (key: BoardSoundKey) => void
+): ChessMoveSoundPlayer & { readonly cancel: () => void } {
   return {
     cancel,
     playMove: () => play('move'),
@@ -234,4 +205,55 @@ export function createChessBoardSounds(
     playIllegal: () => play('illegal'),
     playGameEnd: () => play('gameEnd'),
   };
+}
+
+export function createChessBoardSounds(
+  enabled: Accessor<boolean>,
+  cues?: GameCuePort
+): ChessMoveSoundPlayer & { readonly cancel: () => void } {
+  const port = useAudioPlaybackPort();
+  const fallbackCues = useGameCuePort();
+  const hapticCues = cues ?? fallbackCues;
+  const preference = useOptionalSoundsPreference();
+  const colorScheme = useOptionalColorScheme();
+  const effectiveVolume = (): number =>
+    perceptualVolumeGain(preference?.masterVolume() ?? 1) *
+    perceptualVolumeGain(preference?.effectsVolume() ?? 1);
+  const effectiveEnabled = (): boolean =>
+    enabled() &&
+    preference?.muted() !== true &&
+    preference?.effectsMuted() !== true &&
+    effectiveVolume() > 0;
+  const { bank, isNew } = acquireBoardBank(port);
+  let closed = false;
+  const audible = (): boolean => !closed && untrack(effectiveEnabled);
+  const owner = Symbol('board-audio');
+  const handles = createPlayFromStartHandles(
+    boardPlayers({
+      bank,
+      owner,
+      audible,
+      effectiveVolume,
+      theme: () => untrack(() => colorScheme?.()),
+    })
+  );
+  const cancel = cancelBoardSounds(bank, owner, handles);
+  if (isNew) {
+    warmBank(
+      bank,
+      BOARD_SOUND_KEYS.map((key) => handles[key])
+    );
+  }
+  createEffect(effectiveEnabled, (on) => {
+    if (!on) cancel();
+  });
+  onCleanup(() => {
+    closed = true;
+    cancel();
+    releaseBank(port, bank);
+  });
+  return buildBoardPlayerApi(cancel, (key) => {
+    if (audible()) handles[key].play();
+    if (!closed && untrack(enabled)) hapticCues.feel?.(BOARD_CUES[key]);
+  });
 }

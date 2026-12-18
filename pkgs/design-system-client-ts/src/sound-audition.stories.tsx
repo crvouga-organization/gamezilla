@@ -8,6 +8,12 @@ const meta = {
   title: 'Foundations/SoundAudition',
   component: SoundAuditionHost,
   tags: ['autodocs'],
+  argTypes: {
+    children: { table: { disable: true } },
+  },
+  parameters: {
+    liveAudio: true,
+  },
 } satisfies Meta<typeof SoundAuditionHost>;
 
 export default meta;
@@ -16,7 +22,7 @@ type Story = StoryObj<Omit<typeof meta, 'component'>>;
 export const Console: Story = {
   render: () => (
     <SoundAuditionHost>
-      {(theme, change) => <AuditionDeck theme={theme} onThemeChange={change} />}
+      {(controls) => <AuditionDeck controls={controls} view="console" />}
     </SoundAuditionHost>
   ),
   play: async ({ canvasElement }) => {
@@ -24,10 +30,6 @@ export const Console: Story = {
     await expect(
       await canvas.findByTestId('sound-audition-deck')
     ).toBeInTheDocument();
-    const silentBtn = await canvas.findByRole('button', {
-      name: 'ui.connection-lost',
-    });
-    await userEvent.click(silentBtn);
     const themeSwitch = await canvas.findByRole('switch', {
       name: 'Light theme resin palette',
     });
@@ -35,4 +37,36 @@ export const Console: Story = {
     await userEvent.click(themeSwitch);
     await expect(themeSwitch).toHaveAttribute('aria-checked', 'true');
   },
+};
+
+export const PairedComparisons: Story = {
+  render: () => (
+    <SoundAuditionHost>
+      {(controls) => <AuditionDeck controls={controls} view="pairs" />}
+    </SoundAuditionHost>
+  ),
+};
+
+export const LiveComponents: Story = {
+  render: () => (
+    <SoundAuditionHost>
+      {(controls) => <AuditionDeck controls={controls} view="components" />}
+    </SoundAuditionHost>
+  ),
+};
+
+export const CompleteCatalog: Story = {
+  render: () => (
+    <SoundAuditionHost>
+      {(controls) => <AuditionDeck controls={controls} view="catalog" />}
+    </SoundAuditionHost>
+  ),
+};
+
+export const JourneysAndStress: Story = {
+  render: () => (
+    <SoundAuditionHost>
+      {(controls) => <AuditionDeck controls={controls} view="journeys" />}
+    </SoundAuditionHost>
+  ),
 };

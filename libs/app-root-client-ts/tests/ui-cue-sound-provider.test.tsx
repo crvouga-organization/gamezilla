@@ -70,7 +70,7 @@ test('a refused New space action plays only the hosting limit alert', async () =
   ).toBeTruthy();
   const played = audio.playedSources();
   expect(played).toHaveLength(1);
-  expect(WARNING_URLS.has(String(played[0]))).toBe(true);
+  expect(WARNING_URLS.has(String(played[0]).split('#')[0] ?? '')).toBe(true);
 
   fireEvent.click(screen.getByRole('button', { name: 'OK' }));
   flush();

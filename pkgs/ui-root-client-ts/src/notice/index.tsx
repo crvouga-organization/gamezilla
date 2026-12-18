@@ -55,6 +55,7 @@ function NoticeDismiss(props: { readonly onDismiss: () => void }): JSX.Element {
         onClick={() => props.onDismiss()}
         label={t`Dismiss`}
         aria-label={t`Dismiss`}
+        cue="cancel"
         tooltip="none"
         size={DISMISS_SIZE}
         dataSet={{ component: 'NoticeDismiss' }}
