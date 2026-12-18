@@ -46,5 +46,5 @@ export function activityIndicatorMarkup(size: number): string {
     (petal) =>
       `<rect x="${petal.x}" y="${petal.y}" width="${petal.width}" height="${petal.height}" rx="${petal.radius}" transform="${petalTransform(petal)}" opacity="${petal.opacity}"/>`
   ).join('');
-  return `<span class="activity-socket"><svg class="activity-indicator" width="${size}" height="${size}" viewBox="${ACTIVITY_VIEWBOX}" fill="currentColor" aria-hidden="true">${petals}</svg></span>`;
+  return `<span class="activity-socket"><svg class="activity-indicator" data-activity-motion="" width="${size}" height="${size}" viewBox="${ACTIVITY_VIEWBOX}" fill="currentColor" aria-hidden="true">${petals}</svg></span>`;
 }

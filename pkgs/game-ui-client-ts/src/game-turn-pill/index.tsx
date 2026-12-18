@@ -185,9 +185,9 @@ function ThinkingMark(): JSX.Element {
       aria-hidden="true"
       {...dataAttrs({ component: 'GameTurnThinking' })}
     >
-      <span />
-      <span />
-      <span />
+      <span data-activity-motion="" />
+      <span data-activity-motion="" />
+      <span data-activity-motion="" />
     </span>
   );
 }

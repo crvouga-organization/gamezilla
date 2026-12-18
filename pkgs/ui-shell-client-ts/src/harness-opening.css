@@ -88,9 +88,3 @@ html {
     transform: rotate(360deg);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .activity-indicator {
-    animation: none;
-  }
-}

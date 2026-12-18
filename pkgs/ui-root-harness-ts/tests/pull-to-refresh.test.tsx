@@ -74,6 +74,15 @@ async function flushMicrotasks(): Promise<void> {
   }
 }
 
+function expectSpinningActivityMark(spinner: Element): void {
+  expect(spinner).toHaveAttribute('data-spinning', 'true');
+  expect(spinner.querySelector('svg')).toHaveAttribute(
+    'data-activity-motion',
+    ''
+  );
+  expect(spinner.className).not.toContain('loadingReveal');
+}
+
 test('ScrollView pulls down, triggers onRefresh with cues, shows spinner, and settles cleanly', async () => {
   const cues: UiCue[] = [];
   let finishRefresh: (() => void) | undefined;
@@ -121,9 +130,9 @@ test('ScrollView pulls down, triggers onRefresh with cues, shows spinner, and se
   expect(onRefresh).toHaveBeenCalledTimes(1);
   expect(cues).toContain('retry');
   expect(content).toHaveAttribute('data-pull-refreshing');
-  const spinner = mustQuery('[data-component="PullToRefreshSpinner"]');
-  expect(spinner).toHaveAttribute('data-spinning', 'true');
-  expect(spinner.className).not.toContain('loadingReveal');
+  expectSpinningActivityMark(
+    mustQuery('[data-component="PullToRefreshSpinner"]')
+  );
   expect(
     screen.getByRole('status', { name: 'Refreshing…' })
   ).toBeInTheDocument();

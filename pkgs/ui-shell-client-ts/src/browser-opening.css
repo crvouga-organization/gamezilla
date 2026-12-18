@@ -131,9 +131,3 @@ html {
     transform: rotate(360deg);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .startup-shell .activity-indicator {
-    animation: none;
-  }
-}

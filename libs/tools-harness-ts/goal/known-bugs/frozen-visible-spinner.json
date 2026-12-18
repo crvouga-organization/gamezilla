@@ -1,0 +1,4 @@
+{
+  "summary": "A visible spinner stood still: the top-bar sync dial was drawn without its animation during a quiet load, and reduced motion stopped every activity mark. Activity marks now carry a motion marker that the reduced-motion rule skips, and the dial always steps.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/feedback.test.tsx"
+}

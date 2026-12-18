@@ -386,9 +386,9 @@
   transform: none;
 }
 
-[data-reduced-motion="true"] *,
-[data-reduced-motion="true"] *::before,
-[data-reduced-motion="true"] *::after {
+[data-reduced-motion="true"] :not([data-activity-motion]),
+[data-reduced-motion="true"] :not([data-activity-motion])::before,
+[data-reduced-motion="true"] :not([data-activity-motion])::after {
   animation: none !important;
   transition: none !important;
   scroll-behavior: auto !important;

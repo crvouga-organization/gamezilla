@@ -355,10 +355,6 @@
   .pullRefreshContent[data-pull-refreshing] {
     transition: none;
   }
-
-  .pullRefreshSpinning {
-    animation: none;
-  }
 }
 
 [data-reduced-motion="true"] .pullRefreshIndicator[data-refreshing="true"],
@@ -366,8 +362,4 @@
 [data-reduced-motion="true"] .pullRefreshContent[data-pull-settling],
 [data-reduced-motion="true"] .pullRefreshContent[data-pull-refreshing] {
   transition: none;
-}
-
-[data-reduced-motion="true"] .pullRefreshSpinning {
-  animation: none;
 }
