@@ -3,6 +3,7 @@ import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
 import {
   getRequestReadScope,
   type RequestReadScope,
+  requestReadSharing,
   requestReadVersion,
 } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -90,12 +91,169 @@ function queryUserGames(
   );
   const cached = byUser.get(actor);
   if (cached !== undefined) return cached;
-  const pending = db.query(statement).catch((error: unknown) => {
-    if (byUser.get(actor) === pending) byUser.delete(actor);
-    throw error;
-  });
+  const pending = requestReadSharing
+    .shareRows(
+      db,
+      MULTIPLAYER_GAMES_CACHE_KEY,
+      `${MULTIPLAYER_GAMES_CACHE_KEY}:${actor}`,
+      () => db.query(statement)
+    )
+    .catch((error: unknown) => {
+      if (byUser.get(actor) === pending) byUser.delete(actor);
+      throw error;
+    });
   byUser.set(actor, pending);
   return pending;
+}
+
+function ownedSessionTablesSql(actor: string) {
+  return sql`
+    WITH pl AS (
+      SELECT id, created_at, updated_at, deleted_at, owner_id, game_id
+      FROM chess_multiplayer_players WHERE owner_id = ${actor}
+    ),
+    os AS (
+      SELECT id, created_at, updated_at, deleted_at, owner_id,
+        search_id, standing, match_id, joined_at_ms, observed_at_ms, formulas, time_control
+      FROM chess_opponent_searches WHERE owner_id = ${actor}
+    ),
+    rt AS (
+      SELECT id, created_at, updated_at, deleted_at, owner_id,
+        speed, rating, rating_deviation, volatility_micros, games
+      FROM chess_multiplayer_ratings WHERE owner_id = ${actor}
+    ),
+    st AS (
+      SELECT id, created_at, updated_at, deleted_at, owner_id, game_id, side, setup
+      FROM chess_multiplayer_setups WHERE owner_id = ${actor}
+    ),
+    hn AS (
+      SELECT id, created_at, updated_at, deleted_at, owner_id, game_id, side, hand
+      FROM chess_multiplayer_hands WHERE owner_id = ${actor}
+    ),
+    payload AS (
+      SELECT id, 'player' AS row_kind FROM pl
+      UNION ALL
+      SELECT id, 'search' FROM os
+      UNION ALL
+      SELECT id, 'rating' FROM rt
+      UNION ALL
+      SELECT id, 'setup' FROM st
+      UNION ALL
+      SELECT id, 'hand' FROM hn
+    )
+    SELECT
+      payload.row_kind,
+      payload.id,
+      COALESCE(pl.created_at, os.created_at, rt.created_at, st.created_at, hn.created_at) AS created_at,
+      COALESCE(pl.updated_at, os.updated_at, rt.updated_at, st.updated_at, hn.updated_at) AS updated_at,
+      COALESCE(pl.deleted_at, os.deleted_at, rt.deleted_at, st.deleted_at, hn.deleted_at) AS deleted_at,
+      COALESCE(pl.owner_id, os.owner_id, rt.owner_id, st.owner_id, hn.owner_id) AS owner_id,
+      COALESCE(pl.game_id, st.game_id, hn.game_id) AS game_id,
+      COALESCE(st.side, hn.side) AS side,
+      os.search_id, os.standing, os.match_id, os.joined_at_ms, os.observed_at_ms, os.formulas, os.time_control,
+      rt.speed, rt.rating, rt.rating_deviation, rt.volatility_micros, rt.games,
+      st.setup,
+      hn.hand
+    FROM payload
+    LEFT JOIN pl ON payload.row_kind = 'player' AND pl.id = payload.id
+    LEFT JOIN os ON payload.row_kind = 'search' AND os.id = payload.id
+    LEFT JOIN rt ON payload.row_kind = 'rating' AND rt.id = payload.id
+    LEFT JOIN st ON payload.row_kind = 'setup' AND st.id = payload.id
+    LEFT JOIN hn ON payload.row_kind = 'hand' AND hn.id = payload.id
+    ORDER BY payload.row_kind, payload.id
+  `;
+}
+
+type OwnedSessionTables = {
+  readonly players: Row[];
+  readonly searches: Row[];
+  readonly ratings: Row[];
+  readonly setups: Row[];
+  readonly hands: Row[];
+};
+
+function splitOwnedSessionRows(rows: readonly Row[]): OwnedSessionTables {
+  const players: Row[] = [];
+  const searches: Row[] = [];
+  const ratings: Row[] = [];
+  const setups: Row[] = [];
+  const hands: Row[] = [];
+  for (const row of rows) {
+    const base = {
+      id: row['id'],
+      created_at: row['created_at'],
+      updated_at: row['updated_at'],
+      deleted_at: row['deleted_at'],
+      owner_id: row['owner_id'],
+    };
+    const kind = row['row_kind'];
+    if (kind === 'player') {
+      players.push({ ...base, game_id: row['game_id'] });
+    } else if (kind === 'search') {
+      searches.push({
+        ...base,
+        search_id: row['search_id'],
+        standing: row['standing'],
+        match_id: row['match_id'],
+        joined_at_ms: row['joined_at_ms'],
+        observed_at_ms: row['observed_at_ms'],
+        formulas: row['formulas'],
+        time_control: row['time_control'],
+      });
+    } else if (kind === 'rating') {
+      ratings.push({
+        ...base,
+        speed: row['speed'],
+        rating: row['rating'],
+        rating_deviation: row['rating_deviation'],
+        volatility_micros: row['volatility_micros'],
+        games: row['games'],
+      });
+    } else if (kind === 'setup') {
+      setups.push({
+        ...base,
+        game_id: row['game_id'],
+        side: row['side'],
+        setup: row['setup'],
+      });
+    } else if (kind === 'hand') {
+      hands.push({
+        ...base,
+        game_id: row['game_id'],
+        side: row['side'],
+        hand: row['hand'],
+      });
+    }
+  }
+  return { players, searches, ratings, setups, hands };
+}
+
+async function queryOwnedSessionTables(
+  db: { readonly query: (q: ReturnType<typeof sql>) => Promise<Row[]> },
+  actor: string
+): Promise<OwnedSessionTables> {
+  const combined = await db.query(ownedSessionTablesSql(actor));
+  if (combined.length <= DEFAULT_QUERY_LIMIT) {
+    return splitOwnedSessionRows(combined);
+  }
+  const [players, searches, ratings, setups, hands] = await Promise.all([
+    db.query(
+      sql`SELECT * FROM chess_multiplayer_players WHERE owner_id = ${actor} ORDER BY id`
+    ),
+    db.query(
+      sql`SELECT * FROM chess_opponent_searches WHERE owner_id = ${actor} ORDER BY id`
+    ),
+    db.query(
+      sql`SELECT * FROM chess_multiplayer_ratings WHERE owner_id = ${actor} ORDER BY id`
+    ),
+    db.query(
+      sql`SELECT * FROM chess_multiplayer_setups WHERE owner_id = ${actor} ORDER BY id`
+    ),
+    db.query(
+      sql`SELECT * FROM chess_multiplayer_hands WHERE owner_id = ${actor} ORDER BY id`
+    ),
+  ]);
+  return { players, searches, ratings, setups, hands };
 }
 
 function participantProfilesSql(actor: string) {
@@ -140,34 +298,19 @@ export const multiplayerSessionQuery = defineQuery({
   },
   async run(ctx) {
     const actor = ctx.env.actorId;
-    const [players, games, searches, ratings, setups, hands, profiles] =
-      await Promise.all([
-        ctx.db.query(
-          sql`SELECT * FROM chess_multiplayer_players WHERE owner_id = ${actor} ORDER BY id`
-        ),
-        queryUserGames(ctx.db, actor),
-        ctx.db.query(
-          sql`SELECT * FROM chess_opponent_searches WHERE owner_id = ${actor} ORDER BY id`
-        ),
-        ctx.db.query(
-          sql`SELECT * FROM chess_multiplayer_ratings WHERE owner_id = ${actor} ORDER BY id`
-        ),
-        ctx.db.query(
-          sql`SELECT * FROM chess_multiplayer_setups WHERE owner_id = ${actor} ORDER BY id`
-        ),
-        ctx.db.query(
-          sql`SELECT * FROM chess_multiplayer_hands WHERE owner_id = ${actor} ORDER BY id`
-        ),
-        ctx.db.query(participantProfilesSql(actor)),
-      ]);
+    const [owned, games, profiles] = await Promise.all([
+      queryOwnedSessionTables(ctx.db, actor),
+      queryUserGames(ctx.db, actor),
+      ctx.db.query(participantProfilesSql(actor)),
+    ]);
     return {
       profile: profiles,
-      chess_multiplayer_ratings: ratings,
-      chess_multiplayer_setups: setups,
-      chess_multiplayer_hands: hands,
-      chess_multiplayer_players: players,
+      chess_multiplayer_ratings: owned.ratings,
+      chess_multiplayer_setups: owned.setups,
+      chess_multiplayer_hands: owned.hands,
+      chess_multiplayer_players: owned.players,
       chess_multiplayer_games: games,
-      chess_opponent_searches: searches,
+      chess_opponent_searches: owned.searches,
     };
   },
 });

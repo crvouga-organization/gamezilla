@@ -49,7 +49,7 @@ test('multiplayerSessionQuery and multiplayerSpaceQuery dispatch independent rea
     },
     {}
   );
-  expect(sessionTracker.maxInFlight()).toBeGreaterThanOrEqual(6);
+  expect(sessionTracker.maxInFlight()).toBe(3);
 
   const spaceTracker = trackConcurrency();
   await multiplayerSpaceQuery.run(

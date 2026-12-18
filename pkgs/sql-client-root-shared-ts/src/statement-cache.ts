@@ -96,6 +96,78 @@ export function propagateRequestMeta<T extends object>(
   return target;
 }
 
+type RequestRow = Record<string, unknown>;
+
+type SharedRowEntry = {
+  readonly version: number;
+  readonly promise: Promise<readonly RequestRow[]>;
+};
+
+const batchQueryNamesByScope = new WeakMap<
+  RequestReadScope,
+  ReadonlySet<string>
+>();
+const sharedRowsByScope = new WeakMap<
+  RequestReadScope,
+  Map<string, SharedRowEntry>
+>();
+
+export const requestReadSharing = {
+  setBatchQueryNames(source: object, names: ReadonlySet<string>): void {
+    const scope = getRequestReadScope(source);
+    if (scope === undefined) return;
+    batchQueryNamesByScope.set(scope, names);
+  },
+  getBatchQueryNames(source: object): ReadonlySet<string> | undefined {
+    const scope = getRequestReadScope(source);
+    return scope === undefined ? undefined : batchQueryNamesByScope.get(scope);
+  },
+  getRows(
+    source: object,
+    versionKey: string,
+    slotKey: string
+  ): Promise<readonly RequestRow[]> | undefined {
+    const scope = getRequestReadScope(source);
+    if (scope === undefined) return undefined;
+    const entry = sharedRowsByScope.get(scope)?.get(slotKey);
+    if (
+      entry === undefined ||
+      entry.version !== requestReadVersion(scope, versionKey)
+    ) {
+      return undefined;
+    }
+    return entry.promise;
+  },
+  shareRows(
+    source: object,
+    versionKey: string,
+    slotKey: string,
+    load: () => Promise<readonly RequestRow[]>
+  ): Promise<readonly RequestRow[]> {
+    const scope = getRequestReadScope(source);
+    if (scope === undefined) return load();
+    let bucket = sharedRowsByScope.get(scope);
+    if (bucket === undefined) {
+      bucket = new Map();
+      sharedRowsByScope.set(scope, bucket);
+    }
+    const version = requestReadVersion(scope, versionKey);
+    const existing = bucket.get(slotKey);
+    if (existing !== undefined && existing.version === version) {
+      return existing.promise;
+    }
+    const activeBucket = bucket;
+    const promise = load().catch((error: unknown) => {
+      if (activeBucket.get(slotKey)?.promise === promise) {
+        activeBucket.delete(slotKey);
+      }
+      throw error;
+    });
+    activeBucket.set(slotKey, { version, promise });
+    return promise;
+  },
+} as const;
+
 export function withScopedRequestCache(db: SqlClient): SqlClient {
   const scope = createRequestReadScope();
   const scoped: SqlClient = propagateRequestMeta(db, {
