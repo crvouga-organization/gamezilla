@@ -99,7 +99,7 @@ describe('the former name of the companion', () => {
     expect(
       bannedWordViolations({
         paths: [
-          'docs/competitor-ui-catalog/chess-com-play-coach-choose-coach-1.png',
+          'docs/ui-inspo/chess-com-play-coach-choose-coach-1.png',
         ],
         files: [
           {
