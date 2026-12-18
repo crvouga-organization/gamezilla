@@ -111,7 +111,7 @@ export function ShowResultButton(props: {
   );
 }
 
-const FINAL_POSITION_MS = 1250;
+const FINAL_POSITION_MS = 600;
 
 export function useResultReveal(
   finished: Accessor<boolean>,
