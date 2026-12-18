@@ -2,7 +2,10 @@ import { expect, test } from 'bun:test';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { NOTES_ALL_TOPIC } from '@pkgs/sync-engine-harness-ts/topics';
-import { readLastPushSeq } from '@pkgs/sync-engine-shared-ts/push-applied';
+import {
+  readLastPushSeq,
+  recordPushApplied,
+} from '@pkgs/sync-engine-shared-ts/push-applied';
 import fc from 'fast-check';
 import { pushHost } from './push-delivery-fixture';
 
@@ -73,4 +76,22 @@ test('every contiguous burst keeps its final row and sequence without refetching
       });
     })
   );
+});
+
+// regression: push-sequence-moves-back-when-two-writers-race
+test('two writers recording at once never move a topic back', async () => {
+  const host = await pushHost();
+  try {
+    const clock = { now: host.time.clock.now };
+    const record = (seq: string) =>
+      recordPushApplied(host.db, NOTES_ALL_TOPIC, seq, clock);
+    await record('2');
+
+    await Promise.all([record('10'), record('9')]);
+
+    expect(await readLastPushSeq(host.db, NOTES_ALL_TOPIC, clock)).toBe('10');
+  } finally {
+    await host.engine.disconnect();
+    host.raw.close();
+  }
 });

@@ -1,0 +1,4 @@
+{
+  "summary": "An upload response and a live push recorded one topic's sequence at once. Each read the old value first, so the slower, lower write could land last and move the device back.",
+  "regressionTest": "pkgs/sync-engine-harness-ts/tests/push-delivery-order.test.ts"
+}
