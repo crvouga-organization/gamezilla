@@ -1,8 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
 import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
 import { cleanup, screen } from '@solidjs/testing-library';
-import { createSignal } from 'solid-js';
-import { frameProps, mountFrame } from './frame-fixture';
+import { createSignal, flush } from 'solid-js';
+import { frameProps, mountFrame, playSeat } from './frame-fixture';
+import { over } from './frame-place-fixture';
 
 afterEach(cleanup);
 
@@ -96,3 +97,36 @@ test('a bot game won while the move was still sending keeps Resign in place', as
 
   expect(barWords()).toEqual(playing);
 });
+
+// regression: watcher-status-line-leaves-the-band-at-game-end
+test.each(['vs-bot', 'vs-human'] as const)(
+  'a device that only watches a %s game keeps the status line in its band when the game ends',
+  async (mode) => {
+    const [ended, setEnded] = createSignal(false);
+    const watched = frameProps();
+    mountFrame(
+      () =>
+        ended()
+          ? {
+              ...over(),
+              table: {
+                shape: 'strip',
+                near: playSeat('white', 'avery'),
+                others: [playSeat('black', 'jordan')],
+              },
+            }
+          : watched,
+      390,
+      mode,
+      'mirror'
+    );
+    const band = () => document.querySelector('[data-stage-status]');
+    expect(band()?.textContent).toContain('avery to move.');
+
+    setEnded(true);
+    flush();
+    await Promise.resolve();
+
+    expect(band()?.textContent).toContain('Second side wins by resignation.');
+  }
+);

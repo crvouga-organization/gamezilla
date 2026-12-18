@@ -12,6 +12,7 @@ import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { FrameMovesCard } from './game-frame-moves-view';
 import { FrameStage } from './game-frame-stage';
+import { FrameStatusView } from './game-frame-status-view';
 
 import type {
   FramePlaceProps,
@@ -61,6 +62,19 @@ function ReadOnlyTurn(props: {
   );
 }
 
+function ReadOnlyLine(props: {
+  readonly session: FramePlayProps;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.session.phase === 'completed'}
+      fallback={<ReadOnlyTurn session={props.session} />}
+    >
+      <FrameStatusView status={props.session.status} context="play" />
+    </Show>
+  );
+}
+
 function hasStarted(phase: FramePlayProps['phase']): boolean {
   return phase !== 'none' && phase !== 'configuring';
 }
@@ -95,7 +109,7 @@ export function GameSessionBoardLayout(props: SessionPlay): JSX.Element {
             when={active()}
             fallback={
               <Show when={!session?.paused}>
-                <ReadOnlyTurn session={props.session} />
+                <ReadOnlyLine session={props.session} />
               </Show>
             }
           >
