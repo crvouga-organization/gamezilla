@@ -246,7 +246,7 @@ function registerModal16Part3(): void {
     );
     const cancel = screen.getByRole('button', { name: 'Nah' });
     expect(cancel).toHaveAttribute('data-intent', 'neutral');
-    expect(cancel).toHaveAttribute('data-variant', 'ghost');
+    expect(cancel).toHaveAttribute('data-variant', 'outline');
   });
 }
 

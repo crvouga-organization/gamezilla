@@ -75,6 +75,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ui-space-sm);
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
   min-height: var(--ui-control-size-sm);
   padding-inline: var(--ui-space-sm) var(--ui-space-md);
   border: 0;
@@ -92,6 +95,13 @@
   transition:
     transform var(--ui-duration-fast) var(--ui-easing-spring),
     background-color var(--ui-duration-fast) var(--ui-easing-standard);
+}
+
+.appBarItemLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .appBarItem:focus-visible {
@@ -347,6 +357,21 @@
   align-items: stretch;
   flex: 1;
   min-width: 0;
+}
+
+.tabBarItems [data-slot="label"] {
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.tabBarItems [data-slot="label"] > *,
+.tabBarItems [data-slot="label"]::after {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 
 .tabBarIndicator {

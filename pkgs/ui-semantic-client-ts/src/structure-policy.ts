@@ -55,7 +55,7 @@ const pages = {
   },
   editor: {
     groups: false,
-    measure: 'menu',
+    measure: 'prose',
     title: 'header',
     refreshable: false,
   },

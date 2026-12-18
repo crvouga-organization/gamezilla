@@ -19,7 +19,7 @@
       "cache": false
     },
     "src": {
-      "dependsOn": []
+      "dependsOn": ["@pkgs/ui-quality-shared-ts#src"]
     }
   }
 }

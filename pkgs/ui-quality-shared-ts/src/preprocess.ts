@@ -1,14 +1,11 @@
+import type { CropBox } from './types';
+
+export type { CropBox };
+
 export const UICLIP_IMAGE_SIZE = 224;
 
 export const CLIP_IMAGE_MEAN = [0.48145466, 0.4578275, 0.40821073] as const;
 export const CLIP_IMAGE_STD = [0.26862954, 0.26130258, 0.27577711] as const;
-
-export type CropBox = {
-  readonly left: number;
-  readonly top: number;
-  readonly width: number;
-  readonly height: number;
-};
 
 export type SlidingWindowPlan = {
   readonly resizedWidth: number;
@@ -81,6 +78,19 @@ export function computeSlidingWindows(
   return { resizedWidth, resizedHeight, crops };
 }
 
+function buildNormLut(mean: number, std: number): Float32Array {
+  const lut = new Float32Array(256);
+  const inv255 = 1 / 255;
+  for (let i = 0; i < 256; i++) {
+    lut[i] = (i * inv255 - mean) / std;
+  }
+  return lut;
+}
+
+const LUT_R = buildNormLut(CLIP_IMAGE_MEAN[0], CLIP_IMAGE_STD[0]);
+const LUT_G = buildNormLut(CLIP_IMAGE_MEAN[1], CLIP_IMAGE_STD[1]);
+const LUT_B = buildNormLut(CLIP_IMAGE_MEAN[2], CLIP_IMAGE_STD[2]);
+
 export function rgbBytesToClipChw(
   rgb: Uint8Array,
   width: number,
@@ -91,19 +101,37 @@ export function rgbBytesToClipChw(
     throw new RangeError('RGB buffer is smaller than width * height * 3');
   }
   const out = new Float32Array(pixels * 3);
-  const inv255 = 1 / 255;
-  const [meanR, meanG, meanB] = CLIP_IMAGE_MEAN;
-  const [stdR, stdG, stdB] = CLIP_IMAGE_STD;
   const gOffset = pixels;
   const bOffset = pixels * 2;
   for (let i = 0; i < pixels; i++) {
     const base = i * 3;
-    const r = rgb[base] ?? 0;
-    const g = rgb[base + 1] ?? 0;
-    const b = rgb[base + 2] ?? 0;
-    out[i] = (r * inv255 - meanR) / stdR;
-    out[gOffset + i] = (g * inv255 - meanG) / stdG;
-    out[bOffset + i] = (b * inv255 - meanB) / stdB;
+    out[i] = LUT_R[rgb[base] ?? 0] ?? 0;
+    out[gOffset + i] = LUT_G[rgb[base + 1] ?? 0] ?? 0;
+    out[bOffset + i] = LUT_B[rgb[base + 2] ?? 0] ?? 0;
+  }
+  return out;
+}
+
+export function extractClipChwCrop(
+  resizedRgb: Uint8Array,
+  resizedWidth: number,
+  box: CropBox
+): Float32Array {
+  const pixels = box.width * box.height;
+  const out = new Float32Array(pixels * 3);
+  const rowStride = resizedWidth * 3;
+  const gOffset = pixels;
+  const bOffset = pixels * 2;
+  let dst = 0;
+  for (let y = 0; y < box.height; y++) {
+    let src = (box.top + y) * rowStride + box.left * 3;
+    for (let x = 0; x < box.width; x++) {
+      out[dst] = LUT_R[resizedRgb[src] ?? 0] ?? 0;
+      out[gOffset + dst] = LUT_G[resizedRgb[src + 1] ?? 0] ?? 0;
+      out[bOffset + dst] = LUT_B[resizedRgb[src + 2] ?? 0] ?? 0;
+      src += 3;
+      dst += 1;
+    }
   }
   return out;
 }
