@@ -5,6 +5,7 @@ import { AppFrameChromeProvider } from '@pkgs/ui-root-client-ts/app-frame-chrome
 import { Notice } from '@pkgs/ui-root-client-ts/notice';
 import type { ToastPlacement } from '@pkgs/ui-root-client-ts/toast-stack';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+import { ToastProvider, useToast } from '@pkgs/ui-root-client-ts/toaster';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 import { renderUi } from './render';
@@ -224,4 +225,186 @@ test('changing hosted placement mounts a fresh stack node while keeping ToastRes
     'bottom'
   );
   expect(updatedStack?.textContent).toContain('Reconnected.');
+});
+
+function readToastStackCss(): string {
+  return readFileSync(
+    new URL(
+      '../../ui-root-client-ts/src/toast-stack/toast-stack.module.css',
+      import.meta.url
+    ),
+    'utf8'
+  );
+}
+
+function swipeRight(target: HTMLElement): void {
+  fireEvent(
+    target,
+    new PointerEvent('pointerdown', {
+      bubbles: true,
+      pointerId: 1,
+      button: 0,
+      clientX: 200,
+      clientY: 700,
+    })
+  );
+  fireEvent(
+    document,
+    new PointerEvent('pointermove', {
+      bubbles: true,
+      pointerId: 1,
+      clientX: 340,
+      clientY: 700,
+    })
+  );
+  fireEvent(
+    document,
+    new PointerEvent('pointerup', {
+      bubbles: true,
+      pointerId: 1,
+      clientX: 340,
+      clientY: 700,
+    })
+  );
+}
+
+function renderToasterProbe(): {
+  readonly api: () => ReturnType<typeof useToast>;
+} {
+  let current: ReturnType<typeof useToast> | undefined;
+  function Probe() {
+    current = useToast();
+    return null;
+  }
+  renderUi(
+    () => (
+      <ToastProvider>
+        <Probe />
+      </ToastProvider>
+    ),
+    { width: 400, height: 800 }
+  );
+  return {
+    api: () => {
+      if (current === undefined) throw new Error('Expected toaster API');
+      return current;
+    },
+  };
+}
+
+test('every animation referenced by toast-stack.module.css is defined locally in the CSS module', () => {
+  const sheet = readToastStackCss();
+  const keyframes = new Set(
+    [...sheet.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1] ?? '')
+  );
+  const animations = [...sheet.matchAll(/animation:\s*([\w-]+)/g)]
+    .map((m) => m[1] ?? '')
+    .filter((name) => name !== 'none');
+  expect(animations.length).toBeGreaterThan(0);
+  for (const name of animations) {
+    expect(keyframes.has(name)).toBe(true);
+  }
+  expect(sheet).not.toContain('ui-dialog-enter');
+  expect(sheet).not.toContain('ui-dialog-exit');
+});
+
+test('bottom toasts detect visible bottom chrome and docked pills while ignoring hidden keep-alive panes', () => {
+  const sheet = readToastStackCss();
+  expect(sheet).toContain('--ui-safe-area-bottom');
+  expect(sheet).toContain('--toast-chrome-lift: var(--ui-space-4);');
+  expect(sheet).toContain('.host:has([data-bottom-chrome="commands"])');
+  expect(sheet).toContain('.host:has([data-bottom-chrome="bar"])');
+
+  const [showCommands, setShowCommands] = createSignal(false);
+  const [showTabBar, setShowTabBar] = createSignal(false);
+  const [showToast, setShowToast] = createSignal(false);
+  renderUi(() => (
+    <div>
+      <div hidden>
+        <div data-component="AppTabBar" />
+        <div data-component="LiveSpacePill" data-placement="dock" />
+      </div>
+      <Show when={showCommands()}>
+        <div data-game-slot="controls">
+          <div data-component="GameCommandBar" />
+        </div>
+      </Show>
+      <Show when={showTabBar()}>
+        <div data-component="AppTabBar" />
+        <div data-component="LiveSpacePill" data-placement="dock" />
+      </Show>
+      <ToastStack>
+        <Show when={showToast()}>
+          <Notice tone="success">Saved</Notice>
+        </Show>
+      </ToastStack>
+    </div>
+  ));
+
+  const stack = () => document.querySelector('[data-component="ToastStack"]');
+
+  setShowToast(true);
+  flush();
+  expect(stack()?.getAttribute('data-bottom-chrome')).toBeNull();
+  expect(stack()?.hasAttribute('data-docked-pill')).toBe(false);
+
+  setShowToast(false);
+  setShowCommands(true);
+  flush();
+  setShowToast(true);
+  flush();
+  expect(stack()?.getAttribute('data-bottom-chrome')).toBe('commands');
+  expect(stack()?.hasAttribute('data-docked-pill')).toBe(false);
+
+  setShowToast(false);
+  setShowTabBar(true);
+  flush();
+  setShowToast(true);
+  flush();
+  expect(stack()?.getAttribute('data-bottom-chrome')).toBe('bar');
+  expect(stack()?.hasAttribute('data-docked-pill')).toBe(true);
+});
+
+test('replacing a live toast alternates data-swap so each replacement animates cleanly', () => {
+  const probe = renderToasterProbe();
+  const itemOf = () =>
+    document.querySelector<HTMLElement>('[data-component="ToastStack"] > div');
+
+  probe.api().success('First');
+  flush();
+  expect(itemOf()?.getAttribute('data-swap')).toBeNull();
+
+  probe.api().info('Second');
+  flush();
+  expect(itemOf()?.getAttribute('data-swap')).toBe('odd');
+
+  probe.api().success('Third');
+  flush();
+  expect(itemOf()?.getAttribute('data-swap')).toBe('even');
+});
+
+test('swiping a toast to dismiss resets swipe transforms and engagement before the next toast appears', () => {
+  const probe = renderToasterProbe();
+  const itemOf = () =>
+    document.querySelector<HTMLElement>('[data-component="ToastStack"] > div');
+
+  probe.api().success('First');
+  flush();
+  const card = document.querySelector<HTMLElement>(
+    '[data-component="ToastStack"] [data-component="Notice"]'
+  );
+  expect(card).not.toBeNull();
+  if (card === null) throw new Error('Expected toast notice');
+  swipeRight(card);
+  flush();
+  expect(document.querySelector('[data-component="ToastStack"]')).toBeNull();
+
+  probe.api().success('Second');
+  flush();
+  const nextItem = itemOf();
+  expect(nextItem).not.toBeNull();
+  expect(nextItem?.style.transform).toBe('');
+  expect(nextItem?.style.opacity).toBe('');
+  expect(nextItem?.hasAttribute('data-swipe-engaged')).toBe(false);
+  expect(nextItem?.getAttribute('data-swap')).toBeNull();
 });
