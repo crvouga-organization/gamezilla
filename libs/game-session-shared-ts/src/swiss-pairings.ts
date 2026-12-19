@@ -1,0 +1,124 @@
+import { present } from '@pkgs/assert-root-shared-ts/present';
+
+export type SwissRound = { groups: string[][]; byes: string[] };
+
+type Cost = { meetings: number; spread: number; repeatedSeats: number };
+type Table = Cost & { group: string[] };
+type Candidate = SwissRound & Cost & { next: number };
+
+function selections(
+  players: readonly string[],
+  size: number,
+  order: 'registration' | 'any'
+) {
+  let choices: string[][] = [[]];
+  for (let seat = 0; seat < size; seat++) {
+    choices = choices.flatMap((group) => {
+      const last = group.at(-1);
+      const available =
+        order === 'any'
+          ? players.filter((player) => !group.includes(player))
+          : players.slice(last === undefined ? 0 : players.indexOf(last) + 1);
+      return available.map((player) => [...group, player]);
+    });
+  }
+  return choices;
+}
+
+function bestSeats(players: string[], previous: readonly string[][]) {
+  if (!previous.length) return { group: players, repeatedSeats: 0 };
+  let best = { group: players, repeatedSeats: Infinity };
+  for (const group of selections(players, players.length, 'any')) {
+    let repeatedSeats = 0;
+    for (const old of previous)
+      repeatedSeats += group.filter((player, i) => old[i] === player).length;
+    if (repeatedSeats < best.repeatedSeats) best = { group, repeatedSeats };
+    if (repeatedSeats === 0) break;
+  }
+  return best;
+}
+
+function possibleTables(
+  players: readonly string[],
+  seats: number,
+  previous: readonly string[][],
+  points: ReadonlyMap<string, number>
+) {
+  const tables: Table[] = [];
+  for (const group of selections(players, seats, 'registration')) {
+    const overlaps = previous.map(
+      (old) => group.filter((player) => old.includes(player)).length
+    );
+    if (overlaps.includes(seats)) continue;
+    const meetings = overlaps.reduce((sum, n) => sum + (n * (n - 1)) / 2, 0);
+    const scores = group.map((player) => points.get(player) ?? 0);
+    const spread = Math.max(...scores) - Math.min(...scores);
+    tables.push({ ...bestSeats(group, previous), meetings, spread });
+  }
+  return tables;
+}
+
+function addTable(candidate: Candidate, tables: Table[]): Candidate[] {
+  const options: Candidate[] = [];
+  for (let i = candidate.next; i < tables.length; i++) {
+    const table = present(tables[i], 'candidate table');
+    if (!table.group.every((person) => candidate.byes.includes(person)))
+      continue;
+    options.push({
+      next: i + 1,
+      groups: [...candidate.groups, table.group],
+      byes: candidate.byes.filter((person) => !table.group.includes(person)),
+      meetings: candidate.meetings + table.meetings,
+      spread: candidate.spread + table.spread,
+      repeatedSeats: candidate.repeatedSeats + table.repeatedSeats,
+    });
+  }
+  return options;
+}
+
+export function swissPairings(
+  players: readonly string[],
+  seats: number,
+  rounds: readonly SwissRound[],
+  points: ReadonlyMap<string, number>
+): SwissRound {
+  if (
+    ![2, 3, 4].includes(seats) ||
+    players.length < 2 * seats ||
+    players.length > 8 ||
+    new Set(players).size !== players.length ||
+    rounds.length >= 3
+  )
+    throw new RangeError('Invalid Swiss roster or round');
+  const previous = rounds.flatMap((round) => round.groups);
+  const tables = possibleTables(players, seats, previous, points);
+  let candidates: Candidate[] = [
+    {
+      next: 0,
+      groups: [],
+      byes: [...players],
+      meetings: 0,
+      spread: 0,
+      repeatedSeats: 0,
+    },
+  ];
+  const count = Math.floor(players.length / seats);
+  for (let i = 0; i < count; i++)
+    candidates = candidates.flatMap((candidate) => addTable(candidate, tables));
+  const pastByes = rounds.flatMap((round) => round.byes);
+  const ranked = candidates.map((candidate) => ({
+    ...candidate,
+    previousByes: pastByes.filter((p) => candidate.byes.includes(p)).length,
+    byePoints: candidate.byes.reduce((sum, p) => sum + (points.get(p) ?? 0), 0),
+  }));
+  ranked.sort(
+    (a, b) =>
+      a.previousByes - b.previousByes ||
+      a.byePoints - b.byePoints ||
+      a.meetings - b.meetings ||
+      a.spread - b.spread ||
+      a.repeatedSeats - b.repeatedSeats
+  );
+  const { groups, byes } = present(ranked[0], 'a fresh Swiss pairing');
+  return { groups, byes };
+}

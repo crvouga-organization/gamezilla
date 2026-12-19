@@ -5,11 +5,11 @@ import {
 } from '@libs/game-session-shared-ts/game-session-state';
 import {
   ChangeTournament,
-  MAX_ENTRANTS,
   type Tournament,
   type TournamentRequest,
   TournamentsAttr,
   tournamentRevision,
+  tournamentSize,
 } from '@libs/game-session-shared-ts/space-tournament';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useSpaceOpenRooms } from '@libs/spaces-client-ts/space-open-rooms-store';
@@ -38,7 +38,7 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import { ClockChoice, createClockChoice } from './clock-choice';
-import { TournamentRules } from './tournament-rules';
+import { FormatChoice, TournamentRules } from './tournament-rules';
 import { Names, TournamentTable } from './tournament-table';
 import { useGameSessionCan } from './use-game-session-can';
 import type { StandingsProps } from './weekly-route';
@@ -122,7 +122,10 @@ function Registration(props: {
   actions: Actions;
 }) {
   const joined = () => props.entry.players.includes(props.me);
-  const canStart = () => props.entry.players.length >= props.entry.seats;
+  const limit = () => tournamentSize(props.entry.seats, props.entry.format).max;
+  const canStart = () =>
+    props.entry.players.length >=
+    tournamentSize(props.entry.seats, props.entry.format).min;
   return (
     <>
       <Narrative
@@ -132,7 +135,7 @@ function Registration(props: {
       >
         <Trans>Registration open</Trans>
         {' · '}
-        {props.entry.players.length}/{MAX_ENTRANTS}
+        {props.entry.players.length}/{limit()}
         {' · '}
         <Names players={props.entry.players} />
       </Narrative>
@@ -143,7 +146,7 @@ function Registration(props: {
         dataSet={{ testid: joined() ? 'tournament-leave' : 'tournament-join' }}
         disabled={
           props.actions.disabled() ||
-          (!joined() && props.entry.players.length >= MAX_ENTRANTS)
+          (!joined() && props.entry.players.length >= limit())
         }
         run={() =>
           void props.actions.send({
@@ -245,6 +248,9 @@ function useTournament(props: StandingsProps) {
       props.view.tournament ? e.id === props.view.tournament : e.limit === null
     )
   );
+  const [format, setFormat] = createSignal('round-robin');
+  const swiss = () =>
+    entry() ? entry()?.format === 'swiss' : format() === 'swiss';
   const rules = useTurnGames();
   const presentation = useGamePresentation();
   const game = () => entry()?.game ?? props.gameId;
@@ -263,6 +269,11 @@ function useTournament(props: StandingsProps) {
   const seats = () => gameSides(rules.byId(game())).length;
   return {
     entry,
+    format,
+    setFormat,
+    swiss,
+    minimum: () => tournamentSize(seats(), swiss() ? 'swiss' : undefined).min,
+    maximum: () => tournamentSize(seats(), swiss() ? 'swiss' : undefined).max,
     game,
     name,
     scores,
@@ -285,6 +296,7 @@ function CreateTournament(props: { model: Model; actions: Actions }) {
     if (time !== null)
       void props.actions.send({
         operation: 'create',
+        ...(model.swiss() ? { format: 'swiss' } : {}),
         game: model.game(),
         ...(time ? { clock: time } : {}),
       });
@@ -379,6 +391,7 @@ function History(props: { model: Model; route: StandingsProps }) {
               title={
                 <>
                   #{props.model.history().length - index()} ·{' '}
+                  {entry.format === 'swiss' ? t`Swiss` : t`Round robin`} ·{' '}
                   {props.model.name(entry.game)}
                 </>
               }
@@ -427,16 +440,21 @@ export function TournamentRoute(page: { route: StandingsProps }) {
         route="game-history"
         title={
           <>
-            <Trans>Round robin</Trans> · {model.name(model.game())}
+            {model.swiss() ? t`Swiss` : t`Round robin`} ·{' '}
+            {model.name(model.game())}
           </>
         }
         description={
-          <Trans>
-            Private to this space · {model.seats()}–{MAX_ENTRANTS} players
-          </Trans>
+          model.minimum() === model.maximum()
+            ? t`Private to this space · ${model.minimum()} players`
+            : t`Private to this space · ${model.minimum()}–${model.maximum()} players`
         }
       >
+        <Show when={!model.entry() && actions.host() && model.available()}>
+          <FormatChoice format={model.format()} change={model.setFormat} />
+        </Show>
         <TournamentRules
+          swiss={model.swiss()}
           seats={model.seats()}
           entry={model.entry()}
           timed={model.timed()}

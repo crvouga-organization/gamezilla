@@ -11,6 +11,11 @@ import {
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import * as z from 'zod';
+import {
+  competitiveGame,
+  matchesClock,
+  tournamentResults,
+} from './competition-results';
 import { gameSessionCmdNs, gameSessionEvtNs } from './game-session-commands';
 import { refuseGameSession } from './game-session-result';
 import {
@@ -20,6 +25,12 @@ import {
 } from './game-session-state';
 
 export const MAX_ENTRANTS = 6;
+export function tournamentSize(seats: number, format?: 'swiss') {
+  return format === 'swiss'
+    ? { min: seats * 2, max: 8 }
+    : { min: seats, max: MAX_ENTRANTS };
+}
+const format = z.literal('swiss').optional();
 const id = z.string().min(1);
 const tournamentClock = z
   .object({
@@ -34,6 +45,7 @@ const request = z.union([
     .object({
       operation: z.literal('create'),
       game: id,
+      format,
       clock: tournamentClock,
     })
     .strict(),
@@ -56,7 +68,8 @@ const tournament = z
   .object({
     id,
     game: id,
-    players: z.array(id).max(MAX_ENTRANTS),
+    format,
+    players: z.array(id).max(8),
     clock: tournamentClock,
     seats: z.number().int().min(2).max(4),
     first: index,
@@ -121,7 +134,10 @@ function register(
   const players = current.players.filter((player) => player !== actor);
   if (join) {
     players.push(actor);
-    if (players.length > MAX_ENTRANTS || !compatible(state, players))
+    if (
+      players.length > tournamentSize(current.seats, current.format).max ||
+      !compatible(state, players)
+    )
       return refuseGameSession('registration unavailable');
   }
   return changed({ ...current, players });
@@ -135,7 +151,8 @@ function fence(state: RoomState, current: Tournament, start: boolean) {
   if (!start) return changed({ ...current, limit: next });
   if (
     current.first !== null ||
-    current.players.length < current.seats ||
+    current.players.length <
+      tournamentSize(current.seats, current.format).min ||
     !compatible(state, current.players)
   )
     return refuseGameSession('check the tournament roster');
@@ -152,6 +169,7 @@ function createTournament(
     return refuseGameSession('this game has no turn clock');
   return changed({
     id: ctx.commandId,
+    ...(choice.format ? { format: choice.format } : {}),
     ...(choice.clock ? { clock: choice.clock } : {}),
     players: [ctx.identity],
     game: choice.game,
@@ -190,6 +208,7 @@ export function handleTournament(
 export function tournamentForPairing(
   state: RoomState,
   actor: string,
+  rules: TurnGames,
   choice: Extract<TournamentRequest, { operation: 'pair' }>
 ) {
   const active = TournamentsAttr.from(state).find(
@@ -207,7 +226,7 @@ export function tournamentForPairing(
   )
     return null;
   if (!compatible(state, [actor, ...choice.players])) return null;
-  if (alreadyScored(state, active, choice.players)) return null;
+  if (!availablePairing(state, active, choice.players, rules)) return null;
   return active;
 }
 
@@ -217,29 +236,21 @@ export function tournamentRevision(
   return JSON.stringify([entry.first, entry.players]);
 }
 
-function alreadyScored(
+function availablePairing(
   state: RoomState,
   entry: Tournament,
-  players: readonly string[]
+  players: readonly string[],
+  rules: TurnGames
 ) {
-  const { current, history } = GameSessionsAttr.from(state);
-  const games = history.slice(entry.first ?? 0);
-  if (current) games.push(current);
-  return games.some(
-    (g) =>
-      g.tournamentId === entry.id &&
-      g.status === 'completed' &&
-      g.outcomeReason !== 'participant withdrew' &&
-      !g.hadStandIn &&
-      g.sides.every((side) => players.includes(g[side].person))
+  const scores = tournamentResults(entry, GameSessionsAttr.from(state), (fen) =>
+    competitiveGame(rules, fen)
   );
-}
-
-function matchesClock(entry: Tournament, game: GameSession) {
-  const clock = entry.clock;
-  return (
-    !clock ||
-    (clock.minutes === game.minutes && clock.increment === game.increment)
+  return scores.fixtures.some(
+    (f) =>
+      !f.game &&
+      f.people.every((p, i) =>
+        entry.format === 'swiss' ? p === players[i] : players.includes(p)
+      )
   );
 }
 
@@ -263,6 +274,6 @@ export function tournamentStart(
     !people.every((p) => entry.players.includes(p))
   )
     return game;
-  if (alreadyScored(state, entry, people)) return game;
+  if (!availablePairing(state, entry, people, rules)) return game;
   return { ...game, tournamentId: entry.id };
 }

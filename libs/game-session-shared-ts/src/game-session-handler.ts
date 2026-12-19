@@ -180,7 +180,7 @@ export function prepareTournamentGame(
   choice: Extract<TournamentRequest, { operation: 'pair' }>,
   rules: TurnGames
 ): HandleResult {
-  const event = tournamentForPairing(state, ctx.identity, choice);
+  const event = tournamentForPairing(state, ctx.identity, rules, choice);
   if (!event) return refuseGameSession('pairing unavailable');
   const games = GameSessionsAttr.from(state);
   const previous = games.current;

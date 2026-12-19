@@ -47,6 +47,7 @@ export function TournamentTable(props: TableProps) {
   const remaining = () => props.scores.fixtures.filter((f) => !f.game);
   return (
     <>
+      <RoundProgress scores={props.scores} />
       <Narrative purpose="metadata" update="event" testId="tournament-status">
         {props.scores.finished
           ? t`Final standings`
@@ -54,8 +55,7 @@ export function TournamentTable(props: TableProps) {
             ? t`Ended early`
             : t`In progress`}
         {' · '}
-        {props.scores.fixtures.length - remaining().length}/
-        {props.scores.fixtures.length}
+        {props.scores.fixtures.length - remaining().length}/{props.scores.total}
       </Narrative>
       <Rankings table={props} />
       <Upcoming table={props} />
@@ -79,6 +79,20 @@ export function TournamentTable(props: TableProps) {
         </Collection>
       </Show>
     </>
+  );
+}
+
+function RoundProgress(props: { scores: Scores }) {
+  return (
+    <Show when={props.scores.round}>
+      <Narrative purpose="metadata" update="event" testId="tournament-round">
+        <Trans>Round {props.scores.round} of 3</Trans>
+        <Show when={props.scores.byes.length}>
+          {' · '}
+          <Trans>Bye (+3)</Trans> <Names players={props.scores.byes} />
+        </Show>
+      </Narrative>
+    </Show>
   );
 }
 
@@ -133,11 +147,17 @@ function Rankings(page: { table: TableProps }) {
               </>
             }
             description={
-              <Plural
-                value={player.results.length}
-                one="# game"
-                other="# games"
-              />
+              <>
+                <Plural
+                  value={player.results.length}
+                  one="# game"
+                  other="# games"
+                />
+                <Show when={player.byes}>
+                  {' · '}
+                  <Plural value={player.byes} one="# bye" other="# byes" />
+                </Show>
+              </>
             }
             value={
               <Plural value={player.points} one="# point" other="# points" />
