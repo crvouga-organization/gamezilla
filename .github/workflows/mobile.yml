@@ -102,6 +102,11 @@ jobs:
       group: mobile-ios-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     steps:
+      - name: Start iOS phase log
+        id: ios_start
+        run: |
+          echo "epoch=$(date +%s)" >> "$GITHUB_OUTPUT"
+          date -u '+%FT%TZ checkout and native preparation' > "$RUNNER_TEMP/ios-phases.log"
       - *checkout
       - uses: ./.github/actions/mobile-prepare
         with:
@@ -114,12 +119,30 @@ jobs:
           key: ios-derived-v2-${{ runner.os }}-${{ hashFiles('apps/product-client-ts/ios/App/CapApp-SPM/Package.swift', 'apps/product-client-ts/ios/App/App.xcodeproj/project.pbxproj', 'bun.lock') }}
           restore-keys: |
             ios-derived-v2-${{ runner.os }}-
+      - name: Reserve time for iOS result upload
+        id: ios_budget
+        env:
+          STARTED: ${{ steps.ios_start.outputs.epoch }}
+        run: |
+          # Leave two minutes of the 25-minute job for diagnostics and cleanup.
+          minutes=$(( (23 * 60 - ($(date +%s) - STARTED)) / 60 ))
+          if (( minutes < 1 )); then
+            echo "::error::Native preparation exhausted the iOS test budget"
+            exit 1
+          fi
+          echo "minutes=$minutes" >> "$GITHUB_OUTPUT"
       - name: Test offline storage and Google sign-in on iOS Simulator
+        id: simulator
+        timeout-minutes: ${{ fromJSON(steps.ios_budget.outputs.minutes) }}
         working-directory: apps/product-client-ts/ios/App
         env:
           DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
         run: |
           set -euo pipefail
+          phase() {
+            date -u "+%FT%TZ $1" | tee -a "$RUNNER_TEMP/ios-phases.log"
+          }
+          phase "select simulator"
           device=$(xcrun simctl list devices available -j | jq -er '[.devices | to_entries[] | select(.key | contains("iOS-27")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
           cat > App/public/sign-in-trace.js <<'JS'
           const trace = event => fetch('https://127.0.0.1:18443/trace/' + event, { mode: 'no-cors' }).catch(() => {})
@@ -144,13 +167,16 @@ jobs:
           trace('ready')
           JS
           sed -i '' 's|</head>|<script src="/sign-in-trace.js"></script></head>|' App/public/index.html
+          phase "boot simulator"
           xcrun simctl boot "$device" || true
           xcrun simctl bootstatus "$device" -b &
           boot_pid=$!
+          phase "build for testing"
           xcodebuild -quiet -project App.xcodeproj -scheme mobile -configuration Release -destination "id=$device" -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO SWIFT_OPTIMIZATION_LEVEL=-Onone GCC_OPTIMIZATION_LEVEL=0 SWIFT_COMPILATION_MODE=singlefile DEBUG_INFORMATION_FORMAT=dwarf MOBILE_API_HOST=127.0.0.1:18443 build-for-testing &
           build_pid=$!
           boot_status=0
           wait "$boot_pid" || boot_status=$?
+          phase "simulator boot finished, waiting for build"
           build_status=0
           wait "$build_pid" || build_status=$?
           if [ "$boot_status" -ne 0 ]; then
@@ -162,10 +188,14 @@ jobs:
             exit "$build_status"
           fi
           tests=(xcodebuild -project App.xcodeproj -scheme mobile -configuration Release -destination "id=$device" -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO test-without-building)
+          phase "offline storage tests"
           offline_status=0
           "${tests[@]}" -skip-testing:mobile-ui-tests/GoogleSignInTests -resultBundlePath "$RUNNER_TEMP/mobile.xcresult" || offline_status=$?
+          phase "prepare Google sign-in"
           source "$GITHUB_WORKSPACE/.github/actions/mobile-prepare/ios-oauth.sh"
+          phase "Google sign-in tests"
           "${tests[@]}" -only-testing:mobile-ui-tests/GoogleSignInTests -resultBundlePath "$RUNNER_TEMP/oauth.xcresult"
+          phase "verify OAuth callback"
           curl -fsS --cacert "$tls/ca.pem" https://127.0.0.1:18443/verified
           exit "$offline_status"
       - if: always()
@@ -173,6 +203,7 @@ jobs:
         with:
           name: ios-tests-${{ github.sha }}-${{ github.run_attempt }}
           path: |
+            ${{ runner.temp }}/ios-phases.log
             ${{ runner.temp }}/mobile.xcresult
             ${{ runner.temp }}/oauth.xcresult
           if-no-files-found: ignore
