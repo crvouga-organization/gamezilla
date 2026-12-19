@@ -153,3 +153,28 @@ export const OpenConnectionStatus: Story = {
     await expect(args.onNavigate).toHaveBeenCalledWith('/more/troubleshooting');
   },
 };
+
+/** A supported device opens its consent manager from the account section. */
+export const AdPrivacyChoices: Story = {
+  args: { onOpenAdPrivacy: fn(async () => undefined) },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const choices = await canvas.findByText('Ad privacy choices');
+    await userEvent.click(choices);
+    await expect(args.onOpenAdPrivacy).toHaveBeenCalledOnce();
+  },
+};
+
+/** The privacy row keeps the retry action when the consent manager fails. */
+export const AdPrivacyFailed: Story = {
+  args: { onOpenAdPrivacy: fn(() => Promise.reject(new Error('Unavailable'))) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const choices = await canvas.findByText('Ad privacy choices');
+    await userEvent.click(choices);
+    const message = await canvas.findByText(
+      'Could not open your choices. Try again.'
+    );
+    await expect(message).toBeVisible();
+  },
+};
