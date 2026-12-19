@@ -1,8 +1,16 @@
 import { t } from '@lingui/core/macro';
-import { applyUci } from '@pkgs/chess-rules-shared-ts/moves';
+import { applyUci, isDrawnPosition } from '@pkgs/chess-rules-shared-ts/moves';
 import { isSquare } from '@pkgs/chess-rules-shared-ts/squares';
 import { parseUci } from '@pkgs/chess-rules-shared-ts/uci';
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { JSX } from '@solidjs/web';
+import { createSignal, Show } from 'solid-js';
+import type { Entry } from './study-book';
+import type { Rehearsal, Session, StudyState } from './study-session';
 
 export const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
@@ -74,13 +82,137 @@ export function play(position: string, action: string): StudyMove | null {
 
 export function trace(
   position: string,
-  actions: readonly string[]
+  actions: readonly string[],
+  mode: 'analysis' | 'rehearsal' = 'analysis'
 ): StudyMove[] {
   const moves: StudyMove[] = [];
   for (const action of actions) {
-    const next = play(moves.at(-1)?.fen ?? position, action);
+    const fen = moves.at(-1)?.fen ?? position;
+    if (mode === 'rehearsal' && isDrawnPosition(fen)) return [];
+    const next = play(fen, action);
     if (!next) return [];
     moves.push(next);
   }
   return moves;
+}
+
+type Open = (session: Session) => void;
+
+function begin(open: Open, rehearsal: Rehearsal) {
+  const first = rehearsal.remaining[0];
+  if (!first) return;
+  open({
+    rehearsal,
+    practice: true,
+    line: {
+      position: first.position,
+      actions: first.actions,
+      title: t`Practice saved variations`,
+      explanation: '',
+    },
+  });
+}
+
+export function RehearsalStart(props: {
+  entries: readonly Entry[];
+  position: string;
+  open: Open;
+}): JSX.Element {
+  const black = () => props.position.split(' ')[1] === 'b';
+  const [unavailable, setUnavailable] = createSignal(false);
+  const start = (replies: boolean) => {
+    const remaining = props.entries.filter(
+      (entry) =>
+        entry.actions.length > Number(replies) &&
+        trace(entry.position, entry.actions, 'rehearsal').length > 0
+    );
+    setUnavailable(!remaining.length);
+    begin(props.open, { remaining, total: remaining.length, replies });
+  };
+  return (
+    <Show when={props.entries.length}>
+      <Section purpose="actions">
+        <Narrative purpose="label">
+          <Trans>Practice saved variations</Trans>
+        </Narrative>
+        <Narrative purpose="metadata">
+          <Trans>
+            Play through the lines from this starting position. Each line counts
+            once you finish it without hints or mistakes in this run.
+          </Trans>
+        </Narrative>
+        <Section purpose="tools">
+          <Action
+            scope="item"
+            label={black() ? t`Play as Black` : t`Play as White`}
+            run={() => start(false)}
+          />
+          <Show when={props.entries.some((entry) => entry.actions.length > 1)}>
+            <Action
+              scope="item"
+              label={black() ? t`Play as White` : t`Play as Black`}
+              run={() => start(true)}
+            />
+          </Show>
+        </Section>
+        <Show when={unavailable()}>
+          <Narrative purpose="instruction" update="event">
+            <Trans>No playable variations for this side.</Trans>
+          </Narrative>
+        </Show>
+      </Section>
+    </Show>
+  );
+}
+
+export function RehearsalProgress(props: {
+  run: Rehearsal;
+  state: StudyState;
+}): JSX.Element {
+  const { run, state } = props;
+  const completed = () =>
+    run.total -
+    run.remaining.length +
+    Number(state.done() && !state.assisted());
+  return (
+    <>
+      <Narrative purpose="metadata" update="event">
+        <Trans>
+          {completed()} of {run.total} variations mastered
+        </Trans>
+      </Narrative>
+      <Narrative purpose="metadata">
+        {completed() === run.total
+          ? t`All variations complete!`
+          : state.assisted()
+            ? t`Retry to count this line.`
+            : state.done()
+              ? t`Continue with a different variation.`
+              : t`Play any remaining saved continuation.`}
+      </Narrative>
+    </>
+  );
+}
+
+export function RehearsalResult(props: {
+  run: Rehearsal;
+  state: StudyState;
+  open: Open;
+}): JSX.Element {
+  const { state, run } = props;
+  const next = () => {
+    const completed = state.matching();
+    const remaining = run.remaining.filter((entry) => entry !== completed);
+    begin(props.open, { ...run, remaining });
+  };
+  return (
+    <Show
+      when={!state.assisted()}
+      fallback={<Action label={t`Retry line`} run={state.reset} />}
+    >
+      <Show when={run.remaining.length > 1}>
+        <Action label={t`Next variation`} run={next} />
+      </Show>
+    </Show>
+  );
 }

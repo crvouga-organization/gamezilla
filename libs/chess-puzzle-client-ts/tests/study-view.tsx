@@ -70,7 +70,7 @@ export function studyView(
   viewport = { width: 390, height: 844 }
 ) {
   const { clock, timers } = createHarnessClock();
-  return renderWithI18n(() => (
+  const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
       <KvProvider value={kv}>
         <TaskContext scope="task" viewport={viewport}>
@@ -83,4 +83,5 @@ export function studyView(
       </KvProvider>
     </ClockProvider>
   ));
+  return { ...view, clock };
 }

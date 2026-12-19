@@ -31,7 +31,15 @@ import {
   sameLine,
   useStudyBook,
 } from './study-book';
-import { START, squares, tactics, trace } from './study-lines';
+import {
+  RehearsalProgress,
+  RehearsalResult,
+  RehearsalStart,
+  START,
+  squares,
+  tactics,
+  trace,
+} from './study-lines';
 import { COMMENT_LIMIT, indexNotes, NAG_LIMIT } from './study-notes';
 import {
   exportLine,
@@ -80,7 +88,7 @@ function StudyBoard(props: { state: StudyState }): JSX.Element {
       fenSyncKey={s.revision()}
       orientation={s.flipped() ? 'black' : 'white'}
       interactive={s.interactive()}
-      onBrowse={s.waiting() ? undefined : s.browse}
+      onBrowse={s.waiting() || (s.rehearsal && s.done()) ? undefined : s.browse}
       candidates={candidates()}
       lastMove={squares(s.moves().at(-1)?.uci ?? '')}
       onMove={(move) => s.attempt(formatUci(move))}
@@ -104,18 +112,28 @@ function StudyStatus(props: { state: StudyState }): JSX.Element {
   return (
     <Section purpose="announcement">
       <Narrative purpose="instruction">{message()}</Narrative>
-      <Narrative purpose="metadata">
-        {s.practice
-          ? s.done()
-            ? s.line.explanation
-            : t`Find the continuation. Swipe right from empty space to retry.`
-          : t`Tap the last move’s empty origin to undo. Swipe right to rewind or left to follow a line.`}
-      </Narrative>
-      <Narrative purpose="metadata">
-        {s.done()
-          ? t`Tap the left half to retry.`
-          : t`Swipe vertically from an empty square to flip.`}
-      </Narrative>
+      <Show
+        when={s.rehearsal}
+        keyed
+        fallback={
+          <>
+            <Narrative purpose="metadata">
+              {s.practice
+                ? s.done()
+                  ? s.line.explanation
+                  : t`Find the continuation. Swipe right from empty space to retry.`
+                : t`Tap the last move’s empty origin to undo. Swipe right to rewind or left to follow a line.`}
+            </Narrative>
+            <Narrative purpose="metadata">
+              {s.done()
+                ? t`Tap the left half to retry.`
+                : t`Swipe vertically from an empty square to flip.`}
+            </Narrative>
+          </>
+        }
+      >
+        {(run) => <RehearsalProgress run={run} state={s} />}
+      </Show>
     </Section>
   );
 }
@@ -141,14 +159,20 @@ function DrillControls(props: ActiveProps): JSX.Element {
           />
         }
       >
-        <Action label={t`Next tactic`} run={next} />
+        <Show
+          when={s.rehearsal}
+          keyed
+          fallback={<Action label={t`Next tactic`} run={next} />}
+        >
+          {(run) => <RehearsalResult run={run} state={s} open={props.open} />}
+        </Show>
       </Show>
       <Action
         purpose="alternative"
         label={t`Analyze`}
         run={() => {
           const path = s.path();
-          if (path.actions.length)
+          if (!s.rehearsal && path.actions.length)
             props.book.save({ ...path, result: 'branch' });
           props.open(analysis(path.position, path.actions));
         }}
@@ -476,6 +500,11 @@ function StudyAside(props: ActiveProps): JSX.Element {
   return (
     <Section purpose="workflow">
       <Show when={!s.practice}>
+        <RehearsalStart
+          entries={savedBranches(props.book.entries(), s.line.position)}
+          position={s.line.position}
+          open={props.open}
+        />
         <BranchHistory state={s} />
         <Show when={s.branch() && s.moves().at(-1)} keyed>
           {(move) => (
@@ -496,7 +525,9 @@ function StudyAside(props: ActiveProps): JSX.Element {
       </Show>
       <StudyFen fen={s.fen()} analyze={(fen) => props.open(analysis(fen))} />
       <StudyPgn book={props.book} open={props.open} state={s} />
-      <Library puzzle={props} />
+      <Show when={!s.rehearsal}>
+        <Library puzzle={props} />
+      </Show>
     </Section>
   );
 }

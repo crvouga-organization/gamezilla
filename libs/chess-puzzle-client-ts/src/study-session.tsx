@@ -9,6 +9,7 @@ import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { createMemo, createSignal, onCleanup } from 'solid-js';
 import {
   continuations,
+  type Entry,
   MAX_PLIES,
   type StudyBook,
   startsWith,
@@ -16,7 +17,14 @@ import {
 import { play, type StudyMove, squares, trace } from './study-lines';
 import type { MoveNote } from './study-notes';
 
+export type Rehearsal = {
+  readonly remaining: readonly Entry[];
+  readonly total: number;
+  readonly replies: boolean;
+};
+
 export type Session = {
+  readonly rehearsal?: Rehearsal;
   readonly line: PracticeLine;
   readonly practice: boolean;
   readonly resume?: boolean;
@@ -33,17 +41,23 @@ function situation(fen: string) {
 }
 
 function useLineState(session: Session, book: StudyBook) {
-  const { line } = session;
+  const { line, rehearsal } = session;
+  const opening = rehearsal?.replies
+    ? trace(line.position, line.actions.slice(0, 1))
+    : [];
   const [moves, setMoves] = createSignal<readonly StudyMove[]>(
-    session.resume ? trace(line.position, line.actions) : []
+    session.resume ? trace(line.position, line.actions) : opening
   );
   const [revision, setRevision] = createSignal(0);
-  const flipped = () => line.position.split(' ')[1] === 'b';
+  const flipped = () =>
+    (opening[0]?.fen ?? line.position).split(' ')[1] === 'b';
   const fen = () => moves().at(-1)?.fen ?? line.position;
   const path = () => ({
     position: line.position,
     actions: moves().map((m) => m.uci),
   });
+  const matching = (next = path()) =>
+    rehearsal?.remaining.find((entry) => startsWith(entry, next));
   const choices = createMemo(() =>
     session.practice ? [] : continuations(book.entries(), path(), fen())
   );
@@ -63,11 +77,14 @@ function useLineState(session: Session, book: StudyBook) {
   };
   return {
     line,
+    rehearsal,
+    opening,
     moves,
     revision,
     fen,
     path,
     choices,
+    matching,
     replace,
     append,
     flipped,
@@ -104,9 +121,12 @@ function useFeedback(state: LineState, book: StudyBook) {
   const [hint, setHint] = createSignal(false);
   const [feedback, setFeedback] = createSignal('');
   const [done, setDone] = createSignal(false);
-  const answer = () => state.line.actions[state.moves().length];
-  const record = (solved: boolean) =>
-    book.save({ ...state.line, result: solved ? 'solved' : 'retry' });
+  const answer = () =>
+    (state.matching() ?? state.line).actions[state.moves().length];
+  const record = (solved: boolean) => {
+    if (!state.rehearsal)
+      book.save({ ...state.line, result: solved ? 'solved' : 'retry' });
+  };
   const finish = () => {
     setDone(true);
     setFeedback(
@@ -123,7 +143,7 @@ function useFeedback(state: LineState, book: StudyBook) {
     record(false);
   };
   const reset = () => {
-    state.replace([]);
+    state.replace(state.opening);
     setHint(false);
     setFeedback('');
     setAssisted(false);
@@ -140,6 +160,7 @@ function useFeedback(state: LineState, book: StudyBook) {
   };
   return {
     done,
+    assisted,
     feedback,
     assist,
     finish,
@@ -150,6 +171,16 @@ function useFeedback(state: LineState, book: StudyBook) {
     arrow: () => (hint() ? squares(answer() ?? '') : null),
   };
 }
+function practiceContinuation(state: LineState, move: StudyMove) {
+  const path = state.path();
+  if (!state.rehearsal)
+    return move.mate || move.uci === state.line.actions[path.actions.length]
+      ? state.line
+      : undefined;
+  const next = { ...path, actions: [...path.actions, move.uci] };
+  return state.matching(next);
+}
+
 function attemptPractice(args: {
   readonly state: LineState;
   readonly feedback: ReturnType<typeof useFeedback>;
@@ -159,11 +190,15 @@ function attemptPractice(args: {
 }) {
   const { state, feedback, reply, cues, move } = args;
   const index = state.moves().length;
-  const actions = state.line.actions;
-  if (move.uci !== actions[index] && !move.mate) {
+  const actions = practiceContinuation(state, move)?.actions;
+  if (!actions) {
     state.replace(state.moves());
     feedback.assist();
-    feedback.setFeedback(t`${move.san} is legal. Try another move.`);
+    feedback.setFeedback(
+      state.rehearsal
+        ? t`No remaining line follows ${move.san}. Try another move.`
+        : t`${move.san} is legal. Try another move.`
+    );
     cues.play('puzzle-wrong');
     return;
   }
@@ -198,10 +233,12 @@ function useDrill(state: LineState, book: StudyBook, practice: boolean) {
   return {
     attempt,
     done: feedback.done,
+    assisted: feedback.assisted,
     feedback: feedback.feedback,
     waiting: reply.waiting,
     interactive,
     reset: () => {
+      if (state.rehearsal && feedback.done() && !feedback.assisted()) return;
       reply.cancel();
       feedback.reset();
     },
