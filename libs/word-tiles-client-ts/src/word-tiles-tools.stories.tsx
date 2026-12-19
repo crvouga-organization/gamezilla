@@ -108,3 +108,24 @@ export const KeyboardDirectTyping: Story = {
     ).toHaveTextContent('CAT 5 × 2 = 10 points');
   },
 };
+
+function layoutStory(layout: string, start: string): Story {
+  return {
+    args: {
+      position: encodePosition(newPosition(2, STORY_LEXICON_KEY, layout)),
+    },
+    play: async ({ canvasElement }) => {
+      const canvas = within(canvasElement);
+      await userEvent.click(
+        await canvas.findByTestId('game-session-board-cell-' + start)
+      );
+      await userEvent.keyboard('cat');
+      await expect(
+        await canvas.findByTestId('game-session-board-status')
+      ).toHaveTextContent('CAT');
+    },
+  };
+}
+export const QuickBoard: Story = layoutStory('mini', 'e6');
+export const ModernBoard: Story = layoutStory('modern', 'g8');
+export const SuperBoard: Story = layoutStory('super', 'j11');

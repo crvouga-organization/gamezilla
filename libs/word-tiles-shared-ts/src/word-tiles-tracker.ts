@@ -144,7 +144,7 @@ function scanLineWords(
 
 export function extractBoardWords(
   board: string,
-  size = BOARD_SIZE
+  size = Math.sqrt(board.length)
 ): readonly BoardWordEntry[] {
   const words: BoardWordEntry[] = [];
   for (const direction of ['across', 'down'] as const) {

@@ -15,7 +15,11 @@ import { WordTilesPuzzlePlayerView } from './word-tiles-puzzle-player-view';
 export function suggestedPlacement(position: WordTilesPosition, text: string) {
   const action = parseAction(text);
   if (action?.kind !== 'place') return null;
-  const score = evaluatePlacement(position.board, action.placed);
+  const score = evaluatePlacement(
+    position.board,
+    action.placed,
+    position.ruleset
+  );
   if (!score.ok) return null;
   const rack = action.placed
     .map((tile) => (tile.blank ? '?' : tile.letter))
@@ -28,7 +32,11 @@ export function suggestedPlacement(position: WordTilesPosition, text: string) {
     rack,
     target: score.score.total,
   });
-  return { board: score.board, definition, bingo: rack.length === 7 };
+  return {
+    board: score.board,
+    definition,
+    bingo: rack.length === 7,
+  };
 }
 
 export function WordTilesDrill(props: {

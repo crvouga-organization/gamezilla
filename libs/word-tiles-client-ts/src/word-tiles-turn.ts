@@ -6,6 +6,7 @@ import { decodePosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
 import type { LetterRules } from '@pkgs/game-board-ui-client-ts/letters';
 import {
   type Candidate,
+  candidateSize,
   dropTile,
   moveDraftTile,
   pressCell,
@@ -81,7 +82,7 @@ function handleBoardKey(args: {
 }): boolean {
   const { event, cellId, candidate, update, typing } = args;
   if (event.ctrlKey || event.metaKey || event.altKey) return false;
-  const cell = parseCell(cellId);
+  const cell = parseCell(cellId, candidateSize(candidate()));
   if (cell === null) return false;
   const ctx: BoardKeyContext = {
     event,
@@ -116,11 +117,11 @@ export function letterRules(
     place: (id, square) => update((c) => dropTile(c, id, square)),
     move: (source, to) => update((c) => moveDraftTile(c, source, to)),
     eligible: (id) => {
-      const cell = parseCell(id);
+      const cell = parseCell(id, candidateSize(candidate()));
       return cell !== null && pressChangesCandidate(candidate(), cell);
     },
     choose: (id) => {
-      const cell = parseCell(id);
+      const cell = parseCell(id, candidateSize(candidate()));
       if (cell === null) return;
       const current = candidate();
       if (pressChangesCandidate(current, cell)) {
@@ -136,7 +137,7 @@ export function letterRules(
       activeCursor === null
         ? null
         : {
-            cell: cellName(activeCursor.cell),
+            cell: cellName(activeCursor.cell, candidateSize(candidate())),
             direction: activeCursor.direction,
           },
     onBoardKey: typing

@@ -62,7 +62,22 @@ export function wordTilesFrame(
     playfield: 'board-and-rack',
     drawOffers: (position) => decodePosition(position) !== null,
     players: { min: 2, max: 4, default: seats, modes: WORD_TILES_IDS },
-    options: [],
+    options: [
+      {
+        kind: 'choice',
+        id: 'layout',
+        label: () => t`Board layout`,
+        default: 'r1',
+        options: [
+          { value: 'r1', label: () => t`Classic · 15 × 15` },
+          { value: 'mini', label: () => t`Quick · 11 × 11` },
+          { value: 'modern', label: () => t`Modern · 15 × 15` },
+          { value: 'super', label: () => t`Super · 21 × 21` },
+        ],
+        read: (text) => decodePosition(text)?.ruleset ?? 'r1',
+        encode: (value) => value,
+      },
+    ],
     seats: {
       stat: (position, side) => {
         const score = seatFigure(decodePosition(position)?.scores, side);

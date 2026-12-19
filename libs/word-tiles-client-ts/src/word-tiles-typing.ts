@@ -1,5 +1,4 @@
 import {
-  BOARD_SIZE,
   cellAt,
   cellColumn,
   cellRow,
@@ -39,13 +38,13 @@ export function nextOpenCell(args: {
   readonly candidate: Candidate;
   readonly size?: number;
 }): number | null {
-  const size = args.size ?? BOARD_SIZE;
+  const size = args.size ?? Math.sqrt(args.board.length);
   const dr = args.direction === 'down' ? 1 : 0;
   const dc = args.direction === 'across' ? 1 : 0;
-  const startRow = cellRow(args.from);
-  const startCol = cellColumn(args.from);
+  const startRow = cellRow(args.from, size);
+  const startCol = cellColumn(args.from, size);
   for (let step = 1; step < size; step++) {
-    const next = cellAt(startRow + dr * step, startCol + dc * step);
+    const next = cellAt(startRow + dr * step, startCol + dc * step, size);
     if (next === null) return null;
     if (!isCellTaken(args.board, args.candidate, next)) return next;
   }

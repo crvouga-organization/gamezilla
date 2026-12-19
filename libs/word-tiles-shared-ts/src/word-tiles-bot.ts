@@ -85,25 +85,33 @@ export function chooseWordTilesProposal(input: {
   if (rack === null) throw new Error('a bot was given an unreadable rack');
   const search = generateMoves({
     board: position.board,
+    ruleset: position.ruleset,
     rack,
     trie: lexicon.trie,
     budget: BOT_BUDGETS[difficulty],
   });
   if (search.moves.length > 0) {
+    const size = Math.sqrt(position.board.length);
     if (difficulty === 'easy')
-      return formatProposal({
-        kind: 'place',
-        tiles: selectEasy(search.moves, random).tiles,
-      });
+      return formatProposal(
+        {
+          kind: 'place',
+          tiles: selectEasy(search.moves, random).tiles,
+        },
+        size
+      );
     if (difficulty === 'medium')
-      return formatProposal({
-        kind: 'place',
-        tiles: selectMedium(search.moves, random).tiles,
-      });
+      return formatProposal(
+        {
+          kind: 'place',
+          tiles: selectMedium(search.moves, random).tiles,
+        },
+        size
+      );
     const choice = selectHard(search.moves, rack, position.bag, random);
     return choice.kind === 'exchange'
       ? formatProposal({ kind: 'exchange', tiles: choice.tiles })
-      : formatProposal({ kind: 'place', tiles: choice.move.tiles });
+      : formatProposal({ kind: 'place', tiles: choice.move.tiles }, size);
   }
   const fallbackExchange = bestExchangePlan(rack, position.bag);
   if (fallbackExchange !== null)

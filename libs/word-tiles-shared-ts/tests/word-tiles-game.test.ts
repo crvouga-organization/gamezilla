@@ -250,3 +250,38 @@ test('four full private histories stay bounded and seat-specific after reconnect
     expect(privateRacks(hand, (seat + 1) % 4)).toEqual([]);
   }
 });
+
+for (const seats of [2, 3, 4] as const) {
+  for (const [layout, size] of [
+    ['mini', 11],
+    ['modern', 15],
+    ['super', 21],
+  ] as const) {
+    test(`${seats} seats replay ${layout} bot moves with their configured geometry`, () => {
+      const rules = WORD_TILES_RULES[seats];
+      const config = present(rules.configuration, 'settings');
+      const start = present(config.apply(rules.initial(), layout), 'layout');
+      expect(decodePosition(start)?.board).toHaveLength(size * size);
+      const random = seeded(34);
+      const hidden = wordTilesHands.deal(start, random);
+      const proposal = present(
+        wordTilesBots.choose(
+          start,
+          'medium',
+          random,
+          wordTilesHands.hand(hidden, 'white')
+        ),
+        'opening'
+      );
+      expect(proposal.startsWith('play:')).toBe(true);
+      const resolved = wordTilesHands.resolve(start, proposal, hidden);
+      if ('refusal' in resolved) throw new Error(resolved.refusal);
+      const next = present(rules.play(start, resolved.action, '', []), 'play');
+      expect(rules.replay([resolved.action], 0)).toBe(start);
+      expect(rules.replay([resolved.action], 1)).toBe(next.position);
+      expect(config.restart(next.position)).toBe(start);
+      expect(config.apply(next.position, 'r1')).toBeNull();
+      expect(rules.play(rules.initial(), resolved.action, '', [])).toBeNull();
+    });
+  }
+}

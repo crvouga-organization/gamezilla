@@ -87,6 +87,7 @@ function createBenchmark(
       return null;
     return benchmarkRack({
       board: decoded.board,
+      ruleset: decoded.ruleset,
       rack,
       trie: state.lexicon.trie,
       budget: 8_000,

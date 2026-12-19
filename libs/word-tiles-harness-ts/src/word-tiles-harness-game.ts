@@ -25,6 +25,7 @@ function wordsThenPasses(
 }
 
 export const WORD_TILES_HARNESS_GAME: TurnHarnessGame = assertHarnessGame({
+  configurationChoices: ['mini', 'super'],
   ...WORD_TILES_PLAYABLE,
   client: wordTilesGameClient,
   readRecord: readWordTilesRecord,
@@ -35,6 +36,7 @@ export const WORD_TILES_HARNESS_GAME: TurnHarnessGame = assertHarnessGame({
 });
 
 export const WORD_TILES_3_HARNESS_GAME: TurnHarnessGame = assertHarnessGame({
+  configurationChoices: ['mini', 'super'],
   ...WORD_TILES_3_PLAYABLE,
   client: wordTiles3GameClient,
   cueExamples: wordsThenPasses(
@@ -44,6 +46,7 @@ export const WORD_TILES_3_HARNESS_GAME: TurnHarnessGame = assertHarnessGame({
 });
 
 export const WORD_TILES_4_HARNESS_GAME: TurnHarnessGame = assertHarnessGame({
+  configurationChoices: ['mini', 'super'],
   ...WORD_TILES_4_PLAYABLE,
   client: wordTiles4GameClient,
   cueExamples: wordsThenPasses(

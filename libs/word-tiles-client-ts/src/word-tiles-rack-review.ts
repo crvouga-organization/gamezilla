@@ -53,6 +53,7 @@ export function rackComparison(
   const ids = rackTileIds(rack);
   const search = generateMoves({
     board: before.board,
+    ruleset: before.ruleset,
     rack: ids,
     trie: lexicon.trie,
     budget: 300_000,

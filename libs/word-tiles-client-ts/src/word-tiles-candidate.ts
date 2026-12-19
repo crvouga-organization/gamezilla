@@ -198,13 +198,16 @@ export function pressCell(candidate: Candidate, cell: number): Candidate {
   };
 }
 
+export function candidateSize(candidate: Candidate): number {
+  return Math.sqrt(decodePosition(candidate.base)?.board.length ?? 225);
+}
 export function dropTile(
   candidate: Candidate,
   tileId: string,
   square: string
 ): Candidate {
   const tile = Number(tileId);
-  const cell = parseCell(square);
+  const cell = parseCell(square, candidateSize(candidate));
   if (
     cell === null ||
     candidate.blankAt !== null ||
@@ -338,7 +341,10 @@ export function candidateProposal(candidate: Candidate): string | null {
       ? null
       : formatProposal({ kind: 'exchange', tiles: candidate.exchange });
   if (candidate.placed.length === 0) return null;
-  return formatProposal({ kind: 'place', tiles: candidate.placed });
+  return formatProposal(
+    { kind: 'place', tiles: candidate.placed },
+    candidateSize(candidate)
+  );
 }
 
 export function moveDraftTile(
@@ -346,12 +352,12 @@ export function moveDraftTile(
   source: string,
   destination: string | null
 ): Candidate {
-  const from = parseCell(source);
+  const from = parseCell(source, candidateSize(candidate));
   const tile = candidate.placed.find((p) => p.cell === from);
   if (!tile || candidate.blankAt !== null || candidate.exchange !== null)
     return candidate;
   if (destination === null) return pressCell(candidate, tile.cell);
-  const cell = parseCell(destination);
+  const cell = parseCell(destination, candidateSize(candidate));
   const board = decodePosition(candidate.base)?.board;
   if (
     cell === null ||

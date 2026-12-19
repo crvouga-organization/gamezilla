@@ -1,5 +1,9 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { type PublicAction, parseAction } from './word-tiles-action';
+import {
+  actionLayout,
+  type PublicAction,
+  parseAction,
+} from './word-tiles-action';
 import { cellName } from './word-tiles-board';
 import { evaluatePlacement, type PlacementScore } from './word-tiles-placement';
 import {
@@ -98,9 +102,13 @@ function finishTurn(turn: Turn): PlayedAction | null {
   };
 }
 
-function placementLabel(score: PlacementScore, first: number): string {
+function placementLabel(
+  score: PlacementScore,
+  first: number,
+  size: number
+): string {
   const words = score.words.map((w) => w.word).join(' ');
-  return `${words} ${cellName(first)} ${score.total}`;
+  return `${words} ${cellName(first, size)} ${score.total}`;
 }
 
 export function playAction(
@@ -131,7 +139,11 @@ export function playAction(
     });
   }
   if (action.placed.length > rack) return null;
-  const evaluation = evaluatePlacement(position.board, action.placed);
+  const evaluation = evaluatePlacement(
+    position.board,
+    action.placed,
+    position.ruleset
+  );
   if (!evaluation.ok) return null;
   const drawn = Math.min(action.placed.length, position.bag);
   return finishTurn({
@@ -145,7 +157,8 @@ export function playAction(
     bag: position.bag - drawn,
     label: placementLabel(
       evaluation.score,
-      present(action.placed[0], 'action.placed[0]').cell
+      present(action.placed[0], 'action.placed[0]').cell,
+      Math.sqrt(position.board.length)
     ),
   });
 }
@@ -156,7 +169,12 @@ export function playEncoded(
 ): { readonly position: string; readonly played: PlayedAction } | null {
   const position = decodePosition(positionText);
   const action = parseAction(actionText);
-  if (position === null || action === null) return null;
+  if (
+    position === null ||
+    action === null ||
+    actionLayout(actionText) !== position.ruleset
+  )
+    return null;
   const played = playAction(position, action);
   return played === null
     ? null

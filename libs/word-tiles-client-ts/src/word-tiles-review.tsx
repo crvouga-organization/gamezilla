@@ -75,6 +75,7 @@ function bestWithSameTiles(
   if (rack.length === 0) return null;
   const search = generateMoves({
     board: before.board,
+    ruleset: before.ruleset,
     rack,
     trie: lexicon.trie,
     budget: quick ? 6_000 : 20_000,
@@ -88,22 +89,32 @@ function bestWithSameTiles(
 }
 
 function describeBetter(
-  board: string,
+  before: WordTilesPosition,
   move: GeneratedMove
 ): BetterMove & { readonly reason: string } {
-  const evalResult = evaluatePlacement(board, move.placed);
+  const evalResult = evaluatePlacement(
+    before.board,
+    move.placed,
+    before.ruleset
+  );
   const words = evalResult.ok
     ? evalResult.score.words.map((w) => w.word).join(' + ')
     : '';
-  const start = cellName(present(move.placed[0], 'move.placed[0]').cell);
+  const start = cellName(
+    present(move.placed[0], 'move.placed[0]').cell,
+    Math.sqrt(before.board.length)
+  );
   const points = move.score;
   const label =
     words !== '' ? `${words} ${start} (${points})` : `${start} (${points})`;
-  const action = formatAction({
-    kind: 'place',
-    placed: move.placed,
-    end: null,
-  });
+  const action = formatAction(
+    {
+      kind: 'place',
+      placed: move.placed,
+      end: null,
+    },
+    before.ruleset
+  );
   return {
     action,
     label,
@@ -173,18 +184,18 @@ function placementVerdict(args: {
   readonly quick: boolean;
 }): MoveVerdict | null {
   const { before, after, placed, label, ply, quick } = args;
-  const evaluated = evaluatePlacement(before.board, placed);
+  const evaluated = evaluatePlacement(before.board, placed, before.ruleset);
   if (!evaluated.ok) return null;
   const best = bestWithSameTiles(before, placed, quick);
   const loss = Math.max(0, (best?.score ?? 0) - evaluated.score.total);
-  const twRisk = openTripleWordRisk(before.board, after.board);
+  const twRisk = openTripleWordRisk(before.board, after.board, before.ruleset);
   const grade = classifyPlacement(evaluated.score, placed.length, loss, twRisk);
   const regret = isRegretted(grade);
   const message = placementMessage(evaluated.score, placed, loss, twRisk);
   const praise = ['brilliant', 'great'].includes(grade);
   const mood = regret ? 'concerned' : praise ? 'delighted' : 'pleased';
   const better =
-    best !== null && loss >= 5 ? describeBetter(before.board, best) : null;
+    best !== null && loss >= 5 ? describeBetter(before, best) : null;
   const accuracy = Math.max(
     15,
     Math.round(100 * Math.exp(-(loss + twRisk * 3) / 18))
@@ -271,7 +282,9 @@ function comparePrivateTurn(
   rack: string,
   placed: readonly PlacedLetter[]
 ): MoveVerdict {
-  const scored = placed.length ? evaluatePlacement(before.board, placed) : null;
+  const scored = placed.length
+    ? evaluatePlacement(before.board, placed, before.ruleset)
+    : null;
   const points = scored?.ok ? scored.score.total : 0;
   const analysis = rackComparison(before, rack, placed, points);
   if (!analysis) return verdict;
@@ -279,9 +292,7 @@ function comparePrivateTurn(
   const loss = Math.max(0, best.score - points);
   const message = privateSummary(analysis, points, loss);
   const better =
-    loss > 0
-      ? { ...describeBetter(before.board, best), reason: message }
-      : null;
+    loss > 0 ? { ...describeBetter(before, best), reason: message } : null;
   const grade = loss > 0 ? gradeLoss(loss, 0, points) : verdict.grade;
   return {
     ...verdict,

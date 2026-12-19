@@ -106,7 +106,8 @@ export function previewCandidate(
       message: t`Choose the letter your blank plays.`,
     };
   const placed = placedLetters(candidate);
-  const evaluation = evaluatePlacement(position.board, placed);
+  const { board, ruleset } = position;
+  const evaluation = evaluatePlacement(board, placed, ruleset);
   if (!evaluation.ok)
     return {
       kind: 'none',

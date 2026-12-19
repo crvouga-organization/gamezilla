@@ -8,8 +8,9 @@ import type {
   PlayedPosition,
   RecordedMove,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { formatProposal } from './word-tiles-action';
+import { actionLayout, formatProposal } from './word-tiles-action';
 import { resolveProposal } from './word-tiles-authority';
+import { layoutValid } from './word-tiles-board';
 import { chooseWordTilesProposal } from './word-tiles-bot';
 import {
   dealHidden,
@@ -108,13 +109,19 @@ function exampleProposals(position: string, hand: string): readonly string[] {
     );
   const search = generateMoves({
     board: decoded.board,
+    ruleset: decoded.ruleset,
     rack,
     trie: requireLexicon(decoded.lexicon).trie,
     budget: 2_000,
     maxMoves: 4,
   });
   for (const move of search.moves)
-    examples.push(formatProposal({ kind: 'place', tiles: move.tiles }));
+    examples.push(
+      formatProposal(
+        { kind: 'place', tiles: move.tiles },
+        Math.sqrt(decoded.board.length)
+      )
+    );
   return examples;
 }
 
@@ -145,25 +152,7 @@ async function prepareWordTiles(): Promise<void> {
 
 export function createWordTilesRules(seats: WordTilesSeatCount): GameRules {
   const initial = encodePosition(newPosition(seats, DEFAULT_LEXICON_KEY));
-  const replayed = (actions: readonly string[], ply: number) => {
-    let position = initial;
-    let history = '';
-    const moves: RecordedMove[] = [];
-    for (const action of actions.slice(0, ply)) {
-      const next = played(position, action, history);
-      if (next === null)
-        throw new Error(`Word Tiles cannot replay ${action} at ${position}`);
-      moves.push({
-        action,
-        label: next.label,
-        before: position,
-        after: next.position,
-      });
-      position = next.position;
-      history = next.history;
-    }
-    return { position, moves };
-  };
+  const replayed = makeReplay(seats);
   return {
     id: WORD_TILES_IDS[seats],
     family: WORD_TILES_FAMILY,
@@ -172,6 +161,19 @@ export function createWordTilesRules(seats: WordTilesSeatCount): GameRules {
     prepare: prepareWordTiles,
     recognizes: (position) => decodePosition(position)?.seats === seats,
     initial: () => initial,
+    configuration: {
+      apply: (text, choice) => {
+        const p = decodePosition(text);
+        if (!p || p.seats !== seats || !layoutValid(choice)) return null;
+        if (text !== encodePosition(newPosition(seats, p.lexicon, p.ruleset)))
+          return null;
+        return encodePosition(newPosition(seats, p.lexicon, choice));
+      },
+      restart: (text) =>
+        encodePosition(
+          newPosition(seats, DEFAULT_LEXICON_KEY, decodePosition(text)?.ruleset)
+        ),
+    },
     play: (position, action, history) => {
       if (decodePosition(position)?.seats !== seats) return null;
       const next = played(position, action, history);
@@ -242,4 +244,29 @@ export function wordTilesRecord(
 
 export function wordTilesSideLabel(side: GameSide): string {
   return { white: 'Amber', black: 'Teal', red: 'Violet', blue: 'Coral' }[side];
+}
+
+function makeReplay(seats: WordTilesSeatCount) {
+  return (actions: readonly string[], ply: number) => {
+    const layout = actionLayout(actions[0] ?? '');
+    let position = encodePosition(
+      newPosition(seats, DEFAULT_LEXICON_KEY, layout)
+    );
+    let history = '';
+    const moves: RecordedMove[] = [];
+    for (const action of actions.slice(0, ply)) {
+      const next = played(position, action, history);
+      if (next === null)
+        throw new Error(`Word Tiles cannot replay ${action} at ${position}`);
+      moves.push({
+        action,
+        label: next.label,
+        before: position,
+        after: next.position,
+      });
+      position = next.position;
+      history = next.history;
+    }
+    return { position, moves };
+  };
 }

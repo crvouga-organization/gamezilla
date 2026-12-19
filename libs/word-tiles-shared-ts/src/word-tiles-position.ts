@@ -1,4 +1,4 @@
-import { CELL_COUNT } from './word-tiles-board';
+import { CELL_COUNT, layoutValid, sizeFor } from './word-tiles-board';
 import { lexiconIdentity } from './word-tiles-lexicon';
 import { RULESET, type WordTilesSeatCount } from './word-tiles-ruleset';
 import { TILE_COUNT } from './word-tiles-tiles';
@@ -22,13 +22,14 @@ export const EMPTY_BOARD = '.'.repeat(CELL_COUNT);
 
 export function newPosition(
   seats: WordTilesSeatCount,
-  lexicon: string
+  lexicon: string,
+  ruleset: string = RULESET.id
 ): WordTilesPosition {
   return {
     seats,
-    ruleset: RULESET.id,
+    ruleset,
     lexicon,
-    board: EMPTY_BOARD,
+    board: '.'.repeat(sizeFor(ruleset) ** 2),
     scores: Array.from({ length: seats }, () => 0),
     racks: Array.from({ length: seats }, () => RULESET.rackSize),
     bag: TILE_COUNT - seats * RULESET.rackSize,
@@ -123,8 +124,8 @@ function decodeCounters(
   return { scores, racks, bag, turn, scoreless };
 }
 
-function isBoard(board: string): boolean {
-  return /^[.A-Za-z]+$/.test(board) && board.length === CELL_COUNT;
+function isBoard(board: string, ruleset: string): boolean {
+  return /^[.A-Za-z]+$/.test(board) && board.length === sizeFor(ruleset) ** 2;
 }
 
 export function decodePosition(text: string): WordTilesPosition | null {
@@ -144,9 +145,10 @@ export function decodePosition(text: string): WordTilesPosition | null {
   ] = parts;
   const seats = SEATS_BY_MODE.get(mode);
   const ended = ENDINGS.get(end);
-  if (seats === undefined || ruleset !== RULESET.id || ended === undefined)
+  if (seats === undefined || !layoutValid(ruleset) || ended === undefined)
     return null;
-  if (lexiconIdentity(lexicon) === null || !isBoard(board)) return null;
+  if (lexiconIdentity(lexicon) === null || !isBoard(board, ruleset))
+    return null;
   const counters = decodeCounters(seats, { scores, racks, bag, turn, run });
   if (counters === null) return null;
   return {

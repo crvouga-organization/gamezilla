@@ -1,5 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { BOARD_SIZE, bonusSquareAt, neighbours } from './word-tiles-board';
+import { bonusSquareAt, neighbours } from './word-tiles-board';
 import { type GeneratedMove, generateMoves } from './word-tiles-moves';
 import { isOccupied } from './word-tiles-placement';
 import { RULESET } from './word-tiles-ruleset';
@@ -153,18 +153,20 @@ export function bestExchangePlan(
 
 export function openTripleWordRisk(
   beforeBoard: string,
-  afterBoard: string
+  afterBoard: string,
+  ruleset = 'r1'
 ): number {
   let newlyOpened = 0;
-  for (let cell = 0; cell < BOARD_SIZE * BOARD_SIZE; cell++) {
-    if (bonusSquareAt(cell) !== 'TW') continue;
+  for (let cell = 0; cell < afterBoard.length; cell++) {
+    if (bonusSquareAt(cell, Math.sqrt(afterBoard.length), ruleset) !== 'TW')
+      continue;
     if (isOccupied(afterBoard, cell)) continue;
-    const beforeAdjacent = neighbours(cell).some((n) =>
-      isOccupied(beforeBoard, n)
+    const beforeAdjacent = neighbours(cell, Math.sqrt(afterBoard.length)).some(
+      (n) => isOccupied(beforeBoard, n)
     );
     if (beforeAdjacent) continue;
-    const afterAdjacent = neighbours(cell).some((n) =>
-      isOccupied(afterBoard, n)
+    const afterAdjacent = neighbours(cell, Math.sqrt(afterBoard.length)).some(
+      (n) => isOccupied(afterBoard, n)
     );
     if (afterAdjacent) newlyOpened++;
   }
@@ -179,12 +181,14 @@ export type RackBenchmark = {
 
 export function benchmarkRack(input: {
   readonly board: string;
+  readonly ruleset?: string;
   readonly rack: readonly number[];
   readonly trie: WordTrie;
   readonly budget?: number;
 }): RackBenchmark {
   const search = generateMoves({
     board: input.board,
+    ruleset: input.ruleset ?? 'r1',
     rack: input.rack,
     trie: input.trie,
     budget: input.budget ?? 10_000,

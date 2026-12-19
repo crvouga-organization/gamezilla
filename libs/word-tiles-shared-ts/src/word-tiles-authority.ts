@@ -59,7 +59,7 @@ function decided(
     if (playAction(position, recorded) !== null)
       return {
         ok: true,
-        action: formatAction(recorded),
+        action: formatAction(recorded, position.ruleset),
         hidden: encodeHidden(hidden),
       };
   }
@@ -83,7 +83,11 @@ function resolvePlacement(
   const tiles = proposal.tiles.map((t) => t.tile);
   if (!owns(hidden, seat, tiles)) return refuse('not your tiles');
   const placed = placedLetters(proposal);
-  const evaluation = evaluatePlacement(position.board, placed);
+  const evaluation = evaluatePlacement(
+    position.board,
+    placed,
+    position.ruleset
+  );
   if (!evaluation.ok) return refuse(evaluation.refusal);
   const unknown = unknownWords(evaluation.score, lexicon.has);
   if (unknown.length > 0)
@@ -149,7 +153,10 @@ export function resolveProposal(
   if (hidden === null || !agrees(position, hidden))
     throw new Error('unreadable hidden state');
   if (position.ended !== null) return refuse('the game is over');
-  const proposal = parseProposal(proposalText);
+  const proposal = parseProposal(
+    proposalText,
+    Math.sqrt(position.board.length)
+  );
   if (proposal === null) return refuse('not a move');
   return resolveMove(
     position,

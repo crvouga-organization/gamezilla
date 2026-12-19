@@ -29,7 +29,7 @@ export type LetterCell = WordTileBoardCell;
 export type LetterCursor = WordTileCursor;
 export type HeldLetter = TileRackTile;
 export type Bonus = WordTileSquare;
-const files = 'abcdefghijklmno'.split('');
+const files = 'abcdefghijklmnopqrstu'.split('');
 const ranks = files.map((_, i) => String(i + 1));
 export function bonusMark(square: WordTileSquare): string {
   return { DL: t`2L`, TL: t`3L`, DW: t`2W`, TW: t`3W`, start: '★' }[square];
@@ -56,8 +56,8 @@ export function WordPosition(
           : t`Puzzle board to edit, fifteen columns and fifteen rows`
       }
       testId={props.testId}
-      columnLabels={files}
-      rowLabels={ranks}
+      columnLabels={files.slice(0, Math.sqrt(props.cells.length))}
+      rowLabels={ranks.slice(0, Math.sqrt(props.cells.length))}
       cells={props.cells}
       squareText={bonusMark}
       onActivate={props.task === 'edit' ? props.change : undefined}
@@ -111,8 +111,8 @@ function Squares(props: { play: Play; id: string }) {
           : t`Word board, fifteen columns and fifteen rows`
       }
       testId={props.play.testId}
-      columnLabels={files}
-      rowLabels={ranks}
+      columnLabels={files.slice(0, Math.sqrt(props.play.cells.length))}
+      rowLabels={ranks.slice(0, Math.sqrt(props.play.cells.length))}
       cells={props.play.cells}
       squareText={props.play.bonuses ? bonusMark : startOnly}
       showPoints={props.play.points}
