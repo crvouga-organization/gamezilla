@@ -59,7 +59,7 @@ test('an unlabelled bar is the bare track, with no percentage or description', (
   expect(screen.queryByText('Hidden copy')).toBeNull();
 });
 
-test('discrete segments render individual states and fall back above 24 steps', () => {
+test('discrete segments render individual states', () => {
   renderUi(() => (
     <ProgressBar
       accessibleLabel="Pack progress"
@@ -74,4 +74,48 @@ test('discrete segments render individual states and fall back above 24 steps', 
       el.getAttribute('data-state')
     )
   ).toEqual(['done', 'done', 'current', 'open']);
+});
+
+test('a 32-step pack keeps one segment per step', () => {
+  const states = Array.from({ length: 32 }, (_, i) =>
+    i < 30
+      ? ('done' as const)
+      : i === 30
+        ? ('current' as const)
+        : ('open' as const)
+  );
+  renderUi(() => (
+    <ProgressBar
+      accessibleLabel="Pack progress"
+      progress={30 / 32}
+      segments={states}
+    />
+  ));
+  const bar = screen.getByRole('progressbar', { name: 'Pack progress' });
+  expect(bar.querySelectorAll('[data-state]')).toHaveLength(32);
+});
+
+test('a very long sequence is condensed instead of dropping the track', () => {
+  const states = Array.from({ length: 200 }, (_, i) =>
+    i < 100
+      ? ('done' as const)
+      : i === 100
+        ? ('current' as const)
+        : ('open' as const)
+  );
+  renderUi(() => (
+    <ProgressBar
+      accessibleLabel="Pack progress"
+      progress={0.5}
+      segments={states}
+    />
+  ));
+  const bar = screen.getByRole('progressbar', { name: 'Pack progress' });
+  const got = [...bar.querySelectorAll('[data-state]')].map((el) =>
+    el.getAttribute('data-state')
+  );
+  expect(got).toHaveLength(40);
+  expect(got.filter((s) => s === 'current')).toHaveLength(1);
+  expect(got[0]).toBe('done');
+  expect(got[39]).toBe('open');
 });
