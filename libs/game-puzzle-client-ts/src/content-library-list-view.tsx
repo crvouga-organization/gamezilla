@@ -7,6 +7,8 @@ import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Library } from '@pkgs/ui-records-client-ts/library';
 import { Continuation } from '@pkgs/ui-records-client-ts/listing';
 import { Summary } from '@pkgs/ui-records-client-ts/summary';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
@@ -193,6 +195,7 @@ type HistoryFilter = 'all' | 'unfinished' | 'solved';
 function HistoryResults(props: {
   view: View;
   matches: readonly ContentLibraryAttempt[];
+  saved: boolean;
 }): JSX.Element {
   const { t } = useLingui();
   const unfinished = createMemo(() =>
@@ -214,7 +217,11 @@ function HistoryResults(props: {
           scope="page"
           subject="history"
           title={t`No matching puzzles`}
-          body={t`Try another search or select All.`}
+          body={
+            props.saved
+              ? t`Try another search or select Show all puzzles.`
+              : t`Try another search or select All.`
+          }
         />
       </Show>
       <Show when={unfinished().length > 0}>
@@ -244,13 +251,53 @@ function HistoryResults(props: {
   );
 }
 
+function BookmarkFilter(props: {
+  view: View;
+  active: boolean;
+  toggle: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  const marks = () => props.view.bookmarks;
+  return (
+    <Show when={marks()?.available}>
+      <Section purpose="quickActions">
+        <Action
+          purpose="support"
+          scope="item"
+          label={
+            marks()?.loadFailed()
+              ? t`Retry loading bookmarks`
+              : props.active
+                ? t`Show all puzzles`
+                : t`Bookmarked`
+          }
+          disabled={!marks()?.ready()}
+          dataSet={{ testid: 'content-history-bookmarks' }}
+          run={() =>
+            marks()?.loadFailed() ? marks()?.retry() : props.toggle()
+          }
+        />
+      </Section>
+      <Show when={props.active}>
+        <Narrative purpose="metadata">
+          {props.view.more.attempts
+            ? t`Bookmarks on this device. Load earlier attempts to find older bookmarks.`
+            : t`Bookmarks on this device. Use Progress on a puzzle to add or remove a bookmark.`}
+        </Narrative>
+      </Show>
+    </Show>
+  );
+}
+
 function HistorySearch(props: { view: View }): JSX.Element {
   const { t } = useLingui();
   const [query, setQuery] = createSignal('');
   const [filter, setFilter] = createSignal<HistoryFilter>('all');
+  const [saved, setSaved] = createSignal(false);
   const matches = createMemo(() => {
     const terms = query().trim().toLowerCase().split(/\s+/);
     return props.view.attempts.filter((attempt) => {
+      if (saved() && !props.view.bookmarks?.has(attempt.id)) return false;
       if (filter() === 'unfinished' && attempt.completed) return false;
       if (filter() === 'solved' && !attempt.completed) return false;
       const title = attempt.title || t`Saved puzzle`;
@@ -282,7 +329,12 @@ function HistorySearch(props: { view: View }): JSX.Element {
         value={filter()}
         change={setFilter}
       />
-      <HistoryResults view={props.view} matches={matches()} />
+      <BookmarkFilter
+        view={props.view}
+        active={saved()}
+        toggle={() => setSaved((value) => !value)}
+      />
+      <HistoryResults view={props.view} matches={matches()} saved={saved()} />
     </>
   );
 }

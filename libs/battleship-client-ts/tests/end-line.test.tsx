@@ -7,7 +7,7 @@ import {
 } from '@libs/battleship-shared-ts/battleship-position';
 import { resolveBattleshipShot } from '@libs/battleship-shared-ts/battleship-rules';
 import type { GameSetups } from '@pkgs/turn-game-shared-ts/game-rules';
-import { cleanup } from '@solidjs/testing-library';
+import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { renderBoard } from './render';
 
 afterEach(cleanup);
@@ -40,7 +40,7 @@ function blueWins(): string {
 }
 
 function finished(orientation: 'white' | 'black', setup: string | null) {
-  renderBoard(() => (
+  return renderBoard(() => (
     <BattleshipBoard
       position={blueWins()}
       orientation={orientation}
@@ -55,7 +55,6 @@ function finished(orientation: 'white' | 'black', setup: string | null) {
       onAction={() => undefined}
     />
   ));
-  return document.body.textContent ?? '';
 }
 
 // regression: battleship-loser-told-as-onlooker
@@ -71,7 +70,18 @@ test('the end of the game is said to the winner, the loser and a watcher', () =>
   expect(statusText(position, null)).toContain(
     'Blue fleet sank the whole fleet.'
   );
-  const loser = finished('black', RED);
+  const loser = finished('black', RED).container.textContent;
   expect(loser).not.toContain('destroyed');
   expect(loser).not.toContain('Red fleet destroyed');
+});
+
+test('the finished board compares both fleets from the public record alone', () => {
+  const view = finished('white', null);
+  fireEvent.click(view.getByRole('button', { name: 'Review shots' }));
+  const review = view.getByRole('dialog').textContent;
+  expect(review).toContain('17 hits · 0 misses · 5 sunk');
+  expect(review).toContain('0 hits · 16 misses · 0 sunk');
+  expect(review).toContain(
+    'Round 33 · Blue fleet · Single · G10 sank the Destroyer'
+  );
 });

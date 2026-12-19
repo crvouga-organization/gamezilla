@@ -3,6 +3,7 @@ import {
   parseRound,
   strongestShot,
 } from '@libs/battleship-shared-ts/battleship-position';
+import { shotBreakdown } from '@libs/battleship-shared-ts/battleship-review';
 import { t } from '@lingui/core/macro';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { shotSentence, sideName, turnSentence } from './battleship-copy';
@@ -56,14 +57,14 @@ function ongoingStatus(
       : otherTurn(turn, nameOf);
   const round = action ? parseRound(action) : null;
   if (round && round.round !== 'single') {
-    const hits = round.shots.filter((s) => s.outcome !== 'miss').length;
-    const total = round.shots.length;
-    const sunk = round.shots.filter((s) => s.outcome === 'sunk').length;
+    const { hits, total, sunk } = shotBreakdown(round.shots);
     const result =
       actor === null
         ? t`You hit ${hits}/${total}`
         : t`${actor} hit ${hits}/${total}`;
-    return sunk ? t`${result} · ${sunk} sunk. ${next}` : t`${result}. ${next}`;
+    return sunk.length
+      ? t`${result} · ${sunk.length} sunk. ${next}`
+      : t`${result}. ${next}`;
   }
   return `${fired} ${next}`;
 }

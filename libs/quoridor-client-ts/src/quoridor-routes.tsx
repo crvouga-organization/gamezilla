@@ -1,4 +1,5 @@
 import {
+  encodeQuoridor,
   type Quoridor,
   quoridorCellName,
   quoridorDistance,
@@ -9,18 +10,26 @@ import {
   routeSquares,
   trialRounds,
 } from '@libs/quoridor-shared-ts/quoridor-training';
+import {
+  type WallChange,
+  wallChanges,
+} from '@libs/quoridor-shared-ts/quoridor-wall-review';
 import { t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   participantMark,
+  QuoridorPosition,
   quoridorPlayerName,
   type Square,
 } from '@pkgs/quoridor-board-client-ts/position';
+import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { Action, Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { createMemo, createSignal, For, Show } from 'solid-js';
-import { quoridorBoundary } from './quoridor-board-cells';
+import { quoridorBoardCells, quoridorBoundary } from './quoridor-board-cells';
 import type {
   BoardViewProps,
   createBoardSelection,
@@ -47,13 +56,7 @@ export function createRoutes(
   const cells = createMemo(() => {
     const seat = player();
     if (seat === null) return selection.cells();
-    const steps = routeSteps(preview(), seat);
-    const name = quoridorPlayerName(game(), seat);
-    return selection.cells().map((cell) => {
-      const count = steps.get(cell.id);
-      if (count === undefined) return cell;
-      return mark(cell, count, name);
-    });
+    return mark(preview(), seat, selection.cells());
   });
   const distance = (seat: number) => {
     const from = quoridorDistance(game(), seat);
@@ -145,12 +148,18 @@ function createRouteMarker() {
     Square,
     { count: number; name: string; marked: Square }
   >();
-  return (cell: Square, count: number, name: string) => {
-    const saved = markers.get(cell);
-    if (saved?.count === count && saved.name === name) return saved.marked;
-    const marked = { ...cell, route: { name, distance: count } };
-    markers.set(cell, { count, name, marked });
-    return marked;
+  return (game: Quoridor, seat: number, cells: readonly Square[]) => {
+    const steps = routeSteps(game, seat);
+    const name = quoridorPlayerName(game, seat);
+    return cells.map((cell) => {
+      const count = steps.get(cell.id);
+      if (count === undefined) return cell;
+      const saved = markers.get(cell);
+      if (saved?.count === count && saved.name === name) return saved.marked;
+      const marked = { ...cell, route: { name, distance: count } };
+      markers.set(cell, { count, name, marked });
+      return marked;
+    });
   };
 }
 
@@ -249,5 +258,176 @@ function ExampleActions(props: {
         run={() => props.seek(null)}
       />
     </Section>
+  );
+}
+
+const ignoreInput = () => undefined;
+
+function RouteBoard(props: { game: Quoridor; seat: number; testId: string }) {
+  const name = () => quoridorPlayerName(props.game, props.seat);
+  const mark = createRouteMarker();
+  const cells = createMemo(() => {
+    const board = quoridorBoardCells(props.game, 'move', false, {
+      legalMoves: false,
+      goalPlayer: props.seat,
+    });
+    return mark(props.game, props.seat, board);
+  });
+  return (
+    <QuoridorPosition
+      revision={encodeQuoridor(props.game)}
+      syncKey={0}
+      tool="move"
+      direct={false}
+      interactive={false}
+      lastMove={null}
+      pawn={quoridorCellName(present(props.game.pawns[props.seat], 'pawn'))}
+      label={t`Shortest routes for ${name()}`}
+      testId={props.testId}
+      preferences={{ coordinates: () => true, replayMoves: () => false }}
+      squares={cells()}
+      canRotate={false}
+      canUndo={false}
+      onRotate={ignoreInput}
+      onUndo={ignoreInput}
+      onCancel={ignoreInput}
+      onWallPreview={ignoreInput}
+      onWall={ignoreInput}
+      onIllegalPawn={ignoreInput}
+      onPreview={ignoreInput}
+      onDrop={ignoreInput}
+    />
+  );
+}
+
+function RouteComparison(props: { wall: WallChange; testId: string }) {
+  const [seat, select] = createSignal(() =>
+    props.wall.routes.findIndex(({ from, to }) => to > from)
+  );
+  const [before, setBefore] = createSignal(false);
+  const game = () => (before() ? props.wall.before : props.wall.after);
+  const name = () => quoridorPlayerName(game(), seat());
+  const goal = () =>
+    game().mode === 'hill'
+      ? t`Fewest steps to the hill at e5, ignoring other pawns.`
+      : t`Fewest steps to the opposite row, ignoring other pawns.`;
+  return (
+    <>
+      <Narrative purpose="metadata">{goal()}</Narrative>
+      <Section purpose="pair">
+        <For each={props.wall.routes}>
+          {({ seat: player, from, to }) => (
+            <Action
+              scope="item"
+              purpose={seat() === player ? 'alternative' : 'support'}
+              selected={seat() === player}
+              label={`${participantMark(player)} ${from === to ? from : `${from}→${to}`}`}
+              name={t`${quoridorPlayerName(game(), player)}, before ${from}, after ${to}`}
+              run={() => select(player)}
+            />
+          )}
+        </For>
+      </Section>
+      <Section purpose="pair">
+        <Narrative purpose="distance" update="event">
+          {before() ? t`${name()} · Before wall` : t`${name()} · After wall`}
+        </Narrative>
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={before() ? t`Show after` : t`Show before`}
+          run={() => setBefore(!before())}
+        />
+      </Section>
+      <Supplement purpose="description" id={`${props.testId}-wall-status`}>
+        {goal()}
+      </Supplement>
+      <RouteBoard game={game()} seat={seat()} testId={props.testId} />
+    </>
+  );
+}
+
+function WallExplorer(props: {
+  changes: readonly WallChange[];
+  testId: string;
+}) {
+  const [index, setIndex] = createSignal(0);
+  const wall = () => present(props.changes[index()], 'reviewed wall');
+  const description = () => {
+    const { before, after, action } = wall();
+    const player = quoridorPlayerName(before, before.turn);
+    return t`Move ${after.actions.length} · ${player} · ${quoridorBoundary(action)}`;
+  };
+  return (
+    <Section purpose="description">
+      <Show when={props.changes.length > 1}>
+        <Section purpose="navigation">
+          <Action
+            task="previous"
+            purpose="alternative"
+            label={t`Previous wall`}
+            disabled={index() === 0}
+            run={() => setIndex(index() - 1)}
+          />
+          <Action
+            task="next"
+            purpose="alternative"
+            label={t`Next wall`}
+            disabled={index() === props.changes.length - 1}
+            run={() => setIndex(index() + 1)}
+          />
+        </Section>
+      </Show>
+      <Narrative purpose="instruction" update="event">
+        {description()}
+      </Narrative>
+      <Show when={wall()} keyed>
+        {(change) => <RouteComparison wall={change} testId={props.testId} />}
+      </Show>
+    </Section>
+  );
+}
+
+export function WallReview(
+  props: Pick<GameBoardProps, 'publicActions' | 'testId'> & { game: Quoridor }
+) {
+  const changes = createMemo(() =>
+    wallChanges(props.game, props.publicActions?.())
+  );
+  return (
+    <Show when={changes().length ? changes() : null} keyed>
+      {(walls) => <ReviewButton changes={walls} testId={props.testId} />}
+    </Show>
+  );
+}
+
+function ReviewButton(props: {
+  changes: readonly WallChange[];
+  testId: string;
+}) {
+  const [open, setOpen] = createSignal(false);
+  return (
+    <>
+      <Action
+        task="review"
+        purpose="alternative"
+        opens="dialog"
+        label={t`Review wall detours`}
+        run={() => setOpen(true)}
+        dataSet={{ testid: `${props.testId}-review-walls` }}
+      />
+      <Surface
+        purpose="review"
+        visible={open()}
+        onClose={() => setOpen(false)}
+        title={t`Walls that lengthened routes`}
+        closeDataSet={{ testid: `${props.testId}-review-close` }}
+      >
+        <WallExplorer
+          changes={props.changes}
+          testId={`${props.testId}-review`}
+        />
+      </Surface>
+    </>
   );
 }

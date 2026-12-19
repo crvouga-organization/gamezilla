@@ -2,7 +2,6 @@ import { useContentText } from '@libs/moderation-client-ts/use-content-text';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { useHasSpaceRoomSession } from '@libs/spaces-client-ts/space-room-context';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
 import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
@@ -22,17 +21,18 @@ import {
 } from './content-daily-puzzle';
 import type { PuzzlePacksHomeScreenViewProps } from './puzzle-packs-home-screen-view';
 import type { ContentPlay } from './use-content-play';
+import { useVisibleUtcDay } from './use-visible-utc-day';
 
 const LibraryPlayer = defineContext<ContentPlay>('LibraryPlayer');
 export const LibraryPlayerProvider = LibraryPlayer.Provider;
 
 type Preview = Pick<PuzzlePacksHomeScreenViewProps, 'renderPreview'>;
 
-function useDailyRules(player: ContentPlay) {
+function useDailyRules(allowed: () => boolean) {
   const game = useContentGame();
   const games = useHasSpaceRoomSession() ? useTurnGames() : undefined;
   const prepare = createMemo(() => {
-    if (!player.allowed()) return undefined;
+    if (!allowed()) return undefined;
     const rules = games?.games.find(
       (entry) => entry.rules.id === game.id
     )?.rules;
@@ -73,14 +73,14 @@ export function ContentDailyChallenge(props: Preview): JSX.Element {
   const { t } = useLingui();
   const game = useContentGame();
   const data = useContentLibraryState();
-  const rules = useDailyRules(player);
-  const daily = createTimedValue(
-    (now) =>
-      player.allowed() && rules.status() === 'ready'
-        ? dailyPackPuzzle(data.content(), game.id, game.content, now)
-        : null,
-    (_, now) => (Math.floor(now / DAY_MS) + 1) * DAY_MS
-  );
+  const day = useVisibleUtcDay();
+  const rules = useDailyRules(() => day() !== null && player.allowed());
+  const daily = createMemo(() => {
+    const today = day();
+    return today !== null && player.allowed() && rules.status() === 'ready'
+      ? dailyPackPuzzle(data.content(), game.id, game.content, today * DAY_MS)
+      : null;
+  });
   return (
     <Show
       when={daily()}

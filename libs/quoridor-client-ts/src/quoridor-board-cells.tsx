@@ -3,6 +3,7 @@ import {
   type Quoridor,
   type QuoridorWallRefusal,
   quoridorCellName,
+  quoridorGoal,
   quoridorWall,
 } from '@libs/quoridor-shared-ts/quoridor';
 import { t } from '@lingui/core/macro';
@@ -78,15 +79,9 @@ function anchorEnabled(
   return tool === 'move' ? legalMove : cell % 9 < 8 && Math.floor(cell / 9) < 8;
 }
 
-function isGoal(game: Quoridor, cell: number): boolean {
-  const player = game.winner ?? game.turn;
-  return game.mode === 'hill'
-    ? cell === 40
-    : Math.floor(cell / 9) === (player === 0 ? 8 : 0);
-}
-
 export type QuoridorCellMarks = {
   readonly legalMoves: boolean;
+  readonly goalPlayer?: number;
 };
 
 const ALL_MARKS: QuoridorCellMarks = { legalMoves: true };
@@ -99,6 +94,7 @@ function boardCell(
     readonly tool: QuoridorTool;
     readonly interactive: boolean;
     readonly marks: QuoridorCellMarks;
+    readonly goalPlayer: number;
   }
 ): Square {
   const { legal, tool, interactive, marks } = context;
@@ -107,7 +103,7 @@ function boardCell(
   const moving = move && tool === 'move' && interactive && game.winner === null;
   const marked = moving && marks.legalMoves;
   const player = game.pawns.indexOf(cell);
-  const goal = isGoal(game, cell);
+  const goal = quoridorGoal(game, context.goalPlayer, cell);
   const edges = edgesAt(game.walls, cell);
   return {
     mode: game.mode,
@@ -129,7 +125,13 @@ export function quoridorBoardCells(
   interactive: boolean,
   marks: QuoridorCellMarks = ALL_MARKS
 ): readonly Square[] {
-  const context = { legal: pawnMoves(game), tool, interactive, marks };
+  const context = {
+    legal: pawnMoves(game),
+    tool,
+    interactive,
+    marks,
+    goalPlayer: marks.goalPlayer ?? game.winner ?? game.turn,
+  };
   return Array.from({ length: 81 }, (_, index) =>
     boardCell(game, (8 - Math.floor(index / 9)) * 9 + (index % 9), context)
   );

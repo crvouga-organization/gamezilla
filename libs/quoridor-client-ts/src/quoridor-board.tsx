@@ -38,7 +38,7 @@ import {
   quoridorCoordinates,
   quoridorLegalMoves,
 } from './quoridor-preferences';
-import { createRoutes, RouteControls } from './quoridor-routes';
+import { createRoutes, RouteControls, WallReview } from './quoridor-routes';
 import {
   type BoardViewProps,
   createBoardSelection,
@@ -201,6 +201,19 @@ function BoardFooter(props: BoardControls & { precise: boolean }): JSX.Element {
         </QuoridorInteraction>
       }
     >
+      <Match
+        when={
+          game().winner !== null &&
+          !props.board.interactive &&
+          !props.board.training
+        }
+      >
+        <WallReview
+          game={game()}
+          publicActions={props.board.publicActions}
+          testId={props.board.testId}
+        />
+      </Match>
       <Match when={game().winner === null && quoridorMustPass(game())}>
         <QuoridorBoardTools
           testId={props.board.testId}
@@ -400,6 +413,7 @@ export function createQuoridorBoard(
         onAction={props.onAction}
         testId={props.testId}
         training={props.training}
+        publicActions={props.publicActions}
         state={state}
       />
     ),

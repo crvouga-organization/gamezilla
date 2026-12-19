@@ -43,6 +43,7 @@ function presentation(hill: boolean): GameClientPresentation {
       ]);
     },
     canFlip: false,
+    reviewPublicActions: true,
     companionTip: quoridorCompanionTip,
     companion: async () =>
       (await import('./quoridor-review')).quoridorCompanion,

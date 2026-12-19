@@ -32,7 +32,7 @@ function direction(anchor: string, cell: string): Round | null {
   return y ? 'column' : 'single';
 }
 
-function label(round: Round) {
+export function roundName(round: Round) {
   return { single: t`Single`, row: t`Row`, column: t`Column`, pulse: t`Pulse` }[
     round
   ];
@@ -47,7 +47,7 @@ function choiceLabel(
   const at = cellLabel(origin);
   if (round === 'single')
     return t`Single at ${at}. Use arrow keys to explore powers or Escape to cancel.`;
-  const name = label(round);
+  const name = roundName(round);
   const location = cellLabel(cell);
   const targets = roundCells(round, origin, fired).map(cellLabel).join(', ');
   return t`${location}: ${name} at ${at}. Targets ${targets}.`;
@@ -107,7 +107,7 @@ export function createRoundAim(input: {
   const choices = () =>
     POWERS.filter((power) => !input.spent().includes(power)).map((power) => ({
       id: power,
-      name: label(power),
+      name: roundName(power),
     }));
   return { anchor, aim, cancel, decorate, available, choices };
 }

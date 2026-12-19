@@ -7,6 +7,7 @@ import {
   parseRound,
   replayBattleship,
 } from '@libs/battleship-shared-ts/battleship-position';
+import { shotBreakdown } from '@libs/battleship-shared-ts/battleship-review';
 import {
   resolveBattleshipShot,
   battleshipRules as rules,
@@ -95,6 +96,15 @@ test('a hit or sink continues a streak, a miss changes sides and a final sink st
   const won = fire(position, 'pulse/g10');
   expect(won.winner).toBe('white');
   expect(won.history.endsWith('combo/pulse/g10:sunk:destroyer')).toBe(true);
+  const { shots } = decodeBattleshipPosition(won.position);
+  expect(shotBreakdown(shots.white)).toEqual({
+    total: 17,
+    hits: 17,
+    misses: 0,
+    hitRate: 100,
+    sunk: ['carrier', 'battleship', 'cruiser', 'submarine', 'destroyer'],
+  });
+  expect(shotBreakdown(shots.black).hitRate).toBeNull();
   expect(rules.legal(won.position)).toEqual([]);
   expect(resolveBattleshipShot(won.position, 'a1', fleets)).toBeNull();
   expect(

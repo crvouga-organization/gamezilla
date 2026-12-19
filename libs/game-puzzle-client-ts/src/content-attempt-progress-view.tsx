@@ -13,7 +13,10 @@ import {
   Phrase,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Progress } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import {
+  Progress,
+  useSpaceSessionStatus,
+} from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
@@ -271,6 +274,57 @@ function AttemptStars(props: {
   );
 }
 
+function AttemptBookmark(props: {
+  readonly attempt: PuzzlePackStageScreenViewProps;
+}): JSX.Element {
+  const { t } = useLingui();
+  const session = useSpaceSessionStatus();
+  const id = () => props.attempt.attempt.id;
+  const bookmarks = () =>
+    !props.attempt.playtest &&
+    !session?.following &&
+    !session?.readOnly &&
+    !session?.checking &&
+    props.attempt.bookmarks?.available &&
+    props.attempt.bookmarks;
+  return (
+    <Show when={bookmarks()}>
+      {(marks) => (
+        <Section purpose="commands">
+          <Show when={marks().loadFailed() || marks().failed(id())}>
+            <Alert severity="error">
+              {marks().loadFailed()
+                ? t`Couldn’t load bookmarks.`
+                : t`Couldn’t update this bookmark. Try again.`}
+            </Alert>
+          </Show>
+          <Show
+            when={!marks().loadFailed()}
+            fallback={
+              <Action
+                scope="item"
+                purpose="alternative"
+                label={t`Retry loading bookmarks`}
+                run={() => marks().retry()}
+                dataSet={{ testid: 'content-attempt-bookmark-retry' }}
+              />
+            }
+          >
+            <Action
+              scope="item"
+              purpose="alternative"
+              disabled={!marks().ready()}
+              label={marks().has(id()) ? t`Remove bookmark` : t`Bookmark`}
+              run={() => marks().toggle(id())}
+              dataSet={{ testid: 'content-attempt-bookmark' }}
+            />
+          </Show>
+        </Section>
+      )}
+    </Show>
+  );
+}
+
 function AttemptPanel(props: {
   readonly attempt: PuzzlePackStageScreenViewProps;
 }): JSX.Element {
@@ -303,6 +357,7 @@ function AttemptPanel(props: {
           {props.attempt.wayOn}
         </Section>
       </Show>
+      <AttemptBookmark attempt={props.attempt} />
       <AttemptFigures attempt={props.attempt} />
       <AttemptStars attempt={props.attempt} />
       <ContentAttemptSaveStatus

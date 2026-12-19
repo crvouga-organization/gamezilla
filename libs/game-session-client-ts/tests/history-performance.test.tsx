@@ -147,3 +147,35 @@ test('all opposing seat orders retain the same rating group and matched replay m
     expect(games.get(band)).toEqual(rows);
   }
 });
+
+test('multi-seat games count once per person without confusing names, bots or watched results', () => {
+  const shared = game('1', 'won', red, white, black);
+  const tie = game('2', 'draw', white, { ...red, bot: true });
+  const loss = game('3', 'lost', black, black, { ...white, local: true });
+  const rows = [
+    shared,
+    tie,
+    loss,
+    game('4', null, red),
+    game('5', 'cancelled', red),
+    game('6', 'team', white),
+    game('7', 'won', player('', null)),
+  ];
+  const names = new Map([
+    ['Ada', 'Alex'],
+    ['Ben', 'Alex'],
+  ]);
+  const { choices, games } = performanceGroups(rows, 'player', names);
+  expect(games.get('Ada')).toEqual([shared]);
+  expect(games.get('Ben')).toEqual([shared, tie]);
+  expect(games.get('Cleo')).toEqual([shared, loss]);
+  expect(choices.map((x) => x.label)).toEqual(['Alex (2)', 'Player', 'Alex']);
+  expect(choices.find((x) => x.key === 'Ben')).toMatchObject({
+    won: 1,
+    lost: 0,
+    draw: 1,
+  });
+  expect(
+    performanceGroups(rows, 'player').choices.map((x) => x.label)
+  ).not.toContain('Cleo');
+});

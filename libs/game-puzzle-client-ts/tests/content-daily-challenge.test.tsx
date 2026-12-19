@@ -18,6 +18,7 @@ import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
+import { dailyVisibility } from './daily-visibility';
 import { packFixture } from './pack-replay-fixture';
 
 afterEach(cleanup);
@@ -49,15 +50,20 @@ const editions = platformEditions(gameId, game, [
   },
 ]);
 
-function mountDaily(player: ContentPlay, play: () => AttemptLibrary) {
-  const { clock, timers } = createHarnessClock({ startMs: 86_399_999 });
+function mountDaily(
+  player: ContentPlay,
+  play: () => AttemptLibrary,
+  visibility?: ReturnType<typeof dailyVisibility>,
+  startMs = 86_399_999
+) {
+  const { clock, timers } = createHarnessClock({ startMs });
   const { data, context } = packFixture(gameId, game, play, () => ({
     ...editions,
     drafts: [],
   }));
   const rules = shippedModerationRules();
   renderWithI18n(() => (
-    <ClockProvider clock={clock} timers={timers}>
+    <ClockProvider clock={clock} timers={timers} visibility={visibility}>
       <ModerationProvider rules={rules}>
         <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
           <ContentGameProvider value={context}>
@@ -132,4 +138,47 @@ test('a standalone daily card rotates its preview and play target at UTC midnigh
   flush();
   expect(preview()).toBe('One');
   expect(button().textContent).toContain('Play again');
+});
+
+test('after a suspended or closed app skips midnight the pack preview and action use the current UTC date', () => {
+  const [pack, one, two] = editions.revisions;
+  if (!pack || !one || !two) throw new Error('missing pack editions');
+  const visibility = dailyVisibility();
+  const opened: unknown[] = [];
+  const visit = (now: number) =>
+    mountDaily(
+      {
+        allowed: () => true,
+        starting: () => null,
+        failure: () => null,
+        retry: () => undefined,
+        play: (edition, source) => opened.push([edition, source]),
+      },
+      () => ({ attempts: [], positions: [], completions: [] }),
+      visibility,
+      now
+    );
+  const preview = () => screen.getByTestId('preview').textContent;
+  const play = () => fireEvent.click(screen.getByTestId('content-daily-play'));
+  const clock = visit(86_399_999);
+  expect(preview()).toBe('One');
+  visibility.set(false);
+  clock.reset(86_400_000 * 3 + 1);
+  visibility.set(true);
+  expect(preview()).toBe('Two');
+  play();
+  expect(clock.nextDueAt()).toBe(86_400_000 * 4);
+  visibility.set(false);
+  expect(clock.nextDueAt()).toBeNull();
+  cleanup();
+  expect(visibility.subscribers()).toBe(0);
+  const reopened = visit(86_400_000 * 4);
+  expect(reopened.nextDueAt()).toBeNull();
+  visibility.set(true);
+  expect(preview()).toBe('One');
+  play();
+  expect(opened).toEqual([
+    [two.id, pack.id],
+    [one.id, pack.id],
+  ]);
 });

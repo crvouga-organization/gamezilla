@@ -107,3 +107,53 @@ test('a synced attempt updates the visible progress and difficulty without repla
     'Solved · 3\u00a0of\u00a03'
   );
 });
+
+for (const render of [renderPlace, renderWide]) {
+  test(
+    'bookmarks retry, filter by progress and include older attempts with ' +
+      render.name,
+    () => {
+      const [failed, fail] = createSignal(true);
+      const [earlier, show] = createSignal(false);
+      const opened: string[] = [];
+      render('history', {
+        get attempts() {
+          return [
+            { id: 'a', title: 'Start', completed: false },
+            { id: 'b', title: 'Next', completed: true },
+            ...(earlier()
+              ? [{ id: 'c', title: 'Earlier', completed: true }]
+              : []),
+          ];
+        },
+        bookmarks: {
+          available: true,
+          ready: () => true,
+          loadFailed: failed,
+          retry: () => fail(false),
+          has: (id) => id !== 'b',
+        },
+        onOpenAttempt: (id) => opened.push(id),
+      });
+      const filter = () => {
+        fireEvent.click(screen.getByTestId('content-history-bookmarks'));
+        flush();
+      };
+      expect(screen.getByText('Retry loading bookmarks')).toBeTruthy();
+      filter();
+      expect(screen.getByText('Bookmarked')).toBeTruthy();
+      filter();
+      expect(screen.getByTestId('content-attempt-a')).toBeTruthy();
+      expect(screen.queryByTestId('content-attempt-b')).toBeNull();
+      fireEvent.click(screen.getByRole('radio', { name: 'Solved' }));
+      flush();
+      expect(screen.queryByTestId('content-attempt-a')).toBeNull();
+      show(true);
+      flush();
+      fireEvent.click(screen.getByTestId('content-attempt-c'));
+      expect(opened).toEqual(['c']);
+      filter();
+      expect(screen.getByTestId('content-attempt-b')).toBeTruthy();
+    }
+  );
+}

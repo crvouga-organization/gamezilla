@@ -365,7 +365,10 @@ function useHistoryList(
   const [query, setQuery] = createSignal('');
   const { performance, setPerformance, line, setLine, rows, explore } =
     useArchiveSelection(model);
-  const names = useHistoryNames(query, rows);
+  const names = useHistoryNames(
+    () => Boolean(query().trim()) || performance()?.dimension === 'player',
+    rows
+  );
   const show = () => (
     <>
       <DefineBackButton

@@ -175,6 +175,13 @@ for (const width of [320, 1280])
       expect(screen.getByTestId('performance-group').textContent).toContain(
         '4 games'
       );
+      click('Players');
+      expect(screen.getAllByTestId('performance-group')).toHaveLength(2);
+      click('Jordan_e5');
+      expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
+      search('Nf3');
+      expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
+      search('');
       click('Format');
       click('Pop Out');
       expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);

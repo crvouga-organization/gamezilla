@@ -4,18 +4,14 @@ import {
   type PuzzleCandidateRow,
 } from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
 import { inPuzzleNamespace } from '@libs/game-puzzle-shared-ts/puzzle-namespace';
-import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { createKvState } from '@pkgs/kv-root-client-ts/solid';
 import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 
-const DAY = 86_400_000;
+import { DAY_MS } from './content-daily-puzzle';
+import { useVisibleUtcDay } from './use-visible-utc-day';
+
 type Choice = { owner: string; day: number; id: string };
 
 function isChoice(value: unknown): value is Choice {
@@ -69,7 +65,7 @@ export function dailyResult(
   for (const row of rows) {
     if (
       row.puzzleId !== choice.id ||
-      Math.floor(Date.parse(row.at) / DAY) !== choice.day
+      Math.floor(Date.parse(row.at) / DAY_MS) !== choice.day
     )
       continue;
     if (row.kind === 'solved') return 'solved';
@@ -79,23 +75,13 @@ export function dailyResult(
 }
 
 export function useDailyChoice(owner: Accessor<string>, namespace: string) {
-  const clock = useClock();
-  const timers = useTimers();
+  const day = useVisibleUtcDay();
   const [ready, setReady] = createSignal(false);
   const [history, write] = createKvState<Choice[]>({
     key: asKeyword('puzzles.daily/choices-v1'),
     default: [],
     codec,
     onHydrated: () => setReady(true),
-  });
-  const today = () => Math.floor(clock.now() / DAY);
-  const [day, setDay] = createSignal(today());
-  createEffect(day, (n) => {
-    const handle = timers.setTimeout(
-      () => setDay(today()),
-      Math.max(1, (n + 1) * DAY - clock.now())
-    );
-    return () => timers.clearTimeout(handle);
   });
   const current = createMemo(() =>
     history().find(
@@ -107,22 +93,23 @@ export function useDailyChoice(owner: Accessor<string>, namespace: string) {
   );
   return {
     current,
-    ready: () => ready() && owner().length > 0,
+    ready: () => ready() && day() !== null && owner().length > 0,
     choose(
       unseen: readonly PuzzleCandidateRow[],
       all: readonly PuzzleCandidateRow[]
     ) {
-      if (!ready() || !owner() || current()) return;
+      const today = day();
+      if (today === null || !ready() || !owner() || current()) return;
       const recent = history().filter(
-        (row) => row.day >= day() - PUZZLE_CANDIDATE_LIMIT && row.day <= day()
+        (row) => row.day >= today - PUZZLE_CANDIDATE_LIMIT && row.day <= today
       );
       const id = selectDaily(
-        day(),
+        today,
         recent.filter((row) => row.owner === owner()),
         unseen,
         all
       );
-      if (id) write([...recent, { day: day(), owner: owner(), id }]);
+      if (id) write([...recent, { day: today, owner: owner(), id }]);
     },
   };
 }

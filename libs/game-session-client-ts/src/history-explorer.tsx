@@ -78,6 +78,7 @@ export function personalGame(row: GameHistoryRow) {
 }
 
 export type Choice = {
+  key?: string;
   label: string;
   count: number;
   won: number;
@@ -182,7 +183,7 @@ export function Choices(props: {
             }
             value={<Plural value={item.count} one="# game" other="# games" />}
             dataSet={{ testid: props.testId ?? 'history-continuation' }}
-            run={() => props.choose(item.label)}
+            run={() => props.choose(item.key ?? item.label)}
           />
         )}
       </For>

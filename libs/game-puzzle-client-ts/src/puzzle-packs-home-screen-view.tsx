@@ -77,6 +77,15 @@ export type ContentLibraryPlace =
   | ContentHistoryPlace;
 
 export type PuzzlePacksHomeScreenViewProps = {
+  readonly bookmarks?:
+    | {
+        readonly available: boolean;
+        readonly has: (id: string) => boolean;
+        readonly ready: () => boolean;
+        readonly loadFailed: () => boolean;
+        readonly retry: () => void;
+      }
+    | undefined;
   /** `loading` until the stored library is read. */
   readonly status: 'loading' | 'ready';
   /** The small screen shown: the section's list, or one of build's lists. */

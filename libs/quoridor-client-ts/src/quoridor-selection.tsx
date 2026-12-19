@@ -59,7 +59,13 @@ export type QuoridorProps = GameBoardProps & {
 
 export type BoardViewProps = Pick<
   QuoridorProps,
-  'position' | 'syncKey' | 'interactive' | 'onAction' | 'training' | 'testId'
+  | 'position'
+  | 'syncKey'
+  | 'interactive'
+  | 'onAction'
+  | 'training'
+  | 'testId'
+  | 'publicActions'
 > & { readonly state: BoardState };
 
 function refusalReason(props: BoardViewProps, wall: string | null): string {

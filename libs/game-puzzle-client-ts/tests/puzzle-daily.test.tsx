@@ -9,6 +9,7 @@ import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import {
   cleanup,
   fireEvent,
@@ -17,6 +18,7 @@ import {
   waitFor,
 } from '@solidjs/testing-library';
 import { createEffect, createSignal, flush, Show, untrack } from 'solid-js';
+import { dailyVisibility } from './daily-visibility';
 import { mountSetup } from './puzzle-play-view-fixture';
 
 afterEach(cleanup);
@@ -221,4 +223,58 @@ test('returning to a completed daily offers replay until the new UTC day', async
   expect(button().textContent).toContain('Play daily puzzle');
   fireEvent.click(button());
   expect(starts).toEqual(['a', 'a', 'b']);
+});
+
+test('a suspended daily skips missed dates and restores today’s pick after restart', async () => {
+  const visibility = dailyVisibility();
+  const storage = new KvImplInMemory();
+  const nextDay = Date.UTC(2026, 0, 1);
+  const { clock, timers } = createHarnessClock({ startMs: nextDay - 1 });
+  const picks: string[] = [];
+  let candidate = a;
+  function Probe() {
+    const daily = useDailyChoice(() => 'alice', '');
+    createEffect(
+      () => daily.ready() && !daily.current(),
+      (missing) => {
+        if (!missing) return;
+        picks.push(candidate.id);
+        untrack(() => daily.choose([candidate], [a, b, c]));
+      }
+    );
+    return <Observation testId="daily-id">{daily.current()?.id}</Observation>;
+  }
+  const visit = () =>
+    render(() => (
+      <ClockProvider clock={clock} timers={timers} visibility={visibility}>
+        <KvProvider value={storage}>
+          <Probe />
+        </KvProvider>
+      </ClockProvider>
+    ));
+  visit();
+  await screen.findByText('a');
+  visibility.set(false);
+  candidate = b;
+  clock.reset(nextDay);
+  visibility.set(true);
+  expect(screen.getByTestId('daily-id').textContent).toBe('b');
+  expect(clock.pendingOneShotCount()).toBe(1);
+  expect(clock.nextDueAt()).toBe(nextDay + 86_400_000);
+  cleanup();
+  expect(visibility.subscribers()).toBe(0);
+  expect(clock.nextDueAt()).toBeNull();
+  candidate = c;
+  visit();
+  await screen.findByText('b');
+  visibility.set(false);
+  expect(clock.nextDueAt()).toBeNull();
+  clock.advance(2 * 86_400_000);
+  flush();
+  expect(picks).toEqual(['a', 'b']);
+  cleanup();
+  visibility.set(true);
+  visit();
+  await screen.findByText('c');
+  expect(picks).toEqual(['a', 'b', 'c']);
 });

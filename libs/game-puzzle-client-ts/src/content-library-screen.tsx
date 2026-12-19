@@ -40,6 +40,7 @@ import {
   dynamicComponent,
   untrack,
 } from 'solid-js';
+import { useAttemptBookmarks } from './attempt-bookmarks';
 import { LibraryPlayerProvider } from './content-daily-challenge';
 import { packToContinue } from './content-library-hub-view';
 import { packSegments, recentPackPuzzle, shippedPacks } from './content-packs';
@@ -368,6 +369,7 @@ export function ContentLibraryScreen(
         personalDenial={model.personalDenial()}
         drafts={model.lists.drafts()}
         attempts={model.lists.attempts()}
+        bookmarks={model.bookmarks}
         playtests={model.lists.playtests()}
         published={model.lists.published()}
         syncing={model.data.isFetching()}
@@ -429,6 +431,7 @@ function useLibraryHome(props: ContentLibraryScreenProps) {
     nav,
     data,
     personalDenial,
+    bookmarks: useAttemptBookmarks(),
     createDenial,
     creation,
     pages,

@@ -1,3 +1,4 @@
+import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { attemptHistoryActions } from '@libs/game-puzzle-shared-ts/attempt-history';
 import { projectAttemptHistory } from '@libs/game-puzzle-shared-ts/attempt-library';
 import {
@@ -25,6 +26,7 @@ import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, dynamicComponent, Show } from 'solid-js';
+import { useAttemptBookmarks } from './attempt-bookmarks';
 import { ContentAttemptControls } from './content-attempt-controls';
 import { useContentAttemptHint } from './content-attempt-hint';
 import {
@@ -349,7 +351,14 @@ function attemptControlSlots(input: AttemptSlotInput) {
   };
 }
 
+function useOwnedAttemptBookmarks(props: ActiveAttempt) {
+  const owner = useMyId();
+  const bookmarks = useAttemptBookmarks();
+  return () => (props.attempt.owner_id === owner() ? bookmarks : undefined);
+}
+
 function AttemptBody(props: ActiveAttempt): JSX.Element {
+  const bookmarks = useOwnedAttemptBookmarks(props);
   const game = useContentGame();
   const nav = useContentPlace();
   const data = useContentLibraryState();
@@ -379,6 +388,7 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
       moveTarget={standing.moveTarget()}
       figuresPlacement={game.client.frame.figuresPlacement}
       attempt={heading.attempt}
+      bookmarks={bookmarks()}
       pack={heading.pack}
       playtest={props.attempt.mode === 'playtest'}
       saving={standing.writer.pending()}
