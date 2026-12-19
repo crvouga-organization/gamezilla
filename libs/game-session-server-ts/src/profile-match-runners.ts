@@ -15,7 +15,10 @@ import {
   matchGameIdOf,
   matchResultFor,
 } from '@libs/game-matchmaking-shared-ts/profile-match-standings';
-import { readPersonScope } from '@libs/permissions-shared-ts/access-scope';
+import {
+  type PersonScope,
+  readPersonScope,
+} from '@libs/permissions-shared-ts/access-scope';
 import { scopedDeciderForActor } from '@libs/permissions-shared-ts/decide-for-actor';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import {
@@ -41,10 +44,15 @@ async function canViewUserMatchData(
 ): Promise<boolean> {
   const nowMs = ctx.env.now().getTime();
   const [person, decide] = await Promise.all([
-    readPersonScope(ctx.db, {
-      viewerId: ctx.env.actorId,
-      targetId: params.userId,
-    }),
+    ctx.env.actorId === params.userId
+      ? Promise.resolve<PersonScope>({
+          relation: 'self',
+          friendInCommon: false,
+        })
+      : readPersonScope(ctx.db, {
+          viewerId: ctx.env.actorId,
+          targetId: params.userId,
+        }),
     scopedDeciderForActor(ctx.db, {
       identity: ctx.env,
       nowMs,

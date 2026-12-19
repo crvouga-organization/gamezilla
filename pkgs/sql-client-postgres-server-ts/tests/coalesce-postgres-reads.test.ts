@@ -304,3 +304,53 @@ test('write barrier flushes queued reads synchronously before executing run with
     'run:UPDATE items SET id = ?',
   ]);
 });
+
+test('keeps deeper resolved-promise microtask chains inside the same 5-lane wave', async () => {
+  const seen: string[] = [];
+  const rawClient = createMockPgClient(async (text) => {
+    seen.push(text);
+    const count = (text.match(/AS _r\d+/g) ?? []).length;
+    if (count === 0) return [{ id: 'direct' }];
+    const row: Record<string, unknown> = {};
+    for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
+    return [row];
+  });
+  const db = withPostgresReadBatching(rawClient, { lanes: 5 });
+
+  async function afterTicks(ticks: number): Promise<void> {
+    for (let i = 0; i < ticks; i += 1) await Promise.resolve();
+  }
+
+  const fastReads = Array.from({ length: 14 }, (_, i) =>
+    db.query(sql<{ id: number }>`SELECT id FROM fast_items WHERE id = ${i}`)
+  );
+  const midReads = afterTicks(5).then(() =>
+    Promise.all(
+      Array.from({ length: 4 }, (_, i) =>
+        db.query(sql<{ id: number }>`SELECT id FROM mid_items WHERE id = ${i}`)
+      )
+    )
+  );
+  const deeperReads = afterTicks(12).then(() =>
+    Promise.all(
+      Array.from({ length: 5 }, (_, i) =>
+        db.query(
+          sql<{ id: number }>`SELECT id FROM authorized_items WHERE id = ${i}`
+        )
+      )
+    )
+  );
+
+  const [fastRows, midRows, deeperRows] = await Promise.all([
+    Promise.all(fastReads),
+    midReads,
+    deeperReads,
+  ]);
+  expect(fastRows).toHaveLength(14);
+  expect(midRows).toHaveLength(4);
+  expect(deeperRows).toHaveLength(5);
+  expect(seen).toHaveLength(5);
+  expect(
+    seen.every((text) => text.startsWith('WITH _b0 AS MATERIALIZED'))
+  ).toBe(true);
+});
