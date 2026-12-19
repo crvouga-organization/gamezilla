@@ -466,6 +466,7 @@
         "//#task:i18n:compile",
         "//#task:sounds:generate",
         "//#task:tokens:generate",
+        "@pkgs/object-store-s3-server-ts#generate:browser",
         "@libs/tools-harness-ts#generate:identity"
       ],
       "inputs": [
