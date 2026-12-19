@@ -9,11 +9,11 @@ test('verifying a session on the save transaction also starts the subscription r
   let inFlight = 0;
   let maxInFlight = 0;
   const db = {
-    query: (query: Sql<Record<string, unknown>>) => {
+    query<T extends Record<string, unknown>>(query: Sql<T>): Promise<T[]> {
       queries.push(query.sql);
       inFlight += 1;
       maxInFlight = Math.max(maxInFlight, inFlight);
-      return new Promise<Record<string, unknown>[]>((resolve) => {
+      return new Promise<T[]>((resolve) => {
         setImmediate(() => {
           inFlight -= 1;
           resolve([]);
