@@ -1,3 +1,4 @@
+import { useMoveGradeLabel } from '@pkgs/game-ui-client-ts/move-strip';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type {
   MoveGrade,
@@ -45,12 +46,7 @@ function percent(value: number): string {
   return `${value.toFixed(2)}%`;
 }
 
-/**
- * How a reviewed game swung: the first seat's share of the winning chances
- * after every move, with the moves that turned it marked. Dragging or
- * arrow keys move the board through the game.
- */
-export function EvaluationGraph(props: {
+type EvaluationGraphProps = {
   readonly verdicts: readonly MoveVerdict[];
   /** The moves in the game; the graph is this wide from the start. */
   readonly total: number;
@@ -59,8 +55,40 @@ export function EvaluationGraph(props: {
   /** `sm` is one thin strip under the companion. Defaults to `md`. */
   readonly size?: 'sm' | 'md' | undefined;
   readonly dataSet?: ComponentDataSet | undefined;
-}): JSX.Element {
+};
+
+function SeekSlider(props: EvaluationGraphProps): JSX.Element {
   const { t } = useLingui();
+  const gradeLabel = useMoveGradeLabel();
+  function valueText(): string {
+    const { ply, total } = props;
+    if (ply === 0) return t`Starting position`;
+    const verdict = props.verdicts.find((move) => move.ply === ply);
+    if (!verdict) return t`Move ${ply} of ${total}, review pending`;
+    return t`Move ${ply} of ${total}, ${verdict.label}, ${gradeLabel(verdict.grade)}`;
+  }
+
+  return (
+    <input
+      type="range"
+      class={styles['seek']}
+      min={0}
+      max={props.total}
+      step={1}
+      value={props.ply}
+      aria-label={t`Move through the game`}
+      aria-valuetext={valueText()}
+      onInput={(event) => props.onSeek(event.currentTarget.valueAsNumber)}
+      data-testid="evaluation-graph-seek"
+    />
+  );
+}
+
+/**
+ * Shows how the evaluation changed over reviewed moves. Dragging or
+ * arrow keys move the board through the whole game, including pending moves.
+ */
+export function EvaluationGraph(props: EvaluationGraphProps): JSX.Element {
   const points = createMemo(() => pointsOf(props.verdicts, props.total));
   const marks = createMemo(() =>
     props.verdicts.filter((verdict) => MARKED.has(verdict.grade))
@@ -74,6 +102,7 @@ export function EvaluationGraph(props: {
       {...dataAttrs({ component: 'EvaluationGraph', ...props.dataSet })}
     >
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <rect width={points().at(-1)?.x ?? 0} height="100" />
         <path d={areaOf(points())} />
         <line x1="0" x2="100" y1="50" y2="50" />
       </svg>
@@ -95,18 +124,7 @@ export function EvaluationGraph(props: {
           />
         )}
       </For>
-      <input
-        type="range"
-        class={styles['seek']}
-        min={0}
-        max={props.total}
-        step={1}
-        value={props.ply}
-        aria-label={t`Move through the game`}
-        aria-valuetext={t`Move ${props.ply} of ${props.total}`}
-        onInput={(event) => props.onSeek(event.currentTarget.valueAsNumber)}
-        data-testid="evaluation-graph-seek"
-      />
+      <SeekSlider {...props} />
     </div>
   );
 }
