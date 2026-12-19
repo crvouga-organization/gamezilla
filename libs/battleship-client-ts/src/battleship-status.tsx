@@ -1,6 +1,8 @@
 import {
   type BattleshipPosition,
   type BattleshipSide,
+  decodeBattleshipPosition,
+  encodeBattleshipPosition,
   parseRound,
   type Shot,
   strongestShot,
@@ -17,6 +19,7 @@ import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { createMemo, createSignal, Show } from 'solid-js';
+import { assessTargets } from './battleship-companion';
 import {
   shipName,
   shotSentence,
@@ -104,6 +107,66 @@ function launchText(events: readonly Launch[], cursor: number) {
   return t`Shot ${cursor} of ${count} · ${result}`;
 }
 
+function reviewHint(battle: BattleshipPosition, entry: Launch | undefined) {
+  if (!entry) return t`Look for long open lanes before the first shot.`;
+  const before = decodeBattleshipPosition(
+    encodeBattleshipPosition(
+      battle.actions.slice(0, entry.roundIndex),
+      battle.mode
+    )
+  );
+  const report = assessTargets(before, [entry.shot.cell]);
+  const at = entry.shot.cell.toUpperCase();
+  return t`${at} · Relative density ${report.accuracy}% of peak. ${report.message}`;
+}
+function createReviewTools(
+  battle: () => BattleshipPosition,
+  events: () => readonly Launch[],
+  cursor: () => number,
+  jump: (n: number) => void
+) {
+  const [show, setShow] = createSignal(false);
+  const sinking = createMemo(() =>
+    events().findIndex(
+      (event, i) => i >= cursor() && event.shot.outcome === 'sunk'
+    )
+  );
+  return () => (
+    <>
+      <Action
+        purpose="alternative"
+        label={t`Next sinking`}
+        disabled={sinking() < 0}
+        run={() => jump(sinking() + 1)}
+      />
+      <Action
+        purpose="alternative"
+        label={show() ? t`Hide analysis` : t`Analyze shot`}
+        run={() => {
+          setShow(!show());
+        }}
+      />
+      <Show when={show()}>
+        <Narrative purpose="guidance" update="event" liveValue>
+          {reviewHint(battle(), events()[cursor() - 1])}
+        </Narrative>
+      </Show>
+    </>
+  );
+}
+function reviewStats(position: () => BattleshipPosition) {
+  return (
+    <>
+      {' '}
+      <Narrative purpose="guidance" update="event">
+        {recapStats('white', position().shots.white)}
+      </Narrative>
+      <Narrative purpose="guidance" update="event">
+        {recapStats('black', position().shots.black)}
+      </Narrative>
+    </>
+  );
+}
 export function useBattleReview(battle: () => BattleshipPosition) {
   const events = createMemo(() =>
     battle().winner ? shotTimeline(battle()) : []
@@ -115,14 +178,10 @@ export function useBattleReview(battle: () => BattleshipPosition) {
       ? end
       : { ...end, shots: shotsThrough(events(), cursor()) };
   });
+  const tools = createReviewTools(battle, events, cursor, setCursor);
   const controls = () => (
     <Show when={battle().winner}>
-      <Narrative purpose="guidance" update="event">
-        {recapStats('white', position().shots.white)}
-      </Narrative>
-      <Narrative purpose="guidance" update="event">
-        {recapStats('black', position().shots.black)}
-      </Narrative>
+      {reviewStats(position)}
       <Narrative purpose="guidance" update="event" liveValue>
         {launchText(events(), cursor())}
       </Narrative>
@@ -158,6 +217,7 @@ export function useBattleReview(battle: () => BattleshipPosition) {
           setCursor(events().length);
         }}
       />
+      {tools()}
     </Show>
   );
   const fleets = createMemo(() => revealedFleets(battle()));

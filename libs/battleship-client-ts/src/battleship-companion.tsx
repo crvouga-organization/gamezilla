@@ -1,19 +1,34 @@
 import {
   cellLabel,
+  FLEET_CELL_COUNT,
   ORTHOGONAL,
   offsetCell,
 } from '@libs/battleship-shared-ts/battleship-board';
-import { shotDensity } from '@libs/battleship-shared-ts/battleship-bot-density';
+import {
+  densestSalvo,
+  shotDensity,
+} from '@libs/battleship-shared-ts/battleship-bot-density';
 import {
   type ShotIntel,
   shotIntel,
 } from '@libs/battleship-shared-ts/battleship-intel';
 import {
   type BattleshipPosition,
+  parseRound,
   readBattleshipPosition,
 } from '@libs/battleship-shared-ts/battleship-position';
+import {
+  salvoProposal,
+  salvoShotCount,
+} from '@libs/battleship-shared-ts/battleship-salvo';
+import { shotStats } from '@libs/battleship-shared-ts/battleship-timeline';
 import { t } from '@lingui/core/macro';
 import type { Water } from '@pkgs/battleship-board-client-ts/waters';
+import type {
+  CompanionRemark,
+  GameCompanion,
+  MoveVerdict,
+} from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
@@ -27,7 +42,8 @@ function investigate(intel: ShotIntel): GameCompanionTip | null {
   for (const hit of intel.unresolved) {
     for (const delta of ORTHOGONAL) {
       const beyond = offsetCell(hit, delta);
-      if (!beyond || intel.targeted.has(beyond)) continue;
+      if (!beyond || intel.targeted.has(beyond) || intel.cleared.has(beyond))
+        continue;
       isolated ??= cellLabel(hit);
       lone ??= hit;
       const behind = offsetCell(hit, delta, -1);
@@ -162,3 +178,160 @@ export function useDensityGuide(
       active() ? densityGrid(battle(), cells) : cells,
   };
 }
+
+function guidance(tip: GameCompanionTip | null): CompanionRemark {
+  return {
+    topic: tip?.topic ?? 'fleetPlan',
+    mood: tip?.mood ?? 'curious',
+    tone: 'guide',
+    minimumTurns: 1,
+    lines: [
+      tip?.message ??
+        t`Search alternating squares, then check beside a hit before moving on.`,
+    ],
+    ...(tip?.cells ? { cells: tip.cells } : {}),
+  };
+}
+
+function coverage(intel: ShotIntel, targets: readonly string[]) {
+  const density = shotDensity(intel);
+  const ranked = [...density.entries()].sort((a, b) => b[1] - a[1]);
+  const possible = ranked
+    .slice(0, targets.length)
+    .reduce((n, [, score]) => n + score, 0);
+  const chosen = targets.reduce((n, cell) => n + (density.get(cell) ?? 0), 0);
+  const accuracy = possible ? Math.round((100 * chosen) / possible) : 100;
+  const alternative = ranked.find(([cell]) => !targets.includes(cell))?.[0];
+  return { accuracy, alternative };
+}
+
+export function assessTargets(
+  battle: BattleshipPosition,
+  targets: readonly string[]
+) {
+  const intel = shotIntel(battle);
+  const { accuracy, alternative } = coverage(intel, targets);
+  const tracking = intel.unresolved.length > 0;
+  const at = alternative ? cellLabel(alternative) : '';
+  if (accuracy < 60 && alternative) {
+    const message = tracking
+      ? t`Try ${at}. It scores higher when you favor placements that cover existing hits.`
+      : t`Consider ${at}. More placements fit through its open lanes.`;
+    return { accuracy, grade: 'inaccuracy', mood: 'curious', message } as const;
+  }
+  const message = tracking
+    ? t`You covered likely extensions of a hit. Check both ends before switching lanes.`
+    : t`You covered a strong lane for the remaining fleet.`;
+  return {
+    accuracy,
+    grade: accuracy === 100 ? 'best' : 'good',
+    mood: 'pleased',
+    message,
+  } as const;
+}
+
+function reviewTurn(
+  before: BattleshipPosition,
+  after: BattleshipPosition,
+  ply: number,
+  label: string
+): MoveVerdict | null {
+  const round = parseRound(after.actions.at(-1) ?? '');
+  if (!round) return null;
+  const targets = round.shots.map((shot) => shot.cell);
+  const review = assessTargets(before, targets);
+  const blue = shotStats(after.shots.white).hits;
+  const red = shotStats(after.shots.black).hits;
+  const share = 0.5 + (blue - red) / (2 * FLEET_CELL_COUNT);
+  const tactical = round.round !== 'single' && round.round !== 'salvo';
+  const message = tactical
+    ? t`Check the area you covered against the open cells before this turn.`
+    : review.message;
+  const grade = review.grade;
+  return {
+    ply,
+    label,
+    side: before.turn,
+    grade,
+    accuracy: review.accuracy,
+    firstSeatShare: after.winner ? (after.winner === 'white' ? 1 : 0) : share,
+    score: t`Hits ${blue}–${red}`,
+    better: null,
+    message,
+    mood: review.mood,
+    remarks:
+      grade === 'inaccuracy'
+        ? [
+            {
+              topic: 'fleetCoverage',
+              tone: 'critique',
+              minimumTurns: 2,
+              mood: 'curious',
+              lines: [message],
+            },
+          ]
+        : [],
+  };
+}
+
+const review: GameCompanion['review'] = ({ moves, from = 0 }) => {
+  let i = from;
+  return {
+    total: moves.length,
+    think: () => true,
+    next: () => {
+      const move = moves[i++];
+      if (!move) return null;
+      const before = readBattleshipPosition(move.before);
+      const after = readBattleshipPosition(move.after);
+      return before && after ? reviewTurn(before, after, i, move.label) : null;
+    },
+  };
+};
+
+export const battleshipCompanion: GameCompanion = {
+  review,
+  suggest(position) {
+    const battle = readBattleshipPosition(position);
+    if (!battle || battle.winner) return null;
+    const intel = shotIntel(battle);
+    const count = salvoShotCount(battle, intel.legal.length);
+    const cells = densestSalvo(intel, count, () => 0);
+    if (!cells.length) return null;
+    const label = cells.map(cellLabel).join(', ');
+    const plan = intel.unresolved.length
+      ? t`Check the ends of each line of hits.`
+      : t`Look for crossing lanes that fit several hulls.`;
+    return {
+      action: salvoProposal(cells),
+      label,
+      steps: [plan, t`Try ${label} based on the shots so far.`],
+    };
+  },
+  greet: () => guidance(null),
+  watch(position) {
+    const battle = readBattleshipPosition(position);
+    const tip = battle && battleshipCompanionTip(position, battle.turn);
+    return tip && !tip.quiet ? [guidance(tip)] : [];
+  },
+  outlook: (position, viewer) =>
+    guidance(battleshipCompanionTip(position, viewer)),
+  reading: () => ({
+    mood: 'thinking',
+    message: t`Checking the open lanes before each shot…`,
+  }),
+  recap({ viewer, verdicts }) {
+    const key = verdicts.find(
+      (v) => (viewer === null || v.side === viewer) && v.grade === 'inaccuracy'
+    );
+    if (key)
+      return {
+        mood: 'curious',
+        message: t`Revisit turn ${key.ply}. ${key.message}`,
+      };
+    return {
+      mood: 'pleased',
+      message: t`Compare your first hits with the shots that finished each ship.`,
+    };
+  },
+};

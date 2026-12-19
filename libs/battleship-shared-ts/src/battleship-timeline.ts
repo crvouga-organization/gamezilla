@@ -7,14 +7,14 @@ import {
 } from './battleship-position';
 import { keepsTurn } from './battleship-rounds';
 
-export type Launch = { side: BattleshipSide; shot: Shot };
+export type Launch = { side: BattleshipSide; shot: Shot; roundIndex: number };
 export function shotTimeline(battle: BattleshipPosition): readonly Launch[] {
   let side: BattleshipSide = 'white';
   const timeline: Launch[] = [];
-  for (const action of battle.actions) {
+  for (const [roundIndex, action] of battle.actions.entries()) {
     const round = parseRound(action);
     if (!round) throw new Error('Invalid round in Battleship history');
-    for (const shot of round.shots) timeline.push({ side, shot });
+    for (const shot of round.shots) timeline.push({ side, shot, roundIndex });
     if (
       !keepsTurn(battle.mode) ||
       round.shots.every((shot) => shot.outcome === 'miss')

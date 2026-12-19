@@ -212,3 +212,10 @@ terms:
       three square, including the center. Edges clip the square. Zero marks
       the remaining cells as clear water. Only the center shot can earn a
       bonus turn.
+
+  - term: Shot analysis
+    definition: >-
+      A comparison of the chosen cell with the highest placement density
+      available before the round. All shots in a volley use the same prior
+      information. The score measures how well a target fits the evidence.
+      A miss can score as well as a hit. Hit percentage counts actual hits.
