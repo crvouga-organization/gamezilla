@@ -25,6 +25,10 @@ variable "settings" {
   })
 }
 
+variable "factory_attestor_app_id" {
+  type = number
+}
+
 variable "variables" {
   type = map(string)
 }
@@ -107,9 +111,9 @@ resource "github_repository_ruleset" "main" {
     required_linear_history = true
 
     pull_request {
-      required_approving_review_count   = 0
+      required_approving_review_count   = 1
       dismiss_stale_reviews_on_push     = true
-      require_last_push_approval        = false
+      require_last_push_approval        = true
       required_review_thread_resolution = true
       require_code_owner_review         = false
       allowed_merge_methods             = ["squash"]
@@ -117,6 +121,10 @@ resource "github_repository_ruleset" "main" {
 
     required_status_checks {
       strict_required_status_checks_policy = true
+      required_check {
+        context        = "factory/merge"
+        integration_id = var.factory_attestor_app_id
+      }
       dynamic "required_check" {
         for_each = { for check in local.required_checks : check.context => check }
         content {

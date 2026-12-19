@@ -278,3 +278,32 @@ describe('postgres port contract', () => {
     installsHypopgWhenAvailable
   );
 });
+
+test('an unavailable concurrent drop fails without taking a blocking lock', async () => {
+  const { client, ran } = createStubClient({
+    query: () => [],
+    run: (statement) => {
+      if (statement.startsWith('DROP INDEX CONCURRENTLY')) {
+        throw new Error(
+          'DROP INDEX CONCURRENTLY cannot run inside a transaction block'
+        );
+      }
+    },
+  });
+  const db = createPostgresPort(client, { clock: FIXED_CLOCK });
+  const result = await db.execute(
+    {
+      kind: 'drop',
+      name: RETIRED_INDEX,
+      table: 'auth_account_devices',
+      priority: 1,
+      estimatedMs: 10,
+      definition: null,
+    },
+    FIXED_CLOCK.now() + 1_000
+  );
+  expect(result.status).toBe('failed');
+  expect(ran.filter((sql) => sql.startsWith('DROP INDEX'))).toEqual([
+    expect.stringContaining('DROP INDEX CONCURRENTLY'),
+  ]);
+});

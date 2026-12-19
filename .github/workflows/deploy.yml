@@ -41,6 +41,7 @@ jobs:
     permissions:
       contents: read
       actions: read # read the workflow creation time
+      checks: read # read the independent production verdict
       issues: read # check factory-paused kill switch
     env: &prod-worker-env
       SECRETS_ENV: prd
@@ -59,7 +60,7 @@ jobs:
       SYNTHETIC_MONITOR_TOKEN: ${{ secrets.SYNTHETIC_MONITOR_TOKEN }}
       WEB_CLIENT_GOOGLE_CLIENT_ID: ${{ vars.WEB_CLIENT_GOOGLE_CLIENT_ID }}
       WEB_CLIENT_GOOGLE_CLIENT_SECRET: ${{ secrets.WEB_CLIENT_GOOGLE_CLIENT_SECRET }}
-      GITHUB_ADMIN_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
+      FEEDBACK_GITHUB_TOKEN: ${{ secrets.FEEDBACK_GITHUB_TOKEN }}
       ADSENSE_CLIENT_ID: ${{ vars.ADSENSE_CLIENT_ID }}
       STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
       APPLE_IAP_KEY_ID: ${{ secrets.APPLE_IAP_KEY_ID }}
@@ -92,6 +93,7 @@ jobs:
       OBSERVABILITY_COLLECTOR_TOKEN: ${{ secrets.OBSERVABILITY_COLLECTOR_TOKEN }}
     outputs:
       mode: ${{ steps.order.outputs.superseded == 'true' && 'superseded' || steps.build.outputs.mode }}
+      record_sha256: ${{ steps.record.outputs.sha256 }}
     steps:
       - &budget
         name: Check remaining workflow time
@@ -116,34 +118,63 @@ jobs:
             exit 1
           fi
           echo "RELEASE_DEADLINE=$deadline" >> "$GITHUB_ENV"
+      - &factory-admission
+        name: Require independent production verification for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATTESTOR: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$ATTESTOR" =~ ^[1-9][0-9]{0,14}$ || "$ATTESTOR" == 15368 ]]; then
+            echo "::error::Configure FACTORY_ATTESTOR_APP_ID for the independent production verifier."
+            exit 1
+          fi
+          timeout 15 gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=factory%2Fproduction&filter=latest" |
+            jq -se --arg sha "$GITHUB_SHA" --argjson app "$ATTESTOR" '
+              length == 1 and (.[0] |
+              .total_count == 1 and (.check_runs | type == "array" and length == 1) and
+              (.check_runs[0] |
+                .name == "factory/production" and .app.id == $app and .head_sha == $sha and
+                .status == "completed" and .conclusion == "success" and
+                (now - (.completed_at | fromdateiso8601) | . >= 0 and . < 1800)))
+            ' >/dev/null || {
+              echo "::error::Missing, invalid or expired independent factory/production verdict for $GITHUB_SHA."
+              exit 1
+            }
       - &pause-guard
         name: Refuse automated release while factory-paused is active
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          check_paused() { timeout 15 gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=factory-paused&per_page=100" --jq '[.[] | select(.pull_request | not)] | length'; }
+          check_paused() { timeout 15 gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&labels=factory-paused&per_page=100" | jq -se 'if length > 0 and all(.[]; type == "array") then [.[][] | select(.pull_request | not)] | length else error("invalid issues response") end'; }
           paused=$(check_paused) || {
             status=$?
             (( status == 124 )) || exit "$status"
             paused=$(check_paused)
           }
-          if (( paused > 0 )); then
+          if [[ "$paused" != 0 ]]; then
             message="Automated release halted: the factory-paused label is active on an open issue. Use rollback=true for emergency rollback, or remove factory-paused to resume."
             echo "::error::$message"
             echo "$message" >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-      - name: Skip a commit that main has already passed
+      - &check-order
+        name: Check that this commit is still the head of main
         id: order
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          status=$(timeout 15 gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...main" --jq .status 2>/dev/null) || status=unknown
-          if [[ "$status" == ahead ]]; then
-            echo "superseded=true" >> "$GITHUB_OUTPUT"
-            echo "Commit $GITHUB_SHA is already behind main; the newer commit carries it to production." >> "$GITHUB_STEP_SUMMARY"
-          fi
+          set -euo pipefail
+          status=$(timeout 15 gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...main" --jq .status)
+          case "$status" in
+            identical) ;;
+            ahead)
+              echo "superseded=true" >> "$GITHUB_OUTPUT"
+              echo "Commit $GITHUB_SHA has been superseded on main." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *) echo "::error::Unable to establish release order against main"; exit 1 ;;
+          esac
       - if: steps.order.outputs.superseded != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -168,12 +199,22 @@ jobs:
         id: build
         env:
           VITE_COMMIT_HASH: ${{ github.sha }}
-        run: timeout --kill-after=5 "$(( RELEASE_DEADLINE - $(date +%s) ))" bun run deploy:local build
+        run: timeout --kill-after=5 "$(remaining=$(( RELEASE_DEADLINE - $(date +%s) )); (( remaining >= RELEASE_MINIMUM_BEFORE_PRODUCTION )) && echo "$remaining")" bun run deploy:local build
       - if: steps.order.outputs.superseded != 'true'
         name: Require the build outcome
         env:
           MODE: ${{ steps.build.outputs.mode }}
-        run: test -n "$MODE"
+        run: |
+          if [[ "$MODE" != version ]]; then
+            echo "::error::Only immutable version uploads are eligible. Durable Object migrations need a verified migration and recovery path."
+            exit 1
+          fi
+      - if: steps.order.outputs.superseded != 'true' && steps.build.outputs.mode == 'version'
+        name: Bind promotion to this build's upload record
+        id: record
+        run: |
+          digest=$(sha256sum apps/product-ts/.cache/release-upload.json)
+          echo "sha256=${digest%% *}" >> "$GITHUB_OUTPUT"
       - if: steps.order.outputs.superseded != 'true' && steps.build.outputs.mode == 'version'
         name: Hand the uploaded version to promotion
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -187,7 +228,8 @@ jobs:
 
   release-integrity:
     name: Check release integrity
-    if: github.ref == 'refs/heads/main' && !inputs.rollback
+    needs: [release-build]
+    if: github.ref == 'refs/heads/main' && !inputs.rollback && needs.release-build.outputs.mode == 'version'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     environment: production
@@ -197,12 +239,14 @@ jobs:
     permissions:
       contents: read
       actions: read # read the workflow creation time
+      checks: read # read the independent production verdict
       issues: read # check factory-paused kill switch
     env:
       RELEASE_MINIMUM_BEFORE_SETUP: '20'
       RELEASE_MINIMUM_BEFORE_PRODUCTION: '10'
     steps:
       - *budget
+      - *factory-admission
       - *pause-guard
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -214,7 +258,10 @@ jobs:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
       - name: Reserve time for the integrity check
+        env:
+          RECORD_SHA256: ${{ needs.release-build.outputs.record_sha256 }}
         run: |
+          [[ "$RECORD_SHA256" =~ ^[a-f0-9]{64}$ ]] || { echo "::error::Missing release record digest"; exit 1; }
           remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
           if (( remaining < RELEASE_MINIMUM_BEFORE_PRODUCTION )); then
             echo "::error::Release integrity incomplete. ${remaining}s remain and ${RELEASE_MINIMUM_BEFORE_PRODUCTION}s are needed after setup."
@@ -223,9 +270,15 @@ jobs:
       - name: Check readiness, secrets, and schema evolution
         run: |
           set -euo pipefail
-          timeout --kill-after=5 "$(( RELEASE_DEADLINE - $(date +%s) ))" bun run libs/tools-harness-ts/scripts/factory-readiness.ts
-          timeout --kill-after=5 "$(( RELEASE_DEADLINE - $(date +%s) ))" bun run libs/tools-harness-ts/scripts/verify-secrets.ts
-          timeout --kill-after=5 "$(( RELEASE_DEADLINE - $(date +%s) ))" bun run libs/runtime-server-ts/scripts/verify-schema-evolution.ts
+          check_integrity() {
+            local remaining
+            remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
+            (( remaining > 0 )) || exit 1
+            timeout --kill-after=5 "$remaining" bun run "$1"
+          }
+          check_integrity libs/tools-harness-ts/scripts/factory-readiness.ts
+          check_integrity libs/tools-harness-ts/scripts/verify-secrets.ts
+          check_integrity libs/runtime-server-ts/scripts/verify-schema-evolution.ts
 
   release-promote:
     name: Promote release
@@ -240,6 +293,7 @@ jobs:
     permissions:
       contents: read
       actions: read # read the workflow creation time
+      checks: read # read the independent production verdict
       issues: read # check factory-paused kill switch
     env:
       RELEASE_MINIMUM_BEFORE_SETUP: '45'
@@ -248,6 +302,7 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - *budget
+      - *factory-admission
       - *pause-guard
       - &sparse-checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -289,17 +344,25 @@ jobs:
         with:
           name: release-version
           path: ${{ runner.temp }}/release-version
-      - name: Read the uploaded version
-        run: |  # zizmor: ignore[github-env]
-          version=$(jq -r .upload.versionId "$RUNNER_TEMP/release-version/release-upload.json")
-          test -n "$version" && test "$version" != null
-          echo "VERSION_ID=$version" >> "$GITHUB_ENV"
+      - *pause-guard
+      - *check-order
+      - *reserve-production
       - name: Switch traffic to the built version if it is newer than production
+        if: steps.order.outputs.superseded != 'true'
         env:
-          COMMIT_SHA: ${{ github.sha }}
+          PROMOTION_WINDOW_SECONDS: '108'
+          RELEASE_RECORD: ${{ runner.temp }}/release-version/release-upload.json
+          RELEASE_RECORD_SHA256: ${{ needs.release-build.outputs.record_sha256 }}
           GITHUB_TOKEN: ${{ github.token }}
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
-        run: timeout --kill-after=5 "$(( RELEASE_DEADLINE - $(date +%s) ))" node libs/infra-server-ts/scripts/promote.ts
+        run: |
+          remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
+          (( remaining >= RELEASE_MINIMUM_BEFORE_PRODUCTION )) || exit 1
+          if (( remaining < PROMOTION_WINDOW_SECONDS )); then
+            echo "::error::Insufficient time for canary, smoke check and recovery"
+            exit 1
+          fi
+          timeout --kill-after=5 "$remaining" node libs/infra-server-ts/scripts/promote.ts
 
   release-promote-migration:
     name: Promote release with Durable Object migration
@@ -314,10 +377,12 @@ jobs:
     permissions:
       contents: read
       actions: read # read the workflow creation time
+      checks: read # read the independent production verdict
       issues: read # check factory-paused kill switch
     env: *prod-worker-env
     steps:
       - *budget
+      - *factory-admission
       - *pause-guard
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -329,10 +394,12 @@ jobs:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
       - *reserve-production
+      - *check-order
       - name: Release the Durable Object migration and smoke-check production
+        if: steps.order.outputs.superseded != 'true'
         env:
           VITE_COMMIT_HASH: ${{ github.sha }}
-        run: timeout --kill-after=5 "$(( RELEASE_DEADLINE - $(date +%s) ))" bun run deploy:local full
+        run: timeout --kill-after=5 "$(remaining=$(( RELEASE_DEADLINE - $(date +%s) )); (( remaining >= RELEASE_MINIMUM_BEFORE_PRODUCTION )) && echo "$remaining")" bun run deploy:local full
 
   release-data:
     name: Publish release data
@@ -347,6 +414,7 @@ jobs:
     permissions:
       contents: read
       actions: read # read the workflow creation time
+      checks: read # read the independent production verdict
       issues: read # check factory-paused kill switch
     env:
       SECRETS_ENV: prd
@@ -378,17 +446,9 @@ jobs:
       data: ${{ steps.order.outputs.superseded == 'true' && 'superseded' || steps.data.outputs.data }}
     steps:
       - *budget
+      - *factory-admission
       - *pause-guard
-      - name: Skip a commit that main has already passed
-        id: order
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          status=$(timeout 15 gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...main" --jq .status 2>/dev/null) || status=unknown
-          if [[ "$status" == ahead ]]; then
-            echo "superseded=true" >> "$GITHUB_OUTPUT"
-            echo "Commit $GITHUB_SHA is already behind main; the newer commit publishes the data." >> "$GITHUB_STEP_SUMMARY"
-          fi
+      - *check-order
       - if: steps.order.outputs.superseded != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -411,7 +471,22 @@ jobs:
       - if: steps.order.outputs.superseded != 'true'
         name: Publish the schema and data this commit owns, unless a newer commit already did
         id: data
-        run: timeout --kill-after=5 "$(( RELEASE_DEADLINE - $(date +%s) ))" bun run deploy:local data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          current=$(timeout 15 gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          [[ "$current" == "$GITHUB_SHA" ]] || { echo "::error::Main changed before the data write"; exit 1; }
+          unset GH_TOKEN
+          remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
+          (( remaining >= RELEASE_MINIMUM_BEFORE_PRODUCTION )) || exit 1
+          timeout --kill-after=5 "$remaining" bun run deploy:local data
+      - name: Require a conclusive publication result
+        if: steps.order.outputs.superseded != 'true'
+        env:
+          DATA_RESULT: ${{ steps.data.outputs.data }}
+        run: |
+          [[ "$DATA_RESULT" == applied || "$DATA_RESULT" == superseded ]] || exit 1
 
   release-companion-audio:
     name: Generate companion audio
@@ -426,6 +501,7 @@ jobs:
     permissions:
       contents: read
       actions: read # read the workflow creation time
+      checks: read # read the independent production verdict
       issues: read # check factory-paused kill switch
     env:
       SECRETS_ENV: prd
@@ -439,17 +515,9 @@ jobs:
       SHARED_DATA_SECRET_ACCESS_KEY: ${{ secrets.SHARED_DATA_SECRET_ACCESS_KEY }}
     steps:
       - *budget
+      - *factory-admission
       - *pause-guard
-      - name: Skip a commit that main has already passed
-        id: order
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          status=$(timeout 15 gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...main" --jq .status 2>/dev/null) || status=unknown
-          if [[ "$status" == ahead ]]; then
-            echo "superseded=true" >> "$GITHUB_OUTPUT"
-            echo "Commit $GITHUB_SHA is already behind main; the newer commit generates the audio." >> "$GITHUB_STEP_SUMMARY"
-          fi
+      - *check-order
       - if: steps.order.outputs.superseded != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -473,7 +541,10 @@ jobs:
         name: Pre-generate missing companion audio
         env:
           ELEVEN_LABS_API_KEY: ${{ secrets.ELEVEN_LABS_API_KEY }}
-        run: timeout --kill-after=5 "$(( RELEASE_DEADLINE - $(date +%s) ))" bun run companion:generate --stop-at="$(( RELEASE_DEADLINE - 30 ))"
+        run: |
+          remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
+          (( remaining >= RELEASE_MINIMUM_BEFORE_PRODUCTION )) || exit 1
+          timeout --kill-after=5 "$remaining" bun run companion:generate --stop-at="$(( RELEASE_DEADLINE - 30 ))"
 
   release-indexes:
     name: Reconcile workload indexes
@@ -488,6 +559,7 @@ jobs:
     permissions:
       contents: read
       actions: read # read the workflow creation time
+      checks: read # read the independent production verdict
       issues: read # check factory-paused kill switch
     env:
       SECRETS_ENV: prd
@@ -497,6 +569,7 @@ jobs:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:
       - *budget
+      - *factory-admission
       - *pause-guard
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -508,13 +581,18 @@ jobs:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
       - *reserve-production
+      - *check-order
       - name: Reconcile the workload indexes
-        run: timeout --kill-after=5 "$(( RELEASE_DEADLINE - $(date +%s) ))" bun run deploy:local indexes
+        if: steps.order.outputs.superseded != 'true'
+        run: |
+          remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
+          (( remaining >= RELEASE_MINIMUM_BEFORE_PRODUCTION )) || exit 1
+          timeout --kill-after=5 "$remaining" bun run deploy:local indexes
 
   release-recover:
     name: Recover production
     needs: [release-build, release-data, release-promote, release-promote-migration]
-    if: always() && github.ref == 'refs/heads/main' && (needs.release-build.result == 'failure' || needs.release-data.result == 'failure' || needs.release-promote.result == 'failure' || needs.release-promote-migration.result == 'failure')
+    if: always() && github.ref == 'refs/heads/main' && needs.release-build.result == 'success' && needs.release-data.result == 'success' && (needs.release-promote.result == 'failure' || needs.release-promote.result == 'cancelled' || needs.release-promote-migration.result == 'failure' || needs.release-promote-migration.result == 'cancelled')
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     environment: production
@@ -529,8 +607,17 @@ jobs:
     steps:
       - *sparse-checkout
       - *mise-node
-      - name: Roll production back only if it does not answer ok
+      - name: Fetch the failed release's upload record
+        if: needs.release-build.outputs.mode == 'version'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-version
+          path: ${{ runner.temp }}/release-version
+      - name: Recover this release's interrupted canary or unhealthy deployment
         env:
+          RELEASE_MODE: ${{ needs.release-build.outputs.mode }}
+          RELEASE_RECORD: ${{ runner.temp }}/release-version/release-upload.json
+          RELEASE_RECORD_SHA256: ${{ needs.release-build.outputs.record_sha256 }}
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
         run: node libs/infra-server-ts/scripts/recover.ts
 

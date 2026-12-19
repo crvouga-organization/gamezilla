@@ -136,7 +136,7 @@ test('release and recovery jobs stay inside the release ceiling', () => {
   }
 });
 
-test('a failed release is followed by a recovery that ignores cancellations', () => {
+test('only failed or interrupted promotion can trigger automatic recovery', () => {
   const recover = present(
     deploy.jobs['release-recover'],
     "deploy.jobs['release-recover']"
@@ -145,13 +145,19 @@ test('a failed release is followed by a recovery that ignores cancellations', ()
   expect(recover.if).toContain('always()');
   expect(recover.if).not.toContain('cancelled()');
   expect(recover.if).toContain("needs.release-promote.result == 'failure'");
-  expect(recover.if).toContain("needs.release-build.result == 'failure'");
+  expect(recover.if).toContain(
+    "needs.release-build.result == 'success' && needs.release-data.result == 'success' && ("
+  );
+  expect(recover.if).toContain("needs.release-promote.result == 'cancelled'");
+  expect(recover.if).toContain(
+    "needs.release-promote-migration.result == 'cancelled'"
+  );
   expect(recover.steps.some((s) => s.uses?.startsWith('./'))).toBe(false);
 });
 
 test('rollback verification fits the rollback budget in the budget file', () => {
   expect(budgets.throughput.rollbackSeconds).toBe(30);
-  expect(rollbackWorstCaseSeconds({ reads: 1 })).toBeLessThanOrEqual(
+  expect(rollbackWorstCaseSeconds({ reads: 2 })).toBeLessThanOrEqual(
     budgets.throughput.rollbackSeconds
   );
 });
@@ -207,7 +213,7 @@ test('release data is published by one serialized job that every shipping job wa
     );
   }
   expect(deploy.jobs['release-recover']?.if).toContain(
-    "needs.release-data.result == 'failure'"
+    "needs.release-data.result == 'success'"
   );
 });
 

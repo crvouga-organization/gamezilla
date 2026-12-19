@@ -1,5 +1,9 @@
 import { expect, test } from 'bun:test';
-import type { Deployment } from '@libs/infra-server-ts/cloudflare-wire';
+import {
+  type Deployment,
+  deploymentsOf,
+} from '@libs/infra-server-ts/cloudflare-wire';
+import { liveRelease } from '@libs/infra-server-ts/promotion';
 import {
   type CloudflareCall,
   productTargets,
@@ -93,11 +97,23 @@ function cloudflare(deployments: readonly Deployment[]): {
 } {
   const posts: unknown[] = [];
   const paths: string[] = [];
+  const history = [...deployments];
   return {
     posts,
     paths,
     call: async (method, path, body) => {
-      if (method === 'GET') return { deployments };
+      if (method === 'GET') return { deployments: history };
+      if (method === 'POST')
+        history.push(
+          ...deploymentsOf({
+            deployments: [
+              {
+                created_on: nextCreatedOn(),
+                ...(typeof body === 'object' ? body : {}),
+              },
+            ],
+          })
+        );
       paths.push(path);
       posts.push(body);
       return {};
@@ -161,4 +177,43 @@ test('rollback checks the apex and API hosts used by forward deployment', () => 
       'https://api.example.app/api/health/ready',
     ],
   });
+});
+
+test('an explicit rollback cannot select a failed or unobserved version', async () => {
+  const { call, posts } = cloudflare([
+    deployed(A),
+    deployed(B),
+    deployed(A, 'rollback: failed'),
+    deployed(C),
+  ]);
+  for (const versionId of [B, D]) {
+    await expect(
+      rollback({ call, accountId: 'acct', workerName: 'w', versionId })
+    ).rejects.toThrow('never fully deployed');
+  }
+  expect(posts).toHaveLength(0);
+});
+
+test('a successful submission without rollback traffic is inconclusive', async () => {
+  const history = [deployed(A), deployed(B)];
+  let writes = 0;
+  const call: CloudflareCall = async (method) => {
+    if (method === 'POST') writes += 1;
+    return { deployments: history };
+  };
+  await expect(
+    rollback({ call, accountId: 'acct', workerName: 'w' })
+  ).rejects.toThrow('could not be confirmed');
+  expect(writes).toBe(1);
+});
+
+test('the promotion and rollback history orders provider offsets by actual time', () => {
+  const entries = deploymentsOf({
+    deployments: [
+      { ...deployed(A), created_on: '2026-04-01T11:45:00+02:00' },
+      { ...deployed(B), created_on: '2026-04-01T10:00:00Z' },
+    ],
+  });
+  expect(liveRelease(entries).versionId).toBe(B);
+  expect(rollbackTarget(entries)).toBe(A);
 });

@@ -26,6 +26,7 @@ import { createScriptSecretStore } from '@pkgs/secret-store-shared-ts/create-scr
 import { resolveSecretsScope } from '@pkgs/secrets-config-server-ts/secrets-scope';
 import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
 import { pingPostgres } from '@pkgs/sql-client-postgres-server-ts/ping';
+import { postgresRejectsStartupSearchPathOption } from '@pkgs/sql-client-postgres-shared-ts/session-schema';
 import { prepareTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
   reconcilePostgres,
@@ -254,6 +255,7 @@ export async function migratePostgresApp(
 ): Promise<void> {
   const log = createLogger({ name: 'api:db:migrate', now });
   const databaseUrl = await resolveDatabaseUrlForMigrate(options.databaseUrl);
+  if (options.phase !== 'packs') assertConcurrentIndexConnection(databaseUrl);
   if (options.wait) {
     await assertMigrateDatabasePolicy(databaseUrl);
     await waitForPostgresReachable(databaseUrl, log);
@@ -285,11 +287,20 @@ export async function migratePostgresApp(
   });
 }
 
+function assertConcurrentIndexConnection(databaseUrl: string): void {
+  if (postgresRejectsStartupSearchPathOption(databaseUrl)) {
+    throw new Error(
+      'Postgres migrations require a direct connection. The configured pooler wraps each query in a transaction, which prevents concurrent index operations.'
+    );
+  }
+}
+
 export async function claimReleaseData(
   sequence: number,
   databaseUrl?: string
 ): Promise<ClaimOutcome> {
   const url = await resolveDatabaseUrlForMigrate(databaseUrl);
+  assertConcurrentIndexConnection(url);
   await assertMigrateDatabasePolicy(url);
   const dbScope = appPostgresDbScope();
   const { pool, sqlClient } = createPgPool({

@@ -352,22 +352,12 @@ async function runCreateOrDrop(
       const def = present(action.definition, 'action.definition');
       const name = ownedIndexName(def);
       assert.ok(name === action.name, 'name matches definition');
-      try {
-        await client.run(unsafe(renderCreateIndexSql(def, name, true)));
-      } catch (err) {
-        if (!isConcurrentlyUnsupportedError(err)) throw err;
-        await client.run(unsafe(renderCreateIndexSql(def, name, false)));
-      }
+      await client.run(unsafe(renderCreateIndexSql(def, name, true)));
       return;
     }
     case 'drop':
     case 'repair_invalid': {
-      try {
-        await client.run(unsafe(renderDropIndexSql(action.name, true)));
-      } catch (err) {
-        if (!isConcurrentlyUnsupportedError(err)) throw err;
-        await client.run(unsafe(renderDropIndexSql(action.name, false)));
-      }
+      await client.run(unsafe(renderDropIndexSql(action.name, true)));
       return;
     }
     case 'deprecate':
@@ -415,6 +405,12 @@ async function runActionStatements(
     return { status: 'ok' };
   } catch (err) {
     const msg = errorMessage(err);
+    if (isConcurrentlyUnsupportedError(err)) {
+      return {
+        status: 'failed',
+        reason: `concurrent index operation failed: ${msg}`,
+      };
+    }
     if (/lock_timeout|canceling statement|timeout/i.test(msg)) {
       return { status: 'deferred', reason: msg };
     }

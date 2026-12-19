@@ -14,7 +14,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  verify-admission:
+    name: verify:admission
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    permissions:
+      checks: read # verify the exact integration candidate before any privileged work
+    steps:
+      - &merge-admission
+        name: Require independent merge verification for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATTESTOR: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$ATTESTOR" =~ ^[1-9][0-9]{0,14}$ || "$ATTESTOR" == 15368 ]]; then
+            echo "::error::Configure FACTORY_ATTESTOR_APP_ID for the independent merge verifier."
+            exit 1
+          fi
+          timeout 15 gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=factory%2Fmerge&filter=latest" |
+            jq -se --arg sha "$GITHUB_SHA" --argjson app "$ATTESTOR" '
+              length == 1 and (.[0] |
+              .total_count == 1 and (.check_runs | type == "array" and length == 1) and
+              (.check_runs[0] |
+                .name == "factory/merge" and .app.id == $app and .head_sha == $sha and
+                .status == "completed" and .conclusion == "success" and
+                (now - (.completed_at | fromdateiso8601) | . >= 0 and . < 1800)))
+            ' >/dev/null || {
+              echo "::error::Missing, invalid or expired independent factory/merge verdict for $GITHUB_SHA."
+              exit 1
+            }
+
   verify:
+    needs: [verify-admission]
     name: verify
     permissions:
       contents: read
@@ -27,18 +59,48 @@ jobs:
       shards: 6
       concurrency: 2
 
+  verify-critical:
+    name: verify:critical
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node
+          generate: runtime
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+      - name: Enforce per-package critical coverage and mutation tests
+        run: bun libs/tools-harness-ts/scripts/verify-coverage.ts --critical
+      - name: Retain measured coverage
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: critical-coverage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .cache/coverage/summary.json
+          if-no-files-found: error
+          overwrite: true
+          include-hidden-files: true
+          retention-days: 3
+
   verify-end:
     name: verify:end
-    needs: [verify]
-    if: always() && !cancelled()
+    needs: [verify, verify-critical]
+    if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 1
+    permissions:
+      checks: read # read the independent merge verdict
     steps:
       - name: Require full merge-queue verification verdict
         env:
+          CRITICAL_RESULT: ${{ needs.verify-critical.result }}
           VERIFY_RESULT: ${{ needs.verify.result }}
         run: |
-          if [[ "$VERIFY_RESULT" != "success" ]]; then
-            echo "::error::Full merge-queue verification failed (result: ${VERIFY_RESULT})."
+          if [[ "$VERIFY_RESULT" != "success" || "$CRITICAL_RESULT" != "success" ]]; then
+            echo "::error::Full merge-queue verification failed (full: ${VERIFY_RESULT}, critical: ${CRITICAL_RESULT})."
             exit 1
           fi
+      - *merge-admission

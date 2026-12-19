@@ -126,6 +126,13 @@ export function turboChildEnv(
   if ((env[REPLAY_BUDGET_ENV]?.trim() ?? '') === '')
     delete env[REPLAY_BUDGET_ENV];
   applyProfileEnv(env);
+  if (
+    env['GITHUB_EVENT_NAME'] === 'pull_request' ||
+    env['VERIFY_CI_STAGE'] === 'pr'
+  ) {
+    delete env['TURBO_TOKEN'];
+    env['TURBO_CACHE'] = 'local:rw';
+  }
   if (!hasRemoteCreds(env)) return env;
   env['TURBO_TEAM'] = TURBO_TEAM;
   env['TURBO_API'] = TURBO_API;
@@ -203,21 +210,18 @@ export function flattenVerifyAggregators(
   return out;
 }
 
-function requireRemoteCredsInCi(hasRemote: boolean): void {
-  if (hasRemote || !inCi()) return;
-  console.error(
-    'turbo-ci-run: TURBO_TOKEN is required for the Vercel Remote Cache. ' +
-      'Provide TURBO_TOKEN via GitHub Secrets or local environment so local warms upload and CI reuses them.'
-  );
-  process.exit(1);
-}
-
-function warnLocalCacheOnly(hasRemote: boolean): void {
-  if (hasRemote) return;
-  console.warn(
-    'turbo-ci-run: TURBO_TOKEN missing; using local cache only. ' +
-      'Run `bun run tools` or export TURBO_TOKEN so local warms upload to the Vercel Remote Cache.'
-  );
+function checkCacheAccess(env: NodeJS.ProcessEnv, remote: boolean): void {
+  if (
+    remote ||
+    env['GITHUB_EVENT_NAME'] === 'pull_request' ||
+    env['VERIFY_CI_STAGE'] === 'pr'
+  )
+    return;
+  if (inCi())
+    throw new Error(
+      'turbo-ci-run: TURBO_TOKEN is required outside pull request CI'
+    );
+  console.warn('turbo-ci-run: TURBO_TOKEN missing; using local cache only.');
 }
 
 const STARTED = process.hrtime.bigint();
@@ -329,8 +333,7 @@ async function main(): Promise<void> {
     process.env['VERIFY_CI_STAGE'] === 'pr' ? 'pr' : 'runtime'
   );
   const remote = hasRemoteCreds(env);
-  requireRemoteCredsInCi(remote);
-  warnLocalCacheOnly(remote);
+  checkCacheAccess(env, remote);
   const cache = resolveCacheFlag(env, remote);
   const logOrder =
     process.env['TURBO_LOG_ORDER']?.trim() || (inCi() ? 'grouped' : 'auto');

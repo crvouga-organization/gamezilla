@@ -14,20 +14,41 @@ strict_main(after) if {
 	rules.required_linear_history == true
 	pr := rules.pull_request[0]
 	pr.dismiss_stale_reviews_on_push == true
+	is_number(pr.required_approving_review_count)
+	pr.required_approving_review_count >= 1
+	pr.require_last_push_approval == true
 	pr.required_review_thread_resolution == true
 
 	checks := rules.required_status_checks[0]
 	checks.strict_required_status_checks_policy == true
-	some check in checks.required_check
-	check.context == "verify:end"
-	check.integration_id == 15368
+	every name in {"verify:end", "factory-scope"} {
+		some check in checks.required_check
+		check.context == name
+		check.integration_id == 15368
+	}
 }
 
-deny contains "main must require current-trunk verification, pull requests, linear history, resolved conversations and no bypass actors" if {
+independent_verdict(after) if {
+	id := input.variables.factory_attestor_app_id.value
+	is_number(id)
+	id > 0
+	id < 1000000000000000
+	floor(id) == id
+	id != 15368
+	matches := [entry | some entry in after.rules[0].required_status_checks[0].required_check; entry.context == "factory/merge"]
+	count(matches) == 1
+	matches[0].integration_id == id
+}
+
+valid_main(after) if {
+	strict_main(after)
+	independent_verdict(after)
+}
+
+deny contains "main must require app-bound factory/merge, current-trunk verification and factory scope from GitHub Actions, independent last-push approval, linear history, resolved conversations and no bypass actors" if {
 	some resource in input.resource_changes
 	resource.address == "module.repository.github_repository_ruleset.main"
-	resource.change.after != null
-	not strict_main(resource.change.after)
+	not valid_main(resource.change.after)
 }
 
 deny contains "repository must delete merged branches and allow squash merges only" if {

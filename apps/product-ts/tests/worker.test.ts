@@ -281,7 +281,7 @@ function bugReportEnv(s3Endpoint: string, gitHubUrl: string): AppWorkerEnv {
     S3_BUCKET,
     S3_REGION,
     S3_ENDPOINT: s3Endpoint,
-    GITHUB_ADMIN_TOKEN: 'secret-token',
+    FEEDBACK_GITHUB_TOKEN: 'secret-token',
     DEPLOYMENT_ENVIRONMENT: 'dev',
     FEEDBACK_GITHUB_REPOSITORY: 'team/app',
     FEEDBACK_GITHUB_API_ORIGIN: gitHubUrl,

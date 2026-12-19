@@ -3,6 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join, relative, sep } from 'node:path';
+import { parseJunit } from '@libs/harness-ts/junit-cases';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { testConcurrency } from '@pkgs/os-server-ts/test-concurrency';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
@@ -15,6 +16,8 @@ import type { CoverageThreshold } from './coverage-thresholds';
 import {
   coverageFailures,
   coverageThresholds,
+  criticalCoverageFailures,
+  criticalPackage,
   THRESHOLD_ENV,
 } from './coverage-thresholds';
 import type { FileCoverage } from './lcov';
@@ -165,6 +168,44 @@ export function scriptShellArgv(
     : ['sh', '-c', command];
 }
 
+const mandatoryCases = [
+  [
+    'libs/connect-four-shared-ts/tests/mutation.test.ts',
+    'the variant model detects every scripted rules mutation',
+  ],
+  [
+    'libs/connect-four-shared-ts/tests/mutation.test.ts',
+    'a syntax-only replay suite cannot certify a scoring change',
+  ],
+  [
+    'libs/game-simulation-shared-ts/tests/mutation.test.ts',
+    'authority input invariants detect every scripted mutation',
+  ],
+] as const;
+
+export function mutationEvidenceFailures(reports: readonly string[]): string[] {
+  const cases = reports.flatMap(parseJunit);
+  const errors: string[] = [];
+  for (const [path, name] of mandatoryCases) {
+    const rows = cases.filter(
+      (row) =>
+        slashPath(row.file).replace(/^\.\//, '') === path && row.name === name
+    );
+    if (rows.length !== 1 || rows[0]?.status !== 'passed')
+      errors.push(
+        'Expected one successful mutation test in ' + path + ': ' + name
+      );
+  }
+  return errors;
+}
+
+function mutationReports(results: readonly RunResult[]): string[] {
+  return results.flatMap((result) => {
+    const path = join(result.coverageDir, 'tests.xml');
+    return existsSync(path) ? [readFileSync(path, 'utf8')] : [];
+  });
+}
+
 function checkBatchReports(
   batch: readonly RunSpec[],
   coverageDir: string,
@@ -301,7 +342,11 @@ function collectIndex(
   const index = new Map<string, FileCoverage>();
   for (const result of results) {
     const lcovPath = join(result.coverageDir, 'lcov.info');
-    if (!existsSync(lcovPath)) continue;
+    if (!existsSync(lcovPath)) {
+      if (result.exitCode === 0)
+        throw new Error('Missing coverage report for ' + result.label);
+      continue;
+    }
     for (const record of parseLcov(
       readFileSync(lcovPath, 'utf8'),
       result.cwd
@@ -346,10 +391,15 @@ function writeArtifacts(
 
 async function main(): Promise<void> {
   const options = parseOptions(process.argv.slice(2), process.env);
+  const critical = process.argv.includes('--critical');
   const plans = listPackagePlans(REPO_ROOT);
   const skipped = plans.filter((plan) => plan.commands.length === 0);
   const selected = plans.filter(
-    (plan) => plan.commands.length > 0 && matchesFilter(plan, options.filters)
+    (plan) =>
+      plan.commands.length > 0 &&
+      (critical
+        ? criticalPackage(plan.name)
+        : matchesFilter(plan, options.filters))
   );
   if (selected.length === 0) {
     process.stderr.write('[coverage] no packages matched\n');
@@ -389,6 +439,11 @@ async function main(): Promise<void> {
     process.stdout.write(`\n  skipped: ${meta.skipped.join(', ') || '-'}\n`);
   }
   const belowFloor = coverageFailures(summary.totals, options.thresholds);
+  if (critical)
+    belowFloor.push(
+      ...criticalCoverageFailures(summary.packages),
+      ...mutationEvidenceFailures(mutationReports(results))
+    );
   for (const failure of belowFloor) process.stderr.write(`${failure}\n`);
   process.exit(failed.length > 0 || belowFloor.length > 0 ? 1 : 0);
 }

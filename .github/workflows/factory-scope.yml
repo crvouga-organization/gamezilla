@@ -23,6 +23,9 @@ jobs:
       pull-requests: read # read PR commits and changed files
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          REVIEWER: ${{ vars.FACTORY_REVIEWER_ID }}
+          POLICY_REVIEWER: ${{ vars.FACTORY_POLICY_REVIEWER_ID }}
         with:
           script: |
             const repo = context.repo;
@@ -33,10 +36,24 @@ jobs:
             };
             if (context.eventName === 'merge_group') {
               const mg = context.payload.merge_group;
-              const comparison = await github.rest.repos.compareCommitsWithBasehead({
-                ...repo, basehead: `${mg.base_sha}...${mg.head_sha}`, per_page: 100
-              });
-              const commits = comparison.data.commits || [];
+              const commits = [];
+              for (let page = 1; page <= 10; page++) {
+                const { data } = await github.rest.repos.compareCommitsWithBasehead({
+                  ...repo, basehead: `${mg.base_sha}...${mg.head_sha}`, per_page: 100, page
+                });
+                if (data.status !== 'ahead' || !data.commits?.length ||
+                    !Number.isSafeInteger(data.total_commits) || data.total_commits > 1000) {
+                  throw new Error('Missing or incomplete merge queue comparison.');
+                }
+                commits.push(...data.commits);
+                if (commits.length === data.total_commits) break;
+                if (commits.length > data.total_commits || page === 10) throw new Error('Incomplete queue history.');
+              }
+              if (commits.at(-1)?.sha !== mg.head_sha ||
+                  new Set(commits.map(entry => entry.sha)).size !== commits.length ||
+                  commits.some(entry => !entry.sha || typeof entry.commit?.message !== 'string')) {
+                throw new Error('Merge queue history does not cover the requested head.');
+              }
               const skipHit = findSkipCi(mg.head_commit?.message)
                 || commits.map(entry => findSkipCi(entry.commit?.message)).find(Boolean);
               if (skipHit) {
@@ -51,6 +68,12 @@ jobs:
             const commits = await github.paginate(github.rest.pulls.listCommits, {
               ...repo, pull_number: pr.number, per_page: 100
             });
+            if (!commits.length || commits.length !== pr.commits || commits.at(-1)?.sha !== pr.head.sha ||
+                pr.head.sha !== context.payload.pull_request.head.sha ||
+                pr.base.sha !== context.payload.pull_request.base.sha ||
+                commits.some(entry => typeof entry.commit?.message !== 'string')) {
+              throw new Error('Stale or incomplete pull request history.');
+            }
             const skipHit = findSkipCi(pr.title)
               || findSkipCi(pr.body)
               || commits.map(entry => findSkipCi(entry.commit?.message)).find(Boolean);
@@ -65,7 +88,7 @@ jobs:
               core.info('allow-governance-change does not skip invariant checks.');
             }
             const restricted = [
-              '.github/', '.gitguardian.yaml', '.gitleaks.toml', 'biome.json', 'biome.shared.json',
+              'bun.lock', 'bunfig.toml', 'patches/', '.github/', '.gitguardian.yaml', '.gitleaks.toml', 'biome.json', 'biome.shared.json',
               'mise-tasks/', 'mise.toml', 'oxlint.config.mts', 'tsconfig.base.json', 'turbo.json',
               'libs/infra-', 'libs/secrets-', 'libs/srp-lint-harness-ts/', 'libs/tools-harness-ts/',
               'pkgs/secret-', 'pkgs/secrets-'
@@ -88,9 +111,31 @@ jobs:
               files.flatMap(file => file.previous_filename ? [file.filename, file.previous_filename] : [file.filename])
                 .filter(isRestricted)
             )].sort();
-            if (hits.length === 0) {
-              core.info('Pull request within scope.');
-              return;
+            if (!files.length || files.length !== pr.changed_files ||
+                new Set(files.map(file => file.filename)).size !== files.length) {
+              throw new Error('Incomplete pull request file list.');
+            }
+            const highRisk = path => isRestricted(path) ||
+              /(^|\/)(package\.json|tsconfig[^/]*\.json|turbo\.json|[^/]*\.test\.tsx?)$/.test(path) ||
+              /^(apps|libs|pkgs)\/(auth|billing|db-|permissions|runtime|game-session|game-simulation|room-|sync-engine)/.test(path) ||
+              !/^(apps|libs|pkgs)\/[^/]+-client-ts\/src\/.+\.tsx?$/.test(path);
+            const sensitive = files.some(file => highRisk(file.filename) ||
+              (file.previous_filename && highRisk(file.previous_filename)) || file.status === 'removed');
+            const reviewers = [process.env.REVIEWER];
+            if (sensitive) reviewers.push(process.env.POLICY_REVIEWER);
+            if (!pr.user?.id || new Set(reviewers).size !== reviewers.length ||
+                reviewers.some(id => !/^[1-9][0-9]*$/.test(id) || id === String(pr.user.id))) {
+              throw new Error('Configure distinct independent factory reviewer IDs, separate from the author.');
+            }
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              ...repo, pull_number: pr.number, per_page: 100
+            });
+            for (const id of reviewers) {
+              const latest = reviews.filter(review => String(review.user?.id) === id &&
+                review.state !== 'COMMENTED' && review.state !== 'PENDING').at(-1);
+              if (latest?.state !== 'APPROVED' || latest.commit_id !== pr.head.sha) {
+                throw new Error('Independent approval required on the current head for reviewer ' + id);
+              }
             }
             if (hits.length > 40) {
               core.setFailed(`Governance diff has ${hits.length} paths; the invariant check reads at most 40.`);
@@ -131,6 +176,10 @@ jobs:
               core.setFailed(violations.join('\n'));
               return;
             }
+            const { data: current } = await github.rest.pulls.get({ ...repo, pull_number: prNumber });
+            if (current.head.sha !== pr.head.sha || current.base.sha !== pr.base.sha) {
+              throw new Error('Pull request moved during review.');
+            }
             core.info('Governance invariants hold.');
 
             function runBodies(text) {
@@ -165,14 +214,40 @@ jobs:
               return bodies;
             }
             function secretProblems(path, text) {
-              const problems = [];
-              for (const match of text.matchAll(/\bsecrets\.([A-Z0-9_]+)/g)) {
-                const name = match[1] || '';
-                if (name !== 'TURBO_TOKEN') problems.push(`${path} references secrets.${name}`);
-              }
-              return problems;
+              return /\$\{\{[^}]*\bsecrets\b|^\s*secrets\s*:/im.test(text)
+                ? [`${path} references secrets in a pull request workflow`] : [];
+            }
+            function mobileSecretProblems(path, text) {
+              const parts = text.split(/^(?=  [\w-]+:\s*$)/m);
+              const invalid = [path + ' has unprotected mobile signing or excessive permissions'];
+              if (/\bpull_request_(target|review|review_comment)\b/.test(text) ||
+                  !/^  pull_request:$/m.test(text) || !/^permissions:\n  contents: read\n\S/m.test(text)) return invalid;
+              return parts.flatMap(part => {
+                const production = /^  mobile-play-promote:\n/.test(part);
+                const internal = /^  mobile-(play|testflight):\n/.test(part);
+                if (!production && !internal) {
+                  if (/^    permissions:|:\s*write(?:-all)?\s*(?:#.*)?$/m.test(part)) return invalid;
+                  return secretProblems(path, part);
+                }
+                const permissions = part.split('\n    permissions:\n')[1]?.split(/\n    \S/)[0]
+                  .split('\n').map(line => line.split('#')[0].trim()).join(',');
+                if (production) {
+                  if (permissions !== 'contents: read,id-token: write' ||
+                      !/^    environment: mobile-production$/m.test(part) ||
+                      !/^    if: github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main' && !inputs\.testflight_only && inputs\.promote_play_version_code != ''$/m.test(part)) return invalid;
+                  return secretProblems(path, part);
+                }
+                return permissions === 'contents: read,id-token: write,attestations: write,artifact-metadata: write' &&
+                  /^    if: github\.ref == 'refs\/heads\/main' && github\.event_name != 'pull_request'$/m.test(part) &&
+                  /^    environment: mobile-internal$/m.test(part) ? [] : invalid;
+              });
             }
             function checkGovernance(path, text) {
+              if (path === '.github/workflows/mobile.yml') return mobileSecretProblems(path, text);
+              if (path.startsWith('.github/workflows/') && /^\s*(?:(?:['"]?on['"]?\s*:\s*(?:\[[^\]\n]*|\{[^}\n]*)?)|-\s*)?['"]?pull_request(?:_target|_review|_review_comment)?\b/im.test(text)) {
+                const unsafe = secretProblems(path, text);
+                if (unsafe.length) return unsafe;
+              }
               if (path === '.github/workflows/verify-pr.yml') {
                 const problems = secretProblems(path, text);
                 if (!runBodies(text).some(body => body.includes('turbo-ci-run.ts verify:ci'))) {
@@ -182,7 +257,7 @@ jobs:
                 if (deadlines.length === 0) problems.push('verify-pr.yml must set VERIFY_DEADLINE_SECONDS');
                 for (const deadline of deadlines) {
                   const seconds = Number(deadline[1]);
-                  if (seconds > 120) problems.push(`VERIFY_DEADLINE_SECONDS ${seconds} exceeds 120`);
+                  if (seconds <= 0 || seconds > 120) problems.push(`VERIFY_DEADLINE_SECONDS ${seconds} exceeds 120`);
                 }
                 return problems;
               }
@@ -226,21 +301,21 @@ jobs:
                 try { parsed = JSON.parse(text); } catch (error) { return [`${path} is not valid JSON`]; }
                 if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return [`${path} is not an object`];
                 const problems = [];
-                const limits = { pr: 120, release: 600, nightly: 3600 };
+                const limits = { pr: 120, release: 300, nightly: 3600 };
                 const mandated = parsed.mandatedMaxSeconds;
                 const stages = parsed.stages;
                 for (const stage of Object.keys(limits)) {
                   const limit = limits[stage];
-                  if (!mandated || typeof mandated[stage] !== 'number' || mandated[stage] > limit) {
+                  if (!mandated || !Number.isSafeInteger(mandated[stage]) || mandated[stage] < 1 || mandated[stage] > limit) {
                     problems.push(`${path} mandatedMaxSeconds.${stage} exceeds ${limit}`);
                   }
                   const ceiling = stages && stages[stage] && stages[stage].ceilingSeconds;
-                  if (typeof ceiling !== 'number' || ceiling > limit) {
+                  if (!Number.isSafeInteger(ceiling) || ceiling < 1 || ceiling > limit) {
                     problems.push(`${path} stages.${stage}.ceilingSeconds exceeds ${limit}`);
                   }
                 }
                 const checks = parsed.requiredChecks;
-                if (!checks || typeof checks['verify:end'] !== 'string' || typeof checks['factory-scope'] !== 'string') {
+                if (!checks || checks['verify:end'] !== 'verify-pr.yml' || checks['factory-scope'] !== 'factory-scope.yml') {
                   problems.push(`${path} required checks must keep verify:end and factory-scope`);
                 }
                 return problems;
@@ -262,16 +337,15 @@ jobs:
                 return problems;
               }
               if (path.includes('/required-checks/') && path.endsWith('.json')) {
+                const check = JSON.parse(text);
+                if (check?.integration_id !== 15368) return [`${path} must pin GitHub Actions`];
                 if (path.endsWith('/factory-scope.json')) {
-                  return text.includes('"context": "factory-scope"') ? [] : ['factory-scope required check was renamed'];
+                  return check.context === 'factory-scope' ? [] : ['factory-scope required check was renamed'];
                 }
                 if (path.endsWith('/verify-end.json')) {
-                  return text.includes('"context": "verify:end"') ? [] : ['verify:end required check was renamed'];
+                  return check.context === 'verify:end' ? [] : ['verify:end required check was renamed'];
                 }
                 return [`${path} would add a required check`];
-              }
-              if (path.startsWith('.github/workflows/') && /\bpull_request:\s/.test(text) && path !== '.github/workflows/mobile.yml') {
-                return secretProblems(path, text);
               }
               return [];
             }

@@ -1,3 +1,4 @@
+import type { Deployment } from './cloudflare-wire.ts';
 import type { HealthPorts, ProbeHeaders } from './release-health.ts';
 import { fieldOf, isJsonRecord } from './wire-shape.ts';
 
@@ -65,6 +66,33 @@ export function canaryMessage(commit: string, percentage: number): string {
   return `canary ${String(percentage)}%: ${commit}`;
 }
 
+export function requireCanaryTraffic(
+  latest: Deployment | undefined,
+  candidate: { readonly versionId: string; readonly commit: string },
+  previousVersionId: string,
+  candidatePct: number
+): Deployment {
+  if (
+    latest?.annotations?.['workers/message'] !==
+      canaryMessage(candidate.commit, candidatePct) ||
+    latest.versions.length !== 2 ||
+    !latest.versions.some(
+      (v) =>
+        v.version_id === previousVersionId &&
+        v.percentage === 100 - candidatePct
+    ) ||
+    !latest.versions.some(
+      (v) =>
+        v.version_id === candidate.versionId && v.percentage === candidatePct
+    )
+  ) {
+    throw new Error(
+      'Production moved during the canary. Refusing to overwrite traffic.'
+    );
+  }
+  return latest;
+}
+
 export function versionOverride(
   workerName: string,
   versionId: string
@@ -97,6 +125,13 @@ export async function measureWindow(
     readonly headers?: ProbeHeaders;
   }
 ): Promise<ProbeWindow> {
+  if (
+    urls.length === 0 ||
+    !Number.isSafeInteger(options.samples) ||
+    options.samples < 1
+  ) {
+    throw new Error('Canary requires a non-empty probe window');
+  }
   const now = ports.now ?? (() => 0);
   const latenciesMs: number[] = [];
   let total = 0;
@@ -126,7 +161,7 @@ export async function measureWindow(
   return {
     total,
     failures,
-    errorRate: total === 0 ? 0 : failures / total,
+    errorRate: failures / total,
     latenciesMs: sorted,
     p95Ms: percentile95(sorted),
   };
@@ -137,6 +172,12 @@ export function compareCanaryToBaseline(
   canary: ProbeWindow,
   policy: CanaryPolicy = DEFAULT_CANARY_POLICY
 ): CanaryVerdict {
+  if (baseline.total === 0 || canary.total === 0 || baseline.failures > 0) {
+    return {
+      ok: false,
+      reason: 'missing or unhealthy baseline or empty canary',
+    };
+  }
   if (
     canary.errorRate > policy.maxErrorRate ||
     canary.errorRate > baseline.errorRate

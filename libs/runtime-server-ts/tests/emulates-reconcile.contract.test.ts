@@ -3,11 +3,12 @@ import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { reconcileDeclaredPostgresSchemas } from '@libs/runtime-server-ts/reconcile-declared-schemas';
 import { reconcilePostgres } from '@libs/runtime-server-ts/reconcile-postgres';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { indexFingerprintName } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql, { ident } from '@pkgs/sql-root-shared-ts/sql';
 
 // regression: emulates-postgres-index-validity
 // regression: emulates-postgres-regnamespace-equality
@@ -39,6 +40,23 @@ test('the application schema reconciles twice over the Emulates wire server', as
     };
     await reconcilePostgres(args);
     await reconcilePostgres(args);
+    await sqlClient.run(
+      sql`ALTER TABLE outbox_deliveries DROP COLUMN last_error`
+    );
+    await expect(reconcilePostgres(args)).rejects.toThrow(
+      'live postgres schema drift: unexpected add_column on outbox_deliveries'
+    );
+    await sqlClient.run(
+      sql`ALTER TABLE outbox_deliveries ADD COLUMN last_error text`
+    );
+    await reconcilePostgres(args);
+    const key = ident(
+      indexFingerprintName('idp_sessions', ['token_hash'], true)
+    );
+    await sqlClient.run(sql`DROP INDEX ${key}`);
+    await expect(reconcilePostgres(args)).rejects.toThrow(
+      'idp_sessions.token_hash: unique index is missing or invalid'
+    );
     expect(
       await sqlClient.query(
         sql<{ schema: string }>`SELECT current_schema() AS schema`

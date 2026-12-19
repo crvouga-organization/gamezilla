@@ -36,7 +36,7 @@ export type ApiWorkerEnv = {
   FEATURE_FLAG_OVERRIDES?: string;
   ADMIN_ACCOUNT_IDS?: string;
   BUILD_SHA?: string;
-  GITHUB_ADMIN_TOKEN?: string;
+  FEEDBACK_GITHUB_TOKEN?: string;
   FEEDBACK_GITHUB_REPOSITORY?: string;
   FEEDBACK_GITHUB_API_ORIGIN?: string;
   ROOM?: RoomNamespace;

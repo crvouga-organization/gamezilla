@@ -127,7 +127,7 @@ function mountMenu(
     clock,
     pump: async () => {
       clock.advance(10);
-      await Promise.resolve();
+      await new Promise<void>((resolve) => setImmediate(resolve));
     },
     harness: {
       createRoot: () => () => {
@@ -187,7 +187,11 @@ test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
         await ui.get('practice-complete-dialog').wait('visible');
         await ui.get('practice-next').tap();
       }
-      expect(await ui.get('practice-lesson-1').text()).toContain('Completed');
+      for (const index of lesson.keys()) {
+        const row = ui.get(`practice-lesson-${index + 1}`);
+        expect(await row.text()).toContain('Completed');
+        expect(await row.attribute('data-state')).toBe('done');
+      }
       expect(await ui.get('practice-course-complete').isVisible()).toBe(true);
       await ui.get('practice-lesson-1').tap();
       expect(await ui.get('practice-prompt').text()).toBe(first);

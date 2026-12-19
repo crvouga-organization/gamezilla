@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { raw } from '@pkgs/sql-root-shared-ts/sql';
 import { defineTable } from './define-table';
+import { indexFingerprintName } from './index-fingerprint';
 import { registerTables } from './register-tables';
 import type { Schema } from './types';
 
@@ -20,6 +21,7 @@ export function runDbSchemaContractTests(
 ): void {
   describe(`db-schema contract (${factory.name})`, () => {
     registerBasicReconcileTests(factory);
+    registerKeyIntegrityTests(factory);
     registerTolerantClientTests(factory);
     registerRetiredColumnTests(factory);
     registerRenameBackfillTests(factory);
@@ -364,6 +366,47 @@ function registerTypeAndOwnershipTests(factory: DbSchemaContractFactory): void {
         }),
       ]);
       await expect(reconcile(bad)).rejects.toThrow(/type mismatch/i);
+    } finally {
+      await close();
+    }
+  });
+}
+
+function registerKeyIntegrityTests(factory: DbSchemaContractFactory): void {
+  const notes = registerTables([
+    defineTable({
+      domain: 'notes',
+      name: 'notes',
+      columns: { body: 'text' },
+      uniqueIndexes: ['body'],
+    }),
+  ]);
+  const key = indexFingerprintName('notes', ['body'], true);
+  test('a matching index name cannot stand in for uniqueness, and restoring the key preserves rows', async () => {
+    const { client, reconcile, close } = await factory.open();
+    try {
+      await reconcile(notes);
+      await client.run(
+        raw("INSERT INTO notes (id, body) VALUES ('n1', 'kept')")
+      );
+      await client.run(raw(`DROP INDEX "${key}"`));
+      await client.run(raw(`CREATE INDEX "${key}" ON notes (body)`));
+      await expect(reconcile(notes)).rejects.toThrow(
+        'unique index is missing or invalid'
+      );
+      await client.run(raw(`DROP INDEX "${key}"`));
+      await client.run(raw(`CREATE UNIQUE INDEX "${key}" ON notes (id)`));
+      await expect(reconcile(notes)).rejects.toThrow(
+        'unique index is missing or invalid'
+      );
+      await client.run(raw(`DROP INDEX "${key}"`));
+      await client.run(raw(`CREATE UNIQUE INDEX "${key}" ON notes (body)`));
+      await reconcile(notes);
+      expect(
+        await client.query(
+          raw<{ id: string; body: string }>('SELECT id, body FROM notes')
+        )
+      ).toEqual([{ id: 'n1', body: 'kept' }]);
     } finally {
       await close();
     }

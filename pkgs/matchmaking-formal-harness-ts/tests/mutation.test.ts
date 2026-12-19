@@ -40,9 +40,9 @@ const MUTANTS: readonly Mutant[] = [
   {
     id: 'keep-matched-searches-waiting',
     package: 'matchmaking-sql-shared-ts',
-    file: 'match-pass.ts',
-    search: 'ids: group.map((p) => p.id),',
-    replace: 'ids: [],',
+    file: 'matchmaker-queries.ts',
+    search: 'SET deleted_at = ${args.nowIso}, ended_at = ${args.nowMs},',
+    replace: 'SET deleted_at = NULL, ended_at = NULL,',
     killedBy: [simulation, faults],
   },
   {

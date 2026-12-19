@@ -72,6 +72,7 @@ export async function smokeCheck(
   urls: readonly string[],
   policy: SmokePolicy = DEFAULT_SMOKE_POLICY
 ): Promise<readonly string[]> {
+  if (urls.length === 0) throw new Error('No health probes configured');
   const results = await Promise.all(
     urls.map((url) => healthy(ports, url, policy))
   );

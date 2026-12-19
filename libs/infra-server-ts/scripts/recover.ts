@@ -1,5 +1,12 @@
 // @io-wall-ok timers filesystem environment
 import { appendFileSync, readFileSync } from 'node:fs';
+import { canaryMessage } from '../src/canary.ts';
+import {
+  type Deployment,
+  deploymentsOf,
+  latestDeployment,
+} from '../src/cloudflare-wire.ts';
+import { COMMIT_SHA } from '../src/promotion.ts';
 import { requireReleaseWorkflow } from '../src/release-context.ts';
 import {
   type HealthPorts,
@@ -7,6 +14,7 @@ import {
   RECOVERY_SMOKE_POLICY,
   smokeCheck,
 } from '../src/release-health.ts';
+import { verifiedUpload } from './promote.ts';
 import {
   type CloudflareCall,
   cloudflare,
@@ -25,20 +33,62 @@ export type Recovery =
       readonly to: string;
     };
 
-export async function recover(options: {
+type RecoveryOptions = {
   readonly call: CloudflareCall;
   readonly accountId: string;
   readonly workerName: string;
   readonly healthUrls: readonly string[];
   readonly ports: HealthPorts;
-}): Promise<Recovery> {
-  const unhealthy = await smokeCheck(
-    options.ports,
-    options.healthUrls,
-    PROMOTION_SMOKE_POLICY
+  readonly commit: string;
+  readonly versionId: string | undefined;
+};
+
+function ownsFullDeployment(
+  newest: Deployment,
+  options: RecoveryOptions
+): boolean {
+  return (
+    newest.versions.length === 1 &&
+    newest.annotations?.['workers/message'] === options.commit &&
+    (options.versionId === undefined ||
+      newest.versions[0]?.version_id === options.versionId)
   );
-  if (unhealthy.length === 0) return { action: 'none' };
-  const result = await rollback(options);
+}
+
+export async function recover(options: RecoveryOptions): Promise<Recovery> {
+  if (!COMMIT_SHA.test(options.commit))
+    throw new Error('Invalid recovery commit');
+  const path = `/accounts/${options.accountId}/workers/scripts/${options.workerName}/deployments`;
+  const history = deploymentsOf(await options.call('GET', path));
+  const newest = latestDeployment(history);
+  const message = newest?.annotations?.['workers/message'];
+  const interrupted =
+    options.versionId !== undefined &&
+    newest?.versions.length === 2 &&
+    newest.versions.some(
+      (version) =>
+        version.version_id === options.versionId &&
+        message === canaryMessage(options.commit, version.percentage)
+    );
+  if (!interrupted) {
+    const unhealthy = await smokeCheck(
+      options.ports,
+      options.healthUrls,
+      PROMOTION_SMOKE_POLICY
+    );
+    if (unhealthy.length === 0) return { action: 'none' };
+  }
+  if (!newest || (!interrupted && !ownsFullDeployment(newest, options))) {
+    throw new Error(
+      'Cannot attribute unhealthy production to this release. Refusing automatic rollback.'
+    );
+  }
+  const result = await rollback({
+    call: options.call,
+    accountId: options.accountId,
+    workerName: options.workerName,
+    expectedDeployment: newest,
+  });
   const stillFailing = await smokeCheck(
     options.ports,
     options.healthUrls,
@@ -62,9 +112,22 @@ async function main(): Promise<void> {
     readFileSync(envFile, 'utf8'),
     required('PRODUCT_IDENTITY_JSON')
   );
+  const mode = required('RELEASE_MODE');
+  if (mode !== 'version' && mode !== 'migration')
+    throw new Error('Unknown release mode');
+  const commit = required('GITHUB_SHA');
   const outcome = await recover({
     call: cloudflare(required('CLOUDFLARE_API_TOKEN')),
     accountId: required('CLOUDFLARE_ACCOUNT_ID'),
+    commit,
+    versionId:
+      mode === 'migration'
+        ? undefined
+        : verifiedUpload(
+            readFileSync(required('RELEASE_RECORD')),
+            required('RELEASE_RECORD_SHA256'),
+            commit
+          ),
     workerName,
     healthUrls,
     ports: {

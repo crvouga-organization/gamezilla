@@ -32,7 +32,7 @@ const actions = readFileSync(
 const imports = readFileSync(join(TOFU, 'stacks/bootstrap/imports.tf'), 'utf8');
 
 // regression: repository-ruleset-solo-approval
-test('main requires verified PRs without approvals a solo maintainer cannot give and refuses deletion and force-pushes', () => {
+test('main requires independent approval after the last push and refuses deletion and force-pushes', () => {
   expect(repository).toMatch(/resource "github_repository_ruleset" "main"/);
   for (const rule of [
     'creation',
@@ -45,8 +45,8 @@ test('main requires verified PRs without approvals a solo maintainer cannot give
   expect(repository).toMatch(/include\s*=\s*\["refs\/heads\/main"\]/);
   expect(repository).toMatch(/enforcement\s*=\s*"active"/);
   expect(repository).toMatch(/\bpull_request\s*\{/);
-  expect(repository).toMatch(/required_approving_review_count\s*=\s*0/);
-  expect(repository).toMatch(/require_last_push_approval\s*=\s*false/);
+  expect(repository).toMatch(/required_approving_review_count\s*=\s*1/);
+  expect(repository).toMatch(/require_last_push_approval\s*=\s*true/);
   expect(repository).toMatch(/dismiss_stale_reviews_on_push\s*=\s*true/);
   expect(repository).toMatch(/required_review_thread_resolution\s*=\s*true/);
   expect(repository).toMatch(/\brequired_status_checks\s*\{/);
@@ -73,6 +73,9 @@ test('main requires verified PRs without approvals a solo maintainer cannot give
     { context: 'factory-scope', integration_id: 15368 },
     { context: 'verify:end', integration_id: 15368 },
   ]);
+  expect(repository).toMatch(
+    /required_check\s*\{\s*context\s*=\s*"factory\/merge"\s*integration_id\s*=\s*var.factory_attestor_app_id\s*\}/
+  );
   expect(repository).not.toContain('required_code_scanning {');
   const bypasses = [...repository.matchAll(/bypass_actors\s*\{([^}]*)\}/g)].map(
     (match) => match[1]?.replace(/\s+/g, ' ').trim()

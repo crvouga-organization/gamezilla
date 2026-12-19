@@ -1,4 +1,5 @@
-// @io-wall-ok timers network filesystem environment clock locale
+// @io-wall-ok timers network filesystem environment clock
+import { createHash } from 'node:crypto';
 import { appendFileSync, readFileSync } from 'node:fs';
 import {
   type CanaryPolicy,
@@ -7,9 +8,16 @@ import {
   compareCanaryToBaseline,
   DEFAULT_CANARY_POLICY,
   measureWindow,
+  requireCanaryTraffic,
   versionOverride,
 } from '../src/canary.ts';
-import { deploymentsOf, scheduledCrons } from '../src/cloudflare-wire.ts';
+import {
+  type Deployment,
+  deploymentsOf,
+  latestDeployment,
+  requireSameDeployment,
+  scheduledCrons,
+} from '../src/cloudflare-wire.ts';
 import {
   COMMIT_SHA,
   type CommitRelation,
@@ -32,11 +40,13 @@ import {
 } from '../src/release-health.ts';
 import { fieldOf } from '../src/wire-shape.ts';
 import {
+  abandonedVersions,
   type CloudflareCall,
   cloudflare,
   healthy,
   productTargets,
   required,
+  verifyRollbackTraffic,
 } from './rollback.ts';
 import { writeLine } from './stdout-line.ts';
 
@@ -68,17 +78,55 @@ export type PromoteOutcome =
   | { readonly kind: 'promoted'; readonly from: string | undefined }
   | { readonly kind: 'skipped'; readonly reason: string };
 
+export function verifiedUpload(
+  record: Uint8Array,
+  digest: string,
+  commit: string
+): string {
+  if (createHash('sha256').update(record).digest('hex') !== digest) {
+    throw new Error('Release upload record digest mismatch');
+  }
+  const data: unknown = JSON.parse(new TextDecoder().decode(record));
+  const upload = fieldOf(data, 'upload');
+  const version = fieldOf(upload, 'versionId');
+  if (
+    !COMMIT_SHA.test(commit) ||
+    fieldOf(data, 'message') !== commit ||
+    fieldOf(upload, 'mode') !== 'version' ||
+    typeof version !== 'string' ||
+    !VERSION_ID.test(version)
+  ) {
+    throw new Error(
+      'Upload record does not identify a Worker version built for this commit'
+    );
+  }
+  return version;
+}
+
 function deploymentsPath(request: PromoteRequest): string {
   return `/accounts/${request.accountId}/workers/scripts/${request.workerName}/deployments`;
 }
 
+type ReleaseSnapshot = LiveRelease & {
+  readonly deployment: Deployment | undefined;
+};
+
 async function readLive(
   ports: PromotePorts,
   request: PromoteRequest
-): Promise<LiveRelease> {
-  return liveRelease(
-    deploymentsOf(await ports.call('GET', deploymentsPath(request)))
+): Promise<ReleaseSnapshot> {
+  const history = deploymentsOf(
+    await ports.call('GET', deploymentsPath(request))
   );
+  const latest = latestDeployment(history);
+  if (latest && latest.versions.length !== 1)
+    throw new Error('Production has an unresolved traffic split');
+  if (abandonedVersions(history).has(request.versionId))
+    throw new Error('Worker version was previously rolled back');
+  const live = liveRelease(history);
+  if (live.versionId && !live.commit)
+    throw new Error('Cannot establish the live commit');
+  return { ...live, deployment: latest };
 }
 
 function schedulesPath(request: PromoteRequest): string {
@@ -108,6 +156,7 @@ type TrafficAllocation = {
 async function switchTraffic(
   ports: PromotePorts,
   request: PromoteRequest,
+  expected: Deployment | undefined,
   target: {
     readonly versions: readonly TrafficAllocation[];
     readonly message: string;
@@ -115,6 +164,14 @@ async function switchTraffic(
   }
 ): Promise<void> {
   const path = `${deploymentsPath(request)}${target.force ? '?force=true' : ''}`;
+  const history = deploymentsOf(
+    await ports
+      .call('GET', deploymentsPath(request))
+      .catch((cause: unknown) => {
+        throw new Error('Unable to confirm traffic before switch', { cause });
+      })
+  );
+  requireSameDeployment(latestDeployment(history), expected);
   await ports.call('POST', path, {
     strategy: 'percentage',
     versions: target.versions,
@@ -126,13 +183,18 @@ async function rollBack(
   ports: PromotePorts,
   request: PromoteRequest,
   previous: string,
-  detail?: { readonly message: string; readonly reason: string }
+  detail: {
+    readonly expected: Deployment;
+    readonly message?: string;
+    readonly reason?: string;
+  }
 ): Promise<never> {
-  await switchTraffic(ports, request, {
+  await switchTraffic(ports, request, detail.expected, {
     versions: [{ version_id: previous, percentage: 100 }],
-    message: detail?.message ?? rollbackMessage(request.commit),
+    message: detail.message ?? rollbackMessage(request.commit),
     force: true,
   });
+  await verifyRollbackTraffic(ports.call, deploymentsPath(request), previous);
   const failed = await smokeCheck(
     ports,
     request.healthUrls,
@@ -142,7 +204,7 @@ async function rollBack(
     failed.length === 0
       ? 'recovery health checks passed'
       : `rollback did not restore health: ${failed.join(', ')}`;
-  const cause = detail?.reason ?? 'failed its smoke check';
+  const cause = detail.reason ?? 'failed its smoke check';
   throw new Error(
     `version ${request.versionId} ${cause}; rolled back to ${previous}; ${verdict}`
   );
@@ -151,9 +213,10 @@ async function rollBack(
 async function runCanaryStage(
   ports: PromotePorts,
   request: PromoteRequest,
-  previousVersionId: string,
+  previous: { readonly versionId: string; readonly deployment: Deployment },
   policy: CanaryPolicy
-): Promise<void> {
+): Promise<Deployment> {
+  const { versionId: previousVersionId, deployment: expected } = previous;
   const windowOptions = {
     intervalMs: policy.sampleIntervalMs,
     probeTimeoutMs: policy.probeTimeoutMs,
@@ -162,11 +225,14 @@ async function runCanaryStage(
     ...windowOptions,
     samples: policy.baselineSamples,
   });
+  if (baseline.failures > 0 || baseline.total === 0) {
+    throw new Error('Cannot expose a canary without a healthy baseline');
+  }
   const candidatePct = Math.max(
     1,
     Math.min(99, Math.round(policy.canaryPercentage))
   );
-  await switchTraffic(ports, request, {
+  await switchTraffic(ports, request, expected, {
     versions: [
       { version_id: previousVersionId, percentage: 100 - candidatePct },
       { version_id: request.versionId, percentage: candidatePct },
@@ -176,50 +242,41 @@ async function runCanaryStage(
   ports.log(
     `Version ${request.versionId} serving ${String(candidatePct)}% canary traffic; measuring health.`
   );
-  const judgeCandidate = async () => {
-    if (policy.settleMs > 0) await ports.sleep(policy.settleMs);
-    const canary = await measureWindow(ports, request.healthUrls, {
-      ...windowOptions,
-      samples: policy.canarySamples,
-      headers: versionOverride(request.workerName, request.versionId),
-    });
-    return compareCanaryToBaseline(baseline, canary, policy);
-  };
-  let verdict = await judgeCandidate();
-  if (!verdict.ok) {
-    ports.log(`Canary looked unhealthy (${verdict.reason}); measuring again.`);
-    verdict = await judgeCandidate();
-  }
+
+  const split = requireCanaryTraffic(
+    latestDeployment(
+      deploymentsOf(await ports.call('GET', deploymentsPath(request)))
+    ),
+    request,
+    previousVersionId,
+    candidatePct
+  );
+  if (policy.settleMs > 0) await ports.sleep(policy.settleMs);
+  const canary = await measureWindow(ports, request.healthUrls, {
+    ...windowOptions,
+    samples: policy.canarySamples,
+    headers: versionOverride(request.workerName, request.versionId),
+  });
+  const verdict = compareCanaryToBaseline(baseline, canary, policy);
   if (!verdict.ok) {
     return rollBack(ports, request, previousVersionId, {
+      expected: split,
       message: canaryRollbackMessage(request.commit, verdict.reason),
       reason: `failed canary (${verdict.reason})`,
     });
   }
   ports.log(verdict.summary);
-}
-
-async function maybeRunCanary(
-  ports: PromotePorts,
-  request: PromoteRequest,
-  previousVersionId: string | undefined
-): Promise<void> {
-  if (previousVersionId === undefined || request.canary === false) return;
-  await runCanaryStage(
-    ports,
-    request,
-    previousVersionId,
-    request.canary ?? DEFAULT_CANARY_POLICY
-  );
+  return split;
 }
 
 async function switchToFullTraffic(
   ports: PromotePorts,
-  request: PromoteRequest
+  request: PromoteRequest,
+  expected: Deployment | undefined
 ): Promise<void> {
   const message = promotionMessage(request.commit);
   try {
-    await switchTraffic(ports, request, {
+    await switchTraffic(ports, request, expected, {
       versions: [{ version_id: request.versionId, percentage: 100 }],
       message,
     });
@@ -230,9 +287,7 @@ async function switchToFullTraffic(
     const deployments = deploymentsOf(
       await ports.call('GET', deploymentsPath(request))
     );
-    const latest = [...deployments].sort((a, b) =>
-      b.created_on.localeCompare(a.created_on)
-    )[0];
+    const latest = latestDeployment(deployments);
     if (
       latest?.annotations?.[MESSAGE] !== message ||
       latest.versions.length !== 1 ||
@@ -244,12 +299,38 @@ async function switchToFullTraffic(
   }
 }
 
+async function maybeRunCanary(
+  ports: PromotePorts,
+  request: PromoteRequest,
+  live: ReleaseSnapshot
+): Promise<Deployment | undefined> {
+  const { versionId, deployment } = live;
+  if (versionId === undefined || !deployment || request.canary === false) {
+    return deployment;
+  }
+  return runCanaryStage(
+    ports,
+    request,
+    { versionId, deployment },
+    request.canary ?? DEFAULT_CANARY_POLICY
+  );
+}
+
 async function promoteToFull(
   ports: PromotePorts,
   request: PromoteRequest,
-  previousVersionId: string | undefined
+  previousVersionId: string | undefined,
+  expected: Deployment | undefined
 ): Promise<PromoteOutcome> {
-  await switchToFullTraffic(ports, request);
+  await switchToFullTraffic(ports, request, expected);
+  const active = await readLive(ports, request);
+  if (
+    !active.deployment ||
+    active.versionId !== request.versionId ||
+    active.deployment.annotations?.[MESSAGE] !== request.commit
+  ) {
+    throw new Error('Unable to verify full traffic for the candidate');
+  }
   ports.log(
     `Version ${request.versionId} has 100% of traffic; smoke-checking.`
   );
@@ -259,6 +340,8 @@ async function promoteToFull(
     PROMOTION_SMOKE_POLICY
   );
   if (failed.length === 0) {
+    const live = await readLive(ports, request);
+    requireSameDeployment(live.deployment, active.deployment);
     await syncSchedules(ports, request);
     return { kind: 'promoted', from: previousVersionId };
   }
@@ -267,10 +350,14 @@ async function promoteToFull(
       `${failed.join(', ')} did not answer ok, and there is no earlier version to roll back to`
     );
   }
-  return rollBack(ports, request, previousVersionId);
+  return rollBack(ports, request, previousVersionId, {
+    expected: active.deployment,
+  });
 }
 
 function validate(request: PromoteRequest): void {
+  if (request.healthUrls.length === 0)
+    throw new Error('No health probes configured');
   if (!VERSION_ID.test(request.versionId)) {
     throw new Error(`'${request.versionId}' is not a Worker version id`);
   }
@@ -291,6 +378,24 @@ function withReadRetries(ports: PromotePorts): PromotePorts {
   };
 }
 
+async function verifyWorkerVersion(
+  ports: PromotePorts,
+  request: PromoteRequest
+): Promise<void> {
+  const version = await ports.call(
+    'GET',
+    `/accounts/${request.accountId}/workers/scripts/${request.workerName}/versions/${request.versionId}`
+  );
+  if (
+    fieldOf(version, 'id') !== request.versionId ||
+    fieldOf(fieldOf(version, 'annotations'), MESSAGE) !== request.commit
+  ) {
+    throw new Error(
+      'Cloudflare Worker version does not match the candidate commit'
+    );
+  }
+}
+
 export async function promote(
   unguarded: PromotePorts,
   request: PromoteRequest
@@ -299,6 +404,10 @@ export async function promote(
   const ports = withReadRetries(unguarded);
   const live = await readLive(ports, request);
   if (live.versionId === request.versionId) {
+    if (live.commit !== request.commit)
+      throw new Error(
+        'Live Worker version does not match the candidate commit'
+      );
     await syncSchedules(ports, request);
     return { kind: 'skipped', reason: 'already live' };
   }
@@ -311,14 +420,9 @@ export async function promote(
   if (decision.kind === 'skip') {
     return { kind: 'skipped', reason: decision.reason };
   }
-  const recheck = await readLive(ports, request);
-  if (recheck.versionId !== live.versionId) {
-    throw new Error(
-      `production moved from ${live.versionId ?? 'none'} to ${recheck.versionId ?? 'none'} while promoting; not switching traffic`
-    );
-  }
-  await maybeRunCanary(ports, request, live.versionId);
-  return promoteToFull(ports, request, live.versionId);
+  await verifyWorkerVersion(ports, request);
+  const expected = await maybeRunCanary(ports, request, live);
+  return promoteToFull(ports, request, live.versionId, expected);
 }
 
 async function githubRelation(
@@ -368,8 +472,12 @@ async function main(): Promise<void> {
     accountId: required('CLOUDFLARE_ACCOUNT_ID'),
     workerName,
     healthUrls,
-    versionId: required('VERSION_ID'),
-    commit: required('COMMIT_SHA'),
+    versionId: verifiedUpload(
+      readFileSync(required('RELEASE_RECORD')),
+      required('RELEASE_RECORD_SHA256'),
+      required('GITHUB_SHA')
+    ),
+    commit: required('GITHUB_SHA'),
     crons: parseCrons(
       readFileSync(
         new URL('../../../apps/product-ts/wrangler.toml', import.meta.url),

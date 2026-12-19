@@ -32,7 +32,6 @@ import {
   emitAddColumnWithConstant,
   emitServerOperation,
   FORBIDDEN_SERVER_DDL,
-  isConcurrentlyUnsupportedError,
 } from './emit';
 import {
   assertLockBudget,
@@ -141,22 +140,7 @@ async function runIndexOp(
   op: IndexOp,
   concurrently: boolean
 ): Promise<void> {
-  if (!concurrently) {
-    await runServerSql(
-      client,
-      emitServerOperation(op, { concurrently: false })
-    );
-    return;
-  }
-  try {
-    await runServerSql(client, emitServerOperation(op));
-  } catch (err) {
-    if (!isConcurrentlyUnsupportedError(err)) throw err;
-    await runServerSql(
-      client,
-      emitServerOperation(op, { concurrently: false })
-    );
-  }
+  await runServerSql(client, emitServerOperation(op, { concurrently }));
 }
 
 export async function executeTablePlan(
@@ -233,8 +217,8 @@ export function postgres(
   let reusableCatalog: IntrospectedCatalog | undefined;
 
   const tablePhase = async (tx: SqlClient): Promise<void> => {
-    if (!skipAdvisoryLock) await runServerSql(tx, reconcileLockSql());
     await runServerSql(tx, lockTimeoutSql());
+    if (!skipAdvisoryLock) await runServerSql(tx, reconcileLockSql());
     await runServerSql(tx, createSchemaSql(client.dbScope.schema));
     const catalog =
       options?.preloadedCatalog !== undefined

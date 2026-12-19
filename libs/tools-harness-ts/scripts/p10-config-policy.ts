@@ -22,6 +22,7 @@ export const REQUIRED_COMPILER_OPTIONS: Readonly<Record<string, boolean>> = {
 const WEAKENING_OPTIONS: Readonly<Record<string, boolean>> = {
   noImplicitAny: false,
   strictNullChecks: false,
+  strictBuiltinIteratorReturn: false,
   strictFunctionTypes: false,
   strictBindCallApply: false,
   strictPropertyInitialization: false,
@@ -92,17 +93,41 @@ function isJson(value: unknown): value is Json {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function compilerOptionsOf(text: string): Json {
-  const parsed = ts.parseConfigFileTextToJson('tsconfig.json', text);
-  const options = isJson(parsed.config)
-    ? parsed.config['compilerOptions']
-    : undefined;
-  return isJson(options) ? options : {};
+function inheritsStrictBase(path: string, parent: unknown): boolean {
+  const depth = path.split('/').length - 1;
+  const prefix = depth === 0 ? './' : '../'.repeat(depth);
+  return (
+    parent === prefix + 'tsconfig.base.json' ||
+    (path !== 'tsconfig.paths.json' &&
+      parent === prefix + 'tsconfig.paths.json')
+  );
 }
 
 export function tsconfigViolations(path: string, text: string): string[] {
-  const options = compilerOptionsOf(text);
+  const parsed = ts.parseConfigFileTextToJson(path, text);
+  const config: unknown = parsed.config;
+  if (parsed.error || !isJson(config))
+    return [`${path}: invalid TypeScript configuration`];
+  const options = config['compilerOptions'] ?? {};
+  if (!isJson(options)) return [`${path}: invalid compilerOptions`];
   const isBase = path === 'tsconfig.base.json';
+  const issues: string[] = [];
+  if (
+    isBase
+      ? config['extends'] !== undefined
+      : !inheritsStrictBase(path, config['extends'])
+  )
+    issues.push(
+      `${path}: compiler settings must originate in tsconfig.base.json`
+    );
+  return [...issues, ...compilerOptionViolations(path, options, isBase)];
+}
+
+function compilerOptionViolations(
+  path: string,
+  options: Json,
+  isBase: boolean
+): string[] {
   const issues: string[] = [];
   for (const [name, required] of Object.entries(REQUIRED_COMPILER_OPTIONS)) {
     const value = options[name];

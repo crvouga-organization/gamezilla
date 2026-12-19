@@ -90,15 +90,30 @@ test('a package configuration may not weaken the base in any known way', () => {
     { strict: false },
     { noImplicitAny: false },
     { strictNullChecks: false },
+    { strictBuiltinIteratorReturn: false },
     { noCheck: true },
     { allowUnreachableCode: true },
     { noUncheckedIndexedAccess: false },
     { suppressImplicitAnyIndexErrors: true },
   ]) {
-    const text = JSON.stringify({ compilerOptions: weaker });
+    const text = JSON.stringify({
+      extends: '../../tsconfig.base.json',
+      compilerOptions: weaker,
+    });
     expect(tsconfigViolations('pkgs/a/tsconfig.tc.json', text).length).toBe(1);
   }
+  for (const text of [
+    '{}',
+    '{',
+    '{"extends":"./other.json"}',
+    '{"extends":["../../tsconfig.base.json","./override.json"]}',
+  ]) {
+    expect(
+      tsconfigViolations('pkgs/a/tsconfig.tc.json', text).length
+    ).toBeGreaterThan(0);
+  }
   const harmless = JSON.stringify({
+    extends: '../../tsconfig.base.json',
     compilerOptions: { strict: true, types: [] },
   });
   expect(tsconfigViolations('pkgs/a/tsconfig.tc.json', harmless)).toEqual([]);

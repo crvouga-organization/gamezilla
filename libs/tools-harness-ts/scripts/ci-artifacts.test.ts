@@ -198,6 +198,7 @@ function expectUploadStep({ file, step }: { file: string; step: Step }): void {
       'if-no-files-found': [
         'pr-load-${{ matrix.revision }}',
         'release-version',
+        'critical-coverage-${{ github.run_id }}-${{ github.run_attempt }}',
       ].includes(name)
         ? 'error'
         : 'ignore',

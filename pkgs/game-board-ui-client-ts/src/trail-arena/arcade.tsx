@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { TRAIL_PALETTE } from '@pkgs/game-ui-client-ts/game-tile/puzzle-art';
+import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { createMemo, For, Show } from 'solid-js';
 import { trailShapes } from './geometry';
 import styles from './trail-arena.module.css';
@@ -71,6 +72,7 @@ export function ArcadeMarkers(props: Props) {
   );
 }
 export function DriveControls(props: Props) {
+  const cue = useUiCue();
   return (
     <Show when={props.board.arcade}>
       <div class={styles['drive']}>
@@ -90,7 +92,10 @@ export function DriveControls(props: Props) {
                 onPointerUp={(e) => e.stopPropagation()}
                 onKeyDown={(e) => e.stopPropagation()}
                 disabled={!driver().enabled || driver().energy < 4}
-                onClick={() => driver().activate('boost')}
+                onClick={() => {
+                  cue('choose');
+                  driver().activate('boost');
+                }}
               >{t`Boost`}</button>
               <button
                 type="button"
@@ -98,7 +103,10 @@ export function DriveControls(props: Props) {
                 onPointerUp={(e) => e.stopPropagation()}
                 onKeyDown={(e) => e.stopPropagation()}
                 disabled={!driver().enabled || driver().energy < 3}
-                onClick={() => driver().activate('brake')}
+                onClick={() => {
+                  cue('choose');
+                  driver().activate('brake');
+                }}
               >{t`Brake`}</button>
             </div>
           )}

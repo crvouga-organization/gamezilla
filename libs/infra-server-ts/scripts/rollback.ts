@@ -1,8 +1,13 @@
-// @io-wall-ok timers network filesystem process environment locale
+// @io-wall-ok timers network filesystem process environment
 
 import { appendFileSync, readFileSync } from 'node:fs';
 import { isReadinessBody } from '../src/canary.ts';
-import { type Deployment, deploymentsOf } from '../src/cloudflare-wire.ts';
+import {
+  type Deployment,
+  deploymentsOf,
+  latestDeployment,
+  requireSameDeployment,
+} from '../src/cloudflare-wire.ts';
 import { isRollbackMessage } from '../src/promotion.ts';
 import { requireReleaseWorkflow } from '../src/release-context.ts';
 import {
@@ -52,18 +57,44 @@ function recordAbandoned(
   return abandoned;
 }
 
+export function abandonedVersions(
+  deployments: readonly Deployment[]
+): ReadonlySet<string | undefined> {
+  const ordered = [...deployments].sort(
+    (a, b) => Date.parse(a.created_on) - Date.parse(b.created_on)
+  );
+  return recordAbandoned(ordered, ordered.map(liveVersion));
+}
+
+function eligibleTargets(
+  deployments: readonly Deployment[]
+): readonly string[] {
+  const newest = latestDeployment(deployments);
+  const abandoned = abandonedVersions(deployments);
+  const full = deployments
+    .filter(
+      (entry) =>
+        entry.versions.length === 1 && entry.versions[0]?.percentage === 100
+    )
+    .sort((a, b) => Date.parse(b.created_on) - Date.parse(a.created_on));
+  const candidates = full
+    .flatMap((entry) => entry.versions.map((version) => version.version_id))
+    .filter((id) => !abandoned.has(id));
+  if (!newest) return [];
+  if (newest.versions.length === 1)
+    return candidates.filter((id) => id !== liveVersion(newest));
+  const prior = full[0]?.versions[0]?.version_id;
+  return prior &&
+    candidates.includes(prior) &&
+    newest.versions.some((v) => v.version_id === prior)
+    ? [prior]
+    : [];
+}
+
 export function rollbackTarget(
   deployments: readonly Deployment[]
 ): string | undefined {
-  const ordered = [...deployments].sort((a, b) =>
-    a.created_on.localeCompare(b.created_on)
-  );
-  const live = ordered.map(liveVersion);
-  const current = live.at(-1);
-  const abandoned = recordAbandoned(ordered, live);
-  return live.findLast(
-    (id) => id !== undefined && id !== current && !abandoned.has(id)
-  );
+  return eligibleTargets(deployments)[0];
 }
 
 export type RollbackResult = {
@@ -71,35 +102,63 @@ export type RollbackResult = {
   readonly to: string;
 };
 
+export async function verifyRollbackTraffic(
+  call: CloudflareCall,
+  path: string,
+  versionId: string
+): Promise<void> {
+  const latest = latestDeployment(deploymentsOf(await call('GET', path)));
+  if (
+    !latest ||
+    latest.versions.length !== 1 ||
+    latest.versions[0]?.version_id !== versionId ||
+    latest.versions[0]?.percentage !== 100 ||
+    !isRollback(latest)
+  ) {
+    throw new Error('Rollback traffic could not be confirmed');
+  }
+}
+
 export async function rollback(options: {
   readonly call: CloudflareCall;
   readonly accountId: string;
   readonly workerName: string;
   readonly versionId?: string;
+  readonly expectedDeployment?: Deployment;
 }): Promise<RollbackResult> {
   const path = `/accounts/${options.accountId}/workers/scripts/${options.workerName}/deployments`;
   const deployments = deploymentsOf(await options.call('GET', path));
-  const newest = [...deployments].sort((a, b) =>
-    b.created_on.localeCompare(a.created_on)
-  )[0];
-  const from = newest === undefined ? undefined : liveVersion(newest);
-  const to = options.versionId || rollbackTarget(deployments);
+  const newest = latestDeployment(deployments);
+  if (options.expectedDeployment)
+    requireSameDeployment(newest, options.expectedDeployment);
+  const targets = eligibleTargets(deployments);
+  const to = options.versionId || targets[0];
+  const from =
+    newest?.versions.length === 1
+      ? liveVersion(newest)
+      : newest?.versions.find((version) => version.version_id !== to)
+          ?.version_id;
   if (to === undefined) {
     throw new Error(
-      `${options.workerName} has no earlier healthy version to roll back to; pass a version id`
+      `${options.workerName} has no earlier healthy version to roll back to`
     );
   }
   if (!VERSION_ID.test(to)) {
     throw new Error(`'${to}' is not a Worker version id`);
   }
-  if (to === from) {
+  if (newest?.versions.length === 1 && to === from) {
     throw new Error(`${to} is already live on ${options.workerName}`);
   }
+  if (!targets.includes(to))
+    throw new Error(
+      'Rollback target was never fully deployed, was abandoned, or is unsafe for the current split'
+    );
   await options.call('POST', `${path}?force=true`, {
     strategy: 'percentage',
     versions: [{ version_id: to, percentage: 100 }],
     annotations: { [MESSAGE]: `rollback from ${from ?? 'none'} to ${to}` },
   });
+  await verifyRollbackTraffic(options.call, path, to);
   return { from, to };
 }
 
@@ -159,7 +218,7 @@ export function cloudflare(token: string): CloudflareCall {
       signal: AbortSignal.timeout(timeout),
     });
     const json: unknown = await response.json().catch(() => ({}));
-    if (!response.ok || fieldOf(json, 'success') === false) {
+    if (!response.ok || fieldOf(json, 'success') !== true) {
       const details = fieldOf(json, 'errors') ?? json;
       throw new Error(
         `Cloudflare ${method} ${path} answered ${String(response.status)}: ${JSON.stringify(details).slice(0, 500)}`
@@ -193,6 +252,8 @@ export async function healthy(
   try {
     const response = await send(url, {
       headers,
+      redirect: 'error',
+      cache: 'no-store',
       signal: AbortSignal.timeout(timeoutMs),
     });
     const answer = await response.text();

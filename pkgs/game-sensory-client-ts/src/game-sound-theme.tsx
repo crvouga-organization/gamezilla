@@ -24,7 +24,7 @@ import {
 } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
 import { onCleanup } from 'solid-js';
-import { endingGap, withFinalImpact } from './ending-cues';
+import { endingGap, withFinalImpact, withRatingLoss } from './ending-cues';
 import { createSuccessLadder } from './success-ladder';
 
 export function gameCueSoundFor(
@@ -291,7 +291,11 @@ function selectCueArc(
   const keepLaunch =
     launch.length > 0 &&
     (beats.length > 0 || top.some((cue) => LAUNCH_CONSEQUENCE_CUES.has(cue)));
-  return [...(keepLaunch ? launch : []), ...beats, ...top];
+  return [
+    ...(keepLaunch ? launch : []),
+    ...beats,
+    ...withRatingLoss(seen, top),
+  ];
 }
 
 export function createGameCuePort(args: {

@@ -1,9 +1,8 @@
 export const VERIFY_CI_COMMAND = 'turbo-ci-run.ts verify:ci';
 export const PR_DEADLINE_SECONDS = 120;
-export const RELEASE_CEILING_SECONDS = 600;
+export const RELEASE_CEILING_SECONDS = 300;
 export const NIGHTLY_CEILING_SECONDS = 3600;
 export const GOVERNANCE_FILE_CAP = 40;
-export const ALLOWED_PULL_REQUEST_SECRET = 'TURBO_TOKEN';
 export const MERGE_QUEUE_DEFERRAL = 'Verify Merge Queue';
 export const NIGHTLY_DEFERRAL = 'nightly stage';
 

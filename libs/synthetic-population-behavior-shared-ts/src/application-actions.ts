@@ -116,9 +116,11 @@ export async function configureProfile(
   profile: { readonly username: string; readonly avatar: string }
 ): Promise<void> {
   await configureUsername(driver, profile.username);
-  if (!(await driver.get(Handles.profileEditAvatar).isVisible()))
-    await driver.get(Handles.profileEdit).tap();
+  const avatar = driver.get(Handles.profileEditAvatar);
+  await avatar.wait('visible', { visibleOr: [Handles.profileEdit] });
+  if (!(await avatar.isVisible())) await driver.get(Handles.profileEdit).tap();
   await configureAvatar(driver, profile.avatar);
+  await avatar.wait('visible');
 }
 const GAME_RESULT_CLOSE = 'game-result-close';
 

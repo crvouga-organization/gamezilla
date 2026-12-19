@@ -3,8 +3,10 @@ import { describe, expect, test } from 'bun:test';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { createRecordingSqlClient } from '@pkgs/db-schema-root-shared-ts/fake-sql-client';
+import { indexFingerprintName } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { readSqliteCatalog } from '@pkgs/db-schema-sqlite-shared-ts/catalog';
+import { restoreSqliteUniqueIndexes } from '@pkgs/db-schema-sqlite-shared-ts/driver';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
 
@@ -80,6 +82,37 @@ function schemaSql(db: Database): unknown[] {
     .query(`SELECT type, name, sql FROM sqlite_master ORDER BY type, name`)
     .all();
 }
+
+test('unique key recovery retains NULL keys and rejects a partial namesake', async () => {
+  const { db, client } = openSqlite();
+  try {
+    await reconcileSqliteSchema(client, notesSlice);
+    const key = indexFingerprintName('notes_tags', ['note_id', 'label'], true);
+    db.run(`DROP INDEX "${key}"`);
+    db.run(`INSERT INTO notes_tags (id, note_id, label) VALUES
+        ('a', 'note', 'same'), ('b', 'note', 'same'),
+        ('c', 'note', NULL), ('d', 'note', NULL)`);
+    await restoreSqliteUniqueIndexes(client, [notesSlice]);
+    expect(db.query('SELECT id FROM notes_tags ORDER BY id').all()).toEqual([
+      { id: 'b' },
+      { id: 'c' },
+      { id: 'd' },
+    ]);
+    client.clear();
+    await restoreSqliteUniqueIndexes(client, [notesSlice]);
+    expect(client.runCalls).toEqual([]);
+    db.run(`DROP INDEX "${key}"`);
+    db.run(
+      `CREATE UNIQUE INDEX "${key}" ON notes_tags (note_id, label) WHERE deleted_at IS NULL`
+    );
+    await expect(
+      restoreSqliteUniqueIndexes(client, [notesSlice])
+    ).rejects.toThrow('unique index is missing or invalid');
+    expect(client.runCalls).toEqual([]);
+  } finally {
+    db.close();
+  }
+});
 
 describe('declared-only reconcile reads only what it owns', () => {
   test('steady-state work is the same with or without unrelated tables', async () => {

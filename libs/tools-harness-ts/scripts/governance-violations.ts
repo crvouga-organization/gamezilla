@@ -1,5 +1,4 @@
 import {
-  ALLOWED_PULL_REQUEST_SECRET,
   MERGE_QUEUE_DEFERRAL,
   NIGHTLY_CEILING_SECONDS,
   NIGHTLY_DEFERRAL,
@@ -7,11 +6,14 @@ import {
   RELEASE_CEILING_SECONDS,
   VERIFY_CI_COMMAND,
 } from './factory-limits';
-import { isNumber, isRecord, isString } from './json-narrow';
+import { isNumber, isRecord } from './json-narrow';
 import { runBodies } from './workflow-run-bodies';
 
-const PULL_REQUEST_SECRET_EXCEPTIONS = new Set([
-  '.github/workflows/mobile.yml',
+const REVIEW_EVENTS = new Set([
+  'pull_request',
+  'pull_request_target',
+  'pull_request_review',
+  'pull_request_review_comment',
 ]);
 
 export const REQUIRED_GOVERNANCE_PATHS: readonly string[] = [
@@ -52,6 +54,8 @@ export function governanceInvariantViolations(
       problems.push(`${path} was deleted or could not be read`);
       continue;
     }
+    if (path.startsWith('.github/workflows/'))
+      problems.push(...workflowSecretFailures(path, text));
     problems.push(...fileViolations(path, text));
   }
   return problems;
@@ -75,22 +79,139 @@ function fileViolations(path: string, text: string): readonly string[] {
 function otherFileViolations(path: string, text: string): readonly string[] {
   if (path.includes('/required-checks/') && path.endsWith('.json'))
     return requiredCheckViolations(path, text);
-  if (pullRequestWorkflow(path, text)) return secretViolations(path, text);
   return [];
 }
 
-function pullRequestWorkflow(path: string, text: string): boolean {
+function workflowEvents(on: unknown): readonly string[] {
+  if (typeof on === 'string') return [on];
+  if (Array.isArray(on))
+    return on.filter(
+      (event: unknown): event is string => typeof event === 'string'
+    );
+  return isRecord(on) ? Object.keys(on) : [];
+}
+
+function readsSecrets(root: unknown): boolean {
+  const nodes: unknown[] = [root];
+  const maxExpandedNodes = 50000;
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i];
+    if (typeof node === 'string' && /\$\{\{[\s\S]*?\bsecrets\b/i.test(node))
+      return true;
+    if (isRecord(node) && Object.hasOwn(node, 'secrets')) return true;
+    const children: unknown[] = Array.isArray(node)
+      ? node
+      : isRecord(node)
+        ? Object.values(node)
+        : [];
+    if (nodes.length + children.length > maxExpandedNodes) return true;
+    nodes.push(...children);
+  }
+  return false;
+}
+
+const MOBILE = '.github/workflows/mobile.yml';
+const INTERNAL_SIGNING =
+  "github.ref == 'refs/heads/main' && github.event_name != 'pull_request'";
+const PRODUCTION_SIGNING =
+  "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.testflight_only && inputs.promote_play_version_code != ''";
+
+function signingPermissions(
+  permissions: unknown,
+  required: readonly string[]
+): boolean {
   return (
-    path.startsWith('.github/workflows/') &&
-    /\bpull_request:\s/.test(text) &&
-    !PULL_REQUEST_SECRET_EXCEPTIONS.has(path)
+    isRecord(permissions) &&
+    permissions['contents'] === 'read' &&
+    Object.keys(permissions).length === required.length + 1 &&
+    required.every((name) => permissions[name] === 'write')
   );
 }
 
+function mobileAccess(id: string, job: unknown): boolean {
+  if (!isRecord(job)) return false;
+  const permissions = job['permissions'];
+  if (id === 'mobile-play-promote')
+    return (
+      job['environment'] === 'mobile-production' &&
+      job['if'] === PRODUCTION_SIGNING &&
+      signingPermissions(permissions, ['id-token']) &&
+      !readsSecrets(job)
+    );
+  if (['mobile-play', 'mobile-testflight'].includes(id))
+    return (
+      job['environment'] === 'mobile-internal' &&
+      job['if'] === INTERNAL_SIGNING &&
+      signingPermissions(permissions, [
+        'id-token',
+        'attestations',
+        'artifact-metadata',
+      ])
+    );
+  return permissions === undefined && !readsSecrets(job);
+}
+
+function mobilePolicy(
+  settings: Readonly<Record<string, unknown>>,
+  jobs: unknown,
+  events: readonly string[]
+): string[] {
+  const permissions = settings['permissions'];
+  if (
+    !isRecord(permissions) ||
+    permissions['contents'] !== 'read' ||
+    Object.keys(permissions).length !== 1
+  )
+    return ['Mobile build permissions must be read-only'];
+  if (
+    !isRecord(jobs) ||
+    !events.includes('pull_request') ||
+    !events.every((event) =>
+      ['pull_request', 'push', 'workflow_dispatch'].includes(event)
+    )
+  )
+    return ['Unexpected mobile triggers or missing jobs'];
+  return Object.entries(jobs)
+    .filter(([id, job]) => !mobileAccess(id, job))
+    .map(([id]) => 'Unauthorized mobile job access: ' + id);
+}
+
+function secretJobs(path: string, jobs: unknown): string[] {
+  const problems: string[] = [];
+  if (!isRecord(jobs)) return problems;
+  for (const [id, job] of Object.entries(jobs)) {
+    if (readsSecrets(job))
+      problems.push(path + ' references secrets in pull request job ' + id);
+  }
+  return problems;
+}
+
+function workflowSecretFailures(path: string, text: string): string[] {
+  try {
+    const workflow: unknown = Bun.YAML.parse(text);
+    if (!isRecord(workflow)) return [path + ' is not a workflow mapping'];
+    const { jobs, ...settings } = workflow;
+    const events = workflowEvents(settings['on']);
+    if (
+      !events.some((event) => REVIEW_EVENTS.has(event)) &&
+      path !== MOBILE &&
+      path !== '.github/workflows/verify-pr.yml'
+    )
+      return [];
+    const problems =
+      path === MOBILE
+        ? mobilePolicy(settings, jobs, events)
+        : secretJobs(path, jobs);
+    if (readsSecrets(settings))
+      problems.push(path + ' exposes secrets outside jobs');
+    return problems;
+  } catch {
+    return [path + ' could not be parsed for secret access'];
+  }
+}
+
 function verifyWorkflowViolations(text: string): readonly string[] {
-  const problems: string[] = [
-    ...secretViolations('.github/workflows/verify-pr.yml', text),
-  ];
+  const problems: string[] = [];
   if (!runBodies(text).some((body) => body.includes(VERIFY_CI_COMMAND)))
     problems.push(`verify:end must run ${VERIFY_CI_COMMAND}`);
   const deadlines = [
@@ -100,20 +221,10 @@ function verifyWorkflowViolations(text: string): readonly string[] {
     problems.push('verify-pr.yml must set VERIFY_DEADLINE_SECONDS');
   for (const deadline of deadlines) {
     const seconds = Number(deadline[1]);
-    if (seconds > PR_DEADLINE_SECONDS)
+    if (seconds <= 0 || seconds > PR_DEADLINE_SECONDS)
       problems.push(
         `VERIFY_DEADLINE_SECONDS ${String(seconds)} exceeds ${String(PR_DEADLINE_SECONDS)}`
       );
-  }
-  return problems;
-}
-
-function secretViolations(path: string, text: string): readonly string[] {
-  const problems: string[] = [];
-  for (const match of text.matchAll(/\bsecrets\.([A-Z0-9_]+)/g)) {
-    const name = match[1] ?? '';
-    if (name !== ALLOWED_PULL_REQUEST_SECRET)
-      problems.push(`${path} references secrets.${name}`);
   }
   return problems;
 }
@@ -229,7 +340,12 @@ function stageBudgetViolations(
 }
 
 function withinNumber(value: unknown, limit: number): boolean {
-  return isNumber(value) && value <= limit;
+  return (
+    isNumber(value) &&
+    Number.isSafeInteger(value) &&
+    value > 0 &&
+    value <= limit
+  );
 }
 
 function ceilingViolation(
@@ -251,8 +367,8 @@ function requiredCheckNameViolations(
 ): readonly string[] {
   if (
     isRecord(checks) &&
-    isString(checks['verify:end']) &&
-    isString(checks['factory-scope'])
+    checks['verify:end'] === 'verify-pr.yml' &&
+    checks['factory-scope'] === 'factory-scope.yml'
   )
     return [];
   return [`${path} required checks must keep verify:end and factory-scope`];
@@ -284,12 +400,15 @@ function requiredCheckViolations(
   path: string,
   text: string
 ): readonly string[] {
+  const check = parsedBudget(text);
+  if (typeof check === 'string' || check['integration_id'] !== 15368)
+    return [`${path} must pin GitHub Actions`];
   if (path.endsWith('/factory-scope.json'))
-    return text.includes('"context": "factory-scope"')
+    return check['context'] === 'factory-scope'
       ? []
       : ['factory-scope required check was renamed'];
   if (path.endsWith('/verify-end.json'))
-    return text.includes('"context": "verify:end"')
+    return check['context'] === 'verify:end'
       ? []
       : ['verify:end required check was renamed'];
   return [`${path} would add a required check`];

@@ -152,6 +152,8 @@ function releasePorts(accountId: string): ReleasePorts {
     probe: async (url, timeoutMs) => {
       try {
         const response = await fetch(url, {
+          redirect: 'error',
+          cache: 'no-store',
           signal: AbortSignal.timeout(timeoutMs),
         });
         if (response.status !== 200) return false;

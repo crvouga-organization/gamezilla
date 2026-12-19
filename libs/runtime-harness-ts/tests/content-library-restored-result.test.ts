@@ -15,7 +15,12 @@ const SAVED: readonly [string, string] = [
 
 const SCREENS: Record<string, readonly string[]> = {
   solved: ['content-attempt', SAVED[0], RESULT_CLOSE, Handles.navBack],
-  attempt: ['content-attempt', SAVED[0], Handles.navBack],
+  attempt: [
+    'content-attempt',
+    SAVED[0],
+    'content-open-progress',
+    Handles.navBack,
+  ],
   choices: [Handles.gameChoices, Handles.gameChoice('puzzle-history')],
   history: ['content-library', 'content-library-history', Handles.navBack],
 };
@@ -28,6 +33,7 @@ const AFTER_TAP: Record<string, string> = {
 
 function restoredSolvedAttempt() {
   let screen = 'solved';
+  let confirmedSave = false;
   const taps: string[] = [];
   const unused = (): never => {
     throw new Error('Unexpected driver operation');
@@ -62,6 +68,8 @@ function restoredSolvedAttempt() {
         if (!shown(id)) throw new Error(`${id} is not on ${screen}`);
         if (screen === 'solved' && id !== RESULT_CLOSE)
           throw new Error('solid-dom: element is occluded by a modal scrim');
+        if (id === Handles.navBack && !confirmedSave)
+          throw new Error('Leaving an attempt without checking the save');
         screen = requirePresent(AFTER_TAP[id], `where ${id} leads`);
       },
       expect: {
@@ -72,8 +80,9 @@ function restoredSolvedAttempt() {
           if (shown(id)) throw new Error(`${id} is still on ${screen}`);
         },
         text: async (text) => {
-          if (id !== SAVED[0] || text !== SAVED[1])
+          if (!shown(id) || id !== SAVED[0] || text !== SAVED[1])
             throw new Error(`${id} does not read ${String(text)}`);
+          confirmedSave = true;
         },
       },
     }),

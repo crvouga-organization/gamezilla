@@ -5,6 +5,8 @@ import {
   rewritesRowsUnderLock,
   tablesNeedingRowBound,
 } from '@pkgs/db-schema-postgres-shared-ts/lock-budget';
+import { assertLockBudget } from '@pkgs/db-schema-postgres-shared-ts/locked-table-phase';
+import { createRecordingSqlClient } from '@pkgs/db-schema-root-shared-ts/fake-sql-client';
 import { asSchemaIdent } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
 import type { ServerOperation } from '@pkgs/db-schema-root-shared-ts/operations';
 
@@ -48,4 +50,15 @@ describe('lock budget', () => {
     expect(lockBudgetDrift([widen], new Map())).toHaveLength(1);
     expect(lockBudgetDrift([add, constant], new Map())).toEqual([]);
   });
+});
+
+test('a rewrite locks out writers before counting and refuses missing size evidence', async () => {
+  const client = createRecordingSqlClient();
+  await expect(assertLockBudget(client, [computed])).rejects.toThrow(
+    'invalid row count for entries'
+  );
+  expect(client.calls.map((call) => call.sql)).toEqual([
+    'LOCK TABLE entries IN SHARE ROW EXCLUSIVE MODE',
+    expect.stringContaining('SELECT count(*)'),
+  ]);
 });
