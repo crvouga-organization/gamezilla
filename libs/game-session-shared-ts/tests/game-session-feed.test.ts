@@ -185,6 +185,118 @@ test('the start, each move and the end are told, a move credited to whose turn i
   ]);
 });
 
+const e4 = { uci: 'e2e4', san: 'e4' };
+const e5 = { uci: 'e7e5', san: 'e5' };
+
+test('shared-device moves stay distinct from bot replies and named seats', () => {
+  const local = session({
+    ...playing,
+    sides: ['white', 'black', 'red', 'blue'],
+    black: { kind: 'local', person: '' },
+    red: { kind: 'local', person: '' },
+    blue: { kind: 'local', person: '' },
+    ready: ['white'],
+  });
+  expect(
+    feedOf(
+      changed(local),
+      progressed({ ...local, turn: 'black' }, 0, [{ uci: 'e2', san: 'e2' }]),
+      progressed({ ...local, turn: 'red' }, 1, [{ uci: 'a4', san: 'a4' }]),
+      progressed({ ...local, turn: 'blue' }, 2, [{ uci: 'e8', san: 'e8' }])
+    ).slice(2)
+  ).toEqual([
+    { kind: 'game-move', personId: 'alice', move: 'e2', moves: 1 },
+    { kind: 'game-move', personId: null, local: true, move: 'a4', moves: 1 },
+    { kind: 'game-move', personId: null, local: true, move: 'e8', moves: 1 },
+  ]);
+  const bot = session({
+    ...playing,
+    mode: 'vs-bot',
+    turn: 'black',
+    black: { kind: 'bot', person: '' },
+    moves: [e4],
+  });
+  expect(
+    feedOf(changed(bot), progressed({ ...bot, turn: 'white' }, 1, [e5])).at(-1)
+  ).toEqual({ kind: 'game-move', personId: null, move: 'e5', moves: 1 });
+});
+
+test('a negotiated takeback separates the original move from its replacement after approval', () => {
+  const moved = session({ ...playing, turn: 'black', moves: [e4] });
+  const pending = { ...moved, undoApprovals: ['alice'] };
+  const restored = session({ ...playing, rewound: true, revision: 1 });
+  expect(
+    feedOf(
+      changed(playing),
+      progressed(moved, 0, [e4]),
+      changed(pending),
+      changed(restored, 'bob'),
+      changed(restored),
+      progressed({ ...restored, turn: 'black' }, 0, [
+        { uci: 'd2d4', san: 'd4' },
+      ])
+    ).slice(2)
+  ).toEqual([
+    { kind: 'game-move', personId: 'alice', move: 'e4', moves: 1 },
+    { kind: 'game-takeback', moves: 1 },
+    { kind: 'game-move', personId: 'alice', move: 'd4', moves: 1 },
+  ]);
+});
+
+test('a superseded request and a new game do not announce takebacks', () => {
+  const moved = session({ ...playing, turn: 'black', moves: [e4] });
+  const events = feedOf(
+    changed(moved),
+    changed({ ...moved, undoApprovals: ['alice'] }),
+    progressed(playing, 1, [e5]),
+    changed({
+      ...playing,
+      moves: [e4, e5],
+      status: 'completed',
+      outcome: 'draw',
+    }),
+    changed(session({ id: 'g2' }))
+  );
+  expect(events.some((event) => event.kind === 'game-takeback')).toBe(false);
+});
+
+test('successive solo takebacks each include every removed bot reply', () => {
+  const solo = session({
+    ...playing,
+    mode: 'vs-bot',
+    black: { kind: 'bot', person: '' },
+  });
+  const first = { ...solo, moves: [e4, e5] };
+  const second = {
+    ...first,
+    moves: [
+      ...first.moves,
+      { uci: 'g1f3', san: 'Nf3' },
+      { uci: 'b8c6', san: 'Nc6' },
+    ],
+  };
+  expect(
+    feedOf(
+      changed(second),
+      changed({ ...first, rewound: true, revision: 1 }),
+      changed({ ...solo, rewound: true, revision: 2 })
+    ).slice(2)
+  ).toEqual([
+    { kind: 'game-takeback', moves: 2 },
+    { kind: 'game-takeback', moves: 2 },
+  ]);
+});
+
+test('older pass-and-play logs without a rewind marker still explain a removed move', () => {
+  const local = session({ ...playing, black: { kind: 'local', person: '' } });
+  expect(
+    feedOf(
+      changed({ ...local, moves: [e4, e5] }),
+      changed({ ...local, turn: 'black', moves: [e4], revision: 1 })
+    ).slice(2)
+  ).toEqual([{ kind: 'game-takeback', moves: 1 }]);
+});
+
 test('a draw and a cancelled game are told as such', () => {
   const drawn = { ...playing, status: 'completed' as const, outcome: 'draw' };
   const cancelled = {

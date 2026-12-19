@@ -92,13 +92,21 @@ function endedEvent(after: GameSession): SpaceFeedEvent {
   };
 }
 
-function moved(before: GameSession, after: GameSession): SpaceFeedEvent | null {
+function moveChange(
+  before: GameSession,
+  after: GameSession
+): SpaceFeedEvent | null {
+  const removed = before.moves.length - after.moves.length;
+  if (removed > 0 && before.status === 'active' && after.status === 'active')
+    return { kind: 'game-takeback', moves: removed };
   const added = after.moves.slice(before.moves.length);
   const last = added.at(-1);
   if (last === undefined) return null;
+  const player = before[before.turn];
   return {
     kind: 'game-move',
-    personId: personOf(before[before.turn]),
+    personId: personOf(player),
+    ...(player.kind === 'local' ? { local: true } : {}),
     move: last.san,
     moves: added.length,
   };
@@ -124,7 +132,7 @@ function playChanges(
   const events: SpaceFeedEvent[] = [];
   if (before.status === 'configuring' && after.status === 'active')
     events.push({ kind: 'game-started' });
-  const move = moved(before, after);
+  const move = moveChange(before, after);
   if (move !== null) events.push(move);
   if (
     after.drawOfferedBy !== '' &&
