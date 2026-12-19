@@ -95,8 +95,7 @@ function BreakdownDescription(props: { dimension: Dimension }): JSX.Element {
       <Narrative purpose="metadata" update="event">
         <Trans>
           Compare the latest 10 games with the 10 before them. Runs count only
-          dated results in this selection, including bots. Ties show the most
-          recent run.
+          dated results in this selection. Ties show the most recent run.
         </Trans>
       </Narrative>
     );

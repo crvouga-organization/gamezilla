@@ -38,6 +38,7 @@ import {
   type HistoryLine,
   personalGame,
 } from './history-explorer';
+import { type GameType, useGameType } from './history-game-type';
 import { Performance, type PerformanceView } from './history-performance';
 import { type RatingSample, ratingText } from './history-ratings';
 import { useHistorySearch } from './use-history-search';
@@ -53,6 +54,7 @@ export type GameHistoryPlayer = {
 export type GameHistoryOutcome = 'won' | 'lost' | 'draw' | 'cancelled' | 'team';
 
 export type GameHistoryRow = {
+  readonly matched?: boolean;
   readonly team?: boolean | undefined;
   readonly saved?: boolean;
   readonly id: string;
@@ -73,6 +75,9 @@ export type GameHistoryRow = {
 };
 
 export type GameHistoryScreenViewProps = {
+  modeControl?: (() => JSX.Element) | undefined;
+  readonly gameType?: GameType;
+  readonly onGameType?: (value: GameType) => void;
   readonly onWeekly?: () => void;
   readonly bookmarks?: SavedGames | undefined;
   readonly onLoadMore?: (() => void) | undefined;
@@ -414,6 +419,7 @@ export function GameHistoryScreenView(
           }
           dataSet={{ component: 'GameHistoryScreen' }}
         >
+          {props.modeControl?.()}
           <ArchiveControls
             bookmarks={props.bookmarks}
             populated={props.records.length > 0}
@@ -434,14 +440,17 @@ function useHistoryBrowser(history: GameHistoryScreenViewProps) {
   const change = (next: HistoryLine) => (history.onLine ?? setLine)(next);
   const [localQuery, setLocalQuery] = createSignal('');
   const query = () => history.query ?? localQuery();
-  const { term, matches, totals } = useHistorySearch(history, query);
+  const type = useGameType(history);
+  const { term, matches, totals } = useHistorySearch(history, query, type);
   const [localFilter, setFilter] = createSignal<HistoryFilter>('all');
   return {
     line,
     change,
     query,
     setLocalQuery,
-    searching: () => Boolean(term()) || !!history.bookmarks?.active(),
+    typeControl: type.control,
+    searching: () =>
+      type.active() || Boolean(term()) || !!history.bookmarks?.active(),
     matches,
     totals,
     localFilter,
@@ -463,6 +472,7 @@ function HistoryBrowser(props: HistoryBrowserProps): JSX.Element {
         query={browser.query()}
         edit={props.history.onQuery ?? browser.setLocalQuery}
       />
+      {browser.typeControl()}
       <OlderGames
         loading={props.history.loading}
         onLoadMore={props.history.onLoadMore}

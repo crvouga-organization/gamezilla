@@ -41,6 +41,8 @@ import {
 } from './game-replay-screen-view';
 import { finalBalance } from './history-clock';
 import { explorePosition, type HistoryLine } from './history-explorer';
+import type { GameType } from './history-game-type';
+import { useHistoryMode } from './history-mode';
 import type { PerformanceView } from './history-performance';
 import { historyPublicLog } from './history-public-log';
 import { replayNotation } from './replay-notation';
@@ -335,6 +337,7 @@ function RecordStudy(props: {
   );
 }
 type HistoryProps = {
+  modeControl?: (() => JSX.Element) | undefined;
   gameId: string;
   onBack: () => void;
   backLabel?: string | undefined;
@@ -351,7 +354,12 @@ function useArchiveSelection(model: ReturnType<typeof useGameRecords>) {
       close();
     });
   }
-  return { performance, setPerformance, line, setLine, rows, explore };
+  function back() {
+    if (performance()) return () => setPerformance(null);
+    if (line()) return () => setLine(null);
+    return undefined;
+  }
+  return { performance, setPerformance, line, setLine, rows, explore, back };
 }
 
 function useHistoryList(
@@ -362,8 +370,9 @@ function useHistoryList(
 ) {
   const choices = useGameChoicesName();
   const [filter, setFilter] = createSignal<HistoryFilter>('all');
+  const [gameType, setGameType] = createSignal<GameType>('all');
   const [query, setQuery] = createSignal('');
-  const { performance, setPerformance, line, setLine, rows, explore } =
+  const { performance, setPerformance, line, setLine, rows, explore, back } =
     useArchiveSelection(model);
   const names = useHistoryNames(
     () => Boolean(query().trim()) || performance()?.dimension === 'player',
@@ -372,21 +381,12 @@ function useHistoryList(
   const show = () => (
     <>
       <DefineBackButton
-        onPress={
-          performance()
-            ? () => setPerformance(null)
-            : line()
-              ? () => setLine(null)
-              : props.onBack
-        }
-        label={
-          performance() || line()
-            ? t`Game history`
-            : (props.backLabel ?? choices())
-        }
+        onPress={back() ?? props.onBack}
+        label={back() ? t`Game history` : (props.backLabel ?? choices())}
       />
       <DefineSpaceTitle title={t`Game history`} />
       <GameHistoryScreenView
+        modeControl={props.modeControl}
         onWeekly={weekly}
         bookmarks={model.bookmarks}
         loading={model.isLoading()}
@@ -400,6 +400,8 @@ function useHistoryList(
         filter={filter()}
         onFilter={setFilter}
         names={names()}
+        gameType={gameType()}
+        onGameType={setGameType}
         query={query()}
         onQuery={setQuery}
         people={PEOPLE}
@@ -471,8 +473,9 @@ function AllowedGameHistory(props: HistoryProps): JSX.Element {
 export function GameHistory(props: HistoryProps): JSX.Element {
   const space = useSpaceRoomSessionId();
   const owner = useMyId();
+  const mode = useHistoryMode(() => props.gameId);
   const scope = createMemo(() =>
-    JSON.stringify([owner(), space(), props.gameId])
+    JSON.stringify([owner(), space(), mode.gameId()])
   );
   const decision = useSpaceDecision(
     () => space() ?? '',
@@ -495,7 +498,8 @@ export function GameHistory(props: HistoryProps): JSX.Element {
       <Show when={scope()} keyed>
         {(_scope) => (
           <AllowedGameHistory
-            gameId={props.gameId}
+            gameId={mode.gameId()}
+            modeControl={mode.control}
             onBack={props.onBack}
             backLabel={props.backLabel}
           />

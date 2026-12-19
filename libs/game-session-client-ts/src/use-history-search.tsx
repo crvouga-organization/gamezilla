@@ -79,7 +79,8 @@ function dateFilter(query: string) {
 
 export function useHistorySearch(
   props: GameHistoryScreenViewProps,
-  query: () => string
+  query: () => string,
+  type?: { active: () => boolean; accepts: (row: GameHistoryRow) => boolean }
 ) {
   const term = createMemo(() =>
     query().trim().replace(/\s+/g, ' ').normalize('NFC').toLowerCase()
@@ -96,7 +97,10 @@ export function useHistorySearch(
     props.records.map((record) => searchableText(record, props.names))
   );
   const matches = createMemo(() => {
-    if (!term()) return props.records;
+    if (!term())
+      return type?.active()
+        ? props.records.filter(type.accepts)
+        : props.records;
     const period = date();
     const playerOnly = remaining().startsWith('@');
     const text = remaining().replace(/^@/, '');
@@ -104,6 +108,7 @@ export function useHistorySearch(
       ? (_row: GameHistoryRow, i: number) => index()[i]?.includes(text)
       : ratingRange(text);
     return props.records.flatMap((row, i) => {
+      if (type && !type.accepts(row)) return [];
       if (period && !period.matches(localDay(row))) return [];
       if (!text) return [row];
       if (filter) return filter(row, i) ? [row] : [];
@@ -111,7 +116,7 @@ export function useHistorySearch(
     });
   });
   const totals = createMemo(() => {
-    if (!term()) return props.statistics;
+    if (!term() && !type?.active()) return props.statistics;
     return countOutcomes(matches());
   });
   return { term, matches, totals };
