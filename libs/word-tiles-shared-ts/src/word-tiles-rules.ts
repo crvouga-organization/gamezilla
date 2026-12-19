@@ -148,7 +148,7 @@ export const wordTilesHands: DealtHandsRules = {
   proposals: exampleProposals,
 };
 
-async function prepareWordTiles(): Promise<void> {
+export async function prepareWordTiles(): Promise<void> {
   await Promise.all([
     loadLexicon(DEFAULT_LEXICON_KEY),
     loadLexicon(SHORT_LEXICON.key),
