@@ -12,7 +12,7 @@ export type Entry = StudyPath & {
   readonly result: 'branch' | 'retry' | 'solved';
 };
 const LIMIT = 48;
-export const MAX_PLIES = 64;
+export const MAX_PLIES = 512;
 
 function isEntry(value: unknown): value is Entry {
   if (

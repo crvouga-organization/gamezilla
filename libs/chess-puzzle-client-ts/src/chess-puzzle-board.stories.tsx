@@ -24,7 +24,9 @@ import {
   withChessPreferences,
   withChessPuzzleBoardContext,
 } from './chess-puzzle-story.example';
+import { ChessStudy } from './chess-study';
 import { puzzleRectangle } from './puzzle-rectangle.example';
+import { START } from './study-lines';
 
 function viewOverride(value: unknown): Partial<PuzzlePlayStoryArgs> {
   if (typeof value !== 'object' || value === null || Array.isArray(value))
@@ -170,5 +172,23 @@ export const KeyboardHelp: Story = {
     await expect(
       canvas.getByText('Arrows to move, Enter to choose, Escape to cancel.')
     ).toBeVisible();
+  },
+};
+
+export const StudyAnalysis: Story = {
+  decorators: [withChessPreferences({})],
+  render: () => <ChessStudy position={START} onExit={() => undefined} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await canvas.findByTestId('study-lines'));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Show engine' })
+    );
+    await waitFor(async () => {
+      await expect(canvas.getByText(/White’s perspective/)).toBeVisible();
+      await expect(
+        canvas.getAllByRole('button', { name: /^[+−-]?\d+\.\d+ ·/ })
+      ).toHaveLength(2);
+    });
   },
 };

@@ -13,7 +13,6 @@ import type {
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 import { useChessBoardLook } from './chess-board-preferences';
@@ -30,6 +29,7 @@ import {
   type StudyState,
   useStudySession,
 } from './study-session';
+import { StudyTools } from './study-tools';
 
 type StudyProps = {
   readonly open: (session: Session) => void;
@@ -342,6 +342,14 @@ function StudyAside(props: ActiveProps): JSX.Element {
     <Section purpose="workflow">
       <Show when={!s.practice}>
         <BranchHistory state={s} />
+        <StudyTools
+          state={s}
+          load={(line) => {
+            if (line.actions.length)
+              props.book.save({ ...line, result: 'branch' });
+            props.open(analysis(line.position, line.actions));
+          }}
+        />
       </Show>
       <Show when={s.practice && s.moves().length > 0}>
         <Narrative purpose="identifier">
