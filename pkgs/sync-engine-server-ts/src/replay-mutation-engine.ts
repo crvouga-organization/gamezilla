@@ -238,6 +238,7 @@ async function applyReplayMutationInTxn(args: {
   const tx = wrappedMutationTx(deps, wrapped, auth, m.id);
   const authorizeP = startAuthorize({ deps, m, parsedValue, tx, env });
   if (!(await claimP)) {
+    await authorizeP.catch(() => undefined);
     await deps.rewind();
     return duplicateVerdict(txc, deps, m);
   }
