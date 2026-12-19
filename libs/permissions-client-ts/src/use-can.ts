@@ -21,12 +21,25 @@ import type { AccessScopeAccessor } from './use-permission-subject';
 import { usePermissionInputs } from './use-permission-subject';
 import { usePrivacyDecision } from './use-privacy-decision';
 
+export function useLimitRead(
+  key: AppLimit,
+  used: Accessor<number>
+): {
+  readonly decision: Accessor<Decision>;
+  readonly isLoading: Accessor<boolean>;
+} {
+  const { policy, subject, isLoading } = usePermissionInputs();
+  return {
+    decision: () => decideLimit(policy(), subject(), key, used()),
+    isLoading,
+  };
+}
+
 export function useLimitDecision(
   key: AppLimit,
   used: Accessor<number>
 ): Accessor<Decision> {
-  const { policy, subject } = usePermissionInputs();
-  return () => decideLimit(policy(), subject(), key, used());
+  return useLimitRead(key, used).decision;
 }
 
 export function useUnfinishedGamesDecision(

@@ -119,12 +119,6 @@ async function runBatch(
   deps: RunQueryDeps,
   items: readonly QueryBatchItem[]
 ): Promise<BatchResponse[]> {
-  if (items.length > 1) {
-    requestReadSharing.setBatchQueryNames(
-      deps.db,
-      new Set(items.map((item) => item.name))
-    );
-  }
   const responses = new Array<BatchResponse>(items.length);
   const parallel: IndexedItem[] = [];
   const transactional: IndexedItem[] = [];
@@ -157,7 +151,8 @@ async function runBatch(
 
 export type MountQueryRoutesDeps = {
   readonly resolveAuth: (
-    request: Request
+    request: Request,
+    sql?: SqlClient
   ) => Promise<SyncAppAuth | AuthErrorBody>;
   readonly getSql: () => SqlClient;
   readonly queries: QueryRegistry;
@@ -171,6 +166,37 @@ export type MountQueryRoutesDeps = {
   readonly wrapQueryBatchDb?: (db: SqlClient) => SqlClient;
 };
 
+function buildRunQueryDeps(
+  deps: MountQueryRoutesDeps,
+  scopedDb: SqlClient,
+  auth: SyncAppAuth,
+  now: () => Date
+): RunQueryDeps {
+  const db =
+    deps.wrapQueryBatchDb === undefined
+      ? scopedDb
+      : deps.wrapQueryBatchDb(scopedDb);
+  return {
+    db,
+    registry: deps.queries,
+    ...(deps.runners === undefined ? {} : { runners: deps.runners }),
+    ...(deps.composed === undefined ? {} : { composed: deps.composed }),
+    auth: { ...auth, now },
+    nextCheckpoint: deps.nextCheckpoint,
+    ...(deps.strictQueryLimits === true ? { strictQueryLimits: true } : {}),
+    ...(deps.onQueryTruncated === undefined
+      ? {}
+      : { onTruncated: deps.onQueryTruncated }),
+    ...(deps.sharedQueryCache === undefined
+      ? {}
+      : {
+          sharedQueryCache: deps.sharedQueryCache,
+          batchTopicSeqs: new Map<Topic, string | null>(),
+          batchTopicSeqPromises: new Map<Topic, Promise<string | null>>(),
+        }),
+  };
+}
+
 export function mountQueryRoutes(
   app: Hono<{ Variables: SyncSqlVariables }>,
   deps: MountQueryRoutesDeps
@@ -180,38 +206,22 @@ export function mountQueryRoutes(
     const scopedDb = withScopedRequestCache(resolveRequestSql(c, deps.getSql));
     const protocolErr = assertSyncProtocol(c.req.raw);
     if (protocolErr !== null) return c.json(protocolErr, 401);
-    const auth = await deps.resolveAuth(c.req.raw);
+    const body = await c.req.json().catch(() => null);
+    const parsed = parseQueryBatchBody(body);
+    if (parsed !== null && parsed.queries.length > 0) {
+      requestReadSharing.setBatchQueryNames(
+        scopedDb,
+        new Set(parsed.queries.map((item) => item.name))
+      );
+    }
+    const auth = await deps.resolveAuth(c.req.raw, scopedDb);
     if (isAuthErrorBody(auth)) {
       return c.json(auth, 401);
     }
-    const body = await c.req.json().catch(() => null);
-    const parsed = parseQueryBatchBody(body);
     if (parsed === null) {
       return c.json({ status: 'denied' as const }, 400);
     }
-    const db =
-      deps.wrapQueryBatchDb === undefined
-        ? scopedDb
-        : deps.wrapQueryBatchDb(scopedDb);
-    const runDeps: RunQueryDeps = {
-      db,
-      registry: deps.queries,
-      ...(deps.runners === undefined ? {} : { runners: deps.runners }),
-      ...(deps.composed === undefined ? {} : { composed: deps.composed }),
-      auth: { ...auth, now },
-      nextCheckpoint: deps.nextCheckpoint,
-      ...(deps.strictQueryLimits === true ? { strictQueryLimits: true } : {}),
-      ...(deps.onQueryTruncated === undefined
-        ? {}
-        : { onTruncated: deps.onQueryTruncated }),
-      ...(deps.sharedQueryCache === undefined
-        ? {}
-        : {
-            sharedQueryCache: deps.sharedQueryCache,
-            batchTopicSeqs: new Map<Topic, string | null>(),
-            batchTopicSeqPromises: new Map<Topic, Promise<string | null>>(),
-          }),
-    };
+    const runDeps = buildRunQueryDeps(deps, scopedDb, auth, now);
     const responses = await runBatch(runDeps, parsed.queries);
     assert.equals(
       responses.length,

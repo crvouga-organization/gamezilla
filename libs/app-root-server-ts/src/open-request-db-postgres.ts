@@ -22,13 +22,8 @@ import sql, { type Sql, type Value } from '@pkgs/sql-root-shared-ts/sql';
 type StorageWork = SqlTx & Pick<SqlClient, 'prepare'>;
 type StorageJudge = ReturnType<typeof storageJudge>;
 
-function storageJudge(openedInMs: number) {
-  let unchargedOpenMs = openedInMs;
-  const begin = () => {
-    const finish = beginSyncMeasurement('database', unchargedOpenMs);
-    unchargedOpenMs = 0;
-    return finish;
-  };
+function storageJudge() {
+  const begin = () => beginSyncMeasurement('database');
   const answer = async <T>(work: () => Promise<T>): Promise<T> => {
     const finish = begin();
     try {
@@ -96,11 +91,8 @@ async function judgedTransaction<T>(
   }
 }
 
-function judgeStorage(
-  client: PostgresSqlClient,
-  openedInMs: number
-): PostgresSqlClient {
-  const judge = storageJudge(openedInMs);
+function judgeStorage(client: PostgresSqlClient): PostgresSqlClient {
+  const judge = storageJudge();
   return {
     dbScope: client.dbScope,
     connect: () => client.connect(),
@@ -119,7 +111,7 @@ async function openJudgedConnection(args: {
   const waitedMs = () => (args.role === 'primary' ? args.now() - startedAt : 0);
   try {
     const { client, sqlClient } = await args.open();
-    return { client, sqlClient: judgeStorage(sqlClient, waitedMs()) };
+    return { client, sqlClient: judgeStorage(sqlClient) };
   } catch (error) {
     if (args.role === 'primary')
       beginSyncMeasurement('database', waitedMs())(false);

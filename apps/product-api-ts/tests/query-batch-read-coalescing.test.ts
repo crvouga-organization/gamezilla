@@ -80,7 +80,13 @@ async function seedUser(db: SqlClient): Promise<void> {
   `);
 }
 
-function countingSqlClient(inner: SqlClient, statements: string[]): SqlClient {
+type QueryMetrics = {
+  readonly statements: string[];
+  waves: number;
+};
+
+function countingSqlClient(inner: SqlClient, metrics: QueryMetrics): SqlClient {
+  let inFlight = 0;
   return propagateRequestMeta(inner, {
     ...('dbScope' in inner && inner.dbScope !== undefined
       ? { dbScope: inner.dbScope }
@@ -88,8 +94,12 @@ function countingSqlClient(inner: SqlClient, statements: string[]): SqlClient {
     connect: () => inner.connect(),
     disconnect: () => inner.disconnect(),
     query: (q) => {
-      statements.push(q.sql);
-      return inner.query(q);
+      if (inFlight === 0) metrics.waves += 1;
+      inFlight += 1;
+      metrics.statements.push(q.sql);
+      return inner.query(q).finally(() => {
+        inFlight -= 1;
+      });
     },
     run: (q) => inner.run(q),
     prepare: (q) => inner.prepare(q),
@@ -97,7 +107,7 @@ function countingSqlClient(inner: SqlClient, statements: string[]): SqlClient {
   });
 }
 
-async function bootServer(statements: string[]) {
+async function bootServer(metrics: QueryMetrics) {
   const { clock, timers } = createHarnessClock({
     startMs: Date.parse(NOW_ISO),
   });
@@ -115,7 +125,7 @@ async function bootServer(statements: string[]) {
         connections: opts?.connections ?? 5,
         expectedReads: opts?.expectedReads,
       });
-      return countingSqlClient(opened.sqlClient, statements);
+      return countingSqlClient(opened.sqlClient, metrics);
     },
     events: null,
     kv: null,
@@ -208,16 +218,18 @@ const EXTENDED_QUERIES = [
   { name: 'puzzleContentPackProgress', params: { afterId: '' } },
 ] as const;
 
-test('startup POST /api/query coalesces Postgres reads into far fewer statements with identical responses and hashes', async () => {
+test('startup POST /api/query coalesces Postgres reads into two database waves with identical responses and hashes', async () => {
   await migrateAndSeed();
 
-  const statements: string[] = [];
-  const server = await bootServer(statements);
+  const metrics: QueryMetrics = { statements: [], waves: 0 };
+  const server = await bootServer(metrics);
   await postQuery(server, [{ name: 'ownUser', params: {} }]);
 
-  statements.length = 0;
+  metrics.statements.length = 0;
+  metrics.waves = 0;
   const batched = await postQuery(server, STARTUP_QUERIES);
-  const batchedStatements = [...statements];
+  const batchedStatements = [...metrics.statements];
+  const startupWaves = metrics.waves;
 
   const singleResponses: Record<string, unknown>[] = [];
   for (const item of STARTUP_QUERIES) {
@@ -231,13 +243,18 @@ test('startup POST /api/query coalesces Postgres reads into far fewer statements
   expect(batched.responses.map(stripCheckpoint)).toEqual(
     singleResponses.map(stripCheckpoint)
   );
-  expect(batchedStatements.length).toBeLessThanOrEqual(8);
-  expect(batchedStatements[1]?.startsWith('WITH _b0 AS MATERIALIZED')).toBe(
-    true
-  );
+  expect(startupWaves).toBeLessThanOrEqual(2);
+  expect(batchedStatements.length).toBeLessThanOrEqual(7);
+  expect(
+    batchedStatements.some((stmt) =>
+      stmt.startsWith('WITH _b0 AS MATERIALIZED')
+    )
+  ).toBe(true);
 
-  statements.length = 0;
+  metrics.statements.length = 0;
+  metrics.waves = 0;
   const extended = await postQuery(server, EXTENDED_QUERIES);
   expect(extended.responses).toHaveLength(EXTENDED_QUERIES.length);
-  expect(statements.length).toBeLessThanOrEqual(10);
+  expect(metrics.waves).toBeLessThanOrEqual(2);
+  expect(metrics.statements.length).toBeLessThanOrEqual(7);
 });

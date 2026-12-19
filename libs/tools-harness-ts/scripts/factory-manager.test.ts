@@ -138,3 +138,26 @@ test('a broken shell or a usage limit does not skip the item (regression: factor
     'If every candidate is disabled or blocked, launch no workers this sweep.'
   );
 });
+
+test('a launch on a provider without usage is checked and moved to the next candidate at once (regression: factory-launches-on-provider-without-usage)', () => {
+  const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
+  expect(config).not.toBeNull();
+  if (config === null) return;
+  const { managerPrompt } = config;
+  expect(managerPrompt).toContain(
+    'Launch check, after every `t3_thread_launch`'
+  );
+  expect(managerPrompt).toContain('any item has type `error`');
+  expect(managerPrompt).toContain(
+    'launch the same item once on the next unblocked candidate'
+  );
+  expect(managerPrompt).toContain(
+    'by resuming it, sending it a message, or calling `t3_thread_configure`'
+  );
+  expect(managerPrompt).toContain(
+    'so no item waits on a provider that has no usage'
+  );
+  expect(managerPrompt).not.toContain(
+    'Do not relaunch the same PR or issue on another candidate in this sweep.'
+  );
+});
