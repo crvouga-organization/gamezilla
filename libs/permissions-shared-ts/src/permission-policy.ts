@@ -12,7 +12,7 @@ import type {
 import { ACTION, LIMIT, PERMISSION, ROLE } from './permission-catalog';
 import { PROFILE_SECTIONS, type ProfileSection } from './resource-roles';
 
-export const PERMISSION_POLICY_VERSION = '2026-11-26.1';
+export const PERMISSION_POLICY_VERSION = '2026-12-19.1';
 
 export const ADMIN_PERMISSIONS = [
   PERMISSION.adminAccess,
@@ -35,6 +35,9 @@ const ANONYMOUS_RATED: QuotaGrant = {
 };
 
 export const GUEST_MATCHED_GAMES_PER_DAY = 10;
+
+export const FREE_MATCHED_GAMES_PER_DAY = 15;
+export const MATCHED_GAMES_PER_REWARD = 3;
 
 export const MATCHED_GAMES_LEFT_SHOWN_AT = 3;
 
@@ -219,7 +222,10 @@ export const DEFAULT_PERMISSION_POLICY: PermissionPolicy<
       },
       quotas: {
         [ACTION.puzzleRatedSolve]: UNLIMITED,
-        [ACTION.matchedGameStart]: UNLIMITED,
+        [ACTION.matchedGameStart]: {
+          ...ANONYMOUS_MATCHED,
+          limit: FREE_MATCHED_GAMES_PER_DAY,
+        },
       },
     },
     [ROLE.planPaid]: {

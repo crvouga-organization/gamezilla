@@ -1,7 +1,9 @@
+import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import {
   decideMatchedGameAllowance,
   type MatchedGamesLeft,
   matchedGamesLeftShown,
+  rewardRows,
 } from '@libs/permissions-shared-ts/matched-game-allowance';
 import type {
   AppGrantKey,
@@ -10,12 +12,14 @@ import type {
 import {
   LIMIT,
   PERMISSION,
+  ROLE,
 } from '@libs/permissions-shared-ts/permission-catalog';
 import type { UnfinishedGames } from '@libs/permissions-shared-ts/unfinished-games-permission';
 import { decideUnfinishedGames } from '@libs/permissions-shared-ts/unfinished-games-permission';
-import { useClock } from '@pkgs/clock-client-ts/solid';
+import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import { decide, decideLimit } from '@pkgs/permissions-shared-ts/decision';
+import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { type Accessor, createMemo } from 'solid-js';
 import type { AccessScopeAccessor } from './use-permission-subject';
 import { usePermissionInputs } from './use-permission-subject';
@@ -52,16 +56,32 @@ export function useUnfinishedGamesDecision(
   return () => decideUnfinishedGames(limit(), held().gameSessions);
 }
 
+export function useCanEarnMatchedGames(): Accessor<boolean> {
+  const { subject } = usePermissionInputs();
+  return () => subject().roles.includes(ROLE.planFree);
+}
+
 export function useMatchedGameAllowance(
   begunAt: Accessor<readonly unknown[]>
 ): {
   readonly decision: Accessor<Decision>;
+  readonly isLoading: Accessor<boolean>;
   readonly left: Accessor<MatchedGamesLeft | null>;
 } {
   const { policy, subject } = usePermissionInputs();
-  const clock = useClock();
-  const at = () => ({ startedAt: begunAt(), nowMs: clock.now() });
+  const day = 86_400_000;
+  const me = useMyId();
+  const rewards = createQuery(() => rewardRows(me()));
+  const at = createTimedValue(
+    (nowMs) => ({
+      startedAt: begunAt(),
+      rewards: rewards.rows(),
+      nowMs,
+    }),
+    (_, nowMs) => (Math.floor(nowMs / day) + 1) * day
+  );
   return {
+    isLoading: rewards.isLoading,
     decision: () => decideMatchedGameAllowance(policy(), subject(), at()),
     left: () => matchedGamesLeftShown(policy(), subject(), at()),
   };

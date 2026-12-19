@@ -298,3 +298,49 @@ describe('the live objectives', () => {
 // regression: health-reopen-screens-unexpanded-lingui-macro
 // regression: health-serial-lanes-over-budget
 // regression: release-runs-full-multiplayer-games
+
+test('production policy checks reject malformed settings and same-version plan drift', async () => {
+  const { checkPlanPolicy } = await import('../tests/steps/check-plan-policy');
+  const { DEFAULT_PERMISSION_POLICY: policy } = await import(
+    '@libs/permissions-shared-ts/permission-policy'
+  );
+  const now = Date.parse('2026-12-19T23:59:59Z');
+  checkPlanPolicy(JSON.stringify(policy), now);
+  expect(() => checkPlanPolicy({ version: policy.version }, now)).toThrow();
+  expect(() =>
+    checkPlanPolicy(
+      {
+        ...policy,
+        roles: { ...policy.roles, 'plan:free': policy.roles['plan:paid'] },
+      },
+      now
+    )
+  ).toThrow();
+  expect(() => checkPlanPolicy({ ...policy, restrictions: {} }, now)).toThrow();
+});
+
+test('reward readiness checks each Google seller without requesting ads', async () => {
+  const { checkRewardPlayer } = await import(
+    '../tests/steps/check-reward-player'
+  );
+  const origins = {
+    web: 'https://app.example.org',
+    api: 'https://api.example.org',
+    apex: 'https://example.org',
+  };
+  const unit = 'ca-app-pub-1234567890123456/1234567890';
+  const check = (client: string) =>
+    checkRewardPlayer(
+      {
+        fetch: async () =>
+          new Response(
+            'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0',
+            { headers: { 'content-type': 'text/plain' } }
+          ),
+      },
+      origins,
+      [client, unit, unit]
+    );
+  await check('ca-pub-1234567890123456');
+  await expect(check('ca-pub-1234567890123457')).rejects.toThrow();
+});

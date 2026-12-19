@@ -148,3 +148,51 @@ spec:
   objectives:
     - displayName: At least 99.9% meet this promise
       target: 0.999
+---
+apiVersion: openslo/v1
+kind: SLI
+metadata:
+  name: verified-rewards-processed
+  displayName: Verified ad rewards processed within five seconds
+spec:
+  description: >-
+    Every signed ad completion received, including retries. The first
+    delivery credits three games once. Duplicate deliveries must grant
+    nothing. Missing or expired tickets and failures count against the target.
+  ratioMetric:
+    counter: true
+    good:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Verified deliveries recorded or deduplicated within five seconds.
+    total:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Every verified ad completion received by the app.
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: matched-game-rewards-are-recorded
+  displayName: Game rewards within five seconds
+  labels:
+    tier: "1"
+spec:
+  description: >-
+    Matched game rewards are recorded within five seconds. At least 99.99% of eligible outcomes meet
+    this promise over the last seven days. Every bad outcome counts, and
+    an outcome that could not be measured counts as bad; missing
+    evidence cannot establish that the promise is kept.
+  service: billing
+  indicatorRef: verified-rewards-processed
+  timeWindow:
+    - duration: 7d
+      isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+    - displayName: At least 99.99% meet this promise
+      target: 0.9999

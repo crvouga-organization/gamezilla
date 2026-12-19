@@ -8,6 +8,7 @@ import {
   workflows,
   workspaceAccess,
 } from './development';
+import { googleAds } from './google-ads';
 import { androidResult, androidSetup, appLinks, connection } from './mobile';
 import {
   escape,
@@ -160,6 +161,8 @@ type Workspace = Exclude<
 >;
 function workspace(data: Workspace): string {
   switch (data.task) {
+    case 'google-ads':
+      return googleAds(data);
     case 'database':
       return database(data);
     case 'query-result':
@@ -185,6 +188,7 @@ type Release = Exclude<
   Workspace,
   {
     task:
+      | 'google-ads'
       | 'database'
       | 'query-result'
       | 'simulators'
