@@ -143,6 +143,32 @@ function coldReadinessModules(): ReadonlySet<string> {
   return new Set([...entry, ...healthStatic, ...staticClosure(database)]);
 }
 
+function reachableModules(roots: ReadonlySet<string>): ReadonlySet<string> {
+  const seen = new Set<string>();
+  const stack = [...roots];
+  for (let step = 0; step < GRAPH_STEP_LIMIT && stack.length > 0; step++) {
+    const name = stack.pop();
+    if (name === undefined || seen.has(name)) continue;
+    seen.add(name);
+    const links = moduleLinks(readModule(name));
+    stack.push(...links.staticDeps, ...links.dynamicDeps);
+  }
+  if (stack.length > 0) {
+    throw new Error('worker module graph exceeded 1000 files');
+  }
+  return seen;
+}
+
+function databaseModules(): ReadonlySet<string> {
+  const health = namedDynamic(dynamicNames('worker.js'), 'root-health-boot');
+  const database = namedDynamic(dynamicNames(health), 'boot-dependencies');
+  return reachableModules(staticClosure(database));
+}
+
+function moduleText(names: ReadonlySet<string>): string {
+  return [...names].map((name) => readModule(name)).join('\n');
+}
+
 function byteLength(names: ReadonlySet<string>): number {
   let total = 0;
   for (const name of names) total += statSync(join(OUT_DIR, name)).size;
@@ -209,6 +235,11 @@ test('a cold readiness module graph leaves the product, lexicon, and parsers unl
   expect(text).toContain('readinessWithDatabase');
   expect(text).toContain('openSqlClientForBoot');
   expect(text).toContain('pg/lib/client');
+  const database = moduleText(databaseModules());
+  expect(database).toContain('pg-cloudflare/dist/index.js');
+  expect(database).toContain('CloudflareSocket = class');
+  expect(database).toContain('cloudflare:sockets');
+  expect(database).not.toContain('pg-cloudflare/dist/empty.js');
   for (const forbidden of FORBIDDEN) expect(text).not.toContain(forbidden);
   expect(byteLength(cold)).toBeLessThan(COLD_READINESS_BYTE_CEILING);
   expect(unexpectedExternals()).toEqual([]);
