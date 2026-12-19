@@ -25,7 +25,14 @@ const headers = {
 
 function document(request: Parameters<typeof renderToolDocument>[0]) {
   return new Response(renderToolDocument(request), {
-    headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' },
+    headers: {
+      ...headers,
+      'Content-Type': 'text/html; charset=utf-8',
+      ...(request.session?.livePath && {
+        'Content-Security-Policy':
+          headers['Content-Security-Policy'] + "; frame-src 'self'",
+      }),
+    },
   });
 }
 
@@ -69,7 +76,11 @@ function resultPage({ s, options, finish }: Context, direct = false) {
   if (s.outcome === undefined)
     return document({
       ...result,
-      session: { csrf: s.csrf, resumable: options.active },
+      session: {
+        csrf: s.csrf,
+        resumable: options.active,
+        ...(options.liveStatus && { livePath: s.path + '/status' }),
+      },
       operation: options.view(),
     });
   if (s.download)
@@ -248,6 +259,20 @@ function route(
   return authorized(ctx, request, listener);
 }
 
+async function livePanel(read: () => Promise<string>) {
+  const text = await read().catch(
+    () => 'CHECK FAILED — Could not reach the site. Check your connection.'
+  );
+  return new Response(text, {
+    headers: {
+      ...headers,
+      'Content-Type': 'text/plain; charset=utf-8',
+      'X-Frame-Options': 'SAMEORIGIN',
+      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'self'",
+      Refresh: '30',
+    },
+  });
+}
 function authorized(
   ctx: Context,
   request: Request,
@@ -258,6 +283,13 @@ function authorized(
   if (s.download && path === s.path + '/bundle' && request.method === 'GET') {
     return download(s, finish);
   }
+  if (
+    path === s.path + '/status' &&
+    request.method === 'GET' &&
+    ctx.options.liveStatus &&
+    s.outcome === undefined
+  )
+    return livePanel(ctx.options.liveStatus);
   if (path !== s.path) return reject(404);
   if (request.method === 'POST') return submit(ctx, request, listener);
   if (request.method !== 'GET') return reject(405);

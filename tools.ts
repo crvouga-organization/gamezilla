@@ -11,6 +11,14 @@ import {
 type Entry = readonly [string, string, () => Promise<AgentTool>];
 const mobile: readonly Entry[] = [
   [
+    'ads',
+    'Google ads',
+    async () =>
+      (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        'ads'
+      ),
+  ],
+  [
     'ios',
     'TestFlight',
     async () =>
@@ -270,6 +278,7 @@ export async function selectTool(id: string) {
   return entry[2]();
 }
 const descriptions: Record<string, string> = {
+  ads: 'Connect AdSense and AdMob, check seller files and review changes.',
   ios: 'Set up signing, invite testers or start an iPhone build.',
   android: 'Prepare an upload key and a signed Android bundle.',
   links: 'Connect your production website to a published Android app.',
@@ -293,6 +302,9 @@ export function dashboard(): Tool & { expiryCode: 0 } {
     get title() {
       return active?.title ?? 'Workspace tools';
     },
+    get liveStatus() {
+      return active?.liveStatus;
+    },
     get active() {
       return Boolean(active);
     },
@@ -312,7 +324,7 @@ export function dashboard(): Tool & { expiryCode: 0 } {
       if (active) return active.submit(data);
       const id = field(data, 'tool');
       const entry = mobile.find(([key]) => key === id);
-      if (!entry) throw new SetupError('Choose a mobile release task.');
+      if (!entry) throw new SetupError('Choose a setup task.');
       active = paused.get(id) ?? (await entry[2]());
       paused.set(id, active);
       return { content: '' };

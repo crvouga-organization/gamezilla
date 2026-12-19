@@ -58,6 +58,16 @@ Feature: Payments
     Readiness requires distinct mobile placements, current verification
     keys from Google and an enabled web publisher. An unsigned mobile
     confirmation and an anonymous web claim must both be refused.
+    The local setup guide shows the site, both app identifiers and the
+    saved Google settings. It checks the public seller files and reward
+    service every thirty seconds while open. The team can pause with
+    public identifiers saved locally and continue one platform at a time.
+    Before a change, the guide shows the old and new values and where
+    each belongs. It requires confirmation, stops if saved values changed
+    and checks each write. Repeating setup skips unchanged values.
+    Saving settings never starts a release. Enabling web ads requires
+    a matching public seller and confirmation of approval and testing.
+
     The team checks the approved sellers, consent choices,
     privacy disclosures and eligibility for each store. On each platform
     they use approved test ads to check refusal, completion, return to play
