@@ -1,4 +1,5 @@
 import { plural } from '@lingui/core/macro';
+import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import { useKvOptional } from '@pkgs/kv-root-client-ts/solid';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
@@ -6,6 +7,7 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import {
+  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -24,8 +26,12 @@ import {
   variationPreview,
 } from './companion-analysis';
 
-type Notebook = ReturnType<typeof useAnalysisNotebook>;
+import { type Notebook, NotebookProgress } from './notebook-progress';
+
+import { VariationTransfer } from './variation-transfer-view';
+
 type Props = {
+  book?: Notebook | undefined;
   line: AnalysisLine;
   index: number;
   restore: (entry: SavedVariation) => boolean;
@@ -107,6 +113,7 @@ function SavedRow(props: {
           </Trans>
         </Narrative>
       </Show>
+      <NotebookProgress entry={props.entry} line={props.line} preview />
       <RemoveLine
         book={props.book}
         entry={props.entry}
@@ -153,7 +160,7 @@ function RemoveLine(props: {
   );
 }
 
-function NotebookError(props: { book: Notebook }) {
+export function NotebookError(props: { book: Notebook }) {
   const error = () => props.book.error();
   return (
     <Show when={error()}>
@@ -161,7 +168,12 @@ function NotebookError(props: { book: Notebook }) {
         <Show
           when={error() === 'full'}
           fallback={
-            error() === 'read' ? (
+            error() === 'practice' ? (
+              <Trans>
+                Couldn’t save this practice result. Try again to update the
+                review date.
+              </Trans>
+            ) : error() === 'read' ? (
               <Trans>Couldn’t read saved lines on this device.</Trans>
             ) : (
               <Trans>
@@ -174,7 +186,7 @@ function NotebookError(props: { book: Notebook }) {
           <Trans>Save up to 24 lines per game and 128 moves per line.</Trans>
         </Show>
       </Narrative>
-      <Show when={error() === 'read'}>
+      <Show when={error() === 'read' || error() === 'practice'}>
         <Action
           label={<Trans>Try again</Trans>}
           disabled={props.book.pending()}
@@ -198,7 +210,7 @@ function SaveLine(props: {
     })
   );
   const saved = createMemo(() =>
-    props.book.entries().some((entry) => sameVariation(entry, current()))
+    props.book.entries().find((entry) => sameVariation(entry, current()))
   );
   return (
     <Show when={current().actions.length > 0 && props.book.ready()}>
@@ -214,44 +226,118 @@ function SaveLine(props: {
           />
         }
       >
-        <Narrative purpose="metadata" update="event">
-          <Trans>Line saved on this device.</Trans>
-        </Narrative>
+        {(entry) => (
+          <>
+            <Narrative purpose="metadata" update="event">
+              <Trans>
+                Line saved on this device. Rehearse a side to schedule reviews.
+              </Trans>
+            </Narrative>
+            <NotebookProgress entry={entry()} line={props.line} />
+          </>
+        )}
       </Show>
     </Show>
   );
 }
 
+function dueLines(entries: readonly SavedVariation[], now: number) {
+  const due: SavedVariation[] = [];
+  let next = Infinity;
+  for (const entry of entries) {
+    if (!entry.practice) continue;
+    const at = Math.min(
+      ...Object.values(entry.practice).map((seat) => seat.due)
+    );
+    if (at <= now) due.push(entry);
+    else next = Math.min(next, at);
+  }
+  return { due, next };
+}
+
+function SavedLines(props: {
+  book: Notebook;
+  line: AnalysisLine;
+  restore: Props['restore'];
+}) {
+  const [mode, change] = createSignal<'closed' | 'all' | 'due'>('closed');
+  const reviews = createTimedValue(
+    (now) => dueLines(props.book.entries(), now),
+    ({ next }, now) =>
+      Number.isFinite(next) ? Math.min(next, now + 86_400_000) : null
+  );
+  const count = () => reviews().due.length;
+  createEffect(count, (remaining) => {
+    if (!remaining) change((current) => (current === 'due' ? 'all' : current));
+  });
+  const entries = () =>
+    mode() === 'due' ? reviews().due : props.book.entries();
+  return (
+    <>
+      <Section purpose="commands">
+        <Action
+          purpose="alternative"
+          scope="command"
+          expanded={mode() !== 'closed'}
+          label={<Trans>Saved lines ({props.book.entries().length})</Trans>}
+          run={() => change(mode() === 'closed' ? 'all' : 'closed')}
+          dataSet={{ testid: 'companion-line-saved' }}
+        />
+        <Action
+          purpose="alternative"
+          scope="command"
+          selected={mode() === 'due'}
+          disabled={count() === 0}
+          label={<Trans>Due now ({count()})</Trans>}
+          run={() => change(mode() === 'due' ? 'all' : 'due')}
+          dataSet={{ testid: 'companion-line-due' }}
+        />
+      </Section>
+      <Show when={mode() !== 'closed'}>
+        <For each={entries()}>
+          {(entry) => (
+            <SavedRow
+              line={props.line}
+              entry={entry}
+              book={props.book}
+              restore={props.restore}
+            />
+          )}
+        </For>
+      </Show>
+    </>
+  );
+}
+
 export function AnalysisNotebook(props: Props): JSX.Element {
+  return (
+    <>
+      <DeviceLines
+        book={props.book}
+        line={props.line}
+        index={props.index}
+        restore={props.restore}
+      />
+      <VariationTransfer
+        line={props.line}
+        index={props.index}
+        restore={props.restore}
+      />
+    </>
+  );
+}
+
+function DeviceLines(props: Props): JSX.Element {
   const scope = untrack(() => props.line.source.notebook);
   if (!useKvOptional() || !scope?.owner) return null;
-  const book = useAnalysisNotebook(scope.owner, scope.record);
-  const [show, toggle] = createSignal(false);
+  const book =
+    untrack(() => props.book) ?? useAnalysisNotebook(scope.owner, scope.record);
   return (
     <>
       <SaveLine book={book} line={props.line} index={props.index} />
       <NotebookError book={book} />
       <Show when={book.entries().length}>
-        <Action
-          purpose="alternative"
-          scope="command"
-          expanded={show()}
-          label={<Trans>Saved lines ({book.entries().length})</Trans>}
-          run={() => toggle((open) => !open)}
-          dataSet={{ testid: 'companion-line-saved' }}
-        />
-        <Show when={show()}>
-          <For each={book.entries()}>
-            {(entry) => (
-              <SavedRow
-                line={props.line}
-                entry={entry}
-                book={book}
-                restore={props.restore}
-              />
-            )}
-          </For>
-        </Show>
+        <SavedLines book={book} line={props.line} restore={props.restore} />
       </Show>
     </>
   );

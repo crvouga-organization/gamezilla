@@ -1,0 +1,102 @@
+import { createTimedValue, useClock } from '@pkgs/clock-client-ts/solid';
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import {
+  GAME_SIDES,
+  type GameSide,
+} from '@pkgs/turn-game-shared-ts/game-rules';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { createSignal, Show } from 'solid-js';
+import type { SavedVariation } from './analysis-notebook';
+import { type AnalysisSource, rehearsalLine } from './companion-analysis';
+import {
+  createRehearsal,
+  type Rehearsal,
+  rehearsalSides,
+} from './companion-rehearsal';
+import type { Notebook } from './notebook-progress';
+
+type Review = { entry: SavedVariation; player: GameSide; due: number };
+
+function pendingReviews(entries: readonly SavedVariation[], now: number) {
+  const queue: Review[] = [];
+  let next = Infinity;
+  for (const entry of entries) {
+    for (const player of GAME_SIDES) {
+      const data = entry.practice?.[player];
+      if (!data) continue;
+      if (data.due <= now) queue.push({ entry, player, due: data.due });
+      else next = Math.min(next, data.due);
+    }
+  }
+  queue.sort((a, b) => a.due - b.due);
+  return { queue, next };
+}
+
+function replay(source: AnalysisSource, review: Review) {
+  const { entry, player } = review;
+  if (source.moves[entry.index]?.before !== entry.before) return null;
+  const line = rehearsalLine(source, entry.index, entry.actions);
+  if (!line) return null;
+  const { root } = line;
+  if (!rehearsalSides(line.variation(), root).includes(player)) return null;
+  return { line, root };
+}
+
+export function DuePractice(props: {
+  source: AnalysisSource;
+  book: Notebook;
+  start: (round: Rehearsal) => void;
+  continuing?: boolean;
+}) {
+  const clock = useClock();
+  const [invalid, flag] = createSignal(false);
+  const due = createTimedValue(
+    (now) => pendingReviews(props.book.entries(), now),
+    ({ next }, now) =>
+      Number.isFinite(next) ? Math.min(now + 86_400_000, next) : null
+  );
+  function start() {
+    for (const review of due().queue) {
+      const source = replay(props.source, review);
+      if (!source) continue;
+      const { entry, player } = review;
+      const book = props.book;
+      const round = createRehearsal(source.line, source.root, player, (kind) =>
+        book.record(entry, player, kind, clock.now())
+      );
+      props.start({ ...round, queued: true });
+      return;
+    }
+    flag(true);
+  }
+  return (
+    <Show
+      when={
+        due().queue.length > 0 &&
+        !props.book.pending() &&
+        props.book.error() !== 'practice'
+      }
+    >
+      <Action
+        purpose="alternative"
+        label={
+          props.continuing ? (
+            <Trans>Next due exercise</Trans>
+          ) : (
+            <Trans>Practice due lines</Trans>
+          )
+        }
+        run={start}
+        dataSet={{ testid: 'companion-practice-due' }}
+      />
+      <Show when={invalid()}>
+        <Narrative purpose="metadata" update="event">
+          <Trans>
+            Couldn’t replay these exercises. Check the positions in Saved lines.
+          </Trans>
+        </Narrative>
+      </Show>
+    </Show>
+  );
+}

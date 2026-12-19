@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { flush } from 'solid-js';
 import { createAnalysisLine } from '../src/companion-analysis';
-import { createRehearsal } from '../src/companion-rehearsal';
+import { createRehearsal, rehearsalSides } from '../src/companion-rehearsal';
 
 function analysis(turns: Record<string, GameSide>) {
   const initial = 'quoridor:1:hill:';
@@ -49,7 +49,11 @@ function analysis(turns: Record<string, GameSide>) {
 
 test('an empty variation has no move to reveal or attempt', () => {
   const { original } = analysis({});
-  const rehearsal = createRehearsal(original, 'white');
+  expect(rehearsalSides(original.variation(), 'white')).toEqual([]);
+  const results: string[] = [];
+  const rehearsal = createRehearsal(original, 'white', 'white', (kind) =>
+    results.push(kind)
+  );
   rehearsal.reveal();
   expect(rehearsal.play('e2')).toBe(false);
   flush();
@@ -58,6 +62,131 @@ test('an empty variation has no move to reveal or attempt', () => {
   expect(rehearsal.wrong()).toBe(false);
   expect(rehearsal.revealed()).toBe(false);
   expect(rehearsal.assisted()).toBe(false);
+  expect(results).toEqual([]);
+});
+
+test('a mistake or hint immediately records help only once until retry', () => {
+  const { original, add } = analysis({ a: 'black', b: 'white', c: 'black' });
+  add('a', 'b', 'c');
+  const results: string[] = [];
+  const round = createRehearsal(original, 'white', 'black', (kind) =>
+    results.push(kind)
+  );
+  expect(round.play('a')).toBe(false);
+  expect(results).toEqual(['help']);
+  round.reveal();
+  expect(round.play('b')).toBe(true);
+  expect(results).toEqual(['help']);
+  round.retry();
+  round.reveal();
+  expect(results).toEqual(['help', 'help']);
+  round.reveal();
+  expect(round.play('a')).toBe(false);
+  expect(round.play('b')).toBe(true);
+  expect(results).toEqual(['help', 'help']);
+  round.retry();
+  expect(round.play('b')).toBe(true);
+  expect(results).toEqual(['help', 'help', 'clean']);
+  flush();
+  expect(round.assisted()).toBe(false);
+});
+
+test('only finishing a clean round earns credit, including after retry', () => {
+  const { original, add } = analysis({ a: 'black', b: 'white', c: 'black' });
+  add('a', 'b', 'c');
+  const results: string[] = [];
+  const round = createRehearsal(original, 'white', 'white', (kind) =>
+    results.push(kind)
+  );
+  expect(round.play('a')).toBe(true);
+  round.retry();
+  expect(round.play('a')).toBe(true);
+  expect(results).toEqual([]);
+  expect(round.play('c')).toBe(true);
+  expect(results).toEqual(['clean']);
+  expect(round.play('c')).toBe(false);
+  round.reveal();
+  expect(results).toEqual(['clean']);
+  round.retry();
+  expect(round.play('a')).toBe(true);
+  expect(round.play('c')).toBe(true);
+  expect(results).toEqual(['clean', 'clean']);
+  flush();
+});
+
+test('the selected line offers each mover once, excluding the next unplayed turn', () => {
+  const { original, add } = analysis({
+    a: 'black',
+    b: 'red',
+    c: 'blue',
+    d: 'white',
+    other: 'white',
+  });
+  const sides = () => rehearsalSides(original.variation(), 'black');
+  add('a', 'b');
+  expect(sides()).toEqual(['black']);
+  add('c', 'd');
+  expect(sides()).toEqual(['black', 'red', 'blue']);
+  original.seek(1);
+  flush();
+  expect(sides()).toEqual(['black', 'red', 'blue']);
+  add('other');
+  expect(sides()).toEqual(['black']);
+});
+
+test('retry as the fourth player rewinds to the first decision and keeps the original line intact', () => {
+  const { original, add } = analysis({
+    e2: 'black',
+    a4: 'red',
+    e8: 'blue',
+    i4: 'white',
+    e3: 'black',
+    a3: 'red',
+    e7: 'blue',
+    i3: 'white',
+    e4: 'black',
+  });
+  add('e2', 'a4', 'e8', 'i4', 'e3', 'a3', 'e7', 'i3', 'e4');
+  original.seek(1);
+  flush();
+  const selected = original.variation();
+  expect(rehearsalSides(selected, 'white')).toEqual([
+    'white',
+    'black',
+    'red',
+    'blue',
+  ]);
+  const round = createRehearsal(original, 'white', 'blue');
+  expect(round.step()).toBe(3);
+  expect(round.lastAction()).toBe('e8');
+  expect(round.position()).toBe('quoridor:1:hill:e2,a4,e8');
+  expect(round.play('i3')).toBe(false);
+  flush();
+  expect(round.wrong()).toBe(true);
+  expect(round.step()).toBe(3);
+  round.reveal();
+  flush();
+  expect(round.expected()?.action).toBe('i4');
+  expect(round.play('i4')).toBe(true);
+  flush();
+  expect(round.step()).toBe(7);
+  expect(round.lastAction()).toBe('e7');
+  expect(round.play('i3')).toBe(true);
+  flush();
+  expect(round.complete()).toBe(true);
+  expect(round.assisted()).toBe(true);
+  expect(round.lastAction()).toBe('e4');
+  round.retry();
+  flush();
+  expect(round.position()).toBe('quoridor:1:hill:e2,a4,e8');
+  expect(round.assisted()).toBe(false);
+  expect(round.play('i4')).toBe(true);
+  expect(round.play('i3')).toBe(true);
+  flush();
+  expect(round.complete()).toBe(true);
+  expect(round.assisted()).toBe(false);
+  expect(original.position()).toBe('quoridor:1:hill:e2');
+  expect(original.variation()).toBe(selected);
 });
 
 test('Hill plays all three replies and stops at the next player turn or the end', () => {
@@ -156,6 +285,7 @@ test('rehearsal snapshots the restored branch without changing the selected vari
   expect(rehearsal.play('e2')).toBe(true);
   flush();
   expect(rehearsal.lastAction()).toBe('a6');
+  expect(rehearsal.summary()).toBe('E2 · A6');
   rehearsal.retry();
   flush();
   expect(original.position()).toBe('quoridor:1:hill:e2,a4');

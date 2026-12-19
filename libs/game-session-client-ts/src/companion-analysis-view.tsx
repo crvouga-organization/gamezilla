@@ -12,7 +12,7 @@ import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 import type { SavedVariation } from './analysis-notebook';
-import { AnalysisNotebook } from './analysis-notebook-view';
+import { AnalysisNotebook, NotebookError } from './analysis-notebook-view';
 import {
   type AnalysisLine,
   type AnalysisSource,
@@ -20,8 +20,11 @@ import {
 } from './companion-analysis';
 import { LineMoves } from './companion-line-moves';
 import { ComputerReplies, usePracticeLine } from './companion-opponent';
-import { RehearsalBoard } from './companion-rehearsal-view';
+import { type Rehearsal, variationSide } from './companion-rehearsal';
+import { RehearsalBoard, RehearsalChoices } from './companion-rehearsal-view';
 import type { CompanionReview } from './companion-review-view';
+import { usePracticeBook } from './notebook-progress';
+import { DuePractice } from './notebook-recall';
 
 type LineProps = { readonly line: AnalysisLine };
 
@@ -184,7 +187,7 @@ function VariationMoves(props: HistoryProps): JSX.Element {
   const moves = createMemo((): readonly RecordedMove[] =>
     props.line.variation().map(({ played }, index, line) => {
       const ply = index + 1;
-      const side = line[index - 1]?.played.turn ?? props.rootSide;
+      const side = variationSide(line, index, props.rootSide);
       const word = game.moveHeading?.();
       const label = word ? `${word} ${played.label}` : played.label;
       return {
@@ -319,13 +322,18 @@ type PracticeProps = {
 };
 
 function PracticeBoard(props: PracticeProps) {
-  const [rehearsing, start] = createSignal<GameSide>();
+  const notebook = usePracticeBook(
+    untrack(() => props.original),
+    untrack(() => props.index)
+  );
+  const [rehearsing, start] = createSignal<Rehearsal>();
   return (
     <Show
       when={rehearsing()}
       keyed
       fallback={
         <ExploreBoard
+          notebook={notebook}
           restore={props.restore}
           index={props.index}
           original={props.original}
@@ -336,24 +344,43 @@ function PracticeBoard(props: PracticeProps) {
         />
       }
     >
-      {(root) => (
-        <RehearsalBoard
-          original={props.original}
-          root={root}
-          exit={() => start(undefined)}
-        />
+      {(round) => (
+        <>
+          <RehearsalBoard
+            source={props.original.source}
+            round={round}
+            exit={() => start(undefined)}
+          />
+          <Show when={notebook.book.error() === 'practice'}>
+            <NotebookError book={notebook.book} />
+          </Show>
+          <Show when={round.complete() && !round.assisted()}>
+            <DuePractice
+              book={notebook.book}
+              source={props.original.source}
+              start={start}
+              continuing
+            />
+          </Show>
+        </>
       )}
     </Show>
   );
 }
 
-function ExploreBoard(
-  props: PracticeProps & { rehearse: (side: GameSide) => void }
-) {
+type ExploreProps = PracticeProps & {
+  notebook: ReturnType<typeof usePracticeBook>;
+  rehearse: (round: Rehearsal) => void;
+};
+
+function ExploreBoard(props: ExploreProps) {
   const original = untrack(() => props.original);
   const practice = usePracticeLine(original, () => props.rootSide);
   const line = practice.line;
-  const side = () => (line.variation().length > 0 ? props.rootSide : undefined);
+  const rehearse = (round: Rehearsal) => {
+    practice.stop();
+    props.rehearse(round);
+  };
   return (
     <>
       <Narrative purpose="metadata">
@@ -368,24 +395,24 @@ function ExploreBoard(
         flipped={props.flipped}
         onFlip={props.onFlip}
       />
-      <Show when={side()} keyed>
-        {(player) => (
-          <Action
-            purpose="alternative"
-            label={
-              <Trans>
-                Rehearse line as {line.source.game.sideLabel(player)}
-              </Trans>
-            }
-            run={() => {
-              practice.stop();
-              props.rehearse(player);
-            }}
-            dataSet={{ testid: 'companion-rehearse-start' }}
+      <Show when={props.rootSide} keyed>
+        {(root) => (
+          <RehearsalChoices
+            line={line}
+            root={root}
+            record={props.notebook.record()}
+            pending={props.notebook.book.pending()}
+            start={rehearse}
           />
         )}
       </Show>
+      <DuePractice
+        book={props.notebook.book}
+        source={line.source}
+        start={rehearse}
+      />
       <AnalysisNotebook
+        book={props.notebook.book}
         index={props.index}
         line={line}
         restore={props.restore}

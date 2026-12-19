@@ -21,7 +21,10 @@ export type AnalysisSource = {
   readonly bots?: GameBotChoices | undefined;
   readonly moves: readonly RecordedMove[];
   readonly viewer: GameSide | null;
-  readonly rules: Pick<GameRules, 'initial' | 'legal' | 'play'>;
+  readonly rules: Pick<
+    GameRules,
+    'initial' | 'legal' | 'play' | 'hands' | 'setup'
+  >;
   readonly game: Pick<
     GamePresentation<JSX.Element>,
     'Board' | 'canFlip' | 'endingDescription' | 'sideLabel' | 'moveHeading'
@@ -160,6 +163,19 @@ function replayVariation(
     return null;
   }
   return line;
+}
+
+export function rehearsalLine(
+  source: AnalysisSource,
+  index: number,
+  actions: readonly string[]
+) {
+  const recorded = source.moves[index];
+  const variation = replayVariation(source, index, actions);
+  if (!recorded || !variation) return null;
+  const root = previousTurn(source, index, replayPrefix(source, index));
+  if (!root) return null;
+  return { recorded, variation: () => variation, root };
 }
 
 function restoreBranches(

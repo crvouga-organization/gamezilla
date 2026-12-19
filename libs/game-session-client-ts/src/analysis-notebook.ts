@@ -3,16 +3,33 @@ import { deviceTransaction } from '@pkgs/kv-root-client-ts/device-transaction';
 import { useKvOptional } from '@pkgs/kv-root-client-ts/solid';
 import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
 import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+import {
+  GAME_SIDES,
+  type GameSide,
+} from '@pkgs/turn-game-shared-ts/game-rules';
 import { createSignal, onCleanup } from 'solid-js';
+import { nextReview, type Practice, readPractice } from './notebook-schedule';
 
 export type SavedVariation = {
   readonly index: number;
   readonly before: string;
   readonly actions: readonly string[];
+  readonly practice?: Practice;
 };
 
-type Edit = { kind: 'save' | 'remove'; line: SavedVariation };
-type Failure = 'read' | 'write' | 'full';
+type StoredVariation = Omit<SavedVariation, 'practice'> & {
+  practice?: unknown;
+};
+type Edit =
+  | { kind: 'save'; line: SavedVariation }
+  | { kind: 'remove'; line: SavedVariation }
+  | {
+      kind: 'clean' | 'help';
+      line: SavedVariation;
+      player: GameSide;
+      now: number;
+    };
+type Failure = 'read' | 'write' | 'full' | 'practice';
 const maxLines = 24;
 const maxMoves = 128;
 
@@ -46,7 +63,7 @@ function validIndex(value: unknown) {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
-function validLine(value: unknown): value is SavedVariation {
+function validLine(value: unknown): value is StoredVariation {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -58,6 +75,11 @@ function validLine(value: unknown): value is SavedVariation {
     'actions' in value &&
     validMoves(value.actions)
   );
+}
+
+function normalize({ practice, ...line }: StoredVariation): SavedVariation {
+  const saved = readPractice(practice);
+  return saved ? { ...line, practice: saved } : line;
 }
 
 export function sameVariation(a: SavedVariation, b: SavedVariation) {
@@ -80,28 +102,47 @@ async function read(kv: Kv, scope: string) {
     !saved.every(validLine)
   )
     throw new Error('Invalid saved variations');
-  const entries = saved.filter(
-    (line, i) => saved.findIndex((other) => sameVariation(line, other)) === i
+  const lines = saved.map(normalize);
+  const entries = lines.filter(
+    (line, i) => lines.findIndex((other) => sameVariation(line, other)) === i
   );
   return { all, entries };
 }
 
+function applyEdit(entries: SavedVariation[], change: Edit) {
+  const { line, kind } = change;
+  const found = entries.findIndex((item) => sameVariation(item, line));
+  const saved = entries[found];
+  if (kind === 'save') {
+    if (saved) return 'unchanged';
+    if (entries.length >= maxLines || line.actions.length > maxMoves)
+      return 'full';
+    if (!validLine(line)) throw new Error('Invalid variation');
+    entries.push(line);
+    return 'changed';
+  }
+  if (!saved) return 'unchanged';
+  if (kind === 'remove') {
+    entries.splice(found, 1);
+    return 'changed';
+  }
+  const { player, now } = change;
+  if (!GAME_SIDES.includes(player)) return 'unchanged';
+  const review = nextReview(saved.practice?.[player], kind, now);
+  if (!review) return 'unchanged';
+  entries[found] = {
+    ...saved,
+    practice: { ...saved.practice, [player]: review },
+  };
+  return 'changed';
+}
+
 async function execute(kv: Kv, scope: string, change?: Edit) {
   if (!change) return { entries: (await read(kv, scope)).entries, full: false };
-  const { line, kind } = change;
   return deviceTransaction(kv, notebookKey(scope), async (tx) => {
     const { all, entries } = await read(tx, scope);
-    const found = entries.findIndex((item) => sameVariation(item, line));
-    if (kind === 'save') {
-      if (found >= 0) return { entries, full: false };
-      if (entries.length >= maxLines || line.actions.length > maxMoves)
-        return { entries, full: true };
-      if (!validLine(line)) throw new Error('Invalid variation');
-      entries.push(line);
-    } else {
-      if (found < 0) return { entries, full: false };
-      entries.splice(found, 1);
-    }
+    const result = applyEdit(entries, change);
+    if (result !== 'changed') return { entries, full: result === 'full' };
     if (entries.length) all[scope] = entries;
     else delete all[scope];
     const key = notebookKey(scope);
@@ -109,6 +150,11 @@ async function execute(kv: Kv, scope: string, change?: Edit) {
     else await tx.zap(key);
     return { entries, full: false };
   });
+}
+
+function failure(change: Edit | undefined): Failure {
+  if (!change) return 'read';
+  return 'player' in change ? 'practice' : 'write';
 }
 
 export function useAnalysisNotebook(owner: string, record: string) {
@@ -135,7 +181,7 @@ export function useAnalysisNotebook(owner: string, record: string) {
       failed = undefined;
     } catch {
       if (disposed) return;
-      setError(change ? 'write' : 'read');
+      setError(failure(change));
       failed = change ?? null;
     } finally {
       outstanding--;
@@ -151,8 +197,6 @@ export function useAnalysisNotebook(owner: string, record: string) {
     queue =
       outstanding === 1 ? run(kv, change) : queue.then(() => run(kv, change));
   }
-  const update = (kind: Edit['kind'], line: SavedVariation) =>
-    submit({ kind, line: { ...line, actions: [...line.actions] } });
   let queue = kv ? run(kv) : Promise.resolve();
   return {
     entries,
@@ -162,7 +206,24 @@ export function useAnalysisNotebook(owner: string, record: string) {
     retry: () => {
       if (failed !== undefined) submit(failed ?? undefined);
     },
-    save: (line: SavedVariation) => update('save', line),
-    remove: (line: SavedVariation) => update('remove', line),
+    ...notebookActions(submit),
+  };
+}
+
+function notebookActions(submit: (change: Edit) => void) {
+  const update = (edit: Edit) =>
+    submit({
+      ...edit,
+      line: normalize({ ...edit.line, actions: [...edit.line.actions] }),
+    });
+  return {
+    save: (line: SavedVariation) => update({ kind: 'save', line }),
+    remove: (line: SavedVariation) => update({ kind: 'remove', line }),
+    record: (
+      line: SavedVariation,
+      player: GameSide,
+      kind: 'clean' | 'help',
+      now: number
+    ) => update({ kind, line, player, now }),
   };
 }

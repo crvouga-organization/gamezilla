@@ -170,3 +170,187 @@ test('invalid data stays recoverable and does not affect another record', async 
     [other]: [first],
   });
 });
+
+const day = 86_400_000;
+
+test('clean practice advances on the due date, with no credit for early repeats', async () => {
+  const kv = new KvImplInMemory();
+  const book = mount(kv);
+  book.save(first);
+  let now = 1000;
+  for (const [index, days] of [1, 3, 7, 14, 30, 30].entries()) {
+    const due = now + days * day;
+    book.record(first, 'white', 'clean', now);
+    book.record(first, 'white', 'clean', due - 1);
+    await book.settle();
+    expect(book.entries()[0]?.practice?.white).toEqual({
+      due,
+      last: now,
+      streak: index + 1,
+      misses: 0,
+    });
+    now = due;
+  }
+});
+
+test('help resets the interval immediately, counts misses and rejects older results', async () => {
+  const book = mount(new KvImplInMemory());
+  book.save(first);
+  book.record(first, 'blue', 'clean', 100);
+  book.record(first, 'blue', 'help', 200);
+  book.record(first, 'blue', 'help', 300);
+  book.record(first, 'blue', 'help', 250);
+  book.record(first, 'blue', 'clean', 250);
+  await book.settle();
+  expect(book.entries()[0]?.practice?.blue).toEqual({
+    due: 300,
+    last: 300,
+    streak: 0,
+    misses: 2,
+  });
+  book.record(first, 'blue', 'clean', 301);
+  book.record(first, 'blue', 'help', 300);
+  await book.settle();
+  expect(book.entries()[0]?.practice?.blue).toEqual({
+    due: day + 301,
+    last: 301,
+    streak: 1,
+    misses: 2,
+  });
+});
+
+test('stale notebooks merge practice by side on the exact saved path', async () => {
+  const kv = new KvImplInMemory();
+  const a = mount(kv);
+  const b = mount(kv);
+  a.save(first);
+  await Promise.all([a.settle(), b.settle()]);
+  a.record(first, 'red', 'clean', 10);
+  b.save(second);
+  b.record(first, 'black', 'help', 5);
+  await Promise.all([a.settle(), b.settle()]);
+  a.record(first, 'black', 'clean', 6);
+  a.record({ ...first, index: 1 }, 'white', 'clean', 20);
+  a.record({ ...first, before: 'other' }, 'white', 'clean', 20);
+  a.record({ ...first, actions: ['a'] }, 'white', 'clean', 20);
+  a.record({ ...first, actions: ['a', 'd'] }, 'white', 'clean', 20);
+  await a.settle();
+  const restored = mount(kv);
+  await restored.settle();
+  expect(restored.entries()).toEqual([
+    {
+      ...first,
+      practice: {
+        red: { due: day + 10, last: 10, streak: 1, misses: 0 },
+        black: { due: day + 6, last: 6, streak: 1, misses: 1 },
+      },
+    },
+    second,
+  ]);
+});
+
+test('retrying failed practice advances the original schedule and keeps another seat’s newer result', async () => {
+  const kv = new KvImplInMemory();
+  const book = mount(kv);
+  book.save(first);
+  book.record(first, 'white', 'clean', 10);
+  book.record(first, 'black', 'help', 20);
+  await book.settle();
+  const other = mount(kv);
+  await other.settle();
+  const due = day + 10;
+  kv.armFault(new Error('Failed to save practice'));
+  book.record(first, 'white', 'clean', due);
+  await book.settle();
+  expect(book.error()).toBe('practice');
+  expect(book.entries()[0]?.practice).toEqual({
+    white: { last: 10, due, streak: 1, misses: 0 },
+    black: { last: 20, due: 20, streak: 0, misses: 1 },
+  });
+  other.record(first, 'black', 'clean', due + 1);
+  await other.settle();
+  book.retry();
+  await book.settle();
+  expect(book.error()).toBeNull();
+  const expected = {
+    white: { last: due, due: due + 3 * day, streak: 2, misses: 0 },
+    black: { last: due + 1, due: due + 1 + day, streak: 1, misses: 1 },
+  };
+  expect(book.entries()[0]?.practice).toEqual(expected);
+  const restored = mount(kv);
+  await restored.settle();
+  expect(restored.entries()[0]?.practice).toEqual(expected);
+});
+
+test('practice retries snapshot the result and never restore a deleted line', async () => {
+  const kv = new KvImplInMemory();
+  const a = mount(kv);
+  const b = mount(kv);
+  a.save(first);
+  await Promise.all([a.settle(), b.settle()]);
+  const actions = [...first.actions];
+  kv.armFault(new Error('record'));
+  a.record({ ...first, actions }, 'red', 'help', 42);
+  actions.push('c');
+  await a.settle();
+  expect(a.error()).toBe('practice');
+  expect(a.entries()).toEqual([first]);
+  a.retry();
+  await a.settle();
+  expect(a.error()).toBeNull();
+  expect(a.entries()[0]?.practice?.red).toEqual({
+    due: 42,
+    last: 42,
+    streak: 0,
+    misses: 1,
+  });
+  kv.armFault(new Error('record'));
+  a.record(first, 'white', 'clean', 55);
+  await a.settle();
+  expect(a.error()).toBe('practice');
+  b.remove(first);
+  await b.settle();
+  a.retry();
+  await a.settle();
+  expect(a.error()).toBeNull();
+  expect(a.entries()).toEqual([]);
+  expect(
+    await kv.get(notebookKey(JSON.stringify(['alice', 'one'])))
+  ).toBeNull();
+});
+
+test('malformed practice and unknown seats leave valid lines and sides usable', async () => {
+  const kv = new KvImplInMemory();
+  const scope = JSON.stringify(['alice', 'one']);
+  const white = { due: day, last: 0, streak: 1, misses: 0 };
+  const practice = {
+    white,
+    black: { ...white, due: 'tomorrow' },
+    red: { ...white, streak: -1 },
+    blue: { ...white, misses: 0.5 },
+    yellow: white,
+  };
+  await kv.put(notebookKey(scope), {
+    [attr]: {
+      [scope]: [
+        { ...first, practice },
+        { ...second, practice: null },
+      ],
+    },
+  });
+  const book = mount(kv);
+  await book.settle();
+  expect(book.error()).toBeNull();
+  expect(book.entries()).toEqual([{ ...first, practice: { white } }, second]);
+  book.record(first, 'black', 'help', 10);
+  await book.settle();
+  const restored = mount(kv);
+  await restored.settle();
+  expect(restored.entries()).toEqual([
+    {
+      ...first,
+      practice: { white, black: { due: 10, last: 10, streak: 0, misses: 1 } },
+    },
+    second,
+  ]);
+});
