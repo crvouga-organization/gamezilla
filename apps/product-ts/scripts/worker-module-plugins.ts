@@ -5,6 +5,9 @@ const fromHere = createRequire(import.meta.url);
 const fromWrangler = createRequire(fromHere.resolve('wrangler/package.json'));
 
 const COMPATIBILITY_DATE = '2026-09-21';
+const WORKERD_CONDITION = 'workerd';
+const MANIFEST_WALK_LIMIT = 8;
+const EXPORT_WALK_LIMIT = 32;
 const COMPATIBILITY_FLAGS = [
   'nodejs_compat',
   'no_handle_cross_request_promise_resolution',
@@ -353,6 +356,67 @@ function nodeSpecifier(resolved: string): string {
   return resolved.startsWith('node:') ? resolved : `node:${resolved}`;
 }
 
+function packageNameOf(specifier: string): string | undefined {
+  const parts = specifier.split('/');
+  const first = parts[0];
+  if (first === undefined || first.length === 0) return undefined;
+  if (!first.startsWith('@')) return first;
+  const second = parts[1];
+  if (second === undefined || second.length === 0) return undefined;
+  return `${first}/${second}`;
+}
+
+function exportPathOf(specifier: string, packageName: string): string {
+  const rest = specifier.slice(packageName.length);
+  return rest.length === 0 ? '.' : `.${rest}`;
+}
+
+function readManifest(path: string): Record<string, unknown> | undefined {
+  try {
+    const parsed: unknown = fromHere(path);
+    if (!isRecord(parsed) || typeof parsed['name'] !== 'string')
+      return undefined;
+    return parsed;
+  } catch {
+    return undefined;
+  }
+}
+
+function manifestForResolved(
+  resolved: string,
+  packageName: string
+): Record<string, unknown> | undefined {
+  let dir = dirname(resolved);
+  for (let step = 0; step < MANIFEST_WALK_LIMIT; step++) {
+    const manifest = readManifest(join(dir, 'package.json'));
+    if (manifest?.['name'] === packageName) return manifest;
+    const parent = dirname(dir);
+    if (parent === dir) return undefined;
+    dir = parent;
+  }
+  return undefined;
+}
+
+function exportValueHasCondition(value: unknown, condition: string): boolean {
+  const stack: unknown[] = [value];
+  for (let step = 0; step < EXPORT_WALK_LIMIT && stack.length > 0; step++) {
+    const current = stack.pop();
+    if (!isRecord(current)) continue;
+    if (Object.hasOwn(current, condition)) return true;
+    for (const child of Object.values(current)) stack.push(child);
+  }
+  return false;
+}
+
+function defersToWorkerdResolver(specifier: string, resolved: string): boolean {
+  const packageName = packageNameOf(specifier);
+  if (packageName === undefined) return false;
+  const manifest = manifestForResolved(resolved, packageName);
+  if (manifest === undefined || !isRecord(manifest['exports'])) return false;
+  const target = manifest['exports'][exportPathOf(specifier, packageName)];
+  return exportValueHasCondition(target, WORKERD_CONDITION);
+}
+
 function resolvePackage(args: OnResolveArgs): OnResolveResult | undefined {
   if (skippedNamespace(args.namespace)) return undefined;
   if (args.path.startsWith('node:') || args.path.startsWith('cloudflare:')) {
@@ -372,6 +436,7 @@ function resolvePackage(args: OnResolveArgs): OnResolveResult | undefined {
     if (!resolved.startsWith('/')) {
       return { path: nodeSpecifier(resolved), external: true };
     }
+    if (defersToWorkerdResolver(args.path, resolved)) return undefined;
     return { path: resolved };
   } catch {
     return { path: args.path, external: true };
