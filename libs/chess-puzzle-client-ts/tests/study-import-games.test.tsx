@@ -65,8 +65,11 @@ test('all games share the character, half-move and variation budgets', () => {
   expect(importPgn(short + ' '.repeat(PGN_LIMIT) + short)).toBeNull();
 });
 
-async function importer(kv: ReturnType<typeof chessSavedKv>) {
-  const view = studyView(kv, undefined, { width: 320, height: 568 });
+async function importer(
+  kv: ReturnType<typeof chessSavedKv>,
+  copy?: (text: string) => Promise<void>
+) {
+  const view = studyView(kv, copy, { width: 320, height: 568 });
   const click = (name: string) => {
     view.getByRole('button', { name }).click();
     flush();
@@ -90,6 +93,79 @@ async function importer(kv: ReturnType<typeof chessSavedKv>) {
     },
   };
 }
+
+test('copying an entire study restores every variation on another device without private labels or drills', async () => {
+  const kv = chessSavedKv({});
+  const seed = await session(kv);
+  const lines = importPgn(
+    '1.e4! {Centre} e5 (1...c5 $14 {Reply}) *\n' + custom
+  );
+  if (!lines) throw new Error('Missing study');
+  expect(seed.book.importLines(lines)).toBe(true);
+  flush();
+  const first = seed.book.entries()[0];
+  if (!first) throw new Error('Missing saved variation');
+  seed.book.rename(first, 'Private plan');
+  seed.book.save({ ...branch('d2d4'), result: 'solved' });
+  flush();
+  seed.close();
+
+  let pasted = '';
+  const from = await importer(kv, async (text) => {
+    pasted = text;
+  });
+  try {
+    from.click('Export entire study');
+    from.click('Copy PGN');
+    await from.view.findByText('PGN copied.');
+    expect(from.field()).toHaveValue(pasted);
+    expect(pasted).not.toContain('Private plan');
+    expect(importPgn(pasted)).toEqual(lines);
+    expect(
+      from.view.getByRole('button', { name: 'Export entire study' })
+    ).toBeDisabled();
+  } finally {
+    from.view.unmount();
+  }
+
+  const fresh = chessSavedKv({});
+  const to = await importer(fresh);
+  try {
+    expect(to.view.queryByText('Export entire study')).toBeNull();
+    to.load(pasted);
+    await to.open();
+    to.click('Export entire study');
+    expect(to.field()).toHaveValue(pasted);
+  } finally {
+    to.view.unmount();
+  }
+  const restored = await session(fresh);
+  expect(restored.book.entries()).toEqual(lines);
+  restored.close();
+});
+
+test('one illegal move in a different starting position blocks copying partial PGN', async () => {
+  const kv = chessSavedKv({});
+  const seed = await session(kv);
+  const lines = [branch('e2e4'), { ...branch('g8g6'), position: black }];
+  expect(seed.book.importLines(lines)).toBe(true);
+  flush();
+  seed.close();
+  const { click, view, field } = await importer(kv);
+  try {
+    click('Export entire study');
+    expect(view.getByText(/contain an invalid move/)).toBeVisible();
+    expect(field()).toHaveValue('');
+    expect(view.queryByText('Copy PGN')).toBeNull();
+    click('Export all saved variations from this starting position');
+    expect(field()).toHaveValue('[Result "*"]\n\n1. e4 *');
+  } finally {
+    view.unmount();
+  }
+  const restored = await session(kv);
+  expect(restored.book.entries()).toEqual(lines);
+  restored.close();
+});
 
 test('a collection opens its first game and extends a named line without exporting local metadata', async () => {
   const kv = chessSavedKv({});

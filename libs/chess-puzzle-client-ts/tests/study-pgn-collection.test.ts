@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { START } from '../src/study-lines';
-import { exportVariations, importPgn } from '../src/study-pgn';
+import { exportStudy, importPgn } from '../src/study-pgn';
 import { branch, note } from './study-fixture';
 
 const blitz = [
@@ -53,10 +53,36 @@ test('annotated blitz export and custom study chapter keep separate headers and 
       notes: { 1: note('Black to move\nChallenge the centre', 1) },
     },
   ]);
-  const output = [START, black]
-    .map((position) => exportVariations(lines ?? [], { position, actions: [] }))
-    .join('\n\n');
-  expect(importPgn(output)).toEqual(lines);
+  const output = exportStudy(lines ?? []);
+  expect(output).toContain(' *\n\n[SetUp "1"]');
+  expect(output).not.toContain('lichess.org');
+  expect(importPgn(output ?? '')).toEqual(lines);
+});
+
+test('the collection counts shared moves once and stops at 256 across roots', () => {
+  const moves = Array<string[]>(16)
+    .fill(['g1f3', 'g8f6', 'f3g1', 'f6g8'])
+    .flat();
+  const book = [
+    ...[2, 3, 4].map((move) => ({
+      ...branch(...moves),
+      position: START.replace(/1$/, String(move)),
+    })),
+    branch(...moves.slice(0, 63)),
+    branch(...moves.slice(0, 62), 'f3h4'),
+  ];
+  expect(importPgn(exportStudy(book) ?? '')).toEqual(book);
+  expect(exportStudy([...book, branch('e2e4')])).toBeNull();
+});
+
+test('empty, unreadable or overlapping lines cannot produce a partial collection', () => {
+  const first = branch('e2e4');
+  const position = START.replace(/1$/, '2');
+  expect(exportStudy([])).toBeNull();
+  expect(exportStudy([{ ...first, result: 'retry' }])).toBeNull();
+  expect(exportStudy([first, { ...first, position: 'bad' }])).toBeNull();
+  expect(exportStudy([first, { ...branch('e2e5'), position }])).toBeNull();
+  expect(exportStudy([first, branch('e2e4', 'c7c5')])).toBeNull();
 });
 
 test('compact unfinished games accept a self-terminating star and spaced tag pairs', () => {

@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { useClipboard } from '@pkgs/device-client-ts/solid';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import {
@@ -7,7 +8,7 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Match, Show, Switch } from 'solid-js';
+import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
 import {
   type Entry,
   LINE_NAME_LIMIT,
@@ -23,6 +24,7 @@ import {
   NAG_LIMIT,
   validComment,
 } from './study-notes';
+import { canonicalPosition, FEN_LIMIT } from './study-pgn';
 import type { Session, StudyState } from './study-session';
 
 export function moveLabel(
@@ -302,6 +304,135 @@ export function SavedRow(props: {
           />
         </Match>
       </Switch>
+    </Section>
+  );
+}
+
+export function StudyCopy(props: {
+  readonly format: 'PGN' | 'FEN';
+  readonly text: string;
+}): JSX.Element {
+  const clipboard = useClipboard();
+  const [status, setStatus] = createSignal<
+    'ready' | 'pending' | 'copied' | 'failed'
+  >('ready');
+  async function copy() {
+    if (status() === 'pending') return;
+    setStatus('pending');
+    try {
+      await clipboard.writeText(props.text);
+      setStatus('copied');
+    } catch {
+      setStatus('failed');
+    }
+  }
+  return (
+    <>
+      <Action
+        purpose="alternative"
+        label={
+          status() === 'pending'
+            ? t`Copying ${props.format}…`
+            : t`Copy ${props.format}`
+        }
+        disabled={status() === 'pending'}
+        run={() => void copy()}
+      />
+      <Narrative purpose="metadata" update="event">
+        <Switch>
+          <Match when={status() === 'copied'}>
+            {t`${props.format} copied.`}
+          </Match>
+          <Match when={status() === 'failed'}>
+            {t`Couldn’t copy ${props.format}. Try again or select the text above and copy it manually.`}
+          </Match>
+        </Switch>
+      </Narrative>
+    </>
+  );
+}
+
+function FenCopy(props: {
+  readonly fen: string;
+  readonly edited: boolean;
+  readonly restore: () => void;
+}) {
+  return (
+    <Show
+      when={!props.edited}
+      fallback={
+        <Action
+          purpose="alternative"
+          label={t`Restore current FEN`}
+          run={props.restore}
+        />
+      }
+    >
+      <StudyCopy format="FEN" text={props.fen} />
+    </Show>
+  );
+}
+
+type FenProps = {
+  readonly fen: string;
+  readonly analyze: (fen: string) => void;
+};
+
+export function StudyFen(props: FenProps): JSX.Element {
+  const [expanded, setExpanded] = createSignal(false);
+  const [draft, setDraft] = createSignal<string>();
+  const [invalid, setInvalid] = createSignal(false);
+  const current = createMemo(() =>
+    expanded() ? canonicalPosition(props.fen) : null
+  );
+  const value = () => draft() ?? current() ?? '';
+  const edit = (text: string) => {
+    setDraft(text === current() ? undefined : text);
+    setInvalid(false);
+  };
+  const analyze = () => {
+    const position = canonicalPosition(value());
+    if (position) props.analyze(position);
+    else setInvalid(true);
+  };
+  return (
+    <Section purpose="form">
+      <Action
+        purpose="support"
+        label={expanded() ? t`Hide FEN` : t`Share or import FEN`}
+        run={() => setExpanded((v) => !v)}
+      />
+      <Show when={expanded()}>
+        <ResponseField
+          meaning="description"
+          accessibleName={t`Position FEN`}
+          placeholder={t`Paste FEN`}
+          value={value()}
+          limit={FEN_LIMIT + 1}
+          onEdit={edit}
+          help={t`Copy the current position or paste a FEN to start a new analysis. Your saved lines stay in the library.`}
+          invalid={invalid()}
+          error={
+            invalid()
+              ? t`Invalid FEN. Check the pieces, side to move, castling rights, en passant square and move counters.`
+              : undefined
+          }
+        />
+        <Show when={current()} keyed>
+          {(fen) => (
+            <FenCopy
+              fen={fen}
+              edited={value() !== fen}
+              restore={() => edit(fen)}
+            />
+          )}
+        </Show>
+        <Action
+          label={t`Analyze FEN`}
+          disabled={!value().trim()}
+          run={analyze}
+        />
+      </Show>
     </Section>
   );
 }

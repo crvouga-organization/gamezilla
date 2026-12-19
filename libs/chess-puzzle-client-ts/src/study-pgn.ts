@@ -1,9 +1,10 @@
 import {
+  type FenFields,
   fenConsistencyError,
   parseFen,
   serializeFen,
 } from '@pkgs/chess-rules-shared-ts/fen';
-import { uciFromSan } from '@pkgs/chess-rules-shared-ts/moves';
+import { positionStatus, uciFromSan } from '@pkgs/chess-rules-shared-ts/moves';
 import {
   type Entry,
   isBook,
@@ -74,16 +75,73 @@ function startingPosition(tags: Map<string, string>) {
   return canonicalPosition(tags.get('FEN') ?? START);
 }
 
-function canonicalPosition(fen: string) {
+export const FEN_LIMIT = 128;
+
+function possibleMaterial(pieces: string) {
+  const count = (piece: string) => pieces.split(piece).length - 1;
+  const bishopColors = new Set(
+    pieces
+      .split('/')
+      .flatMap((rank, row) =>
+        Array.from(rank.matchAll(/b/g), (bishop) => (row + bishop.index) % 2)
+      )
+  );
+  const promotions =
+    Math.max(0, count('q') - 1) +
+    Math.max(0, count('r') - 2) +
+    (count('b') - bishopColors.size) +
+    Math.max(0, count('n') - 2);
+  return count('p') + promotions <= 8;
+}
+
+function validCounters(fields: FenFields) {
+  return (
+    Number.isSafeInteger(fields.fullmoveNumber) &&
+    Number.isSafeInteger(fields.halfmoveClock) &&
+    (fields.enPassant === '-' || fields.halfmoveClock === 0)
+  );
+}
+
+function kingSafeBeforeDoublePush(fields: FenFields, expanded: string) {
+  if (fields.enPassant === '-') return true;
+  const ranks = expanded.split('/').map((row) => [...row]);
+  const blackPushed = fields.sideToMove === 'w';
+  const origin = ranks[blackPushed ? 1 : 6];
+  const destination = ranks[blackPushed ? 3 : 4];
+  if (!origin || !destination) return false;
+  const file = fields.enPassant.charCodeAt(0) - 'a'.charCodeAt(0);
+  origin[file] = blackPushed ? 'p' : 'P';
+  destination[file] = '.';
+  const placement = ranks
+    .map((row) => row.join(''))
+    .join('/')
+    .replace(/\.+/g, (space) => String(space.length));
+  const before = serializeFen({ ...fields, placement, enPassant: '-' });
+  return positionStatus(before)?.isCheck === false;
+}
+
+export function canonicalPosition(fen: string) {
+  if (fen.length > FEN_LIMIT) return null;
   const parsed = parseFen(fen);
-  if (fen.length > 128 || !parsed.ok || fenConsistencyError(parsed.fields))
-    return null;
+  if (!parsed.ok || fenConsistencyError(parsed.fields)) return null;
+  const fields = parsed.fields;
+  const expanded = fields.placement.replace(/[1-8]/g, (n) =>
+    '.'.repeat(Number(n))
+  );
   if (
-    !Number.isSafeInteger(parsed.fields.fullmoveNumber) ||
-    !Number.isSafeInteger(parsed.fields.halfmoveClock)
+    !validCounters(fields) ||
+    !possibleMaterial(expanded.replace(/[A-Z]/g, '.')) ||
+    !possibleMaterial(expanded.replace(/[a-z]/g, '.').toLowerCase()) ||
+    !kingSafeBeforeDoublePush(fields, expanded)
   )
     return null;
-  return serializeFen(parsed.fields);
+  const previousSide = serializeFen({
+    ...fields,
+    sideToMove: fields.sideToMove === 'w' ? 'b' : 'w',
+    enPassant: '-',
+  });
+  if (positionStatus(previousSide)?.isCheck !== false) return null;
+  return serializeFen(fields);
 }
 
 function readTags(source: string) {
@@ -228,7 +286,11 @@ function renderTree(position: string, lines: readonly Entry[]) {
     if (!addLine(nodes, line, notesFor(line, index))) return null;
   }
   for (const node of nodes.reverse()) node.tail = renderMoves(node);
-  return root.tail;
+  return {
+    moves: root.tail,
+    count: nodes.length - 1,
+    leaves: nodes.filter((node) => !node.children.size).length,
+  };
 }
 
 export function exportVariations(
@@ -236,14 +298,32 @@ export function exportVariations(
   path: StudyPath
 ): string | null {
   const lines = savedBranches(book, path.position);
-  if (!lines.length || !isBook(lines)) return null;
-  const position = canonicalPosition(path.position);
-  if (!position) return null;
   const main = lines.findIndex((line) => startsWith(line, path));
   if (main > 0) lines.unshift(...lines.splice(main, 1));
-  const moves = renderTree(position, lines);
-  if (!moves) return null;
-  const text = gameText(position, moves);
+  return exportStudy(lines);
+}
+
+export function exportStudy(book: readonly Entry[]): string | null {
+  if (!isBook(book)) return null;
+  const branches = book.filter((entry) => entry.result === 'branch');
+  if (!branches.length) return null;
+  const roots = Map.groupBy(branches, (line) =>
+    canonicalPosition(line.position)
+  );
+  const games: string[] = [];
+  let remaining = MAX_MOVES;
+  for (const [position, lines] of roots) {
+    if (!position) return null;
+    const tree = renderTree(
+      position,
+      lines.map((line) => ({ ...line, position }))
+    );
+    if (!tree || tree.leaves !== lines.length || tree.count > remaining)
+      return null;
+    remaining -= tree.count;
+    games.push(gameText(position, tree.moves));
+  }
+  const text = games.join('\n\n');
   return text.length <= PGN_LIMIT ? text : null;
 }
 
