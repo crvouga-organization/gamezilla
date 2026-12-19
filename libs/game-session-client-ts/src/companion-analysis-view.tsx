@@ -1,3 +1,8 @@
+import { t } from '@lingui/core/macro';
+import {
+  MoveRecord,
+  type RecordedMove,
+} from '@pkgs/game-ui-client-ts/game-command';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
@@ -5,7 +10,7 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Show, untrack } from 'solid-js';
+import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 import {
   type AnalysisLine,
   type AnalysisSource,
@@ -87,6 +92,33 @@ function LineAdvice(props: LineProps): JSX.Element {
   );
 }
 
+function LineForward(props: LineProps): JSX.Element {
+  const current = () => props.line.path().length;
+  const end = () => props.line.variation().length;
+  return (
+    <Show when={end() > 0}>
+      <Action
+        scope="command"
+        purpose="alternative"
+        task="forward"
+        label={<Trans>Next in line</Trans>}
+        disabled={current() >= end()}
+        run={() => props.line.seek(current() + 1)}
+        dataSet={{ testid: 'companion-analysis-next' }}
+      />
+      <Action
+        scope="command"
+        purpose="alternative"
+        task="end"
+        label={<Trans>End of line</Trans>}
+        disabled={current() >= end()}
+        run={() => props.line.seek(end())}
+        dataSet={{ testid: 'companion-analysis-end' }}
+      />
+    </Show>
+  );
+}
+
 function LineNavigation(
   props: LineProps & { readonly flipped: boolean; readonly onFlip: () => void }
 ): JSX.Element {
@@ -110,6 +142,7 @@ function LineNavigation(
         run={props.line.reset}
         dataSet={{ testid: 'companion-analysis-reset' }}
       />
+      <LineForward line={props.line} />
       <Show when={props.line.source.game.canFlip}>
         <Action
           scope="command"
@@ -191,9 +224,41 @@ function LineMoves(props: LineProps): JSX.Element {
   );
 }
 
-function LineHistory(
-  props: LineProps & { readonly rootSide: GameSide | undefined }
-): JSX.Element {
+type HistoryProps = LineProps & { readonly rootSide: GameSide | undefined };
+
+function VariationMoves(props: HistoryProps): JSX.Element {
+  const { game } = untrack(() => props.line.source);
+  const moves = createMemo((): readonly RecordedMove[] =>
+    props.line.variation().map(({ played }, index, line) => {
+      const ply = index + 1;
+      const side = line[index - 1]?.played.turn ?? props.rootSide;
+      const word = game.moveHeading?.();
+      const label = word ? `${word} ${played.label}` : played.label;
+      return {
+        ply,
+        label: played.label,
+        participant: side && game.id ? { gameId: game.id, side } : undefined,
+        accessibleName: side
+          ? t`Line move ${ply} · ${label}, ${game.sideLabel(side)}`
+          : t`Line move ${ply} · ${label}`,
+        testId: `companion-analysis-step-${ply}`,
+      };
+    })
+  );
+  return (
+    <Show when={moves().length > 0}>
+      <MoveRecord
+        source="replay"
+        moves={moves()}
+        current={props.line.path().length}
+        heading={game.moveHeading?.()}
+        onSelect={props.line.seek}
+      />
+    </Show>
+  );
+}
+
+function LineHistory(props: HistoryProps): JSX.Element {
   const reason = () => props.line.played()?.reason;
   const { game } = untrack(() => props.line.source);
   return (
@@ -209,6 +274,7 @@ function LineHistory(
             .join(' · ')}
         </Show>
       </Narrative>
+      <VariationMoves line={props.line} rootSide={props.rootSide} />
       <Show
         when={
           props.line.canPlay() && (props.line.played()?.turn ?? props.rootSide)
@@ -238,6 +304,9 @@ function LineHistory(
                 scope="command"
                 purpose="alternative"
                 label={reply.played.label}
+                selected={
+                  reply === props.line.variation()[props.line.path().length]
+                }
                 run={() => props.line.play(reply.action)}
                 dataSet={{ testid: 'companion-analysis-reply' }}
               />

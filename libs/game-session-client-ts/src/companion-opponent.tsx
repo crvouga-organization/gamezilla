@@ -40,6 +40,7 @@ export function usePracticeLine(
     },
     replies: () => (waiting() ? [] : original.replies()),
     continuation: () => (waiting() ? undefined : original.continuation()),
+    seek: (step) => navigate(() => original.seek(step)),
     reset: () => navigate(original.reset),
     back: () => navigate(original.back),
   };

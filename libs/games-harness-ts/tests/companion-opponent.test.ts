@@ -95,6 +95,38 @@ async function playRound(s: Harness, ui: Ui, first: string, count: number) {
   return line;
 }
 
+async function revisitComputerLine(
+  s: Harness,
+  ui: Ui,
+  first: string,
+  line: string
+) {
+  const path = ui.get('companion-analysis-path');
+  const start = ui.get('companion-opponent-start');
+  const step = ui.get('companion-analysis-step-1');
+  const tip = ui.get('companion-analysis-step-' + line.split(' · ').length);
+  expect(await tip.attribute('aria-current')).toBe('step');
+  expect(await step.attribute('aria-label')).toContain(first);
+  await step.key('enter');
+  await path.expect.text(first);
+  expect(await step.attribute('aria-current')).toBe('step');
+  const reply = ui.get('companion-analysis-reply');
+  expect(await reply.attribute('aria-pressed')).toBe('true');
+  await ui.get('companion-analysis-suggest').tap();
+  await ui.get('companion-analysis-reason').expect.visible();
+  await tip.tap();
+  await ui.get('companion-analysis-reason').expect.hidden();
+  await path.expect.text(line);
+  await ui.get('companion-analysis-reset').tap();
+  await start.tap();
+  await ui.get('companion-analysis-recorded').tap();
+  await ui.get('companion-opponent-stop').expect.visible();
+  await ui.get('companion-analysis-end').tap();
+  await start.expect.visible();
+  await s.advanceTime(2_000);
+  await path.expect.text(line);
+}
+
 async function closeWhileThinking(s: Harness, ui: Ui, first: string) {
   await ui.get('companion-analysis-reset').tap();
   await ui.get('companion-opponent-start').tap();
@@ -120,6 +152,7 @@ for (const id of ['chess', 'connect-four', 'quoridor', 'quoridor-hill']) {
     expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(original);
     await ui.get('companion-analysis-open').tap();
     await ui.get('companion-analysis-path').expect.text(line);
+    await revisitComputerLine(s, ui, first, line);
     await closeWhileThinking(s, ui, first);
     expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(original);
     await ui.get('game-history-review-last').tap();

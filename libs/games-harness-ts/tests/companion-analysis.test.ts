@@ -80,6 +80,20 @@ async function tryPawnBranch(ui: Ui, hill: boolean) {
   await ui.get('companion-analysis-reset').tap();
 }
 
+async function returnToPawnBranch(ui: Ui, hill: boolean, recorded: string) {
+  const path = ui.get('companion-analysis-path');
+  const pawn = hill ? 'h5' : 'e9';
+  await ui.get('companion-analysis-board-action-' + pawn).key('enter');
+  await path.expect.text(pawn);
+  await ui.get('companion-analysis-end').tap();
+  await path.expect.text(hill ? 'h5 · e3' : 'e9 · e4');
+  await ui.get('companion-analysis-reset').tap();
+  await ui.get('companion-analysis-recorded').tap();
+  await ui.get('companion-analysis-next').tap();
+  await path.expect.text(recorded);
+  await ui.get('companion-analysis-reset').tap();
+}
+
 async function tryMiddle(ui: Ui, game: Game) {
   const ply = 3;
   const history = game.fixtures.firstSideVictory;
@@ -114,6 +128,12 @@ async function tryMiddle(ui: Ui, game: Game) {
   }
   await undo.tap();
   await turn.expect.text(side + ' to move');
+  if (id === 'quoridor' || id === 'quoridor-hill')
+    await returnToPawnBranch(
+      ui,
+      id === 'quoridor-hill',
+      game.fixtures.firstSideVictoryLabels.slice(ply, ply + 2).join(' · ')
+    );
   await ui.get('companion-analysis-legal').tap();
   const choice = ui.get('companion-analysis-choice');
   const action = present(rules.legal(position)[0], 'legal action');
@@ -217,4 +237,8 @@ test('analysis counts earlier occurrences and ends computer practice on repetiti
   await path.expect.text('Ng8');
   await ui.get('companion-analysis-undo').tap();
   await ui.get('companion-opponent-start').expect.visible();
+  await ui.get('companion-analysis-step-1').tap();
+  await path.expect.text('Ng8');
+  await ui.get('companion-analysis-ending').expect.visible();
+  await ui.get('companion-opponent-start').expect.hidden();
 }, 120_000);
