@@ -90,12 +90,16 @@ export async function prepareFullBrowserRuntime(
   runtimeHolder.current = { env: staged.env, client: staged.client };
 }
 
-export function FullBrowserApp(props: FullBrowserAppProps): JSX.Element {
+function preparedRuntime(): RuntimeInstance {
   const ready = runtimeHolder.current;
   if (ready === undefined) {
     throw new Error('full browser runtime was painted before it was prepared');
   }
-  const { env, client } = ready;
+  return ready;
+}
+
+export function FullBrowserApp(props: FullBrowserAppProps): JSX.Element {
+  const { env, client } = preparedRuntime();
   const opening = useBrowserOpening();
   const offline = wallOfflineNetworkController();
   const [obsTrigger, setObsTrigger] = createSignal<{
