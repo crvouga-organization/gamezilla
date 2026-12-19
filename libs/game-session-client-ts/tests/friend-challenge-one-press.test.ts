@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { useGameSessionChoices } from '@libs/game-session-client-ts/use-game-session-choices';
 import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
+import { configureGameSession } from '@libs/game-session-shared-ts/game-session-configuration';
 import {
   type GameSession,
   newGameSession,
@@ -11,7 +12,17 @@ import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import fc from 'fast-check';
 import { createMemo, createRoot } from 'solid-js';
 
-type Answer = (choice: GameSessionChoice) => 'refuse' | undefined;
+type Answer = (
+  choice: GameSessionChoice
+) => 'refuse' | 'ignore' | 'untimed' | undefined;
+
+function removeClock(game: GameSession) {
+  return configureGameSession(
+    game,
+    { operation: 'untimed', gameId: game.id, revision: game.revision },
+    'alice'
+  );
+}
 
 function friendChoices(options: {
   readonly current?: GameSession | null;
@@ -43,7 +54,9 @@ function friendChoices(options: {
       send: async (choice) => {
         sent.push(choice);
         await Promise.resolve();
-        if (options.answer?.(choice) === 'refuse') throw new Error('refused');
+        const answer = options.answer?.(choice);
+        if (answer === 'refuse') throw new Error('refused');
+        if (answer === 'ignore') return null;
         if (choice.operation === 'create') {
           created += 1;
           current = newGameSession({
@@ -57,11 +70,10 @@ function friendChoices(options: {
           options.onCreated?.(room.replace);
           return id;
         }
-        if (current !== null && choice.operation === 'invite')
-          current = {
-            ...current,
-            [choice.side]: { kind: 'invitation', person: choice.person },
-          };
+        if (current !== null) {
+          current = configureGameSession(current, choice, 'alice');
+          if (answer === 'untimed') current = removeClock(current);
+        }
         return null;
       },
     }),
@@ -305,6 +317,62 @@ test('a rejected clock cannot continue into an invitation', async () => {
     expect(operations(sent)).toEqual(['create', 'clock']);
   } finally {
     dispose();
+  }
+});
+
+test('a direct invitation uses the updated clock revision', async () => {
+  const rig = friendChoices({});
+  try {
+    await rig.choices.challenge('bob', {
+      local: false,
+      minutes: 7,
+      increment: 11,
+    });
+    expect(operations(rig.sent)).toEqual(['create', 'clock', 'invite']);
+    expect(rig.sent[2]).toMatchObject({ gameId: 'table-1', revision: 1 });
+    expect(rig.room.current()).toMatchObject({
+      minutes: 7,
+      increment: 11,
+      black: { kind: 'invitation', person: 'bob' },
+    });
+  } finally {
+    rig.dispose();
+  }
+});
+
+test('a clock missing from the confirmed table cannot lead to an invite or start', async () => {
+  for (const local of [true, false]) {
+    const rig = friendChoices({
+      answer: (choice) => (choice.operation === 'clock' ? 'ignore' : undefined),
+    });
+    try {
+      await rig.choices.challenge(local ? undefined : 'bob', {
+        local,
+        minutes: 7,
+        increment: 11,
+      });
+      expect(operations(rig.sent)).toEqual(['create', 'clock']);
+      expect(rig.room.current()?.black.kind).toBe('open');
+    } finally {
+      rig.dispose();
+    }
+  }
+});
+
+test('a clock removed during local setup stops the automatic start', async () => {
+  const rig = friendChoices({
+    answer: (choice) => (choice.operation === 'ready' ? 'untimed' : undefined),
+  });
+  try {
+    await rig.choices.challenge(undefined, {
+      local: true,
+      minutes: 7,
+      increment: 11,
+    });
+    expect(operations(rig.sent)).toEqual(['create', 'clock', 'local', 'ready']);
+    expect(rig.room.current()?.minutes).toBe(0);
+  } finally {
+    rig.dispose();
   }
 });
 

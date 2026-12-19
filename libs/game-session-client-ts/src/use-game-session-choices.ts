@@ -146,6 +146,14 @@ function useBotStart(
   return { startBots, startingFromEntry };
 }
 
+function withFriendClock(game: GameSession | null, settings?: FriendSettings) {
+  if (!settings) return game;
+  return game?.minutes === settings.minutes &&
+    game.increment === settings.increment
+    ? game
+    : null;
+}
+
 function useFriendChallenge(
   options: ChoiceOptions,
   send: Send,
@@ -159,8 +167,8 @@ function useFriendChallenge(
     const shown = options.current();
     if (shown !== null && !gameSessionTerminal(shown)) return;
     const id = await create('vs-human');
-    let game = configuring(id);
-    if (!game) return;
+    const opened = configuring(id);
+    if (!opened) return;
     if (settings && settings.minutes > 0) {
       await send(
         {
@@ -168,11 +176,12 @@ function useFriendChallenge(
           minutes: settings.minutes,
           increment: settings.increment,
         },
-        game
+        opened
       );
-      game = configuring(id);
-      if (!game) return;
     }
+    const configured = () => withFriendClock(configuring(id), settings);
+    const game = configured();
+    if (!game) return;
     const side = game.sides.find((each) => game[each].kind === 'open');
     if (side === undefined) return;
     if (person !== undefined)
@@ -186,7 +195,7 @@ function useFriendChallenge(
           { operation: 'start' },
         ],
         send,
-        configuring
+        configured
       );
   };
   let challenging: Promise<void> | null = null;

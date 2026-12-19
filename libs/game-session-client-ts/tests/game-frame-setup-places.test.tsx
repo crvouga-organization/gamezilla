@@ -438,3 +438,53 @@ describe('the confirmation', () => {
     }
   );
 });
+
+test.each([0, 5])(
+  'an invalid clock edit leaves the existing %i minute clock unchanged and can be corrected',
+  async (base) => {
+    const chosen: unknown[] = [];
+    mountFrame(
+      () =>
+        setupProps({
+          onChoose: async (input) => {
+            chosen.push(input);
+          },
+          setup: hostSetup({
+            options: {
+              players: null,
+              groups: [],
+              position: 'fixture',
+              editable: true,
+              clock: { minutes: base, increment: 0 },
+            },
+          }),
+        }),
+      390
+    );
+    fireEvent.click(screen.getByTestId('game-session-options'));
+    const edit = (id: string, value: string) => {
+      const input = present(
+        screen.getByTestId('game-session-' + id).querySelector('input'),
+        id
+      );
+      fireEvent.input(input, { target: { value } });
+      fireEvent.change(input, { target: { value } });
+    };
+    edit('minutes', '181');
+    edit('increment', '61');
+    edit('minutes', '10');
+    await Promise.resolve();
+    expect(chosen).toEqual([]);
+    expect(screen.getByText(/The table keeps its previous clock/)).toBeTruthy();
+    edit('increment', '4');
+    if (base === 0) {
+      expect(chosen).toEqual([]);
+      expect(
+        screen.getByText('Choose Timed to apply this clock.')
+      ).toBeTruthy();
+      fireEvent.click(screen.getByTestId('game-session-timed'));
+    }
+    await Promise.resolve();
+    expect(chosen).toEqual([{ operation: 'clock', minutes: 10, increment: 4 }]);
+  }
+);

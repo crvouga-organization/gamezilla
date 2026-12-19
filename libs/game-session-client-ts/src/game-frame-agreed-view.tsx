@@ -4,11 +4,10 @@ import { MatchSettings } from '@pkgs/game-ui-client-ts/game-subject';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show, untrack } from 'solid-js';
+import { ClockTimeFields, validClock } from './clock-time-fields';
 import {
   createFrameChoices,
   FrameChoiceRow,
@@ -56,38 +55,6 @@ function FrameOptionsSection(props: {
   );
 }
 
-function ClockTimeFields(props: {
-  readonly minutes: string;
-  readonly increment: string;
-  readonly onMinutes: (value: string) => void;
-  readonly onIncrement: (value: string) => void;
-  readonly onSave: () => void;
-}): JSX.Element {
-  return (
-    <Section purpose="form">
-      <Field
-        meaning="number"
-        label={<Trans>Minutes per side</Trans>}
-        value={props.minutes}
-        onEdit={props.onMinutes}
-        onCommit={props.onSave}
-        dataSet={{ testid: 'game-session-minutes' }}
-      />
-      <Field
-        meaning="number"
-        label={<Trans>Seconds added after a move</Trans>}
-        value={props.increment}
-        onEdit={props.onIncrement}
-        onCommit={props.onSave}
-        dataSet={{ testid: 'game-session-increment' }}
-      />
-      <Narrative purpose="metadata">
-        <Trans>Each time is saved as you leave its field.</Trans>
-      </Narrative>
-    </Section>
-  );
-}
-
 type FrameClock = NonNullable<FrameOptions['clock']>;
 
 function ClockModeSection(props: {
@@ -110,12 +77,18 @@ function ClockModeSection(props: {
       <FrameChoiceRow
         choices={props.choices}
         id="game-session-timed"
+        disabled={!validClock(props.minutes, props.increment)}
         title={<Trans>Timed</Trans>}
         caption={
-          <Trans>
-            {props.minutes} minutes a side, plus {props.increment} seconds a
-            move
-          </Trans>
+          <Show
+            when={validClock(props.minutes, props.increment)}
+            fallback={<Trans>Check the clock settings below.</Trans>}
+          >
+            <Trans>
+              {props.minutes} minutes a side, plus {props.increment} seconds a
+              move
+            </Trans>
+          </Show>
         }
         selected={props.clock.minutes > 0}
         operation={() =>
@@ -160,7 +133,7 @@ function FrameClockSection(props: {
   const choices = createFrameChoices();
   const edited = (): boolean =>
     props.clock.minutes > 0 &&
-    Number(minutes()) > 0 &&
+    validClock(minutes(), increment()) &&
     (Number(minutes()) !== props.clock.minutes ||
       Number(increment()) !== props.clock.increment);
   const save = (): void => {
@@ -186,6 +159,7 @@ function FrameClockSection(props: {
         onMinutes={setMinutes}
         onIncrement={setIncrement}
         onSave={save}
+        timed={props.clock.minutes > 0}
       />
       <SidesSection choices={choices} onChoose={props.onChoose} />
     </Section>

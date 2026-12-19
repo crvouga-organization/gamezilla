@@ -15,6 +15,7 @@ import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
+import { ClockTimeFields, validClock } from './clock-time-fields';
 import { createFrameChoices } from './game-frame-choice';
 import { FrameLobbyPage } from './game-frame-shell';
 import type { FrameInvitee } from './game-frame-view-types';
@@ -30,20 +31,25 @@ const clocks = [
 ];
 function EntryDock(props: {
   readonly session: Pick<FramePlaceProps, 'onChallenge'>;
-  readonly settings: FriendSettings;
+  readonly settings: FriendSettings | null;
 }): JSX.Element {
   return (
     <PreparationStep task="opening">
       <GameCommand
         intent="open-table"
         label={
-          props.settings.local ? (
+          props.settings?.local ? (
             <Trans>Start game</Trans>
           ) : (
             <Trans>Open table for anyone here</Trans>
           )
         }
-        run={() => props.session.onChallenge(undefined, props.settings)}
+        disabled={!props.settings}
+        run={() =>
+          props.settings
+            ? props.session.onChallenge(undefined, props.settings)
+            : Promise.resolve()
+        }
         dataSet={{ testid: 'game-session-create' }}
       />
     </PreparationStep>
@@ -56,7 +62,7 @@ function Opponents(
       FramePlaceProps,
       'people' | 'onChallenge' | 'onShare'
     >;
-    readonly settings: FriendSettings;
+    readonly settings: FriendSettings | null;
   } & { readonly listed: readonly FrameInvitee[] }
 ): JSX.Element {
   const choices = createFrameChoices(() => undefined);
@@ -82,11 +88,15 @@ function Opponents(
             <PlayFriendPersonRow
               choices={choices}
               id="play-friend-challenge"
-              invitee={invitee}
+              invitee={
+                props.settings ? invitee : { ...invitee, disabled: true }
+              }
               people={props.session.people}
               caption={<Trans>Invite to play</Trans>}
               operation={() =>
-                props.session.onChallenge(invitee.person, props.settings)
+                props.settings
+                  ? props.session.onChallenge(invitee.person, props.settings)
+                  : Promise.resolve()
               }
             />
           )}
@@ -99,23 +109,77 @@ function Opponents(
 function useFriendSettings(props: { readonly session: FramePlaceProps }) {
   const [where, setWhere] = createSignal('space');
   const [time, setTime] = createSignal('none');
-  const settings = (): FriendSettings => {
+  const [minutes, setMinutes] = createSignal('5');
+  const [increment, setIncrement] = createSignal('0');
+  const local = () =>
+    props.session.entry?.local === true && where() === 'local';
+  const settings = (): FriendSettings | null => {
+    if (props.session.entry?.clock && time() === 'custom') {
+      if (!validClock(minutes(), increment())) return null;
+      return {
+        local: local(),
+        minutes: Number(minutes()),
+        increment: Number(increment()),
+      };
+    }
     const selection = props.session.entry?.clock
       ? clocks.find((item) => item.key === time())
       : undefined;
     return {
-      local: props.session.entry?.local === true && where() === 'local',
+      local: local(),
       minutes: selection?.minutes ?? 0,
       increment: selection?.increment ?? 0,
     };
   };
-  return { where, time, setWhere, setTime, settings };
+  return {
+    where,
+    time,
+    setWhere,
+    setTime,
+    settings,
+    local,
+    minutes,
+    setMinutes,
+    increment,
+    setIncrement,
+  };
 }
+function FriendTime(props: { choices: ReturnType<typeof useFriendSettings> }) {
+  const { time, setTime, minutes, setMinutes, increment, setIncrement } =
+    props.choices;
+  return (
+    <>
+      <Choice
+        purpose="mode"
+        label={<Trans>Time control</Trans>}
+        value={time()}
+        change={setTime}
+        options={[
+          ...clocks.map(({ key, minutes }) => ({
+            key,
+            label: minutes === 0 ? t`Untimed` : key,
+            testid: 'friend-time-' + key,
+          })),
+          { key: 'custom', label: t`Custom`, testid: 'friend-time-custom' },
+        ]}
+      />
+      <Show when={time() === 'custom'}>
+        <ClockTimeFields
+          minutes={minutes()}
+          increment={increment()}
+          onMinutes={setMinutes}
+          onIncrement={setIncrement}
+        />
+      </Show>
+    </>
+  );
+}
+
 function FriendOptions(props: {
   session: FramePlaceProps;
   choices: ReturnType<typeof useFriendSettings>;
 }): JSX.Element {
-  const { where, time, setWhere, setTime, settings } = props.choices;
+  const { where, setWhere, settings } = props.choices;
   return (
     <>
       <Show when={props.session.canCreate && props.session.entry?.local}>
@@ -126,13 +190,20 @@ function FriendOptions(props: {
           change={setWhere}
           options={[
             { key: 'space', label: t`Separate devices` },
-            { key: 'local', label: t`One device` },
+            {
+              key: 'local',
+              label: t`One device`,
+              testid: 'friend-device-local',
+            },
           ]}
         />
       </Show>
+      <Show when={props.session.canCreate && props.session.entry?.clock}>
+        <FriendTime choices={props.choices} />
+      </Show>
       <Show
         when={
-          props.session.canCreate && !settings().local
+          props.session.canCreate && !props.choices.local()
             ? props.session.opponents
             : null
         }
@@ -144,18 +215,6 @@ function FriendOptions(props: {
             listed={people()}
           />
         )}
-      </Show>
-      <Show when={props.session.canCreate && props.session.entry?.clock}>
-        <Choice
-          purpose="mode"
-          label={<Trans>Time control</Trans>}
-          value={time()}
-          change={setTime}
-          options={clocks.map(({ key, minutes }) => ({
-            key,
-            label: minutes === 0 ? t`Untimed` : key,
-          }))}
-        />
       </Show>
     </>
   );
