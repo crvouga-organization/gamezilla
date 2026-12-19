@@ -6,6 +6,7 @@ import {
 } from '@libs/word-tiles-client-ts/word-tiles-candidate';
 import { previewCandidate } from '@libs/word-tiles-client-ts/word-tiles-preview';
 import { wordTilesCompanion } from '@libs/word-tiles-client-ts/word-tiles-review';
+import { playedWords } from '@libs/word-tiles-client-ts/word-tiles-word-history';
 import { parseCell } from '@libs/word-tiles-shared-ts/word-tiles-board';
 import { benchmarkRack } from '@libs/word-tiles-shared-ts/word-tiles-equity';
 import {
@@ -132,4 +133,22 @@ test('review continues after adjudication', () => {
   expect(report.next()?.ply).toBe(1);
   expect(report.next()?.message).toContain('challenge failed');
   expect(report.next()?.ply).toBe(3);
+});
+
+test('word history keeps earlier forms and drops successfully challenged plays', () => {
+  const rules = WORD_TILES_RULES[2];
+  const moves = rules.moves(rules.initial(), '', [
+    'play:g8C.h8A.i8T',
+    'play:j8S',
+  ]);
+  expect(playedWords(moves).map((w) => w.word)).toEqual(['CAT', 'CATS']);
+  expect(playedWords(moves)[0]?.points).toBe(10);
+  expect(
+    playedWords(
+      rules.moves(rules.initial(), '', [
+        'r1.double~play:g8W.h8N',
+        'r1.double~upheld',
+      ])
+    )
+  ).toEqual([]);
 });

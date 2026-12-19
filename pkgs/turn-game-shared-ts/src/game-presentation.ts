@@ -1,7 +1,7 @@
 import type { CompanionMood, GameCompanion } from './game-companion';
 import type { GameCues } from './game-cue';
 import type { GameFrame } from './game-frame';
-import type { GameSide } from './game-rules';
+import type { GameSide, RecordedMove } from './game-rules';
 export type GameSimulationControls = {
   readonly paused: boolean;
   readonly stale: boolean;
@@ -26,6 +26,8 @@ export type GameBoardProps = {
    * can mark the last move even when it opens part-way through a game;
    * `null` or absent before the first move or where it is not known.
    */
+  /** Public moves through the displayed position. */
+  readonly playedMoves?: readonly RecordedMove[] | undefined;
   readonly lastAction?: string | null | undefined;
   readonly orientation: GameSide;
   readonly interactive: boolean;

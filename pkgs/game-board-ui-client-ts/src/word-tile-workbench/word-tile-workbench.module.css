@@ -464,10 +464,17 @@
   gap: var(--ui-space-2);
 }
 
+.bag-word-chip summary {
+  cursor: pointer;
+}
+
+.bag-word-chip a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .bag-word-chip {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--ui-space-1);
+  overflow-wrap: anywhere;
   padding: var(--ui-space-1) var(--ui-space-2);
   border-radius: var(--ui-radius-sm);
   background: var(--ui-color-surface-secondary);

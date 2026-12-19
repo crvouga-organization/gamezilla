@@ -319,6 +319,7 @@ export function TileBagDrawer(props: {
   readonly consonants: number;
   readonly blanks: number;
   readonly letters: readonly TileBagLetter[];
+  readonly history?: readonly TileBagWord[] | undefined;
   readonly words: readonly TileBagWord[];
   readonly viewerSeated: boolean;
 }): JSX.Element {
@@ -340,6 +341,7 @@ export function TileBagDrawer(props: {
           consonants={props.consonants}
           blanks={props.blanks}
           letters={props.letters}
+          history={props.history}
           words={props.words}
           viewerSeated={props.viewerSeated}
         />

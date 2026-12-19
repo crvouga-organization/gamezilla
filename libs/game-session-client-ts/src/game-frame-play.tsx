@@ -88,6 +88,11 @@ function frameBoardSimulationProps(
         ? simulation.controls()
         : undefined;
     },
+    get playedMoves() {
+      return review.live() && simulation.active()
+        ? undefined
+        : review.playedMoves();
+    },
     get lastAction() {
       return review.live() && simulation.active() ? null : review.lastAction();
     },

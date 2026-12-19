@@ -121,6 +121,7 @@ function RecordBoard(props: {
       }
       position={position()}
       suggested={props.suggested}
+      playedMoves={props.record.moves.slice(0, props.ply)}
       lastAction={props.record.moves[props.ply - 1]?.action ?? null}
       orientation={props.side}
       interactive={false}

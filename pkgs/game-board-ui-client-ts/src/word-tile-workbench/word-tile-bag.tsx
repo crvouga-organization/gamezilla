@@ -13,6 +13,8 @@ export type TileBagLetter = {
 };
 
 export type TileBagWord = {
+  readonly turn?: number;
+  readonly points?: number;
   readonly word: string;
   readonly start: string;
   readonly direction: 'across' | 'down';
@@ -26,6 +28,7 @@ export type WordTileBagContentProps = {
   readonly consonants: number;
   readonly blanks: number;
   readonly letters: readonly TileBagLetter[];
+  readonly history?: readonly TileBagWord[] | undefined;
   readonly words: readonly TileBagWord[];
   readonly viewerSeated: boolean;
 };
@@ -127,8 +130,44 @@ function BagLetterGrid(props: {
   );
 }
 
+function WordDetails(props: { entry: TileBagWord }) {
+  const word = () => props.entry.word;
+  return (
+    <details class={styles['bag-word-chip']}>
+      <summary>
+        <Show when={props.entry.turn}>
+          <span class={styles['bag-word-meta']}>
+            {t`Turn ${props.entry.turn}`} ·{' '}
+          </span>
+        </Show>
+        <span class={styles['bag-word-text']}>{word()}</span>{' '}
+        <span class={styles['bag-word-meta']}>
+          {props.entry.start} {props.entry.direction === 'across' ? '→' : '↓'}
+        </span>
+      </summary>
+      <p>
+        {t`${word().length} letters`}
+        <Show when={props.entry.points !== undefined}>
+          {' '}
+          · {t`${props.entry.points} points`}
+        </Show>
+      </p>
+      <a
+        href={
+          'https://en.wiktionary.org/wiki/' +
+          encodeURIComponent(word().toLowerCase()) +
+          '#English'
+        }
+        target="_blank"
+        rel="noreferrer"
+      >{t`Define ${word()} on Wiktionary ↗`}</a>
+    </details>
+  );
+}
+
 function BagWordsSection(props: {
   readonly testId: string;
+  readonly log?: boolean;
   readonly words: readonly TileBagWord[];
 }): JSX.Element {
   return (
@@ -137,7 +176,9 @@ function BagWordsSection(props: {
       data-testid={`${props.testId}-board-words`}
     >
       <div class={styles['bag-section-title']}>
-        {t`Words on board (${props.words.length})`}
+        {props.log
+          ? t`Word history`
+          : t`Words on board (${props.words.length})`}
       </div>
       <Show
         when={props.words.length > 0}
@@ -146,11 +187,8 @@ function BagWordsSection(props: {
         <div class={styles['bag-word-list']} role="list">
           <For each={props.words}>
             {(entry) => (
-              <div role="listitem" class={styles['bag-word-chip']}>
-                <span class={styles['bag-word-text']}>{entry.word}</span>
-                <span class={styles['bag-word-meta']}>
-                  {entry.start} {entry.direction === 'across' ? '→' : '↓'}
-                </span>
+              <div role="listitem">
+                <WordDetails entry={entry} />
               </div>
             )}
           </For>
@@ -171,6 +209,13 @@ export function WordTileBagContent(
     >
       <BagStats {...props} />
       <BagLetterGrid testId={props.testId} letters={props.letters} />
+      <Show when={props.history?.length}>
+        <BagWordsSection
+          log
+          testId={props.testId + '-history'}
+          words={props.history ?? []}
+        />
+      </Show>
       <BagWordsSection testId={props.testId} words={props.words} />
     </div>
   );

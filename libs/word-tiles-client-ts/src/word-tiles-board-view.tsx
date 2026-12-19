@@ -45,6 +45,7 @@ import {
 } from './word-tiles-preferences';
 import type { WordTilesPreview } from './word-tiles-preview';
 import { letterRules } from './word-tiles-turn';
+import { playedWords } from './word-tiles-word-history';
 
 function seatCommands(props: {
   draft: WordTilesDraft;
@@ -435,10 +436,6 @@ function LocalActions(props: {
       ? null
       : unseenTiles(position, props.draft.props.hand);
   });
-  const words = createMemo(() => {
-    const position = props.draft.position();
-    return position === null ? [] : extractBoardWords(position.board);
-  });
   return (
     <>
       <MoveChoices
@@ -471,7 +468,8 @@ function LocalActions(props: {
             consonants={summary().consonants}
             blanks={summary().blanks}
             letters={summary().letters}
-            words={words()}
+            history={playedWords(props.draft.props.playedMoves ?? [])}
+            words={extractBoardWords(props.draft.position()?.board ?? '')}
             viewerSeated={props.draft.props.hand !== null}
           />
         )}
