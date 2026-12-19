@@ -53,14 +53,13 @@ export const FindTimed: Story = {
   },
 };
 
-/** A bigger game: find the other players, at the same clock choice. */
+/** Hearts matches four players without a clock. */
 export const FindPlayers: Story = {
   render: (args) => renderStory({ gameId: games.hearts })(args),
   args: {
     title: 'Hearts',
-    goal: 'Take as few hearts as you can. The lowest score wins.',
-    find: { players: 4, timed: true, timeControl: '10+5' },
-    ratings: SPEED_RATINGS,
+    goal: 'No passing. The opening lead rotates each deal. Lowest score wins at 100.',
+    find: { players: 4, timed: false, timeControl: '5+0' },
   },
 };
 

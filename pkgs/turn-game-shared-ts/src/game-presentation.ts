@@ -16,6 +16,15 @@ export type GameArrival = {
   readonly after: string;
 };
 export type GameBoardProps = {
+  readonly privateChoices?:
+    | readonly {
+        readonly side: GameSide;
+        readonly hand: string;
+        readonly commitment: string;
+        readonly ply: number;
+      }[]
+    | undefined;
+  readonly replayMoves?: readonly RecordedMove[] | undefined;
   readonly onBrowse?:
     | ((direction: 'back' | 'forward' | 'start' | 'end') => void)
     | undefined;
