@@ -56,6 +56,7 @@ export type GameHistoryOutcome = 'won' | 'lost' | 'draw' | 'cancelled' | 'team';
 export type GameHistoryRow = {
   readonly numbered?: boolean;
   readonly matched?: boolean;
+  readonly rewound?: true | undefined;
   readonly team?: boolean | undefined;
   readonly saved?: boolean;
   readonly id: string;
@@ -131,6 +132,10 @@ function RecordCaption(props: {
         {SEPARATOR}
       </Show>
       {props.record.label}
+      <Show when={props.record.rewound}>
+        {SEPARATOR}
+        <Trans>Takeback used</Trans>
+      </Show>
       <Show when={props.record.saved}>
         {SEPARATOR}
         <Trans>Saved</Trans>

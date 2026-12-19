@@ -43,6 +43,7 @@ function historyRow(
     id: record.id,
     numbered: game.historyNumberedMoves === true,
     matched: record.matched,
+    rewound: record.rewound,
     players: record.participants
       .filter(
         (participant) =>

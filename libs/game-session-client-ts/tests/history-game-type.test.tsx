@@ -12,19 +12,29 @@ import { flush } from 'solid-js';
 
 afterEach(cleanup);
 
-function mountArchive() {
+function mountArchive(withTakebacks = false) {
   const clock = createHarnessClock();
   const opened: string[] = [];
   const person = { person: 'sam', plainName: 'Sam', bot: false, local: false };
+  const rewound: true | undefined = withTakebacks ? true : undefined;
   const records: GameHistoryRow[] = (
     [
       { id: 'gain', outcome: 'won', matched: true, ratingChange: 8 },
       {
         id: 'bot',
+        matched: false,
+        rewound,
         outcome: 'lost',
         players: [person, { ...person, person: 'engine', bot: true }],
       },
-      { id: 'second', outcome: 'won', matched: true, ratingChange: 4 },
+      withTakebacks
+        ? ({ id: 'friend', outcome: 'won', matched: false, rewound } as const)
+        : ({
+            id: 'second',
+            outcome: 'won',
+            matched: true,
+            ratingChange: 4,
+          } as const),
       {
         id: 'device',
         outcome: 'lost',
@@ -99,4 +109,43 @@ test('changing game type keeps the searched move and clearing both restores ever
   expect(screen.getAllByTestId('game-history-record')).toHaveLength(4);
   search('');
   expect(screen.getAllByTestId('game-history-record')).toHaveLength(6);
+});
+
+test('older records without takeback data have no label or takeback filter', () => {
+  mountArchive();
+  expect(screen.queryByText('With takebacks')).toBeNull();
+  for (const row of screen.getAllByTestId('game-history-record'))
+    expect(row.textContent).not.toContain('Takeback');
+});
+
+test('takebacks combine with result tabs, move search, totals and replay at the matched move', () => {
+  const opened = mountArchive(true);
+  const rows = () => screen.getAllByTestId('game-history-record');
+  const totals = () => screen.getByTestId('game-history-statistics');
+  expect(
+    rows().filter((row) => row.textContent?.includes('Takeback used'))
+  ).toHaveLength(2);
+  click('With takebacks');
+  expect(rows()).toHaveLength(2);
+  for (const row of rows()) expect(row.textContent).toContain('Takeback used');
+  expect(totals()).toHaveAttribute('data-wins', '1');
+  expect(totals()).toHaveAttribute('data-losses', '1');
+  expect(totals()).toHaveAttribute('data-draws', '0');
+  fireEvent.click(screen.getByRole('tab', { name: 'Lost' }));
+  flush();
+  expect(screen.getByTestId('game-history-record').textContent).toContain(
+    'bot'
+  );
+  expect(totals()).toHaveAttribute('data-wins', '1');
+  search('e5');
+  expect(totals()).toHaveAttribute('data-wins', '0');
+  fireEvent.click(screen.getByTestId('game-history-record'));
+  expect(opened).toEqual(['bot@2']);
+  click('All games');
+  expect(rows()).toHaveLength(3);
+  fireEvent.click(screen.getByRole('tab', { name: 'All' }));
+  flush();
+  search('');
+  expect(rows()).toHaveLength(6);
+  expect(totals()).toHaveAttribute('data-wins', '2');
 });

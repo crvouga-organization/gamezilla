@@ -60,6 +60,7 @@ export type GameHistoryRecord = {
   readonly hand: string | null;
   readonly endedAt: string | null;
   readonly matched: boolean;
+  readonly rewound?: true | undefined;
   readonly startedAt?: string | null;
   readonly ratingPool?: string | undefined;
   readonly pgn?: string;
@@ -370,6 +371,7 @@ function customRecords(
       ),
       endedAt: g.endedAt === null ? null : new Date(g.endedAt).toISOString(),
       matched: false,
+      rewound: g.rewound,
       actions: g.moves.map((move) => move.uci),
       ...sessionClock(g),
     }));

@@ -377,7 +377,11 @@ function useHistoryList(
         loading={model.isLoading()}
         statistics={countOutcomes(rows())}
         records={rows()}
-        onLoadMore={model.hasMore() ? model.loadMore : undefined}
+        onLoadMore={
+          gameType() !== 'takeback' && model.hasMore()
+            ? model.loadMore
+            : undefined
+        }
         performance={performance()}
         onPerformance={setPerformance}
         line={line()}

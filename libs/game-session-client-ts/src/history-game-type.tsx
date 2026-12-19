@@ -16,6 +16,7 @@ const byType = {
     row.players.length > 0 && row.players.every((player) => !player.bot),
   bots: (row: GameHistoryRow) => row.players.some((player) => player.bot),
   local: (row: GameHistoryRow) => row.players.some((player) => player.local),
+  takeback: (row: GameHistoryRow) => row.rewound === true,
 };
 
 export type GameType = keyof typeof byType | 'all';
@@ -30,6 +31,7 @@ export function useGameType(history: GameHistoryScreenViewProps) {
       { key: 'human', label: t`People only` },
       { key: 'bots', label: t`With bots` },
       { key: 'local', label: t`On this device` },
+      { key: 'takeback', label: t`With takebacks` },
     ];
     const choices = types.filter(
       ({ key }) =>
