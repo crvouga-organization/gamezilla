@@ -236,3 +236,19 @@ export const Chess960: Story = {
     ).toBeVisible();
   },
 };
+
+export const TacticResults: Story = {
+  decorators: [withChessPreferences({})],
+  render: () => <ChessStudy onExit={() => undefined} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Hint' }));
+    await userEvent.click(await canvas.findByTestId('study-lines'));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Tactic results' })
+    );
+    await expect(
+      await canvas.findByRole('button', { name: /Royal fork · 0\/1/ })
+    ).toBeVisible();
+  },
+};

@@ -17,7 +17,7 @@ import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show, untrack } from 'solid-js';
+import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 import type { StudyBook } from './study-book';
 import {
   type Session,
@@ -64,6 +64,7 @@ export function Challenges(props: { options: Options }) {
           run={() => start('survival')}
         />
       </Section>
+      <ProgressList options={props.options} />
       <Narrative purpose="metadata">{t`Best scores · Rush ${best().timed} · Survival ${best().survival} · Streak ${best().streak}`}</Narrative>
       <Show when={best().daily === startRun('daily', clock.now()).day}>
         <Narrative purpose="metadata">{t`Daily tactic solved`}</Narrative>
@@ -91,14 +92,14 @@ function useChallenge(options: Options, first: Run, session: Session) {
   const scored = () => run().count > first.count;
   const state = useStudySession(session, {
     ...options.book,
-    save: (entry) => {
+    recordAttempt: (entry) => {
       const next = scoreRun(run(), first.count, size, {
         correct: entry.result === 'solved',
         now: clock.now(),
       });
       if (next === run()) return;
       setRun(next);
-      options.book.save(entry);
+      options.book.recordAttempt(entry);
       options.book.runs.record(next);
     },
   });
@@ -191,5 +192,42 @@ export function Challenge(props: {
         {props.board(round.state, round.locked)}
       </GuidedPlay>
     </GameActivity>
+  );
+}
+
+function ProgressList(props: { options: Options }) {
+  const [open, toggle] = createSignal(false);
+  const ranked = createMemo(() =>
+    props.options.deck
+      .flatMap((line) => {
+        const score = props.options.book.progress(line);
+        return score
+          ? [{ line, clean: score.clean, attempts: score.attempts }]
+          : [];
+      })
+      .sort((a, b) => a.clean / b.attempts - b.clean / a.attempts)
+  );
+  return (
+    <Show when={ranked().length > 0}>
+      <Action
+        purpose="alternative"
+        label={open() ? t`Hide tactic results` : t`Tactic results`}
+        run={() => toggle((v) => !v)}
+      />
+      <Show when={open()}>
+        <Narrative purpose="label">{t`First-try solves · weakest first`}</Narrative>
+        <Narrative purpose="metadata">{t`A hint or a wrong move counts once. Select a tactic to practise it again.`}</Narrative>
+        <For each={ranked()}>
+          {(row) => (
+            <Action
+              scope="item"
+              purpose="alternative"
+              label={t`${row.line.title} · ${row.clean}/${row.attempts} · ${Math.round((row.clean * 100) / row.attempts)}%`}
+              run={() => props.options.open({ line: row.line, practice: true })}
+            />
+          )}
+        </For>
+      </Show>
+    </Show>
   );
 }

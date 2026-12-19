@@ -117,7 +117,7 @@ function useFeedback(state: LineState, book: StudyBook) {
   const [done, setDone] = createSignal(false);
   const answer = () => state.line.actions[state.moves().length];
   const record = (solved: boolean) =>
-    book.save({ ...state.line, result: solved ? 'solved' : 'retry' });
+    book.recordAttempt({ ...state.line, result: solved ? 'solved' : 'retry' });
   const finish = () => {
     setDone(true);
     setFeedback(
@@ -126,11 +126,11 @@ function useFeedback(state: LineState, book: StudyBook) {
         : t`Solved without help.`
     );
     cues.play('puzzle-solved');
-    record(!assisted());
+    if (!assisted()) record(true);
   };
   const assist = () => {
+    if (!assisted()) record(false);
     setAssisted(true);
-    record(false);
   };
   const reset = () => {
     state.replace([]);

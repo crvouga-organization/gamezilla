@@ -102,6 +102,11 @@ terms:
       Where a space's host picks the game the space plays, and where everyone
       in the space starts.
 
+  - term: first-try solve
+    definition: >-
+      Completing a Study tactic without a hint or a wrong move. Each attempt
+      counts once. Starting over begins a new attempt. The tactic results list
+      orders attempted exercises by the fraction solved on the first try.
   - term: Study
     definition: >-
       A local board where one person can play both sides, try a variation,

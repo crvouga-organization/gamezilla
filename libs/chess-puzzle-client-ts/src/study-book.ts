@@ -102,21 +102,28 @@ export function continuations(
 export function useStudyBook() {
   const persistent = useKvOptional() !== undefined;
   const [ready, setReady] = createSignal(!persistent);
+  const progress = useProgress();
   const [entries, write] = createKvState<readonly Entry[]>({
     key: asKeyword('chess.study/lines-v1'),
     default: [],
     codec: jsonKvCodec(asKeyword('chess.study/entries'), isBook),
     onHydrated: () => setReady(true),
   });
+  function save(entry: Entry) {
+    const current = entries();
+    const next = remember(current, entry);
+    if (next !== current) write(next);
+  }
   return {
     runs: useRunRecords(),
+    progress: progress.read,
     entries,
     ready,
     persistent,
-    save: (entry: Entry) => {
-      const current = entries();
-      const next = remember(current, entry);
-      if (next !== current) write(next);
+    save,
+    recordAttempt: (entry: Entry) => {
+      progress.record(entry);
+      save(entry);
     },
     remove: (entry: Entry) =>
       write((book) => book.filter((item) => item !== entry)),
@@ -164,4 +171,65 @@ function useRunRecords() {
     }));
   };
   return { best, record };
+}
+
+type Progress = StudyPath & {
+  readonly clean: number;
+  readonly attempts: number;
+};
+function isProgress(value: unknown): value is readonly Progress[] {
+  return (
+    Array.isArray(value) && value.length <= LIMIT && value.every(validProgress)
+  );
+}
+function validProgress(value: unknown): value is Progress {
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    !('position' in value) ||
+    !('actions' in value) ||
+    !('clean' in value) ||
+    !('attempts' in value)
+  )
+    return false;
+  return (
+    validPosition(value.position) &&
+    validActions(value.actions) &&
+    validCounts(value.clean, value.attempts)
+  );
+}
+function validCounts(clean: unknown, attempts: unknown) {
+  return (
+    typeof clean === 'number' &&
+    typeof attempts === 'number' &&
+    Number.isSafeInteger(clean) &&
+    Number.isSafeInteger(attempts) &&
+    clean >= 0 &&
+    clean <= attempts &&
+    attempts > 0
+  );
+}
+function useProgress() {
+  const [rows, write] = createKvState<readonly Progress[]>({
+    key: asKeyword('chess.study/progress-v1'),
+    default: [],
+    codec: jsonKvCodec(asKeyword('chess.study/progress'), isProgress),
+  });
+  const read = (line: StudyPath) => rows().find((row) => sameLine(row, line));
+  function record(line: Entry) {
+    write((previous) => {
+      const old = previous.find((row) => sameLine(row, line));
+      const updated = {
+        position: line.position,
+        actions: line.actions,
+        clean: (old?.clean ?? 0) + Number(line.result === 'solved'),
+        attempts: (old?.attempts ?? 0) + 1,
+      };
+      return [updated, ...previous.filter((row) => row !== old)].slice(
+        0,
+        LIMIT
+      );
+    });
+  }
+  return { read, record };
 }

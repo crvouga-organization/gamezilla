@@ -127,6 +127,8 @@ async function session(kv = chessSavedKv({}), practice = true) {
 test('a missed tactic resets the board and a clean retry upgrades mastery across sessions', async () => {
   const kv = chessSavedKv({});
   const { s, book, clock, move, close } = await session(kv);
+  book.save({ ...s.line, result: 'retry' });
+  expect(book.progress(s.line)).toBeUndefined();
   move('d5b4');
   expect(s.fen()).toBe(s.line.position);
   expect(s.revision()).toBe(1);
@@ -143,6 +145,7 @@ test('a missed tactic resets the board and a clean retry upgrades mastery across
   move('e7c8');
   expect(s.done()).toBe(true);
   expect(book.result(s.line)).toBe('retry');
+  expect(book.progress(s.line)).toMatchObject({ clean: 0, attempts: 1 });
   s.reset();
   flush();
   move('d5e7');
@@ -153,6 +156,10 @@ test('a missed tactic resets the board and a clean retry upgrades mastery across
   close();
   const again = await session(kv);
   expect(again.book.result(again.s.line)).toBe('solved');
+  expect(again.book.progress(again.s.line)).toMatchObject({
+    clean: 1,
+    attempts: 2,
+  });
   again.close();
 });
 test('reset and exit cancel an automatic reply', async () => {
