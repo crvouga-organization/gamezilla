@@ -55,6 +55,7 @@ type Deal = Pick<
     | { readonly label: string; readonly notes: readonly string[] }
     | undefined;
   readonly book?: Scorebook | undefined;
+  readonly diamondDeck?: boolean;
   readonly revision: string;
   readonly seats: readonly Participant[];
   readonly hand: readonly HandCard[];
@@ -145,7 +146,10 @@ export function HeartsDeal(props: Deal) {
     }))
   );
   return (
-    <div data-hearts-shell="">
+    <div
+      data-hearts-shell=""
+      data-diamond-deck={props.diamondDeck ? 'on' : 'off'}
+    >
       <CardTable
         hearts={controls}
         label={props.label}

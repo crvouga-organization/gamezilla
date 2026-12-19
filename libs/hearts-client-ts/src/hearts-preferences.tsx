@@ -4,6 +4,16 @@ import { t } from '@lingui/core/macro';
 const hearts = gamePreferences('hearts');
 
 export const heartsPreferences = {
+  highFirst: hearts.toggle('high-first', {
+    title: () => t`High cards first`,
+    caption: () => t`Sort each suit from ace to two.`,
+    default: false,
+  }),
+  diamondDeck: hearts.toggle('diamond-deck', {
+    title: () => t`Diamond deck`,
+    caption: () => t`Use framed cards and a patterned trick pile.`,
+    default: false,
+  }),
   guide: hearts.toggle('guide', {
     title: () => t`Table guide`,
     caption: () => t`Review your pass, count hearts and track missing suits.`,

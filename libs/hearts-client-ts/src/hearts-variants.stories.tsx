@@ -248,3 +248,15 @@ export const MoonDefense: Story = {
     );
   },
 };
+
+export const DiamondDeck: Story = {
+  args: {
+    position: 'hearts:1:play:0,0,0,0:0:2C3C4C5C2D3D4D2H:-',
+    hand: '6C7C8C9DAD2SQSAS3H4HKH',
+    interactive: false,
+  },
+  render: (args, context) =>
+    withPreferences({ highFirst: true, diamondDeck: true }, () =>
+      renderHeartsTable(args, context)
+    ),
+};

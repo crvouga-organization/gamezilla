@@ -211,3 +211,8 @@ test('guide reads only played cards for remaining hearts and voids', async () =>
   expect(view.container.textContent).toContain('12 remaining');
   expect(view.container.textContent).toContain('North is out of diamonds');
 });
+
+test('high cards first keeps suits together and sorts each suit', async () => {
+  await board({ highFirst: true }, { hand: '2CACKSAS' });
+  expect(handOrder()).toEqual(['AC', '2C', 'AS', 'KS']);
+});

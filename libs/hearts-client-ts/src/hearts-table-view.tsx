@@ -3,6 +3,8 @@ import {
   type Card,
   cardPoints,
   parseCards,
+  rankOf,
+  SUITS,
   suitOf,
 } from '@libs/hearts-shared-ts/hearts-cards';
 import {
@@ -75,6 +77,7 @@ export type TableView = {
 
 export type HandView = {
   readonly penaltyMarks: boolean;
+  readonly highFirst?: boolean;
   readonly playableFirst: boolean;
   readonly confirmPlay: boolean;
 };
@@ -378,6 +381,17 @@ function penaltyValue(card: Card, rules: HeartsRulesConfig) {
   };
 }
 
+function highFirst(a: Card, b: Card): number {
+  return (
+    SUITS.indexOf(suitOf(a)) - SUITS.indexOf(suitOf(b)) || rankOf(b) - rankOf(a)
+  );
+}
+
+function orderedHand(hand: string | null, view: HandView) {
+  const held = parseCards(hand ?? '') ?? [];
+  return view.highFirst ? held.sort(highFirst) : held;
+}
+
 export function handCards(
   board: Pick<
     GameBoardProps,
@@ -391,7 +405,7 @@ export function handCards(
   }
 ) {
   const position = decodeHearts(board.position);
-  const held = parseCards(board.hand ?? '') ?? [];
+  const held = orderedHand(board.hand, view);
   const passing = position?.phase === 'pass';
   const passed = parseCards(board.commitment ?? '') ?? [];
   const chosen = board.commitment === null ? selected : passed;

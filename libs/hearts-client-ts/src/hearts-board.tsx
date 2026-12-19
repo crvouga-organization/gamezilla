@@ -303,6 +303,8 @@ function useHandCards(
 }
 
 function useHeartsViews() {
+  const highFirst = heartsPreferences.highFirst.use();
+  const diamondDeck = heartsPreferences.diamondDeck.use();
   const guide = heartsPreferences.guide.use();
   const forced = heartsPreferences.forced.use();
   const penaltyMarks = heartsPreferences.penaltyMarks.use();
@@ -312,9 +314,11 @@ function useHeartsViews() {
   return {
     confirmPlay,
     guide,
+    diamondDeck,
     forced,
     table: (): TableView => ({ dealPoints: dealPoints() }),
     hand: (): HandView => ({
+      highFirst: highFirst(),
       penaltyMarks: penaltyMarks(),
       playableFirst: playableFirst(),
       confirmPlay: confirmPlay(),
@@ -435,6 +439,7 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
   return (
     <HeartsDeal
       book={scorebook(props.replayMoves, props.orientation)}
+      diamondDeck={view.diamondDeck()}
       guide={tableGuide(table, props.hand)}
       revision={props.position}
       removeLabel={(name) => t`Remove ${name} from pass`}

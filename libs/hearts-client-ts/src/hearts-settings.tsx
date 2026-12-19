@@ -11,6 +11,7 @@ export const heartsSettings: GameSettings = {
       title: () => <Trans>Table</Trans>,
       caption: () => <Trans>What the cards and seats show</Trans>,
       opens: preferencesGroup([
+        heartsPreferences.diamondDeck,
         heartsPreferences.guide,
         heartsPreferences.penaltyMarks,
         heartsPreferences.dealPoints,
@@ -21,6 +22,7 @@ export const heartsSettings: GameSettings = {
       title: () => <Trans>Your hand</Trans>,
       caption: () => <Trans>How cards are ordered and played</Trans>,
       opens: preferencesGroup([
+        heartsPreferences.highFirst,
         heartsPreferences.playableFirst,
         heartsPreferences.confirmPlay,
         heartsPreferences.forced,

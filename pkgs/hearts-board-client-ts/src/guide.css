@@ -41,3 +41,18 @@
 [data-hearts-guide] meter {
   width: clamp(1rem, 5vw, 5rem);
 }
+[data-diamond-deck="on"] [data-trick-pile] {
+  background-color: var(--deck-rail);
+  box-shadow: var(--ui-elev-inset);
+}
+[data-diamond-deck="on"] [data-trick-pile]::before {
+  content: "";
+  position: absolute;
+  inset: 20%;
+  rotate: 45deg;
+  border: double var(--ui-ring-focus) var(--deck-trim);
+  pointer-events: none;
+}
+[data-diamond-deck="on"] [data-card] {
+  border: var(--ui-ring-focus) double var(--deck-trim);
+}
