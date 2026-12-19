@@ -97,17 +97,18 @@ function Piece(props: {
   );
 }
 
-function StaticPiece(props: {
+export function StaticPiece(props: {
   readonly class: string;
   readonly code: PieceCode;
   readonly square: Square;
   readonly orientation: BoardOrientation;
-  readonly token: 'capture-ghost' | 'premove-ghost';
+  readonly token: 'piece' | 'capture-ghost' | 'premove-ghost';
 }): JSX.Element {
   return (
     <div
       class={`${PIECE_CLASS} ${props.class}`}
       data-piece={props.code}
+      data-piece-square={props.token === 'piece' ? props.square : undefined}
       style={{
         'background-image': figureBackground(props.code),
         transform: cellTransform(props.square, props.orientation),

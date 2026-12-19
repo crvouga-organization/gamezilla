@@ -1,6 +1,6 @@
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { assertPuzzleTouchSize } from './chess-puzzle-geometry.example';
-import { puzzleAncestors } from './puzzle-ancestors';
+import { puzzleAncestors } from './puzzle-rectangle.example';
 
 type Boundary = readonly [
   edge: string,

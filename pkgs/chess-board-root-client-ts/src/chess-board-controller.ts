@@ -73,7 +73,7 @@ export function normalizeBoardSize(width: number): number {
   return Number.isFinite(width) && width > 0 ? width : 0;
 }
 
-function useBoardPx(
+export function useBoardPx(
   el: Accessor<HTMLElement | undefined>,
   sizeProp: Accessor<number | undefined>
 ): Accessor<number> {

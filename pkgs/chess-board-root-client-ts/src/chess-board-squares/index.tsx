@@ -177,7 +177,7 @@ function labelPlacement(size: number) {
   };
 }
 
-function Coordinates(props: {
+export function Coordinates(props: {
   readonly orientation: BoardOrientation;
   readonly boardPx: number;
 }): JSX.Element {

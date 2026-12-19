@@ -31,6 +31,7 @@ import {
   sameLine,
   useStudyBook,
 } from './study-book';
+import { StudyEditor } from './study-editor';
 import {
   RehearsalProgress,
   RehearsalResult,
@@ -202,6 +203,7 @@ function BranchControls(props: ActiveProps): JSX.Element {
         disabled={!s.moves().length}
         run={() => train(false)}
       />
+      <StudyEditor fen={s.fen()} analyze={(fen) => props.open(analysis(fen))} />
       <Show when={s.moves().length >= 2}>
         <Action
           scope="item"
