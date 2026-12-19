@@ -75,6 +75,8 @@
     "lint": "bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts lint @libs/tools-harness-ts#verify:root-lint",
     "lint:naming": "turbo run //#task:lint:naming --",
     "lint:root": "bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts @libs/tools-harness-ts#verify:root-lint",
+    "marketing": "bun libs/tools-harness-ts/scripts/marketing.ts",
+    "marketing:daily": "bun libs/tools-harness-ts/scripts/marketing.ts --daily",
     "mobile:status": "turbo run //#task:mobile:status --ui=stream --",
     "naming:fix": "turbo run //#task:naming:fix --",
     "obs": "bun run libs/secrets-server-ts/scripts/obs.ts",

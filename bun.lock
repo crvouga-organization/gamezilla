@@ -4752,9 +4752,11 @@
       "name": "@libs/tools-harness-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@libs/numberlink-shared-ts": "workspace:*",
         "@libs/product-brand-shared-ts": "workspace:*",
         "@libs/product-identity": "workspace:*",
         "@libs/product-identity-shared-ts": "workspace:*",
+        "@libs/sokoban-shared-ts": "workspace:*",
         "@pkgs/assert-root-shared-ts": "workspace:*",
       },
       "devDependencies": {
