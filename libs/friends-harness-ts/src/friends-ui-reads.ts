@@ -135,14 +135,18 @@ export async function personProfileShown(
   return await handleText(s, actorId, Handles.friendUserUsername);
 }
 
+export function isRequestCooldown(text: string | null): boolean {
+  return (
+    text?.includes('Please wait before sending another friend request.') ===
+    true
+  );
+}
+
 export async function recentDeclineRefusalShown(
   s: ProductHarness,
   actorId: string
 ): Promise<boolean> {
-  return (
-    (await handleText(s, actorId, 'toast'))?.includes('Try again later') ===
-    true
-  );
+  return isRequestCooldown(await handleText(s, actorId, 'toast'));
 }
 
 export async function friendStatusShown(
