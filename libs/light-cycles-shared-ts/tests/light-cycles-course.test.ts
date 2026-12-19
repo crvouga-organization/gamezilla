@@ -15,9 +15,9 @@ import {
   lightCyclesPositionCodec,
   lightCyclesStart,
 } from '@libs/light-cycles-shared-ts/light-cycles-position';
-import { retireLightCyclesRider } from '@libs/light-cycles-shared-ts/light-cycles-retire';
 import {
   finishLightCyclesRound,
+  retireLightCyclesRider,
   startNextLightCyclesRound,
 } from '@libs/light-cycles-shared-ts/light-cycles-round';
 import {
@@ -237,4 +237,132 @@ test('round limit can settle overtime by one or preserve a shared lead', () => {
     });
     expect(lightCyclesPositionCodec(2).encode(result)).toContain('L2O');
   }
+});
+
+function assertTenStepsClear(state: LightCyclesState) {
+  for (const rider of state.riders) {
+    let cell = stepCell(rider, rider.heading);
+    for (let i = 0; i < 10; i++) {
+      expect(openCellIndex(state, cell)).not.toBeNull();
+      cell = stepCell(cell, rider.heading);
+    }
+  }
+}
+
+test('all new arenas and torus edges compose, round-trip cleanly and keep spawns clear', () => {
+  const codec = lightCyclesPositionCodec(4);
+  const options = present(
+    lightCyclesQuadShared.registration.rules.configuration,
+    'options'
+  );
+  let position = lightCyclesQuadShared.registration.rules.initial();
+  for (const choice of [
+    'labyrinth',
+    'portals',
+    'speedway',
+    'storm',
+    'tour',
+    'torus',
+    'overtime',
+    'gates',
+    'circuit',
+    'walls',
+    'open',
+    'standard',
+  ]) {
+    position = present(options.apply(position, choice), `choice ${choice}`);
+    const decoded = present(codec.decode(position), `decode ${choice}`);
+    expect(codec.encode(decoded)).toBe(position);
+    expect(options.restart(position)).toBe(position);
+  }
+  expect(position).toBe(lightCyclesQuadShared.registration.rules.initial());
+
+  for (const arena of [
+    'labyrinth',
+    'portals',
+    'speedway',
+    'storm',
+    'tour',
+  ] as const) {
+    let state: LightCyclesState = { ...lightCyclesStart(4, 3), arena };
+    const seen = new Set<string>();
+    for (let round = 1; round <= 6; round++) {
+      const current = present(courseLayout(state), `${arena} round ${round}`);
+      seen.add(current.name);
+      assertTenStepsClear(state);
+      state = startNextLightCyclesRound(state, config);
+    }
+    if (arena === 'tour') expect(seen.size).toBe(6);
+  }
+});
+
+test('torus wraps every edge seamlessly and portals warp riders cleanly across the arena', () => {
+  const torusArena = { ...lightCyclesStart(2, 3), torus: true } as const;
+  expect(gateExit(torusArena, { x: -1, y: 0 })).toEqual({ x: 39, y: 0 });
+  expect(gateExit(torusArena, { x: 40, y: 27 })).toEqual({ x: 0, y: 27 });
+  expect(gateExit(torusArena, { x: 0, y: -1 })).toEqual({ x: 0, y: 27 });
+  expect(gateExit(torusArena, { x: 39, y: 28 })).toEqual({ x: 39, y: 0 });
+
+  const start = lightCyclesStart(2, 3);
+  const cells = start.trails.split('');
+  cells[13 * 40 + 5] = '0';
+  const portalState: LightCyclesState = {
+    ...start,
+    arena: 'portals',
+    phase: 'running',
+    phaseTick: 2,
+    trails: cells.join(''),
+    riders: [
+      { ...present(start.riders[0], 'r0'), x: 5, y: 13, heading: 'right' },
+      present(start.riders[1], 'r1'),
+    ],
+  };
+  const warped = step(portalState, [], context);
+  const comet = present(warped.riders[0], 'comet');
+  expect(comet.alive).toBe(true);
+  expect({ x: comet.x, y: comet.y }).toEqual({ x: 34, y: 14 });
+  expect(warped.trails[13 * 40 + 6]).toBe('.');
+  expect(warped.trails[14 * 40 + 33]).toBe('.');
+  expect(warped.trails[14 * 40 + 34]).toBe('0');
+  const codec = lightCyclesPositionCodec(2);
+  expect(codec.decode(codec.encode(warped))).toEqual(warped);
+});
+
+test('speedway boost strips surge matching riders by an extra cell and storm shrinks walls', () => {
+  const start = lightCyclesStart(2, 3);
+  const cells = start.trails.split('');
+  cells[3 * 40 + 15] = '0';
+  const speedState: LightCyclesState = {
+    ...start,
+    arena: 'speedway',
+    phase: 'running',
+    phaseTick: 2,
+    trails: cells.join(''),
+    riders: [
+      { ...present(start.riders[0], 'r0'), x: 15, y: 3, heading: 'right' },
+      present(start.riders[1], 'r1'),
+    ],
+  };
+  const surged = step(speedState, [], context);
+  const comet = present(surged.riders[0], 'comet');
+  expect({ x: comet.x, y: comet.y }).toEqual({ x: 17, y: 3 });
+  expect(surged.trails[3 * 40 + 16]).toBe('0');
+  expect(surged.trails[3 * 40 + 17]).toBe('0');
+
+  let stormState: LightCyclesState = {
+    ...lightCyclesStart(2, 3),
+    arena: 'storm',
+    phase: 'running',
+    phaseTick: 59,
+  };
+  stormState = step(stormState, [], context);
+  expect(stormState.storm).toBe(1);
+  const codec = lightCyclesPositionCodec(2);
+  const encoded = codec.encode(stormState);
+  expect(encoded).toContain(':L3AsZ1;');
+  expect(codec.decode(encoded)).toEqual(stormState);
+  const edgeCrash = resolveMovement(stormState, [
+    { seat: 'white', x: 0, y: 10, heading: 'left' },
+  ]);
+  expect(edgeCrash.outcomes[0]?.crash).toBe('wall');
 });

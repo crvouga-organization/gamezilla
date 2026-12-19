@@ -29,7 +29,8 @@ import {
   lightCyclesPhase,
   lightCyclesResult,
 } from './light-cycles-result';
-import { retireLightCyclesRider } from './light-cycles-retire';
+import { retireLightCyclesRider } from './light-cycles-round';
+import { ARENA_SIZES } from './light-cycles-spawns';
 import {
   createLightCyclesInterpolation,
   createLightCyclesStep,
@@ -41,6 +42,16 @@ export const LIGHT_CYCLES_GRACE_MS = 3000;
 
 export function lightCyclesSideLabel(side: GameSide): string {
   return LIGHT_CYCLES_RIDERS[side].name;
+}
+
+function chosenDimensions(
+  state: { readonly width: number; readonly height: number },
+  choice: string
+) {
+  if (choice === 'compact') return ARENA_SIZES.compact;
+  if (choice === 'standard-size') return ARENA_SIZES.standard;
+  if (choice === 'grand') return ARENA_SIZES.grand;
+  return { width: state.width, height: state.height };
 }
 
 function positionRules(mode: LightCyclesMode): GamePositionRules {
@@ -64,14 +75,26 @@ function positionRules(mode: LightCyclesMode): GamePositionRules {
         const target = /^[1-9]$/.test(choice)
           ? Number(choice)
           : state.targetScore;
-        const start = { ...lightCyclesStart(mode, target), ...course };
+        const dims = chosenDimensions(state, choice);
+        const start = {
+          ...lightCyclesStart(mode, target, {
+            ...dims,
+            trailLimit: course.trailLimit,
+          }),
+          ...course,
+        };
         return validCourse(start) ? codec.encode(start) : null;
       },
       restart: (position) => {
         const state = decodeOrThrow(position);
+        const course = courseOf(state);
         return codec.encode({
-          ...lightCyclesStart(mode, state.targetScore),
-          ...courseOf(state),
+          ...lightCyclesStart(mode, state.targetScore, {
+            width: state.width,
+            height: state.height,
+            trailLimit: course.trailLimit,
+          }),
+          ...course,
         });
       },
     },
