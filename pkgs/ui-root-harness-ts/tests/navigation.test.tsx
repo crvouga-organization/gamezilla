@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import type { FramePort } from '@pkgs/clock-client-ts/solid';
 import { AppLogo } from '@pkgs/ui-root-client-ts/app-logo';
 import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
 import {
   AppRouterProvider,
   StaticAppRouterProvider,
   useLocalSearchParams,
+  useNavigationState,
   usePathname,
   useRouter,
 } from '@pkgs/ui-root-client-ts/app-router';
@@ -13,7 +15,7 @@ import { ComposeProviders } from '@pkgs/ui-root-client-ts/compose-providers';
 import { useBreadcrumbNav } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
 import { hrefToPath } from '@pkgs/ui-root-shared-ts/href';
 import { createRouter, memoryHistory } from '@solidjs/router';
-import { screen } from '@solidjs/testing-library';
+import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';
 import {
@@ -37,39 +39,63 @@ describe('hrefToPath', () => {
   });
 });
 
-describe('AppRouterProvider over @solidjs/router', () => {
-  function Screen(): JSX.Element {
-    const router = useRouter();
-    const pathname = usePathname();
-    const params = useLocalSearchParams();
-    return (
-      <>
-        <p class="text">{`path:${pathname()}`}</p>
-        <p class="text">{`id:${params()['id'] ?? '-'} q:${params()['q'] ?? '-'}`}</p>
-        <p class="text">{`back:${router.canGoBack() ? 'yes' : 'no'}`}</p>
-        <button
-          class="clickable clickableTint"
-          type="button"
-          onClick={() =>
-            router.push({
-              pathname: '/space/[id]',
-              params: { id: '7', q: 'z' },
-            })
-          }
-        >
-          go
-        </button>
-        <button
-          class="clickable clickableTint"
-          type="button"
-          onClick={() => router.back()}
-        >
-          back
-        </button>
-      </>
-    );
-  }
+function Screen(): JSX.Element {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useLocalSearchParams();
+  return (
+    <>
+      <p class="text">{`path:${pathname()}`}</p>
+      <p class="text">{`id:${params()['id'] ?? '-'} q:${params()['q'] ?? '-'}`}</p>
+      <p class="text">{`back:${router.canGoBack() ? 'yes' : 'no'}`}</p>
+      <button
+        class="clickable clickableTint"
+        type="button"
+        onClick={() =>
+          router.push({
+            pathname: '/space/[id]',
+            params: { id: '7', q: 'z' },
+          })
+        }
+      >
+        go
+      </button>
+      <button
+        class="clickable clickableTint"
+        type="button"
+        onClick={() => router.back()}
+      >
+        back
+      </button>
+    </>
+  );
+}
 
+function paintedFrame() {
+  const waiting = new Map<number, (at: number) => void>();
+  let requested = 0;
+  const port: FramePort = {
+    synchronizedWithPaint: true,
+    request: (callback) => {
+      requested += 1;
+      waiting.set(requested, callback);
+      return requested;
+    },
+    cancel: (handle) => {
+      waiting.delete(handle);
+    },
+  };
+  return {
+    port,
+    paint: (): void => {
+      const due = [...waiting.values()];
+      waiting.clear();
+      for (const callback of due) callback(0);
+    },
+  };
+}
+
+describe('AppRouterProvider over @solidjs/router', () => {
   test('push / back / params / pathname', async () => {
     const user = userEvent.setup();
     const Router = createRouter({
@@ -95,6 +121,78 @@ describe('AppRouterProvider over @solidjs/router', () => {
     await user.click(screen.getByText('back'));
     expect(await screen.findByText('path:/')).toBeInTheDocument();
     expect(screen.getByText('back:no')).toBeInTheDocument();
+  });
+});
+
+describe('a route change waits for paint', () => {
+  test('a route change paints the current screen before building the next one', () => {
+    const frames = paintedFrame();
+    const Router = createRouter({
+      routes: [
+        { path: '/', component: Screen },
+        { path: '/space/:id', component: Screen },
+      ],
+      history: memoryHistory(),
+    });
+    const view = renderUi(
+      () => (
+        <Router>
+          {(p) => <AppRouterProvider>{p.children}</AppRouterProvider>}
+        </Router>
+      ),
+      { frame: frames.port }
+    );
+    expect(screen.getByText('path:/')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('go'));
+    flush();
+    expect(screen.getByText('path:/')).toBeInTheDocument();
+    expect(screen.queryByText('path:/space/7')).toBeNull();
+
+    frames.paint();
+    view.clock.advance(0);
+    flush();
+
+    expect(screen.getByText('path:/space/7')).toBeInTheDocument();
+  });
+});
+
+describe('a query edit stays on the current screen', () => {
+  function QueryScreen(): JSX.Element {
+    const pathname = usePathname();
+    const query = useNavigationState('q');
+    return (
+      <>
+        <p class="text">{`path:${pathname()}`}</p>
+        <p class="text">{`q:${query.value() ?? '-'}`}</p>
+        <button
+          class="clickable clickableTint"
+          type="button"
+          onClick={() => query.set('a')}
+        >
+          type
+        </button>
+      </>
+    );
+  }
+
+  test('a query edit on the current screen is in the same paint', () => {
+    const frames = paintedFrame();
+    const Router = createRouter({
+      routes: [{ path: '/', component: QueryScreen }],
+      history: memoryHistory(),
+    });
+    renderUi(
+      () => (
+        <Router>
+          {(p) => <AppRouterProvider>{p.children}</AppRouterProvider>}
+        </Router>
+      ),
+      { frame: frames.port }
+    );
+    fireEvent.click(screen.getByText('type'));
+    flush();
+    expect(screen.getByText('q:a')).toBeInTheDocument();
+    expect(screen.getByText('path:/')).toBeInTheDocument();
   });
 });
 
