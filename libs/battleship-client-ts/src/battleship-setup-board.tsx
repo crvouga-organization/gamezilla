@@ -1,4 +1,4 @@
-import { isShipId, SHIPS } from '@libs/battleship-shared-ts/battleship-board';
+import { CLASSIC, isShipId } from '@libs/battleship-shared-ts/battleship-board';
 import {
   Deployment,
   type PlacementFeedback,
@@ -8,6 +8,7 @@ import type { GameSetupBoardProps } from '@pkgs/turn-game-shared-ts/game-present
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { shipName } from './battleship-copy';
+import { FormationTools } from './battleship-formations';
 import { createSetupController } from './battleship-setup-controller';
 
 /**
@@ -23,6 +24,14 @@ export function BattleshipSetupBoard(props: GameSetupBoardProps): JSX.Element {
     <Deployment
       locked={props.locked}
       testId={props.testId}
+      tools={
+        <FormationTools
+          setup={props.setup}
+          position={props.position}
+          locked={props.locked}
+          onChange={props.onChange}
+        />
+      }
       begin={(report) => createPlacement(props, report)}
     />
   );
@@ -33,9 +42,9 @@ function createPlacement(
 ) {
   const setup = createSetupController(props, report);
   const remaining = createMemo(() =>
-    SHIPS.filter((ship) => !setup.draft().has(ship.id)).map(
-      ({ id, length }) => ({ id, length, name: shipName(id) })
-    )
+    (setup.draft().board ?? CLASSIC).ships
+      .filter((ship) => !setup.draft().has(ship.id))
+      .map(({ id, length }) => ({ id, length, name: shipName(id) }))
   );
   const choose = (id: string) => {
     if (isShipId(id)) setup.choose(id);

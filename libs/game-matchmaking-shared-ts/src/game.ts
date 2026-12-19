@@ -45,7 +45,7 @@ function recordedAction(
       'CHESS_SETUP_UNFINISHED',
       'Both setups must be chosen before the first move.'
     );
-  const action = setup.resolve(game.fen, proposal, setups);
+  const action = setup.resolve(game.fen, proposal, setups, 'reveal-on-victory');
   if (action === null)
     throw new MutationError(
       'CHESS_ILLEGAL_MOVE',

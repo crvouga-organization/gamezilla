@@ -258,3 +258,29 @@ export const KingOfTheHill: Story = {
 export const FindAndPlay: Story = {
   render: (args) => <MatchmakingStartExample match={args} />,
 };
+
+export const FleetPresets: Story = {
+  args: {
+    ...TIMED,
+    title: 'Battleship',
+    goal: 'Sink the opposing fleet.',
+    find: {
+      ...TIMED.find,
+      presets: [
+        { id: 'quick/3+2', name: 'Quick 8×8' },
+        { id: 'salvo/5+3', name: 'Salvo 10×10' },
+        { id: 'russian/10+5', name: 'Russian 10×10' },
+        { id: 'armada/15+10', name: 'Armada 12×12' },
+      ],
+    },
+  },
+  render: (args) => renderStory({ gameId: games.battleship })(args),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const salvo = await canvas.findByTestId('multiplayer-preset-salvo');
+    await userEvent.click(salvo);
+    await expect(salvo).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(canvas.getByTestId('multiplayer-find'));
+    await expect(args.onFind).toHaveBeenCalledWith('salvo/5+3');
+  },
+};

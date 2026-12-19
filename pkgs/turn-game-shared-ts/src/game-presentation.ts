@@ -77,6 +77,8 @@ export type GameBoardProps = {
 export type GameSetupBoardProps = {
   /** The arrangement so far, as the game writes it; `''` before anything is placed. */
   readonly setup: string;
+  /** The configuring position carrying agreed game options, when known. */
+  readonly position?: string | undefined;
   readonly side: GameSide;
   /** A ready or chosen setup cannot change. */
   readonly locked: boolean;
