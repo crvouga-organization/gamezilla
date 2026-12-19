@@ -292,7 +292,7 @@ function PongScene(props: PongSceneProps): JSX.Element {
       board={session}
       enabled={enabled()}
       serve={serve()}
-      stakes={stakes()}
+      stakes={stakes}
       effects={<ArcadeEffects state={props.state} />}
       dimBall={
         props.state.variant?.arcade?.active === 'ghost' &&

@@ -46,14 +46,18 @@ type RowLook = {
 
 async function personRows(page: Page): Promise<RowLook[]> {
   return page
-    .locator('[data-component="MenuRow"]:has([data-component="Avatar"])')
+    .locator(
+      '[data-component="MenuRow"]:has([data-component="Avatar"]), [data-component="List"] > li:has([data-component="ParticipantColorRing"] [data-component="Avatar"])'
+    )
     .evaluateAll((rows) =>
       rows
         .map((row) => ({
           row,
-          avatar: [...row.querySelectorAll('[data-component="Avatar"]')].find(
-            (face) => !face.closest('[data-component="AvatarGroup"]')
-          ),
+          avatar:
+            row.querySelector('[data-component="ParticipantColorRing"]') ??
+            [...row.querySelectorAll('[data-component="Avatar"]')].find(
+              (face) => !face.closest('[data-component="AvatarGroup"]')
+            ),
         }))
         .filter(
           ({ row, avatar }) =>

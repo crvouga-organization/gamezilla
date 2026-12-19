@@ -32,8 +32,11 @@ test('storybook integration: Sokoban touch swipe and cancellation preserve one-s
   page,
 }, info) => {
   await openSokoban(page, 'puzzle--fresh');
-  const box = await page.getByTestId('sokoban-board').boundingBox();
-  if (!box) throw new Error('Sokoban board is missing');
+  const worker = page
+    .getByTestId('sokoban-board')
+    .getByRole('img', { name: /worker/i });
+  const box = await worker.boundingBox();
+  if (!box) throw new Error('Sokoban worker is missing');
   const touch = await page.context().newCDPSession(page);
   const point = { x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 };
   try {

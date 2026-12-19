@@ -198,6 +198,11 @@
   justify-content: center;
   min-inline-size: calc(3 * var(--card-w) + 2 * var(--ui-space-1) + 1rem);
 }
+@container card-table (min-width: 26rem) {
+  [data-hearts-table] [data-table-felt] > div[data-trick] {
+    min-inline-size: calc(3 * var(--card-w) + 2 * var(--ui-space-1) + 2rem);
+  }
+}
 [data-hearts-table] [data-component="GameTableSeat"] > * {
   min-height: 0;
 }

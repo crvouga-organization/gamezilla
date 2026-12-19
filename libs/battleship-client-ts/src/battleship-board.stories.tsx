@@ -249,7 +249,7 @@ async function assertShotOutcome(
   }
   await expect(
     canvas.getByTestId('game-session-board-target-e6')
-  ).toHaveAccessibleName(wins ? 'E6: not fired at' : 'Queue a shot at E6');
+  ).toHaveAccessibleName(wins ? 'E6: open water' : 'Queue a shot at E6');
 }
 
 function shotJourney(

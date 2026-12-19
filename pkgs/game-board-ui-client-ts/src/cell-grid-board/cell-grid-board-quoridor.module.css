@@ -346,6 +346,18 @@
     );
   }
 }
+@container game-column (min-width: 880px) {
+  [data-game-fixed="true"]
+    [data-game-board-stage]
+    [data-quoridor-mode]
+    > :first-child
+    + [data-quoridor-surface] {
+    --quoridor-tool-room: calc(
+      (var(--ui-control-size-md) + var(--ui-space-1)) *
+      4
+    );
+  }
+}
 @media (max-width: 767px) {
   @container quoridor-room (min-width: 22rem) {
     [data-game-fixed="true"]

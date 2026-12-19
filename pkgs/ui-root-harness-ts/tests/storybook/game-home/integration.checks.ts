@@ -31,20 +31,19 @@ async function verifyMenu(page: Page, info: TestInfo, width: number) {
   });
   const menu = page.getByTestId('game-choices');
   const list = menu.getByRole('list');
-  await expect(list.locator('[data-component="GameMenuChoice"]')).toHaveText([
+  const choices = [
     'Find rated match',
     'Play with friends',
     'Play against bots',
     'History and stats',
     'How to play',
-  ]);
-  for (const name of [
-    'Matchmaking settings',
-    'Invite a friend or change game settings',
-    'Bot settings',
-  ])
+  ];
+  await expect(list.locator('[data-component="GameMenuChoice"]')).toHaveText(
+    choices
+  );
+  for (const name of choices)
     await expect(list.getByRole('button', { name, exact: true })).toBeVisible();
-  await expect(list.getByRole('button')).toHaveCount(8);
+  await expect(list.getByRole('button')).toHaveCount(choices.length);
   await expect(
     menu.getByRole('button', { name: 'More', exact: true })
   ).toHaveCount(0);

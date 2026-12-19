@@ -3,6 +3,10 @@
   text-align: center;
 }
 
+.replaySlot {
+  min-block-size: 1lh;
+}
+
 .review {
   display: flex;
   align-items: center;

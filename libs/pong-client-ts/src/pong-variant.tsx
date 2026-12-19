@@ -75,9 +75,7 @@ function deuceLine(state: PongState): string {
 function stakes(state: PongState): string {
   const variant = state.variant;
   if (!variant)
-    return state.stats
-      ? t`Rally ${state.stats.rally} · Best ${state.stats.best}`
-      : '';
+    return t`Rally ${state.stats?.rally ?? 0} · Best ${state.stats?.best ?? 0}`;
   if (variant.scoring === 'survival')
     return t`${state.targetScore - state.feedback.points} lives · Rally ${variant.rally}`;
   if (state.phase === 'completed') return t`Best rally · ${variant.best}`;
@@ -90,6 +88,7 @@ function stakes(state: PongState): string {
 function sameDisplay(a: PongState, b: PongState): boolean {
   if (
     a.stats?.rally !== b.stats?.rally ||
+    a.stats?.best !== b.stats?.best ||
     a.variant?.arcade !== b.variant?.arcade
   )
     return false;
@@ -187,10 +186,7 @@ export function useVariantDisplay(state: () => PongState) {
     return mode ? modeLabel(mode) : '';
   });
   const detail = createMemo(() => stakes(shown()));
-  const display = { label, detail };
-  return createMemo(() =>
-    shown().variant || shown().stats ? display : undefined
-  );
+  return { label, detail };
 }
 
 export function nextPointWins(state: PongState): boolean {

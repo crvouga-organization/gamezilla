@@ -242,7 +242,9 @@ export function TrailRace(props: TrailRaceProps): JSX.Element {
         instructionsId={`${canSteerHere() ? instructionsId : statusId} ${descriptionId}`}
         testId={`${props.testId}-arena`}
       />
-      <ReplaySlider replay={props.replay} />
+      <div class={styles['replaySlot']}>
+        <ReplaySlider replay={props.replay} />
+      </div>
       <RaceInstructions
         controlled={controlled()}
         showKeys={plan().showKeys}
