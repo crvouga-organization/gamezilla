@@ -600,6 +600,7 @@
     "libs/connect-four-shared-ts/src/**/*.ts",
     "libs/numberlink-shared-ts/src/**/*.ts",
     "libs/numberlink-harness-ts/src/**/*.ts",
+    "libs/sokoban-mechanics-shared-ts/src/**/*.ts",
     "libs/sokoban-shared-ts/src/**/*.ts",
     "libs/sokoban-harness-ts/src/**/*.ts",
     "libs/game-puzzle-harness-ts/src/**/*.ts",

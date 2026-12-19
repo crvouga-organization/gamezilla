@@ -499,6 +499,7 @@ export type RoomPuzzlePack = {
   readonly canUndo: boolean;
   readonly canRestart: boolean;
   readonly Board: Component;
+  readonly Controls?: Component<{ close: () => void }>;
   readonly Editor?: Component<{ close: () => void }>;
   readonly select: (id: number) => void;
   readonly take: () => void;
