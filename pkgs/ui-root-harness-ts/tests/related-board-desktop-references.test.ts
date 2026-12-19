@@ -14,7 +14,11 @@ const uiPath = (file: string): string =>
   ) ?? join(UI_SOURCE_ROOTS[0] ?? '', file);
 
 const RELATED = [
-  ['card-table/card-table.stories.tsx', 'product-cardtable', ['states']],
+  [
+    'card-table/card-table.stories.tsx',
+    'product-cardtable',
+    ['states', 'playing'],
+  ],
   [
     'cell-grid-board/board-boundary-contrast.stories.tsx',
     'games-cellgridboard-boundary-contrast',
@@ -38,7 +42,7 @@ const RELATED = [
   [
     'word-tile-board/word-tile-board.stories.tsx',
     'product-wordtileboard',
-    ['states', 'enlarged-placement'],
+    ['states', 'rack-placement'],
   ],
 ] as const;
 
