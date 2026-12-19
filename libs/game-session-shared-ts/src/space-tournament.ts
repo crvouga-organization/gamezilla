@@ -47,6 +47,7 @@ const request = z.union([
       game: id,
       format,
       clock: tournamentClock,
+      delayMinutes: z.number().int().min(1).max(10_080).optional(),
     })
     .strict(),
   z
@@ -75,6 +76,7 @@ const tournament = z
     first: index,
     limit: index,
     createdAt: z.number(),
+    startsAt: z.number().optional(),
   })
   .strict();
 export type Tournament = z.infer<typeof tournament>;
@@ -143,12 +145,19 @@ function register(
   return changed({ ...current, players });
 }
 
-function fence(state: RoomState, current: Tournament, start: boolean) {
+function fence(
+  state: RoomState,
+  current: Tournament,
+  start: boolean,
+  now: number
+) {
   const { history, current: game } = GameSessionsAttr.from(state);
   if (game && !gameSessionTerminal(game))
     return refuseGameSession('finish the current game first');
   const next = history.length + Number(game !== null);
   if (!start) return changed({ ...current, limit: next });
+  if (current.startsAt !== undefined && now < current.startsAt)
+    return refuseGameSession('the tournament cannot start yet');
   if (
     current.first !== null ||
     current.players.length <
@@ -175,6 +184,9 @@ function createTournament(
     game: choice.game,
     seats: gameSides(definition).length,
     createdAt: ctx.ts,
+    ...(choice.delayMinutes !== undefined
+      ? { startsAt: ctx.ts + choice.delayMinutes * 60_000 }
+      : {}),
     first: null,
     limit: null,
   });
@@ -200,7 +212,7 @@ export function handleTournament(
     return refuseGameSession('tournament changed');
   if ('expected' in choice)
     return choice.expected === tournamentRevision(active)
-      ? fence(state, active, choice.operation === 'start')
+      ? fence(state, active, choice.operation === 'start', ctx.ts)
       : refuseGameSession('tournament changed');
   return register(state, active, ctx.identity, choice.operation === 'join');
 }

@@ -39,6 +39,12 @@ import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import { ClockChoice, createClockChoice } from './clock-choice';
 import { FormatChoice, TournamentRules } from './tournament-rules';
+import {
+  createStartDelay,
+  Schedule,
+  StartDelay,
+  useStartReady,
+} from './tournament-schedule';
 import { Names, TournamentTable } from './tournament-table';
 import { useGameSessionCan } from './use-game-session-can';
 import type { StandingsProps } from './weekly-route';
@@ -116,6 +122,21 @@ function useTournamentActions(props: StandingsProps) {
   };
 }
 type Actions = ReturnType<typeof useTournamentActions>;
+function RegistrationCount(props: { entry: Tournament; limit: number }) {
+  return (
+    <Narrative
+      purpose="metadata"
+      update="event"
+      testId="tournament-registration"
+    >
+      <Trans>Registration open</Trans>
+      {' · '}
+      {props.entry.players.length}/{props.limit}
+      {' · '}
+      <Names players={props.entry.players} />
+    </Narrative>
+  );
+}
 function Registration(props: {
   entry: Tournament;
   me: string;
@@ -123,22 +144,15 @@ function Registration(props: {
 }) {
   const joined = () => props.entry.players.includes(props.me);
   const limit = () => tournamentSize(props.entry.seats, props.entry.format).max;
+  const ready = useStartReady(() => props.entry.startsAt);
   const canStart = () =>
+    ready() &&
     props.entry.players.length >=
-    tournamentSize(props.entry.seats, props.entry.format).min;
+      tournamentSize(props.entry.seats, props.entry.format).min;
   return (
     <>
-      <Narrative
-        purpose="metadata"
-        update="event"
-        testId="tournament-registration"
-      >
-        <Trans>Registration open</Trans>
-        {' · '}
-        {props.entry.players.length}/{limit()}
-        {' · '}
-        <Names players={props.entry.players} />
-      </Narrative>
+      <Schedule startsAt={props.entry.startsAt} ready={ready()} />
+      <RegistrationCount entry={props.entry} limit={limit()} />
       <Action
         purpose="support"
         scope="item"
@@ -290,12 +304,15 @@ type Model = ReturnType<typeof useTournament>;
 function CreateTournament(props: { model: Model; actions: Actions }) {
   const model = props.model;
   const choice = createClockChoice(true);
+  const start = createStartDelay();
   const clock = () => (model.timed() ? choice.selection() : undefined);
   const create = () => {
     const time = clock();
-    if (time !== null)
+    const delayMinutes = start.delay();
+    if (time !== null && delayMinutes !== null)
       void props.actions.send({
         operation: 'create',
+        ...(delayMinutes ? { delayMinutes } : {}),
         ...(model.swiss() ? { format: 'swiss' } : {}),
         game: model.game(),
         ...(time ? { clock: time } : {}),
@@ -312,6 +329,7 @@ function CreateTournament(props: { model: Model; actions: Actions }) {
         </Narrative>
       }
     >
+      <StartDelay choice={start} />
       <Show when={model.timed()}>
         <ClockChoice choices={choice} />
       </Show>
@@ -320,7 +338,9 @@ function CreateTournament(props: { model: Model; actions: Actions }) {
         scope="item"
         label={t`Create tournament`}
         dataSet={{ testid: 'tournament-create' }}
-        disabled={props.actions.disabled() || clock() === null}
+        disabled={
+          props.actions.disabled() || clock() === null || start.delay() === null
+        }
         run={create}
       />
     </Show>
