@@ -64,7 +64,6 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
   readonly status: FrameStatus | null;
   /** May create a game (before there is one). */
   readonly canCreate: boolean;
-  /** Games without placement use the compact difficulty picker. */
   readonly quickStart: boolean;
   /** Whether the local board can be submitted with a new bot game. */
   readonly previewComplete?: boolean | undefined;

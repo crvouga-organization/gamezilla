@@ -8,7 +8,7 @@ import { check, expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 
 async function openConnectedGameSession(ui: Driver): Promise<void> {
   await tap(ui, Handles.gameMenu('chess'));
-  await tap(ui, 'game-choice-vs-bot-settings');
+  await tap(ui, 'game-choice-vs-bot');
   await expectVisible(ui, 'game-session-content');
   await ui.get('game-session-connection-needed').expect.hidden({
     timeoutMs: JOURNEY_WAIT_MS,
@@ -17,10 +17,7 @@ async function openConnectedGameSession(ui: Driver): Promise<void> {
 
 export async function prepareGameSession(ui: Driver): Promise<void> {
   await openConnectedGameSession(ui);
-  await tap(ui, 'game-session-create');
-  await ui.get('game-session-startable').expect.text('Ready to start.', {
-    timeoutMs: JOURNEY_WAIT_MS,
-  });
+  await expectVisible(ui, 'game-session-start');
 }
 
 export async function startGameSession(ui: Driver): Promise<void> {
@@ -33,6 +30,7 @@ export async function startGameSession(ui: Driver): Promise<void> {
 export async function startGameSessionAgainstBot(ui: Driver): Promise<void> {
   await tap(ui, Handles.gameMenu('chess'));
   await tap(ui, Handles.gameChoice('vs-bot'));
+  await tap(ui, 'game-session-start');
 }
 
 async function expectOpenBoard(ui: Driver): Promise<void> {
@@ -129,7 +127,7 @@ async function openGameSessionJourney(ui: Driver): Promise<void> {
   for (let poll = 0; poll < SCREEN_POLLS; poll += 1) {
     if (await ui.get('game-session-content').isVisible()) break;
     await tapIfShown(ui, Handles.gameMenu('chess'));
-    await tapIfShown(ui, 'game-choice-vs-human-settings');
+    await tapIfShown(ui, 'game-choice-vs-human');
     await attemptSucceeds(() =>
       ui
         .get('game-session-content')
