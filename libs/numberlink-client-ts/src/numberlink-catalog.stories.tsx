@@ -163,6 +163,42 @@ export const CheckPaths: Story = {
   },
 };
 
+export const CheckEmptySpace: Story = {
+  ...blocked,
+  args: {
+    ...blocked.args,
+    state: JSON.stringify({
+      paths: [
+        {
+          pairId: 'D',
+          cells: [
+            { x: 1, y: 3 },
+            { x: 1, y: 4 },
+            { x: 2, y: 4 },
+          ],
+        },
+      ],
+    }),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Check paths' })
+    );
+    const dialog = within(
+      await canvas.findByRole('dialog', { name: 'Path check' })
+    );
+    await expect(
+      dialog.getByText(/A5 needs a way in and a way out/)
+    ).toBeVisible();
+    await userEvent.click(dialog.getByTestId('numberlink-review-close'));
+    await expect(args.onAction).not.toHaveBeenCalled();
+    await expect(
+      canvas.getByRole('button', { name: 'C5: path 4, unfinished' })
+    ).toBeVisible();
+  },
+};
+
 export const ReviewPaths: Story = {
   ...catalogStory(0, 9, true),
   play: async ({ canvasElement, args }) => {

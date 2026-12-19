@@ -15,6 +15,7 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { createMemo, createSignal, Show } from 'solid-js';
+import { trappedSpace } from './numberlink-space-check';
 
 type Replay = NonNullable<ReturnType<typeof numberlinkReplay>>;
 
@@ -99,10 +100,14 @@ function PathReview(props: { replay: Replay }) {
 
 type Review = NonNullable<ReturnType<typeof numberlinkReview>>;
 
-function PathFeedback(props: { result: PathCheck }) {
+function PathFeedback(props: {
+  result: PathCheck | { kind: 'space'; cell: string };
+}) {
   const { t } = useLingui();
   const message = () => {
     const result = props.result;
+    if (result.kind === 'space')
+      return t`${result.cell} needs a way in and a way out. Fewer than two sides are open. Back up or redraw a path beside it.`;
     if (result.kind === 'inconclusive')
       return t`There are too many possible routes to check. Try again after drawing another path.`;
     if (result.kind === 'coverage')
@@ -119,9 +124,13 @@ function PathFeedback(props: { result: PathCheck }) {
 }
 
 function CheckPaths(props: { review: Extract<Review, { kind: 'check' }> }) {
-  const result = createMemo(() =>
-    checkNumberlinkPaths(props.review.definition, props.review.state)
-  );
+  const result = createMemo(() => {
+    const { definition, state } = props.review;
+    const check = checkNumberlinkPaths(definition, state);
+    if (check.kind !== 'clear' && check.kind !== 'coverage') return check;
+    const cell = trappedSpace(definition, state);
+    return cell ? { kind: 'space' as const, cell } : check;
+  });
   return (
     <Section purpose="sequence">
       <PathFeedback result={result()} />
