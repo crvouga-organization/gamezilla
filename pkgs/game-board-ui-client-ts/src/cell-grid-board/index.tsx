@@ -21,32 +21,15 @@ import styles from './cell-grid-board.module.css';
 import battleship from './cell-grid-board-battleship.module.css';
 import quoridor from './cell-grid-board-quoridor.module.css';
 import { CellGlyph } from './glyph';
+import type { CellGridCell, CellGridEdge, CellGridTone } from './types';
 
-export type CellGridTone = 'open' | 'occupied' | 'quiet' | 'alert' | 'critical';
-export type CellGridEmphasis =
-  | 'none'
-  | 'recent'
-  | 'pending'
-  | 'preview'
-  | 'refused';
-export type CellGridEdge = 'top' | 'right' | 'bottom' | 'left';
-export type CellGridCell = {
-  readonly id: string;
-  readonly arrivingShot?: boolean | undefined;
-  readonly goal?: boolean | undefined;
-  readonly art?: () => JSX.Element;
-  readonly glyph: string;
-  readonly label: string;
-  readonly tone: CellGridTone;
-  readonly emphasis?: CellGridEmphasis | undefined;
-  readonly outlined?: boolean | undefined;
-  readonly enabled: boolean;
-  readonly edges?: readonly CellGridEdge[] | undefined;
-  readonly previewEdges?: readonly CellGridEdge[] | undefined;
-  readonly wall?: 'h' | 'v' | undefined;
-  readonly previewWall?: 'h' | 'v' | undefined;
-  readonly identity?: 'one' | 'two' | 'three' | 'four' | undefined;
-};
+export type {
+  CellGridCell,
+  CellGridEdge,
+  CellGridEmphasis,
+  CellGridGoalDirection,
+  CellGridTone,
+} from './types';
 export type CellGridBoardProps = {
   readonly battleshipSurface?: 'fleet' | 'target';
   /** Continuous multi-cell warships rendered over the Battleship ocean layer. */
@@ -280,6 +263,7 @@ function CellButton(props: {
       data-companion-cell={id()}
       data-crosshair={props.crosshair ? 'true' : undefined}
       data-goal={cell()?.goal === true ? 'true' : undefined}
+      data-goal-direction={cell()?.goalDirection}
       data-testid={
         props.board.cellTestId?.(id()) ?? `${props.board.testId}-cell-${id()}`
       }

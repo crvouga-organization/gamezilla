@@ -12,6 +12,16 @@ Feature: Choose a Quoridor mode
       And South begins on e1 and North begins on e9 with ten walls each
       And South has the Quoridor turn and each goal is the opposite home row
 
+  Rule: Four-Player starts with four players racing to their opposite edges with five walls each
+    No counter-example: starting with too few or too many players is refused by the shared game readiness rules.
+
+    Scenario: Four-Player begins at the middle of the four edges with opposite edge goals
+      Given Alice has chosen Four-Player Quoridor with four ready players
+      When Alice starts the Quoridor game session
+      Then South begins on e1, West on a5, North on e9 and East on i5 with five walls each
+      And the Quoridor turn order is South, West, North, East
+      And each Four-Player Quoridor goal is the edge opposite its starting edge
+
   Rule: King of the Hill starts with four players and five walls each
     No counter-example: starting with too few or too many players is refused by the shared game readiness rules.
 

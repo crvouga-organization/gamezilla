@@ -3,6 +3,7 @@ import {
   pawnMoves,
   type Quoridor,
   quoridorCellName,
+  quoridorCenter,
   quoridorDistance,
   quoridorGoal,
   quoridorMustPass,
@@ -22,11 +23,11 @@ function race(
   const own = quoridorDistance(game, seat);
   const jump = moves.find(
     (cell) =>
-      !quoridorConnected(game.walls, start, cell) &&
+      !quoridorConnected(game.walls, start, cell, game.size) &&
       quoridorDistance(game, seat, cell) < own
   );
   if (jump !== undefined) {
-    const landing = quoridorCellName(jump);
+    const landing = quoridorCellName(jump, game.size);
     return {
       topic: 'pathJump',
       mood: 'curious',
@@ -56,6 +57,39 @@ function race(
   };
 }
 
+function winningTip(game: Quoridor): GameCompanionTip {
+  const hillCell = quoridorCellName(quoridorCenter(game.size), game.size);
+  return {
+    topic: 'pathWin',
+    mood: 'delighted',
+    urgent: true,
+    message:
+      game.mode === 'hill'
+        ? t`You can reach the hill this turn. Check the route to ${hillCell}.`
+        : game.mode === 'four'
+          ? t`Your opposite edge is within reach. Which move wins the race?`
+          : t`The far row is within reach. Which move wins the race?`,
+    ...(game.mode === 'hill' ? { cells: [hillCell] } : {}),
+  };
+}
+
+function dangerTip(game: Quoridor, seat: number): GameCompanionTip | null {
+  const danger = game.pawns.find(
+    (_, i) =>
+      i !== seat &&
+      pawnMoves(game, i).some((cell) => quoridorGoal(game, i, cell))
+  );
+  if (danger === undefined) return null;
+  const pawn = quoridorCellName(danger, game.size);
+  return {
+    topic: 'pathBlock',
+    mood: 'alarmed',
+    urgent: true,
+    message: t`The pawn on ${pawn} has a winning move. Can you close that route?`,
+    cells: [pawn],
+  };
+}
+
 export function quoridorCompanionTip(
   position: string,
   viewer: GameSide
@@ -77,30 +111,6 @@ export function quoridorCompanionTip(
     return null;
   const moves = pawnMoves(game);
   if (moves.some((cell) => quoridorGoal(game, seat, cell)))
-    return {
-      topic: 'pathWin',
-      mood: 'delighted',
-      urgent: true,
-      message:
-        game.mode === 'hill'
-          ? t`You can reach the hill this turn. Check the route to e5.`
-          : t`The far row is within reach. Which move wins the race?`,
-      ...(game.mode === 'hill' ? { cells: ['e5'] } : {}),
-    };
-  const danger = game.pawns.find(
-    (_, i) =>
-      i !== seat &&
-      pawnMoves(game, i).some((cell) => quoridorGoal(game, i, cell))
-  );
-  if (danger !== undefined) {
-    const pawn = quoridorCellName(danger);
-    return {
-      topic: 'pathBlock',
-      mood: 'alarmed',
-      urgent: true,
-      message: t`The pawn on ${pawn} has a winning move. Can you close that route?`,
-      cells: [pawn],
-    };
-  }
-  return race(game, moves, start);
+    return winningTip(game);
+  return dangerTip(game, seat) ?? race(game, moves, start);
 }

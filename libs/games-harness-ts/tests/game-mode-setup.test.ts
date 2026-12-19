@@ -41,6 +41,7 @@ async function openGameMenu(game: string) {
 
 const modes = [
   { game: 'quoridor', mode: 'quoridor', seats: 2 },
+  { game: 'quoridor', mode: 'quoridor-four', seats: 4 },
   { game: 'quoridor', mode: 'quoridor-hill', seats: 4 },
   { game: 'connect-four', mode: 'connect-four', seats: 2 },
 ];
