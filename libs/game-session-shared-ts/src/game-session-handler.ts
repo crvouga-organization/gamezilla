@@ -88,7 +88,12 @@ function createdGameSession(
   if (choice.operation === 'rematch' && game !== null) {
     const rematchId = rules.forPosition(game.fen).id;
     return rules.offers(rematchId, game.mode)
-      ? rematchGameSession(game, ctx.commandId, members, rules)
+      ? rematchGameSession(
+          game,
+          { id: ctx.commandId, creator: ctx.identity },
+          members,
+          rules
+        )
       : null;
   }
   const id = gameForChoice(state, choice);

@@ -149,32 +149,41 @@ export function configureGameSession(
 
 function inheritSide(
   participant: GameSessionParticipant,
-  members: readonly string[]
+  members: readonly string[],
+  next: GameSession
 ): GameSessionParticipant {
-  return participant.kind === 'bot' ||
-    participant.kind === 'local' ||
-    (participant.kind === 'person' && members.includes(participant.person))
-    ? participant
-    : OPEN_GAME_SESSION_SIDE;
+  if (participant.kind === 'bot' || participant.kind === 'local')
+    return participant;
+  if (participant.kind === 'person') {
+    if (members.includes(participant.person)) return participant;
+    // Bot games have no seat-claim operation for a replacement player.
+    if (next.mode === 'vs-bot' && members.includes(next.creator))
+      return { kind: 'person', person: next.creator };
+  }
+  return OPEN_GAME_SESSION_SIDE;
 }
 
 export function rematchGameSession(
   game: GameSession,
-  id: string,
+  rematch: string | Pick<GameSession, 'id' | 'creator'>,
   members: readonly string[],
   rules: TurnGames
 ): GameSession {
+  const { id, creator } =
+    typeof rematch === 'string'
+      ? { id: rematch, creator: game.creator }
+      : rematch;
   const position = rules.forPosition(game.fen);
   const next = newGameSession({
     id,
-    creator: game.creator,
+    creator,
     position: position.configuration?.restart(game.fen) ?? position.initial(),
     sides: game.sides,
     mode: game.mode,
   });
   for (const side of game.sides) {
     const previous = rotatedGameSessionSide(game, side);
-    next[side] = inheritSide(game[previous], members);
+    next[side] = inheritSide(game[previous], members, next);
     next.difficulty[side] = game.difficulty[previous];
   }
   return { ...next, minutes: game.minutes, increment: game.increment };
