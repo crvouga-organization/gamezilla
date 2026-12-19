@@ -110,8 +110,9 @@ function Drawing(props: {
 }
 
 function createNumberlinkInput(props: PuzzlePlayerProps) {
+  const serializedDefinition = createMemo(() => props.definition);
   const definition = createMemo(() =>
-    decodeNumberlinkDefinition(props.definition)
+    decodeNumberlinkDefinition(serializedDefinition())
   );
   const serializedState = createMemo(() => props.state);
   return createMemo(() => {

@@ -10,13 +10,12 @@ import {
 const LABEL_READS = 100;
 
 async function labelBecomes(
-  device: ContentJourneyDevice,
-  id: string,
+  cell: ReturnType<ContentJourneyDevice['ui']['get']>,
   expected: string
 ): Promise<{ readonly ok: boolean; readonly label: string | null }> {
   let label: string | null = null;
   for (let read = 0; read < LABEL_READS; read += 1) {
-    label = await device.ui.get(id).attribute('aria-label');
+    label = await cell.attribute('aria-label');
     if (label?.includes(expected)) return { ok: true, label };
   }
   return { ok: false, label };
@@ -48,8 +47,7 @@ async function edit(device: ContentJourneyDevice): Promise<void> {
   await draftSaved(device);
   await tapCell(device, 'numberlink-board-cell-1');
   const moved = await labelBecomes(
-    device,
-    'numberlink-board-cell-1',
+    device.ui.get('numberlink-board-cell-1'),
     'endpoint 1'
   );
   if (!moved.ok) {
@@ -64,8 +62,7 @@ async function edit(device: ContentJourneyDevice): Promise<void> {
   await tapCell(device, 'numberlink-board-cell-1');
   await tapCell(device, 'numberlink-board-cell-0');
   const restored = await labelBecomes(
-    device,
-    'numberlink-board-cell-0',
+    device.ui.get('numberlink-board-cell-0'),
     'endpoint 1'
   );
   if (!restored.ok) throw new Error('Failed to move the endpoint back to A1');
@@ -122,12 +119,15 @@ export async function observeNumberlinkJourneyRow(
   row: number,
   connected: boolean
 ): Promise<void> {
-  const label = await device.ui
-    .get(`numberlink-board-cell-${row * 3 + 1}`)
-    .attribute('aria-label');
   const expected = connected ? 'connected' : 'empty';
-  if (!label?.includes(expected))
+  const cell = device.ui
+    .get('content-attempt')
+    .get('numberlink-board')
+    .get(`numberlink-board-cell-${row * 3 + 1}`);
+  await cell.wait('visible', device);
+  const { ok, label } = await labelBecomes(cell, expected);
+  if (!ok)
     throw new Error(
-      `Numberlink row ${row + 1} did not keep its ${expected} drawing`
+      `Numberlink row ${row + 1} did not keep its ${expected} drawing (received ${label})`
     );
 }
