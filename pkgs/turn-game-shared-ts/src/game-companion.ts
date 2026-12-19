@@ -75,7 +75,10 @@ export type BetterMove = {
   readonly label: string;
 };
 
+export type ReviewPhase = 'opening' | 'middlegame' | 'endgame';
 export type MoveVerdict = CompanionWords & {
+  readonly phase?: ReviewPhase | undefined;
+  readonly centipawnLoss?: number | undefined;
   readonly ply: number;
   readonly side: GameSide;
   readonly label: string;
@@ -126,6 +129,8 @@ export type GameCompanion = {
 };
 
 export type SideReview = {
+  readonly phaseAccuracy?: Partial<Record<ReviewPhase, number>>;
+  readonly averageLoss?: number;
   readonly side: GameSide;
   readonly accuracy: number;
   readonly grades: Readonly<Record<MoveGrade, number>>;
@@ -156,6 +161,27 @@ function gameAccuracy(values: readonly number[]): number {
   return Math.round(((mean + harmonic) / 2) * 10) / 10;
 }
 
+function breakdown(moves: readonly MoveVerdict[]) {
+  const phaseAccuracy: Partial<Record<ReviewPhase, number>> = {};
+  const losses = moves.flatMap((m) => m.centipawnLoss ?? []);
+  for (const phase of ['opening', 'middlegame', 'endgame'] as const) {
+    const scores = moves
+      .filter((m) => m.phase === phase)
+      .map((m) => m.accuracy);
+    if (scores.length) phaseAccuracy[phase] = gameAccuracy(scores);
+  }
+  return {
+    ...(Object.keys(phaseAccuracy).length ? { phaseAccuracy } : {}),
+    ...(losses.length
+      ? {
+          averageLoss: Math.round(
+            losses.reduce((a, b) => a + b, 0) / losses.length
+          ),
+        }
+      : {}),
+  };
+}
+
 export function sideReview(
   verdicts: readonly MoveVerdict[],
   side: GameSide
@@ -165,6 +191,7 @@ export function sideReview(
   for (const verdict of own) grades[verdict.grade] += 1;
   return {
     side,
+    ...breakdown(own),
     accuracy: gameAccuracy(own.map((verdict) => verdict.accuracy)),
     grades,
   };

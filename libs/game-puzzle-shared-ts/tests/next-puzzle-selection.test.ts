@@ -257,3 +257,40 @@ describe('selectPuzzleCandidates', () => {
     ).toBe(fallback);
   });
 });
+
+test('opening tags intersect motifs in both the feed and the matching count', () => {
+  using db = new Database(':memory:');
+  db.run(failedPuzzleCatalog);
+  db.run(`ALTER TABLE chess_puzzles ADD COLUMN opening_tags TEXT DEFAULT '[]';
+    UPDATE chess_puzzles SET themes='["fork"]' WHERE id IN ('failed-only','started-only');
+    UPDATE chess_puzzles SET opening_tags='["Sicilian_Defense"]' WHERE id IN ('failed-only','abandoned-only');
+    UPDATE chess_puzzles SET opening_tags='["Sicilian_Defense_Dragon"]' WHERE id='started-only';`);
+  const input = {
+    namespace: '',
+    rating: 1500,
+    halfWindow: 300,
+    ownerId: '',
+    historyFilter: 'any' as const,
+    themes: ['tag:Sicilian_Defense', 'tag:French_Defense', 'fork', 'pin'],
+    currentPuzzleId: null,
+  };
+  const query = buildPuzzleCandidatesSql(input);
+  expect(
+    db
+      .query<{ id: string }, (string | number | null)[]>(query.sql)
+      .all(...sqliteBindings(query.values))
+      .map((r) => r.id)
+  ).toEqual(['failed-only']);
+  const count = buildPuzzleMatchedCountSql(input);
+  expect(db.query(count.sql).get(...sqliteBindings(count.values))).toEqual({
+    value: 1,
+  });
+  const tags = buildPuzzleMatchedCountSql({
+    ...input,
+    themes: ['tag:Sicilian_Defense'],
+    halfWindow: null,
+  });
+  expect(db.query(tags.sql).get(...sqliteBindings(tags.values))).toEqual({
+    value: 2,
+  });
+});
