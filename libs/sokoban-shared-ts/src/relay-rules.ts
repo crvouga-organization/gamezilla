@@ -1,20 +1,9 @@
-import * as z from 'zod';
+import type { Frame } from '@libs/sokoban-mechanics-shared-ts/relay-frame';
 import { walkingRoute } from './sokoban-position';
-import type { SokobanDirection } from './sokoban-types';
+import { SOKOBAN_DIRECTIONS, type SokobanDirection } from './sokoban-types';
 
 export type Seat = 0 | 1;
-const indexSchema = z.number().int().min(0).max(399);
-export const frameSchema = z
-  .object({
-    bots: z.tuple([indexSchema, indexSchema]),
-    boxes: z.array(indexSchema).max(400),
-    used: z.array(indexSchema).max(400),
-    keys: z.number().int().min(0),
-    moves: z.number().int().min(0),
-    pushes: z.number().int().min(0),
-  })
-  .strict();
-export type Frame = z.infer<typeof frameSchema>;
+export type { Frame } from '@libs/sokoban-mechanics-shared-ts/relay-frame';
 export type Depot = ReturnType<typeof readDepot>;
 
 export function readDepot(rows: readonly string[]) {
@@ -314,4 +303,50 @@ export function relayWalk(
     current = next;
   }
   return current;
+}
+
+type Node = { frame: Frame; parent: Node | null };
+function trace(end: Node) {
+  const frames: Frame[] = [];
+  let node: Node | null = end;
+  for (let i = 0; i <= end.frame.moves; i++) {
+    if (!node) break;
+    frames.push(node.frame);
+    node = node.parent;
+  }
+  return frames.reverse();
+}
+
+function key(frame: Frame) {
+  return [
+    frame.bots.join(','),
+    frame.boxes.join(','),
+    [...frame.used].sort((a, b) => a - b).join(','),
+  ].join('/');
+}
+
+const inputs = ([0, 1] as const).flatMap((seat) =>
+  SOKOBAN_DIRECTIONS.map((direction) => ({ seat, direction }))
+);
+export function solveRelay(
+  board: Depot,
+  limit = 12000
+): Frame[] | 'limit' | 'impossible' {
+  const frame = startFrame(board);
+  const queue: Node[] = [{ frame, parent: null }];
+  const seen = new Set([key(frame)]);
+  for (const parent of queue) {
+    for (const { seat, direction } of inputs) {
+      const next = stepRelay(board, parent.frame, seat, direction);
+      if (!next) continue;
+      const id = key(next);
+      if (seen.has(id)) continue;
+      const node = { frame: next, parent };
+      if (delivered(board, next) === next.boxes.length) return trace(node);
+      if (seen.size >= limit) return 'limit';
+      queue.push(node);
+      seen.add(id);
+    }
+  }
+  return 'impossible';
 }

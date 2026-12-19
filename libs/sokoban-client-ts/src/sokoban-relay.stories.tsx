@@ -129,3 +129,29 @@ function createClients(pair: () => boolean) {
   }
   return { players, send };
 }
+
+import { shifts } from '@libs/sokoban-shared-ts/relay-rules';
+import { RelayEditor } from './sokoban-relay-editor';
+export const VerifyDelivery: StoryObj<typeof meta> = {
+  render: () => (
+    <RelayEditor
+      initial={[...shifts[3]]}
+      disabled={false}
+      cancel={fn()}
+      save={fn()}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Check solution' })
+    );
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Show finish' })
+    );
+    await expect(canvas.getByText(/Move 3 of 3/)).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Back to editing' })
+    );
+  },
+};

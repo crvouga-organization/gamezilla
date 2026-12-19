@@ -1,3 +1,4 @@
+import { frameSchema } from '@libs/sokoban-mechanics-shared-ts/relay-frame';
 import type {
   GameCommandContext,
   GameOwnRoom,
@@ -14,7 +15,6 @@ import {
 import * as z from 'zod';
 import {
   delivered,
-  frameSchema,
   readDepot,
   relayIssue,
   relayWalk,
