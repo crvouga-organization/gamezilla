@@ -27,6 +27,7 @@ import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { createMemo, createSignal } from 'solid-js';
 import { cardName, heartsSeatName, suitName } from './hearts-copy';
+import { useEndingPractice } from './hearts-ending';
 import { tableCard } from './hearts-table-view';
 
 function verifiedPreviousDeal(
@@ -69,7 +70,13 @@ function useReviewDeal(
     const number = previous()?.deal;
     return number ? t`Review deal ${number}` : t`Review tricks`;
   };
-  return { live, deal, label };
+  const count = () => Math.floor((deal()?.plays.length ?? 0) / 4);
+  const [cursor, setCursor] = createSignal(() => {
+    deal();
+    return 0;
+  });
+  const reviewing = createMemo(() => cursor() > 0);
+  return { live, deal, label, count, cursor, setCursor, reviewing };
 }
 
 function reviewPosition(
@@ -93,32 +100,39 @@ export function useTrickReview(
   board: Pick<GameBoardProps, 'position' | 'publicActions'>,
   nameOf: GamePlayerName
 ) {
-  const { live, deal, label } = useReviewDeal(board);
-  const count = () => Math.floor((deal()?.plays.length ?? 0) / 4);
-  const [cursor, setCursor] = createSignal(() => {
-    deal();
-    return 0;
-  });
-  const reviewing = () => cursor() > 0;
+  const { live, deal, label, count, cursor, setCursor, reviewing } =
+    useReviewDeal(board);
+  const practice = useEndingPractice(
+    () => (reviewing() ? deal() : null),
+    nameOf
+  );
   const trickVisible = () =>
     reviewing() || live()?.phase === 'play' || !!live()?.plays.length;
   const index = () => Math.ceil(cursor() / 4);
-  const shown = createMemo(() =>
-    reviewing() ? reviewPosition(deal(), cursor()) : live()
+  const shown = createMemo(
+    () =>
+      practice.shown() ??
+      (reviewing() ? reviewPosition(deal(), cursor()) : live())
   );
-  const winners = createMemo(() =>
-    reviewing() ? winningCards(deal(), index(), stepLabel()) : []
+  const winners = createMemo(
+    () =>
+      practice.cards() ??
+      (reviewing() ? winningCards(deal(), index(), stepLabel()) : [])
   );
   function stepLabel() {
+    if (practice.active()) return practice.stepLabel();
     return cursor() % 4 === 0 ? t`Replay trick` : t`Next card`;
   }
   function step() {
     setCursor(cursor() % 4 === 0 ? cursor() - 3 : cursor() + 1);
   }
   function inspect(id: string) {
-    const number = winners().findIndex((card) => card.id === id) + 1;
-    if (number === index()) step();
-    else if (number) setCursor(number * 4);
+    if (practice.active()) practice.select(id);
+    else {
+      const number = winners().findIndex((card) => card.id === id) + 1;
+      if (number === index()) step();
+      else if (number) setCursor(number * 4);
+    }
   }
   const pile = () =>
     count()
@@ -127,17 +141,20 @@ export function useTrickReview(
           open: reviewing(),
           label: reviewing() ? t`Back to table` : label(),
           toggle: () => setCursor(reviewing() ? 0 : count() * 4),
-          step,
+          step: practice.active() ? practice.step : step,
           stepLabel: stepLabel(),
-          summary: reviewing()
-            ? t`Trick ${index()} of ${count()} · ${summary(shown(), nameOf)}`
-            : '',
-          hint: reviewing()
-            ? t`Tap the winning card again to replay, then tap to reveal each card.`
-            : '',
+          summary: practice.active()
+            ? practice.caption()
+            : reviewing()
+              ? t`Trick ${index()} of ${count()} · ${summary(shown(), nameOf)}`
+              : '',
+          hint:
+            reviewing() && !practice.active()
+              ? t`Tap the winning card again to replay, then tap to reveal each card.`
+              : '',
         }
       : undefined;
-  return { reviewing, shown, winners, inspect, pile, trickVisible };
+  return { reviewing, shown, winners, inspect, pile, trickVisible, practice };
 }
 
 function pointsSummary(cards: readonly Card[], format?: HeartsFormat) {

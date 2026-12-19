@@ -288,6 +288,11 @@ function useHeartsViews() {
   };
 }
 
+function handLabel(review: ReturnType<typeof useTrickReview>) {
+  if (review.practice.active()) return t`Practice choices`;
+  return review.reviewing() ? t`Winning cards by trick` : t`Your hand`;
+}
+
 function useTable(props: GameBoardProps) {
   const view = useHeartsViews();
   const { chosen, choose, sending, setSending, picked, playPicked } =
@@ -375,7 +380,7 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
       playingTricks={review.trickVisible()}
       pass={passShown(props, table)}
       hand={review.reviewing() ? review.winners() : table.hand()}
-      handLabel={review.reviewing() ? t`Winning cards by trick` : t`Your hand`}
+      handLabel={handLabel(review)}
       handInstruction={
         review.reviewing()
           ? undefined
@@ -385,7 +390,11 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
         review.reviewing() ? undefined : heartsWaiting(props, nameOf)
       }
       onCard={review.reviewing() ? review.inspect : table.choose}
-      action={review.reviewing() ? undefined : table.action()}
+      action={
+        review.reviewing()
+          ? review.practice.action(props.testId)
+          : table.action()
+      }
     />
   );
 }

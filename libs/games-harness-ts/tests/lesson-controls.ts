@@ -235,6 +235,8 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     shot('g6'),
     sequence(shot('g6'), shot('h6')),
     shot('i4'),
+    sequence(board('target-g5'), shot('g4')),
+    sequence(board('target-e2'), shot('f2')),
   ],
   hearts: [
     board('card-2C'),
@@ -244,6 +246,8 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     board('card-4D'),
     board('card-5H'),
     sequence(board('card-AH'), board('card-8H')),
+    board('card-JH'),
+    board('card-KH'),
   ],
   quoridor: [
     board('action-e2'),

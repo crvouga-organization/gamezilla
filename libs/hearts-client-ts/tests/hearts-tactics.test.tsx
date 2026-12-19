@@ -94,3 +94,40 @@ test('Spot compares legal discards, restores the next lead and labels unsettled 
   expect(points(solved)).toEqual([0, 0, 0, 39]);
   expect(step.play(step.initial(), 'AH', 0)).toBe(position);
 });
+
+for (const [id, best, cost, alternative] of [
+  ['stop-the-moon', 'JH', 4, 26],
+  ['price-the-last-trick', 'KH', 33, 46],
+] as const) {
+  test(`${id} mounts only the two remaining cards and explains the losing line`, () => {
+    const step = lesson(id);
+    const start = step.initial();
+    const attempts: string[] = [];
+    const view = renderBoard(() => (
+      <step.Board
+        position={start}
+        moveCount={0}
+        syncKey={0}
+        complete={false}
+        readOnly={false}
+        showGuide={false}
+        onAction={(card) => attempts.push(card)}
+        onLeave={() => undefined}
+        onGuide={() => undefined}
+      />
+    ));
+    expect(view.getByRole('toolbar').querySelectorAll('button')).toHaveLength(
+      2
+    );
+    for (const card of ['8H', best])
+      fireEvent.click(byTestId('practice-board-card-' + card));
+    expect(attempts).toEqual(['8H', best]);
+    expect(step.play(start, '8H', 0)).toBeNull();
+    expect(step.mistakePrompt?.('8H', start, 0)).toContain(String(alternative));
+    expect(step.play(start, 'AH', 0)).toBeNull();
+    const result = present(step.play(start, best, 0), 'the cheaper choice');
+    expect(points(result)[0]).toBe(cost);
+    expect(step.success()).toContain(String(cost));
+    expect(step.play(result, best, 1)).toBeNull();
+  });
+}

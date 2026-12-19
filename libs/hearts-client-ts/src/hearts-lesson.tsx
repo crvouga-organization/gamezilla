@@ -1,7 +1,10 @@
 import { type Card, parseCards } from '@libs/hearts-shared-ts/hearts-cards';
+import { practiceEnding } from '@libs/hearts-shared-ts/hearts-ending';
 import {
   decodeHearts,
+  encodeHearts,
   type HeartsSide,
+  sideOfSeat,
 } from '@libs/hearts-shared-ts/hearts-position';
 import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
 import {
@@ -42,6 +45,57 @@ function tactic(options: {
     Board: practiceHand(side, hand),
     initial: () => heartsRules.replay(before, before.length),
     ...practiceTactic({ ...options, hand }),
+  };
+}
+
+const firstTen =
+  '2CAC3C4C' +
+  'KC5C6C7C' +
+  'QC8C9CTC' +
+  'JC2D3D4D' +
+  'AD5D6D7D' +
+  'KD8D9DTD' +
+  'QDJD2S3S' +
+  'AS4S5S6S' +
+  'KS7S8S9S' +
+  'QSTSJS2H';
+
+function endingTactic(format: 'classic' | 'spot') {
+  const spot = format === 'spot';
+  const last = spot ? [46, 83, 0, 0] : [26, 0, 26, 26];
+  const finish = spot ? 'AH3H4H7H9H5H6H8HTHJHQHKH' : 'AH3H4H5HTH6H7H8HKH9HQHJH';
+  const ending = present(
+    practiceEnding({
+      phase: 'done',
+      deal: 1,
+      lead: 0,
+      format,
+      scores: last,
+      last,
+      plays: present(
+        parseCards(firstTen + finish),
+        'the complete example deal'
+      ),
+    }),
+    'a legal ending with a unique lower score'
+  );
+  const initial = () => encodeHearts(ending.position);
+  return {
+    Board: practiceHand(sideOfSeat(ending.seat), ending.hand),
+    initial,
+    play(position: string, action: string, index: number) {
+      if (index !== 0 || position !== initial() || action !== ending.best.card)
+        return null;
+      return heartsRules.play(position, action, '', [])?.position ?? null;
+    },
+    mistakePrompt(action: string, position: string) {
+      if (position !== initial() || action !== ending.actual.card) return null;
+      const cost = ending.actual.score;
+      const better = ending.best.score;
+      return spot
+        ? t`The eight saves you now, but your king wins the last trick for ${cost} points. Play the king now for just ${better}.`
+        : t`The eight lets West win both tricks and shoot the moon. You add ${cost} points. Take this trick with the jack for just ${better}.`;
+    },
   };
 }
 
@@ -180,5 +234,33 @@ export const heartsLesson: GameLesson = [
     },
     success: () =>
       t`East took 25 for the queen and 14 for the ace. Your eight stays under the nine and saves the three for later.`,
+  },
+  {
+    ...endingTactic('classic'),
+    id: 'stop-the-moon',
+    title: () => t`Stop the moon`,
+    objective: () => t`Keep West from taking all 26 points.`,
+    explanation: () =>
+      t`West has all 18 points taken so far. If West wins the last eight points too, every opponent scores 26 and West scores zero.`,
+    challenge: () =>
+      t`Classic · You play last on trick 12. West has K♥ left, North 9♥ and East Q♥. Which card stops West from shooting the moon?`,
+    prompt: () =>
+      t`West’s king will win the last trick. Beat the ten now with your jack of hearts.`,
+    success: () =>
+      t`Your jack takes four points. West wins the last four with the king and scores 22. You score 4 instead of 26.`,
+  },
+  {
+    ...endingTactic('spot'),
+    id: 'price-the-last-trick',
+    title: () => t`Price the last trick`,
+    objective: () => t`Choose the cheaper of two Spot tricks.`,
+    explanation: () =>
+      t`Hearts cost their rank in Spot. Everyone will have one card left after your play, so you can count both tricks exactly.`,
+    challenge: () =>
+      t`Spot · You play last on trick 12. West has 10♥ left, North J♥ and East Q♥. Which play costs you fewer points?`,
+    prompt: () =>
+      t`Play your king against the nine, five and six. Saving it for the ten, jack and queen costs more.`,
+    success: () =>
+      t`Your king takes 33 points now. Your eight loses the final 41 to East’s queen. Saving the king would have cost 46.`,
   },
 ];
