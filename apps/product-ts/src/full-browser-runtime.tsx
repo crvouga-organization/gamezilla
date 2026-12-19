@@ -5,6 +5,7 @@ import {
   createClient,
   deferredModule,
 } from '@libs/app-root-client-ts/create-client';
+import { stageFullRuntime } from '@libs/app-root-client-ts/turn-gap';
 import { wallClientEnv } from '@libs/app-root-client-ts/wall-client-env';
 import { wallOfflineNetworkController } from '@libs/app-root-client-ts/wall-offline-network';
 import { prepareOfflinePlay } from '@libs/app-root-client-ts/wall-offline-play';
@@ -55,27 +56,44 @@ type RuntimeInstance = {
 
 const runtimeHolder: { current?: RuntimeInstance } = {};
 
-function getOrCreateRuntime(http: BrowserHttpTransport): RuntimeInstance {
-  if (runtimeHolder.current !== undefined) return runtimeHolder.current;
-  const offline = wallOfflineNetworkController();
-  const env = wallClientEnv({
-    http,
-    room: wallSpaceRoomTransport(http.fetch),
-    offline,
+export async function prepareFullBrowserRuntime(
+  http: BrowserHttpTransport
+): Promise<void> {
+  if (runtimeHolder.current !== undefined) return;
+  let offline: ReturnType<typeof wallOfflineNetworkController> | undefined;
+  const staged = await stageFullRuntime({
+    createEnv: () => {
+      const created = wallOfflineNetworkController();
+      offline = created;
+      return wallClientEnv({
+        http,
+        room: wallSpaceRoomTransport(http.fetch),
+        offline: created,
+      });
+    },
+    createClient: (env) => {
+      if (offline === undefined) {
+        throw new Error(
+          'full browser runtime built a client before its offline port'
+        );
+      }
+      return createClient(env, {
+        subs: APP_SUB_CLIENTS,
+        loadApp: () => appSubs.load().then((loaded) => loaded.APP),
+        poolGlobalKey: `__${technicalKey('sync_engine_pool', '_')}__`,
+        offlineController: offline,
+      });
+    },
   });
-  const client = createClient(env, {
-    subs: APP_SUB_CLIENTS,
-    loadApp: () => appSubs.load().then((loaded) => loaded.APP),
-    poolGlobalKey: `__${technicalKey('sync_engine_pool', '_')}__`,
-    offlineController: offline,
-  });
-  const instance = { env, client };
-  runtimeHolder.current = instance;
-  return instance;
+  runtimeHolder.current = { env: staged.env, client: staged.client };
 }
 
 export function FullBrowserApp(props: FullBrowserAppProps): JSX.Element {
-  const { env, client } = getOrCreateRuntime(props.http);
+  const ready = runtimeHolder.current;
+  if (ready === undefined) {
+    throw new Error('full browser runtime was painted before it was prepared');
+  }
+  const { env, client } = ready;
   const opening = useBrowserOpening();
   const offline = wallOfflineNetworkController();
   const [obsTrigger, setObsTrigger] = createSignal<{
