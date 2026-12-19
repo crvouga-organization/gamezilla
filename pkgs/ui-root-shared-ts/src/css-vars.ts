@@ -491,8 +491,6 @@ export function renderThemeCss(): string {
     ...THEME_SYSTEM_COLORS.map((line) => `  ${line}`),
     ...colors,
   ].join('\n');
-  // CSS aliases otherwise inherit the computed root color, even when the
-  // underlying token changes inside a nested theme or game surface.
   return `@theme {\n${body}\n}\n\n:where([data-theme], [data-game-surface]) {\n${colors.join('\n')}\n}\n`;
 }
 

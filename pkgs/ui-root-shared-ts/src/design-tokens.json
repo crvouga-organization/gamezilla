@@ -7,18 +7,18 @@
       "$description": "The table canvas (`--bg`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1059, 0.102, 0.1216],
+        "components": [0.0627, 0.0667, 0.098],
         "alpha": 1,
-        "hex": "#1b1a1f"
+        "hex": "#101119"
       }
     },
     "surface1": {
       "$description": "Lowest raised plastic: panels, cards (`--surface-1`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.149, 0.1451, 0.1725],
+        "components": [0.1255, 0.1333, 0.1882],
         "alpha": 1,
-        "hex": "#26252c"
+        "hex": "#202230"
       }
     },
     "surface2": {

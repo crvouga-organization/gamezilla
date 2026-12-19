@@ -74,7 +74,6 @@ function withOptionalRouter(
   shellStory: ShellStory,
   story: () => JSX.Element
 ): JSX.Element {
-  // Standalone screens with their own scroller need the same height as the shell.
   if (parameters['appRouter'] !== true) {
     return parameters['appViewport'] === true ? (
       <ProductExample>{story()}</ProductExample>

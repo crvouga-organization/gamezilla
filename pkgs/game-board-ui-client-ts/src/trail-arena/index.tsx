@@ -434,8 +434,6 @@ function RiderTrails(props: {
   );
 }
 
-// Close riders keep their full chassis and the same tap radius. Only the
-// decorative brackets contract so they don't cover the next rider's mark.
 function bracketScale(
   rider: TrailRider,
   riders: readonly TrailRider[],

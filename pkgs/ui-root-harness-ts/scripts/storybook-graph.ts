@@ -73,8 +73,6 @@ export function storyReachability(
   return reached;
 }
 
-// An empty list asks the quality runner for a full sweep. Never narrow a
-// mixed change if even one dependency is missing from the current graph.
 export function affectedStories(
   changes: readonly string[],
   reached: ReadonlyMap<string, readonly string[]>

@@ -86,7 +86,6 @@ if (!existsSync(resolve(storybookDir, 'index.json'))) {
 const outDir = resolve(values['out-dir']);
 const modelDir = resolve(values['model-dir']);
 const manifestPath = resolve(outDir, 'manifest.json');
-// Keep local results separate from downloaded CI shards in the same cache.
 const shardsDir = resolve(outDir, 'local-shards');
 const reportDir = resolve(outDir, 'report');
 const scope: UiClipScope =

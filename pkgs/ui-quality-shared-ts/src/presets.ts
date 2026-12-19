@@ -202,7 +202,6 @@ export function matchChangedStoryIds(
   );
   const matched = new Set<string>();
   for (const story of stories) {
-    // Storybook indexes paths relative to pkgs/ui-root-harness-ts.
     const storyPath = normalizePath(story.importPath)
       .replace(/^\.\.\/\.\.\//, '')
       .replace(/^\.\.\//, 'pkgs/');

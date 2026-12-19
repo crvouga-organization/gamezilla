@@ -94,7 +94,6 @@ function collectScenarios(options: {
   const eligible = options.stories.filter((story) =>
     matchesScopeAndPattern(story, options.scope, options.pattern)
   );
-  // Shared controls and harness changes can affect every screen.
   const changedStoryIds =
     options.changedFiles &&
     options.changedFiles.length > 0 &&

@@ -183,8 +183,6 @@ function targetAt(
       `[data-heading][data-rider="${item.index}"]`
     );
     if (!head) continue;
-    // A transparent bracket can cover another rider. Resolve taps by
-    // distance even when the SVG hit test found a rider first.
     const direct =
       event.target instanceof Element && head.contains(event.target);
     const box = head.getBoundingClientRect();

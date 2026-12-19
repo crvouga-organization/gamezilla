@@ -8,7 +8,7 @@ import {
   readFileSync,
   writeFileSync,
 } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { VlmCritique } from '@pkgs/ui-quality-shared-ts/types';
 import { formatMarkdownReport, formatPrComment } from '../src/format-report';
@@ -21,6 +21,7 @@ import {
   summarizeShards,
   type UiQualitySummary,
 } from '../src/report';
+import { stageComparisons } from './comparisons';
 import { type HighlightCandidate, writeHighlightOverlays } from './crops';
 import type { TraceEvent, VisionBatcherStats } from './vision-batcher';
 
@@ -28,6 +29,7 @@ type CollectedArtifacts = {
   readonly shardFiles: string[];
   readonly traceFiles: string[];
   readonly highlightFiles: string[];
+  readonly screenshots: Map<string, string>;
 };
 
 function classifyEntry(
@@ -37,6 +39,8 @@ function classifyEntry(
 ): void {
   const full = join(current, name);
   if (/^shard-\d+\.json$/.test(name)) out.shardFiles.push(full);
+  else if (basename(current) === 'screens' && name.endsWith('.png'))
+    out.screenshots.set(name, full);
   else if (/^trace-\d+\.json$/.test(name)) out.traceFiles.push(full);
   else if (
     name.endsWith('.png') &&
@@ -51,6 +55,7 @@ function collectShardArtifacts(dir: string): CollectedArtifacts {
     shardFiles: [],
     traceFiles: [],
     highlightFiles: [],
+    screenshots: new Map(),
   };
   const stack = [dir];
   for (let steps = 0; steps < 10_000; steps++) {
@@ -230,6 +235,20 @@ export function generateUiQualityReport(options: {
     ...(options.summaryFile ? { summaryFile: options.summaryFile } : {}),
     artifacts,
   });
+  if (
+    options.baselinePath &&
+    baseline &&
+    baseline.modelId === summary.modelId &&
+    baseline.revision === summary.revision
+  ) {
+    stageComparisons({
+      results: summary.results,
+      images: artifacts.screenshots,
+      baseline: dirname(options.baselinePath),
+      output: join(options.outDir, 'comparisons'),
+      sha: baseline.sha,
+    });
+  }
   return summary;
 }
 

@@ -325,19 +325,19 @@ function demo(
     ),
   };
 }
-export const PinballArena = demo(['arena=bumpers', 'returns=spin']);
-export const PortalArena = demo(['arena=portals', 'pace=turbo']);
-export const MovingBarriersArena = demo(['arena=barriers', 'returns=hyper']);
-export const VortexSurvivalArena = demo([
-  'arena=vortex',
-  'scoring=survival',
-  'paddle=large',
-]);
-export const ArcadeMayhem = demo([
-  'powers=mayhem',
-  'pace=turbo',
-  'acceleration=fast',
-]);
+export const PinballArena: Story = {
+  ...demo(['arena=bumpers', 'returns=spin']),
+};
+export const PortalArena: Story = { ...demo(['arena=portals', 'pace=turbo']) };
+export const MovingBarriersArena: Story = {
+  ...demo(['arena=barriers', 'returns=hyper']),
+};
+export const VortexSurvivalArena: Story = {
+  ...demo(['arena=vortex', 'scoring=survival', 'paddle=large']),
+};
+export const ArcadeMayhem: Story = {
+  ...demo(['powers=mayhem', 'pace=turbo', 'acceleration=fast']),
+};
 export const ArcadeRecap: Story = {
   ...demo(['powers=standard', '1'], []),
   play: async ({ canvasElement }) => {
@@ -351,13 +351,15 @@ export const ArcadeRecap: Story = {
     await expect(recap).toHaveTextContent('Peak 480');
   },
 };
-export const SmashRally = demo([
-  'training=unbeatable',
-  'returns=hyper',
-  'pace=turbo',
-  'acceleration=fast',
-  'paddle=large',
-]);
+export const SmashRally: Story = {
+  ...demo([
+    'training=unbeatable',
+    'returns=hyper',
+    'pace=turbo',
+    'acceleration=fast',
+    'paddle=large',
+  ]),
+};
 export const ReturnScoreAndReconnect: Story = {
   render: (args, context) => (
     <PongJourney>
