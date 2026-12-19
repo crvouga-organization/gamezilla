@@ -53,3 +53,24 @@
 .sharedControls:disabled {
   pointer-events: none;
 }
+
+[data-game-column]
+  > .heading[data-game-heading]:first-child:has(
+    [data-game-facts] [data-component="GameFacts"] [data-wrap="true"]
+  ) {
+  overflow: auto;
+  align-content: safe center;
+  justify-content: safe center;
+  @container game-column (width < 550px) and (aspect-ratio <= 0.58) {
+    flex-basis: auto;
+    max-height: 8rem;
+    text-align: center;
+  }
+  & [data-component="GameFacts"] {
+    display: block;
+  }
+  & [data-component="GameFact"] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
