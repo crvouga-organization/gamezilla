@@ -1,4 +1,5 @@
 import { isGuestUser } from '@libs/auth-shared-ts/anon-user-service';
+import type { AppAuth } from '@libs/auth-shared-ts/auth-context';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import {
   decideLimit,
@@ -9,6 +10,7 @@ import type { PolicyVersion } from '@pkgs/permissions-shared-ts/policy';
 import { policyAt } from '@pkgs/permissions-shared-ts/policy';
 import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
 import type { Subject } from '@pkgs/permissions-shared-ts/subject';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 import type {
   MutationDb,
   MutationEnv,
@@ -16,17 +18,48 @@ import type {
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { unitsSince } from './ledger-time';
 import type { AppLimit, AppPolicyKey } from './permission-catalog';
-import { ACTION, LIMIT } from './permission-catalog';
-import { MATCHED_GAMES_LEFT_SHOWN_AT } from './permission-policy';
+import { ACTION, LIMIT, ROLE } from './permission-catalog';
+import {
+  FREE_MATCHED_GAMES_PER_DAY,
+  MATCHED_GAMES_LEFT_SHOWN_AT,
+} from './permission-policy';
 import type { AccessIdentity, AccessReader } from './read-access';
 import { readAccess } from './read-access';
+
+export const MATCH_REWARD = 'game.matched.reward';
+
+export async function eligibleRewardOwner(
+  db: AccessReader,
+  actor: AppAuth | null,
+  nowMs: number
+) {
+  if (!actor || actor.synthetic || actor.isAnon || !actor.accountId)
+    return null;
+  const access = await readAccess(db, { ...actor, actorId: actor.myId }, nowMs);
+  const subject = resolveSubject(policyAt(access.policy, nowMs), access.facts);
+  return subject.roles.includes(ROLE.planFree) ? actor.myId : null;
+}
+
+export function rewardRows(ownerId: string) {
+  return sql<{ amount: number; consumed_at: string }>`
+    SELECT amount, consumed_at FROM permissions_quota_ledger
+    WHERE owner_id = ${ownerId} AND quota = ${MATCH_REWARD} AND deleted_at IS NULL
+  `;
+}
+
+type AllowanceUsage = {
+  readonly startedAt: readonly unknown[];
+  readonly nowMs: number;
+  readonly rewards?: readonly {
+    readonly amount: unknown;
+    readonly consumed_at: unknown;
+  }[];
+};
 
 export function decideMatchedGameAllowance(
   policy: PolicyVersion<AppPolicyKey, AppLimit>,
   subject: Subject,
-  args: {
-    readonly startedAt: readonly unknown[];
-    readonly nowMs: number;
+  args: AllowanceUsage & {
     readonly amount?: number;
   }
 ): Decision {
@@ -39,8 +72,12 @@ export function decideMatchedGameAllowance(
           args.startedAt.map((at) => ({ amount: 1, consumed_at: at })),
           window.startMs
         );
+  const earned =
+    window !== undefined && subject.roles.includes(ROLE.planFree)
+      ? unitsSince(args.rewards ?? [], window.startMs)
+      : 0;
   return decideQuota(policy, subject, quota, {
-    used,
+    used: Math.max(0, used - earned),
     nowMs: args.nowMs,
     amount: args.amount ?? 1,
   });
@@ -54,7 +91,7 @@ export type MatchedGamesLeft = {
 export function matchedGamesLeftShown(
   policy: PolicyVersion<AppPolicyKey, AppLimit>,
   subject: Subject,
-  args: { readonly startedAt: readonly unknown[]; readonly nowMs: number }
+  args: AllowanceUsage
 ): MatchedGamesLeft | null {
   const now = decideMatchedGameAllowance(policy, subject, {
     ...args,
@@ -72,6 +109,21 @@ export function matchedGamesLeftShown(
   };
 }
 
+async function rewardsFor(
+  db: AccessReader,
+  owner: string,
+  subject: Subject,
+  starts: readonly unknown[]
+) {
+  if (starts.length < FREE_MATCHED_GAMES_PER_DAY) return [];
+  if (!subject.roles.includes(ROLE.planFree)) return [];
+  const rows = await db.query(rewardRows(owner));
+  return rows.map((row) => ({
+    amount: row['amount'],
+    consumed_at: row['consumed_at'],
+  }));
+}
+
 async function allowanceOf(
   tx: AccessReader,
   identity: AccessIdentity,
@@ -83,11 +135,12 @@ async function allowanceOf(
 ): Promise<Decision> {
   const access = await readAccess(tx, identity, at.nowMs);
   const policy = policyAt(access.policy, at.clientAtMs);
-  return decideMatchedGameAllowance(
-    policy,
-    resolveSubject(policy, access.facts, []),
-    { startedAt: at.startedAt, nowMs: at.nowMs }
-  );
+  const subject = resolveSubject(policy, access.facts, []);
+  return decideMatchedGameAllowance(policy, subject, {
+    startedAt: at.startedAt,
+    nowMs: at.nowMs,
+    rewards: await rewardsFor(tx, identity.actorId, subject, at.startedAt),
+  });
 }
 
 export async function requireMatchedGameAllowanceInMutation(
@@ -154,6 +207,12 @@ export async function requireMatchedGameLimitsInMutation(
   const decision = limit.allowed
     ? decideMatchedGameAllowance(policy, subject, {
         startedAt: held.startedAt,
+        rewards: await rewardsFor(
+          ctx.tx,
+          ctx.env.actorId,
+          subject,
+          held.startedAt
+        ),
         nowMs,
       })
     : limit;

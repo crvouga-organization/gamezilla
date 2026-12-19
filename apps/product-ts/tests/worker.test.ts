@@ -450,3 +450,27 @@ test('the updater POST reads only the matching native version without forwarding
   expect(missing.status).toBe(404);
   expect(requested).toEqual(['/mobile-update/0.9.0.json']);
 });
+
+test('web sellers retain AdSense and mobile sellers carry only the approved reward block', async () => {
+  const sellers = 'applixir.com, fixture, DIRECT';
+  const env: AppWorkerEnv = {
+    ASSETS: {
+      fetch: async () => {
+        throw new Error('unexpected asset');
+      },
+    },
+    ADSENSE_CLIENT_ID: 'ca-pub-1234567890123456',
+    APPLIXIR_ADS_TXT: sellers,
+  };
+  for (const path of ['/ads.txt', '/app-ads.txt']) {
+    const res = await worker.fetch(
+      new Request(APP_ORIGIN + path),
+      env,
+      context
+    );
+    const body = await res.text();
+    expect(res.status).toBe(200);
+    expect(body).toContain(sellers);
+    expect(body.includes('pub-1234567890123456')).toBe(path === '/ads.txt');
+  }
+});

@@ -1,4 +1,6 @@
 import { scenarioAction } from '@libs/harness-ts/actor-ui';
+import { MATCH_REWARD } from '@libs/permissions-shared-ts/matched-game-allowance';
+import { PERMISSION_POLICY_VERSION } from '@libs/permissions-shared-ts/permission-policy';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { bulk, type RawValue } from '@pkgs/sql-root-shared-ts/sql';
 import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
@@ -141,3 +143,17 @@ export function startOfToday(s: {
 }): number {
   return Math.floor(s.harness.clock.now() / DAY_MS) * DAY_MS;
 }
+
+// Seed only the confirmed grant. Provider verification is exercised by the HTTP tests.
+export const givenAdReward = scenarioAction({
+  name: 'givenAdReward',
+  act: (s, actor: string, atMs: number) =>
+    multiplayerFixture(s, actor, async (tx, env) => {
+      const iso = new Date(atMs).toISOString();
+      const id = env.createId();
+      await tx.run(sql`INSERT INTO permissions_quota_ledger
+        (id, owner_id, quota, amount, idempotency_key, consumed_at, policy_version, created_at, updated_at)
+        VALUES (${id}, ${env.actorId}, ${MATCH_REWARD}, 3, ${id}, ${iso}, ${PERMISSION_POLICY_VERSION}, ${iso}, ${iso})`);
+      return [env.actorId];
+    }),
+});

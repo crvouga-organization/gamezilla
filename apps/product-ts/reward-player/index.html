@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Three extra games</title>
+<style>
+  body { margin:0; min-height:100svh; display:grid; place-items:center; background:#102338; color:#f5f9ff; font:1.1rem/1.5 system-ui,sans-serif }
+  main { width:min(90%,38rem); text-align:center }
+  h1 { line-height:1.12; text-wrap:balance }
+  button { padding:.85rem 1.4rem; border:0; border-radius:2rem; font:inherit; font-weight:650; color:#102338; background:#8bf2cb; cursor:pointer }
+  button:disabled { opacity:.6 }
+  #applixir-ad-container:not(:empty) { position:relative; width:100%; aspect-ratio:16/9 }
+</style>
+<main>
+  <h1>Three extra games today</h1>
+  <p id="status" role="status">Watch one ad to the end. Your extra games expire at midnight UTC.</p>
+  <div id="applixir-ad-container"></div>
+  <button id="watch" disabled>Watch ad</button>
+</main>
+<script>
+  const params = new URLSearchParams(location.hash.slice(1));
+  const ticket = params.get('ticket');
+  const key = params.get('key');
+  history.replaceState(null, '', location.pathname);
+  const button = document.getElementById('watch');
+  const statusLine = document.getElementById('status');
+  function finish(message) {
+    if (button.hidden) return;
+    statusLine.textContent = message;
+    button.hidden = true;
+  }
+  function unavailable() {
+    finish('No ad is available right now. Close this page and try again later.');
+  }
+  if (!key || !/^[a-f0-9-]{36}$/i.test(ticket)) {
+    finish('Open this page from the game to earn extra games.');
+  } else {
+    const sdk = document.createElement('script');
+    sdk.src = 'https://cdn.applixir.com/applixir.app.v6.1.0.js';
+    const loading = setTimeout(unavailable, 15000);
+    sdk.onerror = () => { clearTimeout(loading); unavailable(); };
+    sdk.onload = () => {
+      clearTimeout(loading);
+      if (typeof window.initializeAndOpenPlayer !== 'function') return unavailable();
+      if (!button.hidden) button.disabled = false;
+    };
+    document.head.append(sdk);
+    button.onclick = async () => {
+      if (button.disabled || button.hidden) return;
+      button.disabled = true;
+      statusLine.textContent = 'Loading your ad…';
+      try {
+        await window.initializeAndOpenPlayer({
+          apiKey: key, userId: ticket, injectionElementId: 'applixir-ad-container',
+          adStatusCallbackFn({type}) {
+            if (button.hidden) return;
+            if (type === 'started') statusLine.textContent = 'Watch to the end to earn your games.';
+            if (type === 'complete') finish('Waiting for confirmation. Close this page to return to the game.');
+            if (['skipped','manuallyEnded','consentDeclined'].includes(type)) finish('The ad stopped early. Close this page to return to the game.');
+          },
+          adErrorCallbackFn: unavailable
+        });
+      } catch { unavailable(); }
+    };
+  }
+</script>
+</html>

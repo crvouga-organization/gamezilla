@@ -728,6 +728,7 @@
         "@libs/auth-server-ts": "workspace:*",
         "@libs/auth-shared-ts": "workspace:*",
         "@libs/db-shared-ts": "workspace:*",
+        "@libs/game-matchmaking-shared-ts": "workspace:*",
         "@libs/moderation-shared-ts": "workspace:*",
         "@libs/observability-shared-ts": "workspace:*",
         "@libs/permissions-server-ts": "workspace:*",
@@ -763,6 +764,7 @@
         "hono": "catalog:",
       },
       "devDependencies": {
+        "@libs/billing-shared-ts": "workspace:*",
         "@opentelemetry/sdk-metrics": "catalog:",
         "@opentelemetry/sdk-trace-base": "catalog:",
         "@pkgs/db-schema-root-shared-ts": "workspace:*",
@@ -1709,6 +1711,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@libs/auth-client-ts": "workspace:*",
+        "@libs/auth-shared-ts": "workspace:*",
         "@libs/game-matchmaking-search-shared-ts": "workspace:*",
         "@libs/game-matchmaking-shared-ts": "workspace:*",
         "@libs/game-session-client-ts": "workspace:*",
@@ -1728,6 +1731,7 @@
         "@pkgs/collab-ui-client-ts": "workspace:*",
         "@pkgs/device-client-ts": "workspace:*",
         "@pkgs/game-ui-client-ts": "workspace:*",
+        "@pkgs/http-client-client-ts": "workspace:*",
         "@pkgs/intl-format-client-ts": "workspace:*",
         "@pkgs/keyword-shared-ts": "workspace:*",
         "@pkgs/kv-root-client-ts": "workspace:*",

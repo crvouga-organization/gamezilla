@@ -373,6 +373,11 @@ export const JUDGED_TARGET_INDICATORS: readonly CounterRatioIndicator[] = [
     owner: 'runtime',
   }),
   serviceTarget({
+    sli: 'verified-rewards-processed',
+    target: 'matched-game-reward',
+    owner: 'billing',
+  }),
+  serviceTarget({
     sli: 'payment-confirmations-handled',
     target: 'payment-confirmation-handled',
     owner: 'billing',

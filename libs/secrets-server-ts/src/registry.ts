@@ -68,6 +68,37 @@ const ADSENSE_CLIENT_ID = new Secret({
 export const SECRETS: readonly Secret[] = [
   PRODUCT_IDENTITY_JSON,
   ADSENSE_CLIENT_ID,
+  ...[
+    'APPLIXIR_ADS_TXT',
+    'APPLIXIR_API_KEY',
+    'APPLIXIR_GAME_ID',
+    'APPLIXIR_CALLBACK_SECRET',
+    'REWARD_PLAYER_URL',
+  ].map(
+    (name) =>
+      new Secret({
+        name,
+        optional: true,
+        pushToApiWorker: true,
+        hint: 'AppLixir rewarded games configuration',
+        validate: async ({ secretValue }) => {
+          if (
+            name === 'REWARD_PLAYER_URL' &&
+            new URL(secretValue).protocol !== 'https:'
+          )
+            throw new Error('The reward player requires HTTPS.');
+          if (
+            name === 'APPLIXIR_CALLBACK_SECRET' &&
+            secretValue.trim().length < 32
+          )
+            throw new Error(
+              'Use at least 32 characters for the callback secret.'
+            );
+          if (!secretValue.trim())
+            throw new Error('Reward configuration cannot be blank.');
+        },
+      })
+  ),
   CLOUDFLARE_API_TOKEN,
   CLOUDFLARE_ACCOUNT_ID,
   DATABASE_URL,

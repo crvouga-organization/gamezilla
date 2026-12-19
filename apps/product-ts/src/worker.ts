@@ -1,5 +1,6 @@
 import api from '@apps/product-api-ts/server';
 import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
+import { rewardSellers } from '@libs/app-root-shared-ts/reward-sellers';
 import type {
   ExecutionContext,
   ExportedHandler,
@@ -35,19 +36,21 @@ export default {
     if (path === '/api' || path.startsWith('/api/')) {
       return api.fetch(request, env, ctx);
     }
-    if (path === '/ads.txt') {
+    if (path === '/ads.txt' || path === '/app-ads.txt') {
       const publisher = env.ADSENSE_CLIENT_ID;
+      const lines = rewardSellers(env.APPLIXIR_ADS_TXT);
+      if (path === '/ads.txt' && publisher && /^ca-pub-\d{16}$/.test(publisher))
+        lines.unshift(
+          `google.com, ${publisher.slice(3)}, DIRECT, f08c47fec0942fa0`
+        );
       return Promise.resolve(
-        publisher !== undefined && /^ca-pub-\d{16}$/.test(publisher)
-          ? new Response(
-              `google.com, ${publisher.slice(3)}, DIRECT, f08c47fec0942fa0\n`,
-              {
-                headers: {
-                  'content-type': 'text/plain; charset=utf-8',
-                  'x-content-type-options': 'nosniff',
-                },
-              }
-            )
+        lines.length
+          ? new Response(lines.join('\n') + '\n', {
+              headers: {
+                'content-type': 'text/plain; charset=utf-8',
+                'x-content-type-options': 'nosniff',
+              },
+            })
           : new Response(null, { status: 404 })
       );
     }
