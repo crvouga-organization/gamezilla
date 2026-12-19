@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { type KeyHint, KeyHints } from '@pkgs/ui-root-client-ts/key-hints';
+import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import {
   Narrative,
@@ -324,6 +325,7 @@ function raceOverlay(race: TrailRaceProps) {
 }
 
 function ReplaySlider(props: Pick<TrailRaceProps, 'replay'>) {
+  const cue = useUiCue();
   return (
     <Show when={props.replay}>
       {(review) => (
@@ -339,6 +341,7 @@ function ReplaySlider(props: Pick<TrailRaceProps, 'replay'>) {
                 ? t`Final position`
                 : t`Frame ${review().value + 1} of ${review().max}`
             }
+            onChange={() => cue('tick')}
             onInput={(event) =>
               review().seek(event.currentTarget.valueAsNumber)
             }

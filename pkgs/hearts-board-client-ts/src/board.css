@@ -478,7 +478,7 @@
   border-radius: var(--ui-radius-card);
   border: 2px solid var(--deck-trim, var(--ui-color-tint));
   background: var(--ui-color-surface-elevated, var(--ui-color-surface));
-  color: var(--ui-color-text-primary);
+  color: var(--ui-color-text);
   text-align: center;
 }
 [data-hearts-moon-header] strong {

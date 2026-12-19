@@ -6,7 +6,7 @@
   margin-inline: auto;
   padding: var(--ui-space-3);
   border-radius: var(--ui-radius-control);
-  background: var(--ui-color-surface-secondary);
+  background: var(--ui-color-surface-muted);
   box-shadow: var(--ui-elev-inset);
 }
 
@@ -14,7 +14,7 @@
   display: grid;
   place-items: center;
   min-height: clamp(2.75rem, 8dvh, 5rem);
-  border: 1px solid var(--ui-color-border-subtle);
+  border: 1px solid var(--ui-color-border);
   border-radius: var(--ui-radius-md);
   background: var(--ui-color-tint-subtle);
   color: var(--ui-color-text);

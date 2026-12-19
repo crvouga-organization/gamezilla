@@ -22,7 +22,7 @@
   text-align: center;
   border-radius: var(--ui-radius-card);
   padding: var(--ui-space-2);
-  color: var(--ui-color-text-primary);
+  color: var(--ui-color-text);
   background: var(--ui-color-surface-elevated);
   border: var(--ui-ring-focus) solid var(--ui-color-tint);
 }
