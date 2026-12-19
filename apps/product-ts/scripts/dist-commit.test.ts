@@ -107,14 +107,26 @@ test('local play notices distinguish online accounts and direct parents to the m
   const { localDocument } = await import('./local-play-release');
   const source =
     '<main><h1>Privacy Policy</h1><p>Effective today</p><h2>Information we use</h2><p>Main app data</p><h2>Contact</h2>\n<p>For privacy requests, contact <a href="mailto:privacy@games.tld">privacy@games.tld</a>. For other questions or if you cannot reach us there, contact <a href="mailto:other@games.tld">other@games.tld</a>.</p></main>';
-  const page = localDocument(source, 'games.tld');
+  const operator = 'Alex Example\n1 Test Road\nExample City, US\n+12025550123';
+  const page = localDocument(source, 'games.tld', operator);
+  for (const line of operator.split('\n')) expect(page).toContain(line);
+  expect(page).not.toContain('%OPERATOR');
+  expect(() => localDocument(source, 'games.tld')).toThrow();
+  expect(() =>
+    localDocument(source, 'games.tld', operator.replace('Alex', '<img>'))
+  ).toThrow();
+  expect(() =>
+    localDocument(source, 'games.tld', operator.slice(0, -10))
+  ).toThrow();
   expect(page).toContain('Playing on this device');
   expect(page).toContain('IP address');
   expect(page).toContain('Main app data');
   expect(page).toContain('mailto:privacy@games.tld');
   expect(page).not.toContain('other@games.tld');
-  expect(() => localDocument(source, 'different.tld')).toThrow();
-  expect(() => localDocument('<h1>Privacy</h1>', 'games.tld', true)).toThrow();
+  expect(() => localDocument(source, 'different.tld', operator)).toThrow();
+  expect(() =>
+    localDocument('<h1>Privacy</h1>', 'games.tld', operator)
+  ).toThrow();
 });
 
 test('local play rejects HTML fallbacks for chess modules and missing page types', async () => {

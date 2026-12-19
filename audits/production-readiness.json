@@ -84,8 +84,8 @@
   ],
   "standaloneCandidate": {
     "proposedOrigin": "https://play.gamezilla.app",
-    "status": "Local build only. No DNS change or publication. The main site remains a separate online product.",
-    "build": "In apps/product-ts build the production web bundle with VITE_COMMIT_HASH set to the full revision. Run bun scripts/local-play-release.ts with that revision as its argument. The command prints the new output directory.",
+    "status": "Local build only. The individual US operator authorized publication only after checks and approvals pass. No qualified review yet. No DNS change or publication. The main site remains a separate online product.",
+    "build": "In apps/product-ts build the production web bundle with VITE_COMMIT_HASH set to the full revision. Run bun scripts/local-play-release.ts with that revision and a path to an approved contact file outside the repository. Use four lines for name, street, region including country, and international phone beginning with +. The notice publishes all four lines. The command prints the new output directory.",
     "hosting": "Use only the generated directory on a separate static host. Require clean URL resolution, the supplied response headers, no functions or app fallback, no injected tracking and no shared account cookies. Verify headers, connection log retention, domain scope and delivery before publication. Keep ads paused.",
     "checks": "Verify GET and HEAD on all public paths, including campaign query parameters. Verify unknown routes, account paths and API paths return 404. Confirm no storage, service workers, analytics or connections to other origins. Validate moves, restart, puzzles and deletion contact on devices.",
     "verifyDeployment": "From apps/product-ts with the production identity configured, run bun scripts/check-local-play.ts <generated-directory>. This compares GET bodies, HEAD results, policy headers, cookies and error routes against the local release with and without an Instagram query string. It stops on the first mismatch."

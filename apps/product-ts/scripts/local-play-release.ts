@@ -25,19 +25,46 @@ const headers = `/*
   Cache-Control: no-store
 `;
 
-function scopeNotice(html: string, domain: string): string {
+function operatorNotice(template: string, operator: string, email: string) {
+  const lines = operator
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => line.trim());
+  const [name, street, region, phone] = lines;
+  if (
+    lines.length !== 4 ||
+    !name ||
+    !street ||
+    !region ||
+    !phone ||
+    lines.some((line) => /[<>&"%]/.test(line)) ||
+    !/^\+[1-9]\d{6,14}$/.test(phone)
+  )
+    throw new Error(
+      'Expected operator name, street, region and international phone on separate lines'
+    );
+  return template
+    .replace('%OPERATOR_NAME%', () => name)
+    .replace('%OPERATOR_STREET%', () => street)
+    .replace('%OPERATOR_REGION%', () => region)
+    .replace('%OPERATOR_PHONE%', () => phone)
+    .replaceAll('%PRIVACY_EMAIL%', () => email);
+}
+
+function scopeNotice(html: string, domain: string, operator: string): string {
   if (!/<h2>Contact<\/h2>/.test(html))
     throw new Error('Missing local play notice contact section');
   const contact = 'privacy@' + domain;
   if (!html.includes('href="mailto:' + contact + '"'))
     throw new Error('Unexpected local play privacy contact');
-  const intro = readFileSync(
+  const template = readFileSync(
     join(
       import.meta.dirname,
       '../../../pkgs/ui-shell-client-ts/src/local-play-notice.html'
     ),
     'utf8'
   ).trim();
+  const intro = operatorNotice(template, operator, contact);
   const document = html
     .replace(/<\/h1>/, (heading) => heading + intro)
     .replace(
@@ -57,7 +84,7 @@ function scopeNotice(html: string, domain: string): string {
 export function localDocument(
   html: string,
   domain: string,
-  notice = /<h2>Contact<\/h2>/.test(html)
+  operator?: string
 ): string {
   const page = html
     .replaceAll('https://www.' + domain + '/', 'https://play.' + domain + '/')
@@ -72,13 +99,17 @@ export function localDocument(
     )
   )
     throw new Error('Unexpected online content in local release');
-  return notice ? scopeNotice(page, domain) : page;
+  if (operator !== undefined) return scopeNotice(page, domain, operator);
+  if (/<h2>Contact<\/h2>/.test(page))
+    throw new Error('Missing operator contact');
+  return page;
 }
 
 export function buildLocalPlay(
   dist: string,
   parent: string,
-  commit: string
+  commit: string,
+  operator: string
 ): string {
   if (!/^[a-f0-9]{40}$/.test(commit))
     throw new Error('Expected a full release commit');
@@ -93,7 +124,9 @@ export function buildLocalPlay(
         ? localDocument(
             data.toString(),
             PRODUCT.brand.domain,
-            file !== 'play.html' && file !== 'local-chess.html'
+            file === 'play.html' || file === 'local-chess.html'
+              ? undefined
+              : operator
           )
         : data,
     };
@@ -118,7 +151,16 @@ export function buildLocalPlay(
   return output;
 }
 
-if (import.meta.main)
+if (import.meta.main) {
+  const path = process.argv[3];
+  if (!path)
+    throw new Error('Supply the approved public operator contact file');
   process.stdout.write(
-    buildLocalPlay('dist', '.cache', process.argv[2] ?? '') + '\n'
+    buildLocalPlay(
+      'dist',
+      '.cache',
+      process.argv[2] ?? '',
+      readFileSync(path, 'utf8')
+    ) + '\n'
   );
+}
