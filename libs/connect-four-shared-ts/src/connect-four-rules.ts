@@ -4,21 +4,70 @@ import type {
   GameRules,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
+  type ConnectFour,
   decodeConnectFour,
-  dropDisc,
   encodeConnectFour,
-  legalColumns,
   newConnectFour,
-  replayConnectFour,
+  playStep,
 } from './connect-four';
-import { BOT_DIFFICULTIES, chooseConnectFourColumn } from './connect-four-bot';
+import { BOT_DIFFICULTIES, chooseConnectFourStep } from './connect-four-bot';
+import {
+  applyConfigChoice,
+  encodeConfigTag,
+  isDefaultConfig,
+} from './connect-four-config';
+import {
+  configFromAction,
+  formatRulesAction,
+  parseRulesAction,
+  stepDisplayLabel,
+} from './connect-four-steps';
+import { legalSteps, replaySteps } from './connect-four-variants';
+
 export function parseConnectFourColumn(action: string): number | null {
   return action.length === 1 && /^[0-6]$/.test(action) ? Number(action) : null;
 }
+
+function endingReason(game: ConnectFour): string | null {
+  if (game.result === 0) return null;
+  if (game.result === 3)
+    return game.config.mode === 'pop-out' ? 'move limit' : 'full board';
+  if (game.config.targetWins > 1) return 'match series';
+  return game.connect === 5 ? 'five in a row' : 'four in a row';
+}
+
+function rulesetName(game: ConnectFour): string {
+  return isDefaultConfig(game.config)
+    ? 'classic-7x6-v1'
+    : `${game.config.mode}-${game.config.board}-bo${game.config.targetWins * 2 - 1}-v2`;
+}
+
 export const connectFourRules: GameRules = {
   id: 'connect-four',
-  recognizes: (position) => {
-    if (!/^c4:1:[0-6]{0,42}$/.test(position)) return false;
+  configuration: {
+    apply(position, choice) {
+      let current: ConnectFour;
+      try {
+        current = decodeConnectFour(position);
+      } catch {
+        return null;
+      }
+      if (current.steps.length > 0) return null;
+      const next = applyConfigChoice(current.config, choice);
+      return next === null ? null : encodeConnectFour(newConnectFour(next));
+    },
+    restart(position) {
+      return encodeConnectFour(
+        newConnectFour(decodeConnectFour(position).config)
+      );
+    },
+  },
+  turnOrder(position) {
+    return decodeConnectFour(position).config.targetWins > 1
+      ? 'rules'
+      : 'rotation';
+  },
+  recognizes(position) {
     try {
       decodeConnectFour(position);
       return true;
@@ -28,15 +77,20 @@ export const connectFourRules: GameRules = {
   },
   initial: () => encodeConnectFour(newConnectFour()),
   play(position, action) {
-    const column = parseConnectFourColumn(action);
-    if (column === null) return null;
-    const next = dropDisc(decodeConnectFour(position), column);
+    const current = decodeConnectFour(position);
+    const step = parseRulesAction(action, current.config);
+    if (step === null) return null;
+    const next = playStep(current, step);
     if (next === null) return null;
     return {
       position: encodeConnectFour(next),
-      history: next.moves.join(''),
+      history: isDefaultConfig(next.config)
+        ? next.moves.join('')
+        : `${encodeConfigTag(next.config)}:${next.steps
+            .map((s) => (s.kind === 'pop' ? `p${s.column}` : String(s.column)))
+            .join(',')}`,
       turn: next.turn === 1 ? 'white' : 'black',
-      label: String(Number(action) + 1),
+      label: stepDisplayLabel(step),
       winner:
         next.result === 0
           ? null
@@ -45,55 +99,61 @@ export const connectFourRules: GameRules = {
             : next.result === 1
               ? 'white'
               : 'black',
-      reason:
-        next.result === 0
-          ? null
-          : next.result === 3
-            ? 'full board'
-            : 'four in a row',
+      reason: endingReason(next),
     };
   },
   replay(actions, ply) {
-    const columns = actions.slice(0, ply).map((action) => {
-      const column = parseConnectFourColumn(action);
-      if (column === null)
-        throw new Error('Invalid Connect Four action history');
-      return column;
+    const config = configFromAction(actions[0] ?? '');
+    const steps = actions.slice(0, ply).map((action) => {
+      const step = parseRulesAction(action, config);
+      if (step === null) throw new Error('Invalid Connect Four action history');
+      return step;
     });
-    return encodeConnectFour(replayConnectFour(columns));
+    return encodeConnectFour(replaySteps(config, steps));
   },
-  legal: (position) => legalColumns(decodeConnectFour(position)).map(String),
+  legal(position) {
+    const game = decodeConnectFour(position);
+    return legalSteps(game).map((step) => formatRulesAction(game.config, step));
+  },
   canWin: () => true,
   moves(position) {
-    const drops = decodeConnectFour(position).moves;
-    return drops.map((column, index) => ({
-      label: String(column + 1),
-      before: encodeConnectFour(replayConnectFour(drops.slice(0, index))),
-      after: encodeConnectFour(replayConnectFour(drops.slice(0, index + 1))),
-    }));
+    const game = decodeConnectFour(position);
+    let current = newConnectFour(game.config);
+    return game.steps.map((step) => {
+      const before = encodeConnectFour(current);
+      const next = playStep(current, step);
+      if (!next) throw new Error('Invalid recorded step');
+      current = next;
+      return {
+        action: formatRulesAction(game.config, step),
+        label: stepDisplayLabel(step),
+        before,
+        after: encodeConnectFour(current),
+      };
+    });
   },
 };
+
 export const connectFourBots: GameBots = {
   difficulties: BOT_DIFFICULTIES,
   choose(position, difficulty, random) {
-    const column = chooseConnectFourColumn(
-      decodeConnectFour(position),
-      difficulty,
-      random
-    );
-    return column === null ? null : String(column);
+    const game = decodeConnectFour(position);
+    const step = chooseConnectFourStep(game, difficulty, random);
+    return step === null ? null : formatRulesAction(game.config, step);
   },
 };
+
 export function connectFourRecord(
   position: string,
   _history: string,
   metadata: GameRecordMetadata
 ): string {
+  const game = decodeConnectFour(position);
   return JSON.stringify({
     game: 'connect-four',
-    ruleset: 'classic-7x6-v1',
+    ruleset: rulesetName(game),
     metadata,
     position,
-    columns: decodeConnectFour(position).moves.map((c) => c + 1),
+    columns: game.moves.map((c) => c + 1),
   });
 }

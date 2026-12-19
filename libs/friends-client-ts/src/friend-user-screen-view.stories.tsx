@@ -222,7 +222,15 @@ export const RequestReceived: Story = { args: { status: 'pending_incoming' } };
 export const Friends: Story = { args: { status: 'friends' } };
 
 /** Blocked by me: Unblock is the only action left. */
-export const BlockedByMe: Story = { args: { status: 'blocked_by_me' } };
+export const BlockedByMe: Story = {
+  args: { status: 'blocked_by_me' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole('button', { name: /unblock/i });
+    await expect(canvas.queryByTestId('friend-profile-share')).toBeNull();
+    await expect(canvas.queryByTestId('profile-tabs')).toBeNull();
+  },
+};
 
 /** They blocked me: nothing can be done here. */
 export const BlockedByThem: Story = { args: { status: 'blocked_by_them' } };
@@ -529,7 +537,7 @@ export const SocialStatsTabPrivate: Story = {
   ),
 };
 
-/** The header's More menu on a friend: Remove friend, then Block. */
+/** The header's More menu on a friend: Remove friend, Block and each report reason. */
 export const FriendMenu: Story = {
   args: { status: 'friends' },
   play: async ({ canvasElement }) => {
@@ -538,5 +546,12 @@ export const FriendMenu: Story = {
     const body = within(canvasElement.ownerDocument.body);
     await expect(await body.findByText('Remove friend')).toBeVisible();
     await expect(await body.findByText('Block')).toBeVisible();
+    for (const label of [
+      'Report offensive content and block',
+      'Report harassment and block',
+      'Report spam and block',
+    ]) {
+      await expect(await body.findByText(label)).toBeVisible();
+    }
   },
 };

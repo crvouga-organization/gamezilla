@@ -13,7 +13,6 @@ import type {
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 import { useChessBoardLook } from './chess-board-preferences';
@@ -24,12 +23,21 @@ import {
   sameLine,
   useStudyBook,
 } from './study-book';
+import { Challenge, Challenges } from './study-challenge';
 import { START, squares, tactics, trace } from './study-lines';
 import {
+  analysis,
   type Session,
   type StudyState,
   useStudySession,
 } from './study-session';
+import {
+  BotStyle,
+  StudyTools,
+  VariantControls,
+  VariantStatus,
+  variantName,
+} from './study-tools';
 
 type StudyProps = {
   readonly open: (session: Session) => void;
@@ -38,15 +46,10 @@ type StudyProps = {
   readonly root: string;
 };
 
-function analysis(position: string, actions: readonly string[] = []): Session {
-  return {
-    practice: false,
-    resume: true,
-    line: { position, actions, title: t`Analysis board`, explanation: '' },
-  };
-}
-
-function StudyBoard(props: { state: StudyState }): JSX.Element {
+function StudyBoard(props: {
+  state: StudyState;
+  locked?: () => boolean;
+}): JSX.Element {
   const s = props.state;
   const look = useChessBoardLook();
   const candidates = createMemo(() => {
@@ -59,14 +62,17 @@ function StudyBoard(props: { state: StudyState }): JSX.Element {
     <ChessPosition
       activity={s.practice ? 'practice' : 'study'}
       preferences={look}
+      variantStudy={!!s.variant}
       fen={s.fen()}
       fenSyncKey={s.revision()}
       orientation={s.flipped() ? 'black' : 'white'}
-      interactive={s.interactive()}
-      onBrowse={s.waiting() ? undefined : s.browse}
+      interactive={!props.locked?.() && s.interactive()}
+      onBrowse={props.locked || s.waiting() ? undefined : s.browse}
       candidates={candidates()}
       lastMove={squares(s.moves().at(-1)?.uci ?? '')}
-      onMove={(move) => s.attempt(formatUci(move))}
+      onMove={(move) => {
+        if (!props.locked?.()) s.attempt(formatUci(move));
+      }}
       testId={'chess-study-board'}
     />
   );
@@ -87,6 +93,8 @@ function StudyStatus(props: { state: StudyState }): JSX.Element {
   return (
     <Section purpose="announcement">
       <Narrative purpose="instruction">{message()}</Narrative>
+      <BotStyle state={s} />
+      <VariantStatus state={s} />
       <Narrative purpose="metadata">
         {s.practice
           ? s.done()
@@ -142,6 +150,19 @@ function DrillControls(props: ActiveProps): JSX.Element {
 
 function BranchControls(props: ActiveProps): JSX.Element {
   const s = props.state;
+  if (s.variant || s.bot)
+    return (
+      <VariantControls
+        state={s}
+        leave={() =>
+          props.open(
+            s.variant
+              ? analysis(s.fen())
+              : analysis(s.line.position, s.path().actions)
+          )
+        }
+      />
+    );
   const train = (reply: boolean) => {
     const path = s.path();
     const line = {
@@ -302,6 +323,7 @@ function Library(props: { readonly puzzle: StudyProps }): JSX.Element {
   const [count, setCount] = createSignal(4);
   return (
     <Section purpose="actions">
+      <Challenges options={props.puzzle} />
       <PracticeSet puzzle={props.puzzle} />{' '}
       <Show when={saved().length}>
         <Action
@@ -342,6 +364,18 @@ function StudyAside(props: ActiveProps): JSX.Element {
     <Section purpose="workflow">
       <Show when={!s.practice}>
         <BranchHistory state={s} />
+        <StudyTools
+          state={s}
+          load={(line, bot) => {
+            if (!line.variant && line.actions.length)
+              props.book.save({ ...line, result: 'branch' });
+            props.open({
+              ...analysis(line.position, line.actions),
+              variant: line.variant,
+              bot,
+            });
+          }}
+        />
       </Show>
       <Show when={s.practice && s.moves().length > 0}>
         <Narrative purpose="identifier">
@@ -359,9 +393,23 @@ function StudyAside(props: ActiveProps): JSX.Element {
 function Workspace(
   props: StudyProps & { session: Session; onExit: () => void }
 ): JSX.Element {
+  if (props.session.run)
+    return (
+      <Challenge
+        options={props}
+        session={props.session}
+        run={props.session.run}
+        exit={props.onExit}
+        board={(state, locked) => <StudyBoard state={state} locked={locked} />}
+      />
+    );
   const s = useStudySession(props.session, props.book);
   return (
-    <GameActivity activity="study" name={s.line.title} finish={props.onExit}>
+    <GameActivity
+      activity="study"
+      name={s.variant ? variantName(s.variant) : s.line.title}
+      finish={props.onExit}
+    >
       <GuidedPlay
         task="study"
         objective={<StudyStatus state={s} />}

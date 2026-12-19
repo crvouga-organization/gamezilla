@@ -18,11 +18,13 @@ import type {
   TrailArenaProps,
   TrailCrash,
   TrailOverlay,
+  TrailPortal,
   TrailRider,
   TrailRiderIndex,
+  TrailSpeedPad,
 } from './types';
 
-export function trailPatternId(arenaId: string, index: TrailRiderIndex) {
+function trailPatternId(arenaId: string, index: TrailRiderIndex) {
   return `${arenaId}-rider-${index}`;
 }
 
@@ -75,6 +77,7 @@ export function TrailPath(props: {
   return (
     <path
       class={styles['trail']}
+      style={{ '--rider-color': TRAIL_PALETTE.riders[props.index] }}
       data-rider={props.index}
       data-testid={`${props.testId}-trail-${props.index}`}
       data-trail-count={count()}
@@ -94,6 +97,7 @@ export function TrailTip(props: {
     <Show when={tip() !== undefined}>
       <rect
         class={styles['trail']}
+        style={{ '--rider-color': TRAIL_PALETTE.riders[props.rider.index] }}
         data-rider={props.rider.index}
         fill={`url(#${trailPatternId(props.arenaId, props.rider.index)})`}
         x={tip()?.x}
@@ -141,6 +145,7 @@ function FollowTarget(): JSX.Element {
 export function RiderHead(props: {
   visible: boolean;
   focused: boolean;
+  bracketScale: number;
   toggle: ((index: TrailRiderIndex) => void) | undefined;
   rider: TrailRider;
   trailCount: number;
@@ -182,7 +187,9 @@ export function RiderHead(props: {
     >
       <title>{props.rider.label}</title>
       <Show when={props.toggle}>
-        <FollowTarget />
+        <g transform={`scale(${props.bracketScale})`}>
+          <FollowTarget />
+        </g>
       </Show>
       <Show when={props.rider.controlSlot !== null}>
         <circle class={styles['ring']} r="1.45" />
@@ -247,8 +254,12 @@ export function CrashMarker(props: {
       <g transform={`translate(${-CRASH_BADGE_OFFSET} ${CRASH_BADGE_OFFSET})`}>
         <circle class={styles['impact']} r="0.85" />
         <path
+          class={styles['shards']}
+          d="M.3 -1.1l.4 -.6 -.1 .7Z M1 -.4l.6 -.3 -.4 .5Z M.85 .65l.6 .3 -.5 .1Z M.2 1l.2 .8 -.4 -.5Z M-.75 .85l-.35 .6 -.1 -.45Z M-1.2 .1l-.6 .25 .3 -.5Z M-.9 -.75l-.45 -.65 .6 .35Z"
+        />
+        <path
           class={styles['sparks']}
-          d="M0 -1v-.55M1 0h.55M0 1v.55M-1 0h-.55"
+          d="M0 -1v-1.2M1 0h1.1M0 1v1.2M-1 0h-1.1M.8 .8l.83 .83M-.8 -.8l-.83 -.83M-.8 .8l-.83 .83M.8 -.8l.83 -.83"
         />
       </g>
     </g>
@@ -316,7 +327,121 @@ function Gate(props: { transform: string; length: number }) {
   );
 }
 
-/** Draws the configured barriers and paired edge gates in board coordinates. */
+function PortalPad(props: {
+  id: 'A' | 'B';
+  x: number;
+  y: number;
+}): JSX.Element {
+  return (
+    <g
+      class={styles['portal']}
+      data-portal={props.id}
+      transform={`translate(${props.x + 0.5} ${props.y + 0.5})`}
+    >
+      <circle class={styles['portalHalo']} r="0.92" />
+      <circle class={styles['portalRing']} r="0.68" />
+      <circle class={styles['portalCore']} r="0.44" />
+      <text class={styles['portalMark']} dy="0.06" font-size="0.62">
+        {props.id}
+      </text>
+    </g>
+  );
+}
+
+function PortalMarkers(props: {
+  portals: readonly TrailPortal[] | undefined;
+}): JSX.Element {
+  return (
+    <Show when={props.portals && props.portals.length > 0}>
+      <For each={props.portals}>
+        {(pair) => (
+          <>
+            <PortalPad id={pair.id} x={pair.a.x} y={pair.a.y} />
+            <PortalPad id={pair.id} x={pair.b.x} y={pair.b.y} />
+          </>
+        )}
+      </For>
+    </Show>
+  );
+}
+
+function speedPadCells(pad: TrailSpeedPad) {
+  const cells: { x: number; y: number }[] = [];
+  for (let y = pad.y; y < pad.y + pad.height; y++)
+    for (let x = pad.x; x < pad.x + pad.width; x++) cells.push({ x, y });
+  return cells;
+}
+
+function SpeedPadStrip(props: { pad: TrailSpeedPad }): JSX.Element {
+  const angle = () => headingRotation(props.pad.heading);
+  return (
+    <g class={styles['speedPad']} data-speed-pad={props.pad.heading}>
+      <rect
+        class={styles['speedLane']}
+        x={props.pad.x + 0.08}
+        y={props.pad.y + 0.08}
+        width={props.pad.width - 0.16}
+        height={props.pad.height - 0.16}
+        rx="0.28"
+      />
+      <For each={speedPadCells(props.pad)}>
+        {(cell) => (
+          <path
+            class={styles['speedChevron']}
+            d="M-.26 .22L0 -.12L.26 .22 M-.26 -.04L0 -.38L.26 -.04"
+            transform={`translate(${cell.x + 0.5} ${cell.y + 0.5}) rotate(${angle()})`}
+          />
+        )}
+      </For>
+    </g>
+  );
+}
+
+function SpeedPadMarkers(props: {
+  pads: readonly TrailSpeedPad[] | undefined;
+}): JSX.Element {
+  return (
+    <Show when={props.pads && props.pads.length > 0}>
+      <For each={props.pads}>{(pad) => <SpeedPadStrip pad={pad} />}</For>
+    </Show>
+  );
+}
+
+function TorusRails(props: {
+  width: number;
+  height: number;
+  torus: boolean | undefined;
+}): JSX.Element {
+  return (
+    <Show when={props.torus}>
+      <g class={styles['torus']} data-torus="">
+        <rect
+          class={styles['torusEdge']}
+          x="0.06"
+          y="0.06"
+          width={props.width - 0.12}
+          height={props.height - 0.12}
+          rx="0.4"
+        />
+        <Gate transform={`translate(${props.width / 2 - 3} 0)`} length={6} />
+        <Gate
+          transform={`translate(${props.width / 2 - 3} ${props.height}) scale(1 -1)`}
+          length={6}
+        />
+        <Gate
+          transform={`translate(0 ${props.height / 2 - 3}) rotate(90) scale(1 -1)`}
+          length={6}
+        />
+        <Gate
+          transform={`translate(${props.width} ${props.height / 2 - 3}) rotate(90)`}
+          length={6}
+        />
+      </g>
+    </Show>
+  );
+}
+
+/** Draws the configured barriers, speed pads, warp portals, edge gates and torus rails in board coordinates. */
 export function CourseMarkers(props: {
   arenaId: string;
   board: TrailArenaProps;
@@ -324,6 +449,7 @@ export function CourseMarkers(props: {
   const id = () => `${props.arenaId}-barrier`;
   return (
     <>
+      <SpeedPadMarkers pads={props.board.speedPads} />
       <Show when={props.board.barriers}>
         {(blocks) => (
           <>
@@ -345,6 +471,7 @@ export function CourseMarkers(props: {
           </>
         )}
       </Show>
+      <PortalMarkers portals={props.board.portals} />
       <Show when={props.board.gates}>
         {(g) => (
           <>
@@ -367,7 +494,74 @@ export function CourseMarkers(props: {
           </>
         )}
       </Show>
+      <TorusRails
+        width={props.board.width}
+        height={props.board.height}
+        torus={props.board.torus}
+      />
     </>
+  );
+}
+
+/** Draws the shrinking storm hazard perimeter and upcoming warning border. */
+export function StormOverlay(props: {
+  arenaId: string;
+  board: TrailArenaProps;
+}): JSX.Element {
+  const patternId = () => `${props.arenaId}-storm`;
+  return (
+    <Show when={props.board.storm}>
+      {(storm) => (
+        <g
+          class={styles['storm']}
+          data-storm-inset={storm().inset}
+          data-storm-warning={String(storm().warning)}
+        >
+          <defs>
+            <pattern
+              id={patternId()}
+              width="1.4"
+              height="1.4"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(-45)"
+            >
+              <rect width="1.4" height="1.4" class={styles['stormFill']} />
+              <rect width="0.45" height="1.4" class={styles['stormStripe']} />
+            </pattern>
+          </defs>
+          <Show when={storm().inset > 0}>
+            <path
+              class={styles['stormBand']}
+              fill={`url(#${patternId()})`}
+              fill-rule="evenodd"
+              d={`M0 0H${props.board.width}V${props.board.height}H0Z M${storm().inset} ${storm().inset}H${props.board.width - storm().inset}V${props.board.height - storm().inset}H${storm().inset}Z`}
+            />
+            <rect
+              class={styles['stormBorder']}
+              x={storm().inset}
+              y={storm().inset}
+              width={props.board.width - 2 * storm().inset}
+              height={props.board.height - 2 * storm().inset}
+              rx="0.2"
+            />
+          </Show>
+          <Show when={storm().inset < storm().maxInset}>
+            <rect
+              class={
+                storm().warning
+                  ? styles['stormWarningActive']
+                  : styles['stormWarning']
+              }
+              x={storm().inset + 1}
+              y={storm().inset + 1}
+              width={props.board.width - 2 * (storm().inset + 1)}
+              height={props.board.height - 2 * (storm().inset + 1)}
+              rx="0.2"
+            />
+          </Show>
+        </g>
+      )}
+    </Show>
   );
 }
 

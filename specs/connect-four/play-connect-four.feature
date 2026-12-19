@@ -2,6 +2,13 @@
 Feature: Drop discs and connect four
   When Alice plays Connect Four, she wants fair turns and gravity, so a victory follows the classic rules.
 
+  Standard play uses seven columns and six rows. A wider board offers eight columns and seven rows.
+  Connect Five needs five discs in a line on a nine by seven board.
+  Pop Out lets a player remove their own bottom disc. The discs above fall one row and simultaneous lines favor the mover.
+  A full board stays live while a pop is legal. A Pop Out round draws after twice the board capacity in moves.
+  Series alternate the opener and count wins only. Two wins take best of three and three wins take best of five.
+  A series draws if nobody reaches the target after four times the target number of rounds.
+
   Rule: Each turn drops one disc into the lowest empty place
 
     Scenario: An empty column receives its first disc at the bottom

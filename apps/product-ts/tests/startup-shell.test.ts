@@ -35,6 +35,15 @@ test('the full runtime is prepared across turns before it is painted', async () 
   expect(runtime.includes('stageFullRuntime')).toBe(true);
 });
 
+test('the production browser mounts the app inside the web reward provider', async () => {
+  const runtime = await Bun.file(
+    join(import.meta.dir, '../src/full-browser-runtime.tsx')
+  ).text();
+  expect(runtime).toMatch(
+    /<ApplicationRewards platform=\{undefined\}>\s*<client\.App \/>\s*<\/ApplicationRewards>/
+  );
+});
+
 test('every file a returning device preloads at once still exists', () => {
   const repoRoot = join(import.meta.dir, '../../..');
   const entries = CLIENT_STAGES[RETURNING_STAGE];

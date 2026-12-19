@@ -1,6 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   type Quoridor,
+  type QuoridorBoardSize,
   type QuoridorWall,
   quoridorDistance,
   quoridorWall,
@@ -22,9 +23,10 @@ function sameLineOverlap(wall: QuoridorWall, other: QuoridorWall): boolean {
 
 function conflictWith(
   wall: QuoridorWall,
-  action: string
+  action: string,
+  size: QuoridorBoardSize
 ): QuoridorWallRefusal | null {
-  const other = present(quoridorWall(action), 'quoridorWall(action)');
+  const other = present(quoridorWall(action, size), 'quoridorWall(action)');
   if (wall.direction !== other.direction)
     return wall.x === other.x && wall.y === other.y ? 'crossing' : null;
   return sameLineOverlap(wall, other) ? 'overlap' : null;
@@ -35,10 +37,22 @@ function wallConflict(
   wall: QuoridorWall
 ): QuoridorWallRefusal | null {
   for (const action of game.walls) {
-    const refusal = conflictWith(wall, action);
+    const refusal = conflictWith(wall, action, game.size);
     if (refusal !== null) return refusal;
   }
   return null;
+}
+
+export function blockedQuoridorPlayers(
+  game: Quoridor,
+  action: string
+): readonly number[] {
+  const wall = quoridorWall(action, game.size);
+  if (wall === null) return [];
+  const next = { ...game, walls: [...game.walls, action] };
+  return game.pawns.flatMap((_, player) =>
+    Number.isFinite(quoridorDistance(next, player)) ? [] : [player]
+  );
 }
 
 export function wallRefusal(
@@ -46,24 +60,22 @@ export function wallRefusal(
   action: string
 ): QuoridorWallRefusal | null {
   if (game.winner !== null) return 'finished';
-  const wall = quoridorWall(action);
+  const wall = quoridorWall(action, game.size);
   if (wall === null) return 'outside';
   if (game.remaining[game.turn] === 0) return 'no-walls';
   const conflict = wallConflict(game, wall);
   if (conflict !== null) return conflict;
-  const next = { ...game, walls: [...game.walls, action] };
-  return game.pawns.every((_, player) =>
-    Number.isFinite(quoridorDistance(next, player))
-  )
+  return blockedQuoridorPlayers(game, action).length === 0
     ? null
     : 'blocks-path';
 }
 
 const WALL_DIRECTIONS = ['h', 'v'] as const;
 
-function wallCandidates(): readonly string[] {
-  return Array.from({ length: 8 }, (_, row) => row + 1).flatMap((y) =>
-    Array.from({ length: 8 }, (_, x) => x).flatMap((x) =>
+function buildWallCandidates(size: QuoridorBoardSize): readonly string[] {
+  const span = size - 1;
+  return Array.from({ length: span }, (_, row) => row + 1).flatMap((y) =>
+    Array.from({ length: span }, (_, x) => x).flatMap((x) =>
       WALL_DIRECTIONS.map(
         (direction) => `${String.fromCharCode(97 + x)}${y}${direction}`
       )
@@ -71,9 +83,17 @@ function wallCandidates(): readonly string[] {
   );
 }
 
-const WALL_CANDIDATES = wallCandidates();
+const WALL_CANDIDATES_BY_SIZE: Readonly<
+  Record<QuoridorBoardSize, readonly string[]>
+> = {
+  5: buildWallCandidates(5),
+  7: buildWallCandidates(7),
+  9: buildWallCandidates(9),
+};
 
 export function legalQuoridorWalls(game: Quoridor): readonly string[] {
   if (game.winner !== null || game.remaining[game.turn] === 0) return [];
-  return WALL_CANDIDATES.filter((action) => wallRefusal(game, action) === null);
+  return WALL_CANDIDATES_BY_SIZE[game.size].filter(
+    (action) => wallRefusal(game, action) === null
+  );
 }

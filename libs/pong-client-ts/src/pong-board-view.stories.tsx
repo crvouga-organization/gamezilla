@@ -289,7 +289,77 @@ export const LiveRally = {
   ),
 } satisfies Story;
 
-/** Return, interruption, restored input and a point, all using real fixed-step rules. */
+function demo(
+  choices: readonly string[],
+  botSides: readonly ('left' | 'right')[] = ['left', 'right']
+): Story {
+  return {
+    render: (
+      args: GameBoardProps,
+      context: Parameters<typeof renderGameTable>[3]
+    ) => (
+      <PongLiveRally
+        sides={['white']}
+        choices={choices}
+        botSides={botSides}
+        autoStart
+      >
+        {(position, simulation, checkpoint) =>
+          renderGameTable(
+            { gameId: 'pong', presentation: presentation },
+            TWO_PLAYER_SIDES,
+            {
+              ...args,
+              simulation,
+              get position() {
+                return checkpoint();
+              },
+              get livePosition() {
+                return position();
+              },
+            },
+            context
+          )
+        }
+      </PongLiveRally>
+    ),
+  };
+}
+export const PinballArena: Story = {
+  ...demo(['arena=bumpers', 'returns=spin']),
+};
+export const PortalArena: Story = { ...demo(['arena=portals', 'pace=turbo']) };
+export const MovingBarriersArena: Story = {
+  ...demo(['arena=barriers', 'returns=hyper']),
+};
+export const VortexSurvivalArena: Story = {
+  ...demo(['arena=vortex', 'scoring=survival', 'paddle=large']),
+};
+export const ArcadeMayhem: Story = {
+  ...demo(['powers=mayhem', 'pace=turbo', 'acceleration=fast']),
+};
+export const ArcadeRecap: Story = {
+  ...demo(['powers=standard', '1'], []),
+  play: async ({ canvasElement }) => {
+    const court = within(canvasElement).getByRole('application');
+    const recap = await within(court).findByText(
+      /serve wins/,
+      {},
+      { timeout: 10000 }
+    );
+    await expect(recap).toHaveTextContent('Pickups 1');
+    await expect(recap).toHaveTextContent('Peak 480');
+  },
+};
+export const SmashRally: Story = {
+  ...demo([
+    'training=unbeatable',
+    'returns=hyper',
+    'pace=turbo',
+    'acceleration=fast',
+    'paddle=large',
+  ]),
+};
 export const ReturnScoreAndReconnect: Story = {
   render: (args, context) => (
     <PongJourney>

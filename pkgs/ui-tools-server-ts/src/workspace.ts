@@ -79,7 +79,7 @@ export function workspaceReport(
 
 function releaseDirectory(data: Request<'release-directory'>) {
   return (
-    '<section><h2>Mobile releases</h2><p>Choose a task. Connect to GitHub to restore saved progress on this host.</p><ul>' +
+    '<section><h2>Mobile releases and ads</h2><p>Choose a task. Connect to GitHub to restore saved progress on this host.</p><ul>' +
     data.choices
       .map(
         (item) =>

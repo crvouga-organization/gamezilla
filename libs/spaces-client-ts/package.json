@@ -18,6 +18,7 @@
     "@libs/app-env-client-ts": "workspace:*",
     "@libs/auth-client-ts": "workspace:*",
     "@libs/auth-shared-ts": "workspace:*",
+    "@libs/friends-shared-ts": "workspace:*",
     "@libs/moderation-client-ts": "workspace:*",
     "@libs/moderation-shared-ts": "workspace:*",
     "@libs/permissions-client-ts": "workspace:*",

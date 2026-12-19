@@ -1,5 +1,5 @@
 import type { TurnGame } from '@libs/game-session-shared-ts/game-definition';
-import { offsetCell, SHIPS } from './battleship-board';
+import { HULLS, parseBoard } from './battleship-board';
 import { battleshipBots } from './battleship-bot';
 import { parseFleet } from './battleship-fleet';
 import { parseProposal } from './battleship-rounds';
@@ -9,6 +9,23 @@ import {
   turnSetupShip,
 } from './battleship-setup-gestures';
 
+type Driver = Parameters<NonNullable<TurnGame['turnAutomation']['perform']>>[0];
+
+async function performSalvo(
+  ui: Driver,
+  board: string,
+  cells: readonly string[]
+): Promise<void> {
+  for (const cell of cells) {
+    const target = ui.get(`${board}-target-${cell}`);
+    await target.wait('enabled');
+    await target.tap();
+  }
+  const fire = ui.get(`${board}-salvo-fire`);
+  await fire.wait('enabled');
+  await fire.tap();
+}
+
 export const battleshipAutomation: TurnGame['turnAutomation'] = {
   choose: (position, random, _hand, strength = 'medium') =>
     battleshipBots.choose(position, strength, random, null),
@@ -16,28 +33,38 @@ export const battleshipAutomation: TurnGame['turnAutomation'] = {
     const request = parseProposal(proposal);
     if (!request) throw new Error('Invalid automated Battleship shot');
     await ui.get(`${board}-confirmation`).wait('visible');
+    if (request.round === 'salvo') {
+      await performSalvo(ui, board, request.cells);
+      return;
+    }
     const action = request.cell;
     const target = ui.get(`${board}-target-${action}`);
     await target.wait('enabled');
+    if (request.round !== 'single')
+      await ui.get(`${board}-power-${request.round}`).tap();
     await target.key('enter');
-    if (await ui.get(`${board}-patterns`).isVisible()) {
-      const dc = request.round === 'row' || request.round === 'pulse' ? 1 : 0;
-      const dr =
-        request.round === 'column' || request.round === 'pulse' ? 1 : 0;
-      const at = offsetCell(action, {
-        dc: action[0] === 'j' ? -dc : dc,
-        dr: action.endsWith('10') ? -dr : dr,
-      });
-      await ui.get(`${board}-target-${at}`).key('enter');
+    if (
+      request.round === 'single' &&
+      (await ui.get(`${board}-patterns`).isVisible())
+    ) {
+      await target.key('enter');
     }
     const lock = ui.get(`${board}-lock-on`);
     await lock.wait('visible');
     await lock.wait('hidden');
   },
   async arrange(ui, board, setup) {
-    const fleet = parseFleet(setup);
+    const ids = new Set(
+      setup
+        .slice('fleet:'.length)
+        .split(';')
+        .map((entry) => entry.split('@')[0])
+    );
+    const lengths = HULLS.filter((s) => ids.has(s.id)).map((s) => s.length);
+    const profile = parseBoard('12.' + lengths.join(''));
+    const fleet = profile && parseFleet(setup, profile);
     if (fleet === null) throw new Error('Invalid automated Battleship fleet');
-    for (const { id } of SHIPS) {
+    for (const { ship: id } of fleet) {
       const piece = ui.get(`${board}-ship-${id}`);
       const bow = await piece.attribute('data-bow');
       if (bow) await ui.get(`${board}-cell-${bow}`).key('delete');

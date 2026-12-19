@@ -41,7 +41,6 @@
   height: auto;
   overflow: visible;
 }
-
 .ground {
   stroke: none;
 }
@@ -62,13 +61,26 @@
   fill: none;
   stroke-width: 0.48;
 }
-
 .trail {
   stroke: var(--ui-color-game-light-cycles-canvas);
   stroke-width: 0.08;
   stroke-linejoin: round;
 }
-
+.tailFade {
+  pointer-events: none;
+}
+.tailFadeCell {
+  fill: var(--ui-color-game-light-cycles-canvas);
+}
+.tailFadeCell[data-fade-stage="0"] {
+  opacity: 0.62;
+}
+.tailFadeCell[data-fade-stage="1"] {
+  opacity: 0.38;
+}
+.tailFadeCell[data-fade-stage="2"] {
+  opacity: 0.18;
+}
 .ring {
   fill: none;
   stroke: var(--ui-color-text);
@@ -77,7 +89,6 @@
   stroke-linecap: round;
   stroke-dashoffset: -0.59;
 }
-
 .next {
   fill: var(--ui-color-text);
   stroke: var(--ui-color-background);
@@ -112,6 +123,10 @@
   opacity: 0;
   stroke: var(--ui-color-destructive-surface);
   stroke-width: 0.12;
+}
+.shards {
+  opacity: 0;
+  fill: var(--ui-color-game-light-cycles-accent);
 }
 .crash {
   pointer-events: none;
@@ -193,6 +208,9 @@
   overflow: hidden;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .shards {
+    animation: shatter var(--ui-duration-slow) var(--ui-easing-exit);
+  }
   .sparks {
     stroke: var(--ui-color-game-light-cycles-accent);
     stroke-linecap: round;
@@ -204,6 +222,15 @@
   .next,
   .crashBadge {
     animation: signal-arrival var(--ui-duration-fast) var(--ui-easing-standard);
+  }
+}
+@keyframes shatter {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(3) rotate(35deg);
   }
 }
 @keyframes impact {
@@ -267,13 +294,205 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.torus {
+  pointer-events: none;
+}
+.torusEdge {
+  fill: none;
+  stroke: var(--ui-color-game-light-cycles-accent);
+  stroke-width: 0.22;
+  stroke-dasharray: 0.7 0.6;
+  opacity: 0.85;
+}
+.portal {
+  --portal-color: var(--ui-color-game-light-cycles-accent);
+  pointer-events: none;
+}
+.portal[data-portal="B"] {
+  --portal-color: var(--ui-color-game-light-cycles-one);
+}
+.portalHalo {
+  fill: var(--portal-color);
+  opacity: 0.2;
+}
+.portalRing {
+  fill: none;
+  stroke: var(--portal-color);
+  stroke-width: 0.16;
+  stroke-dasharray: 0.55 0.28;
+  stroke-linecap: round;
+}
+.portalCore {
+  fill: var(--ui-color-game-light-cycles-canvas);
+  stroke: var(--portal-color);
+  stroke-width: 0.14;
+}
+.portalMark {
+  fill: var(--portal-color);
+  font-family: inherit;
+  font-weight: var(--ui-font-weight-bold);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.speedPad {
+  pointer-events: none;
+}
+.speedLane {
+  fill: var(--ui-color-game-light-cycles-accent);
+  fill-opacity: 0.16;
+  stroke: var(--ui-color-game-light-cycles-accent);
+  stroke-width: 0.1;
+  stroke-opacity: 0.55;
+}
+.speedChevron {
+  fill: none;
+  stroke: var(--ui-color-game-light-cycles-accent);
+  stroke-width: 0.14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+.storm {
+  pointer-events: none;
+}
+.stormFill {
+  fill: var(--ui-color-destructive-surface);
+  opacity: 0.22;
+}
+.stormStripe {
+  fill: var(--ui-color-destructive-surface);
+  opacity: 0.34;
+}
+.stormBand {
+  stroke: none;
+}
+.stormBorder {
+  fill: none;
+  stroke: var(--ui-color-destructive-surface);
+  stroke-width: 0.24;
+}
+.stormWarning {
+  fill: none;
+  stroke: var(--ui-color-destructive-surface);
+  stroke-width: 0.12;
+  stroke-dasharray: 0.55 0.55;
+  opacity: 0.45;
+}
+.stormWarningActive {
+  fill: none;
+  stroke: var(--ui-color-destructive-surface);
+  stroke-width: 0.2;
+  stroke-dasharray: 0.65 0.4;
+  opacity: 0.95;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portalHalo {
+    animation: portal-pulse var(--ui-duration-slow) var(--ui-easing-standard)
+      infinite alternate;
+  }
+  .stormWarningActive {
+    animation: storm-warn var(--ui-duration-fast) var(--ui-easing-standard)
+      infinite alternate;
+  }
+}
+@keyframes portal-pulse {
+  from {
+    opacity: 0.14;
+  }
+  to {
+    opacity: 0.34;
+  }
+}
+@keyframes storm-warn {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
 
 :global([data-reduced-motion="true"]) .followingField {
   transition: none;
 }
+:global([data-reduced-motion="true"]) .shards,
+:global([data-reduced-motion="true"]) .grind,
 :global([data-reduced-motion="true"]) .sparks,
 :global([data-reduced-motion="true"]) .impact,
 :global([data-reduced-motion="true"]) .next,
-:global([data-reduced-motion="true"]) .crashBadge {
+:global([data-reduced-motion="true"]) .crashBadge,
+:global([data-reduced-motion="true"]) .portalHalo,
+:global([data-reduced-motion="true"]) .stormWarningActive {
   animation: none;
+}
+.radar,
+.grind,
+.pickup {
+  pointer-events: none;
+}
+.radar rect,
+.pickup circle {
+  fill: var(--ui-color-game-light-cycles-canvas);
+  stroke: var(--ui-color-game-light-cycles-accent);
+  stroke-width: 0.13;
+}
+.radar rect {
+  stroke-width: 0.5;
+}
+.radar path,
+.radar circle {
+  fill: var(--rider-color, var(--ui-color-game-light-cycles-accent));
+}
+.radar circle {
+  stroke: var(--ui-color-text);
+  stroke-width: 0.5;
+}
+.pickup text {
+  fill: var(--ui-color-text);
+  font-weight: var(--ui-font-weight-bold);
+}
+.grind {
+  stroke: var(--ui-color-game-light-cycles-accent);
+  stroke-width: 0.14;
+}
+.drive {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ui-space-2);
+}
+.drive > div {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  font-size: var(--ui-font-size-sm);
+}
+.drive meter {
+  width: 4rem;
+}
+.drive button {
+  background: var(--ui-color-game-light-cycles-canvas);
+  color: var(--ui-color-text);
+  border: 1px solid var(--ui-color-game-light-cycles-accent);
+  border-radius: var(--ui-radius-card);
+  min-height: 2.4rem;
+  padding-inline: var(--ui-space-3);
+}
+.drive button:disabled {
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grind {
+    animation: grinding var(--ui-duration-fast) var(--ui-easing-standard)
+      alternate infinite;
+  }
+  .trail {
+    filter: var(--ui-drop-halo);
+  }
+  @keyframes grinding {
+    to {
+      opacity: 0.25;
+    }
+  }
 }

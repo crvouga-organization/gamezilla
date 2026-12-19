@@ -219,3 +219,10 @@ export function wallWebShareLink(
     }
   };
 }
+
+export function adBreak(options: Record<string, unknown>) {
+  const host: Window & {
+    adsbygoogle?: { push(options: Record<string, unknown>): unknown };
+  } = window;
+  (host.adsbygoogle ??= []).push(options);
+}

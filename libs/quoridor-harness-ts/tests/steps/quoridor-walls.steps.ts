@@ -101,9 +101,12 @@ Then(
     expect((await viewQuoridor(w, actor)).wallStatus).toContain('crosses')
 );
 Then(
-  "{actor} is told the Quoridor wall would block a player's last path to the goal",
-  async (w, actor: string) =>
-    expect((await viewQuoridor(w, actor)).wallStatus).toContain('last path')
+  '{actor} is told the Quoridor wall would block the last path for {string}',
+  async (w, actor: string, player: string) => {
+    const message = (await viewQuoridor(w, actor)).wallStatus;
+    expect(message).toContain('last path');
+    expect(message).toContain(player);
+  }
 );
 Then(
   '{actor} is told South has no remaining Quoridor walls',

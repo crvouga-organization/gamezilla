@@ -4,6 +4,7 @@ import {
   ENABLE_LEXICON,
   type Lexicon,
 } from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+import { encodeFrontCoded } from '@libs/word-tiles-shared-ts/word-tiles-lexicon-codec';
 import {
   EMPTY_BOARD,
   encodePosition,
@@ -18,7 +19,11 @@ export const STORY_LEXICON: LexiconState = {
   status: 'ready',
   lexicon: {
     identity: ENABLE_LEXICON,
-    trie: buildWordTrie(''),
+    trie: buildWordTrie(
+      encodeFrontCoded(
+        [...STORY_WORDS].map((word) => word.toLowerCase()).sort()
+      )
+    ),
     has: (word) => STORY_WORDS.has(word),
   } satisfies Lexicon,
 };

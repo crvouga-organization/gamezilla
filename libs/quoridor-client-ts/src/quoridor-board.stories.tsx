@@ -6,10 +6,15 @@ import {
   renderGameTable,
 } from '@libs/game-session-client-ts/game-frame-table.example';
 import {
+  decodeQuoridor,
   encodeQuoridor,
+  playQuoridor,
   replayQuoridor,
 } from '@libs/quoridor-shared-ts/quoridor';
+import { chooseQuoridorAction } from '@libs/quoridor-shared-ts/quoridor-bot';
+import { trialStart } from '@libs/quoridor-shared-ts/quoridor-training';
 import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+import { createSignal } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { expectQuoridorActionsFit } from './quoridor-action-bounds.example';
@@ -29,6 +34,7 @@ import {
   quoridorCoordinates,
   quoridorLegalMoves,
 } from './quoridor-preferences';
+import { QuoridorStudy } from './quoridor-trials';
 import {
   expectQuoridorSpatialArea,
   expectQuoridorWallPreview,
@@ -317,7 +323,7 @@ export const KeepAPathOpen: Story = {
     await userEvent.click(canvas.getByTestId('game-session-board-action-e1v'));
     await expect(
       canvas.getByTestId('game-session-board-wall-status')
-    ).toHaveTextContent('last path to the goal');
+    ).toHaveTextContent('last path to the goal for South red circle');
     await expect(
       canvas.getByTestId('game-session-board-action-e1v')
     ).toHaveAttribute('data-edge-right', 'false');
@@ -426,3 +432,72 @@ export const RotateWallPreview: Story = {
 
 /** A live opening position for native pawn, wall and navigation gestures. */
 export const DirectManipulation: Story = { render: renderClassicJourney };
+
+export const WinningJump: Story = {
+  args: { position: encodeQuoridor(trialStart('classic', 'finish')) },
+  render: renderClassicJourney,
+};
+
+export const DiagonalLanding: Story = {
+  args: { position: classic('e2 e8 e3 e7 e4 e6 e5 d6h') },
+  render: renderClassicJourney,
+};
+
+export const EnclosurePreview: Story = {
+  args: { position: classic('d1h c1v') },
+  render: renderClassicJourney,
+};
+
+export const RetryFinish: Story = {
+  render: (args) => (
+    <QuoridorStudy
+      position={encodeQuoridor(trialStart('classic', 'finish'))}
+      onExit={() => args.onAction('exit')}
+    />
+  ),
+};
+
+function hardOpponent(opening: string): Story {
+  return {
+    render: (args, context) => {
+      const [game, setGame] = createSignal(decodeQuoridor(classic(opening)));
+      return renderGameTable(
+        { gameId: 'quoridor', presentation: quoridorGameClient.presentation },
+        TWO_PLAYER_SIDES,
+        {
+          ...args,
+          get position() {
+            return encodeQuoridor(game());
+          },
+          onAction(action: string) {
+            const next = playQuoridor(game(), action);
+            if (!next) return;
+            const reply = chooseQuoridorAction(next, 'hard', () => 0);
+            setGame(reply ? (playQuoridor(next, reply) ?? next) : next);
+          },
+        },
+        context
+      );
+    },
+    args: { orientation: 'black' },
+    parameters: {
+      table: { turn: 'black', viewer: 'black' } satisfies GameTableStory,
+    },
+  };
+}
+
+export const HardDefense: Story = { ...hardOpponent('e2 e8 e3 e7 e4') };
+export const HardReserve: Story = { ...hardOpponent('e4v e8 e2 e7 e3') };
+
+export const TiedRace: Story = {
+  args: { position: encodeQuoridor(trialStart('classic', 'parity')) },
+  render: renderClassicJourney,
+};
+export const CorridorTrap: Story = {
+  args: { position: encodeQuoridor(trialStart('classic', 'trap')) },
+  render: renderClassicJourney,
+};
+export const RouteHistory: Story = {
+  args: { position: classic(MID_GAME) },
+  render: renderClassicJourney,
+};

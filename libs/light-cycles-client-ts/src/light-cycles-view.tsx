@@ -3,12 +3,14 @@ import {
   lightCyclesConfig,
 } from '@libs/light-cycles-shared-ts/light-cycles-config';
 import {
+  type CourseLayoutName,
   courseLayout,
-  GATES,
-  gateExit,
+  stepDestination,
+  stormSnapshot,
 } from '@libs/light-cycles-shared-ts/light-cycles-course';
 import type { LightCyclesHeading } from '@libs/light-cycles-shared-ts/light-cycles-heading';
 import { openCellIndex } from '@libs/light-cycles-shared-ts/light-cycles-space';
+import { arenaGates } from '@libs/light-cycles-shared-ts/light-cycles-spawns';
 import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { t } from '@lingui/core/macro';
 
@@ -40,12 +42,6 @@ function directionText(heading: LightCyclesHeading): string {
   return { up: t`up`, right: t`right`, down: t`down`, left: t`left` }[heading];
 }
 
-const STEP: Readonly<Record<LightCyclesHeading, readonly [number, number]>> = {
-  up: [0, -1],
-  right: [1, 0],
-  down: [0, 1],
-  left: [-1, 0],
-};
 const LEFT_OF: Readonly<Record<LightCyclesHeading, LightCyclesHeading>> = {
   up: 'left',
   right: 'up',
@@ -59,27 +55,36 @@ const RIGHT_OF: Readonly<Record<LightCyclesHeading, LightCyclesHeading>> = {
   left: 'up',
 };
 
+const LAYOUT_LABEL: Readonly<Record<CourseLayoutName, () => string>> = {
+  islands: () => t`Islands`,
+  switchbacks: () => t`Switchbacks`,
+  vault: () => t`Vault`,
+  labyrinth: () => t`Labyrinth`,
+  portals: () => t`Warp Portals`,
+  speedway: () => t`Speedway`,
+  storm: () => t`Storm Zone`,
+};
+
 export function roundLabel(state: LightCyclesState) {
   const parts = [t`Round ${state.round}`];
-  switch (courseLayout(state)?.name) {
-    case undefined:
-      break;
-    case 'islands':
-      parts.push(t`Islands`);
-      break;
-    case 'switchbacks':
-      parts.push(t`Switchbacks`);
-      break;
-    case 'vault':
-      parts.push(t`Vault`);
-      break;
-  }
+  const name = courseLayout(state)?.name;
+  if (name !== undefined) parts.push(LAYOUT_LABEL[name]());
   if (
     state.overtime &&
     state.scores.some((score) => score >= state.targetScore)
   )
     parts.push(t`Overtime`);
-  if (state.gates) parts.push(t`Gates`);
+  if (state.torus) parts.push(t`Torus`);
+  else if (state.gates) parts.push(t`Gates`);
+  if (state.speed === 'hyper') parts.push(t`Hyper`);
+  else if (state.speed === 'chill') parts.push(t`Chill`);
+  if (state.trailLimit !== undefined) parts.push(t`Decaying`);
+  return withElimination(state, parts);
+}
+function withElimination(state: LightCyclesState, parts: string[]) {
+  const last = state.crashes.at(-1);
+  if (last && state.phase === 'running')
+    parts.push(t`${riderName(last.seat)} out`);
   return parts.join(' · ');
 }
 
@@ -89,11 +94,10 @@ export function clearCells(
   y: number,
   heading: LightCyclesHeading
 ): number {
-  const [dx, dy] = STEP[heading];
   const longest = Math.max(state.width, state.height);
   let cell = { x, y };
   for (let count = 0; count < longest; count++) {
-    cell = gateExit(state, { x: cell.x + dx, y: cell.y + dy });
+    cell = stepDestination(state, cell, heading);
     if (openCellIndex(state, cell) === null) return count;
   }
   return longest;
@@ -109,6 +113,57 @@ function roomText(
   const left = clearCells(state, x, y, LEFT_OF[heading]);
   const right = clearCells(state, x, y, RIGHT_OF[heading]);
   return t`Free cells: ${ahead} ahead, ${left} to the left, ${right} to the right.`;
+}
+
+function layoutDetails(state: LightCyclesState): string[] {
+  const details: string[] = [];
+  const layout = courseLayout(state);
+  if (state.circuit)
+    details.push(
+      t`Avoid the striped barriers. Their layout changes each round.`
+    );
+  else if (layout && layout.blocks.length > 0)
+    details.push(t`Avoid the striped barriers.`);
+  if (layout && layout.portals.length > 0)
+    details.push(
+      t`Paired warp portals A and B teleport riders across the arena.`
+    );
+  if (layout && layout.speedPads.length > 0)
+    details.push(t`Boost strips accelerate riders forward along their arrows.`);
+  return details;
+}
+
+function boundaryDetails(state: LightCyclesState): string[] {
+  const details: string[] = [];
+  const storm = stormSnapshot(state);
+  if (storm.active)
+    details.push(
+      storm.inset > 0
+        ? t`Storm perimeter has closed ${storm.inset} rings inward. Stay inside the safe zone.`
+        : t`Storm perimeter walls close inward during the round.`
+    );
+  if (state.torus)
+    details.push(t`Every edge wraps straight around to the opposite side.`);
+  else if (state.gates) {
+    const gates = arenaGates(state);
+    details.push(
+      t`Gates connect opposite edges in rows ${gates.row + 1} to ${gates.row + gates.length} and columns ${gates.column + 1} to ${gates.column + gates.length}.`
+    );
+  }
+  if (state.trailLimit !== undefined)
+    details.push(
+      t`Trails decay after ${state.trailLimit} cells, opening space behind moving riders. The perimeter starts closing within one minute.`
+    );
+  return details;
+}
+
+function courseDetails(state: LightCyclesState): string[] {
+  const overtime = state.overtime
+    ? [
+        t`Reach ${state.targetScore} wins and lead every rival by two. After ${state.maxRounds} rounds the highest score wins.`,
+      ]
+    : [];
+  return [...overtime, ...layoutDetails(state), ...boundaryDetails(state)];
 }
 
 export function arenaDescription(
@@ -133,20 +188,7 @@ export function arenaDescription(
       parts.push(roomText(state, rider.x, rider.y, rider.heading));
     return parts.join(' ');
   });
-  const details = [size];
-  if (state.overtime)
-    details.push(
-      t`Reach ${state.targetScore} wins and lead every rival by two. After ${state.maxRounds} rounds the highest score wins.`
-    );
-  if (state.circuit)
-    details.push(
-      t`Avoid the striped barriers. Their layout changes each round.`
-    );
-  if (state.gates)
-    details.push(
-      t`Gates connect opposite edges in rows ${GATES.row + 1} to ${GATES.row + GATES.length} and columns ${GATES.column + 1} to ${GATES.column + GATES.length}.`
-    );
-  return [...details, ...riders].join(' ');
+  return [size, ...courseDetails(state), ...riders].join(' ');
 }
 
 function winnerText(winner: GameSide | 'draw'): string {

@@ -1,10 +1,8 @@
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
 import {
   type ScreenRefreshHandler,
   useScreenRefresh,
 } from '@pkgs/ui-root-client-ts/pull-to-refresh';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
 import { useScreenFocus } from '@pkgs/ui-root-client-ts/screen-focus';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
@@ -14,6 +12,7 @@ import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
+import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createSignal, For, Show } from 'solid-js';
 import { GameTile, useGameMotif } from '../game-tile/index';
 import styles from './game-lobby.module.css';
@@ -299,22 +298,20 @@ export function GameSetupDetails(props: {
   const [open, setOpen] = createSignal(false);
   return (
     <>
-      <MenuSection>
-        <MenuRow
-          title={props.title}
-          value={props.value}
-          onClick={() => setOpen(true)}
-          dataSet={{ testid: props.testId }}
-        />
-      </MenuSection>
-      <ResponsiveSurface
-        closeDataSet={{ testid: `${props.testId}-close` }}
-        visible={open()}
-        title={props.title}
-        onClose={() => setOpen(false)}
+      <SdkButton
+        type="button"
+        class={`${styles['details']} clickable clickableTint text textLabel`}
+        aria-expanded={open() ? 'true' : 'false'}
+        data-testid={open() ? `${props.testId}-close` : props.testId}
+        onClick={() => setOpen((value) => !value)}
       >
+        {props.title}
+        <span class={styles['detailsValue']}>{props.value}</span>
+        <ChevronRightIcon size="md" />
+      </SdkButton>
+      <Show when={open()}>
         <StackVertical gap="md">{props.children}</StackVertical>
-      </ResponsiveSurface>
+      </Show>
     </>
   );
 }

@@ -1,10 +1,15 @@
 import type { ContentBody } from '@libs/game-puzzle-shared-ts/content-types';
 import { CountingTrack } from '@pkgs/game-board-ui-client-ts/diagrams';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Heading,
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
+import { createSignal, For, Show } from 'solid-js';
 
 export const COUNTING_BODY: ContentBody = {
   title: 'Count to seven',
@@ -14,23 +19,29 @@ export const COUNTING_BODY: ContentBody = {
 };
 
 export function StoryCountingPlayer(props: {
-  state: string;
+  count: number;
   disabled?: boolean;
 }): JSX.Element {
+  const [count, setCount] = createSignal(() => props.count);
   return (
     <Section purpose="form">
+      <CountingTrack
+        target={7}
+        current={count()}
+        testId="story-counting-player"
+      />
       <Narrative purpose="body" update="event">
-        {props.state}
+        Current count: {count()} of 7
       </Narrative>
       <Action
-        run={() => undefined}
+        run={() => setCount((value) => Math.min(7, value + 1))}
         label="Take one step"
-        disabled={props.disabled}
+        disabled={props.disabled || count() + 1 > 7}
       />
       <Action
-        run={() => undefined}
+        run={() => setCount((value) => Math.min(7, value + 2))}
         label="Take two steps"
-        disabled={props.disabled}
+        disabled={props.disabled || count() + 2 > 7}
       />
     </Section>
   );
@@ -47,15 +58,49 @@ export function StoryCountingEditor(props: {
   target: string;
   disabled?: boolean;
 }): JSX.Element {
+  const [target, setTarget] = createSignal(() => props.target);
   return (
-    <Field
-      meaning="number"
-      label="Target"
-      value={props.target}
-      limit={1}
-      disabled={props.disabled}
-      onEdit={() => undefined}
-    />
+    <Section purpose="form">
+      <Show when={Number(target()) > 0}>
+        <CountingTrack
+          target={Number(target())}
+          testId="story-counting-board"
+        />
+      </Show>
+      <Narrative purpose="body">
+        Choose a target to reach in steps of one or two.
+      </Narrative>
+      <Field
+        meaning="number"
+        label="Target"
+        value={target()}
+        limit={1}
+        disabled={props.disabled}
+        onEdit={setTarget}
+      />
+    </Section>
+  );
+}
+
+export function StoryCountingPack(): JSX.Element {
+  return (
+    <Section purpose="form">
+      <Heading purpose="topic">Weekend counts</Heading>
+      <For each={[5, 7, 9]}>
+        {(target) => (
+          <Section purpose="unit">
+            <Phrase purpose="listing">Count to {target}</Phrase>
+            <Phrase purpose="description">
+              {target === 9 ? 'Draft' : 'Published'}
+            </Phrase>
+            <CountingTrack
+              target={target}
+              testId={`story-pack-track-${target}`}
+            />
+          </Section>
+        )}
+      </For>
+    </Section>
   );
 }
 

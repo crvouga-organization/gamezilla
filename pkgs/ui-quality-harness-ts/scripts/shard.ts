@@ -78,7 +78,19 @@ type WorkerContext = {
   readonly maxPendingPost: number;
 };
 
-const PROGRESS_INTERVAL = 100;
+const PROGRESS_INTERVAL = 25;
+
+function recordError(
+  accumulator: ShardAccumulator,
+  key: string,
+  error: unknown
+): void {
+  const message = error instanceof Error ? error.message : String(error);
+  accumulator.errors.push({ key, message });
+  process.stderr.write(
+    `[ui-quality] ${key} failed: ${Bun.stripANSI(message).replace(/\s+/g, ' ').slice(0, 300)}\n`
+  );
+}
 
 function logShardProgress(
   accumulator: ShardAccumulator,
@@ -92,6 +104,19 @@ function logShardProgress(
   process.stderr.write(
     `[ui-quality] ${String(done)}/${String(total)} (${(done / elapsedSec).toFixed(1)} screens/s, ${String(accumulator.errors.length)} errors, ${String(rssMb)} MB RSS)\n`
   );
+}
+
+function logViolations(record: ScreenScoreRecord) {
+  const first = record.violations[0];
+  if (first) {
+    const detail = [first.rule, first.target, first.detail]
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .slice(0, 300);
+    process.stderr.write(
+      `[ui-quality] ${record.key} (${String(record.violations.length)} violations) ${detail}\n`
+    );
+  }
 }
 
 async function scoreCapturedFrame(options: {
@@ -140,16 +165,14 @@ async function scoreCapturedFrame(options: {
       },
     });
     ctx.accumulator.results.push(outcome.record);
+    logViolations(outcome.record);
     recordHighlight(
       ctx.accumulator.highlights,
       outcome.highlight,
       ctx.highlightLimit
     );
   } catch (error) {
-    ctx.accumulator.errors.push({
-      key: scenario.key,
-      message: error instanceof Error ? error.message : String(error),
-    });
+    recordError(ctx.accumulator, scenario.key, error);
   } finally {
     logShardProgress(ctx.accumulator, total, ctx.originMs);
   }
@@ -240,10 +263,7 @@ async function runWorkerLoop(
           ctx.auditInitScript,
           true
         );
-        ctx.accumulator.errors.push({
-          key: scenario.key,
-          message: error instanceof Error ? error.message : String(error),
-        });
+        recordError(ctx.accumulator, scenario.key, error);
         logShardProgress(ctx.accumulator, assigned.length, ctx.originMs);
       }
     }

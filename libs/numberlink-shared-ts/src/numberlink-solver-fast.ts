@@ -45,7 +45,9 @@ function fastSolverFits(definition: NumberlinkDefinition): boolean {
   return (
     definition.coverage === 'all' &&
     !definition.bridges?.length &&
-    !definition.portals?.length
+    !definition.portals?.length &&
+    !definition.gates?.length &&
+    !definition.locks?.length
   );
 }
 

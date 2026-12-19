@@ -73,14 +73,15 @@ export function useFrameSetup(
   const seats = useFrameSetupSeats(model);
   const options = useFrameOptions(model);
   const start = useFrameStart(model, viewer.role);
+  let previous: FrameSetup | null = null;
   return createMemo(() => {
-    if (model.startingFromEntry()) return null;
+    if (model.startingFromEntry()) return previous;
     const game = model.current();
     const begin = start();
     if (game === null || begin === null) return null;
     const side = model.mySide();
     const ready = side !== null && game.ready.includes(side);
-    return {
+    previous = {
       viewerNotice: frameViewerNotice(viewer.role(), viewer.openSides().length),
       takeSeat:
         viewer.role() === 'member' ? (viewer.openSides()[0] ?? null) : null,
@@ -95,5 +96,6 @@ export function useFrameSetup(
       options: options(),
       start: begin,
     };
+    return previous;
   });
 }

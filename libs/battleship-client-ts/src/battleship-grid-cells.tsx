@@ -1,5 +1,5 @@
 import {
-  CELLS,
+  boardFor,
   cellLabel,
   type ShipId,
 } from '@libs/battleship-shared-ts/battleship-board';
@@ -17,6 +17,8 @@ import { shipName } from './battleship-copy';
 import { hullEdges } from './battleship-fleet-art';
 
 export type ShotGrid = {
+  readonly mode?: string | undefined;
+  readonly cleared?: ReadonlySet<string>;
   readonly shots: readonly Shot[];
   readonly interactive: boolean;
   readonly aiming: string | null;
@@ -66,6 +68,16 @@ function openCellLabel(label: string, grid: ShotGrid): string {
 }
 function openCell(cell: string, grid: ShotGrid): Water {
   const label = cellLabel(cell);
+  if (grid.cleared?.has(cell))
+    return {
+      id: cell,
+      report: 'miss',
+      cleared: true,
+      enabled: false,
+      label: grid.shots.some((shot) => shot.contacts === 0)
+        ? t`${label}: confirmed clear water`
+        : t`${label}: clear water beside a sunk ship`,
+    };
   if (grid.aiming === cell)
     return {
       id: cell,
@@ -91,7 +103,7 @@ export function shotGridCells(grid: ShotGrid): readonly Water[] {
     )
   );
   const recent = latest(grid.shots);
-  return CELLS.map((cell) => {
+  return boardFor(grid.mode).cells.map((cell) => {
     const shot = shots.get(cell);
     if (shot === undefined) return openCell(cell, grid);
     const wreck = wrecks.get(cell);
@@ -147,14 +159,15 @@ function ownWaterCell(cell: string, missed: boolean): Water {
 }
 export function fleetGridCells(
   fleet: Fleet,
-  shots: readonly Shot[]
+  shots: readonly Shot[],
+  mode?: string
 ): readonly Water[] {
   const hits = new Set(
     shots.filter((shot) => shot.outcome !== 'miss').map((shot) => shot.cell)
   );
   const fired = new Set(shots.map((shot) => shot.cell));
   const recent = latest(shots);
-  return CELLS.map((cell) => {
+  return boardFor(mode).cells.map((cell) => {
     const ship = shipAt(fleet, cell);
     const view =
       ship === null
@@ -164,5 +177,25 @@ export function fleetGridCells(
             edges: hullEdges(ship.cells, cell),
           };
     return withRecent(view, recent.has(cell));
+  });
+}
+
+export function reviewFleetCells(
+  fleet: Fleet,
+  shots: readonly Shot[],
+  mode?: string
+): readonly Water[] {
+  return fleetGridCells(fleet, shots, mode).map((cell) => {
+    const ship = shipAt(fleet, cell.id);
+    if (!ship) return cell;
+    const name = shipName(ship.ship);
+    const at = cellLabel(cell.id);
+    const label =
+      cell.report === 'sunk'
+        ? t`${at}: hit, sunk ${name}`
+        : cell.report === 'hit'
+          ? t`${at}: ${name} hit`
+          : t`${at}: ${name} afloat`;
+    return withRecent({ ...cell, label }, cell.recent === true);
   });
 }

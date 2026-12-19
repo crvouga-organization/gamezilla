@@ -7,6 +7,7 @@ import {
 import {
   GameSessionHandsAttr,
   ownGameSessionHand,
+  ownPrivateChoices,
 } from '@libs/game-session-shared-ts/game-session-hands';
 import { gameSessionWinners } from '@libs/game-session-shared-ts/game-session-outcome';
 import {
@@ -42,6 +43,7 @@ export type GameHistoryRecord = {
   readonly winners: readonly GameSide[];
   readonly reason: string;
   readonly moves: readonly RecordedMove[];
+  readonly privateChoices?: ReturnType<typeof ownPrivateChoices>;
   readonly setup: string | null;
   readonly hand: string | null;
   readonly endedAt: string | null;
@@ -189,6 +191,7 @@ function customRecords(
         g,
         context.myId
       ),
+      privateChoices: ownPrivateChoices(context.hands, g, context.myId),
       hand: ownGameSessionHand(
         GameSessionHandsAttr(context.hands),
         g,

@@ -49,3 +49,11 @@ export function useHaptics(): HapticsPort {
 export function useOptionalHaptics(): HapticsPort {
   return HapticsContext.useOptional() ?? noopHaptics();
 }
+export type RewardProvider = {
+  platform: 'web' | 'android' | 'ios';
+  play: (placement: string, ticket: string) => Promise<void>;
+};
+
+const RewardContext = defineContext<RewardProvider | undefined>('Reward');
+export const RewardProviderRoot = RewardContext.Provider;
+export const useRewardProvider = RewardContext.useOptional;

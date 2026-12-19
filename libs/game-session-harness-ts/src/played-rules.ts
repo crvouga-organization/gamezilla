@@ -81,8 +81,15 @@ export function scriptedRandom(draws: readonly number[]): () => number {
   return () => draws[Math.min(next++, draws.length - 1)] ?? 0;
 }
 
-export function playedRulesOf(game: KnownGame): GameRules {
-  const rules = game.shared.turnGame.rules;
+export function playedRulesOf(
+  game: KnownGame,
+  mode: 'session' | 'matched' = 'session'
+): GameRules {
+  const base = game.shared.turnGame.rules;
+  const rules =
+    mode === 'matched' && base.matchedInitial
+      ? { ...base, initial: base.matchedInitial }
+      : base;
   if (rules.hands !== undefined) {
     const deal = game.fixtures.knownDeal;
     if (deal === undefined)

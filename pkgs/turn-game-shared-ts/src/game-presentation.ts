@@ -1,7 +1,7 @@
 import type { CompanionMood, GameCompanion } from './game-companion';
 import type { GameCues } from './game-cue';
 import type { GameFrame } from './game-frame';
-import type { GameSide } from './game-rules';
+import type { GameSide, RecordedMove } from './game-rules';
 export type GameSimulationControls = {
   readonly paused: boolean;
   readonly stale: boolean;
@@ -16,6 +16,15 @@ export type GameArrival = {
   readonly after: string;
 };
 export type GameBoardProps = {
+  readonly privateChoices?:
+    | readonly {
+        readonly side: GameSide;
+        readonly hand: string;
+        readonly commitment: string;
+        readonly ply: number;
+      }[]
+    | undefined;
+  readonly replayMoves?: readonly RecordedMove[] | undefined;
   readonly onBrowse?:
     | ((direction: 'back' | 'forward' | 'start' | 'end') => void)
     | undefined;
@@ -26,8 +35,12 @@ export type GameBoardProps = {
    * can mark the last move even when it opens part-way through a game;
    * `null` or absent before the first move or where it is not known.
    */
+  /** Public moves through the displayed position. */
+  readonly playedMoves?: readonly RecordedMove[] | undefined;
   readonly lastAction?: string | null | undefined;
   readonly orientation: GameSide;
+  /** Seat eligible to plan a reply. Only interactive grants permission to submit. */
+  readonly livePlayer?: GameSide | null | undefined;
   readonly interactive: boolean;
   readonly sound?: boolean | undefined;
   readonly syncKey: number;
@@ -68,6 +81,8 @@ export type GameBoardProps = {
 export type GameSetupBoardProps = {
   /** The arrangement so far, as the game writes it; `''` before anything is placed. */
   readonly setup: string;
+  /** The configuring position carrying agreed game options, when known. */
+  readonly position?: string | undefined;
   readonly side: GameSide;
   /** A ready or chosen setup cannot change. */
   readonly locked: boolean;

@@ -131,11 +131,10 @@ function DemoContent(props: { readonly demo: Demo }): JSX.Element {
       <SdkButton
         type="button"
         class="clickable clickableTint self-start px-3 py-2 rounded-control border border-solid border-border"
+        aria-label={`${props.demo.title} kept its state: ${String(count())}`}
         onClick={() => setCount((value) => value + 1)}
       >
-        <span class="text textBody text-text">
-          {`${props.demo.title} kept its state: ${String(count())}`}
-        </span>
+        <span class="text textBody text-text">+{count()}</span>
       </SdkButton>
     </div>
   );

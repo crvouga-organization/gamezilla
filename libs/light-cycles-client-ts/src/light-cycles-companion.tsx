@@ -1,16 +1,38 @@
+import { courseLayout } from '@libs/light-cycles-shared-ts/light-cycles-course';
 import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { t } from '@lingui/core/macro';
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { decodeLightCycles } from './light-cycles-decode';
 
+function arenaTip(state: LightCyclesState): string | null {
+  const layout = courseLayout(state);
+  if (layout?.storm)
+    return t`The storm walls close inward. Claim space near the center before the outer rings seal.`;
+  if (layout?.name === 'portals')
+    return t`Ride onto warp portal A or B to jump across the arena. Check the exit lane before entering.`;
+  if (layout?.name === 'speedway')
+    return t`Follow boost strip arrows to surge ahead and cut rivals off before they turn.`;
+  if (state.torus)
+    return t`Every edge wraps straight to the opposite side. Watch for rivals arriving across the border.`;
+  if (state.gates)
+    return t`Marked gates lead across the arena. Check the other end before entering.`;
+  if (state.trailLimit !== undefined)
+    return t`Trails fade after ${state.trailLimit} cells. Follow a rival's dissolving tail to slip through tight walls.`;
+  if (state.speed === 'hyper')
+    return t`Hyper speed leaves little reaction time. Queue turns a step early before tight corners.`;
+  if (state.circuit || layout?.name === 'labyrinth')
+    return t`Scout a route around the barriers. Look for a second exit.`;
+  return null;
+}
+
 function escapePlan(state: LightCyclesState): string {
   if (state.crashes.length)
     return t`Riders are out but their trails stay. Keep an exit open.`;
-  if (state.gates)
-    return t`Marked gates lead across the arena. Check the other end before entering.`;
-  if (state.circuit)
-    return t`Scout a route around the barriers. Look for a second exit.`;
+  if (state.powers)
+    return t`Boost costs four energy. Brake costs three. Ride alongside a wall to recharge twice as fast. Pickups activate on contact.`;
+  const special = arenaTip(state);
+  if (special !== null) return special;
   if (state.seats.length > 2)
     return t`Watch all ${state.seats.length} trails. Leave a side lane open if the center gets crowded.`;
   if (state.round > 1 && state.round % 2 === 0)

@@ -1,7 +1,7 @@
 {
   "id": "play",
   "initial": "menu",
-  "context": { "origin": "setup", "id": null, "action": null },
+  "context": { "id": null, "action": null },
   "on": {
     "board.setup": ".setup",
     "board.searching": { "target": ".searching", "actions": "clearRound" },
@@ -16,15 +16,7 @@
       "entry": "reset",
       "on": {
         "board.*": {},
-        "quickPlay": { "target": "launching", "actions": "fromMenu" },
         "configure": "setup"
-      }
-    },
-    "launching": {
-      "tags": ["setup"],
-      "on": {
-        "board.setup": {},
-        "back": { "target": "menu", "actions": "menu" }
       }
     },
     "setup": {
@@ -99,10 +91,7 @@
       "on": { "back": "returning" }
     },
     "returning": {
-      "always": [
-        { "guard": "startedFromMenu", "target": "menu", "actions": "return" },
-        { "target": "setup", "actions": "return" }
-      ]
+      "always": { "target": "setup", "actions": "return" }
     }
   }
 }

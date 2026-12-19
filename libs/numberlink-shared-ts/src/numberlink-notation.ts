@@ -233,10 +233,16 @@ function shapeOf(notation: NumberlinkNotation): string {
   ]);
 }
 
+const GATE_MARKS = { n: '^', e: '>', s: 'v', w: '<' } as const;
+
 function overlay(record: NumberlinkRecord): [Cell, string][] {
   if (record.kind === 'bridge') return record.cells.map((cell) => [cell, '+']);
   if (record.kind === 'teleport')
     return record.links.flatMap((link) => link.map((cell) => [cell, '@']));
+  if (record.kind === 'lock')
+    return record.locks.map((lock) => [lock.cell, '!']);
+  if (record.kind === 'gate')
+    return record.gates.map((gate) => [gate.cell, GATE_MARKS[gate.direction]]);
   if (record.kind === 'item')
     return record.items.map((item) => [item.cell, '*']);
   return [];

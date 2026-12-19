@@ -94,12 +94,14 @@ const simulation = defineSimulation(
       ),
     parseInput: parsePongInput,
     result: (state) =>
-      state.winner === null
-        ? null
-        : {
-            winner: state.winner === 'left' ? 'white' : 'black',
-            reason: 'score target',
-          },
+      state.phase === 'completed' && state.variant?.scoring === 'survival'
+        ? { winner: 'draw', reason: 'shared lives exhausted' }
+        : state.winner === null
+          ? null
+          : {
+              winner: state.winner === 'left' ? 'white' : 'black',
+              reason: 'score target',
+            },
     phase: (state) => (state.phase === 'playing' ? 'running' : state.phase),
     checkpointKey: (state) => String(state.feedback.points),
     resetInputs: (state) => ({
@@ -164,6 +166,7 @@ export const pongGameShared = defineGame({
           score: requirePosition(position).score,
           targetScore: requirePosition(position).targetScore,
           variant: requirePosition(position).variant,
+          stats: requirePosition(position).stats,
         }),
     },
   },

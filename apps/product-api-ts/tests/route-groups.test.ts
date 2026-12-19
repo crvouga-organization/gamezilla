@@ -24,6 +24,10 @@ test('every route the API mounts has a route group of its own, so no new route i
 test('machines are kept apart from people on the routes only machines call', () => {
   const machine = routes.filter((route) => routeGroupOf(route) === 'machine');
   expect(machine).toContain('/api/health');
+  expect(machine).toContain('/api/rewards/ready');
+  expect(machine).toContain('/api/rewards/callback');
+  expect(routeGroupOf('/api/rewards/start')).toBe('billing');
+  expect(routeGroupOf('/api/rewards/web')).toBe('billing');
   expect(machine).toContain('/api/synthetic-population-worker/claim');
   // regression: synthetic-population-live-route-ungrouped
   expect(routes.filter((r) => routeGroupOf(r) === 'telemetry')).toEqual([

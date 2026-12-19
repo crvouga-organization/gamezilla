@@ -1,0 +1,184 @@
+import { expect, test } from 'bun:test';
+import {
+  analyzeSokobanDeadlock,
+  computeDeadSquares,
+} from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
+import { sokobanWarehousePacks } from '../src/sokoban-catalog';
+import { validateSokobanDefinition } from '../src/sokoban-definition';
+import {
+  applySokobanMove,
+  decodeSokobanAction,
+  initialSokobanPosition,
+} from '../src/sokoban-position';
+import { checkSokobanBoardSolvability } from '../src/sokoban-puzzle-content';
+import { boardFromRows } from '../src/sokoban-rows';
+import { sokobanStarterPack } from '../src/sokoban-starter-pack';
+import type { SokobanBoard } from '../src/sokoban-types';
+
+function mustBoard(rows: readonly string[]): SokobanBoard {
+  const parsed = boardFromRows(rows);
+  if (!parsed.valid) throw new Error('Invalid test board');
+  return parsed.value;
+}
+
+test('detects corner deadlock when a crate is pushed into a non-goal corner', () => {
+  const board = mustBoard(['######', '# $@.#', '#    #', '######']);
+  const start = initialSokobanPosition(board);
+  if (!start.valid) throw new Error('Invalid start');
+  expect(analyzeSokobanDeadlock(board, start.value).deadlocked).toBe(false);
+
+  const pushed = applySokobanMove(board, start.value, 'left');
+  if (!pushed.valid) throw new Error('Push should succeed');
+  const report = analyzeSokobanDeadlock(board, pushed.value);
+  expect(report.deadlocked).toBe(true);
+  expect(report.kind).toBe('corner');
+  expect(report.crates).toEqual([
+    { crateIndex: 0, cell: { x: 1, y: 1 }, kind: 'corner' },
+  ]);
+});
+
+test('detects wall-trap deadlock when a crate sits along a wall with no goals', () => {
+  const board = mustBoard([
+    '#######',
+    '#  $  #',
+    '#  @  #',
+    '#  .  #',
+    '#######',
+  ]);
+  const start = initialSokobanPosition(board);
+  if (!start.valid) throw new Error('Invalid start');
+  const report = analyzeSokobanDeadlock(board, start.value);
+  expect(report.deadlocked).toBe(true);
+  expect(report.kind).toBe('wall-trap');
+});
+
+test('detects 2x2 and wall-adjacent freeze deadlocks', () => {
+  const wallPair = mustBoard([
+    '########',
+    '#  $$ .#',
+    '#   @ .#',
+    '#      #',
+    '########',
+  ]);
+  const startWall = initialSokobanPosition(wallPair);
+  if (!startWall.valid) throw new Error('Invalid start');
+  const wallReport = analyzeSokobanDeadlock(wallPair, startWall.value);
+  expect(wallReport.deadlocked).toBe(true);
+  expect(wallReport.kind).toBe('freeze');
+  expect(wallReport.crates).toHaveLength(2);
+
+  const quadBlock = mustBoard([
+    '########',
+    '#     .#',
+    '#  $$ .#',
+    '#  $$ .#',
+    '# @   .#',
+    '########',
+  ]);
+  const startQuad = initialSokobanPosition(quadBlock);
+  if (!startQuad.valid) throw new Error('Invalid start');
+  const quadReport = analyzeSokobanDeadlock(quadBlock, startQuad.value);
+  expect(quadReport.deadlocked).toBe(true);
+  expect(quadReport.kind).toBe('freeze');
+  expect(quadReport.crates).toHaveLength(4);
+});
+
+test('does not flag free adjacent crates or settled corner crates as deadlocked', () => {
+  const freePair = mustBoard([
+    '########',
+    '#      #',
+    '#  $$ .#',
+    '#  @  .#',
+    '#      #',
+    '########',
+  ]);
+  const startFree = initialSokobanPosition(freePair);
+  if (!startFree.valid) throw new Error('Invalid start');
+  expect(analyzeSokobanDeadlock(freePair, startFree.value).deadlocked).toBe(
+    false
+  );
+
+  const settledCorner = mustBoard([
+    '######',
+    '#*  .#',
+    '# @$ #',
+    '#    #',
+    '######',
+  ]);
+  const startSettled = initialSokobanPosition(settledCorner);
+  if (!startSettled.valid) throw new Error('Invalid start');
+  expect(
+    analyzeSokobanDeadlock(settledCorner, startSettled.value).deadlocked
+  ).toBe(false);
+});
+
+test('detects goal-conflict deadlock when two crates can only reach the same goal', () => {
+  const board = mustBoard([
+    '########',
+    '#  @  .#',
+    '#  #   #',
+    '# $$ . #',
+    '########',
+  ]);
+  const start = initialSokobanPosition(board);
+  if (!start.valid) throw new Error('Invalid start');
+  const report = analyzeSokobanDeadlock(board, start.value);
+  expect(report.deadlocked).toBe(true);
+  expect(['freeze', 'goal-conflict']).toContain(report.kind ?? '');
+
+  const deadSquares = computeDeadSquares(board);
+  expect(deadSquares[1 * board.width + 1]).toBe(true);
+});
+
+test('zero false positives along winning solution paths of starter and first warehouse packs', () => {
+  const sample = [
+    ...sokobanStarterPack.puzzles,
+    ...(sokobanWarehousePacks[0]?.puzzles ?? []),
+    ...(sokobanWarehousePacks[1]?.puzzles ?? []),
+  ];
+  for (const puzzle of sample) {
+    const decoded = validateSokobanDefinition(puzzle.definition);
+    if (!decoded.valid) throw new Error(puzzle.id);
+    const start = initialSokobanPosition(decoded.value);
+    if (!start.valid) throw new Error(puzzle.id);
+    let pos = start.value;
+    expect(analyzeSokobanDeadlock(decoded.value, pos).deadlocked).toBe(false);
+    for (const action of puzzle.witness) {
+      const dir = decodeSokobanAction(action);
+      if (!dir.valid) throw new Error(puzzle.id);
+      const next = applySokobanMove(decoded.value, pos, dir.value);
+      if (!next.valid) throw new Error(puzzle.id);
+      pos = next.value;
+      expect(analyzeSokobanDeadlock(decoded.value, pos).deadlocked).toBe(false);
+    }
+  }
+});
+
+test('editor solvability checker classifies solvable, deadlocked, unsolvable and incomplete boards', () => {
+  const solvable = mustBoard([
+    '######',
+    '#    #',
+    '#@$ .#',
+    '#    #',
+    '######',
+  ]);
+  const solvableResult = checkSokobanBoardSolvability(solvable);
+  expect(solvableResult.status).toBe('solvable');
+  if (solvableResult.status === 'solvable') {
+    expect(solvableResult.optimalMoves).toBe(2);
+    expect(solvableResult.pushes).toBe(2);
+  }
+
+  const deadlocked = mustBoard(['######', '#$  .#', '#  @ #', '######']);
+  const deadlockedResult = checkSokobanBoardSolvability(deadlocked);
+  expect(deadlockedResult.status).toBe('unsolvable');
+  if (deadlockedResult.status === 'unsolvable') {
+    expect(deadlockedResult.deadlock?.kind).toBe('corner');
+  }
+
+  const blocked = mustBoard(['#######', '#@ #$ #', '#  # .#', '#######']);
+  expect(checkSokobanBoardSolvability(blocked).status).toBe('unsolvable');
+
+  const incomplete = mustBoard(['#####', '# @ #', '#####']);
+  expect(checkSokobanBoardSolvability(incomplete).status).toBe('incomplete');
+});

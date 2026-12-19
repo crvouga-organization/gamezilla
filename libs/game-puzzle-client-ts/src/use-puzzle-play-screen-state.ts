@@ -106,9 +106,8 @@ function useFeedNavigation(
         : { phase: 'finished', id };
     },
     {
-      close: (origin) => {
-        if (origin === 'setup' && isUnfinishedPuzzleStatus(roomStatus()))
-          placement.setAside(feed());
+      close: () => {
+        if (isUnfinishedPuzzleStatus(roomStatus())) placement.setAside(feed());
         else {
           clearRoomPuzzle();
           placement.stop();

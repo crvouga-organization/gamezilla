@@ -8,6 +8,7 @@
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/async-root-client-ts#src",
         "@pkgs/clock-shared-ts#src",
+        "@pkgs/device-client-ts#src",
         "@pkgs/feedback-shared-ts#src",
         "@pkgs/ui-root-client-ts#src",
         "@pkgs/ui-root-shared-ts#src",

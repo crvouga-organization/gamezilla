@@ -87,7 +87,7 @@ export const claimUsernameMutation = defineMutation({
     const now = authoritativeNow.toISOString();
     await seedProfile(tx, env, serializeDefaultAvatarConfig(env.actorId));
     const row = await getUsernameRow(tx, env.actorId);
-    if (row.username === username) return;
+    if (row.username === username && row.username_changed_at !== null) return;
     if (
       !canChangeUsername(row.username_changed_at, authoritativeNow.getTime())
     ) {

@@ -227,3 +227,32 @@ test('hot updates preserve a selected tool and its form through submission', asy
     app.close(0);
   }
 });
+
+test('a live panel needs the session cookie and refreshes without submitting a form', async () => {
+  let reads = 0;
+  const app = startSetup({
+    title: 'Status',
+    port: 0,
+    view: () => '',
+    submit: async () => {
+      throw new Error('unexpected write');
+    },
+    liveStatus: async () => String(++reads),
+  });
+  try {
+    const entry = await fetch(app.url, { redirect: 'manual' });
+    const url = new URL(app.url).origin + entry.headers.get('location');
+    const headers = {
+      cookie: entry.headers.get('set-cookie')?.split(';')[0] ?? '',
+    };
+    const page = await fetch(url, { headers });
+    expect(await page.text()).toContain(new URL(url).pathname + '/status');
+    expect((await fetch(url + '/status')).status).toBe(404);
+    const panel = await fetch(url + '/status', { headers });
+    expect(panel.headers.get('Refresh')).toBe('30');
+    expect(panel.headers.get('content-type')).toContain('text/plain');
+    expect(await panel.text()).toBe('1');
+  } finally {
+    app.close(0);
+  }
+});

@@ -14,6 +14,7 @@ import {
 import { numberlinkGameClient } from '@libs/numberlink-client-ts/numberlink-game-client';
 import { pongGameClient } from '@libs/pong-client-ts/pong-game-client';
 import {
+  quoridorFourGameClient,
   quoridorGameClient,
   quoridorHillGameClient,
 } from '@libs/quoridor-client-ts/quoridor-game-client';
@@ -35,6 +36,7 @@ export const GAME_CLIENT_DEFINITIONS = [
   numberlinkGameClient,
   sokobanGameClient,
   quoridorGameClient,
+  quoridorFourGameClient,
   quoridorHillGameClient,
   wordTilesGameClient,
   wordTiles3GameClient,
