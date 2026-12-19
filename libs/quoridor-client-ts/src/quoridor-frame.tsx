@@ -1,15 +1,19 @@
 import {
   decodeQuoridor,
+  type QuoridorMode,
+  quoridorDefaultWalls,
+  quoridorMaxWalls,
   quoridorMustPass,
 } from '@libs/quoridor-shared-ts/quoridor';
 import { QUORIDOR_SIDES } from '@libs/quoridor-shared-ts/quoridor-rules';
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { quoridorPlayerName } from '@pkgs/quoridor-board-client-ts/position';
 import {
   boardOnly,
   fixedPlayers,
   type GameFrame,
+  type GameOptionGroup,
   type GamePlayerName,
   standingsFromWinner,
 } from '@pkgs/turn-game-shared-ts/game-frame';
@@ -22,6 +26,19 @@ const QuoridorBoard = deferredComponent(
 );
 
 const playerOf = (side: GameSide) => QUORIDOR_SIDES.indexOf(side);
+
+function goalStatus(mode: QuoridorMode, turn: number, size: number): string {
+  if (mode === 'hill') return t`Your turn. Reach the hill.`;
+  const lastColumn = String.fromCharCode(96 + size);
+  if (mode === 'four') {
+    if (turn === 0) return t`Your turn. Reach row ${size}.`;
+    if (turn === 1) return t`Your turn. Reach column ${lastColumn}.`;
+    if (turn === 2) return t`Your turn. Reach row 1.`;
+    return t`Your turn. Reach column a.`;
+  }
+  const row = turn === 0 ? String(size) : '1';
+  return t`Your turn. Reach row ${row}.`;
+}
 
 function quoridorTurnStatus(
   position: string,
@@ -41,18 +58,67 @@ function quoridorTurnStatus(
       ? t`No pawn move or wall is legal. Pass your turn.`
       : t`${name} must pass: no pawn move or wall is legal.`;
   if (!yours) return t`${name} to move.`;
-  if (game.mode === 'hill') return t`Your turn. Reach the hill.`;
-  const row = game.turn === 0 ? '9' : '1';
-  return t`Your turn. Reach row ${row}.`;
+  return goalStatus(game.mode, game.turn, game.size);
 }
 
-export function quoridorFrame(hill: boolean): GameFrame<JSX.Element> {
-  const sides = hill ? QUORIDOR_SIDES : QUORIDOR_SIDES.slice(0, 2);
+function quoridorOptions(mode: QuoridorMode): readonly GameOptionGroup[] {
+  return [
+    {
+      kind: 'choice',
+      id: 'size',
+      label: () => t`Board size`,
+      default: '9',
+      options: [
+        { value: '9', label: () => t`9×9 Standard` },
+        { value: '7', label: () => t`7×7 Quick` },
+        { value: '5', label: () => t`5×5 Mini` },
+      ],
+      read: (position) => String(decodeQuoridor(position).size),
+      encode: (value) => `size:${value}`,
+    },
+    {
+      kind: 'count',
+      id: 'walls',
+      label: () => t`Walls each`,
+      min: 0,
+      max: quoridorMaxWalls(mode),
+      default: quoridorDefaultWalls(mode),
+      read: (position) => decodeQuoridor(position).startingWalls,
+      encode: (value) => `walls:${value}`,
+    },
+  ];
+}
+
+function quoridorTarget(position: string): string {
+  const game = decodeQuoridor(position);
+  const board = `${game.size}×${game.size}`;
+  const walls = plural(game.startingWalls, {
+    one: '# wall each',
+    other: '# walls each',
+  });
+  if (game.mode === 'hill') return t`${board} · ${walls} · Reach the hill`;
+  if (game.mode === 'four')
+    return t`${board} · ${walls} · Reach the opposite edge`;
+  return t`${board} · ${walls} · Reach the opposite row`;
+}
+
+function resolveMode(mode: QuoridorMode | boolean): QuoridorMode {
+  if (typeof mode === 'boolean') return mode ? 'hill' : 'classic';
+  return mode;
+}
+
+export function quoridorFrame(
+  modeOrHill: QuoridorMode | boolean
+): GameFrame<JSX.Element> {
+  const mode = resolveMode(modeOrHill);
+  const fourPlayer = mode !== 'classic';
+  const sides = fourPlayer ? QUORIDOR_SIDES : QUORIDOR_SIDES.slice(0, 2);
   return {
     drawOffers: true,
     playfield: 'board-and-reserves',
-    players: fixedPlayers(hill ? 4 : 2),
-    options: [],
+    players: fixedPlayers(fourPlayer ? 4 : 2),
+    options: quoridorOptions(mode),
+    target: quoridorTarget,
     seats: {
       stat: (position, side) => ({
         label: t`Walls`,
