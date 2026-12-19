@@ -14,6 +14,7 @@ import {
 
 const MECHANICS: Readonly<Record<NumberlinkRecord['kind'], string>> = {
   hex: 'hexagons',
+  wrap: 'wrap-around edges',
   holes: 'holes',
   walls: 'walls',
   bridge: 'bridges',
@@ -28,6 +29,7 @@ function terrainOf(records: readonly NumberlinkRecord[]) {
   const terrain: Partial<NumberlinkDefinition> = {};
   for (const record of records) {
     if (record.kind === 'hex') Object.assign(terrain, { hex: true });
+    if (record.kind === 'wrap') Object.assign(terrain, { wrap: record.value });
     if (record.kind === 'holes')
       Object.assign(terrain, { holes: record.cells });
     if (record.kind === 'bridge')
@@ -51,6 +53,7 @@ function terrainRecords(board: NumberlinkDefinition): NumberlinkRecord[] {
   if (board.portals?.length)
     records.push({ kind: 'teleport', links: board.portals });
   if (board.walls?.length) records.push({ kind: 'walls', links: board.walls });
+  if (board.wrap) records.push({ kind: 'wrap', value: board.wrap });
   return records;
 }
 

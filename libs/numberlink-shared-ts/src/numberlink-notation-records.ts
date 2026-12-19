@@ -1,10 +1,16 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Cell, NumberlinkIssue, Validation } from './numberlink-types';
+import type {
+  Cell,
+  NumberlinkIssue,
+  Validation,
+  WrapMode,
+} from './numberlink-types';
 
 export type NotationItem = { readonly kind: string; readonly cell: Cell };
 
 export type NumberlinkRecord =
   | { readonly kind: 'hex' }
+  | { readonly kind: 'wrap'; readonly value: WrapMode }
   | { readonly kind: 'holes'; readonly cells: readonly Cell[] }
   | {
       readonly kind: 'walls';
@@ -163,6 +169,12 @@ function parseWalls(
   return { valid: true, value: { kind: 'walls', links } };
 }
 
+function parseWrap(value: string): Validation<NumberlinkRecord> {
+  if (value === 'x' || value === 'y' || value === 'xy')
+    return { valid: true, value: { kind: 'wrap', value } };
+  return refuse(`wrap: use wrap=x, wrap=y or wrap=xy, not wrap=${value}.`);
+}
+
 type RecordParser = (
   value: string,
   board: RecordBoard
@@ -179,6 +191,7 @@ const RECORD_PARSERS: ReadonlyMap<string, RecordParser> = new Map<
         ? { valid: true, value: { kind: 'hex' } }
         : refuse('Use hex=1 for a hexagonal grid.'),
   ],
+  ['wrap', parseWrap],
   [
     'holes',
     (value, board) => {
@@ -234,7 +247,7 @@ export function parseNotationRecords(
 }
 
 function recordValue(record: NumberlinkRecord): string {
-  if (record.kind === 'cover') return record.value;
+  if (record.kind === 'cover' || record.kind === 'wrap') return record.value;
   if (record.kind === 'players') return String(record.count);
   if (record.kind === 'unknown') return record.value;
   if (record.kind === 'hex') return '1';

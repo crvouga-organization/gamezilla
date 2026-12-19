@@ -13,6 +13,7 @@ import {
   type NumberlinkIssue,
   PAIR_COLORS,
   type Validation,
+  WRAP_MODES,
   wasAccepted,
 } from './numberlink-types';
 
@@ -35,6 +36,7 @@ export const numberlinkDefinitionSchema = z
   .object({
     format: z.literal(1),
     hex: z.boolean().optional(),
+    wrap: z.enum(WRAP_MODES).optional(),
     holes: z.array(cellSchema).max(400).optional(),
     bridges: z.array(cellSchema).max(400).optional(),
     portals: z

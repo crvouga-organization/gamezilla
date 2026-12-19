@@ -1,5 +1,16 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { NumberlinkNotation } from './numberlink-notation';
+import type { NumberlinkRecord } from './numberlink-notation-records';
+
+function transformRecord(
+  record: NumberlinkRecord,
+  swap: boolean
+): NumberlinkRecord {
+  if (!swap || record.kind !== 'wrap') return record;
+  if (record.value === 'x') return { kind: 'wrap', value: 'y' };
+  if (record.value === 'y') return { kind: 'wrap', value: 'x' };
+  return record;
+}
 
 export function numberlinkSymmetryKey(notation: NumberlinkNotation): string {
   const keys = Array.from({ length: 8 }, (_, turn) => {
@@ -22,7 +33,10 @@ export function numberlinkSymmetryKey(notation: NumberlinkNotation): string {
           present(p[0], 'p[0]').y - present(q[0], 'q[0]').y ||
           present(p[0], 'p[0]').x - present(q[0], 'q[0]').x
       );
-    return JSON.stringify([width, height, ends, notation.records]);
+    const records = notation.records.map((record) =>
+      transformRecord(record, swap)
+    );
+    return JSON.stringify([width, height, ends, records]);
   });
   return present(keys.sort()[0], 'keys.sort()[0]');
 }

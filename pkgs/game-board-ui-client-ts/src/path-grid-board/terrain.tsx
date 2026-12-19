@@ -7,8 +7,22 @@ import { For, Show } from 'solid-js';
 import type { PathGridBoardProps as Board } from '../path-grid-pointer';
 import { center } from './geometry';
 import styles from './path-grid-board.module.css';
+import { wrapSeamMarks, wrapStep } from './wrap';
 
 function wall(board: Board, [a, b]: readonly [number, number]): string {
+  const jump = wrapStep(board, a, b);
+  if (jump) {
+    const start = center(board, a);
+    const length = board.terrain?.hex ? 0.29 : 0.46;
+    const vx = (jump.exit.x - start.x) * 2;
+    const vy = (jump.exit.y - start.y) * 2;
+    const dx = vy * length;
+    const dy = -vx * length;
+    return [
+      `M${jump.exit.x - dx} ${jump.exit.y - dy}L${jump.exit.x + dx} ${jump.exit.y + dy}`,
+      `M${jump.entry.x - dx} ${jump.entry.y - dy}L${jump.entry.x + dx} ${jump.entry.y + dy}`,
+    ].join('');
+  }
   const start = center(board, a),
     end = center(board, b);
   const x = (start.x + end.x) / 2,
@@ -25,9 +39,13 @@ function bridgeTracks(board: Board, cell: number) {
     const index = line.cells.indexOf(cell);
     const prev = line.cells[index - 1];
     if (line.ghost || prev === undefined) return [];
-    const p = center(board, prev);
-    const dx = (p.x - at.x) * 0.44,
-      dy = (p.y - at.y) * 0.44;
+    const jump = wrapStep(board, prev, cell);
+    const dx = jump
+      ? (jump.entry.x - at.x) * 0.88
+      : (center(board, prev).x - at.x) * 0.44;
+    const dy = jump
+      ? (jump.entry.y - at.y) * 0.88
+      : (center(board, prev).y - at.y) * 0.44;
     const through = index < line.cells.length - 1;
     return [
       {
@@ -43,10 +61,21 @@ function translate(board: Board, cell: number): string {
   return `translate(${p.x} ${p.y})`;
 }
 
-/** The board's walls and bridges, drawn in the path canvas's own coordinates. */
+/** The board's walls, bridges and warp seams, drawn in the path canvas's own coordinates. */
 export function TerrainMarks(props: { board: Board }): JSX.Element {
   return (
     <>
+      <For each={wrapSeamMarks(props.board)}>
+        {(seam) => (
+          <path
+            class={styles['warp-seam']}
+            data-warp-seam={seam.key}
+            data-active={seam.tone ? 'true' : 'false'}
+            d={seam.d}
+            style={seam.tone ? { '--warp-seam-ink': seam.tone } : undefined}
+          />
+        )}
+      </For>
       <For each={props.board.terrain?.walls}>
         {(link) => <path class={styles['wall']} d={wall(props.board, link)} />}
       </For>

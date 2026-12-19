@@ -7,6 +7,7 @@ import {
   type Cell,
   type NumberlinkDefinition,
   sameCell,
+  type WrapMode,
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -63,6 +64,30 @@ function toggleWall(
     ...board,
     walls:
       remaining.length === walls.length ? [...walls, [start, cell]] : remaining,
+  };
+}
+
+type WrapOption = 'none' | WrapMode;
+
+function wrapControl(
+  board: () => NumberlinkDefinition | null,
+  change: Change,
+  reset: () => void
+) {
+  const { t } = useLingui();
+  return (value: WrapOption) => {
+    const current = board();
+    if (!current) return;
+    const { wrap: _removed, ...rest } = current;
+    const next: NumberlinkDefinition =
+      value === 'none' ? rest : { ...rest, wrap: value };
+    reset();
+    const issues = terrainIssues(next);
+    change(
+      issues.length ? null : next,
+      issues[0]?.message ??
+        t`Adjust board size before enabling wrap-around edges.`
+    );
   };
 }
 
@@ -127,6 +152,7 @@ export function createTerrainTools(
   const { t } = useLingui();
   const { tool, pending, select, setAnchor } = createToolSelection(board);
   const shape = shapeControl(board, change, () => setAnchor(null));
+  const wrap = wrapControl(board, change, () => setAnchor(null));
   const place = (index: number) => {
     const current = board();
     if (!current) return;
@@ -167,7 +193,7 @@ export function createTerrainTools(
         : t`Choose an empty cell away from endpoints and other features.`
     );
   };
-  return { tool, pending, select, shape, place };
+  return { tool, pending, select, shape, wrap, place };
 }
 
 function toolHint(props: {
@@ -224,6 +250,19 @@ export function TerrainTools(props: {
         value={props.board.hex ? 'hex' : 'square'}
         disabled={props.disabled}
         change={props.controls.shape}
+      />
+      <Selection
+        purpose="answer"
+        label={t`Wrap edges`}
+        options={[
+          { value: 'none' as const, label: t`None` },
+          { value: 'x' as const, label: t`Left and right` },
+          { value: 'y' as const, label: t`Top and bottom` },
+          { value: 'xy' as const, label: t`All edges (torus)` },
+        ]}
+        value={props.board.wrap ?? 'none'}
+        disabled={props.disabled}
+        change={props.controls.wrap}
       />
       <Selection
         purpose="answer"

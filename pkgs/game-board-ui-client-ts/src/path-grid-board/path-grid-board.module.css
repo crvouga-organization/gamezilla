@@ -292,6 +292,17 @@
   stroke-width: 9;
   stroke-linecap: round;
 }
+.warp-seam {
+  fill: none;
+  stroke: var(--warp-seam-ink, var(--ui-color-tint));
+  stroke-width: 8;
+  stroke-linecap: round;
+  opacity: 0.42;
+}
+.warp-seam[data-active="true"] {
+  stroke-width: 11;
+  opacity: 0.95;
+}
 .crossing {
   fill: var(--path-canvas);
   stroke: var(--ui-color-text-secondary);

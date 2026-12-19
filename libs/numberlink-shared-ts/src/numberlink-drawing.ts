@@ -138,19 +138,28 @@ function extendOneCell(
   };
 }
 
+function canStepStraight(
+  definition: NumberlinkDefinition,
+  last: Cell | undefined,
+  to: Cell
+): last is Cell {
+  return (
+    last !== undefined &&
+    !definition.hex &&
+    !definition.portals?.length &&
+    inBounds(definition, to) &&
+    !touching(definition, last, to) &&
+    (last.x === to.x || last.y === to.y)
+  );
+}
+
 export function extendNumberlinkDrawing(
   definition: NumberlinkDefinition,
   drawing: NumberlinkAction,
   to: Cell
 ): DrawingMove {
   const last = drawing.cells.at(-1);
-  if (
-    !last ||
-    definition.hex ||
-    definition.portals?.length ||
-    !inBounds(definition, to) ||
-    (last.x !== to.x && last.y !== to.y)
-  )
+  if (!canStepStraight(definition, last, to))
     return extendOneCell(definition, drawing, to);
   const dx = to.x - last.x;
   const dy = to.y - last.y;

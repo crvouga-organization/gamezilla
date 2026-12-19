@@ -18,8 +18,13 @@ export type EndpointPair = {
 };
 
 export type CellLink = readonly [Cell, Cell];
+
+export const WRAP_MODES = ['x', 'y', 'xy'] as const;
+export type WrapMode = (typeof WRAP_MODES)[number];
+
 export type NumberlinkDefinition = {
   readonly hex?: boolean | undefined;
+  readonly wrap?: WrapMode | undefined;
   readonly holes?: readonly Cell[] | undefined;
   readonly bridges?: readonly Cell[] | undefined;
   readonly portals?: readonly CellLink[] | undefined;
@@ -72,9 +77,22 @@ export function inBounds(board: NumberlinkDefinition, cell: Cell): boolean {
   );
 }
 
+export function wrapsX(board: Pick<NumberlinkDefinition, 'wrap'>): boolean {
+  return board.wrap === 'x' || board.wrap === 'xy';
+}
+
+export function wrapsY(board: Pick<NumberlinkDefinition, 'wrap'>): boolean {
+  return board.wrap === 'y' || board.wrap === 'xy';
+}
+
+function wrapCoord(value: number, limit: number, wrap: boolean): number {
+  if (!wrap) return value;
+  return ((value % limit) + limit) % limit;
+}
+
 export function neighbors(board: NumberlinkDefinition, cell: Cell): Cell[] {
   const offset = cell.y % 2 ? 1 : -1;
-  return [
+  const raw = [
     ...(board.hex
       ? [
           { x: cell.x + offset, y: cell.y - 1 },
@@ -85,7 +103,23 @@ export function neighbors(board: NumberlinkDefinition, cell: Cell): Cell[] {
     { x: cell.x + 1, y: cell.y },
     { x: cell.x, y: cell.y - 1 },
     { x: cell.x, y: cell.y + 1 },
-  ].filter((candidate) => inBounds(board, candidate));
+  ];
+  const wx = wrapsX(board);
+  const wy = wrapsY(board);
+  const seen = new Set<string>([cellKey(cell)]);
+  const result: Cell[] = [];
+  for (const candidate of raw) {
+    const wrapped = {
+      x: wrapCoord(candidate.x, board.width, wx),
+      y: wrapCoord(candidate.y, board.height, wy),
+    };
+    if (!inBounds(board, wrapped)) continue;
+    const key = cellKey(wrapped);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(wrapped);
+  }
+  return result;
 }
 
 const accepted = new WeakMap<object, object>();

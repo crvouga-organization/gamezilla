@@ -366,3 +366,22 @@ export const CutThroughWithPointer: Story = {
   ...CompleteWithKeyboard,
   play: async ({ canvasElement }) => cutThroughWithPointer(canvasElement),
 };
+
+const TORUS_WARPS_PUZZLE: StoryPackPuzzle = {
+  ...PUZZLE,
+  title: 'Torus Drift',
+  difficulty: 'Medium',
+  description:
+    'Paths wrap across opposite left/right and top/bottom edges. Connect every pair and fill the board.',
+  pack: { title: 'Warps', position: 1, total: 16 },
+};
+
+/** Wrap-around torus board where paths exit one edge and re-enter the opposite edge. */
+export const WarpsTorus: Story = {
+  render: (args) => (
+    <DrawPathsAttempt puzzle={TORUS_WARPS_PUZZLE} args={args} />
+  ),
+  args: {
+    definition: 'NL1:1AB2/5/C3C/2D1D/1AB2;wrap=xy',
+  },
+};

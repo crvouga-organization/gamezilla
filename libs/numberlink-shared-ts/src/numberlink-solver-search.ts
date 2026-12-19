@@ -18,6 +18,8 @@ import {
   type NumberlinkState,
   neighbors,
   sameCell,
+  wrapsX,
+  wrapsY,
 } from './numberlink-types';
 
 export type Search = {
@@ -42,7 +44,9 @@ export function createSearch(
     definition,
     maxNodes,
     maxSolutions,
-    pairs: [...definition.pairs].sort((a, b) => distance(a) - distance(b)),
+    pairs: [...definition.pairs].sort(
+      (a, b) => distance(definition, a) - distance(definition, b)
+    ),
     endpoints: endpointOwners(definition),
     occupied: new Set(),
     pruneDeadEnds:
@@ -55,9 +59,20 @@ export function createSearch(
   };
 }
 
-function distance(pair: EndpointPair): number {
+function distance(
+  definition: NumberlinkDefinition,
+  pair: EndpointPair
+): number {
   const [a, b] = pair.endpoints;
-  return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+  const rawDx = Math.abs(a.x - b.x);
+  const rawDy = Math.abs(a.y - b.y);
+  const dx = wrapsX(definition)
+    ? Math.min(rawDx, definition.width - rawDx)
+    : rawDx;
+  const dy = wrapsY(definition)
+    ? Math.min(rawDy, definition.height - rawDy)
+    : rawDy;
+  return dx + dy;
 }
 
 type SearchTask =

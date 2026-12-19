@@ -6,6 +6,8 @@ import {
   inBounds,
   type NumberlinkIssue,
   sameCell,
+  wrapsX,
+  wrapsY,
 } from './numberlink-types';
 
 export function hasCell(cells: readonly Cell[] | undefined, at: Cell): boolean {
@@ -39,10 +41,38 @@ function column(board: Board, cell: Cell): number {
   return cell.x + (board.hex ? (cell.y % 2) / 2 : 0);
 }
 
+function wrappedDeltaY(board: Board, a: Cell, b: Cell): number | null {
+  const raw = b.y - a.y;
+  if (raw === 0 || raw === 1 || raw === -1) return raw;
+  if (!wrapsY(board)) return null;
+  if (a.y === board.height - 1 && b.y === 0) return 1;
+  if (a.y === 0 && b.y === board.height - 1) return -1;
+  return null;
+}
+
+function wrappedDeltaX(board: Board, a: Cell, b: Cell): number {
+  const raw = column(board, b) - column(board, a);
+  if (!wrapsX(board)) return raw;
+  if (raw > board.width / 2) return raw - board.width;
+  if (raw < -board.width / 2) return raw + board.width;
+  return raw;
+}
+
+function stepDelta(
+  board: Board,
+  a: Cell,
+  b: Cell
+): { readonly dx: number; readonly dy: number } | null {
+  const dy = wrappedDeltaY(board, a, b);
+  if (dy === null) return null;
+  const dx = wrappedDeltaX(board, a, b);
+  const adx = Math.abs(dx);
+  const valid = dy === 0 ? adx === 1 : adx === (board.hex ? 0.5 : 0);
+  return valid ? { dx, dy } : null;
+}
+
 export function touching(board: Board, a: Cell, b: Cell): boolean {
-  const dx = Math.abs(column(board, a) - column(board, b));
-  const dy = Math.abs(a.y - b.y);
-  return dy === 0 ? dx === 1 : dy === 1 && dx === (board.hex ? 0.5 : 0);
+  return stepDelta(board, a, b) !== null;
 }
 
 export function openEdge(board: Board, a: Cell, b: Cell): boolean {
@@ -54,8 +84,9 @@ export function openEdge(board: Board, a: Cell, b: Cell): boolean {
 }
 
 function lane(board: Board, a: Cell, b: Cell): number {
-  if (a.y === b.y) return 0;
-  return (column(board, b) - column(board, a)) * (b.y - a.y) < 0 ? 2 : 1;
+  const delta = stepDelta(board, a, b);
+  if (!delta || delta.dy === 0) return 0;
+  return delta.dx * delta.dy < 0 ? 2 : 1;
 }
 
 export function track(
@@ -102,8 +133,28 @@ export function allowsStep(
   );
 }
 
-export function terrainIssues(board: Board): NumberlinkIssue[] {
+function wrapIssues(board: Board): NumberlinkIssue[] {
   const issues: NumberlinkIssue[] = [];
+  if (wrapsX(board) && board.width < 3)
+    issues.push({
+      code: 'invalid_terrain',
+      message: 'Horizontal wrap needs at least 3 columns.',
+    });
+  if (wrapsY(board) && board.height < 3)
+    issues.push({
+      code: 'invalid_terrain',
+      message: 'Vertical wrap needs at least 3 rows.',
+    });
+  if (board.hex && wrapsY(board) && board.height % 2 !== 0)
+    issues.push({
+      code: 'invalid_terrain',
+      message: 'Vertical wrap on a hex board needs an even number of rows.',
+    });
+  return issues;
+}
+
+export function terrainIssues(board: Board): NumberlinkIssue[] {
+  const issues: NumberlinkIssue[] = wrapIssues(board);
   const occupied = new Set(
     board.pairs.flatMap((pair) => pair.endpoints.map(cellKey))
   );
