@@ -23,7 +23,15 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { SessionOptions } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
+import {
+  createMemo,
+  createSignal,
+  For,
+  Match,
+  Show,
+  Switch,
+  untrack,
+} from 'solid-js';
 import { CompanionReviewCommands } from './companion-review-commands';
 import {
   type CompanionReview,
@@ -203,6 +211,7 @@ function ReplayOutcome(props: {
 }
 
 function ReplayCompanion(props: {
+  readonly openingPly: number;
   readonly replay: Pick<
     GameReplayScreenViewProps,
     'review' | 'ply' | 'moves' | 'onSeek' | 'reportOpen' | 'boardTip'
@@ -224,7 +233,10 @@ function ReplayCompanion(props: {
           review={review()}
           ply={props.replay.ply}
           onSeek={props.replay.onSeek}
-          opened={props.replay.reportOpen !== false}
+          opened={
+            props.replay.reportOpen !== false &&
+            props.replay.ply === props.openingPly
+          }
         />
       )}
     </Show>
@@ -403,6 +415,7 @@ export function GameReplayScreenView(
       : props.players.filter((player) => !player.you)
   );
   const moves = createRecord(props);
+  const openingPly = untrack(() => props.ply);
   return (
     <Replay
       pace={props.pace}
@@ -424,7 +437,7 @@ export function GameReplayScreenView(
       players={<ReplayPlayers replay={props} />}
       progress={<ShownPosition replay={props} />}
       hasReview={props.review != null}
-      guidance={<ReplayCompanion replay={props} />}
+      guidance={<ReplayCompanion replay={props} openingPly={openingPly} />}
       analysis={
         <CompanionReviewCommands
           review={props.review}

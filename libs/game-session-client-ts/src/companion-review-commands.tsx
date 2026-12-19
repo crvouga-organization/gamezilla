@@ -39,7 +39,7 @@ export function CompanionReviewCommands(props: {
   readonly onSeek: (ply: number) => void;
 }): JSX.Element {
   return (
-    <Show when={props.review}>
+    <Show when={!props.review?.retry && props.review}>
       {(review) => (
         <>
           <BetterMoveButton

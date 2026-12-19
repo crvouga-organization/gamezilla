@@ -15,6 +15,7 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
@@ -47,7 +48,30 @@ type ReviewProps = {
 };
 
 export function reviewRead(review: CompanionReading): boolean {
-  return review.verdicts.length >= review.total;
+  return !review.retry && review.verdicts.length >= review.total;
+}
+
+export function CompanionReviewStatus(props: {
+  readonly review: CompanionReview;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <Show when={props.review.retry} keyed fallback={props.children}>
+      {(retry) => (
+        <Section purpose="reviewFindings">
+          <Narrative purpose="annotation" meaning="failure" update="urgent">
+            <Trans>Analysis failed. You can still replay the game.</Trans>
+          </Narrative>
+          <Action
+            purpose="alternative"
+            label={<Trans>Retry analysis</Trans>}
+            run={retry}
+            dataSet={{ testid: 'companion-review-retry' }}
+          />
+        </Section>
+      )}
+    </Show>
+  );
 }
 
 export function notableGrade(
@@ -221,9 +245,21 @@ export function CompanionReviewPanel(
 ): JSX.Element {
   const [open, setOpen] = createSignal(untrack(() => props.opened));
   return (
-    <>
+    <CompanionReviewStatus review={props.review}>
       <CompanionReviewLine analysis={props} covered={open()} />
       <CompanionReviewFigures analysis={props} />
+      <Show when={!open()}>
+        <Action
+          label={<Trans>View report</Trans>}
+          purpose="support"
+          scope="item"
+          run={() => {
+            props.onSeek(props.ply);
+            setOpen(true);
+          }}
+          dataSet={{ testid: 'companion-review-open' }}
+        />
+      </Show>
       <CompanionReviewReport
         review={props.review}
         ply={props.ply}
@@ -231,6 +267,6 @@ export function CompanionReviewPanel(
         opened={open()}
         close={() => setOpen(false)}
       />
-    </>
+    </CompanionReviewStatus>
   );
 }

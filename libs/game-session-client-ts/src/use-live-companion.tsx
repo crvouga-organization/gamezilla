@@ -152,7 +152,7 @@ function reviewMove(
         quick: true,
       }),
       (verdict) => verdicts.push(verdict),
-      () => done(verdicts)
+      (complete) => done(complete ? verdicts : [])
     );
   });
 }

@@ -245,3 +245,27 @@ test('replay practice names the move and starts before the reviewed mistake', ()
     },
   ]);
 });
+
+test('a failed analysis clears a selected better move and invalidates its old callback', () => {
+  const [failed, fail] = createSignal(false);
+  const { companion, dispose } = createRoot((dispose) => ({
+    companion: useCompanionReview(
+      () => review(failed() ? { retry: () => undefined, verdicts: [] } : {}),
+      () => 'g',
+      () => [],
+      () => undefined
+    ),
+    dispose,
+  }));
+  const original = companion.review();
+  original?.onPoint(slip);
+  flush();
+  expect(companion.pointed(3)).toBe('x');
+  fail(true);
+  flush();
+  expect(companion.pointed(3)).toBeNull();
+  original?.onPoint(slip);
+  flush();
+  expect(companion.review()?.pointed).toBeNull();
+  dispose();
+});

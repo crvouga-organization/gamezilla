@@ -51,7 +51,10 @@ export function useCompanionReview(
   sides: Accessor<readonly CompanionReviewSide[]>,
   seek: (ply: number) => void
 ) {
-  const record = createMemo(() => (reading() === null ? null : id()));
+  const record = createMemo(() => {
+    const result = reading();
+    return result === null || result.retry ? null : id();
+  });
   const pointer = createMemo(() =>
     record() === null ? null : createSignal<Pointed | null>(null)
   );

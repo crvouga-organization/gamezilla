@@ -7,7 +7,7 @@ import {
 } from '@pkgs/game-ui-client-ts/game-result/completion';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
-import { reviewRead } from './companion-review-view';
+import { CompanionReviewStatus, reviewRead } from './companion-review-view';
 import { FrameHolderAvatar, FrameHolderName } from './game-frame-people';
 import { FrameResultView } from './game-frame-result-view';
 import type {
@@ -159,14 +159,16 @@ export function FrameOutcomeCard(props: {
             }
           >
             {(review) => (
-              <Guidance
-                prompt={resultPrompt(props.session, verdict(), true)}
-                message={review().summary.message}
-                mood={review().summary.mood}
-                contextKey={`${review().id}:result`}
-                purpose="summary"
-                settled={reviewRead(review())}
-              />
+              <CompanionReviewStatus review={review()}>
+                <Guidance
+                  prompt={resultPrompt(props.session, verdict(), true)}
+                  message={review().summary.message}
+                  mood={review().summary.mood}
+                  contextKey={`${review().id}:result`}
+                  purpose="summary"
+                  settled={reviewRead(review())}
+                />
+              </CompanionReviewStatus>
             )}
           </Show>
         </Show>
