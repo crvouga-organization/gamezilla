@@ -236,13 +236,18 @@
   }
 }
 
-.loadingReveal [role="status"] {
+.loadingContent [role="status"] {
   font-family: var(--ui-font-system);
 }
 
 .loadingReveal {
   animation: ui-loading-reveal var(--ui-duration-fast) var(--ui-easing-standard)
     var(--ui-duration-normal) both;
+}
+
+/* A content replacement has nothing behind it while its code loads. */
+.loadingContent .loadingReveal {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

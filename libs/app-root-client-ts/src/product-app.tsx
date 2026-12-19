@@ -81,6 +81,7 @@ function AppStatus(): JSX.Element {
 function PrefetchAfterOpening(props: {
   readonly installPerfAssertions: boolean;
   readonly onOpened: () => void;
+  readonly prewarmTabs: boolean;
   readonly onPrefetched: () => void;
 }): JSX.Element {
   const subs = useAppSubs();
@@ -113,6 +114,13 @@ function PrefetchAfterOpening(props: {
   onSettled(() => {
     const start = (): void => {
       props.onOpened();
+      // Fetch tab code after reveal. Hidden mounts can wait for idle prefetch.
+      if (props.prewarmTabs) {
+        for (const route of subs.routes) {
+          if (route.tab)
+            void route.component.preload?.().catch(() => undefined);
+        }
+      }
       if (props.installPerfAssertions) installGuards();
       reportAppUsable();
     };
@@ -185,6 +193,7 @@ function ProductAppBody(props: {
                       <PrefetchAfterOpening
                         installPerfAssertions={props.host.installPerfAssertions}
                         onOpened={props.onOpened}
+                        prewarmTabs={props.host.prewarmTabs}
                         onPrefetched={() => setPrefetched(true)}
                       />
                       <DeferredFallback value={() => <BootLoadingShell />}>
