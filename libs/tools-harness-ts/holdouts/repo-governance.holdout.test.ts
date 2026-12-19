@@ -173,7 +173,12 @@ test('holdout: OpenSLO specs, wrangler production bindings, and compiler/linter 
   expect(totalSlos).toBeGreaterThan(0);
 
   const wrangler = readRootText('apps/product-ts/wrangler.toml');
-  expect(wrangler).toContain('main = "src/worker.ts"');
+  expect(wrangler).toContain('main = ".cache/worker-modules/worker.js"');
+  expect(wrangler).toContain('no_bundle = true');
+  expect(wrangler).toContain('command = "bun scripts/split-worker.ts"');
+  expect(readRootText('apps/product-ts/scripts/split-worker.ts')).toContain(
+    "join(packageDir, 'src/worker.ts')"
+  );
   expect(wrangler).toContain('class_name = "RoomServer"');
   expect(wrangler).toContain('class_name = "PubSubHub"');
   expect(wrangler).toContain('crons = ["* * * * *"]');

@@ -1,5 +1,7 @@
 name = "{namespace}"
-main = "src/worker.ts"
+main = ".cache/worker-modules/worker.js"
+no_bundle = true
+find_additional_modules = true
 compatibility_date = "2026-09-21"
 compatibility_flags = ["nodejs_compat", "no_handle_cross_request_promise_resolution"]
 workers_dev = false
@@ -58,3 +60,11 @@ head_sampling_rate = 1
 [observability.logs]
 enabled = true
 invocation_logs = true
+
+[build]
+command = "bun scripts/split-worker.ts"
+
+[[rules]]
+type = "ESModule"
+globs = ["**/*.js"]
+fallthrough = true
