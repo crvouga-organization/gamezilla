@@ -4,6 +4,7 @@ import type { SpaceCardQuickActions } from '@pkgs/collab-ui-client-ts/space-dire
 import { useUnheardRefusals } from '@pkgs/sync-engine-client-ts/use-unheard-refusals';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { Creation } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
@@ -21,13 +22,13 @@ import { useStoppedSpaceIds } from './use-stopped-space-ids';
 const RecommendedSpacesSection = deferredComponent(
   () => import('./recommended-spaces-section'),
   'RecommendedSpacesSection',
-  { fallback: () => null }
+  { fallback: () => <Loading scope="page" /> }
 );
 
 const StoppedSpacesSection = deferredComponent(
   () => import('./stopped-spaces-section'),
   'StoppedSpacesSection',
-  { fallback: () => null }
+  { fallback: () => <Loading scope="page" /> }
 );
 
 const RenameSpaceModal = deferredComponent(

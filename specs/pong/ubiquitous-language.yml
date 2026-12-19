@@ -5,7 +5,7 @@ purpose: >-
 terms:
   - term: Pong
     definition: >-
-      A game with a paddle at each end of a court and one ball. Each person
+      A game with a paddle at each end of a court and a ball that can split. Each person
       guides their own paddle to return the ball. The first to reach the
       target score wins. Both paddles can be guided at the same time.
     forms: [Pong game, Pong's, wins Pong, won Pong]
@@ -26,12 +26,12 @@ terms:
     definition: >-
       What travels across the court during play. It bounces off a paddle or
       the upper or lower edge of the court. Passing a paddle awards a point
-      to the other paddle's person.
+      to the other paddle's person unless a goal shield absorbs the miss.
     forms: [ball's]
 
   - term: point
     definition: >-
-      One added to a person's score when the ball passes the other person's
+      In classic play, one added to a person's score when the ball passes the other person's
       paddle. A ball returned by a paddle awards no point.
     forms: [points]
 
@@ -114,3 +114,22 @@ terms:
 
   - term: pack progress
     from: puzzles
+
+  - term: pickup
+    definition: >-
+      A marked spot on the court. After the warning ring closes, a ball
+      touching it grants a power to the last player to return the ball or
+      to the server before the first return. Standard and Mayhem use five
+      and two seconds of playing time between opportunities.
+    forms: [pickups]
+
+  - term: shared lives
+    definition: >-
+      In Endless rally, both players spend the same supply of lives.
+      Each unprotected miss spends one life. The last life ends the game
+      as a draw. The partners try to improve their longest rally.
+
+  - term: multi-ball
+    definition: >-
+      A second ball follows its own path. Either ball can end the point.
+      If both pass a goal in the same tick, the original ball decides it.

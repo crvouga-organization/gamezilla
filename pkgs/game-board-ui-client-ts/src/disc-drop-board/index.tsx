@@ -22,9 +22,12 @@ export type DiscDropBoardProps = {
   readonly cells: readonly number[];
   readonly columns: number;
   readonly rows: number;
+  readonly connect?: number | undefined;
   readonly active: number;
   readonly winning: readonly number[];
   readonly interactive: boolean;
+  readonly popMode?: boolean | undefined;
+  readonly poppableColumns?: readonly number[] | undefined;
   readonly lastCell?: number | undefined;
   readonly chosen?: number | null | undefined;
   readonly animated?: boolean | undefined;
@@ -111,6 +114,7 @@ export function DiscDropBoard(props: DiscDropBoardProps): JSX.Element {
       data-playable={String(props.interactive && !thumbnail())}
       data-follow={(!thumbnail() && props.animated !== false) || undefined}
       data-won={String(props.winning.length > 0)}
+      data-pop-mode={props.popMode ? 'true' : undefined}
       data-keyboard-help={String(input.keyboard())}
       {...dataAttrs({ component: 'DiscDropBoard', testid: props.testId })}
       style={rackStyle(props.columns, props.rows)}
@@ -153,11 +157,12 @@ function DiscColumns(props: {
       preview={props.input.aimPreview}
       commit={props.input.drop}
     >
-      <Show when={props.board.winning.length >= 4}>
+      <Show when={props.board.winning.length >= (props.board.connect ?? 4)}>
         <WinningLine
           winning={props.board.winning}
           columns={props.board.columns}
           rows={props.board.rows}
+          connect={props.board.connect}
         />
       </Show>
       <For each={props.input.columns()}>
@@ -358,6 +363,9 @@ function previewText(props: DiscDropBoardProps, at: number | null): string {
 }
 
 function landing(board: DiscDropBoardProps, column: number): number | null {
+  if (board.popMode === true) {
+    return board.poppableColumns?.includes(column) === true ? column : null;
+  }
   for (let row = 0; row < board.rows; row++)
     if (board.cells[row * board.columns + column] === 0)
       return row * board.columns + column;

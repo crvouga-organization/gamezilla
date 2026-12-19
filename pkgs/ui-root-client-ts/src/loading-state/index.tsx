@@ -132,7 +132,7 @@ export function LoadingState(props: LoadingStateProps): JSX.Element {
         ref={(element) => {
           content = element;
         }}
-        class="box w-full items-center gap-2 loadingReveal"
+        class="box w-full items-center gap-2 loadingContent"
       >
         <Show when={!quiet}>
           <Spinner

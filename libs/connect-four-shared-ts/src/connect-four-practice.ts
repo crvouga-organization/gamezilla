@@ -6,6 +6,8 @@ import {
   winningDrops,
 } from './connect-four';
 
+import { isDefaultConfig } from './connect-four-config';
+import { replaySteps } from './connect-four-variants';
 export type Horizon = 1 | 2 | 3;
 
 function canFinish(game: ConnectFour, moves: 1 | 2): boolean {
@@ -54,6 +56,11 @@ function defend(attack: ConnectFour, moves: 1 | 2): ConnectFour | null {
 
 export function practiceStart(game: ConnectFour): ConnectFour {
   if (!game.result) return game;
+  if (!isDefaultConfig(game.config))
+    return replaySteps(
+      game.config,
+      game.steps.slice(0, -Math.min(2, game.roundMoves))
+    );
   for (let index = game.moves.length - 2; index >= 0; index--) {
     const before = replayConnectFour(game.moves.slice(0, index));
     const played = game.moves[index];

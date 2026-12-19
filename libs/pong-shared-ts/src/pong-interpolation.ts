@@ -1,5 +1,6 @@
 import type { PongConfig } from './pong-config';
 import type { PongBall, PongState } from './pong-state';
+import { effectivePongConfig } from './pong-variant';
 
 type Bounds = { readonly low: number; readonly high: number };
 
@@ -51,6 +52,24 @@ function along(flight: Flight, t: number) {
 }
 
 const sign = (count: number) => (count % 2 === 0 ? 1 : -1);
+
+function jumpedAcrossPortal(
+  previous: PongState,
+  current: PongState,
+  config: PongConfig
+): boolean {
+  if (current.variant?.arena !== 'portals') return false;
+  const maxStep =
+    (effectivePongConfig(config, current.variant).maxBallSpeed /
+      config.tickRate) *
+    3;
+  return (
+    Math.hypot(
+      current.ball.x - previous.ball.x,
+      current.ball.y - previous.ball.y
+    ) > maxStep
+  );
+}
 
 function ballBetween(
   courts: { readonly previous: PongState; readonly current: PongState },
@@ -106,6 +125,43 @@ function ballBetween(
   };
 }
 
+function interpolatedVariant(
+  previous: PongState,
+  current: PongState,
+  between: { readonly paddles: number; readonly walls: number },
+  t: number
+): PongState['variant'] {
+  const paddleDelta = current.feedback.paddles - previous.feedback.paddles;
+  const wallDelta = current.feedback.walls - previous.feedback.walls;
+  if (
+    previous.variant &&
+    (between.paddles < paddleDelta || between.walls < wallDelta)
+  )
+    return previous.variant;
+  if (
+    current.variant?.arena === 'barriers' &&
+    current.variant.arenaTick !== undefined
+  ) {
+    const prevTick = previous.variant?.arenaTick ?? 0;
+    return {
+      ...current.variant,
+      arenaTick: Math.max(
+        1,
+        Math.round(prevTick + (current.variant.arenaTick - prevTick) * t)
+      ),
+    };
+  }
+  return current.variant;
+}
+
+function phaseChanged(previous: PongState, current: PongState): boolean {
+  return (
+    previous.phase !== current.phase ||
+    previous.feedback.points !== current.feedback.points ||
+    previous.feedback.serves !== current.feedback.serves
+  );
+}
+
 export function createPongInterpolation(config: PongConfig) {
   const face = config.paddleInset + config.paddleWidth / 2 + config.ballRadius;
   const surfaces = {
@@ -118,22 +174,23 @@ export function createPongInterpolation(config: PongConfig) {
     fraction: number
   ): PongState => {
     const t = Math.max(0, Math.min(1, fraction));
-    const blend = (a: number, b: number) => a + (b - a) * t;
     const paddles = {
       left: {
         ...current.paddles.left,
-        y: blend(previous.paddles.left.y, current.paddles.left.y),
+        y:
+          previous.paddles.left.y +
+          (current.paddles.left.y - previous.paddles.left.y) * t,
       },
       right: {
         ...current.paddles.right,
-        y: blend(previous.paddles.right.y, current.paddles.right.y),
+        y:
+          previous.paddles.right.y +
+          (current.paddles.right.y - previous.paddles.right.y) * t,
       },
     };
-    if (
-      previous.phase !== current.phase ||
-      previous.feedback.points !== current.feedback.points ||
-      previous.feedback.serves !== current.feedback.serves
-    )
+    if (previous.variant?.arcade?.active !== current.variant?.arcade?.active)
+      return t < 0.5 ? previous : current;
+    if (phaseChanged(previous, current))
       return t < 1
         ? {
             ...previous,
@@ -143,16 +200,18 @@ export function createPongInterpolation(config: PongConfig) {
             },
           }
         : current;
+    if (
+      current.variant?.arcade?.extra ||
+      previous.variant?.arcade?.extra ||
+      jumpedAcrossPortal(previous, current, config)
+    )
+      return t < 0.5 ? { ...previous, paddles } : { ...current, paddles };
     const between = ballBetween({ previous, current }, t, surfaces);
+    const variant = interpolatedVariant(previous, current, between, t);
     return {
       ...current,
       ball: between.ball,
-      ...(previous.variant &&
-        (between.paddles <
-          current.feedback.paddles - previous.feedback.paddles ||
-          between.walls < current.feedback.walls - previous.feedback.walls) && {
-          variant: previous.variant,
-        }),
+      ...(variant && { variant }),
       feedback: {
         ...current.feedback,
         paddles: previous.feedback.paddles + between.paddles,

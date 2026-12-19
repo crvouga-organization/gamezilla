@@ -3,7 +3,7 @@ import type { Component } from 'solid-js';
 
 export type SubRoute = {
   readonly path: string;
-  readonly component: Component;
+  readonly component: Component & { readonly preload?: () => Promise<unknown> };
   readonly tab?: true | undefined;
 };
 

@@ -5,11 +5,14 @@ type Win = {
   winning: readonly number[];
   rows: number;
   columns: number;
+  connect?: number | undefined;
 };
 
-function winningPath({ winning, rows, columns }: Win): string {
+function winningPath({ winning, rows, columns, connect = 4 }: Win): string {
   const cells = new Set(winning);
   const segments: string[] = [];
+  const span = connect - 1;
+  const offsets = Array.from({ length: span }, (_, i) => i + 1);
   for (const index of winning) {
     const x = index % columns;
     const y = Math.floor(index / columns);
@@ -19,12 +22,14 @@ function winningPath({ winning, rows, columns }: Win): string {
       [1, 1],
       [1, -1],
     ] as const) {
-      const end = x + 3 * dx;
-      const top = y + 3 * dy;
+      const end = x + span * dx;
+      const top = y + span * dy;
       if (end >= columns || top < 0 || top >= rows) continue;
       const step = dx + dy * columns;
-      if ([1, 2, 3].every((n) => cells.has(index + n * step))) {
-        segments.push(`M${x + 0.5} ${rows - y - 0.5}l${3 * dx} ${-3 * dy}`);
+      if (offsets.every((n) => cells.has(index + n * step))) {
+        segments.push(
+          `M${x + 0.5} ${rows - y - 0.5}l${span * dx} ${-span * dy}`
+        );
       }
     }
   }
