@@ -317,6 +317,7 @@ function FriendStartDock(props: {
     <FrameStartView
       start={props.session.setup.start}
       watching={
+        !props.session.setup.start.canStart &&
         props.session.setup.start.readiness === null &&
         props.session.setup.takeSeat === null &&
         !props.session.setup.seats.some(
