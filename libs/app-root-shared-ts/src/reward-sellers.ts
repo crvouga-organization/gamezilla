@@ -1,4 +1,3 @@
-// Only publish seller records. Discard dashboard comments, reject other data.
 export function rewardSellers(block: string | undefined): string[] {
   if (!block?.trim()) return [];
   const records: string[] = [];

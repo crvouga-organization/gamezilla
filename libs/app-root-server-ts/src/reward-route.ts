@@ -43,7 +43,6 @@ async function configuration(forCallback = false): Promise<Config | null> {
   const secret = get('APPLIXIR_CALLBACK_SECRET');
   const player = get('REWARD_PLAYER_URL');
   if (!key || !game || secret.length < 32) return null;
-  // Stopping new offers must not discard completions already in flight.
   if (forCallback) return { key, game, secret, player };
   const url = URL.canParse(player) ? new URL(player) : null;
   if (
@@ -58,8 +57,6 @@ async function configuration(forCallback = false): Promise<Config | null> {
   return { key, game, secret, player };
 }
 
-// The provider signs userId and tid, but not customData. Only a server-issued
-// ticket travels to the player. The account and grant size stay here.
 export function verifiedCompletion(query: URLSearchParams, config: Config) {
   const ticket = query.get('userId') ?? '';
   const tid = query.get('tid') ?? '';
@@ -124,8 +121,6 @@ export async function recordCompletion(
   )
     return undefined;
   const at = new Date(now).toISOString();
-  // Primary key deduplicates deliveries globally. Owner/key also fences
-  // simultaneous completions from two devices using the same ticket.
   const result = await db.run(sql`INSERT INTO permissions_quota_ledger
     (id, owner_id, quota, amount, idempotency_key, consumed_at, policy_version, created_at, updated_at)
     SELECT ${'applixir:' + event.tid}, owner_id, ${MATCH_REWARD}, ${MATCHED_GAMES_PER_REWARD},

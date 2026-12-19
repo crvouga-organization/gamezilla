@@ -144,7 +144,6 @@ export function startOfToday(s: {
   return Math.floor(s.harness.clock.now() / DAY_MS) * DAY_MS;
 }
 
-// Seed only the confirmed grant. Provider verification is exercised by the HTTP tests.
 export const givenAdReward = scenarioAction({
   name: 'givenAdReward',
   act: (s, actor: string, atMs: number) =>

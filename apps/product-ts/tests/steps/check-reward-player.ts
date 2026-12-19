@@ -23,7 +23,6 @@ export async function checkRewardPlayer(
     throw new Error(
       'Use a separate HTTPS player host without credentials, query or fragment.'
     );
-  // A redirect could forward the ticket in the fragment to a different site.
   const page = await http.fetch(player.href, { redirect: 'error' });
   expect(page.status).toBe(200);
   expect(page.headers.get('content-type')).toMatch(/^text\/html\b/i);
@@ -45,8 +44,6 @@ export async function checkRewardPlayer(
     new URL('/app-ads.txt', origins.apex),
     new URL('/ads.txt', origins.apex),
   ]) {
-    // The production apex redirects to the canonical web host. Only
-    // seller files can follow that single same-path redirect.
     const apex = file.origin === new URL(origins.apex).origin;
     let sellers = await http.fetch(file.href, {
       redirect: apex ? 'manual' : 'error',

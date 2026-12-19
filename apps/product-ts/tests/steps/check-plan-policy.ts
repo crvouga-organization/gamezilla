@@ -18,7 +18,6 @@ import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
 const DAY_MS = 86_400_000;
 
 export function checkPlanPolicy(raw: unknown, nowMs: number): void {
-  // The app's fallback policy would hide a corrupt setting from this probe.
   const parsed = validatePermissionPolicy(raw);
   if (!parsed.ok) throw new Error(parsed.issues.join(', '));
   const policy = policyAt(parsed.policy, nowMs);
