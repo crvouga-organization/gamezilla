@@ -178,3 +178,19 @@ test('title ownership follows the available task', () => {
     expect(pagePlan(task).title).toBe('header');
   }
 });
+
+test('report actions stay distinct from a plain block in keyed menus', () => {
+  const block = {
+    task: 'block',
+    label: 'Block',
+    run: () => undefined,
+  } as const;
+  const rows = [
+    optionPolicy(block, undefined),
+    ...['content', 'harassment', 'spam'].map((reportReason) =>
+      optionPolicy({ ...block, reportReason }, undefined)
+    ),
+  ];
+  expect(rows[0]?.id).toBe('block');
+  expect(new Set(rows.map((row) => row.id)).size).toBe(rows.length);
+});
