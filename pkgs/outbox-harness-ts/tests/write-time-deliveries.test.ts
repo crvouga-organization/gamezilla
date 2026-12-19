@@ -114,3 +114,32 @@ test('a consumer added later receives only events inside the reconciliation wind
     await h.db.disconnect();
   }
 });
+
+test('a duplicate event ID cannot route the stored message to a different type', async () => {
+  const h = await openDueWork();
+  try {
+    h.register(['ping-worker', 'pong-worker']);
+    await syncOutboxSubscriptions(h.db, h.deps);
+    await h.append({ id: 'same' });
+    await h.append({ id: 'same', kind: 'pong' });
+    expect((await drainOutbox(h.deps)).processed).toBe(1);
+    expect(h.seen).toEqual(['ping-worker:7']);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('a duplicate send cannot bring forward a scheduled event for a new subscriber', async () => {
+  const h = await openDueWork();
+  try {
+    await h.append({ id: 'scheduled', at: 5000 });
+    h.register(['ping-worker']);
+    await syncOutboxSubscriptions(h.db, h.deps);
+    await h.append({ id: 'scheduled' });
+    expect((await drainOutbox(h.deps)).processed).toBe(0);
+    h.advance(5000);
+    expect((await drainOutbox(h.deps)).processed).toBe(1);
+  } finally {
+    await h.db.disconnect();
+  }
+});

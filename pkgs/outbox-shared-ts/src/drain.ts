@@ -102,7 +102,7 @@ export async function drainOutbox(
 ): Promise<DrainOutboxResult> {
   const observe: ObserveOutboxPhase =
     deps.observePhase ?? ((_phase, run) => run());
-  kickRememberedPassOns(deps);
+  if (deps.causationIds === undefined) kickRememberedPassOns(deps);
   const claims = await claimDeliveries(deps, observe);
   const log = createLogger({
     name: 'outbox-drain',
@@ -174,11 +174,14 @@ async function deliverClaim(args: {
     commitClaim({ deps, claim, log, notifyUserIds: deliveryUsers, afterCommit })
   );
   for (const id of deliveryUsers) notifyUserIds.add(id);
-  await deps.afterDelivery?.({
-    ...result,
-    notifyUserIds: [...deliveryUsers].sort(),
-  });
-  await runPostCommitObservers(afterCommit, deps.db, log, claim.consumer_id);
+  try {
+    await deps.afterDelivery?.({
+      ...result,
+      notifyUserIds: [...deliveryUsers].sort(),
+    });
+  } finally {
+    await runPostCommitObservers(afterCommit, deps.db, log, claim.consumer_id);
+  }
   return result;
 }
 
@@ -292,14 +295,11 @@ async function commitPreparedClaim(
   args: ClaimCommitArgs,
   consumer: OutboxConsumerDef
 ): Promise<{ processed: number; exhausted: number }> {
-  const early = rememberedPassOn(args.claim.event_id, consumer.id);
+  if (args.deps.clock.now() >= Date.parse(args.claim.claimed_until))
+    return { processed: 0, exhausted: 0 };
+  const early = await rememberedPassOn(args.claim.event_id, consumer.id);
   if (early !== undefined)
-    return finishEarlyPassOn(
-      args,
-      consumer,
-      await early,
-      completePassedOnClaim
-    );
+    return finishEarlyPassOn(args, consumer, early, completePassedOnClaim);
   const { deps, claim, log } = args;
   let finish = (_success: boolean): void => undefined;
   try {
@@ -323,6 +323,7 @@ async function commitPreparedClaim(
     }
     if (consumer.writesNothing === true) {
       finish(true);
+      finish = () => undefined;
       return await completePassedOnClaim(args, consumer, prepared);
     }
     const result = await commitLockedTx(args, () => undefined, {
