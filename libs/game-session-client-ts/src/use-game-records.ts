@@ -23,6 +23,10 @@ import {
   type GameSessions,
   GameSessionsAttr,
 } from '@libs/game-session-shared-ts/game-session-state';
+import {
+  GameSessionTimesAttr,
+  type TurnTime,
+} from '@libs/game-session-shared-ts/game-session-times';
 import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import {
@@ -60,11 +64,13 @@ export type GameHistoryRecord = {
   readonly hand: string | null;
   readonly endedAt: string | null;
   readonly matched: boolean;
+  readonly hadStandIn?: boolean | undefined;
   readonly rewound?: true | undefined;
   readonly startedAt?: string | null;
   readonly ratingPool?: string | undefined;
   readonly pgn?: string;
   readonly actions?: readonly string[];
+  readonly turnTimes?: readonly (TurnTime | null | undefined)[] | undefined;
   readonly timeControl?: GameRecordMetadata['timeControl'];
   readonly untimed?: boolean;
   readonly clock?: string | undefined;
@@ -194,11 +200,13 @@ function useSpaceRecords(gameId: () => string) {
   const spaceGames = useFinishedSessions();
   const localSetups = useSpaceRoomSelector(GameSessionSetupsAttr.from);
   const localHands = useSpaceRoomSelector(GameSessionHandsAttr.from);
+  const times = useSpaceRoomSelector(GameSessionTimesAttr.from);
   const bookmarks = useArchiveBookmarks(myId, gameId);
   const localRecords = (sessions: GameSessions, gameRules: GamePositionRules) =>
     customRecords(sessions, {
       setups: localSetups(),
       hands: localHands(),
+      times: times(),
       gameRules,
       myId: myId(),
     });
@@ -327,6 +335,7 @@ function customRecords(
   context: {
     readonly setups: ReturnType<typeof GameSessionSetupsAttr.from>;
     readonly hands: ReturnType<typeof GameSessionHandsAttr.from>;
+    readonly times: ReturnType<typeof GameSessionTimesAttr.from>;
     readonly gameRules: GamePositionRules;
     readonly myId: string;
   }
@@ -372,7 +381,9 @@ function customRecords(
       endedAt: g.endedAt === null ? null : new Date(g.endedAt).toISOString(),
       matched: false,
       rewound: g.rewound,
+      hadStandIn: g.hadStandIn,
       actions: g.moves.map((move) => move.uci),
+      turnTimes: g.minutes > 0 ? context.times[g.id] : undefined,
       ...sessionClock(g),
     }));
 }

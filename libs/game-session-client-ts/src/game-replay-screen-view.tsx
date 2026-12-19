@@ -46,6 +46,7 @@ import {
   type GameHistoryPlayer,
   HistoryPlayers,
 } from './game-history-screen-view';
+import { clockText, type MoveTime, ReplayTime } from './replay-time';
 import { ReplayPrompt } from './session-companion';
 
 export type GameReplayPlayer = GameHistoryPlayer & {
@@ -57,6 +58,7 @@ export type GameReplayPlayer = GameHistoryPlayer & {
 };
 
 export type GameReplayMove = {
+  readonly time?: MoveTime | undefined;
   readonly label: string;
   readonly sideLabel?: string | undefined;
   readonly participant?: Participant | undefined;
@@ -267,13 +269,7 @@ function ReplayAvatar(props: {
 
 function finalClock(remainingMs: number | undefined): string | undefined {
   if (remainingMs === undefined) return undefined;
-  const ms = Math.ceil(remainingMs);
-  const minutes = Math.floor(ms / 60_000);
-  const seconds = String(Math.floor(ms / 1000) % 60).padStart(2, '0');
-  const fraction = String(ms % 1000)
-    .padStart(3, '0')
-    .replace(/0+$/, '');
-  return `${minutes}:${seconds}${fraction ? `.${fraction}` : ''}`;
+  return clockText(remainingMs);
 }
 
 type ReplaySeatProps = {
@@ -439,7 +435,14 @@ export function GameReplayScreenView(
       progress={<ShownPosition replay={props} />}
       hasReview={props.review != null}
       guidance={(seek) => (
-        <ReplayCompanion replay={props} openingPly={openingPly} onSeek={seek} />
+        <>
+          <ReplayTime moves={props.moves} ply={props.ply} seek={seek} />
+          <ReplayCompanion
+            replay={props}
+            openingPly={openingPly}
+            onSeek={seek}
+          />
+        </>
       )}
       analysis={(seek) => (
         <CompanionReviewCommands

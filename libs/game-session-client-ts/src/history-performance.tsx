@@ -22,8 +22,8 @@ import {
 } from './history-explorer';
 import { formGroups, hasForm } from './history-form';
 import { RatingBreakdown, ratingLabel } from './history-ratings';
-
 import { hasRivals, rivalGroups } from './history-rivals';
+import { HistoryTurns } from './history-turns';
 
 type Dimension =
   | 'form'
@@ -237,6 +237,9 @@ function Breakdown(props: BreakdownProps): JSX.Element {
       {(dimension) => (
         <>
           <BreakdownDescription dimension={dimension} />
+          <Show when={dimension === 'balance' && !props.view.label}>
+            <HistoryTurns rows={props.rows} onSelect={props.onSelect} />
+          </Show>
           <Show
             when={props.view.label}
             fallback={

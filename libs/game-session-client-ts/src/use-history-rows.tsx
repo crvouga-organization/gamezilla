@@ -7,6 +7,7 @@ import { recordOutcome, useGameRecordEnding } from './game-record-label';
 import { clockShare } from './history-clock';
 import { historyPositionIndex } from './history-explorer';
 import { ratingSample } from './history-ratings';
+import { longestOwnTurn } from './history-turns';
 import type { GameHistoryRecord, useGameRecords } from './use-game-records';
 
 type GamePresentationAt = ReturnType<ReturnType<typeof useGamePresentation>>;
@@ -54,6 +55,7 @@ function historyRow(
     outcome,
     team,
     clockShare: clockShare(record, seat?.remainingMs),
+    turnUse: longestOwnTurn(record, seat?.side),
     ratingSample: ratingSample(record, seat),
     ratingChange:
       outcome && outcome !== 'cancelled' ? seat?.ratingChange : null,

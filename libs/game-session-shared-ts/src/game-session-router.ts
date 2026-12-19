@@ -64,6 +64,7 @@ import {
   type GameSessions,
   GameSessionsAttr,
 } from './game-session-state';
+import { trackTurn } from './game-session-times';
 import {
   ChangeTournament,
   handleTournament,
@@ -221,6 +222,7 @@ function withGameSessions(
       {
         ...state,
         ...GameSessionsAttr(games),
+        ...trackTurn(state, games.current),
         ...GameSessionNoticeAttr({
           commandId: answer.commandId,
           reason: answer.reason,

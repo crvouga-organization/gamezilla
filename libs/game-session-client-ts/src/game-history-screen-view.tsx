@@ -65,6 +65,9 @@ export type GameHistoryRow = {
   readonly label: string;
   readonly winners?: readonly GameHistoryPlayer[] | undefined;
   readonly clockShare?: number | undefined;
+  readonly turnUse?:
+    | { readonly ply: number; readonly spentMs: number }
+    | undefined;
   readonly ratingSample?: RatingSample | undefined;
   readonly ratingChange?: number | null | undefined;
   readonly clock?: string | undefined;

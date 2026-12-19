@@ -91,17 +91,16 @@ export function fourSeatRoom() {
   let sequence = 0;
   const started = () => GameSessionsAttr.from(state).current;
   const current = () => present(started(), 'the current game session');
+  const apply = (events: readonly Message[]) => {
+    state = events.reduce((next, event) => module.reduce(next, event), state);
+  };
   const deliver = (actor: string, payload: Message, at = 0) => {
     const result = module.decide(
       state,
       { id: `four-${sequence++}`, ts: at, payload },
       actor
     );
-    if (result.ok)
-      state = result.events.reduce(
-        (next, event) => module.reduce(next, event),
-        state
-      );
+    if (result.ok) apply(result.events);
     return result;
   };
   const send = (actor: string, input: GameSessionInput, at = 0) =>
@@ -132,11 +131,17 @@ export function fourSeatRoom() {
     const change =
       module.connections.availabilityChange?.(state, value, at) ?? null;
     if (change === null) return [];
-    state = change.events.reduce(
-      (next, event) => module.reduce(next, event),
-      state
-    );
+    apply(change.events);
     return change.effects ?? [];
   };
-  return { current, send, fill, expire, deliver, away, available };
+  return {
+    current,
+    send,
+    fill,
+    expire,
+    deliver,
+    away,
+    available,
+    state: () => state,
+  };
 }
