@@ -16,6 +16,7 @@ import { injectInsert, injectUpdate } from './managed-columns';
 import type { MutationDb, MutationEnv } from './mutations-types';
 import { MutationError } from './mutations-types';
 import { changesOf, settlePredictedQuery } from './predicted-write';
+import { noteSaveWaveTable } from './save-confirm-wave';
 import type { QueryRow } from './v2';
 
 export type WriteCaptureBag = {
@@ -476,6 +477,9 @@ async function executeManagedWrite<T extends Record<string, unknown>>(
     request.table === 'billing_subscriptions'
   ) {
     bumpRequestReadVersion(deps.tx, 'access');
+  }
+  if (!NON_DOMAIN_WRITE_TABLES.has(request.table)) {
+    noteSaveWaveTable(deps.tx, request.table);
   }
   const fullReturning = isFullReturning(request.query);
   const sent = withReturning(rewriteManagedWrite(request, deps.env));

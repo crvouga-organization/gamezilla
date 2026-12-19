@@ -1,5 +1,6 @@
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/save-confirm-wave';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import * as z from 'zod';
 import { recordAttemptCompletion } from './attempt-completion';
@@ -130,16 +131,19 @@ export async function createContentAttempt(
       initial.issues[0]?.message ?? 'Choose a valid puzzle.'
     );
   const attempt = buildContentAttempt(ctx, args, source, game.rulesVersion);
-  await Promise.all([
-    insertContentAttempt(ctx, args, attempt),
-    insertStartingPosition(ctx, attempt, args.positionId, initial.state),
-    recordAttemptCompletion(ctx, {
-      attempt,
-      positionId: args.positionId,
-      game,
-      definition: source.definition,
-      state: initial.state,
-      hintsUsed: 0,
-    }),
-  ]);
+  await finishWriteWave(
+    ctx.tx,
+    Promise.all([
+      insertContentAttempt(ctx, args, attempt),
+      insertStartingPosition(ctx, attempt, args.positionId, initial.state),
+      recordAttemptCompletion(ctx, {
+        attempt,
+        positionId: args.positionId,
+        game,
+        definition: source.definition,
+        state: initial.state,
+        hintsUsed: 0,
+      }),
+    ])
+  );
 }

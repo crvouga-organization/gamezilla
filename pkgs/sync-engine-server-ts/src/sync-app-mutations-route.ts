@@ -1,3 +1,4 @@
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { bindIdentity } from '@pkgs/observability-root-shared-ts/identity-scope';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
@@ -22,46 +23,47 @@ import {
 import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import type { Hono } from 'hono';
+import type { Context, Hono } from 'hono';
 import { isAuthErrorBody } from './auth-error';
 import { syncBodyCap } from './body-cap';
 import { countMutationReplays } from './count-mutation-replays';
 import type { MutationLifecycle } from './mutation-lifecycle';
 import { publishPushMessages } from './notify-channels';
-import { parseMutationsBatchBody } from './parse-batch-body';
+import {
+  type MutationsBatchBody,
+  parseMutationsBatchBody,
+} from './parse-batch-body';
 import { prepareMutationPush } from './prepare-mutation-push';
 import { processMutationsBatch } from './process-mutations-batch';
 import type { MutationRow } from './replay-mutation';
 import type { SyncSqlVariables } from './resolve-request-sql';
 import { resolveRequestSql } from './resolve-request-sql';
 import { retryMutationTransaction } from './retry-mutation-transaction';
+import { openSaveWave } from './save-wave';
 import type { SyncAppAuth } from './sync-app-auth';
 import { assertSyncProtocol } from './sync-protocol-gate';
 
-async function prepareMutationNotify(
-  deps: MountMutationsRouteDeps,
-  auth: SyncAppAuth,
-  mutationRows: readonly MutationRow[],
-  db: SqlClient
-) {
-  return countMutationReplays(mutationRows.length, () =>
-    retryMutationTransaction(db, (tx) =>
-      prepareMutationNotifyIn(
-        deps,
-        auth,
-        mutationRows,
-        withScopedRequestCache(tx)
-      )
-    )
-  );
+class SaveAuthRejected extends Error {
+  readonly body: AuthErrorBody;
+
+  constructor(body: AuthErrorBody) {
+    super('auth');
+    this.name = 'SaveAuthRejected';
+    this.body = body;
+  }
 }
 
 async function prepareMutationNotifyIn(
   deps: MountMutationsRouteDeps,
-  auth: SyncAppAuth,
+  auth: SyncAppAuth | Promise<SyncAppAuth>,
   mutationRows: readonly MutationRow[],
   tx: SqlClient
 ) {
+  openSaveWave(tx, {
+    topicMap: deps.topicMap,
+    now: deps.now,
+    onFinalQuerySent: () => schedulePipelinedCommit(tx),
+  });
   const result = await processMutationsBatch(
     {
       transaction: tx,
@@ -82,13 +84,14 @@ async function prepareMutationNotifyIn(
       ...(deps.executors === undefined ? {} : { executors: deps.executors }),
     },
     async ({ applied }) => {
+      const settled = await auth;
       if (deps.pubsub === undefined || applied.length === 0) {
         schedulePipelinedCommit(tx);
         return undefined;
       }
       return prepareMutationPush({
         db: tx,
-        auth,
+        auth: settled,
         captures: applied.map((item) => item.capture),
         topicMap: deps.topicMap,
         rowImageFanout: deps.rowImageFanout === true,
@@ -102,7 +105,8 @@ async function prepareMutationNotifyIn(
 
 export type MountMutationsRouteDeps = MutationLifecycle & {
   readonly resolveAuth: (
-    request: Request
+    request: Request,
+    sql?: SqlClient
   ) => Promise<SyncAppAuth | AuthErrorBody>;
   readonly getSql: () => SqlClient;
   readonly mutations: MutationRegistry;
@@ -123,7 +127,7 @@ export type MountMutationsRouteDeps = MutationLifecycle & {
   ) => Promise<void>;
 };
 
-type MutationNotification = Awaited<ReturnType<typeof prepareMutationNotify>>;
+type MutationNotification = Awaited<ReturnType<typeof prepareMutationNotifyIn>>;
 
 async function notifyAfterCommit(
   deps: MountMutationsRouteDeps,
@@ -161,57 +165,151 @@ async function notifyAfterCommit(
   await Promise.all([publishWork, postCommitWork]);
 }
 
+type MutationsContext = Context<{ Variables: SyncSqlVariables }>;
+
+function isSavableBatch(
+  parsed: MutationsBatchBody | null
+): parsed is MutationsBatchBody {
+  return parsed !== null && parsed.mutations.length <= MAX_MUTATIONS_BATCH;
+}
+
+async function authFailureResponse(
+  c: MutationsContext,
+  deps: MountMutationsRouteDeps,
+  parsed: MutationsBatchBody | null
+): Promise<Response> {
+  const auth = await deps.resolveAuth(c.req.raw);
+  if (isAuthErrorBody(auth)) return c.json(auth, 401);
+  if (parsed === null) return c.json({ error: 'invalid_batch' }, 400);
+  return c.json({ error: 'batch_too_large' }, 413);
+}
+
+function unreplayedBatch(): MutationNotification {
+  return {
+    result: {
+      ok: true,
+      verdicts: [],
+      applied: [],
+      ackSeq: 0,
+      accepted: 0,
+    },
+    push: undefined,
+  };
+}
+
+async function replayMutationsOnce(input: {
+  readonly c: MutationsContext;
+  readonly deps: MountMutationsRouteDeps;
+  readonly db: SqlClient;
+  readonly parsed: MutationsBatchBody;
+  readonly rememberAuth: (auth: SyncAppAuth) => void;
+}): Promise<MutationNotification> {
+  const { c, deps, db, parsed, rememberAuth } = input;
+  return retryMutationTransaction(db, async (tx) => {
+    const scoped = withScopedRequestCache(tx);
+    const authP = deps.resolveAuth(c.req.raw, scoped).then((auth) => {
+      if (isAuthErrorBody(auth)) throw new SaveAuthRejected(auth);
+      return auth;
+    });
+    const notified = await prepareMutationNotifyIn(
+      deps,
+      authP,
+      parsed.mutations,
+      scoped
+    );
+    rememberAuth(await authP);
+    return notified;
+  });
+}
+
+async function runMutationBatch(
+  c: MutationsContext,
+  deps: MountMutationsRouteDeps,
+  db: SqlClient,
+  parsed: MutationsBatchBody
+): Promise<
+  | {
+      readonly ok: true;
+      readonly auth: SyncAppAuth;
+      readonly notified: MutationNotification;
+    }
+  | { readonly ok: false; readonly response: Response }
+> {
+  let auth: SyncAppAuth | undefined;
+  let rejected: AuthErrorBody | undefined;
+  const notified = await countMutationReplays(parsed.mutations.length, () =>
+    replayMutationsOnce({
+      c,
+      deps,
+      db,
+      parsed,
+      rememberAuth: (settled) => {
+        auth = settled;
+      },
+    }).catch((error: unknown) => {
+      if (!(error instanceof SaveAuthRejected)) throw error;
+      rejected = error.body;
+      return unreplayedBatch();
+    })
+  );
+  if (rejected !== undefined) {
+    return { ok: false, response: c.json(rejected, 401) };
+  }
+  return { ok: true, auth: present(auth, 'settled save auth'), notified };
+}
+
+function acceptedMutationResponse(
+  c: MutationsContext,
+  deps: MountMutationsRouteDeps,
+  notified: MutationNotification
+): Response {
+  const { result, push } = notified;
+  return c.json(
+    {
+      ok: result.ok,
+      serverTimeMs: deps.now(),
+      verdicts: result.verdicts,
+      ackSeq: result.ackSeq,
+      ...(push === undefined
+        ? {}
+        : { topicPushSeqs: Object.fromEntries(push.pushSeqs) }),
+      protocol: SYNC_PROTOCOL_VERSION,
+    },
+    200
+  );
+}
+
+async function postMutations(
+  c: MutationsContext,
+  deps: MountMutationsRouteDeps
+): Promise<Response> {
+  const db = resolveRequestSql(c, deps.getSql);
+  const protocolErr = assertSyncProtocol(c.req.raw);
+  if (protocolErr !== null) return c.json(protocolErr, 401);
+  const parsed = parseMutationsBatchBody(await c.req.json().catch(() => null));
+  if (!isSavableBatch(parsed)) return authFailureResponse(c, deps, parsed);
+  const saved = await runMutationBatch(c, deps, db, parsed);
+  if (!saved.ok) return saved.response;
+  bindIdentity({
+    userId: saved.auth.accountId ?? saved.auth.actorId,
+    deviceId: saved.auth.deviceId,
+  });
+  const settle = deps.settleCommitted ?? ((followOn) => followOn());
+  await settle(() =>
+    notifyAfterCommit(deps, {
+      db: withScopedRequestCache(db),
+      auth: saved.auth,
+      notified: saved.notified,
+    })
+  );
+  return acceptedMutationResponse(c, deps, saved.notified);
+}
+
 export function mountMutationsRoute(
   app: Hono<{ Variables: SyncSqlVariables }>,
   deps: MountMutationsRouteDeps
 ): void {
-  app.post('/mutations', syncBodyCap(MAX_MUTATIONS_BODY_BYTES), async (c) => {
-    const db = resolveRequestSql(c, deps.getSql);
-    const protocolErr = assertSyncProtocol(c.req.raw);
-    if (protocolErr !== null) return c.json(protocolErr, 401);
-    const auth = await deps.resolveAuth(c.req.raw);
-    if (isAuthErrorBody(auth)) {
-      return c.json(auth, 401);
-    }
-    bindIdentity({
-      userId: auth.accountId ?? auth.actorId,
-      deviceId: auth.deviceId,
-    });
-    const body = await c.req.json().catch(() => null);
-    const parsed = parseMutationsBatchBody(body);
-    if (parsed === null) {
-      return c.json({ error: 'invalid_batch' }, 400);
-    }
-    if (parsed.mutations.length > MAX_MUTATIONS_BATCH) {
-      return c.json({ error: 'batch_too_large' }, 413);
-    }
-    const notified = await prepareMutationNotify(
-      deps,
-      auth,
-      parsed.mutations,
-      db
-    );
-    const { result, push } = notified;
-    const settle = deps.settleCommitted ?? ((followOn) => followOn());
-    await settle(() =>
-      notifyAfterCommit(deps, {
-        db: withScopedRequestCache(db),
-        auth,
-        notified,
-      })
-    );
-    return c.json(
-      {
-        ok: result.ok,
-        serverTimeMs: deps.now(),
-        verdicts: result.verdicts,
-        ackSeq: result.ackSeq,
-        ...(push !== undefined
-          ? { topicPushSeqs: Object.fromEntries(push.pushSeqs) }
-          : {}),
-        protocol: SYNC_PROTOCOL_VERSION,
-      },
-      200
-    );
-  });
+  app.post('/mutations', syncBodyCap(MAX_MUTATIONS_BODY_BYTES), (c) =>
+    postMutations(c, deps)
+  );
 }

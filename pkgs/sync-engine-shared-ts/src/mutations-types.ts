@@ -56,6 +56,10 @@ type MutationRun<A> = {
   bivarianceHack(ctx: MutationCtx, args: A): Promise<void>;
 }['bivarianceHack'];
 
+type MutationReadAhead<A> = {
+  bivarianceHack(tx: MutationDb, args: A): void;
+}['bivarianceHack'];
+
 export type ServerMutationAction = {
   readonly kind: 'open_url';
   readonly lifetimeMs: number;
@@ -74,6 +78,8 @@ export type Mutation<A> = {
   readonly contentRulesTime?: 'created' | 'replayed';
   readonly requiresOnline?: boolean;
   readonly startedByApp?: boolean;
+  readonly readAhead?: MutationReadAhead<A>;
+  readonly sealsAtWrite?: boolean;
   readonly run: MutationRun<A>;
 };
 

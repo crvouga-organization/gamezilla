@@ -1,7 +1,14 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import type {
+  MutationCtx,
+  MutationDb,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { rememberRead } from '@pkgs/sync-engine-shared-ts/remember-read';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+import type * as z from 'zod';
 import { readContentAttempt } from './attempt-store';
+import type { ContentAttempt } from './attempt-types';
 import {
   requireAuthorOfDocument,
   scopedMutationDecider,
@@ -13,47 +20,125 @@ import {
   readContentDraft,
   requireDraftOf,
 } from './content-store';
+import type { ContentDocument, ContentDraft } from './content-types';
 import { contentId } from './content-types';
 import { attemptStartSchema, createContentAttempt } from './create-attempt';
+
+function isContentDocument(value: unknown): value is ContentDocument | null {
+  return (
+    value === null ||
+    (typeof value === 'object' &&
+      value !== null &&
+      'id' in value &&
+      'owner_id' in value)
+  );
+}
+
+function isContentDraft(value: unknown): value is ContentDraft | null {
+  return (
+    value === null ||
+    (typeof value === 'object' &&
+      value !== null &&
+      'id' in value &&
+      'document_id' in value)
+  );
+}
+
+function isContentAttempt(value: unknown): value is ContentAttempt | null {
+  return (
+    value === null ||
+    (typeof value === 'object' &&
+      value !== null &&
+      'id' in value &&
+      'puzzle_id' in value)
+  );
+}
+
+const playtestStartArgs = attemptStartSchema
+  .extend({ documentId: contentId, draftId: contentId })
+  .strict();
+
+type PlaytestStartArgs = z.infer<typeof playtestStartArgs>;
+
+function readPlaytestAhead(tx: MutationDb, args: PlaytestStartArgs): void {
+  void rememberRead(
+    tx,
+    `puzzle-content-document:${args.documentId}`,
+    () => readContentDocument(tx, args.documentId),
+    isContentDocument
+  );
+  void rememberRead(
+    tx,
+    `puzzle-content-draft:${args.draftId}`,
+    () => readContentDraft(tx, args.draftId),
+    isContentDraft
+  );
+  void rememberRead(
+    tx,
+    `puzzle-content-attempt:${args.attemptId}`,
+    () => readContentAttempt(tx, args.attemptId),
+    isContentAttempt
+  );
+}
+
+async function runPlaytestStart(
+  puzzleContents: PuzzleContentCatalog,
+  baseCtx: MutationCtx,
+  args: PlaytestStartArgs
+): Promise<void> {
+  const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };
+  const [rawDoc, rawDraft, existingAttempt, decider] = await Promise.all([
+    rememberRead(
+      ctx.tx,
+      `puzzle-content-document:${args.documentId}`,
+      () => readContentDocument(ctx.tx, args.documentId),
+      isContentDocument
+    ),
+    rememberRead(
+      ctx.tx,
+      `puzzle-content-draft:${args.draftId}`,
+      () => readContentDraft(ctx.tx, args.draftId),
+      isContentDraft
+    ),
+    rememberRead(
+      ctx.tx,
+      `puzzle-content-attempt:${args.attemptId}`,
+      () => readContentAttempt(ctx.tx, args.attemptId),
+      isContentAttempt
+    ),
+    scopedMutationDecider(ctx),
+  ]);
+  const doc = await requireAuthorOfDocument(
+    ctx,
+    rawDoc,
+    PERMISSION.puzzlesPlaytestContent,
+    decider
+  );
+  const draft = requireDraftOf(doc, rawDraft);
+  await createContentAttempt(
+    ctx,
+    args,
+    {
+      puzzleId: doc.id,
+      sourceId: draft.id,
+      gameId: doc.game_id,
+      definition: draft.definition,
+      mode: 'playtest',
+      packRevisionId: null,
+      rulesVersion: contentGame(ctx.puzzleContents, doc.game_id).rulesVersion,
+    },
+    existingAttempt
+  );
+}
 
 export const startPuzzlePlaytestMutation = (
   puzzleContents: PuzzleContentCatalog
 ) =>
   defineMutation({
     name: 'startPuzzlePlaytest',
+    sealsAtWrite: true,
     retainRowsOnRejection: true,
-    args: attemptStartSchema
-      .extend({ documentId: contentId, draftId: contentId })
-      .strict(),
-    async run(baseCtx, args) {
-      const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };
-      const [rawDoc, rawDraft, existingAttempt, decider] = await Promise.all([
-        readContentDocument(ctx.tx, args.documentId),
-        readContentDraft(ctx.tx, args.draftId),
-        readContentAttempt(ctx.tx, args.attemptId),
-        scopedMutationDecider(ctx),
-      ]);
-      const doc = await requireAuthorOfDocument(
-        ctx,
-        rawDoc,
-        PERMISSION.puzzlesPlaytestContent,
-        decider
-      );
-      const draft = requireDraftOf(doc, rawDraft);
-      await createContentAttempt(
-        ctx,
-        args,
-        {
-          puzzleId: doc.id,
-          sourceId: draft.id,
-          gameId: doc.game_id,
-          definition: draft.definition,
-          mode: 'playtest',
-          packRevisionId: null,
-          rulesVersion: contentGame(ctx.puzzleContents, doc.game_id)
-            .rulesVersion,
-        },
-        existingAttempt
-      );
-    },
+    args: playtestStartArgs,
+    readAhead: readPlaytestAhead,
+    run: (baseCtx, args) => runPlaytestStart(puzzleContents, baseCtx, args),
   });

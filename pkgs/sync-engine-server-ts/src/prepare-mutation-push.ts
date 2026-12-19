@@ -19,6 +19,7 @@ import {
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
 import { allocateTopicPushSeqs } from './allocate-topic-push-seq';
+import { stagedTopicPushSeqs } from './save-wave';
 
 function byIdFor(
   imagesByTable: Map<string, Map<string, QueryRow>>,
@@ -288,12 +289,16 @@ export async function prepareMutationPush(args: {
     ctx,
     rowImageFanout: args.rowImageFanout,
   });
-  const pushSeqs = await allocateTopicPushSeqs(
-    db,
-    topics,
-    args.now,
-    args.onFinalQuerySent
-  );
+  const staged = stagedTopicPushSeqs(db);
+  const pushSeqs =
+    staged !== undefined
+      ? await staged
+      : await allocateTopicPushSeqs(
+          db,
+          topics,
+          args.now,
+          args.onFinalQuerySent
+        );
   return {
     tables: capture.tables,
     pushSeqs,
