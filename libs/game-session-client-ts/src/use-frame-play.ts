@@ -1,7 +1,11 @@
-import { gameSessionCancelRefusal } from '@libs/game-session-shared-ts/game-session-refusal';
+import {
+  gameSessionAwayClaimAt,
+  gameSessionCancelRefusal,
+} from '@libs/game-session-shared-ts/game-session-refusal';
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import { canTakeBack } from '@libs/game-session-shared-ts/game-session-takeback';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import type { SessionPosition } from '@pkgs/game-ui-client-ts/game-activity';
 import {
   useGamePresentation,
@@ -70,6 +74,28 @@ function drawFacts(
   };
 }
 
+function useCanClaimWin(model: GameSessionFrameModel): Accessor<boolean> {
+  const deadline = createMemo(() => {
+    const game = model.current();
+    const side = model.mySide();
+    if (
+      game === null ||
+      side === null ||
+      !model.sharedAvailable() ||
+      !model.canPlay()
+    )
+      return null;
+    return gameSessionAwayClaimAt(game, side, model.awaySince);
+  });
+  return createTimedValue(
+    (now) => {
+      const at = deadline();
+      return at !== null && now >= at;
+    },
+    (ready) => (ready ? null : deadline())
+  );
+}
+
 export function useFramePlay(
   model: GameSessionFrameModel,
   board: FrameBoard,
@@ -84,6 +110,7 @@ export function useFramePlay(
     model.sharedAvailable() ? awayOpponent(model) : null
   );
   const awayName = usePersonName(() => away() ?? '');
+  const canClaimWin = useCanClaimWin(model);
   const offerer = createMemo(() => {
     const by = model.current()?.drawOfferedBy ?? '';
     return by === '' || by === model.myId() ? null : by;
@@ -107,7 +134,7 @@ export function useFramePlay(
         by === null ? null : { person: by, plainName: offererName() },
       away:
         person === null ? null : { person, plainName: awayName(), twoSided },
-      canClaimWin: person !== null && model.canPlay() && twoSided,
+      canClaimWin: canClaimWin(),
       ...frameResignFacts(model, game),
       canTakeBack:
         live() && model.canPlay() && undo() && !frameViewerHeld(model),

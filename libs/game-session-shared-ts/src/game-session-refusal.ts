@@ -19,6 +19,7 @@ import {
   gameSessionSharesBoard,
   gameSessionStartable,
   gameSessionTerminal,
+  otherGameSessionSide,
 } from './game-session-state';
 
 export const GAME_SESSION_AWAY_CLAIM_MS = 60_000;
@@ -267,6 +268,19 @@ export function gameSessionCancelRefusal(
   return game.moves.length >= game.sides.length ? 'resign instead' : '';
 }
 
+export function gameSessionAwayClaimAt(
+  game: GameSession,
+  side: GameSessionSide,
+  awaySince: GameSessionRoom['awaySince']
+): number | null {
+  if (game.status !== 'active' || game.sides.length !== 2) return null;
+  const opponent = game[otherGameSessionSide(side)];
+  if (opponent.kind !== 'person') return null;
+  const since = awaySince(opponent.person);
+  if (since === null) return null;
+  return Math.max(game.startedAt ?? since, since) + GAME_SESSION_AWAY_CLAIM_MS;
+}
+
 function claimWinRefusal(
   game: GameSession,
   actor: string,
@@ -274,19 +288,8 @@ function claimWinRefusal(
 ): string {
   const side = gameSessionPersonSide(game, actor);
   if (side === null) return 'not a participant';
-  if (game.sides.length > 2) return 'may still return';
-  return game.sides
-    .filter((other) => other !== side)
-    .some((other) => {
-      const participant = game[other];
-      const since =
-        participant.kind === 'person'
-          ? room.awaySince(participant.person)
-          : null;
-      return since !== null && room.now - since >= GAME_SESSION_AWAY_CLAIM_MS;
-    })
-    ? ''
-    : 'may still return';
+  const at = gameSessionAwayClaimAt(game, side, room.awaySince);
+  return at !== null && room.now >= at ? '' : 'may still return';
 }
 
 function drawOfferRefusal(
