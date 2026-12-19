@@ -19,6 +19,9 @@ test('every profile snapshot carries the current username uniqueness value', asy
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await reconcileSqliteSchema(db, registerTables(PROFILE_TABLES));
+  await db.run(
+    sql`CREATE TABLE friends_blocks (blocker_id TEXT, blocked_id TEXT, deleted_at TEXT)`
+  );
   const env = {
     actorId: 'alice',
     deviceId: 'laptop',
@@ -30,7 +33,22 @@ test('every profile snapshot carries the current username uniqueness value', asy
   };
   try {
     await ensureProfileMutation.run({ tx: db, env }, { username: 'alice_old' });
-    await claimUsernameMutation.run({ tx: db, env }, { username: 'ALICE_NEW' });
+    await ensureProfileMutation.run({ tx: db, env }, { username: 'overwrite' });
+    expect(
+      await db.query(
+        sql<{ username: string }>`SELECT username FROM profile WHERE id='alice'`
+      )
+    ).toEqual([{ username: 'alice_old' }]);
+    await expect(
+      claimUsernameMutation.run({ tx: db, env }, { username: 'ALICE_NEW' })
+    ).rejects.toThrow('recently');
+    await claimUsernameMutation.run(
+      {
+        tx: db,
+        env: { ...env, now: () => new Date(1_700_000_000_000 + 86400000) },
+      },
+      { username: 'ALICE_NEW' }
+    );
     const context = {
       db: {
         query: (q: Sql<unknown>) => db.query(sql<QueryRow>`${q}`),

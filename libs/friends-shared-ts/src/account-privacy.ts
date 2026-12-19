@@ -16,6 +16,11 @@ export const FRIENDS_PRIVACY: AccountPrivacyContribution = {
         Record<string, unknown>
       >`SELECT from_user_id, to_user_id, status, message, created_at, responded_at FROM friends_requests WHERE (from_user_id = ${env.actorId} OR to_user_id = ${env.actorId}) AND deleted_at IS NULL`
     ),
+    reports: await tx.query(
+      sql<
+        Record<string, unknown>
+      >`SELECT subject_id, target_kind, target_id, reason, created_at FROM friends_reports WHERE reporter_id = ${env.actorId}`
+    ),
     blocks: await tx.query(
       sql<
         Record<string, unknown>
@@ -54,6 +59,9 @@ export const FRIENDS_PRIVACY: AccountPrivacyContribution = {
     );
     await tx.run(
       sql`UPDATE friends_friendships SET user_low = ${null}, user_high = ${null}, source_request_id = ${null} WHERE user_low = ${env.actorId} OR user_high = ${env.actorId}`
+    );
+    await tx.run(
+      sql`DELETE FROM friends_reports WHERE friends_reports.reporter_id = ${env.actorId} OR friends_reports.subject_id = ${env.actorId}`
     );
     await tx.run(
       sql`UPDATE friends_blocks SET blocker_id = ${null}, blocked_id = ${null} WHERE blocker_id = ${env.actorId} OR blocked_id = ${env.actorId}`

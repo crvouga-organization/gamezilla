@@ -149,6 +149,7 @@ export const FRIENDS_TOPIC_MAP = {
       ];
     },
   },
+  friends_reports: { topics: () => [] },
   friends_blocks: {
     topics(row) {
       return [

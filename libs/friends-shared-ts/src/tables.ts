@@ -39,7 +39,31 @@ export const friendsBlocks = defineTable({
   indexes: [['blocked_id', 'blocker_id']],
 });
 
+export const friendsReports = defineTable({
+  domain: 'friends',
+  name: 'friends_reports',
+  columns: {
+    reporter_id: 'text',
+    subject_id: 'text',
+    reason: 'text',
+    target_kind: 'text',
+    target_id: 'text',
+    evidence: 'text',
+    detail: 'text',
+    decision: 'text',
+    reviewed_at: 'timestamp',
+    review_key: 'text',
+  },
+  uniqueIndexes: [['reporter_id', 'subject_id', 'target_kind', 'target_id']],
+  indexes: [
+    ['subject_id', 'created_at'],
+    ['decision', 'created_at'],
+    ['reporter_id', 'created_at'],
+  ],
+});
+
 export const FRIENDS_TABLES = [
+  friendsReports,
   friendsRequests,
   friendsFriendships,
   friendsBlocks,

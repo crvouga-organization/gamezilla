@@ -13,6 +13,7 @@ import type { ProductHarness } from '@libs/harness-ts/harness';
 import { accountIdOf } from '@libs/harness-ts/identity';
 import { backToTabs } from '@libs/harness-ts/shell-actions';
 import { recordingRun } from '@libs/harness-ts/spec-world';
+import { ageUsername } from '@libs/profile-harness-ts/age-username';
 import '@libs/profile-harness-ts/profile.steps';
 import { readProfileTabUsername } from '@libs/profile-harness-ts/profile-ui-reads';
 import { matchStep } from '@pkgs/gherkin-shared-ts/registry';
@@ -37,6 +38,7 @@ test('Bob claims his shared-stack name once and Alice blocks that profile', asyn
   await using s = await openHarness();
   await s.apply(signInWithGoogle, 'alice');
   await s.apply(signInWithGoogle, 'bob');
+  await s.apply(ageUsername, 'bob');
   const alice = await s.read(accountIdOf, 'alice');
   const bob = await s.read(accountIdOf, 'bob');
   if (alice === null || bob === null)

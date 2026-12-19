@@ -46,11 +46,8 @@ const PEOPLE: readonly RecommendedFriend[] = [
     { code: 'played_together' },
   ]),
   suggestion('21', 'dana_r', [
-    {
-      code: 'same_city',
-      label: writtenText('placeName', 'Portland') ?? undefined,
-    },
-    { code: 'nearby', count: 8 },
+    { code: 'shared_space', count: 1 },
+    { code: 'same_play_style' },
   ]),
   suggestion('22', 'lee_wins', [
     { code: 'mutual_friends', count: 1 },
@@ -58,7 +55,7 @@ const PEOPLE: readonly RecommendedFriend[] = [
     { code: 'same_play_style' },
   ]),
   suggestion('23', 'harper_k', [
-    { code: 'nearby', count: 8 },
+    { code: 'played_together', count: 8 },
     { code: 'mutual_friends', count: 2 },
   ]),
 ];
@@ -141,7 +138,7 @@ type Story = StoryObj<typeof meta>;
 /**
  * The person's own Friends tab: the rooms friends are playing in, their
  * friends, then "People you may know", each suggestion with why (mutual
- * friends, played together, same city, a shared game) and Add.
+ * friends, played together, similar play style, a shared game) and Add.
  */
 export const WithSuggestions: Story = {};
 

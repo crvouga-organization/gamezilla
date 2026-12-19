@@ -54,6 +54,9 @@ test('two deleted profiles can be synchronized to the same device', async () => 
         sql`INSERT INTO profile (id, username, username_norm, deleted_at) VALUES (${id}, ${id}, ${id}, ${deleted})`
       );
     }
+    await db.run(
+      sql`CREATE TABLE friends_blocks (blocker_id TEXT, blocked_id TEXT, deleted_at TEXT)`
+    );
     const snapshot = await profilesByIds.run(
       {
         db: { query: (statement) => db.query(sql<QueryRow>`${statement}`) },
