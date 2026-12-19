@@ -9,7 +9,7 @@ const meta = {
   component: GatedView,
   tags: ['autodocs'],
   decorators: [withToolbar],
-  parameters: { controls: { exclude: ['children'] } },
+  parameters: { appRouter: true, controls: { exclude: ['children'] } },
   argTypes: {
     access: {
       control: 'inline-radio',

@@ -23,12 +23,12 @@ function AppBackdrop() {
     <Region purpose="recovery" dataSet={{ screen: 'chess-lobby' }}>
       <Empty
         scope="page"
-        title="The app"
-        body="Whatever was on screen when the bug report opened stays behind it."
+        title="Blitz chess"
+        body="Three minutes per player. No increment."
       />
-      <Section purpose="sequence" testId="demo-lobby-controls">
+      <Section purpose="connection" testId="demo-lobby-controls">
         <Narrative purpose="body" testId="demo-lobby-title">
-          Blitz Match Lobby
+          Choose how to play
         </Narrative>
         <Action
           scope="step"

@@ -253,10 +253,12 @@ export function renderAuthorStory(
         playable: args.playable,
       })}
       history={slot('history') ?? <StoryDraftHistory />}
-      stage={slot('stage') ?? <StoryCountingEditor target="7" />}
-      preview={
-        slot('preview') ?? <StoryCountingPlayer state="count:0" disabled />
+      stage={
+        slot('stage') ?? (
+          <StoryCountingEditor target="7" disabled={args.disabled} />
+        )
       }
+      preview={slot('preview') ?? <StoryCountingPlayer count={0} disabled />}
       keptCopies={
         slot('keptCopies') ?? <StoryCopies onSelect={() => setCopying(true)} />
       }

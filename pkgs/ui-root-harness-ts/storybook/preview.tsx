@@ -74,7 +74,13 @@ function withOptionalRouter(
   shellStory: ShellStory,
   story: () => JSX.Element
 ): JSX.Element {
-  if (parameters['appRouter'] !== true) return story();
+  if (parameters['appRouter'] !== true) {
+    return parameters['appViewport'] === true ? (
+      <ProductExample>{story()}</ProductExample>
+    ) : (
+      story()
+    );
+  }
   const Shell = parameters['productShell'];
   if (!isProductShell(Shell))
     throw new Error('Product shell preview annotation is missing');

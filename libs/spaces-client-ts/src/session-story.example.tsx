@@ -10,7 +10,7 @@ import {
   StorySpaceFrame,
   storyViewerPeople,
 } from './space-screen-chrome-story.example';
-import { AVERY, GAMES } from './spaces-story.example';
+import { AVERY, LAUNCHER_GAMES } from './spaces-story.example';
 
 export type SessionArgs = Omit<
   Parameters<typeof SpaceControlSession>[0],
@@ -66,7 +66,7 @@ export function SessionStory(input: {
         controllerAbsent={args.controllerAbsent === true}
       >
         <SpaceHomeScreenView
-          games={GAMES}
+          games={LAUNCHER_GAMES}
           can={viewpoint().can}
           onSelectGame={() => undefined}
         />

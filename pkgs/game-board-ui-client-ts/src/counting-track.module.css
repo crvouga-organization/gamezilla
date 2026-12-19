@@ -1,0 +1,34 @@
+.track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ui-space-2);
+  width: min(100%, 28rem);
+  margin-inline: auto;
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-color-surface-secondary);
+  box-shadow: var(--ui-elev-inset);
+}
+
+.step {
+  display: grid;
+  place-items: center;
+  min-height: clamp(2.75rem, 8dvh, 5rem);
+  border: 1px solid var(--ui-color-border-subtle);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-tint-subtle);
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-2xl);
+  font-weight: var(--ui-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.step[data-current="true"] {
+  background: var(--ui-color-primary);
+  color: var(--ui-color-on-primary);
+}
+
+.step:last-child:not([data-current="true"]) {
+  background: var(--ui-color-success-surface);
+  border: 2px solid var(--ui-color-success);
+}

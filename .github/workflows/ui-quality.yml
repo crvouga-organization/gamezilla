@@ -9,6 +9,14 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened]
     paths:
+      - 'libs/*-client-ts/src/**'
+      - 'pkgs/*-client-ts/src/**'
+      - 'pkgs/*-client-ts/*.css'
+      - 'apps/*-client-ts/src/**'
+      - 'pkgs/ui-root-harness-ts/storybook/**'
+      - 'pkgs/ui-root-harness-ts/scripts/storybook-*.ts'
+      - 'pkgs/ui-quality-shared-ts/**'
+      - 'pkgs/ui-root-shared-ts/src/**'
       - 'pkgs/ui-quality-harness-ts/**'
       - '.github/workflows/ui-quality.yml'
   workflow_dispatch:
@@ -36,7 +44,7 @@ on:
         default: ''
 
 concurrency:
-  group: ui-quality-${{ github.event.pull_request.number || github.ref }}-${{ inputs.scope || 'screens' }}
+  group: ui-quality-${{ github.event.pull_request.number || github.ref }}-${{ inputs.scope || 'all' }}
   cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 permissions:
@@ -47,7 +55,7 @@ env:
   TURBO_UI: stream
   TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
   SECRETS_ENV: dev
-  UICLIP_SCOPE: ${{ inputs.scope || 'screens' }}
+  UICLIP_SCOPE: ${{ inputs.scope || 'all' }}
   UICLIP_PATTERN: ${{ inputs.pattern || '' }}
   UICLIP_MAX_SHARDS: ${{ inputs.max_shards || '18' }}
   UICLIP_PAGE_CONCURRENCY: ${{ inputs.page_concurrency || '4' }}
@@ -121,11 +129,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 1
+          fetch-depth: 2
       - uses: ./.github/actions/setup
         timeout-minutes: ${{ fromJSON(steps.budget.outputs.minutes) }}
         with:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
           tools: bun node gh
           generate: runtime
       - name: Restore cached UIClip vision ONNX
@@ -142,9 +151,21 @@ jobs:
           path: pkgs/ui-quality-harness-ts/.cache/uiclip/models/text
       - name: Build static Storybook
         run: bun run storybook:build
+      - name: Verify Storybook coverage
+        run: |
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            # The first parent of the PR merge commit is the tested base.
+            git diff --name-only -z HEAD^1 HEAD > "$RUNNER_TEMP/ui-changes"
+            args+=(--changed-list "$RUNNER_TEMP/ui-changes")
+          fi
+          bun run pkgs/ui-root-harness-ts/scripts/storybook-coverage.ts "${args[@]}"
       - name: Precompute UIClip prompt embeddings and manifest
         run: |
           args=(--scope "$UICLIP_SCOPE")
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            args+=(--changed-list pkgs/ui-root-harness-ts/.cache/affected-stories.nul)
+          fi
           if [[ -n "$UICLIP_PATTERN" ]]; then
             args+=(--pattern "$UICLIP_PATTERN")
           fi
@@ -172,14 +193,16 @@ jobs:
           --github-output "$GITHUB_OUTPUT"
       - name: Pack Storybook bundle and manifest for shards
         run: >-
-          tar -czf "$RUNNER_TEMP/ui-quality-bundle.tar.gz"
+          tar -cf -
           pkgs/ui-root-harness-ts/.cache/storybook
           pkgs/ui-quality-harness-ts/.cache/uiclip/manifest.json
+          | gzip -1 > "$RUNNER_TEMP/ui-quality-bundle.tar.gz"
       - name: Upload shard input bundle
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-quality-bundle-${{ github.run_id }}
           path: ${{ runner.temp }}/ui-quality-bundle.tar.gz
+          compression-level: 0
           retention-days: 3
           overwrite: true
           include-hidden-files: true
@@ -231,11 +254,13 @@ jobs:
           --concurrency "$UICLIP_PAGE_CONCURRENCY"
           --batch-size 24
           --thumbnails 16
+          --save-screenshots pkgs/ui-quality-harness-ts/.cache/uiclip/shards/screens
       - name: Upload shard scores and worst thumbnails
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-quality-shard-${{ github.run_id }}-${{ matrix.shard }}
+          compression-level: 0
           path: pkgs/ui-quality-harness-ts/.cache/uiclip/shards
           retention-days: 3
           overwrite: true
@@ -251,10 +276,8 @@ jobs:
     permissions:
       contents: read
       actions: read # read workflow attempt start time for stage deadline
-      issues: write # post or update the UI quality report comment on the triggering PR
     env:
       SHARED_STARTED: ${{ needs.ui-quality-prepare.outputs.started }}
-      UICLIP_PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number || '' }}
     steps:
       - *budget
       - *checkout
@@ -272,8 +295,8 @@ jobs:
       - name: Restore main branch UIClip baseline
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          key: uiclip-baseline-v1-${{ env.UICLIP_SCOPE }}-${{ env.UICLIP_MODEL_REV }}-${{ github.run_id }}
-          restore-keys: uiclip-baseline-v1-${{ env.UICLIP_SCOPE }}-${{ env.UICLIP_MODEL_REV }}-
+          key: uiclip-baseline-v2-${{ env.UICLIP_SCOPE }}-${{ env.UICLIP_MODEL_REV }}-${{ github.run_id }}
+          restore-keys: uiclip-baseline-v2-${{ env.UICLIP_SCOPE }}-${{ env.UICLIP_MODEL_REV }}-
           path: pkgs/ui-quality-harness-ts/.cache/uiclip/baseline
       - name: Merge shards and publish UI quality summary
         run: >-
@@ -283,36 +306,31 @@ jobs:
           --baseline pkgs/ui-quality-harness-ts/.cache/uiclip/baseline/baseline.json
           --sha "$GITHUB_SHA"
           --summary-file "$GITHUB_STEP_SUMMARY"
-      - name: Post UI quality report comment on PR
-        if: env.UICLIP_PR_NUMBER != '' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+      - name: Reject incomplete sweeps and hard UI violations before saving a baseline
+        env:
+          EXPECTED: ${{ needs.ui-quality-prepare.outputs.scenarios }}
         run: |
-          set -euo pipefail
-          [[ "$UICLIP_PR_NUMBER" =~ ^[0-9]+$ ]]
-          comment_file="pkgs/ui-quality-harness-ts/.cache/uiclip/report/pr-comment.md"
-          test -s "$comment_file"
-          marker="<!-- uiclip-ui-quality-report -->"
-          body_file="$RUNNER_TEMP/uiclip-pr-comment.md"
-          {
-            printf '%s\n' "$marker"
-            cat "$comment_file"
-            printf '\n\n_CI Run: %s/%s/actions/runs/%s_\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
-          } > "$body_file"
-          existing_id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$UICLIP_PR_NUMBER/comments?per_page=100" --jq "first(.[] | select((.body // \"\") | contains(\"$marker\")) | .id) // empty")
-          if [[ -n "$existing_id" ]]; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existing_id" -F "body=@$body_file" > /dev/null
-          else
-            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$UICLIP_PR_NUMBER/comments" -F "body=@$body_file" > /dev/null
-          fi
+          report=pkgs/ui-quality-harness-ts/.cache/uiclip/report/report.json
+          jq '{totalScreens, errorCount, totalViolations, totalFixtureWarnings,
+            unique: ([.results[].key] | unique | length),
+            violations: ([.results[] | .key as $key | .violations[] | {key: $key, rule, detail}]
+              | group_by(.rule) | map({count: length, examples: .[:3]}))}' "$report"
+          jq -e --argjson expected "$EXPECTED" '
+            .errorCount == 0 and .totalViolations == 0 and .totalScreens == $expected and
+            ([.results[].key] | unique | length) == $expected
+          ' "$report"
       - name: Update main baseline cache
-        if: github.ref == 'refs/heads/main' && env.UICLIP_PATTERN == '' && needs.ui-quality-shard.result == 'success'
+        if: success() && github.ref == 'refs/heads/main' && env.UICLIP_PATTERN == '' && needs.ui-quality-shard.result == 'success'
         run: |
-          mkdir -p pkgs/ui-quality-harness-ts/.cache/uiclip/baseline
+          cache=pkgs/ui-quality-harness-ts/.cache/uiclip
+          mkdir -p "$cache/baseline/screens"
+          find "$cache/shards-in" -type f -path '*/screens/*.png' -exec cp -t "$cache/baseline/screens" {} +
           cp pkgs/ui-quality-harness-ts/.cache/uiclip/report/baseline.json pkgs/ui-quality-harness-ts/.cache/uiclip/baseline/baseline.json
       - name: Save updated main baseline
-        if: github.ref == 'refs/heads/main' && env.UICLIP_PATTERN == '' && needs.ui-quality-shard.result == 'success'
+        if: success() && github.ref == 'refs/heads/main' && env.UICLIP_PATTERN == '' && needs.ui-quality-shard.result == 'success'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          key: uiclip-baseline-v1-${{ env.UICLIP_SCOPE }}-${{ env.UICLIP_MODEL_REV }}-${{ github.run_id }}
+          key: uiclip-baseline-v2-${{ env.UICLIP_SCOPE }}-${{ env.UICLIP_MODEL_REV }}-${{ github.run_id }}
           path: pkgs/ui-quality-harness-ts/.cache/uiclip/baseline
       - name: Retain UI quality report and thumbnails
         if: always() && !cancelled()
@@ -324,3 +342,96 @@ jobs:
           overwrite: true
           include-hidden-files: true
           if-no-files-found: ignore
+
+  ui-quality-comment:
+    name: ui-quality:comment
+    needs: [ui-quality-prepare, ui-quality-report]
+    if: >-
+      always() && !cancelled() && needs.ui-quality-report.result != 'skipped' &&
+      ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'workflow_dispatch' && inputs.pr_number != ''))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read # download the UI report artifact for this run
+      contents: write # publish comparison PNGs on the PR evidence branch
+      pull-requests: read # identify existing report comments on pull requests
+      issues: write # post or update the UI report comment on the PR
+    env:
+      UICLIP_PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+      SHARED_STARTED: ${{ needs.ui-quality-prepare.outputs.started }}
+    steps:
+      - *budget
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ui-quality-report-${{ github.run_id }}
+          path: report
+      - name: Publish comparison PNGs to an isolated evidence branch
+        id: images
+        run: |
+          set -euo pipefail
+          [[ "$UICLIP_PR_NUMBER" =~ ^[0-9]+$ ]]
+          [[ -s report/comparisons/comparison.md ]] || exit 0
+          ref="refs/heads/ui-evidence/pr-$UICLIP_PR_NUMBER"
+          mkdir evidence
+          for file in report/comparisons/{before,after}-[1-4].png; do
+            [[ -f "$file" && ! -L "$file" ]]
+            cp "$file" evidence/
+          done
+          cd evidence
+          git init -q
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gh auth setup-git
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          parent=()
+          if [[ -n "$(git ls-remote --heads origin "$ref")" ]]; then
+            git fetch --depth=1 origin "$ref"
+            parent=(-p FETCH_HEAD)
+          fi
+          git add -- *.png
+          sha=$(git commit-tree "$(git write-tree)" "${parent[@]}" -m "UI comparisons for PR #$UICLIP_PR_NUMBER, run $GITHUB_RUN_ID")
+          git push origin "$sha:$ref"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Post UI quality report comment on PR
+        if: "!cancelled() && (steps.images.outcome == 'success' || steps.images.outcome == 'failure')"
+        env:
+          IMAGE_SHA: ${{ steps.images.outputs.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$UICLIP_PR_NUMBER" =~ ^[0-9]+$ ]]
+          comment_file="report/pr-comment.md"
+          test -s "$comment_file"
+          marker="<!-- uiclip-ui-quality-report -->"
+          body_file="$RUNNER_TEMP/uiclip-pr-comment.md"
+          {
+            printf '%s\n' "$marker"
+            if [[ -n "$IMAGE_SHA" ]]; then
+              root="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$IMAGE_SHA"
+              sed -E "s@\(\./((before|after)-[1-4]\.png)\)@($root/\1?raw=true)@g" report/comparisons/comparison.md
+              printf '\n'
+            elif [[ -s report/comparisons/comparison.md ]]; then
+              echo 'Screenshot publication failed. See the comparisons folder in the report artifact.'
+            else
+              echo 'No changed, same-size screenshot pairs with comparable main scores were available.'
+            fi
+            head -c 54000 "$comment_file"
+            printf '\n\n_CI Run: %s/%s/actions/runs/%s_\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+          } > "$body_file"
+          cat "$body_file" >> "$GITHUB_STEP_SUMMARY"
+          comment_api() {
+            local errors="$RUNNER_TEMP/comment-errors"
+            gh api "$@" 2>"$errors" && return 0
+            cat "$errors" >&2
+            if grep -Fq 'Resource not accessible by integration (HTTP 403)' "$errors"; then
+              echo "::warning::GitHub denied PR comments. The UI report is in the job summary and report artifact." >&2
+              return 2
+            fi
+            return 1
+          }
+          existing_id=$(comment_api "repos/$GITHUB_REPOSITORY/issues/$UICLIP_PR_NUMBER/comments?per_page=100" --jq "first(.[] | select(.user.login == \"github-actions[bot]\" and ((.body // \"\") | contains(\"$marker\"))) | .id) // empty") || { [[ $? == 2 ]] && exit 0; exit 1; }
+          if [[ -n "$existing_id" ]]; then
+            comment_api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existing_id" -F "body=@$body_file" > /dev/null || [[ $? == 2 ]]
+          else
+            comment_api -X POST "repos/$GITHUB_REPOSITORY/issues/$UICLIP_PR_NUMBER/comments" -F "body=@$body_file" > /dev/null || [[ $? == 2 ]]
+          fi

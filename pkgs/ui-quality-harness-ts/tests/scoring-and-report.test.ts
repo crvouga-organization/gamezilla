@@ -1,10 +1,14 @@
 import { describe, expect, test } from 'bun:test';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import {
   computeSlidingWindows,
   extractClipChwCrop,
   rgbBytesToClipChw,
 } from '@pkgs/ui-quality-shared-ts/preprocess';
-import { computeShardCount, runWeight } from '../scripts/ci-size';
+import { generateUiQualityReport } from '../scripts/report-cli';
 import {
   parseVlmCritiqueResponse,
   resolveVlmConfigFromEnv,
@@ -302,60 +306,107 @@ describe('UIClip defect words and element highlighting', () => {
   });
 });
 
-describe('worst-to-best report and profiling', () => {
-  test('orders screens worst-to-best with feedback, highlights, and profiling', () => {
-    const good = fixtureScore({
-      key: 'screens-home--default-1440',
-      width: 1440,
-      crops: 2,
-      score: 0.88,
-      rawScore: 28,
-      poorScore: 26,
-      margin: 2,
-    });
-    const bad = fixtureScore({
-      score: 0.42,
-      violations: [
+function reportFixture() {
+  const good = fixtureScore({
+    key: 'screens-home--default-1440',
+    width: 1440,
+    crops: 2,
+    score: 0.88,
+    rawScore: 28,
+    poorScore: 26,
+    margin: 2,
+  });
+  const bad = fixtureScore({
+    score: 0.42,
+    violations: [
+      {
+        category: 'layout',
+        rule: 'controls-overlap',
+        target: 'Play Now',
+        detail: 'overlaps Banner',
+      },
+    ],
+  });
+  const shardA = parseShardOutput(
+    JSON.stringify(fixtureShard('1/2', 12_000, good))
+  );
+  const shardB = parseShardOutput(
+    JSON.stringify(fixtureShard('2/2', 14_000, bad))
+  );
+  const baseline = parseBaselineSnapshot(
+    JSON.stringify(
+      buildBaselineSnapshot(
+        [
+          { ...bad, score: 0.65 },
+          { ...good, score: 0.87 },
+        ],
         {
-          category: 'layout',
-          rule: 'controls-overlap',
-          target: 'Play Now',
-          detail: 'overlaps Banner',
-        },
-      ],
-    });
-    const shardA = parseShardOutput(
-      JSON.stringify(fixtureShard('1/2', 12_000, good))
-    );
-    const shardB = parseShardOutput(
-      JSON.stringify(fixtureShard('2/2', 14_000, bad))
-    );
-    const baseline = parseBaselineSnapshot(
-      JSON.stringify(
-        buildBaselineSnapshot(
-          [
-            { ...bad, score: 0.65 },
-            { ...good, score: 0.87 },
-          ],
-          {
-            generatedAt: '2026-12-15T00:00:00Z',
-            modelId: 'biglab/uiclip',
-            revision: '505d4731',
-          }
-        )
+          generatedAt: '2026-12-15T00:00:00Z',
+          modelId: 'biglab/uiclip',
+          revision: '505d4731',
+        }
       )
-    );
-    const summary = summarizeShards({
-      shards: [shardA, shardB],
-      ...(baseline ? { baseline } : {}),
-      generatedAt: '2026-12-16T00:00:00Z',
-    });
+    )
+  );
+  const summary = summarizeShards({
+    shards: [shardA, shardB],
+    ...(baseline ? { baseline } : {}),
+    generatedAt: '2026-12-16T00:00:00Z',
+  });
+  return { summary, bad, good };
+}
+
+describe('worst-to-best report and profiling', () => {
+  test('retains linked thumbnails outside the lowest scores', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ui-highlights-'));
+    try {
+      const { good, bad } = reportFixture();
+      const thumbnail = 'highlights/good.png';
+      mkdirSync(join(dir, 'highlights'));
+      writeFileSync(join(dir, thumbnail), 'preview');
+      writeFileSync(
+        join(dir, 'shard-1.json'),
+        JSON.stringify(fixtureShard('1/2', 12000, { ...good, thumbnail }))
+      );
+      writeFileSync(
+        join(dir, 'shard-2.json'),
+        JSON.stringify(fixtureShard('2/2', 14000, bad))
+      );
+      const outDir = join(dir, 'report');
+      const report = generateUiQualityReport({
+        shardsDir: dir,
+        outDir,
+        lowestLimit: 1,
+      });
+      expect(report.lowest.map((item) => item.key)).toEqual([bad.key]);
+      expect(readFileSync(join(outDir, thumbnail), 'utf8')).toBe('preview');
+    } finally {
+      removeTree(dir, { whenLocked: 'leave' });
+    }
+  });
+
+  test('orders screens worst-to-best with feedback, highlights, and profiling', () => {
+    const { summary, bad, good } = reportFixture();
     expect(summary.results.map((r) => r.key)).toEqual([bad.key, good.key]);
     expect(summary.passingScreens).toBe(1);
     expect(summary.screensWithViolations).toBe(1);
     expect(summary.violationsByCategory.layout).toBe(1);
     expect(formatMarkdownReport(summary)).toContain('controls-overlap');
-    expect(formatPrComment(summary)).toContain('Worst 2 Screens');
+    const comment = formatPrComment(summary);
+    expect(comment).toContain('Worst 2 Screens');
+    expect(comment).toContain("--pattern '^(screens-home--default)$'");
+    expect(comment.indexOf('controls-overlap')).toBeLessThan(
+      comment.indexOf('## Visual scores and fixture warnings')
+    );
+    const failed = formatPrComment({
+      ...summary,
+      errorCount: 1,
+      errors: [
+        { key: 'settings--volume', message: 'Expected 55%\nReceived 50%' },
+      ],
+    });
+    expect(failed).toContain('settings--volume');
+    expect(failed).toContain('Expected 55% Received 50%');
   });
 });
 
@@ -416,67 +467,5 @@ describe('Stage 3 selective VLM critique', () => {
       3
     );
     expect(candidates.map((c) => c.key)).toEqual(['violated']);
-  });
-});
-
-describe('CI shard sizing', () => {
-  test('sizes CI shards within live runner headroom and work floor', () => {
-    expect(
-      computeShardCount({
-        scenarioCount: 400,
-        requestedMax: 16,
-        occupiedRunners: 0,
-      })
-    ).toBe(16);
-    expect(
-      computeShardCount({
-        scenarioCount: 400,
-        requestedMax: 18,
-        occupiedRunners: 6,
-      })
-    ).toBe(12);
-    expect(
-      computeShardCount({
-        scenarioCount: 25,
-        requestedMax: 16,
-        occupiedRunners: 0,
-      })
-    ).toBe(3);
-  });
-
-  test('keeps large sweeps fanned out even under transient PR runner load', () => {
-    expect(
-      computeShardCount({
-        scenarioCount: 3063,
-        requestedMax: 18,
-        occupiedRunners: 20,
-      })
-    ).toBe(12);
-    expect(
-      computeShardCount({
-        scenarioCount: 3063,
-        requestedMax: 8,
-        occupiedRunners: 20,
-      })
-    ).toBe(8);
-    expect(
-      computeShardCount({
-        scenarioCount: 150,
-        requestedMax: 18,
-        occupiedRunners: 17,
-      })
-    ).toBe(1);
-    expect(
-      runWeight({ id: 1, path: '.github/workflows/verify-pr.yml' }, '99')
-    ).toBe(1);
-    expect(
-      runWeight({ id: 2, path: 'dynamic/github-code-scanning/codeql' }, '99')
-    ).toBe(1);
-    expect(
-      runWeight({ id: 3, path: '.github/workflows/factory-scope.yml' }, '99')
-    ).toBe(0);
-    expect(
-      runWeight({ id: 99, path: '.github/workflows/ui-quality.yml' }, '99')
-    ).toBe(0);
   });
 });

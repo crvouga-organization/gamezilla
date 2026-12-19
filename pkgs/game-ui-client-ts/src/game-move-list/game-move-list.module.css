@@ -187,7 +187,7 @@
     [data-game-slot="history"]
     .list[data-layout="table"][data-one-a-row="true"]
     .turns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   }
   [data-game-fixed="true"]
     [data-game-slot="history"]

@@ -47,7 +47,6 @@ export const GesturePlay: StoryObj<typeof meta> = {
 
 export const EmeraldNeoPremoves: StoryObj<typeof meta> = {
   args: {
-    size: 440,
     fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 4 4',
     theme: boardThemePreset('emerald'),
     pieceSet: 'neo',
@@ -60,7 +59,6 @@ export const EmeraldNeoPremoves: StoryObj<typeof meta> = {
 
 export const WalnutClassicArrows: StoryObj<typeof meta> = {
   args: {
-    size: 440,
     fen: 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 5',
     theme: boardThemePreset('walnut'),
     pieceSet: 'classic',

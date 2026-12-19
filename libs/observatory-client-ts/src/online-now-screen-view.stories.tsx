@@ -1,3 +1,5 @@
+import { createSignal } from 'solid-js';
+import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
   face,
@@ -6,6 +8,51 @@ import {
   onlineEntry,
 } from './online-now.example';
 import { OnlineNowScreenView } from './online-now-screen-view';
+
+const MANY_NAMES = [
+  'amara_o',
+  'BenjiMoves',
+  'chess_cat_42',
+  'dmitri.v',
+  'eloise_r',
+  'farhan_plays',
+  'GretaG',
+  'hiro_tanaka',
+  'ines_m',
+  'JonasBoard',
+  'kalinda_w',
+  'leo_rossi',
+  'mei_lin',
+  'nadia_k',
+  'oskar_p',
+  'priya_s',
+  'quentin_d',
+  'rosa_alvarez',
+  'sven_n',
+  'tamsin_j',
+  'umar_f',
+  'valentina_c',
+  'wendell_b',
+  'xiu_zhang',
+] as const;
+
+const BUSY_HOUR = [
+  ...ONLINE_NOW,
+  ...MANY_NAMES.map((name, index) =>
+    onlineEntry(20 + index, name, {
+      avatarConfig: face(index % 2 === 0 ? 'personas' : 'lorelei', name),
+      ...(index % 3 === 0
+        ? { place: 'space', activity: 'playing', game: 'Checkers' }
+        : index % 3 === 1
+          ? {
+              kind: 'synthetic',
+              syntheticUserId: `5447c5be-a070-49ca-8c97-${String(index).padStart(12, '0')}`,
+              place: 'spaces',
+            }
+          : { place: 'profile' }),
+    })
+  ),
+];
 
 const meta = {
   id: 'screens-admin-online-now',
@@ -17,6 +64,39 @@ const meta = {
     controls: { exclude: ['denial', 'entries'] },
   },
   args: ONLINE_NOW_SCREEN,
+  render: (args) => {
+    const [search, setSearch] = createSignal(args.search);
+    const [filter, setFilter] = createSignal(args.filter);
+    const entries = () =>
+      args.entries?.filter(
+        (entry) =>
+          filter() === 'everyone' ||
+          (filter() === 'people'
+            ? entry.kind === 'person'
+            : entry.kind === 'synthetic')
+      );
+    return (
+      <OnlineNowScreenView
+        denial={args.denial}
+        loading={args.loading}
+        failed={args.failed}
+        canWatch={args.canWatch}
+        onWatch={args.onWatch}
+        onRetry={args.onRetry}
+        entries={entries()}
+        search={search()}
+        filter={filter()}
+        onSearchChange={(value) => {
+          setSearch(value);
+          args.onSearchChange(value);
+        }}
+        onFilterChange={(value) => {
+          setFilter(value);
+          args.onFilterChange(value);
+        }}
+      />
+    );
+  },
 } satisfies Meta<typeof OnlineNowScreenView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -34,7 +114,11 @@ export const ViewOnly: Story = { args: { canWatch: false } };
 export const PeopleOnly: Story = {
   args: {
     filter: 'people',
-    entries: ONLINE_NOW.filter((entry) => entry.kind === 'person'),
+    entries: BUSY_HOUR,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText('20 online now')).toBeVisible();
   },
 };
 
@@ -42,15 +126,28 @@ export const PeopleOnly: Story = {
 export const SyntheticUsersOnly: Story = {
   args: {
     filter: 'synthetic',
-    entries: ONLINE_NOW.filter((entry) => entry.kind === 'synthetic'),
+    entries: BUSY_HOUR,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText('12 online now')).toBeVisible();
   },
 };
 
 /** A search by name narrows the rows as it is typed. */
-export const Searched: Story = { args: { search: 'pla' } };
+export const Searched: Story = { args: { entries: BUSY_HOUR, search: 'a' } };
 
 /** A search nobody matches says so and how to get everyone back. */
-export const SearchedNobody: Story = { args: { search: 'zebra' } };
+export const SearchedNobody: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const search = await canvas.findByLabelText('Find someone online now');
+    await userEvent.type(search, 'zebra');
+    await userEvent.tab();
+    const empty = await canvas.findByText('Nobody online now has that name');
+    await expect(empty).toBeVisible();
+  },
+};
 
 /** Nobody is online now: the table says so and what will appear. */
 export const Empty: Story = { args: { entries: [] } };
@@ -87,54 +184,10 @@ export const Unnamed: Story = {
   args: { entries: [onlineEntry(9, ''), ...ONLINE_NOW] },
 };
 
-const MANY_NAMES = [
-  'amara_o',
-  'BenjiMoves',
-  'chess_cat_42',
-  'dmitri.v',
-  'eloise_r',
-  'farhan_plays',
-  'GretaG',
-  'hiro_tanaka',
-  'ines_m',
-  'JonasBoard',
-  'kalinda_w',
-  'leo_rossi',
-  'mei_lin',
-  'nadia_k',
-  'oskar_p',
-  'priya_s',
-  'quentin_d',
-  'rosa_alvarez',
-  'sven_n',
-  'tamsin_j',
-  'umar_f',
-  'valentina_c',
-  'wendell_b',
-  'xiu_zhang',
-] as const;
-
 /** A busy hour: dozens online now, the table runs long and keeps its header. */
 export const ManyOnline: Story = {
   args: {
-    entries: [
-      ...ONLINE_NOW,
-      ...MANY_NAMES.map((name, index) =>
-        onlineEntry(
-          20 + index,
-          name,
-          index % 3 === 0
-            ? { place: 'space', activity: 'playing', game: 'Checkers' }
-            : index % 3 === 1
-              ? {
-                  kind: 'synthetic',
-                  syntheticUserId: `5447c5be-a070-49ca-8c97-${String(index).padStart(12, '0')}`,
-                  place: 'spaces',
-                }
-              : { place: 'profile' }
-        )
-      ),
-    ],
+    entries: BUSY_HOUR,
   },
 };
 

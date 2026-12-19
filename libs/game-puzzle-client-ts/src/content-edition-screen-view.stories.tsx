@@ -130,7 +130,7 @@ function render(
             onOpen={fn()}
           />
         ) : (
-          <StoryCountingPlayer state="0 of 7" disabled />
+          <StoryCountingPlayer count={0} disabled />
         )
       }
     />

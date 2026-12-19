@@ -2,6 +2,7 @@ import { writtenText } from '@libs/moderation-shared-ts/user-written';
 import { serializeDefaultAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import type { RecommendedSpace } from '@libs/spaces-shared-ts/recommended-spaces-query';
 import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
+import { SPACE_EXAMPLE_LAUNCHER_GAMES } from '@pkgs/space-ui-client-ts/testing/examples/launcher-games';
 import type { SpaceHomeGame } from './space-home-screen-view';
 import type { SpaceMemberRow } from './space-member-roster-view';
 import type { SpacePerson } from './space-person-view';
@@ -255,3 +256,21 @@ export const GAMES: readonly SpaceHomeGame[] = [
     ],
   },
 ];
+
+export const LAUNCHER_GAMES: readonly SpaceHomeGame[] =
+  SPACE_EXAMPLE_LAUNCHER_GAMES.flatMap(({ key, name, players }) =>
+    players.counts.map((count, index) => ({
+      id: index === 0 ? key : `${key}-${count}`,
+      family: key,
+      title: name,
+      players: count,
+      bots: players.bots,
+      actions: GAMES.find((game) => game.title === name)?.actions,
+    }))
+  );
+
+export function launcherKey(title: string): string {
+  const game = LAUNCHER_GAMES.find((item) => item.title === title);
+  if (!game) throw new Error(`Missing launcher game: ${title}`);
+  return game.id;
+}

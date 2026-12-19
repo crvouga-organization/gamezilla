@@ -198,6 +198,7 @@ function BagWordsSection(props: {
   );
 }
 
+/** Shows the remaining tile counts, letter distribution and any supplied move history. */
 export function WordTileBagContent(
   props: WordTileBagContentProps
 ): JSX.Element {

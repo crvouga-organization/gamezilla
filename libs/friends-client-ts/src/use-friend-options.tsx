@@ -35,6 +35,7 @@ export function useFriendOptions({
     }
     const report = (reason: ReportReason, label: string): Option => ({
       task: 'block',
+      reportReason: reason,
       label,
       run: () => onBlock(reason),
       dataSet: { testid: Handles.friendReport(user, reason) },
