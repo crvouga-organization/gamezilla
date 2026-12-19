@@ -1,7 +1,7 @@
 @domain:hearts
 Feature: Play Hearts with people or against bots
   When Alice chooses Hearts in her space, she wants four players, people or clearly shown bots, and a fresh Hearts game after the last, so she can play with other people or practise alone.
-  Public matches seat four players with no passing and a rotating opening lead. Private games start with the classic passing cycle.
+  Public game sessions seat four players with no passing and a rotating opening lead. Private games start with the classic passing cycle.
 
   Rule: A Hearts game session against bots deals every bot its cards and shows each bot as a bot
     No counter-example: nobody is dealt a card until the Hearts game has all four players, and nothing a person does hides that a bot is a bot.
@@ -31,7 +31,7 @@ Feature: Play Hearts with people or against bots
       When Alice opens the game's choices
       Then Alice is offered game sessions of Hearts
 
-    Scenario: Hearts offers a four-player match without passing
+    Scenario: Hearts offers a four-player game session without passing
       When Alice opens the game's choices
       Then pairing people up is offered for Hearts
 

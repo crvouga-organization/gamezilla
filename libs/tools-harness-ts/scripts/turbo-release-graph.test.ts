@@ -139,5 +139,8 @@ test('cold feature variants wait for the generated modules their probes import',
   const dependencies = graph.tasks['generate:feature-variants']?.dependsOn;
   expect(dependencies).toContain('//#task:sounds:generate');
   expect(dependencies).toContain('//#task:tokens:generate');
+  expect(dependencies).toContain(
+    '@pkgs/object-store-s3-server-ts#generate:browser'
+  );
   expect(dependencies).toContain('@libs/tools-harness-ts#generate:identity');
 });
