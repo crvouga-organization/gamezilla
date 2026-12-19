@@ -7,7 +7,7 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { DepotBuilder } from '@pkgs/sokoban-board-client-ts/warehouse';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import { createMemo, createSignal, Show } from 'solid-js';
 
@@ -75,7 +75,7 @@ export function RelayEditor(props: EditorProps) {
         <RelayReplay rows={draft.rows()} close={() => setChecking(false)} />
       }
     >
-      <Section purpose="play">
+      <Region purpose="boardEditor">
         <DepotBuilder
           rows={draft.rows()}
           allowed={relaySymbols}
@@ -111,7 +111,7 @@ export function RelayEditor(props: EditorProps) {
             run={() => props.save(draft.rows())}
           />
         </Section>
-      </Section>
+      </Region>
     </Show>
   );
 }

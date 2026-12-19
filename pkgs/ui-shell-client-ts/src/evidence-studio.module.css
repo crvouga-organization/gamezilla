@@ -98,7 +98,9 @@
   border: 1px solid var(--ui-color-border);
   background: var(--ui-color-surface);
   color: var(--ui-color-text);
-  font: var(--ui-font-label);
+  font:
+    var(--ui-text-label-weight) var(--ui-text-label-size) /
+    var(--ui-text-label-leading) var(--ui-text-label-family);
   cursor: pointer;
 }
 
@@ -129,7 +131,7 @@
 .swatch {
   width: 28px;
   height: 28px;
-  border-radius: var(--ui-radius-pill);
+  border-radius: var(--ui-radius-full);
   border: 2px solid var(--ui-color-border);
   cursor: pointer;
   padding: 0;
@@ -196,7 +198,9 @@
 .pickerLabel {
   flex: 1 1 160px;
   min-width: 0;
-  font: var(--ui-font-label);
+  font:
+    var(--ui-text-label-weight) var(--ui-text-label-size) /
+    var(--ui-text-label-leading) var(--ui-text-label-family);
   color: var(--ui-color-text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -204,7 +208,9 @@
 }
 
 .pickerMeta {
-  font: var(--ui-font-caption);
+  font:
+    var(--ui-text-caption-weight) var(--ui-text-caption-size) /
+    var(--ui-text-caption-leading) var(--ui-text-caption-family);
   color: var(--ui-color-text-secondary);
 }
 
@@ -238,11 +244,13 @@
   gap: var(--ui-space-1);
   min-height: var(--ui-space-6);
   padding: 0 var(--ui-space-1) 0 var(--ui-space-2);
-  border-radius: var(--ui-radius-pill);
+  border-radius: var(--ui-radius-full);
   border: 1px solid var(--ui-color-border);
   background: var(--ui-color-surface);
   color: var(--ui-color-text);
-  font: var(--ui-font-caption);
+  font:
+    var(--ui-text-caption-weight) var(--ui-text-caption-size) /
+    var(--ui-text-caption-leading) var(--ui-text-caption-family);
 }
 
 .pinChip[data-selected="true"] {
@@ -280,7 +288,9 @@
   border: 1px solid var(--ui-color-border);
   background: var(--ui-color-surface);
   color: var(--ui-color-text);
-  font: var(--ui-font-body);
+  font:
+    var(--ui-text-body-weight) var(--ui-text-body-size) /
+    var(--ui-text-body-leading) var(--ui-text-body-family);
 }
 
 .categoryBar {
@@ -291,17 +301,20 @@
 }
 
 .categoryButton {
-  flex: 0 0 auto;
+  flex: 1 0 auto;
+  justify-content: center;
   display: inline-flex;
   align-items: center;
   gap: var(--ui-space-1);
-  min-height: 28px;
+  min-height: 36px;
   padding: 0 var(--ui-space-2);
-  border-radius: var(--ui-radius-pill);
+  border-radius: var(--ui-radius-control);
   border: 1px solid var(--ui-color-border);
   background: var(--ui-color-surface);
   color: var(--ui-color-text-secondary);
-  font: var(--ui-font-caption);
+  font:
+    var(--ui-text-caption-weight) var(--ui-text-caption-size) /
+    var(--ui-text-caption-leading) var(--ui-text-caption-family);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -359,10 +372,10 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border-radius: var(--ui-radius-pill);
+  border-radius: var(--ui-radius-full);
   border: 1px solid var(--ui-color-border);
   background: var(--ui-color-surface-elevated);
   color: var(--ui-color-text);
@@ -382,11 +395,13 @@
   align-items: center;
   gap: var(--ui-space-1);
   padding: var(--ui-space-1) var(--ui-space-2);
-  border-radius: var(--ui-radius-pill);
+  border-radius: var(--ui-radius-full);
   border: 1px solid var(--ui-color-border);
   background: var(--ui-color-surface-elevated);
   color: var(--ui-color-text);
-  font: var(--ui-font-caption);
+  font:
+    var(--ui-text-caption-weight) var(--ui-text-caption-size) /
+    var(--ui-text-caption-leading) var(--ui-text-caption-family);
   pointer-events: none;
 }
 

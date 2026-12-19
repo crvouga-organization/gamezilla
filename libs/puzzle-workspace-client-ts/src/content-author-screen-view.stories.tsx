@@ -9,7 +9,7 @@ import {
   PUBLICATION_READY,
   renderAuthorStory,
 } from './content-author-story.example';
-import { COUNTING_BODY } from './content-story.example';
+import { COUNTING_BODY, StoryCountingPack } from './content-story.example';
 
 const meta = {
   id: 'screens-puzzle-packs-builder',
@@ -25,6 +25,19 @@ type Story = StoryObj<typeof meta>;
 
 /** A saved draft on its board, with playtesting as the bar's next step. */
 export const Editing: Story = {};
+
+/** Editing the target redraws the track and highlights the new finish. */
+export const ChangeTarget: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const target = await canvas.findByLabelText('Target');
+    await userEvent.clear(target);
+    await userEvent.type(target, '9');
+    await expect(
+      await canvas.findByTestId('story-counting-board')
+    ).toHaveAttribute('aria-label', 'Count from 0 to 9');
+  },
+};
 
 /** The library is still being read. */
 export const Loading: Story = { args: { status: 'loading' } };
@@ -137,6 +150,7 @@ export const PackBuilder: Story = {
   render: (args) =>
     renderAuthorStory(args, {
       publication: { waitingOn: ['Count to nine'] },
+      slots: () => ({ stage: <StoryCountingPack /> }),
     }),
 };
 

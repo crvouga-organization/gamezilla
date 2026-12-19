@@ -333,5 +333,5 @@ function wordTilesSearch(players: 3 | 4): Story {
     },
   };
 }
-export const WordTilesThree: Story = wordTilesSearch(3);
-export const WordTilesFour: Story = wordTilesSearch(4);
+export const WordTilesThree: Story = { ...wordTilesSearch(3) };
+export const WordTilesFour: Story = { ...wordTilesSearch(4) };

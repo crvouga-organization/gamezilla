@@ -4,7 +4,7 @@ import type { PuzzleHistoryPly } from '@libs/game-puzzle-shared-ts/move-history'
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { ChessDiagram } from '@pkgs/game-board-ui-client-ts/diagrams';
 import { StudyPosition } from '@pkgs/game-companion-client-ts/review';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { fn } from 'storybook/test';
@@ -339,13 +339,15 @@ export function StoryFeedThemes(props: {
 }): JSX.Element {
   const [config, setConfig] = createSignal(STORY_FEED.config);
   return (
-    <PuzzleFeedThemesView
-      feed={{
-        ...STORY_FEED,
-        config: config(),
-        themes: props.themes,
-        onChange: (patch) => setConfig((old) => ({ ...old, ...patch })),
-      }}
-    />
+    <Region purpose="workspace">
+      <PuzzleFeedThemesView
+        feed={{
+          ...STORY_FEED,
+          config: config(),
+          themes: props.themes,
+          onChange: (patch) => setConfig((old) => ({ ...old, ...patch })),
+        }}
+      />
+    </Region>
   );
 }

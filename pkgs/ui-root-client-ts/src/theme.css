@@ -108,6 +108,9 @@
   --color-inherit: inherit;
   --color-system-canvas: Canvas;
   --color-system-text: CanvasText;
+}
+
+@theme inline {
   --color-bg: var(--ui-color-bg);
   --color-surface1: var(--ui-color-surface1);
   --color-surface2: var(--ui-color-surface2);

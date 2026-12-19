@@ -31,6 +31,7 @@
     "./space-types": "./src/space-types.tsx",
     "./testing": "./tests/visit-context.tsx",
     "./visit": "./src/visit.tsx",
+    "./testing/examples/launcher-games": "./storybook/fixtures/launcher-games.ts",
     "./testing/examples/space-story-globals": "./storybook/fixtures/space-story-globals.ts",
     "./testing/examples/space-story-viewpoint": "./storybook/fixtures/space-story-viewpoint.ts"
   },

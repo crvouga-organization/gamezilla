@@ -40,6 +40,7 @@ type EffectProps = {
       | undefined;
   };
 };
+/** Displays transient rally effects for the current Pong frame. */
 export function ArcadeEffects(props: EffectProps): JSX.Element {
   const arcade = () => props.state.variant?.arcade;
   return (

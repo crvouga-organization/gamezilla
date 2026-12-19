@@ -38,6 +38,53 @@ export const PreferencesChanged: Story = {
   },
 };
 
+export const Syncing: Story = {
+  args: { connectivity: 'pending' },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText('Syncing')).toBeVisible();
+  },
+};
+
+export const PreparingOfflineGames: Story = {
+  args: { offlinePlay: 'preparing' },
+};
+
+export const OfflineGamesReady: Story = {
+  args: { offlinePlay: 'ready', offline: true, connectivity: 'offline' },
+};
+
+export const OfflineStorageUnavailable: Story = {
+  args: { offlinePlay: 'unavailable' },
+};
+
+export const CheckingAudio: Story = {
+  args: {
+    companion: { saved: 27, total: 80, busy: true },
+    repairCompanion: fn(),
+  },
+};
+
+export const AudioReady: Story = {
+  args: {
+    companion: { saved: 80, total: 80, busy: false },
+    repairCompanion: fn(),
+  },
+};
+
+export const RetryAudio: Story = {
+  args: {
+    companion: { saved: 27, total: 80, busy: false },
+    repairCompanion: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const audio = await within(canvasElement).findByText(
+      'Offline companion audio'
+    );
+    await userEvent.click(audio);
+    await expect(args.repairCompanion).toHaveBeenCalledOnce();
+  },
+};
+
 /** Sync hit a problem: the connection row reads "Sync issue". */
 export const SyncIssue: Story = { args: { connectivity: 'warning' } };
 
@@ -75,14 +122,14 @@ export const MuteSound: Story = {
   },
 };
 
-/** The volume is offered while sounds are on and moves in steps of ten percent. */
+/** The volume is offered while sounds are on and moves in steps of five percent. */
 export const SetVolume: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const slider = await canvas.findByRole('slider', { name: 'Volume' });
-    await expect(slider).toHaveAttribute('step', '10');
-    await fireEvent.input(slider, { target: { value: '50' } });
-    const label = await canvas.findByText('50%');
+    await expect(slider).toHaveAttribute('step', '5');
+    await fireEvent.input(slider, { target: { value: '55' } });
+    const label = await canvas.findByText('55%');
     await expect(label).toBeVisible();
   },
 };

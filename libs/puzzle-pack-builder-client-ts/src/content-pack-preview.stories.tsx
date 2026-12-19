@@ -69,7 +69,7 @@ export const Pack: Story = {
                   ? null
                   : {
                       ...args.previewed,
-                      board: <StoryCountingPlayer state="count:0" disabled />,
+                      board: <StoryCountingPlayer count={0} disabled />,
                     }
               }
             />
@@ -107,7 +107,7 @@ export const PackPuzzle: Story = {
                   ? null
                   : {
                       ...args.previewed,
-                      board: <StoryCountingPlayer state="count:0" disabled />,
+                      board: <StoryCountingPlayer count={0} disabled />,
                     }
               }
             />
@@ -160,7 +160,7 @@ export const UntitledPuzzle: Story = {
                   ? null
                   : {
                       ...args.previewed,
-                      board: <StoryCountingPlayer state="count:0" disabled />,
+                      board: <StoryCountingPlayer count={0} disabled />,
                     }
               }
             />

@@ -486,8 +486,8 @@ function hardOpponent(opening: string): Story {
   };
 }
 
-export const HardDefense = hardOpponent('e2 e8 e3 e7 e4');
-export const HardReserve = hardOpponent('e4v e8 e2 e7 e3');
+export const HardDefense: Story = { ...hardOpponent('e2 e8 e3 e7 e4') };
+export const HardReserve: Story = { ...hardOpponent('e4v e8 e2 e7 e3') };
 
 export const TiedRace: Story = {
   args: { position: encodeQuoridor(trialStart('classic', 'parity')) },
