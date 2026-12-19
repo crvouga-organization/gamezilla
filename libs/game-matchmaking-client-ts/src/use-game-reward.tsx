@@ -138,7 +138,10 @@ function useRewardRequests() {
       new URL('/api/rewards/web', config.getApiUrl()).href,
       {
         method: 'POST',
-        headers: clientAuthHeaders({ ...auth, sessionToken }),
+        headers: {
+          ...clientAuthHeaders({ ...auth, sessionToken }),
+          'Content-Type': 'text/plain',
+        },
         body: current.ticket,
       }
     );

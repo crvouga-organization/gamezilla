@@ -41,9 +41,9 @@ Feature: Payments
     of three games for a configured ad unit. The app never grants games
     from a device notification alone. The reward request shares an offer
     identifier with Google instead of the account identifier.
-    Each store build uses its own application identifier and rewarded
-    placement. Published builds must use approved identifiers. When Google
-    requires a privacy choice, the person can revisit it from Settings.
+    Each store build uses its own app identifier and rewarded
+    placement. Store builds must use approved identifiers. When Google
+    requires a privacy choice, the person can revisit it in the app.
     After using the three games the person can earn another mobile reward.
 
     On the web, AdSense H5 Games must be approved and explicitly enabled.
