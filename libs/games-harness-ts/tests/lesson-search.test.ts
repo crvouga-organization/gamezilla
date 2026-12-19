@@ -94,3 +94,43 @@ test('syllabus search opens the last unfinished lesson by its original number an
     await ui.close();
   }
 });
+
+test('filter completed skill checks by assistance and reopen the chosen skill, even after course completion', async () => {
+  const lesson = present(game.lesson, 'lesson');
+  const store = memoryProgress(lesson.map((step) => step.id));
+  const review = present(store.progress.recordReview, 'recordReview');
+  review('drop-a-disc', 'assisted');
+  review('block-the-threat', 'assisted');
+  review('win-on-the-diagonal', 'clean');
+  review('counterattack', 'assisted');
+  const ui = mountMenu(game, { progress: store.progress, viewport: phone });
+  try {
+    await ui.launch();
+    await ui.get('game-choice-how-to-play').tap();
+    await ui.get('practice-course-complete').expect.visible();
+    selectSyllabusControl(ui, 'Needs review');
+    await ui.get('practice-lesson-1').expect.hidden();
+    await ui.get('practice-lesson-3').expect.visible();
+    await ui.get('practice-lesson-4').expect.hidden();
+    await ui.get('practice-lesson-6').expect.visible();
+    const search = ui.get('practice-search');
+    await search.input('attack');
+    await ui.get('practice-review').expect.text('Retry Block and attack');
+    await ui.get('practice-lesson-3').expect.hidden();
+    await ui.get('practice-lesson-6').expect.visible();
+    await search.clear();
+    review('block-the-threat', 'clean');
+    flush();
+    await ui.get('practice-lesson-3').expect.hidden();
+    selectSyllabusControl(ui, 'Solved unaided');
+    await ui.get('practice-review').expect.hidden();
+    await ui.get('practice-lesson-3').expect.visible();
+    await ui.get('practice-lesson-4').expect.visible();
+    await ui.get('practice-lesson-6').expect.hidden();
+    await ui.get('practice-lesson-3').key('enter');
+    await ui.get('practice-prompt').expect.visible();
+    expect(store.saved.size).toBe(lesson.length);
+  } finally {
+    await ui.close();
+  }
+});

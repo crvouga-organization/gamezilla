@@ -27,6 +27,7 @@ import { createMemo, createSignal, Show } from 'solid-js';
 import type { Classroom } from './classroom';
 import type { GameLesson } from './lesson';
 import {
+  completedSkill,
   type LessonFilter,
   matchingLessonIds,
   nextIncompleteStep,
@@ -178,10 +179,7 @@ function SkillCheckReview(props: { lesson: GameLesson; room: Classroom }) {
   const { t } = useLingui();
   const remaining = createMemo(() =>
     props.lesson.filter(
-      (step) =>
-        step.challenge &&
-        props.room.completed(step.id) &&
-        props.room.reviewStatus?.(step.id) === 'assisted'
+      (step) => completedSkill(step, props.room) === 'assisted'
     )
   );
   return (
@@ -224,17 +222,35 @@ function NoMatches(props: { reset: () => void }) {
   );
 }
 
-function inProgress(lesson: GameLesson, room: Classroom) {
-  if (room.watching()) return false;
-  const done = completedCount(lesson, room);
-  return done > 0 && done < lesson.length;
+function useLessonFilters(props: { lesson: GameLesson; room: Classroom }) {
+  const { t } = useLingui();
+  const [selected, setFilter] = createSignal<LessonFilter>('all');
+  const options = createMemo(() => {
+    const choices: { key: LessonFilter; label: string }[] = [
+      { key: 'all', label: t`All` },
+    ];
+    if (props.room.watching()) return choices;
+    const done = completedCount(props.lesson, props.room);
+    if (done > 0 && done < props.lesson.length)
+      choices.push({ key: 'unfinished', label: t`Unfinished` });
+    const results = new Set(
+      props.lesson.map((step) => completedSkill(step, props.room))
+    );
+    if (results.has('assisted'))
+      choices.push({ key: 'assisted', label: t`Needs review` });
+    if (results.has('clean'))
+      choices.push({ key: 'clean', label: t`Solved unaided` });
+    return choices;
+  });
+  const current = () =>
+    options().some((item) => item.key === selected()) ? selected() : 'all';
+  return { options, current, setFilter };
 }
 
 function LessonList(props: { lesson: GameLesson; room: Classroom }) {
   const { t } = useLingui();
   const [query, setQuery] = createSignal('');
-  const [filter, setFilter] = createSignal<LessonFilter>('all');
-  const canFilter = createMemo(() => inProgress(props.lesson, props.room));
+  const { options, current, setFilter } = useLessonFilters(props);
   const reset = () => {
     setQuery('');
     setFilter('all');
@@ -244,7 +260,7 @@ function LessonList(props: { lesson: GameLesson; room: Classroom }) {
       props.lesson,
       props.room,
       props.room.watching() ? '' : query(),
-      canFilter() ? filter() : 'all'
+      current()
     )
   );
   return (
@@ -259,18 +275,19 @@ function LessonList(props: { lesson: GameLesson; room: Classroom }) {
           onEdit={setQuery}
           dataSet={{ testid: 'practice-search', sensitive: 'true' }}
         />
-        <Show when={canFilter()}>
+        <Show when={options().length > 1}>
           <Choice<LessonFilter>
             purpose="classification"
             accessibleName={t`Show lessons by progress`}
-            options={[
-              { key: 'all', label: t`All` },
-              { key: 'unfinished', label: t`Unfinished` },
-            ]}
-            value={filter()}
+            options={options()}
+            value={current()}
             change={setFilter}
           />
         </Show>
+        <SkillCheckReview
+          lesson={props.lesson.filter((step) => matches().has(step.id))}
+          room={props.room}
+        />
       </Show>
       <Show when={matches().size === 0}>
         <NoMatches reset={reset} />
@@ -304,7 +321,6 @@ function CourseBody(props: { lesson: GameLesson; room: Classroom }) {
       </Show>
       <Show when={!props.room.watching()}>
         <CourseContinue lesson={props.lesson} room={props.room} />
-        <SkillCheckReview lesson={props.lesson} room={props.room} />
       </Show>
       <LessonList lesson={props.lesson} room={props.room} />
     </>
