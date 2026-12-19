@@ -1,6 +1,6 @@
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { EVENTS, userDetail } from './synthetic-population.example';
+import { SESSION_EVENTS, userDetail } from './synthetic-population.example';
 import { SyntheticUserEventsScreenView } from './synthetic-user-events-screen-view';
 
 const meta = {
@@ -14,7 +14,7 @@ const meta = {
   },
   args: {
     user: userDetail(),
-    events: EVENTS,
+    events: SESSION_EVENTS,
     loading: false,
     failed: false,
     onRefresh: fn(),
