@@ -103,6 +103,8 @@ function PathFeedback(props: { result: PathCheck }) {
   const { t } = useLingui();
   const message = () => {
     const result = props.result;
+    if (result.kind === 'inconclusive')
+      return t`There are too many possible routes to check. Try again after drawing another path.`;
     if (result.kind === 'coverage')
       return t`All pairs are connected. Redraw a path to cover the remaining spaces.`;
     if (result.kind !== 'blocked')

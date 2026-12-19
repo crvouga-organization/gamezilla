@@ -10,23 +10,78 @@ import type {
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { TWO_ROWS, TWO_ROWS_SOLUTION } from './numberlink-fixtures';
 
+function path(pairId: string, width: number, ...indices: number[]) {
+  const cells = indices.map((index) => ({
+    x: index % width,
+    y: Math.floor(index / width),
+  }));
+  return { pairId, cells };
+}
+
+function checkPaths(definition: string, ...paths: NumberlinkPath[]) {
+  const review = numberlinkReview(definition, JSON.stringify({ paths }));
+  if (review?.kind !== 'check') throw new Error('Expected an incomplete board');
+  return checkNumberlinkPaths(review.definition, review.state);
+}
+
 function check(
   definition: string,
   pairId: string,
   width: number,
   ...indices: number[]
 ) {
-  const cells = indices.map((index) => ({
-    x: index % width,
-    y: Math.floor(index / width),
-  }));
-  const review = numberlinkReview(
-    definition,
-    JSON.stringify({ paths: [{ pairId, cells }] })
-  );
-  if (review?.kind !== 'check') throw new Error('Expected an incomplete board');
-  return checkNumberlinkPaths(review.definition, review.state);
+  return checkPaths(definition, path(pairId, width, ...indices));
 }
+
+test('Under the city cannot route pair 3 across both lanes of the same bridge', () => {
+  const board = crossroads.puzzles[6]?.definition ?? '';
+  const trapped = path('C', 5, 8, 13);
+  const other = path('A', 5, 0, 5, 6);
+  const expected = { kind: 'blocked', pair: '3', redraw: '3' } as const;
+  expect(checkPaths(board, trapped)).toEqual(expected);
+  expect(checkPaths(board, other, trapped)).toEqual(expected);
+  expect(checkPaths(board, other)).toEqual({ kind: 'clear' });
+});
+
+test('a route cannot enter the same portal twice from opposite ends', () => {
+  const board = 'NL1:A2/3/A2;teleport=C1,B3';
+  expect(check(board, 'A', 3, 0, 3, 4, 5, 8)).toEqual({
+    kind: 'blocked',
+    pair: '1',
+    redraw: '1',
+  });
+  expect(check(board, 'A', 3, 0, 1, 2, 7, 8)).toEqual({ kind: 'clear' });
+});
+
+test('a dense network of bridges stops the check without guessing', () => {
+  const board = {
+    format: 1,
+    width: 20,
+    height: 20,
+    coverage: 'all',
+    pairs: [
+      {
+        id: 'A',
+        label: '1',
+        color: 'red',
+        endpoints: [
+          { x: 0, y: 0 },
+          { x: 19, y: 19 },
+        ],
+      },
+    ],
+    bridges: Array.from({ length: 81 }, (_, i) => ({
+      x: 1 + 2 * (i % 9),
+      y: 1 + 2 * Math.floor(i / 9),
+    })).slice(1),
+  };
+  const definition = JSON.stringify(board);
+  expect(check(definition, 'A', 20, 0, 1)).toEqual({ kind: 'inconclusive' });
+  expect(check(definition, 'A', 20, 0, 1, 2, 22, 42, 41, 40, 20, 21)).toEqual({
+    kind: 'blocked',
+    pair: '1',
+  });
+});
 
 test('an unfinished path cuts off another pair until the player backs up', () => {
   const board = 'NL1:A2AB/C2C1/2BD1/1D3/5';
@@ -89,8 +144,8 @@ function checkPrefixes(
         ]);
         continue;
       }
-      expect(checkNumberlinkPaths(board, validated.value).kind).not.toBe(
-        'blocked'
+      expect(['clear', 'complete']).toContain(
+        checkNumberlinkPaths(board, validated.value).kind
       );
     }
     done.push(path);
