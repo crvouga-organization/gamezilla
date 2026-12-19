@@ -37,6 +37,8 @@ export type GameBoardProps = {
    */
   readonly lastAction?: string | null | undefined;
   readonly orientation: GameSide;
+  /** Seat eligible to plan a reply. Only interactive grants permission to submit. */
+  readonly livePlayer?: GameSide | null | undefined;
   readonly interactive: boolean;
   readonly sound?: boolean | undefined;
   readonly syncKey: number;

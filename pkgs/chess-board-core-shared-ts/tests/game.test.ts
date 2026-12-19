@@ -155,4 +155,19 @@ describe('uci', () => {
     expect(applyUci(chess, 'e2e4')).toBe(false);
     expect(applyUci(chess, 'e7')).toBe(false);
   });
+
+  test('premoveTargetsFrom supports geometric recaptures and castling while opponent is in check', () => {
+    const game = new ChessGame(
+      'rnbqkbnr/pppp1ppp/8/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3'
+    );
+    expect(game.premoveTargetsFrom('f3')).toContain('d4');
+    expect(game.premoveTargetsFrom('d4')).toContain('e5');
+    expect(game.premoveTargetsFrom('e1')).toContain('g1');
+
+    const checkGame = new ChessGame(
+      'rnbqkbnr/ppp2ppp/3p4/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 1 3'
+    );
+    expect(checkGame.premoveTargetsFrom('e1')).toContain('g1');
+    expect(checkGame.premoveTargetsFrom('b5')).toContain('d7');
+  });
 });

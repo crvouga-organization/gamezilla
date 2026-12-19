@@ -1,12 +1,16 @@
 import {
   type ClockSpeed,
+  MAX_INCREMENT_SECONDS,
   MULTIPLAYER_SPEEDS,
   TIME_CONTROLS,
   timeControlKey,
+  timeControlOf,
 } from '@libs/game-matchmaking-shared-ts/time-control';
+import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Quantity } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Related } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Pace } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
@@ -50,46 +54,63 @@ function SpeedSection(props: {
   );
 }
 
+function PresetSection(props: {
+  readonly presets: readonly { id: string; name: string }[];
+  readonly timeControl: string;
+  readonly onChoose: (timeControl: string) => void;
+}): JSX.Element {
+  return (
+    <Collection
+      scope="topic"
+      title={<Trans>Game presets</Trans>}
+      note={
+        <Trans>
+          Each preset has its own queue. Choose a clock below for standard
+          rules.
+        </Trans>
+      }
+    >
+      <Related relationship="statistics">
+        <For each={props.presets}>
+          {(preset) => (
+            <Action
+              label={`${preset.name} · ${timeControlChoiceText(preset.id)}`}
+              name={`${preset.name} · ${timeControlWords(preset.id)}`}
+              selected={props.timeControl === preset.id}
+              run={() => props.onChoose(preset.id)}
+              dataSet={{
+                testid: `multiplayer-preset-${preset.id.split('/')[0]}`,
+              }}
+            />
+          )}
+        </For>
+      </Related>
+    </Collection>
+  );
+}
+
 /**
  * The clock a search is for, inline on the setup: every offered time
  * control, grouped by its speed, the chosen one marked.
  */
 export function MultiplayerTimeControlView(props: {
+  readonly customIncrement?: boolean | undefined;
   readonly presets?: readonly { id: string; name: string }[] | undefined;
   readonly timeControl: string;
   readonly onChoose: (timeControl: string) => void;
 }): JSX.Element {
   return (
     <>
-      <Show when={props.presets?.length}>
-        <Collection
-          scope="topic"
-          title={<Trans>Game presets</Trans>}
-          note={
-            <Trans>
-              Each preset has its own queue. Choose a clock below for standard
-              rules.
-            </Trans>
-          }
-        >
-          <Related relationship="statistics">
-            <For each={props.presets}>
-              {(preset) => (
-                <Action
-                  label={`${preset.name} · ${timeControlChoiceText(preset.id)}`}
-                  name={`${preset.name} · ${timeControlWords(preset.id)}`}
-                  selected={props.timeControl === preset.id}
-                  run={() => props.onChoose(preset.id)}
-                  dataSet={{
-                    testid: `multiplayer-preset-${preset.id.split('/')[0]}`,
-                  }}
-                />
-              )}
-            </For>
-          </Related>
-        </Collection>
+      <Show when={props.presets?.length ? props.presets : undefined}>
+        {(presets) => (
+          <PresetSection
+            presets={presets()}
+            timeControl={props.timeControl}
+            onChoose={props.onChoose}
+          />
+        )}
       </Show>
-      <For each={MULTIPLAYER_SPEEDS}>
+      <For each={MULTIPLAYER_SPEEDS.filter((speed) => speed !== 'daily')}>
         {(speed) => (
           <SpeedSection
             speed={speed}
@@ -98,6 +119,46 @@ export function MultiplayerTimeControlView(props: {
           />
         )}
       </For>
+      <Show
+        when={
+          props.customIncrement &&
+          timeControlOf(props.timeControl)?.daysPerMove === 0
+        }
+      >
+        <IncrementChoice
+          timeControl={props.timeControl}
+          onChoose={props.onChoose}
+        />
+      </Show>
+      <SpeedSection
+        speed="daily"
+        timeControl={props.timeControl}
+        onChoose={props.onChoose}
+      />
     </>
+  );
+}
+
+function IncrementChoice(props: {
+  readonly timeControl: string;
+  readonly onChoose: (timeControl: string) => void;
+}): JSX.Element {
+  const clock = () => timeControlOf(props.timeControl);
+  return (
+    <Collection
+      scope="topic"
+      title={timeControlWords(props.timeControl)}
+      note={<SpeedName speed={clock()?.speed ?? ''} />}
+    >
+      <Quantity
+        meaning="count"
+        label={t`Seconds added per move`}
+        testId="chess-increment"
+        min={0}
+        max={MAX_INCREMENT_SECONDS}
+        value={clock()?.incrementSeconds ?? 0}
+        onChange={(seconds) => props.onChoose(`${clock()?.minutes}+${seconds}`)}
+      />
+    </Collection>
   );
 }
