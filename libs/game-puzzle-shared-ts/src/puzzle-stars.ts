@@ -1,7 +1,25 @@
+import type { PuzzleMoveTarget } from '@pkgs/turn-game-shared-ts/puzzle-content';
+
 export type PuzzleStars = 1 | 2 | 3;
 
-export function solveStars(hintsUsed: number, replay = false): PuzzleStars {
-  const deductions = hintsUsed + (replay ? 1 : 0);
+export function twoStarMoveLimit(optimalMoves: number): number {
+  return Math.max(optimalMoves + 2, Math.ceil(optimalMoves * 1.25));
+}
+
+export function moveStarDeductions(target: PuzzleMoveTarget): 0 | 1 | 2 {
+  if (target.moves <= target.optimalMoves) return 0;
+  return target.moves <= twoStarMoveLimit(target.optimalMoves) ? 1 : 2;
+}
+
+export function solveStars(
+  hintsUsed: number,
+  replay = false,
+  moveTarget?: PuzzleMoveTarget | null
+): PuzzleStars {
+  const deductions =
+    hintsUsed +
+    (replay ? 1 : 0) +
+    (moveTarget ? moveStarDeductions(moveTarget) : 0);
   return deductions === 0 ? 3 : deductions === 1 ? 2 : 1;
 }
 

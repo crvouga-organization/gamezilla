@@ -21,7 +21,9 @@ export async function recordAttemptCompletion(
   )
     return;
   const attempt = args.attempt;
-  const stars = solveStars(args.hintsUsed);
+  const moveTarget =
+    args.game.moveTarget?.(args.definition, args.state) ?? null;
+  const stars = solveStars(args.hintsUsed, false, moveTarget);
   const statistics = JSON.stringify({
     ...args.game.statistics?.(args.definition, args.state),
     stars,

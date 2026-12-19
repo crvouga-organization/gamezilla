@@ -11,6 +11,7 @@ import {
 } from '@libs/moderation-client-ts/use-content-text';
 import type { ContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import type { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
+import type { PuzzleMoveTarget } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type {
   AttemptFigure,
   ContentAttemptPack,
@@ -102,6 +103,16 @@ export function attemptFigures(
       },
     ];
   });
+}
+
+export function attemptMoveTarget(
+  game: ContentGame,
+  definition: string,
+  state: string | undefined
+): PuzzleMoveTarget | null {
+  return state === undefined
+    ? null
+    : (game.content.moveTarget?.(definition, state) ?? null);
 }
 
 export function savedCompletion(
