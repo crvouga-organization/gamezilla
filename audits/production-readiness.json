@@ -99,6 +99,7 @@
     "releaseFailures": "Full release runs were interrupted. The remaining checks exposed browser layout shifts, multiplayer and matchmaking failures, and Storybook failures. Several individual scenarios passed after fixes. Rerun the complete checks on the final revision before promotion.",
     "product": "All 50 product scenarios and 32 synthetic worker tests passed in targeted runs, including ranked search after the guest room synchronizes. The full release workflow remains unverified.",
     "gameScreens": "Focused Chromium checks passed across successive runs for chess promotion and insufficient material, Connect Four menus, Light Cycles, Sokoban recovery, and stable Pong court bounds and keyboard focus. Several timing checks needed isolated reruns.",
-    "timing": "13 of 14 focused Pong checks passed together. A live rally at 844 by 390 with 4x CPU slowdown recorded a 208 ms task. Three traced repeats exceeded 100 ms. All three untraced runs passed with the same limits. Investigate under controlled load before sign-off."
+    "timing": "13 of 14 focused Pong checks passed together. A live rally at 844 by 390 with 4x CPU slowdown recorded a 208 ms task. Three traced repeats exceeded 100 ms. All three untraced runs passed with the same limits. Investigate under controlled load before sign-off.",
+    "gameTests": "329 game package tests across 77 files, 203 puzzle conformance checks and nine solve-flow scenarios passed in separate runs. The test planner accounted for all 5,009 units of load across 168 groups with a maximum of 30 per group. The complete set of groups has not been executed on this revision."
   }
 }
