@@ -221,6 +221,34 @@ function emitSyncTargetOutcomes(args: {
   }
 }
 
+function watchDeadline(args: {
+  readonly deadline: number;
+  readonly delayMs: number;
+  readonly start: number;
+  readonly now: () => number;
+  readonly timers: MeasurementTimers | undefined;
+  readonly settled: () => boolean;
+  readonly recordMiss: (elapsed: number) => void;
+}): () => void {
+  let timer: unknown;
+  const clear = (): void => {
+    if (timer === undefined) return;
+    const pending = timer;
+    timer = undefined;
+    args.timers?.clearTimeout(pending);
+  };
+  if (!(args.deadline > 0) || args.settled() || args.timers === undefined)
+    return clear;
+  timer = args.timers.setTimeout(() => {
+    timer = undefined;
+    if (args.settled()) return;
+    const elapsed = args.now() - args.start;
+    if (elapsed < args.deadline) return;
+    args.recordMiss(elapsed);
+  }, args.delayMs);
+  return clear;
+}
+
 function startSyncMeasurement(args: {
   readonly stage: SyncPerformanceStage;
   readonly cohort: SyncCohort;
@@ -257,24 +285,26 @@ function startSyncMeasurement(args: {
   const deadline = Math.max(0, ...targets.map((target) => target.ms));
   if (deadline > 0 && alreadyElapsed > deadline)
     recordTargets(false, alreadyElapsed);
-  const timer =
-    deadline > 0 && !settled
-      ? args.timers?.setTimeout(
-          () => recordTargets(false, deadline),
-          Math.max(0, deadline - alreadyElapsed)
-        )
-      : undefined;
+  const clearTimer = watchDeadline({
+    deadline,
+    delayMs: Math.max(0, deadline - alreadyElapsed),
+    start,
+    now: args.now,
+    timers: args.timers,
+    settled: () => settled,
+    recordMiss: (elapsed) => recordTargets(false, elapsed),
+  });
   const finish = (success: boolean): void => {
     if (finished) return;
     finished = true;
-    if (timer !== undefined) args.timers?.clearTimeout(timer);
+    clearTimer();
     recordTargets(success, args.now() - start);
   };
   const discard = (): void => {
     if (finished) return;
     finished = true;
     settled = true;
-    if (timer !== undefined) args.timers?.clearTimeout(timer);
+    clearTimer();
   };
   return Object.assign(finish, { discard });
 }
