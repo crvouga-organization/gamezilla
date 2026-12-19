@@ -1,8 +1,8 @@
 import { actorUi } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { actorUsername } from '@libs/harness-ts/run-scope';
-import { openTab } from '@libs/harness-ts/shell-actions';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { onInbox } from './inbox-items';
 import { showKnownPerson } from './known-person-view';
 
 async function focus(ui: Awaited<ReturnType<typeof actorUi>>): Promise<void> {
@@ -30,7 +30,7 @@ export async function friendRequestCardVisible(
   actorId: string,
   fromUsername: string
 ): Promise<boolean> {
-  await Promise.resolve(openTab.act(s, actorId, Handles.tabNotifications));
+  await onInbox(s, actorId);
   const ui = await actorUi(s, actorId);
   return await ui
     .get(Handles.notificationsFriendRequestCard(actorUsername(s, fromUsername)))
@@ -42,7 +42,7 @@ export async function friendRequestCardText(
   actorId: string,
   fromUsername: string
 ): Promise<string | null> {
-  await Promise.resolve(openTab.act(s, actorId, Handles.tabNotifications));
+  await onInbox(s, actorId);
   const ui = await actorUi(s, actorId);
   const card = ui.get(
     Handles.notificationsFriendRequestCard(actorUsername(s, fromUsername))
