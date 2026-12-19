@@ -51,3 +51,46 @@ for (const id of [
     await ui.get('history-explore-position').expect.hidden();
   }, 120_000);
 }
+
+test('chess finds a later reply to a repeated position and replays that ply', async () => {
+  await using s = await openConformanceHarness();
+  const game = turnConformanceGameOf({ id: 'chess' }, 'repeated position');
+  const history = [
+    'e2e4',
+    'e7e5',
+    'f1c4',
+    'g8f6',
+    'b1c3',
+    'f6g8',
+    'c3b1',
+    'b8c6',
+    'd1h5',
+    'g8f6',
+    'h5f7',
+  ];
+  await s.apply(establishGameSession, game.shared.id, { history });
+  await s.apply(openGameHistory, 'alice');
+  const ui = await s.read(actorUi, 'alice');
+  await ui.get('history-explore').tap();
+  const choose = ui.get('history-continuation');
+  await choose.tap();
+  for (let i = 0; i < 3; i++) await choose.tap();
+  await ui.get('history-explore-position').tap();
+  const anyMove = ui.get('history-position-any-move');
+  await anyMove.expect.text('Find at any move');
+  await choose.expect.text('Nf6', { exact: false });
+  await anyMove.tap();
+  await anyMove.expect.text('Only move 3');
+  await choose.expect.text('Nc6', { exact: false });
+  await choose.tap();
+  await choose.expect.text('Qh5', { exact: false });
+  const record = ui.get('game-history-record');
+  await anyMove.tap();
+  await record.expect.hidden();
+  await anyMove.tap();
+  await record.tap();
+  await ui.get('game-history-review-move').expect.visible();
+  expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(
+    publicPosition(playedRulesOf(game).replay(history, 8))
+  );
+}, 120_000);

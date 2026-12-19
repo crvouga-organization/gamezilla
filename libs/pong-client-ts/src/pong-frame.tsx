@@ -8,6 +8,7 @@ import {
   type GameFrameBoardProps,
   type GameFrameBoardSession,
   standingsByScore,
+  standingsFromWinner,
 } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
 import {
@@ -196,10 +197,10 @@ export const pongFrame: GameFrame<JSX.Element> = {
     return state ? matchGoal(state) : t`First to ${target(position)}`;
   },
   seats: {
-    stat: (position, side) => ({
-      label: t`Points`,
-      value: String(points(position, side)),
-    }),
+    stat: (position, side) =>
+      readPosition(position)?.variant?.scoring === 'survival'
+        ? null
+        : { label: t`Points`, value: String(points(position, side)) },
     facts: () => [],
     out: () => false,
   },
@@ -213,13 +214,20 @@ export const pongFrame: GameFrame<JSX.Element> = {
       ? t`You play the left paddle.`
       : t`You play the right paddle.`;
   },
-  result: (position, winner) => ({
-    scoreLabel: t`Points`,
-    standings: standingsByScore({
-      winner,
-      sides: TWO_PLAYER_SIDES,
-      score: (side) => points(position, side),
-      best: 'highest',
-    }),
-  }),
+  result: (position, winner) => {
+    if (readPosition(position)?.variant?.scoring === 'survival')
+      return {
+        scoreLabel: null,
+        standings: standingsFromWinner(winner, TWO_PLAYER_SIDES),
+      };
+    return {
+      scoreLabel: t`Points`,
+      standings: standingsByScore({
+        winner,
+        sides: TWO_PLAYER_SIDES,
+        score: (side) => points(position, side),
+        best: 'highest',
+      }),
+    };
+  },
 };

@@ -119,6 +119,7 @@ export type GamePresentation<View = unknown> = {
   readonly sideLabel: (side: GameSide) => string;
   readonly frame: GameFrame<View>;
   readonly endingDescription: (reason: string) => string | undefined;
+  readonly teamResultLabel?: (position: string) => string | undefined;
   readonly rulesDrawDescription?: (position: string) => string | undefined;
   readonly timeoutDrawDescription?: (flagged: GameSide) => string;
   readonly endingLabel: (reason: string) => string;

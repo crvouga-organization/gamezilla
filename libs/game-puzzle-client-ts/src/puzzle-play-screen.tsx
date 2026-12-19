@@ -3,6 +3,7 @@ import { PUZZLE_REPLY_WINDOW_MS } from '@libs/game-puzzle-shared-ts/opponent-sta
 import { lineActions } from '@libs/game-puzzle-shared-ts/step';
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
 import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
+import { DefineBackButton } from '@libs/spaces-client-ts/spaces-nav-context';
 import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
 import { t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
@@ -13,6 +14,7 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createEffect,
+  createSignal,
   dynamicComponent,
   Show,
   untrack,
@@ -31,6 +33,7 @@ import {
 import { PuzzleRecommendationLegend } from './puzzle-recommendation-legend';
 import { PuzzleResultAnnouncement } from './puzzle-result-announcement';
 import { PuzzleSetupView } from './puzzle-setup-view';
+import { PuzzleSprint } from './puzzle-sprint-view';
 import { PuzzleStageScreenView } from './puzzle-stage-screen-view';
 import { PuzzleTestLoadingStatus } from './puzzle-test-loading-status';
 import { PuzzleTestProbes } from './puzzle-test-probes';
@@ -253,6 +256,46 @@ function PuzzleSetup(props: {
   state: PuzzlePlayScreenModel;
   probe: JSX.Element;
 }): JSX.Element {
+  const owner = useMyId();
+  const { game } = usePuzzleGame();
+  const [training, setTraining] = createSignal('');
+  const eligible = () =>
+    game.puzzles.source &&
+    props.state.pickState() !== 'waiting' &&
+    props.state.pendingPuzzle() === null
+      ? owner()
+      : '';
+  const exit = () => {
+    setTraining('');
+  };
+  createEffect(eligible, exit);
+  return (
+    <Show
+      when={training() === eligible() && training()}
+      keyed
+      fallback={
+        <PuzzleFeedSetup
+          state={props.state}
+          probe={props.probe}
+          onSprint={eligible() ? () => setTraining(eligible()) : undefined}
+        />
+      }
+    >
+      {(id) => (
+        <>
+          <DefineBackButton onPress={exit} label={t`Puzzles`} />
+          <PuzzleSprint owner={id} onExit={exit} />
+        </>
+      )}
+    </Show>
+  );
+}
+
+function PuzzleFeedSetup(props: {
+  onSprint: (() => void) | undefined;
+  state: PuzzlePlayScreenModel;
+  probe: JSX.Element;
+}): JSX.Element {
   const allowance = usePuzzleAllowance();
   const visit = useModeVisit();
   const feed = usePuzzleFeedSettings();
@@ -266,6 +309,7 @@ function PuzzleSetup(props: {
   return (
     <PuzzleSetupView
       stage={props.state.pickState()}
+      onSprint={props.onSprint}
       feed={feed()}
       daily={
         game.puzzles.source !== undefined && (

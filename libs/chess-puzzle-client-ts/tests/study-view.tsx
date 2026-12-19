@@ -66,13 +66,14 @@ export async function session(kv = chessSavedKv({}), practice = true) {
 
 export function studyView(
   kv: ReturnType<typeof chessSavedKv>,
-  writeText: (text: string) => Promise<void> = () => Promise.resolve()
+  writeText: (text: string) => Promise<void> = () => Promise.resolve(),
+  viewport = { width: 390, height: 844 }
 ) {
   const { clock, timers } = createHarnessClock();
   return renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
       <KvProvider value={kv}>
-        <TaskContext scope="task" viewport={{ width: 390, height: 844 }}>
+        <TaskContext scope="task" viewport={viewport}>
           <AudioPlaybackProvider value={createInMemoryAudioPlaybackPort()}>
             <ClipboardProvider value={{ writeText }}>
               <ChessStudy position={START} onExit={() => {}} />

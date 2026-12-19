@@ -41,9 +41,11 @@ export function WeeklyRoute(props: {
         view={props.view}
         myId={props.myId}
         name={(person) => <UserUsername profileId={person} withAt={false} />}
-        identify={(fen) =>
-          rules.games.find((g) => g.rules.recognizes(fen))?.rules.id
-        }
+        identify={(fen) => {
+          const id = rules.games.find((g) => g.rules.recognizes(fen))?.rules.id;
+          if (!id || presentation(fen).teamResultLabel?.(fen)) return undefined;
+          return id;
+        }}
         title={(fen) => {
           const game = presentation(fen);
           const variant = game.historyVariant?.(fen);

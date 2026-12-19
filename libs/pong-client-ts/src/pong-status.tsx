@@ -4,8 +4,11 @@ import {
   type PongSide,
   type PongState,
 } from '@libs/pong-shared-ts/pong-state';
-import { pointValue } from '@libs/pong-shared-ts/pong-variant';
-import { t } from '@lingui/core/macro';
+import {
+  pointValue,
+  suddenDeathTarget,
+} from '@libs/pong-shared-ts/pong-variant';
+import { plural, t } from '@lingui/core/macro';
 import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { nextPointWins, variantTip } from './pong-variant';
 
@@ -84,31 +87,39 @@ function matchPointLabel(
   return holder === own ? t`Your match point` : t`Match point: ${name(holder)}`;
 }
 
-function recap(state: PongState) {
-  if (state.stats) {
-    const s = state.stats;
-    const saves = Math.round(
-      (100 * state.feedback.paddles) /
-        Math.max(1, state.feedback.paddles + state.feedback.points)
-    );
-    const serves = Math.round(
-      (100 * s.serveWins) / Math.max(1, state.feedback.points)
-    );
-    const tip =
-      saves < 65
-        ? t`Recover toward center after each return.`
-        : t`Aim with the paddle edge to open sharper angles.`;
-    const title =
-      state.variant?.scoring === 'survival'
-        ? t`Out of lives`
-        : t`Final score ${state.score.left}–${state.score.right}`;
-    return [
-      title,
-      t`Best rally ${s.best} · Peak ${s.peak} units/s`,
-      t`Pickups ${s.collected} · ${saves}% saves · ${serves}% serve wins`,
-      tip,
-    ].join('\n');
+function decidingRally(state: PongState): string | undefined {
+  const { score, variant } = state;
+  if (variant?.scoring === 'deuce') {
+    const margin = Math.abs(score.left - score.right);
+    return margin === 1
+      ? t`Sudden death at ${suddenDeathTarget(state)}`
+      : t`Won by ${margin} points`;
   }
+  const rally = variant?.rally ?? state.stats?.rally;
+  if (rally === undefined) return undefined;
+  const returns = plural(rally, { one: '# return', other: '# returns' });
+  if (variant?.scoring !== 'rally') return t`Last rally · ${returns}`;
+  const points = plural(pointValue(state), {
+    one: '# point',
+    other: '# points',
+  });
+  return t`Last rally · ${returns} for ${points}`;
+}
 
-  return t`Final score ${state.score.left}–${state.score.right}`;
+function recap(state: PongState): string {
+  const best = state.variant?.best ?? state.stats?.best;
+  const total = state.feedback.paddles;
+  if (state.variant?.scoring === 'survival') {
+    const together = plural(total, {
+      one: '# return together',
+      other: '# returns together',
+    });
+    return t`Out of shared lives. ${together} · Best rally ${state.variant.best}`;
+  }
+  const title = t`Final score ${state.score.left}–${state.score.right}`;
+  const rallies =
+    best === undefined
+      ? undefined
+      : t`Total returns ${total} · Best rally ${best}`;
+  return [title, decidingRally(state), rallies].filter(Boolean).join('\n');
 }

@@ -9,6 +9,7 @@ import { pongCompanionTip } from './pong-companion';
 import { pongFrame, readPosition } from './pong-frame';
 import { pongLesson } from './pong-lesson';
 import { pongSettings } from './pong-settings';
+import { pongStatus } from './pong-status';
 
 const PongBoard = deferredComponent(() => import('./pong-board'), 'PongBoard');
 
@@ -56,9 +57,29 @@ export const pongGameClient = defineGameClient({
     sideLabel: (side) => (side === 'white' ? t`Left` : t`Right`),
     frame: pongFrame,
     historyVariant,
-    endingDescription: (reason) =>
-      reason === 'score target' ? t`The score target was reached.` : undefined,
-    endingLabel: (reason) =>
-      reason === 'score target' ? t`score target` : reason,
+    teamResultLabel: (position) => {
+      const state = readPosition(position);
+      return state?.phase === 'completed' &&
+        state.variant?.scoring === 'survival'
+        ? t`Team result`
+        : undefined;
+    },
+    rulesDrawDescription: (position) => {
+      const state = readPosition(position);
+      if (state?.phase !== 'completed' || state.variant?.scoring !== 'survival')
+        return undefined;
+      return pongStatus(state, undefined);
+    },
+    endingDescription: (reason) => {
+      if (reason === 'shared lives exhausted')
+        return t`The team ran out of shared lives.`;
+      return reason === 'score target'
+        ? t`The score target was reached.`
+        : undefined;
+    },
+    endingLabel: (reason) => {
+      if (reason === 'shared lives exhausted') return t`out of shared lives`;
+      return reason === 'score target' ? t`score target` : reason;
+    },
   },
 });

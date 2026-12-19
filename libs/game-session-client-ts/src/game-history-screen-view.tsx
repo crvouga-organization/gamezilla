@@ -18,7 +18,6 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
   Status,
-  type StatusMeaning,
   useEventTime,
 } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
@@ -29,7 +28,10 @@ import {
   NoSavedGames,
   type SavedGames,
 } from './archive-controls';
-import { FramePersonName } from './game-frame-people';
+import { HistoryPlayers, OutcomeBadge, PlayerNames } from './history-players';
+
+export { HistoryPlayers, OutcomeBadge } from './history-players';
+
 import type { FramePeople } from './game-frame-view-types';
 import {
   HistoryExplorer,
@@ -37,6 +39,7 @@ import {
   personalGame,
 } from './history-explorer';
 import { Performance, type PerformanceView } from './history-performance';
+import { type RatingSample, ratingText } from './history-ratings';
 import { useHistorySearch } from './use-history-search';
 
 export type GameHistoryPlayer = {
@@ -47,15 +50,18 @@ export type GameHistoryPlayer = {
   readonly local: boolean;
 };
 
-export type GameHistoryOutcome = 'won' | 'lost' | 'draw' | 'cancelled';
+export type GameHistoryOutcome = 'won' | 'lost' | 'draw' | 'cancelled' | 'team';
 
 export type GameHistoryRow = {
+  readonly team?: boolean | undefined;
   readonly saved?: boolean;
   readonly id: string;
   readonly players: readonly GameHistoryPlayer[];
   readonly outcome: GameHistoryOutcome | null;
   readonly label: string;
   readonly winners?: readonly GameHistoryPlayer[] | undefined;
+  readonly clockShare?: number | undefined;
+  readonly ratingSample?: RatingSample | undefined;
   readonly ratingChange?: number | null | undefined;
   readonly clock?: string | undefined;
   readonly variant?: string | undefined;
@@ -96,133 +102,11 @@ export type GameHistoryScreenViewProps = {
   readonly onPlay?: (() => void) | undefined;
 };
 
-export type HistoryFilter = 'all' | 'won' | 'lost' | 'draw';
+export type HistoryFilter = 'all' | 'won' | 'lost' | 'draw' | 'team';
 
 const SEPARATOR = ' ·\u00a0';
 
 const FILTER_FROM = 6;
-
-const OUTCOME_INTENT: Readonly<Record<GameHistoryOutcome, StatusMeaning>> = {
-  won: 'success',
-  lost: 'destructive',
-  draw: 'neutral',
-  cancelled: 'neutral',
-};
-
-function HistoryPlayer(props: {
-  readonly player: GameHistoryPlayer;
-  readonly people?: FramePeople | undefined;
-}): JSX.Element {
-  return (
-    <Show
-      when={props.player.person !== ''}
-      fallback={
-        <Show
-          when={props.player.local}
-          fallback={
-            <Show
-              when={props.player.bot}
-              fallback={<Trans>No participant</Trans>}
-            >
-              <Trans>Bot</Trans>
-            </Show>
-          }
-        >
-          <Trans>Player on this device</Trans>
-        </Show>
-      }
-    >
-      <FramePersonName
-        person={props.player.person}
-        plainName={props.player.plainName}
-        people={props.people}
-      />
-      <Show when={props.player.rating}> ({props.player.rating})</Show>
-    </Show>
-  );
-}
-
-function PlayerNames(props: {
-  readonly players: readonly GameHistoryPlayer[];
-  readonly join: 'vs' | 'and';
-  readonly people?: FramePeople | undefined;
-}): JSX.Element {
-  return (
-    <For each={props.players}>
-      {(player, index) => (
-        <>
-          <Show when={index() > 0}>
-            {' '}
-            <Show when={props.join === 'and'} fallback={<Trans>vs</Trans>}>
-              &amp;
-            </Show>{' '}
-          </Show>
-          <HistoryPlayer player={player} people={props.people} />
-        </>
-      )}
-    </For>
-  );
-}
-
-/** The players a row names: "vs jordan" to someone who played, "avery vs jordan" otherwise. */
-export function HistoryPlayers(props: {
-  readonly players: readonly GameHistoryPlayer[];
-  readonly played: boolean;
-  readonly people?: FramePeople | undefined;
-}): JSX.Element {
-  return (
-    <Show
-      when={props.players.length > 0}
-      fallback={<Trans>Nobody else joined</Trans>}
-    >
-      <Show
-        when={props.played}
-        fallback={
-          <PlayerNames
-            players={props.players}
-            join="vs"
-            people={props.people}
-          />
-        }
-      >
-        <Trans>vs</Trans>{' '}
-        <PlayerNames players={props.players} join="and" people={props.people} />
-      </Show>
-    </Show>
-  );
-}
-
-/** The viewer's result in words, coloured to match: Won, Lost, Draw, Cancelled. */
-export function OutcomeBadge(props: {
-  readonly outcome: GameHistoryOutcome;
-}): JSX.Element {
-  return (
-    <Status
-      meaning={OUTCOME_INTENT[props.outcome]}
-      dataSet={{ testid: 'game-history-outcome', outcome: props.outcome }}
-      label={
-        <Switch>
-          <Match when={props.outcome === 'won'}>
-            <Trans>Won</Trans>
-          </Match>
-          <Match when={props.outcome === 'lost'}>
-            <Trans>Lost</Trans>
-          </Match>
-          <Match when={props.outcome === 'draw'}>
-            <Trans>Draw</Trans>
-          </Match>
-          <Match when={props.outcome === 'cancelled'}>
-            <Trans>Cancelled</Trans>
-          </Match>
-        </Switch>
-      }
-    />
-  );
-}
-
-function signedChange(delta: number): string {
-  return delta > 0 ? '+' + String(delta) : String(delta);
-}
 
 function RecordCaption(props: {
   readonly record: GameHistoryRow;
@@ -262,7 +146,7 @@ function RecordCaption(props: {
       </Show>
       <Show when={props.record.ratingChange != null}>
         {SEPARATOR}
-        <Trans>Rating {signedChange(props.record.ratingChange ?? 0)}</Trans>
+        {ratingText(props.record)}
       </Show>
       <Show when={props.record.endedAt !== null}>
         {SEPARATOR}
@@ -284,6 +168,7 @@ function RecordRow(props: {
         <HistoryPlayers
           players={props.record.players}
           played={props.record.outcome !== null}
+          team={props.record.team}
           people={props.people}
         />
       }
@@ -318,6 +203,7 @@ function RecordRow(props: {
 }
 
 function ResultFilter(props: {
+  readonly teams: boolean;
   readonly filter: HistoryFilter;
   readonly onFilter: (filter: HistoryFilter) => void;
   readonly children: (filter: HistoryFilter) => JSX.Element;
@@ -332,6 +218,9 @@ function ResultFilter(props: {
         { value: 'won', label: t`Won` },
         { value: 'lost', label: t`Lost` },
         { value: 'draw', label: t`Draws` },
+        ...(props.teams || props.filter === 'team'
+          ? [{ value: 'team' as const, label: t`Team` }]
+          : []),
       ]}
       current={props.filter}
       choose={props.onFilter}
@@ -556,9 +445,9 @@ function useHistoryBrowser(history: GameHistoryScreenViewProps) {
   };
 }
 
-function HistoryBrowser(props: {
-  history: GameHistoryScreenViewProps;
-}): JSX.Element {
+type HistoryBrowserProps = { history: GameHistoryScreenViewProps };
+
+function HistoryBrowser(props: HistoryBrowserProps): JSX.Element {
   const browser = useHistoryBrowser(props.history);
   const records = (rows: readonly GameHistoryRow[]) => (
     <HistoryRecords history={props.history} shown={rows} searching />
@@ -578,16 +467,18 @@ function HistoryBrowser(props: {
         history={props.history}
         rows={browser.matches()}
         records={records}
+        explore={
+          <Show when={browser.line() || browser.matches().some(personalGame)}>
+            <Action
+              scope="item"
+              purpose="support"
+              dataSet={{ testid: 'history-explore' }}
+              label={browser.line() ? t`Close explorer` : t`Explore moves`}
+              run={() => browser.change(browser.line() ? null : [])}
+            />
+          </Show>
+        }
       >
-        <Show when={browser.line() || browser.matches().some(personalGame)}>
-          <Action
-            scope="item"
-            purpose="support"
-            dataSet={{ testid: 'history-explore' }}
-            label={browser.line() ? t`Close explorer` : t`Explore moves`}
-            run={() => browser.change(browser.line() ? null : [])}
-          />
-        </Show>
         <Show
           when={browser.line()}
           fallback={
@@ -643,7 +534,11 @@ function HistoryResults(props: {
           />
         }
       >
-        <ResultFilter filter={props.filter} onFilter={props.onFilter}>
+        <ResultFilter
+          teams={props.history.records.some((row) => row.outcome === 'team')}
+          filter={props.filter}
+          onFilter={props.onFilter}
+        >
           {(shown) => (
             <FilteredResults
               history={props.history}

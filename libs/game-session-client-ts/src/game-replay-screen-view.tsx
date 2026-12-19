@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
 import type { RecordedMove } from '@pkgs/game-ui-client-ts/game-command';
-import { Replay } from '@pkgs/game-ui-client-ts/game-subject';
+import { Replay, type ReplayPace } from '@pkgs/game-ui-client-ts/game-subject';
 import {
   type Participant,
   Player,
@@ -10,11 +10,15 @@ import {
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Portrait } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import {
   Status,
+  Supplement,
   useEventTime,
 } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { SessionOptions } from '@pkgs/ui-semantic-client-ts/semantic-surface';
@@ -39,6 +43,7 @@ import { ReplayPrompt } from './session-companion';
 export type GameReplayPlayer = GameHistoryPlayer & {
   readonly sideLabel: string;
   readonly participant?: Participant | undefined;
+  readonly remainingMs?: number | undefined;
   readonly winner: boolean;
   readonly you: boolean;
 };
@@ -59,6 +64,7 @@ type ReplayBookmark = {
 };
 
 export type GameReplayScreenViewProps = {
+  readonly pace?: ReplayPace | undefined;
   readonly bookmark?: ReplayBookmark | undefined;
   readonly onExplore?: (() => void) | undefined;
   readonly notation?: string | null | undefined;
@@ -69,6 +75,7 @@ export type GameReplayScreenViewProps = {
   /** Everyone who played, in seat order. */
   readonly players: readonly GameReplayPlayer[];
   /** The viewer's result; `null` when they did not play. */
+  readonly team?: boolean;
   readonly outcome: GameHistoryOutcome | null;
   /** When it ended, as an ISO instant; `null` when unknown. */
   readonly endedAt: string | null;
@@ -182,6 +189,9 @@ function ReplayOutcome(props: {
       <Match when={props.outcome === 'lost'}>
         <Trans>You lost</Trans>
       </Match>
+      <Match when={props.outcome === 'team'}>
+        <Trans>Team result</Trans>
+      </Match>
       <Match when={props.outcome === 'draw'}>
         <Trans>A draw</Trans>
       </Match>
@@ -242,18 +252,29 @@ function ReplayAvatar(props: {
   );
 }
 
-function ReplaySeat(
-  props: {
-    readonly replay: Pick<
-      GameReplayScreenViewProps,
-      'ply' | 'moves' | 'players' | 'people'
-    >;
-  } & { readonly player: GameReplayPlayer }
-): JSX.Element {
+function finalClock(remainingMs: number | undefined): string | undefined {
+  if (remainingMs === undefined) return undefined;
+  const ms = Math.ceil(remainingMs);
+  const minutes = Math.floor(ms / 60_000);
+  const seconds = String(Math.floor(ms / 1000) % 60).padStart(2, '0');
+  const fraction = String(ms % 1000)
+    .padStart(3, '0')
+    .replace(/0+$/, '');
+  return `${minutes}:${seconds}${fraction ? `.${fraction}` : ''}`;
+}
+
+type ReplaySeatProps = {
+  readonly replay: Pick<
+    GameReplayScreenViewProps,
+    'ply' | 'moves' | 'players' | 'people'
+  >;
+  readonly player: GameReplayPlayer;
+};
+function ReplaySeat(props: ReplaySeatProps): JSX.Element {
+  const final = () => props.replay.ply === props.replay.moves.length;
   const won = () =>
-    props.replay.ply === props.replay.moves.length &&
-    props.player.winner &&
-    props.replay.players.some((p) => !p.winner);
+    props.player.winner && props.replay.players.some((p) => !p.winner);
+  const clock = () => finalClock(props.player.remainingMs);
   return (
     <Player
       scope="history"
@@ -276,8 +297,27 @@ function ReplaySeat(
         </Show>
       }
       facts={
-        <Show when={won()}>
-          <Status meaning="success" label={<Trans>Winner</Trans>} />
+        <Show when={final() && (clock() || won())}>
+          <Section purpose="attribute">
+            <Show when={clock()}>
+              {(left) => (
+                <>
+                  <Supplement purpose="description">
+                    <Trans>Time left</Trans>{' '}
+                  </Supplement>
+                  <Phrase
+                    purpose="measurement"
+                    testId="game-history-review-clock"
+                  >
+                    {left()}
+                  </Phrase>
+                </>
+              )}
+            </Show>
+            <Show when={won()}>
+              <Status meaning="success" label={<Trans>Winner</Trans>} />
+            </Show>
+          </Section>
         </Show>
       }
     />
@@ -297,7 +337,8 @@ function ReplayPlayers(props: {
         props.replay.scored ||
         shown().length !== 2 ||
         !shown()[0]?.you ||
-        !shown()[1]?.bot
+        !shown()[1]?.bot ||
+        shown().some((player) => player.remainingMs !== undefined)
       }
     >
       <Players scope="history">
@@ -364,6 +405,7 @@ export function GameReplayScreenView(
   const moves = createRecord(props);
   return (
     <Replay
+      pace={props.pace}
       board={props.board}
       moves={moves()}
       moveHeading={props.moveHeading}
@@ -373,6 +415,7 @@ export function GameReplayScreenView(
         <HistoryPlayers
           players={opponents()}
           played={props.outcome !== null}
+          team={props.team}
           people={props.people}
         />
       }

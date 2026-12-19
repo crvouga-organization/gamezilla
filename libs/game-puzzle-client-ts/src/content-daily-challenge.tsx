@@ -1,6 +1,7 @@
 import { useContentText } from '@libs/moderation-client-ts/use-content-text';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
+import { useHasSpaceRoomSession } from '@libs/spaces-client-ts/space-room-context';
 import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
@@ -29,10 +30,10 @@ type Preview = Pick<PuzzlePacksHomeScreenViewProps, 'renderPreview'>;
 
 function useDailyRules(player: ContentPlay) {
   const game = useContentGame();
-  const games = useTurnGames();
+  const games = useHasSpaceRoomSession() ? useTurnGames() : undefined;
   const prepare = createMemo(() => {
     if (!player.allowed()) return undefined;
-    const rules = games.games.find(
+    const rules = games?.games.find(
       (entry) => entry.rules.id === game.id
     )?.rules;
     return rules && isTurnRules(rules) ? rules.prepare : undefined;

@@ -13,14 +13,12 @@ import { ContentLibraryProvider } from '@libs/puzzle-draft-client-ts/library-con
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { packFixture } from './pack-replay-fixture';
-import { PUZZLE_TURN_GAMES } from './puzzle-turn-games';
 
 afterEach(cleanup);
 
@@ -60,30 +58,28 @@ function mountDaily(player: ContentPlay, play: () => AttemptLibrary) {
   const rules = shippedModerationRules();
   renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <TurnGamesProvider rules={PUZZLE_TURN_GAMES} presentations={[]}>
-        <ModerationProvider rules={rules}>
-          <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
-            <ContentGameProvider value={context}>
-              <ContentLibraryProvider value={data}>
-                <LibraryPlayerProvider value={player}>
-                  <ContentDailyChallenge
-                    renderPreview={(definition) => (
-                      <Observation testId="preview">{definition}</Observation>
-                    )}
-                  />
-                </LibraryPlayerProvider>
-              </ContentLibraryProvider>
-            </ContentGameProvider>
-          </TaskContext>
-        </ModerationProvider>
-      </TurnGamesProvider>
+      <ModerationProvider rules={rules}>
+        <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+          <ContentGameProvider value={context}>
+            <ContentLibraryProvider value={data}>
+              <LibraryPlayerProvider value={player}>
+                <ContentDailyChallenge
+                  renderPreview={(definition) => (
+                    <Observation testId="preview">{definition}</Observation>
+                  )}
+                />
+              </LibraryPlayerProvider>
+            </ContentLibraryProvider>
+          </ContentGameProvider>
+        </TaskContext>
+      </ModerationProvider>
     </ClockProvider>
   ));
   flush();
   return clock;
 }
 
-test('an open daily card rotates its preview and play target at UTC midnight without losing saved credit', () => {
+test('a standalone daily card rotates its preview and play target at UTC midnight without losing saved credit', () => {
   const [pack, one, two] = editions.revisions;
   if (!pack || !one || !two) throw new Error('missing pack editions');
   const [play, update] = createSignal<AttemptLibrary>({

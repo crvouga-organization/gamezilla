@@ -1,5 +1,8 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import {
+  bothHaveMoved,
+  type MultiplayerGame,
+} from '@libs/game-matchmaking-shared-ts/game-state';
 import { matchChoiceOf } from '@libs/game-matchmaking-shared-ts/match-choice';
 import {
   multiplayerOwner,
@@ -43,6 +46,7 @@ export type GameHistoryRecord = {
   readonly participants: readonly {
     readonly side: GameSide;
     readonly person: string;
+    readonly remainingMs?: number | null | undefined;
     readonly rating?: string | null | undefined;
     readonly ratingChange?: number | null | undefined;
     readonly bot: boolean;
@@ -56,6 +60,8 @@ export type GameHistoryRecord = {
   readonly hand: string | null;
   readonly endedAt: string | null;
   readonly matched: boolean;
+  readonly startedAt?: string | null;
+  readonly ratingPool?: string | undefined;
   readonly pgn?: string;
   readonly actions?: readonly string[];
   readonly timeControl?: GameRecordMetadata['timeControl'];
@@ -73,7 +79,10 @@ function finishedSessionsOnly(sessions: GameSessions): GameSessions {
   return { history: sessions.history, current: finishedCurrent };
 }
 
-type FinishedMatch = MultiplayerGame & { readonly updated_at?: string | null };
+type FinishedMatch = MultiplayerGame & {
+  readonly created_at?: string | null;
+  readonly updated_at?: string | null;
+};
 const MATCH_PAGE_SIZE = 100;
 
 function matchPool(namespace: string | undefined) {
@@ -211,7 +220,6 @@ export function useGameRecords(gameId: () => string) {
     const all = [...owned.reverse(), ...remote];
     return newestFirst(bookmarks.active() ? all.filter(bookmarks.has) : all);
   });
-  const statistics = createMemo(() => countResults(records(), myId()));
   const isLoading = createMemo(
     () => matches.isLoading() || ownSetups.isLoading() || ownHands.isLoading()
   );
@@ -229,7 +237,6 @@ export function useGameRecords(gameId: () => string) {
           myId: myId(),
         }
       )[0],
-    statistics,
     isLoading,
     hasMore: matches.hasMore,
     loadMore: matches.loadMore,
@@ -266,6 +273,7 @@ function matchedRecords(
       participants: multiplayerSides(g).map((side) => ({
         side,
         person: multiplayerOwner(g, side),
+        remainingMs: bothHaveMoved(g) ? g[`${side}_ms`] : undefined,
         rating: g[`${side}_rating`],
         ratingChange: g[`${side}_rating_diff`],
         bot: false,
@@ -279,6 +287,8 @@ function matchedRecords(
       setup: context.setups.find((row) => row.game_id === g.id)?.setup ?? null,
       hand: context.hands.find((row) => row.game_id === g.id)?.hand ?? null,
       endedAt: g.updated_at ?? null,
+      startedAt: g.created_at ?? null,
+      ratingPool: matchChoiceOf(g.time_control)?.ratingPool,
       matched: true,
       untimed: matchChoiceOf(g.time_control)?.clock === null,
       pgn: g.pgn,
@@ -324,6 +334,7 @@ function customRecords(
       participants: g.sides.map((side) => ({
         side,
         person: g[side].person,
+        remainingMs: g.remaining[side],
         bot: g[side].kind === 'bot',
         local: g[side].kind === 'local',
       })),
@@ -372,20 +383,4 @@ function matchedResult(
   return game.outcome === 'ongoing'
     ? { result: 'aborted', winners: [] }
     : { result: 'won', winners: [game.outcome] };
-}
-
-function countResults(records: readonly GameHistoryRecord[], myId: string) {
-  let wins = 0;
-  let losses = 0;
-  let draws = 0;
-  for (const game of records) {
-    const side =
-      game.participants.find((participant) => participant.person === myId)
-        ?.side ?? null;
-    if (side === null || game.result === 'aborted') continue;
-    if (game.result === 'draw') draws++;
-    else if (game.winners.includes(side)) wins++;
-    else losses++;
-  }
-  return { wins, losses, draws };
 }

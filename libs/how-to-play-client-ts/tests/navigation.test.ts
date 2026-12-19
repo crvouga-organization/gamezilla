@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { nextIncompleteStep } from '../src/navigation';
+import { matchingLessonIds, nextIncompleteStep } from '../src/navigation';
 
 const course = ['a', 'b', 'c', 'd'].map((id) => ({ id }));
 const progress = (...done: string[]) => ({
@@ -29,4 +29,32 @@ test('finishing the course returns to the syllabus even before saving', () => {
   expect(
     nextIncompleteStep(course, progress('a', 'b', 'c', 'd'), 1)
   ).toBeUndefined();
+});
+
+const titled = [
+  { id: 'a', title: () => 'Move the rook' },
+  { id: 'b', title: () => 'Move the king' },
+  { id: 'c', title: () => 'Rook checkmate' },
+  { id: 'd', title: () => 'Two rook checkmate' },
+];
+
+test('search matches words in displayed titles and preserves course order', () => {
+  expect([
+    ...matchingLessonIds(titled, progress(), '  CHECK   rook ', 'all'),
+  ]).toEqual(['c', 'd']);
+  expect(matchingLessonIds(titled, progress(), 'queen', 'all').size).toBe(0);
+  expect(matchingLessonIds(titled, progress('a'), '  ', 'all').size).toBe(4);
+});
+
+test('unfinished search leaves continue and wraparound on the whole course', () => {
+  const saved = progress('a', 'c');
+  expect([...matchingLessonIds(titled, saved, '', 'unfinished')]).toEqual([
+    'b',
+    'd',
+  ]);
+  expect([...matchingLessonIds(titled, saved, 'rook', 'unfinished')]).toEqual([
+    'd',
+  ]);
+  expect(nextIncompleteStep(titled, saved)?.id).toBe('b');
+  expect(nextIncompleteStep(titled, saved, 3)?.id).toBe('b');
 });

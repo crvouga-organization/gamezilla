@@ -199,6 +199,7 @@ export type FrameStanding = {
 
 export type FrameResult = {
   readonly headline: string;
+  readonly team?: boolean;
   readonly reason?: string | null | undefined;
   readonly note: string | null;
   readonly scoreLabel: string | null;

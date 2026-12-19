@@ -5,7 +5,7 @@ import {
   playStep,
   winningDrops,
 } from './connect-four';
-
+import type { ConnectFourStep } from './connect-four-steps';
 import {
   legalSteps,
   replaySteps,
@@ -66,18 +66,31 @@ function defend(attack: ConnectFour, moves: 1 | 2) {
   return { position: defense, refutation: null };
 }
 
-function avoidsImmediateLoss(game: ConnectFour): boolean {
-  return legalSteps(game).some((step) => {
-    const next = playStep(game, step);
-    if (!next) return false;
-    if (next.result !== 0)
-      return next.result === game.turn || next.result === 3;
-    if (next.round !== game.round) {
-      const opponent = game.turn === 1 ? 1 : 0;
-      return next.scores[opponent] === game.scores[opponent];
-    }
-    return winningSteps(next).length === 0;
-  });
+function avoidsImmediateLoss(
+  game: ConnectFour,
+  step: ConnectFourStep
+): boolean {
+  const next = playStep(game, step);
+  if (!next) return false;
+  if (next.result !== 0) return next.result === game.turn || next.result === 3;
+  if (next.round !== game.round) {
+    const opponent = game.turn === 1 ? 1 : 0;
+    return next.scores[opponent] === game.scores[opponent];
+  }
+  return winningSteps(next).length === 0;
+}
+
+export function directDefense(game: ConnectFour) {
+  const threats = winningSteps({ ...game, turn: game.turn === 1 ? 2 : 1 });
+  const first = threats[0];
+  if (!first || winningSteps(game).length > 0) return null;
+  return {
+    first,
+    second: threats[1],
+    defenses: legalSteps(game).filter((step) =>
+      avoidsImmediateLoss(game, step)
+    ),
+  };
 }
 
 function lastRound(game: ConnectFour) {
@@ -101,7 +114,7 @@ function missedChance(game: ConnectFour, positions: readonly ConnectFour[]) {
     const lost = after.result !== 0 && after.result !== 3 && !won;
     if (
       (lost || winningSteps(after).length > 0) &&
-      avoidsImmediateLoss(position)
+      legalSteps(position).some((step) => avoidsImmediateLoss(position, step))
     )
       return position;
     after = position;

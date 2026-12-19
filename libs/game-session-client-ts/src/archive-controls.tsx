@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { Show } from 'solid-js';
 
@@ -67,7 +68,7 @@ export function ArchiveControls(props: {
   onWeekly: (() => void) | undefined;
 }) {
   return (
-    <>
+    <Section purpose="quickActions">
       <Show when={props.onWeekly}>
         <Action
           purpose="support"
@@ -82,6 +83,6 @@ export function ArchiveControls(props: {
       >
         <SavedGamesControl bookmarks={props.bookmarks} />
       </Show>
-    </>
+    </Section>
   );
 }

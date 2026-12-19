@@ -88,7 +88,7 @@ function canonicalPosition(fen: string) {
 
 function readTags(source: string) {
   const tags = new Map<string, string>();
-  const tag = /\[([A-Za-z0-9_]+)\s+"((?:[^"\\\r\n]|\\["\\])*)"\s*\]\s*/gy;
+  const tag = /\[\s*([A-Za-z0-9_]+)\s+"((?:[^"\\\r\n]|\\["\\])*)"\s*\]\s*/gy;
   let offset = 0;
   for (const match of source.matchAll(tag)) {
     const [, key, value] = match;
@@ -105,23 +105,38 @@ function readTags(source: string) {
   };
 }
 
-function movetext(body: string, result: string | undefined) {
+function followingGame(tail: string) {
+  const separators = /\s+|\{[^{}]*\}|;[^\r\n]*/gy;
+  let offset = 0;
+  let next = -1;
+  for (const [token] of tail.matchAll(separators)) {
+    offset += token.length;
+    if (next < 0 && /^\s/.test(token) && /[\r\n]/.test(token)) next = offset;
+  }
+  if (offset === tail.length) return '';
+  if (next < 0) return null;
+  return tail.slice(tail[offset] === '[' ? offset : next);
+}
+
+function movetext(
+  body: string,
+  result: string | undefined,
+  requireResult: boolean
+) {
   const moves: string[] = [];
   const tokens =
-    /\s+|\{[^}]*\}|;[^\r\n]*|\d+\s*\.(?:\s*\.\s*\.)?|[()]|\$\d+|[^\s(){};$]+|./g;
-  for (const [token] of body.matchAll(tokens)) {
+    /\s+|\{[^{}]*\}|;[^\r\n]*|\d+\s*\.(?:\s*\.\s*\.)?|[()*]|\$\d+|[^\s(){};$*]+|./g;
+  for (const match of body.matchAll(tokens)) {
+    const [token] = match;
     if (/^\s/.test(token)) continue;
+    if (/^(?:1-0|0-1|1\/2-1\/2|\*)$/.test(token)) {
+      if (result !== undefined && result !== token) return null;
+      const next = followingGame(body.slice(match.index + token.length));
+      return next === null ? null : { moves, next };
+    }
     moves.push(/^\d+\s*\./.test(token) ? token.replaceAll(/\s/g, '') : token);
   }
-  const lastIndex = moves.findLastIndex(
-    (token) => commentText(token) === undefined
-  );
-  const last = moves[lastIndex];
-  if (last && /^(?:1-0|0-1|1\/2-1\/2|\*)$/.test(last)) {
-    if (result !== undefined && result !== last) return null;
-    moves.splice(lastIndex);
-  } else if (result !== undefined) return null;
-  return moves;
+  return requireResult || result !== undefined ? null : { moves, next: '' };
 }
 
 function sanMove(
@@ -237,11 +252,21 @@ type Line = { moves: NotedMove[]; start: number };
 
 export function importPgn(source: string): Entry[] | null {
   if (source.length > PGN_LIMIT) return null;
-  const game = readTags(source.trim());
-  if (!game) return null;
-  const { position, body, result } = game;
-  const tokens = movetext(body, result);
-  return tokens ? parseLines(position, tokens) : null;
+  let text = source.trim();
+  const lines: Entry[] = [];
+  const budget = { moves: MAX_MOVES };
+  for (let i = 0; i < LIMIT; i++) {
+    const game = readTags(text);
+    if (!game) return null;
+    const parsed = movetext(game.body, game.result, i > 0);
+    if (!parsed) return null;
+    const entries = parseLines(game.position, parsed.moves, budget);
+    if (!entries || lines.length + entries.length > LIMIT) return null;
+    lines.push(...entries);
+    if (!parsed.next) return lines;
+    text = parsed.next;
+  }
+  return null;
 }
 
 function moveNumber(fen: string) {
@@ -286,13 +311,16 @@ function previousMove(line: Line, numbered: boolean) {
     : undefined;
 }
 
-function parseLines(position: string, tokens: string[]): Entry[] | null {
+function parseLines(
+  position: string,
+  tokens: string[],
+  budget: { moves: number }
+): Entry[] | null {
   const parents: Line[] = [];
   let line: Line = { moves: [], start: 0 };
   const lines = [line];
   let numbered = false;
   let pending = '';
-  let total = 0;
   function variation(token: string) {
     const count = line.moves.length;
     if (numbered || count <= line.start) return false;
@@ -315,7 +343,7 @@ function parseLines(position: string, tokens: string[]): Entry[] | null {
       numbered = true;
       return true;
     }
-    if (line.moves.length >= MAX_PLIES || ++total > MAX_MOVES) return false;
+    if (line.moves.length >= MAX_PLIES || --budget.moves < 0) return false;
     const move = sanMove(fen, token, pending);
     if (!move) return false;
     line.moves.push(move);

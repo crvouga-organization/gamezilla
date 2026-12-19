@@ -101,7 +101,7 @@ export function GameMoveSteps(props: GameMoveStepsProps): JSX.Element {
       <StepButton
         step="forward"
         source={props}
-        title={<Trans>Forward</Trans>}
+        title={<Trans>Next</Trans>}
         icon={ChevronRightIcon}
         cue="page-forward"
         disabled={props.shown >= props.last}
@@ -193,7 +193,14 @@ function useSeek(props: ReviewNavigation, playback: Playback) {
   return seek;
 }
 
-type ReplaySpeed = 0.5 | 1 | 2;
+export type ReplaySpeed = 0.5 | 1 | 2;
+
+export type ReplayPace = {
+  readonly speed: () => ReplaySpeed;
+  readonly change: (speed: ReplaySpeed) => void;
+};
+
+type WithPace = { readonly pace?: ReplayPace | undefined };
 
 function createPlayback() {
   const [expected, setExpected] = createSignal<{
@@ -207,18 +214,16 @@ function createPlayback() {
 
 type Playback = ReturnType<typeof createPlayback>;
 
-function ReplayPlayback(
-  props: ReviewNavigation & {
-    readonly speed: ReplaySpeed;
-    readonly playback: Playback;
-  }
-): JSX.Element {
-  const { t } = useLingui();
+type PlaybackProps = ReviewNavigation & {
+  readonly speed: ReplaySpeed;
+  readonly playback: Playback;
+};
+
+function useReplayPlayback(props: PlaybackProps) {
   const timers = createMemo(useOptionalTimers);
   const visibility = createMemo(useOptionalVisibilityPort);
   const status = useSpaceSessionStatus();
 
-  // A position change from the board or analysis panel interrupts playback.
   const { expected, setExpected, covered, pause } = untrack(
     () => props.playback
   );
@@ -253,9 +258,13 @@ function ReplayPlayback(
         return;
       }
       const { timers, visibility } = step;
-      const handle = timers.setTimeout(() => {
-        if (playing() && props.ply === step.ply) show(step.ply + 1);
-      }, 1200 / step.speed);
+      const handle = timers.setTimeout(
+        () =>
+          untrack(() => {
+            if (playing() && props.ply === step.ply) show(step.ply + 1);
+          }),
+        1200 / step.speed
+      );
       const unsubscribe = visibility?.subscribe(() => {
         if (!visibility.isVisible()) pause();
       });
@@ -265,12 +274,22 @@ function ReplayPlayback(
       };
     }
   );
+  return {
+    playing,
+    toggle,
+    disabled: () => status?.readOnly === true || props.total === 0,
+  };
+}
+
+function ReplayPlayback(props: PlaybackProps): JSX.Element {
+  const { t } = useLingui();
+  const { playing, toggle, disabled } = useReplayPlayback(props);
   return (
     <Button
       title={playing() ? t`Pause` : t`Play`}
       aria-label={playing() ? t`Pause replay` : t`Play replay`}
       icon={playing() ? PauseIcon : PlayIcon}
-      disabled={status?.readOnly || props.total === 0}
+      disabled={disabled()}
       variant="outline"
       intent="neutral"
       onClick={toggle}
@@ -279,15 +298,58 @@ function ReplayPlayback(
   );
 }
 
+function ReplaySpeedButton(props: {
+  speed: ReplaySpeed;
+  change: (value: ReplaySpeed) => void;
+}): JSX.Element {
+  const status = useSpaceSessionStatus();
+  const { t } = useLingui();
+  return (
+    <Button
+      title={t`Speed`}
+      startIcon={props.speed === 0.5 ? '½×' : `${props.speed}×`}
+      aria-label={t`Change replay speed, currently ${props.speed}×`}
+      disabled={status?.readOnly}
+      variant="outline"
+      intent="neutral"
+      onClick={() =>
+        props.change(props.speed === 2 ? 0.5 : props.speed === 1 ? 2 : 1)
+      }
+      dataSet={{
+        testid: 'game-history-review-speed',
+        'playback-speed': '',
+      }}
+    />
+  );
+}
+
+function stepIds(live: boolean): GameMoveStepsProps['testIds'] {
+  return live
+    ? {
+        first: 'game-session-review-first',
+        back: 'game-session-review-back',
+        forward: 'game-session-review-forward',
+        last: 'game-session-review-live',
+      }
+    : {
+        first: 'game-history-review-first',
+        back: 'game-history-review-back',
+        forward: 'game-history-review-forward',
+        last: 'game-history-review-last',
+      };
+}
+
 export function ReviewMoves(
-  props: ReviewNavigation & { readonly playback?: Playback }
+  props: ReviewNavigation & WithPace & { readonly playback?: Playback }
 ): JSX.Element {
   const { t } = useLingui();
   const playback = untrack(() => props.playback) ?? createPlayback();
   const seek = useSeek(props, playback);
   const timers = createMemo(useOptionalTimers);
-  const status = useSpaceSessionStatus();
-  const [speed, setSpeed] = createSignal<ReplaySpeed>(1);
+  const [current, setSpeed] = createSignal<ReplaySpeed>(1);
+  const speed = () => props.pace?.speed() ?? current();
+  const change = (value: ReplaySpeed) =>
+    (props.pace?.change ?? setSpeed)(value);
   const canPlay = () =>
     props.source === 'replay' && timers() !== undefined && props.total > 0;
   return (
@@ -299,21 +361,7 @@ export function ReviewMoves(
       }
       speed={
         <Show when={canPlay()}>
-          <Button
-            title={t`Speed`}
-            startIcon={speed() === 0.5 ? '½×' : `${speed()}×`}
-            aria-label={t`Change replay speed, currently ${speed()}×`}
-            disabled={status?.readOnly}
-            variant="outline"
-            intent="neutral"
-            onClick={() =>
-              setSpeed(speed() === 2 ? 0.5 : speed() === 1 ? 2 : 1)
-            }
-            dataSet={{
-              testid: 'game-history-review-speed',
-              'playback-speed': '',
-            }}
-          />
+          <ReplaySpeedButton speed={speed()} change={change} />
         </Show>
       }
       aria-label={t`Moves`}
@@ -336,38 +384,25 @@ export function ReviewMoves(
             ? t`Go to the latest move`
             : t`Go to the final position`,
       }}
-      testIds={
-        props.source === 'live'
-          ? {
-              first: 'game-session-review-first',
-              back: 'game-session-review-back',
-              forward: 'game-session-review-forward',
-              last: 'game-session-review-live',
-            }
-          : {
-              first: 'game-history-review-first',
-              back: 'game-history-review-back',
-              forward: 'game-history-review-forward',
-              last: 'game-history-review-last',
-            }
-      }
+      testIds={stepIds(props.source === 'live')}
     />
   );
 }
 
-type ReplayProps = Position & {
-  readonly title: JSX.Element;
-  readonly description: JSX.Element;
-  readonly players: JSX.Element;
-  readonly board: JSX.Element;
-  readonly moves: readonly RecordedMove[];
-  readonly moveHeading: string;
-  readonly actions: JSX.Element;
-  readonly progress: JSX.Element;
-  readonly guidance: JSX.Element;
-  readonly analysis?: JSX.Element;
-  readonly hasReview: boolean;
-};
+type ReplayProps = Position &
+  WithPace & {
+    readonly title: JSX.Element;
+    readonly description: JSX.Element;
+    readonly players: JSX.Element;
+    readonly board: JSX.Element;
+    readonly moves: readonly RecordedMove[];
+    readonly moveHeading: string;
+    readonly actions: JSX.Element;
+    readonly progress: JSX.Element;
+    readonly guidance: JSX.Element;
+    readonly analysis?: JSX.Element;
+    readonly hasReview: boolean;
+  };
 
 function SharedControls(props: { children: JSX.Element }): JSX.Element {
   const session = useSpaceSessionStatus();
@@ -402,6 +437,7 @@ export function Replay(props: ReplayProps): JSX.Element {
       actions={<SharedControls>{props.actions}</SharedControls>}
     >
       <FixedGameSession
+        dataSet={{ 'game-replay': 'true' }}
         status={props.progress}
         statusSpokenOnly={props.hasReview}
         companion={<SharedControls>{props.guidance}</SharedControls>}
@@ -410,6 +446,7 @@ export function Replay(props: ReplayProps): JSX.Element {
             <SharedControls>
               <ReviewMoves
                 playback={playback}
+                pace={props.pace}
                 source="replay"
                 ply={props.ply}
                 total={props.moves.length}

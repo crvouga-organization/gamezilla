@@ -7,11 +7,19 @@ import {
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import type { GameHistoryRow } from './game-history-screen-view';
 
-type PositionLine = { line: readonly string[]; start: number; key: string };
+import { usePositionScan, type Visits } from './history-position-scan';
+
+type PositionLine = {
+  line: readonly string[];
+  start: number;
+  key: string;
+  anyMove?: boolean;
+};
 type ExplorerLine = readonly string[] | PositionLine;
 export type HistoryLine = ExplorerLine | null;
 
@@ -35,23 +43,36 @@ export function historyPositionIndex(
   };
 }
 
-function matchesLine(
+function matchingPlies(
   row: GameHistoryRow,
   path: ExplorerLine,
-  at: (i: number) => string | undefined
+  visits?: Visits
 ) {
-  if (!('key' in path)) return path.every((move, i) => move === at(i));
-  return (
-    at(0) === path.line[0] &&
-    row.positionKey?.(path.start) === path.key &&
-    path.line.every((move, i) => i <= path.start || move === at(i))
-  );
+  if (!('key' in path)) {
+    const matches = path.every(
+      (move, i) => move === (i ? row.notation?.[i - 1] : seatLabel(row))
+    );
+    return matches ? [Math.max(0, path.length - 1)] : [];
+  }
+  if (seatLabel(row) !== path.line[0]) return [];
+  const starts = path.anyMove
+    ? (visits?.get(row) ?? [])
+    : row.positionKey?.(path.start) === path.key
+      ? [path.start]
+      : [];
+  const suffix = path.line.slice(path.start + 1);
+  return starts
+    .filter((ply) =>
+      suffix.every((move, i) => row.notation?.[ply + i] === move)
+    )
+    .map((ply) => ply + suffix.length);
 }
 
 export function personalGame(row: GameHistoryRow) {
   return (
     row.outcome !== null &&
     row.outcome !== 'cancelled' &&
+    row.outcome !== 'team' &&
     Boolean(row.notation?.length)
   );
 }
@@ -87,22 +108,31 @@ export function explorePosition(
 
 export function continuations(
   records: readonly GameHistoryRow[],
-  path: ExplorerLine
+  path: ExplorerLine,
+  visits?: Visits
 ) {
-  const line = 'key' in path ? path.line : path;
   const groups = new Map<string, Choice>();
   const games: GameHistoryRow[] = [];
-  const ply = Math.max(0, line.length - 1);
   for (const row of records) {
-    if (!personalGame(row) || !row.outcome || row.outcome === 'cancelled')
+    if (
+      !personalGame(row) ||
+      !row.outcome ||
+      row.outcome === 'cancelled' ||
+      row.outcome === 'team'
+    )
       continue;
-    const at = (i: number) =>
-      i === 0 ? seatLabel(row) : row.notation?.[i - 1];
-    if (!matchesLine(row, path, at)) continue;
-    games.push({ ...row, matchingPly: ply });
-    const label = at(line.length);
-    if (label === undefined) continue;
-    countResult(groups, label, row.outcome);
+    const plies = matchingPlies(row, path, visits);
+    const first = plies[0];
+    if (first === undefined) continue;
+    games.push({ ...row, matchingPly: first });
+    const labels = new Set(
+      plies.map((ply) =>
+        !('key' in path) && !path.length ? seatLabel(row) : row.notation?.[ply]
+      )
+    );
+    for (const label of labels) {
+      if (label !== undefined) countResult(groups, label, row.outcome);
+    }
   }
   return { games, choices: sortedChoices(groups) };
 }
@@ -183,9 +213,20 @@ function useExploration(props: {
   records: readonly GameHistoryRow[];
   change: (line: HistoryLine) => void;
 }) {
-  const result = createMemo(() => continuations(props.records, props.line));
   const anchor = () => ('key' in props.line ? props.line : undefined);
   const line = () => ('key' in props.line ? props.line.line : props.line);
+  const side = createMemo(() => line()[0]);
+  const visits = usePositionScan(
+    () => (anchor()?.anyMove ? anchor()?.key : undefined),
+    () =>
+      props.records.filter(
+        (row) =>
+          row.positionKey && personalGame(row) && seatLabel(row) === side()
+      )
+  );
+  const result = createMemo(() =>
+    continuations(props.records, props.line, visits() ?? undefined)
+  );
   const expand = createMemo(() => {
     const start = line().length - 1;
     if (anchor() || start < 3) return undefined;
@@ -204,7 +245,60 @@ function useExploration(props: {
     if (at && at.line.length === at.start + 1) props.change(at.line);
     else step(line().slice(0, -1));
   }
-  return { result, anchor, line, expand, back, step };
+  return {
+    result,
+    anchor,
+    line,
+    expand,
+    back,
+    step,
+    pending: () => visits() === null,
+  };
+}
+
+function PositionScope(props: {
+  anchor: PositionLine | undefined;
+  change: (line: HistoryLine) => void;
+}) {
+  return (
+    <Show when={props.anchor}>
+      {(position) => (
+        <>
+          <Narrative purpose="metadata" update="event">
+            <Show
+              when={position().anyMove}
+              fallback={
+                <Trans>
+                  Same position after move {position().start}, in any move
+                  order. Only loaded games for this side and format are
+                  included.
+                </Trans>
+              }
+            >
+              <Trans>
+                All moves in loaded games for this side and format. Repeated
+                positions count once per game for each reply. Replays open at
+                the first match.
+              </Trans>
+            </Show>
+          </Narrative>
+          <Action
+            scope="item"
+            purpose="support"
+            dataSet={{ testid: 'history-position-any-move' }}
+            label={
+              position().anyMove
+                ? t`Only move ${position().start}`
+                : t`Find at any move`
+            }
+            run={() =>
+              props.change({ ...position(), anyMove: !position().anyMove })
+            }
+          />
+        </>
+      )}
+    </Show>
+  );
 }
 
 function ExplorerNavigation(props: {
@@ -213,7 +307,7 @@ function ExplorerNavigation(props: {
 }) {
   const { line, expand, anchor, back } = props.model;
   return (
-    <>
+    <Section purpose="quickActions">
       <Show when={expand()}>
         {(position) => (
           <Action
@@ -225,16 +319,7 @@ function ExplorerNavigation(props: {
           />
         )}
       </Show>
-      <Show when={anchor()}>
-        {(position) => (
-          <Narrative purpose="metadata" update="event">
-            <Trans>
-              Same position after move {position().start}, in any move order.
-              Only loaded games for this side and format are included.
-            </Trans>
-          </Narrative>
-        )}
-      </Show>
+      <PositionScope anchor={anchor()} change={props.change} />
       <Show when={line().length}>
         <Action
           scope="item"
@@ -255,57 +340,70 @@ function ExplorerNavigation(props: {
           run={() => props.change(line().slice(0, 1))}
         />
       </Show>
-    </>
+    </Section>
   );
 }
 
-export function HistoryExplorer(props: {
+type ExplorerProps = {
   line: ExplorerLine;
   change: (line: HistoryLine) => void;
   records: readonly GameHistoryRow[];
   children: (rows: readonly GameHistoryRow[]) => JSX.Element;
-}): JSX.Element {
+};
+
+export function HistoryExplorer(props: ExplorerProps): JSX.Element {
   const model = useExploration(props);
   const { result, line, step } = model;
   return (
     <>
-      <LineSummary line={line()} total={result().games.length} />
+      <Show when={!model.pending()}>
+        <LineSummary line={line()} total={result().games.length} />
+      </Show>
       <ExplorerNavigation model={model} change={props.change} />
       <Show
-        when={result().choices.length}
-        fallback={
-          <Show when={result().games.length}>
-            <Narrative purpose="metadata">
-              <Trans>No further moves in these games.</Trans>
-            </Narrative>
-          </Show>
-        }
-      >
-        <Narrative purpose="metadata">
-          {line().length ? (
-            <Trans>Next moves and your results in matching games</Trans>
-          ) : (
-            <Trans>Choose your side to explore moves and results</Trans>
-          )}
-        </Narrative>
-        <Choices
-          choices={result().choices}
-          choose={(label) => step([...line(), label])}
-        />
-      </Show>
-      <Show
-        when={result().games.length}
+        when={!model.pending()}
         fallback={
           <Narrative purpose="metadata" update="event">
-            <Trans>No loaded games match this line and search.</Trans>
+            <Trans>Searching loaded positions…</Trans>
           </Narrative>
         }
       >
-        <Narrative purpose="metadata">
-          <Trans>Open a replay at this point</Trans>
-        </Narrative>
+        <Show
+          when={result().choices.length}
+          fallback={
+            <Show when={result().games.length}>
+              <Narrative purpose="metadata">
+                <Trans>No further moves in these games.</Trans>
+              </Narrative>
+            </Show>
+          }
+        >
+          <Narrative purpose="metadata">
+            {line().length ? (
+              <Trans>Next moves and your results in matching games</Trans>
+            ) : (
+              <Trans>Choose your side to explore moves and results</Trans>
+            )}
+          </Narrative>
+          <Choices
+            choices={result().choices}
+            choose={(label) => step([...line(), label])}
+          />
+        </Show>
+        <Show
+          when={result().games.length}
+          fallback={
+            <Narrative purpose="metadata" update="event">
+              <Trans>No loaded games match this line and search.</Trans>
+            </Narrative>
+          }
+        >
+          <Narrative purpose="metadata">
+            <Trans>Open a replay at this point</Trans>
+          </Narrative>
+        </Show>
+        {props.children(result().games)}
       </Show>
-      {props.children(result().games)}
     </>
   );
 }

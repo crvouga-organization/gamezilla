@@ -219,7 +219,19 @@ export function PuzzleSetupView(props: PuzzleSetupViewProps): JSX.Element {
           }
         >
           <Section purpose="directory">
-            <Show when={!intent.requested()}>{props.daily}</Show>
+            <Show when={!intent.requested()}>
+              {props.daily}
+              <Show when={props.onSprint} keyed>
+                {(open) => (
+                  <Action
+                    scope="item"
+                    purpose="alternative"
+                    label={<Trans>Puzzle sprint</Trans>}
+                    run={open}
+                  />
+                )}
+              </Show>
+            </Show>
             <StatusState setup={props} />
 
             <PuzzleFeedSettingsView feed={props.feed} />

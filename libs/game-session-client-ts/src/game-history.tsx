@@ -39,10 +39,12 @@ import {
   GameReplayScreenView,
   type GameReplayScreenViewProps,
 } from './game-replay-screen-view';
+import { finalBalance } from './history-clock';
 import { explorePosition, type HistoryLine } from './history-explorer';
 import type { PerformanceView } from './history-performance';
 import { historyPublicLog } from './history-public-log';
 import { replayNotation } from './replay-notation';
+import { useReplayPace } from './replay-pace';
 import { retryLines } from './retry-lines';
 import { reviewPublicActions } from './review-public-actions';
 import {
@@ -53,6 +55,7 @@ import { useCompanionReview } from './use-companion-review';
 import { type GameHistoryRecord, useGameRecords } from './use-game-records';
 import { useHistoryNames } from './use-history-names';
 import { historyPlayer, useHistoryRows } from './use-history-rows';
+import { countOutcomes } from './use-history-search';
 import { WeeklyRoute } from './weekly-route';
 import type { WeeklyView } from './weekly-standings-view';
 
@@ -98,6 +101,7 @@ function reviewPlayers(
 ): readonly GameReplayPlayer[] {
   return record.participants.map((participant) => ({
     ...historyPlayer(participant),
+    remainingMs: finalBalance(record, participant.remainingMs),
     plainName: participant.bot
       ? t`Bot`
       : participant.local
@@ -232,6 +236,9 @@ function useRecordReview(props: RecordReviewProps) {
     seek: setPly,
   });
   return {
+    pace: useReplayPace(myId, () => game().id),
+    clipboard: useClipboard(),
+    rules: useTurnGames(),
     studying,
     setStudying,
     ply,
@@ -247,8 +254,10 @@ function useRecordReview(props: RecordReviewProps) {
 }
 function RecordReview(props: RecordReviewProps): JSX.Element {
   const r = useRecordReview(props);
-  const clipboard = useClipboard();
-  const rules = useTurnGames();
+  const team = () =>
+    props.record.result === 'draw' &&
+    Boolean(r.game().teamResultLabel?.(props.record.position));
+  const outcome = () => recordOutcome(props.record, r.myId());
   return (
     <Show
       when={r.studying() && r.game().Study}
@@ -261,16 +270,18 @@ function RecordReview(props: RecordReviewProps): JSX.Element {
           />
           <DefineSpaceTitle title={t`Game replay`} />
           <GameReplayScreenView
+            pace={r.pace}
             backLabel={props.backLabel}
             bookmark={props.bookmark}
             onExplore={props.explore?.(props.record.id, r.ply())}
             onStudy={r.game().Study ? () => r.setStudying(true) : undefined}
             players={r.players()}
-            notation={replayNotation(props.record, r.players(), rules)}
-            copyNotation={(text) => clipboard.writeText(text)}
+            notation={replayNotation(props.record, r.players(), r.rules)}
+            copyNotation={(text) => r.clipboard.writeText(text)}
             reportOpen={props.initialPly === undefined}
             scored={r.scored()}
-            outcome={recordOutcome(props.record, r.myId())}
+            team={team()}
+            outcome={team() && outcome() === 'draw' ? 'team' : outcome()}
             endedAt={props.record.endedAt}
             ply={r.ply()}
             moves={r.replay()}
@@ -376,7 +387,7 @@ function useHistoryList(
         onWeekly={weekly}
         bookmarks={model.bookmarks}
         loading={model.isLoading()}
-        statistics={model.statistics()}
+        statistics={countOutcomes(rows())}
         records={rows()}
         onLoadMore={model.hasMore() ? model.loadMore : undefined}
         performance={performance()}

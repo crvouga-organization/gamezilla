@@ -34,6 +34,8 @@ test('a signed-in player can finish a hinted skill check unaided from the review
   await finishLesson(ui);
   await ui.get(lesson).expect.text('Review again', { exact: false });
   await ui.get('practice-review').expect.visible();
+  await ui.get('practice-search').input('Disc');
+  await ui.get(lesson).expect.hidden();
 
   await s.apply(restartApp, actor);
   await s.apply(returnToOwnSpace, actor);
@@ -44,6 +46,9 @@ test('a signed-in player can finish a hinted skill check unaided from the review
   await s.advanceTime(500);
   if (!(await reopened.get(lesson).isVisible()))
     await reopened.get('game-choice-how-to-play').tap();
+  await reopened.get(lesson).expect.text('Review again', { exact: false });
+  await reopened.get('practice-search').input('Edge');
+  await reopened.get('practice-lesson-1').expect.hidden();
   await reopened.get(lesson).expect.text('Review again', { exact: false });
   await reopened.get('practice-review').tap();
   await reopened.get('practice-hint').expect.visible();

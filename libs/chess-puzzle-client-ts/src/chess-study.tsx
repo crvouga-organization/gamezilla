@@ -26,9 +26,8 @@ import {
   untrack,
 } from 'solid-js';
 import { useChessBoardLook } from './chess-board-preferences';
-import { moveLabel, StudyAnnotation } from './study-annotation';
+import { moveLabel, SavedRow, StudyAnnotation } from './study-annotation';
 import {
-  type Entry,
   MAX_PLIES,
   type StudyBook,
   sameLine,
@@ -196,7 +195,12 @@ function BranchHistory(props: { state: StudyState }): JSX.Element {
     <Section purpose="sequence">
       <Show when={s.variation().length}>
         <Narrative purpose="label">
-          <Trans>Jump to a move</Trans>
+          <Show
+            when={s.branch()?.lineName}
+            fallback={<Trans>Jump to a move</Trans>}
+          >
+            {(name) => <Trans>Jump to a move in {name()}</Trans>}
+          </Show>
         </Narrative>
         <Section purpose="tools">
           <Action
@@ -245,49 +249,6 @@ function BranchHistory(props: { state: StudyState }): JSX.Element {
   );
 }
 
-function SavedRow(
-  props: { readonly puzzle: StudyProps } & { entry: Entry }
-): JSX.Element {
-  const entry = props.entry;
-  const moves = trace(entry.position, entry.actions);
-  const name = moves.map((m) => m.san).join(' ');
-  const line = {
-    ...entry,
-    title: t`Saved line`,
-    explanation: t`You found the saved continuation.`,
-  };
-  return (
-    <Section purpose="exercise">
-      <Narrative purpose="instruction">{name || t`Unavailable line`}</Narrative>
-      <Section purpose="tools">
-        <Action
-          scope="item"
-          disabled={!moves.length}
-          label={
-            entry.result === 'branch'
-              ? t`Resume`
-              : entry.result === 'retry'
-                ? t`Retry`
-                : t`Practice again`
-          }
-          run={() =>
-            props.puzzle.open({
-              line,
-              practice: entry.result !== 'branch',
-              resume: entry.result === 'branch',
-            })
-          }
-        />
-        <Action
-          scope="item"
-          purpose="support"
-          label={t`Remove`}
-          run={() => props.puzzle.book.remove(entry)}
-        />
-      </Section>
-    </Section>
-  );
-}
 function PracticeSet(props: { readonly puzzle: StudyProps }): JSX.Element {
   const completed = () =>
     props.puzzle.deck.filter(
@@ -335,7 +296,7 @@ function PracticeSet(props: { readonly puzzle: StudyProps }): JSX.Element {
     </Section>
   );
 }
-function Library(props: { readonly puzzle: StudyProps }): JSX.Element {
+function Library(props: { readonly puzzle: ActiveProps }): JSX.Element {
   const [expanded, setExpanded] = createSignal(false);
   const saved = () =>
     props.puzzle.book
@@ -400,11 +361,11 @@ function problemText(problem: PgnProblem) {
   if (problem === 'export')
     return t`The saved variations exceed the PGN limits or contain an invalid move. Export individual lines instead. Nothing was changed.`;
   if (problem === 'full')
-    return t`Remove saved lines to make room for this game.`;
+    return t`Import fewer lines or remove saved lines to make room. Nothing was saved.`;
   if (problem === 'conflict')
     return t`A move has conflicting comments or symbols. Edit the PGN or the saved note and try again. Nothing was saved.`;
   return problem
-    ? t`Check the starting position, move numbers, SAN moves, variations and comments. Nothing was saved.`
+    ? t`Check each game’s starting position, move numbers, SAN moves, variations, comments and result. Nothing was saved.`
     : undefined;
 }
 
@@ -504,7 +465,7 @@ function StudyPgn(props: PgnProps): JSX.Element {
             setSource(value);
             setProblem(undefined);
           }}
-          help={t`Paste one game with variations. Up to 64 half-moves per line and 256 total. Each move can have up to ${NAG_LIMIT} symbols and a ${COMMENT_LIMIT}-character comment. Clear the field before exporting another line.`}
+          help={t`Paste one or more games. For multiple games, end each with a result or * and start the next on a new line. The first game opens for analysis. Up to 48 lines, 64 half-moves per line and 256 total. Each move can have up to ${NAG_LIMIT} symbols and a ${COMMENT_LIMIT}-character comment. Clear the field before exporting another line.`}
           invalid={!!problem()}
           error={problemText(problem())}
         />
@@ -555,7 +516,11 @@ function Workspace(
 ): JSX.Element {
   const s = useStudySession(props.session, props.book);
   return (
-    <GameActivity activity="study" name={s.line.title} finish={props.onExit}>
+    <GameActivity
+      activity="study"
+      name={s.branch()?.lineName ?? s.line.title}
+      finish={props.onExit}
+    >
       <GuidedPlay
         task="study"
         objective={<StudyStatus state={s} />}

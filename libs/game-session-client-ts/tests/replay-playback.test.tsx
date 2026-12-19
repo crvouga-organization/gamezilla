@@ -12,6 +12,7 @@ import { SessionState } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
+import * as clocks from './replay-clock-fixture';
 
 afterEach(cleanup);
 
@@ -212,7 +213,13 @@ function useFixtureReview(seek: (ply: number) => void) {
   );
 }
 
-function mountScreen(withReview = false, onExplore?: () => void) {
+function mountScreen(
+  options: {
+    withReview?: boolean;
+    onExplore?: () => void;
+    players?: GameReplayScreenViewProps['players'];
+  } = {}
+) {
   const [bookmark, setBookmark] =
     createSignal<GameReplayScreenViewProps['bookmark']>(undefined);
   const [time, replaceClock] = createSignal(createHarnessClock());
@@ -222,13 +229,13 @@ function mountScreen(withReview = false, onExplore?: () => void) {
     const companion = useFixtureReview(seek);
     return (
       <ClockProvider clock={time().clock} timers={time().timers}>
-        <TaskContext scope="task">
+        <TaskContext scope="task" viewport={{ width: 375, height: 667 }}>
           <GameReplayScreenView
             bookmark={bookmark()}
-            onExplore={onExplore}
+            onExplore={options.onExplore}
             reportOpen={false}
-            review={withReview ? companion.review() : null}
-            players={[]}
+            review={options.withReview ? companion.review() : null}
+            players={options.players ?? []}
             outcome={null}
             endedAt={endedAt()}
             ply={ply()}
@@ -253,6 +260,28 @@ function mountScreen(withReview = false, onExplore?: () => void) {
   };
   return { click, tick, ply, replaceClock, end, setBookmark };
 }
+
+test.each([2, 3, 4])(
+  'only the final position shows the recorded clocks for %i seats',
+  (count) => {
+    const { click } = mountScreen({ players: clocks.timed.slice(0, count) });
+    clocks.expectHidden();
+    click('game-history-review-last');
+    clocks.expectFinal(count);
+    click('game-history-review-back');
+    clocks.expectHidden();
+    click('game-history-review-forward');
+    clocks.expectFinal(count);
+    click('game-history-review-play');
+    clocks.expectHidden();
+  }
+);
+
+test('a bot replay with no recorded clocks keeps its compact layout', () => {
+  const { click } = mountScreen({ players: clocks.untimed });
+  click('game-history-review-last');
+  expect(screen.queryByTestId('game-history-review-players')).toBeNull();
+});
 
 test('opening the replay menu pauses until the player explicitly resumes', () => {
   const { click, tick, ply } = mountScreen();
@@ -281,7 +310,9 @@ test('opening the replay menu pauses until the player explicitly resumes', () =>
 
 test('finding the displayed position keeps the replay paused', () => {
   const visited: number[] = [];
-  const { click, tick, ply } = mountScreen(false, () => visited.push(ply()));
+  const { click, tick, ply } = mountScreen({
+    onExplore: () => visited.push(ply()),
+  });
   click('game-history-review-play');
   tick();
   click('game-session-commands');
@@ -295,7 +326,7 @@ test('finding the displayed position keeps the replay paused', () => {
 });
 
 test('inspecting a better move stops replay on the suggested position', () => {
-  const { click, tick, ply } = mountScreen(true);
+  const { click, tick, ply } = mountScreen({ withReview: true });
   click('game-history-review-play');
   tick();
   expect(ply()).toBe(1);

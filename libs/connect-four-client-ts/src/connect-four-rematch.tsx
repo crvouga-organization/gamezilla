@@ -5,13 +5,15 @@ import {
   encodeConnectFour,
   newConnectFour,
   playStep,
-  winningDrops,
 } from '@libs/connect-four-shared-ts/connect-four';
 import { chooseConnectFourStep } from '@libs/connect-four-shared-ts/connect-four-bot';
 import { isDefaultConfig } from '@libs/connect-four-shared-ts/connect-four-config';
 import { connectFourCues } from '@libs/connect-four-shared-ts/connect-four-cues';
 import { analyzeThreats } from '@libs/connect-four-shared-ts/connect-four-parity';
-import { practiceStart } from '@libs/connect-four-shared-ts/connect-four-practice';
+import {
+  directDefense,
+  practiceStart,
+} from '@libs/connect-four-shared-ts/connect-four-practice';
 import {
   type ConnectFourStep,
   formatRulesAction,
@@ -80,8 +82,9 @@ function usePractice(position: () => string) {
   const port = useGameCuePort();
   const start = createMemo(() => practiceStart(decodeConnectFour(position())));
   const [game, setGame] = createSignal<ConnectFour>(() => start());
-  const [hint, setHint] = createSignal<ConnectFourStep | null>(null);
-  const [setups, setSetups] = createSignal<readonly ConnectFourStep[]>([]);
+  const [hint, setHint] = createSignal<ReturnType<typeof practiceHint> | null>(
+    null
+  );
   const [pop, setPop] = createSignal(false);
   const canPlay = () => game().result === 0 && game().turn === start().turn;
   const changed = () => game().moves.length > start().moves.length;
@@ -109,12 +112,9 @@ function usePractice(position: () => string) {
   }
   function suggest() {
     if (!canPlay()) return;
-    const wins = winningSteps(game());
-    const attacks = wins.length ? [] : winningSetups(game());
-    setSetups(attacks);
-    const step = attacks[0] ?? chooseConnectFourStep(game(), 'medium', () => 0);
-    setPop(step?.kind === 'pop');
-    setHint(step);
+    const advice = practiceHint(game());
+    setPop(advice.step?.kind === 'pop');
+    setHint(advice);
     port.play('puzzle-hint');
   }
   return {
@@ -123,7 +123,6 @@ function usePractice(position: () => string) {
     canPlay,
     changed,
     hint,
-    setups,
     suggest,
     reset,
     pop,
@@ -150,13 +149,15 @@ function status(model: ReturnType<typeof usePractice>): string {
       ? t`You won this line!`
       : t`The bot won. Undo to try a different defense.`;
   if (!model.canPlay()) return t`Bot is thinking…`;
-  return setupHint(model) ?? hintText(game, model.hint());
+  return (
+    model.hint()?.text ??
+    (game.turn === 1
+      ? t`Your turn · Red circle`
+      : t`Your turn · Yellow diamond`)
+  );
 }
 
-function setupHint(model: ReturnType<typeof usePractice>) {
-  const [first, other] = model.setups();
-  if (!model.hint() || !first) return null;
-
+function setupHint(first: ConnectFourStep, other: ConnectFourStep | undefined) {
   const column = first.column + 1;
   const setup =
     first.kind === 'pop'
@@ -194,26 +195,67 @@ function winningHint(game: ConnectFour, step: ConnectFourStep) {
   return [win, alternateWin(game, step)].filter(Boolean).join(' ');
 }
 
-function hintText(game: ConnectFour, step: ConnectFourStep | null): string {
-  if (
-    step &&
-    winningSteps(game).some(
-      (win) => win.kind === step.kind && win.column === step.column
-    )
-  ) {
-    return winningHint(game, step);
+function explainBlock(threat: ConnectFourStep, step: ConnectFourStep) {
+  const target = threat.column + 1;
+  const column = step.column + 1;
+  if (threat.kind === 'drop' && step.kind === 'drop' && column === target)
+    return t`Block the threat in column ${column} with a drop.`;
+  const danger =
+    threat.kind === 'pop'
+      ? t`They can win by popping column ${target}.`
+      : t`They can win by dropping in column ${target}.`;
+  const defense =
+    step.kind === 'pop'
+      ? t`Pop column ${column} to defend.`
+      : t`Drop in column ${column} to defend.`;
+  return [danger, defense].join(' ');
+}
+
+function defenseHint(
+  danger: NonNullable<ReturnType<typeof directDefense>>,
+  preferred: ConnectFourStep | null
+) {
+  const { first, second, defenses } = danger;
+  const step =
+    defenses.find(
+      (move) =>
+        move.kind === preferred?.kind && move.column === preferred.column
+    ) ?? defenses[0];
+  const target = first.column + 1;
+  if (!step) {
+    const text =
+      first.kind === 'drop' && second?.kind === 'drop'
+        ? t`Winning drops in columns ${target} and ${second.column + 1}. No move stops every immediate win.`
+        : t`Every move loses the round by the opponent’s next turn.`;
+    return { step: null, text };
   }
-  if (step?.kind === 'pop')
-    return t`Pop the bottom disc in column ${step.column + 1}.`;
-  const hint = step?.column ?? null;
-  if (hint !== null) {
-    if (winningDrops(game, game.turn === 1 ? 2 : 1).includes(hint))
-      return t`Block the threat in column ${hint + 1}.`;
-    return parityHint(game, hint) ?? t`Try column ${hint + 1}.`;
-  }
-  return game.turn === 1
-    ? t`Your turn · Red circle`
-    : t`Your turn · Yellow diamond`;
+
+  const other = defenses.find((move) => move !== step);
+  const detail = !other
+    ? t`Only this move stops every immediate win.`
+    : other.kind === 'pop'
+      ? t`Popping column ${other.column + 1} also stops every immediate win.`
+      : t`Dropping in column ${other.column + 1} also stops every immediate win.`;
+  return { step, text: [explainBlock(first, step), detail].join(' ') };
+}
+
+function practiceHint(game: ConnectFour) {
+  const wins = winningSteps(game);
+  const [attack, other] = wins.length ? [] : winningSetups(game);
+  if (attack) return { step: attack, text: setupHint(attack, other) };
+  const step = chooseConnectFourStep(game, 'medium', () => 0);
+  if (step && wins.length) return { step, text: winningHint(game, step) };
+  const danger = directDefense(game);
+  if (danger) return defenseHint(danger, step);
+  if (!step) return { step, text: null };
+  const column = step.column + 1;
+  return {
+    step,
+    text:
+      step.kind === 'pop'
+        ? t`Pop the bottom disc in column ${column}.`
+        : (parityHint(game, step.column) ?? t`Try column ${column}.`),
+  };
 }
 
 export function ConnectFourRematch(props: GameStudyProps): JSX.Element {
@@ -240,7 +282,7 @@ export function ConnectFourRematch(props: GameStudyProps): JSX.Element {
             testId="rematch-board"
             onDrop={model.drop}
             popMode={model.pop()}
-            suggested={model.hint()?.column.toString()}
+            suggested={model.hint()?.step?.column.toString()}
           />
         </Playfield>
       </PlaySession>

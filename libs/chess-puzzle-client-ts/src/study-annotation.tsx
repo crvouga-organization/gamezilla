@@ -1,9 +1,20 @@
 import { t } from '@lingui/core/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { ResponseField } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Field,
+  ResponseField,
+} from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Show } from 'solid-js';
+import { createSignal, For, Match, Show, Switch } from 'solid-js';
+import {
+  type Entry,
+  LINE_NAME_LIMIT,
+  type StudyBook,
+  validLineName,
+} from './study-book';
+import { trace } from './study-lines';
 import {
   COMMENT_LIMIT,
   EMPTY_NOTE,
@@ -12,7 +23,7 @@ import {
   NAG_LIMIT,
   validComment,
 } from './study-notes';
-import type { StudyState } from './study-session';
+import type { Session, StudyState } from './study-session';
 
 export function moveLabel(
   position: string,
@@ -111,6 +122,186 @@ export function StudyAnnotation(props: EditorProps): JSX.Element {
           />
         </Show>
       </Section>
+    </Section>
+  );
+}
+
+function LineName(props: {
+  entry: Entry;
+  book: StudyBook;
+  cancel: () => void;
+}) {
+  const [draft, setDraft] = createSignal(props.entry.lineName ?? '');
+  const valid = () => validLineName(draft().trim());
+  const save = () => {
+    if (valid()) props.book.rename(props.entry, draft());
+  };
+  return (
+    <Section purpose="form">
+      <Field
+        meaning="text"
+        label={t`Line name`}
+        value={draft()}
+        limit={LINE_NAME_LIMIT}
+        initial
+        onEdit={setDraft}
+        onSubmit={save}
+        help={t`Names stay in your library and are left out of PGN exports.`}
+      />
+      <Section purpose="tools">
+        <Action
+          scope="item"
+          label={t`Save name`}
+          disabled={!valid()}
+          run={save}
+        />
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={t`Cancel`}
+          run={props.cancel}
+        />
+      </Section>
+    </Section>
+  );
+}
+
+function RemoveLine(props: {
+  entry: Entry;
+  cancel: () => void;
+  remove: () => void;
+}) {
+  return (
+    <Section purpose="form">
+      <Narrative purpose="instruction" update="event">
+        {props.entry.result === 'branch'
+          ? t`Remove this line and its notes? Other lines keep their shared notes.`
+          : t`Remove this practice result?`}
+      </Narrative>
+      <Section purpose="tools">
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={t`Cancel`}
+          run={props.cancel}
+        />
+        <Action
+          scope="item"
+          purpose="request-removal"
+          label={t`Confirm removal`}
+          run={props.remove}
+        />
+      </Section>
+    </Section>
+  );
+}
+
+function LineActions(props: {
+  entry: Entry;
+  name: string;
+  available: boolean;
+  resume: () => void;
+  edit: () => void;
+  remove: () => void;
+}) {
+  const { entry, name } = props;
+  const branch = entry.result === 'branch';
+  return (
+    <Section purpose="tools">
+      <Action
+        scope="item"
+        disabled={!props.available}
+        label={
+          branch
+            ? t`Resume`
+            : entry.result === 'retry'
+              ? t`Retry`
+              : t`Practice again`
+        }
+        name={
+          branch
+            ? t`Resume ${name}`
+            : entry.result === 'retry'
+              ? t`Retry ${name}`
+              : t`Practice again ${name}`
+        }
+        run={props.resume}
+      />
+      <Show when={branch}>
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={entry.lineName ? t`Rename` : t`Name line`}
+          name={entry.lineName ? t`Rename ${name}` : t`Name line ${name}`}
+          run={props.edit}
+        />
+      </Show>
+      <Action
+        scope="item"
+        purpose="support"
+        label={t`Remove`}
+        name={
+          branch ? t`Remove line ${name}` : t`Remove practice result ${name}`
+        }
+        run={props.remove}
+      />
+    </Section>
+  );
+}
+
+export function SavedRow(props: {
+  readonly puzzle: {
+    readonly state: StudyState;
+    readonly book: StudyBook;
+    readonly open: (session: Session) => void;
+  };
+  readonly entry: Entry;
+}): JSX.Element {
+  const entry = props.entry;
+  const moves = trace(entry.position, entry.actions);
+  const notation = moves.map((m) => m.san).join(' ') || t`Unavailable line`;
+  const name = entry.lineName ?? notation;
+  const branch = entry.result === 'branch';
+  const [mode, setMode] = createSignal<'open' | 'name' | 'remove'>('open');
+  const cancel = () => setMode('open');
+  const remove = () => {
+    if (props.puzzle.state.branch() === entry) props.puzzle.state.jump(0);
+    props.puzzle.book.remove(entry);
+  };
+  const resume = () =>
+    props.puzzle.open({
+      line: {
+        ...entry,
+        title: t`Saved line`,
+        explanation: t`You found the saved continuation.`,
+      },
+      practice: !branch,
+      resume: branch,
+    });
+  return (
+    <Section purpose="exercise">
+      <Show when={entry.lineName}>
+        <Narrative purpose="label">{entry.lineName}</Narrative>
+      </Show>
+      <Narrative purpose="instruction">{notation}</Narrative>
+      <Switch>
+        <Match when={mode() === 'name'}>
+          <LineName entry={entry} book={props.puzzle.book} cancel={cancel} />
+        </Match>
+        <Match when={mode() === 'remove'}>
+          <RemoveLine entry={entry} remove={remove} cancel={cancel} />
+        </Match>
+        <Match when={mode() === 'open'}>
+          <LineActions
+            entry={entry}
+            name={name}
+            available={!!moves.length}
+            resume={resume}
+            edit={() => setMode('name')}
+            remove={() => setMode('remove')}
+          />
+        </Match>
+      </Switch>
     </Section>
   );
 }

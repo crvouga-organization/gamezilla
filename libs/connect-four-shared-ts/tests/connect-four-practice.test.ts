@@ -10,6 +10,7 @@ import {
 } from '../src/connect-four';
 import {
   defendingColumn,
+  directDefense,
   forceWin,
   practiceStart,
 } from '../src/connect-four-practice';
@@ -232,4 +233,73 @@ test('the crossing fork wins vertically or diagonally depending on which column 
     expect(win.result).toBe(1);
     expect(win.winning).toEqual(line);
   }
+});
+
+test('a single defensive drop stops the winning reply on every board, mode and series length', () => {
+  for (const board of ['7', '8', '9']) {
+    const moves = board === '9' ? '0818273' : '06162';
+    const target = board === '9' ? 4 : 3;
+    for (const mode of ['c', 'p']) {
+      for (const wins of [1, 2, 3]) {
+        const tag = mode + board + wins;
+        const game =
+          tag === 'c71'
+            ? from(moves)
+            : decodeConnectFour('c4:2:' + tag + ':' + [...moves].join(','));
+        const answer = { kind: 'drop', column: target } as const;
+        const danger = present(directDefense(game), tag);
+        expect(danger.first).toEqual(answer);
+        expect(danger.defenses).toEqual([answer]);
+        expect(defensesByReplay(game)).toEqual([answer]);
+      }
+    }
+  }
+});
+
+function defensesByReplay(game: ConnectFour) {
+  const opponent = game.turn === 1 ? 2 : 1;
+  const seat = opponent === 1 ? 0 : 1;
+  const lost = (next: ConnectFour) =>
+    next.result === opponent ||
+    (next.result === 0 && next.scores[seat] > game.scores[seat]);
+  return legalSteps(game).filter((move) => {
+    const next = present(playStep(game, move), 'move');
+    if (lost(next)) return false;
+    if (next.round !== game.round) return true;
+    return !legalSteps(next).some((reply) =>
+      lost(present(playStep(next, reply), 'reply'))
+    );
+  });
+}
+
+test('a defensive pop can stop a winning pop elsewhere, while an open fork has no defense', () => {
+  for (const tag of ['p71', 'p82', 'p73']) {
+    const game = decodeConnectFour('c4:2:' + tag + ':2,0,0,1,1,4,3,3,3,5,2');
+    const danger = present(directDefense(game), tag);
+    expect(danger.first).toEqual({ kind: 'pop', column: 3 });
+    expect(danger.defenses.map(encodeStepToken)).toEqual(['p0', 'p1']);
+    expect(danger.defenses).toEqual(defensesByReplay(game));
+  }
+  const fork = from('16263');
+  expect(directDefense(fork)?.defenses).toEqual([]);
+  expect(defensesByReplay(fork)).toEqual([]);
+  expect(directDefense(from('061626'))).toBeNull();
+  expect(directDefense(from('0616253'))).toBeNull();
+  expect(directDefense(from('0616'))).toBeNull();
+});
+
+test('the move limit can save a round, and a final round draw is never a winning threat', () => {
+  const prefix = '0,1,p0,p1,';
+  const late = decodeConnectFour(
+    'c4:2:p72:' + prefix.repeat(19) + '0,6,1,6,2,5,6'
+  );
+  expect(late.roundMoves).toBe(83);
+  const saved = present(directDefense(late), 'late defense');
+  expect(saved.defenses).toEqual(defensesByReplay(late));
+  expect(saved.defenses.length).toBeGreaterThan(1);
+  const final = decodeConnectFour(
+    'c4:2:p72:' + prefix.repeat(147) + '0,6,1,6,2'
+  );
+  expect(final.round).toBe(8);
+  expect(directDefense(final)).toBeNull();
 });

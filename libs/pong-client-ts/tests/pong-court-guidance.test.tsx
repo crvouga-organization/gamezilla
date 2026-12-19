@@ -1,11 +1,14 @@
 import { afterEach, expect, test } from 'bun:test';
 import { PongBoardView } from '@libs/pong-client-ts/pong-board-view';
+import { pongFrame } from '@libs/pong-client-ts/pong-frame';
+import { pongGameClient } from '@libs/pong-client-ts/pong-game-client';
 import { pongConfig } from '@libs/pong-shared-ts/pong-config';
 import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
 import {
   initialPongState,
   type PongState,
 } from '@libs/pong-shared-ts/pong-state';
+import { createPongStep } from '@libs/pong-shared-ts/pong-step';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
@@ -246,4 +249,129 @@ test('anyone who cannot open the game is told what resigning does', () => {
   expect(view.getByRole('alert').textContent).toContain(
     "If you're playing, resigning ends this one."
   );
+});
+
+test('a last return and miss update the live court with the recorded match totals', () => {
+  const step = createPongStep(pongConfig());
+  const context = {
+    tick: 1,
+    deltaMs: 1000 / 60,
+    elapsedMs: 0,
+    random: () => 0,
+  };
+  const hit = step(
+    {
+      ...start,
+      phase: 'playing',
+      targetScore: 1,
+      countdown: 0,
+      feedback: { ...start.feedback, serves: 1 },
+      ball: { x: 85, y: 400, vx: -480, vy: 0 },
+    },
+    [],
+    context
+  );
+  const view = mount({ state: hit });
+  expect(view.queryByText(/Final score/)).toBeNull();
+  const end = step({ ...hit, ball: { ...hit.ball, x: 1209, y: 80 } }, [], {
+    ...context,
+    tick: 2,
+  });
+  view.setPosition(pongPositionCodec.encode(end));
+  flush();
+  expect(view.getByRole('status').textContent).toBe(
+    'Final score 1–0\nLast rally · 1 return\nTotal returns 1 · Best rally 1'
+  );
+  expect(view.getByTestId('pong-activity').textContent).toBe(
+    'Peak 516 units/s'
+  );
+  view.setPosition(pongPositionCodec.encode(start));
+  flush();
+  expect(view.getByRole('status').textContent).toContain('Serve in');
+  expect(view.queryByText(/Last rally/)).toBeNull();
+});
+
+const finished: PongState = {
+  ...start,
+  phase: 'completed',
+  countdown: 0,
+  targetScore: 5,
+  score: { left: 4, right: 7 },
+  feedback: { ...start.feedback, points: 7, paddles: 14, serves: 7 },
+  variant: { scoring: 'rally', spin: false, curve: 0, rally: 4, best: 6 },
+  winner: 'right',
+};
+
+test('rally bonus explains an overshoot and refreshes for another game with the same score', () => {
+  const view = mount({ state: finished, sides: [] });
+  expect(view.getByRole('status').textContent).toBe(
+    'Final score 4–7\nLast rally · 4 returns for 3 points\nTotal returns 14 · Best rally 6'
+  );
+  view.setPosition(
+    pongPositionCodec.encode({
+      ...finished,
+      targetScore: 6,
+      feedback: { ...finished.feedback, points: 8, serves: 8 },
+      variant: { scoring: 'rally', spin: false, curve: 0, rally: 2, best: 6 },
+    })
+  );
+  flush();
+  expect(view.getByRole('status').textContent).toContain(
+    '2 returns for 2 points'
+  );
+});
+
+test('win by two distinguishes a two-point lead at the cap from sudden death', () => {
+  const deuce: PongState = {
+    ...finished,
+    targetScore: 2,
+    variant: { scoring: 'deuce', spin: false, curve: 0, rally: 0, best: 3 },
+    score: { left: 5, right: 7 },
+    feedback: { ...finished.feedback, points: 12, serves: 12 },
+  };
+  const view = mount({ state: deuce });
+  expect(view.getByRole('status').textContent).toContain('Won by 2 points');
+  view.setPosition(
+    pongPositionCodec.encode({
+      ...deuce,
+      score: { left: 6, right: 7 },
+      feedback: { ...deuce.feedback, points: 13, serves: 13 },
+    })
+  );
+  flush();
+  expect(view.getByRole('status').textContent).toContain('Sudden death at 7');
+});
+
+test('shared lives end with one team recap even when one side missed every ball', () => {
+  const state: PongState = {
+    ...finished,
+    score: { left: 5, right: 0 },
+    feedback: { ...finished.feedback, points: 5, serves: 5 },
+    variant: { scoring: 'survival', spin: false, curve: 0, rally: 2, best: 6 },
+    winner: null,
+    servingToward: 'right',
+  };
+  const position = pongPositionCodec.encode(state);
+  const view = mount({ sides: ['white', 'black'] });
+  view.setPosition(position);
+  flush();
+  const status = view.getByRole('status');
+  expect(status.textContent).toBe(
+    'Out of shared lives. 14 returns together · Best rally 6'
+  );
+  expect(status.getAttribute('data-winner')).toBeNull();
+  expect(view.queryByText(/First to/)).toBeNull();
+  expect(view.queryByTestId('pong-scoreboard')).toBeNull();
+  expect(view.queryByRole('slider')).toBeNull();
+  expect(pongFrame.seats.stat(position, 'white')).toBeNull();
+  expect(pongFrame.result(position, 'draw')).toEqual({
+    scoreLabel: null,
+    standings: [
+      { side: 'white', place: 1, score: null },
+      { side: 'black', place: 1, score: null },
+    ],
+  });
+  const reason = pongGameClient.presentation.rulesDrawDescription;
+  expect(reason?.(position)).toBe(status.textContent);
+  expect(reason?.(pongPositionCodec.encode(start))).toBeUndefined();
 });

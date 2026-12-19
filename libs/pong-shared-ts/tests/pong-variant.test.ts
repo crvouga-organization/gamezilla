@@ -140,7 +140,8 @@ test('rally stakes rise, reset on serve and award one scoring event even past ta
   ).toMatchObject({ rally: 0, best: 3, curve: 0 });
   const end = goal(waiting, 'left', 4);
   expect(end.score.left).toBe(7);
-  expect(end.feedback.points).toBe(4);
+  expect(end.feedback).toMatchObject({ points: 4, paddles: 10 });
+  expect(end.variant).toMatchObject({ rally: 4, best: 4 });
   expect(end.winner).toBe('left');
   expect(setup.restart(codec.encode(end))).toBe(codec.encode(start));
 });
@@ -199,4 +200,21 @@ test('only the current spin server can launch once, without steering either padd
   const next = goal(launched, server);
   expect(step(next, [tap(server)], context(2)).phase).toBe('countdown');
   expect(step(configured(), [tap(server)], context(1)).phase).toBe('countdown');
+});
+
+test('uneven misses spend the same shared lives and never award a side the match', () => {
+  const simulation = present(
+    pongGameShared.registration.simulation,
+    'simulation'
+  );
+  const first = goal(configured('2', 'scoring=survival'), 'left', 4);
+  expect(simulation.result(first)).toBeNull();
+  const end = goal(first, 'left', 1);
+  expect(end.score).toEqual({ left: 2, right: 0 });
+  expect(end.feedback).toMatchObject({ points: 2, paddles: 5 });
+  expect(end.variant).toMatchObject({ rally: 1, best: 4 });
+  expect(simulation.result(end)).toEqual({
+    winner: 'draw',
+    reason: 'shared lives exhausted',
+  });
 });

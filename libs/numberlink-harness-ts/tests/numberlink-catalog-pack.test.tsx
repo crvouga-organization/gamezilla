@@ -12,19 +12,24 @@ import {
 } from '@libs/game-puzzle-harness-ts/content-system';
 import { createContentApp } from '@libs/game-puzzle-harness-ts/example-app';
 import { mountContentExample } from '@libs/game-puzzle-harness-ts/mount-content-example';
-import { contentDeviceOffline } from '@libs/game-puzzle-harness-ts/offline-actions';
+import {
+  contentDeviceOffline,
+  reopenContentDevice,
+} from '@libs/game-puzzle-harness-ts/offline-actions';
 import { titleText } from '@libs/game-puzzle-harness-ts/title-text';
 import { initialNumberlinkDefinition } from '@libs/numberlink-client-ts/numberlink-editor-actions';
 import { numberlinkGameClient } from '@libs/numberlink-client-ts/numberlink-game-client';
-import { parseNumberlinkNotation } from '@libs/numberlink-shared-ts/numberlink-notation';
+import { decodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
 import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
 import { numberlinkSeedPacks } from '@libs/numberlink-shared-ts/numberlink-seed-packs';
+import { decodeNumberlinkState } from '@libs/numberlink-shared-ts/numberlink-state';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import { syncVirtual } from '@pkgs/sync-engine-harness-ts/scenario-boot';
-import { fireEvent } from '@solidjs/testing-library';
+import { fireEvent, within } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
 import { isNumberlinkAction } from '../src/numberlink-fixtures';
 
 const BOB = 'bob:phone';
@@ -143,7 +148,7 @@ const playShippedPuzzle = defineAction({
     const attemptId = view
       .getByTestId('content-attempt')
       .getAttribute('data-attemptid');
-    const board = parseNumberlinkNotation(puzzle.definition);
+    const board = decodeNumberlinkDefinition(puzzle.definition);
     if (!board.valid) throw new Error(`${title} cannot be read`);
     for (const [index, action] of puzzle.witness.entries()) {
       await draw(s, view, { width: board.value.width, action });
@@ -182,6 +187,157 @@ const openNewPack = defineAction({
   },
 });
 
+async function openDaily(s: ContentHarness, view: View, label: string) {
+  await click(s, view, 'game-choice-puzzle-library');
+  await waitForContent(
+    s,
+    async () => view.queryByTestId('content-daily-play')?.textContent === label
+  );
+  await click(s, view, 'content-daily-play');
+  await waitForContent(
+    s,
+    async () =>
+      !!view
+        .queryByTestId('content-attempt')
+        ?.querySelector('[data-testid="numberlink-board"]')
+  );
+  const attempt = view.getByTestId('content-attempt');
+  return {
+    id: present(attempt.getAttribute('data-attemptid'), 'daily attempt'),
+    source: present(attempt.getAttribute('data-sourceid'), 'puzzle source'),
+  };
+}
+
+const solveDaily = defineAction({
+  name: 'solveDaily',
+  act: async (s: ContentHarness) => {
+    const view = await mountContentExample(s, BOB);
+    try {
+      const { id, source } = await openDaily(s, view, 'Play daily challenge');
+      const puzzle = present(
+        SHIPPED_PACKS[0]?.puzzles.find((entry) =>
+          source.startsWith('bundled:numberlink:' + entry.id + ':')
+        ),
+        'daily puzzle'
+      );
+      const board = decodeNumberlinkDefinition(puzzle.definition);
+      if (!board.valid) throw new Error('Invalid daily board');
+      for (const [i, action] of puzzle.witness.toReversed().entries()) {
+        expect(view.queryByText('Review paths')).toBeNull();
+        expect(view.queryByText('Your solution')).toBeNull();
+        await draw(s, view, { width: board.value.width, action });
+        await waitForContent(
+          s,
+          async () => (await savedPaths(s, id)) === i + 1
+        );
+      }
+      await waitForContent(s, async () =>
+        (await playOnDevice(s, BOB)).completions.some(
+          (entry) => entry.attempt_id === id
+        )
+      );
+      s.notices.set('daily-solved', id);
+      s.notices.set('daily-source', source);
+    } finally {
+      view.unmount();
+    }
+  },
+});
+
+function enter(button: HTMLElement) {
+  expect(button).toBeInstanceOf(HTMLButtonElement);
+  expect(button).toBeEnabled();
+  expect(button.tabIndex).toBe(0);
+  button.focus();
+  expect(button).toHaveFocus();
+  if (fireEvent.keyDown(button, { key: 'Enter' })) button.click();
+  fireEvent.keyUp(button, { key: 'Enter' });
+  flush();
+}
+
+function reviewPaths(view: View, labels: readonly string[]) {
+  enter(view.getByRole('button', { name: 'Review paths' }));
+  const dialog = within(view.getByRole('dialog', { name: 'Your solution' }));
+  const button = (name: string) => dialog.getByRole('button', { name });
+  const joined = () =>
+    dialog.queryAllByRole('button', { name: /endpoint .*, connected$/ });
+  expect(joined()).toHaveLength(0);
+  expect(button('Previous path')).toBeDisabled();
+  enter(button('Next path'));
+  expect(joined()).toHaveLength(2);
+  expect(joined()[0]?.getAttribute('aria-label')).toContain(
+    'endpoint ' + labels[0] + ', connected'
+  );
+  enter(button('Show last path'));
+  expect(joined()).toHaveLength(labels.length * 2);
+  expect(button('Next path')).toBeDisabled();
+  enter(button('Show only the current path'));
+  expect(joined()).toHaveLength(2);
+  enter(button('Previous path'));
+  expect(joined()).toHaveLength(2);
+  enter(button('Show paths together'));
+  expect(joined()).toHaveLength((labels.length - 1) * 2);
+  enter(button('Show starting board'));
+  expect(joined()).toHaveLength(0);
+  enter(dialog.getByTestId('numberlink-review-close'));
+}
+
+const reopenDaily = defineAction({
+  name: 'reopenDaily',
+  act: async (s: ContentHarness) => {
+    const id = present(s.notices.get('daily-solved'), 'daily attempt');
+    const saved = present(await attemptOnDevice(s, BOB, id), 'saved attempt');
+    const board = decodeNumberlinkDefinition(saved.definition);
+    if (!board.valid) throw new Error('Invalid saved board');
+    const state = decodeNumberlinkState(board.value, saved.state);
+    if (!state.valid) throw new Error('Invalid saved paths');
+    const view = await mountContentExample(s, BOB);
+    try {
+      await click(s, view, 'game-choice-puzzle-history');
+      await click(s, view, 'content-attempt-' + id);
+      await waitForContent(s, async () => !!view.queryByText('Review paths'));
+      expect(
+        view.getByTestId('content-attempt').getAttribute('data-attemptid')
+      ).toBe(id);
+      if (view.queryByTestId('game-result-close'))
+        await click(s, view, 'game-result-close');
+      reviewPaths(
+        view,
+        state.value.paths.map(
+          (item) =>
+            present(
+              board.value.pairs.find((pair) => pair.id === item.pairId),
+              'pair'
+            ).label
+        )
+      );
+      expect(await attemptOnDevice(s, BOB, id)).toEqual(saved);
+    } finally {
+      view.unmount();
+    }
+  },
+});
+
+const retryDaily = defineAction({
+  name: 'retryDaily',
+  act: async (s: ContentHarness) => {
+    const view = await mountContentExample(s, BOB);
+    try {
+      const { id, source } = await openDaily(s, view, 'Play again');
+      expect(s.notices.get('daily-source')).toBe(source);
+      expect(s.notices.get('daily-solved')).not.toBe(id);
+      expect(view.queryByText('Review paths')).toBeNull();
+      expect(view.queryByText('Your solution')).toBeNull();
+      expect(
+        view.queryAllByRole('button', { name: /endpoint .*, connected$/ })
+      ).toHaveLength(0);
+      expect(await savedPaths(s, id)).toBe(0);
+    } finally {
+      view.unmount();
+    }
+  },
+});
+
 const catalogSystem = defineSystem<ContentHarness>({
   name: 'numberlink-catalog',
   actions: [
@@ -189,6 +345,10 @@ const catalogSystem = defineSystem<ContentHarness>({
     playShippedPuzzle,
     contentDeviceOffline,
     openNewPack,
+    solveDaily,
+    reopenContentDevice,
+    reopenDaily,
+    retryDaily,
   ],
   runtimes: [
     defineRuntime({ name: 'virtual', default: true, create: syncVirtual }),
@@ -237,4 +397,16 @@ test('an offline guest completes a shipped catalog puzzle from its pack and is o
     )?.status
   ).toBe('completed');
   expect(titleText(progress?.next?.title)).toBe('First threads 1');
+});
+
+test('Numberlink daily paths can be reviewed by keyboard from a solved attempt after reopening offline', async () => {
+  await using run = await catalogSystem.run({
+    seed: 'numberlink-daily-review',
+  });
+  await run.apply(syncShippedPack);
+  await run.apply(contentDeviceOffline, BOB);
+  await run.apply(solveDaily);
+  await run.apply(reopenContentDevice, BOB);
+  await run.apply(reopenDaily);
+  await run.apply(retryDaily);
 });

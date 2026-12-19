@@ -224,12 +224,12 @@ export function WeeklyStandings(props: Props) {
         label={t`Back to history`}
         run={() => props.choose(null)}
       />
-      <Narrative purpose="metadata">
+      <Narrative purpose="metadata" testId="weekly-rules">
         <Trans>
           Win 3 · Shared win 2 · Draw 1 · Loss 0. Weeks start Monday UTC. Select
           a player to see their games. Only saved games with confirmed human
-          seats qualify. Bot substitutes and multiplayer withdrawals don’t
-          count.
+          seats qualify. Cooperative games, bot substitutes and multiplayer
+          withdrawals don’t count.
         </Trans>
       </Narrative>
       <Action

@@ -9,18 +9,28 @@ import {
   Heading,
   Narrative,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import {
   Activity,
   Progress,
   type ProgressSegmentState,
 } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { Loading, Subject } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Empty,
+  Loading,
+  Subject,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 
-import { createMemo, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import type { Classroom } from './classroom';
 import type { GameLesson } from './lesson';
-import { nextIncompleteStep } from './navigation';
+import {
+  type LessonFilter,
+  matchingLessonIds,
+  nextIncompleteStep,
+} from './navigation';
 
 function progressReady(room: Classroom): boolean {
   return room.watching() || room.ready?.() !== false;
@@ -30,23 +40,24 @@ function completedCount(lesson: GameLesson, room: Classroom): number {
   return lesson.filter((step) => room.completed(step.id)).length;
 }
 
-function LessonGroup(props: {
+type LessonGroupProps = {
   lesson: GameLesson;
   room: Classroom;
   challenge: boolean;
-}) {
+  matches: ReadonlySet<string>;
+};
+
+function LessonGroup(props: LessonGroupProps) {
   const { t } = useLingui();
   const steps = createMemo(() =>
-    props.lesson.filter((step) => Boolean(step.challenge) === props.challenge)
+    props.lesson
+      .map((step, index) => ({ step, number: index + 1 }))
+      .filter(({ step }) => Boolean(step.challenge) === props.challenge)
   );
-  const nextId = () =>
+  const nextId = createMemo(() =>
     props.room.watching()
       ? undefined
-      : nextIncompleteStep(props.lesson, props.room)?.id;
-  const doneInGroup = createMemo(() =>
-    props.room.watching()
-      ? 0
-      : steps().filter((step) => props.room.completed(step.id)).length
+      : nextIncompleteStep(props.lesson, props.room)?.id
   );
   const badge = (id: string, done: boolean, current: boolean) => {
     if (!done) return current ? t`Up next` : undefined;
@@ -56,8 +67,7 @@ function LessonGroup(props: {
     return t`Completed`;
   };
   const items = createMemo((): ProgressionListItem[] =>
-    steps().map((step) => {
-      const number = props.lesson.indexOf(step) + 1;
+    steps().map(({ step, number }) => {
       const done = !props.room.watching() && props.room.completed(step.id);
       const current = !done && step.id === nextId();
       return {
@@ -74,8 +84,14 @@ function LessonGroup(props: {
       };
     })
   );
+  const doneInGroup = createMemo(
+    () => items().filter((item) => item.state === 'done').length
+  );
+  const visible = createMemo(() =>
+    items().filter((item) => props.matches.has(item.key))
+  );
   return (
-    <Show when={steps().length > 0}>
+    <Show when={visible().length > 0}>
       <ProgressionSteps
         title={props.challenge ? t`Skill checks` : t`Guided lessons`}
         summary={
@@ -83,7 +99,7 @@ function LessonGroup(props: {
             ? undefined
             : t`${doneInGroup()} / ${steps().length}`
         }
-        items={items()}
+        items={visible()}
       />
     </Show>
   );
@@ -194,6 +210,87 @@ function SkillCheckReview(props: { lesson: GameLesson; room: Classroom }) {
   );
 }
 
+function NoMatches(props: { reset: () => void }) {
+  const { t } = useLingui();
+  return (
+    <Empty
+      scope="section"
+      subject="search"
+      announce
+      title={t`No matching lessons or skill checks`}
+      body={t`Try a different title or clear the filters.`}
+      action={{ label: t`Show all lessons`, onClick: props.reset }}
+    />
+  );
+}
+
+function inProgress(lesson: GameLesson, room: Classroom) {
+  if (room.watching()) return false;
+  const done = completedCount(lesson, room);
+  return done > 0 && done < lesson.length;
+}
+
+function LessonList(props: { lesson: GameLesson; room: Classroom }) {
+  const { t } = useLingui();
+  const [query, setQuery] = createSignal('');
+  const [filter, setFilter] = createSignal<LessonFilter>('all');
+  const canFilter = createMemo(() => inProgress(props.lesson, props.room));
+  const reset = () => {
+    setQuery('');
+    setFilter('all');
+  };
+  const matches = createMemo(() =>
+    matchingLessonIds(
+      props.lesson,
+      props.room,
+      props.room.watching() ? '' : query(),
+      canFilter() ? filter() : 'all'
+    )
+  );
+  return (
+    <>
+      <Show when={!props.room.watching()}>
+        <Field
+          meaning="search"
+          name="lesson-search"
+          accessibleName={t`Search lessons and skill checks`}
+          placeholder={t`Search by title`}
+          value={query()}
+          onEdit={setQuery}
+          dataSet={{ testid: 'practice-search', sensitive: 'true' }}
+        />
+        <Show when={canFilter()}>
+          <Choice<LessonFilter>
+            purpose="classification"
+            accessibleName={t`Show lessons by progress`}
+            options={[
+              { key: 'all', label: t`All` },
+              { key: 'unfinished', label: t`Unfinished` },
+            ]}
+            value={filter()}
+            change={setFilter}
+          />
+        </Show>
+      </Show>
+      <Show when={matches().size === 0}>
+        <NoMatches reset={reset} />
+      </Show>
+      <LessonGroup
+        lesson={props.lesson}
+        room={props.room}
+        challenge={false}
+        matches={matches()}
+      />
+      <LessonGroup
+        lesson={props.lesson}
+        room={props.room}
+        challenge={true}
+        matches={matches()}
+      />
+    </>
+  );
+}
+
 function CourseBody(props: { lesson: GameLesson; room: Classroom }) {
   return (
     <>
@@ -209,8 +306,7 @@ function CourseBody(props: { lesson: GameLesson; room: Classroom }) {
         <CourseContinue lesson={props.lesson} room={props.room} />
         <SkillCheckReview lesson={props.lesson} room={props.room} />
       </Show>
-      <LessonGroup lesson={props.lesson} room={props.room} challenge={false} />
-      <LessonGroup lesson={props.lesson} room={props.room} challenge={true} />
+      <LessonList lesson={props.lesson} room={props.room} />
     </>
   );
 }

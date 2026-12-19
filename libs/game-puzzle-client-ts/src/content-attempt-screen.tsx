@@ -1,8 +1,10 @@
+import { attemptHistoryActions } from '@libs/game-puzzle-shared-ts/attempt-history';
+import { projectAttemptHistory } from '@libs/game-puzzle-shared-ts/attempt-library';
 import {
-  projectAttemptHistory,
-  projectAttemptPosition,
-} from '@libs/game-puzzle-shared-ts/attempt-library';
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
+  type AttemptHistory,
+  type ContentAttempt,
+  decodeAttemptHistory,
+} from '@libs/game-puzzle-shared-ts/attempt-types';
 import type {
   ContentDraft,
   ContentRevision,
@@ -66,62 +68,59 @@ import { usePuzzlePathPreview } from './use-puzzle-path-preview';
 type ShownPosition = {
   readonly positionId: string;
   readonly attemptId: string;
-  readonly standing: ReturnType<typeof projectAttemptPosition>;
+  readonly standing: ReturnType<typeof projectAttemptHistory>;
+  readonly saved?: AttemptHistory | null;
   readonly read: boolean;
 };
 
-function resolveShownPosition(args: {
-  attemptId: string;
-  definition: string;
-  currentPositionId: string;
-  expected: ReturnType<ReturnType<typeof useContentAttemptChange>['expected']>;
-  game: ReturnType<typeof useContentGame>;
-  data: ReturnType<typeof useContentLibraryState>;
-  previous: ShownPosition | undefined;
-}): ShownPosition {
-  if (args.expected !== null)
+type AttemptSource = ContentDraft | ContentRevision;
+type ActiveAttempt = { attempt: ContentAttempt; source: AttemptSource };
+
+function useShownPosition(
+  props: ActiveAttempt,
+  writer: ReturnType<typeof useContentAttemptChange>
+) {
+  const game = useContentGame().content;
+  const data = useContentLibraryState();
+  const id = createMemo(() => props.attempt.id);
+  const currentPosition = createMemo(() => props.attempt.current_position_id);
+  const definition = createMemo(() => props.source.definition);
+  const savedHistory = createMemo(() => {
+    const attempt = props.attempt;
+    return data
+      .play()
+      .positions.find(
+        (entry) =>
+          entry.id === attempt.current_position_id &&
+          entry.attempt_id === attempt.id &&
+          entry.owner_id === attempt.owner_id
+      )?.history;
+  });
+  return createMemo<ShownPosition>((previous) => {
+    const attemptId = id();
+    const positionId = currentPosition();
+    const expected = writer.expected();
+    const saved = expected ? undefined : savedHistory();
+    if (!expected && saved === undefined)
+      return previous?.attemptId === attemptId
+        ? { ...previous, saved: null }
+        : { attemptId, positionId, read: false, standing: null };
+    const history = expected?.history ?? decodeAttemptHistory(saved ?? '');
+    const standing =
+      history &&
+      projectAttemptHistory({ history, definition: definition(), game });
     return {
-      positionId: args.expected.positionId,
-      attemptId: args.attemptId,
+      attemptId,
+      positionId: expected?.positionId ?? positionId,
       read: true,
-      standing: projectAttemptHistory({
-        history: args.expected.history,
-        definition: args.definition,
-        game: args.game.content,
-      }),
+      standing,
+      saved: expected ? null : history,
     };
-  const saved = args.data
-    .play()
-    .positions.find((entry) => entry.id === args.currentPositionId);
-  if (saved === undefined)
-    return args.previous?.attemptId === args.attemptId
-      ? args.previous
-      : {
-          attemptId: args.attemptId,
-          positionId: args.currentPositionId,
-          read: false,
-          standing: null,
-        };
-  return {
-    positionId: saved.id,
-    attemptId: args.attemptId,
-    read: true,
-    standing: projectAttemptPosition({
-      position: saved,
-      definition: args.definition,
-      game: args.game.content,
-    }),
-  };
+  });
 }
 
-type AttemptSource = ContentDraft | ContentRevision;
-
-function useAttemptStanding(props: {
-  attempt: ContentAttempt;
-  source: AttemptSource;
-}) {
+function useAttemptStanding(props: ActiveAttempt) {
   const game = useContentGame();
-  const data = useContentLibraryState();
   const writer = useContentAttemptChange(
     () => props.attempt,
     () => props.source.definition
@@ -129,49 +128,42 @@ function useAttemptStanding(props: {
   const rulesChanged = () =>
     props.attempt.rules_version !== game.content.rulesVersion;
   const unreadable = createMemo(() => !readable(game, props.source));
-  const shown = createMemo<ShownPosition>((previous) =>
-    resolveShownPosition({
-      attemptId: props.attempt.id,
-      definition: props.source.definition,
-      currentPositionId: props.attempt.current_position_id,
-      expected: writer.expected(),
-      game,
-      data,
-      previous,
-    })
-  );
+  const shown = useShownPosition(props, writer);
   const progress = () => shown().standing;
-  const read = () => shown().read;
+  const actions = createMemo(() => {
+    const { saved, standing } = shown();
+    return saved &&
+      standing?.complete &&
+      game.content.history === 'snapshots' &&
+      !rulesChanged()
+      ? attemptHistoryActions(saved)
+      : undefined;
+  });
   const figures = createMemo(() =>
     attemptFigures(game, props.source.definition, progress()?.state)
   );
   const moveTarget = createMemo(() =>
     attemptMoveTarget(game, props.source.definition, progress()?.state)
   );
-  const next = useNextPuzzle(
-    () => props.attempt,
-    () => progress()?.complete ?? false
-  );
-  const packComplete = usePackCompleted(
-    () => props.attempt,
-    () => progress()?.complete ?? false
-  );
+  const attempt = () => props.attempt;
+  const complete = () => progress()?.complete ?? false;
   return {
     writer,
     rulesChanged,
     unreadable,
     progress,
+    actions,
     positionId: () => shown().positionId,
-    read,
+    read: () => shown().read,
     figures,
     moveTarget,
-    next,
-    packComplete,
+    next: useNextPuzzle(attempt, complete),
+    packComplete: usePackCompleted(attempt, complete),
   };
 }
 
 function useAttemptPlay(
-  props: { attempt: ContentAttempt; source: AttemptSource },
+  props: ActiveAttempt,
   standing: ReturnType<typeof useAttemptStanding>
 ) {
   const game = useContentGame();
@@ -210,6 +202,7 @@ function AttemptSupport(props: {
   attempt: ContentAttempt;
   source: AttemptSource;
   state: string | undefined;
+  actions: readonly string[] | undefined;
   disabled: boolean;
   onAction: (action: string) => void;
 }): JSX.Element {
@@ -221,6 +214,7 @@ function AttemptSupport(props: {
         <Support
           definition={props.source.definition}
           state={state()}
+          actions={props.actions}
           disabled={props.disabled}
           onAction={props.onAction}
           context={puzzlePlayContext(props.attempt)}
@@ -266,13 +260,8 @@ function AttemptPlayer(props: {
   );
 }
 
-type AttemptSlotInput = {
+type AttemptSlotInput = ReturnType<typeof useAttemptStanding> & {
   readonly active: ActiveAttempt;
-  readonly writer: ReturnType<typeof useAttemptStanding>['writer'];
-  readonly progress: ReturnType<typeof useAttemptStanding>['progress'];
-  readonly positionId: () => string;
-  readonly rulesChanged: ReturnType<typeof useAttemptStanding>['rulesChanged'];
-  readonly unreadable: ReturnType<typeof useAttemptStanding>['unreadable'];
   readonly restart: ReturnType<typeof useContentAttemptRestart>;
   readonly position: ReturnType<typeof useContentPositionChoice>;
   readonly play: (action: string) => void;
@@ -306,6 +295,7 @@ function attemptPlaySlots(input: AttemptSlotInput) {
           attempt={input.active.attempt}
           source={input.active.source}
           state={input.progress()?.state}
+          actions={input.actions()}
           disabled={input.rulesChanged()}
           onAction={input.play}
         />
@@ -359,7 +349,6 @@ function attemptControlSlots(input: AttemptSlotInput) {
   };
 }
 
-type ActiveAttempt = { attempt: ContentAttempt; source: AttemptSource };
 function AttemptBody(props: ActiveAttempt): JSX.Element {
   const game = useContentGame();
   const nav = useContentPlace();

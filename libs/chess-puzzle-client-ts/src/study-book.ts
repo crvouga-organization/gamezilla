@@ -19,10 +19,22 @@ import {
 export type StudyPath = Pick<PracticeLine, 'position' | 'actions'>;
 export type Entry = StudyPath & {
   readonly notes?: Notes;
+  readonly lineName?: string;
   readonly result: 'branch' | 'retry' | 'solved';
 };
 export const LIMIT = 48;
 export const MAX_PLIES = 64;
+export const LINE_NAME_LIMIT = 60;
+
+export function validLineName(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length > 0 &&
+    value.length <= LINE_NAME_LIMIT &&
+    value === value.trim() &&
+    !/[\r\n]/.test(value)
+  );
+}
 
 function isEntry(value: unknown): value is Entry {
   if (
@@ -34,9 +46,21 @@ function isEntry(value: unknown): value is Entry {
   )
     return false;
   const { position, actions, result } = value;
-  if (!validPosition(position) || !validActions(actions)) return false;
+  return (
+    validPosition(position) &&
+    validActions(actions) &&
+    validDetails(value, result, actions.length)
+  );
+}
+
+function validDetails(value: object, result: unknown, plies: number) {
+  if (
+    'lineName' in value &&
+    (result !== 'branch' || !validLineName(value.lineName))
+  )
+    return false;
   if ('notes' in value)
-    return result === 'branch' && validNotes(value.notes, actions.length);
+    return result === 'branch' && validNotes(value.notes, plies);
   return validResult(result);
 }
 
@@ -94,13 +118,26 @@ function insert(book: readonly Entry[], entry: Entry): readonly Entry[] {
   return [{ position, actions, result }, ...keep].slice(0, LIMIT);
 }
 
+function retainNames(book: readonly Entry[], next: readonly Entry[]) {
+  const named = book.filter((item) => item.lineName && !next.includes(item));
+  if (!named.length) return next;
+  return next.map((item) => {
+    if (item.result !== 'branch') return item;
+    const index = named.findIndex((prefix) => startsWith(item, prefix));
+    if (index < 0) return item;
+    const name = named.splice(index, 1)[0]?.lineName;
+    return name ? { ...item, lineName: name } : item;
+  });
+}
+
 function combine(book: readonly Entry[], lines: readonly Entry[]) {
   const index = indexNotes([...book, ...lines]);
   if (!index) return null;
-  const next = lines.reduceRight<readonly Entry[]>(
+  const inserted = lines.reduceRight<readonly Entry[]>(
     (current, line) => insert(current, line),
     book
   );
+  const next = retainNames(book, inserted);
   if (!index.size) return next;
   return next.map((entry) =>
     entry.result === 'branch' ? withNotes(entry, notesFor(entry, index)) : entry
@@ -112,8 +149,9 @@ export function remember(
   entry: Entry
 ): readonly Entry[] {
   if (!entry.notes) {
-    const next = insert(book, entry);
-    if (next === book || entry.result !== 'branch') return next;
+    const inserted = insert(book, entry);
+    if (inserted === book || entry.result !== 'branch') return inserted;
+    const next = retainNames(book, inserted);
     const index = indexNotes(book);
     if (!index?.size) return next;
     const [first, ...rest] = next;
@@ -187,6 +225,13 @@ export function useStudyBook() {
       const current = entries();
       const next = remember(current, entry);
       if (next !== current) write(next);
+    },
+    rename: (entry: Entry, name: string) => {
+      const lineName = name.trim();
+      if (entry.result !== 'branch' || !validLineName(lineName)) return;
+      write((book) =>
+        book.map((item) => (item === entry ? { ...item, lineName } : item))
+      );
     },
     remove: (entry: Entry) =>
       write((book) => book.filter((item) => item !== entry)),

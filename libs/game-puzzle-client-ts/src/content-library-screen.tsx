@@ -42,7 +42,7 @@ import {
 } from 'solid-js';
 import { LibraryPlayerProvider } from './content-daily-challenge';
 import { packToContinue } from './content-library-hub-view';
-import { shippedPacks } from './content-packs';
+import { packSegments, recentPackPuzzle, shippedPacks } from './content-packs';
 import type { RoomPuzzlePack } from './puzzle-content-client';
 import {
   type ContentLibraryAttempt,
@@ -74,27 +74,45 @@ function previewOf(
 function progressOf(
   content: ContentLibrary,
   play: AttemptLibrary,
-  edition: Pick<ContentRevision, 'id' | 'kind'>
+  edition: Pick<ContentRevision, 'id' | 'kind'>,
+  sequence?: { resume: ContentRevision | undefined }
 ) {
   if (edition.kind !== 'pack') return undefined;
   const progress = packProgress({ content, play, packRevisionId: edition.id });
   return progress === null
     ? undefined
-    : { completed: progress.completedCount, total: progress.total };
+    : {
+        completed: progress.completedCount,
+        total: progress.total,
+        segments:
+          sequence &&
+          packSegments({
+            ...progress,
+            next: sequence.resume
+              ? { revisionId: sequence.resume.id }
+              : progress.next,
+          }),
+      };
 }
 
 function withPreview(
-  content: ContentLibrary,
-  play: AttemptLibrary,
+  source: { content: ContentLibrary; play: AttemptLibrary },
   edition: ContentRevision,
-  text: ContentText
+  text: ContentText,
+  resume?: ContentRevision
 ) {
+  const { content, play } = source;
   return {
     ...edition,
     title: text.title(edition),
     description: text.description(edition),
     preview: previewOf(content, edition.kind, edition.definition),
-    progress: progressOf(content, play, edition),
+    progress: progressOf(content, play, edition, { resume }),
+    resume: resume && {
+      revisionId: resume.id,
+      title: text.title(resume),
+      preview: resume.definition,
+    },
   };
 }
 
@@ -204,7 +222,7 @@ function publishedEditions(
   );
   return editions
     .toSorted((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0))
-    .map((edition) => withPreview(content, play, edition, page.text));
+    .map((edition) => withPreview({ content, play }, edition, page.text));
 }
 
 function useLibraryDenials() {
@@ -257,11 +275,22 @@ export function useLibraryLists(
     );
     return list;
   };
-  const bundled = createMemo(() =>
-    shippedPacks(data.content(), gameId).map((pack) =>
-      withPreview(data.content(), data.play(), pack, text)
-    )
-  );
+  const bundled = createMemo(() => {
+    const content = data.content();
+    const play = data.play();
+    const packs = shippedPacks(content, gameId);
+    const recent = recentPackPuzzle({
+      packs,
+      content,
+      play,
+      game: input.game,
+      owner: myId(),
+    });
+    return packs.map((pack) => {
+      const puzzle = recent?.packId === pack.id ? recent.puzzle : undefined;
+      return withPreview({ content, play }, pack, text, puzzle);
+    });
+  });
   const drafts = createMemo(() =>
     ownedDrafts(data.content(), myId(), data.pages.owned.limit(), text)
   );
@@ -394,7 +423,7 @@ function useLibraryHome(props: ContentLibraryScreenProps) {
     const shared = roomEdition(props.room);
     return openedWithRoom ? [shared, ...starters] : [...starters, shared];
   });
-  const { openEdition, player, resume } = usePackActions(props);
+  const { openEdition, player, resume } = usePackActions(props, lists.bundled);
   return {
     game,
     nav,
@@ -413,7 +442,10 @@ function useLibraryHome(props: ContentLibraryScreenProps) {
   };
 }
 
-function usePackActions(props: ContentLibraryScreenProps) {
+function usePackActions(
+  props: ContentLibraryScreenProps,
+  bundled: Accessor<readonly ContentLibraryEdition[]>
+) {
   const game = useContentGame();
   const data = useContentLibraryState();
   const openEdition = (revisionId: string): void => {
@@ -429,11 +461,14 @@ function usePackActions(props: ContentLibraryScreenProps) {
       openEdition(packRevisionId);
       return;
     }
-    const next = packProgress({
-      content: data.content(),
-      play: data.play(),
-      packRevisionId,
-    })?.next;
+    const saved = bundled().find((pack) => pack.id === packRevisionId)?.resume;
+    const next =
+      saved ??
+      packProgress({
+        content: data.content(),
+        play: data.play(),
+        packRevisionId,
+      })?.next;
     if (!next) {
       openEdition(packRevisionId);
       return;

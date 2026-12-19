@@ -136,13 +136,12 @@
     flex-wrap: nowrap;
     overflow: auto hidden;
     scrollbar-width: none;
-    /* Leave room for analysis beside the six replay controls on phones. */
     &:has([data-playback-speed]) {
       gap: 0;
       & :global(.btn) {
         flex: 1 1 0;
         min-width: 44px;
-        padding-inline: 1px;
+        padding-inline: calc(var(--ui-space-1) / 4);
       }
     }
     & :global(.btn) {

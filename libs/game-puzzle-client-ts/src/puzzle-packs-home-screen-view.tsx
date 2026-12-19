@@ -39,6 +39,13 @@ export type ContentLibraryEdition = Pick<
     readonly title: string;
     readonly description: string;
     readonly progress?: ContentLibraryProgress | undefined;
+    readonly resume?:
+      | {
+          readonly revisionId: string;
+          readonly title: string;
+          readonly preview: string;
+        }
+      | undefined;
   };
 
 export type ContentLibraryDraft = ContentPreviewSource & {

@@ -4,7 +4,9 @@ import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-contex
 import { createMemo } from 'solid-js';
 import type { GameHistoryRow } from './game-history-screen-view';
 import { recordOutcome, useGameRecordEnding } from './game-record-label';
+import { clockShare } from './history-clock';
 import { historyPositionIndex } from './history-explorer';
+import { ratingSample } from './history-ratings';
 import type { GameHistoryRecord, useGameRecords } from './use-game-records';
 
 type GamePresentationAt = ReturnType<ReturnType<typeof useGamePresentation>>;
@@ -29,7 +31,11 @@ function historyRow(
   game: GamePresentationAt,
   recordEnding: RecordEnding
 ): GameHistoryRow {
-  const outcome = recordOutcome(record, myId);
+  const result = recordOutcome(record, myId);
+  const team =
+    record.result === 'draw' &&
+    Boolean(game.teamResultLabel?.(record.position));
+  const outcome = team && result === 'draw' ? 'team' : result;
   const seat = record.participants.find((player) => player.person === myId);
   const variant = game.historyVariant?.(record.position);
   const unclaimedWin = outcome === null && record.result === 'won';
@@ -43,6 +49,9 @@ function historyRow(
       )
       .map(historyPlayer),
     outcome,
+    team,
+    clockShare: clockShare(record, seat?.remainingMs),
+    ratingSample: ratingSample(record, seat),
     ratingChange:
       outcome && outcome !== 'cancelled' ? seat?.ratingChange : null,
     clock: record.untimed ? t`Untimed` : record.clock,

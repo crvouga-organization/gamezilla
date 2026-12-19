@@ -71,13 +71,19 @@ export function useFrameResult(
     const game = model.current();
     if (result === null || game === null) return null;
     const nameOf = (side: GameSession['sides'][number]) => names[side]();
+    const view = presentation(game.fen);
+    const teamLabel =
+      game.outcome === 'draw' ? view.teamResultLabel?.(game.fen) : undefined;
     return {
-      headline: frameHeadlineText(
-        frameHeadline(result.standings, model.mySide()),
-        nameOf,
-        i18n().locale
-      ),
-      reason: gameSessionDrawReason(game, presentation(game.fen)),
+      team: teamLabel !== undefined,
+      headline:
+        teamLabel ??
+        frameHeadlineText(
+          frameHeadline(result.standings, model.mySide()),
+          nameOf,
+          i18n().locale
+        ),
+      reason: gameSessionDrawReason(game, view),
       note: model.canCreate() ? null : readiness.note(),
       scoreLabel: result.scoreLabel,
       standings: frameStandingRows(

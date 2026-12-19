@@ -112,13 +112,7 @@ export function useHistorySearch(
   });
   const totals = createMemo(() => {
     if (!term()) return props.statistics;
-    const result = { wins: 0, losses: 0, draws: 0 };
-    for (const row of matches()) {
-      if (row.outcome === 'won') result.wins++;
-      if (row.outcome === 'lost') result.losses++;
-      if (row.outcome === 'draw') result.draws++;
-    }
-    return result;
+    return countOutcomes(matches());
   });
   return { term, matches, totals };
 }
@@ -138,4 +132,14 @@ function matchRecord(
     ending.includes(text)
     ? [row]
     : [];
+}
+
+export function countOutcomes(rows: readonly GameHistoryRow[]) {
+  const result = { wins: 0, losses: 0, draws: 0 };
+  for (const row of rows) {
+    if (row.outcome === 'won') result.wins++;
+    if (row.outcome === 'lost') result.losses++;
+    if (row.outcome === 'draw') result.draws++;
+  }
+  return result;
 }

@@ -41,8 +41,8 @@ export function validNotes(value: unknown, length: number) {
 
 export function withNotes(entry: Entry, notes: Notes): Entry {
   if (Object.keys(notes).length) return { ...entry, notes };
-  const { position, actions, result } = entry;
-  return { position, actions, result };
+  const { notes: _previous, ...line } = entry;
+  return line;
 }
 
 function pathKey(path: StudyPath, ply: number) {
