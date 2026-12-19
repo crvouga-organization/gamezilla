@@ -245,7 +245,6 @@
     var(--ui-duration-normal) both;
 }
 
-/* A content replacement has nothing behind it while its code loads. */
 .loadingContent .loadingReveal {
   animation: none;
 }

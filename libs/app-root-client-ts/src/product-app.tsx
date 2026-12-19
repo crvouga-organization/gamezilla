@@ -114,7 +114,6 @@ function PrefetchAfterOpening(props: {
   onSettled(() => {
     const start = (): void => {
       props.onOpened();
-      // Fetch tab code after reveal. Hidden mounts can wait for idle prefetch.
       if (props.prewarmTabs) {
         for (const route of subs.routes) {
           if (route.tab)
