@@ -11,6 +11,8 @@ import {
   recallAll,
   redoEdit,
   shuffleRack,
+  sortRackAlpha,
+  sortRackPoints,
   swapRackTiles,
   toggleExchange,
   undoEdit,
@@ -71,6 +73,14 @@ describe('the candidate', () => {
         .sort((a, b) => a - b)
     );
     expect(c.placed).toHaveLength(1);
+  });
+  test('sorting A–Z orders letters alphabetically with blanks at the end', () => {
+    const c = sortRackAlpha(newCandidate(START, HAND));
+    expect(c.order).toEqual([0, 11, 25, 69, 77, 82, 98]);
+  });
+  test('sorting by points orders highest point tiles first with blanks last', () => {
+    const c = sortRackPoints(newCandidate(START, HAND));
+    expect(c.order).toEqual([69, 11, 0, 25, 77, 82, 98]);
   });
   test('undo and redo change only the uncommitted candidate', () => {
     const placed = placeOn([h8, i8], [11, 0]);

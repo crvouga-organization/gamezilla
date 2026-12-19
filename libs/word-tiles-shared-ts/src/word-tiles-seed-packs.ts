@@ -80,3 +80,12 @@ export const wordTilesSeedPacks: readonly BundledPuzzlePack[] = [
   THREE_RACK_RELAY_PACK,
   ...catalogPacks,
 ];
+
+const dailyPuzzles = wordTilesSeedPacks.flatMap((pack) => pack.puzzles);
+export function dailyWordTiles(now: number): BundledPuzzle {
+  const day = Math.floor(now / 86400000);
+  const count = dailyPuzzles.length;
+  const puzzle = dailyPuzzles[(((day * 37) % count) + count) % count];
+  if (!puzzle) throw new Error('Daily puzzle unavailable');
+  return puzzle;
+}

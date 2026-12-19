@@ -10,19 +10,26 @@ import { TileRack, type TileRackTile } from './tile-rack';
 import {
   WordTileBoard,
   type WordTileBoardCell,
+  type WordTileCursor,
   type WordTileSquare,
 } from './word-tile-board';
 import {
+  type TileBagLetter,
+  type TileBagWord,
+  WordTileBagContent,
   WordTileBlankContext,
   WordTileLetterChoices,
   WordTileWorkbench,
   WordTileWorkspace,
 } from './word-tile-workbench';
 
+export type { TileBagLetter, TileBagWord };
+
 export type LetterCell = WordTileBoardCell;
+export type LetterCursor = WordTileCursor;
 export type HeldLetter = TileRackTile;
 export type Bonus = WordTileSquare;
-const files = 'abcdefghijklmno'.split('');
+const files = 'abcdefghijklmnopqrstu'.split('');
 const ranks = files.map((_, i) => String(i + 1));
 export function bonusMark(square: WordTileSquare): string {
   return { DL: t`2L`, TL: t`3L`, DW: t`2W`, TW: t`3W`, start: '★' }[square];
@@ -49,8 +56,8 @@ export function WordPosition(
           : t`Puzzle board to edit, fifteen columns and fifteen rows`
       }
       testId={props.testId}
-      columnLabels={files}
-      rowLabels={ranks}
+      columnLabels={files.slice(0, Math.sqrt(props.cells.length))}
+      rowLabels={ranks.slice(0, Math.sqrt(props.cells.length))}
       cells={props.cells}
       squareText={bonusMark}
       onActivate={props.task === 'edit' ? props.change : undefined}
@@ -69,6 +76,8 @@ export type LetterRules =
       move: (source: string, to: string | null) => void;
       eligible: (id: string) => boolean;
       choose: (id: string) => void;
+      cursor?: LetterCursor | null | undefined;
+      onBoardKey?: ((event: KeyboardEvent, id: string) => boolean) | undefined;
     };
 
 type Turn = {
@@ -102,13 +111,17 @@ function Squares(props: { play: Play; id: string }) {
           : t`Word board, fifteen columns and fifteen rows`
       }
       testId={props.play.testId}
-      columnLabels={files}
-      rowLabels={ranks}
+      columnLabels={files.slice(0, Math.sqrt(props.play.cells.length))}
+      rowLabels={ranks.slice(0, Math.sqrt(props.play.cells.length))}
       cells={props.play.cells}
       squareText={props.play.bonuses ? bonusMark : startOnly}
       showPoints={props.play.points}
       canActivate={(id) => active(props.play)?.eligible(id) ?? false}
       onActivate={(id) => active(props.play)?.choose(id)}
+      cursor={active(props.play)?.cursor}
+      onBoardKey={(event, id) =>
+        active(props.play)?.onBoardKey?.(event, id) ?? false
+      }
     />
   );
   return (
@@ -289,6 +302,48 @@ export function BlankChoice(props: {
           purpose="alternative"
           label={t`Cancel blank placement`}
           run={props.onCancel}
+        />
+      </Section>
+    </Surface>
+  );
+}
+
+/** Unseen tile inventory and words currently on the board. */
+export function TileBagDrawer(props: {
+  readonly visible: boolean;
+  readonly onClose: () => void;
+  readonly testId: string;
+  readonly bagCount: number;
+  readonly opponentRackCount: number;
+  readonly vowels: number;
+  readonly consonants: number;
+  readonly blanks: number;
+  readonly letters: readonly TileBagLetter[];
+  readonly history?: readonly TileBagWord[] | undefined;
+  readonly words: readonly TileBagWord[];
+  readonly viewerSeated: boolean;
+}): JSX.Element {
+  return (
+    <Surface
+      purpose="details"
+      visible={props.visible}
+      onClose={props.onClose}
+      title={t`Tile bag & board words`}
+      name={t`Tile bag & board words`}
+      dataSet={{ testid: `${props.testId}-tile-bag-surface` }}
+    >
+      <Section purpose="chapter">
+        <WordTileBagContent
+          testId={props.testId}
+          bagCount={props.bagCount}
+          opponentRackCount={props.opponentRackCount}
+          vowels={props.vowels}
+          consonants={props.consonants}
+          blanks={props.blanks}
+          letters={props.letters}
+          history={props.history}
+          words={props.words}
+          viewerSeated={props.viewerSeated}
         />
       </Section>
     </Surface>

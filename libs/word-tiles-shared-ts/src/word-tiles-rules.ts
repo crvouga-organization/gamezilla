@@ -8,8 +8,8 @@ import type {
   PlayedPosition,
   RecordedMove,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { formatProposal } from './word-tiles-action';
-import { resolveProposal } from './word-tiles-authority';
+import { actionLayout, formatProposal } from './word-tiles-action';
+import { pendingInvalid, resolveProposal } from './word-tiles-authority';
 import { chooseWordTilesProposal } from './word-tiles-bot';
 import {
   dealHidden,
@@ -23,6 +23,7 @@ import {
   DEFAULT_LEXICON_KEY,
   loadLexicon,
   requireLexicon,
+  SHORT_LEXICON,
 } from './word-tiles-lexicon';
 import { generateMoves } from './word-tiles-moves';
 import {
@@ -45,6 +46,7 @@ import {
   WORD_TILES_IDS,
   type WordTilesSeatCount,
 } from './word-tiles-ruleset';
+import { changeSetting, dictionaryKey } from './word-tiles-settings';
 
 export const WORD_TILES_REASONS = {
   out: 'rack emptied',
@@ -101,6 +103,7 @@ function exampleProposals(position: string, hand: string): readonly string[] {
   const decoded = decodePosition(position);
   const rack = parseHand(hand);
   if (decoded === null || decoded.ended !== null || rack === null) return [];
+  if (decoded.pending) return ['accept', 'challenge'];
   const examples = ['pass'];
   if (decoded.bag >= RULESET.exchangeMinimumBag && rack.length > 0)
     examples.push(
@@ -108,13 +111,19 @@ function exampleProposals(position: string, hand: string): readonly string[] {
     );
   const search = generateMoves({
     board: decoded.board,
+    ruleset: decoded.ruleset,
     rack,
     trie: requireLexicon(decoded.lexicon).trie,
     budget: 2_000,
     maxMoves: 4,
   });
   for (const move of search.moves)
-    examples.push(formatProposal({ kind: 'place', tiles: move.tiles }));
+    examples.push(
+      formatProposal(
+        { kind: 'place', tiles: move.tiles },
+        Math.sqrt(decoded.board.length)
+      )
+    );
   return examples;
 }
 
@@ -140,30 +149,15 @@ export const wordTilesHands: DealtHandsRules = {
 };
 
 async function prepareWordTiles(): Promise<void> {
-  await loadLexicon(DEFAULT_LEXICON_KEY);
+  await Promise.all([
+    loadLexicon(DEFAULT_LEXICON_KEY),
+    loadLexicon(SHORT_LEXICON.key),
+  ]);
 }
 
 export function createWordTilesRules(seats: WordTilesSeatCount): GameRules {
   const initial = encodePosition(newPosition(seats, DEFAULT_LEXICON_KEY));
-  const replayed = (actions: readonly string[], ply: number) => {
-    let position = initial;
-    let history = '';
-    const moves: RecordedMove[] = [];
-    for (const action of actions.slice(0, ply)) {
-      const next = played(position, action, history);
-      if (next === null)
-        throw new Error(`Word Tiles cannot replay ${action} at ${position}`);
-      moves.push({
-        action,
-        label: next.label,
-        before: position,
-        after: next.position,
-      });
-      position = next.position;
-      history = next.history;
-    }
-    return { position, moves };
-  };
+  const replayed = makeReplay(seats);
   return {
     id: WORD_TILES_IDS[seats],
     family: WORD_TILES_FAMILY,
@@ -172,6 +166,7 @@ export function createWordTilesRules(seats: WordTilesSeatCount): GameRules {
     prepare: prepareWordTiles,
     recognizes: (position) => decodePosition(position)?.seats === seats,
     initial: () => initial,
+    configuration: settingsFor(seats),
     play: (position, action, history) => {
       if (decodePosition(position)?.seats !== seats) return null;
       const next = played(position, action, history);
@@ -187,8 +182,7 @@ export function createWordTilesRules(seats: WordTilesSeatCount): GameRules {
           };
     },
     replay: (actions, ply) => replayed(actions, ply).position,
-    legal: (position) =>
-      decodePosition(position)?.ended === null ? ['pass'] : [],
+    legal: (position) => legalActions(position),
     canWin: (position) => decodePosition(position)?.ended === null,
     moves: (_position, history, actions) => {
       const recorded =
@@ -209,6 +203,10 @@ export const wordTilesBots: GameBots = {
   choose: (position, difficulty, random, hand) => {
     const decoded = decodeOrThrow(position);
     if (decoded.ended !== null) return null;
+    if (decoded.pending)
+      return pendingInvalid(decoded, requireLexicon(decoded.lexicon))
+        ? 'challenge'
+        : 'accept';
     if (hand === null) throw new Error('a Word Tiles bot needs its own rack');
     return chooseWordTilesProposal({
       position: decoded,
@@ -242,4 +240,52 @@ export function wordTilesRecord(
 
 export function wordTilesSideLabel(side: GameSide): string {
   return { white: 'Amber', black: 'Teal', red: 'Violet', blue: 'Coral' }[side];
+}
+
+function makeReplay(seats: WordTilesSeatCount) {
+  return (actions: readonly string[], ply: number) => {
+    const layout = actionLayout(actions[0] ?? '');
+    let position = encodePosition(
+      newPosition(seats, dictionaryKey(layout), layout)
+    );
+    let history = '';
+    const moves: RecordedMove[] = [];
+    for (const action of actions.slice(0, ply)) {
+      const next = played(position, action, history);
+      if (next === null)
+        throw new Error(`Word Tiles cannot replay ${action} at ${position}`);
+      moves.push({
+        action,
+        label: next.label,
+        before: position,
+        after: next.position,
+      });
+      position = next.position;
+      history = next.history;
+    }
+    return { position, moves };
+  };
+}
+
+function settingsFor(
+  seats: WordTilesSeatCount
+): NonNullable<GameRules['configuration']> {
+  const start = (settings: string) =>
+    encodePosition(newPosition(seats, dictionaryKey(settings), settings));
+  return {
+    apply: (text, choice) => {
+      const game = decodePosition(text);
+      if (!game || game.seats !== seats || start(game.ruleset) !== text)
+        return null;
+      const next = changeSetting(game.ruleset, choice);
+      return next === null ? null : start(next);
+    },
+    restart: (text) => start(decodePosition(text)?.ruleset ?? 'r1'),
+  };
+}
+
+function legalActions(text: string) {
+  const position = decodePosition(text);
+  if (position?.ended !== null) return [];
+  return position.pending ? ['accept', 'challenge'] : ['pass'];
 }

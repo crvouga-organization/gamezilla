@@ -1,13 +1,12 @@
 context: Word Tiles
 purpose: >-
   Word Tiles' board, tiles, racks, words, scores and endings, and its
-  one-move challenges. Shared game choices, game sessions, bots, finding an
+  one-move challenges, relay puzzles and daily practice. Shared game choices, game sessions, bots, finding an
   opponent and puzzle authoring belong to Games and Puzzles.
 terms:
   - term: Word Tiles
     definition: >-
-      A word game for two to four players on a board of fifteen columns and
-      fifteen rows. Each player takes a turn placing tiles from their rack to
+      A word game for two to four players on a square board. Each player takes a turn placing tiles from their rack to
       form words from the word list, passing, or exchanging tiles. The
       highest score when the game ends wins.
     published: true
@@ -34,16 +33,16 @@ terms:
     forms: [starts, started, starting]
   - term: board
     definition: >-
-      The playing area of 225 squares. Columns a to o run from left to
-      right and rows 1 to 15 from top to bottom, so every square has a name
-      such as h8. A tile placed on the board stays there for the rest of
-      the game.
+      Classic and Modern have 15 rows and columns with different bonus
+      squares. Quick has 11 and Super has 21. Columns run from a on the
+      left and rows from 1 at the top. A successful challenge removes
+      the disputed placement before replacement tiles are drawn.
     forms: [boards]
   - term: square
     definition: A place on the board named by its column and row, such as g8.
     forms: [squares, empty square, empty squares]
   - term: centre square
-    definition: The square h8, in the middle of the board. The first word covers it.
+    definition: The first word covers h8 on Classic or Modern, f6 on Quick or k11 on Super.
     avoid: [center, star]
   - term: bonus square
     definition: >-
@@ -76,8 +75,8 @@ terms:
       it holds or their order; everyone sees how many.
   - term: word list
     definition: >-
-      The list of words the game accepts: English words of two to fifteen
-      letters, the same for every player and every game.
+      All seats use the same English list. The full list accepts two to
+      fifteen letters and the short list accepts two to seven.
     avoid: [dictionary, lexicon]
   - term: word
     definition: >-
@@ -89,8 +88,11 @@ terms:
       Put one or more tiles from one's own rack on empty squares in one row
       or one column, all at once, so that with the tiles already there they
       form unbroken words. The first word covers the centre square; every
-      later placement joins the tiles on the board. Every word it forms must
-      be in the word list. A refused placement changes nothing.
+      later placement joins the tiles on the board. Automatic checking refuses any
+      placement with a word outside the list. With challenges enabled,
+      the next player may accept or dispute the play. A failed dispute
+      is free in Single, costs a turn in Double and awards the mover
+      five points in Five-point.
     forms: [places, placing, placed, placement, placements]
   - term: join
     definition: Touch a tile already on the board above, below, left or right.

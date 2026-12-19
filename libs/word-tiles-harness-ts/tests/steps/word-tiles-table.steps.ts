@@ -3,6 +3,7 @@ import {
   boardLetters,
   challengePublished,
   challengeSolved,
+  disputePlay,
   exchangeTiles,
   lastRefusal,
   lastScore,
@@ -269,3 +270,18 @@ Then('the challenge is published', async (w) => {
 Then('the challenge is still not published', async (w) => {
   expect(await w.run.read(challengePublished)).toBe(false);
 });
+
+Given(
+  'Alice and Bob have started Word Tiles on the {word} board with Alice holding {tiles}',
+  (w, layout: string, rack: string) =>
+    w.run.apply(startTable, { racks: [rack, BOB_RACK], layout })
+);
+
+Given(
+  'Alice and Bob use {word} challenges with Alice holding {tiles}',
+  (w, mode: string, rack: string) =>
+    w.run.apply(startTable, { racks: [rack, BOB_RACK], layout: 'r1.' + mode })
+);
+When('{actor} challenges the play', (w, actor: string) =>
+  w.run.apply(disputePlay, actor)
+);
