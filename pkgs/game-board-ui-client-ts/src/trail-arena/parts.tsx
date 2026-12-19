@@ -251,6 +251,10 @@ export function CrashMarker(props: {
       <g transform={`translate(${-CRASH_BADGE_OFFSET} ${CRASH_BADGE_OFFSET})`}>
         <circle class={styles['impact']} r="0.85" />
         <path
+          class={styles['shards']}
+          d="M.3 -1.1l.4 -.6 -.1 .7Z M1 -.4l.6 -.3 -.4 .5Z M.85 .65l.6 .3 -.5 .1Z M.2 1l.2 .8 -.4 -.5Z M-.75 .85l-.35 .6 -.1 -.45Z M-1.2 .1l-.6 .25 .3 -.5Z M-.9 -.75l-.45 -.65 .6 .35Z"
+        />
+        <path
           class={styles['sparks']}
           d="M0 -1v-1.2M1 0h1.1M0 1v1.2M-1 0h-1.1M.8 .8l.83 .83M-.8 -.8l-.83 -.83M-.8 .8l-.83 .83M.8 -.8l.83 -.83"
         />

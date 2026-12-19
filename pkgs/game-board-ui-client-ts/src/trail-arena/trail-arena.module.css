@@ -41,7 +41,6 @@
   height: auto;
   overflow: visible;
 }
-
 .ground {
   stroke: none;
 }
@@ -62,7 +61,6 @@
   fill: none;
   stroke-width: 0.48;
 }
-
 .trail {
   stroke: var(--ui-color-game-light-cycles-canvas);
   stroke-width: 0.08;
@@ -83,7 +81,6 @@
 .tailFadeCell[data-fade-stage="2"] {
   opacity: 0.18;
 }
-
 .ring {
   fill: none;
   stroke: var(--ui-color-text);
@@ -92,7 +89,6 @@
   stroke-linecap: round;
   stroke-dashoffset: -0.59;
 }
-
 .next {
   fill: var(--ui-color-text);
   stroke: var(--ui-color-background);
@@ -127,6 +123,10 @@
   opacity: 0;
   stroke: var(--ui-color-destructive-surface);
   stroke-width: 0.12;
+}
+.shards {
+  opacity: 0;
+  fill: var(--ui-color-game-light-cycles-accent);
 }
 .crash {
   pointer-events: none;
@@ -208,6 +208,9 @@
   overflow: hidden;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .shards {
+    animation: shatter var(--ui-duration-slow) var(--ui-easing-exit);
+  }
   .sparks {
     stroke: var(--ui-color-game-light-cycles-accent);
     stroke-linecap: round;
@@ -219,6 +222,15 @@
   .next,
   .crashBadge {
     animation: signal-arrival var(--ui-duration-fast) var(--ui-easing-standard);
+  }
+}
+@keyframes shatter {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(3) rotate(35deg);
   }
 }
 @keyframes impact {
@@ -404,6 +416,8 @@
 :global([data-reduced-motion="true"]) .followingField {
   transition: none;
 }
+:global([data-reduced-motion="true"]) .shards,
+:global([data-reduced-motion="true"]) .grind,
 :global([data-reduced-motion="true"]) .sparks,
 :global([data-reduced-motion="true"]) .impact,
 :global([data-reduced-motion="true"]) .next,
