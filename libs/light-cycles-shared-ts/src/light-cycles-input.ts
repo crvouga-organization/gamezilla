@@ -4,6 +4,7 @@ import { LIGHT_CYCLES_HEADINGS } from './light-cycles-heading';
 const inputSchema = z
   .object({
     round: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+    drive: z.enum(['boost', 'brake']).optional(),
     heading: z.enum(LIGHT_CYCLES_HEADINGS),
   })
   .strict();

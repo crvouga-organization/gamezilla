@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": [
+    "../../pkgs/ts-reset-shared-ts/src/ts-reset.ts",
+    "../app-root-shared-ts/src/vite-env.d.ts",
+    "./src/**/*.ts",
+    "./tests/**/*.ts"
+  ],
+  "exclude": ["node_modules"]
+}

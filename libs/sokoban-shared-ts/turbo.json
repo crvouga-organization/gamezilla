@@ -5,6 +5,7 @@
     "src": {
       "dependsOn": [
         "@libs/game-session-shared-ts#src",
+        "@libs/sokoban-mechanics-shared-ts#src",
         "@libs/spaces-shared-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/attribute-shared-ts#src",

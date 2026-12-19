@@ -1,8 +1,10 @@
 import {
   applySokobanMove,
+  decodeSokobanAction,
   encodeSokobanAction,
   walkingRoute,
 } from '@libs/sokoban-shared-ts/sokoban-position';
+import { solveSokobanByPushes } from '@libs/sokoban-shared-ts/sokoban-push-solver';
 import type {
   SokobanBoard,
   SokobanDirection,
@@ -126,6 +128,7 @@ export function createSokobanSteering(args: Steering) {
   return {
     steer,
     tap,
+    drag: route.drag,
     refusal: queue.refusal,
     queueOverflow: queue.queueOverflow,
   };
@@ -162,21 +165,14 @@ function createWalking(
       untrack(continueWalk);
     }
   );
-  function walkTo(index: number) {
+  function walkTo(index: number, crate?: number) {
     if (args.disabled() || args.readOnly?.()) return;
     const board = args.board();
     layout = board;
-    const worker = args.position().worker;
-    const at = (point: typeof worker) => point.y * board.width + point.x;
-    const boxes = new Set(args.position().crates.map(at));
-    const start = at(worker);
-    walk = walkingRoute(
-      board.width,
-      start,
-      index,
-      (i) => isStandable(board.squares[i] ?? null) && !boxes.has(i)
-    );
-    if (index !== start && walk.length === 0) {
+    const position = args.position();
+    const start = position.worker.y * board.width + position.worker.x;
+    walk = routeTo(board, position, index, crate);
+    if ((index !== start || crate !== undefined) && walk.length === 0) {
       onBlocked();
       return;
     }
@@ -184,8 +180,50 @@ function createWalking(
   }
   return {
     walkTo,
+    drag: (from: number, to: number) => {
+      const width = args.board().width;
+      const crates = args.position().crates;
+      if (!crates.some((c) => c.y * width + c.x === from)) return false;
+      walkTo(to, from);
+      return true;
+    },
     cancel: () => {
       walk = [];
     },
   };
+}
+
+function routeTo(
+  board: SokobanBoard,
+  position: SokobanPosition,
+  target: number,
+  from?: number
+): SokobanDirection[] {
+  const at = (cell: SokobanPosition['worker']) => cell.y * board.width + cell.x;
+  const boxes = new Set(position.crates.map(at));
+  const open = (i: number) =>
+    isStandable(board.squares[i] ?? null) && !boxes.has(i);
+  if (from === undefined)
+    return walkingRoute(board.width, at(position.worker), target, open);
+  if (!open(target)) return [];
+  boxes.delete(from);
+  const squares = board.squares.map((tile, i) => {
+    if (boxes.has(i)) return 'wall';
+    if (i === target) return 'goal';
+    return tile === 'goal' ? 'floor' : tile;
+  });
+  const result = solveSokobanByPushes(
+    {
+      ...board,
+      squares,
+      worker: position.worker,
+      crates: [cellOf(board, from)],
+    },
+    { maxExpansions: 1600 }
+  );
+  if (result.status !== 'solved') return [];
+  return result.moves.split('').flatMap((move) => {
+    const action = decodeSokobanAction(move);
+    return action.valid ? [action.value] : [];
+  });
 }
