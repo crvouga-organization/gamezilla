@@ -1,3 +1,10 @@
+import {
+  type Arcade,
+  arcadeSchema,
+  paddleSize,
+  statsSchema,
+} from './pong-arcade';
+import { PORTAL_WARP_COOLDOWN_TICKS } from './pong-arena';
 import type { PongConfig } from './pong-config';
 import type { PongBall, PongInput, PongPaddle, PongState } from './pong-state';
 
@@ -33,6 +40,20 @@ export function hasExactly(
   return true;
 }
 
+function hasAllowedKeys(
+  value: unknown,
+  required: readonly string[],
+  optional: readonly string[]
+): value is Fields {
+  if (value === null || typeof value !== 'object' || Array.isArray(value))
+    return false;
+  const own = Object.keys(value);
+  for (const key of required) if (!own.includes(key)) return false;
+  for (const key of own)
+    if (!required.includes(key) && !optional.includes(key)) return false;
+  return true;
+}
+
 function finiteIn(value: unknown, min: number, max: number): value is number {
   return (
     typeof value === 'number' &&
@@ -59,6 +80,7 @@ function serveInput(value: unknown): PongInput | null {
   }
   return null;
 }
+
 export function pongInputOf(value: unknown): PongInput | null {
   if (hasExactly(value, DIRECTION_KEYS)) {
     const direction = value['direction'];
@@ -72,10 +94,20 @@ export function pongInputOf(value: unknown): PongInput | null {
   return finiteIn(target, 0, 1) ? { kind: 'target', target } : null;
 }
 
-function isPaddle(value: unknown, config: PongConfig): value is PongPaddle {
+function paddleHeightFor(config: PongConfig, paddleSize: unknown): number {
+  if (paddleSize === 'large') return Math.round((config.paddleHeight * 4) / 3);
+  if (paddleSize === 'small') return Math.round((config.paddleHeight * 2) / 3);
+  return config.paddleHeight;
+}
+
+function isPaddle(
+  value: unknown,
+  config: PongConfig,
+  paddleHeight: number
+): value is PongPaddle {
   if (!hasExactly(value, PADDLE_KEYS)) return false;
   const input = pongInputOf(value['input']);
-  const half = config.paddleHeight / 2;
+  const half = paddleHeight / 2;
   return (
     finiteIn(value['y'], half, config.height - half) &&
     input !== null &&
@@ -107,11 +139,16 @@ function hasScalars(value: Fields, config: PongConfig): boolean {
   );
 }
 
-function hasPaddles(value: unknown, config: PongConfig): boolean {
+function hasPaddles(
+  value: unknown,
+  config: PongConfig,
+  paddleHeight: number,
+  arcade: Arcade | undefined
+): boolean {
   return (
     hasExactly(value, SIDE_KEYS) &&
-    isPaddle(value['left'], config) &&
-    isPaddle(value['right'], config)
+    isPaddle(value['left'], config, paddleSize(paddleHeight, arcade, 'left')) &&
+    isPaddle(value['right'], config, paddleSize(paddleHeight, arcade, 'right'))
   );
 }
 
@@ -127,44 +164,161 @@ function hasTallies(value: Fields): boolean {
   );
 }
 
-const EXTENDED_KEYS = [...STATE_KEYS, 'variant'];
-const VARIANT_KEYS = ['scoring', 'spin', 'curve', 'rally', 'best'];
-function hasVariant(value: unknown): value is Fields {
-  if (!hasExactly(value, EXTENDED_KEYS)) return false;
-  const variant = value['variant'];
-  if (!hasExactly(variant, VARIANT_KEYS)) return false;
-  return validMode(variant) && validFlight(variant, value['phase']);
-}
+const EXTENDED_KEYS = [...STATE_KEYS, 'variant'] as const;
+const VARIANT_REQUIRED_KEYS = [
+  'scoring',
+  'spin',
+  'curve',
+  'rally',
+  'best',
+] as const;
+const VARIANT_OPTIONAL_KEYS = [
+  'arcade',
+  'training',
+  'acceleration',
+  'arena',
+  'pace',
+  'paddle',
+  'superSpin',
+  'arenaTick',
+  'warpCooldown',
+  'obstacles',
+] as const;
 
-function validMode({ spin, scoring }: Fields): boolean {
+const NON_CLASSIC_ARENAS = new Set([
+  'bumpers',
+  'portals',
+  'barriers',
+  'vortex',
+]);
+const NON_CLASSIC_PACES = new Set(['chill', 'turbo']);
+const NON_CLASSIC_PADDLES = new Set(['large', 'small']);
+const VALID_SCORINGS = new Set(['classic', 'deuce', 'rally', 'survival']);
+
+function optionalInSet(value: unknown, allowed: ReadonlySet<string>): boolean {
   return (
-    typeof spin === 'boolean' &&
-    (scoring === 'rally' ||
-      scoring === 'deuce' ||
-      (scoring === 'classic' && spin))
+    value === undefined || (typeof value === 'string' && allowed.has(value))
   );
 }
 
-function validFlight(
-  { curve, spin, best, rally }: Fields,
-  phase: unknown
+function validOptionalSettings(variant: Fields): boolean {
+  const superSpin = variant['superSpin'];
+  return (
+    optionalInSet(variant['training'], new Set(['casual', 'unbeatable'])) &&
+    optionalInSet(variant['acceleration'], new Set(['flat', 'fast'])) &&
+    optionalInSet(variant['arena'], NON_CLASSIC_ARENAS) &&
+    optionalInSet(variant['pace'], NON_CLASSIC_PACES) &&
+    optionalInSet(variant['paddle'], NON_CLASSIC_PADDLES) &&
+    (superSpin === undefined ||
+      (superSpin === true && variant['spin'] === true))
+  );
+}
+
+function positiveInt(value: unknown, max = Number.MAX_SAFE_INTEGER): boolean {
+  return count(value, max) && Number(value) >= 1;
+}
+
+function validWarpCooldown(
+  arena: unknown,
+  phase: unknown,
+  cooldown: unknown
 ): boolean {
+  if (cooldown === undefined) return true;
+  return (
+    arena === 'portals' &&
+    phase === 'playing' &&
+    positiveInt(cooldown, PORTAL_WARP_COOLDOWN_TICKS)
+  );
+}
+
+function validArenaCounters(variant: Fields, phase: unknown): boolean {
+  const arena = variant['arena'];
+  const arenaTick = variant['arenaTick'];
+  const tickOk =
+    arenaTick === undefined || (arena === 'barriers' && positiveInt(arenaTick));
+  const obstacles = variant['obstacles'];
+  const obstaclesOk =
+    obstacles === undefined ||
+    (arena !== undefined && arena !== 'vortex' && positiveInt(obstacles));
+  return (
+    tickOk &&
+    obstaclesOk &&
+    validWarpCooldown(arena, phase, variant['warpCooldown'])
+  );
+}
+
+function validMode(variant: Fields): boolean {
+  const { spin, scoring, arena, pace, paddle, superSpin } = variant;
+  if (typeof spin !== 'boolean') return false;
+  if (typeof scoring !== 'string' || !VALID_SCORINGS.has(scoring)) return false;
+  return (
+    ['arcade', 'training', 'acceleration'].some(
+      (key) => variant[key] !== undefined
+    ) ||
+    scoring !== 'classic' ||
+    spin ||
+    arena !== undefined ||
+    pace !== undefined ||
+    paddle !== undefined ||
+    superSpin !== undefined
+  );
+}
+
+function validFlight(variant: Fields, phase: unknown): boolean {
+  const { curve, spin, best, rally, arena } = variant;
+  const allowsCurve =
+    variant['arcade'] !== undefined || spin === true || arena === 'vortex';
   return (
     finiteIn(curve, -1, 1) &&
-    (curve === 0 || (spin === true && phase === 'playing')) &&
+    (curve === 0 || (allowsCurve && phase === 'playing')) &&
     count(best) &&
     count(rally, Number(best))
   );
 }
 
+function hasVariant(value: unknown): value is Fields {
+  if (!hasAllowedKeys(value, EXTENDED_KEYS, ['stats'])) return false;
+  const variant = value['variant'];
+  if (!hasAllowedKeys(variant, VARIANT_REQUIRED_KEYS, VARIANT_OPTIONAL_KEYS))
+    return false;
+  return (
+    validMode(variant) &&
+    validOptionalSettings(variant) &&
+    validArenaCounters(variant, value['phase']) &&
+    validFlight(variant, value['phase'])
+  );
+}
+
+function variantPaddleSize(value: Fields): unknown {
+  const variant = value['variant'];
+  if (variant === null || typeof variant !== 'object' || Array.isArray(variant))
+    return undefined;
+  return Object.getOwnPropertyDescriptor(variant, 'paddle')?.value;
+}
+
+const optionalArcade = arcadeSchema.optional();
 export function isPongStateShape(
   value: unknown,
   config: PongConfig
 ): value is PongState {
+  if (!hasAllowedKeys(value, STATE_KEYS, ['stats']) && !hasVariant(value))
+    return false;
+  if (
+    value['stats'] !== undefined &&
+    !statsSchema.safeParse(value['stats']).success
+  )
+    return false;
+  const result = optionalArcade.safeParse(
+    value['variant']
+      ? Object.getOwnPropertyDescriptor(value['variant'], 'arcade')?.value
+      : undefined
+  );
+  if (!result.success) return false;
+  const arcade = result.data;
+  const paddleHeight = paddleHeightFor(config, variantPaddleSize(value));
   return (
-    (hasExactly(value, STATE_KEYS) || hasVariant(value)) &&
     hasScalars(value, config) &&
-    hasPaddles(value['paddles'], config) &&
+    hasPaddles(value['paddles'], config, paddleHeight, arcade) &&
     isBall(value['ball'], config) &&
     hasTallies(value)
   );

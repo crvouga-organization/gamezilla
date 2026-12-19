@@ -1,3 +1,7 @@
+import {
+  analyzeSokobanDeadlock,
+  type SokobanDeadlockReport,
+} from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
 import type {
   PuzzleChange,
   PuzzleContent,
@@ -5,7 +9,10 @@ import type {
   PuzzleMoveTarget,
   PuzzleValidation,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { validateSokobanDefinition } from './sokoban-definition';
+import {
+  sokobanCorrections,
+  validateSokobanDefinition,
+} from './sokoban-definition';
 import {
   applySokobanMove,
   decodeSokobanAction,
@@ -17,11 +24,13 @@ import {
 import { solveSokobanByPushes } from './sokoban-push-solver';
 import {
   shippedSokobanParMoves,
+  solveSokoban,
   solveSokobanOptimalMoves,
 } from './sokoban-solver';
 import { sokobanStarterPack } from './sokoban-starter-pack';
 import type {
   SokobanBoard,
+  SokobanIssue,
   SokobanPosition,
   Validation,
 } from './sokoban-types';
@@ -327,3 +336,76 @@ function createSokobanPuzzleContent(): PuzzleContent {
 }
 
 export const sokobanPuzzleContent: PuzzleContent = createSokobanPuzzleContent();
+
+export type SokobanBoardSolvability =
+  | {
+      readonly status: 'incomplete';
+      readonly issues: readonly SokobanIssue[];
+    }
+  | {
+      readonly status: 'solvable';
+      readonly optimalMoves: number | null;
+      readonly moves: number;
+      readonly pushes: number;
+    }
+  | {
+      readonly status: 'unsolvable';
+      readonly deadlock: SokobanDeadlockReport | null;
+    }
+  | { readonly status: 'inconclusive' };
+
+function solveEditorFallback(
+  board: SokobanBoard,
+  maxExpansions: number
+): SokobanBoardSolvability {
+  const bfsCheck = solveSokoban(board, {
+    maxStates: Math.min(maxExpansions, 1_200),
+  });
+  if (bfsCheck.status === 'solved') {
+    return {
+      status: 'solvable',
+      optimalMoves: bfsCheck.actions.length,
+      moves: bfsCheck.actions.length,
+      pushes: 0,
+    };
+  }
+  return bfsCheck.status === 'unsolvable'
+    ? { status: 'unsolvable', deadlock: null }
+    : { status: 'inconclusive' };
+}
+
+export function checkSokobanBoardSolvability(
+  board: SokobanBoard,
+  options?: { readonly maxExpansions?: number }
+): SokobanBoardSolvability {
+  const issues = sokobanCorrections(board);
+  if (issues.length > 0 || board.worker === null)
+    return { status: 'incomplete', issues };
+
+  const start = initialSokobanPosition(board);
+  if (!start.valid) return { status: 'incomplete', issues: start.issues };
+  if (sokobanComplete(board, start.value))
+    return { status: 'solvable', optimalMoves: 0, moves: 0, pushes: 0 };
+
+  const deadlock = analyzeSokobanDeadlock(board, start.value);
+  if (deadlock.deadlocked) return { status: 'unsolvable', deadlock };
+
+  const maxExpansions = options?.maxExpansions ?? 4_000;
+  const pushSolved = solveSokobanByPushes(board, {
+    maxExpansions,
+    weight: 3,
+  });
+  if (pushSolved.status !== 'solved')
+    return solveEditorFallback(board, maxExpansions);
+
+  const optimalMoves =
+    board.crates.length <= 6
+      ? solveSokobanOptimalMoves(board, { maxExpansions: 2_500 })
+      : null;
+  return {
+    status: 'solvable',
+    optimalMoves,
+    moves: optimalMoves ?? pushSolved.moves.length,
+    pushes: pushSolved.pushes,
+  };
+}

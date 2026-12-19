@@ -1,11 +1,10 @@
 import {
-  COLUMNS,
   type ConnectFour,
   decodeConnectFour,
-  dropDisc,
   landingCell,
-  ROWS,
+  playStep,
 } from '@libs/connect-four-shared-ts/connect-four';
+import { poppableColumns } from '@libs/connect-four-shared-ts/connect-four-variants';
 import {
   afterPaint,
   useOptionalFramePort,
@@ -22,10 +21,17 @@ import {
 } from './connect-four-preferences';
 
 function lastCellOf(position: ConnectFour): number | undefined {
-  const column = position.moves.at(-1);
-  if (column === undefined) return undefined;
-  const next = landingCell(position, column) ?? ROWS * COLUMNS + column;
-  return next - COLUMNS;
+  if (position.roundMoves === 0) return undefined;
+  const latest = position.steps.at(-1);
+  if (latest === undefined) return undefined;
+  if (latest.kind === 'pop')
+    return (position.board[latest.column] ?? 0) !== 0
+      ? latest.column
+      : undefined;
+  const next =
+    landingCell(position, latest.column) ??
+    position.rows * position.columns + latest.column;
+  return next - position.columns;
 }
 
 type BoardProps = {
@@ -33,6 +39,7 @@ type BoardProps = {
   interactive: boolean;
   syncKey?: number | undefined;
   drawToAnswer?: boolean;
+  popMode?: boolean | undefined;
   suggested?: string | null | undefined;
   testId: string;
   onDrop: (column: number) => void;
@@ -64,7 +71,10 @@ function createOptimisticDrop(props: BoardProps, baseGame: () => ConnectFour) {
       props.onDrop(column);
       return;
     }
-    const next = dropDisc(game(), column);
+    const next = playStep(game(), {
+      kind: props.popMode === true ? 'pop' : 'drop',
+      column,
+    });
     if (next === null) {
       props.onDrop(column);
       return;
@@ -90,12 +100,14 @@ export function ConnectFourBoard(props: BoardProps): JSX.Element {
   const baseGame = createMemo(() => decodeConnectFour(props.position));
   const { optimistic, game, drop } = createOptimisticDrop(props, baseGame);
   const latest = createMemo(() => lastCellOf(game()));
+  const poppable = createMemo(() => poppableColumns(game()));
+  const popActive = () => props.popMode === true && poppable().length > 0;
   const control = createMemo(() =>
     props.interactive && optimistic() === null && game().result === 0
       ? {
           kind: confirming() ? ('confirm' as const) : ('play' as const),
           commit: (column: number) => {
-            cues.feel?.('drop');
+            cues.feel?.(popActive() ? 'push' : 'drop');
             drop(column);
           },
           drawOffered: props.drawToAnswer === true,
@@ -108,6 +120,8 @@ export function ConnectFourBoard(props: BoardProps): JSX.Element {
       game={game()}
       revision={props.position}
       latest={latest()}
+      popMode={popActive()}
+      poppableColumns={poppable()}
       control={control()}
       preferences={{ lastDisc: recent(), followDrops: follow() }}
       suggested={props.suggested}

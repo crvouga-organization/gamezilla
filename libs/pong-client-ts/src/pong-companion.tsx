@@ -5,7 +5,11 @@ import {
   type PongSide,
   type PongState,
 } from '@libs/pong-shared-ts/pong-state';
-import { pointValue, winsPointTarget } from '@libs/pong-shared-ts/pong-variant';
+import {
+  effectivePongConfig,
+  pointValue,
+  winsPointTarget,
+} from '@libs/pong-shared-ts/pong-variant';
 import { t } from '@lingui/core/macro';
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -42,6 +46,23 @@ export function pongCompanionTip(
   )
     return null;
   const own = viewer === 'white' ? 'left' : 'right';
+  return advice(state, own);
+}
+function advice(state: PongState, own: PongSide): GameCompanionTip {
+  if (state.variant?.scoring === 'survival')
+    return {
+      topic: 'paddleRally',
+      mood: 'pleased',
+      message: t`You share lives. Return toward the middle to help your partner.`,
+      quiet: state.phase === 'playing',
+    };
+  if (state.variant?.arcade?.held)
+    return {
+      topic: 'paddleRally',
+      mood: 'pleased',
+      message: t`Move high or low to aim before release.`,
+      quiet: true,
+    };
   const tip = matchPoint(state, own) ?? rallyTip(state, own);
   if (state.phase === 'playing') return { ...tip, quiet: true };
   return state.score.left + state.score.right === 0
@@ -49,22 +70,43 @@ export function pongCompanionTip(
     : tip;
 }
 
+function arenaRallyMessage(state: PongState): string | null {
+  switch (state.variant?.arena) {
+    case 'bumpers':
+      return t`Bank shots off the bumpers to catch your opponent off guard.`;
+    case 'portals':
+      return t`Watch the linked portal exit when the ball warps across mid-court.`;
+    case 'barriers':
+      return t`Look for the gap as the center walls slide past each other.`;
+    case 'vortex':
+      return t`Anticipate the swirl as the ball crosses the center vortex.`;
+    default:
+      return null;
+  }
+}
+
 function rallyTip(state: PongState, own: PongSide): GameCompanionTip {
+  const effective = effectivePongConfig(PONG_CONFIG, state.variant);
   const speed = Math.hypot(state.ball.vx, state.ball.vy);
-  const returns = Math.round(
-    (speed - PONG_CONFIG.ballSpeed) / PONG_CONFIG.hitAcceleration
-  );
-  if (returns >= 3)
+  const returns =
+    state.stats?.rally ??
+    Math.round(
+      (speed - effective.ballSpeed) / Math.max(1, effective.hitAcceleration)
+    );
+  if (returns >= 3) {
+    const arenaMessage = arenaRallyMessage(state);
     return {
       topic: 'paddleRally',
       mood: 'pleased',
       message:
         state.variant?.scoring === 'rally'
           ? t`This rally is worth ${pointValue(state)} points. Keep your returns steady.`
-          : state.variant?.spin
-            ? t`Watch the curve. A moving paddle adds spin.`
-            : t`The ball is faster now. Move as soon as you see the angle.`,
+          : (arenaMessage ??
+            (state.variant?.spin
+              ? t`Watch the curve. A moving paddle adds spin.`
+              : t`The ball is faster now. Move as soon as you see the angle.`)),
     };
+  }
   return scoreboardTip(state, own);
 }
 

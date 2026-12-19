@@ -8,8 +8,12 @@ import {
   LIGHT_CYCLES_SEATS,
   lightCyclesConfig,
 } from '@libs/light-cycles-shared-ts/light-cycles-config';
+import type { Course } from '@libs/light-cycles-shared-ts/light-cycles-course';
 import { lightCyclesPositionCodec } from '@libs/light-cycles-shared-ts/light-cycles-position';
-import { initialLightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
+import {
+  initialLightCyclesState,
+  type LightCyclesState,
+} from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { fn } from 'storybook/test';
@@ -20,10 +24,13 @@ import {
   lightCyclesQuadClient,
 } from './light-cycles-game-client';
 
-function position(riders: 2 | 4, ticks: number): string {
+function position(riders: 2 | 4, ticks: number, course: Course = {}): string {
   const config = lightCyclesConfig();
   const step = createLightCyclesStep(config);
-  let state = initialLightCyclesState(config, LIGHT_CYCLES_SEATS[riders]);
+  let state: LightCyclesState = {
+    ...initialLightCyclesState(config, LIGHT_CYCLES_SEATS[riders]),
+    ...course,
+  };
   for (let tick = 1; tick <= ticks; tick++)
     state = step(state, [], {
       tick,
@@ -102,4 +109,28 @@ export const QuadWatching: Story = {
   render: (args, context) => renderMode(4)(args, context),
   args: { position: position(4, 120), simulation: undefined },
   parameters: { table: { viewer: null } },
+};
+
+/** Labyrinth arena with structured chambers and corridors. */
+export const QuadLabyrinth: Story = {
+  render: (args, context) => renderMode(4)(args, context),
+  args: { position: position(4, 117, { arena: 'labyrinth' }) },
+};
+
+/** Warp Portals arena with paired A/B jump pads and torus wrap edges. */
+export const QuadWarpPortalsTorus: Story = {
+  render: (args, context) => renderMode(4)(args, context),
+  args: { position: position(4, 117, { arena: 'portals', torus: true }) },
+};
+
+/** Speedway arena with directional turbo boost strips. */
+export const QuadSpeedway: Story = {
+  render: (args, context) => renderMode(4)(args, context),
+  args: { position: position(4, 117, { arena: 'speedway' }) },
+};
+
+/** Storm Zone arena with closing perimeter hazard walls. */
+export const QuadStormZone: Story = {
+  render: (args, context) => renderMode(4)(args, context),
+  args: { position: position(4, 210, { arena: 'storm' }) },
 };

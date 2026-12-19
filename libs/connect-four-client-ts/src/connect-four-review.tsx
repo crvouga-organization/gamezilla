@@ -8,6 +8,9 @@ import {
   type DropEvaluation,
   evaluateDrops,
 } from '@libs/connect-four-shared-ts/connect-four-bot';
+import { isDefaultConfig } from '@libs/connect-four-shared-ts/connect-four-config';
+import { formatRulesAction } from '@libs/connect-four-shared-ts/connect-four-steps';
+import { evaluateVariantSteps } from '@libs/connect-four-shared-ts/connect-four-variant-bot';
 import { t } from '@lingui/core/macro';
 import {
   type CompanionRemark,
@@ -19,9 +22,40 @@ import {
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { connectFourCompanionTip } from './connect-four-companion';
 
+type Choice = DropEvaluation & { readonly kind: 'pop' | 'drop' };
+function choicesFor(game: ConnectFour, quick: boolean): Choice[] {
+  if (!isDefaultConfig(game.config)) return evaluateVariantSteps(game);
+  return evaluateDrops(game, quick ? 3 : 5).map((drop) => ({
+    ...drop,
+    kind: 'drop',
+  }));
+}
+function choiceLabel(choice: Choice) {
+  const column = choice.column + 1;
+  return choice.kind === 'pop' ? t`Pop column ${column}` : t`Column ${column}`;
+}
 function advantage(drop: DropEvaluation): number {
   if (drop.forced !== null) return drop.forced === 'win' ? 1 : 0;
   return 0.5 + 0.4 * Math.tanh(drop.score / 160);
+}
+
+export function columnRatings(game: ConnectFour) {
+  return choicesFor(game, false)
+    .sort((a, b) => a.column - b.column)
+    .map((choice) => ({
+      label: choiceLabel(choice),
+      short:
+        choice.kind === 'pop'
+          ? t`Pop ${choice.column + 1}`
+          : String(choice.column + 1),
+      value: Math.round(100 * advantage(choice)),
+      result:
+        choice.forced === 'win'
+          ? t`Win`
+          : choice.forced === 'loss'
+            ? t`Loss`
+            : t`Estimate`,
+    }));
 }
 
 function classify(
@@ -46,7 +80,19 @@ function gradeByLoss(loss: number): MoveGrade {
   return loss < 0.05 ? 'excellent' : 'good';
 }
 
-function explain(game: ConnectFour, drop: DropEvaluation): string {
+function explainVariant(drop: Choice): string {
+  if (drop.forced === 'win')
+    return t`That completes the winning line for this round.`;
+  if (drop.mateInPlies === 1)
+    return t`The shift completes the opponent’s line.`;
+  if (drop.forced === 'loss') return t`The opponent can win on the next turn.`;
+  return drop.kind === 'pop'
+    ? t`Removing the bottom disc shifts the entire column down.`
+    : t`This drop leaves no immediate winning reply.`;
+}
+
+function explain(game: ConnectFour, drop: Choice): string {
+  if (!isDefaultConfig(game.config)) return explainVariant(drop);
   const next = dropDisc(game, drop.column);
   if (!next) return '';
   if (next.result === game.turn) return t`That completes four in a row.`;
@@ -88,32 +134,40 @@ function explainThreats(
 
 function verdictFor(
   game: ConnectFour,
-  column: number,
+  action: string,
   ply: number,
   quick: boolean
 ): MoveVerdict | null {
-  const choices = evaluateDrops(game, quick ? 3 : 5);
+  const choices = choicesFor(game, quick);
   const best = choices[0];
-  const played = choices.find((drop) => drop.column === column);
+  const played = choices.find(
+    (drop) => formatRulesAction(game.config, drop) === action
+  );
   if (!best || !played) return null;
   const share = advantage(played);
   const loss = advantage(best) - share;
   const grade = classify(choices, best, played, loss);
   const regret = isRegretted(grade);
-  const label = column + 1;
+
   const alternative = best.column + 1;
   return {
     ply,
     side: game.turn === 1 ? 'white' : 'black',
-    label: t`Column ${label}`,
+    label: choiceLabel(played),
     grade,
     firstSeatShare: game.turn === 1 ? share : 1 - share,
-    score: '',
+    score:
+      played.mateInPlies === null
+        ? ''
+        : played.forced === 'win'
+          ? t`Winning line · ${played.mateInPlies} turns`
+          : t`Losing line · ${played.mateInPlies} turns`,
     accuracy: Math.round(100 * (1 - loss)),
     better: regret
       ? {
-          action: String(best.column),
-          label: t`column ${alternative}`,
+          action: formatRulesAction(game.config, best),
+          label:
+            best.kind === 'pop' ? choiceLabel(best) : t`column ${alternative}`,
           reason: explain(game, best),
         }
       : null,
@@ -123,7 +177,7 @@ function verdictFor(
 
 function feedback(
   game: ConnectFour,
-  played: DropEvaluation,
+  played: Choice,
   grade: MoveGrade
 ): Pick<MoveVerdict, 'message' | 'mood' | 'remarks'> {
   const regret = isRegretted(grade);
@@ -164,11 +218,8 @@ const review: GameCompanion['review'] = ({
       const move = moves[ply];
       if (!move) return null;
       ply++;
-      const column =
-        move.action === undefined
-          ? Number(move.label) - 1
-          : Number(move.action);
-      return verdictFor(decodeConnectFour(move.before), column, ply, quick);
+      const action = move.action ?? String(Number(move.label) - 1);
+      return verdictFor(decodeConnectFour(move.before), action, ply, quick);
     },
   };
 };
@@ -196,15 +247,16 @@ export const connectFourCompanion: GameCompanion = {
   review,
   suggest: (position) => {
     const game = decodeConnectFour(position);
-    const best = evaluateDrops(game, 5)[0];
+    const best = choicesFor(game, false)[0];
     if (!best) return null;
-    const target = best.column + 1;
-    const label = t`Column ${target}`;
+    const label = choiceLabel(best);
     return {
-      action: String(best.column),
+      action: formatRulesAction(game.config, best),
       label,
       steps: [
-        t`Check for a winning drop, then look for a threat to block.`,
+        game.config.mode === 'pop-out'
+          ? t`Check both drops and pops for a winning line.`
+          : t`Check for a winning drop, then look for a threat to block.`,
         `${label}. ${explain(game, best)}`,
       ],
     };

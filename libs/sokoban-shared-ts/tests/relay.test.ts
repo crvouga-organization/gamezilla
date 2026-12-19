@@ -11,6 +11,7 @@ import {
   delivered,
   readDepot,
   relayIssue,
+  relayWalk,
   shifts,
   startFrame,
   stepRelay,
@@ -29,6 +30,11 @@ const solutions = [
   'dUURDRRRuuRURD',
   'RRDDDDRrULDUrdldr',
   'RURRDRRRDRULLLLDDDRLUUUULLDDDDRRRRR',
+  'rrrRRRRRR',
+  'rR',
+  'rrrrr',
+  'dRRR',
+  'rrrrrrr',
 ];
 const directions: Record<string, SokobanDirection> = {
   r: 'right',
@@ -204,4 +210,105 @@ test('replaying shared pushes and reset cannot edit the live room or earlier fra
   expect(replay()).toEqual(read());
   expect(read().frame.moves).toBe(0);
   expect(recorded).toEqual(pushed);
+});
+
+test('fragile tiles collapse on departure and entry arrows apply to crates and movers', () => {
+  const board = readDepot(['1%>$.', '2    ']);
+  const first = stepRelay(board, startFrame(board), 0, 'right');
+  if (!first) throw new Error('step onto crack');
+  const second = stepRelay(board, first, 0, 'right');
+  if (!second) throw new Error('cross crack');
+  expect(first.used).toEqual([]);
+  expect(second.used).toEqual([1]);
+  expect(stepRelay(board, second, 0, 'left')).toBeNull();
+  for (const row of ['1<$.', '1$<.']) {
+    const wrong = readDepot([row, '2   ']);
+    expect(stepRelay(wrong, startFrame(wrong), 0, 'right')).toBeNull();
+  }
+});
+test('ice slides both actors, and goals require matching shapes', () => {
+  const board = readDepot(['1== Rr', '2   Bb']);
+  const next = stepRelay(board, startFrame(board), 0, 'right');
+  expect(next?.bots[0]).toBe(3);
+  expect(delivered(board, { ...startFrame(board), boxes: [11, 5] })).toBe(0);
+  expect(delivered(board, { ...startFrame(board), boxes: [5, 11] })).toBe(2);
+  expect(relayIssue(['1R.b', '2$  '])).toBe('cargo');
+});
+test('a toggle cannot close its door on another mover', () => {
+  const board = readDepot(['1T  ', '2G$.']);
+  const on = stepRelay(board, startFrame(board), 0, 'right');
+  const inside = on && stepRelay(board, on, 1, 'right');
+  const away = inside && stepRelay(board, inside, 0, 'left');
+  if (!away) throw new Error('door should stay open');
+  expect(stepRelay(board, away, 0, 'right')).toBeNull();
+});
+
+test('tap routing follows the ice landing without overshooting the target', () => {
+  const board = readDepot(['1== $.', '2#####']);
+  const frame = startFrame(board);
+  expect(relayWalk(board, frame, 0, 3)?.moves).toBe(1);
+  expect(relayWalk(board, frame, 0, 2)).toBeNull();
+});
+
+test('moving an occupied room preserves its occupants and changes its exit', () => {
+  const board = readDepot([
+    '###########',
+    '###1###   #',
+    '###O### o2#',
+    '#    .# $ #',
+    '###########',
+  ]);
+  const initial = startFrame(board);
+  const moved = stepRelay(board, initial, 0, 'down');
+  if (!moved) throw new Error('room did not move');
+  expect(initial.rooms).toEqual([25]);
+  expect(moved.rooms).toEqual([36]);
+  expect(moved.bots[1]).toBe(initial.bots[1]);
+  expect(stepRelay(board, moved, 1, 'right')?.bots[1]).toBe(37);
+});
+test('rejects a room containing itself and an unpaired entrance', () => {
+  expect(relayIssue(['#####', '#1$2#', '#Oo.#', '#   #', '#####'])).toBe(
+    'room'
+  );
+  expect(relayIssue(['1$O.', '2   '])).toBe('room');
+});
+
+test('turns, passes, checkpoints and rewind converge without accepting stale or spectator actions', () => {
+  const { send, read, replay } = clients();
+  const right = { type: 'move', direction: 'right' } as const;
+  expect(send('a', { type: 'join', seat: 0 })).toBe(true);
+  expect(send('b', { type: 'join', seat: 1 })).toBe(true);
+  expect(send('a', { type: 'turns' })).toBe(true);
+  expect(send('b', { type: 'pass' })).toBe(false);
+  expect(send('a', { type: 'move', direction: 'left' })).toBe(false);
+  expect(read().frame.turn).toBe(0);
+  expect(send('b', right)).toBe(false);
+  expect(send('a', right)).toBe(true);
+  const saved = read().frame;
+  expect(send('a', { type: 'checkpoint' })).toBe(true);
+  expect(send('b', { type: 'pass' })).toBe(true);
+  expect(send('a', right)).toBe(true);
+  expect(send('guest', { type: 'restore' })).toBe(false);
+  expect(send('b', { type: 'restore' })).toBe(true);
+  expect(read().frame).toEqual(saved);
+  expect(send('a', { type: 'rewind', index: 0 }, 0)).toBe(false);
+  expect(send('a', { type: 'rewind', index: 0 })).toBe(true);
+  expect(read().frame.moves).toBe(0);
+  expect(read().history).toHaveLength(0);
+  expect(send('a', { type: 'reset' })).toBe(true);
+  expect(send('b', { type: 'restore' })).toBe(false);
+  expect(replay()).toEqual(read());
+});
+
+test('portal feedback follows the last successful transfer even for a sliding crate', () => {
+  const freight = readDepot(shifts[11]);
+  const first = stepRelay(freight, startFrame(freight), 0, 'right');
+  expect(first?.portals).toEqual(['0']);
+  if (!first) throw new Error('Missing first delivery');
+  expect(stepRelay(freight, first, 1, 'right')?.portals).toEqual(['9']);
+  expect(stepRelay(freight, first, 0, 'left')?.portals).toBeUndefined();
+  const route = readDepot(['1 0 0 2', '  $  . ']);
+  const walk = relayWalk(route, startFrame(route), 0, 2);
+  expect(walk?.bots[0]).toBe(4);
+  expect(walk?.portals).toEqual(['0']);
 });

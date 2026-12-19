@@ -1,11 +1,20 @@
 import type { SimulationCodec } from '@pkgs/turn-game-shared-ts/simulation';
+import { arcadeSchema, statsSchema } from './pong-arcade';
 import type { PongConfig } from './pong-config';
 import type { PongPaddle, PongState } from './pong-state';
 import { otherPongSide } from './pong-state';
 import { isPongStateShape } from './pong-state-guard';
-import { pointValue, suddenDeathTarget, winsPointTarget } from './pong-variant';
+import {
+  effectivePongConfig,
+  type PongVariant,
+  pointValue,
+  suddenDeathTarget,
+  winsPointTarget,
+} from './pong-variant';
 
 function scoresUnderTarget(state: PongState): boolean {
+  if (state.variant?.scoring === 'survival')
+    return state.feedback.points < state.targetScore;
   return (
     !winsPointTarget(state, 'left', state.score.left) &&
     !winsPointTarget(state, 'right', state.score.right)
@@ -63,6 +72,15 @@ function countdownPhaseValid(state: PongState): boolean {
 }
 
 function completedPhaseValid(state: PongState): boolean {
+  if (state.variant?.scoring === 'survival')
+    return (
+      state.winner === null &&
+      state.feedback.points === state.targetScore &&
+      state.countdown === 0
+    );
+  return competitiveFinish(state);
+}
+function competitiveFinish(state: PongState) {
   const winner = state.winner;
   if (!winner || state.countdown !== 0) return false;
   const points = state.score[winner];
@@ -92,27 +110,50 @@ function validPhase(state: PongState, config: PongConfig): boolean {
 
 function isPongState(value: unknown, config: PongConfig): value is PongState {
   if (!isPongStateShape(value, config)) return false;
+  const effective = effectivePongConfig(config, value.variant);
   const speed = Math.hypot(value.ball.vx, value.ball.vy);
-  return validPhase(value, config) && speed <= config.maxBallSpeed + 1e-8;
+  const extra = value.variant?.arcade?.extra;
+  if (extra && Math.hypot(extra.vx, extra.vy) > effective.maxBallSpeed + 1e-8)
+    return false;
+  return validPhase(value, effective) && speed <= effective.maxBallSpeed + 1e-8;
 }
 
 function paddleFields(paddle: PongPaddle): PongPaddle {
   return { y: paddle.y, input: paddle.input, inputTick: paddle.inputTick };
 }
 
+function arcadeSettings(variant: PongVariant) {
+  return {
+    ...(variant.arcade && { arcade: arcadeSchema.parse(variant.arcade) }),
+    ...(variant.training && { training: variant.training }),
+    ...(variant.acceleration && { acceleration: variant.acceleration }),
+  };
+}
+function canonicalVariant(variant: PongVariant): PongVariant {
+  return {
+    ...arcadeSettings(variant),
+    spin: variant.spin,
+    scoring: variant.scoring,
+    curve: variant.curve,
+    rally: variant.rally,
+    best: variant.best,
+    ...(variant.arena !== undefined && { arena: variant.arena }),
+    ...(variant.pace !== undefined && { pace: variant.pace }),
+    ...(variant.paddle !== undefined && { paddle: variant.paddle }),
+    ...(variant.superSpin === true && { superSpin: true }),
+    ...(variant.arenaTick !== undefined && { arenaTick: variant.arenaTick }),
+    ...(variant.warpCooldown !== undefined && {
+      warpCooldown: variant.warpCooldown,
+    }),
+    ...(variant.obstacles !== undefined && { obstacles: variant.obstacles }),
+  };
+}
+
 function canonical(state: PongState): PongState {
   const { ball, score, feedback } = state;
   return {
     targetScore: state.targetScore,
-    ...(state.variant && {
-      variant: {
-        spin: state.variant.spin,
-        scoring: state.variant.scoring,
-        curve: state.variant.curve,
-        rally: state.variant.rally,
-        best: state.variant.best,
-      },
-    }),
+    ...(state.variant && { variant: canonicalVariant(state.variant) }),
     phase: state.phase,
     countdown: state.countdown,
     servingToward: state.servingToward,
@@ -129,6 +170,7 @@ function canonical(state: PongState): PongState {
       points: feedback.points,
       serves: feedback.serves,
     },
+    ...(state.stats && { stats: statsSchema.parse(state.stats) }),
   };
 }
 

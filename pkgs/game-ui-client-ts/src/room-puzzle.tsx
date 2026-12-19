@@ -226,6 +226,19 @@ export function RoomPuzzleStage(props: RoomStageProps): JSX.Element {
   );
 }
 
+function PuzzleControls(props: { pack: RoomPuzzlePack; close: () => void }) {
+  return (
+    <Show
+      when={props.pack.seat >= 0 && !props.pack.disabled && props.pack.Controls}
+    >
+      {(Controls) => {
+        const View = Controls();
+        return <View close={props.close} />;
+      }}
+    </Show>
+  );
+}
+
 function PuzzleChoices(props: {
   pack: RoomPuzzlePack;
   close: () => void;
@@ -235,6 +248,7 @@ function PuzzleChoices(props: {
   return (
     <StackVertical gap="md">
       <P variant="caption">{t`Choosing another puzzle restarts the board for everyone.`}</P>
+      <PuzzleControls pack={props.pack} close={props.close} />
       <MenuSection>
         <For each={props.pack.items}>
           {(item) => (

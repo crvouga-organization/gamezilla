@@ -6,9 +6,11 @@ import {
   type LightCyclesRiderCount,
   lightCyclesConfig,
 } from './light-cycles-config';
+import { ARENA_SIZES } from './light-cycles-spawns';
 import {
   initialLightCyclesState,
   type LightCyclesState,
+  lightCyclesRoundStart,
 } from './light-cycles-state';
 
 export const LIGHT_CYCLES_TARGETS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
@@ -54,28 +56,49 @@ export function lightCyclesModeConfig(mode: LightCyclesMode, targetScore = 3) {
   });
 }
 
+function allowedDimensions(mode: LightCyclesMode) {
+  const base = { width: mode.width, height: mode.height };
+  if (
+    mode.width === ARENA_SIZES.standard.width &&
+    mode.height === ARENA_SIZES.standard.height
+  )
+    return [ARENA_SIZES.compact, ARENA_SIZES.standard, ARENA_SIZES.grand];
+  return [base];
+}
+
+function codecKey(width: number, height: number, targetScore: number): string {
+  return `${width}x${height}:${targetScore}`;
+}
+
 function codecs(
   mode: LightCyclesMode
-): ReadonlyMap<number, SimulationCodec<LightCyclesState>> {
-  return new Map(
-    LIGHT_CYCLES_TARGETS.map(
-      (targetScore): [number, SimulationCodec<LightCyclesState>] => [
-        targetScore,
-        lightCyclesCodec(lightCyclesModeConfig(mode, targetScore)),
-      ]
-    )
-  );
+): ReadonlyMap<string, SimulationCodec<LightCyclesState>> {
+  const entries: [string, SimulationCodec<LightCyclesState>][] = [];
+  for (const dim of allowedDimensions(mode))
+    for (const targetScore of LIGHT_CYCLES_TARGETS)
+      entries.push([
+        codecKey(dim.width, dim.height, targetScore),
+        lightCyclesCodec(
+          lightCyclesModeConfig(
+            { ...mode, width: dim.width, height: dim.height },
+            targetScore
+          )
+        ),
+      ]);
+  return new Map(entries);
 }
 
 export function lightCyclesPositionCodec(
   selected: LightCyclesRiderCount | LightCyclesMode
 ): SimulationCodec<LightCyclesState> {
   const mode = lightCyclesMode(selected);
-  const byTarget = codecs(mode);
+  const byKey = codecs(mode);
   const prefix = `${mode.id}:`;
   return {
     encode: (state) => {
-      const codec = byTarget.get(state.targetScore);
+      const codec = byKey.get(
+        codecKey(state.width, state.height, state.targetScore)
+      );
       if (codec === undefined || state.seats.length !== mode.count)
         throw new Error('invalid Light Cycles state for this mode');
       return prefix + codec.encode(state);
@@ -83,8 +106,11 @@ export function lightCyclesPositionCodec(
     decode: (position) => {
       if (!position.startsWith(prefix)) return null;
       const encoded = position.slice(prefix.length);
-      const target = Number(encoded.split(';', 4)[3]);
-      const state = byTarget.get(target)?.decode(encoded) ?? null;
+      const [, width, height, target] = encoded.split(';', 4).map(Number);
+      const state =
+        byKey
+          .get(codecKey(width ?? 0, height ?? 0, target ?? 0))
+          ?.decode(encoded) ?? null;
       return state !== null && state.seats.length === mode.count ? state : null;
     },
   };
@@ -92,13 +118,27 @@ export function lightCyclesPositionCodec(
 
 export function lightCyclesStart(
   selected: LightCyclesRiderCount | LightCyclesMode,
-  targetScore: number
+  targetScore: number,
+  options?: {
+    readonly width?: number | undefined;
+    readonly height?: number | undefined;
+    readonly trailLimit?: number | undefined;
+  }
 ): LightCyclesState {
   const mode = lightCyclesMode(selected);
-  return initialLightCyclesState(
-    lightCyclesModeConfig(mode, targetScore),
-    LIGHT_CYCLES_SEATS[mode.count]
-  );
+  const sized = {
+    ...mode,
+    width: options?.width ?? mode.width,
+    height: options?.height ?? mode.height,
+  };
+  const cfg = lightCyclesModeConfig(sized, targetScore);
+  const base = initialLightCyclesState(cfg, LIGHT_CYCLES_SEATS[mode.count]);
+  if (options?.trailLimit === undefined) return base;
+  return {
+    ...base,
+    trailLimit: options.trailLimit,
+    ...lightCyclesRoundStart(base.seats, cfg, 1, options.trailLimit),
+  };
 }
 
 export function decodeLightCyclesPosition(

@@ -1,0 +1,19 @@
+.layer {
+  color: var(--ui-color-game-pong-accent);
+  pointer-events: none;
+}
+.coin {
+  fill: var(--ui-color-game-pong-surface);
+  stroke: currentColor;
+}
+.extra {
+  stroke: var(--ui-color-game-pong-ink);
+}
+:global([data-reduced-motion="true"]) .motion {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion {
+    display: none;
+  }
+}
