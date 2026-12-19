@@ -398,3 +398,30 @@ test('the host can confirm readiness and start their open table in one press', a
     rig.dispose();
   }
 });
+
+test('a lost local seat confirmation stops setup before starting a four-player table', async () => {
+  const rig = friendChoices({
+    sides: ['white', 'black', 'red', 'blue'],
+    answer: (choice) =>
+      choice.operation === 'local' && choice.side === 'red'
+        ? 'ignore'
+        : undefined,
+  });
+  try {
+    await rig.choices.challenge(undefined, {
+      local: true,
+      minutes: 0,
+      increment: 0,
+    });
+    expect(operations(rig.sent)).toEqual(['create', 'local', 'local']);
+    expect(rig.room.current()).toMatchObject({
+      status: 'configuring',
+      black: { kind: 'local' },
+      red: { kind: 'open' },
+      blue: { kind: 'open' },
+      ready: [],
+    });
+  } finally {
+    rig.dispose();
+  }
+});

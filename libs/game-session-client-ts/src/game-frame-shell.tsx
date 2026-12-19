@@ -56,15 +56,27 @@ function ConfirmTitle(props: {
 }
 
 function ResignMessage(props: {
+  readonly localTurn?: string | undefined;
   readonly drawnByResigning: boolean | undefined;
 }): JSX.Element {
   return (
     <Show
       when={props.drawnByResigning === true}
       fallback={
-        <Trans>
-          You lose this game. Its moves stay in the space's history.
-        </Trans>
+        <Show
+          when={props.localTurn}
+          fallback={
+            <Trans>
+              You lose this game. Its moves stay in the space's history.
+            </Trans>
+          }
+        >
+          {(side) => (
+            <Trans>
+              Resign as {side()}? The moves stay in the space's history.
+            </Trans>
+          )}
+        </Show>
       }
     >
       <Trans>The round will end in a draw for all players.</Trans>
@@ -90,6 +102,7 @@ function ConfirmModal(props: {
   readonly asked: AskedConfirm;
   readonly onChoose: Choose;
   readonly beforeGame: boolean | undefined;
+  readonly localTurn?: string | undefined;
   readonly drawnByResigning: boolean | undefined;
 }): JSX.Element {
   const cancelling = (): boolean => props.asked.operation === 'cancel';
@@ -102,7 +115,12 @@ function ConfirmModal(props: {
       message={
         <Show
           when={cancelling()}
-          fallback={<ResignMessage drawnByResigning={props.drawnByResigning} />}
+          fallback={
+            <ResignMessage
+              drawnByResigning={props.drawnByResigning}
+              localTurn={props.localTurn}
+            />
+          }
         >
           <CancelMessage beforeGame={props.beforeGame} />
         </Show>
@@ -132,6 +150,7 @@ export function FrameConfirmDialog(props: {
   /** Still set up, nobody has played: cancelling says so, not "no result". */
   readonly beforeGame?: boolean | undefined;
   /** More than two sides: a resignation ends the game as a draw, with no loser. */
+  readonly localTurn?: string | undefined;
   readonly drawnByResigning?: boolean | undefined;
 }): JSX.Element {
   return (
@@ -143,6 +162,7 @@ export function FrameConfirmDialog(props: {
           onChoose={props.onChoose}
           beforeGame={props.beforeGame}
           drawnByResigning={props.drawnByResigning}
+          localTurn={props.localTurn}
         />
       )}
     </Show>

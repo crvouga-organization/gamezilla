@@ -1,0 +1,107 @@
+import { expect, test } from 'bun:test';
+import {
+  openGameSessions,
+  pickGame,
+} from '@libs/game-session-harness-ts/game-navigation';
+import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
+import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
+import { actorUi } from '@libs/harness-ts/actor-ui';
+import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
+import { selectedSetupMode } from '@libs/harness-ts/game-tiles';
+import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { openConformanceHarness } from './conformance-world';
+import { present } from './present-value';
+
+test.each([
+  { id: 'chess', moves: ['e2e4', 'e7e5', 'g1f3'] },
+  { id: 'connect-four', moves: ['0', '1', '0'] },
+  { id: 'quoridor', moves: ['e2', 'd9', 'e3'] },
+  { id: 'quoridor-hill', moves: ['e2', 'a4', 'e8', 'i4', 'e3'] },
+])(
+  '$id starts on one device and passes the board through every seat and back to the host',
+  async ({ id, moves }) => {
+    await using s = await openConformanceHarness();
+    await s.apply(signInWithGoogle, 'alice');
+    await s.apply(startSpace, 'alice');
+    await s.apply(pickGame, 'alice', id);
+    const ui = await s.read(actorUi, 'alice');
+    await ui.get(Handles.gameChoice('one-device')).expect.visible();
+    await s.apply(openGameSessions, 'alice', id);
+    const local = ui.get('friend-device-local');
+    await local.expect.text('One device');
+    await local.tap();
+    await ui.get('play-friend-opponents').expect.hidden();
+    await ui.get('friend-time-3+2').tap();
+    const start = ui.get('game-session-create');
+    await start.expect.text('Start game');
+    expect((await s.read(gameSessionView, 'alice')).current).toBeNull();
+    await start.tap();
+    await ui.get('game-session-board').expect.visible();
+
+    let view = await s.read(gameSessionView, 'alice');
+    const game = present(view.current, 'one-device game');
+    expect(game).toMatchObject({
+      status: 'active',
+      mode: 'vs-human',
+      white: { kind: 'person', person: view.myId },
+      sides:
+        id === 'quoridor-hill'
+          ? ['white', 'black', 'red', 'blue']
+          : ['white', 'black'],
+      minutes: 3,
+      increment: 2,
+      turn: 'white',
+      moves: [],
+    });
+    for (const side of game.sides.slice(1)) {
+      expect(game[side]).toEqual({ kind: 'local', person: '' });
+    }
+
+    for (const [ply, move] of moves.entries()) {
+      // makeGameSessionMove falls back to a command when board input is disabled.
+      expect(view.gates['move']).toBe(true);
+      await s.apply(makeGameSessionMove, 'alice', id, move);
+      view = await s.read(gameSessionView, 'alice');
+      const next = present(view.current, 'game after ' + move);
+      expect(next.id).toBe(game.id);
+      expect(next.moves.map((played) => played.uci)).toEqual(
+        moves.slice(0, ply + 1)
+      );
+      expect(next.turn).toBe(
+        present(game.sides[(ply + 1) % game.sides.length], 'next seat')
+      );
+    }
+  },
+  120_000
+);
+
+test.each([
+  'battleship',
+  'hearts',
+  'word-tiles',
+  'word-tiles-3',
+  'word-tiles-4',
+])(
+  '%s keeps private setups and hands off shared devices',
+  async (id) => {
+    await using s = await openConformanceHarness();
+    await s.apply(signInWithGoogle, 'alice');
+    await s.apply(startSpace, 'alice');
+    await s.apply(pickGame, 'alice', id);
+    const ui = await s.read(actorUi, 'alice');
+    await ui.get(Handles.gameChoice('one-device')).expect.hidden();
+    await s.apply(openGameSessions, 'alice', id);
+    if (id.startsWith('word-tiles'))
+      expect(await selectedSetupMode(ui, id)).toBe(true);
+    await ui.get('play-friend-opponents').expect.visible();
+    await ui.get('friend-device-local').expect.hidden();
+    const create = ui.get('game-session-create');
+    await create.expect.text('Open table for anyone here');
+    await create.tap();
+    await ui.get('game-session-black-choices').tap();
+    await ui.get('game-session-black-open').expect.visible();
+    await ui.get('game-session-black-local').expect.hidden();
+  },
+  120_000
+);

@@ -154,6 +154,37 @@ function withFriendClock(game: GameSession | null, settings?: FriendSettings) {
     : null;
 }
 
+async function startOnOneDevice(
+  game: GameSession,
+  host: string,
+  send: Send,
+  latest: () => GameSession | null
+) {
+  const own = gameSessionPersonSide(game, host);
+  if (game.creator !== host || own === null) return;
+  const others = game.sides.filter((side) => side !== own);
+  if (!others.every((side) => game[side].kind === 'open')) return;
+  for (const side of others) {
+    const current = latest();
+    if (!current || current[side].kind !== 'open') return;
+    await send({ operation: 'local', side }, current);
+    if (latest()?.[side].kind !== 'local') return;
+  }
+  const seated = () => {
+    const current = latest();
+    return current &&
+      others.every((side) => current[side].kind === 'local') &&
+      gameSessionPersonSide(current, host) === own
+      ? current
+      : null;
+  };
+  const filled = seated();
+  if (!filled) return;
+  await send({ operation: 'ready' }, filled);
+  const ready = seated();
+  if (ready?.ready.includes(own)) await send({ operation: 'start' }, ready);
+}
+
 function useFriendChallenge(
   options: ChoiceOptions,
   send: Send,
@@ -187,16 +218,7 @@ function useFriendChallenge(
     if (person !== undefined)
       await send({ operation: 'invite', side, person }, game);
     else if (settings?.local)
-      await applySetup(
-        game,
-        [
-          { operation: 'local', side },
-          { operation: 'ready' },
-          { operation: 'start' },
-        ],
-        send,
-        configured
-      );
+      await startOnOneDevice(game, options.myId(), send, configured);
   };
   let challenging: Promise<void> | null = null;
   return (person?: string, settings?: FriendSettings): Promise<void> => {

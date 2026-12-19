@@ -47,7 +47,7 @@ function fourSeatModule() {
   const definition = defineGame({
     rules,
     capabilities: {
-      'vs-human': {},
+      'vs-human': { localPlayers: true },
       'vs-bot': { bots: { difficulties: [], choose: () => 'advance' } },
     },
     turnAutomation: { choose: () => 'advance', perform: async () => {} },

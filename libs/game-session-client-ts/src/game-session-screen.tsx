@@ -1,5 +1,6 @@
 import {
   gameSessionPersonSide,
+  gameSessionSharesBoard,
   type PlayMode,
 } from '@libs/game-session-shared-ts/game-session-state';
 import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
@@ -347,6 +348,13 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
 
 function GameSessionFrame(props: FrameProps): JSX.Element {
   const frame = useFrameState(props);
+  const presentation = useGamePresentation();
+  const localTurn = () => {
+    const game = frame.model.current();
+    return game && gameSessionSharesBoard(game)
+      ? presentation(game.fen).sideLabel(game.turn)
+      : undefined;
+  };
   const opening = useMenuStart(props);
   const visit = useModeVisit();
   createEffect(
@@ -373,6 +381,7 @@ function GameSessionFrame(props: FrameProps): JSX.Element {
         onChoose={frame.model.choose}
         beforeGame={frame.model.current()?.status === 'configuring'}
         drawnByResigning={frame.model.sides().length > 2}
+        localTurn={localTurn()}
       />
       <GameSessionTest model={frame.model} review={frame.review} />
     </>

@@ -34,7 +34,7 @@ function definition(rules: typeof quoridorRules, hill: boolean) {
   return defineGame({
     rules,
     capabilities: {
-      'vs-human': {},
+      'vs-human': { localPlayers: true },
       'vs-bot': { bots: quoridorBots },
       matchmaking: {
         clockChoices: true as const,

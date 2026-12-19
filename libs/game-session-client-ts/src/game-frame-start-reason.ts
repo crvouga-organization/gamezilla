@@ -1,6 +1,10 @@
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
+import {
+  type GameSession,
+  gameSessionStartable,
+} from '@libs/game-session-shared-ts/game-session-state';
 
 export type FrameStartReason =
+  | { readonly kind: 'missing-host' }
   | { readonly kind: 'open-seats'; readonly count: number }
   | { readonly kind: 'incomplete'; readonly count: number }
   | { readonly kind: 'invitations'; readonly count: number }
@@ -22,5 +26,5 @@ export function frameStartReason(game: GameSession): FrameStartReason | null {
     (side) => game[side].kind === 'person' && !game.ready.includes(side)
   ).length;
   if (unready > 0) return { kind: 'unready', count: unready };
-  return null;
+  return gameSessionStartable(game) ? null : { kind: 'missing-host' };
 }

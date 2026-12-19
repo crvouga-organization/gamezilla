@@ -212,19 +212,28 @@ function useSeatChoices(model: GameSessionScreenModel) {
     const id = rules.forPosition(game.fen).id;
     const bot = model.canBot() && game[side].kind === 'bot';
     return {
-      localPlayers: rules.capability(id, 'vs-human')?.localPlayers === true,
+      localPlayers:
+        rules.capability(id, 'vs-human')?.localPlayers === true &&
+        game[side].kind !== 'person' &&
+        game.sides.every(
+          (seat) => !game[seat].person || game[seat].person === game.creator
+        ),
       bots: model.canBot(),
       difficulties: bot
         ? (rules.capability(id, 'vs-bot')?.bots.difficulties ?? [])
         : [],
       difficulty: game.difficulty[side],
-      invitees: model.canInvite()
-        ? model.members().map((person) => ({
-            person,
-            plainName: model.inviteeNames().get(person) ?? '',
-            disabled: game.sides.some((other) => game[other].person === person),
-          }))
-        : null,
+      invitees:
+        model.canInvite() &&
+        !game.sides.some((seat) => game[seat].kind === 'local')
+          ? model.members().map((person) => ({
+              person,
+              plainName: model.inviteeNames().get(person) ?? '',
+              disabled: game.sides.some(
+                (other) => game[other].person === person
+              ),
+            }))
+          : null,
     };
   };
 }

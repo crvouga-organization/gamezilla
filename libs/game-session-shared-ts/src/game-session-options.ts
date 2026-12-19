@@ -48,6 +48,8 @@ function optionRefusal(
     rules.turnsForPosition(game.fen) === undefined
   )
     return 'choose the game score instead of a turn clock';
+  if (choice.operation === 'local' && game[choice.side].kind === 'person')
+    return 'release the seat first';
   if (
     choice.operation === 'local' &&
     rules.capability(gameId, 'vs-human')?.localPlayers !== true
@@ -83,9 +85,7 @@ export function configuredGameSession(
   }
   const configured = configureGameSession(game, choice, actor);
   if (
-    [configured.white, configured.black].some(
-      (side) => side.kind === 'local'
-    ) &&
+    configured.sides.some((side) => configured[side].kind === 'local') &&
     !soloGameSession(configured, rules)
   )
     return {

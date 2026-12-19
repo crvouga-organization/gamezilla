@@ -7,6 +7,7 @@ import type {
   GameSessionSide,
 } from '@libs/game-session-shared-ts/game-session-state';
 import {
+  gameSessionSharesBoard,
   gameSessionStartable,
   gameSessionTimeLeft,
 } from '@libs/game-session-shared-ts/game-session-state';
@@ -114,6 +115,15 @@ function activeGameDescription(
   if (game.execution !== undefined)
     return realTimeDescription(game, presentation, viewer, nameOf);
   const player = presentation.sideLabel(game.turn);
+  if (gameSessionSharesBoard(game)) {
+    const detail = presentation.frame.turnStatus(
+      game.fen,
+      game.turn,
+      game.committed,
+      nameOf
+    );
+    return detail ? t`${player} to move. ${detail}` : t`${player} to move.`;
+  }
   if (game.standIns.includes(game.turn))
     return t`${player} to move, played by a stand-in bot.`;
   return (
@@ -339,6 +349,8 @@ function nextActor(
   mySide: GameSessionSide | null
 ): NextActor {
   if (game.status !== 'active' || mySide === null) return 'none';
+  if (game[game.turn].kind === 'local' && game.execution === undefined)
+    return 'viewer';
   const mine =
     game.awaiting.length > 0
       ? game.awaiting.includes(mySide)

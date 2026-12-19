@@ -15,6 +15,7 @@ import type {
 } from './game-session-state';
 import {
   gameSessionPersonSide,
+  gameSessionPlayingSide,
   gameSessionStartable,
   gameSessionTerminal,
 } from './game-session-state';
@@ -377,7 +378,7 @@ function commitRefusal(
 
 function moveTurnRefusal(game: GameSession, actor: string): string {
   if (game.awaiting.length > 0) return 'every side chooses first';
-  return game[game.turn].kind === 'person' && game[game.turn].person === actor
+  return gameSessionPlayingSide(game, actor) === game.turn
     ? ''
     : 'only the participant to move may play';
 }

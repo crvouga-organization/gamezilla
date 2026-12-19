@@ -12,6 +12,7 @@ import type { GameSession, GameSessionSide } from './game-session-state';
 import {
   gameSessionCommitting,
   gameSessionPersonSide,
+  gameSessionPlayingSide,
   gameSessionRemaining,
   gameSessionTimeLeft,
   otherGameSessionSide,
@@ -203,7 +204,7 @@ function resignGameSession(
   now: number,
   rules: TurnGames
 ): GameSession {
-  const side = gameSessionPersonSide(game, actor);
+  const side = gameSessionPlayingSide(game, actor);
   if (side === null) return game;
   if (game.sides.length > 2)
     return finishGameSession(game, 'draw', now, 'participant withdrew');

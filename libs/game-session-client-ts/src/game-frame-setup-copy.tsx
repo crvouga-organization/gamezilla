@@ -22,6 +22,8 @@ export function frameViewerNotice(
 export function frameStartLine(reason: FrameStartReason | null): string {
   if (reason === null) return t`Ready to start.`;
   switch (reason.kind) {
+    case 'missing-host':
+      return t`The host needs a seat to play on one device.`;
     case 'open-seats':
       return plural(reason.count, {
         one: '# seat is still open.',

@@ -1,0 +1,89 @@
+import { expect, test } from 'bun:test';
+import { openGameSessions } from '@libs/game-session-harness-ts/game-navigation';
+import { readGameSessionSeconds } from '@libs/game-session-harness-ts/game-session-clocks';
+import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
+import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
+import { actorUi } from '@libs/harness-ts/actor-ui';
+import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
+import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+import { openConformanceHarness } from './conformance-world';
+import { present } from './present-value';
+
+test('one-device Chess lets Black resign and open the timed rematch as White', async () => {
+  await using s = await openConformanceHarness();
+  await s.apply(signInWithGoogle, 'alice');
+  await s.apply(startSpace, 'alice');
+  await s.apply(openGameSessions, 'alice', 'chess');
+  const ui = await s.read(actorUi, 'alice');
+  await ui.get('friend-device-local').tap();
+  await ui.get('friend-time-3+2').tap();
+  await ui.get('game-session-create').tap();
+  await ui.get('game-session-board').expect.visible();
+
+  const view = () => s.read(gameSessionView, 'alice');
+  const play = async (move: string) => {
+    // The board can appear before Start settles. Wait for board input so
+    // makeGameSessionMove cannot fall back to a direct command.
+    await s.until((world) => gameSessionView(world, 'alice'), {
+      pred: (probe) => probe.gates['move'] === true,
+    });
+    await s.apply(makeGameSessionMove, 'alice', 'chess', move);
+  };
+  const first = await view();
+  const game = present(first.current, 'one-device game');
+  expect(game.white).toEqual({ kind: 'person', person: first.myId });
+  expect(game.black).toEqual({ kind: 'local', person: '' });
+  expect(await s.read(readGameSessionSeconds, 'alice', 'black')).toBe(180);
+  await play('e2e4');
+  await play('c7c5');
+  await play('g1f3');
+  const before = present((await view()).current, 'Black to move');
+  expect(before.turn).toBe('black');
+  expect(before.increment).toBe(2);
+  expect(before.moves.map((move) => move.uci)).toEqual([
+    'e2e4',
+    'c7c5',
+    'g1f3',
+  ]);
+
+  await ui.get('game-session-resign-now').tap();
+  expect(await ui.snapshotHtml()).toContain('Resign as Black?');
+  await ui.get('game-session-resign-confirm').tap();
+  await ui.get('game-session-resign-done').tap();
+  await ui.get('game-session-result-headline').expect.text('White won');
+  const finished = present((await view()).current, 'resigned game');
+  expect(finished).toMatchObject({
+    id: game.id,
+    status: 'completed',
+    outcome: 'white wins by resignation',
+  });
+  await ui
+    .get('game-session-outcome')
+    .expect.text('White wins by resignation.', { exact: false });
+  await ui.get('game-session-rematch').tap();
+  await ui.get('game-session-ready').tap();
+  await ui.get('game-session-start').tap();
+  await ui.get('game-session-board').expect.visible();
+
+  const next = await view();
+  const rematch = present(next.current, 'rematch');
+  expect(next.history).toEqual([finished]);
+  expect(rematch.id).not.toBe(game.id);
+  expect(rematch).toMatchObject({
+    status: 'active',
+    white: game.black,
+    black: game.white,
+    minutes: 3,
+    increment: 2,
+    turn: 'white',
+    moves: [],
+    fen: game.fen,
+    remaining: { white: 180_000, black: 180_000 },
+  });
+  await play('d2d4');
+  await play('d7d5');
+  const opening = present((await view()).current, 'rematch opening');
+  expect(opening.id).toBe(rematch.id);
+  expect(opening.moves.map((move) => move.uci)).toEqual(['d2d4', 'd7d5']);
+  expect(opening.turn).toBe('white');
+}, 120_000);

@@ -98,7 +98,9 @@ test('a start reason names the first blocker and its count', () => {
   expect(line(seated(['person', 'person', 'bot'], []))).toBe(
     'Waiting for 2 people to be ready.'
   );
-  expect(line(seated(['person', 'local', 'bot'], ['white']))).toBe(
+  const shared = seated(['person', 'local', 'local'], ['white']);
+  expect(line(shared)).toBe('The host needs a seat to play on one device.');
+  expect(line({ ...shared, creator: shared.white.person })).toBe(
     'Ready to start.'
   );
 });

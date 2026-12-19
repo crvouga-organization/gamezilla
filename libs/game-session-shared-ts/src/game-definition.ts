@@ -214,12 +214,24 @@ function assertSetupAutomation<C extends TurnGameCapabilities>(
   );
 }
 
+function assertLocalPlay<C extends TurnGameCapabilities>(game: Game<C>): void {
+  if (
+    game.capabilities['vs-human']?.localPlayers &&
+    (game.rules.setup !== undefined ||
+      (isTurnRules(game.rules) && game.rules.hands !== undefined))
+  )
+    throw new Error(
+      `${game.rules.id}: local players require a shared public board`
+    );
+}
+
 function assertParts<C extends TurnGameCapabilities>(game: Game<C>): void {
   const id = game.rules.id;
   assertGameId(id);
   if (game.puzzleContent !== undefined)
     assertPuzzleContentRegistration(id, game.puzzleContent);
   assertTurnGameCapabilities(id, game.capabilities, game.simulation);
+  assertLocalPlay(game);
   if (!isTurnRules(game.rules) && game.simulation === undefined)
     throw new Error(`${id}: supply turn rules or a simulation capability`);
   if (isTurnRules(game.rules) && game.turnAutomation === undefined)

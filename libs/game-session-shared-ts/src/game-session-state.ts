@@ -239,6 +239,30 @@ export function gameSessionPersonSide(
   );
 }
 
+export function gameSessionSharesBoard(game: GameSession): boolean {
+  return (
+    game.execution === undefined &&
+    game.sides.some((seat) => game[seat].kind === 'local')
+  );
+}
+
+export function gameSessionPlayingSide(
+  game: GameSession,
+  person: string
+): GameSessionSide | null {
+  const side = gameSessionPersonSide(game, person);
+  if (
+    side !== null &&
+    game.status === 'active' &&
+    game.execution === undefined &&
+    game[game.turn].kind === 'local' &&
+    game.creator === person &&
+    !game.standIns.includes(side)
+  )
+    return game.turn;
+  return side;
+}
+
 export function gameSessionActiveParticipant(
   games: GameSessions,
   person: string
@@ -265,6 +289,8 @@ export function gameSessionTerminal(game: GameSession): boolean {
 export function gameSessionStartable(game: GameSession): boolean {
   return (
     game.status === 'configuring' &&
+    (!game.sides.some((side) => game[side].kind === 'local') ||
+      gameSessionPersonSide(game, game.creator) !== null) &&
     game.sides.every(
       (side) =>
         game[side].kind === 'bot' ||

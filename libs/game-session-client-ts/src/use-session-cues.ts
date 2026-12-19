@@ -5,6 +5,7 @@ import {
 import {
   type GameSession,
   gameSessionCommitting,
+  gameSessionPlayingSide,
   gameSessionTimeLeft,
 } from '@libs/game-session-shared-ts/game-session-state';
 import { createTimedValue } from '@pkgs/clock-client-ts/solid';
@@ -113,7 +114,7 @@ function useSessionLowOnTime(args: SessionClockArgs): void {
       if (!sessionClockActive(game, side) || side === null) return null;
       const left = gameSessionTimeLeft(game, side, now);
       return left > 0 && left <= sessionLowOnTimeThresholdMs(game.minutes)
-        ? game.id
+        ? `${game.id}:${side}`
         : null;
     },
     (value, now) => {
@@ -149,7 +150,7 @@ function useSessionClockCountdown(args: SessionClockArgs): void {
       if (left <= 0 || left > COUNTDOWN_WINDOW_MS)
         return { key: '', sec: null };
       const sec = Math.ceil(left / 1000);
-      return { key: `${game.id}:${String(game.revision)}:${sec}`, sec };
+      return { key: `${game.id}:${String(game.revision)}:${side}:${sec}`, sec };
     },
     (_value, now) => {
       const game = args.game();
@@ -213,7 +214,13 @@ export function useSessionCues(
   model: GameSessionScreenModel,
   watchers: Accessor<number>
 ) {
-  useSessionClockCues({ game: model.current, side: model.mySide });
+  useSessionClockCues({
+    game: model.current,
+    side: () => {
+      const game = model.current();
+      return game ? gameSessionPlayingSide(game, model.myId()) : null;
+    },
+  });
   const [sample, setSample] = createSignal<GameCueMoment>();
   const arrival = useGameCues(
     createMemo(() =>

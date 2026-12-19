@@ -383,7 +383,12 @@ function playChoices(game: GameClient, offers: Offers): GameChoiceItem[] {
           {
             screen: 'one-device',
             title: () => <Trans>Play on one device</Trans>,
-            caption: () => <Trans>Two players on this device</Trans>,
+            caption: () =>
+              game.shared.registration?.simulation ? (
+                <Trans>Two players on this device</Trans>
+              ) : (
+                <Trans>Take turns on the same board</Trans>
+              ),
           },
         ]
       : []),

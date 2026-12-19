@@ -10,7 +10,7 @@ import {
 export const connectFourGameShared = defineGame({
   rules: connectFourRules,
   capabilities: {
-    'vs-human': {},
+    'vs-human': { localPlayers: true },
     'vs-bot': { bots: connectFourBots },
     matchmaking: {
       clockChoices: true as const,

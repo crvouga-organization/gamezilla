@@ -1,5 +1,8 @@
 import { gameSessionWinners } from '@libs/game-session-shared-ts/game-session-outcome';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
+import {
+  type GameSession,
+  gameSessionSharesBoard,
+} from '@libs/game-session-shared-ts/game-session-state';
 import { t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
@@ -70,8 +73,11 @@ export function useFrameResult(
     const result = summary();
     const game = model.current();
     if (result === null || game === null) return null;
-    const nameOf = (side: GameSession['sides'][number]) => names[side]();
     const view = presentation(game.fen);
+    const shared = gameSessionSharesBoard(game);
+    const viewer = shared ? null : model.mySide();
+    const nameOf = (side: GameSession['sides'][number]) =>
+      shared ? view.sideLabel(side) : names[side]();
     const teamLabel =
       game.outcome === 'draw' ? view.teamResultLabel?.(game.fen) : undefined;
     return {
@@ -79,22 +85,20 @@ export function useFrameResult(
       headline:
         teamLabel ??
         frameHeadlineText(
-          frameHeadline(result.standings, model.mySide()),
+          frameHeadline(result.standings, viewer),
           nameOf,
           i18n().locale
         ),
       reason: gameSessionDrawReason(game, view),
       note: model.canCreate() ? null : readiness.note(),
       scoreLabel: result.scoreLabel,
-      standings: frameStandingRows(
-        result.standings,
-        model.mySide(),
-        nameOf
-      ).map((row) => ({
-        ...row,
-        holder: holderOf(game[row.id], undefined),
-        readiness: readiness.of(row.id),
-      })),
+      standings: frameStandingRows(result.standings, viewer, nameOf).map(
+        (row) => ({
+          ...row,
+          holder: holderOf(game[row.id], undefined),
+          readiness: readiness.of(row.id),
+        })
+      ),
     };
   });
 }

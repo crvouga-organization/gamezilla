@@ -1,3 +1,4 @@
+import { gameSessionPlayingSide } from '@libs/game-session-shared-ts/game-session-state';
 import type { GameSessionFrameModel } from './use-game-session-screen';
 
 export function gameSessionCanMove(
@@ -13,7 +14,7 @@ export function gameSessionCanMove(
     !game.standIns.includes(side) &&
     (game.awaiting.length > 0
       ? game.awaiting.includes(side)
-      : side === game.turn) &&
+      : gameSessionPlayingSide(game, model.myId()) === game.turn) &&
     model.canPlay() &&
     !model.submitting() &&
     (model.canSubmit() || model.movesWait())
