@@ -88,7 +88,7 @@ type RaceOptions = {
 
 type RaceServerState = {
   search: OptimisticSearchRow | null;
-  seq: number;
+
   readonly calls: string[];
 };
 
@@ -112,7 +112,12 @@ async function handleFindCall(ctx: RaceContext, args: unknown): Promise<void> {
     return;
   }
   ctx.state.search = searchRow(
-    `srv-${++ctx.state.seq}`,
+    JSON.stringify([
+      'alice',
+      typeof args === 'object' && args !== null && 'requestId' in args
+        ? args.requestId
+        : null,
+    ]),
     'waiting',
     readTimeControl(args)
   );
@@ -151,7 +156,7 @@ function createRaceHarness(options: RaceOptions) {
   return createRoot((dispose) => {
     const state: RaceServerState = {
       search: options.initialSearch ?? null,
-      seq: 0,
+
       calls: [],
     };
     const [rawGame, setRawGame] = createSignal<MultiplayerGame | null>(null);
@@ -242,7 +247,7 @@ describe('optimistic Stop-then-Find reconciliation', () => {
         'findChessOpponent',
       ]);
       expect(observed).toEqual([null, 'waiting', 'waiting', 'waiting']);
-      expect(h.search()?.search_id).toBe('srv-1');
+      expect(h.search()?.search_id).toBe(JSON.stringify(['alice', 'req-2']));
       expect(h.optimistic.search()).toBeNull();
     } finally {
       h.dispose();
@@ -457,3 +462,60 @@ describe('optimistic repeated start-stop storm', () => {
     }
   });
 });
+
+test('failed refresh while locating a pending search releases Stop for retry', async () => {
+  const h = createRaceHarness({});
+  try {
+    await runOptimisticBegin(h.reads, h.commands, {
+      timeControl: 'fixture/5+0',
+      requestId: 'r',
+    });
+    await expect(
+      runOptimisticStop(h.reads, {
+        ...h.commands,
+        refresh: async () => {
+          throw new Error('disconnected');
+        },
+      })
+    ).rejects.toThrow('disconnected');
+    h.syncLocal();
+    await runOptimisticStop(h.reads, h.commands);
+    expect(h.search()?.standing).not.toBe('waiting');
+  } finally {
+    h.dispose();
+  }
+});
+
+test.each(['waiting', 'ended'])(
+  'a refresh returning a different %s row cannot redirect or swallow a pending Stop',
+  async (standing) => {
+    const h = createRaceHarness({});
+    try {
+      await runOptimisticBegin(h.reads, h.commands, {
+        timeControl: 'fixture/5+0',
+        requestId: 'first',
+      });
+      let row: OptimisticSearchRow | null = null;
+      const send = mock(async () => {});
+      await runOptimisticStop(
+        { ...h.reads, rawSearch: () => row },
+        {
+          ...h.commands,
+          send,
+          refresh: async () => {
+            row = searchRow('another', standing);
+          },
+        }
+      );
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(send).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          searchId: JSON.stringify(['alice', 'first']),
+        })
+      );
+    } finally {
+      h.dispose();
+    }
+  }
+);

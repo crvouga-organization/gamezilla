@@ -355,7 +355,11 @@ export function Playfield(
     'preparation' in props ? props.preparation : undefined
   );
   const ready = useStageReady(
-    untrack(() => (briefing.preparing ? 'after-controls' : 'immediate'))
+    untrack(() =>
+      briefing.preparing || props.source === 'match'
+        ? 'after-controls'
+        : 'immediate'
+    )
   );
   const plan = () => playfieldPlan(boardKind(props));
   return (

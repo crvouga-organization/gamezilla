@@ -305,6 +305,19 @@ function PrivateSetupPlace(
   );
 }
 
+function PlayStatus(props: { readonly match: Props }): JSX.Element {
+  return (
+    <Show
+      when={props.match.online}
+      fallback={
+        <MultiplayerOfflineLine finished={props.match.stage === 'finished'} />
+      }
+    >
+      {props.match.status}
+    </Show>
+  );
+}
+
 function PlayPlace(
   props: { readonly match: Props } & { readonly game: MultiplayerGameView }
 ): JSX.Element {
@@ -341,11 +354,7 @@ function PlayPlace(
             )}
           </Show>
         }
-        status={
-          <Show when={props.match.online} fallback={<MultiplayerOfflineLine />}>
-            {props.match.status}
-          </Show>
-        }
+        status={<PlayStatus match={props.match} />}
         game={held()}
         commands={props.match.commands}
         onMenu={() => setSheet('commands')}

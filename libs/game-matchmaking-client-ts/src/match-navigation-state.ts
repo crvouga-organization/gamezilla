@@ -10,6 +10,7 @@ export type MatchNavigationInput = {
   readonly participant: boolean;
   readonly searching: boolean;
   readonly playing: boolean;
+  readonly canCommand?: boolean;
   readonly leaveAction: 'abort' | 'resign' | null;
   readonly manyPlayers: boolean;
   readonly stop: () => Promise<void>;
@@ -20,12 +21,6 @@ export type MatchNavigationInput = {
   ) => Promise<boolean>;
 };
 
-function isLiveOngoing(
-  game: Pick<MultiplayerGame, 'outcome' | 'time_control'> | null | undefined
-): boolean {
-  return game?.outcome === 'ongoing' && !isDailyTimeControl(game.time_control);
-}
-
 function matchPlayingState(input: MatchNavigationInput) {
   const { game } = input;
   if (!game || !input.participant)
@@ -35,13 +30,17 @@ function matchPlayingState(input: MatchNavigationInput) {
     } as const;
   if (game.outcome !== 'ongoing')
     return { phase: 'finished', id: game.id } as const;
-  if (isDailyTimeControl(game.time_control))
+  if (
+    isDailyTimeControl(game.time_control) ||
+    !input.leaveAction ||
+    input.canCommand === false
+  )
     return {
       phase: 'watching',
       leave: () => input.onBackFromBoard(false),
     } as const;
   const action = input.leaveAction;
-  if (!action) return { phase: 'locked' } as const;
+
   return {
     phase: 'playing',
     id: game.id,
@@ -52,12 +51,12 @@ function matchPlayingState(input: MatchNavigationInput) {
 }
 
 export function matchNavigationState(input: MatchNavigationInput) {
-  if (!input.game && isLiveOngoing(input.stored))
-    return { phase: 'locked' } as const;
-  if (input.searching) return { phase: 'searching', stop: input.stop } as const;
-  if (!input.playing)
-    return input.participant && isLiveOngoing(input.game)
-      ? ({ phase: 'locked' } as const)
-      : ({ phase: 'setup' } as const);
+  if (!input.playing) return { phase: 'setup' } as const;
+  if (
+    input.searching &&
+    input.canCommand !== false &&
+    input.game?.outcome !== 'ongoing'
+  )
+    return { phase: 'searching', stop: input.stop } as const;
   return matchPlayingState(input);
 }

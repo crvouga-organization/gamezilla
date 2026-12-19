@@ -179,3 +179,28 @@ test('a new search cannot dismiss the previous round when stopped', () => {
   });
   expect(done.state.context).toEqual(initialPlayState.context);
 });
+
+test('a delayed projection after acknowledgement cannot trap Back or a replacement search', () => {
+  const entry = launchPlay('quickPlay');
+  const pending = confirm(back(observe(entry, playing).state)).state;
+  const acknowledged = observe(accept(pending), playing).state;
+  expect(transition(acknowledged, { type: 'back' })).toMatchObject({
+    effect: 'return',
+    id: 'first',
+    destination: 'menu',
+  });
+  const stopped = accept(back(observe(entry, search).state));
+  expect(observe(stopped, search).state.value).toBe('searching');
+});
+
+test('a stalled Stop or exit has a local escape without repeating the pending command', () => {
+  const entry = launchPlay('configure');
+  const stopping = back(observe(entry, search).state);
+  expect(transition(stopping, { type: 'back' }).effect).toBe('menu');
+  const pending = confirm(back(observe(entry, playing).state)).state;
+  const dismissed = back(pending);
+  expect(dismissed.value).toBe('playing');
+  expect(
+    transition(dismissed, { type: 'success', request: pending }).state
+  ).toBe(dismissed);
+});

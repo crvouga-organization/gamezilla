@@ -1,6 +1,7 @@
 import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { PlayConditions } from '@pkgs/game-ui-client-ts/game-subject';
 import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 import {
   MultiplayerLobbyPlace,
   type MultiplayerPlaceFrame,
@@ -37,13 +38,15 @@ export function MultiplayerSearchingView(
       target={props.target}
       notices={props.notices}
       dock={
-        <PreparationStep task="stop-search">
-          <MultiplayerStopSearch
-            multiple={props.search.players > 2}
-            offline={props.offline === true}
-            onStop={props.onStop}
-          />
-        </PreparationStep>
+        <Show when={!props.search.watching}>
+          <PreparationStep task="stop-search">
+            <MultiplayerStopSearch
+              multiple={props.search.players > 2}
+              offline={props.offline === true}
+              onStop={props.onStop}
+            />
+          </PreparationStep>
+        </Show>
       }
     >
       <PlayConditions
@@ -54,7 +57,7 @@ export function MultiplayerSearchingView(
       />
       <MultiplayerWaiting
         search={props.search}
-        you={props.you}
+        you={props.search.watching ? undefined : props.you}
         offline={props.offline}
       />
     </MultiplayerLobbyPlace>

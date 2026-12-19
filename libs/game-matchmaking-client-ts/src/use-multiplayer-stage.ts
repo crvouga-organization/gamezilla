@@ -164,19 +164,28 @@ export function useMultiplayerConfirm(
   const [choice, setChoice] = createSignal<{
     id: string;
     kind: MultiplayerConfirm;
+    submitted: boolean;
   } | null>(null);
   const confirming = () => {
     const selected = choice();
     if (!selected || selected.id !== data.game()?.id) return null;
+    if (selected.submitted && data.game()?.outcome !== 'ongoing') {
+      const reason = data.game()?.reason;
+      const expected =
+        selected.kind === 'abort'
+          ? reason === 'abort'
+          : reason === 'resignation' || reason === 'participant withdrew';
+      return expected ? selected.kind : null;
+    }
     const offered = leaveAction();
-    return offered === null || offered === selected.kind ? selected.kind : null;
+    return offered === selected.kind ? selected.kind : null;
   };
   return {
     confirming,
     open: (kind: MultiplayerConfirm): void => {
       const game = data.game();
       if (!game) return;
-      setChoice({ id: game.id, kind });
+      setChoice({ id: game.id, kind, submitted: false });
     },
     close: (): void => {
       setChoice(null);
@@ -189,6 +198,7 @@ export function useMultiplayerConfirm(
       const kind = confirming();
       const id = data.rawGame()?.id;
       if (!kind || !id || id !== choice()?.id) return;
+      setChoice({ id, kind, submitted: true });
       if (kind === 'abort') await controls.abort();
       else await controls.resign();
     },

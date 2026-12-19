@@ -166,6 +166,11 @@ export function FirstTurn(props: {
       pausedAt={props.pausedAt}
       onSecond={(left) => props.onSecond(left)}
       label={words()[current()]}
+      expiredLabel={
+        props.pausedAt === null
+          ? t`Checking result…`
+          : t`Reconnect to check the result`
+      }
       labelRoom={words()}
       dataSet={{ testid: 'multiplayer-first-move-countdown' }}
     />

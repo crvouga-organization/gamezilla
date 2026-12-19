@@ -157,7 +157,7 @@ function SeatTags(
           ready={setupReadySides(props.match.game).includes(props.match.side)}
         />
       </Show>
-      <Show when={!props.match.own}>
+      <Show when={!props.match.own && !props.match.game.red_id}>
         <AccountAutomationLabel profileId={props.profileId} />
       </Show>
       <Show

@@ -17,6 +17,7 @@ import {
   useTurnGames,
 } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
@@ -215,7 +216,7 @@ function MatchBoard(
   );
 }
 
-function useMultiplayerScreen(props: ScreenProps) {
+function useClockReconciliation(props: ScreenProps) {
   const sync = useSyncEngine();
   useDeadlineSettle({
     game: props.data.current,
@@ -224,6 +225,10 @@ function useMultiplayerScreen(props: ScreenProps) {
     settle: props.controls.settle,
     refresh: sync.refreshQueries,
   });
+}
+
+function useMultiplayerScreen(props: ScreenProps) {
+  useClockReconciliation(props);
   const { denial, pending } = useMultiplayerAccess(
     props.data,
     props.controls.unfinishedLoading
@@ -262,7 +267,11 @@ function useMultiplayerScreen(props: ScreenProps) {
       props.controls,
       () => gameView()?.leave ?? null
     ),
-    search: useMultiplayerSearch(props.data.search, props.data.ratings),
+    search: useMultiplayerSearch(
+      props.data.search,
+      props.data.ratings,
+      props.data.seeksForSpace
+    ),
     ratings: useMultiplayerRatings(props.data.gameId, props.data.ratings),
     hand: useMultiplayerHand(props.data.game, props.data.myId),
     setup: useMultiplayerPrivateSetup(props.data.game, props.data.myId),
@@ -304,11 +313,15 @@ function useMatchNavigation(
   screen: ReturnType<typeof useMultiplayerScreen>
 ) {
   const { data, controls } = props;
+  const sync = useSyncEngine();
+  const session = useSpaceSessionStatus();
   return usePlayNavigation(
     () =>
       matchNavigationState({
         game: data.game() ?? null,
         stored: data.stored() ?? null,
+        canCommand:
+          sync.status().online && !session?.readOnly && !session?.checking,
         participant: data.participant(),
         searching: searchingHere(data),
         playing: multiplayerPlaying(screen.stage()),

@@ -104,3 +104,87 @@ test("a reopened live game's ongoing stored row waits for its match room", () =>
   ).toBe(false);
   expect(awaitsMatchRoom(null, true, rules)).toBe(false);
 });
+
+test('a room cannot reopen a settled board even at a higher revision', () => {
+  for (const outcome of [
+    'aborted',
+    'draw',
+    'white',
+    'black',
+    'red',
+    'blue',
+  ] as const) {
+    for (const revision of [0, 1, 2])
+      expect(
+        matchingMultiplayerRoomGame(
+          { id: 'm', revision: 1, outcome },
+          liveRoom('m', revision)
+        )
+      ).toBeNull();
+  }
+});
+
+test('a delayed room snapshot cannot send ready players back to private setup', () => {
+  const room = liveRoom('private', 0);
+  const current = { id: room.id, revision: 0, setup_ready: 'white,black' };
+  for (const setup_ready of ['', 'white', 'black']) {
+    expect(
+      matchingMultiplayerRoomGame(current, { ...room, setup_ready })
+    ).toBeNull();
+  }
+  const ready = { ...room, setup_ready: current.setup_ready };
+  expect(matchingMultiplayerRoomGame(current, ready)).toBe(ready);
+});
+
+test('a stale room cannot undo a pause or resume at the same move', () => {
+  const game = { id: 'interrupted', revision: 2 };
+  const playing = liveRoom(game.id, game.revision);
+  const paused = { ...playing, paused_at_ms: 5000 };
+  expect(
+    matchingMultiplayerRoomGame({ ...game, paused_at_ms: 5000 }, playing)
+  ).toBeNull();
+  expect(
+    matchingMultiplayerRoomGame({ ...game, paused_at_ms: null }, paused)
+  ).toBeNull();
+  expect(
+    matchingMultiplayerRoomGame({ ...game, paused_at_ms: 5000 }, paused)
+  ).toBe(paused);
+});
+
+test('a delayed room cannot reset the running clock before a warning', () => {
+  const room = { ...liveRoom('clock', 2), clock_at_ms: 1000, white_ms: 120000 };
+  const current = {
+    id: room.id,
+    revision: 2,
+    clock_at_ms: 2000,
+    white_ms: 11000,
+  };
+  expect(matchingMultiplayerRoomGame(current, room)).toBeNull();
+  expect(
+    matchingMultiplayerRoomGame(current, { ...room, clock_at_ms: 2000 })
+  ).toBeNull();
+  const next = { ...room, revision: 3, clock_at_ms: 3000 };
+  expect(matchingMultiplayerRoomGame(current, next)).toBe(next);
+});
+
+test('stale offers cannot hide a new decision or revive a declined one', () => {
+  const room = liveRoom('offers', 2);
+  const game = { id: room.id, revision: room.revision };
+  for (const [saved, delayed] of [
+    ['bob', ''],
+    ['', 'bob'],
+  ] as const) {
+    expect(
+      matchingMultiplayerRoomGame(
+        { ...game, outcome: 'ongoing', draw_offer_by: saved },
+        { ...room, draw_offer_by: delayed }
+      )
+    ).toMatchObject({ draw_offer_by: saved, execution: room.execution });
+    expect(
+      matchingMultiplayerRoomGame(
+        { ...game, outcome: 'draw', rematch_offer_by: saved },
+        { ...room, outcome: 'draw', rematch_offer_by: delayed }
+      )
+    ).toMatchObject({ rematch_offer_by: saved });
+  }
+});

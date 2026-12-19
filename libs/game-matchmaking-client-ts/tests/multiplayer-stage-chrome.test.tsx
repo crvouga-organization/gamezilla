@@ -116,7 +116,7 @@ test('offline, the search holds still: a still mark, its words, and Stop held ba
   expect(
     container.querySelector('[data-component="GameSearchStage"] h2')
       ?.textContent
-  ).toBe('Search paused');
+  ).toBe('Offline');
   expect(screen.getByTestId('multiplayer-waiting-offline')).toBeTruthy();
   expect(screen.getByTestId('multiplayer-stop').hasAttribute('disabled')).toBe(
     true
@@ -173,3 +173,31 @@ test('while the final position is held, every command stays put and held back', 
   view.advance(600);
   expect(leave()).toBeNull();
 });
+
+test.each([true, false])(
+  'watching a host search never lends the visitor a seat or Stop (online %s)',
+  (online) => {
+    mountScreen({
+      stage: 'searching',
+      props: {
+        online,
+        you: YOU,
+        search: {
+          watching: true,
+          players: 4,
+          gameName: 'Chess',
+          gameId: games.chess,
+          timeControl: '5+0',
+          seconds: 10,
+        },
+      },
+    });
+    expect(screen.queryByTestId('multiplayer-stop')).toBeNull();
+    expect(screen.queryByTestId('multiplayer-search-seat')).toBeNull();
+    expect(
+      screen.getByTestId(
+        online ? 'multiplayer-watching-search' : 'multiplayer-waiting-offline'
+      ).textContent
+    ).toContain('host');
+  }
+);

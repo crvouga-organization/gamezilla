@@ -140,8 +140,10 @@ function stopTargetAfterRefresh(
   tracked: ActiveSearchSession
 ): { readonly searchId: string | null } {
   const after = reads.rawSearch();
-  if (after !== null && after.search_id !== session.lastStoppedId) {
-    if (after.standing === 'waiting') return { searchId: after.search_id };
+  if (
+    after?.search_id === tracked.expectedSearchId &&
+    after.standing !== 'waiting'
+  ) {
     session.active = null;
     return { searchId: null };
   }
@@ -283,6 +285,7 @@ async function runSearchingStep(
   if (preparation === 'reuse') {
     if (isSuperseded(queue, goal)) return finishSuperseded(goal, false);
     optimistic.finishSearchReconcile(goal.token, {
+      expectedSearchId: session.active?.expectedSearchId,
       replacedSearchId: session.lastStoppedId,
     });
     queue.desired = null;
@@ -301,6 +304,7 @@ async function runSearchingStep(
   };
   if (isSuperseded(queue, goal)) return finishSuperseded(goal, false);
   optimistic.finishSearchReconcile(goal.token, {
+    expectedSearchId: session.active?.expectedSearchId,
     replacedSearchId: session.lastStoppedId,
   });
   queue.desired = null;
@@ -318,16 +322,28 @@ async function drainSearchGoals(
       const goal = queue.desired;
       if (goal === null) break;
       queue.inFlightToken = goal.token;
-      const done =
-        goal.kind === 'searching'
-          ? await runSearchingStep(optimistic, queue, goal)
-          : await runStoppingStep(optimistic, queue, goal);
+      let done: boolean;
+      try {
+        done =
+          goal.kind === 'searching'
+            ? await runSearchingStep(optimistic, queue, goal)
+            : await runStoppingStep(optimistic, queue, goal);
+      } catch (error) {
+        done = failGoal(optimistic, queue, goal, error);
+      }
       queue.inFlightToken = null;
-      if (done) break;
+      if (done && queue.desired === null) break;
     }
   } finally {
     queue.inFlightToken = null;
     queue.running = false;
+    if (queue.desired !== null)
+      failGoal(
+        optimistic,
+        queue,
+        queue.desired,
+        new Error('Too many search changes. Please try again.')
+      );
   }
 }
 

@@ -3,6 +3,21 @@ Feature: Abort a matched game before it begins
   When a matched game has not really begun, people want to abort it with no
   result, so nobody loses a game that never began.
 
+  Round transitions
+  Reopening a game restores the latest accepted position and readiness. Delayed updates cannot undo a setup or a result.
+
+  • Private setup — Each choice marks one player ready. Only that player sees the arrangement. The last choice starts the opening turn.
+  • Opening — Each move advances the turn. Play begins after one opening turn per seat. In simulations, play begins when the game session starts.
+  • Setup or opening — Abort ends the game without changing ratings. Resign is unavailable. Missing the deadline aborts a pair or draws a larger group. Setup allows 120 seconds and the first move allows 30 seconds unless a daily interval applies.
+  • Playing — A legal move advances play or ends the game. Abort is unavailable. Resignation or running out of time gives the other player a win, except that a larger group draws and a player who cannot win on time draws.
+  • Any active phase — A pending draw offer preserves play. Unanimous agreement ends the game in a draw. Declining clears the offer.
+  • Interruption — Resolve overdue clocks before pausing. Resume the previous phase without spending the paused time.
+  • Leaving at or after the deadline — The clock decides the result once. At zero, check the result until it arrives. Untimed games have no turn deadline.
+  • Finished or aborted — Keep the result on late or repeated requests. Close stale prompts. Never turn consent to abort into consent to resign. Back stays available while the result arrives.
+  • Finished — A unanimous rematch starts a new round. Declining keeps the result. An aborted game has no rematch.
+
+  Other requests leave the state unchanged. Simulations follow their game session’s rules for disconnection and completion.
+
   Rule: In a game with turns, either person may abort the matched game until both people have made their first move
 
     Scenario: The second side aborts before either first move

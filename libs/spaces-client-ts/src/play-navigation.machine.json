@@ -40,8 +40,9 @@
       }
     },
     "stopping": {
-      "tags": ["play", "locked"],
+      "tags": ["play"],
       "on": {
+        "back": { "target": "menu", "actions": "menu" },
         "board.searching": {},
         "board.setup": {},
         "success": "stopped",
@@ -50,7 +51,7 @@
     },
     "stopped": {
       "tags": ["play", "locked"],
-      "on": { "board.searching": {}, "board.setup": "returning" }
+      "on": { "board.searching": "searching", "board.setup": "returning" }
     },
     "watching": {
       "tags": ["play"],
@@ -76,6 +77,8 @@
     "submitting": {
       "tags": ["play", "locked", "dialog"],
       "on": {
+        "back": "playing",
+        "cancel": "playing",
         "board.playing": { "guard": "sameRound" },
         "board.finished": { "guard": "sameRound" },
         "board.locked": {},
@@ -86,8 +89,9 @@
       }
     },
     "accepted": {
-      "tags": ["play", "locked"],
+      "tags": ["play"],
       "on": {
+        "back": "returning",
         "board.playing": { "guard": "sameRound" },
         "board.locked": {},
         "board.finished": { "guard": "sameRound", "target": "returning" },
