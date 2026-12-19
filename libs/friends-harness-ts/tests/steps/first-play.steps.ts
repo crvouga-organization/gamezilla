@@ -31,7 +31,7 @@ Then('{actor} can choose a sign-in method', async (w, actor: Actor) => {
   await w.s.until((s) => visible(s, actor, [Handles.authMethodGoogle]));
 });
 When(
-  '{actor} adds {actor} from the suggested players',
+  '{actor} sends {actor} a friend request from the suggested players',
   async (w, actor: Actor, other: Actor) => {
     await w.s.apply(openFriendsList, actor);
     await w.s.apply(addSuggestion, actor, other);

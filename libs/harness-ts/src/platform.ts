@@ -218,7 +218,7 @@ const signUpWithoutName = scenarioAction({
   },
 });
 Given(
-  '{actor} signs up without choosing a username',
+  '{actor} signs in for the first time without choosing a username',
   async (w, actor: Actor) => {
     await w.s.apply(signUpWithoutName, actor);
   }
