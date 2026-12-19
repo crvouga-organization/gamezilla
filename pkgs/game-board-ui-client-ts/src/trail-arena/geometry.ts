@@ -45,13 +45,20 @@ export function glideTip(rider: Glided) {
 
 export function withoutGlidingHeads(
   cells: string,
-  board: { readonly riders: readonly Indexed[]; readonly width: number }
+  board: {
+    readonly riders: readonly Indexed[];
+    readonly width: number;
+    readonly height?: number;
+  }
 ): string {
+  const height = board.height ?? Math.floor(cells.length / board.width);
   let masked = cells;
   for (const rider of board.riders) {
     const from = glideFrom(rider);
     if (from === undefined) continue;
     for (const cell of [rider, from]) {
+      if (cell.x < 0 || cell.y < 0 || cell.x >= board.width || cell.y >= height)
+        continue;
       const at = cell.y * board.width + cell.x;
       if (owner(masked.charCodeAt(at)) !== rider.index) continue;
       masked = `${masked.slice(0, at)}.${masked.slice(at + 1)}`;

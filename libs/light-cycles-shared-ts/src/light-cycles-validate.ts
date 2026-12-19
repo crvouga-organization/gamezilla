@@ -1,11 +1,12 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { driveSchema } from './light-cycles-arcade';
 import {
   type LightCyclesConfig,
   type LightCyclesRiderCount,
   type LightCyclesSeat,
   lightCyclesSeatLayout,
 } from './light-cycles-config';
-import { validCourse } from './light-cycles-course';
+import { stormSnapshot, validCourse } from './light-cycles-course';
 import { isReversal } from './light-cycles-heading';
 import { lightCyclesLeader, reachedTarget } from './light-cycles-round';
 import {
@@ -78,6 +79,7 @@ function validTurns(rider: LightCyclesRider, maxQueuedTurns: number): boolean {
 function validRiders(state: LightCyclesState, config: LightCyclesConfig) {
   const cells = new Set<number>();
   for (const rider of state.riders) {
+    if (!validDrive(state, rider)) return false;
     if (!count(rider.x, 0, state.width - 1)) return false;
     if (!count(rider.y, 0, state.height - 1)) return false;
     const index = rider.y * state.width + rider.x;
@@ -122,7 +124,12 @@ function validScores(state: LightCyclesState): boolean {
 }
 
 function validCountdown(state: LightCyclesState, config: LightCyclesConfig) {
-  const start = lightCyclesRoundStart(state.seats, config, state.round);
+  const start = lightCyclesRoundStart(
+    state.seats,
+    { width: state.width, height: state.height },
+    state.round,
+    state.trailLimit
+  );
   return (
     state.phaseTick < config.countdownTicks &&
     state.trails === start.trails &&
@@ -178,17 +185,75 @@ function validPhase(state: LightCyclesState, config: LightCyclesConfig) {
   );
 }
 
+function validStorm(state: LightCyclesState): boolean {
+  const storm = stormSnapshot(state);
+  if (state.storm === undefined)
+    return (
+      !storm.active || state.phase !== 'running' || storm.expectedInset === 0
+    );
+  if (!storm.active || state.phase === 'countdown') return false;
+  if (!count(state.storm, 1, storm.maxInset)) return false;
+  return state.phase !== 'running' || state.storm === storm.expectedInset;
+}
+
+function validRiderTail(
+  state: LightCyclesState,
+  history: readonly number[],
+  index: number,
+  limit: number
+): boolean {
+  if (history.length < 1 || history.length > limit) return false;
+  const rider = present(state.riders[index], 'state.riders[index]');
+  const mark = trailMark(rider.seat);
+  const head = rider.y * state.width + rider.x;
+  if (history.at(-1) !== head) return false;
+  const seen = new Set<number>();
+  for (const cell of history) {
+    if (!count(cell, 0, state.trails.length - 1)) return false;
+    if (seen.has(cell) || state.trails[cell] !== mark) return false;
+    seen.add(cell);
+  }
+  return true;
+}
+
+function validTails(state: LightCyclesState): boolean {
+  if (state.trailLimit === undefined) return state.tails === undefined;
+  if (state.tails === undefined || state.tails.length !== state.seats.length)
+    return false;
+  let total = 0;
+  for (let index = 0; index < state.tails.length; index++) {
+    const history = present(state.tails[index], 'state.tails[index]');
+    if (!validRiderTail(state, history, index, state.trailLimit)) return false;
+    total += history.length;
+  }
+  let painted = 0;
+  for (const cell of state.trails) if (cell !== '.') painted++;
+  return total === painted;
+}
+
+function validGlide({ glide }: LightCyclesState) {
+  return glide === undefined || (glide >= 0 && glide <= 1);
+}
 export function isValidLightCyclesState(
   state: LightCyclesState,
   config: LightCyclesConfig
 ): boolean {
   return (
-    (state.glide === undefined || (state.glide >= 0 && state.glide <= 1)) &&
+    validGlide(state) &&
     validShape(state, config) &&
     validCourse(state) &&
+    validStorm(state) &&
     validRiders(state, config) &&
+    validTails(state) &&
     validCrashes(state) &&
     validScores(state) &&
     validPhase(state, config)
   );
+}
+
+function validDrive(state: LightCyclesState, rider: LightCyclesRider) {
+  const d = rider.drive;
+  if (!d) return true;
+  if (!state.powers || !driveSchema.safeParse(d).success) return false;
+  return (d.power === 'ghost' || d.power === 'overdrive') === d.duration > 0;
 }

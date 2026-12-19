@@ -11,7 +11,7 @@ import {
   lightCyclesResult,
   lightCyclesRound,
 } from '@libs/light-cycles-shared-ts/light-cycles-result';
-import { retireLightCyclesRider } from '@libs/light-cycles-shared-ts/light-cycles-retire';
+import { retireLightCyclesRider } from '@libs/light-cycles-shared-ts/light-cycles-round';
 import { lightCyclesStarts } from '@libs/light-cycles-shared-ts/light-cycles-spawns';
 import {
   initialLightCyclesState,
