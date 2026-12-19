@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { useClipboard } from '@pkgs/device-client-ts/solid';
+import { GameActivity } from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
@@ -263,6 +264,55 @@ function lineNotation(entry: Entry) {
   const notation =
     moves.map((move) => move.san).join(' ') || t`Unavailable line`;
   return { notation, available: moves.length > 0 };
+}
+
+export function StudyLoadFailure(props: {
+  book: StudyBook;
+  onExit: () => void;
+}): JSX.Element {
+  return (
+    <Show when={props.book.loadFailed()}>
+      <GameActivity activity="study" name={t`Study`} finish={props.onExit}>
+        <Section purpose="actions">
+          <Narrative purpose="instruction" update="event">
+            <Trans>
+              Couldn’t load your saved lines. Retry to open this study without
+              replacing them.
+            </Trans>
+          </Narrative>
+          <Action label={t`Retry loading`} run={props.book.retryLoad} />
+        </Section>
+      </GameActivity>
+    </Show>
+  );
+}
+
+export function StudySaveWarning(props: {
+  book: StudyBook;
+  retry?: boolean;
+  leave?: (() => void) | undefined;
+}): JSX.Element {
+  return (
+    <Show when={props.book.saveFailed()}>
+      <Narrative purpose="instruction" update="event">
+        {props.retry
+          ? t`Changes couldn’t be saved on this device. Retry before leaving. You can also copy moves and notes as PGN from the analysis board.`
+          : t`Changes not saved. Open My lines to retry.`}
+      </Narrative>
+      <Show when={props.retry}>
+        <Action label={t`Retry save`} run={props.book.retrySave} />
+      </Show>
+      <Show when={props.leave} keyed>
+        {(leave) => (
+          <Action
+            purpose="alternative"
+            label={t`Leave without saving`}
+            run={leave}
+          />
+        )}
+      </Show>
+    </Show>
+  );
 }
 
 export function UndoRemoval(props: { book: StudyBook }): JSX.Element {

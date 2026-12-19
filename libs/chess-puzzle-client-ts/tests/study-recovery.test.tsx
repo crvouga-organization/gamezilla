@@ -1,0 +1,180 @@
+import { expect, test } from 'bun:test';
+import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { fireEvent, waitFor } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
+import { chessSavedKv } from '../src/chess-saved-preferences.example';
+import { importPgn } from '../src/study-pgn';
+import { branch, note } from './study-fixture';
+import { session, studyView } from './study-view';
+
+const key = asKeyword('chess.study/lines-v1');
+
+test('Done waits for the latest import and requires explicit exit if saving fails', async () => {
+  const kv = chessSavedKv({});
+  const pending = Promise.withResolvers<void>();
+  let exits = 0;
+  const view = studyView(
+    {
+      ...kv,
+      put: (input, value) =>
+        input === key ? pending.promise : kv.put(input, value),
+    },
+    undefined,
+    undefined,
+    () => {
+      exits += 1;
+    }
+  );
+  try {
+    (await view.findByTestId('study-lines')).click();
+    flush();
+    view.getByText('Import or export PGN').click();
+    flush();
+    fireEvent.input(view.getByRole('textbox', { name: 'Study PGN' }), {
+      target: { value: '1. e4 e5' },
+    });
+    flush();
+    view.getByText('Import and analyze').click();
+    flush();
+    view.getByRole('button', { name: 'Done' }).click();
+    flush();
+    expect(exits).toBe(0);
+    pending.reject(new Error('Storage full'));
+    const leave = await view.findByRole('button', {
+      name: 'Leave without saving',
+    });
+    expect(exits).toBe(0);
+    leave.click();
+    flush();
+    expect(exits).toBe(1);
+  } finally {
+    view.unmount();
+  }
+});
+
+test('a closed study cannot undo a removal over a new study on the same device', async () => {
+  const kv = chessSavedKv({});
+  const first = await session(kv);
+  first.book.save(branch('e2e4'));
+  flush();
+  const saved = first.book.entries()[0];
+  if (!saved) throw new Error('Missing line');
+  first.book.remove(saved);
+  flush();
+  first.close();
+  const second = await session(kv);
+  second.book.save(branch('d2d4'));
+  flush();
+  first.book.undoRemoval();
+  flush();
+  second.close();
+  const current = await session(kv);
+  try {
+    expect(current.book.entries()).toEqual([branch('d2d4')]);
+  } finally {
+    current.close();
+  }
+});
+
+test('a conflicting or identical import preserves undo until a new line replaces the removal', async () => {
+  const { book, close } = await session();
+  const load = (pgn: string) => book.importLines(importPgn(pgn) ?? []);
+  try {
+    expect(load('1.e4 {Centre} e5 (1...c5)')).toBe(true);
+    flush();
+    const first = book.entries()[0];
+    if (!first) throw new Error('Missing line');
+    book.remove(first);
+    flush();
+    expect(load('1.e4 {Conflict} e5')).toBe(false);
+    flush();
+    expect(book.lastRemoved()).toBe(first);
+    expect(load('1.e4 {Centre} c5')).toBe(true);
+    flush();
+    expect(book.lastRemoved()).toBe(first);
+    expect(load('1.e4 e5 {New idea}')).toBe(true);
+    flush();
+    expect(book.lastRemoved()).toBeUndefined();
+    book.undoRemoval();
+    flush();
+    expect(book.entries()).toEqual([
+      {
+        ...branch('e2e4', 'e7e5'),
+        notes: { 1: note('Centre'), 2: note('New idea') },
+      },
+      { ...branch('e2e4', 'c7c5'), notes: { 1: note('Centre') } },
+    ]);
+  } finally {
+    close();
+  }
+});
+
+test('a failed load protects saved lines until the player retries', async () => {
+  const kv = chessSavedKv({});
+  const seed = await session(kv);
+  seed.book.save(branch('e2e4'));
+  flush();
+  seed.close();
+  let blocked = true;
+  const view = studyView({
+    ...kv,
+    get: (input) =>
+      blocked && input === key
+        ? Promise.reject(new Error('Storage unavailable'))
+        : kv.get(input),
+  });
+  try {
+    const retry = await view.findByRole('button', { name: 'Retry loading' });
+    expect(view.queryByTestId('study-lines')).toBeNull();
+    blocked = false;
+    retry.click();
+    flush();
+    (await view.findByTestId('study-lines')).click();
+    flush();
+    expect(view.getByText('1. e4')).toBeVisible();
+  } finally {
+    view.unmount();
+  }
+});
+
+test('a failed comment save stays editable and retries the latest text before exit', async () => {
+  const kv = chessSavedKv({});
+  const seed = await session(kv);
+  seed.book.save(branch('e2e4'));
+  flush();
+  seed.close();
+  let blocked = true;
+  const view = studyView({
+    ...kv,
+    put: (input, value) =>
+      blocked && input === key
+        ? Promise.reject(new Error('Storage full'))
+        : kv.put(input, value),
+  });
+  try {
+    (await view.findByTestId('study-lines')).click();
+    flush();
+    view.getByText('1. e4').click();
+    flush();
+    const field = view.getByRole('textbox', { name: 'Comment on 1. e4' });
+    fireEvent.input(field, { target: { value: 'Draft' } });
+    flush();
+    const retry = await view.findByRole('button', { name: 'Retry save' });
+    expect(view.queryByText(/latest 48 lines/)).toBeNull();
+    fireEvent.input(field, { target: { value: 'Final note' } });
+    flush();
+    blocked = false;
+    retry.click();
+    flush();
+    await waitFor(() => expect(view.queryByText('Retry save')).toBeNull());
+    expect(field).toHaveValue('Final note');
+  } finally {
+    view.unmount();
+  }
+  const after = await session(kv);
+  try {
+    expect(after.book.entries()[0]?.notes?.[1]).toEqual(note('Final note'));
+  } finally {
+    after.close();
+  }
+});

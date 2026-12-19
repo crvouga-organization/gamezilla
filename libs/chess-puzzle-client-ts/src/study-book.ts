@@ -2,16 +2,16 @@ import { parseFen } from '@pkgs/chess-rules-shared-ts/fen';
 import { parseUci } from '@pkgs/chess-rules-shared-ts/uci';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import {
-  createKvState,
   type KvStateSetter,
   useKvOptional,
 } from '@pkgs/kv-root-client-ts/solid';
+import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
 import {
   jsonKvCodec,
   type KvStateCodec,
 } from '@pkgs/kv-root-shared-ts/kv-state-codec';
 import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { createSignal, untrack } from 'solid-js';
+import { createSignal, onCleanup, untrack } from 'solid-js';
 import { play, type StudyMove } from './study-lines';
 import {
   indexNotes,
@@ -202,9 +202,18 @@ function combine(book: readonly Entry[], lines: readonly Entry[]) {
   );
   const next = retainNames(book, inserted);
   if (!index.size) return next;
-  return next.map((entry) =>
+  const merged = next.map((entry) =>
     entry.result === 'branch' ? withNotes(entry, notesFor(entry, index)) : entry
   );
+  if (
+    next === book &&
+    merged.every(
+      (entry, i) =>
+        JSON.stringify(entry.notes) === JSON.stringify(book[i]?.notes)
+    )
+  )
+    return book;
+  return merged;
 }
 
 export function remember(
@@ -272,15 +281,104 @@ function recordTraining(
   );
 }
 
-function useStudyStorage() {
-  const persistent = useKvOptional() !== undefined;
-  const [ready, setReady] = createSignal(!persistent);
-  const [entries, persist] = createKvState<readonly Entry[]>({
-    key: asKeyword('chess.study/lines-v1'),
-    default: [],
-    codec: studyCodec,
-    onHydrated: () => setReady(true),
+const studyKey = asKeyword('chess.study/lines-v1');
+type Book = readonly Entry[];
+
+function useStudyLoader(kv: Kv | undefined, accept: (book: Book) => void) {
+  let loaded = !kv;
+  const [ready, setReady] = createSignal(loaded);
+  const [loadFailed, setLoadFailed] = createSignal(false);
+  let disposed = false;
+  let loading = false;
+  onCleanup(() => {
+    disposed = true;
   });
+  async function load() {
+    if (!kv || disposed || loading || loaded) return;
+    loading = true;
+    try {
+      const record = await kv.get(studyKey);
+      if (disposed) return;
+      const book = record === null ? [] : studyCodec.decode(record);
+      if (!book) {
+        setLoadFailed(true);
+        return;
+      }
+      accept(book);
+      loaded = true;
+      setLoadFailed(false);
+      setReady(true);
+    } catch {
+      if (!disposed) setLoadFailed(true);
+    } finally {
+      loading = false;
+    }
+  }
+  queueMicrotask(() => void load());
+  return {
+    ready,
+    loadFailed,
+    retryLoad: () => void load(),
+    active: () => !disposed && loaded,
+  };
+}
+
+function useStudyPersistence() {
+  const kv = useKvOptional();
+  let latest: Book = [];
+  const [entries, setEntries] = createSignal(latest);
+  const [saveFailed, setSaveFailed] = createSignal(false);
+  const accept = (book: Book) => {
+    latest = book;
+    setEntries(book);
+  };
+  const { active, ...load } = useStudyLoader(kv, accept);
+  let pending: Promise<boolean> | undefined;
+  async function save(storage: Kv) {
+    try {
+      await storage.put(studyKey, studyCodec.encode(latest));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  const retrySave = () => {
+    if (!kv || !active()) return;
+    const request = save(kv);
+    pending = request;
+    void request.then((ok) => {
+      if (active() && request === pending) setSaveFailed(!ok);
+    });
+  };
+  const persist: KvStateSetter<Book> = (update) => {
+    if (!active()) return;
+    const next = typeof update === 'function' ? update(latest) : update;
+    if (next === latest) return;
+    accept(next);
+    retrySave();
+  };
+  const finish = (exit: () => void, warn: () => void) => {
+    const request = pending;
+    if (!request) return exit();
+    void request.then((ok) => {
+      if (!active() || request !== pending) return;
+      if (ok) exit();
+      else warn();
+    });
+  };
+  return {
+    ...load,
+    persistent: !!kv,
+    entries,
+    persist,
+    retrySave,
+    saveFailed,
+    finish,
+  };
+}
+
+function useStudyStorage() {
+  const { persist, ...storage } = useStudyPersistence();
   const removals: { entry: Entry; index: number }[] = [];
   const [lastRemoved, setLastRemoved] = createSignal<Entry>();
   const write: KvStateSetter<readonly Entry[]> = (update) => {
@@ -308,9 +406,7 @@ function useStudyStorage() {
   };
   return {
     write,
-    entries,
-    ready,
-    persistent,
+    ...storage,
     remove,
     undoRemoval,
     lastRemoved,

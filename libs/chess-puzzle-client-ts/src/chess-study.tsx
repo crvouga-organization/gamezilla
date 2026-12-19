@@ -24,6 +24,8 @@ import {
   StudyCopy,
   StudyFen,
   StudyImport,
+  StudyLoadFailure,
+  StudySaveWarning,
   UndoRemoval,
   useGamePicker,
 } from './study-annotation';
@@ -101,7 +103,11 @@ function StudyBoard(props: { state: StudyState }): JSX.Element {
   );
 }
 
-function StudyStatus(props: { state: StudyState }): JSX.Element {
+function StudyStatus(props: {
+  state: StudyState;
+  book: StudyBook;
+  leave: (() => void) | undefined;
+}): JSX.Element {
   const s = props.state;
   const turn = () =>
     s.fen().split(' ')[1] === 'w' ? t`White to move` : t`Black to move`;
@@ -115,6 +121,7 @@ function StudyStatus(props: { state: StudyState }): JSX.Element {
   };
   return (
     <Section purpose="announcement">
+      <StudySaveWarning book={props.book} leave={props.leave} />
       <Narrative purpose="instruction">{message()}</Narrative>
       <Show
         when={s.rehearsal}
@@ -364,11 +371,13 @@ function Library(props: { readonly puzzle: ActiveProps }): JSX.Element {
           </Show>
         </Show>
       </Show>
-      <Narrative purpose="metadata">
-        {props.puzzle.book.persistent
-          ? t`The latest 48 lines and results are saved on this device. Practice is unrated.`
-          : t`Session only. Practice is unrated.`}
-      </Narrative>
+      <Show when={!props.puzzle.book.saveFailed()}>
+        <Narrative purpose="metadata">
+          {props.puzzle.book.persistent
+            ? t`The latest 48 lines and results are saved on this device. Practice is unrated.`
+            : t`Session only. Practice is unrated.`}
+        </Narrative>
+      </Show>
     </Section>
   );
 }
@@ -507,6 +516,7 @@ function StudyAside(props: ActiveProps): JSX.Element {
   const s = props.state;
   return (
     <Section purpose="workflow">
+      <StudySaveWarning book={props.book} retry />
       <Show when={!s.practice}>
         <RehearsalStart
           entries={savedBranches(props.book.entries(), s.line.position)}
@@ -544,15 +554,22 @@ function Workspace(
   props: StudyProps & { session: Session; onExit: () => void }
 ): JSX.Element {
   const s = useStudySession(props.session, props.book);
+  const [leaving, setLeaving] = createSignal(false);
   return (
     <GameActivity
       activity="study"
       name={s.branch()?.lineName ?? s.line.title}
-      finish={props.onExit}
+      finish={() => props.book.finish(props.onExit, () => setLeaving(true))}
     >
       <GuidedPlay
         task="study"
-        objective={<StudyStatus state={s} />}
+        objective={
+          <StudyStatus
+            state={s}
+            book={props.book}
+            leave={leaving() ? props.onExit : undefined}
+          />
+        }
         commands={
           <Show
             when={s.practice}
@@ -615,7 +632,10 @@ export function ChessStudy(props: GameStudyProps): JSX.Element {
     return line ? { line, practice: true } : analysis(START);
   };
   return (
-    <Show when={book.ready()}>
+    <Show
+      when={book.ready()}
+      fallback={<StudyLoadFailure book={book} onExit={props.onExit} />}
+    >
       {(_ready) => {
         const start = untrack(initial);
         return (
