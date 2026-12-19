@@ -10,3 +10,10 @@ T3 Code → Localhost → Tools
 Play on any phone | iPhone beta · open your invite after installing
 ---|---
 ![Play](.github/assets/phone.png) | ![TestFlight](.github/assets/testflight.png)
+
+## Social videos
+
+After `bun install`, run `bun run marketing` with FFmpeg on your PATH.
+Each run saves one 12-second vertical Numberlink challenge with sound to
+`dist/marketing/`. Set `MARKETING_NAME` to override the configured brand.
+Keep previous clips there to skip repeats across the 64 puzzles. Nothing is posted automatically.
