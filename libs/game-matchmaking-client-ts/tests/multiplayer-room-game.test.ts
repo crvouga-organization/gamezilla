@@ -104,3 +104,10 @@ test("a reopened live game's ongoing stored row waits for its match room", () =>
   ).toBe(false);
   expect(awaitsMatchRoom(null, true, rules)).toBe(false);
 });
+
+test('an old room cannot reopen an aborted game at the same move revision', () => {
+  const current = { id: 'aborted', revision: 0, outcome: 'aborted' } as const;
+  expect(
+    matchingMultiplayerRoomGame(current, liveRoom(current.id, 0))
+  ).toBeNull();
+});

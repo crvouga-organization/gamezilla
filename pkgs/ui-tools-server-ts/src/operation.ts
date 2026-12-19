@@ -12,6 +12,22 @@ export type ToolView =
   | ToolContent
   | { task: 'repository'; brand: string; repo: string; operation: ToolContent };
 export type ToolContent =
+  | {
+      task: 'google-ads';
+      repo: string;
+      brand: string;
+      domain: string;
+      android: string;
+      ios: string;
+      values: Record<string, string>;
+      enabled: boolean;
+      changes?: readonly {
+        name: string;
+        scope: string;
+        before: string;
+        after: string;
+      }[];
+    }
   | string
   | {
       task: 'report';

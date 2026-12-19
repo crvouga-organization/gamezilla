@@ -1,4 +1,9 @@
+import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
+import {
+  type RewardProvider,
+  RewardProviderRoot,
+} from '@pkgs/device-client-ts/solid';
 import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
 import { HouseIcon } from '@pkgs/ui-root-client-ts/icons-opening';
 import {
@@ -18,6 +23,7 @@ import {
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { finishOpeningAfterFonts } from '@pkgs/ui-root-shared-ts/fonts';
 import type { JSX } from '@solidjs/web';
+import type { ParentProps } from 'solid-js';
 import {
   createMemo,
   createSignal,
@@ -445,5 +451,34 @@ export function OpeningWorkspace<T extends OpeningRoute>(
       wrapBody={props.wrapBody}
       wrapNavigation={props.wrapNavigation}
     />
+  );
+}
+
+const webPlayer = deferredModule(
+  () => import('@pkgs/device-client-ts/wall-h5-reward')
+);
+
+function browserRewards(): RewardProvider {
+  let player: RewardProvider | undefined;
+  return {
+    platform: 'web',
+    async play(placement, ticket) {
+      const { webRewards } = await webPlayer.load();
+      player ??= webRewards(() => document.createElement('script'));
+      return player.play(placement, ticket);
+    },
+  };
+}
+
+export function ApplicationRewards(
+  props: ParentProps<{
+    readonly platform:
+      | { readonly rewards: RewardProvider | undefined }
+      | undefined;
+  }>
+) {
+  const player = props.platform ? props.platform.rewards : browserRewards();
+  return (
+    <RewardProviderRoot value={player}>{props.children}</RewardProviderRoot>
   );
 }

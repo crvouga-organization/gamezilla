@@ -121,6 +121,12 @@ export const SERVICE_TARGETS = [
     unit: 'ms',
   },
   {
+    id: 'matched-game-reward',
+    stage: 'matched-game-reward',
+    limit: 5000,
+    unit: 'ms',
+  },
+  {
     id: 'payment-confirmation-handled',
     stage: 'payment-confirmation',
     limit: 0,
