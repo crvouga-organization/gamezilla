@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
+import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
@@ -88,6 +89,27 @@ export function useStartReady(startsAt: () => number | undefined) {
   return () => startsAt() === undefined || readyAt() === startsAt();
 }
 
+const START_FORMAT: Intl.DateTimeFormatOptions = {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  second: '2-digit',
+  timeZoneName: 'short',
+};
+
+function scheduledStart(at: number, locale: string) {
+  const local = dateTimeFormat(locale, START_FORMAT).format(at);
+  const utc = dateTimeFormat(locale, {
+    ...START_FORMAT,
+    timeZone: 'UTC',
+  }).format(at);
+  return local === utc
+    ? t`Earliest start in your time zone · ${local}`
+    : t`Earliest start in your time zone · ${local} (${utc})`;
+}
+
 export function Schedule(props: {
   startsAt: number | undefined;
   ready: boolean;
@@ -95,29 +117,19 @@ export function Schedule(props: {
   const { i18n } = useLingui();
   return (
     <Show when={props.startsAt} keyed>
-      {(at) => {
-        const time = () =>
-          new Date(at).toLocaleString(i18n().locale, {
-            timeZone: 'UTC',
-            month: 'short',
-            day: 'numeric',
-            hour: 'numeric',
-            minute: '2-digit',
-            second: '2-digit',
-            timeZoneName: 'short',
-          });
-        return (
-          <Narrative
-            purpose="metadata"
-            update="event"
-            testId="tournament-schedule"
-          >
-            {props.ready
-              ? t`The start time has arrived. Waiting for the host.`
-              : t`The host can start from ${time()}.`}
-          </Narrative>
-        );
-      }}
+      {(at) => (
+        <Narrative
+          purpose="metadata"
+          update="event"
+          testId="tournament-schedule"
+        >
+          {scheduledStart(at, i18n().locale)}
+          <Show when={props.ready}>
+            {' · '}
+            <Trans>The start time has arrived. Waiting for the host.</Trans>
+          </Show>
+        </Narrative>
+      )}
     </Show>
   );
 }
