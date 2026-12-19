@@ -290,9 +290,9 @@ export function quoridorLesson(modeOrHill: QuoridorMode | boolean): GameLesson {
     jumpStep(rules, board, fourPlayer),
     diagonalStep(rules, board, fourPlayer),
     detourStep(rules, board, fourPlayer),
-    routeTrial(mode, 'finish'),
     routeTrial(mode, 'detour'),
     routeTrial(mode, 'defense'),
     routeTrial(mode, 'race'),
+    routeTrial(mode, 'finish'),
   ];
 }
