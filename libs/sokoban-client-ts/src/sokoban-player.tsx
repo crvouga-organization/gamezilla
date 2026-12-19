@@ -3,7 +3,10 @@ import {
   type PuzzlePreviewProps,
   usePuzzleLibraryNavigation,
 } from '@libs/game-puzzle-client-ts/puzzle-content-client';
-import { analyzeSokobanDeadlock } from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
+import {
+  reviewSokobanDeadlock,
+  type SokobanDeadlockReview,
+} from '@libs/sokoban-shared-ts/sokoban-cues';
 import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
 import {
   decodeSokobanPosition,
@@ -56,15 +59,18 @@ function useDeadlock(props: {
   board: SokobanBoard;
   position: SokobanPosition;
 }) {
-  const report = createMemo(() =>
+  const review = createMemo<SokobanDeadlockReview | undefined>((previous) =>
     props.tour
-      ? { deadlocked: false, crates: [], kind: null }
-      : analyzeSokobanDeadlock(props.board, props.position)
+      ? undefined
+      : reviewSokobanDeadlock(props.board, props.position, previous)
+  );
+  const report = createMemo(
+    () => review()?.report ?? { deadlocked: false, crates: [], kind: null }
   );
   const crates = createMemo(
     () => new Set(report().crates.map((crate) => crate.crateIndex))
   );
-  return { report, crates };
+  return { report, crates, push: () => review()?.push ?? null };
 }
 
 function Steering(props: {
@@ -120,6 +126,7 @@ function Steering(props: {
       />
       <SokobanDeadlockAlert
         report={deadlock.report()}
+        push={deadlock.push()}
         disabled={props.disabled || !!device?.readOnly}
         onUndo={props.onUndo}
       />
