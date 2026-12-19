@@ -359,3 +359,22 @@ describe('BoardInteraction castling input', () => {
     expect(events).toEqual(['applied:e1c1']);
   });
 });
+
+test('a seated player can only queue their own reply until the opposing move arrives', () => {
+  const game = new ChessGame();
+  const rules = chessGameRules(game, () => 'b');
+  const moves: string[] = [];
+  const interaction = new BoardInteraction(rules, {
+    onApplied: ({ move }) => moves.push(move.from + move.to),
+  });
+  interaction.setPlayerColor('b');
+  interaction.setPremovesEnabled(true);
+  expect(interaction.canDrag('e2')).toBe(false);
+  expect(interaction.drop('e2', 'e4').kind).toBe('illegal');
+  interaction.tap('e7');
+  interaction.tap('e5');
+  expect(moves).toEqual([]);
+  expect(game.tryMove({ from: 'e2', to: 'e4' }).ok).toBe(true);
+  expect(interaction.flushPremmove()?.kind).toBe('applied');
+  expect(moves).toEqual(['e7e5']);
+});

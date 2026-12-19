@@ -160,6 +160,7 @@ function BoardVisuals(args: BoardBodyArgs): JSX.Element {
       <ChessBoardPieces
         boardTestId={args.boardTestId()}
         orientation={args.ctrl.orientation}
+        pieceSet={() => args.props.pieceSet ?? 'carved'}
         rows={args.ctrl.model.rows}
         captureGhost={args.ctrl.model.captureGhost}
         premoveGhosts={usePremoveGhosts(args.ctrl)}
@@ -242,6 +243,7 @@ function BoardOverlays(args: BoardBodyArgs): JSX.Element {
         boardTestId={args.boardTestId}
         sound={args.props.sound !== false}
         size={args.props.size}
+        pieceSet={args.props.pieceSet}
       />
     </>
   );
@@ -254,6 +256,8 @@ function grabColors(
   const ix = ctrl.model.interaction();
   if (!ix.interactive || ix.pendingPromotion !== null) return undefined;
   const turn = ctrl.model.game().turn;
+  if (typeof props.premoves === 'string')
+    return props.premoves === 'white' ? 'w' : 'b';
   if (props.premoves !== true) return turn;
   const player = ctrl.orientation() === 'white' ? 'w' : 'b';
   return player === turn ? turn : `${turn}${player}`;
