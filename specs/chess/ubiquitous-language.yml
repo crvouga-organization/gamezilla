@@ -102,6 +102,25 @@ terms:
       Where a space's host picks the game the space plays, and where everyone
       in the space starts.
 
+  - term: Study
+    definition: >-
+      A local board where one person can play both sides, try a variation,
+      practise a line, or exchange a position or game. Study never changes a rating.
+  - term: Chess960
+    definition: >-
+      A Study game starting from one of 960 numbered layouts. The bishops
+      start on opposite colours and the king starts between the two rooks.
+      Castling ends with the king on c and rook on d, or king on g and rook
+      on f. Neither piece may have moved and the king must have a safe path.
+      A saved game identifies castling rights by the original rook files.
+  - term: King of the Hill
+    definition: >-
+      A Study game where a legal king move to d4, e4, d5 or e5 also wins.
+      Bare kings can still race to the centre.
+  - term: Three-Check
+    definition: >-
+      A Study game where delivering a third check also wins. Rewinding a
+      move restores the check count and each count matters for repetition.
   - term: chess choices
     definition: >-
       Chess's own starting point in a space, between the game choice and the
