@@ -159,3 +159,70 @@ test('a missing event counts as processed only for the worker holding its claim'
     await h.db.disconnect();
   }
 });
+
+test('a phase observer that fails after commit cannot drop notifications or post-commit work', async () => {
+  const h = await openDueWork();
+  try {
+    const observed: string[] = [];
+    h.registerConsumer({
+      id: 'ping-worker',
+      on: Ping,
+      handler: async () => ({
+        notifyUserIds: ['user'],
+        afterCommit: async () => {
+          observed.push('committed');
+        },
+      }),
+    });
+    await h.append({ id: 'first' });
+    await expect(
+      drainOutbox({
+        ...h.deps,
+        observePhase: async (phase, run) => {
+          const result = await run();
+          if (phase === 'outbox-commit') throw new Error('observation failed');
+          return result;
+        },
+        afterDelivery: async (result) => {
+          observed.push(...result.notifyUserIds);
+        },
+      })
+    ).rejects.toThrow('observation failed');
+    expect((await drainOutbox(h.deps)).processed).toBe(0);
+    expect(observed).toEqual(['user', 'committed']);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('a pass-on that was marked complete keeps its callback when the delivery observer fails', async () => {
+  const h = await openDueWork();
+  try {
+    let committed = 0;
+    h.registerConsumer(
+      defineOutboxPassOn({
+        id: 'ping-worker',
+        on: Ping,
+        passOn: async () => ({
+          afterCommit: async () => {
+            committed++;
+          },
+        }),
+      })
+    );
+    await h.append({ id: 'first' });
+    await expect(
+      drainOutbox({
+        ...h.deps,
+        observeDelivery: async (_, run) => {
+          await run();
+          throw new Error('delivery observation failed');
+        },
+      })
+    ).rejects.toThrow('delivery observation failed');
+    expect((await drainOutbox(h.deps)).processed).toBe(0);
+    expect(committed).toBe(1);
+  } finally {
+    await h.db.disconnect();
+  }
+});

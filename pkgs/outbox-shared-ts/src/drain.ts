@@ -31,7 +31,7 @@ import {
   rescheduleConflict,
   runPostCommitObservers,
 } from './reschedule-conflict';
-import { type DeliveryResult, runDelivery } from './run-delivery';
+import { type DeliveryResult, runDelivery, sideBySide } from './run-delivery';
 import type {
   OutboxAfterCommit,
   OutboxConsumerDef,
@@ -83,8 +83,19 @@ async function claimDeliveries(
     deps.registry.all().length === 0 ||
     deps.shouldYield?.()
   )
-    return [];
-  const claims = await materializeClaims(deps, observe, deps.limit ?? 50);
+    return undefined;
+  const limit = deps.limit ?? 50;
+  if (
+    deps.eventIds !== undefined &&
+    deps.causationIds === undefined &&
+    deps.shouldYield === undefined &&
+    deps.eventIds.length * deps.registry.all().length <= limit
+  )
+    kickRememberedPassOns(deps);
+  return materializeClaims(deps, observe, limit);
+}
+
+function reportClaims(deps: DrainOutboxDeps, claims: readonly ClaimRow[]) {
   deps.observeOldestReady?.(
     claims.length === 0
       ? null
@@ -94,7 +105,6 @@ async function claimDeliveries(
     deps.observeClaimed?.(
       claims.map((claim) => new Date(claim.available_at).getTime())
     );
-  return claims;
 }
 
 export async function drainOutbox(
@@ -102,8 +112,6 @@ export async function drainOutbox(
 ): Promise<DrainOutboxResult> {
   const observe: ObserveOutboxPhase =
     deps.observePhase ?? ((_phase, run) => run());
-  if (deps.causationIds === undefined) kickRememberedPassOns(deps);
-  const claims = await claimDeliveries(deps, observe);
   const log = createLogger({
     name: 'outbox-drain',
     now: deps.clock.now,
@@ -112,52 +120,41 @@ export async function drainOutbox(
   let processed = 0;
   let exhausted = 0;
   let delivered = 0;
-  for (const together of sideBySide(deps.registry, claims)) {
-    if (delivered > 0 && deps.shouldYield?.()) {
-      await releaseLeases(deps.db, claims.slice(delivered));
-      break;
-    }
-    const settled = await Promise.allSettled(
-      together.map((claim) =>
-        deliverClaim({ deps, claim, log, observe, notifyUserIds })
-      )
-    );
-    for (const delivery of settled) {
-      if (delivery.status === 'rejected') {
-        await releaseLeases(deps.db, claims.slice(delivered)).catch(
-          () => undefined
-        );
-        throw delivery.reason;
+  const batch = await claimDeliveries(deps, observe);
+  const claims = batch ?? [];
+  try {
+    if (batch !== undefined) reportClaims(deps, batch);
+    for (const together of sideBySide(deps.registry, claims)) {
+      if (delivered > 0 && deps.shouldYield?.()) {
+        await releaseLeases(deps.db, claims.slice(delivered));
+        break;
       }
-      processed += delivery.value.processed;
-      exhausted += delivery.value.exhausted;
+      const settled = await Promise.allSettled(
+        together.map((claim) =>
+          deliverClaim({ deps, claim, log, observe, notifyUserIds })
+        )
+      );
+      for (const delivery of settled) {
+        const outcome = deliveryOutcome(delivery);
+        processed += outcome.processed;
+        exhausted += outcome.exhausted;
+      }
+      delivered += together.length;
     }
-    delivered += together.length;
+  } catch (error) {
+    await releaseLeases(deps.db, claims.slice(delivered)).catch(
+      () => undefined
+    );
+    throw error;
   }
   await settleRememberedPassOns();
 
   return { processed, exhausted, notifyUserIds: [...notifyUserIds].sort() };
 }
 
-function sideBySide(
-  registry: OutboxConsumerRegistry,
-  claims: readonly ClaimRow[]
-): readonly (readonly ClaimRow[])[] {
-  const writesNothing = (claim: ClaimRow) =>
-    registry.get(claim.consumer_id)?.writesNothing === true;
-  const groups: ClaimRow[][] = [];
-  for (const claim of claims) {
-    const group = groups.at(-1);
-    const previous = group?.at(-1);
-    if (
-      previous?.event_id === claim.event_id &&
-      writesNothing(previous) &&
-      writesNothing(claim)
-    )
-      group?.push(claim);
-    else groups.push([claim]);
-  }
-  return groups;
+function deliveryOutcome<T>(delivery: PromiseSettledResult<T>): T {
+  if (delivery.status === 'rejected') throw delivery.reason;
+  return delivery.value;
 }
 
 async function deliverClaim(args: {
@@ -170,19 +167,36 @@ async function deliverClaim(args: {
   const { deps, claim, log, observe, notifyUserIds } = args;
   const deliveryUsers = new Set<string>();
   const afterCommit: OutboxAfterCommit[] = [];
-  const result = await observe('outbox-commit', () =>
-    commitClaim({ deps, claim, log, notifyUserIds: deliveryUsers, afterCommit })
-  );
-  for (const id of deliveryUsers) notifyUserIds.add(id);
+  let committed: Awaited<ReturnType<typeof commitClaim>> | undefined;
   try {
-    await deps.afterDelivery?.({
-      ...result,
-      notifyUserIds: [...deliveryUsers].sort(),
+    return await observe('outbox-commit', async () => {
+      committed = await commitClaim({
+        deps,
+        claim,
+        log,
+        notifyUserIds: deliveryUsers,
+        afterCommit,
+      });
+      return committed;
     });
   } finally {
-    await runPostCommitObservers(afterCommit, deps.db, log, claim.consumer_id);
+    if (committed !== undefined) {
+      for (const id of deliveryUsers) notifyUserIds.add(id);
+      try {
+        await deps.afterDelivery?.({
+          ...committed,
+          notifyUserIds: [...deliveryUsers].sort(),
+        });
+      } finally {
+        await runPostCommitObservers(
+          afterCommit,
+          deps.db,
+          log,
+          claim.consumer_id
+        );
+      }
+    }
   }
-  return result;
 }
 
 type ClaimCommitArgs = {
@@ -265,7 +279,7 @@ async function commitUnpreparedClaim(
 }
 
 async function completePassedOnClaim(
-  { deps, claim, afterCommit }: ClaimCommitArgs,
+  { deps, claim, afterCommit, log }: ClaimCommitArgs,
   consumer: OutboxConsumerDef,
   prepared: {
     readonly event: PendingEventRow;
@@ -282,10 +296,21 @@ async function completePassedOnClaim(
     completed = await completeHeldClaim(deps.db, claim, deps.clock);
     return { ok: true, parked: false, notifyUserIds: [] };
   };
-  await (deps.observeDelivery?.(
-    deliveryInfo(consumer, prepared.event, claim),
-    complete
-  ) ?? complete());
+  try {
+    await (deps.observeDelivery?.(
+      deliveryInfo(consumer, prepared.event, claim),
+      complete
+    ) ?? complete());
+  } catch (error) {
+    if (completed && passedOn?.afterCommit !== undefined)
+      await runPostCommitObservers(
+        [passedOn.afterCommit],
+        deps.db,
+        log,
+        claim.consumer_id
+      );
+    throw error;
+  }
   if (completed && passedOn?.afterCommit !== undefined)
     afterCommit.push(passedOn.afterCommit);
   return { processed: completed ? 1 : 0, exhausted: 0 };

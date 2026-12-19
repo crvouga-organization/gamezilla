@@ -102,3 +102,95 @@ test('a drain whose lease expired mid-round never delivers what another drain re
     await h.db.disconnect();
   }
 });
+
+test('a failed scoped drain releases claims from both sides of materialization', async () => {
+  const h = await openDueWork();
+  try {
+    h.register(['ping-worker']);
+    await h.append({ id: 'existing', at: -1 });
+    await h.delivery({ eventId: 'existing', at: -1 });
+    await h.append({ id: 'missing' });
+    let leases = 0;
+    await expect(
+      drainOutbox({
+        ...h.deps,
+        eventIds: ['existing', 'missing'],
+        observePhase: async (phase, run) => {
+          if (phase === 'outbox-claim') {
+            leases++;
+            h.advance(1);
+          }
+          if (phase === 'outbox-commit') throw new Error('drain interrupted');
+          return run();
+        },
+      })
+    ).rejects.toThrow('drain interrupted');
+    expect(leases).toBe(2);
+    expect((await drainOutbox(h.deps)).processed).toBe(2);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('a failed claim observer leaves all deliveries available to the next drain', async () => {
+  const h = await openDueWork();
+  try {
+    h.register(['ping-worker']);
+    await h.append({ id: 'observed' });
+    await expect(
+      drainOutbox({
+        ...h.deps,
+        observeClaimed: () => {
+          throw new Error('observer failed');
+        },
+      })
+    ).rejects.toThrow('observer failed');
+    expect((await drainOutbox(h.deps)).processed).toBe(1);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('a failing yield check returns unstarted deliveries to the queue', async () => {
+  const h = await openDueWork();
+  try {
+    h.register(['ping-worker']);
+    await h.append({ id: 'first' });
+    await h.append({ id: 'second' });
+    await expect(
+      drainOutbox({
+        ...h.deps,
+        shouldYield: () => {
+          if (h.seen.length > 0) throw new Error('budget check failed');
+          return false;
+        },
+      })
+    ).rejects.toThrow('budget check failed');
+    expect((await drainOutbox(h.deps)).processed).toBe(1);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('an observer that fails after the lease query returns does not strand a claim', async () => {
+  const h = await openDueWork();
+  try {
+    h.register(['ping-worker']);
+    await h.append({ id: 'existing' });
+    await h.delivery({ eventId: 'existing' });
+    await expect(
+      drainOutbox({
+        ...h.deps,
+        observePhase: async (phase, run) => {
+          const result = await run();
+          if (phase === 'outbox-claim')
+            throw new Error('lease observation failed');
+          return result;
+        },
+      })
+    ).rejects.toThrow('lease observation failed');
+    expect((await drainOutbox(h.deps)).processed).toBe(1);
+  } finally {
+    await h.db.disconnect();
+  }
+});

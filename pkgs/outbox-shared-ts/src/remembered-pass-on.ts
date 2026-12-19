@@ -85,6 +85,26 @@ export function kickRememberedPassOns(
   }
 }
 
+async function eligibleEvent(
+  deps: Pick<DrainOutboxDeps, 'db' | 'clock'>,
+  remembered: RememberedOutboxEvent,
+  consumer: OutboxConsumerDef
+) {
+  const now = new Date(deps.clock.now()).toISOString();
+  const [event] = await deps.db.query(sql<PendingEventRow>`
+    SELECT e.id, e.type, e.payload, e.causation_id, e.available_at
+      FROM outbox_events e
+      LEFT JOIN outbox_deliveries d
+        ON d.event_id = e.id AND d.consumer_id = ${consumer.id}
+     WHERE e.id = ${remembered.id} AND e.type = ${remembered.type}
+       AND e.deleted_at IS NULL AND e.available_at <= ${now}
+       AND d.processed_at IS NULL AND d.deleted_at IS NULL
+       AND (d.id IS NULL OR d.available_at <= ${now})
+       AND (d.claimed_until IS NULL OR d.claimed_until <= ${now})
+  `);
+  return event;
+}
+
 function startRememberedPassOn(
   deps: Pick<
     DrainOutboxDeps,
@@ -99,23 +119,14 @@ function startRememberedPassOn(
   if (journal.inflight.has(key)) return;
   const prepare = present(consumer.prepareAndBind, 'consumer.prepareAndBind');
   const done: Promise<EarlyPassOnResult | undefined> = (async () => {
+    let started = false;
     let finish = (_success: boolean): void => undefined;
     try {
-      const now = new Date(deps.clock.now()).toISOString();
-      const [event] = await deps.db.query(sql<PendingEventRow>`
-        SELECT e.id, e.type, e.payload, e.causation_id, e.available_at
-          FROM outbox_events e
-          LEFT JOIN outbox_deliveries d
-            ON d.event_id = e.id AND d.consumer_id = ${consumer.id}
-         WHERE e.id = ${remembered.id} AND e.type = ${remembered.type}
-           AND e.deleted_at IS NULL AND e.available_at <= ${now}
-           AND d.processed_at IS NULL AND d.deleted_at IS NULL
-           AND (d.id IS NULL OR d.available_at <= ${now})
-           AND (d.claimed_until IS NULL OR d.claimed_until <= ${now})
-      `);
+      const event = await eligibleEvent(deps, remembered, consumer);
       if (!event) return undefined;
       const parsed = parseEventPayload(event.payload);
-      if (!parsed.ok) return undefined;
+      if (!parsed.ok || !consumer.on.validatePayload(parsed.payload))
+        return undefined;
       finish =
         deps.measureDelivery?.({
           consumerId: consumer.id,
@@ -123,6 +134,7 @@ function startRememberedPassOn(
           eligibleAtMs: remembered.availableAtMs,
         }) ?? (() => undefined);
 
+      started = true;
       const runBound = await prepare(
         {
           db: deps.db,
@@ -137,6 +149,7 @@ function startRememberedPassOn(
       finish(true);
       return { ok: true, event, runBound };
     } catch (error) {
+      if (!started) return undefined;
       finish(false);
       return { ok: false, error };
     }

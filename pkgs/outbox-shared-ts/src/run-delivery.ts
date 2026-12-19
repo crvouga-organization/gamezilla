@@ -6,7 +6,10 @@ import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-c
 import { raw } from '@pkgs/sql-root-shared-ts/sql';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { withOutboxCausation } from './causation';
-import { resolveRetryPolicy } from './define-consumer';
+import {
+  type OutboxConsumerRegistry,
+  resolveRetryPolicy,
+} from './define-consumer';
 import {
   type ClaimRow,
   markDeliveryProcessed,
@@ -42,6 +45,27 @@ export type DeliveryArgs = {
 };
 
 const DELIVERY_SAVEPOINT = 'outbox_delivery';
+
+export function sideBySide(
+  registry: OutboxConsumerRegistry,
+  claims: readonly ClaimRow[]
+): readonly (readonly ClaimRow[])[] {
+  const writesNothing = (claim: ClaimRow) =>
+    registry.get(claim.consumer_id)?.writesNothing === true;
+  const groups: ClaimRow[][] = [];
+  for (const claim of claims) {
+    const group = groups.at(-1);
+    const previous = group?.at(-1);
+    if (
+      previous?.event_id === claim.event_id &&
+      writesNothing(previous) &&
+      writesNothing(claim)
+    )
+      group?.push(claim);
+    else groups.push([claim]);
+  }
+  return groups;
+}
 
 export async function runDelivery(args: DeliveryArgs): Promise<DeliveryResult> {
   const { consumer, event } = args;
