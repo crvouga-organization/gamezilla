@@ -26,7 +26,7 @@
     },
     {
       "owner": "Operator",
-      "evidence": "Cloudflare reports a verified operator destination, an enabled privacy@gamezilla.app forwarding rule and ready email routing. Confirm real inbound delivery, replies, escalation and monitoring before release. The public documents retain the original contact as a backup."
+      "evidence": "Chris Vouga confirmed responsibility for monitoring privacy@gamezilla.app and handling parent requests. Cloudflare previously reported a verified forwarding destination and enabled rule. One delivery test authorized. Verify receipt and the ability to respond before launch."
     },
     {
       "owner": "Privacy lead and counsel",
@@ -81,5 +81,16 @@
     "https://support.chess.com/en/articles/11070988-why-do-i-need-parental-consent",
     "https://www.chesskid.com/",
     "https://lichess.org/page/kid-mode"
-  ]
+  ],
+  "standaloneCandidate": {
+    "proposedOrigin": "https://play.gamezilla.app",
+    "status": "Local build only. No DNS change or publication. The main site remains a separate online product.",
+    "build": "In apps/product-ts build the production web bundle with VITE_COMMIT_HASH set to the full revision. Run bun scripts/local-play-release.ts with that revision as its argument. The command prints the new output directory.",
+    "hosting": "Use only the generated directory on a separate static host. Require clean URL resolution, the supplied response headers, no functions or app fallback, no injected tracking and no shared account cookies. Verify headers, connection log retention, domain scope and delivery before publication. Keep ads paused.",
+    "checks": "Verify GET and HEAD on all public paths, including campaign query parameters. Verify unknown routes, account paths and API paths return 404. Confirm no storage, service workers, analytics or connections to other origins. Validate moves, restart, puzzles and deletion contact on devices."
+  },
+  "localVerification": {
+    "scope": "Prior targeted run passed 49 tasks across 16 packages. Standalone site and web app changes passed eight targeted build checks covering types, lint and unit tests. Whole repository release verification remains outstanding.",
+    "browser": "Desktop Chrome 158 with a clean profile at 320, 390 and 1280px. Checked six public paths with campaign parameters, storage, layout and chess input. Native devices and Instagram remain unverified."
+  }
 }

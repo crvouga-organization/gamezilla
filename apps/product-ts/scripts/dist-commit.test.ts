@@ -82,3 +82,23 @@ test('production rejects missing documents, app fallbacks and placeholder contac
     removeTree(built);
   }
 });
+
+test('the standalone play site excludes online controls and app scripts', async () => {
+  const { localDocument } = await import('./local-play-release');
+  const html = localDocument(
+    '<a href="https://www.games.tld/play">Play</a><a href="/more/account">Open Account</a></nav>',
+    'games.tld'
+  );
+  expect(html).toContain('https://play.games.tld/play');
+  expect(html).not.toContain('/more/account');
+  for (const snippet of [
+    '<form>',
+    '<script src="/boot.js"></script>',
+    '<button data-online-choice>',
+    '<iframe>',
+  ]) {
+    expect(() => localDocument(snippet, 'games.tld')).toThrow(
+      'Unexpected online content'
+    );
+  }
+});
