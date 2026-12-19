@@ -3,6 +3,7 @@ import { heartsGameShared } from '@libs/hearts-shared-ts/hearts-game';
 import {
   KNOWN_DRAWS,
   KNOWN_HIDDEN,
+  MATCHED_SOUTH_VICTORY,
   SOUTH_VICTORY,
   SOUTH_VICTORY_LABELS,
 } from './hearts-known-match';
@@ -12,6 +13,10 @@ export const HEARTS_PLAYABLE: PlayableGame = {
   label: 'Hearts',
   shared: heartsGameShared,
   fixtures: {
+    matched: {
+      firstSideVictory: MATCHED_SOUTH_VICTORY,
+      refusedOpenings: ['AH', 'pass:white', 'commit:', ''],
+    },
     knownDeal: { draws: KNOWN_DRAWS, hidden: KNOWN_HIDDEN },
     firstSideVictory: SOUTH_VICTORY,
     firstSideVictoryLabels: SOUTH_VICTORY_LABELS,

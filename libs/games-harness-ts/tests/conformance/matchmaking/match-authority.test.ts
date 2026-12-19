@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { sendMultiplayerCommand } from '@libs/game-matchmaking-harness-ts/multiplayer-commands';
 import { setMultiplayerConnection } from '@libs/game-matchmaking-harness-ts/multiplayer-connection';
 import { opponentSearchView } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
+import { multiplayerPeople } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
 import {
   playedRulesOf,
@@ -17,9 +18,11 @@ function personAt(people: readonly string[], index: number): string {
 }
 
 function authorityFixtures(game: TurnHarnessGame) {
-  const victory = game.fixtures.firstSideVictory;
+  const fixtures = game.fixtures.matched ?? game.fixtures;
+  const victory = fixtures.firstSideVictory;
   return {
-    rules: playedRulesOf(game),
+    rules: playedRulesOf(game, 'matched'),
+    refusedOpenings: fixtures.refusedOpenings,
     victory,
     opening: present(victory[0], 'the first move of the side-to-win line'),
   };
@@ -61,8 +64,11 @@ function refusesWrongStaleAndLateMoves(game: TurnHarnessGame): void {
     ).toBe(false);
     for (const move of victory.slice(1)) {
       match = await agreed(s, people);
+      const next = game.fixtures.matched
+        ? multiplayerPeople(match).indexOf(match.turn)
+        : match.revision % people.length;
       expect(
-        await command(s, personAt(people, match.revision % people.length), {
+        await command(s, personAt(people, next), {
           gameId: id,
           revision: match.revision,
           uci: move,
@@ -86,11 +92,11 @@ function refusesWrongStaleAndLateMoves(game: TurnHarnessGame): void {
 }
 
 function refusedActionChangesNoGame(game: TurnHarnessGame): void {
-  const { rules } = authorityFixtures(game);
+  const { rules, refusedOpenings } = authorityFixtures(game);
   test("a refused action changes no participant's game", async () => {
     await using s = await openConformanceHarness();
     const { match, people } = await matched(s, game);
-    for (const [index, refused] of game.fixtures.refusedOpenings.entries())
+    for (const [index, refused] of refusedOpenings.entries())
       expect(
         await command(s, personAt(people, 0), {
           gameId: match.id,
