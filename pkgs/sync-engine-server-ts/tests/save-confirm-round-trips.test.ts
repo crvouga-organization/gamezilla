@@ -83,9 +83,7 @@ const saveBody = z.object({
   topicPushSeqs: z.record(z.string(), z.string()).optional(),
 });
 
-function isItemRows(
-  value: unknown
-): value is readonly { readonly id: string }[] {
+function isItemRows(value: unknown): value is { id: string }[] {
   return Array.isArray(value);
 }
 
@@ -98,7 +96,10 @@ function saveItemMutation() {
       void rememberRead(
         tx,
         `item:${args.id}`,
-        () => tx.query(sql`SELECT id FROM items WHERE id = ${args.id}`),
+        () =>
+          tx.query(
+            sql<{ id: string }>`SELECT id FROM items WHERE id = ${args.id}`
+          ),
         isItemRows
       );
     },
@@ -106,7 +107,10 @@ function saveItemMutation() {
       await rememberRead(
         ctx.tx,
         `item:${args.id}`,
-        () => ctx.tx.query(sql`SELECT id FROM items WHERE id = ${args.id}`),
+        () =>
+          ctx.tx.query(
+            sql<{ id: string }>`SELECT id FROM items WHERE id = ${args.id}`
+          ),
         isItemRows
       );
       await finishWriteWave(
@@ -148,7 +152,9 @@ async function openItemsDb(): Promise<SqlClient> {
 function confirmApp(db: SqlClient, now: () => number) {
   return createSyncApp({
     resolveAuth: async (_request, sqlClient) => {
-      if (sqlClient !== undefined) await sqlClient.query(sql`SELECT 1`);
+      if (sqlClient !== undefined) {
+        await sqlClient.query(sql<Record<string, unknown>>`SELECT 1`);
+      }
       return {
         actorId: 'alice',
         deviceId: 'dev-1',

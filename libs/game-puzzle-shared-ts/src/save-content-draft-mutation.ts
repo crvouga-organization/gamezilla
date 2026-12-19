@@ -3,7 +3,10 @@ import {
   defineMutation,
   rememberRead,
 } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import {
+  type MutationCtx,
+  MutationError,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import * as z from 'zod';
 import {
@@ -11,11 +14,7 @@ import {
   requireAuthorOfDocument,
   scopedMutationDecider,
 } from './content-author-access';
-import {
-  type ContentMutationCtx,
-  readContentDocument,
-  requireDraftOf,
-} from './content-store';
+import { readContentDocument, requireDraftOf } from './content-store';
 import type {
   ContentBody,
   ContentDocument,
@@ -68,7 +67,7 @@ function draftPairKey(parentId: string, draftId: string): string {
 }
 
 function queueDraftSaveWrites(input: {
-  readonly ctx: ContentMutationCtx;
+  readonly ctx: MutationCtx;
   readonly draftId: string;
   readonly parentId: string;
   readonly doc: { readonly id: string; readonly owner_id: string };

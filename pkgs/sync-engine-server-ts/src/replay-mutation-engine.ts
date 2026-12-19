@@ -257,7 +257,7 @@ async function applyReplayMutationInTxn(args: {
 
 async function applyOrAccept(args: {
   readonly txc: Pick<SqlClient, 'query' | 'run'>;
-  readonly deps: ReplayMutationDeps;
+  readonly deps: SettledReplayDeps;
   readonly m: MutationRow;
   readonly mutation: NonNullable<MutationRegistry[string]>;
   readonly parsedValue: unknown;
