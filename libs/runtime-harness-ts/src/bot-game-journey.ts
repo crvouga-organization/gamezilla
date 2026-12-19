@@ -87,10 +87,14 @@ export async function startBotGameJourney(
     }
     await tap(ui, Handles.gameMenu(game.id));
     await tap(ui, Handles.gameChoice('vs-bot'));
-    if (game.id === 'battleship')
+    if (game.id === 'battleship') {
       await ui
         .get('game-session-setup')
         .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+      await ui
+        .get('game-session-start')
+        .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
+    }
     await tap(ui, 'game-session-start');
   });
 }

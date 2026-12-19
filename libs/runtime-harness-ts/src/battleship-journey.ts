@@ -52,6 +52,20 @@ async function screenShown(ui: Driver): Promise<ScreenShown> {
   return { html: html ?? '', boards };
 }
 
+export async function expectRevealedFleets(
+  host: Pick<JourneyHost, 'act' | 'actAsGuest'>
+): Promise<void> {
+  const check = async (ui: Driver) => {
+    const { boards } = await screenShown(ui);
+    if (!wholeFleetShown(boards.target))
+      throw new Error(
+        'The final review does not show the whole opposing fleet'
+      );
+  };
+  await host.act('reviewBattleshipFleets', check);
+  await host.actAsGuest('reviewBattleshipFleets', check);
+}
+
 export async function battleshipFleetsSeenBeyondShots(
   host: Pick<JourneyHost, 'act' | 'actAsGuest'>
 ): Promise<{ readonly host: number; readonly guest: number }> {

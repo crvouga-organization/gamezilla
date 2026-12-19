@@ -148,7 +148,8 @@ async function playEndingMove(
 
 export async function playGameJourney(
   host: JourneyHost,
-  game: PlayableGame
+  game: PlayableGame,
+  beforeMove?: () => Promise<void>
 ): Promise<boolean> {
   const id = game.shared.id;
   await host.open('signed-in');
@@ -171,6 +172,7 @@ export async function playGameJourney(
     : [host.actAsGuest, host.act];
   const victory = game.fixtures.firstSideVictory;
   for (const [index, action] of victory.entries()) {
+    await beforeMove?.();
     const play =
       index === victory.length - 1 ? playEndingMove : playJourneyMove;
     await (index % 2 === 0 ? mover : opponent)('playJourneyMove', (ui) =>
