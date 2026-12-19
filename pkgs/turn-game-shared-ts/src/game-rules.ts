@@ -55,7 +55,7 @@ export type RecordedMove = {
   readonly after: string;
 };
 export type GameRecordMetadata = {
-  readonly mode?: 'local' | 'bot';
+  readonly mode?: 'local' | 'bot' | 'space';
   readonly participants: readonly {
     readonly name: string;
     readonly rating: string | null;

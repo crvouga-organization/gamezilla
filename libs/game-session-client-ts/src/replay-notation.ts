@@ -41,7 +41,7 @@ function notationMode(record: GameHistoryRecord) {
     return { mode: 'bot' as const };
   if (record.participants.some((player) => player.local))
     return { mode: 'local' as const };
-  return {};
+  return { mode: 'space' as const };
 }
 
 function notationHistory(record: GameHistoryRecord, rules: GamePositionRules) {

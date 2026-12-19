@@ -2,8 +2,16 @@ import type { GameRecordMetadata } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { Chess } from 'chess.js';
 
 const RESULTS = { white: '1-0', black: '0-1', draw: '1/2-1/2' } as const;
+const EVENTS = {
+  bot: 'Chess vs bot',
+  local: 'Local chess',
+  space: 'Private chess',
+};
 const safeTag = (text: string): string =>
-  text.replaceAll('"', "'").replaceAll('\\', '/');
+  text
+    .replaceAll(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ')
+    .replaceAll('"', "'")
+    .replaceAll('\\', '/');
 const rating = (text: string | null): string =>
   /^\d+/.exec(text ?? '')?.[0] ?? '';
 function timeControl(control: GameRecordMetadata['timeControl']): string {
@@ -31,12 +39,7 @@ export function chessRecord(
   )
     throw new Error('A chess record requires a chess side or a draw');
   const tags = {
-    Event:
-      metadata.mode === 'bot'
-        ? 'Chess vs bot'
-        : metadata.mode === 'local'
-          ? 'Local chess'
-          : 'Multiplayer chess',
+    Event: metadata.mode ? EVENTS[metadata.mode] : 'Multiplayer chess',
     White: safeTag(white.name),
     Black: safeTag(black.name),
     Result: RESULTS[metadata.outcome],

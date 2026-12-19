@@ -69,7 +69,7 @@ const record: GameHistoryRecord = {
   timeControl: { minutes: 5, incrementSeconds: 2, daysPerMove: 0 },
 };
 
-test('uses the configured start, public actions and seat-ordered metadata only', () => {
+test('a game between friends exports only the public moves and seat-ordered space metadata', () => {
   expect(replayNotation(record, players, games)).toBe(
     JSON.stringify({
       position: 'variant12',
@@ -79,6 +79,7 @@ test('uses the configured start, public actions and seat-ordered metadata only',
           { name: 'Alex', rating: null },
           { name: 'Sam', rating: '1401' },
         ],
+        mode: 'space',
         outcome: 'black',
         reason: 'timeout',
         timeControl: record.timeControl,
@@ -113,6 +114,7 @@ test('preserves matched history and draws', () => {
   const text = replayNotation({ ...matched, result: 'draw' }, players, games);
   expect(text).toContain(JSON.stringify(matched.pgn));
   expect(text).not.toContain('"mode"');
+  expect(text).toContain('"rating":"1401"');
   expect(text).toContain('"outcome":"draw"');
 });
 test('suppresses unsupported, cancelled, inconsistent and unreadable exports', () => {
