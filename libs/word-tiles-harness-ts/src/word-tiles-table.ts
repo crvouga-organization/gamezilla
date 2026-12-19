@@ -1,5 +1,9 @@
 import { resolveProposal } from '@libs/word-tiles-shared-ts/word-tiles-authority';
-import { parseCell } from '@libs/word-tiles-shared-ts/word-tiles-board';
+import {
+  cellName,
+  parseCell,
+  sizeFor,
+} from '@libs/word-tiles-shared-ts/word-tiles-board';
 import {
   decodeHidden,
   encodeHidden,
@@ -56,6 +60,7 @@ const PEOPLE = ['alice', 'bob', 'carol', 'dave'] as const;
 await loadLexicon(DEFAULT_LEXICON_KEY);
 
 export type TableSetup = {
+  readonly layout?: string;
   readonly racks: readonly string[];
   readonly words?: readonly (readonly [string, 'across' | 'down', string])[];
   readonly bag?: number;
@@ -73,13 +78,13 @@ function idsOf(letters: string, taken: Set<number>): number[] {
   });
 }
 
-function boardWith(words: TableSetup['words']): string {
-  const cells = EMPTY_BOARD.split('');
+function boardWith(words: TableSetup['words'], size: number): string {
+  const cells = '.'.repeat(size * size).split('');
   for (const [start, direction, letters] of words ?? []) {
-    const first = parseCell(start);
+    const first = parseCell(start, size);
     if (first === null) throw new Error(`no square ${start}`);
     [...letters].forEach((letter, n) => {
-      cells[first + n * (direction === 'across' ? 1 : 15)] = letter;
+      cells[first + n * (direction === 'across' ? 1 : size)] = letter;
     });
   }
   return cells.join('');
@@ -94,7 +99,7 @@ export function tableOf(setup: TableSetup): WordTilesTable {
   const seats = seatCountOf(setup.racks.length);
   const taken = new Set<number>();
   const racks = setup.racks.map((letters) => idsOf(letters, taken));
-  const board = boardWith(setup.words);
+  const board = boardWith(setup.words, sizeFor(setup.layout ?? 'r1'));
   const onBoard = idsOf(board.replaceAll('.', ''), taken);
   const rest = TILES.map((t) => t.id).filter((id) => !taken.has(id));
   const keep = setup.bag ?? rest.length;
@@ -105,7 +110,7 @@ export function tableOf(setup: TableSetup): WordTilesTable {
     rng: [11, 22, 33, 44],
   };
   const position: WordTilesPosition = {
-    ...newPosition(seats, DEFAULT_LEXICON_KEY),
+    ...newPosition(seats, DEFAULT_LEXICON_KEY, setup.layout),
     board,
     racks: racks.map((rack) => rack.length),
     bag: hidden.bag.length,
@@ -205,18 +210,20 @@ export function wordPlacements(
     readonly blankAs?: string;
   }
 ): readonly Placement[] {
-  const first = parseCell(span.from);
-  const last = parseCell(span.to);
-  if (first === null || last === null) throw new Error('no such square');
-  const step = last - first >= 15 ? 15 : 1;
   const board = present(
     decodePosition(table.position),
     'decodePosition(table.position)'
   ).board;
+  const size = Math.sqrt(board.length);
+  const first = parseCell(span.from, size);
+  const last = parseCell(span.to, size);
+  if (first === null || last === null) throw new Error('no such square');
+  const step = last - first >= size ? size : 1;
+
   return [...word].flatMap((letter, n) => {
     const cell = first + n * step;
     if (board[cell] !== '.') return [];
-    const square = `${'abcdefghijklmno'[cell % 15]}${Math.floor(cell / 15) + 1}`;
+    const square = cellName(cell, size);
     return span.blankAs === letter
       ? [{ letter: BLANK, square, as: letter }]
       : [{ letter, square }];
@@ -269,6 +276,10 @@ export const placeWord = defineAction({
   },
 });
 
+export const disputePlay = defineAction({
+  name: 'disputeWordTilesPlay',
+  act: (s: WordTilesTable, actor: string) => decide(s, actor, 'challenge'),
+});
 export const passTurn = defineAction({
   name: 'passWordTilesTurn',
   act: (s: WordTilesTable, actor: string) => decide(s, actor, 'pass'),
@@ -308,13 +319,15 @@ export function lettersBetween(
   from: string,
   to: string
 ): string {
-  const first = present(parseCell(from), 'parseCell(from)');
-  const last = present(parseCell(to), 'parseCell(to)');
-  const step = last - first >= 15 ? 15 : 1;
   const board = present(
     decodePosition(s.position),
     'decodePosition(s.position)'
   ).board;
+  const size = Math.sqrt(board.length);
+  const first = present(parseCell(from, size), 'parseCell(from)');
+  const last = present(parseCell(to, size), 'parseCell(to)');
+  const step = last - first >= size ? size : 1;
+
   const count = Math.floor((last - first) / step) + 1;
   let word = '';
   for (let n = 0; n < count; n++) word += board[first + n * step];
@@ -443,6 +456,7 @@ export const wordTilesTableSystem = defineSystem<WordTilesTable>({
     placeTiles,
     placeWord,
     passTurn,
+    disputePlay,
     exchangeTiles,
     openChallenge,
     publishChallenge,
