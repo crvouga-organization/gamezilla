@@ -324,6 +324,22 @@ function verdictForMove(
   );
 }
 
+function decisionVerdict(decision: string, base: MoveVerdict): MoveVerdict {
+  const failed = decision === 'overruled';
+  const message = failed
+    ? t`The challenge failed. All words were valid.`
+    : decision === 'upheld'
+      ? t`The challenge removed the play.`
+      : t`The play was accepted.`;
+  return {
+    ...base,
+    message,
+    grade: failed ? 'mistake' : 'good',
+    accuracy: failed ? 50 : 100,
+    mood: failed ? 'concerned' : 'calm',
+  };
+}
+
 function publicVerdict(
   move: RecordedMove,
   ply: number,
@@ -333,7 +349,18 @@ function publicVerdict(
   const after = decodePosition(move.after);
   if (before === null || after === null) return null;
   const parsed = parseAction(move.action ?? '');
-  if (parsed?.kind === 'decision') return null;
+  if (parsed?.kind === 'decision') {
+    return decisionVerdict(
+      parsed.decision,
+      nonPlacementVerdict({
+        before,
+        after,
+        kind: 'pass',
+        label: move.label,
+        ply,
+      })
+    );
+  }
   if (parsed === null || parsed.kind === 'pass') {
     return nonPlacementVerdict({
       before,

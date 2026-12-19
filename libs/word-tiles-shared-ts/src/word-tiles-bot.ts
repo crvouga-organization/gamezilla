@@ -36,7 +36,7 @@ function selectEasy(
   const nonBingos = moves.filter((m) => m.tiles.length < RULESET.rackSize);
   const pool = nonBingos.length > 0 ? nonBingos : moves;
   const ranked = [...pool].sort((a, b) => b.score - a.score);
-  return pick(ranked.slice(Math.floor(ranked.length / 2)), random);
+  return pick(ranked.slice(0, 12), random);
 }
 
 function selectMedium(

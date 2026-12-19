@@ -8,10 +8,12 @@ import {
   type GameTableStory,
 } from '@libs/game-session-client-ts/game-frame-table.example';
 import { parseProposal } from '@libs/word-tiles-shared-ts/word-tiles-action';
+import { cellName } from '@libs/word-tiles-shared-ts/word-tiles-board';
 import { chooseWordTilesProposal } from '@libs/word-tiles-shared-ts/word-tiles-bot';
 import {
   DEFAULT_LEXICON_KEY,
   loadLexicon,
+  requireLexicon,
 } from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
 import { newPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
 import { WORD_TILES_RULES } from '@libs/word-tiles-shared-ts/word-tiles-rules';
@@ -209,4 +211,53 @@ export const MissedBingo: StoryObj<CompanionReviewStoryArgs> = {
       },
       args
     ),
+};
+
+const PRACTICE_HAND = '11,0,82,24,65,18,77';
+export const EasyOpening: StoryObj = {
+  parameters: { table: { turn: 'white' } satisfies GameTableStory },
+  render: (_args, context) =>
+    renderWordTilesTable(
+      {
+        ...boardArgs(START_POSITION, {
+          interactive: true,
+          hand: PRACTICE_HAND,
+        }),
+        lexicon: {
+          status: 'ready',
+          lexicon: requireLexicon(DEFAULT_LEXICON_KEY),
+        },
+        onRetryLexicon: fn(),
+        random: () => 0.5,
+      },
+      context
+    ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const decision = parseProposal(
+      chooseWordTilesProposal({
+        lexicon: requireLexicon(DEFAULT_LEXICON_KEY),
+        position: newPosition(2, DEFAULT_LEXICON_KEY),
+        difficulty: 'easy',
+        hand: PRACTICE_HAND,
+        random: () => 0.5,
+      }) ?? ''
+    );
+    if (decision?.kind !== 'place') throw new Error('Expected an opening word');
+    for (const tile of decision.tiles) {
+      await userEvent.click(
+        await canvas.findByTestId(
+          'game-session-board-rack-' + String(tile.tile)
+        )
+      );
+      await userEvent.click(
+        await canvas.findByTestId(
+          'game-session-board-cell-' + cellName(tile.cell)
+        )
+      );
+    }
+    await expect(
+      canvas.getByTestId('game-session-board-status')
+    ).toHaveTextContent('CEASE');
+  },
 };

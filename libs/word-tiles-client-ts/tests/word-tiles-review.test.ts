@@ -120,3 +120,16 @@ test('only the owner can see a missed bingo from their private rack', () => {
     ).toBeNull();
   }
 });
+
+test('review continues after adjudication', () => {
+  const rules = WORD_TILES_RULES[2];
+  const moves = rules.moves(rules.initial(), '', [
+    'r1.double~play:g8C.h8A.i8T',
+    'r1.double~overruled',
+    'r1.double~pass',
+  ]);
+  const report = wordTilesCompanion.review({ moves, viewer: 'white' });
+  expect(report.next()?.ply).toBe(1);
+  expect(report.next()?.message).toContain('challenge failed');
+  expect(report.next()?.ply).toBe(3);
+});

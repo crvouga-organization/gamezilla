@@ -8,7 +8,7 @@ import {
 import { t } from '@lingui/core/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { createSignal, Show, untrack } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import { useWordTilesLexicon } from './use-word-tiles-lexicon';
 import { WordTilesPuzzlePlayerView } from './word-tiles-puzzle-player-view';
 
@@ -45,11 +45,17 @@ export function WordTilesDrill(props: {
   definition: string;
   lexicon: string;
   close: () => void;
+  library?: () => void;
 }) {
   const words = useWordTilesLexicon(() => props.lexicon);
   const rules = wordTilesPuzzleContent.rules;
-  const initial = untrack(() => rules.initial(props.definition));
-  const [state, setState] = createSignal(initial.accepted ? initial.state : '');
+  const initial = createMemo(() => {
+    if (words.state().status !== 'ready') return null;
+    const start = rules.initial(props.definition);
+    return start.accepted ? start.state : null;
+  });
+  const [attempt, setState] = createSignal<string | null>(null);
+  const state = () => attempt() ?? initial() ?? '';
   function play(action: string) {
     const next = rules.apply(props.definition, state(), action);
     if (next.accepted) setState(next.state);
@@ -59,15 +65,15 @@ export function WordTilesDrill(props: {
       <Section purpose="navigation">
         <Action
           purpose="alternative"
-          label={t`Back to review`}
+          label={props.library ? t`Back to puzzle` : t`Back to review`}
           run={props.close}
         />
-        <Show when={initial.accepted}>
+        <Show when={initial() !== null}>
           <Action
             purpose="alternative"
-            label={t`Reset drill`}
+            label={props.library ? t`Retry today’s puzzle` : t`Reset drill`}
             run={() => {
-              if (initial.accepted) setState(initial.state);
+              setState(null);
             }}
           />
         </Show>
@@ -75,11 +81,11 @@ export function WordTilesDrill(props: {
       <WordTilesPuzzlePlayerView
         definition={props.definition}
         state={state()}
-        disabled={false}
+        disabled={initial() === null}
         onAction={play}
         lexicon={words.state()}
         onRetryLexicon={words.retry}
-        onReturnToLibrary={props.close}
+        onReturnToLibrary={props.library ?? props.close}
       />
     </>
   );
