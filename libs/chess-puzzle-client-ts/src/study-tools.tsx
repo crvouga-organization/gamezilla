@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { ChessEvaluation } from '@pkgs/chess-board-root-client-ts/position';
 import { studyVariations } from '@pkgs/chess-companion-shared-ts/chess-reader';
 import { ecoAt } from '@pkgs/chess-companion-shared-ts/openings';
 import { start960 } from '@pkgs/chess-rules-shared-ts/chess960';
@@ -101,31 +102,41 @@ function Variations(props: { state: StudyState }) {
   return (
     <Section purpose="actions">
       <Narrative purpose="label">{t`Engine lines · White’s perspective`}</Narrative>
-      <For
-        each={lines()}
+      <Show
+        when={lines()[0]}
         fallback={
           <Narrative purpose="metadata">
             {s.status() || t`No continuation`}
           </Narrative>
         }
       >
-        {(line) => {
-          const moves = () =>
-            trace(s.fen(), line.actions)
-              .map((move) => move.san)
-              .join(' ');
-          const score = scoreLabel(line.score, line.mate);
-          return (
-            <Action
-              scope="item"
-              purpose="alternative"
-              label={t`${score} · ${moves()}`}
-              disabled={s.moves().length >= MAX_PLIES}
-              run={() => s.attempt(line.actions[0] ?? '')}
-            />
-          );
-        }}
-      </For>
+        {(best) => (
+          <ChessEvaluation
+            score={best().score}
+            mate={best().mate}
+            label={t`Evaluation from White’s perspective: ${scoreLabel(best().score, best().mate)}`}
+          >
+            <For each={lines()}>
+              {(line) => {
+                const moves = () =>
+                  trace(s.fen(), line.actions)
+                    .map((move) => move.san)
+                    .join(' ');
+                const score = scoreLabel(line.score, line.mate);
+                return (
+                  <Action
+                    scope="item"
+                    purpose="alternative"
+                    label={t`${score} · ${moves()}`}
+                    disabled={s.moves().length >= MAX_PLIES}
+                    run={() => s.attempt(line.actions[0] ?? '')}
+                  />
+                );
+              }}
+            </For>
+          </ChessEvaluation>
+        )}
+      </Show>
       <Narrative purpose="metadata">{t`Select a line to play its first move. Scores are local estimates in pawns.`}</Narrative>
       <Action
         scope="item"

@@ -117,6 +117,11 @@ terms:
     definition: >-
       A local board where one person can play both sides, try a variation,
       practise a line, or exchange a position or game. Study never changes a rating.
+  - term: evaluation bar
+    definition: >-
+      A guide next to the suggested moves in standard Study. The light part
+      grows when the top line favours White. The score is in pawns from
+      White’s perspective, or names the side with a forced mate and its distance.
   - term: Chess960
     definition: >-
       A Study game starting from one of 960 numbered layouts. The bishops

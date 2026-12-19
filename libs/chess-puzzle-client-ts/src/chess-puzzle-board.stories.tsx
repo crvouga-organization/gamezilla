@@ -189,6 +189,9 @@ export const StudyAnalysis: Story = {
     await waitFor(async () => {
       await expect(canvas.getByText(/White’s perspective/)).toBeVisible();
       await expect(
+        canvas.getByRole('img', { name: /Evaluation from White’s perspective/ })
+      ).toBeVisible();
+      await expect(
         canvas.getAllByRole('button', { name: /^[+−-]?\d+\.\d+ ·/ })
       ).toHaveLength(2);
     });
