@@ -16,6 +16,10 @@ import { createMemo, createSignal } from 'solid-js';
 import { holdToRepeat, tapToStep } from './sokoban-preferences';
 import type { RelayProps } from './sokoban-relay-board';
 
+const RelayControls = deferredComponent(
+  () => import('./relay-controls'),
+  'RelayControls'
+);
 const RelayBoard = deferredComponent(
   () => import('./sokoban-relay-board'),
   'RelayBoard'
@@ -50,10 +54,7 @@ function useShifts(props: RelayProps) {
         t`Special delivery`,
         t`Push a crate into a portal. Your partner can finish the delivery at the other end.`,
       ],
-      [
-        t`Cold storage`,
-        t`Ice slides until it hits an obstacle, a portal or a goal.`,
-      ],
+      [t`Cold storage`, t`Ice slides until it hits an obstacle or a goal.`],
       [
         t`Heavy lifting`,
         t`Line up behind the weight. The front robot pushes both of you forward.`,
@@ -71,14 +72,48 @@ function useShifts(props: RelayProps) {
         t`Open a route to the far side before sending the crate through.`,
       ],
       [t`Closing time`, t`Clear the lock before lining up to move the weight.`],
+      [
+        t`Signal yard`,
+        t`Match triangles and diamonds. Cross cracked tiles once, follow arrows and slide over ice. Step on the round switch to toggle the door.`,
+      ],
+      [
+        t`Through freight`,
+        t`Send each sliding crate through its portal. Momentum carries it to the goal.`,
+      ],
+      ...useRoomTitles(),
     ] as const;
+}
+function useRoomTitles() {
+  const { t } = useLingui();
+  return [
+    [
+      t`Carry inside`,
+      t`Push through the open side. The room on the right shows the inside of the small square.`,
+    ],
+    [
+      t`Lower the lift`,
+      t`Push the room down into the lower lane. Switch movers and send the crate through.`,
+    ],
+    [
+      t`Double hull`,
+      t`The amber room holds a mint room. Push through both interiors to reach the outer goal.`,
+    ],
+  ] as const;
 }
 
 function puzzleActivities(
   props: RelayProps,
   setBlocked: (revision: number) => void
-): Pick<RoomPuzzlePack, 'Board' | 'Editor'> {
+): Pick<RoomPuzzlePack, 'Board' | 'Editor' | 'Controls'> {
   return {
+    Controls: (options) => (
+      <RelayControls
+        run={props.run}
+        identity={props.identity}
+        send={props.send}
+        close={options.close}
+      />
+    ),
     Board: () => (
       <RelayBoard
         run={props.run}
@@ -250,9 +285,12 @@ function useProgress(props: RelayProps, blocked: () => number) {
       return count() === frame().boxes.length;
     },
     get status() {
+      const turn = frame().turn;
+      if (turn !== undefined)
+        return t`Mover ${turn + 1} to play · Moves ${frame().moves} · Pushes ${frame().pushes}`;
       return blocked() === props.run.revision
         ? t`Blocked. Check the path.`
-        : t`${count()} / ${frame().boxes.length} delivered · ${frame().moves} moves · ${frame().keys} keys`;
+        : t`${count()} / ${frame().boxes.length} delivered · ${frame().moves} moves · ${frame().pushes} pushes · ${frame().keys} keys`;
     },
   };
 }
