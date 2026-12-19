@@ -6,7 +6,11 @@ import { parseCell } from '@libs/word-tiles-shared-ts/word-tiles-board';
 import { parseHand } from '@libs/word-tiles-shared-ts/word-tiles-hidden';
 import { isOccupied } from '@libs/word-tiles-shared-ts/word-tiles-placement';
 import { decodePosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { isBlankTile } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
+import {
+  BLANK,
+  isBlankTile,
+  tileOf,
+} from '@libs/word-tiles-shared-ts/word-tiles-tiles';
 
 type DraftSnapshot = {
   readonly placed: readonly ProposedTile[];
@@ -194,13 +198,16 @@ export function pressCell(candidate: Candidate, cell: number): Candidate {
   };
 }
 
+export function candidateSize(candidate: Candidate): number {
+  return Math.sqrt(decodePosition(candidate.base)?.board.length ?? 225);
+}
 export function dropTile(
   candidate: Candidate,
   tileId: string,
   square: string
 ): Candidate {
   const tile = Number(tileId);
-  const cell = parseCell(square);
+  const cell = parseCell(square, candidateSize(candidate));
   if (
     cell === null ||
     candidate.blankAt !== null ||
@@ -225,6 +232,28 @@ export function assignBlank(candidate: Candidate, letter: string): Candidate {
       )
     ),
     blankAt: null,
+  };
+}
+
+export function placeTileAt(
+  candidate: Candidate,
+  cell: number,
+  tile: number,
+  assigned: string | null
+): Candidate {
+  const board = decodePosition(candidate.base)?.board ?? '';
+  if (
+    board === '' ||
+    isOccupied(board, cell) ||
+    candidate.blankAt !== null ||
+    candidate.exchange !== null ||
+    !candidate.order.includes(tile) ||
+    candidate.placed.some((p) => p.cell === cell || p.tile === tile)
+  )
+    return candidate;
+  return {
+    ...edited(candidate, [...candidate.placed, { cell, tile, assigned }]),
+    selected: null,
   };
 }
 
@@ -272,6 +301,33 @@ export function shuffleRack(
   return { ...candidate, order };
 }
 
+function alphaRank(id: number): string {
+  const symbol = tileOf(id)?.symbol ?? '';
+  return symbol === BLANK ? '{' : symbol;
+}
+
+function compareAlpha(a: number, b: number): number {
+  const rankA = alphaRank(a);
+  const rankB = alphaRank(b);
+  if (rankA !== rankB) return rankA < rankB ? -1 : 1;
+  return a - b;
+}
+
+export function sortRackAlpha(candidate: Candidate): Candidate {
+  const order = [...candidate.order].sort(compareAlpha);
+  return { ...candidate, order };
+}
+
+export function sortRackPoints(candidate: Candidate): Candidate {
+  const order = [...candidate.order].sort((a, b) => {
+    const pointsA = tileOf(a)?.points ?? 0;
+    const pointsB = tileOf(b)?.points ?? 0;
+    if (pointsB !== pointsA) return pointsB - pointsA;
+    return compareAlpha(a, b);
+  });
+  return { ...candidate, order };
+}
+
 export function toggleExchange(candidate: Candidate): Candidate {
   return candidate.exchange === null
     ? { ...recallAll(candidate), exchange: [], exchangeBase: candidate.base }
@@ -285,7 +341,10 @@ export function candidateProposal(candidate: Candidate): string | null {
       ? null
       : formatProposal({ kind: 'exchange', tiles: candidate.exchange });
   if (candidate.placed.length === 0) return null;
-  return formatProposal({ kind: 'place', tiles: candidate.placed });
+  return formatProposal(
+    { kind: 'place', tiles: candidate.placed },
+    candidateSize(candidate)
+  );
 }
 
 export function moveDraftTile(
@@ -293,12 +352,12 @@ export function moveDraftTile(
   source: string,
   destination: string | null
 ): Candidate {
-  const from = parseCell(source);
+  const from = parseCell(source, candidateSize(candidate));
   const tile = candidate.placed.find((p) => p.cell === from);
   if (!tile || candidate.blankAt !== null || candidate.exchange !== null)
     return candidate;
   if (destination === null) return pressCell(candidate, tile.cell);
-  const cell = parseCell(destination);
+  const cell = parseCell(destination, candidateSize(candidate));
   const board = decodePosition(candidate.base)?.board;
   if (
     cell === null ||

@@ -25,9 +25,6 @@ export function useGameSessionReview(model: ReviewModel) {
       ? ''
       : (gameSessionPositionAt(chosen, displayedPly(), rules) ?? chosen.fen);
   });
-  const lastAction = createMemo(
-    () => game()?.moves[displayedPly() - 1]?.uci ?? null
-  );
   const [reviewing, setReviewing] = createSignal(false);
   const live = createMemo(
     () =>
@@ -54,9 +51,12 @@ export function useGameSessionReview(model: ReviewModel) {
   };
   return {
     game,
+    playedMoves: () => recordedMoves(game(), displayedPly(), rules),
     reviewing,
     fen,
-    lastAction,
+    lastAction: createMemo(
+      () => game()?.moves[displayedPly() - 1]?.uci ?? null
+    ),
     live,
     setReviewing,
     displayedPly,
@@ -66,4 +66,14 @@ export function useGameSessionReview(model: ReviewModel) {
     select,
     returnLive: () => select('live'),
   };
+}
+
+function recordedMoves(
+  chosen: ReturnType<ReviewModel['current']>,
+  ply: number,
+  rules: ReturnType<typeof useTurnGames>
+) {
+  if (!chosen) return [];
+  const actions = chosen.moves.slice(0, ply).map((move) => move.uci);
+  return rules.turnsForPosition(chosen.fen)?.moves(chosen.fen, '', actions);
 }

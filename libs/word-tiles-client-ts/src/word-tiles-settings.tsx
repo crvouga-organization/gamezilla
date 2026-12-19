@@ -6,10 +6,11 @@ import {
   confirmMoves,
   lastMove,
   tilePoints,
+  wordStrength,
 } from './word-tiles-preferences';
 
 export const wordTilesSettings: GameSettings = {
-  caption: () => t`Tile points, bonus labels, move confirmation`,
+  caption: () => t`Tile points, bonus labels, move confirmation, word strength`,
   rows: [
     {
       key: 'board',
@@ -20,8 +21,8 @@ export const wordTilesSettings: GameSettings = {
     {
       key: 'gameplay',
       title: () => t`Gameplay`,
-      caption: () => t`Confirm before you play or pass`,
-      opens: preferencesGroup([confirmMoves]),
+      caption: () => t`Confirm before you play or pass, word strength meter`,
+      opens: preferencesGroup([confirmMoves, wordStrength]),
     },
   ],
 };
