@@ -17,8 +17,8 @@
     "verify:board-contract": "bun run ../tools-harness-ts/scripts/verify-board-contract.ts"
   },
   "dependencies": {
+    "@libs/app-env-client-ts": "workspace:*",
     "@libs/auth-client-ts": "workspace:*",
-    "@libs/auth-shared-ts": "workspace:*",
     "@libs/game-matchmaking-search-shared-ts": "workspace:*",
     "@libs/game-matchmaking-shared-ts": "workspace:*",
     "@libs/game-session-client-ts": "workspace:*",
@@ -38,7 +38,6 @@
     "@pkgs/collab-ui-client-ts": "workspace:*",
     "@pkgs/device-client-ts": "workspace:*",
     "@pkgs/game-ui-client-ts": "workspace:*",
-    "@pkgs/http-client-client-ts": "workspace:*",
     "@pkgs/intl-format-client-ts": "workspace:*",
     "@pkgs/keyword-shared-ts": "workspace:*",
     "@pkgs/kv-root-client-ts": "workspace:*",

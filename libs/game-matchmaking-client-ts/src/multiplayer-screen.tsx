@@ -1,7 +1,6 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { isFinished } from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
 import { useUnlock } from '@libs/permissions-client-ts/unlock';
 import {
   useCanEarnMatchedGames,
@@ -13,7 +12,6 @@ import { usePlayNavigation } from '@libs/spaces-client-ts/game-stage-back';
 import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
 import { useSpacePresence } from '@libs/spaces-client-ts/public-use-space-presence';
 import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import {
   useGameGoal,
@@ -43,7 +41,7 @@ import { searchYou } from './multiplayer-search-you';
 import { createOptimisticMatchmaking } from './optimistic-matchmaking';
 import { useReturnInsteadOfSeeking } from './return-to-game-offer';
 import { useDeadlineSettle } from './use-deadline-settle';
-import { useGameReward } from './use-game-reward';
+import { useDenial, useGameReward } from './use-game-reward';
 import {
   useClockCountdown,
   useLowOnTime,
@@ -82,24 +80,6 @@ type ScreenProps = {
   readonly onLeave: () => void;
   readonly onBackFromBoard: (personal: boolean) => void;
 };
-
-const ALLOWED: Decision = { allowed: true, policyVersion: '' };
-
-function useDenial(
-  decision: () => Decision | null,
-  testId: string
-): () => ReturnType<ReturnType<typeof useDenialView>> | undefined {
-  const view = useDenialView({
-    get decision() {
-      return decision() ?? ALLOWED;
-    },
-    testId,
-  });
-  return () => {
-    const current = decision();
-    return current === null || current.allowed ? undefined : view();
-  };
-}
 
 function useGamesLeft(
   left: () => MatchedGamesLeft | null
@@ -219,6 +199,32 @@ function MatchBoard(
   );
 }
 
+function useCommandDenialWithReward(
+  denial: ScreenProps['controls']['denial'],
+  online: () => boolean
+) {
+  const reward = useGameReward(denial, online);
+  const commandDenial = useDenial(denial, 'multiplayer-command-denial');
+  return {
+    watchAd: reward.watch,
+    commandDenial: () => {
+      const view = commandDenial();
+      return view && reward.limited()
+        ? { ...view, body: reward.body(), action: reward.plans() }
+        : view;
+    },
+  };
+}
+
+function useMultiplayerResult(data: ScreenProps['data']) {
+  return () => {
+    const game = data.game();
+    return game === null || game.outcome === 'ongoing'
+      ? undefined
+      : multiplayerResultShown(game, data.myId());
+  };
+}
+
 function useMultiplayerScreen(props: ScreenProps) {
   const sync = useSyncEngine();
   useDeadlineSettle({
@@ -238,13 +244,9 @@ function useMultiplayerScreen(props: ScreenProps) {
     pending
   );
   const goal = useGameGoal();
-  const reward = useGameReward(
+  const { commandDenial, watchAd } = useCommandDenialWithReward(
     props.controls.denial,
     () => sync.status().online
-  );
-  const commandDenial = useDenial(
-    props.controls.denial,
-    'multiplayer-command-denial'
   );
   const simulated = createSignal<SimulationReport | null>(null);
   const arrival = useMatchedCues({
@@ -259,19 +261,9 @@ function useMultiplayerScreen(props: ScreenProps) {
     arrival,
     stage,
     goal: () => goal(props.data.gameId()),
-    result: () => {
-      const game = props.data.game();
-      return game === null || game.outcome === 'ongoing'
-        ? undefined
-        : multiplayerResultShown(game, props.data.myId());
-    },
-    commandDenial: () => {
-      const view = commandDenial();
-      return view && reward.limited()
-        ? { ...view, body: reward.body(), action: reward.plans() }
-        : view;
-    },
-    watchAd: reward.watch,
+    result: useMultiplayerResult(props.data),
+    commandDenial,
+    watchAd,
     confirm: useMultiplayerConfirm(
       props.data,
       props.controls,

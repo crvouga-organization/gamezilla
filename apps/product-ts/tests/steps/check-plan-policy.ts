@@ -17,78 +17,98 @@ import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
 
 const DAY_MS = 86_400_000;
 
+type PlanKind = 'guest' | 'free' | 'plus';
+type ResolvedPolicy = ReturnType<typeof policyAt>;
+type PlanSubject = ReturnType<typeof resolveSubject>;
+
+function planFacts(plan: PlanKind) {
+  return {
+    auth: plan === 'guest' ? 'anonymous' : 'verified',
+    membership: plan === 'plus' ? 'active' : 'none',
+    subscription: plan === 'plus' ? 'live' : 'none',
+  } as const;
+}
+
+function checkPlanQuotas(
+  policy: ResolvedPolicy,
+  subject: PlanSubject,
+  plan: PlanKind,
+  nowMs: number
+): void {
+  const startMs = Math.floor(nowMs / DAY_MS) * DAY_MS;
+  const guest = plan === 'guest';
+  for (const [action, cap] of [
+    [ACTION.puzzleRatedSolve, 20],
+    [ACTION.matchedGameStart, guest ? 10 : 15],
+  ] as const) {
+    const limited =
+      guest || (plan === 'free' && action === ACTION.matchedGameStart);
+    const label = plan + ' ' + action;
+    expect(
+      decideQuota(policy, subject, action, { used: cap - 1, nowMs }).allowed,
+      label
+    ).toBe(true);
+    expect(
+      decideQuota(policy, subject, action, { used: cap, nowMs }).allowed,
+      label
+    ).toBe(!limited);
+    expect(
+      quotaWindowOf(policy, subject, action, { nowMs, timeZone: 'Asia/Tokyo' }),
+      label
+    ).toEqual(limited ? { startMs, resetsAtMs: startMs + DAY_MS } : undefined);
+  }
+}
+
+function checkPlanLimitsAndBilling(
+  policy: ResolvedPolicy,
+  subject: PlanSubject,
+  plan: PlanKind,
+  facts: ReturnType<typeof planFacts>
+): void {
+  expect(
+    decideLimit(policy, subject, LIMIT.hostedSpaces, 0).allowed,
+    plan
+  ).toBe(true);
+  expect(
+    decideLimit(policy, subject, LIMIT.hostedSpaces, 1).allowed,
+    plan
+  ).toBe(plan === 'plus');
+  expect(
+    decideLimit(policy, subject, LIMIT.unfinishedMultiplayerGames, 0).allowed,
+    plan
+  ).toBe(true);
+  expect(
+    decideLimit(policy, subject, LIMIT.unfinishedMultiplayerGames, 1).allowed,
+    plan
+  ).toBe(false);
+  expect(
+    decide(policy, subject, PERMISSION.billingSubscribe).allowed,
+    plan
+  ).toBe(plan === 'free');
+  expect(decide(policy, subject, PERMISSION.billingManage).allowed, plan).toBe(
+    plan !== 'guest'
+  );
+  const off = resolveSubject(policy, { ...facts, billing: 'off' });
+  for (const action of [
+    PERMISSION.billingView,
+    PERMISSION.billingSubscribe,
+    PERMISSION.billingManage,
+  ]) {
+    expect(decide(policy, off, action).allowed, plan + ' ' + action).toBe(
+      false
+    );
+  }
+}
+
 export function checkPlanPolicy(raw: unknown, nowMs: number): void {
   const parsed = validatePermissionPolicy(raw);
   if (!parsed.ok) throw new Error(parsed.issues.join(', '));
   const policy = policyAt(parsed.policy, nowMs);
   expect(policy.version).toBe(PERMISSION_POLICY_VERSION);
-  const startMs = Math.floor(nowMs / DAY_MS) * DAY_MS;
   for (const plan of ['guest', 'free', 'plus'] as const) {
-    const guest = plan === 'guest';
-    const facts = {
-      auth: guest ? 'anonymous' : 'verified',
-      membership: plan === 'plus' ? 'active' : 'none',
-      subscription: plan === 'plus' ? 'live' : 'none',
-    };
+    const facts = planFacts(plan);
     const subject = resolveSubject(policy, { ...facts, billing: 'on' });
-    for (const [action, cap] of [
-      [ACTION.puzzleRatedSolve, 20],
-      [ACTION.matchedGameStart, guest ? 10 : 15],
-    ] as const) {
-      const limited =
-        guest || (plan === 'free' && action === ACTION.matchedGameStart);
-      const label = plan + ' ' + action;
-      expect(
-        decideQuota(policy, subject, action, { used: cap - 1, nowMs }).allowed,
-        label
-      ).toBe(true);
-      expect(
-        decideQuota(policy, subject, action, { used: cap, nowMs }).allowed,
-        label
-      ).toBe(!limited);
-      expect(
-        quotaWindowOf(policy, subject, action, {
-          nowMs,
-          timeZone: 'Asia/Tokyo',
-        }),
-        label
-      ).toEqual(
-        limited ? { startMs, resetsAtMs: startMs + DAY_MS } : undefined
-      );
-    }
-    expect(
-      decideLimit(policy, subject, LIMIT.hostedSpaces, 0).allowed,
-      plan
-    ).toBe(true);
-    expect(
-      decideLimit(policy, subject, LIMIT.hostedSpaces, 1).allowed,
-      plan
-    ).toBe(plan === 'plus');
-    expect(
-      decideLimit(policy, subject, LIMIT.unfinishedMultiplayerGames, 0).allowed,
-      plan
-    ).toBe(true);
-    expect(
-      decideLimit(policy, subject, LIMIT.unfinishedMultiplayerGames, 1).allowed,
-      plan
-    ).toBe(false);
-    expect(
-      decide(policy, subject, PERMISSION.billingSubscribe).allowed,
-      plan
-    ).toBe(plan === 'free');
-    expect(
-      decide(policy, subject, PERMISSION.billingManage).allowed,
-      plan
-    ).toBe(!guest);
-    const off = resolveSubject(policy, { ...facts, billing: 'off' });
-    for (const action of [
-      PERMISSION.billingView,
-      PERMISSION.billingSubscribe,
-      PERMISSION.billingManage,
-    ]) {
-      expect(decide(policy, off, action).allowed, plan + ' ' + action).toBe(
-        false
-      );
-    }
+    checkPlanQuotas(policy, subject, plan, nowMs);
+    checkPlanLimitsAndBilling(policy, subject, plan, facts);
   }
 }

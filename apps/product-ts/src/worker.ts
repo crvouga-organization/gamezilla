@@ -21,6 +21,56 @@ export type AppWorkerEnv = ApiWorkerEnv & {
   readonly ASSETS: AssetFetcher;
 };
 
+const TEXT_HEADERS = {
+  'content-type': 'text/plain; charset=utf-8',
+  'x-content-type-options': 'nosniff',
+};
+
+const H5_CSP_SOURCES =
+  ' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://www.google.com';
+
+function adsTxtResponse(
+  path: '/ads.txt' | '/app-ads.txt',
+  env: AppWorkerEnv
+): Response {
+  const candidates =
+    path === '/ads.txt'
+      ? [webSeller(env.ADSENSE_CLIENT_ID)]
+      : [
+          mobileSeller(env.ADMOB_ANDROID_UNIT),
+          mobileSeller(env.ADMOB_IOS_UNIT),
+        ];
+  const lines = [...new Set(candidates.filter(Boolean))];
+  return lines.length
+    ? new Response(lines.join('\n') + '\n', { headers: TEXT_HEADERS })
+    : new Response(null, { status: 404 });
+}
+
+function withH5Csp(
+  response: Response,
+  path: string,
+  env: AppWorkerEnv
+): Response {
+  if (env.ADSENSE_H5_ENABLED !== 'true' || !webSeller(env.ADSENSE_CLIENT_ID))
+    return response;
+  const policy = response.headers.get('content-security-policy');
+  if (
+    !policy ||
+    !response.headers.get('content-type')?.startsWith('text/html') ||
+    path === '/sso-callback'
+  )
+    return response;
+  const headers = new Headers(response.headers);
+  headers.set(
+    'content-security-policy',
+    policy.replace(
+      /(script|frame|connect|img|media)-src [^;]*/g,
+      (directive) => directive + H5_CSP_SOURCES
+    )
+  );
+  return new Response(response.body, { status: response.status, headers });
+}
+
 export default {
   fetch(
     request: Request,
@@ -40,64 +90,17 @@ export default {
       return api.fetch(request, env, ctx);
     }
     if (path === '/ads.txt' || path === '/app-ads.txt') {
-      const lines = [
-        ...new Set(
-          (path === '/ads.txt'
-            ? [webSeller(env.ADSENSE_CLIENT_ID)]
-            : [
-                mobileSeller(env.ADMOB_ANDROID_UNIT),
-                mobileSeller(env.ADMOB_IOS_UNIT),
-              ]
-          ).filter(Boolean)
-        ),
-      ];
-      return Promise.resolve(
-        lines.length
-          ? new Response(lines.join('\n') + '\n', {
-              headers: {
-                'content-type': 'text/plain; charset=utf-8',
-                'x-content-type-options': 'nosniff',
-              },
-            })
-          : new Response(null, { status: 404 })
-      );
+      return Promise.resolve(adsTxtResponse(path, env));
     }
     if (path === '/robots.txt') {
       return Promise.resolve(
-        new Response('User-agent: *\nAllow: /\n', {
-          headers: {
-            'content-type': 'text/plain; charset=utf-8',
-            'x-content-type-options': 'nosniff',
-          },
-        })
+        new Response('User-agent: *\nAllow: /\n', { headers: TEXT_HEADERS })
       );
     }
-    const result = serveAsset(request, env.ASSETS, async (request) => {
+    return serveAsset(request, env.ASSETS, async (assetRequest) => {
       const store = await retainedAssetStore(env, createGlobalHttpClient());
-      return store === null ? null : serveRetainedAsset(request, store);
-    });
-    if (env.ADSENSE_H5_ENABLED !== 'true' || !webSeller(env.ADSENSE_CLIENT_ID))
-      return result;
-    return result.then((response) => {
-      const policy = response.headers.get('content-security-policy');
-      if (
-        !policy ||
-        !response.headers.get('content-type')?.startsWith('text/html') ||
-        path === '/sso-callback'
-      )
-        return response;
-      const headers = new Headers(response.headers);
-      const sources =
-        ' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://www.google.com';
-      headers.set(
-        'content-security-policy',
-        policy.replace(
-          /(script|frame|connect|img|media)-src [^;]*/g,
-          (directive) => directive + sources
-        )
-      );
-      return new Response(response.body, { status: response.status, headers });
-    });
+      return store === null ? null : serveRetainedAsset(assetRequest, store);
+    }).then((response) => withH5Csp(response, path, env));
   },
   scheduled: api.scheduled,
 } satisfies ExportedHandler<AppWorkerEnv>;

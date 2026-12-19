@@ -743,6 +743,7 @@
         "@pkgs/http-client-shared-ts": "workspace:*",
         "@pkgs/kv-postgres-shared-ts": "workspace:*",
         "@pkgs/logger-shared-ts": "workspace:*",
+        "@pkgs/notification-adapter-shared-ts": "workspace:*",
         "@pkgs/object-store-root-shared-ts": "workspace:*",
         "@pkgs/object-store-s3-server-ts": "workspace:*",
         "@pkgs/object-store-s3-shared-ts": "workspace:*",
@@ -764,7 +765,6 @@
         "hono": "catalog:",
       },
       "devDependencies": {
-        "@libs/billing-shared-ts": "workspace:*",
         "@libs/game-matchmaking-shared-ts": "workspace:*",
         "@opentelemetry/sdk-metrics": "catalog:",
         "@opentelemetry/sdk-trace-base": "catalog:",
@@ -1711,8 +1711,8 @@
       "name": "@libs/game-matchmaking-client-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@libs/app-env-client-ts": "workspace:*",
         "@libs/auth-client-ts": "workspace:*",
-        "@libs/auth-shared-ts": "workspace:*",
         "@libs/game-matchmaking-search-shared-ts": "workspace:*",
         "@libs/game-matchmaking-shared-ts": "workspace:*",
         "@libs/game-session-client-ts": "workspace:*",
@@ -1732,7 +1732,6 @@
         "@pkgs/collab-ui-client-ts": "workspace:*",
         "@pkgs/device-client-ts": "workspace:*",
         "@pkgs/game-ui-client-ts": "workspace:*",
-        "@pkgs/http-client-client-ts": "workspace:*",
         "@pkgs/intl-format-client-ts": "workspace:*",
         "@pkgs/keyword-shared-ts": "workspace:*",
         "@pkgs/kv-root-client-ts": "workspace:*",
@@ -5976,6 +5975,7 @@
       "name": "@pkgs/device-capacitor-client-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@capacitor-community/admob": "9.1.0",
         "@capacitor/app": "9.0.2",
         "@capacitor/browser": "9.0.2",
         "@capacitor/core": "9.1.0",

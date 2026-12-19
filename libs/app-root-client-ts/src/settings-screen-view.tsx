@@ -34,6 +34,33 @@ export type SettingsScreenViewProps = {
   readonly onNavigate: (href: Href) => void;
 };
 
+function AdPrivacyEntry(): JSX.Element {
+  const { t } = useLingui();
+  const [failed, setFailed] = createSignal(false);
+  return (
+    <Show when={adPrivacy()}>
+      {(privacy) => (
+        <Entry
+          behavior="open"
+          topic="account"
+          title={t`Ad privacy choices`}
+          description={
+            failed()
+              ? t`Could not open your choices. Try again.`
+              : t`Manage consent for Google ads`
+          }
+          run={() => {
+            setFailed(false);
+            void privacy()
+              .open()
+              .catch(() => setFailed(true));
+          }}
+        />
+      )}
+    </Show>
+  );
+}
+
 function AccountSection(props: {
   readonly settings: Pick<
     SettingsScreenViewProps,
@@ -41,7 +68,6 @@ function AccountSection(props: {
   >;
 }): JSX.Element {
   const { t } = useLingui();
-  const [failed, setFailed] = createSignal(false);
   return (
     <Collection
       scope="topic"
@@ -57,26 +83,7 @@ function AccountSection(props: {
         navigate={props.settings.onNavigate}
         dataSet={{ testid: 'settings-account' }}
       />
-      <Show when={adPrivacy()}>
-        {(privacy) => (
-          <Entry
-            behavior="open"
-            topic="account"
-            title={t`Ad privacy choices`}
-            description={
-              failed()
-                ? t`Could not open your choices. Try again.`
-                : t`Manage consent for Google ads`
-            }
-            run={() => {
-              setFailed(false);
-              void privacy()
-                .open()
-                .catch(() => setFailed(true));
-            }}
-          />
-        )}
-      </Show>
+      <AdPrivacyEntry />
       <Entry
         behavior="visit"
         title={t`Billing`}

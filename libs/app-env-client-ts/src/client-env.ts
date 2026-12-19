@@ -1,5 +1,6 @@
 import type { DevMenuPort } from '@libs/app-root-shared-ts/ports';
 import type { SyncLeasePort } from '@libs/app-root-shared-ts/sync-lease-port';
+import type { ClientRequestAuth } from '@libs/auth-shared-ts/client-request-auth';
 import type { ModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import type {
   ChannelsCtx,
@@ -60,6 +61,24 @@ export type ShareLinkDetails = {
   readonly text?: string | undefined;
 };
 
+export type RewardAdPort = {
+  readonly platform: 'android' | 'ios';
+  readonly play: (placement: string, ticket: string) => Promise<void>;
+};
+
+export type RewardOffer = {
+  readonly ticket: string;
+  readonly placement: string;
+};
+
+export type MatchedGameRewardPort = {
+  readonly startOffer: (auth: ClientRequestAuth) => Promise<RewardOffer | null>;
+  readonly playAndClaim: (
+    offer: RewardOffer,
+    freshAuth: () => Promise<ClientRequestAuth | null>
+  ) => Promise<void>;
+};
+
 export function createNoopDevMenuPort(): DevMenuPort {
   return { registerItems: () => Promise.resolve() };
 }
@@ -104,6 +123,7 @@ export type ClientEnv = {
   ) => Promise<void>;
   readonly hostedBillingAvailable?: boolean;
   readonly storeBilling?: StoreBillingPort;
+  readonly matchedGameReward?: MatchedGameRewardPort;
   readonly resolveDatabaseName: (args: { readonly userId: string }) => string;
   readonly moderation: ModerationRules;
 };

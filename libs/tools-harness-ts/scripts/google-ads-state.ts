@@ -1,4 +1,4 @@
-// @io-wall-ok network
+// @io-wall-ok network timers
 import { SetupError } from '@pkgs/os-server-ts/tool-form';
 import type { Project } from './mobile-release-setup-io';
 
@@ -147,6 +147,14 @@ function records(body: string, expected: string[]) {
   );
   return missing.length ? 'MISSING ' + missing.join(', ') : 'OK';
 }
+function readiness(body: unknown) {
+  return body &&
+    typeof body === 'object' &&
+    'ready' in body &&
+    body.ready === true
+    ? 'OK'
+    : 'NOT READY';
+}
 async function check(
   url: string,
   expected: string[],
@@ -173,12 +181,7 @@ async function check(
     }
     if (url.endsWith('/ready')) {
       const body: unknown = await res.json();
-      return body &&
-        typeof body === 'object' &&
-        'ready' in body &&
-        body.ready === true
-        ? 'OK'
-        : 'NOT READY';
+      return readiness(body);
     }
     if (!res.headers.get('content-type')?.startsWith('text/plain'))
       return 'Expected a plain text seller file';

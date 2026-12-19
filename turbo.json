@@ -29,6 +29,8 @@
     "PADDLE_*",
     "STRIPE_*",
     "ADSENSE_*",
+    "ADMOB_ANDROID_UNIT",
+    "ADMOB_IOS_UNIT",
     "CLOUDFLARE_*",
     "PLANETSCALE_*",
     "S3_*",

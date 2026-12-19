@@ -515,3 +515,12 @@ test('shared modules cannot disguise the renderer as computed data', () => {
     expect(contractViolations(shared, [{ path, text }])).toHaveLength(1);
   }
 });
+
+test('the H5 browser operation must be called directly', () => {
+  const entry =
+    "import { createWebH5RewardAd } from '@pkgs/ui-shell-client-ts/browser-entry';";
+  expect(errors(entry + 'createWebH5RewardAd(timers)')).toEqual([]);
+  expect(errors(entry + 'forward(createWebH5RewardAd)').length).toBeGreaterThan(
+    0
+  );
+});

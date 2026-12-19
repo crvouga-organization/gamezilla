@@ -1,4 +1,5 @@
 // @io-wall-ok storage
+import type { Timers } from '@pkgs/clock-shared-ts/types';
 import '@pkgs/ui-root-client-ts/fonts';
 import '@pkgs/ui-root-client-ts/application.css';
 
@@ -73,4 +74,91 @@ export function createMobilePlatform<Policy, Platform>(
   policy: Policy
 ): Promise<Platform> {
   return connect(policy, syncSystemBarsWithTheme);
+}
+
+declare global {
+  interface Window {
+    adsbygoogle?: { push(options: Record<string, unknown>): unknown };
+  }
+}
+
+export type RewardBreakOptions = {
+  readonly type: 'reward';
+  readonly name: string;
+  readonly beforeReward: (show: () => void) => void;
+  readonly adViewed: () => void;
+  readonly adDismissed: () => void;
+  readonly adBreakDone: () => void;
+};
+
+function adBreak(options: Record<string, unknown>): void {
+  (window.adsbygoogle ??= []).push(options);
+}
+
+function initializeH5Ads(client: string, timers: Timers): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.crossOrigin = 'anonymous';
+    tag.src =
+      'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' +
+      client;
+    tag.dataset['adClient'] = client;
+    const timeout = timers.setTimeout(
+      () => reject(new Error('Ads unavailable')),
+      15_000
+    );
+    tag.onerror = () => {
+      timers.clearTimeout(timeout);
+      reject(new Error('Ads unavailable'));
+    };
+    adBreak({
+      preloadAdBreaks: 'on',
+      sound: 'off',
+      onReady: () => {
+        timers.clearTimeout(timeout);
+        resolve();
+      },
+    });
+    document.head.append(tag);
+  });
+}
+
+export function requestReward(
+  place: (options: RewardBreakOptions) => void
+): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    let completed = false;
+    place({
+      type: 'reward',
+      name: 'matched-games',
+      beforeReward: (show: () => void) => show(),
+      adViewed: () => {
+        completed = true;
+      },
+      adDismissed: () => {
+        completed = false;
+      },
+      adBreakDone: () =>
+        completed ? resolve() : reject(new Error('Ad incomplete')),
+    });
+  });
+}
+
+export function createWebH5RewardAd(timers: Timers): {
+  readonly platform: 'web';
+  readonly play: (client: string) => Promise<void>;
+} {
+  let ready: Promise<void> | undefined;
+  return {
+    platform: 'web',
+    async play(client: string): Promise<void> {
+      if (!/^ca-pub-\d{16}$/.test(client)) throw new Error('Invalid publisher');
+      await (ready ??= initializeH5Ads(client, timers).catch((error) => {
+        ready = undefined;
+        throw error;
+      }));
+      return requestReward(adBreak);
+    },
+  };
 }

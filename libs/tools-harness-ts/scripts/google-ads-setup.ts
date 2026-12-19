@@ -27,6 +27,7 @@ function collect(form: FormData, previous: Values) {
           ? 'ca-' + value
           : value;
     }
+  validateIds(values);
   return values;
 }
 function approval(data: FormData, current: Values, next: Values) {
@@ -86,49 +87,60 @@ async function verifyActivation(domain: string, saved: Values, values: Values) {
       'H5 blocked. Publish the matching ads.txt record first.'
     );
 }
+function saveDraft(
+  draft: ReturnType<typeof drafts>,
+  values: Values,
+  saved: Values
+) {
+  const fields = new FormData();
+  for (const key of ids)
+    if (values[key] && values[key] !== saved[key])
+      fields.set(key, values[key] ?? '');
+  draft.clear();
+  if (!fields.keys().next().done) draft.save(fields);
+}
+
+async function saveChanges(p: Project, saved: Values, values: Values) {
+  await verifyActivation(p.identity.domain, saved, values);
+  return apply(p, saved, values);
+}
+function adsView(
+  identity: ReturnType<typeof site> & { repo: string },
+  values: Values,
+  saved: Values,
+  changes: ReturnType<typeof plan> | undefined
+) {
+  return {
+    task: 'google-ads' as const,
+    ...identity,
+    values,
+    enabled: saved[flag] === 'true',
+    ...(changes ? { changes } : {}),
+  };
+}
 async function connected(p: Project) {
-  const identity = site(p);
-  const { domain } = identity;
+  const identity = { ...site(p), repo: p.repo };
   const draft = drafts(p, 'ads');
   let saved = await snapshot(p);
   let values: Values = { ...saved, ...draft.values };
   let changes: ReturnType<typeof plan> | undefined;
-  const view = () => ({
-    task: 'google-ads' as const,
-    ...identity,
-    repo: p.repo,
-    values,
-    enabled: saved[flag] === 'true',
-    ...(changes ? { changes } : {}),
-  });
   function pause(data: FormData) {
     changes = undefined;
-    const updated = collect(data, values);
-    validateIds(updated);
-    values = updated;
-    const fields = new FormData();
-    for (const key of ids)
-      if (values[key] && values[key] !== saved[key])
-        fields.set(key, values[key] ?? '');
-    draft.clear();
-    if (!fields.keys().next().done) draft.save(fields);
+    values = collect(data, values);
+    saveDraft(draft, values, saved);
   }
   async function submit(data: FormData) {
-    if (data.has('resume')) {
+    const resume = data.has('resume');
+    if (resume || data.has('reload')) {
       saved = await snapshot(p);
-      values = { ...saved, ...draft.values };
+      if (!resume) draft.clear();
+      values = resume ? { ...saved, ...draft.values } : { ...saved };
       changes = undefined;
       return {
-        content:
-          'Reloaded GitHub and restored your draft. Review the remaining changes.',
+        content: resume
+          ? 'Reloaded GitHub and restored your draft. Review the remaining changes.'
+          : 'Loaded GitHub settings and discarded the draft.',
       };
-    }
-    if (data.has('reload')) {
-      saved = await snapshot(p);
-      values = { ...saved };
-      changes = undefined;
-      draft.clear();
-      return { content: 'Loaded GitHub settings and discarded the draft.' };
     }
     if (data.has('edit')) {
       changes = undefined;
@@ -137,9 +149,8 @@ async function connected(p: Project) {
     if (data.has('save')) {
       if (!changes?.length || !data.has('confirmed'))
         throw new SetupError('Review and confirm the listed changes first.');
-      await verifyActivation(domain, saved, values);
       changes = undefined;
-      saved = await apply(p, saved, values);
+      saved = await saveChanges(p, saved, values);
       draft.clear();
       return {
         content:
@@ -162,7 +173,7 @@ async function connected(p: Project) {
   return {
     submit,
     pause,
-    view,
+    view: () => adsView(identity, values, saved, changes),
     liveStatus: async () => (await describe(p, saved)).status,
   };
 }
@@ -176,7 +187,7 @@ export function googleAdsTool(connect = project): AgentTool {
       notes: 'Read-only check. Use the Tools form to review and save IDs.',
       execute: async () => {
         const p = await connect('');
-        site(p);
+        const identity = { ...site(p), repo: p.repo };
         const saved = await snapshot(p);
         plan(saved, saved);
         const { failed, status } = await describe(p, saved);

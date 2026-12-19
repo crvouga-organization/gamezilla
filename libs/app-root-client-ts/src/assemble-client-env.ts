@@ -39,6 +39,7 @@ function optionalEnvFields(
     | 'emailSignIn'
     | 'shareLink'
     | 'storeBilling'
+    | 'matchedGameReward'
   >
 > {
   return {
@@ -53,6 +54,9 @@ function optionalEnvFields(
       args.emailSignIn !== undefined && { emailSignIn: args.emailSignIn }),
     ...(args.shareLink !== undefined && { shareLink: args.shareLink }),
     ...(args.storeBilling !== undefined && { storeBilling: args.storeBilling }),
+    ...(args.matchedGameReward !== undefined && {
+      matchedGameReward: args.matchedGameReward,
+    }),
   };
 }
 

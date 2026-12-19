@@ -30,6 +30,12 @@ const styles = `
   th, td { padding: .5rem; text-align: start; vertical-align: top; border-bottom: 1px solid GrayText }
 `;
 
+function liveChecks(path: string | undefined) {
+  return path && /^\/s\/[0-9a-f]{24}\/status$/.test(path)
+    ? `<h2>Live production checks</h2><small>Refreshes every 30 seconds against the saved IDs. Changes need a separate release.</small><iframe title="Live production checks" style="width:100%;height:13rem;border:1px solid GrayText;margin-top:.5rem" src="${path}"></iframe>`
+    : '';
+}
+
 export function renderToolDocument(request: {
   repeated?: boolean;
   title: string;
@@ -54,9 +60,7 @@ export function renderToolDocument(request: {
       ? '<p role="status">This form was already submitted or changed. No action was repeated. The latest result is below.</p>'
       : '') +
     render(message) +
-    (session?.livePath && /^\/s\/[0-9a-f]{24}\/status$/.test(session.livePath)
-      ? `<h2>Live production checks</h2><small>Refreshes every 30 seconds against the saved IDs. Changes need a separate release.</small><iframe title="Live production checks" style="width:100%;height:13rem;border:1px solid GrayText;margin-top:.5rem" src="${session.livePath}"></iframe>`
-      : '') +
+    liveChecks(session?.livePath) +
     (operation === undefined ? '' : render(operation)) +
     (session?.resumable
       ? '<button name="_menu" value="yes" formnovalidate>Save and return to Tools</button>'

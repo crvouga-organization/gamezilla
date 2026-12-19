@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { requestReward } from '../src/wall-h5-reward';
+import { requestReward } from '../src/browser-entry';
 
 test('the H5 placement finishes only after a viewed reward and a closed break', async () => {
   let shown = 0;

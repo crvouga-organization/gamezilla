@@ -273,23 +273,31 @@ async function livePanel(read: () => Promise<string>) {
     },
   });
 }
+function setupResource(ctx: Context, path: string) {
+  const { s, finish } = ctx;
+  if (s.download && path === s.path + '/bundle') {
+    return download(s, finish);
+  }
+  if (
+    path === s.path + '/status' &&
+    ctx.options.liveStatus &&
+    s.outcome === undefined
+  )
+    return livePanel(ctx.options.liveStatus);
+  return undefined;
+}
+
 function authorized(
   ctx: Context,
   request: Request,
   listener: Bun.Server<undefined>
 ) {
-  const { s, finish } = ctx;
+  const { s } = ctx;
   const path = new URL(request.url).pathname;
-  if (s.download && path === s.path + '/bundle' && request.method === 'GET') {
-    return download(s, finish);
+  if (request.method === 'GET') {
+    const resource = setupResource(ctx, path);
+    if (resource) return resource;
   }
-  if (
-    path === s.path + '/status' &&
-    request.method === 'GET' &&
-    ctx.options.liveStatus &&
-    s.outcome === undefined
-  )
-    return livePanel(ctx.options.liveStatus);
   if (path !== s.path) return reject(404);
   if (request.method === 'POST') return submit(ctx, request, listener);
   if (request.method !== 'GET') return reject(405);

@@ -5,6 +5,9 @@ import type {
   ClientEnv,
   CreateRoomTransport,
   GeolocationPort,
+  MatchedGameRewardPort,
+  RewardAdPort,
+  RewardOffer,
 } from '@libs/app-env-client-ts/client-env';
 import { createNoopDevMenuPort } from '@libs/app-env-client-ts/client-env';
 import type { ClientPubSubArgs } from '@libs/app-env-client-ts/create-client-pubsub';
@@ -17,6 +20,10 @@ import {
 import { getMainSqliteDbName } from '@libs/app-root-shared-ts/main-sqlite-db-name';
 import { openAppAt } from '@libs/app-root-shared-ts/reload-app';
 import { wallWebSyncLeasePort } from '@libs/app-root-shared-ts/sync-owner-lock';
+import {
+  type ClientRequestAuth,
+  clientAuthHeaders,
+} from '@libs/auth-shared-ts/client-request-auth';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';
@@ -44,6 +51,7 @@ import { createWebSecureStorage } from '@pkgs/secure-storage-web-client-ts/impl-
 import { createLazyWebAudioPlaybackPort } from '@pkgs/sounds-shared-ts/lazy-web-audio-playback-port';
 import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
 import type { WebAudioPlaybackOptions } from '@pkgs/sounds-shared-ts/web-audio-playback-port';
+import { createWebH5RewardAd } from '@pkgs/ui-shell-client-ts/browser-entry';
 import { assembleClientEnv } from './assemble-client-env';
 import { createTimerAnimationFramePort } from './in-memory-client-ports';
 import { clearLocalDatabaseReady } from './local-db-boot-marker';
@@ -92,6 +100,61 @@ const CLEAR_WEB_CLIENT_STATE = deferredModule(
 const RECOVER_IN_PROCESS = deferredModule(
   () => import('@pkgs/sql-client-sqlite-web-client-ts/recover-in-process')
 );
+
+function parseRewardOffer(body: unknown): RewardOffer | null {
+  if (!body || typeof body !== 'object') return null;
+  const ticket: unknown = Reflect.get(body, 'ticket');
+  const placement: unknown = Reflect.get(body, 'placement');
+  if (typeof ticket !== 'string' || typeof placement !== 'string') return null;
+  return { ticket, placement };
+}
+
+function createWallMatchedGameReward(
+  serverUrl: string,
+  http: ClientEnv['server'],
+  nativeAd: RewardAdPort | undefined
+): MatchedGameRewardPort {
+  const webPlayer = createWebH5RewardAd(wallTimers);
+  return {
+    async startOffer(auth: ClientRequestAuth): Promise<RewardOffer | null> {
+      try {
+        const platform = nativeAd?.platform ?? 'web';
+        const url = new URL(
+          '/api/rewards/start?platform=' + platform,
+          serverUrl
+        ).href;
+        const response = await http(url, {
+          method: 'POST',
+          headers: clientAuthHeaders(auth),
+          body: '{}',
+        });
+        if (!response.ok) return null;
+        const body: unknown = await response.json();
+        return parseRewardOffer(body);
+      } catch {
+        return null;
+      }
+    },
+    async playAndClaim(offer, freshAuth): Promise<void> {
+      if (nativeAd !== undefined) {
+        await nativeAd.play(offer.placement, offer.ticket);
+        return;
+      }
+      await webPlayer.play(offer.placement);
+      const auth = await freshAuth();
+      if (auth === null) throw new Error('Session changed');
+      const response = await http(new URL('/api/rewards/web', serverUrl).href, {
+        method: 'POST',
+        headers: {
+          ...clientAuthHeaders(auth),
+          'Content-Type': 'text/plain',
+        },
+        body: offer.ticket,
+      });
+      if (!response.ok) throw new Error('Reward unavailable');
+    },
+  };
+}
 
 function pageHasBeenActivated(): boolean {
   return (
@@ -193,6 +256,7 @@ export type PlatformPorts = Pick<
 > & {
   readonly openAuthSession: OpenAuthSession;
   readonly callbackUrl: string;
+  readonly rewardAd?: RewardAdPort;
   readonly createSqlClient?: (
     dbName: string
   ) => Awaited<ReturnType<ClientEnv['openSqlClient']>>;
@@ -342,7 +406,7 @@ async function resetWallLocalStorage(
   });
 }
 
-export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
+function wallConnection(args: WallClientEnvArgs) {
   const serverUrl = args.serverUrl ?? getServerBaseUrl();
   const innerFetch = measuredApiFetch(args, serverUrl);
   const platform = wallPlatformSurface(args);
@@ -354,6 +418,11 @@ export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
     onDeviceReturn: onDeviceReturn(platform.lifecycle),
   });
   const server = createOriginAwareFetch({ fetch: innerFetch, availability });
+  return { serverUrl, innerFetch, platform, availability, server };
+}
+export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
+  const { serverUrl, innerFetch, platform, availability, server } =
+    wallConnection(args);
   const pubsubLogger = createLogger({ name: 'pubsub', now: wallClock.now });
   const kv = new KvImplWeb();
   const geolocation = wallWebGeolocationPort();
@@ -399,6 +468,11 @@ export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
       platform.secureStorage
     ),
     originAvailability: availability,
+    matchedGameReward: createWallMatchedGameReward(
+      serverUrl,
+      server,
+      args.platform?.rewardAd
+    ),
     resolveDatabaseName: ({ userId }) => getMainSqliteDbName(userId),
   });
 }

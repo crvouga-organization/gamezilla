@@ -18,6 +18,7 @@ import {
 } from '@pkgs/device-shared-ts/network-state';
 import { readWebNetworkState } from '@pkgs/device-shared-ts/web-network-state';
 import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import { createCapacitorRewardAd } from './wall-capacitor-admob';
 import { answerAppFileReads } from './wall-capacitor-app-files';
 import { createCapacitorStoreBilling } from './wall-capacitor-billing';
 import {
@@ -128,13 +129,16 @@ async function createCapacitorDevice(
 }
 
 export async function createCapacitorPlatform(
-  policy: LinkPolicy,
+  policy: LinkPolicy & {
+    readonly onAdPrivacy: Parameters<typeof createCapacitorRewardAd>[0];
+  },
   start: (send: typeof applySystemBars) => void
 ) {
   const [device, navigation] = await Promise.all([
     createCapacitorDevice(start),
     capacitorNavigation(policy),
   ]);
+  const rewardAd = createCapacitorRewardAd(policy.onAdPrivacy);
   const storeBilling = createCapacitorStoreBilling();
   const sqlPorts = createCapacitorSqlClientPorts();
   const revealApp = (): void => {
@@ -145,6 +149,7 @@ export async function createCapacitorPlatform(
   return {
     ...device,
     ...navigation,
+    ...(rewardAd !== undefined ? { rewardAd } : {}),
     revealApp,
     secureStorage: nativeStorage(),
     ...(storeBilling !== undefined ? { storeBilling } : {}),
