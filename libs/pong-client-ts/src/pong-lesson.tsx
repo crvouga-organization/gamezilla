@@ -148,7 +148,7 @@ export const pongLesson: GameLesson = [
     objective: () => t`Bend a return upward in Spin mode.`,
     title: () => t`Add spin`,
     explanation: () =>
-      t`Choose Spin under Returns. Moving at contact bends the flight in the direction of your paddle. A stationary paddle removes spin.`,
+      t`Choose Spin under Returns. Moving at contact bends the flight in the direction of your paddle. A stationary paddle removes spin. Super spin doubles the bend. In Catch and aim, move high or low before release.`,
     prompt: () =>
       t`Sweep up through the ball with W, the Up arrow or a drag toward the top edge.`,
     success: () =>
