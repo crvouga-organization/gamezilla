@@ -50,10 +50,7 @@ function useShifts(props: RelayProps) {
         t`Special delivery`,
         t`Push a crate into a portal. Your partner can finish the delivery at the other end.`,
       ],
-      [
-        t`Cold storage`,
-        t`Ice slides until it hits an obstacle, a portal or a goal.`,
-      ],
+      [t`Cold storage`, t`Ice slides until it hits an obstacle or a goal.`],
       [
         t`Heavy lifting`,
         t`Line up behind the weight. The front robot pushes both of you forward.`,
@@ -71,6 +68,14 @@ function useShifts(props: RelayProps) {
         t`Open a route to the far side before sending the crate through.`,
       ],
       [t`Closing time`, t`Clear the lock before lining up to move the weight.`],
+      [
+        t`Signal yard`,
+        t`Match triangles and diamonds. Cross cracked tiles once, follow arrows and slide over ice. Step on the round switch to toggle the door.`,
+      ],
+      [
+        t`Through freight`,
+        t`Send each sliding crate through its portal. Momentum carries it to the goal.`,
+      ],
     ] as const;
 }
 
@@ -252,7 +257,7 @@ function useProgress(props: RelayProps, blocked: () => number) {
     get status() {
       return blocked() === props.run.revision
         ? t`Blocked. Check the path.`
-        : t`${count()} / ${frame().boxes.length} delivered · ${frame().moves} moves · ${frame().keys} keys`;
+        : t`${count()} / ${frame().boxes.length} delivered · ${frame().moves} moves · ${frame().pushes} pushes · ${frame().keys} keys`;
     },
   };
 }

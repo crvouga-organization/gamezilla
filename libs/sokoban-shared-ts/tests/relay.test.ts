@@ -11,6 +11,7 @@ import {
   delivered,
   readDepot,
   relayIssue,
+  relayWalk,
   shifts,
   startFrame,
   stepRelay,
@@ -29,6 +30,8 @@ const solutions = [
   'dUURDRRRuuRURD',
   'RRDDDDRrULDUrdldr',
   'RURRDRRRDRULLLLDDDRLUUUULLDDDDRRRRR',
+  'rrrRRRRRR',
+  'rR',
 ];
 const directions: Record<string, SokobanDirection> = {
   r: 'right',
@@ -204,4 +207,42 @@ test('replaying shared pushes and reset cannot edit the live room or earlier fra
   expect(replay()).toEqual(read());
   expect(read().frame.moves).toBe(0);
   expect(recorded).toEqual(pushed);
+});
+
+test('fragile tiles collapse on departure and entry arrows apply to crates and movers', () => {
+  const board = readDepot(['1%>$.', '2    ']);
+  const first = stepRelay(board, startFrame(board), 0, 'right');
+  if (!first) throw new Error('step onto crack');
+  const second = stepRelay(board, first, 0, 'right');
+  if (!second) throw new Error('cross crack');
+  expect(first.used).toEqual([]);
+  expect(second.used).toEqual([1]);
+  expect(stepRelay(board, second, 0, 'left')).toBeNull();
+  for (const row of ['1<$.', '1$<.']) {
+    const wrong = readDepot([row, '2   ']);
+    expect(stepRelay(wrong, startFrame(wrong), 0, 'right')).toBeNull();
+  }
+});
+test('ice slides both actors, and goals require matching shapes', () => {
+  const board = readDepot(['1== Rr', '2   Bb']);
+  const next = stepRelay(board, startFrame(board), 0, 'right');
+  expect(next?.bots[0]).toBe(3);
+  expect(delivered(board, { ...startFrame(board), boxes: [11, 5] })).toBe(0);
+  expect(delivered(board, { ...startFrame(board), boxes: [5, 11] })).toBe(2);
+  expect(relayIssue(['1R.b', '2$  '])).toBe('cargo');
+});
+test('a toggle cannot close its door on another mover', () => {
+  const board = readDepot(['1T  ', '2G$.']);
+  const on = stepRelay(board, startFrame(board), 0, 'right');
+  const inside = on && stepRelay(board, on, 1, 'right');
+  const away = inside && stepRelay(board, inside, 0, 'left');
+  if (!away) throw new Error('door should stay open');
+  expect(stepRelay(board, away, 0, 'right')).toBeNull();
+});
+
+test('tap routing follows the ice landing without overshooting the target', () => {
+  const board = readDepot(['1== $.', '2#####']);
+  const frame = startFrame(board);
+  expect(relayWalk(board, frame, 0, 3)?.moves).toBe(1);
+  expect(relayWalk(board, frame, 0, 2)).toBeNull();
 });

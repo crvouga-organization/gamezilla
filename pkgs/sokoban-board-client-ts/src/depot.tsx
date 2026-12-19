@@ -51,6 +51,20 @@ export function useLegend() {
     '9': t`Portal B`,
     '!': t`Switch`,
     '|': t`Gate`,
+    '>': t`Enter from left`,
+    '<': t`Enter from right`,
+    '^': t`Enter from below`,
+    v: t`Enter from above`,
+    R: t`Amber triangle crate`,
+    B: t`Mint diamond crate`,
+    r: t`Amber triangle goal`,
+    b: t`Mint diamond goal`,
+    '=': t`Ice floor`,
+    '%': t`Cracked floor`,
+    pit: t`Collapsed floor`,
+    T: t`Toggle switch`,
+    active: t`Active toggle switch`,
+    G: t`Toggle door`,
     open: t`Open gate`,
     D: t`Lock`,
     k: t`Key`,
@@ -84,7 +98,14 @@ function pieces(board: Depot, frame: Frame, seat: number): TileBoardPiece[] {
         'crate' + String(i),
         at,
         board.cargo[i]?.symbol ?? '$',
-        board.floor[at] === '.' ? 'settled' : 'object'
+        board.floor[at] ===
+          (board.cargo[i]?.symbol === 'R'
+            ? 'r'
+            : board.cargo[i]?.symbol === 'B'
+              ? 'b'
+              : '.')
+          ? 'settled'
+          : 'object'
       )
     ),
     ...frame.bots.map((at, i) =>
@@ -99,8 +120,10 @@ function pieces(board: Depot, frame: Frame, seat: number): TileBoardPiece[] {
 }
 
 function floorAt(tile: string, used: boolean, on: boolean) {
-  if (used || '12$~H'.includes(tile)) return ' ';
-  return tile === '|' && on ? 'open' : tile;
+  if (used && tile === '%') return 'pit';
+  if (used && tile === 'T') return 'active';
+  if (used || '12$~HRB'.includes(tile)) return ' ';
+  return (tile === '|' || tile === 'G') && on ? 'open' : tile;
 }
 
 function tiles(
@@ -114,8 +137,10 @@ function tiles(
   );
   frame.bots.forEach((at, i) => occupants.set(at, String(i + 1)));
   const used = new Set(frame.used);
+  const latched =
+    frame.used.filter((at) => board.floor[at] === 'T').length % 2 === 1;
   return board.floor.split('').map((tile, i) => {
-    const key = floorAt(tile, used.has(i), on);
+    const key = floorAt(tile, used.has(i), tile === 'G' ? latched : on);
     const art = artOf(key);
     const occupant = occupants.get(i);
     const label = [
@@ -128,7 +153,7 @@ function tiles(
       .join(' ');
     return {
       label,
-      terrain: tile === '#' ? 'solid' : 'open',
+      terrain: tile === '#' || key === 'pit' ? 'solid' : 'open',
       marked: !!art,
       ...(art ? { markArt: art } : {}),
     };

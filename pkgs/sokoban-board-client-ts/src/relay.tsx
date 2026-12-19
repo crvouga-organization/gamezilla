@@ -55,7 +55,71 @@ function portal(second: boolean) {
     </g>
   ));
 }
+function arrow(angle: number) {
+  return symbol(() => (
+    <path
+      transform={`rotate(${angle} 20 20)`}
+      fill={mint}
+      d="M5 16h16V8l14 12-14 12v-8H5z"
+    />
+  ));
+}
+function markedCargo(triangle: boolean, filled: boolean) {
+  const color = triangle ? amber : mint;
+  return symbol(() => (
+    <g>
+      {filled ? (
+        <rect
+          x="3"
+          y="3"
+          width="34"
+          height="34"
+          rx="6"
+          fill={color}
+          stroke={slate}
+          stroke-width="2"
+        />
+      ) : null}
+      <path
+        stroke={filled ? slate : color}
+        fill="none"
+        stroke-width="3"
+        d={triangle ? 'M20 9L31 29H9Z' : 'M20 7L32 20 20 33 8 20Z'}
+      />
+    </g>
+  ));
+}
+function terrain(path: string, color: string) {
+  return symbol(() => (
+    <path
+      stroke={color}
+      stroke-width="3"
+      stroke-linejoin="round"
+      fill="none"
+      d={path}
+    />
+  ));
+}
 export const relayArt = {
+  '>': arrow(0),
+  '<': arrow(180),
+  '^': arrow(270),
+  v: arrow(90),
+  R: markedCargo(true, true),
+  B: markedCargo(false, true),
+  r: markedCargo(true, false),
+  b: markedCargo(false, false),
+  '=': terrain('M4 26L26 4M9 33L33 9M16 36L36 16', mint),
+  '%': terrain('M16 1L24 13 13 20 24 29 17 39M15 21L5 22', amber),
+  pit: symbol(() => (
+    <rect x="2" y="2" width="36" height="36" rx="8" fill={slate} />
+  )),
+  T: terrain('M8 20a12 12 0 1 0 24 0a12 12 0 1 0 -24 0M15 20h10', amber),
+  active: terrain(
+    'M8 20a12 12 0 1 0 24 0a12 12 0 1 0 -24 0M14 20l4 5 9-10',
+    mint
+  ),
+  G: terrain('M5 4h30v32H5zM5 4l30 32M35 4L5 36', amber),
   '1': robot(false, false),
   '2': robot(true, false),
   self1: robot(false, true),

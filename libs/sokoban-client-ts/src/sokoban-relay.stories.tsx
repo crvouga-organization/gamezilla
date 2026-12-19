@@ -155,3 +155,24 @@ export const VerifyDelivery: StoryObj<typeof meta> = {
     );
   },
 };
+
+export const SignalYard: StoryObj<typeof meta> = {
+  render: () => (
+    <RelayEditor
+      initial={[...shifts[10]]}
+      disabled={false}
+      cancel={fn()}
+      save={fn()}
+    />
+  ),
+};
+export const ThroughFreight: StoryObj<typeof meta> = {
+  render: () => (
+    <RelayEditor
+      initial={[...shifts[11]]}
+      disabled={false}
+      cancel={fn()}
+      save={fn()}
+    />
+  ),
+};
