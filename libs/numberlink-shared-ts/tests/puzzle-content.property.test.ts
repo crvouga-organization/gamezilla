@@ -3,7 +3,7 @@ import { crossroads } from '@libs/numberlink-shared-ts/numberlink-crossroads';
 import { encodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
 import { numberlinkGameShared } from '@libs/numberlink-shared-ts/numberlink-game';
 import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { seams, signals } from '@libs/numberlink-shared-ts/numberlink-routes';
+import { routePacks } from '@libs/numberlink-shared-ts/numberlink-routes';
 import { encodeNumberlinkState } from '@libs/numberlink-shared-ts/numberlink-state';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
@@ -131,8 +131,7 @@ test('untrusted definitions, states and action encodings are refused through the
   expect(numberlinkGameShared.puzzleContent).toBe(numberlinkPuzzleContent);
   expect(numberlinkPuzzleContent.starterPacks).toEqual([
     crossroads,
-    signals,
-    seams,
+    ...routePacks,
   ]);
   expect('turnGame' in numberlinkGameShared).toBe(false);
   expect('automation' in numberlinkGameShared).toBe(false);

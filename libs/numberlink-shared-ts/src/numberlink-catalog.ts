@@ -2,7 +2,7 @@ import type { BundledPuzzlePack } from '@pkgs/turn-game-shared-ts/puzzle-content
 import catalog from './numberlink-catalog.json';
 import { type CatalogEntry, CatalogPuzzle } from './numberlink-catalog-puzzle';
 import { crossroads } from './numberlink-crossroads';
-import { seams, signals } from './numberlink-routes';
+import { routePacks } from './numberlink-routes';
 import tsunagiCatalog from './numberlink-tsunagi-catalog.json';
 
 type CatalogPack = {
@@ -53,6 +53,5 @@ export const numberlinkShippedPacks: readonly BundledPuzzlePack[] = [
   ...numberlinkCatalogPacks,
   ...numberlinkImportedPacks,
   crossroads,
-  signals,
-  seams,
+  ...routePacks,
 ].sort((a, b) => packDifficultyRank(a) - packDifficultyRank(b));

@@ -8,7 +8,7 @@ import type {
 import { parseNumberlinkAction } from './numberlink-action';
 import { crossroads } from './numberlink-crossroads';
 import { decodeNumberlinkDefinition } from './numberlink-definition';
-import { seams, signals } from './numberlink-routes';
+import { routePacks } from './numberlink-routes';
 import { solveNumberlink } from './numberlink-solver';
 import { findNumberlinkSolution } from './numberlink-solver-fast';
 import {
@@ -179,7 +179,7 @@ function buildBundledWitnesses(): ReadonlyMap<
   readonly NumberlinkPath[]
 > {
   const bundled = new Map<string, readonly NumberlinkPath[]>();
-  for (const puzzle of [crossroads, signals, seams].flatMap(
+  for (const puzzle of [crossroads, ...routePacks].flatMap(
     (pack) => pack.puzzles
   )) {
     if (!puzzle.witness?.length) continue;
@@ -327,7 +327,7 @@ function createNumberlinkPuzzleContent(): PuzzleContent {
   const witnesses = createWitnessStore();
   return {
     rulesVersion: 1,
-    starterPacks: [crossroads, signals, seams],
+    starterPacks: [crossroads, ...routePacks],
     history: 'snapshots',
     moveTarget: (definition, state) => {
       const board = memo.board(definition);

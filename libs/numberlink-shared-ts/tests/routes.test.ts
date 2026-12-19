@@ -7,13 +7,16 @@ import {
 import { formatNumberlinkNotation } from '@libs/numberlink-shared-ts/numberlink-notation';
 import { notationOfDefinition } from '@libs/numberlink-shared-ts/numberlink-notation-definition';
 import { numberlinkPuzzleContent as content } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { seams, signals } from '@libs/numberlink-shared-ts/numberlink-routes';
+import {
+  routePacks,
+  signals,
+} from '@libs/numberlink-shared-ts/numberlink-routes';
 import { solveNumberlink } from '@libs/numberlink-shared-ts/numberlink-solver';
 import { numberlinkComplete } from '@libs/numberlink-shared-ts/numberlink-state';
 
 const initial = '{"paths":[]}';
 test('each route has one solution, a playable witness and complete hints', () => {
-  for (const puzzle of [...signals.puzzles, ...seams.puzzles]) {
+  for (const puzzle of routePacks.flatMap((pack) => pack.puzzles)) {
     const board = decodeNumberlinkDefinition(puzzle.definition);
     if (!board.valid) throw Error(puzzle.title);
     const notation = notationOfDefinition(board.value);

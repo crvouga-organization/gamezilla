@@ -190,3 +190,295 @@ export const seams: BundledPuzzlePack = {
     ),
   ],
 };
+export const overpasses: BundledPuzzlePack = {
+  id: 'numberlink-overpasses',
+  title: 'Overpasses',
+  description: 'Cross straight through both lanes of each bridge.',
+  puzzles: [
+    lesson(
+      [
+        '01',
+        'Two lanes',
+        'Send one path north to south and another east to west.',
+        'NL1:A1BC/B3/2C1/1A2;bridge=B2',
+        4,
+        [
+          [0, 1, 5, 9, 8, 12, 13],
+          [2, 6, 5, 4],
+          [3, 7, 11, 15, 14, 10],
+        ],
+        'Easy',
+      ],
+      'numberlink-overpasses'
+    ),
+    lesson(
+      [
+        '02',
+        'Missing corner',
+        'Keep the top left empty and cross near the bottom right.',
+        'NL1:4/2AB/B3/C1AC;bridge=C3;holes=A1',
+        4,
+        [
+          [6, 10, 14],
+          [7, 3, 2, 1, 5, 4, 8],
+          [12, 13, 9, 10, 11, 15],
+        ],
+        'Medium',
+      ],
+      'numberlink-overpasses'
+    ),
+    lesson(
+      [
+        '03',
+        'Roadblock',
+        'A short wall separates two paths on the left.',
+        'NL1:A2B/B3/1CAC/4;bridge=C2;walls=A2-A3',
+        4,
+        [
+          [0, 1, 2, 6, 10],
+          [3, 7, 6, 5, 4],
+          [9, 8, 12, 13, 14, 15, 11],
+        ],
+        'Medium',
+      ],
+      'numberlink-overpasses'
+    ),
+    lesson(
+      [
+        '04',
+        'Flying junction',
+        'Use both bridge lanes and a jump to the far corner.',
+        'NL1:A2B/4/1AC1/1CB1;bridge=B2;teleport=C1,D4',
+        4,
+        [
+          [0, 1, 5, 9],
+          [3, 2, 15, 14],
+          [10, 11, 7, 6, 5, 4, 8, 12, 13],
+        ],
+        'Hard',
+      ],
+      'numberlink-overpasses'
+    ),
+  ],
+};
+export const honeycomb: BundledPuzzlePack = {
+  id: 'numberlink-honeycomb',
+  title: 'Honeycomb',
+  description: 'Explore diagonal routes on a six-neighbor grid.',
+  puzzles: [
+    lesson(
+      [
+        '01',
+        'First slant',
+        'Look for a diagonal step beside the top edge.',
+        'NL1:2A1/A2B/2BC/2C1;hex=1',
+        4,
+        [
+          [2, 1, 0, 4],
+          [7, 3, 6, 5, 9, 8, 12, 13, 10],
+          [11, 15, 14],
+        ],
+        'Easy',
+      ],
+      'numberlink-honeycomb'
+    ),
+    lesson(
+      [
+        '02',
+        'Clipped comb',
+        'Follow the long way around the two missing corners.',
+        'NL1:2A1/ABC1/2C1/2B1;hex=1;holes=A1,D4',
+        4,
+        [
+          [2, 1, 4],
+          [5, 9, 8, 12, 13, 14],
+          [6, 3, 7, 11, 10],
+        ],
+        'Medium',
+      ],
+      'numberlink-honeycomb'
+    ),
+    lesson(
+      [
+        '03',
+        'Wax wall',
+        'Use a diagonal to skirt the wall in the second row.',
+        'NL1:2A1/B1A1/B1C1/C3;hex=1;walls=B2-C2',
+        4,
+        [
+          [2, 3, 7, 6],
+          [4, 0, 1, 5, 9, 8],
+          [10, 11, 15, 14, 13, 12],
+        ],
+        'Medium',
+      ],
+      'numberlink-honeycomb'
+    ),
+    lesson(
+      [
+        '04',
+        'Hive tunnel',
+        'Link the adjacent ones by taking a detour through the portal.',
+        'NL1:1AA1/4/1BC1/B2C;hex=1;teleport=A2,D3',
+        4,
+        [
+          [1, 0, 4, 11, 7, 3, 6, 5, 2],
+          [9, 8, 12],
+          [10, 13, 14, 15],
+        ],
+        'Hard',
+      ],
+      'numberlink-honeycomb'
+    ),
+  ],
+};
+export const silhouettes: BundledPuzzlePack = {
+  id: 'numberlink-silhouettes',
+  title: 'Silhouettes',
+  description: 'Trace the outline of each cutout.',
+  puzzles: [
+    lesson(
+      [
+        '01',
+        'Rounded corners',
+        'Use the middle two columns to reach the top and bottom.',
+        'NL1:2A1/B1AC/2C1/2B1;holes=A1,A4,D1,D4',
+        4,
+        [
+          [2, 1, 5, 6],
+          [4, 8, 9, 13, 14],
+          [7, 11, 10],
+        ],
+        'Easy',
+      ],
+      'numberlink-silhouettes'
+    ),
+    lesson(
+      [
+        '02',
+        'Hollow center',
+        'Connect the top pair around the gap.',
+        'NL1:4/A2A/BBCC/4;holes=B2,C2',
+        4,
+        [
+          [4, 0, 1, 2, 3, 7],
+          [8, 12, 13, 9],
+          [10, 14, 15, 11],
+        ],
+        'Medium',
+      ],
+      'numberlink-silhouettes'
+    ),
+    lesson(
+      [
+        '03',
+        'Staircase',
+        'Work inward from the bottom edge.',
+        'NL1:3A/1A1B/2B1/C2C;holes=A1,B1,A2',
+        4,
+        [
+          [3, 2, 6, 5],
+          [7, 11, 10],
+          [12, 8, 9, 13, 14, 15],
+        ],
+        'Medium',
+      ],
+      'numberlink-silhouettes'
+    ),
+    lesson(
+      [
+        '04',
+        'Hourglass',
+        'Leave room for a turn between the two straight sides.',
+        'NL1:A2B/4/1CC1/A2B;holes=B1,C1,B4,C4',
+        4,
+        [
+          [0, 4, 8, 12],
+          [3, 7, 11, 15],
+          [9, 5, 6, 10],
+        ],
+        'Hard',
+      ],
+      'numberlink-silhouettes'
+    ),
+  ],
+};
+export const portals: BundledPuzzlePack = {
+  id: 'numberlink-portals',
+  title: 'Portals',
+  description: 'Travel between matching letters to fill distant cells.',
+  puzzles: [
+    lesson(
+      [
+        '01',
+        'Corner jump',
+        'Jump from one corner to its opposite.',
+        'NL1:4/A1B1/1CB1/1AC1;teleport=A1,D4',
+        4,
+        [
+          [4, 8, 12, 13],
+          [6, 2, 3, 7, 11, 10],
+          [9, 5, 1, 0, 15, 14],
+        ],
+        'Easy',
+      ],
+      'numberlink-portals'
+    ),
+    lesson(
+      [
+        '02',
+        'Divided rim',
+        'The wall closes the direct route across the top.',
+        'NL1:A3/B1BC/2A1/3C;teleport=D1,A4;walls=B1-C1',
+        4,
+        [
+          [0, 1, 5, 9, 13, 14, 10],
+          [4, 8, 12, 3, 2, 6],
+          [7, 11, 15],
+        ],
+        'Medium',
+      ],
+      'numberlink-portals'
+    ),
+    lesson(
+      [
+        '03',
+        'Side door',
+        'Pass the gap by traveling between the outer columns.',
+        'NL1:4/2A1/BC2/1BCA;holes=B2;teleport=A2,D3',
+        4,
+        [
+          [6, 7, 3, 2, 1, 0, 4, 11, 15],
+          [8, 12, 13],
+          [9, 10, 14],
+        ],
+        'Medium',
+      ],
+      'numberlink-portals'
+    ),
+    lesson(
+      [
+        '04',
+        'Double transfer',
+        'Use both pairs of portals on one path.',
+        'NL1:4/A1AB/CB2/1C2;teleport=A1,D4,D1,A4',
+        4,
+        [
+          [4, 5, 6],
+          [7, 11, 10, 9],
+          [8, 12, 3, 2, 1, 0, 15, 14, 13],
+        ],
+        'Hard',
+      ],
+      'numberlink-portals'
+    ),
+  ],
+};
+export const routePacks = [
+  signals,
+  seams,
+  overpasses,
+  honeycomb,
+  silhouettes,
+  portals,
+] as const;

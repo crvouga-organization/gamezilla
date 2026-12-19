@@ -3,7 +3,14 @@ import {
   type StoryPackPuzzle,
 } from '@libs/game-puzzle-client-ts/content-attempt-story.example';
 import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { seams, signals } from '@libs/numberlink-shared-ts/numberlink-routes';
+import {
+  honeycomb,
+  overpasses,
+  portals,
+  seams,
+  signals,
+  silhouettes,
+} from '@libs/numberlink-shared-ts/numberlink-routes';
 import type { JSX } from '@solidjs/web';
 import { createSignal, untrack } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -416,3 +423,8 @@ function routeStory(pack: typeof signals, index: number): Story {
 export const Westbound: Story = routeStory(signals, 0);
 export const ThreeDiamonds: Story = routeStory(signals, 1);
 export const DoubleJump: Story = routeStory(seams, 3);
+
+export const TwoLanes: Story = routeStory(overpasses, 0);
+export const FirstSlant: Story = routeStory(honeycomb, 0);
+export const Hourglass: Story = routeStory(silhouettes, 3);
+export const DoubleTransfer: Story = routeStory(portals, 3);
