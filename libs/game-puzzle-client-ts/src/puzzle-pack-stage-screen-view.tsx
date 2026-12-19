@@ -10,6 +10,7 @@ import {
   GameActivity,
   Playfield,
   PlaySession,
+  PuzzleFinish,
   useResultReveal,
 } from '@pkgs/game-ui-client-ts/game-activity';
 import { Achievement } from '@pkgs/game-ui-client-ts/game-result/completion';
@@ -483,7 +484,9 @@ function AttemptStageSession(props: StageSessionProps): JSX.Element {
           when={!props.attempt.unopenable}
           fallback={<Unopenable attempt={props.attempt} />}
         >
-          {props.attempt.player}
+          <PuzzleFinish value={() => solved() && !reveal()}>
+            {props.attempt.player}
+          </PuzzleFinish>
         </Show>
       </Playfield>
     </PlaySession>
