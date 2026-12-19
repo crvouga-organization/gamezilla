@@ -4,11 +4,13 @@ import {
   quoridorDistance,
 } from '@libs/quoridor-shared-ts/quoridor';
 import {
+  type RouteTrial,
   routePreview,
   routeSquares,
   trialRounds,
 } from '@libs/quoridor-shared-ts/quoridor-training';
 import { t } from '@lingui/core/macro';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   participantMark,
   quoridorPlayerName,
@@ -18,9 +20,11 @@ import { Action, Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createMemo, createSignal, For, Show } from 'solid-js';
+import { quoridorBoundary } from './quoridor-board-cells';
 import type {
   BoardViewProps,
   createBoardSelection,
+  TrialExample,
 } from './quoridor-selection';
 
 function routeSteps(game: Quoridor, player: number) {
@@ -73,6 +77,12 @@ export function RouteControls(props: {
 
   return (
     <>
+      <Show when={props.board.training?.hint}>
+        {(hint) => <Narrative purpose="instruction">{hint()}</Narrative>}
+      </Show>
+      <Show when={props.board.training?.example}>
+        {(example) => <ExampleControls example={example()} />}
+      </Show>
       <Section purpose="pair">
         <Show
           when={props.routes.player() !== null}
@@ -142,4 +152,102 @@ function createRouteMarker() {
     markers.set(cell, { count, name, marked });
     return marked;
   };
+}
+
+function explain(before: Quoridor, after: Quoridor, trial: RouteTrial) {
+  const name = quoridorPlayerName(before, before.turn);
+  const move = present(after.actions.at(-1), 'example action');
+  if (move === 'pass') return t`${name} passes.`;
+  if (move.length === 3) {
+    const wall = quoridorBoundary(move);
+    if (trial !== 'detour') return t`${name} · ${wall}`;
+    const north = before.mode === 'hill' ? 2 : 1;
+    const from = quoridorDistance(before, north);
+    const to = quoridorDistance(after, north);
+    return t`${wall}. North’s route grows from ${from} to ${to} steps.`;
+  }
+  return after.winner === 0
+    ? t`${name} wins on ${move}.`
+    : t`${name} moves to ${move}.`;
+}
+
+function ExampleControls(props: { example: TrialExample }) {
+  const describe = () => {
+    const index = props.example.step() ?? 0;
+    const length = props.example.line().length - 1;
+    if (!index) return t`Example from the start. Your attempt stays unchanged.`;
+    const before = present(
+      props.example.line()[index - 1],
+      'previous example frame'
+    );
+    const move = explain(
+      before,
+      present(props.example.frame(), 'example frame'),
+      props.example.trial
+    );
+    return t`Example ${index} of ${length} · ${move}`;
+  };
+  return (
+    <Show when={props.example.available()}>
+      <Show
+        when={props.example.step() !== null}
+        fallback={
+          <Action
+            scope="item"
+            purpose="support"
+            label={t`Show example`}
+            dataSet={{ testid: 'trial-example' }}
+            run={() => props.example.seek(0)}
+          />
+        }
+      >
+        <Narrative
+          purpose="instruction"
+          update="event"
+          testId="trial-example-step"
+        >
+          {describe()}
+        </Narrative>
+        <ExampleActions
+          step={props.example.step() ?? 0}
+          seek={props.example.seek}
+          last={props.example.line().length - 1}
+        />
+      </Show>
+    </Show>
+  );
+}
+
+function ExampleActions(props: {
+  step: number;
+  seek: (step: number | null) => void;
+  last: number;
+}) {
+  return (
+    <Section purpose="pair">
+      <Action
+        scope="item"
+        purpose="support"
+        label={t`Previous`}
+        disabled={props.step === 0}
+        dataSet={{ testid: 'trial-previous' }}
+        run={() => props.seek(Math.max(0, props.step - 1))}
+      />
+      <Action
+        scope="item"
+        purpose="support"
+        label={t`Next`}
+        disabled={props.step === props.last}
+        dataSet={{ testid: 'trial-next' }}
+        run={() => props.seek(Math.min(props.last, props.step + 1))}
+      />
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={t`Back to trial`}
+        dataSet={{ testid: 'trial-return' }}
+        run={() => props.seek(null)}
+      />
+    </Section>
+  );
 }

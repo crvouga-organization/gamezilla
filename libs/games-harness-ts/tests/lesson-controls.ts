@@ -224,6 +224,8 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     sequence(board('column-5'), board('column-4')),
     sequence(board('column-3'), board('column-2'), board('column-4')),
     sequence(board('column-4'), board('column-7'), board('column-7')),
+    sequence(board('column-4'), board('column-4'), board('column-3')),
+    sequence(board('column-6'), board('column-6')),
   ],
   battleship: [
     shot('f10'),

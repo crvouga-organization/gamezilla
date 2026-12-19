@@ -1,0 +1,344 @@
+import {
+  fenConsistencyError,
+  parseFen,
+  serializeFen,
+} from '@pkgs/chess-rules-shared-ts/fen';
+import { uciFromSan } from '@pkgs/chess-rules-shared-ts/moves';
+import {
+  type Entry,
+  isBook,
+  LIMIT,
+  MAX_PLIES,
+  type StudyPath,
+  startsWith,
+} from './study-book';
+import { play, START, type StudyMove } from './study-lines';
+import {
+  COMMENT_LIMIT,
+  EMPTY_NOTE,
+  GLYPHS,
+  indexNotes,
+  isNote,
+  type MoveNote,
+  NAG_LIMIT,
+  type Notes,
+  notesFor,
+  validComment,
+  withNotes,
+} from './study-notes';
+
+const MAX_MOVES = 256;
+const HEADER_BUDGET = 256;
+const MOVE_BUDGET = COMMENT_LIMIT + NAG_LIMIT * ' $255'.length + 48;
+export const PGN_LIMIT = HEADER_BUDGET + MAX_MOVES * MOVE_BUDGET;
+
+function gameText(position: string, text: string) {
+  const setup = position === START ? '' : `[SetUp "1"]\n[FEN "${position}"]\n`;
+  return `${setup}[Result "*"]\n\n${text} *`;
+}
+
+function annotated(san: string, note?: MoveNote) {
+  if (!note) return san;
+  const glyphs = note.nags.map((n) => ' $' + n).join('');
+  return san + glyphs + (note.comment ? ' {' + note.comment + '}' : '');
+}
+
+export function exportLine(
+  position: string,
+  moves: readonly StudyMove[],
+  notes: Notes = {}
+): string | null {
+  const entry: Entry = {
+    position,
+    actions: moves.map((move) => move.uci),
+    result: 'branch',
+    notes: Object.fromEntries(
+      Object.entries(notes).filter(([ply]) => Number(ply) <= moves.length)
+    ),
+  };
+  return exportVariations([entry], entry);
+}
+
+function startingPosition(tags: Map<string, string>) {
+  const variant = tags.get('Variant')?.trim();
+  if (
+    variant !== undefined &&
+    !/^(?:standard(?: chess)?|chess|normal|classical|from position)$/i.test(
+      variant
+    )
+  )
+    return null;
+  const setup = tags.get('SetUp');
+  if (setup !== undefined && setup !== (tags.has('FEN') ? '1' : '0'))
+    return null;
+  return canonicalPosition(tags.get('FEN') ?? START);
+}
+
+function canonicalPosition(fen: string) {
+  const parsed = parseFen(fen);
+  if (fen.length > 128 || !parsed.ok || fenConsistencyError(parsed.fields))
+    return null;
+  if (
+    !Number.isSafeInteger(parsed.fields.fullmoveNumber) ||
+    !Number.isSafeInteger(parsed.fields.halfmoveClock)
+  )
+    return null;
+  return serializeFen(parsed.fields);
+}
+
+function readTags(source: string) {
+  const tags = new Map<string, string>();
+  const tag = /\[([A-Za-z0-9_]+)\s+"((?:[^"\\\r\n]|\\["\\])*)"\s*\]\s*/gy;
+  let offset = 0;
+  for (const match of source.matchAll(tag)) {
+    const [, key, value] = match;
+    if (!key || value === undefined || tags.has(key)) return null;
+    tags.set(key, value);
+    offset += match[0].length;
+  }
+  const position = startingPosition(tags);
+  if (!position) return null;
+  return {
+    position,
+    body: source.slice(offset),
+    result: tags.get('Result'),
+  };
+}
+
+function movetext(body: string, result: string | undefined) {
+  const moves: string[] = [];
+  const tokens =
+    /\s+|\{[^}]*\}|;[^\r\n]*|\d+\s*\.(?:\s*\.\s*\.)?|[()]|\$\d+|[^\s(){};$]+|./g;
+  for (const [token] of body.matchAll(tokens)) {
+    if (/^\s/.test(token)) continue;
+    moves.push(/^\d+\s*\./.test(token) ? token.replaceAll(/\s/g, '') : token);
+  }
+  const lastIndex = moves.findLastIndex(
+    (token) => commentText(token) === undefined
+  );
+  const last = moves[lastIndex];
+  if (last && /^(?:1-0|0-1|1\/2-1\/2|\*)$/.test(last)) {
+    if (result !== undefined && result !== last) return null;
+    moves.splice(lastIndex);
+  } else if (result !== undefined) return null;
+  return moves;
+}
+
+function sanMove(
+  fen: string,
+  token: string,
+  comment: string
+): NotedMove | null {
+  if (token.length > 12) return null;
+  const suffix = token.match(/[!?]{1,2}$/)?.[0];
+  const san = token
+    .slice(0, token.length - (suffix?.length ?? 0))
+    .replaceAll('0', 'O');
+  const uci = uciFromSan(fen, san);
+  const move = uci && play(fen, uci);
+  if (!move || move.san !== san) return null;
+  const noted = { ...move, note: { ...EMPTY_NOTE, comment } };
+  if (suffix && !addGlyph(noted, suffix)) return null;
+  return noted;
+}
+
+type Branch = {
+  fen: string;
+  children: Map<string, Branch>;
+  move: string;
+  numberBlack: boolean;
+  tail: string;
+};
+
+function renderMoves(parent: Branch) {
+  const [main, ...others] = parent.children.values();
+  if (!main) return '';
+  const number = moveNumber(parent.fen);
+  const numbered = parent.numberBlack || !number.endsWith('...');
+  const tokens = [numbered ? number + ' ' + main.move : main.move];
+  for (const other of others)
+    tokens.push(
+      '(' + [number, other.move, other.tail].filter(Boolean).join(' ') + ')'
+    );
+  if (main.tail) tokens.push(main.tail);
+  return tokens.join(' ');
+}
+
+export function savedBranches(book: readonly Entry[], position: string) {
+  return book.filter(
+    (item) => item.result === 'branch' && item.position === position
+  );
+}
+
+function addLine(nodes: Branch[], line: Entry, notes: Notes) {
+  let parent = nodes[0];
+  if (!parent || !line.actions.length || line.actions.length > MAX_PLIES)
+    return false;
+  for (const [index, action] of line.actions.entries()) {
+    let child: Branch | undefined = parent.children.get(action);
+    if (!child) {
+      if (nodes.length > MAX_MOVES) return false;
+      const move = play(parent.fen, action);
+      if (!move || move.uci !== action) return false;
+      const note = notes[index + 1];
+      child = {
+        fen: move.fen,
+        children: new Map(),
+        move: annotated(move.san, note),
+        numberBlack: !!note?.comment,
+        tail: '',
+      };
+      const first = parent.children.values().next().value;
+      if (first) first.numberBlack = true;
+      parent.children.set(action, child);
+      nodes.push(child);
+    }
+    parent = child;
+  }
+  return true;
+}
+
+function renderTree(position: string, lines: readonly Entry[]) {
+  const index = indexNotes(lines);
+  if (!index) return null;
+  const root: Branch = {
+    fen: position,
+    children: new Map(),
+    move: '',
+    numberBlack: true,
+    tail: '',
+  };
+  const nodes = [root];
+  for (const line of lines) {
+    if (!addLine(nodes, line, notesFor(line, index))) return null;
+  }
+  for (const node of nodes.reverse()) node.tail = renderMoves(node);
+  return root.tail;
+}
+
+export function exportVariations(
+  book: readonly Entry[],
+  path: StudyPath
+): string | null {
+  const lines = savedBranches(book, path.position);
+  if (!lines.length || !isBook(lines)) return null;
+  const position = canonicalPosition(path.position);
+  if (!position) return null;
+  const main = lines.findIndex((line) => startsWith(line, path));
+  if (main > 0) lines.unshift(...lines.splice(main, 1));
+  const moves = renderTree(position, lines);
+  if (!moves) return null;
+  const text = gameText(position, moves);
+  return text.length <= PGN_LIMIT ? text : null;
+}
+
+type NotedMove = StudyMove & { note: MoveNote };
+type Line = { moves: NotedMove[]; start: number };
+
+export function importPgn(source: string): Entry[] | null {
+  if (source.length > PGN_LIMIT) return null;
+  const game = readTags(source.trim());
+  if (!game) return null;
+  const { position, body, result } = game;
+  const tokens = movetext(body, result);
+  return tokens ? parseLines(position, tokens) : null;
+}
+
+function moveNumber(fen: string) {
+  const fields = fen.split(' ');
+  return fields[5] + (fields[1] === 'b' ? '...' : '.');
+}
+
+function addGlyph(move: NotedMove, token: string) {
+  const nag = token.startsWith('$')
+    ? Number(token.slice(1))
+    : GLYPHS.findIndex((glyph) => glyph === token) + 1;
+  const note = { ...move.note, nags: [...move.note.nags, nag] };
+  if (!isNote(note)) return false;
+  move.note = note;
+  return true;
+}
+
+function commentText(token: string) {
+  if (token.startsWith(';')) return token.slice(1).trim();
+  if (token.startsWith('{') && token.endsWith('}'))
+    return token.slice(1, -1).trim().replaceAll(/\r\n?/g, '\n');
+  return undefined;
+}
+
+function toEntry(position: string, line: Line): Entry {
+  const notes: Record<number, MoveNote> = {};
+  for (const [i, { note }] of line.moves.entries())
+    if (note.comment || note.nags.length) notes[i + 1] = note;
+  return withNotes(
+    {
+      position,
+      actions: line.moves.map((move) => move.uci),
+      result: 'branch',
+    },
+    notes
+  );
+}
+
+function previousMove(line: Line, numbered: boolean) {
+  return !numbered && line.moves.length > line.start
+    ? line.moves.at(-1)
+    : undefined;
+}
+
+function parseLines(position: string, tokens: string[]): Entry[] | null {
+  const parents: Line[] = [];
+  let line: Line = { moves: [], start: 0 };
+  const lines = [line];
+  let numbered = false;
+  let pending = '';
+  let total = 0;
+  function variation(token: string) {
+    const count = line.moves.length;
+    if (numbered || count <= line.start) return false;
+    if (token === '(') {
+      if (lines.length >= LIMIT) return false;
+      parents.push(line);
+      line = { moves: line.moves.slice(0, -1), start: count - 1 };
+      lines.push(line);
+    } else {
+      const parent = parents.pop();
+      if (!parent) return false;
+      line = parent;
+    }
+    return true;
+  }
+  function readMove(token: string) {
+    const fen = line.moves.at(-1)?.fen ?? position;
+    if (/^\d+\./.test(token)) {
+      if (numbered || token !== moveNumber(fen)) return false;
+      numbered = true;
+      return true;
+    }
+    if (line.moves.length >= MAX_PLIES || ++total > MAX_MOVES) return false;
+    const move = sanMove(fen, token, pending);
+    if (!move) return false;
+    line.moves.push(move);
+    pending = '';
+    numbered = false;
+    return true;
+  }
+  function readToken(token: string) {
+    if (token === '(' || token === ')') return variation(token);
+    const last = previousMove(line, numbered);
+    if (/^(?:\$\d+|[!?]{1,2})$/.test(token))
+      return !!last && addGlyph(last, token);
+    const text = commentText(token);
+    if (text === undefined) return readMove(token);
+    const comment = [last?.note.comment ?? pending, text]
+      .filter(Boolean)
+      .join('\n');
+    if (!validComment(comment)) return false;
+    if (last) last.note = { ...last.note, comment };
+    else pending = comment;
+    return true;
+  }
+  if (!tokens.every(readToken)) return null;
+  if (parents.length || numbered || !line.moves.length) return null;
+  return lines.map((item) => toEntry(position, item));
+}

@@ -1,7 +1,7 @@
 import type { MatchStanding } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
 import { GameInformation } from '@pkgs/game-ui-client-ts/game-activity';
 import { WinRanking } from '@pkgs/game-ui-client-ts/game-result/completion';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   drawRegion,
   type QueryRegion,
@@ -17,32 +17,106 @@ import { MatchResultsNotDownloaded } from './match-results-not-downloaded';
 import { MatchLeaderboardPlaceholder } from './profile-match-placeholders';
 import { SavedResultsCaption } from './saved-results-caption';
 
-export type GameMatchLeaderboard = {
-  readonly id: string;
-  readonly name: string;
+type Places = {
+  readonly total?: number;
+  readonly outsideLeaders?: MatchStanding | undefined;
   readonly entries: readonly MatchStanding[];
 };
+export type GameMatchLeaderboard = Places & {
+  readonly id: string;
+  readonly name: string;
+};
 
-export type MatchLeaderboardValues = {
-  readonly entries: readonly MatchStanding[];
+export type MatchLeaderboardValues = Places & {
   readonly games: readonly GameMatchLeaderboard[];
 };
 
 export type MatchLeaderboardState = QueryRegion<MatchLeaderboardValues>;
 
-function Standings(props: {
-  readonly values: MatchLeaderboardValues;
-  readonly myId: string;
-  readonly name: (person: string) => JSX.Element;
+function BoardCaption(props: {
+  board: Places;
+  owner: string;
+  viewer: string;
+  name: (person: string) => JSX.Element;
+}): JSX.Element {
+  const standing = () =>
+    props.board.outsideLeaders ??
+    props.board.entries.find((row) => row.person === props.owner);
+  return (
+    <>
+      <Phrase purpose="metadata">
+        <Show
+          when={props.owner === props.viewer}
+          fallback={
+            <Trans>Wins in this player’s completed matched games</Trans>
+          }
+        >
+          <Trans>Wins in your completed matched games</Trans>
+        </Show>
+      </Phrase>
+      <Show when={standing()}>
+        {(row) => (
+          <Phrase purpose="metadata">
+            <Show
+              when={props.owner === props.viewer}
+              fallback={props.name(props.owner)}
+            >
+              <Trans>You</Trans>
+            </Show>
+            {' · '}
+            <Trans>
+              #{row().rank} of {props.board.total ?? props.board.entries.length}
+            </Trans>
+            {' · '}
+            <Plural value={row().wins} one="# win" other="# wins" />
+            {' · '}
+            <Plural value={row().games} one="# match" other="# matches" />
+          </Phrase>
+        )}
+      </Show>
+    </>
+  );
+}
+
+function EmptyStandings(props: {
+  readonly own: boolean;
   readonly onFindMatch: (() => void) | undefined;
 }): JSX.Element {
-  const { t } = useLingui();
   const findMatch = () => {
     const find = props.onFindMatch;
     return find === undefined
       ? undefined
       : { label: <Trans>Find a match</Trans>, onClick: find };
   };
+  return (
+    <Empty
+      scope="section"
+      subject="tournaments"
+      title={<Trans>No rankings yet</Trans>}
+      body={
+        <Show
+          when={props.own}
+          fallback={
+            <Trans>This player has no completed matches to rank yet.</Trans>
+          }
+        >
+          <Trans>Finish a matched game to rank against your opponents.</Trans>
+        </Show>
+      }
+      action={findMatch()}
+      dataSet={{ testid: 'profile-leaderboard-empty' }}
+    />
+  );
+}
+
+function Standings(props: {
+  readonly values: MatchLeaderboardValues;
+  readonly myId: string;
+  readonly ownerId?: string | undefined;
+  readonly name: (person: string) => JSX.Element;
+  readonly onFindMatch: (() => void) | undefined;
+}): JSX.Element {
+  const { t } = useLingui();
   const [choice, choose] = createSignal('');
   const current = () => props.values.games.find((game) => game.id === choice());
   const options = () => [
@@ -53,15 +127,9 @@ function Standings(props: {
   return (
     <Switch
       fallback={
-        <Empty
-          scope="section"
-          subject="tournaments"
-          title={<Trans>No rankings yet</Trans>}
-          body={
-            <Trans>Finish a matched game to rank against your opponents.</Trans>
-          }
-          action={findMatch()}
-          dataSet={{ testid: 'profile-leaderboard-empty' }}
+        <EmptyStandings
+          own={!props.ownerId || props.ownerId === props.myId}
+          onFindMatch={props.onFindMatch}
         />
       }
     >
@@ -78,9 +146,12 @@ function Standings(props: {
               inputDataSet={{ testid: 'profile-leaderboard-game' }}
             />
           </Show>
-          <Phrase purpose="metadata">
-            <Trans>Wins in your completed matched games</Trans>
-          </Phrase>
+          <BoardCaption
+            board={current() ?? props.values}
+            owner={props.ownerId ?? props.myId}
+            viewer={props.myId}
+            name={props.name}
+          />
           <WinRanking entries={entries()} myId={props.myId} name={props.name} />
         </Section>
       </Match>
@@ -92,6 +163,7 @@ function Standings(props: {
 export function ProfileMatchLeaderboardView(props: {
   readonly state: MatchLeaderboardState;
   readonly myId: string;
+  readonly ownerId?: string | undefined;
   readonly name: (person: string) => JSX.Element;
   readonly onRetry: () => void;
   /** Where an empty board sends a person to play their first match. */
@@ -127,8 +199,13 @@ export function ProfileMatchLeaderboardView(props: {
             <Standings
               values={state.values}
               myId={props.myId}
+              ownerId={props.ownerId}
               name={props.name}
-              onFindMatch={props.onFindMatch}
+              onFindMatch={
+                props.ownerId && props.ownerId !== props.myId
+                  ? undefined
+                  : props.onFindMatch
+              }
             />
           </Section>
         ),

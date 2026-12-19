@@ -151,8 +151,7 @@ export function createWordTilesRules(seats: WordTilesSeatCount): GameRules {
     const moves: RecordedMove[] = [];
     for (const action of actions.slice(0, ply)) {
       const next = played(position, action, history);
-      if (next === null)
-        throw new Error(`Word Tiles cannot replay ${action} at ${position}`);
+      if (next === null) return null;
       moves.push({
         action,
         label: next.label,
@@ -186,14 +185,19 @@ export function createWordTilesRules(seats: WordTilesSeatCount): GameRules {
             reason: next.reason,
           };
     },
-    replay: (actions, ply) => replayed(actions, ply).position,
+    replay: (actions, ply) =>
+      present(replayed(actions, ply), 'Word Tiles replay').position,
     legal: (position) =>
       decodePosition(position)?.ended === null ? ['pass'] : [],
     canWin: (position) => decodePosition(position)?.ended === null,
-    moves: (_position, history, actions) => {
-      const recorded =
-        actions.length > 0 || history === '' ? actions : history.split(' ');
-      return replayed(recorded, recorded.length).moves;
+    moves: (position, history, actions) => {
+      if (actions.length)
+        return present(replayed(actions, actions.length), 'Word Tiles replay')
+          .moves;
+      if (!history) return [];
+      const recorded = history.split(' ');
+      const replay = replayed(recorded, recorded.length);
+      return replay?.position === position ? replay.moves : [];
     },
   };
 }

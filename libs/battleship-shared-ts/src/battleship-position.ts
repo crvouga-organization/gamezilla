@@ -276,7 +276,7 @@ export function replayBattleship(
       powers,
     });
     if (outcome === null) return null;
-    if (powers) lastMover = mover;
+    lastMover = mover;
     turn = nextReplayTurn(mode, mover, outcome);
     winner = outcome.won ? mover : null;
   }

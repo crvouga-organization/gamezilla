@@ -101,12 +101,14 @@ export function Library<T extends Work>(props: LibraryProps<T>): JSX.Element {
                 }
                 title={entry()?.title || props.defaultTitle}
                 caption={
-                  <Show when={entry()}>{(item) => props.describe(item())}</Show>
+                  <Show when={entry()} keyed>
+                    {(item) => props.describe(item)}
+                  </Show>
                 }
                 meta={
                   props.progress === undefined ? undefined : (
-                    <Show when={entry()}>
-                      {(item) => props.progress?.(item())}
+                    <Show when={entry()} keyed>
+                      {(item) => props.progress?.(item)}
                     </Show>
                   )
                 }

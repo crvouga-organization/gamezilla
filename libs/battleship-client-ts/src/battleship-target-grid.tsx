@@ -1,4 +1,7 @@
-import { cellCoordinates } from '@libs/battleship-shared-ts/battleship-board';
+import {
+  cellCoordinates,
+  cellLabel,
+} from '@libs/battleship-shared-ts/battleship-board';
 import {
   POWERS,
   type Power,
@@ -8,6 +11,14 @@ import {
 import { t } from '@lingui/core/macro';
 import type { Water } from '@pkgs/battleship-board-client-ts/waters';
 import { createSignal } from 'solid-js';
+
+function firedCells(cells: readonly Water[]) {
+  return new Set(
+    cells
+      .filter((cell) => cell.report !== 'water' && cell.report !== 'pending')
+      .map((cell) => cell.id)
+  );
+}
 
 function direction(anchor: string, cell: string): Round | null {
   const a = cellCoordinates(anchor);
@@ -25,6 +36,21 @@ function label(round: Round) {
   return { single: t`Single`, row: t`Row`, column: t`Column`, pulse: t`Pulse` }[
     round
   ];
+}
+
+function choiceLabel(
+  round: Round,
+  origin: string,
+  cell: string,
+  fired: ReadonlySet<string>
+) {
+  const at = cellLabel(origin);
+  if (round === 'single')
+    return t`Single at ${at}. Use arrow keys to explore powers or Escape to cancel.`;
+  const name = label(round);
+  const location = cellLabel(cell);
+  const targets = roundCells(round, origin, fired).map(cellLabel).join(', ');
+  return t`${location}: ${name} at ${at}. Targets ${targets}.`;
 }
 
 export function createRoundAim(input: {
@@ -65,17 +91,16 @@ export function createRoundAim(input: {
   const decorate = (cells: readonly Water[]) => {
     const origin = anchor();
     if (!origin) return cells;
+    const fired = firedCells(cells);
     return cells.map((cell) => {
       const round = choice(origin, cell.id);
       if (!round) return cell;
-      const name = label(round);
-      const at = origin.toUpperCase();
       return {
         ...cell,
         enabled: true,
         report: 'water' as const,
         proposal: round,
-        label: t`${name} at ${at}`,
+        label: choiceLabel(round, origin, cell.id, fired),
       };
     });
   };
@@ -93,15 +118,7 @@ export function markAim(
   round: Round
 ): readonly Water[] {
   if (target === null) return cells;
-  const footprint = roundCells(
-    round,
-    target,
-    new Set(
-      cells
-        .filter((c) => c.report !== 'water' && c.report !== 'pending')
-        .map((c) => c.id)
-    )
-  );
+  const footprint = roundCells(round, target, firedCells(cells));
   return cells.map((cell) =>
     footprint.includes(cell.id) ? { ...cell, proposal: 'single' } : cell
   );

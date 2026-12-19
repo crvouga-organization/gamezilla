@@ -1,7 +1,9 @@
 import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
 
+import type { PuzzleStatsPlace } from './puzzle-stats-places';
+
 export type PuzzleStatsReturn = {
-  toLog: boolean;
+  place: PuzzleStatsPlace | null;
 };
 
 export const PuzzleStatsReturnContext =

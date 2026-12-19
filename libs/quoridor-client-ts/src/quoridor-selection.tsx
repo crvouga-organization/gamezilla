@@ -37,9 +37,23 @@ type BoardState = {
   readonly setTool: (tool: QuoridorTool) => void;
 };
 
+export type TrialExample = {
+  readonly trial: RouteTrial;
+  available: Accessor<boolean>;
+  step: Accessor<number | null>;
+  seek: (step: number | null) => void;
+  line: Accessor<readonly Quoridor[]>;
+  frame: Accessor<Quoridor | undefined | null>;
+};
+
 export type QuoridorProps = GameBoardProps & {
   readonly training?:
-    | { readonly start: Quoridor; readonly trial: RouteTrial }
+    | {
+        readonly start: Quoridor;
+        readonly trial: RouteTrial;
+        readonly example?: TrialExample;
+        readonly hint?: string | undefined;
+      }
     | undefined;
 };
 

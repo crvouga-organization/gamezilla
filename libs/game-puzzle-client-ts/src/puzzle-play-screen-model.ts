@@ -83,6 +83,7 @@ export type PuzzleSetupViewProps = {
   readonly onStart: () => void;
   /** Drop history and theme filters so every synced puzzle is eligible. */
   readonly onIncludeAllPuzzles: () => void;
+  readonly daily?: JSX.Element;
   readonly notices?: JSX.Element;
   /** Test-only pick probe (hidden). */
   readonly probe?: JSX.Element;

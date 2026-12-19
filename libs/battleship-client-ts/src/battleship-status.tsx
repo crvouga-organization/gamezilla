@@ -1,25 +1,12 @@
 import {
   type BattleshipPosition,
   parseRound,
-  type Shot,
   strongestShot,
 } from '@libs/battleship-shared-ts/battleship-position';
 import { t } from '@lingui/core/macro';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import {
-  shipName,
-  shotSentence,
-  sideName,
-  turnSentence,
-} from './battleship-copy';
+import { shotSentence, sideName, turnSentence } from './battleship-copy';
 
-function shotOutcome(shot: Shot): string {
-  const cell = shot.cell.toUpperCase();
-  if (shot.outcome === 'miss') return t`Missed at ${cell}.`;
-  if (shot.outcome === 'hit' || shot.ship === undefined)
-    return t`Hit at ${cell}.`;
-  return t`${shipName(shot.ship)} sunk.`;
-}
 function ownTurn(): string {
   return t`Your turn.`;
 }
@@ -43,19 +30,20 @@ export function statusText(
   const shot = action === undefined ? null : strongestShot(action);
   if (shot === null)
     return turnSentence({ turn, winner, viewer, nameOf: named });
-  if (winner === null) {
-    return ongoingStatus(battle, viewer, shot, nameOf);
-  }
+
   const shooter: GameSide =
     battle.lastMover ?? (battle.actions.length % 2 === 1 ? 'white' : 'black');
-  const fired = shotSentence(shot, shooter === viewer ? null : named(shooter));
+  const actor = shooter === viewer ? null : named(shooter);
+  const fired = shotSentence(shot, actor);
+  if (winner === null)
+    return ongoingStatus(battle, viewer, { fired, actor }, nameOf);
   return `${fired} ${turnSentence({ turn, winner, viewer, nameOf: named })}`;
 }
 
 function ongoingStatus(
   battle: BattleshipPosition,
   viewer: GameSide | null,
-  shot: Shot,
+  { fired, actor }: { fired: string; actor: string | null },
   nameOf: (side: GameSide) => string | null
 ): string {
   const { turn } = battle;
@@ -71,9 +59,11 @@ function ongoingStatus(
     const hits = round.shots.filter((s) => s.outcome !== 'miss').length;
     const total = round.shots.length;
     const sunk = round.shots.filter((s) => s.outcome === 'sunk').length;
-    return sunk
-      ? t`${hits}/${total} hits · ${sunk} sunk. ${next}`
-      : t`${hits}/${total} hits. ${next}`;
+    const result =
+      actor === null
+        ? t`You hit ${hits}/${total}`
+        : t`${actor} hit ${hits}/${total}`;
+    return sunk ? t`${result} · ${sunk} sunk. ${next}` : t`${result}. ${next}`;
   }
-  return `${shotOutcome(shot)} ${next}`;
+  return `${fired} ${next}`;
 }

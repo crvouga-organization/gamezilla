@@ -24,6 +24,7 @@ import {
   playedBy,
   seatToPlay,
   takenPoints,
+  trickPoints,
   tricksOf,
   trickWinner,
 } from '@libs/hearts-shared-ts/hearts-tricks';
@@ -61,10 +62,6 @@ export function tableCard(card: Card): PlayingCard {
 function shownTrick(position: HeartsPosition) {
   const tricks = tricksOf(position);
   return tricks.at(-1) ?? null;
-}
-
-function trickPoints(cards: readonly Card[], format?: HeartsFormat): number {
-  return cards.reduce((sum, card) => sum + cardPoints(card, format), 0);
 }
 
 export type TableView = {
@@ -111,12 +108,12 @@ function seatStatus(
 export function tableSeats(
   board: Pick<
     GameBoardProps,
-    'position' | 'orientation' | 'committed' | 'testId' | 'hand'
-  >,
+    'orientation' | 'committed' | 'testId' | 'hand'
+  > & { position: HeartsPosition | null },
   player?: (side: GameSide) => JSX.Element | undefined,
   view: TableView = { dealPoints: true }
 ): readonly Participant[] {
-  const position = decodeHearts(board.position);
+  const position = board.position;
   if (position === null) return [];
   const near = seatOfSide(board.orientation);
   const trick = shownTrick(position);

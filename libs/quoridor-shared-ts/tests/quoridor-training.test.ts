@@ -8,9 +8,11 @@ import {
   quoridorDistance,
 } from '../src/quoridor';
 import {
+  detourSolved,
   routePreview,
   routeSquares,
   trialAction,
+  trialExample,
   trialRounds,
   trialStart,
 } from '../src/quoridor-training';
@@ -72,6 +74,28 @@ for (const mode of ['classic', 'hill'] as const) {
         }
         expect(decodeQuoridor(pos).winner).toBe(0);
         expect(play(pos, 'undo')).toBeNull();
+      }
+    );
+  }
+}
+
+for (const mode of ['classic', 'hill'] as const) {
+  for (const trial of ['race', 'defense', 'detour'] as const) {
+    test(
+      mode + ' ' + trial + ' example shows each legal ply through the goal',
+      () => {
+        const start = trialStart(mode, trial);
+        const frames = trialExample(start, trial);
+        expect(frames[0]).toEqual(start);
+        for (const [i, before] of frames.slice(0, -1).entries()) {
+          const next = present(frames[i + 1], 'next frame');
+          expect(
+            playQuoridor(before, present(next.actions.at(-1), 'action'))
+          ).toEqual(next);
+        }
+        const end = present(frames.at(-1), 'last frame');
+        if (trial === 'detour') expect(detourSolved(start, end)).toBe(true);
+        else expect(end.winner).toBe(0);
       }
     );
   }

@@ -6,7 +6,7 @@ const ownParams = z.object({ userId: z.string().min(1) });
 
 export const PROFILE_ACTIVITY_LIMIT = 5;
 export const PROFILE_BOARD_LIMIT = 25;
-export const PROFILE_BOARD_GAMES_LIMIT = 8;
+export const PROFILE_BOARD_GAMES_LIMIT = 16;
 
 const standing = z.object({
   person: z.string().min(1),
@@ -16,6 +16,7 @@ const standing = z.object({
 });
 
 const board = z.object({
+  outsideLeaders: standing.optional(),
   entries: z.array(standing).max(PROFILE_BOARD_LIMIT),
   total: count,
 });

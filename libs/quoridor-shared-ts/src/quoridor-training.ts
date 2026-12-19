@@ -65,17 +65,34 @@ export function routePreview(game: Quoridor, wall: string | null): Quoridor {
     : game;
 }
 
-export function detourSolved(before: Quoridor, after: Quoridor): boolean {
+type TrialResult =
+  | { kind: 'accepted'; game: Quoridor }
+  | { kind: 'illegal' | 'need-wall' | 'timeout' }
+  | { kind: 'runner'; seat: number; landing: string }
+  | { kind: 'collateral'; seat: number; before: number; after: number }
+  | { kind: 'short'; delay: number; target: number };
+
+function checkDetour(before: Quoridor, after: Quoridor): TrialResult {
+  if (after.walls.length !== before.walls.length + 1)
+    return { kind: 'need-wall' };
   const north = before.mode === 'hill' ? 2 : 1;
-  return (
-    after.walls.length === before.walls.length + 1 &&
-    before.pawns.every((_, i) => {
-      const delay = quoridorDistance(after, i) - quoridorDistance(before, i);
-      return i === north
-        ? delay >= (before.mode === 'hill' ? 4 : 2)
-        : delay === 0;
-    })
-  );
+  const target = before.mode === 'hill' ? 4 : 2;
+  for (const seat of before.pawns.keys()) {
+    if (seat === north) continue;
+    const from = quoridorDistance(before, seat);
+    const to = quoridorDistance(after, seat);
+    if (from !== to)
+      return { kind: 'collateral', seat, before: from, after: to };
+  }
+  const delay =
+    quoridorDistance(after, north) - quoridorDistance(before, north);
+  return delay < target
+    ? { kind: 'short', delay, target }
+    : { kind: 'accepted', game: after };
+}
+
+export function detourSolved(before: Quoridor, after: Quoridor): boolean {
+  return checkDetour(before, after).kind === 'accepted';
 }
 
 export function raceLimit(mode: QuoridorMode, trial: RouteTrial): number {
@@ -118,31 +135,76 @@ export function trialAction(
   position: string,
   action: string
 ): string | null {
+  const result = evaluateTrial(start, trial, position, action);
+  return result.kind === 'accepted' ? encodeQuoridor(result.game) : null;
+}
+
+export function evaluateTrial(
+  start: Quoridor,
+  trial: RouteTrial,
+  position: string,
+  action: string
+): TrialResult {
   const game = decodeQuoridor(position);
-  if (!validTurn(start, game, trial)) return null;
+  if (!validTurn(start, game, trial)) return { kind: 'illegal' };
   const rounds = trialRounds(game, start);
   if (action === 'undo' && rounds > 0 && trial !== 'detour')
-    return encodeQuoridor(
-      replayQuoridor(
+    return {
+      kind: 'accepted',
+      game: replayQuoridor(
         game.mode,
         game.actions,
         game.actions.length - game.pawns.length
-      )
-    );
+      ),
+    };
   const next = playQuoridor(game, action);
-  if (!next) return null;
-  if (trial === 'detour')
-    return detourSolved(game, next) ? encodeQuoridor(next) : null;
-  return finishRound(next, rounds, raceLimit(game.mode, trial));
+  if (!next) return { kind: 'illegal' };
+  if (trial === 'detour') return checkDetour(game, next);
+  if (next.winner === 0) return { kind: 'accepted', game: next };
+  if (rounds + 1 >= raceLimit(game.mode, trial)) return { kind: 'timeout' };
+  return resolveReplies(next);
 }
 
-function finishRound(
-  next: Quoridor,
-  rounds: number,
-  limit: number
-): string | null {
-  if (next.winner === 0) return encodeQuoridor(next);
-  if (rounds + 1 >= limit) return null;
+function resolveReplies(next: Quoridor): TrialResult {
   const replied = replyRound(next);
-  return replied && replied.winner === null ? encodeQuoridor(replied) : null;
+  if (!replied) return { kind: 'illegal' };
+  if (replied.winner !== null)
+    return {
+      kind: 'runner',
+      seat: replied.winner,
+      landing: present(replied.actions.at(-1), 'winning reply'),
+    };
+  return { kind: 'accepted', game: replied };
+}
+
+const EXAMPLES = {
+  classic: {
+    detour: 'e5h',
+    defense: 'e1h d8 d9',
+    race: 'e2 e3 e4 d1h e6 e7 e8 e9',
+  },
+  hill: {
+    detour: 'e5h',
+    defense: 'd5v e4 e5',
+    race: 'e2 e3 d3 d4 e5',
+  },
+} as const;
+
+export function trialExample(
+  start: Quoridor,
+  trial: RouteTrial
+): readonly Quoridor[] {
+  const frames = [start];
+  let current = start;
+  for (const action of EXAMPLES[start.mode][trial].split(' ')) {
+    const round = evaluateTrial(start, trial, encodeQuoridor(current), action);
+    if (round.kind !== 'accepted') throw new Error('Invalid trial example');
+    for (const move of round.game.actions.slice(current.actions.length)) {
+      current = present(playQuoridor(current, move), 'trial example move');
+      frames.push(current);
+    }
+  }
+  if (trial !== 'detour' && current.winner !== 0)
+    throw new Error('Unfinished trial example');
+  return frames;
 }

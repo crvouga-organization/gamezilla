@@ -203,6 +203,9 @@ function FindPlace(props: { readonly match: Props }): JSX.Element {
       title={props.match.title}
       goal={props.match.goal}
       find={props.match.find}
+      retry={
+        Boolean(props.match.error) && props.match.commandDenial === undefined
+      }
       findRefused={
         props.match.commandDenial !== undefined || !props.match.online
       }

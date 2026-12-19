@@ -31,7 +31,12 @@ export function chessRecord(
   )
     throw new Error('A chess record requires a chess side or a draw');
   const tags = {
-    Event: 'Multiplayer chess',
+    Event:
+      metadata.mode === 'bot'
+        ? 'Chess vs bot'
+        : metadata.mode === 'local'
+          ? 'Local chess'
+          : 'Multiplayer chess',
     White: safeTag(white.name),
     Black: safeTag(black.name),
     Result: RESULTS[metadata.outcome],

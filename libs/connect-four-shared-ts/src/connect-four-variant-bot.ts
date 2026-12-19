@@ -1,7 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { type ConnectFour, type Disc, playStep } from './connect-four';
 import type { ConnectFourStep } from './connect-four-steps';
-import { legalSteps } from './connect-four-variants';
+import { forcesFinish, legalSteps } from './connect-four-variants';
 
 const DIRECTIONS = [
   [1, 0],
@@ -114,8 +114,10 @@ function tacticalSteps(game: ConnectFour): readonly ConnectFourStep[] {
     const next = playStep(game, step);
     if (next === null) return false;
     if (next.result !== 0 && next.result !== 3) return next.result === mover;
-    if (next.round > game.round)
-      return scoreOf(next, mover) >= scoreOf(game, mover);
+    if (next.round > game.round) {
+      const opponent = mover === 1 ? 2 : 1;
+      return scoreOf(next, opponent) === scoreOf(game, opponent);
+    }
     return !opponentCanWinNext(next);
   });
   return safe.length > 0 ? safe : steps;
@@ -276,8 +278,13 @@ export function evaluateVariantSteps(game: ConnectFour) {
     .map((step) => {
       const next = present(playStep(game, step), 'legal variant action');
       const immediate = stepResultScore(game, next, 2);
-      const score =
+      const estimate =
         immediate ?? -searchVariant(next, 1, { nodes: 0, maxNodes: 100 });
+      const setup =
+        immediate === null &&
+        Math.abs(estimate) < WIN_SCORE &&
+        forcesFinish(next);
+      const score = setup ? WIN_SCORE : estimate;
       const forced =
         score >= WIN_SCORE
           ? ('win' as const)
@@ -288,7 +295,8 @@ export function evaluateVariantSteps(game: ConnectFour) {
         ...step,
         score,
         forced,
-        mateInPlies: forced === null ? null : immediate === null ? 2 : 1,
+        mateInPlies:
+          forced === null ? null : setup ? 3 : immediate === null ? 2 : 1,
       };
     })
     .sort((a, b) => b.score - a.score);

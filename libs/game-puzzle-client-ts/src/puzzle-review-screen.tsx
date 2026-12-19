@@ -1,3 +1,4 @@
+import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import {
   PuzzleReviewAttr,
   SeekPuzzleReview,
@@ -18,9 +19,8 @@ import { t } from '@lingui/core/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 import { useReviewPuzzleEntity } from './puzzle-play-queries';
 import { PuzzleReviewBoard } from './puzzle-review-board';
@@ -29,11 +29,14 @@ import {
   type PuzzleReviewStatus,
 } from './puzzle-review-screen-view';
 import { PUZZLE_SCREEN } from './puzzle-screens';
+import { PuzzleStatsReturnContext } from './puzzle-stats-return';
+import { usePracticeProgress } from './use-practice-progress';
 import { usePuzzleHistory } from './use-puzzle-history';
 import type { PuzzleReviewCursor } from './use-puzzle-review-board';
 import { useCanLeadSpacePuzzle } from './use-puzzle-space-role';
 
 type PuzzleReviewBodyProps = {
+  revisit?: boolean;
   canCompanion?: boolean;
   puzzleId: string;
   reviewCursor: PuzzleReviewCursor;
@@ -42,12 +45,17 @@ type PuzzleReviewBodyProps = {
   onBackToLog: () => void;
 };
 function useReviewedExercise(props: PuzzleReviewBodyProps) {
-  const { client, game } = usePuzzleGame();
+  const { client, game, gameId } = usePuzzleGame();
+  const progress = usePracticeProgress(useMyId(), gameId);
   const [studying, setStudying] = createSignal(false);
   const entity = useReviewPuzzleEntity(() => props.puzzleId);
   const history = usePuzzleHistory();
   const entry = createMemo(
-    () => history.gameLog().find((e) => e.puzzleId === props.puzzleId) ?? null
+    () =>
+      history.gameLog().find((e) => e.puzzleId === props.puzzleId) ??
+      progress.retries().get(props.puzzleId)?.entry ??
+      progress.saved().get(props.puzzleId) ??
+      null
   );
   const hasPuzzle = () => entity.fen.length > 0 && entity.movesStr.length > 0;
   const status = (): PuzzleReviewStatus => {
@@ -67,21 +75,101 @@ function useReviewedExercise(props: PuzzleReviewBodyProps) {
       explanation: t`You found the continuation. Try another defense on the analysis board.`,
     };
   });
-  return { studying, setStudying, client, exercise, entry, status, entity };
+  return {
+    studying,
+    setStudying,
+    client,
+    exercise,
+    entry,
+    status,
+    entity,
+    progress,
+  };
 }
+
+function PuzzleBookmark(
+  props: Pick<ReturnType<typeof useReviewedExercise>, 'entry' | 'progress'>
+): JSX.Element {
+  return (
+    <Show when={props.entry()} keyed>
+      {(played) => (
+        <Action
+          scope="item"
+          purpose="alternative"
+          disabled={!props.progress.canSave()}
+          label={
+            props.progress.saveFailed()
+              ? t`Retry bookmark change`
+              : props.progress.saved().has(played.puzzleId)
+                ? t`Remove bookmark`
+                : t`Save puzzle`
+          }
+          run={() => {
+            void props.progress.toggleSaved(played);
+          }}
+        />
+      )}
+    </Show>
+  );
+}
+
+function ReviewActions(props: {
+  review: ReturnType<typeof useReviewedExercise>;
+}): JSX.Element {
+  return (
+    <>
+      <PuzzleBookmark
+        entry={props.review.entry}
+        progress={props.review.progress}
+      />
+      <Show when={props.review.progress.practiceFailed()}>
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={t`Practice not saved. Retry`}
+          run={props.review.progress.retryPractice}
+        />
+      </Show>
+      <Show when={props.review.exercise()}>
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={t`Practice again`}
+          run={() => props.review.setStudying(true)}
+        />
+      </Show>
+    </>
+  );
+}
+
 export function PuzzleReviewBody(props: PuzzleReviewBodyProps): JSX.Element {
-  const { studying, setStudying, client, exercise, entry, status, entity } =
-    useReviewedExercise(props);
+  const review = useReviewedExercise(props);
+  const {
+    studying,
+    setStudying,
+    client,
+    exercise,
+    entry,
+    status,
+    entity,
+    progress,
+  } = review;
   return (
     <Show
       when={studying() && exercise() && client.Study}
       keyed
       fallback={
         <PuzzleReviewScreenView
+          revisit={props.revisit}
           status={status()}
           outcome={entry()?.outcome ?? null}
           puzzleRating={entity.rating}
           nested={props.nested}
+          unavailableAction={
+            <Show when={progress.saved().has(props.puzzleId)}>
+              <PuzzleBookmark entry={entry} progress={progress} />
+            </Show>
+          }
           onBackToLog={props.onBackToLog}
           board={
             <PuzzleReviewBoard
@@ -89,16 +177,7 @@ export function PuzzleReviewBody(props: PuzzleReviewBodyProps): JSX.Element {
                 props.canCompanion || props.nested ? props.puzzleId : undefined
               }
               scope={props.nested ? 'statistics' : 'review'}
-              actions={
-                <Show when={exercise()}>
-                  <Action
-                    scope="item"
-                    purpose="alternative"
-                    label={t`Practice again`}
-                    run={() => setStudying(true)}
-                  />
-                </Show>
-              }
+              actions={<ReviewActions review={review} />}
               fen={entity.fen}
               moves={entity.movesStr}
               reviewCursor={props.reviewCursor}
@@ -109,9 +188,15 @@ export function PuzzleReviewBody(props: PuzzleReviewBodyProps): JSX.Element {
     >
       {(Study) => (
         <Show when={exercise()} keyed>
-          {(line) => (
-            <Study exercises={[line]} onExit={() => setStudying(false)} />
-          )}
+          {(line) => {
+            const onSolved = progress.forAttempt(untrack(entry));
+            return (
+              <Study
+                exercises={[{ ...line, onSolved }]}
+                onExit={() => setStudying(false)}
+              />
+            );
+          }}
         </Show>
       )}
     </Show>
@@ -122,6 +207,8 @@ export function PuzzleReviewScreen(): JSX.Element {
   const dispatch = useSpaceRoomDispatch();
   const gameScreen = useGameScreen();
   const leads = useCanLeadSpacePuzzle();
+  const source = PuzzleStatsReturnContext.useOptional()?.place?.screen;
+  const revisit = source === 'revisit' || source === 'saved';
   const session = useSpaceSessionStatus();
   const puzzleId = useSpaceRoomSelector(
     PuzzleReviewAttr.selectedReviewPuzzleId.from
@@ -142,13 +229,23 @@ export function PuzzleReviewScreen(): JSX.Element {
 
   return (
     <Section purpose="timeline">
-      <DefineBackButton onPress={backToStats} label={t`Puzzle stats`} />
+      <DefineBackButton
+        onPress={backToStats}
+        label={
+          source === 'saved'
+            ? t`Saved puzzles`
+            : revisit
+              ? t`Puzzles to revisit`
+              : t`Puzzle stats`
+        }
+      />
       <DefineSpaceTitle title={t`Puzzle review`} />
       <Show
         when={puzzleId()}
         keyed
         fallback={
           <PuzzleReviewScreenView
+            revisit={revisit}
             status="unselected"
             puzzleRating={0}
             onBackToLog={backToStats}
@@ -157,6 +254,7 @@ export function PuzzleReviewScreen(): JSX.Element {
       >
         {(id) => (
           <PuzzleReviewBody
+            revisit={revisit}
             canCompanion={leads() && !session?.readOnly}
             puzzleId={id}
             reviewCursor={reviewCursor}

@@ -57,7 +57,8 @@ export function matchResultFor(
 }
 
 export function boardOf(
-  matches: readonly Pick<FinishedMatch, 'outcome' | keyof MultiplayerRoster>[]
+  matches: readonly Pick<FinishedMatch, 'outcome' | keyof MultiplayerRoster>[],
+  owner?: string
 ): MatchBoard {
   const scores = new Map<string, { wins: number; games: number }>();
   for (const match of matches) {
@@ -77,30 +78,40 @@ export function boardOf(
       games: score.games,
     }))
   );
+  const standing = (entry: (typeof ranked)[number]) => ({
+    person: entry.id,
+    wins: entry.score,
+    games: entry.games,
+    rank: entry.rank,
+  });
+  const outside = owner
+    ? ranked.find(
+        (row, index) => index >= PROFILE_BOARD_LIMIT && row.id === owner
+      )
+    : undefined;
   return {
-    entries: ranked.slice(0, PROFILE_BOARD_LIMIT).map((entry) => ({
-      person: entry.id,
-      wins: entry.score,
-      games: entry.games,
-      rank: entry.rank,
-    })),
+    entries: ranked.slice(0, PROFILE_BOARD_LIMIT).map(standing),
+    ...(outside ? { outsideLeaders: standing(outside) } : {}),
     total: ranked.length,
   };
 }
 
 export function gameBoardsOf(
   matches: readonly FinishedMatch[],
-  gameOf: (match: FinishedMatch) => string | null
+  gameOf: (match: FinishedMatch) => string | null,
+  owner?: string
 ): readonly (MatchBoard & { readonly id: string })[] {
   const groups = new Map<string, FinishedMatch[]>();
   for (const match of matches) {
     const id = gameOf(match);
     if (id === null) continue;
-    groups.set(id, [...(groups.get(id) ?? []), match]);
+    const group = groups.get(id) ?? [];
+    group.push(match);
+    groups.set(id, group);
   }
   if (groups.size < 2) return [];
   return [...groups]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .slice(0, PROFILE_BOARD_GAMES_LIMIT)
-    .map(([id, group]) => ({ id, ...boardOf(group) }));
+    .map(([id, group]) => ({ id, ...boardOf(group, owner) }));
 }

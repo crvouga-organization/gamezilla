@@ -7,8 +7,14 @@ import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { createMemo, createSignal, onCleanup } from 'solid-js';
-import { continuations, MAX_PLIES, type StudyBook } from './study-book';
+import {
+  continuations,
+  MAX_PLIES,
+  type StudyBook,
+  startsWith,
+} from './study-book';
 import { play, type StudyMove, squares, trace } from './study-lines';
+import type { MoveNote } from './study-notes';
 
 export type Session = {
   readonly line: PracticeLine;
@@ -110,6 +116,7 @@ function useFeedback(state: LineState, book: StudyBook) {
     );
     cues.play('puzzle-solved');
     record(!assisted());
+    if (!assisted()) state.line.onSolved?.();
   };
   const assist = () => {
     setAssisted(true);
@@ -202,26 +209,88 @@ function useDrill(state: LineState, book: StudyBook, practice: boolean) {
     reveal: feedback.reveal,
   };
 }
+function useVariation(state: LineState, book: StudyBook, practice: boolean) {
+  const [preferred, setPreferred] = createSignal<readonly StudyMove[]>([]);
+  const variation = createMemo(() => {
+    const moves = state.moves();
+    if (practice) return moves;
+    const path = state.path();
+    const branches = book
+      .entries()
+      .filter(
+        (entry) =>
+          entry.result === 'branch' &&
+          entry.actions.length > moves.length &&
+          startsWith(entry, path)
+      );
+    const active = preferred();
+    if (
+      branches.some(
+        (entry) =>
+          entry.actions.length === active.length &&
+          entry.actions.every((action, i) => action === active[i]?.uci)
+      )
+    )
+      return active;
+    for (const branch of branches) {
+      const tail = trace(state.fen(), branch.actions.slice(moves.length));
+      if (tail.length) return [...moves, ...tail];
+    }
+    return moves;
+  });
+  const jump = (ply: number) => {
+    const line = variation();
+    if (
+      practice ||
+      !Number.isInteger(ply) ||
+      ply < 0 ||
+      ply > line.length ||
+      ply === state.moves().length
+    )
+      return;
+    setPreferred(line);
+    state.replace(line.slice(0, ply));
+  };
+  const branch = createMemo(() => {
+    if (practice) return undefined;
+    const path = {
+      position: state.line.position,
+      actions: variation().map((move) => move.uci),
+    };
+    return book
+      .entries()
+      .find((entry) => entry.result === 'branch' && startsWith(entry, path));
+  });
+  return { variation, jump, branch };
+}
+
 export function useStudySession(session: Session, book: StudyBook) {
   const state = useLineState(session, book);
   const drill = useDrill(state, book, session.practice);
+  const { variation, jump, branch } = useVariation(
+    state,
+    book,
+    session.practice
+  );
   return {
     ...state,
+    variation,
+    jump,
+    branch,
+    annotate: (note: MoveNote) => {
+      if (branch()) book.annotate(state.path(), note);
+    },
     status: createMemo(() => situation(state.fen())),
     ...drill,
     practice: session.practice,
     browse: (direction: 'back' | 'start' | 'forward' | 'end') => {
-      if (direction === 'start' || (direction === 'back' && session.practice)) {
-        drill.reset();
+      if (session.practice) {
+        if (direction === 'start' || direction === 'back') drill.reset();
         return;
       }
-      if (session.practice) return;
-      if (direction === 'back') {
-        state.replace(state.moves().slice(0, -1));
-        return;
-      }
-      const next = state.choices()[0];
-      if (next) drill.attempt(next.uci);
+      if (direction === 'start') jump(0);
+      else if (direction === 'end') jump(variation().length);
+      else jump(state.moves().length + (direction === 'back' ? -1 : 1));
     },
   };
 }

@@ -58,7 +58,7 @@ export function sharedScreens(
   const toHub = () => navigation.show(SHARED_GAME_SCREEN.historyHome);
   return [
     ...playScreens(game, offers, navigation),
-    ...contentSharedScreens(game, offers, navigation),
+    ...contentSharedScreens(game, navigation),
     ...(game.puzzles === undefined
       ? []
       : puzzleScreens(historyHub(game, offers), toHub, takePuzzleStart)),
@@ -135,14 +135,13 @@ function playScreens(
 
 function contentSharedScreens(
   game: GameClient,
-  offers: Offers,
   navigation: VisitedGameScreen
 ): readonly SharedScreen[] {
   const content = game.shared.puzzleContent;
   const contentClient = game.puzzleContent;
   if (contentClient === undefined || content === undefined) return [];
   const id = game.shared.id;
-  return contentScreens(game, offers).map(({ screen, section }) => ({
+  return contentScreens(game).map(({ screen, section }) => ({
     screen,
     Screen: () => (
       <ContentExperience
@@ -159,13 +158,12 @@ function contentSharedScreens(
 }
 
 function contentScreens(
-  game: GameClient,
-  offers: Offers
+  game: GameClient
 ): readonly { screen: string; section: ContentSection }[] {
   return [
     { screen: SHARED_GAME_SCREEN.puzzlePacksHome, section: 'play' },
     { screen: SHARED_GAME_SCREEN.puzzleBuildHome, section: 'build' },
-    ...(contentHistory(game, offers)
+    ...(contentHistory(game)
       ? [
           {
             screen: SHARED_GAME_SCREEN.puzzleHistoryHome,
@@ -176,12 +174,8 @@ function contentScreens(
   ];
 }
 
-function contentHistory(game: GameClient, offers: Offers): boolean {
-  return (
-    game.puzzleContent !== undefined &&
-    !offers('history') &&
-    game.puzzles === undefined
-  );
+function contentHistory(game: GameClient): boolean {
+  return game.puzzleContent !== undefined && game.puzzles === undefined;
 }
 
 function gameHistoryScreen(hub: boolean) {
@@ -302,31 +296,32 @@ function historyChoice(game: GameClient, offers: Offers): GameChoiceItem[] {
         caption: () => <Trans>Your games and puzzle stats</Trans>,
       },
     ];
-  if (offers('history'))
-    return [
-      {
-        screen: SHARED_GAME_SCREEN.historyHome,
-        title: () => <Trans>History and stats</Trans>,
-        caption: () => <Trans>Review your games, wins and draws</Trans>,
-      },
-    ];
-  if (contentHistory(game, offers))
-    return [
-      {
-        screen: SHARED_GAME_SCREEN.puzzleHistoryHome,
-        title: () => <Trans>History and stats</Trans>,
-        caption: () => <Trans>Puzzles you solved and left unfinished</Trans>,
-      },
-    ];
+  const choices: GameChoiceItem[] = [];
+  const matchHistory = offers('history');
+  if (matchHistory)
+    choices.push({
+      screen: SHARED_GAME_SCREEN.historyHome,
+      title: () => <Trans>History and stats</Trans>,
+      caption: () => <Trans>Review your games, wins and draws</Trans>,
+    });
+  if (contentHistory(game))
+    choices.push({
+      screen: SHARED_GAME_SCREEN.puzzleHistoryHome,
+      title: () =>
+        matchHistory ? (
+          <Trans>Puzzle history</Trans>
+        ) : (
+          <Trans>History and stats</Trans>
+        ),
+      caption: () => <Trans>Puzzles you solved and left unfinished</Trans>,
+    });
   if (game.puzzles !== undefined)
-    return [
-      {
-        screen: SHARED_GAME_SCREEN.puzzleStats,
-        title: () => <Trans>History and stats</Trans>,
-        caption: () => <Trans>Puzzle rating trend and game log</Trans>,
-      },
-    ];
-  return [];
+    choices.push({
+      screen: SHARED_GAME_SCREEN.puzzleStats,
+      title: () => <Trans>History and stats</Trans>,
+      caption: () => <Trans>Puzzle rating trend and game log</Trans>,
+    });
+  return choices;
 }
 
 function matchmakingChoice(game: GameClient, offers: Offers): GameChoiceItem[] {

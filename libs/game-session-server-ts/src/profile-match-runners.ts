@@ -266,8 +266,8 @@ function leaderboardRunner(rules: TurnGames) {
       const rows = await readFinishedGames(db, userId);
       const matches = rows.map(finishedMatchOf);
       return {
-        overall: boardOf(matches),
-        games: gameBoardsOf(matches, gameOf),
+        overall: boardOf(matches, userId),
+        games: gameBoardsOf(matches, gameOf, userId),
       };
     },
   });

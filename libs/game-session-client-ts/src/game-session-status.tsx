@@ -24,6 +24,7 @@ import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type Accessor, createMemo } from 'solid-js';
+import { rulesDrawDetail } from './draw-detail';
 import type {
   FrameClock,
   FrameConnection,
@@ -126,7 +127,11 @@ function finishedGameDescription(
   presentation: GamePresentation
 ): string {
   if (game.status === 'cancelled') return t`Game cancelled.`;
-  if (game.outcome === 'draw') return drawnDescription(game.outcomeReason);
+  if (game.outcome === 'draw')
+    return (
+      rulesDrawDetail(game.fen, game.outcomeReason, presentation) ??
+      drawnDescription(game.outcomeReason)
+    );
   return completedGameDescription(game, presentation);
 }
 

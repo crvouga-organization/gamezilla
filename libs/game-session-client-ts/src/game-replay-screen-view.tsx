@@ -17,8 +17,9 @@ import {
   Status,
   useEventTime,
 } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { SessionOptions } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Match, Show, Switch } from 'solid-js';
+import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
 import { CompanionReviewCommands } from './companion-review-commands';
 import {
   type CompanionReview,
@@ -48,7 +49,20 @@ export type GameReplayMove = {
   readonly participant?: Participant | undefined;
 };
 
+type ReplayBookmark = {
+  readonly active: boolean;
+  readonly ready: boolean;
+  readonly failed: boolean;
+  readonly loadFailed?: boolean | undefined;
+  readonly retry?: (() => void) | undefined;
+  readonly toggle: () => void;
+};
+
 export type GameReplayScreenViewProps = {
+  readonly bookmark?: ReplayBookmark | undefined;
+  readonly onExplore?: (() => void) | undefined;
+  readonly notation?: string | null | undefined;
+  readonly copyNotation?: ((text: string) => Promise<void>) | undefined;
   readonly scored?: boolean | undefined;
   readonly boardTip?: GameCompanionTip | null | undefined;
   readonly onStudy?: (() => void) | undefined;
@@ -74,7 +88,7 @@ export type GameReplayScreenViewProps = {
   readonly people?: FramePeople | undefined;
   /** Show the position after `ply` moves. */
   readonly onSeek: (ply: number) => void;
-  /** Back to the list of finished games. */
+  readonly backLabel?: string | undefined;
   readonly onBack: () => void;
 };
 
@@ -90,7 +104,7 @@ function ShownPosition(props: {
       testId="game-history-review-move"
     >
       <Narrative purpose="label">
-        <Show when={last() > 0} fallback={<Trans>No moves were played</Trans>}>
+        <Show when={last() > 0} fallback={<Trans>Final position</Trans>}>
           <Show when={props.replay.ply > 0} fallback={<Trans>Start</Trans>}>
             <Trans>
               Move {props.replay.ply} of {last()}
@@ -98,7 +112,18 @@ function ShownPosition(props: {
           </Show>
         </Show>
       </Narrative>
-      <Show when={last() > 0}>
+      <Show
+        when={last() > 0}
+        fallback={
+          <Show when={props.replay.outcome}>
+            {(outcome) => (
+              <Narrative purpose="metadata">
+                <ReplayOutcome outcome={outcome()} />
+              </Narrative>
+            )}
+          </Show>
+        }
+      >
         <Show
           when={props.replay.ply > 0 && props.replay.ply < last()}
           fallback={
@@ -287,7 +312,10 @@ function ReplayPlayers(props: {
 function ReplaySubtitle(props: {
   readonly replay: Pick<GameReplayScreenViewProps, 'endedAt' | 'outcome'>;
 }): JSX.Element {
-  const ago = useEventTime(() => props.replay.endedAt ?? '');
+  const ago = createMemo(() => {
+    const endedAt = props.replay.endedAt;
+    return endedAt === null ? undefined : useEventTime(() => endedAt);
+  });
   return (
     <>
       <Show
@@ -296,7 +324,9 @@ function ReplaySubtitle(props: {
       >
         <Trans>Watched</Trans>
       </Show>
-      <Show when={props.replay.endedAt !== null}> · {ago()}</Show>
+      <Show when={ago()} keyed>
+        {(label) => <> · {label()}</>}
+      </Show>
     </>
   );
 }
@@ -347,19 +377,7 @@ export function GameReplayScreenView(
         />
       }
       description={<ReplaySubtitle replay={props} />}
-      actions={
-        <Section purpose="attribute">
-          <ReplayPracticeButton replay={props} />
-          <Action
-            scope="item"
-            purpose="alternative"
-            label={<Trans>All games</Trans>}
-            task="return"
-            run={() => props.onBack()}
-            dataSet={{ testid: 'game-history-review-back-to-list' }}
-          />
-        </Section>
-      }
+      actions={<ReplayMenu replay={props} />}
       players={<ReplayPlayers replay={props} />}
       progress={<ShownPosition replay={props} />}
       hasReview={props.review != null}
@@ -375,17 +393,138 @@ export function GameReplayScreenView(
   );
 }
 
+function ReplayMenu(props: {
+  readonly replay: GameReplayScreenViewProps;
+}): JSX.Element {
+  return (
+    <SessionOptions
+      compact
+      name={t`Replay menu`}
+      resumeLabel={t`Back to replay`}
+      choices={() => (
+        <>
+          <Show when={props.replay.bookmark}>
+            {(bookmark) => <ReplayBookmarkButton bookmark={bookmark()} />}
+          </Show>
+          <Show when={props.replay.copyNotation && props.replay.notation} keyed>
+            {(notation) => (
+              <CopyNotation
+                notation={notation}
+                copy={props.replay.copyNotation}
+              />
+            )}
+          </Show>
+          <Show when={props.replay.onExplore}>
+            <Action
+              label={t`Find this position`}
+              run={() => props.replay.onExplore?.()}
+              dataSet={{ testid: 'game-history-find-position' }}
+            />
+          </Show>
+          <ReplayPracticeButton replay={props.replay} />
+          <Action
+            purpose="alternative"
+            label={props.replay.backLabel ?? t`All games`}
+            task="return"
+            run={() => props.replay.onBack()}
+            dataSet={{ testid: 'game-history-review-back-to-list' }}
+          />
+        </>
+      )}
+    />
+  );
+}
+
+function ReplayBookmarkButton(props: {
+  readonly bookmark: ReplayBookmark;
+}): JSX.Element {
+  return (
+    <>
+      <Action
+        purpose="alternative"
+        label={
+          props.bookmark.loadFailed
+            ? t`Retry loading saved games`
+            : props.bookmark.active
+              ? t`Remove from saved`
+              : t`Save game`
+        }
+        disabled={
+          !props.bookmark.ready ||
+          (props.bookmark.loadFailed && !props.bookmark.retry)
+        }
+        run={() => {
+          if (props.bookmark.loadFailed) props.bookmark.retry?.();
+          else props.bookmark.toggle();
+        }}
+        dataSet={{ testid: 'game-history-bookmark' }}
+      />
+      <Narrative purpose="metadata" update="event">
+        <Switch fallback={<Trans>Bookmark this game on this device.</Trans>}>
+          <Match when={props.bookmark.loadFailed}>
+            <Trans>Couldn’t load saved games on this device.</Trans>
+          </Match>
+          <Match when={props.bookmark.failed}>
+            <Trans>
+              Couldn’t update saved games on this device. Try again.
+            </Trans>
+          </Match>
+          <Match when={props.bookmark.active}>
+            <Trans>Saved on this device.</Trans>
+          </Match>
+        </Switch>
+      </Narrative>
+    </>
+  );
+}
+
 function ReplayPracticeButton(props: {
   readonly replay: Pick<GameReplayScreenViewProps, 'onStudy' | 'moves'>;
 }): JSX.Element {
   return (
     <Show when={props.replay.onStudy && props.replay.moves.length > 0}>
       <Action
-        scope="item"
         label={<Trans>Practice</Trans>}
         run={() => props.replay.onStudy?.()}
         dataSet={{ testid: 'game-history-practice' }}
       />
     </Show>
+  );
+}
+
+function CopyNotation(props: {
+  readonly notation: string;
+  readonly copy: GameReplayScreenViewProps['copyNotation'];
+}): JSX.Element {
+  const [state, setState] = createSignal<
+    'ready' | 'pending' | 'copied' | 'failed'
+  >('ready');
+  async function copy() {
+    if (!props.copy || state() === 'pending') return;
+    setState('pending');
+    try {
+      await props.copy(props.notation);
+      setState('copied');
+    } catch {
+      setState('failed');
+    }
+  }
+  return (
+    <Action
+      purpose="alternative"
+      disabled={state() === 'pending'}
+      label={
+        <Switch fallback={<Trans>Copy notation</Trans>}>
+          <Match when={state() === 'copied'}>
+            <Trans>Notation copied</Trans>
+          </Match>
+          <Match when={state() === 'failed'}>
+            <Trans>Copy failed. Retry</Trans>
+          </Match>
+        </Switch>
+      }
+      run={() => void copy()}
+      dataSet={{ testid: 'game-history-copy-notation' }}
+    />
   );
 }

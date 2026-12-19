@@ -21,6 +21,19 @@ const HeartsBoard = deferredComponent(
   'HeartsBoard'
 );
 
+const formats = [
+  { value: 'classic', label: () => t`Classic · 100` },
+  { value: 'single', label: () => t`One deal` },
+  { value: 'spot', label: () => t`Spot · 500` },
+] as const;
+
+export function heartsHistoryVariant(position: string) {
+  const format = decodeHearts(position)?.format ?? 'classic';
+  return (
+    formats.find((choice) => choice.value === format) ?? formats[0]
+  ).label();
+}
+
 export const heartsFrame: GameFrame<JSX.Element> = {
   drawOffers: false,
   playfield: 'card-table',
@@ -31,11 +44,7 @@ export const heartsFrame: GameFrame<JSX.Element> = {
       id: 'format',
       label: () => t`Table rules`,
       default: 'classic',
-      options: [
-        { value: 'classic', label: () => t`Classic · 100` },
-        { value: 'single', label: () => t`One deal` },
-        { value: 'spot', label: () => t`Spot · 500` },
-      ],
+      options: formats,
       read: (position) => decodeHearts(position)?.format ?? 'classic',
       encode: (value) => value,
     },

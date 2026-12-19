@@ -109,6 +109,7 @@ export const gameSessionSchema = z
     awaiting: z.array(gameSessionSideSchema).default([]),
     committed: z.array(gameSessionSideSchema).default([]),
     standIns: z.array(gameSessionSideSchema).default([]),
+    hadStandIn: z.boolean().optional(),
   })
   .strict()
   .refine(
@@ -219,6 +220,7 @@ export function newGameSession(options: {
     awaiting: [],
     committed: [],
     standIns: [],
+    hadStandIn: false,
   };
 }
 

@@ -27,7 +27,7 @@ import {
 import { createMemo } from 'solid-js';
 import type { Candidate } from './word-tiles-candidate';
 
-function squareName(square: Bonus): string {
+export function squareName(square: Bonus): string {
   switch (square) {
     case 'DL':
       return t`double letter`;

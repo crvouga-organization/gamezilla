@@ -6,12 +6,22 @@ import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
 import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { createSignal } from 'solid-js';
 import { play, type StudyMove } from './study-lines';
+import {
+  indexNotes,
+  isNote,
+  type MoveNote,
+  type Notes,
+  notesFor,
+  validNotes,
+  withNotes,
+} from './study-notes';
 
 export type StudyPath = Pick<PracticeLine, 'position' | 'actions'>;
 export type Entry = StudyPath & {
+  readonly notes?: Notes;
   readonly result: 'branch' | 'retry' | 'solved';
 };
-const LIMIT = 48;
+export const LIMIT = 48;
 export const MAX_PLIES = 64;
 
 function isEntry(value: unknown): value is Entry {
@@ -24,11 +34,14 @@ function isEntry(value: unknown): value is Entry {
   )
     return false;
   const { position, actions, result } = value;
-  return (
-    (result === 'branch' || result === 'retry' || result === 'solved') &&
-    validPosition(position) &&
-    validActions(actions)
-  );
+  if (!validPosition(position) || !validActions(actions)) return false;
+  if ('notes' in value)
+    return result === 'branch' && validNotes(value.notes, actions.length);
+  return validResult(result);
+}
+
+function validResult(result: unknown) {
+  return result === 'branch' || result === 'retry' || result === 'solved';
 }
 function validPosition(position: unknown) {
   return (
@@ -37,7 +50,7 @@ function validPosition(position: unknown) {
     parseFen(position).ok
   );
 }
-function validActions(actions: unknown) {
+function validActions(actions: unknown): actions is string[] {
   return (
     Array.isArray(actions) &&
     actions.length > 0 &&
@@ -59,17 +72,14 @@ export function sameLine(a: StudyPath, b: StudyPath): boolean {
   );
 }
 
-function startsWith(path: StudyPath, prefix: StudyPath): boolean {
+export function startsWith(path: StudyPath, prefix: StudyPath): boolean {
   return (
     path.position === prefix.position &&
     prefix.actions.every((action, i) => path.actions[i] === action)
   );
 }
 
-export function remember(
-  book: readonly Entry[],
-  entry: Entry
-): readonly Entry[] {
+function insert(book: readonly Entry[], entry: Entry): readonly Entry[] {
   if (
     entry.result === 'branch' &&
     book.some((item) => item.result === 'branch' && startsWith(item, entry))
@@ -82,6 +92,52 @@ export function remember(
   });
   const { position, actions, result } = entry;
   return [{ position, actions, result }, ...keep].slice(0, LIMIT);
+}
+
+function combine(book: readonly Entry[], lines: readonly Entry[]) {
+  const index = indexNotes([...book, ...lines]);
+  if (!index) return null;
+  const next = lines.reduceRight<readonly Entry[]>(
+    (current, line) => insert(current, line),
+    book
+  );
+  if (!index.size) return next;
+  return next.map((entry) =>
+    entry.result === 'branch' ? withNotes(entry, notesFor(entry, index)) : entry
+  );
+}
+
+export function remember(
+  book: readonly Entry[],
+  entry: Entry
+): readonly Entry[] {
+  if (!entry.notes) {
+    const next = insert(book, entry);
+    if (next === book || entry.result !== 'branch') return next;
+    const index = indexNotes(book);
+    if (!index?.size) return next;
+    const [first, ...rest] = next;
+    return first ? [withNotes(first, notesFor(first, index)), ...rest] : next;
+  }
+  return combine(book, [entry]) ?? book;
+}
+
+function covers(book: readonly Entry[], path: StudyPath) {
+  return book.some(
+    (item) => item.result === 'branch' && startsWith(item, path)
+  );
+}
+
+function editNote(book: readonly Entry[], path: StudyPath, note: MoveNote) {
+  const ply = path.actions.length;
+  if (!ply || !isNote(note)) return book;
+  return book.map((entry) => {
+    if (entry.result !== 'branch' || !startsWith(entry, path)) return entry;
+    const notes = { ...entry.notes };
+    if (note.comment.trim() || note.nags.length) notes[ply] = note;
+    else delete notes[ply];
+    return withNotes(entry, notes);
+  });
 }
 
 export function continuations(
@@ -111,6 +167,22 @@ export function useStudyBook() {
     entries,
     ready,
     persistent,
+    importLines: (lines: readonly Entry[]) => {
+      const current = entries();
+      if (!isBook(lines)) return false;
+      const next = combine(current, lines);
+      if (
+        !next ||
+        ![...current, ...lines].every((item) =>
+          item.result === 'branch' ? covers(next, item) : next.includes(item)
+        )
+      )
+        return false;
+      if (next !== current) write(next);
+      return true;
+    },
+    annotate: (path: StudyPath, note: MoveNote) =>
+      write((book) => editNote(book, path, note)),
     save: (entry: Entry) => {
       const current = entries();
       const next = remember(current, entry);

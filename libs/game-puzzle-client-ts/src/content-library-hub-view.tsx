@@ -31,6 +31,7 @@ import {
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
+import { ContentDailyChallenge } from './content-daily-challenge';
 import type { ContentLibraryProgress } from './content-library-card';
 import type {
   ContentLibraryEdition,
@@ -373,6 +374,7 @@ export function ContentPlayPacksView(props: { view: View }): JSX.Element {
           />
         }
       >
+        <ContentDailyChallenge renderPreview={props.view.renderPreview} />
         <ContinuePack view={props.view} />
         <StarterPacks view={props.view} />
         <PublishedPacks view={props.view} />

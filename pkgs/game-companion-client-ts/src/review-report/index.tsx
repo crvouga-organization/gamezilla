@@ -58,7 +58,7 @@ function ReportHead(props: {
       <tr>
         <th scope="row">
           <P variant="caption" tone="secondary">
-            <Trans>Accuracy</Trans>
+            <Trans>Estimated accuracy</Trans>
           </P>
         </th>
         <For each={props.sides}>
@@ -68,7 +68,7 @@ function ReportHead(props: {
                 variant="stat"
                 dataSet={{ testid: `review-accuracy-${side.side}` }}
               >
-                {side.accuracy.toFixed(1)}
+                {side.accuracy?.toFixed(1) ?? '—'}
               </P>
             </td>
           )}
