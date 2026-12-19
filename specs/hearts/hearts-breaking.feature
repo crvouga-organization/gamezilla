@@ -1,6 +1,7 @@
 @domain:hearts
 Feature: Hearts and the queen of spades on the first trick, and leading hearts
   When Alice plays Hearts, she wants penalty points kept off the first trick and hearts led only once they are broken, so no one is handed penalty points before play has properly begun.
+  These examples use the classic restrictions. Tables may independently allow points on the first trick and let the queen of spades break hearts.
 
   Background:
     Given Alice, Bob, Carol and Dave are playing Hearts as South, West, North and East
