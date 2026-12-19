@@ -43,6 +43,7 @@ export const runSchema = z.object({
   level,
   custom: rows.nullable(),
   frame: frameSchema,
+  checkpoint: frameSchema.optional(),
   history: z.array(frameSchema).max(historyLimit),
   solved: z.array(level),
 });
@@ -67,6 +68,20 @@ export const changeSchema = z
         .object({
           type: z.literal('walk'),
           target: z.number().int().min(0).max(399),
+        })
+        .strict(),
+      z.object({ type: z.literal('turns') }).strict(),
+      z.object({ type: z.literal('pass') }).strict(),
+      z.object({ type: z.literal('checkpoint') }).strict(),
+      z.object({ type: z.literal('restore') }).strict(),
+      z
+        .object({
+          type: z.literal('rewind'),
+          index: z
+            .number()
+            .int()
+            .min(0)
+            .max(historyLimit - 1),
         })
         .strict(),
       z.object({ type: z.literal('undo') }).strict(),
@@ -96,7 +111,12 @@ export function relayRows(run: RelayRun) {
   return run.level === -1 && run.custom ? run.custom : shiftRows(run.level);
 }
 function restart(run: RelayRun) {
-  return { ...run, frame: startFrame(readDepot(relayRows(run))), history: [] };
+  return {
+    ...run,
+    checkpoint: undefined,
+    frame: { ...startFrame(readDepot(relayRows(run))), turn: run.frame.turn },
+    history: [],
+  };
 }
 
 function move(
@@ -104,12 +124,14 @@ function move(
   seat: Seat,
   action: Extract<RelayAction, { type: 'move' | 'walk' }>
 ) {
+  if (run.frame.turn !== undefined && run.frame.turn !== seat) return null;
   const board = readDepot(relayRows(run));
   const frame =
     action.type === 'walk'
       ? relayWalk(board, run.frame, seat, action.target)
       : stepRelay(board, run.frame, seat, action.direction);
   if (!frame) return null;
+  if (run.frame.turn !== undefined) frame.turn = seat === 0 ? 1 : 0;
   const complete = delivered(board, frame) === frame.boxes.length;
   const solved =
     complete && !run.solved.includes(run.level)
@@ -145,11 +167,51 @@ function play(
     case 'walk':
     case 'move':
       return move(run, seat, action);
-    case 'undo': {
-      const frame = run.history.at(-1);
-      return frame
-        ? { ...run, frame, history: run.history.slice(0, -1) }
+    default:
+      return timeline(run, seat, action);
+  }
+}
+
+function rewind(run: RelayRun, index: number) {
+  const frame = run.history[index];
+  return frame ? { ...run, frame, history: run.history.slice(0, index) } : null;
+}
+
+function timeline(
+  run: RelayRun,
+  seat: Seat,
+  action: Extract<
+    RelayAction,
+    { type: 'turns' | 'pass' | 'checkpoint' | 'restore' | 'rewind' | 'undo' }
+  >
+): RelayRun | null {
+  switch (action.type) {
+    case 'checkpoint':
+      return { ...run, checkpoint: run.frame };
+    case 'restore':
+      return run.checkpoint
+        ? {
+            ...run,
+            frame: run.checkpoint,
+            history: [...run.history.slice(1 - historyLimit), run.frame],
+          }
         : null;
+    case 'turns':
+      return {
+        ...run,
+        frame: {
+          ...run.frame,
+          turn: run.frame.turn === undefined ? seat : undefined,
+        },
+      };
+    case 'pass':
+      return run.frame.turn === seat
+        ? { ...run, frame: { ...run.frame, turn: seat === 0 ? 1 : 0 } }
+        : null;
+    default: {
+      const index =
+        action.type === 'undo' ? run.history.length - 1 : action.index;
+      return rewind(run, index);
     }
   }
 }

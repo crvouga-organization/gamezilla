@@ -16,6 +16,10 @@ import { createMemo, createSignal } from 'solid-js';
 import { holdToRepeat, tapToStep } from './sokoban-preferences';
 import type { RelayProps } from './sokoban-relay-board';
 
+const RelayControls = deferredComponent(
+  () => import('./relay-controls'),
+  'RelayControls'
+);
 const RelayBoard = deferredComponent(
   () => import('./sokoban-relay-board'),
   'RelayBoard'
@@ -100,8 +104,16 @@ function useRoomTitles() {
 function puzzleActivities(
   props: RelayProps,
   setBlocked: (revision: number) => void
-): Pick<RoomPuzzlePack, 'Board' | 'Editor'> {
+): Pick<RoomPuzzlePack, 'Board' | 'Editor' | 'Controls'> {
   return {
+    Controls: (options) => (
+      <RelayControls
+        run={props.run}
+        identity={props.identity}
+        send={props.send}
+        close={options.close}
+      />
+    ),
     Board: () => (
       <RelayBoard
         run={props.run}
@@ -273,6 +285,9 @@ function useProgress(props: RelayProps, blocked: () => number) {
       return count() === frame().boxes.length;
     },
     get status() {
+      const turn = frame().turn;
+      if (turn !== undefined)
+        return t`Mover ${turn + 1} to play · Moves ${frame().moves} · Pushes ${frame().pushes}`;
       return blocked() === props.run.revision
         ? t`Blocked. Check the path.`
         : t`${count()} / ${frame().boxes.length} delivered · ${frame().moves} moves · ${frame().pushes} pushes · ${frame().keys} keys`;

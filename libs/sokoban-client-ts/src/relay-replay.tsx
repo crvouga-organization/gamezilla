@@ -63,7 +63,7 @@ export function RelayReplay(props: { rows: string[]; close: () => void }) {
   );
 }
 
-function ReplayControls(props: {
+export function ReplayControls(props: {
   index: number;
   end: number;
   seek: (step: number) => void;

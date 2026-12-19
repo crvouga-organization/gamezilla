@@ -3,6 +3,7 @@ import * as z from 'zod';
 const indexSchema = z.number().int().min(0).max(399);
 export const frameSchema = z
   .object({
+    turn: z.union([z.literal(0), z.literal(1)]).optional(),
     rooms: z.array(indexSchema).max(2).optional(),
     bots: z.tuple([indexSchema, indexSchema]),
     boxes: z.array(indexSchema).max(400),

@@ -272,3 +272,30 @@ test('rejects a room containing itself and an unpaired entrance', () => {
   );
   expect(relayIssue(['1$O.', '2   '])).toBe('room');
 });
+
+test('turns, passes, checkpoints and rewind converge without accepting stale or spectator actions', () => {
+  const { send, read, replay } = clients();
+  const right = { type: 'move', direction: 'right' } as const;
+  expect(send('a', { type: 'join', seat: 0 })).toBe(true);
+  expect(send('b', { type: 'join', seat: 1 })).toBe(true);
+  expect(send('a', { type: 'turns' })).toBe(true);
+  expect(send('b', { type: 'pass' })).toBe(false);
+  expect(send('a', { type: 'move', direction: 'left' })).toBe(false);
+  expect(read().frame.turn).toBe(0);
+  expect(send('b', right)).toBe(false);
+  expect(send('a', right)).toBe(true);
+  const saved = read().frame;
+  expect(send('a', { type: 'checkpoint' })).toBe(true);
+  expect(send('b', { type: 'pass' })).toBe(true);
+  expect(send('a', right)).toBe(true);
+  expect(send('guest', { type: 'restore' })).toBe(false);
+  expect(send('b', { type: 'restore' })).toBe(true);
+  expect(read().frame).toEqual(saved);
+  expect(send('a', { type: 'rewind', index: 0 }, 0)).toBe(false);
+  expect(send('a', { type: 'rewind', index: 0 })).toBe(true);
+  expect(read().frame.moves).toBe(0);
+  expect(read().history).toHaveLength(0);
+  expect(send('a', { type: 'reset' })).toBe(true);
+  expect(send('b', { type: 'restore' })).toBe(false);
+  expect(replay()).toEqual(read());
+});

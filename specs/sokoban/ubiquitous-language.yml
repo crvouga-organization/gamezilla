@@ -263,3 +263,16 @@ terms:
       to move the room with its contents. Only the mint room may be nested
       inside the amber room. A room cannot contain itself.
     forms: [movable rooms]
+
+  - term: relay turn
+    definition: >-
+      In free play either seated mover may act. In turn play a successful
+      step, walk or pass hands control to the other mover. A blocked move
+      leaves the same mover in control.
+
+  - term: relay checkpoint
+    definition: >-
+      One shared snapshot of the current warehouse, including cargo, floor
+      changes, turn and counters. Restarting or changing the puzzle clears
+      the checkpoint. Restoring it can be undone. Rewind previews up to 64
+      earlier actions locally and discards later actions on resuming.
