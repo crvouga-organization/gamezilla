@@ -25,7 +25,40 @@ const headers = `/*
   Cache-Control: no-store
 `;
 
-export function localDocument(html: string, domain: string): string {
+function scopeNotice(html: string, domain: string): string {
+  if (!/<h2>Contact<\/h2>/.test(html))
+    throw new Error('Missing local play notice contact section');
+  const contact = 'privacy@' + domain;
+  if (!html.includes('href="mailto:' + contact + '"'))
+    throw new Error('Unexpected local play privacy contact');
+  const intro = readFileSync(
+    join(
+      import.meta.dirname,
+      '../../../pkgs/ui-shell-client-ts/src/local-play-notice.html'
+    ),
+    'utf8'
+  ).trim();
+  const document = html
+    .replace(/<\/h1>/, (heading) => heading + intro)
+    .replace(
+      / For other questions or if you cannot reach us there, contact <a href="[^"]+">[^<]+<\/a>\./g,
+      ''
+    );
+  if (
+    !document.includes(intro) ||
+    [...document.matchAll(/mailto:([^"]+)/g)].some(
+      (match) => match[1] !== contact
+    )
+  )
+    throw new Error('Unexpected local play notice');
+  return document;
+}
+
+export function localDocument(
+  html: string,
+  domain: string,
+  notice = /<h2>Contact<\/h2>/.test(html)
+): string {
   const page = html
     .replaceAll('https://www.' + domain + '/', 'https://play.' + domain + '/')
     .replace(
@@ -39,7 +72,7 @@ export function localDocument(html: string, domain: string): string {
     )
   )
     throw new Error('Unexpected online content in local release');
-  return page;
+  return notice ? scopeNotice(page, domain) : page;
 }
 
 export function buildLocalPlay(
@@ -57,7 +90,11 @@ export function buildLocalPlay(
     return {
       file,
       data: file.endsWith('.html')
-        ? localDocument(data.toString(), PRODUCT.brand.domain)
+        ? localDocument(
+            data.toString(),
+            PRODUCT.brand.domain,
+            file !== 'play.html' && file !== 'local-chess.html'
+          )
         : data,
     };
   });

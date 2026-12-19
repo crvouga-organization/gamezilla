@@ -102,3 +102,26 @@ test('the standalone play site excludes online controls and app scripts', async 
     );
   }
 });
+
+test('local play notices distinguish online accounts and direct parents to the monitored inbox', async () => {
+  const { localDocument } = await import('./local-play-release');
+  const source =
+    '<main><h1>Privacy Policy</h1><p>Effective today</p><h2>Information we use</h2><p>Main app data</p><h2>Contact</h2>\n<p>For privacy requests, contact <a href="mailto:privacy@games.tld">privacy@games.tld</a>. For other questions or if you cannot reach us there, contact <a href="mailto:other@games.tld">other@games.tld</a>.</p></main>';
+  const page = localDocument(source, 'games.tld');
+  expect(page).toContain('Playing on this device');
+  expect(page).toContain('IP address');
+  expect(page).toContain('Main app data');
+  expect(page).toContain('mailto:privacy@games.tld');
+  expect(page).not.toContain('other@games.tld');
+  expect(() => localDocument(source, 'different.tld')).toThrow();
+  expect(() => localDocument('<h1>Privacy</h1>', 'games.tld', true)).toThrow();
+});
+
+test('local play rejects HTML fallbacks for chess modules and missing page types', async () => {
+  const { checkContentType } = await import('./local-play-response');
+  checkContentType('/local-chess.js', 'text/javascript; charset=utf-8');
+  checkContentType('/sw.js', 'text/html', 404);
+  checkContentType('/privacy', 'text/html; charset=utf-8');
+  expect(() => checkContentType('/local-chess.js', 'text/html')).toThrow();
+  expect(() => checkContentType('/play', null)).toThrow();
+});
