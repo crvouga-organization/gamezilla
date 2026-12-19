@@ -239,6 +239,7 @@ export function SpaceMemberRosterView(
     find(actor.id)?.person ?? null;
   return (
     <Section purpose="workflow">
+      {props.actions}
       <Switch
         fallback={
           <RosterEmpty
@@ -261,7 +262,6 @@ export function SpaceMemberRosterView(
           />
         </Match>
       </Switch>
-      {props.actions}
       <SpaceProbe testId={Handles.spacePresenceCount}>
         {props.presentCount ?? rows().length}
       </SpaceProbe>

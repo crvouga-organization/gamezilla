@@ -6,9 +6,9 @@ import { type Accessor, createMemo, mapArray } from 'solid-js';
 import type { SpacePerson } from './space-person-view';
 
 export function useSpacePerson(
-  profileId: Accessor<string | null>
+  profileId: Accessor<string | null>,
+  profile = useProfileRow(profileId)
 ): Accessor<SpacePerson | null> {
-  const profile = useProfileRow(profileId);
   const moderation = useModeration();
   return createMemo(() => {
     const current = profileId();
