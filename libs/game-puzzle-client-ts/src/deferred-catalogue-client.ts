@@ -1,7 +1,7 @@
 import { defineSubClient } from '@libs/sub-client-ts/client';
+import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { lazy } from 'solid-js';
 import type { CatalogueGamesSource } from './puzzle-catalogue-client';
 
 const PUZZLE_CATALOGUE_CLIENT = deferredModule(
@@ -22,7 +22,7 @@ export function createDeferredPuzzleCatalogueClient(
     routes: [
       {
         path: options.path,
-        component: lazy(() =>
+        component: deferredComponent(() =>
           PUZZLE_CATALOGUE_CLIENT.load().then((m) =>
             m.loadDeferredCatalogueGamesDefault(options)
           )
@@ -30,7 +30,7 @@ export function createDeferredPuzzleCatalogueClient(
       },
       {
         path: `${options.path}/:gameId`,
-        component: lazy(() =>
+        component: deferredComponent(() =>
           PUZZLE_CATALOGUE_CLIENT.load().then((m) =>
             m.loadDeferredCatalogueLoadDefault(options)
           )

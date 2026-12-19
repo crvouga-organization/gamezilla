@@ -25,6 +25,7 @@ import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, Show } from 'solid-js';
 
 const POST_REVEAL_IDLE_MS = 60_000;
+const OBSERVABILITY_BOOT_IDLE_MS = 2_000;
 
 export type BrowserHttpTransport = {
   readonly fetch: (
@@ -137,7 +138,7 @@ export function FullBrowserApp(props: FullBrowserAppProps): JSX.Element {
         {(trigger) => (
           <AfterReveal
             timers={wallTimers}
-            delayMs={POST_REVEAL_IDLE_MS}
+            delayMs={OBSERVABILITY_BOOT_IDLE_MS}
             immediateEvent="app:prefetch-now"
             onDue={trigger.start}
           />

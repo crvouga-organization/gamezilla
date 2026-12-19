@@ -1,3 +1,8 @@
+import {
+  LOCAL_DATABASE,
+  recordLocalDatabaseOpen,
+  reportSolidBoundaryError,
+} from '@libs/app-env-client-ts/browser-boundaries';
 import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
 import { OPFS_WIPE_CHANNEL } from '@libs/app-env-client-ts/open-main-sql-client';
 import { reloadApp } from '@libs/app-root-shared-ts/reload-app';
@@ -8,6 +13,7 @@ import { runWebOpfsRecoveryAndReload } from '@pkgs/sql-client-sqlite-web-client-
 import { isLeaderLostError } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
 import { OpeningContent } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
+import { onSettled, untrack } from 'solid-js';
 import {
   type LocalDatabaseBootErrorKind,
   LocalDatabaseBootErrorScreenView,
@@ -41,6 +47,17 @@ export function LocalDatabaseBootErrorScreen(props: {
   const timers = useTimers();
   const log = useLogger('local-database-boot');
   const kind = (): LocalDatabaseBootErrorKind => bootErrorKind(props.error);
+
+  onSettled(() => {
+    const failure = untrack(() => props.error);
+    recordLocalDatabaseOpen(LOCAL_DATABASE.worker, failure);
+    reportSolidBoundaryError(failure);
+    if (typeof document !== 'undefined' && typeof CustomEvent === 'function') {
+      document.dispatchEvent(
+        new CustomEvent('product-crash', { detail: failure })
+      );
+    }
+  });
 
   const onReset = async (): Promise<void> => {
     try {

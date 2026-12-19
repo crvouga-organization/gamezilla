@@ -441,3 +441,23 @@ describe('whose device the experience belongs to', () => {
     expect(personDeviceOs(deviceDriven(undefined))).toBe('ios');
   });
 });
+
+describe('immediate crash recording', () => {
+  test('a crash records session-without-crash:bad and flushes immediately without double-counting on hide', () => {
+    const { counted, page, sent } = install(WEBKIT);
+    page.fire('error', 0);
+    expect(counted).toContain('session-without-crash:bad');
+    expect(sent).toHaveLength(1);
+    page.hide();
+    expect(
+      counted.filter((c) => c.startsWith('session-without-crash:'))
+    ).toEqual(['session-without-crash:bad']);
+  });
+
+  test('a vite preload error immediately counts as a crash', () => {
+    const { counted, page, sent } = install(WEBKIT);
+    page.fire('vite:preloadError', 0);
+    expect(counted).toContain('session-without-crash:bad');
+    expect(sent).toHaveLength(1);
+  });
+});

@@ -15,6 +15,7 @@ import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, onSettled, untrack } from 'solid-js';
 import { crashRecovery } from './crash-recovery';
 import { CrashScreenView, useCrashTitle } from './crash-screen-view';
+import { applyGameUpdate } from './wall-offline-play';
 
 type CrashScreenProps = {
   readonly error: Error;
@@ -110,8 +111,11 @@ export function CrashScreen(props: CrashScreenProps): JSX.Element {
   const message = (): string =>
     props.error.message.trim() || String(props.error);
   const onReload = (): void => {
-    if (env !== undefined) env.hardReload('/');
-    else reloadApp();
+    const performReload = (): void => {
+      if (env !== undefined) env.hardReload('/');
+      else reloadApp();
+    };
+    void applyGameUpdate(performReload);
   };
   return (
     <CrashScreenView

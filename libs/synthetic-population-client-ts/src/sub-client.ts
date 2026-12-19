@@ -6,7 +6,8 @@ import {
   SYNTHETIC_USERS_PATH,
 } from '@libs/observatory-shared-ts/observatory-routes';
 import { defineSubClient, type SubClient } from '@libs/sub-client-ts/client';
-import { type Component, createComponent, lazy } from 'solid-js';
+import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import { type Component, createComponent } from 'solid-js';
 import { type GameName, GameNamesProvider } from './game-names';
 
 type LoadGames = () => Promise<readonly GameName[]>;
@@ -15,7 +16,7 @@ function lazyScreen(
   loadGames: LoadGames,
   loadScreen: () => Promise<Component>
 ): Component {
-  return lazy(async () => {
+  return deferredComponent(async () => {
     const [games, screen] = await Promise.all([loadGames(), loadScreen()]);
     return {
       default: () =>

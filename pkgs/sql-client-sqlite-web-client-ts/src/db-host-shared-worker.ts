@@ -1,11 +1,17 @@
 // @io-wall-ok clock
 /// <reference lib="webworker" />
 
+import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import type { BrokerPort } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
 import { createBrokerCore } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
 import { createRpcIdFactory } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
 
 declare const self: SharedWorkerGlobalScope;
+
+const log = createLogger({
+  name: 'db-host-shared-worker',
+  now: () => Date.now(),
+});
 
 const nextPortId = createRpcIdFactory('port');
 
@@ -28,6 +34,20 @@ const broker = createBrokerCore(
 self.setInterval(() => {
   broker.tickHeartbeatReaper();
 }, 5_000);
+
+self.addEventListener('error', (event) => {
+  const message =
+    event.error instanceof Error
+      ? event.error.message
+      : event.message || 'shared worker error';
+  log.error('db-host-shared-worker uncaught error', { error: message });
+});
+
+self.addEventListener('unhandledrejection', (event) => {
+  const message =
+    event.reason instanceof Error ? event.reason.message : String(event.reason);
+  log.error('db-host-shared-worker unhandled rejection', { error: message });
+});
 
 self.onconnect = (event: MessageEvent) => {
   const port = event.ports[0];
