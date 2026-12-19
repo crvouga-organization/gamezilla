@@ -3,50 +3,12 @@ import { connectFourCues } from '@libs/connect-four-shared-ts/connect-four-cues'
 import type { GameClientPresentation } from '@libs/game-menu-client-ts/game-client';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import {
-  boardOnly,
-  fixedPlayers,
-  standardSeats,
-  standingsFromWinner,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { JSX } from '@solidjs/web';
 import { connectFourCompanionTip } from './connect-four-companion';
+import { ConnectFourGameBoard, connectFourFrame } from './connect-four-frame';
 
-const ConnectFourBoard = deferredComponent(
-  () => import('./connect-four-board'),
-  'ConnectFourBoard'
-);
+export { ConnectFourGameBoard };
 
-/**
- * Connect Four as every game screen mounts it: the drop board, with a
- * column drop sent as the action naming that column.
- */
-export function ConnectFourGameBoard(
-  props: Pick<
-    GameBoardProps,
-    | 'position'
-    | 'suggested'
-    | 'interactive'
-    | 'drawToAnswer'
-    | 'testId'
-    | 'onAction'
-  > & { readonly syncKey?: number | undefined }
-): JSX.Element {
-  return (
-    <ConnectFourBoard
-      position={props.position}
-      suggested={props.suggested}
-      interactive={props.interactive}
-      syncKey={props.syncKey}
-      drawToAnswer={props.drawToAnswer === true}
-      testId={props.testId}
-      onDrop={(column) => props.onAction(String(column))}
-    />
-  );
-}
-const fullBoard = () => t`The board filled up without four in a row.`;
+const fullBoard = () => t`The board filled up without a winning line.`;
 
 function filledUp(position: string): boolean {
   try {
@@ -72,22 +34,14 @@ export const connectFourPresentation: GameClientPresentation = {
   Board: ConnectFourGameBoard,
   sideLabel: (side) => (side === 'white' ? t`Red circle` : t`Yellow diamond`),
   moveHeading: () => t`Column`,
-  frame: {
-    drawOffers: true,
-    players: fixedPlayers(2),
-    options: [],
-    seats: standardSeats(),
-    createBoard: boardOnly(ConnectFourGameBoard),
-    turnStatus: () => null,
-    result: (_position, winner) => ({
-      scoreLabel: null,
-      standings: standingsFromWinner(winner, TWO_PLAYER_SIDES),
-    }),
-  },
+  frame: connectFourFrame,
   endingDescription: (reason) => {
     const descriptions: Readonly<Record<string, string>> = {
       'four in a row': t`Four in a row.`,
+      'five in a row': t`Five in a row.`,
+      'match series': t`Match series won.`,
       'full board': fullBoard(),
+      'move limit': t`Move limit reached. Game drawn.`,
     };
     return descriptions[reason];
   },
@@ -97,6 +51,11 @@ export const connectFourPresentation: GameClientPresentation = {
     const flagged = side === 'white' ? t`Red circle` : t`Yellow diamond`;
     return t`${flagged} ran out of time, but the other side cannot win.`;
   },
-  endingLabel: (reason) =>
-    reason === 'four in a row' ? t`four in a row` : t`full board`,
+  endingLabel: (reason) => {
+    if (reason === 'four in a row') return t`four in a row`;
+    if (reason === 'five in a row') return t`five in a row`;
+    if (reason === 'match series') return t`match series`;
+    if (reason === 'move limit') return t`move limit`;
+    return t`full board`;
+  },
 };

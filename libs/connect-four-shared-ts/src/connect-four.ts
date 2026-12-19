@@ -1,101 +1,273 @@
+import {
+  BOARD_SPECS,
+  type ConnectFourConfig,
+  DEFAULT_CONFIG,
+  decodeConfigTag,
+  encodeConfigTag,
+  isDefaultConfig,
+} from './connect-four-config';
+import {
+  type ConnectFourStep,
+  encodeStepToken,
+  parseStepToken,
+} from './connect-four-steps';
+
 export const CONNECT_FOUR_ID = 'connect-four';
 export const CONNECT_FOUR_PREFIX = 'c4:1:';
+const CONNECT_FOUR_V2_PREFIX = 'c4:2:';
 export const COLUMNS = 7;
 export const ROWS = 6;
 export type Disc = 1 | 2;
 export type Cell = 0 | Disc;
 export type ConnectFour = {
+  readonly config: ConnectFourConfig;
+  readonly columns: number;
+  readonly rows: number;
+  readonly connect: number;
   readonly board: readonly Cell[];
   readonly moves: readonly number[];
+  readonly steps: readonly ConnectFourStep[];
   readonly turn: Disc;
   readonly result: 0 | Disc | 3;
   readonly winning: readonly number[];
+  readonly scores: readonly [number, number];
+  readonly round: number;
+  readonly roundMoves: number;
 };
+
+type GridSpec = {
+  readonly columns: number;
+  readonly rows: number;
+  readonly connect: number;
+};
+
+const CLASSIC_SPEC: GridSpec = { columns: COLUMNS, rows: ROWS, connect: 4 };
+
 const DIRECTIONS = [
   [1, 0],
   [0, 1],
   [1, 1],
   [1, -1],
 ] as const;
-export function newConnectFour(): ConnectFour {
+
+export function newConnectFour(
+  config: ConnectFourConfig = DEFAULT_CONFIG
+): ConnectFour {
+  const spec = BOARD_SPECS[config.board];
   return {
-    board: Array<Cell>(42).fill(0),
+    config,
+    columns: spec.columns,
+    rows: spec.rows,
+    connect: spec.connect,
+    board: Array<Cell>(spec.columns * spec.rows).fill(0),
     moves: [],
+    steps: [],
     turn: 1,
     result: 0,
     winning: [],
+    scores: [0, 0],
+    round: 1,
+    roundMoves: 0,
   };
 }
+
 export function landingCell(game: ConnectFour, column: number): number | null {
-  if (!Number.isInteger(column) || column < 0 || column >= COLUMNS) return null;
-  for (let row = 0; row < ROWS; row++) {
-    const cell = row * COLUMNS + column;
+  if (!Number.isInteger(column) || column < 0 || column >= game.columns)
+    return null;
+  for (let row = 0; row < game.rows; row++) {
+    const cell = row * game.columns + column;
     if (game.board[cell] === 0) return cell;
   }
   return null;
 }
+
 export function legalColumns(game: ConnectFour): readonly number[] {
   return game.result === 0
-    ? Array.from({ length: COLUMNS }, (_, c) => c).filter(
+    ? Array.from({ length: game.columns }, (_, c) => c).filter(
         (c) => landingCell(game, c) !== null
       )
     : [];
 }
-function lineFrom(cell: number, dx: number, dy: number): readonly number[] {
-  return Array.from({ length: 4 }, (_, n) => {
-    const x = (cell % COLUMNS) + dx * n;
-    const y = Math.floor(cell / COLUMNS) + dy * n;
-    return x >= 0 && x < COLUMNS && y >= 0 && y < ROWS ? y * COLUMNS + x : -1;
+
+function lineFrom(
+  cell: number,
+  dir: readonly [number, number],
+  spec: GridSpec
+): readonly number[] {
+  const [dx, dy] = dir;
+  return Array.from({ length: spec.connect }, (_, n) => {
+    const x = (cell % spec.columns) + dx * n;
+    const y = Math.floor(cell / spec.columns) + dy * n;
+    return x >= 0 && x < spec.columns && y >= 0 && y < spec.rows
+      ? y * spec.columns + x
+      : -1;
   });
 }
+
 export function winningCells(
   board: readonly Cell[],
-  player: Disc
+  player: Disc,
+  spec: GridSpec = CLASSIC_SPEC
 ): readonly number[] {
   const found = new Set<number>();
-  for (let cell = 0; cell < 42; cell++) {
-    for (const [dx, dy] of DIRECTIONS) {
-      const line = lineFrom(cell, dx, dy);
+  const total = spec.columns * spec.rows;
+  for (let cell = 0; cell < total; cell++) {
+    if (board[cell] !== player) continue;
+    for (const dir of DIRECTIONS) {
+      const line = lineFrom(cell, dir, spec);
       if (!line.every((i) => i >= 0 && board[i] === player)) continue;
       for (const i of line) found.add(i);
     }
   }
   return [...found].sort((a, b) => a - b);
 }
+
 function runLength(
   board: readonly Cell[],
   cell: number,
   player: Disc,
-  [dx, dy]: readonly [number, number]
+  step: { readonly dx: number; readonly dy: number; readonly spec: GridSpec }
 ): number {
+  const { dx, dy, spec } = step;
   let length = 0;
-  for (let n = 1; n < 4; n++) {
-    const x = (cell % COLUMNS) + n * dx;
-    const y = Math.floor(cell / COLUMNS) + n * dy;
-    if (x < 0 || x >= COLUMNS || y < 0 || y >= ROWS) break;
-    if (board[y * COLUMNS + x] !== player) break;
+  for (let n = 1; n < spec.connect; n++) {
+    const x = (cell % spec.columns) + n * dx;
+    const y = Math.floor(cell / spec.columns) + n * dy;
+    if (x < 0 || x >= spec.columns || y < 0 || y >= spec.rows) break;
+    if (board[y * spec.columns + x] !== player) break;
     length++;
   }
   return length;
 }
-function winsAt(board: readonly Cell[], cell: number, player: Disc): boolean {
+
+function winsAt(
+  spec: GridSpec,
+  board: readonly Cell[],
+  cell: number,
+  player: Disc
+): boolean {
   return DIRECTIONS.some(
     ([dx, dy]) =>
       1 +
-        runLength(board, cell, player, [dx, dy]) +
-        runLength(board, cell, player, [-dx, -dy]) >=
-      4
+        runLength(board, cell, player, { dx, dy, spec }) +
+        runLength(board, cell, player, { dx: -dx, dy: -dy, spec }) >=
+      spec.connect
   );
 }
+
 export function winningDrops(
   game: ConnectFour,
   side: Disc = game.turn
 ): number[] {
+  const spec = {
+    columns: game.columns,
+    rows: game.rows,
+    connect: game.connect,
+  };
   return legalColumns(game).filter((column) => {
     const cell = landingCell(game, column);
-    return cell !== null && winsAt(game.board, cell, side);
+    return cell !== null && winsAt(spec, game.board, cell, side);
   });
 }
+
+function updatedScores(
+  scores: readonly [number, number],
+  winner: Disc | 3
+): readonly [number, number] {
+  if (winner === 1) return [scores[0] + 1, scores[1]];
+  if (winner === 2) return [scores[0], scores[1] + 1];
+  return scores;
+}
+
+type RoundOutcome = {
+  readonly winner: 0 | Disc | 3;
+  readonly winning: readonly number[];
+};
+
+function advanceSeries(
+  game: ConnectFour,
+  board: readonly Cell[],
+  step: ConnectFourStep,
+  outcome: RoundOutcome
+): ConnectFour {
+  const moves = [...game.moves, step.column];
+  const steps = [...game.steps, step];
+  const nextTurn: Disc = game.turn === 1 ? 2 : 1;
+  const roundMoves = game.roundMoves + 1;
+  const scores = updatedScores(
+    game.scores,
+    outcome.winner === 0 ? 3 : outcome.winner
+  );
+  const clinched =
+    outcome.winner !== 3 &&
+    (scores[0] >= game.config.targetWins ||
+      scores[1] >= game.config.targetWins);
+  if (clinched) {
+    return {
+      ...game,
+      board,
+      moves,
+      steps,
+      turn: nextTurn,
+      result: outcome.winner,
+      winning: outcome.winning,
+      scores,
+      roundMoves,
+    };
+  }
+  const nextRound = game.round + 1;
+  if (nextRound > game.config.targetWins * 4) {
+    return {
+      ...game,
+      board,
+      moves,
+      steps,
+      turn: nextTurn,
+      result: 3,
+      winning: [],
+      scores,
+      roundMoves,
+    };
+  }
+  return {
+    ...game,
+    board: Array<Cell>(game.columns * game.rows).fill(0),
+    moves,
+    steps,
+    turn: nextRound % 2 === 1 ? 1 : 2,
+    result: 0,
+    winning: [],
+    scores,
+    round: nextRound,
+    roundMoves: 0,
+  };
+}
+
+function finalizeStep(
+  game: ConnectFour,
+  board: readonly Cell[],
+  step: ConnectFourStep,
+  outcome: RoundOutcome
+): ConnectFour {
+  if (outcome.winner !== 0 && game.config.targetWins > 1)
+    return advanceSeries(game, board, step, outcome);
+  return {
+    ...game,
+    board,
+    moves: [...game.moves, step.column],
+    steps: [...game.steps, step],
+    turn: game.turn === 1 ? 2 : 1,
+    result: outcome.winner,
+    winning: outcome.winning,
+    roundMoves: game.roundMoves + 1,
+  };
+}
+
+function maxMovesPerRound(game: ConnectFour): number {
+  const cells = game.columns * game.rows;
+  return game.config.mode === 'pop-out' ? cells * 2 : cells;
+}
+
 export function dropDisc(
   game: ConnectFour,
   column: number,
@@ -106,16 +278,93 @@ export function dropDisc(
   if (cell === null) return null;
   const board = [...game.board];
   board[cell] = player;
-  const moves = [...game.moves, column];
-  const won = winsAt(board, cell, player);
-  return {
-    board,
-    moves,
-    turn: player === 1 ? 2 : 1,
-    result: won ? player : moves.length === 42 ? 3 : 0,
-    winning: won ? winningCells(board, player) : [],
+  const spec = {
+    columns: game.columns,
+    rows: game.rows,
+    connect: game.connect,
   };
+  const won = winsAt(spec, board, cell, player);
+  const winning = won ? winningCells(board, player, spec) : [];
+  const drawn =
+    !won &&
+    (noMovesLeft(game, board) || game.roundMoves + 1 >= maxMovesPerRound(game));
+  return finalizeStep(
+    game,
+    board,
+    { kind: 'drop', column },
+    { winner: won ? player : drawn ? 3 : 0, winning }
+  );
 }
+
+function noMovesLeft(game: ConnectFour, board: readonly Cell[]): boolean {
+  if (board.includes(0)) return false;
+  if (game.config.mode === 'classic') return true;
+  const opponent = game.turn === 1 ? 2 : 1;
+  return !board.slice(0, game.columns).includes(opponent);
+}
+
+function canPopColumn(
+  game: ConnectFour,
+  column: number,
+  player: Disc
+): boolean {
+  if (game.result !== 0 || player !== game.turn) return false;
+  if (game.config.mode !== 'pop-out') return false;
+  if (!Number.isInteger(column) || column < 0 || column >= game.columns)
+    return false;
+  return game.board[column] === player;
+}
+
+function shiftColumnDown(game: ConnectFour, column: number): Cell[] {
+  const board = [...game.board];
+  for (let row = 0; row < game.rows - 1; row++) {
+    board[row * game.columns + column] =
+      board[(row + 1) * game.columns + column] ?? 0;
+  }
+  board[(game.rows - 1) * game.columns + column] = 0;
+  return board;
+}
+
+function popOutcome(
+  game: ConnectFour,
+  board: readonly Cell[],
+  player: Disc
+): RoundOutcome {
+  const spec = {
+    columns: game.columns,
+    rows: game.rows,
+    connect: game.connect,
+  };
+  const ownWin = winningCells(board, player, spec);
+  if (ownWin.length >= game.connect) return { winner: player, winning: ownWin };
+  const opponent: Disc = player === 1 ? 2 : 1;
+  const oppWin = winningCells(board, opponent, spec);
+  if (oppWin.length >= game.connect)
+    return { winner: opponent, winning: oppWin };
+  const drawn = game.roundMoves + 1 >= maxMovesPerRound(game);
+  return { winner: drawn ? 3 : 0, winning: [] };
+}
+
+function popColumn(
+  game: ConnectFour,
+  column: number,
+  player: Disc
+): ConnectFour | null {
+  if (!canPopColumn(game, column, player)) return null;
+  const board = shiftColumnDown(game, column);
+  const outcome = popOutcome(game, board, player);
+  return finalizeStep(game, board, { kind: 'pop', column }, outcome);
+}
+
+export function playStep(
+  game: ConnectFour,
+  step: ConnectFourStep
+): ConnectFour | null {
+  return step.kind === 'pop'
+    ? popColumn(game, step.column, game.turn)
+    : dropDisc(game, step.column, game.turn);
+}
+
 export function replayConnectFour(moves: readonly number[]): ConnectFour {
   if (moves.length > 42)
     throw new Error('Connect Four history exceeds board capacity');
@@ -127,10 +376,48 @@ export function replayConnectFour(moves: readonly number[]): ConnectFour {
   }
   return game;
 }
+
 export function encodeConnectFour(game: ConnectFour): string {
-  return CONNECT_FOUR_PREFIX + game.moves.join('');
+  if (isDefaultConfig(game.config))
+    return CONNECT_FOUR_PREFIX + game.moves.join('');
+  return `${CONNECT_FOUR_V2_PREFIX}${encodeConfigTag(game.config)}:${game.steps
+    .map(encodeStepToken)
+    .join(',')}`;
 }
+
+function replayV2(position: string): ConnectFour {
+  const rest = position.slice(CONNECT_FOUR_V2_PREFIX.length);
+  if (rest.indexOf(':') !== 3)
+    throw new Error('Invalid Connect Four ruleset or history');
+  const config = decodeConfigTag(rest.slice(0, 3));
+  if (config === null || isDefaultConfig(config))
+    throw new Error('Invalid Connect Four ruleset or history');
+  const body = rest.slice(4);
+  if (body === '') return newConnectFour(config);
+  const tokens = body.split(',');
+  const spec = BOARD_SPECS[config.board];
+  const maxTotal =
+    spec.columns *
+    spec.rows *
+    (config.mode === 'pop-out' ? 2 : 1) *
+    config.targetWins *
+    4;
+  if (tokens.length > maxTotal)
+    throw new Error('Connect Four history exceeds board capacity');
+  let game = newConnectFour(config);
+  for (const token of tokens) {
+    const step = parseStepToken(token, spec.columns);
+    if (step === null)
+      throw new Error('Invalid Connect Four ruleset or history');
+    const next = playStep(game, step);
+    if (next === null) throw new Error('Invalid Connect Four history');
+    game = next;
+  }
+  return game;
+}
+
 export function decodeConnectFour(position: string): ConnectFour {
+  if (position.startsWith(CONNECT_FOUR_V2_PREFIX)) return replayV2(position);
   if (!/^c4:1:[0-6]{0,42}$/.test(position))
     throw new Error('Invalid Connect Four ruleset or history');
   return replayConnectFour(

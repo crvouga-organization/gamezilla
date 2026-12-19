@@ -121,7 +121,7 @@ export const SolvedBoard: Story = {
   },
 };
 
-/** A crate shoved past its goal against the wall: only Undo or Restart helps. */
+/** A crate shoved past its goal against the wall: deadlock badge and one-tap Step back. */
 export const Stuck: Story = {
   args: { state: playedTwoCrates(['right', 'right', 'right']) },
 };
@@ -295,6 +295,22 @@ const CORNER = JSON.stringify({
 });
 const cornerStart = sokobanPuzzleContent.rules.initial(CORNER);
 if (!cornerStart.accepted) throw new Error('Invalid corner fixture');
+
+/** Push into a corner deadlock, recover with one-tap Step back, then solve cleanly. */
+export const DeadlockRecovery: Story = {
+  args: { definition: CORNER, state: cornerStart.state },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const board = canvas.getByTestId('sokoban-board');
+    board.focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect(canvas.getByTestId('sokoban-deadlock')).toBeVisible();
+    await userEvent.click(canvas.getByTestId('sokoban-deadlock-undo'));
+    await expect(
+      canvas.queryByTestId('sokoban-deadlock')
+    ).not.toBeInTheDocument();
+  },
+};
 
 /** Undo a crate pushed into a corner, restore it with redo, then recover and solve. */
 export const CornerRecovery: Story = {

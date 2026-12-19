@@ -126,18 +126,28 @@ export function createSokobanTiles(
 
 export function sokobanPieces(
   board: SokobanBoard,
-  pieces: Pieces
+  pieces: Pieces,
+  deadlockedCrates?: ReadonlySet<number>
 ): readonly TileBoardPiece[] {
   const onGoal = (cell: Cell): boolean =>
     board.squares[cell.y * board.width + cell.x] === 'goal';
   return [
-    ...pieces.crates.map((crate, index) => ({
-      id: `crate-${index}`,
-      column: crate.x,
-      row: crate.y,
-      glyph: onGoal(crate) ? '▣' : '▢',
-      tone: onGoal(crate) ? ('settled' as const) : ('object' as const),
-    })),
+    ...pieces.crates.map((crate, index) => {
+      const settled = onGoal(crate);
+      const trapped = !settled && (deadlockedCrates?.has(index) ?? false);
+      return {
+        id: `crate-${index}`,
+        column: crate.x,
+        row: crate.y,
+        glyph: settled ? '▣' : trapped ? '☒' : '▢',
+        tone: settled ? ('settled' as const) : ('object' as const),
+        art: trapped
+          ? warehouseArt.trapped
+          : settled
+            ? warehouseArt.settled
+            : warehouseArt.object,
+      };
+    }),
     ...(pieces.worker === null
       ? []
       : [
@@ -147,6 +157,7 @@ export function sokobanPieces(
             row: pieces.worker.y,
             glyph: '☻',
             tone: 'actor' as const,
+            art: warehouseArt.actor,
           },
         ]),
   ];
