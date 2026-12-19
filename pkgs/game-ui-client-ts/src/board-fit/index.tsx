@@ -126,15 +126,23 @@ export function BoardWait(): JSX.Element {
   );
 }
 
-export const PuzzleFinish = createContext<Accessor<boolean>>(() => false);
+const CheckmarkSlot = createContext<() => JSX.Element>(() => null);
 
-export function PuzzleCheckmark(): JSX.Element {
-  const flashing = useContext(PuzzleFinish);
-  return (
-    <Show when={flashing()}>
+export function PuzzleFinish(props: {
+  value: Accessor<boolean>;
+  children: JSX.Element;
+}): JSX.Element {
+  const checkmark = () => (
+    <Show when={props.value()}>
       <svg aria-hidden="true" class={styles['checkmark']} viewBox="0 0 100 100">
         <path fill="currentColor" d="M8 49 18 39 42 64 80 14 92 24 42 86Z" />
       </svg>
     </Show>
   );
+  return <CheckmarkSlot value={checkmark}>{props.children}</CheckmarkSlot>;
+}
+
+export function PuzzleCheckmark(): JSX.Element {
+  const render = useContext(CheckmarkSlot);
+  return render();
 }
