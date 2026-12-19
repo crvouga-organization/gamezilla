@@ -29,6 +29,7 @@ test('review identifies the missed defensive wall and credits the winning step',
     firstSeatShare: 1,
   });
   expect(missed?.message).toContain('e9');
+  expect(missed?.score).toBe('South +1 step');
   const wall = present(missed?.better, 'better wall');
   expect(wall.reason).toContain('e9');
   const before = present(moves[13], 'move').before;

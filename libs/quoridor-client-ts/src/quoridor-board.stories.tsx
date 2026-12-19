@@ -6,11 +6,15 @@ import {
   renderGameTable,
 } from '@libs/game-session-client-ts/game-frame-table.example';
 import {
+  decodeQuoridor,
   encodeQuoridor,
+  playQuoridor,
   replayQuoridor,
 } from '@libs/quoridor-shared-ts/quoridor';
+import { chooseQuoridorAction } from '@libs/quoridor-shared-ts/quoridor-bot';
 import { trialStart } from '@libs/quoridor-shared-ts/quoridor-training';
 import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+import { createSignal } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { expectQuoridorActionsFit } from './quoridor-action-bounds.example';
@@ -30,6 +34,7 @@ import {
   quoridorCoordinates,
   quoridorLegalMoves,
 } from './quoridor-preferences';
+import { QuoridorStudy } from './quoridor-trials';
 import {
   expectQuoridorSpatialArea,
   expectQuoridorWallPreview,
@@ -441,4 +446,42 @@ export const DiagonalLanding: Story = {
 export const EnclosurePreview: Story = {
   args: { position: classic('d1h c1v') },
   render: renderClassicJourney,
+};
+
+export const RetryFinish: Story = {
+  render: (args) => (
+    <QuoridorStudy
+      position={encodeQuoridor(trialStart('classic', 'finish'))}
+      onExit={() => args.onAction('exit')}
+    />
+  ),
+};
+
+export const HardDefense: Story = {
+  render: (args, context) => {
+    const [game, setGame] = createSignal(
+      decodeQuoridor(classic('e2 e8 e3 e7 e4'))
+    );
+    return renderGameTable(
+      { gameId: 'quoridor', presentation: quoridorGameClient.presentation },
+      TWO_PLAYER_SIDES,
+      {
+        ...args,
+        get position() {
+          return encodeQuoridor(game());
+        },
+        onAction(action: string) {
+          const next = playQuoridor(game(), action);
+          if (!next) return;
+          const reply = chooseQuoridorAction(next, 'hard', () => 0);
+          setGame(reply ? (playQuoridor(next, reply) ?? next) : next);
+        },
+      },
+      context
+    );
+  },
+  args: { orientation: 'black' },
+  parameters: {
+    table: { turn: 'black', viewer: 'black' } satisfies GameTableStory,
+  },
 };

@@ -17,6 +17,7 @@ import { quoridorCompanionTip } from './quoridor-companion';
 import { quoridorFrame } from './quoridor-frame';
 import { quoridorLesson } from './quoridor-lesson';
 import { quoridorSettings } from './quoridor-preferences';
+import { QuoridorStudy } from './quoridor-trials';
 
 const QuoridorBoard = deferredComponent(
   () => import('./quoridor-board'),
@@ -40,6 +41,14 @@ function presentation(mode: QuoridorMode): GameClientPresentation {
   const fourPlayer = mode !== 'classic';
   return {
     canFlip: false,
+    Study: (props) => (
+      <QuoridorStudy
+        position={props.position}
+        exercises={props.exercises}
+        onExit={props.onExit}
+        mode={mode}
+      />
+    ),
     companionTip: quoridorCompanionTip,
     companion: async () =>
       (await import('./quoridor-review')).quoridorCompanion,

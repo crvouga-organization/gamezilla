@@ -2,8 +2,10 @@ import type { LessonStep } from '@libs/how-to-play-client-ts/lesson';
 import {
   decodeQuoridor,
   encodeQuoridor,
+  playQuoridor,
   type QuoridorMode,
 } from '@libs/quoridor-shared-ts/quoridor';
+import { QUORIDOR_SIDES } from '@libs/quoridor-shared-ts/quoridor-rules';
 import {
   type RouteTrial,
   raceLimit,
@@ -13,6 +15,12 @@ import {
 } from '@libs/quoridor-shared-ts/quoridor-training';
 import { plural, t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import type { GameStudyProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { createMemo, createSignal, Show } from 'solid-js';
+import { quoridorCompanion, quoridorVerdict } from './quoridor-review';
 
 const Board = deferredComponent(
   () => import('./quoridor-board'),
@@ -132,4 +140,120 @@ export function routeTrial(mode: QuoridorMode, trial: RouteTrial): LessonStep {
       />
     ),
   };
+}
+
+type StudyProps = GameStudyProps & { readonly mode?: QuoridorMode };
+
+function practicePosition(
+  position: string | undefined,
+  mode: QuoridorMode = 'classic'
+) {
+  const game = position ? decodeQuoridor(position) : trialStart(mode, 'finish');
+  return encodeQuoridor(
+    game.winner === null ? game : trialStart(game.mode, 'finish')
+  );
+}
+
+function createPractice(props: StudyProps) {
+  const [index, setIndex] = createSignal(0);
+  const [attempt, setAttempt] = createSignal('');
+  const [hint, setHint] = createSignal(false);
+  const line = () => props.exercises?.[index()];
+  const start = createMemo(
+    () => line()?.position ?? practicePosition(props.position, props.mode)
+  );
+  const game = createMemo(() => decodeQuoridor(start()));
+  const suggestion = createMemo(() => quoridorCompanion.suggest(start()));
+  const answer = () => line()?.actions[0] ?? suggestion()?.action;
+  const solved = () => attempt() !== '' && attempt() === answer();
+  const position = createMemo(() => {
+    const next = solved() ? playQuoridor(game(), attempt()) : null;
+    return next ? encodeQuoridor(next) : start();
+  });
+  const reset = (next: number) => {
+    setAttempt('');
+    setHint(false);
+    setIndex(next);
+  };
+  const feedback = createMemo(() =>
+    attempt()
+      ? quoridorVerdict(game(), attempt(), game().actions.length + 1)
+      : null
+  );
+  const status = () => {
+    if (solved())
+      return line()?.explanation ?? t`You found the suggested move.`;
+    if (hint()) return t`Try ${answer()}.`;
+    const result = feedback();
+    if (result) return t`${result.score}. ${result.message} Try again.`;
+    return t`Find the recommended move from this position.`;
+  };
+  return {
+    index,
+    line,
+    game,
+    position,
+    solved,
+    setAttempt,
+    status,
+    setHint,
+    reset,
+  };
+}
+
+export function QuoridorStudy(props: StudyProps) {
+  const model = createPractice(props);
+  return (
+    <Section purpose="exercise">
+      <Narrative purpose="distance">
+        {model.line()?.title ?? t`Practice a position`}
+      </Narrative>
+      <Narrative purpose="distance">{model.status()}</Narrative>
+      <Board
+        syncKey={model.index()}
+        position={model.position()}
+        interactive={!model.solved()}
+        orientation={QUORIDOR_SIDES[model.game().turn] ?? 'white'}
+        setup={null}
+        hand={null}
+        committed={[]}
+        commitment={null}
+        sound
+        testId="study-board"
+        onAction={model.setAttempt}
+      />
+      <Section purpose="pair">
+        <Show when={!model.solved()}>
+          <Action
+            scope="item"
+            purpose="support"
+            label={t`Show hint`}
+            run={() => model.setHint(true)}
+          />
+        </Show>
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={t`Try again`}
+          run={() => model.reset(model.index())}
+        />
+        <Show when={(props.exercises?.length ?? 0) > 1}>
+          <Action
+            scope="item"
+            purpose="support"
+            label={t`Next position`}
+            run={() =>
+              model.reset((model.index() + 1) % (props.exercises?.length ?? 1))
+            }
+          />
+        </Show>
+        <Action
+          scope="item"
+          purpose="support"
+          label={t`Exit practice`}
+          run={props.onExit}
+        />
+      </Section>
+    </Section>
+  );
 }
