@@ -14,7 +14,7 @@ import type {
   MoveGrade,
   MoveVerdict,
 } from '@pkgs/turn-game-shared-ts/game-companion';
-import { createRoot, flush } from 'solid-js';
+import { createRoot, createSignal, flush } from 'solid-js';
 
 function verdict(
   ply: number,
@@ -92,20 +92,28 @@ test('a replay retry translates the move number and opens the position before th
 });
 
 function watchedReview(dispose: () => void) {
+  const [record, select] = createSignal('first');
   const sought: number[] = [];
-  const companion = useCompanionReview(
-    () => ({
+  const other = verdict(4, 'mistake', {
+    better: { action: 'y', label: 'Y', reason: 'Save the rook.' },
+  });
+  const reading = () => {
+    const id = record();
+    if (!id) return null;
+    const firstThree = [1, 2, 3].map((ply) => verdict(ply, 'good'));
+    return review({
+      id,
       total: 4,
-      verdicts: [],
-      summary: { message: '', mood: 'calm' },
-    }),
-    () => 'g',
+      verdicts: [...firstThree, id === 'first' ? slip : other],
+    });
+  };
+  const companion = useCompanionReview(
+    reading,
+    record,
     () => [],
-    (ply) => {
-      sought.push(ply);
-    }
+    (ply) => sought.push(ply)
   );
-  return { companion, sought, dispose };
+  return { companion, select, sought, dispose, other };
 }
 
 describe('the companion on a finished game', () => {
@@ -137,6 +145,39 @@ describe('the companion on a finished game', () => {
     expect(companion.pointed(3)).toBeNull();
     dispose();
   });
+});
+
+test('switching records or returning live clears Better move even at the same ply', () => {
+  const { companion, select, sought, dispose, other } =
+    createRoot(watchedReview);
+  const first = companion.review();
+  const switchTo = (id: string) => {
+    select(id);
+    flush();
+    first?.onPoint(slip);
+    flush();
+    expect(companion.pointed(3)).toBeNull();
+    if (id) {
+      expect(companion.review()?.id).toBe(id);
+      expect(companion.review()?.pointed).toBeNull();
+    } else expect(companion.review()).toBeNull();
+  };
+  try {
+    first?.onPoint(slip);
+    flush();
+    expect(companion.pointed(3)).toBe('x');
+    switchTo('second');
+    switchTo('first');
+    switchTo('second');
+    companion.review()?.onPoint(other);
+    flush();
+    expect(companion.pointed(3)).toBe('y');
+    switchTo('');
+    switchTo('second');
+    expect(sought).toEqual([3, 3]);
+  } finally {
+    dispose();
+  }
 });
 
 test('review facts distinguish the player, opponent and spectator', () => {

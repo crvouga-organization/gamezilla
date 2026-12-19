@@ -221,13 +221,8 @@ function useFrameState(props: FrameProps) {
   const heard = useHeardTable(model);
   const live = useLiveCompanion(model);
   const reviewed = useFrameReview(model, review);
-  const board = useFrameBoard(
-    model,
-    review,
-    heard.arrival,
-    () =>
-      (review.live() ? live.pointed() : null) ??
-      reviewed.pointed(review.displayedPly())
+  const board = useFrameBoard(model, review, heard.arrival, () =>
+    review.live() ? live.pointed() : reviewed.pointed(review.displayedPly())
   );
   const refusal = useRefusalText();
   const status = useStageStatus(model, board);

@@ -35,6 +35,7 @@ export function useFrameReview(
   const rules = useTurnGames();
   const names = useSeatNames(model);
   const finished = createMemo(() => {
+    if (model.current()?.status === 'active') return null;
     const game = review.game();
     const over = game?.status === 'completed' || game?.status === 'cancelled';
     return over ? game : null;
