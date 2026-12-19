@@ -347,9 +347,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      actions: read
-      contents: write
-      issues: write
+      actions: read # download the UI report artifact for this run
+      contents: write # publish comparison PNGs on the PR evidence branch
+      issues: write # post or update the UI report comment on the PR
     env:
       UICLIP_PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
     defaults:
