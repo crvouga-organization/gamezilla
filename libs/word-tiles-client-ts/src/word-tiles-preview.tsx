@@ -13,6 +13,7 @@ import type { Candidate } from './word-tiles-candidate';
 export type WordTilesPreview =
   | {
       readonly kind: 'score';
+      readonly board: string;
       readonly words: readonly ScoredWord[];
       readonly bonus: number;
       readonly total: number;
@@ -94,8 +95,11 @@ export function previewCandidate(
       playable: false,
       message: refusalText(evaluation.refusal),
     };
-  const { words, bonus, total } = evaluation.score;
-  const base = { kind: 'score', words, bonus, total } as const;
+  const base = {
+    kind: 'score',
+    board: evaluation.board,
+    ...evaluation.score,
+  } as const;
   const points = scoreLine(evaluation.score);
   if (lexicon.status !== 'ready')
     return {

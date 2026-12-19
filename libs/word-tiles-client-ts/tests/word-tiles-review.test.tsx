@@ -293,3 +293,105 @@ test('missing public history still shows settlement without a review button', as
   expect(view.getByText('Final scoring')).toBeDefined();
   expect(view.queryByTestId('wt-review-scoring')).toBeNull();
 });
+
+type ReviewView = Awaited<ReturnType<typeof board>>['view'];
+
+async function practice(view: ReviewView) {
+  fireEvent.click(view.getByTestId('wt-review-scoring'));
+  fireEvent.click(view.getByText('Try another play'));
+  await view.findByText('Choose a tile, then a square.');
+  return (tile: number, cell: string) => {
+    fireEvent.click(view.getByTestId(`wt-practice-rack-${tile}`));
+    fireEvent.click(view.getByTestId(`wt-practice-cell-${cell}`));
+    flush();
+  };
+}
+
+test('try the public TAX tiles on a triple letter and leave the matched game unchanged', async () => {
+  const { view, sent, log } = await board(2, ['play:g8T.h8A.i8X'], 'matched');
+  const original = log?.();
+  const place = await practice(view);
+  const dialog = view.getByRole('dialog');
+  expect(dialog.textContent).toContain(
+    'Original play · TAX 10 × 2 = 20 points'
+  );
+  expect(view.queryByTestId('wt-practice-rack-98')).toBeNull();
+  expect(view.queryByTestId('wt-practice-rack-11')).toBeNull();
+  place(80, 'h8');
+  place(0, 'i8');
+  expect(dialog.textContent).toContain('16 points below the original');
+  place(94, 'j8');
+  expect(dialog.textContent).toContain('TAX 26 × 2 = 52 points');
+  expect(dialog.textContent).toContain('You beat the original by 32 points.');
+  expect(dialog.textContent).toContain('j8 triple letter');
+  fireEvent.click(view.getByText('Recall tiles'));
+  expect(dialog.textContent).not.toContain('You beat');
+  place(80, 'g8');
+  place(0, 'h8');
+  place(94, 'i8');
+  expect(dialog.textContent).toContain('You found the original play.');
+  fireEvent.click(view.getByText('Back to scoring plays'));
+  expect(view.queryByTestId('wt-practice-rack')).toBeNull();
+  expect(view.getByTestId('wt-review-cell-i8').getAttribute('data-state')).toBe(
+    'recent'
+  );
+  fireEvent.click(view.getByTestId('wt-review-close'));
+  expect(view.getByTestId('wt-cell-j8').getAttribute('data-state')).toBe(
+    'empty'
+  );
+  expect(log?.()).toEqual(original);
+  expect(sent).toEqual([]);
+});
+
+test('practice keeps older tiles fixed and checks every cross word before a comparison', async () => {
+  const { view, setCompleted, sent, seek } = await board(
+    3,
+    ['play:g8C.h8A.i8T', 'play:h9X.i9I'],
+    'matched',
+    'external'
+  );
+  setCompleted(true);
+  flush();
+  const place = await practice(view);
+  expect(
+    view.getByTestId('wt-practice-cell-h8').getAttribute('data-state')
+  ).toBe('committed');
+  expect(view.queryByTestId('wt-practice-rack-0')).toBeNull();
+  const dialog = view.getByRole('dialog');
+  place(94, 'a1');
+  expect(dialog.textContent).toContain('Join your word');
+  fireEvent.click(view.getByText('Recall tiles'));
+  place(94, 'g9');
+  place(36, 'h9');
+  expect(dialog.textContent).toContain('Not in the word list: CX');
+  expect(dialog.textContent).not.toContain('below the original');
+  fireEvent.click(view.getByText('Recall tiles'));
+  place(94, 'h9');
+  place(36, 'i9');
+  expect(dialog.textContent).toContain('XI 10 + AX 9 + TI 3 = 22 points');
+  expect(dialog.textContent).toContain('You found the original play.');
+  seek(1);
+  flush();
+  expect(view.queryByRole('dialog')).toBeNull();
+  expect(view.queryByTestId('wt-practice-rack')).toBeNull();
+  expect(sent).toEqual([]);
+});
+
+test('a public blank can be reassigned for a different play worth the same score', async () => {
+  const { view, sent } = await board(4, ['play:g8C.h8a.i8T']);
+  const place = await practice(view);
+  expect(view.queryByTestId('wt-practice-rack-0')).toBeNull();
+  place(11, 'g8');
+  place(98, 'h8');
+  fireEvent.click(view.getByTestId('wt-practice-blank-O'));
+  place(80, 'i8');
+  const dialog = view.getByRole('dialog');
+  expect(dialog.textContent).toContain('COT 4 × 2 = 8 points');
+  expect(dialog.textContent).toContain('h8 blank scores 0');
+  expect(dialog.textContent).toContain('A different play for the same score.');
+  fireEvent.click(view.getByTestId('wt-review-close'));
+  fireEvent.click(view.getByTestId('wt-review-scoring'));
+  expect(view.queryByTestId('wt-practice-rack')).toBeNull();
+  expect(view.getByRole('dialog').textContent).toContain('CAT across');
+  expect(sent).toEqual([]);
+});

@@ -166,7 +166,9 @@ function checkedFields(
   };
 }
 
-export function withinInventory(puzzle: WordTilesPuzzle): boolean {
+export function withinInventory(
+  puzzle: Pick<WordTilesPuzzle, 'board' | 'rack' | 'nextRacks'>
+): boolean {
   const used = new Map<string, number>();
   const add = (symbol: string) => used.set(symbol, (used.get(symbol) ?? 0) + 1);
   for (const cell of puzzle.board)

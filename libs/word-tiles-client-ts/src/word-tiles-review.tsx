@@ -1,15 +1,8 @@
-import {
-  bonusSquareAt,
-  cellName,
-  letterMultiplier,
-} from '@libs/word-tiles-shared-ts/word-tiles-board';
-import type { ScoredWord } from '@libs/word-tiles-shared-ts/word-tiles-placement';
 import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
 import {
   type ScoringPlay,
   scoringPlays,
 } from '@libs/word-tiles-shared-ts/word-tiles-review';
-import { letterPoints } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
 import { plural, t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { WordPlay } from '@pkgs/game-board-ui-client-ts/letters';
@@ -20,9 +13,11 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { createMemo, createSignal, For, Show } from 'solid-js';
-import { boardCells, squareName } from './word-tiles-cells';
+import { boardCells } from './word-tiles-cells';
 import { seatName } from './word-tiles-panels';
+import { PracticePlay, practiceTiles } from './word-tiles-practice';
 import { bonusLabels, tilePoints } from './word-tiles-preferences';
+import { wordDetail } from './word-tiles-score-detail';
 
 function playLabel(play: ScoringPlay) {
   const player = seatName(play.before.turn);
@@ -33,29 +28,6 @@ function playLabel(play: ScoringPlay) {
   return t`Turn ${play.ply} · ${player} · ${points}`;
 }
 
-function wordDetail(play: ScoringPlay, word: ScoredWord) {
-  const notes: string[] = [];
-  const values = word.cells.map((cell) => {
-    const tile = present(play.after.board[cell], 'played letter');
-    const blank = tile !== tile.toUpperCase();
-    const square = play.before.board[cell] === '.' ? bonusSquareAt(cell) : null;
-    const name = cellName(cell);
-    if (blank) notes.push(t`${name} blank scores 0`);
-    if (square) notes.push(`${name} ${squareName(square)}`);
-    const factor = letterMultiplier(square);
-    const value = blank ? 0 : letterPoints(tile);
-    return factor > 1 ? `${value} × ${factor}` : String(value);
-  });
-  const sum = values.join(' + ');
-  const math = word.multiplier > 1 ? `(${sum}) × ${word.multiplier}` : sum;
-  const direction = word.direction === 'across' ? t`across` : t`down`;
-  return [
-    `${word.word} ${direction}`,
-    `${math} = ${word.points}`,
-    ...notes,
-  ].join(' · ');
-}
-
 function ScoreDetails(props: { play: ScoringPlay }) {
   return (
     <Section purpose="sequence">
@@ -64,7 +36,9 @@ function ScoreDetails(props: { play: ScoringPlay }) {
       </Narrative>
       <For each={props.play.score.words}>
         {(word) => (
-          <Narrative purpose="body">{wordDetail(props.play, word)}</Narrative>
+          <Narrative purpose="body">
+            {wordDetail(props.play.before.board, props.play.after.board, word)}
+          </Narrative>
         )}
       </For>
       <Show when={props.play.score.bonus}>
@@ -122,46 +96,89 @@ function PlayNavigation(props: {
   );
 }
 
+function ReviewBoard(props: {
+  play: ScoringPlay;
+  before: boolean;
+  testId: string;
+}) {
+  const points = tilePoints.use();
+  const bonuses = bonusLabels.use();
+  const cells = createMemo(() =>
+    boardCells(
+      props.before ? props.play.before : props.play.after,
+      { placed: [] },
+      false,
+      props.before ? null : props.play.action
+    )
+  );
+  return (
+    <WordPlay
+      task="match"
+      testId={`${props.testId}-review`}
+      cells={cells()}
+      points={points()}
+      bonuses={bonuses()}
+      scoring={null}
+      finished
+      turn={null}
+    />
+  );
+}
+
 function PlayExplorer(props: {
   plays: readonly ScoringPlay[];
   testId: string;
 }) {
   const [index, setIndex] = createSignal(0);
   const [before, setBefore] = createSignal(false);
+  const [practice, setPractice] = createSignal(false);
   const play = () => present(props.plays[index()], 'selected play');
-  const points = tilePoints.use();
-  const bonuses = bonusLabels.use();
-  const cells = createMemo(() =>
-    boardCells(
-      before() ? play().before : play().after,
-      { placed: [] },
-      false,
-      before() ? null : play().action
-    )
-  );
+  const tiles = createMemo(() => practiceTiles(play()));
   function select(next: number) {
     setIndex(next);
     setBefore(false);
   }
   return (
     <Section purpose="description">
-      <PlayNavigation plays={props.plays} index={index()} select={select} />
-      <ScoreDetails play={play()} />
-      <Action
-        label={before() ? t`Show the play` : t`Show board before play`}
-        purpose="alternative"
-        run={() => setBefore(!before())}
-      />
-      <WordPlay
-        task="match"
-        testId={`${props.testId}-review`}
-        cells={cells()}
-        points={points()}
-        bonuses={bonuses()}
-        scoring={null}
-        finished
-        turn={null}
-      />
+      <Show
+        when={practice() && tiles()}
+        keyed
+        fallback={
+          <>
+            <PlayNavigation
+              plays={props.plays}
+              index={index()}
+              select={select}
+            />
+            <ScoreDetails play={play()} />
+            <Action
+              label={before() ? t`Show the play` : t`Show board before play`}
+              purpose="alternative"
+              run={() => setBefore(!before())}
+            />
+            <Show when={tiles()}>
+              <Action
+                label={t`Try another play`}
+                run={() => setPractice(true)}
+              />
+            </Show>
+            <ReviewBoard
+              play={play()}
+              before={before()}
+              testId={props.testId}
+            />
+          </>
+        }
+      >
+        {(ids) => (
+          <PracticePlay
+            play={play()}
+            tiles={ids}
+            testId={`${props.testId}-practice`}
+            back={() => setPractice(false)}
+          />
+        )}
+      </Show>
     </Section>
   );
 }
@@ -210,7 +227,9 @@ function ReviewButton(props: {
         title={t`Scoring plays`}
         closeDataSet={{ testid: `${props.testId}-review-close` }}
       >
-        <PlayExplorer plays={props.plays} testId={props.testId} />
+        <Show when={open()}>
+          <PlayExplorer plays={props.plays} testId={props.testId} />
+        </Show>
       </Surface>
     </>
   );
