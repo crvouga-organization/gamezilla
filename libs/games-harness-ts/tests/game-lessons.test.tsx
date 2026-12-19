@@ -4,6 +4,7 @@ import { GameHomeScreenView } from '@libs/game-menu-client-ts/game-home-screen-v
 import type { GameMenuPlace } from '@libs/game-menu-client-ts/game-menu-places';
 import { GAME_CLIENT_DEFINITIONS } from '@libs/games-client-ts/game-plugins.client';
 import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
+import { yieldEventLoop } from '@libs/harness-ts/wait-pump';
 import type { ClassroomProgress } from '@libs/how-to-play-client-ts/classroom';
 import { setupI18n } from '@lingui/core';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
@@ -127,7 +128,7 @@ function mountMenu(
     clock,
     pump: async () => {
       clock.advance(10);
-      await Promise.resolve();
+      await yieldEventLoop();
     },
     harness: {
       createRoot: () => () => {

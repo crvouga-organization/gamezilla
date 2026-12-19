@@ -30,14 +30,16 @@ export type MountedBoardProps = Partial<PuzzleBoardProps> & {
   readonly position: string;
 };
 
-export function puzzleBoardDriver(
+export async function puzzleBoardDriver(
   game: TurnHarnessGame,
   props: MountedBoardProps,
   played: string[],
   layout?: ThemeLayout
-): SolidDomDriver {
+): Promise<SolidDomDriver> {
   const part = game.client.puzzles;
   if (part === undefined) throw new Error(`${game.label} has no puzzle board`);
+  if ('preload' in part.Board && typeof part.Board.preload === 'function')
+    await part.Board.preload();
   const time = createHarnessClock();
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
   return createSolidDomDriver({

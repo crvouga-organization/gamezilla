@@ -24,7 +24,7 @@ function boardMounts() {
     played: string[] = []
   ): Promise<SolidDomDriver> {
     await close();
-    mounted = puzzleBoardDriver(game, props, played);
+    mounted = await puzzleBoardDriver(game, props, played);
     await mounted.launch();
     return mounted;
   }
