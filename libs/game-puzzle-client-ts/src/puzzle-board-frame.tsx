@@ -24,7 +24,6 @@ export type PuzzleBoardFrameProps = {
 };
 
 export function PuzzleBoardFrame(props: PuzzleBoardFrameProps): JSX.Element {
-  // Loading an already solved line must not start a new celebration.
   const settled = useResultReveal(() => props.view.status !== 'solving');
   const flashing = () => props.view.status === 'solved' && !settled();
   return (

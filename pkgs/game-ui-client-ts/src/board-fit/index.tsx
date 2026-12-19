@@ -126,7 +126,6 @@ export function BoardWait(): JSX.Element {
   );
 }
 
-/** Only the live puzzle supplies a flash, so previews and matches stay quiet. */
 export const PuzzleFinish = createContext<Accessor<boolean>>(() => false);
 
 export function PuzzleCheckmark(): JSX.Element {
