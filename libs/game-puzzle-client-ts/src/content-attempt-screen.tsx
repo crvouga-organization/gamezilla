@@ -230,18 +230,6 @@ function AttemptSupport(props: {
   );
 }
 
-function AttemptConfirms(props: {
-  restart: ReturnType<typeof useContentAttemptRestart>;
-  position: ReturnType<typeof useContentPositionChoice>;
-}): JSX.Element {
-  return (
-    <>
-      <ContentAttemptRestartConfirm tools={props.restart} />
-      <ContentPositionConfirm choice={props.position} />
-    </>
-  );
-}
-
 function AttemptPlayer(props: {
   attempt: ContentAttempt;
   source: AttemptSource;
@@ -249,6 +237,7 @@ function AttemptPlayer(props: {
   state: string | undefined;
   disabled: boolean;
   onAction: (action: string) => void;
+  onUndo?: (() => void) | undefined;
 }): JSX.Element {
   const game = useContentGame();
   const hasSpace = useHasSpaceRoomSession();
@@ -268,6 +257,7 @@ function AttemptPlayer(props: {
           state={state()}
           disabled={props.disabled}
           onAction={props.onAction}
+          onUndo={props.onUndo}
           context={puzzlePlayContext(props.attempt)}
           pathPreview={pathPreview}
         />
@@ -289,6 +279,12 @@ type AttemptSlotInput = {
   readonly hint: ReturnType<typeof useContentAttemptHint>;
 };
 
+function attemptUndo(input: AttemptSlotInput): (() => void) | undefined {
+  return !input.rulesChanged() && input.progress()?.canUndo
+    ? () => input.writer.execute({ kind: 'undo' })
+    : undefined;
+}
+
 function attemptPlaySlots(input: AttemptSlotInput) {
   return {
     get player() {
@@ -300,6 +296,7 @@ function attemptPlaySlots(input: AttemptSlotInput) {
           state={input.progress()?.state}
           disabled={input.rulesChanged()}
           onAction={input.play}
+          onUndo={attemptUndo(input)}
         />
       );
     },
@@ -353,7 +350,10 @@ function attemptControlSlots(input: AttemptSlotInput) {
     },
     get confirms() {
       return (
-        <AttemptConfirms restart={input.restart} position={input.position} />
+        <>
+          <ContentAttemptRestartConfirm tools={input.restart} />
+          <ContentPositionConfirm choice={input.position} />
+        </>
       );
     },
   };

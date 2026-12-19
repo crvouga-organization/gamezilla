@@ -454,3 +454,22 @@ test('a crate keeps its drawing when it lands on a goal', () => {
   ).toBe('settled');
   expect(crate()).toBe(before);
 });
+
+test('dragging a remote crate walks behind it and pushes to the selected goal', () => {
+  const { board, actions } = player(390, TWO_CRATES);
+  board.getBoundingClientRect = () => new DOMRect(0, 0, 350, 300);
+  flush();
+  fireEvent.pointerDown(board, { clientX: 125, clientY: 125 });
+  fireEvent.pointerUp(board, { clientX: 225, clientY: 125 });
+  flush();
+  expect(actions).toEqual(['u', 'r', 'r']);
+});
+test('a drop onto another crate never falls back to a swipe', () => {
+  const { board, actions } = player(390, TWO_CRATES);
+  board.getBoundingClientRect = () => new DOMRect(0, 0, 350, 300);
+  flush();
+  fireEvent.pointerDown(board, { clientX: 125, clientY: 175 });
+  fireEvent.pointerUp(board, { clientX: 125, clientY: 125 });
+  flush();
+  expect(actions).toEqual([]);
+});
