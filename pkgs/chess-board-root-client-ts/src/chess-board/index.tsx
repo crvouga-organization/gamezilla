@@ -152,22 +152,43 @@ function annotations(position: Position) {
 
 function annotationPermission(activity: ChessActivity) {
   if (activity === 'practice') return false;
-  if (activity === 'study') return true;
+  if (activity === 'study' || activity === 'match' || activity === 'review')
+    return true;
   return undefined;
+}
+
+function premovePermission(
+  activity: ChessActivity,
+  enabled: boolean
+): boolean | undefined {
+  if (activity === 'match') return enabled;
+  if (activity === 'solve' || activity === 'review') return undefined;
+  return false;
+}
+
+function positionGuidance(
+  activity: ChessActivity,
+  screen:
+    | ReturnType<NonNullable<ReturnType<typeof useOptionalBreakpoint>>>
+    | undefined
+) {
+  return guidancePolicy(
+    activity,
+    screen === undefined || screen === 'mobile'
+      ? 'mobile'
+      : getLayoutMode(screen)
+  );
 }
 
 /** A synchronized chess position with explicit ownership of input, study annotations and replay. */
 export function ChessPosition(props: Position): JSX.Element {
   const breakpoint = useOptionalBreakpoint();
-  const guidance = createMemo(() => {
-    const screen = props.activity === 'solve' ? breakpoint?.() : undefined;
-    return guidancePolicy(
+  const guidance = createMemo(() =>
+    positionGuidance(
       props.activity,
-      screen === undefined || screen === 'mobile'
-        ? 'mobile'
-        : getLayoutMode(screen)
-    );
-  });
+      props.activity === 'solve' ? breakpoint?.() : undefined
+    )
+  );
   const settings = createMemo(() =>
     chessBoardLookProps(props.preferences, {
       animated: !('progression' in props) || props.progression !== 'jump',
@@ -200,11 +221,14 @@ export function ChessPosition(props: Position): JSX.Element {
       arrival={props.arrival}
       sound={'silent' in props && props.silent ? false : undefined}
       endSound={puzzle() ? undefined : false}
-      premoves={puzzle() ? undefined : false}
+      premoves={premovePermission(props.activity, settings().premoves)}
       autoPromoteQueen={match() && settings().autoPromoteQueen}
       showCoordinates={settings().showCoordinates}
+      coordinatePlacement={settings().coordinatePlacement}
       highlightLastMove={settings().highlightLastMove}
       highlightLegalMoves={settings().highlightLegalMoves}
+      theme={settings().theme}
+      pieceSet={settings().pieceSet}
       animations={settings().animations}
       animationDurationMs={settings().animationDurationMs}
       showGuidance={guidance().enabled}

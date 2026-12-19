@@ -2,8 +2,15 @@ import { castlingFromRookInput } from '@pkgs/chess-rules-shared-ts/moves';
 import { Chess, type Move as ChessJsMove, validateFen } from 'chess.js';
 import { moveFromChessJs } from './chess-js-move';
 import type { Destination } from './destinations';
-import { allDestinationsFrom, destinationsFrom } from './destinations';
-import { rankOf, squareOf } from './geometry';
+import { allDestinationsFrom } from './destinations';
+import {
+  fileAt,
+  fileOf,
+  indexFromSquare,
+  rankAt,
+  rankOf,
+  squareOf,
+} from './geometry';
 import { inferLastMoveFromPositionDiff } from './infer-move';
 import { positionFromChess } from './position';
 import type { Move, PieceColor, Position, Square } from './types';
@@ -45,6 +52,155 @@ export type ChessGameSnapshot = {
   readonly isDraw: boolean;
   readonly isGameOver: boolean;
 };
+
+type Direction = readonly [number, number];
+
+const KNIGHT_JUMPS: readonly Direction[] = [
+  [1, 2],
+  [2, 1],
+  [2, -1],
+  [1, -2],
+  [-1, -2],
+  [-2, -1],
+  [-2, 1],
+  [-1, 2],
+];
+
+const DIAGONAL_DIRS: readonly Direction[] = [
+  [1, 1],
+  [1, -1],
+  [-1, 1],
+  [-1, -1],
+];
+
+const ORTHOGONAL_DIRS: readonly Direction[] = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+];
+
+const QUEEN_DIRS: readonly Direction[] = [...DIAGONAL_DIRS, ...ORTHOGONAL_DIRS];
+
+type PremoveOrigin = {
+  readonly from: Square;
+  readonly fileIndex: number;
+  readonly rankIndex: number;
+};
+
+function pushSquare(
+  targets: Square[],
+  from: Square,
+  fileIndex: number,
+  rankIndex: number
+): void {
+  if (fileIndex < 0 || fileIndex > 7 || rankIndex < 0 || rankIndex > 7) return;
+  const sq = squareOf(fileAt(fileIndex), rankAt(rankIndex));
+  if (sq !== from && !targets.includes(sq)) targets.push(sq);
+}
+
+function pushRays(
+  targets: Square[],
+  origin: PremoveOrigin,
+  dirs: readonly Direction[]
+): void {
+  for (const [df, dr] of dirs) {
+    for (let step = 1; step < 8; step += 1) {
+      const f = origin.fileIndex + df * step;
+      const r = origin.rankIndex + dr * step;
+      if (f < 0 || f > 7 || r < 0 || r > 7) break;
+      pushSquare(targets, origin.from, f, r);
+    }
+  }
+}
+
+function pushPawnPremoves(
+  targets: Square[],
+  origin: PremoveOrigin,
+  color: PieceColor
+): void {
+  const dir = color === 'w' ? 1 : -1;
+  const startRank = color === 'w' ? 1 : 6;
+  pushSquare(targets, origin.from, origin.fileIndex, origin.rankIndex + dir);
+  if (origin.rankIndex === startRank)
+    pushSquare(
+      targets,
+      origin.from,
+      origin.fileIndex,
+      origin.rankIndex + 2 * dir
+    );
+  pushSquare(
+    targets,
+    origin.from,
+    origin.fileIndex - 1,
+    origin.rankIndex + dir
+  );
+  pushSquare(
+    targets,
+    origin.from,
+    origin.fileIndex + 1,
+    origin.rankIndex + dir
+  );
+}
+
+function pushKingPremoves(
+  targets: Square[],
+  origin: PremoveOrigin,
+  color: PieceColor,
+  fen: string
+): void {
+  for (const [df, dr] of QUEEN_DIRS) {
+    pushSquare(
+      targets,
+      origin.from,
+      origin.fileIndex + df,
+      origin.rankIndex + dr
+    );
+  }
+  const castling = fen.split(' ')[2] ?? '';
+  const home = color === 'w' ? 'e1' : 'e8';
+  if (origin.from !== home) return;
+  const homeRank = color === 'w' ? 0 : 7;
+  if (castling.includes(color === 'w' ? 'K' : 'k')) {
+    pushSquare(targets, origin.from, 6, homeRank);
+    pushSquare(targets, origin.from, 7, homeRank);
+  }
+  if (castling.includes(color === 'w' ? 'Q' : 'q')) {
+    pushSquare(targets, origin.from, 2, homeRank);
+    pushSquare(targets, origin.from, 0, homeRank);
+  }
+}
+
+function geometricPremoveTargets(
+  position: Position,
+  fen: string,
+  from: Square
+): readonly Square[] {
+  const piece = position[indexFromSquare(from)];
+  if (piece === null || piece === undefined) return [];
+  const origin: PremoveOrigin = {
+    from,
+    fileIndex: fileOf(from).charCodeAt(0) - 97,
+    rankIndex: rankOf(from).charCodeAt(0) - 49,
+  };
+  const targets: Square[] = [];
+  if (piece.type === 'p') {
+    pushPawnPremoves(targets, origin, piece.color);
+  } else if (piece.type === 'n') {
+    for (const [df, dr] of KNIGHT_JUMPS) {
+      pushSquare(targets, from, origin.fileIndex + df, origin.rankIndex + dr);
+    }
+  } else if (piece.type === 'b') {
+    pushRays(targets, origin, DIAGONAL_DIRS);
+  } else if (piece.type === 'r') {
+    pushRays(targets, origin, ORTHOGONAL_DIRS);
+  } else if (piece.type === 'q') {
+    pushRays(targets, origin, QUEEN_DIRS);
+  } else {
+    pushKingPremoves(targets, origin, piece.color, fen);
+  }
+  return targets;
+}
 
 function playOnChess(chess: Chess, m: MoveInput): ChessJsMove {
   const input = {
@@ -171,15 +327,11 @@ export class ChessGame {
   }
 
   private computePremoveTargets(from: Square): readonly Square[] {
-    const parts = this.snapshot.fen.split(' ');
-    if (parts.length < 2) return [];
-    parts[1] = parts[1] === 'w' ? 'b' : 'w';
-    try {
-      const tmp = new Chess(parts.join(' '));
-      return destinationsFrom(tmp, from).map((d) => d.to);
-    } catch {
-      return [];
-    }
+    return geometricPremoveTargets(
+      this.snapshot.position,
+      this.snapshot.fen,
+      from
+    );
   }
 
   moveRequiresPromotion(from: Square, to: Square): boolean {

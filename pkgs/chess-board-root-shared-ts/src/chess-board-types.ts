@@ -8,6 +8,7 @@ import type {
   Square,
 } from '@pkgs/chess-board-core-shared-ts/types';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import type { PieceSetId } from './board-theme';
 
 export type ChessBoardArrival = {
   readonly before: string;
@@ -68,6 +69,7 @@ export type ChessBoardProps = {
   lastMove?: { readonly from: Square; readonly to: Square } | null | undefined;
   highlightLegalMoves?: boolean | undefined;
   theme?: Partial<BoardTheme> | undefined;
+  pieceSet?: PieceSetId | undefined;
   dataSet?: ComponentDataSet | undefined;
   cellFeedback?: Partial<Record<Square, CellFeedback>> | undefined;
   cellHighlights?: Partial<Record<Square, CellHighlight>> | undefined;

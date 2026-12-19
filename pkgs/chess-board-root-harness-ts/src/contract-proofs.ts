@@ -35,6 +35,7 @@ export const CHESSBOARD_CONTRACT_PROOFS = {
     'accessibility.contract.test.ts',
   ],
   theme: ['board-options.feature', 'board-theme.test.ts'],
+  pieceSet: ['board-options.feature', 'board-theme.test.ts'],
   dataSet: [
     'identifier.contract.test.tsx',
     'visual.contract.test.ts',

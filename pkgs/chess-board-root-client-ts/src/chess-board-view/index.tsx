@@ -160,6 +160,7 @@ function BoardVisuals(args: BoardBodyArgs): JSX.Element {
       <ChessBoardPieces
         boardTestId={args.boardTestId()}
         orientation={args.ctrl.orientation}
+        pieceSet={() => args.props.pieceSet ?? 'carved'}
         rows={args.ctrl.model.rows}
         captureGhost={args.ctrl.model.captureGhost}
         premoveGhosts={usePremoveGhosts(args.ctrl)}
@@ -242,6 +243,7 @@ function BoardOverlays(args: BoardBodyArgs): JSX.Element {
         boardTestId={args.boardTestId}
         sound={args.props.sound !== false}
         size={args.props.size}
+        pieceSet={args.props.pieceSet}
       />
     </>
   );
