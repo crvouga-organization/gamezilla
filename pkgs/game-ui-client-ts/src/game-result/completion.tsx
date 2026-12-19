@@ -26,7 +26,6 @@ import {
 } from './index';
 
 export { useLessonResult } from '../game-session-layout/game-result-dialog';
-export { PuzzleFinish } from './puzzle-finish';
 
 export type Competitor = GameResultPlayer;
 export type LessonResult = GameResultDialogState;
@@ -323,5 +322,19 @@ export function WinRanking(props: {
         />
       </Show>
     </Section>
+  );
+}
+
+export function PuzzleFinish(props: {
+  flashing: boolean;
+  children: JSX.Element;
+}): JSX.Element {
+  return (
+    <div
+      class={styles['puzzle']}
+      data-puzzle-flash={props.flashing ? 'true' : undefined}
+    >
+      {props.children}
+    </div>
   );
 }
