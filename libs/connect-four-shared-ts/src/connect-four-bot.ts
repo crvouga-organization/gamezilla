@@ -6,6 +6,8 @@ import {
   type SolverColumnEvaluation,
   solveAllColumns,
 } from './connect-four-solver';
+import type { ConnectFourStep } from './connect-four-steps';
+import { chooseVariantStep } from './connect-four-variant-bot';
 
 export const BOT_DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
 export type BotDifficulty = (typeof BOT_DIFFICULTIES)[number];
@@ -17,10 +19,21 @@ const SEARCH_PROFILE = {
 
 export type DropEvaluation = SolverColumnEvaluation;
 
+function usesClassicBitboard(game: ConnectFour): boolean {
+  return (
+    game.config.mode === 'classic' &&
+    game.columns === 7 &&
+    game.rows === 6 &&
+    game.connect === 4 &&
+    game.config.targetWins === 1
+  );
+}
+
 export function evaluateDrops(
   game: ConnectFour,
   depth: 3 | 5 | 7 | 9 = 5
 ): DropEvaluation[] {
+  if (!usesClassicBitboard(game)) return [];
   const maxNodes =
     depth >= 9 ? 90_000 : depth >= 7 ? 45_000 : depth >= 5 ? 24_000 : 8_000;
   return solveAllColumns(game, { maxDepth: depth, maxNodes });
@@ -41,4 +54,16 @@ export function chooseConnectFourColumn(
     );
   }
   return chooseSolvedColumn(game, candidates, SEARCH_PROFILE[difficulty]);
+}
+
+export function chooseConnectFourStep(
+  game: ConnectFour,
+  difficulty: BotDifficulty,
+  random: () => number
+): ConnectFourStep | null {
+  if (usesClassicBitboard(game)) {
+    const column = chooseConnectFourColumn(game, difficulty, random);
+    return column === null ? null : { kind: 'drop', column };
+  }
+  return chooseVariantStep(game, difficulty, random);
 }
