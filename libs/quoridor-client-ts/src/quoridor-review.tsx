@@ -1,5 +1,6 @@
 import {
   decodeQuoridor,
+  encodeQuoridor,
   pawnMoves,
   type Quoridor,
   quoridorCell,
@@ -14,8 +15,14 @@ import {
 } from '@libs/quoridor-shared-ts/quoridor-bot';
 import { quoridorConnected } from '@libs/quoridor-shared-ts/quoridor-geometry';
 import { QUORIDOR_SIDES } from '@libs/quoridor-shared-ts/quoridor-rules';
+import {
+  type QuoridorTactic,
+  quoridorTactics,
+  tryTactic,
+} from '@libs/quoridor-shared-ts/quoridor-tactics';
 import { t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { quoridorPlayerName } from '@pkgs/quoridor-board-client-ts/position';
 import {
   type CompanionRemark,
   type GameCompanion,
@@ -24,7 +31,15 @@ import {
   type MoveVerdict,
 } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import type { JSX } from '@solidjs/web';
+import { createMemo, createSignal, Show } from 'solid-js';
+import { quoridorBoundary } from './quoridor-board-cells';
 import { quoridorCompanionTip } from './quoridor-companion';
+import type { BoardViewProps } from './quoridor-selection';
 
 function label(action: string): string {
   if (action === 'pass') return t`Pass`;
@@ -229,3 +244,187 @@ export const quoridorCompanion: GameCompanion = {
     };
   },
 };
+
+type Practice = {
+  testId: string;
+  Board: (
+    props: Pick<
+      BoardViewProps,
+      'position' | 'interactive' | 'onAction' | 'testId'
+    >
+  ) => JSX.Element;
+};
+
+function moveName(action: string) {
+  return action.length === 3 ? quoridorBoundary(action) : action;
+}
+
+function threat(game: Quoridor, opponent: number, reply: string) {
+  const player = quoridorPlayerName(game, opponent);
+  const from = quoridorCellName(present(game.pawns[opponent], 'next pawn'));
+  return game.mode === 'hill'
+    ? t`${player} can take the hill from ${from} to e5 on the next turn.`
+    : t`${player} can reach the opposite row from ${from} to ${reply} on the next turn.`;
+}
+
+function challenge(tactic: QuoridorTactic) {
+  const { before } = tactic;
+  if (tactic.kind === 'defend') {
+    const danger = threat(before, tactic.opponent, tactic.reply);
+    return t`After the recorded move, ${danger} Stop every immediate win for that player.`;
+  }
+  const row = before.turn === 0 ? 9 : 1;
+  return before.mode === 'hill'
+    ? t`Take the hill on e5 in one move.`
+    : t`Reach row ${row} in one move.`;
+}
+
+function feedback(
+  tactic: QuoridorTactic,
+  action: string,
+  reply: string | null,
+  solved: boolean
+) {
+  const { before } = tactic;
+  const move = moveName(action);
+  if (tactic.kind === 'win') {
+    if (!solved) return t`${move} misses the win. Try again.`;
+    return before.mode === 'hill'
+      ? t`You took the hill on e5.`
+      : t`You reached the opposite row on ${move}.`;
+  }
+  if (reply) {
+    const danger = threat(before, tactic.opponent, reply);
+    return t`${move}. ${danger} Try again.`;
+  }
+  const player = quoridorPlayerName(before, tactic.opponent);
+  return t`${move}. ${player} can no longer win on ${tactic.reply}. No winning reply remains.`;
+}
+
+function Attempt(props: Practice & { tactic: QuoridorTactic }) {
+  const description = () => {
+    const { before, played } = props.tactic;
+    const player = quoridorPlayerName(before, before.turn);
+    return t`Move ${before.actions.length + 1} · ${player} · Played: ${moveName(played)}`;
+  };
+  const [answer, setAnswer] = createSignal<Quoridor | null>(null);
+  const [message, setMessage] = createSignal('');
+  const play = (action: string) => {
+    if (answer()) return;
+    const result = tryTactic(props.tactic, action);
+    if (!result) return;
+    setMessage(feedback(props.tactic, action, result.reply, result.solved));
+    if (result.solved) setAnswer(result.after);
+  };
+  return (
+    <>
+      <Narrative purpose="metadata">{description()}</Narrative>
+      <Narrative purpose="instruction" update="event">
+        {message() || challenge(props.tactic)}
+      </Narrative>
+      <props.Board
+        testId={props.testId}
+        position={encodeQuoridor(answer() ?? props.tactic.before)}
+        interactive={!answer()}
+        onAction={play}
+      />
+      <Show
+        when={answer()}
+        fallback={
+          <Action
+            scope="item"
+            purpose="support"
+            label={t`Show one solution`}
+            run={() => play(props.tactic.example)}
+          />
+        }
+      >
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={t`Try again`}
+          run={() => {
+            setAnswer(null);
+            setMessage('');
+          }}
+        />
+      </Show>
+    </>
+  );
+}
+
+function PracticeDialog(
+  props: Practice & { tactics: readonly QuoridorTactic[] }
+) {
+  const [index, setIndex] = createSignal(0);
+  return (
+    <Section purpose="description">
+      <Show when={props.tactics.length > 1}>
+        <Section purpose="navigation">
+          <Action
+            task="previous"
+            purpose="alternative"
+            label={t`Previous position`}
+            disabled={index() === 0}
+            run={() => setIndex(index() - 1)}
+          />
+          <Narrative purpose="metadata">{t`${index() + 1} of ${props.tactics.length}`}</Narrative>
+          <Action
+            task="next"
+            purpose="alternative"
+            label={t`Next position`}
+            disabled={index() === props.tactics.length - 1}
+            run={() => setIndex(index() + 1)}
+          />
+        </Section>
+      </Show>
+      <Show when={props.tactics[index()]} keyed>
+        {(tactic) => (
+          <Attempt tactic={tactic} Board={props.Board} testId={props.testId} />
+        )}
+      </Show>
+    </Section>
+  );
+}
+
+export function TacticReview(
+  props: Practice &
+    Pick<BoardViewProps, 'publicActions' | 'completedReplay'> & {
+      game: Quoridor;
+    }
+) {
+  const tactics = createMemo(() =>
+    quoridorTactics(props.game, props.publicActions?.(), props.completedReplay)
+  );
+  return (
+    <Show when={tactics().length ? tactics() : null} keyed>
+      {(positions) => {
+        const [open, setOpen] = createSignal(false);
+        return (
+          <>
+            <Action
+              task="review"
+              purpose="alternative"
+              opens="dialog"
+              label={t`Retry missed moves`}
+              run={() => setOpen(true)}
+              dataSet={{ testid: `${props.testId}-tactics` }}
+            />
+            <Surface
+              purpose="review"
+              visible={open()}
+              onClose={() => setOpen(false)}
+              title={t`Retry missed moves`}
+            >
+              <PracticeDialog
+                tactics={positions}
+                Board={props.Board}
+                testId={`${props.testId}-retry`}
+              />
+            </Surface>
+          </>
+        );
+      }}
+    </Show>
+  );
+}

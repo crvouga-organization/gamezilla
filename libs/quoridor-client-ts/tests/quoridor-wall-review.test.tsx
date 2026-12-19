@@ -16,25 +16,30 @@ import {
   quoridorHillGameClient,
 } from '../src/quoridor-game-client';
 
+type ReviewOptions = {
+  completedPly?: number;
+  line?: string;
+  aborted?: boolean;
+  interactive?: boolean;
+  log?: readonly string[];
+};
+
+function reviewActions(hill: boolean, options: ReviewOptions) {
+  const line = hill
+    ? 'd5v e5h e8 h5 e2 b5 e7 g5 e3 c5 e6 f5 e4 c6 e7 g5 e5'
+    : 'd4h e6h f1 d9 g1 c9 g2 b9 g3 a9 g4 b9 g5 a9 g6 b9 g7 a9 g8 b9 g9';
+  return (options.line ?? line).split(' ').slice(0, options.completedPly);
+}
+
 function mount(
   mode: 'classic' | 'hill',
   source: 'local' | 'matched' | 'missing',
-  options: {
-    completedPly?: number;
-    interactive?: boolean;
-    log?: readonly string[];
-  } = {}
+  options: ReviewOptions = {}
 ) {
   const hill = mode === 'hill';
   const client = hill ? quoridorHillGameClient : quoridorGameClient;
   const rules = hill ? quoridorHillRules : quoridorRules;
-  const actions = (
-    hill
-      ? 'd5v e5h e8 h5 e2 b5 e7 g5 e3 c5 e6 f5 e4 c6 e7 g5 e5'
-      : 'd4h e6h f1 d9 g1 c9 g2 b9 g3 a9 g4 b9 g5 a9 g6 b9 g7 a9 g8 b9 g9'
-  )
-    .split(' ')
-    .slice(0, options.completedPly);
+  const actions = reviewActions(hill, options);
   const position = rules.replay(actions, actions.length);
   const moves = rules.moves(position, '', []);
   const [ply, seek] = createSignal(moves.length);
@@ -54,7 +59,13 @@ function mount(
         <QuoridorBoard
           position={moves[ply() - 1]?.after ?? rules.initial()}
           publicActions={log}
-          completedReplay={ply() === options.completedPly}
+          completedReplay={
+            options.aborted
+              ? false
+              : options.completedPly === undefined
+                ? undefined
+                : ply() === options.completedPly
+          }
           orientation="white"
           interactive={options.interactive ?? false}
           syncKey={0}
@@ -174,4 +185,81 @@ test('an early ending requires a complete public log matching the position', () 
     expect(view.queryByTestId('race-review-walls')).toBeNull();
     view.unmount();
   }
+});
+
+const classicRetry =
+  'e2 e8 e3 e9 e4 d9 e5 e9 e6 d9 e7 e9 e8 a1h e7 c1h e8 e1h d9';
+
+test('Classic retries the recorded move, accepts an alternate jump and closes on rewind', () => {
+  const { view, click, seek, sent } = mount('classic', 'local', {
+    line: classicRetry,
+  });
+  click('Retry missed moves');
+  const dialog = () => view.getByRole('dialog').textContent;
+  expect(dialog()).toContain('Move 14 · North gold diamond');
+  expect(dialog()).toContain('from e8 to d9');
+  click('Show one solution');
+  expect(dialog()).toContain('Wall starts above d8');
+  click('Try again');
+  click('Next position');
+  expect(dialog()).toContain('Move 15 · South red circle');
+  expect(dialog()).toContain('Reach row 9');
+  fireEvent.click(view.getByTestId('race-retry-action-e7'));
+  flush();
+  expect(dialog()).toContain('e7 misses the win');
+  fireEvent.click(view.getByTestId('race-retry-action-f9'));
+  flush();
+  expect(dialog()).toContain('reached the opposite row on f9');
+  click('Previous position');
+  expect(dialog()).toContain('from e8 to d9');
+  seek(18);
+  flush();
+  expect(view.queryByRole('dialog')).toBeNull();
+  expect(view.queryByTestId('race-tactics')).toBeNull();
+  expect(sent).toEqual([]);
+  view.unmount();
+});
+
+test('Hill retries a wall in a matched record ended before the goal', () => {
+  const { view, click, sent } = mount('hill', 'matched', {
+    line: 'e2 b5 e8 h5 e3 c5 e7 g5 a1h d5 e6 f5 e4',
+    completedPly: 13,
+  });
+  click('Retry missed moves');
+  const dialog = () => view.getByRole('dialog').textContent;
+  expect(dialog()).toContain(
+    'West gold diamond can take the hill from d5 to e5'
+  );
+  const press = (id: string) => {
+    fireEvent.click(view.getByTestId('race-retry-' + id));
+    flush();
+  };
+  press('action-e4');
+  expect(dialog()).toContain('Try again.');
+  press('coordinates');
+  press('mode-v');
+  press('action-d5v');
+  press('wall-commit');
+  expect(dialog()).toContain('West gold diamond can no longer win on e5');
+  expect(sent).toEqual([]);
+  view.unmount();
+});
+
+test('live, aborted and unverified records never offer retries', () => {
+  for (const options of [
+    { interactive: true },
+    { aborted: true },
+    { log: [] },
+    { log: ['e2'] },
+  ]) {
+    const { view } = mount('classic', 'matched', {
+      line: classicRetry,
+      ...options,
+    });
+    expect(view.queryByTestId('race-tactics')).toBeNull();
+    view.unmount();
+  }
+  const { view } = mount('classic', 'missing', { line: classicRetry });
+  expect(view.queryByTestId('race-tactics')).toBeNull();
+  view.unmount();
 });

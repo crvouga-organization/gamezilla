@@ -38,6 +38,7 @@ import {
   quoridorCoordinates,
   quoridorLegalMoves,
 } from './quoridor-preferences';
+import { TacticReview } from './quoridor-review';
 import { createRoutes, RouteControls, WallReview } from './quoridor-routes';
 import {
   type BoardViewProps,
@@ -191,7 +192,9 @@ function playable(board: BoardViewProps): boolean {
   return board.interactive && game.winner === null && !quoridorMustPass(game);
 }
 
-function BoardFooter(props: BoardControls & { precise: boolean }): JSX.Element {
+function BoardFooter(
+  props: BoardControls & { precise: boolean; review?: JSX.Element }
+): JSX.Element {
   const game = (): Quoridor => props.board.state.game();
   return (
     <Switch
@@ -208,6 +211,7 @@ function BoardFooter(props: BoardControls & { precise: boolean }): JSX.Element {
           !props.board.training
         }
       >
+        {props.review}
         <WallReview
           game={game()}
           publicActions={props.board.publicActions}
@@ -298,18 +302,34 @@ function BoardNotes(props: BoardControls & { precise: boolean }): JSX.Element {
   );
 }
 
-function QuoridorBoardView(props: BoardViewProps): JSX.Element {
+function PracticeBoard(
+  props: Pick<
+    BoardViewProps,
+    'position' | 'interactive' | 'onAction' | 'testId'
+  >
+): JSX.Element {
+  const state = createPlayingState(props);
+  return (
+    <QuoridorBoardView
+      position={props.position}
+      interactive={props.interactive}
+      onAction={props.onAction}
+      testId={props.testId}
+      syncKey={0}
+      state={state}
+      hideControls={!props.interactive}
+    />
+  );
+}
+
+function QuoridorBoardView(
+  props: BoardViewProps & { hideControls?: boolean; review?: JSX.Element }
+): JSX.Element {
   const game = (): Quoridor => props.state.game();
   const selection = createBoardSelection(props);
   const routes = createRoutes(props, selection);
   const [precise, setPrecise] = createSignal(false);
   const continuation = useContinuation();
-  const controls: BoardControls = {
-    board: props,
-    selection,
-    setPrecise,
-    continuation,
-  };
   return (
     <QuoridorTurn
       mode={game().mode}
@@ -325,36 +345,43 @@ function QuoridorBoardView(props: BoardViewProps): JSX.Element {
       board={
         <PlayingSurface
           routes={routes}
-          board={controls.board}
-          selection={controls.selection}
-          setPrecise={controls.setPrecise}
-          continuation={controls.continuation}
+          board={props}
+          selection={selection}
+          setPrecise={setPrecise}
+          continuation={continuation}
           precise={precise()}
         />
       }
       commands={
-        <BoardFooter
-          board={controls.board}
-          selection={controls.selection}
-          setPrecise={controls.setPrecise}
-          continuation={controls.continuation}
-          precise={precise()}
-        />
+        <Show when={!props.hideControls}>
+          <BoardFooter
+            review={props.review}
+            board={props}
+            selection={selection}
+            setPrecise={setPrecise}
+            continuation={continuation}
+            precise={precise()}
+          />
+        </Show>
       }
       guidance={
-        <BoardNotes
-          board={controls.board}
-          selection={controls.selection}
-          setPrecise={controls.setPrecise}
-          continuation={controls.continuation}
-          precise={precise()}
-        />
+        <Show when={!props.hideControls}>
+          <BoardNotes
+            board={props}
+            selection={selection}
+            setPrecise={setPrecise}
+            continuation={continuation}
+            precise={precise()}
+          />
+        </Show>
       }
     />
   );
 }
 
-function createPlayingState(props: QuoridorProps): BoardViewProps['state'] {
+function createPlayingState(
+  props: Pick<QuoridorProps, 'position' | 'interactive' | 'onAction'>
+): BoardViewProps['state'] {
   const game = createMemo(() => decodeQuoridor(props.position));
   const [tool, setTool] = createSignal((): QuoridorTool => {
     game();
@@ -414,6 +441,15 @@ export function createQuoridorBoard(
         onAction={props.onAction}
         testId={props.testId}
         training={props.training}
+        review={
+          <TacticReview
+            game={state.game()}
+            Board={PracticeBoard}
+            publicActions={props.publicActions}
+            completedReplay={props.completedReplay}
+            testId={props.testId}
+          />
+        }
         publicActions={props.publicActions}
         completedReplay={props.completedReplay}
         state={state}

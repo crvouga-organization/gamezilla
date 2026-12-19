@@ -1,10 +1,5 @@
-import {
-  newQuoridor,
-  playQuoridor,
-  type Quoridor,
-  quoridorDistance,
-  quoridorWall,
-} from './quoridor';
+import { type Quoridor, quoridorDistance, quoridorWall } from './quoridor';
+import { collectReview } from './quoridor-review';
 
 export type WallChange = {
   readonly action: string;
@@ -20,29 +15,22 @@ export type WallChange = {
 export function wallChanges(
   final: Quoridor,
   actions: readonly string[] | undefined,
-  completedReplay = false
+  completedReplay?: boolean
 ): readonly WallChange[] {
-  if (
-    (final.winner === null && !completedReplay) ||
-    actions?.length !== final.actions.length ||
-    final.actions.some((action, index) => actions[index] !== action)
-  )
-    return [];
-  const changes: WallChange[] = [];
-  let before = newQuoridor(final.mode);
-  for (const action of actions) {
-    const after = playQuoridor(before, action);
-    if (!after) return [];
-    if (quoridorWall(action)) {
+  return collectReview(
+    final,
+    actions,
+    completedReplay,
+    (before, action, after) => {
+      if (!quoridorWall(action)) return null;
       const routes = before.pawns.map((_, seat) => ({
         seat,
         from: quoridorDistance(before, seat),
         to: quoridorDistance(after, seat),
       }));
-      if (routes.some(({ from, to }) => to > from))
-        changes.push({ action, before, after, routes });
+      return routes.some(({ from, to }) => to > from)
+        ? { action, before, after, routes }
+        : null;
     }
-    before = after;
-  }
-  return before.winner === final.winner ? changes : [];
+  );
 }
