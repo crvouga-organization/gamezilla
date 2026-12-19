@@ -1,10 +1,9 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { courseLayout, gateExit } from './light-cycles-course';
+import { courseLayout, inStorm, stepDestination } from './light-cycles-course';
 import {
   LIGHT_CYCLES_HEADINGS,
   type LightCyclesCell,
   legalHeadings,
-  stepCell,
 } from './light-cycles-heading';
 import {
   EMPTY_CELL,
@@ -14,7 +13,15 @@ import {
 
 type Arena = Pick<
   LightCyclesState,
-  'trails' | 'width' | 'height' | 'circuit' | 'gates' | 'round'
+  | 'trails'
+  | 'width'
+  | 'height'
+  | 'circuit'
+  | 'arena'
+  | 'gates'
+  | 'torus'
+  | 'round'
+  | 'storm'
 >;
 
 type SearchBuffers = {
@@ -31,8 +38,10 @@ export type SpaceRules = {
 export function openCellIndex(arena: Arena, cell: LightCyclesCell) {
   if (cell.x < 0 || cell.y < 0) return null;
   if (cell.x >= arena.width || cell.y >= arena.height) return null;
+  if (inStorm(arena, cell)) return null;
   const index = cell.y * arena.width + cell.x;
-  if (courseLayout(arena)?.solid.has(index)) return null;
+  const layout = courseLayout(arena);
+  if (layout?.solid.has(index) || layout?.portalExits.has(index)) return null;
   return arena.trails[index] === EMPTY_CELL ? index : null;
 }
 
@@ -44,7 +53,7 @@ function neighbours(arena: Arena) {
   for (let index = 0; index < size; index++) {
     const cell = { x: index % arena.width, y: Math.floor(index / arena.width) };
     for (const heading of LIGHT_CYCLES_HEADINGS) {
-      const target = gateExit(clear, stepCell(cell, heading));
+      const target = stepDestination(clear, cell, heading);
       edges[edge++] = openCellIndex(clear, target) ?? index;
     }
   }
@@ -64,7 +73,7 @@ function seedRivals(
   for (const other of state.riders) {
     if (!other.alive || other.seat === rider.seat) continue;
     for (const heading of legalHeadings(other.heading)) {
-      const target = gateExit(state, stepCell(other, heading));
+      const target = stepDestination(state, other, heading);
       const index = openCellIndex(state, target);
       if (index === null || owners[index] === RIVAL) continue;
       owners[index] = RIVAL;
@@ -130,7 +139,7 @@ export function createSpaceSearch(): SpaceSearch {
   const searches = new Map<string, SpaceSearch>();
   return (state, rider, target, rules) => {
     const layout = courseLayout(state)?.name;
-    const key = `${state.width}/${state.height}/${state.gates}/${layout}`;
+    const key = `${state.width}/${state.height}/${Boolean(state.gates)}/${Boolean(state.torus)}/${layout}/${state.storm ?? 0}`;
     let search = searches.get(key);
     if (search === undefined) {
       search = createSearch(state);

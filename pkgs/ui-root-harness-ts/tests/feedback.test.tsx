@@ -214,6 +214,17 @@ describe('State blocks', () => {
 });
 
 describe('State blocks: loading and empty', () => {
+  test('content replacements show progress from the first frame', async () => {
+    const motion = await readSibling('../../ui-root-client-ts/src/motion.css');
+    renderUi(() => <LoadingState />);
+    const content = screen.getByRole('status').closest('.loadingContent');
+    expect(content).not.toBeNull();
+    expect(content?.closest('.loadingReveal')).toBeNull();
+    expect(motion).toMatch(
+      /\.loadingContent \.loadingReveal\s*\{\s*animation: none/
+    );
+  });
+
   test('LoadingState renders spinner + caption', () => {
     renderUi(() => <LoadingState caption="Waiting for metrics…" />);
     expect(

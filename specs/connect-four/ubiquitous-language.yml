@@ -1,23 +1,23 @@
 context: Connect Four
-purpose: Classic two-player Connect Four in a space, its board, drops, endings and bots. What every game offers alike is the games context's.
+purpose: Two-player Connect Four in a space, its board, drops, endings and bots. What every game offers alike is the games context's.
 terms:
   - term: Connect Four
-    definition: A game on seven columns and six rows. Two players alternate dropping a disc into a column. The first to connect four wins; a full board without a winner is a draw.
+    definition: The classic game uses seven columns and six rows. The wide board has eight columns and seven rows. Connect Five uses nine columns and seven rows and requires five consecutive discs. Two players alternate dropping a disc into a column. The first to connect four wins; a full board without a winner is a draw.
     published: true
   - term: disc
-    definition: One player's permanent mark, supported by the bottom of the board or the disc below it.
+    definition: One player's mark, supported by the bottom of the board or the disc below it.
     forms: [discs]
   - term: column
-    definition: One of seven vertical stacks, numbered one through seven from left to right.
+    definition: One vertical stack, numbered starting at one from left to right.
     forms: [columns, full column]
   - term: drop
     definition: Place one disc in the lowest empty place in a column on your turn.
     forms: [drops, dropping, dropped]
   - term: turn
-    definition: The player who may drop the next disc. Red plays first and Yellow follows.
+    definition: The player who may drop or pop the next disc. Red opens the first round.
     forms: [turns, Red, Yellow]
   - term: winning alignment
-    definition: Four or more consecutive discs of one player, horizontally, vertically or diagonally, without gaps or wrapping around the board.
+    definition: At least the target number of consecutive discs of one player, horizontally, vertically or diagonally, without gaps or wrapping around the board.
     forms: [winning alignments]
   - term: victory
     definition: The completed result when a player creates a winning alignment.

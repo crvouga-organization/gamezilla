@@ -6,8 +6,8 @@ import { openHarness } from './open-connect-four-harness';
 // regression: connect-four-solo-bot-tactical-precondition
 test('the host shows the tactical drops before its Hard bot takes the winning column', async () => {
   await using s = await openHarness();
-  await s.apply(establishConnectFourBotPosition, [0, 0, 1, 1, 2]);
-  expect((await s.read(connectFourView)).game.moves).toHaveLength(9);
+  await s.apply(establishConnectFourBotPosition, [0, 0, 1, 1]);
+  expect((await s.read(connectFourView)).game.moves).toHaveLength(7);
   await s.advanceTime(1000);
   expect((await s.read(connectFourView)).current?.outcome).toBe(
     'black wins by four in a row'

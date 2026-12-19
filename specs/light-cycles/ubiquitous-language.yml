@@ -8,7 +8,7 @@ terms:
   - term: Light Cycles
     definition: >-
       A game of riders on an arena. Every rider moves at the same time and
-      leaves a light trail behind it that stays for the whole round. A
+      leaves a light trail that lasts the whole round by default. A
       rider that goes outside the arena or onto a trail crashes, and the last
       rider riding wins the round. The first rider to reach the target score
       wins the game.
@@ -40,21 +40,25 @@ terms:
 
   - term: arena
     definition: >-
-      The rectangle riders ride on: 40 cells wide and 28 cells tall. Nothing
-      wraps round from one edge to the other.
+      The grid measures 40 by 28 cells by default, 28 by 20 in Compact or
+      52 by 36 in Grand. Walls stop riders. Gates connect marked openings
+      and Torus connects every opposite edge. Grand Tour rotates Islands,
+      Labyrinth, Warp Portals, Speedway, Storm Zone and Vault. A portal
+      exits one cell past its partner in the same direction. A matching
+      Speedway arrow adds one collision-checked step. Storm Zone starts
+      closing after two seconds and seals another ring every 45 ticks.
     forms: [arena's, edge, edges, edge of the arena, edges of the arena]
 
   - term: cell
     definition: >-
       One square of the arena, named by its column and row. Columns run from
-      1 on the left to 40 on the right; rows run from 1 at the top to 28 at
-      the bottom.
+      1 at the left edge. Rows start at 1 at the top.
     forms: [cells, column, columns, row, rows, empty cell]
 
   - term: starting cell
     definition: >-
       Where a rider waits during a round's countdown, with its starting
-      direction. In the first round Comet waits at column 10, row 7 heading
+      direction. On the standard grid in the first round Comet waits at column 10, row 7 heading
       right; Ember at column 31, row 22 heading left; Nova at column 31,
       row 7 heading down; and Volt at column 10, row 22 heading up. In each
       new round every rider sets off from the starting cell of the next
@@ -97,8 +101,9 @@ terms:
   - term: trail
     definition: >-
       The cells a rider has ridden through in the current round, its
-      starting cell and the cell it is on included. A trail stays on the
-      arena until the round ends, even after its rider crashes. Each
+      starting cell and the cell it is on included. Infinite trails last until the round ends. Decaying trails retain the
+      last 24 cells and stop receding when their rider crashes. A closing
+      perimeter starts within one minute to prevent endless loops. Each
       rider's trail has its own pattern.
     forms: [trails, trail's, light trail, trail pattern]
 
@@ -108,11 +113,22 @@ terms:
       goes diagonally.
     forms: [directions, heading, heads, up, down, left, right]
 
+  - term: power-up
+    definition: >-
+      An optional pickup collected on entry. Standard rotates effects every
+      six seconds and Overdrive every three. Phase skips one trail cell.
+      Cut clears nearby rival trails on impact. Shield absorbs one impact.
+      Ghost leaves gaps, EMP slows other riders and Overdrive adds a step.
+      A shared ten-unit energy meter per rider pays four for a boost or
+      three to brake. Riding beside a wall restores two instead of one.
+      With power-ups off, riders use ordinary steering alone.
+    forms: [power-ups, pickup, pickups]
+
   - term: step
     definition: >-
       Every riding rider moving one cell at the same moment, straight ahead
-      or in the direction it was just steered. Riders take 10 steps every
-      second, and a riding rider never stops between them.
+      or in the direction it was just steered. Classic, Chill and Hyper move every 3, 4 and 2 ticks respectively at 30 ticks per
+      second. Each surge resolves its extra cell separately.
     forms: [steps, next step, next steps, moves, move, moving]
 
   - term: riding
@@ -366,8 +382,14 @@ terms:
 
   - term: seconds pass
     definition: >-
-      Time going by in a Light Cycles game: riders take 10 steps each
+      Time going by in a Light Cycles game: riders at Classic speed take 10 steps each
       second, a countdown runs for 3 seconds, a round result shows for 2
       seconds, and an away person's time away grows. Once a game is finished
       or called off, time passing changes nothing.
     forms: [second passes, seconds have passed]
+
+  - term: round replay
+    definition: >-
+      After a round, a rider or spectator can review up to 150 recent positions
+      seen on this device. The final score stays visible. Seeking never sends
+      steering input or delays the next countdown, which clears the replay.
