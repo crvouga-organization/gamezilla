@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { moveLabel } from '../src/study-annotation';
-import { isBook } from '../src/study-book';
+import { isBook, MAX_PLIES } from '../src/study-book';
 import { START, tactics, trace } from '../src/study-lines';
 import { COMMENT_LIMIT } from '../src/study-notes';
 import {
@@ -97,7 +97,7 @@ describe('PGN validation', () => {
       '[FEN "bad"] 1.e4',
       '1.e4#',
       '1.e4 ' + ' '.repeat(PGN_LIMIT),
-      'Nf3 Nf6 Ng1 Ng8 '.repeat(17),
+      'Nf3 Nf6 Ng1 Ng8 '.repeat(MAX_PLIES / 4) + 'Nf3',
     ]) {
       expect(importPgn(source)).toBeNull();
     }
@@ -193,6 +193,18 @@ test('repeated positions keep distinct comments and multiple glyphs on the right
   const line = exportLine(START, moves, expected.notes);
   expect(importPgn(line ?? '')).toEqual([expected]);
   expect(exportVariations([expected], expected)).toBe(line);
+});
+
+test('one annotated line can use the whole move budget without truncating its tail', () => {
+  const line = 'Nf3 Nf6 Ng1 Ng8 '.repeat(MAX_PLIES / 4).trimEnd();
+  const input = importPgn(line + ' $14 {Last ply} *');
+  const entry = input?.[0];
+  if (!entry) throw new Error('Missing full-length line');
+  expect(entry.actions).toHaveLength(MAX_PLIES);
+  expect(entry.notes?.[MAX_PLIES]).toEqual(note('Last ply', 14));
+  const pgn = exportVariations([entry], entry);
+  expect(importPgn(pgn ?? '')).toEqual(input);
+  expect(importPgn(line + ' Nf3 *')).toBeNull();
 });
 
 test('a full tree of 256 annotated moves fits the field and round trips intact', () => {

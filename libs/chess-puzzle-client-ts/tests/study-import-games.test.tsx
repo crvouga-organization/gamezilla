@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test';
+import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';
-import { LIMIT } from '../src/study-book';
+import { LIMIT, MAX_PLIES } from '../src/study-book';
 import { START } from '../src/study-lines';
 import { exportVariations, importPgn, PGN_LIMIT } from '../src/study-pgn';
 import { branch, note } from './study-fixture';
@@ -93,6 +94,94 @@ async function importer(
     },
   };
 }
+
+const longGame = `
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5
+10. Bc2 c5 11. d4 Qc7 12. Nbd2 Nc6 13. d5 Nd8 14. Nf1 Ne8 15. g4 g6 16. Ng3 Ng7 17. Kh2 f6
+18. Rg1 Nf7 19. Be3 Bd7 20. Qd2 Rfb8 21. Nxe5 fxe5 22. b3 Qc8 23. Bxc5 Qxc5 24. Qh6 Rb6
+25. h4 Qxc3 26. Qxg6 Qxa1 27. Bd1 Qxd1 28. Qxh7+ Kxh7 29. Nf5 Qxg1+ 30. Kxg1 Bxh4
+31. Nxh4 Bf5 32. g5 Nxg5 33. Nxf5 Nxf5 34. exf5 Kg8 35. f6 b4 36. a4 bxa3 {En passant}
+37. Kh2 Rxb3 38. f7+ Kxf7 39. Kh1 Rh3+ 40. Kg1 Re8 41. f4 exf4 42. Kf2 f3 43. Kf1 f2
+44. Kxf2 Rd3 45. Kg2 Rd2+ 46. Kg3 Ra2 47. Kf4 Ra1 48. Kxg5 Rh1 49. Kg4 Re6 50. Kg3 a2
+51. Kf4 Kg7 52. Kg5 Re5+! {Check} 53. Kg4 {Step back} (53. Kf4 a1=Q! {Queen}) 53... Re7
+54. Kf5 a1=B?! $14 {Underpromotion} *`;
+
+test('a long game reopens with late variations and annotations after a failed import', async () => {
+  const kv = chessSavedKv({});
+  const { view, load, field, open, click } = await importer(kv);
+  try {
+    load(longGame);
+    await open();
+    expect(view.getByText('54... a1=B?! $14 · Note')).toBeVisible();
+    const overflow = 'Nf3 Nf6 Ng1 Ng8 '.repeat(MAX_PLIES / 4) + 'Nf3 *';
+    load(overflow);
+    expect(field()).toHaveValue(overflow);
+    expect(view.getByText(/Nothing was saved/)).toBeVisible();
+    expect(view.getByText('54... a1=B?! $14 · Note')).toBeVisible();
+    click('52... Re5+! · Note');
+    click('Kf4');
+    click('53... a1=Q! · Note');
+    expect(
+      view.getByRole('textbox', { name: 'Comment on 53... a1=Q' })
+    ).toHaveValue('Queen');
+  } finally {
+    view.unmount();
+  }
+  const restored = await session(kv);
+  try {
+    const lines = restored.book.entries();
+    expect(lines.map((line) => line.actions.length)).toEqual([108, 106]);
+    expect(lines.map((line) => line.notes?.[72])).toEqual([
+      note('En passant'),
+      note('En passant'),
+    ]);
+    expect(lines[0]?.notes?.[108]).toEqual(note('Underpromotion', 6, 14));
+    expect(lines[1]?.notes?.[106]).toEqual(note('Queen', 1));
+    expect(importPgn(exportVariations(lines, branch()) ?? '')).toEqual([
+      ...lines,
+    ]);
+  } finally {
+    restored.close();
+  }
+});
+
+test('shared long-line notes are stored once and survive branch removal but not note deletion', async () => {
+  const kv = chessSavedKv({});
+  const seed = await session(kv);
+  expect(seed.book.importLines(importPgn(longGame) ?? [])).toBe(true);
+  flush();
+  seed.close();
+  const raw = await kv.get(asKeyword('chess.study/lines-v1'));
+  expect(JSON.stringify(raw).match(/En passant/g)).toHaveLength(1);
+
+  const edit = await session(kv);
+  const variation = edit.book.entries()[1];
+  if (!variation) throw new Error('Missing late variation');
+  expect(variation.notes?.[104]).toEqual(note('Check', 1));
+  edit.book.annotate(
+    { ...variation, actions: variation.actions.slice(0, 104) },
+    note('')
+  );
+  flush();
+  edit.close();
+
+  const remove = await session(kv);
+  const [main, other] = remove.book.entries();
+  if (!main || !other) throw new Error('Missing study branches');
+  expect(main.notes?.[104]).toBeUndefined();
+  expect(other.notes?.[104]).toBeUndefined();
+  remove.book.remove(main);
+  flush();
+  remove.close();
+
+  const restored = await session(kv);
+  expect(restored.book.entries()).toEqual([other]);
+  expect(restored.book.entries()[0]?.notes).toEqual({
+    72: note('En passant'),
+    106: note('Queen', 1),
+  });
+  restored.close();
+});
 
 test('copying an entire study restores every variation on another device without private labels or drills', async () => {
   const kv = chessSavedKv({});

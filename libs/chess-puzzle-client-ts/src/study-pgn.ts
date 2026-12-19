@@ -28,7 +28,7 @@ import {
   withNotes,
 } from './study-notes';
 
-const MAX_MOVES = 256;
+export const MAX_MOVES = 256;
 const HEADER_BUDGET = 256;
 const MOVE_BUDGET = COMMENT_LIMIT + NAG_LIMIT * ' $255'.length + 48;
 export const PGN_LIMIT = HEADER_BUDGET + MAX_MOVES * MOVE_BUDGET;
@@ -220,21 +220,29 @@ type Branch = {
   children: Map<string, Branch>;
   move: string;
   numberBlack: boolean;
-  tail: string;
 };
 
-function renderMoves(parent: Branch) {
-  const [main, ...others] = parent.children.values();
-  if (!main) return '';
-  const number = moveNumber(parent.fen);
-  const numbered = parent.numberBlack || !number.endsWith('...');
-  const tokens = [numbered ? number + ' ' + main.move : main.move];
-  for (const other of others)
-    tokens.push(
-      '(' + [number, other.move, other.tail].filter(Boolean).join(' ') + ')'
-    );
-  if (main.tail) tokens.push(main.tail);
-  return tokens.join(' ');
+function renderMoves(root: Branch) {
+  const pending: (Branch | string)[] = [root];
+  const output: string[] = [];
+  const maxTokens = 1 + MAX_MOVES + 2 * LIMIT;
+  for (let i = 0; i < maxTokens; i++) {
+    const node = pending.pop();
+    if (typeof node === 'string') {
+      output.push(node);
+      continue;
+    }
+    if (!node) break;
+    const [main, ...others] = node.children.values();
+    if (!main) continue;
+    const number = moveNumber(node.fen);
+    if (node.numberBlack || !number.endsWith('...')) output.push(' ', number);
+    output.push(' ', main.move);
+    pending.push(main);
+    for (const other of others.reverse())
+      pending.push(')', other, ' (' + number + ' ' + other.move);
+  }
+  return pending.length ? null : output.join('').trimStart();
 }
 
 export function savedBranches(book: readonly Entry[], position: string) {
@@ -259,7 +267,6 @@ function addLine(nodes: Branch[], line: Entry, notes: Notes) {
         children: new Map(),
         move: annotated(move.san, note),
         numberBlack: !!note?.comment,
-        tail: '',
       };
       const first = parent.children.values().next().value;
       if (first) first.numberBlack = true;
@@ -279,15 +286,15 @@ function renderTree(position: string, lines: readonly Entry[]) {
     children: new Map(),
     move: '',
     numberBlack: true,
-    tail: '',
   };
   const nodes = [root];
   for (const line of lines) {
     if (!addLine(nodes, line, notesFor(line, index))) return null;
   }
-  for (const node of nodes.reverse()) node.tail = renderMoves(node);
+  const moves = renderMoves(root);
+  if (!moves) return null;
   return {
-    moves: root.tail,
+    moves,
     count: nodes.length - 1,
     leaves: nodes.filter((node) => !node.children.size).length,
   };

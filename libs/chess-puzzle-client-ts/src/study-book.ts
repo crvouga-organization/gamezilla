@@ -2,7 +2,10 @@ import { parseFen } from '@pkgs/chess-rules-shared-ts/fen';
 import { parseUci } from '@pkgs/chess-rules-shared-ts/uci';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { createKvState, useKvOptional } from '@pkgs/kv-root-client-ts/solid';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+import {
+  jsonKvCodec,
+  type KvStateCodec,
+} from '@pkgs/kv-root-shared-ts/kv-state-codec';
 import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { createSignal } from 'solid-js';
 import { play, type StudyMove } from './study-lines';
@@ -10,6 +13,7 @@ import {
   indexNotes,
   isNote,
   type MoveNote,
+  type NoteNode,
   type Notes,
   notesFor,
   validNotes,
@@ -23,7 +27,7 @@ export type Entry = StudyPath & {
   readonly result: 'branch' | 'retry' | 'solved';
 };
 export const LIMIT = 48;
-export const MAX_PLIES = 64;
+export const MAX_PLIES = 256;
 export const LINE_NAME_LIMIT = 60;
 
 export function validLineName(value: unknown): value is string {
@@ -89,6 +93,40 @@ function validActions(actions: unknown): actions is string[] {
 export function isBook(value: unknown): value is readonly Entry[] {
   return Array.isArray(value) && value.length <= LIMIT && value.every(isEntry);
 }
+
+function sharedNotes(book: readonly Entry[], mode: 'store' | 'restore') {
+  const index = indexNotes(book);
+  if (!index?.size) return book;
+  const written = mode === 'store' ? new Set<NoteNode>() : undefined;
+  return book.map((line) =>
+    line.result === 'branch'
+      ? withNotes(line, notesFor(line, index, written))
+      : line
+  );
+}
+
+const entriesCodec = jsonKvCodec(asKeyword('chess.study/entries'), isBook);
+const sharedNoteKey = asKeyword('chess.study/shared-notes');
+const LEGACY_LINE_LIMIT = 64;
+const studyCodec: KvStateCodec<readonly Entry[]> = {
+  encode(book) {
+    if (
+      book.length < 2 ||
+      book.every((line) => line.actions.length <= LEGACY_LINE_LIMIT)
+    )
+      return entriesCodec.encode(book);
+    return {
+      ...entriesCodec.encode(sharedNotes(book, 'store')),
+      [sharedNoteKey]: true,
+    };
+  },
+  decode(record) {
+    const book = entriesCodec.decode(record);
+    return book && record[sharedNoteKey] === true
+      ? sharedNotes(book, 'restore')
+      : book;
+  },
+};
 
 export function sameLine(a: StudyPath, b: StudyPath): boolean {
   return (
@@ -198,7 +236,7 @@ export function useStudyBook() {
   const [entries, write] = createKvState<readonly Entry[]>({
     key: asKeyword('chess.study/lines-v1'),
     default: [],
-    codec: jsonKvCodec(asKeyword('chess.study/entries'), isBook),
+    codec: studyCodec,
     onHydrated: () => setReady(true),
   });
   return {

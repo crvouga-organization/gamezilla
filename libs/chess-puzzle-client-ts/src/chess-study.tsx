@@ -25,6 +25,7 @@ import {
   StudyFen,
 } from './study-annotation';
 import {
+  LIMIT,
   MAX_PLIES,
   type StudyBook,
   sameLine,
@@ -37,6 +38,7 @@ import {
   exportStudy,
   exportVariations,
   importPgn,
+  MAX_MOVES,
   PGN_LIMIT,
   savedBranches,
 } from './study-pgn';
@@ -363,7 +365,7 @@ function problemText(problem: PgnProblem) {
   if (problem === 'conflict')
     return t`A move has conflicting comments or symbols. Edit the PGN or the saved note and try again. Nothing was saved.`;
   return problem
-    ? t`Check each game’s starting position, move numbers, SAN moves, variations, comments and result. Nothing was saved.`
+    ? t`Check each game’s starting position, move numbers, SAN moves, variations, comments and result. Import up to ${MAX_MOVES} half-moves across all games and variations. Nothing was saved.`
     : undefined;
 }
 
@@ -452,7 +454,7 @@ function StudyPgn(props: PgnProps): JSX.Element {
             setSource(value);
             setProblem(undefined);
           }}
-          help={t`Paste one or more games. For multiple games, end each with a result or * and start the next on a new line. The first game opens for analysis. Up to 48 lines, 64 half-moves per line and 256 total. Each move can have up to ${NAG_LIMIT} symbols and a ${COMMENT_LIMIT}-character comment. Clear the field before exporting another line.`}
+          help={t`Paste one or more games. For multiple games, end each with a result or * and start the next on a new line. The first game opens for analysis. Up to ${LIMIT} lines and ${MAX_MOVES} half-moves in total, including variations. Each move can have up to ${NAG_LIMIT} symbols and a ${COMMENT_LIMIT}-character comment. Clear the field before exporting another line.`}
           invalid={!!problem()}
           error={problemText(problem())}
         />

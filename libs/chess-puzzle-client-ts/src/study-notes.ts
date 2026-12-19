@@ -45,8 +45,18 @@ export function withNotes(entry: Entry, notes: Notes): Entry {
   return line;
 }
 
-function pathKey(path: StudyPath, ply: number) {
-  return path.position + '|' + path.actions.slice(0, ply).join(' ');
+export type NoteNode = {
+  readonly children: Map<string, NoteNode>;
+  note?: MoveNote;
+};
+
+function child(index: Map<string, NoteNode>, key: string): NoteNode {
+  let node = index.get(key);
+  if (!node) {
+    node = { children: new Map() };
+    index.set(key, node);
+  }
+  return node;
 }
 
 function mergeNotes(a: MoveNote, b: MoveNote): MoveNote | null {
@@ -60,15 +70,17 @@ function mergeNotes(a: MoveNote, b: MoveNote): MoveNote | null {
 }
 
 export function indexNotes(lines: readonly Entry[]) {
-  const index = new Map<string, MoveNote>();
+  const index = new Map<string, NoteNode>();
   for (const line of lines) {
     if (line.result !== 'branch' || !line.notes) continue;
-    for (const [ply, note] of Object.entries(line.notes)) {
-      const key = pathKey(line, Number(ply));
-      const previous = index.get(key);
-      const merged = previous ? mergeNotes(previous, note) : note;
+    let node = child(index, line.position);
+    for (const [i, action] of line.actions.entries()) {
+      node = child(node.children, action);
+      const note = line.notes[i + 1];
+      if (!note) continue;
+      const merged = node.note ? mergeNotes(node.note, note) : note;
       if (!merged) return null;
-      index.set(key, merged);
+      node.note = merged;
     }
   }
   return index;
@@ -76,14 +88,17 @@ export function indexNotes(lines: readonly Entry[]) {
 
 export function notesFor(
   path: StudyPath,
-  index: ReadonlyMap<string, MoveNote>
+  index: ReadonlyMap<string, NoteNode>,
+  written?: Set<NoteNode>
 ) {
   const notes: Record<number, MoveNote> = {};
-  if (index.size) {
-    for (let ply = 1; ply <= path.actions.length; ply++) {
-      const note = index.get(pathKey(path, ply));
-      if (note) notes[ply] = note;
-    }
+  let node = index.get(path.position);
+  for (const [i, action] of path.actions.entries()) {
+    node = node?.children.get(action);
+    if (!node) break;
+    if (!node.note || written?.has(node)) continue;
+    notes[i + 1] = node.note;
+    written?.add(node);
   }
   return notes;
 }
