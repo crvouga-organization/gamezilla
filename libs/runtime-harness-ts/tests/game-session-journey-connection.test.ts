@@ -12,17 +12,19 @@ import type {
 
 const JOURNEYS: ReadonlyArray<
   readonly [(ui: Driver) => Promise<void>, string]
-> = [[prepareGameSession, 'game-session-create']];
+> = [[prepareGameSession, 'game-session-start']];
 
 function connectingDevice(
   available = true,
-  first = 'game-session-create'
+  first = ''
 ): {
   ui: Driver;
   taps: string[];
+  visible: string[];
 } {
   let connected = false;
   const taps: string[] = [];
+  const visible: string[] = [];
   const unused = (): never => {
     throw new Error('unused gesture');
   };
@@ -51,7 +53,12 @@ function connectingDevice(
         if (!connected && id === first) throw new Error('connection needed');
       },
       expect: {
-        visible: async () => {},
+        visible: async () => {
+          if (id === first) {
+            if (!connected) throw new Error('connection needed');
+            visible.push(id);
+          }
+        },
         hidden: async () => {
           if (id !== 'game-session-connection-needed')
             throw new Error(`unexpected wait: ${id}`);
@@ -62,7 +69,7 @@ function connectingDevice(
       },
     }),
   };
-  return { ui, taps };
+  return { ui, taps, visible };
 }
 
 test('bot play can start locally without waiting for the room', async () => {
@@ -71,15 +78,17 @@ test('bot play can start locally without waiting for the room', async () => {
   expect(taps).toEqual([
     Handles.gameMenu('chess'),
     Handles.gameChoice('vs-bot'),
+    'game-session-start',
   ]);
 });
 
 test.each(JOURNEYS)(
-  '%p waits for a fresh room before sending its first choice (regression: game-session-journey-before-room-connected)',
+  '%p waits for a fresh room before checking the start button (regression: game-session-journey-before-room-connected)',
   async (journey, choice) => {
-    const { ui, taps } = connectingDevice(true, choice);
+    const { ui, taps, visible } = connectingDevice(true, choice);
     await journey(ui);
-    expect(taps.includes(choice)).toBe(true);
+    expect(visible).toContain(choice);
+    expect(taps).not.toContain(choice);
   }
 );
 

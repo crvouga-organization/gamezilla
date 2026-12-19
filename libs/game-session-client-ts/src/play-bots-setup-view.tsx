@@ -1,6 +1,5 @@
 import { t } from '@lingui/core/macro';
 import {
-  PlayConditions,
   PracticeOpponent,
   SetupDecision,
 } from '@pkgs/game-ui-client-ts/game-subject';
@@ -21,9 +20,7 @@ import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { FrameAgreedSections, FramePlacement } from './game-frame-agreed-view';
 import { FrameHolderAvatar, FrameHolderName } from './game-frame-people';
-import { FrameLobbyPage } from './game-frame-shell';
 import { FrameStartView } from './game-frame-start-line-view';
-import { setupTimeControl } from './game-frame-status-view';
 import type { FrameSetup, FrameSetupSeat } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 
@@ -140,7 +137,7 @@ function PersonSeatRow(
 
 const isBot = (seat: FrameSetupSeat): boolean => seat.holder.kind === 'bot';
 
-function BotTable(props: { readonly session: Props }): JSX.Element {
+export function BotTable(props: { readonly session: Props }): JSX.Element {
   const bots = () => props.session.setup.seats.filter(isBot);
   const people = () => props.session.setup.seats.filter((seat) => !isBot(seat));
   return (
@@ -179,7 +176,7 @@ function aloneWithBots(setup: FrameSetup): boolean {
   return setup.seats.every((seat) => seat.own || seat.holder.kind === 'bot');
 }
 
-function BotStartDock(props: {
+export function BotStartDock(props: {
   readonly session: Pick<
     Props,
     'setup' | 'onChoose' | 'onReady' | 'onStartBots' | 'connection'
@@ -205,21 +202,7 @@ export function PlayBotsSetupPlace(props: {
   readonly session: Props;
 }): JSX.Element {
   return (
-    <FrameLobbyPage
-      status={props.session.status}
-      error={props.session.error}
-      phase={props.session.phase}
-      connection={props.session.connection}
-      screenId="vs-bot-setup"
-      dock={<BotStartDock session={props.session} />}
-    >
-      <PlayConditions
-        play="bots"
-        phase="setup"
-        name={props.session.title}
-        goal={props.session.goal}
-        clock={setupTimeControl(props.session.setup, props.session.status)}
-      />
+    <>
       <FramePlacement session={props.session} />
       <BotTable session={props.session} />
       <FrameAgreedSections
@@ -240,7 +223,6 @@ export function PlayBotsSetupPlace(props: {
           </Narrative>
         )}
       </Show>
-      {props.session.otherGame}
-    </FrameLobbyPage>
+    </>
   );
 }

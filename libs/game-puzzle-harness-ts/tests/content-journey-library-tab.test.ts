@@ -9,7 +9,7 @@ import { journeyScreensDriver } from './journey-screens-driver';
 
 const DRAFT = 'content-draft-ffcf8f02-68a8-421c-a9b8-f92873bbaa61';
 
-const PLAY = 'game-choice-puzzle-library-settings';
+const PLAY = 'game-choice-puzzle-library';
 const BUILD = 'game-choice-puzzle-build';
 
 const SCREENS = {

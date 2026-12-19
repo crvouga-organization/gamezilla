@@ -38,7 +38,7 @@ When('they choose Pong and reopen their space', async (w) => {
 });
 
 export async function offerPong(ui: JourneyDriver): Promise<void> {
-  const choice = Handles.gameChoiceSettings('vs-bot');
+  const choice = Handles.gameChoice('vs-bot');
   await ui.get('play-friend-mode').wait('visible', {
     timeoutMs: JOURNEY_WAIT_MS,
     visibleOr: [choice],
