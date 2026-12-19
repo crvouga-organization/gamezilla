@@ -1,5 +1,6 @@
 import { ACCOUNT_PRIVACY_CLIENT } from '@libs/account-privacy-client-ts/sub-client';
 import { deferredModule } from '@libs/app-root-client-ts/cold-spaces-shell';
+import { yieldMacrotask } from '@libs/app-root-client-ts/turn-gap';
 import {
   evaluateStagedModulesOnWall,
   preloadStagedModulesOnWall,
@@ -33,6 +34,12 @@ export function preloadNavigation(): void {
 
 const GAME_PLUGINS = deferredModule(() => import('./game-plugins-bundle'));
 
+function loadBundledPlugins() {
+  return GAME_PLUGINS.load().then((loaded) =>
+    loaded.loadGamePluginsAcrossTurns(yieldMacrotask)
+  );
+}
+
 const loadedListeners: (() => void)[] = [];
 
 export function onAppGamePluginsLoaded(listener: () => void): () => void {
@@ -46,18 +53,18 @@ export function onAppGamePluginsLoaded(listener: () => void): () => void {
 
 const GAME_REGISTRY = createDeferredGameRegistry(async () => {
   await evaluateStagedModulesOnWall(GAME_PLUGIN_STAGE);
-  const loaded = await GAME_PLUGINS.load();
+  const loaded = await loadBundledPlugins();
   for (const listener of [...loadedListeners]) listener();
   return {
-    games: loaded.GAME_DEFINITIONS,
-    clients: loaded.GAME_CLIENT_DEFINITIONS,
+    games: loaded.definitions,
+    clients: loaded.clients,
   };
 });
 
 async function loadTurnGames() {
   await GAME_REGISTRY.load();
-  const loaded = await GAME_PLUGINS.load();
-  return loaded.TURN_GAMES;
+  const loaded = await loadBundledPlugins();
+  return loaded.turnGames;
 }
 
 const SPACES_CLIENT = createDeferredSpacesClient({
@@ -69,10 +76,10 @@ const PUZZLE_CATALOGUE_CLIENT = createDeferredPuzzleCatalogueClient({
   administration: ADMINISTRATION_PATH,
   loadGames: async () => {
     await GAME_REGISTRY.load();
-    const loaded = await GAME_PLUGINS.load();
+    const loaded = await loadBundledPlugins();
     return {
-      turnGames: loaded.TURN_GAMES,
-      clients: loaded.GAME_CLIENT_DEFINITIONS,
+      turnGames: loaded.turnGames,
+      clients: loaded.clients,
     };
   },
 });
@@ -80,8 +87,8 @@ const PUZZLE_CATALOGUE_CLIENT = createDeferredPuzzleCatalogueClient({
 const SYNTHETIC_POPULATION_CLIENT = createSyntheticPopulationClient({
   loadGames: async () => {
     await GAME_REGISTRY.load();
-    const loaded = await GAME_PLUGINS.load();
-    return loaded.GAME_CLIENT_DEFINITIONS;
+    const loaded = await loadBundledPlugins();
+    return loaded.clients;
   },
 });
 
