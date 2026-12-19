@@ -2,6 +2,7 @@ import { createScreenExperience } from '@libs/app-env-client-ts/browser-boundari
 import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
 import { useClock } from '@pkgs/clock-client-ts/solid';
 import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import type { BeforeLeaveEventArgs } from '@solidjs/router';
 import { useBeforeLeave, useIsRouting, useLocation } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { createEffect, onCleanup } from 'solid-js';
@@ -26,21 +27,37 @@ function useScreenExperience(
   const screens = createScreenExperience(useClock().now);
   let frame: number | null = null;
   let leaveWallMs: number | null = null;
-  useBeforeLeave(() => {
+  const stopFrame = (): void => {
+    if (frame === null) return;
+    frames.cancel(frame);
+    frame = null;
+  };
+  useBeforeLeave((event: BeforeLeaveEventArgs) => {
+    if (event.defaultPrevented || !isVisible()) return;
+    stopFrame();
     leaveWallMs = measureNow();
-    if (isVisible()) screens.leaving();
+    screens.leaving();
   });
   const unsubscribe = lifecycle.subscribe((event) => {
-    if (event === 'background') screens.hidden();
+    if (event === 'background') {
+      stopFrame();
+      leaveWallMs = null;
+      screens.hidden();
+    }
   });
   onCleanup(unsubscribe);
   createEffect(
     () => ({ path: location.pathname, settled: !routing() }),
     ({ path, settled }) => {
+      stopFrame();
       if (!settled) return;
-      if (frame !== null) frames.cancel(frame);
       frame = frames.request(() => {
         frame = null;
+        if (!isVisible()) {
+          screens.hidden();
+          leaveWallMs = null;
+          return;
+        }
         if (leaveWallMs !== null) {
           const elapsedMs = measureNow() - leaveWallMs;
           leaveWallMs = null;
@@ -50,9 +67,7 @@ function useScreenExperience(
       });
     }
   );
-  onCleanup(() => {
-    if (frame !== null) frames.cancel(frame);
-  });
+  onCleanup(stopFrame);
 }
 
 export function ScreenExperience(): JSX.Element {
