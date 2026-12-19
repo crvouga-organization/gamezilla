@@ -1,6 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { PuzzlesCapability } from './game-puzzles';
 import type { RegisteredSimulation } from './game-simulation';
+import type { MatchPreset } from './match-preset';
 
 export const GAME_SIDES = ['white', 'black', 'red', 'blue'] as const;
 export type GameSide = (typeof GAME_SIDES)[number];
@@ -71,16 +72,15 @@ export type GameSetups = Readonly<
   Record<'white' | 'black', string> & Partial<Record<'red' | 'blue', string>>
 >;
 export type PrivateSetupRules = {
-  readonly rejection?: (
-    position: string,
-    proposal: string
-  ) => string | undefined;
-  readonly accept: (setup: string) => string | null;
-  readonly random: (random: () => number) => string;
+  readonly rejection?: (fen: string, proposal: string) => string | undefined;
+  readonly canPropose?: (position: string, proposal: string) => boolean;
+  readonly accept: (setup: string, position?: string) => string | null;
+  readonly random: (random: () => number, position?: string) => string;
   readonly resolve: (
     position: string,
     proposal: string,
-    setups: GameSetups
+    setups: GameSetups,
+    review?: 'reveal-on-victory'
   ) => string | null;
 };
 export type HandsResolution =
@@ -223,6 +223,7 @@ export type MatchmakingCapability = {
   | {
       readonly clockChoices: true;
       readonly customIncrement?: true;
+      readonly presets?: readonly MatchPreset[];
       readonly notice: GameNoticeText & {
         readonly timeoutDraw: (flagged: GameSide) => string;
       };

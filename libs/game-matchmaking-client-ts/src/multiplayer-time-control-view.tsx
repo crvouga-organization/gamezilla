@@ -60,11 +60,40 @@ function SpeedSection(props: {
  */
 export function MultiplayerTimeControlView(props: {
   readonly customIncrement?: boolean | undefined;
+  readonly presets?: readonly { id: string; name: string }[] | undefined;
   readonly timeControl: string;
   readonly onChoose: (timeControl: string) => void;
 }): JSX.Element {
   return (
     <>
+      <Show when={props.presets?.length}>
+        <Collection
+          scope="topic"
+          title={<Trans>Game presets</Trans>}
+          note={
+            <Trans>
+              Each preset has its own queue. Choose a clock below for standard
+              rules.
+            </Trans>
+          }
+        >
+          <Related relationship="statistics">
+            <For each={props.presets}>
+              {(preset) => (
+                <Action
+                  label={`${preset.name} · ${timeControlChoiceText(preset.id)}`}
+                  name={`${preset.name} · ${timeControlWords(preset.id)}`}
+                  selected={props.timeControl === preset.id}
+                  run={() => props.onChoose(preset.id)}
+                  dataSet={{
+                    testid: `multiplayer-preset-${preset.id.split('/')[0]}`,
+                  }}
+                />
+              )}
+            </For>
+          </Related>
+        </Collection>
+      </Show>
       <For each={MULTIPLAYER_SPEEDS.filter((speed) => speed !== 'daily')}>
         {(speed) => (
           <SpeedSection

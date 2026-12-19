@@ -78,8 +78,8 @@ export function useMultiplayerPrivateSetup(
       return current !== null && setupReadySides(current).includes(which);
     },
     arrange: (setup: string): void => arrangeFor(setup),
-    complete: (): boolean => setupRules()?.accept(draft()) != null,
-    random: (): void => arrangeFor(setupRules()?.random(random)),
+    complete: (): boolean => setupRules()?.accept(draft(), game()?.fen) != null,
+    random: (): void => arrangeFor(setupRules()?.random(random, game()?.fen)),
   };
 }
 

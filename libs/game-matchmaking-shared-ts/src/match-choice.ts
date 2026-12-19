@@ -48,8 +48,21 @@ export function offeredMatchChoices(rules: TurnGames): readonly MatchChoice[] {
         : TIME_CONTROLS;
     const choices =
       matched.clockChoices === true
-        ? clocks.map((clock) => matched.namespace + clock.id)
+        ? [
+            ...clocks.map((clock) => matched.namespace + clock.id),
+            ...(matched.presets ?? []).map(
+              (preset) => matched.namespace + preset.id
+            ),
+          ]
         : [defaultMatchChoice(matched)];
     return choices.map((id) => present(matchChoiceOf(id), 'matchChoiceOf(id)'));
   });
+}
+
+export function matchPresetPosition(rules: TurnGames, control: string) {
+  const match = rules.capability(rules.forControl(control).id, 'matchmaking');
+  if (!match?.clockChoices) return undefined;
+  return match.presets?.find(
+    (preset) => match.namespace + preset.id === control
+  )?.position;
 }
