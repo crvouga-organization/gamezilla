@@ -259,3 +259,24 @@ export const KingOfTheHill: Story = {
 export const FindAndPlay: Story = {
   render: (args) => <MatchmakingStartExample match={args} />,
 };
+
+function wordTilesSearch(players: 3 | 4): Story {
+  return {
+    render: (args) =>
+      renderStory({ gameId: games.wordTiles + '-' + players })(args),
+    args: {
+      title: players === 3 ? 'Word Tiles for three' : 'Word Tiles for four',
+      goal: 'Build words on the board. The highest score wins.',
+      find: { players, timed: true, timeControl: '5+0' },
+      ratings: SPEED_RATINGS,
+    },
+    play: async ({ canvasElement }) => {
+      const canvas = within(canvasElement);
+      const rapid = await canvas.findByTestId('multiplayer-time-control-10-5');
+      await userEvent.click(rapid);
+      await expect(rapid).toHaveAttribute('aria-pressed', 'true');
+    },
+  };
+}
+export const WordTilesThree: Story = wordTilesSearch(3);
+export const WordTilesFour: Story = wordTilesSearch(4);

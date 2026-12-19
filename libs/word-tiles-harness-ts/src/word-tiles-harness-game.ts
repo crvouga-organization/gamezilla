@@ -39,6 +39,7 @@ export const WORD_TILES_3_HARNESS_GAME: TurnHarnessGame = assertHarnessGame({
   configurationChoices: ['mini', 'super'],
   ...WORD_TILES_3_PLAYABLE,
   client: wordTiles3GameClient,
+  readRecord: readWordTilesRecord,
   cueExamples: wordsThenPasses(
     WORD_TILES_3_PLAYABLE.fixtures.firstSideVictory,
     1
@@ -49,6 +50,7 @@ export const WORD_TILES_4_HARNESS_GAME: TurnHarnessGame = assertHarnessGame({
   configurationChoices: ['mini', 'super'],
   ...WORD_TILES_4_PLAYABLE,
   client: wordTiles4GameClient,
+  readRecord: readWordTilesRecord,
   cueExamples: wordsThenPasses(
     WORD_TILES_4_PLAYABLE.fixtures.firstSideVictory,
     3
