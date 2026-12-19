@@ -6,9 +6,11 @@ import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context'
 import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { cleanup } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import { useMultiplayerHand } from '../src/use-multiplayer-hand';
 import { useMultiplayerPrivateSetup } from '../src/use-multiplayer-private-setup';
 import { useShownName } from '../src/use-shown-name';
+import { MATCH } from './multiplayer-presentation-fixture';
 import { slowLocalEngine } from './slow-local-engine';
 
 afterEach(cleanup);
@@ -82,4 +84,45 @@ test('a private setup is loading, unknown and not choosable until the setup read
   local.answer();
   expect(read?.isLoading()).toBe(false);
   expect(read?.own()).toBe('back-rank');
+});
+
+test('only the submitting player sees an accepted setup while the private row is missing', async () => {
+  const local = slowLocalEngine(() => []);
+  const [owner, setOwner] = createSignal('alice');
+  const [game, setGame] = createSignal({
+    ...MATCH,
+    setup_ready: 'white,black',
+  });
+  let read: ReturnType<typeof useMultiplayerPrivateSetup> | undefined;
+  const Probe = () => {
+    read = useMultiplayerPrivateSetup(game, owner);
+    return null;
+  };
+  renderWithI18n(() => (
+    <TurnGamesProvider rules={createTurnGames([])} presentations={[]}>
+      <IdProvider createId={() => 'id'} random={() => 0.5}>
+        <local.Provider>
+          <Probe />
+        </local.Provider>
+      </IdProvider>
+    </TurnGamesProvider>
+  ));
+  local.answer();
+  if (!read) throw new Error('Setup probe did not mount');
+  await expect(
+    read.choose('rejected', async () => {
+      throw new Error('refused');
+    })
+  ).rejects.toThrow('refused');
+  expect(read.own()).toBeNull();
+  await read.choose('accepted', async () => undefined);
+  flush();
+  expect(read.own()).toBe('accepted');
+  setOwner('bob');
+  flush();
+  expect(read.own()).toBeNull();
+  setOwner('alice');
+  setGame({ ...MATCH, id: 'rematch', setup_ready: 'white' });
+  flush();
+  expect(read.own()).toBeNull();
 });
