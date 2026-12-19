@@ -10,6 +10,7 @@ import {
   decodeHearts,
   type HeartsPosition,
   passDirection,
+  positionRules,
   seatAfter,
   seatOfSide,
   sideOfSeat,
@@ -21,7 +22,9 @@ import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { heartsSeatName, suitName } from './hearts-copy';
 
 function passing(game: HeartsPosition): string {
-  switch (passDirection(game.deal)) {
+  const dir =
+    positionRules(game).passing === 'none' ? 'hold' : passDirection(game.deal);
+  switch (dir) {
     case 'right':
       return t`Passing right. Which high cards would leave you stuck taking tricks?`;
     case 'across':
@@ -80,7 +83,7 @@ function following(
 ): GameCompanionTip {
   const suit = suitName(suitOf(lead));
   const points = cards.reduce(
-    (sum, card) => sum + cardPoints(card, game.format),
+    (sum, card) => sum + cardPoints(card, positionRules(game)),
     0
   );
   const high = cardLabel(

@@ -1,0 +1,150 @@
+import { expect, test } from 'bun:test';
+import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
+import { heartsFrame } from '@libs/hearts-client-ts/hearts-frame';
+import {
+  type Card,
+  DECK,
+  JACK_OF_DIAMONDS,
+} from '@libs/hearts-shared-ts/hearts-cards';
+import { encodeHearts } from '@libs/hearts-shared-ts/hearts-position';
+import { DEFAULT_HEARTS_RULES } from '@libs/hearts-shared-ts/hearts-variants';
+import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+import { fireEvent } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
+import { byTestId, renderBoard } from './render';
+
+function moonSweepPlays(): readonly Card[] {
+  const plays: Card[] = ['2C', '3C', '4C', 'AC'];
+  const used = new Set<Card>(plays);
+  const rest = DECK.filter((c) => !used.has(c));
+  const ordered = (['C', 'D', 'S', 'H'] as const).flatMap((suit) =>
+    rest.filter((c) => c.endsWith(suit))
+  );
+  for (let trick = 0; trick < 12; trick++) {
+    const chunk = ordered.slice(trick * 4, trick * 4 + 4);
+    const highest = chunk[3];
+    if (highest !== undefined) plays.push(highest, ...chunk.slice(0, 3));
+  }
+  return plays;
+}
+
+function renderVariantBoard(
+  overrides: Partial<GameBoardProps>,
+  actions: string[] = []
+) {
+  const props: GameBoardProps = {
+    position: encodeHearts({
+      deal: 1,
+      phase: 'play',
+      scores: [0, 0, 0, 0],
+      lead: 0,
+      plays: [],
+      last: null,
+    }),
+    orientation: 'white',
+    interactive: true,
+    sound: false,
+    syncKey: 0,
+    setup: null,
+    hand: '2CJDQSAH',
+    committed: [],
+    commitment: null,
+    testId: 'hearts',
+    onAction: (action) => actions.push(action),
+    ...overrides,
+  };
+  const view = renderBoard(() => (
+    <HeartsBoard
+      position={props.position}
+      orientation={props.orientation}
+      interactive={props.interactive}
+      sound={props.sound}
+      syncKey={props.syncKey}
+      setup={props.setup}
+      hand={props.hand}
+      committed={props.committed}
+      commitment={props.commitment}
+      testId={props.testId}
+      onAction={props.onAction}
+    />
+  ));
+  flush();
+  return view;
+}
+
+test('Omnibus Jack of Diamonds displays a -10 bonus mark on JD', () => {
+  const position = encodeHearts({
+    rules: { ...DEFAULT_HEARTS_RULES, jackOfDiamonds: true },
+    deal: 1,
+    phase: 'play',
+    scores: [0, 0, 0, 0],
+    lead: 0,
+    plays: [],
+    last: null,
+  });
+  renderVariantBoard({ position, hand: `2C${JACK_OF_DIAMONDS}QS2H` });
+  expect(
+    byTestId('hearts-card-JD').querySelector('[data-hearts-points]')
+      ?.textContent
+  ).toBe('-10');
+  expect(
+    byTestId('hearts-card-QS').querySelector('[data-hearts-points]')
+      ?.textContent
+  ).toBe('+13');
+});
+
+test('Shooter Choice renders interactive add and subtract controls for the moon shooter', () => {
+  const actions: string[] = [];
+  const position = encodeHearts({
+    format: 'single',
+    rules: { ...DEFAULT_HEARTS_RULES, format: 'single', moon: 'choice' },
+    deal: 1,
+    phase: 'moon',
+    scores: [0, 0, 0, 0],
+    lead: 1,
+    plays: moonSweepPlays(),
+    last: null,
+  });
+  renderVariantBoard({ position, hand: '', orientation: 'white' }, actions);
+  expect(byTestId('hearts-moon-choice').textContent).toContain(
+    'You shot the moon!'
+  );
+  fireEvent.click(byTestId('hearts-moon-sub'));
+  fireEvent.click(byTestId('hearts-moon-add'));
+  expect(actions).toEqual(['moon:sub', 'moon:add']);
+});
+
+test('heartsFrame exposes all six house-rule option groups and summarizes them in target', () => {
+  expect(heartsFrame.options.map((option) => option.id)).toEqual([
+    'format',
+    'jack',
+    'moon',
+    'sun',
+    'passing',
+    'breaking',
+  ]);
+  const summary = heartsFrame.target?.(
+    encodeHearts({
+      format: 'quick',
+      rules: {
+        format: 'quick',
+        jackOfDiamonds: true,
+        moon: 'choice',
+        shootTheSun: true,
+        passing: 'none',
+        breaking: 'open',
+      },
+      deal: 1,
+      phase: 'play',
+      scores: [0, 0, 0, 0],
+      lead: 0,
+      plays: [],
+      last: null,
+    })
+  );
+  expect(summary).toContain('Quick · Play to 50');
+  expect(summary).toContain('Jack of diamonds −10');
+  expect(summary).toContain('Moon choice');
+  expect(summary).toContain('Shoot the sun');
+  expect(summary).toContain('No passing');
+});

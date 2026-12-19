@@ -8,7 +8,7 @@ import {
   type CardTableProps,
   type CardTableSeat,
 } from '@pkgs/game-board-ui-client-ts/card-table';
-import { createMemo } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { createHeartsInput } from './input';
 
 export type { CardSuit };
@@ -19,10 +19,21 @@ export type Participant = Omit<CardTableSeat, 'position'> & {
   readonly turnOffset: 0 | 1 | 2 | 3;
 };
 
+export type MoonChoicePrompt = {
+  readonly title: string;
+  readonly subtitle: string;
+  readonly addLabel: string;
+  readonly subLabel: string;
+  readonly onAdd: () => void;
+  readonly onSub: () => void;
+  readonly addTestId: string;
+  readonly subTestId: string;
+};
+
 type HandCard = Omit<CardTableHandCard, 'points'> & {
   readonly result?:
     | {
-        readonly kind: 'penalty' | 'trick';
+        readonly kind: 'penalty' | 'bonus' | 'trick';
         readonly value: number;
         readonly label: string;
       }
@@ -50,6 +61,7 @@ type Deal = Pick<
   readonly playingTricks: boolean;
   readonly removeLabel: (name: string) => string;
   readonly pass: Passing | undefined;
+  readonly moonChoice?: MoonChoicePrompt | undefined;
 };
 
 const clockwise = ['bottom', 'left', 'top', 'right'] as const;
@@ -66,6 +78,42 @@ function handRenderer() {
     rendered.set(card, next);
     return next;
   };
+}
+
+function MoonChoiceCard(props: {
+  readonly testId: string;
+  readonly prompt: MoonChoicePrompt;
+}) {
+  return (
+    <section
+      data-hearts-moon-choice=""
+      data-testid={`${props.testId}-moon-choice`}
+      aria-label={props.prompt.title}
+    >
+      <div data-hearts-moon-header="">
+        <strong>{props.prompt.title}</strong>
+        <p>{props.prompt.subtitle}</p>
+      </div>
+      <div data-hearts-moon-actions="">
+        <button
+          type="button"
+          data-hearts-moon-btn="add"
+          data-testid={props.prompt.addTestId}
+          onClick={() => props.prompt.onAdd()}
+        >
+          {props.prompt.addLabel}
+        </button>
+        <button
+          type="button"
+          data-hearts-moon-btn="sub"
+          data-testid={props.prompt.subTestId}
+          onClick={() => props.prompt.onSub()}
+        >
+          {props.prompt.subLabel}
+        </button>
+      </div>
+    </section>
+  );
 }
 
 /** Presents a deal from the viewer's seat, including passing, trick review and play confirmation. */
@@ -92,28 +140,33 @@ export function HeartsDeal(props: Deal) {
     }))
   );
   return (
-    <CardTable
-      hearts={controls}
-      label={props.label}
-      tableSummary={props.scoresLabel}
-      testId={props.testId}
-      seats={seats()}
-      center={props.announcement}
-      centerSpokenOnly={!props.awaitingHand}
-      trick={props.playingTricks}
-      pass={
-        props.pass
-          ? { label: props.pass.label, cards: props.pass.cards, size: 3 }
-          : undefined
-      }
-      hand={hand()}
-      handLabel={props.handLabel}
-      handInstruction={props.handInstruction}
-      handWaiting={props.handWaiting}
-      cardTestId={(id) => props.testId + '-card-' + id}
-      onCard={props.onCard}
-      action={props.action}
-      dataSet={{ position: props.revision }}
-    />
+    <div data-hearts-shell="">
+      <CardTable
+        hearts={controls}
+        label={props.label}
+        tableSummary={props.scoresLabel}
+        testId={props.testId}
+        seats={seats()}
+        center={props.announcement}
+        centerSpokenOnly={!props.awaitingHand}
+        trick={props.playingTricks}
+        pass={
+          props.pass
+            ? { label: props.pass.label, cards: props.pass.cards, size: 3 }
+            : undefined
+        }
+        hand={hand()}
+        handLabel={props.handLabel}
+        handInstruction={props.handInstruction}
+        handWaiting={props.handWaiting}
+        cardTestId={(id) => props.testId + '-card-' + id}
+        onCard={props.onCard}
+        action={props.action}
+        dataSet={{ position: props.revision }}
+      />
+      <Show when={props.moonChoice}>
+        {(prompt) => <MoonChoiceCard testId={props.testId} prompt={prompt()} />}
+      </Show>
+    </div>
   );
 }

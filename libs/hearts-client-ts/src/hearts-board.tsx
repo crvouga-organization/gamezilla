@@ -1,5 +1,6 @@
 import {
   type Card,
+  dealPoints,
   isCard,
   parseCards,
   writeCards,
@@ -7,12 +8,16 @@ import {
 import {
   decodeHearts,
   passDirection,
+  positionRules,
+  seatOfSide,
 } from '@libs/hearts-shared-ts/hearts-position';
+import { moonShot } from '@libs/hearts-shared-ts/hearts-tricks';
 import { t } from '@lingui/core/macro';
 import { useParticipant } from '@pkgs/game-ui-client-ts/participants';
 import {
   type DealAction,
   HeartsDeal,
+  type MoonChoicePrompt,
   type Passing,
 } from '@pkgs/hearts-board-client-ts/deal';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
@@ -58,7 +63,11 @@ function useSeatPlayers():
 }
 
 function directionOf(position: string) {
-  return passDirection(decodeHearts(position)?.deal ?? 1);
+  const decoded = decodeHearts(position);
+  if (decoded === null) return passDirection(1);
+  return positionRules(decoded).passing === 'none'
+    ? 'hold'
+    : passDirection(decoded.deal);
 }
 
 function isPassing(position: string): boolean {
@@ -164,6 +173,26 @@ function handInstruction(
   return confirming
     ? t`Your turn. Pick a card, then tap its place on the table.`
     : t`Your turn. Play any card.`;
+}
+
+function moonPrompt(board: GameBoardProps): MoonChoicePrompt | undefined {
+  const decoded = decodeHearts(board.position);
+  if (decoded?.phase !== 'moon' || !board.interactive) return undefined;
+  const shot = moonShot(decoded);
+  if (shot === null || shot.shooter !== seatOfSide(board.orientation))
+    return undefined;
+  const rules = positionRules(decoded);
+  const swing = dealPoints(rules) * (shot.kind === 'sun' ? 2 : 1);
+  return {
+    title: shot.kind === 'sun' ? t`You shot the sun!` : t`You shot the moon!`,
+    subtitle: t`Choose whether to add ${swing} points to every opponent or subtract ${swing} from your score.`,
+    addLabel: t`Add +${swing} to opponents`,
+    subLabel: t`Subtract −${swing} from your score`,
+    onAdd: () => board.onAction('moon:add'),
+    onSub: () => board.onAction('moon:sub'),
+    addTestId: `${board.testId}-moon-add`,
+    subTestId: `${board.testId}-moon-sub`,
+  };
 }
 
 function togglePassCard(cards: readonly Card[], card: Card): readonly Card[] {
@@ -384,6 +413,7 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
       }
       onCard={review.reviewing() ? review.inspect : table.choose}
       action={table.action()}
+      moonChoice={review.reviewing() ? undefined : moonPrompt(props)}
     />
   );
 }

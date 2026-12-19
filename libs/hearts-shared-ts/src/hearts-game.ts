@@ -53,6 +53,12 @@ export const heartsGameShared = defineGame({
     choose: (position, random, hand, strength = 'medium') =>
       chooseHeartsDecision(position, strength, random, hand),
     async perform(ui, board, action) {
+      if (action === 'moon:add' || action === 'moon:sub') {
+        const target = ui.get(`${board}-${action.replace(':', '-')}`);
+        await target.wait('enabled');
+        await target.tap();
+        return;
+      }
       const cards = parseCards(action) ?? [];
       if (cards.length <= 1) {
         for (const card of cards) {

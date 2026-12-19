@@ -1,6 +1,7 @@
 import {
   decodeHearts,
   passDirection,
+  positionRules,
   seatOfSide,
 } from '@libs/hearts-shared-ts/hearts-position';
 import { t } from '@lingui/core/macro';
@@ -21,6 +22,52 @@ const HeartsBoard = deferredComponent(
   'HeartsBoard'
 );
 
+function rulesOf(position: string) {
+  const decoded = decodeHearts(position);
+  return decoded === null ? null : positionRules(decoded);
+}
+
+function baseTarget(format: string): string {
+  const labels: Readonly<Record<string, () => string>> = {
+    single: () => t`One deal · Lowest score wins`,
+    spot: () => t`Spot · Hearts 2–14 · Queen of spades 25 · Play to 500`,
+    quick: () => t`Quick · Play to 50`,
+  };
+  const specific = labels[format];
+  return specific ? specific() : t`Classic · Play to 100`;
+}
+
+function extraRuleLabels(
+  rules: NonNullable<ReturnType<typeof rulesOf>>
+): string[] {
+  const moonLabel: Readonly<Record<string, () => string>> = {
+    sub: () => t`Moon −26 self`,
+    choice: () => t`Moon choice`,
+  };
+  const breakingLabel: Readonly<Record<string, () => string>> = {
+    qbreaks: () => t`Q♠ breaks hearts`,
+    t1points: () => t`Trick 1 points`,
+    open: () => t`Q♠ breaks · Trick 1 points`,
+  };
+  const extras: string[] = [];
+  if (rules.jackOfDiamonds) extras.push(t`Jack of diamonds −10`);
+  const moon = moonLabel[rules.moon];
+  if (moon) extras.push(moon());
+  if (rules.shootTheSun) extras.push(t`Shoot the sun`);
+  if (rules.passing === 'none') extras.push(t`No passing`);
+  const breaking = breakingLabel[rules.breaking];
+  if (breaking) extras.push(breaking());
+  return extras;
+}
+
+function targetSummary(text: string): string {
+  const rules = rulesOf(text);
+  const base = baseTarget(rules?.format ?? 'classic');
+  if (rules === null) return base;
+  const extras = extraRuleLabels(rules);
+  return extras.length === 0 ? base : `${base} · ${extras.join(' · ')}`;
+}
+
 export const heartsFrame: GameFrame<JSX.Element> = {
   drawOffers: false,
   playfield: 'card-table',
@@ -33,20 +80,78 @@ export const heartsFrame: GameFrame<JSX.Element> = {
       default: 'classic',
       options: [
         { value: 'classic', label: () => t`Classic · 100` },
+        { value: 'quick', label: () => t`Quick · 50` },
         { value: 'single', label: () => t`One deal` },
         { value: 'spot', label: () => t`Spot · 500` },
       ],
-      read: (position) => decodeHearts(position)?.format ?? 'classic',
+      read: (position) => rulesOf(position)?.format ?? 'classic',
       encode: (value) => value,
     },
+    {
+      kind: 'choice',
+      id: 'jack',
+      label: () => t`Jack of diamonds`,
+      default: 'off',
+      options: [
+        { value: 'off', label: () => t`Off` },
+        { value: 'on', label: () => t`Omnibus · −10` },
+      ],
+      read: (position) => (rulesOf(position)?.jackOfDiamonds ? 'on' : 'off'),
+      encode: (value) => `jd:${value}`,
+    },
+    {
+      kind: 'choice',
+      id: 'moon',
+      label: () => t`Shoot the moon`,
+      default: 'add',
+      options: [
+        { value: 'add', label: () => t`Opponents +26` },
+        { value: 'sub', label: () => t`Self −26` },
+        { value: 'choice', label: () => t`Shooter’s choice` },
+      ],
+      read: (position) => rulesOf(position)?.moon ?? 'add',
+      encode: (value) => `moon:${value}`,
+    },
+    {
+      kind: 'choice',
+      id: 'sun',
+      label: () => t`Shoot the sun`,
+      default: 'off',
+      options: [
+        { value: 'off', label: () => t`Off` },
+        { value: 'on', label: () => t`All 13 tricks · 52` },
+      ],
+      read: (position) => (rulesOf(position)?.shootTheSun ? 'on' : 'off'),
+      encode: (value) => `sun:${value}`,
+    },
+    {
+      kind: 'choice',
+      id: 'passing',
+      label: () => t`Passing`,
+      default: 'cycle',
+      options: [
+        { value: 'cycle', label: () => t`Classic cycle` },
+        { value: 'none', label: () => t`No passing` },
+      ],
+      read: (position) => rulesOf(position)?.passing ?? 'cycle',
+      encode: (value) => `pass:${value}`,
+    },
+    {
+      kind: 'choice',
+      id: 'breaking',
+      label: () => t`Breaking & trick 1`,
+      default: 'standard',
+      options: [
+        { value: 'standard', label: () => t`Standard` },
+        { value: 'qbreaks', label: () => t`Q♠ breaks hearts` },
+        { value: 't1points', label: () => t`Points on trick 1` },
+        { value: 'open', label: () => t`Both` },
+      ],
+      read: (position) => rulesOf(position)?.breaking ?? 'standard',
+      encode: (value) => `rules:${value}`,
+    },
   ],
-  target: (text) => {
-    const format = decodeHearts(text)?.format;
-    if (format === 'single') return t`One deal · Lowest score wins`;
-    if (format === 'spot')
-      return t`Spot · Hearts 2–14 · Queen of spades 25 · Play to 500`;
-    return t`Classic · Play to 100`;
-  },
+  target: targetSummary,
   seats: {
     stat: (position, side) => {
       const score = decodeHearts(position)?.scores[seatOfSide(side)];
@@ -61,7 +166,12 @@ export const heartsFrame: GameFrame<JSX.Element> = {
   turnStatus: (position, viewer, committed, nameOf) => {
     const decoded = decodeHearts(position);
     return decoded?.phase === 'pass'
-      ? passHeading(passDirection(decoded.deal), false)
+      ? passHeading(
+          positionRules(decoded).passing === 'none'
+            ? 'hold'
+            : passDirection(decoded.deal),
+          false
+        )
       : tableCenter(
           {
             position,

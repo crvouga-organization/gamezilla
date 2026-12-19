@@ -90,6 +90,7 @@ export function heartsRefusal(reason: string): string | undefined {
     'hearts not broken': t`Hearts are not broken yet. Lead another suit.`,
     'pass three different cards': t`A pass is exactly three different cards.`,
     'no passing now': t`There is no passing now.`,
+    'choose how to score the moon': t`Choose how to score shooting the moon.`,
   };
   return refusals[reason];
 }

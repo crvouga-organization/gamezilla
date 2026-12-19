@@ -20,6 +20,7 @@ import {
   DECK,
   isCard,
   parseCards,
+  TWO_OF_CLUBS,
   writeCards,
 } from './hearts-cards';
 import {
@@ -42,6 +43,7 @@ import {
   initialHearts,
   passDirection,
   passTarget,
+  positionRules,
   SEATS,
   type Seat,
   seatOfSide,
@@ -49,18 +51,42 @@ import {
 } from './hearts-position';
 import {
   cardRefusal,
-  dealScores,
+  computeDealScores,
   legalCards,
+  type MoonChoice,
   matchOver,
+  moonShot,
   seatToPlay,
-  takenPoints,
 } from './hearts-tricks';
 
 export const HEARTS_ID = 'hearts';
 export const HEARTS_REASON = 'lowest score';
 
-export function dealHearts(_position: string, random: () => number): string {
+function assignTwoOfClubs(
+  hands: Card[][],
+  target: Seat,
+  random: () => number
+): void {
+  const targetHand = present(hands[target], 'hands[target]');
+  if (targetHand.includes(TWO_OF_CLUBS)) return;
+  const holder = hands.findIndex((hand) => hand.includes(TWO_OF_CLUBS));
+  if (holder < 0) return;
+  const holderHand = present(hands[holder], 'hands[holder]');
+  const clubAt = holderHand.indexOf(TWO_OF_CLUBS);
+  const swapAt = Math.min(
+    targetHand.length - 1,
+    Math.floor(random() * targetHand.length)
+  );
+  const displaced = present(targetHand[swapAt], 'targetHand[swapAt]');
+  targetHand[swapAt] = TWO_OF_CLUBS;
+  holderHand[clubAt] = displaced;
+}
+
+export function dealHearts(positionText: string, random: () => number): string {
   const hands = handsOf(shuffleDeck(random));
+  const decoded = decodeHearts(positionText);
+  if (decoded?.phase === 'play' && decoded.lead !== null)
+    assignTwoOfClubs(hands, decoded.lead, random);
   const words = [0, 1, 2, 3].map(() =>
     Math.min(0xffffffff, Math.floor(random() * 0x100000000))
   );
@@ -82,16 +108,22 @@ export function heartsHand(hidden: string, side: GameSide): string {
   return read === null ? '' : writtenHand(read, seatOfSide(side));
 }
 
+function scoresAfter(
+  position: HeartsPosition,
+  choice?: MoonChoice
+): readonly number[] {
+  const added = computeDealScores(position, choice);
+  return position.scores.map(
+    (score, seat) => score + present(added[seat], 'added[seat]')
+  );
+}
+
 function dealsAgain(position: HeartsPosition, card: Card): boolean {
   if (position.plays.length !== 51) return false;
   const finished = { ...position, plays: [...position.plays, card] };
-  const added = dealScores(takenPoints(finished), position.format);
-  return !matchOver(
-    position.scores.map(
-      (score, seat) => score + present(added[seat], 'added[seat]')
-    ),
-    position.format
-  );
+  const rules = positionRules(position);
+  if (rules.moon === 'choice' && moonShot(finished) !== null) return false;
+  return !matchOver(scoresAfter(finished), rules);
 }
 
 function withoutCard(
@@ -107,6 +139,70 @@ function withoutCard(
   };
 }
 
+function resolveMoonChoice(
+  position: HeartsPosition,
+  proposal: string,
+  hidden: HeartsHidden
+): HandsResolution {
+  if (proposal !== 'moon:add' && proposal !== 'moon:sub')
+    return { refusal: 'choose how to score the moon' };
+  const choice: MoonChoice = proposal === 'moon:add' ? 'add' : 'sub';
+  const rules = positionRules(position);
+  if (matchOver(scoresAfter(position, choice), rules))
+    return { action: proposal, hidden: writeHidden(hidden) };
+  const dealt = dealFrom(hidden.shuffler);
+  const hold =
+    rules.passing === 'none' || passDirection(position.deal + 1) === 'hold';
+  return {
+    action: writeHeartsAction({
+      kind: 'moon',
+      choice,
+      next: { lead: hold ? twoOfClubsSeat(dealt) : null },
+    }),
+    hidden: writeHidden(dealt),
+  };
+}
+
+function resolveCardPlay(
+  position: HeartsPosition,
+  seat: Seat,
+  proposal: string,
+  hidden: HeartsHidden
+): HandsResolution {
+  if (!isCard(proposal)) return { refusal: 'not your card' };
+  const refusal = cardRefusal(
+    position,
+    seat,
+    present(hidden.hands[seat], 'hidden.hands[seat]'),
+    proposal
+  );
+  if (refusal !== null) return { refusal };
+  const after = withoutCard(hidden, seat, proposal);
+  const rules = positionRules(position);
+  if (
+    position.deal === 1 &&
+    position.plays.length === 0 &&
+    rules.passing === 'none'
+  )
+    return {
+      action: writeHeartsAction({ kind: 'card', card: proposal, rules }),
+      hidden: writeHidden(after),
+    };
+  if (!dealsAgain(position, proposal))
+    return { action: proposal, hidden: writeHidden(after) };
+  const dealt = dealFrom(after.shuffler);
+  const hold =
+    rules.passing === 'none' || passDirection(position.deal + 1) === 'hold';
+  return {
+    action: writeHeartsAction({
+      kind: 'card',
+      card: proposal,
+      next: { lead: hold ? twoOfClubsSeat(dealt) : null },
+    }),
+    hidden: writeHidden(dealt),
+  };
+}
+
 function resolveHeartsCard(
   text: string,
   proposal: string,
@@ -117,27 +213,9 @@ function resolveHeartsCard(
   const seat = position === null ? null : seatToPlay(position);
   if (position === null || hidden === null || seat === null)
     return { refusal: 'no card is played now' };
-  if (!isCard(proposal)) return { refusal: 'not your card' };
-  const refusal = cardRefusal(
-    position,
-    seat,
-    present(hidden.hands[seat], 'hidden.hands[seat]'),
-    proposal
-  );
-  if (refusal !== null) return { refusal };
-  const after = withoutCard(hidden, seat, proposal);
-  if (!dealsAgain(position, proposal))
-    return { action: proposal, hidden: writeHidden(after) };
-  const dealt = dealFrom(after.shuffler);
-  const hold = passDirection(position.deal + 1) === 'hold';
-  return {
-    action: writeHeartsAction({
-      kind: 'card',
-      card: proposal,
-      next: { lead: hold ? twoOfClubsSeat(dealt) : null },
-    }),
-    hidden: writeHidden(dealt),
-  };
+  if (position.phase === 'moon')
+    return resolveMoonChoice(position, proposal, hidden);
+  return resolveCardPlay(position, seat, proposal, hidden);
 }
 
 function somePasses(held: readonly Card[]): readonly string[] {
@@ -175,6 +253,7 @@ function resolvePasses(
   const hidden = readHidden(hiddenText);
   if (position?.phase !== 'pass' || hidden === null)
     throw new Error('passing needs a Hearts position and its hands');
+  const rules = positionRules(position);
   const given = HEARTS_SIDES.map((side) => {
     const cards = parseCards(commitments[side] ?? '');
     if (cards === null || cards.length !== 3)
@@ -186,7 +265,7 @@ function resolvePasses(
   );
   for (const seat of SEATS)
     present(
-      hands[passTarget(seat, position.deal)],
+      hands[passTarget(seat, position.deal, rules)],
       'the hand a pass reaches'
     ).push(...present(given[seat], 'the cards a seat passes'));
   const after = {
@@ -197,7 +276,7 @@ function resolvePasses(
     action: writeHeartsAction({
       kind: 'pass',
       lead: twoOfClubsSeat(after),
-      format: position.format,
+      rules,
     }),
     hidden: writeHidden(after),
   };
@@ -209,8 +288,10 @@ export const heartsHands: DealtHandsRules = {
   resolve: resolveHeartsCard,
   proposals: (text, hand) => {
     const position = decodeHearts(text);
+    if (position === null) return [];
+    if (position.phase === 'moon') return ['moon:add', 'moon:sub'];
     const held = parseCards(hand);
-    if (position === null || held === null) return [];
+    if (held === null) return [];
     if (position.phase === 'pass') return somePasses(held);
     const seat = seatToPlay(position);
     return seat === null ? [] : legalCards(position, seat, held);
@@ -221,6 +302,14 @@ export const heartsHands: DealtHandsRules = {
     resolve: resolvePasses,
   },
 };
+
+function endingReason(position: HeartsPosition): string {
+  const format = positionRules(position).format;
+  if (format === 'single') return 'single deal';
+  if (format === 'spot') return 'spot score';
+  if (format === 'quick') return 'quick score';
+  return HEARTS_REASON;
+}
 
 function playedPosition(
   step: NonNullable<ReturnType<typeof stepHearts>>,
@@ -236,14 +325,7 @@ function playedPosition(
       step.winners === null
         ? null
         : plainWinner(step.winners.map(sideOfSeat), HEARTS_SIDES),
-    reason:
-      step.winners === null
-        ? null
-        : step.position.format === 'single'
-          ? 'single deal'
-          : step.position.format === 'spot'
-            ? 'spot score'
-            : HEARTS_REASON,
+    reason: step.winners === null ? null : endingReason(step.position),
   };
 }
 
@@ -254,7 +336,14 @@ export const heartsRules: GameRules = {
   hands: heartsHands,
   configuration: {
     apply: configureHearts,
-    restart: (text) => encodeHearts(initialHearts(decodeHearts(text)?.format)),
+    restart: (text) => {
+      const decoded = decodeHearts(text);
+      return encodeHearts(
+        decoded === null
+          ? INITIAL_HEARTS
+          : initialHearts(positionRules(decoded))
+      );
+    },
   },
   recognizes: (position) => decodeHearts(position) !== null,
   initial: () => encodeHearts(INITIAL_HEARTS),
@@ -277,6 +366,7 @@ export const heartsRules: GameRules = {
   },
   legal: (text) => {
     const position = decodeHearts(text);
+    if (position?.phase === 'moon') return ['moon:add', 'moon:sub'];
     if (position?.phase !== 'play') return [];
     return DECK.filter((card) => !position.plays.includes(card));
   },

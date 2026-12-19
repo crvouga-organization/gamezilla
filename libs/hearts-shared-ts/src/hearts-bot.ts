@@ -12,10 +12,17 @@ import {
   suitOf,
   writeCards,
 } from './hearts-cards';
-import { decodeHearts, type HeartsPosition } from './hearts-position';
 import {
+  decodeHearts,
+  type HeartsPosition,
+  positionRules,
+} from './hearts-position';
+import {
+  computeDealScores,
   currentTrick,
   legalCards,
+  lowestSeats,
+  matchOver,
   seatToPlay,
   trickWinner,
 } from './hearts-tricks';
@@ -118,6 +125,29 @@ function chooseCard(
     : discardCard(legal, byRank);
 }
 
+function chooseMoonOption(
+  position: HeartsPosition,
+  difficulty: BotDifficulty,
+  random: () => number
+): 'moon:add' | 'moon:sub' {
+  if (difficulty === 'easy') return random() < 0.5 ? 'moon:add' : 'moon:sub';
+  const seat = seatToPlay(position);
+  if (seat === null) return 'moon:add';
+  const rules = positionRules(position);
+  const addScores = position.scores.map(
+    (s, i) => s + present(computeDealScores(position, 'add')[i], 'add[i]')
+  );
+  const addEnds = matchOver(addScores, rules);
+  const addWins = addEnds && lowestSeats(addScores).includes(seat);
+  if (addWins) return 'moon:add';
+  if (addEnds && !addWins) return 'moon:sub';
+  const myScore = position.scores[seat] ?? 0;
+  const maxOther = Math.max(
+    ...position.scores.filter((_, index) => index !== seat)
+  );
+  return myScore > maxOther ? 'moon:sub' : 'moon:add';
+}
+
 export function chooseHeartsDecision(
   text: string,
   difficulty: BotDifficulty,
@@ -125,8 +155,11 @@ export function chooseHeartsDecision(
   hand: string | null
 ): string | null {
   const position = decodeHearts(text);
+  if (position === null) return null;
+  if (position.phase === 'moon')
+    return chooseMoonOption(position, difficulty, random);
   const held = hand === null ? null : parseCards(hand);
-  if (position === null || held === null) return null;
+  if (held === null) return null;
   if (position.phase === 'pass')
     return difficulty === 'easy'
       ? writeCards(shuffled(held, random).slice(0, 3))
