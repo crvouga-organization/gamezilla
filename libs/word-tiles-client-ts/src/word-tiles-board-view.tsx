@@ -26,12 +26,21 @@ import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, For, Show } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import { wordTilesActions } from './word-tiles-actions';
-import { assignBlank, pressCell } from './word-tiles-candidate';
+import {
+  assignBlank,
+  candidateProposal,
+  pressCell,
+} from './word-tiles-candidate';
 import { createDraftCells, rackTiles } from './word-tiles-cells';
 import { useMoveConfirmation } from './word-tiles-confirmation';
 import { createWordTilesDraft, type WordTilesDraft } from './word-tiles-draft';
 import { seatName, WordTilesPreviewPanel } from './word-tiles-panels';
-import { bonusLabels, lastMove, tilePoints } from './word-tiles-preferences';
+import {
+  bonusLabels,
+  confirmMoves,
+  lastMove,
+  tilePoints,
+} from './word-tiles-preferences';
 import type { WordTilesPreview } from './word-tiles-preview';
 import { letterRules } from './word-tiles-turn';
 
@@ -56,6 +65,22 @@ function seatCommands(props: {
     },
   };
 }
+function submitTypedCandidate(
+  draft: WordTilesDraft,
+  confirmMode: string
+): void {
+  const candidate = draft.candidate();
+  if (
+    confirmMode === 'all' ||
+    !draft.props.interactive ||
+    candidate.exchange !== null ||
+    !(draft.preview()?.playable ?? false)
+  )
+    return;
+  const proposal = candidateProposal(candidate);
+  if (proposal !== null) draft.props.onAction(proposal);
+}
+
 function seatTurn(
   props: {
     draft: WordTilesDraft;
@@ -65,6 +90,7 @@ function seatTurn(
   cells: () => readonly LetterCell[]
 ) {
   const device = useSpaceSessionStatus();
+  const confirmMode = confirmMoves.use();
   const tiles = createMemo(() =>
     rackTiles(props.draft.candidate(), props.draft.editable())
   );
@@ -72,7 +98,12 @@ function seatTurn(
     letterRules(
       () => props.draft.candidate(),
       () => props.draft.editable(),
-      (change) => props.draft.update(change)
+      (change) => props.draft.update(change),
+      {
+        cursor: props.draft.cursor,
+        setCursor: props.draft.setCursor,
+        submit: () => submitTypedCandidate(props.draft, confirmMode()),
+      }
     )
   );
   const controls = () =>

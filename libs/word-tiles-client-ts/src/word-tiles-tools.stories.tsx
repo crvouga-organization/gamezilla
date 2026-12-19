@@ -93,3 +93,18 @@ export const SortRackControls: Story = {
     await expect(first).toHaveAttribute('data-rack-tile', '69');
   },
 };
+
+/** Clicking an empty square sets a directional cursor (→/↓) for direct keyboard word typing. */
+export const KeyboardDirectTyping: Story = {
+  args: { position: table() },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const g8 = await canvas.findByTestId('game-session-board-cell-g8');
+    await userEvent.click(g8);
+    await expect(g8).toHaveAttribute('data-cursor', 'across');
+    await userEvent.keyboard('cat');
+    await expect(
+      await canvas.findByTestId('game-session-board-status')
+    ).toHaveTextContent('CAT 5 × 2 = 10 points');
+  },
+};

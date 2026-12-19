@@ -10,6 +10,7 @@ import { TileRack, type TileRackTile } from './tile-rack';
 import {
   WordTileBoard,
   type WordTileBoardCell,
+  type WordTileCursor,
   type WordTileSquare,
 } from './word-tile-board';
 import {
@@ -25,6 +26,7 @@ import {
 export type { TileBagLetter, TileBagWord };
 
 export type LetterCell = WordTileBoardCell;
+export type LetterCursor = WordTileCursor;
 export type HeldLetter = TileRackTile;
 export type Bonus = WordTileSquare;
 const files = 'abcdefghijklmno'.split('');
@@ -74,6 +76,8 @@ export type LetterRules =
       move: (source: string, to: string | null) => void;
       eligible: (id: string) => boolean;
       choose: (id: string) => void;
+      cursor?: LetterCursor | null | undefined;
+      onBoardKey?: ((event: KeyboardEvent, id: string) => boolean) | undefined;
     };
 
 type Turn = {
@@ -114,6 +118,10 @@ function Squares(props: { play: Play; id: string }) {
       showPoints={props.play.points}
       canActivate={(id) => active(props.play)?.eligible(id) ?? false}
       onActivate={(id) => active(props.play)?.choose(id)}
+      cursor={active(props.play)?.cursor}
+      onBoardKey={(event, id) =>
+        active(props.play)?.onBoardKey?.(event, id) ?? false
+      }
     />
   );
   return (

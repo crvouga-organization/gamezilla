@@ -16,11 +16,14 @@ import {
 import type { LexiconState } from './use-word-tiles-lexicon';
 import { type Candidate, newCandidate, rebase } from './word-tiles-candidate';
 import { previewCandidate, type WordTilesPreview } from './word-tiles-preview';
+import type { TypingCursor } from './word-tiles-typing';
 
 export type WordTilesDraft = {
   readonly props: GameBoardProps;
   readonly position: Accessor<WordTilesPosition | null>;
   readonly candidate: Accessor<Candidate>;
+  readonly cursor: Accessor<TypingCursor | null>;
+  readonly setCursor: (cursor: TypingCursor | null) => void;
   readonly update: (change: (candidate: Candidate) => Candidate) => void;
   readonly editable: Accessor<boolean>;
   readonly preview: Accessor<WordTilesPreview | null>;
@@ -74,6 +77,13 @@ export function createWordTilesDraft(
       ? rebase(previous, props.position, props.hand)
       : newCandidate(props.position, props.hand);
   });
+  const [cursor, setCursor] = createSignal<TypingCursor | null>(null);
+  createEffect(
+    () => props.position,
+    () => {
+      setCursor(null);
+    }
+  );
   const preview = createMemo(() => {
     const decoded = position();
     return decoded === null
@@ -85,9 +95,12 @@ export function createWordTilesDraft(
     props,
     position,
     candidate,
+    cursor,
+    setCursor,
     update: (change) =>
       setCandidate((previous) => {
         const next = change(previous);
+        if (next.exchange !== null || next.blankAt !== null) setCursor(null);
         notifyDraftPlacementChange(previous, next, cues);
         return next;
       }),

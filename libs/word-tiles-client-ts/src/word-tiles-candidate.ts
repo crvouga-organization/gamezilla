@@ -232,6 +232,28 @@ export function assignBlank(candidate: Candidate, letter: string): Candidate {
   };
 }
 
+export function placeTileAt(
+  candidate: Candidate,
+  cell: number,
+  tile: number,
+  assigned: string | null
+): Candidate {
+  const board = decodePosition(candidate.base)?.board ?? '';
+  if (
+    board === '' ||
+    isOccupied(board, cell) ||
+    candidate.blankAt !== null ||
+    candidate.exchange !== null ||
+    !candidate.order.includes(tile) ||
+    candidate.placed.some((p) => p.cell === cell || p.tile === tile)
+  )
+    return candidate;
+  return {
+    ...edited(candidate, [...candidate.placed, { cell, tile, assigned }]),
+    selected: null,
+  };
+}
+
 export function recallAll(candidate: Candidate): Candidate {
   return candidate.placed.length === 0
     ? { ...candidate, selected: null }
