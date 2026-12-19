@@ -11,7 +11,8 @@ export const OPPONENT_RATING_KEY = 'player/rating';
 export const OPPONENT_TIME_CONTROL_KEY = 'chess/time-control';
 
 export function opponentPool(timeControl: string, rules: TurnGames): string {
-  return `${rules.forControl(timeControl).id}.${timeControl.split('/').at(-1)}`;
+  const parts = timeControl.split('/');
+  return `${rules.forControl(timeControl).id}.${parts.slice(1).join('/') || timeControl}`;
 }
 
 export function opponentPoolSignature(

@@ -498,3 +498,5 @@ export function textLineTops(label: Element): Set<number> {
     `label has more than ${MAX_LABEL_TEXT_NODES} text nodes`
   );
 }
+
+export { GameFrameOptions } from './game-frame-options';

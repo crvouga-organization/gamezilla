@@ -22,8 +22,6 @@ export {
   type Water,
 } from './water-policy';
 export type Vessel = BattleshipShipOverlayItem;
-const columns = 'ABCDEFGHIJ'.split('');
-const rows = Array.from({ length: 10 }, (_, n) => String(n + 1));
 
 export type Aids = { coordinates: boolean; guides: boolean };
 type Board = {
@@ -86,8 +84,17 @@ function feedback(activity: Board['activity']) {
   return undefined;
 }
 
+function useCoordinates(props: Board) {
+  const size = () => Math.sqrt(props.cells.length);
+  const columns = createMemo(() => 'ABCDEFGHIJKL'.slice(0, size()).split(''));
+  const rows = createMemo(() =>
+    Array.from({ length: size() }, (_, i) => String(i + 1))
+  );
+  return { columns, rows };
+}
 /** A private fleet, a public shot history, or a player's current placement or aiming task. */
 export function Waters(props: Board) {
+  const { columns, rows } = useCoordinates(props);
   const render = createWaterRenderer();
   const cells = createMemo(() => props.cells.map(render));
   const own = () =>
@@ -108,8 +115,8 @@ export function Waters(props: Board) {
           label={props.label}
           testId={props.testId}
           cellTestId={(cell) => waterAddress(props, cell)}
-          columnLabels={columns}
-          rowLabels={rows}
+          columnLabels={columns()}
+          rowLabels={rows()}
           coordinates={preferences()?.coordinates}
           cells={cells()}
         />
@@ -122,8 +129,8 @@ export function Waters(props: Board) {
         label={props.label}
         testId={gridAddress(props.testId, props.activity)}
         cellTestId={(cell) => waterAddress(props, cell)}
-        columnLabels={columns}
-        rowLabels={rows}
+        columnLabels={columns()}
+        rowLabels={rows()}
         coordinates={preferences()?.coordinates}
         guides={preferences()?.guides}
         cells={cells()}
@@ -145,6 +152,7 @@ export function Waters(props: Board) {
   );
 }
 
+/** A private fleet, a public shot history, or a player's current placement or aiming task. */
 export function WatersKey(props: {
   label: string;
   testId: string;
