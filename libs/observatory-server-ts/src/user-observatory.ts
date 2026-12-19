@@ -22,7 +22,11 @@ export class UserObservatory {
       new LiveSessions(this.db, this.ports).heartbeat(device, value)
     );
     if (changed) await this.ports.presenceChanged();
-    return { watched };
+    if (!watched) return { watched: false };
+    const users = await this.ports.population.syntheticUsersOf(this.db, [
+      device.accountId,
+    ]);
+    return { watched: users.has(device.accountId) };
   }
 
   async end(device: LiveDevice): Promise<void> {
@@ -33,9 +37,13 @@ export class UserObservatory {
   }
 
   async frame(device: LiveDevice, value: LiveFrame): Promise<boolean> {
-    const sessionId = await this.db.transaction((tx) =>
-      new LiveSessions(tx, this.ports).frame(device, value)
-    );
+    const sessionId = await this.db.transaction(async (tx) => {
+      const users = await this.ports.population.syntheticUsersOf(tx, [
+        device.accountId,
+      ]);
+      if (!users.has(device.accountId)) return null;
+      return new LiveSessions(tx, this.ports).frame(device, value);
+    });
     if (sessionId !== null) await this.ports.frameChanged();
     return sessionId !== null;
   }

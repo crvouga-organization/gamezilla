@@ -82,6 +82,7 @@
     "@pkgs/sync-engine-shared-ts": "workspace:*",
     "@pkgs/tts-root-client-ts": "workspace:*",
     "@pkgs/turn-game-shared-ts": "workspace:*",
+    "@pkgs/ui-evidence-shared-ts": "workspace:*",
     "@pkgs/ui-recovery-client-ts": "workspace:*",
     "@pkgs/ui-semantic-client-ts": "workspace:*",
     "@pkgs/ui-shell-client-ts": "workspace:*",

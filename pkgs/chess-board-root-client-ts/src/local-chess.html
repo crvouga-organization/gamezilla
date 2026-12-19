@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Play chess · %BRAND_NAME%</title>
+<meta name="description" content="Play chess against the computer or share a board with a friend. No account needed.">
+<meta property="og:title" content="Play chess · %BRAND_NAME%">
+<meta property="og:image" content="https://www.%PRODUCT_DOMAIN%/pwa/manifest-icon-512.maskable.png">
+<link rel="canonical" href="https://www.%PRODUCT_DOMAIN%/local-chess">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f4e9;color:#142e27;font:1rem/1.45 system-ui,sans-serif}
+main{width:min(calc(100% - 2rem),max(19rem,67svh),35rem);margin:auto;padding:max(1rem,env(safe-area-inset-top)) 0 2rem}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+header strong{display:flex;align-items:center;gap:.65rem;font-size:1.2rem}
+img{border-radius:24%}
+h1{font-size:clamp(1.9rem,5vh,2.5rem);line-height:1.15;letter-spacing:-.04em;margin:1.25rem 0 .8rem}
+p{margin:.8rem 0}
+a{color:inherit;text-underline-offset:.22em}
+button{font:inherit;font-weight:650;cursor:pointer;color:inherit}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #aa4110;outline-offset:3px}
+nav{background:#e2e7da;padding:.25rem;border-radius:1.35rem}
+nav button,.actions button{background:transparent;border:none;min-height:44px;flex:1;border-radius:1.2rem}
+nav [aria-pressed=true],#confirm{background:#164b39;color:white}
+#turn{font-size:1.15rem;font-weight:700}
+#board{display:grid;aspect-ratio:1;grid-template-rows:repeat(8,1fr);grid-template-columns:repeat(8,1fr);border-radius:.8rem;overflow:hidden;box-shadow:0 3px 9px #142e2726}
+#board button{appearance:none;display:block;width:100%;min-width:0;padding:0;position:relative;border:0;aspect-ratio:1;background-size:93%;background-position:center;background-repeat:no-repeat;touch-action:manipulation}
+.light{background-color:#f4dbad}.dark{background-color:#59917c}
+#board .recent{box-shadow:inset 0 0 0 100px #fbde323b}
+#board [aria-pressed=true]{background-color:#ffc556}
+#board button:focus-visible{outline:3px solid #872100;outline-offset:-3px}
+.legal::after{content:"";position:absolute;inset:29%;background:#143f34b0;border-radius:50%;border:2px solid white}
+.legal.capture::after{inset:3%;background:transparent;border:4px solid #143f34;box-shadow:inset 0 0 0 2px white}
+#moves{color:#445c51;min-height:1.5rem;font-size:.95rem;text-align:center}
+.actions button,#promote button,#restart button{border:1px solid #527668;padding:.65rem;border-radius:1.35rem}
+#promote,#restart{padding:.5rem 0 1rem}
+#promote button,#restart button{margin:.2rem;background:#fff}
+footer{font-size:.95rem;margin-top:1.5rem;border-top:1px solid #b8c7b6}
+footer a{display:inline-block;padding:.5rem .8rem .5rem 0}
+</style>
+</head>
+<body><main>
+<header><strong><img src="/pwa/favicon-196.png" width="38" height="38" alt="">%BRAND_NAME%</strong><a href="/play">Puzzles</a></header>
+<h1>Play chess</h1>
+<nav aria-label="Opponent"><button id="computer" aria-pressed="true">Computer</button><button id="together" aria-pressed="false">Two players</button></nav>
+<div id="restart" hidden><p>Replace the current game?</p><button id="cancel">Keep playing</button><button id="confirm">Start over</button></div>
+<p id="turn" role="status">Preparing the board…</p>
+<noscript>Chess needs JavaScript. <a href="/play">Try puzzles without JavaScript</a>.</noscript>
+<div id="promote" hidden><button value="q">Queen</button><button value="r">Rook</button><button value="b">Bishop</button><button value="n">Knight</button><button>Cancel</button></div>
+<div id="board" role="group" aria-label="Chessboard. Use arrow keys to move and Enter to select. White starts at the bottom."></div>
+<p id="moves" aria-live="polite"></p>
+<div class="row actions"><button id="undo" disabled>Undo</button><button id="new">New game</button></div>
+<footer><p>Play against a beginner computer or share this device. Moves stay on this page. Leaving or refreshing ends the game.</p>
+<a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/chess-license.txt">Chess rules license</a></footer>
+</main>
+<script type="module" src="/local-chess.js"></script>
+</body></html>

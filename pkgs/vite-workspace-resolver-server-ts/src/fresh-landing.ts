@@ -168,6 +168,17 @@ function freshLandingBodyTags(
   ];
 }
 
+function deferAccountScripts(tags: HtmlTagDescriptor[]): HtmlTagDescriptor[] {
+  return tags.map((tag) =>
+    tag.tag === 'script' && typeof tag.children === 'string'
+      ? {
+          ...tag,
+          children: `document.addEventListener("online-play",function(){${tag.children}},{once:true});`,
+        }
+      : tag
+  );
+}
+
 export function transformFreshLandingDocument(
   html: string,
   rendered: FreshLandingMarkup,
@@ -204,18 +215,23 @@ export function transformFreshLandingDocument(
     },
     injectTo: 'head',
   }));
+  const tags = [
+    styleTag,
+    ...fontTags,
+    ...freshLandingBodyTags(rendered),
+    ...appPreloadTagsAfterStylesheets(extracted.html, appPreloads),
+  ];
   return {
     html: extracted.html,
-    tags: [
-      styleTag,
-      ...fontTags,
-      ...freshLandingBodyTags(rendered),
-      ...appPreloadTagsAfterStylesheets(extracted.html, appPreloads),
-    ],
+    tags: html.includes('data-play-choice') ? deferAccountScripts(tags) : tags,
   };
 }
 
-function parseLandingMarkup(raw: string): FreshLandingMarkup {
+type PrerenderedSite = FreshLandingMarkup & {
+  readonly documents: Record<string, string>;
+};
+
+function parseLandingMarkup(raw: string): PrerenderedSite {
   const parsed: unknown = JSON.parse(raw);
   if (
     typeof parsed !== 'object' ||
@@ -227,7 +243,31 @@ function parseLandingMarkup(raw: string): FreshLandingMarkup {
   ) {
     throw new Error('fresh-landing prerender returned invalid payload');
   }
-  return { compact: parsed.compact, wide: parsed.wide };
+  return {
+    compact: parsed.compact,
+    wide: parsed.wide,
+    documents: parseDocuments(parsed),
+  };
+}
+
+function parseDocuments(parsed: object): Record<string, string> {
+  if (
+    !('documents' in parsed) ||
+    !parsed.documents ||
+    typeof parsed.documents !== 'object'
+  )
+    throw new Error('Missing public documents');
+  const documents: Record<string, string> = {};
+  for (const [file, html] of Object.entries(parsed.documents)) {
+    if (
+      !/^[a-z-]+\.html$/.test(file) ||
+      file === 'index.html' ||
+      typeof html !== 'string'
+    )
+      throw new Error('Invalid public document');
+    documents[file] = html;
+  }
+  return documents;
 }
 
 function renderFreshLandingMarkup(args: {
@@ -238,7 +278,7 @@ function renderFreshLandingMarkup(args: {
   readonly cssModules: Readonly<
     Record<string, Readonly<Record<string, string>>>
   >;
-}): FreshLandingMarkup {
+}): PrerenderedSite {
   const dir = mkdtempSync(join(tmpdir(), 'fresh-landing-css-'));
   const mapPath = join(dir, 'css-modules.json');
   try {
@@ -282,6 +322,7 @@ export function freshLandingHtml(options: {
 }): Plugin {
   const cssModules: Record<string, Record<string, string>> = {};
   let base = '/';
+  let rendered: PrerenderedSite;
   return {
     name: 'fresh-landing-html',
     apply: 'build',
@@ -297,6 +338,11 @@ export function freshLandingHtml(options: {
         cssModules[cleanId] = parsed;
       }
       return null;
+    },
+    renderStart() {
+      rendered = renderFreshLandingMarkup({ ...options, cssModules });
+      for (const [fileName, source] of Object.entries(rendered.documents))
+        this.emitFile({ type: 'asset', fileName, source });
     },
     generateBundle(_options, bundle) {
       for (const item of Object.values(bundle)) {
@@ -320,13 +366,6 @@ export function freshLandingHtml(options: {
               BODY_FONT_PRELOAD_PATTERN.test(item.fileName)
           )
           .map((item) => `${base}${item.fileName}`);
-        const rendered = renderFreshLandingMarkup({
-          repoRoot: options.repoRoot,
-          preload: options.preload,
-          entry: options.entry,
-          env: options.env,
-          cssModules,
-        });
         return transformFreshLandingDocument(html, rendered, extraFonts);
       },
     },

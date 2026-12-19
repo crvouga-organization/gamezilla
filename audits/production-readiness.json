@@ -1,0 +1,91 @@
+{
+  "reviewed": "2026-12-19",
+  "decision": "Hold worldwide promotion and paid acquisition",
+  "scope": "Web release candidate. No production rollout, store submission, ad spend or legal sign-off.",
+  "campaign": {
+    "destinationAfterRelease": "https://www.gamezilla.app/play",
+    "draftCopy": "Can you find the winning move? Try three quick tic-tac-toe puzzles in your browser. No account or download required.",
+    "creative": "Show one of the three actual puzzle boards using the released build. Keep personal information out of the recording. Verify creative and targeting against the rules for each market.",
+    "audience": "Proposed initial Instagram campaign for parents and guardians in one approved market. The product audience includes children. Do not direct paid ads to children.",
+    "measurement": "No campaign pixel or conversion API added. Reassess disclosures and consent before introducing tracking.",
+    "reference": "https://business-auth.facebook.com/business/learn/lessons/advertising-standards-best-practices",
+    "chessOption": {
+      "destinationAfterRelease": "https://www.gamezilla.app/local-chess",
+      "draftCopy": "Your move. Play the computer or share a chessboard with a friend on one device. No account needed."
+    }
+  },
+  "openChecks": [
+    {
+      "owner": "Release engineering",
+      "evidence": "Passing release workflow for the final commit. Verify a backup restore, the previous deployable version, alert delivery and rollback. Check production responses for /play, /privacy, /terms and /delete-account with both HTML and wildcard Accept headers. Verify the social image and start link.",
+      "stop": "Pause ads if the destination fails, sign-in or payments break, or user data is lost."
+    },
+    {
+      "owner": "Product QA",
+      "evidence": "Record device, OS, browser and outcome in Instagram on iOS and Android, Safari and Chrome. From a fresh session play a puzzle, invite a friend, reconnect after network loss, and verify account recovery. Check keyboard, screen reader, zoom, reduced motion and low bandwidth. Verify each advertised language and territory. The current translation catalog targets English."
+    },
+    {
+      "owner": "Operator",
+      "evidence": "Cloudflare reports a verified operator destination, an enabled privacy@gamezilla.app forwarding rule and ready email routing. Confirm real inbound delivery, replies, escalation and monitoring before release. The public documents retain the original contact as a backup."
+    },
+    {
+      "owner": "Privacy lead and counsel",
+      "evidence": "Confirm the operator, monitored contact, effective dates, recipients, purposes, legal bases, international transfer mechanisms, processor contracts, retention including backups, rights deadlines, and incident response for each market. Check the remaining staff presence view and access logs. Verify old live frames have expired. Exercise export, deletion and recovery-copy erasure using controlled accounts.",
+      "reference": "https://eur-lex.europa.eu/legal-content/ENG/ALL/?uri=celex%3A32016R0679"
+    },
+    {
+      "owner": "Product and child safety leads",
+      "evidence": "Obtain a child-directed or mixed-audience assessment by territory. Inspect the main app from a fresh install, deep link, new browser and existing session before any age decision. Review guest and device IDs, diagnostics, storage and live activity. Apply child protections by default where required. Do not treat a self-declared age or parent checkbox as verified parental consent. Where consent is required, implement parental notice, verifiable consent, refusal and withdrawal, parent access and deletion, and enforce restrictions server-side for all online entry points. Restrict discovery, invitations, public profiles, purchases and communication for minors. Test blocking, report delivery, escalation, appeals and removal with staffed response coverage.",
+      "references": [
+        "https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions",
+        "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/7-default-settings/"
+      ]
+    },
+    {
+      "owner": "Billing operations",
+      "evidence": "For every enabled platform and currency, verify taxes, renewal terms, cancellation, withdrawal and refunds. Prove a provider retry after deletion prevents further charges. Confirm merchant and store availability by territory."
+    },
+    {
+      "owner": "Rights counsel",
+      "evidence": "Check product and individual game names, including Battleship, Connect Four and Quoridor, in proposed territories. Verify redistribution rights, in-product attribution and license delivery for artwork, sounds, fonts, levels, code and ad creative against THIRD_PARTY_NOTICES.md."
+    },
+    {
+      "owner": "Mobile release leads",
+      "evidence": "Reconcile native and SDK data collection with store disclosures. The iOS manifest lists email, user ID, crash and performance data. Check gameplay, device IDs, purchases, reports and live activity against actual transmission and linkage. Confirm the external deletion URL works without installation and submit it to Play Console. Verify store payment rules, age ratings and moderation before native distribution.",
+      "references": [
+        "https://developer.apple.com/app-store/review/guidelines/",
+        "https://support.google.com/googleplay/android-developer/answer/13327111?hl=en"
+      ]
+    }
+  ],
+  "audience": "Gamezilla is intended for all ages, including children under 13. Anyone can choose local chess or puzzles immediately. Online play is limited to self-declared adults on the web entry screen. This is not server-side age assurance or verified parental consent. Native entry, hosting, connection logs, service workers, external sign-in and linked destinations still need review.",
+  "entryPointReview": [
+    {
+      "entry": "Direct /play visit",
+      "expected": "Only HTML and first-party artwork. Use a clean profile and a returning profile. Confirm no app boot, cookies, analytics, external pixels, or user-specific storage on page load or when revealing moves. Verify edge logging and retention independently."
+    },
+    {
+      "entry": "/local-chess",
+      "expected": "Check a fresh session, returning device and Instagram browser. Play a computer game and a two-player game, including undo, promotion, mate and new game. Confirm the only required files are the page, the board script and the brand image. Moves must stay in memory only, without chat, payments, storage, activity reporting or app boot."
+    },
+    {
+      "entry": "Root, deep links, account, legal-page exits and native apps",
+      "expected": "Treat these as online entry points. Verify behavior before guest provisioning, bug reporting, synchronization and live activity. Test an unknown-age visitor, a child, denied consent, expired or revoked consent, a shared device and an offline reconnection. A term in the policy does not enforce these boundaries."
+    },
+    {
+      "entry": "Instagram campaign",
+      "expected": "Keep paused until review. Verify redirects and in-app navigation with campaign parameters. Check no parameters reach contact links. Use only released features and a reviewed parent audience. Save the exact creative and landing version with the approval evidence."
+    }
+  ],
+  "competitorReferences": [
+    "https://support.chess.com/en/articles/11070988-why-do-i-need-parental-consent",
+    "https://www.chesskid.com/",
+    "https://lichess.org/page/kid-mode"
+  ],
+  "localVerification": {
+    "webBuild": "The Gamezilla build passed the API origin, bundle size, public page and deploy revision checks. The placeholder identity was rejected. Confirm the operator and the final deployment identity before publication.",
+    "functional": "49 targeted tasks across 16 packages passed, including 41 cache hits. The web app had 315 passing unit tests across its three groups. The multiplayer regression confirmed that a resignation remains visible and the resulting chess record opens correctly. Storybook built separately.",
+    "browser": "The 33 chessboard browser contracts passed with the installed sandboxed Chrome 158. Local HTTP smoke tests checked the six public pages at widths of 320, 390 and 1280 px with an Instagram campaign parameter, the production content security policy, empty cookies and web storage, and no horizontal overflow. Chess moves and undo worked. This does not cover mobile hardware, Instagram, edge logging, or production response routing.",
+    "limits": "The host interrupted two repository-wide release runs. The pinned Chrome 154 could not start its sandbox here. Obtain a complete successful release run with the pinned renderer and verify device results before rollout. Solid reactive-read warnings remain in test output."
+  }
+}

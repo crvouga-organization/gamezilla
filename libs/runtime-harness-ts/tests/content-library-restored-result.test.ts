@@ -15,7 +15,12 @@ const SAVED: readonly [string, string] = [
 
 const SCREENS: Record<string, readonly string[]> = {
   solved: ['content-attempt', SAVED[0], RESULT_CLOSE, Handles.navBack],
-  attempt: ['content-attempt', SAVED[0], Handles.navBack],
+  attempt: [
+    'content-attempt',
+    SAVED[0],
+    'content-open-progress',
+    Handles.navBack,
+  ],
   choices: [Handles.gameChoices, Handles.gameChoice('puzzle-history')],
   history: ['content-library', 'content-library-history', Handles.navBack],
 };

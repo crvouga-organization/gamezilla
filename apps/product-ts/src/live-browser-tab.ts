@@ -31,10 +31,24 @@ export type LiveBrowserView = BunWebView &
   CdpSession &
   EventTarget & { readonly url: string };
 
+export function adultJourneyEntry(webOrigin: string): string {
+  return `
+    if (window === window.top && location.origin === ${JSON.stringify(new URL(webOrigin).origin)}) {
+      document.addEventListener('DOMContentLoaded', () => {
+        const entry = document.querySelector('[data-play-choice]');
+        if (!entry) return;
+        entry.querySelector('summary')?.click();
+        entry.querySelector('[data-online-choice]')?.click();
+      }, { once: true });
+    }
+  `;
+}
+
 async function prepareLiveBrowserCdp(
   runCdp: CdpSession['cdp'],
   viewport: { readonly width: number; readonly height: number },
-  capture: 'phone' | 'desktop' | undefined
+  capture: 'phone' | 'desktop' | undefined,
+  webOrigin: string
 ): Promise<void> {
   if (capture) {
     await runCdp('Emulation.setDeviceMetricsOverride', {
@@ -45,6 +59,9 @@ async function prepareLiveBrowserCdp(
   }
   await runCdp('Page.addScriptToEvaluateOnNewDocument', {
     source: LIVE_CRASH_EVIDENCE_SCRIPT,
+  });
+  await runCdp('Page.addScriptToEvaluateOnNewDocument', {
+    source: adultJourneyEntry(webOrigin),
   });
   await runCdp('Network.enable');
 }
@@ -139,7 +156,7 @@ export async function openBrowserTab(
   const runCdp: CdpSession['cdp'] = (method, params) =>
     enqueueCdp(() => view.cdp(method, params));
   await view.navigate('about:blank');
-  await prepareLiveBrowserCdp(runCdp, viewport, capture);
+  await prepareLiveBrowserCdp(runCdp, viewport, capture, target.webOrigin);
   const layout = await watchViewLayout(view, runCdp, target.webOrigin);
   const frames = await watchViewFrames(
     view,

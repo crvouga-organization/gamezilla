@@ -31,9 +31,9 @@ terms:
     forms: [activities]
   - term: watch live
     definition: >-
-      Follow, from the User Observatory, what someone online now sees in the
-      app as it changes: their place in the app and what is shown there.
-      Anyone online now can be watched live, a person or a Synthetic User.
+      Follow a person's current place and activity in the app from the
+      User Observatory. Only a Synthetic User can share its screen.
+      A person's screen is never shared.
       Watching live stops when they are no longer online now.
     forms: [watches live, watching live, watched live]
     published: true

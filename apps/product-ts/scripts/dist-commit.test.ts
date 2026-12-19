@@ -8,6 +8,7 @@ import { webOrigin } from '@libs/product-identity-shared-ts/brand-hosts';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { assertDistBuiltFor } from './dist-commit';
 import { packageMobileUpdate } from './mobile-update';
+import { assertPublicPages } from './public-pages';
 
 const COMMIT = '0123456789abcdef0123456789abcdef01234567';
 
@@ -56,5 +57,28 @@ test('a mobile update identifies the native release and checksums the exact arch
   } finally {
     removeTree(mobile);
     removeTree(web);
+  }
+});
+
+test('production rejects missing documents, app fallbacks and placeholder contacts', () => {
+  const built = dist(COMMIT);
+  const brand = {
+    domain: 'games.tld',
+    securityContact: 'mailto:legal@games.tld',
+  };
+  try {
+    expect(() =>
+      assertPublicPages(built, {
+        ...brand,
+        securityContact: 'mailto:legal@games.example',
+      })
+    ).toThrow('public domain and contact');
+    expect(() => assertPublicPages(built, brand)).toThrow('play.html');
+    writeFileSync(join(built, 'play.html'), '<script src="app.js"></script>');
+    expect(() => assertPublicPages(built, brand)).toThrow(
+      'Invalid production page'
+    );
+  } finally {
+    removeTree(built);
   }
 });

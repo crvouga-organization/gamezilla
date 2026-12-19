@@ -31,9 +31,15 @@ const FRAME = { html: '<body><p>Spaces</p></body>', capturedAtMs: 1 };
 
 async function openWatching(
   caller: Caller = 'granted',
-  permissions?: readonly AppPermission[]
+  permissions?: readonly AppPermission[],
+  kind: 'person' | 'synthetic' = 'synthetic'
 ) {
   const population = testPopulation();
+  if (kind === 'synthetic')
+    population.syntheticUsers.set(BOB.accountId, {
+      id: 'bot-bob',
+      paused: false,
+    });
   const engine = await slot.open({
     caller,
     ...(permissions === undefined ? {} : { permissions }),
@@ -66,6 +72,48 @@ async function sessionRead(sessionId: string): Promise<LiveSessionResult> {
 }
 
 describe('observatory.watchLiveSession, an authorized operator watches someone online now', () => {
+  test('a person shares presence without a screen capture lease', async () => {
+    const { population, sessionId } = await openWatching(
+      'granted',
+      undefined,
+      'person'
+    );
+    await watch(sessionId);
+    expect(await slot.current().live.heartbeat(BOB, BROWSING)).toEqual({
+      watched: false,
+    });
+    expect(await slot.current().live.frame(BOB, FRAME)).toBe(false);
+    expect(await sessionRead(sessionId)).toMatchObject({
+      online: true,
+      entry: { kind: 'person', place: 'spaces' },
+      frame: null,
+    });
+    expect(population.watchesStarted()).toEqual([]);
+    expect(
+      await slot
+        .current()
+        .db.query(sql<{ id: string }>`SELECT id FROM population_live_watches`)
+    ).toEqual([]);
+  });
+
+  test('a previous lease and saved frame cannot expose a person', async () => {
+    const { population, sessionId } = await openWatching();
+    await watch(sessionId);
+    expect(await slot.current().live.frame(BOB, FRAME)).toBe(true);
+    population.syntheticUsers.clear();
+    expect(await slot.current().live.heartbeat(BOB, BROWSING)).toEqual({
+      watched: false,
+    });
+    expect(await slot.current().live.frame(BOB, FRAME)).toBe(false);
+    expect(await sessionRead(sessionId)).toMatchObject({
+      online: true,
+      entry: { kind: 'person' },
+      frame: null,
+    });
+  });
+});
+
+describe('screen sharing by automated accounts', () => {
   test('watching starts the lease, the app is told, and the watch is recorded once', async () => {
     const { population, sessionId } = await openWatching();
     const first = await watch(sessionId);
@@ -93,7 +141,7 @@ describe('observatory.watchLiveSession, an authorized operator watches someone o
     expect(await slot.current().live.frame(BOB, FRAME)).toBe(true);
     expect(await sessionRead(sessionId)).toMatchObject({
       online: true,
-      entry: { username: '', kind: 'person', accountId: BOB.accountId },
+      entry: { username: '', kind: 'synthetic', accountId: BOB.accountId },
       frame: { html: FRAME.html },
     });
     slot.current().clock.advance(LIVE_WATCH_LEASE_MS + 1);
