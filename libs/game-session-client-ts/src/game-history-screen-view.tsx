@@ -378,7 +378,8 @@ function HistorySearchTips(props: { records: readonly GameHistoryRow[] }) {
       >
         <Trans>
           Find opponents rated 1600 or higher with 1600+, or 1600 or lower with
-          1600-.
+          1600-. Use 1400..1600 for a range. Add a move sequence or @name after
+          the rating to narrow your search.
         </Trans>{' '}
       </Show>
       <Show when={props.records.some((row) => row.notation?.length)}>

@@ -7,30 +7,53 @@ import type {
 } from './game-history-screen-view';
 import { historyMoveIndex, type historyNotation } from './history-notation';
 
-function searchableText(
+function searchablePlayers(
   record: GameHistoryRow,
   names?: ReadonlyMap<string, string>
-): string {
+) {
   const players = record.players.map((player) => {
     if (player.person !== '')
       return names?.get(player.person) ?? player.plainName;
     if (player.bot) return t`Bot`;
     return player.local ? t`Player on this device` : '';
   });
-  return players.join(' ').normalize('NFC').toLowerCase();
+  return players.map((name) => name.normalize('NFC').toLowerCase());
 }
 
 function ratingRange(term: string) {
-  const match = /^(\d{3,4})([+-])$/.exec(term);
+  const match = /^(\d{3,4})(?:([+-])|\.\.(\d{3,4}))(?: |$)/.exec(term);
   if (!match) return null;
-  const threshold = Number(match[1]);
-  return (row: GameHistoryRow) =>
-    row.outcome !== null &&
-    row.players.some((player) => {
-      if (!player.rating) return false;
-      const value = Number(player.rating.replace(/\?$/, ''));
-      return match[2] === '+' ? value >= threshold : value <= threshold;
-    });
+  const low = match[2] === '-' ? 0 : Number(match[1]);
+  const high = match[2] === '+' ? Infinity : Number(match[3] ?? match[1]);
+  return {
+    length: match[0].length,
+    accepts: (rating: string | null | undefined) => {
+      if (!rating) return false;
+      const value = Number(rating.replace(/\?$/, ''));
+      return low <= value && value <= high;
+    },
+  };
+}
+
+function searchCriteria(term: string) {
+  const period = dateFilter(term);
+  const query = term.slice(period?.length ?? 0);
+  const range = ratingRange(query);
+  const original = query.slice(range?.length ?? 0);
+  const playerOnly = original.startsWith('@');
+  const text = original.replace(/^@/, '').toLowerCase();
+  const opponents = (row: GameHistoryRow, names: readonly string[]) => {
+    if (!range) return names;
+    if (row.outcome === null) return [];
+    return names.filter((_, i) => range.accepts(row.players[i]?.rating));
+  };
+  function matchingPlayers(row: GameHistoryRow, names: readonly string[]) {
+    const players = opponents(row, names);
+    if (range && !players.length) return null;
+    if (playerOnly && !players.some((name) => name.includes(text))) return null;
+    return players;
+  }
+  return { period, matchingPlayers, playerOnly, text, original };
 }
 
 function localDayIndex() {
@@ -85,40 +108,25 @@ export function useHistorySearch(
   const term = createMemo(() =>
     query().trim().replace(/\s+/g, ' ').normalize('NFC')
   );
-  const date = createMemo(() => dateFilter(term()));
-  const remaining = createMemo(() =>
-    term()
-      .slice(date()?.length ?? 0)
-      .trim()
-  );
   const moves = historyMoveIndex();
   const localDay = localDayIndex();
   const index = createMemo(() =>
-    props.records.map((record) => searchableText(record, props.names))
+    props.records.map((record) => searchablePlayers(record, props.names))
   );
   const matches = createMemo(() => {
     if (!term())
       return type?.active()
         ? props.records.filter(type.accepts)
         : props.records;
-    const period = date();
-    const playerOnly = remaining().startsWith('@');
-    const text = remaining().replace(/^@/, '').toLowerCase();
-    const needle = { text, original: remaining() };
-    const filter = playerOnly
-      ? (_row: GameHistoryRow, i: number) => index()[i]?.includes(text)
-      : ratingRange(text);
+    const needle = searchCriteria(term());
+    const { period } = needle;
     return props.records.flatMap((row, i) => {
       if (type && !type.accepts(row)) return [];
       if (period && !period.matches(localDay(row))) return [];
-      if (!text) return [row];
-      if (filter) return filter(row, i) ? [row] : [];
-      return matchRecord(
-        row,
-        needle,
-        index()[i] ?? '',
-        moves(row.notation, row.numbered)
-      );
+      const names = needle.matchingPlayers(row, index()[i] ?? []);
+      if (!names) return [];
+      if (needle.playerOnly || !needle.text) return [row];
+      return matchRecord(row, needle, names, moves(row.notation, row.numbered));
     });
   });
   const totals = createMemo(() => {
@@ -131,7 +139,7 @@ export function useHistorySearch(
 function matchRecord(
   row: GameHistoryRow,
   needle: { text: string; original: string },
-  players: string,
+  players: readonly string[],
   find: ReturnType<typeof historyNotation> | undefined
 ): GameHistoryRow[] {
   const { text, original } = needle;
@@ -140,7 +148,7 @@ function matchRecord(
   );
   if (matchingPly !== undefined) return [{ ...row, matchingPly }];
   const ending = row.label.normalize('NFC').toLowerCase();
-  return players.includes(text) ||
+  return players.some((name) => name.includes(text)) ||
     row.clock?.normalize('NFC').toLowerCase() === text ||
     row.variant?.normalize('NFC').toLowerCase().includes(text) ||
     ending.includes(text)

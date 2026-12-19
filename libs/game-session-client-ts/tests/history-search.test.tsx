@@ -39,9 +39,7 @@ test('merged history honors time zones and keeps undated games last', () => {
   ).toEqual([3, 1, 2, 0]);
 });
 
-function mountHistory(width: number, bookmarks?: SavedGames, numbered = false) {
-  const clock = createHarnessClock();
-  const opened: string[] = [];
+function historyRows(numbered: boolean, extraOpponent: boolean) {
   const records: GameHistoryRow[] = (
     ['won', 'lost', 'draw', 'cancelled', null, 'won'] as const
   ).map((outcome, id) => ({
@@ -64,6 +62,33 @@ function mountHistory(width: number, bookmarks?: SavedGames, numbered = false) {
       },
     ],
   }));
+  if (extraOpponent && records[0]) {
+    records[0] = {
+      ...records[0],
+      players: [
+        ...records[0].players,
+        {
+          person: 'kai',
+          plainName: 'Kai',
+          rating: '1300',
+          local: false,
+          bot: false,
+        },
+      ],
+    };
+  }
+  return records;
+}
+
+function mountHistory(
+  width: number,
+  bookmarks?: SavedGames,
+  numbered = false,
+  extraOpponent = false
+) {
+  const clock = createHarnessClock();
+  const opened: string[] = [];
+  const records = historyRows(numbered, extraOpponent);
   renderWithI18n(() => (
     <ClockProvider clock={clock.clock} timers={clock.timers}>
       <TaskContext scope="content" viewport={{ width, height: 760 }}>
@@ -320,4 +345,35 @@ test('other game archives explain move search without offering chess notation', 
   flush();
   expect(screen.getByText(/Enter consecutive moves/)).toBeTruthy();
   expect(screen.queryByText(/Include move numbers/)).toBeNull();
+});
+
+test('filter opponent ratings by range with a date and a numbered move on a phone', () => {
+  const { opened, search } = mountHistory(320, undefined, true);
+  search('1422..1623');
+  expect(screen.getAllByTestId('game-history-record')).toHaveLength(5);
+  search('1623..1422');
+  expect(screen.queryAllByTestId('game-history-record')).toHaveLength(0);
+  search('1600+ @jordan');
+  expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
+  search('1422- @Jordan');
+  expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
+  search('1623..1700 5+0');
+  expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
+  search('2026-02 1400..1421 1...e5');
+  expect(screen.queryAllByTestId('game-history-record')).toHaveLength(0);
+  search('2026-02 1400..1500 1...e5 2.Nf3!');
+  fireEvent.click(screen.getByTestId('game-history-record'));
+  expect(opened).toEqual(['1@3']);
+});
+
+test('a multiplayer name and rating must belong to the same opponent', () => {
+  const { search } = mountHistory(1280, undefined, false, true);
+  for (const query of ['1300..1400 @Kai', '1300- kai', '1623+ @Jordan']) {
+    search(query);
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
+  }
+  for (const query of ['1500+ @Kai', '1500+ kai', '1300- @Jordan']) {
+    search(query);
+    expect(screen.queryAllByTestId('game-history-record')).toHaveLength(0);
+  }
 });

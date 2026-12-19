@@ -64,10 +64,13 @@ async function replayAndReturn(
   await record.expect.visible();
 }
 
-async function playBlitz(s: OpenHarness) {
+async function playBlitz(
+  s: OpenHarness,
+  id: 'connect-four' | 'chess' = 'connect-four'
+) {
   await s.apply(signInWithGoogle, 'bob');
   await s.apply(claimActorUsername, 'bob');
-  const game = turnConformanceGameOf({ id: 'connect-four' }, 'rating history');
+  const game = turnConformanceGameOf({ id }, 'rating history');
   await finishedAt(
     {
       s,
@@ -96,6 +99,48 @@ async function playBlitz(s: OpenHarness) {
   );
   return publicPosition(final);
 }
+
+test('signed-in Chess history combines opponent rating at the start with numbered moves and opens the matched ply', async () => {
+  await using s = await openConformanceHarness();
+  const final = await playBlitz(s, 'chess');
+  const game = turnConformanceGameOf({ id: 'chess' }, 'rating history');
+  const first = publicPosition(
+    playedRulesOf(game).replay(game.fixtures.firstSideVictory, 1)
+  );
+  const name = await s.read(actorUsername, 'bob');
+  await s.read(bringToFront, 'alice');
+  await s.apply(openGameHistory, 'alice');
+  const alice = await s.read(actorUi, 'alice');
+  const search = alice.get('game-history-search');
+  const record = alice.get('game-history-record');
+  await record.expect.text(name, { exact: false });
+  await record.expect.text('1500?', { exact: false });
+  for (const query of [
+    '1501..1600 1.e4 e5',
+    '1450..1500 1.e4 c5',
+    '1450..1500 2.e4 e5',
+  ]) {
+    await search.input(query);
+    await record.expect.hidden();
+    await search.clear();
+    await record.expect.visible();
+  }
+  for (const [query, ply, position] of [
+    ['1450..1500 1.e4 e5', 2, final],
+    ['1500..1600 1.e4', 1, first],
+  ] as const) {
+    await search.input(query);
+    await record.expect.text('Move ' + ply, { exact: false });
+    await record.expect.text(name, { exact: false });
+    await s.apply(openGameHistoryRecord, 'alice');
+    expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(position);
+    if (await alice.get('companion-review-report').isVisible())
+      await alice.key('escape');
+    await alice.get(Handles.navBack).tap();
+    await record.expect.text('Move ' + ply, { exact: false });
+    await search.clear();
+  }
+}, 120_000);
 
 async function reviewByPlayer(s: OpenHarness, final: string) {
   const bob = present(await s.read(signedInAccountOf, 'bob'), 'Bob’s account');
