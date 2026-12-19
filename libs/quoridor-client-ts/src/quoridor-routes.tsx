@@ -112,7 +112,7 @@ export function RouteControls(props: {
       </Section>
       <Show when={props.routes.player() !== null}>
         <Show when={history().length > 1}>
-          <Narrative purpose="distance">{t`South’s lead over the nearest rival: ${lead()} steps`}</Narrative>
+          <Narrative purpose="distance">{t`South’s lead over the nearest rival (steps): ${lead()}`}</Narrative>
           <RouteChart leads={history()} />
         </Show>
         <Narrative purpose="distance">{t`Steps left, ignoring pawns. Tap the selected route to hide.`}</Narrative>

@@ -148,7 +148,7 @@ export function trialAction(
   const game = decodeQuoridor(position);
   if (!validTurn(start, game, trial)) return null;
   const rounds = trialRounds(game, start);
-  if (action === 'undo' && rounds > 0 && trial !== 'detour' && trial !== 'trap')
+  if (action === 'undo' && rounds > 0)
     return encodeQuoridor(
       replayQuoridor(
         game.mode,
