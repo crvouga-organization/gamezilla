@@ -12,6 +12,7 @@ import {
   type Entry,
   MAX_PLIES,
   type StudyBook,
+  sameLine,
   startsWith,
 } from './study-book';
 import { play, type StudyMove, squares, trace } from './study-lines';
@@ -346,6 +347,14 @@ export function useStudySession(session: Session, book: StudyBook) {
     },
     status: createMemo(() => situation(state.fen())),
     ...drill,
+    nextReview: () => {
+      if (!state.rehearsal || !drill.done() || drill.assisted()) return;
+      const path = state.path();
+      const line = book
+        .entries()
+        .find((entry) => entry.result === 'branch' && sameLine(entry, path));
+      return line?.schedule?.[state.flipped() ? 'black' : 'white']?.due;
+    },
     practice: session.practice,
     browse: (direction: 'back' | 'start' | 'forward' | 'end') => {
       if (session.practice) {

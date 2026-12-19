@@ -1,5 +1,6 @@
 import { parseFen } from '@pkgs/chess-rules-shared-ts/fen';
 import { parseUci } from '@pkgs/chess-rules-shared-ts/uci';
+import { useClock } from '@pkgs/clock-client-ts/solid';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import {
   type KvStateSetter,
@@ -29,6 +30,7 @@ export type TrainingSide = 'white' | 'black';
 type Outcome = 'mastered' | 'review';
 export type Entry = StudyPath & {
   readonly training?: Readonly<Partial<Record<TrainingSide, Outcome>>>;
+  readonly schedule?: Schedule;
   readonly notes?: Notes;
   readonly lineName?: string;
   readonly result: 'branch' | 'retry' | 'solved';
@@ -64,7 +66,73 @@ function isEntry(value: unknown): value is Entry {
   );
 }
 
-function validTraining(value: unknown) {
+const INTERVALS = [1, 3, 7, 14, 30] as const;
+const DAY = 86_400_000;
+
+type Review = {
+  readonly days: (typeof INTERVALS)[number];
+  readonly due: number;
+};
+type Schedule = Readonly<Partial<Record<TrainingSide, Review>>>;
+
+function validReview(value: unknown) {
+  if (!value || typeof value !== 'object') return false;
+  if (!('days' in value) || !('due' in value)) return false;
+  return (
+    INTERVALS.some((days) => days === value.days) &&
+    typeof value.due === 'number' &&
+    Number.isSafeInteger(value.due) &&
+    value.due >= 0 &&
+    Number.isFinite(new Date(value.due).getTime())
+  );
+}
+
+function validSchedule(
+  schedule: unknown,
+  training: NonNullable<Entry['training']>
+) {
+  if (!schedule || typeof schedule !== 'object' || Array.isArray(schedule))
+    return false;
+  return Object.entries(schedule).every(
+    ([side, review]) =>
+      (side === 'white' || side === 'black') &&
+      training[side] === 'mastered' &&
+      validReview(review)
+  );
+}
+
+function trainLine(
+  line: Entry,
+  side: TrainingSide,
+  status: Outcome,
+  now: number
+): Entry {
+  const { schedule, ...rest } = line;
+  const training = { ...line.training, [side]: status };
+  if (status === 'review') {
+    if (line.training?.[side] === status) return line;
+    const remaining = { ...schedule };
+    delete remaining[side];
+    return Object.keys(remaining).length
+      ? { ...rest, training, schedule: remaining }
+      : { ...rest, training };
+  }
+  const prior = schedule?.[side];
+  if (prior && now < prior.due) return line;
+  const days = prior
+    ? (INTERVALS[INTERVALS.indexOf(prior.days) + 1] ?? prior.days)
+    : 1;
+  const due = Math.floor(now) + days * DAY;
+  return {
+    ...rest,
+    training,
+    schedule: { ...schedule, [side]: { due, days } },
+  };
+}
+
+function validTraining(
+  value: unknown
+): value is NonNullable<Entry['training']> {
   return (
     !!value &&
     typeof value === 'object' &&
@@ -77,12 +145,16 @@ function validTraining(value: unknown) {
   );
 }
 
+function validHistory(value: object, result: unknown) {
+  if (!('training' in value)) return !('schedule' in value);
+  if (result !== 'branch' || !validTraining(value.training)) return false;
+  return (
+    !('schedule' in value) || validSchedule(value.schedule, value.training)
+  );
+}
+
 function validDetails(value: object, result: unknown, plies: number) {
-  if (
-    'training' in value &&
-    (result !== 'branch' || !validTraining(value.training))
-  )
-    return false;
+  if (!validHistory(value, result)) return false;
   if (
     'lineName' in value &&
     (result !== 'branch' || !validLineName(value.lineName))
@@ -264,23 +336,6 @@ export function continuations(
   return [...choices].flatMap((action) => play(fen, action) ?? []);
 }
 
-function recordTraining(
-  book: readonly Entry[],
-  path: StudyPath,
-  side: TrainingSide,
-  status: Outcome
-) {
-  const match = book.find(
-    (item) => item.result === 'branch' && sameLine(item, path)
-  );
-  if (!match || match.training?.[side] === status) return book;
-  return book.map((item) =>
-    item === match
-      ? { ...item, training: { ...item.training, [side]: status } }
-      : item
-  );
-}
-
 const studyKey = asKeyword('chess.study/lines-v1');
 type Book = readonly Entry[];
 
@@ -415,6 +470,7 @@ function useStudyStorage() {
 }
 
 export function useStudyBook() {
+  const clock = useClock();
   const { write, latestEntries, ...storage } = useStudyStorage();
   const { entries } = storage;
   return {
@@ -435,8 +491,13 @@ export function useStudyBook() {
     },
     train: (path: StudyPath, side: TrainingSide, status: Outcome) => {
       const current = latestEntries();
-      const next = recordTraining(current, path, side, status);
-      if (next !== current) write(next);
+      const match = current.find(
+        (item) => item.result === 'branch' && sameLine(item, path)
+      );
+      if (!match) return;
+      const updated = trainLine(match, side, status, clock.now());
+      if (updated !== match)
+        write(current.map((item) => (item === match ? updated : item)));
     },
     annotate: (path: StudyPath, note: MoveNote) =>
       write((book) => editNote(book, path, note)),

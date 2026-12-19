@@ -245,6 +245,7 @@ test('rehearsal updates in the same render batch preserve both sides and annotat
         ...line,
         notes: { 2: note('Counterattack') },
         training: { white: 'review', black: 'mastered' },
+        schedule: { black: { days: 1, due: 86_400_000 } },
       },
     ]);
   } finally {

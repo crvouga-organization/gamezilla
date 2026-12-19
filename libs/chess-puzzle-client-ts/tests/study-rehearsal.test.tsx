@@ -97,6 +97,7 @@ test('rehearse every variation, count clean lines only and preserve the annotate
     (importPgn(source) ?? []).map((line) => ({
       ...line,
       training: { white: 'mastered' },
+      schedule: { white: { days: 1, due: expect.any(Number) } },
     }))
   );
   restored.close();
@@ -352,5 +353,66 @@ test('extending a mastered line retains its name and notes but requires practici
     ]);
   } finally {
     saved.close();
+  }
+});
+
+const day = 86_400_000;
+
+test('only a completed line returns when due, including after reload and early practice', async () => {
+  const run = await rehearsal('White', '1. e4 (1. d4) *');
+  try {
+    run.move('e2e4');
+    expect(run.view.getByText(/^Next review ·/)).toBeTruthy();
+    run.click('Analyze');
+    await run.details();
+    run.view.clock.advance(day / 2);
+    run.click('Play as White');
+    run.move('e2e4');
+  } finally {
+    run.view.unmount();
+  }
+  const repeat = controls(run.kv);
+  try {
+    await repeat.details();
+    repeat.view.clock.advance(day - 1);
+    flush();
+    expect(repeat.view.queryByText('Review as White')).toBeNull();
+    expect(repeat.view.getByText(/^Next review ·/)).toBeTruthy();
+    repeat.view.clock.advance(1);
+    flush();
+    expect(
+      repeat.view.getByText('White · 1 mastered · 1 to review')
+    ).toBeTruthy();
+    repeat.click('Review as White');
+    expect(repeat.view.getByText('0 of 1 variations mastered')).toBeTruthy();
+    repeat.move('e2e4');
+    expect(repeat.view.getByText('All variations complete!')).toBeTruthy();
+    repeat.click('Analyze');
+    await repeat.details();
+    repeat.view.clock.advance(3 * day - 1);
+    flush();
+    expect(repeat.view.queryByText('Review as White')).toBeNull();
+    repeat.view.clock.advance(1);
+    flush();
+    repeat.click('Review as White');
+    repeat.click('Hint');
+    repeat.move('e2e4');
+    expect(repeat.view.queryByText(/^Next review ·/)).toBeNull();
+    repeat.click('Retry line');
+    repeat.move('e2e4');
+  } finally {
+    repeat.view.unmount();
+  }
+  const restored = await session(run.kv);
+  try {
+    const lines = restored.book.entries();
+    expect(lines.find((line) => line.actions[0] === 'e2e4')?.schedule).toEqual({
+      white: { days: 1, due: 5 * day },
+    });
+    expect(
+      lines.find((line) => line.actions[0] === 'd2d4')?.schedule
+    ).toBeUndefined();
+  } finally {
+    restored.close();
   }
 });

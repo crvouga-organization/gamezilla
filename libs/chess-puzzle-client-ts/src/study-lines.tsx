@@ -2,7 +2,8 @@ import { t } from '@lingui/core/macro';
 import { applyUci, isDrawnPosition } from '@pkgs/chess-rules-shared-ts/moves';
 import { isSquare } from '@pkgs/chess-rules-shared-ts/squares';
 import { parseUci } from '@pkgs/chess-rules-shared-ts/uci';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { createTimedValue } from '@pkgs/clock-client-ts/solid';
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
@@ -113,53 +114,116 @@ function begin(open: Open, rehearsal: Rehearsal) {
   });
 }
 
-export function LineResults(props: { entry: Entry }): JSX.Element {
+function NextReview(props: {
+  due: number | null | undefined;
+  side?: TrainingSide;
+}): JSX.Element {
+  const { i18n } = useLingui();
+  const date = (due: number) =>
+    i18n().date(new Date(due), {
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
   return (
-    <Show when={props.entry.training}>
-      {(training) => (
+    <Show when={props.due} keyed>
+      {(due) => (
         <Narrative purpose="metadata">
-          {[
-            training().white &&
-              (training().white === 'mastered'
-                ? t`Mastered as White`
-                : t`Needs review as White`),
-            training().black &&
-              (training().black === 'mastered'
-                ? t`Mastered as Black`
-                : t`Needs review as Black`),
-          ]
-            .filter(Boolean)
-            .join(' · ')}
+          {props.side === 'white'
+            ? t`White review · ${date(due)}`
+            : props.side === 'black'
+              ? t`Black review · ${date(due)}`
+              : t`Next review · ${date(due)}`}
         </Narrative>
       )}
     </Show>
   );
 }
 
+export function LineResults(props: { entry: Entry }): JSX.Element {
+  return (
+    <>
+      <Show when={props.entry.training}>
+        {(training) => (
+          <Narrative purpose="metadata">
+            {[
+              training().white &&
+                (training().white === 'mastered'
+                  ? t`Mastered as White`
+                  : t`Needs review as White`),
+              training().black &&
+                (training().black === 'mastered'
+                  ? t`Mastered as Black`
+                  : t`Needs review as Black`),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </Narrative>
+        )}
+      </Show>
+      <NextReview side="white" due={props.entry.schedule?.white?.due} />
+      <NextReview side="black" due={props.entry.schedule?.black?.due} />
+    </>
+  );
+}
+
+function priority(entry: Entry, side: TrainingSide) {
+  const status = entry.training?.[side];
+  if (status === 'review') return -1;
+  if (status === 'mastered') return entry.schedule?.[side]?.due ?? 0;
+  return Infinity;
+}
+
+function queue(entries: readonly Entry[], side: TrainingSide, now: number) {
+  const mastered = entries.filter(
+    (line) => line.training?.[side] === 'mastered'
+  );
+  const due = entries.filter((line) => priority(line, side) <= now);
+  due.sort((a, b) => priority(a, side) - priority(b, side));
+  const dates = mastered
+    .map((line) => priority(line, side))
+    .filter((at) => at > now);
+  return {
+    mastered: mastered.length,
+    due,
+    next: dates.length ? Math.min(...dates) : null,
+  };
+}
+
+function useReviewQueue(entries: () => readonly Entry[], side: TrainingSide) {
+  return createTimedValue(
+    (now) => queue(entries(), side, now),
+    ({ next }, now) =>
+      next === null ? null : Math.min(next, now + 7 * 86_400_000)
+  );
+}
+
 function TrainingSummary(props: {
   entries: readonly Entry[];
   side: TrainingSide;
-  review: () => void;
+  review: (entries: readonly Entry[]) => void;
 }): JSX.Element {
-  const count = (status: 'mastered' | 'review') =>
-    props.entries.filter((entry) => entry.training?.[props.side] === status)
-      .length;
+  const queue = useReviewQueue(() => props.entries, props.side);
   const name = () => (props.side === 'white' ? t`White` : t`Black`);
   return (
-    <Show when={count('mastered') + count('review')}>
-      <Section purpose="pair">
+    <Show when={queue().mastered + queue().due.length}>
+      <Section purpose="actions">
         <Narrative purpose="metadata">
           <Trans>
-            {name()} · {count('mastered')} mastered · {count('review')} to
+            {name()} · {queue().mastered} mastered · {queue().due.length} to
             review
           </Trans>
         </Narrative>
-        <Show when={count('review')}>
+        <Show
+          when={queue().due.length}
+          fallback={<NextReview due={queue().next} />}
+        >
           <Action
             scope="item"
             purpose="alternative"
             label={t`Review as ${name()}`}
-            run={props.review}
+            run={() => props.review(queue().due)}
           />
         </Show>
       </Section>
@@ -167,14 +231,9 @@ function TrainingSummary(props: {
   );
 }
 
-function trainingEntries(
-  entries: readonly Entry[],
-  replies: boolean,
-  review?: TrainingSide
-) {
+function trainingEntries(entries: readonly Entry[], replies: boolean) {
   return entries.filter(
     (entry) =>
-      (!review || entry.training?.[review] === 'review') &&
       entry.actions.length > Number(replies) &&
       trace(entry.position, entry.actions, 'rehearsal').length > 0
   );
@@ -187,8 +246,8 @@ export function RehearsalStart(props: {
 }): JSX.Element {
   const black = () => props.position.split(' ')[1] === 'b';
   const [unavailable, setUnavailable] = createSignal(false);
-  const start = (replies: boolean, review?: TrainingSide) => {
-    const remaining = trainingEntries(props.entries, replies, review);
+  const start = (replies: boolean, entries = props.entries) => {
+    const remaining = trainingEntries(entries, replies);
     setUnavailable(!remaining.length);
     begin(props.open, { remaining, total: remaining.length, replies });
   };
@@ -200,8 +259,8 @@ export function RehearsalStart(props: {
         </Narrative>
         <Narrative purpose="metadata">
           <Trans>
-            Finish a variation without hints or mistakes to master it. Review
-            repeats lines that needed help, separately for each side.
+            Finish without hints or mistakes to master a line. Review it after
+            1, 3, 7, 14 and then 30 days. Missed lines return right away.
           </Trans>
         </Narrative>
         <Section purpose="tools">
@@ -221,12 +280,12 @@ export function RehearsalStart(props: {
         <TrainingSummary
           entries={props.entries}
           side="white"
-          review={() => start(black(), 'white')}
+          review={(entries) => start(black(), entries)}
         />
         <TrainingSummary
           entries={props.entries}
           side="black"
-          review={() => start(!black(), 'black')}
+          review={(entries) => start(!black(), entries)}
         />
         <Show when={unavailable()}>
           <Narrative purpose="instruction" update="event">
@@ -263,6 +322,7 @@ export function RehearsalProgress(props: {
               ? t`Continue with a different variation.`
               : t`Play any remaining variation in this run.`}
       </Narrative>
+      <NextReview due={state.nextReview()} />
     </>
   );
 }
