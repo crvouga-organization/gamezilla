@@ -11,8 +11,10 @@ function linkedNeighbor(
   dx: number,
   dy: number
 ): number | null {
-  const to = quoridorNeighbor(from, dx, dy);
-  return to !== null && quoridorConnected(game.walls, from, to) ? to : null;
+  const to = quoridorNeighbor(from, dx, dy, game.size);
+  return to !== null && quoridorConnected(game.walls, from, to, game.size)
+    ? to
+    : null;
 }
 
 type Board = {
