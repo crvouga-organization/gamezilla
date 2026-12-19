@@ -1,3 +1,5 @@
+import { benchmarkRack } from '@libs/word-tiles-shared-ts/word-tiles-equity';
+import { parseHand } from '@libs/word-tiles-shared-ts/word-tiles-hidden';
 import {
   decodePosition,
   type WordTilesPosition,
@@ -15,6 +17,7 @@ import {
 } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import { type Candidate, newCandidate, rebase } from './word-tiles-candidate';
+import { wordStrength } from './word-tiles-preferences';
 import { previewCandidate, type WordTilesPreview } from './word-tiles-preview';
 import type { TypingCursor } from './word-tiles-typing';
 
@@ -64,6 +67,33 @@ export function useWordRejectedCue(
   );
 }
 
+function createBenchmark(
+  props: GameBoardProps,
+  position: WordTilesDraft['position'],
+  lexicon: WordTilesDraft['lexicon']
+) {
+  const showStrength = wordStrength.use();
+  return createMemo(() => {
+    if (!showStrength()) return null;
+    const decoded = position();
+    const state = lexicon.state();
+    const rack = parseHand(props.hand ?? '');
+    if (
+      decoded?.ended !== null ||
+      state.status !== 'ready' ||
+      rack === null ||
+      rack.length === 0
+    )
+      return null;
+    return benchmarkRack({
+      board: decoded.board,
+      rack,
+      trie: state.lexicon.trie,
+      budget: 8_000,
+    });
+  });
+}
+
 export function createWordTilesDraft(
   props: GameBoardProps,
   lexicon: WordTilesDraft['lexicon']
@@ -84,11 +114,12 @@ export function createWordTilesDraft(
       setCursor(null);
     }
   );
+  const benchmark = createBenchmark(props, position, lexicon);
   const preview = createMemo(() => {
     const decoded = position();
     return decoded === null
       ? null
-      : previewCandidate(decoded, candidate(), lexicon.state());
+      : previewCandidate(decoded, candidate(), lexicon.state(), benchmark());
   });
   useWordRejectedCue(candidate, preview, cues);
   return {

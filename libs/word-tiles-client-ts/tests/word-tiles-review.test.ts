@@ -1,0 +1,104 @@
+import { beforeAll, describe, expect, test } from 'bun:test';
+import {
+  newCandidate,
+  pressCell,
+  pressTile,
+} from '@libs/word-tiles-client-ts/word-tiles-candidate';
+import { previewCandidate } from '@libs/word-tiles-client-ts/word-tiles-preview';
+import { wordTilesCompanion } from '@libs/word-tiles-client-ts/word-tiles-review';
+import { parseCell } from '@libs/word-tiles-shared-ts/word-tiles-board';
+import { benchmarkRack } from '@libs/word-tiles-shared-ts/word-tiles-equity';
+import {
+  DEFAULT_LEXICON_KEY,
+  loadLexicon,
+} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+import { decodePosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
+import { WORD_TILES_RULES } from '@libs/word-tiles-shared-ts/word-tiles-rules';
+import { TILES } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
+import { present } from '@pkgs/assert-root-shared-ts/present';
+import { sideReview } from '@pkgs/turn-game-shared-ts/game-companion';
+
+beforeAll(async () => {
+  await loadLexicon(DEFAULT_LEXICON_KEY);
+});
+
+function idsOf(letters: string): number[] {
+  const taken = new Set<number>();
+  return [...letters].map((symbol) => {
+    const tile = TILES.find((t) => t.symbol === symbol && !taken.has(t.id));
+    if (!tile) throw new Error(`missing ${symbol}`);
+    taken.add(tile.id);
+    return tile.id;
+  });
+}
+
+describe('wordTilesCompanion post-game review', () => {
+  test('recognizes bingos and flags missed bonus squares with exact same tiles', () => {
+    const actions = [
+      'play:g8Z.h8O.i8O',
+      'play:i9N.i10E',
+      'play:d10T.e10R.f10A.g10I.h10N.j10E.k10S',
+    ];
+    const rules = WORD_TILES_RULES[2];
+    const moves = rules.moves(rules.initial(), actions.join(' '), actions);
+    const reviewer = wordTilesCompanion.review({ moves, viewer: 'white' });
+    const verdicts = moves.flatMap(() => reviewer.next() ?? []);
+
+    expect(verdicts).toHaveLength(3);
+    const first = present(verdicts[0], 'verdicts[0]');
+    expect(first.better).not.toBeNull();
+    expect(first.better?.label).toContain('f8');
+    expect(['mistake', 'blunder']).toContain(first.grade);
+
+    const third = present(verdicts[2], 'verdicts[2]');
+    expect(third.grade).toBe('great');
+    expect(third.message).toContain('seven-tile bonus');
+
+    const summary = sideReview(verdicts, 'white');
+    expect(summary.accuracy).toBeGreaterThan(0);
+    expect(summary.accuracy).toBeLessThanOrEqual(100);
+
+    const recap = wordTilesCompanion.recap({
+      id: 'game',
+      viewer: 'white',
+      outcome: 'won',
+      verdicts,
+    });
+    expect(recap.message).toContain('turn 1');
+  });
+});
+
+describe('live word strength meter', () => {
+  test('annotates preview with percentage of best and seven-tile bonus availability', async () => {
+    const lex = await loadLexicon(DEFAULT_LEXICON_KEY);
+    const start = WORD_TILES_RULES[2].initial();
+    const pos = present(decodePosition(start), 'start');
+    const rack = idsOf('RETAINS');
+    const bench = benchmarkRack({
+      board: pos.board,
+      rack,
+      trie: lex.trie,
+      budget: 20_000,
+    });
+
+    let candidate = newCandidate(start, rack.join(','));
+    for (const [idx, sq] of [
+      [0, 'g8'],
+      [3, 'h8'],
+      [2, 'i8'],
+    ] as const) {
+      candidate = pressCell(
+        pressTile(candidate, present(rack[idx], 'tile')),
+        present(parseCell(sq), sq)
+      );
+    }
+    const preview = previewCandidate(
+      pos,
+      candidate,
+      { status: 'ready', lexicon: lex },
+      bench
+    );
+    expect(preview.playable).toBe(true);
+    expect(preview.message).toContain('7-tile bonus available');
+  });
+});

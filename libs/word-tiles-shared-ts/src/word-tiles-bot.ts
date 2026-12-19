@@ -1,12 +1,16 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
 import { formatProposal } from './word-tiles-action';
+import {
+  bestExchangePlan,
+  leaveEquity,
+  rankMovesByEquity,
+} from './word-tiles-equity';
 import { parseHand } from './word-tiles-hidden';
 import type { Lexicon } from './word-tiles-lexicon';
 import { type GeneratedMove, generateMoves } from './word-tiles-moves';
 import type { WordTilesPosition } from './word-tiles-position';
 import { RULESET } from './word-tiles-ruleset';
-import { BLANK, tileOf } from './word-tiles-tiles';
 
 export const BOT_BUDGETS: Readonly<Record<BotDifficulty, number>> = {
   easy: 5_000,
@@ -22,46 +26,50 @@ function pick<T>(items: readonly T[], random: () => number): T {
 }
 
 export function leavePenalty(rack: readonly number[]): number {
-  const symbols = rack.map((id) => tileOf(id)?.symbol ?? '');
-  const counts = new Map<string, number>();
-  for (const s of symbols) counts.set(s, (counts.get(s) ?? 0) + 1);
-  let penalty = 0;
-  for (const [symbol, count] of counts)
-    if (symbol !== BLANK && count > 1) penalty += (count - 1) * 2;
-  if (counts.has('Q') && !counts.has('U')) penalty += 6;
-  const vowels = symbols.filter((s) => 'AEIOU'.includes(s)).length;
-  penalty += Math.abs(vowels - (symbols.length - vowels));
-  return penalty - (counts.get(BLANK) ?? 0) * 4 - (counts.get('S') ?? 0) * 2;
+  return -leaveEquity(rack);
 }
 
-function leaveAfter(rack: readonly number[], move: GeneratedMove): number {
-  const used = new Set(move.tiles.map((t) => t.tile));
-  return leavePenalty(rack.filter((id) => !used.has(id)));
-}
-
-function select(
+function selectEasy(
   moves: readonly GeneratedMove[],
-  rack: readonly number[],
-  difficulty: BotDifficulty,
+  random: () => number
+): GeneratedMove {
+  const nonBingos = moves.filter((m) => m.tiles.length < RULESET.rackSize);
+  const pool = nonBingos.length > 0 ? nonBingos : moves;
+  const ranked = [...pool].sort((a, b) => b.score - a.score);
+  return pick(ranked.slice(Math.floor(ranked.length / 2)), random);
+}
+
+function selectMedium(
+  moves: readonly GeneratedMove[],
   random: () => number
 ): GeneratedMove {
   const ranked = [...moves].sort((a, b) => b.score - a.score);
-  if (difficulty === 'easy')
-    return pick(ranked.slice(Math.floor(ranked.length / 2)), random);
-  if (difficulty === 'medium') return pick(ranked.slice(0, 3), random);
-  const best = present(ranked[0], 'ranked[0]').score;
-  const top = ranked.filter((m) => m.score === best);
-  const leave = Math.min(...top.map((m) => leaveAfter(rack, m)));
-  return pick(
-    top.filter((m) => leaveAfter(rack, m) === leave),
-    random
-  );
+  return pick(ranked.slice(0, 3), random);
 }
 
-function exchangeChoice(rack: readonly number[]): readonly number[] {
-  const kept = new Set([BLANK, 'S']);
-  const out = rack.filter((id) => !kept.has(tileOf(id)?.symbol ?? ''));
-  return out.length > 0 ? out : rack;
+function selectHard(
+  moves: readonly GeneratedMove[],
+  rack: readonly number[],
+  bagCount: number,
+  random: () => number
+):
+  | { readonly kind: 'place'; readonly move: GeneratedMove }
+  | {
+      readonly kind: 'exchange';
+      readonly tiles: readonly number[];
+    } {
+  const ranked = rankMovesByEquity(moves, rack, bagCount);
+  const top = present(ranked[0], 'ranked[0]');
+  const exchange = bestExchangePlan(rack, bagCount);
+  if (
+    exchange !== null &&
+    top.move.score < 16 &&
+    exchange.equity > top.equity + 4
+  ) {
+    return { kind: 'exchange', tiles: exchange.discard };
+  }
+  const tied = ranked.filter((entry) => entry.equity >= top.equity - 0.1);
+  return { kind: 'place', move: pick(tied, random).move };
 }
 
 export function chooseWordTilesProposal(input: {
@@ -82,10 +90,26 @@ export function chooseWordTilesProposal(input: {
     budget: BOT_BUDGETS[difficulty],
   });
   if (search.moves.length > 0) {
-    const move = select(search.moves, rack, difficulty, random);
-    return formatProposal({ kind: 'place', tiles: move.tiles });
+    if (difficulty === 'easy')
+      return formatProposal({
+        kind: 'place',
+        tiles: selectEasy(search.moves, random).tiles,
+      });
+    if (difficulty === 'medium')
+      return formatProposal({
+        kind: 'place',
+        tiles: selectMedium(search.moves, random).tiles,
+      });
+    const choice = selectHard(search.moves, rack, position.bag, random);
+    return choice.kind === 'exchange'
+      ? formatProposal({ kind: 'exchange', tiles: choice.tiles })
+      : formatProposal({ kind: 'place', tiles: choice.move.tiles });
   }
-  if (position.bag >= RULESET.exchangeMinimumBag && rack.length > 0)
-    return formatProposal({ kind: 'exchange', tiles: exchangeChoice(rack) });
+  const fallbackExchange = bestExchangePlan(rack, position.bag);
+  if (fallbackExchange !== null)
+    return formatProposal({
+      kind: 'exchange',
+      tiles: fallbackExchange.discard,
+    });
   return 'pass';
 }

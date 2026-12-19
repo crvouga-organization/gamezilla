@@ -1,0 +1,189 @@
+import {
+  type CompanionReviewStoryArgs,
+  renderCompanionReview,
+} from '@libs/game-session-client-ts/companion-review-story.example';
+import {
+  BOARD_CONTROLS_EXCLUDE,
+  boardArgs,
+  type GameTableStory,
+} from '@libs/game-session-client-ts/game-frame-table.example';
+import { parseProposal } from '@libs/word-tiles-shared-ts/word-tiles-action';
+import { chooseWordTilesProposal } from '@libs/word-tiles-shared-ts/word-tiles-bot';
+import {
+  DEFAULT_LEXICON_KEY,
+  loadLexicon,
+} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+import { newPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
+import { WORD_TILES_RULES } from '@libs/word-tiles-shared-ts/word-tiles-rules';
+import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
+import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+import { expect, fn, userEvent, within } from 'storybook/test';
+import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { WordTilesBoardView } from './word-tiles-board-view';
+import { STORY_LEXICON } from './word-tiles-board-view.example';
+import { wordTilesCompanion } from './word-tiles-review';
+import { renderWordTilesTable } from './word-tiles-table.example';
+
+const REVIEW_ACTIONS = [
+  'play:g8Z.h8O.i8O',
+  'play:i9N.i10E',
+  'play:d10T.e10R.f10A.g10I.h10N.j10E.k10S',
+] as const;
+
+const REVIEW_MOVES = WORD_TILES_RULES[2].moves(
+  WORD_TILES_RULES[2].initial(),
+  REVIEW_ACTIONS.join(' '),
+  REVIEW_ACTIONS
+);
+
+const REVIEW_GAME = {
+  companion: wordTilesCompanion,
+  moves: REVIEW_MOVES,
+  board: (shown: {
+    readonly position: string;
+    readonly lastAction: string | null;
+    readonly suggested: string | null;
+  }) => (
+    <WordTilesBoardView
+      position={shown.position}
+      lastAction={shown.lastAction}
+      suggested={shown.suggested}
+      orientation="white"
+      interactive={false}
+      sound={false}
+      syncKey={0}
+      onAction={() => undefined}
+      testId="game-replay-board"
+      setup={null}
+      hand={null}
+      committed={[]}
+      commitment={null}
+      lexicon={STORY_LEXICON}
+      onRetryLexicon={() => undefined}
+      random={() => 0.5}
+    />
+  ),
+};
+
+const meta = {
+  id: 'screens-games-word-tiles-review',
+  title: 'Screens/Space/Boards/Word Tiles/Review',
+  parameters: { appRouter: true },
+  loaders: [
+    async () => {
+      await loadLexicon(DEFAULT_LEXICON_KEY);
+      return {};
+    },
+  ],
+} satisfies Meta;
+export default meta;
+
+/** Post-game review report with accuracy score, move grades, and turning moments. */
+export const ReviewReport: StoryObj<CompanionReviewStoryArgs> = {
+  args: { ply: 3, report: true },
+  render: (args) => renderCompanionReview(REVIEW_GAME, args),
+};
+
+/** Step-by-step post-game analysis highlighting a 7-tile bonus play. */
+export const ReviewBingoTurn: StoryObj<CompanionReviewStoryArgs> = {
+  args: { ply: 3, report: false },
+  render: (args) => renderCompanionReview(REVIEW_GAME, args),
+};
+
+/** Step-by-step analysis of turn 1 showing missed bonus placement with the same tiles. */
+export const ReviewMissedBonus: StoryObj<CompanionReviewStoryArgs> = {
+  args: { ply: 1, report: false },
+  render: (args) => renderCompanionReview(REVIEW_GAME, args),
+};
+
+const VALUE = asKeyword('ui.prefs/value');
+const START_POSITION = WORD_TILES_RULES[2].initial();
+const CAT_RACK = '11,0,82,98,25,77,69';
+
+/** Live word strength meter enabled: compares the candidate against the strongest play on your rack. */
+export const WordStrengthMeter: StoryObj = {
+  parameters: {
+    controls: { exclude: [...BOARD_CONTROLS_EXCLUDE] },
+    table: { turn: 'white' } satisfies GameTableStory,
+  },
+  render: (_args, context) => {
+    const kv = new KvImplInMemory();
+    void kv.put(asKeyword('ui.prefs/game-word-tiles-word-strength'), {
+      [VALUE]: true,
+    });
+    return (
+      <KvProvider value={kv}>
+        {renderWordTilesTable(
+          {
+            ...boardArgs(START_POSITION, { interactive: true, hand: CAT_RACK }),
+            lexicon: STORY_LEXICON,
+            onRetryLexicon: fn(),
+            random: () => 0.5,
+          },
+          context
+        )}
+      </KvProvider>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const [tile, cell] of [
+      ['11', 'g8'],
+      ['0', 'h8'],
+      ['82', 'i8'],
+    ] as const) {
+      await userEvent.click(
+        await canvas.findByTestId(`game-session-board-rack-${tile}`)
+      );
+      await userEvent.click(
+        await canvas.findByTestId(`game-session-board-cell-${cell}`)
+      );
+    }
+    await expect(
+      await canvas.findByTestId('game-session-board-status')
+    ).toHaveTextContent(/CAT 5 × 2 = 10 points.*best found/);
+  },
+};
+
+const BOT_HAND = '76,90,91,92,93,69,31';
+
+export const HardBotExchange: StoryObj = {
+  parameters: { table: { turn: 'white' } satisfies GameTableStory },
+  render: (_args, context) =>
+    renderWordTilesTable(
+      {
+        ...boardArgs(START_POSITION, { interactive: true, hand: BOT_HAND }),
+        lexicon: STORY_LEXICON,
+        onRetryLexicon: fn(),
+        random: () => 0.5,
+      },
+      context
+    ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const decision = parseProposal(
+      chooseWordTilesProposal({
+        lexicon: await loadLexicon(DEFAULT_LEXICON_KEY),
+        position: newPosition(2, DEFAULT_LEXICON_KEY),
+        difficulty: 'hard',
+        hand: BOT_HAND,
+        random: () => 0.5,
+      }) ?? ''
+    );
+    if (decision?.kind !== 'exchange') throw new Error('Expected an exchange');
+    await expect(decision.tiles).toEqual([90, 91, 92, 93, 69, 31]);
+    for (const id of [
+      'more',
+      'exchange',
+      ...decision.tiles.map((tile) => `rack-${tile}`),
+    ]) {
+      await userEvent.click(
+        await canvas.findByTestId('game-session-board-' + id)
+      );
+    }
+    await expect(
+      canvas.getByTestId('game-session-board-exchange-confirm')
+    ).toBeEnabled();
+  },
+};

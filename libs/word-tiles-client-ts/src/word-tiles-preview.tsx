@@ -1,3 +1,4 @@
+import type { RackBenchmark } from '@libs/word-tiles-shared-ts/word-tiles-equity';
 import {
   evaluatePlacement,
   type PlacementRefusal,
@@ -62,10 +63,32 @@ function exchangePreview(
       };
 }
 
+function strengthSuffix(
+  total: number,
+  placedCount: number,
+  benchmark: RackBenchmark | null | undefined
+): string {
+  if (!benchmark || benchmark.bestScore <= 0) return '';
+  if (total >= benchmark.bestScore) return ` · ${t`★ Best found`}`;
+  const pct = Math.min(99, Math.round((total / benchmark.bestScore) * 100));
+  return benchmark.hasSevenTilePlay && placedCount < 7
+    ? ` · ${t`${pct}% of best found · 7-tile bonus available`}`
+    : ` · ${t`${pct}% of best found`}`;
+}
+
+function placedLetters(candidate: Candidate) {
+  return candidate.placed.map((p) => ({
+    cell: p.cell,
+    letter: p.assigned ?? tileSymbol(p.tile),
+    blank: p.assigned !== null,
+  }));
+}
+
 export function previewCandidate(
   position: WordTilesPosition,
   candidate: Candidate,
-  lexicon: LexiconState
+  lexicon: LexiconState,
+  benchmark?: RackBenchmark | null
 ): WordTilesPreview {
   if (candidate.exchange !== null)
     return exchangePreview(position, candidate.exchange.length);
@@ -82,11 +105,7 @@ export function previewCandidate(
       playable: false,
       message: t`Choose the letter your blank plays.`,
     };
-  const placed = candidate.placed.map((p) => ({
-    cell: p.cell,
-    letter: p.assigned ?? tileSymbol(p.tile),
-    blank: p.assigned !== null,
-  }));
+  const placed = placedLetters(candidate);
   const evaluation = evaluatePlacement(position.board, placed);
   if (!evaluation.ok)
     return {
@@ -116,7 +135,12 @@ export function previewCandidate(
         playable: false,
         message: t`Not in the word list: ${missing}`,
       }
-    : { ...base, checked: true, playable: true, message: points };
+    : {
+        ...base,
+        checked: true,
+        playable: true,
+        message: `${points}${strengthSuffix(total, placed.length, benchmark)}`,
+      };
 }
 
 export function scoreLine(score: {
