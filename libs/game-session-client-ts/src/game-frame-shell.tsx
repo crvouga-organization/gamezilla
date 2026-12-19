@@ -102,6 +102,7 @@ function ConfirmModal(props: {
   readonly asked: AskedConfirm;
   readonly onChoose: Choose;
   readonly beforeGame: boolean | undefined;
+  readonly resignMessage: string | undefined;
   readonly localTurn?: string | undefined;
   readonly drawnByResigning: boolean | undefined;
 }): JSX.Element {
@@ -116,10 +117,12 @@ function ConfirmModal(props: {
         <Show
           when={cancelling()}
           fallback={
-            <ResignMessage
-              drawnByResigning={props.drawnByResigning}
-              localTurn={props.localTurn}
-            />
+            props.resignMessage ?? (
+              <ResignMessage
+                drawnByResigning={props.drawnByResigning}
+                localTurn={props.localTurn}
+              />
+            )
           }
         >
           <CancelMessage beforeGame={props.beforeGame} />
@@ -206,7 +209,7 @@ export function FrameConfirmDialog(props: {
   readonly onChoose: Choose;
   /** Still set up, nobody has played: cancelling says so, not "no result". */
   readonly beforeGame?: boolean | undefined;
-  /** More than two sides: a resignation ends the game as a draw, with no loser. */
+  readonly resignMessage?: string | undefined;
   readonly localTurn?: string | undefined;
   readonly drawnByResigning?: boolean | undefined;
 }): JSX.Element {
@@ -225,6 +228,7 @@ export function FrameConfirmDialog(props: {
             asked={asked}
             onChoose={props.onChoose}
             beforeGame={props.beforeGame}
+            resignMessage={props.resignMessage}
             drawnByResigning={props.drawnByResigning}
             localTurn={props.localTurn}
           />

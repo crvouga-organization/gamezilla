@@ -154,7 +154,8 @@ function startGame(
       history: history.slice(0, -1),
     }),
   };
-  const allowed = tournamentForPairing(previous, 'alice', games, pair);
+  const host = { identity: 'alice', ts: 1 };
+  const allowed = tournamentForPairing(previous, host, games, pair);
   expect(allowed?.id).toBe(stamped.tournamentId);
   const restricted = {
     ...previous,
@@ -162,7 +163,7 @@ function startGame(
       [current.white.person, current.black.person],
     ]),
   };
-  expect(tournamentForPairing(restricted, 'alice', games, pair)).toBeNull();
+  expect(tournamentForPairing(restricted, host, games, pair)).toBeNull();
   return present(
     playGameSessionChoice(
       stamped,

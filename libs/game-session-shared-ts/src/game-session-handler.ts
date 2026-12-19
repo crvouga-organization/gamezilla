@@ -11,6 +11,7 @@ import {
   gameSides,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+import { withArenaResignation } from './arena-resignation';
 import { gameSessionAwaySince } from './game-session-absence';
 import { GameSessionAvailableAttr } from './game-session-availability';
 import type { GameSessionChoice } from './game-session-choice';
@@ -208,7 +209,7 @@ export function prepareTournamentGame(
   choice: Extract<TournamentRequest, { operation: 'pair' }>,
   rules: TurnGames
 ): HandleResult {
-  const event = tournamentForPairing(state, ctx.identity, rules, choice);
+  const event = tournamentForPairing(state, ctx, rules, choice);
   if (!event) return refuseGameSession('pairing unavailable');
   const games = GameSessionsAttr.from(state);
   const previous = games.current;
@@ -249,8 +250,13 @@ export function prepareTournamentGame(
   );
 }
 
-function startedGame(state: RoomState, game: GameSession, rules: TurnGames) {
-  const started = tournamentStart(state, game, rules);
+function startedGame(
+  state: RoomState,
+  game: GameSession,
+  rules: TurnGames,
+  now: number
+) {
+  const started = tournamentStart(state, game, rules, now);
   if (game.tournamentPairing && started.tournamentId !== game.tournamentPairing)
     return null;
   return started;
@@ -270,7 +276,7 @@ function playChoiceResult(
   if (!context.game) return refuseGameSession('no Game Session');
   const game =
     choice.operation === 'start'
-      ? startedGame(state, context.game, rules)
+      ? startedGame(state, context.game, rules, ctx.ts)
       : context.game;
   if (!game)
     return refuseGameSession(
@@ -290,11 +296,12 @@ function playChoiceResult(
     { actor: ctx.identity, now: ctx.ts },
     rules
   );
-  return next === null
-    ? refuseGameSession(
-        isTakebackVote(choice) ? 'takeback unavailable' : 'move is illegal'
-      )
-    : changedGameSessions({ ...games, current: next }, ctx, rules);
+  if (next === null)
+    return refuseGameSession(
+      isTakebackVote(choice) ? 'takeback unavailable' : 'move is illegal'
+    );
+  const result = changedGameSessions({ ...games, current: next }, ctx, rules);
+  return withArenaResignation(decision, choice.operation, next, result);
 }
 
 export function handleGameSessionChoice(

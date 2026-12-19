@@ -1,3 +1,5 @@
+import { TournamentsAttr } from '@libs/game-session-shared-ts/space-tournament';
+import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import {
   useGamePresentation,
   useTurnGames,
@@ -11,6 +13,7 @@ import type {
   FrameStart,
 } from './game-frame-view-types';
 import { useFrameViewer } from './game-frame-viewer';
+import { useArenaExpired } from './tournament-arena';
 import { useFrameSetupSeats } from './use-frame-seats';
 import type { GameSessionScreenModel } from './use-game-session-screen';
 
@@ -77,15 +80,50 @@ function useFrameStart(
   });
 }
 
+export function useExpiredArenaSetup(
+  current: GameSessionScreenModel['current'],
+  seats: Accessor<FrameSetup['seats']>
+): Accessor<FrameSetup | null> {
+  const tournaments = useSpaceRoomSelector(TournamentsAttr.from);
+  const entry = createMemo(() => {
+    const game = current();
+    if (game?.status !== 'configuring' || !game.tournamentPairing) return;
+    return tournaments().find((event) => event.id === game.tournamentPairing);
+  });
+  const expired = useArenaExpired(() => entry()?.endsAt);
+  return createMemo(() => {
+    if (!expired()) return null;
+    return {
+      viewerNotice: null,
+      takeSeat: null,
+      seats: seats().map((seat) => ({
+        ...seat,
+        canSit: false,
+        canLeave: false,
+        choices: null,
+        invitation: null,
+      })),
+      privateSetup: null,
+      options: null,
+      start: {
+        reason: { kind: 'arena-expired' },
+        hostStarts: false,
+        readiness: null,
+        canStart: false,
+      },
+    };
+  });
+}
+
 export function useFrameSetup(
   model: GameSessionScreenModel
 ): Accessor<FrameSetup | null> {
   const viewer = useFrameViewer(model);
   const seats = useFrameSetupSeats(model);
+  const expiredSetup = useExpiredArenaSetup(model.current, seats);
   const options = useFrameOptions(model);
   const start = useFrameStart(model, viewer.role);
-  return createMemo(() => {
-    if (model.startingFromEntry()) return null;
+  function activeSetup(): FrameSetup | null {
     const game = model.current();
     const begin = start();
     if (game === null || begin === null) return null;
@@ -110,5 +148,8 @@ export function useFrameSetup(
       options: options(),
       start: begin,
     };
-  });
+  }
+  return createMemo(() =>
+    model.startingFromEntry() ? null : (expiredSetup() ?? activeSetup())
+  );
 }

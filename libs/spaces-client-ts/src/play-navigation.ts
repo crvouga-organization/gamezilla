@@ -25,6 +25,7 @@ export type PlayBoard =
       id: string;
       action: 'abort' | 'resign';
       draw?: boolean;
+      resignMessage?: string | undefined;
       submit: () => Promise<boolean | void>;
     };
 

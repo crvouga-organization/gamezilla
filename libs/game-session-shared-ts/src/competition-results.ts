@@ -1,10 +1,16 @@
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { withinArena } from './arena-membership';
+import { createArenaRotation } from './arena-rotation';
 import {
   gameSessionOutcome,
   gameSessionOutcomeReason,
   gameSessionWinners,
 } from './game-session-outcome';
-import type { GameSession, GameSessions } from './game-session-state';
+import {
+  type GameSession,
+  type GameSessions,
+  gameSessionTerminal,
+} from './game-session-state';
 import type { Tournament } from './space-tournament';
 import { type SwissRound, swissPairings } from './swiss-pairings';
 
@@ -228,16 +234,21 @@ export function matchesClock(entry: Tournament, game: GameSession) {
   );
 }
 
+function matchesEvent(game: GameSession, tournament: Tournament) {
+  return (
+    (!tournament.options || game.tournamentRules === tournament.id) &&
+    game.tournamentId === tournament.id &&
+    matchesClock(tournament, game)
+  );
+}
+
 function scoreGame(
   game: GameSession,
   tournament: Tournament,
   scores: { fixtures: Fixture[]; table: Map<string, Player> },
   identify: (fen: string) => string | undefined
 ) {
-  if (tournament.options && game.tournamentRules !== tournament.id)
-    return false;
-  if (game.tournamentId !== tournament.id || !matchesClock(tournament, game))
-    return false;
+  if (!matchesEvent(game, tournament)) return false;
   const { fixtures, table } = scores;
   const group = entrants(game);
   if (
@@ -246,17 +257,81 @@ function scoreGame(
     identify(game.fen) !== tournament.game
   )
     return false;
-  const fixture = fixtures.find((match) =>
-    match.people.every((p, i) =>
-      tournament.format === 'swiss'
-        ? group.people[i] === p
-        : group.people.includes(p)
-    )
-  );
+  const fixture =
+    tournament.format === 'arena'
+      ? arenaMatch(tournament, game, group.people, fixtures)
+      : fixtures.find((match) =>
+          match.people.every((p, i) =>
+            tournament.format === 'swiss'
+              ? group.people[i] === p
+              : group.people.includes(p)
+          )
+        );
   if (!fixture || fixture.game) return false;
   fixture.game = game;
   award(table, game, group.winners);
   return true;
+}
+
+function arenaMatch(
+  entry: Tournament,
+  game: GameSession,
+  people: string[],
+  fixtures: Fixture[]
+) {
+  const pending = fixtures.at(-1);
+  if (
+    !pending ||
+    game.tournamentPairing !== entry.id ||
+    !withinArena(entry, game.startedAt)
+  )
+    return null;
+  return pending.people.every((player, i) => people[i] === player)
+    ? pending
+    : null;
+}
+
+function arenaFixtures(
+  entry: Tournament,
+  sessions: GameSessions,
+  table: Map<string, Player>,
+  identify: (fen: string) => string | undefined
+) {
+  const fixtures: Fixture[] = [];
+  if (entry.first === null) return fixtures;
+  const rotation = createArenaRotation(entry.players, entry.seats);
+  const ids = new Set<string>();
+  const games = eligibleGames(entry, sessions);
+  const first = entry.first;
+  const draw = (offset: number) =>
+    rotation.next(
+      entry.withdrawals
+        ?.filter((w) => w.first <= first + offset)
+        .map((w) => w.person)
+    );
+  for (const [offset, game] of games.entries()) {
+    if (game.tournamentPairing !== entry.id || ids.has(game.id)) continue;
+    const people = draw(offset);
+    if (!people.length) return fixtures;
+    fixtures.push({ people, game: null });
+    if (!scoreGame(game, entry, { fixtures, table }, identify)) {
+      if (!gameSessionTerminal(game)) return fixtures;
+      fixtures.pop();
+      continue;
+    }
+    ids.add(game.id);
+    rotation.played(people);
+  }
+  const pending = entry.limit === null ? draw(games.length) : [];
+  if (pending.length) fixtures.push({ people: pending, game: null });
+  return fixtures;
+}
+
+function eventTable(tournament: Tournament) {
+  const table = new Map<string, Player>();
+  for (const person of tournament.players)
+    table.set(person, { person, points: 0, results: [] });
+  return table;
 }
 
 export function tournamentResults(
@@ -264,9 +339,11 @@ export function tournamentResults(
   sessions: GameSessions,
   identify: (fen: string) => string | undefined
 ) {
-  const table = new Map<string, Player>();
-  for (const person of tournament.players)
-    table.set(person, { person, points: 0, results: [] });
+  const table = eventTable(tournament);
+  if (tournament.format === 'arena') {
+    const fixtures = arenaFixtures(tournament, sessions, table, identify);
+    return standingsSummary(tournament, fixtures, table, []);
+  }
   const swiss = tournament.format === 'swiss';
   const fixtures: Fixture[] = swiss
     ? []
@@ -293,6 +370,9 @@ function standingsSummary(
     fixtures,
     players: standings(table).map((player) => ({
       ...player,
+      withdrawn: !!tournament.withdrawals?.some(
+        (w) => w.person === player.person
+      ),
       byes: rounds.filter((r) => r.byes.includes(player.person)).length,
     })),
     round: rounds.length,
@@ -301,6 +381,8 @@ function standingsSummary(
       ? 3 * Math.floor(tournament.players.length / tournament.seats)
       : fixtures.length,
     finished:
-      fixtures.length > 0 && fixtures.every((match) => match.game !== null),
+      tournament.format === 'arena'
+        ? tournament.limit !== null
+        : fixtures.length > 0 && fixtures.every((match) => match.game !== null),
   };
 }

@@ -83,7 +83,7 @@ export function gameSessionCommandPermission(
   if (ChangeTournament.is(command)) {
     const operation = command.payload.operation;
     return spaceGrant(
-      operation === 'join' || operation === 'leave'
+      operation === 'join' || operation === 'leave' || operation === 'withdraw'
         ? PERMISSION.gameSessionJoin
         : PERMISSION.gameSessionCreate
     );

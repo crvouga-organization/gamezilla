@@ -332,6 +332,7 @@ function FriendStartDock(props: {
     <FrameStartView
       start={props.session.setup.start}
       watching={
+        props.session.setup.start.reason?.kind !== 'arena-expired' &&
         !props.session.setup.start.canStart &&
         props.session.setup.start.readiness === null &&
         props.session.setup.takeSeat === null &&
@@ -398,9 +399,15 @@ function FriendSeatsSection(props: {
 export function PlayFriendSetupPlace(props: {
   readonly session: FriendSetupProps;
 }): JSX.Element {
+  const lobbyStatus = () => {
+    const current = props.session.status;
+    return current && props.session.setup.start.reason?.kind === 'arena-expired'
+      ? { ...current, ready: false, description: '' }
+      : current;
+  };
   return (
     <FrameLobbyPage
-      status={props.session.status}
+      status={lobbyStatus()}
       error={props.session.error}
       phase={props.session.phase}
       connection={props.session.connection}

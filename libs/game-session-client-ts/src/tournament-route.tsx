@@ -1,27 +1,15 @@
+import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import {
-  type GameSession,
-  GameSessionsAttr,
-  gameSessionTerminal,
-} from '@libs/game-session-shared-ts/game-session-state';
-import {
-  ChangeTournament,
   type Tournament,
-  type TournamentRequest,
   TournamentsAttr,
   tournamentRevision,
   tournamentSize,
 } from '@libs/game-session-shared-ts/space-tournament';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useSpaceOpenRooms } from '@libs/spaces-client-ts/space-open-rooms-store';
-import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
 import {
   DefineBackButton,
   DefineSpaceTitle,
 } from '@libs/spaces-client-ts/spaces-nav-context';
-import {
-  useSpaceRoomSelector,
-  useSpaceRoomStatusField,
-} from '@libs/spaces-client-ts/use-space-room-selector';
+import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -36,13 +24,19 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import { ClockChoice, createClockChoice } from './clock-choice';
+import {
+  ArenaDuration,
+  ArenaTime,
+  ArenaWithdrawal,
+  useArenaExpired,
+} from './tournament-arena';
 import {
   createTournamentOptions,
   TournamentOptions,
 } from './tournament-options';
-import { FormatChoice, TournamentRules } from './tournament-rules';
+import { FormatChoice, formatName, TournamentRules } from './tournament-rules';
 import {
   createStartDelay,
   Schedule,
@@ -50,82 +44,10 @@ import {
   useStartReady,
 } from './tournament-schedule';
 import { Names, TournamentTable } from './tournament-table';
-import { useGameSessionCan } from './use-game-session-can';
+import { type Actions, useTournamentActions } from './use-tournament-actions';
 import type { StandingsProps } from './weekly-route';
 import { competitiveGame, tournamentResults } from './weekly-standings';
 
-function useCurrentFixture() {
-  const playing = useSpaceRoomSelector((state) => {
-    const game = GameSessionsAttr.from(state).current;
-    return game !== null && !gameSessionTerminal(game);
-  });
-  const fixture = useSpaceRoomSelector((state) => {
-    const game = GameSessionsAttr.from(state).current;
-    return game?.status === 'active' ? game.tournamentId : undefined;
-  });
-  const previous = useSpaceRoomSelector(
-    (state) => GameSessionsAttr.from(state).current?.id ?? null
-  );
-  return { playing, fixture, previous };
-}
-
-function useTournamentActions(props: StandingsProps) {
-  const space = useSpaceRoomSessionId();
-  const rooms = useSpaceOpenRooms();
-  const synced = useSpaceRoomStatusField('isSynced');
-  const host = useGameSessionCan(
-    () => space() ?? '',
-    () => null,
-    PERMISSION.gameSessionCreate
-  );
-  const { playing, fixture, previous } = useCurrentFixture();
-  let left = false;
-  onCleanup(() => {
-    left = true;
-  });
-  const [pending, setPending] = createSignal(false);
-  const [error, setError] = createSignal('');
-  const disabled = () => !synced() || pending();
-  async function send(payload: TournamentRequest) {
-    const room = rooms.getEntry(space() ?? '')?.room;
-    if (disabled() || !room) return;
-    setPending(true);
-    setError('');
-    try {
-      const result = await room
-        .command(ChangeTournament(payload))
-        .wait({ timeoutMs: 15000 });
-      if (!left && result.kind === 'committed' && payload.operation === 'pair')
-        props.onPlayFriends?.();
-      if (result.kind === 'refused')
-        setError(
-          t`Could not update this tournament. Check the roster and space permissions, then try again.`
-        );
-      if (result.kind === 'unknown')
-        setError(
-          t`Update unconfirmed. Check the latest standings before retrying.`
-        );
-    } catch {
-      setError(t`Could not reach the space. Reconnect and try again.`);
-    } finally {
-      setPending(false);
-    }
-  }
-  return {
-    host,
-    previous,
-    fixture,
-    canPair: () =>
-      !!props.onPlayFriends && host() && !playing() && !pending() && synced(),
-    playing,
-    send,
-    pending,
-    error,
-    synced,
-    disabled,
-  };
-}
-type Actions = ReturnType<typeof useTournamentActions>;
 function RegistrationCount(props: { entry: Tournament; limit: number }) {
   return (
     <Narrative
@@ -259,6 +181,19 @@ function CloseTournament(props: {
   );
 }
 
+function shortRoster(entry: Tournament | undefined) {
+  return (
+    !!entry &&
+    entry.first !== null &&
+    entry.format === 'arena' &&
+    entry.players.length - (entry.withdrawals?.length ?? 0) < entry.seats
+  );
+}
+
+function selectedFormat(value: string) {
+  return value === 'swiss' || value === 'arena' ? value : undefined;
+}
+
 function useTournament(props: StandingsProps) {
   const all = useSpaceRoomSelector(TournamentsAttr.from);
   const entry = createMemo(() =>
@@ -267,8 +202,10 @@ function useTournament(props: StandingsProps) {
     )
   );
   const [format, setFormat] = createSignal('round-robin');
-  const swiss = () =>
-    entry() ? entry()?.format === 'swiss' : format() === 'swiss';
+  const selected = () => (entry() ? entry()?.format : selectedFormat(format()));
+  const timeUp = useArenaExpired(() =>
+    entry()?.limit === null ? entry()?.endsAt : undefined
+  );
   const rules = useTurnGames();
   const presentation = useGamePresentation();
   const game = () => entry()?.game ?? props.gameId;
@@ -289,9 +226,11 @@ function useTournament(props: StandingsProps) {
     entry,
     format,
     setFormat,
-    swiss,
-    minimum: () => tournamentSize(seats(), swiss() ? 'swiss' : undefined).min,
-    maximum: () => tournamentSize(seats(), swiss() ? 'swiss' : undefined).max,
+    selected,
+    expired: () => timeUp() || shortRoster(entry()),
+    arena: () => selected() === 'arena',
+    minimum: () => tournamentSize(seats(), selected()).min,
+    maximum: () => tournamentSize(seats(), selected()).max,
     game,
     name,
     scores,
@@ -309,6 +248,7 @@ function CreateTournament(props: { model: Model; actions: Actions }) {
   const model = props.model;
   const choice = createClockChoice(true);
   const start = createStartDelay();
+  const [minutes, setMinutes] = createSignal(15);
   const rules = createTournamentOptions(model.game);
   const clock = () => (model.timed() ? choice.selection() : undefined);
   const create = () => {
@@ -320,7 +260,8 @@ function CreateTournament(props: { model: Model; actions: Actions }) {
         operation: 'create',
         ...(options ? { options } : {}),
         ...(delayMinutes ? { delayMinutes } : {}),
-        ...(model.swiss() ? { format: 'swiss' } : {}),
+        ...(model.selected() ? { format: model.selected() } : {}),
+        ...(model.arena() ? { durationMinutes: minutes() } : {}),
         game: model.game(),
         ...(time ? { clock: time } : {}),
       });
@@ -336,6 +277,9 @@ function CreateTournament(props: { model: Model; actions: Actions }) {
         </Narrative>
       }
     >
+      <Show when={model.arena()}>
+        <ArenaDuration minutes={minutes()} change={setMinutes} />
+      </Show>
       <TournamentOptions choice={rules} />
       <StartDelay choice={start} />
       <Show when={model.timed()}>
@@ -357,6 +301,56 @@ function CreateTournament(props: { model: Model; actions: Actions }) {
     </Show>
   );
 }
+function Standings(props: {
+  entry: Tournament;
+  model: Model;
+  actions: Actions;
+  me: string;
+}) {
+  const model = props.model;
+  return (
+    <Show when={model.scores()}>
+      {(scores) => (
+        <>
+          {' '}
+          <TournamentTable
+            scores={scores()}
+            arena={model.arena()}
+            expired={model.expired()}
+            live={props.actions.fixture() === props.entry.id}
+            pair={
+              props.entry.limit === null &&
+              !model.expired() &&
+              props.actions.canPair()
+                ? (players) =>
+                    void props.actions.send({
+                      operation: 'pair',
+                      id: props.entry.id,
+                      players,
+                      previous: props.actions.previous(),
+                    })
+                : undefined
+            }
+            closed={props.entry.limit !== null}
+            open={model.open}
+            me={props.me}
+          />
+          <Show
+            when={
+              model.arena() && !model.expired() && props.entry.limit === null
+            }
+          >
+            <ArenaWithdrawal
+              entry={props.entry}
+              me={props.me}
+              actions={props.actions}
+            />
+          </Show>
+        </>
+      )}
+    </Show>
+  );
+}
 function Competition(props: { model: Model; actions: Actions; me: string }) {
   const model = props.model;
   return (
@@ -366,30 +360,32 @@ function Competition(props: { model: Model; actions: Actions; me: string }) {
     >
       {(entry) => (
         <>
+          <Show when={shortRoster(entry())}>
+            <Narrative purpose="metadata" update="event">
+              <Trans>
+                Too few players remain to make another pairing. Completed games
+                still count.
+              </Trans>
+            </Narrative>
+          </Show>
+          <Show when={entry().durationMinutes}>
+            {(minutes) => (
+              <ArenaTime
+                minutes={minutes()}
+                endsAt={entry().endsAt}
+                closed={entry().limit !== null || shortRoster(entry())}
+              />
+            )}
+          </Show>
           <Show
             when={entry().first === null}
             fallback={
-              <Show when={model.scores()}>
-                {(scores) => (
-                  <TournamentTable
-                    scores={scores()}
-                    pair={
-                      entry().limit === null && props.actions.canPair()
-                        ? (players) =>
-                            void props.actions.send({
-                              operation: 'pair',
-                              id: entry().id,
-                              players,
-                              previous: props.actions.previous(),
-                            })
-                        : undefined
-                    }
-                    closed={entry().limit !== null}
-                    open={model.open}
-                    me={props.me}
-                  />
-                )}
-              </Show>
+              <Standings
+                entry={entry()}
+                model={model}
+                actions={props.actions}
+                me={props.me}
+              />
             }
           >
             <Registration
@@ -400,7 +396,7 @@ function Competition(props: { model: Model; actions: Actions; me: string }) {
           </Show>
           <CloseTournament
             entry={entry()}
-            finished={!!model.scores()?.finished}
+            finished={model.expired() || !!model.scores()?.finished}
             actions={props.actions}
           />
         </>
@@ -422,8 +418,7 @@ function History(props: { model: Model; route: StandingsProps }) {
               title={
                 <>
                   #{props.model.history().length - index()} ·{' '}
-                  {entry.format === 'swiss' ? t`Swiss` : t`Round robin`} ·{' '}
-                  {props.model.name(entry.game)}
+                  {formatName(entry.format)} · {props.model.name(entry.game)}
                 </>
               }
               description={<Names players={entry.players} />}
@@ -500,8 +495,7 @@ export function TournamentRoute(page: { route: StandingsProps }) {
         route="game-history"
         title={
           <>
-            {model.swiss() ? t`Swiss` : t`Round robin`} ·{' '}
-            {model.name(model.game())}
+            {formatName(model.selected())} · {model.name(model.game())}
           </>
         }
         description={
@@ -515,7 +509,8 @@ export function TournamentRoute(page: { route: StandingsProps }) {
           <FormatChoice format={model.format()} change={model.setFormat} />
         </Show>
         <TournamentRules
-          swiss={model.swiss()}
+          swiss={model.selected() === 'swiss'}
+          arena={model.arena()}
           seats={model.seats()}
           entry={model.entry()}
           timed={model.timed()}

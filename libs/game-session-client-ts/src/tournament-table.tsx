@@ -40,24 +40,48 @@ type Scores = ReturnType<typeof tournamentResults>;
 type Player = Scores['players'][number];
 type TableProps = {
   scores: Scores;
+  arena?: boolean;
+  expired?: boolean;
+  live?: boolean;
   closed: boolean;
   pair: ((people: string[]) => void) | undefined;
   open: (g: GameSession) => void;
   me: string;
 };
+function arenaStatus(table: TableProps) {
+  if (table.closed) return t`Final standings`;
+  if (!table.expired) return t`In progress`;
+  return table.live ? t`Last game in progress` : t`Final standings`;
+}
+
 export function TournamentTable(props: TableProps) {
   const completed = () => props.scores.fixtures.filter((f) => f.game).length;
   return (
     <>
       <RoundProgress scores={props.scores} />
       <Narrative purpose="metadata" update="event" testId="tournament-status">
-        {props.scores.finished
-          ? t`Final standings`
-          : props.closed
-            ? t`Ended early`
-            : t`In progress`}
+        {props.arena
+          ? arenaStatus(props)
+          : props.scores.finished
+            ? t`Final standings`
+            : props.closed
+              ? t`Ended early`
+              : t`In progress`}
         {' · '}
-        {completed()}/{props.scores.total}
+        <Show
+          when={props.arena}
+          fallback={
+            <>
+              {completed()}/{props.scores.total}
+            </>
+          }
+        >
+          <Plural
+            value={completed()}
+            one="# game played"
+            other="# games played"
+          />
+        </Show>
       </Narrative>
       <Rankings table={props} />
       <Fixtures table={props} />
@@ -68,10 +92,18 @@ export function TournamentTable(props: TableProps) {
 function Overview(props: {
   player: Player;
   pending: number;
+  arena: boolean;
+  live: boolean;
   closed: boolean;
   scores: Scores;
 }) {
   const progress = () => {
+    if (props.arena) {
+      if (props.player.withdrawn) return t`Withdrawn`;
+      if (props.closed) return null;
+      if (!props.pending) return t`Waiting for a turn`;
+      return props.live ? t`Playing now` : t`Next game`;
+    }
     if (props.scores.byes.includes(props.player.person))
       return t`Bye this round (+3)`;
     if (props.closed) return t`${props.pending} unplayed`;
@@ -83,8 +115,14 @@ function Overview(props: {
       <Plural value={props.player.points} one="# point" other="# points" />
       {' · '}
       <Trans>{props.player.results.length} played</Trans>
-      {' · '}
-      {progress()}
+      <Show when={progress()}>
+        {(label) => (
+          <>
+            {' · '}
+            {label()}
+          </>
+        )}
+      </Show>
     </Narrative>
   );
 }
@@ -124,7 +162,9 @@ function Fixtures(page: { table: TableProps }) {
           <Overview
             player={player()}
             pending={pending().length}
-            closed={props.closed}
+            arena={!!props.arena}
+            live={!!props.live}
+            closed={props.closed || !!props.expired}
             scores={props.scores}
           />
         )}
@@ -207,10 +247,20 @@ function Upcoming(page: {
     return props.scores.round ? t`Seat ${n}` : t`Listed seat ${n}`;
   };
   return (
-    <Show when={page.remaining.length}>
+    <Show
+      when={
+        page.remaining.length && !(props.arena && (props.expired || props.live))
+      }
+    >
       <Collection
         scope="topic"
-        title={props.closed ? t`Unplayed` : t`Still to play`}
+        title={
+          props.arena
+            ? t`Next game`
+            : props.closed
+              ? t`Unplayed`
+              : t`Still to play`
+        }
       >
         <For each={page.remaining}>
           {(fixture) => (
@@ -253,6 +303,10 @@ function Rankings(page: { table: TableProps }) {
               <>
                 #{player.rank} · <Names players={[player.person]} />
                 {player.person === props.me ? ' · ' + t`You` : ''}
+                <Show when={player.withdrawn}>
+                  {' · '}
+                  <Trans>Withdrawn</Trans>
+                </Show>
               </>
             }
             description={

@@ -57,16 +57,15 @@ function ExitDialog(props: {
     (previous) => props.state.context.action ?? previous
   );
   const visible = () => props.state.hasTag('dialog');
-  const draw = () => {
-    const current = props.board;
-    return 'draw' in current && current.draw;
-  };
   const message = () => {
     if (action() === 'exit')
       return t`Minimize the space to keep the puzzle open.`;
     if (action() === 'abort')
       return t`The game ends with no result and no rating change.`;
-    return draw()
+    const current = props.board;
+    if ('resignMessage' in current && current.resignMessage)
+      return current.resignMessage;
+    return 'draw' in current && current.draw
       ? t`The round will end in a draw for all players.`
       : t`You lose this game.`;
   };

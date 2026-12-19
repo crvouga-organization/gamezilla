@@ -4,6 +4,7 @@ import {
 } from '@libs/game-session-shared-ts/game-session-state';
 
 export type FrameStartReason =
+  | { readonly kind: 'arena-expired' }
   | { readonly kind: 'competitive-variant' }
   | { readonly kind: 'missing-host' }
   | { readonly kind: 'reserved-seats' }

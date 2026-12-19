@@ -1,3 +1,4 @@
+import { isArenaResignation } from '@libs/game-session-shared-ts/arena-resignation';
 import {
   gameSessionPersonSide,
   gameSessionSharesBoard,
@@ -15,7 +16,9 @@ import {
   useGameChoicesName,
 } from '@libs/spaces-client-ts/spaces-nav-context';
 import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
+import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import type { CompanionFacts } from '@pkgs/game-companion-shared-ts/companion-session';
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
@@ -135,7 +138,15 @@ export function useLeavePlay(
   backFromBoard: FrameProps['onBackFromBoard'],
   options?: { setupBack: () => void; draw: () => boolean }
 ) {
-  return usePlayNavigation(
+  const { t } = useLingui();
+  const withdraws = useSpaceRoomSelector((state) =>
+    isArenaResignation(state, model.current())
+  );
+  const resignMessage = () =>
+    withdraws()
+      ? t`Resigning withdraws you from this Arena. This game is void and no one earns points for it. You keep your previous points.`
+      : undefined;
+  const navigation = usePlayNavigation(
     () => {
       const game = model.current();
       if (!game || !framePlays(game.status)) return { phase: 'setup' };
@@ -151,6 +162,7 @@ export function useLeavePlay(
           id: game.id,
           action: 'resign',
           draw: options?.draw() ?? false,
+          resignMessage: resignMessage(),
           submit: () => model.resignCurrent(game.id),
         };
       return gameSessionPersonSide(game, model.myId()) === null
@@ -159,6 +171,7 @@ export function useLeavePlay(
     },
     { menu: () => backFromBoard(false), setupBack: options?.setupBack }
   );
+  return { ...navigation, resignMessage };
 }
 
 function useShownConnection(model: GameSessionScreenModel) {
@@ -402,6 +415,7 @@ function GameSessionFrame(props: FrameProps): JSX.Element {
         onChoose={frame.model.choose}
         beforeGame={frame.model.current()?.status === 'configuring'}
         drawnByResigning={frame.model.sides().length > 2}
+        resignMessage={frame.leave.resignMessage()}
         localTurn={localTurn()}
       />
       <GameSessionTest model={frame.model} review={frame.review} />

@@ -27,6 +27,8 @@ export function frameViewerNotice(
 export function frameStartLine(reason: FrameStartReason | null): string {
   if (reason === null) return t`Ready to start.`;
   switch (reason.kind) {
+    case 'arena-expired':
+      return t`The Arena has ended. The host can cancel this setup, then archive the tournament.`;
     case 'competitive-variant':
       return t`Choose a competitive scoring mode for this tournament.`;
     case 'missing-host':

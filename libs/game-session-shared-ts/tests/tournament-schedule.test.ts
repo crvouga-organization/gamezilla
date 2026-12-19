@@ -82,3 +82,50 @@ test('players can leave and the host can cancel before opening and create an uns
   expect(immediate).not.toHaveProperty('startsAt');
   expect(tournaments()).toEqual([immediate]);
 });
+
+test('Arena duration belongs to the Arena format and the server sets its cutoff', () => {
+  const arena = { ...create, format: 'arena' } as const;
+  for (const durationMinutes of [5, 15, 30, 60])
+    expect(
+      ChangeTournament.validatePayload({ ...arena, durationMinutes })
+    ).toBe(true);
+  for (const durationMinutes of [undefined, 0, -1, 10, 5.5, 120, '15', null])
+    expect(
+      ChangeTournament.validatePayload({ ...arena, durationMinutes })
+    ).toBe(false);
+  for (const other of [
+    create,
+    { ...create, format: 'swiss' },
+    { ...arena, endsAt: 10 },
+  ])
+    expect(
+      ChangeTournament.validatePayload({ ...other, durationMinutes: 5 })
+    ).toBe(false);
+});
+
+test('Arena countdown begins at actual kickoff, survives replay and archives even with no results', () => {
+  const { change, tournaments } = tournamentRoom();
+  const lobby = change(
+    'alice',
+    { ...create, format: 'arena', durationMinutes: 15, delayMinutes: 5 },
+    0
+  );
+  expect(lobby).not.toHaveProperty('endsAt');
+  const { id } = lobby;
+  for (const actor of PEOPLE.slice(1))
+    change(actor, { operation: 'join', id }, 1000);
+  const expected = tournamentRevision({ players: [...PEOPLE], first: null });
+  const started = change(
+    'alice',
+    { operation: 'start', id, expected },
+    400_000
+  );
+  expect(started.endsAt).toBe(1_300_000);
+  expect(tournaments()).toEqual([started]);
+  change(
+    'alice',
+    { operation: 'close', id, expected: tournamentRevision(started) },
+    1_300_000
+  );
+  expect(tournaments()).toEqual([{ ...started, limit: 0 }]);
+});

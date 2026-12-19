@@ -26,6 +26,11 @@ function ClockLabel(props: { timed: boolean; entry?: Tournament | undefined }) {
     </Show>
   );
 }
+export function formatName(format: Tournament['format']) {
+  if (format === 'arena') return t`Arena`;
+  return format === 'swiss' ? t`Swiss` : t`Round robin`;
+}
+
 export function FormatChoice(props: {
   format: string;
   change: (value: string) => void;
@@ -42,23 +47,27 @@ export function FormatChoice(props: {
           label: t`Round robin`,
           testid: 'tournament-format-round-robin',
         },
+        { key: 'arena', label: t`Arena`, testid: 'tournament-format-arena' },
         { key: 'swiss', label: t`Swiss`, testid: 'tournament-format-swiss' },
       ]}
     />
   );
 }
 
-function FormatRules(props: { swiss: boolean; seats: number }) {
+function FormatRules(props: { arena: boolean; swiss: boolean; seats: number }) {
   return (
     <Narrative purpose="metadata">
-      {props.swiss
-        ? t`Three rounds. Finish each round to get new opponents based on points. Play in the listed seat order. A bye earns 3 points.`
-        : t`Each group of ${props.seats} plays once. The first qualifying game after the host starts the tournament counts.`}
+      {props.arena
+        ? t`One game at a time. Players with fewer games go first. Start before time runs out to count, even if a game finishes later.`
+        : props.swiss
+          ? t`Three rounds. Finish each round to get new opponents based on points. Play in the listed seat order. A bye earns 3 points.`
+          : t`Each group of ${props.seats} plays once. The first qualifying game after the host starts the tournament counts.`}
     </Narrative>
   );
 }
 
 export function TournamentRules(props: {
+  arena: boolean;
   swiss: boolean;
   seats: number;
   entry?: Tournament | undefined;
@@ -71,7 +80,11 @@ export function TournamentRules(props: {
       <Show keyed when={props.entry}>
         {(entry) => <TournamentVariant entry={entry} />}
       </Show>
-      <FormatRules seats={props.seats} swiss={props.swiss} />
+      <FormatRules
+        seats={props.seats}
+        arena={props.arena}
+        swiss={props.swiss}
+      />
       <Action
         purpose="support"
         scope="item"
@@ -85,14 +98,15 @@ export function TournamentRules(props: {
             Win 3 · Shared win 2 · Draw 1 · Loss 0. Equal scores share a rank.
           </Trans>
         </Narrative>
-        <Narrative purpose="metadata">
-          <Trans>
-            For fixed variants, the host must invite a group from the
-            tournament. Otherwise, games with friends using any competitive
-            variant can count. Once play begins, you can resign but cannot
-            cancel.
-          </Trans>
-        </Narrative>
+        <EligibleGames arena={props.arena} />
+        <Show when={props.arena && props.seats > 2}>
+          <Narrative purpose="metadata">
+            <Trans>
+              Resigning ends your Arena run. Nobody scores for that game. You
+              keep your earlier points.
+            </Trans>
+          </Narrative>
+        </Show>
         <Narrative purpose="metadata">
           <Trans>
             Play with separate accounts. Games with bots, stand-ins, multiplayer
@@ -109,5 +123,28 @@ export function TournamentRules(props: {
         </Narrative>
       </Show>
     </>
+  );
+}
+
+function EligibleGames(props: { arena: boolean }) {
+  return (
+    <Narrative purpose="metadata">
+      <Show
+        when={props.arena}
+        fallback={
+          <Trans>
+            For fixed variants, the host must invite a group from the
+            tournament. Otherwise, games with friends using any competitive
+            variant can count. Once play begins, you can resign but cannot
+            cancel.
+          </Trans>
+        }
+      >
+        <Trans>
+          Only games set up from the next Arena pairing count. Seats rotate
+          between games. Once play begins, you can resign but cannot cancel.
+        </Trans>
+      </Show>
+    </Narrative>
   );
 }

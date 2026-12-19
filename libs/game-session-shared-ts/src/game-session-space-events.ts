@@ -9,6 +9,7 @@ import {
 import type { Message } from '@pkgs/message-shared-ts/message';
 import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { withdrawArena } from './arena-membership';
 import {
   changeGameSessionAbsence,
   GameSessionAbsenceAttr,
@@ -33,9 +34,27 @@ import {
   OPEN_GAME_SESSION_SIDE,
   otherGameSessionSide,
 } from './game-session-state';
-import { TournamentChanged, TournamentsAttr } from './space-tournament';
+import {
+  type Tournament,
+  TournamentChanged,
+  TournamentsAttr,
+} from './space-tournament';
 
-type Departure = ReturnType<typeof SpaceSeatLeft>['payload'];
+type Departure = ReturnType<typeof SpaceSeatLeft>['payload'] & {
+  arenaId: string | undefined;
+};
+
+function departingTournament(
+  state: RoomState,
+  person: string,
+  now: number
+): Tournament | null {
+  const entry = TournamentsAttr.from(state).find((e) => e.limit === null);
+  if (!entry?.players.includes(person)) return null;
+  if (entry.first === null)
+    return { ...entry, players: entry.players.filter((p) => p !== person) };
+  return withdrawArena(state, entry, person, now);
+}
 
 function tournamentRemoval(
   game: GameSession,
@@ -64,10 +83,16 @@ function tournamentRemoval(
 
 function departingSetup(
   game: GameSession,
-  person: string,
+  { memberId: person, arenaId }: Departure,
   now: number
 ): GameSession {
-  if (game.creator === person) return finishGameSession(game, 'cancelled', now);
+  if (
+    game.creator === person ||
+    (arenaId &&
+      game.tournamentPairing === arenaId &&
+      game.tournamentSeats?.includes(person))
+  )
+    return finishGameSession(game, 'cancelled', now);
   return game.sides.reduce(
     (g, side) =>
       g[side].person === person
@@ -79,11 +104,13 @@ function departingSetup(
 
 function departingGameSession(
   game: GameSession,
-  { memberId: person, by }: Departure,
+  departure: Departure,
   now: number,
   rules: TurnGames
 ): GameSession {
-  if (game.status === 'configuring') return departingSetup(game, person, now);
+  if (game.status === 'configuring')
+    return departingSetup(game, departure, now);
+  const { memberId: person, by } = departure;
   const side = gameSessionPersonSide(game, person);
   if (side !== null) {
     if (game.tournamentId && by !== undefined && by !== person)
@@ -177,6 +204,12 @@ function endedOrLeftGameSession(
   return changedGameSessions({ ...games, current: next }, ctx, rules);
 }
 
+function activeArenaId(entry: ReturnType<typeof departingTournament>) {
+  return entry?.format === 'arena' && entry.first !== null
+    ? entry.id
+    : undefined;
+}
+
 export function reactGameSessionToSpaceEvent(
   state: RoomState,
   ctx: GameCommandContext,
@@ -187,20 +220,18 @@ export function reactGameSessionToSpaceEvent(
   if (SpaceEnded.is(event))
     return endedOrLeftGameSession(state, null, ctx, rules);
   if (!SpaceSeatLeft.is(event)) return null;
-  const { memberId } = event.payload;
-  const result = endedOrLeftGameSession(state, event.payload, ctx, rules);
-  if (result && !result.ok) return result;
-  const entry = TournamentsAttr.from(state).find(
-    (tournament) => tournament.first === null && tournament.limit === null
+  const entry = departingTournament(state, event.payload.memberId, ctx.ts);
+  const arenaId = activeArenaId(entry);
+  const result = endedOrLeftGameSession(
+    state,
+    { ...event.payload, arenaId },
+    ctx,
+    rules
   );
-  if (!entry?.players.includes(memberId)) return result;
-  const players = entry.players.filter((player) => player !== memberId);
+  if (!entry || (result && !result.ok)) return result;
   return {
     ok: true,
-    events: [
-      ...(result?.events ?? []),
-      TournamentChanged({ ...entry, players }),
-    ],
+    events: [...(result?.events ?? []), TournamentChanged(entry)],
     effects: result?.effects ?? [],
   };
 }
