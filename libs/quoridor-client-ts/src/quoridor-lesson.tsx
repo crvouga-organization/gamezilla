@@ -241,5 +241,6 @@ export function quoridorLesson(hill: boolean): GameLesson {
     routeTrial(mode, 'detour'),
     routeTrial(mode, 'defense'),
     routeTrial(mode, 'race'),
+    routeTrial(mode, 'jump'),
   ];
 }

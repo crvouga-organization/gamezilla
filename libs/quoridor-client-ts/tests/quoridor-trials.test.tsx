@@ -6,10 +6,60 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
+import { quoridorLesson } from '../src/quoridor-lesson';
 import { routeTrial } from '../src/quoridor-trials';
 
 for (const mode of ['classic', 'hill'] as const) {
   const hill = mode === 'hill';
+  test(
+    mode +
+      ' adds jump practice after the existing course and helps recover a miss',
+    () => {
+      const course = quoridorLesson(hill);
+      expect(course.map((step) => step.id)).toEqual([
+        'advance-your-pawn',
+        'block-a-crossing',
+        'reach-your-goal',
+        'jump-an-opponent',
+        'diagonal-sidestep',
+        'place-a-vertical-wall',
+        'route-detour',
+        'route-defense',
+        'route-race',
+        'route-jump',
+      ]);
+      const step = present(course.at(-1), 'jump practice');
+      const start = step.initial();
+      const miss = present(step.play(start, hill ? 'c3' : 'c7', 0), 'miss');
+      expect(step.play(miss, 'undo', 1)).toBe(start);
+      const setup = present(
+        step.play(start, hill ? 'e3' : 'e7', 0),
+        'straight approach'
+      );
+      const win = present(
+        step.play(setup, hill ? 'e5' : 'e9', 1),
+        'winning jump'
+      );
+      expect(step.reachedGoal?.(setup, 1)).toBe(false);
+      expect(step.reachedGoal?.(win, 2)).toBe(true);
+      const view = renderWithI18n(() => (
+        <>
+          {step.nextPrompt?.(miss, 1)}
+          {step.mistakePrompt?.(hill ? 'd3' : 'd7', setup, 1)}
+          {step.prompt()}
+          {step.success()}
+        </>
+      ));
+      const text = view.container.textContent;
+      expect(text).toContain('No jump reaches the goal');
+      expect(text).toContain('You can still win from here');
+      expect(text).toContain('opens a diagonal jump');
+      expect(text).toContain(
+        hill ? 'jump straight over East' : 'jump straight over North'
+      );
+      view.unmount();
+    }
+  );
   test(mode + ' reports the winning reply and allows a fresh defense', () => {
     const step = routeTrial(mode, 'defense');
     const miss = hill ? 'e4' : 'd8';

@@ -16,18 +16,20 @@ import {
   quoridorNeighbor,
 } from './quoridor-geometry';
 
-export type RouteTrial = 'detour' | 'defense' | 'race';
+export type RouteTrial = 'detour' | 'defense' | 'race' | 'jump';
 
 const STARTS = {
   classic: {
     detour: 'e2 e8 d2 e7 c2 d6v',
     defense: 'd1 e8 d2 e7 d3 e6 d4 e5 d5 e4 d6 e3 d7 e2 d1v a1h',
     race: '',
+    jump: 'd1 e7v d2 c8h d3 e8 d4 e9 d5 e8 d6 e9 d7 a1h',
   },
   hill: {
     detour: 'e2 b5 e8 h5 e3 c5 e7 g5 d5v c6 e6 g4 a1h d6 e7 g3',
     defense: 'e2 b5 e8 h5 e3 c5 e7 g5 d1h d5 e8 h5',
     race: 'e5h d5v e4v e3h',
+    jump: 'e2 b5 e8 i4 d2 c5 e7 h4 d3 b5 f4h g4 d5h c5 a1h f4',
   },
 } as const;
 
@@ -96,6 +98,7 @@ export function detourSolved(before: Quoridor, after: Quoridor): boolean {
 }
 
 export function raceLimit(mode: QuoridorMode, trial: RouteTrial): number {
+  if (trial === 'jump') return 2;
   if (trial === 'defense') return 3;
   return mode === 'hill' ? 5 : 9;
 }
@@ -182,11 +185,13 @@ const EXAMPLES = {
     detour: 'e5h',
     defense: 'e1h d8 d9',
     race: 'e2 e3 e4 d1h e6 e7 e8 e9',
+    jump: 'd8 e9',
   },
   hill: {
     detour: 'e5h',
     defense: 'd5v e4 e5',
     race: 'e2 e3 d3 d4 e5',
+    jump: 'd4 e5',
   },
 } as const;
 

@@ -226,6 +226,8 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     sequence(board('column-4'), board('column-7'), board('column-7')),
     sequence(board('column-4'), board('column-4'), board('column-3')),
     sequence(board('column-6'), board('column-6')),
+    board('column-4'),
+    sequence(board('pop'), board('column-1')),
   ],
   battleship: [
     shot('f10'),
@@ -253,6 +255,7 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     routePlan('e5h'),
     routePlan('e1h d8 d9'),
     routePlan('e2 e3 e4 d1h e6 e7 e8 e9'),
+    routePlan('d8 e9'),
   ],
   'quoridor-hill': [
     board('action-e2'),
@@ -264,6 +267,7 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     routePlan('e5h'),
     routePlan('d5v e4 e5'),
     routePlan('e2 e3 d3 d4 e5'),
+    routePlan('d4 e5'),
   ],
   sokoban: [
     sokobanMoves(['r']),

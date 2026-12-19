@@ -5,8 +5,10 @@ import type {
 import {
   decodeQuoridor,
   encodeQuoridor,
+  pawnMoves,
   type Quoridor,
   type QuoridorMode,
+  quoridorGoal,
 } from '@libs/quoridor-shared-ts/quoridor';
 import {
   evaluateTrial,
@@ -48,7 +50,33 @@ function detourCopy(hill: boolean) {
   };
 }
 
+function canFinish(game: Quoridor) {
+  return pawnMoves(game).some((cell) => quoridorGoal(game, 0, cell));
+}
+
+function jumpCopy(hill: boolean) {
+  return {
+    title: () => t`Set up the jump`,
+    objective: () => t`Use a rival’s next move to jump to victory.`,
+    challenge: () =>
+      hill
+        ? t`Reach the hill on e5 in two turns as South. Where will West and East move?`
+        : t`Reach row 9 in two turns as South. Where will North move?`,
+    prompt: () =>
+      hill
+        ? t`Try d4. West will move to d5. The wall behind West opens a diagonal jump to the hill.`
+        : t`Try d8. North will move to e8. The wall to the right of North opens a diagonal jump to e9.`,
+    explanation: () =>
+      t`Runners move as close to their goal as they can. Stand next to a square a runner will enter. If the square beyond is open, jump straight over. If a wall blocks that jump, look for a landing on either side of the runner.`,
+    success: () =>
+      hill
+        ? t`You reached e5 in two turns. From d4 you can jump around West. From e3 you can jump straight over East.`
+        : t`You reached e9 in two turns. From d8 you can jump around North. From e7 you can jump straight over North.`,
+  };
+}
+
 function raceCopy(mode: QuoridorMode, trial: RouteTrial) {
+  if (trial === 'jump') return jumpCopy(mode === 'hill');
   const defense = trial === 'defense';
   const limit = raceLimit(mode, trial);
   return {
@@ -98,6 +126,8 @@ export function routeTrial(mode: QuoridorMode, trial: RouteTrial): LessonStep {
           return t`${name} would win on ${result.landing} before South moves again. Block that approach.`;
         }
         case 'timeout':
+          if (trial === 'jump' && canFinish(decodeQuoridor(position)))
+            return t`You can still win from here. Look for a jump that lands on the goal.`;
           return mode === 'hill'
             ? t`South must reach e5 this turn. Undo a round to try a faster route.`
             : t`South must reach row 9 this turn. Undo a round to try a faster route.`;
@@ -114,6 +144,8 @@ export function routeTrial(mode: QuoridorMode, trial: RouteTrial): LessonStep {
       const replies = game.actions.slice(1 - game.pawns.length).join(' · ');
       if (!trialRounds(game, start))
         return t`Back at the start. Play as South.`;
+      if (trial === 'jump' && left === 1 && !canFinish(game))
+        return t`Runners played ${replies}. No jump reaches the goal from here. Undo the round and move closer to a runner’s landing square.`;
       const turns = plural(left, {
         one: 'South has one turn left.',
         other: 'South has # turns left.',

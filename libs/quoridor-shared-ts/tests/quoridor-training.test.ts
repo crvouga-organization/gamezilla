@@ -3,8 +3,11 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   decodeQuoridor,
   encodeQuoridor,
+  legalQuoridorActions,
   newQuoridor,
+  pawnMoves,
   playQuoridor,
+  quoridorCellName,
   quoridorDistance,
 } from '../src/quoridor';
 import {
@@ -80,7 +83,33 @@ for (const mode of ['classic', 'hill'] as const) {
 }
 
 for (const mode of ['classic', 'hill'] as const) {
-  for (const trial of ['race', 'defense', 'detour'] as const) {
+  test(mode + ' accepts both straight and diagonal jump finishes', () => {
+    const start = trialStart(mode, 'jump');
+    const initial = encodeQuoridor(start);
+    const solutions: string[] = [];
+    for (const action of legalQuoridorActions(start)) {
+      const round = present(
+        trialAction(start, 'jump', initial, action),
+        'first turn'
+      );
+      const next = decodeQuoridor(round);
+      expect(next.winner).toBeNull();
+      expect(trialAction(start, 'jump', round, 'undo')).toBe(initial);
+      for (const landing of pawnMoves(next).map(quoridorCellName)) {
+        const after = present(playQuoridor(next, landing), 'legal landing');
+        const result = trialAction(start, 'jump', round, landing);
+        if (after.winner === 0) {
+          expect(result).toBe(encodeQuoridor(after));
+          solutions.push(action + ' ' + landing);
+        } else expect(result).toBeNull();
+      }
+    }
+    expect(solutions.sort()).toEqual(
+      mode === 'hill' ? ['d4 e5', 'e3 e5'] : ['d8 e9', 'e7 e9']
+    );
+  });
+
+  for (const trial of ['race', 'defense', 'detour', 'jump'] as const) {
     test(
       mode + ' ' + trial + ' example shows each legal ply through the goal',
       () => {

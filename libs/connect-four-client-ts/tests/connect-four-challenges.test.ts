@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
+import { connectFourRules as rules } from '@libs/connect-four-shared-ts/connect-four-rules';
 import { tacticalChallenges } from '../src/connect-four-challenges';
+import { connectFourLesson } from '../src/connect-four-lesson';
 
 test('either forcing continuation wins and invalid moves are rejected', () => {
   const step = tacticalChallenges.find((s) => s.id === 'force-reply');
@@ -24,6 +26,42 @@ test('either forcing continuation wins and invalid moves are rejected', () => {
     expect(step.play(win, '0', 3)).toBeNull();
   }
 });
+
+for (const [id, answers, winningReply] of [
+  ['connect-five-gap', ['c91:3'], 'c91:3'],
+  ['pop-out-defense', ['p71:p0', 'p71:p1'], 'p71:p3'],
+] as const)
+  test(
+    id + ' accepts precisely the moves that survive every legal reply',
+    () => {
+      const step = connectFourLesson.find((candidate) => candidate.id === id);
+      if (!step) throw new Error('Missing challenge ' + id);
+      const start = step.initial();
+      const defenses: string[] = [];
+      for (const action of rules.legal(start)) {
+        const after = rules.play(start, action, '', []);
+        if (!after) throw new Error('Invalid move ' + action);
+        expect(after.winner).toBeNull();
+        const wins = rules
+          .legal(after.position)
+          .filter(
+            (reply) =>
+              rules.play(after.position, reply, after.history, [action])
+                ?.winner === 'black'
+          );
+        const safe = wins.length === 0;
+        if (safe) defenses.push(action);
+        else expect(wins).toEqual([winningReply]);
+        expect(step.play(start, action, 0)).toBe(safe ? after.position : null);
+        expect(step.reachedGoal?.(after.position, 1)).toBe(safe);
+        expect(step.play(after.position, action, 0)).toBeNull();
+        expect(step.play(start, action, 1)).toBeNull();
+      }
+      expect(defenses).toEqual([...answers]);
+      for (const invalid of ['3', 'p0', 'p71:p3', 'c91:p3', 'p81:p0'])
+        expect(step.play(start, invalid, 0)).toBeNull();
+    }
+  );
 
 test('the parity exercise rejects the support blunder and forces the last column open', () => {
   const step = tacticalChallenges.find((s) => s.id === 'odd-row');

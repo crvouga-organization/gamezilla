@@ -1,14 +1,16 @@
 import { expect, test } from 'bun:test';
-import { createSignal } from 'solid-js';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { createSignal, Loading } from 'solid-js';
 import { connectFourLesson } from '../src/connect-four-lesson';
 import { renderOnDevice, settled } from './render';
 
-test('crossing lines explains the defense, lets Red retry and confirms the alternative finish', async () => {
-  const step = connectFourLesson.find((s) => s.id === 'crossing-lines');
-  if (!step) throw new Error('Missing crossing lines challenge');
+async function mountChallenge(id: string) {
+  const step = connectFourLesson.find((s) => s.id === id);
+  if (!step) throw new Error('Missing challenge ' + id);
   const [position, setPosition] = createSignal(step.initial());
   const [count, setCount] = createSignal(0);
   const [syncKey, setSyncKey] = createSignal(0);
+  const [guide, setGuide] = createSignal(false);
   const complete = () => step.reachedGoal?.(position(), count()) ?? false;
   let prompt: string | null | undefined;
   const play = (action: string) => {
@@ -23,30 +25,41 @@ test('crossing lines explains the defense, lets Red retry and confirms the alter
     setCount((n) => n + 1);
   };
   const view = renderOnDevice({}, () => (
-    <step.Board
-      position={position()}
-      moveCount={count()}
-      syncKey={syncKey()}
-      complete={complete()}
-      readOnly={false}
-      showGuide={false}
-      onAction={play}
-      onGuide={() => {}}
-      onLeave={() => {}}
-    />
+    <Loading fallback={null}>
+      <TaskContext scope="task" viewport={{ width: 390, height: 844 }}>
+        <step.Board
+          position={position()}
+          moveCount={count()}
+          syncKey={syncKey()}
+          complete={complete()}
+          readOnly={false}
+          showGuide={guide()}
+          onAction={play}
+          onGuide={() => {}}
+          onLeave={() => {}}
+        />
+      </TaskContext>
+    </Loading>
   ));
-  try {
+  await view.findByTestId('practice-board');
+  const tap = async (control: string) => {
+    view.getByTestId('practice-board-' + control).click();
     await settled();
-    const drop = async (column: number) => {
-      view.getByTestId('practice-board-column-' + column).click();
-      await settled();
-    };
+  };
+  const drop = (column: number) => tap('column-' + column);
+  return { view, step, complete, drop, tap, setGuide, prompt: () => prompt };
+}
+
+test('crossing lines explains the defense, lets Red retry and confirms the alternative finish', async () => {
+  const { view, step, complete, drop, prompt } =
+    await mountChallenge('crossing-lines');
+  try {
     await drop(5);
-    expect(prompt).toContain('Yellow can play column 6');
+    expect(prompt()).toContain('Yellow can play column 6');
     await drop(6);
-    expect(prompt).toContain('Yellow played column 5');
+    expect(prompt()).toContain('Yellow played column 5');
     await drop(2);
-    expect(prompt).toContain('Column 6 completes four red discs');
+    expect(prompt()).toContain('Column 6 completes four red discs');
     expect(complete()).toBe(false);
     await drop(6);
     expect(complete()).toBe(true);
@@ -55,3 +68,58 @@ test('crossing lines explains the defense, lets Red retry and confirms the alter
     view.unmount();
   }
 });
+
+test('Connect Five explains why a fourth disc loses, then guides a block on the wider board', async () => {
+  const { view, drop, prompt, complete, setGuide } =
+    await mountChallenge('connect-five-gap');
+  try {
+    expect(view.queryByTestId('practice-board-pop')).toBeNull();
+    await drop(9);
+    expect(prompt()).toContain('four red discs, but you need five');
+    expect(complete()).toBe(false);
+    setGuide(true);
+    await settled();
+    expect(view.getByTestId('practice-board-column-4')).toHaveAccessibleName(
+      /Suggested move.*Drop in column 4/
+    );
+    await drop(4);
+    expect(complete()).toBe(true);
+    expect(view.getByTestId('practice-board-cell-3')).toHaveAttribute(
+      'data-disc',
+      '1'
+    );
+  } finally {
+    view.unmount();
+  }
+});
+
+for (const column of [1, 2])
+  test(`Pop Out lets Red retry and lower Yellow’s disc in column ${column}`, async () => {
+    const { view, prompt, complete, tap, setGuide } =
+      await mountChallenge('pop-out-defense');
+    try {
+      await tap('column-1');
+      expect(prompt()).toContain('Yellow can pop column 4');
+      setGuide(true);
+      await settled();
+      const first = () => view.getByTestId('practice-board-column-1');
+      expect(first()).not.toHaveAccessibleName(/Suggested move/);
+      await tap('pop');
+      expect(first()).toHaveAccessibleName(
+        /Suggested move.*Pop bottom disc from column 1/
+      );
+      await tap('column-6');
+      expect(complete()).toBe(false);
+      expect(prompt()).toContain('leaves all three yellow discs');
+      await tap('column-' + column);
+      expect(complete()).toBe(true);
+      expect(
+        view.getByTestId('practice-board-cell-' + (column - 1))
+      ).toHaveAttribute('data-disc', '2');
+      expect(
+        view.getByTestId('practice-board-cell-' + (column + 6))
+      ).toHaveAttribute('data-disc', '0');
+    } finally {
+      view.unmount();
+    }
+  });
