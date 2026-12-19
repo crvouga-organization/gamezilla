@@ -21,6 +21,20 @@ test('the opening document paints navigation in the product palette', async () =
   expect(startupShellIssues(opening.render(html), 'product')).toEqual([]);
 });
 
+test('the full runtime is prepared across turns before it is painted', async () => {
+  const main = await Bun.file(join(import.meta.dir, '../src/main.tsx')).text();
+  const runtime = await Bun.file(
+    join(import.meta.dir, '../src/full-browser-runtime.tsx')
+  ).text();
+  const prepared = main.indexOf('await mod.prepareFullBrowserRuntime(http)');
+  const painted = main.indexOf(
+    'args.onLoaded({ component: mod.FullBrowserApp })'
+  );
+  expect(prepared).toBeGreaterThan(-1);
+  expect(painted).toBeGreaterThan(prepared);
+  expect(runtime.includes('stageFullRuntime')).toBe(true);
+});
+
 test('every file a returning device preloads at once still exists', () => {
   const repoRoot = join(import.meta.dir, '../../..');
   const entries = CLIENT_STAGES[RETURNING_STAGE];

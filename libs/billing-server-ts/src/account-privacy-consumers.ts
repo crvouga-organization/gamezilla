@@ -16,6 +16,7 @@ export function registerBillingPrivacyConsumers(
 ): void {
   registry.register({
     id: 'billing-erase-expired-payment',
+    delivery: 'background',
     on: paymentRetentionEnded,
     handler: async (ctx) => {
       await eraseExpiredPaymentEvidence(ctx.tx, ctx.clock.now());

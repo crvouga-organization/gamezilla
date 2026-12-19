@@ -31,6 +31,7 @@ import type { OperationHost } from './operation-host';
 import { createOperationHost } from './operation-host';
 import {
   drainAndNotifyOutbox,
+  kickRequestPassOns,
   prepareOutboxConsumers,
   requestOutboxRegistry,
 } from './outbox-drain';
@@ -261,6 +262,15 @@ export async function createSyncApp(deps: SyncAppDeps) {
     composed: { external, timers: deps.timers },
     onOperationsAccepted: async () => {
       await prepareOutboxConsumers();
+      const store = apiRequestAsyncLocalStorage.getStore();
+      assert.defined(store, 'operations: request store missing');
+      kickRequestPassOns({
+        db: store.sqlClient,
+        clock: store.clock,
+        createId: store.createId,
+        objectStore: store.objectStore,
+        registry: requestOutboxRegistry(deps.outboxConsumers),
+      });
       await runAcceptedOperations(
         operations,
         requestOutboxRegistry(deps.outboxConsumers),

@@ -200,6 +200,7 @@ async function offerRematch(db: SqlClient, gameId: string) {
         outcome: 'white',
         reason: null,
         paused_at_ms: null,
+        rematch_offer_by: 'alice',
       }),
       nowIso: new Date(NOW_MS).toISOString(),
       availableAt: new Date(NOW_MS),

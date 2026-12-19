@@ -1,0 +1,4 @@
+{
+  "summary": "A daily turn reminder becomes due hours after the move, and only the minute cron delivers it, so each reminder counted as a change held back from the other player. The move is already passed on through the match room. The reminder still leaves with a request when it is already due, and it is not timed.",
+  "regressionTest": "libs/game-session-server-ts/tests/turn-reminder-delivery.test.ts"
+}

@@ -2,6 +2,7 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import { localConsumers, outboxCausation } from './causation';
+import { rememberOutboxEvent } from './remembered-events';
 
 import type { OutboxSendCtx, OutboxSendInput } from './types';
 
@@ -11,9 +12,17 @@ export class Outbox {
   async send(input: OutboxSendInput): Promise<void> {
     assert.ok(input.id.length > 0, 'outbox event id required');
     assert.ok(input.message.type.length > 0, 'outbox message type required');
+    const stampedAt =
+      input.availableAt ?? (this.ctx.env.serverNow ?? this.ctx.env.now)();
     const nowIso = (this.ctx.env.serverNow ?? this.ctx.env.now)().toISOString();
     const payloadJson = JSON.stringify(input.message.payload);
-    const availableIso = input.availableAt?.toISOString() ?? nowIso;
+    const availableIso = stampedAt.toISOString();
+    rememberOutboxEvent({
+      id: input.id,
+      type: input.message.type,
+      payload: input.message.payload,
+      availableAtMs: stampedAt.getTime(),
+    });
     const type = input.message.type;
     const prefix = `${input.id.length}:${input.id}:`;
     const local = localConsumers(this.ctx.tx, type).map(

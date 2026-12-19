@@ -1,0 +1,4 @@
+{
+  "summary": "A cold /api/health/ready isolate parsed the entire product worker, so opening probes missed half a second. Readiness now evaluates only the entry, the health module, and the Postgres client.",
+  "regressionTest": "apps/product-ts/tests/cold-worker-modules.test.ts"
+}

@@ -54,9 +54,11 @@
   },
   "workerBindings": {
     "assets": "static files of the product web app",
+    "build": "esbuild splits the product worker so a cold isolate parses the health path, not the whole app",
     "durable_objects": "live rooms and the live-update hub",
     "migrations": "Durable Object class migrations",
     "observability": "Workers logs and traces",
+    "rules": "the split worker uploads each module as an ES module instead of one bundle",
     "triggers": "cron triggers",
     "vars": "public configuration"
   },

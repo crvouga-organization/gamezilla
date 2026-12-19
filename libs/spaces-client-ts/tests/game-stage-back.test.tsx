@@ -6,7 +6,7 @@ import {
   useSpacesNavBack,
 } from '@libs/spaces-client-ts/spaces-nav-context';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
@@ -22,6 +22,8 @@ function mount(props: {
   submit: () => Promise<void>;
   returnToSpaceScreen: () => void;
   finished?: () => boolean;
+  frame?: FramePort;
+  time?: ReturnType<typeof createHarnessClock>;
 }) {
   function Board() {
     const navigation = usePlayNavigation(
@@ -44,13 +46,13 @@ function mount(props: {
       />
     );
   }
-  const time = createHarnessClock();
+  const time = props.time ?? createHarnessClock();
   function Chrome() {
     const back = useSpacesNavBack();
     return <SampleAction run={() => back()?.()}>Back</SampleAction>;
   }
   return renderWithI18n(() => (
-    <ClockProvider clock={time.clock} timers={time.timers}>
+    <ClockProvider clock={time.clock} timers={time.timers} frame={props.frame}>
       <TaskContext viewport={{ width: 390, height: 844 }}>
         <SpacesNavProvider>
           <Chrome />
@@ -145,6 +147,56 @@ test('an acknowledged abort cannot dismiss a rematch that replaced the board', a
   flush();
   expect(returns).toBe(0);
   expect(screen.queryByTestId('game-back-confirm')).toBeNull();
+});
+
+function paintedFrame() {
+  const waiting = new Map<number, (at: number) => void>();
+  let requested = 0;
+  const port: FramePort = {
+    synchronizedWithPaint: true,
+    request: (callback) => {
+      requested += 1;
+      waiting.set(requested, callback);
+      return requested;
+    },
+    cancel: (handle) => {
+      waiting.delete(handle);
+    },
+  };
+  return {
+    port,
+    paint: (): void => {
+      const due = [...waiting.values()];
+      waiting.clear();
+      for (const callback of due) callback(0);
+    },
+  };
+}
+
+test('abort confirm paints the dialog before resigning', () => {
+  const time = createHarnessClock();
+  const frames = paintedFrame();
+  let submissions = 0;
+  mount({
+    gameId: 'round',
+    action: 'abort',
+    submit: () => {
+      submissions += 1;
+      return Promise.resolve();
+    },
+    returnToSpaceScreen: () => undefined,
+    frame: frames.port,
+    time,
+  });
+  back();
+  confirm();
+  flush();
+  expect(submissions).toBe(0);
+
+  frames.paint();
+  time.clock.advance(0);
+  flush();
+  expect(submissions).toBe(1);
 });
 
 test('a move that makes abort unavailable cannot silently turn confirmation into resignation', () => {

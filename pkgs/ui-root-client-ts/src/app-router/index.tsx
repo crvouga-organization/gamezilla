@@ -1,3 +1,10 @@
+import {
+  afterPaint,
+  type FramePort,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@pkgs/clock-client-ts/solid';
+import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Href, HrefObject } from '@pkgs/ui-root-shared-ts/href';
 import { hrefToPath, normalizePath } from '@pkgs/ui-root-shared-ts/href';
 import type { BeforeLeaveEventArgs } from '@solidjs/router';
@@ -15,6 +22,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  onCleanup,
   untrack,
   useContext,
 } from 'solid-js';
@@ -122,6 +130,44 @@ export type AppRouterProviderProps = {
 type DeviceBackRegister = (handler: () => void, fallback: string) => () => void;
 
 type GoOptions = { replace: boolean; scroll?: boolean };
+
+type Go = (to: string | number, options?: GoOptions) => void;
+
+function screenPath(to: string): string {
+  const path = to.split(/[?#]/, 1)[0] ?? to;
+  return normalizePath(path);
+}
+
+function changesScreen(to: string | number, pathname: string): boolean {
+  return typeof to === 'number' || screenPath(to) !== normalizePath(pathname);
+}
+
+function createPaintedGo(
+  frame: FramePort | undefined,
+  timers: Timers | undefined,
+  commit: Go
+): Go {
+  const pending: { to: string | number; options?: GoOptions }[] = [];
+  let stop = (): void => undefined;
+  let scheduled = false;
+  onCleanup(() => stop());
+  const flush = (): void => {
+    stop = (): void => undefined;
+    scheduled = false;
+    for (const next of pending.splice(0, pending.length))
+      commit(next.to, next.options);
+  };
+  return (to, options) => {
+    if (!frame?.synchronizedWithPaint || timers === undefined) {
+      commit(to, options);
+      return;
+    }
+    pending.push(options === undefined ? { to } : { to, options });
+    if (scheduled) return;
+    scheduled = true;
+    stop = afterPaint(frame, timers, flush);
+  };
+}
 
 type HistoryCursor = {
   confirmed: boolean;
@@ -240,6 +286,28 @@ function registerDeviceBack(
   };
 }
 
+function createScreenGo(
+  navigate: Go,
+  cursor: HistoryCursor,
+  location: { readonly pathname: string }
+): Go {
+  const commit = (to: string | number, options?: GoOptions): void => {
+    cursor.confirmed = true;
+    try {
+      navigate(to, options);
+    } finally {
+      cursor.confirmed = false;
+    }
+  };
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
+  const paintScreen = createPaintedGo(frame, timers, commit);
+  return (to, options) => {
+    if (changesScreen(to, location.pathname)) paintScreen(to, options);
+    else commit(to, options);
+  };
+}
+
 function createRouterRuntime(props: AppRouterProviderProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -253,14 +321,7 @@ function createRouterRuntime(props: AppRouterProviderProps) {
     buffered: 0,
     skipBuffer: () => undefined,
   };
-  const go = (to: string | number, options?: GoOptions): void => {
-    cursor.confirmed = true;
-    try {
-      navigate(to, options);
-    } finally {
-      cursor.confirmed = false;
-    }
-  };
+  const go = createScreenGo(navigate, cursor, location);
   createEffect(
     () => location.pathname,
     () => {

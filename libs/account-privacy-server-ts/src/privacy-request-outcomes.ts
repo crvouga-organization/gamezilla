@@ -62,6 +62,7 @@ export function brokenAtDeadline(
 export function privacyRequestDueConsumer(judged: PrivacyRequestJudged) {
   return {
     id: 'profile-privacy-request-due',
+    delivery: 'background' as const,
     on: privacyRequestDue,
     handler: async (ctx: OutboxConsumerCtx, due: PrivacyRequestDue) => {
       if (brokenAtDeadline(await privacyRequestOf(ctx, due.accountId), due))
