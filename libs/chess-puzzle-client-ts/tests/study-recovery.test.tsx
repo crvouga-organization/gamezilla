@@ -178,3 +178,76 @@ test('a failed comment save stays editable and retries the latest text before ex
     after.close();
   }
 });
+
+test('line saves in a single render batch retain every variation and the latest note', async () => {
+  const kv = chessSavedKv({});
+  const first = await session(kv);
+  const main = branch('e2e4', 'e7e5');
+  const other = branch('e2e4', 'c7c5');
+  const centre = note('Centre', 1);
+  const expected = [
+    branch('d2d4'),
+    { ...other, notes: { 1: centre } },
+    { ...main, notes: { 1: centre } },
+  ];
+  try {
+    first.book.save(main);
+    flush();
+    first.book.annotate(branch('e2e4'), centre);
+    first.book.save(other);
+    first.book.save(branch('d2d4'));
+    flush();
+    expect(first.book.entries()).toEqual(expected);
+  } finally {
+    first.close();
+  }
+  const reopened = await session(kv);
+  try {
+    expect(reopened.book.entries()).toEqual(expected);
+  } finally {
+    reopened.close();
+  }
+});
+
+test('an import immediately after undo checks the restored notes and keeps the restored line', async () => {
+  const { book, close } = await session();
+  try {
+    const main = { ...branch('e2e4'), notes: { 1: note('Centre') } };
+    book.save(main);
+    flush();
+    const saved = book.entries()[0];
+    if (!saved) throw new Error('Missing line');
+    book.remove(saved);
+    flush();
+    book.undoRemoval();
+    const conflict = { ...main, notes: { 1: note('Different idea') } };
+    expect(book.importLines([conflict])).toBe(false);
+    expect(book.importLines([branch('d2d4')])).toBe(true);
+    flush();
+    expect(book.entries()).toEqual([branch('d2d4'), main]);
+  } finally {
+    close();
+  }
+});
+
+test('rehearsal updates in the same render batch preserve both sides and annotations', async () => {
+  const { book, close } = await session();
+  try {
+    const line = branch('e2e4', 'c7c5');
+    book.save(line);
+    flush();
+    book.annotate(line, note('Counterattack'));
+    book.train(line, 'white', 'review');
+    book.train(line, 'black', 'mastered');
+    flush();
+    expect(book.entries()).toEqual([
+      {
+        ...line,
+        notes: { 2: note('Counterattack') },
+        training: { white: 'review', black: 'mastered' },
+      },
+    ]);
+  } finally {
+    close();
+  }
+});

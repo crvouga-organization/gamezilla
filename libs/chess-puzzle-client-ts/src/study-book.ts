@@ -11,7 +11,7 @@ import {
   type KvStateCodec,
 } from '@pkgs/kv-root-shared-ts/kv-state-codec';
 import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { createSignal, onCleanup, untrack } from 'solid-js';
+import { createSignal, onCleanup } from 'solid-js';
 import { play, type StudyMove } from './study-lines';
 import {
   indexNotes,
@@ -370,6 +370,7 @@ function useStudyPersistence() {
     ...load,
     persistent: !!kv,
     entries,
+    latestEntries: () => latest,
     persist,
     retrySave,
     saveFailed,
@@ -414,12 +415,12 @@ function useStudyStorage() {
 }
 
 export function useStudyBook() {
-  const { write, ...storage } = useStudyStorage();
+  const { write, latestEntries, ...storage } = useStudyStorage();
   const { entries } = storage;
   return {
     ...storage,
     importLines: (lines: readonly Entry[]) => {
-      const current = entries();
+      const current = latestEntries();
       if (!isBook(lines)) return false;
       const next = combine(current, lines);
       if (
@@ -433,14 +434,14 @@ export function useStudyBook() {
       return true;
     },
     train: (path: StudyPath, side: TrainingSide, status: Outcome) => {
-      const current = untrack(entries);
+      const current = latestEntries();
       const next = recordTraining(current, path, side, status);
       if (next !== current) write(next);
     },
     annotate: (path: StudyPath, note: MoveNote) =>
       write((book) => editNote(book, path, note)),
     save: (entry: Entry) => {
-      const current = entries();
+      const current = latestEntries();
       const next = remember(current, entry);
       if (next !== current) write(next);
     },
