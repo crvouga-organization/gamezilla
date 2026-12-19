@@ -443,7 +443,10 @@
       justify-self: end;
     }
     & > [data-quoridor-surface] {
-      --quoridor-tool-room: 0px;
+      --quoridor-tool-room: calc(
+        (var(--ui-control-size-md) + var(--ui-space-1)) *
+        2
+      );
     }
   }
   [data-game-fixed="true"]

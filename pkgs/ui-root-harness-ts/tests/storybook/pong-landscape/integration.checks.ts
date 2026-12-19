@@ -31,17 +31,30 @@ test('storybook integration: pong-overhaul landscape court and the points fit af
     const seats = [
       ...document.querySelectorAll('[data-component="GamePlayerChip"]'),
     ].filter((seat) => seat.getClientRects().length > 0).length;
-    const board = scoreboard.getBoundingClientRect();
     const play = element.getBoundingClientRect();
-    const hit = document.elementFromPoint(
-      board.x + board.width / 2,
-      board.y + board.height / 2
-    );
+    const scores = ['first', 'second'].map((side) => {
+      const score = scoreboard.querySelector(
+        `[data-testid$="-court-score-${side}"]`
+      );
+      if (!score) throw new Error(`Missing the ${side} score`);
+      const { x, y, width, height, bottom, right } =
+        score.getBoundingClientRect();
+      const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+      return {
+        visible:
+          x >= 0 &&
+          y >= 0 &&
+          width > 0 &&
+          height > 0 &&
+          right <= innerWidth &&
+          bottom <= play.top,
+        unobstructed: hit !== null && score.contains(hit),
+      };
+    });
     return {
       viewport: { width: innerWidth, height: innerHeight },
-      scoreboard: { top: board.top, bottom: board.bottom },
+      scores,
       court: { top: play.top, bottom: play.bottom, height: play.height },
-      scoreboardUnobstructed: hit !== null && scoreboard.contains(hit),
       seats,
     };
   });
@@ -51,8 +64,10 @@ test('storybook integration: pong-overhaul landscape court and the points fit af
   });
   logSummary('PONG_FIT', { ...fit });
   await recordPong(page, info, `landscape-focus-dark`);
-  expect(fit.scoreboard.top).toBeGreaterThanOrEqual(0);
-  expect(fit.scoreboardUnobstructed).toBe(true);
+  for (const score of fit.scores) {
+    expect(score.visible).toBe(true);
+    expect(score.unobstructed).toBe(true);
+  }
   expect(fit.seats).toBeGreaterThan(0);
   expect(fit.court.bottom).toBeLessThanOrEqual(fit.viewport.height);
   expect(fit.court.height).toBeGreaterThan(0);
