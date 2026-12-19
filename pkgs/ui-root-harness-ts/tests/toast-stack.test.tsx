@@ -408,3 +408,60 @@ test('swiping a toast to dismiss resets swipe transforms and engagement before t
   expect(nextItem?.hasAttribute('data-swipe-engaged')).toBe(false);
   expect(nextItem?.getAttribute('data-swap')).toBeNull();
 });
+
+test('above-commands toasts use chrome-aware bottom lift instead of a hardcoded 136px jump', () => {
+  const sheet = readToastStackCss();
+  expect(sheet).not.toContain('136px');
+  expect(sheet).toContain('.host:has([data-bottom-chrome="commands"])');
+  expect(sheet).toContain('.host:has([data-bottom-chrome="commands-tools"])');
+});
+
+test('above-commands detects bottom chrome mounted after the stack, distinguishes tool rows, and ignores display:none controls', async () => {
+  const [showControls, setShowControls] = createSignal(true);
+  const [showTools, setShowTools] = createSignal(false);
+  const [hideControlsCss, setHideControlsCss] = createSignal(false);
+
+  renderUi(() => (
+    <div>
+      <ToastStack placement="above-commands">
+        <Notice tone="info">Control moved here.</Notice>
+      </ToastStack>
+      <div
+        data-game-fixed="true"
+        style={{ display: hideControlsCss() ? 'none' : 'grid' }}
+      >
+        <Show when={showTools()}>
+          <div data-game-tools="" />
+        </Show>
+        <Show when={showControls()}>
+          <div data-game-slot="controls">
+            <div data-component="GameCommandBar" />
+          </div>
+        </Show>
+      </div>
+    </div>
+  ));
+
+  const stack = () => document.querySelector('[data-component="ToastStack"]');
+  const settle = async () => {
+    flush();
+    await Promise.resolve();
+    flush();
+  };
+  flush();
+  expect(stack()?.getAttribute('data-bottom-chrome')).toBe('commands');
+
+  setShowTools(true);
+  await settle();
+  expect(stack()?.getAttribute('data-bottom-chrome')).toBe('commands-tools');
+
+  setHideControlsCss(true);
+  await settle();
+  expect(stack()?.getAttribute('data-bottom-chrome')).toBeNull();
+
+  setHideControlsCss(false);
+  setShowTools(false);
+  setShowControls(false);
+  await settle();
+  expect(stack()?.getAttribute('data-bottom-chrome')).toBeNull();
+});

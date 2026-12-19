@@ -328,31 +328,62 @@ function SwipeItem(props: {
   );
 }
 
-type BottomChromeKind = 'bar' | 'commands' | undefined;
+type BottomChromeKind = 'bar' | 'commands' | 'commands-tools' | undefined;
 
 type BottomChromeState = {
   readonly chrome: BottomChromeKind;
   readonly bottomActions: boolean;
 };
 
+const EMPTY_BOTTOM_CHROME: BottomChromeState = {
+  chrome: undefined,
+  bottomActions: false,
+};
+
+function sameBottomChrome(a: BottomChromeState, b: BottomChromeState): boolean {
+  return a.chrome === b.chrome && a.bottomActions === b.bottomActions;
+}
+
+const MAX_VISIBILITY_DEPTH = 64;
+
+function isElementVisible(el: HTMLElement): boolean {
+  if (el.closest('[hidden]') !== null) return false;
+  const view = el.ownerDocument.defaultView;
+  if (view === null || typeof view.getComputedStyle !== 'function') return true;
+  let node: HTMLElement | null = el;
+  for (let depth = 0; depth < MAX_VISIBILITY_DEPTH; depth += 1) {
+    if (node === null) return true;
+    const style = view.getComputedStyle(node);
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+    node = node.parentElement;
+  }
+  return true;
+}
+
 function hasVisibleMatch(root: ParentNode, selector: string): boolean {
   for (const el of root.querySelectorAll<HTMLElement>(selector)) {
-    if (el.closest('[hidden]') === null) return true;
+    if (isElementVisible(el)) return true;
   }
   return false;
 }
 
 function detectBottomChrome(root: ParentNode): BottomChromeState {
-  const chrome: BottomChromeKind = hasVisibleMatch(
+  const hasBar = hasVisibleMatch(
     root,
     '[data-component="BottomTabBar"], [data-component="AppTabBar"], [data-component="ScreenFooter"]'
-  )
+  );
+  const hasCommands =
+    !hasBar &&
+    hasVisibleMatch(
+      root,
+      '[data-game-slot="controls"] [data-component="GameCommandBar"], [data-view-actions] [data-component="GameCommandBar"]'
+    );
+  const chrome: BottomChromeKind = hasBar
     ? 'bar'
-    : hasVisibleMatch(
-          root,
-          '[data-game-slot="controls"] [data-component="GameCommandBar"], [data-view-actions] [data-component="GameCommandBar"]'
-        )
-      ? 'commands'
+    : hasCommands
+      ? hasVisibleMatch(root, '[data-game-tools]')
+        ? 'commands-tools'
+        : 'commands'
       : undefined;
   return {
     chrome,
@@ -363,6 +394,18 @@ function detectBottomChrome(root: ParentNode): BottomChromeState {
   };
 }
 
+function isOutsideToastHost(records: readonly MutationRecord[]): boolean {
+  for (const record of records) {
+    if (
+      !(record.target instanceof Element) ||
+      record.target.closest('[data-toast-host]') === null
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function useBottomChrome(
   anchor: Accessor<'top' | 'dialog' | 'bottom'>,
   containedPortalHost: Accessor<HTMLElement | undefined>
@@ -370,18 +413,47 @@ function useBottomChrome(
   const dockedPill = useAppFrameDockedPill();
   const scope = (): ParentNode =>
     containedPortalHost()?.parentElement ?? document;
-  const chrome = createMemo(() =>
-    anchor() === 'bottom'
-      ? detectBottomChrome(scope())
-      : { chrome: undefined, bottomActions: false }
+  const [revision, setRevision] = createSignal(0);
+  const bump = (): void => {
+    setRevision((n) => n + 1);
+  };
+  createEffect(
+    () => (anchor() === 'bottom' ? scope() : undefined),
+    (target) => {
+      if (target === undefined) return undefined;
+      bump();
+      if (typeof MutationObserver === 'undefined') return undefined;
+      const observed: Node = target instanceof Document ? target.body : target;
+      const observer = new MutationObserver((records) => {
+        if (isOutsideToastHost(records)) bump();
+      });
+      observer.observe(observed, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['hidden', 'style', 'class', 'data-bottom-actions'],
+      });
+      return () => observer.disconnect();
+    }
   );
-  const hasDockedPill = (): boolean =>
-    dockedPill() ||
-    (anchor() === 'bottom' &&
-      hasVisibleMatch(
-        scope(),
-        '[data-component="LiveSpacePill"][data-placement="dock"]'
-      ));
+  const chrome = createMemo(
+    () => {
+      revision();
+      return anchor() === 'bottom'
+        ? detectBottomChrome(scope())
+        : EMPTY_BOTTOM_CHROME;
+    },
+    { equals: sameBottomChrome }
+  );
+  const hasDockedPill = (): boolean => {
+    if (dockedPill()) return true;
+    if (anchor() !== 'bottom') return false;
+    revision();
+    return hasVisibleMatch(
+      scope(),
+      '[data-component="LiveSpacePill"][data-placement="dock"]'
+    );
+  };
   return { chrome, hasDockedPill };
 }
 
