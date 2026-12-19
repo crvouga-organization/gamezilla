@@ -6,6 +6,7 @@ import type {
   PieceColor,
   Square,
 } from '@pkgs/chess-board-core-shared-ts/types';
+import type { PieceSetId } from '@pkgs/chess-board-root-shared-ts/board-theme';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { FocusTrap } from '@pkgs/ui-root-client-ts/focus-trap';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
@@ -24,6 +25,7 @@ export type ChessBoardPromotionProps = {
   readonly to: Square;
   readonly orientation: BoardOrientation;
   readonly theme: BoardTheme;
+  readonly pieceSet?: PieceSetId | undefined;
   readonly onPick: (p: PromotionKind) => void;
   readonly onCancel: () => void;
 };
@@ -86,6 +88,7 @@ function PromotionChoice(props: {
   readonly kind: PromotionKind;
   readonly color: PieceColor;
   readonly theme: BoardTheme;
+  readonly pieceSet: PieceSetId;
   readonly onPick: (p: PromotionKind) => void;
 }): JSX.Element {
   const { t } = useLingui();
@@ -113,7 +116,10 @@ function PromotionChoice(props: {
         class={`${styles['piece']} ${styles['promotionPiece']}`}
         data-piece={`${props.color}${props.kind}`}
         style={{
-          'background-image': figureBackground(`${props.color}${props.kind}`),
+          'background-image': figureBackground(
+            `${props.color}${props.kind}`,
+            props.pieceSet
+          ),
         }}
         aria-hidden="true"
       />
@@ -140,6 +146,7 @@ type PromotionStackProps = {
   readonly layout: StackLayout;
   readonly color: PieceColor;
   readonly theme: BoardTheme;
+  readonly pieceSet: PieceSetId;
   readonly onPick: (p: PromotionKind) => void;
   readonly onCancel: () => void;
 };
@@ -186,6 +193,7 @@ function PromotionStack(props: PromotionStackProps): JSX.Element {
               kind={kind}
               color={props.color}
               theme={props.theme}
+              pieceSet={props.pieceSet}
               onPick={props.onPick}
             />
           )}
@@ -257,6 +265,7 @@ export function ChessBoardPromotion(
           layout={layout()}
           color={props.color}
           theme={props.theme}
+          pieceSet={props.pieceSet ?? 'carved'}
           onPick={props.onPick}
           onCancel={props.onCancel}
         />

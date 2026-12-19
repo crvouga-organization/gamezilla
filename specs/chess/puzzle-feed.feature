@@ -3,6 +3,9 @@ Feature: Chess puzzle themes in the feed
   When a chess solver wants to practise one kind of chess puzzle, such as a
   "fork", they want to limit the feed to that chess theme, so the feed
   serves only chess puzzles of that kind.
+  An opening filter uses the source's opening tags. Any selected opening
+  can match, and any selected theme can match. If both are selected the
+  puzzle must match both groups. The local count uses the same rule.
 
   Rule: The feed can be limited to a chess puzzle theme such as "fork", and then serves only chess puzzles with it
 
