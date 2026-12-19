@@ -1,8 +1,13 @@
-import { type Card, parseCards } from '@libs/hearts-shared-ts/hearts-cards';
+import {
+  type Card,
+  cardPenaltyPoints,
+  parseCards,
+} from '@libs/hearts-shared-ts/hearts-cards';
 import {
   decodeHearts,
   HEARTS_SIDES,
   type HeartsPosition,
+  positionRules,
   seatOfSide,
 } from '@libs/hearts-shared-ts/hearts-position';
 import {
@@ -46,6 +51,35 @@ function dodge(
   const number = index + 1;
   return t`Trick ${number} · Playing ${name} would have avoided Q♠.`;
 }
+function missedSweep(
+  game: HeartsPosition,
+  seat: ReturnType<typeof seatOfSide>
+) {
+  const rules = positionRules(game);
+  const points = tricksOf(game)
+    .map((trick, index) => ({ trick, index }))
+    .filter(({ trick }) =>
+      trick.cards.some((card) => cardPenaltyPoints(card, rules) > 0)
+    );
+  const missed = points.filter(({ trick }) => trickWinner(trick) !== seat);
+  const only = missed[0];
+  if (!only || missed.length !== 1) return null;
+  const { index, trick } = only;
+  if ((trick.leader + 3) % 4 !== seat) return null;
+  const plays = game.plays.slice(0, index * 4 + 3);
+  const hand = playedBy(game, seat).slice(index);
+  const options = legalCards({ ...game, phase: 'play', plays }, seat, hand);
+  const win = options.find(
+    (card) =>
+      trickWinner({ ...trick, cards: [...trick.cards.slice(0, 3), card] }) ===
+      seat
+  );
+  if (!win) return null;
+  const name = cardName(win);
+  const number = index + 1;
+  return t`Trick ${number} · You missed points on just this trick. ${name} could have won it.`;
+}
+
 function critique(game: HeartsPosition, seat: ReturnType<typeof seatOfSide>) {
   if (game.plays.length !== 52) return '';
   const shot = moonShot(game);
@@ -53,7 +87,9 @@ function critique(game: HeartsPosition, seat: ReturnType<typeof seatOfSide>) {
     return shot.shooter === seat
       ? t`You swept the points.`
       : t`Moon defense failed. Look for an earlier heart you could win.`;
-  return dodge(game, seat, playedBy(game, seat)) ?? '';
+  return (
+    missedSweep(game, seat) ?? dodge(game, seat, playedBy(game, seat)) ?? ''
+  );
 }
 export function scorebook(
   moves: GameBoardProps['replayMoves'],

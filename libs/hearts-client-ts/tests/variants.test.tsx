@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
 import { heartsFrame } from '@libs/hearts-client-ts/hearts-frame';
+import { scorebook } from '@libs/hearts-client-ts/hearts-scorebook';
 import {
   type Card,
   DECK,
@@ -148,4 +149,22 @@ test('heartsFrame exposes all seven house-rule option groups and summarizes them
   expect(summary).toContain('Moon choice');
   expect(summary).toContain('Shoot the sun');
   expect(summary).toContain('No passing');
+});
+
+test('replay identifies the only missed scoring trick from the last seat', () => {
+  const moves = [
+    {
+      label: '1',
+      before:
+        'hearts:1:play:0,0,0,0:0:2C3C5C8CADJD3D7DTS3S5S8S9SAS6S4S6DKD8DTDTC4CKH9C7S2SKSJS2H7H4H5HAC6CKCJHQC7C4D5DJC6H3HAHQD9D9HQH2D8HQS:-',
+      action: 'TH',
+      after: 'hearts:2:pass:25,1,0,0:-::25,1,0,0',
+    },
+  ];
+  const note = scorebook(moves, 'white')?.rows[0]?.note;
+  expect(note).toContain('Trick 6');
+  expect(note).toContain('Ace of clubs could have won it');
+  expect(scorebook(moves, 'black')?.rows[0]?.note).not.toContain(
+    'missed points'
+  );
 });

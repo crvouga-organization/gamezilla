@@ -260,3 +260,20 @@ export const DiamondDeck: Story = {
       renderHeartsTable(args, context)
     ),
 };
+
+export const MissedSweep: Story = {
+  args: {
+    position: 'hearts:2:pass:25,1,0,0:-::25,1,0,0',
+    interactive: false,
+    hand: null,
+    replayMoves: [
+      {
+        label: '1',
+        before:
+          'hearts:1:play:0,0,0,0:0:2C3C5C8CADJD3D7DTS3S5S8S9SAS6S4S6DKD8DTDTC4CKH9C7S2SKSJS2H7H4H5HAC6CKCJHQC7C4D5DJC6H3HAHQD9D9HQH2D8HQS:-',
+        action: 'TH',
+        after: 'hearts:2:pass:25,1,0,0:-::25,1,0,0',
+      },
+    ],
+  },
+};
