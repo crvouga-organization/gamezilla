@@ -401,3 +401,25 @@
 :global([data-reduced-motion="true"]) .roomCenter {
   animation: none;
 }
+
+.roomView {
+  width: 100%;
+  overflow: clip;
+}
+.roomView > [data-board-theme="warehouse"] {
+  transform-origin: var(--room-x, 50%) var(--room-y, 50%);
+  transform: scale(var(--room-scale, 1));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .roomView > [data-board-theme="warehouse"] {
+    transition:
+      transform var(--ui-duration-wobble) var(--ui-easing-standard),
+      transform-origin var(--ui-duration-wobble) var(--ui-easing-standard);
+  }
+}
+:global([data-reduced-motion="true"])
+  .roomView
+  > [data-board-theme="warehouse"] {
+  transform: none;
+  transition: none;
+}

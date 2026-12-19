@@ -10,6 +10,7 @@ import { useWarehouseGestures } from './gestures';
 import { relayArt } from './relay';
 import { roomArt } from './room-piece';
 import { type Target, WarehouseTargets } from './view-tools';
+import styles from './warehouse.module.css';
 
 type Depot = {
   width: number;
@@ -189,6 +190,32 @@ function useSeatFeedback(props: Relay) {
     }
   );
 }
+function camera(board: Depot, frame: Frame, seat: number) {
+  if (!frame.rooms) return;
+  const positions = seat < 0 ? frame.bots : frame.bots.slice(seat, seat + 1);
+  const width = board.width;
+  for (const marker of ['o', 'p']) {
+    const center = board.floor.indexOf(marker);
+    if (center < 0) continue;
+    const x = center % width;
+    const y = Math.floor(center / width);
+    if (
+      positions.some(
+        (at) =>
+          Math.abs((at % width) - x) <= 1 &&
+          Math.abs(Math.floor(at / width) - y) <= 1
+      )
+    )
+      return {
+        '--room-x': String((100 * (x + 0.5)) / width) + '%',
+        '--room-y':
+          String((100 * (y + 0.5) * width) / board.floor.length) + '%',
+        '--room-scale': '1.35',
+      };
+  }
+  return;
+}
+
 /** Join a free robot or move the current one in a shared warehouse. */
 export function RelayFloor(props: Relay) {
   const { t } = useLingui();
@@ -219,33 +246,35 @@ export function RelayFloor(props: Relay) {
   const targets = useRelayTargets(props, cells);
   const actors = createMemo(() => pieces(board(), frame(), seat()));
   return (
-    <TileBoard
-      boardTheme="warehouse"
-      label={t`Co-op warehouse`}
-      testId="relay-board"
-      size="fill"
-      disabled={props.disabled}
-      columns={board().width}
-      rows={board().floor.length / board().width}
-      tiles={cells()}
-      pieces={actors()}
-      bindPointerInput={gestures.bind}
-      onDirection={step}
-      onTile={tap}
-      boardTool={
-        <WarehouseTargets
-          columns={board().width}
-          rows={board().floor.length / board().width}
-          targets={targets()}
-          tap={tap}
-        />
-      }
-      inputDescription={
-        props.disabled
-          ? t`Read-only warehouse`
-          : t`Tap an available robot to join. Tap a floor square to walk or an adjacent crate to push. Swipe, use arrows or WASD.`
-      }
-    />
+    <div class={styles['roomView']} style={camera(board(), frame(), seat())}>
+      <TileBoard
+        boardTheme="warehouse"
+        label={t`Co-op warehouse`}
+        testId="relay-board"
+        size="fill"
+        disabled={props.disabled}
+        columns={board().width}
+        rows={board().floor.length / board().width}
+        tiles={cells()}
+        pieces={actors()}
+        bindPointerInput={gestures.bind}
+        onDirection={step}
+        onTile={tap}
+        boardTool={
+          <WarehouseTargets
+            columns={board().width}
+            rows={board().floor.length / board().width}
+            targets={targets()}
+            tap={tap}
+          />
+        }
+        inputDescription={
+          props.disabled
+            ? t`Read-only warehouse`
+            : t`Tap an available robot to join. Tap a floor square to walk or an adjacent crate to push. Swipe, use arrows or WASD.`
+        }
+      />
+    </div>
   );
 }
 function useRelayTargets(props: Relay, cells: () => TileBoardTile[]) {
