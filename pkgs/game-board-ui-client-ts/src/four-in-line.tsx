@@ -1,20 +1,28 @@
 import { t } from '@lingui/core/macro';
 import type { JSX } from '@solidjs/web';
-import { createSignal } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
+import ratings from './column-ratings.module.css';
 import { DiscDropBoard } from './disc-drop-board';
 
-const COLUMNS = 7;
-const ROWS = 6;
+const DEFAULT_COLUMNS = 7;
+const DEFAULT_ROWS = 6;
+
 type LinePosition = {
   readonly board: readonly (0 | 1 | 2)[];
+  readonly columns?: number | undefined;
+  readonly rows?: number | undefined;
+  readonly connect?: number | undefined;
   readonly turn: 1 | 2;
   readonly result: 0 | 1 | 2 | 3;
   readonly winning: readonly number[];
 };
+
 type TurnProps = {
   game: LinePosition;
   revision: string;
   latest: number | undefined;
+  popMode?: boolean | undefined;
+  poppableColumns?: readonly number[] | undefined;
   control:
     | { kind: 'observe' }
     | {
@@ -28,15 +36,20 @@ type TurnProps = {
   onRefuseDrop?: ((column: number) => void) | undefined;
   testId: string;
 };
+
 function boardPrompt(
   finished: boolean,
   interactive: boolean,
-  drawToAnswer: boolean,
-  confirming: boolean
+  options: {
+    readonly drawToAnswer: boolean;
+    readonly confirming: boolean;
+    readonly popMode: boolean;
+  }
 ): string {
   if (finished || !interactive) return '';
-  if (confirming) return t`Pick a column, then select it again to drop`;
-  return drawToAnswer
+  if (options.popMode) return t`Pick a column to pop your bottom disc`;
+  if (options.confirming) return t`Pick a column, then select it again to drop`;
+  return options.drawToAnswer
     ? t`Drop a disc to decline and play on`
     : t`Pick a column to drop your disc`;
 }
@@ -44,18 +57,26 @@ function boardPrompt(
 function previewPromptText(
   column: number,
   confirming: boolean,
-  chosen: number | null
+  chosen: number | null,
+  popMode: boolean
 ): string {
+  if (popMode) {
+    if (!confirming) return t`Pop from column ${column + 1}`;
+    return chosen === column
+      ? t`Select column ${column + 1} again to pop`
+      : t`Choose column ${column + 1} to pop`;
+  }
   if (!confirming) return t`Drop in column ${column + 1}`;
   return chosen === column
     ? t`Select column ${column + 1} again to drop`
     : t`Choose column ${column + 1}`;
 }
 
-function keyboardHelpText(playable: boolean): string {
-  return playable
-    ? t`Left/Right to choose · Enter or Space drops`
-    : t`Left/Right to inspect columns`;
+function keyboardHelpText(playable: boolean, popMode: boolean): string {
+  if (!playable) return t`Left/Right to inspect columns`;
+  return popMode
+    ? t`Left/Right to choose · Enter or Space pops`
+    : t`Left/Right to choose · Enter or Space drops`;
 }
 
 function cellLabelText(
@@ -64,27 +85,49 @@ function cellLabelText(
   row: number,
   disc: number
 ): string {
+  const columns = game.columns ?? DEFAULT_COLUMNS;
   const identity =
     disc === 1 ? t`Red circle` : disc === 2 ? t`Yellow diamond` : t`Empty`;
-  return game.winning.includes(row * 7 + column)
+  return game.winning.includes(row * columns + column)
     ? t`Column ${column + 1}, row ${row + 1}: ${identity}, winning disc`
     : t`Column ${column + 1}, row ${row + 1}: ${identity}`;
 }
 
-function columnLabelText(
+function popColumnLabel(column: number, canPop: boolean): string {
+  return canPop
+    ? t`Pop bottom disc from column ${column + 1}`
+    : t`Column ${column + 1}, no disc to pop`;
+}
+
+function dropColumnLabel(
   column: number,
   occupied: number,
-  full: boolean,
-  action: 'drop' | 'choose' | 'confirm' | null
+  rows: number,
+  state: {
+    readonly full: boolean;
+    readonly action: 'drop' | 'choose' | 'confirm' | null;
+  }
 ): string {
-  if (full) return t`Column ${column + 1}, full`;
-  if (action === 'drop')
-    return t`Drop in column ${column + 1}, ${occupied} of 6 occupied`;
-  if (action === 'choose')
-    return t`Choose column ${column + 1}, ${occupied} of 6 occupied`;
-  if (action === 'confirm')
-    return t`Drop in column ${column + 1} to confirm, ${occupied} of 6 occupied`;
-  return t`Column ${column + 1}, ${occupied} of 6 occupied`;
+  if (state.full) return t`Column ${column + 1}, full`;
+  if (state.action === 'drop')
+    return t`Drop in column ${column + 1}, ${occupied} of ${rows} occupied`;
+  if (state.action === 'choose')
+    return t`Choose column ${column + 1}, ${occupied} of ${rows} occupied`;
+  if (state.action === 'confirm')
+    return t`Drop in column ${column + 1} to confirm, ${occupied} of ${rows} occupied`;
+  return t`Column ${column + 1}, ${occupied} of ${rows} occupied`;
+}
+
+function boardAccessibleLabel(
+  columns: number,
+  rows: number,
+  connect: number
+): string {
+  if (columns === 7 && rows === 6 && connect === 4)
+    return t`Connect Four board, seven columns and six rows`;
+  if (connect === 5)
+    return t`Connect Five board, ${columns} columns and ${rows} rows`;
+  return t`Connect Four board, ${columns} columns and ${rows} rows`;
 }
 
 function createColumnChoice(args: {
@@ -122,6 +165,10 @@ function createColumnChoice(args: {
 function createTurn(props: TurnProps) {
   const confirming = () => props.control.kind === 'confirm';
   const game = () => props.game;
+  const columns = () => game().columns ?? DEFAULT_COLUMNS;
+  const rows = () => game().rows ?? DEFAULT_ROWS;
+  const connect = () => game().connect ?? 4;
+  const popMode = () => props.popMode === true;
   const playable = () =>
     props.control.kind !== 'observe' && game().result === 0;
   const choice = createColumnChoice({
@@ -139,15 +186,30 @@ function createTurn(props: TurnProps) {
     return confirming() ? 'choose' : 'drop';
   };
   const columnLabel = (column: number, occupied: number, full: boolean) => {
-    const label = columnLabelText(column, occupied, full, action(column));
+    const label = popMode()
+      ? popColumnLabel(column, props.poppableColumns?.includes(column) === true)
+      : dropColumnLabel(column, occupied, rows(), {
+          full,
+          action: action(column),
+        });
     return props.suggested === String(column)
       ? t`Suggested move. ${label}`
       : label;
   };
-  return { confirming, game, playable, choice, columnLabel };
+  return {
+    confirming,
+    game,
+    columns,
+    rows,
+    connect,
+    popMode,
+    playable,
+    choice,
+    columnLabel,
+  };
 }
 
-/** Show a four-in-line turn and deliver the chosen legal column to the game. */
+/** Show a connect-in-line turn and deliver the chosen legal column to the game. */
 export function FourInLine(props: TurnProps): JSX.Element {
   const view = createTurn(props);
   const { game, choice } = view;
@@ -157,10 +219,13 @@ export function FourInLine(props: TurnProps): JSX.Element {
       testId={props.testId}
       columnTestId={(column) => `${props.testId}-column-${column + 1}`}
       cells={game().board}
-      columns={COLUMNS}
-      rows={ROWS}
+      columns={view.columns()}
+      rows={view.rows()}
+      connect={view.connect()}
       active={game().turn}
       winning={game().winning}
+      popMode={view.popMode()}
+      poppableColumns={props.poppableColumns}
       lastCell={props.preferences.lastDisc ? props.latest : undefined}
       chosen={
         choice.chosen() ?? (props.suggested ? Number(props.suggested) : null)
@@ -168,20 +233,31 @@ export function FourInLine(props: TurnProps): JSX.Element {
       animated={props.preferences.followDrops}
       interactive={view.playable()}
       finished={game().result !== 0}
-      label={t`Connect Four board, seven columns and six rows`}
+      label={boardAccessibleLabel(view.columns(), view.rows(), view.connect())}
       prompt={boardPrompt(
         game().result !== 0,
         props.control.kind !== 'observe',
-        props.control.kind !== 'observe' && props.control.drawOffered,
-        view.confirming()
+        {
+          drawToAnswer:
+            props.control.kind !== 'observe' && props.control.drawOffered,
+          confirming: view.confirming(),
+          popMode: view.popMode(),
+        }
       )}
       previewPrompt={(column) =>
-        previewPromptText(column, view.confirming(), choice.chosen())
+        previewPromptText(
+          column,
+          view.confirming(),
+          choice.chosen(),
+          view.popMode()
+        )
       }
       fullColumnPrompt={(column) =>
-        t`Column ${column + 1} is full. Choose another column.`
+        view.popMode()
+          ? t`Column ${column + 1} has none of your discs at the bottom.`
+          : t`Column ${column + 1} is full. Choose another column.`
       }
-      keyboardHelp={keyboardHelpText(view.playable())}
+      keyboardHelp={keyboardHelpText(view.playable(), view.popMode())}
       cellLabel={(column, row, disc) =>
         cellLabelText(game(), column, row, disc)
       }
@@ -190,5 +266,48 @@ export function FourInLine(props: TurnProps): JSX.Element {
       onRefuseDrop={props.onRefuseDrop}
       onDrop={choice.drop}
     />
+  );
+}
+
+export function ColumnRatings(props: {
+  children: JSX.Element;
+  choices: readonly {
+    label: string;
+    short: string;
+    value: number;
+    result: string;
+  }[];
+}): JSX.Element {
+  return (
+    <div class={ratings['panel']}>
+      {props.children}
+      <Show when={props.choices.length > 0}>
+        <div
+          class={ratings['chart']}
+          aria-label={t`Move estimates`}
+          role="group"
+        >
+          <For each={props.choices}>
+            {(choice) => (
+              <div
+                class={ratings['choice']}
+                title={choice.label + ' · ' + choice.result}
+              >
+                <meter
+                  min={0}
+                  max={100}
+                  value={choice.value}
+                  aria-label={choice.label}
+                  aria-valuetext={
+                    choice.result + ' · ' + String(choice.value) + '/100'
+                  }
+                />
+                <span>{choice.short}</span>
+              </div>
+            )}
+          </For>
+        </div>
+      </Show>
+    </div>
   );
 }

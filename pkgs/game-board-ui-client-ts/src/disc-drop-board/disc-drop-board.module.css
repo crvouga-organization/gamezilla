@@ -202,6 +202,14 @@
   outline: var(--ui-ring-focus) solid var(--ui-color-text);
   outline-offset: var(--disc-gap);
 }
+.cell[data-poppable="true"] .disc {
+  outline: 3px dashed var(--ui-color-text);
+  outline-offset: -4px;
+}
+.column[data-previewed="true"] .cell[data-poppable="true"] .disc {
+  transform: translateY(8%);
+  outline-style: solid;
+}
 .cell[data-winning="true"] {
   background: var(--ui-color-text);
   outline: 3px solid var(--ui-color-text);

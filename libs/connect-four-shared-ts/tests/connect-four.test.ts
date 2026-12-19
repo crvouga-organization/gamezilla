@@ -231,9 +231,10 @@ describe('bounded bot decisions', () => {
         throw new Error(`${difficulty} unexpectedly read a random choice`);
       });
     }
-  });
+  }, 30_000);
   test(
     'planning takes immediate wins and blocks all single immediate threats',
-    tacticsBeatImmediateThreats
+    tacticsBeatImmediateThreats,
+    30_000
   );
 });

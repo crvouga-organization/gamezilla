@@ -1,5 +1,4 @@
 import {
-  COLUMNS,
   type ConnectFour,
   decodeConnectFour,
   dropDisc,
@@ -36,7 +35,7 @@ function opportunities(game: ConnectFour): GameCompanionTip {
         message: t`One drop sets up two wins. Can you find both landing spots?`,
       };
     }
-    threat ??= wins[0];
+    if (wins.length > 0) threat ??= column;
   }
   if (risky !== undefined)
     return {
@@ -60,18 +59,20 @@ function opportunities(game: ConnectFour): GameCompanionTip {
 }
 
 function building(game: ConnectFour): GameCompanionTip {
-  const center = Math.floor(COLUMNS / 2);
+  const center = Math.floor(game.columns / 2);
   const landing = landingCell(game, center);
   if (landing !== null) {
-    const row = Math.floor(landing / COLUMNS) + 1;
+    const row = Math.floor(landing / game.columns) + 1;
     return {
       topic: 'discCenter',
       mood: 'curious',
       quiet: true,
       message:
-        landing === center
-          ? t`The middle column connects the most fours. Good place to build.`
-          : t`The center column reaches row ${row} and opens both diagonals.`,
+        game.connect === 5
+          ? t`Build toward the middle to keep more lines of five open.`
+          : landing === center
+            ? t`The middle column connects the most fours. Good place to build.`
+            : t`The center column reaches row ${row} and opens both diagonals.`,
       cells: [connectFourColumnCell(center)],
     };
   }
@@ -95,6 +96,13 @@ export function connectFourCompanionTip(
   }
   if (game.result !== 0 || TWO_PLAYER_SIDES[game.turn - 1] !== viewer)
     return null;
+  if (game.config.mode === 'pop-out')
+    return {
+      topic: 'discBuild',
+      mood: 'thinking',
+      quiet: true,
+      message: t`Check both colors after a pop. Every disc above the bottom one moves down a row.`,
+    };
   if (winningDrops(game).length > 0)
     return {
       topic: 'discWin',
@@ -113,7 +121,9 @@ export function connectFourCompanionTip(
       message:
         threats.length > 1
           ? t`They have two winning drops. One disc cannot cover both.`
-          : t`They can make four in column ${column}. Can you get there first?`,
+          : game.connect === 5
+            ? t`They can make five in column ${column}. Can you block it?`
+            : t`They can make four in column ${column}. Can you get there first?`,
       cells: threats.map((column) => connectFourColumnCell(column)),
     };
   }
