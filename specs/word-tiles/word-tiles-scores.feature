@@ -41,6 +41,6 @@ Feature: Score words
       Then Alice scores 78 points
 
     Scenario: Seven rack tiles complete an eight-letter word through an existing letter
-      Given the board shows ONE from h7 to h9 with Alice holding A, E, R, S, T, E and I
+      Given the board shows ONE from h7 to h9 with Alice holding AERSTEI
       When Alice places TRAINEES from d8 to k8
       Then Alice scores 62 points

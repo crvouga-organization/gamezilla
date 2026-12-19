@@ -11,7 +11,7 @@ Feature: Edit a profile
       Then Alice's profile shows @knight_rider
 
     Scenario: A signed-in person changes their username
-      Given Alice signs up without choosing a username
+      Given Alice signs in for the first time without choosing a username
       When Alice renames themselves to @alice_w
       Then Alice's profile shows @alice_w
 

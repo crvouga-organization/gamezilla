@@ -25,6 +25,10 @@ const ALLOWED_DOCS_ASSET =
   /^docs\/ui-inspo\/(?:screenshots\.json|[^/]+\.(?:png|mov))$/;
 
 export const ALLOWED_MARKDOWN_BYTES: Readonly<Record<string, number>> = {
+  'AGENTS.md': 2560,
+  'docs/AGENT.md': 9216,
+  '.agents/skills/workspace-change/SKILL.md': 1536,
+  '.agents/skills/workspace-review/SKILL.md': 1536,
   'README.md': 512,
   'CONTRIBUTING.md': 1536,
   'SECURITY.md': 2048,
@@ -170,8 +174,8 @@ const DANGLING_DOC_PATTERNS: readonly RegExp[] = [
 ];
 
 export function forbiddenPath(path: string): boolean {
-  if (FORBIDDEN_DIRS.some((pattern) => pattern.test(path))) return true;
   if (Object.hasOwn(ALLOWED_MARKDOWN_BYTES, path)) return false;
+  if (FORBIDDEN_DIRS.some((pattern) => pattern.test(path))) return true;
   if (path.startsWith('docs/'))
     return !ALLOWED_DOCS_ASSET.test(path) && !AUDIT_DATA.has(path);
   if (!UNSTRUCTURED_EXTENSION.test(path)) return false;

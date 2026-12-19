@@ -1,5 +1,7 @@
 @domain:friends
 Feature: Reporting unwanted contact
+  Alice wants to stop unwanted contact and tell the team what happened without sharing her report with Bob.
+
   Scenario: Reporting harassment ends contact and keeps the report private
     Given Alice and Bob are friends
     When Alice reports Bob for harassment and blocks him

@@ -1,0 +1,12 @@
+bun.lock
+*.map
+*.min.js
+*.min.css
+*.d.ts
+*.generated.*
+*.log
+coverage/
+vendor/
+docs/ui-inspo/
+docs/audits/bdd/evidence/
+knip-baseline.json
