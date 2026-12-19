@@ -143,7 +143,7 @@ function createColdRuntimeBridge(args: {
     loading = true;
     void fullRuntime
       .load()
-      .then((mod) => {
+      .then(async (mod) => {
         if (disposed) return;
         const intent = pendingIntent;
         pendingIntent = null;
@@ -152,6 +152,8 @@ function createColdRuntimeBridge(args: {
         }
         const selector = coldIntentSelector(intent);
         const replay = selector === null ? null : replayColdAction(selector);
+        await mod.prepareFullBrowserRuntime(http);
+        if (disposed) return;
         args.onLoaded({ component: mod.FullBrowserApp });
         if (prefetchRequested || intent !== null) dispatchPrefetchNow();
         replay?.();
