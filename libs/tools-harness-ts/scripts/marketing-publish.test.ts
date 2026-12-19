@@ -1,4 +1,3 @@
-// @io-wall-ok filesystem
 import { expect, spyOn, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';

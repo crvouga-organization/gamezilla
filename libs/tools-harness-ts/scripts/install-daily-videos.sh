@@ -1,26 +1,30 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Keep the running copy independent of temporary worktrees.
-app="$HOME/.local/share/gamezilla-shorts"
+identity=./libs/product-identity-shared-ts/src/product-identity.ts
+namespace=$(bun -e "import { NAMESPACE } from '$identity'; process.stdout.write(NAMESPACE)")
+brand=$(bun -e "import { PRODUCT } from '$identity'; process.stdout.write(PRODUCT.brand.shortName)")
+unit="$namespace-shorts"
+app="$HOME/.local/share/$unit"
 units="$HOME/.config/systemd/user"
 mkdir -p "$app" "$units"
 bun_path=$(bun -e 'process.stdout.write(process.execPath)')
-sharp=$(bun -e 'import pkg from "./libs/tools-harness-ts/package.json"; process.stdout.write(pkg.devDependencies.sharp)')
-bun build libs/tools-harness-ts/scripts/marketing.ts --target=bun --external sharp --outfile "$app/render.mjs"
+sharp=$(bun -e 'import pkg from "./libs/games-harness-ts/package.json"; process.stdout.write(pkg.devDependencies.sharp)')
+cp libs/games-harness-ts/src/marketing.svg "$app/"
+bun build libs/games-harness-ts/src/marketing.ts --target=bun --external sharp --outfile "$app/render.mjs"
 (cd "$app" && "$bun_path" add --ignore-scripts "sharp@$sharp")
 
-cat >"$units/gamezilla-shorts.service" <<UNIT
+cat >"$units/$unit.service" <<UNIT
 [Unit]
 Description=Render the daily game videos
 [Service]
 Type=oneshot
-Environment="MARKETING_NAME=${MARKETING_NAME:-Gamezilla}"
-Environment=MARKETING_DIR=%h/Videos/Gamezilla
-ExecStart="$bun_path" %h/.local/share/gamezilla-shorts/render.mjs --daily
+Environment="MARKETING_NAME=${MARKETING_NAME:-$brand}"
+Environment=MARKETING_DIR="%h/Videos/$brand"
+ExecStart="$bun_path" %h/.local/share/$unit/render.mjs --daily
 Nice=10
 UNIT
-cat >"$units/gamezilla-shorts.timer" <<'UNIT'
+cat >"$units/$unit.timer" <<'UNIT'
 [Unit]
 Description=Daily game videos
 [Timer]
@@ -30,5 +34,5 @@ Persistent=true
 WantedBy=timers.target
 UNIT
 systemctl --user daemon-reload
-systemctl --user enable --now gamezilla-shorts.timer
-systemctl --user start gamezilla-shorts.service
+systemctl --user enable --now "$unit.timer"
+systemctl --user start "$unit.service"

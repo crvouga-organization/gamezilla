@@ -41,11 +41,9 @@
     "verify:workflow-security": "bun run scripts/verify-workflow-security.ts"
   },
   "dependencies": {
-    "@libs/numberlink-shared-ts": "workspace:*",
     "@libs/product-brand-shared-ts": "workspace:*",
     "@libs/product-identity": "workspace:*",
     "@libs/product-identity-shared-ts": "workspace:*",
-    "@libs/sokoban-shared-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*"
   },
   "devDependencies": {
@@ -85,7 +83,8 @@
     "sharp": "0.35.5",
     "typescript": "catalog:",
     "wrangler": "catalog:",
-    "yaml": "2.9.1"
+    "yaml": "2.9.1",
+    "zod": "catalog:"
   },
   "category": "harness",
   "language": "typescript"

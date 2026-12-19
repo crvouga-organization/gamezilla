@@ -1,13 +1,13 @@
-// @io-wall-ok filesystem process environment
-import { existsSync, mkdirSync } from 'node:fs';
-import { parseNumberlinkAction } from '@libs/numberlink-shared-ts/numberlink-action';
-import { numberlinkCatalogPacks } from '@libs/numberlink-shared-ts/numberlink-catalog';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
+// @io-wall-ok filesystem process
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 import sharp from 'sharp';
+import { packageFamilyProblems } from './conformance-enrollment';
+import { brand, daily, day, folder } from './marketing-config';
 import { type Clip, challenges } from './marketing-games';
+import { numberlinkReplay, videoPuzzles as puzzles } from './puzzle-replays';
 
 const colors = [
   '#ff5983',
@@ -17,48 +17,28 @@ const colors = [
   '#83f68b',
   '#ff944c',
 ];
-const puzzles = numberlinkCatalogPacks
-  .filter((pack) =>
-    ['numberlink-garden-plots', 'numberlink-slow-turns'].includes(pack.id)
-  )
-  .flatMap((pack) => pack.puzzles);
-const daily = process.argv.includes('--daily');
-const date = new Date().toLocaleDateString('sv-SE', {
-  timeZone: 'America/Phoenix',
-});
-const day = Date.parse(date) / 86400000;
-const root = process.env['MARKETING_DIR'] ?? 'dist/marketing';
-const folder = daily ? root + '/' + date : root;
 mkdirSync(folder, { recursive: true });
-const brand =
-  process.env['MARKETING_NAME'] ??
-  (PRODUCT.brand.domain.endsWith('.example') ? '' : PRODUCT.brand.name);
 function label(y: number, size: number, value: string, color = '#ffffff') {
   return `<text x="540" y="${y}" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="bold" font-size="${size}" fill="${color}">${value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</text>`;
 }
 
-// Rasterize only the moving middle strip on every frame.
+const template = readFileSync(
+  new URL('./marketing.svg', import.meta.url),
+  'utf8'
+);
 function strip(y: number, height: number, content: string) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="${height}" viewBox="0 ${y} 1080 ${height}">
-    <rect y="${y}" width="1080" height="${height}" fill="#111227"/>${content}</svg>`;
+  const svg = template
+    .replaceAll('{height}', String(height))
+    .replaceAll('{y}', String(y))
+    .replace('<!--content-->', () => content);
   return sharp(Buffer.from(svg)).removeAlpha().raw().toBuffer();
 }
 function numberlink(puzzle: (typeof puzzles)[number]): Clip {
-  const { rules } = numberlinkPuzzleContent;
-  const board = puzzle.definition;
-  let state = rules.initial(board);
-  const paths = puzzle.witness.map((move) => {
-    if (!state.accepted) throw Error('Invalid board');
-    state = rules.apply(board, state.state, move);
-    const { cells } = present(parseNumberlinkAction(move), 'move');
-    return {
-      points: cells.map(({ x, y }) => `${192 + x * 130},${580 + y * 130}`),
-    };
-  });
-  if (!state.accepted || !rules.complete(board, state.state))
-    throw Error('Incomplete solution');
-
-  // Draw the other pairs first. Leave the longest route for the viewer.
+  const solution = numberlinkReplay(puzzle);
+  const size = Math.sqrt(solution.flat().length);
+  const paths = solution.map((cells) => ({
+    points: cells.map(({ x, y }) => `${65 + x * 130},${65 + y * 130}`),
+  }));
   paths.sort((a, b) => a.points.length - b.points.length);
   const last = paths.length - 1;
   const routes = paths.map(({ points }, i) => ({
@@ -68,9 +48,9 @@ function numberlink(puzzle: (typeof puzzles)[number]): Clip {
     end: i === last ? 8 : (4 * (i + 1)) / last,
   }));
   const grid = Array.from(
-    { length: 36 },
+    { length: size * size },
     (_, i) =>
-      `<rect x="${131 + (i % 6) * 130}" y="${519 + Math.floor(i / 6) * 130}" width="122" height="122" rx="23" fill="#242741"/>`
+      `<rect x="${4 + (i % size) * 130}" y="${4 + Math.floor(i / size) * 130}" width="122" height="122" rx="23" fill="#242741"/>`
   ).join('');
 
   return {
@@ -93,16 +73,15 @@ function numberlink(puzzle: (typeof puzzles)[number]): Clip {
             `<g transform="translate(${point})">
        ${i === last ? `<circle r="${51 + 6 * Math.sin(t * 2 * Math.PI)}" fill="${color}" opacity=".28"/>` : ''}
        <circle r="38" fill="${color}"/>
-       ${t >= end && t < 9.5 ? '<path d="M-15 0l10 11 20-22" fill="none" stroke="#15142a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' : '<circle r="12" fill="#15142a"/>'}
+       ${t >= end && t < 9.5 ? '<polyline points="-15,0 -5,11 15,-11" fill="none" stroke="#15142a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' : '<circle r="12" fill="#15142a"/>'}
       </g>`
         )
       );
-      return grid + lines.join('') + dots.join('');
+      return `<g transform="translate(10 10) scale(${6 / size})">${grid}${lines.join('')}${dots.join('')}</g>`;
     },
   };
 }
 function soundtrack(clip: Clip) {
-  // A pluck on each connection, then a resolving chord on the reveal.
   const notes = [
     [0, 294],
     ...(clip.beats ?? [1, 2, 3, 4, 8]).map((end, i) => [
@@ -201,7 +180,7 @@ async function render(clip: Clip, output: string) {
       920,
       `
     <rect x="107" y="495" width="820" height="820" rx="46" fill="#090a1c"/>
-    <g transform="translate(${clip.name === 'Numberlink' ? 0 : 117} ${clip.name === 'Numberlink' ? 0 : 505}) scale(${clip.name === 'Numberlink' ? 1 : Math.min(1, 0.92 + t * 0.25)})">${clip.draw(t)}</g>
+    <g transform="translate(117 505) scale(${Math.min(1, 0.92 + t * 0.25)})">${clip.draw(t)}</g>
     <rect x="167" y="1375" width="700" height="14" rx="7" fill="#353551"/>
     <rect x="167" y="1375" width="${700 * (t < reveal ? 1 - t / reveal : Math.min(1, (t - reveal) / (8 - reveal)))}" height="14" rx="7" fill="${t >= 8 ? '#83f68b' : '#ff5983'}"/>`
     );
@@ -229,16 +208,21 @@ if (daily) {
     numberlink(present(puzzles[day % puzzles.length], 'daily puzzle')),
     ...challenges(day),
   ];
+  const slug = (clip: Clip) => clip.name.toLowerCase().replaceAll(' ', '-');
+  const problems = packageFamilyProblems(
+    GAME_DEFINITIONS.map((mode) => mode.registration?.rules ?? { id: mode.id }),
+    clips.map(slug)
+  );
+  if (problems.length) throw Error(problems.join('\n'));
   for (const clip of clips) {
-    const output =
-      folder + '/' + clip.name.toLowerCase().replaceAll(' ', '-') + '.mp4';
+    const output = folder + '/' + slug(clip) + '.mp4';
     if (!existsSync(output)) await render(clip, output);
   }
 } else {
   const fresh = puzzles.filter(
     (p) => !existsSync(folder + '/' + p.id + '.mp4')
   );
-  const puzzle = fresh[Math.floor(Math.random() * fresh.length)];
+  const puzzle = fresh[day % fresh.length];
   if (!puzzle)
     throw Error('All puzzles rendered. Move previous clips to restart.');
   await render(numberlink(puzzle), folder + '/' + puzzle.id + '.mp4');

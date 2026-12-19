@@ -1,13 +1,5 @@
-import { sokobanWarehousePacks } from '@libs/sokoban-shared-ts/sokoban-catalog';
-import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
-import {
-  applySokobanMove,
-  decodeSokobanAction,
-  initialSokobanPosition,
-  sokobanComplete,
-} from '@libs/sokoban-shared-ts/sokoban-position';
-import type { Validation } from '@libs/sokoban-shared-ts/sokoban-types';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { warehouseReplay } from './puzzle-replays';
 
 export type Clip = {
   name: string;
@@ -53,27 +45,8 @@ const grid = (n: number) =>
 const progress = (t: number) => Math.min(1, Math.max(0, (t - 6) / 2));
 const ring = (x: number, y: number, t: number) =>
   `<circle cx="${x}" cy="${y}" r="${48 + 4 * Math.sin(t * 6)}" fill="none" stroke="${t >= 6 ? green : gold}" stroke-width="6"/>`;
-function value<T>(result: Validation<T>) {
-  if (!result.valid) throw Error('Invalid warehouse replay');
-  return result.value;
-}
 function warehouse(day: number): Clip {
-  const puzzle = pick(
-    sokobanWarehousePacks
-      .flatMap((p) => p.puzzles)
-      .filter((p) => p.witness.length <= 18),
-    day
-  );
-  const board = value(decodeSokobanBoard(puzzle.definition));
-  let state = value(initialSokobanPosition(board));
-  const states = [state];
-  for (const move of puzzle.witness) {
-    state = value(
-      applySokobanMove(board, state, value(decodeSokobanAction(move)))
-    );
-    states.push(state);
-  }
-  if (!sokobanComplete(board, state)) throw Error('Unsolved warehouse');
+  const { board, states, moves } = warehouseReplay(day);
   const { width, height, squares } = board;
   const size = 800 / Math.max(width, height);
   const floor = squares
@@ -100,13 +73,11 @@ function warehouse(day: number): Clip {
     name: 'Sokoban',
     hook: 'Can you park it?',
     hint: 'Push each box onto a green dot.',
-    answer: puzzle.witness.length + ' moves',
+    answer: moves + ' moves',
     draw(t) {
       const { worker, crates } = pick(
         states,
-        Math.floor(
-          Math.max(0, Math.min(1, (t - 3) / 5)) * puzzle.witness.length
-        )
+        Math.floor(Math.max(0, Math.min(1, (t - 3) / 5)) * moves)
       );
       return `<g transform="translate(${400 - (width * size) / 2} ${400 - (height * size) / 2}) scale(${size / 100})">${floor}${crates.map(({ x, y }) => box([x * 100 + 10, y * 100 + 10], 80, 80, squares[y * width + x] === 'goal' ? green : gold) + text([x * 100 + 50, y * 100 + 50], '×', 65, ink)).join('')}${dot(worker.x * 100 + 50, worker.y * 100 + 50, 34, pink)}</g>`;
     },
@@ -155,6 +126,9 @@ function knight(rand: RandomIndex, day: number): Clip {
     },
   };
 }
+function discColor(red: boolean, yellow: boolean) {
+  return red ? pink : yellow ? gold : '#303757';
+}
 function connect(rand: RandomIndex, day: number): Clip {
   const col = rand(4),
     gap = 1 + (day % 2);
@@ -177,17 +151,11 @@ function connect(rand: RandomIndex, day: number): Clip {
         list(42, (i) => {
           const c = i % 7,
             r = Math.floor(i / 7);
+          const inRun = !extra.includes(c);
           const red =
-            (r === 5 && c >= col && c < col + 4 && c !== col + gap) ||
-            (r === 4 && c === top);
-          const yellow =
-            (r === 5 && (c < col || c >= col + 4)) || (r === 4 && c === other);
-          return dot(
-            58 + c * 114,
-            160 + r * 114,
-            51,
-            red ? pink : yellow ? gold : '#303757'
-          );
+            (r === 5 && inRun && c !== col + gap) || (r === 4 && c === top);
+          const yellow = (r === 5 && !inRun) || (r === 4 && c === other);
+          return dot(58 + c * 114, 160 + r * 114, 51, discColor(red, yellow));
         }) +
         (t >= 6
           ? dot(58 + (col + gap) * 114, 120 + 610 * progress(t) ** 2, 51, pink)
@@ -397,7 +365,6 @@ function cycles(rand: RandomIndex): Clip {
   };
 }
 export function challenges(day: number): Clip[] {
-  // Stable daily choices so retries reproduce the same challenges.
   let seed = day;
   const rand = (n: number) => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
