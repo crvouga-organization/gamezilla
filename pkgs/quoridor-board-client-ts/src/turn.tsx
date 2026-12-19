@@ -13,7 +13,9 @@ export function QuoridorTurn(props: {
 }): JSX.Element {
   return (
     <StackVertical gap="xs" dataSet={{ 'quoridor-mode': props.mode }}>
-      {props.training}
+      <StackVertical dataSet={{ 'quoridor-routes': '' }}>
+        {props.training}
+      </StackVertical>
       {props.board}
       {props.commands}
       <StackVertical dataSet={{ 'quoridor-notes': '', 'board-guidance': '' }}>
