@@ -17,7 +17,8 @@ Feature: Turn notices for daily games
       Then Bob's inbox shows a turn notice for their daily game with Alice within 15 seconds
 
     Scenario: A turn notice names the opponent by their current username
-      Given Alice has the first side against Bob in a new daily game at 3 days per move
+      Given Alice's username is @early_rook
+      And Alice has the first side against Bob in a new daily game at 3 days per move
       And Alice has renamed themselves to @alice_atlas
       When Alice makes her first move
       Then Bob's turn notice names @alice_atlas as their opponent
