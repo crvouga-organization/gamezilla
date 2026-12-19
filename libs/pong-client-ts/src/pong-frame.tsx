@@ -149,6 +149,47 @@ export const pongFrame: GameFrame<JSX.Element> = {
       read: (position) => readPosition(position)?.variant?.paddle ?? 'classic',
       encode: (value) => `paddle=${value}`,
     },
+    {
+      kind: 'choice',
+      id: 'powers',
+      label: () => t`Power-ups`,
+      default: 'off',
+      options: [
+        { value: 'off', label: () => t`Off` },
+        { value: 'standard', label: () => t`Standard` },
+        { value: 'mayhem', label: () => t`Mayhem` },
+      ],
+      read: (position) =>
+        readPosition(position)?.variant?.arcade?.frequency ?? 'off',
+      encode: (value) => `powers=${value}`,
+    },
+    {
+      kind: 'choice',
+      id: 'acceleration',
+      label: () => t`Acceleration`,
+      default: 'normal',
+      options: [
+        { value: 'flat', label: () => t`Constant speed` },
+        { value: 'normal', label: () => t`Standard` },
+        { value: 'fast', label: () => t`Double` },
+      ],
+      read: (position) =>
+        readPosition(position)?.variant?.acceleration ?? 'normal',
+      encode: (value) => `acceleration=${value}`,
+    },
+    {
+      kind: 'choice',
+      id: 'training',
+      label: () => t`Bot practice`,
+      default: 'auto',
+      options: [
+        { value: 'auto', label: () => t`Use bot difficulty` },
+        { value: 'casual', label: () => t`Casual` },
+        { value: 'unbeatable', label: () => t`Unbeatable` },
+      ],
+      read: (position) => readPosition(position)?.variant?.training ?? 'auto',
+      encode: (value) => `training=${value}`,
+    },
   ],
   target: (position) => {
     const state = readPosition(position);

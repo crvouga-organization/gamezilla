@@ -1,3 +1,4 @@
+import type { Arcade } from '@libs/pong-shared-ts/pong-arcade';
 import type { PongArena } from '@libs/pong-shared-ts/pong-arena';
 import type { PongState } from '@libs/pong-shared-ts/pong-state';
 import {
@@ -7,6 +8,23 @@ import {
   winsPointTarget,
 } from '@libs/pong-shared-ts/pong-variant';
 import { t } from '@lingui/core/macro';
+
+type Kind = NonNullable<Arcade['active']>;
+function powerLabel(kind: Kind) {
+  return {
+    split: t`Multi-ball`,
+    giant: t`Giant paddle`,
+    shrink: t`Shrink rival`,
+    surge: t`Speed surge`,
+    slow: t`Slow motion`,
+    curve: t`Super spin`,
+    magnet: t`Catch and aim`,
+    shield: t`Goal shield`,
+    ghost: t`Ghost ball`,
+    smash: t`Power smash`,
+  }[kind];
+}
+
 import { createMemo } from 'solid-js';
 
 export function matchGoal(state: PongState): string {
@@ -56,7 +74,12 @@ function deuceLine(state: PongState): string {
 
 function stakes(state: PongState): string {
   const variant = state.variant;
-  if (!variant) return '';
+  if (!variant)
+    return state.stats
+      ? t`Rally ${state.stats.rally} · Best ${state.stats.best}`
+      : '';
+  if (variant.scoring === 'survival')
+    return t`${state.targetScore - state.feedback.points} lives · Rally ${variant.rally}`;
   if (state.phase === 'completed') return t`Best rally · ${variant.best}`;
   if (variant.scoring === 'deuce') return deuceLine(state);
   if (variant.scoring === 'rally')
@@ -65,6 +88,11 @@ function stakes(state: PongState): string {
 }
 
 function sameDisplay(a: PongState, b: PongState): boolean {
+  if (
+    a.stats?.rally !== b.stats?.rally ||
+    a.variant?.arcade !== b.variant?.arcade
+  )
+    return false;
   if (!a.variant || !b.variant) return a.variant === b.variant;
   return (
     a.phase === b.phase &&
@@ -129,6 +157,16 @@ function spinName(mode: PongVariant): string | null {
 }
 
 function modeLabel(mode: PongVariant): string {
+  const a = mode.arcade;
+  if (a?.held) return t`Move to aim`;
+  if (a?.active) {
+    const side = a.beneficiary === 'left' ? t`Left` : t`Right`;
+    return t`${side} · ${powerLabel(a.active)} · ${Math.ceil(a.remaining / 60)}s`;
+  }
+  if (a?.pickup) return t`Next · ${powerLabel(a.pickup.kind)}`;
+  return courtLabel(mode);
+}
+function courtLabel(mode: PongVariant) {
   if (mode.curve > 0) return mode.superSpin ? t`Super spin ↓` : t`Spin ↓`;
   if (mode.curve < 0) return mode.superSpin ? t`Super spin ↑` : t`Spin ↑`;
   const parts = [
@@ -150,7 +188,9 @@ export function useVariantDisplay(state: () => PongState) {
   });
   const detail = createMemo(() => stakes(shown()));
   const display = { label, detail };
-  return createMemo(() => (shown().variant ? display : undefined));
+  return createMemo(() =>
+    shown().variant || shown().stats ? display : undefined
+  );
 }
 
 export function nextPointWins(state: PongState): boolean {

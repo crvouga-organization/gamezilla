@@ -59,6 +59,7 @@ function openingRally(
   const effective = effectivePongConfig(config, base.variant);
   return {
     ...base,
+    servingToward: 'right',
     phase: 'playing',
     countdown: 0,
     ball: {

@@ -23,6 +23,8 @@ test('host option encodings compose and survive restart', () => {
     scoring: 'rally',
     pace: 'turbo',
     paddle: 'large',
+    powers: 'mayhem',
+    acceleration: 'flat',
   };
   let position = rules.initial();
   for (const option of pongFrame.options) {
@@ -42,6 +44,9 @@ test('host option encodings compose and survive restart', () => {
     'rally',
     'turbo',
     'large',
+    'mayhem',
+    'flat',
+    'auto',
   ]);
   const state = pongPositionCodec.decode(saved);
   if (!state) throw new Error('Invalid position');

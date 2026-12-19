@@ -46,6 +46,23 @@ export function pongCompanionTip(
   )
     return null;
   const own = viewer === 'white' ? 'left' : 'right';
+  return advice(state, own);
+}
+function advice(state: PongState, own: PongSide): GameCompanionTip {
+  if (state.variant?.scoring === 'survival')
+    return {
+      topic: 'paddleRally',
+      mood: 'pleased',
+      message: t`You share lives. Return toward the middle to help your partner.`,
+      quiet: state.phase === 'playing',
+    };
+  if (state.variant?.arcade?.held)
+    return {
+      topic: 'paddleRally',
+      mood: 'pleased',
+      message: t`Move high or low to aim before release.`,
+      quiet: true,
+    };
   const tip = matchPoint(state, own) ?? rallyTip(state, own);
   if (state.phase === 'playing') return { ...tip, quiet: true };
   return state.score.left + state.score.right === 0
@@ -71,9 +88,11 @@ function arenaRallyMessage(state: PongState): string | null {
 function rallyTip(state: PongState, own: PongSide): GameCompanionTip {
   const effective = effectivePongConfig(PONG_CONFIG, state.variant);
   const speed = Math.hypot(state.ball.vx, state.ball.vy);
-  const returns = Math.round(
-    (speed - effective.ballSpeed) / effective.hitAcceleration
-  );
+  const returns =
+    state.stats?.rally ??
+    Math.round(
+      (speed - effective.ballSpeed) / Math.max(1, effective.hitAcceleration)
+    );
   if (returns >= 3) {
     const arenaMessage = arenaRallyMessage(state);
     return {
