@@ -9,8 +9,9 @@ import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
-import { createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 
+import { RelayReplay } from './relay-replay';
 import { SokobanSizeControls } from './sokoban-size-controls';
 
 type EditorProps = {
@@ -64,7 +65,59 @@ function createDraft(initial: string[]) {
 
 export function RelayEditor(props: EditorProps) {
   const { t } = useLingui();
+  const [checking, setChecking] = createSignal(false);
   const draft = createDraft(props.initial);
+  const { issue, resize, feedback } = useValidation(draft);
+  return (
+    <Show
+      when={!checking()}
+      fallback={
+        <RelayReplay rows={draft.rows()} close={() => setChecking(false)} />
+      }
+    >
+      <Section purpose="play">
+        <DepotBuilder
+          rows={draft.rows()}
+          allowed={relaySymbols}
+          tool={draft.tool()}
+          choose={draft.setTool}
+          paint={draft.paint}
+        />
+        <SokobanSizeControls
+          board={{ width: draft.width(), height: draft.height() }}
+          disabled={props.disabled}
+          onResize={resize}
+        />
+        <Narrative purpose="body" update="event">
+          {feedback()}
+        </Narrative>
+        <Section purpose="responses">
+          <Action
+            purpose="alternative"
+            label={t`Undo edit`}
+            run={draft.undo}
+            disabled={!draft.canUndo()}
+          />
+          <Action
+            label={t`Check solution`}
+            disabled={!!issue()}
+            run={() => setChecking(true)}
+          />
+          <Action purpose="alternative" label={t`Restore`} run={draft.reset} />
+          <Action purpose="alternative" label={t`Cancel`} run={props.cancel} />
+          <Action
+            label={t`Save and play`}
+            disabled={props.disabled || !!issue()}
+            run={() => props.save(draft.rows())}
+          />
+        </Section>
+      </Section>
+    </Show>
+  );
+}
+
+function useValidation(draft: ReturnType<typeof createDraft>) {
+  const { t } = useLingui();
   const [invalid, setInvalid] = createSignal(false);
   function resize(width: number, height: number) {
     const valid = width >= 3 && width <= 20 && height >= 2 && height <= 20;
@@ -80,43 +133,11 @@ export function RelayEditor(props: EditorProps) {
       symbol: t`Unknown tile.`,
       workers: t`Place both robots.`,
       cargo: t`Match each crate with one goal. Include at least one crate.`,
+      room: t`Pair each room with a center inside a 3 × 3 area surrounded by walls. Start with amber. Only mint can nest inside amber.`,
       portal: t`Place two ends for each portal.`,
       switch: t`Use switches and gates together.`,
       key: t`Place one key per lock.`,
       valid: t`Saving replaces this space’s custom board and starts a shared playtest. Check that it can be solved.`,
     })[issue() ?? 'valid'];
-  return (
-    <Section purpose="play">
-      <DepotBuilder
-        rows={draft.rows()}
-        allowed={relaySymbols}
-        tool={draft.tool()}
-        choose={draft.setTool}
-        paint={draft.paint}
-      />
-      <SokobanSizeControls
-        board={{ width: draft.width(), height: draft.height() }}
-        disabled={props.disabled}
-        onResize={resize}
-      />
-      <Narrative purpose="body" update="event">
-        {feedback()}
-      </Narrative>
-      <Section purpose="responses">
-        <Action
-          purpose="alternative"
-          label={t`Undo edit`}
-          run={draft.undo}
-          disabled={!draft.canUndo()}
-        />
-        <Action purpose="alternative" label={t`Restore`} run={draft.reset} />
-        <Action purpose="alternative" label={t`Cancel`} run={props.cancel} />
-        <Action
-          label={t`Save and play`}
-          disabled={props.disabled || !!issue()}
-          run={() => props.save(draft.rows())}
-        />
-      </Section>
-    </Section>
-  );
+  return { issue, resize, feedback };
 }
