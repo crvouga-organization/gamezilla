@@ -1,18 +1,35 @@
 import { useGamesRegistry } from '@libs/spaces-client-ts/games-registry-context';
+import { plural } from '@lingui/core/macro';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { createMemo } from 'solid-js';
 
 export function useProfileMatchGame() {
   const games = useGamesRegistry();
-  const clients = createMemo(
-    () => new Map(games.map((game) => [game.id, game]))
-  );
-  const { t } = useLingui();
-  return (id: string | null) => {
-    const client = clients().get(id ?? '');
-    return {
+  const { i18n, t } = useLingui();
+  const clients = createMemo(() => {
+    i18n();
+    return games.map(({ id, mode, players, presentation, title }) => ({
       id,
-      name: client?.presentation?.name() ?? client?.title ?? t`Matched game`,
-    };
+      mode,
+      players,
+      name: presentation?.name() ?? title,
+    }));
+  });
+  return (id: string | null) => {
+    const client = clients().find((game) => game.id === id);
+    if (!client) return { id, name: t`Matched game` };
+    const { name, mode, players } = client;
+    if (!mode) return { id, name };
+    const siblings = clients().filter(
+      (game) =>
+        game.id !== id && game.mode?.game === mode.game && game.name === name
+    );
+    if (!siblings.length) return { id, name, modeName: name };
+    const detail =
+      players && !siblings.some((game) => game.players === players)
+        ? plural(players, { one: '# player', other: '# players' })
+        : mode.name;
+    const modeName = t`${name} · ${detail}`;
+    return { id, name: modeName, modeName };
   };
 }

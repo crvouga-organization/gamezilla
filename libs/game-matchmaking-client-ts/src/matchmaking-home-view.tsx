@@ -28,6 +28,7 @@ import { ReturnOffer } from './return-to-game-offer';
 import type { UnfinishedGame } from './use-unfinished-game';
 
 export type MultiplayerFindChoice = {
+  readonly modeName?: string | undefined;
   readonly players: number;
   readonly timed: boolean;
   readonly timeControl: string;
@@ -280,6 +281,20 @@ function PreviousMatch(props: {
   );
 }
 
+function MatchDetails(props: { readonly match: FindProps }): JSX.Element {
+  return (
+    <>
+      <MatchNotes match={props.match} />
+      <PreviousMatch onReview={props.match.onReview} />
+      <MultiplayerRatingsView
+        ratings={props.match.ratings}
+        modeName={props.match.find.modeName}
+      />
+      <MultiplayerGuideView />
+    </>
+  );
+}
+
 /**
  * The setup of finding an opponent: what will be played, the clock inline,
  * the person's ratings and how a search works, and the search's one command
@@ -337,10 +352,7 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
       <Show when={props.returnTo === undefined ? props.gamesLeft : undefined}>
         {(gamesLeft) => <GamesLeftNotice gamesLeft={gamesLeft()} />}
       </Show>
-      <MatchNotes match={props} />
-      <PreviousMatch onReview={props.onReview} />
-      <MultiplayerRatingsView ratings={props.ratings} />
-      <MultiplayerGuideView />
+      <MatchDetails match={props} />
     </MultiplayerLobbyPlace>
   );
 }

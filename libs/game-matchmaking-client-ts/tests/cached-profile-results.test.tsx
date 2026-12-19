@@ -1,12 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
+import { MultiplayerRatingsView } from '@libs/game-matchmaking-client-ts/multiplayer-ratings-view';
 import { SyncedMatchActivity } from '@libs/game-matchmaking-client-ts/profile-match-activity';
 import { SyncedMatchLeaderboard } from '@libs/game-matchmaking-client-ts/profile-match-leaderboard';
+import { useProfileMatchGame } from '@libs/game-matchmaking-client-ts/use-profile-match-game';
 import {
   matchActivity,
   matchLeaderboard,
   matchRecord,
   PROFILE_MATCH_QUERIES,
 } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
+import { GamesRegistryProvider } from '@libs/spaces-client-ts/games-registry-context';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -27,6 +30,10 @@ import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
+import {
+  frameFixture,
+  presentationFixture,
+} from './multiplayer-presentation-fixture';
 
 afterEach(cleanup);
 
@@ -134,13 +141,19 @@ async function downloadOnce(db: Db, values: ServerValues): Promise<void> {
   await engine.disconnect();
 }
 
-function mountLeaderboard(engine: SyncEngine) {
+function mountLeaderboard(
+  engine: SyncEngine,
+  games: ReturnType<typeof mode>[] = []
+) {
   const time = createHarnessClock();
   return renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <TaskContext viewport={{ width: 390, height: 844 }}>
+      <TaskContext viewport={{ width: 320, height: 568 }}>
         <SyncEngineProvider value={engine}>
-          <SyncedMatchLeaderboard userId={ME} />
+          <GamesRegistryProvider value={games}>
+            {games.length > 0 && <ModeRatings />}
+            <SyncedMatchLeaderboard userId={ME} />
+          </GamesRegistryProvider>
         </SyncEngineProvider>
       </TaskContext>
     </ClockProvider>
@@ -154,6 +167,83 @@ async function chooseSpeed(speed: string) {
   fireEvent.click(screen.getByRole('option', { name: speed }));
   await settle();
 }
+
+function mode(players: number, name = 'Fleet') {
+  const id = 'fleet-' + players;
+  return {
+    id,
+    players,
+    bots: false,
+    title: 'Fleet for ' + players,
+    mode: { game: 'Fleet', name: players + ' players' },
+    presentation: {
+      ...presentationFixture(frameFixture()),
+      id,
+      name: () => name,
+    },
+    MainMenu: () => null,
+  };
+}
+
+function ModeRatings() {
+  const describeGame = useProfileMatchGame();
+  return (
+    <MultiplayerRatingsView
+      modeName={describeGame('fleet-3').modeName}
+      ratings={[{ pool: 'blitz', rating: 1530, games: 15 }]}
+    />
+  );
+}
+
+test('same-name modes have distinct leaderboard choices, speed requests and ratings headings', async () => {
+  const games = [mode(2), mode(3), mode(4), mode(5, 'Fleet Classic')];
+  const requests: unknown[] = [];
+  const overall = {
+    entries: [{ person: ME, wins: 2, games: 3, rank: 1 }],
+    total: 2,
+  };
+  const board = {
+    overall,
+    games: games.map(({ id }) => ({
+      id,
+      ...overall,
+      speeds: ['blitz', 'daily'],
+    })),
+  };
+  const engine = await openEngine(
+    SqlClientImplBunSqlite.openMemory(),
+    async (batch) =>
+      batch.map(({ name, params }) => {
+        if (name !== 'matchLeaderboard') return okResponse(EMPTY[name], '0001');
+        const filter = params['filter'];
+        if (!filter) return okResponse(board, '0002');
+        requests.push(filter);
+        return okResponse({ overall, filter, games: [] }, '0003');
+      })
+  );
+  const view = mountLeaderboard(engine, games);
+  try {
+    await engine.connect();
+    await engine.waitForFirstSync();
+    await settle();
+    expect(view.getByText('Your ratings · Fleet · 3 players')).toBeVisible();
+    for (const { id, players } of games) {
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Choose leaderboard game' })
+      );
+      const name =
+        players === 5 ? 'Fleet Classic' : `Fleet · ${players} players`;
+      fireEvent.click(screen.getByRole('option', { name }));
+      expect(
+        view.getByTestId('profile-leaderboard-speed').textContent
+      ).toContain('All speeds');
+      await chooseSpeed('Blitz');
+      expect(requests.at(-1)).toEqual({ gameId: id, speed: 'blitz' });
+    }
+  } finally {
+    await engine.disconnect();
+  }
+});
 
 test('one game offers speeds on demand and a mismatched response cannot show another speed’s results', async () => {
   const db = SqlClientImplBunSqlite.openMemory();

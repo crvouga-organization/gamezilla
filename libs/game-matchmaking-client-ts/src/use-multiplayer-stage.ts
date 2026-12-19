@@ -18,6 +18,7 @@ import type { MultiplayerConfirm } from './multiplayer-game-view';
 import type { MultiplayerControlsModel } from './use-multiplayer-controls';
 import type { MultiplayerData } from './use-multiplayer-data';
 import { usePreferredClock } from './use-preferred-clock';
+import { useProfileMatchGame } from './use-profile-match-game';
 
 export type MultiplayerStage =
   | 'loading'
@@ -90,11 +91,13 @@ export function useMultiplayerStage(
 
 export function useMultiplayerFind(data: MultiplayerData) {
   const rules = useTurnGames();
+  const describeGame = useProfileMatchGame();
   const timed = () =>
     rules.capability(data.gameId(), 'matchmaking')?.clockChoices === true;
   const { timeControl, choose, hydrated } = usePreferredClock(data, timed);
   const find = createMemo(
     (): MultiplayerFindChoice => ({
+      modeName: describeGame(data.gameId()).modeName,
       players: gameSides(rules.byId(data.gameId())).length,
       timed: timed(),
       timeControl: timeControl(),
