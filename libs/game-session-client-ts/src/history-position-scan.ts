@@ -9,7 +9,7 @@ const perBatch = 128;
 function scanPositions(scan: Scan) {
   const hits: Visits = new Map();
   let game = 0;
-  let ply = 1;
+  let ply = 0;
   function inspect(row: GameHistoryRow) {
     if (row.positionKey?.(ply) === scan.key) {
       const visits = hits.get(row) ?? [];
@@ -19,7 +19,7 @@ function scanPositions(scan: Scan) {
     ply++;
     if (ply > (row.notation?.length ?? 0)) {
       game++;
-      ply = 1;
+      ply = 0;
     }
   }
   return () => {

@@ -25,13 +25,13 @@ export type HistoryLine = ExplorerLine | null;
 
 export function historyPositionIndex(
   key: ((position: string) => string | undefined) | undefined,
-  moves: readonly { after: string }[]
+  moves: readonly { before?: string; after: string }[]
 ) {
   if (!key) return undefined;
   const keys = new Map<number, string | undefined>();
   return (ply: number) => {
     if (keys.has(ply)) return keys.get(ply);
-    const position = moves[ply - 1]?.after;
+    const position = ply === 0 ? moves[0]?.before : moves[ply - 1]?.after;
     if (!position) return undefined;
     try {
       const value = key(position);
@@ -97,7 +97,7 @@ export function explorePosition(
   ply: number,
   open: (line: HistoryLine) => void
 ) {
-  if (ply < 1) return undefined;
+  if (!Number.isSafeInteger(ply) || ply < 0) return undefined;
   const row = rows.find((game) => game.id === id);
   if (!row || !personalGame(row) || !row.notation || ply > row.notation.length)
     return undefined;
@@ -269,11 +269,21 @@ function PositionScope(props: {
             <Show
               when={position().anyMove}
               fallback={
-                <Trans>
-                  Same position after move {position().start}, in any move
-                  order. Only loaded games for this side and format are
-                  included.
-                </Trans>
+                <Show
+                  when={position().start > 0}
+                  fallback={
+                    <Trans>
+                      Loaded games from this starting position, for this side
+                      and format.
+                    </Trans>
+                  }
+                >
+                  <Trans>
+                    Same position after move {position().start}, in any move
+                    order. Only loaded games for this side and format are
+                    included.
+                  </Trans>
+                </Show>
               }
             >
               <Trans>
@@ -289,7 +299,9 @@ function PositionScope(props: {
             dataSet={{ testid: 'history-position-any-move' }}
             label={
               position().anyMove
-                ? t`Only move ${position().start}`
+                ? position().start
+                  ? t`Only move ${position().start}`
+                  : t`Starting positions only`
                 : t`Find at any move`
             }
             run={() =>
@@ -327,7 +339,9 @@ function ExplorerNavigation(props: {
           purpose="support"
           label={
             anchor()?.start === line().length - 1
-              ? t`Exact move order`
+              ? line().length === 1
+                ? t`All starting positions`
+                : t`Exact move order`
               : t`Back one step`
           }
           run={back}

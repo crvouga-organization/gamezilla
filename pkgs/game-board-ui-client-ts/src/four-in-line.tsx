@@ -186,15 +186,18 @@ function createTurn(props: TurnProps) {
     return confirming() ? 'choose' : 'drop';
   };
   const columnLabel = (column: number, occupied: number, full: boolean) => {
-    const label = popMode()
-      ? popColumnLabel(column, props.poppableColumns?.includes(column) === true)
-      : dropColumnLabel(column, occupied, rows(), {
-          full,
-          action: action(column),
-        });
-    return props.suggested === String(column)
-      ? t`Suggested move. ${label}`
-      : label;
+    const suggested = props.suggested === String(column);
+    const label =
+      popMode() && (playable() || suggested)
+        ? popColumnLabel(
+            column,
+            props.poppableColumns?.includes(column) === true
+          )
+        : dropColumnLabel(column, occupied, rows(), {
+            full: popMode() ? occupied === rows() : full,
+            action: action(column),
+          });
+    return suggested ? t`Suggested move. ${label}` : label;
   };
   return {
     confirming,
@@ -213,6 +216,8 @@ function createTurn(props: TurnProps) {
 export function FourInLine(props: TurnProps): JSX.Element {
   const view = createTurn(props);
   const { game, choice } = view;
+  const suggestion = () =>
+    props.suggested ? Number(props.suggested) : undefined;
 
   return (
     <DiscDropBoard
@@ -227,9 +232,8 @@ export function FourInLine(props: TurnProps): JSX.Element {
       popMode={view.popMode()}
       poppableColumns={props.poppableColumns}
       lastCell={props.preferences.lastDisc ? props.latest : undefined}
-      chosen={
-        choice.chosen() ?? (props.suggested ? Number(props.suggested) : null)
-      }
+      chosen={choice.chosen() ?? suggestion()}
+      reviewColumn={props.control.kind === 'observe' ? suggestion() : undefined}
       animated={props.preferences.followDrops}
       interactive={view.playable()}
       finished={game().result !== 0}

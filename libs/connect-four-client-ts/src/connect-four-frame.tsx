@@ -2,6 +2,7 @@ import {
   type ConnectFour,
   decodeConnectFour,
   newConnectFour,
+  playStep,
 } from '@libs/connect-four-shared-ts/connect-four';
 import {
   formatRulesAction,
@@ -37,15 +38,18 @@ function readGame(position: string): ConnectFour {
   }
 }
 
-function suggestedColumn(
+function suggestedStep(
   position: string,
-  suggested: string | null | undefined
-): string | null {
+  suggested: string | null | undefined,
+  interactive: boolean
+) {
   if (!suggested) return null;
   const game = readGame(position);
   const step = parseRulesAction(suggested, game.config);
-  if (step !== null) return String(step.column);
-  return /^[0-8]$/.test(suggested) ? suggested : null;
+  if (step) return playStep(game, step) ? step : null;
+  return interactive && /^[0-8]$/.test(suggested)
+    ? { kind: 'drop' as const, column: Number(suggested) }
+    : null;
 }
 
 /** Connect Four board adapter supporting classic drops and variant actions. */
@@ -63,13 +67,16 @@ export function ConnectFourGameBoard(
     readonly popMode?: boolean | undefined;
   }
 ): JSX.Element {
+  const suggestion = createMemo(() =>
+    suggestedStep(props.position, props.suggested, props.interactive)
+  );
   return (
     <ConnectFourBoard
       position={props.position}
-      suggested={suggestedColumn(props.position, props.suggested)}
+      suggested={suggestion()?.column.toString()}
       interactive={props.interactive}
       syncKey={props.syncKey}
-      popMode={props.popMode}
+      popMode={props.interactive ? props.popMode : suggestion()?.kind === 'pop'}
       drawToAnswer={props.drawToAnswer === true}
       testId={props.testId}
       onDrop={(column) => {

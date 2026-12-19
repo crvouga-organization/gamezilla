@@ -19,6 +19,7 @@ export type GameMoveStep = 'first' | 'back' | 'forward' | 'last';
 export type GameMoveStepsProps = {
   readonly playback?: JSX.Element;
   readonly speed?: JSX.Element;
+  readonly shortcuts?: Readonly<Record<GameMoveStep, string>> | undefined;
   /** Moves shown on the board now: 0 is the starting position. */
   readonly shown: number;
   /** Moves in the record. */
@@ -50,6 +51,7 @@ function StepButton(props: StepButtonProps): JSX.Element {
     <Button
       title={props.title}
       aria-label={props.source.labels[props.step]}
+      aria-keyshortcuts={props.source.shortcuts?.[props.step]}
       icon={props.icon}
       variant="outline"
       intent="neutral"
@@ -126,7 +128,6 @@ import {
   useOptionalVisibilityPort,
 } from '@pkgs/clock-client-ts/solid';
 import { useSurfaceStackOptional } from '@pkgs/ui-root-client-ts/surface-stack';
-import { useDocumentShortcuts } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import {
   createEffect,
@@ -141,6 +142,7 @@ import { MoveRecord, type RecordedMove } from '../game-command/index';
 import styles from '../game-screen/game-screen.module.css';
 import { GameScreen, useReplayHost } from '../game-screen/index';
 import { FixedGameSession } from '../game-session-layout/fixed-game-session';
+import { usePlaybackKey, useReplayNavigationKeys } from './replay-keys';
 
 type Position = {
   readonly ply: number;
@@ -167,29 +169,19 @@ function useSeek(props: ReviewNavigation, playback: Playback) {
     cue(kind);
     return true;
   };
-  useDocumentShortcuts({
-    enabled: () =>
+  useReplayNavigationKeys(
+    () =>
       props.source === 'replay' &&
       props.total > 0 &&
       !status?.readOnly &&
       !playback.covered(),
-    onKeyDown: (event) => {
-      if (
-        event.defaultPrevented ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey
-      )
-        return undefined;
-      if (event.key === 'ArrowLeft') return seekKey(props.ply - 1, 'page-back');
-      if (event.key === 'ArrowRight')
-        return seekKey(props.ply + 1, 'page-forward');
-      if (event.key === 'Home') return seekKey(0, 'page-back');
-      if (event.key === 'End') return seekKey(props.total, 'page-forward');
-      return undefined;
-    },
-  });
+    (key) => {
+      if (key === 'ArrowLeft') seekKey(props.ply - 1, 'page-back');
+      if (key === 'ArrowRight') seekKey(props.ply + 1, 'page-forward');
+      if (key === 'Home') seekKey(0, 'page-back');
+      if (key === 'End') seekKey(props.total, 'page-forward');
+    }
+  );
   return seek;
 }
 
@@ -284,10 +276,12 @@ function useReplayPlayback(props: PlaybackProps) {
 function ReplayPlayback(props: PlaybackProps): JSX.Element {
   const { t } = useLingui();
   const { playing, toggle, disabled } = useReplayPlayback(props);
+  usePlaybackKey(() => !disabled() && !props.playback.covered(), toggle);
   return (
     <Button
       title={playing() ? t`Pause` : t`Play`}
       aria-label={playing() ? t`Pause replay` : t`Play replay`}
+      aria-keyshortcuts="Space"
       icon={playing() ? PauseIcon : PlayIcon}
       disabled={disabled()}
       variant="outline"
@@ -339,6 +333,13 @@ function stepIds(live: boolean): GameMoveStepsProps['testIds'] {
       };
 }
 
+const replayKeys = {
+  first: 'Home',
+  back: 'ArrowLeft',
+  forward: 'ArrowRight',
+  last: 'End',
+};
+
 export function ReviewMoves(
   props: ReviewNavigation & WithPace & { readonly playback?: Playback }
 ): JSX.Element {
@@ -384,6 +385,7 @@ export function ReviewMoves(
             ? t`Go to the latest move`
             : t`Go to the final position`,
       }}
+      shortcuts={props.source === 'replay' ? replayKeys : undefined}
       testIds={stepIds(props.source === 'live')}
     />
   );

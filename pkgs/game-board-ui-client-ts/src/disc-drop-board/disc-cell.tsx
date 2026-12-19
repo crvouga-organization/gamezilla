@@ -17,7 +17,7 @@ export function DiscCell(props: {
   const arrived = createBoardArrival(() => disc() !== 0);
   const distance = () => props.board.rows - props.row;
   const poppable = () =>
-    props.board.interactive &&
+    (props.board.interactive || props.target === index()) &&
     props.board.popMode === true &&
     props.row === 0 &&
     props.board.poppableColumns?.includes(props.column) === true;

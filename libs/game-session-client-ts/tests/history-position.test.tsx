@@ -3,13 +3,17 @@ import {
   type GameHistoryRow,
   GameHistoryScreenView,
 } from '@libs/game-session-client-ts/game-history-screen-view';
-import { historyPositionIndex } from '@libs/game-session-client-ts/history-explorer';
+import {
+  explorePosition,
+  type HistoryLine,
+  historyPositionIndex,
+} from '@libs/game-session-client-ts/history-explorer';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -36,7 +40,6 @@ function mount(
   extra: readonly GameHistoryRow[] = [],
   clock = createHarnessClock()
 ) {
-  const opened: string[] = [];
   const alternative = ['g3', 'd5', 'Nf3', 'c5'];
   const records = [
     ...extra,
@@ -48,11 +51,24 @@ function mount(
     row('aborted', alternative, 'cancelled', 'shared'),
     row('ended', alternative.slice(0, 3), 'draw', 'shared'),
   ];
+  return mountRows(width, records, clock).opened;
+}
+
+function mountRows(
+  width: number,
+  initial: readonly GameHistoryRow[],
+  clock = createHarnessClock()
+) {
+  const opened: string[] = [];
+  const [records, replace] = createSignal(initial);
+  const [line, change] = createSignal<HistoryLine>(null);
   renderWithI18n(() => (
     <ClockProvider clock={clock.clock} timers={clock.timers}>
       <TaskContext scope="content" viewport={{ width, height: 700 }}>
         <GameHistoryScreenView
-          records={records}
+          records={records()}
+          line={line()}
+          onLine={change}
           statistics={{ wins: 2, losses: 1, draws: 2 }}
           loading={false}
           onSelect={(id, ply) => opened.push(id + '@' + ply)}
@@ -60,7 +76,19 @@ function mount(
       </TaskContext>
     </ClockProvider>
   ));
-  return opened;
+  return {
+    opened,
+    explore: (id: string, ply: number) =>
+      explorePosition(records(), id, ply, change),
+    refresh(next: readonly GameHistoryRow[]) {
+      replace(next);
+      flush();
+    },
+    advance(ticks: number) {
+      for (let i = 0; i < ticks; i++) clock.clock.advance(1);
+      flush();
+    },
+  };
 }
 
 function choose(...labels: string[]) {
@@ -225,4 +253,134 @@ test('large position searches yield, cancel on changing scope and never link a s
   choose('reply');
   fireEvent.click(screen.getByTestId('game-history-record'));
   expect(opened).toEqual(['repeat@631']);
+});
+
+function indexed(
+  id: string,
+  start: string | undefined,
+  notation: string[],
+  repeatedAt: readonly number[] = []
+): GameHistoryRow {
+  const moves = notation.map((_, index) => ({
+    ...(index === 0 && start !== undefined ? { before: start } : {}),
+    after: repeatedAt.includes(index + 1) ? 'shared' : 'other',
+  }));
+  return {
+    ...row(id, notation, 'won', ''),
+    positionKey: historyPositionIndex((board) => {
+      if (board === 'bad') throw new Error('Unreadable board');
+      return board;
+    }, moves),
+  };
+}
+
+function openMatch() {
+  fireEvent.click(screen.getByTestId('game-history-record'));
+  flush();
+}
+
+test('the opening uses the first board, never the next move or an unreadable starting position', () => {
+  const origin = indexed('origin', 'shared', ['e4', 'e5', 'Nf3'], [2]);
+  const { opened, explore } = mountRows(320, [
+    origin,
+    indexed('missing', undefined, ['g3', 'd5'], [1]),
+    indexed('empty', '', ['d4']),
+    indexed('broken', 'bad', ['c4']),
+    indexed('elsewhere', 'other', ['b4']),
+    { ...origin, id: 'opponent', side: 'Black' },
+    { ...origin, id: 'alternate', variant: 'Other format' },
+  ]);
+  for (const id of ['missing', 'empty', 'broken'])
+    expect(explore(id, 0)).toBeUndefined();
+  for (const ply of [-1, 0.5, 4, Number.NaN])
+    expect(explore('origin', ply)).toBeUndefined();
+  const start = explore('origin', 0);
+  if (!start) throw new Error('Missing opening position');
+  start();
+  flush();
+  expect(screen.getByTestId('game-history-record')).toHaveTextContent('Start');
+  expect(screen.getByTestId('history-continuation')).toHaveTextContent('e4');
+  openMatch();
+  choose('e4');
+  openMatch();
+  choose('Back one step', 'Find at any move');
+  const matches = screen.getAllByTestId('game-history-record');
+  expect(matches).toHaveLength(2);
+  const opening = matches.find((match) => match.textContent?.includes('Start'));
+  if (!opening)
+    throw new Error('Repeated game did not start at its first match');
+  fireEvent.click(opening);
+  expect(screen.queryByText('g3')).toBeNull();
+  choose('d5');
+  openMatch();
+  choose('Back one step', 'Nf3');
+  openMatch();
+  choose('Back one step', 'Starting positions only');
+  openMatch();
+  expect(opened).toEqual([
+    'origin@0',
+    'origin@1',
+    'origin@0',
+    'missing@2',
+    'origin@3',
+    'origin@0',
+  ]);
+});
+
+test('replacing records during an opening scan cancels old reads and replays only the refreshed visit', () => {
+  const old = indexed('same', 'shared', [
+    'old reply',
+    ...Array<string>(512).fill('hold'),
+  ]);
+  let reads = 0;
+  const archive = mountRows(375, [
+    {
+      ...old,
+      positionKey: (ply) => {
+        reads++;
+        return old.positionKey?.(ply);
+      },
+    },
+  ]);
+  archive.explore('same', 0)?.();
+  flush();
+  choose('Find at any move');
+  archive.advance(1);
+  expect(reads).toBeGreaterThan(128);
+  expect(reads).toBeLessThan(512);
+  const stopped = reads;
+  const replacement = indexed(
+    'same',
+    'other',
+    [...Array<string>(512).fill('wait'), 'new reply'],
+    [512]
+  );
+  archive.refresh([replacement]);
+  archive.advance(3);
+  expect(screen.getByText('Searching loaded positions…')).toBeVisible();
+  expect(screen.queryByTestId('game-history-record')).toBeNull();
+  expect(screen.queryByTestId('history-continuation')).toBeNull();
+  archive.advance(4);
+  expect(reads).toBe(stopped);
+  expect(screen.getByTestId('game-history-record')).toHaveTextContent(
+    'Move 512'
+  );
+  expect(screen.getByTestId('history-continuation')).toHaveTextContent(
+    'new reply'
+  );
+  openMatch();
+  choose('new reply');
+  openMatch();
+  choose('Back one step');
+  archive.refresh([
+    indexed('same', 'other', Array<string>(256).fill('unrelated')),
+  ]);
+  expect(screen.queryByTestId('game-history-record')).toBeNull();
+  expect(screen.queryByText('new reply')).toBeNull();
+  archive.advance(4);
+  expect(
+    screen.getByText('No loaded games match this line and search.')
+  ).toBeVisible();
+  expect(screen.queryByTestId('game-history-record')).toBeNull();
+  expect(archive.opened).toEqual(['same@512', 'same@513']);
 });

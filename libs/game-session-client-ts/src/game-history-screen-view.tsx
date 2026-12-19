@@ -128,6 +128,10 @@ function RecordCaption(props: {
         {SEPARATOR}
         <Trans>Saved</Trans>
       </Show>
+      <Show when={props.record.matchingPly === 0}>
+        {SEPARATOR}
+        <Trans>Start</Trans>
+      </Show>
       <Show when={props.record.matchingPly}>
         {(ply) => (
           <>
