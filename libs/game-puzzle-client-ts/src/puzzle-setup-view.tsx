@@ -181,6 +181,31 @@ function StartButton(props: {
   );
 }
 
+function PracticeChoices(
+  props: Pick<PuzzleSetupViewProps, 'onSprint'>
+): JSX.Element {
+  return (
+    <Show when={props.onSprint} keyed>
+      {(open) => (
+        <>
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={<Trans>Puzzle sprint</Trans>}
+            run={() => open('timed')}
+          />
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={<Trans>Puzzle survival</Trans>}
+            run={() => open('survival')}
+          />
+        </>
+      )}
+    </Show>
+  );
+}
+
 /**
  * The puzzle feed's Setup screen: what the feed serves, why there may be
  * no puzzle to start (offline, the rated limit, an exhausted feed), and
@@ -221,16 +246,7 @@ export function PuzzleSetupView(props: PuzzleSetupViewProps): JSX.Element {
           <Section purpose="directory">
             <Show when={!intent.requested()}>
               {props.daily}
-              <Show when={props.onSprint} keyed>
-                {(open) => (
-                  <Action
-                    scope="item"
-                    purpose="alternative"
-                    label={<Trans>Puzzle sprint</Trans>}
-                    run={open}
-                  />
-                )}
-              </Show>
+              <PracticeChoices onSprint={props.onSprint} />
             </Show>
             <StatusState setup={props} />
 

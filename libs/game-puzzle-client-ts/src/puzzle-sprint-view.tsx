@@ -16,7 +16,12 @@ import type { JSX } from '@solidjs/web';
 import { createSignal, dynamicComponent, Show } from 'solid-js';
 import { PuzzleClockLabel } from './puzzle-clock-label';
 import { usePuzzleGame } from './puzzle-game-context';
-import type { SprintPuzzle, SprintResult } from './puzzle-sprint';
+import type {
+  RunMode,
+  SprintMode,
+  SprintPuzzle,
+  SprintResult,
+} from './puzzle-sprint';
 import { PuzzleStatusHeader } from './puzzle-status-header';
 import { usePuzzleOpponentMoveStage } from './use-puzzle-opponent-move-stage';
 import { usePuzzleSprint, useSprintBest } from './use-puzzle-sprint';
@@ -66,6 +71,21 @@ function SprintStatus(props: {
   total: number;
 }): JSX.Element {
   const { t } = useLingui();
+  if (props.run.mode === 'retry')
+    return (
+      <Narrative purpose="guidance">
+        <Trans>Retry · Your streak stays the same</Trans>
+      </Narrative>
+    );
+  if (props.run.mode === 'survival')
+    return (
+      <Narrative purpose="guidance" update="event">
+        <Trans>
+          Streak {props.run.solved()} · Puzzle {props.run.number()} of{' '}
+          {props.total}
+        </Trans>
+      </Narrative>
+    );
   const feedback = () => {
     const last = props.run.previous();
     if (last === 'wrong') return t`Wrong move`;
@@ -89,38 +109,59 @@ function SprintControls(props: {
   const { t } = useLingui();
   return (
     <Section purpose="actions">
-      <Action
-        scope="turn"
-        purpose="alternative"
-        label={t`Skip puzzle`}
-        run={props.run.skip}
-      />
+      <Show when={props.run.mode === 'timed'}>
+        <Action
+          scope="turn"
+          purpose="alternative"
+          label={t`Skip puzzle`}
+          run={props.run.skip}
+        />
+      </Show>
       <Action
         scope="turn"
         purpose="support"
-        label={t`End sprint`}
+        label={
+          props.run.mode === 'timed'
+            ? t`End sprint`
+            : props.run.mode === 'retry'
+              ? t`End retry`
+              : t`End streak`
+        }
         run={props.run.end}
       />
     </Section>
   );
 }
 
-function SprintPlay(props: {
+export function SprintPlay(props: {
+  mode: RunMode;
+  recordStreak?: (solved: number) => void;
   puzzles: readonly SprintPuzzle[];
   finish: (result: SprintResult) => void;
 }): JSX.Element {
   const presentation = useGamePresentation();
-  const run = usePuzzleSprint(props.puzzles, props.finish);
+  const run = usePuzzleSprint(
+    props.mode,
+    props.puzzles,
+    props.finish,
+    props.recordStreak
+  );
   const { game, client } = usePuzzleGame();
   const first = puzzleLineLayout(game.puzzles).start;
   return (
     <Show when={run.current()}>
       {(puzzle) => (
         <Attempt
-          route="puzzle-sprint"
+          route={props.mode === 'timed' ? 'puzzle-sprint' : 'puzzle-survival'}
           supportsMoveBrowsing={client.supportsMoveBrowsing === true}
           task="attempt"
-          title={<Trans>Puzzle sprint</Trans>}
+          title={
+            props.mode === 'timed' ? (
+              <Trans>Puzzle sprint</Trans>
+            ) : (
+              <Trans>Puzzle survival</Trans>
+            )
+          }
           testId="puzzle-sprint-frame"
           context={
             <PuzzleStatusHeader
@@ -170,7 +211,7 @@ function Results(props: {
         </Trans>
       </Narrative>
       <Narrative purpose="guidance">
-        <Trans>Time used {formatPuzzleClock(result.elapsedMs)}</Trans>
+        <Trans>Time used {formatPuzzleClock(result.elapsedMs ?? 0)}</Trans>
       </Narrative>
       <Show when={result.invalid > 0}>
         <Narrative purpose="guidance">
@@ -189,7 +230,8 @@ function Results(props: {
   );
 }
 
-function SprintStart(props: {
+export function SprintStart(props: {
+  mode: SprintMode;
   ready: boolean;
   again: boolean;
   total: number;
@@ -197,6 +239,11 @@ function SprintStart(props: {
   onExit: () => void;
 }): JSX.Element {
   const { t } = useLingui();
+  const label = () => {
+    if (props.mode === 'survival')
+      return props.again ? t`New streak` : t`Start survival`;
+    return props.again ? t`New sprint` : t`Start 60-second sprint`;
+  };
   return (
     <Show when={props.ready} fallback={<Loading scope="page" />}>
       <Show
@@ -204,8 +251,8 @@ function SprintStart(props: {
         fallback={
           <Narrative purpose="guidance">
             <Trans>
-              Finish a rated puzzle and sync it to this device to start a
-              sprint.
+              Finish a rated puzzle and sync it to this device to start
+              practicing.
             </Trans>
           </Narrative>
         }
@@ -213,12 +260,7 @@ function SprintStart(props: {
         <Narrative purpose="guidance">
           <Trans>Puzzles ready: {props.total}</Trans>
         </Narrative>
-        <Action
-          scope="step"
-          task="play"
-          label={props.again ? t`New sprint` : t`Start 60-second sprint`}
-          run={props.play}
-        />
+        <Action scope="step" task="play" label={label()} run={props.play} />
       </Show>
       <Action
         scope="item"
@@ -230,7 +272,8 @@ function SprintStart(props: {
   );
 }
 
-function SprintBest(props: {
+export function SprintBest(props: {
+  mode: SprintMode;
   scores: ReturnType<typeof useSprintBest>;
 }): JSX.Element {
   return (
@@ -244,7 +287,11 @@ function SprintBest(props: {
     >
       <Show when={props.scores.best() > 0}>
         <Narrative purpose="guidance">
-          <Trans>Best on this device: {props.scores.best()} solved</Trans>
+          {props.mode === 'survival' ? (
+            <Trans>Best streak on this device: {props.scores.best()}</Trans>
+          ) : (
+            <Trans>Best on this device: {props.scores.best()} solved</Trans>
+          )}
         </Narrative>
       </Show>
     </Show>
@@ -268,7 +315,7 @@ export function PuzzleSprint(props: {
   onExit: () => void;
 }): JSX.Element {
   const { puzzles, isLoading } = useSprintBank(props.owner);
-  const scores = useSprintBest(props.owner);
+  const scores = useSprintBest(props.owner, 'timed');
   const [playing, start] = createSignal<readonly SprintPuzzle[] | null>(null);
   const [result, setResult] = createSignal<SprintResult | null>(null);
   const finish = (summary: SprintResult) => {
@@ -291,8 +338,9 @@ export function PuzzleSprint(props: {
                 <Results result={summary} retry={() => start(summary.retry)} />
               )}
             </Show>
-            <SprintBest scores={scores} />
+            <SprintBest mode="timed" scores={scores} />
             <SprintStart
+              mode="timed"
               ready={!isLoading()}
               again={!!result()}
               total={puzzles().length}
@@ -303,7 +351,7 @@ export function PuzzleSprint(props: {
         </Preparation>
       }
     >
-      {(bank) => <SprintPlay puzzles={bank} finish={finish} />}
+      {(bank) => <SprintPlay mode="timed" puzzles={bank} finish={finish} />}
     </Show>
   );
 }

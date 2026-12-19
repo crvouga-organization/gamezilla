@@ -1,6 +1,8 @@
 import type { PuzzleBoardProps } from '@libs/game-puzzle-client-ts/puzzle-client';
 import { PuzzleGameProvider } from '@libs/game-puzzle-client-ts/puzzle-game-context';
+import type { SprintMode } from '@libs/game-puzzle-client-ts/puzzle-sprint';
 import { PuzzleSprint } from '@libs/game-puzzle-client-ts/puzzle-sprint-view';
+import { PuzzleSurvival } from '@libs/game-puzzle-client-ts/puzzle-survival';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
@@ -116,7 +118,12 @@ function localData() {
   });
 }
 
-export function mountSprint(owner = 'alice', storage = new KvImplInMemory()) {
+export function mountSprint(
+  owner = 'alice',
+  storage = new KvImplInMemory(),
+  mode: SprintMode = 'timed'
+) {
+  const Exercise = mode === 'timed' ? PuzzleSprint : PuzzleSurvival;
   const local = localData();
   const time = createHarnessClock();
   let exited = false;
@@ -134,7 +141,7 @@ export function mountSprint(owner = 'alice', storage = new KvImplInMemory()) {
               gameId={rules.id}
               client={{ Board, supportsMoveBrowsing: true }}
             >
-              <PuzzleSprint
+              <Exercise
                 owner={owner}
                 onExit={() => {
                   exited = true;

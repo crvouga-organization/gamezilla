@@ -6,6 +6,9 @@ import {
 import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 
+export type SprintMode = 'timed' | 'survival';
+export type RunMode = SprintMode | 'retry';
+
 export type SprintPuzzle = {
   readonly id: string;
   readonly start: string;
@@ -39,7 +42,8 @@ export function sprintMove(
 export const SPRINT_MS = 60_000;
 export type Outcome = 'solved' | 'wrong' | 'skipped' | 'invalid';
 export type SprintResult = {
-  readonly elapsedMs: number;
+  readonly elapsedMs: number | null;
+  readonly completed: boolean;
   readonly expired: boolean;
   readonly solved: number;
   readonly wrong: number;
@@ -51,13 +55,14 @@ export type SprintResult = {
 export function sprintSummary(
   bank: readonly SprintPuzzle[],
   outcomes: readonly Outcome[],
-  elapsedMs: number
+  elapsedMs: number | null
 ): SprintResult {
   const count = (what: Outcome) =>
     outcomes.filter((item) => item === what).length;
   return {
     elapsedMs,
     expired: elapsedMs === SPRINT_MS,
+    completed: outcomes.length === bank.length,
     solved: count('solved'),
     wrong: count('wrong'),
     skipped: count('skipped'),

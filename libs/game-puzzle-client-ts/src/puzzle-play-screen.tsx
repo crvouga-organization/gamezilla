@@ -14,6 +14,7 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createEffect,
+  createMemo,
   createSignal,
   dynamicComponent,
   Show,
@@ -33,8 +34,10 @@ import {
 import { PuzzleRecommendationLegend } from './puzzle-recommendation-legend';
 import { PuzzleResultAnnouncement } from './puzzle-result-announcement';
 import { PuzzleSetupView } from './puzzle-setup-view';
+import type { SprintMode } from './puzzle-sprint';
 import { PuzzleSprint } from './puzzle-sprint-view';
 import { PuzzleStageScreenView } from './puzzle-stage-screen-view';
+import { PuzzleSurvival } from './puzzle-survival';
 import { PuzzleTestLoadingStatus } from './puzzle-test-loading-status';
 import { PuzzleTestProbes } from './puzzle-test-probes';
 import { usePuzzleAllowance } from './use-puzzle-allowance';
@@ -258,33 +261,45 @@ function PuzzleSetup(props: {
 }): JSX.Element {
   const owner = useMyId();
   const { game } = usePuzzleGame();
-  const [training, setTraining] = createSignal('');
-  const eligible = () =>
+  const [training, setTraining] = createSignal<{
+    owner: string;
+    mode: SprintMode;
+  } | null>(null);
+  const eligible = createMemo(() =>
     game.puzzles.source &&
     props.state.pickState() !== 'waiting' &&
     props.state.pendingPuzzle() === null
       ? owner()
-      : '';
+      : ''
+  );
   const exit = () => {
-    setTraining('');
+    setTraining(null);
   };
   createEffect(eligible, exit);
   return (
     <Show
-      when={training() === eligible() && training()}
+      when={training()?.owner === eligible() && training()}
       keyed
       fallback={
         <PuzzleFeedSetup
           state={props.state}
           probe={props.probe}
-          onSprint={eligible() ? () => setTraining(eligible()) : undefined}
+          onSprint={
+            eligible()
+              ? (mode) => setTraining({ owner: eligible(), mode })
+              : undefined
+          }
         />
       }
     >
-      {(id) => (
+      {({ owner, mode }) => (
         <>
           <DefineBackButton onPress={exit} label={t`Puzzles`} />
-          <PuzzleSprint owner={id} onExit={exit} />
+          {mode === 'survival' ? (
+            <PuzzleSurvival owner={owner} onExit={exit} />
+          ) : (
+            <PuzzleSprint owner={owner} onExit={exit} />
+          )}
         </>
       )}
     </Show>
@@ -292,7 +307,7 @@ function PuzzleSetup(props: {
 }
 
 function PuzzleFeedSetup(props: {
-  onSprint: (() => void) | undefined;
+  onSprint: ((mode: SprintMode) => void) | undefined;
   state: PuzzlePlayScreenModel;
   probe: JSX.Element;
 }): JSX.Element {

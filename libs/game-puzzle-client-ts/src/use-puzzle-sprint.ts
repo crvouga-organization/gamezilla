@@ -7,7 +7,9 @@ import { createSignal, onCleanup } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 import {
   type Outcome,
+  type RunMode,
   SPRINT_MS,
+  type SprintMode,
   type SprintPuzzle,
   type SprintResult,
   sprintMove,
@@ -35,17 +37,20 @@ const scores = jsonKvCodec(
     )
 );
 
-const SCORE_KEY = asKeyword('puzzles.training/sprint-v1');
+const SCORE_KEYS = {
+  timed: asKeyword('puzzles.training/sprint-v1'),
+  survival: asKeyword('puzzles.training/survival-v1'),
+};
 
-async function readScores(kv: Kv): Promise<Best[]> {
-  const record = await kv.get(SCORE_KEY);
+async function readScores(kv: Kv, mode: SprintMode): Promise<Best[]> {
+  const record = await kv.get(SCORE_KEYS[mode]);
   if (!record) return [];
   const decoded = scores.decode(record);
   if (!decoded) throw new Error('Invalid sprint scores');
   return decoded;
 }
 
-export function useSprintBest(owner: string) {
+export function useSprintBest(owner: string, mode: SprintMode) {
   const { gameId } = usePuzzleGame();
   const kv = useKvOptional();
   const [best, setBest] = createSignal(0);
@@ -64,19 +69,19 @@ export function useSprintBest(owner: string) {
   const failed = () => {
     if (!disposed) setUnavailable(true);
   };
-  if (kv) void readScores(kv).then(score).then(update, failed);
+  if (kv) void readScores(kv, mode).then(score).then(update, failed);
   function record(solved: number) {
     if (!kv || solved <= best()) return;
     void kv
       .tx(async (tx) => {
-        const rows = await readScores(tx);
+        const rows = await readScores(tx, mode);
         const previous = score(rows);
         if (solved <= previous) return previous;
         const next = [
           ...rows.filter((row) => !mine(row)),
           { owner, game: gameId, solved },
         ];
-        await tx.put(SCORE_KEY, scores.encode(next));
+        await tx.put(SCORE_KEYS[mode], scores.encode(next));
         return solved;
       })
       .then(update, failed);
@@ -116,31 +121,51 @@ function useCountdown(onEnd: (elapsedMs: number) => void) {
   return { remaining, end, active };
 }
 
+function useUntimed(onEnd: (elapsedMs: null) => void) {
+  let done = false;
+  onCleanup(() => {
+    done = true;
+  });
+  const end = () => {
+    if (done) return;
+    done = true;
+    onEnd(null);
+  };
+  return { active: () => !done, remaining: () => null, end };
+}
+
+type Progress = {
+  solved: number;
+  number: number;
+  previous?: Outcome;
+};
+
 export function usePuzzleSprint(
+  mode: RunMode,
   bank: readonly SprintPuzzle[],
-  finish: (result: SprintResult) => void
+  finish: (result: SprintResult) => void,
+  recordStreak?: (solved: number) => void
 ) {
   const { game } = usePuzzleGame();
   const feedback = usePuzzleFeedback();
   const outcomes: Outcome[] = [];
   let shown = bank[0];
   const [current, setCurrent] = createSignal(shown);
-  const [progress, setProgress] = createSignal<{
-    solved: number;
-    number: number;
-    previous?: Outcome;
-  }>({ solved: 0, number: 1 });
-  const { active, remaining, end } = useCountdown((elapsedMs) => {
-    finish(sprintSummary(bank, outcomes, elapsedMs));
+  const [progress, setProgress] = createSignal<Progress>({
+    solved: 0,
+    number: 1,
   });
+  const summarize = (elapsedMs: number | null) =>
+    finish(sprintSummary(bank, outcomes, elapsedMs));
+  const { active, remaining, end } =
+    mode === 'timed' ? useCountdown(summarize) : useUntimed(summarize);
   const advance = (outcome: Outcome) => {
     if (!active() || current() !== shown) return;
     outcomes.push(outcome);
-    setProgress({
-      solved: progress().solved + (outcome === 'solved' ? 1 : 0),
-      number: outcomes.length + 1,
-      previous: outcome,
-    });
+    if (mode !== 'timed' && outcome === 'wrong') return end();
+    const solved = progress().solved + (outcome === 'solved' ? 1 : 0);
+    if (mode === 'survival' && outcome === 'solved') recordStreak?.(solved);
+    setProgress({ solved, number: outcomes.length + 1, previous: outcome });
     shown = bank[outcomes.length];
     if (shown) setCurrent(shown);
     else end();
@@ -164,7 +189,10 @@ export function usePuzzleSprint(
     current,
     move,
     end,
-    skip: () => advance('skipped'),
+    mode,
+    skip: () => {
+      if (mode === 'timed') advance('skipped');
+    },
     solved: () => progress().solved,
     previous: () => progress().previous,
     number: () => progress().number,
