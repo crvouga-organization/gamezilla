@@ -8,6 +8,32 @@ afterEach(cleanup);
 
 const WIDTHS = [390, 1440];
 
+test('the offline status stops promising to send moves when the game ends', () => {
+  const view = mountScreen({
+    stage: 'playing',
+    props: { game: GAME, online: false },
+  });
+  const status = () => screen.getByTestId('multiplayer-offline').textContent;
+  expect(status()).toContain('Your move will be sent');
+  view.set({ game: FINISHED });
+  view.setStage('finished');
+  expect(status()).toContain('Matchmaking resumes');
+});
+
+test('the board and controls appear together after private game data loads', () => {
+  const view = mountScreen({
+    stage: 'playing',
+    props: { game: GAME, boardPending: true },
+  });
+  const controls = () =>
+    view.container.querySelector('[data-component="GameControls"]');
+  expect(screen.queryByTestId('slot-board')).toBeNull();
+  expect(controls()).toBeNull();
+  view.set({ boardPending: false });
+  expect(screen.getByTestId('slot-board')).toBeTruthy();
+  expect(controls()).toBeTruthy();
+});
+
 test.each(WIDTHS)(
   'a live board has no shortcut to game choices at %i px',
   (width) => {

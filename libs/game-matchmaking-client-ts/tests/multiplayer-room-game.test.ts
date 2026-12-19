@@ -112,6 +112,12 @@ test('an old room cannot reopen an aborted game at the same move revision', () =
   ).toBeNull();
 });
 
+test('a finished simulation keeps the rematch offer received after its last tick', () => {
+  const room = { ...liveRoom('finished-race', 8), outcome: 'white' as const };
+  const stored = { ...room, rematch_offer_by: 'bob' };
+  expect(matchingMultiplayerRoomGame(stored, room)).toBeNull();
+});
+
 test('a stale turn room cannot roll back setup readiness or draw offers between moves', () => {
   const { execution: _, ...room } = liveRoom('turn-match', 0);
   const stored = {

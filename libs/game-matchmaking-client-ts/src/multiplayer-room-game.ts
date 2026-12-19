@@ -4,9 +4,9 @@ import type { MatchRoomGame } from '@libs/game-matchmaking-shared-ts/match-room'
 type StoredMatch = Pick<MultiplayerGame, 'id' | 'revision'> &
   Partial<Pick<MultiplayerGame, 'outcome'>>;
 
-function sameTurnCheckpoint(current: StoredMatch, room: MatchRoomGame) {
+function preferStoredCheckpoint(current: StoredMatch, room: MatchRoomGame) {
   return (
-    room.execution === undefined &&
+    (room.execution === undefined || current.outcome !== 'ongoing') &&
     room.revision === current.revision &&
     room.outcome === current.outcome
   );
@@ -24,7 +24,7 @@ export function matchingMultiplayerRoomGame(
     current.outcome !== room.outcome
   )
     return null;
-  return sameTurnCheckpoint(current, room) ? null : room;
+  return preferStoredCheckpoint(current, room) ? null : room;
 }
 
 export function awaitsMatchRoom(

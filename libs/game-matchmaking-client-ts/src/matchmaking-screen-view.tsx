@@ -86,6 +86,7 @@ export type MatchmakingScreenViewProps = {
   readonly commands: MultiplayerGameCommands;
   /** The matched game's seats around its board. */
   readonly board?: MultiplayerBoardSlot | undefined;
+  readonly boardPending?: boolean | undefined;
   /** The one line that says where the matched game stands. */
   readonly status?: JSX.Element;
   /** The person's own private setup for the matched game. */
@@ -346,7 +347,10 @@ function PlayPlace(
           </Show>
         }
         status={
-          <Show when={props.match.online} fallback={<MultiplayerOfflineLine />}>
+          <Show
+            when={props.match.online || props.match.stage === 'finished'}
+            fallback={<MultiplayerOfflineLine />}
+          >
             {props.match.status}
           </Show>
         }
@@ -439,7 +443,10 @@ export function MatchmakingPlayView(props: {
         {(game) => (
           <Switch>
             <Match
-              when={props.match.stage === 'setup' && props.match.setup?.pending}
+              when={
+                props.match.boardPending ||
+                (props.match.stage === 'setup' && props.match.setup?.pending)
+              }
             >
               <Loading scope="page" />
             </Match>
