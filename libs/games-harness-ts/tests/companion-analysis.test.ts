@@ -191,3 +191,30 @@ test('active play keeps post-game analysis unavailable', async () => {
   await ui.get('companion-analysis-open').expect.hidden();
   await ui.get('companion-analysis-suggest').expect.hidden();
 }, 120_000);
+
+test('analysis counts earlier occurrences and ends computer practice on repetition', async () => {
+  await using s = await openConformanceHarness();
+  const cycle = ['g1f3', 'g8f6', 'f3g1', 'f6g8'];
+  await s.apply(establishGameSession, 'chess', {
+    history: [...cycle, ...cycle],
+  });
+  await s.apply(openGameHistory, 'alice');
+  await s.apply(openGameHistoryRecord, 'alice');
+  const ui = await s.read(actorUi, 'alice');
+  if (await ui.get('companion-review-report').isVisible())
+    await ui.key('escape');
+  await ui.get('companion-analysis-open').tap();
+  await ui.get('companion-opponent-start').tap();
+  await ui.get('companion-analysis-recorded').tap();
+  const path = ui.get('companion-analysis-path');
+  await path.expect.text('Ng8');
+  await ui.get('companion-analysis-ending').expect.visible();
+  await ui.get('companion-opponent-start').expect.hidden();
+  await ui.get('companion-opponent-stop').expect.hidden();
+  await ui.get('companion-analysis-legal').expect.hidden();
+  await ui.get('companion-analysis-suggest').expect.hidden();
+  await s.advanceTime(2_000);
+  await path.expect.text('Ng8');
+  await ui.get('companion-analysis-undo').tap();
+  await ui.get('companion-opponent-start').expect.visible();
+}, 120_000);

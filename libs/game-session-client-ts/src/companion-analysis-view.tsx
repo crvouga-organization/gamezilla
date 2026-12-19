@@ -11,6 +11,7 @@ import {
   type AnalysisSource,
   createAnalysisLine,
 } from './companion-analysis';
+import { ComputerReplies, usePracticeLine } from './companion-opponent';
 import type { CompanionReview } from './companion-review-view';
 
 type LineProps = { readonly line: AnalysisLine };
@@ -277,6 +278,39 @@ function useAnalysisLines(props: AnalysisProps) {
   return { open, opened, setOpened, flipped, setFlipped };
 }
 
+function PracticeBoard(props: {
+  original: AnalysisLine;
+  rootSide: GameSide | undefined;
+  flipped: boolean;
+  onFlip: () => void;
+}) {
+  const original = untrack(() => props.original);
+  const practice = usePracticeLine(original, () => props.rootSide);
+  const line = practice.line;
+  return (
+    <>
+      <LineBoard line={line} flipped={props.flipped} />
+      <LineHistory line={line} rootSide={props.rootSide} />
+      <LineNavigation
+        line={line}
+        flipped={props.flipped}
+        onFlip={props.onFlip}
+      />
+      <Show when={original.source.bots} keyed>
+        {(bots) => (
+          <Show when={bots.choose && original.canPlay()}>
+            <ComputerReplies practice={practice} bots={bots} />
+          </Show>
+        )}
+      </Show>
+      <LineAdvice line={line} />
+      <Show when={line.position()} keyed>
+        {(_position) => <LineMoves line={line} />}
+      </Show>
+    </>
+  );
+}
+
 export function CompanionAnalysis(props: AnalysisProps): JSX.Element {
   const { open, opened, setOpened, flipped, setFlipped } =
     useAnalysisLines(props);
@@ -305,22 +339,14 @@ export function CompanionAnalysis(props: AnalysisProps): JSX.Element {
                     Before move {index + 1} · Recorded {line.recorded.label}
                   </Trans>
                 </Narrative>
-                <LineBoard line={line} flipped={flipped()} />
-                <LineHistory
-                  line={line}
+                <PracticeBoard
+                  original={line}
                   rootSide={
                     props.review.verdicts[index]?.side ?? line.initialSide
                   }
-                />
-                <LineNavigation
-                  line={line}
                   flipped={flipped()}
                   onFlip={() => setFlipped((value) => !value)}
                 />
-                <LineAdvice line={line} />
-                <Show when={line.position()} keyed>
-                  {(_position) => <LineMoves line={line} />}
-                </Show>
               </Section>
             </Surface>
           );

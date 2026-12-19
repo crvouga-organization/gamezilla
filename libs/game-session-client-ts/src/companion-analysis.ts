@@ -5,6 +5,7 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type {
+  GameBotChoices,
   GameRules,
   GameSide,
   PlayedPosition,
@@ -14,6 +15,7 @@ import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 
 export type AnalysisSource = {
+  readonly bots?: GameBotChoices | undefined;
   readonly moves: readonly RecordedMove[];
   readonly viewer: GameSide | null;
   readonly rules: Pick<GameRules, 'initial' | 'legal' | 'play'>;
@@ -114,9 +116,10 @@ export function createAnalysisLine(
     setPath(next);
   };
   function play(action: string) {
-    if (!canPlay()) return;
+    if (!canPlay()) return false;
     const branch = tryBranch(replies(), action, tryMove);
     if (branch) visit([...path(), branch]);
+    return !!branch;
   }
   function suggest() {
     if (!canPlay()) return;

@@ -1,0 +1,167 @@
+import { t } from '@lingui/core/macro';
+import { useTimers } from '@pkgs/clock-client-ts/solid';
+import type {
+  BotDifficulty,
+  GameBotChoices,
+  GameSide,
+} from '@pkgs/turn-game-shared-ts/game-rules';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { useRandom } from '@pkgs/uuid-client-ts/solid';
+import type { JSX } from '@solidjs/web';
+import { createEffect, createSignal, For, Show, untrack } from 'solid-js';
+import type { AnalysisLine } from './companion-analysis';
+
+export function usePracticeLine(
+  original: AnalysisLine,
+  root: () => GameSide | undefined
+) {
+  const [side, setSide] = createSignal<GameSide | undefined>();
+  const [failed, setFailed] = createSignal(false);
+  const turn = () => original.played()?.turn ?? root();
+  const waiting = () =>
+    original.canPlay() && side() !== undefined && side() !== turn();
+  const stop = () => {
+    setSide(undefined);
+    setFailed(false);
+  };
+  const navigate = (move: () => void) => {
+    stop();
+    move();
+  };
+  const line: AnalysisLine = {
+    ...original,
+    canPlay: () => original.canPlay() && !waiting(),
+    play: (action) => {
+      if (waiting()) return false;
+      setFailed(false);
+      return original.play(action);
+    },
+    replies: () => (waiting() ? [] : original.replies()),
+    continuation: () => (waiting() ? undefined : original.continuation()),
+    reset: () => navigate(original.reset),
+    back: () => navigate(original.back),
+  };
+  const reply = (action: string | null) => {
+    if (!action || !original.play(action)) {
+      stop();
+      setFailed(true);
+    }
+  };
+  return {
+    line,
+    side,
+    turn,
+    waiting,
+    failed,
+    reply,
+    stop,
+    start: () => {
+      setFailed(false);
+      setSide(turn());
+    },
+  };
+}
+
+type Practice = ReturnType<typeof usePracticeLine>;
+type Controls = { practice: Practice; bots: GameBotChoices };
+
+function useComputerReplies(practice: Practice, bots: GameBotChoices) {
+  const random = useRandom();
+  const timers = useTimers();
+  const [level, choose] = createSignal<BotDifficulty>(
+    bots.difficulties.includes('medium')
+      ? 'medium'
+      : (bots.difficulties[0] ?? 'easy')
+  );
+  const pending = () =>
+    practice.waiting()
+      ? {
+          path: practice.line.path(),
+          position: practice.line.position(),
+          strength: level(),
+        }
+      : null;
+  createEffect(pending, (request) => {
+    if (!request) return undefined;
+    const timer = timers.setTimeout(() => {
+      if (!practice.waiting() || request.path !== practice.line.path()) return;
+      let move: string | null;
+      try {
+        move =
+          bots.choose?.(request.position, request.strength, random, null) ??
+          null;
+      } catch {
+        move = null;
+      }
+      practice.reply(move);
+    }, 340);
+    return () => timers.clearTimeout(timer);
+  });
+  return { level, choose };
+}
+
+function levelName(level: BotDifficulty) {
+  if (level === 'hard') return t`Hard`;
+  return level === 'easy' ? t`Easy` : t`Medium`;
+}
+
+export function ComputerReplies(props: Controls): JSX.Element {
+  const { practice, bots } = untrack(() => props);
+  const { level, choose } = useComputerReplies(practice, bots);
+  const name = (side: GameSide) => practice.line.source.game.sideLabel(side);
+  return (
+    <Section purpose="sequence">
+      <Show when={practice.failed()}>
+        <Narrative purpose="instruction" update="event">
+          {t`No computer reply was available. Continue by hand or try again.`}
+        </Narrative>
+      </Show>
+      <Show
+        when={practice.side()}
+        fallback={
+          <Show when={practice.turn() && practice.line.canPlay()}>
+            <Action
+              purpose="alternative"
+              label={t`Play against computer`}
+              run={practice.start}
+              dataSet={{ testid: 'companion-opponent-start' }}
+            />
+          </Show>
+        }
+      >
+        {(side) => (
+          <>
+            <Narrative purpose="metadata" update="event">
+              {practice.waiting()
+                ? t`Computer thinking…`
+                : t`Practicing as ${name(side())}. Unrated.`}
+            </Narrative>
+            <Section purpose="commands">
+              <For each={bots.difficulties}>
+                {(difficulty) => (
+                  <Action
+                    scope="command"
+                    purpose="alternative"
+                    label={levelName(difficulty)}
+                    selected={level() === difficulty}
+                    run={() => choose(difficulty)}
+                    dataSet={{ testid: 'companion-opponent-' + difficulty }}
+                  />
+                )}
+              </For>
+              <Action
+                scope="command"
+                purpose="alternative"
+                label={t`Stop computer`}
+                run={practice.stop}
+                dataSet={{ testid: 'companion-opponent-stop' }}
+              />
+            </Section>
+          </>
+        )}
+      </Show>
+    </Section>
+  );
+}

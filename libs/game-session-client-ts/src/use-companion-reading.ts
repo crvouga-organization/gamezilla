@@ -95,6 +95,7 @@ function useLineSource(
     return {
       rules,
       game: presentation(reviewed.position),
+      bots: games.capability(rules.id, 'vs-bot')?.bots,
       moves: reviewed.moves,
       viewer: reviewed.viewer,
       suggest: loaded.suggest,
