@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { PuzzleCheckmark } from '@pkgs/game-ui-client-ts/board-fit';
+import { PuzzleCheckmark } from '@pkgs/game-ui-client-ts/game-result/completion';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

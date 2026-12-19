@@ -25,6 +25,7 @@ import {
   GameStandings,
 } from './index';
 
+export { PuzzleCheckmark, PuzzleFinish } from '../board-fit/index';
 export { useLessonResult } from '../game-session-layout/game-result-dialog';
 
 export type Competitor = GameResultPlayer;

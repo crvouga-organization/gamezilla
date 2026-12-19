@@ -10,10 +10,12 @@ import {
   GameActivity,
   Playfield,
   PlaySession,
-  PuzzleFinish,
   useResultReveal,
 } from '@pkgs/game-ui-client-ts/game-activity';
-import { Achievement } from '@pkgs/game-ui-client-ts/game-result/completion';
+import {
+  Achievement,
+  PuzzleFinish,
+} from '@pkgs/game-ui-client-ts/game-result/completion';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { PuzzleMoveTarget } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';

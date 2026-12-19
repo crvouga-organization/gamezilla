@@ -5,7 +5,7 @@ import {
 } from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { PuzzleCheckmark } from '@pkgs/game-ui-client-ts/board-fit';
+import { PuzzleCheckmark } from '@pkgs/game-ui-client-ts/game-result/completion';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { mergeProps } from '@solidjs/web';
