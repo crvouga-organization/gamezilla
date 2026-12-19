@@ -186,6 +186,8 @@ export const openFriendsList = scenarioAction({
       timeoutMs: WAIT_MS,
     });
     await ui.get(Handles.profileFriendsStats).tap();
+    await s.session.waitForIdle();
+    await expectShellShown(ui, WAIT_MS);
   },
 });
 
