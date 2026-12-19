@@ -19,7 +19,13 @@ import type { CompanionFacts } from '@pkgs/game-companion-shared-ts/companion-se
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, dynamicComponent, Show } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  dynamicComponent,
+  Show,
+  untrack,
+} from 'solid-js';
 import {
   FrameBoardMount,
   useBoardLineStatus,
@@ -215,6 +221,25 @@ function useFrameNavigation(
   );
 }
 
+function useBoardConfirm(model: GameSessionScreenModel) {
+  const confirm = createFrameConfirm();
+  createEffect(
+    () => {
+      const game = model.current();
+      return [game?.id, game?.revision, game?.status] as const;
+    },
+    (key, previous) => {
+      if (
+        previous &&
+        key.some((v, i) => v !== previous[i]) &&
+        untrack(confirm.asked)?.operation === 'takeback'
+      )
+        confirm.close();
+    }
+  );
+  return confirm;
+}
+
 function useFrameState(props: FrameProps) {
   const model = props.model;
   const review = useGameSessionReview(model);
@@ -229,7 +254,7 @@ function useFrameState(props: FrameProps) {
   const setup = useFrameSetup(model);
   const opponents = useFrameOpponents(model);
   const table = useFrameTable(model, board);
-  const play = useFramePlay(model, board);
+  const play = useFramePlay(model, board, review.live);
   const result = useFrameResult(model);
   const next = useFrameNext(model);
   const record = useFrameRecord(model, review);
@@ -263,7 +288,7 @@ function useFrameState(props: FrameProps) {
     other,
     Screen,
     leave,
-    confirm: createFrameConfirm(),
+    confirm: useBoardConfirm(model),
     connection,
   };
 }

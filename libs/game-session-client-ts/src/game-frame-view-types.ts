@@ -169,6 +169,7 @@ export type FramePlay = {
   readonly canOfferDraw: boolean;
   readonly canAnswerDraw: boolean;
   readonly canClaimWin: boolean;
+  readonly canTakeBack?: boolean;
   readonly canResign: boolean;
   readonly heldOfferDraw: boolean;
   readonly heldResign: boolean;

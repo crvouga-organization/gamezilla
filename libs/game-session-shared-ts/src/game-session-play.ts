@@ -14,9 +14,12 @@ import {
   gameSessionPersonSide,
   gameSessionPlayingSide,
   gameSessionRemaining,
+  gameSessionSharesBoard,
   gameSessionTimeLeft,
   otherGameSessionSide,
 } from './game-session-state';
+
+import { takeBack } from './game-session-takeback';
 
 export function finishGameSession(
   game: GameSession,
@@ -142,6 +145,7 @@ export function playGameSessionMove(
   const moved = openedCommitments(
     {
       ...game,
+      revision: game.revision + Number(gameSessionSharesBoard(game)),
       fen: move.position,
       turn: move.turn,
       moves: [...game.moves, { uci, san: move.label }],
@@ -283,6 +287,8 @@ export function playGameSessionChoice(
       return startGameSession(game, now, rules);
     case 'cancel':
       return finishGameSession(game, 'cancelled', now);
+    case 'takeback':
+      return takeBack(game, actor, now, rules);
     case 'resign':
       return resignGameSession(game, actor, now, rules);
     case 'claimWin':

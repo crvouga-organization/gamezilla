@@ -1,5 +1,6 @@
 import { gameSessionCancelRefusal } from '@libs/game-session-shared-ts/game-session-refusal';
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
+import { canTakeBack } from '@libs/game-session-shared-ts/game-session-takeback';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SessionPosition } from '@pkgs/game-ui-client-ts/game-activity';
 import {
@@ -71,8 +72,14 @@ function drawFacts(
 
 export function useFramePlay(
   model: GameSessionFrameModel,
-  board: FrameBoard
+  board: FrameBoard,
+  live: Accessor<boolean>
 ): Accessor<FramePlay> {
+  const rules = useTurnGames();
+  const undo = createMemo(() => {
+    const game = model.current();
+    return game !== null && canTakeBack(game, model.myId(), rules);
+  });
   const away = createMemo(() =>
     model.sharedAvailable() ? awayOpponent(model) : null
   );
@@ -102,6 +109,8 @@ export function useFramePlay(
         person === null ? null : { person, plainName: awayName(), twoSided },
       canClaimWin: person !== null && model.canPlay() && twoSided,
       ...frameResignFacts(model, game),
+      canTakeBack:
+        live() && model.canPlay() && undo() && !frameViewerHeld(model),
       canCancel: frameCancelable(model, game),
       ...actions,
     };

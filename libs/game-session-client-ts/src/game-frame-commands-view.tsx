@@ -70,12 +70,21 @@ function LookingCommands(props: {
   );
 }
 
-function EndingCommands(props: {
+function ConfirmedCommands(props: {
   readonly play: Props['play'];
   readonly onConfirm: Props['onConfirm'];
 }): JSX.Element {
   return (
     <Collection scope="topic">
+      <Show when={props.play.canTakeBack}>
+        <Entry
+          behavior="perform"
+          topic="decisionReplay"
+          title={<Trans>Undo last move</Trans>}
+          run={() => props.onConfirm('takeback')}
+          dataSet={{ testid: 'game-session-takeback' }}
+        />
+      </Show>
       <Show when={props.play.canResign}>
         <Entry
           behavior="perform"
@@ -115,8 +124,10 @@ function MenuCommands(
   } & { readonly onDone?: (() => void) | undefined }
 ): JSX.Element {
   const choices = createFrameChoices(props.onDone);
-  const ending = (): boolean =>
-    props.session.play.canResign || props.session.play.canCancel;
+  const needsConfirmation = (): boolean =>
+    props.session.play.canTakeBack === true ||
+    props.session.play.canResign ||
+    props.session.play.canCancel;
   const looking = (): boolean =>
     recordPlayed(props.session.record) ||
     props.session.record?.history === true;
@@ -141,10 +152,13 @@ function MenuCommands(
           onOpenHistory={props.session.onOpenHistory}
         />
       </Show>
-      <Show when={ending()}>
-        <EndingCommands
+      <Show when={needsConfirmation()}>
+        <ConfirmedCommands
           play={props.session.play}
-          onConfirm={props.session.onConfirm}
+          onConfirm={(operation) => {
+            props.onDone?.();
+            props.session.onConfirm(operation);
+          }}
         />
       </Show>
     </>

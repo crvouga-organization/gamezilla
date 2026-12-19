@@ -16,7 +16,7 @@ import type { GameSessionScreenViewProps } from './game-session-screen-view';
 
 type Choose = (input: GameSessionInput) => Promise<void>;
 
-export type FrameConfirmOperation = 'cancel' | 'resign';
+export type FrameConfirmOperation = 'cancel' | 'resign' | 'takeback';
 
 export type FrameConfirm = {
   readonly asked: Accessor<AskedConfirm | null>;
@@ -143,7 +143,37 @@ function ConfirmModal(props: {
   );
 }
 
-/** Resigning or cancelling, confirmed: over whichever place is shown. */
+function TakebackDialog(props: {
+  readonly confirm: FrameConfirm;
+  readonly onChoose: Choose;
+}): JSX.Element {
+  const undo = async (): Promise<void> => {
+    const request = props.confirm.asked();
+    await props.onChoose({ operation: 'takeback' });
+    if (props.confirm.asked() === request) props.confirm.close();
+  };
+  return (
+    <Change
+      consequence="change"
+      visible
+      onClose={props.confirm.close}
+      title={<Trans>Undo last move?</Trans>}
+      message={
+        <Trans>
+          Check that everyone agrees before changing the shared board.
+        </Trans>
+      }
+      cancelLabel={<Trans>Keep move</Trans>}
+      operation={undo}
+      submitLabel={<Trans>Undo last move</Trans>}
+      successTitle={<Trans>Last move undone</Trans>}
+      errorTitle={<Trans>Could not undo the last move</Trans>}
+      submitDataSet={{ testid: 'game-session-takeback-confirm' }}
+    />
+  );
+}
+
+/** Confirm changes over whichever place is shown. */
 export function FrameConfirmDialog(props: {
   readonly confirm: FrameConfirm;
   readonly onChoose: Choose;
@@ -155,16 +185,20 @@ export function FrameConfirmDialog(props: {
 }): JSX.Element {
   return (
     <Show when={props.confirm.asked()} keyed>
-      {(asked) => (
-        <ConfirmModal
-          confirm={props.confirm}
-          asked={asked}
-          onChoose={props.onChoose}
-          beforeGame={props.beforeGame}
-          drawnByResigning={props.drawnByResigning}
-          localTurn={props.localTurn}
-        />
-      )}
+      {(asked) =>
+        asked.operation === 'takeback' ? (
+          <TakebackDialog confirm={props.confirm} onChoose={props.onChoose} />
+        ) : (
+          <ConfirmModal
+            confirm={props.confirm}
+            asked={asked}
+            onChoose={props.onChoose}
+            beforeGame={props.beforeGame}
+            drawnByResigning={props.drawnByResigning}
+            localTurn={props.localTurn}
+          />
+        )
+      }
     </Show>
   );
 }

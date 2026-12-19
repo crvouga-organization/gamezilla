@@ -39,6 +39,7 @@ const GAME_SESSION_OPERATION_PERMISSION: Record<
   commit: PERMISSION.gameSessionPlay,
   reclaim: PERMISSION.gameSessionPlay,
   resign: PERMISSION.gameSessionPlay,
+  takeback: PERMISSION.gameSessionPlay,
   offer: PERMISSION.gameSessionPlay,
   agree: PERMISSION.gameSessionPlay,
   reject: PERMISSION.gameSessionPlay,

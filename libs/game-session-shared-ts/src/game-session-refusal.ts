@@ -16,6 +16,7 @@ import type {
 import {
   gameSessionPersonSide,
   gameSessionPlayingSide,
+  gameSessionSharesBoard,
   gameSessionStartable,
   gameSessionTerminal,
 } from './game-session-state';
@@ -52,6 +53,7 @@ export const GAME_SESSION_SETTING_OPERATIONS: readonly GameSessionOperation[] =
 const PARTICIPANT_OPERATIONS: readonly GameSessionOperation[] = [
   'ready',
   'unready',
+  'takeback',
   'resign',
   'offer',
   'claimWin',
@@ -59,6 +61,7 @@ const PARTICIPANT_OPERATIONS: readonly GameSessionOperation[] = [
   'reclaim',
 ];
 const ACTIVE_GAME_OPERATIONS: readonly GameSessionOperation[] = [
+  'takeback',
   'resign',
   'offer',
   'agree',
@@ -430,6 +433,8 @@ function gameIdentityRefusal(
 function revisionRefusal(game: GameSession, choice: GameSessionChoice): string {
   return (GAME_SESSION_SETTING_OPERATIONS.includes(choice.operation) ||
     choice.operation === 'start' ||
+    choice.operation === 'takeback' ||
+    (choice.operation === 'move' && gameSessionSharesBoard(game)) ||
     choice.operation === 'cancel') &&
     choice.revision !== game.revision
     ? 'choices changed'

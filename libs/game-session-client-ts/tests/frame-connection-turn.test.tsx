@@ -32,7 +32,7 @@ function mount(fixture: ReturnType<typeof pendingFrameModel>) {
   };
   let status: Accessor<FrameStatus | null> = () => null;
   renderPendingFrame(() => {
-    play = useFramePlay(fixture.model, board);
+    play = useFramePlay(fixture.model, board, () => true);
     status = useFrameStatus(fixture.model);
     return null;
   });

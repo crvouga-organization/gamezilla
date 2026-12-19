@@ -25,6 +25,7 @@ export const gameSessionChoiceSchema = z.discriminatedUnion('operation', [
         'start',
         'cancel',
         'resign',
+        'takeback',
         'offer',
         'agree',
         'reject',
