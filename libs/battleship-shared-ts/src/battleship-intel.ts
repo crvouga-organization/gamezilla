@@ -6,11 +6,7 @@ import {
   shipLength,
 } from './battleship-board';
 import { ORIENTATIONS, placementCells } from './battleship-fleet';
-import {
-  type BattleshipPosition,
-  type Shot,
-  untargetedCells,
-} from './battleship-position';
+import type { BattleshipPosition, Shot } from './battleship-position';
 import { clearedHaloForShots } from './position-helpers';
 
 export type ShotIntel = {
@@ -70,7 +66,11 @@ export function shotIntel(battle: BattleshipPosition): ShotIntel {
   const cleared = clearedHaloForShots(shots, battle.mode);
   return {
     size: boardFor(battle.mode).size,
-    legal: untargetedCells(battle),
+    legal: battle.winner
+      ? []
+      : boardFor(battle.mode).cells.filter(
+          (cell) => !targeted.has(cell) && !cleared.has(cell)
+        ),
     targeted,
     cleared,
     misses: new Set(

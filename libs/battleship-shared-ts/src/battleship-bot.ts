@@ -16,6 +16,7 @@ import { type ShotIntel, shotIntel } from './battleship-intel';
 import {
   type BattleshipPosition,
   readBattleshipPosition,
+  untargetedCells,
 } from './battleship-position';
 import {
   hasPowers,
@@ -162,6 +163,8 @@ export function chooseBattleshipShot(
 ): string | null {
   const battle = readBattleshipPosition(position);
   if (battle === null) return null;
+  if (difficulty === 'easy' && !battle.mode)
+    return pick(untargetedCells(battle), random);
   const intel = shotIntel(battle);
   if (intel.legal.length === 0) return null;
   if (isSalvo(battle.mode))

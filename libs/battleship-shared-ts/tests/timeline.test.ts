@@ -30,7 +30,16 @@ test('review respects bonus turns and distinguishes hits from misses', () => {
     accuracy: 50,
     misses: 1,
     sunk: 0,
+    shotsPerSink: null,
   });
+});
+test('shots per sinking counts only shots actually resolved through the replay cursor', () => {
+  const shots = decodeBattleshipPosition(
+    'bs:2:streak:streak/single/a1:hit,streak/single/b1:sunk:destroyer,streak/single/c1:miss'
+  ).shots.white;
+  expect(shotStats(shots.slice(0, 1)).shotsPerSink).toBeNull();
+  expect(shotStats(shots.slice(0, 2)).shotsPerSink).toBe(2);
+  expect(shotStats(shots).shotsPerSink).toBe(3);
 });
 test('replay can stop inside a salvo', () => {
   const game = decodeBattleshipPosition(

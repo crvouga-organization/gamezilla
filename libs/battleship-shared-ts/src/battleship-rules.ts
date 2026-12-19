@@ -128,6 +128,9 @@ function roundOutcomes(
   prior: readonly Shot[],
   revealSunkCells: boolean
 ): string {
+  const first = cells[0];
+  if (cells.length === 1 && first && !shipAt(fleet, first))
+    return shotAction({ cell: first, outcome: 'miss' });
   const hits = new Set(
     prior.filter((s) => s.outcome !== 'miss').map((s) => s.cell)
   );
@@ -240,13 +243,16 @@ export const battleshipRules: GameRules = {
   play(position, action) {
     const battle = readBattleshipPosition(position);
     if (!battle || battle.winner || !parseRound(action)) return null;
-    const actions = [...battle.actions, action];
-    const nextPosition = encodeBattleshipPosition(
-      actions,
-      battle.mode ?? 'classic'
-    );
+    const nextPosition = position + (battle.actions.length ? ',' : '') + action;
     const next = advanceBattleshipPosition(battle, action, nextPosition);
-    return next ? played(next, action, nextPosition, actions.join(',')) : null;
+    return next
+      ? played(
+          next,
+          action,
+          nextPosition,
+          nextPosition.slice(encodeBattleshipPosition([], battle.mode).length)
+        )
+      : null;
   },
   replay(actions, ply) {
     const mode = actionMode(actions[0] ?? '');

@@ -29,7 +29,10 @@ export function shotStats(shots: readonly Shot[]) {
   const misses = shots.length - hits;
   const accuracy = shots.length ? Math.round((100 * hits) / shots.length) : 0;
   const sunk = shots.filter((shot) => shot.ship).length;
-  return { hits, misses, accuracy, sunk, shots: shots.length };
+  const shotsPerSink = sunk
+    ? Math.round((10 * shots.length) / sunk) / 10
+    : null;
+  return { hits, misses, accuracy, sunk, shots: shots.length, shotsPerSink };
 }
 
 export function shotsThrough(timeline: readonly Launch[], count: number) {

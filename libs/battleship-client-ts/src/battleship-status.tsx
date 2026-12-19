@@ -93,9 +93,13 @@ function ongoingStatus(
 }
 
 function recapStats(side: BattleshipSide, shots: readonly Shot[]) {
-  const { accuracy, hits, misses, sunk } = shotStats(shots);
+  const { accuracy, hits, misses, sunk, shotsPerSink } = shotStats(shots);
   const name = sideName(side);
-  return t`${name} · ${accuracy}% accuracy · Hits ${hits} · Misses ${misses} · Sunk ${sunk}`;
+  const count = shots.length;
+  const stats = t`${name} · ${accuracy}% accuracy · Shots ${count} · Hits ${hits} · Misses ${misses} · Sunk ${sunk}`;
+  return shotsPerSink === null
+    ? stats
+    : t`${stats} · ${shotsPerSink} shots per sinking`;
 }
 function launchText(events: readonly Launch[], cursor: number) {
   const entry = events[cursor - 1];

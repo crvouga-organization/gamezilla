@@ -420,25 +420,23 @@ function createPlayGrids(
     enemyFleetRoster(outgoing(), battle().mode)
   );
   const guide = useDensityGuide(battle, interactive);
-  const targetCells = useShotHistory(
-    () =>
-      shotGridCells({
-        shots: outgoing(),
-        mode: battle().mode,
-        cleared: clearedHaloForShots(outgoing(), battle().mode),
-        interactive:
-          (interactive() || targeting.queueable()) &&
-          targeting.aim.aiming() === null,
-        aiming: targeting.aim.aiming(),
-        queueing: targeting.queueable(),
-      }),
-    animate
+  const targetCells = createMemo(() =>
+    shotGridCells({
+      shots: outgoing(),
+      mode: battle().mode,
+      cleared: clearedHaloForShots(outgoing(), battle().mode),
+      interactive:
+        (interactive() || targeting.queueable()) &&
+        targeting.aim.aiming() === null,
+      aiming: targeting.aim.aiming(),
+      queueing: targeting.queueable(),
+    })
   );
-  const aimCells = createMemo(() => {
+  const aimCells = useShotHistory(() => {
     const ships = enemy();
     if (ships) return reviewFleetCells(ships, outgoing(), battle().mode);
     return decorateAim(targeting, guide, targetCells(), battle().mode);
-  });
+  }, animate);
   return {
     ...createOwnGrids(fleet, incoming, animate, battle),
     labels,

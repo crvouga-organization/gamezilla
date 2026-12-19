@@ -232,4 +232,27 @@ export const FleetBuilder: Story = {
       </Region>
     );
   },
+
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const choose = async (option: string) =>
+      userEvent.click(canvas.getByTestId('game-session-option-' + option));
+    await choose('fleet-8.432');
+    await expect(canvas.queryByTestId('game-session-setup-cell-i1')).toBeNull();
+    await expect(
+      canvas.getByTestId('game-session-setup-cell-h8')
+    ).toBeVisible();
+    await choose('fleet-10.4332221111');
+    await expect(
+      canvas.getByTestId('game-session-option-spacing-no-touch')
+    ).toHaveAttribute('aria-checked', 'true');
+    await choose('fleet-12.543322211');
+    await expect(
+      canvas.getByTestId('game-session-setup-cell-l12')
+    ).toBeVisible();
+    await choose('hull1-increase');
+    await expect(
+      canvas.getByTestId('game-session-option-hull1-value')
+    ).toHaveTextContent('3');
+  },
 };

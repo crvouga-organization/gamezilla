@@ -223,3 +223,15 @@ terms:
       available before the round. All shots in a volley use the same prior
       information. The score measures how well a target fits the evidence.
       A miss can score as well as a hit. Hit percentage counts actual hits.
+
+  - term: Shots per sinking
+    definition: >-
+      In review, the number of resolved shots fired by one side divided by
+      the ships it has sunk so far, rounded to one decimal place. This value
+      appears after its first sinking. Inferred water never counts as a shot.
+
+  - term: Matchmaking preset
+    definition: >-
+      A public queue for one ruleset and one clock. Quick uses 3 minutes
+      plus 2 seconds per turn, Salvo 5 plus 3, Russian 10 plus 5 and Armada
+      15 plus 10. A standard game at the same clock has a separate queue.
