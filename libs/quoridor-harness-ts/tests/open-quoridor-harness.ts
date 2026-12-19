@@ -5,12 +5,14 @@ import {
 import type { OpenHarnessOptions } from '@libs/harness-ts/mode';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import {
+  QUORIDOR_FOUR_HARNESS_GAME,
   QUORIDOR_HARNESS_GAME,
   QUORIDOR_HILL_HARNESS_GAME,
 } from '@libs/quoridor-harness-ts/quoridor-harness-game';
 
 const QUORIDOR_SYSTEM = gameSystem('quoridor', [
   QUORIDOR_HARNESS_GAME,
+  QUORIDOR_FOUR_HARNESS_GAME,
   QUORIDOR_HILL_HARNESS_GAME,
 ]);
 
