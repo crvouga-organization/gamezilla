@@ -118,6 +118,22 @@ function connect(board: HTMLElement, props: SurfaceProps) {
   const scope = new AbortController();
   const options = { signal: scope.signal, capture: true };
   bindContacts(board, contacts, options);
+  board.addEventListener(
+    'pointerleave',
+    (event) => {
+      if (event.target === board) contacts.leave();
+    },
+    options
+  );
+  board.addEventListener(
+    'contextmenu',
+    (event) => {
+      if (!props.canRotate || !props.interactive) return;
+      event.preventDefault();
+      props.onRotate();
+    },
+    options
+  );
   const observer =
     typeof ResizeObserver === 'undefined'
       ? null
