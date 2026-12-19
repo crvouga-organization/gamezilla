@@ -93,9 +93,8 @@ Then(
     const guest = await w.journey.guestMember();
     await w.journey.act('host sees the same guest again', async (ui) => {
       await tap(ui, Handles.spaceMembersButton);
-      await tap(ui, Handles.spaceManagementTabs + '-sharing');
       await expectVisible(ui, Handles.spaceRemovePerson(guest));
-      await tap(ui, Handles.spaceShareClose);
+      await tap(ui, Handles.spaceMembersClose);
     });
   }
 );

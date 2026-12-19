@@ -8,21 +8,54 @@ import { SpaceManagementView } from './space-management-view';
 import {
   SpaceMemberRosterView,
   type SpaceMemberRosterViewProps,
+  type SpaceMemberRow,
 } from './space-member-roster-view';
+import type { SpacePerson } from './space-person-view';
 import {
   SpaceSharingPanel,
   type SpaceSharingPanelProps,
 } from './space-sharing-panel';
-import { AVERY, HOSTED_SPACE, JORDAN, MEMBERS } from './spaces-story.example';
+import { HOSTED_SPACE, MEMBERS } from './spaces-story.example';
 
 export type SharingExampleProps = SpaceSharingPanelProps & {
+  readonly peopleStatus: 'loading' | 'ready';
+  readonly people: readonly SpacePerson[];
+  readonly hostId: string | null;
+  readonly viewerId?: string | undefined;
+  readonly onRemovePerson: (person: SpacePerson) => void;
   readonly onClose: () => void;
 };
+
+function accessRows(props: {
+  readonly people: readonly SpacePerson[];
+  readonly hostId: string | null;
+  readonly viewerId?: string | undefined;
+}): SpaceMemberRow[] {
+  return props.people.map((person, index) => {
+    const isYou = props.viewerId === person.id;
+    const isHost = props.hostId === person.id;
+    const online = isYou || isHost || index === 1;
+    return {
+      actor: { id: person.id, clientId: `${person.id}-tab` },
+      person,
+      isYou,
+      devices: online
+        ? {
+            count: 1,
+            here: isYou,
+            controller: isYou ? 'here' : 'other',
+          }
+        : null,
+      idle: false,
+      isHost,
+    };
+  });
+}
 
 export function SharingExample(props: SharingExampleProps): JSX.Element {
   const [page, navigate] = createSignal<SpaceManagementPage>({
     area: 'people',
-    tab: 'sharing',
+    tab: 'people',
   });
   return (
     <SpaceManagementView
@@ -30,17 +63,27 @@ export function SharingExample(props: SharingExampleProps): JSX.Element {
       onNavigate={(next) => navigate(next)}
       onClose={() => props.onClose()}
       spaceName={HOSTED_SPACE.title}
-      people={<SpaceMemberRosterView members={MEMBERS} />}
-      sharing={
-        <SpaceSharingPanel
-          onCopyLink={props.onCopyLink}
-          canManage={props.canManage}
-          addPeople={props.addPeople}
-          peopleStatus={props.peopleStatus}
-          people={props.people}
-          hostId={props.hostId}
-          viewerId={props.viewerId}
-          onRemovePerson={props.onRemovePerson}
+      people={
+        <SpaceMemberRosterView
+          loading={props.peopleStatus === 'loading'}
+          members={accessRows({
+            people: props.people,
+            hostId: props.hostId,
+            viewerId: props.viewerId,
+          })}
+          onRemove={props.canManage ? props.onRemovePerson : undefined}
+          actions={
+            <SpaceSharingPanel
+              onShare={props.onShare}
+              shareMode={props.shareMode}
+              canManage={props.canManage}
+              addPeople={props.addPeople}
+              addPeopleFeedback={props.addPeopleFeedback}
+              youHost={
+                props.viewerId !== undefined && props.viewerId === props.hostId
+              }
+            />
+          }
         />
       }
     />
@@ -56,11 +99,12 @@ export function PeopleExample(
     readonly onRename?: (() => void) | undefined;
   }
 ): JSX.Element {
-  const manages = () => props.settings === true && props.guest !== true;
+  const manages = () => props.guest !== true;
+  const settingsManager = () => props.settings === true && manages();
   const [page, navigate] = createSignal<SpaceManagementPage>(
     (): SpaceManagementPage =>
       props.settings
-        ? SPACE_SETTINGS_HOME[manages() ? 'manager' : 'member']
+        ? SPACE_SETTINGS_HOME[settingsManager() ? 'manager' : 'member']
         : { area: 'people', tab: 'people' }
   );
   return (
@@ -70,7 +114,7 @@ export function PeopleExample(
       onClose={() => props.onClose()}
       spaceName={HOSTED_SPACE.title}
       onRename={props.onRename}
-      canManage={manages()}
+      canManage={settingsManager()}
       presenceOnly={props.presenceOnly}
       people={
         <SpaceMemberRosterView
@@ -79,27 +123,22 @@ export function PeopleExample(
           onRemove={
             props.presenceOnly || props.guest ? undefined : props.onRemove
           }
-          onShare={
-            props.presenceOnly
-              ? undefined
-              : () => {
+          actions={
+            props.presenceOnly ? undefined : (
+              <SpaceSharingPanel
+                canManage={manages()}
+                youHost={manages()}
+                onShare={() => {
                   props.onShare?.();
-                  navigate({ area: page().area, tab: 'sharing' });
-                }
+                  return Promise.resolve();
+                }}
+              />
+            )
           }
-        />
-      }
-      sharing={
-        <SpaceSharingPanel
-          canManage={manages()}
-          peopleStatus="ready"
-          people={[AVERY, JORDAN]}
-          hostId={AVERY.id}
-          viewerId={manages() ? AVERY.id : JORDAN.id}
-          onRemovePerson={(person) => props.onRemove?.(person)}
-          onCopyLink={() => Promise.resolve()}
         />
       }
     />
   );
 }
+
+export { MEMBERS };

@@ -30,7 +30,6 @@ function openSettings(canManage: boolean) {
           spaceName="Game night"
           canManage={canManage}
           people={null}
-          sharing={null}
         />
       </TaskContext>
     </ClockProvider>
@@ -44,7 +43,7 @@ const tabNames = () => screen.getAllByRole('tab').map((tab) => tab.textContent);
 test('a guest opens Space settings straight onto Sound, with the Game music switch', () => {
   const page = openSettings(false);
   expect(page()).toEqual({ area: 'settings', tab: 'sound' });
-  expect(tabNames()).toEqual(['Sound', 'People', 'Sharing']);
+  expect(tabNames()).toEqual(['Sound', 'People']);
   expect(screen.getByTestId('settings-music-switch')).toBeTruthy();
   expect(screen.queryByTestId(Handles.spaceSettingsName)).toBeNull();
 });
@@ -52,7 +51,7 @@ test('a guest opens Space settings straight onto Sound, with the Game music swit
 test('whoever manages the space keeps General first and reaches Sound beside it', () => {
   const page = openSettings(true);
   expect(page()).toEqual({ area: 'settings', tab: 'general' });
-  expect(tabNames()).toEqual(['General', 'Sound', 'People', 'Sharing']);
+  expect(tabNames()).toEqual(['General', 'Sound', 'People']);
   expect(screen.getByTestId(Handles.spaceSettingsName).textContent).toBe(
     'Game night'
   );

@@ -5,7 +5,7 @@ import type { JourneyWorld } from './journey-types';
 import { expectInSpace, joinFromLink } from './space-gestures';
 
 const { When, Then } = stepsFor<JourneyWorld>();
-const tab = (section: 'general' | 'people' | 'sharing'): string =>
+const tab = (section: 'general' | 'people'): string =>
   `${Handles.spaceManagementTabs}-${section}`;
 
 When(
@@ -14,12 +14,10 @@ When(
     await w.journey.act('showPeople', async (ui) => {
       await tap(ui, Handles.spaceMembersButton);
       await expectVisible(ui, Handles.spaceMembersClose);
-      await expectVisible(ui, tab('sharing'));
+      await expectVisible(ui, Handles.spaceCopyLink);
     });
     const space = await w.journey.spaceLink();
     await w.journey.act('showPeopleSharing', async (ui) => {
-      await tap(ui, tab('sharing'));
-      await expectVisible(ui, Handles.spaceCopyLink);
       await tap(ui, Handles.spaceCopyLink);
       await ui.get('toast').expect.text('Link copied', {
         timeoutMs: JOURNEY_WAIT_MS,
@@ -39,7 +37,7 @@ Then('a guest can join Alice’s game space with the copied link', async (w) => 
 
 When('Alice opens her space settings', (w) =>
   w.journey.act('showSpaceSettings', async (ui) => {
-    await tap(ui, Handles.spaceShareClose);
+    await tap(ui, Handles.spaceMembersClose);
     await tap(ui, Handles.spaceSettings);
     await expectVisible(ui, Handles.spaceRename);
   })
@@ -53,7 +51,6 @@ Then(
     await w.journey.act('manageSpace', async (ui) => {
       await tap(ui, tab('people'));
       await expectVisible(ui, Handles.spaceMembersClose);
-      await tap(ui, tab('sharing'));
       await expectVisible(ui, Handles.spaceCopyLink);
       await expectVisible(ui, Handles.searchDenied);
       const remove = Handles.spaceRemovePerson(guest);

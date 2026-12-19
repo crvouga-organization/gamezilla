@@ -55,6 +55,11 @@ export type GeolocationPort = {
   readonly getCurrentPosition: () => Promise<GeolocationCoords>;
 };
 
+export type ShareLinkDetails = {
+  readonly title?: string | undefined;
+  readonly text?: string | undefined;
+};
+
 export function createNoopDevMenuPort(): DevMenuPort {
   return { registerItems: () => Promise.resolve() };
 }
@@ -93,7 +98,10 @@ export type ClientEnv = {
   readonly createAuthClient: (http: ServerHttp) => AuthClientPort;
   readonly emailSignIn?: boolean;
   readonly openExternalUrl: OpenExternalUrl;
-  readonly shareLink?: (path: string) => Promise<void>;
+  readonly shareLink?: (
+    path: string,
+    details?: ShareLinkDetails
+  ) => Promise<void>;
   readonly hostedBillingAvailable?: boolean;
   readonly storeBilling?: StoreBillingPort;
   readonly resolveDatabaseName: (args: { readonly userId: string }) => string;

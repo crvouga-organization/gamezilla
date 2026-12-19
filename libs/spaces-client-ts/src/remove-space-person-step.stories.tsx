@@ -20,7 +20,6 @@ function RemovePersonStory(props: {
         onNavigate={props.sheet.onNavigate}
         onClose={props.sheet.onClose}
         people={props.sheet.people}
-        sharing={props.sheet.sharing}
         presenceOnly={props.sheet.presenceOnly}
         spaceName={props.sheet.spaceName}
         onRename={props.sheet.onRename}
@@ -44,11 +43,10 @@ const meta = {
   decorators: [withSpaceScreenBehind],
   parameters: { appRouter: true },
   args: {
-    page: { area: 'people', tab: 'sharing' },
+    page: { area: 'people', tab: 'people' },
     onNavigate: fn(),
     spaceName: HOSTED_SPACE.title,
     people: null,
-    sharing: null,
     onClose: fn(),
   },
   render: (args) => <RemovePersonStory sheet={args} name={JORDAN.name} />,

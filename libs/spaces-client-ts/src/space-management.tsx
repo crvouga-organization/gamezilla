@@ -1,11 +1,12 @@
 import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import { RemoveSpacePersonModal } from './remove-space-person-modal';
 import {
   SpaceManagementView,
@@ -38,37 +39,59 @@ function spaceShareUrl(origin: string | undefined, spaceId: string): string {
   return `/space/${spaceId}`;
 }
 
-function SpaceSharingTab(props: {
+function SpacePeopleActions(props: {
   readonly spaceId: string;
-  readonly onRemovePerson: (person: SpacePerson) => void;
+  readonly spaceName: string;
+  readonly listedIds: ReadonlySet<string>;
+  readonly hostId: string | null;
 }): JSX.Element {
+  const { t } = useLingui();
   const env = useOptionalClientEnv();
   const myId = useMyId();
   const canManageMembers = useSpaceCan(
     () => props.spaceId,
     PERMISSION.spacesManageMembers
   );
-  const { entries, isLoading } = useSpaceUserEntries(() => props.spaceId);
-  const people = useSpacePeople(() => entries().map((e) => e.userId));
-  const listedIds = createMemo(() => new Set(entries().map((e) => e.userId)));
-  const host = useSpaceHostMembershipDisplay(() => props.spaceId);
+  const youHost = () => myId() !== '' && myId() === props.hostId;
+  const nativeShare = () => env?.shareLink !== undefined;
+  const onShare = async (): Promise<void> => {
+    const shareLink = env?.shareLink;
+    if (shareLink !== undefined) {
+      const trimmed = props.spaceName.trim();
+      await shareLink(`/space/${props.spaceId}`, {
+        ...(trimmed.length > 0 ? { title: trimmed } : {}),
+        text: trimmed.length > 0 ? t`Join ${trimmed}` : t`Join my space`,
+      });
+      return;
+    }
+    await env?.clipboard.writeText(spaceShareUrl(env.origin(), props.spaceId));
+  };
+
   return (
-    <SpaceSharingPanel
-      onCopyLink={async () => {
-        await env?.clipboard.writeText(
-          spaceShareUrl(env.origin(), props.spaceId)
-        );
-      }}
-      canManage={canManageMembers()}
-      addPeople={
-        <SpaceShareAddPeople spaceId={props.spaceId} listedIds={listedIds()} />
+    <Show
+      when={canManageMembers()}
+      fallback={
+        <SpaceSharingPanel
+          onShare={onShare}
+          shareMode={nativeShare() ? 'native' : 'copy'}
+          canManage={false}
+          youHost={youHost()}
+        />
       }
-      peopleStatus={isLoading() ? 'loading' : 'ready'}
-      people={people()}
-      hostId={host()?.profileId ?? null}
-      viewerId={myId() === '' ? undefined : myId()}
-      onRemovePerson={props.onRemovePerson}
-    />
+    >
+      <SpaceShareAddPeople spaceId={props.spaceId} listedIds={props.listedIds}>
+        {(parts) => (
+          <SpaceSharingPanel
+            onShare={onShare}
+            shareMode={nativeShare() ? 'native' : 'copy'}
+            canManage
+            addPeople={parts.trigger}
+            addPeopleFeedback={parts.feedback}
+            youHost={youHost()}
+          />
+        )}
+      </SpaceShareAddPeople>
+    </Show>
   );
 }
 
@@ -80,6 +103,10 @@ export function SpaceManagement(props: Props): JSX.Element {
   const session = useSpaceSessionStatus();
   const presenceOnly = () =>
     session?.following || (props.page.area === 'people' && session?.paused);
+  const { entries, isLoading } = useSpaceUserEntries(() => props.spaceId);
+  const accessPeople = useSpacePeople(() => entries().map((e) => e.userId));
+  const listedIds = createMemo(() => new Set(entries().map((e) => e.userId)));
+  const host = useSpaceHostMembershipDisplay(() => props.spaceId);
   const [removing, setRemoving] = createSignal<SpacePerson | null>(null);
   return (
     <>
@@ -96,21 +123,25 @@ export function SpaceManagement(props: Props): JSX.Element {
           <SpaceMemberRoster
             spaceId={props.spaceId}
             visible={props.page.tab === 'people'}
-            onShare={
-              session?.readOnly
-                ? undefined
-                : () =>
-                    props.onNavigate({ area: props.page.area, tab: 'sharing' })
+            accessPeople={accessPeople()}
+            hostId={host()?.profileId ?? null}
+            loading={
+              presenceOnly() || session?.readOnly === true ? false : isLoading()
             }
+            presenceOnly={presenceOnly() || session?.readOnly === true}
             onRemove={
               session?.readOnly ? undefined : (person) => setRemoving(person)
             }
-          />
-        }
-        sharing={
-          <SpaceSharingTab
-            spaceId={props.spaceId}
-            onRemovePerson={(person) => setRemoving(person)}
+            actions={
+              session?.readOnly ? undefined : (
+                <SpacePeopleActions
+                  spaceId={props.spaceId}
+                  spaceName={props.spaceName}
+                  listedIds={listedIds()}
+                  hostId={host()?.profileId ?? null}
+                />
+              )
+            }
           />
         }
       />

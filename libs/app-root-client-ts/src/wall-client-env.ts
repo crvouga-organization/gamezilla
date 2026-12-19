@@ -27,6 +27,7 @@ import {
   wallWebClipboard,
   wallWebHaptics,
   wallWebNetworkStatePort,
+  wallWebShareLink,
 } from '@pkgs/device-client-ts/wall-web-device';
 import { createHealthOriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
 import { createOriginAwareFetch } from '@pkgs/http-client-shared-ts/origin-aware-fetch';
@@ -356,14 +357,17 @@ export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
   const pubsubLogger = createLogger({ name: 'pubsub', now: wallClock.now });
   const kv = new KvImplWeb();
   const geolocation = wallWebGeolocationPort();
+  const origin = (): string => readBrowserOrigin() ?? serverUrl;
   return assembleClientEnv({
     ...platform,
-    ...webDevicePorts(
-      wallWebAudioPort(innerFetch),
+    ...webDevicePorts({
+      audio: wallWebAudioPort(innerFetch),
       kv,
-      wallWebClipboard(),
-      platform.haptics
-    ),
+      clipboard: wallWebClipboard(),
+      haptics: platform.haptics,
+      webShareLink:
+        platform.shareLink === undefined ? wallWebShareLink(origin) : undefined,
+    }),
     clock: wallClock,
     timers: wallTimers,
     frame: wallWebAnimationFramePort(),
@@ -384,7 +388,7 @@ export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
       args.objectStore ??
       createBrowserObjectStore({ baseDir: OBJECT_STORE_BASE_DIR }),
     serverUrl,
-    origin: () => readBrowserOrigin() ?? serverUrl,
+    origin,
     hardReload: openAppAt,
     resetLocalStorage: (returnTo) =>
       resetWallLocalStorage(args.platform?.resetLocalSql, returnTo),

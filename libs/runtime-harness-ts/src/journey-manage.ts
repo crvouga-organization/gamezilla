@@ -242,13 +242,12 @@ export async function host(w: AppWorld): Promise<Path> {
       via('Shares the space link', 'Spaces: Sharing a link', async () => {
         link = await w.journey.spaceLink();
         await d.hit(H.spaceMembersButton);
-        await d.hit(H.spaceManagementTabs + '-sharing');
         await d.hit(H.spaceCopyLink);
         await d.text('toast', 'Link copied');
         expect(await w.journey.copiedSpaceLink()).toBe(link);
       }),
       via('Closes space sharing', 'Spaces: Hosting a space', async () => {
-        await d.hit(H.spaceShareClose);
+        await d.hit(H.spaceMembersClose);
         await d.see(H.spaceStop);
       }),
       ...correctSpaceName(d),

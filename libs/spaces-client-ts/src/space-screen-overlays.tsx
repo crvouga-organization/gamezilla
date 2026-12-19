@@ -64,7 +64,7 @@ export function useSpaceOverlays() {
     openMembers,
     removing,
     setRemoving,
-    openSharing: () => navigate({ area: 'people', tab: 'sharing' }),
+    openSharing: openMembers,
     openSettings: (canManage: boolean) =>
       navigate(SPACE_SETTINGS_HOME[canManage ? 'manager' : 'member']),
   };

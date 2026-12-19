@@ -70,71 +70,70 @@ function AdditionStatus(
     return outcome?.kind === 'failed' ? outcome : undefined;
   };
   return (
-    <Section purpose="feedback">
-      <Switch
-        fallback={
-          <Narrative purpose="annotation">
-            <Trans>
-              People you add find this space in Spaces, under Shared with you.
-            </Trans>
-          </Narrative>
-        }
-      >
-        <Match when={added()}>
-          {(outcome) => (
-            <Narrative
-              purpose="annotation"
-              meaning="success"
-              dataSet={{ testid: Handles.spaceAddSuccess }}
-            >
-              <Trans>
-                {outcome().name} added. They'll find this space in Spaces, under
-                Shared with you.
-              </Trans>
-            </Narrative>
-          )}
-        </Match>
-        <Match when={failed()}>
-          {(outcome) => (
-            <AdditionFailed
-              outcome={outcome()}
-              onRetry={() => props.onRetry()}
-            />
-          )}
-        </Match>
-      </Switch>
-    </Section>
+    <Show when={added() !== undefined || failed() !== undefined}>
+      <Section purpose="feedback">
+        <Switch>
+          <Match when={added()}>
+            {(outcome) => (
+              <Narrative
+                purpose="annotation"
+                meaning="success"
+                dataSet={{ testid: Handles.spaceAddSuccess }}
+              >
+                <Trans>
+                  {outcome().name} added. They'll find this space in Spaces,
+                  under Shared with you.
+                </Trans>
+              </Narrative>
+            )}
+          </Match>
+          <Match when={failed()}>
+            {(outcome) => (
+              <AdditionFailed
+                outcome={outcome()}
+                onRetry={() => props.onRetry()}
+              />
+            )}
+          </Match>
+        </Switch>
+      </Section>
+    </Show>
   );
 }
 
-/** The host's people search in the share sheet. */
+/** The host's Add person button and searchable people picker in the action bar. */
 export function SpaceShareAddPeopleView(
   props: SpaceShareAddPeopleViewProps
 ): JSX.Element {
+  return (
+    <Show when={props.access.allowed}>
+      <MemberSearch
+        results={props.candidates}
+        query={props.query}
+        change={props.onQueryChange}
+        select={props.onPick}
+        state={
+          props.adding ? 'adding' : props.searching ? 'searching' : 'ready'
+        }
+        portrait={(person, purpose) => (
+          <SpacePersonAvatar person={person} purpose={purpose} />
+        )}
+        identify={(id) => Handles.spaceAddPerson(id)}
+        testId={Handles.spaceAddTrigger}
+        queryId={Handles.spaceAddQuery}
+      />
+    </Show>
+  );
+}
+
+/** Feedback after adding a person, or the search-denial notice when blocked. */
+export function SpaceShareAddPeopleFeedback(
+  props: Pick<SpaceShareAddPeopleViewProps, 'access' | 'outcome' | 'onRetry'>
+): JSX.Element {
   const denied = () => (props.access.allowed ? undefined : props.access.notice);
   return (
-    <Section purpose="actions">
-      <Show when={props.access.allowed} fallback={denied()}>
-        <MemberSearch
-          results={props.candidates}
-          query={props.query}
-          change={props.onQueryChange}
-          select={props.onPick}
-          state={
-            props.adding ? 'adding' : props.searching ? 'searching' : 'ready'
-          }
-          portrait={(person, purpose) => (
-            <SpacePersonAvatar person={person} purpose={purpose} />
-          )}
-          identify={(id) => Handles.spaceAddPerson(id)}
-          testId={Handles.spaceAddTrigger}
-          queryId={Handles.spaceAddQuery}
-        />
-        <AdditionStatus
-          outcome={props.outcome}
-          onRetry={() => props.onRetry()}
-        />
-      </Show>
-    </Section>
+    <Show when={props.access.allowed} fallback={denied()}>
+      <AdditionStatus outcome={props.outcome} onRetry={() => props.onRetry()} />
+    </Show>
   );
 }

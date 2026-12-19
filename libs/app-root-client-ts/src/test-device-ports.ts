@@ -1,5 +1,6 @@
 // @io-wall-ok build dynamic
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
+import type { WebShareLink } from '@pkgs/device-client-ts/wall-web-device';
 import {
   controllableWebMotionPreference,
   wallWebMotionPreference,
@@ -41,15 +42,26 @@ export type TestDevicePorts = {
   readonly setReducedMotion: (reduced: boolean) => void;
 };
 
-export function webDevicePorts(
-  audio: AudioPlaybackPort,
-  kv: Kv,
-  clipboard: ClipboardPort,
-  haptics: HapticsPort = noopHaptics()
-) {
+export type WebDevicePortsArgs = {
+  readonly audio: AudioPlaybackPort;
+  readonly kv: Kv;
+  readonly clipboard: ClipboardPort;
+  readonly haptics?: HapticsPort | undefined;
+  readonly webShareLink?: WebShareLink | undefined;
+};
+
+export function webDevicePorts(args: WebDevicePortsArgs) {
+  const { audio, kv, clipboard, webShareLink } = args;
+  const haptics = args.haptics ?? noopHaptics();
   const env = import.meta.env;
   if (env.VITE_TEST_HOOKS !== '1')
-    return { audio, motion: wallWebMotionPreference(), clipboard, haptics };
+    return {
+      audio,
+      motion: wallWebMotionPreference(),
+      clipboard,
+      haptics,
+      ...(webShareLink !== undefined ? { shareLink: webShareLink } : {}),
+    };
   const recording = recordAudioPlayback(audio);
   const copied = recordClipboard(clipboard);
   const recordedHaptics = recordHaptics(haptics);

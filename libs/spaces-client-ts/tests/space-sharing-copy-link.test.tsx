@@ -1,6 +1,15 @@
-import { afterEach, expect, test } from 'bun:test';
-import { SpaceSharingPanel } from '@libs/spaces-client-ts/space-sharing-panel';
-import { AVERY, JORDAN } from '@libs/spaces-client-ts/spaces-story.example';
+import { afterEach, expect, mock, test } from 'bun:test';
+import { SharingExample } from '@libs/spaces-client-ts/space-management.example';
+import { SpaceShareAddPeopleView } from '@libs/spaces-client-ts/space-share-add-people-view';
+import {
+  type SpaceShareMode,
+  SpaceSharingPanel,
+} from '@libs/spaces-client-ts/space-sharing-panel';
+import {
+  AVERY,
+  JORDAN,
+  MORGAN,
+} from '@libs/spaces-client-ts/spaces-story.example';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
@@ -12,19 +21,19 @@ import { flush } from 'solid-js';
 
 afterEach(cleanup);
 
-async function copyLink(onCopyLink: () => Promise<void>): Promise<void> {
+async function triggerShare(
+  onShare: () => Promise<void>,
+  shareMode: SpaceShareMode = 'copy'
+): Promise<void> {
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <TaskContext scope="conversation" viewport={{ width: 390, height: 844 }}>
         <SpaceSharingPanel
-          onCopyLink={onCopyLink}
+          onShare={onShare}
+          shareMode={shareMode}
           canManage={false}
-          peopleStatus="ready"
-          people={[AVERY, JORDAN]}
-          hostId={AVERY.id}
-          viewerId={JORDAN.id}
-          onRemovePerson={() => undefined}
+          youHost={false}
         />
       </TaskContext>
     </ClockProvider>
@@ -34,20 +43,85 @@ async function copyLink(onCopyLink: () => Promise<void>): Promise<void> {
   flush();
 }
 
-test('Copy link says it copied in a toast and the button keeps its label', async () => {
-  await copyLink(() => Promise.resolve());
+test('Share copies the link with a toast when no built-in share API is available', async () => {
+  await triggerShare(() => Promise.resolve(), 'copy');
   expect(screen.getByTestId('toast').textContent).toContain('Link copied');
   expect(screen.getByTestId(Handles.spaceCopyLink).textContent).toContain(
-    'Copy link'
+    'Share'
   );
   expect(screen.queryByTestId('toast-retry')).toBeNull();
 });
 
 test('a link that could not be copied is a toast with a way to try again', async () => {
-  await copyLink(() => Promise.reject(new Error('Clipboard access denied')));
+  await triggerShare(
+    () => Promise.reject(new Error('Clipboard access denied')),
+    'copy'
+  );
   expect(screen.getByTestId('toast').textContent).toContain("Couldn't copy");
   expect(screen.getByTestId('toast-retry')).toBeTruthy();
   expect(screen.getByTestId(Handles.spaceCopyLink).textContent).toContain(
-    'Copy link'
+    'Share'
+  );
+});
+
+test('Share uses the built-in share API without showing a Link copied toast', async () => {
+  const onShare = mock(() => Promise.resolve());
+  await triggerShare(onShare, 'native');
+  expect(onShare).toHaveBeenCalledTimes(1);
+  expect(screen.queryByTestId('toast')).toBeNull();
+  expect(screen.getByTestId(Handles.spaceCopyLink).textContent).toContain(
+    'Share'
+  );
+});
+
+test('a built-in share failure reports Couldn’t share with a retry action', async () => {
+  await triggerShare(
+    () => Promise.reject(new Error('Share unavailable')),
+    'native'
+  );
+  expect(screen.getByTestId('toast').textContent).toContain("Couldn't share");
+  expect(screen.getByTestId('toast-retry')).toBeTruthy();
+});
+
+test('People sheet combines the people list and Add person + Share action bar with no tabs', () => {
+  const time = createHarnessClock();
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext viewport={{ width: 390, height: 844 }}>
+        <SharingExample
+          onClose={() => undefined}
+          onShare={() => Promise.resolve()}
+          shareMode="native"
+          canManage
+          peopleStatus="ready"
+          people={[AVERY, JORDAN]}
+          hostId={AVERY.id}
+          viewerId={AVERY.id}
+          onRemovePerson={() => undefined}
+          addPeople={
+            <SpaceShareAddPeopleView
+              query=""
+              onQueryChange={() => undefined}
+              candidates={[{ ...MORGAN, searchText: MORGAN.name }]}
+              searching={false}
+              adding={false}
+              access={{ allowed: true }}
+              onPick={() => undefined}
+              onRetry={() => undefined}
+            />
+          }
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  flush();
+  expect(screen.queryAllByRole('tab')).toHaveLength(0);
+  expect(screen.getByTestId(Handles.spaceMemberRow(AVERY.id))).toBeDefined();
+  expect(screen.getByTestId(Handles.spaceMemberRow(JORDAN.id))).toBeDefined();
+  expect(screen.getByTestId(Handles.spaceAddTrigger).textContent).toContain(
+    'Add person'
+  );
+  expect(screen.getByTestId(Handles.spaceCopyLink).textContent).toContain(
+    'Share'
   );
 });

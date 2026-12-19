@@ -22,15 +22,49 @@ import {
 export type SpaceMemberRosterProps = {
   spaceId: string;
   visible: boolean;
-  /** Opens Share, from the empty list's invitation. */
-  onShare?: (() => void) | undefined;
+  /** People with access to this space; those not currently present appear as offline. */
+  accessPeople?: readonly SpacePerson[] | undefined;
+  /** Host profile id, used to mark offline hosts in the unified list. */
+  hostId?: string | null | undefined;
+  /** Whether the access list is still loading. */
+  loading?: boolean | undefined;
+  /** Hide offline access entries and action bar while spectating or paused. */
+  presenceOnly?: boolean | undefined;
+  /** Action bar shown below the people list (Add person and Share). */
+  actions?: JSX.Element;
   /** Starts removing a guest; offered only to someone who may. */
   onRemove?: ((person: SpacePerson) => void) | undefined;
 };
 
+function mergeAccessPeople(args: {
+  readonly present: readonly SpaceMemberRow[];
+  readonly accessPeople?: readonly SpacePerson[] | undefined;
+  readonly hostId?: string | null | undefined;
+  readonly myId: string;
+  readonly presenceOnly: boolean;
+}): readonly SpaceMemberRow[] {
+  if (args.presenceOnly || !args.accessPeople?.length) return args.present;
+  const seen = new Set(args.present.map((member) => member.actor.id));
+  const offline: SpaceMemberRow[] = [];
+  for (const person of args.accessPeople) {
+    if (seen.has(person.id)) continue;
+    seen.add(person.id);
+    offline.push({
+      actor: { id: person.id, clientId: person.id },
+      person,
+      isYou: person.id === args.myId,
+      devices: null,
+      idle: false,
+      isHost: person.id === args.hostId,
+    });
+  }
+  return [...args.present, ...offline];
+}
+
 /**
- * Wires {@link SpaceMemberRosterView} to the room this device holds: who is
- * connected, who is idle, who hosts. Opening it clears the quiet marker.
+ * Wires {@link SpaceMemberRosterView} to the room this device holds and to the
+ * space's access list: who is connected, who is idle, who has access offline,
+ * and who hosts. Opening it clears the quiet marker.
  */
 export function SpaceMemberRoster(props: SpaceMemberRosterProps): JSX.Element {
   const myId = useMyId();
@@ -53,7 +87,7 @@ export function SpaceMemberRoster(props: SpaceMemberRosterProps): JSX.Element {
     }
   );
 
-  const members = mapArray(presence.people, (person) => {
+  const presentMembers = mapArray(presence.people, (person) => {
     const role = useMemberRole(() => props.spaceId, person.id);
     const shown = useSpacePerson(() => person.id);
     return createMemo(
@@ -68,12 +102,24 @@ export function SpaceMemberRoster(props: SpaceMemberRosterProps): JSX.Element {
     );
   });
 
+  const combinedMembers = createMemo(() =>
+    mergeAccessPeople({
+      present: presentMembers().map((member) => member()),
+      accessPeople: props.accessPeople,
+      hostId: props.hostId,
+      myId: myId(),
+      presenceOnly: props.presenceOnly === true,
+    })
+  );
+
   return (
     <SpaceMemberRosterView
-      onShare={presence.live() ? props.onShare : undefined}
+      loading={props.loading}
+      actions={props.presenceOnly === true ? undefined : props.actions}
       onRemove={canManage() ? props.onRemove : undefined}
       participants={roster().map((member) => member.id)}
-      members={members().map((member) => member())}
+      presentCount={presence.people().length}
+      members={combinedMembers()}
     />
   );
 }

@@ -6,12 +6,12 @@ export const openSpaceShare = scenarioAction({
   name: 'openSpaceShare',
   act: async (s, actor: string) => {
     const ui = await actorUi(s, actor);
-    if (await ui.get(Handles.spaceShareClose).isVisible()) return;
-    if (!(await ui.get(Handles.spaceMembersClose).isVisible()))
-      await tapSpaceAction(s, actor, Handles.spaceMembersButton);
-    await ui
-      .get(`${Handles.spaceManagementTabs}-sharing`)
-      .tap({ timeoutMs: SPACE_WAIT_MS });
+    if (await ui.get(Handles.spaceRemoveSuccess).isVisible())
+      await ui
+        .get(Handles.spaceMutationDismiss)
+        .tap({ timeoutMs: SPACE_WAIT_MS });
+    if (await ui.get(Handles.spaceMembersClose).isVisible()) return;
+    await tapSpaceAction(s, actor, Handles.spaceMembersButton);
   },
 });
 
@@ -38,6 +38,6 @@ export const closeSpaceShare = scenarioAction({
       await ui
         .get(Handles.spaceMutationDismiss)
         .tap({ timeoutMs: SPACE_WAIT_MS });
-    await ui.get(Handles.spaceShareClose).tap({ timeoutMs: SPACE_WAIT_MS });
+    await ui.get(Handles.spaceMembersClose).tap({ timeoutMs: SPACE_WAIT_MS });
   },
 });

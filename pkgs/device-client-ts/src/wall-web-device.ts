@@ -16,12 +16,19 @@ type BrowserGlobals = {
   document?: BrowserDocument | undefined;
 };
 
+type BrowserShareData = {
+  readonly title?: string | undefined;
+  readonly text?: string | undefined;
+  readonly url?: string | undefined;
+};
+
 type BrowserNavigator = {
   onLine?: boolean;
   connection?: { type?: string };
   userAgent?: string;
   vibrate?: (pattern: number | readonly number[]) => boolean;
   clipboard?: { writeText(text: string): Promise<void> };
+  share?: (data: BrowserShareData) => Promise<void>;
 };
 
 type BrowserWindow = {
@@ -84,7 +91,8 @@ function isNavigatorValue(value: unknown): value is BrowserNavigator {
     optionalMember(value, 'connection', isConnectionValue) &&
     optionalMember(value, 'userAgent', isStringValue) &&
     optionalMember(value, 'vibrate', isFunctionValue) &&
-    optionalMember(value, 'clipboard', isClipboardValue)
+    optionalMember(value, 'clipboard', isClipboardValue) &&
+    optionalMember(value, 'share', isFunctionValue)
   );
 }
 
@@ -176,4 +184,38 @@ export function wallWebUserAgent(): string | null {
   return typeof agent === 'string' && agent.trim().length > 0
     ? agent.trim()
     : null;
+}
+
+export type WebShareLinkDetails = {
+  readonly title?: string | undefined;
+  readonly text?: string | undefined;
+};
+
+export type WebShareLink = (
+  path: string,
+  details?: WebShareLinkDetails
+) => Promise<void>;
+
+export function wallWebShareLink(
+  origin: () => string
+): WebShareLink | undefined {
+  const nav = browser().navigator;
+  const share = nav?.share;
+  if (nav === undefined || typeof share !== 'function') return undefined;
+  return async (path, details) => {
+    const base = origin();
+    const url = base.length > 0 ? new URL(path, base).href : path;
+    try {
+      await share.call(nav, {
+        url,
+        ...(details?.title ? { title: details.title } : {}),
+        ...(details?.text ? { text: details.text } : {}),
+      });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        return;
+      }
+      throw error;
+    }
+  };
 }
