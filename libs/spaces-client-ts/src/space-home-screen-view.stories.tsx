@@ -27,8 +27,9 @@ type HomeContext = { readonly globals: Readonly<Record<string, unknown>> };
 import {
   AVERY,
   CASEY,
-  GAMES,
   JORDAN,
+  LAUNCHER_GAMES,
+  launcherKey,
   MORGAN,
   PLAYBOT,
   RILEY,
@@ -99,7 +100,7 @@ const meta = {
   tags: ['autodocs'],
   parameters: { appRouter: true, controls: { exclude: ['games', 'can'] } },
   args: {
-    games: GAMES,
+    games: LAUNCHER_GAMES,
     can: spaceStoryViewpointOf({}).can,
     onSelectGame: fn(),
   },
@@ -161,8 +162,10 @@ export const SelectGame: Story = {
   globals: HOST,
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByTestId('game-menu-example-cards'));
-    await expect(args.onSelectGame).toHaveBeenCalledWith('example-cards');
+    await userEvent.click(
+      await canvas.findByTestId(Handles.gameMenu(launcherKey('Hearts')))
+    );
+    await expect(args.onSelectGame).toHaveBeenCalledWith(launcherKey('Hearts'));
   },
 };
 
@@ -205,9 +208,9 @@ export const ManyPeople: Story = {
 export const WithHistory: Story = {
   args: {
     recentActionKeys: [
-      encodeSpaceActionKey('example-cards', 'vs-human'),
-      encodeSpaceActionKey('example-board', 'vs-bot'),
-      encodeSpaceActionKey('example-puzzle', 'puzzle-library'),
+      encodeSpaceActionKey(launcherKey('Hearts'), 'vs-human'),
+      encodeSpaceActionKey(launcherKey('Chess'), 'vs-bot'),
+      encodeSpaceActionKey(launcherKey('Numberlink'), 'puzzle-library'),
     ],
   },
 };
