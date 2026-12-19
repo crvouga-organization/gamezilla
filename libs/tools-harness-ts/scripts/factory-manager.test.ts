@@ -144,7 +144,9 @@ test('a launch on a provider without usage is checked and moved to the next cand
   expect(config).not.toBeNull();
   if (config === null) return;
   const { managerPrompt } = config;
-  expect(managerPrompt).toContain('Launch check, after every `t3_thread_launch`');
+  expect(managerPrompt).toContain(
+    'Launch check, after every `t3_thread_launch`'
+  );
   expect(managerPrompt).toContain('any item has type `error`');
   expect(managerPrompt).toContain(
     'launch the same item once on the next unblocked candidate'
