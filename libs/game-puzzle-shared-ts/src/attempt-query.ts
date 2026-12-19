@@ -294,8 +294,6 @@ export const puzzleContentPackProgress = defineQuery({
   async run(ctx, { gameId }) {
     const actor = ctx.env.actorId;
     const bundled = bundledIdPattern(gameId);
-    // Rank before the sync row limit so repeated plays cannot crowd older
-    // puzzles out of the preload. A completion only records the best solve.
     const [boards, completions] = await Promise.all([
       ctx.db.query(sql`
         SELECT puzzle_content_attempts.* FROM puzzle_content_attempts
@@ -322,8 +320,6 @@ export const puzzleContentPackProgress = defineQuery({
       const credit = credits.get(row['source_id']);
       return !credit || savedStars(String(credit['statistics'])) !== undefined;
     });
-    // Pack editions are already preloaded. Keep the existing revision reads
-    // for unfinished puzzles, but only add a position for each scored board.
     const unfinished = attempts.filter((row) => !credits.has(row['source_id']));
     const read = await readAttemptDetails(ctx, actor, {
       ...attemptDetailIds(unfinished),

@@ -141,7 +141,6 @@ export function packPractice(source: PracticeSource) {
   for (const pick of puzzles) {
     if (pick.puzzle.id === source.dailyId) continue;
     const attempt = latest.get(pick.puzzle.id);
-    // Credit can arrive before pack progress, and may refer to an older solve.
     if (!attempt) continue;
     const status = replayStatus(
       source,

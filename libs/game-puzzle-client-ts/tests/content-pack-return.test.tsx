@@ -316,7 +316,6 @@ test('the weekly review follows the most recent replay across UTC midnight', () 
         current: { ...played.current, updated_at },
       },
     ]);
-  // Day 100 is April 11 UTC. Both timestamps are April 5 locally.
   expect(at('1970-04-05T00:59:59.999+01:00')?.next.daysSince).toBe(7);
   expect(at('1970-04-05T01:00:00.000+01:00')).toBeNull();
   expect(at('invalid')).toBeNull();
