@@ -127,7 +127,7 @@ function mountMenu(
     clock,
     pump: async () => {
       clock.advance(10);
-      await Promise.resolve();
+      await new Promise((resolve) => setImmediate(resolve));
     },
     harness: {
       createRoot: () => () => {

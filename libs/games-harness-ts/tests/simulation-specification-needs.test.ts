@@ -53,7 +53,6 @@ test.each(['multi-seat-games', 'multi-seat-recovery', 'four-seat-matchmaking'])(
   }
 );
 
-// regression: clockless-hearts-in-timed-four-seat-search
 test('Hearts shares four-seat matching, with clock choices reserved for timed games', () => {
   const participants = (stem: string) =>
     specificationGames(`specs/games/${stem}.feature`, HARNESS_GAMES).map(

@@ -15,6 +15,7 @@ import {
   expectNoMultiplayerGame,
   expectSharedMultiplayerGame,
   startMultiplayerSearch,
+  tapFindOpponent,
 } from '@libs/runtime-harness-ts/multiplayer-journey';
 import {
   beginPersonalArrow,
@@ -274,10 +275,17 @@ function formPair({
   return [
     via('MatchFormed', 'Matchmaking: Complete match', async () => {
       await w.journey.openPeer('signed-in');
-      await w.journey.actAsGuest(
-        'join the five-minute game',
-        startMultiplayerSearch('5+0')
-      );
+      await w.journey.actAsGuest('join the five-minute game', async (ui) => {
+        await startMultiplayerSearch('5+0')(ui);
+        await ui
+          .get('multiplayer-game')
+          .wait('visible', {
+            visibleOr: ['multiplayer-find'],
+            timeoutMs: JOURNEY_WAIT_MS,
+          });
+        if (await ui.get('multiplayer-find').isVisible())
+          await tapFindOpponent(ui);
+      });
       await w.s.until(
         async () => (await search(d.id))?.result?.status === 'matched',
         { maxMs: JOURNEY_WAIT_MS }
