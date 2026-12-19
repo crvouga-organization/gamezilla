@@ -1,3 +1,5 @@
+export { ArcadeEffects } from '../paddle-court/pong-effects';
+
 import { t } from '@lingui/core/macro';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -12,6 +14,7 @@ import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createUniqueId, Match, Show, Switch } from 'solid-js';
 import {
+  type CourtObstacles,
   type CourtSide,
   PaddleCourt,
   type PaddleCourtProps,
@@ -58,6 +61,7 @@ type Round = {
     readonly width: number;
     readonly height: number;
     readonly paddleInset: number;
+    readonly heights?: Record<PongSide, number>;
     readonly paddleHeight: number;
     readonly paddleWidth: number;
     readonly ballRadius: number;
@@ -70,6 +74,9 @@ type Round = {
   readonly stakes:
     | { readonly label: () => string; readonly detail: () => string }
     | undefined;
+  readonly effects?: JSX.Element;
+  readonly dimBall?: boolean | undefined;
+  readonly obstacles?: CourtObstacles | undefined;
 };
 const seat = (side: CourtSide) =>
   side === 'first' ? ('white' as const) : ('black' as const);
@@ -316,7 +323,10 @@ function courtPaddles(props: Round) {
       return props.rules.paddleWidth;
     },
     get height() {
-      return props.rules.paddleHeight;
+      return (
+        props.rules.heights?.[side === 'first' ? 'left' : 'right'] ??
+        props.rules.paddleHeight
+      );
     },
     color: side === 'first' ? ('player1' as const) : ('player2' as const),
   }));
@@ -450,6 +460,9 @@ export function PaddlePlay(props: Round): JSX.Element {
         instructionsId={instructionsId}
         paddles={paddles}
         ball={ball}
+        effects={props.effects}
+        dimBall={props.dimBall}
+        obstacles={props.obstacles}
         controlled={controlled()}
         enabled={enabled()}
         onDirection={input.onDirection}

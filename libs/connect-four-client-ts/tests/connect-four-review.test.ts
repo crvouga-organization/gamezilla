@@ -68,3 +68,26 @@ test('a disc that gives the other player a winning platform is flagged', () => {
   });
   expect(reviewer.next()?.message).toContain('above it in column 4');
 });
+
+test('review and staged hints preserve the winning pop and five-disc rules', () => {
+  for (const [position, action] of [
+    ['c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6', 'p71:p3'],
+    ['c4:2:c91:2,0,3,0,4,0,5,0', 'c91:6'],
+  ] as const) {
+    const end = connectFourRules.play(position, action, '', []);
+    if (!end) throw new Error('missing finish');
+    const moves = connectFourRules.moves(end.position, '', []);
+    const guide = connectFourCompanion.review({
+      moves,
+      viewer: null,
+      from: moves.length - 1,
+    });
+    expect(guide.next()?.firstSeatShare).toBe(1);
+    expect(guide.next()).toBeNull();
+    const suggestion = connectFourCompanion.suggest(position);
+    expect(suggestion?.action.startsWith(action.slice(0, 4))).toBe(true);
+    expect(
+      connectFourRules.play(position, suggestion?.action ?? '', '', [])?.winner
+    ).toBe('white');
+  }
+});

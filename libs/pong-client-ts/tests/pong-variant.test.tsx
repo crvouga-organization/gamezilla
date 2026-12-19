@@ -1,4 +1,5 @@
-import { expect, test } from 'bun:test';
+import { afterEach, expect, test } from 'bun:test';
+import { PongBoard } from '@libs/pong-client-ts/pong-board';
 import { pongFrame } from '@libs/pong-client-ts/pong-frame';
 import { pongLesson } from '@libs/pong-client-ts/pong-lesson';
 import { pongStatus } from '@libs/pong-client-ts/pong-status';
@@ -6,17 +7,31 @@ import {
   pongGameShared,
   pongPositionCodec,
 } from '@libs/pong-shared-ts/pong-game';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { cleanup } from '@solidjs/testing-library';
+import { renderOnDevice } from './render';
+
+afterEach(cleanup);
 
 test('host option encodings compose and survive restart', () => {
   const rules = pongGameShared.registration.rules;
   const setup = rules.configuration;
   if (!setup) throw new Error('Missing setup');
+  const selected: Readonly<Record<string, string>> = {
+    arena: 'bumpers',
+    returns: 'hyper',
+    scoring: 'rally',
+    pace: 'turbo',
+    paddle: 'large',
+    powers: 'mayhem',
+    acceleration: 'flat',
+  };
   let position = rules.initial();
   for (const option of pongFrame.options) {
     const choice =
       option.kind === 'count'
         ? option.encode(12)
-        : option.encode(option.id === 'returns' ? 'spin' : 'rally');
+        : option.encode(selected[option.id] ?? option.default);
     const next = setup.apply(position, choice);
     if (!next) throw new Error(choice);
     position = next;
@@ -24,12 +39,60 @@ test('host option encodings compose and survive restart', () => {
   const saved = setup.restart(position);
   expect(pongFrame.options.map((group) => group.read(saved))).toEqual([
     12,
-    'spin',
+    'bumpers',
+    'hyper',
     'rally',
+    'turbo',
+    'large',
+    'mayhem',
+    'flat',
+    'auto',
   ]);
   const state = pongPositionCodec.decode(saved);
   if (!state) throw new Error('Invalid position');
   expect(pongStatus(state, undefined)).toContain('4 returns');
+});
+
+test('arena variants render bumpers, portals, barriers, and vortex on the court', () => {
+  const rules = pongGameShared.registration.rules;
+  const setup = rules.configuration;
+  if (!setup) throw new Error('Missing setup');
+  const cases = [
+    ['arena=bumpers', 'pong-bumper-0'],
+    ['arena=portals', 'pong-portal-0'],
+    ['arena=barriers', 'pong-barrier-0'],
+    ['arena=vortex', 'pong-vortex'],
+  ] as const;
+  for (const [choice, testId] of cases) {
+    const position = setup.apply(rules.initial(), choice);
+    if (!position) throw new Error(choice);
+    const view = renderOnDevice(() => (
+      <TaskContext scope="content" viewport={{ width: 960, height: 700 }}>
+        <PongBoard
+          position={position}
+          orientation="white"
+          interactive={true}
+          sound={false}
+          syncKey={0}
+          testId="pong"
+          setup={null}
+          hand={null}
+          committed={[]}
+          commitment={null}
+          onAction={() => undefined}
+          simulation={{
+            paused: false,
+            stale: false,
+            sides: ['white'],
+            onInput: () => undefined,
+            onRelease: () => undefined,
+          }}
+        />
+      </TaskContext>
+    ));
+    expect(view.getByTestId(testId)).toBeDefined();
+    cleanup();
+  }
 });
 
 test('the spin lesson requires a moving upward return and shows the curved flight', () => {
