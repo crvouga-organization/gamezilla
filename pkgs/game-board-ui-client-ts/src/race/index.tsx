@@ -224,6 +224,10 @@ export function TrailRace(props: TrailRaceProps): JSX.Element {
         cells={props.state.trails}
         barriers={props.barriers}
         gates={props.gates}
+        torus={props.torus}
+        portals={props.portals}
+        speedPads={props.speedPads}
+        storm={props.storm}
         riders={trailRiders(
           props.state,
           props.controls,

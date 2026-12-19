@@ -34,6 +34,26 @@ export type TrailControls = {
   readonly onDirection: (heading: TrailHeading, rider: TrailSlot) => void;
 };
 
+export type TrailPortal = {
+  readonly id: 'A' | 'B';
+  readonly a: { readonly x: number; readonly y: number };
+  readonly b: { readonly x: number; readonly y: number };
+};
+
+export type TrailSpeedPad = {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly heading: TrailHeading;
+};
+
+export type TrailStorm = {
+  readonly inset: number;
+  readonly warning: boolean;
+  readonly maxInset: number;
+};
+
 export type TrailArenaProps = TrailControls & {
   /** Round identity lets the follow camera cut directly to the next start. */
   readonly round?: number | undefined;
@@ -59,6 +79,10 @@ export type TrailArenaProps = TrailControls & {
   readonly gates?:
     | { readonly column: number; readonly row: number; readonly length: number }
     | undefined;
+  readonly torus?: boolean | undefined;
+  readonly portals?: readonly TrailPortal[] | undefined;
+  readonly speedPads?: readonly TrailSpeedPad[] | undefined;
+  readonly storm?: TrailStorm | undefined;
   readonly crashes: readonly TrailCrash[];
   readonly overlay?: TrailOverlay | undefined;
   /** The game is away (reconnecting): the drawing dims, so it never looks live. */

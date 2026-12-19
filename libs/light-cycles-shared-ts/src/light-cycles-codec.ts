@@ -6,7 +6,7 @@ import {
   type LightCyclesConfig,
   type LightCyclesSeat,
 } from './light-cycles-config';
-import type { Course } from './light-cycles-course';
+import type { ArenaPreset, Course } from './light-cycles-course';
 import type { LightCyclesHeading } from './light-cycles-heading';
 import { decodeTrailRuns, encodeTrailRuns } from './light-cycles-rle';
 import type {
@@ -30,7 +30,23 @@ const COURSES = new Map<string, Course>([
   ['L2BO', { circuit: true, gates: true, overtime: true }],
 ]);
 
-function version(state: Course) {
+const ARENA_TOKENS: Readonly<Record<ArenaPreset, string>> = {
+  labyrinth: 'l',
+  portals: 'p',
+  storm: 's',
+  speedway: 'b',
+  tour: 't',
+};
+
+const TOKEN_ARENAS = invert(ARENA_TOKENS);
+
+type CourseHeader = Course & { readonly storm?: number | undefined };
+
+function hasExtendedCourse(state: CourseHeader): boolean {
+  return Boolean(state.arena || state.torus || (state.storm ?? 0) > 0);
+}
+
+function encodeLegacyVersion(state: Course): string {
   if (!state.circuit && !state.gates && !state.overtime) return 'L1';
   for (const [key, course] of COURSES)
     if (
@@ -40,6 +56,66 @@ function version(state: Course) {
     )
       return key;
   throw new Error('Unknown Light Cycles course');
+}
+
+function encodeExtendedVersion(state: CourseHeader): string {
+  const parts = ['L3'];
+  if (state.circuit) parts.push('C');
+  else if (state.arena) parts.push(`A${ARENA_TOKENS[state.arena]}`);
+  if (state.gates) parts.push('G');
+  else if (state.torus) parts.push('W');
+  if (state.overtime) parts.push('O');
+  if (state.storm !== undefined && state.storm > 0)
+    parts.push(`Z${state.storm}`);
+  return parts.join('');
+}
+
+function encodeVersion(state: CourseHeader): string {
+  return hasExtendedCourse(state)
+    ? encodeExtendedVersion(state)
+    : encodeLegacyVersion(state);
+}
+
+function parsedStorm(token: string | undefined): number | null | undefined {
+  if (token === undefined) return undefined;
+  const value = Number(token);
+  return Number.isSafeInteger(value) ? value : null;
+}
+
+function decodeArenaHeader(
+  arenaToken: string | undefined,
+  presetToken: string | undefined
+): Pick<Course, 'circuit' | 'arena'> {
+  if (arenaToken === 'C') return { circuit: true };
+  const arena =
+    presetToken === undefined ? undefined : TOKEN_ARENAS.get(presetToken);
+  return arena ? { arena } : {};
+}
+
+function decodeEdgeHeader(
+  token: string | undefined
+): Pick<Course, 'gates' | 'torus'> {
+  if (token === 'G') return { gates: true };
+  if (token === 'W') return { torus: true };
+  return {};
+}
+
+function decodeExtendedVersion(token: string): CourseHeader | null {
+  const match = /^L3(C|A([lpsbt]))?([GW])?(O)?(?:Z([1-9][0-9]*))?$/.exec(token);
+  if (match === null) return null;
+  const storm = parsedStorm(match[5]);
+  if (storm === null) return null;
+  const parsed: CourseHeader = {
+    ...decodeArenaHeader(match[1], match[2]),
+    ...decodeEdgeHeader(match[3]),
+    ...(match[4] === 'O' ? { overtime: true } : {}),
+    ...(storm !== undefined ? { storm } : {}),
+  };
+  return hasExtendedCourse(parsed) ? parsed : null;
+}
+
+function decodeVersion(token: string): CourseHeader | null {
+  return COURSES.get(token) ?? decodeExtendedVersion(token);
 }
 const FIELDS = 15;
 const GLIDE_STEPS = 1000;
@@ -103,7 +179,7 @@ function encodeState(state: LightCyclesState): string {
       ? '-'
       : `${seatToken(state.result.winner)}${REASONS[state.result.reason]}`;
   return [
-    version(state),
+    encodeVersion(state),
     state.width,
     state.height,
     state.targetScore,
@@ -297,9 +373,8 @@ function decodeFields(
 ): LightCyclesState | null {
   const seats = decodeSeats(fields[5]);
   const numbers = decodeNumbers(fields);
-  const course = COURSES.get(fields[0] ?? '');
-  if (course === undefined || numbers === null || seats.length === 0)
-    return null;
+  const course = decodeVersion(fields[0] ?? '');
+  if (course === null || numbers === null || seats.length === 0) return null;
   const board = decodeBoard(fields, seats, config);
   if (board === null) return null;
   const state = { seats, ...course, ...numbers, ...board };

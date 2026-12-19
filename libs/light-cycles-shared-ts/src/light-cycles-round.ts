@@ -67,8 +67,9 @@ export function startNextLightCyclesRound(
   config: Pick<LightCyclesConfig, 'width' | 'height'>
 ): LightCyclesState {
   const round = state.round + 1;
+  const { storm: _storm, ...base } = state;
   return {
-    ...state,
+    ...base,
     phase: 'countdown',
     phaseTick: 0,
     round,

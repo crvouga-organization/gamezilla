@@ -5,7 +5,7 @@ import {
   type LightCyclesSeat,
   lightCyclesSeatLayout,
 } from './light-cycles-config';
-import { validCourse } from './light-cycles-course';
+import { stormSnapshot, validCourse } from './light-cycles-course';
 import { isReversal } from './light-cycles-heading';
 import { lightCyclesLeader, reachedTarget } from './light-cycles-round';
 import {
@@ -178,6 +178,17 @@ function validPhase(state: LightCyclesState, config: LightCyclesConfig) {
   );
 }
 
+function validStorm(state: LightCyclesState): boolean {
+  const storm = stormSnapshot(state);
+  if (state.storm === undefined)
+    return (
+      !storm.active || state.phase !== 'running' || storm.expectedInset === 0
+    );
+  if (!storm.active || state.phase === 'countdown') return false;
+  if (!count(state.storm, 1, storm.maxInset)) return false;
+  return state.phase !== 'running' || state.storm === storm.expectedInset;
+}
+
 export function isValidLightCyclesState(
   state: LightCyclesState,
   config: LightCyclesConfig
@@ -186,6 +197,7 @@ export function isValidLightCyclesState(
     (state.glide === undefined || (state.glide >= 0 && state.glide <= 1)) &&
     validShape(state, config) &&
     validCourse(state) &&
+    validStorm(state) &&
     validRiders(state, config) &&
     validCrashes(state) &&
     validScores(state) &&

@@ -124,6 +124,48 @@ function lightCyclesPlayers(
   };
 }
 
+function arenaOption(readPosition: PositionReader) {
+  return {
+    kind: 'choice' as const,
+    id: 'arena',
+    label: () => t`Arena`,
+    default: 'open',
+    options: [
+      { value: 'open', label: () => t`Open grid` },
+      { value: 'circuit', label: () => t`Circuit · rotating barriers` },
+      { value: 'labyrinth', label: () => t`Labyrinth · corridors & chambers` },
+      { value: 'portals', label: () => t`Warp portals · paired jump pads` },
+      { value: 'speedway', label: () => t`Speedway · boost strips` },
+      { value: 'storm', label: () => t`Storm zone · closing walls` },
+      { value: 'tour', label: () => t`Grand tour · every arena` },
+    ],
+    read: (position: string) => {
+      const state = readPosition(position);
+      return state?.arena ?? (state?.circuit ? 'circuit' : 'open');
+    },
+    encode: String,
+  };
+}
+
+function edgesOption(readPosition: PositionReader) {
+  return {
+    kind: 'choice' as const,
+    id: 'edges',
+    label: () => t`Edges`,
+    default: 'walls',
+    options: [
+      { value: 'walls', label: () => t`Solid walls` },
+      { value: 'gates', label: () => t`Gates · cross to opposite edge` },
+      { value: 'torus', label: () => t`Torus · wrap around every edge` },
+    ],
+    read: (position: string) => {
+      const state = readPosition(position);
+      return state?.torus ? 'torus' : state?.gates ? 'gates' : 'walls';
+    },
+    encode: String,
+  };
+}
+
 function lightCyclesOptions(
   readPosition: PositionReader
 ): GameFrame<JSX.Element>['options'] {
@@ -152,31 +194,8 @@ function lightCyclesOptions(
         readPosition(position)?.overtime ? 'overtime' : 'standard',
       encode: String,
     },
-    {
-      kind: 'choice',
-      id: 'arena',
-      label: () => t`Arena`,
-      default: 'open',
-      options: [
-        { value: 'open', label: () => t`Open grid` },
-        { value: 'circuit', label: () => t`Circuit · rotating barriers` },
-      ],
-      read: (position) =>
-        readPosition(position)?.circuit ? 'circuit' : 'open',
-      encode: String,
-    },
-    {
-      kind: 'choice',
-      id: 'edges',
-      label: () => t`Edges`,
-      default: 'walls',
-      options: [
-        { value: 'walls', label: () => t`Solid walls` },
-        { value: 'gates', label: () => t`Gates · cross to opposite edge` },
-      ],
-      read: (position) => (readPosition(position)?.gates ? 'gates' : 'walls'),
-      encode: String,
-    },
+    arenaOption(readPosition),
+    edgesOption(readPosition),
   ];
 }
 

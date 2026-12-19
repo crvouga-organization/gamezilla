@@ -267,6 +267,124 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.torus {
+  pointer-events: none;
+}
+.torusEdge {
+  fill: none;
+  stroke: var(--ui-color-game-light-cycles-accent);
+  stroke-width: 0.22;
+  stroke-dasharray: 0.7 0.6;
+  opacity: 0.85;
+}
+.portal {
+  --portal-color: var(--ui-color-game-light-cycles-accent);
+  pointer-events: none;
+}
+.portal[data-portal="B"] {
+  --portal-color: var(--ui-color-game-light-cycles-one);
+}
+.portalHalo {
+  fill: var(--portal-color);
+  opacity: 0.2;
+}
+.portalRing {
+  fill: none;
+  stroke: var(--portal-color);
+  stroke-width: 0.16;
+  stroke-dasharray: 0.55 0.28;
+  stroke-linecap: round;
+}
+.portalCore {
+  fill: var(--ui-color-game-light-cycles-canvas);
+  stroke: var(--portal-color);
+  stroke-width: 0.14;
+}
+.portalMark {
+  fill: var(--portal-color);
+  font-family: inherit;
+  font-weight: var(--ui-font-weight-bold);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.speedPad {
+  pointer-events: none;
+}
+.speedLane {
+  fill: var(--ui-color-game-light-cycles-accent);
+  fill-opacity: 0.16;
+  stroke: var(--ui-color-game-light-cycles-accent);
+  stroke-width: 0.1;
+  stroke-opacity: 0.55;
+}
+.speedChevron {
+  fill: none;
+  stroke: var(--ui-color-game-light-cycles-accent);
+  stroke-width: 0.14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+.storm {
+  pointer-events: none;
+}
+.stormFill {
+  fill: var(--ui-color-destructive-surface);
+  opacity: 0.22;
+}
+.stormStripe {
+  fill: var(--ui-color-destructive-surface);
+  opacity: 0.34;
+}
+.stormBand {
+  stroke: none;
+}
+.stormBorder {
+  fill: none;
+  stroke: var(--ui-color-destructive-surface);
+  stroke-width: 0.24;
+}
+.stormWarning {
+  fill: none;
+  stroke: var(--ui-color-destructive-surface);
+  stroke-width: 0.12;
+  stroke-dasharray: 0.55 0.55;
+  opacity: 0.45;
+}
+.stormWarningActive {
+  fill: none;
+  stroke: var(--ui-color-destructive-surface);
+  stroke-width: 0.2;
+  stroke-dasharray: 0.65 0.4;
+  opacity: 0.95;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portalHalo {
+    animation: portal-pulse var(--ui-duration-slow) var(--ui-easing-standard)
+      infinite alternate;
+  }
+  .stormWarningActive {
+    animation: storm-warn var(--ui-duration-fast) var(--ui-easing-standard)
+      infinite alternate;
+  }
+}
+@keyframes portal-pulse {
+  from {
+    opacity: 0.14;
+  }
+  to {
+    opacity: 0.34;
+  }
+}
+@keyframes storm-warn {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
 
 :global([data-reduced-motion="true"]) .followingField {
   transition: none;
@@ -274,6 +392,8 @@
 :global([data-reduced-motion="true"]) .sparks,
 :global([data-reduced-motion="true"]) .impact,
 :global([data-reduced-motion="true"]) .next,
-:global([data-reduced-motion="true"]) .crashBadge {
+:global([data-reduced-motion="true"]) .crashBadge,
+:global([data-reduced-motion="true"]) .portalHalo,
+:global([data-reduced-motion="true"]) .stormWarningActive {
   animation: none;
 }

@@ -6,6 +6,7 @@ import {
 import {
   courseLayout,
   GATES,
+  stormSnapshot,
 } from '@libs/light-cycles-shared-ts/light-cycles-course';
 import {
   isReversal,
@@ -210,6 +211,17 @@ function useArenaCues(
   );
 }
 
+function arenaStorm(state: LightCyclesState) {
+  const current = stormSnapshot(state);
+  return current.active
+    ? {
+        inset: current.inset,
+        warning: current.warning,
+        maxInset: current.maxInset,
+      }
+    : undefined;
+}
+
 function Arena(props: ArenaProps): JSX.Element {
   const cues = useGameCuePort();
   const feel: TurnFeel = { cues, asked: new Map() };
@@ -233,6 +245,7 @@ function Arena(props: ArenaProps): JSX.Element {
       primarySide(props.board.simulation, controlled())
     );
   useArenaCues(props, controlled, cues);
+  const layout = () => courseLayout(props.state);
   return (
     <TrailRace
       state={{
@@ -255,8 +268,12 @@ function Arena(props: ArenaProps): JSX.Element {
         isSteerable(props.state, props.board.simulation, side)
       }
       onSteer={(slot, heading) => steerSlot(props, slot, heading, feel)}
-      barriers={courseLayout(props.state)?.blocks}
+      barriers={layout()?.blocks}
       gates={props.state.gates ? GATES : undefined}
+      torus={props.state.torus}
+      portals={layout()?.portals}
+      speedPads={layout()?.speedPads}
+      storm={arenaStorm(props.state)}
       preferences={preferences}
       testId={props.board.testId}
     />

@@ -8,6 +8,7 @@ import {
   resolveMovement,
 } from './light-cycles-collision';
 import type { LightCyclesConfig } from './light-cycles-config';
+import { speedPadHeading, stormSnapshot } from './light-cycles-course';
 import { isReversal, stepCell } from './light-cycles-heading';
 import type { LightCyclesInput } from './light-cycles-input';
 import {
@@ -61,16 +62,12 @@ function turned(rider: LightCyclesRider): LightCyclesRider {
   };
 }
 
-function moveRiders(state: LightCyclesState): LightCyclesState {
-  const steered = state.riders.map((rider) =>
-    rider.alive ? turned(rider) : rider
-  );
-  const proposals = steered
-    .filter((rider) => rider.alive)
-    .map((rider): LightCyclesProposal => {
-      const target = stepCell(rider, rider.heading);
-      return { seat: rider.seat, x: target.x, y: target.y };
-    });
+function applyMovementStep(
+  state: LightCyclesState,
+  steered: readonly LightCyclesRider[],
+  proposals: readonly LightCyclesProposal[]
+): LightCyclesState {
+  if (proposals.length === 0) return state;
   const movement = resolveMovement(state, proposals);
   const crashes: LightCyclesCrash[] = [];
   const riders = steered.map((rider, index) => {
@@ -98,6 +95,40 @@ function moveRiders(state: LightCyclesState): LightCyclesState {
   };
 }
 
+function moveRiders(state: LightCyclesState): LightCyclesState {
+  const steered = state.riders.map((rider) =>
+    rider.alive ? turned(rider) : rider
+  );
+  const proposals = steered
+    .filter((rider) => rider.alive)
+    .map((rider): LightCyclesProposal => {
+      const target = stepCell(rider, rider.heading);
+      return {
+        seat: rider.seat,
+        x: target.x,
+        y: target.y,
+        heading: rider.heading,
+      };
+    });
+  const stepped = applyMovementStep(state, steered, proposals);
+  if (stepped.riders.filter((rider) => rider.alive).length <= 1) return stepped;
+  const surgeProposals = stepped.riders
+    .filter(
+      (rider) =>
+        rider.alive && speedPadHeading(stepped, rider) === rider.heading
+    )
+    .map((rider): LightCyclesProposal => {
+      const target = stepCell(rider, rider.heading);
+      return {
+        seat: rider.seat,
+        x: target.x,
+        y: target.y,
+        heading: rider.heading,
+      };
+    });
+  return applyMovementStep(stepped, stepped.riders, surgeProposals);
+}
+
 function advanceCountdown(
   state: LightCyclesState,
   config: LightCyclesConfig
@@ -113,7 +144,12 @@ function advanceRunning(
   config: LightCyclesConfig
 ): LightCyclesState {
   const phaseTick = state.phaseTick + 1;
-  const ticked = { ...state, phaseTick };
+  const inset = stormSnapshot({ ...state, phaseTick }).expectedInset;
+  const ticked: LightCyclesState = {
+    ...state,
+    phaseTick,
+    ...(inset > 0 ? { storm: inset } : {}),
+  };
   if (phaseTick % config.movementTicks !== 0) return ticked;
   return finishLightCyclesRound(moveRiders(ticked));
 }

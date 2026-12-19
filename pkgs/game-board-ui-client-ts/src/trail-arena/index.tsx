@@ -23,6 +23,7 @@ import {
   CourseMarkers,
   CrashMarker,
   RiderHead,
+  StormOverlay,
   TrailPath,
   TrailTip,
 } from './parts';
@@ -295,6 +296,33 @@ type FocusProps = {
   toggle: (index: TrailRiderIndex) => void;
 };
 type FieldProps = FocusProps & { board: TrailArenaProps; arenaId: string };
+function ArenaDeck(props: {
+  arenaId: string;
+  board: TrailArenaProps;
+  ground: number;
+}) {
+  return (
+    <>
+      <rect
+        class={styles['ground']}
+        fill={`url(#${props.arenaId}-deck)`}
+        x={-props.ground}
+        y={-props.ground}
+        width={props.board.width + 2 * props.ground}
+        height={props.board.height + 2 * props.ground}
+        rx="0.5"
+      />
+      <rect
+        class={styles['floor']}
+        width={props.board.width}
+        height={props.board.height}
+        rx="0.5"
+        fill={`url(#${props.arenaId}-grid)`}
+      />
+    </>
+  );
+}
+
 function ArenaField(props: FieldProps) {
   const ground = () => groundRoom(props.board);
   const cells = createMemo(() =>
@@ -308,21 +336,10 @@ function ArenaField(props: FieldProps) {
   return (
     <>
       <ArenaPatterns arenaId={props.arenaId} indices={TRAIL_RIDER_INDICES} />
-      <rect
-        class={styles['ground']}
-        fill={`url(#${props.arenaId}-deck)`}
-        x={-ground()}
-        y={-ground()}
-        width={props.board.width + 2 * ground()}
-        height={props.board.height + 2 * ground()}
-        rx="0.5"
-      />
-      <rect
-        class={styles['floor']}
-        width={props.board.width}
-        height={props.board.height}
-        rx="0.5"
-        fill={`url(#${props.arenaId}-grid)`}
+      <ArenaDeck
+        arenaId={props.arenaId}
+        board={props.board}
+        ground={ground()}
       />
       <CourseMarkers arenaId={props.arenaId} board={props.board} />
       <TouchDivider board={props.board} ground={ground()} />
@@ -332,6 +349,7 @@ function ArenaField(props: FieldProps) {
         shapes={shapes()}
         tipped={tipped}
       />
+      <StormOverlay arenaId={props.arenaId} board={props.board} />
       <rect
         class={styles['wall']}
         stroke={`url(#${props.arenaId}-rim)`}

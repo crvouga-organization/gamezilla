@@ -2,9 +2,12 @@ import type { LayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
 import type {
   TrailCrash,
   TrailHeading,
+  TrailPortal,
   TrailRider,
   TrailRiderIndex,
   TrailSlot,
+  TrailSpeedPad,
+  TrailStorm,
 } from '../trail-arena/types';
 
 export type Rider = 'white' | 'black' | 'red' | 'blue';
@@ -54,6 +57,10 @@ export type TrailRaceProps = {
   readonly gates:
     | { readonly column: number; readonly row: number; readonly length: number }
     | undefined;
+  readonly torus?: boolean | undefined;
+  readonly portals?: readonly TrailPortal[] | undefined;
+  readonly speedPads?: readonly TrailSpeedPad[] | undefined;
+  readonly storm?: TrailStorm | undefined;
   readonly controls: readonly Rider[];
   readonly canSteer: (side: Rider) => boolean;
   readonly onSteer: (slot: TrailSlot, heading: TrailHeading) => void;
