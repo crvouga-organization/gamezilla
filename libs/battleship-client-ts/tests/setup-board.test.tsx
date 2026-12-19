@@ -221,3 +221,28 @@ test('moving a placement preview retains the mounted fleet', () => {
   expect(cell('c1').getAttribute('data-emphasis')).toBe('none');
   expect(carrier()).toBe(original);
 });
+
+test('centered setup guidance and refusal swap their text run instead of shifting in place', () => {
+  setupBoard('fleet:carrier@b1h');
+  const guidance = byTestId('setup-guidance');
+  const initialRun = guidance.firstElementChild;
+  expect(initialRun).toBeTruthy();
+
+  fireEvent.focus(cell('j1'));
+  expect(byTestId('setup-guidance')).toBe(guidance);
+  expect(guidance.textContent).toContain('run off the board');
+  expect(guidance.firstElementChild).toBeTruthy();
+  expect(guidance.firstElementChild).not.toBe(initialRun);
+
+  fireEvent.click(cell('j1'));
+  const refusal = byTestId('setup-refusal');
+  const firstRefusalRun = refusal.firstElementChild;
+  expect(firstRefusalRun).toBeTruthy();
+  expect(refusal.textContent).toContain('run off the board');
+
+  fireEvent.click(cell('a1'));
+  expect(byTestId('setup-refusal')).toBe(refusal);
+  expect(refusal.textContent).toContain('overlap');
+  expect(refusal.firstElementChild).toBeTruthy();
+  expect(refusal.firstElementChild).not.toBe(firstRefusalRun);
+});
