@@ -412,3 +412,73 @@
 :global([data-reduced-motion="true"]) .stormWarningActive {
   animation: none;
 }
+.radar,
+.grind,
+.pickup {
+  pointer-events: none;
+}
+.radar rect,
+.pickup circle {
+  fill: var(--ui-color-game-light-cycles-canvas);
+  stroke: var(--ui-color-game-light-cycles-accent);
+  stroke-width: 0.13;
+}
+.radar rect {
+  stroke-width: 0.5;
+}
+.radar path,
+.radar circle {
+  fill: var(--rider-color, var(--ui-color-game-light-cycles-accent));
+}
+.radar circle {
+  stroke: var(--ui-color-text);
+  stroke-width: 0.5;
+}
+.pickup text {
+  fill: var(--ui-color-text);
+  font-weight: var(--ui-font-weight-bold);
+}
+.grind {
+  stroke: var(--ui-color-game-light-cycles-accent);
+  stroke-width: 0.14;
+}
+.drive {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ui-space-2);
+}
+.drive > div {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  font-size: var(--ui-font-size-sm);
+}
+.drive meter {
+  width: 4rem;
+}
+.drive button {
+  background: var(--ui-color-game-light-cycles-canvas);
+  color: var(--ui-color-text);
+  border: 1px solid var(--ui-color-game-light-cycles-accent);
+  border-radius: var(--ui-radius-card);
+  min-height: 2.4rem;
+  padding-inline: var(--ui-space-3);
+}
+.drive button:disabled {
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grind {
+    animation: grinding var(--ui-duration-fast) var(--ui-easing-standard)
+      alternate infinite;
+  }
+  .trail {
+    filter: var(--ui-drop-halo);
+  }
+  @keyframes grinding {
+    to {
+      opacity: 0.25;
+    }
+  }
+}

@@ -29,6 +29,8 @@ function arenaTip(state: LightCyclesState): string | null {
 function escapePlan(state: LightCyclesState): string {
   if (state.crashes.length)
     return t`Riders are out but their trails stay. Keep an exit open.`;
+  if (state.powers)
+    return t`Boost costs four energy. Brake costs three. Ride alongside a wall to recharge twice as fast. Pickups activate on contact.`;
   const special = arenaTip(state);
   if (special !== null) return special;
   if (state.seats.length > 2)

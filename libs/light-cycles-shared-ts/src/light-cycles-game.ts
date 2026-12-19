@@ -29,7 +29,7 @@ import {
   lightCyclesPhase,
   lightCyclesResult,
 } from './light-cycles-result';
-import { retireLightCyclesRider } from './light-cycles-retire';
+import { retireLightCyclesRider } from './light-cycles-round';
 import { ARENA_SIZES } from './light-cycles-spawns';
 import {
   createLightCyclesInterpolation,

@@ -113,6 +113,17 @@ terms:
       goes diagonally.
     forms: [directions, heading, heads, up, down, left, right]
 
+  - term: power-up
+    definition: >-
+      An optional pickup collected on entry. Standard rotates effects every
+      six seconds and Overdrive every three. Phase skips one trail cell.
+      Cut clears nearby rival trails on impact. Shield absorbs one impact.
+      Ghost leaves gaps, EMP slows other riders and Overdrive adds a step.
+      A shared ten-unit energy meter per rider pays four for a boost or
+      three to brake. Riding beside a wall restores two instead of one.
+      With power-ups off, riders use ordinary steering alone.
+    forms: [power-ups, pickup, pickups]
+
   - term: step
     definition: >-
       Every riding rider moving one cell at the same moment, straight ahead

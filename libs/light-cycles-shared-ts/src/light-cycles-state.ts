@@ -1,3 +1,4 @@
+import type { Drive } from './light-cycles-arcade';
 import {
   type LightCyclesConfig,
   type LightCyclesSeat,
@@ -13,6 +14,7 @@ export type LightCyclesRider = {
   readonly x: number;
   readonly y: number;
   readonly heading: LightCyclesHeading;
+  readonly drive?: Drive | undefined;
   readonly alive: boolean;
   readonly turns: readonly LightCyclesHeading[];
 };

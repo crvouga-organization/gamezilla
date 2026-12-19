@@ -9,6 +9,7 @@ import {
   controlledSlots,
   trailArenaInput,
 } from '../trail-arena-input';
+import { ArcadeMarkers, DriveControls, Radar } from './arcade';
 import {
   FOLLOW_ZOOM,
   followAxis,
@@ -194,7 +195,11 @@ function Drawing(props: {
             toggle={props.input.toggle}
           />
         </g>
+        <Show when={props.origin()}>
+          <Radar board={props.board} />
+        </Show>
       </svg>
+      <DriveControls board={props.board} />
       <Show when={props.board.round !== undefined}>
         <VisuallyHidden id={`${props.arenaId}-help`}>
           {t`Tap a rider or press Enter on it to toggle follow.`}
@@ -342,6 +347,7 @@ function ArenaField(props: FieldProps) {
         ground={ground()}
       />
       <CourseMarkers arenaId={props.arenaId} board={props.board} />
+      <ArcadeMarkers board={props.board} />
       <TouchDivider board={props.board} ground={ground()} />
       <RiderTrails
         arenaId={props.arenaId}

@@ -1,5 +1,6 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SimulationContext } from '@pkgs/turn-game-shared-ts/simulation';
+import { pickups } from './light-cycles-arcade';
 import {
   type LightCyclesConfig,
   movementTicksFor,
@@ -40,7 +41,11 @@ function moveDestination(
 ) {
   const first = stepDestination(state, rider, heading);
   if (openCellIndex(state, first) === null) return first;
-  if (speedPadHeading(state, first) !== heading) return first;
+  if (
+    rider.drive?.power !== 'overdrive' &&
+    speedPadHeading(state, first) !== heading
+  )
+    return first;
   return stepDestination(state, first, heading);
 }
 
@@ -60,6 +65,16 @@ function stormEdgePenalty(
   return storm.warning ? 6 : 1;
 }
 
+function pickupBonus(
+  state: LightCyclesState,
+  target: { x: number; y: number }
+) {
+  if (!state.powers) return 0;
+  const distance = pickups(state).map(
+    (p) => Math.abs(target.x - p.x) + Math.abs(target.y - p.y)
+  );
+  return Math.max(0, 5 - Math.min(...distance));
+}
 function bestHeading(
   state: LightCyclesState,
   rider: LightCyclesRider,
@@ -71,8 +86,16 @@ function bestHeading(
   for (const heading of legalHeadings(rider.heading)) {
     const target = moveDestination(state, rider, heading);
     const raw = context.search(state, rider, target, level);
-    const score = raw < 0 ? raw : raw - stormEdgePenalty(state, target);
-    if (heading === rider.heading && raw === level.reach && score === raw)
+    const score =
+      raw < 0
+        ? raw
+        : raw - stormEdgePenalty(state, target) + pickupBonus(state, target);
+    if (
+      !state.powers &&
+      heading === rider.heading &&
+      raw === level.reach &&
+      score === raw
+    )
       return heading;
     if (score > bestScore) {
       best = [heading];

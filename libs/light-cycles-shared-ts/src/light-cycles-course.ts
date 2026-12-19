@@ -9,14 +9,10 @@ import {
 } from './light-cycles-heading';
 import { arenaGates, arenaSizeOf } from './light-cycles-spawns';
 
-export type ArenaPreset =
-  | 'labyrinth'
-  | 'portals'
-  | 'storm'
-  | 'speedway'
-  | 'tour';
+export type ArenaPreset = (typeof PRESETS)[number];
 
 export type Course = {
+  readonly powers?: 'standard' | 'overdrive' | undefined;
   readonly circuit?: true | undefined;
   readonly arena?: ArenaPreset | undefined;
   readonly gates?: true | undefined;
@@ -86,13 +82,7 @@ const STORM_GRACE_TICKS = 60;
 const STORM_STEP_TICKS = 45;
 const STORM_WARNING_TICKS = 15;
 const FINITE_TRAIL_LIMIT = 24;
-const PRESETS: readonly ArenaPreset[] = [
-  'labyrinth',
-  'portals',
-  'storm',
-  'speedway',
-  'tour',
-];
+const PRESETS = ['labyrinth', 'portals', 'storm', 'speedway', 'tour'] as const;
 
 export const GATES = arenaGates(LIGHT_CYCLES_CONFIG);
 
@@ -477,6 +467,7 @@ export function courseOf(state: Course): Course {
     ...(state.gates ? { gates: true } : {}),
     ...(state.torus ? { torus: true } : {}),
     ...(state.overtime ? { overtime: true } : {}),
+    ...(state.powers ? { powers: state.powers } : {}),
     ...(state.speed ? { speed: state.speed } : {}),
     ...(state.trailLimit !== undefined ? { trailLimit: state.trailLimit } : {}),
   };
@@ -509,6 +500,7 @@ function paceOrTrailChoice(flags: Course, choice: string): Course | null {
 
 export function courseChoice(state: Course, choice: string): Course | null {
   const flags = courseOf(state);
+  if (choice.startsWith('powers-')) return powerChoice(flags, choice);
   if (isArenaPreset(choice))
     return courseOf({ ...flags, circuit: undefined, arena: choice });
   switch (choice) {
@@ -528,5 +520,18 @@ export function courseChoice(state: Course, choice: string): Course | null {
       return courseOf({ ...flags, overtime: undefined });
     default:
       return paceOrTrailChoice(flags, choice);
+  }
+}
+
+function powerChoice(flags: Course, choice: string): Course | null {
+  switch (choice) {
+    case 'powers-off':
+      return courseOf({ ...flags, powers: undefined });
+    case 'powers-standard':
+      return { ...flags, powers: 'standard' };
+    case 'powers-overdrive':
+      return { ...flags, powers: 'overdrive' };
+    default:
+      return null;
   }
 }

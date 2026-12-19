@@ -4,6 +4,14 @@ import type {
   SimulationStep,
 } from '@pkgs/turn-game-shared-ts/simulation';
 import {
+  arcadeEffects,
+  finishDrive,
+  initialDrive,
+  jump,
+  prepareDrive,
+  resting,
+} from './light-cycles-arcade';
+import {
   type LightCyclesProposal,
   resolveMovement,
 } from './light-cycles-collision';
@@ -11,7 +19,11 @@ import {
   type LightCyclesConfig,
   movementTicksFor,
 } from './light-cycles-config';
-import { speedPadHeading, stormSnapshot } from './light-cycles-course';
+import {
+  speedPadHeading,
+  stepDestination,
+  stormSnapshot,
+} from './light-cycles-course';
 import { isReversal, stepCell } from './light-cycles-heading';
 import type { LightCyclesInput } from './light-cycles-input';
 import {
@@ -39,6 +51,20 @@ function queueTurn(
   return { ...rider, turns: [...rider.turns, input.heading] };
 }
 
+function command(
+  state: LightCyclesState,
+  rider: LightCyclesRider,
+  input: LightCyclesInput,
+  config: LightCyclesConfig
+): LightCyclesRider {
+  if (!input.drive) return queueTurn(rider, input, config.maxQueuedTurns);
+  return state.powers
+    ? {
+        ...rider,
+        drive: { ...(rider.drive ?? initialDrive), command: input.drive },
+      }
+    : rider;
+}
 function applyInputs(
   state: LightCyclesState,
   inputs: readonly SimulationInput<LightCyclesInput>[],
@@ -51,7 +77,7 @@ function applyInputs(
     const index = riders.findIndex((rider) => rider.seat === input.playerId);
     const rider = riders[index];
     if (rider === undefined || !rider.alive) continue;
-    const queued = queueTurn(rider, input.value, config.maxQueuedTurns);
+    const queued = command(state, rider, input.value, config);
     if (queued !== rider) riders = riders.with(index, queued);
   }
   return riders === state.riders ? state : { ...state, riders };
@@ -101,10 +127,10 @@ function applyMovementStep(
   steered: readonly LightCyclesRider[],
   proposals: readonly LightCyclesProposal[]
 ): LightCyclesState {
-  if (proposals.length === 0) return state;
-  const movement = resolveMovement(state, proposals);
+  if (proposals.length === 0) return { ...state, riders: steered };
+  const { active, movement } = proposeMovement(state, steered, proposals);
   const crashes: LightCyclesCrash[] = [];
-  const riders = steered.map((rider, index) => {
+  const riders = active.map((rider, index) => {
     const outcome = movement.outcomes.find((item) => item.seat === rider.seat);
     if (outcome === undefined) return rider;
     if (outcome.crash === null) return { ...rider, x: outcome.x, y: outcome.y };
@@ -115,27 +141,38 @@ function applyMovementStep(
       cause: outcome.crash,
     });
     return {
-      ...present(state.riders[index], 'state.riders[index]'),
+      ...present(state.riders[index], 'original rider'),
       alive: false,
       turns: [],
     };
   });
   const decayed = decayTrails(state, movement.trails, movement.outcomes);
-  return {
-    ...state,
-    ...decayed,
-    riders,
-    crashes:
-      crashes.length === 0 ? state.crashes : [...state.crashes, ...crashes],
-  };
+  return arcadeEffects(
+    { ...state, riders: active },
+    {
+      ...state,
+      ...decayed,
+      riders,
+      crashes:
+        crashes.length === 0 ? state.crashes : [...state.crashes, ...crashes],
+    },
+    movement.outcomes
+  );
 }
 
+function surges(state: LightCyclesState, rider: LightCyclesRider) {
+  return (
+    speedPadHeading(state, rider) === rider.heading ||
+    rider.drive?.command === 'boost' ||
+    rider.drive?.power === 'overdrive'
+  );
+}
 function moveRiders(state: LightCyclesState): LightCyclesState {
   const steered = state.riders.map((rider) =>
-    rider.alive ? turned(rider) : rider
+    rider.alive ? prepareDrive(state, turned(rider)) : rider
   );
   const proposals = steered
-    .filter((rider) => rider.alive)
+    .filter((rider) => rider.alive && !resting(rider))
     .map((rider): LightCyclesProposal => {
       const target = stepCell(rider, rider.heading);
       return {
@@ -148,10 +185,7 @@ function moveRiders(state: LightCyclesState): LightCyclesState {
   const stepped = applyMovementStep(state, steered, proposals);
   if (stepped.riders.filter((rider) => rider.alive).length <= 1) return stepped;
   const surgeProposals = stepped.riders
-    .filter(
-      (rider) =>
-        rider.alive && speedPadHeading(stepped, rider) === rider.heading
-    )
+    .filter((rider) => rider.alive && !resting(rider) && surges(stepped, rider))
     .map((rider): LightCyclesProposal => {
       const target = stepCell(rider, rider.heading);
       return {
@@ -187,7 +221,7 @@ function advanceRunning(
   };
   const cadence = movementTicksFor(state.speed, config.movementTicks);
   if (phaseTick % cadence !== 0) return ticked;
-  return finishLightCyclesRound(moveRiders(ticked));
+  return finishLightCyclesRound(finishDrive(moveRiders(ticked)));
 }
 
 function advanceRoundOver(
@@ -279,4 +313,35 @@ export function createLightCyclesInterpolation(
       ? previous
       : gliding(previous, before + elapsed, movementTicks);
   };
+}
+
+function proposeMovement(
+  state: LightCyclesState,
+  steered: readonly LightCyclesRider[],
+  proposals: readonly LightCyclesProposal[]
+) {
+  const active = steered.map((r): LightCyclesRider => {
+    if (
+      !r.drive ||
+      !jump(state, r) ||
+      !proposals.some((p) => p.seat === r.seat)
+    )
+      return r;
+    return { ...r, drive: { ...r.drive, power: 'none' } };
+  });
+  const movement = resolveMovement(
+    state,
+    proposals.map((p) => {
+      const r = present(
+        steered.find((r) => r.seat === p.seat),
+        'rider'
+      );
+      if (!jump(state, r)) return p;
+      return {
+        ...p,
+        ...stepCell(stepDestination(state, r, r.heading), r.heading),
+      };
+    })
+  );
+  return { active, movement };
 }

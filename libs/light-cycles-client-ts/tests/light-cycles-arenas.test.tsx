@@ -81,6 +81,7 @@ test('Warp Portals and Torus render markers and describe their rules', () => {
     'classic',
     'infinite',
     'standard-size',
+    'powers-off',
   ]);
 });
 test('Speedway, Storm Zone and Labyrinth show hazards and describe rules', () => {
@@ -120,4 +121,17 @@ test('Speedway, Storm Zone and Labyrinth show hazards and describe rules', () =>
   expect(
     view.container.querySelectorAll('[data-barrier]').length
   ).toBeGreaterThan(8);
+});
+
+test('arcade controls and pickups appear only for an enabled match', () => {
+  const start: LightCyclesState = {
+    ...lightCyclesStart(3, 3),
+    phase: 'running',
+  };
+  const view = renderArena(start);
+  expect(view.queryByRole('button', { name: 'Boost' })).toBeNull();
+  view.set({ ...start, powers: 'standard' });
+  expect(view.getByRole('button', { name: 'Boost' })).toBeDefined();
+  expect(view.getByRole('button', { name: 'Brake' })).toBeDefined();
+  expect(view.container.querySelectorAll('[data-pickup]')).toHaveLength(6);
 });

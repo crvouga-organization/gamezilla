@@ -1,5 +1,6 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SimulationCodec } from '@pkgs/turn-game-shared-ts/simulation';
+import { driveSchema } from './light-cycles-arcade';
 import {
   LIGHT_CYCLES_SEAT_ORDER,
   LIGHT_CYCLES_SEATS,
@@ -52,7 +53,8 @@ type CourseHeader = Course & { readonly storm?: number | undefined };
 
 function hasExtendedCourse(state: CourseHeader): boolean {
   return Boolean(
-    state.arena ||
+    state.powers ||
+      state.arena ||
       state.torus ||
       state.speed ||
       state.trailLimit !== undefined ||
@@ -79,10 +81,15 @@ function encodeExtendedVersion(state: CourseHeader): string {
   if (state.gates) parts.push('G');
   else if (state.torus) parts.push('W');
   if (state.overtime) parts.push('O');
+  return parts.join('') + encodeModifiers(state);
+}
+function encodeModifiers(state: CourseHeader) {
+  const parts: string[] = [];
   if (state.speed) parts.push(`S${SPEED_TOKENS[state.speed]}`);
   if (state.trailLimit !== undefined) parts.push(`T${state.trailLimit}`);
   if (state.storm !== undefined && state.storm > 0)
     parts.push(`Z${state.storm}`);
+  if (state.powers) parts.push(state.powers === 'standard' ? 'P' : 'X');
   return parts.join('');
 }
 
@@ -132,7 +139,7 @@ function decodePaceHeader(
 
 function decodeExtendedVersion(token: string): CourseHeader | null {
   const match =
-    /^L3(C|A([lpsbt]))?([GW])?(O)?(?:S([ch]))?(?:T([1-9][0-9]*))?(?:Z([1-9][0-9]*))?$/.exec(
+    /^L3(C|A([lpsbt]))?([GW])?(O)?(?:S([ch]))?(?:T([1-9][0-9]*))?(?:Z([1-9][0-9]*))?([PX])?$/.exec(
       token
     );
   if (match === null) return null;
@@ -143,6 +150,12 @@ function decodeExtendedVersion(token: string): CourseHeader | null {
     ...decodeArenaHeader(match[1], match[2]),
     ...decodeEdgeHeader(match[3]),
     ...pace,
+    ...(match[8]
+      ? {
+          powers:
+            match[8] === 'P' ? ('standard' as const) : ('overdrive' as const),
+        }
+      : {}),
     ...(match[4] === 'O' ? { overtime: true } : {}),
     ...(storm !== undefined ? { storm } : {}),
   };
@@ -201,7 +214,7 @@ function seatToken(seat: LightCyclesSeat | 'draw' | null): string {
 
 function encodeRider(rider: LightCyclesRider): string {
   const turns = rider.turns.map((turn) => HEADINGS[turn]).join('');
-  return `${rider.x},${rider.y},${HEADINGS[rider.heading]}${rider.alive ? 1 : 0}${turns}`;
+  return `${rider.x},${rider.y},${HEADINGS[rider.heading]}${rider.alive ? 1 : 0}${turns}${rider.drive ? '~' + JSON.stringify(rider.drive) : ''}`;
 }
 
 function encodeCrash(crash: LightCyclesCrash): string {
@@ -286,6 +299,24 @@ function decodeTurns(token: string): LightCyclesHeading[] | null {
 }
 
 function decodeRider(
+  token: string,
+  seat: LightCyclesSeat
+): LightCyclesRider | null {
+  const [base, extra, ...rest] = token.split('~');
+  if (!base || rest.length) return null;
+  const rider = decodeBasicRider(base, seat);
+  if (!rider || extra === undefined) return rider;
+  if (extra.length > 200) return null;
+  try {
+    const parsed = driveSchema.safeParse(JSON.parse(extra));
+    return parsed.success && JSON.stringify(parsed.data) === extra
+      ? { ...rider, drive: parsed.data }
+      : null;
+  } catch {
+    return null;
+  }
+}
+function decodeBasicRider(
   token: string,
   seat: LightCyclesSeat
 ): LightCyclesRider | null {

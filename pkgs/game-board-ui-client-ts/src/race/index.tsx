@@ -228,14 +228,11 @@ export function TrailRace(props: TrailRaceProps): JSX.Element {
         portals={props.portals}
         speedPads={props.speedPads}
         storm={props.storm}
+        arcade={props.arcade}
         fadingCells={props.fadingCells}
         riders={raceRiders(props)}
         crashes={trailCrashes(props.state)}
-        overlay={
-          props.activity === 'away' || props.state.phase === 'countdown'
-            ? props.report
-            : undefined
-        }
+        overlay={raceOverlay(props)}
         dimmed={props.activity === 'away'}
         enabled={canSteerHere()}
         onDirection={(heading, slot) => props.onSteer(slot, heading)}
@@ -317,4 +314,10 @@ function raceRiders(race: TrailRaceProps) {
     race.names,
     race.preferences.turnPreview
   );
+}
+
+function raceOverlay(race: TrailRaceProps) {
+  return race.activity === 'away' || race.state.phase === 'countdown'
+    ? race.report
+    : undefined;
 }

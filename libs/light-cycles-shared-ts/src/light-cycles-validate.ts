@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { driveSchema } from './light-cycles-arcade';
 import {
   type LightCyclesConfig,
   type LightCyclesRiderCount,
@@ -78,6 +79,7 @@ function validTurns(rider: LightCyclesRider, maxQueuedTurns: number): boolean {
 function validRiders(state: LightCyclesState, config: LightCyclesConfig) {
   const cells = new Set<number>();
   for (const rider of state.riders) {
+    if (!validDrive(state, rider)) return false;
     if (!count(rider.x, 0, state.width - 1)) return false;
     if (!count(rider.y, 0, state.height - 1)) return false;
     const index = rider.y * state.width + rider.x;
@@ -247,4 +249,11 @@ export function isValidLightCyclesState(
     validScores(state) &&
     validPhase(state, config)
   );
+}
+
+function validDrive(state: LightCyclesState, rider: LightCyclesRider) {
+  const d = rider.drive;
+  if (!d) return true;
+  if (!state.powers || !driveSchema.safeParse(d).success) return false;
+  return (d.power === 'ghost' || d.power === 'overdrive') === d.duration > 0;
 }

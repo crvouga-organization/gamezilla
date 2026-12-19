@@ -77,6 +77,7 @@ export function TrailPath(props: {
   return (
     <path
       class={styles['trail']}
+      style={{ '--rider-color': TRAIL_PALETTE.riders[props.index] }}
       data-rider={props.index}
       data-testid={`${props.testId}-trail-${props.index}`}
       data-trail-count={count()}
@@ -96,6 +97,7 @@ export function TrailTip(props: {
     <Show when={tip() !== undefined}>
       <rect
         class={styles['trail']}
+        style={{ '--rider-color': TRAIL_PALETTE.riders[props.rider.index] }}
         data-rider={props.rider.index}
         fill={`url(#${trailPatternId(props.arenaId, props.rider.index)})`}
         x={tip()?.x}
@@ -250,7 +252,7 @@ export function CrashMarker(props: {
         <circle class={styles['impact']} r="0.85" />
         <path
           class={styles['sparks']}
-          d="M0 -1v-.55M1 0h.55M0 1v.55M-1 0h-.55"
+          d="M0 -1v-1.2M1 0h1.1M0 1v1.2M-1 0h-1.1M.8 .8l.83 .83M-.8 -.8l-.83 -.83M-.8 .8l-.83 .83M.8 -.8l.83 -.83"
         />
       </g>
     </g>

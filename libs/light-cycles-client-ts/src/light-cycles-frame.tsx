@@ -256,6 +256,25 @@ function lightCyclesOptions(
     speedOption(readPosition),
     trailsOption(readPosition),
     sizeOption(readPosition),
+    {
+      kind: 'choice',
+      id: 'powers',
+      label: () => t`Power-ups`,
+      default: 'powers-off',
+      options: [
+        { value: 'powers-off', label: () => t`Off` },
+        {
+          value: 'powers-standard',
+          label: () => t`Standard · pickups and boost`,
+        },
+        {
+          value: 'powers-overdrive',
+          label: () => t`Overdrive · faster pickup rotation`,
+        },
+      ],
+      read: (position) => 'powers-' + (readPosition(position)?.powers ?? 'off'),
+      encode: String,
+    },
   ];
 }
 
@@ -267,7 +286,7 @@ function lightCyclesSeats(
       label: t`Wins`,
       value: String(roundWins(readPosition(position), side)),
     }),
-    facts: () => [],
+    facts: (position, side) => roundFacts(readPosition(position), side),
     out: (position, side) => {
       const state = readPosition(position);
       return (
@@ -313,4 +332,24 @@ export function lightCyclesFrame(
       };
     },
   };
+}
+
+function roundFacts(state: LightCyclesState | null, side: GameSide) {
+  if (!state || !(state.phase === 'completed' || state.phase === 'round-over'))
+    return [];
+  const index = state.seats.indexOf(side);
+  const rider = state.riders[index];
+  if (!rider) return [];
+  const cells = state.trails.split(String(index)).length - 1;
+  const stats = [t`${cells} trail cells`];
+  const drive = rider.drive;
+  if (drive) {
+    const seconds = (drive.ticks / LIGHT_CYCLES_CONFIG.tickRate).toFixed(1);
+    stats.push(
+      t`${seconds} s survived`,
+      t`${drive.cutoffs} cutoffs`,
+      t`${drive.used} pickups`
+    );
+  }
+  return stats;
 }

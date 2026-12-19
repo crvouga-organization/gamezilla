@@ -1,5 +1,6 @@
 import type { LayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
 import type {
+  ArcadePanel,
   TrailCrash,
   TrailFadeCell,
   TrailHeading,
@@ -62,6 +63,7 @@ export type TrailRaceProps = {
   readonly portals?: readonly TrailPortal[] | undefined;
   readonly speedPads?: readonly TrailSpeedPad[] | undefined;
   readonly storm?: TrailStorm | undefined;
+  readonly arcade?: ArcadePanel | undefined;
   readonly fadingCells?: readonly TrailFadeCell[] | undefined;
   readonly controls: readonly Rider[];
   readonly canSteer: (side: Rider) => boolean;

@@ -79,6 +79,12 @@ export function roundLabel(state: LightCyclesState) {
   if (state.speed === 'hyper') parts.push(t`Hyper`);
   else if (state.speed === 'chill') parts.push(t`Chill`);
   if (state.trailLimit !== undefined) parts.push(t`Decaying`);
+  return withElimination(state, parts);
+}
+function withElimination(state: LightCyclesState, parts: string[]) {
+  const last = state.crashes.at(-1);
+  if (last && state.phase === 'running')
+    parts.push(t`${riderName(last.seat)} out`);
   return parts.join(' · ');
 }
 

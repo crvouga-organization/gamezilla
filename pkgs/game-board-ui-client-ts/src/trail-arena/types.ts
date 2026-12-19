@@ -60,6 +60,21 @@ export type TrailFadeCell = {
   readonly stage: 0 | 1 | 2;
 };
 
+export type ArcadePanel = {
+  readonly pads: readonly {
+    x: number;
+    y: number;
+    symbol: string;
+    label: string;
+  }[];
+  readonly drivers: readonly {
+    label: string;
+    energy: number;
+    enabled: boolean;
+    activate: (action: 'boost' | 'brake') => void;
+  }[];
+  readonly sparks: readonly { x: number; y: number }[];
+};
 export type TrailArenaProps = TrailControls & {
   /** Round identity lets the follow camera cut directly to the next start. */
   readonly round?: number | undefined;
@@ -89,6 +104,7 @@ export type TrailArenaProps = TrailControls & {
   readonly portals?: readonly TrailPortal[] | undefined;
   readonly speedPads?: readonly TrailSpeedPad[] | undefined;
   readonly storm?: TrailStorm | undefined;
+  readonly arcade?: ArcadePanel | undefined;
   readonly fadingCells?: readonly TrailFadeCell[] | undefined;
   readonly crashes: readonly TrailCrash[];
   readonly overlay?: TrailOverlay | undefined;

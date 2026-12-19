@@ -1,4 +1,9 @@
 import {
+  grinding,
+  initialDrive,
+  pickups,
+} from '@libs/light-cycles-shared-ts/light-cycles-arcade';
+import {
   LIGHT_CYCLES_CONFIG,
   LIGHT_CYCLES_RIDERS,
   lightCyclesConfig,
@@ -18,6 +23,7 @@ import type {
   LightCyclesState,
 } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { lightCyclesGlide } from '@libs/light-cycles-shared-ts/light-cycles-step';
+import { t } from '@lingui/core/macro';
 import { TrailRace } from '@pkgs/game-board-ui-client-ts/race';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -278,13 +284,7 @@ function Arena(props: ArenaProps): JSX.Element {
   const layout = () => courseLayout(props.state);
   return (
     <TrailRace
-      state={{
-        ...props.state,
-        glide: lightCyclesGlide(
-          props.state,
-          movementTicksFor(props.state.speed, config.movementTicks)
-        ),
-      }}
+      state={displayState(props.state)}
       names={LIGHT_CYCLES_RIDERS}
       controls={controlled()}
       activity={activity()}
@@ -293,7 +293,7 @@ function Arena(props: ArenaProps): JSX.Element {
         props.board.simulation,
         controlled()
       )}
-      description={arenaDescription(props.state, controlled())}
+      description={spokenArena(props.state, controlled())}
       report={
         isAway(props.board.simulation) ? awayReport() : roundReport(props.state)
       }
@@ -307,6 +307,7 @@ function Arena(props: ArenaProps): JSX.Element {
       portals={layout()?.portals}
       speedPads={layout()?.speedPads}
       storm={arenaStorm(props.state)}
+      arcade={arcadePanel(props.state, props.board.simulation)}
       fadingCells={fadingTailCells(props.state)}
       preferences={preferences}
       testId={props.board.testId}
@@ -352,4 +353,66 @@ export function LightCyclesBoardView(props: GameBoardProps): JSX.Element {
       {(game) => <Arena state={game()} board={props} />}
     </Show>
   );
+}
+
+function displayState(state: LightCyclesState) {
+  return {
+    ...state,
+    glide: lightCyclesGlide(
+      state,
+      movementTicksFor(state.speed, config.movementTicks)
+    ),
+  };
+}
+function arcadePanel(
+  state: LightCyclesState,
+  simulation: GameSimulationControls | undefined
+) {
+  if (!state.powers) return undefined;
+  const icons = {
+    phase: ['↷', t`Phase`],
+    cut: ['✂', t`Cut`],
+    shield: ['⬡', t`Shield`],
+    ghost: ['◌', t`Ghost`],
+    emp: ['ϟ', t`EMP`],
+    overdrive: ['»', t`Overdrive`],
+    none: ['', ''],
+  } as const;
+  const drivers = state.riders
+    .filter((r) => simulation?.sides.includes(r.seat))
+    .map((r) => {
+      const d = r.drive ?? initialDrive;
+      const effect = d.slow ? t`Slowed` : icons[d.power][1];
+      return {
+        label: LIGHT_CYCLES_RIDERS[r.seat].name + ' ' + effect,
+        energy: d.energy,
+        enabled: isSteerable(state, simulation, r.seat),
+        activate: (drive: 'boost' | 'brake') =>
+          simulation?.onInput(r.seat, {
+            round: state.round,
+            heading: r.heading,
+            drive,
+          }),
+      };
+    });
+  const pads = pickups(state).map((p) => ({
+    ...p,
+    symbol: icons[p.power][0],
+    label: icons[p.power][1],
+  }));
+  return {
+    drivers,
+    pads,
+    sparks: state.riders.filter((r) => r.alive && grinding(state, r)),
+  };
+}
+
+function spokenArena(state: LightCyclesState, sides: readonly GameSide[]) {
+  const description = arenaDescription(state, sides);
+  const panel = arcadePanel(state, undefined);
+  if (!panel) return description;
+  const locations = panel.pads.map(
+    (p) => t`${p.label} at column ${p.x + 1}, row ${p.y + 1}.`
+  );
+  return [description, ...locations].join(' ');
 }

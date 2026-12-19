@@ -15,9 +15,9 @@ import {
   lightCyclesPositionCodec,
   lightCyclesStart,
 } from '@libs/light-cycles-shared-ts/light-cycles-position';
-import { retireLightCyclesRider } from '@libs/light-cycles-shared-ts/light-cycles-retire';
 import {
   finishLightCyclesRound,
+  retireLightCyclesRider,
   startNextLightCyclesRound,
 } from '@libs/light-cycles-shared-ts/light-cycles-round';
 import {
