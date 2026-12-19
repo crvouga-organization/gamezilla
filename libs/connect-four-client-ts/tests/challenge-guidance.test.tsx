@@ -11,6 +11,7 @@ async function mountChallenge(id: string) {
   const [count, setCount] = createSignal(0);
   const [syncKey, setSyncKey] = createSignal(0);
   const [guide, setGuide] = createSignal(false);
+  const [readOnly, setReadOnly] = createSignal(false);
   const complete = () => step.reachedGoal?.(position(), count()) ?? false;
   let prompt: string | null | undefined;
   const play = (action: string) => {
@@ -32,7 +33,7 @@ async function mountChallenge(id: string) {
           moveCount={count()}
           syncKey={syncKey()}
           complete={complete()}
-          readOnly={false}
+          readOnly={readOnly()}
           showGuide={guide()}
           onAction={play}
           onGuide={() => {}}
@@ -47,7 +48,17 @@ async function mountChallenge(id: string) {
     await settled();
   };
   const drop = (column: number) => tap('column-' + column);
-  return { view, step, complete, drop, tap, setGuide, prompt: () => prompt };
+  return {
+    view,
+    step,
+    complete,
+    drop,
+    tap,
+    setGuide,
+    setReadOnly,
+    syncKey,
+    prompt: () => prompt,
+  };
 }
 
 test('crossing lines explains the defense, lets Red retry and confirms the alternative finish', async () => {
@@ -123,3 +134,57 @@ for (const column of [1, 2])
       view.unmount();
     }
   });
+
+test('an extra match decider allows hints and retries without recording any course move', async () => {
+  const { view, tap, syncKey, complete, setReadOnly } =
+    await mountChallenge('pop-out-defense');
+  const press = async (id: string) => {
+    view.getByTestId(id).click();
+    await settled();
+  };
+  const prompt = () => view.getByTestId('series-prompt').textContent;
+  try {
+    setReadOnly(true);
+    await settled();
+    expect(view.queryByTestId('practice-series')).toBeNull();
+    setReadOnly(false);
+    await settled();
+    await press('practice-series');
+    expect(view.getByRole('dialog').textContent).toContain('Tied 1–1');
+    await press('series-board-column-4');
+    expect(prompt()).toContain('drop in column 8');
+    await press('series-board-pop');
+    await press('series-board-column-8');
+    expect(prompt()).toContain('drop in column 4');
+    await press('series-help');
+    expect(view.getByTestId('series-board-column-6')).toHaveAccessibleName(
+      /Suggested move.*Pop bottom disc from column 6/
+    );
+    await press('series-board-column-6');
+    expect(prompt()).toContain('stopped both winning drops');
+    expect(view.getByTestId('series-board-cell-5')).toHaveAttribute(
+      'data-disc',
+      '2'
+    );
+    expect(view.getByTestId('series-board-cell-13')).toHaveAttribute(
+      'data-disc',
+      '0'
+    );
+    await press('series-help');
+    expect(prompt()).toContain('Stop both threats');
+    expect(view.getByTestId('series-board-cell-5')).toHaveAttribute(
+      'data-disc',
+      '1'
+    );
+    await press('series-close');
+    expect(view.queryByRole('dialog')).toBeNull();
+    expect(complete()).toBe(false);
+    expect(syncKey()).toBe(0);
+    await tap('pop');
+    await tap('column-1');
+    expect(complete()).toBe(true);
+    expect(view.queryByTestId('practice-series')).toBeNull();
+  } finally {
+    view.unmount();
+  }
+});

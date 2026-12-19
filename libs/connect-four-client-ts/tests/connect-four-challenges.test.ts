@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
+import { decodeConnectFour } from '@libs/connect-four-shared-ts/connect-four';
 import { connectFourRules as rules } from '@libs/connect-four-shared-ts/connect-four-rules';
 import { tacticalChallenges } from '../src/connect-four-challenges';
+import { seriesDefense } from '../src/connect-four-defenses';
 import { connectFourLesson } from '../src/connect-four-lesson';
 
 test('either forcing continuation wins and invalid moves are rejected', () => {
@@ -62,6 +64,43 @@ for (const [id, answers, winningReply] of [
         expect(step.play(start, invalid, 0)).toBeNull();
     }
   );
+
+test('the extra 8×7 series is tied after two rounds and only the middle pop saves the match', () => {
+  expect(connectFourLesson.map((step) => step.id)).not.toContain(
+    seriesDefense.id
+  );
+  const start = seriesDefense.initial();
+  const game = decodeConnectFour(start);
+  expect(game.round).toBe(3);
+  expect(game.scores).toEqual([1, 1]);
+  expect(game.config).toEqual({ board: '8x7', mode: 'pop-out', targetWins: 2 });
+  expect(game.turn).toBe(1);
+  const legal = rules.legal(start);
+  expect(legal).toHaveLength(12);
+  for (const action of legal) {
+    const next = rules.play(start, action, '', []);
+    if (!next) throw new Error('Invalid move ' + action);
+    expect(next.winner).toBeNull();
+    const wins = rules
+      .legal(next.position)
+      .filter(
+        (reply) =>
+          rules.play(next.position, reply, next.history, [action])?.winner ===
+          'black'
+      );
+    const saved = action === 'p82:p5';
+    if (saved) expect(wins).toEqual([]);
+    else if (action.endsWith('3')) expect(wins).toEqual(['p82:7']);
+    else if (action.endsWith('7')) expect(wins).toEqual(['p82:3']);
+    else expect(wins).toEqual(['p82:3', 'p82:7']);
+    expect(seriesDefense.play(start, action, 0)).toBe(
+      saved ? next.position : null
+    );
+    expect(seriesDefense.reachedGoal?.(next.position, 1)).toBe(saved);
+  }
+  expect(seriesDefense.play(start, 'p71:p5', 0)).toBeNull();
+  expect(seriesDefense.play(start, 'p82:p5', 1)).toBeNull();
+});
 
 test('the parity exercise rejects the support blunder and forces the last column open', () => {
   const step = tacticalChallenges.find((s) => s.id === 'odd-row');
