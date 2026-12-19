@@ -9,7 +9,7 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
-import type { Entry } from './study-book';
+import type { Entry, TrainingSide } from './study-book';
 import type { Rehearsal, Session, StudyState } from './study-session';
 
 export const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -113,6 +113,73 @@ function begin(open: Open, rehearsal: Rehearsal) {
   });
 }
 
+export function LineResults(props: { entry: Entry }): JSX.Element {
+  return (
+    <Show when={props.entry.training}>
+      {(training) => (
+        <Narrative purpose="metadata">
+          {[
+            training().white &&
+              (training().white === 'mastered'
+                ? t`Mastered as White`
+                : t`Needs review as White`),
+            training().black &&
+              (training().black === 'mastered'
+                ? t`Mastered as Black`
+                : t`Needs review as Black`),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </Narrative>
+      )}
+    </Show>
+  );
+}
+
+function TrainingSummary(props: {
+  entries: readonly Entry[];
+  side: TrainingSide;
+  review: () => void;
+}): JSX.Element {
+  const count = (status: 'mastered' | 'review') =>
+    props.entries.filter((entry) => entry.training?.[props.side] === status)
+      .length;
+  const name = () => (props.side === 'white' ? t`White` : t`Black`);
+  return (
+    <Show when={count('mastered') + count('review')}>
+      <Section purpose="pair">
+        <Narrative purpose="metadata">
+          <Trans>
+            {name()} · {count('mastered')} mastered · {count('review')} to
+            review
+          </Trans>
+        </Narrative>
+        <Show when={count('review')}>
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={t`Review as ${name()}`}
+            run={props.review}
+          />
+        </Show>
+      </Section>
+    </Show>
+  );
+}
+
+function trainingEntries(
+  entries: readonly Entry[],
+  replies: boolean,
+  review?: TrainingSide
+) {
+  return entries.filter(
+    (entry) =>
+      (!review || entry.training?.[review] === 'review') &&
+      entry.actions.length > Number(replies) &&
+      trace(entry.position, entry.actions, 'rehearsal').length > 0
+  );
+}
+
 export function RehearsalStart(props: {
   entries: readonly Entry[];
   position: string;
@@ -120,12 +187,8 @@ export function RehearsalStart(props: {
 }): JSX.Element {
   const black = () => props.position.split(' ')[1] === 'b';
   const [unavailable, setUnavailable] = createSignal(false);
-  const start = (replies: boolean) => {
-    const remaining = props.entries.filter(
-      (entry) =>
-        entry.actions.length > Number(replies) &&
-        trace(entry.position, entry.actions, 'rehearsal').length > 0
-    );
+  const start = (replies: boolean, review?: TrainingSide) => {
+    const remaining = trainingEntries(props.entries, replies, review);
     setUnavailable(!remaining.length);
     begin(props.open, { remaining, total: remaining.length, replies });
   };
@@ -137,8 +200,8 @@ export function RehearsalStart(props: {
         </Narrative>
         <Narrative purpose="metadata">
           <Trans>
-            Play through the lines from this starting position. Each line counts
-            once you finish it without hints or mistakes in this run.
+            Finish a variation without hints or mistakes to master it. Review
+            repeats lines that needed help, separately for each side.
           </Trans>
         </Narrative>
         <Section purpose="tools">
@@ -155,6 +218,16 @@ export function RehearsalStart(props: {
             />
           </Show>
         </Section>
+        <TrainingSummary
+          entries={props.entries}
+          side="white"
+          review={() => start(black(), 'white')}
+        />
+        <TrainingSummary
+          entries={props.entries}
+          side="black"
+          review={() => start(!black(), 'black')}
+        />
         <Show when={unavailable()}>
           <Narrative purpose="instruction" update="event">
             <Trans>No playable variations for this side.</Trans>
@@ -188,7 +261,7 @@ export function RehearsalProgress(props: {
             ? t`Retry to count this line.`
             : state.done()
               ? t`Continue with a different variation.`
-              : t`Play any remaining saved continuation.`}
+              : t`Play any remaining variation in this run.`}
       </Narrative>
     </>
   );

@@ -15,7 +15,7 @@ import {
   type StudyBook,
   validLineName,
 } from './study-book';
-import { trace } from './study-lines';
+import { LineResults, trace } from './study-lines';
 import {
   COMMENT_LIMIT,
   EMPTY_NOTE,
@@ -286,6 +286,7 @@ export function SavedRow(props: {
         <Narrative purpose="label">{entry.lineName}</Narrative>
       </Show>
       <Narrative purpose="instruction">{notation}</Narrative>
+      <LineResults entry={entry} />
       <Switch>
         <Match when={mode() === 'name'}>
           <LineName entry={entry} book={props.puzzle.book} cancel={cancel} />

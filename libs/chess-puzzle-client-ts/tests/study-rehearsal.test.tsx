@@ -2,13 +2,13 @@ import { expect, test } from 'bun:test';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';
-import { importPgn } from '../src/study-pgn';
+import { START } from '../src/study-lines';
+import { exportStudy, importPgn } from '../src/study-pgn';
 import { session, studyView } from './study-view';
 
 const source = '1. e4! {Centre} e5 (1... c5 2. d4) 2. Nf3 (2. Bc4) *';
 
-async function rehearsal(side: 'White' | 'Black', pgn = source) {
-  const kv = chessSavedKv({});
+function controls(kv = chessSavedKv({})) {
   const view = studyView(kv);
   const click = (text: string) => {
     view.getByText(text).click();
@@ -36,6 +36,12 @@ async function rehearsal(side: 'White' | 'Black', pgn = source) {
     view.clock.advance(480);
     flush();
   };
+  return { kv, view, click, details, move, reply };
+}
+
+async function rehearsal(side: 'White' | 'Black', pgn = source) {
+  const current = controls();
+  const { click, view, details } = current;
   await details();
   click('Import or export PGN');
   fireEvent.input(view.getByRole('textbox', { name: 'Study PGN' }), {
@@ -45,7 +51,7 @@ async function rehearsal(side: 'White' | 'Black', pgn = source) {
   click('Import and analyze');
   await details();
   click('Play as ' + side);
-  return { kv, view, click, details, move, reply };
+  return current;
 }
 
 test('rehearse every variation, count clean lines only and preserve the annotated study', async () => {
@@ -87,7 +93,12 @@ test('rehearse every variation, count clean lines only and preserve the annotate
     view.unmount();
   }
   const restored = await session(kv);
-  expect(restored.book.entries()).toEqual(importPgn(source) ?? []);
+  expect(restored.book.entries()).toEqual(
+    (importPgn(source) ?? []).map((line) => ({
+      ...line,
+      training: { white: 'mastered' },
+    }))
+  );
   restored.close();
 });
 
@@ -189,5 +200,157 @@ test('count lines ending in a draw but exclude continuations after it', async ()
     expect(view.getByText('All variations complete!')).toBeTruthy();
   } finally {
     view.unmount();
+  }
+});
+
+test('a hint on a shared prefix marks only the played branch and review clears it across reloads', async () => {
+  const run = await rehearsal('White');
+  try {
+    run.click('Hint');
+    run.move('e2e4');
+    run.reply();
+    run.move('f1c4');
+    expect(run.view.getByText('Retry line')).toBeTruthy();
+  } finally {
+    run.view.unmount();
+  }
+  const review = controls(run.kv);
+  try {
+    await review.details();
+    expect(
+      review.view.getByText('White · 0 mastered · 1 to review')
+    ).toBeTruthy();
+    expect(review.view.queryByText('Review as Black')).toBeNull();
+    review.click('Review as White');
+    expect(review.view.getByText('0 of 1 variations mastered')).toBeTruthy();
+    review.move('e2e4');
+    review.reply();
+    review.move('g1f3');
+    expect(review.view.getByText(/No remaining line follows Nf3/)).toBeTruthy();
+    review.move('f1c4');
+    review.click('Retry line');
+    review.move('e2e4');
+    review.reply();
+    review.move('f1c4');
+    expect(review.view.getByText('All variations complete!')).toBeTruthy();
+  } finally {
+    review.view.unmount();
+  }
+  const after = controls(run.kv);
+  try {
+    await after.details();
+    expect(
+      after.view.getByText('White · 1 mastered · 0 to review')
+    ).toBeTruthy();
+    expect(after.view.queryByText('Review as White')).toBeNull();
+    after.click('Saved lines (3)');
+    expect(after.view.getAllByText('Mastered as White')).toHaveLength(1);
+  } finally {
+    after.view.unmount();
+  }
+  const restored = await session(run.kv);
+  try {
+    const entries = restored.book.entries();
+    expect(exportStudy(entries)).toBe(exportStudy(importPgn(source) ?? []));
+    expect(entries.find((line) => line.training)?.actions.at(-1)).toBe('f1c4');
+  } finally {
+    restored.close();
+  }
+});
+
+test('misses persist immediately and the same moves have separate results by side and starting FEN', async () => {
+  const custom = START.replace(/1$/, '24');
+  const pgn = '1. e4 e5 *\n[SetUp "1"]\n[FEN "' + custom + '"]\n\n24. e4 e5 *';
+  const run = await rehearsal('Black', pgn);
+  try {
+    run.move('c7c5');
+    expect(run.view.getByText(/No remaining line follows c5/)).toBeTruthy();
+  } finally {
+    run.view.unmount();
+  }
+  const restored = controls(run.kv);
+  try {
+    await restored.details();
+    expect(
+      restored.view.getByText('Black · 0 mastered · 1 to review')
+    ).toBeTruthy();
+    restored.click('Play as White');
+    restored.move('e2e4');
+    restored.reply();
+    restored.click('Analyze');
+    await restored.details();
+    expect(
+      restored.view.getByText('White · 1 mastered · 0 to review')
+    ).toBeTruthy();
+    restored.click('Review as Black');
+    expect(restored.view.getByText('Black to move')).toBeTruthy();
+    restored.move('e7e5');
+    expect(restored.view.getByText('All variations complete!')).toBeTruthy();
+  } finally {
+    restored.view.unmount();
+  }
+  const saved = await session(run.kv);
+  try {
+    const entries = saved.book.entries();
+    expect(entries).toHaveLength(2);
+    expect(entries.find((line) => line.position === START)?.training).toEqual({
+      white: 'mastered',
+      black: 'mastered',
+    });
+    expect(
+      entries.find((line) => line.position === custom)?.training
+    ).toBeUndefined();
+  } finally {
+    saved.close();
+  }
+});
+
+test('leaving at an ambiguous mistake does not assign a result to either sibling', async () => {
+  const run = await rehearsal('White', '1. e4 (1. d4) *');
+  try {
+    run.move('g1f3');
+    expect(run.view.getByText(/No remaining line follows Nf3/)).toBeTruthy();
+  } finally {
+    run.view.unmount();
+  }
+  const saved = await session(run.kv);
+  try {
+    expect(saved.book.entries()).toEqual(importPgn('1. e4 (1. d4) *') ?? []);
+  } finally {
+    saved.close();
+  }
+});
+
+test('extending a mastered line retains its name and notes but requires practicing the new moves', async () => {
+  const run = await rehearsal('White', '1. e4! {Centre} *');
+  try {
+    run.move('e2e4');
+    expect(run.view.getByText('All variations complete!')).toBeTruthy();
+  } finally {
+    run.view.unmount();
+  }
+  const saved = await session(run.kv);
+  try {
+    const line = saved.book.entries()[0];
+    if (!line) throw new Error('missing saved line');
+    expect(line.training?.white).toBe('mastered');
+    saved.book.rename(line, 'My opening');
+    flush();
+    expect(saved.book.importLines(importPgn('1. e4 e5 2. Nf3 *') ?? [])).toBe(
+      true
+    );
+    flush();
+    expect(saved.book.entries()[0]?.training).toBeUndefined();
+    expect(saved.book.entries()).toEqual([
+      {
+        result: 'branch',
+        position: START,
+        notes: { 1: { comment: 'Centre', nags: [1] } },
+        actions: ['e2e4', 'e7e5', 'g1f3'],
+        lineName: 'My opening',
+      },
+    ]);
+  } finally {
+    saved.close();
   }
 });

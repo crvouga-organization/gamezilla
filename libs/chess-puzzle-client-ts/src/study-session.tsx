@@ -6,7 +6,7 @@ import {
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { createMemo, createSignal, onCleanup } from 'solid-js';
+import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
 import {
   continuations,
   type Entry,
@@ -217,10 +217,37 @@ function attemptPractice(args: {
     });
 }
 
+function useTraining(
+  state: LineState,
+  feedback: ReturnType<typeof useFeedback>,
+  book: StudyBook
+) {
+  const run = state.rehearsal;
+  if (!run) return;
+  const identified = () => {
+    const assisted = feedback.assisted();
+    if (!assisted && !feedback.done()) return undefined;
+    const path = state.path();
+    const candidates = run.remaining.filter((entry) => startsWith(entry, path));
+    const entry = candidates[0];
+    if (!entry || candidates.length !== 1) return undefined;
+    return { entry, assisted, black: state.flipped() };
+  };
+  createEffect(identified, (result) => {
+    if (result)
+      book.train(
+        result.entry,
+        result.black ? 'black' : 'white',
+        result.assisted ? 'review' : 'mastered'
+      );
+  });
+}
+
 function useDrill(state: LineState, book: StudyBook, practice: boolean) {
   const cues = useGameCuePort();
   const reply = useReply(state);
   const feedback = useFeedback(state, book);
+  useTraining(state, feedback, book);
   const interactive = () =>
     !reply.waiting() && !feedback.done() && state.moves().length < MAX_PLIES;
   const attempt = (action: string) => {

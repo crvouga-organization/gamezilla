@@ -7,7 +7,7 @@ import {
   type KvStateCodec,
 } from '@pkgs/kv-root-shared-ts/kv-state-codec';
 import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { createSignal } from 'solid-js';
+import { createSignal, untrack } from 'solid-js';
 import { play, type StudyMove } from './study-lines';
 import {
   indexNotes,
@@ -21,7 +21,10 @@ import {
 } from './study-notes';
 
 export type StudyPath = Pick<PracticeLine, 'position' | 'actions'>;
+export type TrainingSide = 'white' | 'black';
+type Outcome = 'mastered' | 'review';
 export type Entry = StudyPath & {
+  readonly training?: Readonly<Partial<Record<TrainingSide, Outcome>>>;
   readonly notes?: Notes;
   readonly lineName?: string;
   readonly result: 'branch' | 'retry' | 'solved';
@@ -57,7 +60,25 @@ function isEntry(value: unknown): value is Entry {
   );
 }
 
+function validTraining(value: unknown) {
+  return (
+    !!value &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    Object.entries(value).every(
+      ([side, status]) =>
+        (side === 'white' || side === 'black') &&
+        (status === 'mastered' || status === 'review')
+    )
+  );
+}
+
 function validDetails(value: object, result: unknown, plies: number) {
+  if (
+    'training' in value &&
+    (result !== 'branch' || !validTraining(value.training))
+  )
+    return false;
   if (
     'lineName' in value &&
     (result !== 'branch' || !validLineName(value.lineName))
@@ -230,6 +251,23 @@ export function continuations(
   return [...choices].flatMap((action) => play(fen, action) ?? []);
 }
 
+function recordTraining(
+  book: readonly Entry[],
+  path: StudyPath,
+  side: TrainingSide,
+  status: Outcome
+) {
+  const match = book.find(
+    (item) => item.result === 'branch' && sameLine(item, path)
+  );
+  if (!match || match.training?.[side] === status) return book;
+  return book.map((item) =>
+    item === match
+      ? { ...item, training: { ...item.training, [side]: status } }
+      : item
+  );
+}
+
 export function useStudyBook() {
   const persistent = useKvOptional() !== undefined;
   const [ready, setReady] = createSignal(!persistent);
@@ -256,6 +294,11 @@ export function useStudyBook() {
         return false;
       if (next !== current) write(next);
       return true;
+    },
+    train: (path: StudyPath, side: TrainingSide, status: Outcome) => {
+      const current = untrack(entries);
+      const next = recordTraining(current, path, side, status);
+      if (next !== current) write(next);
     },
     annotate: (path: StudyPath, note: MoveNote) =>
       write((book) => editNote(book, path, note)),
