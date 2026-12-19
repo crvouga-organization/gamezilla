@@ -1,6 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type Card, distinctCards, parseCards } from './hearts-cards';
+import { scoreLimit } from './hearts-limits';
 import { RememberedReads } from './hearts-read-cache';
 import {
   applyHeartsChoice,
@@ -172,9 +173,7 @@ function consistent(position: HeartsPosition): boolean {
   const rules = positionRules(position);
   if (position.deal < 1 || position.deal > 9999) return false;
   if (rules.format === 'single') return validSingle(position);
-  const over = position.scores.some(
-    (score) => score >= targetScore(rules.format)
-  );
+  const over = position.scores.some((score) => score >= scoreLimit(rules));
   return (
     over === (position.phase === 'done') && consistentPhase(position, rules)
   );

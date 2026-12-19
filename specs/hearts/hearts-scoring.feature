@@ -2,6 +2,7 @@
 Feature: Score deals and decide who wins Hearts
   When a deal's 13 tricks are taken, every player wants the penalty points counted the same way for everyone and the Hearts game to be over at the agreed score, so the lowest score fairly wins.
   These examples use classic scoring. The diamond jack bonus applies after any moon or sun adjustment, and a pending scoring choice belongs only to the shooter.
+  Private tables can set a target from 1 to 999 or finish after a single deal. Selecting a preset restores its usual target.
   In review, when one scoring trick escaped a sweep, the last player can see which legal card would have won it.
 
   Background:

@@ -7,6 +7,7 @@ import {
   SUITS,
   suitOf,
 } from '@libs/hearts-shared-ts/hearts-cards';
+import { cardsPerPass } from '@libs/hearts-shared-ts/hearts-limits';
 import {
   decodeHearts,
   type HeartsPosition,
@@ -257,7 +258,8 @@ function passCenter(
   const rules = positionRules(position);
   const instruction = passInstructionTo(
     rules.passing === 'none' ? 'hold' : passDirection(position.deal),
-    passRecipient(view.board.position, view.viewer, view.nameOf)
+    passRecipient(view.board.position, view.viewer, view.nameOf),
+    cardsPerPass(rules)
   );
   const now =
     view.board.commitment === null

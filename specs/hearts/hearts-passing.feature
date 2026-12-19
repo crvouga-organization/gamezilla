@@ -1,6 +1,7 @@
 @domain:hearts
 Feature: Pass three cards
   When a deal has passing, each player wants to choose three cards to pass in secret and receive three in return, so every player can improve their hand without anyone learning what was passed until it arrives.
+  Private tables can pass one to four cards or skip passing. Three is the default. Only the player who submitted a pass can review its cards and coaching notes.
 
   Background:
     Given Alice, Bob, Carol and Dave are playing Hearts as South, West, North and East

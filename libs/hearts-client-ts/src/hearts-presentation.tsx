@@ -24,7 +24,11 @@ function everyScoreLevel(position: string): boolean {
 
 function drawTargetDescription(position: string): string {
   const decoded = decodeHearts(position);
-  const format = decoded === null ? 'classic' : positionRules(decoded).format;
+  const rules = decoded && positionRules(decoded);
+  if (rules?.target)
+    return t`The table reached its target with all four scores tied.`;
+  const format = rules?.format;
+  if (format === 'single') return t`All four scores are tied after one deal.`;
   if (format === 'spot')
     return t`A score reached 500 with every player on the same score.`;
   if (format === 'quick')
@@ -44,6 +48,8 @@ export const heartsPresentation: GameClientPresentation = {
   sideLabel: heartsSeatName,
   frame: heartsFrame,
   endingDescription: (reason) => {
+    if (reason === 'target score')
+      return t`The table reached its target. The lowest score wins.`;
     if (reason === 'single deal')
       return t`All 13 tricks are complete. The lowest score wins.`;
     if (reason === 'spot score')
@@ -62,6 +68,7 @@ export const heartsPresentation: GameClientPresentation = {
   },
   endingLabel: (reason) =>
     reason === HEARTS_REASON ||
+    reason === 'target score' ||
     reason === 'single deal' ||
     reason === 'spot score' ||
     reason === 'quick score'

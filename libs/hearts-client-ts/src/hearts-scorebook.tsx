@@ -20,6 +20,7 @@ import {
 import { t } from '@lingui/core/macro';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { cardName, heartsSeatName } from './hearts-copy';
+import { passNotes } from './hearts-guide';
 
 function finalCards(before: HeartsPosition, action: string) {
   if (before.phase === 'moon') return before.plays;
@@ -91,11 +92,34 @@ function critique(game: HeartsPosition, seat: ReturnType<typeof seatOfSide>) {
     missedSweep(game, seat) ?? dodge(game, seat, playedBy(game, seat)) ?? ''
   );
 }
+function passReview(
+  moves: NonNullable<GameBoardProps['replayMoves']>,
+  side: GameBoardProps['orientation'],
+  choices: GameBoardProps['privateChoices']
+) {
+  const notes = new Map<number, string>();
+  for (const choice of choices ?? []) {
+    if (choice.side !== side) continue;
+    const before = decodeHearts(moves[choice.ply]?.before ?? '');
+    const hand = parseCards(choice.hand);
+    const cards = parseCards(choice.commitment);
+    if (before?.phase !== 'pass' || !hand || !cards) continue;
+    const names = cards.map(cardName).join(', ');
+    notes.set(
+      before.deal,
+      [t`You passed ${names}.`, ...passNotes(hand, cards)].join(' ')
+    );
+  }
+  return notes;
+}
+
 export function scorebook(
   moves: GameBoardProps['replayMoves'],
-  side: GameBoardProps['orientation']
+  side: GameBoardProps['orientation'],
+  choices?: GameBoardProps['privateChoices']
 ) {
   if (!moves) return undefined;
+  const passes = passReview(moves, side, choices);
   const rows = moves.flatMap((move) => {
     const after = decodeHearts(move.after);
     const before = decodeHearts(move.before);
@@ -110,7 +134,9 @@ export function scorebook(
       {
         label: t`Deal ${number}`,
         scores: after.scores,
-        note: critique(complete, seatOfSide(side)),
+        note: [passes.get(number), critique(complete, seatOfSide(side))]
+          .filter(Boolean)
+          .join(' '),
       },
     ];
   });

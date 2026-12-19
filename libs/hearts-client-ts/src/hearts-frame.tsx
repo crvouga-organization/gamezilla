@@ -1,3 +1,4 @@
+import { cardsPerPass, scoreLimit } from '@libs/hearts-shared-ts/hearts-limits';
 import {
   decodeHearts,
   passDirection,
@@ -61,11 +62,20 @@ function extraRuleLabels(
   return extras;
 }
 
+function customTarget(target: number, format: string) {
+  return format === 'spot' ? t`Spot · Play to ${target}` : t`Play to ${target}`;
+}
+
 function targetSummary(text: string): string {
   const rules = rulesOf(text);
-  const base = baseTarget(rules?.format ?? 'classic');
+  const base = rules?.target
+    ? customTarget(rules.target, rules.format)
+    : baseTarget(rules?.format ?? 'classic');
   if (rules === null) return base;
   const extras = extraRuleLabels(rules);
+  const count = cardsPerPass(rules);
+  if (rules.passing !== 'none' && count !== 3)
+    extras.push(count === 1 ? t`Pass one card` : t`Pass ${count} cards`);
   return extras.length === 0 ? base : `${base} · ${extras.join(' · ')}`;
 }
 
@@ -162,6 +172,32 @@ export const heartsFrame: GameFrame<JSX.Element> = {
       ],
       read: (position) => (rulesOf(position)?.rotateLead ? 'rotate' : 'clubs'),
       encode: (value) => 'lead:' + value,
+    },
+    {
+      kind: 'count',
+      id: 'target',
+      label: () => t`Target score (except one deal)`,
+      min: 1,
+      max: 999,
+      default: 100,
+      read: (text) => {
+        const r = rulesOf(text);
+        return r ? scoreLimit(r) : 100;
+      },
+      encode: (n) => 'g' + String(n),
+    },
+    {
+      kind: 'count',
+      id: 'pass-count',
+      label: () => t`Cards per pass`,
+      min: 1,
+      max: 4,
+      default: 3,
+      read: (text) => {
+        const r = rulesOf(text);
+        return r ? cardsPerPass(r) : 3;
+      },
+      encode: (n) => 'p' + String(n),
     },
   ],
   target: targetSummary,

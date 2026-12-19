@@ -5,6 +5,7 @@ import {
   parseCards,
   writeCards,
 } from '@libs/hearts-shared-ts/hearts-cards';
+import { cardsPerPass } from '@libs/hearts-shared-ts/hearts-limits';
 import {
   decodeHearts,
   passDirection,
@@ -80,6 +81,11 @@ function isPassing(position: string): boolean {
   return decodeHearts(position)?.phase === 'pass';
 }
 
+function passSize(text: string) {
+  const game = decodeHearts(text);
+  return game ? cardsPerPass(positionRules(game)) : 3;
+}
+
 function passShown(
   props: GameBoardProps,
   chosen: readonly Card[],
@@ -89,6 +95,7 @@ function passShown(
   const cards =
     props.commitment === null ? chosen : (parseCards(props.commitment) ?? []);
   return {
+    size: passSize(props.position),
     label: passHeadingTo(
       directionOf(props.position),
       props.commitment !== null,
@@ -154,15 +161,16 @@ function passButton(
   onActivate: () => void
 ): DealAction {
   const { chosen, sending } = pass;
+  const count = passSize(props.position);
   return {
     label: sending
       ? t`Passing your cards…`
       : passActionTo(directionOf(props.position), pass.recipient),
     status:
-      chosen.length === 3 && !sending
-        ? t`3 of 3 chosen. Unselect a card to choose another.`
-        : t`${chosen.length} of 3 chosen`,
-    enabled: chosen.length === 3,
+      chosen.length === count && !sending
+        ? t`${count} of ${count} chosen. Unselect a card to choose another.`
+        : t`${chosen.length} of ${count} chosen`,
+    enabled: chosen.length === count,
     pending: sending,
     testId: `${props.testId}-pass`,
     onActivate,
@@ -202,9 +210,13 @@ function moonPrompt(board: GameBoardProps): MoonChoicePrompt | undefined {
   };
 }
 
-function togglePassCard(cards: readonly Card[], card: Card): readonly Card[] {
+function togglePassCard(
+  count: number,
+  cards: readonly Card[],
+  card: Card
+): readonly Card[] {
   if (cards.includes(card)) return cards.filter((other) => other !== card);
-  return cards.length < 3 ? [...cards, card] : cards;
+  return cards.length < count ? [...cards, card] : cards;
 }
 
 function playAction(
@@ -263,7 +275,8 @@ function usePassSelection(props: GameBoardProps, confirmPlay: () => boolean) {
       } else if (isCard(card)) setPicked((now) => (now === card ? null : card));
       return;
     }
-    if (isCard(card)) setSelected((now) => togglePassCard(now, card));
+    if (isCard(card))
+      setSelected((now) => togglePassCard(passSize(props.position), now, card));
   };
   const playPicked = (): void => {
     const card = picked();
@@ -423,7 +436,7 @@ function useTable(props: GameBoardProps) {
 
 /**
  * The Hearts table: four seats around the trick, the viewer nearest, and
- * the viewer's own hand. While passing, three cards are chosen and passed
+ * the viewer's own hand. While passing, cards are chosen and passed
  * together; while playing, a card the rules allow is played at once, and
  * one they refuse says why. A watcher sees the table and no hand.
  */
@@ -438,7 +451,11 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
   );
   return (
     <HeartsDeal
-      book={scorebook(props.replayMoves, props.orientation)}
+      book={scorebook(
+        props.replayMoves,
+        props.orientation,
+        props.privateChoices
+      )}
       diamondDeck={view.diamondDeck()}
       guide={tableGuide(table, props.hand)}
       revision={props.position}

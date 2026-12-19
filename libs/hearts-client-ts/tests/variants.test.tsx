@@ -115,7 +115,7 @@ test('Shooter Choice renders interactive add and subtract controls for the moon 
   expect(actions).toEqual(['moon:sub', 'moon:add']);
 });
 
-test('heartsFrame exposes all seven house-rule option groups and summarizes them in target', () => {
+test('heartsFrame exposes all nine house-rule option groups and summarizes them in target', () => {
   expect(heartsFrame.options.map((option) => option.id)).toEqual([
     'format',
     'jack',
@@ -124,6 +124,8 @@ test('heartsFrame exposes all seven house-rule option groups and summarizes them
     'passing',
     'breaking',
     'lead',
+    'target',
+    'pass-count',
   ]);
   const summary = heartsFrame.target?.(
     encodeHearts({
@@ -167,4 +169,37 @@ test('replay identifies the only missed scoring trick from the last seat', () =>
   expect(scorebook(moves, 'black')?.rows[0]?.note).not.toContain(
     'missed points'
   );
+});
+
+test('a private pass critique is visible for its own seat and deal only', () => {
+  const moves = [
+    {
+      label: 'Pass',
+      before: 'hearts:1:pass:0,0,0,0:-::-',
+      after: 'hearts:1:play:0,0,0,0:0::-',
+    },
+    {
+      label: 'End',
+      before: 'hearts:1:play:0,0,0,0:0::-',
+      after: 'hearts:2:pass:13,4,6,3:-::13,4,6,3',
+    },
+    {
+      label: 'End',
+      before: 'hearts:2:play:13,4,6,3:0::-',
+      after: 'hearts:3:pass:26,14,6,6:-::13,10,0,3',
+    },
+  ];
+  const choices = [
+    {
+      ply: 0,
+      side: 'white' as const,
+      hand: '6CACTDASAH',
+      commitment: '6CACTD',
+    },
+  ];
+  const rows = scorebook(moves, 'white', choices)?.rows;
+  expect(rows?.[0]?.note).toContain('Passing clears clubs');
+  expect(rows?.[0]?.note).toContain('High spades');
+  expect(rows?.[1]?.note).toBe('');
+  expect(scorebook(moves, 'black', choices)?.rows[0]?.note).toBe('');
 });

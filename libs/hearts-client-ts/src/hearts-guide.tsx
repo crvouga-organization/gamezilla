@@ -19,7 +19,7 @@ import { t } from '@lingui/core/macro';
 import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
 import { heartsSeatName, suitName } from './hearts-copy';
 
-function passNotes(held: readonly Card[], chosen: readonly Card[]) {
+export function passNotes(held: readonly Card[], chosen: readonly Card[]) {
   const keep = held.filter((c) => !chosen.includes(c));
   const notes: string[] = [];
   for (const suit of SUITS) {
