@@ -19,11 +19,9 @@ export type ApiWorkerEnv = {
   DATABASE_URL?: string;
   BILLING_PROVIDER?: string;
   ADS_ENABLED?: string;
-  APPLIXIR_ADS_TXT?: string;
-  APPLIXIR_API_KEY?: string;
-  APPLIXIR_GAME_ID?: string;
-  APPLIXIR_CALLBACK_SECRET?: string;
-  REWARD_PLAYER_URL?: string;
+  ADSENSE_H5_ENABLED?: string;
+  ADMOB_ANDROID_UNIT?: string;
+  ADMOB_IOS_UNIT?: string;
   ADSENSE_CLIENT_ID?: string;
   S3_ACCESS_KEY_ID?: string;
   S3_SECRET_ACCESS_KEY?: string;

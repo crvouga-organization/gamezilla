@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createHash } from 'node:crypto';
+import { generateKeyPairSync, sign } from 'node:crypto';
 import { CLIENT_CONFIG_TABLES } from '@libs/app-config-shared-ts/tables';
 import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
 import { billingSubscriptions } from '@libs/billing-shared-ts/tables';
@@ -27,29 +27,38 @@ const ticket = '06729b01-b217-41c1-b61e-c4eba5ccdd46';
 const tid = 'transaction1';
 const now = Date.parse('2026-12-19T11:30:00Z');
 
-test('only the signed player ticket and transaction authorize a reward', () => {
-  const cfg = {
-    key: 'example',
-    game: '123',
-    secret: 'fixture',
-    player: 'https://example.org',
-  };
-  const signature = createHash('md5')
-    .update('example123' + ticket + tid + 'fixture')
-    .digest('hex');
-  const q = new URLSearchParams({
-    gameApiKey: cfg.key,
-    gameId: cfg.game,
-    userId: ticket,
-    tid,
-    signature,
-  });
-  expect(verifiedCompletion(q, cfg)).toEqual({ ticket, tid });
-  for (const field of ['gameApiKey', 'gameId', 'userId', 'tid', 'signature']) {
-    const changed = new URLSearchParams(q);
-    changed.set(field, 'other');
-    expect(verifiedCompletion(changed, cfg)).toBeNull();
-  }
+const unit = 'ca-app-pub-1234567890123456/1234567890';
+const { publicKey, privateKey } = generateKeyPairSync('ec', {
+  namedCurve: 'prime256v1',
+});
+const pem = publicKey.export({ format: 'pem', type: 'spki' }).toString();
+function signedCallback(id: string) {
+  const raw =
+    'ad_network=123&ad_unit=1234567890&custom_data=' +
+    id +
+    '&reward_amount=3&reward_item=games&timestamp=123&transaction_id=' +
+    tid;
+  return (
+    raw +
+    '&signature=' +
+    sign('sha256', Buffer.from(raw), privateKey).toString('base64url') +
+    '&key_id=9'
+  );
+}
+test('AdMob requires the configured unit and a valid signature over the exact query', async () => {
+  const raw = signedCallback(ticket);
+  const check = (query: string) =>
+    verifiedCompletion(query, [unit], async () => new Map([['9', pem]]));
+  expect(await check(raw)).toEqual({ ticket, tid });
+  for (const value of [
+    raw.replace('1234567890', '1234567891'),
+    raw.replace(ticket, ticket.toUpperCase()),
+    raw.replace(tid, 'another'),
+    raw.replace('=games', '=coins'),
+    raw + '0',
+    'custom_data=' + ticket + '&' + raw,
+  ])
+    expect(await check(value)).toBeNull();
 });
 
 test('the last game unlocks one ticket shared across devices and a grant is credited once', async () => {
@@ -101,37 +110,15 @@ test('the last game unlocks one ticket shared across devices and a grant is cred
   }
 });
 
-async function signedCallback(res: Response, secret: string) {
-  const body: unknown = await res.json();
-  if (
-    !body ||
-    typeof body !== 'object' ||
-    !('url' in body) ||
-    typeof body.url !== 'string'
-  )
-    throw new Error('missing player');
-  expect(body.url).not.toContain(secret);
-  expect(body.url).not.toContain(ACCOUNT_ID);
-  const userId = new URLSearchParams(new URL(body.url).hash.slice(1)).get(
-    'ticket'
-  );
-  if (!userId) throw new Error('missing ticket');
-  const signature = createHash('md5')
-    .update('public123' + userId + tid + secret)
-    .digest('hex');
-  return (
-    '/rewards/callback?' +
-    new URLSearchParams({
-      gameApiKey: 'public',
-      gameId: '123',
-      userId,
-      tid,
-      signature,
-    })
-  );
-}
+const settings = {
+  ADSENSE_CLIENT_ID: 'ca-pub-1234567890123456',
+  ADSENSE_H5_ENABLED: 'true',
+  ADMOB_ANDROID_UNIT: unit,
+  ADMOB_IOS_UNIT: unit.slice(0, -1) + '1',
+};
+const secretStore = new RecordSecretStore(settings);
 
-test('only an exhausted free session gets a player URL and signed callbacks credit that account once', async () => {
+test('only an exhausted free session gets an offer and signed callbacks credit that account once', async () => {
   await withTicketFixture(async ({ store }) => {
     const db = store.sqlClient;
     await reconcileSqliteSchema(
@@ -145,23 +132,14 @@ test('only an exhausted free session gets a player URL and signed callbacks cred
     );
     const at = new Date(store.clock.now()).toISOString();
     const app = createRewardApp();
-    const start = () =>
-      app.request('/rewards/start', {
+    const start = (platform = 'web') =>
+      app.request('/rewards/start?platform=' + platform, {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + SESSION_BEARER },
       });
-    const secret = 's'.repeat(36);
-    const settings = {
-      APPLIXIR_ADS_TXT: 'applixir.com, fixture, DIRECT',
-      APPLIXIR_API_KEY: 'public',
-      APPLIXIR_GAME_ID: '123',
-      APPLIXIR_CALLBACK_SECRET: secret,
-      REWARD_PLAYER_URL: 'https://ads.example.org/',
-    };
-    const secretStore = new RecordSecretStore(settings);
     const invalid = new RecordSecretStore({
       ...settings,
-      REWARD_PLAYER_URL: 'https://ads.example.org/?private=1',
+      ADMOB_ANDROID_UNIT: 'invalid',
     });
     await apiRequestAsyncLocalStorage.run(
       { ...store, secretStore: invalid },
@@ -173,7 +151,13 @@ test('only an exhausted free session gets a player URL and signed callbacks cred
       expect((await app.request('/rewards/ready')).status).toBe(503);
     });
     await apiRequestAsyncLocalStorage.run(
-      { ...store, secretStore },
+      {
+        ...store,
+        secretStore,
+        http: {
+          fetch: async () => Response.json({ keys: [{ keyId: 9, pem }] }),
+        },
+      },
       async () => {
         expect((await app.request('/rewards/ready')).status).toBe(200);
         expect(
@@ -191,13 +175,31 @@ test('only an exhausted free session gets a player URL and signed callbacks cred
         await db.run(sql`DELETE FROM billing_subscriptions WHERE id='sub'`);
         const res = await start();
         expect(res.status).toBe(200);
-        const callback = await signedCallback(res, secret);
+        const offer = await res.json();
+        expect(offer.placement).toBe(settings.ADSENSE_CLIENT_ID);
+        const mobile = await (await start('android')).json();
+        expect(mobile).toEqual({ ticket: offer.ticket, placement: unit });
+        const web = (body: string) =>
+          app.request('/rewards/web', {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + SESSION_BEARER },
+            body,
+          });
+        expect((await web('wrong')).status).toBe(403);
+        const callback = '/rewards/callback?' + signedCallback(mobile.ticket);
         expect((await app.request(callback)).status).toBe(200);
         expect((await app.request(callback)).status).toBe(200);
         expect(await db.query(rewardRows(ACCOUNT_ID))).toEqual([
           { amount: 3, consumed_at: at },
         ]);
+        expect((await web(offer.ticket)).status).toBe(204);
+        expect(await db.query(rewardRows(ACCOUNT_ID))).toHaveLength(1);
+        for (let i = 15; i < 18; i++)
+          await db.run(sql`INSERT INTO chess_multiplayer_games
+(id,match_id,white_id,black_id,outcome,created_at,updated_at)
+VALUES (${String(i)},${String(i)},${ACCOUNT_ID},'bob','draw',${at},${at})`);
         expect((await start()).status).toBe(409);
+        expect((await start('ios')).status).toBe(200);
       }
     );
   });

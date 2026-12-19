@@ -452,7 +452,7 @@ test('the updater POST reads only the matching native version without forwarding
 });
 
 test('web sellers retain AdSense and mobile sellers carry only the approved reward block', async () => {
-  const sellers = 'applixir.com, fixture, DIRECT';
+  const sellers = 'google.com, pub-1234567890123457, DIRECT, f08c47fec0942fa0';
   const env: AppWorkerEnv = {
     ASSETS: {
       fetch: async () => {
@@ -460,7 +460,7 @@ test('web sellers retain AdSense and mobile sellers carry only the approved rewa
       },
     },
     ADSENSE_CLIENT_ID: 'ca-pub-1234567890123456',
-    APPLIXIR_ADS_TXT: sellers,
+    ADMOB_ANDROID_UNIT: 'ca-app-pub-1234567890123457/1234567890',
   };
   for (const path of ['/ads.txt', '/app-ads.txt']) {
     const res = await worker.fetch(
@@ -470,7 +470,7 @@ test('web sellers retain AdSense and mobile sellers carry only the approved rewa
     );
     const body = await res.text();
     expect(res.status).toBe(200);
-    expect(body).toContain(sellers);
+    expect(body.includes(sellers)).toBe(path === '/app-ads.txt');
     expect(body.includes('pub-1234567890123456')).toBe(path === '/ads.txt');
   }
 });

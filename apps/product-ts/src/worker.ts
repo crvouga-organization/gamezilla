@@ -1,6 +1,9 @@
 import api from '@apps/product-api-ts/server';
 import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
-import { rewardSellers } from '@libs/app-root-shared-ts/reward-sellers';
+import {
+  mobileSeller,
+  webSeller,
+} from '@libs/app-root-shared-ts/reward-sellers';
 import type {
   ExecutionContext,
   ExportedHandler,
@@ -37,12 +40,17 @@ export default {
       return api.fetch(request, env, ctx);
     }
     if (path === '/ads.txt' || path === '/app-ads.txt') {
-      const publisher = env.ADSENSE_CLIENT_ID;
-      const lines = rewardSellers(env.APPLIXIR_ADS_TXT);
-      if (path === '/ads.txt' && publisher && /^ca-pub-\d{16}$/.test(publisher))
-        lines.unshift(
-          `google.com, ${publisher.slice(3)}, DIRECT, f08c47fec0942fa0`
-        );
+      const lines = [
+        ...new Set(
+          (path === '/ads.txt'
+            ? [webSeller(env.ADSENSE_CLIENT_ID)]
+            : [
+                mobileSeller(env.ADMOB_ANDROID_UNIT),
+                mobileSeller(env.ADMOB_IOS_UNIT),
+              ]
+          ).filter(Boolean)
+        ),
+      ];
       return Promise.resolve(
         lines.length
           ? new Response(lines.join('\n') + '\n', {
@@ -64,9 +72,31 @@ export default {
         })
       );
     }
-    return serveAsset(request, env.ASSETS, async (request) => {
+    const result = serveAsset(request, env.ASSETS, async (request) => {
       const store = await retainedAssetStore(env, createGlobalHttpClient());
       return store === null ? null : serveRetainedAsset(request, store);
+    });
+    if (env.ADSENSE_H5_ENABLED !== 'true' || !webSeller(env.ADSENSE_CLIENT_ID))
+      return result;
+    return result.then((response) => {
+      const policy = response.headers.get('content-security-policy');
+      if (
+        !policy ||
+        !response.headers.get('content-type')?.startsWith('text/html') ||
+        path === '/sso-callback'
+      )
+        return response;
+      const headers = new Headers(response.headers);
+      const sources =
+        ' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://www.google.com';
+      headers.set(
+        'content-security-policy',
+        policy.replace(
+          /(script|frame|connect|img|media)-src [^;]*/g,
+          (directive) => directive + sources
+        )
+      );
+      return new Response(response.body, { status: response.status, headers });
     });
   },
   scheduled: api.scheduled,

@@ -90,7 +90,7 @@ Then('the app is ready to take payment notices', async (w) => {
 });
 
 Then(
-  'the app is ready for ad rewards and refuses unsigned rewards and requests without an account',
+  'the app is ready for ad rewards and refuses unsigned mobile rewards and requests without an account',
   async (w) => {
     const base = w.origins.api + '/api/rewards';
     const ready = await w.http.fetch(base + '/ready');
@@ -108,13 +108,12 @@ Then(
 );
 
 Then(
-  'the separate ad player lists an approved seller and offers a choice to watch',
+  'the public site lists the approved web and mobile ad sellers',
   async (w) => {
-    await checkRewardPlayer(
-      w.http,
-      w.origins,
-      await liveSecretOrEmpty(w, 'REWARD_PLAYER_URL'),
-      await liveSecretOrEmpty(w, 'APPLIXIR_ADS_TXT')
-    );
+    await checkRewardPlayer(w.http, w.origins, [
+      await liveSecretOrEmpty(w, 'ADSENSE_CLIENT_ID'),
+      await liveSecretOrEmpty(w, 'ADMOB_ANDROID_UNIT'),
+      await liveSecretOrEmpty(w, 'ADMOB_IOS_UNIT'),
+    ]);
   }
 );

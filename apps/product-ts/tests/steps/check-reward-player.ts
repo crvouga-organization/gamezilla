@@ -1,46 +1,17 @@
 import { expect } from 'bun:test';
-import { rewardSellers } from '@libs/app-root-shared-ts/reward-sellers';
+import {
+  mobileSeller,
+  webSeller,
+} from '@libs/app-root-shared-ts/reward-sellers';
 import type { EnvOrigins } from '@libs/infra-shared-ts/env-file';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 
 export async function checkRewardPlayer(
   http: HttpClient,
   origins: EnvOrigins,
-  address: string,
-  approved: string
+  [client, android, ios]: [string, string, string]
 ) {
-  const player = new URL(address);
-  if (
-    player.protocol !== 'https:' ||
-    player.username ||
-    player.password ||
-    player.search ||
-    player.hash ||
-    [origins.web, origins.api, origins.apex].some(
-      (origin) => new URL(origin).hostname === player.hostname
-    )
-  )
-    throw new Error(
-      'Use a separate HTTPS player host without credentials, query or fragment.'
-    );
-  const page = await http.fetch(player.href, { redirect: 'error' });
-  expect(page.status).toBe(200);
-  expect(page.headers.get('content-type')).toMatch(/^text\/html\b/i);
-  const html = await page.text();
-  for (const marker of [
-    'applixir-ad-container',
-    'initializeAndOpenPlayer',
-    'https://cdn.applixir.com/applixir.app.v6.1.0.js',
-    'adStatusCallbackFn',
-    'adErrorCallbackFn',
-    'id="watch"',
-    'button.onclick',
-  ])
-    expect(html).toContain(marker);
-  const expected = rewardSellers(approved);
-  expect(expected.length).toBeGreaterThan(0);
   for (const file of [
-    new URL('/ads.txt', player),
     new URL('/app-ads.txt', origins.apex),
     new URL('/ads.txt', origins.apex),
   ]) {
@@ -56,7 +27,15 @@ export async function checkRewardPlayer(
     }
     expect(sellers.status).toBe(200);
     expect(sellers.headers.get('content-type')).toMatch(/^text\/plain\b/i);
-    const records = rewardSellers(await sellers.text());
-    for (const record of expected) expect(records).toContain(record);
+    const records = (await sellers.text()).split(/\r?\n/).map((s) => s.trim());
+    const expected =
+      file.pathname === '/ads.txt'
+        ? [webSeller(client)]
+        : [mobileSeller(android), mobileSeller(ios)];
+    expect(expected).not.toContain(null);
+    for (const record of expected) {
+      if (!record) throw new Error('Missing seller');
+      expect(records).toContain(record);
+    }
   }
 }

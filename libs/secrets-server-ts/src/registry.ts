@@ -68,34 +68,20 @@ const ADSENSE_CLIENT_ID = new Secret({
 export const SECRETS: readonly Secret[] = [
   PRODUCT_IDENTITY_JSON,
   ADSENSE_CLIENT_ID,
-  ...[
-    'APPLIXIR_ADS_TXT',
-    'APPLIXIR_API_KEY',
-    'APPLIXIR_GAME_ID',
-    'APPLIXIR_CALLBACK_SECRET',
-    'REWARD_PLAYER_URL',
-  ].map(
+  ...['ADSENSE_H5_ENABLED', 'ADMOB_ANDROID_UNIT', 'ADMOB_IOS_UNIT'].map(
     (name) =>
       new Secret({
         name,
         optional: true,
         pushToApiWorker: true,
-        hint: 'AppLixir rewarded games configuration',
+        hint: 'Google rewarded games configuration',
         validate: async ({ secretValue }) => {
           if (
-            name === 'REWARD_PLAYER_URL' &&
-            new URL(secretValue).protocol !== 'https:'
+            name === 'ADSENSE_H5_ENABLED'
+              ? !['true', 'false'].includes(secretValue)
+              : !/^ca-app-pub-\d{16}\/\d{10}$/.test(secretValue)
           )
-            throw new Error('The reward player requires HTTPS.');
-          if (
-            name === 'APPLIXIR_CALLBACK_SECRET' &&
-            secretValue.trim().length < 32
-          )
-            throw new Error(
-              'Use at least 32 characters for the callback secret.'
-            );
-          if (!secretValue.trim())
-            throw new Error('Reward configuration cannot be blank.');
+            throw new Error('Invalid Google reward configuration.');
         },
       })
   ),

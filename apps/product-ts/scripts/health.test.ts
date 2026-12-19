@@ -319,7 +319,7 @@ test('production policy checks reject malformed settings and same-version plan d
   expect(() => checkPlanPolicy({ ...policy, restrictions: {} }, now)).toThrow();
 });
 
-test('reward readiness rejects shared hosts, incomplete players and unrelated sellers without requesting ads', async () => {
+test('reward readiness checks each Google seller without requesting ads', async () => {
   const { checkRewardPlayer } = await import(
     '../tests/steps/check-reward-player'
   );
@@ -328,85 +328,19 @@ test('reward readiness rejects shared hosts, incomplete players and unrelated se
     api: 'https://api.example.org',
     apex: 'https://example.org',
   };
-  const url = 'https://rewards.example.org/';
-  const calls: string[] = [];
-  let markup = readFileSync(
-    join(REPO_ROOT, 'apps/product-ts/reward-player/index.html'),
-    'utf8'
-  );
-  const approved = 'applixir.com, fixture, DIRECT\nexample.org, 123, RESELLER';
-  let sellers = approved;
-  const http = {
-    async fetch(input: RequestInfo | URL, init?: RequestInit) {
-      const apex = String(input).startsWith(origins.apex + '/');
-      expect(init?.redirect).toBe(apex ? 'manual' : 'error');
-      calls.push(String(input));
-      if (apex)
-        return Response.redirect(
-          String(input).replace(origins.apex, origins.web),
-          301
-        );
-      const list = String(input).endsWith('ads.txt');
-      return new Response(list ? sellers : markup, {
-        headers: { 'content-type': list ? 'text/plain' : 'text/html' },
-      });
-    },
-  };
-  for (const invalid of [
-    ...Object.values(origins),
-    'http://rewards.example.org',
-    url + '?key=invalid',
-    url + '#test',
-    'https://example:example@rewards.example.org/',
-  ]) {
-    await expect(
-      checkRewardPlayer(http, origins, invalid, approved)
-    ).rejects.toThrow();
-  }
-  expect(calls).toEqual([]);
-  await checkRewardPlayer(http, origins, url, approved);
-  expect(calls).toEqual([
-    url,
-    url + 'ads.txt',
-    origins.apex + '/app-ads.txt',
-    origins.web + '/app-ads.txt',
-    origins.apex + '/ads.txt',
-    origins.web + '/ads.txt',
-  ]);
-  sellers = 'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0';
-  await expect(
-    checkRewardPlayer(http, origins, url, approved)
-  ).rejects.toThrow();
-  markup = '<html>Welcome</html>';
-  await expect(
-    checkRewardPlayer(http, origins, url, approved)
-  ).rejects.toThrow();
-});
-
-test('the player release is bound to the rewards host and includes only public seller records', async () => {
-  const { playerRelease } = await import('./prepare-reward-player');
-  const env = {
-    API_URL: 'https://api.example.org',
-    REWARD_PLAYER_URL: 'https://rewards.example.org/',
-    APPLIXIR_GAME_ID: 'game',
-    APPLIXIR_API_KEY: 'fixture-key',
-    APPLIXIR_CALLBACK_SECRET: 'fixture-private'.repeat(4),
-    APPLIXIR_ADS_TXT:
-      '# private comment\napplixir.com, 432, DIRECT\nexample.org, 12, RESELLER',
-  };
-  const build = playerRelease(env);
-  expect(build.config.routes).toEqual([
-    { pattern: 'rewards.example.org', custom_domain: true },
-  ]);
-  expect(build.sellers).toBe(
-    'applixir.com, 432, DIRECT\nexample.org, 12, RESELLER\n'
-  );
-  expect(JSON.stringify(build)).not.toContain('fixture');
-  for (const override of [
-    { REWARD_PLAYER_URL: env.API_URL },
-    { APPLIXIR_ADS_TXT: 'example.org, 12, RESELLER' },
-    { APPLIXIR_ADS_TXT: 'applixir.com, <YOUR_SELLER_ID>, DIRECT' },
-    { APPLIXIR_CALLBACK_SECRET: '' },
-  ])
-    expect(() => playerRelease({ ...env, ...override })).toThrow();
+  const unit = 'ca-app-pub-1234567890123456/1234567890';
+  const check = (client: string) =>
+    checkRewardPlayer(
+      {
+        fetch: async () =>
+          new Response(
+            'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0',
+            { headers: { 'content-type': 'text/plain' } }
+          ),
+      },
+      origins,
+      [client, unit, unit]
+    );
+  await check('ca-pub-1234567890123456');
+  await expect(check('ca-pub-1234567890123457')).rejects.toThrow();
 });

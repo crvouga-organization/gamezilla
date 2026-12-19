@@ -13,9 +13,9 @@ terms:
   - term: ad reward
     definition: >-
       Three extra matched game starts shared across a free account's devices
-      and games until midnight UTC. The ad company must confirm completion
-      of the chosen ad for the current offer. Only one reward can come from
-      an offer, even if the company sends the confirmation more than once.
+      and games until midnight UTC. Mobile rewards require a signed
+      confirmation. A web reward relies on the device and is limited
+      to the first offer each day. Each offer pays at most once.
     forms: [ad rewards]
     published: true
 

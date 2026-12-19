@@ -26,27 +26,31 @@ Feature: Payments
 
   Rule: A person with a free account can choose an ad reward after using today's matched games
     No counter-example: the team checks readiness from outside, including refusals.
-    On the web, Android and iOS the person chooses whether to open a separate
-    player on the web. Opening it never starts a video automatically. The
-    person can decline, return to the game, wait until midnight UTC or choose
-    Plus when available. The player explains the three starts and their expiry
-    before playback. Unavailable ads, declined consent, a skip or closing
-    before completion do not change the allowance. A game already started
-    continues even if the player or payment company is unavailable.
+    A free member can choose to watch an ad for three more matched games
+    until midnight UTC, wait for the reset or choose Plus where available.
+    No ad starts automatically. A skip, dismissal, missing consent or
+    unavailable ad earns nothing. A game already started continues.
+    Guests and Plus members never receive offers.
 
-    Each offer belongs to one free account for the current UTC day. Neither
-    guests nor Plus members receive offers. A person must be connected to
-    request one. Simultaneous requests on two devices share the same offer.
-    Only an authentic completion from the ad company for that offer can
-    credit the account. The player receives no account identifier or private
-    signing information. A repeated confirmation, a second completion of
-    the same offer or reuse of a previous confirmation for another offer
-    cannot add games. A confirmation arriving after midnight earns nothing.
+    An online request after the last available start creates one offer
+    shared across devices for that account, day and number of games earned.
+    Only one completion can credit an offer. A duplicate delivery, a reused
+    transaction or a completion after midnight cannot add games.
 
-    The separate player must open directly over a secure connection.
-    Every approved seller must be listed on the player site and on the
-    public site for web and mobile. Adding the ad reward must preserve
-    existing web sellers. A missing or incomplete list fails readiness.
+    On Android and iOS, AdMob must sign the offer, transaction and reward
+    of three games for a configured ad unit. The app never grants games
+    from a device notification alone. Only an opaque offer goes to Google.
+    After using the three games the person can earn another mobile reward.
+
+    On the web, AdSense H5 Games must be approved and explicitly enabled.
+    The device reports completion after viewing. Google does not sign
+    this report. A person could imitate it, so only the first offer each
+    day can be claimed on the web, by the signed-in owner alone. A mobile
+    reward on that offer also closes it on the web. Web reports do not
+    count as verified mobile deliveries in the service objective.
+
+    The public site lists the AdSense publisher for web ads and both
+    AdMob publishers for mobile ads. A missing seller fails readiness.
     The team checks the approved sellers, consent choices,
     privacy disclosures and eligibility for each store. On each platform
     they use approved test ads to check refusal, completion, return to play
@@ -55,5 +59,5 @@ Feature: Payments
     this evidence.
 
     Scenario: The rewarded ad player is ready in production
-      Then the app is ready for ad rewards and refuses unsigned rewards and requests without an account
-      And the separate ad player lists an approved seller and offers a choice to watch
+      Then the app is ready for ad rewards and refuses unsigned mobile rewards and requests without an account
+      And the public site lists the approved web and mobile ad sellers

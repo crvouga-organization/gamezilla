@@ -11,62 +11,33 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { t } from '@lingui/core/macro';
 import { useHttpClient } from '@pkgs/http-client-client-ts/solid';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import {
-  useOpenExternalUrl,
-  useRouter,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { createEffect, createSignal } from 'solid-js';
 
+import { rewardProvider } from './reward-provider';
+import { playH5Reward } from './wall-h5-reward';
 export function useGameReward(
   denial: () => Decision | null,
   online: () => boolean
 ) {
   const canEarn = useCanEarnMatchedGames();
   const me = useMyId();
-  const auth = useClientRequestAuth();
-  const freshToken = useGetFreshAuthToken();
-  const http = useHttpClient();
-  const config = useConfigService();
-  const open = useOpenExternalUrl();
+  const { load, play } = useRewardRequests();
+  const [busy, setBusy] = createSignal(false);
   const router = useRouter();
   const subscribe = useDecision(PERMISSION.billingSubscribe);
   const [failed, setFailed] = createSignal(false);
   const limited = () => canEarn() && denial()?.reason === 'quota_exhausted';
-  const [offer, setOffer] = createSignal<{ owner: string; url: string } | null>(
-    null
-  );
-  const load = async (owner: string) => {
-    try {
-      setFailed(false);
-      const sessionToken = await freshToken();
-      if (!sessionToken || owner !== me()) return null;
-      const response = await http.fetch(
-        new URL('/api/rewards/start', config.getApiUrl()).href,
-        {
-          method: 'POST',
-          headers: clientAuthHeaders({ ...auth, sessionToken }),
-          body: '{}',
-        }
-      );
-      if (!response.ok) return null;
-      const body: unknown = await response.json();
-      if (
-        !body ||
-        typeof body !== 'object' ||
-        !('url' in body) ||
-        typeof body.url !== 'string' ||
-        new URL(body.url).protocol !== 'https:'
-      )
-        return null;
-      return { owner, url: body.url };
-    } catch {
-      return null;
-    }
-  };
+  const [offer, setOffer] = createSignal<{
+    owner: string;
+    ticket: string;
+    placement: string;
+  } | null>(null);
   createEffect(
     () => limited() && online() && me(),
     (owner) => {
       setOffer(null);
+      setFailed(false);
       if (!owner) return;
       let active = true;
       void load(owner).then((value) => {
@@ -88,7 +59,7 @@ export function useGameReward(
         : undefined,
     body: () =>
       failed()
-        ? t`The ad could not open. Try again or come back at midnight UTC.`
+        ? t`The ad or reward could not be completed. Try again or come back at midnight UTC.`
         : t`Your daily games reset at midnight UTC. Plus includes unlimited matched games.`,
     watch: () => {
       if (!limited() || !online()) return undefined;
@@ -98,9 +69,80 @@ export function useGameReward(
         label: t`Watch an ad for 3 more games today`,
         onPress: () => {
           setFailed(false);
-          void open(current.url).catch(() => setFailed(true));
+          if (busy() || current !== offer() || me() !== current.owner) return;
+          setBusy(true);
+          void play(current)
+            .then(() => {
+              if (current === offer()) setOffer(null);
+            })
+            .catch(() => setFailed(true))
+            .finally(() => setBusy(false));
         },
       };
     },
   };
+}
+
+function useRewardRequests() {
+  const me = useMyId();
+  const auth = useClientRequestAuth();
+  const freshToken = useGetFreshAuthToken();
+  const http = useHttpClient();
+  const config = useConfigService();
+  const provider = rewardProvider();
+  const load = async (owner: string) => {
+    try {
+      const sessionToken = await freshToken();
+      if (!sessionToken || owner !== me()) return null;
+      const response = await http.fetch(
+        new URL(
+          '/api/rewards/start?platform=' + (provider?.platform ?? 'web'),
+          config.getApiUrl()
+        ).href,
+        {
+          method: 'POST',
+          headers: clientAuthHeaders({ ...auth, sessionToken }),
+          body: '{}',
+        }
+      );
+      if (!response.ok) return null;
+      const body: unknown = await response.json();
+      if (
+        !body ||
+        typeof body !== 'object' ||
+        !('ticket' in body) ||
+        typeof body.ticket !== 'string' ||
+        !('placement' in body) ||
+        typeof body.placement !== 'string'
+      )
+        return null;
+      return { owner, ticket: body.ticket, placement: body.placement };
+    } catch {
+      return null;
+    }
+  };
+  const play = async (current: {
+    owner: string;
+    placement: string;
+    ticket: string;
+  }) => {
+    if (provider) {
+      await provider.play(current.placement, current.ticket);
+      return;
+    }
+    await playH5Reward(current.placement);
+    const sessionToken = await freshToken();
+    if (!sessionToken || me() !== current.owner)
+      throw new Error('Session changed');
+    const response = await http.fetch(
+      new URL('/api/rewards/web', config.getApiUrl()).href,
+      {
+        method: 'POST',
+        headers: clientAuthHeaders({ ...auth, sessionToken }),
+        body: current.ticket,
+      }
+    );
+    if (!response.ok) throw new Error('Reward unavailable');
+  };
+  return { load, play };
 }

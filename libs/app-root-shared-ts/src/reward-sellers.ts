@@ -1,29 +1,14 @@
-export function rewardSellers(block: string | undefined): string[] {
-  if (!block?.trim()) return [];
-  const records: string[] = [];
-  let direct = false;
-  for (const line of block.split(/\r?\n/)) {
-    const content = line.split('#')[0]?.trim();
-    if (!content) continue;
-    const parts = content.split(',').map((part) => part.trim());
-    const [domain, id, relation, authority] = parts;
-    if (
-      !domain ||
-      !/^[\w.-]+\.[a-z]+$/i.test(domain) ||
-      !id ||
-      !/^[\w.:-]+$/.test(id) ||
-      !relation ||
-      !/^(DIRECT|RESELLER)$/i.test(relation) ||
-      parts.length > 4 ||
-      (authority !== undefined && !/^[\w-]+$/.test(authority))
-    )
-      return [];
-    if (
-      domain.toLowerCase() === 'applixir.com' &&
-      relation.toUpperCase() === 'DIRECT'
-    )
-      direct = true;
-    records.push(parts.join(', '));
-  }
-  return direct ? [...new Set(records)] : [];
+export function mobileSeller(unit: string | undefined) {
+  const match = /^ca-app-(pub-\d{16})\/\d{10}$/.exec(unit ?? '');
+  return match && match[1] !== 'pub-3940256099942544'
+    ? googleSeller(match[1] ?? '')
+    : null;
+}
+export function googleSeller(id: string) {
+  return 'google.com, ' + id + ', DIRECT, f08c47fec0942fa0';
+}
+export function webSeller(client: string | undefined) {
+  return client && /^ca-pub-\d{16}$/.test(client)
+    ? googleSeller(client.slice(3))
+    : null;
 }
