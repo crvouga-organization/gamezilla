@@ -357,3 +357,7 @@ export const ThroughTheMiddle = playablePuzzle(
   'through-the-middle',
   JSON.stringify({ v: 1, played: null, score: null })
 );
+export const TwoLetterPowerPlays = playablePuzzle(
+  'two-letter-power-plays',
+  JSON.stringify({ v: 1, played: null, score: null })
+);

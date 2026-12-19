@@ -514,6 +514,134 @@
       ]
     },
     {
+      "id": "two-letter-power-plays",
+      "title": "Two-letter power plays",
+      "description": "Build parallel words and score both crossings with a single pair of letters.",
+      "difficulty": "Easy",
+      "puzzles": [
+        {
+          "id": "two-letter-refusal",
+          "title": "Refusal",
+          "description": "Play just below AT to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................AT................................................................................................................",
+          "rack": "ORNS",
+          "target": 8,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-preposition",
+          "title": "Preposition",
+          "description": "Play just below BE to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................BE................................................................................................................",
+          "rack": "TRAS",
+          "target": 10,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-inside",
+          "title": "Inside",
+          "description": "Play just below HE to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................HE................................................................................................................",
+          "rack": "NRIS",
+          "target": 11,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-higher",
+          "title": "Higher",
+          "description": "Play just below NO to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................NO................................................................................................................",
+          "rack": "PRUS",
+          "target": 12,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-start-moving",
+          "title": "Start moving",
+          "description": "Play just below AM to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................AM................................................................................................................",
+          "rack": "ORGS",
+          "target": 14,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-belonging",
+          "title": "Belonging",
+          "description": "Play just below BE to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................BE................................................................................................................",
+          "rack": "FROS",
+          "target": 16,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-together",
+          "title": "Together",
+          "description": "Play just below AN to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................AN................................................................................................................",
+          "rack": "ERWS",
+          "target": 20,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-former-partner",
+          "title": "Former partner",
+          "description": "Play just below DO to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................DO................................................................................................................",
+          "rack": "XRES",
+          "target": 23,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-draft-animal",
+          "title": "Draft animal",
+          "description": "Play just below GO to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................GO................................................................................................................",
+          "rack": "XROS",
+          "target": 23,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-beside",
+          "title": "Beside",
+          "description": "Play just below AM to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................AM................................................................................................................",
+          "rack": "YRBS",
+          "target": 24,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-chopping-tool",
+          "title": "Chopping tool",
+          "description": "Play just below BE to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................BE................................................................................................................",
+          "rack": "XRAS",
+          "target": 24,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-possession",
+          "title": "Possession",
+          "description": "Play just below HO to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................HO................................................................................................................",
+          "rack": "YRMS",
+          "target": 25,
+          "witness": ["play:g9=2.h9=0"]
+        }
+      ]
+    },
+    {
       "id": "high-value-letters",
       "title": "High-value letters",
       "description": "Deploy J, Q, X, Z, and K cleanly without leaving them stranded on your rack.",
