@@ -178,6 +178,7 @@ export function registerMembershipRecheck(
   registry.register(
     defineOutboxConsumer({
       id: MEMBERSHIP_RECHECK_CONSUMER,
+      delivery: 'background',
       on: membershipRecheckDue,
       prepare: (ctx, payload) =>
         prepareRecheck(providers, payload, ctx.clock.now()),

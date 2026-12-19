@@ -58,6 +58,7 @@ export function registerCheckoutSettlement(
 ): void {
   registry.register({
     id: CHECKOUT_SETTLEMENT_CONSUMER,
+    delivery: 'background',
     on: checkoutSettlementDue,
     handler: async (ctx, checkout) => {
       const provider = providers?.byId.get(checkout.provider);

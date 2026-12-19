@@ -18,6 +18,7 @@ import { noticeOpponent, sendTurnNotice } from './multiplayer-turn-notice';
 export function createMultiplayerTurnReminderConsumer(rules: TurnGames) {
   return defineOutboxConsumer({
     id: 'chess.multiplayer-turn-reminder',
+    delivery: 'unshared',
     on: MultiplayerTurnReminderDue,
     async handler({ tx, clock, createId }, payload) {
       const game = await new MultiplayerGameRepository(tx).byId(payload.gameId);

@@ -224,6 +224,7 @@ export function registerPrivacyConsumers(
   });
   registry.register({
     id: 'profile-expire-export',
+    delivery: 'background',
     on: expireExport,
     handler: (ctx, payload) => expireReadyExport(ctx, payload.accountId),
   });
@@ -255,6 +256,7 @@ export function exportPreparationConsumer(
 ) {
   return {
     id: 'profile-prepare-export',
+    delivery: 'background' as const,
     on: prepareExport,
     handler: async (
       ctx: OutboxConsumerCtx,

@@ -1,3 +1,10 @@
+import {
+  afterPaint,
+  type FramePort,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@pkgs/clock-client-ts/solid';
+import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import {
@@ -23,6 +30,21 @@ import { useModeVisit } from './use-mode-visit';
 type Return = (origin: PlayOrigin, id: string) => void;
 type Destinations = { done: Return; menu: () => void };
 type Pending = Destinations & { state: PlayState };
+
+function runAfterPaint(
+  frame: FramePort | undefined,
+  timers: Timers | undefined,
+  run: () => unknown
+): Promise<void> {
+  const start = (): Promise<void> =>
+    Promise.resolve(run()).then(() => undefined);
+  if (!frame?.synchronizedWithPaint || timers === undefined) return start();
+  return new Promise((resolve, reject) => {
+    afterPaint(frame, timers, () => {
+      start().then(resolve, reject);
+    });
+  });
+}
 
 function ExitDialog(props: {
   state: PlayState;
@@ -213,14 +235,16 @@ export function usePlayTransitions(source: Accessor<PlayBoard>) {
   const board = createMemo(source);
   const nav = useNavigationState(board);
   const send = eventHandler(nav, board);
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
   const Dialog = () => (
     <ExitDialog
       state={nav.state()}
       board={board()}
       cancel={() => void send({ type: 'cancel' })}
-      confirm={async () => {
-        await send({ type: 'confirm' });
-      }}
+      confirm={() =>
+        runAfterPaint(frame, timers, () => send({ type: 'confirm' }))
+      }
     />
   );
   return {
