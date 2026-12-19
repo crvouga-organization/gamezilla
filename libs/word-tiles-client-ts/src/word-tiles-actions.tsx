@@ -9,6 +9,8 @@ import {
   recallAll,
   redoEdit,
   shuffleRack,
+  sortRackAlpha,
+  sortRackPoints,
   toggleExchange,
   undoEdit,
 } from './word-tiles-candidate';
@@ -57,9 +59,48 @@ function exchangeActions(
   ];
 }
 
+function rackOrderActions(
+  draft: WordTilesDraft,
+  random: () => number,
+  onOpenTileBag?: () => void
+): readonly RackAction[] {
+  const canSort = draft.candidate().order.length > 1;
+  return [
+    {
+      id: 'shuffle',
+      label: t`Shuffle rack`,
+      enabled: true,
+      run: () => draft.update((c) => shuffleRack(c, random)),
+    },
+    {
+      id: 'sort-alpha',
+      label: t`Sort A–Z`,
+      enabled: canSort,
+      run: () => draft.update(sortRackAlpha),
+    },
+    {
+      id: 'sort-points',
+      label: t`Sort by points`,
+      enabled: canSort,
+      run: () => draft.update(sortRackPoints),
+    },
+    ...(onOpenTileBag
+      ? [
+          {
+            id: 'tile-bag' as const,
+            label: t`Tile bag`,
+            enabled: true,
+            run: onOpenTileBag,
+          },
+        ]
+      : []),
+  ];
+}
+
 export function wordTilesActions(
   draft: WordTilesDraft,
-  random: () => number
+  random: () => number,
+  options?: { readonly onOpenTileBag?: () => void }
 ): readonly RackAction[] {
   const cues = useGameCuePort();
   if (!draft.editable()) return [];
@@ -94,12 +135,7 @@ export function wordTilesActions(
       enabled: candidate.redo.length > 0,
       run: () => draft.update(redoEdit),
     },
-    {
-      id: 'shuffle',
-      label: t`Shuffle rack`,
-      enabled: true,
-      run: () => draft.update((c) => shuffleRack(c, random)),
-    },
+    ...rackOrderActions(draft, random, options?.onOpenTileBag),
     {
       id: 'pass',
       label: t`Pass`,

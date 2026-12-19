@@ -6,7 +6,11 @@ import { parseCell } from '@libs/word-tiles-shared-ts/word-tiles-board';
 import { parseHand } from '@libs/word-tiles-shared-ts/word-tiles-hidden';
 import { isOccupied } from '@libs/word-tiles-shared-ts/word-tiles-placement';
 import { decodePosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { isBlankTile } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
+import {
+  BLANK,
+  isBlankTile,
+  tileOf,
+} from '@libs/word-tiles-shared-ts/word-tiles-tiles';
 
 type DraftSnapshot = {
   readonly placed: readonly ProposedTile[];
@@ -269,6 +273,33 @@ export function shuffleRack(
     order[i] = there;
     order[j] = here;
   }
+  return { ...candidate, order };
+}
+
+function alphaRank(id: number): string {
+  const symbol = tileOf(id)?.symbol ?? '';
+  return symbol === BLANK ? '{' : symbol;
+}
+
+function compareAlpha(a: number, b: number): number {
+  const rankA = alphaRank(a);
+  const rankB = alphaRank(b);
+  if (rankA !== rankB) return rankA < rankB ? -1 : 1;
+  return a - b;
+}
+
+export function sortRackAlpha(candidate: Candidate): Candidate {
+  const order = [...candidate.order].sort(compareAlpha);
+  return { ...candidate, order };
+}
+
+export function sortRackPoints(candidate: Candidate): Candidate {
+  const order = [...candidate.order].sort((a, b) => {
+    const pointsA = tileOf(a)?.points ?? 0;
+    const pointsB = tileOf(b)?.points ?? 0;
+    if (pointsB !== pointsA) return pointsB - pointsA;
+    return compareAlpha(a, b);
+  });
   return { ...candidate, order };
 }
 

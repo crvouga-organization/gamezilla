@@ -1,9 +1,14 @@
 import { finalScoring } from '@libs/word-tiles-shared-ts/word-tiles-play';
 import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
+import {
+  extractBoardWords,
+  unseenTiles,
+} from '@libs/word-tiles-shared-ts/word-tiles-tracker';
 import { t } from '@lingui/core/macro';
 import {
   BlankChoice,
   type LetterCell,
+  TileBagDrawer,
   WordPlay,
 } from '@pkgs/game-board-ui-client-ts/letters';
 import type { GameFrameBoardSession } from '@pkgs/turn-game-shared-ts/game-frame';
@@ -18,7 +23,7 @@ import { MoveChoices } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Alert, Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, For, Show } from 'solid-js';
+import { type Accessor, createMemo, createSignal, For, Show } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import { wordTilesActions } from './word-tiles-actions';
 import { assignBlank, pressCell } from './word-tiles-candidate';
@@ -317,15 +322,28 @@ function LocalActions(props: {
   draft: WordTilesDraft;
   random: () => number;
 }): JSX.Element {
+  const [bagOpen, setBagOpen] = createSignal(false);
   const confirmation = useMoveConfirmation({
     testId: () => props.draft.props.testId,
     playSummary: () => props.draft.preview()?.message ?? '',
+  });
+  const bag = createMemo(() => {
+    const position = props.draft.position();
+    return position === null
+      ? null
+      : unseenTiles(position, props.draft.props.hand);
+  });
+  const words = createMemo(() => {
+    const position = props.draft.position();
+    return position === null ? [] : extractBoardWords(position.board);
   });
   return (
     <>
       <MoveChoices
         testId={props.draft.props.testId}
-        actions={wordTilesActions(props.draft, props.random)
+        actions={wordTilesActions(props.draft, props.random, {
+          onOpenTileBag: () => setBagOpen(true),
+        })
           .filter(
             (action) =>
               action.id !== 'submit' ||
@@ -339,6 +357,23 @@ function LocalActions(props: {
             disabled: !action.enabled,
           }))}
       />
+      <Show when={bagOpen() ? bag() : null}>
+        {(summary) => (
+          <TileBagDrawer
+            visible
+            onClose={() => setBagOpen(false)}
+            testId={props.draft.props.testId}
+            bagCount={summary().bagCount}
+            opponentRackCount={summary().opponentRackCount}
+            vowels={summary().vowels}
+            consonants={summary().consonants}
+            blanks={summary().blanks}
+            letters={summary().letters}
+            words={words()}
+            viewerSeated={props.draft.props.hand !== null}
+          />
+        )}
+      </Show>
       <confirmation.Dialog />
     </>
   );

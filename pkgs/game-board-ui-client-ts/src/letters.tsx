@@ -13,11 +13,16 @@ import {
   type WordTileSquare,
 } from './word-tile-board';
 import {
+  type TileBagLetter,
+  type TileBagWord,
+  WordTileBagContent,
   WordTileBlankContext,
   WordTileLetterChoices,
   WordTileWorkbench,
   WordTileWorkspace,
 } from './word-tile-workbench';
+
+export type { TileBagLetter, TileBagWord };
 
 export type LetterCell = WordTileBoardCell;
 export type HeldLetter = TileRackTile;
@@ -289,6 +294,46 @@ export function BlankChoice(props: {
           purpose="alternative"
           label={t`Cancel blank placement`}
           run={props.onCancel}
+        />
+      </Section>
+    </Surface>
+  );
+}
+
+/** Unseen tile inventory and words currently on the board. */
+export function TileBagDrawer(props: {
+  readonly visible: boolean;
+  readonly onClose: () => void;
+  readonly testId: string;
+  readonly bagCount: number;
+  readonly opponentRackCount: number;
+  readonly vowels: number;
+  readonly consonants: number;
+  readonly blanks: number;
+  readonly letters: readonly TileBagLetter[];
+  readonly words: readonly TileBagWord[];
+  readonly viewerSeated: boolean;
+}): JSX.Element {
+  return (
+    <Surface
+      purpose="details"
+      visible={props.visible}
+      onClose={props.onClose}
+      title={t`Tile bag & board words`}
+      name={t`Tile bag & board words`}
+      dataSet={{ testid: `${props.testId}-tile-bag-surface` }}
+    >
+      <Section purpose="chapter">
+        <WordTileBagContent
+          testId={props.testId}
+          bagCount={props.bagCount}
+          opponentRackCount={props.opponentRackCount}
+          vowels={props.vowels}
+          consonants={props.consonants}
+          blanks={props.blanks}
+          letters={props.letters}
+          words={props.words}
+          viewerSeated={props.viewerSeated}
         />
       </Section>
     </Surface>

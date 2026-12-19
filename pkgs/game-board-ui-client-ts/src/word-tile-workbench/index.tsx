@@ -70,5 +70,11 @@ export function WordTileLetterChoices(props: {
   );
 }
 
+export {
+  type TileBagLetter,
+  type TileBagWord,
+  WordTileBagContent,
+  type WordTileBagContentProps,
+} from './word-tile-bag';
 export { WordTileBlankContext } from './word-tile-blank-context';
 export { WordTileWorkspace } from './word-tile-workspace';
