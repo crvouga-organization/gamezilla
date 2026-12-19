@@ -1,4 +1,5 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { setupReadySides } from '@libs/game-matchmaking-shared-ts/game-state';
 import type { MatchRoomGame } from '@libs/game-matchmaking-shared-ts/match-room';
 
 export function matchingMultiplayerRoomGame(
@@ -33,4 +34,31 @@ export function awaitsMatchRoom(
     row.outcome === 'ongoing' &&
     rules.simulation(rules.forPosition(row.fen).id) !== undefined
   );
+}
+
+export function withRoom(
+  row: MultiplayerGame,
+  candidate: MatchRoomGame | null
+): MultiplayerGame {
+  const room = matchingMultiplayerRoomGame(row, candidate);
+  if (row.outcome !== 'ongoing' && room?.outcome === 'ongoing') return row;
+  if (room === null) return row;
+  const defined = Object.fromEntries(
+    Object.entries(room).filter(([, value]) => value !== undefined)
+  );
+  if (room.revision === row.revision && room.outcome === row.outcome) {
+    if (
+      room.setup_ready !== undefined &&
+      setupReadySides(row).length >
+        setupReadySides({ setup_ready: room.setup_ready }).length
+    ) {
+      delete defined['setup_ready'];
+      delete defined['clock_at_ms'];
+    }
+    delete defined['draw_offer_by'];
+    delete defined['draw_votes'];
+    delete defined['rematch_offer_by'];
+    delete defined['rematch_votes'];
+  }
+  return { ...row, ...defined };
 }

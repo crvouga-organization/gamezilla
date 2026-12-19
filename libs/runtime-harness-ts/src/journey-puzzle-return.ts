@@ -3,6 +3,7 @@ import {
   playNextSolutionMove,
   playWrongPuzzleMove,
 } from '@libs/chess-puzzle-harness-ts/chess-actions';
+import { preparePuzzleModelPool } from '@libs/chess-puzzle-harness-ts/puzzle-model-pool';
 import {
   readLocalPuzzleStartLedger,
   useUpPuzzleStartsToday,
@@ -157,6 +158,7 @@ function revealBothHints(d: Device): Transition[] {
 }
 
 export async function help(w: AppWorld): Promise<Path> {
+  await w.s.apply(preparePuzzleModelPool);
   const d = await device(w);
   let initial = '',
     fen: string | null = null;
@@ -176,9 +178,9 @@ export async function help(w: AppWorld): Promise<Path> {
       ...revealBothHints(d),
       via('Plays a correct continuation', 'Puzzles: Solving', async () => {
         await w.s.apply(playNextSolutionMove, d.id);
-        await d.see(H.chessPuzzleMovePly(2));
         await waitSolverMayMove(d.s, d.id);
         await w.s.advanceTime(1200);
+        await d.see(H.chessPuzzleMovePly(2));
         fen = await board(d);
         expect(fen).toBeTruthy();
       }),
