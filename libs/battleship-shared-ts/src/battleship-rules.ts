@@ -26,6 +26,7 @@ import {
   shotAction,
   untargetedCells,
 } from './battleship-position';
+import { revealOnVictory } from './battleship-reveal';
 import {
   actionMode,
   changeMode,
@@ -78,7 +79,8 @@ export function canProposeBattleshipShot(
 export function resolveBattleshipShot(
   position: string,
   proposal: string,
-  setups: GameSetups
+  setups: GameSetups,
+  review?: 'reveal-on-victory'
 ): string | null {
   const battle = readBattleshipPosition(position);
   if (!battle) return null;
@@ -95,7 +97,20 @@ export function resolveBattleshipShot(
     battle.shots[battle.turn],
     revealSunkCells
   );
-  return mode === 'classic' ? body : `${mode}/${planned.round}/${body}`;
+  const action = mode === 'classic' ? body : `${mode}/${planned.round}/${body}`;
+  return review ? resolveReview(action, battle, setups) : action;
+}
+function resolveReview(
+  action: string,
+  battle: BattleshipPosition,
+  setups: GameSetups
+) {
+  if (!action.includes(':sunk:')) return action;
+  const mode = battle.mode ?? 'classic';
+  const next = readBattleshipPosition(
+    encodeBattleshipPosition([...battle.actions, action], mode)
+  );
+  return next ? revealOnVictory(action, next, setups) : null;
 }
 function roundOutcomes(
   fleet: Fleet,

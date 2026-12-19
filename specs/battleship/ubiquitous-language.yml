@@ -7,7 +7,7 @@ terms:
   - term: Battleship
     definition: >-
       A game for two players. Each places a fleet of five ships on their
-      own board of 10 columns and 10 rows, which the other player never sees.
+      own board of 10 columns and 10 rows, which stays private until a fleet is sunk.
       Once both are ready, they take turns making one shot at a cell of the
       other's board. Sinking all five of the other player's ships wins;
       Battleship has no draw.

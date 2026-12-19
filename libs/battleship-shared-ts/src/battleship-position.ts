@@ -6,6 +6,7 @@ import {
   type ShipId,
   shipLength,
 } from './battleship-board';
+import { validateReveal } from './battleship-reveal';
 import {
   actionMode,
   type BattleMode,
@@ -288,18 +289,19 @@ export function replayBattleship(
       action,
       mode,
     });
-    if (outcome === null) return null;
+    if (outcome === null || (action.includes('~') && !outcome.won)) return null;
     if (mode !== 'classic') lastMover = mover;
     turn = nextReplayTurn(mode, mover, outcome);
     winner = outcome.won ? mover : null;
   }
-  return {
+  const battle: BattleshipPosition = {
     actions: [...actions],
     shots: { white: sides.white.shots, black: sides.black.shots },
     turn,
     winner,
     ...buildReplaySuffix(mode, lastMover, sides),
   };
+  return validateReveal(battle);
 }
 const READ_POSITIONS = new Map<string, BattleshipPosition>();
 const MAX_READ_POSITIONS = 256;
@@ -428,7 +430,7 @@ function stepBattleship(
   if (!result) return null;
   const { round, volley, hit, won } = result;
   const mover = prev.turn;
-  return {
+  const battle: BattleshipPosition = {
     ...prev,
     actions: [...prev.actions, action],
     shots: { ...prev.shots, [mover]: volley },
@@ -436,6 +438,7 @@ function stepBattleship(
     winner: won ? mover : null,
     ...updateInventory(prev, round),
   };
+  return validateReveal(battle);
 }
 function cachePosition(
   position: string,

@@ -9,7 +9,6 @@ import {
 import {
   hasPowers,
   isSalvo,
-  roundProposal,
 } from '@libs/battleship-shared-ts/battleship-rounds';
 import { clearedHaloForShots } from '@libs/battleship-shared-ts/position-helpers';
 import { t } from '@lingui/core/macro';
@@ -50,37 +49,21 @@ import {
   ownShipOverlays,
   sunkTargetShipOverlays,
 } from './battleship-fleet-art';
-import { fleetGridCells, shotGridCells } from './battleship-grid-cells';
+import {
+  fleetGridCells,
+  reviewFleetCells,
+  shotGridCells,
+} from './battleship-grid-cells';
 import { shotAnimation, useBoardAids } from './battleship-preferences';
+import { useBattleReview } from './battleship-status';
 import {
   type AimRound,
+  createAim,
   createRoundAim,
   createSalvoStaging,
   markAim,
   markSalvo,
 } from './battleship-target-grid';
-
-function createAim(props: GameBoardProps, round: () => AimRound) {
-  const [pending, setPending] = createSignal<{
-    readonly cell: string;
-    readonly position: string;
-    readonly syncKey: number;
-  } | null>(null);
-  return {
-    aiming: (): string | null => {
-      const current = pending();
-      return current !== null &&
-        current.position === props.position &&
-        current.syncKey === props.syncKey
-        ? current.cell
-        : null;
-    },
-    fire: (cell: string): void => {
-      setPending({ cell, position: props.position, syncKey: props.syncKey });
-      props.onAction(roundProposal(round(), cell));
-    },
-  };
-}
 
 export type BattleshipBoardProps = GameBoardProps & {
   readonly seats?: readonly GameFrameSeat[] | undefined;
@@ -377,14 +360,37 @@ function createOwnGrids(
   return { own, ownShips, ownRoster };
 }
 
+function decorateAim(
+  targeting: PlayTargeting,
+  guide: ReturnType<typeof useDensityGuide>,
+  cells: ReturnType<typeof shotGridCells>
+) {
+  const base = targeting.patterns.decorate(
+    markAim(
+      cells,
+      targeting.aim.aiming() === null
+        ? (targeting.locked() ?? targeting.queued())
+        : null,
+      targeting.round()
+    )
+  );
+  return guide.decorate(
+    targeting.salvo.active()
+      ? markSalvo(base, targeting.salvo.staged(), targeting.salvo.needed())
+      : base
+  );
+}
 function createPlayGrids(
   props: BattleshipBoardProps,
-  battle: () => PlayBattle,
   interactive: () => boolean,
-  targeting: PlayTargeting
+  targeting: PlayTargeting,
+  review: ReturnType<typeof useBattleReview>
 ) {
+  const battle = review.position;
   const fleet = createMemo(() =>
-    props.setup === null ? null : parseFleet(props.setup)
+    props.setup === null
+      ? (review.fleets()?.[requireTwoPlayerSide(props.orientation)] ?? null)
+      : parseFleet(props.setup)
   );
   const viewer = () => (props.setup === null ? null : props.orientation);
   const rival = () => otherSide(requireTwoPlayerSide(props.orientation));
@@ -395,7 +401,13 @@ function createPlayGrids(
     panelLabels(viewer(), props.orientation, props.seats)
   );
   const animate = shotAnimation.use();
-  const targetShips = createMemo(() => sunkTargetShipOverlays(outgoing()));
+  const enemy = createMemo(() => review.fleets()?.[rival()]);
+  const targetShips = createMemo(() => {
+    const ships = enemy();
+    return ships
+      ? ownShipOverlays(ships, outgoing())
+      : sunkTargetShipOverlays(outgoing());
+  });
   const targetRoster = createMemo(() => enemyFleetRoster(outgoing()));
   const guide = useDensityGuide(battle, interactive);
   const targetCells = useShotHistory(
@@ -412,20 +424,9 @@ function createPlayGrids(
     animate
   );
   const aimCells = createMemo(() => {
-    const base = targeting.patterns.decorate(
-      markAim(
-        targetCells(),
-        targeting.aim.aiming() === null
-          ? (targeting.locked() ?? targeting.queued())
-          : null,
-        targeting.round()
-      )
-    );
-    return guide.decorate(
-      targeting.salvo.active()
-        ? markSalvo(base, targeting.salvo.staged(), targeting.salvo.needed())
-        : base
-    );
+    const ships = enemy();
+    if (ships) return reviewFleetCells(ships, outgoing());
+    return decorateAim(targeting, guide, targetCells());
   });
   return {
     ...createOwnGrids(fleet, incoming, animate),
@@ -441,7 +442,8 @@ function playBoard(props: BattleshipBoardProps): JSX.Element {
   const battle = createMemo(() => playBattle(props.position));
   const interactive = () => props.interactive && battle().winner === null;
   const targeting = createPlayTargeting(props, battle, interactive);
-  const grids = createPlayGrids(props, battle, interactive, targeting);
+  const review = useBattleReview(battle);
+  const grids = createPlayGrids(props, interactive, targeting, review);
   const seated = createMemo<boolean>(
     (was) => was === true || props.setup !== null || props.interactive
   );
@@ -453,6 +455,7 @@ function playBoard(props: BattleshipBoardProps): JSX.Element {
   const preferences = useBoardAids();
   return (
     <FleetEncounter
+      review={review.controls()}
       guide={grids.guide.controls()}
       preferences={preferences()}
       interactive={interactive()}

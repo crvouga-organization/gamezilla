@@ -110,7 +110,9 @@ export function publicGameSessionMove(
   const setup = gameSessionSetupRules(game, rules);
   if (setup === undefined) return proposal;
   const setups = gameSessionSetups(state, game);
-  return setups === null ? null : setup.resolve(game.fen, proposal, setups);
+  return setups === null
+    ? null
+    : setup.resolve(game.fen, proposal, setups, 'reveal-on-victory');
 }
 
 function move(

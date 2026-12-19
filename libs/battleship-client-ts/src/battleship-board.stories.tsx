@@ -42,7 +42,8 @@ function after(cells: readonly string[]): string {
     const action = resolveBattleshipShot(
       encodeBattleshipPosition(actions),
       cell,
-      FLEETS
+      FLEETS,
+      'reveal-on-victory'
     );
     if (action === null) throw new Error(`Refused shot at ${cell}`);
     actions.push(action);

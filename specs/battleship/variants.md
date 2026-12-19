@@ -23,3 +23,13 @@ On an unlocked board the preset button cycles through Perimeter, Scattered, Fort
 ### Density guide
 
 The guide starts off and uses only public shots. On the firing turn, Show density marks open cells in four relative tiers. The label reports the tier out of four. No compatible placements means no dot. Wrecks, inferred water, existing results and staged targets take precedence. A hit changes the explanation from alternating squares to extending unresolved hits.
+
+### Review after a fleet sinks
+
+A completed match supports first, previous, next and final shot controls. Each step updates the two grids, the shooter and coordinate, hit count, misses, sinkings and rounded hit percentage. A volley can be inspected one shot at a time. Inferred water does not count as a shot.
+
+Only a server-resolved fleet victory includes both formations in the last action. Validate those formations against the shot history and spacing rules before showing surviving ships during review. A timeout, resignation, earlier position or legacy match supplies no additional layout. Downloaded shot records omit the review data.
+
+### Bot calibration
+
+The existing strength test pairs the same 30 classic fleet seeds across difficulties. In self-play the mean combined shot counts to victory were 186.3 on Easy, 91.8 on Medium and 77.0 on Hard. Easy samples open cells, Medium hunts alternating squares and extends runs of hits, and Hard ranks compatible placements. These measurements describe full two-player games. They do not estimate a human player's win rate.

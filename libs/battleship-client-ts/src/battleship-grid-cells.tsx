@@ -175,3 +175,22 @@ export function fleetGridCells(
     return withRecent(view, recent.has(cell));
   });
 }
+
+export function reviewFleetCells(
+  fleet: Fleet,
+  shots: readonly Shot[]
+): readonly Water[] {
+  return fleetGridCells(fleet, shots).map((cell) => {
+    const ship = shipAt(fleet, cell.id);
+    if (!ship) return cell;
+    const name = shipName(ship.ship);
+    const at = cellLabel(cell.id);
+    const label =
+      cell.report === 'sunk'
+        ? t`${at}: ${name} sunk`
+        : cell.report === 'hit'
+          ? t`${at}: ${name} hit`
+          : t`${at}: ${name} afloat`;
+    return { ...cell, label };
+  });
+}

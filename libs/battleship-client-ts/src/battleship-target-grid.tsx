@@ -9,6 +9,7 @@ import {
   type Power,
   type Round,
   roundCells,
+  roundProposal,
 } from '@libs/battleship-shared-ts/battleship-rounds';
 import {
   salvoProposal,
@@ -235,5 +236,27 @@ export function createSalvoStaging(
     toggle,
     clear,
     state,
+  };
+}
+
+export function createAim(props: GameBoardProps, round: () => AimRound) {
+  const [pending, setPending] = createSignal<{
+    readonly cell: string;
+    readonly position: string;
+    readonly syncKey: number;
+  } | null>(null);
+  return {
+    aiming: (): string | null => {
+      const current = pending();
+      return current !== null &&
+        current.position === props.position &&
+        current.syncKey === props.syncKey
+        ? current.cell
+        : null;
+    },
+    fire: (cell: string): void => {
+      setPending({ cell, position: props.position, syncKey: props.syncKey });
+      props.onAction(roundProposal(round(), cell));
+    },
   };
 }

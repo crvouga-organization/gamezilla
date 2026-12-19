@@ -105,6 +105,11 @@ function parseCompoundShots(body: string): readonly Shot[] | null {
 export function parseRound(
   action: string
 ): { round: Round; shots: readonly Shot[] } | null {
+  return parsePublicRound(action.split('~', 1)[0] ?? '');
+}
+function parsePublicRound(
+  action: string
+): { round: Round; shots: readonly Shot[] } | null {
   const mode = actionMode(action);
   if (mode === 'classic') {
     const shot = parseShotAction(action);

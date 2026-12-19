@@ -1,11 +1,22 @@
 import {
   type BattleshipPosition,
+  type BattleshipSide,
   parseRound,
   type Shot,
   strongestShot,
 } from '@libs/battleship-shared-ts/battleship-position';
+import { revealedFleets } from '@libs/battleship-shared-ts/battleship-reveal';
+import {
+  type Launch,
+  shotStats,
+  shotsThrough,
+  shotTimeline,
+} from '@libs/battleship-shared-ts/battleship-timeline';
 import { t } from '@lingui/core/macro';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { createMemo, createSignal, Show } from 'solid-js';
 import {
   shipName,
   shotSentence,
@@ -76,4 +87,77 @@ function ongoingStatus(
       : t`${hits}/${total} hits. ${next}`;
   }
   return `${shotOutcome(shot)} ${next}`;
+}
+
+function recapStats(side: BattleshipSide, shots: readonly Shot[]) {
+  const { accuracy, hits, misses, sunk } = shotStats(shots);
+  const name = sideName(side);
+  return t`${name} · ${accuracy}% accuracy · Hits ${hits} · Misses ${misses} · Sunk ${sunk}`;
+}
+function launchText(events: readonly Launch[], cursor: number) {
+  const entry = events[cursor - 1];
+  if (!entry) return t`Before the first shot`;
+  const count = events.length;
+  const result = shotSentence(entry.shot, sideName(entry.side));
+  return t`Shot ${cursor} of ${count} · ${result}`;
+}
+
+export function useBattleReview(battle: () => BattleshipPosition) {
+  const events = createMemo(() =>
+    battle().winner ? shotTimeline(battle()) : []
+  );
+  const [cursor, setCursor] = createSignal(() => events().length);
+  const position = createMemo(() => {
+    const end = battle();
+    return !end.winner || cursor() === events().length
+      ? end
+      : { ...end, shots: shotsThrough(events(), cursor()) };
+  });
+  const controls = () => (
+    <Show when={battle().winner}>
+      <Narrative purpose="guidance" update="event">
+        {recapStats('white', position().shots.white)}
+      </Narrative>
+      <Narrative purpose="guidance" update="event">
+        {recapStats('black', position().shots.black)}
+      </Narrative>
+      <Narrative purpose="guidance" update="event" liveValue>
+        {launchText(events(), cursor())}
+      </Narrative>
+      <Action
+        purpose="alternative"
+        label={t`First shot`}
+        disabled={cursor() <= 1}
+        run={() => {
+          setCursor(1);
+        }}
+      />
+      <Action
+        purpose="alternative"
+        label={t`Previous shot`}
+        disabled={cursor() === 0}
+        run={() => {
+          setCursor(Math.max(0, cursor() - 1));
+        }}
+      />
+      <Action
+        purpose="alternative"
+        label={t`Next shot`}
+        disabled={cursor() === events().length}
+        run={() => {
+          setCursor(Math.min(events().length, cursor() + 1));
+        }}
+      />
+      <Action
+        purpose="alternative"
+        label={t`Final position`}
+        disabled={cursor() === events().length}
+        run={() => {
+          setCursor(events().length);
+        }}
+      />
+    </Show>
+  );
+  const fleets = createMemo(() => revealedFleets(battle()));
+  return { position, controls, fleets };
 }

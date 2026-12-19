@@ -71,17 +71,15 @@ export type GameSetups = Readonly<
   Record<'white' | 'black', string> & Partial<Record<'red' | 'blue', string>>
 >;
 export type PrivateSetupRules = {
-  readonly rejection?: (
-    position: string,
-    proposal: string
-  ) => string | undefined;
+  readonly rejection?: (fen: string, proposal: string) => string | undefined;
   readonly canPropose?: (position: string, proposal: string) => boolean;
   readonly accept: (setup: string, position?: string) => string | null;
   readonly random: (random: () => number, position?: string) => string;
   readonly resolve: (
     position: string,
     proposal: string,
-    setups: GameSetups
+    setups: GameSetups,
+    review?: 'reveal-on-victory'
   ) => string | null;
 };
 export type HandsResolution =
