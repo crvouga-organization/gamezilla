@@ -23,70 +23,74 @@ function authorityFixtures(game: TurnHarnessGame) {
   return {
     rules: playedRulesOf(game, 'matched'),
     refusedOpenings: fixtures.refusedOpenings,
+    timeout: Math.max(180_000, victory.length * 2_000),
     victory,
     opening: present(victory[0], 'the first move of the side-to-win line'),
   };
 }
 
+function openingRequest(gameId: string, uci: string) {
+  return { gameId, revision: 0, uci, requestId: 'first' };
+}
+
 function refusesWrongStaleAndLateMoves(game: TurnHarnessGame): void {
-  const { rules, victory, opening } = authorityFixtures(game);
-  test('the authority refuses the wrong, repeated, stale and late moves, and a rematch keeps the result', async () => {
-    await using s = await openConformanceHarness();
-    const roster = await matched(s, game);
-    const people = roster.people;
-    let match = roster.match;
-    const id = match.id;
-    const first = {
-      gameId: id,
-      revision: 0,
-      uci: opening,
-      requestId: 'first',
-    };
-    expect(
-      await command(s, personAt(people, 1), {
-        ...first,
-        requestId: 'wrong-turn',
-      })
-    ).toBe(false);
-    expect(await command(s, personAt(people, 0), first)).toBe(true);
-    expect(await command(s, personAt(people, 0), first)).toBe(true);
-    match = await agreed(s, people);
-    expect(match.revision).toBe(1);
-    expect(
-      await command(s, personAt(people, 1), {
-        gameId: id,
-        revision: 0,
-        uci: victory[1],
-        requestId: 'stale',
-      })
-    ).toBe(false);
-    for (const move of victory.slice(1)) {
-      match = await agreed(s, people);
-      const next = game.fixtures.matched
-        ? multiplayerPeople(match).indexOf(match.turn)
-        : match.revision % people.length;
+  const { rules, victory, opening, timeout } = authorityFixtures(game);
+  test(
+    'the authority refuses the wrong, repeated, stale and late moves, and a rematch keeps the result',
+    async () => {
+      await using s = await openConformanceHarness();
+      const roster = await matched(s, game);
+      const people = roster.people;
+      let match = roster.match;
+      const id = match.id;
+      const first = openingRequest(id, opening);
       expect(
-        await command(s, personAt(people, next), {
-          gameId: id,
-          revision: match.revision,
-          uci: move,
-          requestId: `move-${match.revision}`,
+        await command(s, personAt(people, 1), {
+          ...first,
+          requestId: 'wrong-turn',
         })
-      ).toBe(true);
-    }
-    const finished = await agreed(s, people);
-    expect(finished.outcome).toBe('white');
-    expect(
-      await command(s, personAt(people, 1), {
-        gameId: id,
-        revision: finished.revision,
-        uci: opening,
-        requestId: 'after-victory',
-      })
-    ).toBe(false);
-    const rematch = await rematched(s, people, game, finished);
-    expect(rematch.fen).toBe(publicPosition(rules.initial()));
-  }, 180_000);
+      ).toBe(false);
+      expect(await command(s, personAt(people, 0), first)).toBe(true);
+      expect(await command(s, personAt(people, 0), first)).toBe(true);
+      match = await agreed(s, people);
+      expect(match.revision).toBe(1);
+      expect(
+        await command(s, personAt(people, 1), {
+          gameId: id,
+          revision: 0,
+          uci: victory[1],
+          requestId: 'stale',
+        })
+      ).toBe(false);
+      for (const move of victory.slice(1)) {
+        match = await agreed(s, people);
+        const next = game.fixtures.matched
+          ? multiplayerPeople(match).indexOf(match.turn)
+          : match.revision % people.length;
+        expect(
+          await command(s, personAt(people, next), {
+            gameId: id,
+            revision: match.revision,
+            uci: move,
+            requestId: `move-${match.revision}`,
+          })
+        ).toBe(true);
+      }
+      const finished = await agreed(s, people);
+      expect(finished.outcome).toBe('white');
+      expect(
+        await command(s, personAt(people, 1), {
+          gameId: id,
+          revision: finished.revision,
+          uci: opening,
+          requestId: 'after-victory',
+        })
+      ).toBe(false);
+      const rematch = await rematched(s, people, game, finished);
+      expect(rematch.fen).toBe(publicPosition(rules.initial()));
+    },
+    timeout
+  );
 }
 
 function refusedActionChangesNoGame(game: TurnHarnessGame): void {
