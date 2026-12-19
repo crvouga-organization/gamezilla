@@ -80,6 +80,7 @@ function SetupFeedback(props: {
             purpose="setup"
             update="event"
             testId={`${props.testId}-guidance`}
+            liveValue
           >
             {`${props.setup.instruction().text} ${props.setup.instruction().hint}`}
           </Narrative>
@@ -92,10 +93,16 @@ function SetupFeedback(props: {
             update="urgent"
             testId={`${props.testId}-refusal`}
           >
-            {`${reason()} `}
-            <Supplement purpose="instruction">
-              {t`Choose another bow cell or rotate, then try again.`}
-            </Supplement>
+            <Show when={reason()} keyed>
+              {(text) => (
+                <span>
+                  {`${text} `}
+                  <Supplement purpose="instruction">
+                    {t`Choose another bow cell or rotate, then try again.`}
+                  </Supplement>
+                </span>
+              )}
+            </Show>
           </Narrative>
         )}
       </Show>
