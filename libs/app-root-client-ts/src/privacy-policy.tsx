@@ -1,5 +1,16 @@
 import { msg } from '@lingui/core/macro';
 
+export const PRIVACY_DATE = msg`Effective December 19, 2026`;
+
+export const RETENTION = {
+  heading: msg`Retention and your choices`,
+  paragraphs: [
+    msg`Account data stays available while you keep your account; inactivity alone does not erase saved progress. In Account you can request a personal-data export or confirm permanent account deletion after proving your sign-in again. An export is available for seven days. Deletion ends account access and future membership charges; it does not automatically refund prior charges.`,
+    msg`We erase ordinary personal data within 30 days of confirmed account deletion, including recovery copies. Routine diagnostic trails expire after 30 days. Records kept for a specific legal obligation, such as financial records or a legal preservation requirement, may remain for that obligation's required period or until its stated end condition. They are not used to restore a deleted account.`,
+    msg`Depending on your location, you may have rights to access, correct, erase, restrict or object to processing, obtain a portable copy, withdraw consent, or complain to your local data-protection authority. Use the account controls where available, or the contact link below. We may need to verify your identity before acting. We do not penalize people for exercising privacy rights.`,
+  ],
+} as const;
+
 export const PRIVACY_POLICY = [
   {
     heading: msg`Who is responsible`,
@@ -12,6 +23,7 @@ export const PRIVACY_POLICY = [
     paragraphs: [
       msg`We use account identifiers, the name, email address and profile information supplied by your sign-in provider, the profile details you choose to share, and records of your connected sign-in methods and devices. Guests also have identifiers so their activity and saved progress work.`,
       msg`We keep the information you create while using the app, including spaces, invitations, friendships, blocks, game moves, results, ratings, puzzle progress, preferences and notifications. Other people can see the profile and activity that the app makes available to them, such as a shared game or space. Do not put private information into a public name or shared content.`,
+      msg`Authorized staff can see when you are online, which area of the app you are using, whether you are browsing, looking for a game or playing, and the game name. We use this information to monitor service operation. The live activity view for a person does not include a copy of their screen. Automated players can appear in games and shared spaces. Their game views may include information visible to other players, such as your public name and moves.`,
       msg`We process subscription status, purchases, invoices and billing-provider references. Payment providers process payment details under their own privacy policies; we do not need your full payment-card number to provide the app.`,
       msg`When your device connects, our hosting and security providers process connection information such as IP addresses. We record device and app identifiers, actions, errors and diagnostic information to operate the app, prevent abuse and investigate failures. A bug report may include your description, diagnostics and attachments you choose to send.`,
     ],
@@ -31,18 +43,11 @@ export const PRIVACY_POLICY = [
       msg`Some features ask for device permissions, such as notifications. You can change these permissions in your device settings. We use device storage for the app's functionality; this policy does not authorize optional tracking.`,
     ],
   },
-  {
-    heading: msg`Retention and your choices`,
-    paragraphs: [
-      msg`Account data stays available while you keep your account; inactivity alone does not erase saved progress. In Account you can request a personal-data export or confirm permanent account deletion after proving your sign-in again. An export is available for seven days. Deletion ends account access and future membership charges; it does not automatically refund prior charges.`,
-      msg`We erase ordinary personal data within 30 days of confirmed account deletion, including recovery copies. Routine diagnostic trails expire after 30 days. Records kept for a specific legal obligation, such as financial records or a legal preservation requirement, may remain for that obligation's required period or until its stated end condition. They are not used to restore a deleted account.`,
-      msg`Depending on your location, you may have rights to access, correct, erase, restrict or object to processing, obtain a portable copy, withdraw consent, or complain to your local data-protection authority. Use the account controls where available, or the contact link below. We may need to verify your identity before acting. We do not penalize people for exercising privacy rights.`,
-    ],
-  },
+  RETENTION,
   {
     heading: msg`Children, security and changes`,
     paragraphs: [
-      msg`The app is not directed to children under 13. If you believe a child has provided personal data without any consent required by law, contact us so we can investigate and take appropriate action.`,
+      msg`Chess at /local-chess and puzzles at /play run on your device without creating an account or sending moves to us. Hosting providers still receive connection information when loading the page. The separate online service creates identifiers even for guests. Online play is currently for adults. The web entry screen uses your age group on this device to choose a mode without saving your answer. Parents and guardians can use the contact below to ask about a child’s information, request review or deletion, or object to further collection. Please do not send passwords or copies of identity documents by email.`,
       msg`We use technical and organizational measures to protect information, but no system guarantees absolute security. Report a security concern using the contact link below.`,
       msg`We will publish changes here with an updated effective date. If a change requires additional notice or consent under applicable law, we will provide it before that change takes effect.`,
     ],

@@ -40,6 +40,7 @@ import { retainedAssetStore } from '../src/retained-asset-store';
 import { assertDistBuiltFor } from './dist-commit';
 import { distHeadersFile } from './dist-headers';
 import { buildMobileUpdate } from './mobile-update';
+import { assertPublicPages } from './public-pages';
 import {
   RELEASE_STORE_ATTEMPTS,
   retainReleaseAssets,
@@ -100,6 +101,8 @@ function writeDistHeaders(): void {
 async function checkBuiltWeb(commitHash: string): Promise<void> {
   const apiUrl = `https://${activeEnvFile().hosts.api}`;
   assertDistBuiltFor(join(productDir, 'dist'), commitHash);
+  if (activeEnvFile().protection === 'production')
+    assertPublicPages(join(productDir, 'dist'), PRODUCT.brand);
   writeDistHeaders();
   await runAsync('bun', ['run', 'verify:bundle-budget', '--', '--release'], {
     cwd: productDir,

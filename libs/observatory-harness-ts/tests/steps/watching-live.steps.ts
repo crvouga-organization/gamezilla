@@ -11,6 +11,7 @@ import {
   watchedPlace,
   watchedScreen,
   watchLive,
+  watchPageText,
 } from '@libs/observatory-actions-harness-ts/user-observatory-actions';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { searchUsername } from '@libs/search-harness-ts/search-actions';
@@ -19,7 +20,6 @@ import { givenSyntheticUser } from '@libs/synthetic-population-harness-ts/synthe
 
 const SECOND_MS = 1_000;
 const MINUTE_MS = 60_000;
-const SHOWN_MS = 10_000;
 type WatchedGame = [Actor, string, string, string, number];
 const SEARCHED = 'observatory:searched-for';
 const WATCH_PERMISSIONS = [
@@ -74,10 +74,7 @@ Then(
       pred: (place) => place !== null && place.length > 0,
       maxMs: seconds * SECOND_MS,
     });
-    await w.s.until((s) => watchedScreen(s, watcher), {
-      pred: (screen) => screen !== null,
-      maxMs: seconds * SECOND_MS,
-    });
+    expect(await w.s.read(watchedScreen, watcher)).toBeNull();
   }
 );
 Then(
@@ -134,18 +131,16 @@ Then(
 Then(
   "{actor} cannot see the email address of {actor}'s Google sign-in method",
   async (w, watcher: Actor, person: Actor) => {
-    const screen = await w.s.until((s) => watchedScreen(s, watcher), {
-      pred: (html) => html?.includes('Sign-in methods') === true,
-      maxMs: SHOWN_MS,
-    });
+    expect(await w.s.read(watchedScreen, watcher)).toBeNull();
+    const screen = await w.s.read(watchPageText, watcher);
+    expect(screen).toContain('Sign-in methods');
     expect(screen).not.toContain(await w.s.read(emailOf, person));
   }
 );
 Then('{actor} cannot see what Bob searched for', async (w, watcher: Actor) => {
-  const screen = await w.s.until((s) => watchedScreen(s, watcher), {
-    pred: (html) => html?.includes('Find people') === true,
-    maxMs: SHOWN_MS,
-  });
+  expect(await w.s.read(watchedScreen, watcher)).toBeNull();
+  const screen = await w.s.read(watchPageText, watcher);
+  expect(screen).toContain('People search');
   const searched = String(w.memo.get(SEARCHED)).toLowerCase();
   expect(screen?.toLowerCase()).not.toContain(searched);
 });

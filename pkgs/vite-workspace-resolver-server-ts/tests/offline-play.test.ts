@@ -130,3 +130,33 @@ test('offline worker retries transient 503 asset fetches and caches the recovere
   expect(fetchCalls).toBe(3);
   expect(stored.has('/assets/retained-chunk-abcdef12.js')).toBe(true);
 });
+
+test('a public page never falls back to the cached account application', async () => {
+  const worker = await Bun.file(
+    join(import.meta.dir, '../src/offline-worker.js')
+  ).text();
+  const { listeners, sandbox } = createWorkerHarness(
+    async () => new Response()
+  );
+  runInNewContext(worker, sandbox);
+  const intercepted: string[] = [];
+  for (const path of [
+    '/play?from=campaign',
+    '/local-chess',
+    '/privacy',
+    '/terms',
+    '/delete-account',
+    '/profile',
+  ]) {
+    listeners.get('fetch')?.({
+      request: {
+        method: 'GET',
+        mode: 'navigate',
+        destination: 'document',
+        url: 'https://example.test' + path,
+      },
+      respondWith: () => intercepted.push(path),
+    });
+  }
+  expect(intercepted).toEqual(['/profile']);
+});

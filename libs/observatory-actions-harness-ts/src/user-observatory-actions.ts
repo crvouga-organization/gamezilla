@@ -207,6 +207,11 @@ export async function watchedPlace(
   return (await place.isVisible()) ? ((await place.text()) ?? '') : null;
 }
 
+export async function watchPageText(s: ProductHarness, watcher: string) {
+  await bringToFront(s, watcher);
+  return (await actorUi(s, watcher)).get('live-watch-page').text();
+}
+
 export async function watchedScreen(
   s: ProductHarness,
   watcher: string

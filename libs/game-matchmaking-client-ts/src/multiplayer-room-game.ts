@@ -2,12 +2,13 @@ import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-stat
 import type { MatchRoomGame } from '@libs/game-matchmaking-shared-ts/match-room';
 
 export function matchingMultiplayerRoomGame(
-  current: Pick<MultiplayerGame, 'id' | 'revision'> | null,
+  current: Pick<MultiplayerGame, 'id' | 'revision' | 'outcome'> | null,
   room: MatchRoomGame | null
 ): MatchRoomGame | null {
   return current !== null &&
     room !== null &&
     room.id === current.id &&
+    (current.outcome === 'ongoing' || room.outcome === current.outcome) &&
     room.revision >= current.revision
     ? room
     : null;
