@@ -4189,6 +4189,10 @@
       "cache": false,
       "passThroughEnv": ["*"]
     },
+    "//#task:marketing": {
+      "cache": false,
+      "passThroughEnv": ["MARKETING_DIR", "MARKETING_NAME"]
+    },
     "//#task:mobile:status": {
       "cache": false,
       "passThroughEnv": ["*"]
