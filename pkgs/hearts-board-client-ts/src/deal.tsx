@@ -67,6 +67,7 @@ type Deal = Pick<
   readonly playingTricks: boolean;
   readonly removeLabel: (name: string) => string;
   readonly pass: Passing | undefined;
+  readonly sweep?: string | undefined;
   readonly moonChoice?: MoonChoicePrompt | undefined;
 };
 
@@ -151,6 +152,11 @@ export function HeartsDeal(props: Deal) {
       data-diamond-deck={props.diamondDeck ? 'on' : 'off'}
     >
       <Show when={props.book}>{(book) => <Progress book={book()} />}</Show>
+      <Show when={props.sweep}>
+        <strong role="status" data-hearts-sweep="">
+          {props.sweep}
+        </strong>
+      </Show>
       <CardTable
         hearts={controls}
         label={props.label}

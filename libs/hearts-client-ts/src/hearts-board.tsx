@@ -1,6 +1,5 @@
 import {
   type Card,
-  dealPoints,
   isCard,
   parseCards,
   writeCards,
@@ -15,14 +14,12 @@ import {
 import {
   canClaimRemainingTricks,
   legalCards,
-  moonShot,
 } from '@libs/hearts-shared-ts/hearts-tricks';
 import { t } from '@lingui/core/macro';
 import { useParticipant } from '@pkgs/game-ui-client-ts/participants';
 import {
   type DealAction,
   HeartsDeal,
-  type MoonChoicePrompt,
   type Passing,
 } from '@pkgs/hearts-board-client-ts/deal';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
@@ -44,6 +41,7 @@ import { guideNotes } from './hearts-guide';
 import { heartsPreferences } from './hearts-preferences';
 import { useTrickReview } from './hearts-review';
 import { scorebook } from './hearts-scorebook';
+import { moonPrompt, sweepResult } from './hearts-sweep';
 import {
   type HandView,
   handCards,
@@ -188,26 +186,6 @@ function handInstruction(
   return confirming
     ? t`Your turn. Pick a card, then tap its place on the table.`
     : t`Your turn. Play any card.`;
-}
-
-function moonPrompt(board: GameBoardProps): MoonChoicePrompt | undefined {
-  const decoded = decodeHearts(board.position);
-  if (decoded?.phase !== 'moon' || !board.interactive) return undefined;
-  const shot = moonShot(decoded);
-  if (shot === null || shot.shooter !== seatOfSide(board.orientation))
-    return undefined;
-  const rules = positionRules(decoded);
-  const swing = dealPoints(rules) * (shot.kind === 'sun' ? 2 : 1);
-  return {
-    title: shot.kind === 'sun' ? t`You shot the sun!` : t`You shot the moon!`,
-    subtitle: t`Choose whether to add ${swing} points to every opponent or subtract ${swing} from your score.`,
-    addLabel: t`Add +${swing} to opponents`,
-    subLabel: t`Subtract −${swing} from your score`,
-    onAdd: () => board.onAction('moon:add'),
-    onSub: () => board.onAction('moon:sub'),
-    addTestId: `${board.testId}-moon-add`,
-    subTestId: `${board.testId}-moon-sub`,
-  };
 }
 
 function togglePassCard(
@@ -490,6 +468,7 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
       }
       onCard={review.reviewing() ? review.inspect : table.choose}
       action={action()}
+      sweep={sweepResult(props.position, nameOf, review.reviewing())}
       moonChoice={review.reviewing() ? undefined : moonPrompt(props)}
     />
   );

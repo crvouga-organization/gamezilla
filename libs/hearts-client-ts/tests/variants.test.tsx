@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
 import { heartsFrame } from '@libs/hearts-client-ts/hearts-frame';
 import { scorebook } from '@libs/hearts-client-ts/hearts-scorebook';
+import { sweepResult } from '@libs/hearts-client-ts/hearts-sweep';
 import {
   type Card,
   DECK,
@@ -202,4 +203,17 @@ test('a private pass critique is visible for its own seat and deal only', () => 
   expect(rows?.[0]?.note).toContain('High spades');
   expect(rows?.[1]?.note).toBe('');
   expect(scorebook(moves, 'black', choices)?.rows[0]?.note).toBe('');
+});
+
+test('a settled sweep names the shooter even with an Omnibus bonus', () => {
+  const name = () => 'Morgan';
+  expect(sweepResult('hearts:2:pass:0,26,26,26:-::0,26,26,26', name)).toBe(
+    'Morgan shot the moon!'
+  );
+  expect(
+    sweepResult('hearts:2:pass:-62,0,0,0:-::-62,0,0,0:jd.msub.sun', name)
+  ).toBe('Morgan shot the sun!');
+  expect(
+    sweepResult('hearts:2:pass:13,4,6,3:-::13,4,6,3', name)
+  ).toBeUndefined();
 });
