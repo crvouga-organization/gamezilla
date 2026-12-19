@@ -38,10 +38,7 @@ export function useGameSessionPrivateSetup(
       ? null
       : ownGameSessionSetup(GameSessionSetupsAttr(setups()), game, myId());
   });
-  const [arranged, setArranged] = createSignal<{
-    readonly gameId: string;
-    readonly setup: string;
-  } | null>(null);
+  const [arranged, setArranged] = createSignal<Arrangement | null>(null);
   const draft = createMemo((): string => {
     const choice = arranged();
     return choice !== null && choice.gameId === current()?.id
@@ -58,9 +55,10 @@ export function useGameSessionPrivateSetup(
       const id = current()?.id;
       if (id !== undefined) setArranged({ gameId: id, setup });
     },
-    complete: (): boolean => setupRules()?.accept(draft()) != null,
+    complete: (): boolean =>
+      setupRules()?.accept(draft(), current()?.fen) != null,
     random: (): string | undefined => {
-      const drawn = setupRules()?.random(random);
+      const drawn = setupRules()?.random(random, current()?.fen);
       const id = current()?.id;
       if (drawn === undefined || id === undefined) return undefined;
       setArranged({ gameId: id, setup: drawn });
@@ -68,3 +66,5 @@ export function useGameSessionPrivateSetup(
     },
   };
 }
+
+type Arrangement = { readonly gameId: string; readonly setup: string };
