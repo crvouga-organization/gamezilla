@@ -110,6 +110,10 @@ export function ChessGameBoard(
   );
 }
 export const chessPresentation: GameClientPresentation = {
+  historyPositionKey(position) {
+    const fields = position.split(' ');
+    return fields.length === 6 ? fields.slice(0, 4).join(' ') : undefined;
+  },
   Study: ChessStudy,
   directBoard: true,
   canFlip: true,

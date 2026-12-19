@@ -184,7 +184,7 @@ function StartButton(props: {
 /**
  * The puzzle feed's Setup screen: what the feed serves, why there may be
  * no puzzle to start (offline, the rated limit, an exhausted feed), and
- * the one button that starts solving. A watcher waits for the host.
+ * the available ways to start solving. A watcher waits for the host.
  */
 export function PuzzleSetupView(props: PuzzleSetupViewProps): JSX.Element {
   const intent = usePuzzleStart(props);
@@ -219,6 +219,7 @@ export function PuzzleSetupView(props: PuzzleSetupViewProps): JSX.Element {
           }
         >
           <Section purpose="directory">
+            <Show when={!intent.requested()}>{props.daily}</Show>
             <StatusState setup={props} />
 
             <PuzzleFeedSettingsView feed={props.feed} />

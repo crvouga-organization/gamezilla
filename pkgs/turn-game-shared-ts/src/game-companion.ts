@@ -127,7 +127,7 @@ export type GameCompanion = {
 
 export type SideReview = {
   readonly side: GameSide;
-  readonly accuracy: number;
+  readonly accuracy: number | null;
   readonly grades: Readonly<Record<MoveGrade, number>>;
 };
 
@@ -147,8 +147,8 @@ function noGrades(): Record<MoveGrade, number> {
   };
 }
 
-function gameAccuracy(values: readonly number[]): number {
-  if (values.length === 0) return 100;
+function gameAccuracy(values: readonly number[]): number | null {
+  if (values.length === 0) return null;
   const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
   const harmonic =
     values.length /

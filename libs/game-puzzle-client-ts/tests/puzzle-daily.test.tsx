@@ -1,0 +1,224 @@
+import { afterEach, expect, test } from 'bun:test';
+import {
+  dailyResult,
+  selectDaily,
+  useDailyChoice,
+} from '@libs/game-puzzle-client-ts/puzzle-daily';
+import { DailyAction } from '@libs/game-puzzle-client-ts/puzzle-daily-view';
+import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
+import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@solidjs/testing-library';
+import { createEffect, createSignal, flush, Show, untrack } from 'solid-js';
+import { mountSetup } from './puzzle-play-view-fixture';
+
+afterEach(cleanup);
+
+const a = { id: 'a', rating: 1300 };
+const b = { id: 'b', rating: 1310 };
+const c = { id: 'c', rating: 1320 };
+
+test('the daily prefers fresh puzzles and cycles the least recent when the pool is exhausted', () => {
+  const recent = [
+    { owner: 'one', day: 3, id: 'a' },
+    { owner: 'one', day: 4, id: 'b' },
+  ];
+  expect(selectDaily(5, recent, [], [])).toBeNull();
+  expect(selectDaily(5, recent, [c], [a, b])).toBe('c');
+  expect(selectDaily(5, recent, [b], [a, b, c])).toBe('c');
+  expect(selectDaily(5, recent, [b], [a, b])).toBe('a');
+  expect(selectDaily(5, recent, [], [b])).toBe('b');
+});
+
+test('an account keeps its pick across feed changes and remounts until UTC midnight', async () => {
+  const storage = new KvImplInMemory();
+  const { clock, timers } = createHarnessClock({
+    startMs: Date.parse('2026-02-01T23:59:59Z'),
+  });
+  const [owner, setOwner] = createSignal('alice');
+  function mount() {
+    let daily: ReturnType<typeof useDailyChoice> | undefined;
+    function Probe() {
+      daily = useDailyChoice(owner, '');
+      return null;
+    }
+    render(() => (
+      <ClockProvider clock={clock} timers={timers}>
+        <KvProvider value={storage}>
+          <Probe />
+        </KvProvider>
+      </ClockProvider>
+    ));
+    if (!daily) throw new Error('missing daily');
+    return daily;
+  }
+  const first = mount();
+  await waitFor(() => expect(first.ready()).toBe(true));
+  first.choose([a], [a, b]);
+  flush();
+  first.choose([b], [b]);
+  expect(first.current()?.id).toBe('a');
+  setOwner('bob');
+  flush();
+  expect(first.current()).toBeUndefined();
+  first.choose([b], [b]);
+  flush();
+  expect(first.current()?.id).toBe('b');
+  cleanup();
+  setOwner('alice');
+  const second = mount();
+  await waitFor(() => expect(second.current()?.id).toBe('a'));
+  clock.advance(1000);
+  flush();
+  expect(second.current()).toBeUndefined();
+  second.choose([a], [a, b]);
+  flush();
+  expect(second.current()?.id).toBe('b');
+  cleanup();
+  expect(clock.pendingOneShotCount()).toBe(0);
+});
+
+test('only a solve of this puzzle today completes the daily and later replays preserve it', () => {
+  const choice = { day: 1, owner: 'alice', id: 'a' };
+  const solved = {
+    puzzleId: 'a',
+    kind: 'solved' as const,
+    at: '1970-01-02T00:00:00Z',
+  };
+  const failed = { ...solved, kind: 'failed' as const };
+  expect(
+    dailyResult(choice, [
+      { ...solved, puzzleId: 'b' },
+      { ...solved, at: '1970-01-01T23:59:59Z' },
+    ])
+  ).toBe('new');
+  expect(dailyResult(choice, [failed])).toBe('missed');
+  expect(dailyResult(choice, [failed, solved, failed])).toBe('solved');
+});
+
+test('setup protects pending play and routes resume and replay to the same daily', () => {
+  const starts: string[] = [];
+  const [pending, setPending] = createSignal<string | null>('b');
+  const [result, setResult] = createSignal<'solved' | 'missed'>('missed');
+  mountSetup({
+    get daily() {
+      return (
+        <DailyAction
+          id="a"
+          pendingPuzzle={pending()}
+          result={result()}
+          available
+          onStart={(id) => starts.push(id)}
+        />
+      );
+    },
+  });
+  const button = () => screen.getByTestId('chess-puzzle-daily');
+  expect(button().hasAttribute('disabled')).toBe(true);
+  setPending('a');
+  flush();
+  expect(button().textContent).toContain('Resume daily puzzle');
+  fireEvent.click(button());
+  setPending(null);
+  flush();
+  expect(button().textContent).toContain('Retry daily puzzle');
+  setResult('solved');
+  flush();
+  expect(button().textContent).toContain('Replay daily puzzle');
+  fireEvent.click(button());
+  expect(starts).toEqual(['a', 'a']);
+});
+
+test('a watcher cannot start the daily and a missing board cannot spend a start', () => {
+  const [stage, setStage] = createSignal<'waiting' | 'ready'>('waiting');
+  mountSetup({
+    get stage() {
+      return stage();
+    },
+    get daily() {
+      return (
+        <DailyAction
+          id="a"
+          pendingPuzzle={null}
+          result="new"
+          available={false}
+          onStart={() => {
+            throw new Error('missing board');
+          }}
+        />
+      );
+    },
+  });
+  expect(screen.queryByTestId('chess-puzzle-daily')).toBeNull();
+  setStage('ready');
+  flush();
+  expect(
+    screen.getByTestId('chess-puzzle-daily').hasAttribute('disabled')
+  ).toBe(true);
+});
+
+test('returning to a completed daily offers replay until the new UTC day', async () => {
+  const storage = new KvImplInMemory();
+  const at = '2026-03-31T23:59:59Z';
+  const { clock, timers } = createHarnessClock({ startMs: Date.parse(at) });
+  const starts: string[] = [];
+  const [solves, setSolves] = createSignal<Parameters<typeof dailyResult>[1]>(
+    []
+  );
+  function ReturningPlayer() {
+    const daily = useDailyChoice(() => 'alice', '');
+    createEffect(
+      () => daily.ready() && !daily.current(),
+      (missing) => {
+        if (missing)
+          untrack(() => daily.choose(solves().length ? [b] : [a], [a, b]));
+      }
+    );
+    return (
+      <Show when={daily.current()} keyed>
+        {(pick) => (
+          <DailyAction
+            id={pick.id}
+            pendingPuzzle={null}
+            result={dailyResult(pick, solves())}
+            available
+            onStart={(id) => starts.push(id)}
+          />
+        )}
+      </Show>
+    );
+  }
+  const visit = () =>
+    mountSetup({
+      get daily() {
+        return (
+          <ClockProvider clock={clock} timers={timers}>
+            <KvProvider value={storage}>
+              <ReturningPlayer />
+            </KvProvider>
+          </ClockProvider>
+        );
+      },
+    });
+  const button = () => screen.getByTestId('chess-puzzle-daily');
+  visit();
+  await screen.findByText('Play daily puzzle');
+  fireEvent.click(button());
+  cleanup();
+  setSolves([{ kind: 'solved', puzzleId: 'a', at }]);
+  visit();
+  await screen.findByText('Replay daily puzzle');
+  fireEvent.click(button());
+  clock.advance(1000);
+  flush();
+  expect(button().textContent).toContain('Play daily puzzle');
+  fireEvent.click(button());
+  expect(starts).toEqual(['a', 'a', 'b']);
+});

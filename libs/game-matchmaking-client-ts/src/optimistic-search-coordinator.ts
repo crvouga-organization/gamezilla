@@ -31,6 +31,7 @@ export type OptimisticReadPort = {
 type SearchingGoal = {
   readonly kind: 'searching';
   readonly token: number;
+  readonly joinedAtMs: number;
   readonly mode: 'find' | 'new-opponent';
   readonly timeControl: string;
   readonly gameId: string | null;
@@ -54,10 +55,9 @@ type SearchGoal = SearchingGoal | StoppingGoal;
 type CoordinatorQueue = {
   desired: SearchGoal | null;
   inFlightToken: number | null;
-  running: boolean;
+  running: Promise<void> | null;
 };
 
-const MAX_RECONCILE_STEPS = 128;
 const queues = new WeakMap<OptimisticMatchmaking, CoordinatorQueue>();
 
 function queueFor(optimistic: OptimisticMatchmaking): CoordinatorQueue {
@@ -66,7 +66,7 @@ function queueFor(optimistic: OptimisticMatchmaking): CoordinatorQueue {
   const created: CoordinatorQueue = {
     desired: null,
     inFlightToken: null,
-    running: false,
+    running: null,
   };
   queues.set(optimistic, created);
   return created;
@@ -105,10 +105,9 @@ function liveActiveSession(
   return active;
 }
 
-function finishSuperseded(goal: SearchGoal, clearFailure: boolean): boolean {
+function finishSuperseded(goal: SearchGoal, clearFailure: boolean): void {
   if (clearFailure) goal.commands.clearError?.();
   goal.deferred.resolve();
-  return false;
 }
 
 function failGoal(
@@ -116,12 +115,26 @@ function failGoal(
   queue: CoordinatorQueue,
   goal: SearchGoal,
   error: unknown
-): boolean {
+): void {
   if (isSuperseded(queue, goal)) return finishSuperseded(goal, true);
-  optimistic.clearSearch(goal.token);
+  const session = optimistic.searchSession;
+  const active = liveActiveSession(session.active, goal.reads);
+  const raw = goal.reads.rawSearch();
+  if (active !== null && liveWaitingRaw(session, goal.reads) === null) {
+    optimistic.startSearch({
+      ...active,
+      replacedSearchId: session.lastStoppedId,
+    });
+  } else if (
+    raw?.standing === 'waiting' &&
+    raw.search_id === session.lastStoppedId
+  ) {
+    optimistic.stopSearch(raw.search_id);
+  } else {
+    optimistic.clearSearch(goal.token);
+  }
   queue.desired = null;
   goal.deferred.reject(error);
-  return true;
 }
 
 function matchedNewGame(
@@ -140,12 +153,15 @@ function stopTargetAfterRefresh(
   tracked: ActiveSearchSession
 ): { readonly searchId: string | null } {
   const after = reads.rawSearch();
-  if (after !== null && after.search_id !== session.lastStoppedId) {
-    if (after.standing === 'waiting') return { searchId: after.search_id };
-    session.active = null;
-    return { searchId: null };
-  }
-  if (matchedNewGame(reads, tracked.previousGameId)) {
+  if (
+    after?.standing === 'waiting' &&
+    after.search_id !== session.lastStoppedId
+  )
+    return { searchId: after.search_id };
+  if (
+    after?.search_id === tracked.expectedSearchId ||
+    matchedNewGame(reads, tracked.previousGameId)
+  ) {
     session.active = null;
     return { searchId: null };
   }
@@ -190,16 +206,12 @@ async function runStoppingStep(
   optimistic: OptimisticMatchmaking,
   queue: CoordinatorQueue,
   goal: StoppingGoal
-): Promise<boolean> {
+): Promise<void> {
   const session = optimistic.searchSession;
   const resolved = await resolveStopTarget(session, queue, goal);
   if (resolved === 'superseded') return finishSuperseded(goal, false);
   if (resolved.searchId !== null) {
-    try {
-      await stopServerSearch(session, goal, resolved.searchId);
-    } catch (error) {
-      return failGoal(optimistic, queue, goal, error);
-    }
+    await stopServerSearch(session, goal, resolved.searchId);
   }
   if (isSuperseded(queue, goal)) return finishSuperseded(goal, false);
   optimistic.finishSearchReconcile(goal.token, {
@@ -207,24 +219,19 @@ async function runStoppingStep(
   });
   queue.desired = null;
   goal.deferred.resolve();
-  return true;
 }
 
 async function stopMismatchedSearch(
   optimistic: OptimisticMatchmaking,
   queue: CoordinatorQueue,
   goal: SearchingGoal
-): Promise<'proceed' | 'superseded' | 'failed'> {
+): Promise<'proceed' | 'superseded'> {
   const session = optimistic.searchSession;
   const resolved = await resolveStopTarget(session, queue, goal);
   if (resolved === 'superseded') return 'superseded';
   if (resolved.searchId === null) return 'proceed';
-  try {
-    await stopServerSearch(session, goal, resolved.searchId);
-    return isSuperseded(queue, goal) ? 'superseded' : 'proceed';
-  } catch (error) {
-    return failGoal(optimistic, queue, goal, error) ? 'failed' : 'superseded';
-  }
+  await stopServerSearch(session, goal, resolved.searchId);
+  return isSuperseded(queue, goal) ? 'superseded' : 'proceed';
 }
 
 async function refreshStaleWaiting(
@@ -240,7 +247,7 @@ async function clearPriorSearchForBegin(
   optimistic: OptimisticMatchmaking,
   queue: CoordinatorQueue,
   goal: SearchingGoal
-): Promise<'proceed' | 'reuse' | 'superseded' | 'failed'> {
+): Promise<'proceed' | 'reuse' | 'superseded'> {
   const session = optimistic.searchSession;
   const waiting = liveWaitingRaw(session, goal.reads);
   const tracked = liveActiveSession(session.active, goal.reads);
@@ -274,11 +281,10 @@ async function runSearchingStep(
   optimistic: OptimisticMatchmaking,
   queue: CoordinatorQueue,
   goal: SearchingGoal
-): Promise<boolean> {
+): Promise<void> {
   const session = optimistic.searchSession;
   session.hadActivity = true;
   const preparation = await clearPriorSearchForBegin(optimistic, queue, goal);
-  if (preparation === 'failed') return true;
   if (preparation === 'superseded') return finishSuperseded(goal, false);
   if (preparation === 'reuse') {
     if (isSuperseded(queue, goal)) return finishSuperseded(goal, false);
@@ -287,14 +293,12 @@ async function runSearchingStep(
     });
     queue.desired = null;
     goal.deferred.resolve();
-    return true;
+    return;
   }
-  try {
-    await sendStartMutation(goal);
-  } catch (error) {
-    return failGoal(optimistic, queue, goal, error);
-  }
+  await sendStartMutation(goal);
   session.active = {
+    requestId: goal.requestId,
+    joinedAtMs: goal.joinedAtMs,
     expectedSearchId: opponentSearchId(goal.reads.myId(), goal.requestId),
     timeControl: goal.timeControl,
     previousGameId: goal.previousGameId,
@@ -305,29 +309,30 @@ async function runSearchingStep(
   });
   queue.desired = null;
   goal.deferred.resolve();
-  return true;
 }
 
-async function drainSearchGoals(
+async function reconcileSearchGoal(
   optimistic: OptimisticMatchmaking,
-  queue: CoordinatorQueue
+  queue: CoordinatorQueue,
+  goal: SearchGoal
 ): Promise<void> {
-  queue.running = true;
+  if (queue.running !== null) await queue.running;
+  if (queue.desired !== goal) return;
+  const released = Promise.withResolvers<void>();
+  queue.running = released.promise;
+  queue.inFlightToken = goal.token;
   try {
-    for (let step = 0; step < MAX_RECONCILE_STEPS; step += 1) {
-      const goal = queue.desired;
-      if (goal === null) break;
-      queue.inFlightToken = goal.token;
-      const done =
-        goal.kind === 'searching'
-          ? await runSearchingStep(optimistic, queue, goal)
-          : await runStoppingStep(optimistic, queue, goal);
-      queue.inFlightToken = null;
-      if (done) break;
+    if (goal.kind === 'searching') {
+      await runSearchingStep(optimistic, queue, goal);
+    } else {
+      await runStoppingStep(optimistic, queue, goal);
     }
+  } catch (error) {
+    failGoal(optimistic, queue, goal, error);
   } finally {
     queue.inFlightToken = null;
-    queue.running = false;
+    queue.running = null;
+    released.resolve();
   }
 }
 
@@ -341,7 +346,7 @@ function enqueueSearchGoal(
   if (previous !== null && queue.inFlightToken !== previous.token) {
     previous.deferred.resolve();
   }
-  if (!queue.running) void drainSearchGoals(optimistic, queue);
+  void reconcileSearchGoal(optimistic, queue, goal);
   return goal.deferred.promise;
 }
 
@@ -357,7 +362,7 @@ function replacedSearchIdForBegin(
     return optimistic.searchSession.lastStoppedId;
   }
   const raw = reads.rawSearch();
-  return raw?.standing === 'waiting' && queueFor(optimistic).running
+  return raw?.standing === 'waiting' && queueFor(optimistic).running !== null
     ? raw.search_id
     : null;
 }
@@ -377,16 +382,18 @@ export async function runOptimisticBegin(
     return;
   }
   const previousGameId = reads.rawGame()?.id ?? null;
+  const joinedAtMs = commands.now();
   const token = optimistic.startSearch({
     requestId: input.requestId,
     timeControl: input.timeControl,
-    joinedAtMs: commands.now(),
+    joinedAtMs,
     previousGameId,
     replacedSearchId: replacedSearchIdForBegin(optimistic, reads),
     reconciling: true,
   });
   await enqueueSearchGoal(optimistic, {
     kind: 'searching',
+    joinedAtMs,
     token,
     mode: 'find',
     timeControl: input.timeControl,
@@ -447,16 +454,18 @@ export async function runOptimisticNewOpponent(
     });
     return;
   }
+  const joinedAtMs = commands.now();
   const token = optimistic.startSearch({
     requestId,
     timeControl: raw.time_control,
-    joinedAtMs: commands.now(),
+    joinedAtMs,
     previousGameId: raw.id,
     replacedSearchId: replacedSearchIdForBegin(optimistic, reads),
     reconciling: true,
   });
   await enqueueSearchGoal(optimistic, {
     kind: 'searching',
+    joinedAtMs,
     token,
     mode: 'new-opponent',
     timeControl: raw.time_control,

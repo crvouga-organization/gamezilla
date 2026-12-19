@@ -221,6 +221,7 @@ export function ReviewAchievement(props: { result: LessonResult }) {
 }
 
 export function Career(props: {
+  filtered?: boolean;
   available: boolean;
   results: { wins: number; losses: number; draws: number };
 }): JSX.Element {
@@ -232,7 +233,9 @@ export function Career(props: {
   return (
     <Section purpose="figures">
       <Narrative purpose="metadata">
-        <Trans>All games</Trans>
+        <Show when={props.filtered} fallback={<Trans>All games</Trans>}>
+          <Trans>Matching games</Trans>
+        </Show>
       </Narrative>
       <Related
         relationship="totals"

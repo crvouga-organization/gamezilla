@@ -36,6 +36,7 @@ import {
 } from './lesson-complete-dialog';
 import { useLessonCues } from './lesson-cues';
 import { LessonExplanation } from './lesson-explanation';
+import { nextIncompleteStep } from './navigation';
 import { Syllabus } from './syllabus';
 
 type PracticeProps = {
@@ -49,7 +50,6 @@ type PracticeProps = {
   onCue?: ((cue: GameCue) => void) | undefined;
   room: Classroom;
   attempt: LessonAttempt;
-  onNext: () => void;
 };
 
 function usePractice(props: PracticeProps) {
@@ -58,12 +58,14 @@ function usePractice(props: PracticeProps) {
   );
   const moveCount = () => props.attempt.moves.length;
   const complete = () => played()?.complete === true;
+  const next = createMemo(() =>
+    complete() && !props.room.watching()
+      ? nextIncompleteStep(props.lesson, props.room, props.index)
+      : undefined
+  );
   const courseComplete = () =>
-    complete() &&
-    !props.room.watching() &&
-    props.lesson.every(
-      (entry) => entry.id === props.step.id || props.room.completed(entry.id)
-    );
+    complete() && !props.room.watching() && next() === undefined;
+  const onNext = () => props.room.choose(next()?.id ?? null);
   const reveal = () => !props.step.challenge || props.attempt.hint;
   const authorized = () =>
     !props.room.watching() && !complete() && played() !== null;
@@ -78,14 +80,21 @@ function usePractice(props: PracticeProps) {
     if (
       next !== null &&
       (props.step.reachedGoal?.(next, stepIndex + 1) ?? true)
-    )
+    ) {
       props.room.finish(props.step.id);
+      if (props.step.challenge)
+        props.room.recordReview?.(
+          props.step.id,
+          props.attempt.hint || props.attempt.retries > 0 ? 'assisted' : 'clean'
+        );
+    }
   };
   return {
     played,
     moveCount,
     complete,
     courseComplete,
+    onNext,
     reveal,
     authorized,
     act,
@@ -94,8 +103,9 @@ function usePractice(props: PracticeProps) {
 
 function LessonControls(
   props: {
-    readonly lesson: Pick<PracticeProps, 'room' | 'step' | 'index' | 'total'>;
+    readonly lesson: Pick<PracticeProps, 'room' | 'step'>;
   } & {
+    courseComplete: boolean;
     reveal: boolean;
     complete: boolean;
     resultAvailable: boolean;
@@ -135,7 +145,7 @@ function LessonControls(
         </Show>
         <PracticeSecondaryActions
           complete={props.complete}
-          last={props.lesson.index + 1 === props.lesson.total}
+          courseComplete={props.courseComplete}
           onRetry={() => props.lesson.room.choose(props.lesson.step.id)}
           onLeave={() => props.lesson.room.choose(null)}
         />
@@ -326,18 +336,27 @@ function PracticeCompletionModal(
   props: {
     readonly lesson: Pick<
       PracticeProps,
-      'title' | 'step' | 'index' | 'total' | 'room' | 'onNext'
+      'title' | 'step' | 'index' | 'total' | 'room' | 'attempt'
     >;
   } & {
+    readonly onNext: () => void;
     readonly visible: boolean;
     readonly prompt: CompanionPrompt | undefined;
     readonly courseComplete: boolean;
     readonly dialog: LessonResult;
   }
 ): JSX.Element {
+  const { t } = useLingui();
+  const retryLabel = () => {
+    if (!props.lesson.step.challenge) return undefined;
+    if (props.lesson.attempt.hint) return t`Retry without hints`;
+    if (props.lesson.attempt.retries > 0) return t`Retry without mistakes`;
+    return undefined;
+  };
   return (
     <Show when={props.visible}>
       <LessonCompleteDialog
+        retryLabel={retryLabel()}
         state={props.dialog}
         prompt={props.prompt}
         title={props.lesson.title}
@@ -350,7 +369,7 @@ function PracticeCompletionModal(
           props.lesson.room.saveFailed?.(props.lesson.step.id) === true
         }
         onRetrySave={() => props.lesson.room.finish(props.lesson.step.id)}
-        onNext={props.lesson.onNext}
+        onNext={props.onNext}
         onRetry={() => props.lesson.room.choose(props.lesson.step.id)}
         onLeave={() => props.lesson.room.choose(null)}
       />
@@ -381,14 +400,15 @@ function PracticeBody(props: {
       primaryAction={
         <Show when={!props.practice.room.watching() && props.state.complete()}>
           <PracticeNext
-            last={props.practice.index + 1 === props.practice.total}
-            onNext={props.practice.onNext}
+            courseComplete={props.state.courseComplete()}
+            onNext={props.state.onNext}
           />
         </Show>
       }
       commands={
         <LessonControls
           lesson={props.practice}
+          courseComplete={props.state.courseComplete()}
           reveal={props.state.reveal()}
           complete={props.state.complete()}
           resultAvailable={props.resultAvailable}
@@ -432,6 +452,7 @@ function Practice(props: PracticeProps): JSX.Element {
         dialog={dialog}
       />
       <PracticeCompletionModal
+        onNext={state.onNext}
         lesson={props}
         visible={available()}
         prompt={
@@ -488,9 +509,6 @@ export function ClassroomView(props: {
                 speaker={props.speaker}
                 cues={props.cues}
                 onCue={props.onCue}
-                onNext={() =>
-                  props.room.choose(props.lesson[i + 1]?.id ?? null)
-                }
               />
             )}
           </Show>

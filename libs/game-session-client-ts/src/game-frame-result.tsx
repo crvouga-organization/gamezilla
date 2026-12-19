@@ -8,6 +8,7 @@ import type { GameResultSummary } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameWinner } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type Accessor, createMemo } from 'solid-js';
+import { rulesDrawDetail } from './draw-detail';
 import {
   frameHeadline,
   frameHeadlineText,
@@ -29,7 +30,9 @@ export function gameSessionWinner(game: GameSession): GameWinner | null {
 
 export function gameSessionDrawReason(
   game: GameSession,
-  presentation?: Pick<GamePresentation, 'rulesDrawDescription'>
+  presentation?: Partial<
+    Pick<GamePresentation, 'rulesDrawDescription' | 'endingDescription'>
+  >
 ): string | null {
   if (game.status !== 'completed' || game.outcome !== 'draw') return null;
   if (game.outcomeReason === 'timeout')
@@ -38,7 +41,7 @@ export function gameSessionDrawReason(
     return t`Drawn because a participant withdrew.`;
   if (game.outcomeReason === 'agreement') return t`Drawn by agreement.`;
   return (
-    presentation?.rulesDrawDescription?.(game.fen) ??
+    rulesDrawDetail(game.fen, game.outcomeReason, presentation) ??
     t`Drawn by the game's own rules.`
   );
 }

@@ -21,6 +21,8 @@ export type GameBoardProps = {
     | undefined;
   readonly simulation?: GameSimulationControls | undefined;
   readonly position: string;
+  /** Recorded public actions through the displayed ply, only for boards that opt in. */
+  readonly publicActions?: (() => readonly string[]) | undefined;
   /**
    * The action that reached `position`, as the game writes it, so a board
    * can mark the last move even when it opens part-way through a game;
@@ -75,6 +77,7 @@ export type GameSetupBoardProps = {
   readonly testId: string;
 };
 export type PracticeLine = {
+  readonly onSolved?: () => void;
   readonly position: string;
   readonly actions: readonly string[];
   readonly title: string;
@@ -110,6 +113,7 @@ export type GamePresentation<View = unknown> = {
   readonly companion?: () => Promise<GameCompanion>;
   readonly canFlip: boolean;
   readonly id: string;
+  readonly reviewPublicActions?: boolean;
   readonly Board: (props: GameBoardProps) => View;
   readonly SetupBoard?: (props: GameSetupBoardProps) => View;
   readonly sideLabel: (side: GameSide) => string;
@@ -119,6 +123,8 @@ export type GamePresentation<View = unknown> = {
   readonly timeoutDrawDescription?: (flagged: GameSide) => string;
   readonly endingLabel: (reason: string) => string;
   readonly refusalDescription?: (reason: string) => string | undefined;
+  readonly historyPositionKey?: (position: string) => string | undefined;
+  readonly historyVariant?: (position: string) => string;
   readonly moveHeading?: () => string;
   readonly cues: GameCues;
 };

@@ -71,6 +71,13 @@ export function gameSessionWinOrDraw(
     : `${winner} wins by resignation`;
 }
 
+function flagFallAt(game: GameSession, now: number): number {
+  const start = game.turnStartedAt;
+  if (start === null || start < (game.startedAt ?? 0)) return Math.floor(now);
+  const deadline = start + game.remaining[game.turn];
+  return Math.floor(deadline <= now ? deadline : now);
+}
+
 export function expireGameSession(
   game: GameSession,
   now: number,
@@ -83,18 +90,20 @@ export function expireGameSession(
     gameSessionTimeLeft(game, game.turn, now) > 0
   )
     return game;
-  return game.sides.length > 2
-    ? finishGameSession(game, 'draw', now, 'timeout')
-    : finishGameSession(
-        game,
-        gameSessionWinOrDraw(
+  const finished =
+    game.sides.length > 2
+      ? finishGameSession(game, 'draw', now, 'timeout')
+      : finishGameSession(
           game,
-          otherGameSessionSide(game.turn),
-          'time',
-          rules
-        ),
-        now
-      );
+          gameSessionWinOrDraw(
+            game,
+            otherGameSessionSide(game.turn),
+            'time',
+            rules
+          ),
+          now
+        );
+  return { ...finished, endedAt: flagFallAt(game, now) };
 }
 
 function openedCommitments(game: GameSession, rules: TurnGames): GameSession {

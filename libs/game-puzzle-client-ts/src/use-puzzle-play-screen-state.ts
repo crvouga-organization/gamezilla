@@ -33,6 +33,8 @@ export type PuzzlePlayScreenModel = {
   startNonce: Accessor<number>;
   onRequestNext: () => void;
   start: () => void;
+  startDaily: (id: string) => void;
+  pendingPuzzle: Accessor<string | null>;
   navigation: ReturnType<typeof usePlayNavigation>;
   includeAllPuzzles: () => void;
   testLoadingStatus: Accessor<PuzzleTestLoadingStatusProps>;
@@ -126,6 +128,9 @@ export function usePuzzlePlayScreenState(): PuzzlePlayScreenModel {
   const [feedConfig, setFeedConfig] = usePuzzleFeedConfig();
   const feed = () => puzzleFeedSelectionKey(feedConfig());
   const roomPuzzleId = useSpaceRoomSelector(PuzzlePlayAttr.puzzleId.from);
+  const status = useSpaceRoomSelector(PuzzlePlayAttr.status.from);
+  const pendingPuzzle = () =>
+    isUnfinishedPuzzleStatus(status()) ? roomPuzzleId() : null;
   const driver = useDriverPlacement(myId, poolReady);
   const { canPick, gate, placement, clearRoomPuzzle } = driver;
   useLinkedPuzzles({ canPick, placement, denial: gate.denial });
@@ -157,6 +162,12 @@ export function usePuzzlePlayScreenState(): PuzzlePlayScreenModel {
     startNonce: placement.startNonce,
     onRequestNext: placement.onRequestNext,
     start,
+    pendingPuzzle,
+    startDaily: (id) => {
+      if (!canPick()) return;
+      if (pendingPuzzle() === id) placement.pickUp();
+      else if (pendingPuzzle() === null) placement.requestLinked(id, true);
+    },
     navigation,
     includeAllPuzzles: () => setFeedConfig(widenPuzzleFeedConfig),
     testLoadingStatus: createTestLoadingStatus({

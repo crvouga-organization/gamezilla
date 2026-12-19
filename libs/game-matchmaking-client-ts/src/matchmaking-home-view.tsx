@@ -62,6 +62,7 @@ type FindProps = MultiplayerPlaceFrame & {
    * over the dock's command that answers it, never a screen away.
    */
   readonly denial?: DenialView | undefined;
+  readonly retry?: boolean;
   readonly ratings: readonly MultiplayerRatingView[];
   readonly onChooseTimeControl: (timeControl: string) => void;
   /** Starts a search, at the chosen time control when the game is timed. */
@@ -200,15 +201,22 @@ function DockOfflineLine(): JSX.Element {
 }
 
 function DockFindButton(props: {
-  readonly match: Pick<FindProps, 'find' | 'onFind' | 'findRefused'>;
+  readonly match: Pick<FindProps, 'find' | 'onFind' | 'findRefused' | 'retry'>;
 }): JSX.Element {
   const many = () => props.match.find.players > 2;
   return (
     <GameCommand
       intent="find-rival"
       label={
-        <Show when={many()} fallback={<Trans>Find an opponent</Trans>}>
-          <Trans>Find players</Trans>
+        <Show
+          when={props.match.retry}
+          fallback={
+            <Show when={many()} fallback={<Trans>Find an opponent</Trans>}>
+              <Trans>Find players</Trans>
+            </Show>
+          }
+        >
+          <Trans>Retry search</Trans>
         </Show>
       }
       run={() =>
@@ -312,6 +320,7 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
       </Show>
       <Show when={props.find.timed}>
         <MultiplayerTimeControlView
+          players={props.find.players}
           timeControl={props.find.timeControl}
           onChoose={props.onChooseTimeControl}
         />

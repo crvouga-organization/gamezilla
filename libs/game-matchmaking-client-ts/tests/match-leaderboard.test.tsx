@@ -90,3 +90,75 @@ test('choosing a game ranks its own results, then All games restores the shared 
   expect([rank('alex'), rank('sam')]).toEqual(['#1', '#1']);
   view.unmount();
 });
+
+test('another profile keeps the viewer identity distinct from the owner rank', () => {
+  const entries = [{ person: 'alex', rank: 1, wins: 2, games: 2 }];
+  const outsideLeaders = { person: 'sam', rank: 31, wins: 0, games: 30 };
+  const view = renderWithI18n(() => (
+    <ProfileMatchLeaderboardView
+      state={{
+        kind: 'ready',
+        notice: null,
+        values: { entries, total: 31, outsideLeaders, games: [] },
+      }}
+      ownerId="sam"
+      myId="alex"
+      name={(id) => id}
+      onRetry={() => undefined}
+    />
+  ));
+  expect(view.getByText(/#31 of 31/).textContent).toContain('sam');
+  expect(
+    within(view.getByTestId('profile-standing-alex')).getByText('You')
+  ).toBeTruthy();
+  expect(view.queryByText('Wins in your completed matched games')).toBeNull();
+  view.unmount();
+});
+
+test('an unknown viewer sees no You label and each filter shows the profile owner’s own place', () => {
+  const leader = { person: 'alex', rank: 1, wins: 1, games: 2 };
+  const owner = { person: 'sam', rank: 26, wins: 0, games: 25 };
+  const overall = { entries: [leader], total: 26, outsideLeaders: owner };
+  const games = [
+    { ...overall, id: 'game-a', name: 'Chess' },
+    {
+      entries: [
+        { ...owner, rank: 1, games: 1 },
+        { ...leader, wins: 0 },
+      ],
+      total: 2,
+      id: 'game-b',
+      name: 'Connect Four',
+    },
+  ];
+  const time = createHarnessClock();
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext viewport={{ width: 390, height: 844 }}>
+        <ProfileMatchLeaderboardView
+          state={{ kind: 'ready', notice: null, values: { ...overall, games } }}
+          ownerId="sam"
+          myId=""
+          name={(id) => id}
+          onRetry={() => undefined}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  try {
+    for (const [game, place] of [
+      ['Connect Four', /#1 of 2/],
+      ['Chess', /#26 of 26/],
+      ['All games', /#26 of 26/],
+    ] as const) {
+      fireEvent.click(
+        view.getByRole('button', { name: 'Choose leaderboard game' })
+      );
+      fireEvent.click(view.getByRole('option', { name: game }));
+      expect(view.getByText(place).textContent).toContain('sam');
+      expect(view.queryByText(/\bYou\b/)).toBeNull();
+    }
+  } finally {
+    view.unmount();
+  }
+});

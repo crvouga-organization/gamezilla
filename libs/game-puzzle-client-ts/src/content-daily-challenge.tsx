@@ -1,0 +1,169 @@
+import { useContentText } from '@libs/moderation-client-ts/use-content-text';
+import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
+import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
+import { createTimedValue } from '@pkgs/clock-client-ts/solid';
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
+import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { isTurnRules } from '@pkgs/turn-game-shared-ts/game-rules';
+import { Publication } from '@pkgs/ui-records-client-ts/library';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import type { JSX } from '@solidjs/web';
+import { createEffect, createMemo, createSignal, Show } from 'solid-js';
+import {
+  DAY_MS,
+  type DailyPuzzle,
+  dailyPackProgress,
+  dailyPackPuzzle,
+} from './content-daily-puzzle';
+import type { PuzzlePacksHomeScreenViewProps } from './puzzle-packs-home-screen-view';
+import type { ContentPlay } from './use-content-play';
+
+const LibraryPlayer = defineContext<ContentPlay>('LibraryPlayer');
+export const LibraryPlayerProvider = LibraryPlayer.Provider;
+
+type Preview = Pick<PuzzlePacksHomeScreenViewProps, 'renderPreview'>;
+
+function useDailyRules(player: ContentPlay) {
+  const game = useContentGame();
+  const games = useTurnGames();
+  const prepare = createMemo(() => {
+    if (!player.allowed()) return undefined;
+    const rules = games.games.find(
+      (entry) => entry.rules.id === game.id
+    )?.rules;
+    return rules && isTurnRules(rules) ? rules.prepare : undefined;
+  });
+  const [attempt, retry] = createSignal(0);
+  const [status, setStatus] = createSignal<'loading' | 'ready' | 'failed'>(
+    'loading'
+  );
+  createEffect(
+    () => [prepare(), attempt()] as const,
+    ([load]) => {
+      if (!load) return;
+      let active = true;
+      setStatus('loading');
+      void load().then(
+        () => {
+          if (active) setStatus('ready');
+        },
+        () => {
+          if (active) setStatus('failed');
+        }
+      );
+      return () => {
+        active = false;
+      };
+    }
+  );
+  return {
+    status: () => (prepare() ? status() : 'ready'),
+    retry: () => retry((n) => n + 1),
+  };
+}
+
+export function ContentDailyChallenge(props: Preview): JSX.Element {
+  const player = LibraryPlayer.useOptional();
+  if (!player) return null;
+  const { t } = useLingui();
+  const game = useContentGame();
+  const data = useContentLibraryState();
+  const rules = useDailyRules(player);
+  const daily = createTimedValue(
+    (now) =>
+      player.allowed() && rules.status() === 'ready'
+        ? dailyPackPuzzle(data.content(), game.id, game.content, now)
+        : null,
+    (_, now) => (Math.floor(now / DAY_MS) + 1) * DAY_MS
+  );
+  return (
+    <Show
+      when={daily()}
+      fallback={
+        <Show when={rules.status() === 'failed'}>
+          <Failure
+            scope="section"
+            title={t`Daily challenge unavailable`}
+            body={t`The game could not finish loading. Try again.`}
+            retry={{ onClick: rules.retry }}
+          />
+        </Show>
+      }
+    >
+      {(pick) => (
+        <DailyCard
+          pick={pick()}
+          player={player}
+          renderPreview={props.renderPreview}
+        />
+      )}
+    </Show>
+  );
+}
+
+type DailyCardProps = Preview & {
+  readonly pick: DailyPuzzle;
+  readonly player: ContentPlay;
+};
+
+function DailyCard(props: DailyCardProps): JSX.Element {
+  const { t } = useLingui();
+  const text = useContentText();
+  const game = useContentGame();
+  const data = useContentLibraryState();
+  const progress = createMemo(() =>
+    dailyPackProgress(props.pick, data.content(), data.play(), game.content)
+  );
+  return (
+    <Task
+      complete={progress().solved}
+      dataSet={{ testid: 'content-daily-challenge' }}
+    >
+      <Section purpose="item">
+        <Publication
+          kind="puzzle"
+          purpose="edition"
+          preview={props.pick.puzzle.definition}
+          renderPreview={props.renderPreview}
+        />
+        <Section purpose="overview">
+          <Heading purpose="topic">
+            <Trans>Daily challenge</Trans>
+          </Heading>
+          <Phrase purpose="listing">{text.title(props.pick.puzzle)}</Phrase>
+          <Phrase purpose="description">
+            {text.title(props.pick.pack)}
+            <Show when={props.pick.puzzle.difficulty}>
+              {' '}
+              · {props.pick.puzzle.difficulty}
+            </Show>
+          </Phrase>
+          <Phrase purpose="byline" meaning="inactive">
+            {progress().solved
+              ? t`Solved · New puzzle at 00:00 UTC`
+              : t`New puzzle at 00:00 UTC`}
+          </Phrase>
+        </Section>
+      </Section>
+      <Action
+        scope="step"
+        purpose="alternative"
+        task="play"
+        disabled={props.player.starting() !== null}
+        label={
+          progress().resume
+            ? t`Continue daily challenge`
+            : progress().solved
+              ? t`Play again`
+              : t`Play daily challenge`
+        }
+        run={() => props.player.play(props.pick.puzzle.id, props.pick.pack.id)}
+        dataSet={{ testid: 'content-daily-play' }}
+      />
+    </Task>
+  );
+}

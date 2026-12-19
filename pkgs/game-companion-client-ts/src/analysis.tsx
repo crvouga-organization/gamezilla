@@ -1,9 +1,10 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   type MoveVerdict,
   sideReview,
 } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Progress } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
@@ -53,6 +54,17 @@ export function MoveAnalysis(
         onSeek={props.onSeek}
       />
       <ReviewReport sides={sides()} grades={plan().grades} />
+      <Show when={props.purpose === 'report'}>
+        <Narrative purpose="metadata">
+          <Trans>
+            Accuracy estimates how closely moves match recommendations.
+          </Trans>
+          <Show when={sides().some((side) => side.accuracy === null)}>
+            {' '}
+            <Trans>A dash means no moves reviewed.</Trans>
+          </Show>
+        </Narrative>
+      </Show>
       <Show when={plan().fraction < 1}>
         <Supplement purpose="description">
           <Progress

@@ -4,6 +4,7 @@ import {
   StandInGameSession,
 } from '@libs/game-session-shared-ts/game-session-commands';
 import { GAME_SESSION_STAND_IN_MS } from '@libs/game-session-shared-ts/game-session-stand-in';
+import { gameSessionSchema } from '@libs/game-session-shared-ts/game-session-state';
 import { ObserveSpacePresence } from '@libs/spaces-shared-ts/space-service-command';
 import {
   ROOM_PRESENCE_IDENTITY,
@@ -185,4 +186,29 @@ test('the stand-in timer counts overlapping host, everyone-away, and availabilit
   expect(room.current().standIns).toEqual([]);
   expect(standIn(room, DUE + 40_000).ok).toBe(true);
   expect(room.current().standIns).toEqual(['black']);
+});
+
+test('stand-in participation survives reclaim and completion but resets on rematch', () => {
+  const room = bobToMove();
+  expect(room.current().hadStandIn).toBe(false);
+  room.away({ bob: AWAY_AT });
+  expect(standIn(room, DUE - 1).ok).toBe(true);
+  expect(room.current().hadStandIn).toBe(false);
+  expect(standIn(room, DUE).ok).toBe(true);
+  expect(room.current().hadStandIn).toBe(true);
+  room.away({});
+  expect(room.send('bob', { operation: 'reclaim' }, DUE + 1).ok).toBe(true);
+  expect(room.current().standIns).toEqual([]);
+  expect(room.current().hadStandIn).toBe(true);
+  expect(room.send('alice', { operation: 'resign' }, DUE + 2).ok).toBe(true);
+  expect(room.current().status).toBe('completed');
+  expect(room.current().outcome).toBe('draw');
+  expect(gameSessionSchema.parse(room.current()).hadStandIn).toBe(true);
+  expect(room.send('alice', { operation: 'rematch' }, DUE + 3).ok).toBe(true);
+  expect(room.current().hadStandIn).toBe(false);
+});
+
+test('legacy sessions keep unknown stand-in participation', () => {
+  const { hadStandIn: _flag, ...legacy } = bobToMove().current();
+  expect(gameSessionSchema.parse(legacy).hadStandIn).toBeUndefined();
 });

@@ -5,6 +5,7 @@ const ENDINGS: Readonly<Record<string, string>> = {
   'five in a row': 'Five in a row.',
   'match series': 'Match series won.',
   'full board': 'The board is full. Game drawn.',
+  'round limit': 'Round limit reached. Series drawn.',
   'move limit': 'Move limit reached. Game drawn.',
 };
 

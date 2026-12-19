@@ -1,18 +1,28 @@
-import type { LessonStep } from '@libs/how-to-play-client-ts/lesson';
+import type {
+  LessonStep,
+  PracticeBoardProps,
+} from '@libs/how-to-play-client-ts/lesson';
 import {
   decodeQuoridor,
   encodeQuoridor,
+  type Quoridor,
   type QuoridorMode,
 } from '@libs/quoridor-shared-ts/quoridor';
 import {
+  evaluateTrial,
   type RouteTrial,
   raceLimit,
   trialAction,
+  trialExample,
   trialRounds,
   trialStart,
 } from '@libs/quoridor-shared-ts/quoridor-training';
 import { plural, t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+
+import { quoridorPlayerName } from '@pkgs/quoridor-board-client-ts/position';
+
+import { createSignal } from 'solid-js';
 
 const Board = deferredComponent(
   () => import('./quoridor-board'),
@@ -33,8 +43,6 @@ function detourCopy(hill: boolean) {
         : t`The wall beside d6 already closes one exit. Extend the detour to the right.`,
     explanation: () =>
       t`Compare routes and select a pawn to see every shortest path. Counts ignore pawns and jumps. Slide between gaps to compare walls. Release over a square to cancel or in a gap to keep the preview.`,
-    mistakePrompt: () =>
-      t`Check each distance before you commit. Only North should take a longer route.`,
     success: () =>
       t`You made North walk around the corner without slowing anyone else.`,
   };
@@ -60,8 +68,6 @@ function raceCopy(mode: QuoridorMode, trial: RouteTrial) {
           : t`Stop one square short of a face-off. Spend a turn on a wall and let North approach so you can jump.`,
     explanation: () =>
       t`Runners move after you, choosing the landing closest to their goal. They can jump. Route lengths count walking steps around walls, ignoring pawns. Undo takes back a full round.`,
-    mistakePrompt: () =>
-      t`That line runs out of time or lets a runner win. Try a different move or undo a round.`,
     success: () =>
       defense
         ? t`One wall bought you the time to finish first.`
@@ -72,9 +78,33 @@ function raceCopy(mode: QuoridorMode, trial: RouteTrial) {
 export function routeTrial(mode: QuoridorMode, trial: RouteTrial): LessonStep {
   const start = trialStart(mode, trial);
   const detour = trial === 'detour';
+  const copy = detour ? detourCopy(mode === 'hill') : raceCopy(mode, trial);
   return {
     id: 'route-' + trial,
-    ...(detour ? detourCopy(mode === 'hill') : raceCopy(mode, trial)),
+    ...copy,
+    mistakePrompt: (action, position) => {
+      const result = evaluateTrial(start, trial, position, action);
+      switch (result.kind) {
+        case 'need-wall':
+          return t`Moving South uses your turn. Place one wall to delay North.`;
+        case 'short':
+          return t`North’s extra steps with this wall: ${result.delay}. Aim for at least ${result.target}.`;
+        case 'collateral': {
+          const name = quoridorPlayerName(start, result.seat);
+          return t`${name} would need ${result.after} steps instead of ${result.before}. Only North’s route should change.`;
+        }
+        case 'runner': {
+          const name = quoridorPlayerName(start, result.seat);
+          return t`${name} would win on ${result.landing} before South moves again. Block that approach.`;
+        }
+        case 'timeout':
+          return mode === 'hill'
+            ? t`South must reach e5 this turn. Undo a round to try a faster route.`
+            : t`South must reach row 9 this turn. Undo a round to try a faster route.`;
+        default:
+          return null;
+      }
+    },
     initial: () => encodeQuoridor(start),
     play: (position, action) => trialAction(start, trial, position, action),
     reachedGoal: (position) => detour || decodeQuoridor(position).winner === 0,
@@ -90,21 +120,60 @@ export function routeTrial(mode: QuoridorMode, trial: RouteTrial): LessonStep {
       });
       return t`Runners played ${replies}. ${turns}`;
     },
-    Board: (props) => (
+    Board: trialBoard(start, trial, copy.prompt),
+  };
+}
+
+function trialBoard(
+  start: Quoridor,
+  trial: RouteTrial,
+  prompt: () => string
+): LessonStep['Board'] {
+  return (props) => {
+    const example = createTrialExample(props, start, trial);
+    const position = () => {
+      const frame = example.frame();
+      return frame ? encodeQuoridor(frame) : props.position;
+    };
+    return (
       <Board
-        position={props.position}
+        position={position()}
         orientation="white"
-        interactive={!props.complete && !props.readOnly}
+        interactive={!example.frame() && !props.complete && !props.readOnly}
         syncKey={props.syncKey}
-        onAction={props.onAction}
+        onAction={(action) => {
+          if (!example.frame()) props.onAction(action);
+        }}
         testId="practice-board"
         setup={null}
         hand={null}
         committed={[]}
         commitment={null}
         sound
-        training={{ start, trial }}
+        training={{
+          start,
+          trial,
+          example,
+          hint: props.showGuide && !example.frame() ? prompt() : undefined,
+        }}
       />
-    ),
+    );
   };
+}
+
+function createTrialExample(
+  props: PracticeBoardProps,
+  start: Quoridor,
+  trial: RouteTrial
+) {
+  const available = () => props.showGuide && !props.complete && !props.readOnly;
+  const attempt = () => [props.position, props.syncKey, available()];
+  const [step, seek] = createSignal((): number | null => {
+    attempt();
+    return null;
+  });
+  let frames: readonly Quoridor[] | undefined;
+  const line = () => (frames ??= trialExample(start, trial));
+  const frame = () => (step() === null ? null : line()[step() ?? 0]);
+  return { trial, available, step, seek, line, frame };
 }

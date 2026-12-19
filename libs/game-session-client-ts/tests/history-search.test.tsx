@@ -1,0 +1,293 @@
+import { afterEach, expect, test } from 'bun:test';
+import type { SavedGames } from '@libs/game-session-client-ts/archive-controls';
+import {
+  type GameHistoryRow,
+  GameHistoryScreenView,
+} from '@libs/game-session-client-ts/game-history-screen-view';
+import {
+  historyMoveIndex,
+  historyNotation,
+} from '@libs/game-session-client-ts/history-notation';
+import { newestFirst } from '@libs/game-session-client-ts/use-game-records';
+import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
+
+afterEach(cleanup);
+
+test('multiword actions match only across complete move boundaries', () => {
+  const find = historyNotation(['WONTS f8 36', 'Pass', 'Pass', 'Pass']);
+  expect(find('wonts f8 36 pass')).toBe(2);
+  expect(find('pass pass')).toBe(3);
+  expect(find('36 pass')).toBeUndefined();
+});
+
+test('merged history honors time zones and keeps undated games last', () => {
+  const times = [
+    null,
+    '2026-02-09T22:00:00Z',
+    '2026-02-10T00:30:00+04:00',
+    '2026-02-10T00:00:00Z',
+  ];
+  expect(
+    newestFirst(times.map((endedAt, id) => ({ endedAt, id }))).map(
+      (row) => row.id
+    )
+  ).toEqual([3, 1, 2, 0]);
+});
+
+function mountHistory(width: number, bookmarks?: SavedGames) {
+  const clock = createHarnessClock();
+  const opened: string[] = [];
+  const records: GameHistoryRow[] = (
+    ['won', 'lost', 'draw', 'cancelled', null, 'won'] as const
+  ).map((outcome, id) => ({
+    id: String(id),
+    outcome,
+    endedAt: id === 1 ? new Date(2026, 1, 12, 13).toISOString() : null,
+    variant: id === 1 ? 'Pop Out' : undefined,
+    ratingChange: id === 0 ? 7 : undefined,
+    label: id === 1 ? 'By resignation' : '',
+    clock: id === 0 ? '5+0' : '15+0',
+    notation: id === 1 ? ['e4', 'e5', 'Nf3', 'Nc6'] : ['d4'],
+    players: [
+      {
+        person: id === 5 ? 'other' : 'id',
+        plainName: '',
+        rating: id === 0 || id === 4 ? '1623?' : '1422',
+        local: false,
+        bot: false,
+      },
+    ],
+  }));
+  renderWithI18n(() => (
+    <ClockProvider clock={clock.clock} timers={clock.timers}>
+      <TaskContext scope="content" viewport={{ width, height: 760 }}>
+        <GameHistoryScreenView
+          bookmarks={bookmarks}
+          loading={false}
+          records={records}
+          statistics={{ wins: 2, losses: 1, draws: 1 }}
+          names={new Map([['id', 'Jordan_e5']])}
+          onSelect={(id, ply) => opened.push(ply ? id + '@' + ply : id)}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const query = screen.getByLabelText('Search game history');
+  const search = (value: string) => {
+    fireEvent.input(query, { target: { value } });
+    flush();
+  };
+  return { opened, search };
+}
+
+for (const width of [375, 1280])
+  test('find a game, narrow by result and open replay at ' + width, () => {
+    const { opened, search } = mountHistory(width);
+    search('@jOrDaN');
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(5);
+    expect(
+      screen.getByTestId('game-history-statistics').getAttribute('data-wins')
+    ).toBe('1');
+    search('@e5');
+    fireEvent.click(
+      screen.getAllByTestId('game-history-record').at(1) ??
+        screen.getByTestId('game-history-record')
+    );
+    expect(opened.pop()).toBe('1');
+    search('e5');
+    fireEvent.click(
+      screen.getAllByTestId('game-history-record').at(1) ??
+        screen.getByTestId('game-history-record')
+    );
+    expect(opened.pop()).toBe('1@2');
+    search('1600+');
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
+    expect(screen.getByTestId('game-history-record').textContent).toContain(
+      'Rating +7'
+    );
+    search('1422-');
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(4);
+    search('5+0');
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
+    expect(
+      screen.getByTestId('game-history-statistics').getAttribute('data-losses')
+    ).toBe('0');
+    search('e5   nf3');
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
+    fireEvent.click(screen.getByTestId('game-history-record'));
+    expect(opened.pop()).toBe('1@3');
+    search('f3');
+    expect(screen.queryAllByTestId('game-history-record')).toHaveLength(0);
+    search('unknown');
+    expect(screen.getByText('No matching games')).toBeTruthy();
+    search('resign');
+    fireEvent.click(screen.getByRole('tab', { name: 'Lost' }));
+    flush();
+    fireEvent.click(screen.getByTestId('game-history-record'));
+    expect(opened).toEqual(['1']);
+    search('');
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
+  });
+
+for (const width of [375, 1280])
+  test(
+    'explore personal moves and jump to the reached replay position at ' +
+      width,
+    () => {
+      const { opened, search } = mountHistory(width);
+      const click = (label: string) => {
+        fireEvent.click(screen.getByText(label));
+        flush();
+      };
+      click('Explore moves');
+      expect(screen.getAllByTestId('game-history-record')).toHaveLength(4);
+      click('My games');
+      expect(screen.getAllByTestId('history-continuation')).toHaveLength(2);
+      click('e4');
+      click('e5');
+      fireEvent.click(screen.getByTestId('game-history-record'));
+      flush();
+      expect(opened).toEqual(['1@2']);
+      click('Back one step');
+      click('First move');
+      search('resignation');
+      expect(screen.queryByText('d4')).toBeNull();
+      click('Close explorer');
+      expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
+    }
+  );
+
+for (const width of [320, 1280])
+  test(
+    'compare results, filter by opponents and review a game at ' + width,
+    () => {
+      const { opened, search } = mountHistory(width);
+      const click = (label: string) => {
+        fireEvent.click(screen.getByText(label));
+        flush();
+      };
+      click('Compare results');
+      expect(screen.getByTestId('performance-group').textContent).toContain(
+        '4 games'
+      );
+      click('Format');
+      click('Pop Out');
+      expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
+      click('Clock');
+      expect(screen.getAllByTestId('performance-group')).toHaveLength(2);
+      click('15+0');
+      expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
+      search('Nf3');
+      fireEvent.click(screen.getByTestId('game-history-record'));
+      expect(opened).toEqual(['1@3']);
+      search('');
+      click('All groups');
+      click('Opponent');
+      expect(screen.getAllByTestId('performance-group')).toHaveLength(2);
+      click('Provisional rating');
+      expect(screen.getByTestId('game-history-record').textContent).toContain(
+        'Rating +7'
+      );
+      click('Ending');
+      click('By resignation');
+      expect(screen.getByTestId('game-history-record').textContent).toContain(
+        'Lost'
+      );
+      click('Close breakdown');
+      expect(screen.getAllByTestId('game-history-record')).toHaveLength(6);
+    }
+  );
+
+test('local date search combines with opponents, ratings and replay moves', () => {
+  const { opened, search } = mountHistory(375);
+  for (const query of [
+    '2026-02',
+    '2026-02-12 @Jordan',
+    '2026-02 pop out',
+    '2026-01..2026-02 @Jordan',
+    '2026-02-12..2026-02-12',
+    '2026-02-12..2026-03 e4',
+    '2026-02 1422-',
+    '2026-02-12 e4 e5',
+  ]) {
+    search(query);
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
+  }
+  fireEvent.click(screen.getByTestId('game-history-record'));
+  expect(opened).toEqual(['1@2']);
+  for (const value of [
+    '2026-02-13..2026-01',
+    '2026-01..2026-02-11',
+    '2026-02..2026-02-31',
+    '2026-01..2026-01',
+  ]) {
+    search(value);
+    expect(screen.queryAllByTestId('game-history-record')).toHaveLength(0);
+  }
+  search('2026-02-13');
+  expect(screen.getByText('No matching games')).toBeTruthy();
+  search('2026-02-31');
+  expect(screen.queryAllByTestId('game-history-record')).toHaveLength(0);
+  search('');
+  expect(screen.getAllByTestId('game-history-record')).toHaveLength(6);
+});
+
+test('move searches reuse their index until a game gets a new move list', () => {
+  const index = historyMoveIndex();
+  const moves = ['e4', 'c5'];
+  expect(index(moves)).toBe(index(moves));
+  expect(index([...moves, 'Nf3'])?.('nf3')).toBe(3);
+  expect(index(moves)?.('nf3')).toBeUndefined();
+});
+
+test('opponent groups and an open band track filtered personal games through search changes', () => {
+  const { opened, search } = mountHistory(320);
+  const click = (label: string) => {
+    fireEvent.click(screen.getByText(label));
+    flush();
+  };
+  search('@jordan');
+  click('Compare results');
+  click('Opponent');
+  expect(screen.getAllByTestId('performance-group')).toHaveLength(2);
+  click('1400–1599');
+  expect(screen.getAllByTestId('game-history-record')).toHaveLength(2);
+  search('1600+');
+  expect(screen.queryAllByTestId('game-history-record')).toHaveLength(0);
+  search('Nf3');
+  fireEvent.click(screen.getByTestId('game-history-record'));
+  expect(opened).toEqual(['1@3']);
+  search('1422-');
+  expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
+  click('All groups');
+  expect(screen.getByTestId('performance-group').textContent).toContain(
+    '3 games'
+  );
+});
+
+test('retrying a failed bookmark read leaves the search intact until the player opens saved games', () => {
+  const [failed, setFailed] = createSignal(true);
+  const [active, setActive] = createSignal(false);
+  const { search } = mountHistory(320, {
+    ready: () => true,
+    failed: () => false,
+    loadFailed: failed,
+    retry: () => setFailed(false),
+    active,
+    toggle: () => setActive((v) => !v),
+  });
+  search('1600+');
+  fireEvent.click(screen.getByText('Retry loading saved games'));
+  flush();
+  expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
+  expect(active()).toBe(false);
+  fireEvent.click(screen.getByText('Saved games'));
+  flush();
+  expect(active()).toBe(true);
+  expect(screen.getByText('Show all games')).toBeTruthy();
+});

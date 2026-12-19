@@ -28,6 +28,7 @@ import { createWordTilesDraft, type WordTilesDraft } from './word-tiles-draft';
 import { seatName, WordTilesPreviewPanel } from './word-tiles-panels';
 import { bonusLabels, lastMove, tilePoints } from './word-tiles-preferences';
 import type { WordTilesPreview } from './word-tiles-preview';
+import { ScoringReview } from './word-tiles-review';
 import { letterRules } from './word-tiles-turn';
 
 function seatCommands(props: {
@@ -351,24 +352,31 @@ function FinalScoring(props: {
     finalScoring(props.game.position, props.game.draft.props.lastAction)
   );
   return (
-    <Show when={scores().length}>
+    <Show when={props.game.position.ended}>
       <Section purpose="playDetails">
         <Section purpose="scoreDetails">
-          <Narrative purpose="instruction">{t`Final scoring`}</Narrative>
-          <Narrative purpose="metadata">
-            {props.game.position.ended === 'out'
-              ? t`Unplayed points go to the player who emptied their rack.`
-              : t`After six scoreless turns, each player loses the points left on their rack.`}
-          </Narrative>
-          <For each={scores()}>
-            {(score, index) => (
-              <Narrative purpose="body">
-                {seatName(index())} · {score.before}{' '}
-                {score.adjustment < 0 ? '−' : '+'} {Math.abs(score.adjustment)}{' '}
-                = {score.total}
-              </Narrative>
-            )}
-          </For>
+          <Show when={scores().length}>
+            <Narrative purpose="instruction">{t`Final scoring`}</Narrative>
+            <Narrative purpose="metadata">
+              {props.game.position.ended === 'out'
+                ? t`Unplayed points go to the player who emptied their rack.`
+                : t`After six scoreless turns, each player loses the points left on their rack.`}
+            </Narrative>
+            <For each={scores()}>
+              {(score, index) => (
+                <Narrative purpose="body">
+                  {seatName(index())} · {score.before}{' '}
+                  {score.adjustment < 0 ? '−' : '+'}{' '}
+                  {Math.abs(score.adjustment)} = {score.total}
+                </Narrative>
+              )}
+            </For>
+          </Show>
+          <ScoringReview
+            final={props.game.position}
+            publicActions={props.game.draft.props.publicActions}
+            testId={props.game.draft.props.testId}
+          />
         </Section>
       </Section>
     </Show>

@@ -3,7 +3,6 @@ import {
   lightCyclesConfig,
 } from '@libs/light-cycles-shared-ts/light-cycles-config';
 import {
-  type CourseLayoutName,
   courseLayout,
   stepDestination,
   stormSnapshot,
@@ -13,6 +12,8 @@ import { openCellIndex } from '@libs/light-cycles-shared-ts/light-cycles-space';
 import { arenaGates } from '@libs/light-cycles-shared-ts/light-cycles-spawns';
 import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { t } from '@lingui/core/macro';
+
+import { courseModifiers, LAYOUT_LABEL } from './light-cycles-course-label';
 
 type RoundReport = {
   readonly title: string;
@@ -55,16 +56,6 @@ const RIGHT_OF: Readonly<Record<LightCyclesHeading, LightCyclesHeading>> = {
   left: 'up',
 };
 
-const LAYOUT_LABEL: Readonly<Record<CourseLayoutName, () => string>> = {
-  islands: () => t`Islands`,
-  switchbacks: () => t`Switchbacks`,
-  vault: () => t`Vault`,
-  labyrinth: () => t`Labyrinth`,
-  portals: () => t`Warp Portals`,
-  speedway: () => t`Speedway`,
-  storm: () => t`Storm Zone`,
-};
-
 export function roundLabel(state: LightCyclesState) {
   const parts = [t`Round ${state.round}`];
   const name = courseLayout(state)?.name;
@@ -74,13 +65,10 @@ export function roundLabel(state: LightCyclesState) {
     state.scores.some((score) => score >= state.targetScore)
   )
     parts.push(t`Overtime`);
-  if (state.torus) parts.push(t`Torus`);
-  else if (state.gates) parts.push(t`Gates`);
-  if (state.speed === 'hyper') parts.push(t`Hyper`);
-  else if (state.speed === 'chill') parts.push(t`Chill`);
-  if (state.trailLimit !== undefined) parts.push(t`Decaying`);
+  parts.push(...courseModifiers(state));
   return withElimination(state, parts);
 }
+
 function withElimination(state: LightCyclesState, parts: string[]) {
   const last = state.crashes.at(-1);
   if (last && state.phase === 'running')

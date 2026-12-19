@@ -24,28 +24,8 @@ import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { createSolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
 import { createSignal } from 'solid-js';
 import { practiceControls, previewWallWithKeyboard } from './lesson-controls';
+import { memoryProgress } from './lesson-progress-fixture';
 import { present } from './present-value';
-
-function memoryProgress(initial: readonly string[] = []): {
-  readonly progress: ClassroomProgress;
-  readonly saved: Set<string>;
-} {
-  const saved = new Set<string>(initial);
-  const [version, setVersion] = createSignal(0);
-  return {
-    saved,
-    progress: {
-      completed: (id) => {
-        version();
-        return saved.has(id);
-      },
-      finish: (id) => {
-        saved.add(id);
-        setVersion((n) => n + 1);
-      },
-    },
-  };
-}
 
 function LessonMenu(props: {
   game: GameClientRegistration;
@@ -115,6 +95,10 @@ type MountMenuOptions = {
   readonly onCue?: ((cue: GameCue) => void) | undefined;
 };
 
+function waitForDeferredBoard() {
+  return new Promise<void>((resolve) => setImmediate(resolve));
+}
+
 function mountMenu(
   game: GameClientRegistration,
   options: MountMenuOptions = {}
@@ -127,7 +111,7 @@ function mountMenu(
     clock,
     pump: async () => {
       clock.advance(10);
-      await Promise.resolve();
+      await waitForDeferredBoard();
     },
     harness: {
       createRoot: () => () => {
@@ -212,6 +196,7 @@ test('retrying a Quoridor wall discards the preview and lets the player place it
     await ui.launch();
     await ui.get('game-choice-how-to-play').tap();
     await ui.get('practice-lesson-1').tap();
+    await ui.get('practice-board-action-e2').wait('enabled');
     await ui.get('practice-board-action-e2').key('enter');
     await ui.get('practice-next').tap();
     await previewWallWithKeyboard(ui);
@@ -361,6 +346,7 @@ test('connect-four retries a refuted drop, confirms a forced win and restores ch
     await ui.get('practice-complete-dialog').wait('visible');
     expect(cues).toContain('puzzle-solved');
     expect([...store.saved]).toEqual(['edge-finish']);
+    expect(store.progress.reviewStatus?.('edge-finish')).toBe('assisted');
   } finally {
     await ui.close();
   }
@@ -466,3 +452,71 @@ test('Quoridor Hill compares all four routes and lets South rewind a complete ro
     await ui.close();
   }
 });
+
+test('finishing the last lesson first revisits the missing lesson before returning to the syllabus', async () => {
+  const game = present(
+    GAME_CLIENT_DEFINITIONS.find((client) => client.id === 'chess'),
+    'chess'
+  );
+  const lesson = present(game.lesson, 'chess lesson');
+  const saved = lesson.slice(0, -1).filter((_, index) => index !== 2);
+  const store = memoryProgress(saved.map((step) => step.id));
+  const ui = mountMenu(game, { progress: store.progress });
+  try {
+    await ui.launch();
+    await ui.get('game-choice-how-to-play').tap();
+    await ui.get(`practice-lesson-${lesson.length}`).tap();
+    await ui.get('practice-prompt').wait('visible');
+    await present(practiceControls['chess']?.at(-1), 'last chess lesson')(ui);
+    await ui.get('practice-next').expect.text('Next lesson');
+    await ui.get('practice-next').tap();
+    await ui.get('practice-board-square-g1').key('enter');
+    await ui.get('practice-board-square-f3').key('enter');
+    await ui.get('practice-next').expect.text('View syllabus');
+    await ui.get('practice-next').tap();
+    await ui.get('practice-course-complete').wait('visible');
+    expect(store.saved.size).toBe(lesson.length);
+  } finally {
+    await ui.close();
+  }
+});
+
+test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
+  '%s skill check with a hint enters review until solved unaided',
+  async (id, game) => {
+    await GAME_DEFINITIONS.find(
+      (entry) => entry.id === id
+    )?.turnGame?.rules.prepare?.();
+    const lesson = present(game.lesson, id);
+    const index = lesson.findIndex((step) => step.challenge);
+    const check = present(lesson[index], 'first skill check');
+    const solve = present(practiceControls[id]?.[index], 'solution');
+    const store = memoryProgress();
+    const ui = mountMenu(game, { progress: store.progress });
+    try {
+      await ui.launch();
+      await ui.get('game-choice-how-to-play').tap();
+      const row = ui.get('practice-lesson-' + (index + 1));
+      await row.tap();
+      await ui.get('practice-hint').tap();
+      await solve(ui);
+      await ui.get('practice-complete-dialog').wait('visible');
+      await ui.get('practice-retry').expect.text('Retry without hints');
+      await ui.get('practice-syllabus').tap();
+      await row.expect.text('Review again', { exact: false });
+      expect(store.progress.reviewStatus?.(check.id)).toBe('assisted');
+      await ui.get('practice-review').tap();
+      await ui.get('practice-hint').expect.visible();
+      await solve(ui);
+      await ui.get('practice-complete-dialog').wait('visible');
+      await ui.get('practice-syllabus').tap();
+      await row.expect.text('Solved unaided', { exact: false });
+      expect(store.progress.reviewStatus?.(check.id)).toBe('clean');
+      expect(store.saved.size).toBe(1);
+      expect(await ui.get('practice-review').isVisible()).toBe(false);
+    } finally {
+      await ui.close();
+    }
+  },
+  45_000
+);

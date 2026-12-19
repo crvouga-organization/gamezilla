@@ -39,7 +39,7 @@ export function PuzzleFrame(props: {
   return (
     <PuzzleGameProvider gameId={props.gameId} client={props.puzzles}>
       <PuzzleFeedProvider>
-        <PuzzleStatsReturnContext.Provider value={{ toLog: false }}>
+        <PuzzleStatsReturnContext.Provider value={{ place: null }}>
           <LinkedPuzzle />
           {props.children}
         </PuzzleStatsReturnContext.Provider>

@@ -1,7 +1,6 @@
 import {
   type Card,
   cardLabel,
-  cardPoints,
   RANKS,
   rankOf,
   suitOf,
@@ -14,7 +13,11 @@ import {
   seatOfSide,
   sideOfSeat,
 } from '@libs/hearts-shared-ts/hearts-position';
-import { currentTrick, seatToPlay } from '@libs/hearts-shared-ts/hearts-tricks';
+import {
+  currentTrick,
+  seatToPlay,
+  trickPoints,
+} from '@libs/hearts-shared-ts/hearts-tricks';
 import { plural, t } from '@lingui/core/macro';
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -79,10 +82,7 @@ function following(
   lead: Card
 ): GameCompanionTip {
   const suit = suitName(suitOf(lead));
-  const points = cards.reduce(
-    (sum, card) => sum + cardPoints(card, game.format),
-    0
-  );
+  const points = trickPoints(cards, game.format);
   const high = cardLabel(
     cards.reduce(
       (best, card) =>

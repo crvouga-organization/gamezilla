@@ -42,3 +42,6 @@ export const OpenEntry: Story = {
     await expect(args.onSelectEntry).toHaveBeenCalledWith(STORY_LOG[1]);
   },
 };
+
+/** Only puzzles whose latest logged attempt failed or was abandoned. */
+export const Revisit: Story = { args: { place: { screen: 'revisit' } } };

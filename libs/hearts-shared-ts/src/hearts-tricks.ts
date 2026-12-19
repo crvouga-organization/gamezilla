@@ -102,15 +102,19 @@ export function heartsBroken(position: HeartsPosition): boolean {
   return position.plays.some((card) => suitOf(card) === 'H');
 }
 
+export function trickPoints(
+  cards: readonly Card[],
+  format?: HeartsFormat
+): number {
+  return cards.reduce((sum, card) => sum + cardPoints(card, format), 0);
+}
+
 export function takenPoints(position: HeartsPosition): number[] {
   const taken = [0, 0, 0, 0];
   for (const trick of tricksOf(position))
     if (trick.cards.length === 4) {
       const winner = trickWinner(trick);
-      const points = trick.cards.reduce(
-        (sum, card) => sum + cardPoints(card, position.format),
-        0
-      );
+      const points = trickPoints(trick.cards, position.format);
       taken[winner] = present(taken[winner], 'taken[winner]') + points;
     }
   return taken;

@@ -1,0 +1,109 @@
+import { afterEach, expect, test } from 'bun:test';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
+import { renderPlace, renderWide, VIEW } from './content-library-fixtures';
+
+afterEach(cleanup);
+
+for (const render of [renderPlace, renderWide]) {
+  test(
+    'search pack history and reopen either progress state with ' + render.name,
+    () => {
+      const opened: string[] = [];
+      const pack = { title: 'Weekend counts', completed: 1, total: 2 };
+      render('history', {
+        attempts: [
+          {
+            id: 'a',
+            title: 'Seven',
+            completed: false,
+            pack,
+            difficulty: 'Easy',
+          },
+          { id: 'b', title: 'Nine', completed: true, pack },
+          { id: 'c', title: 'Seven', completed: true },
+        ],
+        onOpenAttempt: (id) => opened.push(id),
+      });
+      const field = screen.getByLabelText('Search puzzle history');
+      const search = (value: string) => {
+        fireEvent.input(field, { target: { value } });
+        flush();
+      };
+      const select = (name: string) => {
+        fireEvent.click(screen.getByRole('radio', { name }));
+        flush();
+      };
+      search('  WEEKend   seven easy ');
+      expect(screen.queryByTestId('content-library-solved')).toBeNull();
+      fireEvent.click(screen.getByTestId('content-attempt-a'));
+      select('Solved');
+      expect(screen.getByText('No matching puzzles')).toBeTruthy();
+      search('counts');
+      expect(screen.queryByTestId('content-library-continue')).toBeNull();
+      expect(screen.queryByTestId('content-attempt-c')).toBeNull();
+      fireEvent.click(screen.getByTestId('content-attempt-b'));
+      expect(opened).toEqual(['a', 'b']);
+      expect(
+        screen.getByTestId('content-history-solved').textContent
+      ).toContain('2');
+      select('In progress');
+      search('');
+      expect(screen.queryByTestId('content-library-solved')).toBeNull();
+      select('All');
+      expect(screen.getByTestId('content-attempt-c')).toBeTruthy();
+    }
+  );
+}
+
+test('an active search includes attempts arriving during sync', () => {
+  const [syncing, setSyncing] = createSignal(true);
+  renderWide('history', {
+    get syncing() {
+      return syncing();
+    },
+    get attempts() {
+      return syncing() ? VIEW.attempts.slice(0, 1) : VIEW.attempts;
+    },
+  });
+  fireEvent.input(screen.getByLabelText('Search puzzle history'), {
+    target: { value: 'nine' },
+  });
+  flush();
+  expect(screen.queryByText('No matching puzzles')).toBeNull();
+  setSyncing(false);
+  flush();
+  expect(screen.getByTestId('content-attempt-attempt-2')).toBeTruthy();
+  expect(screen.queryByTestId('content-attempt-attempt-1')).toBeNull();
+});
+
+test('a synced attempt updates the visible progress and difficulty without replacing the card', () => {
+  const [completed, setCompleted] = createSignal(1);
+  renderWide('history', {
+    get attempts() {
+      return [
+        {
+          id: 'active',
+          title: 'Seven',
+          completed: completed() === 3,
+          difficulty: completed() === 1 ? 'Easy' : 'Medium',
+          pack: { title: 'Weekend counts', completed: completed(), total: 3 },
+        },
+      ];
+    },
+  });
+  const card = screen.getByTestId('content-attempt-active');
+  expect(card.textContent).toContain('1\u00a0of\u00a03');
+  expect(card.textContent).toContain('Easy');
+  setCompleted(2);
+  flush();
+  expect(screen.getByTestId('content-attempt-active')).toBe(card);
+  expect(card.textContent).toContain('2\u00a0of\u00a03');
+  expect(card.textContent).toContain('Medium');
+  setCompleted(3);
+  flush();
+  expect(screen.queryByTestId('content-library-continue')).toBeNull();
+  expect(screen.getByTestId('content-attempt-active').textContent).toContain(
+    'Solved · 3\u00a0of\u00a03'
+  );
+});

@@ -1,43 +1,110 @@
 import {
+  parseHeartsAction,
+  replayHearts,
+} from '@libs/hearts-shared-ts/hearts-actions';
+import {
+  type Card,
+  cardLabel,
+  cardPoints,
+  suitOf,
+} from '@libs/hearts-shared-ts/hearts-cards';
+import {
   decodeHearts,
   encodeHearts,
+  type HeartsFormat,
+  type HeartsPosition,
   seatAfter,
   sideOfSeat,
 } from '@libs/hearts-shared-ts/hearts-position';
 import {
   currentTrick,
+  trickPoints,
   tricksOf,
   trickWinner,
 } from '@libs/hearts-shared-ts/hearts-tricks';
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
+import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { createMemo, createSignal } from 'solid-js';
-import { cardName, heartsSeatName } from './hearts-copy';
+import { cardName, heartsSeatName, suitName } from './hearts-copy';
 import { tableCard } from './hearts-table-view';
 
-export function useTrickReview(read: () => string, nameOf: GamePlayerName) {
-  const position = createMemo(() => decodeHearts(read()));
-  const count = () => Math.floor((position()?.plays.length ?? 0) / 4);
+// The last card scores the deal and clears its plays. Recover only a verified
+// public prefix. The complete deal is a display model, never a saved position.
+function previousDeal(
+  board: Pick<GameBoardProps, 'position' | 'publicActions'>,
+  live: HeartsPosition | null
+): HeartsPosition | null {
+  if (!live?.last || live.plays.length >= 4) return null;
+  const actions = board.publicActions?.();
+  if (!actions?.length) return null;
+  const steps = replayHearts(actions);
+  const end = steps.at(-1);
+  if (
+    !end ||
+    steps.length !== actions.length ||
+    encodeHearts(end.position) !== board.position
+  )
+    return null;
+  const index = steps.findLastIndex(
+    (step) => step.position.plays.length === 51
+  );
+  const before = steps[index]?.position;
+  const action = parseHeartsAction(actions[index + 1] ?? '');
+  if (!before || action?.kind !== 'card') return null;
+  return {
+    ...before,
+    phase: 'done',
+    plays: [...before.plays, action.card],
+    scores: live.scores,
+    last: live.last,
+  };
+}
+
+function useReviewDeal(
+  board: Pick<GameBoardProps, 'position' | 'publicActions'>
+) {
+  const live = createMemo(() => decodeHearts(board.position));
+  const previous = createMemo(() => previousDeal(board, live()));
+  const deal = () => previous() ?? live();
+  const label = () => {
+    const number = previous()?.deal;
+    return number ? t`Review deal ${number}` : t`Review tricks`;
+  };
+  return { live, deal, label };
+}
+
+export function useTrickReview(
+  board: Pick<GameBoardProps, 'position' | 'publicActions'>,
+  nameOf: GamePlayerName
+) {
+  const { live, deal, label } = useReviewDeal(board);
+  const count = () => Math.floor((deal()?.plays.length ?? 0) / 4);
   const [cursor, setCursor] = createSignal(() => {
-    position();
+    deal();
     return 0;
   });
   const reviewing = () => cursor() > 0;
   const trickVisible = () =>
-    reviewing() || position()?.phase === 'play' || count() > 0;
+    reviewing() || live()?.phase === 'play' || !!live()?.plays.length;
   const index = () => Math.ceil(cursor() / 4);
-  const shown = createMemo(() => {
-    const live = position();
-    if (!live || !reviewing() || cursor() === live.plays.length) return read();
-    return encodeHearts({
-      ...live,
+  const shown = createMemo((): HeartsPosition | null => {
+    if (!reviewing()) return live();
+    const source = deal();
+    if (!source || cursor() === source.plays.length) return source;
+    const scores =
+      source.phase === 'done'
+        ? source.scores.map((score, i) => score - (source.last?.[i] ?? 0))
+        : source.scores;
+    return {
+      ...source,
       phase: 'play',
-      plays: live.plays.slice(0, cursor()),
-      ...(live.phase === 'done' ? { scores: [0, 0, 0, 0], last: null } : {}),
-    });
+      plays: source.plays.slice(0, cursor()),
+      scores,
+    };
   });
   const winners = createMemo(() =>
-    reviewing() ? winningCards(read(), index(), stepLabel()) : []
+    reviewing() ? winningCards(deal(), index(), stepLabel()) : []
   );
   function stepLabel() {
     return cursor() % 4 === 0 ? t`Replay trick` : t`Next card`;
@@ -55,12 +122,12 @@ export function useTrickReview(read: () => string, nameOf: GamePlayerName) {
       ? {
           count: count(),
           open: reviewing(),
-          label: reviewing() ? t`Back to table` : t`Review tricks`,
+          label: reviewing() ? t`Back to table` : label(),
           toggle: () => setCursor(reviewing() ? 0 : count() * 4),
           step,
           stepLabel: stepLabel(),
           summary: reviewing()
-            ? t`Trick ${index()} of ${count()} · ${summary(shown, nameOf)}`
+            ? t`Trick ${index()} of ${count()} · ${summary(shown(), nameOf)}`
             : '',
           hint: reviewing()
             ? t`Tap the winning card again to replay, then tap to reveal each card.`
@@ -70,25 +137,45 @@ export function useTrickReview(read: () => string, nameOf: GamePlayerName) {
   return { reviewing, shown, winners, inspect, pile, trickVisible };
 }
 
-function summary(shown: () => string, nameOf: GamePlayerName) {
-  const deal = decodeHearts(shown());
+function pointsSummary(cards: readonly Card[], format?: HeartsFormat) {
+  const total = trickPoints(cards, format);
+  const points = plural(total, { one: '# point', other: '# points' });
+  if (!total) return points;
+  const penalties = cards.flatMap((card) => {
+    const value = cardPoints(card, format);
+    return value ? [`${cardLabel(card)} +${value}`] : [];
+  });
+  return t`${points} (${penalties.join(', ')})`;
+}
+
+function summary(deal: HeartsPosition | null, nameOf: GamePlayerName) {
   const trick = deal && currentTrick(deal);
   const card = trick?.cards.at(-1);
-  if (!trick || !card) return '';
+  const lead = trick?.cards[0];
+  if (!deal || !trick || !card || !lead) return '';
   const who = (side: ReturnType<typeof sideOfSeat>) =>
     nameOf(side) ?? heartsSeatName(side);
   const player = who(
     sideOfSeat(seatAfter(trick.leader, trick.cards.length - 1))
   );
-  const winner = who(sideOfSeat(trickWinner(trick)));
+  const seat = trickWinner(trick);
+  const winner = who(sideOfSeat(seat));
+  const winning = trick.cards[(seat - trick.leader + 4) % 4];
+  if (!winning) return '';
+  const high = cardLabel(winning);
+  const suit = suitName(suitOf(lead));
   const played = cardName(card);
+  const points = pointsSummary(trick.cards, deal.format);
   return trick.cards.length === 4
-    ? t`${player} played ${played}. ${winner} won.`
-    : t`${player} played ${played}. ${winner} is ahead.`;
+    ? t`${player} played ${played}. ${winner} won with ${high}. Only ${suit} can win. ${points}.`
+    : t`${player} played ${played}. ${winner} is ahead with ${high}. ${points} so far.`;
 }
 
-function winningCards(text: string, index: number, stepLabel: string) {
-  const live = decodeHearts(text);
+function winningCards(
+  live: HeartsPosition | null,
+  index: number,
+  stepLabel: string
+) {
   if (!live) return [];
   const count = Math.floor(live.plays.length / 4);
   return tricksOf(live)

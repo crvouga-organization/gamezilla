@@ -41,6 +41,8 @@ export type OptimisticSearch =
     };
 
 export type ActiveSearchSession = {
+  readonly requestId: string;
+  readonly joinedAtMs: number;
   readonly expectedSearchId: string;
   readonly timeControl: string;
   readonly previousGameId: string | null;

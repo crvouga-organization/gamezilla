@@ -5,6 +5,8 @@ import {
   ChevronRightIcon,
   ChevronsLeftIcon,
   ChevronsRightIcon,
+  PauseIcon,
+  PlayIcon,
 } from '@pkgs/ui-root-client-ts/icons';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
@@ -15,6 +17,8 @@ import { GameActionBar } from '../game-action-bar/index';
 export type GameMoveStep = 'first' | 'back' | 'forward' | 'last';
 
 export type GameMoveStepsProps = {
+  readonly playback?: JSX.Element;
+  readonly speed?: JSX.Element;
   /** Moves shown on the board now: 0 is the starting position. */
   readonly shown: number;
   /** Moves in the record. */
@@ -93,6 +97,7 @@ export function GameMoveSteps(props: GameMoveStepsProps): JSX.Element {
         disabled={atStart()}
         onPress={() => props.onSeek(props.shown - 1)}
       />
+      {props.playback}
       <StepButton
         step="forward"
         source={props}
@@ -111,13 +116,26 @@ export function GameMoveSteps(props: GameMoveStepsProps): JSX.Element {
         disabled={atLast()}
         onPress={toLast}
       />
+      {props.speed}
     </GameActionBar>
   );
 }
 
+import {
+  useOptionalTimers,
+  useOptionalVisibilityPort,
+} from '@pkgs/clock-client-ts/solid';
+import { useSurfaceStackOptional } from '@pkgs/ui-root-client-ts/surface-stack';
 import { useDocumentShortcuts } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { Show } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+  Show,
+  untrack,
+} from 'solid-js';
 import { GameBoardStage } from '../game-board-stage/index';
 import { MoveRecord, type RecordedMove } from '../game-command/index';
 import styles from '../game-screen/game-screen.module.css';
@@ -133,12 +151,14 @@ type ReviewNavigation = Position & { readonly total: number } & (
     | { source: 'replay' }
   );
 
-function useSeek(props: ReviewNavigation) {
+function useSeek(props: ReviewNavigation, playback: Playback) {
   const status = useSpaceSessionStatus();
   const cue = useUiCue();
   const seek = (ply: number) => {
     const next = Math.min(props.total, Math.max(0, ply));
-    if (status?.readOnly || next === props.ply) return false;
+    if (status?.readOnly) return false;
+    playback.pause();
+    if (next === props.ply) return false;
     props.onSeek(next);
     return true;
   };
@@ -149,8 +169,19 @@ function useSeek(props: ReviewNavigation) {
   };
   useDocumentShortcuts({
     enabled: () =>
-      props.source === 'replay' && props.total > 0 && !status?.readOnly,
+      props.source === 'replay' &&
+      props.total > 0 &&
+      !status?.readOnly &&
+      !playback.covered(),
     onKeyDown: (event) => {
+      if (
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey
+      )
+        return undefined;
       if (event.key === 'ArrowLeft') return seekKey(props.ply - 1, 'page-back');
       if (event.key === 'ArrowRight')
         return seekKey(props.ply + 1, 'page-forward');
@@ -162,11 +193,129 @@ function useSeek(props: ReviewNavigation) {
   return seek;
 }
 
-export function ReviewMoves(props: ReviewNavigation): JSX.Element {
+type ReplaySpeed = 0.5 | 1 | 2;
+
+function createPlayback() {
+  const [expected, setExpected] = createSignal<{
+    ply: number;
+    total: number;
+  } | null>(null);
+  const surfaces = useSurfaceStackOptional();
+  const covered = () => (surfaces?.snapshot().length ?? 0) > 0;
+  return { expected, setExpected, covered, pause: () => setExpected(null) };
+}
+
+type Playback = ReturnType<typeof createPlayback>;
+
+function ReplayPlayback(
+  props: ReviewNavigation & {
+    readonly speed: ReplaySpeed;
+    readonly playback: Playback;
+  }
+): JSX.Element {
   const { t } = useLingui();
-  const seek = useSeek(props);
+  const timers = createMemo(useOptionalTimers);
+  const visibility = createMemo(useOptionalVisibilityPort);
+  const status = useSpaceSessionStatus();
+
+  // A position change from the board or analysis panel interrupts playback.
+  const { expected, setExpected, covered, pause } = untrack(
+    () => props.playback
+  );
+  onCleanup(pause);
+  const playing = () =>
+    expected()?.ply === props.ply &&
+    expected()?.total === props.total &&
+    !status?.readOnly &&
+    !covered();
+  const show = (ply: number) => {
+    setExpected(ply < props.total ? { ply, total: props.total } : null);
+    if (ply !== props.ply) props.onSeek(ply);
+  };
+  const toggle = () => {
+    if (status?.readOnly || props.total === 0 || covered()) return;
+    if (playing()) pause();
+    else show(props.ply >= props.total ? 0 : props.ply);
+  };
+  createEffect(
+    () =>
+      playing() && props.ply < props.total
+        ? {
+            ply: props.ply,
+            speed: props.speed,
+            timers: timers(),
+            visibility: visibility(),
+          }
+        : null,
+    (step) => {
+      if (!step?.timers || step.visibility?.isVisible() === false) {
+        pause();
+        return;
+      }
+      const { timers, visibility } = step;
+      const handle = timers.setTimeout(() => {
+        if (playing() && props.ply === step.ply) show(step.ply + 1);
+      }, 1200 / step.speed);
+      const unsubscribe = visibility?.subscribe(() => {
+        if (!visibility.isVisible()) pause();
+      });
+      return () => {
+        timers.clearTimeout(handle);
+        unsubscribe?.();
+      };
+    }
+  );
+  return (
+    <Button
+      title={playing() ? t`Pause` : t`Play`}
+      aria-label={playing() ? t`Pause replay` : t`Play replay`}
+      icon={playing() ? PauseIcon : PlayIcon}
+      disabled={status?.readOnly || props.total === 0}
+      variant="outline"
+      intent="neutral"
+      onClick={toggle}
+      dataSet={{ testid: 'game-history-review-play' }}
+    />
+  );
+}
+
+export function ReviewMoves(
+  props: ReviewNavigation & { readonly playback?: Playback }
+): JSX.Element {
+  const { t } = useLingui();
+  const playback = untrack(() => props.playback) ?? createPlayback();
+  const seek = useSeek(props, playback);
+  const timers = createMemo(useOptionalTimers);
+  const status = useSpaceSessionStatus();
+  const [speed, setSpeed] = createSignal<ReplaySpeed>(1);
+  const canPlay = () =>
+    props.source === 'replay' && timers() !== undefined && props.total > 0;
   return (
     <GameMoveSteps
+      playback={
+        <Show when={canPlay()}>
+          <ReplayPlayback {...props} playback={playback} speed={speed()} />
+        </Show>
+      }
+      speed={
+        <Show when={canPlay()}>
+          <Button
+            title={t`Speed`}
+            startIcon={speed() === 0.5 ? '½×' : `${speed()}×`}
+            aria-label={t`Change replay speed, currently ${speed()}×`}
+            disabled={status?.readOnly}
+            variant="outline"
+            intent="neutral"
+            onClick={() =>
+              setSpeed(speed() === 2 ? 0.5 : speed() === 1 ? 2 : 1)
+            }
+            dataSet={{
+              testid: 'game-history-review-speed',
+              'playback-speed': '',
+            }}
+          />
+        </Show>
+      }
       aria-label={t`Moves`}
       testId={
         props.source === 'live'
@@ -244,6 +393,7 @@ function ReplayParticipants(props: { children: JSX.Element }): JSX.Element {
 
 export function Replay(props: ReplayProps): JSX.Element {
   useReplayHost();
+  const playback = createPlayback();
   return (
     <GameScreen
       screenId="game-replay"
@@ -259,6 +409,7 @@ export function Replay(props: ReplayProps): JSX.Element {
           <Show when={props.moves.length > 0}>
             <SharedControls>
               <ReviewMoves
+                playback={playback}
                 source="replay"
                 ply={props.ply}
                 total={props.moves.length}
@@ -274,7 +425,10 @@ export function Replay(props: ReplayProps): JSX.Element {
               source="replay"
               current={props.ply}
               moves={props.moves}
-              onSelect={props.onSeek}
+              onSelect={(ply) => {
+                playback.pause();
+                props.onSeek(ply);
+              }}
               heading={props.moveHeading || undefined}
               ended
               dataSet={{ testid: 'game-history-review-moves' }}

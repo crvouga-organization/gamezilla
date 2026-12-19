@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { ChessPosition } from '@pkgs/chess-board-root-client-ts/position';
 import { formatUci } from '@pkgs/chess-rules-shared-ts/uci';
+import { useClipboard } from '@pkgs/device-client-ts/solid';
 import {
   GameActivity,
   GuidedPlay,
@@ -12,11 +13,20 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { ResponseField } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
+import {
+  createMemo,
+  createSignal,
+  For,
+  Match,
+  Show,
+  Switch,
+  untrack,
+} from 'solid-js';
 import { useChessBoardLook } from './chess-board-preferences';
+import { moveLabel, StudyAnnotation } from './study-annotation';
 import {
   type Entry,
   MAX_PLIES,
@@ -25,6 +35,14 @@ import {
   useStudyBook,
 } from './study-book';
 import { START, squares, tactics, trace } from './study-lines';
+import { COMMENT_LIMIT, indexNotes, NAG_LIMIT } from './study-notes';
+import {
+  exportLine,
+  exportVariations,
+  importPgn,
+  PGN_LIMIT,
+  savedBranches,
+} from './study-pgn';
 import {
   type Session,
   type StudyState,
@@ -176,24 +194,52 @@ function BranchHistory(props: { state: StudyState }): JSX.Element {
   const s = props.state;
   return (
     <Section purpose="sequence">
-      <Show when={s.moves().length}>
-        <Narrative purpose="identifier">
-          {s
-            .moves()
-            .map((move) => move.san)
-            .join('  ')}
+      <Show when={s.variation().length}>
+        <Narrative purpose="label">
+          <Trans>Jump to a move</Trans>
         </Narrative>
+        <Section purpose="tools">
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={t`Start`}
+            selected={!s.moves().length}
+            run={() => s.jump(0)}
+          />
+          <For each={s.variation()}>
+            {(move, index) => (
+              <Action
+                scope="item"
+                purpose="alternative"
+                label={moveLabel(
+                  s.line.position,
+                  index(),
+                  move.san,
+                  s.branch()?.notes?.[index() + 1]
+                )}
+                selected={s.moves().length === index() + 1}
+                run={() => s.jump(index() + 1)}
+              />
+            )}
+          </For>
+        </Section>
       </Show>
-      <Show when={s.choices().length}>
+      <Show when={s.choices().length > 1}>
         <Narrative purpose="label">
           <Trans>Saved continuations</Trans>
         </Narrative>
-        <Narrative purpose="identifier">
-          {s
-            .choices()
-            .map((move) => move.san)
-            .join('  ·  ')}
-        </Narrative>
+        <Section purpose="tools">
+          <For each={s.choices()}>
+            {(move) => (
+              <Action
+                scope="item"
+                purpose="alternative"
+                label={move.san}
+                run={() => s.attempt(move.uci)}
+              />
+            )}
+          </For>
+        </Section>
       </Show>
     </Section>
   );
@@ -336,12 +382,159 @@ function Library(props: { readonly puzzle: StudyProps }): JSX.Element {
   );
 }
 
+function loadStudy(props: Pick<ActiveProps, 'book' | 'open'>, source: string) {
+  const lines = importPgn(source);
+  const main = lines?.[0];
+  if (!lines || !main) return 'invalid';
+  if (!indexNotes([...props.book.entries(), ...lines])) return 'conflict';
+  if (!props.book.importLines(lines)) return 'full';
+  props.open(analysis(main.position, main.actions));
+  return undefined;
+}
+
+type PgnProblem = ReturnType<typeof loadStudy> | 'export' | 'line';
+
+function problemText(problem: PgnProblem) {
+  if (problem === 'line')
+    return t`This line could not be exported. Check the starting position and moves.`;
+  if (problem === 'export')
+    return t`The saved variations exceed the PGN limits or contain an invalid move. Export individual lines instead. Nothing was changed.`;
+  if (problem === 'full')
+    return t`Remove saved lines to make room for this game.`;
+  if (problem === 'conflict')
+    return t`A move has conflicting comments or symbols. Edit the PGN or the saved note and try again. Nothing was saved.`;
+  return problem
+    ? t`Check the starting position, move numbers, SAN moves, variations and comments. Nothing was saved.`
+    : undefined;
+}
+
+function currentPgn(state: StudyState) {
+  return exportLine(state.line.position, state.moves(), state.branch()?.notes);
+}
+
+type PgnProps = Pick<ActiveProps, 'book' | 'open' | 'state'>;
+
+function StudyCopyPgn(props: { readonly text: string }): JSX.Element {
+  const clipboard = useClipboard();
+  const [status, setStatus] = createSignal<
+    'ready' | 'pending' | 'copied' | 'failed'
+  >('ready');
+  async function copy() {
+    if (status() === 'pending') return;
+    setStatus('pending');
+    try {
+      await clipboard.writeText(props.text);
+      setStatus('copied');
+    } catch {
+      setStatus('failed');
+    }
+  }
+  return (
+    <>
+      <Action
+        purpose="alternative"
+        label={status() === 'pending' ? t`Copying PGN…` : t`Copy PGN`}
+        disabled={status() === 'pending'}
+        run={() => void copy()}
+      />
+      <Narrative purpose="metadata" update="event">
+        <Switch>
+          <Match when={status() === 'copied'}>
+            <Trans>PGN copied.</Trans>
+          </Match>
+          <Match when={status() === 'failed'}>
+            <Trans>
+              Couldn’t copy PGN. Try again or select the text above and copy it
+              manually.
+            </Trans>
+          </Match>
+        </Switch>
+      </Narrative>
+    </>
+  );
+}
+
+function hasSavedBranches(props: PgnProps) {
+  return (
+    !props.state.practice &&
+    savedBranches(props.book.entries(), props.state.line.position).length > 0
+  );
+}
+
+function StudyPgn(props: PgnProps): JSX.Element {
+  const [expanded, setExpanded] = createSignal(false);
+  const [source, setSource] = createSignal('');
+  const [problem, setProblem] = createSignal<PgnProblem>();
+  const write = (text: string | null, failure: PgnProblem = 'export') => {
+    setProblem(text === null ? failure : undefined);
+    if (text !== null) setSource(text);
+  };
+  const load = () => setProblem(loadStudy(props, source()));
+  return (
+    <Section purpose="form">
+      <Action
+        purpose="support"
+        label={expanded() ? t`Hide PGN` : t`Import or export PGN`}
+        run={() => setExpanded((v) => !v)}
+      />
+      <Show when={expanded()}>
+        <Show when={!props.state.practice && props.state.moves().length}>
+          <Action
+            label={t`Export current line to PGN field`}
+            disabled={!!source()}
+            run={() => write(currentPgn(props.state), 'line')}
+          />
+        </Show>
+        <Show when={hasSavedBranches(props)}>
+          <Action
+            label={t`Export all saved variations from this starting position`}
+            disabled={!!source()}
+            run={() =>
+              write(exportVariations(props.book.entries(), props.state.path()))
+            }
+          />
+        </Show>
+        <ResponseField
+          meaning="description"
+          accessibleName={t`Study PGN`}
+          placeholder={t`Paste PGN`}
+          value={source()}
+          limit={PGN_LIMIT + 1}
+          onEdit={(value) => {
+            setSource(value);
+            setProblem(undefined);
+          }}
+          help={t`Paste one game with variations. Up to 64 half-moves per line and 256 total. Each move can have up to ${NAG_LIMIT} symbols and a ${COMMENT_LIMIT}-character comment. Clear the field before exporting another line.`}
+          invalid={!!problem()}
+          error={problemText(problem())}
+        />
+        <Show when={source().trim() && source()} keyed>
+          {(text) => <StudyCopyPgn text={text} />}
+        </Show>
+        <Action
+          label={t`Import and analyze`}
+          disabled={!source().trim()}
+          run={load}
+        />
+      </Show>
+    </Section>
+  );
+}
+
 function StudyAside(props: ActiveProps): JSX.Element {
   const s = props.state;
   return (
     <Section purpose="workflow">
       <Show when={!s.practice}>
         <BranchHistory state={s} />
+        <Show when={s.branch() && s.moves().at(-1)} keyed>
+          {(move) => (
+            <StudyAnnotation
+              state={s}
+              move={moveLabel(s.line.position, s.moves().length - 1, move.san)}
+            />
+          )}
+        </Show>
       </Show>
       <Show when={s.practice && s.moves().length > 0}>
         <Narrative purpose="identifier">
@@ -351,6 +544,7 @@ function StudyAside(props: ActiveProps): JSX.Element {
             .join('  ')}
         </Narrative>
       </Show>
+      <StudyPgn book={props.book} open={props.open} state={s} />
       <Library puzzle={props} />
     </Section>
   );

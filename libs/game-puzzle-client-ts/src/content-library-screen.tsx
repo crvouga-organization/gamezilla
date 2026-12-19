@@ -1,5 +1,8 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
+import {
+  type AttemptLibrary,
+  projectAttemptPosition,
+} from '@libs/game-puzzle-shared-ts/attempt-library';
 import {
   type ContentLibrary,
   discoverContent,
@@ -28,6 +31,7 @@ import {
   type ContentPages,
 } from '@libs/puzzle-draft-client-ts/use-content-pages';
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
+import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -36,6 +40,7 @@ import {
   dynamicComponent,
   untrack,
 } from 'solid-js';
+import { LibraryPlayerProvider } from './content-daily-challenge';
 import { packToContinue } from './content-library-hub-view';
 import { shippedPacks } from './content-packs';
 import type { RoomPuzzlePack } from './puzzle-content-client';
@@ -114,12 +119,17 @@ function packOf(
 }
 
 function savedAttempts(args: {
+  game: PuzzleContent;
   content: ContentLibrary;
   play: AttemptLibrary;
   limit: number;
   mode: 'ordinary' | 'playtest';
   text: ContentText;
 }): readonly ContentLibraryAttempt[] {
+  const positions = new Map(args.play.positions.map((row) => [row.id, row]));
+  const completions = new Set(
+    args.play.completions.map((row) => row.attempt_id)
+  );
   return args.play.attempts
     .slice(0, args.limit)
     .filter((attempt) => attempt.mode === args.mode)
@@ -130,6 +140,18 @@ function savedAttempts(args: {
               (entry) => entry.id === attempt.source_id
             )
           : args.content.drafts.find((entry) => entry.id === attempt.source_id);
+      const position = positions.get(attempt.current_position_id);
+      const current =
+        args.mode === 'ordinary' &&
+        position?.attempt_id === attempt.id &&
+        source &&
+        attempt.rules_version === args.game.rulesVersion
+          ? projectAttemptPosition({
+              position,
+              definition: source.definition,
+              game: args.game,
+            })
+          : null;
       return {
         id: attempt.id,
         title: args.text.title(source),
@@ -138,9 +160,7 @@ function savedAttempts(args: {
         pack: packOf(args, attempt.pack_revision_id),
         completed:
           args.mode === 'ordinary' &&
-          args.play.completions.some(
-            (entry) => entry.puzzle_revision_id === attempt.source_id
-          ),
+          (current?.complete ?? completions.has(attempt.id)),
       };
     });
 }
@@ -218,6 +238,7 @@ export function useLibraryLists(
   data: LibraryListSource,
   input: {
     readonly gameId: string;
+    readonly game: PuzzleContent;
     readonly myId: Accessor<string>;
     readonly text: ContentText;
   }
@@ -226,6 +247,7 @@ export function useLibraryLists(
   const attemptList = (mode: 'ordinary' | 'playtest') => {
     const list = createMemo(() =>
       savedAttempts({
+        game: input.game,
         content: data.content(),
         play: data.play(),
         limit: data.pages.attempts.limit(),
@@ -285,70 +307,71 @@ function usePackShortcut(
   return first;
 }
 
+type ContentLibraryScreenProps = {
+  room?: RoomPuzzlePack | undefined;
+  onRoom?: () => void;
+  takeStart?: () => boolean;
+};
+
 export function ContentLibraryScreen(
-  props: {
-    room?: RoomPuzzlePack | undefined;
-    onRoom?: () => void;
-    takeStart?: () => boolean;
-  } = {}
+  props: ContentLibraryScreenProps = {}
 ): JSX.Element {
   const model = useLibraryHome(props);
   const first = usePackShortcut(model, props.takeStart);
   return (
-    <PuzzlePacksHomeScreenView
-      gameId={model.game.id}
-      status={
-        model.data.isLoading() || (first && model.player.starting() !== null)
-          ? 'loading'
-          : 'ready'
-      }
-      place={contentPlaceOf(model.game.section, model.nav.place())}
-      onOpen={model.nav.open}
-      title={model.game.title}
-      create={model.creation.state()}
-      createDenial={model.createDenial()}
-      canCreatePuzzle={model.game.client.authoring !== undefined}
-      onCreate={model.creation.create}
-      bundledPacks={model.packs()}
-      onContinuePack={model.resume}
-      personalDenial={model.personalDenial()}
-      drafts={model.lists.drafts()}
-      attempts={model.lists.attempts()}
-      playtests={model.lists.playtests()}
-      published={model.lists.published()}
-      syncing={model.data.isFetching()}
-      more={{
-        owned: model.pages.owned.hasMore(),
-        attempts: model.pages.attempts.hasMore(),
-        published: model.pages.published.hasMore(),
-      }}
-      renderPreview={
-        model.preview === undefined
-          ? undefined
-          : (definition) => <model.Preview definition={definition} />
-      }
-      onOpenEdition={model.openEdition}
-      onPlay={(revisionId) => model.player.play(revisionId, null)}
-      starting={model.player.starting() ?? undefined}
-      playFailure={model.player.failure()?.message}
-      onRetryPlay={model.player.retry}
-      onOpenDraft={(documentId) =>
-        model.game.open({ kind: 'builder', documentId })
-      }
-      onOpenAttempt={(attemptId) =>
-        model.game.open({ kind: 'attempt', attemptId })
-      }
-      onMoreOwned={model.pages.owned.more}
-      onMoreAttempts={model.pages.attempts.more}
-      onMorePublished={model.pages.published.more}
-    />
+    <LibraryPlayerProvider value={model.player}>
+      <PuzzlePacksHomeScreenView
+        gameId={model.game.id}
+        status={
+          model.data.isLoading() || (first && model.player.starting() !== null)
+            ? 'loading'
+            : 'ready'
+        }
+        place={contentPlaceOf(model.game.section, model.nav.place())}
+        onOpen={model.nav.open}
+        title={model.game.title}
+        create={model.creation.state()}
+        createDenial={model.createDenial()}
+        canCreatePuzzle={model.game.client.authoring !== undefined}
+        onCreate={model.creation.create}
+        bundledPacks={model.packs()}
+        onContinuePack={model.resume}
+        personalDenial={model.personalDenial()}
+        drafts={model.lists.drafts()}
+        attempts={model.lists.attempts()}
+        playtests={model.lists.playtests()}
+        published={model.lists.published()}
+        syncing={model.data.isFetching()}
+        more={{
+          owned: model.pages.owned.hasMore(),
+          attempts: model.pages.attempts.hasMore(),
+          published: model.pages.published.hasMore(),
+        }}
+        renderPreview={
+          model.preview === undefined
+            ? undefined
+            : (definition) => <model.Preview definition={definition} />
+        }
+        onOpenEdition={model.openEdition}
+        onPlay={(revisionId) => model.player.play(revisionId, null)}
+        starting={model.player.starting() ?? undefined}
+        playFailure={model.player.failure()?.message}
+        onRetryPlay={model.player.retry}
+        onOpenDraft={(documentId) =>
+          model.game.open({ kind: 'builder', documentId })
+        }
+        onOpenAttempt={(attemptId) =>
+          model.game.open({ kind: 'attempt', attemptId })
+        }
+        onMoreOwned={model.pages.owned.more}
+        onMoreAttempts={model.pages.attempts.more}
+        onMorePublished={model.pages.published.more}
+      />
+    </LibraryPlayerProvider>
   );
 }
 
-function useLibraryHome(props: {
-  room?: RoomPuzzlePack | undefined;
-  onRoom?: () => void;
-}) {
+function useLibraryHome(props: ContentLibraryScreenProps) {
   const game = useContentGame();
   const nav = useContentPlace();
   const data = useContentLibraryState();
@@ -358,6 +381,7 @@ function useLibraryHome(props: {
   const pages = data.pages;
   const lists = useLibraryLists(data, {
     gameId: game.id,
+    game: game.content,
     myId,
     text: useContentText(),
   });
@@ -389,10 +413,7 @@ function useLibraryHome(props: {
   };
 }
 
-function usePackActions(props: {
-  room?: RoomPuzzlePack | undefined;
-  onRoom?: () => void;
-}) {
+function usePackActions(props: ContentLibraryScreenProps) {
   const game = useContentGame();
   const data = useContentLibraryState();
   const openEdition = (revisionId: string): void => {

@@ -67,11 +67,11 @@ export function matchRoomGame(state: RoomState): MatchRoomGame | null {
   return parsed.success ? parsed.data : null;
 }
 
-function readinessWithdrawn(
-  current: MatchRoomGame,
+export function readinessWithdrawn(
+  current: Pick<MatchRoomGame, 'revision' | 'setup_ready'>,
   game: MatchRoomGame
 ): boolean {
-  const sides = (g: MatchRoomGame) =>
+  const sides = (g: Pick<MatchRoomGame, 'setup_ready'>) =>
     (g.setup_ready ?? '').split(',').filter((side) => side !== '').length;
   return current.revision === game.revision && sides(current) > sides(game);
 }

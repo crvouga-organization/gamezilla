@@ -6,7 +6,7 @@ import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { heartsCompanionTip } from './hearts-companion';
 import { heartsRefusal, heartsSeatName } from './hearts-copy';
-import { heartsFrame } from './hearts-frame';
+import { heartsFrame, heartsHistoryVariant } from './hearts-frame';
 
 const HeartsBoard = deferredComponent(
   () => import('./hearts-board'),
@@ -30,6 +30,8 @@ export const heartsPresentation: GameClientPresentation = {
   Board: HeartsBoard,
   sideLabel: heartsSeatName,
   frame: heartsFrame,
+  reviewPublicActions: true,
+  historyVariant: heartsHistoryVariant,
   endingDescription: (reason) => {
     if (reason === 'single deal')
       return t`All 13 tricks are complete. The lowest score wins.`;

@@ -59,7 +59,7 @@ export const battleshipLesson: GameLesson = [
     explanation: () =>
       t`Your opponent’s fleet is hidden on their grid. Each turn you pick a coordinate to fire on and see whether your shot hits a ship or misses in open water.`,
     prompt: () =>
-      t`Aim at F10 in opposing waters, then choose Fire to reveal what is there.`,
+      t`Tap F10 or use the arrow keys to reach F10 on the target grid and press Enter. Press Escape during lock-on to cancel.`,
     success: () =>
       t`A hit! Part of a ship is at F10. The rest is still hidden.`,
   },

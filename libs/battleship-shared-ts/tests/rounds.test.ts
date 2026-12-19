@@ -5,6 +5,7 @@ import {
   decodeBattleshipPosition,
   encodeBattleshipPosition,
   parseRound,
+  replayBattleship,
 } from '@libs/battleship-shared-ts/battleship-position';
 import {
   resolveBattleshipShot,
@@ -155,4 +156,12 @@ test('bots use limited rounds from public information and complete a replayable 
   expect(state.spent?.white).toHaveLength(3);
   expect(state.spent?.black).toHaveLength(3);
   expect(rules.replay(state.actions, state.actions.length)).toBe(position);
+});
+
+test('replaying a streak keeps the shooter even after an even number of hits', () => {
+  const hits = ['streak/single/f2:hit', 'streak/single/g2:hit'];
+  expect(replayBattleship(hits, 'streak')?.lastMover).toBe('white');
+  const miss = replayBattleship([...hits, 'streak/single/a1:miss'], 'streak');
+  expect(miss?.lastMover).toBe('white');
+  expect(miss?.turn).toBe('black');
 });

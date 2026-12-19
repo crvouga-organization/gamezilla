@@ -7,10 +7,12 @@ import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Library } from '@pkgs/ui-records-client-ts/library';
 import { Continuation } from '@pkgs/ui-records-client-ts/listing';
 import { Summary } from '@pkgs/ui-records-client-ts/summary';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Empty, Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import {
   type ContentAttemptList,
   ContentAttemptSection,
@@ -186,6 +188,105 @@ function HistoryFigures(props: { view: View }): JSX.Element {
   );
 }
 
+type HistoryFilter = 'all' | 'unfinished' | 'solved';
+
+function HistoryResults(props: {
+  view: View;
+  matches: readonly ContentLibraryAttempt[];
+}): JSX.Element {
+  const { t } = useLingui();
+  const unfinished = createMemo(() =>
+    props.matches.filter((attempt) => !attempt.completed)
+  );
+  const solved = createMemo(() =>
+    props.matches.filter((attempt) => attempt.completed)
+  );
+  return (
+    <>
+      <Show
+        when={
+          !props.matches.length &&
+          !props.view.more.attempts &&
+          !props.view.syncing
+        }
+      >
+        <Empty
+          scope="page"
+          subject="history"
+          title={t`No matching puzzles`}
+          body={t`Try another search or select All.`}
+        />
+      </Show>
+      <Show when={unfinished().length > 0}>
+        <Section
+          purpose="unit"
+          dataSet={{ testid: 'content-library-continue' }}
+        >
+          <ContentAttemptSection
+            list="unfinished"
+            attempts={unfinished()}
+            renderPreview={props.view.renderPreview}
+            onOpenAttempt={props.view.onOpenAttempt}
+          />
+        </Section>
+      </Show>
+      <Show when={solved().length > 0}>
+        <Section purpose="unit" dataSet={{ testid: 'content-library-solved' }}>
+          <ContentAttemptSection
+            list="finished"
+            attempts={solved()}
+            renderPreview={props.view.renderPreview}
+            onOpenAttempt={props.view.onOpenAttempt}
+          />
+        </Section>
+      </Show>
+    </>
+  );
+}
+
+function HistorySearch(props: { view: View }): JSX.Element {
+  const { t } = useLingui();
+  const [query, setQuery] = createSignal('');
+  const [filter, setFilter] = createSignal<HistoryFilter>('all');
+  const matches = createMemo(() => {
+    const terms = query().trim().toLowerCase().split(/\s+/);
+    return props.view.attempts.filter((attempt) => {
+      if (filter() === 'unfinished' && attempt.completed) return false;
+      if (filter() === 'solved' && !attempt.completed) return false;
+      const title = attempt.title || t`Saved puzzle`;
+      const text = [title, attempt.pack?.title, attempt.difficulty]
+        .join(' ')
+        .toLowerCase();
+      return terms.every((term) => text.includes(term));
+    });
+  });
+  return (
+    <>
+      <Field
+        meaning="search"
+        name="content-history-search"
+        accessibleName={t`Search puzzle history`}
+        placeholder={t`Puzzle, pack or difficulty`}
+        value={query()}
+        onEdit={setQuery}
+        dataSet={{ testid: 'content-history-search', sensitive: 'true' }}
+      />
+      <Choice<HistoryFilter>
+        purpose="classification"
+        accessibleName={t`Show puzzles by progress`}
+        options={[
+          { key: 'all', label: t`All` },
+          { key: 'unfinished', label: t`In progress` },
+          { key: 'solved', label: t`Solved` },
+        ]}
+        value={filter()}
+        change={setFilter}
+      />
+      <HistoryResults view={props.view} matches={matches()} />
+    </>
+  );
+}
+
 /**
  * History and stats: the person's figures, then what they left unfinished
  * (each row opening at the move they left it) and what they solved (each
@@ -209,32 +310,7 @@ export function ContentHistoryView(props: { view: View }): JSX.Element {
           </Show>
         }
       >
-        <Show when={attemptsDone(props.view, false).length > 0}>
-          <Section
-            purpose="unit"
-            dataSet={{ testid: 'content-library-continue' }}
-          >
-            <ContentAttemptSection
-              list="unfinished"
-              attempts={attemptsDone(props.view, false)}
-              renderPreview={props.view.renderPreview}
-              onOpenAttempt={props.view.onOpenAttempt}
-            />
-          </Section>
-        </Show>
-        <Show when={attemptsDone(props.view, true).length > 0}>
-          <Section
-            purpose="unit"
-            dataSet={{ testid: 'content-library-solved' }}
-          >
-            <ContentAttemptSection
-              list="finished"
-              attempts={attemptsDone(props.view, true)}
-              renderPreview={props.view.renderPreview}
-              onOpenAttempt={props.view.onOpenAttempt}
-            />
-          </Section>
-        </Show>
+        <HistorySearch view={props.view} />
       </Show>
       <Continuation
         page={{

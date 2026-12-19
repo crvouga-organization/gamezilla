@@ -9,8 +9,10 @@ import {
   useGameChoicesName,
 } from '@libs/spaces-client-ts/spaces-nav-context';
 import { useSpaceDecision } from '@libs/spaces-client-ts/use-space-decision';
+import { useSpacePeople } from '@libs/spaces-client-ts/use-space-people';
 import { t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { useClipboard } from '@pkgs/device-client-ts/solid';
 import {
   useGamePresentation,
   useTurnGames,
@@ -27,35 +29,36 @@ import {
 import { browsePly } from './browse-ply';
 import type { FramePeople } from './game-frame-view-types';
 import {
-  type GameHistoryRow,
   GameHistoryScreenView,
+  type HistoryFilter,
 } from './game-history-screen-view';
-import { recordOutcome, useGameRecordEnding } from './game-record-label';
+import { recordOutcome } from './game-record-label';
 import {
   type GameReplayMove,
   type GameReplayPlayer,
   GameReplayScreenView,
+  type GameReplayScreenViewProps,
 } from './game-replay-screen-view';
+import { explorePosition, type HistoryLine } from './history-explorer';
+import type { PerformanceView } from './history-performance';
+import { historyPublicLog } from './history-public-log';
+import { replayNotation } from './replay-notation';
 import { retryLines } from './retry-lines';
+import { reviewPublicActions } from './review-public-actions';
 import {
   type ReviewedGame,
   useCompanionReading,
 } from './use-companion-reading';
 import { useCompanionReview } from './use-companion-review';
 import { type GameHistoryRecord, useGameRecords } from './use-game-records';
+import { useHistoryNames } from './use-history-names';
+import { historyPlayer, useHistoryRows } from './use-history-rows';
+import { WeeklyRoute } from './weekly-route';
+import type { WeeklyView } from './weekly-standings-view';
 
 const PEOPLE: FramePeople = {
   name: (person) => <UserUsername profileId={person} withAt={false} />,
 };
-
-function historyPlayer(participant: GameHistoryRecord['participants'][number]) {
-  return {
-    person: participant.person,
-    plainName: '',
-    bot: participant.bot,
-    local: participant.local,
-  };
-}
 
 function useReplayMoves() {
   const rules = useTurnGames();
@@ -90,10 +93,16 @@ function reviewPosition(record: GameHistoryRecord, ply: number): string {
 function reviewPlayers(
   record: GameHistoryRecord,
   game: GamePresentationAt,
-  myId: string
+  myId: string,
+  names: ReadonlyMap<string, string>
 ): readonly GameReplayPlayer[] {
   return record.participants.map((participant) => ({
     ...historyPlayer(participant),
+    plainName: participant.bot
+      ? t`Bot`
+      : participant.local
+        ? t`Player on this device`
+        : names.get(participant.person) || game.sideLabel(participant.side),
     sideLabel: game.sideLabel(participant.side),
     participant: { gameId: game.id, side: participant.side },
     winner:
@@ -121,6 +130,11 @@ function RecordBoard(props: {
       }
       position={position()}
       suggested={props.suggested}
+      publicActions={reviewPublicActions(
+        () => presentation(position()).reviewPublicActions,
+        () => historyPublicLog(props.record),
+        () => props.ply
+      )}
       lastAction={props.record.moves[props.ply - 1]?.action ?? null}
       orientation={props.side}
       interactive={false}
@@ -171,12 +185,20 @@ function useRecordCompanion(
 }
 
 type RecordReviewProps = {
+  explore:
+    | ((id: string, ply: number) => GameReplayScreenViewProps['onExplore'])
+    | undefined;
+  bookmark: GameReplayScreenViewProps['bookmark'];
+  backLabel?: string | undefined;
+  initialPly: number | undefined;
   record: GameHistoryRecord;
   onBack: () => void;
 };
 function useRecordReview(props: RecordReviewProps) {
   const [studying, setStudying] = createSignal(false);
-  const [ply, setPly] = createSignal(untrack(() => props.record.moves.length));
+  const [ply, setPly] = createSignal(
+    untrack(() => props.initialPly ?? props.record.moves.length)
+  );
   const presentation = useGamePresentation();
   const replayMoves = useReplayMoves();
   const myId = useMyId();
@@ -186,8 +208,16 @@ function useRecordReview(props: RecordReviewProps) {
       (participant) => participant.person === myId()
     )?.side ?? 'white';
   const position = () => reviewPosition(props.record, ply());
+  const people = useSpacePeople(() =>
+    props.record.participants.map((p) => p.person).filter(Boolean)
+  );
   const players = createMemo((): readonly GameReplayPlayer[] =>
-    reviewPlayers(props.record, game(), myId())
+    reviewPlayers(
+      props.record,
+      game(),
+      myId(),
+      new Map(people().map((p) => [p.id, p.name]))
+    )
   );
   const scored = createMemo(() =>
     props.record.participants.some(
@@ -217,17 +247,28 @@ function useRecordReview(props: RecordReviewProps) {
 }
 function RecordReview(props: RecordReviewProps): JSX.Element {
   const r = useRecordReview(props);
+  const clipboard = useClipboard();
+  const rules = useTurnGames();
   return (
     <Show
       when={r.studying() && r.game().Study}
       keyed
       fallback={
         <>
-          <DefineBackButton onPress={props.onBack} label={t`Game history`} />
+          <DefineBackButton
+            onPress={props.onBack}
+            label={props.backLabel ?? t`Game history`}
+          />
           <DefineSpaceTitle title={t`Game replay`} />
           <GameReplayScreenView
+            backLabel={props.backLabel}
+            bookmark={props.bookmark}
+            onExplore={props.explore?.(props.record.id, r.ply())}
             onStudy={r.game().Study ? () => r.setStudying(true) : undefined}
             players={r.players()}
+            notation={replayNotation(props.record, r.players(), rules)}
+            copyNotation={(text) => clipboard.writeText(text)}
+            reportOpen={props.initialPly === undefined}
             scored={r.scored()}
             outcome={recordOutcome(props.record, r.myId())}
             endedAt={props.record.endedAt}
@@ -254,106 +295,171 @@ function RecordReview(props: RecordReviewProps): JSX.Element {
       }
     >
       {(Study) => (
-        <>
-          <DefineBackButton
-            onPress={() => r.setStudying(false)}
-            label={t`Game replay`}
-          />
-          <Study
-            position={r.position()}
-            exercises={retryLines(
-              props.record,
-              r.companion.review()?.verdicts ?? [],
-              r.side(),
-              r.ply()
-            )}
-            onExit={() => r.setStudying(false)}
-          />
-        </>
+        <RecordStudy Study={Study} review={r} record={props.record} />
       )}
     </Show>
   );
 }
 
-type RecordEnding = ReturnType<typeof useGameRecordEnding>;
-
-function historyRow(
-  record: GameHistoryRecord,
-  myId: string,
-  recordEnding: RecordEnding
-): GameHistoryRow {
-  const outcome = recordOutcome(record, myId);
-  const unclaimedWin = outcome === null && record.result === 'won';
-  return {
-    id: record.id,
-    players: record.participants
-      .filter(
-        (participant) =>
-          (outcome === null || participant.person !== myId) &&
-          (participant.person !== '' || participant.bot || participant.local)
-      )
-      .map(historyPlayer),
-    outcome,
-    label: unclaimedWin ? '' : recordEnding(record),
-    winners: unclaimedWin
-      ? record.participants
-          .filter((participant) => record.winners.includes(participant.side))
-          .map(historyPlayer)
-      : [],
-    endedAt: record.endedAt,
-  };
+function RecordStudy(props: {
+  Study: NonNullable<GamePresentationAt['Study']>;
+  review: ReturnType<typeof useRecordReview>;
+  record: GameHistoryRecord;
+}) {
+  const close = () => props.review.setStudying(false);
+  return (
+    <>
+      <DefineBackButton onPress={close} label={t`Game replay`} />
+      <props.Study
+        position={props.review.position()}
+        exercises={retryLines(
+          props.record,
+          props.review.companion.review()?.verdicts ?? [],
+          props.review.side(),
+          props.review.ply()
+        )}
+        onExit={close}
+      />
+    </>
+  );
 }
-
-function AllowedGameHistory(props: {
+type HistoryProps = {
   gameId: string;
   onBack: () => void;
   backLabel?: string | undefined;
-}): JSX.Element {
-  const model = useGameRecords(() => props.gameId);
-  const recordEnding = useGameRecordEnding();
-  const myId = useMyId();
-  const [selected, select] = createSignal<GameHistoryRecord | null>(null);
+};
+
+function useArchiveSelection(model: ReturnType<typeof useGameRecords>) {
+  const [performance, setPerformance] = createSignal<PerformanceView>(null);
+  const [line, setLine] = createSignal<HistoryLine>(null);
+  const rows = useHistoryRows(model);
+  function explore(id: string, ply: number, close: () => void) {
+    return explorePosition(rows(), id, ply, (next) => {
+      setPerformance(null);
+      setLine(next);
+      close();
+    });
+  }
+  return { performance, setPerformance, line, setLine, rows, explore };
+}
+
+function useHistoryList(
+  props: HistoryProps,
+  model: ReturnType<typeof useGameRecords>,
+  open: (record: GameHistoryRecord, ply?: number) => void,
+  weekly: () => void
+) {
   const choices = useGameChoicesName();
-  const rows = createMemo((): readonly GameHistoryRow[] =>
-    model.records().map((record) => historyRow(record, myId(), recordEnding))
+  const [filter, setFilter] = createSignal<HistoryFilter>('all');
+  const [query, setQuery] = createSignal('');
+  const { performance, setPerformance, line, setLine, rows, explore } =
+    useArchiveSelection(model);
+  const names = useHistoryNames(query, rows);
+  const show = () => (
+    <>
+      <DefineBackButton
+        onPress={
+          performance()
+            ? () => setPerformance(null)
+            : line()
+              ? () => setLine(null)
+              : props.onBack
+        }
+        label={
+          performance() || line()
+            ? t`Game history`
+            : (props.backLabel ?? choices())
+        }
+      />
+      <DefineSpaceTitle title={t`Game history`} />
+      <GameHistoryScreenView
+        onWeekly={weekly}
+        bookmarks={model.bookmarks}
+        loading={model.isLoading()}
+        statistics={model.statistics()}
+        records={rows()}
+        onLoadMore={model.hasMore() ? model.loadMore : undefined}
+        performance={performance()}
+        onPerformance={setPerformance}
+        line={line()}
+        onLine={setLine}
+        filter={filter()}
+        onFilter={setFilter}
+        names={names()}
+        query={query()}
+        onQuery={setQuery}
+        people={PEOPLE}
+        onSelect={(id, ply) => {
+          const record = model.records().find((row) => row.id === id);
+          if (record) open(record, ply);
+        }}
+        onPlay={props.onBack}
+      />
+    </>
+  );
+  return { show, explore };
+}
+
+function AllowedGameHistory(props: HistoryProps): JSX.Element {
+  const model = useGameRecords(() => props.gameId);
+
+  const [weekly, setWeekly] = createSignal<WeeklyView | null>(null);
+
+  const myId = useMyId();
+  const [selected, select] = createSignal<{
+    record: GameHistoryRecord;
+    ply: number | undefined;
+  } | null>(null);
+  const list = useHistoryList(
+    props,
+    model,
+    (record, ply) => select({ record, ply }),
+    () => setWeekly({})
   );
   return (
     <Show
       when={selected()}
       keyed
       fallback={
-        <>
-          <DefineBackButton
-            onPress={props.onBack}
-            label={props.backLabel ?? choices()}
-          />
-          <DefineSpaceTitle title={t`Game history`} />
-          <GameHistoryScreenView
-            loading={model.isLoading()}
-            statistics={model.statistics()}
-            records={rows()}
-            people={PEOPLE}
-            onSelect={(id) =>
-              select(model.records().find((record) => record.id === id) ?? null)
-            }
-            onPlay={props.onBack}
-          />
-        </>
+        <Show when={weekly()} fallback={list.show()}>
+          {(view) => (
+            <WeeklyRoute
+              gameId={props.gameId}
+              view={view()}
+              myId={myId()}
+              model={model}
+              choose={setWeekly}
+              select={(record) => select({ record, ply: undefined })}
+            />
+          )}
+        </Show>
       }
     >
-      {(record) => <RecordReview record={record} onBack={() => select(null)} />}
+      {(selection) => (
+        <RecordReview
+          explore={
+            weekly()
+              ? undefined
+              : (id, ply) => list.explore(id, ply, () => select(null))
+          }
+          bookmark={model.bookmarks.replay(selection.record)}
+          backLabel={weekly() ? t`Weekly standings` : undefined}
+          record={selection.record}
+          initialPly={selection.ply}
+          onBack={() => select(null)}
+        />
+      )}
     </Show>
   );
 }
 
 /** A game's History and stats: wires `GameHistoryScreenView` to the space. */
-export function GameHistory(props: {
-  gameId: string;
-  onBack: () => void;
-  /** Where Back leads, when it is not the game's choices. */
-  backLabel?: string | undefined;
-}): JSX.Element {
+export function GameHistory(props: HistoryProps): JSX.Element {
   const space = useSpaceRoomSessionId();
+  const owner = useMyId();
+  const scope = createMemo(() =>
+    JSON.stringify([owner(), space(), props.gameId])
+  );
   const decision = useSpaceDecision(
     () => space() ?? '',
     PERMISSION.gameSessionWatch
@@ -372,11 +478,15 @@ export function GameHistory(props: {
         />
       )}
     >
-      <AllowedGameHistory
-        gameId={props.gameId}
-        onBack={props.onBack}
-        backLabel={props.backLabel}
-      />
+      <Show when={scope()} keyed>
+        {(_scope) => (
+          <AllowedGameHistory
+            gameId={props.gameId}
+            onBack={props.onBack}
+            backLabel={props.backLabel}
+          />
+        )}
+      </Show>
     </DecisionGate>
   );
 }

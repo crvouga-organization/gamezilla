@@ -2,12 +2,16 @@ import {
   type ConnectFour,
   dropDisc,
   legalColumns,
-  replayConnectFour,
+  playStep,
   winningDrops,
 } from './connect-four';
 
-import { isDefaultConfig } from './connect-four-config';
-import { replaySteps } from './connect-four-variants';
+import {
+  legalSteps,
+  replaySteps,
+  winningSetups,
+  winningSteps,
+} from './connect-four-variants';
 export type Horizon = 1 | 2 | 3;
 
 function canFinish(game: ConnectFour, moves: 1 | 2): boolean {
@@ -31,10 +35,17 @@ export function forceWin(
   const attack = dropDisc(game, column);
   if (!attack || attack.result === game.turn) return attack;
   if (attack.result !== 0 || moves === 1) return null;
-  return defend(attack, moves === 2 ? 1 : 2);
+  return defend(attack, moves === 2 ? 1 : 2).position;
 }
 
-function defend(attack: ConnectFour, moves: 1 | 2): ConnectFour | null {
+export function defendingColumn(
+  attack: ConnectFour,
+  moves: 1 | 2
+): number | null {
+  return defend(attack, moves).refutation;
+}
+
+function defend(attack: ConnectFour, moves: 1 | 2) {
   const threats = winningDrops(attack, attack.turn === 1 ? 2 : 1);
   const replies = legalColumns(attack).toSorted(
     (a, b) =>
@@ -44,38 +55,69 @@ function defend(attack: ConnectFour, moves: 1 | 2): ConnectFour | null {
   let defense: ConnectFour | null = null;
   for (const reply of replies) {
     const next = dropDisc(attack, reply);
-    if (!next || next.result !== 0 || !canFinish(next, moves)) return null;
+    if (!next || next.result !== 0 || !canFinish(next, moves))
+      return { position: null, refutation: reply };
     if (
       !defense ||
       (winningDrops(defense).length > 0 && winningDrops(next).length === 0)
     )
       defense = next;
   }
-  return defense;
+  return { position: defense, refutation: null };
+}
+
+function avoidsImmediateLoss(game: ConnectFour): boolean {
+  return legalSteps(game).some((step) => {
+    const next = playStep(game, step);
+    if (!next) return false;
+    if (next.result !== 0)
+      return next.result === game.turn || next.result === 3;
+    if (next.round !== game.round) {
+      const opponent = game.turn === 1 ? 1 : 0;
+      return next.scores[opponent] === game.scores[opponent];
+    }
+    return winningSteps(next).length === 0;
+  });
+}
+
+function lastRound(game: ConnectFour) {
+  const first = game.steps.length - game.roundMoves;
+  let before = replaySteps(game.config, game.steps.slice(0, first));
+  const positions: ConnectFour[] = [];
+  for (const step of game.steps.slice(first)) {
+    positions.push(before);
+    const next = playStep(before, step);
+    if (!next) throw new Error('Invalid Connect Four history');
+    before = next;
+  }
+  return positions.reverse();
+}
+
+function missedChance(game: ConnectFour, positions: readonly ConnectFour[]) {
+  let after = game;
+  for (const position of positions) {
+    const won = after.result === position.turn;
+    if (!won && winningSteps(position).length > 0) return position;
+    const lost = after.result !== 0 && after.result !== 3 && !won;
+    if (
+      (lost || winningSteps(after).length > 0) &&
+      avoidsImmediateLoss(position)
+    )
+      return position;
+    after = position;
+  }
+  return null;
 }
 
 export function practiceStart(game: ConnectFour): ConnectFour {
   if (!game.result) return game;
-  if (!isDefaultConfig(game.config))
-    return replaySteps(
-      game.config,
-      game.steps.slice(0, -Math.min(2, game.roundMoves))
-    );
-  for (let index = game.moves.length - 2; index >= 0; index--) {
-    const before = replayConnectFour(game.moves.slice(0, index));
-    const played = game.moves[index];
-    if (played === undefined) continue;
-    const after = dropDisc(before, played);
-    if (!after) continue;
-    if (winningDrops(before).length > 0) return before;
-    if (
-      winningDrops(after).length &&
-      legalColumns(before).some((column) => {
-        const alternative = dropDisc(before, column);
-        return alternative && winningDrops(alternative).length === 0;
-      })
-    )
-      return before;
+  const positions = lastRound(game);
+  const chance = missedChance(game, positions);
+  if (chance) return chance;
+  const finish = positions[0];
+  if (finish && winningSteps(finish).length > 1) return finish;
+  for (const position of positions.slice(1, 7)) {
+    if (winningSetups(position).length > 0) return position;
   }
-  return replayConnectFour(game.moves.slice(0, -2));
+  return positions[0] ?? game;
 }

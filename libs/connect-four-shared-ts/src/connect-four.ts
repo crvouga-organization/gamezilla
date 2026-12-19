@@ -155,10 +155,28 @@ function winsAt(
   );
 }
 
+export function connectFourEndingReason(game: ConnectFour): string | null {
+  if (game.result === 0) return null;
+  if (game.result === 3 && game.config.targetWins > 1) return 'round limit';
+  if (game.result === 3)
+    return game.config.mode === 'pop-out' ? 'move limit' : 'full board';
+  if (game.config.targetWins > 1) return 'match series';
+  return game.connect === 5 ? 'five in a row' : 'four in a row';
+}
+
+function atRoundLimit(game: ConnectFour): boolean {
+  return game.round >= game.config.targetWins * 4;
+}
+
 export function winningDrops(
   game: ConnectFour,
   side: Disc = game.turn
 ): number[] {
+  if (
+    atRoundLimit(game) &&
+    game.scores[side === 1 ? 0 : 1] + 1 < game.config.targetWins
+  )
+    return [];
   const spec = {
     columns: game.columns,
     rows: game.rows,
@@ -216,7 +234,7 @@ function advanceSeries(
     };
   }
   const nextRound = game.round + 1;
-  if (nextRound > game.config.targetWins * 4) {
+  if (atRoundLimit(game)) {
     return {
       ...game,
       board,

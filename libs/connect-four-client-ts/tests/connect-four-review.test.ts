@@ -91,3 +91,76 @@ test('review and staged hints preserve the winning pop and five-disc rules', () 
     ).toBe('white');
   }
 });
+
+test('review identifies a winning pop and a legal defensive pop by their actual columns', () => {
+  const before = 'c4:2:p71:2,0,0,1,1,4,3,3,3,5,2';
+  const moves = connectFourRules.moves(before + ',6,p3', '', []);
+  const review = connectFourCompanion.review({
+    moves,
+    viewer: 'black',
+    from: moves.length - 2,
+  });
+  const mistake = review.next();
+  expect(mistake?.message).toContain('popping column 4');
+  expect(mistake?.better?.action).toBe('p71:p1');
+  const defense = connectFourRules.play(before, 'p71:p1', '', []);
+  expect(defense?.winner).toBeNull();
+  expect(
+    connectFourRules.play(defense?.position ?? '', 'p71:p3', '', [])?.winner
+  ).not.toBe('white');
+});
+
+test('both winning ends are credited on larger boards and explained to the player', () => {
+  for (const [position, a, b, size] of [
+    ['c4:2:c81:1,7,2,7,3,6', 0, 4, 'four'],
+    ['c4:2:c91:2,0,3,0,4,0,5,0', 1, 6, 'five'],
+  ] as const) {
+    for (const [played, other] of [
+      [a, b],
+      [b, a],
+    ] as const) {
+      const end = connectFourRules.play(
+        position,
+        position.slice(5, 9) + played,
+        '',
+        []
+      );
+      if (!end) throw new Error('missing win');
+      expect(end.winner).toBe('white');
+      const moves = connectFourRules.moves(end.position, '', []);
+      const verdict = connectFourCompanion
+        .review({ moves, viewer: 'white', from: moves.length - 1 })
+        .next();
+      expect(verdict?.grade).toBe('best');
+      expect(verdict?.message).toContain(size + ' in a row');
+      expect(verdict?.message).toContain(
+        'column ' + (other + 1) + ' also wins'
+      );
+    }
+  }
+});
+
+test('review credits the only forcing pop and explains the reply', () => {
+  const record =
+    'c4:2:p71:4,0,0,1,1,0,3,1,0,1,4,4,0,4,1,3,5,2,4,6,3,3,4,1,0,2,5,p1';
+  const moves = connectFourRules.moves(record, '', []);
+  const verdict = connectFourCompanion
+    .review({ moves, viewer: 'black', from: moves.length - 1 })
+    .next();
+  expect(verdict?.grade).toBe('great');
+  expect(verdict?.score).toContain('Winning line · 3 turns');
+  expect(verdict?.message).toContain('After any reply');
+});
+
+test('the last allowed round can draw the series even with four in a row', () => {
+  const position = 'c4:2:p72:' + '0,1,p0,p1,'.repeat(147) + '2,0,3,0,6,6,4,0,1';
+  const moves = connectFourRules.moves(position, '', []);
+  const review = connectFourCompanion.review({
+    moves,
+    viewer: null,
+    from: moves.length - 3,
+  });
+  expect(review.next()?.score).toBe('');
+  review.next();
+  expect(review.next()?.message).toContain('draw at the round limit');
+});

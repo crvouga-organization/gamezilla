@@ -34,6 +34,7 @@ function Opponent(props: { readonly person: string }): JSX.Element {
 
 export function SyncedMatchLeaderboard(props: {
   readonly userId: string;
+  readonly viewerId?: string;
   readonly onFindMatch?: (() => void) | undefined;
 }): JSX.Element {
   const engine = useSyncEngine();
@@ -44,18 +45,18 @@ export function SyncedMatchLeaderboard(props: {
   const state = createMemo(
     (): MatchLeaderboardState =>
       queryRegion(board(), (result) => ({
-        entries: result.overall.entries,
+        ...result.overall,
         games: result.games.map((game) => ({
-          id: game.id,
+          ...game,
           name: describeGame(game.id).name,
-          entries: game.entries,
         })),
       }))
   );
   return (
     <ProfileMatchLeaderboardView
       state={state()}
-      myId={props.userId}
+      myId={props.viewerId ?? props.userId}
+      ownerId={props.userId}
       name={(person) => <Opponent person={person} />}
       onRetry={() => void engine.refreshQueries()}
       onFindMatch={props.onFindMatch}
@@ -79,6 +80,7 @@ export function ProfileMatchLeaderboard(props: {
       <Match when={permission.decision().allowed && targetId() !== ''}>
         <SyncedMatchLeaderboard
           userId={targetId()}
+          viewerId={myId()}
           onFindMatch={() => router.push('/')}
         />
       </Match>

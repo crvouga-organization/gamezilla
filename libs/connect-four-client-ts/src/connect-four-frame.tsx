@@ -84,6 +84,30 @@ export function ConnectFourGameBoard(
   );
 }
 
+const modeLabels = {
+  classic: () => t`Classic`,
+  'pop-out': () => t`Pop Out`,
+};
+const boardLabels = {
+  '7x6': () => t`7×6 · Connect 4`,
+  '8x7': () => t`8×7 · Connect 4`,
+  '9x7-5': () => t`9×7 · Connect 5`,
+};
+const seriesLabels = {
+  1: () => t`Single game`,
+  2: () => t`Best of 3`,
+  3: () => t`Best of 5`,
+};
+
+export function connectFourHistoryVariant(position: string): string {
+  const { mode, board, targetWins } = readGame(position).config;
+  return [
+    modeLabels[mode](),
+    boardLabels[board](),
+    seriesLabels[targetWins](),
+  ].join(' · ');
+}
+
 const CONNECT_FOUR_OPTIONS: readonly GameOptionGroup[] = [
   {
     kind: 'choice',
@@ -91,8 +115,8 @@ const CONNECT_FOUR_OPTIONS: readonly GameOptionGroup[] = [
     label: () => t`Rules`,
     default: 'classic',
     options: [
-      { value: 'classic', label: () => t`Classic` },
-      { value: 'pop-out', label: () => t`Pop Out` },
+      { value: 'classic', label: modeLabels.classic },
+      { value: 'pop-out', label: modeLabels['pop-out'] },
     ],
     read: (position) => readGame(position).config.mode,
     encode: (value) => value,
@@ -103,9 +127,9 @@ const CONNECT_FOUR_OPTIONS: readonly GameOptionGroup[] = [
     label: () => t`Board`,
     default: '7x6',
     options: [
-      { value: '7x6', label: () => t`7×6 · Connect 4` },
-      { value: '8x7', label: () => t`8×7 · Connect 4` },
-      { value: '9x7-5', label: () => t`9×7 · Connect 5` },
+      { value: '7x6', label: boardLabels['7x6'] },
+      { value: '8x7', label: boardLabels['8x7'] },
+      { value: '9x7-5', label: boardLabels['9x7-5'] },
     ],
     read: (position) => readGame(position).config.board,
     encode: (value) => value,
@@ -116,9 +140,9 @@ const CONNECT_FOUR_OPTIONS: readonly GameOptionGroup[] = [
     label: () => t`Match`,
     default: 'series-1',
     options: [
-      { value: 'series-1', label: () => t`Single game` },
-      { value: 'series-2', label: () => t`Best of 3` },
-      { value: 'series-3', label: () => t`Best of 5` },
+      { value: 'series-1', label: seriesLabels[1] },
+      { value: 'series-2', label: seriesLabels[2] },
+      { value: 'series-3', label: seriesLabels[3] },
     ],
     read: (position) => `series-${readGame(position).config.targetWins}`,
     encode: (value) => value,

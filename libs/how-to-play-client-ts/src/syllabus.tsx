@@ -1,5 +1,5 @@
 import { Audience } from '@pkgs/game-ui-client-ts/game-activity';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
   type ProgressionListItem,
@@ -19,7 +19,8 @@ import { Loading, Subject } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import { createMemo, Show } from 'solid-js';
 import type { Classroom } from './classroom';
-import type { GameLesson, LessonStep } from './lesson';
+import type { GameLesson } from './lesson';
+import { nextIncompleteStep } from './navigation';
 
 function progressReady(room: Classroom): boolean {
   return room.watching() || room.ready?.() !== false;
@@ -27,13 +28,6 @@ function progressReady(room: Classroom): boolean {
 
 function completedCount(lesson: GameLesson, room: Classroom): number {
   return lesson.filter((step) => room.completed(step.id)).length;
-}
-
-function nextIncompleteStep(
-  lesson: GameLesson,
-  room: Classroom
-): LessonStep | undefined {
-  return lesson.find((step) => !room.completed(step.id));
 }
 
 function LessonGroup(props: {
@@ -54,6 +48,13 @@ function LessonGroup(props: {
       ? 0
       : steps().filter((step) => props.room.completed(step.id)).length
   );
+  const badge = (id: string, done: boolean, current: boolean) => {
+    if (!done) return current ? t`Up next` : undefined;
+    const status = props.challenge ? props.room.reviewStatus?.(id) : undefined;
+    if (status === 'assisted') return t`Review again`;
+    if (status === 'clean') return t`Solved unaided`;
+    return t`Completed`;
+  };
   const items = createMemo((): ProgressionListItem[] =>
     steps().map((step) => {
       const number = props.lesson.indexOf(step) + 1;
@@ -65,7 +66,7 @@ function LessonGroup(props: {
         title: step.title(),
         description: step.objective(),
         state: done ? 'done' : current ? 'current' : 'upcoming',
-        badge: current ? t`Up next` : undefined,
+        badge: badge(step.id, done, current),
         onPress: props.room.watching()
           ? undefined
           : () => props.room.choose(step.id),
@@ -157,6 +158,42 @@ function CourseContinue(props: { lesson: GameLesson; room: Classroom }) {
   );
 }
 
+function SkillCheckReview(props: { lesson: GameLesson; room: Classroom }) {
+  const { t } = useLingui();
+  const remaining = createMemo(() =>
+    props.lesson.filter(
+      (step) =>
+        step.challenge &&
+        props.room.completed(step.id) &&
+        props.room.reviewStatus?.(step.id) === 'assisted'
+    )
+  );
+  return (
+    <Show when={remaining()[0]}>
+      {(first) => (
+        <Section purpose="heading">
+          <Narrative purpose="annotation">
+            <Plural
+              value={remaining().length}
+              one="# skill check to review on this device."
+              other="# skill checks to review on this device."
+            />{' '}
+            <Trans>Try again without hints or mistakes.</Trans>
+          </Narrative>
+          <Action
+            scope="choice"
+            purpose="alternative"
+            task="restart"
+            label={t`Retry ${first().title()}`}
+            run={() => props.room.choose(first().id)}
+            dataSet={{ testid: 'practice-review' }}
+          />
+        </Section>
+      )}
+    </Show>
+  );
+}
+
 function CourseBody(props: { lesson: GameLesson; room: Classroom }) {
   return (
     <>
@@ -170,6 +207,7 @@ function CourseBody(props: { lesson: GameLesson; room: Classroom }) {
       </Show>
       <Show when={!props.room.watching()}>
         <CourseContinue lesson={props.lesson} room={props.room} />
+        <SkillCheckReview lesson={props.lesson} room={props.room} />
       </Show>
       <LessonGroup lesson={props.lesson} room={props.room} challenge={false} />
       <LessonGroup lesson={props.lesson} room={props.room} challenge={true} />

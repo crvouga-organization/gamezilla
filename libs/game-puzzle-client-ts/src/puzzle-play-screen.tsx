@@ -17,6 +17,7 @@ import {
   Show,
   untrack,
 } from 'solid-js';
+import { DailyPuzzle } from './puzzle-daily-view';
 import { PuzzleFeedRefusedChangeNotice } from './puzzle-feed-refused-change-notice';
 import { usePuzzleGame } from './puzzle-game-context';
 import { usePuzzlePrompt } from './puzzle-prompt';
@@ -255,6 +256,7 @@ function PuzzleSetup(props: {
   const allowance = usePuzzleAllowance();
   const visit = useModeVisit();
   const feed = usePuzzleFeedSettings();
+  const { game } = usePuzzleGame();
   const denial = useDeniedView({
     get decision() {
       return props.state.startDenial();
@@ -265,6 +267,17 @@ function PuzzleSetup(props: {
     <PuzzleSetupView
       stage={props.state.pickState()}
       feed={feed()}
+      daily={
+        game.puzzles.source !== undefined && (
+          <DailyPuzzle
+            pendingPuzzle={props.state.pendingPuzzle()}
+            onStart={(id) => {
+              visit.showSetup();
+              props.state.startDaily(id);
+            }}
+          />
+        )
+      }
       allowanceLabel={allowance.label()}
       denial={denial()}
       onStart={() => {

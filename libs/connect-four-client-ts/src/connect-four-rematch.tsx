@@ -19,6 +19,8 @@ import {
 import {
   poppableColumns,
   replaySteps,
+  winningSetups,
+  winningSteps,
 } from '@libs/connect-four-shared-ts/connect-four-variants';
 import { t } from '@lingui/core/macro';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
@@ -37,7 +39,7 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 import { ConnectFourBoard } from './connect-four-board';
-import { columnRatings } from './connect-four-review';
+import { alternateWin, columnRatings } from './connect-four-review';
 
 function useBotReply(
   pending: () => ConnectFour | null,
@@ -76,13 +78,12 @@ function playCues(
 }
 function usePractice(position: () => string) {
   const port = useGameCuePort();
-
   const start = createMemo(() => practiceStart(decodeConnectFour(position())));
   const [game, setGame] = createSignal<ConnectFour>(() => start());
   const [hint, setHint] = createSignal<ConnectFourStep | null>(null);
+  const [setups, setSetups] = createSignal<readonly ConnectFourStep[]>([]);
   const [pop, setPop] = createSignal(false);
-  const pending = () => game().result === 0 && game().turn !== start().turn;
-  const canPlay = () => game().result === 0 && !pending();
+  const canPlay = () => game().result === 0 && game().turn === start().turn;
   const changed = () => game().moves.length > start().moves.length;
   function place(before: ConnectFour, step: ConnectFourStep) {
     if (before !== game()) return;
@@ -93,7 +94,7 @@ function usePractice(position: () => string) {
     setGame(next);
     playCues(port, before, next, start().turn);
   }
-  useBotReply(() => (pending() ? game() : null), place);
+  useBotReply(() => (game().result || canPlay() ? null : game()), place);
   function reset(undo: boolean) {
     const moves = game().steps;
     const length = Math.max(
@@ -108,7 +109,10 @@ function usePractice(position: () => string) {
   }
   function suggest() {
     if (!canPlay()) return;
-    const step = chooseConnectFourStep(game(), 'medium', () => 0);
+    const wins = winningSteps(game());
+    const attacks = wins.length ? [] : winningSetups(game());
+    setSetups(attacks);
+    const step = attacks[0] ?? chooseConnectFourStep(game(), 'medium', () => 0);
     setPop(step?.kind === 'pop');
     setHint(step);
     port.play('puzzle-hint');
@@ -119,6 +123,7 @@ function usePractice(position: () => string) {
     canPlay,
     changed,
     hint,
+    setups,
     suggest,
     reset,
     pop,
@@ -134,6 +139,8 @@ function usePractice(position: () => string) {
 
 function status(model: ReturnType<typeof usePractice>): string {
   const game = model.game();
+  if (game.result === 3 && game.config.targetWins > 1)
+    return t`Series drawn. Round limit reached.`;
   if (game.result === 3)
     return game.config.mode === 'pop-out'
       ? t`Draw. Move limit reached.`
@@ -143,7 +150,26 @@ function status(model: ReturnType<typeof usePractice>): string {
       ? t`You won this line!`
       : t`The bot won. Undo to try a different defense.`;
   if (!model.canPlay()) return t`Bot is thinking…`;
-  return hintText(game, model.hint());
+  return setupHint(model) ?? hintText(game, model.hint());
+}
+
+function setupHint(model: ReturnType<typeof usePractice>) {
+  const [first, other] = model.setups();
+  if (!model.hint() || !first) return null;
+
+  const column = first.column + 1;
+  const setup =
+    first.kind === 'pop'
+      ? t`Pop column ${column}. Every reply lets you win the round by your next turn.`
+      : t`Drop in column ${column}. Every reply lets you win the round by your next turn.`;
+  if (!other) return setup;
+  const alternative = other.column + 1;
+  return [
+    setup,
+    other.kind === 'pop'
+      ? t`Popping column ${alternative} also works.`
+      : t`Dropping in column ${alternative} also works.`,
+  ].join(' ');
 }
 function parityHint(game: ConnectFour, hint: number) {
   if (!isDefaultConfig(game.config)) return null;
@@ -157,15 +183,30 @@ function parityHint(game: ConnectFour, hint: number) {
     ? t`Try column ${column}. Count from the bottom. Odd row ${row} could complete your line.`
     : t`Try column ${column}. Count from the bottom. Even row ${row} could complete your line.`;
 }
+function winningHint(game: ConnectFour, step: ConnectFourStep) {
+  const column = step.column + 1;
+  const win =
+    step.kind === 'pop'
+      ? t`Pop the bottom disc in column ${column} to win.`
+      : game.connect === 5
+        ? t`Connect five in column ${column}.`
+        : t`Connect four in column ${column}.`;
+  return [win, alternateWin(game, step)].filter(Boolean).join(' ');
+}
+
 function hintText(game: ConnectFour, step: ConnectFourStep | null): string {
+  if (
+    step &&
+    winningSteps(game).some(
+      (win) => win.kind === step.kind && win.column === step.column
+    )
+  ) {
+    return winningHint(game, step);
+  }
   if (step?.kind === 'pop')
     return t`Pop the bottom disc in column ${step.column + 1}.`;
   const hint = step?.column ?? null;
   if (hint !== null) {
-    if (winningDrops(game).includes(hint))
-      return game.connect === 5
-        ? t`Connect five in column ${hint + 1}.`
-        : t`Connect four in column ${hint + 1}.`;
     if (winningDrops(game, game.turn === 1 ? 2 : 1).includes(hint))
       return t`Block the threat in column ${hint + 1}.`;
     return parityHint(game, hint) ?? t`Try column ${hint + 1}.`;

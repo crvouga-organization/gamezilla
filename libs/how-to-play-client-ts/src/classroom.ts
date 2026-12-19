@@ -7,7 +7,13 @@ import {
 import { createMemo, createSignal } from 'solid-js';
 import type { LessonStep } from './lesson';
 
+export type SkillResult = 'assisted' | 'clean';
+
 export type ClassroomProgress = {
+  readonly reviewStatus?: ((id: string) => SkillResult | undefined) | undefined;
+  readonly recordReview?:
+    | ((id: string, status: SkillResult) => void)
+    | undefined;
   readonly completed: (id: string) => boolean;
   readonly finish: (id: string) => void;
   readonly saveFailed?: ((id: string) => boolean) | undefined;
@@ -48,6 +54,8 @@ export function localClassroom(source: LocalCourse): Classroom {
     },
     change: (change) =>
       setBoard((attempt) => attempt && applyLessonChange(attempt, change)),
+    reviewStatus: (id) => saved()?.reviewStatus?.(id),
+    recordReview: (id, status) => saved()?.recordReview?.(id, status),
     completed: (id) => saved()?.completed(id) ?? completed().includes(id),
     finish: (id) => {
       const progress = saved();

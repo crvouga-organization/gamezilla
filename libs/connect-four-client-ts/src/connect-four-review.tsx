@@ -2,6 +2,7 @@ import {
   type ConnectFour,
   decodeConnectFour,
   dropDisc,
+  playStep,
   winningDrops,
 } from '@libs/connect-four-shared-ts/connect-four';
 import {
@@ -9,8 +10,12 @@ import {
   evaluateDrops,
 } from '@libs/connect-four-shared-ts/connect-four-bot';
 import { isDefaultConfig } from '@libs/connect-four-shared-ts/connect-four-config';
-import { formatRulesAction } from '@libs/connect-four-shared-ts/connect-four-steps';
+import {
+  type ConnectFourStep,
+  formatRulesAction,
+} from '@libs/connect-four-shared-ts/connect-four-steps';
 import { evaluateVariantSteps } from '@libs/connect-four-shared-ts/connect-four-variant-bot';
+import { winningSteps } from '@libs/connect-four-shared-ts/connect-four-variants';
 import { t } from '@lingui/core/macro';
 import {
   type CompanionRemark,
@@ -30,7 +35,7 @@ function choicesFor(game: ConnectFour, quick: boolean): Choice[] {
     kind: 'drop',
   }));
 }
-function choiceLabel(choice: Choice) {
+function choiceLabel(choice: ConnectFourStep) {
   const column = choice.column + 1;
   return choice.kind === 'pop' ? t`Pop column ${column}` : t`Column ${column}`;
 }
@@ -80,22 +85,61 @@ function gradeByLoss(loss: number): MoveGrade {
   return loss < 0.05 ? 'excellent' : 'good';
 }
 
-function explainVariant(drop: Choice): string {
-  if (drop.forced === 'win')
-    return t`That completes the winning line for this round.`;
+export function alternateWin(game: ConnectFour, played: ConnectFourStep) {
+  const other = winningSteps(game).find(
+    (step) => step.column !== played.column || step.kind !== played.kind
+  );
+  if (!other) return '';
+  const column = other.column + 1;
+  return other.kind === 'pop'
+    ? t`Popping column ${column} also wins.`
+    : t`Dropping in column ${column} also wins.`;
+}
+
+function explainWin(game: ConnectFour, drop: Choice) {
+  if (drop.mateInPlies === 3)
+    return t`After any reply, you win the round by your next turn.`;
+  if (drop.mateInPlies !== 1) return t`Every legal reply completes your line.`;
+  const win =
+    game.connect === 5
+      ? t`That completes five in a row.`
+      : t`That completes four in a row.`;
+  return [win, alternateWin(game, drop)].filter(Boolean).join(' ');
+}
+
+function explainLoss(next: ConnectFour, drop: Choice) {
   if (drop.mateInPlies === 1)
     return t`The shift completes the opponent’s line.`;
-  if (drop.forced === 'loss') return t`The opponent can win on the next turn.`;
+  const reply = winningSteps(next)[0];
+  if (!reply) return t`The opponent can win on the next turn.`;
+  const column = reply.column + 1;
+  return reply.kind === 'pop'
+    ? t`The opponent can win by popping column ${column}.`
+    : t`The opponent can win by dropping in column ${column}.`;
+}
+
+function explainVariant(game: ConnectFour, drop: Choice): string {
+  const next = playStep(game, drop);
+  if (!next) return '';
+  if (drop.forced === 'win') return explainWin(game, drop);
+  if (drop.forced === 'loss') return explainLoss(next, drop);
+  if (next.result === 3 && game.config.targetWins > 1)
+    return t`The series ends in a draw at the round limit.`;
+  if (next.result === 3 || next.round !== game.round)
+    return t`This round ends in a draw.`;
   return drop.kind === 'pop'
     ? t`Removing the bottom disc shifts the entire column down.`
     : t`This drop leaves no immediate winning reply.`;
 }
 
 function explain(game: ConnectFour, drop: Choice): string {
-  if (!isDefaultConfig(game.config)) return explainVariant(drop);
+  if (!isDefaultConfig(game.config)) return explainVariant(game, drop);
   const next = dropDisc(game, drop.column);
   if (!next) return '';
-  if (next.result === game.turn) return t`That completes four in a row.`;
+  if (next.result === game.turn)
+    return [t`That completes four in a row.`, alternateWin(game, drop)]
+      .filter(Boolean)
+      .join(' ');
   if (next.result === 3) return t`The last space fills the board for a draw.`;
   const reply = winningDrops(next)[0];
   if (reply !== undefined) {
@@ -276,7 +320,7 @@ export const connectFourCompanion: GameCompanion = {
   },
   reading: () => ({
     mood: 'thinking',
-    message: t`Checking each drop and the replies it allows…`,
+    message: t`Checking each move and the replies it allows…`,
   }),
   recap: ({ verdicts, viewer }) => {
     const turning = verdicts.find(
@@ -286,12 +330,12 @@ export const connectFourCompanion: GameCompanion = {
       const ply = turning.ply;
       return {
         mood: 'curious',
-        message: t`Revisit drop ${ply}. Compare the threats before and after that move.`,
+        message: t`Revisit move ${ply}. Compare the threats before and after that move.`,
       };
     }
     return {
       mood: 'pleased',
-      message: t`Step through the drops to see how each player built up threats.`,
+      message: t`Step through the moves to see how each player built up threats.`,
     };
   },
 };

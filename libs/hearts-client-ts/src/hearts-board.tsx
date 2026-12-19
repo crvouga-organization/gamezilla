@@ -288,7 +288,7 @@ function useTable(props: GameBoardProps) {
     usePassSelection(props, view.confirmPlay);
   const players = useSeatPlayers();
   const nameOf = (side: GameSide) => players?.nameOf(side) ?? null;
-  const review = useTrickReview(() => props.position, nameOf);
+  const review = useTrickReview(props, nameOf);
   const seats = createMemo(() =>
     tableSeats(
       {
@@ -365,10 +365,10 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
           ? t`Reviewing a completed trick`
           : boardCenter(props, table.sending(), table.awaitingHand(), nameOf)
       }
-      awaitingHand={table.awaitingHand()}
+      awaitingHand={!review.reviewing() && table.awaitingHand()}
       playingTricks={review.trickVisible()}
       pass={
-        isPassing(props.position)
+        !review.reviewing() && isPassing(props.position)
           ? passShown(props, table.chosen(), recipientOf(props, players))
           : undefined
       }
@@ -383,7 +383,7 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
         review.reviewing() ? undefined : heartsWaiting(props, nameOf)
       }
       onCard={review.reviewing() ? review.inspect : table.choose}
-      action={table.action()}
+      action={review.reviewing() ? undefined : table.action()}
     />
   );
 }

@@ -115,6 +115,7 @@ export function handleGameSessionStandIn(
   if (due.length === 0) return changedGameSessions(games, ctx, rules);
   const next: GameSession = {
     ...game,
+    hadStandIn: true,
     standIns: game.sides.filter(
       (side) => due.includes(side) || game.standIns.includes(side)
     ),

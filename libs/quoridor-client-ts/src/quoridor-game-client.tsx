@@ -2,6 +2,7 @@ import {
   defineGameClient,
   type GameClientPresentation,
 } from '@libs/game-menu-client-ts/game-client';
+import { decodeQuoridor } from '@libs/quoridor-shared-ts/quoridor';
 import { quoridorCues } from '@libs/quoridor-shared-ts/quoridor-cues';
 import {
   quoridorGameShared,
@@ -30,6 +31,17 @@ function sideLabel(side: GameSide, hill: boolean): string {
 
 function presentation(hill: boolean): GameClientPresentation {
   return {
+    historyPositionKey(position) {
+      const game = decodeQuoridor(position);
+      return JSON.stringify([
+        game.mode,
+        game.turn,
+        game.pawns,
+        game.remaining,
+        [...game.walls].sort(),
+        game.winner,
+      ]);
+    },
     canFlip: false,
     companionTip: quoridorCompanionTip,
     companion: async () =>
