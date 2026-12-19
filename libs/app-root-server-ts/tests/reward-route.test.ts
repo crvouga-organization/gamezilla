@@ -204,3 +204,57 @@ VALUES (${String(i)},${String(i)},${ACCOUNT_ID},'bob','draw',${at},${at})`);
     );
   });
 });
+
+test('a web report belongs to its free account and the first daily offer only', async () => {
+  await withTicketFixture(async ({ store }) => {
+    const db = store.sqlClient;
+    await reconcileSqliteSchema(
+      db,
+      registerTables([
+        ...CLIENT_CONFIG_TABLES,
+        billingSubscriptions,
+        ...PERMISSIONS_TABLES,
+        multiplayerGames,
+      ])
+    );
+    const time = store.clock.now();
+    const at = new Date(time).toISOString();
+    for (let i = 0; i < 15; i++)
+      await db.run(sql`INSERT INTO chess_multiplayer_games
+ (id,match_id,white_id,black_id,outcome,created_at,updated_at)
+ VALUES (${String(i)},${String(i)},${ACCOUNT_ID},'bob','draw',${at},${at})`);
+    const app = createRewardApp();
+    const claim = (body: string) =>
+      app.request('/rewards/web', {
+        method: 'POST',
+        body,
+        headers: { Authorization: 'Bearer ' + SESSION_BEARER },
+      });
+    await issueRewardTicket(db, 'bob', time, 'other');
+    await issueRewardTicket(db, ACCOUNT_ID, time, ticket);
+    await apiRequestAsyncLocalStorage.run(
+      {
+        ...store,
+        secretStore: new RecordSecretStore({
+          ...settings,
+          ADSENSE_H5_ENABLED: 'false',
+        }),
+      },
+      async () => {
+        expect((await claim(ticket)).status).toBe(403);
+      }
+    );
+    await apiRequestAsyncLocalStorage.run(
+      { ...store, secretStore },
+      async () => {
+        expect((await claim('other')).status).toBe(403);
+        expect((await claim(ticket)).status).toBe(204);
+        expect((await claim(ticket)).status).toBe(204);
+        expect(await db.query(rewardRows(ACCOUNT_ID))).toEqual([
+          { amount: 3, consumed_at: at },
+        ]);
+        expect(await db.query(rewardRows('bob'))).toEqual([]);
+      }
+    );
+  });
+});

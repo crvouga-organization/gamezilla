@@ -39,7 +39,11 @@ Feature: Payments
 
     On Android and iOS, AdMob must sign the offer, transaction and reward
     of three games for a configured ad unit. The app never grants games
-    from a device notification alone. Only an opaque offer goes to Google.
+    from a device notification alone. The reward request shares an offer
+    identifier with Google instead of the account identifier.
+    Each store build uses its own application identifier and rewarded
+    placement. Published builds must use approved identifiers. When Google
+    requires a privacy choice, the person can revisit it from Settings.
     After using the three games the person can earn another mobile reward.
 
     On the web, AdSense H5 Games must be approved and explicitly enabled.
@@ -51,6 +55,9 @@ Feature: Payments
 
     The public site lists the AdSense publisher for web ads and both
     AdMob publishers for mobile ads. A missing seller fails readiness.
+    Readiness requires distinct mobile placements, current verification
+    keys from Google and an enabled web publisher. An unsigned mobile
+    confirmation and an anonymous web claim must both be refused.
     The team checks the approved sellers, consent choices,
     privacy disclosures and eligibility for each store. On each platform
     they use approved test ads to check refusal, completion, return to play

@@ -104,6 +104,11 @@ Then(
       body: '{}',
     });
     expect(guest.status).toBe(403);
+    const claim = await w.http.fetch(base + '/web', {
+      method: 'POST',
+      body: 'health-probe',
+    });
+    expect(claim.status).toBe(403);
   }
 );
 

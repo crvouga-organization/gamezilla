@@ -37,10 +37,25 @@ function initialize(client: string) {
 }
 export async function playH5Reward(client: string) {
   if (!/^ca-pub-\d{16}$/.test(client)) throw new Error('Invalid publisher');
-  await (ready ??= initialize(client));
+  await (ready ??= initialize(client).catch((error) => {
+    ready = undefined;
+    throw error;
+  }));
+  return requestReward(adBreak);
+}
+export function requestReward(
+  place: (options: {
+    type: 'reward';
+    name: string;
+    beforeReward: (show: () => void) => void;
+    adViewed: () => void;
+    adDismissed: () => void;
+    adBreakDone: () => void;
+  }) => void
+) {
   return new Promise<void>((resolve, reject) => {
     let completed = false;
-    adBreak({
+    place({
       type: 'reward',
       name: 'matched-games',
       beforeReward: (show: () => void) => show(),
