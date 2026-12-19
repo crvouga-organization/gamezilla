@@ -22,7 +22,23 @@ type Symbol =
   | '!'
   | '|'
   | 'k'
-  | 'D';
+  | 'D'
+  | '%'
+  | '>'
+  | '<'
+  | '^'
+  | 'v'
+  | '='
+  | 'R'
+  | 'B'
+  | 'r'
+  | 'b'
+  | 'T'
+  | 'G'
+  | 'O'
+  | 'o'
+  | 'P'
+  | 'p';
 type Plan = {
   rows: readonly string[];
   allowed: readonly Symbol[];

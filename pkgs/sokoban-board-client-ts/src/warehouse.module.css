@@ -321,10 +321,41 @@
   transform: none;
 }
 
+[data-board-theme="warehouse"]
+  [data-tone="object"]
+  > span:has([data-deadlocked="true"]) {
+  outline: max(2px, calc(3cqw / var(--tile-board-columns))) solid
+    var(--ui-color-destructive);
+  border-radius: 18%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-board-theme="warehouse"]
+    [data-tone="object"]
+    > span:has([data-deadlocked="true"]) {
+    animation: warehouse-deadlock var(--ui-duration-breathe)
+      var(--ui-easing-standard) infinite;
+  }
+}
+
+@keyframes warehouse-deadlock {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.93);
+  }
+}
+
 :global([data-reduced-motion="true"])
   [data-board-theme="warehouse"]
   [data-tone]
   > [data-piece-token],
+:global([data-reduced-motion="true"])
+  [data-board-theme="warehouse"]
+  [data-tone="object"]
+  > span:has([data-deadlocked="true"]),
 :global([data-reduced-motion="true"])
   [data-board-theme="warehouse"]:has(
     > [data-board-feedback] > [data-refused-move]
@@ -332,4 +363,63 @@
   [data-tone="actor"]
   > [data-piece-token] {
   animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .roomCenter {
+    transform-origin: center;
+    animation: focusRoom var(--ui-duration-fast) var(--ui-easing-standard);
+  }
+
+  @keyframes focusRoom {
+    from {
+      transform: scale(0.6);
+      opacity: 0.3;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .warp {
+    transform-origin: center;
+    animation: warehouse-warp var(--ui-duration-wobble)
+      var(--ui-easing-standard);
+  }
+}
+
+@keyframes warehouse-warp {
+  from {
+    transform: scale(0.4) rotate(-90deg);
+    opacity: 0.3;
+  }
+  65% {
+    transform: scale(1.1) rotate(12deg);
+  }
+}
+
+:global([data-reduced-motion="true"]) .warp,
+:global([data-reduced-motion="true"]) .roomCenter {
+  animation: none;
+}
+
+.roomView {
+  width: 100%;
+  overflow: clip;
+}
+.roomView > [data-board-theme="warehouse"] {
+  transform-origin: var(--room-x, 50%) var(--room-y, 50%);
+  transform: scale(var(--room-scale, 1));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .roomView > [data-board-theme="warehouse"] {
+    transition:
+      transform var(--ui-duration-wobble) var(--ui-easing-standard),
+      transform-origin var(--ui-duration-wobble) var(--ui-easing-standard);
+  }
+}
+:global([data-reduced-motion="true"])
+  .roomView
+  > [data-board-theme="warehouse"] {
+  transform: none;
+  transition: none;
 }

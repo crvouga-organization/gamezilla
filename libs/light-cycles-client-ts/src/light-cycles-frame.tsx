@@ -9,6 +9,7 @@ import {
   lightCyclesQuadShared,
   lightCyclesTrioShared,
 } from '@libs/light-cycles-shared-ts/light-cycles-game';
+import { arenaSizeOf } from '@libs/light-cycles-shared-ts/light-cycles-spawns';
 import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
@@ -124,6 +125,104 @@ function lightCyclesPlayers(
   };
 }
 
+function arenaOption(readPosition: PositionReader) {
+  return {
+    kind: 'choice' as const,
+    id: 'arena',
+    label: () => t`Arena`,
+    default: 'open',
+    options: [
+      { value: 'open', label: () => t`Open grid` },
+      { value: 'circuit', label: () => t`Circuit · rotating barriers` },
+      { value: 'labyrinth', label: () => t`Labyrinth · corridors & chambers` },
+      { value: 'portals', label: () => t`Warp portals · paired jump pads` },
+      { value: 'speedway', label: () => t`Speedway · boost strips` },
+      { value: 'storm', label: () => t`Storm zone · closing walls` },
+      { value: 'tour', label: () => t`Grand tour · every arena` },
+    ],
+    read: (position: string) => {
+      const state = readPosition(position);
+      return state?.arena ?? (state?.circuit ? 'circuit' : 'open');
+    },
+    encode: String,
+  };
+}
+
+function edgesOption(readPosition: PositionReader) {
+  return {
+    kind: 'choice' as const,
+    id: 'edges',
+    label: () => t`Edges`,
+    default: 'walls',
+    options: [
+      { value: 'walls', label: () => t`Solid walls` },
+      { value: 'gates', label: () => t`Gates · cross to opposite edge` },
+      { value: 'torus', label: () => t`Torus · wrap around every edge` },
+    ],
+    read: (position: string) => {
+      const state = readPosition(position);
+      return state?.torus ? 'torus' : state?.gates ? 'gates' : 'walls';
+    },
+    encode: String,
+  };
+}
+
+function speedOption(readPosition: PositionReader) {
+  return {
+    kind: 'choice' as const,
+    id: 'speed',
+    label: () => t`Speed`,
+    default: 'classic',
+    options: [
+      { value: 'chill', label: () => t`Chill · tactical pace` },
+      { value: 'classic', label: () => t`Classic · 10 steps/s` },
+      { value: 'hyper', label: () => t`Hyper · 15 steps/s` },
+    ],
+    read: (position: string) => readPosition(position)?.speed ?? 'classic',
+    encode: String,
+  };
+}
+
+function trailsOption(readPosition: PositionReader) {
+  return {
+    kind: 'choice' as const,
+    id: 'trails',
+    label: () => t`Trails`,
+    default: 'infinite',
+    options: [
+      { value: 'infinite', label: () => t`Infinite · classic walls` },
+      { value: 'finite', label: () => t`Decaying · 24-cell tails` },
+    ],
+    read: (position: string) =>
+      readPosition(position)?.trailLimit === undefined ? 'infinite' : 'finite',
+    encode: String,
+  };
+}
+
+function sizeOption(readPosition: PositionReader) {
+  return {
+    kind: 'choice' as const,
+    id: 'size',
+    label: () => t`Arena size`,
+    default: 'standard-size',
+    options: [
+      { value: 'compact', label: () => t`Compact · 28×20` },
+      { value: 'standard-size', label: () => t`Standard · 40×28` },
+      { value: 'grand', label: () => t`Grand · 52×36` },
+    ],
+    read: (position: string) => {
+      const state = readPosition(position);
+      const size = state === null ? null : arenaSizeOf(state);
+      return size === 'compact'
+        ? 'compact'
+        : size === 'grand'
+          ? 'grand'
+          : 'standard-size';
+    },
+    encode: String,
+  };
+}
+
 function lightCyclesOptions(
   readPosition: PositionReader
 ): GameFrame<JSX.Element>['options'] {
@@ -152,29 +251,28 @@ function lightCyclesOptions(
         readPosition(position)?.overtime ? 'overtime' : 'standard',
       encode: String,
     },
+    arenaOption(readPosition),
+    edgesOption(readPosition),
+    speedOption(readPosition),
+    trailsOption(readPosition),
+    sizeOption(readPosition),
     {
       kind: 'choice',
-      id: 'arena',
-      label: () => t`Arena`,
-      default: 'open',
+      id: 'powers',
+      label: () => t`Power-ups`,
+      default: 'powers-off',
       options: [
-        { value: 'open', label: () => t`Open grid` },
-        { value: 'circuit', label: () => t`Circuit · rotating barriers` },
+        { value: 'powers-off', label: () => t`Off` },
+        {
+          value: 'powers-standard',
+          label: () => t`Standard · pickups and boost`,
+        },
+        {
+          value: 'powers-overdrive',
+          label: () => t`Overdrive · faster pickup rotation`,
+        },
       ],
-      read: (position) =>
-        readPosition(position)?.circuit ? 'circuit' : 'open',
-      encode: String,
-    },
-    {
-      kind: 'choice',
-      id: 'edges',
-      label: () => t`Edges`,
-      default: 'walls',
-      options: [
-        { value: 'walls', label: () => t`Solid walls` },
-        { value: 'gates', label: () => t`Gates · cross to opposite edge` },
-      ],
-      read: (position) => (readPosition(position)?.gates ? 'gates' : 'walls'),
+      read: (position) => 'powers-' + (readPosition(position)?.powers ?? 'off'),
       encode: String,
     },
   ];
@@ -188,7 +286,7 @@ function lightCyclesSeats(
       label: t`Wins`,
       value: String(roundWins(readPosition(position), side)),
     }),
-    facts: () => [],
+    facts: (position, side) => roundFacts(readPosition(position), side),
     out: (position, side) => {
       const state = readPosition(position);
       return (
@@ -234,4 +332,24 @@ export function lightCyclesFrame(
       };
     },
   };
+}
+
+function roundFacts(state: LightCyclesState | null, side: GameSide) {
+  if (!state || !(state.phase === 'completed' || state.phase === 'round-over'))
+    return [];
+  const index = state.seats.indexOf(side);
+  const rider = state.riders[index];
+  if (!rider) return [];
+  const cells = state.trails.split(String(index)).length - 1;
+  const stats = [t`${cells} trail cells`];
+  const drive = rider.drive;
+  if (drive) {
+    const seconds = (drive.ticks / LIGHT_CYCLES_CONFIG.tickRate).toFixed(1);
+    stats.push(
+      t`${seconds} s survived`,
+      t`${drive.cutoffs} cutoffs`,
+      t`${drive.used} pickups`
+    );
+  }
+  return stats;
 }
