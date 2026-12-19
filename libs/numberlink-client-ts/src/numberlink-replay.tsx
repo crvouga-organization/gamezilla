@@ -1,5 +1,13 @@
 import type { PuzzlePlayerProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
-import { numberlinkReplay } from '@libs/numberlink-shared-ts/numberlink-replay';
+import {
+  checkNumberlinkPaths,
+  type PathCheck,
+} from '@libs/numberlink-shared-ts/numberlink-path-check';
+import {
+  type numberlinkReplay,
+  numberlinkReview,
+} from '@libs/numberlink-shared-ts/numberlink-replay';
+import { connectedPairs } from '@libs/numberlink-shared-ts/numberlink-state';
 import { PathPuzzle } from '@pkgs/game-board-ui-client-ts/paths';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action, Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
@@ -89,9 +97,52 @@ function PathReview(props: { replay: Replay }) {
   );
 }
 
-function ReviewButton(props: { replay: Replay }) {
+type Review = NonNullable<ReturnType<typeof numberlinkReview>>;
+
+function PathFeedback(props: { result: PathCheck }) {
+  const { t } = useLingui();
+  const message = () => {
+    const result = props.result;
+    if (result.kind === 'coverage')
+      return t`All pairs are connected. Redraw a path to cover the remaining spaces.`;
+    if (result.kind !== 'blocked')
+      return t`No blocked pairs found. Paths may still need the same space.`;
+    if (result.redraw === result.pair)
+      return t`Path ${result.pair} can’t reach its other end. Back up and try a different turn.`;
+    if (result.redraw)
+      return t`Pair ${result.pair} is cut off. Try shortening path ${result.redraw} to make room.`;
+    return t`Pair ${result.pair} is cut off. Check the paths around both ends.`;
+  };
+  return <Narrative purpose="instruction">{message()}</Narrative>;
+}
+
+function CheckPaths(props: { review: Extract<Review, { kind: 'check' }> }) {
+  const result = createMemo(() =>
+    checkNumberlinkPaths(props.review.definition, props.review.state)
+  );
+  return (
+    <Section purpose="sequence">
+      <PathFeedback result={result()} />
+      <PathPuzzle
+        task="inspect"
+        definition={props.review.definition}
+        state={props.review.state}
+        joined={connectedPairs(props.review.definition, props.review.state)}
+      />
+    </Section>
+  );
+}
+
+function ReviewButton(props: { review: Review }) {
   const { t } = useLingui();
   const [open, setOpen] = createSignal(false);
+  const solved = () => props.review.kind === 'solution';
+  const content = () =>
+    props.review.kind === 'solution' ? (
+      <PathReview replay={props.review.replay} />
+    ) : (
+      <CheckPaths review={props.review} />
+    );
   return (
     <>
       <Action
@@ -99,19 +150,17 @@ function ReviewButton(props: { replay: Replay }) {
         scope="item"
         purpose="alternative"
         opens="dialog"
-        label={t`Review paths`}
+        label={solved() ? t`Review paths` : t`Check paths`}
         run={() => setOpen(true)}
       />
       <Surface
         purpose="review"
         visible={open()}
         onClose={() => setOpen(false)}
-        title={t`Your solution`}
+        title={solved() ? t`Your solution` : t`Path check`}
         closeDataSet={{ testid: 'numberlink-review-close' }}
       >
-        <Show when={open()}>
-          <PathReview replay={props.replay} />
-        </Show>
+        <Show when={open()}>{content()}</Show>
       </Surface>
     </>
   );
@@ -120,12 +169,12 @@ function ReviewButton(props: { replay: Replay }) {
 export function NumberlinkReview(
   props: Pick<PuzzlePlayerProps, 'definition' | 'state' | 'disabled'>
 ) {
-  const replay = createMemo(() =>
-    props.disabled ? null : numberlinkReplay(props.definition, props.state)
+  const review = createMemo(() =>
+    props.disabled ? null : numberlinkReview(props.definition, props.state)
   );
   return (
-    <Show when={replay()} keyed>
-      {(solution) => <ReviewButton replay={solution} />}
+    <Show when={review()} keyed>
+      {(current) => <ReviewButton review={current} />}
     </Show>
   );
 }

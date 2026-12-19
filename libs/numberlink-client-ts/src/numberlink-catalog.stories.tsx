@@ -127,6 +127,42 @@ function catalogStory(packIndex: number, position: number, solved = false) {
 /** The first five-by-five board of the first pack, ready to draw. */
 export const FirstThreads: Story = { ...catalogStory(0, 9) };
 
+const blocked = catalogStory(0, 9);
+
+export const CheckPaths: Story = {
+  ...blocked,
+  args: {
+    ...blocked.args,
+    state: JSON.stringify({
+      paths: [
+        {
+          pairId: 'B',
+          cells: [
+            { x: 2, y: 2 },
+            { x: 2, y: 1 },
+            { x: 2, y: 0 },
+          ],
+        },
+      ],
+    }),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const check = await canvas.findByRole('button', { name: 'Check paths' });
+    check.focus();
+    await userEvent.keyboard('{Enter}');
+    const dialog = within(
+      await canvas.findByRole('dialog', { name: 'Path check' })
+    );
+    await expect(
+      dialog.getByText(/Pair 1 is cut off. Try shortening path 2/)
+    ).toBeVisible();
+    await userEvent.click(dialog.getByTestId('numberlink-review-close'));
+    await expect(args.onAction).not.toHaveBeenCalled();
+    await expect(check).toBeVisible();
+  },
+};
+
 export const ReviewPaths: Story = {
   ...catalogStory(0, 9, true),
   play: async ({ canvasElement, args }) => {

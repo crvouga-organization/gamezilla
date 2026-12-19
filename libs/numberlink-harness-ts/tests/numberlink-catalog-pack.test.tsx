@@ -124,9 +124,44 @@ const syncShippedPack = defineAction({
   },
 });
 
+async function checkBlockedPair(s: ContentHarness, view: View, id: string) {
+  expect(view.queryByText('Check paths')).toBeNull();
+  const path = {
+    pairId: 'B',
+    cells: [
+      { x: 2, y: 2 },
+      { x: 2, y: 1 },
+      { x: 2, y: 0 },
+    ],
+  };
+  await draw(s, view, { width: 5, action: JSON.stringify(path) });
+  await waitForContent(
+    s,
+    async () =>
+      !!view.queryByText('Check paths') &&
+      (await attemptOnDevice(s, BOB, id))?.state ===
+        JSON.stringify({ paths: [path] })
+  );
+  const saved = present(
+    await attemptOnDevice(s, BOB, id),
+    'unfinished attempt'
+  );
+  enter(view.getByRole('button', { name: 'Check paths' }));
+  const dialog = within(view.getByRole('dialog', { name: 'Path check' }));
+  expect(
+    dialog.getByText(/Pair 1 is cut off. Try shortening path 2/)
+  ).toBeVisible();
+  enter(dialog.getByTestId('numberlink-review-close'));
+  expect(
+    view.getByRole('button', { name: 'C1: path 2, unfinished' })
+  ).toBeVisible();
+  expect(await attemptOnDevice(s, BOB, id)).toEqual(saved);
+}
+
 const playShippedPuzzle = defineAction({
   name: 'playShippedPuzzle',
-  act: async (s: ContentHarness, title: string) => {
+  act: async (s: ContentHarness) => {
+    const title = 'First threads 9';
     const puzzle = SHIPPED_PACKS[0]?.puzzles.find(
       (entry) => entry.title === title
     );
@@ -150,6 +185,7 @@ const playShippedPuzzle = defineAction({
       .getAttribute('data-attemptid');
     const board = decodeNumberlinkDefinition(puzzle.definition);
     if (!board.valid) throw new Error(`${title} cannot be read`);
+    await checkBlockedPair(s, view, present(attemptId, 'attempt'));
     for (const [index, action] of puzzle.witness.entries()) {
       await draw(s, view, { width: board.value.width, action });
       await waitForContent(
@@ -162,6 +198,8 @@ const playShippedPuzzle = defineAction({
         (entry) => entry.puzzle_revision_id === item.revisionId
       )
     );
+    await waitForContent(s, async () => !!view.queryByText('Review paths'));
+    expect(view.queryByText('Check paths')).toBeNull();
     view.unmount();
   },
 });
@@ -383,11 +421,11 @@ test('a fresh pack offers no addable puzzles before anyone publishes one', async
   expect(await run.read((s) => s.notices.get('pack-candidates'))).toBe('0');
 });
 
-test('an offline guest completes a shipped catalog puzzle from its pack and is offered the next', async () => {
+test('an offline guest checks a blocked path without changing progress, solves and gets the next puzzle', async () => {
   await using run = await catalogSystem.run({ seed: 'numberlink-catalog' });
   await run.apply(syncShippedPack);
   await run.apply(contentDeviceOffline, BOB);
-  await run.apply(playShippedPuzzle, 'First threads 9');
+  await run.apply(playShippedPuzzle);
   const progress = await run.read((s) => packProgressOnDevice(s, BOB, PACK));
   expect(progress?.total).toBe(32);
   expect(progress?.completedCount).toBe(1);
