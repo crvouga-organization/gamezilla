@@ -91,7 +91,8 @@ function departingGameSession(
     if (game.sides.length > 2)
       return finishGameSession(game, 'draw', now, 'participant withdrew');
   }
-  if (game.creator === person) return finishGameSession(game, 'cancelled', now);
+  if (!game.tournamentId && game.creator === person)
+    return finishGameSession(game, 'cancelled', now);
   return side === null
     ? game
     : finishGameSession(
