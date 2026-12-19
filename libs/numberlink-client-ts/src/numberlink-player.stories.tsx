@@ -402,7 +402,7 @@ export const WarpsTorus: Story = {
   },
 };
 
-function routeStory(pack: typeof signals, index: number): Story {
+function routeLesson(pack: typeof signals, index: number) {
   const entry = pack.puzzles[index];
   if (!entry) throw new Error('Missing route lesson');
   const puzzle = {
@@ -415,16 +415,51 @@ function routeStory(pack: typeof signals, index: number): Story {
       total: pack.puzzles.length,
     },
   };
-  return {
-    args: { definition: entry.definition },
-    render: (args) => <DrawPathsAttempt puzzle={puzzle} args={args} />,
-  };
+  return { definition: entry.definition, puzzle };
 }
-export const Westbound: Story = routeStory(signals, 0);
-export const ThreeDiamonds: Story = routeStory(signals, 1);
-export const DoubleJump: Story = routeStory(seams, 3);
 
-export const TwoLanes: Story = routeStory(overpasses, 0);
-export const FirstSlant: Story = routeStory(honeycomb, 0);
-export const Hourglass: Story = routeStory(silhouettes, 3);
-export const DoubleTransfer: Story = routeStory(portals, 3);
+const westbound = routeLesson(signals, 0);
+export const Westbound: Story = {
+  args: { definition: westbound.definition },
+  render: (args) => <DrawPathsAttempt puzzle={westbound.puzzle} args={args} />,
+};
+
+const threeDiamonds = routeLesson(signals, 1);
+export const ThreeDiamonds: Story = {
+  args: { definition: threeDiamonds.definition },
+  render: (args) => (
+    <DrawPathsAttempt puzzle={threeDiamonds.puzzle} args={args} />
+  ),
+};
+
+const doubleJump = routeLesson(seams, 3);
+export const DoubleJump: Story = {
+  args: { definition: doubleJump.definition },
+  render: (args) => <DrawPathsAttempt puzzle={doubleJump.puzzle} args={args} />,
+};
+
+const twoLanes = routeLesson(overpasses, 0);
+export const TwoLanes: Story = {
+  args: { definition: twoLanes.definition },
+  render: (args) => <DrawPathsAttempt puzzle={twoLanes.puzzle} args={args} />,
+};
+
+const firstSlant = routeLesson(honeycomb, 0);
+export const FirstSlant: Story = {
+  args: { definition: firstSlant.definition },
+  render: (args) => <DrawPathsAttempt puzzle={firstSlant.puzzle} args={args} />,
+};
+
+const hourglass = routeLesson(silhouettes, 3);
+export const Hourglass: Story = {
+  args: { definition: hourglass.definition },
+  render: (args) => <DrawPathsAttempt puzzle={hourglass.puzzle} args={args} />,
+};
+
+const doubleTransfer = routeLesson(portals, 3);
+export const DoubleTransfer: Story = {
+  args: { definition: doubleTransfer.definition },
+  render: (args) => (
+    <DrawPathsAttempt puzzle={doubleTransfer.puzzle} args={args} />
+  ),
+};
