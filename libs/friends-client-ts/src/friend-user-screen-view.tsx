@@ -1,3 +1,4 @@
+import type { ReportReason } from '@libs/friends-shared-ts/block-user-mutation';
 import type { FriendActionMutations } from '@libs/friends-shared-ts/friend-action-types';
 import type {
   FriendProfile,
@@ -31,7 +32,7 @@ import {
 import { useFriendOptions } from './use-friend-options';
 import { friendUserBreadcrumbName } from './use-friend-user-profile';
 
-export type FriendUserConfirming = 'remove' | 'block' | null;
+export type FriendUserConfirming = 'remove' | 'block' | ReportReason | null;
 
 export type FriendUserScreenViewProps = {
   readonly presence: FriendUserPresence;
@@ -61,7 +62,7 @@ export type FriendUserScreenViewProps = {
   /** A pill's mutation succeeded: refresh what the profile shows. */
   readonly onChanged: () => void;
   readonly onRequestRemove: () => void;
-  readonly onRequestBlock: () => void;
+  readonly onRequestBlock: (reason?: ReportReason) => void;
   readonly onCancelConfirm: () => void;
   /** Removes the friend; the dialog shows dismissible success or a retryable error. */
   readonly onRemove: () => Promise<void>;
@@ -75,7 +76,7 @@ function useMenuActions(props: {
   return useFriendOptions({
     status: () => props.relationship.status,
     onRemove: () => props.relationship.onRequestRemove(),
-    onBlock: () => props.relationship.onRequestBlock(),
+    onBlock: (reason) => props.relationship.onRequestBlock(reason),
     username: () => storedText(props.relationship.profile.username),
     onShare: () => props.relationship.onShareProfile,
   });
@@ -176,6 +177,13 @@ function FriendUserShownView(props: {
 }): JSX.Element {
   const { t } = useLingui();
   const options = useMenuActions(props);
+  const blockOpen = createMemo(() => {
+    const choice = props.relationship.confirming;
+    return choice !== null && choice !== 'remove';
+  });
+  const reporting = createMemo(
+    () => blockOpen() && props.relationship.confirming !== 'block'
+  );
   const breadcrumbs = useFriendUserBreadcrumbs(props);
   return (
     <Profile
@@ -215,7 +223,8 @@ function FriendUserShownView(props: {
       <FriendUserDangerModals
         username={storedText(props.relationship.profile.username)}
         removeOpen={props.relationship.confirming === 'remove'}
-        blockOpen={props.relationship.confirming === 'block'}
+        blockOpen={blockOpen()}
+        reporting={reporting()}
         onCloseRemove={() => props.relationship.onCancelConfirm()}
         onCloseBlock={() => props.relationship.onCancelConfirm()}
         onRemove={() => props.relationship.onRemove()}

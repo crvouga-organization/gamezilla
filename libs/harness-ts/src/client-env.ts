@@ -60,6 +60,7 @@ import {
   HARNESS_PRIMARY_SERVER_ID,
   HARNESS_ROOM_HOST_ID,
 } from './server-nodes';
+import { fixtureSignupName } from './signup-fixture';
 import type { HarnessSql } from './sql-types';
 import type { HarnessSyntheticUserDevices } from './synthetic-user-devices';
 import type { HarnessTeamRules } from './team-rules';
@@ -336,6 +337,7 @@ async function resetHarnessClientStorage(args: {
 }
 
 function createClientBrowserAndAuth(args: {
+  readonly session: Session;
   readonly id: string;
   readonly browserFetch: HarnessBrowser['fetch'];
   readonly clock: ClientEnv['clock'];
@@ -347,7 +349,8 @@ function createClientBrowserAndAuth(args: {
     network: args.browserFetch,
     appOrigin: () =>
       'location' in globalThis ? globalThis.location.origin : null,
-    onAuthSuccess: () => setPendingUsername(args.id),
+    onAuthSuccess: () =>
+      setPendingUsername(fixtureSignupName(args.session, args.id)),
   });
   const authFactory = harnessAuthClientFactory({
     clock: args.clock,
@@ -377,6 +380,7 @@ export function makeHarnessClientEnv(
   const secureStorage = clientSecureStorage(ns);
   const kv = clientKv(ns);
   const { browser, createAuthClient } = createClientBrowserAndAuth({
+    session,
     id,
     browserFetch,
     clock: session.ports.clock,

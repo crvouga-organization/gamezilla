@@ -10,6 +10,7 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { AdminDashboardScreenView } from './admin-dashboard-screen-view';
+import { ReportQueue } from './report-queue';
 
 function AdminDashboardContent(): JSX.Element {
   const router = useRouter();
@@ -21,6 +22,7 @@ function AdminDashboardContent(): JSX.Element {
     allowed() ? () => router.push(path) : undefined;
   return (
     <AdminDashboardScreenView
+      reports={<ReportQueue />}
       onObservatory={opener(observatory, OBSERVATORY_PATH)}
       onPopulation={opener(population, SYNTHETIC_USERS_PATH)}
       onPuzzles={opener(puzzles, PUZZLE_CATALOGUE_PATH)}

@@ -1,3 +1,4 @@
+import type { ReportReason } from '@libs/friends-shared-ts/block-user-mutation';
 import type { FriendshipStatus } from '@libs/friends-shared-ts/friends-types';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
@@ -13,7 +14,7 @@ export function useFriendOptions({
 }: {
   readonly status: Accessor<FriendshipStatus>;
   readonly onRemove: () => void;
-  readonly onBlock: () => void;
+  readonly onBlock: (reason?: ReportReason) => void;
   readonly username: Accessor<string>;
   readonly onShare: Accessor<(() => void) | undefined>;
 }) {
@@ -24,12 +25,32 @@ export function useFriendOptions({
     const block: Option = {
       task: 'block',
       label: t`Block`,
-      run: onBlock,
+      run: () => onBlock(),
       dataSet: { testid: Handles.friendBlock(user) },
     };
     if (status() === 'blocked_by_me' || status() === 'blocked_by_them') {
       return [];
     }
+    const reports: Option[] = [
+      {
+        task: 'block',
+        label: t`Report offensive content and block`,
+        run: () => onBlock('content'),
+        dataSet: { testid: Handles.friendReport(user, 'content') },
+      },
+      {
+        task: 'block',
+        label: t`Report harassment and block`,
+        run: () => onBlock('harassment'),
+        dataSet: { testid: Handles.friendReport(user, 'harassment') },
+      },
+      {
+        task: 'block',
+        label: t`Report spam and block`,
+        run: () => onBlock('spam'),
+        dataSet: { testid: Handles.friendReport(user, 'spam') },
+      },
+    ];
     const share = onShare();
     const sharing: Option[] =
       share === undefined
@@ -42,7 +63,7 @@ export function useFriendOptions({
               dataSet: { testid: 'friend-profile-share-menu' },
             },
           ];
-    if (status() !== 'friends') return [...sharing, block];
+    if (status() !== 'friends') return [...sharing, block, ...reports];
     return [
       ...sharing,
       {
@@ -52,6 +73,7 @@ export function useFriendOptions({
         dataSet: { testid: Handles.friendRemove(user) },
       },
       block,
+      ...reports,
     ];
   });
 }

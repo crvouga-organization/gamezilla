@@ -15,6 +15,7 @@ import { Show } from 'solid-js';
 
 export type AdminDashboardScreenViewProps = {
   /** Set when the person may not administer; replaces the dashboard. */
+  readonly reports?: JSX.Element;
   readonly denial?: DenialView | undefined;
   /** Absent when the person may not open the observatory; hides its row. */
   readonly onObservatory?: (() => void) | undefined;
@@ -92,6 +93,7 @@ function AdminDashboardMenu(props: {
       ]}
     >
       <PeopleSection administration={props.administration} />
+      {props.administration.reports}
       <Collection scope="topic" title={<Trans>Game content</Trans>}>
         <Show when={props.administration.onPuzzles}>
           {(open) => (

@@ -2918,7 +2918,14 @@
       "name": "@libs/moderation-client-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@libs/friends-shared-ts": "workspace:*",
         "@libs/moderation-shared-ts": "workspace:*",
+        "@libs/permissions-client-ts": "workspace:*",
+        "@libs/permissions-shared-ts": "workspace:*",
+        "@pkgs/lingui-solid-client-ts": "workspace:*",
+        "@pkgs/sync-engine-client-ts": "workspace:*",
+        "@pkgs/ui-semantic-client-ts": "workspace:*",
+        "@pkgs/uuid-client-ts": "workspace:*",
         "@solidjs/web": "catalog:",
         "solid-js": "catalog:",
       },
@@ -3198,6 +3205,7 @@
       "dependencies": {
         "@libs/auth-client-ts": "workspace:*",
         "@libs/auth-shared-ts": "workspace:*",
+        "@libs/friends-shared-ts": "workspace:*",
         "@libs/observatory-shared-ts": "workspace:*",
         "@libs/permissions-client-ts": "workspace:*",
         "@libs/permissions-shared-ts": "workspace:*",

@@ -1,3 +1,4 @@
+import { contentRulesIn } from '@libs/moderation-shared-ts/mutation-content';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import * as z from 'zod';
@@ -10,7 +11,7 @@ export const patchAvatarMutation = defineMutation({
   async run({ tx, env }, { avatarConfig }) {
     await tx.run(sql`
       UPDATE profile
-      SET avatar_config = ${avatarConfigJson(avatarConfig)}
+      SET avatar_config = ${await avatarConfigJson(avatarConfig, contentRulesIn(env), env.actorId)}
       WHERE id = ${env.actorId}
     `);
   },

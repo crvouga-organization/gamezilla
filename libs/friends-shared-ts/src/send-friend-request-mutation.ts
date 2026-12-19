@@ -1,5 +1,6 @@
 import { decideInMutation } from '@libs/permissions-shared-ts/mutation-permission';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { lockOwners } from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
@@ -156,6 +157,8 @@ export const sendFriendRequestMutation = defineMutation({
       'send a friend request to'
     );
     const nowDate = (env.serverNow ?? env.now)();
+    if (env.serverNow)
+      await lockOwners(tx, [fromUserId, toUserId], nowDate.toISOString());
     if (
       !(await validateSendFriendRequest(
         { tx, env },
@@ -165,6 +168,30 @@ export const sendFriendRequestMutation = defineMutation({
       ))
     ) {
       return;
+    }
+    if (env.serverNow) {
+      const since = new Date(
+        nowDate.getTime() - FRIEND_REQUEST_RESEND_COOLDOWN_MS
+      ).toISOString();
+      const restriction = await tx.query(
+        sql<{
+          id: string;
+        }>`SELECT id FROM friends_reports WHERE subject_id=${fromUserId} AND decision='restrict' AND reviewed_at > ${new Date(nowDate.getTime() - 7 * 86400000).toISOString()} LIMIT 1`
+      );
+      if (restriction.length)
+        throw new MutationError(
+          FRIENDS_REQUESTS_DISABLED,
+          'Friend requests temporarily disabled.'
+        );
+      const recent = await tx.query(sql<{ id: string }>`
+        SELECT id FROM friends_requests WHERE from_user_id = ${fromUserId}
+        AND created_at >= ${since} LIMIT 20
+      `);
+      if (recent.length >= 20)
+        throw new MutationError(
+          FRIENDS_COOLDOWN,
+          'Daily request limit reached.'
+        );
     }
     const now = nowDate.toISOString();
     await tx.run(sql`

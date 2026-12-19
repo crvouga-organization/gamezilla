@@ -24,6 +24,7 @@ const USERNAME = 'alex';
 function renderModals(input: {
   readonly removeOpen: boolean;
   readonly blockOpen: boolean;
+  readonly reporting?: boolean;
   readonly onRemove: () => Promise<void>;
   readonly onBlock: () => Promise<void>;
   readonly onClose: () => void;
@@ -40,6 +41,7 @@ function renderModals(input: {
               username={USERNAME}
               removeOpen={input.removeOpen}
               blockOpen={input.blockOpen}
+              reporting={input.reporting ?? false}
               onCloseRemove={input.onClose}
               onCloseBlock={input.onClose}
               onRemove={input.onRemove}
@@ -192,4 +194,23 @@ test('removing a friend is heard as a deletion and blocking is not', async () =>
   fireEvent.click(screen.getByTestId(Handles.friendBlockConfirm(USERNAME)));
   await screen.findByText('User blocked');
   expect(blocked).not.toContain('delete');
+});
+
+test('report and block requires explicit confirmation', async () => {
+  let sent = 0;
+  renderModals({
+    removeOpen: false,
+    blockOpen: true,
+    reporting: true,
+    onRemove: async () => {},
+    onBlock: async () => {
+      sent++;
+    },
+    onClose: () => {},
+  });
+  await textShown('Report and block this player?');
+  expect(sent).toBe(0);
+  fireEvent.click(screen.getByTestId(Handles.friendBlockConfirm(USERNAME)));
+  await textShown('Report queued and player blocked');
+  expect(sent).toBe(1);
 });

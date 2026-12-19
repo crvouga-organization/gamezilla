@@ -9,6 +9,7 @@ export function FriendUserDangerModals(props: {
   username: string;
   removeOpen: boolean;
   blockOpen: boolean;
+  reporting?: boolean;
   onCloseRemove: () => void;
   onCloseBlock: () => void;
   onRemove: () => Promise<void>;
@@ -35,7 +36,13 @@ export function FriendUserDangerModals(props: {
       <Change
         consequence="destructive"
         visible={props.blockOpen}
-        title={<Trans>Block this user?</Trans>}
+        title={
+          props.reporting ? (
+            <Trans>Report and block this player?</Trans>
+          ) : (
+            <Trans>Block this user?</Trans>
+          )
+        }
         message={
           <Trans>
             Blocking ends any friendship or friend request between you. They
@@ -43,9 +50,21 @@ export function FriendUserDangerModals(props: {
             unblock them from their profile later.
           </Trans>
         }
-        submitLabel={<Trans>Block</Trans>}
+        submitLabel={
+          props.reporting ? (
+            <Trans>Report and block</Trans>
+          ) : (
+            <Trans>Block</Trans>
+          )
+        }
         loadingLabel={<Trans>Blocking user…</Trans>}
-        successTitle={<Trans>User blocked</Trans>}
+        successTitle={
+          props.reporting ? (
+            <Trans>Report queued and player blocked</Trans>
+          ) : (
+            <Trans>User blocked</Trans>
+          )
+        }
         errorTitle={<Trans>This user could not be blocked. Try again.</Trans>}
         submitDataSet={{ testid: Handles.friendBlockConfirm(props.username) }}
         successDataSet={{ testid: Handles.friendBlockSuccess(props.username) }}

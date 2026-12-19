@@ -1,4 +1,5 @@
 import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types';
+import { ReportContent } from '@libs/moderation-client-ts/report-content';
 import {
   type ContentText,
   useContentText,
@@ -90,11 +91,21 @@ export function ContentEditionScreen(props: {
         />
       }
       body={
-        <EditionBody
-          revisionId={props.revisionId}
-          isPack={revision()?.kind === 'pack'}
-          definition={revision()?.definition ?? ''}
-        />
+        <>
+          <EditionBody
+            revisionId={props.revisionId}
+            isPack={revision()?.kind === 'pack'}
+            definition={revision()?.definition ?? ''}
+          />
+          <Show when={available() && !edit().allowed && revision()?.owner_id}>
+            {(owner) => (
+              <ReportContent
+                ownerId={owner()}
+                target={{ kind: 'puzzle', contentId: props.revisionId }}
+              />
+            )}
+          </Show>
+        </>
       }
       onEditWorkingDraft={() => {
         const documentId = revision()?.document_id;

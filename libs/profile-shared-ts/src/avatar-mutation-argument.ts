@@ -1,22 +1,53 @@
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import {
+  type ContentRules,
+  MutationError,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
 import * as z from 'zod';
-
+import { approvedChoices } from './avatar-choices';
 import { parseAvatarConfig, serializeAvatarConfig } from './avatar-config';
+import { isStyleKey, loadAvatarStyle } from './dicebear-styles';
 
 export const avatarConfigArg = z.union([
   z.string(),
   z.record(z.string(), z.unknown()),
 ]);
 
-export function avatarConfigJson(
-  value: z.infer<typeof avatarConfigArg>
-): string {
+export async function avatarConfigJson(
+  value: z.infer<typeof avatarConfigArg>,
+  rules: ContentRules,
+  ownerId: string
+): Promise<string> {
   const avatarConfig = parseAvatarConfig(value);
-  if (avatarConfig === null) {
+  if (
+    avatarConfig === null ||
+    !isStyleKey(avatarConfig.style) ||
+    avatarConfig.seed.length > 128 ||
+    (avatarConfig.seed !== ownerId &&
+      !rules.checkWrite('username', avatarConfig.seed).allowed) ||
+    /[\p{Cc}\p{Cf}]/u.test(avatarConfig.seed) ||
+    JSON.stringify(avatarConfig.options).length > 8192
+  ) {
     throw new MutationError(
       'INVALID_AVATAR_CONFIG',
       'Avatar configuration is invalid.'
     );
+  }
+  const options = { ...avatarConfig.options };
+  if (avatarConfig.style === 'initials') delete options['chars'];
+  if (Object.keys(options).length > 0) {
+    const choices = approvedChoices(
+      await loadAvatarStyle(avatarConfig.style),
+      options
+    );
+    if (Object.keys(choices).length !== Object.keys(options).length)
+      throw new MutationError(
+        'INVALID_AVATAR_CONFIG',
+        'Avatar configuration is invalid.'
+      );
+    avatarConfig.options = choices;
+  }
+  if (avatarConfig.style === 'initials') {
+    avatarConfig.options = { ...avatarConfig.options, chars: 2 };
   }
   return serializeAvatarConfig(avatarConfig);
 }

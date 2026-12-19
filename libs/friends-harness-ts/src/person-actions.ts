@@ -1,3 +1,4 @@
+import type { ReportReason } from '@libs/friends-shared-ts/block-user-mutation';
 import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { actorUsername } from '@libs/harness-ts/run-scope';
@@ -159,14 +160,18 @@ export const followFindFriends = scenarioAction({
 
 export const blockPerson = scenarioAction({
   name: 'blockPerson',
-  act: async (s, actorId: string, username: string) => {
+  act: async (s, actorId: string, username: string, report?: ReportReason) => {
     await expectPersonScreen(s, actorId, username);
     const ui = await actorUi(s, actorId);
     if (await ui.get(OVERFLOW_MENU).isVisible()) {
       await ui.get(OVERFLOW_MENU).tap({ timeoutMs: WAIT_MS });
     }
     await ui
-      .get(Handles.friendBlock(actorUsername(s, username)))
+      .get(
+        report
+          ? Handles.friendReport(actorUsername(s, username), report)
+          : Handles.friendBlock(actorUsername(s, username))
+      )
       .tap({ timeoutMs: WAIT_MS });
     const confirm = Handles.friendBlockConfirm(actorUsername(s, username));
     await ui.get(confirm).tap({ timeoutMs: WAIT_MS });
