@@ -1,22 +1,30 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import type { MatchRoomGame } from '@libs/game-matchmaking-shared-ts/match-room';
 
+type StoredMatch = Pick<MultiplayerGame, 'id' | 'revision'> &
+  Partial<Pick<MultiplayerGame, 'outcome'>>;
+
+function sameTurnCheckpoint(current: StoredMatch, room: MatchRoomGame) {
+  return (
+    room.execution === undefined &&
+    room.revision === current.revision &&
+    room.outcome === current.outcome
+  );
+}
+
 export function matchingMultiplayerRoomGame(
-  current:
-    | (Pick<MultiplayerGame, 'id' | 'revision'> &
-        Partial<Pick<MultiplayerGame, 'outcome'>>)
-    | null,
+  current: StoredMatch | null,
   room: MatchRoomGame | null
 ): MatchRoomGame | null {
-  return current !== null &&
-    room !== null &&
-    room.id === current.id &&
-    (current.outcome === undefined ||
-      current.outcome === 'ongoing' ||
-      current.outcome === room.outcome) &&
-    room.revision >= current.revision
-    ? room
-    : null;
+  if (!current || !room || room.id !== current.id) return null;
+  if (room.revision < current.revision) return null;
+  if (
+    current.outcome &&
+    current.outcome !== 'ongoing' &&
+    current.outcome !== room.outcome
+  )
+    return null;
+  return sameTurnCheckpoint(current, room) ? null : room;
 }
 
 export function awaitsMatchRoom(

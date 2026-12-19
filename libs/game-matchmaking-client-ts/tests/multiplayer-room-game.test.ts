@@ -111,3 +111,22 @@ test('an old room cannot reopen an aborted game at the same move revision', () =
     matchingMultiplayerRoomGame(current, liveRoom(current.id, 0))
   ).toBeNull();
 });
+
+test('a stale turn room cannot roll back setup readiness or draw offers between moves', () => {
+  const { execution: _, ...room } = liveRoom('turn-match', 0);
+  const stored = {
+    ...room,
+    setup_ready: 'white,black',
+    draw_offer_by: 'alice',
+  };
+  expect(
+    matchingMultiplayerRoomGame(stored, { ...room, setup_ready: 'black' })
+  ).toBeNull();
+  expect(
+    matchingMultiplayerRoomGame(stored, { ...room, draw_offer_by: null })
+  ).toBeNull();
+  const moved = { ...room, revision: 1 };
+  expect(matchingMultiplayerRoomGame(stored, moved)).toBe(moved);
+  const resigned = { ...room, outcome: 'white' as const };
+  expect(matchingMultiplayerRoomGame(stored, resigned)).toBe(resigned);
+});
