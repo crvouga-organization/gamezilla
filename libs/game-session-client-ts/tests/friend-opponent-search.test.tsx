@@ -134,6 +134,37 @@ test('refreshing an unrelated profile preserves keyboard focus on the selected o
   expect(sent).toEqual(['user-2']);
 });
 
+test('a focused opponent updates their name and availability as the roster changes', () => {
+  const { sent, setProfiles, setCount } = mountEntry();
+  search(entrySearch, '@Ni');
+  const nico = screen.getByTestId(challenge);
+  nico.focus();
+  expect(nico).toHaveFocus();
+  setProfiles(
+    opponents.map((player) =>
+      player.person === 'user-2' ? { ...player, plainName: 'Nina' } : player
+    )
+  );
+  flush();
+  expect(screen.getByTestId(challenge)).toBe(nico);
+  expect(nico).toHaveFocus();
+  expect(nico.textContent).toContain('Nina');
+  setCount(4);
+  flush();
+  expect(screen.getByTestId(entrySearch)).toBeVisible();
+  expect(screen.getAllByTestId(challenge)).toHaveLength(1);
+  expect(nico).toHaveFocus();
+  setProfiles(
+    opponents.map((player) =>
+      player.person === 'user-2' ? { ...player, disabled: true } : player
+    )
+  );
+  flush();
+  expect(nico).toBeDisabled();
+  nico.click();
+  expect(sent).toEqual([]);
+});
+
 test('seat search keeps seated players disabled and sends the selected user to the requested side', () => {
   const { sent } = mountSeat();
   search(seatSearch, '@aVeRy');

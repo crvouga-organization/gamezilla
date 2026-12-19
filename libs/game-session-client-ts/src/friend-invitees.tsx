@@ -10,6 +10,7 @@ import {
   createSignal,
   For,
   Show,
+  untrack,
 } from 'solid-js';
 import type { FrameInvitee } from './game-frame-view-types';
 
@@ -24,19 +25,21 @@ function folded(value: string) {
 }
 
 export function FriendInvitees(props: InviteeListProps) {
-  const searchable = () => props.listed.length >= 5;
-  const [query, setQuery] = createSignal('');
-  createEffect(searchable, (enabled) => {
-    if (!enabled) setQuery('');
-  });
+  const [query, setQuery] = createSignal<string>();
+  const searchable = () => props.listed.length >= 5 || query() !== undefined;
   const results = createMemo(() => {
-    if (!searchable()) return props.listed;
-    const needle = folded(query()).replace(/^@/, '');
+    const needle = folded(query() ?? '').replace(/^@/, '');
     if (!needle) return props.listed;
     return props.listed.filter((person) =>
       folded(person.plainName).includes(needle)
     );
   });
+  createEffect(
+    () => props.listed,
+    (players) => {
+      if (players.length < 5 && !untrack(results).length) setQuery(undefined);
+    }
+  );
   return (
     <>
       <Show when={searchable()}>
@@ -44,7 +47,7 @@ export function FriendInvitees(props: InviteeListProps) {
           meaning="search"
           accessibleName={t`Find a player`}
           placeholder={t`Find a player`}
-          value={query()}
+          value={query() ?? ''}
           onEdit={setQuery}
           dataSet={{ testid: props.testId, sensitive: 'true' }}
         />
