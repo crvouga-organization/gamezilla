@@ -1,5 +1,14 @@
 import { expect, test } from 'bun:test';
-import { opponentPoolSignature } from '@libs/game-matchmaking-search-shared-ts/search-config';
+import { friendsBlocks } from '@libs/friends-shared-ts/tables';
+import {
+  OPPONENT_POOL_KEY,
+  OPPONENT_RATING_KEY,
+  OPPONENT_SEARCH_FORMULAS,
+  OPPONENT_TIME_CONTROL_KEY,
+  opponentPool,
+  opponentPoolSignature,
+} from '@libs/game-matchmaking-search-shared-ts/search-config';
+import { scheduleFormationRetry } from '@libs/game-matchmaking-shared-ts/formation-retry';
 import { offeredMatchChoices } from '@libs/game-matchmaking-shared-ts/match-choice';
 import {
   acceptGameMatch,
@@ -9,6 +18,7 @@ import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import {
   matchmakingActivePartitions,
+  matchmakingMatched,
   matchmakingOwners,
   matchmakingRequests,
   matchmakingRestrictions,
@@ -49,7 +59,9 @@ const rules = createTurnGames([game('first', true), game('second', false)]);
 
 const TABLES = [
   ...MULTIPLAYER_TABLES,
+  friendsBlocks,
   matchmakingActivePartitions,
+  matchmakingMatched,
   matchmakingOwners,
   matchmakingRequests,
   matchmakingRestrictions,
@@ -211,6 +223,39 @@ function createWaveTrackedTx(db: SqlTx, onWave?: (wave: number) => void) {
     waves: () => waves,
   };
 }
+
+test('forming a ready pair keeps the lock, the reads, and the writes in shared waves', async () => {
+  const signature = opponentPoolSignature('5+0', rules);
+  const pass = await recordingTx([]);
+  const data = JSON.stringify({
+    [OPPONENT_POOL_KEY]: opponentPool('5+0', rules),
+    [OPPONENT_RATING_KEY]: 1500,
+    [OPPONENT_TIME_CONTROL_KEY]: '5+0',
+  });
+  const formulas = JSON.stringify(OPPONENT_SEARCH_FORMULAS);
+  try {
+    for (const [index, owner] of ['alice', 'bob'].entries()) {
+      const searchId = `search-${owner}`;
+      await pass.db.run(sql`INSERT INTO matchmaking_owners (id, current_id, available)
+        VALUES (${owner}, ${searchId}, ${true})`);
+      await pass.db.run(sql`INSERT INTO matchmaking_waiting (id, owner_id, partition_signature, group_size, joined_at, accepted_order, data, formulas)
+        VALUES (${searchId}, ${owner}, ${signature}, ${2}, ${0}, ${index}, ${data}, ${formulas})`);
+    }
+    const tracked = createWaveTrackedTx(pass.db);
+    const matched = await formGameMatches(
+      tracked.tx,
+      {
+        ...ports,
+        duringWrites: (tx) => scheduleFormationRetry(tx, ports.nowMs),
+      },
+      rules
+    );
+    expect(matched).toEqual(['alice', 'bob']);
+    expect(tracked.waves()).toBeLessThanOrEqual(4);
+  } finally {
+    await pass.db.disconnect();
+  }
+});
 
 // regression: match-formation-waits-on-independent-writes
 test('accepting a pair pipelines reads and writes into two waves and stamps the match event with live serverNow', async () => {

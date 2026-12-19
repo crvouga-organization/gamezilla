@@ -53,16 +53,26 @@ async function formWaitingMatches(
   rules: TurnGames,
   rooms: RoomServicePort
 ) {
+  let waiting: readonly string[] = [];
+  let retry: Promise<readonly string[]> | undefined;
   const ids = await formGameMatches(
     ctx.tx,
     {
       nowMs: ctx.clock.now(),
       serverNow: () => new Date(ctx.clock.now()),
       createId: ctx.createId,
+      duringWrites: (tx) => {
+        retry ??= scheduleFormationRetry(tx, ctx.clock.now());
+        return retry.then((searchIds) => {
+          waiting = searchIds;
+        });
+      },
     },
     rules
   );
-  const waiting = await scheduleFormationRetry(ctx.tx, ctx.clock.now());
+  if (retry === undefined)
+    waiting = await scheduleFormationRetry(ctx.tx, ctx.clock.now());
+  else await retry;
   return {
     notifyUserIds: ids,
     afterCommit: () => openWaitingMatchRooms(rooms, waiting),
