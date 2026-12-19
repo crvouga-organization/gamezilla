@@ -128,6 +128,19 @@ function prepareBotGame(d: Device): Transition[] {
   ];
 }
 
+function createBotSession(w: AppWorld, d: Device) {
+  return via(
+    'The host creates a Game Session',
+    'Game Session: Configuring',
+    async () => {
+      await w.s.apply(configureGameSessionChoice, d.id, {
+        operation: 'create',
+        mode: 'vs-bot',
+      });
+    }
+  );
+}
+
 export async function bot(w: AppWorld): Promise<Path> {
   const d = await create(w);
   return {
@@ -135,16 +148,7 @@ export async function bot(w: AppWorld): Promise<Path> {
       ...newSpace(d),
       chess(d),
       open(d, 'vs-bot'),
-      via(
-        'The host creates a Game Session',
-        'Game Session: Configuring',
-        async () => {
-          await w.s.apply(configureGameSessionChoice, d.id, {
-            operation: 'create',
-            mode: 'vs-bot',
-          });
-        }
-      ),
+      createBotSession(w, d),
       ...prepareBotGame(d),
       startBoard(d),
       via(
