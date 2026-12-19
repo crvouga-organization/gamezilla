@@ -50,6 +50,23 @@ const editions = platformEditions(gameId, game, [
   },
 ]);
 
+function earlierCredit(): AttemptLibrary['completions'] {
+  const [, one] = editions.revisions;
+  if (!one) throw new Error('missing daily challenge');
+  return [
+    {
+      id: 'completion',
+      owner_id: 'me',
+      puzzle_id: one.document_id,
+      puzzle_revision_id: one.id,
+      attempt_id: 'older',
+      position_id: 'finish',
+      statistics: '{}',
+      deleted_at: null,
+    },
+  ];
+}
+
 function mountDaily(
   player: ContentPlay,
   play: () => AttemptLibrary,
@@ -107,27 +124,19 @@ test('a standalone daily card rotates its preview and play target at UTC midnigh
   const button = () => screen.getByTestId('content-daily-play');
   const preview = () => screen.getByTestId('preview').textContent;
   expect(preview()).toBe('One');
+  expect(screen.getByRole('status').textContent).toBe('One · Not started');
   update({
     ...play(),
-    completions: [
-      {
-        id: 'completion',
-        owner_id: 'me',
-        puzzle_id: one.document_id,
-        puzzle_revision_id: one.id,
-        attempt_id: 'older',
-        position_id: 'finish',
-        statistics: '{}',
-        deleted_at: null,
-      },
-    ],
+    completions: earlierCredit(),
   });
   flush();
   expect(button().textContent).toContain('Play again');
+  expect(screen.getByRole('status').textContent).toBe('One · Solved');
   fireEvent.click(button());
   clock.advance(1);
   flush();
   expect(preview()).toBe('Two');
+  expect(screen.getByRole('status').textContent).toBe('Two · Not started');
   expect(button().textContent).toContain('Play daily challenge');
   fireEvent.click(button());
   expect(opened).toEqual([
@@ -167,7 +176,8 @@ test('after a suspended or closed app skips midnight the pack preview and action
   visibility.set(true);
   expect(preview()).toBe('Two');
   play();
-  expect(clock.nextDueAt()).toBe(86_400_000 * 4);
+  expect(clock.pendingOneShotCount()).toBe(1);
+  expect(clock.nextDueAt()).toBe(86_400_000 * 3 + 60_000);
   visibility.set(false);
   expect(clock.nextDueAt()).toBeNull();
   cleanup();
@@ -181,4 +191,96 @@ test('after a suspended or closed app skips midnight the pack preview and action
     [two.id, pack.id],
     [one.id, pack.id],
   ]);
+});
+
+function savedBoard(state: string): AttemptLibrary {
+  const [pack, one] = editions.revisions;
+  if (!pack || !one) throw new Error('missing daily challenge');
+  return {
+    attempts: [
+      {
+        id: 'active',
+        owner_id: 'me',
+        game_id: gameId,
+        puzzle_id: one.document_id,
+        source_id: one.id,
+        pack_revision_id: pack.id,
+        mode: 'ordinary',
+        rules_version: game.rulesVersion,
+        activity_order: 2,
+        current_position_id: 'current',
+        updated_at: '',
+        deleted_at: null,
+      },
+    ],
+    positions: [
+      {
+        id: 'current',
+        owner_id: 'me',
+        attempt_id: 'active',
+        parent_id: null,
+        history: JSON.stringify({
+          entries: [{ action: null, state }],
+          cursor: 0,
+        }),
+        conflicted: false,
+        deleted_at: null,
+      },
+    ],
+    completions: [],
+  };
+}
+
+test('the daily announces unfinished attempts and retained credit separately from its countdown', () => {
+  const [pack, one] = editions.revisions;
+  if (!pack || !one) throw new Error('missing daily challenge');
+  const [play, update] = createSignal(savedBoard('start'));
+  const opened: unknown[] = [];
+  const clock = mountDaily(
+    {
+      allowed: () => true,
+      starting: () => null,
+      failure: () => null,
+      retry: () => undefined,
+      play: (edition, source) => opened.push([edition, source]),
+    },
+    play,
+    undefined,
+    86_400_000 - 61 * 60_000
+  );
+  const status = screen.getByRole('status');
+  const card = screen.getByTestId('content-daily-challenge');
+  const button = screen.getByTestId('content-daily-play');
+  expect(status.getAttribute('aria-live')).toBe('polite');
+  expect(status.textContent).toBe('One · In progress');
+  expect(button.textContent).toBe('Continue daily challenge');
+  expect(card.textContent).toContain('Next puzzle in 1 h 1 min · 00:00 UTC');
+  clock.advance(60_000);
+  flush();
+  expect(card.textContent).toContain('Next puzzle in 1 h · 00:00 UTC');
+  expect(status.textContent).toBe('One · In progress');
+  fireEvent.click(button);
+  update(savedBoard('done'));
+  flush();
+  expect(status.textContent).toBe('One · Solved');
+  expect(button.textContent).toBe('Play again');
+  update({
+    ...savedBoard('start'),
+    completions: earlierCredit(),
+  });
+  clock.advance(3_599_999);
+  flush();
+  expect(card.textContent).toContain('Next puzzle within 1 min · 00:00 UTC');
+  expect(status.textContent).toBe('One · Solved · Replay in progress');
+  expect(button.textContent).toBe('Continue daily challenge');
+  fireEvent.click(button);
+  expect(opened).toEqual([
+    [one.id, pack.id],
+    [one.id, pack.id],
+  ]);
+  clock.advance(1);
+  flush();
+  expect(status.textContent).toBe('Two · Not started');
+  expect(card.textContent).toContain('Next puzzle in 24 h · 00:00 UTC');
+  expect(button.textContent).toBe('Play daily challenge');
 });

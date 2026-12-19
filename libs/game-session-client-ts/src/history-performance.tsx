@@ -20,11 +20,13 @@ import {
   countResult,
   sortedChoices,
 } from './history-explorer';
+import { formGroups, hasForm } from './history-form';
 import { RatingBreakdown, ratingLabel } from './history-ratings';
 
 import { hasRivals, rivalGroups } from './history-rivals';
 
 type Dimension =
+  | 'form'
   | 'player'
   | 'balance'
   | 'rating'
@@ -52,41 +54,32 @@ function opponent(row: GameHistoryRow) {
   return start + '–' + (start + 199);
 }
 
-function group(
-  row: GameHistoryRow,
-  dimension: Exclude<Dimension, 'rating' | 'balance' | 'player'>
-) {
-  switch (dimension) {
-    case 'side':
-      return row.side || t`Unspecified side`;
-    case 'format':
-      return row.variant || t`Unknown format`;
-    case 'clock':
-      return row.clock || t`No clock recorded`;
-    case 'opponent':
-      return opponent(row);
-    case 'ending':
-      return row.label || t`Other ending`;
-  }
-}
+const groupLabel: Record<
+  Exclude<Dimension, 'player' | 'form'>,
+  (row: GameHistoryRow) => string | undefined
+> = {
+  balance: (row) => clockBand(row.clockShare),
+  rating: (row) => ratingLabel(row.ratingSample?.pool),
+  side: (row) => row.side || t`Unspecified side`,
+  format: (row) => row.variant || t`Unknown format`,
+  clock: (row) => row.clock || t`No clock recorded`,
+  opponent,
+  ending: (row) => row.label || t`Other ending`,
+};
 
 export function performanceGroups(
   rows: readonly GameHistoryRow[],
   dimension: Dimension,
   names?: ReadonlyMap<string, string>
 ) {
+  if (dimension === 'form') return formGroups(rows);
   if (dimension === 'player') return rivalGroups(rows, names);
   const groups = new Map<string, Choice>();
   const games = new Map<string, GameHistoryRow[]>();
   for (const row of rows) {
     if (!row.outcome || row.outcome === 'cancelled' || row.outcome === 'team')
       continue;
-    const label =
-      dimension === 'balance'
-        ? clockBand(row.clockShare)
-        : dimension === 'rating'
-          ? ratingLabel(row.ratingSample?.pool)
-          : group(row, dimension);
+    const label = groupLabel[dimension](row);
     if (!label) continue;
     countResult(groups, label, row.outcome);
     const list = games.get(label) ?? [];
@@ -97,6 +90,16 @@ export function performanceGroups(
 }
 
 function BreakdownDescription(props: { dimension: Dimension }): JSX.Element {
+  if (props.dimension === 'form')
+    return (
+      <Narrative purpose="metadata" update="event">
+        <Trans>
+          Compare the latest 10 games with the 10 before them. Runs count only
+          dated results in this selection, including bots. Ties show the most
+          recent run.
+        </Trans>
+      </Narrative>
+    );
   if (props.dimension === 'balance')
     return (
       <Narrative purpose="metadata" update="event">
@@ -154,6 +157,7 @@ function PerformanceChoices(props: {
 
 function performanceTopics(props: {
   historyHasFormats: boolean;
+  hasForm: boolean;
   hasRatings: boolean;
   hasClock: boolean;
   hasPlayers: boolean;
@@ -161,6 +165,9 @@ function performanceTopics(props: {
 }): Topic<Dimension>[] {
   return [
     { value: 'side', label: t`Side` },
+    ...(props.hasForm || props.view.dimension === 'form'
+      ? [{ value: 'form' as const, label: t`Form`, testId: 'history-form' }]
+      : []),
     ...(props.historyHasFormats
       ? [{ value: 'format' as const, label: t`Format` }]
       : []),
@@ -201,6 +208,7 @@ type BreakdownProps = {
   names: GameHistoryScreenViewProps['names'];
   rows: readonly GameHistoryRow[];
   historyHasFormats: boolean;
+  hasForm: boolean;
   hasRatings: boolean;
   hasClock: boolean;
   hasPlayers: boolean;
@@ -306,6 +314,7 @@ export function Performance(props: {
         {(current) => (
           <Breakdown
             names={props.history.names}
+            hasForm={props.history.records.some(hasForm)}
             hasPlayers={hasRivals(props.history.records)}
             hasClock={props.history.records.some(
               (row) => row.clockShare !== undefined

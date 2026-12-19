@@ -157,3 +157,56 @@ test('Blitz history remembers 2× speed and stays paused across Ratings, Time le
 
   await reviewByPlayer(s, final);
 }, 120_000);
+
+function localDate(date: Date) {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return [date.getFullYear(), month, day].join('-');
+}
+
+test('Form filters the signed-in player’s latest games by local date and opponent and reopens the right replay', async () => {
+  await using s = await openConformanceHarness();
+  const final = await playBlitz(s);
+  const when = await s.read((world) => new Date(world.harness.clock.now()));
+  const today = localDate(when);
+  when.setDate(when.getDate() - 1);
+  const yesterday = localDate(when);
+  const name = await s.read(actorUsername, 'bob');
+  await s.read(bringToFront, 'alice');
+  await s.apply(openGameHistory, 'alice');
+  const alice = await s.read(actorUi, 'alice');
+  await alice.get('history-compare').tap();
+  const form = alice.get('history-form');
+  await form.expect.text('Form');
+  await form.tap();
+  const latest = alice.get('performance-group');
+  await latest.expect.text('Latest games', { exact: false });
+  await latest.expect.text('1 win · 0 draws · 0 losses', { exact: false });
+  await latest.expect.text('1 game', { exact: false });
+  const search = alice.get('game-history-search');
+  await search.input(yesterday);
+  await latest.expect.hidden();
+  await search.clear();
+  await search.input(today + ' @' + name);
+  await latest.expect.text('Latest games', { exact: false });
+  await latest.tap();
+  const record = alice.get('game-history-record');
+  await record.expect.text(name, { exact: false });
+  expect(
+    await alice.get('game-history-outcome').attribute('data-outcome')
+  ).toBe('won');
+  await s.apply(openGameHistoryRecord, 'alice');
+  expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(final);
+  if (await alice.get('companion-review-report').isVisible())
+    await alice.key('escape');
+  await alice.get(Handles.navBack).tap();
+  expect(await form.attribute('aria-selected')).toBe('true');
+  await latest.expect.hidden();
+  await record.expect.text(name, { exact: false });
+  await search.clear();
+  await search.input(today + ' @nobody-matches');
+  await record.expect.hidden();
+  await search.clear();
+  await search.input(yesterday + '..' + today);
+  await record.expect.text(name, { exact: false });
+}, 120_000);

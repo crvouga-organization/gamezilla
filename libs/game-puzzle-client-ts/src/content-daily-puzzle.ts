@@ -65,10 +65,17 @@ export function dailyPackProgress(
     revisionId,
     packRevisionId: daily.pack.id,
   });
-  return {
-    resume: opening.kind === 'resume',
-    solved: play.completions.some(
-      (row) => row.puzzle_revision_id === revisionId
-    ),
-  };
+  const resume = opening.kind === 'resume';
+  const credited = play.completions.some(
+    (row) => row.puzzle_revision_id === revisionId && row.deleted_at === null
+  );
+  const solvedBoard =
+    !resume &&
+    play.attempts.some(
+      (row) =>
+        row.source_id === revisionId &&
+        row.mode === 'ordinary' &&
+        row.deleted_at === null
+    );
+  return { resume, solved: credited || solvedBoard };
 }

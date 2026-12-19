@@ -21,7 +21,7 @@ import {
 } from './content-daily-puzzle';
 import type { PuzzlePacksHomeScreenViewProps } from './puzzle-packs-home-screen-view';
 import type { ContentPlay } from './use-content-play';
-import { useVisibleUtcDay } from './use-visible-utc-day';
+import { useDailyCountdown } from './use-visible-utc-day';
 
 const LibraryPlayer = defineContext<ContentPlay>('LibraryPlayer');
 export const LibraryPlayerProvider = LibraryPlayer.Provider;
@@ -73,7 +73,7 @@ export function ContentDailyChallenge(props: Preview): JSX.Element {
   const { t } = useLingui();
   const game = useContentGame();
   const data = useContentLibraryState();
-  const day = useVisibleUtcDay();
+  const { day, minutesLeft } = useDailyCountdown();
   const rules = useDailyRules(() => day() !== null && player.allowed());
   const daily = createMemo(() => {
     const today = day();
@@ -98,6 +98,7 @@ export function ContentDailyChallenge(props: Preview): JSX.Element {
       {(pick) => (
         <DailyCard
           pick={pick()}
+          minutesLeft={minutesLeft()}
           player={player}
           renderPreview={props.renderPreview}
         />
@@ -108,8 +109,42 @@ export function ContentDailyChallenge(props: Preview): JSX.Element {
 
 type DailyCardProps = Preview & {
   readonly pick: DailyPuzzle;
+  readonly minutesLeft: number | null;
   readonly player: ContentPlay;
 };
+
+function NextChallenge(props: { minutesLeft: number | null }) {
+  const { t } = useLingui();
+  const label = () => {
+    const left = props.minutesLeft;
+    if (left === null) return null;
+    const hours = Math.floor(left / 60);
+    const minutes = left % 60;
+    if (left === 1) return t`Next puzzle within 1 min · 00:00 UTC`;
+    if (!hours) return t`Next puzzle in ${minutes} min · 00:00 UTC`;
+    if (!minutes) return t`Next puzzle in ${hours} h · 00:00 UTC`;
+    return t`Next puzzle in ${hours} h ${minutes} min · 00:00 UTC`;
+  };
+  return <Phrase purpose="metadata">{label()}</Phrase>;
+}
+
+function DailyProgress(props: {
+  readonly title: string;
+  readonly progress: ReturnType<typeof dailyPackProgress>;
+}) {
+  const { t } = useLingui();
+  const status = () => {
+    const { solved, resume } = props.progress;
+    if (solved && resume) return t`Solved · Replay in progress`;
+    if (solved) return t`Solved`;
+    return resume ? t`In progress` : t`Not started`;
+  };
+  return (
+    <Phrase purpose="record" update="event">
+      {props.title} · {status()}
+    </Phrase>
+  );
+}
 
 function DailyCard(props: DailyCardProps): JSX.Element {
   const { t } = useLingui();
@@ -135,7 +170,10 @@ function DailyCard(props: DailyCardProps): JSX.Element {
           <Heading purpose="topic">
             <Trans>Daily challenge</Trans>
           </Heading>
-          <Phrase purpose="listing">{text.title(props.pick.puzzle)}</Phrase>
+          <DailyProgress
+            title={text.title(props.pick.puzzle)}
+            progress={progress()}
+          />
           <Phrase purpose="description">
             {text.title(props.pick.pack)}
             <Show when={props.pick.puzzle.difficulty}>
@@ -143,11 +181,7 @@ function DailyCard(props: DailyCardProps): JSX.Element {
               · {props.pick.puzzle.difficulty}
             </Show>
           </Phrase>
-          <Phrase purpose="byline" meaning="inactive">
-            {progress().solved
-              ? t`Solved · New puzzle at 00:00 UTC`
-              : t`New puzzle at 00:00 UTC`}
-          </Phrase>
+          <NextChallenge minutesLeft={props.minutesLeft} />
         </Section>
       </Section>
       <Action
