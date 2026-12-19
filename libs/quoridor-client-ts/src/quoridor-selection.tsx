@@ -1,4 +1,5 @@
 import {
+  blockedQuoridorPlayers,
   type Quoridor,
   quoridorMustPass,
   wallRefusal,
@@ -48,10 +49,23 @@ export type BoardViewProps = Pick<
   'position' | 'syncKey' | 'interactive' | 'onAction' | 'training' | 'testId'
 > & { readonly state: BoardState };
 
+function wallMessage(
+  game: Quoridor,
+  action: string,
+  reason: ReturnType<typeof wallRefusal>
+) {
+  if (reason !== 'blocks-path')
+    return quoridorWallMessage(reason, game.mode, game.size);
+  const names = blockedQuoridorPlayers(game, action)
+    .map((seat) => quoridorPlayerName(game, seat))
+    .join(', ');
+  return t`This wall would close the last path to the goal for ${names}. Choose another gap.`;
+}
+
 function refusalReason(props: BoardViewProps, wall: string | null): string {
   const game = props.state.game();
   const reason = wall === null ? null : wallRefusal(game, wall);
-  if (reason !== null) return quoridorWallMessage(reason, game.mode);
+  if (reason !== null && wall !== null) return wallMessage(game, wall, reason);
   return props.interactive ? props.state.refusal() : '';
 }
 
@@ -67,7 +81,7 @@ function previewMessage(
   const note =
     reason === null && !confirmWalls
       ? t`Tap to place this wall.`
-      : quoridorWallMessage(reason, game.mode);
+      : wallMessage(game, action, reason);
   return `${quoridorBoundary(action)}. ${note}`;
 }
 
@@ -90,7 +104,7 @@ function boardMessage(
   const refused = props.state.refusal();
   if (refused !== '') return refused;
   return (game.remaining[game.turn] ?? 0) === 0
-    ? quoridorWallMessage('no-walls', game.mode)
+    ? quoridorWallMessage('no-walls', game.mode, game.size)
     : '';
 }
 
@@ -218,7 +232,7 @@ function createSelectionCommands(
       cancel();
       cue('selection-cancelled');
       gameCues.play('refused');
-      props.state.setRefusal(quoridorWallMessage(reason, game().mode));
+      props.state.setRefusal(wallMessage(game(), wall, reason));
     }
   };
   return { activate, commit, chooseWall };
@@ -241,10 +255,20 @@ export function createBoardSelection(props: BoardViewProps) {
   );
   const cells = createMemo(() => {
     const action = previewAction();
-    return withWallPreview(
+    if (!action) return targets();
+    const reason = wallRefusal(game(), action);
+    const cells = withWallPreview(
       targets(),
       action,
-      action !== null && wallRefusal(game(), action) !== null
+      reason !== null,
+      game().size
+    );
+    if (reason !== 'blocks-path') return cells;
+    const blocked = blockedQuoridorPlayers(game(), action);
+    return cells.map((cell) =>
+      cell.player !== null && blocked.includes(cell.player)
+        ? { ...cell, proposal: 'refused' as const }
+        : cell
     );
   });
   const message = () => boardMessage(props, previewAction, confirmWalls());

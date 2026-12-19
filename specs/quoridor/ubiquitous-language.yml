@@ -1,38 +1,45 @@
 context: Quoridor
 purpose: >-
-  Quoridor's board, pawns, walls and goals in Classic Quoridor and
+  Quoridor's board, pawns, walls and goals in Classic Quoridor, Four-Player Quoridor and
   Four-Player King of the Hill. Shared game choices, people, readiness,
   clocks, interruptions and rematches belong to Games.
 terms:
   - term: Quoridor
     definition: >-
-      A game on a board of nine columns and nine rows. Each player takes
+      A race on a square board. Standard uses nine rows, Quick seven and Mini five. Each player takes
       a turn moving their pawn or placing one of their walls. Every wall
       must leave every player a path to their goal.
     published: true
   - term: Classic Quoridor
     definition: >-
-      Quoridor for two players, South and North, beginning at e1 and e9
+      Quoridor for two players, South and North, by default beginning at e1 and e9
       with ten walls each. South plays first. The first pawn on the row
       opposite its home row wins immediately.
     forms: [Classic]
     published: true
+  - term: Four-Player Quoridor
+    definition: >-
+      Official four-player Quoridor for South, West, North and East,
+      by default beginning at e1, a5, e9 and i5 with five walls each. They take turns
+      in clockwise order. The first pawn to reach any square on the edge
+      opposite its start wins immediately.
+    forms: [Four-Player]
+    published: true
   - term: Four-Player King of the Hill
     definition: >-
       The app's Quoridor variant for four players, South, West, North and
-      East, beginning at e1, a5, e9 and i5 with five walls each. They take
-      turns in that clockwise order. The hill is the single central square
-      e5. The first pawn to reach it wins immediately, without waiting
-      there. Every wall must leave every player a path to e5.
+      East, by default beginning at e1, a5, e9 and i5 with five walls each. They take
+      turns in that clockwise order. The hill is the center square, c3 on Mini, d4 on Quick and e5 on Standard. The first pawn to reach it wins immediately, without waiting
+      there. Every wall must leave every player a path to the center.
     forms: [King of the Hill, hill mode]
     published: true
   - term: mode
-    definition: Either Classic Quoridor or Four-Player King of the Hill.
+    definition: Classic Quoridor, Four-Player Quoridor or Four-Player King of the Hill.
     forms: [modes]
   - term: board
     definition: >-
-      The playing area of 81 squares. Columns a to i run from left to
-      right; rows 1 to 9 run from bottom to top. These names stay the same
+      The playing area has five, seven or nine squares per side. Columns run
+      from left to right starting at a. Rows run from bottom to top starting at 1. These names stay the same
       for everyone, whichever side they play.
     forms: [boards, column, columns, row, rows, board edge]
   - term: square

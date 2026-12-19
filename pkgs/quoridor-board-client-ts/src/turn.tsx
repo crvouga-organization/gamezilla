@@ -5,7 +5,7 @@ import { onSettled, Show } from 'solid-js';
 
 /** One turn keeps the playing surface, alternate input and live instructions in order. */
 export function QuoridorTurn(props: {
-  readonly mode: 'classic' | 'hill';
+  readonly mode: 'classic' | 'four' | 'hill';
   readonly training: JSX.Element;
   readonly board: JSX.Element;
   readonly commands: JSX.Element;
