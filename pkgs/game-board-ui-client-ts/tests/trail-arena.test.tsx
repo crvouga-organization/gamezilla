@@ -227,6 +227,29 @@ test('a followable rider is pressable across its whole bracketed box', () => {
   ]).toEqual(['-1.58', '-1.58', '3.16', '3.16']);
 });
 
+test('overlapping follow targets select the rider nearest the tap', () => {
+  const view = arena({
+    riders: [rider(0, null), rider(1, null)],
+    round: 1,
+    camera: 'arena',
+  });
+  const first = view.getByTestId('arena-rider-0');
+  const second = view.getByTestId('arena-rider-1');
+  first.getBoundingClientRect = () => new DOMRect(100, 100, 24, 24);
+  second.getBoundingClientRect = () => new DOMRect(110, 100, 24, 24);
+  const tap = {
+    pointerId: 1,
+    button: 0,
+    clientX: 112,
+    clientY: 112,
+    pointerType: 'touch',
+  };
+  fireEvent.pointerDown(second, tap);
+  fireEvent.pointerUp(view.element, tap);
+  flush();
+  expect(view.element.dataset['follow']).toBe('0');
+});
+
 // regression: light-cycles-follow-camera-reports-riders-cut-off
 test('only a following camera declares the drawing as panned', () => {
   for (const camera of ['follow', 'arena'] as const) {

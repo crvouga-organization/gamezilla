@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import ts from 'typescript';
 import {
+  affectedStories,
   dependency,
   lazyImports,
   moduleId,
@@ -32,6 +33,22 @@ test('stories reach shared examples and cyclic dependencies by path, never by ba
   const reached = storyReachability([one, two], graph);
   expect(reached.get(control)).toEqual([one]);
   expect(reached.get(common)).toEqual([one]);
+});
+
+test('PR coverage includes transitive consumers and falls back for unknown or shared changes', () => {
+  const source = 'libs/sample-client-ts/src/menu.tsx';
+  const story = directory + 'panel.stories.tsx';
+  const reached = new Map([
+    [moduleId(source), [story]],
+    [moduleId(story), [story]],
+  ]);
+  expect(affectedStories([source, story], reached)).toEqual([story]);
+  expect(
+    affectedStories([source, 'libs/sample-client-ts/src/deleted.tsx'], reached)
+  ).toEqual([]);
+  expect(affectedStories([source, directory + 'shared.tsx'], reached)).toEqual(
+    []
+  );
 });
 
 test('renamed entrypoints and forwarded exports resolve only the imported value', () => {

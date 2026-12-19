@@ -26,11 +26,13 @@ const HAND: readonly CardTableCard[] = [
   card('KH', 'K', 'hearts', 'King of hearts'),
 ];
 
-export default function CardTableExample(): JSX.Element {
+export default function CardTableExample(
+  props: { phase?: 'passing' | 'playing' } = {}
+): JSX.Element {
   return (
     <ExampleRoot>
-      <PassingTable />
-      <PlayingTable />
+      {props.phase !== 'playing' && <PassingTable />}
+      {props.phase !== 'passing' && <PlayingTable />}
     </ExampleRoot>
   );
 }

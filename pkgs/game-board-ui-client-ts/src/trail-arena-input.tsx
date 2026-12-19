@@ -183,14 +183,19 @@ function targetAt(
       `[data-heading][data-rider="${item.index}"]`
     );
     if (!head) continue;
-    if (event.target instanceof Element && head.contains(event.target))
-      return { rider: item.index, direction: undefined };
+    // A transparent bracket can cover another rider. Resolve taps by
+    // distance even when the SVG hit test found a rider first.
+    const direct =
+      event.target instanceof Element && head.contains(event.target);
     const box = head.getBoundingClientRect();
     if (!box.width) continue;
     const dx = event.clientX - box.left - box.width / 2;
     const dy = event.clientY - box.top - box.height / 2;
     const distance = Math.hypot(dx, dy);
-    if (distance < best && Math.max(Math.abs(dx), Math.abs(dy)) <= 22) {
+    if (
+      distance < best &&
+      (direct || Math.max(Math.abs(dx), Math.abs(dy)) <= 22)
+    ) {
       best = distance;
       rider = item.index;
     }

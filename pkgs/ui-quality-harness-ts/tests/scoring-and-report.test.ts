@@ -355,7 +355,21 @@ describe('worst-to-best report and profiling', () => {
     expect(summary.screensWithViolations).toBe(1);
     expect(summary.violationsByCategory.layout).toBe(1);
     expect(formatMarkdownReport(summary)).toContain('controls-overlap');
-    expect(formatPrComment(summary)).toContain('Worst 2 Screens');
+    const comment = formatPrComment(summary);
+    expect(comment).toContain('Worst 2 Screens');
+    expect(comment).toContain("--pattern '^(screens-home--default)$'");
+    expect(comment.indexOf('controls-overlap')).toBeLessThan(
+      comment.indexOf('<details>')
+    );
+    const failed = formatPrComment({
+      ...summary,
+      errorCount: 1,
+      errors: [
+        { key: 'settings--volume', message: 'Expected 55%\nReceived 50%' },
+      ],
+    });
+    expect(failed).toContain('settings--volume');
+    expect(failed).toContain('Expected 55% Received 50%');
   });
 });
 

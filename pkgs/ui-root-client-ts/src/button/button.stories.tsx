@@ -134,7 +134,7 @@ export const NarrowActions: StoryObj = {
             { key: 'all', label: 'All participants' },
           ]}
         />
-        <Chip label="Include previously completed tasks" />
+        <Chip label="Include completed tasks" />
         <Badge label="UninterruptedIdentifierWithNoSpaces" />
         <Button
           title="Toggle loading"

@@ -16,10 +16,8 @@ import { createSignal, merge } from 'solid-js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { OnDevice } from './connect-four-device.example';
-import {
-  ConnectFourGameBoard,
-  connectFourPresentation,
-} from './connect-four-presentation';
+import { ConnectFourGameBoard } from './connect-four-frame';
+import { connectFourPresentation } from './connect-four-presentation';
 
 function after(columns: string): string {
   return encodeConnectFour(replayConnectFour(columns.split('').map(Number)));

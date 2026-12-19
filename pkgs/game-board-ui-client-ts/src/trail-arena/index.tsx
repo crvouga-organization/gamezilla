@@ -386,6 +386,26 @@ function RiderTrails(props: {
   );
 }
 
+// Close riders keep their full chassis and the same tap radius. Only the
+// decorative brackets contract so they don't cover the next rider's mark.
+function bracketScale(
+  rider: TrailRider,
+  riders: readonly TrailRider[],
+  scale: number
+): number {
+  const here = rider.drawn ?? rider;
+  let distance = Infinity;
+  for (const other of riders) {
+    if (other.index === rider.index) continue;
+    const there = other.drawn ?? other;
+    distance = Math.min(
+      distance,
+      Math.max(Math.abs(here.x - there.x), Math.abs(here.y - there.y))
+    );
+  }
+  return Math.max(0.65, Math.min(1, distance / (3.16 * scale)));
+}
+
 function Markers(
   props: FocusProps & {
     focusable: boolean;
@@ -406,6 +426,7 @@ function Markers(
               props.contains?.(rider()) !== false
             }
             focused={props.followed === rider().index}
+            bracketScale={bracketScale(rider(), props.riders, props.scale)}
             toggle={props.focusable ? props.toggle : undefined}
             rider={rider()}
             trailCount={props.counts(rider().index)}

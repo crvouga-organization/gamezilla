@@ -10,7 +10,11 @@ import {
   activeModalRect,
   scopeElementsToActiveModal,
 } from '../src/modal-scope';
-import { matchChangedStoryIds, resolvePresetConfig } from '../src/presets';
+import {
+  expandVisualScenarios,
+  matchChangedStoryIds,
+  resolvePresetConfig,
+} from '../src/presets';
 import type { DefectFeedbackItem, RawRgbaFrame } from '../src/types';
 import { fixtureBrandName } from './fixture-brand';
 
@@ -215,7 +219,58 @@ describe('Stage 1 orchestrator & presets', () => {
 });
 
 describe('presets', () => {
+  test('story edits avoid scoring unrelated siblings', () => {
+    const matched = matchChangedStoryIds(
+      ['libs/auth-client-ts/src/account.stories.tsx'],
+      [
+        {
+          id: 'account',
+          importPath: '../../libs/auth-client-ts/src/account.stories.tsx',
+        },
+        {
+          id: 'devices',
+          importPath: '../../libs/auth-client-ts/src/devices.stories.tsx',
+        },
+      ]
+    );
+    expect([...matched]).toEqual(['account']);
+  });
+
+  test('desktop-only controls always have a capture', () => {
+    const scenarios = expandVisualScenarios({
+      id: 'components-tools--dock',
+      tags: ['viewport-desktop'],
+    });
+    expect(scenarios.map((scenario) => scenario.width)).toEqual([1440]);
+  });
+
+  test('matches real Storybook paths relative to the harness', () => {
+    const matched = matchChangedStoryIds(
+      [
+        'libs/auth-client-ts/src/account.tsx',
+        'pkgs/ui-root-client-ts/src/button/index.tsx',
+      ],
+      [
+        {
+          id: 'account',
+          importPath: '../../libs/auth-client-ts/src/account.stories.tsx',
+        },
+        {
+          id: 'button',
+          importPath: '../ui-root-client-ts/src/button/button.stories.tsx',
+        },
+        {
+          id: 'other',
+          importPath: '../../libs/other-client-ts/src/account.stories.tsx',
+        },
+      ]
+    );
+    expect([...matched]).toEqual(['account', 'button']);
+  });
+
   test('presets and changed-story matcher map modified source paths to stories', () => {
+    expect(resolvePresetConfig('pr').scope).toBe('all');
+    expect(resolvePresetConfig('full').scope).toBe('all');
     expect(resolvePresetConfig('pr').useChangedFiles).toBe(true);
     expect(resolvePresetConfig('full').useChangedFiles).toBe(false);
     const matched = matchChangedStoryIds(

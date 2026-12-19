@@ -25,6 +25,14 @@ describe('theme.css', () => {
     }
   });
 
+  test('nested themes and game surfaces resolve their own utility colors', async () => {
+    const scoped = (await read('theme.css')).split(
+      ':where([data-theme], [data-game-surface])'
+    )[1];
+    expect(scoped).toContain('--color-background: var(--ui-color-background);');
+    expect(scoped).toContain('--color-text: var(--ui-color-text);');
+  });
+
   test('breakpoints are the token breakpoints', async () => {
     const css = await read('theme.css');
     for (const [name, px] of Object.entries(breakpoint)) {

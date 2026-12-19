@@ -141,6 +141,7 @@ function FollowTarget(): JSX.Element {
 export function RiderHead(props: {
   visible: boolean;
   focused: boolean;
+  bracketScale: number;
   toggle: ((index: TrailRiderIndex) => void) | undefined;
   rider: TrailRider;
   trailCount: number;
@@ -182,7 +183,9 @@ export function RiderHead(props: {
     >
       <title>{props.rider.label}</title>
       <Show when={props.toggle}>
-        <FollowTarget />
+        <g transform={`scale(${props.bracketScale})`}>
+          <FollowTarget />
+        </g>
       </Show>
       <Show when={props.rider.controlSlot !== null}>
         <circle class={styles['ring']} r="1.45" />

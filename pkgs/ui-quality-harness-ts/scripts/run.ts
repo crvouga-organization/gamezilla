@@ -86,9 +86,13 @@ if (!existsSync(resolve(storybookDir, 'index.json'))) {
 const outDir = resolve(values['out-dir']);
 const modelDir = resolve(values['model-dir']);
 const manifestPath = resolve(outDir, 'manifest.json');
-const shardsDir = resolve(outDir, 'shards');
+// Keep local results separate from downloaded CI shards in the same cache.
+const shardsDir = resolve(outDir, 'local-shards');
 const reportDir = resolve(outDir, 'report');
-const scope: UiClipScope = values.scope === 'all' ? 'all' : presetConfig.scope;
+const scope: UiClipScope =
+  values.scope === 'all' || values.scope === 'screens'
+    ? values.scope
+    : presetConfig.scope;
 const limit = values.limit ? Number(values.limit) : undefined;
 const thumbnails = values.thumbnails
   ? Number(values.thumbnails)
@@ -194,3 +198,11 @@ const summary = await attachOptionalVlmCritiques();
 process.stdout.write(
   `Report: ${resolve(reportDir, 'report.md')} | Passing: ${String(summary.passingScreens)}/${String(summary.totalScreens)} | Hard violations: ${String(summary.totalViolations)} (${String(summary.screensWithViolations)} screens) | Fixture warnings: ${String(summary.screensWithFixtureWarnings)} | Score worst ${(summary.minScore * 100).toFixed(1)}%, mean ${(summary.meanScore * 100).toFixed(1)}%, best ${(summary.maxScore * 100).toFixed(1)}%\n`
 );
+
+if (
+  summary.errorCount > 0 ||
+  summary.totalViolations > 0 ||
+  summary.totalScreens !== manifest.scenarios.length
+) {
+  process.exitCode = 1;
+}

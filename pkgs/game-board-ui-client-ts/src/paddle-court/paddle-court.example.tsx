@@ -29,16 +29,17 @@ function paddlesAt(y: number): Paddles {
   ];
 }
 
-export default function PaddleCourtExample() {
+export default function PaddleCourtExample(props: { spectatorOnly?: boolean }) {
   const [height, setHeight] = createSignal(400);
   return (
     <ExampleRoot>
       <StackVertical gap="lg">
         <P id="court-example-help">
-          Focus the court. Move with the arrow keys or drag. The second court is
-          read-only.
+          {props.spectatorOnly
+            ? 'Watching Avery and Robin. This court is read-only.'
+            : 'Focus the court. Move with the arrow keys or drag. The second court is read-only.'}
         </P>
-        <For each={[true, false]}>
+        <For each={props.spectatorOnly ? [false] : [true, false]}>
           {(enabled) => (
             <PaddleCourt
               status={

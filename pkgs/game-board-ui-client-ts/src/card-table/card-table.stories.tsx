@@ -14,7 +14,8 @@ export default meta;
 export const States: StoryObj = {
   tags: ['viewport-responsive'],
   parameters: { controls: { disable: true } },
-  render: () => <Example />,
+  name: 'Passing',
+  render: () => <Example phase="passing" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const prompt = canvas
@@ -31,6 +32,15 @@ export const States: StoryObj = {
           box.left >= prompt.right
       ).toBe(true);
     }
+  },
+};
+
+export const Playing: StoryObj = {
+  tags: ['viewport-responsive'],
+  parameters: { controls: { disable: true } },
+  render: () => <Example phase="playing" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
     const refused = canvas.getByTestId('example-play-card-9D');
     await expect(refused).toHaveAttribute(
       'title',

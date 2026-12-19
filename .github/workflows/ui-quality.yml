@@ -9,6 +9,14 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened]
     paths:
+      - 'libs/*-client-ts/src/**'
+      - 'pkgs/*-client-ts/src/**'
+      - 'pkgs/*-client-ts/*.css'
+      - 'apps/*-client-ts/src/**'
+      - 'pkgs/ui-root-harness-ts/storybook/**'
+      - 'pkgs/ui-root-harness-ts/scripts/storybook-*.ts'
+      - 'pkgs/ui-quality-shared-ts/**'
+      - 'pkgs/ui-root-shared-ts/src/**'
       - 'pkgs/ui-quality-harness-ts/**'
       - '.github/workflows/ui-quality.yml'
   workflow_dispatch:
@@ -36,7 +44,7 @@ on:
         default: ''
 
 concurrency:
-  group: ui-quality-${{ github.event.pull_request.number || github.ref }}-${{ inputs.scope || 'screens' }}
+  group: ui-quality-${{ github.event.pull_request.number || github.ref }}-${{ inputs.scope || 'all' }}
   cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 permissions:
@@ -47,7 +55,7 @@ env:
   TURBO_UI: stream
   TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
   SECRETS_ENV: dev
-  UICLIP_SCOPE: ${{ inputs.scope || 'screens' }}
+  UICLIP_SCOPE: ${{ inputs.scope || 'all' }}
   UICLIP_PATTERN: ${{ inputs.pattern || '' }}
   UICLIP_MAX_SHARDS: ${{ inputs.max_shards || '18' }}
   UICLIP_PAGE_CONCURRENCY: ${{ inputs.page_concurrency || '4' }}
@@ -121,7 +129,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 1
+          fetch-depth: 2
       - uses: ./.github/actions/setup
         timeout-minutes: ${{ fromJSON(steps.budget.outputs.minutes) }}
         with:
@@ -142,9 +150,21 @@ jobs:
           path: pkgs/ui-quality-harness-ts/.cache/uiclip/models/text
       - name: Build static Storybook
         run: bun run storybook:build
+      - name: Verify Storybook coverage
+        run: |
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            # The first parent of the PR merge commit is the tested base.
+            git diff --name-only -z HEAD^1 HEAD > "$RUNNER_TEMP/ui-changes"
+            args+=(--changed-list "$RUNNER_TEMP/ui-changes")
+          fi
+          bun run pkgs/ui-root-harness-ts/scripts/storybook-coverage.ts "${args[@]}"
       - name: Precompute UIClip prompt embeddings and manifest
         run: |
           args=(--scope "$UICLIP_SCOPE")
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            args+=(--changed-list pkgs/ui-root-harness-ts/.cache/affected-stories.nul)
+          fi
           if [[ -n "$UICLIP_PATTERN" ]]; then
             args+=(--pattern "$UICLIP_PATTERN")
           fi
@@ -172,14 +192,16 @@ jobs:
           --github-output "$GITHUB_OUTPUT"
       - name: Pack Storybook bundle and manifest for shards
         run: >-
-          tar -czf "$RUNNER_TEMP/ui-quality-bundle.tar.gz"
+          tar -cf -
           pkgs/ui-root-harness-ts/.cache/storybook
           pkgs/ui-quality-harness-ts/.cache/uiclip/manifest.json
+          | gzip -1 > "$RUNNER_TEMP/ui-quality-bundle.tar.gz"
       - name: Upload shard input bundle
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-quality-bundle-${{ github.run_id }}
           path: ${{ runner.temp }}/ui-quality-bundle.tar.gz
+          compression-level: 0
           retention-days: 3
           overwrite: true
           include-hidden-files: true
@@ -303,13 +325,21 @@ jobs:
           else
             gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$UICLIP_PR_NUMBER/comments" -F "body=@$body_file" > /dev/null
           fi
+      - name: Reject incomplete sweeps and hard UI violations before saving a baseline
+        env:
+          EXPECTED: ${{ needs.ui-quality-prepare.outputs.scenarios }}
+        run: |
+          jq -e --argjson expected "$EXPECTED" '
+            .errorCount == 0 and .totalViolations == 0 and .totalScreens == $expected and
+            ([.results[].key] | unique | length) == $expected
+          ' pkgs/ui-quality-harness-ts/.cache/uiclip/report/report.json
       - name: Update main baseline cache
-        if: github.ref == 'refs/heads/main' && env.UICLIP_PATTERN == '' && needs.ui-quality-shard.result == 'success'
+        if: success() && github.ref == 'refs/heads/main' && env.UICLIP_PATTERN == '' && needs.ui-quality-shard.result == 'success'
         run: |
           mkdir -p pkgs/ui-quality-harness-ts/.cache/uiclip/baseline
           cp pkgs/ui-quality-harness-ts/.cache/uiclip/report/baseline.json pkgs/ui-quality-harness-ts/.cache/uiclip/baseline/baseline.json
       - name: Save updated main baseline
-        if: github.ref == 'refs/heads/main' && env.UICLIP_PATTERN == '' && needs.ui-quality-shard.result == 'success'
+        if: success() && github.ref == 'refs/heads/main' && env.UICLIP_PATTERN == '' && needs.ui-quality-shard.result == 'success'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: uiclip-baseline-v1-${{ env.UICLIP_SCOPE }}-${{ env.UICLIP_MODEL_REV }}-${{ github.run_id }}
