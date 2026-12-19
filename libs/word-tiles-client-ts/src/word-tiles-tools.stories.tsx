@@ -139,9 +139,9 @@ function layoutStory(layout: string, start: string): Story {
     },
   };
 }
-export const QuickBoard: Story = layoutStory('mini', 'e6');
-export const ModernBoard: Story = layoutStory('modern', 'g8');
-export const SuperBoard: Story = layoutStory('super', 'j11');
+export const QuickBoard: Story = { ...layoutStory('mini', 'e6') };
+export const ModernBoard: Story = { ...layoutStory('modern', 'g8') };
+export const SuperBoard: Story = { ...layoutStory('super', 'j11') };
 
 function challengeStory(mode: string, proposal: string): Story {
   return {
@@ -197,12 +197,11 @@ function challengeStory(mode: string, proposal: string): Story {
   };
 }
 const WONTS = 'play:f8=92.g8=64.h8=53.i8=83.j8=76';
-export const SingleChallenge: Story = challengeStory(
-  'single',
-  'play:h8=92.i8=53'
-);
-export const DoubleChallenge: Story = challengeStory('double', WONTS);
-export const FivePointChallenge: Story = challengeStory('five', WONTS);
+export const SingleChallenge: Story = {
+  ...challengeStory('single', 'play:h8=92.i8=53'),
+};
+export const DoubleChallenge: Story = { ...challengeStory('double', WONTS) };
+export const FivePointChallenge: Story = { ...challengeStory('five', WONTS) };
 export const ShortDictionary: Story = {
   loaders: [
     async () => {

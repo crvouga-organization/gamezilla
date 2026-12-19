@@ -198,6 +198,7 @@ function BagWordsSection(props: {
   );
 }
 
+/** Lists the remaining tiles and counts supplied by the word game. */
 export function WordTileBagContent(
   props: WordTileBagContentProps
 ): JSX.Element {

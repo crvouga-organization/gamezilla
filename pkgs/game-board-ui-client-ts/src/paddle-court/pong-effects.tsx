@@ -40,6 +40,7 @@ type EffectProps = {
       | undefined;
   };
 };
+/** Renders the active arcade effects from the current paddle court state. */
 export function ArcadeEffects(props: EffectProps): JSX.Element {
   const arcade = () => props.state.variant?.arcade;
   return (

@@ -6464,6 +6464,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@pkgs/game-board-ui-client-ts": "workspace:*",
+        "@pkgs/ui-root-client-ts": "workspace:*",
         "@solidjs/web": "catalog:",
         "solid-js": "catalog:",
       },

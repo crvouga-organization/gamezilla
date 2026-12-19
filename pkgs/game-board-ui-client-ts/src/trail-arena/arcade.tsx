@@ -1,11 +1,13 @@
 import { t } from '@lingui/core/macro';
 import { TRAIL_PALETTE } from '@pkgs/game-ui-client-ts/game-tile/puzzle-art';
+import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { createMemo, For, Show } from 'solid-js';
 import { trailShapes } from './geometry';
 import styles from './trail-arena.module.css';
 import type { TrailArenaProps } from './types';
 
 type Props = { board: TrailArenaProps };
+/** Shows the occupied trail cells at a reduced scale using the board dimensions. */
 export function Radar(props: Props) {
   const shapes = createMemo(() =>
     trailShapes(props.board.cells, props.board.width, props.board.height)
@@ -40,6 +42,7 @@ export function Radar(props: Props) {
     </g>
   );
 }
+/** Places markers for the current arcade items and pads over the trail arena. */
 export function ArcadeMarkers(props: Props) {
   return (
     <>
@@ -70,7 +73,9 @@ export function ArcadeMarkers(props: Props) {
     </>
   );
 }
+/** Maps pointer and keyboard input to the driving actions of each arcade rider. */
 export function DriveControls(props: Props) {
+  const cue = useUiCue();
   return (
     <Show when={props.board.arcade}>
       <div class={styles['drive']}>
@@ -90,7 +95,10 @@ export function DriveControls(props: Props) {
                 onPointerUp={(e) => e.stopPropagation()}
                 onKeyDown={(e) => e.stopPropagation()}
                 disabled={!driver().enabled || driver().energy < 4}
-                onClick={() => driver().activate('boost')}
+                onClick={() => {
+                  cue('choose');
+                  driver().activate('boost');
+                }}
               >{t`Boost`}</button>
               <button
                 type="button"
@@ -98,7 +106,10 @@ export function DriveControls(props: Props) {
                 onPointerUp={(e) => e.stopPropagation()}
                 onKeyDown={(e) => e.stopPropagation()}
                 disabled={!driver().enabled || driver().energy < 3}
-                onClick={() => driver().activate('brake')}
+                onClick={() => {
+                  cue('choose');
+                  driver().activate('brake');
+                }}
               >{t`Brake`}</button>
             </div>
           )}

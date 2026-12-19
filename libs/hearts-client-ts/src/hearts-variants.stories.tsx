@@ -102,8 +102,8 @@ function sweepStory(sun: boolean): Story {
     },
   };
 }
-export const MoonDecision = sweepStory(false);
-export const SunDecision = sweepStory(true);
+export const MoonDecision = { ...sweepStory(false) };
+export const SunDecision = { ...sweepStory(true) };
 
 export const TableGuide: Story = {
   args: {

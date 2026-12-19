@@ -60,7 +60,7 @@ The last command previews a rewrite. Inspect matches before adding `--interactiv
 
 Use `bun agent check --tests --path libs/pong-shared-ts/src/pong-variant.ts --depth 1` for inferred same-owner Bun tests or pass a test file. This bypasses custom test scripts. `check --path libs/pong-shared-ts` runs owner tc, test and lint scripts until failure. Both refresh declared feature variants. Unscoped `check` covers staged, unstaged and untracked changes, whitespace, changed TS formatting and root gates for root edits. Expand to `check --full` for shared configuration.
 
-`VERIFY_KEEP_GOING=1 bun verify` finishes independent tasks after failures and still exits nonzero. Default release runs stop on failure.
+`VERIFY_KEEP_GOING=1 bun verify` finishes independent tasks after failures and still exits nonzero. Default release runs stop on failure. On Linux ARM64 set BUN_CHROME_PATH to an absolute path to local Chromium for browser and Storybook checks. Other Storybook platforms use the pinned mise renderer.
 
 Use `bun run deps:cycles` and `bun run deps:unused` for graph changes. The Knip gate compares .cache/architecture/unused.json with the findings inherited from main in libs/tools-harness-ts/knip-baseline.json. File, category, name and multiplicity must match. Line shifts are harmless. After fixing debt, run the gate and then `bun libs/tools-harness-ts/scripts/verify-knip.ts --prune` on its fresh report. Review the deletions. Package lint separately enforces unused dependencies. Run `bun test libs/tools-harness-ts/scripts/agent.test.ts` for the toolkit.
 

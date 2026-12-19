@@ -269,6 +269,7 @@ export function FourInLine(props: TurnProps): JSX.Element {
   );
 }
 
+/** Pairs the board with the supplied move ratings for each playable column. */
 export function ColumnRatings(props: {
   children: JSX.Element;
   choices: readonly {

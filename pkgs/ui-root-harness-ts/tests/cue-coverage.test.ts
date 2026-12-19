@@ -111,6 +111,8 @@ const SILENT: Readonly<Record<string, string>> = {
     'the submit button is a Button, which cues the press that submits',
   'ui-root-client-ts/test-command-probe/index.tsx':
     'a test-only probe that is never mounted in the product',
+  'game-board-ui-client-ts/race/index.tsx':
+    'scrubbing replay frames is continuous and silent, as in the evaluation graph',
   'game-companion-client-ts/evaluation-graph/index.tsx':
     'a drag through the game would sound every move it passes, so scrubbing is silent',
   'game-board-ui-client-ts/direction-pad/index.tsx':

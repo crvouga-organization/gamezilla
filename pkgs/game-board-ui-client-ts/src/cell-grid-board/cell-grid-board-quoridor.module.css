@@ -265,16 +265,15 @@
       grid-column: 1 / -1;
     }
     & > [data-quoridor-tools] {
-      grid-area: 2 / 1;
+      grid-column: 1;
       justify-self: start;
     }
     & > [data-quoridor-confirmation] {
-      grid-area: 2 / 2;
+      grid-column: 2;
       justify-self: end;
     }
     & > [data-quoridor-coordinates] {
       grid-column: 1 / -1;
-      grid-row: 3;
     }
     & > [data-quoridor-notes] {
       position: absolute;

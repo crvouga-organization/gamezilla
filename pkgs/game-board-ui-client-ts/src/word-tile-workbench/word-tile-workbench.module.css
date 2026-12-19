@@ -360,8 +360,8 @@
   gap: var(--ui-space-1);
   padding: var(--ui-space-2);
   border-radius: var(--ui-radius-md);
-  background: var(--ui-color-surface-secondary);
-  border: 1px solid var(--ui-color-border-subtle);
+  background: var(--ui-color-surface-elevated);
+  border: 1px solid var(--ui-color-border);
 }
 
 .bag-stat[data-tone="vowel"] {
@@ -413,7 +413,7 @@
 
 .bag-tile[data-depleted="true"] {
   opacity: 0.38;
-  background: var(--ui-color-surface-secondary);
+  background: var(--ui-color-surface-elevated);
   color: var(--ui-color-text-secondary);
 }
 
@@ -477,8 +477,8 @@
   overflow-wrap: anywhere;
   padding: var(--ui-space-1) var(--ui-space-2);
   border-radius: var(--ui-radius-sm);
-  background: var(--ui-color-surface-secondary);
-  border: 1px solid var(--ui-color-border-subtle);
+  background: var(--ui-color-surface-elevated);
+  border: 1px solid var(--ui-color-border);
 }
 
 .bag-word-text {
