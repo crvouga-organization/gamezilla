@@ -25,7 +25,7 @@ import {
 
 import { createMemo, createSignal, Show } from 'solid-js';
 import type { Classroom } from './classroom';
-import type { GameLesson } from './lesson';
+import type { GameLesson, LessonStep } from './lesson';
 import {
   completedSkill,
   type LessonFilter,
@@ -175,7 +175,10 @@ function CourseContinue(props: { lesson: GameLesson; room: Classroom }) {
   );
 }
 
-function SkillCheckReview(props: { lesson: GameLesson; room: Classroom }) {
+function SkillCheckReview(props: {
+  lesson: readonly LessonStep[];
+  room: Classroom;
+}) {
   const { t } = useLingui();
   const remaining = createMemo(() =>
     props.lesson.filter(
