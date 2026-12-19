@@ -13,7 +13,22 @@ export type ProgressBarSize = 'sm' | 'md';
 
 export type ProgressSegmentState = 'done' | 'current' | 'open';
 
-const MAX_SEGMENTS = 24;
+const MAX_SEGMENTS = 40;
+
+export function condenseSegments(
+  segments: readonly ProgressSegmentState[]
+): readonly ProgressSegmentState[] {
+  if (segments.length <= MAX_SEGMENTS) return segments;
+  return Array.from({ length: MAX_SEGMENTS }, (_, bucket) => {
+    const from = Math.floor((bucket * segments.length) / MAX_SEGMENTS);
+    const to = Math.floor(((bucket + 1) * segments.length) / MAX_SEGMENTS);
+    const slice = segments.slice(from, to);
+    if (slice.every((state) => state === 'done')) return 'done' as const;
+    if (slice.some((state) => state === 'current' || state === 'done'))
+      return 'current' as const;
+    return 'open' as const;
+  });
+}
 
 export type ProgressBarProps = {
   /** Fraction completed, 0..1. */
@@ -31,7 +46,7 @@ export type ProgressBarProps = {
   tone?: ProgressBarTone | undefined;
   /** Default `md`. */
   size?: ProgressBarSize | undefined;
-  /** Distinct step states drawn as a segmented track when 1..24 items. */
+  /** Distinct step states drawn as a segmented track; long sequences are condensed. */
   segments?: readonly ProgressSegmentState[] | undefined;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
   dataSet?: ComponentDataSet | undefined;
@@ -127,10 +142,8 @@ export function ProgressBar(props: ProgressBarProps): JSX.Element {
   const { t } = useLingui();
   const value = (): number => clamp01(props.progress);
   const segments = (): readonly ProgressSegmentState[] | undefined =>
-    props.segments !== undefined &&
-    props.segments.length > 0 &&
-    props.segments.length <= MAX_SEGMENTS
-      ? props.segments
+    props.segments !== undefined && props.segments.length > 0
+      ? condenseSegments(props.segments)
       : undefined;
   const accessibleName = () =>
     props.label ?? props.accessibleLabel ?? t`Progress`;

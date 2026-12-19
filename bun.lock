@@ -4364,6 +4364,7 @@
       },
       "devDependencies": {
         "@lingui/core": "catalog:",
+        "@pkgs/auth-root-shared-ts": "workspace:*",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@pkgs/http-client-shared-ts": "workspace:*",
         "@pkgs/keyword-shared-ts": "workspace:*",

@@ -1,5 +1,5 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useLimitDecision } from '@libs/permissions-client-ts/use-can';
+import { useLimitRead } from '@libs/permissions-client-ts/use-can';
 import { LIMIT } from '@libs/permissions-shared-ts/permission-catalog';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import {
@@ -135,7 +135,7 @@ function HostingCollapse(props: {
   const engine = useSyncEngine();
   const hosted = useHostedSpaceCount();
   const spaces = useHostedSpaceIds();
-  const over = useLimitDecision(LIMIT.hostedSpaces, () =>
+  const limit = useLimitRead(LIMIT.hostedSpaces, () =>
     Math.max(0, hosted.count() - 1)
   );
   const mutationClient = useMutationClient();
@@ -157,15 +157,15 @@ function HostingCollapse(props: {
     () => {
       const online = engine.status().online;
       const ids = spaces.ids();
-      const decision = over();
       if (
         !online ||
         hosted.isLoading() ||
         spaces.isLoading() ||
-        decision.allowed ||
-        ids.length < 2
+        limit.isLoading()
       )
         return null;
+      const decision = limit.decision();
+      if (decision.allowed || ids.length < 2) return null;
       const keep = ids[0];
       const drop = spacesFromAnotherDevice(spaces.rows()).filter(
         (id) => !attempted.has(id)

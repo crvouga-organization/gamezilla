@@ -54,7 +54,7 @@ function isComplete(progress: ContentLibraryProgress | undefined): boolean {
 function packProgressSegments(
   progress: ContentLibraryProgress
 ): readonly ProgressSegmentState[] | undefined {
-  if (progress.total <= 0 || progress.total > 24) return undefined;
+  if (progress.total <= 0) return undefined;
   return Array.from({ length: progress.total }, (_, index) =>
     index < progress.completed
       ? 'done'
