@@ -1,6 +1,7 @@
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
+import { isTurnRules } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import * as z from 'zod';
 import { recordAttemptCompletion } from './attempt-completion';
@@ -124,6 +125,10 @@ export async function createContentAttempt(
     return reopenContentAttempt(ctx, args, existing, source);
   const game = contentGame(ctx.puzzleContents, source.gameId);
   requireAttemptRules(game, source.rulesVersion);
+  const rules = ctx.env.turnGames?.games.find(
+    (entry) => entry.rules.id === source.gameId
+  )?.rules;
+  if (rules && isTurnRules(rules)) await rules.prepare?.();
   const initial = game.rules.initial(source.definition);
   if (!initial.accepted)
     throw new MutationError(
