@@ -1,5 +1,7 @@
 @domain:friends
 Feature: First play and friend discovery
+  Alice wants to find people she knows through mutual friends and make her own profile easy to recognize.
+
   Scenario: A guest starts sign-in from Spaces
     Given Alice is a guest
     When Alice chooses to sign in from Spaces
@@ -8,10 +10,10 @@ Feature: First play and friend discovery
   Scenario: A mutual friend makes an introduction
     Given Alice and Bob are friends
     And Bob and Carol are friends
-    When Alice adds Carol from the suggested players
+    When Alice sends Carol a friend request from the suggested players
     Then Carol has a pending friend request from Alice
 
   Scenario: A new account chooses a recognizable profile
-    Given Alice signs up without choosing a username
+    Given Alice signs in for the first time without choosing a username
     When Alice chooses to complete her profile from Spaces
     Then Alice can edit her username

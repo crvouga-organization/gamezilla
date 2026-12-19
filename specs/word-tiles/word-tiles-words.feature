@@ -50,7 +50,7 @@ Feature: Place words on the board
 
   Rule: On a challenge table the next player can dispute every word in a play
 
-    Scenario: An invalid word is removed before any replacements are drawn
+    Scenario: An invalid word is removed before the player takes replacement tiles
       Given Alice and Bob use single challenges with Alice holding Z, Q, J, X, K, V and W
       When Alice places ZQ from h8 to i8
       And Bob challenges the play
