@@ -88,6 +88,7 @@ export function heartsRefusal(reason: string): string | undefined {
     'follow suit': t`You must follow suit with a card of the suit led.`,
     'no points on the first trick': t`Hearts and the queen of spades cannot be played on the first trick.`,
     'hearts not broken': t`Hearts are not broken yet. Lead another suit.`,
+    'wrong pass count': t`Choose the number of cards required by this table.`,
     'pass three different cards': t`A pass is exactly three different cards.`,
     'no passing now': t`There is no passing now.`,
     'choose how to score the moon': t`Choose how to score shooting the moon.`,
@@ -128,8 +129,16 @@ export function passHeadingTo(
 
 export function passInstructionTo(
   direction: PassDirection,
-  recipient: string | null
+  recipient: string | null,
+  count = 3
 ): string {
+  if (count !== 3 && direction !== 'hold') {
+    const side = passSide(direction);
+    const cards = count === 1 ? t`one card` : t`${count} cards`;
+    return recipient === null
+      ? t`Pass ${cards} to the player ${side}.`
+      : t`Pass ${cards} to ${recipient}, ${side}.`;
+  }
   if (recipient === null || direction === 'hold')
     return passInstruction(direction);
   const instructions: Readonly<Record<PassDirection, string>> = {

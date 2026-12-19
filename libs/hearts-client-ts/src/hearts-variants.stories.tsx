@@ -1,6 +1,7 @@
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
+  GameFrameOptions,
 } from '@libs/game-session-client-ts/game-frame-table.example';
 import { heartsBots } from '@libs/hearts-shared-ts/hearts-bot';
 import {
@@ -9,6 +10,7 @@ import {
   SUITS,
   writeCards,
 } from '@libs/hearts-shared-ts/hearts-cards';
+import { writeHidden } from '@libs/hearts-shared-ts/hearts-hidden';
 import {
   encodeHearts,
   INITIAL_HEARTS,
@@ -18,6 +20,7 @@ import { createSignal } from 'solid-js';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { HeartsBoard } from './hearts-board';
 import { DEAL, heldBy } from './hearts-deal.example';
+import { heartsFrame } from './hearts-frame';
 import { withPreferences } from './hearts-saved-preferences';
 import { renderHeartsTable } from './hearts-table.example';
 
@@ -275,5 +278,81 @@ export const MissedSweep: Story = {
         after: 'hearts:2:pass:25,1,0,0:-::25,1,0,0',
       },
     ],
+  },
+};
+
+export const PrivateRules: Story = {
+  render: () => {
+    const [position, setPosition] = createSignal(heartsRules.initial());
+    return (
+      <GameFrameOptions
+        options={heartsFrame.options}
+        position={position()}
+        editable={true}
+        apply={(choice) => {
+          const next = heartsRules.configuration?.apply(position(), choice);
+          if (!next) throw new Error('Invalid table option');
+          setPosition(next);
+          return Promise.resolve();
+        }}
+      />
+    );
+  },
+};
+
+export const TwoCardPass: Story = {
+  args: { position: 'hearts:1:pass:0,0,0,0:-::-:t75.p2' },
+};
+
+export const PrivateReview: Story = {
+  args: {
+    position: 'hearts:2:pass:13,4,6,3:-::13,4,6,3',
+    interactive: false,
+    hand: null,
+    privateChoices: [
+      { side: 'white', ply: 0, hand: SOUTH_HAND, commitment: '6CACTD' },
+    ],
+    replayMoves: [
+      {
+        label: 'Pass left',
+        before: heartsRules.initial(),
+        after: 'hearts:1:play:0,0,0,0:0::-',
+      },
+      {
+        label: 'Last card',
+        before: 'hearts:1:play:0,0,0,0:0::-',
+        after: 'hearts:2:pass:13,4,6,3:-::13,4,6,3',
+      },
+    ],
+  },
+};
+
+export const MatchedDeal: Story = {
+  render: (args, context) => {
+    const start = heartsRules.matchedInitial?.() ?? '';
+    const [position, setPosition] = createSignal(start);
+    return renderHeartsTable(
+      {
+        ...args,
+        get position() {
+          return position();
+        },
+        get hand() {
+          return position() === start
+            ? SOUTH_HAND
+            : SOUTH_HAND.replace('6C', '');
+        },
+        get interactive() {
+          return position() === start;
+        },
+        onAction: (card) => {
+          const result = heartsHands.resolve(start, card, writeHidden(DEAL));
+          if (!('action' in result)) return;
+          const played = heartsRules.play(start, result.action, '', []);
+          if (played) setPosition(played.position);
+        },
+      },
+      context
+    );
   },
 };

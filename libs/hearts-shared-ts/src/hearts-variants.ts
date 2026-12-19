@@ -4,6 +4,8 @@ export type HeartsPassingRule = 'cycle' | 'none';
 export type HeartsBreakingRule = 'standard' | 'qbreaks' | 't1points' | 'open';
 
 export type HeartsRulesConfig = {
+  readonly target?: number | undefined;
+  readonly passCount?: number | undefined;
   readonly format: HeartsFormat;
   readonly jackOfDiamonds: boolean;
   readonly moon: HeartsMoonRule;
@@ -44,15 +46,7 @@ export function rulesEqual(
   a: HeartsRulesConfig,
   b: HeartsRulesConfig
 ): boolean {
-  return (
-    a.format === b.format &&
-    a.jackOfDiamonds === b.jackOfDiamonds &&
-    a.moon === b.moon &&
-    a.shootTheSun === b.shootTheSun &&
-    !!a.rotateLead === !!b.rotateLead &&
-    a.passing === b.passing &&
-    a.breaking === b.breaking
-  );
+  return encodeHeartsRules(a) === encodeHeartsRules(b);
 }
 
 export function canScoreNegative(rules: HeartsRulesConfig): boolean {
@@ -72,9 +66,16 @@ const BREAKING_TOKENS: Readonly<Record<HeartsBreakingRule, string>> = {
   open: 'open',
 };
 
+function addLimits(rules: HeartsRulesConfig, tokens: string[]) {
+  if (rules.target !== undefined) tokens.push('t' + String(rules.target));
+  if ((rules.passCount ?? 3) !== 3) tokens.push('p' + String(rules.passCount));
+}
+
 export function encodeHeartsRules(rules: HeartsRulesConfig): string {
   const tokens: string[] = [];
   if (rules.format !== 'classic') tokens.push(rules.format);
+  addLimits(rules, tokens);
+
   if (rules.jackOfDiamonds) tokens.push('jd');
   const moon = MOON_TOKENS[rules.moon];
   if (moon !== '') tokens.push(moon);
@@ -103,11 +104,27 @@ const RULE_TOKENS: Readonly<
   open: (r) => ({ ...r, breaking: 'open' }),
 };
 
+function numericRule(
+  rules: HeartsRulesConfig,
+  tag: string
+): HeartsRulesConfig | null {
+  if (/^p[124]$/.test(tag))
+    return { ...rules, passCount: Number(tag.slice(1)) };
+  if (/^t[1-9][0-9]{0,2}$/.test(tag) && rules.format !== 'single')
+    return { ...rules, target: Number(tag.slice(1)) };
+  return null;
+}
+
 export function parseHeartsRules(tag: string): HeartsRulesConfig | null {
   if (tag === '') return null;
   let parsed = DEFAULT_HEARTS_RULES;
   for (const token of tag.split('.')) {
-    if (!Object.hasOwn(RULE_TOKENS, token)) return null;
+    if (!Object.hasOwn(RULE_TOKENS, token)) {
+      const next = numericRule(parsed, token);
+      if (!next) return null;
+      parsed = next;
+      continue;
+    }
     const apply = RULE_TOKENS[token];
     if (apply === undefined) return null;
     parsed = apply(parsed);
@@ -143,7 +160,10 @@ export function applyHeartsChoice(
   current: HeartsRulesConfig,
   choice: string
 ): HeartsRulesConfig | null {
-  if (!Object.hasOwn(RULE_CHOICES, choice)) return null;
+  if (choice === 'p3') return { ...current, passCount: undefined };
+  if (isHeartsFormat(choice))
+    return { ...current, format: choice, target: undefined };
+  if (!Object.hasOwn(RULE_CHOICES, choice)) return numericRule(current, choice);
   const apply = RULE_CHOICES[choice];
   return apply === undefined ? null : apply(current);
 }

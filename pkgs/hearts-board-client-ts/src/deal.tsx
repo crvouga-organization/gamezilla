@@ -15,7 +15,7 @@ import { createHeartsInput } from './input';
 export type { CardSuit };
 export type PlayingCard = CardTableCard;
 export type DealAction = CardTableAction;
-export type Passing = Pick<CardTablePass, 'label' | 'cards'>;
+export type Passing = CardTablePass;
 export type Participant = Omit<CardTableSeat, 'position'> & {
   readonly turnOffset: 0 | 1 | 2 | 3;
 };
@@ -150,6 +150,7 @@ export function HeartsDeal(props: Deal) {
       data-hearts-shell=""
       data-diamond-deck={props.diamondDeck ? 'on' : 'off'}
     >
+      <Show when={props.book}>{(book) => <Progress book={book()} />}</Show>
       <CardTable
         hearts={controls}
         label={props.label}
@@ -159,11 +160,7 @@ export function HeartsDeal(props: Deal) {
         center={props.announcement}
         centerSpokenOnly={!props.awaitingHand}
         trick={props.playingTricks}
-        pass={
-          props.pass
-            ? { label: props.pass.label, cards: props.pass.cards, size: 3 }
-            : undefined
-        }
+        pass={props.pass}
         hand={hand()}
         handLabel={props.handLabel}
         handInstruction={props.handInstruction}
@@ -173,7 +170,6 @@ export function HeartsDeal(props: Deal) {
         action={props.action}
         dataSet={{ position: props.revision }}
       />
-      <Show when={props.book}>{(book) => <Progress book={book()} />}</Show>
       <Guide guide={props.guide} />
       <Show when={props.moonChoice}>
         {(prompt) => <MoonChoiceCard testId={props.testId} prompt={prompt()} />}

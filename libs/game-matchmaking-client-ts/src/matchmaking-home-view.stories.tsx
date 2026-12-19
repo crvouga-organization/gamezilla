@@ -59,7 +59,7 @@ export const FindPlayers: Story = {
   args: {
     title: 'Hearts',
     goal: 'Take as few hearts as you can. The lowest score wins.',
-    find: { players: 4, timed: true, timeControl: '10+5' },
+    find: { players: 4, timed: false, timeControl: '5+0' },
     ratings: SPEED_RATINGS,
   },
 };

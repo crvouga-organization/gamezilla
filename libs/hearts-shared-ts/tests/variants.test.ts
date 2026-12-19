@@ -385,3 +385,46 @@ test('only a guaranteed leader may claim and the public action scores all cards'
     hands.resolve(start, 'claim', '1.2.3.4|KCKD|ACAD|KSAS|KHAH')
   ).toHaveProperty('refusal');
 });
+
+test('one to four cards per pass survive bot play, custom targets and replay', () => {
+  for (const count of [1, 2, 3, 4]) {
+    const start = configure(['p' + String(count), 't37']);
+    const hands = present(heartsRules.hands, 'hands');
+    const commit = present(hands.commit, 'pass');
+    const held = hands.hand(SUITS_DEAL, 'white');
+    expect(
+      commit.accept(start, 'white', held, held.slice(0, count * 2))
+    ).toHaveProperty('commitment');
+    expect(
+      commit.accept(start, 'white', held, held.slice(0, count * 2 + 2))
+    ).toHaveProperty('refusal');
+    const table = newTable(SUITS_DEAL, start);
+    playBots(table, createSeededRng(count).random, {
+      difficulty: count === 1 ? 'easy' : 'hard',
+    });
+    const last = present(decodeHearts(table.position), 'finished game');
+    expect(Math.max(...last.scores)).toBeGreaterThanOrEqual(37);
+    expect(finished(table)).toBe(true);
+    expect(heartsRules.replay(table.actions, table.actions.length)).toBe(
+      table.position
+    );
+    expect(setup.restart(table.position)).toBe(start);
+  }
+  for (const bad of ['p0', 'p5', 't0', 't1000', 't01'])
+    expect(setup.apply(classic, bad)).toBeNull();
+  expect(configure(['t37', 'quick'])).toBe(configure(['quick']));
+});
+
+test('the matched preset deals four private hands and completes without commitments', () => {
+  const start = present(heartsRules.matchedInitial, 'queue')();
+  const hands = present(heartsRules.hands, 'hands');
+  const rng = createSeededRng(27);
+  const table = newTable(hands.deal(start, rng.random), start);
+  expect(hands.commit?.sides(start)).toEqual([]);
+  playBots(table, rng.random);
+  expect(table.actions.some((a) => a.startsWith('pass:'))).toBe(false);
+  expect(finished(table)).toBe(true);
+  expect(heartsRules.replay(table.actions, table.actions.length)).toBe(
+    table.position
+  );
+});

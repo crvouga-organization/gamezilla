@@ -33,6 +33,7 @@ import {
   twoOfClubsSeat,
   writeHidden,
 } from './hearts-hidden';
+import { cardsPerPass } from './hearts-limits';
 import {
   configureHearts,
   decodeHearts,
@@ -60,6 +61,7 @@ import {
   moonShot,
   seatToPlay,
 } from './hearts-tricks';
+import { DEFAULT_HEARTS_RULES } from './hearts-variants';
 
 export const HEARTS_ID = 'hearts';
 export const HEARTS_REASON = 'lowest score';
@@ -270,12 +272,12 @@ function resolveClaim(
   return { refusal: 'no card is played now' };
 }
 
-function somePasses(held: readonly Card[]): readonly string[] {
-  if (held.length < 3) return [];
+function somePasses(held: readonly Card[], count: number): readonly string[] {
+  if (held.length < count) return [];
   const passes = new Set<string>();
-  for (let at = 0; at <= held.length - 3; at += 3)
-    passes.add(writeCards(held.slice(at, at + 3)));
-  passes.add(writeCards(held.slice(-3)));
+  for (let at = 0; at <= held.length - count; at += 1)
+    passes.add(writeCards(held.slice(at, at + count)));
+  passes.add(writeCards(held.slice(-count)));
   return [...passes];
 }
 
@@ -287,10 +289,14 @@ function acceptPass(
 ): CommitmentAcceptance {
   const held = parseCards(hand);
   const cards = parseCards(commitment);
-  if (decodeHearts(text)?.phase !== 'pass' || held === null)
+  const position = decodeHearts(text);
+  if (position?.phase !== 'pass' || held === null)
     return { refusal: 'no passing now' };
-  if (cards === null || cards.length !== 3)
-    return { refusal: 'pass three different cards' };
+  const count = cardsPerPass(positionRules(position));
+  if (cards === null || cards.length !== count)
+    return {
+      refusal: count === 3 ? 'pass three different cards' : 'wrong pass count',
+    };
   if (!cards.every((card) => held.includes(card)))
     return { refusal: 'not your card' };
   return { commitment: writeCards(cards) };
@@ -308,7 +314,7 @@ function resolvePasses(
   const rules = positionRules(position);
   const given = HEARTS_SIDES.map((side) => {
     const cards = parseCards(commitments[side] ?? '');
-    if (cards === null || cards.length !== 3)
+    if (cards === null || cards.length !== cardsPerPass(rules))
       throw new Error(`${side} has no pass to resolve`);
     return cards;
   });
@@ -346,7 +352,8 @@ export const heartsHands: DealtHandsRules = {
     if (position.phase === 'moon') return ['moon:add', 'moon:sub'];
     const held = parseCards(hand);
     if (held === null) return [];
-    if (position.phase === 'pass') return somePasses(held);
+    if (position.phase === 'pass')
+      return somePasses(held, cardsPerPass(positionRules(position)));
     const seat = seatToPlay(position);
     return seat === null ? [] : legalCards(position, seat, held);
   },
@@ -401,6 +408,14 @@ export const heartsRules: GameRules = {
   },
   recognizes: (position) => decodeHearts(position) !== null,
   initial: () => encodeHearts(INITIAL_HEARTS),
+  matchedInitial: () =>
+    encodeHearts(
+      initialHearts({
+        ...DEFAULT_HEARTS_RULES,
+        passing: 'none',
+        rotateLead: true,
+      })
+    ),
   play(text, action, history) {
     const position = decodeHearts(text);
     if (position === null || position.phase === 'done') return null;

@@ -21,7 +21,7 @@ Feature: Play Hearts with people or against bots
       Then every player has played 13 cards and the first deal is scored
       And the second deal is dealt, passing to the right
 
-  Rule: Hearts is played in game sessions, and nobody is paired up for it
+  Rule: Hearts is played in game sessions, and people can also join a four-player queue
 
     Background:
       Given Hearts is the game of Alice's space
@@ -30,9 +30,9 @@ Feature: Play Hearts with people or against bots
       When Alice opens the game's choices
       Then Alice is offered game sessions of Hearts
 
-    Scenario: Hearts does not offer pairing people up
+    Scenario: Hearts offers a four-player match without passing
       When Alice opens the game's choices
-      Then pairing people up is not offered for Hearts
+      Then pairing people up is offered for Hearts
 
   Rule: A rematch makes each person the next player clockwise and begins again from 0, passing to the left
     No counter-example: a rematch never carries over a score or the passing direction.

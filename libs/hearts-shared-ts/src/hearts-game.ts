@@ -47,20 +47,24 @@ export const heartsGameShared = defineGame({
   capabilities: {
     'vs-human': {},
     'vs-bot': { bots: heartsBots },
+    matchmaking: {
+      namespace: 'hearts/',
+      notice: { side: heartsSideLabel, ending: () => undefined },
+    },
     history: { record: heartsRecord },
   },
   turnAutomation: {
     choose: (position, random, hand, strength = 'medium') =>
       chooseHeartsDecision(position, strength, random, hand),
     async perform(ui, board, action) {
-      if (action === 'moon:add' || action === 'moon:sub') {
+      if (action.startsWith('moon:')) {
         const target = ui.get(`${board}-${action.replace(':', '-')}`);
         await target.wait('enabled');
         await target.tap();
         return;
       }
       const cards = parseCards(action) ?? [];
-      if (cards.length <= 1) {
+      if (cards.length <= 1 && !(await ui.get(`${board}-pass`).isVisible())) {
         for (const card of cards) {
           const target = ui.get(`${board}-card-${card}`);
           await target.wait('enabled');

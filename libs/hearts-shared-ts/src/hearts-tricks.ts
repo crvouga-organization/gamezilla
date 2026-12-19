@@ -10,6 +10,7 @@ import {
   rankOf,
   suitOf,
 } from './hearts-cards';
+import { scoreLimit } from './hearts-limits';
 import {
   type HeartsFormat,
   type HeartsPosition,
@@ -229,9 +230,11 @@ export function matchOver(
     typeof rulesOrFormat === 'string'
       ? rulesOrFormat
       : (rulesOrFormat?.format ?? 'classic');
-  return (
-    format === 'single' || scores.some((score) => score >= targetScore(format))
-  );
+  const limit =
+    typeof rulesOrFormat === 'object'
+      ? scoreLimit(rulesOrFormat)
+      : targetScore(format);
+  return format === 'single' || scores.some((score) => score >= limit);
 }
 
 export function lowestSeats(scores: readonly number[]): readonly Seat[] {

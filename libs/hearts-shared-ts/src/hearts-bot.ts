@@ -14,6 +14,7 @@ import {
   suitOf,
   writeCards,
 } from './hearts-cards';
+import { cardsPerPass } from './hearts-limits';
 import {
   decodeHearts,
   type HeartsPosition,
@@ -53,11 +54,15 @@ function danger(card: Card, hand: readonly Card[]): number {
   return (suit === 'H' ? 20 : 0) + rank * 4 + (shortSuit ? 15 : 0);
 }
 
-function passThree(hand: readonly Card[], random: () => number): string {
+function rankPass(
+  count: number,
+  hand: readonly Card[],
+  random: () => number
+): string {
   const ranked = [...hand]
     .map((card) => ({ card, score: danger(card, hand) + random() }))
     .sort((a, b) => b.score - a.score);
-  return writeCards(ranked.slice(0, 3).map((entry) => entry.card));
+  return writeCards(ranked.slice(0, count).map((entry) => entry.card));
 }
 
 function winningCard(position: HeartsPosition): Card | null {
@@ -200,10 +205,12 @@ export function chooseHeartsDecision(
     return chooseMoonOption(position, difficulty, random);
   const held = hand === null ? null : parseCards(hand);
   if (held === null) return null;
-  if (position.phase === 'pass')
+  if (position.phase === 'pass') {
+    const count = cardsPerPass(positionRules(position));
     return difficulty === 'easy'
-      ? writeCards(shuffled(held, random).slice(0, 3))
-      : passThree(held, random);
+      ? writeCards(shuffled(held, random).slice(0, count))
+      : rankPass(count, held, random);
+  }
   return playDecision(position, held, difficulty, random);
 }
 function playDecision(
