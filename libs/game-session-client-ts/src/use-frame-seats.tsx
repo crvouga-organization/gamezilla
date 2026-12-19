@@ -221,7 +221,7 @@ function useSeatChoices(model: GameSessionScreenModel) {
       invitees: model.canInvite()
         ? model.members().map((person) => ({
             person,
-            plainName: '',
+            plainName: model.inviteeNames().get(person) ?? '',
             disabled: game.sides.some((other) => game[other].person === person),
           }))
         : null,
@@ -238,7 +238,11 @@ export function useFrameOpponents(
     return model
       .members()
       .filter((person) => person !== me)
-      .map((person) => ({ person, plainName: '', disabled: false }));
+      .map((person) => ({
+        person,
+        plainName: model.inviteeNames().get(person) ?? '',
+        disabled: false,
+      }));
   });
 }
 

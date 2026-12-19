@@ -7,7 +7,8 @@ import {
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import { Show } from 'solid-js';
+import { FriendInvitees } from './friend-invitees';
 import {
   createFrameChoices,
   FrameChoiceRow,
@@ -93,7 +94,10 @@ function InviteeRows(props: {
 }): JSX.Element {
   const side = () => props.session.seat.side;
   return (
-    <For each={props.session.offered.invitees ?? []}>
+    <FriendInvitees
+      listed={props.session.offered.invitees ?? []}
+      testId={`game-session-${side()}-search`}
+    >
       {(invitee) => (
         <PlayFriendPersonRow
           choices={props.session.choices}
@@ -120,7 +124,7 @@ function InviteeRows(props: {
           }
         />
       )}
-    </For>
+    </FriendInvitees>
   );
 }
 

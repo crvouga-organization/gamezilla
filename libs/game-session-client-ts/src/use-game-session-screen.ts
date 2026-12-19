@@ -19,6 +19,7 @@ import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
 import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
 import { useShownInMode } from '@libs/spaces-client-ts/use-mode-visit';
 import { useSpaceDecision } from '@libs/spaces-client-ts/use-space-decision';
+import { useSpacePeople } from '@libs/spaces-client-ts/use-space-people';
 import {
   useSpaceRoomSelector,
   useSpaceRoomStatusField,
@@ -278,7 +279,16 @@ function useGameSessionPresence(current: Accessor<GameSession | null>) {
   const sharedAvailable = useSpaceRoomSelector(GameSessionAvailableAttr.from);
   const connected = useSpaceConnected();
   useGameSessionProfiles(current, members);
-  return { members, away, sharedAvailable, connected };
+  const people = useSpacePeople(() => {
+    const table = current();
+    if (table && table.status !== 'configuring' && !gameSessionTerminal(table))
+      return [];
+    return members().length >= 5 ? members() : [];
+  });
+  const inviteeNames = createMemo(
+    () => new Map(people().map((p) => [p.id, p.name]))
+  );
+  return { members, away, sharedAvailable, connected, inviteeNames };
 }
 
 function useGameSessionWorkflow(args: {

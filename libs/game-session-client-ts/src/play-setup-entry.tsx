@@ -14,8 +14,9 @@ import {
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { ClockTimeFields, validClock } from './clock-time-fields';
+import { FriendInvitees } from './friend-invitees';
 import { createFrameChoices } from './game-frame-choice';
 import { FrameLobbyPage } from './game-frame-shell';
 import type { FrameInvitee } from './game-frame-view-types';
@@ -83,7 +84,7 @@ function Opponents(
           />
         }
       >
-        <For each={props.listed}>
+        <FriendInvitees listed={props.listed} testId="play-friend-search">
           {(invitee) => (
             <PlayFriendPersonRow
               choices={choices}
@@ -100,7 +101,7 @@ function Opponents(
               }
             />
           )}
-        </For>
+        </FriendInvitees>
       </Show>
     </Collection>
   );
