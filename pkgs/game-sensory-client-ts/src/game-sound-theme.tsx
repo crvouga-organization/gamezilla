@@ -291,7 +291,28 @@ function selectCueArc(
   const keepLaunch =
     launch.length > 0 &&
     (beats.length > 0 || top.some((cue) => LAUNCH_CONSEQUENCE_CUES.has(cue)));
-  return [...(keepLaunch ? launch : []), ...beats, ...top];
+  return [
+    ...(keepLaunch ? launch : []),
+    ...beats,
+    ...top,
+    ...resultRatings(top, seen, timers),
+  ];
+}
+
+function resultRatings(
+  top: readonly GameCue[],
+  seen: ReadonlySet<GameCue>,
+  timers: Timers | undefined
+): GameCue[] {
+  if (
+    !timers ||
+    !top.some((cue) => cue === 'win' || cue === 'lose' || cue === 'draw')
+  )
+    return [];
+  return [...seen].filter(
+    (cue) =>
+      (cue === 'rating-loss' || cue === 'rating-gain') && !top.includes(cue)
+  );
 }
 
 export function createGameCuePort(args: {
