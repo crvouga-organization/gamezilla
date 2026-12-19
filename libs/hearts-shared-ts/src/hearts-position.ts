@@ -1,27 +1,40 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type Card, distinctCards, parseCards } from './hearts-cards';
+import { scoreLimit } from './hearts-limits';
 import { RememberedReads } from './hearts-read-cache';
+import {
+  applyHeartsChoice,
+  canScoreNegative,
+  DEFAULT_HEARTS_RULES,
+  encodeHeartsRules,
+  type HeartsFormat,
+  type HeartsRulesConfig,
+  isHeartsFormat,
+  MATCH_TARGET,
+  parseHeartsRules,
+  rulesEqual,
+  targetScore,
+} from './hearts-variants';
+
+export {
+  type HeartsFormat,
+  type HeartsRulesConfig,
+  isHeartsFormat,
+  MATCH_TARGET,
+  targetScore,
+};
 
 export const HEARTS_SIDES = ['white', 'black', 'red', 'blue'] as const;
 export type HeartsSide = (typeof HEARTS_SIDES)[number];
 export type Seat = 0 | 1 | 2 | 3;
 export const SEATS: readonly Seat[] = [0, 1, 2, 3];
 
-export type HeartsPhase = 'pass' | 'play' | 'done';
-export const MATCH_TARGET = 100;
-
-export type HeartsFormat = 'classic' | 'single' | 'spot';
-export function isHeartsFormat(value: string): value is HeartsFormat {
-  return value === 'classic' || value === 'single' || value === 'spot';
-}
-
-export function targetScore(format: HeartsFormat = 'classic'): number {
-  return format === 'spot' ? 500 : MATCH_TARGET;
-}
+export type HeartsPhase = 'pass' | 'play' | 'moon' | 'done';
 
 export type HeartsPosition = {
   readonly format?: HeartsFormat | undefined;
+  readonly rules?: HeartsRulesConfig | undefined;
   readonly deal: number;
   readonly phase: HeartsPhase;
   readonly scores: readonly number[];
@@ -31,9 +44,19 @@ export type HeartsPosition = {
 };
 
 const PREFIX = 'hearts';
-const SCORE = /^(0|[1-9][0-9]{0,3})$/;
+const NON_NEGATIVE_SCORE = /^(0|[1-9][0-9]{0,3})$/;
+const SIGNED_SCORE = /^(0|-?[1-9][0-9]{0,3})$/;
 const DEAL = /^[1-9][0-9]*$/;
-const PHASES: readonly HeartsPhase[] = ['pass', 'play', 'done'];
+const PHASES: readonly HeartsPhase[] = ['pass', 'play', 'moon', 'done'];
+
+export function positionRules(
+  position: Pick<HeartsPosition, 'format' | 'rules'>
+): HeartsRulesConfig {
+  if (position.rules !== undefined) return position.rules;
+  if (position.format !== undefined && position.format !== 'classic')
+    return { ...DEFAULT_HEARTS_RULES, format: position.format };
+  return DEFAULT_HEARTS_RULES;
+}
 
 export function seatAt(index: number): Seat | undefined {
   return SEATS[index];
@@ -58,9 +81,10 @@ export function seatAfter(seat: Seat, steps: number): Seat {
   );
 }
 
-function parseScores(text: string): number[] | null {
+function parseScores(text: string, allowNegative: boolean): number[] | null {
+  const pattern = allowNegative ? SIGNED_SCORE : NON_NEGATIVE_SCORE;
   const parts = text.split(',');
-  if (parts.length !== 4 || !parts.every((part) => SCORE.test(part)))
+  if (parts.length !== 4 || !parts.every((part) => pattern.test(part)))
     return null;
   return parts.map(Number);
 }
@@ -74,54 +98,92 @@ function inPlay(position: HeartsPosition): boolean {
   return (
     position.lead !== null &&
     position.plays.length < 52 &&
-    (position.plays.length === 0 || position.plays[0] === '2C')
+    (position.plays.length === 0 ||
+      positionRules(position).rotateLead === true ||
+      position.plays[0] === '2C')
   );
 }
 
-function validSingle(position: HeartsPosition): boolean {
-  if (position.deal !== 1) return false;
-  if (position.phase === 'done') return completeSingle(position);
-  if (position.scores.some((score) => score !== 0) || position.last !== null)
-    return false;
-  if (position.phase === 'play') return inPlay(position);
-  return position.lead === null && position.plays.length === 0;
+function inMoonChoice(position: HeartsPosition): boolean {
+  const rules = positionRules(position);
+  return (
+    rules.moon === 'choice' &&
+    position.lead !== null &&
+    position.plays.length === 52 &&
+    (positionRules(position).rotateLead === true || position.plays[0] === '2C')
+  );
+}
+
+function validSingleScores(
+  scores: readonly number[],
+  rules: HeartsRulesConfig
+): boolean {
+  if (canScoreNegative(rules)) return true;
+  const sum = scores.reduce((a, b) => a + b, 0);
+  if (sum === 26) return true;
+  if (sum === 78) return scores.every((score) => score === 0 || score === 26);
+  return (
+    rules.shootTheSun &&
+    sum === 156 &&
+    scores.every((score) => score === 0 || score === 52)
+  );
 }
 
 function completeSingle(position: HeartsPosition): boolean {
-  const sum = position.scores.reduce((a, b) => a + b, 0);
-  const validScore =
-    sum === 26 ||
-    (sum === 78 &&
-      position.scores.every((score) => score === 0 || score === 26));
+  const rules = positionRules(position);
   return (
-    validScore &&
+    validSingleScores(position.scores, rules) &&
     position.lead !== null &&
     position.plays.length === 52 &&
-    position.plays[0] === '2C' &&
+    (positionRules(position).rotateLead === true ||
+      position.plays[0] === '2C') &&
     position.last !== null &&
     position.scores.every((score, i) => score === position.last?.[i])
   );
 }
 
-function consistent(position: HeartsPosition): boolean {
-  if (position.deal < 1 || position.deal > 9999) return false;
-  if (position.format === 'single') return validSingle(position);
-  const over = position.scores.some(
-    (score) => score >= targetScore(position.format)
+function validSingle(position: HeartsPosition): boolean {
+  const rules = positionRules(position);
+  if (position.deal !== 1) return false;
+  if (position.phase === 'done') return completeSingle(position);
+  if (position.scores.some((score) => score !== 0) || position.last !== null)
+    return false;
+  if (position.phase === 'moon') return inMoonChoice(position);
+  if (position.phase === 'play') return inPlay(position);
+  return (
+    rules.passing !== 'none' &&
+    position.lead === null &&
+    position.plays.length === 0
   );
-  if (over !== (position.phase === 'done')) return false;
+}
+
+function consistentPhase(
+  position: HeartsPosition,
+  rules: HeartsRulesConfig
+): boolean {
+  if (position.phase === 'moon') return inMoonChoice(position);
   if (position.phase === 'play') return inPlay(position);
   const idle = position.lead === null && position.plays.length === 0;
   return position.phase === 'pass'
-    ? idle && (position.deal - 1) % 4 !== 3
+    ? idle && rules.passing !== 'none' && (position.deal - 1) % 4 !== 3
     : idle;
+}
+
+function consistent(position: HeartsPosition): boolean {
+  const rules = positionRules(position);
+  if (position.deal < 1 || position.deal > 9999) return false;
+  if (rules.format === 'single') return validSingle(position);
+  const over = position.scores.some((score) => score >= scoreLimit(rules));
+  return (
+    over === (position.phase === 'done') && consistentPhase(position, rules)
+  );
 }
 
 function fieldsOf(text: string): readonly string[] | null {
   const parts = text.split(':');
   if (parts[0] !== PREFIX) return null;
   if (parts.length === 7) return parts;
-  return parts.length === 8 && (parts[7] === 'single' || parts[7] === 'spot')
+  return parts.length === 8 && parseHeartsRules(parts[7] ?? '') !== null
     ? parts
     : null;
 }
@@ -130,10 +192,20 @@ function phaseNamed(text: string): HeartsPhase | undefined {
   return PHASES.find((phase) => phase === text);
 }
 
-function formatField(
-  format: string | undefined
-): Pick<HeartsPosition, 'format'> {
-  return format === 'single' || format === 'spot' ? { format } : {};
+function rulesFields(
+  rules: HeartsRulesConfig
+): Pick<HeartsPosition, 'format' | 'rules'> {
+  if (rulesEqual(rules, DEFAULT_HEARTS_RULES)) return {};
+  return rules.format === 'classic'
+    ? { rules }
+    : { format: rules.format, rules };
+}
+
+function parseLastScores(
+  text: string,
+  allowNegative: boolean
+): number[] | null | undefined {
+  return text === '-' ? null : (parseScores(text, allowNegative) ?? undefined);
 }
 
 function positionFrom(parts: readonly string[]): HeartsPosition | null {
@@ -145,19 +217,28 @@ function positionFrom(parts: readonly string[]): HeartsPosition | null {
     lead = '',
     plays = '',
     last = '',
+    tag,
   ] = parts;
 
+  const rules =
+    tag === undefined ? DEFAULT_HEARTS_RULES : parseHeartsRules(tag);
+  if (rules === null || !DEAL.test(deal)) return null;
+  const allowNegative = canScoreNegative(rules);
   const phase = phaseNamed(phaseText);
-  const cumulative = parseScores(scores);
+  const cumulative = parseScores(scores, allowNegative);
   const leader = parseLead(lead);
   const played = parseCards(plays);
-  const previous = last === '-' ? null : parseScores(last);
-  if (!DEAL.test(deal) || phase === undefined || cumulative === null)
+  const previous = parseLastScores(last, allowNegative);
+  if (
+    phase === undefined ||
+    cumulative === null ||
+    leader === undefined ||
+    played === null ||
+    previous === undefined
+  )
     return null;
-  if (leader === undefined || played === null) return null;
-  if (last !== '-' && previous === null) return null;
   const position: HeartsPosition = {
-    ...formatField(parts[7]),
+    ...rulesFields(rules),
     deal: Number(deal),
     phase,
     scores: cumulative,
@@ -177,27 +258,35 @@ export function decodeHearts(text: string): HeartsPosition | null {
   return READS.read(text);
 }
 
-function writableScores(scores: readonly number[]): boolean {
+function writableScores(
+  scores: readonly number[],
+  allowNegative: boolean
+): boolean {
+  const min = allowNegative ? -9999 : 0;
   return (
     scores.length === 4 &&
     scores.every(
-      (score) => Number.isInteger(score) && score >= 0 && score < 1e4
+      (score) => Number.isInteger(score) && score >= min && score < 1e4
     )
   );
 }
 
 function readsBack(position: HeartsPosition): boolean {
+  const rules = positionRules(position);
+  const allowNegative = canScoreNegative(rules);
   return (
     PHASES.includes(position.phase) &&
     Number.isInteger(position.deal) &&
-    writableScores(position.scores) &&
-    (position.last === null || writableScores(position.last)) &&
+    writableScores(position.scores, allowNegative) &&
+    (position.last === null || writableScores(position.last, allowNegative)) &&
     distinctCards(position.plays) &&
     consistent(position)
   );
 }
 
 export function encodeHearts(position: HeartsPosition): string {
+  const rules = positionRules(position);
+  const tag = encodeHeartsRules(rules);
   const text = [
     PREFIX,
     String(position.deal),
@@ -206,15 +295,11 @@ export function encodeHearts(position: HeartsPosition): string {
     position.lead === null ? '-' : String(position.lead),
     position.plays.join(''),
     position.last === null ? '-' : position.last.join(','),
-    ...(position.format && position.format !== 'classic'
-      ? [position.format]
-      : []),
+    ...(tag === '' ? [] : [tag]),
   ].join(':');
   if (readsBack(position))
     READS.remember(text, {
-      ...(position.format && position.format !== 'classic'
-        ? { format: position.format }
-        : {}),
+      ...rulesFields(rules),
       deal: position.deal,
       phase: position.phase,
       scores: [...position.scores],
@@ -246,8 +331,12 @@ export function passDirection(deal: number): PassDirection {
   return present(DIRECTIONS[(deal - 1) % 4], 'DIRECTIONS[(deal - 1) % 4]');
 }
 
-export function passTarget(seat: Seat, deal: number): Seat {
-  const direction = passDirection(deal);
+export function passTarget(
+  seat: Seat,
+  deal: number,
+  rules?: HeartsRulesConfig
+): Seat {
+  const direction = rules?.passing === 'none' ? 'hold' : passDirection(deal);
   return seatAfter(
     seat,
     direction === 'left'
@@ -261,18 +350,25 @@ export function passTarget(seat: Seat, deal: number): Seat {
 }
 
 export function initialHearts(
-  format: HeartsFormat = 'classic'
+  rulesOrFormat: HeartsFormat | HeartsRulesConfig = 'classic'
 ): HeartsPosition {
-  return format === 'classic' ? INITIAL_HEARTS : { ...INITIAL_HEARTS, format };
+  const rules =
+    typeof rulesOrFormat === 'string'
+      ? { ...DEFAULT_HEARTS_RULES, format: rulesOrFormat }
+      : rulesOrFormat;
+  if (rulesEqual(rules, DEFAULT_HEARTS_RULES)) return INITIAL_HEARTS;
+  return {
+    ...INITIAL_HEARTS,
+    ...rulesFields(rules),
+    ...(rules.passing === 'none' ? { phase: 'play' as const, lead: 0 } : {}),
+  };
 }
 
 export function configureHearts(text: string, choice: string): string | null {
   const position = decodeHearts(text);
-  if (
-    !position ||
-    !isHeartsFormat(choice) ||
-    text !== encodeHearts(initialHearts(position.format))
-  )
-    return null;
-  return encodeHearts(initialHearts(choice));
+  if (position === null) return null;
+  const current = positionRules(position);
+  if (text !== encodeHearts(initialHearts(current))) return null;
+  const next = applyHeartsChoice(current, choice);
+  return next === null ? null : encodeHearts(initialHearts(next));
 }

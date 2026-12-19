@@ -3,14 +3,18 @@ import {
   type Card,
   cardPoints,
   parseCards,
+  rankOf,
+  SUITS,
   suitOf,
 } from '@libs/hearts-shared-ts/hearts-cards';
+import { cardsPerPass } from '@libs/hearts-shared-ts/hearts-limits';
 import {
   decodeHearts,
-  type HeartsFormat,
   type HeartsPosition,
+  type HeartsRulesConfig,
   passDirection,
   passTarget,
+  positionRules,
   type Seat,
   seatAfter,
   seatAt,
@@ -21,6 +25,7 @@ import {
   cardRefusal,
   heartsBroken,
   lowestSeats,
+  moonShot,
   playedBy,
   seatToPlay,
   takenPoints,
@@ -63,8 +68,8 @@ function shownTrick(position: HeartsPosition) {
   return tricks.at(-1) ?? null;
 }
 
-function trickPoints(cards: readonly Card[], format?: HeartsFormat): number {
-  return cards.reduce((sum, card) => sum + cardPoints(card, format), 0);
+function trickPoints(cards: readonly Card[], rules: HeartsRulesConfig): number {
+  return cards.reduce((sum, card) => sum + cardPoints(card, rules), 0);
 }
 
 export type TableView = {
@@ -73,6 +78,7 @@ export type TableView = {
 
 export type HandView = {
   readonly penaltyMarks: boolean;
+  readonly highFirst?: boolean;
   readonly playableFirst: boolean;
   readonly confirmPlay: boolean;
 };
@@ -94,8 +100,9 @@ function seatFacts(
   return facts;
 }
 
-function trickGain(cards: readonly Card[], format?: HeartsFormat): string {
-  const points = trickPoints(cards, format);
+function trickGain(cards: readonly Card[], rules: HeartsRulesConfig): string {
+  const points = trickPoints(cards, rules);
+  if (points < 0) return t`This trick ${points}`;
   return t`This trick +${points}`;
 }
 
@@ -143,7 +150,7 @@ export function tableSeats(
       won: taker === seat ? t`Took it` : undefined,
       gain:
         taker === seat && trick
-          ? trickGain(trick.cards, position.format)
+          ? trickGain(trick.cards, positionRules(position))
           : undefined,
       testId: `${board.testId}-seat-${side}`,
     };
@@ -205,8 +212,10 @@ export function passRecipient(
 ): string | null {
   const decoded = decodeHearts(position);
   if (viewer === null || decoded === null) return null;
-  if (passDirection(decoded.deal) === 'hold') return null;
-  const target = passTarget(seatOfSide(viewer), decoded.deal);
+  const rules = positionRules(decoded);
+  if (rules.passing === 'none' || passDirection(decoded.deal) === 'hold')
+    return null;
+  const target = passTarget(seatOfSide(viewer), decoded.deal, rules);
   return playerName(sideOfSeat(target), nameOf);
 }
 
@@ -215,7 +224,15 @@ export function heartsWaiting(
   nameOf: GamePlayerName
 ): string | undefined {
   const position = decodeHearts(board.position);
-  if (board.hand === null || position?.phase !== 'play') return undefined;
+  if (board.hand === null) return undefined;
+  if (position?.phase === 'moon') {
+    const shooter = seatToPlay(position);
+    if (shooter === null || shooter === seatOfSide(board.orientation))
+      return undefined;
+    const who = playerName(sideOfSeat(shooter), nameOf);
+    return t`Waiting for ${who} to choose how to score the moon.`;
+  }
+  if (position?.phase !== 'play') return undefined;
   const deciding = seatToPlay(position);
   if (deciding === null || deciding === seatOfSide(board.orientation))
     return undefined;
@@ -238,9 +255,11 @@ function passCenter(
   summary: string
 ): string {
   const progress = passingProgress(view.board.committed, view.nameOf);
+  const rules = positionRules(position);
   const instruction = passInstructionTo(
-    passDirection(position.deal),
-    passRecipient(view.board.position, view.viewer, view.nameOf)
+    rules.passing === 'none' ? 'hold' : passDirection(position.deal),
+    passRecipient(view.board.position, view.viewer, view.nameOf),
+    cardsPerPass(rules)
   );
   const now =
     view.board.commitment === null
@@ -266,13 +285,20 @@ function trickWonCenter(
 ): string {
   const outcome = trickOutcome(view, winner, winning);
   if (!view.boardDetail) return outcome;
-  const detail = plural(
-    trickPoints(trick.cards, decodeHearts(view.board.position)?.format),
-    {
-      one: 'This trick added # deal point.',
-      other: 'This trick added # deal points.',
-    }
+  const decoded = decodeHearts(view.board.position);
+  const points = trickPoints(
+    trick.cards,
+    decoded === null
+      ? positionRules({ format: 'classic' })
+      : positionRules(decoded)
   );
+  const detail =
+    points < 0
+      ? t`This trick subtracted ${Math.abs(points)} deal points.`
+      : plural(points, {
+          one: 'This trick added # deal point.',
+          other: 'This trick added # deal points.',
+        });
   return `${outcome} ${detail}`;
 }
 
@@ -308,6 +334,20 @@ function playCenter(
   return trickWonCenter(view, trick, winner, winning);
 }
 
+function moonCenter(view: CenterView, position: HeartsPosition): string {
+  const shot = moonShot(position);
+  if (shot === null) return '';
+  const who = playerName(sideOfSeat(shot.shooter), view.nameOf);
+  const isViewer = sideOfSeat(shot.shooter) === view.viewer;
+  if (shot.kind === 'sun')
+    return isViewer
+      ? t`You shot the sun! Choose how to score it.`
+      : t`${who} shot the sun and is choosing how to score it.`;
+  return isViewer
+    ? t`You shot the moon! Choose how to score it.`
+    : t`${who} shot the moon and is choosing how to score it.`;
+}
+
 export function tableCenter(
   board: Pick<GameBoardProps, 'position' | 'commitment' | 'committed'>,
   viewer: GameSide | null,
@@ -318,14 +358,21 @@ export function tableCenter(
   if (position === null) return '';
   if (position.phase === 'done') return finalResult(position, nameOf);
   const view: CenterView = { board, viewer, nameOf, boardDetail };
+  if (position.phase === 'moon') return moonCenter(view, position);
   const summary = lastDeal(position, nameOf);
   if (position.phase === 'pass') return passCenter(view, position, summary);
   return playCenter(view, position, summary);
 }
 
-function penaltyValue(card: Card, format?: HeartsFormat) {
-  const points = cardPoints(card, format);
+function penaltyValue(card: Card, rules: HeartsRulesConfig) {
+  const points = cardPoints(card, rules);
   if (points === 0) return undefined;
+  if (points < 0)
+    return {
+      kind: 'bonus' as const,
+      value: points,
+      label: t`${points} bonus points`,
+    };
   return {
     kind: 'penalty' as const,
     value: points,
@@ -334,6 +381,17 @@ function penaltyValue(card: Card, format?: HeartsFormat) {
       other: '# penalty points',
     }),
   };
+}
+
+function highFirst(a: Card, b: Card): number {
+  return (
+    SUITS.indexOf(suitOf(a)) - SUITS.indexOf(suitOf(b)) || rankOf(b) - rankOf(a)
+  );
+}
+
+function orderedHand(hand: string | null, view: HandView) {
+  const held = parseCards(hand ?? '') ?? [];
+  return view.highFirst ? held.sort(highFirst) : held;
 }
 
 export function handCards(
@@ -349,7 +407,7 @@ export function handCards(
   }
 ) {
   const position = decodeHearts(board.position);
-  const held = parseCards(board.hand ?? '') ?? [];
+  const held = orderedHand(board.hand, view);
   const passing = position?.phase === 'pass';
   const passed = parseCards(board.commitment ?? '') ?? [];
   const chosen = board.commitment === null ? selected : passed;
@@ -361,13 +419,15 @@ export function handCards(
     return reason === null ? undefined : heartsRefusal(reason);
   };
   const selecting = passing || view.confirmPlay;
+  const rules =
+    position === null
+      ? positionRules({ format: 'classic' })
+      : positionRules(position);
   const cards = held.map((card) => {
     const reason = refusal(card);
     return {
       ...tableCard(card),
-      result: view.penaltyMarks
-        ? penaltyValue(card, position?.format)
-        : undefined,
+      result: view.penaltyMarks ? penaltyValue(card, rules) : undefined,
       enabled: passing
         ? board.interactive && board.commitment === null
         : board.interactive && reason === undefined,
