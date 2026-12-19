@@ -12,4 +12,5 @@ Feature: Going back from a Classic Quoridor game
       Then Alice moves to e2 and sees the bot reply
       When Alice goes back from playing Classic Quoridor and is asked whether to resign
       And Alice confirms she wants to resign and go back
+      And Alice returns from the Classic Quoridor setup
       Then Alice sees the game's choices in the same space
