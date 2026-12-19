@@ -162,3 +162,50 @@ test('inline deferred slots with an explicit empty fallback never render the rou
     ).toBeInTheDocument()
   );
 });
+
+function renderSlotUnderErrorBoundary(
+  load: () => Promise<{ readonly Screen: typeof Screen }>,
+  optional: boolean
+): void {
+  const Slot = deferredComponent(load, 'Screen', {
+    fallback: () => <Observation>Slot placeholder</Observation>,
+    optional,
+  });
+  render(() => (
+    <Errored
+      fallback={(error) => (
+        <Observation>{`Crashed: ${errorMessage(error())}`}</Observation>
+      )}
+    >
+      <Slot name="Miniplayer" />
+    </Errored>
+  ));
+}
+
+describe('optional deferred slot', () => {
+  test('a slot code download that fails keeps the fallback instead of crashing the app', async () => {
+    const module = controlledModule();
+    renderSlotUnderErrorBoundary(module.load, true);
+    module.fail(new Error('Importing a module script failed.'));
+    await waitFor(() => expect(module.attempts()).toBe(1));
+    for (let turn = 0; turn < 5; turn++) await Promise.resolve();
+    expect(screen.queryByText(/Crashed/)).toBeNull();
+    expect(screen.getByText('Slot placeholder')).toBeInTheDocument();
+  });
+
+  test('a download that fails in a required slot still reaches the error boundary', async () => {
+    const module = controlledModule();
+    renderSlotUnderErrorBoundary(module.load, false);
+    module.fail(new Error('Importing a module script failed.'));
+    expect(
+      await screen.findByText('Crashed: Importing a module script failed.')
+    ).toBeInTheDocument();
+  });
+
+  test('an optional slot still reports errors that are not download failures', async () => {
+    const module = controlledModule();
+    renderSlotUnderErrorBoundary(module.load, true);
+    module.fail(new Error('Boom'));
+    expect(await screen.findByText('Crashed: Boom')).toBeInTheDocument();
+  });
+});
