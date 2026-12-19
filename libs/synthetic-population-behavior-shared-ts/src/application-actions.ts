@@ -121,6 +121,10 @@ export async function configureProfile(
   if (!(await driver.get(Handles.profileEditAvatar).isVisible()))
     await driver.get(Handles.profileEdit).tap();
   await configureAvatar(driver, profile.avatar);
+  await driver.get(Handles.profileEditAvatar).wait('visible', SIGN_IN_WAIT);
+  await driver.get(Handles.navBack).tap();
+  await driver.get(Handles.tabSpaces).wait('visible', SIGN_IN_WAIT);
+  await driver.get(Handles.tabSpaces).tap();
 }
 const GAME_RESULT_CLOSE = 'game-result-close';
 
