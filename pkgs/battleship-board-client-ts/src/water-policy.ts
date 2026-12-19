@@ -15,6 +15,7 @@ export type Water = {
   readonly report: Report;
   readonly recent?: boolean;
   readonly selected?: boolean;
+  readonly salvoOrder?: number | undefined;
   readonly edges?: readonly Boundary[] | undefined;
   readonly previewEdges?: readonly Boundary[] | undefined;
   readonly proposal?: Round | 'valid' | 'invalid';
@@ -39,8 +40,14 @@ export const reportMarks = {
 >;
 
 function plan(cell: Water) {
-  const { proposal, report } = cell;
+  const { proposal, report, salvoOrder } = cell;
   const mark = reportMarks[report];
+  if (salvoOrder !== undefined)
+    return {
+      glyph: String(salvoOrder),
+      tone: 'open',
+      emphasis: 'preview',
+    } as const;
   if (proposal === 'invalid')
     return { glyph: '⊘', tone: 'alert', emphasis: 'refused' } as const;
   if (proposal === 'valid')

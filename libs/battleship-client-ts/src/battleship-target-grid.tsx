@@ -1,15 +1,26 @@
 import { cellCoordinates } from '@libs/battleship-shared-ts/battleship-board';
+import type { BattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
 import {
+  isSalvo,
   POWERS,
   type Power,
   type Round,
   roundCells,
 } from '@libs/battleship-shared-ts/battleship-rounds';
+import {
+  salvoProposal,
+  salvoShotCount,
+} from '@libs/battleship-shared-ts/battleship-salvo';
 import { t } from '@lingui/core/macro';
+import type { SalvoState } from '@pkgs/battleship-board-client-ts/encounter';
 import type { Water } from '@pkgs/battleship-board-client-ts/waters';
-import { createSignal } from 'solid-js';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
+import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+import { createMemo, createSignal } from 'solid-js';
 
-function direction(anchor: string, cell: string): Round | null {
+export type AimRound = Exclude<Round, 'salvo'>;
+
+function direction(anchor: string, cell: string): AimRound | null {
   const a = cellCoordinates(anchor);
   const b = cellCoordinates(cell);
   if (!a || !b) return null;
@@ -21,7 +32,7 @@ function direction(anchor: string, cell: string): Round | null {
   return y ? 'column' : 'single';
 }
 
-function label(round: Round) {
+function label(round: AimRound) {
   return { single: t`Single`, row: t`Row`, column: t`Column`, pulse: t`Pulse` }[
     round
   ];
@@ -31,7 +42,7 @@ export function createRoundAim(input: {
   enabled: () => boolean;
   spent: () => readonly Power[];
   reset: () => void;
-  start: (cell: string, round: Round) => void;
+  start: (cell: string, round: AimRound) => void;
   sync: () => void;
 }) {
   const [anchor, setAnchor] = createSignal<string | null>(() => {
@@ -90,7 +101,7 @@ export function createRoundAim(input: {
 export function markAim(
   cells: readonly Water[],
   target: string | null,
-  round: Round
+  round: AimRound
 ): readonly Water[] {
   if (target === null) return cells;
   const footprint = roundCells(
@@ -105,4 +116,121 @@ export function markAim(
   return cells.map((cell) =>
     footprint.includes(cell.id) ? { ...cell, proposal: 'single' } : cell
   );
+}
+
+export function markSalvo(
+  cells: readonly Water[],
+  staged: readonly string[],
+  needed: number
+): readonly Water[] {
+  if (staged.length === 0) return cells;
+  const orders = new Map(staged.map((cell, index) => [cell, index + 1]));
+  return cells.map((cell) => {
+    const order = orders.get(cell.id);
+    if (order === undefined) return cell;
+    const coord = cell.id.toUpperCase();
+    return {
+      ...cell,
+      salvoOrder: order,
+      label: t`${coord}: salvo target ${order} of ${needed}, tap to remove`,
+    };
+  });
+}
+
+function createSalvoFiring(props: GameBoardProps) {
+  const [firingState, setFiringState] = createSignal<{
+    readonly position: string;
+    readonly syncKey: number;
+  } | null>(null);
+  return {
+    firing: (): boolean => {
+      const state = firingState();
+      return (
+        state !== null &&
+        state.position === props.position &&
+        state.syncKey === props.syncKey
+      );
+    },
+    start: (targets: readonly string[]): void => {
+      setFiringState({ position: props.position, syncKey: props.syncKey });
+      props.onAction(salvoProposal(targets));
+    },
+  };
+}
+
+function toggleSalvoTarget(
+  current: readonly string[],
+  cell: string,
+  needed: number,
+  cues: ReturnType<typeof useGameCuePort>
+): readonly string[] {
+  if (current.includes(cell)) {
+    cues.feel?.('deselect');
+    return current.filter((at) => at !== cell);
+  }
+  if (current.length >= needed) {
+    cues.play('refused');
+    return current;
+  }
+  cues.play('sonar-ping');
+  return [...current, cell];
+}
+
+export function createSalvoStaging(
+  props: GameBoardProps,
+  battle: () => BattleshipPosition,
+  interactive: () => boolean
+) {
+  const cues = useGameCuePort();
+  const needed = createMemo(() => {
+    const game = battle();
+    return isSalvo(game.mode) && game.winner === null
+      ? salvoShotCount(game)
+      : 0;
+  });
+  const active = createMemo(
+    () => interactive() && isSalvo(battle().mode) && needed() > 1
+  );
+  const resetKey = createMemo(
+    () => `${props.position}\0${props.syncKey}\0${props.orientation}`
+  );
+  const [staged, setStaged] = createSignal<readonly string[]>(() => {
+    resetKey();
+    return [];
+  });
+  const submission = createSalvoFiring(props);
+  const toggle = (cell: string): void => {
+    if (!active() || submission.firing()) return;
+    setStaged(toggleSalvoTarget(staged(), cell, needed(), cues));
+  };
+  const clear = (): void => {
+    if (staged().length === 0) return;
+    setStaged([]);
+    cues.feel?.('deselect');
+  };
+  const fire = (): void => {
+    if (!active() || submission.firing() || staged().length !== needed())
+      return;
+    submission.start(staged());
+  };
+  const state = createMemo<SalvoState | undefined>(() =>
+    active()
+      ? {
+          needed: needed(),
+          staged: staged(),
+          firing: submission.firing(),
+          fire,
+          clear,
+        }
+      : undefined
+  );
+  return {
+    active,
+    needed,
+    staged,
+    firing: submission.firing,
+    toggle,
+    clear,
+    state,
+  };
 }

@@ -9,6 +9,23 @@ import {
   turnSetupShip,
 } from './battleship-setup-gestures';
 
+type Driver = Parameters<NonNullable<TurnGame['turnAutomation']['perform']>>[0];
+
+async function performSalvo(
+  ui: Driver,
+  board: string,
+  cells: readonly string[]
+): Promise<void> {
+  for (const cell of cells) {
+    const target = ui.get(`${board}-target-${cell}`);
+    await target.wait('enabled');
+    await target.tap();
+  }
+  const fire = ui.get(`${board}-salvo-fire`);
+  await fire.wait('enabled');
+  await fire.tap();
+}
+
 export const battleshipAutomation: TurnGame['turnAutomation'] = {
   choose: (position, random, _hand, strength = 'medium') =>
     battleshipBots.choose(position, strength, random, null),
@@ -16,6 +33,10 @@ export const battleshipAutomation: TurnGame['turnAutomation'] = {
     const request = parseProposal(proposal);
     if (!request) throw new Error('Invalid automated Battleship shot');
     await ui.get(`${board}-confirmation`).wait('visible');
+    if (request.round === 'salvo') {
+      await performSalvo(ui, board, request.cells);
+      return;
+    }
     const action = request.cell;
     const target = ui.get(`${board}-target-${action}`);
     await target.wait('enabled');

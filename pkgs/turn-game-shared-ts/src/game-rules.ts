@@ -75,8 +75,9 @@ export type PrivateSetupRules = {
     position: string,
     proposal: string
   ) => string | undefined;
-  readonly accept: (setup: string) => string | null;
-  readonly random: (random: () => number) => string;
+  readonly canPropose?: (position: string, proposal: string) => boolean;
+  readonly accept: (setup: string, position?: string) => string | null;
+  readonly random: (random: () => number, position?: string) => string;
   readonly resolve: (
     position: string,
     proposal: string,

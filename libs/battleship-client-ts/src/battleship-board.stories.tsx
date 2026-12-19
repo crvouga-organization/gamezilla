@@ -385,6 +385,51 @@ export const PendingShot: Story = {
   },
 };
 
+export const Salvo: Story = {
+  args: { position: encodeBattleshipPosition([], 'salvo') },
+  render(args) {
+    const [position, setPosition] = createSignal(untrack(() => args.position));
+    const state = () => decodeBattleshipPosition(position());
+    const board = merge(args, {
+      get position() {
+        return position();
+      },
+      get interactive() {
+        return state().turn === 'white' && !state().winner;
+      },
+      onAction: (proposal: string) => {
+        const action = resolveBattleshipShot(position(), proposal, FLEETS);
+        if (!action) return;
+        const next = battleshipRules.play(
+          position(),
+          action,
+          '',
+          state().actions
+        );
+        if (next) setPosition(next.position);
+      },
+    });
+    return renderGameTable(
+      { gameId: 'battleship', presentation: battleshipPresentation },
+      TWO_PLAYER_SIDES,
+      board,
+      {
+        parameters: {
+          table: {
+            get moves() {
+              return recorded(position());
+            },
+            get turn() {
+              return state().turn;
+            },
+            seatedMoves: false,
+          } satisfies GameTableStory,
+        },
+      }
+    );
+  },
+};
+
 export const Arcade: Story = {
   args: { position: encodeBattleshipPosition([], 'combo') },
   render(args) {

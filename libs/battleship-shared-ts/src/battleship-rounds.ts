@@ -1,17 +1,34 @@
 import { isCell, offsetCell, orthogonalNeighbours } from './battleship-board';
+import {
+  isSalvo,
+  parseSalvoCells,
+  type TurnRule,
+  turnRuleOf,
+} from './battleship-salvo';
 
-export type BattleMode = 'classic' | 'streak' | 'arcade' | 'combo';
+export type BattleMode =
+  | 'classic'
+  | 'streak'
+  | 'arcade'
+  | 'combo'
+  | 'salvo'
+  | 'salvo-arcade';
 export const POWERS = ['row', 'column', 'pulse'] as const;
 export type Power = (typeof POWERS)[number];
-export type Round = 'single' | Power;
+export type Round = 'single' | 'salvo' | Power;
 export function isPower(value: string): value is Power {
   return value === 'row' || value === 'column' || value === 'pulse';
 }
 export function hasPowers(mode: BattleMode = 'classic'): boolean {
-  return mode === 'arcade' || mode === 'combo';
+  return mode === 'arcade' || mode === 'combo' || mode === 'salvo-arcade';
 }
 export function keepsTurn(mode: BattleMode = 'classic'): boolean {
   return mode === 'streak' || mode === 'combo';
+}
+function modeFor(turns: TurnRule, powers: boolean): BattleMode {
+  if (turns === 'salvo') return powers ? 'salvo-arcade' : 'salvo';
+  if (turns === 'streak') return powers ? 'combo' : 'streak';
+  return powers ? 'arcade' : 'classic';
 }
 export function changeMode(
   mode: BattleMode,
@@ -19,37 +36,60 @@ export function changeMode(
 ): BattleMode | null {
   switch (choice) {
     case 'alternate':
-      return hasPowers(mode) ? 'arcade' : 'classic';
+      return modeFor('alternate', hasPowers(mode));
     case 'streak':
-      return hasPowers(mode) ? 'combo' : 'streak';
+      return modeFor('streak', hasPowers(mode));
+    case 'salvo':
+      return modeFor('salvo', hasPowers(mode));
     case 'powers-off':
-      return keepsTurn(mode) ? 'streak' : 'classic';
+      return modeFor(turnRuleOf(mode), false);
     case 'powers-on':
-      return keepsTurn(mode) ? 'combo' : 'arcade';
+      return modeFor(turnRuleOf(mode), true);
     default:
       return null;
   }
 }
 export function actionMode(action: string): BattleMode {
   const tag = action.split('/', 1)[0];
-  return tag === 'streak' || tag === 'combo' || tag === 'arcade'
+  return tag === 'streak' ||
+    tag === 'combo' ||
+    tag === 'arcade' ||
+    tag === 'salvo' ||
+    tag === 'salvo-arcade'
     ? tag
     : 'classic';
 }
 export function roundProposal(round: Round, cell: string): string {
   return round === 'single' ? cell : `${round}/${cell}`;
 }
-export function parseProposal(
-  proposal: string
-): { round: Round; cell: string } | null {
+export type ParsedProposal =
+  | { readonly round: 'single' | Power; readonly cell: string }
+  | {
+      readonly round: 'salvo';
+      readonly cell: string;
+      readonly cells: readonly string[];
+    };
+function parseCompoundProposal(
+  round: string,
+  body: string
+): ParsedProposal | null {
+  if (round === 'salvo') {
+    const cells = parseSalvoCells(body);
+    const first = cells?.[0];
+    return cells && first !== undefined
+      ? { round: 'salvo', cell: first, cells }
+      : null;
+  }
+  return isPower(round) && isCell(body) ? { round, cell: body } : null;
+}
+export function parseProposal(proposal: string): ParsedProposal | null {
   if (isCell(proposal)) return { round: 'single', cell: proposal };
-  const [round, cell, ...extra] = proposal.split('/');
-  return round && isPower(round) && cell && isCell(cell) && !extra.length
-    ? { round, cell }
-    : null;
+  const [round, body, ...extra] = proposal.split('/');
+  if (!round || !body || extra.length) return null;
+  return parseCompoundProposal(round, body);
 }
 export function roundCells(
-  round: Round,
+  round: Exclude<Round, 'salvo'>,
   cell: string,
   targeted: ReadonlySet<string>
 ): readonly string[] {
@@ -65,3 +105,5 @@ export function roundCells(
     ...nearby.filter((at): at is string => at !== null && !targeted.has(at)),
   ];
 }
+export type { TurnRule };
+export { isSalvo };

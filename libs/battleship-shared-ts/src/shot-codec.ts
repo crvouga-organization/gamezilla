@@ -85,6 +85,22 @@ export function shotLabel(shot: Shot): string {
   return `${cellLabel(shot.cell)} ${shot.outcome}`;
 }
 
+function isRoundName(value: string): value is Round {
+  return value === 'single' || value === 'salvo' || isPower(value);
+}
+
+function parseCompoundShots(body: string): readonly Shot[] | null {
+  const tokens = splitShotTokens(body);
+  if (tokens === null) return null;
+  const shots: Shot[] = [];
+  for (const token of tokens) {
+    const shot = parseShotAction(token);
+    if (!shot) return null;
+    shots.push(shot);
+  }
+  return shots;
+}
+
 export function parseRound(
   action: string
 ): { round: Round; shots: readonly Shot[] } | null {
@@ -94,20 +110,25 @@ export function parseRound(
     return shot ? { round: 'single', shots: [shot] } : null;
   }
   const [, round, body, ...extra] = action.split('/');
-  if (
-    !body ||
-    extra.length ||
-    !round ||
-    (round !== 'single' && !isPower(round))
-  )
-    return null;
-  const shots: Shot[] = [];
-  for (const token of body.split('+')) {
-    const shot = SHOTS.get(token);
-    if (!shot) return null;
-    shots.push(shot);
+  if (!body || extra.length || !round || !isRoundName(round)) return null;
+  const shots = parseCompoundShots(body);
+  return shots === null ? null : { round, shots };
+}
+
+function splitShotTokens(body: string): readonly string[] | null {
+  const parts = body.split('+');
+  const tokens: string[] = [];
+  for (const part of parts) {
+    if (part.includes(':')) {
+      tokens.push(part);
+    } else if (tokens.length > 0 && isCell(part)) {
+      const last = tokens.length - 1;
+      tokens[last] = `${tokens[last]}+${part}`;
+    } else {
+      return null;
+    }
   }
-  return { round, shots };
+  return tokens.length > 0 ? tokens : null;
 }
 
 export function roundLabel(action: string): string {

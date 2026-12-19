@@ -6,16 +6,23 @@ import {
   type ShipId,
   shipLength,
 } from './battleship-board';
-import { ORIENTATIONS, placementCells } from './battleship-fleet';
 import {
   actionMode,
   type BattleMode,
   hasPowers,
+  isSalvo,
   keepsTurn,
   type Power,
   type Round,
   roundCells,
 } from './battleship-rounds';
+import { salvoShotCount } from './battleship-salvo';
+import {
+  positionMode,
+  positionPrefix,
+  sunkCellsConsistent,
+  sunkCellsConsistentFromHits,
+} from './position-helpers';
 import {
   BATTLESHIP_PREFIX,
   BATTLESHIP_REASON,
@@ -46,6 +53,7 @@ export {
 };
 
 const MAX_ACTIONS = 2 * CELLS.length;
+const MAX_ACTION_LENGTH = 512;
 
 function emptyBattle(mode: BattleMode): BattleshipPosition {
   return {
@@ -55,48 +63,6 @@ function emptyBattle(mode: BattleMode): BattleshipPosition {
     winner: null,
     ...(mode === 'classic' ? {} : { mode, spent: { white: [], black: [] } }),
   };
-}
-
-function sunkCellsConsistentFromHits(
-  hitCells: ReadonlySet<string>,
-  { cell, cells, ship }: Shot
-): boolean {
-  if (cells === undefined) return true;
-  const bow = cells[0];
-  if (bow === undefined || ship === undefined || !cells.includes(cell))
-    return false;
-  const length = shipLength(ship);
-  return (
-    cells.length === length &&
-    ORIENTATIONS.some((orientation) => {
-      const placement = placementCells({ bow, orientation }, length);
-      return placement?.every((at, index) => at === cells[index]);
-    }) &&
-    cells.every((at) => at === cell || hitCells.has(at))
-  );
-}
-
-function sunkCellsConsistent(
-  shots: readonly Shot[],
-  { cell, cells, ship }: Shot
-): boolean {
-  if (cells === undefined) return true;
-  const bow = cells[0];
-  if (bow === undefined || ship === undefined || !cells.includes(cell))
-    return false;
-  const length = shipLength(ship);
-  return (
-    cells.length === length &&
-    ORIENTATIONS.some((orientation) => {
-      const placement = placementCells({ bow, orientation }, length);
-      return placement?.every((at, index) => at === cells[index]);
-    }) &&
-    cells.every(
-      (at) =>
-        at === cell ||
-        shots.some((prior) => prior.cell === at && prior.outcome === 'hit')
-    )
-  );
 }
 
 type ReplaySideState = {
@@ -192,38 +158,79 @@ function recordReplayShots(
   return { won, hit };
 }
 
-function parseReplayTurn(
-  state: ReplaySideState,
-  action: string,
-  mode: BattleMode,
-  powers: boolean
-) {
-  if (action.length > 256 || actionMode(action) !== mode) return null;
-  const parsed = parseRound(action);
+function isRoundAllowedForReplay(args: {
+  readonly round: Round;
+  readonly salvo: boolean;
+  readonly powers: boolean;
+  readonly expectedSalvo: number;
+  readonly spent: ReadonlySet<Power>;
+}): boolean {
+  if (args.round === 'salvo') return args.salvo;
+  if (args.round === 'single') return !args.salvo || args.expectedSalvo === 1;
+  return args.powers && !args.spent.has(args.round);
+}
+
+function parseReplayTurn(args: {
+  readonly state: ReplaySideState;
+  readonly action: string;
+  readonly mode: BattleMode;
+  readonly expectedSalvo: number;
+}) {
+  if (
+    args.action.length > MAX_ACTION_LENGTH ||
+    actionMode(args.action) !== args.mode
+  )
+    return null;
+  const parsed = parseRound(args.action);
   const anchor = parsed?.shots[0];
   if (!parsed || !anchor) return null;
-  const forbiddenPower =
-    parsed.round !== 'single' && (!powers || state.spentSet.has(parsed.round));
-  return forbiddenPower ? null : { parsed, anchor };
+  const allowed = isRoundAllowedForReplay({
+    round: parsed.round,
+    salvo: isSalvo(args.mode),
+    powers: hasPowers(args.mode),
+    expectedSalvo: args.expectedSalvo,
+    spent: args.state.spentSet,
+  });
+  return allowed ? { parsed, anchor } : null;
+}
+
+function expectedCellsForRound(
+  round: Round,
+  shots: readonly Shot[],
+  anchorCell: string,
+  targeted: ReadonlySet<string>
+): readonly string[] {
+  if (round === 'salvo') return shots.map((shot) => shot.cell);
+  if (round === 'single') return [anchorCell];
+  return roundCells(round, anchorCell, targeted);
 }
 
 function applyReplayTurn(args: {
   readonly state: ReplaySideState;
+  readonly opponentSunk: number;
   readonly action: string;
   readonly mode: BattleMode;
-  readonly powers: boolean;
 }): { readonly won: boolean; readonly hit: boolean } | null {
-  const { state, action, mode, powers } = args;
-  const turn = parseReplayTurn(state, action, mode, powers);
+  const { state, opponentSunk, action, mode } = args;
+  const remaining = CELLS.length - state.shotCells.size;
+  const expectedSalvo = Math.min(
+    Math.max(1, SHIP_IDS.length - opponentSunk),
+    remaining
+  );
+  const turn = parseReplayTurn({ state, action, mode, expectedSalvo });
   if (turn === null) return null;
   const { round, shots } = turn.parsed;
-  const expected =
-    round === 'single'
-      ? [turn.anchor.cell]
-      : roundCells(round, turn.anchor.cell, state.shotCells);
+  const expected = expectedCellsForRound(
+    round,
+    shots,
+    turn.anchor.cell,
+    state.shotCells
+  );
   const outcome = recordReplayShots(state, shots, expected);
   if (outcome === null) return null;
-  if (powers && round !== 'single') {
+  if (round === 'salvo' && !outcome.won && shots.length !== expectedSalvo)
+    return null;
+  if (round !== 'single' && round !== 'salvo') {
     state.spent.push(round);
     state.spentSet.add(round);
   }
@@ -258,7 +265,6 @@ export function replayBattleship(
   mode: BattleMode = actionMode(actions[0] ?? '')
 ): BattleshipPosition | null {
   if (actions.length > MAX_ACTIONS) return null;
-  const powers = hasPowers(mode);
   const sides: Record<BattleshipSide, ReplaySideState> = {
     white: emptyReplaySideState(),
     black: emptyReplaySideState(),
@@ -271,12 +277,12 @@ export function replayBattleship(
     const mover: BattleshipSide = turn;
     const outcome = applyReplayTurn({
       state: sides[mover],
+      opponentSunk: sides[otherSide(mover)].sunkShips.size,
       action,
       mode,
-      powers,
     });
     if (outcome === null) return null;
-    if (powers) lastMover = mover;
+    if (mode !== 'classic') lastMover = mover;
     turn = nextReplayTurn(mode, mover, outcome);
     winner = outcome.won ? mover : null;
   }
@@ -287,15 +293,6 @@ export function replayBattleship(
     winner,
     ...buildReplaySuffix(mode, lastMover, sides),
   };
-}
-function positionPrefix(mode: BattleMode): string {
-  return mode === 'classic' ? BATTLESHIP_PREFIX : `bs:2:${mode}:`;
-}
-function positionMode(position: string): BattleMode | null {
-  if (position.startsWith(BATTLESHIP_PREFIX)) return 'classic';
-  for (const mode of ['streak', 'arcade', 'combo'] as const)
-    if (position.startsWith(positionPrefix(mode))) return mode;
-  return null;
 }
 const READ_POSITIONS = new Map<string, BattleshipPosition>();
 const MAX_READ_POSITIONS = 256;
@@ -346,10 +343,10 @@ export function availableRound(
   battle: BattleshipPosition,
   round: Round
 ): boolean {
-  return (
-    round === 'single' ||
-    (hasPowers(battle.mode) && !battle.spent?.[battle.turn].includes(round))
-  );
+  if (round === 'salvo') return isSalvo(battle.mode);
+  if (round === 'single')
+    return !isSalvo(battle.mode) || salvoShotCount(battle) === 1;
+  return hasPowers(battle.mode) && !battle.spent?.[battle.turn].includes(round);
 }
 
 function validateRound(prev: BattleshipPosition, action: string) {
@@ -359,10 +356,24 @@ function validateRound(prev: BattleshipPosition, action: string) {
   const prior = prev.shots[prev.turn];
   const { round, shots } = parsed;
   const expected =
-    round === 'single'
-      ? [anchor.cell]
-      : roundCells(round, anchor.cell, new Set(prior.map((shot) => shot.cell)));
-  return resolveVolley(prior, expected, shots, round);
+    round === 'salvo'
+      ? shots.map((shot) => shot.cell)
+      : round === 'single'
+        ? [anchor.cell]
+        : roundCells(
+            round,
+            anchor.cell,
+            new Set(prior.map((shot) => shot.cell))
+          );
+  const resolved = resolveVolley(prior, expected, shots, round);
+  if (
+    resolved !== null &&
+    round === 'salvo' &&
+    !resolved.won &&
+    shots.length !== salvoShotCount(prev)
+  )
+    return null;
+  return resolved;
 }
 function resolveVolley(
   prior: readonly Shot[],
@@ -392,7 +403,7 @@ function updateInventory(prev: BattleshipPosition, round: Round) {
   if (!prev.spent) return {};
   const mover = prev.turn;
   const spent =
-    round === 'single'
+    round === 'single' || round === 'salvo'
       ? prev.spent
       : { ...prev.spent, [mover]: [...prev.spent[mover], round] };
   return { lastMover: mover, spent };
@@ -404,7 +415,7 @@ function stepBattleship(
   const mode = prev.mode ?? 'classic';
   if (
     prev.winner !== null ||
-    action.length > 256 ||
+    action.length > MAX_ACTION_LENGTH ||
     actionMode(action) !== mode
   )
     return null;
@@ -453,7 +464,8 @@ export function readBattleshipPosition(
   const known = READ_POSITIONS.get(position);
   if (known !== undefined) return known;
   const mode = positionMode(position);
-  if (!mode || position.length > MAX_ACTIONS * 257 + 20) return null;
+  if (!mode || position.length > MAX_ACTIONS * (MAX_ACTION_LENGTH + 1) + 32)
+    return null;
   const prefix = positionPrefix(mode);
   const body = position.slice(prefix.length);
   if (body.startsWith(',')) return null;

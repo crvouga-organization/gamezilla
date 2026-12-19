@@ -116,13 +116,16 @@ function move(
   choice: Extract<GameSessionChoice, { operation: 'move' }>
 ): HandleResult {
   const { game, ctx, rules, state } = decision;
-  const legal = rules.turnsForPosition(game.fen)?.legal(game.fen) ?? [];
+  const setup = gameSessionSetupRules(game, rules);
   if (game.status !== 'active') return refuseGameSession('move is illegal');
-  if (!legal.includes(choice.uci)) {
-    const reason = gameSessionSetupRules(game, rules)?.rejection?.(
-      game.fen,
-      choice.uci
-    );
+  const allowed =
+    setup?.canPropose !== undefined
+      ? setup.canPropose(game.fen, choice.uci)
+      : (rules.turnsForPosition(game.fen)?.legal(game.fen) ?? []).includes(
+          choice.uci
+        );
+  if (!allowed) {
+    const reason = setup?.rejection?.(game.fen, choice.uci);
     return refuseGameSession(reason ?? 'move is illegal');
   }
   if (!ctx.authority) return { ok: true, events: [] };

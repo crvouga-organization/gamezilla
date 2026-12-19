@@ -10,7 +10,7 @@ import {
   offsetCell,
   orthogonalNeighbours,
 } from './battleship-board';
-import { densestCell } from './battleship-bot-density';
+import { densestCell, densestSalvo } from './battleship-bot-density';
 import { drawIndex } from './battleship-fleet';
 import { type ShotIntel, shotIntel } from './battleship-intel';
 import {
@@ -19,10 +19,12 @@ import {
 } from './battleship-position';
 import {
   hasPowers,
+  isSalvo,
   POWERS,
   roundCells,
   roundProposal,
 } from './battleship-rounds';
+import { salvoProposal, salvoShotCount } from './battleship-salvo';
 
 const AXES = [
   { dc: 1, dr: 0 },
@@ -89,6 +91,69 @@ function huntAndTarget(intel: ShotIntel, random: () => number): string | null {
   const targets = targetCells(intel);
   return pick(targets.length > 0 ? targets : huntCells(intel), random);
 }
+function pickMany(
+  cells: readonly string[],
+  count: number,
+  random: () => number
+): readonly string[] {
+  const pool = [...cells];
+  const chosen: string[] = [];
+  const limit = Math.min(count, pool.length);
+  for (let i = 0; i < limit; i += 1) {
+    const idx = drawIndex(random, pool.length);
+    const cell = present(pool[idx], 'pool[idx]');
+    chosen.push(cell);
+    pool.splice(idx, 1);
+  }
+  return chosen;
+}
+function huntAndTargetSalvo(
+  intel: ShotIntel,
+  count: number,
+  random: () => number
+): readonly string[] {
+  const chosen: string[] = [];
+  const picked = new Set<string>();
+  const addFrom = (pool: readonly string[]) => {
+    const open = pool.filter((cell) => !picked.has(cell));
+    const needed = count - chosen.length;
+    if (needed <= 0 || open.length === 0) return;
+    for (const cell of pickMany(open, needed, random)) {
+      chosen.push(cell);
+      picked.add(cell);
+    }
+  };
+  addFrom(targetCells(intel));
+  addFrom(huntCells(intel));
+  addFrom(intel.legal);
+  return chosen;
+}
+function chooseSalvo(
+  battle: BattleshipPosition,
+  intel: ShotIntel,
+  difficulty: BotDifficulty,
+  random: () => number
+): string | null {
+  const count = salvoShotCount(battle);
+  if (count <= 0) return null;
+  if (hasPowers(battle.mode) && count <= 2) {
+    const anchor =
+      difficulty === 'hard'
+        ? densestCell(intel, random)
+        : huntAndTarget(intel, random);
+    if (anchor !== null) {
+      const power = chooseRound(battle, intel, anchor);
+      if (power !== anchor) return power;
+    }
+  }
+  const cells =
+    difficulty === 'easy'
+      ? pickMany(intel.legal, count, random)
+      : difficulty === 'medium'
+        ? huntAndTargetSalvo(intel, count, random)
+        : densestSalvo(intel, count, random);
+  return cells.length === 0 ? null : salvoProposal(cells);
+}
 export function chooseBattleshipShot(
   position: string,
   difficulty: BotDifficulty,
@@ -98,6 +163,8 @@ export function chooseBattleshipShot(
   if (battle === null) return null;
   const intel = shotIntel(battle);
   if (intel.legal.length === 0) return null;
+  if (isSalvo(battle.mode))
+    return chooseSalvo(battle, intel, difficulty, random);
   const cell =
     difficulty === 'easy'
       ? pick(intel.legal, random)

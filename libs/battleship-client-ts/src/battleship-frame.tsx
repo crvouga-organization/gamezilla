@@ -7,10 +7,8 @@ import {
   otherSide,
   readBattleshipPosition,
 } from '@libs/battleship-shared-ts/battleship-position';
-import {
-  hasPowers,
-  keepsTurn,
-} from '@libs/battleship-shared-ts/battleship-rounds';
+import { hasPowers } from '@libs/battleship-shared-ts/battleship-rounds';
+import { turnRuleOf } from '@libs/battleship-shared-ts/battleship-salvo';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import {
@@ -50,9 +48,9 @@ export const battleshipFrame: GameFrame<JSX.Element> = {
       options: [
         { value: 'alternate', label: () => t`One round per turn` },
         { value: 'streak', label: () => t`Play again on a hit` },
+        { value: 'salvo', label: () => t`Salvo · one shot per ship afloat` },
       ],
-      read: (position) =>
-        keepsTurn(battle(position).mode) ? 'streak' : 'alternate',
+      read: (position) => turnRuleOf(battle(position).mode),
       encode: (value) => value,
     },
     {

@@ -8,7 +8,6 @@ import {
 } from '@libs/battleship-shared-ts/battleship-position';
 import {
   hasPowers,
-  type Round,
   roundProposal,
 } from '@libs/battleship-shared-ts/battleship-rounds';
 import { t } from '@lingui/core/macro';
@@ -51,9 +50,15 @@ import {
 } from './battleship-fleet-art';
 import { fleetGridCells, shotGridCells } from './battleship-grid-cells';
 import { shotAnimation, useBoardAids } from './battleship-preferences';
-import { createRoundAim, markAim } from './battleship-target-grid';
+import {
+  type AimRound,
+  createRoundAim,
+  createSalvoStaging,
+  markAim,
+  markSalvo,
+} from './battleship-target-grid';
 
-function createAim(props: GameBoardProps, round: () => Round) {
+function createAim(props: GameBoardProps, round: () => AimRound) {
   const [pending, setPending] = createSignal<{
     readonly cell: string;
     readonly position: string;
@@ -275,11 +280,11 @@ function createShotQueue(
 }
 
 function createRoundSelection(props: GameBoardProps, battle: () => PlayBattle) {
-  const [selected, setSelected] = createSignal<Round>('single');
+  const [selected, setSelected] = createSignal<AimRound>('single');
   const spent = createMemo(
     () => battle().spent?.[requireTwoPlayerSide(props.orientation)] ?? []
   );
-  const round = (): Round => {
+  const round = (): AimRound => {
     const picked = selected();
     return picked !== 'single' &&
       hasPowers(battle().mode) &&
@@ -289,21 +294,23 @@ function createRoundSelection(props: GameBoardProps, battle: () => PlayBattle) {
   };
   return { round, spent, setSelected };
 }
+
 function createPlayTargeting(
   props: GameBoardProps,
   battle: () => PlayBattle,
   interactive: () => boolean
 ) {
   const { round, spent, setSelected } = createRoundSelection(props, battle);
+  const salvo = createSalvoStaging(props, battle, interactive);
   const aim = createAim(props, round);
   const lock = createLockOn(
     props,
-    () => interactive() && aim.aiming() === null,
+    () => interactive() && !salvo.active() && aim.aiming() === null,
     aim.fire
   );
   const queue = createShotQueue(props, battle, interactive, lock);
   const patterns = createRoundAim({
-    enabled: () => hasPowers(battle().mode),
+    enabled: () => hasPowers(battle().mode) && !salvo.active(),
     spent,
     sync: () => {
       return [props.position, props.syncKey, props.orientation, interactive()];
@@ -322,12 +329,17 @@ function createPlayTargeting(
     aim,
     round,
     spent,
+    salvo,
     patterns,
     locked: lock.locked,
     remaining: lock.remaining,
     queueable: queue.queueable,
     queued: queue.queued,
     aimAt: (cell: string): void => {
+      if (salvo.active()) {
+        salvo.toggle(cell);
+        return;
+      }
       if (lock.locked() === cell || queue.queued() === cell) patterns.cancel();
       else patterns.aim(cell);
     },
@@ -394,8 +406,8 @@ function createPlayGrids(
       }),
     animate
   );
-  const aimCells = createMemo(() =>
-    targeting.patterns.decorate(
+  const aimCells = createMemo(() => {
+    const base = targeting.patterns.decorate(
       markAim(
         targetCells(),
         targeting.aim.aiming() === null
@@ -403,8 +415,11 @@ function createPlayGrids(
           : null,
         targeting.round()
       )
-    )
-  );
+    );
+    return targeting.salvo.active()
+      ? markSalvo(base, targeting.salvo.staged(), targeting.salvo.needed())
+      : base;
+  });
   return {
     ...createOwnGrids(fleet, incoming, animate),
     labels,
@@ -439,6 +454,7 @@ function playBoard(props: BattleshipBoardProps): JSX.Element {
           ? targeting.patterns.choices()
           : undefined
       }
+      salvo={targeting.salvo.state()}
       locked={targeting.locked()}
       remaining={targeting.remaining()}
       firing={targeting.aim.aiming()}
