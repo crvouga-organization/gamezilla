@@ -17,6 +17,13 @@ export function heartsSideLabel(side: GameSide): string {
   return side === 'red' ? 'North' : 'East';
 }
 
+function clockText(clock: GameRecordMetadata['timeControl']) {
+  if (!clock) return '-';
+  return clock.daysPerMove > 0
+    ? `${clock.daysPerMove}d`
+    : `${clock.minutes}+${clock.incrementSeconds}`;
+}
+
 export function heartsRecord(
   position: string,
   history: string,
@@ -29,6 +36,7 @@ export function heartsRecord(
   );
   return [
     '[Game "Hearts"]',
+    `[Clock "${clockText(metadata.timeControl)}"]`,
     ...HEARTS_SIDES.map(
       (side, seat) =>
         `[${heartsSideLabel(side)} "${metadata.participants[seat]?.name ?? ''}"]`
@@ -47,14 +55,28 @@ export const heartsGameShared = defineGame({
   capabilities: {
     'vs-human': {},
     'vs-bot': { bots: heartsBots },
+    matchmaking: {
+      namespace: 'hearts/',
+      notice: {
+        side: heartsSideLabel,
+        ending: (reason) =>
+          reason === 'lowest score' ? 'The lowest score wins.' : undefined,
+      },
+    },
     history: { record: heartsRecord },
   },
   turnAutomation: {
     choose: (position, random, hand, strength = 'medium') =>
       chooseHeartsDecision(position, strength, random, hand),
     async perform(ui, board, action) {
+      if (action.startsWith('moon:')) {
+        const target = ui.get(`${board}-${action.replace(':', '-')}`);
+        await target.wait('enabled');
+        await target.tap();
+        return;
+      }
       const cards = parseCards(action) ?? [];
-      if (cards.length <= 1) {
+      if (cards.length <= 1 && !(await ui.get(`${board}-pass`).isVisible())) {
         for (const card of cards) {
           const target = ui.get(`${board}-card-${card}`);
           await target.wait('enabled');

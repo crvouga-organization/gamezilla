@@ -33,6 +33,7 @@ export function GameSessionSetupBoard(props: {
   return (
     <SetupBoard
       setup={preview()?.draft() ?? setup().draft()}
+      position={props.model.current()?.fen ?? props.model.initialPosition()}
       side={side() ?? 'white'}
       locked={locked()}
       onChange={(next: string) => (preview() ?? setup()).arrange(next)}

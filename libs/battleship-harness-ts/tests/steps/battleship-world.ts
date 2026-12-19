@@ -8,10 +8,7 @@ import {
   type BattleshipView,
   battleshipView,
 } from '@libs/battleship-harness-ts/battleship-view';
-import {
-  isShipId,
-  type ShipId,
-} from '@libs/battleship-shared-ts/battleship-board';
+import { SHIP_IDS } from '@libs/battleship-shared-ts/battleship-board';
 import type { Orientation } from '@libs/battleship-shared-ts/battleship-fleet';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
 import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -95,9 +92,10 @@ export function cellsNamed(text: string): readonly string[] {
   return text.split(/, | and | or /).map(cellNamed);
 }
 
-export function shipNamed(text: string): ShipId {
-  if (!isShipId(text)) throw new Error(`Unknown ship ${text}`);
-  return text;
+export function shipNamed(text: string) {
+  const id = SHIP_IDS.find((ship) => ship === text);
+  if (!id) throw new Error(`Unknown ship ${text}`);
+  return id;
 }
 
 export function orientationNamed(text: string): Orientation {

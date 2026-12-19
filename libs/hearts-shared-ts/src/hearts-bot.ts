@@ -5,17 +5,28 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
   type Card,
+  cardPenaltyPoints,
   cardPoints,
+  DECK,
   parseCards,
   QUEEN_OF_SPADES,
   rankOf,
   suitOf,
   writeCards,
 } from './hearts-cards';
-import { decodeHearts, type HeartsPosition } from './hearts-position';
+import { cardsPerPass } from './hearts-limits';
 import {
+  decodeHearts,
+  type HeartsPosition,
+  positionRules,
+} from './hearts-position';
+import {
+  computeDealScores,
   currentTrick,
   legalCards,
+  lowestSeats,
+  matchOver,
+  penaltyPointsTaken,
   seatToPlay,
   trickWinner,
 } from './hearts-tricks';
@@ -43,11 +54,15 @@ function danger(card: Card, hand: readonly Card[]): number {
   return (suit === 'H' ? 20 : 0) + rank * 4 + (shortSuit ? 15 : 0);
 }
 
-function passThree(hand: readonly Card[], random: () => number): string {
+function rankPass(
+  count: number,
+  hand: readonly Card[],
+  random: () => number
+): string {
   const ranked = [...hand]
     .map((card) => ({ card, score: danger(card, hand) + random() }))
     .sort((a, b) => b.score - a.score);
-  return writeCards(ranked.slice(0, 3).map((entry) => entry.card));
+  return writeCards(ranked.slice(0, count).map((entry) => entry.card));
 }
 
 function winningCard(position: HeartsPosition): Card | null {
@@ -118,6 +133,66 @@ function chooseCard(
     : discardCard(legal, byRank);
 }
 
+function defend(
+  position: HeartsPosition,
+  held: readonly Card[],
+  legal: readonly Card[]
+): Card | undefined {
+  const rules = positionRules(position);
+  const winner = winningCard(position);
+  if (!winner) return pressureQueen(position, held, legal);
+  const trick = currentTrick(position);
+  if (!trick) return undefined;
+  const taker = trickWinner(trick);
+  const taken = penaltyPointsTaken(position);
+  const threat =
+    (taken[taker] ?? 0) >= 13 && taken.filter((n) => n > 0).length === 1;
+  const bonus = rules.jackOfDiamonds && trick.cards.includes('JD');
+  if (
+    !bonus &&
+    !(threat && trick.cards.some((c) => cardPenaltyPoints(c, rules) > 0))
+  )
+    return undefined;
+  const suit = suitOf(winner);
+  const unseen = DECK.filter(
+    (c) =>
+      suitOf(c) === suit && !held.includes(c) && !position.plays.includes(c)
+  );
+  const higher = legal
+    .filter((c) => suitOf(c) === suit && rankOf(c) > rankOf(winner))
+    .sort((a, b) => rankOf(a) - rankOf(b));
+  return (
+    higher.find(
+      (c) =>
+        trick.cards.length === 3 ||
+        unseen.every((other) => rankOf(other) < rankOf(c))
+    ) ?? higher.at(-1)
+  );
+}
+
+function chooseMoonOption(
+  position: HeartsPosition,
+  difficulty: BotDifficulty,
+  random: () => number
+): 'moon:add' | 'moon:sub' {
+  if (difficulty === 'easy') return random() < 0.5 ? 'moon:add' : 'moon:sub';
+  const seat = seatToPlay(position);
+  if (seat === null) return 'moon:add';
+  const rules = positionRules(position);
+  const addScores = position.scores.map(
+    (s, i) => s + present(computeDealScores(position, 'add')[i], 'add[i]')
+  );
+  const addEnds = matchOver(addScores, rules);
+  const addWins = addEnds && lowestSeats(addScores).includes(seat);
+  if (addWins) return 'moon:add';
+  if (addEnds && !addWins) return 'moon:sub';
+  const myScore = position.scores[seat] ?? 0;
+  const maxOther = Math.max(
+    ...position.scores.filter((_, index) => index !== seat)
+  );
+  return myScore > maxOther ? 'moon:sub' : 'moon:add';
+}
+
 export function chooseHeartsDecision(
   text: string,
   difficulty: BotDifficulty,
@@ -125,15 +200,30 @@ export function chooseHeartsDecision(
   hand: string | null
 ): string | null {
   const position = decodeHearts(text);
+  if (position === null) return null;
+  if (position.phase === 'moon')
+    return chooseMoonOption(position, difficulty, random);
   const held = hand === null ? null : parseCards(hand);
-  if (position === null || held === null) return null;
-  if (position.phase === 'pass')
+  if (held === null) return null;
+  if (position.phase === 'pass') {
+    const count = cardsPerPass(positionRules(position));
     return difficulty === 'easy'
-      ? writeCards(shuffled(held, random).slice(0, 3))
-      : passThree(held, random);
+      ? writeCards(shuffled(held, random).slice(0, count))
+      : rankPass(count, held, random);
+  }
+  return playDecision(position, held, difficulty, random);
+}
+function playDecision(
+  position: HeartsPosition,
+  held: readonly Card[],
+  difficulty: BotDifficulty,
+  random: () => number
+) {
   const seat = seatToPlay(position);
   const legal = seat === null ? [] : legalCards(position, seat, held);
   if (legal.length === 0) return null;
+  if (difficulty === 'hard')
+    return defend(position, held, legal) ?? chooseCard(position, legal, random);
   return difficulty === 'easy'
     ? pick(legal, random)
     : chooseCard(position, legal, random);
@@ -152,6 +242,23 @@ function shuffled(cards: readonly Card[], random: () => number): Card[] {
 }
 
 export const heartsBots: GameBots = {
-  difficulties: ['easy', 'medium'],
+  difficulties: ['easy', 'medium', 'hard'],
   choose: chooseHeartsDecision,
 };
+
+function pressureQueen(
+  position: HeartsPosition,
+  held: readonly Card[],
+  legal: readonly Card[]
+) {
+  if (
+    !position.plays.includes(QUEEN_OF_SPADES) &&
+    !held.includes(QUEEN_OF_SPADES)
+  ) {
+    const low = legal.filter(
+      (c) => suitOf(c) === 'S' && rankOf(c) < rankOf(QUEEN_OF_SPADES)
+    );
+    if (low.length >= 2) return low[0];
+  }
+  return undefined;
+}

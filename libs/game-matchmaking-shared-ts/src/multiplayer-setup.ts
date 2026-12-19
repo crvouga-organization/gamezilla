@@ -49,7 +49,7 @@ export function chooseSetup(
       'CHESS_SETUP_CHOSEN',
       'Your setup is already chosen.'
     );
-  const accepted = setupRules.accept(input.setup);
+  const accepted = setupRules.accept(input.setup, game.fen);
   if (accepted === null)
     throw new MutationError(
       'CHESS_SETUP_INCOMPLETE',

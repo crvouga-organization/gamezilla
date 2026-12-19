@@ -32,9 +32,39 @@
   [data-hearts-table] [data-pass-tray] [data-suit] {
     animation: hearts-land var(--ui-duration-fast) var(--ui-easing-standard);
   }
+  [data-hearts-table] [data-trick]:has([data-position="top"][data-won="true"]) {
+    --take-y: -34%;
+  }
+  [data-hearts-table]
+    [data-trick]:has([data-position="bottom"][data-won="true"]) {
+    --take-y: 34%;
+  }
+  [data-hearts-table]
+    [data-trick]:has([data-position="left"][data-won="true"]) {
+    --take-x: -48%;
+  }
+  [data-hearts-table]
+    [data-trick]:has([data-position="right"][data-won="true"]) {
+    --take-x: 48%;
+  }
+  :where(
+      [data-hearts-table]:not([data-reviewing])
+        [data-trick]:has([data-won="true"])
+    )
+    [data-won="false"][data-filled="true"] {
+    animation: hearts-gather calc(2 * var(--ui-duration-normal))
+      var(--ui-easing-standard) var(--ui-duration-fast);
+  }
   [data-hearts-table] [data-won="true"] {
     animation: hearts-take var(--ui-duration-normal) var(--ui-easing-standard)
       var(--ui-duration-fast);
+  }
+}
+@keyframes hearts-gather {
+  50% {
+    translate: calc(var(--take-x, 0%) - var(--deal-x, 0%))
+      calc(var(--take-y, 0%) - var(--deal-y, 0%));
+    scale: 0.85;
   }
 }
 @keyframes hearts-take {
