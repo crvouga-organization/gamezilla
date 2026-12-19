@@ -118,6 +118,28 @@ function adsView(
     ...(changes ? { changes } : {}),
   };
 }
+function reloadDraft(
+  draft: ReturnType<typeof drafts>,
+  saved: Values,
+  resume: boolean
+) {
+  if (!resume) draft.clear();
+  return {
+    values: resume ? { ...saved, ...draft.values } : { ...saved },
+    content: resume
+      ? 'Reloaded GitHub and restored your draft. Review the remaining changes.'
+      : 'Loaded GitHub settings and discarded the draft.',
+  };
+}
+
+function requireConfirmation(
+  data: FormData,
+  changes: ReturnType<typeof plan> | undefined
+) {
+  if (!changes?.length || !data.has('confirmed'))
+    throw new SetupError('Review and confirm the listed changes first.');
+}
+
 async function connected(p: Project) {
   const identity = { ...site(p), repo: p.repo };
   const draft = drafts(p, 'ads');
@@ -133,22 +155,17 @@ async function connected(p: Project) {
     const resume = data.has('resume');
     if (resume || data.has('reload')) {
       saved = await snapshot(p);
-      if (!resume) draft.clear();
-      values = resume ? { ...saved, ...draft.values } : { ...saved };
+      const restored = reloadDraft(draft, saved, resume);
+      values = restored.values;
       changes = undefined;
-      return {
-        content: resume
-          ? 'Reloaded GitHub and restored your draft. Review the remaining changes.'
-          : 'Loaded GitHub settings and discarded the draft.',
-      };
+      return { content: restored.content };
     }
     if (data.has('edit')) {
       changes = undefined;
       return { content: '' };
     }
     if (data.has('save')) {
-      if (!changes?.length || !data.has('confirmed'))
-        throw new SetupError('Review and confirm the listed changes first.');
+      requireConfirmation(data, changes);
       changes = undefined;
       saved = await saveChanges(p, saved, values);
       draft.clear();
@@ -187,7 +204,7 @@ export function googleAdsTool(connect = project): AgentTool {
       notes: 'Read-only check. Use the Tools form to review and save IDs.',
       execute: async () => {
         const p = await connect('');
-        const identity = { ...site(p), repo: p.repo };
+        site(p);
         const saved = await snapshot(p);
         plan(saved, saved);
         const { failed, status } = await describe(p, saved);
