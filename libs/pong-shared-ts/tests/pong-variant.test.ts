@@ -202,6 +202,30 @@ test('only the current spin server can launch once, without steering either padd
   expect(step(configured(), [tap(server)], context(1)).phase).toBe('countdown');
 });
 
+test('Endless Rally stays cooperative before serve, during play, at completion and on restart', () => {
+  const cooperative = present(rules.cooperative, 'cooperative');
+  const ready = configured('2', 'scoring=survival', 'returns=spin');
+  const playing = step({ ...ready, countdown: 1 }, [], context(1));
+  const first = goal(ready, 'left');
+  const end = goal(first, 'right');
+  expect(playing.phase).toBe('playing');
+  expect(end.phase).toBe('completed');
+  for (const state of [ready, playing, first, end])
+    expect(cooperative(codec.encode(state))).toBe(true);
+  expect(cooperative(setup.restart(codec.encode(end)))).toBe(true);
+});
+
+test('competitive Pong and invalid positions never identify as cooperative', () => {
+  const cooperative = present(rules.cooperative, 'cooperative');
+  expect(cooperative(rules.initial())).toBe(false);
+  expect(cooperative('pong:{"scoring":"survival"}')).toBe(false);
+  for (const scoring of ['classic', 'deuce', 'rally']) {
+    const ready = configured('1', 'returns=spin', 'scoring=' + scoring);
+    expect(cooperative(codec.encode(ready))).toBe(false);
+    expect(cooperative(codec.encode(goal(ready, 'left')))).toBe(false);
+  }
+});
+
 test('uneven misses spend the same shared lives and never award a side the match', () => {
   const simulation = present(
     pongGameShared.registration.simulation,

@@ -136,6 +136,7 @@ export type GamePositionRules = {
   readonly id: string;
   readonly family?: string;
   readonly sides?: readonly GameSide[];
+  readonly cooperative?: (position: string) => boolean;
   readonly recognizes: (position: string) => boolean;
   readonly initial: () => string;
   readonly setup?: PrivateSetupRules;
@@ -146,16 +147,12 @@ export type GamePositionRules = {
 };
 
 export type GameRules = GamePositionRules & {
-  readonly setup?: PrivateSetupRules;
   readonly hands?: DealtHandsRules;
   readonly prepare?: () => Promise<void>;
   readonly turnOrder?:
     | 'rotation'
     | 'rules'
     | ((position: string) => 'rotation' | 'rules');
-  readonly id: string;
-  readonly recognizes: (position: string) => boolean;
-  readonly initial: () => string;
   readonly play: (
     position: string,
     action: string,
