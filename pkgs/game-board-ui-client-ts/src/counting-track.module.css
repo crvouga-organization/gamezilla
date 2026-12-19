@@ -23,12 +23,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.step:first-child {
+.step[data-current="true"] {
   background: var(--ui-color-primary);
   color: var(--ui-color-on-primary);
 }
 
-.step:last-child {
+.step:last-child:not([data-current="true"]) {
   background: var(--ui-color-success-surface);
   border: 2px solid var(--ui-color-success);
 }

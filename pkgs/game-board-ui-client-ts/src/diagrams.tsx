@@ -120,6 +120,7 @@ export function ChessDiagram(props: ChessDiagramProps): JSX.Element {
 /** Represent the count required to reach a positive target. */
 export function CountingTrack(props: {
   target: number;
+  current?: number;
   testId: string;
 }): JSX.Element {
   const steps = () =>
@@ -132,7 +133,14 @@ export function CountingTrack(props: {
       data-testid={props.testId}
     >
       <For each={steps()}>
-        {(step) => <span class={styles['step']}>{step}</span>}
+        {(step) => (
+          <span
+            class={styles['step']}
+            data-current={String(step === (props.current ?? 0))}
+          >
+            {step}
+          </span>
+        )}
       </For>
     </div>
   );

@@ -22,21 +22,26 @@ export function StoryCountingPlayer(props: {
   count: number;
   disabled?: boolean;
 }): JSX.Element {
+  const [count, setCount] = createSignal(() => props.count);
   return (
     <Section purpose="form">
-      <CountingTrack target={7} testId="story-counting-player" />
+      <CountingTrack
+        target={7}
+        current={count()}
+        testId="story-counting-player"
+      />
       <Narrative purpose="body" update="event">
-        Current count: {props.count} of 7
+        Current count: {count()} of 7
       </Narrative>
       <Action
-        run={() => undefined}
+        run={() => setCount((value) => Math.min(7, value + 1))}
         label="Take one step"
-        disabled={props.disabled}
+        disabled={props.disabled || count() + 1 > 7}
       />
       <Action
-        run={() => undefined}
+        run={() => setCount((value) => Math.min(7, value + 2))}
         label="Take two steps"
-        disabled={props.disabled}
+        disabled={props.disabled || count() + 2 > 7}
       />
     </Section>
   );
