@@ -1,7 +1,11 @@
 import { parseFen } from '@pkgs/chess-rules-shared-ts/fen';
 import { parseUci } from '@pkgs/chess-rules-shared-ts/uci';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { createKvState, useKvOptional } from '@pkgs/kv-root-client-ts/solid';
+import {
+  createKvState,
+  type KvStateSetter,
+  useKvOptional,
+} from '@pkgs/kv-root-client-ts/solid';
 import {
   jsonKvCodec,
   type KvStateCodec,
@@ -268,19 +272,56 @@ function recordTraining(
   );
 }
 
-export function useStudyBook() {
+function useStudyStorage() {
   const persistent = useKvOptional() !== undefined;
   const [ready, setReady] = createSignal(!persistent);
-  const [entries, write] = createKvState<readonly Entry[]>({
+  const [entries, persist] = createKvState<readonly Entry[]>({
     key: asKeyword('chess.study/lines-v1'),
     default: [],
     codec: studyCodec,
     onHydrated: () => setReady(true),
   });
+  const removals: { entry: Entry; index: number }[] = [];
+  const [lastRemoved, setLastRemoved] = createSignal<Entry>();
+  const write: KvStateSetter<readonly Entry[]> = (update) => {
+    removals.length = 0;
+    setLastRemoved(undefined);
+    persist(update);
+  };
+  const remove = (entry: Entry) =>
+    persist((book) => {
+      const index = book.indexOf(entry);
+      if (index < 0) return book;
+      removals.push({ entry, index });
+      setLastRemoved(entry);
+      return book.filter((_, i) => i !== index);
+    });
+  const undoRemoval = () => {
+    const last = removals.pop();
+    if (!last) return;
+    setLastRemoved(removals.at(-1)?.entry);
+    persist((book) => [
+      ...book.slice(0, last.index),
+      last.entry,
+      ...book.slice(last.index),
+    ]);
+  };
   return {
+    write,
     entries,
     ready,
     persistent,
+    remove,
+    undoRemoval,
+    lastRemoved,
+  };
+}
+
+export function useStudyBook() {
+  const { write, ...storage } = useStudyStorage();
+  const { entries } = storage;
+  return {
+    ...storage,
     importLines: (lines: readonly Entry[]) => {
       const current = entries();
       if (!isBook(lines)) return false;
@@ -314,8 +355,6 @@ export function useStudyBook() {
         book.map((item) => (item === entry ? { ...item, lineName } : item))
       );
     },
-    remove: (entry: Entry) =>
-      write((book) => book.filter((item) => item !== entry)),
     result: (line: StudyPath) =>
       entries().find((item) => item.result !== 'branch' && sameLine(item, line))
         ?.result,

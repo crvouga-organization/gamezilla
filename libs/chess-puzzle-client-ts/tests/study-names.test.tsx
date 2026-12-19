@@ -153,3 +153,99 @@ test('study names are bounded, nonblank and limited to variations', () => {
     isBook([{ ...branch('e2e4'), result: 'retry', lineName: 'Practice' }])
   ).toBe(false);
 });
+
+test('undo restores the final line, its notes, name and rehearsal progress', async () => {
+  const kv = chessSavedKv({});
+  const seed = await session(kv);
+  const main = branch('e2e4', 'c7c5');
+  seed.book.save(main);
+  flush();
+  const saved = seed.book.entries()[0];
+  if (!saved) throw new Error('Missing variation');
+  seed.book.rename(saved, 'Sicilian');
+  flush();
+  seed.book.annotate(main, note('Counterattack', 5));
+  flush();
+  seed.book.train(main, 'black', 'mastered');
+  flush();
+  const before = seed.book.entries();
+  seed.close();
+
+  const { view, click, details } = await openLibrary(kv);
+  try {
+    click('Remove line Sicilian');
+    click('Confirm removal');
+    expect(view.getByText('Removed line Sicilian.')).toBeTruthy();
+    expect(view.queryByText(/^Saved lines/)).toBeNull();
+    click('Undo removal');
+    expect(view.queryByText('Undo removal')).toBeNull();
+    click('Resume Sicilian');
+    await details();
+    expect(
+      view.getByRole('textbox', { name: 'Comment on 1... c5' })
+    ).toHaveValue('Counterattack');
+  } finally {
+    view.unmount();
+  }
+  const reopened = await session(kv);
+  expect(reopened.book.entries()).toEqual(before);
+  reopened.close();
+});
+
+test('consecutive removals restore the exact order and never overwrite a later edit', async () => {
+  const { book, close } = await session();
+  try {
+    book.importLines(importPgn('1.e4 {Centre} e5 (1...c5) *\n1.d4 d5 *') ?? []);
+    flush();
+    book.save({ ...branch('e2e4', 'e7e5'), result: 'solved' });
+    flush();
+    const original = book.entries();
+    const [result, main] = original;
+    if (!result || !main) throw new Error('Missing study');
+    book.remove(main);
+    flush();
+    book.remove(result);
+    flush();
+    expect(book.lastRemoved()).toBe(result);
+    book.undoRemoval();
+    flush();
+    expect(book.lastRemoved()).toBe(main);
+    book.undoRemoval();
+    flush();
+    expect(book.entries()).toEqual(original);
+    book.remove(main);
+    flush();
+    book.annotate(branch('e2e4'), note('Updated idea'));
+    flush();
+    expect(book.lastRemoved()).toBeUndefined();
+    book.undoRemoval();
+    flush();
+    expect(book.entries()).toEqual([
+      result,
+      { ...branch('e2e4', 'c7c5'), notes: { 1: note('Updated idea') } },
+      branch('d2d4', 'd7d5'),
+    ]);
+  } finally {
+    close();
+  }
+});
+
+test('undo history is private to the open study', async () => {
+  const kv = chessSavedKv({});
+  const first = await session(kv);
+  first.book.save(branch('e2e4'));
+  flush();
+  const saved = first.book.entries()[0];
+  if (!saved) throw new Error('Missing variation');
+  first.book.remove(saved);
+  flush();
+  expect(first.book.lastRemoved()).toBe(saved);
+  const other = await session();
+  expect(other.book.lastRemoved()).toBeUndefined();
+  other.close();
+  first.close();
+  const reopened = await session(kv);
+  expect(reopened.book.lastRemoved()).toBeUndefined();
+  expect(reopened.book.entries()).toEqual([]);
+  reopened.close();
+});

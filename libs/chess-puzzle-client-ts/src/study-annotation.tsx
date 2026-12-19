@@ -258,6 +258,42 @@ function LineActions(props: {
   );
 }
 
+function lineNotation(entry: Entry) {
+  const moves = trace(entry.position, entry.actions);
+  const notation =
+    moves.map((move) => move.san).join(' ') || t`Unavailable line`;
+  return { notation, available: moves.length > 0 };
+}
+
+export function UndoRemoval(props: { book: StudyBook }): JSX.Element {
+  return (
+    <Show when={props.book.lastRemoved()} keyed>
+      {(entry) => {
+        const name = entry.lineName ?? lineNotation(entry).notation;
+        return (
+          <Section purpose="sequence">
+            <Narrative purpose="instruction" update="event">
+              {entry.result === 'branch'
+                ? t`Removed line ${name}.`
+                : t`Removed practice result for ${name}.`}
+            </Narrative>
+            <Narrative purpose="metadata">
+              <Trans>
+                You can undo removals until you edit or leave this study.
+              </Trans>
+            </Narrative>
+            <Action
+              purpose="alternative"
+              label={t`Undo removal`}
+              run={props.book.undoRemoval}
+            />
+          </Section>
+        );
+      }}
+    </Show>
+  );
+}
+
 export function SavedRow(props: {
   readonly puzzle: {
     readonly state: StudyState;
@@ -267,8 +303,7 @@ export function SavedRow(props: {
   readonly entry: Entry;
 }): JSX.Element {
   const entry = props.entry;
-  const moves = trace(entry.position, entry.actions);
-  const notation = moves.map((m) => m.san).join(' ') || t`Unavailable line`;
+  const { notation, available } = lineNotation(entry);
   const name = entry.lineName ?? notation;
   const branch = entry.result === 'branch';
   const [mode, setMode] = createSignal<'open' | 'name' | 'remove'>('open');
@@ -305,7 +340,7 @@ export function SavedRow(props: {
           <LineActions
             entry={entry}
             name={name}
-            available={!!moves.length}
+            available={available}
             resume={resume}
             edit={() => setMode('name')}
             remove={() => setMode('remove')}

@@ -24,6 +24,7 @@ import {
   StudyCopy,
   StudyFen,
   StudyImport,
+  UndoRemoval,
   useGamePicker,
 } from './study-annotation';
 import {
@@ -337,7 +338,8 @@ function Library(props: { readonly puzzle: ActiveProps }): JSX.Element {
   const [count, setCount] = createSignal(4);
   return (
     <Section purpose="actions">
-      <PracticeSet puzzle={props.puzzle} />{' '}
+      <PracticeSet puzzle={props.puzzle} />
+      <UndoRemoval book={props.puzzle.book} />
       <Show when={saved().length}>
         <Action
           purpose="support"
