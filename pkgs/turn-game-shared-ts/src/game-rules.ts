@@ -222,6 +222,7 @@ export type MatchmakingCapability = {
   | { readonly clockChoices?: never }
   | {
       readonly clockChoices: true;
+      readonly customIncrement?: true;
       readonly notice: GameNoticeText & {
         readonly timeoutDraw: (flagged: GameSide) => string;
       };

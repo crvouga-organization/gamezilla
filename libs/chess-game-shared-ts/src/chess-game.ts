@@ -25,6 +25,7 @@ export const chessGameShared = defineGame({
     'vs-bot': { bots: chessBots },
     matchmaking: {
       clockChoices: true as const,
+      customIncrement: true as const,
       namespace: '',
       notice: chessNoticeText,
     },

@@ -259,3 +259,33 @@ export const KingOfTheHill: Story = {
 export const FindAndPlay: Story = {
   render: (args) => <MatchmakingStartExample match={args} />,
 };
+
+export const ChessIncrement: Story = {
+  parameters: {
+    storyRoute: {
+      pathname: '/space/story-room',
+      tab: false,
+      spaceBody: 'shell',
+      spaceTitle: 'Chess',
+    },
+  },
+  render: (args) => renderStory({ gameId: games.chess })(args),
+  args: {
+    ...TIMED,
+    title: 'Chess',
+    goal: 'Checkmate the opposing king.',
+    find: { ...TIMED.find, customIncrement: true },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', {
+        name: 'Increase Seconds added per move',
+      })
+    );
+    await expect(await canvas.findByText('5 min + 1 sec')).toBeVisible();
+    await userEvent.click(canvas.getByTestId('multiplayer-time-control-1d'));
+    await expect(canvas.queryByTestId('chess-increment')).toBeNull();
+    await userEvent.click(canvas.getByTestId('multiplayer-time-control-5-0'));
+  },
+};

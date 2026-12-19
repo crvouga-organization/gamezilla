@@ -131,6 +131,10 @@ export function useMultiplayerFind(data: MultiplayerData) {
   createEffect(saved, (current) => {
     if (kv !== undefined) rememberedTimeControls.set(kv, current);
   });
+  const adjustable = (): boolean => {
+    const matched = rules.capability(data.gameId(), 'matchmaking');
+    return matched?.clockChoices === true && matched.customIncrement === true;
+  };
   const timeControl = (): string =>
     validPlainClock(saved()[data.gameId()]) ??
     validPlainClock(data.current()?.time_control) ??
@@ -149,6 +153,7 @@ export function useMultiplayerFind(data: MultiplayerData) {
       players: gameSides(rules.byId(data.gameId())).length,
       timed:
         rules.capability(data.gameId(), 'matchmaking')?.clockChoices === true,
+      customIncrement: adjustable(),
       timeControl: timeControl(),
       fresh: data.current() === null && data.search() === null,
     })
