@@ -16,7 +16,7 @@ import {
   RouteChart,
   type Square,
 } from '@pkgs/quoridor-board-client-ts/position';
-import { Action, Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createMemo, createSignal, For, Show } from 'solid-js';
@@ -102,8 +102,9 @@ export function RouteControls(props: {
           </For>
         </Show>
         <Show when={canUndo()}>
-          <Command
-            intent="undo-round"
+          <Action
+            scope="item"
+            purpose="support"
             label={t`Undo round`}
             dataSet={{ testid: 'undo-round' }}
             run={() => props.board.onAction('undo')}
