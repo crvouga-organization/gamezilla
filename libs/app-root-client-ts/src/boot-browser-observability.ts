@@ -2,6 +2,7 @@ import {
   installBrowserObsHelper,
   setBrowserSessionId,
 } from '@libs/app-env-client-ts/browser-identity';
+import { installEarlyCrashCapture } from '@libs/app-env-client-ts/early-crash-capture';
 import {
   getCommitHash,
   hasCommitProvenance,
@@ -26,9 +27,22 @@ export function bootBrowserObservability(args: BrowserObservabilityArgs): void {
   setMutationCorrelationIdentity(sessionId, buildSha);
   installBrowserObsHelper();
   rememberAppUsable(args.monotonicNow);
-  args.startWhen(() => {
+  let started = false;
+  const startNow = (): void => {
+    if (started) return;
+    started = true;
     void telemetry
       .load()
       .then((loaded) => loaded.startBrowserObservability(args, buildSha));
-  });
+  };
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    installEarlyCrashCapture({
+      targetWindow: window,
+      targetDocument: document,
+      onEarlyCrash: () => {
+        document.dispatchEvent(new Event('app:prefetch-now'));
+      },
+    });
+  }
+  args.startWhen(startNow);
 }

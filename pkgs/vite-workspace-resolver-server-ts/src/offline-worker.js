@@ -1,4 +1,4 @@
-// @io-wall-ok network storage platform
+// @io-wall-ok network storage platform timers
 const prefix = 'offline-play-';
 const name = prefix + release.version;
 const paths = new Set(release.paths);
@@ -21,6 +21,51 @@ function assetRequest(path) {
   });
 }
 
+const ASSET_FETCH_ATTEMPTS = 3;
+const ASSET_RETRY_BASE_MS = 250;
+const ASSET_RETRY_MAX_MS = 2_000;
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function retryDelayMs(attempt, response) {
+  const header = response?.headers?.get('Retry-After');
+  if (header) {
+    const seconds = Number(header);
+    if (Number.isFinite(seconds) && seconds >= 0) {
+      return Math.min(seconds * 1_000, ASSET_RETRY_MAX_MS);
+    }
+  }
+  return Math.min(ASSET_RETRY_BASE_MS * 3 ** attempt, ASSET_RETRY_MAX_MS);
+}
+
+async function fetchAssetWithRetry(request) {
+  let lastError;
+  let lastResponse;
+  for (let attempt = 0; attempt < ASSET_FETCH_ATTEMPTS; attempt += 1) {
+    try {
+      const response = await fetch(request);
+      if (response.status < 500 || attempt === ASSET_FETCH_ATTEMPTS - 1) {
+        return response;
+      }
+      lastResponse = response;
+      await sleep(retryDelayMs(attempt, response));
+    } catch (error) {
+      lastError = error;
+      if (attempt === ASSET_FETCH_ATTEMPTS - 1) break;
+      await sleep(retryDelayMs(attempt));
+    }
+  }
+  if (lastResponse) return lastResponse;
+  throw lastError ?? new Error('Asset download failed');
+}
+
+async function cacheAsset(cache, path) {
+  const response = await fetchAssetWithRetry(assetRequest(path));
+  if (response.ok) await cache.put(path, response);
+}
+
 async function prepare() {
   const page = await fetch('/', { cache: 'no-store', credentials: 'omit' });
   if (!page.ok || !(await page.clone().text()).includes(release.entry)) {
@@ -41,7 +86,7 @@ async function prepare() {
     throw error;
   }
   await Promise.allSettled(
-    deferredPaths.map((path) => cache.addAll([assetRequest(path)]))
+    deferredPaths.map((path) => cacheAsset(cache, path))
   );
 }
 
@@ -89,6 +134,23 @@ function navigateResponse(request) {
     .catch(() => cached('/'));
 }
 
+async function storeAssetInCache(path, response) {
+  const cache = await caches.open(name);
+  await cache.put(path, response.clone());
+}
+
+async function cachedOrFetchAsset(path, request) {
+  try {
+    return await cached(path);
+  } catch {
+    const response = await fetchAssetWithRetry(request);
+    if (response.ok && path.startsWith('/assets/')) {
+      await storeAssetInCache(path, response).catch(() => undefined);
+    }
+    return response;
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -98,8 +160,11 @@ self.addEventListener('fetch', (event) => {
   const flagged =
     path.startsWith('/sql-workers/') ||
     path.startsWith('/assets/sqlite-worker-');
-  if (paths.has(path) && (!url.search || flagged)) {
-    event.respondWith(cached(path).catch(() => fetch(request)));
+  if (
+    (paths.has(path) || path.startsWith('/assets/')) &&
+    (!url.search || flagged)
+  ) {
+    event.respondWith(cachedOrFetchAsset(path, request));
     return;
   }
   if (isDocumentNavigate(request, path)) {

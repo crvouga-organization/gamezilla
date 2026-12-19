@@ -3,8 +3,10 @@ import {
   setBrowserTraceFlush,
 } from '@libs/app-env-client-ts/browser-boundaries';
 import { browserObservabilityIdentity } from '@libs/app-env-client-ts/browser-identity';
+import { hasEarlyCrash } from '@libs/app-env-client-ts/early-crash-capture';
 import { APP_VERSION } from '@libs/app-root-shared-ts/app-metadata';
 import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
+import { setDeferredDownloadObserver } from '@pkgs/async-root-client-ts/deferred-component';
 import { LAYOUT_STABILITY_GLOBAL } from '@pkgs/layout-stability-shared-ts/layout-stability';
 import { installLayoutStabilityMonitor } from '@pkgs/layout-stability-shared-ts/layout-stability-monitor';
 import { createBrowserTelemetry } from '@pkgs/observability-root-client-ts/browser';
@@ -19,7 +21,10 @@ import { createHttpSpanExporter } from '@pkgs/observability-root-client-ts/http-
 import { reportLayoutStability } from '@pkgs/observability-root-client-ts/layout-stability-telemetry';
 import { installMainThreadStallWatch } from '@pkgs/observability-root-client-ts/main-thread-stall';
 import { UNSTATED_ENVIRONMENT } from '@pkgs/observability-root-shared-ts/deployment-environment';
-import type { ExperienceOsFamily } from '@pkgs/observability-root-shared-ts/experience-metrics';
+import {
+  type ExperienceOsFamily,
+  recordExperience,
+} from '@pkgs/observability-root-shared-ts/experience-metrics';
 import { AcknowledgedLogExporter } from '@pkgs/observability-runtime-shared-ts/acknowledged-log-exporter';
 import { acknowledgedMetricExporter } from '@pkgs/observability-runtime-shared-ts/acknowledged-metric-exporter';
 import { TelemetryOutbox } from '@pkgs/observability-runtime-shared-ts/telemetry-outbox';
@@ -28,6 +33,46 @@ import { createOfflineHttp } from './offline-network-http';
 import { installBrowserPerformanceTelemetry } from './wall';
 
 const startedOn = new WeakSet<Window>();
+
+function attachRuntimeListeners(args: {
+  readonly obs: BrowserObservabilityArgs;
+  readonly runtime: ReturnType<typeof openTelemetry>;
+  readonly outbox: TelemetryOutbox;
+}): void {
+  setDeferredDownloadObserver((succeeded) =>
+    recordExperience('screen-download', succeeded)
+  );
+  const removePerformance = installBrowserPerformanceTelemetry(
+    args.obs.env.clock.now,
+    noteLayoutShift
+  );
+  reportLayoutStability({
+    monitor: installLayoutStabilityMonitor(window, LAYOUT_STABILITY_GLOBAL),
+    now: args.obs.env.clock.now,
+    createId: args.obs.env.createId,
+  });
+  setBrowserTraceFlush(() =>
+    args.runtime.forceFlush().then(() => args.outbox.flush())
+  );
+  const removeBoundaries = installBrowserObservabilityBoundaries({
+    timeOriginMs: args.obs.timeOriginMs,
+  });
+  const removeStallWatch = installMainThreadStallWatch({
+    now: args.obs.env.clock.now,
+    timers: args.obs.env.timers,
+    document,
+  });
+  window.addEventListener('pagehide', () => {
+    setDeferredDownloadObserver(undefined);
+    removePerformance();
+    removeBoundaries();
+    removeStallWatch();
+    void args.runtime
+      .forceFlush()
+      .then(() => args.outbox.flush())
+      .catch(() => undefined);
+  });
+}
 
 export function startBrowserObservability(
   args: BrowserObservabilityArgs,
@@ -56,31 +101,9 @@ export function startBrowserObservability(
       timers: args.env.timers,
       paint: browserPaintSchedulers(window),
       send: () => void runtime.forceFlush().catch(() => undefined),
+      initialFailed: hasEarlyCrash(),
     });
-  const removePerformance = installBrowserPerformanceTelemetry(
-    args.env.clock.now,
-    noteLayoutShift
-  );
-  reportLayoutStability({
-    monitor: installLayoutStabilityMonitor(window, LAYOUT_STABILITY_GLOBAL),
-    now: args.env.clock.now,
-    createId: args.env.createId,
-  });
-  setBrowserTraceFlush(() => runtime.forceFlush());
-  const removeBoundaries = installBrowserObservabilityBoundaries({
-    timeOriginMs: args.timeOriginMs,
-  });
-  const removeStallWatch = installMainThreadStallWatch({
-    now: args.env.clock.now,
-    timers: args.env.timers,
-    document,
-  });
-  window.addEventListener('pagehide', () => {
-    removePerformance();
-    removeBoundaries();
-    removeStallWatch();
-    void runtime.forceFlush().catch(() => undefined);
-  });
+  attachRuntimeListeners({ obs: args, runtime, outbox });
 }
 
 function openTelemetry(

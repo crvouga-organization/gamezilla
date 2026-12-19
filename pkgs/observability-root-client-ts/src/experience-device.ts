@@ -193,15 +193,21 @@ function observeInputsToPaint(args: {
 function createVisit(window: BrowserWindow) {
   let open = true;
   let failed = false;
+  let crashRecorded = false;
   let layoutCounted = false;
   const layoutMeasured = supports(window, 'layout-shift');
   return {
-    failed: () => {
+    failed: (): boolean => {
       failed = true;
+      if (!open || crashRecorded) return false;
+      crashRecorded = true;
+      recordExperience('session', false);
+      return true;
     },
     begin: (newPage: boolean) => {
       open = true;
       failed = false;
+      crashRecorded = false;
       if (newPage) {
         layoutCounted = false;
         layoutShifts.reset();
@@ -210,7 +216,7 @@ function createVisit(window: BrowserWindow) {
     end: (): boolean => {
       if (!open) return false;
       open = false;
-      recordExperience('session', !failed);
+      if (!crashRecorded) recordExperience('session', !failed);
       if (layoutMeasured && !layoutCounted) {
         layoutCounted = true;
         recordExperience('layout-shift', layoutShifts.current());
@@ -226,6 +232,7 @@ export function installDeviceExperience(args: {
   readonly timers: IntervalTimers;
   readonly paint: PaintSchedulers;
   readonly send: () => void;
+  readonly initialFailed?: boolean | undefined;
 }): () => void {
   const { window } = args;
   const document = window.document;
@@ -233,6 +240,7 @@ export function installDeviceExperience(args: {
   const inputs = observeInputs(window, args.timers);
   const releasePainted = observeInputsToPaint(args);
   const visit = createVisit(window);
+  if (args.initialFailed === true && visit.failed()) args.send();
   const ended = (): void => {
     if (!visit.end()) return;
     launch.ended();
@@ -248,13 +256,14 @@ export function installDeviceExperience(args: {
     launch.restored(event.timeStamp);
   };
   const failed = (event: Event): void => {
-    if (!benign(event)) visit.failed();
+    if (!benign(event) && visit.failed()) args.send();
   };
   window.addEventListener('visibilitychange', visibility, true);
   window.addEventListener('pagehide', ended, true);
   window.addEventListener('pageshow', shown);
   window.addEventListener('error', failed);
   window.addEventListener('unhandledrejection', failed);
+  window.addEventListener('vite:preloadError', failed);
   document.addEventListener('product-crash', failed);
   const releaseIdle = installIdleExperience({ ...args });
   const releaseResize = installResizeExperience({ ...args });
@@ -269,6 +278,7 @@ export function installDeviceExperience(args: {
     window.removeEventListener('pageshow', shown);
     window.removeEventListener('error', failed);
     window.removeEventListener('unhandledrejection', failed);
+    window.removeEventListener('vite:preloadError', failed);
     document.removeEventListener('product-crash', failed);
   };
 }

@@ -348,3 +348,24 @@ describe('the OpenTofu module', () => {
     expect(routing).toContain('label = "route"');
   });
 });
+
+describe('crash detection and software factory alerting', () => {
+  test('a single crash or screen download failure triggers an immediate error-investigated alert', () => {
+    const rules = generateAlertRules(docs()).groups.flatMap((g) => g.rules);
+    for (const slo of [
+      'the-app-does-not-crash',
+      'screens-download-reliably',
+      'saved-data-on-the-device-opens',
+    ]) {
+      const push = rules.find(
+        (rule) =>
+          rule.covers === slo &&
+          rule.route === 'push' &&
+          rule.name.includes('(push)')
+      );
+      expect(push).toBeDefined();
+      expect(push?.expr).toContain('>= 1)');
+      expect(push?.investigate_command).toContain('bun obs errors');
+    }
+  });
+});

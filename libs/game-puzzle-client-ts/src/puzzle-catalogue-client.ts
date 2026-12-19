@@ -3,10 +3,11 @@ import {
   catalogueSources,
 } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
 import { defineSubClient } from '@libs/sub-client-ts/client';
+import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { createComponent, lazy } from 'solid-js';
+import { createComponent } from 'solid-js';
 import type { CatalogueLoadCopy } from './catalogue-load-client';
 import type { GamePuzzlesClient } from './puzzle-client';
 
@@ -118,11 +119,15 @@ function createDeferredCatalogueClient(options: DeferredCatalogueOptions) {
     routes: [
       {
         path: options.path,
-        component: lazy(() => loadDeferredCatalogueGamesDefault(options)),
+        component: deferredComponent(() =>
+          loadDeferredCatalogueGamesDefault(options)
+        ),
       },
       {
         path: catalogueGamePath(options.path, ':gameId'),
-        component: lazy(() => loadDeferredCatalogueLoadDefault(options)),
+        component: deferredComponent(() =>
+          loadDeferredCatalogueLoadDefault(options)
+        ),
       },
     ],
   });
@@ -138,7 +143,7 @@ export function createPuzzleCatalogueClient(options: PuzzleCatalogueOptions) {
     routes: [
       {
         path: options.path,
-        component: lazy(async () => {
+        component: deferredComponent(async () => {
           const { CatalogueGamesRoute } = await GAMES_PAGE.load();
           return {
             default: () =>
@@ -156,7 +161,7 @@ export function createPuzzleCatalogueClient(options: PuzzleCatalogueOptions) {
       },
       ...games.map((game) => ({
         path: catalogueGamePath(options.path, game.id),
-        component: lazy(async () => {
+        component: deferredComponent(async () => {
           const { CatalogueLoadRoute } = await LOAD_PAGE.load();
           return {
             default: () =>

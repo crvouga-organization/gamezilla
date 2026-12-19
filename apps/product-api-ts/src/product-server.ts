@@ -1,6 +1,7 @@
 import { drainOutboxOnCron } from '@libs/app-root-server-ts/outbox-cron';
 import { createBootStore, openSqlClientForBoot } from './boot-dependencies';
 import { mountProductApp } from './product-server-mount';
+import { recordTopLevelServerCrash } from './top-level-crash-metrics';
 import { toHonoExecutionContext } from './worker-execution-context';
 import { runWorkerHttp } from './worker-http';
 import {
@@ -401,6 +402,7 @@ function handleFetchError(
   err: unknown
 ): Response {
   const message = err instanceof Error ? err.message : String(err);
+  recordTopLevelServerCrash(request, log);
   if (err instanceof ConfigurationError) {
     latchFatal(message);
     return fatalConfigResponse(request, env);

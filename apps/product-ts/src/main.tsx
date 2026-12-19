@@ -158,8 +158,13 @@ function createColdRuntimeBridge(args: {
         if (prefetchRequested || intent !== null) dispatchPrefetchNow();
         replay?.();
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         loading = false;
+        const normalized =
+          error instanceof Error ? error : new Error(String(error));
+        document.dispatchEvent(
+          new CustomEvent('product-crash', { detail: normalized })
+        );
       });
   };
 

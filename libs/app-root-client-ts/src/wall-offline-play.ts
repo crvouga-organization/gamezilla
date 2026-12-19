@@ -6,7 +6,7 @@ import { createSignal, onCleanup } from 'solid-js';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { createOfflineNetworkState } from './offline-network-state';
 
-const OFFLINE_PLAY_REGISTER_IDLE_MS = 60_000;
+const OFFLINE_PLAY_REGISTER_IDLE_MS = 2_000;
 
 type Availability = 'preparing' | 'ready' | 'unavailable';
 const [availability, setAvailability] = createSignal<Availability | undefined>(

@@ -31,10 +31,14 @@ export function deferredModule<T>(load: () => Promise<T>): Deferred<T> {
 }
 
 const DEFERRED_DOWNLOAD_ERROR =
-  /^(?:Failed to fetch dynamically imported module\b|error loading dynamically imported module\b|Importing a module script failed\b|Unable to preload CSS for\b)/i;
+  /^(?:Failed to fetch dynamically imported module\b|error loading dynamically imported module\b|Importing a module script failed\b|Unable to preload CSS for\b|Loading (?:CSS )?chunk\b|ChunkLoadError\b)/i;
 
 export function isDeferredDownloadError(error: unknown): boolean {
-  return error instanceof Error && DEFERRED_DOWNLOAD_ERROR.test(error.message);
+  return (
+    error instanceof Error &&
+    (error.name === 'ChunkLoadError' ||
+      DEFERRED_DOWNLOAD_ERROR.test(error.message))
+  );
 }
 
 const PREFETCH_DEPTH = 16;

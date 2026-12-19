@@ -120,15 +120,23 @@ export class TelemetryOutbox {
       recordedAtMs: this.options.clock.now(),
     };
     const key = `${this.options.clock.now()}-${this.options.createId()}.json`;
-    await this.options.store.put(
-      key,
-      new TextEncoder().encode(JSON.stringify(batch)),
-      'application/json'
-    );
-    this.remember(key);
-    await this.dropOverflow();
-    this.schedule(OUTBOX_COALESCE_MS);
-    return Response.json({});
+    try {
+      await this.options.store.put(
+        key,
+        new TextEncoder().encode(JSON.stringify(batch)),
+        'application/json'
+      );
+      this.remember(key);
+      await this.dropOverflow();
+      this.schedule(OUTBOX_COALESCE_MS);
+      return Response.json({});
+    } catch {
+      return this.options.http.fetch(this.options.endpoints[signal], {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: batch.body,
+      });
+    }
   }
 
   private remember(key: string): void {

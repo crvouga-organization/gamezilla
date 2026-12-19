@@ -25,6 +25,7 @@ import {
   recordRecentTraceId,
   trackBrowserStartup,
 } from './browser-identity';
+import { bufferEarlyCrash, drainEarlyCrashes } from './early-crash-capture';
 
 type InteractionOutcome = 'navigation' | 'mutation' | 'request' | 'no_op';
 
@@ -52,6 +53,12 @@ function reportError(error: unknown, source: string): string | undefined {
     [ATTR.CODE_FILE_PATH]: 'libs/app-root-shared-ts/src/browser-boundaries.ts',
     [ATTR.CODE_FUNCTION_NAME]: source,
   });
+  const traceId = span.spanContext().traceId;
+  if (/^0+$/.test(traceId)) {
+    span.end();
+    bufferEarlyCrash(exception, source);
+    return undefined;
+  }
   recordException(span, exception);
   recordStructuredError(
     exception,
@@ -59,7 +66,6 @@ function reportError(error: unknown, source: string): string | undefined {
     trace.setSpan(context.active(), span)
   );
   span.setStatus({ code: SpanStatusCode.ERROR, message: exception.message });
-  const traceId = span.spanContext().traceId;
   recordRecentTraceId(traceId);
   span.setAttribute(ATTR.APP_ERROR_TRACE_ID, traceId);
   span.end();
@@ -241,17 +247,27 @@ function interactionTargetName(target: EventTarget | null): string | null {
 export function installBrowserObservabilityBoundaries(args: {
   readonly timeOriginMs: number;
 }): () => void {
+  for (const entry of drainEarlyCrashes()) {
+    reportError(entry.error, entry.source);
+  }
   const onError = (event: ErrorEvent) => {
     reportError(event.error ?? event.message, 'window.onerror');
   };
   const onUnhandledRejection = (event: PromiseRejectionEvent) => {
     reportError(event.reason, 'window.unhandledrejection');
   };
+  const onPreloadError = (event: Event) => {
+    const payload =
+      'payload' in event ? Reflect.get(event, 'payload') : 'vite:preloadError';
+    recordExperience('screen-download', false);
+    reportError(payload, 'vite:preloadError');
+  };
   document.addEventListener('click', startInteraction, true);
   document.addEventListener('submit', startInteraction, true);
   window.addEventListener('popstate', recordRouteChange);
   window.addEventListener('error', onError);
   window.addEventListener('unhandledrejection', onUnhandledRejection);
+  window.addEventListener('vite:preloadError', onPreloadError);
   const removeTiming = installInteractionTiming({
     timeOriginMs: args.timeOriginMs,
     targetName: interactionTargetName,
@@ -268,6 +284,7 @@ export function installBrowserObservabilityBoundaries(args: {
     window.removeEventListener('popstate', recordRouteChange);
     window.removeEventListener('error', onError);
     window.removeEventListener('unhandledrejection', onUnhandledRejection);
+    window.removeEventListener('vite:preloadError', onPreloadError);
   };
 }
 

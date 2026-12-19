@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { runInNewContext } from 'node:vm';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { offlinePlay } from '@pkgs/vite-workspace-resolver-server-ts/offline-play';
 import { build } from 'vite';
@@ -53,4 +54,79 @@ test('a release with a hashed database worker saves only that copy for offline p
   } finally {
     removeTree(root, { whenLocked: 'leave' });
   }
+});
+
+function createWorkerHarness(mockFetch: () => Promise<Response>) {
+  const listeners = new Map<string, (event: unknown) => void>();
+  const stored = new Map<string, Response>();
+  const cacheHandle = {
+    addAll: async () => undefined,
+    put: async (key: string, response: Response) => {
+      stored.set(key, response);
+    },
+  };
+  const sandbox = {
+    self: {
+      location: { origin: 'https://gamezilla.app' },
+      addEventListener: (type: string, fn: (event: unknown) => void) => {
+        listeners.set(type, fn);
+      },
+      clients: { claim: async () => undefined },
+      skipWaiting: async () => undefined,
+    },
+    caches: {
+      open: async () => cacheHandle,
+      keys: async () => [],
+      delete: async () => true,
+      match: async (path: string) => stored.get(path),
+    },
+    fetch: mockFetch,
+    Request,
+    Response,
+    URL,
+    release: {
+      version: 'v1',
+      entry: '/assets/index-12345678.js',
+      paths: ['/assets/index-12345678.js'],
+    },
+    setTimeout: (fn: () => void) => fn(),
+  };
+  return { listeners, stored, sandbox };
+}
+
+test('offline worker retries transient 503 asset fetches and caches the recovered chunk', async () => {
+  const workerSource = await Bun.file(
+    join(import.meta.dir, '../src/offline-worker.js')
+  ).text();
+  let fetchCalls = 0;
+  const { listeners, stored, sandbox } = createWorkerHarness(async () => {
+    fetchCalls += 1;
+    if (fetchCalls === 1) {
+      return new Response('Asset temporarily unavailable', {
+        status: 503,
+        headers: { 'Retry-After': '0' },
+      });
+    }
+    if (fetchCalls === 2) throw new TypeError('Load failed');
+    return new Response('export const ok = true;', {
+      status: 200,
+      headers: { 'Content-Type': 'application/javascript' },
+    });
+  });
+  runInNewContext(workerSource, sandbox);
+
+  let responsePromise: Promise<Response> | undefined;
+  listeners.get('fetch')?.({
+    request: new Request(
+      'https://gamezilla.app/assets/retained-chunk-abcdef12.js'
+    ),
+    respondWith: (p: Promise<Response>) => {
+      responsePromise = p;
+    },
+  });
+  const response = await responsePromise;
+  expect(response?.status).toBe(200);
+  expect(await response?.text()).toBe('export const ok = true;');
+  expect(fetchCalls).toBe(3);
+  expect(stored.has('/assets/retained-chunk-abcdef12.js')).toBe(true);
 });

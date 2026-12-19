@@ -7,6 +7,7 @@ import {
 } from '@pkgs/layout-stability-shared-ts/layout-stability';
 import { installLayoutStabilityMonitor } from '@pkgs/layout-stability-shared-ts/layout-stability-monitor';
 import type { FreshLandingClick } from './boot';
+import { handleBootImportFailure } from './boot-import-recovery';
 import { armIdleBoot } from './fresh-landing-idle-boot';
 
 const layoutStability = installLayoutStabilityMonitor(
@@ -61,7 +62,9 @@ function startWithFreshLanding(shell: HTMLElement): void {
     started = true;
     idle?.cancel();
     listeners.abort();
-    void import('./boot').then((mod) => mod.bootProductApp(() => pendingClick));
+    void import('./boot')
+      .then((mod) => mod.bootProductApp(() => pendingClick))
+      .catch(handleBootImportFailure);
   };
 
   const onClick = (event: Event): void => {
@@ -104,5 +107,7 @@ const freshShell = document.querySelector<HTMLElement>(
 if (freshShell !== null) {
   startWithFreshLanding(freshShell);
 } else {
-  void import('./boot').then((mod) => mod.bootProductApp());
+  void import('./boot')
+    .then((mod) => mod.bootProductApp())
+    .catch(handleBootImportFailure);
 }

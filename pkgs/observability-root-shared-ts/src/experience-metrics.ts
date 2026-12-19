@@ -36,6 +36,12 @@ export const EXPERIENCE_TARGETS = [
     unit: 'outcome',
   },
   {
+    id: 'screen-download-succeeds',
+    stage: 'screen-download',
+    limit: 0,
+    unit: 'outcome',
+  },
+  {
     id: 'device-request-success',
     stage: 'device-request',
     limit: 0,
