@@ -1,4 +1,7 @@
-import { reportQueue, reportRow } from '@libs/friends-shared-ts/report-review';
+import {
+  reportQueue,
+  reportRow,
+} from '@libs/friends-shared-ts/report-queue-query';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
 import sql from '@pkgs/sql-root-shared-ts/sql';

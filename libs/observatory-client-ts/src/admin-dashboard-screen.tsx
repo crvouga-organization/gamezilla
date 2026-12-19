@@ -2,8 +2,8 @@ import { useSignOutModal } from '@libs/auth-client-ts/auth-modals-context';
 import {
   type ReportRow,
   reportQueue,
-  reviewReport,
-} from '@libs/friends-shared-ts/report-review';
+} from '@libs/friends-shared-ts/report-queue-query';
+import { reviewReport } from '@libs/friends-shared-ts/report-review';
 import {
   OBSERVATORY_PATH,
   PUZZLE_CATALOGUE_PATH,

@@ -4,7 +4,7 @@ import type {
   ContentRules,
   MutationDb,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { ReportRow } from './report-review';
+import type { ReportRow } from './report-queue-query';
 import type { reportEvidence } from './report-target';
 
 export function violatesPolicy(
