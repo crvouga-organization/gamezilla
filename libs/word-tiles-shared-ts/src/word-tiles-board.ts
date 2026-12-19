@@ -7,12 +7,14 @@ const COLUMNS = 'abcdefghijklmnopqrstu';
 export type BonusSquare = 'DL' | 'TL' | 'DW' | 'TW';
 
 export function sizeFor(ruleset: string): number {
-  if (ruleset === 'mini') return 11;
-  if (ruleset === 'super') return 21;
+  if (ruleset.split('.')[0] === 'mini') return 11;
+  if (ruleset.split('.')[0] === 'super') return 21;
   return BOARD_SIZE;
 }
 export function layoutValid(value: string): boolean {
-  return ['r1', 'mini', 'modern', 'super'].includes(value);
+  return /^(r1|mini|modern|super)(?:\.short)?(?:\.(single|double|five))?$/.test(
+    value
+  );
 }
 export function cellRow(cell: number, size = BOARD_SIZE): number {
   return Math.floor(cell / size);
@@ -156,7 +158,7 @@ export function bonusSquareAt(
       ? MINI
       : size === 21
         ? SUPER
-        : ruleset === 'modern'
+        : ruleset.split('.')[0] === 'modern'
           ? MODERN
           : BONUS_SQUARES;
   return squares.get(cell) ?? null;

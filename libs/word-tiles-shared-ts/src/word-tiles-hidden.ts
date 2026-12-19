@@ -104,8 +104,11 @@ export function recordRack(hidden: HiddenState, seat: number): HiddenState {
   return { ...hidden, archive };
 }
 
-export function privateRacks(hand: string, seat: number): readonly string[] {
-  const [, owner, past] = hand.split('|');
+export function privateRacks(
+  hand: string | null | undefined,
+  seat: number
+): readonly string[] {
+  const [, owner, past] = (hand ?? '').split('|');
   return owner === String(seat) && past && validHistory(past)
     ? past.split('.')
     : [];

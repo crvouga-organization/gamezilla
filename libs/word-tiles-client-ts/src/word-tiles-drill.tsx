@@ -33,6 +33,8 @@ export function suggestedPlacement(position: WordTilesPosition, text: string) {
     target: score.score.total,
   });
   return {
+    words: score.score.words.map((word) => word.word).join(' + '),
+    points: score.score.total,
     board: score.board,
     definition,
     bingo: rack.length === 7,

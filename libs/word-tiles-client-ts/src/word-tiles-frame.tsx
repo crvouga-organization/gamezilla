@@ -8,6 +8,7 @@ import {
   WORD_TILES_IDS,
   type WordTilesSeatCount,
 } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
+import { challengeMode } from '@libs/word-tiles-shared-ts/word-tiles-settings';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import {
@@ -62,22 +63,7 @@ export function wordTilesFrame(
     playfield: 'board-and-rack',
     drawOffers: (position) => decodePosition(position) !== null,
     players: { min: 2, max: 4, default: seats, modes: WORD_TILES_IDS },
-    options: [
-      {
-        kind: 'choice',
-        id: 'layout',
-        label: () => t`Board layout`,
-        default: 'r1',
-        options: [
-          { value: 'r1', label: () => t`Classic · 15 × 15` },
-          { value: 'mini', label: () => t`Quick · 11 × 11` },
-          { value: 'modern', label: () => t`Modern · 15 × 15` },
-          { value: 'super', label: () => t`Super · 21 × 21` },
-        ],
-        read: (text) => decodePosition(text)?.ruleset ?? 'r1',
-        encode: (value) => value,
-      },
-    ],
+    options: wordOptions,
     seats: {
       stat: (position, side) => {
         const score = seatFigure(decodePosition(position)?.scores, side);
@@ -112,3 +98,47 @@ export function wordTilesFrame(
     },
   };
 }
+
+const wordOptions: GameFrame<JSX.Element>['options'] = [
+  {
+    kind: 'choice',
+    id: 'layout',
+    label: () => t`Board layout`,
+    default: 'r1',
+    options: [
+      { value: 'r1', label: () => t`Classic · 15 × 15` },
+      { value: 'mini', label: () => t`Quick · 11 × 11` },
+      { value: 'modern', label: () => t`Modern · 15 × 15` },
+      { value: 'super', label: () => t`Super · 21 × 21` },
+    ],
+    read: (text) => decodePosition(text)?.ruleset.split('.')[0] ?? 'r1',
+    encode: (value) => value,
+  },
+  {
+    kind: 'choice',
+    id: 'dictionary',
+    label: () => t`Dictionary`,
+    default: 'full',
+    options: [
+      { value: 'full', label: () => t`ENABLE2K · 2–15 letters` },
+      { value: 'short', label: () => t`ENABLE2K · 2–7 letters` },
+    ],
+    read: (text) =>
+      decodePosition(text)?.ruleset.includes('.short') ? 'short' : 'full',
+    encode: (value) => value,
+  },
+  {
+    kind: 'choice',
+    id: 'challenge',
+    label: () => t`Word challenges`,
+    default: 'strict',
+    options: [
+      { value: 'strict', label: () => t`Automatic · block invalid words` },
+      { value: 'single', label: () => t`Single · free challenge` },
+      { value: 'double', label: () => t`Double · risk your turn` },
+      { value: 'five', label: () => t`Five points to the player if valid` },
+    ],
+    read: (text) => challengeMode(decodePosition(text)?.ruleset ?? 'r1'),
+    encode: (value) => value,
+  },
+];

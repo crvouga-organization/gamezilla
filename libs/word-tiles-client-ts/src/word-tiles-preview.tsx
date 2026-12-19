@@ -2,10 +2,12 @@ import type { RackBenchmark } from '@libs/word-tiles-shared-ts/word-tiles-equity
 import {
   evaluatePlacement,
   type PlacementRefusal,
+  type PlacementScore,
   type ScoredWord,
   unknownWords,
 } from '@libs/word-tiles-shared-ts/word-tiles-placement';
 import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
+import { challengeMode } from '@libs/word-tiles-shared-ts/word-tiles-settings';
 import { tileSymbol } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
 import { t } from '@lingui/core/macro';
 import type { LexiconState } from './use-word-tiles-lexicon';
@@ -114,9 +116,30 @@ export function previewCandidate(
       playable: false,
       message: refusalText(evaluation.refusal),
     };
-  const { words, bonus, total } = evaluation.score;
+  return scoredPreview(
+    evaluation.score,
+    lexicon,
+    challengeMode(ruleset) !== 'strict',
+    strengthSuffix(evaluation.score.total, placed.length, benchmark)
+  );
+}
+
+function scoredPreview(
+  score: PlacementScore,
+  lexicon: LexiconState,
+  canChallenge: boolean,
+  strength: string
+): WordTilesPreview {
+  const { words, bonus, total } = score;
   const base = { kind: 'score', words, bonus, total } as const;
-  const points = scoreLine(evaluation.score);
+  const points = scoreLine(score);
+  if (canChallenge)
+    return {
+      ...base,
+      checked: false,
+      playable: true,
+      message: t`${points} · subject to challenge`,
+    };
   if (lexicon.status !== 'ready')
     return {
       ...base,
@@ -127,7 +150,7 @@ export function previewCandidate(
           ? t`${points} · checking words…`
           : t`${points} · checked when you play`,
     };
-  const unknown = unknownWords(evaluation.score, lexicon.lexicon.has);
+  const unknown = unknownWords(score, lexicon.lexicon.has);
   const missing = unknown.join(', ');
   return unknown.length > 0
     ? {
@@ -140,7 +163,7 @@ export function previewCandidate(
         ...base,
         checked: true,
         playable: true,
-        message: `${points}${strengthSuffix(total, placed.length, benchmark)}`,
+        message: `${points}${strength}`,
       };
 }
 

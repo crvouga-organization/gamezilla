@@ -333,6 +333,7 @@ function publicVerdict(
   const after = decodePosition(move.after);
   if (before === null || after === null) return null;
   const parsed = parseAction(move.action ?? '');
+  if (parsed?.kind === 'decision') return null;
   if (parsed === null || parsed.kind === 'pass') {
     return nonPlacementVerdict({
       before,

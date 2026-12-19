@@ -1,11 +1,13 @@
+import { actionLayout, parseAction } from './word-tiles-action';
 import { CELL_COUNT, layoutValid, sizeFor } from './word-tiles-board';
-import { lexiconIdentity } from './word-tiles-lexicon';
 import { RULESET, type WordTilesSeatCount } from './word-tiles-ruleset';
+import { challengeMode, dictionaryKey } from './word-tiles-settings';
 import { TILE_COUNT } from './word-tiles-tiles';
 
 export type WordTilesEnding = 'out' | 'scoreless';
 
 export type WordTilesPosition = {
+  readonly pending?: string;
   readonly seats: WordTilesSeatCount;
   readonly ruleset: string;
   readonly lexicon: string;
@@ -51,6 +53,7 @@ export function encodePosition(p: WordTilesPosition): string {
     String(p.turn),
     String(p.scoreless),
     p.ended ?? '-',
+    ...(p.pending ? [p.pending] : []),
   ].join('|');
 }
 
@@ -130,7 +133,7 @@ function isBoard(board: string, ruleset: string): boolean {
 
 export function decodePosition(text: string): WordTilesPosition | null {
   const parts = text.split('|');
-  if (parts.length !== 10) return null;
+  if (![10, 11].includes(parts.length)) return null;
   const [
     mode = '',
     ruleset = '',
@@ -142,20 +145,22 @@ export function decodePosition(text: string): WordTilesPosition | null {
     turn = '',
     run = '',
     end = '',
+    pending,
   ] = parts;
   const seats = SEATS_BY_MODE.get(mode);
   const ended = ENDINGS.get(end);
   if (seats === undefined || !layoutValid(ruleset) || ended === undefined)
     return null;
-  if (lexiconIdentity(lexicon) === null || !isBoard(board, ruleset))
+  if (dictionaryKey(ruleset) !== lexicon || !isBoard(board, ruleset))
     return null;
   const counters = decodeCounters(seats, { scores, racks, bag, turn, run });
-  if (counters === null) return null;
+  if (counters === null || !validPending(pending, ruleset, ended)) return null;
   return {
     seats,
     ruleset,
     lexicon,
     board,
+    ...(pending ? { pending } : {}),
     scores: counters.scores,
     racks: counters.racks,
     bag: counters.bag,
@@ -174,4 +179,20 @@ export function boardTileCount(board: string): number {
   let tiles = 0;
   for (const cell of board) if (cell !== '.') tiles++;
   return tiles;
+}
+
+function validPending(
+  text: string | undefined,
+  settings: string,
+  end: WordTilesEnding | null
+) {
+  if (text === undefined) return true;
+  const action = parseAction(text);
+  return (
+    end === null &&
+    challengeMode(settings) !== 'strict' &&
+    actionLayout(text) === settings &&
+    action?.kind === 'place' &&
+    action.end === null
+  );
 }

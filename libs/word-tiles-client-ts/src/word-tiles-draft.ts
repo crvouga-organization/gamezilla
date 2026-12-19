@@ -4,6 +4,7 @@ import {
   decodePosition,
   type WordTilesPosition,
 } from '@libs/word-tiles-shared-ts/word-tiles-position';
+import { challengeMode } from '@libs/word-tiles-shared-ts/word-tiles-settings';
 import {
   type GameCuePort,
   useGameCuePort,
@@ -80,6 +81,7 @@ function createBenchmark(
     const rack = parseHand(props.hand ?? '');
     if (
       decoded?.ended !== null ||
+      challengeMode(decoded.ruleset) !== 'strict' ||
       state.status !== 'ready' ||
       rack === null ||
       rack.length === 0
@@ -136,7 +138,8 @@ export function createWordTilesDraft(
         notifyDraftPlacementChange(previous, next, cues);
         return next;
       }),
-    editable: () => props.hand !== null && position()?.ended === null,
+    editable: () =>
+      props.hand !== null && position()?.ended === null && !position()?.pending,
     preview,
     lexicon,
   };

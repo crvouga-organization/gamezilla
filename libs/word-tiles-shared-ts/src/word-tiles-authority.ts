@@ -4,6 +4,7 @@ import {
   type PlacedLetter,
   type Proposal,
   type PublicAction,
+  parseAction,
   parseProposal,
 } from './word-tiles-action';
 import {
@@ -20,6 +21,7 @@ import { evaluatePlacement, unknownWords } from './word-tiles-placement';
 import { playAction } from './word-tiles-play';
 import { decodePosition, type WordTilesPosition } from './word-tiles-position';
 import { RULESET } from './word-tiles-ruleset';
+import { challengeMode } from './word-tiles-settings';
 import { rackValue, tileOf } from './word-tiles-tiles';
 
 export type Resolution =
@@ -89,15 +91,12 @@ function resolvePlacement(
     position.ruleset
   );
   if (!evaluation.ok) return refuse(evaluation.refusal);
+  if (challengeMode(position.ruleset) !== 'strict')
+    return decided(position, { kind: 'place', placed, end: null }, hidden);
   const unknown = unknownWords(evaluation.score, lexicon.has);
   if (unknown.length > 0)
     return refuse(`not in the word list: ${unknown.join(', ')}`);
-  const placedHidden = takeFromRack(hidden, seat, tiles);
-  const next = drawInto(
-    { ...placedHidden, board: [...placedHidden.board, ...tiles] },
-    seat,
-    tiles.length
-  );
+  const next = drawAfterPlay(hidden, seat, tiles);
   return decided(
     position,
     {
@@ -153,6 +152,7 @@ export function resolveProposal(
   if (hidden === null || !agrees(position, hidden))
     throw new Error('unreadable hidden state');
   if (position.ended !== null) return refuse('the game is over');
+  if (position.pending) return respond(position, proposalText, hidden, lexicon);
   const proposal = parseProposal(
     proposalText,
     Math.sqrt(position.board.length)
@@ -163,5 +163,74 @@ export function resolveProposal(
     proposal,
     recordRack(hidden, position.turn),
     lexicon
+  );
+}
+
+function drawAfterPlay(
+  hidden: HiddenState,
+  seat: number,
+  tiles: readonly number[]
+) {
+  const placedHidden = takeFromRack(hidden, seat, tiles);
+  return drawInto(
+    { ...placedHidden, board: [...placedHidden.board, ...tiles] },
+    seat,
+    tiles.length
+  );
+}
+
+function offeredTiles(
+  rack: readonly number[],
+  placed: readonly PlacedLetter[]
+): number[] | null {
+  const pool = [...rack];
+  const ids: number[] = [];
+  for (const tile of placed) {
+    const index = pool.findIndex(
+      (id) => tileOf(id)?.symbol === (tile.blank ? '?' : tile.letter)
+    );
+    if (index < 0) return null;
+    ids.push(...pool.splice(index, 1));
+  }
+  return ids;
+}
+
+export function pendingInvalid(
+  position: WordTilesPosition,
+  lexicon: Lexicon
+): boolean {
+  const offer = parseAction(position.pending ?? '');
+  if (offer?.kind !== 'place') return false;
+  const result = evaluatePlacement(
+    position.board,
+    offer.placed,
+    position.ruleset
+  );
+  return !result.ok || unknownWords(result.score, lexicon.has).length > 0;
+}
+
+function respond(
+  position: WordTilesPosition,
+  text: string,
+  hidden: HiddenState,
+  lexicon: Lexicon
+): Resolution {
+  if (text !== 'accept' && text !== 'challenge')
+    return refuse('accept or challenge the word');
+  const offer = parseAction(position.pending ?? '');
+  if (offer?.kind !== 'place') return refuse('missing placement');
+  const seat = (position.turn + position.seats - 1) % position.seats;
+  const tiles = offeredTiles(hidden.racks[seat] ?? [], offer.placed);
+  if (!tiles) return refuse('not your tiles');
+  const decision =
+    text === 'accept'
+      ? 'accept'
+      : pendingInvalid(position, lexicon)
+        ? 'upheld'
+        : 'overruled';
+  return decided(
+    position,
+    { kind: 'decision', decision, end: null },
+    decision === 'upheld' ? hidden : drawAfterPlay(hidden, seat, tiles)
   );
 }

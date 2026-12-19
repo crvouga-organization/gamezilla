@@ -1,5 +1,6 @@
 import { finalScoring } from '@libs/word-tiles-shared-ts/word-tiles-play';
 import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
+import { challengeMode } from '@libs/word-tiles-shared-ts/word-tiles-settings';
 import {
   extractBoardWords,
   unseenTiles,
@@ -188,14 +189,21 @@ function ShownBoard(props: {
   const recent = lastMove.use();
   const points = tilePoints.use();
   const bonuses = bonusLabels.use();
+  const pending = createMemo(() =>
+    props.position.pending
+      ? suggestedPlacement(props.position, props.position.pending)
+      : null
+  );
+  const overlay = () => pending() ?? props.suggestion;
   const cells = createDraftCells(
     () =>
-      props.suggestion
-        ? { ...props.position, board: props.suggestion.board }
+      overlay()
+        ? { ...props.position, board: overlay()?.board ?? props.position.board }
         : props.position,
     () => props.draft.candidate(),
     () => props.draft.editable(),
     () =>
+      props.position.pending ??
       props.draft.props.suggested ??
       (recent() ? props.draft.props.lastAction : null)
   );
@@ -203,6 +211,16 @@ function ShownBoard(props: {
   return (
     <>
       <LexiconRecovery draft={props.draft} />
+      <Show when={pending()}>
+        {(offer) => (
+          <ChallengePrompt
+            draft={props.draft}
+            words={offer().words}
+            points={offer().points}
+            ruleset={props.position.ruleset}
+          />
+        )}
+      </Show>
       <WordPlay
         task="match"
         testId={props.draft.props.testId}
@@ -211,7 +229,7 @@ function ShownBoard(props: {
         bonuses={bonuses()}
         scoring={<FinalScoring game={props} />}
         finished={props.position.ended !== null}
-        turn={turn()}
+        turn={props.position.pending ? null : turn()}
       />
     </>
   );
@@ -491,5 +509,49 @@ function FinalScoring(props: {
         </Section>
       </Section>
     </Show>
+  );
+}
+
+function challengeRisk(ruleset: string): string {
+  switch (challengeMode(ruleset)) {
+    case 'double':
+      return t`If every word is valid, you lose your turn.`;
+    case 'five':
+      return t`If every word is valid, the player earns five extra points.`;
+    default:
+      return t`There is no penalty for challenging a valid word.`;
+  }
+}
+function ChallengePrompt(props: {
+  draft: WordTilesDraft;
+  words: string;
+  points: number;
+  ruleset: string;
+}) {
+  return (
+    <Section purpose="description">
+      <Narrative purpose="body" update="urgent">
+        {t`${props.words} for ${props.points} points. A successful challenge removes the play.`}{' '}
+        {challengeRisk(props.ruleset)}
+      </Narrative>
+      <Show
+        when={props.draft.props.interactive && props.draft.props.hand !== null}
+      >
+        <Section purpose="navigation">
+          <Action
+            purpose="alternative"
+            label={t`Accept play`}
+            dataSet={{ testid: props.draft.props.testId + '-accept' }}
+            run={() => props.draft.props.onAction('accept')}
+          />
+          <Action
+            purpose="alternative"
+            label={t`Challenge words`}
+            dataSet={{ testid: props.draft.props.testId + '-challenge' }}
+            run={() => props.draft.props.onAction('challenge')}
+          />
+        </Section>
+      </Show>
+    </Section>
   );
 }

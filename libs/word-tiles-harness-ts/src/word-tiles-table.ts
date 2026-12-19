@@ -276,6 +276,10 @@ export const placeWord = defineAction({
   },
 });
 
+export const disputePlay = defineAction({
+  name: 'disputeWordTilesPlay',
+  act: (s: WordTilesTable, actor: string) => decide(s, actor, 'challenge'),
+});
 export const passTurn = defineAction({
   name: 'passWordTilesTurn',
   act: (s: WordTilesTable, actor: string) => decide(s, actor, 'pass'),
@@ -452,6 +456,7 @@ export const wordTilesTableSystem = defineSystem<WordTilesTable>({
     placeTiles,
     placeWord,
     passTurn,
+    disputePlay,
     exchangeTiles,
     openChallenge,
     publishChallenge,

@@ -20,7 +20,9 @@ export type PlacedLetter = {
   readonly blank: boolean;
 };
 
+export type Decision = 'accept' | 'upheld' | 'overruled';
 export type PublicAction = (
+  | { readonly kind: 'decision'; readonly decision: Decision }
   | { readonly kind: 'pass' }
   | { readonly kind: 'exchange'; readonly count: number }
   | { readonly kind: 'place'; readonly placed: readonly PlacedLetter[] }
@@ -111,9 +113,14 @@ function parseEnd(text: string | undefined): readonly number[] | null | false {
 }
 
 function parseBody(body: string, size: number): PublicAction | null {
+  if (body === 'accept' || body === 'upheld' || body === 'overruled')
+    return { kind: 'decision', decision: body, end: null };
   if (body === 'pass') return { kind: 'pass', end: null };
   if (/^swap:[1-7]$/.test(body))
     return { kind: 'exchange', count: Number(body.slice(5)), end: null };
+  return parsePlacementBody(body, size);
+}
+function parsePlacementBody(body: string, size: number): PublicAction | null {
   if (!body.startsWith('play:')) return null;
   const letters = allPresent(
     body
@@ -154,6 +161,7 @@ export function formatAction(action: PublicAction, ruleset = 'r1'): string {
 }
 function actionBody(action: PublicAction, size: number) {
   const end = action.end === null ? '' : `;end:${action.end.join(',')}`;
+  if (action.kind === 'decision') return action.decision + end;
   if (action.kind === 'pass') return `pass${end}`;
   if (action.kind === 'exchange') return `swap:${action.count}${end}`;
   return `play:${[...action.placed]

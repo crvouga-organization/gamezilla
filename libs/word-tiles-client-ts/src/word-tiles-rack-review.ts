@@ -25,13 +25,14 @@ export function reviewRacks(
   if (!request.viewer || request.quick) return result;
   const seat = seatOf(request.viewer, 4);
   if (seat === null) return result;
-  const racks = privateRacks(request.privateHand ?? '', seat);
+  const racks = privateRacks(request.privateHand, seat);
   let remaining = racks.length;
   for (let i = request.moves.length - 1; i >= 0; i--) {
     const before = decodePosition(request.moves[i]?.before ?? '');
-    if (before?.turn !== seat) continue;
+    if (before?.turn !== seat || before.pending) continue;
     const rack = racks[--remaining];
-    if (rack && rack.length === before.racks[seat]) result.set(i + 1, rack);
+    if (rack !== undefined && rack.length === before.racks[seat])
+      result.set(i + 1, rack);
   }
   return result;
 }

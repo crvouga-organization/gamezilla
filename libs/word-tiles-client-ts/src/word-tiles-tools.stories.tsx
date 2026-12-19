@@ -4,14 +4,27 @@ import {
   type GameTableStory,
 } from '@libs/game-session-client-ts/game-frame-table.example';
 import {
+  loadLexicon,
+  requireLexicon,
+  SHORT_LEXICON,
+} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+import {
   encodePosition,
   newPosition,
   type WordTilesPosition,
 } from '@libs/word-tiles-shared-ts/word-tiles-position';
+import { rackTileIds } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
+import {
+  WORD_TILES_RULES,
+  wordTilesHands,
+} from '@libs/word-tiles-shared-ts/word-tiles-rules';
+import { present } from '@pkgs/assert-root-shared-ts/present';
+import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { WordTilesBoardView } from './word-tiles-board-view';
 import {
+  boardWith,
   CAT_AND_TOE,
   CAT_AND_TOE_MOVES,
   STORY_LEXICON,
@@ -129,3 +142,89 @@ function layoutStory(layout: string, start: string): Story {
 export const QuickBoard: Story = layoutStory('mini', 'e6');
 export const ModernBoard: Story = layoutStory('modern', 'g8');
 export const SuperBoard: Story = layoutStory('super', 'j11');
+
+function challengeStory(mode: string, proposal: string): Story {
+  return {
+    loaders: [
+      async () => {
+        await loadLexicon(STORY_LEXICON_KEY);
+        return {};
+      },
+    ],
+    render: (args, context) => {
+      const rules = WORD_TILES_RULES[2];
+      const start = present(
+        rules.configuration?.apply(rules.initial(), mode),
+        'mode'
+      );
+      const draws = [1 / 401, 0.25, 0.5, 0.75];
+      const hidden = wordTilesHands.deal(start, () => draws.shift() ?? 0);
+      const offer = wordTilesHands.resolve(start, proposal, hidden);
+      if ('refusal' in offer) throw new Error(offer.refusal);
+      const before = present(rules.play(start, offer.action, '', []), 'offer');
+      const [state, setState] = createSignal(before);
+      return renderWordTilesTable(
+        {
+          ...args,
+          orientation: 'black',
+          hand: wordTilesHands.hand(offer.hidden, 'black'),
+          get position() {
+            return state().position;
+          },
+          get interactive() {
+            return state().turn === 'black';
+          },
+          onAction(action) {
+            const response = wordTilesHands.resolve(
+              before.position,
+              action,
+              offer.hidden
+            );
+            if ('refusal' in response) throw new Error(response.refusal);
+            setState(
+              present(
+                rules.play(before.position, response.action, before.history, [
+                  offer.action,
+                ]),
+                'response'
+              )
+            );
+          },
+        },
+        context
+      );
+    },
+  };
+}
+const WONTS = 'play:f8=92.g8=64.h8=53.i8=83.j8=76';
+export const SingleChallenge: Story = challengeStory(
+  'single',
+  'play:h8=92.i8=53'
+);
+export const DoubleChallenge: Story = challengeStory('double', WONTS);
+export const FivePointChallenge: Story = challengeStory('five', WONTS);
+export const ShortDictionary: Story = {
+  loaders: [
+    async () => {
+      await loadLexicon(SHORT_LEXICON.key);
+      return {};
+    },
+  ],
+  render: (args, context) =>
+    renderWordTilesTable(
+      {
+        ...args,
+        position: encodePosition({
+          ...newPosition(2, SHORT_LEXICON.key, 'r1.short'),
+          board: boardWith([{ from: 'i8', letters: 'S' }]),
+          bag: 85,
+        }),
+        hand: rackTileIds('TRAINEE').join(','),
+        lexicon: {
+          status: 'ready',
+          lexicon: requireLexicon(SHORT_LEXICON.key),
+        },
+      },
+      context
+    ),
+};

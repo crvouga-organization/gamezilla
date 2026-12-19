@@ -9,8 +9,7 @@ import type {
   RecordedMove,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { actionLayout, formatProposal } from './word-tiles-action';
-import { resolveProposal } from './word-tiles-authority';
-import { layoutValid } from './word-tiles-board';
+import { pendingInvalid, resolveProposal } from './word-tiles-authority';
 import { chooseWordTilesProposal } from './word-tiles-bot';
 import {
   dealHidden,
@@ -24,6 +23,7 @@ import {
   DEFAULT_LEXICON_KEY,
   loadLexicon,
   requireLexicon,
+  SHORT_LEXICON,
 } from './word-tiles-lexicon';
 import { generateMoves } from './word-tiles-moves';
 import {
@@ -46,6 +46,7 @@ import {
   WORD_TILES_IDS,
   type WordTilesSeatCount,
 } from './word-tiles-ruleset';
+import { changeSetting, dictionaryKey } from './word-tiles-settings';
 
 export const WORD_TILES_REASONS = {
   out: 'rack emptied',
@@ -102,6 +103,7 @@ function exampleProposals(position: string, hand: string): readonly string[] {
   const decoded = decodePosition(position);
   const rack = parseHand(hand);
   if (decoded === null || decoded.ended !== null || rack === null) return [];
+  if (decoded.pending) return ['accept', 'challenge'];
   const examples = ['pass'];
   if (decoded.bag >= RULESET.exchangeMinimumBag && rack.length > 0)
     examples.push(
@@ -147,7 +149,10 @@ export const wordTilesHands: DealtHandsRules = {
 };
 
 async function prepareWordTiles(): Promise<void> {
-  await loadLexicon(DEFAULT_LEXICON_KEY);
+  await Promise.all([
+    loadLexicon(DEFAULT_LEXICON_KEY),
+    loadLexicon(SHORT_LEXICON.key),
+  ]);
 }
 
 export function createWordTilesRules(seats: WordTilesSeatCount): GameRules {
@@ -161,19 +166,7 @@ export function createWordTilesRules(seats: WordTilesSeatCount): GameRules {
     prepare: prepareWordTiles,
     recognizes: (position) => decodePosition(position)?.seats === seats,
     initial: () => initial,
-    configuration: {
-      apply: (text, choice) => {
-        const p = decodePosition(text);
-        if (!p || p.seats !== seats || !layoutValid(choice)) return null;
-        if (text !== encodePosition(newPosition(seats, p.lexicon, p.ruleset)))
-          return null;
-        return encodePosition(newPosition(seats, p.lexicon, choice));
-      },
-      restart: (text) =>
-        encodePosition(
-          newPosition(seats, DEFAULT_LEXICON_KEY, decodePosition(text)?.ruleset)
-        ),
-    },
+    configuration: settingsFor(seats),
     play: (position, action, history) => {
       if (decodePosition(position)?.seats !== seats) return null;
       const next = played(position, action, history);
@@ -189,8 +182,7 @@ export function createWordTilesRules(seats: WordTilesSeatCount): GameRules {
           };
     },
     replay: (actions, ply) => replayed(actions, ply).position,
-    legal: (position) =>
-      decodePosition(position)?.ended === null ? ['pass'] : [],
+    legal: (position) => legalActions(position),
     canWin: (position) => decodePosition(position)?.ended === null,
     moves: (_position, history, actions) => {
       const recorded =
@@ -211,6 +203,10 @@ export const wordTilesBots: GameBots = {
   choose: (position, difficulty, random, hand) => {
     const decoded = decodeOrThrow(position);
     if (decoded.ended !== null) return null;
+    if (decoded.pending)
+      return pendingInvalid(decoded, requireLexicon(decoded.lexicon))
+        ? 'challenge'
+        : 'accept';
     if (hand === null) throw new Error('a Word Tiles bot needs its own rack');
     return chooseWordTilesProposal({
       position: decoded,
@@ -250,7 +246,7 @@ function makeReplay(seats: WordTilesSeatCount) {
   return (actions: readonly string[], ply: number) => {
     const layout = actionLayout(actions[0] ?? '');
     let position = encodePosition(
-      newPosition(seats, DEFAULT_LEXICON_KEY, layout)
+      newPosition(seats, dictionaryKey(layout), layout)
     );
     let history = '';
     const moves: RecordedMove[] = [];
@@ -269,4 +265,27 @@ function makeReplay(seats: WordTilesSeatCount) {
     }
     return { position, moves };
   };
+}
+
+function settingsFor(
+  seats: WordTilesSeatCount
+): NonNullable<GameRules['configuration']> {
+  const start = (settings: string) =>
+    encodePosition(newPosition(seats, dictionaryKey(settings), settings));
+  return {
+    apply: (text, choice) => {
+      const game = decodePosition(text);
+      if (!game || game.seats !== seats || start(game.ruleset) !== text)
+        return null;
+      const next = changeSetting(game.ruleset, choice);
+      return next === null ? null : start(next);
+    },
+    restart: (text) => start(decodePosition(text)?.ruleset ?? 'r1'),
+  };
+}
+
+function legalActions(text: string) {
+  const position = decodePosition(text);
+  if (position?.ended !== null) return [];
+  return position.pending ? ['accept', 'challenge'] : ['pass'];
 }
