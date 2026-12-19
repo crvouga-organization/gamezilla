@@ -169,7 +169,12 @@ test('the generated review diagram includes every declared phase and its incomin
 test('a new search cannot dismiss the previous round when stopped', () => {
   const live = observe(launchPlay('quickPlay'), playing).state;
   const searching = observe(live, search).state;
-  expect(searching.context).toEqual({ origin: 'menu', id: null, action: null });
+  expect(searching.context).toEqual({
+    origin: 'menu',
+    id: null,
+    action: null,
+    ticket: null,
+  });
   const stopped = accept(back(searching));
   const done = observe(stopped, setup);
   expect(done).toMatchObject({
@@ -178,4 +183,22 @@ test('a new search cannot dismiss the previous round when stopped', () => {
     id: null,
   });
   expect(done.state.context).toEqual(initialPlayState.context);
+});
+
+test('stopping a ticket never locks a replacement with the same clock', () => {
+  const first = { ...search, ticket: 'first' };
+  const second = { ...search, ticket: 'second' };
+  for (const origin of ['quickPlay', 'configure'] as const) {
+    const stopping = back(observe(launchPlay(origin), first).state);
+    for (const pending of [stopping, accept(stopping)]) {
+      expect(observe(pending, first).state).toBe(pending);
+      const next = observe(pending, second).state;
+      expect(next.value).toBe('searching');
+      expect(next.context.ticket).toBe('second');
+      expect(
+        transition(next, { type: 'success', request: stopping }).state
+      ).toBe(next);
+      expect(transition(next, { type: 'stop' }).effect).toBe('stop');
+    }
+  }
 });

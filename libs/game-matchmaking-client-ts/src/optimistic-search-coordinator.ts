@@ -1,9 +1,7 @@
 import { opponentSearchId } from '@libs/game-matchmaking-search-shared-ts/search-config';
 import { findNewOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-new-opponent-mutation';
 import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { stopFindingOpponentMutation } from '@libs/game-matchmaking-shared-ts/stop-finding-opponent-mutation';
-import type { Mutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type {
   ActiveSearchSession,
   OptimisticMatchmaking,
@@ -11,54 +9,20 @@ import type {
   SearchSessionState,
 } from './optimistic-matchmaking';
 
-export type OptimisticCommandPort = {
-  readonly send: <A>(mutation: Mutation<A>, args: A) => Promise<void>;
-  readonly spaceId: () => string;
-  readonly requestId: () => string;
-  readonly online: () => boolean;
-  readonly now: () => number;
-  readonly refresh: () => Promise<void>;
-  readonly clearError?: (() => void) | undefined;
-  readonly optimistic: OptimisticMatchmaking | undefined;
-};
+import {
+  type CoordinatorQueue,
+  type OptimisticCommandPort,
+  type OptimisticReadPort,
+  type SearchGoal,
+  type SearchingGoal,
+  type StoppingGoal,
+  withdrawPendingFind,
+} from './optimistic-search-requests';
 
-export type OptimisticReadPort = {
-  readonly myId: () => string;
-  readonly rawGame: () => MultiplayerGame | null;
-  readonly rawSearch: () => OptimisticSearchRow | null;
-};
-
-type SearchingGoal = {
-  readonly kind: 'searching';
-  readonly token: number;
-  readonly joinedAtMs: number;
-  readonly mode: 'find' | 'new-opponent';
-  readonly timeControl: string;
-  readonly gameId: string | null;
-  readonly requestId: string;
-  readonly previousGameId: string | null;
-  readonly previousSearchId: string | null;
-  readonly reads: OptimisticReadPort;
-  readonly commands: OptimisticCommandPort;
-  readonly deferred: PromiseWithResolvers<void>;
-};
-
-type StoppingGoal = {
-  readonly kind: 'stopping';
-  readonly previousSearchId: string | null;
-  readonly token: number;
-  readonly reads: OptimisticReadPort;
-  readonly commands: OptimisticCommandPort;
-  readonly deferred: PromiseWithResolvers<void>;
-};
-
-type SearchGoal = SearchingGoal | StoppingGoal;
-
-type CoordinatorQueue = {
-  desired: SearchGoal | null;
-  inFlightToken: number | null;
-  running: Promise<void> | null;
-};
+export type {
+  OptimisticCommandPort,
+  OptimisticReadPort,
+} from './optimistic-search-requests';
 
 const queues = new WeakMap<OptimisticMatchmaking, CoordinatorQueue>();
 
@@ -67,7 +31,7 @@ function queueFor(optimistic: OptimisticMatchmaking): CoordinatorQueue {
   if (existing !== undefined) return existing;
   const created: CoordinatorQueue = {
     desired: null,
-    inFlightToken: null,
+    inFlight: null,
     running: null,
   };
   queues.set(optimistic, created);
@@ -270,18 +234,26 @@ async function clearPriorSearchForBegin(
 
 async function sendStartMutation(goal: SearchingGoal): Promise<void> {
   if (goal.mode === 'new-opponent') {
-    await goal.commands.send(findNewOpponentMutation, {
-      spaceId: goal.commands.spaceId(),
-      gameId: goal.gameId ?? 'no-game',
-      requestId: goal.requestId,
-    });
+    await goal.commands.send(
+      findNewOpponentMutation,
+      {
+        spaceId: goal.commands.spaceId(),
+        gameId: goal.gameId ?? 'no-game',
+        requestId: goal.requestId,
+      },
+      goal.retries.signal
+    );
     return;
   }
-  await goal.commands.send(findOpponentMutation, {
-    spaceId: goal.commands.spaceId(),
-    timeControl: goal.timeControl,
-    requestId: goal.requestId,
-  });
+  await goal.commands.send(
+    findOpponentMutation,
+    {
+      spaceId: goal.commands.spaceId(),
+      timeControl: goal.timeControl,
+      requestId: goal.requestId,
+    },
+    goal.retries.signal
+  );
 }
 
 function searchReplaced(
@@ -342,7 +314,7 @@ async function reconcileSearchGoal(
   if (queue.desired !== goal) return;
   const released = Promise.withResolvers<void>();
   queue.running = released.promise;
-  queue.inFlightToken = goal.token;
+  queue.inFlight = goal;
   try {
     if (goal.kind === 'searching') {
       await runSearchingStep(optimistic, queue, goal);
@@ -352,7 +324,20 @@ async function reconcileSearchGoal(
   } catch (error) {
     failGoal(optimistic, queue, goal, error);
   } finally {
-    queue.inFlightToken = null;
+    if (goal.kind === 'searching' && goal.withdrawal !== undefined) {
+      const result = await goal.withdrawal;
+      const pending = queue.desired;
+      if (result.ok) {
+        optimistic.searchSession.active = null;
+        optimistic.searchSession.lastStoppedId = opponentSearchId(
+          goal.reads.myId(),
+          goal.requestId
+        );
+      } else if (pending?.kind === 'stopping') {
+        failGoal(optimistic, queue, pending, result.error);
+      }
+    }
+    queue.inFlight = null;
     queue.running = null;
     released.resolve();
   }
@@ -365,7 +350,8 @@ function enqueueSearchGoal(
   const queue = queueFor(optimistic);
   const previous = queue.desired;
   queue.desired = goal;
-  if (previous !== null && queue.inFlightToken !== previous.token) {
+  withdrawPendingFind(queue, goal);
+  if (previous !== null && queue.inFlight !== previous) {
     previous.deferred.resolve();
   }
   void reconcileSearchGoal(optimistic, queue, goal);
@@ -415,6 +401,7 @@ export async function runOptimisticBegin(
   });
   await enqueueSearchGoal(optimistic, {
     kind: 'searching',
+    retries: new AbortController(),
     joinedAtMs,
     token,
     mode: 'find',
@@ -489,6 +476,7 @@ export async function runOptimisticNewOpponent(
   });
   await enqueueSearchGoal(optimistic, {
     kind: 'searching',
+    retries: new AbortController(),
     joinedAtMs,
     token,
     mode: 'new-opponent',

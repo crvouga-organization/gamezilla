@@ -14,6 +14,7 @@ import {
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { resignMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/resign-multiplayer-mutation';
 import { settleMultiplayerClockMutation } from '@libs/game-matchmaking-shared-ts/settle-multiplayer-clock-mutation';
+import { stopFindingOpponentMutation } from '@libs/game-matchmaking-shared-ts/stop-finding-opponent-mutation';
 import {
   GameSessionsAttr,
   gameSessionActiveParticipant,
@@ -71,26 +72,47 @@ function useCommands(
   const clock = useClock();
   const session = useSpaceSessionStatus();
   const captureControl = useSpaceMutationControl();
-  const commandsFor = (origin?: string): OptimisticCommandPort => ({
-    send: async (mutation, args) => {
+  const commandsFor = (origin?: string): OptimisticCommandPort => {
+    const send: OptimisticCommandPort['send'] = async (
+      mutation,
+      args,
+      retryWhile
+    ) => {
       if (session?.readOnly)
         throw new Error('Use this device before changing the game.');
       const gameId = origin ?? data.gameId();
-      const result = await client.mutate(mutation, captureControl(args));
+      const result = await client.mutate(
+        mutation,
+        captureControl(args),
+        retryWhile
+      );
+      if (!result.ok && result.failures[0]?.code === 'RETRY_WITHDRAWN') {
+        await sync.refreshQueries();
+        throw new Error('Retry cancelled.');
+      }
       await refusals.accept(result, gameId);
-    },
-    spaceId: () => data.spaceId() ?? '',
-    requestId: createId,
-    online: () => sync.status().online,
-    now: () => clock.now(),
-    refresh: sync.refreshQueries,
-    clearError: () => {
-      if (origin !== undefined && origin !== data.gameId()) return;
-      refusals.clearError();
-      refusals.clearDenial();
-    },
-    optimistic,
-  });
+    };
+    return {
+      send,
+      withdrawPending: (pendingFind, searchId) =>
+        send(stopFindingOpponentMutation, {
+          pendingFind,
+          searchId,
+          requestId: createId(),
+        }),
+      spaceId: () => data.spaceId() ?? '',
+      requestId: createId,
+      online: () => sync.status().online,
+      now: () => clock.now(),
+      refresh: sync.refreshQueries,
+      clearError: () => {
+        if (origin !== undefined && origin !== data.gameId()) return;
+        refusals.clearError();
+        refusals.clearDenial();
+      },
+      optimistic,
+    };
+  };
   return { ...commandsFor(), forSearch: () => commandsFor(data.gameId()) };
 }
 

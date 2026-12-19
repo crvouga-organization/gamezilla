@@ -4,7 +4,7 @@
   "context": { "origin": "setup", "id": null, "action": null },
   "on": {
     "board.setup": ".setup",
-    "board.searching": { "target": ".searching", "actions": "clearRound" },
+    "board.searching": { "target": ".searching", "actions": "rememberSearch" },
     "board.watching": { "target": ".watching", "actions": "clearRound" },
     "board.locked": { "target": ".locked", "actions": "clearRound" },
     "board.playing": { "target": ".playing", "actions": "rememberRound" },
@@ -42,7 +42,7 @@
     "stopping": {
       "tags": ["play", "locked"],
       "on": {
-        "board.searching": {},
+        "board.searching": { "guard": "sameTicket" },
         "board.setup": {},
         "success": "stopped",
         "failure": "searching"
@@ -50,7 +50,10 @@
     },
     "stopped": {
       "tags": ["play", "locked"],
-      "on": { "board.searching": {}, "board.setup": "returning" }
+      "on": {
+        "board.searching": { "guard": "sameTicket" },
+        "board.setup": "returning"
+      }
     },
     "watching": {
       "tags": ["play"],

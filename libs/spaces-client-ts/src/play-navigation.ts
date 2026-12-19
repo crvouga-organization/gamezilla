@@ -11,7 +11,11 @@ export type ExitAction = 'abort' | 'resign' | 'exit';
 
 export type PlayBoard =
   | { phase: 'setup' }
-  | { phase: 'searching'; stop: () => Promise<void> }
+  | {
+      phase: 'searching';
+      ticket?: string | undefined;
+      stop: () => Promise<void>;
+    }
   | { phase: 'watching'; leave: () => void }
   | { phase: 'locked' }
   | { phase: 'finished'; id: string }
@@ -43,12 +47,13 @@ type Context = {
   origin: PlayOrigin;
   id: string | null;
   action: ExitAction | null;
+  ticket: string | null;
 };
 function initialContext(): Context {
   const { origin, id, action } = chart.context;
   if (origin !== 'setup' && origin !== 'menu')
     throw new Error('Invalid play origin');
-  return { origin, id, action };
+  return { origin, id, action, ticket: null };
 }
 const context = initialContext();
 export const playSpec = chart.states;
@@ -56,6 +61,8 @@ export const playMachine = createMachine({ ...chart, context }).provide({
   guards: {
     localExit: ({ context }) => context.action === 'exit',
     startedFromMenu: ({ context }) => context.origin === 'menu',
+    sameTicket: ({ context, event }) =>
+      context.ticket === (event['ticket'] ?? null),
     sameRound: ({ context, event }) => context.id === event['id'],
     sameChoice: ({ context, event }) =>
       context.id === event['id'] && context.action === event['action'],
@@ -63,8 +70,14 @@ export const playMachine = createMachine({ ...chart, context }).provide({
   actions: {
     fromMenu: assign({ origin: 'menu' }),
     reset: assign(context),
-    clearRound: assign({ id: null, action: null }),
+    clearRound: assign({ id: null, action: null, ticket: null }),
+    rememberSearch: assign(({ event }) => ({
+      id: null,
+      action: null,
+      ticket: event['ticket'] ?? null,
+    })),
     rememberRound: assign(({ event }) => ({
+      ticket: null,
       id: event['id'],
       action: event['action'] ?? null,
     })),

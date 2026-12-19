@@ -166,16 +166,29 @@ type VerdictEngine = {
     readonly getSnapshot: () => readonly T[];
     readonly subscribe: (listener: () => void) => () => void;
   };
+  readonly trackUploadRetry?:
+    | ((id: string, signal: AbortSignal) => (() => void) | undefined)
+    | undefined;
   readonly refreshQueries: () => Promise<void>;
 };
 
 export async function awaitMutationVerdict(
   engine: VerdictEngine,
-  mutationId: string
+  mutationId: string,
+  retryWhile?: AbortSignal
 ): Promise<MutationVerdict> {
-  const { verdict, needsRepair } = await waitForSettlement(engine, mutationId);
-  if (needsRepair) await engine.refreshQueries();
-  return verdict;
+  const release =
+    retryWhile && engine.trackUploadRetry?.(mutationId, retryWhile);
+  try {
+    const { verdict, needsRepair } = await waitForSettlement(
+      engine,
+      mutationId
+    );
+    if (needsRepair) await engine.refreshQueries();
+    return verdict;
+  } finally {
+    release?.();
+  }
 }
 
 async function waitForSettlement(

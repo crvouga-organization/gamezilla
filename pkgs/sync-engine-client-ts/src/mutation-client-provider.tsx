@@ -54,7 +54,8 @@ export function MutationClientProvider(
     connectivity: config.connectivity ?? {
       isOnline: () => engine.status.getSnapshot().online,
     },
-    awaitVerdict: (mutationId) => awaitMutationVerdict(engine, mutationId),
+    awaitVerdict: (mutationId, retryWhile) =>
+      awaitMutationVerdict(engine, mutationId, retryWhile),
     onQueued: ({ mutation, args, capture }) => {
       engine.wakeUploads();
       engine.notifyLocalMutation(mutation, args, capture);
