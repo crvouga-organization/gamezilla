@@ -199,3 +199,18 @@ test('opening positions ignore move counters but preserve turn and castling righ
   expect(ecoAt(key.replace('KQkq', 'KQ'))).toBeNull();
   expect(ecoAt(key.replace(' w ', ' b '))).toBeNull();
 });
+
+test('the opening index covers all ECO codes and every indexed position has a unique name and code pair at lookup', async () => {
+  const rows = (await import('../src/lichess-openings.json')).default;
+  const codes = new Set<string>();
+  const positions = new Set<string>();
+  for (const row of rows) {
+    const [code, fen, name] = row.split('|');
+    if (!code || !fen || !name) throw new Error('Malformed opening');
+    codes.add(code);
+    positions.add(fen);
+    expect(ecoAt(fen + ' 0 1')).toEqual({ code, name });
+  }
+  expect(positions.size).toBe(3865);
+  expect(codes.size).toBe(500);
+});

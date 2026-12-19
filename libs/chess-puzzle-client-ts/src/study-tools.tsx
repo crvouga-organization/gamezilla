@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { studyVariations } from '@pkgs/chess-companion-shared-ts/chess-reader';
+import { ecoAt } from '@pkgs/chess-companion-shared-ts/openings';
 import {
   type ChessLine,
   NOTATION_LIMIT,
@@ -124,6 +125,7 @@ function Variations(props: { state: StudyState }) {
 }
 
 export function StudyTools(props: Tools) {
+  const opening = createMemo(() => ecoAt(props.state.fen()));
   const [engine, toggleEngine] = createSignal(false);
   const [exchange, toggleExchange] = createSignal(false);
   return (
@@ -142,6 +144,13 @@ export function StudyTools(props: Tools) {
           run={() => toggleExchange((v) => !v)}
         />
       </Section>
+      <Show when={opening()}>
+        {(entry) => (
+          <Narrative purpose="label">
+            {entry().code} · {entry().name}
+          </Narrative>
+        )}
+      </Show>
       <Show when={engine()}>
         <Variations state={props.state} />
       </Show>

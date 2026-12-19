@@ -282,7 +282,7 @@ export class ChessGameReviewer {
       this.before ?? (yield* this.reader.reading(move.before)) ?? EVEN;
     const after = (yield* this.reader.reading(move.after)) ?? EVEN;
     this.note(move);
-    const entry = this.index < 30 ? ecoAt(move.after) : null;
+    const entry = this.index < 36 ? ecoAt(move.after) : null;
     const weighed: Weighed = {
       move,
       before,
