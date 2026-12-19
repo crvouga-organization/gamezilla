@@ -29,7 +29,10 @@ function defineSkipTests(): void {
     ).toBe(true);
     expect(hostSkips(STANDARD, 'specs/billing/payments.feature')).toEqual({
       wholeFeature: false,
-      scenarios: ['People can pay for Plus in production'],
+      scenarios: [
+        'People can pay for Plus in production',
+        'The rewarded ad player is ready in production',
+      ],
     });
     expect(hostSkips(STANDARD, 'specs/spaces/spaces.feature')).toEqual({
       wholeFeature: false,

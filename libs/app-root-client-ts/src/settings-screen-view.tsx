@@ -16,7 +16,8 @@ import {
   ValueExplanation,
 } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
+import { adPrivacy } from './ad-privacy';
 import { useConnectivityStatusLabel } from './connection-copy';
 
 export type SettingsScreenViewProps = {
@@ -55,6 +56,7 @@ function AccountSection(props: {
         navigate={props.settings.onNavigate}
         dataSet={{ testid: 'settings-account' }}
       />
+      <PrivacyChoices />
       <Entry
         behavior="visit"
         title={t`Billing`}
@@ -255,5 +257,32 @@ export function SettingsScreenView(
       <ConnectionSection settings={props} />
       <HelpSection settings={props} />
     </Page>
+  );
+}
+
+function PrivacyChoices() {
+  const { t } = useLingui();
+  const [failed, setFailed] = createSignal(false);
+  return (
+    <Show when={adPrivacy()}>
+      {(privacy) => (
+        <Entry
+          behavior="open"
+          topic="account"
+          title={t`Ad privacy choices`}
+          description={
+            failed()
+              ? t`Could not open your choices. Try again.`
+              : t`Manage consent for Google ads`
+          }
+          run={() => {
+            setFailed(false);
+            void privacy()
+              .open()
+              .catch(() => setFailed(true));
+          }}
+        />
+      )}
+    </Show>
   );
 }

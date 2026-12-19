@@ -3,6 +3,9 @@ include ':capacitor-android'
 project(':capacitor-android').projectDir = new File('../../../node_modules/.bun/@capacitor+android@9.1.0+cd3b4ff926ffd1db/node_modules/@capacitor/android/capacitor')
 
 
+include ':capacitor-community-admob'
+project(':capacitor-community-admob').projectDir = new File('../../../node_modules/.bun/@capacitor-community+admob@9.1.0+cd3b4ff926ffd1db/node_modules/@capacitor-community/admob/android')
+
 include ':capacitor-app'
 project(':capacitor-app').projectDir = new File('../../../node_modules/.bun/@capacitor+app@9.0.2+cd3b4ff926ffd1db/node_modules/@capacitor/app/android')
 

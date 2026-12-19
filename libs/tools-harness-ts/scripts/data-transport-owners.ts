@@ -15,6 +15,12 @@ const AUDIO = 'streams audio bytes; authorization stays with the caller';
 
 export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
   {
+    path: 'libs/game-matchmaking-client-ts/src/reward-transport.ts',
+    category: 'PROVIDER_INGRESS',
+    reason:
+      'Exchanges short-lived ad placement tickets and browser completion receipts with the reward provider boundary. Replaying an offline mutation would open a stale offer.',
+  },
+  {
     path: 'libs/billing-shared-ts/src/plus-membership-offer.ts',
     category: 'PROVIDER_INGRESS',
     reason:

@@ -120,7 +120,7 @@ const EXPECTED: ReadonlyArray<readonly [string, string, string, string]> = [
   [PERMISSION.gameSessionWatch, 'deny', 'deny', 'deny'],
   [PERMISSION.gameSessionRunLocal, 'deny', 'deny', 'deny'],
   [ACTION.puzzleRatedSolve, '20/day', 'unlimited/day', 'unlimited/day'],
-  [ACTION.matchedGameStart, '10/day', 'unlimited/day', 'unlimited/day'],
+  [ACTION.matchedGameStart, '10/day', '15/day', 'unlimited/day'],
 ];
 
 describe('shipped policy matrix', () => {

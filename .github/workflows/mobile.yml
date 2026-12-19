@@ -51,6 +51,8 @@ on:
 permissions:
   contents: read
 env:
+  ADMOB_IOS_APP_ID: ${{ vars.ADMOB_IOS_APP_ID }}
+  ADMOB_ANDROID_APP_ID: ${{ vars.ADMOB_ANDROID_APP_ID }}
   MOBILE_BUILD_NUMBER: ${{ github.run_number }}
 jobs:
   mobile-android:

@@ -256,14 +256,12 @@ async function driveEveryCallbackOutcome(): Promise<void> {
     },
   }).build();
   expect((await post(unreachable)).status).toBe(500);
-  expect(
-    (
-      await refused.request('/billing/callback/unknown', {
-        method: 'POST',
-        body: '{}',
-      })
-    ).status
-  ).toBe(404);
+  const unknown = await refused.request('/billing/callback/unknown', {
+    method: 'POST',
+    body: '{}',
+  });
+  expect(unknown.status).toBe(404);
+  expect(await unknown.json()).toEqual({ error: 'Unknown billing provider' });
 }
 
 function callbackPoints(exporter: InMemoryMetricExporter) {

@@ -18,6 +18,7 @@ export type Page = {
   download?: Blob;
 };
 export type Tool<V extends ToolDocument = ToolDocument> = {
+  readonly liveStatus?: (() => Promise<string>) | undefined;
   readonly active?: boolean;
   pause?: (data: FormData) => void | Promise<void>;
   title: string;
