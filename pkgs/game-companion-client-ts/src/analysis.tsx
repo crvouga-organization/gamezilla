@@ -1,5 +1,6 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
+  type MoveGrade,
   type MoveVerdict,
   sideReview,
 } from '@pkgs/turn-game-shared-ts/game-companion';
@@ -27,11 +28,28 @@ type ReviewProps = {
   };
 };
 
+type AnalysisProps = ReviewProps & {
+  readonly purpose: 'summary' | 'report';
+  readonly jumpEnabled?: boolean;
+  readonly afterJump?: () => void;
+};
+
+function gradeNavigation(props: AnalysisProps) {
+  return (side: GameSide, grade: MoveGrade) => {
+    const matching = props.review.verdicts.filter(
+      (v) => v.side === side && v.grade === grade
+    );
+    const next = matching.find((v) => v.ply > props.ply) ?? matching[0];
+    if (!next) return;
+    props.onSeek(next.ply);
+    props.afterJump?.();
+  };
+}
+
 /** Explain the reviewed moves at the requested level of detail. */
-export function MoveAnalysis(
-  props: ReviewProps & { readonly purpose: 'summary' | 'report' }
-): JSX.Element {
+export function MoveAnalysis(props: AnalysisProps): JSX.Element {
   const { t } = useLingui();
+  const jump = gradeNavigation(props);
   const plan = createMemo(() =>
     assessmentPlan(
       props.purpose,
@@ -53,12 +71,20 @@ export function MoveAnalysis(
         ply={props.ply}
         onSeek={props.onSeek}
       />
-      <ReviewReport sides={sides()} grades={plan().grades} />
+      <ReviewReport
+        sides={sides()}
+        grades={plan().grades}
+        jump={props.jumpEnabled ? jump : undefined}
+      />
       <Show when={props.purpose === 'report'}>
         <Narrative purpose="metadata">
           <Trans>
             Accuracy estimates how closely moves match recommendations.
           </Trans>
+          <Show when={props.jumpEnabled && props.review.verdicts.length}>
+            {' '}
+            <Trans>Select a count to jump to the next matching move.</Trans>
+          </Show>
           <Show when={sides().some((side) => side.accuracy === null)}>
             {' '}
             <Trans>A dash means no moves reviewed.</Trans>

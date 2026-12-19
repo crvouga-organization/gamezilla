@@ -168,12 +168,14 @@ function CompanionReviewLine(props: {
 }
 
 function CompanionReviewFigures(props: {
+  readonly covered: boolean;
   readonly analysis: ReviewProps;
 }): JSX.Element {
   return (
     <Section purpose="reviewFindings">
       <MoveAnalysis
         purpose="summary"
+        jumpEnabled={!props.covered}
         review={props.analysis.review}
         ply={props.analysis.ply}
         onSeek={props.analysis.onSeek}
@@ -184,7 +186,11 @@ function CompanionReviewFigures(props: {
 
 const REPORT_TEST_ID = 'companion-review-report';
 
-function ReportWords(props: { readonly analysis: ReviewProps }): JSX.Element {
+function ReportWords(props: {
+  readonly analysis: ReviewProps;
+  readonly opened: boolean;
+  readonly close: () => void;
+}): JSX.Element {
   return (
     <>
       <Guidance
@@ -202,6 +208,8 @@ function ReportWords(props: { readonly analysis: ReviewProps }): JSX.Element {
       />
       <MoveAnalysis
         purpose="report"
+        jumpEnabled={props.opened}
+        afterJump={props.close}
         review={props.analysis.review}
         ply={props.analysis.ply}
         onSeek={props.analysis.onSeek}
@@ -222,7 +230,11 @@ function CompanionReviewReport(
       dataSet={{ component: 'CompanionReviewReport', testid: REPORT_TEST_ID }}
     >
       <Section purpose="chapter">
-        <ReportWords analysis={props} />
+        <ReportWords
+          analysis={props}
+          opened={props.opened}
+          close={props.close}
+        />
         <Show when={reviewRead(props.review)}>
           <Action
             label={<Trans>Start review</Trans>}
@@ -247,7 +259,7 @@ export function CompanionReviewPanel(
   return (
     <CompanionReviewStatus review={props.review}>
       <CompanionReviewLine analysis={props} covered={open()} />
-      <CompanionReviewFigures analysis={props} />
+      <CompanionReviewFigures analysis={props} covered={open()} />
       <Show when={!open()}>
         <Action
           label={<Trans>View report</Trans>}

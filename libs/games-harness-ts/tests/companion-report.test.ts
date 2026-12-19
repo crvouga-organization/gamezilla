@@ -21,7 +21,37 @@ import {
 } from './conformance-world';
 import { present } from './present-value';
 
-for (const id of ['chess', 'connect-four', 'quoridor', 'quoridor-hill']) {
+const reports = [
+  { id: 'chess', side: 'white', grade: 'book', plies: [1, 3] },
+  { id: 'connect-four', side: 'black', grade: 'excellent', plies: [2, 4] },
+  { id: 'quoridor', side: 'black', grade: 'best', plies: [4, 6, 8, 10, 12] },
+  { id: 'quoridor-hill', side: 'blue', grade: 'mistake', plies: [4, 8] },
+] as const;
+
+async function jumpByGrade(
+  ui: Awaited<ReturnType<typeof actorUi>>,
+  { side, grade, plies }: (typeof reports)[number],
+  atPly: (ply: number) => Promise<void>
+) {
+  const report = ui.get('companion-review-report');
+  const count = ui.get(`review-grade-${side}-${grade}`);
+  for (const ply of [...plies, plies[0]]) {
+    await ui.get('companion-review-open').tap();
+    await report.expect.visible();
+    await count.expect.text(String(plies.length));
+    await count.tap();
+    await report.expect.hidden();
+    await atPly(ply);
+  }
+  if (grade === 'best' || grade === 'mistake') {
+    await count.tap();
+    await atPly(plies[1]);
+    await report.expect.hidden();
+  }
+}
+
+for (const fixture of reports) {
+  const { id } = fixture;
   test(id +
     ' opens the report on a finished game and keeps the selected move when reopening or seeking', async () => {
     await using s = await openConformanceHarness();
@@ -45,6 +75,9 @@ for (const id of ['chess', 'connect-four', 'quoridor', 'quoridor-hill']) {
     await start.expect.visible();
     await ui.key('escape');
     await report.expect.hidden();
+    await atPly(history.length);
+    await jumpByGrade(ui, fixture, atPly);
+    await ui.get('game-history-review-last').tap();
     await atPly(history.length);
     await reopen.tap();
     await start.tap();
