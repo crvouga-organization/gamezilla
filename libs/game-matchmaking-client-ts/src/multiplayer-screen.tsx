@@ -66,7 +66,6 @@ import { useMultiplayerPrivateSetup } from './use-multiplayer-private-setup';
 import { useMultiplayerSearch } from './use-multiplayer-search';
 import {
   multiplayerPlaying,
-  useMenuSearch,
   useMultiplayerConfirm,
   useMultiplayerFind,
   useMultiplayerStage,
@@ -433,22 +432,20 @@ function useMatchContent(props: ScreenProps) {
   const { data, controls } = props;
   const sync = useSyncEngine();
   const screen = useMultiplayerScreen(props);
-  const launching = useMenuSearch(props, screen);
   const commands = useMultiplayerGameCommands(
     controls,
     props.view,
     screen.confirm.open
   );
   const navigation = useMatchNavigation(props, screen);
-  const visit = useModeVisit();
+
   const review = useMatchReview(data);
-  return { sync, screen, launching, commands, navigation, visit, review };
+  return { sync, screen, commands, navigation, review };
 }
 
 function MultiplayerContent(props: ScreenProps): JSX.Element {
   const { data, controls } = props;
-  const { sync, screen, launching, commands, navigation, visit, review } =
-    useMatchContent(props);
+  const { sync, screen, commands, navigation, review } = useMatchContent(props);
   return (
     <>
       <Show when={data.game()}>
@@ -458,9 +455,7 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         navigation={navigation}
         title={props.title}
         goal={screen.goal()}
-        stage={
-          launching() && screen.stage() === 'idle' ? 'loading' : screen.stage()
-        }
+        stage={screen.stage()}
         onLeave={props.onLeave}
         denial={screen.denial()}
         commandDenial={screen.commandDenial()}
@@ -472,10 +467,7 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
           controls.clearError();
           screen.finding.choose(timeControl);
         }}
-        onFind={(choice) => {
-          visit.showSetup();
-          return controls.begin(choice);
-        }}
+        onFind={(choice) => controls.begin(choice)}
         returnTo={controls.returnInstead() ?? undefined}
         onReturn={screen.returnToGame}
         onReview={review()}

@@ -87,9 +87,8 @@ function botLevels(
   return inputs;
 }
 
-function useBotStart(
+function useBotTable(
   options: ChoiceOptions,
-  send: Send,
   create: (mode: PlayMode) => Promise<string | null>
 ) {
   const configuring = useConfiguring(options.latest);
@@ -101,31 +100,55 @@ function useBotStart(
     const opened = options.latest();
     return id !== null && opened?.id === id ? opened : null;
   };
+  return { configuring, setUp };
+}
+
+function botStartInputs(
+  options: ChoiceOptions,
+  game: GameSession,
+  level: BotDifficulty | undefined,
+  draft: string | undefined
+) {
+  const inputs = botLevels(game, level);
+  const side = gameSessionPersonSide(game, options.myId());
+  if (side !== null && (!game.ready.includes(side) || inputs.length > 0)) {
+    const ready =
+      draft === undefined
+        ? readiness(options.privateSetup)
+        : { operation: 'ready' as const, setup: draft };
+    if (ready === null) return null;
+    inputs.push(ready);
+  }
+  inputs.push({ operation: 'start' });
+  return inputs;
+}
+
+function useBotStart(
+  options: ChoiceOptions,
+  send: Send,
+  create: (mode: PlayMode) => Promise<string | null>
+) {
+  const { configuring, setUp } = useBotTable(options, create);
   const entryPreview = () => {
     const shown = options.current();
     return !shown || gameSessionTerminal(shown)
       ? options.privateSetup.preview?.()
       : null;
   };
-  const run = async (level?: BotDifficulty): Promise<void> => {
+  const run = async (
+    level?: BotDifficulty,
+    changes: readonly GameSessionInput[] = []
+  ): Promise<void> => {
     const preview = entryPreview();
     if (preview && !preview.complete()) return;
     const draft = preview?.draft();
     const opened = await setUp();
+    if (opened && changes.length)
+      await applySetup(opened, changes, send, configuring);
     const game = configuring(opened?.id);
     if (!game) return;
-    const inputs = botLevels(game, level);
-    const side = gameSessionPersonSide(game, options.myId());
-    if (side !== null && (!game.ready.includes(side) || inputs.length > 0)) {
-      const ready =
-        draft === undefined
-          ? readiness(options.privateSetup)
-          : { operation: 'ready' as const, setup: draft };
-      if (ready === null) return;
-      inputs.push(ready);
-    }
-    inputs.push({ operation: 'start' });
-    await applySetup(game, inputs, send, configuring);
+    const inputs = botStartInputs(options, game, level, draft);
+    if (inputs) await applySetup(game, inputs, send, configuring);
   };
   let left = false;
   onCleanup(() => {
@@ -133,11 +156,14 @@ function useBotStart(
   });
   const [startingFromEntry, setStartingFromEntry] = createSignal(false);
   let starting: Promise<void> | null = null;
-  const startBots = (level?: BotDifficulty): Promise<void> => {
+  const startBots = (
+    level?: BotDifficulty,
+    changes?: readonly GameSessionInput[]
+  ): Promise<void> => {
     if (starting !== null) return starting;
     const shown = options.current();
     setStartingFromEntry(shown === null || gameSessionTerminal(shown));
-    starting = run(level).finally(() => {
+    starting = run(level, changes).finally(() => {
       starting = null;
       if (!left) setStartingFromEntry(false);
     });

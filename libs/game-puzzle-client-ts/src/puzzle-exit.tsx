@@ -1,5 +1,4 @@
 import { usePlayTransitions } from '@libs/spaces-client-ts/game-stage-back';
-import type { PlayOrigin } from '@libs/spaces-client-ts/play-navigation';
 import type { Accessor } from 'solid-js';
 
 export function usePuzzleExit(
@@ -14,7 +13,6 @@ export function usePuzzleExit(
   });
   return {
     Dialog: exit.Dialog,
-    request: (leave: (destination: PlayOrigin) => void) =>
-      exit.back(leave, () => leave('setup')),
+    request: (leave: () => void) => exit.back(leave, leave),
   };
 }

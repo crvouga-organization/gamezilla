@@ -45,20 +45,16 @@ test('any offered game can be selected; the existing game resumes without a new 
     onTap: (id) => {
       if (id.startsWith('game-menu-')) {
         visible.clear();
-        visible.add('game-choice-multiplayer-settings');
+        visible.add('game-choice-multiplayer');
       }
-      if (id === 'game-choice-multiplayer-settings')
-        visible.add('multiplayer-screen');
+      if (id === 'game-choice-multiplayer') visible.add('multiplayer-screen');
     },
   });
   await openMultiplayer(driver, [COUNTING, STONES], () => 0.9);
-  expect(actions).toEqual([
-    'game-menu-stones',
-    'game-choice-multiplayer-settings',
-  ]);
+  expect(actions).toEqual(['game-menu-stones', 'game-choice-multiplayer']);
   actions.length = 0;
   await openMultiplayer(driver, [COUNTING, STONES], noRandom);
-  expect(actions).toEqual(['game-choice-multiplayer-settings']);
+  expect(actions).toEqual(['game-choice-multiplayer']);
 });
 
 test('one offered game needs no random draw and unavailable games are never selected', async () => {
@@ -68,15 +64,12 @@ test('one offered game needs no random draw and unavailable games are never sele
     onTap: (id) =>
       visible.add(
         id === 'game-menu-stones'
-          ? 'game-choice-multiplayer-settings'
+          ? 'game-choice-multiplayer'
           : 'multiplayer-screen'
       ),
   });
   await openMultiplayer(driver, [COUNTING, STONES], noRandom);
-  expect(actions).toEqual([
-    'game-menu-stones',
-    'game-choice-multiplayer-settings',
-  ]);
+  expect(actions).toEqual(['game-menu-stones', 'game-choice-multiplayer']);
   visible.clear();
   await openMultiplayer(driver, [COUNTING, STONES], noRandom);
   expect(actions).toHaveLength(2);
@@ -88,7 +81,7 @@ test('one offered game needs no random draw and unavailable games are never sele
 
 // regression: synthetic-user-left-before-the-chosen-screen-opened
 test('choosing to find an opponent returns only once that screen has opened', async () => {
-  const visible = new Set(['game-choice-multiplayer-settings']);
+  const visible = new Set(['game-choice-multiplayer']);
   const driver = stubDriver((id) =>
     stubNode({
       isVisible: async () => visible.has(id),
@@ -104,10 +97,7 @@ test('choosing to find an opponent returns only once that screen has opened', as
 
 test('a session resumed on a new device takes over before it plays', async () => {
   // regression: synthetic-replacement-realm-stays-spectator
-  const visible = new Set([
-    'space-use-this-device',
-    'game-choice-multiplayer-settings',
-  ]);
+  const visible = new Set(['space-use-this-device', 'game-choice-multiplayer']);
   const { driver, actions } = automationDriver({
     visible,
     onTap: (id) => {
@@ -116,10 +106,7 @@ test('a session resumed on a new device takes over before it plays', async () =>
     },
   });
   await openMultiplayer(driver, [COUNTING], noRandom);
-  expect(actions).toEqual([
-    'space-use-this-device',
-    'game-choice-multiplayer-settings',
-  ]);
+  expect(actions).toEqual(['space-use-this-device', 'game-choice-multiplayer']);
 });
 
 test('participant ownership does not depend on a game side name or language', async () => {

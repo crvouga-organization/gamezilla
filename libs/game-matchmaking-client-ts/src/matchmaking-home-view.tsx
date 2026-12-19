@@ -325,7 +325,7 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
         goal={gameName ? undefined : props.goal}
       />
       <Show when={props.returnTo === undefined}>
-        <GameSetupMode />
+        <GameSetupMode activity="matchmaking" />
       </Show>
       <Show when={props.find.timed}>
         <MultiplayerTimeControlView
