@@ -9,3 +9,4 @@ coverage/
 vendor/
 docs/ui-inspo/
 docs/audits/bdd/evidence/
+knip-baseline.json

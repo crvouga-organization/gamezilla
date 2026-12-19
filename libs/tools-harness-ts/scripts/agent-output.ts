@@ -22,6 +22,13 @@ export function options(args: string[]) {
     args: split < 0 ? args : args.slice(0, split),
     allowPositionals: true,
     options: {
+      session: value,
+      retry: flag,
+      outcome: value,
+      'input-tokens': value,
+      'cached-tokens': value,
+      'output-tokens': value,
+      'cost-micros': value,
       json: flag,
       raw: flag,
       verbose: flag,

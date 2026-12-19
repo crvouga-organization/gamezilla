@@ -156,9 +156,14 @@ export function query(o: Options): Report {
   if (o.cmd === 'map') return overview(o, files);
   if (o.cmd === 'context') return context(o, files);
   if (
-    ['refs', 'symbol', 'callers', 'implementations', 'signature'].includes(
-      o.cmd
-    )
+    [
+      'inspect',
+      'refs',
+      'symbol',
+      'callers',
+      'implementations',
+      'signature',
+    ].includes(o.cmd)
   )
     return semantic(o, files);
   if (['imports', 'exports', 'deps', 'impact', 'tests'].includes(o.cmd))

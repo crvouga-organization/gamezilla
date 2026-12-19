@@ -1,10 +1,17 @@
 import { expect, test } from 'bun:test';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { traverse } from './agent-graph';
 import { options, render, run } from './agent-output';
+import { compareKnip } from './verify-knip';
 
 test('bounded UTF8 pages preserve rows and expose the next offset', () => {
   const rows = ['🌍'.repeat(20), 'a'.repeat(150), 'b'];
@@ -90,6 +97,10 @@ test('local language service resolves aliases and invalidates edits, config and 
     expect(ask('stats')).toContain('3 parsed');
     expect(ask('stats')).toContain('0 parsed');
     expect(ask('signature', 'size')).toContain('n: number');
+    const combined = ask('inspect', 'size');
+    expect(combined).toContain('n: number');
+    expect(combined).toContain('call Box.area');
+    expect(combined).toContain('ref');
     expect(ask('callers', 'size')).toContain('Box.area');
     expect(ask('refs', 'size')).toContain('b.ts:1');
     expect(ask('implementations', 'Shape')).toContain('b.ts:1');
@@ -107,3 +118,69 @@ test('local language service resolves aliases and invalidates edits, config and 
     removeTree(root, { whenLocked: 'leave' });
   }
 }, 20000);
+
+test('sessions are opt-in and omit queries, content and arguments', () => {
+  const cache = join(import.meta.dir, '../../../.cache');
+  mkdirSync(cache, { recursive: true });
+  const root = mkdtempSync(join(cache, 'agent-'));
+  try {
+    const ask = fixture(root);
+    ask('symbol', 'size');
+    const file = join(root, '.cache/agent-sessions/test.jsonl');
+    expect(existsSync(file)).toBe(false);
+    ask('symbol', 'size', '--session', 'test');
+    ask('symbol', 'size', '--session', 'test', '--retry');
+    const summary = ask(
+      'metrics',
+      '--session',
+      'test',
+      '--outcome',
+      'success',
+      '--input-tokens',
+      '103',
+      '--cached-tokens',
+      '23',
+      '--output-tokens',
+      '16',
+      '--cost-micros',
+      '1000'
+    );
+    expect(summary).toContain('calls 2 retries 1');
+    expect(summary).toContain('reported input-tokens 103');
+    expect(ask('metrics')).toContain('cost micros per success 1000');
+    expect(readFileSync(file, 'utf8')).not.toContain('size');
+    expect(() => ask('metrics', '--session', '../abc')).toThrow();
+    expect(() =>
+      ask('metrics', '--session', 'test', '--outcome', 'failure')
+    ).toThrow();
+  } finally {
+    removeTree(root, { whenLocked: 'leave' });
+  }
+}, 15000);
+
+test('Knip rejects replacement, relocation and duplicates at unchanged totals', () => {
+  const issue = {
+    file: 'a.ts',
+    exports: [{ name: 'x', line: 4 }],
+    files: [],
+    types: [],
+    cycles: [],
+  };
+  const before = compareKnip({ issues: [issue] }, []).current;
+  const moved = { ...issue, file: 'b.ts' };
+  expect(compareKnip({ issues: [moved] }, before).added).toEqual([
+    'b.ts exports x',
+  ]);
+  expect(
+    compareKnip({ issues: [{ ...issue, exports: [{ name: 'y' }] }] }, before)
+      .added
+  ).toEqual(['a.ts exports y']);
+  expect(compareKnip({ issues: [issue, issue] }, before).added).toEqual(before);
+  expect(
+    compareKnip(
+      { issues: [{ ...issue, exports: [{ name: 'x', line: 42 }] }] },
+      before
+    ).added
+  ).toEqual([]);
+  expect(() => compareKnip({}, before)).toThrow();
+});

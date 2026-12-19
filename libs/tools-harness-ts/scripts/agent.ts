@@ -1,4 +1,4 @@
-// @io-wall-ok process filesystem
+// @io-wall-ok process filesystem clock
 import { existsSync } from 'node:fs';
 import { check, diff } from './agent-check';
 import { safePath, search } from './agent-files';
@@ -12,6 +12,7 @@ import {
 
 const help = `bun agent COMMAND [query] [options]
 map [topic] [--dep name] [--symbol name]    workspaces or modules
+inspect Name [--path file]                   signature + references + callers in one program
 symbol | signature | refs | callers | implementations Name [--path file]
 imports | exports | deps | impact | tests file
 context topic [--tests] [--docs]            ranked snippets
@@ -19,6 +20,7 @@ search text [--ast]                         rg literal or ast-grep pattern
 check [--path workspace | --full]            changed owners or release
 check --tests --path file                    focused Bun tests
 diff | doctor | stats | bench
+metrics --session ID [--outcome success|failure]  local stats for commands with --session ID
 run [options] -- executable args...          bounded local command
 --path PATH --depth 3 --limit 30 --offset 0 --bytes 8192 --tokens N
 --json --verbose --raw (unbounded) --timeout 120000 (child ms)
@@ -58,6 +60,8 @@ function doctor(): Report {
 async function dispatch(o: Options): Promise<Report> {
   if (o.path) o.path = safePath(o.path);
   switch (o.cmd) {
+    case 'metrics':
+      return (await import('./agent-metrics')).metrics(o);
     case 'bench':
       return (await import('./agent-bench')).benchmark(o);
     case 'help':
@@ -79,10 +83,21 @@ async function dispatch(o: Options): Promise<Report> {
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
+  const started = performance.now();
   try {
     const o = options(args);
+    const track = o.session !== undefined && o.cmd !== 'metrics';
+    const record = track
+      ? (await import('./agent-metrics')).recorder(o)
+      : undefined;
     const result = await dispatch(o);
-    process.stdout.write(render(result, o));
+    const output = render(result, o);
+    process.stdout.write(output);
+    record?.(
+      performance.now() - started,
+      Buffer.byteLength(output),
+      result.code ?? 0
+    );
     process.exitCode = result.code ?? 0;
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Query failed';

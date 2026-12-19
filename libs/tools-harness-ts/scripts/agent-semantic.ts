@@ -57,6 +57,10 @@ function enclosingCaller(node: ts.Node) {
 }
 
 function callerName(cmd: string, file: ts.SourceFile, pos: number) {
+  if (cmd === 'inspect') {
+    const name = callSite(file, pos);
+    return name ? 'call ' + name : 'ref';
+  }
   return cmd === 'callers' ? callSite(file, pos) : '';
 }
 function uses(
@@ -112,23 +116,27 @@ export function semantic(o: Options, files: string[]): Report {
       note: 'Ambiguous. Use --path and qualified name.',
     };
   if (o.cmd === 'symbol') return { rows: [hit.line, ...hit.body.split('\n')] };
-  if (o.cmd === 'signature') {
-    const info = service([hit.path]).getQuickInfoAtPosition(
-      resolve(hit.path),
-      hit.position
-    );
-    if (!info) throw new Error('No signature available');
-    return {
-      rows: [
-        hit.line,
-        ts.displayPartsToString(info.displayParts),
-        ts.displayPartsToString(info.documentation),
-      ].filter(Boolean),
-    };
+  const roots =
+    o.cmd === 'signature'
+      ? [hit.path]
+      : [...traverse(graph(files).reverse, hit.path, files.length).keys()];
+  const ls = service(roots);
+  try {
+    if (o.cmd === 'signature') return { rows: signature(ls, hit) };
+    const rows = uses(ls, hit, o, new Set(files));
+    if (o.cmd === 'inspect') rows.unshift(...signature(ls, hit));
+    return { rows, note: hit.line + ' ' + o.cmd + ' in static import closure' };
+  } finally {
+    ls.dispose();
   }
-  const roots = [
-    ...traverse(graph(files).reverse, hit.path, files.length).keys(),
-  ];
-  const rows = uses(service(roots), hit, o, new Set(files));
-  return { rows, note: hit.line + ' ' + o.cmd + ' in static import closure' };
+}
+
+function signature(ls: ts.LanguageService, hit: Hit) {
+  const info = ls.getQuickInfoAtPosition(resolve(hit.path), hit.position);
+  if (!info) throw new Error('No signature available');
+  return [
+    hit.line,
+    ts.displayPartsToString(info.displayParts),
+    ts.displayPartsToString(info.documentation),
+  ].filter(Boolean);
 }

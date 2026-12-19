@@ -115,7 +115,7 @@
     "task:deploy:local": "bun run apps/product-ts/scripts/release.ts",
     "task:deps:cycles": "bun run libs/tools-harness-ts/scripts/verify-runtime-cycles.ts",
     "task:deps:graph": "bun run libs/tools-harness-ts/scripts/render-package-deps-graph.ts",
-    "task:deps:unused": "knip --include-entry-exports --include exports,types,files,cycles --reporter json --max-issues 4900 --no-config-hints --output-file .cache/architecture/unused.json",
+    "task:deps:unused": "knip --include-entry-exports --include exports,types,files,cycles --reporter json --no-exit-code --no-config-hints --output-file .cache/architecture/unused.json && bun libs/tools-harness-ts/scripts/verify-knip.ts",
     "task:fc": "bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture --isolated -- bun run libs/tools-harness-ts/scripts/verify-local.ts",
     "task:feedback": "bun run pkgs/feedback-server-ts/scripts/reports.ts",
     "task:ffmpeg:install": "bun run apps/product-ts/src/ensure-ffmpeg.ts",
