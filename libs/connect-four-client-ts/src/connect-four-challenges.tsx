@@ -113,6 +113,7 @@ function challenge(
   };
 }
 
+export const PARITY_SETUP = '6556140431151551601440400456606233';
 export const tacticalChallenges = [
   challenge(
     {
@@ -176,6 +177,19 @@ export const tacticalChallenges = [
       success: () => t`You turned a necessary block into a win on the edge.`,
     },
     '653024404551620112',
+    3
+  ),
+  challenge(
+    {
+      id: 'odd-row',
+      title: () => t`Make Yellow move first`,
+      explanation: () =>
+        t`Only two columns remain. Playing column 3 gives Yellow a winning square right above you. Keep filling column 4 until Yellow has to open column 3.`,
+      prompt: () =>
+        t`Count rows from the bottom. Aim for the odd fifth row of column 4. Yellow must either support that win or open column 3.`,
+      success: () => t`You left Yellow with no safe move. That is zugzwang.`,
+    },
+    PARITY_SETUP,
     3
   ),
 ];

@@ -2,3 +2,15 @@
   padding-inline: var(--ui-space-4);
   text-align: center;
 }
+
+.review {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  padding-inline: var(--ui-space-4);
+}
+
+.review input {
+  flex: 1;
+  min-width: 0;
+}

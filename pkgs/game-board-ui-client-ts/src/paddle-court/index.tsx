@@ -18,9 +18,11 @@ import {
   useCourtInputLifecycle,
 } from '../paddle-court-input';
 import { suppressPointerClick } from './contact';
+import { type CourtObstacles, CourtObstaclesLayer } from './obstacles';
 import styles from './paddle-court.module.css';
 
 export type { CourtSide } from '../paddle-court-input';
+export type { CourtObstacles } from './obstacles';
 
 export type PaddleCourtProps = CourtControls & {
   /** A non-playing state placed where the player watches, without taking input. */
@@ -54,6 +56,9 @@ export type PaddleCourtProps = CourtControls & {
     readonly vx?: number;
     readonly vy?: number;
   };
+  readonly effects?: JSX.Element;
+  readonly dimBall?: boolean | undefined;
+  readonly obstacles?: CourtObstacles | undefined;
   readonly label: string;
   readonly instructionsId: string;
   readonly testId: string;
@@ -274,6 +279,11 @@ function CourtDrawing(props: PaddleCourtProps): JSX.Element {
     >
       <CourtLines />
       <DragLanes {...props} />
+      <CourtObstaclesLayer
+        obstacles={props.obstacles}
+        height={props.height}
+        testId={props.testId}
+      />
       <For keyed={false} each={props.paddles}>
         {(paddle) => (
           <CourtPaddle
@@ -289,21 +299,24 @@ function CourtDrawing(props: PaddleCourtProps): JSX.Element {
           />
         )}
       </For>
-      <line
-        class={styles['wake']}
-        x1={props.ball.x}
-        y1={props.ball.y}
-        x2={props.ball.x - (props.ball.vx ?? 0) * 0.065}
-        y2={props.ball.y - (props.ball.vy ?? 0) * 0.065}
-        stroke-width={props.ball.size * 0.72}
-      />
-      <CourtBall
-        testId={`${props.testId}-ball`}
-        x={props.ball.x}
-        y={props.ball.y}
-        size={props.ball.size}
-        radius={(props.ball.size * BALL_DRAWN_SCALE) / 2}
-      />
+      {props.effects}
+      <g opacity={props.dimBall ? 0.28 : 1}>
+        <line
+          class={styles['wake']}
+          x1={props.ball.x}
+          y1={props.ball.y}
+          x2={props.ball.x - (props.ball.vx ?? 0) * 0.065}
+          y2={props.ball.y - (props.ball.vy ?? 0) * 0.065}
+          stroke-width={props.ball.size * 0.72}
+        />
+        <CourtBall
+          testId={`${props.testId}-ball`}
+          x={props.ball.x}
+          y={props.ball.y}
+          size={props.ball.size}
+          radius={(props.ball.size * BALL_DRAWN_SCALE) / 2}
+        />
+      </g>
     </svg>
   );
 }

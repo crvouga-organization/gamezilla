@@ -8,7 +8,9 @@ export function connectFourCues(
   transition: GameCueTransition
 ): readonly TableCue[] {
   if (transition.before === null) return [];
-  const dropsBefore = decodeConnectFour(transition.before).moves.length;
-  const dropsAfter = decodeConnectFour(transition.after).moves.length;
-  return dropsAfter === dropsBefore + 1 ? ['drop', 'land'] : [];
+  const before = decodeConnectFour(transition.before);
+  const after = decodeConnectFour(transition.after);
+  if (after.steps.length !== before.steps.length + 1) return [];
+  const latest = after.steps.at(-1);
+  return latest?.kind === 'pop' ? ['push', 'land'] : ['drop', 'land'];
 }
