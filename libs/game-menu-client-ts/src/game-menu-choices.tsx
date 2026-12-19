@@ -51,8 +51,7 @@ function historyHub(game: GameClient, offers: Offers): boolean {
 export function sharedScreens(
   game: GameClient,
   offers: Offers,
-  navigation: VisitedGameScreen,
-  takePuzzleStart: () => boolean = () => false
+  navigation: VisitedGameScreen
 ): readonly SharedScreen[] {
   const back = navigation.showChoices;
   const toHub = () => navigation.show(SHARED_GAME_SCREEN.historyHome);
@@ -61,7 +60,7 @@ export function sharedScreens(
     ...contentSharedScreens(game, offers, navigation),
     ...(game.puzzles === undefined
       ? []
-      : puzzleScreens(historyHub(game, offers), toHub, takePuzzleStart)),
+      : puzzleScreens(historyHub(game, offers), toHub)),
     ...historyScreens(game, offers, navigation),
     ...settingsScreen(game, back),
     ...classroomScreen(game, navigation),
@@ -270,15 +269,11 @@ function settingsScreen(
   ];
 }
 
-function puzzleScreens(
-  hub: boolean,
-  toHub: () => void,
-  takeStart: () => boolean
-): SharedScreen[] {
+function puzzleScreens(hub: boolean, toHub: () => void): SharedScreen[] {
   return [
     {
       screen: SHARED_GAME_SCREEN.puzzlesHome,
-      Screen: () => <PuzzlePlayScreen takeStart={takeStart} />,
+      Screen: PuzzlePlayScreen,
     },
     {
       screen: SHARED_GAME_SCREEN.puzzleStats,
@@ -373,17 +368,6 @@ function playChoices(game: GameClient, offers: Offers): GameChoiceItem[] {
           },
         ]
       : []),
-    ...(offers('vs-human') &&
-    game.shared.registration?.capabilities['vs-human']?.localPlayers &&
-    game.shared.registration.rules.setup === undefined
-      ? [
-          {
-            screen: 'one-device',
-            title: () => <Trans>Play on one device</Trans>,
-            caption: () => <Trans>Two players on this device</Trans>,
-          },
-        ]
-      : []),
     ...(offers('vs-bot')
       ? [
           {
@@ -404,17 +388,8 @@ function puzzleChoices(game: GameClient): GameChoiceItem[] {
           {
             screen: SHARED_GAME_SCREEN.puzzlePacksHome,
             title: () => <Trans>Solve puzzles</Trans>,
-            caption: () => <Trans>Continue or start the next puzzle</Trans>,
+            caption: () => <Trans>Choose a puzzle pack</Trans>,
           },
-          ...(game.puzzleContent.useRoomPack
-            ? [
-                {
-                  screen: 'room-puzzles',
-                  title: () => <Trans>Solve with friends</Trans>,
-                  caption: () => <Trans>Play together in this space</Trans>,
-                },
-              ]
-            : []),
           {
             screen: SHARED_GAME_SCREEN.puzzleBuildHome,
             title: () => <Trans>Create puzzles</Trans>,

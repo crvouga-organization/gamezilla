@@ -10,14 +10,19 @@ import {
 } from '@libs/game-matchmaking-harness-ts/multiplayer-setups';
 import { withOpponentSearchCleanup } from '@libs/game-matchmaking-harness-ts/opponent-search-cleanup';
 import { OPPONENT_SEEKING_ACTIONS } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
+import type { GameClientRegistration } from '@libs/game-menu-client-ts/game-client';
 import { PUZZLE_CATALOGUE_SUB } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-sub';
 import { createPuzzleCatalogueClient } from '@libs/game-puzzle-client-ts/puzzle-catalogue-client';
 import { createPuzzleLinkClient } from '@libs/game-puzzle-client-ts/puzzle-link-client';
 import { catalogueLoadServers } from '@libs/game-puzzle-server-ts/catalogue-load-server';
 import { GAME_PUZZLE_SERVER } from '@libs/game-puzzle-shared-ts/puzzle-sub-server';
 import { seedStarterContent } from '@libs/game-puzzle-shared-ts/starter-content';
-import { gamePuzzleSubs } from '@libs/game-puzzle-shared-ts/sub';
+import {
+  gamePuzzleSubs,
+  type PuzzleGameOffering,
+} from '@libs/game-puzzle-shared-ts/sub';
 import { createGameSessionServer } from '@libs/game-session-server-ts/sub-server';
+import type { PuzzleGameDefinition } from '@libs/game-session-shared-ts/game-definition';
 import { createGameSessionSub } from '@libs/game-session-sub-shared-ts/sub';
 import { defineProductSystem } from '@libs/harness-ts/define-product-system';
 import type { OpenHarnessOptions } from '@libs/harness-ts/mode';
@@ -48,6 +53,10 @@ import { seedKnownPuzzles } from './known-puzzle-catalogue';
 const STARTER_SEEDED_AT = Date.UTC(2026, 0, 1);
 
 export type GameSystemOptions = {
+  readonly puzzleOnly?: readonly {
+    shared: PuzzleGameDefinition;
+    client: GameClientRegistration;
+  }[];
   readonly slices?: readonly HarnessSlice[];
   readonly knownPuzzles?: boolean;
   readonly beside?: readonly HarnessSlice[];
@@ -63,9 +72,11 @@ export function gameSystem(
   const turnGames = createTurnGames(
     games.map((game) => game.shared.registration)
   );
+  const registry = [...games, ...(options.puzzleOnly ?? [])];
+  const definitions = registry.map((game) => game.shared);
   const spaces = spacesHarnessSlice({
-    games: games.map((game) => game.shared),
-    clients: games.map((game) => game.client),
+    games: definitions,
+    clients: registry.map((game) => game.client),
     blocks: FRIENDS_BLOCK_RELATION,
   });
   if (spaces.roomNode === undefined)
@@ -79,7 +90,7 @@ export function gameSystem(
     SEARCH_HARNESS_SLICE,
     ...gameSlices(games, options),
     gameSessionSlice(turnGames, games),
-    ...gamePuzzleSlices(turnGames, games, options),
+    ...gamePuzzleSlices(turnGames, games, options, definitions),
     catalogueSlice(turnGames, games),
     BILLING_HARNESS_SLICE,
     ...(options.beside ?? []),
@@ -143,15 +154,16 @@ function gameSessionSlice(
 function gamePuzzleSlices(
   turnGames: TurnGames,
   games: readonly HarnessGame[],
-  options: GameSystemOptions
+  options: GameSystemOptions,
+  definitions: readonly PuzzleGameOffering[]
 ): HarnessSlice[] {
-  return gamePuzzleSubs(games.map((game) => game.shared)).map(
+  return gamePuzzleSubs(definitions).map(
     (sub): HarnessSlice => ({
       name: 'game-puzzle',
       sub,
       client: createPuzzleLinkClient(turnGames),
       server: () => GAME_PUZZLE_SERVER,
-      seedServer: gamePuzzleSeeder(turnGames, games, options),
+      seedServer: gamePuzzleSeeder(turnGames, games, options, definitions),
     })
   );
 }
@@ -159,7 +171,8 @@ function gamePuzzleSlices(
 function gamePuzzleSeeder(
   turnGames: TurnGames,
   games: readonly HarnessGame[],
-  options: GameSystemOptions
+  options: GameSystemOptions,
+  definitions: readonly PuzzleGameOffering[]
 ): NonNullable<HarnessSlice['seedServer']> {
   return async (sqlClient) => {
     if (options.knownPuzzles === true)
@@ -170,11 +183,7 @@ function gamePuzzleSeeder(
       );
     await prepareTurnGames(turnGames);
     await sqlClient.transaction((tx) =>
-      seedStarterContent(
-        tx,
-        games.map((game) => game.shared),
-        STARTER_SEEDED_AT
-      )
+      seedStarterContent(tx, definitions, STARTER_SEEDED_AT)
     );
   };
 }

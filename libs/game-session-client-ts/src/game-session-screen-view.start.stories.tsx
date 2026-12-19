@@ -133,27 +133,13 @@ export const PlayBot: Story = {
   },
 };
 
-/** The bots, the clock and the rules are one quiet press away, before anything starts. */
-export const PlayBotChangeOptions: Story = {
-  render: (args) => <FrameStory session={args} mode="vs-bot" />,
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByTestId('game-session-create'));
-    await expect(args.onChoose).toHaveBeenCalledWith({
-      operation: 'create',
-      mode: 'vs-bot',
-    });
-    await expect(args.onStartBots).not.toHaveBeenCalled();
-  },
-};
-
 /** Start directly from the editable board. */
 export const PlayBotArrangesFirst: Story = {
   args: { quickStart: false, previewComplete: true },
   render: (args) => <FrameStory session={args} mode="vs-bot" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByTestId('game-session-create')).toBeVisible();
+    await expect(canvas.queryByTestId('game-session-create')).toBeNull();
     await expect(canvas.getByTestId('game-session-start')).toBeEnabled();
     await expect(canvas.getByTestId('game-session-setup-random')).toBeVisible();
   },
