@@ -15,7 +15,7 @@ import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
-import { ClockTimeFields, validClock } from './clock-time-fields';
+import { ClockChoice, createClockChoice } from './clock-choice';
 import { FriendInvitees } from './friend-invitees';
 import { createFrameChoices } from './game-frame-choice';
 import { FrameLobbyPage } from './game-frame-shell';
@@ -24,12 +24,6 @@ import type { FramePlaceProps } from './game-session-screen-view';
 import { PlayFriendPersonRow } from './play-friend-person-row';
 import type { FriendSettings } from './use-game-session-choices';
 
-const clocks = [
-  { key: 'none', minutes: 0, increment: 0 },
-  { key: '3+2', minutes: 3, increment: 2 },
-  { key: '5+0', minutes: 5, increment: 0 },
-  { key: '10+0', minutes: 10, increment: 0 },
-];
 function EntryDock(props: {
   readonly session: Pick<FramePlaceProps, 'onChallenge'>;
   readonly settings: FriendSettings | null;
@@ -109,73 +103,22 @@ function Opponents(
 
 function useFriendSettings(props: { readonly session: FramePlaceProps }) {
   const [where, setWhere] = createSignal('space');
-  const [time, setTime] = createSignal('none');
-  const [minutes, setMinutes] = createSignal('5');
-  const [increment, setIncrement] = createSignal('0');
+  const clock = createClockChoice();
   const local = () =>
     props.session.entry?.local === true && where() === 'local';
   const settings = (): FriendSettings | null => {
-    if (props.session.entry?.clock && time() === 'custom') {
-      if (!validClock(minutes(), increment())) return null;
-      return {
-        local: local(),
-        minutes: Number(minutes()),
-        increment: Number(increment()),
-      };
-    }
     const selection = props.session.entry?.clock
-      ? clocks.find((item) => item.key === time())
+      ? clock.selection()
       : undefined;
+    if (selection === null) return null;
     return {
       local: local(),
       minutes: selection?.minutes ?? 0,
       increment: selection?.increment ?? 0,
     };
   };
-  return {
-    where,
-    time,
-    setWhere,
-    setTime,
-    settings,
-    local,
-    minutes,
-    setMinutes,
-    increment,
-    setIncrement,
-  };
+  return { where, setWhere, settings, local, clock };
 }
-function FriendTime(props: { choices: ReturnType<typeof useFriendSettings> }) {
-  const { time, setTime, minutes, setMinutes, increment, setIncrement } =
-    props.choices;
-  return (
-    <>
-      <Choice
-        purpose="mode"
-        label={<Trans>Time control</Trans>}
-        value={time()}
-        change={setTime}
-        options={[
-          ...clocks.map(({ key, minutes }) => ({
-            key,
-            label: minutes === 0 ? t`Untimed` : key,
-            testid: 'friend-time-' + key,
-          })),
-          { key: 'custom', label: t`Custom`, testid: 'friend-time-custom' },
-        ]}
-      />
-      <Show when={time() === 'custom'}>
-        <ClockTimeFields
-          minutes={minutes()}
-          increment={increment()}
-          onMinutes={setMinutes}
-          onIncrement={setIncrement}
-        />
-      </Show>
-    </>
-  );
-}
-
 function FriendOptions(props: {
   session: FramePlaceProps;
   choices: ReturnType<typeof useFriendSettings>;
@@ -200,7 +143,7 @@ function FriendOptions(props: {
         />
       </Show>
       <Show when={props.session.canCreate && props.session.entry?.clock}>
-        <FriendTime choices={props.choices} />
+        <ClockChoice choices={props.choices.clock} />
       </Show>
       <Show
         when={

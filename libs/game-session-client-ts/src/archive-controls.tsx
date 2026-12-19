@@ -65,10 +65,20 @@ function SavedGamesControl(props: { bookmarks: SavedGames | undefined }) {
 export function ArchiveControls(props: {
   bookmarks: SavedGames | undefined;
   populated: boolean;
+  onTournaments?: (() => void) | undefined;
   onWeekly: (() => void) | undefined;
 }) {
   return (
     <Section purpose="quickActions">
+      <Show when={props.onTournaments}>
+        <Action
+          purpose="support"
+          scope="item"
+          dataSet={{ testid: 'game-history-tournaments' }}
+          label={t`Tournaments`}
+          run={() => props.onTournaments?.()}
+        />
+      </Show>
       <Show when={props.onWeekly}>
         <Action
           purpose="support"

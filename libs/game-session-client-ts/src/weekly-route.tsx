@@ -8,17 +8,34 @@ import {
   useGamePresentation,
   useTurnGames,
 } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { Show } from 'solid-js';
+import { TournamentRoute } from './tournament-route';
 import type { GameHistoryRecord, useGameRecords } from './use-game-records';
+import { competitiveGame } from './weekly-standings';
 import { WeeklyStandings, type WeeklyView } from './weekly-standings-view';
 
-export function WeeklyRoute(props: {
+export type StandingsProps = {
+  onPlayFriends?: (() => void) | undefined;
   gameId: string;
   view: WeeklyView;
   model: ReturnType<typeof useGameRecords>;
   myId: string;
   choose: (view: WeeklyView | null) => void;
   select: (record: GameHistoryRecord) => void;
-}) {
+};
+export function WeeklyRoute(props: StandingsProps) {
+  return (
+    <Show
+      when={props.view.tournament !== undefined}
+      fallback={<WeeklyPage route={props} />}
+    >
+      <TournamentRoute route={props} />
+    </Show>
+  );
+}
+
+function WeeklyPage(page: { route: StandingsProps }) {
+  const props = page.route;
   const rules = useTurnGames();
   const presentation = useGamePresentation();
   return (
@@ -41,11 +58,7 @@ export function WeeklyRoute(props: {
         view={props.view}
         myId={props.myId}
         name={(person) => <UserUsername profileId={person} withAt={false} />}
-        identify={(fen) => {
-          const id = rules.games.find((g) => g.rules.recognizes(fen))?.rules.id;
-          if (!id || presentation(fen).teamResultLabel?.(fen)) return undefined;
-          return id;
-        }}
+        identify={(fen) => competitiveGame(rules, fen)}
         title={(fen) => {
           const game = presentation(fen);
           const variant = game.historyVariant?.(fen);

@@ -17,6 +17,7 @@ import {
 import { GameSessionAvailableAttr } from './game-session-availability';
 import { GameSessionAbsencePaused } from './game-session-commands';
 import { replaceGameSessionSide } from './game-session-configuration';
+import { gameSessionOutcome } from './game-session-outcome';
 import {
   expireGameSession,
   finishGameSession,
@@ -32,30 +33,65 @@ import {
   OPEN_GAME_SESSION_SIDE,
   otherGameSessionSide,
 } from './game-session-state';
+import { TournamentChanged, TournamentsAttr } from './space-tournament';
 
-function departingGameSession(
+type Departure = ReturnType<typeof SpaceSeatLeft>['payload'];
+
+function tournamentRemoval(
   game: GameSession,
-  person: string,
+  by: string,
   now: number,
   rules: TurnGames
 ): GameSession {
-  if (gameSessionTerminal(game)) return game;
-  if (
-    game.status === 'active' &&
-    game.sides.length > 2 &&
-    gameSessionPersonSide(game, person) !== null
-  )
+  const side = gameSessionPersonSide(game, by);
+  if (side === null)
     return finishGameSession(game, 'draw', now, 'participant withdrew');
+  const outcome =
+    game.sides.length === 2
+      ? gameSessionWinOrDraw(
+          game,
+          otherGameSessionSide(side),
+          'resignation',
+          rules
+        )
+      : gameSessionOutcome(
+          game.sides.filter((other) => other !== side),
+          'resignation',
+          game.sides
+        );
+  return finishGameSession(game, outcome, now);
+}
+
+function departingSetup(
+  game: GameSession,
+  person: string,
+  now: number
+): GameSession {
   if (game.creator === person) return finishGameSession(game, 'cancelled', now);
-  if (game.status === 'configuring')
-    return game.sides.reduce(
-      (g, side) =>
-        g[side].person === person
-          ? replaceGameSessionSide(g, side, OPEN_GAME_SESSION_SIDE)
-          : g,
-      game
-    );
+  return game.sides.reduce(
+    (g, side) =>
+      g[side].person === person
+        ? replaceGameSessionSide(g, side, OPEN_GAME_SESSION_SIDE)
+        : g,
+    game
+  );
+}
+
+function departingGameSession(
+  game: GameSession,
+  { memberId: person, by }: Departure,
+  now: number,
+  rules: TurnGames
+): GameSession {
+  if (game.status === 'configuring') return departingSetup(game, person, now);
   const side = gameSessionPersonSide(game, person);
+  if (side !== null) {
+    if (game.tournamentId && by !== undefined && by !== person)
+      return tournamentRemoval(game, by, now, rules);
+    if (game.sides.length > 2)
+      return finishGameSession(game, 'draw', now, 'participant withdrew');
+  }
+  if (game.creator === person) return finishGameSession(game, 'cancelled', now);
   return side === null
     ? game
     : finishGameSession(
@@ -121,15 +157,23 @@ function awayChangeResult(
 }
 
 function endedOrLeftGameSession(
-  game: GameSession,
-  event: Message,
+  state: RoomState,
+  departure: Departure | null,
   ctx: GameCommandContext,
   rules: TurnGames
-): GameSession | null {
-  if (SpaceEnded.is(event)) return finishGameSession(game, 'cancelled', ctx.ts);
-  if (SpaceSeatLeft.is(event))
-    return departingGameSession(game, event.payload.memberId, ctx.ts, rules);
-  return null;
+): HandleResult | null {
+  const games = GameSessionsAttr.from(state);
+  const game = games.current;
+  if (game === null || gameSessionTerminal(game)) return null;
+  const expired = expireGameSession(game, ctx.ts, rules);
+  if (gameSessionTerminal(expired))
+    return changedGameSessions({ ...games, current: expired }, ctx, rules);
+  const next =
+    departure === null
+      ? finishGameSession(expired, 'cancelled', ctx.ts)
+      : departingGameSession(expired, departure, ctx.ts, rules);
+  if (next === game) return null;
+  return changedGameSessions({ ...games, current: next }, ctx, rules);
 }
 
 export function reactGameSessionToSpaceEvent(
@@ -139,14 +183,23 @@ export function reactGameSessionToSpaceEvent(
   rules: TurnGames
 ): HandleResult | null {
   if (SpaceAwayChanged.is(event)) return awayChangeResult(state, ctx, rules);
-  if (!SpaceEnded.is(event) && !SpaceSeatLeft.is(event)) return null;
-  const games = GameSessionsAttr.from(state);
-  const game = games.current;
-  if (game === null || gameSessionTerminal(game)) return null;
-  const expired = expireGameSession(game, ctx.ts, rules);
-  if (gameSessionTerminal(expired))
-    return changedGameSessions({ ...games, current: expired }, ctx, rules);
-  const next = endedOrLeftGameSession(expired, event, ctx, rules);
-  if (next === null || next === game) return null;
-  return changedGameSessions({ ...games, current: next }, ctx, rules);
+  if (SpaceEnded.is(event))
+    return endedOrLeftGameSession(state, null, ctx, rules);
+  if (!SpaceSeatLeft.is(event)) return null;
+  const { memberId } = event.payload;
+  const result = endedOrLeftGameSession(state, event.payload, ctx, rules);
+  if (result && !result.ok) return result;
+  const entry = TournamentsAttr.from(state).find(
+    (tournament) => tournament.first === null && tournament.limit === null
+  );
+  if (!entry?.players.includes(memberId)) return result;
+  const players = entry.players.filter((player) => player !== memberId);
+  return {
+    ok: true,
+    events: [
+      ...(result?.events ?? []),
+      TournamentChanged({ ...entry, players }),
+    ],
+    effects: result?.effects ?? [],
+  };
 }

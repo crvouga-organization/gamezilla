@@ -31,6 +31,7 @@ import {
 import {
   handleGameSessionChoice,
   handleGameSessionWake,
+  prepareTournamentGame,
 } from './game-session-handler';
 import {
   GameSessionHandShown,
@@ -63,6 +64,13 @@ import {
   type GameSessions,
   GameSessionsAttr,
 } from './game-session-state';
+import {
+  ChangeTournament,
+  handleTournament,
+  reduceTournament,
+  TournamentChanged,
+  type TournamentRequest,
+} from './space-tournament';
 
 const noticeSchema = z
   .object({ commandId: z.string(), reason: z.string() })
@@ -128,6 +136,21 @@ function localChoiceResult(
   );
 }
 
+function tournamentDecision(
+  state: RoomState,
+  ctx: GameCommandContext,
+  choice: TournamentRequest,
+  rules: TurnGames
+) {
+  if (choice.operation === 'pair')
+    return settledResult(
+      state,
+      prepareTournamentGame(state, ctx, choice, rules),
+      rules
+    );
+  return handleTournament(state, ctx, choice, rules);
+}
+
 export function createGameSessionCommandRouter(rules: TurnGames) {
   const settled = (state: RoomState, result: HandleResult) =>
     settledResult(state, result, rules);
@@ -135,6 +158,9 @@ export function createGameSessionCommandRouter(rules: TurnGames) {
   return createMessageRouter<RoomState, GameCommandContext, HandleResult>(
     gameSessionCmdNs
   )
+    .on(ChangeTournament, (state, ctx, command) =>
+      tournamentDecision(state, ctx, command.payload, rules)
+    )
     .on(ChangeGameSession, (state, ctx, command) =>
       settled(
         state,
@@ -218,6 +244,9 @@ export const gameSessionEventReducer = createMessageRouter<
   void,
   RoomState
 >(gameSessionEvtNs)
+  .on(TournamentChanged, (state, _ctx, event) =>
+    reduceTournament(state, event.payload)
+  )
   .on(GameSessionsChanged, (state, _ctx, event) =>
     withGameSessions(state, event.payload.games, event.payload)
   )

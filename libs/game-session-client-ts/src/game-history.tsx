@@ -342,6 +342,7 @@ function RecordStudy(props: {
   );
 }
 type HistoryProps = {
+  onPlayFriends?: (() => void) | undefined;
   modeControl?: (() => JSX.Element) | undefined;
   gameId: string;
   onBack: () => void;
@@ -371,7 +372,7 @@ function useHistoryList(
   props: HistoryProps,
   model: ReturnType<typeof useGameRecords>,
   open: (record: GameHistoryRecord, ply?: number) => void,
-  weekly: () => void
+  weekly: (view: WeeklyView) => void
 ) {
   const choices = useGameChoicesName();
   const [filter, setFilter] = createSignal<HistoryFilter>('all');
@@ -392,7 +393,8 @@ function useHistoryList(
       <DefineSpaceTitle title={t`Game history`} />
       <GameHistoryScreenView
         modeControl={props.modeControl}
-        onWeekly={weekly}
+        onWeekly={() => weekly({})}
+        onTournaments={() => weekly({ tournament: '' })}
         bookmarks={model.bookmarks}
         loading={model.isLoading()}
         statistics={countOutcomes(rows())}
@@ -435,7 +437,7 @@ function AllowedGameHistory(props: HistoryProps): JSX.Element {
     props,
     model,
     (record, ply) => select({ record, ply }),
-    () => setWeekly({})
+    setWeekly
   );
   return (
     <Show
@@ -445,6 +447,7 @@ function AllowedGameHistory(props: HistoryProps): JSX.Element {
         <Show when={weekly()} fallback={list.show()}>
           {(view) => (
             <WeeklyRoute
+              onPlayFriends={props.onPlayFriends}
               gameId={props.gameId}
               view={view()}
               myId={myId()}
@@ -464,7 +467,13 @@ function AllowedGameHistory(props: HistoryProps): JSX.Element {
               : (id, ply) => list.explore(id, ply, () => select(null))
           }
           bookmark={model.bookmarks.replay(selection.record)}
-          backLabel={weekly() ? t`Weekly standings` : undefined}
+          backLabel={
+            weekly()?.tournament !== undefined
+              ? t`Tournaments`
+              : weekly()
+                ? t`Weekly standings`
+                : undefined
+          }
           record={selection.record}
           initialPly={selection.ply}
           onBack={() => select(null)}
@@ -503,6 +512,7 @@ export function GameHistory(props: HistoryProps): JSX.Element {
       <Show when={scope()} keyed>
         {(_scope) => (
           <AllowedGameHistory
+            onPlayFriends={props.onPlayFriends}
             gameId={mode.gameId()}
             modeControl={mode.control}
             onBack={props.onBack}

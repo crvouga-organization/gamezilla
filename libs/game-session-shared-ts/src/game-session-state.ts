@@ -49,6 +49,8 @@ export type PlayMode = (typeof PLAY_MODES)[number];
 
 export const gameSessionSchema = z
   .object({
+    tournamentClock: z.literal(true).optional(),
+    tournamentId: z.string().min(1).optional(),
     id: z.string().min(1),
     creator: z.string().min(1),
     mode: z.enum(PLAY_MODES).optional(),

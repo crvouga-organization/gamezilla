@@ -232,6 +232,8 @@ export function gameSessionCancelRefusal(
   game: GameSession,
   actor: string
 ): string {
+  if (game.status === 'active' && game.tournamentId && !game.hadStandIn)
+    return 'resign instead';
   if (gameSessionCreatorCan(game, actor, PERMISSION.gameSessionCancel))
     return '';
   if (
@@ -422,7 +424,16 @@ function sideRefusal(game: GameSession, choice: GameSessionChoice): string {
     : '';
 }
 
-function clockRefusal(choice: GameSessionChoice): string {
+function clockRefusal(game: GameSession, choice: GameSessionChoice): string {
+  if (
+    game.tournamentClock &&
+    (choice.operation === 'clock' || choice.operation === 'untimed')
+  )
+    return 'tournament time control is fixed';
+  return validateClock(choice);
+}
+
+function validateClock(choice: GameSessionChoice) {
   if (choice.operation !== 'clock') return '';
   return !Number.isInteger(choice.minutes) ||
     choice.minutes < 1 ||
@@ -444,7 +455,7 @@ function existingGameRefusal(
     () => revisionRefusal(game, choice),
     () => sideRefusal(game, choice),
     () => relationshipRefusal(game, choice, actor, room),
-    () => clockRefusal(choice),
+    () => clockRefusal(game, choice),
     () => playRefusal(game, choice, actor, room),
   ]);
 }

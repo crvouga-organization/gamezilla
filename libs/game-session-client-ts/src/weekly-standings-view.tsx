@@ -18,6 +18,7 @@ import { standings, WEEK, weeklyResults, weekStart } from './weekly-standings';
 import { WeeklySummary } from './weekly-summary';
 
 export type WeeklyView = {
+  tournament?: string;
   week?: number | undefined;
   person?: string;
   gameOnly?: boolean;

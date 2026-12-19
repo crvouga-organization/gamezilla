@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import {
   standings,
+  tournamentResults,
   WEEK,
   weeklyResults,
   weekStart,
@@ -205,3 +206,139 @@ test('a four-player withdrawal scores no draw and leaves that lineup eligible fo
   expect(table?.get('cat')?.points).toBe(3);
   expect(table?.get('alice')?.points).toBe(0);
 });
+
+const cup = {
+  id: 'cup',
+  game: 'race',
+  players: ['alice', 'bob', 'cat'],
+  seats: 2,
+  createdAt: monday,
+  first: 1,
+  limit: null,
+};
+
+function cupGame(id: string, changes: Partial<GameSession> = {}) {
+  return game(id, { tournamentId: cup.id, ...changes });
+}
+
+test('round robin respects the game boundary, rejects repeat pairs and does not re-score after closure', () => {
+  const history = [
+    cupGame('prior'),
+    cupGame('wrong game', { fen: 'arena:1' }),
+    cupGame('stand-in', { hadStandIn: true }),
+    cupGame('cooperative', { fen: 'disabled' }),
+    cupGame('guest', { black: person('eve') }),
+    cupGame('first', { outcome: 'draw' }),
+    cupGame('swapped', { white: person('bob'), black: person('alice') }),
+    cupGame('second', { black: person('cat') }),
+  ];
+  const current = cupGame('third', {
+    white: person('bob'),
+    black: person('cat'),
+    outcome: 'black wins on time',
+  });
+  const final = tournamentResults(cup, { history, current }, gameId);
+  expect(final.finished).toBe(true);
+  expect(final.fixtures.map((f) => f.game?.id)).toEqual([
+    'first',
+    'second',
+    'third',
+  ]);
+  expect(final.players.map((p) => [p.person, p.points, p.rank])).toEqual([
+    ['alice', 4, 1],
+    ['cat', 3, 2],
+    ['bob', 1, 3],
+  ]);
+  const early = tournamentResults(
+    { ...cup, limit: history.length },
+    { history, current },
+    gameId
+  );
+  expect(early.finished).toBe(false);
+  expect(early.fixtures[2]?.game).toBeNull();
+  expect(early.players.map((p) => p.points)).toEqual([4, 1, 0]);
+  expect(
+    tournamentResults(
+      { ...cup, first: null },
+      { history, current },
+      gameId
+    ).players.every((p) => !p.results.length)
+  ).toBe(true);
+});
+test.each([
+  [2, 15, 5],
+  [3, 20, 10],
+  [4, 15, 10],
+])(
+  'each group of %i has one fixture and equal participation',
+  (seats, count, appearances) => {
+    const players = ['a', 'b', 'c', 'd', 'e', 'f'];
+    const result = tournamentResults(
+      { ...cup, players, seats },
+      { history: [], current: null },
+      gameId
+    );
+    expect(
+      new Set(result.fixtures.map((f) => [...f.people].sort().join(','))).size
+    ).toBe(count);
+    for (const p of players)
+      expect(result.fixtures.filter((f) => f.people.includes(p))).toHaveLength(
+        appearances
+      );
+    expect(result.players.every((p) => p.rank === 1)).toBe(true);
+  }
+);
+test('four-player shared wins score once for each of the winning players', () => {
+  const race = cupGame('final', {
+    sides: ['white', 'black', 'red', 'blue'],
+    red: person('cat'),
+    blue: person('dan'),
+    outcome: 'white and red win by score',
+  });
+  const event = {
+    ...cup,
+    first: 0,
+    seats: 4,
+    players: [...cup.players, 'dan'],
+  };
+  const result = tournamentResults(
+    event,
+    {
+      history: [race],
+      current: cupGame('repeat', { ...race, outcome: 'draw' }),
+    },
+    gameId
+  );
+  expect(result.finished).toBe(true);
+  expect(result.players.map((p) => [p.person, p.points, p.rank])).toEqual([
+    ['alice', 2, 1],
+    ['cat', 2, 1],
+    ['bob', 0, 3],
+    ['dan', 0, 3],
+  ]);
+});
+
+test.each([2, 3, 4, 5, 6])(
+  'balanced seat assignments for every group size across %i entrants',
+  (count) => {
+    const players = ['alice', 'bob', 'cat', 'dan', 'e', 'f'].slice(0, count);
+    for (const seats of [2, 3, 4]) {
+      if (seats > count) continue;
+      const { fixtures } = tournamentResults(
+        { ...cup, players, seats },
+        { history: [], current: null },
+        gameId
+      );
+      for (const person of players) {
+        const eachSeat = Array.from(
+          { length: seats },
+          (_, i) =>
+            fixtures.filter((match) => match.people[i] === person).length
+        );
+        expect(
+          Math.max(...eachSeat) - Math.min(...eachSeat)
+        ).toBeLessThanOrEqual(1);
+      }
+    }
+  }
+);

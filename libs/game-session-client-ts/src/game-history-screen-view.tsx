@@ -79,6 +79,7 @@ export type GameHistoryScreenViewProps = {
   modeControl?: (() => JSX.Element) | undefined;
   readonly gameType?: GameType;
   readonly onGameType?: (value: GameType) => void;
+  readonly onTournaments?: () => void;
   readonly onWeekly?: () => void;
   readonly bookmarks?: SavedGames | undefined;
   readonly onLoadMore?: (() => void) | undefined;
@@ -449,6 +450,7 @@ export function GameHistoryScreenView(
             bookmarks={props.bookmarks}
             populated={props.records.length > 0}
             onWeekly={props.onWeekly}
+            onTournaments={props.onTournaments}
           />
           <HistoryBrowser history={props} />
         </Activity>

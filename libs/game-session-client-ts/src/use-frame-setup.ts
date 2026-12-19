@@ -26,7 +26,9 @@ function useFrameOptions(
     const players = frame.players;
     const several = players.min < players.max;
     const clock =
-      rules.turnsForPosition(game.fen) !== undefined && model.canConfigure();
+      !game.tournamentClock &&
+      rules.turnsForPosition(game.fen) !== undefined &&
+      model.canConfigure();
     if (frame.options.length === 0 && !several && !clock) return null;
     return {
       players: several

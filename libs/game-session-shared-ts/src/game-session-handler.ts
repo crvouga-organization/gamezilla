@@ -49,8 +49,14 @@ import {
   GameSessionsAttr,
   gameSessionBotPlays,
   gameSessionPersonSide,
+  gameSessionTerminal,
   newGameSession,
 } from './game-session-state';
+import {
+  type TournamentRequest,
+  tournamentForPairing,
+  tournamentStart,
+} from './space-tournament';
 
 function gameForChoice(state: RoomState, choice: GameSessionChoice): string {
   const explicit = choice.operation === 'create' ? choice.game : undefined;
@@ -148,6 +154,71 @@ function createChoiceResult(
   );
 }
 
+function fillTournamentSeats(created: GameSession, players: string[]) {
+  for (const [index, side] of created.sides.entries()) {
+    const person = players[index];
+    if (person)
+      created[side] = {
+        kind: person === created.creator ? 'person' : 'invitation',
+        person,
+      };
+  }
+}
+function previousGameChanged(
+  previous: GameSession | null,
+  expected: string | null
+) {
+  return (
+    (previous?.id ?? null) !== expected ||
+    Boolean(previous && !gameSessionTerminal(previous))
+  );
+}
+
+export function prepareTournamentGame(
+  state: RoomState,
+  ctx: GameCommandContext,
+  choice: Extract<TournamentRequest, { operation: 'pair' }>,
+  rules: TurnGames
+): HandleResult {
+  const event = tournamentForPairing(state, ctx.identity, choice);
+  if (!event) return refuseGameSession('pairing unavailable');
+  const games = GameSessionsAttr.from(state);
+  const previous = games.current;
+  const why = choiceAdmissionRefusal(state, ctx, {
+    members: spaceSeatMemberIds(state),
+    game: previous,
+    rules,
+  });
+  if (why) return why;
+  if (previousGameChanged(previous, choice.previous))
+    return refuseGameSession('game changed');
+  const created = createdGameSession(
+    state,
+    ctx,
+    {
+      operation: 'create',
+      game: event.game,
+      mode: 'vs-human',
+      gameId: choice.previous,
+      revision: previous?.revision ?? 0,
+    },
+    { game: previous, members: spaceSeatMemberIds(state), rules }
+  );
+  if (!created || created.sides.length !== choice.players.length)
+    return refuseGameSession('game unavailable');
+  if (event.clock)
+    Object.assign(created, event.clock, { tournamentClock: true });
+  fillTournamentSeats(created, choice.players);
+  return changedGameSessions(
+    {
+      current: created,
+      history: previous ? [...games.history, previous] : games.history,
+    },
+    ctx,
+    rules
+  );
+}
+
 function playChoiceResult(
   state: RoomState,
   ctx: GameCommandContext,
@@ -158,7 +229,11 @@ function playChoiceResult(
     readonly rules: TurnGames;
   }
 ): HandleResult {
-  const { games, game, rules } = context;
+  const { games, rules } = context;
+  const game =
+    context.game && choice.operation === 'start'
+      ? tournamentStart(state, context.game, rules)
+      : context.game;
   if (game === null) return refuseGameSession('no Game Session');
   const decision = { state, ctx, game, rules };
   const privately =

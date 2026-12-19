@@ -194,7 +194,11 @@ function historyScreens(
       {
         screen: SHARED_GAME_SCREEN.historyHome,
         Screen: () => (
-          <GameHistory gameId={id} onBack={navigation.showChoices} />
+          <GameHistory
+            onPlayFriends={() => navigation.show(SHARED_GAME_SCREEN.vsHuman)}
+            gameId={id}
+            onBack={navigation.showChoices}
+          />
         ),
       },
     ];
@@ -212,6 +216,7 @@ function historyScreens(
       screen: SHARED_GAME_SCREEN.historyGames,
       Screen: () => (
         <GameHistory
+          onPlayFriends={() => navigation.show(SHARED_GAME_SCREEN.vsHuman)}
           gameId={id}
           onBack={() => navigation.show(SHARED_GAME_SCREEN.historyHome)}
           backLabel={t`History and stats`}

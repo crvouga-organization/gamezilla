@@ -101,7 +101,10 @@ export const SpaceSeatJoined = spaceMembersEvtNs(
 );
 export const SpaceSeatLeft = spaceMembersEvtNs(
   'seat-left',
-  validateMemberPayload
+  (p): p is { readonly memberId: string; readonly by?: string } =>
+    isPlainRecord(p) &&
+    isNonEmptyString(p['memberId']) &&
+    (p['by'] === undefined || isNonEmptyString(p['by']))
 );
 export const SpaceAwayChanged = spaceMembersEvtNs(
   'away-changed',

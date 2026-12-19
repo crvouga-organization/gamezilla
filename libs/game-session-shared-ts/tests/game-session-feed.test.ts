@@ -83,6 +83,56 @@ test('a new game is told as made by its creator, against a bot or open', () => {
   ).toEqual([{ kind: 'game-created', personId: 'alice', bot: true }]);
 });
 
+test('a fixture announces each initial invitation once as players take their seats', () => {
+  const fixture = session({
+    white: { kind: 'invitation', person: 'bob' },
+    black: { kind: 'invitation', person: 'carol' },
+  });
+  const joined = session({
+    white: { kind: 'person', person: 'bob' },
+    black: fixture.black,
+  });
+  expect(
+    feedOf(changed(fixture, 'host'), changed(fixture), changed(joined, 'bob'))
+  ).toEqual([
+    { kind: 'game-created', personId: 'alice', bot: false },
+    { kind: 'game-invited', personId: 'bob', byId: 'host' },
+    { kind: 'game-invited', personId: 'carol', byId: 'host' },
+    { kind: 'game-seated', personId: 'bob' },
+  ]);
+});
+
+test('a new fixture announces its invitation even when the previous game had the same invite', () => {
+  const fixture = session({ black: { kind: 'invitation', person: 'bob' } });
+  expect(
+    feedOf(
+      changed(fixture),
+      changed({ ...fixture, status: 'cancelled' }),
+      changed({ ...fixture, id: 'g2' })
+    )
+  ).toEqual([
+    { kind: 'game-created', personId: 'alice', bot: false },
+    { kind: 'game-invited', personId: 'bob', byId: 'alice' },
+    { kind: 'game-cancelled' },
+    { kind: 'game-created', personId: 'alice', bot: false },
+    { kind: 'game-invited', personId: 'bob', byId: 'alice' },
+  ]);
+});
+
+test('a rematch does not announce inherited players as newly seated', () => {
+  const drawn = { ...playing, status: 'completed' as const, outcome: 'draw' };
+  const rematch = session({
+    id: 'g2',
+    white: playing.black,
+    black: playing.white,
+  });
+  expect(feedOf(changed(drawn), changed(rematch, 'bob'))).toEqual([
+    { kind: 'game-created', personId: 'alice', bot: false },
+    { kind: 'game-ended', draw: true, winnerIds: [], reason: '' },
+    { kind: 'game-created', personId: 'alice', bot: false },
+  ]);
+});
+
 test('someone invited, someone sitting down and someone ready are told while setting up', () => {
   const invited = session({ black: { kind: 'invitation', person: 'bob' } });
   const seated = session({ black: { kind: 'person', person: 'bob' } });

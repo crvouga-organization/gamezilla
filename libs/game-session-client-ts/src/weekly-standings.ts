@@ -7,6 +7,13 @@ import type {
   GameSession,
   GameSessions,
 } from '@libs/game-session-shared-ts/game-session-state';
+import type { Tournament } from '@libs/game-session-shared-ts/space-tournament';
+import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+
+export function competitiveGame(rules: TurnGames, fen: string) {
+  const game = rules.games.find((item) => item.rules.recognizes(fen))?.rules;
+  return game?.cooperative?.(fen) ? undefined : game?.id;
+}
 
 export const WEEK = 7 * 86400000;
 export function weekStart(time: number) {
@@ -154,4 +161,75 @@ function eligible(game: GameSession) {
     game.standIns.length === 0 &&
     validTimes(game)
   );
+}
+
+type Fixture = { people: string[]; game: GameSession | null };
+function pairings(players: readonly string[], size: number): Fixture[] {
+  const groups: string[][] = [[]];
+  for (const person of players) {
+    const next = groups
+      .filter((g) => g.length < size)
+      .map((g) => [...g, person]);
+    groups.push(...next);
+  }
+  return groups
+    .filter((group) => group.length === size)
+    .map((group) => ({
+      people: balancedSeats(players, group),
+      game: null,
+    }));
+}
+
+function balancedSeats(players: readonly string[], group: string[]) {
+  const distance = (person: string, first: string) =>
+    (players.indexOf(person) - players.indexOf(first) + players.length) %
+    players.length;
+  const rotation = group.map((first, i) => {
+    const order = [...group.slice(i), ...group.slice(0, i)];
+    return { order, key: order.map((p) => distance(p, first)).join(',') };
+  });
+  return rotation.reduce((best, choice) =>
+    choice.key < best.key ? choice : best
+  ).order;
+}
+
+function eligibleGames(tournament: Tournament, sessions: GameSessions) {
+  if (tournament.first === null) return [];
+  const games = sessions.current
+    ? [...sessions.history, sessions.current]
+    : sessions.history;
+  return games.slice(tournament.first, tournament.limit ?? undefined);
+}
+
+export function tournamentResults(
+  tournament: Tournament,
+  sessions: GameSessions,
+  identify: (fen: string) => string | undefined
+) {
+  const table = new Map<string, Player>();
+  for (const person of tournament.players)
+    table.set(person, { person, points: 0, results: [] });
+  const fixtures = pairings(tournament.players, tournament.seats);
+  for (const game of eligibleGames(tournament, sessions)) {
+    if (game.tournamentId !== tournament.id) continue;
+    const group = entrants(game);
+    if (
+      !group ||
+      group.people.length !== tournament.seats ||
+      identify(game.fen) !== tournament.game
+    )
+      continue;
+    const fixture = fixtures.find((match) =>
+      match.people.every((person) => group.people.includes(person))
+    );
+    if (!fixture || fixture.game) continue;
+    fixture.game = game;
+    award(table, game, group.winners);
+  }
+  return {
+    fixtures,
+    players: standings(table),
+    finished:
+      fixtures.length > 0 && fixtures.every((match) => match.game !== null),
+  };
 }
