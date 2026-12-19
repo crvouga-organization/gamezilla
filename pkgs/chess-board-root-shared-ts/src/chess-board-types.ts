@@ -83,6 +83,6 @@ export type ChessBoardProps = {
   animations?: boolean | undefined;
   /** Slide duration in ms (default 150, chess.com's speed); 0 = snap. */
   animationDurationMs?: number | undefined;
-  premoves?: boolean | undefined;
+  premoves?: boolean | 'white' | 'black' | undefined;
   autoPromoteQueen?: boolean | undefined;
 };

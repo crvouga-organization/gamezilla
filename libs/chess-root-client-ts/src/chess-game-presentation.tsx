@@ -77,6 +77,7 @@ export function ChessGameBoard(
     | 'lastAction'
     | 'orientation'
     | 'interactive'
+    | 'livePlayer'
     | 'sound'
     | 'syncKey'
     | 'onAction'
@@ -96,6 +97,11 @@ export function ChessGameBoard(
     <MatchPosition
       activity={props.classroom ? 'lesson' : 'match'}
       preferences={props.classroom ? CLASSROOM_LOOK : saved}
+      player={
+        props.livePlayer === 'white' || props.livePlayer === 'black'
+          ? props.livePlayer
+          : undefined
+      }
       silent={props.sound === false}
       fen={props.position}
       fenSyncKey={props.syncKey}
@@ -107,6 +113,7 @@ export function ChessGameBoard(
       onSelectionChange={props.onSelectionChange}
       guide={props.guide ?? chessMoveSquares(props.suggested)}
       onMove={(move) =>
+        props.interactive &&
         props.onAction(move.from + move.to + (move.promotion ?? ''))
       }
       testId={props.testId}

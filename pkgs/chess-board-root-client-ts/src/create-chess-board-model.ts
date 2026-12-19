@@ -52,6 +52,7 @@ export type ChessBoardModelArgs = {
   readonly timers: Timers;
   readonly premoves: Accessor<boolean>;
   readonly autoPromoteQueen: Accessor<boolean>;
+  readonly seat?: () => PieceColor | null;
   readonly playerColor: Accessor<PieceColor | null>;
 };
 
@@ -305,7 +306,7 @@ function createBoardActions(
   sounds: MoveSounds
 ): BoardInteraction {
   const actions = new BoardInteraction(
-    chessGameRules(args.game),
+    chessGameRules(args.game, args.seat),
     {
       onApplied: (result) => {
         sounds.playMove(result.move, result);

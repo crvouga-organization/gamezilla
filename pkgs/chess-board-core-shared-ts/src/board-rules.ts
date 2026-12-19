@@ -19,13 +19,24 @@ export type BoardRulesPort = {
 
 const EMPTY: readonly Square[] = Object.freeze([]);
 
-export function chessGameRules(game: ChessGame): BoardRulesPort {
+export function chessGameRules(
+  game: ChessGame,
+  seat?: () => PieceColor | null
+): BoardRulesPort {
+  const canMove = () => {
+    const player = seat?.();
+    return !player || player === game.getSnapshot().turn;
+  };
   return {
     getTurn: () => game.getSnapshot().turn,
     getPosition: () => game.getSnapshot().position,
     ownsMovable(square) {
       const { position, turn, isGameOver } = game.getSnapshot();
-      return !isGameOver && position[indexFromSquare(square)]?.color === turn;
+      return (
+        canMove() &&
+        !isGameOver &&
+        position[indexFromSquare(square)]?.color === turn
+      );
     },
     isPremovable(square, player, premovesEnabled) {
       if (!premovesEnabled || player === null) return false;
@@ -37,7 +48,7 @@ export function chessGameRules(game: ChessGame): BoardRulesPort {
     legalTargetsFrom: (square) => game.legalMovesFrom(square),
     premoveTargetsFrom: (square) => game.premoveTargetsFrom(square),
     moveRequiresPromotion: (from, to) => game.moveRequiresPromotion(from, to),
-    tryMove: (move) => game.tryMove(move),
+    tryMove: (move) => (canMove() ? game.tryMove(move) : { ok: false }),
   };
 }
 

@@ -102,6 +102,7 @@ type Position = Pick<
 } & (
     | {
         activity: 'match' | 'lesson';
+        player?: 'white' | 'black' | undefined;
         guide?: { from: Square; to: Square } | null | undefined;
         interactive: boolean;
         onMove: NonNullable<ChessBoardProps['onMove']>;
@@ -157,15 +158,6 @@ function annotationPermission(activity: ChessActivity) {
   return undefined;
 }
 
-function premovePermission(
-  activity: ChessActivity,
-  enabled: boolean
-): boolean | undefined {
-  if (activity === 'match') return enabled;
-  if (activity === 'solve' || activity === 'review') return undefined;
-  return false;
-}
-
 function positionGuidance(
   activity: ChessActivity,
   screen:
@@ -177,6 +169,20 @@ function positionGuidance(
     screen === undefined || screen === 'mobile'
       ? 'mobile'
       : getLayoutMode(screen)
+  );
+}
+
+function premoveSeat(props: Position, enabled: boolean) {
+  return props.activity === 'match' && !props.onBrowse && enabled
+    ? props.player
+    : undefined;
+}
+
+function acceptsInput(props: Position, player: ReturnType<typeof premoveSeat>) {
+  if (props.interactive) return true;
+  return (
+    player !== undefined &&
+    props.fen.split(' ')[1] === (player === 'white' ? 'b' : 'w')
   );
 }
 
@@ -198,6 +204,7 @@ export function ChessPosition(props: Position): JSX.Element {
           : null,
     })
   );
+  const seat = () => premoveSeat(props, settings().premoves);
   const match = () => props.activity === 'match' || props.activity === 'lesson';
   const puzzle = () =>
     props.activity === 'solve' || props.activity === 'review';
@@ -206,7 +213,7 @@ export function ChessPosition(props: Position): JSX.Element {
       fen={props.fen}
       fenSyncKey={props.fenSyncKey}
       orientation={props.orientation}
-      interactive={props.interactive ?? false}
+      interactive={acceptsInput(props, seat())}
       onBrowse={props.onBrowse}
       onMove={props.onMove}
       onSelectionChange={props.onSelectionChange}
@@ -221,7 +228,7 @@ export function ChessPosition(props: Position): JSX.Element {
       arrival={props.arrival}
       sound={'silent' in props && props.silent ? false : undefined}
       endSound={puzzle() ? undefined : false}
-      premoves={premovePermission(props.activity, settings().premoves)}
+      premoves={seat()}
       autoPromoteQueen={match() && settings().autoPromoteQueen}
       showCoordinates={settings().showCoordinates}
       coordinatePlacement={settings().coordinatePlacement}

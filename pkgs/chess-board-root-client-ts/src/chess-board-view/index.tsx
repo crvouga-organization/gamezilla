@@ -256,6 +256,8 @@ function grabColors(
   const ix = ctrl.model.interaction();
   if (!ix.interactive || ix.pendingPromotion !== null) return undefined;
   const turn = ctrl.model.game().turn;
+  if (typeof props.premoves === 'string')
+    return props.premoves === 'white' ? 'w' : 'b';
   if (props.premoves !== true) return turn;
   const player = ctrl.orientation() === 'white' ? 'w' : 'b';
   return player === turn ? turn : `${turn}${player}`;
