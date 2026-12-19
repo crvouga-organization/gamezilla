@@ -64,15 +64,39 @@ export function finishLightCyclesRound(
 
 export function startNextLightCyclesRound(
   state: LightCyclesState,
-  config: Pick<LightCyclesConfig, 'width' | 'height'>
+  _config: Pick<LightCyclesConfig, 'width' | 'height'>
 ): LightCyclesState {
   const round = state.round + 1;
+  const { storm: _storm, ...base } = state;
   return {
-    ...state,
+    ...base,
     phase: 'countdown',
     phaseTick: 0,
     round,
-    ...lightCyclesRoundStart(state.seats, config, round),
+    ...lightCyclesRoundStart(
+      state.seats,
+      { width: state.width, height: state.height },
+      round,
+      state.trailLimit
+    ),
     crashes: [],
+  };
+}
+
+export function retireLightCyclesRider(
+  state: LightCyclesState,
+  seat: string
+): LightCyclesState {
+  if (state.phase !== 'countdown' && state.phase !== 'running') return state;
+  const index = state.riders.findIndex((rider) => rider.seat === seat);
+  const rider = state.riders[index];
+  if (rider === undefined || !rider.alive) return state;
+  return {
+    ...state,
+    riders: state.riders.with(index, { ...rider, alive: false, turns: [] }),
+    crashes: [
+      ...state.crashes,
+      { seat: rider.seat, x: rider.x, y: rider.y, cause: 'retired' },
+    ],
   };
 }
