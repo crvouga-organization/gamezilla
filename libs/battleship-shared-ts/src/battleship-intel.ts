@@ -1,20 +1,19 @@
 import {
+  boardFor,
   offsetCell,
-  SHIPS,
   type Ship,
   type ShipId,
   shipLength,
 } from './battleship-board';
 import { ORIENTATIONS, placementCells } from './battleship-fleet';
-import {
-  type BattleshipPosition,
-  type Shot,
-  untargetedCells,
-} from './battleship-position';
+import type { BattleshipPosition, Shot } from './battleship-position';
+import { clearedHaloForShots } from './position-helpers';
 
 export type ShotIntel = {
+  readonly size?: number;
   readonly legal: readonly string[];
   readonly targeted: ReadonlySet<string>;
+  readonly cleared: ReadonlySet<string>;
   readonly misses: ReadonlySet<string>;
   readonly attributed: ReadonlySet<string>;
   readonly unresolved: readonly string[];
@@ -63,9 +62,17 @@ export function shotIntel(battle: BattleshipPosition): ShotIntel {
   const shots = battle.shots[battle.turn];
   const sunk = sunkShipCells(shots);
   const attributed = new Set([...sunk.values()].flat());
+  const targeted = new Set(shots.map((shot) => shot.cell));
+  const cleared = clearedHaloForShots(shots, battle.mode);
   return {
-    legal: untargetedCells(battle),
-    targeted: new Set(shots.map((shot) => shot.cell)),
+    size: boardFor(battle.mode).size,
+    legal: battle.winner
+      ? []
+      : boardFor(battle.mode).cells.filter(
+          (cell) => !targeted.has(cell) && !cleared.has(cell)
+        ),
+    targeted,
+    cleared,
     misses: new Set(
       shots.filter((shot) => shot.outcome === 'miss').map((shot) => shot.cell)
     ),
@@ -73,6 +80,6 @@ export function shotIntel(battle: BattleshipPosition): ShotIntel {
     unresolved: shots
       .filter((shot) => shot.outcome !== 'miss' && !attributed.has(shot.cell))
       .map((shot) => shot.cell),
-    afloat: SHIPS.filter((ship) => !sunk.has(ship.id)),
+    afloat: boardFor(battle.mode).ships.filter((ship) => !sunk.has(ship.id)),
   };
 }

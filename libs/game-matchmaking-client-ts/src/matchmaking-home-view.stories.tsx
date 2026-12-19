@@ -53,14 +53,13 @@ export const FindTimed: Story = {
   },
 };
 
-/** A bigger game: find the other players, at the same clock choice. */
+/** Hearts matches four players without a clock. */
 export const FindPlayers: Story = {
   render: (args) => renderStory({ gameId: games.hearts })(args),
   args: {
     title: 'Hearts',
-    goal: 'Take as few hearts as you can. The lowest score wins.',
-    find: { players: 4, timed: true, timeControl: '10+5' },
-    ratings: SPEED_RATINGS,
+    goal: 'No passing. The opening lead rotates each deal. Lowest score wins at 100.',
+    find: { players: 4, timed: false, timeControl: '5+0' },
   },
 };
 
@@ -258,4 +257,30 @@ export const KingOfTheHill: Story = {
 /** The whole start: Find an opponent, the pairing, then the first move on the board. */
 export const FindAndPlay: Story = {
   render: (args) => <MatchmakingStartExample match={args} />,
+};
+
+export const FleetPresets: Story = {
+  args: {
+    ...TIMED,
+    title: 'Battleship',
+    goal: 'Sink the opposing fleet.',
+    find: {
+      ...TIMED.find,
+      presets: [
+        { id: 'quick/3+2', name: 'Quick 8×8' },
+        { id: 'salvo/5+3', name: 'Salvo 10×10' },
+        { id: 'russian/10+5', name: 'Russian 10×10' },
+        { id: 'armada/15+10', name: 'Armada 12×12' },
+      ],
+    },
+  },
+  render: (args) => renderStory({ gameId: games.battleship })(args),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const salvo = await canvas.findByTestId('multiplayer-preset-salvo');
+    await userEvent.click(salvo);
+    await expect(salvo).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(canvas.getByTestId('multiplayer-find'));
+    await expect(args.onFind).toHaveBeenCalledWith('salvo/5+3');
+  },
 };

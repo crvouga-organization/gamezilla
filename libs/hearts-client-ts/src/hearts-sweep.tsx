@@ -1,0 +1,63 @@
+import { dealPoints } from '@libs/hearts-shared-ts/hearts-cards';
+import {
+  decodeHearts,
+  HEARTS_SIDES,
+  positionRules,
+  seatOfSide,
+} from '@libs/hearts-shared-ts/hearts-position';
+import { moonShot } from '@libs/hearts-shared-ts/hearts-tricks';
+import { JACK_OF_DIAMONDS_BONUS } from '@libs/hearts-shared-ts/hearts-variants';
+import { t } from '@lingui/core/macro';
+import type { MoonChoicePrompt } from '@pkgs/hearts-board-client-ts/deal';
+import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
+import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+import { heartsSeatName } from './hearts-copy';
+
+export function moonPrompt(
+  board: GameBoardProps
+): MoonChoicePrompt | undefined {
+  const decoded = decodeHearts(board.position);
+  if (decoded?.phase !== 'moon' || !board.interactive) return undefined;
+  const shot = moonShot(decoded);
+  if (shot === null || shot.shooter !== seatOfSide(board.orientation))
+    return undefined;
+  const rules = positionRules(decoded);
+  const swing = dealPoints(rules) * (shot.kind === 'sun' ? 2 : 1);
+  return {
+    title: shot.kind === 'sun' ? t`You shot the sun!` : t`You shot the moon!`,
+    subtitle: t`Choose whether to add ${swing} points to every opponent or subtract ${swing} from your score.`,
+    addLabel: t`Add +${swing} to opponents`,
+    subLabel: t`Subtract −${swing} from your score`,
+    onAdd: () => board.onAction('moon:add'),
+    onSub: () => board.onAction('moon:sub'),
+    addTestId: `${board.testId}-moon-add`,
+    subTestId: `${board.testId}-moon-sub`,
+  };
+}
+
+function sweepKind(total: number, points: number, sun: boolean) {
+  if (sun && [6 * points, -2 * points].includes(total)) return 'sun';
+  if ([3 * points, -points].includes(total)) return 'moon';
+  return null;
+}
+
+export function sweepResult(
+  text: string,
+  nameOf: GamePlayerName,
+  reviewing = false
+) {
+  if (reviewing) return undefined;
+  const game = decodeHearts(text);
+  if (!game?.last || (game.phase !== 'done' && game.plays.length))
+    return undefined;
+  const rules = positionRules(game);
+  const total =
+    game.last.reduce((sum, n) => sum + n, 0) -
+    (rules.jackOfDiamonds ? JACK_OF_DIAMONDS_BONUS : 0);
+  const kind = sweepKind(total, dealPoints(rules), rules.shootTheSun);
+  if (!kind) return undefined;
+  const shooter = HEARTS_SIDES[game.last.indexOf(Math.min(...game.last))];
+  if (!shooter) return undefined;
+  const who = nameOf(shooter) ?? heartsSeatName(shooter);
+  return kind === 'sun' ? t`${who} shot the sun!` : t`${who} shot the moon!`;
+}

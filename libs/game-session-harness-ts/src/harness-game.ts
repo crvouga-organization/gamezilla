@@ -42,6 +42,10 @@ import {
 } from './simulation-fixtures';
 
 type RulesFixtures = {
+  readonly matched?: {
+    readonly firstSideVictory: readonly string[];
+    readonly refusedOpenings: readonly string[];
+  };
   readonly firstSideVictory: readonly string[];
   readonly firstSideVictoryLabels: readonly string[];
   readonly outOfTurnOpening?: string;
