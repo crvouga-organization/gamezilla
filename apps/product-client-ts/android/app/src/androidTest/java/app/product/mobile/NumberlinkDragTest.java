@@ -282,8 +282,9 @@ public class NumberlinkDragTest {
 
     private long stroke(Choreographer clock, float x, float y, float pitch, int moves)
             throws InterruptedException {
-        ArrayBlockingQueue<Boolean> ticks = new ArrayBlockingQueue<>(1);
-        Choreographer.FrameCallback tick = frameTime -> ticks.offer(true);
+        ArrayBlockingQueue<Long> ticks = new ArrayBlockingQueue<>(1);
+        Choreographer.FrameCallback tick = ticks::offer;
+        long halfFrameNanos = Math.round(FRAME_MS * 500_000);
         samples.clear();
         long start = SystemClock.uptimeMillis();
         touch(start, MotionEvent.ACTION_DOWN, x, y);
@@ -292,7 +293,12 @@ public class NumberlinkDragTest {
         for (int i = 1; i <= moves; i++) {
             int column = 18 - Math.abs(i % 36 - 18);
             clock.postFrameCallback(tick);
-            if (ticks.poll(1, TimeUnit.SECONDS) == null) throw new AssertionError("Display clock stalled");
+            Long frame = ticks.poll(1, TimeUnit.SECONDS);
+            if (frame == null) throw new AssertionError("Display clock stalled");
+            // Sample between display ticks so injection does not contend with every
+            // frame callback. Use the frame timestamp to avoid accumulating wakeup lag.
+            long remaining = frame + halfFrameNanos - System.nanoTime();
+            if (remaining > 0) TimeUnit.NANOSECONDS.sleep(remaining);
             touch(start, MotionEvent.ACTION_MOVE, x + pitch * column, y);
         }
         long elapsed = SystemClock.uptimeMillis() - first;
