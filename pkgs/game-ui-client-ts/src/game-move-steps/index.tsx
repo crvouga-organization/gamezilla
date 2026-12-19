@@ -401,8 +401,8 @@ type ReplayProps = Position &
     readonly moveHeading: string;
     readonly actions: JSX.Element;
     readonly progress: JSX.Element;
-    readonly guidance: JSX.Element;
-    readonly analysis?: JSX.Element;
+    readonly guidance: (seek: Position['onSeek']) => JSX.Element;
+    readonly analysis?: (seek: Position['onSeek']) => JSX.Element;
     readonly hasReview: boolean;
   };
 
@@ -428,9 +428,17 @@ function ReplayParticipants(props: { children: JSX.Element }): JSX.Element {
   );
 }
 
+function createPausedSeek(props: Position, playback: Playback) {
+  return (ply: number) => {
+    playback.pause();
+    props.onSeek(ply);
+  };
+}
+
 export function Replay(props: ReplayProps): JSX.Element {
   useReplayHost();
   const playback = createPlayback();
+  const pausedSeek = createPausedSeek(props, playback);
   return (
     <GameScreen
       screenId="game-replay"
@@ -442,7 +450,9 @@ export function Replay(props: ReplayProps): JSX.Element {
         dataSet={{ 'game-replay': 'true' }}
         status={props.progress}
         statusSpokenOnly={props.hasReview}
-        companion={<SharedControls>{props.guidance}</SharedControls>}
+        companion={
+          <SharedControls>{props.guidance(pausedSeek)}</SharedControls>
+        }
         actions={
           <Show when={props.moves.length > 0}>
             <SharedControls>
@@ -454,7 +464,7 @@ export function Replay(props: ReplayProps): JSX.Element {
                 total={props.moves.length}
                 onSeek={props.onSeek}
               />
-              {props.analysis}
+              {props.analysis?.(pausedSeek)}
             </SharedControls>
           </Show>
         }
@@ -464,10 +474,7 @@ export function Replay(props: ReplayProps): JSX.Element {
               source="replay"
               current={props.ply}
               moves={props.moves}
-              onSelect={(ply) => {
-                playback.pause();
-                props.onSeek(ply);
-              }}
+              onSelect={pausedSeek}
               heading={props.moveHeading || undefined}
               ended
               dataSet={{ testid: 'game-history-review-moves' }}

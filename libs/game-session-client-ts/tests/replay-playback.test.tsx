@@ -244,6 +244,24 @@ test('finding the displayed position keeps the replay paused', () => {
   expect(ply()).toBe(1);
 });
 
+test.each(['summary', 'report'])(
+  'a grade jump from the %s to the displayed move pauses until playback is restarted',
+  (source) => {
+    const { click, tick, ply } = mountScreen({ withReview: true });
+    click('game-history-review-play');
+    tick();
+    expect(ply()).toBe(1);
+    if (source === 'report') click('companion-review-open');
+    click('review-grade-white-mistake');
+    expect(screen.getByRole('button', { name: 'Play replay' })).toBeDefined();
+    tick();
+    expect(ply()).toBe(1);
+    click('game-history-review-play');
+    tick();
+    expect(ply()).toBe(2);
+  }
+);
+
 test('analyzing a line pauses playback and keeps replay keys out of the dialog', () => {
   const { click, tick, ply } = mountScreen({ withReview: true });
   click('game-history-review-play');

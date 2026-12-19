@@ -212,9 +212,10 @@ function ReplayOutcome(props: {
 
 function ReplayCompanion(props: {
   readonly openingPly: number;
+  readonly onSeek: GameReplayScreenViewProps['onSeek'];
   readonly replay: Pick<
     GameReplayScreenViewProps,
-    'review' | 'ply' | 'moves' | 'onSeek' | 'reportOpen' | 'boardTip'
+    'review' | 'ply' | 'moves' | 'reportOpen' | 'boardTip'
   >;
 }): JSX.Element {
   return (
@@ -232,7 +233,7 @@ function ReplayCompanion(props: {
         <CompanionReviewPanel
           review={review()}
           ply={props.replay.ply}
-          onSeek={props.replay.onSeek}
+          onSeek={props.onSeek}
           opened={
             props.replay.reportOpen !== false &&
             props.replay.ply === props.openingPly
@@ -437,14 +438,16 @@ export function GameReplayScreenView(
       players={<ReplayPlayers replay={props} />}
       progress={<ShownPosition replay={props} />}
       hasReview={props.review != null}
-      guidance={<ReplayCompanion replay={props} openingPly={openingPly} />}
-      analysis={
+      guidance={(seek) => (
+        <ReplayCompanion replay={props} openingPly={openingPly} onSeek={seek} />
+      )}
+      analysis={(seek) => (
         <CompanionReviewCommands
           review={props.review}
           ply={props.ply}
-          onSeek={props.onSeek}
+          onSeek={seek}
         />
-      }
+      )}
     />
   );
 }
