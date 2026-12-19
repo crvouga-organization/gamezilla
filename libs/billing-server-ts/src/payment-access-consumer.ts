@@ -14,6 +14,7 @@ export function registerPaymentAccessCheck(
 ): void {
   registry.register({
     id: 'billing-payment-access',
+    delivery: 'background',
     on: paymentAccessDue,
     handler: async (ctx, payload) => {
       service().record(
