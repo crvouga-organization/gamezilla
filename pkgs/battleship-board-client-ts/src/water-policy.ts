@@ -2,7 +2,7 @@ import type { CellGridCell } from '@pkgs/game-board-ui-client-ts/cell-grid-board
 import { type Accessor, createMemo } from 'solid-js';
 
 export type Boundary = 'top' | 'bottom' | 'left' | 'right';
-type Round = 'single' | 'row' | 'column' | 'pulse';
+type Round = 'single' | 'row' | 'column' | 'pulse' | 'radar';
 type Report = 'water' | 'miss' | 'hit' | 'sunk' | 'ship' | 'pending';
 export type PlacementCommand = 'select' | 'rotate' | 'remove';
 
@@ -15,12 +15,15 @@ export type Water = {
   readonly report: Report;
   readonly recent?: boolean;
   readonly selected?: boolean;
+  readonly density?: number;
+  readonly cleared?: boolean;
+  readonly salvoOrder?: number | undefined;
   readonly edges?: readonly Boundary[] | undefined;
   readonly previewEdges?: readonly Boundary[] | undefined;
   readonly proposal?: Round | 'valid' | 'invalid';
 };
 
-const marks = { single: '◎', row: '↔', column: '↕', pulse: '✚' };
+const marks = { single: '◎', row: '↔', column: '↕', pulse: '✚', radar: '◉' };
 
 export function roundInstruction(round: Round, instruction: string) {
   return marks[round] + ' ' + instruction;
@@ -39,8 +42,14 @@ export const reportMarks = {
 >;
 
 function plan(cell: Water) {
-  const { proposal, report } = cell;
+  const { proposal, report, salvoOrder } = cell;
   const mark = reportMarks[report];
+  if (salvoOrder !== undefined)
+    return {
+      glyph: String(salvoOrder),
+      tone: 'open',
+      emphasis: 'preview',
+    } as const;
   if (proposal === 'invalid')
     return { glyph: '⊘', tone: 'alert', emphasis: 'refused' } as const;
   if (proposal === 'valid')
@@ -51,6 +60,18 @@ function plan(cell: Water) {
       tone: 'open',
       emphasis: 'preview',
     } as const;
+  return waterMark(cell);
+}
+
+function waterMark(cell: Water) {
+  const report = cell.report;
+  const mark = reportMarks[report];
+  if (cell.density !== undefined)
+    return {
+      glyph: ['', '∙', '•', '●', '⬤'][cell.density] ?? '',
+      tone: 'open',
+    } as const;
+  if (cell.cleared) return { glyph: '·', tone: 'quiet' } as const;
   if (cell.recent) return { ...mark, emphasis: 'recent' } as const;
   if (report === 'pending') return { ...mark, emphasis: 'pending' } as const;
   return mark;

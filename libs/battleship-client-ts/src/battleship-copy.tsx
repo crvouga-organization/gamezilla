@@ -19,6 +19,12 @@ export function shipName(ship: ShipId): string {
     cruiser: t`Cruiser`,
     submarine: t`Submarine`,
     destroyer: t`Destroyer`,
+    escort: t`Escort`,
+    frigate: t`Frigate`,
+    patrol: t`Patrol boat`,
+    scout: t`Scout`,
+    cutter: t`Cutter`,
+    launch: t`Launch`,
   };
   return names[ship];
 }
@@ -33,6 +39,8 @@ export function refusalText(ship: ShipId, refusal: PlacementRefusal): string {
   if (refusal.kind === 'off-board')
     return t`The ${name} does not fit there: it would run off the board.`;
   const other = shipName(refusal.other);
+  if (refusal.kind === 'touching')
+    return t`Leave one cell of water between the ${name} and the ${other}, including diagonals.`;
   return t`The ${name} cannot go there: it would overlap the ${other}.`;
 }
 export function shotSentence(shot: Shot, shooter: string | null): string {

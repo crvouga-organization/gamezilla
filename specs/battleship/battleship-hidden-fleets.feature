@@ -14,7 +14,7 @@ Feature: What each Battleship player sees
       Then Alice's own board shows Bob's shot at A1
       And Alice's own board shows all five of her ships
 
-  Rule: The other player's fleet stays hidden except what each shot shows
+  Rule: During play the other player's fleet stays hidden except what each shot shows
 
     Scenario: A miss shows only that its cell is empty
       When Alice shoots at H8

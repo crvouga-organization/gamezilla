@@ -26,6 +26,7 @@ export function MultiplayerSetupBoard(props: SetupProps): JSX.Element {
     >
       <SetupBoard
         setup={props.setup.draft()}
+        position={props.game.fen}
         side={props.setup.side() ?? 'white'}
         locked={!sync.status().online}
         onChange={(next: string) => props.setup.arrange(next)}

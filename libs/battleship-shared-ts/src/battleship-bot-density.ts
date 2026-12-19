@@ -1,5 +1,9 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { CELLS, SHIPS } from './battleship-board';
+import {
+  ALL_CELLS as CELLS,
+  orthogonalNeighbours,
+  HULLS as SHIPS,
+} from './battleship-board';
 import { allPlacements, drawIndex } from './battleship-fleet';
 import type { ShotIntel } from './battleship-intel';
 
@@ -10,11 +14,19 @@ const BIT_TARGETED = 4;
 const CELL_INDEX = new Map<string, number>(
   CELLS.map((cell, index): [string, number] => [cell, index])
 );
-const PLACEMENTS = new Map<number, readonly (readonly number[])[]>(
-  [...new Set(SHIPS.map((ship) => ship.length))].map((length) => [
-    length,
-    allPlacements(length).map((placement) =>
-      placement.cells.map((cell) => present(CELL_INDEX.get(cell), 'CELL_INDEX'))
+function indexedPlacements(length: number, size: number) {
+  return allPlacements(length, size).map((placement) =>
+    placement.cells.map((cell) => present(CELL_INDEX.get(cell), 'CELL_INDEX'))
+  );
+}
+const PLACEMENTS = new Map(
+  [8, 10, 12].map((size) => [
+    size,
+    new Map<number, readonly (readonly number[])[]>(
+      [...new Set(SHIPS.map((ship) => ship.length))].map((length) => [
+        length,
+        indexedPlacements(length, size),
+      ])
     ),
   ])
 );
@@ -51,13 +63,18 @@ function addPlacementWeight(
 
 function densityScores(intel: ShotIntel): Float64Array {
   const flags = new Uint8Array(CELLS.length);
+  const placements = present(
+    PLACEMENTS.get(intel.size ?? 10),
+    'board dimensions'
+  );
   markBit(flags, intel.misses, BIT_BLOCKED);
   markBit(flags, intel.attributed, BIT_BLOCKED);
+  markBit(flags, intel.cleared, BIT_BLOCKED | BIT_TARGETED);
   markBit(flags, intel.unresolved, BIT_UNRESOLVED);
   markBit(flags, intel.targeted, BIT_TARGETED);
   const density = new Float64Array(CELLS.length);
   for (const ship of intel.afloat) {
-    for (const cells of PLACEMENTS.get(ship.length) ?? []) {
+    for (const cells of placements.get(ship.length) ?? []) {
       addPlacementWeight(density, cells, flags);
     }
   }
@@ -96,4 +113,54 @@ export function densestCell(
     densest[drawIndex(random, densest.length)],
     'densest[drawIndex(random, densest.length)]'
   );
+}
+
+function highestScoredCell(
+  remaining: ReadonlySet<string>,
+  scores: Float64Array,
+  random: () => number
+): string {
+  let best = -1;
+  let candidates: string[] = [];
+  for (const cell of remaining) {
+    const index = CELL_INDEX.get(cell);
+    const weight = index === undefined ? 0 : (scores[index] ?? 0);
+    if (weight > best) {
+      best = weight;
+      candidates = [cell];
+    } else if (weight === best) {
+      candidates.push(cell);
+    }
+  }
+  return present(
+    candidates[drawIndex(random, candidates.length)],
+    'candidates[drawIndex(random, candidates.length)]'
+  );
+}
+
+function discountNeighbors(scores: Float64Array, cell: string): void {
+  for (const neighbor of orthogonalNeighbours(cell)) {
+    const idx = CELL_INDEX.get(neighbor);
+    if (idx !== undefined) scores[idx] = (scores[idx] ?? 0) * 0.55;
+  }
+}
+
+export function densestSalvo(
+  intel: ShotIntel,
+  count: number,
+  random: () => number
+): readonly string[] {
+  const limit = Math.min(count, intel.legal.length);
+  if (limit <= 0) return [];
+  const scores = new Float64Array(densityScores(intel));
+  const remaining = new Set(intel.legal);
+  const hunting = intel.unresolved.length === 0;
+  const chosen: string[] = [];
+  for (let step = 0; step < limit; step += 1) {
+    const picked = highestScoredCell(remaining, scores, random);
+    chosen.push(picked);
+    remaining.delete(picked);
+    if (hunting) discountNeighbors(scores, picked);
+  }
+  return chosen;
 }
