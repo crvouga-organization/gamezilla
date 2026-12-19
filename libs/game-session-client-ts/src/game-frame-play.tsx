@@ -26,7 +26,7 @@ import {
 import { browsePly } from './browse-ply';
 import { frameTable } from './game-frame-table';
 import type { FrameStatus } from './game-frame-view-types';
-import { gameSessionCanMove } from './game-session-can-move';
+import { gameSessionCanMove, livePlayerSide } from './game-session-can-move';
 import { useSeatNames } from './game-session-status';
 import type { GameSessionReview } from './use-game-session-review';
 import type {
@@ -120,6 +120,9 @@ function frameBoardOwnProps(
     get drawToAnswer() {
       return live() && gameSessionDrawToAnswer(model);
     },
+    get livePlayer() {
+      return model.simulation.active() ? null : livePlayerSide(model, review);
+    },
     get viewer() {
       return model.mySide();
     },
@@ -201,6 +204,9 @@ export function useDeviceBoardProps(
   return mergeProps(board, {
     get orientation() {
       return orientation();
+    },
+    get livePlayer() {
+      return session.readOnly ? null : board.livePlayer;
     },
     get interactive() {
       return !session.readOnly && board.interactive;

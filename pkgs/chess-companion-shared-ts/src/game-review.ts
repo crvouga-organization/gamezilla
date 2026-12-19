@@ -1,6 +1,10 @@
-import type { MoveGrade } from '@pkgs/turn-game-shared-ts/game-companion';
+import type {
+  MoveGrade,
+  ReviewPhase,
+} from '@pkgs/turn-game-shared-ts/game-companion';
 import { Chess } from 'chess.js';
 import { ChessReader, type Reading, shareOf } from './chess-reader';
+import { isEndgame } from './game-plan';
 import {
   faultsOf,
   type JudgedMove,
@@ -8,7 +12,7 @@ import {
   meritsOf,
   sacrificedPiece,
 } from './move-facts';
-import { inBook, openingName } from './openings';
+import { ecoAt, inBook, openingName } from './openings';
 import { finished, type Slices } from './slices';
 
 export type ChessReviewMove = {
@@ -19,12 +23,15 @@ export type ChessReviewMove = {
 };
 
 export type ChessVerdict = {
+  readonly phase?: ReviewPhase;
+  readonly centipawnLoss?: number | undefined;
   readonly side: 'white' | 'black';
   readonly grade: MoveGrade;
   readonly whiteShare: number;
   readonly shareBefore: number;
   readonly shareAfter: number;
   readonly retakes: boolean;
+  readonly eco?: string | undefined;
   readonly opening: string | null;
   readonly score: string;
   readonly accuracy: number;
@@ -121,6 +128,7 @@ type Weighed = {
   readonly lastLost: number;
   readonly previous: ChessReviewMove | undefined;
   readonly book: boolean;
+  readonly eco?: string | undefined;
   readonly opening: string | null;
 };
 
@@ -173,6 +181,19 @@ function judged(weighed: Weighed): JudgedMove {
   };
 }
 
+export function reviewPhase(position: string): ReviewPhase {
+  const board = new Chess(position);
+  if (isEndgame(board)) return 'endgame';
+  return board.moveNumber() <= 10 ? 'opening' : 'middlegame';
+}
+
+function centipawnLoss({ before, after, move }: Weighed) {
+  if (before.mate !== null || after.mate !== null) return undefined;
+  if (Math.abs(after.score) > 20000 || Math.abs(before.score) > 20000)
+    return undefined;
+  return before.best === move.uci ? 0 : Math.max(0, before.score + after.score);
+}
+
 function verdictOf(judgement: Judgement, weighed: Weighed): ChessVerdict {
   const { move, after } = weighed;
   const white = move.before.split(' ')[1] === 'w';
@@ -181,11 +202,14 @@ function verdictOf(judgement: Judgement, weighed: Weighed): ChessVerdict {
   return {
     side: white ? 'white' : 'black',
     grade: gradeOf(judgement),
+    phase: reviewPhase(move.before),
+    centipawnLoss: centipawnLoss(weighed),
     whiteShare,
     shareBefore: judgement.shareBefore,
     shareAfter: judgement.shareAfter,
     retakes: judgement.recapture,
     opening: weighed.opening,
+    eco: weighed.eco,
     score: writtenScore(whiteShare, after, !white),
     accuracy: moveAccuracy(judgement.lost),
     better: betterMove(
@@ -258,14 +282,16 @@ export class ChessGameReviewer {
       this.before ?? (yield* this.reader.reading(move.before)) ?? EVEN;
     const after = (yield* this.reader.reading(move.after)) ?? EVEN;
     this.note(move);
+    const entry = this.index < 36 ? ecoAt(move.after) : null;
     const weighed: Weighed = {
       move,
       before,
       after,
       lastLost: this.lastLost,
       previous: this.moves[this.index - 1],
-      book: this.onBook,
-      opening: this.onBook ? openingName(this.labels) : null,
+      book: this.onBook || entry !== null,
+      eco: entry?.code,
+      opening: entry?.name ?? (this.onBook ? openingName(this.labels) : null),
     };
     const judgement = yield* weigh(this.reader, weighed);
     this.index += 1;

@@ -62,6 +62,112 @@ function defaultPromotionPalette(
   };
 }
 
+export const BOARD_THEME_IDS = [
+  'default',
+  'emerald',
+  'walnut',
+  'ocean',
+  'slate',
+] as const;
+
+export type BoardThemeId = (typeof BOARD_THEME_IDS)[number];
+
+export const PIECE_SET_IDS = [
+  'carved',
+  'neo',
+  'classic',
+  'high-contrast',
+] as const;
+
+export type PieceSetId = (typeof PIECE_SET_IDS)[number];
+
+export function isBoardThemeId(value: string): value is BoardThemeId {
+  return BOARD_THEME_IDS.some((id) => id === value);
+}
+
+export function isPieceSetId(value: string): value is PieceSetId {
+  return PIECE_SET_IDS.some((id) => id === value);
+}
+
+const BOARD_THEME_PRESETS: Readonly<
+  Record<Exclude<BoardThemeId, 'default'>, Partial<BoardTheme>>
+> = {
+  emerald: {
+    lightSquare: '#eeeed2',
+    darkSquare: '#769656',
+    border: '#5c7742',
+    lastMove: 'rgba(246, 246, 105, 0.52)',
+    selected: 'rgba(246, 246, 105, 0.65)',
+  },
+  walnut: {
+    lightSquare: '#f0d9b5',
+    darkSquare: '#b58863',
+    border: '#8c6239',
+    lastMove: 'rgba(205, 210, 106, 0.52)',
+    selected: 'rgba(205, 210, 106, 0.68)',
+  },
+  ocean: {
+    lightSquare: '#dee3e6',
+    darkSquare: '#7896ab',
+    border: '#557286',
+    lastMove: 'rgba(130, 180, 230, 0.55)',
+    selected: 'rgba(92, 152, 224, 0.62)',
+  },
+  slate: {
+    lightSquare: '#e2e8f0',
+    darkSquare: '#64748b',
+    border: '#475569',
+    lastMove: 'rgba(250, 204, 21, 0.42)',
+    selected: 'rgba(56, 189, 248, 0.48)',
+  },
+};
+
+export type PieceSetColors = {
+  readonly whiteFill: string;
+  readonly whiteStroke: string;
+  readonly blackFill: string;
+  readonly blackStroke: string;
+  readonly strokeWidth: number;
+};
+
+const PIECE_SET_COLORS: Readonly<
+  Record<Exclude<PieceSetId, 'carved'>, PieceSetColors>
+> = {
+  neo: {
+    whiteFill: '#f8fafc',
+    whiteStroke: '#1e293b',
+    blackFill: '#1e293b',
+    blackStroke: '#e2e8f0',
+    strokeWidth: 2.1,
+  },
+  classic: {
+    whiteFill: '#fff8e7',
+    whiteStroke: '#2b2118',
+    blackFill: '#2b2118',
+    blackStroke: '#f5e6c8',
+    strokeWidth: 2.4,
+  },
+  'high-contrast': {
+    whiteFill: '#ffffff',
+    whiteStroke: '#000000',
+    blackFill: '#0b0b0b',
+    blackStroke: '#ffffff',
+    strokeWidth: 3.1,
+  },
+};
+
+export function pieceSetColors(
+  id: Exclude<PieceSetId, 'carved'>
+): PieceSetColors {
+  return PIECE_SET_COLORS[id];
+}
+
+export function boardThemePreset(
+  id: BoardThemeId
+): Partial<BoardTheme> | undefined {
+  return id === 'default' ? undefined : BOARD_THEME_PRESETS[id];
+}
+
 export function defaultBoardTheme(scheme: ColorScheme = 'dark'): BoardTheme {
   const c = CSS_VAR_COLORS;
   const lightSquare = c.boardLight;

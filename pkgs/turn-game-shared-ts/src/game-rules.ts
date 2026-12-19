@@ -147,16 +147,12 @@ export type GamePositionRules = {
 };
 
 export type GameRules = GamePositionRules & {
-  readonly setup?: PrivateSetupRules;
   readonly hands?: DealtHandsRules;
   readonly prepare?: () => Promise<void>;
   readonly turnOrder?:
     | 'rotation'
     | 'rules'
     | ((position: string) => 'rotation' | 'rules');
-  readonly id: string;
-  readonly recognizes: (position: string) => boolean;
-  readonly initial: () => string;
   readonly play: (
     position: string,
     action: string,
@@ -224,6 +220,7 @@ export type MatchmakingCapability = {
   | { readonly clockChoices?: never }
   | {
       readonly clockChoices: true;
+      readonly customIncrement?: true;
       readonly presets?: readonly MatchPreset[];
       readonly notice: GameNoticeText & {
         readonly timeoutDraw: (flagged: GameSide) => string;
