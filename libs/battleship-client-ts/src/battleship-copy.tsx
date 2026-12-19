@@ -19,6 +19,12 @@ export function shipName(ship: ShipId): string {
     cruiser: t`Cruiser`,
     submarine: t`Submarine`,
     destroyer: t`Destroyer`,
+    escort: t`Escort`,
+    frigate: t`Frigate`,
+    patrol: t`Patrol boat`,
+    scout: t`Scout`,
+    cutter: t`Cutter`,
+    launch: t`Launch`,
   };
   return names[ship];
 }

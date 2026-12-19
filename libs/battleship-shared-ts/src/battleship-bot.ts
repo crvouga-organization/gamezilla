@@ -5,8 +5,8 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { BOT_DIFFICULTIES } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
-  BOARD_SIZE,
   cellCoordinates,
+  MAX_SIZE,
   offsetCell,
   orthogonalNeighbours,
 } from './battleship-board';
@@ -49,7 +49,7 @@ function runEnd(
   direction: number,
   hits: ReadonlySet<string>
 ): string | null {
-  for (let step = 1; step <= BOARD_SIZE; step++) {
+  for (let step = 1; step <= MAX_SIZE; step++) {
     const next = offsetCell(cell, axis, direction * step);
     if (next === null || !hits.has(next)) return next;
   }
@@ -69,8 +69,7 @@ function runEnds(
 }
 function targetCells(intel: ShotIntel): readonly string[] {
   const hits = new Set(intel.unresolved);
-  const open = (cell: string) =>
-    !intel.targeted.has(cell) && !intel.cleared.has(cell);
+  const open = (cell: string) => intel.legal.includes(cell);
   const extensions = intel.unresolved.flatMap((cell) =>
     AXES.filter((axis) => {
       const next = offsetCell(cell, axis);
@@ -82,6 +81,7 @@ function targetCells(intel: ShotIntel): readonly string[] {
   return distinct(intel.unresolved.flatMap(orthogonalNeighbours).filter(open));
 }
 function huntCells(intel: ShotIntel): readonly string[] {
+  if (intel.afloat.some((ship) => ship.length === 1)) return intel.legal;
   const parity = intel.legal.filter((cell) => {
     const at = present(cellCoordinates(cell), 'cellCoordinates(cell)');
     return (at.column + at.row) % 2 === 0;
@@ -194,7 +194,7 @@ function chooseRound(
   const round = available.includes(preferred) ? preferred : available[0];
   if (!round) return cell;
   const blocked = new Set([...intel.targeted, ...intel.cleared]);
-  const area = roundCells(round, cell, blocked);
+  const area = roundCells(round, cell, blocked, battle.mode);
   return area.length > 1 && (aligned || area.length >= 3)
     ? roundProposal(round, cell)
     : cell;

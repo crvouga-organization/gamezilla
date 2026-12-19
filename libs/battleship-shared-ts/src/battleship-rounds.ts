@@ -1,4 +1,13 @@
-import { isCell, offsetCell, orthogonalNeighbours } from './battleship-board';
+import {
+  boardFor,
+  CLASSIC,
+  isCell,
+  offsetCell,
+  orthogonalNeighbours,
+  PRESETS,
+  parseBoard,
+  resizedBoard,
+} from './battleship-board';
 import type { BattleMode } from './battleship-salvo';
 import {
   formatBattleMode,
@@ -35,6 +44,22 @@ export function changeMode(
   mode: BattleMode,
   choice: string
 ): BattleMode | null {
+  const board = boardFor(mode);
+  const base = mode.slice(mode.indexOf('!') + 1);
+  const next = choice.startsWith('board=')
+    ? parseBoard(choice.slice(6))
+    : resizedBoard(board, choice);
+  const changed = next ? base : changeRule(mode, choice);
+  if (!changed) return null;
+  const profile = next ?? board;
+  const rule =
+    choice === 'board=' + PRESETS.russian
+      ? changeRule(mode, 'no-touch')
+      : changed;
+  const result = profile === CLASSIC ? String(rule) : profile.key + '!' + rule;
+  return isValidBattleMode(result) ? result : null;
+}
+function changeRule(mode: BattleMode, choice: string) {
   const current = {
     turns: turnRuleOf(mode),
     powers: hasPowers(mode),
@@ -95,9 +120,10 @@ export function parseProposal(proposal: string): ParsedProposal | null {
 export function roundCells(
   round: Exclude<Round, 'salvo'>,
   cell: string,
-  targeted: ReadonlySet<string>
+  targeted: ReadonlySet<string>,
+  mode?: string
 ): readonly string[] {
-  if (!isCell(cell) || targeted.has(cell)) return [];
+  if (!boardFor(mode).contains(cell) || targeted.has(cell)) return [];
   if (round === 'single' || round === 'radar') return [cell];
   const axis = round === 'row' ? { dc: 1, dr: 0 } : { dc: 0, dr: 1 };
   const nearby =
@@ -106,7 +132,10 @@ export function roundCells(
       : [offsetCell(cell, axis, -1), offsetCell(cell, axis)];
   return [
     cell,
-    ...nearby.filter((at): at is string => at !== null && !targeted.has(at)),
+    ...nearby.filter(
+      (at): at is string =>
+        at !== null && boardFor(mode).contains(at) && !targeted.has(at)
+    ),
   ];
 }
 export type { TurnRule };

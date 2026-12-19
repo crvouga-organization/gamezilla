@@ -1,5 +1,9 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { CELLS, orthogonalNeighbours, SHIPS } from './battleship-board';
+import {
+  ALL_CELLS as CELLS,
+  orthogonalNeighbours,
+  HULLS as SHIPS,
+} from './battleship-board';
 import { allPlacements, drawIndex } from './battleship-fleet';
 import type { ShotIntel } from './battleship-intel';
 
@@ -10,11 +14,19 @@ const BIT_TARGETED = 4;
 const CELL_INDEX = new Map<string, number>(
   CELLS.map((cell, index): [string, number] => [cell, index])
 );
-const PLACEMENTS = new Map<number, readonly (readonly number[])[]>(
-  [...new Set(SHIPS.map((ship) => ship.length))].map((length) => [
-    length,
-    allPlacements(length).map((placement) =>
-      placement.cells.map((cell) => present(CELL_INDEX.get(cell), 'CELL_INDEX'))
+function indexedPlacements(length: number, size: number) {
+  return allPlacements(length, size).map((placement) =>
+    placement.cells.map((cell) => present(CELL_INDEX.get(cell), 'CELL_INDEX'))
+  );
+}
+const PLACEMENTS = new Map(
+  [8, 10, 12].map((size) => [
+    size,
+    new Map<number, readonly (readonly number[])[]>(
+      [...new Set(SHIPS.map((ship) => ship.length))].map((length) => [
+        length,
+        indexedPlacements(length, size),
+      ])
     ),
   ])
 );
@@ -51,6 +63,10 @@ function addPlacementWeight(
 
 function densityScores(intel: ShotIntel): Float64Array {
   const flags = new Uint8Array(CELLS.length);
+  const placements = present(
+    PLACEMENTS.get(intel.size ?? 10),
+    'board dimensions'
+  );
   markBit(flags, intel.misses, BIT_BLOCKED);
   markBit(flags, intel.attributed, BIT_BLOCKED);
   markBit(flags, intel.cleared, BIT_BLOCKED | BIT_TARGETED);
@@ -58,7 +74,7 @@ function densityScores(intel: ShotIntel): Float64Array {
   markBit(flags, intel.targeted, BIT_TARGETED);
   const density = new Float64Array(CELLS.length);
   for (const ship of intel.afloat) {
-    for (const cells of PLACEMENTS.get(ship.length) ?? []) {
+    for (const cells of placements.get(ship.length) ?? []) {
       addPlacementWeight(density, cells, flags);
     }
   }

@@ -1,4 +1,4 @@
-import { SHIP_IDS } from './battleship-board';
+import { boardFor } from './battleship-board';
 import { type Fleet, parseFleet, shipAt } from './battleship-fleet';
 import {
   fleetHasTouchingShips,
@@ -11,11 +11,13 @@ function pack(fleet: Fleet) {
   return fleet.map((ship) => ship.bow + ship.orientation).join('.');
 }
 
-function unpack(code: string) {
+function unpack(code: string, mode?: string) {
+  const board = boardFor(mode);
   const places = code.split('.');
-  if (places.length !== SHIP_IDS.length) return null;
+  if (places.length !== board.ships.length) return null;
   return parseFleet(
-    'fleet:' + SHIP_IDS.map((id, i) => id + '@' + places[i]).join(';')
+    'fleet:' + board.ships.map(({ id }, i) => id + '@' + places[i]).join(';'),
+    board
   );
 }
 
@@ -25,8 +27,8 @@ export function revealOnVictory(
   setups: { white: string; black: string }
 ) {
   if (!battle.winner) return action;
-  const white = parseFleet(setups.white);
-  const black = parseFleet(setups.black);
+  const white = parseFleet(setups.white, boardFor(battle.mode));
+  const black = parseFleet(setups.black, boardFor(battle.mode));
   return white && black
     ? action + '~' + pack(white) + '~' + pack(black)
     : action;
@@ -59,8 +61,8 @@ export function revealedFleets(battle: BattleshipPosition) {
   if (!battle.winner) return null;
   const parts = battle.actions.at(-1)?.split('~');
   if (!parts || parts.length !== 3) return null;
-  const white = unpack(parts[1] ?? '');
-  const black = unpack(parts[2] ?? '');
+  const white = unpack(parts[1] ?? '', battle.mode);
+  const black = unpack(parts[2] ?? '', battle.mode);
   if (!white || !black) return null;
   return validateFleets(battle, white, black);
 }

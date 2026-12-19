@@ -4,7 +4,7 @@ import type {
   PlayedPosition,
   PrivateSetupRules,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { FLEET_CELL_COUNT } from './battleship-board';
+import { boardFor } from './battleship-board';
 import {
   acceptFleet,
   type Fleet,
@@ -59,12 +59,14 @@ function proposedCells(
     const needed = salvoShotCount(battle, untargetedCells(battle).length);
     if (
       request.cells.length !== needed ||
-      request.cells.some((cell) => blocked.has(cell))
+      request.cells.some(
+        (cell) => blocked.has(cell) || !boardFor(battle.mode).contains(cell)
+      )
     )
       return null;
     return { round: 'salvo', cells: request.cells };
   }
-  const cells = roundCells(request.round, request.cell, blocked);
+  const cells = roundCells(request.round, request.cell, blocked, battle.mode);
   return cells.length > 0 ? { round: request.round, cells } : null;
 }
 
@@ -76,6 +78,11 @@ export function canProposeBattleshipShot(
   return battle !== null && proposedCells(battle, proposal) !== null;
 }
 
+function publishesWrecks(mode: NonNullable<BattleshipPosition['mode']>) {
+  return (
+    mode === 'classic' || isSalvo(mode) || isNoTouch(mode) || mode.includes('!')
+  );
+}
 export function resolveBattleshipShot(
   position: string,
   proposal: string,
@@ -87,10 +94,9 @@ export function resolveBattleshipShot(
   const planned = proposedCells(battle, proposal);
   if (!planned) return null;
   const mode = battle.mode ?? 'classic';
-  const fleet = parseFleet(setups[otherSide(battle.turn)]);
+  const fleet = parseFleet(setups[otherSide(battle.turn)], boardFor(mode));
   if (!fleet) return null;
-  const revealSunkCells =
-    mode === 'classic' || isSalvo(mode) || isNoTouch(mode);
+  const revealSunkCells = publishesWrecks(mode);
   const outcomes = roundOutcomes(
     fleet,
     planned.cells,
@@ -140,7 +146,7 @@ function roundOutcomes(
           }
         : { cell: at, outcome: 'hit' };
     results.push(shotAction(shot));
-    if (hits.size === FLEET_CELL_COUNT) break;
+    if (hits.size === fleet.reduce((n, ship) => n + ship.length, 0)) break;
   }
   return results.join('+');
 }

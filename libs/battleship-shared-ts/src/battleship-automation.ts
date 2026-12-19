@@ -1,5 +1,5 @@
 import type { TurnGame } from '@libs/game-session-shared-ts/game-definition';
-import { SHIPS } from './battleship-board';
+import { HULLS, parseBoard } from './battleship-board';
 import { battleshipBots } from './battleship-bot';
 import { parseFleet } from './battleship-fleet';
 import { parseProposal } from './battleship-rounds';
@@ -54,9 +54,17 @@ export const battleshipAutomation: TurnGame['turnAutomation'] = {
     await lock.wait('hidden');
   },
   async arrange(ui, board, setup) {
-    const fleet = parseFleet(setup);
+    const ids = new Set(
+      setup
+        .slice('fleet:'.length)
+        .split(';')
+        .map((entry) => entry.split('@')[0])
+    );
+    const lengths = HULLS.filter((s) => ids.has(s.id)).map((s) => s.length);
+    const profile = parseBoard('12.' + lengths.join(''));
+    const fleet = profile && parseFleet(setup, profile);
     if (fleet === null) throw new Error('Invalid automated Battleship fleet');
-    for (const { id } of SHIPS) {
+    for (const { ship: id } of fleet) {
       const piece = ui.get(`${board}-ship-${id}`);
       const bow = await piece.attribute('data-bow');
       if (bow) await ui.get(`${board}-cell-${bow}`).key('delete');

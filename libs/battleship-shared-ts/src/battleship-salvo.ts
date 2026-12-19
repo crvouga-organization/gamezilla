@@ -1,4 +1,4 @@
-import { CELLS, isCell, SHIP_IDS } from './battleship-board';
+import { boardFor, isCell, PRESETS, parseBoard } from './battleship-board';
 
 export type TurnRule = 'alternate' | 'streak' | 'salvo';
 
@@ -22,13 +22,24 @@ const MODES = [
   'salvo-notouch',
   'salvo-arcade-notouch',
 ] as const;
-export type BattleMode = (typeof MODES)[number];
+type BaseMode = (typeof MODES)[number];
+export type BattleMode = BaseMode | `${string}!${BaseMode}`;
 const VALID_MODES = new Set<string>(MODES);
 export function isValidBattleMode(mode: string): mode is BattleMode {
-  return VALID_MODES.has(mode);
+  if (VALID_MODES.has(mode)) return true;
+  const [key, base, ...extra] = mode.split('!');
+  return (
+    !!key &&
+    key !== PRESETS.classic &&
+    !!base &&
+    !extra.length &&
+    VALID_MODES.has(base) &&
+    parseBoard(key) !== null
+  );
 }
 
 export function modeBase(mode = 'classic'): string {
+  mode = mode.slice(mode.indexOf('!') + 1);
   if (mode === 'notouch') return 'classic';
   return mode.endsWith('-notouch') ? mode.slice(0, -'-notouch'.length) : mode;
 }
@@ -96,7 +107,9 @@ export function salvoShotCount(
   const ownSunk = battle.shots[rival].filter(
     (shot) => shot.ship !== undefined
   ).length;
-  const ownAfloat = Math.max(1, SHIP_IDS.length - ownSunk);
-  const open = openCellCount ?? CELLS.length - battle.shots[battle.turn].length;
+  const ownAfloat = Math.max(1, boardFor(battle.mode).ships.length - ownSunk);
+  const open =
+    openCellCount ??
+    boardFor(battle.mode).cells.length - battle.shots[battle.turn].length;
   return Math.min(ownAfloat, open);
 }

@@ -119,12 +119,13 @@ export function createRoundAim(input: {
 export function markAim(
   cells: readonly Water[],
   target: string | null,
-  round: AimRound
+  round: AimRound,
+  mode?: string
 ): readonly Water[] {
   if (target === null) return cells;
   const footprint =
     round === 'radar'
-      ? radarArea(target)
+      ? radarArea(target, mode)
       : roundCells(
           round,
           target,
@@ -132,7 +133,8 @@ export function markAim(
             cells
               .filter((c) => c.report !== 'water' && c.report !== 'pending')
               .map((c) => c.id)
-          )
+          ),
+          mode
         );
   return cells.map((cell) =>
     footprint.includes(cell.id) ? { ...cell, proposal: 'single' } : cell
@@ -346,7 +348,7 @@ export function createTactics(
             purpose="guidance"
             update="event"
             liveValue
-          >{t`Radar at ${shot().cell.toUpperCase()} · Occupied cells ${shot().contacts} of ${radarArea(shot().cell).length}`}</Narrative>
+          >{t`Radar at ${shot().cell.toUpperCase()} · Occupied cells ${shot().contacts} of ${radarArea(shot().cell, battle().mode).length}`}</Narrative>
         )}
       </Show>
     </>

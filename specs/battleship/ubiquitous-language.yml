@@ -6,10 +6,10 @@ purpose: >-
 terms:
   - term: Battleship
     definition: >-
-      A game for two players. Each places a fleet of five ships on their
-      own board of 10 columns and 10 rows, which stays private until a fleet is sunk.
+      A game for two players. Both players use the same board size and fleet composition.
+      Each layout stays private until a fleet is sunk.
       Once both are ready, players take turns firing at the opposing board.
-      Classic play allows one shot per turn. Sinking all five of the other player's ships wins;
+      Classic play allows one shot per turn. Sinking every opposing ship wins.
       Battleship has no draw.
     published: true
 
@@ -21,9 +21,9 @@ terms:
 
   - term: board
     definition: >-
-      One player's playing area of 100 cells: 10 columns, A to J, and 10
-      rows, 1 to 10. Each player has their own, and the two never share a
-      cell.
+      Each player has a separate square grid. Quick uses A to H and rows 1 to 8,
+      Classic and Russian use A to J and rows 1 to 10, and Armada uses
+      A to L and rows 1 to 12.
     forms: [boards, column, columns, row, rows]
 
   - term: cell
@@ -47,16 +47,20 @@ terms:
 
   - term: fleet
     definition: >-
-      A player's five ships: a carrier of 5 cells, a battleship of 4, a
+      A classic fleet contains a carrier of 5 cells, a battleship of 4, a
       cruiser of 3, a submarine of 3 and a destroyer of 2, 17 cells in all.
-      It is a complete fleet once all five are placed, and an incomplete
+      Quick uses lengths 4, 3 and 2. Russian uses 4, 3, 3, 2, 2, 2, 1, 1, 1, 1
+      and starts with a one-cell buffer. Armada uses 5, 4, 3, 3, 2, 2, 2, 1, 1.
+      A custom fleet has at least one ship. From longest to shortest, the maximum
+      counts are 1, 1, 2, 3 and 4 on any supported grid.
+      It is a complete fleet once all ships are placed, and an incomplete
       fleet until then. Only its own player sees it, becoming ready confirms
       it, and a ready player's ships cannot be placed again or rotated.
     forms: [fleets, complete fleet, incomplete fleet]
 
   - term: ship
     definition: >-
-      One of a fleet's five. It lies in a straight line of cells,
+      A member of a fleet. It lies in a straight line of cells,
       horizontally along a row or vertically along a column, entirely inside
       the board, and never on a cell of another ship; in classic play ships may touch side by
       side or corner to corner. A ship stays afloat until every one of its
@@ -146,8 +150,8 @@ terms:
 
   - term: victory
     definition: >-
-      A player sinking the other player's fifth ship with the 17th hit,
-      which wins the game; the game is then over at once.
+      Sinking the last opposing ship ends the game at once. In Classic this
+      takes 17 hits.
     forms: [wins, winner, won, win]
 
   - term: over

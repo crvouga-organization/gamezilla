@@ -1,8 +1,10 @@
 import {
+  type BoardSpec,
+  CLASSIC,
   isShipId,
   offsetCell,
-  SHIPS,
   type ShipId,
+  setupBoard,
   shipLength,
 } from '@libs/battleship-shared-ts/battleship-board';
 import {
@@ -18,6 +20,7 @@ import {
   shipHalo,
 } from '@libs/battleship-shared-ts/battleship-spacing';
 export type Draft = ReadonlyMap<ShipId, PlacedShip> & {
+  readonly board?: BoardSpec;
   readonly noTouch?: boolean;
 };
 export type PlacementRefusal =
@@ -34,7 +37,7 @@ export type PlacementPreview = {
   readonly valid: boolean;
 };
 
-const ENTRY_PATTERN = /^([a-z]+)@([a-j](?:10|[1-9]))([hv])$/;
+const ENTRY_PATTERN = /^([a-z]+)@([a-l](?:1[0-2]|[1-9]))([hv])$/;
 
 function parseEntry(entry: string): PlacedShip | null {
   const match = ENTRY_PATTERN.exec(entry);
@@ -49,20 +52,27 @@ function parseEntry(entry: string): PlacedShip | null {
 export function parseDraft(setup: string, position?: string): Draft {
   const draft = Object.assign(new Map<ShipId, PlacedShip>(), {
     noTouch: isNoTouchPosition(position),
+    board: setupBoard(position),
   });
   if (!setup.startsWith(FLEET_PREFIX)) return draft;
   const occupied = new Set<string>();
   for (const entry of setup.slice(FLEET_PREFIX.length).split(';')) {
     const ship = parseEntry(entry);
     if (ship === null || draft.has(ship.ship)) continue;
-    if (ship.cells.some((cell) => occupied.has(cell))) continue;
+    if (
+      !draft.board.ships.some((s) => s.id === ship.ship) ||
+      ship.cells.some(
+        (cell) => occupied.has(cell) || !draft.board.contains(cell)
+      )
+    )
+      continue;
     for (const cell of ship.cells) occupied.add(cell);
     draft.set(ship.ship, ship);
   }
   return draft;
 }
 export function encodeDraft(draft: Draft): string {
-  const entries = SHIPS.flatMap(({ id }) => {
+  const entries = (draft.board ?? CLASSIC).ships.flatMap(({ id }) => {
     const ship = draft.get(id);
     return ship === undefined ? [] : [`${id}@${ship.bow}${ship.orientation}`];
   });
@@ -73,7 +83,9 @@ export function draftShipAt(draft: Draft, cell: string): PlacedShip | null {
   return null;
 }
 export function unplacedShips(draft: Draft): readonly ShipId[] {
-  return SHIPS.map((ship) => ship.id).filter((id) => !draft.has(id));
+  return (draft.board ?? CLASSIC).ships
+    .map((ship) => ship.id)
+    .filter((id) => !draft.has(id));
 }
 function overlapping(
   draft: Draft,
@@ -93,7 +105,8 @@ export function placeInDraft(
 ): PlacementOutcome {
   const length = shipLength(ship);
   const cells = placementCells(placement, length);
-  if (cells === null) return { ok: false, refusal: { kind: 'off-board' } };
+  if (cells === null || !cells.every((draft.board ?? CLASSIC).contains))
+    return { ok: false, refusal: { kind: 'off-board' } };
   const other = overlapping(draft, ship, cells);
   if (other !== null) return { ok: false, refusal: { kind: 'overlap', other } };
   if (draft.noTouch) {
@@ -103,6 +116,7 @@ export function placeInDraft(
   }
   const next = Object.assign(new Map(draft), {
     noTouch: draft.noTouch ?? false,
+    board: draft.board ?? CLASSIC,
   });
   next.set(ship, { ship, length, ...placement, cells });
   return { ok: true, draft: next };
@@ -110,6 +124,7 @@ export function placeInDraft(
 export function removeFromDraft(draft: Draft, ship: ShipId): Draft {
   const next = Object.assign(new Map(draft), {
     noTouch: draft.noTouch ?? false,
+    board: draft.board ?? CLASSIC,
   });
   next.delete(ship);
   return next;
@@ -123,7 +138,7 @@ export function previewPlacement(
     placement.orientation === 'h' ? { dc: 1, dr: 0 } : { dc: 0, dr: 1 };
   const length = shipLength(ship);
   const cells = Array.from({ length }, (_, step) =>
-    offsetCell(placement.bow, delta, step)
+    offsetCell(placement.bow, delta, step, draft.board?.size ?? 10)
   ).filter((cell): cell is string => cell !== null);
   return {
     ship,

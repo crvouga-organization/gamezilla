@@ -1,6 +1,6 @@
 import {
+  boardFor,
   offsetCell,
-  SHIPS,
   type Ship,
   type ShipId,
   shipLength,
@@ -14,6 +14,7 @@ import {
 import { clearedHaloForShots } from './position-helpers';
 
 export type ShotIntel = {
+  readonly size?: number;
   readonly legal: readonly string[];
   readonly targeted: ReadonlySet<string>;
   readonly cleared: ReadonlySet<string>;
@@ -68,6 +69,7 @@ export function shotIntel(battle: BattleshipPosition): ShotIntel {
   const targeted = new Set(shots.map((shot) => shot.cell));
   const cleared = clearedHaloForShots(shots, battle.mode);
   return {
+    size: boardFor(battle.mode).size,
     legal: untargetedCells(battle),
     targeted,
     cleared,
@@ -78,6 +80,6 @@ export function shotIntel(battle: BattleshipPosition): ShotIntel {
     unresolved: shots
       .filter((shot) => shot.outcome !== 'miss' && !attributed.has(shot.cell))
       .map((shot) => shot.cell),
-    afloat: SHIPS.filter((ship) => !sunk.has(ship.id)),
+    afloat: boardFor(battle.mode).ships.filter((ship) => !sunk.has(ship.id)),
   };
 }

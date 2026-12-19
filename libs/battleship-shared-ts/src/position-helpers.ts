@@ -1,4 +1,4 @@
-import { shipLength } from './battleship-board';
+import { boardFor, shipLength } from './battleship-board';
 import { ORIENTATIONS, placementCells } from './battleship-fleet';
 import type { BattleMode } from './battleship-rounds';
 import { isValidBattleMode } from './battleship-salvo';
@@ -39,6 +39,7 @@ const LEGACY_V2_MODES = new Set<string>(['streak', 'arcade', 'combo']);
 
 export function positionPrefix(mode: BattleMode): string {
   if (mode === 'classic') return BATTLESHIP_PREFIX;
+  if (mode.includes('!')) return `bs:4:${mode}:`;
   if (LEGACY_V2_MODES.has(mode)) return `bs:2:${mode}:`;
   return `bs:3:${mode}:`;
 }
@@ -61,7 +62,8 @@ export function clearedHaloForShots(
   const cleared = new Set<string>();
   for (const shot of shots) {
     for (const cell of inferredWater(shot, mode)) {
-      if (!targeted.has(cell)) cleared.add(cell);
+      if (boardFor(mode).contains(cell) && !targeted.has(cell))
+        cleared.add(cell);
     }
   }
   return cleared;
@@ -81,7 +83,8 @@ export function blockedTargetCells(
   const blocked = new Set(shots.map((shot) => shot.cell));
   if (!mode || mode === 'classic') return blocked;
   for (const shot of shots) {
-    for (const cell of inferredWater(shot, mode)) blocked.add(cell);
+    for (const cell of inferredWater(shot, mode))
+      if (boardFor(mode).contains(cell)) blocked.add(cell);
   }
   return blocked;
 }

@@ -1,4 +1,4 @@
-import { SHIPS } from '@libs/battleship-shared-ts/battleship-board';
+import { boardFor, PRESETS } from '@libs/battleship-shared-ts/battleship-board';
 import { sunkShipCells } from '@libs/battleship-shared-ts/battleship-intel';
 import {
   BATTLESHIP_PREFIX,
@@ -16,6 +16,7 @@ import {
   boardOnly,
   fixedPlayers,
   type GameFrame,
+  type GameOptionGroup,
   standingsFromWinner,
 } from '@pkgs/turn-game-shared-ts/game-frame';
 import {
@@ -37,10 +38,56 @@ function battle(position: string): BattleshipPosition {
   );
 }
 
+function hullCount(
+  length: number,
+  max: number,
+  initial: number
+): GameOptionGroup {
+  return {
+    kind: 'count',
+    id: `hull${length}`,
+    label: () => t`Ships of length ${length}`,
+    min: 0,
+    max,
+    default: initial,
+    read: (position) =>
+      boardFor(battle(position).mode).ships.filter(
+        (ship) => ship.length === length
+      ).length,
+    encode: (value) => `hull${length}=${value}`,
+  };
+}
+function preset(value: string, label: () => string) {
+  return { value, label };
+}
 export const battleshipFrame: GameFrame<JSX.Element> = {
   drawOffers: false,
   players: fixedPlayers(2),
   options: [
+    {
+      kind: 'choice',
+      id: 'fleet',
+      label: () => t`Board and fleet`,
+      default: PRESETS.classic,
+      options: [
+        preset(PRESETS.quick, () => t`Quick · 8×8 · 4–3–2`),
+        preset(PRESETS.classic, () => t`Classic · 10×10 · 5–4–3–3–2`),
+        preset(
+          PRESETS.russian,
+          () => t`Russian · 10×10 · 10 ships, no touching`
+        ),
+        preset(PRESETS.armada, () => t`Armada · 12×12 · 9 ships`),
+        preset('custom', () => t`Custom fleet`),
+      ],
+      read: (position) => {
+        const key = boardFor(battle(position).mode).key;
+        return Object.values(PRESETS).some((value) => value === key)
+          ? key
+          : 'custom';
+      },
+      encode: (value) =>
+        value === 'custom' ? 'board=10.543322' : 'board=' + value,
+    },
     {
       kind: 'choice',
       id: 'turns',
@@ -83,6 +130,20 @@ export const battleshipFrame: GameFrame<JSX.Element> = {
         isNoTouch(battle(position).mode) ? 'no-touch' : 'touching',
       encode: (value) => value,
     },
+    {
+      kind: 'choice',
+      id: 'size',
+      label: () => t`Grid size`,
+      default: '10',
+      options: [8, 10, 12].map((n) => preset(String(n), () => t`${n}×${n}`)),
+      read: (position) => String(boardFor(battle(position).mode).size),
+      encode: (value) => 'size=' + value,
+    },
+    hullCount(5, 1, 1),
+    hullCount(4, 1, 1),
+    hullCount(3, 2, 2),
+    hullCount(2, 3, 1),
+    hullCount(1, 4, 0),
   ],
   seats: {
     stat: (position, side) => {
@@ -90,7 +151,10 @@ export const battleshipFrame: GameFrame<JSX.Element> = {
         battle(position).shots[otherSide(requireTwoPlayerSide(side))];
       return {
         label: t`Ships`,
-        value: String(SHIPS.length - sunkShipCells(incoming).size),
+        value: String(
+          boardFor(battle(position).mode).ships.length -
+            sunkShipCells(incoming).size
+        ),
       };
     },
     facts: () => [],

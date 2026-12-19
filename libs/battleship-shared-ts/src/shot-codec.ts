@@ -1,10 +1,11 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
-  CELLS,
+  ALL_CELLS,
+  ALL_IDS,
+  boardFor,
   cellLabel,
   isCell,
   isShipId,
-  SHIP_IDS,
   type ShipId,
 } from './battleship-board';
 import {
@@ -32,11 +33,11 @@ export type Shot = {
 };
 
 const SHOTS = new Map<string, Shot>(
-  CELLS.flatMap((cell) => {
+  ALL_CELLS.flatMap((cell) => {
     const shots: Shot[] = [
       { cell, outcome: 'miss' },
       { cell, outcome: 'hit' },
-      ...SHIP_IDS.map((ship): Shot => ({ cell, outcome: 'sunk', ship })),
+      ...ALL_IDS.map((ship): Shot => ({ cell, outcome: 'sunk', ship })),
     ];
     return shots.map((shot): [string, Shot] => [
       shotAction(shot),
@@ -106,7 +107,16 @@ function parseCompoundShots(body: string): readonly Shot[] | null {
 export function parseRound(
   action: string
 ): { round: Round; shots: readonly Shot[] } | null {
-  return parsePublicRound(action.split('~', 1)[0] ?? '');
+  const round = parsePublicRound(action.split('~', 1)[0] ?? '');
+  if (!round) return null;
+  const board = boardFor(actionMode(action));
+  for (const shot of round.shots) {
+    if (!board.contains(shot.cell)) return null;
+    if (shot.ship && !board.ships.some((ship) => ship.id === shot.ship))
+      return null;
+    if (shot.cells && !shot.cells.every(board.contains)) return null;
+  }
+  return round;
 }
 function parsePublicRound(
   action: string
@@ -118,22 +128,22 @@ function parsePublicRound(
   }
   const [, round, body, ...extra] = action.split('/');
   if (!body || extra.length || !round || !isRoundName(round)) return null;
-  const shots = parseRoundBody(round, body);
+  const shots = parseRoundBody(round, body, mode);
   if (!shots) return null;
   if (isNoTouch(mode) && shots.some(missingWreck)) return null;
   return { round, shots };
 }
 
-function parseRoundBody(round: Round, body: string) {
-  return round === 'radar' ? parseRadar(body) : parseCompoundShots(body);
+function parseRoundBody(round: Round, body: string, mode: string) {
+  return round === 'radar' ? parseRadar(body, mode) : parseCompoundShots(body);
 }
-function parseRadar(body: string): readonly Shot[] | null {
+function parseRadar(body: string, mode: string): readonly Shot[] | null {
   const match = /^([^@]+)@([0-9])$/.exec(body);
   if (!match) return null;
   const shot = parseShotAction(match[1] ?? '');
   if (!shot) return null;
   const contacts = Number(match[2]);
-  const area = radarArea(shot.cell).length;
+  const area = radarArea(shot.cell, mode).length;
   if (
     shot.outcome === 'miss'
       ? contacts >= area

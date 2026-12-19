@@ -1,4 +1,4 @@
-import { isShipId, SHIPS } from '@libs/battleship-shared-ts/battleship-board';
+import { CLASSIC, isShipId } from '@libs/battleship-shared-ts/battleship-board';
 import {
   Deployment,
   type PlacementFeedback,
@@ -42,9 +42,9 @@ function createPlacement(
 ) {
   const setup = createSetupController(props, report);
   const remaining = createMemo(() =>
-    SHIPS.filter((ship) => !setup.draft().has(ship.id)).map(
-      ({ id, length }) => ({ id, length, name: shipName(id) })
-    )
+    (setup.draft().board ?? CLASSIC).ships
+      .filter((ship) => !setup.draft().has(ship.id))
+      .map(({ id, length }) => ({ id, length, name: shipName(id) }))
   );
   const choose = (id: string) => {
     if (isShipId(id)) setup.choose(id);

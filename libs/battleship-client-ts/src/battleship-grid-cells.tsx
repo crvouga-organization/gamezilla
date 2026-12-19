@@ -1,5 +1,5 @@
 import {
-  CELLS,
+  boardFor,
   cellLabel,
   type ShipId,
 } from '@libs/battleship-shared-ts/battleship-board';
@@ -17,6 +17,7 @@ import { shipName } from './battleship-copy';
 import { hullEdges } from './battleship-fleet-art';
 
 export type ShotGrid = {
+  readonly mode?: string | undefined;
   readonly cleared?: ReadonlySet<string>;
   readonly shots: readonly Shot[];
   readonly interactive: boolean;
@@ -102,7 +103,7 @@ export function shotGridCells(grid: ShotGrid): readonly Water[] {
     )
   );
   const recent = latest(grid.shots);
-  return CELLS.map((cell) => {
+  return boardFor(grid.mode).cells.map((cell) => {
     const shot = shots.get(cell);
     if (shot === undefined) return openCell(cell, grid);
     const wreck = wrecks.get(cell);
@@ -158,14 +159,15 @@ function ownWaterCell(cell: string, missed: boolean): Water {
 }
 export function fleetGridCells(
   fleet: Fleet,
-  shots: readonly Shot[]
+  shots: readonly Shot[],
+  mode?: string
 ): readonly Water[] {
   const hits = new Set(
     shots.filter((shot) => shot.outcome !== 'miss').map((shot) => shot.cell)
   );
   const fired = new Set(shots.map((shot) => shot.cell));
   const recent = latest(shots);
-  return CELLS.map((cell) => {
+  return boardFor(mode).cells.map((cell) => {
     const ship = shipAt(fleet, cell);
     const view =
       ship === null
@@ -180,9 +182,10 @@ export function fleetGridCells(
 
 export function reviewFleetCells(
   fleet: Fleet,
-  shots: readonly Shot[]
+  shots: readonly Shot[],
+  mode?: string
 ): readonly Water[] {
-  return fleetGridCells(fleet, shots).map((cell) => {
+  return fleetGridCells(fleet, shots, mode).map((cell) => {
     const ship = shipAt(fleet, cell.id);
     if (!ship) return cell;
     const name = shipName(ship.ship);

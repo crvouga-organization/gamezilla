@@ -1,7 +1,6 @@
 import {
-  CELLS,
+  CLASSIC,
   cellLabel,
-  SHIPS,
   type ShipId,
   shipLength,
 } from '@libs/battleship-shared-ts/battleship-board';
@@ -131,9 +130,11 @@ function statusText(
   _orientation: Orientation
 ): string {
   if (unplacedShips(draft).length === 0)
-    return t`All five ships placed. Your fleet is ready.`;
+    return draft.board && draft.board !== CLASSIC
+      ? t`All ships placed. Your fleet is ready.`
+      : t`All five ships placed. Your fleet is ready.`;
   const placed = draft.size;
-  const total = SHIPS.length;
+  const total = (draft.board ?? CLASSIC).ships.length;
   const count = t`${placed} of ${total} ships placed.`;
   if (selected === null) return count;
   return count;
@@ -385,7 +386,7 @@ function createSetupCells(
     );
   });
   const chart = createMemo(() =>
-    CELLS.map((cell) =>
+    (draft().board ?? CLASSIC).cells.map((cell) =>
       setupCell(cell, {
         buffer: buffer(),
         draft: draft(),

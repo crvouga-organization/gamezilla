@@ -1,6 +1,6 @@
 import {
+  boardFor,
   cellLabel,
-  FLEET_CELL_COUNT,
   ORTHOGONAL,
   offsetCell,
 } from '@libs/battleship-shared-ts/battleship-board';
@@ -42,8 +42,7 @@ function investigate(intel: ShotIntel): GameCompanionTip | null {
   for (const hit of intel.unresolved) {
     for (const delta of ORTHOGONAL) {
       const beyond = offsetCell(hit, delta);
-      if (!beyond || intel.targeted.has(beyond) || intel.cleared.has(beyond))
-        continue;
+      if (!beyond || !intel.legal.includes(beyond)) continue;
       isolated ??= cellLabel(hit);
       lone ??= hit;
       const behind = offsetCell(hit, delta, -1);
@@ -68,6 +67,8 @@ function investigate(intel: ShotIntel): GameCompanionTip | null {
 }
 
 function search(intel: ShotIntel): string {
+  if (intel.afloat.some((s) => s.length === 1))
+    return t`One-cell boats can fit between alternating squares. Check both colors.`;
   if (intel.targeted.size === 0)
     return t`Try a checkerboard search. Every ship crosses both colors.`;
   if (intel.unresolved.length || intel.targeted.size % 3 === 1) {
@@ -153,7 +154,9 @@ export function useDensityGuide(
   const hint = createMemo(() =>
     active() && shotIntel(battle()).unresolved.length > 0
       ? t`Follow the line of hits. Larger dots favor placements that cover unresolved hits.`
-      : t`Search alternating squares. Each ship spans both colors. Larger dots fit more possible placements.`
+      : active() && shotIntel(battle()).afloat.some((s) => s.length === 1)
+        ? t`One-cell boats can hide on either color. Check small gaps too.`
+        : t`Search alternating squares. Each ship spans both colors. Larger dots fit more possible placements.`
   );
   const controls = () => (
     <Show when={interactive()}>
@@ -187,7 +190,7 @@ function guidance(tip: GameCompanionTip | null): CompanionRemark {
     minimumTurns: 1,
     lines: [
       tip?.message ??
-        t`Search alternating squares, then check beside a hit before moving on.`,
+        t`Search open lanes, then check beside a hit before moving on.`,
     ],
     ...(tip?.cells ? { cells: tip.cells } : {}),
   };
@@ -242,7 +245,7 @@ function reviewTurn(
   const review = assessTargets(before, targets);
   const blue = shotStats(after.shots.white).hits;
   const red = shotStats(after.shots.black).hits;
-  const share = 0.5 + (blue - red) / (2 * FLEET_CELL_COUNT);
+  const share = 0.5 + (blue - red) / (2 * boardFor(before.mode).total);
   const tactical = round.round !== 'single' && round.round !== 'salvo';
   const message = tactical
     ? t`Check the area you covered against the open cells before this turn.`

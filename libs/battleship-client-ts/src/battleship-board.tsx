@@ -1,3 +1,4 @@
+import { boardFor } from '@libs/battleship-shared-ts/battleship-board';
 import { parseFleet } from '@libs/battleship-shared-ts/battleship-fleet';
 import type { Shot } from '@libs/battleship-shared-ts/battleship-position';
 import {
@@ -83,6 +84,7 @@ function BattleshipPreviewWaters(props: {
   const cells = createMemo(() =>
     shotGridCells({
       shots: shots(),
+      mode: playBattle(props.battle.position).mode,
       interactive: false,
       aiming: null,
     })
@@ -335,13 +337,19 @@ type PlayTargeting = ReturnType<typeof createPlayTargeting>;
 function createOwnGrids(
   fleet: () => ReturnType<typeof parseFleet> | null,
   incoming: () => readonly Shot[],
-  animate: () => boolean
+  animate: () => boolean,
+  battle: () => PlayBattle
 ) {
   const own = useShotHistory(() => {
     const mine = fleet();
     return mine === null
-      ? shotGridCells({ shots: incoming(), interactive: false, aiming: null })
-      : fleetGridCells(mine, incoming());
+      ? shotGridCells({
+          mode: battle().mode,
+          shots: incoming(),
+          interactive: false,
+          aiming: null,
+        })
+      : fleetGridCells(mine, incoming(), battle().mode);
   }, animate);
   const ownShips = createMemo(() => {
     const mine = fleet();
@@ -352,7 +360,7 @@ function createOwnGrids(
   const ownRoster = createMemo<readonly FleetRosterShip[]>(() => {
     const mine = fleet();
     return mine === null
-      ? enemyFleetRoster(incoming())
+      ? enemyFleetRoster(incoming(), battle().mode)
       : ownFleetRoster(mine, incoming());
   });
   return { own, ownShips, ownRoster };
@@ -361,7 +369,8 @@ function createOwnGrids(
 function decorateAim(
   targeting: PlayTargeting,
   guide: ReturnType<typeof useDensityGuide>,
-  cells: ReturnType<typeof shotGridCells>
+  cells: ReturnType<typeof shotGridCells>,
+  mode?: string
 ) {
   const base = targeting.patterns.decorate(
     markAim(
@@ -369,7 +378,8 @@ function decorateAim(
       targeting.aim.aiming() === null
         ? (targeting.locked() ?? targeting.queued())
         : null,
-      targeting.round()
+      targeting.round(),
+      mode
     )
   );
   return guide.decorate(
@@ -388,7 +398,7 @@ function createPlayGrids(
   const fleet = createMemo(() =>
     props.setup === null
       ? (review.fleets()?.[requireTwoPlayerSide(props.orientation)] ?? null)
-      : parseFleet(props.setup)
+      : parseFleet(props.setup, boardFor(battle().mode))
   );
   const viewer = () => (props.setup === null ? null : props.orientation);
   const rival = () => otherSide(requireTwoPlayerSide(props.orientation));
@@ -406,12 +416,15 @@ function createPlayGrids(
       ? ownShipOverlays(ships, outgoing())
       : sunkTargetShipOverlays(outgoing());
   });
-  const targetRoster = createMemo(() => enemyFleetRoster(outgoing()));
+  const targetRoster = createMemo(() =>
+    enemyFleetRoster(outgoing(), battle().mode)
+  );
   const guide = useDensityGuide(battle, interactive);
   const targetCells = useShotHistory(
     () =>
       shotGridCells({
         shots: outgoing(),
+        mode: battle().mode,
         cleared: clearedHaloForShots(outgoing(), battle().mode),
         interactive:
           (interactive() || targeting.queueable()) &&
@@ -423,11 +436,11 @@ function createPlayGrids(
   );
   const aimCells = createMemo(() => {
     const ships = enemy();
-    if (ships) return reviewFleetCells(ships, outgoing());
-    return decorateAim(targeting, guide, targetCells());
+    if (ships) return reviewFleetCells(ships, outgoing(), battle().mode);
+    return decorateAim(targeting, guide, targetCells(), battle().mode);
   });
   return {
-    ...createOwnGrids(fleet, incoming, animate),
+    ...createOwnGrids(fleet, incoming, animate, battle),
     labels,
     targetShips,
     targetRoster,

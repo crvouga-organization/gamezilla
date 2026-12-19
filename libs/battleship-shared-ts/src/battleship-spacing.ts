@@ -1,4 +1,4 @@
-import { offsetCell } from './battleship-board';
+import { boardFor, offsetCell } from './battleship-board';
 
 export type ShipSpacing = 'touching' | 'no-touch';
 
@@ -14,11 +14,12 @@ const SURROUNDING = [
 ] as const;
 
 export function isNoTouch(mode?: string): boolean {
+  mode = mode?.slice(mode.indexOf('!') + 1);
   return mode === 'notouch' || (mode?.endsWith('-notouch') ?? false);
 }
 
 export function isNoTouchPosition(position?: string): boolean {
-  if (!position || !position.startsWith('bs:3:')) return false;
+  if (!position || !/^bs:[34]:/.test(position)) return false;
   const end = position.indexOf(':', 5);
   return end > 5 && isNoTouch(position.slice(5, end));
 }
@@ -55,15 +56,15 @@ export function fleetHasTouchingShips(
   return false;
 }
 
-export function radarArea(cell: string) {
-  return [cell, ...chebyshevNeighbours(cell)];
+export function radarArea(cell: string, mode?: string) {
+  return [cell, ...chebyshevNeighbours(cell)].filter(boardFor(mode).contains);
 }
 
 export function radarContacts(
   fleet: readonly { readonly cells: readonly string[] }[],
   cell: string
 ) {
-  return radarArea(cell).filter((at) =>
+  return [cell, ...chebyshevNeighbours(cell)].filter((at) =>
     fleet.some((ship) => ship.cells.includes(at))
   ).length;
 }
