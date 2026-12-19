@@ -165,3 +165,45 @@ test('resubmitting a report cannot clear an active restriction', async () => {
     )
   ).toEqual([{ decision: 'restrict' }]);
 });
+
+test('a server-confirmed violation is removed and purged without a reviewer', async () => {
+  const { db, report, review } = await setup();
+  await db.run(sql`UPDATE profile SET username='send_nudes' WHERE id='bob'`);
+  expect(await report()).toBe('ok');
+  const [profile] = await db.query(
+    sql<{ username: string }>`SELECT username FROM profile WHERE id='bob'`
+  );
+  expect(profile?.username).not.toBe('send_nudes');
+  expect(profile?.username.length).toBeGreaterThan(2);
+  expect(
+    await db.query(
+      sql<
+        Record<string, unknown>
+      >`SELECT decision,evidence,detail,review_key FROM friends_reports`
+    )
+  ).toEqual([
+    { decision: 'remove', evidence: null, detail: null, review_key: null },
+  ]);
+  expect(await review('restrict')).toBe('REPORT_STALE');
+});
+
+test('legacy room titles and published puzzle descriptions are rechecked automatically', async () => {
+  const room = await setup();
+  await room.db.run(sql`UPDATE spaces SET title='https://example.org'`);
+  expect(await room.report({ kind: 'space', contentId: 'room' })).toBe('ok');
+  expect(
+    await room.db.query(sql<{ title: string | null }>`SELECT title FROM spaces`)
+  ).toEqual([{ title: null }]);
+  const puzzle = await setup();
+  await puzzle.db.run(
+    sql`UPDATE puzzle_content_revisions SET description='message me on discord'`
+  );
+  expect(await puzzle.report({ kind: 'puzzle', contentId: 'rev' })).toBe('ok');
+  expect(
+    await puzzle.db.query(
+      sql<{
+        status: string;
+      }>`SELECT status FROM puzzle_content_publications UNION ALL SELECT status FROM puzzle_content_documents`
+    )
+  ).toEqual([{ status: 'withdrawn' }, { status: 'withdrawn' }]);
+});

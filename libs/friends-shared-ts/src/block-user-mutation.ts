@@ -1,3 +1,5 @@
+import { contentRulesIn } from '@libs/moderation-shared-ts/mutation-content';
+import { removeItem, violatesPolicy } from './report-removal';
 import { reportEvidence, reportReason, reportTarget } from './report-target';
 
 export type { ReportReason } from './report-target';
@@ -92,6 +94,22 @@ export const blockUserMutation = defineMutation({
         ON CONFLICT (reporter_id, subject_id,target_kind,target_id) DO UPDATE SET created_at=CASE WHEN friends_reports.decision IS NULL THEN friends_reports.created_at ELSE excluded.created_at END, reason = excluded.reason, updated_at = excluded.updated_at, evidence=excluded.evidence, detail=excluded.detail, review_key=excluded.review_key,decision=NULL,reviewed_at=NULL
         WHERE friends_reports.decision IS NULL OR (friends_reports.decision <> 'restrict' AND friends_reports.reviewed_at < ${cutoff}) OR friends_reports.reviewed_at < ${weekAgo}
       `);
+      const rules = contentRulesIn(env);
+      if (violatesPolicy(item, rules)) {
+        await removeItem(
+          tx,
+          {
+            subject_id: userId,
+            target_kind: item.kind,
+            target_id: item.id,
+            evidence: item.label,
+          },
+          now,
+          rules
+        );
+        await tx.run(sql`UPDATE friends_reports SET decision='remove', reviewed_at=${now}, evidence=NULL, detail=NULL, review_key=NULL
+        WHERE subject_id=${userId} AND target_kind=${item.kind} AND target_id=${item.id} AND decision IS NULL`);
+      }
     }
     await new FriendshipRepository(tx).softDelete(actor, userId, now);
     await cancelPendingRequests({ tx, env, actor, other: userId, now });

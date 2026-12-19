@@ -156,6 +156,13 @@ export function RecommendedFriendsSection(): JSX.Element {
     return r.kind === 'ready' ? r.values.recommendations : [];
   };
 
+  const showRequestFailure = () => {
+    outcome({
+      result: 'failed',
+      message: t`Couldn't send that friend request. Try again later.`,
+    });
+  };
+
   const onAdd = async (userId: string) => {
     if (sentIds().has(userId)) return;
     setSending((prev) => new Set([...prev, userId]));
@@ -164,9 +171,9 @@ export function RecommendedFriendsSection(): JSX.Element {
         requestId: createId(),
         toUserId: userId,
       });
-      if (result.ok) return;
+      if (!result.ok) showRequestFailure();
     } catch {
-      // Restore the action on transport failures as well as local refusals.
+      showRequestFailure();
     } finally {
       setSending((prev) => {
         const next = new Set(prev);
@@ -174,10 +181,6 @@ export function RecommendedFriendsSection(): JSX.Element {
         return next;
       });
     }
-    outcome({
-      result: 'failed',
-      message: t`Couldn't send that friend request. Try again later.`,
-    });
   };
 
   return (

@@ -1,8 +1,6 @@
 import { getFieldsForStyle } from './dicebear-schema';
 import type { AvatarStyle } from './dicebear-styles';
 
-// Custom portraits may select only traits offered by the installed artwork.
-// Recheck on display so old configurations cannot introduce extra SVG options.
 export function approvedChoices(
   style: AvatarStyle,
   options: Record<string, unknown>

@@ -82,6 +82,10 @@ function useMenuActions(props: {
   });
 }
 
+function isBlocked(status: FriendshipStatus): boolean {
+  return status === 'blocked_by_me' || status === 'blocked_by_them';
+}
+
 function isSettled(status: FriendshipStatus): boolean {
   return status === 'friends' || status === 'blocked_by_them';
 }
@@ -132,7 +136,11 @@ function FriendUserWords(props: {
   return (
     <FriendProfileHeader
       profile={props.relationship.profile}
-      joinedAt={props.relationship.profileView?.joinedAt}
+      joinedAt={
+        isBlocked(props.relationship.status)
+          ? undefined
+          : props.relationship.profileView?.joinedAt
+      }
       status={
         <>
           <Show when={isSettled(props.relationship.status)}>
@@ -144,7 +152,9 @@ function FriendUserWords(props: {
               onChanged={() => props.relationship.onChanged()}
             />
           </Show>
-          {props.relationship.liveStatus}
+          <Show when={!isBlocked(props.relationship.status)}>
+            {props.relationship.liveStatus}
+          </Show>
         </>
       }
     />
@@ -194,6 +204,7 @@ function FriendUserShownView(props: {
       optionsName={t`More`}
       requestPending={props.relationship.status === 'pending_incoming'}
       share={
+        isBlocked(props.relationship.status) ||
         props.relationship.onShareProfile === undefined
           ? undefined
           : {
@@ -212,14 +223,18 @@ function FriendUserShownView(props: {
       identity={<FriendUserWords relationship={props.relationship} />}
       actions={<FriendUserActionsRow relationship={props.relationship} />}
     >
-      <FriendRequestFeedbackView outcome={props.relationship.requestOutcome} />
+      <Show when={!isBlocked(props.relationship.status)}>
+        <FriendRequestFeedbackView
+          outcome={props.relationship.requestOutcome}
+        />
+        <ProfileBioMetaView
+          reserveStats={props.relationship.tabsContent !== undefined}
+          view={props.relationship.profileView ?? null}
+          onSelectTab={(tab) => props.relationship.onSelectTab?.(tab)}
+        />
+        {props.relationship.tabsContent}
+      </Show>
       {props.relationship.notice}
-      <ProfileBioMetaView
-        reserveStats={props.relationship.tabsContent !== undefined}
-        view={props.relationship.profileView ?? null}
-        onSelectTab={(tab) => props.relationship.onSelectTab?.(tab)}
-      />
-      {props.relationship.tabsContent}
       <FriendUserDangerModals
         username={storedText(props.relationship.profile.username)}
         removeOpen={props.relationship.confirming === 'remove'}

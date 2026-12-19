@@ -10,6 +10,7 @@ import type {
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import * as z from 'zod';
+import { contactRestricted } from './contact-restriction';
 import { friendsActor } from './friends-actor';
 import {
   FRIEND_REQUEST_RESEND_COOLDOWN_MS,
@@ -173,10 +174,11 @@ export const sendFriendRequestMutation = defineMutation({
       const since = new Date(
         nowDate.getTime() - FRIEND_REQUEST_RESEND_COOLDOWN_MS
       ).toISOString();
+      const weekAgo = new Date(nowDate.getTime() - 7 * 86400000).toISOString();
       const restriction = await tx.query(
         sql<{
-          id: string;
-        }>`SELECT id FROM friends_reports WHERE subject_id=${fromUserId} AND decision='restrict' AND reviewed_at > ${new Date(nowDate.getTime() - 7 * 86400000).toISOString()} LIMIT 1`
+          restricted: number;
+        }>`SELECT 1 AS restricted WHERE ${contactRestricted(sql`${fromUserId}`, weekAgo)}`
       );
       if (restriction.length)
         throw new MutationError(

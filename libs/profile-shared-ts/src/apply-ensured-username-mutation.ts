@@ -8,7 +8,6 @@ export const applyEnsuredUsernameMutation = defineMutation({
   args: z.object({
     username: userTextArg('username', z.string().min(1)),
   }),
-  // Old clients may still replay this name. All edits now go through claimUsername.
   async run() {
     throw new MutationError(
       'USERNAME_CHANGE_DISABLED',

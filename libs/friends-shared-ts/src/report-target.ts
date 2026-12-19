@@ -16,7 +16,6 @@ export type ReportTarget = z.infer<typeof reportTarget>;
 export const reportReason = z.enum(['content', 'harassment', 'spam']);
 export type ReportReason = z.infer<typeof reportReason>;
 
-// Only the server supplies evidence. Never accept a reporter's description of someone else's words.
 export async function reportEvidence(
   tx: MutationDb,
   subject: string,
@@ -44,5 +43,5 @@ export async function reportEvidence(
   )[0];
   if (!row)
     throw new MutationError(FRIENDS_NOT_FOUND, 'Reported item unavailable.');
-  return { kind, id, label: row.label, detail: row.detail };
+  return { kind, id, label: row.label, detail: row.detail } as const;
 }

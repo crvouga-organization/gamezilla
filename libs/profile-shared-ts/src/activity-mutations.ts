@@ -11,8 +11,6 @@ export const toggleActivityReactionMutation = defineMutation({
     targetOwnerId: z.string().min(1).max(64),
     emoji: reactionEmojiSchema,
   }),
-  // Keep the wire name for older clients. Arbitrary client-supplied activity
-  // keys must never publish a reaction to another account.
   async run() {
     throw new MutationError(
       'REACTIONS_DISABLED',

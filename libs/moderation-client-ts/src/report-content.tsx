@@ -53,8 +53,8 @@ export function ReportContent(props: {
         title={<Trans>Report this content and block its creator?</Trans>}
         message={
           <Trans>
-            The team receives the reported item. Blocking ends any friendship
-            and prevents new friend requests.
+            We automatically check the reported item. Blocking ends any
+            friendship and prevents new friend requests.
           </Trans>
         }
         submitLabel={<Trans>Report and block</Trans>}

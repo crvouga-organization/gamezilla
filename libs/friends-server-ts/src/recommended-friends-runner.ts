@@ -1,3 +1,4 @@
+import { contactRestricted } from '@libs/friends-shared-ts/contact-restriction';
 import {
   type FriendRecommendationReason,
   type RecommendedFriend,
@@ -219,15 +220,7 @@ function queryCandidates(
     LEFT JOIN shared_space_counts AS sc ON sc.candidate_id = cp.id
     LEFT JOIN shared_match_counts AS sm ON sm.candidate_id = cp.id
     LEFT JOIN profile_details AS vd ON vd.owner_id = ${viewerId} AND vd.deleted_at IS NULL
-    WHERE NOT EXISTS (SELECT 1 FROM friends_reports AS restriction WHERE restriction.subject_id=cp.id AND restriction.decision='restrict' AND restriction.reviewed_at > ${since})
-    AND NOT EXISTS (
-        SELECT 1 FROM friends_reports AS r
-        INNER JOIN profile AS reporter ON reporter.id = r.reporter_id
-        WHERE r.subject_id = cp.id AND r.decision IS NULL AND r.created_at >= ${since}
-          AND reporter.created_at < ${since} AND reporter.deleted_at IS NULL
-          AND COALESCE(reporter.account_kind, '') <> 'synthetic'
-        GROUP BY r.subject_id HAVING COUNT(DISTINCT r.reporter_id) >= 3
-      )
+    WHERE NOT (${contactRestricted(sql`cp.id`, since)})
   `);
 }
 
@@ -236,8 +229,6 @@ async function readCandidates(
   viewerId: string,
   nowMs: number
 ) {
-  // Temporarily stop promoting repeatedly reported accounts. New accounts
-  // cannot immediately suppress a player and reports never ban anyone.
   const since = new Date(nowMs - 7 * 86400000).toISOString();
   try {
     return await queryCandidates(db, viewerId, since, true);

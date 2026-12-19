@@ -1,16 +1,13 @@
 import { contentRulesIn } from '@libs/moderation-shared-ts/mutation-content';
 import { requireInMutation } from '@libs/permissions-shared-ts/mutation-permission';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { assignUniqueUsernameIfEmpty } from '@libs/profile-shared-ts/assign-unique-username';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import {
-  type MutationDb,
-  MutationError,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MAX_RESULT_BYTES } from '@pkgs/sync-engine-shared-ts/v2';
 import * as z from 'zod';
+import { removeItem } from './report-removal';
 import { reportReason } from './report-target';
 
 export const reportRow = z.object({
@@ -34,27 +31,6 @@ export const reportQueue = defineQuery({
   staleAfterMs: 30000,
   maxBytes: MAX_RESULT_BYTES,
 });
-
-async function removeItem(tx: MutationDb, row: ReportRow, now: string) {
-  const owner = row.subject_id;
-  const id = row.target_id;
-  if (row.target_kind === 'space') {
-    await tx.run(
-      sql`UPDATE spaces SET title=NULL WHERE id=${id} AND host_account_id=${owner} AND title=${row.evidence}`
-    );
-  } else if (row.target_kind === 'puzzle') {
-    await tx.run(
-      sql`UPDATE puzzle_content_documents SET status='withdrawn' WHERE published_revision_id=${id} AND owner_id=${owner}`
-    );
-    await tx.run(
-      sql`UPDATE puzzle_content_publications SET status='withdrawn' WHERE published_revision_id=${id} AND owner_id=${owner}`
-    );
-  } else {
-    await tx.run(
-      sql`UPDATE profile SET username='',username_norm=NULL,avatar_config=NULL,username_changed_at=${now} WHERE id=${owner} AND username=${row.evidence}`
-    );
-  }
-}
 
 export const reviewReport = defineMutation({
   name: 'reviewReport',
@@ -84,13 +60,7 @@ export const reviewReport = defineMutation({
     if (outcome.changes !== 1)
       throw new MutationError('REPORT_STALE', 'Refresh the report queue.');
     if (decision === 'remove') {
-      await removeItem(tx, row, now);
-      if (row.target_kind === 'profile')
-        await assignUniqueUsernameIfEmpty(
-          tx,
-          row.subject_id,
-          contentRulesIn(env)
-        );
+      await removeItem(tx, row, now, contentRulesIn(env));
     }
   },
 });
