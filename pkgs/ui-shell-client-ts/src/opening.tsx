@@ -1,4 +1,9 @@
 import type { Timers } from '@pkgs/clock-shared-ts/types';
+import {
+  type RewardProvider,
+  RewardProviderRoot,
+} from '@pkgs/device-client-ts/solid';
+import { webRewards } from '@pkgs/device-client-ts/wall-h5-reward';
 import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
 import { HouseIcon } from '@pkgs/ui-root-client-ts/icons-opening';
 import {
@@ -18,6 +23,7 @@ import {
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { finishOpeningAfterFonts } from '@pkgs/ui-root-shared-ts/fonts';
 import type { JSX } from '@solidjs/web';
+import type { ParentProps } from 'solid-js';
 import {
   createMemo,
   createSignal,
@@ -445,5 +451,20 @@ export function OpeningWorkspace<T extends OpeningRoute>(
       wrapBody={props.wrapBody}
       wrapNavigation={props.wrapNavigation}
     />
+  );
+}
+
+export function ApplicationRewards(
+  props: ParentProps<{
+    readonly platform:
+      | { readonly rewards: RewardProvider | undefined }
+      | undefined;
+  }>
+) {
+  const player = props.platform
+    ? props.platform.rewards
+    : webRewards(() => document.createElement('script'));
+  return (
+    <RewardProviderRoot value={player}>{props.children}</RewardProviderRoot>
   );
 }

@@ -19,10 +19,8 @@ import {
 } from '@libs/runtime-client-ts/app-sub-clients';
 import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transport';
 import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { RewardProviderRoot } from '@pkgs/device-client-ts/solid';
-import { webRewards } from '@pkgs/device-client-ts/wall-h5-reward';
 import {
-  createBrowserScript,
+  ApplicationRewards,
   renderApplication,
 } from '@pkgs/ui-shell-client-ts/browser-entry';
 import {
@@ -197,11 +195,10 @@ function AppBoot(props: {
     cancelPreload();
     props.onDisposeAgent();
   });
-  const rewards = platform ? platform.rewards : webRewards(createBrowserScript);
   return (
-    <RewardProviderRoot value={rewards}>
+    <ApplicationRewards platform={platform}>
       <client.App />
-    </RewardProviderRoot>
+    </ApplicationRewards>
   );
 }
 const uiAgent = createAfterRevealLoader();

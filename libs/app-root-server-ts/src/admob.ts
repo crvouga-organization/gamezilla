@@ -74,15 +74,18 @@ function configuredUnit(unit: string | null, units: string[]) {
     !!unit && units.some((id) => mobileSeller(id) && id.split('/')[1] === unit)
   );
 }
+function hasUniqueFields(q: URLSearchParams) {
+  return (
+    new Set(q.keys()).size === q.size && !q.has('signature') && !q.has('key_id')
+  );
+}
 function readEvent(query: string, units: string[]) {
   const q = new URLSearchParams(query);
   const ticket = q.get('custom_data') ?? '';
   const tid = q.get('transaction_id') ?? '';
   const unit = q.get('ad_unit');
   if (
-    new Set(q.keys()).size !== q.size ||
-    q.has('signature') ||
-    q.has('key_id') ||
+    !hasUniqueFields(q) ||
     !configuredUnit(unit, units) ||
     !/^[-\da-f]{36}$/i.test(ticket) ||
     !/^[-\w]{1,128}$/.test(tid) ||

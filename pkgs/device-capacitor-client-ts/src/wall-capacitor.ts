@@ -146,6 +146,7 @@ export async function createCapacitorPlatform(
   return {
     ...device,
     ...navigation,
+    nativeRewards,
     revealApp,
     secureStorage: nativeStorage(),
     ...(storeBilling !== undefined ? { storeBilling } : {}),
@@ -158,12 +159,7 @@ export async function createCapacitorPlatform(
   };
 }
 
-export function nativeRewards(
-  setPrivacy: Parameters<typeof createNativeRewards>[0]
-) {
-  return createNativeRewards(
-    setPrivacy,
-    Capacitor.getPlatform(),
-    Capacitor.isPluginAvailable('AdMob')
-  );
+function nativeRewards(setPrivacy: Parameters<typeof createNativeRewards>[0]) {
+  if (!Capacitor.isPluginAvailable('AdMob')) return undefined;
+  return createNativeRewards(setPrivacy, Capacitor.getPlatform());
 }

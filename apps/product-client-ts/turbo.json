@@ -20,7 +20,6 @@
         "@pkgs/clock-shared-ts#src",
         "@pkgs/dev-owner-server-ts#src",
         "@pkgs/device-capacitor-client-ts#src",
-        "@pkgs/device-client-ts#src",
         "@pkgs/feedback-client-ts#src",
         "@pkgs/http-client-shared-ts#src",
         "@pkgs/object-store-node-fs-server-ts#src",

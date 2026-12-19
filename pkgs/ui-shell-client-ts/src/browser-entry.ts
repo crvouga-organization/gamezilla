@@ -6,7 +6,11 @@ export {
   registerUiAgentTools,
   renderApplication,
 } from '@pkgs/ui-root-client-ts/render-application';
-export { AfterReveal, type AfterRevealProps } from './opening';
+export {
+  AfterReveal,
+  type AfterRevealProps,
+  ApplicationRewards,
+} from './opening';
 
 import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
 import {
@@ -73,8 +77,4 @@ export function createMobilePlatform<Policy, Platform>(
   policy: Policy
 ): Promise<Platform> {
   return connect(policy, syncSystemBarsWithTheme);
-}
-
-export function createBrowserScript() {
-  return document.createElement('script');
 }
