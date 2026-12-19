@@ -82,7 +82,8 @@ function createModuleCache(
 function renderNonBlocking(
   cache: ModuleCache,
   props: Record<string, unknown>,
-  fallback: () => JSX.Element
+  fallback: () => JSX.Element,
+  optional: boolean
 ): JSX.Element {
   const initial = cache.getResolved();
   const [state, setState] = createSignal<LoadState>(
@@ -107,7 +108,12 @@ function renderNonBlocking(
     keyed: true,
     get when() {
       const current = state();
-      if (current.kind === 'error') throw current.error;
+      if (
+        current.kind === 'error' &&
+        !(optional && isDeferredDownloadError(current.error))
+      ) {
+        throw current.error;
+      }
       return current.kind === 'ready' ? current.component : undefined;
     },
     get fallback() {
@@ -119,6 +125,7 @@ function renderNonBlocking(
 
 export type DeferredComponentOptions = {
   readonly fallback?: (() => JSX.Element) | undefined;
+  readonly optional?: boolean | undefined;
 };
 
 export function deferredComponent<T extends Component<never>>(
@@ -154,7 +161,12 @@ export function deferredComponent(
     if (fallback === null) {
       return createComponent(cache.lazyComponent, props);
     }
-    return renderNonBlocking(cache, props, fallback);
+    return renderNonBlocking(
+      cache,
+      props,
+      fallback,
+      options?.optional === true
+    );
   };
   return Object.assign(render, {
     preload: cache.ensureLoaded,
