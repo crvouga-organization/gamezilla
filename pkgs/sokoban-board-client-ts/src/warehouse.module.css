@@ -378,3 +378,26 @@
     }
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .warp {
+    transform-origin: center;
+    animation: warehouse-warp var(--ui-duration-wobble)
+      var(--ui-easing-standard);
+  }
+}
+
+@keyframes warehouse-warp {
+  from {
+    transform: scale(0.4) rotate(-90deg);
+    opacity: 0.3;
+  }
+  65% {
+    transform: scale(1.1) rotate(12deg);
+  }
+}
+
+:global([data-reduced-motion="true"]) .warp,
+:global([data-reduced-motion="true"]) .roomCenter {
+  animation: none;
+}

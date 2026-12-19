@@ -1,6 +1,7 @@
 import { sokobanSymbols } from '@pkgs/game-ui-client-ts/game-tile/puzzle-art';
 import { symbol, warehouseArt } from './piece';
 import { centerArt, roomArt } from './room-piece';
+import styles from './warehouse.module.css';
 
 const mint = 'var(--ui-color-game-sokoban-two)';
 const ink = 'var(--ui-color-game-sokoban-ink)';
@@ -45,9 +46,28 @@ function cargo(ice: boolean) {
     </g>
   ));
 }
-function portal(second: boolean) {
+function portal(second: boolean, active = false) {
   return symbol(() => (
     <g stroke={second ? amber : mint} stroke-width="3" fill="none">
+      {active ? (
+        <g class={styles['warp']}>
+          <circle
+            cx="20"
+            cy="20"
+            r="18"
+            stroke-width="2"
+            stroke-dasharray="5 3"
+          />
+          <circle
+            cx="20"
+            cy="20"
+            r="14"
+            fill={second ? amber : mint}
+            fill-opacity=".3"
+            stroke="none"
+          />
+        </g>
+      ) : null}
       <ellipse cx="20" cy="20" rx="12" ry="17" transform="rotate(28 20 20)" />
       <path
         d={second ? 'M17 22l5-9m-3 14 5-9' : 'M16 26l8-12'}
@@ -135,6 +155,8 @@ export const relayArt = {
   '~': cargo(true),
   '0': portal(false),
   '9': portal(true),
+  warp0: portal(false, true),
+  warp9: portal(true, true),
   '!': symbol(() => (
     <g fill={amber}>
       <rect x="5" y="26" width="30" height="6" rx="2" />

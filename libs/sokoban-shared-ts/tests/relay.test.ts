@@ -299,3 +299,16 @@ test('turns, passes, checkpoints and rewind converge without accepting stale or 
   expect(send('b', { type: 'restore' })).toBe(false);
   expect(replay()).toEqual(read());
 });
+
+test('portal feedback follows the last successful transfer even for a sliding crate', () => {
+  const freight = readDepot(shifts[11]);
+  const first = stepRelay(freight, startFrame(freight), 0, 'right');
+  expect(first?.portals).toEqual(['0']);
+  if (!first) throw new Error('Missing first delivery');
+  expect(stepRelay(freight, first, 1, 'right')?.portals).toEqual(['9']);
+  expect(stepRelay(freight, first, 0, 'left')?.portals).toBeUndefined();
+  const route = readDepot(['1 0 0 2', '  $  . ']);
+  const walk = relayWalk(route, startFrame(route), 0, 2);
+  expect(walk?.bots[0]).toBe(4);
+  expect(walk?.portals).toEqual(['0']);
+});

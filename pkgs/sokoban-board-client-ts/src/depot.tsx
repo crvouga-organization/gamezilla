@@ -17,6 +17,7 @@ type Depot = {
   cargo: readonly { symbol: string }[];
 };
 type Frame = {
+  portals?: readonly string[] | undefined;
   rooms?: readonly number[] | undefined;
   boxes: readonly number[];
   bots: readonly number[];
@@ -152,7 +153,7 @@ function tiles(
     frame.used.filter((at) => board.floor[at] === 'T').length % 2 === 1;
   return board.floor.split('').map((tile, i) => {
     const key = floorAt(tile, used.has(i), tile === 'G' ? latched : on);
-    const art = artOf(key);
+    const art = artOf(frame.portals?.includes(key) ? 'warp' + key : key);
     const occupant = occupants.get(i);
     const label = [
       String.fromCharCode(65 + (i % board.width)) +

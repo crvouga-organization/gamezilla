@@ -98,7 +98,10 @@ function transfer(board: Depot, frame: Frame, cell: number, tile: string) {
   if (tile !== '0' && tile !== '9') return cell;
   const start = board.floor.indexOf(tile);
   const exit = cell === start ? board.floor.lastIndexOf(tile) : start;
-  return frame.bots.includes(exit) || frame.boxes.includes(exit) ? -1 : exit;
+  if (frame.bots.includes(exit) || frame.boxes.includes(exit)) return -1;
+  frame.portals ??= [];
+  if (!frame.portals.includes(tile)) frame.portals.push(tile);
+  return exit;
 }
 
 function keepsSliding(tile: string | undefined, ice: boolean) {
@@ -205,6 +208,7 @@ export function stepRelay(
     boxes: [...before.boxes],
     used: [...before.used],
   };
+  delete frame.portals;
   const from = frame.bots[seat];
   const cell = moverStep(
     board,
