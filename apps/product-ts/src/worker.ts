@@ -40,27 +40,7 @@ export default {
       return api.fetch(request, env, ctx);
     }
     if (path === '/ads.txt' || path === '/app-ads.txt') {
-      const lines = [
-        ...new Set(
-          (path === '/ads.txt'
-            ? [webSeller(env.ADSENSE_CLIENT_ID)]
-            : [
-                mobileSeller(env.ADMOB_ANDROID_UNIT),
-                mobileSeller(env.ADMOB_IOS_UNIT),
-              ]
-          ).filter(Boolean)
-        ),
-      ];
-      return Promise.resolve(
-        lines.length
-          ? new Response(lines.join('\n') + '\n', {
-              headers: {
-                'content-type': 'text/plain; charset=utf-8',
-                'x-content-type-options': 'nosniff',
-              },
-            })
-          : new Response(null, { status: 404 })
-      );
+      return sellerResponse(path, env);
     }
     if (path === '/robots.txt') {
       return Promise.resolve(
@@ -101,3 +81,27 @@ export default {
   },
   scheduled: api.scheduled,
 } satisfies ExportedHandler<AppWorkerEnv>;
+
+function sellerResponse(path: string, env: AppWorkerEnv) {
+  const lines = [
+    ...new Set(
+      (path === '/ads.txt'
+        ? [webSeller(env.ADSENSE_CLIENT_ID)]
+        : [
+            mobileSeller(env.ADMOB_ANDROID_UNIT),
+            mobileSeller(env.ADMOB_IOS_UNIT),
+          ]
+      ).filter(Boolean)
+    ),
+  ];
+  return Promise.resolve(
+    lines.length
+      ? new Response(lines.join('\n') + '\n', {
+          headers: {
+            'content-type': 'text/plain; charset=utf-8',
+            'x-content-type-options': 'nosniff',
+          },
+        })
+      : new Response(null, { status: 404 })
+  );
+}

@@ -284,8 +284,7 @@ function authorized(
     return download(s, finish);
   }
   if (
-    path === s.path + '/status' &&
-    request.method === 'GET' &&
+    isStatus(request, path, s.path) &&
     ctx.options.liveStatus &&
     s.outcome === undefined
   )
@@ -455,4 +454,7 @@ function staleForm({ s, remote }: Context, request: Request) {
     403,
     'This form is out of date. No action was repeated. Continue in the tab where you selected a tool, or relaunch Localhost for a new session.'
   );
+}
+function isStatus(request: Request, path: string, base: string) {
+  return request.method === 'GET' && path === base + '/status';
 }

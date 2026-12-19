@@ -1,20 +1,14 @@
-import { useConfigService } from '@libs/auth-client-ts/config-service-context';
-import { useClientRequestAuth } from '@libs/auth-client-ts/use-client-request-auth';
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useGetFreshAuthToken } from '@libs/auth-client-ts/use-fresh-auth-token';
-import { clientAuthHeaders } from '@libs/auth-shared-ts/client-request-auth';
 import {
   useCanEarnMatchedGames,
   useDecision,
 } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { t } from '@lingui/core/macro';
-import { rewardProvider } from '@pkgs/device-client-ts/reward-provider';
-import { useHttpClient } from '@pkgs/http-client-client-ts/solid';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { createEffect, createSignal } from 'solid-js';
-import { playH5Reward } from './wall-h5-reward';
+import { useRewardRequests } from './reward-transport';
 export function useGameReward(
   denial: () => Decision | null,
   online: () => boolean
@@ -32,22 +26,8 @@ export function useGameReward(
     ticket: string;
     placement: string;
   } | null>(null);
-  createEffect(
-    () => limited() && online() && me(),
-    (owner) => {
-      setOffer(null);
-      setFailed(false);
-      if (!owner) return;
-      let active = true;
-      void load(owner).then((value) => {
-        if (active) setOffer(value);
-      });
-      return () => {
-        active = false;
-      };
-    }
-  );
-  return {
+  useOffer(() => limited() && online() && me(), load, setOffer, setFailed);
+  const actions = {
     limited,
     plans: () =>
       subscribe().allowed
@@ -80,71 +60,31 @@ export function useGameReward(
       };
     },
   };
+  return {
+    watch: actions.watch,
+    decorate: <T,>(view: T) =>
+      view && limited()
+        ? { ...view, body: actions.body(), action: actions.plans() }
+        : view,
+  };
 }
 
-function useRewardRequests() {
-  const me = useMyId();
-  const auth = useClientRequestAuth();
-  const freshToken = useGetFreshAuthToken();
-  const http = useHttpClient();
-  const config = useConfigService();
-  const provider = rewardProvider();
-  const load = async (owner: string) => {
-    try {
-      const sessionToken = await freshToken();
-      if (!sessionToken || owner !== me()) return null;
-      const response = await http.fetch(
-        new URL(
-          '/api/rewards/start?platform=' + (provider?.platform ?? 'web'),
-          config.getApiUrl()
-        ).href,
-        {
-          method: 'POST',
-          headers: clientAuthHeaders({ ...auth, sessionToken }),
-          body: '{}',
-        }
-      );
-      if (!response.ok) return null;
-      const body: unknown = await response.json();
-      if (
-        !body ||
-        typeof body !== 'object' ||
-        !('ticket' in body) ||
-        typeof body.ticket !== 'string' ||
-        !('placement' in body) ||
-        typeof body.placement !== 'string'
-      )
-        return null;
-      return { owner, ticket: body.ticket, placement: body.placement };
-    } catch {
-      return null;
-    }
-  };
-  const play = async (current: {
-    owner: string;
-    placement: string;
-    ticket: string;
-  }) => {
-    if (provider) {
-      await provider.play(current.placement, current.ticket);
-      return;
-    }
-    await playH5Reward(current.placement);
-    const sessionToken = await freshToken();
-    if (!sessionToken || me() !== current.owner)
-      throw new Error('Session changed');
-    const response = await http.fetch(
-      new URL('/api/rewards/web', config.getApiUrl()).href,
-      {
-        method: 'POST',
-        headers: {
-          ...clientAuthHeaders({ ...auth, sessionToken }),
-          'Content-Type': 'text/plain',
-        },
-        body: current.ticket,
-      }
-    );
-    if (!response.ok) throw new Error('Reward unavailable');
-  };
-  return { load, play };
+function useOffer(
+  ownerId: () => string | false,
+  load: ReturnType<typeof useRewardRequests>['load'],
+  setOffer: (offer: Awaited<ReturnType<typeof load>>) => void,
+  setFailed: (value: boolean) => void
+) {
+  createEffect(ownerId, (owner) => {
+    setOffer(null);
+    setFailed(false);
+    if (!owner) return;
+    let active = true;
+    void load(owner).then((value) => {
+      if (active) setOffer(value);
+    });
+    return () => {
+      active = false;
+    };
+  });
 }

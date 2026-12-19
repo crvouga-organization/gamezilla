@@ -65,6 +65,7 @@ export function useMatchedGameAllowance(
   begunAt: Accessor<readonly unknown[]>
 ): {
   readonly decision: Accessor<Decision>;
+  readonly isLoading: Accessor<boolean>;
   readonly left: Accessor<MatchedGamesLeft | null>;
 } {
   const { policy, subject } = usePermissionInputs();
@@ -80,6 +81,7 @@ export function useMatchedGameAllowance(
     (_, nowMs) => (Math.floor(nowMs / day) + 1) * day
   );
   return {
+    isLoading: rewards.isLoading,
     decision: () => decideMatchedGameAllowance(policy(), subject(), at()),
     left: () => matchedGamesLeftShown(policy(), subject(), at()),
   };

@@ -93,42 +93,25 @@ async function connected(p: Project) {
   let saved = await snapshot(p);
   let values: Values = { ...saved, ...draft.values };
   let changes: ReturnType<typeof plan> | undefined;
-  const view = () => ({
-    task: 'google-ads' as const,
-    ...identity,
-    repo: p.repo,
-    values,
-    enabled: saved[flag] === 'true',
-    ...(changes ? { changes } : {}),
-  });
+  const view = () => adsView(p, values, saved, changes);
   function pause(data: FormData) {
     changes = undefined;
     const updated = collect(data, values);
     validateIds(updated);
     values = updated;
-    const fields = new FormData();
-    for (const key of ids)
-      if (values[key] && values[key] !== saved[key])
-        fields.set(key, values[key] ?? '');
-    draft.clear();
-    if (!fields.keys().next().done) draft.save(fields);
+    persist(draft, values, saved);
   }
   async function submit(data: FormData) {
-    if (data.has('resume')) {
+    if (data.has('resume') || data.has('reload')) {
       saved = await snapshot(p);
+      if (data.has('reload')) draft.clear();
       values = { ...saved, ...draft.values };
       changes = undefined;
       return {
-        content:
-          'Reloaded GitHub and restored your draft. Review the remaining changes.',
+        content: data.has('reload')
+          ? 'Loaded GitHub settings and discarded the draft.'
+          : 'Reloaded GitHub and restored your draft. Review the remaining changes.',
       };
-    }
-    if (data.has('reload')) {
-      saved = await snapshot(p);
-      values = { ...saved };
-      changes = undefined;
-      draft.clear();
-      return { content: 'Loaded GitHub settings and discarded the draft.' };
     }
     if (data.has('edit')) {
       changes = undefined;
@@ -147,17 +130,10 @@ async function connected(p: Project) {
       };
     }
     pause(data);
-    const next = { ...values, [flag]: saved[flag] ?? '' };
-    approval(data, saved, next);
-    const result = plan(saved, next);
-    await unchanged(p, saved);
-    values = next;
-    changes = result.length ? result : undefined;
-    return {
-      content: result.length
-        ? 'Review these changes before saving.'
-        : 'No changes needed. GitHub already matches these IDs.',
-    };
+    const result = await preview(p, data, values, saved);
+    values = result.next;
+    changes = result.changes;
+    return { content: result.content };
   }
   return {
     submit,
@@ -205,5 +181,53 @@ export function googleAdsTool(connect = project): AgentTool {
           'Connected. Check the IDs below. Only the final confirmation changes GitHub.',
       };
     },
+  };
+}
+
+function persist(
+  draft: ReturnType<typeof drafts>,
+  values: Values,
+  saved: Values
+) {
+  const fields = new FormData();
+  for (const key of ids)
+    if (values[key] && values[key] !== saved[key])
+      fields.set(key, values[key] ?? '');
+  draft.clear();
+  if (!fields.keys().next().done) draft.save(fields);
+}
+
+function adsView(
+  p: Project,
+  values: Values,
+  saved: Values,
+  changes: ReturnType<typeof plan> | undefined
+) {
+  return {
+    task: 'google-ads' as const,
+    ...site(p),
+    repo: p.repo,
+    values,
+    enabled: saved[flag] === 'true',
+    ...(changes ? { changes } : {}),
+  };
+}
+
+async function preview(
+  p: Project,
+  data: FormData,
+  values: Values,
+  saved: Values
+) {
+  const next = { ...values, [flag]: saved[flag] ?? '' };
+  approval(data, saved, next);
+  const result = plan(saved, next);
+  await unchanged(p, saved);
+  return {
+    next,
+    changes: result.length ? result : undefined,
+    content: result.length
+      ? 'Review these changes before saving.'
+      : 'No changes needed. GitHub already matches these IDs.',
   };
 }

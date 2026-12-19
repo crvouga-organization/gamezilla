@@ -219,7 +219,7 @@ function MatchBoard(
   );
 }
 
-function useMultiplayerScreen(props: ScreenProps) {
+function useGameDeadline(props: ScreenProps) {
   const sync = useSyncEngine();
   useDeadlineSettle({
     game: props.data.current,
@@ -228,6 +228,11 @@ function useMultiplayerScreen(props: ScreenProps) {
     settle: props.controls.settle,
     refresh: sync.refreshQueries,
   });
+  return sync;
+}
+
+function useMultiplayerScreen(props: ScreenProps) {
+  const sync = useGameDeadline(props);
   const { denial, pending } = useMultiplayerAccess(
     props.data,
     props.controls.unfinishedLoading
@@ -265,12 +270,7 @@ function useMultiplayerScreen(props: ScreenProps) {
         ? undefined
         : multiplayerResultShown(game, props.data.myId());
     },
-    commandDenial: () => {
-      const view = commandDenial();
-      return view && reward.limited()
-        ? { ...view, body: reward.body(), action: reward.plans() }
-        : view;
-    },
+    commandDenial: () => reward.decorate(commandDenial()),
     watchAd: reward.watch,
     confirm: useMultiplayerConfirm(
       props.data,

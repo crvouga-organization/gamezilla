@@ -1,8 +1,8 @@
+// @io-wall-ok random
 import { expect, test } from 'bun:test';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { CLIENT_CONFIG_TABLES } from '@libs/app-config-shared-ts/tables';
 import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
-import { billingSubscriptions } from '@libs/billing-shared-ts/tables';
 import { multiplayerGames } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { rewardRows } from '@libs/permissions-shared-ts/matched-game-allowance';
 import { PERMISSIONS_TABLES } from '@libs/permissions-shared-ts/tables';
@@ -11,12 +11,13 @@ import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcil
 import { RecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { verifiedCompletion } from '../src/admob';
 import {
   createRewardApp,
   issueRewardTicket,
   recordCompletion,
-  verifiedCompletion,
 } from '../src/reward-route';
+import { billingSubscriptionsFixture as billingSubscriptions } from './reward-billing.fixture';
 import {
   ACCOUNT_ID,
   SESSION_BEARER,
@@ -79,8 +80,13 @@ test('the last game unlocks one ticket shared across devices and a grant is cred
     await play(14);
     expect(await issueRewardTicket(db, 'alice', now, ticket)).toBe(ticket);
     expect(await issueRewardTicket(db, 'alice', now, 'other')).toBe(ticket);
-    expect(await recordCompletion(db, { ticket, tid }, now)).toBe('alice');
-    expect(await recordCompletion(db, { ticket, tid }, now)).toBeNull();
+    const deliveries = await Promise.all([
+      recordCompletion(db, { ticket, tid }, now),
+      recordCompletion(db, { ticket, tid }, now),
+    ]);
+    expect(deliveries).toHaveLength(2);
+    expect(deliveries).toContain('alice');
+    expect(deliveries).toContain(null);
     expect(
       await recordCompletion(db, { ticket, tid: 'another' }, now)
     ).toBeNull();
@@ -137,6 +143,16 @@ test('only an exhausted free session gets an offer and signed callbacks credit t
         method: 'POST',
         headers: { Authorization: 'Bearer ' + SESSION_BEARER },
       });
+    await apiRequestAsyncLocalStorage.run(
+      {
+        ...store,
+        secretStore,
+        http: { fetch: async () => new Response(null, { status: 503 }) },
+      },
+      async () => {
+        expect((await app.request('/rewards/ready')).status).toBe(503);
+      }
+    );
     const invalid = new RecordSecretStore({
       ...settings,
       ADMOB_ANDROID_UNIT: 'invalid',
@@ -159,47 +175,7 @@ test('only an exhausted free session gets an offer and signed callbacks credit t
         },
       },
       async () => {
-        expect((await app.request('/rewards/ready')).status).toBe(200);
-        expect(
-          (await app.request('/rewards/start', { method: 'POST' })).status
-        ).toBe(403);
-        expect((await app.request('/rewards/callback')).status).toBe(403);
-        expect((await start()).status).toBe(409);
-        for (let i = 0; i < 15; i++)
-          await db.run(sql`INSERT INTO chess_multiplayer_games
-        (id,match_id,white_id,black_id,outcome,created_at,updated_at)
-        VALUES (${String(i)},${String(i)},${ACCOUNT_ID},'bob','draw',${at},${at})`);
-        await db.run(sql`INSERT INTO billing_subscriptions(id,account_id,status,current_period_end,confirmed_at,created_at,updated_at)
-        VALUES ('sub',${ACCOUNT_ID},'active','2030-01-01T00:00:00Z',${at},${at},${at})`);
-        expect((await start()).status).toBe(403);
-        await db.run(sql`DELETE FROM billing_subscriptions WHERE id='sub'`);
-        const res = await start();
-        expect(res.status).toBe(200);
-        const offer = await res.json();
-        expect(offer.placement).toBe(settings.ADSENSE_CLIENT_ID);
-        const mobile = await (await start('android')).json();
-        expect(mobile).toEqual({ ticket: offer.ticket, placement: unit });
-        const web = (body: string) =>
-          app.request('/rewards/web', {
-            method: 'POST',
-            headers: { Authorization: 'Bearer ' + SESSION_BEARER },
-            body,
-          });
-        expect((await web('wrong')).status).toBe(403);
-        const callback = '/rewards/callback?' + signedCallback(mobile.ticket);
-        expect((await app.request(callback)).status).toBe(200);
-        expect((await app.request(callback)).status).toBe(200);
-        expect(await db.query(rewardRows(ACCOUNT_ID))).toEqual([
-          { amount: 3, consumed_at: at },
-        ]);
-        expect((await web(offer.ticket)).status).toBe(204);
-        expect(await db.query(rewardRows(ACCOUNT_ID))).toHaveLength(1);
-        for (let i = 15; i < 18; i++)
-          await db.run(sql`INSERT INTO chess_multiplayer_games
-(id,match_id,white_id,black_id,outcome,created_at,updated_at)
-VALUES (${String(i)},${String(i)},${ACCOUNT_ID},'bob','draw',${at},${at})`);
-        expect((await start()).status).toBe(409);
-        expect((await start('ios')).status).toBe(200);
+        await checkMobileOffer({ app, start, db, at });
       }
     );
   });
@@ -258,3 +234,59 @@ test('a web report belongs to its free account and the first daily offer only', 
     );
   });
 });
+
+async function checkMobileOffer({
+  app,
+  start,
+  db,
+  at,
+}: {
+  app: ReturnType<typeof createRewardApp>;
+  start: (platform?: string) => Promise<Response> | Response;
+  db: import('@libs/app-root-shared-ts/request-scope').ApiRequestAsyncStore['sqlClient'];
+  at: string;
+}) {
+  expect((await app.request('/rewards/ready')).status).toBe(200);
+  expect((await app.request('/rewards/start', { method: 'POST' })).status).toBe(
+    403
+  );
+  expect((await app.request('/rewards/callback')).status).toBe(403);
+  expect((await start()).status).toBe(409);
+  for (let i = 0; i < 15; i++)
+    await db.run(sql`INSERT INTO chess_multiplayer_games
+        (id,match_id,white_id,black_id,outcome,created_at,updated_at)
+        VALUES (${String(i)},${String(i)},${ACCOUNT_ID},'bob','draw',${at},${at})`);
+  await db.run(sql`INSERT INTO billing_subscriptions(id,account_id,status,current_period_end,confirmed_at,created_at,updated_at)
+        VALUES ('sub',${ACCOUNT_ID},'active','2030-01-01T00:00:00Z',${at},${at},${at})`);
+  expect((await start()).status).toBe(403);
+  await db.run(
+    sql`DELETE FROM billing_subscriptions WHERE billing_subscriptions.id='sub'`
+  );
+  const res = await start();
+  expect(res.status).toBe(200);
+  const offer = await res.json();
+  expect(offer.placement).toBe(settings.ADSENSE_CLIENT_ID);
+  const mobile = await (await start('android')).json();
+  expect(mobile).toEqual({ ticket: offer.ticket, placement: unit });
+  const web = (body: string) =>
+    app.request('/rewards/web', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + SESSION_BEARER },
+      body,
+    });
+  expect((await web('wrong')).status).toBe(403);
+  const callback = '/rewards/callback?' + signedCallback(mobile.ticket);
+  expect((await app.request(callback)).status).toBe(200);
+  expect((await app.request(callback)).status).toBe(200);
+  expect(await db.query(rewardRows(ACCOUNT_ID))).toEqual([
+    { amount: 3, consumed_at: at },
+  ]);
+  expect((await web(offer.ticket)).status).toBe(204);
+  expect(await db.query(rewardRows(ACCOUNT_ID))).toHaveLength(1);
+  for (let i = 15; i < 18; i++)
+    await db.run(sql`INSERT INTO chess_multiplayer_games
+(id,match_id,white_id,black_id,outcome,created_at,updated_at)
+VALUES (${String(i)},${String(i)},${ACCOUNT_ID},'bob','draw',${at},${at})`);
+  expect((await start()).status).toBe(409);
+  expect((await start('ios')).status).toBe(200);
+}

@@ -1,15 +1,11 @@
-declare global {
-  interface Window {
-    adsbygoogle?: { push(options: Record<string, unknown>): unknown };
-  }
-}
-let ready: Promise<void> | undefined;
-function adBreak(options: Record<string, unknown>) {
-  (window.adsbygoogle ??= []).push(options);
-}
-function initialize(client: string) {
+// @io-wall-ok timers
+import type { RewardProvider } from './solid';
+
+import { adBreak } from './wall-web-device';
+
+function initialize(client: string, script: () => HTMLScriptElement) {
   return new Promise<void>((resolve, reject) => {
-    const tag = document.createElement('script');
+    const tag = script();
     tag.async = true;
     tag.crossOrigin = 'anonymous';
     tag.src =
@@ -35,13 +31,19 @@ function initialize(client: string) {
     document.head.append(tag);
   });
 }
-export async function playH5Reward(client: string) {
-  if (!/^ca-pub-\d{16}$/.test(client)) throw new Error('Invalid publisher');
-  await (ready ??= initialize(client).catch((error) => {
-    ready = undefined;
-    throw error;
-  }));
-  return requestReward(adBreak);
+export function webRewards(script: () => HTMLScriptElement): RewardProvider {
+  let ready: Promise<void> | undefined;
+  return {
+    platform: 'web',
+    async play(client: string) {
+      if (!/^ca-pub-\d{16}$/.test(client)) throw new Error('Invalid publisher');
+      await (ready ??= initialize(client, script).catch((error) => {
+        ready = undefined;
+        throw error;
+      }));
+      return requestReward(adBreak);
+    },
+  };
 }
 export function requestReward(
   place: (options: {

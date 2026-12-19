@@ -1,4 +1,4 @@
-// @io-wall-ok network
+// @io-wall-ok network timers
 import { SetupError } from '@pkgs/os-server-ts/tool-form';
 import type { Project } from './mobile-release-setup-io';
 
@@ -172,13 +172,7 @@ async function check(
       return 'HTTP ' + res.status;
     }
     if (url.endsWith('/ready')) {
-      const body: unknown = await res.json();
-      return body &&
-        typeof body === 'object' &&
-        'ready' in body &&
-        body.ready === true
-        ? 'OK'
-        : 'NOT READY';
+      return await readiness(res);
     }
     if (!res.headers.get('content-type')?.startsWith('text/plain'))
       return 'Expected a plain text seller file';
@@ -205,4 +199,14 @@ export async function inspect(
     check('https://api.' + domain + '/api/rewards/ready', [], read),
   ]);
   return { web, apps, ready };
+}
+
+async function readiness(res: Response) {
+  const body: unknown = await res.json();
+  return body &&
+    typeof body === 'object' &&
+    'ready' in body &&
+    body.ready === true
+    ? 'OK'
+    : 'NOT READY';
 }

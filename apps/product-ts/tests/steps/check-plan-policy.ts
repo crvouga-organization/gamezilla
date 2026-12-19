@@ -22,7 +22,7 @@ export function checkPlanPolicy(raw: unknown, nowMs: number): void {
   if (!parsed.ok) throw new Error(parsed.issues.join(', '));
   const policy = policyAt(parsed.policy, nowMs);
   expect(policy.version).toBe(PERMISSION_POLICY_VERSION);
-  const startMs = Math.floor(nowMs / DAY_MS) * DAY_MS;
+
   for (const plan of ['guest', 'free', 'plus'] as const) {
     const guest = plan === 'guest';
     const facts = {
@@ -31,31 +31,7 @@ export function checkPlanPolicy(raw: unknown, nowMs: number): void {
       subscription: plan === 'plus' ? 'live' : 'none',
     };
     const subject = resolveSubject(policy, { ...facts, billing: 'on' });
-    for (const [action, cap] of [
-      [ACTION.puzzleRatedSolve, 20],
-      [ACTION.matchedGameStart, guest ? 10 : 15],
-    ] as const) {
-      const limited =
-        guest || (plan === 'free' && action === ACTION.matchedGameStart);
-      const label = plan + ' ' + action;
-      expect(
-        decideQuota(policy, subject, action, { used: cap - 1, nowMs }).allowed,
-        label
-      ).toBe(true);
-      expect(
-        decideQuota(policy, subject, action, { used: cap, nowMs }).allowed,
-        label
-      ).toBe(!limited);
-      expect(
-        quotaWindowOf(policy, subject, action, {
-          nowMs,
-          timeZone: 'Asia/Tokyo',
-        }),
-        label
-      ).toEqual(
-        limited ? { startMs, resetsAtMs: startMs + DAY_MS } : undefined
-      );
-    }
+    checkDaily(policy, subject, plan, nowMs);
     expect(
       decideLimit(policy, subject, LIMIT.hostedSpaces, 0).allowed,
       plan
@@ -90,5 +66,38 @@ export function checkPlanPolicy(raw: unknown, nowMs: number): void {
         false
       );
     }
+  }
+}
+
+function checkDaily(
+  policy: ReturnType<typeof policyAt>,
+  subject: ReturnType<typeof resolveSubject>,
+  plan: string,
+  nowMs: number
+) {
+  const startMs = Math.floor(nowMs / DAY_MS) * DAY_MS;
+  const guest = plan === 'guest';
+  for (const [action, cap] of [
+    [ACTION.puzzleRatedSolve, 20],
+    [ACTION.matchedGameStart, guest ? 10 : 15],
+  ] as const) {
+    const limited =
+      guest || (plan === 'free' && action === ACTION.matchedGameStart);
+    const label = plan + ' ' + action;
+    expect(
+      decideQuota(policy, subject, action, { used: cap - 1, nowMs }).allowed,
+      label
+    ).toBe(true);
+    expect(
+      decideQuota(policy, subject, action, { used: cap, nowMs }).allowed,
+      label
+    ).toBe(!limited);
+    expect(
+      quotaWindowOf(policy, subject, action, {
+        nowMs,
+        timeZone: 'Asia/Tokyo',
+      }),
+      label
+    ).toEqual(limited ? { startMs, resetsAtMs: startMs + DAY_MS } : undefined);
   }
 }
