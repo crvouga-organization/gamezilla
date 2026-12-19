@@ -33,11 +33,13 @@ import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import { createSokobanSteering } from './create-sokoban-steering';
+import type { Replay } from './sokoban-board-view';
 import {
   SokobanDeadlockAlert,
   type SokobanFeedback,
   SokobanLive,
   SokobanRefusal,
+  WalkReview,
 } from './sokoban-feedback';
 import { holdToRepeat, largeBoardView, tapToStep } from './sokoban-preferences';
 import { useSokobanWords } from './use-sokoban-words';
@@ -252,7 +254,6 @@ export function SokobanPreview(props: PuzzlePreviewProps): JSX.Element {
   );
 }
 
-type Replay = NonNullable<ReturnType<typeof sokobanReplay>>;
 type Frame = ReturnType<Replay['frame']>;
 
 function MoveControls(props: {
@@ -343,6 +344,7 @@ function MoveReview(props: { replay: Replay }) {
       </Narrative>
       <WarehousePreview board={frame().board} words={words} />
       <MoveControls frame={frame()} end={props.replay.moves} seek={seek} />
+      <WalkReview replay={props.replay} step={step()} seek={seek} />
     </Section>
   );
 }

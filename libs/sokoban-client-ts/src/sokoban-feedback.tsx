@@ -4,6 +4,7 @@ import type {
 } from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
 import type { SokobanDeadlockReview } from '@libs/sokoban-shared-ts/sokoban-cues';
 import {
+  type SokobanDirection,
   type SokobanPosition,
   squareName,
 } from '@libs/sokoban-shared-ts/sokoban-types';
@@ -13,11 +14,13 @@ import {
   Narrative,
   Phrase,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
+import { type Replay, shorterWalk } from './sokoban-board-view';
 import { useSokobanWords } from './use-sokoban-words';
 
 export type SokobanFeedback =
@@ -246,5 +249,68 @@ export function SokobanLive(props: {
         </Phrase>
       </Show>
     </Supplement>
+  );
+}
+
+type Walk = NonNullable<ReturnType<typeof shorterWalk>>;
+
+function WalkDetails(props: { walk: Walk }) {
+  const { t } = useLingui();
+  const describe = (steps: readonly SokobanDirection[]) => {
+    const names = { up: t`up`, down: t`down`, left: t`left`, right: t`right` };
+    return steps.map((step) => names[step]).join(', ');
+  };
+  const original = () => describe(props.walk.saved);
+  return (
+    <Section purpose="sequence">
+      <Narrative purpose="instruction">
+        {t`Save ${props.walk.difference} steps before push ${props.walk.number}`}
+      </Narrative>
+      <Narrative purpose="body">
+        {props.walk.length === props.walk.saved.length
+          ? t`Your walk · ${original()}`
+          : t`Your walk · ${original()}… (${props.walk.length} steps)`}
+      </Narrative>
+      <Narrative purpose="body">
+        {props.walk.shorter.length
+          ? t`Shorter walk from ${props.walk.from} to ${props.walk.to} · ${describe(props.walk.shorter)}`
+          : t`No walk needed. You’re already in position at ${props.walk.from}.`}
+      </Narrative>
+      <Narrative purpose="metadata">
+        {t`Keep the same push from ${props.walk.push.from} to ${props.walk.push.to}. The rest of your solution stays the same.`}
+      </Narrative>
+    </Section>
+  );
+}
+
+export function WalkReview(props: {
+  replay: Replay;
+  step: number;
+  seek: (step: number) => void;
+}) {
+  const { t } = useLingui();
+  const walk = createMemo(() => shorterWalk(props.replay));
+  return (
+    <Show when={walk()}>
+      {(route) => (
+        <>
+          <WalkDetails walk={route()} />
+          <Section purpose="navigation">
+            <Action
+              purpose="alternative"
+              label={t`Show walk start`}
+              disabled={props.step === route().start}
+              run={() => props.seek(route().start)}
+            />
+            <Action
+              purpose="alternative"
+              label={t`Show push ${route().number}`}
+              disabled={props.step === route().pushMove}
+              run={() => props.seek(route().pushMove)}
+            />
+          </Section>
+        </>
+      )}
+    </Show>
   );
 }

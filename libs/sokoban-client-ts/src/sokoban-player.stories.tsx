@@ -1,4 +1,5 @@
 import { GamePreferencesDevice } from '@libs/game-menu-client-ts/game-preferences-device';
+import { encodeSokobanAction } from '@libs/sokoban-shared-ts/sokoban-position';
 import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
 import { advanceStoryTime } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -25,6 +26,7 @@ const meta = {
     <SokobanHistory
       definition={args.definition}
       state={args.state}
+      actions={args.actions}
       disabled={args.disabled}
       onAction={args.onAction}
       onOpenLibrary={openLibrary}
@@ -106,6 +108,56 @@ export const Solved: Story = {
     await expect(
       canvas.getByRole('button', { name: 'Pack overview' })
     ).toBeVisible();
+  },
+};
+
+const detour = [
+  'right',
+  'right',
+  'down',
+  'left',
+  'left',
+  'up',
+  'up',
+  'right',
+  'right',
+] as const;
+
+export const ShorterWalk: Story = {
+  args: {
+    state: playedTwoCrates(detour),
+    actions: detour.map(encodeSokobanAction),
+    onAction: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByTestId('game-result-close'));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Review moves' })
+    );
+    const dialog = within(
+      await canvas.findByRole('dialog', { name: 'Your solution' })
+    );
+    await expect(dialog.getByText('Save 2 steps before push 3')).toBeVisible();
+    await expect(
+      dialog.getByText('Your walk · down, left, left, up, up')
+    ).toBeVisible();
+    await expect(
+      dialog.getByText('Shorter walk from D4 to B3 · left, left, up')
+    ).toBeVisible();
+    const summary = dialog.getByTestId('sokoban-review-move');
+    dialog.getByRole('button', { name: 'Show walk start' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(summary).toHaveTextContent('Move 2 of 9 · Pushes 2 of 4');
+    await userEvent.click(dialog.getByRole('button', { name: 'Show push 3' }));
+    await expect(summary).toHaveTextContent('Move 8 of 9 · Pushes 3 of 4');
+    await expect(summary).toHaveTextContent('Pushed a crate from C3 to D3.');
+    await userEvent.click(dialog.getByTestId('sokoban-review-close'));
+    await expect(args.onAction).not.toHaveBeenCalled();
+    await expect(canvas.getByTestId('sokoban-counts')).toHaveAttribute(
+      'data-moves',
+      '9'
+    );
   },
 };
 
