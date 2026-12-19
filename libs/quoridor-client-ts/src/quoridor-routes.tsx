@@ -4,6 +4,7 @@ import {
   quoridorDistance,
 } from '@libs/quoridor-shared-ts/quoridor';
 import {
+  routeMargins,
   routePreview,
   routeSquares,
   trialRounds,
@@ -12,9 +13,10 @@ import { t } from '@lingui/core/macro';
 import {
   participantMark,
   quoridorPlayerName,
+  RouteChart,
   type Square,
 } from '@pkgs/quoridor-board-client-ts/position';
-import { Action, Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createMemo, createSignal, For, Show } from 'solid-js';
@@ -26,7 +28,10 @@ import type {
 function routeSteps(game: Quoridor, player: number) {
   const steps = new Map<string, number>();
   for (const cell of routeSquares(game, player))
-    steps.set(quoridorCellName(cell), quoridorDistance(game, player, cell));
+    steps.set(
+      quoridorCellName(cell, game.size),
+      quoridorDistance(game, player, cell)
+    );
   return steps;
 }
 
@@ -65,6 +70,10 @@ export function RouteControls(props: {
   selected: boolean;
 }) {
   const game = () => props.board.state.game();
+  const history = createMemo(() =>
+    props.routes.player() === null ? [] : routeMargins(game())
+  );
+  const lead = () => history().at(-1) ?? 0;
   const canUndo = () =>
     props.board.interactive &&
     !props.selected &&
@@ -93,8 +102,9 @@ export function RouteControls(props: {
           </For>
         </Show>
         <Show when={canUndo()}>
-          <Command
-            intent="undo-round"
+          <Action
+            scope="item"
+            purpose="support"
             label={t`Undo round`}
             dataSet={{ testid: 'undo-round' }}
             run={() => props.board.onAction('undo')}
@@ -102,6 +112,10 @@ export function RouteControls(props: {
         </Show>
       </Section>
       <Show when={props.routes.player() !== null}>
+        <Show when={history().length > 1}>
+          <Narrative purpose="distance">{t`South’s lead over the nearest rival (steps): ${lead()}`}</Narrative>
+          <RouteChart leads={history()} />
+        </Show>
         <Narrative purpose="distance">{t`Steps left, ignoring pawns. Tap the selected route to hide.`}</Narrative>
       </Show>
     </>

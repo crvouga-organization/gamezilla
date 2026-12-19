@@ -52,7 +52,7 @@ function raceMargin(
     player === seat ? Infinity : distance
   );
   const baseline = Math.min(...rivals) - own;
-  if (game.mode === 'hill') {
+  if (game.pawns.length > 2) {
     const nearest = Math.min(
       ...rivals.map((distance, player) =>
         player === seat || (distance > 2 && !deep)
@@ -67,6 +67,13 @@ function raceMargin(
   return Number.isFinite(replies) ? replies * 0.8 + baseline * 0.2 : baseline;
 }
 
+function wallCost(game: Quoridor): number {
+  if (game.mode !== 'classic') return 0.35;
+  const own = present(game.remaining[game.turn], 'own walls');
+  const rival = present(game.remaining[1 - game.turn], 'rival walls');
+  return own < rival ? 1.6 : 0.35;
+}
+
 function evaluate(
   game: Quoridor,
   action: string,
@@ -78,7 +85,8 @@ function evaluate(
   const reply = pawnMoves(next).find((cell) =>
     quoridorGoal(next, next.turn, cell)
   );
-  const reserve = quoridorWall(action) === null ? 0 : deep ? 0.35 : 1.25;
+  const reserve =
+    quoridorWall(action, game.size) === null ? 0 : deep ? wallCost(game) : 1.25;
   const score = win
     ? 100
     : reply !== undefined
@@ -89,7 +97,8 @@ function evaluate(
     win,
     score,
     routes,
-    winningReply: reply === undefined ? null : quoridorCellName(reply),
+    winningReply:
+      reply === undefined ? null : quoridorCellName(reply, game.size),
   };
 }
 
@@ -117,9 +126,59 @@ function race(game: Quoridor, random: () => number): string | null {
   const distance = (cell: number) => quoridorDistance(game, game.turn, cell);
   const best = Math.min(...moves.map(distance));
   return pick(
-    moves.filter((cell) => distance(cell) === best).map(quoridorCellName),
+    moves
+      .filter((cell) => distance(cell) === best)
+      .map((cell) => quoridorCellName(cell, game.size)),
     random
   );
+}
+
+function counterplay(
+  game: Quoridor,
+  choice: QuoridorEvaluation,
+  alpha: number
+) {
+  const next = present(playQuoridor(game, choice.action), 'candidate');
+  const cell = present(next.pawns[game.turn], 'runner');
+  const x = cell % game.size;
+  const y = Math.floor(cell / game.size);
+  const cost = wallCost(game);
+  let worst = choice.score;
+  for (const reply of legalQuoridorActions(next)) {
+    const wall = quoridorWall(reply, game.size);
+    if (
+      wall &&
+      (Math.abs(wall.x + 0.5 - x) > 0.5 || Math.abs(wall.y + 0.5 - y) > 0.5)
+    )
+      continue;
+    const after = present(playQuoridor(next, reply), 'counterplay');
+    if (after.winner !== null) return -100;
+    const margin =
+      quoridorDistance(after, next.turn) - routeAfterStep(after, game.turn);
+    const reserve = (wall ? cost : 0) - (choice.action.length === 3 ? cost : 0);
+    worst = Math.min(worst, margin + reserve);
+    if (worst < alpha) break;
+  }
+  return worst;
+}
+
+function searchClassic(
+  game: Quoridor,
+  choices: readonly QuoridorEvaluation[],
+  random: () => number
+) {
+  let alpha = -Infinity;
+  let best: string[] = [];
+  for (const choice of choices.slice(0, 8)) {
+    if (choice.score < alpha) break;
+    const value = counterplay(game, choice, alpha);
+    if (value > alpha) {
+      alpha = value;
+      best = [];
+    }
+    if (value === alpha) best.push(choice.action);
+  }
+  return pick(best, random);
 }
 
 export function chooseQuoridorAction(
@@ -131,8 +190,10 @@ export function chooseQuoridorAction(
   const finish = pawnMoves(game).find((cell) =>
     quoridorGoal(game, game.turn, cell)
   );
-  if (finish !== undefined) return quoridorCellName(finish);
+  if (finish !== undefined) return quoridorCellName(finish, game.size);
   const choices = evaluateQuoridor(game, difficulty === 'hard');
+  if (difficulty === 'hard' && game.mode === 'classic')
+    return searchClassic(game, choices, random);
   const best = choices[0];
   if (best === undefined) return null;
   const tied = choices.filter((choice) => choice.score === best.score);

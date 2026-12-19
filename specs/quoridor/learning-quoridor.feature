@@ -1,6 +1,7 @@
 @domain:quoridor
 Feature: Learn Quoridor on a practice board
   When Alice is new to Quoridor, she wants to try its moves in private, so she can learn before playing with others.
+  In the tied race, South must finish in two turns. In the opposite-edge corridor challenge, South must add at least three steps to North’s shortest route without slowing any other pawn.
 
   Rule: A practice step advances after the player makes the move it teaches
 

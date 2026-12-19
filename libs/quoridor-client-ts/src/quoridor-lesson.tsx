@@ -3,7 +3,9 @@ import {
   practiceBoard,
   turnLessonStep,
 } from '@libs/how-to-play-client-ts/lesson';
+import type { QuoridorMode } from '@libs/quoridor-shared-ts/quoridor';
 import {
+  quoridorFourRules,
   quoridorHillRules,
   quoridorRules,
 } from '@libs/quoridor-shared-ts/quoridor-rules';
@@ -113,6 +115,37 @@ const CLASSIC_REACH_BEFORE = [
   'd3',
 ];
 
+const FOUR_REACH_BEFORE = [
+  'e2',
+  'a4',
+  'd9',
+  'i4',
+  'e3',
+  'a3',
+  'd8',
+  'i3',
+  'e4',
+  'a2',
+  'd7',
+  'i2',
+  'e5',
+  'a1',
+  'd6',
+  'i1',
+  'e6',
+  'b1',
+  'd5',
+  'h1',
+  'e7',
+  'c1',
+  'd4',
+  'g1',
+  'e8',
+  'b1',
+  'd3',
+  'h1',
+];
+
 function advanceStep(rules: LessonRules, board: LessonBoard) {
   return turnLessonStep(rules, board, {
     before: [],
@@ -162,9 +195,15 @@ function jumpStep(rules: LessonRules, board: LessonBoard, hill: boolean) {
   });
 }
 
-function reachStep(rules: LessonRules, board: LessonBoard, hill: boolean) {
+function reachStep(rules: LessonRules, board: LessonBoard, mode: QuoridorMode) {
+  const hill = mode === 'hill';
+  const four = mode === 'four';
   return turnLessonStep(rules, board, {
-    before: hill ? HILL_REACH_BEFORE : CLASSIC_REACH_BEFORE,
+    before: hill
+      ? HILL_REACH_BEFORE
+      : four
+        ? FOUR_REACH_BEFORE
+        : CLASSIC_REACH_BEFORE,
     action: hill ? 'e5' : 'e9',
     id: 'reach-your-goal',
     objective: () => t`Win by reaching your destination.`,
@@ -172,7 +211,9 @@ function reachStep(rules: LessonRules, board: LessonBoard, hill: boolean) {
     explanation: () =>
       hill
         ? t`In King of the Hill, the first pawn to reach the central star square wins the match.`
-        : t`In Classic Quoridor, the first pawn to reach any square on the opposite edge of the board wins the match.`,
+        : four
+          ? t`In Four-Player Quoridor, the first pawn to reach any square on the edge opposite its start wins the match.`
+          : t`In Classic Quoridor, the first pawn to reach any square on the opposite edge of the board wins the match.`,
     prompt: () =>
       hill
         ? t`South is one move from the hill. Move to the star on e5.`
@@ -227,19 +268,33 @@ function detourStep(rules: LessonRules, board: LessonBoard, hill: boolean) {
   });
 }
 
-export function quoridorLesson(hill: boolean): GameLesson {
-  const rules = hill ? quoridorHillRules : quoridorRules;
+export function quoridorLesson(modeOrHill: QuoridorMode | boolean): GameLesson {
+  const mode: QuoridorMode =
+    typeof modeOrHill === 'boolean'
+      ? modeOrHill
+        ? 'hill'
+        : 'classic'
+      : modeOrHill;
+  const rules =
+    mode === 'hill'
+      ? quoridorHillRules
+      : mode === 'four'
+        ? quoridorFourRules
+        : quoridorRules;
+  const fourPlayer = mode !== 'classic';
   const board = practiceBoard(QuoridorBoard);
-  const mode = hill ? 'hill' : 'classic';
   return [
     advanceStep(rules, board),
-    blockStep(rules, board, hill),
-    reachStep(rules, board, hill),
-    jumpStep(rules, board, hill),
-    diagonalStep(rules, board, hill),
-    detourStep(rules, board, hill),
+    blockStep(rules, board, fourPlayer),
+    reachStep(rules, board, mode),
+    jumpStep(rules, board, fourPlayer),
+    diagonalStep(rules, board, fourPlayer),
+    detourStep(rules, board, fourPlayer),
     routeTrial(mode, 'detour'),
     routeTrial(mode, 'defense'),
     routeTrial(mode, 'race'),
+    routeTrial(mode, 'finish'),
+    routeTrial(mode, 'parity'),
+    ...(mode === 'hill' ? [] : [routeTrial(mode, 'trap')]),
   ];
 }

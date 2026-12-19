@@ -65,7 +65,7 @@ function LessonGroup(props: {
         title: step.title(),
         description: step.objective(),
         state: done ? 'done' : current ? 'current' : 'upcoming',
-        badge: current ? t`Up next` : undefined,
+        badge: done ? t`Completed` : current ? t`Up next` : undefined,
         onPress: props.room.watching()
           ? undefined
           : () => props.room.choose(step.id),

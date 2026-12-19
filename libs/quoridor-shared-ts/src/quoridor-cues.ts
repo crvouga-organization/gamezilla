@@ -9,10 +9,12 @@ function isPawnJump(
   played: string
 ): boolean {
   const from = game.pawns[game.turn];
-  const to = quoridorCell(played);
+  const to = quoridorCell(played, game.size);
   if (from === undefined || to === null) return false;
-  const dx = Math.abs((from % 9) - (to % 9));
-  const dy = Math.abs(Math.floor(from / 9) - Math.floor(to / 9));
+  const dx = Math.abs((from % game.size) - (to % game.size));
+  const dy = Math.abs(
+    Math.floor(from / game.size) - Math.floor(to / game.size)
+  );
   return dx + dy >= 2;
 }
 
@@ -36,7 +38,7 @@ export function quoridorCues(
   )
     return [];
   if (played === 'pass') return [];
-  if (quoridorWall(played) !== null) return ['wall-placed'];
+  if (quoridorWall(played, game.size) !== null) return ['wall-placed'];
   return isPawnJump(game, played) ? ['pawn-jump'] : ['move'];
 }
 
