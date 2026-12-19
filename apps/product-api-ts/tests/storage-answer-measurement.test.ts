@@ -115,19 +115,22 @@ test('each read, write and commit is judged, not the connection handshake', asyn
   }
 });
 
-test('the first read or write is charged the wait for its connection', async () => {
+test('a slow connection handshake is not charged to the first read or write', async () => {
   const { sqlClient } = await openTaking(OPEN_MS);
   try {
     await sqlClient.query(sql<{ one: number }>`SELECT 1 AS one`);
     await sqlClient.query(sql<{ one: number }>`SELECT 1 AS one`);
-    expect(measured.outcomes).toEqual(['bad', 'good']);
+    await sqlClient.query(
+      sql<{ slow_answer: number }>`SELECT 1 AS slow_answer`
+    );
+    expect(measured.outcomes).toEqual(['good', 'good', 'bad']);
   } finally {
     await sqlClient.disconnect();
   }
 });
 
 // regression: scheduled-round-reconnected-after-every-pause
-test('a scheduled round is charged for no new connection after a wait', async () => {
+test('a scheduled round is charged for no connection handshake before or after a wait', async () => {
   let reading = 0;
   const clock = {
     now: () => {
@@ -151,7 +154,7 @@ test('a scheduled round is charged for no new connection after a wait', async ()
     }
   );
 
-  expect(measured.outcomes).toEqual(['bad', 'good']);
+  expect(measured.outcomes).toEqual(['good', 'good']);
 });
 
 test('reads spread over several connections are each judged once', async () => {
