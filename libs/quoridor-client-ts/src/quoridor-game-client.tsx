@@ -40,6 +40,7 @@ function presentation(mode: QuoridorMode): GameClientPresentation {
   const fourPlayer = mode !== 'classic';
   return {
     canFlip: false,
+    Study: deferredComponent(() => import("./quoridor-study"),"QuoridorStudy"),
     companionTip: quoridorCompanionTip,
     companion: async () =>
       (await import('./quoridor-review')).quoridorCompanion,

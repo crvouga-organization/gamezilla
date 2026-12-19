@@ -126,6 +126,42 @@ function race(game: Quoridor, random: () => number): string | null {
   );
 }
 
+// Search the strongest candidates against every pawn reply and walls
+// touching the advancing pawn. A reply below alpha rules out this candidate.
+function counterplay(game: Quoridor, choice: QuoridorEvaluation, alpha: number) {
+  const next = present(playQuoridor(game,choice.action),'candidate');
+  const cell = present(next.pawns[game.turn],'runner');
+  const x = cell % game.size;
+  const y = Math.floor(cell / game.size);
+  let worst = choice.score;
+  for (const reply of legalQuoridorActions(next)) {
+    const wall = quoridorWall(reply,game.size);
+    if (wall && (Math.abs(wall.x + 0.5 - x)>0.5 || Math.abs(wall.y + 0.5 - y)>0.5)) continue;
+    const after = present(playQuoridor(next,reply),'counterplay');
+    if (after.winner !== null) return -100;
+    const margin = quoridorDistance(after,next.turn) - routeAfterStep(after,game.turn);
+    const reserve = (wall ? 0.35 : 0) - (choice.action.length === 3 ? 0.35 : 0);
+    worst = Math.min(worst, margin + reserve);
+    if (worst < alpha) break;
+  }
+  return worst;
+}
+
+function searchClassic(game: Quoridor, choices: readonly QuoridorEvaluation[], random: () => number) {
+  let alpha = -Infinity;
+  let best: string[] = [];
+  for (const choice of choices.slice(0,8)) {
+    if (choice.score < alpha) break;
+    const value = counterplay(game,choice,alpha);
+    if (value > alpha) {
+      alpha = value;
+      best = [];
+    }
+    if (value === alpha) best.push(choice.action);
+  }
+  return pick(best,random);
+}
+
 export function chooseQuoridorAction(
   game: Quoridor,
   difficulty: BotDifficulty,
@@ -137,6 +173,7 @@ export function chooseQuoridorAction(
   );
   if (finish !== undefined) return quoridorCellName(finish, game.size);
   const choices = evaluateQuoridor(game, difficulty === 'hard');
+  if (difficulty === 'hard' && game.mode === 'classic') return searchClassic(game,choices,random);
   const best = choices[0];
   if (best === undefined) return null;
   const tied = choices.filter((choice) => choice.score === best.score);
