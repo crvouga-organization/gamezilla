@@ -160,6 +160,10 @@ function readTags(source: string) {
     position,
     body: source.slice(offset),
     result: tags.get('Result'),
+    event: tags
+      .get('Event')
+      ?.replaceAll(/\\(["\\])/g, '$1')
+      .trim(),
   };
 }
 
@@ -337,23 +341,45 @@ export function exportStudy(book: readonly Entry[]): string | null {
 type NotedMove = StudyMove & { note: MoveNote };
 type Line = { moves: NotedMove[]; start: number };
 
-export function importPgn(source: string): Entry[] | null {
+export type PgnGame = {
+  readonly event: string | undefined;
+  readonly opening: string;
+  readonly entries: Entry[];
+};
+
+function opening(moves: NotedMove[]) {
+  const first = moves.slice(0, 6).map((move) => move.san);
+  if (first.length < moves.length) first.push('…');
+  return first.join(' ');
+}
+
+export function parseGames(source: string): PgnGame[] | null {
   if (source.length > PGN_LIMIT) return null;
   let text = source.trim();
-  const lines: Entry[] = [];
+  const games: PgnGame[] = [];
+  let remaining = LIMIT;
   const budget = { moves: MAX_MOVES };
   for (let i = 0; i < LIMIT; i++) {
     const game = readTags(text);
     if (!game) return null;
     const parsed = movetext(game.body, game.result, i > 0);
     if (!parsed) return null;
-    const entries = parseLines(game.position, parsed.moves, budget);
-    if (!entries || lines.length + entries.length > LIMIT) return null;
-    lines.push(...entries);
-    if (!parsed.next) return lines;
+    const lines = parseLines(game.position, parsed.moves, budget);
+    if (!lines?.[0] || lines.length > remaining) return null;
+    remaining -= lines.length;
+    games.push({
+      event: game.event,
+      opening: opening(lines[0].moves),
+      entries: lines.map((line) => toEntry(game.position, line)),
+    });
+    if (!parsed.next) return games;
     text = parsed.next;
   }
   return null;
+}
+
+export function importPgn(source: string): Entry[] | null {
+  return parseGames(source)?.flatMap((game) => game.entries) ?? null;
 }
 
 function moveNumber(fen: string) {
@@ -402,7 +428,7 @@ function parseLines(
   position: string,
   tokens: string[],
   budget: { moves: number }
-): Entry[] | null {
+): Line[] | null {
   const parents: Line[] = [];
   let line: Line = { moves: [], start: 0 };
   const lines = [line];
@@ -455,5 +481,5 @@ function parseLines(
   }
   if (!tokens.every(readToken)) return null;
   if (parents.length || numbered || !line.moves.length) return null;
-  return lines.map((item) => toEntry(position, item));
+  return lines;
 }

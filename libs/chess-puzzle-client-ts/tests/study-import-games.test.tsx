@@ -5,7 +5,12 @@ import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';
 import { LIMIT, MAX_PLIES } from '../src/study-book';
 import { START } from '../src/study-lines';
-import { exportVariations, importPgn, PGN_LIMIT } from '../src/study-pgn';
+import {
+  exportStudy,
+  exportVariations,
+  importPgn,
+  PGN_LIMIT,
+} from '../src/study-pgn';
 import { branch, note } from './study-fixture';
 import { session, studyView } from './study-view';
 
@@ -87,10 +92,10 @@ async function importer(
     field,
     click,
     open,
-    load(text: string) {
+    load(text: string, action = 'Import and analyze') {
       fireEvent.input(field(), { target: { value: text } });
       flush();
-      click('Import and analyze');
+      click(action);
     },
   };
 }
@@ -330,4 +335,73 @@ test('bad, conflicting or over-capacity collections preserve the paste and all p
   const after = await session(kv);
   expect(after.book.entries()).toEqual(before);
   after.close();
+});
+
+test('preview skips a conflicting chapter and imports selected games with all variations in paste order', async () => {
+  const kv = chessSavedKv({});
+  const seed = await session(kv);
+  seed.book.importLines(importPgn('1.e4 {My note} *') ?? []);
+  flush();
+  seed.book.save({ ...branch('a2a3'), result: 'solved' });
+  flush();
+  const original = seed.book.entries();
+  seed.close();
+  const selected =
+    '[Event "Chapter \\"B\\""]\n1.d4 {Centre} d5 (1...Nf6! {Reply}) *\n' +
+    custom;
+  const text = '1.e4 {Other} *\n' + selected;
+  const { view, load, field, click, open } = await importer(kv);
+  try {
+    load(text, 'Preview games');
+    click('Import selected games');
+    expect(view.getByText(/conflicting comments/)).toBeVisible();
+    expect(field()).toHaveValue(text);
+    click('Clear selection');
+    expect(
+      view.getByRole('button', { name: 'Import selected games' })
+    ).toBeDisabled();
+    click('Game 3 · Nf6');
+    click('Game 2 · Chapter "B" · d4 d5');
+    expect(
+      view.getByRole('button', { name: 'Game 1 · e4', pressed: false })
+    ).toBeVisible();
+    expect(view.getByText('Selected games · 2 of 3')).toBeVisible();
+    click('Hide PGN');
+    click('Import or export PGN');
+    click('Import selected games');
+    await open();
+    expect(view.getByText('1... d5')).toBeVisible();
+    click('Export entire study');
+    expect(field()).toHaveValue(
+      exportStudy([...(importPgn(selected) ?? []), ...original])
+    );
+  } finally {
+    view.unmount();
+  }
+  const restored = await session(kv);
+  expect(restored.book.entries()).toEqual([
+    ...(importPgn(selected) ?? []),
+    ...original,
+  ]);
+  restored.close();
+});
+
+test('editing the paste invalidates the preview and a malformed final game blocks selection', async () => {
+  const kv = chessSavedKv({});
+  const { view, load, click, field } = await importer(kv);
+  try {
+    load('1.e4 *\n1.d4 *', 'Preview games');
+    click('Game 1 · e4');
+    const broken = '1.c4 *\n1.e4 e4 *';
+    load(broken, 'Preview games');
+    expect(view.getByText(/Nothing was saved/)).toBeVisible();
+    expect(field()).toHaveValue(broken);
+    expect(view.queryByText('Game 2 · d4')).toBeNull();
+    expect(view.queryByText('Import selected games')).toBeNull();
+  } finally {
+    view.unmount();
+  }
+  const restored = await session(kv);
+  expect(restored.book.entries()).toEqual([]);
+  restored.close();
 });

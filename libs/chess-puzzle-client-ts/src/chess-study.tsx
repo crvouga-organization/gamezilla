@@ -23,8 +23,11 @@ import {
   StudyAnnotation,
   StudyCopy,
   StudyFen,
+  StudyImport,
+  useGamePicker,
 } from './study-annotation';
 import {
+  type Entry,
   LIMIT,
   MAX_PLIES,
   type StudyBook,
@@ -46,7 +49,6 @@ import {
   exportLine,
   exportStudy,
   exportVariations,
-  importPgn,
   MAX_MOVES,
   PGN_LIMIT,
   savedBranches,
@@ -369,8 +371,10 @@ function Library(props: { readonly puzzle: ActiveProps }): JSX.Element {
   );
 }
 
-function loadStudy(props: Pick<ActiveProps, 'book' | 'open'>, source: string) {
-  const lines = importPgn(source);
+function loadStudy(
+  props: Pick<ActiveProps, 'book' | 'open'>,
+  lines: Entry[] | null
+) {
   const main = lines?.[0];
   if (!lines || !main) return 'invalid';
   if (!indexNotes([...props.book.entries(), ...lines])) return 'conflict';
@@ -458,7 +462,7 @@ function StudyPgn(props: PgnProps): JSX.Element {
     setProblem(text === null ? failure : undefined);
     if (text !== null) setSource(text);
   };
-  const load = () => setProblem(loadStudy(props, source()));
+  const picker = useGamePicker(setProblem);
   return (
     <Section purpose="form">
       <Action
@@ -477,20 +481,20 @@ function StudyPgn(props: PgnProps): JSX.Element {
           value={source()}
           limit={PGN_LIMIT + 1}
           onEdit={(value) => {
+            picker.reset();
             setSource(value);
-            setProblem(undefined);
           }}
-          help={t`Paste one or more games. For multiple games, end each with a result or * and start the next on a new line. The first game opens for analysis. Up to ${LIMIT} lines and ${MAX_MOVES} half-moves in total, including variations. Each move can have up to ${NAG_LIMIT} symbols and a ${COMMENT_LIMIT}-character comment. Clear the field before exporting another line.`}
+          help={t`Paste one or more games. For multiple games, end each with a result or * and start the next on a new line. Preview to choose games or import them all. Up to ${LIMIT} lines and ${MAX_MOVES} half-moves in total, including variations. Each move can have up to ${NAG_LIMIT} symbols and a ${COMMENT_LIMIT}-character comment. Clear the field before exporting another line.`}
           invalid={!!problem()}
           error={problemText(problem())}
         />
         <Show when={source().trim() && source()} keyed>
           {(text) => <StudyCopy format="PGN" text={text} />}
         </Show>
-        <Action
-          label={t`Import and analyze`}
-          disabled={!source().trim()}
-          run={load}
+        <StudyImport
+          picker={picker}
+          source={source()}
+          load={(lines) => setProblem(loadStudy(props, lines))}
         />
       </Show>
     </Section>
