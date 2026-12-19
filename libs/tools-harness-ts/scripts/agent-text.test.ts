@@ -10,7 +10,7 @@ import {
 } from './agent-text';
 
 const FORBIDDEN_SAMPLE_PATHS = [
-  'AGENTS.md',
+  'libs/a/AGENTS.md',
   'AGENTS',
   'CLAUDE',
   'GEMINI',
@@ -53,6 +53,10 @@ const FORBIDDEN_SAMPLE_PATHS = [
 ] as const;
 
 const ALLOWED_SAMPLE_PATHS = [
+  'AGENTS.md',
+  'docs/AGENT.md',
+  '.agents/skills/workspace-change/SKILL.md',
+  '.agents/skills/workspace-review/SKILL.md',
   'README.md',
   'CONTRIBUTING.md',
   'SECURITY.md',
@@ -99,9 +103,9 @@ test('the skills lock stays empty and errors combine cleanly', () => {
   ]);
   expect(agentTextErrors(['pkgs/a/src/index.ts'], '{"skills":{}}')).toEqual([]);
   expect(
-    agentTextErrors(['AGENTS.md', 'pkgs/a/README.md'], '{"skills":{}}')
+    agentTextErrors(['libs/a/AGENTS.md', 'pkgs/a/README.md'], '{"skills":{}}')
   ).toEqual([
-    'unstructured text is forbidden: AGENTS.md',
+    'unstructured text is forbidden: libs/a/AGENTS.md',
     'unstructured text is forbidden: pkgs/a/README.md',
   ]);
 });
@@ -180,7 +184,7 @@ test('dangling references to removed docs are detected in non-test sources', () 
           'specs/README.md',
           'formal/README.md',
           'README.md#laptop',
-          'AGENTS.md',
+          'CLAUDE.md',
           'See README.md.',
         ].join('\n'),
       },
@@ -192,7 +196,7 @@ test('dangling references to removed docs are detected in non-test sources', () 
     'libs/a/src/a.ts:4: dangling reference to removed doc "specs/README.md"',
     'libs/a/src/a.ts:5: dangling reference to removed doc "formal/README.md"',
     'libs/a/src/a.ts:6: dangling reference to removed doc "README.md#laptop"',
-    'libs/a/src/a.ts:7: dangling reference to removed doc "AGENTS.md"',
+    'libs/a/src/a.ts:7: dangling reference to removed doc "CLAUDE.md"',
     'libs/a/src/a.ts:8: dangling reference to removed doc "See README.md"',
   ]);
 });
