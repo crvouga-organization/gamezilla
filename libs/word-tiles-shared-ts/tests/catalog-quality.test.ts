@@ -80,7 +80,7 @@ beforeAll(async () => {
   await lexicon();
 });
 
-test('all 10 Word Tiles packs (120 puzzles) and starter pack pass validation, replay, and monotonic ordering', () => {
+test('all 11 Word Tiles packs (132 puzzles) and starter pack pass validation, replay, and monotonic ordering', () => {
   expect(() =>
     assertPuzzleContent(
       'word-tiles',
@@ -89,9 +89,9 @@ test('all 10 Word Tiles packs (120 puzzles) and starter pack pass validation, re
     )
   ).not.toThrow();
 
-  expect(wordTilesSeedPacks).toHaveLength(10);
+  expect(wordTilesSeedPacks).toHaveLength(11);
   const allPackPuzzles = wordTilesSeedPacks.flatMap((pack) => pack.puzzles);
-  expect(allPackPuzzles).toHaveLength(120);
+  expect(allPackPuzzles).toHaveLength(132);
 
   const packRanks = wordTilesSeedPacks.map((pack) =>
     difficultyRank(present(pack.puzzles[0], 'pack.puzzles[0]').difficulty)

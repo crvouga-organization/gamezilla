@@ -318,30 +318,42 @@ export const EnlargedBlank: Story = {
   },
 };
 
-export const ThreeRackRelay: Story = {
-  render: (args) => {
-    const [state, setState] = createSignal(INITIAL_RELAY);
-    const lexicon = useWordTilesLexicon(() => DEFAULT_LEXICON_KEY);
-    const definition = wordTilesSeedPacks[0]?.puzzles[0]?.definition ?? '';
-    return (
-      <WordTilesPuzzlePlayerView
-        disabled={args.disabled}
-        pathPreview={args.pathPreview}
-        context={args.context}
-        onReturnToLibrary={args.onReturnToLibrary}
-        definition={definition}
-        state={state()}
-        lexicon={lexicon.state()}
-        onRetryLexicon={lexicon.retry}
-        onAction={(action) => {
-          const next = wordTilesPuzzleContent.rules.apply(
-            definition,
-            state(),
-            action
-          );
-          if (next.accepted) setState(next.state);
-        }}
-      />
-    );
-  },
-};
+function playablePuzzle(packId: string, initial: string): Story {
+  return {
+    render: (args) => {
+      const [state, setState] = createSignal(initial);
+      const lexicon = useWordTilesLexicon(() => DEFAULT_LEXICON_KEY);
+      const definition =
+        wordTilesSeedPacks.find((pack) => pack.id === packId)?.puzzles[0]
+          ?.definition ?? '';
+      return (
+        <WordTilesPuzzlePlayerView
+          disabled={args.disabled}
+          pathPreview={args.pathPreview}
+          context={args.context}
+          onReturnToLibrary={args.onReturnToLibrary}
+          definition={definition}
+          state={state()}
+          lexicon={lexicon.state()}
+          onRetryLexicon={lexicon.retry}
+          onAction={(action) => {
+            const next = wordTilesPuzzleContent.rules.apply(
+              definition,
+              state(),
+              action
+            );
+            if (next.accepted) setState(next.state);
+          }}
+        />
+      );
+    },
+  };
+}
+export const ThreeRackRelay = playablePuzzle(
+  wordTilesSeedPacks[0]?.id ?? '',
+  INITIAL_RELAY
+);
+export const ThroughTheMiddle = playablePuzzle(
+  'through-the-middle',
+  JSON.stringify({ v: 1, played: null, score: null })
+);

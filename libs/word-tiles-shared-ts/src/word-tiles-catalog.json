@@ -1212,6 +1212,134 @@
           "witness": ["play:a11=3.b11=1.c11=5.d11=6"]
         }
       ]
+    },
+    {
+      "id": "through-the-middle",
+      "title": "Through the middle",
+      "description": "Turn seven rack tiles into eight-letter words using one letter already on the board.",
+      "difficulty": "Expert",
+      "puzzles": [
+        {
+          "id": "through-new-recruits",
+          "title": "New recruits",
+          "description": "Use all seven tiles through the middle letter of ONE.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................O..............N..............E.................................................................................................",
+          "rack": "AERSTEI",
+          "target": 62,
+          "witness": ["play:d8=4.e8=2.f8=0.g8=6.i8=5.j8=1.k8=3"]
+        },
+        {
+          "id": "through-studio-crew",
+          "title": "Studio crew",
+          "description": "Use all seven tiles through the middle letter of INK.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................I..............N..............K.................................................................................................",
+          "rack": "IRASPET",
+          "target": 64,
+          "witness": ["play:e8=4.f8=2.g8=0.i8=6.j8=5.k8=1.l8=3"]
+        },
+        {
+          "id": "through-diamond-season",
+          "title": "Diamond season",
+          "description": "Use all seven tiles through the middle letter of CAT.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................C..............A..............T.................................................................................................",
+          "rack": "ELSLBAB",
+          "target": 64,
+          "witness": ["play:g8=4.i8=2.j8=0.k8=6.l8=5.m8=1.n8=3"]
+        },
+        {
+          "id": "through-fragrant-bloom",
+          "title": "Fragrant bloom",
+          "description": "Use all seven tiles through the middle letter of RED.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................R..............E..............D.................................................................................................",
+          "rack": "RIAAGND",
+          "target": 64,
+          "witness": ["play:d8=4.e8=2.f8=0.g8=6.i8=5.j8=1.k8=3"]
+        },
+        {
+          "id": "through-high-country",
+          "title": "High country",
+          "description": "Use all seven tiles through the middle letter of ANT.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................A..............N..............T.................................................................................................",
+          "rack": "UIONMAT",
+          "target": 64,
+          "witness": ["play:e8=4.f8=2.g8=0.i8=6.j8=5.k8=1.l8=3"]
+        },
+        {
+          "id": "through-class-reunion",
+          "title": "Class reunion",
+          "description": "Use all seven tiles through the middle letter of ICE.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................I..............C..............E.................................................................................................",
+          "rack": "ARESTEH",
+          "target": 67,
+          "witness": ["play:e8=4.f8=2.g8=0.i8=6.j8=5.k8=1.l8=3"]
+        },
+        {
+          "id": "through-winter-weather",
+          "title": "Winter weather",
+          "description": "Use all seven tiles through the middle letter of OWL.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................O..............W..............L.................................................................................................",
+          "rack": "OLNLSAF",
+          "target": 68,
+          "witness": ["play:e8=4.f8=2.g8=0.i8=6.j8=5.k8=1.l8=3"]
+        },
+        {
+          "id": "through-emergency-room",
+          "title": "Emergency room",
+          "description": "Use all seven tiles through the middle letter of TOP.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................T..............O..............P.................................................................................................",
+          "rack": "PASLHTI",
+          "target": 69,
+          "witness": ["play:g8=4.i8=2.j8=0.k8=6.l8=5.m8=1.n8=3"]
+        },
+        {
+          "id": "through-heavy-steps",
+          "title": "Heavy steps",
+          "description": "Use all seven tiles through the middle letter of SEA.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................S..............E..............A.................................................................................................",
+          "rack": "PNLTEAH",
+          "target": 73,
+          "witness": ["play:f8=4.g8=2.i8=0.j8=6.k8=5.l8=1.m8=3"]
+        },
+        {
+          "id": "through-make-a-wish",
+          "title": "Make a wish",
+          "description": "Use all seven tiles through the middle letter of ATE.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................A..............T..............E.................................................................................................",
+          "rack": "RAIYBDH",
+          "target": 73,
+          "witness": ["play:e8=4.f8=2.g8=0.i8=6.j8=5.k8=1.l8=3"]
+        },
+        {
+          "id": "through-tide-pool",
+          "title": "Tide pool",
+          "description": "Use all seven tiles through the middle letter of CAR.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................C..............A..............R.................................................................................................",
+          "rack": "RSTHSIF",
+          "target": 74,
+          "witness": ["play:f8=4.g8=2.i8=0.j8=6.k8=5.l8=1.m8=3"]
+        },
+        {
+          "id": "through-at-your-fingertips",
+          "title": "At your fingertips",
+          "description": "Use all seven tiles through the middle letter of TOY.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................T..............O..............Y.................................................................................................",
+          "rack": "YREDKAB",
+          "target": 78,
+          "witness": ["play:d8=4.e8=2.f8=0.g8=6.i8=5.j8=1.k8=3"]
+        }
+      ]
     }
   ]
 }
