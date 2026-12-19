@@ -232,3 +232,22 @@ terms:
       connection.
     forms: [starter packs, Sokoban starter pack, starter puzzle, starter puzzles, starter puzzle's]
     published: true
+
+  - term: relay
+    definition: >-
+      A shared warehouse with two movers. One player can switch between
+      unclaimed movers or two players can each take a mover. Each directional
+      input costs one move, even when both movers push heavy cargo together.
+      A switch can open a gate while occupied or toggle a door on each arrival.
+      Cracked floor collapses when vacated. An arrow restricts entry direction.
+      Ice carries a mover or crate to the first clear landing beyond the ice.
+      Sliding cargo keeps its direction through a portal. A triangle or
+      diamond crate must reach the goal marked with the same shape.
+
+  - term: relay solution
+    definition: >-
+      A shortest sequence of moves by either mover that delivers all cargo.
+      The draft editor can replay it without publishing or changing the
+      shared warehouse. A search that reaches its limit leaves solvability
+      unknown. Only exhausting all reachable positions proves that no
+      solution exists.
