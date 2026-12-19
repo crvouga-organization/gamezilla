@@ -162,11 +162,8 @@ export const Settings: Story = {
     await expect(height).toBeGreaterThan(0);
     await userEvent.click(dialog.getByRole('tab', { name: 'People' }));
     await expect(dialog.getByText(/This device/)).toBeVisible();
-    await expect(frame.offsetHeight).toBe(height);
-    await userEvent.click(dialog.getByRole('tab', { name: 'Sharing' }));
-    await expect(
-      dialog.getByRole('button', { name: 'Copy link' })
-    ).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Share' })).toBeVisible();
+    await expect(dialog.queryByRole('tab', { name: 'Sharing' })).toBeNull();
     await expect(frame.offsetHeight).toBe(height);
     await userEvent.click(dialog.getByRole('tab', { name: 'Sound' }));
     await expect(

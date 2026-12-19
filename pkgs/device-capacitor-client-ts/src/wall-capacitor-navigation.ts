@@ -49,12 +49,26 @@ function handleBackButton(canGoBack: boolean): void {
   void App.minimizeApp().catch(() => undefined);
 }
 
-function createShareLink(policy: LinkPolicy) {
-  return async (path: string): Promise<void> => {
+export type ShareLinkPayload = {
+  readonly title?: string | undefined;
+  readonly text?: string | undefined;
+};
+
+type NativeShare = Pick<typeof Share, 'share'>;
+
+export function createShareLink(
+  policy: LinkPolicy,
+  nativeShare: NativeShare = Share
+) {
+  return async (path: string, details?: ShareLinkPayload): Promise<void> => {
     const url = new URL(path, policy.callbackUrl).href;
     if (policy.route(url) === null) throw new Error('Invalid shared route');
     try {
-      await Share.share({ url });
+      await nativeShare.share({
+        url,
+        ...(details?.title ? { title: details.title } : {}),
+        ...(details?.text ? { text: details.text } : {}),
+      });
     } catch (error) {
       if (
         !(

@@ -19,7 +19,7 @@ import { messagePlan } from './content-policy';
 import { Action, Activate } from './semantic-action';
 import { Options } from './semantic-collection';
 import { Narrative } from './semantic-content';
-import { Portrait, type PortraitPurpose } from './semantic-identity';
+import { Portrait } from './semantic-identity';
 import { Section } from './semantic-section';
 import { Indicator } from './semantic-status';
 
@@ -514,58 +514,9 @@ export function PortraitBackground(props: {
   );
 }
 
-type Candidate = { id: string; name: string; searchText: string };
-export function MemberSearch<T extends Candidate>(props: {
-  results: readonly T[];
-  query: string;
-  change: (value: string) => void;
-  select: (person: T) => void;
-  portrait: (person: T, purpose: PortraitPurpose) => JSX.Element;
-  state: 'searching' | 'adding' | 'ready';
-  identify: (id: string) => string;
-  testId: string;
-  queryId: string;
-}): JSX.Element {
-  const { t } = useLingui();
-  const options = createMemo(() =>
-    props.results.map((person) => ({
-      value: person.id,
-      label: person.name,
-      searchText: person.searchText,
-      dataSet: { testid: props.identify(person.id) },
-      preview: props.portrait(person, 'candidate'),
-    }))
-  );
-  function select(id: string) {
-    const member = props.results.find((result) => result.id === id);
-    if (member) props.select(member);
-  }
-  return (
-    <Combobox
-      label={t`Add people`}
-      surfaceTitle={<Trans>Add people</Trans>}
-      options={options()}
-      onValueChange={select}
-      query={props.query}
-      onQueryChange={props.change}
-      filterOption={() => true}
-      placeholder={t`Search by username`}
-      searchPlaceholder={t`Search by username`}
-      loading={props.state === 'searching' && options().length === 0}
-      disabled={props.state === 'adding'}
-      emptyMessage={
-        props.query.trim().length > 0 && props.state === 'ready' ? (
-          <Trans>No people found</Trans>
-        ) : undefined
-      }
-      triggerDataSet={{ testid: props.testId }}
-      searchDataSet={{ testid: props.queryId }}
-    />
-  );
-}
-
 export {
   EditPortrait,
   MatchedParticipant,
+  MemberSearch,
   PortraitPreview,
 } from './profile-identity';

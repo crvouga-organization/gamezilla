@@ -20,7 +20,6 @@ export type SpaceManagementViewProps = {
   readonly onNavigate: (next: SpaceManagementPage) => void;
   readonly onClose: () => void;
   readonly people: JSX.Element;
-  readonly sharing: JSX.Element;
   readonly presenceOnly?: boolean | undefined;
   readonly spaceName: string;
   readonly onRename?: (() => void) | undefined;
@@ -67,7 +66,6 @@ function ManagementTabBody(props: {
   readonly spaceName: string;
   readonly onRename?: (() => void) | undefined;
   readonly people: JSX.Element;
-  readonly sharing: JSX.Element;
 }): JSX.Element {
   return (
     <Section purpose="members">
@@ -82,7 +80,6 @@ function ManagementTabBody(props: {
           <Preferences scope="space" />
         </Match>
         <Match when={props.tab === 'people'}>{props.people}</Match>
-        <Match when={props.tab === 'sharing'}>{props.sharing}</Match>
       </Switch>
     </Section>
   );
@@ -95,17 +92,14 @@ export function SpaceManagementView(
   const { t } = useLingui();
   const settings = () => props.page.area === 'settings';
   const tabs = (): { value: ManagementTab; label: string }[] => [
-    ...(settings() && props.canManage === true
+    ...(props.canManage === true
       ? [{ value: 'general' as const, label: t`General` }]
       : []),
-    ...(settings() ? [{ value: 'sound' as const, label: t`Sound` }] : []),
+    { value: 'sound' as const, label: t`Sound` },
     { value: 'people' as const, label: t`People` },
-    { value: 'sharing' as const, label: t`Sharing` },
   ];
   const navigateTab = (tab: ManagementTab): void => {
     if (settings()) props.onNavigate({ area: 'settings', tab });
-    else if (tab === 'people' || tab === 'sharing')
-      props.onNavigate({ area: 'people', tab });
   };
   return (
     <Surface
@@ -113,17 +107,15 @@ export function SpaceManagementView(
       visible={props.visible ?? true}
       title={settings() ? t`Space settings` : t`People in this space`}
       onClose={() => props.onClose()}
-      closeDataSet={{
-        testid:
-          props.page.tab === 'sharing'
-            ? Handles.spaceShareClose
-            : Handles.spaceMembersClose,
-      }}
+      closeDataSet={{ testid: Handles.spaceMembersClose }}
     >
-      <Show when={!props.presenceOnly} fallback={props.people}>
+      <Show
+        when={settings() && !props.presenceOnly}
+        fallback={<Section purpose="members">{props.people}</Section>}
+      >
         <Topics
           purpose="sections"
-          label={settings() ? t`Space settings` : t`People and sharing`}
+          label={t`Space settings`}
           testId={Handles.spaceManagementTabs}
           topics={tabs()}
           current={props.page.tab}
@@ -136,7 +128,6 @@ export function SpaceManagementView(
               spaceName={props.spaceName}
               onRename={props.onRename}
               people={props.people}
-              sharing={props.sharing}
             />
           )}
         </Topics>

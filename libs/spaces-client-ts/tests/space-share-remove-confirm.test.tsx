@@ -21,7 +21,7 @@ function SharingAsHost(): JSX.Element {
     <>
       <SharingExample
         onClose={() => undefined}
-        onCopyLink={() => Promise.resolve()}
+        onShare={() => Promise.resolve()}
         canManage
         peopleStatus="ready"
         people={[AVERY, JORDAN]}
@@ -55,7 +55,7 @@ test('Remove asks in a dialog of its own over Share, and Cancel brings the list 
   const confirm = screen.getByRole('dialog', { name: 'Remove person?' });
   expect(within(confirm).getByTestId(Handles.spaceRemoveConfirm)).toBeDefined();
   expect(within(confirm).getByText(JORDAN.name)).toBeDefined();
-  expect(screen.getAllByTestId(Handles.spaceShareClose)).toHaveLength(1);
+  expect(screen.getAllByTestId(Handles.spaceMembersClose)).toHaveLength(1);
 
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   flush();

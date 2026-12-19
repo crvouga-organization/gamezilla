@@ -26,6 +26,13 @@ export type ComboboxFilterOption<T extends ComboboxValue> = (
   query: string
 ) => boolean;
 
+export type ComboboxCustomTriggerProps = {
+  readonly onPress: () => void;
+  readonly disabled: boolean;
+  readonly expanded: boolean;
+  readonly controls: string;
+};
+
 type ComboboxSharedProps<T extends ComboboxValue> = {
   options: readonly ComboboxOption<T>[];
   /** Optional label above the trigger. */
@@ -60,6 +67,10 @@ type ComboboxSharedProps<T extends ComboboxValue> = {
    * without layout (tests). Leave unset in the app.
    */
   listViewport?: VirtualListViewport | undefined;
+  /** Custom trigger control; replaces the default combobox field row. */
+  renderTrigger?:
+    | ((trigger: ComboboxCustomTriggerProps) => JSX.Element)
+    | undefined;
   /** Accessible name for the trigger when `label` is not a plain string. */
   'aria-label'?: string | undefined;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */

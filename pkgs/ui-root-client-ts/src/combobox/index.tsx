@@ -1,3 +1,4 @@
+import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type {
   ComboboxProps,
@@ -80,6 +81,40 @@ function ComboboxSurface<T extends ComboboxValue>(
   );
 }
 
+function ComboboxField<T extends ComboboxValue>(props: {
+  combobox: ComboboxProps<T>;
+  controller: ReturnType<typeof useComboboxController<T>>;
+  listboxId: string;
+  name: string | undefined;
+  placeholder: LocalizedString;
+}): JSX.Element {
+  return (
+    <div
+      class="box"
+      {...dataAttrs({ component: 'Combobox', ...props.combobox.dataSet })}
+    >
+      <Show when={props.combobox.label !== undefined}>
+        <ComboboxLabel label={props.combobox.label} />
+      </Show>
+      <ComboboxTrigger
+        selected={props.controller.selectedSingle()}
+        selectedOptions={props.controller.selectedMulti()}
+        multiple={props.controller.multiple()}
+        placeholder={props.placeholder}
+        disabled={props.combobox.disabled === true}
+        open={props.controller.open()}
+        listboxId={props.listboxId}
+        onClear={
+          props.controller.multiple() ? props.controller.handleClear : undefined
+        }
+        onRemove={props.controller.removeMultiValue}
+        aria-label={props.name}
+        dataSet={props.combobox.triggerDataSet}
+      />
+    </div>
+  );
+}
+
 /**
  * `Combobox` -- trigger row that opens a {@link ResponsiveSurface} with a
  * searchable, filterable option list (single or multiple select).
@@ -112,35 +147,36 @@ export function Combobox<T extends ComboboxValue = string>(
       onOpenChange={(next) => (next ? c.openSurface() : c.handleClose())}
       onValueChange={c.setSelection}
     >
-      <div
-        class="box"
-        {...dataAttrs({ component: 'Combobox', ...props.dataSet })}
-      >
-        <Show when={props.label !== undefined}>
-          <ComboboxLabel label={props.label} />
-        </Show>
-        <ComboboxTrigger
-          selected={c.selectedSingle()}
-          selectedOptions={c.selectedMulti()}
-          multiple={c.multiple()}
-          placeholder={props.placeholder ?? placeholderText()}
-          disabled={props.disabled === true}
-          open={c.open()}
-          listboxId={listboxId}
-          onClear={c.multiple() ? c.handleClear : undefined}
-          onRemove={c.removeMultiValue}
-          aria-label={name()}
-          dataSet={props.triggerDataSet}
-        />
-        <Show when={everOpened()}>
-          <ComboboxSurface<T>
+      <Show
+        when={props.renderTrigger}
+        keyed
+        fallback={
+          <ComboboxField
             combobox={props}
             controller={c}
             listboxId={listboxId}
             name={name()}
+            placeholder={props.placeholder ?? placeholderText()}
           />
-        </Show>
-      </div>
+        }
+      >
+        {(renderTrigger) =>
+          renderTrigger({
+            onPress: c.openSurface,
+            disabled: props.disabled === true,
+            expanded: c.open(),
+            controls: listboxId,
+          })
+        }
+      </Show>
+      <Show when={everOpened()}>
+        <ComboboxSurface<T>
+          combobox={props}
+          controller={c}
+          listboxId={listboxId}
+          name={name()}
+        />
+      </Show>
     </ComboboxParts.Root>
   );
 }

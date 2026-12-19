@@ -238,8 +238,11 @@ export const openSpaceMembers = scenarioAction({
   name: 'openSpaceMembers',
   act: async (s, actorId: string) => {
     const ui = await actorUi(s, actorId);
-    if (await ui.get(Handles.spaceShareClose).isVisible())
-      await Promise.resolve(closeSpaceShare.act(s, actorId));
+    if (await ui.get(Handles.spaceRemoveSuccess).isVisible())
+      await ui
+        .get(Handles.spaceMutationDismiss)
+        .tap({ timeoutMs: SPACE_WAIT_MS });
+    if (await ui.get(Handles.spaceMembersClose).isVisible()) return;
     await tapSpaceAction(s, actorId, Handles.spaceMembersButton);
     await s.session.waitForIdle();
   },

@@ -3,6 +3,7 @@ import type { OpenAuthSessionResult } from '@pkgs/auth-root-shared-ts/open-auth-
 import {
   createAuthNavigationHandlers,
   createAuthSessionOpener,
+  createShareLink,
 } from '../src/wall-capacitor-navigation';
 
 const callbackUrl = 'https://www.example.test/sso-callback';
@@ -118,4 +119,34 @@ test('browserFinished resolves cancel once grace window elapses with no callback
   handlers.onBrowserFinished();
   scheduled?.();
   expect(await pendingResult).toEqual({ type: 'cancel' });
+});
+
+test('createShareLink forwards title, text, and resolved url to native Share', async () => {
+  const calls: unknown[] = [];
+  const shareLink = createShareLink(policy, {
+    share: async (options) => {
+      calls.push(options);
+      return {};
+    },
+  });
+  await shareLink('/space/abc', {
+    title: 'Friday game night',
+    text: 'Join Friday game night',
+  });
+  expect(calls).toEqual([
+    {
+      url: 'https://www.example.test/space/abc',
+      title: 'Friday game night',
+      text: 'Join Friday game night',
+    },
+  ]);
+});
+
+test('createShareLink treats user cancellation as a clean no-op', async () => {
+  const shareLink = createShareLink(policy, {
+    share: async () => {
+      throw new Error('Share canceled');
+    },
+  });
+  await expect(shareLink('/space/abc')).resolves.toBeUndefined();
 });

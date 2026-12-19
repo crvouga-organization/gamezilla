@@ -19,8 +19,12 @@ import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 import type {
   SpaceAddCandidate,
   SpaceAddOutcome,
+  SpaceShareAddPeopleViewProps,
 } from './space-share-add-people-view';
-import { SpaceShareAddPeopleView } from './space-share-add-people-view';
+import {
+  SpaceShareAddPeopleFeedback,
+  SpaceShareAddPeopleView,
+} from './space-share-add-people-view';
 import { useAddSpaceUser } from './use-add-space-user';
 
 type FoundProfile = {
@@ -74,15 +78,10 @@ function useAdditionOutcome(
   });
 }
 
-/**
- * Wires {@link SpaceShareAddPeopleView} to people search and adding. How an
- * addition went is a line under the search: who was added, or why not, with a
- * way to retry.
- */
-export function SpaceShareAddPeople(props: {
-  readonly spaceId: string;
-  readonly listedIds: ReadonlySet<string>;
-}): JSX.Element {
+export function useSpaceAddPeople(
+  spaceId: Accessor<string>,
+  listedIds: Accessor<ReadonlySet<string>>
+): SpaceShareAddPeopleViewProps {
   const add = useAddSpaceUser();
   const [query, setQuery] = createSignal('');
   const search = useDebouncedUserSearchEffect(query);
@@ -90,7 +89,7 @@ export function SpaceShareAddPeople(props: {
   const [lastPick, setLastPick] = createSignal<SpaceAddCandidate | null>(null);
   const addition = createAsync({
     operation: async (_context, id: string, name: string) => {
-      await add(props.spaceId, id);
+      await add(spaceId(), id);
       setQuery('');
       return name;
     },
@@ -99,7 +98,7 @@ export function SpaceShareAddPeople(props: {
     addition.cancelAll('Leaving while adding a person')
   );
 
-  const candidates = useAddCandidates(() => props.listedIds, known, search);
+  const candidates = useAddCandidates(listedIds, known, search);
 
   const run = (person: SpaceAddCandidate): void => {
     setLastPick(person);
@@ -111,21 +110,65 @@ export function SpaceShareAddPeople(props: {
     if (pick !== null) run(pick);
   };
 
-  return (
-    <SpaceShareAddPeopleView
-      query={query()}
-      onQueryChange={setQuery}
-      candidates={candidates()}
-      searching={search.searching || known.isLoading()}
-      adding={addition.loading()}
-      access={
-        search.canSearch
-          ? { allowed: true }
-          : { allowed: false, notice: <UserSearchDenied /> }
-      }
-      onPick={run}
-      outcome={outcome()}
-      onRetry={retry}
-    />
+  return {
+    get query() {
+      return query();
+    },
+    onQueryChange: setQuery,
+    get candidates() {
+      return candidates();
+    },
+    get searching() {
+      return search.searching || known.isLoading();
+    },
+    get adding() {
+      return addition.loading();
+    },
+    get access() {
+      return search.canSearch
+        ? { allowed: true as const }
+        : { allowed: false as const, notice: <UserSearchDenied /> };
+    },
+    onPick: run,
+    get outcome() {
+      return outcome();
+    },
+    onRetry: retry,
+  };
+}
+
+export function SpaceShareAddPeople(props: {
+  readonly spaceId: string;
+  readonly listedIds: ReadonlySet<string>;
+  readonly children: (parts: {
+    readonly trigger: JSX.Element;
+    readonly feedback: JSX.Element;
+  }) => JSX.Element;
+}): JSX.Element {
+  const state = useSpaceAddPeople(
+    () => props.spaceId,
+    () => props.listedIds
   );
+  return props.children({
+    trigger: (
+      <SpaceShareAddPeopleView
+        query={state.query}
+        onQueryChange={state.onQueryChange}
+        candidates={state.candidates}
+        searching={state.searching}
+        adding={state.adding}
+        access={state.access}
+        onPick={state.onPick}
+        outcome={state.outcome}
+        onRetry={state.onRetry}
+      />
+    ),
+    feedback: (
+      <SpaceShareAddPeopleFeedback
+        access={state.access}
+        outcome={state.outcome}
+        onRetry={state.onRetry}
+      />
+    ),
+  });
 }

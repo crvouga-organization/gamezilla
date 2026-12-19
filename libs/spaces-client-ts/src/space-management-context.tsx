@@ -2,10 +2,10 @@ import type { JSX } from '@solidjs/web';
 import { createContext, createSignal, useContext } from 'solid-js';
 
 export type SpaceManagementPage =
-  | { readonly area: 'people'; readonly tab: 'people' | 'sharing' }
+  | { readonly area: 'people'; readonly tab: 'people' }
   | {
       readonly area: 'settings';
-      readonly tab: 'general' | 'sound' | 'people' | 'sharing';
+      readonly tab: 'general' | 'sound' | 'people';
     };
 
 export const SPACE_SETTINGS_HOME: Readonly<
