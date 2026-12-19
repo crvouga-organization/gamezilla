@@ -9,9 +9,11 @@ import {
   type Entry,
   isBook,
   LIMIT,
+  LINE_NAME_LIMIT,
   MAX_PLIES,
   type StudyPath,
   startsWith,
+  validLineName,
 } from './study-book';
 import { play, START, type StudyMove } from './study-lines';
 import {
@@ -29,13 +31,23 @@ import {
 } from './study-notes';
 
 export const MAX_MOVES = 256;
-const HEADER_BUDGET = 256;
+const HEADER_BUDGET = LIMIT * (256 + 2 * LINE_NAME_LIMIT);
 const MOVE_BUDGET = COMMENT_LIMIT + NAG_LIMIT * ' $255'.length + 48;
 export const PGN_LIMIT = HEADER_BUDGET + MAX_MOVES * MOVE_BUDGET;
 
-function gameText(position: string, text: string) {
+function nameTags(names: readonly (string | undefined)[]) {
+  return names
+    .map((name, index) => {
+      if (!name) return '';
+      const escaped = name.replaceAll(/["\\]/g, '\\$&');
+      return '[GamezillaLine' + (index + 1) + ' "' + escaped + '"]\n';
+    })
+    .join('');
+}
+
+function gameText(position: string, text: string, tags: string) {
   const setup = position === START ? '' : `[SetUp "1"]\n[FEN "${position}"]\n`;
-  return `${setup}[Result "*"]\n\n${text} *`;
+  return `${setup}${tags}[Result "*"]\n\n${text} *`;
 }
 
 function annotated(san: string, note?: MoveNote) {
@@ -158,6 +170,7 @@ function readTags(source: string) {
   if (!position) return null;
   return {
     position,
+    tags,
     body: source.slice(offset),
     result: tags.get('Result'),
     event: tags
@@ -224,9 +237,11 @@ type Branch = {
   children: Map<string, Branch>;
   move: string;
   numberBlack: boolean;
+  variation?: Entry;
 };
 
-function renderMoves(root: Branch) {
+function renderMoves(root: Branch, mainLine: Entry) {
+  const names = [mainLine.lineName];
   const pending: (Branch | string)[] = [root];
   const output: string[] = [];
   const maxTokens = 1 + MAX_MOVES + 2 * LIMIT;
@@ -237,6 +252,7 @@ function renderMoves(root: Branch) {
       continue;
     }
     if (!node) break;
+    if (node.variation) names.push(node.variation.lineName);
     const [main, ...others] = node.children.values();
     if (!main) continue;
     const number = moveNumber(node.fen);
@@ -246,7 +262,7 @@ function renderMoves(root: Branch) {
     for (const other of others.reverse())
       pending.push(')', other, ' (' + number + ' ' + other.move);
   }
-  return pending.length ? null : output.join('').trimStart();
+  return pending.length ? null : { moves: output.join('').trimStart(), names };
 }
 
 export function savedBranches(book: readonly Entry[], position: string) {
@@ -273,7 +289,10 @@ function addLine(nodes: Branch[], line: Entry, notes: Notes) {
         numberBlack: !!note?.comment,
       };
       const first = parent.children.values().next().value;
-      if (first) first.numberBlack = true;
+      if (first) {
+        first.numberBlack = true;
+        child.variation = line;
+      }
       parent.children.set(action, child);
       nodes.push(child);
     }
@@ -284,7 +303,7 @@ function addLine(nodes: Branch[], line: Entry, notes: Notes) {
 
 function renderTree(position: string, lines: readonly Entry[]) {
   const index = indexNotes(lines);
-  if (!index) return null;
+  if (!index || !lines[0]) return null;
   const root: Branch = {
     fen: position,
     children: new Map(),
@@ -295,10 +314,10 @@ function renderTree(position: string, lines: readonly Entry[]) {
   for (const line of lines) {
     if (!addLine(nodes, line, notesFor(line, index))) return null;
   }
-  const moves = renderMoves(root);
-  if (!moves) return null;
+  const tree = renderMoves(root, lines[0]);
+  if (!tree) return null;
   return {
-    moves,
+    ...tree,
     count: nodes.length - 1,
     leaves: nodes.filter((node) => !node.children.size).length,
   };
@@ -314,7 +333,10 @@ export function exportVariations(
   return exportStudy(lines);
 }
 
-export function exportStudy(book: readonly Entry[]): string | null {
+export function exportStudy(
+  book: readonly Entry[],
+  names: 'private' | 'include' = 'private'
+): string | null {
   if (!isBook(book)) return null;
   const branches = book.filter((entry) => entry.result === 'branch');
   if (!branches.length) return null;
@@ -332,7 +354,8 @@ export function exportStudy(book: readonly Entry[]): string | null {
     if (!tree || tree.leaves !== lines.length || tree.count > remaining)
       return null;
     remaining -= tree.count;
-    games.push(gameText(position, tree.moves));
+    const tags = names === 'include' ? nameTags(tree.names) : '';
+    games.push(gameText(position, tree.moves, tags));
   }
   const text = games.join('\n\n');
   return text.length <= PGN_LIMIT ? text : null;
@@ -353,6 +376,24 @@ function opening(moves: NotedMove[]) {
   return first.join(' ');
 }
 
+function gameEntries(
+  position: string,
+  lines: Line[],
+  tags: Map<string, string>
+) {
+  const entries = lines.map((line) => toEntry(position, line));
+  for (const [key, value] of tags) {
+    if (!key.startsWith('GamezillaLine')) continue;
+    if (!/^GamezillaLine[1-9]\d*$/.test(key)) return null;
+    const index = Number(key.slice('GamezillaLine'.length)) - 1;
+    const entry = entries[index];
+    const lineName = value.replaceAll(/\\(["\\])/g, '$1');
+    if (!entry || !validLineName(lineName)) return null;
+    entries[index] = { ...entry, lineName };
+  }
+  return entries;
+}
+
 export function parseGames(source: string): PgnGame[] | null {
   if (source.length > PGN_LIMIT) return null;
   let text = source.trim();
@@ -366,11 +407,13 @@ export function parseGames(source: string): PgnGame[] | null {
     if (!parsed) return null;
     const lines = parseLines(game.position, parsed.moves, budget);
     if (!lines?.[0] || lines.length > remaining) return null;
+    const entries = gameEntries(game.position, lines, game.tags);
+    if (!entries) return null;
     remaining -= lines.length;
     games.push({
       event: game.event,
       opening: opening(lines[0].moves),
-      entries: lines.map((line) => toEntry(game.position, line)),
+      entries,
     });
     if (!parsed.next) return games;
     text = parsed.next;

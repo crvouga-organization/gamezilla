@@ -47,7 +47,7 @@ import {
   tactics,
   trace,
 } from './study-lines';
-import { COMMENT_LIMIT, indexNotes, NAG_LIMIT } from './study-notes';
+import { COMMENT_LIMIT, NAG_LIMIT } from './study-notes';
 import {
   exportLine,
   exportStudy,
@@ -379,8 +379,8 @@ function loadStudy(
 ) {
   const main = lines?.[0];
   if (!lines || !main) return 'invalid';
-  if (!indexNotes([...props.book.entries(), ...lines])) return 'conflict';
-  if (!props.book.importLines(lines)) return 'full';
+  const problem = props.book.importStudy(lines);
+  if (problem) return problem;
   props.open(analysis(main.position, main.actions));
   return undefined;
 }
@@ -391,13 +391,15 @@ function problemText(problem: PgnProblem) {
   if (problem === 'line')
     return t`This line could not be exported. Check the starting position and moves.`;
   if (problem === 'export')
-    return t`The saved variations exceed the PGN limits or contain an invalid move. Export individual lines instead. Nothing was changed.`;
+    return t`The saved variations exceed ${MAX_MOVES} half-moves in total or contain an invalid move. Export a starting position or individual lines. Nothing was changed.`;
+  if (problem === 'name')
+    return t`A line name conflicts with another name or belongs to a shorter version of a saved line. Check the GamezillaLine tags or choose other games. Nothing was saved.`;
   if (problem === 'full')
     return t`Import fewer lines or remove saved lines to make room. Nothing was saved.`;
   if (problem === 'conflict')
     return t`A move has conflicting comments or symbols. Edit the PGN or the saved note and try again. Nothing was saved.`;
   return problem
-    ? t`Check each game’s starting position, move numbers, SAN moves, variations, comments and result. Import up to ${MAX_MOVES} half-moves across all games and variations. Nothing was saved.`
+    ? t`Check each game’s starting position, move numbers, SAN moves, variations, line names, comments and result. Import up to ${MAX_MOVES} half-moves across all games and variations. Nothing was saved.`
     : undefined;
 }
 
@@ -432,23 +434,30 @@ function StudyExports(props: {
           }
         />
       </Show>
-      <Show
-        when={book
-          .entries()
-          .some(
-            (line) =>
-              line.result === 'branch' && line.position !== state.line.position
-          )}
-      >
+      <Show when={book.entries().some((line) => line.result === 'branch')}>
         <Action
           label={t`Export entire study`}
           disabled={props.disabled}
           run={() => props.write(exportStudy(book.entries()))}
         />
+        <Show when={book.entries().some((line) => line.lineName)}>
+          <Action
+            purpose="alternative"
+            label={t`Export entire study with line names`}
+            disabled={props.disabled}
+            run={() => props.write(exportStudy(book.entries(), 'include'))}
+          />
+          <Narrative purpose="metadata">
+            <Trans>
+              Only the export with line names includes them. Anyone with that
+              PGN can read the names. Other chess apps may ignore these tags.
+            </Trans>
+          </Narrative>
+        </Show>
         <Narrative purpose="metadata">
           <Trans>
-            One game per starting position, including comments and symbols. Line
-            names and practice results stay private.
+            One game per starting position, including variations, comments and
+            symbols. Practice results and review dates stay private.
           </Trans>
         </Narrative>
       </Show>

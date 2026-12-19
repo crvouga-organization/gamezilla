@@ -156,7 +156,7 @@ function LineName(props: {
         initial
         onEdit={setDraft}
         onSubmit={save}
-        help={t`Names stay in your library and are left out of PGN exports.`}
+        help={t`Names stay private unless you export the entire study with line names.`}
       />
       <Section purpose="tools">
         <Action

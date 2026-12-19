@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
+import { LIMIT, LINE_NAME_LIMIT } from '../src/study-book';
 import { START } from '../src/study-lines';
-import { exportStudy, importPgn } from '../src/study-pgn';
+import { COMMENT_LIMIT } from '../src/study-notes';
+import { exportStudy, importPgn, MAX_MOVES, PGN_LIMIT } from '../src/study-pgn';
 import { branch, note } from './study-fixture';
 
 const blitz = [
@@ -104,4 +106,59 @@ test('a malformed tail invalidates the whole paste even after a complete last ga
     '1.d4 **',
   ])
     expect(importPgn(blitz + '\r\n\r\n' + tail)).toBeNull();
+});
+
+test('opt-in names follow nested PGN variations in render order and restart per game', () => {
+  const black = START.replace(' w ', ' b ').replace(/1$/, '17');
+  const lines = [
+    { ...branch('e2e4', 'e7e5'), lineName: 'King’s "Pawn" \\ Centre' },
+    { ...branch('e2e4', 'c7c5'), lineName: 'Sicilian' },
+    { ...branch('d7d5'), position: black, lineName: 'Black [17]' },
+    branch('d2d4', 'd7d5'),
+    { ...branch('d2d4', 'g8f6'), lineName: 'Indian {defence}' },
+    { ...branch('c2c4'), lineName: 'English' },
+  ];
+  const output = exportStudy(lines, 'include');
+  expect(output).toContain('[GamezillaLine1 "King’s \\"Pawn\\" \\\\ Centre"]');
+  expect(output).toContain('[GamezillaLine3 "Indian {defence}"]');
+  expect(output).toContain('[GamezillaLine1 "Black [17]"]');
+  expect(output).toContain(
+    '1. e4 (1. d4 d5 (1... Nf6)) (1. c4) 1... e5 (1... c5)'
+  );
+  const restored = importPgn(output ?? '');
+  expect(restored).toHaveLength(lines.length);
+  for (const line of lines) expect(restored).toContainEqual(line);
+  expect(exportStudy(restored ?? [], 'include')).toBe(output);
+  expect(exportStudy(lines)).not.toContain('GamezillaLine');
+});
+
+test('invalid or unmatched name tags reject the whole collection', () => {
+  for (const tag of [
+    '[GamezillaLine0 "Invalid"]',
+    '[GamezillaLine2 "Missing variation"]',
+    '[GamezillaLine1 "   "]',
+    '[GamezillaLine1 "' + 'x'.repeat(LINE_NAME_LIMIT + 1) + '"]',
+    '[GamezillaLine1 "First"]\n[GamezillaLine1 "Second"]',
+  ]) {
+    expect(importPgn('1.e4 *\n' + tag + '\n1.d4 *')).toBeNull();
+  }
+});
+
+test('all 48 games with escaped names and 256 fully annotated moves fit the transfer field', () => {
+  const moves = ['g1f3', 'g8f6', 'f3g1', 'f6g8', 'e2e4', 'e7e5'];
+  const full = note('x'.repeat(COMMENT_LIMIT), 250, 251, 252, 253, 254, 255);
+  const book = Array.from({ length: LIMIT }, (_, i) => {
+    const length =
+      Math.floor(MAX_MOVES / LIMIT) + Number(i < MAX_MOVES % LIMIT);
+    const actions = moves.slice(0, length);
+    return {
+      ...branch(...actions),
+      position: START.replace(/1$/, String(5000000000000000 + i)),
+      lineName: '"'.repeat(LINE_NAME_LIMIT),
+      notes: Object.fromEntries(actions.map((_, ply) => [ply + 1, full])),
+    };
+  });
+  const output = exportStudy(book, 'include');
+  expect(output?.length).toBeLessThanOrEqual(PGN_LIMIT);
+  expect(importPgn(output ?? '')).toEqual(book);
 });

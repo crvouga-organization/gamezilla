@@ -233,9 +233,7 @@ const studyCodec: KvStateCodec<readonly Entry[]> = {
 };
 
 export function sameLine(a: StudyPath, b: StudyPath): boolean {
-  return (
-    a.position === b.position && a.actions.join(' ') === b.actions.join(' ')
-  );
+  return a.actions.length === b.actions.length && startsWith(a, b);
 }
 
 export function startsWith(path: StudyPath, prefix: StudyPath): boolean {
@@ -246,11 +244,7 @@ export function startsWith(path: StudyPath, prefix: StudyPath): boolean {
 }
 
 function insert(book: readonly Entry[], entry: Entry): readonly Entry[] {
-  if (
-    entry.result === 'branch' &&
-    book.some((item) => item.result === 'branch' && startsWith(item, entry))
-  )
-    return book;
+  if (entry.result === 'branch' && covers(book, entry)) return book;
   const keep = book.filter((item) => {
     if (entry.result === 'branch')
       return item.result !== 'branch' || !startsWith(entry, item);
@@ -275,10 +269,7 @@ function retainNames(book: readonly Entry[], next: readonly Entry[]) {
 function combine(book: readonly Entry[], lines: readonly Entry[]) {
   const index = indexNotes([...book, ...lines]);
   if (!index) return null;
-  const inserted = lines.reduceRight<readonly Entry[]>(
-    (current, line) => insert(current, line),
-    book
-  );
+  const inserted = lines.reduceRight<readonly Entry[]>(insert, book);
   const next = retainNames(book, inserted);
   if (!index.size) return next;
   const merged = next.map((entry) =>
@@ -467,35 +458,48 @@ function useStudyStorage() {
       ...book.slice(last.index),
     ]);
   };
-  return {
-    write,
-    ...storage,
-    remove,
-    undoRemoval,
-    lastRemoved,
-  };
+  return { write, ...storage, remove, undoRemoval, lastRemoved };
+}
+
+function importNames(book: readonly Entry[], lines: readonly Entry[]) {
+  let next = book;
+  for (const line of lines) {
+    if (!line.lineName) continue;
+    const index = next.findIndex(
+      (item) => item.result === 'branch' && sameLine(item, line)
+    );
+    const saved = next[index];
+    if (saved?.lineName === line.lineName) continue;
+    if (!saved || saved.lineName) return null;
+    next = next.with(index, { ...saved, lineName: line.lineName });
+  }
+  return next;
 }
 
 export function useStudyBook() {
   const clock = useClock();
   const { write, latestEntries, ...storage } = useStudyStorage();
   const { entries } = storage;
+  function importStudy(lines: readonly Entry[]) {
+    const current = latestEntries();
+    if (!isBook(lines)) return 'invalid';
+    const next = combine(current, lines);
+    if (!next) return 'conflict';
+    if (
+      ![...current, ...lines].every((item) =>
+        item.result === 'branch' ? covers(next, item) : next.includes(item)
+      )
+    )
+      return 'full';
+    const named = importNames(next, lines);
+    if (!named) return 'name';
+    if (named !== current) write(named);
+    return undefined;
+  }
   return {
     ...storage,
-    importLines: (lines: readonly Entry[]) => {
-      const current = latestEntries();
-      if (!isBook(lines)) return false;
-      const next = combine(current, lines);
-      if (
-        !next ||
-        ![...current, ...lines].every((item) =>
-          item.result === 'branch' ? covers(next, item) : next.includes(item)
-        )
-      )
-        return false;
-      if (next !== current) write(next);
-      return true;
-    },
+    importStudy,
+    importLines: (lines: readonly Entry[]) => !importStudy(lines),
     train: (path: StudyPath, side: TrainingSide, status: Outcome) => {
       const current = latestEntries();
       const match = current.find(

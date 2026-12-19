@@ -405,3 +405,82 @@ test('editing the paste invalidates the preview and a malformed final game block
   expect(restored.book.entries()).toEqual([]);
   restored.close();
 });
+
+test('named study transfer preserves notes and local practice progress without sharing it', async () => {
+  const kv = chessSavedKv({});
+  const seed = await session(kv);
+  const lines = importPgn(
+    '1.e4! {Centre} e5 (1...c5 $14 {Reply}) *\n' + custom
+  );
+  if (!lines?.[1]) throw new Error('Missing variation');
+  const named = lines.map((line, i) => ({ ...line, lineName: 'Plan ' + i }));
+  expect(seed.book.importLines(named)).toBe(true);
+  seed.book.train(lines[1], 'black', 'mastered');
+  seed.book.save({ ...branch('d2d4'), result: 'solved' });
+  flush();
+  const before = seed.book.entries();
+  seed.close();
+  let pasted = '';
+  const from = await importer(kv, async (text) => {
+    pasted = text;
+  });
+  try {
+    from.click('Export entire study with line names');
+    from.click('Copy PGN');
+    await from.view.findByText('PGN copied.');
+    expect(importPgn(pasted)).toEqual(named);
+    expect(pasted).not.toMatch(/mastered|solved|schedule|training/);
+    expect(
+      from.view.getByRole('button', {
+        name: 'Export entire study with line names',
+      })
+    ).toBeDisabled();
+    from.click('Import and analyze');
+  } finally {
+    from.view.unmount();
+  }
+  const source = await session(kv);
+  expect(source.book.entries()).toEqual(before);
+  source.close();
+
+  const fresh = chessSavedKv({});
+  const to = await importer(fresh);
+  try {
+    to.load(pasted, 'Preview games');
+    to.click('Import selected games');
+    await to.open();
+    expect(to.view.getByText('Jump to a move in Plan 0')).toBeVisible();
+    to.click('Export entire study with line names');
+    expect(to.field()).toHaveValue(pasted);
+  } finally {
+    to.view.unmount();
+  }
+  const restored = await session(fresh);
+  expect(restored.book.entries()).toEqual(named);
+  restored.close();
+});
+
+test('a name conflict leaves every game and the paste intact, even for a single starting position', async () => {
+  const kv = chessSavedKv({});
+  const seed = await session(kv);
+  const original = { ...branch('e2e4'), lineName: 'Local' };
+  expect(seed.book.importLines([original])).toBe(true);
+  flush();
+  seed.close();
+  const { click, view, field, load } = await importer(kv);
+  try {
+    click('Export entire study with line names');
+    expect(field()).toHaveValue(
+      '[GamezillaLine1 "Local"]\n[Result "*"]\n\n1. e4 *'
+    );
+    const paste = custom + '\n[GamezillaLine1 "Other"]\n1.e4 {New note} *';
+    load(paste);
+    expect(view.getByText(/A line name conflicts/)).toBeVisible();
+    expect(field()).toHaveValue(paste);
+  } finally {
+    view.unmount();
+  }
+  const restored = await session(kv);
+  expect(restored.book.entries()).toEqual([original]);
+  restored.close();
+});
