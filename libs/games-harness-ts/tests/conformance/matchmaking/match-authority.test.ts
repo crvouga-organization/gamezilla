@@ -36,20 +36,18 @@ function refusesWrongStaleAndLateMoves(game: TurnHarnessGame): void {
     const people = roster.people;
     let match = roster.match;
     const id = match.id;
-    expect(
-      await command(s, personAt(people, 1), {
-        gameId: id,
-        revision: 0,
-        uci: opening,
-        requestId: 'wrong-turn',
-      })
-    ).toBe(false);
     const first = {
       gameId: id,
       revision: 0,
       uci: opening,
       requestId: 'first',
     };
+    expect(
+      await command(s, personAt(people, 1), {
+        ...first,
+        requestId: 'wrong-turn',
+      })
+    ).toBe(false);
     expect(await command(s, personAt(people, 0), first)).toBe(true);
     expect(await command(s, personAt(people, 0), first)).toBe(true);
     match = await agreed(s, people);
