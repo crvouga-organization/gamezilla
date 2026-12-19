@@ -156,3 +156,31 @@ test('bots use limited rounds from public information and complete a replayable 
   expect(state.spent?.black).toHaveLength(3);
   expect(rules.replay(state.actions, state.actions.length)).toBe(position);
 });
+
+test('radar spends one power and reveals only an aggregate around the shot', () => {
+  expect(resolveBattleshipShot('bs:1:', 'radar/g2', fleets)).toBeNull();
+  const hit = fire(combo, 'radar/g2');
+  expect(hit.position).toBe('bs:2:combo:combo/radar/g2:hit@3');
+  expect(hit.turn).toBe('white');
+  expect(resolveBattleshipShot(hit.position, 'radar/f2', fleets)).toBeNull();
+  expect(rules.legal(hit.position)).toContain('f2');
+  expect(rules.play(combo, 'combo/radar/a1:miss@4', '', [])).toBeNull();
+  expect(rules.play(combo, 'combo/radar/g2:hit@0', '', [])).toBeNull();
+  expect(rules.play(combo, 'combo/radar/g2:hit', '', [])).toBeNull();
+});
+test('a zero scan clips at corners and keeps inferred water out of later salvos', () => {
+  const opening = encodeBattleshipPosition([], 'salvo-arcade');
+  const first = fire(opening, 'radar/a1');
+  expect(first.turn).toBe('black');
+  const next = fire(first.position, 'radar/j10');
+  const battle = decodeBattleshipPosition(next.position);
+  expect(battle.shots.white).toEqual([
+    { cell: 'a1', outcome: 'miss', contacts: 0 },
+  ]);
+  expect(rules.replay(battle.actions, 2)).toBe(next.position);
+  expect(rules.legal(next.position)).not.toContain('row/b2');
+  expect(rules.legal(next.position)).toContain('row/c2');
+  expect(
+    resolveBattleshipShot(next.position, 'salvo/b2+c2+d2+e2+f2', fleets)
+  ).toBeNull();
+});
