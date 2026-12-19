@@ -110,6 +110,7 @@ type Position = Pick<
       }
     | {
         activity: 'study' | 'practice';
+        variantStudy?: boolean | undefined;
         candidates: readonly { from: Square; to: Square }[];
         interactive: boolean;
         onMove: NonNullable<ChessBoardProps['onMove']>;
@@ -212,6 +213,7 @@ export function ChessPosition(props: Position): JSX.Element {
     <ChessBoard
       fen={props.fen}
       fenSyncKey={props.fenSyncKey}
+      variantStudy={props.activity === 'study' && props.variantStudy}
       orientation={props.orientation}
       interactive={acceptsInput(props, seat())}
       onBrowse={props.onBrowse}

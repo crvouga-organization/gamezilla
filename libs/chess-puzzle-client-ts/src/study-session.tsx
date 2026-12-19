@@ -4,6 +4,7 @@ import {
   isDrawnPosition,
   positionStatus,
 } from '@pkgs/chess-rules-shared-ts/moves';
+import { type Variant, variantLine } from '@pkgs/chess-rules-shared-ts/variant';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
@@ -13,6 +14,7 @@ import { play, type StudyMove, squares, trace } from './study-lines';
 
 export type Session = {
   readonly run?: Run;
+  readonly variant?: Variant | undefined;
   readonly line: PracticeLine;
   readonly practice: boolean;
   readonly resume?: boolean;
@@ -41,7 +43,9 @@ function useLineState(session: Session, book: StudyBook) {
     actions: moves().map((m) => m.uci),
   });
   const choices = createMemo(() =>
-    session.practice ? [] : continuations(book.entries(), path(), fen())
+    session.practice || session.variant
+      ? []
+      : continuations(book.entries(), path(), fen())
   );
   const replace = (next: readonly StudyMove[]) => {
     setMoves(next);
@@ -50,7 +54,7 @@ function useLineState(session: Session, book: StudyBook) {
   const append = (move: StudyMove) => {
     const next = [...moves(), move];
     setMoves(next);
-    if (!session.practice)
+    if (!session.practice && !session.variant)
       book.save({
         position: line.position,
         actions: next.map((m) => m.uci),
@@ -207,10 +211,26 @@ function useDrill(state: LineState, book: StudyBook, practice: boolean) {
 export function useStudySession(session: Session, book: StudyBook) {
   const state = useLineState(session, book);
   const drill = useDrill(state, book, session.practice);
+  const variant = session.variant;
+  const outcome = createMemo(() =>
+    variant
+      ? variantLine(session.line.position, state.path().actions, variant)
+      : null
+  );
+  const interactive = () => drill.interactive() && !outcome()?.result;
+  const attempt = (action: string) => {
+    if (interactive()) drill.attempt(action);
+  };
   return {
     ...state,
-    status: createMemo(() => situation(state.fen())),
+    variant,
+    outcome,
+    status: createMemo(() =>
+      variant ? variantStatus(outcome()?.result) : situation(state.fen())
+    ),
     ...drill,
+    interactive,
+    attempt,
     practice: session.practice,
     browse: (direction: 'back' | 'start' | 'forward' | 'end') => {
       if (direction === 'start' || (direction === 'back' && session.practice)) {
@@ -223,9 +243,15 @@ export function useStudySession(session: Session, book: StudyBook) {
         return;
       }
       const next = state.choices()[0];
-      if (next) drill.attempt(next.uci);
+      if (next) attempt(next.uci);
     },
   };
 }
 
 export type StudyState = ReturnType<typeof useStudySession>;
+
+function variantStatus(result: 'w' | 'b' | 'draw' | null | undefined) {
+  if (result === 'w') return t`White wins`;
+  if (result === 'b') return t`Black wins`;
+  return result === 'draw' ? t`Draw` : '';
+}

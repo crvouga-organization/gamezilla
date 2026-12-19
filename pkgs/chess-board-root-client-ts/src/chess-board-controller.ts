@@ -218,7 +218,7 @@ function createModel(args: {
     onMove: (m) => props.onMove?.(m),
   });
   return createChessBoardModel({
-    game: untrack(() => new ChessGame(props.fen)),
+    game: untrack(() => new ChessGame(props.fen, props.variantStudy)),
     fen: () => props.fen,
     fenSyncKey: () => props.fenSyncKey,
     interactive: () =>

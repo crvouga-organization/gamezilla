@@ -30,7 +30,12 @@ import {
   type StudyState,
   useStudySession,
 } from './study-session';
-import { StudyTools } from './study-tools';
+import {
+  StudyTools,
+  VariantControls,
+  VariantStatus,
+  variantName,
+} from './study-tools';
 
 type StudyProps = {
   readonly open: (session: Session) => void;
@@ -63,6 +68,7 @@ function StudyBoard(props: {
     <ChessPosition
       activity={s.practice ? 'practice' : 'study'}
       preferences={look}
+      variantStudy={!!s.variant}
       fen={s.fen()}
       fenSyncKey={s.revision()}
       orientation={s.flipped() ? 'black' : 'white'}
@@ -93,6 +99,7 @@ function StudyStatus(props: { state: StudyState }): JSX.Element {
   return (
     <Section purpose="announcement">
       <Narrative purpose="instruction">{message()}</Narrative>
+      <VariantStatus state={s} />
       <Narrative purpose="metadata">
         {s.practice
           ? s.done()
@@ -148,6 +155,10 @@ function DrillControls(props: ActiveProps): JSX.Element {
 
 function BranchControls(props: ActiveProps): JSX.Element {
   const s = props.state;
+  if (s.variant)
+    return (
+      <VariantControls state={s} leave={() => props.open(analysis(s.fen()))} />
+    );
   const train = (reply: boolean) => {
     const path = s.path();
     const line = {
@@ -352,9 +363,12 @@ function StudyAside(props: ActiveProps): JSX.Element {
         <StudyTools
           state={s}
           load={(line) => {
-            if (line.actions.length)
+            if (!line.variant && line.actions.length)
               props.book.save({ ...line, result: 'branch' });
-            props.open(analysis(line.position, line.actions));
+            props.open({
+              ...analysis(line.position, line.actions),
+              variant: line.variant,
+            });
           }}
         />
       </Show>
@@ -374,20 +388,23 @@ function StudyAside(props: ActiveProps): JSX.Element {
 function Workspace(
   props: StudyProps & { session: Session; onExit: () => void }
 ): JSX.Element {
-  const run = props.session.run;
-  if (run)
+  if (props.session.run)
     return (
       <Challenge
         options={props}
         session={props.session}
-        run={run}
+        run={props.session.run}
         exit={props.onExit}
         board={(state, locked) => <StudyBoard state={state} locked={locked} />}
       />
     );
   const s = useStudySession(props.session, props.book);
   return (
-    <GameActivity activity="study" name={s.line.title} finish={props.onExit}>
+    <GameActivity
+      activity="study"
+      name={s.variant ? variantName(s.variant) : s.line.title}
+      finish={props.onExit}
+    >
       <GuidedPlay
         task="study"
         objective={<StudyStatus state={s} />}

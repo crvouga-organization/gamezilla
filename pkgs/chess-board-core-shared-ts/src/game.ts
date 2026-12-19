@@ -217,16 +217,16 @@ function playOnChess(chess: Chess, m: MoveInput): ChessJsMove {
   }
 }
 
-function statusOf(chess: Chess, hasLegalMoves: boolean) {
+function statusOf(chess: Chess, hasLegalMoves: boolean, variantStudy: boolean) {
   const inCheck = chess.inCheck();
   const isCheckmate = inCheck && !hasLegalMoves;
   const isStalemate = !inCheck && !hasLegalMoves;
   const isDraw =
     !isCheckmate &&
     (isStalemate ||
-      chess.isInsufficientMaterial() ||
+      (!variantStudy && chess.isInsufficientMaterial()) ||
       chess.isDrawByFiftyMoves() ||
-      chess.isThreefoldRepetition());
+      (!variantStudy && chess.isThreefoldRepetition()));
   return {
     inCheck,
     isCheckmate,
@@ -239,7 +239,7 @@ function statusOf(chess: Chess, hasLegalMoves: boolean) {
 function snapshotOf(
   chess: Chess,
   lastMove: Move | null,
-  hasLegalMoves: boolean,
+  status: { hasLegalMoves: boolean; variantStudy: boolean },
   position: Position = positionFromChess(chess)
 ): ChessGameSnapshot {
   return {
@@ -247,7 +247,7 @@ function snapshotOf(
     turn: chess.turn(),
     position,
     lastMove,
-    ...statusOf(chess, hasLegalMoves),
+    ...statusOf(chess, status.hasLegalMoves, status.variantStudy),
   };
 }
 
@@ -256,14 +256,17 @@ export class ChessGame {
   private snapshot: ChessGameSnapshot;
   private readonly listeners = new Set<() => void>();
 
-  constructor(initialFen?: string) {
+  constructor(
+    initialFen?: string,
+    private readonly variantStudy = false
+  ) {
     this.chess = new Chess(
       initialFen !== undefined && validateFen(initialFen).ok
         ? initialFen
         : undefined
     );
     this.destinations = allDestinationsFrom(this.chess);
-    this.snapshot = snapshotOf(this.chess, null, this.destinations.size > 0);
+    this.snapshot = snapshotOf(this.chess, null, this.conditions());
   }
 
   getSnapshot = (): ChessGameSnapshot => this.snapshot;
@@ -275,11 +278,16 @@ export class ChessGame {
     };
   };
 
+  private conditions() {
+    return {
+      hasLegalMoves: this.destinations.size > 0,
+      variantStudy: this.variantStudy,
+    };
+  }
+
   private commit(lastMove: Move | null, position?: Position): void {
     this.destinations = allDestinationsFrom(this.chess);
-    this.publish(
-      snapshotOf(this.chess, lastMove, this.destinations.size > 0, position)
-    );
+    this.publish(snapshotOf(this.chess, lastMove, this.conditions(), position));
   }
 
   private publish(snapshot: ChessGameSnapshot): void {

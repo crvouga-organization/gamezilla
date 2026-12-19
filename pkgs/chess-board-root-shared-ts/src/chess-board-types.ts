@@ -16,6 +16,7 @@ export type ChessBoardArrival = {
 };
 
 export type ChessBoardProps = {
+  variantStudy?: boolean | undefined;
   /**
    * Position FEN. When provided with optional `fenSyncKey`, re-syncs the local
    * rules instance on change. Moves still apply locally (optimistically) so

@@ -7,6 +7,7 @@ import {
   readNotation,
   writePgn,
 } from '@pkgs/chess-rules-shared-ts/notation';
+import type { Variant } from '@pkgs/chess-rules-shared-ts/variant';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { ResponseField } from '@pkgs/ui-semantic-client-ts/semantic-field';
@@ -44,7 +45,7 @@ function Exchange(props: Tools) {
         invalid={invalid()}
         error={
           invalid()
-            ? t`Use a valid position or a standard game of up to ${MAX_PLIES} half-moves.`
+            ? t`Use a valid position or a supported game of up to ${MAX_PLIES} half-moves.`
             : undefined
         }
         help={t`Paste a game or position to load it. Export fills this field for copying.`}
@@ -60,7 +61,11 @@ function Exchange(props: Tools) {
           scope="item"
           purpose="alternative"
           label={t`Export PGN`}
-          run={() => edit(writePgn(props.state.path()))}
+          run={() =>
+            edit(
+              writePgn({ ...props.state.path(), variant: props.state.variant })
+            )
+          }
         />
         <Action
           scope="item"
@@ -131,12 +136,14 @@ export function StudyTools(props: Tools) {
   return (
     <Section purpose="actions">
       <Section purpose="tools">
-        <Action
-          scope="item"
-          purpose="alternative"
-          label={engine() ? t`Hide engine` : t`Show engine`}
-          run={() => toggleEngine((v) => !v)}
-        />
+        <Show when={!props.state.variant}>
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={engine() ? t`Hide engine` : t`Show engine`}
+            run={() => toggleEngine((v) => !v)}
+          />
+        </Show>
         <Action
           scope="item"
           purpose="alternative"
@@ -144,12 +151,15 @@ export function StudyTools(props: Tools) {
           run={() => toggleExchange((v) => !v)}
         />
       </Section>
-      <Show when={opening()}>
+      <Show when={!props.state.variant && opening()}>
         {(entry) => (
           <Narrative purpose="label">
             {entry().code} · {entry().name}
           </Narrative>
         )}
+      </Show>
+      <Show when={!props.state.variant}>
+        <VariantPicker state={props.state} load={props.load} />
       </Show>
       <Show when={engine()}>
         <Variations state={props.state} />
@@ -158,5 +168,67 @@ export function StudyTools(props: Tools) {
         <Exchange state={props.state} load={props.load} />
       </Show>
     </Section>
+  );
+}
+
+export function variantName(variant: Variant) {
+  return variant === 'Three-check' ? t`Three-Check` : t`King of the Hill`;
+}
+function VariantPicker(props: Tools) {
+  const begin = (variant: Variant) =>
+    props.load({ position: props.state.fen(), actions: [], variant });
+  return (
+    <Section purpose="actions">
+      <Narrative purpose="label">{t`Play both sides from this position`}</Narrative>
+      <Section purpose="tools">
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={variantName('King of the Hill')}
+          run={() => begin('King of the Hill')}
+        />
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={variantName('Three-check')}
+          run={() => begin('Three-check')}
+        />
+      </Section>
+    </Section>
+  );
+}
+export function VariantStatus(props: { state: StudyState }) {
+  return (
+    <Show when={props.state.outcome()}>
+      {(outcome) => (
+        <Section purpose="actions">
+          <Narrative purpose="label">
+            {outcome().variant === 'King of the Hill'
+              ? t`Reach d4, e4, d5 or e5 with your king, or checkmate.`
+              : t`Checks · White ${outcome().checks.w}/3 · Black ${outcome().checks.b}/3`}
+          </Narrative>
+          <Narrative purpose="metadata">{t`Local play. Export PGN in My lines to keep this game.`}</Narrative>
+        </Section>
+      )}
+    </Show>
+  );
+}
+export function VariantControls(props: {
+  state: StudyState;
+  leave: () => void;
+}) {
+  return (
+    <>
+      <Action
+        label={t`Undo move`}
+        disabled={!props.state.moves().length}
+        run={() => props.state.browse('back')}
+      />
+      <Action
+        purpose="alternative"
+        label={t`Standard study`}
+        run={props.leave}
+      />
+    </>
   );
 }
