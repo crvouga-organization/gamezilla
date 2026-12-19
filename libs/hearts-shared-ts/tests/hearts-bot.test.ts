@@ -29,3 +29,15 @@ describe('heartsBots', () => {
     expect(choice).toBe('TS');
   });
 });
+test('hard takes a heart from the only player with points to stop a sweep', () => {
+  const state = encodeHearts({
+    deal: 1,
+    phase: 'play',
+    lead: 0,
+    plays: ['2C', '3C', '4C', 'AC', 'AS', 'QS', '2S', '3S', '7H', '3H', '4H'],
+    scores: [0, 0, 0, 0],
+    last: null,
+  });
+  expect(heartsBots.choose(state, 'hard', () => 0, '2H8HAH')).toBe('8H');
+  expect(heartsBots.choose(state, 'medium', () => 0, '2H8HAH')).toBe('2H');
+});

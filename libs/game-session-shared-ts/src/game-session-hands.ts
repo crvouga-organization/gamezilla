@@ -58,6 +58,19 @@ const handsSchema = z.record(
   z
     .object({
       hidden: hiddenSchema.optional(),
+      choices: z
+        .array(
+          z
+            .object({
+              ply: z.number().int().nonnegative(),
+              side: z.enum(GAME_SESSION_SIDES),
+              person: z.string(),
+              hand: handSchema,
+              commitment: z.string().min(1).max(256),
+            })
+            .strict()
+        )
+        .optional(),
       hands: z
         .object({
           white: handSchema,
@@ -118,6 +131,48 @@ export function reduceGameSessionHand(
       },
     }),
   };
+}
+
+export function rememberPrivateChoice(
+  state: RoomState,
+  event: {
+    readonly gameId: string;
+    readonly side: GameSessionSide;
+    readonly person: string;
+    readonly ply: number;
+    readonly commitment: string;
+  }
+): RoomState {
+  if (!event.person) return state;
+  const all = GameSessionHandsAttr.from(state);
+  const game = all[event.gameId];
+  const hand = game?.hands[event.side];
+  if (!game || !hand) return state;
+  const { side, person, ply, commitment } = event;
+  const previous = (game.choices ?? []).filter(
+    (entry) => entry.side !== side || entry.ply !== ply
+  );
+  const choices = [...previous, { side, person, ply, hand, commitment }];
+  return {
+    ...state,
+    ...GameSessionHandsAttr({ ...all, [event.gameId]: { ...game, choices } }),
+  };
+}
+
+export function ownPrivateChoices(
+  all: GameSessionHands,
+  game: GameSession,
+  person: string
+) {
+  const side = gameSessionPersonSide(game, person);
+  return (all[game.id]?.choices ?? [])
+    .filter((entry) => entry.person === person && entry.side === side)
+    .map(({ hand, commitment, ply, side }) => ({
+      hand,
+      commitment,
+      ply,
+      side,
+    }));
 }
 
 export function keptGameSessionHands(

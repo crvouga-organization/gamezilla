@@ -1,6 +1,13 @@
 import { expect, test } from 'bun:test';
 import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
-import { battleshipCompanionTip } from '../src/battleship-companion';
+import {
+  battleshipRules,
+  canProposeBattleshipShot,
+} from '@libs/battleship-shared-ts/battleship-rules';
+import {
+  battleshipCompanion,
+  battleshipCompanionTip,
+} from '../src/battleship-companion';
 
 function study(...actions: string[]) {
   return battleshipCompanionTip(encodeBattleshipPosition(actions), 'white');
@@ -19,4 +26,32 @@ test('use only our public hits and stop following a sunk ship', () => {
   expect(
     study(...sunk, 'j9:miss', 'e3:miss', 'a3:miss', 'e4:miss')?.message
   ).toContain('3 squares');
+});
+
+test('a lucky hit and an unlucky miss receive the same targeting assessment', () => {
+  const first = (action: string) =>
+    battleshipCompanion
+      .review({
+        viewer: 'white',
+        moves: battleshipRules.moves(
+          encodeBattleshipPosition([action]),
+          '',
+          []
+        ),
+      })
+      .next();
+  expect(first('a1:hit')?.accuracy).toBe(first('a1:miss')?.accuracy);
+  expect(first('a1:hit')?.grade).toBe('inaccuracy');
+  expect(first('e5:miss')?.grade).toBe('best');
+  expect(first('e5:miss')?.accuracy).toBe(100);
+});
+test('a hint is a legal proposal, including a complete simultaneous volley', () => {
+  for (const position of [
+    'bs:1:',
+    'bs:3:salvo:',
+    'bs:2:combo:combo/radar/a1:miss@0',
+  ]) {
+    const hint = battleshipCompanion.suggest(position);
+    expect(canProposeBattleshipShot(position, hint?.action ?? '')).toBe(true);
+  }
 });

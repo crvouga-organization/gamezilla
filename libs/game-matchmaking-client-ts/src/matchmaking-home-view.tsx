@@ -30,6 +30,8 @@ import type { UnfinishedGame } from './use-unfinished-game';
 export type MultiplayerFindChoice = {
   readonly players: number;
   readonly timed: boolean;
+  readonly customIncrement?: boolean | undefined;
+  readonly presets?: readonly { id: string; name: string }[] | undefined;
   readonly timeControl: string;
   readonly fresh?: boolean | undefined;
 };
@@ -312,6 +314,8 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
       </Show>
       <Show when={props.find.timed}>
         <MultiplayerTimeControlView
+          customIncrement={props.find.customIncrement}
+          presets={props.find.presets}
           timeControl={props.find.timeControl}
           onChoose={props.onChooseTimeControl}
         />

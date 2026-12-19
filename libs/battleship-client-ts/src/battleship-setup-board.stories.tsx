@@ -2,11 +2,16 @@ import {
   parseFleet,
   randomFleet,
 } from '@libs/battleship-shared-ts/battleship-fleet';
-import { GameSetupPlace } from '@libs/game-session-client-ts/game-frame-table.example';
+import { battleshipRules } from '@libs/battleship-shared-ts/battleship-rules';
+import {
+  GameFrameOptions,
+  GameSetupPlace,
+} from '@libs/game-session-client-ts/game-frame-table.example';
 import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createSignal, untrack } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { battleshipFrame } from './battleship-frame';
 import { BattleshipSetupBoard } from './battleship-setup-board';
 import { checkSetupScreenOnPhone } from './battleship-setup-placement.example';
 
@@ -193,5 +198,61 @@ export const OnTheSetupScreen: Story = {
   play: async ({ canvasElement }) => {
     if (window.innerWidth >= 640) return;
     await checkSetupScreenOnPhone(canvasElement);
+  },
+};
+
+export const FleetBuilder: Story = {
+  render: (args) => {
+    const [position, setPosition] = createSignal('bs:1:');
+    const [fleet, setFleet] = createSignal(FULL_FLEET);
+    function configure(choice: string) {
+      const next = battleshipRules.configuration?.apply(position(), choice);
+      if (next) {
+        setPosition(next);
+        setFleet(randomFleet(() => 0.39, next));
+      }
+      return Promise.resolve();
+    }
+    return (
+      <Region purpose="preparation">
+        <GameFrameOptions
+          options={battleshipFrame.options}
+          position={position()}
+          editable
+          apply={configure}
+        />
+        <BattleshipSetupBoard
+          side={args.side}
+          locked={false}
+          testId={args.testId}
+          position={position()}
+          setup={fleet()}
+          onChange={setFleet}
+        />
+      </Region>
+    );
+  },
+
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const choose = async (option: string) =>
+      userEvent.click(canvas.getByTestId('game-session-option-' + option));
+    await choose('fleet-8.432');
+    await expect(canvas.queryByTestId('game-session-setup-cell-i1')).toBeNull();
+    await expect(
+      canvas.getByTestId('game-session-setup-cell-h8')
+    ).toBeVisible();
+    await choose('fleet-10.4332221111');
+    await expect(
+      canvas.getByTestId('game-session-option-spacing-no-touch')
+    ).toHaveAttribute('aria-checked', 'true');
+    await choose('fleet-12.543322211');
+    await expect(
+      canvas.getByTestId('game-session-setup-cell-l12')
+    ).toBeVisible();
+    await choose('hull1-increase');
+    await expect(
+      canvas.getByTestId('game-session-option-hull1-value')
+    ).toHaveTextContent('3');
   },
 };

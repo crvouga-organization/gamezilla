@@ -8,7 +8,9 @@ import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { createEffect, createMemo } from 'solid-js';
 import { useWarehouseGestures } from './gestures';
 import { relayArt } from './relay';
+import { roomArt } from './room-piece';
 import { type Target, WarehouseTargets } from './view-tools';
+import styles from './warehouse.module.css';
 
 type Depot = {
   width: number;
@@ -16,6 +18,8 @@ type Depot = {
   cargo: readonly { symbol: string }[];
 };
 type Frame = {
+  portals?: readonly string[] | undefined;
+  rooms?: readonly number[] | undefined;
   boxes: readonly number[];
   bots: readonly number[];
   used: readonly number[];
@@ -39,6 +43,10 @@ type Relay = {
 export function useLegend() {
   const { t } = useLingui();
   return (): Record<string, string> => ({
+    O: t`Amber room`,
+    o: t`Amber room center`,
+    P: t`Mint room`,
+    p: t`Mint room center`,
     '1': t`Robot 1`,
     '2': t`Robot 2`,
     ' ': t`Floor`,
@@ -51,6 +59,20 @@ export function useLegend() {
     '9': t`Portal B`,
     '!': t`Switch`,
     '|': t`Gate`,
+    '>': t`Enter from left`,
+    '<': t`Enter from right`,
+    '^': t`Enter from below`,
+    v: t`Enter from above`,
+    R: t`Amber triangle crate`,
+    B: t`Mint diamond crate`,
+    r: t`Amber triangle goal`,
+    b: t`Mint diamond goal`,
+    '=': t`Ice floor`,
+    '%': t`Cracked floor`,
+    pit: t`Collapsed floor`,
+    T: t`Toggle switch`,
+    active: t`Active toggle switch`,
+    G: t`Toggle door`,
     open: t`Open gate`,
     D: t`Lock`,
     k: t`Key`,
@@ -79,12 +101,23 @@ function pieces(board: Depot, frame: Frame, seat: number): TileBoardPiece[] {
     art: artOf(key),
   });
   return [
+    ...(frame.rooms ?? []).map((at, i) => ({
+      ...piece('room' + String(i), at, i ? 'P' : 'O', 'object'),
+      art: roomArt(i, board, frame),
+    })),
     ...frame.boxes.map((at, i) =>
       piece(
         'crate' + String(i),
         at,
         board.cargo[i]?.symbol ?? '$',
-        board.floor[at] === '.' ? 'settled' : 'object'
+        board.floor[at] ===
+          (board.cargo[i]?.symbol === 'R'
+            ? 'r'
+            : board.cargo[i]?.symbol === 'B'
+              ? 'b'
+              : '.')
+          ? 'settled'
+          : 'object'
       )
     ),
     ...frame.bots.map((at, i) =>
@@ -99,8 +132,10 @@ function pieces(board: Depot, frame: Frame, seat: number): TileBoardPiece[] {
 }
 
 function floorAt(tile: string, used: boolean, on: boolean) {
-  if (used || '12$~H'.includes(tile)) return ' ';
-  return tile === '|' && on ? 'open' : tile;
+  if (used && tile === '%') return 'pit';
+  if (used && tile === 'T') return 'active';
+  if (used || '12$~HRBOP'.includes(tile)) return ' ';
+  return (tile === '|' || tile === 'G') && on ? 'open' : tile;
 }
 
 function tiles(
@@ -112,11 +147,14 @@ function tiles(
   const occupants = new Map(
     frame.boxes.map((at, i) => [at, board.cargo[i]?.symbol])
   );
+  frame.rooms?.forEach((at, i) => occupants.set(at, i ? 'P' : 'O'));
   frame.bots.forEach((at, i) => occupants.set(at, String(i + 1)));
   const used = new Set(frame.used);
+  const latched =
+    frame.used.filter((at) => board.floor[at] === 'T').length % 2 === 1;
   return board.floor.split('').map((tile, i) => {
-    const key = floorAt(tile, used.has(i), on);
-    const art = artOf(key);
+    const key = floorAt(tile, used.has(i), tile === 'G' ? latched : on);
+    const art = artOf(frame.portals?.includes(key) ? 'warp' + key : key);
     const occupant = occupants.get(i);
     const label = [
       String.fromCharCode(65 + (i % board.width)) +
@@ -128,7 +166,7 @@ function tiles(
       .join(' ');
     return {
       label,
-      terrain: tile === '#' ? 'solid' : 'open',
+      terrain: tile === '#' || key === 'pit' ? 'solid' : 'open',
       marked: !!art,
       ...(art ? { markArt: art } : {}),
     };
@@ -152,6 +190,32 @@ function useSeatFeedback(props: Relay) {
     }
   );
 }
+function camera(board: Depot, frame: Frame, seat: number) {
+  if (!frame.rooms) return;
+  const positions = seat < 0 ? frame.bots : frame.bots.slice(seat, seat + 1);
+  const width = board.width;
+  for (const marker of ['o', 'p']) {
+    const center = board.floor.indexOf(marker);
+    if (center < 0) continue;
+    const x = center % width;
+    const y = Math.floor(center / width);
+    if (
+      positions.some(
+        (at) =>
+          Math.abs((at % width) - x) <= 1 &&
+          Math.abs(Math.floor(at / width) - y) <= 1
+      )
+    )
+      return {
+        '--room-x': String((100 * (x + 0.5)) / width) + '%',
+        '--room-y':
+          String((100 * (y + 0.5) * width) / board.floor.length) + '%',
+        '--room-scale': '1.35',
+      };
+  }
+  return;
+}
+
 /** Join a free robot or move the current one in a shared warehouse. */
 export function RelayFloor(props: Relay) {
   const { t } = useLingui();
@@ -182,33 +246,35 @@ export function RelayFloor(props: Relay) {
   const targets = useRelayTargets(props, cells);
   const actors = createMemo(() => pieces(board(), frame(), seat()));
   return (
-    <TileBoard
-      boardTheme="warehouse"
-      label={t`Co-op warehouse`}
-      testId="relay-board"
-      size="fill"
-      disabled={props.disabled}
-      columns={board().width}
-      rows={board().floor.length / board().width}
-      tiles={cells()}
-      pieces={actors()}
-      bindPointerInput={gestures.bind}
-      onDirection={step}
-      onTile={tap}
-      boardTool={
-        <WarehouseTargets
-          columns={board().width}
-          rows={board().floor.length / board().width}
-          targets={targets()}
-          tap={tap}
-        />
-      }
-      inputDescription={
-        props.disabled
-          ? t`Read-only warehouse`
-          : t`Tap an available robot to join. Tap a floor square to walk or an adjacent crate to push. Swipe, use arrows or WASD.`
-      }
-    />
+    <div class={styles['roomView']} style={camera(board(), frame(), seat())}>
+      <TileBoard
+        boardTheme="warehouse"
+        label={t`Co-op warehouse`}
+        testId="relay-board"
+        size="fill"
+        disabled={props.disabled}
+        columns={board().width}
+        rows={board().floor.length / board().width}
+        tiles={cells()}
+        pieces={actors()}
+        bindPointerInput={gestures.bind}
+        onDirection={step}
+        onTile={tap}
+        boardTool={
+          <WarehouseTargets
+            columns={board().width}
+            rows={board().floor.length / board().width}
+            targets={targets()}
+            tap={tap}
+          />
+        }
+        inputDescription={
+          props.disabled
+            ? t`Read-only warehouse`
+            : t`Tap an available robot to join. Tap a floor square to walk or an adjacent crate to push. Swipe, use arrows or WASD.`
+        }
+      />
+    </div>
   );
 }
 function useRelayTargets(props: Relay, cells: () => TileBoardTile[]) {

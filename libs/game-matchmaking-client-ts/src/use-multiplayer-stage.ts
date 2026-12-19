@@ -111,7 +111,12 @@ const TIME_CONTROLS_CODEC = jsonKvCodec<Record<string, string>>(
   isTimeControlMap
 );
 
-function validPlainClock(id: string | null | undefined): string | null {
+function validPlainClock(
+  id: string | null | undefined,
+  presets: readonly { id: string }[]
+): string | null {
+  const preset = presets.find((p) => id === p.id || id?.endsWith('/' + p.id));
+  if (preset) return preset.id;
   if (!id || timeControlOf(id) === null) return null;
   return id.split('/').at(-1) ?? null;
 }
@@ -131,12 +136,20 @@ export function useMultiplayerFind(data: MultiplayerData) {
   createEffect(saved, (current) => {
     if (kv !== undefined) rememberedTimeControls.set(kv, current);
   });
+  const adjustable = (): boolean => {
+    const matched = rules.capability(data.gameId(), 'matchmaking');
+    return matched?.clockChoices === true && matched.customIncrement === true;
+  };
+  const presets = () => {
+    const match = rules.capability(data.gameId(), 'matchmaking');
+    return match?.clockChoices ? (match.presets ?? []) : [];
+  };
   const timeControl = (): string =>
-    validPlainClock(saved()[data.gameId()]) ??
-    validPlainClock(data.current()?.time_control) ??
+    validPlainClock(saved()[data.gameId()], presets()) ??
+    validPlainClock(data.current()?.time_control, presets()) ??
     DEFAULT_TIME_CONTROL;
   const choose = (next: string): void => {
-    const plain = validPlainClock(next);
+    const plain = validPlainClock(next, presets());
     if (plain === null) return;
     setSaved((prev) => {
       const updated = { ...prev, [data.gameId()]: plain };
@@ -146,9 +159,11 @@ export function useMultiplayerFind(data: MultiplayerData) {
   };
   const find = createMemo(
     (): MultiplayerFindChoice => ({
+      presets: presets(),
       players: gameSides(rules.byId(data.gameId())).length,
       timed:
         rules.capability(data.gameId(), 'matchmaking')?.clockChoices === true,
+      customIncrement: adjustable(),
       timeControl: timeControl(),
       fresh: data.current() === null && data.search() === null,
     })
