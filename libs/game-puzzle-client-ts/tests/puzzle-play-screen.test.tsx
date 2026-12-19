@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import {
   filledCommands,
   mountPlay,
@@ -11,6 +11,25 @@ import {
 } from './puzzle-play-view-fixture';
 
 afterEach(cleanup);
+
+test('the chess board flashes only for a newly solved line', () => {
+  const [status, setStatus] = createSignal(VIEW.status);
+  mountPlay({
+    get status() {
+      return status();
+    },
+  });
+  const board = screen.getByTestId('board');
+  expect(board.closest('[data-puzzle-flash]')).toBeNull();
+  setStatus('revealed');
+  flush();
+  expect(board.closest('[data-puzzle-flash]')).toBeNull();
+  setStatus('solving');
+  flush();
+  setStatus('solved');
+  flush();
+  expect(board.closest('[data-puzzle-flash]')).not.toBeNull();
+});
 
 // regression: chess-puzzle-reveal-headline-failed
 test('once the solution is shown it says so, never Failed, and keeps retry and next', () => {
