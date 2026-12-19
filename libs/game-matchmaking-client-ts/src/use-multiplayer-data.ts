@@ -52,6 +52,7 @@ function withRoom(
   candidate: MatchRoomGame | null
 ): MultiplayerGame {
   const room = matchingMultiplayerRoomGame(row, candidate);
+  if (row.outcome !== 'ongoing' && room?.outcome === 'ongoing') return row;
   if (room === null) return row;
   const defined = Object.fromEntries(
     Object.entries(room).filter(([, value]) => value !== undefined)

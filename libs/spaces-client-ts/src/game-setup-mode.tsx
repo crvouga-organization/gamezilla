@@ -1,3 +1,7 @@
+import type {
+  GameClientAction,
+  GameQuickActionKind,
+} from '@libs/spaces-shared-ts/game';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
@@ -9,37 +13,39 @@ export const GameSetupModeContext = createContext<{
   readonly segments: readonly {
     readonly key: string;
     readonly label: string;
+    readonly actions?: readonly GameClientAction[] | undefined;
   }[];
   readonly selected: string;
-  readonly takeShortcut?: () => string | undefined;
   readonly onSelect: ((game: string) => void) | undefined;
 } | null>(null);
-
-export const GameLaunchContext = createContext<
-  (screen: string) => 'play' | 'local' | 'room' | undefined
->(() => undefined);
-
-export function useGameLaunch(screen: string) {
-  return useContext(GameLaunchContext)(screen);
-}
 
 export function useSetupGameName() {
   return useContext(GameSetupModeContext)?.gameName;
 }
 
 /** A host selects the rules before opening a table or starting a search. */
-export function GameSetupMode(props: { disabled?: boolean }): JSX.Element {
+export function GameSetupMode(props: {
+  activity: GameQuickActionKind;
+  disabled?: boolean;
+}): JSX.Element {
   const mode = useContext(GameSetupModeContext);
   const { t } = useLingui();
+  const supported = () =>
+    mode?.segments.filter(
+      (segment) =>
+        segment.actions === undefined ||
+        segment.actions.some((action) => action.kind === props.activity)
+    ) ?? [];
   return (
-    <Show when={mode !== null && mode.segments.length > 1 ? mode : undefined}>
+    <Show when={mode !== null && supported().length > 1 ? mode : undefined}>
       {(choice) => (
         <Choice
           purpose="mode"
           label={t`Mode`}
-          options={choice().segments.map((segment) => ({
-            ...segment,
-            testid: Handles.gameMode(segment.key),
+          options={supported().map(({ key, label }) => ({
+            key,
+            label,
+            testid: Handles.gameMode(key),
           }))}
           value={choice().selected}
           disabled={props.disabled === true || choice().onSelect === undefined}

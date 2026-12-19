@@ -31,11 +31,11 @@ export async function openMultiplayerJourney(ui: Driver): Promise<void> {
   await atTabShell(ui);
   if (
     (await showsAnotherGame(ui)) ||
-    (!(await ui.get('game-choice-multiplayer-settings').isVisible()) &&
+    (!(await ui.get('game-choice-multiplayer').isVisible()) &&
       !(await ui.get('multiplayer-game').isVisible()))
   ) {
     await hostSpace(ui);
-  } else if (await ui.get('game-choice-multiplayer-settings').isVisible()) {
+  } else if (await ui.get('game-choice-multiplayer').isVisible()) {
     await pressBackUntilVisible(ui, 'game-menu-chess', JOURNEY_WAIT_MS);
   } else {
     return;
@@ -44,7 +44,7 @@ export async function openMultiplayerJourney(ui: Driver): Promise<void> {
     .get('game-menu-chess')
     .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
   await tap(ui, 'game-menu-chess');
-  await tap(ui, 'game-choice-multiplayer-settings');
+  await tap(ui, 'game-choice-multiplayer');
 }
 
 const FIND_ATTEMPTS = 3;

@@ -59,25 +59,19 @@ test.each(['chess', 'hearts'])(
   120_000
 );
 
-test('the options open the set-up, where Start game is still one press', async () => {
+test('bot strength and time are editable together before starting a game', async () => {
   await using s = await openPlayBots('chess');
   const ui = await s.read((world) => actorUi(world, 'alice'));
-  await s.apply(tap, 'game-session-create');
-  await ui.get('play-bots-black-choices').expect.visible();
+  await ui.get('game-session-create').expect.hidden();
+  await s.apply(tap, 'play-bots-black-difficulty-hard');
   await s.apply(tap, 'game-session-options');
-  await ui.get('game-session-minutes').expect.visible();
+  await s.apply(tap, 'game-session-timed');
   await s.apply(tap, 'game-session-options-close');
-  await ui
-    .get('game-session-startable')
-    .expect.text('Ready to start.', { exact: true });
-  expect(await ui.get('game-session-ready').isVisible()).toBe(false);
-  const setUp = (await s.read(gameSessionView, 'alice')).current;
-  expect(setUp?.status).toBe('configuring');
-  expect(setUp?.ready).toEqual([]);
+  expect((await s.read(gameSessionView, 'alice')).current).toBeNull();
   await s.apply(tap, 'game-session-start');
   const game = await underWay(s);
-  expect(game.id).toBe(setUp?.id ?? '');
-  expect(game.ready).toEqual(['white']);
+  expect(game.difficulty.black).toBe('hard');
+  expect(game.minutes).toBe(5);
 }, 120_000);
 
 test('a rematch and a new game are each one press from being played', async () => {
@@ -108,7 +102,7 @@ test('looking at Play Bots and going back leaves no set-up for the next game', a
   await s.apply(openGameChoice, 'alice', 'vs-bot');
   await ui.get('play-bots-mode').expect.text('Connect Four', { exact: false });
   await ui.get('game-session-start').expect.visible();
-  expect(await ui.get('play-bots-setup-seats').isVisible()).toBe(false);
+  await ui.get('play-bots-setup-seats').expect.visible();
   const seen = await s.read(gameSessionView, 'alice');
   expect(seen.current).toBeNull();
   expect(seen.history).toEqual([]);
@@ -119,9 +113,7 @@ test('a game with a fleet to arrange shows its fleet to shuffle before any game 
   const ui = await s.read((world) => actorUi(world, 'alice'));
   await ui.get('game-session-setup-random').expect.visible();
   await ui.get('game-session-start').expect.visible();
-  await ui
-    .get('game-session-create')
-    .expect.text('Change options', { exact: true });
+  await ui.get('game-session-create').expect.hidden();
   await s.apply(tap, 'game-session-setup-random');
   expect((await s.read(gameSessionView, 'alice')).current).toBeNull();
   await s.apply(tap, 'game-session-start');
