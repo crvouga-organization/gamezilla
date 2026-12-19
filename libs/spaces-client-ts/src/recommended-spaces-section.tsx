@@ -1,5 +1,4 @@
 import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { ReportContent } from '@libs/moderation-client-ts/report-content';
 import {
   spaceTitleText,
   usernameText,
@@ -23,6 +22,7 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
+import { ReportContent } from './report-content';
 
 function useRecommendationReason(space: () => RecommendedSpace): () => string {
   const { t } = useLingui();

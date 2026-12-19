@@ -1,5 +1,4 @@
 import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types';
-import { ReportContent } from '@libs/moderation-client-ts/report-content';
 import {
   type ContentText,
   useContentText,
@@ -10,6 +9,7 @@ import { ContentPreview } from '@libs/puzzle-draft-client-ts/content-preview';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
+import { ReportContent } from '@libs/spaces-client-ts/report-content';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { contentEditionAvailable } from './content-availability';

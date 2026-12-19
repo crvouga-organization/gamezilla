@@ -1,0 +1,24 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@libs/auth-shared-ts#src",
+        "@libs/moderation-shared-ts#src",
+        "@libs/permissions-server-ts#src",
+        "@libs/permissions-shared-ts#src",
+        "@libs/spaces-shared-ts#src",
+        "@libs/sub-shared-ts#src",
+        "@pkgs/attribute-shared-ts#src",
+        "@pkgs/message-shared-ts#src",
+        "@pkgs/outbox-shared-ts#src",
+        "@pkgs/permissions-shared-ts#src",
+        "@pkgs/room-root-shared-ts#src",
+        "@pkgs/sql-client-root-shared-ts#src",
+        "@pkgs/sql-root-shared-ts#src",
+        "@pkgs/sync-engine-server-ts#src"
+      ]
+    }
+  }
+}
