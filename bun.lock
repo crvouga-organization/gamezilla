@@ -1606,6 +1606,7 @@
         "@libs/test-ids-shared-ts": "workspace:*",
         "@libs/user-search-shared-ts": "workspace:*",
         "@pkgs/harness-root-shared-ts": "workspace:*",
+        "@pkgs/matchmaking-sql-shared-ts": "workspace:*",
         "@pkgs/outbox-shared-ts": "workspace:*",
         "@pkgs/quint-shared-ts": "workspace:*",
         "@pkgs/sql-root-shared-ts": "workspace:*",
