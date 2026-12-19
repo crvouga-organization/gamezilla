@@ -5,6 +5,7 @@ import {
   playQuoridor,
   quoridorDistance,
   quoridorGoal,
+  replayQuoridor,
 } from '@libs/quoridor-shared-ts/quoridor';
 import {
   chooseQuoridorAction,
@@ -58,4 +59,19 @@ test('a hill bot defends against a winning move from a later seat', () => {
     expect(pawnMoves(game, 2)).toContain(40);
     expect(pawnMoves(next, 2)).not.toContain(40);
   }
+});
+
+test('hard accounts for a wall counter on a compact board', () => {
+  const game = replayQuoridor('classic', ['c2', 'c4', 'b1h'], undefined, {
+    size: 5,
+    walls: 2,
+  });
+  expect(evaluateQuoridor(game)[0]?.action).toBe('d4');
+  expect(chooseQuoridorAction(game, 'hard', () => 0)).toBe('b2h');
+});
+
+test('hard saves a wall when behind on stock and able to advance', () => {
+  const game = decodeQuoridor('quoridor:1:classic:e4v,e8,e2,e7,e3,f7');
+  expect(game.remaining).toEqual([9, 10]);
+  expect(chooseQuoridorAction(game, 'hard', () => 0)).toBe('e4');
 });

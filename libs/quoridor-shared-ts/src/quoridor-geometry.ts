@@ -1,13 +1,30 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-export const QUORIDOR_SIZE = 9;
-export type QuoridorMode = 'classic' | 'hill';
+import {
+  QUORIDOR_SIZE,
+  type QuoridorBoardSize,
+  type QuoridorMode,
+  quoridorCenter,
+  quoridorGoalDirection,
+} from './quoridor-config';
+
+export {
+  QUORIDOR_MODES,
+  QUORIDOR_SIZE,
+  type QuoridorBoardSize,
+  type QuoridorGoalDirection,
+  type QuoridorMode,
+} from './quoridor-config';
+
 export type QuoridorWall = {
   readonly x: number;
   readonly y: number;
   readonly direction: 'h' | 'v';
 };
+
 export type Quoridor = {
   readonly mode: QuoridorMode;
+  readonly size: QuoridorBoardSize;
+  readonly startingWalls: number;
   readonly pawns: readonly number[];
   readonly remaining: readonly number[];
   readonly walls: readonly string[];
@@ -15,29 +32,38 @@ export type Quoridor = {
   readonly winner: number | null;
   readonly actions: readonly string[];
 };
-export const QUORIDOR_MODES = {
-  classic: { starts: [4, 76], walls: 10, goal: 'opposite-row' },
-  hill: { starts: [4, 36, 76, 44], walls: 5, goal: 'center' },
-} as const;
 
-export function quoridorCell(cell: string): number | null {
-  if (!/^[a-i][1-9]$/.test(cell)) return null;
-  return cell.charCodeAt(0) - 97 + (Number(cell[1]) - 1) * QUORIDOR_SIZE;
+export function quoridorCell(
+  cell: string,
+  size: QuoridorBoardSize = QUORIDOR_SIZE
+): number | null {
+  if (cell.length !== 2) return null;
+  const x = cell.charCodeAt(0) - 97;
+  const y = cell.charCodeAt(1) - 49;
+  if (x < 0 || x >= size || y < 0 || y >= size) return null;
+  return x + y * size;
 }
 
-export function quoridorCellName(cell: number): string {
-  if (!Number.isInteger(cell) || cell < 0 || cell >= 81)
+export function quoridorCellName(
+  cell: number,
+  size: QuoridorBoardSize = QUORIDOR_SIZE
+): string {
+  if (!Number.isInteger(cell) || cell < 0 || cell >= size * size)
     throw new Error('Invalid Quoridor square');
-  return `${String.fromCharCode(97 + (cell % 9))}${Math.floor(cell / 9) + 1}`;
+  return `${String.fromCharCode(97 + (cell % size))}${Math.floor(cell / size) + 1}`;
 }
 
-export function quoridorWall(action: string): QuoridorWall | null {
-  if (!/^[a-h][1-8][hv]$/.test(action)) return null;
-  return {
-    x: action.charCodeAt(0) - 97,
-    y: Number(action[1]) - 1,
-    direction: action[2] === 'h' ? 'h' : 'v',
-  };
+export function quoridorWall(
+  action: string,
+  size: QuoridorBoardSize = QUORIDOR_SIZE
+): QuoridorWall | null {
+  if (action.length !== 3) return null;
+  const direction = action[2];
+  if (direction !== 'h' && direction !== 'v') return null;
+  const x = action.charCodeAt(0) - 97;
+  const y = action.charCodeAt(1) - 49;
+  if (x < 0 || x >= size - 1 || y < 0 || y >= size - 1) return null;
+  return { x, y, direction };
 }
 
 export function quoridorGoal(
@@ -45,19 +71,24 @@ export function quoridorGoal(
   player: number,
   cell: number
 ): boolean {
-  return QUORIDOR_MODES[game.mode].goal === 'center'
-    ? cell === 40
-    : Math.floor(cell / 9) === (player === 0 ? 8 : 0);
+  const size = game.size;
+  const direction = quoridorGoalDirection(game.mode, player);
+  if (direction === 'center') return cell === quoridorCenter(size);
+  if (direction === 'north') return Math.floor(cell / size) === size - 1;
+  if (direction === 'south') return Math.floor(cell / size) === 0;
+  if (direction === 'east') return cell % size === size - 1;
+  return cell % size === 0;
 }
 
 export function quoridorNeighbor(
   cell: number,
   dx: number,
-  dy: number
+  dy: number,
+  size: QuoridorBoardSize = QUORIDOR_SIZE
 ): number | null {
-  const x = (cell % 9) + dx;
-  const y = Math.floor(cell / 9) + dy;
-  return x < 0 || x >= 9 || y < 0 || y >= 9 ? null : y * 9 + x;
+  const x = (cell % size) + dx;
+  const y = Math.floor(cell / size) + dy;
+  return x < 0 || x >= size || y < 0 || y >= size ? null : y * size + x;
 }
 
 export const QUORIDOR_DIRECTIONS = [
@@ -67,34 +98,74 @@ export const QUORIDOR_DIRECTIONS = [
   [1, 0],
 ] as const;
 
-type Goal = 'hill' | 'north' | 'south';
+type Goal = 'hill' | 'north' | 'south' | 'east' | 'west';
 type WallTopology = {
+  readonly size: QuoridorBoardSize;
   readonly blocked: Uint8Array;
   readonly distances: Partial<Record<Goal, Int16Array>>;
 };
 
-const NEIGHBORS = Int16Array.from(
-  Array.from({ length: 81 }, (_, cell) =>
-    QUORIDOR_DIRECTIONS.map(([dx, dy]) => quoridorNeighbor(cell, dx, dy) ?? -1)
-  ).flat()
-);
-const GOALS = {
-  hill: [40],
-  north: Array.from({ length: 9 }, (_, column) => 72 + column),
-  south: Array.from({ length: 9 }, (_, column) => column),
-} as const;
-const TOPOLOGIES = new WeakMap<readonly string[], WallTopology>();
-const RECENT_TOPOLOGIES = new Map<string, WallTopology>();
-const MAX_RECENT_TOPOLOGIES = 256;
+function buildNeighbors(size: QuoridorBoardSize): Int16Array {
+  return Int16Array.from(
+    Array.from({ length: size * size }, (_, cell) =>
+      QUORIDOR_DIRECTIONS.map(
+        ([dx, dy]) => quoridorNeighbor(cell, dx, dy, size) ?? -1
+      )
+    ).flat()
+  );
+}
 
-function buildTopology(walls: readonly string[]): WallTopology {
-  const blocked = new Uint8Array(81);
+function buildGoals(
+  size: QuoridorBoardSize
+): Readonly<Record<Goal, readonly number[]>> {
+  return {
+    hill: [quoridorCenter(size)],
+    north: Array.from(
+      { length: size },
+      (_, column) => (size - 1) * size + column
+    ),
+    south: Array.from({ length: size }, (_, column) => column),
+    east: Array.from({ length: size }, (_, row) => row * size + (size - 1)),
+    west: Array.from({ length: size }, (_, row) => row * size),
+  };
+}
+
+const NEIGHBORS_BY_SIZE: Readonly<Record<QuoridorBoardSize, Int16Array>> = {
+  5: buildNeighbors(5),
+  7: buildNeighbors(7),
+  9: buildNeighbors(9),
+};
+
+const GOALS_BY_SIZE: Readonly<
+  Record<QuoridorBoardSize, Readonly<Record<Goal, readonly number[]>>>
+> = {
+  5: buildGoals(5),
+  7: buildGoals(7),
+  9: buildGoals(9),
+};
+
+const TOPOLOGIES_BY_SIZE: Readonly<
+  Record<QuoridorBoardSize, WeakMap<readonly string[], WallTopology>>
+> = {
+  5: new WeakMap(),
+  7: new WeakMap(),
+  9: new WeakMap(),
+};
+
+const RECENT_TOPOLOGIES = new Map<string, WallTopology>();
+const MAX_RECENT_TOPOLOGIES = 512;
+
+function buildTopology(
+  walls: readonly string[],
+  size: QuoridorBoardSize
+): WallTopology {
+  const blocked = new Uint8Array(size * size);
   for (const action of walls) {
-    const wall = present(quoridorWall(action), 'quoridorWall(action)');
-    const start = wall.y * 9 + wall.x;
+    const wall = present(quoridorWall(action, size), 'quoridorWall(action)');
+    const start = wall.y * size + wall.x;
     const horizontal = wall.direction === 'h';
-    const across = horizontal ? 9 : 1;
-    const along = horizontal ? 1 : 9;
+    const across = horizontal ? size : 1;
+    const along = horizontal ? 1 : size;
     const direction = horizontal ? 0 : 3;
     for (const from of [start, start + along]) {
       const to = from + across;
@@ -104,14 +175,18 @@ function buildTopology(walls: readonly string[]): WallTopology {
         present(blocked[to], 'blocked[to]') | (1 << ((direction + 2) % 4));
     }
   }
-  return { blocked, distances: {} };
+  return { size, blocked, distances: {} };
 }
 
-function topology(walls: readonly string[]): WallTopology {
-  const held = TOPOLOGIES.get(walls);
+function topology(
+  walls: readonly string[],
+  size: QuoridorBoardSize
+): WallTopology {
+  const map = TOPOLOGIES_BY_SIZE[size];
+  const held = map.get(walls);
   if (held !== undefined) return held;
-  const key = walls.join(',');
-  const recent = RECENT_TOPOLOGIES.get(key) ?? buildTopology(walls);
+  const key = `${size}:${walls.join(',')}`;
+  const recent = RECENT_TOPOLOGIES.get(key) ?? buildTopology(walls, size);
   RECENT_TOPOLOGIES.delete(key);
   RECENT_TOPOLOGIES.set(key, recent);
   if (RECENT_TOPOLOGIES.size > MAX_RECENT_TOPOLOGIES)
@@ -121,17 +196,19 @@ function topology(walls: readonly string[]): WallTopology {
         'RECENT_TOPOLOGIES.keys().next().value'
       )
     );
-  TOPOLOGIES.set(walls, recent);
+  map.set(walls, recent);
   return recent;
 }
 
 function distanceField(board: WallTopology, goal: Goal): Int16Array {
   const held = board.distances[goal];
   if (held !== undefined) return held;
-  const distances = new Int16Array(81).fill(-1);
-  const queue = new Int16Array(81);
+  const count = board.size * board.size;
+  const neighbors = NEIGHBORS_BY_SIZE[board.size];
+  const distances = new Int16Array(count).fill(-1);
+  const queue = new Int16Array(count);
   let tail = 0;
-  for (const cell of GOALS[goal]) {
+  for (const cell of GOALS_BY_SIZE[board.size][goal]) {
     distances[cell] = 0;
     queue[tail++] = cell;
   }
@@ -139,8 +216,8 @@ function distanceField(board: WallTopology, goal: Goal): Int16Array {
     const cell = present(queue[head], 'queue[head]');
     for (let direction = 0; direction < 4; direction++) {
       const next = present(
-        NEIGHBORS[cell * 4 + direction],
-        'NEIGHBORS[cell * 4 + direction]'
+        neighbors[cell * 4 + direction],
+        'neighbors[cell * 4 + direction]'
       );
       if (
         next < 0 ||
@@ -161,19 +238,28 @@ function distanceField(board: WallTopology, goal: Goal): Int16Array {
 export function quoridorConnected(
   walls: readonly string[],
   a: number,
-  b: number
+  b: number,
+  size: QuoridorBoardSize = QUORIDOR_SIZE
 ): boolean {
-  const ax = a % 9;
-  const ay = Math.floor(a / 9);
-  const bx = b % 9;
-  const by = Math.floor(b / 9);
+  const ax = a % size;
+  const ay = Math.floor(a / size);
+  const bx = b % size;
+  const by = Math.floor(b / size);
   if (Math.abs(ax - bx) + Math.abs(ay - by) !== 1) return false;
   const direction = by > ay ? 0 : bx < ax ? 1 : by < ay ? 2 : 3;
   return (
-    (present(topology(walls).blocked[a], 'topology(walls).blocked[a]') &
+    (present(
+      topology(walls, size).blocked[a],
+      'topology(walls, size).blocked[a]'
+    ) &
       (1 << direction)) ===
     0
   );
+}
+
+function goalKey(game: Quoridor, player: number): Goal {
+  const direction = quoridorGoalDirection(game.mode, player);
+  return direction === 'center' ? 'hill' : direction;
 }
 
 export function quoridorDistance(
@@ -181,7 +267,9 @@ export function quoridorDistance(
   player: number,
   start = present(game.pawns[player], 'game.pawns[player]')
 ): number {
-  const goal = game.mode === 'hill' ? 'hill' : player === 0 ? 'north' : 'south';
-  const distance = distanceField(topology(game.walls), goal)[start] ?? -1;
+  const distance =
+    distanceField(topology(game.walls, game.size), goalKey(game, player))[
+      start
+    ] ?? -1;
   return distance < 0 ? Infinity : distance;
 }

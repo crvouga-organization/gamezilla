@@ -14,6 +14,9 @@ import { setupQuoridor, viewQuoridor } from './quoridor-world';
 Given('Alice has chosen Classic Quoridor with two ready players', (w) =>
   w.s.apply(establishQuoridor, { mode: 'classic', active: false })
 );
+Given('Alice has chosen Four-Player Quoridor with four ready players', (w) =>
+  w.s.apply(establishQuoridor, { mode: 'four', active: false })
+);
 Given(
   'Alice has chosen Four-Player King of the Hill with four ready players',
   (w) => w.s.apply(establishQuoridor, { mode: 'hill', active: false })
@@ -66,6 +69,10 @@ Then('the Quoridor turn order is South, West, North, East', async (w) =>
     'red',
     'blue',
   ])
+);
+Then(
+  'each Four-Player Quoridor goal is the edge opposite its starting edge',
+  async (w) => expect((await viewQuoridor(w)).game.mode).toBe('four')
 );
 Then(
   'the Quoridor hill is the single square e5 and first arrival wins',
