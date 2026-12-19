@@ -4,11 +4,13 @@ import { readGameSessionSeconds } from '@libs/game-session-harness-ts/game-sessi
 import { joinGameSessions } from '@libs/game-session-harness-ts/game-session-lineup';
 import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
+import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
 import { actorUi } from '@libs/harness-ts/actor-ui';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import { bringToFront } from '@libs/harness-ts/observations';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { controlIsEnabled } from '@pkgs/ui-testing-root-shared-ts/control-is-enabled';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
@@ -113,31 +115,47 @@ test('Chess rejects invalid custom clocks before creating a table or inviting an
   await checkIncrement(s);
 }, 120_000);
 
-test('Connect Four opens a table at 7+4 after switching between custom time and a preset', async () => {
-  await using s = await openConformanceHarness();
-  await s.apply(signInWithGoogle, 'alice');
-  await s.apply(startSpace, 'alice');
-  await s.apply(openGameSessions, 'alice', 'connect-four');
-  const alice = await s.read(actorUi, 'alice');
-  const create = alice.get('game-session-create');
-  await alice.get('friend-time-custom').tap();
-  await setClock(s, '0', '4');
-  await alice.get('friend-time-5+0').tap();
-  await alice.get('friend-custom-minutes').expect.hidden();
-  await alice.get('friend-custom-increment').expect.hidden();
-  await create.wait('enabled');
-  await alice.get('friend-time-custom').tap();
-  await setClock(s, '7', '4');
-  await create.tap();
-  const options = alice.get('game-session-options');
-  await options.expect.text('7 min + 4 sec', { exact: false });
-  const table = (await s.read(gameSessionView, 'alice')).current;
-  expect(table?.black.kind).toBe('open');
-  expect(table?.status).toBe('configuring');
-  expect(table?.minutes).toBe(7);
-  expect(table?.increment).toBe(4);
-  await options.tap();
-  await alice
-    .get('game-session-timed')
-    .expect.text('7 minutes a side, plus 4 seconds a move', { exact: false });
-}, 120_000);
+const games = createTurnGames(
+  HARNESS_GAMES.map((game) => game.shared.registration)
+);
+
+test.each(
+  HARNESS_GAMES.filter((game) => game.shared.turnGame !== undefined).map(
+    (game) => game.shared.id
+  )
+)(
+  '%s opens a table at 7+4 after switching between custom time and a preset',
+  async (gameId) => {
+    await using s = await openConformanceHarness();
+    await s.apply(signInWithGoogle, 'alice');
+    await s.apply(startSpace, 'alice');
+    await s.apply(openGameSessions, 'alice', gameId);
+    const alice = await s.read(actorUi, 'alice');
+    const create = alice.get('game-session-create');
+    await alice.get('friend-time-custom').tap();
+    await setClock(s, '0', '4');
+    await alice.get('friend-time-5+0').tap();
+    await alice.get('friend-custom-minutes').expect.hidden();
+    await alice.get('friend-custom-increment').expect.hidden();
+    await create.wait('enabled');
+    await alice.get('friend-time-custom').tap();
+    await setClock(s, '7', '4');
+    await create.tap();
+    const options = alice.get('game-session-options');
+    await options.expect.text('7 min + 4 sec', { exact: false });
+    const table = (await s.read(gameSessionView, 'alice')).current;
+    expect(games.forPosition(present(table, 'custom clock table').fen).id).toBe(
+      gameId
+    );
+    expect(table?.black.kind).toBe('open');
+
+    expect(table?.status).toBe('configuring');
+    expect(table?.minutes).toBe(7);
+    expect(table?.increment).toBe(4);
+    await options.tap();
+    await alice
+      .get('game-session-timed')
+      .expect.text('7 minutes a side, plus 4 seconds a move', { exact: false });
+  },
+  120_000
+);
