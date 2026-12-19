@@ -69,3 +69,9 @@ test('hard accounts for a wall counter on a compact board', () => {
   expect(evaluateQuoridor(game)[0]?.action).toBe('d4');
   expect(chooseQuoridorAction(game, 'hard', () => 0)).toBe('b2h');
 });
+
+test('hard saves a wall when behind on stock and able to advance', () => {
+  const game = decodeQuoridor('quoridor:1:classic:e4v,e8,e2,e7,e3,f7');
+  expect(game.remaining).toEqual([9, 10]);
+  expect(chooseQuoridorAction(game, 'hard', () => 0)).toBe('e4');
+});

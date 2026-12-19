@@ -457,31 +457,34 @@ export const RetryFinish: Story = {
   ),
 };
 
-export const HardDefense: Story = {
-  render: (args, context) => {
-    const [game, setGame] = createSignal(
-      decodeQuoridor(classic('e2 e8 e3 e7 e4'))
-    );
-    return renderGameTable(
-      { gameId: 'quoridor', presentation: quoridorGameClient.presentation },
-      TWO_PLAYER_SIDES,
-      {
-        ...args,
-        get position() {
-          return encodeQuoridor(game());
+function hardOpponent(opening: string): Story {
+  return {
+    render: (args, context) => {
+      const [game, setGame] = createSignal(decodeQuoridor(classic(opening)));
+      return renderGameTable(
+        { gameId: 'quoridor', presentation: quoridorGameClient.presentation },
+        TWO_PLAYER_SIDES,
+        {
+          ...args,
+          get position() {
+            return encodeQuoridor(game());
+          },
+          onAction(action: string) {
+            const next = playQuoridor(game(), action);
+            if (!next) return;
+            const reply = chooseQuoridorAction(next, 'hard', () => 0);
+            setGame(reply ? (playQuoridor(next, reply) ?? next) : next);
+          },
         },
-        onAction(action: string) {
-          const next = playQuoridor(game(), action);
-          if (!next) return;
-          const reply = chooseQuoridorAction(next, 'hard', () => 0);
-          setGame(reply ? (playQuoridor(next, reply) ?? next) : next);
-        },
-      },
-      context
-    );
-  },
-  args: { orientation: 'black' },
-  parameters: {
-    table: { turn: 'black', viewer: 'black' } satisfies GameTableStory,
-  },
-};
+        context
+      );
+    },
+    args: { orientation: 'black' },
+    parameters: {
+      table: { turn: 'black', viewer: 'black' } satisfies GameTableStory,
+    },
+  };
+}
+
+export const HardDefense = hardOpponent('e2 e8 e3 e7 e4');
+export const HardReserve = hardOpponent('e4v e8 e2 e7 e3');

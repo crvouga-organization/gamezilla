@@ -67,6 +67,13 @@ function raceMargin(
   return Number.isFinite(replies) ? replies * 0.8 + baseline * 0.2 : baseline;
 }
 
+function wallCost(game: Quoridor): number {
+  if (game.mode !== 'classic') return 0.35;
+  const own = present(game.remaining[game.turn], 'own walls');
+  const rival = present(game.remaining[1 - game.turn], 'rival walls');
+  return own < rival ? 1.6 : 0.35;
+}
+
 function evaluate(
   game: Quoridor,
   action: string,
@@ -79,7 +86,7 @@ function evaluate(
     quoridorGoal(next, next.turn, cell)
   );
   const reserve =
-    quoridorWall(action, game.size) === null ? 0 : deep ? 0.35 : 1.25;
+    quoridorWall(action, game.size) === null ? 0 : deep ? wallCost(game) : 1.25;
   const score = win
     ? 100
     : reply !== undefined
@@ -135,6 +142,7 @@ function counterplay(
   const cell = present(next.pawns[game.turn], 'runner');
   const x = cell % game.size;
   const y = Math.floor(cell / game.size);
+  const cost = wallCost(game);
   let worst = choice.score;
   for (const reply of legalQuoridorActions(next)) {
     const wall = quoridorWall(reply, game.size);
@@ -147,7 +155,7 @@ function counterplay(
     if (after.winner !== null) return -100;
     const margin =
       quoridorDistance(after, next.turn) - routeAfterStep(after, game.turn);
-    const reserve = (wall ? 0.35 : 0) - (choice.action.length === 3 ? 0.35 : 0);
+    const reserve = (wall ? cost : 0) - (choice.action.length === 3 ? cost : 0);
     worst = Math.min(worst, margin + reserve);
     if (worst < alpha) break;
   }
