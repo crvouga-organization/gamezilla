@@ -1,5 +1,6 @@
 import type { Run } from '@libs/chess-puzzle-shared-ts/study-run';
 import { t } from '@lingui/core/macro';
+import { board960, line960 } from '@pkgs/chess-rules-shared-ts/chess960';
 import {
   isDrawnPosition,
   positionStatus,
@@ -30,14 +31,24 @@ function situation(fen: string) {
   return '';
 }
 
+function initialMoves(session: Session) {
+  const { line } = session;
+  if (!session.resume) return [];
+  if (session.variant === 'Chess960')
+    return line960(line.position, line.actions)?.moves ?? [];
+  return trace(line.position, line.actions);
+}
+
 function useLineState(session: Session, book: StudyBook) {
   const { line } = session;
   const [moves, setMoves] = createSignal<readonly StudyMove[]>(
-    session.resume ? trace(line.position, line.actions) : []
+    initialMoves(session)
   );
   const [revision, setRevision] = createSignal(0);
   const flipped = () => line.position.split(' ')[1] === 'b';
-  const fen = () => moves().at(-1)?.fen ?? line.position;
+  const initial =
+    session.variant === 'Chess960' ? board960(line.position) : line.position;
+  const fen = () => moves().at(-1)?.fen ?? initial;
   const path = () => ({
     position: line.position,
     actions: moves().map((m) => m.uci),
@@ -219,7 +230,13 @@ export function useStudySession(session: Session, book: StudyBook) {
   );
   const interactive = () => drill.interactive() && !outcome()?.result;
   const attempt = (action: string) => {
-    if (interactive()) drill.attempt(action);
+    if (!interactive()) return;
+    if (variant !== 'Chess960') return drill.attempt(action);
+    const next = line960(session.line.position, [
+      ...state.path().actions,
+      action,
+    ]);
+    if (next) state.replace(next.moves);
   };
   return {
     ...state,

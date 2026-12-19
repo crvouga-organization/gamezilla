@@ -215,3 +215,24 @@ export const TimedPractice: Story = {
     await expect(canvas.getByText(/Solved 0 · Streak 0/)).toBeVisible();
   },
 };
+
+export const Chess960: Story = {
+  decorators: [withChessPreferences({})],
+  render: () => <ChessStudy position={START} onExit={() => undefined} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    const press = async (name: string) =>
+      userEvent.click(await canvas.findByRole('button', { name }));
+    await userEvent.click(await canvas.findByTestId('study-lines'));
+    await press('Set up Chess960');
+    await press('Start Chess960');
+    await press('Castle kingside');
+    await expect(
+      await canvas.findByRole('button', { name: /^g1, White king/ })
+    ).toBeVisible();
+    await press('Undo move');
+    await expect(
+      await canvas.findByRole('button', { name: /^f1, White king/ })
+    ).toBeVisible();
+  },
+};

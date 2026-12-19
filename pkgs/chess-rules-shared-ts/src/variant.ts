@@ -1,7 +1,8 @@
 import { Chess, type Color } from 'chess.js';
+import { line960 } from './chess960';
 import { playUci } from './moves';
 
-export type Variant = 'King of the Hill' | 'Three-check';
+export type Variant = 'Chess960' | 'King of the Hill' | 'Three-check';
 type Winner = Color | 'draw' | null;
 type Counts = Record<Color, number>;
 const center = ['d4', 'e4', 'd5', 'e5'] as const;
@@ -43,6 +44,7 @@ export function variantLine(
   actions: readonly string[],
   variant: Variant
 ) {
+  if (variant === 'Chess960') return line960(position, actions);
   const board = new Chess(position);
   const checks = { w: 0, b: 0 };
   const seen = new Map([[repetitionKey(board, checks, variant), 1]]);
