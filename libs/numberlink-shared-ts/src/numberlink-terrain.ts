@@ -1,4 +1,10 @@
 import {
+  gateAllowsDelta,
+  gateDirection,
+  lockOwner,
+  specialTileIssues,
+} from './numberlink-special-tiles';
+import {
   type NumberlinkDefinition as Board,
   type Cell,
   type CellLink,
@@ -26,7 +32,9 @@ export function reserved(board: Board, at: Cell): boolean {
   return (
     hasCell(board.holes, at) ||
     hasCell(board.bridges, at) ||
-    portalExit(board, at) !== undefined
+    portalExit(board, at) !== undefined ||
+    lockOwner(board, at) !== undefined ||
+    gateDirection(board, at) !== undefined
   );
 }
 
@@ -126,6 +134,8 @@ export function allowsStep(
   const forced = forcedExit(board, previous, at);
   if (forced) return sameCell(forced, to);
   if (!openEdge(board, at, to)) return false;
+  const delta = stepDelta(board, at, to);
+  if (delta && !gateAllowsDelta(board, at, to, delta)) return false;
   return (
     !previous ||
     !hasCell(board.bridges, at) ||
@@ -171,7 +181,11 @@ export function terrainIssues(board: Board): NumberlinkIssue[] {
       });
     occupied.add(cellKey(cell));
   }
-  return [...issues, ...wallIssues(board)];
+  return [
+    ...issues,
+    ...specialTileIssues(board, occupied, openEdge),
+    ...wallIssues(board),
+  ];
 }
 function wallIssues(board: Board): NumberlinkIssue[] {
   const issues: NumberlinkIssue[] = [];

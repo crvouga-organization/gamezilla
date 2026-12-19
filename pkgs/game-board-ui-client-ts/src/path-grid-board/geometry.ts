@@ -1,4 +1,5 @@
 import {
+  type PathTone,
   pathPoints,
   pathX,
   pathY,
@@ -8,6 +9,13 @@ import { type PathWrap, wrapStep, wrapsGridX, wrapsGridY } from './wrap';
 type Link = readonly [number, number];
 
 export type { PathWrap };
+export type PathGateDir = 'n' | 'e' | 's' | 'w';
+export type PathLockMark = {
+  readonly ordinal: number | undefined;
+  readonly label: string;
+  readonly tone: PathTone;
+  readonly pairId: string;
+};
 export type PathTerrain = {
   readonly hex: boolean;
   readonly wrap?: PathWrap | undefined;
@@ -15,6 +23,8 @@ export type PathTerrain = {
   readonly bridges: ReadonlySet<number>;
   readonly portals: readonly Link[];
   readonly walls: readonly Link[];
+  readonly locks?: ReadonlyMap<number, PathLockMark> | undefined;
+  readonly gates?: ReadonlyMap<number, PathGateDir> | undefined;
 };
 type Grid = {
   readonly columns: number;

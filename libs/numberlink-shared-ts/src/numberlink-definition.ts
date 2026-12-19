@@ -8,6 +8,7 @@ import { terrainIssues } from './numberlink-terrain';
 import {
   accept,
   cellKey,
+  GATE_DIRECTIONS,
   inBounds,
   type NumberlinkDefinition,
   type NumberlinkIssue,
@@ -32,6 +33,14 @@ const pairSchema = z
   })
   .strict();
 
+const cellLockSchema = z
+  .object({ cell: cellSchema, pairId: z.string().min(1).max(64) })
+  .strict();
+
+const directionalGateSchema = z
+  .object({ cell: cellSchema, direction: z.enum(GATE_DIRECTIONS) })
+  .strict();
+
 export const numberlinkDefinitionSchema = z
   .object({
     format: z.literal(1),
@@ -47,6 +56,8 @@ export const numberlinkDefinitionSchema = z
       .array(z.tuple([cellSchema, cellSchema]))
       .max(1200)
       .optional(),
+    locks: z.array(cellLockSchema).max(400).optional(),
+    gates: z.array(directionalGateSchema).max(400).optional(),
     width: z.number().int().min(2).max(20),
     height: z.number().int().min(2).max(20),
     coverage: z.enum(['all', 'pairs']),

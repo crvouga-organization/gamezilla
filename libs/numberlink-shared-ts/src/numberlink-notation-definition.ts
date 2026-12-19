@@ -18,6 +18,8 @@ const MECHANICS: Readonly<Record<NumberlinkRecord['kind'], string>> = {
   holes: 'holes',
   walls: 'walls',
   bridge: 'bridges',
+  lock: 'color waypoints',
+  gate: 'one-way gates',
   cover: 'endpoint-only coverage',
   item: 'items to collect',
   players: 'more than one player',
@@ -34,6 +36,8 @@ function terrainOf(records: readonly NumberlinkRecord[]) {
       Object.assign(terrain, { holes: record.cells });
     if (record.kind === 'bridge')
       Object.assign(terrain, { bridges: record.cells });
+    if (record.kind === 'lock') Object.assign(terrain, { locks: record.locks });
+    if (record.kind === 'gate') Object.assign(terrain, { gates: record.gates });
     if (record.kind === 'teleport')
       Object.assign(terrain, { portals: record.links });
     if (record.kind === 'walls')
@@ -42,14 +46,26 @@ function terrainOf(records: readonly NumberlinkRecord[]) {
   return terrain;
 }
 
-function terrainRecords(board: NumberlinkDefinition): NumberlinkRecord[] {
+function terrainRecords(
+  board: NumberlinkDefinition,
+  letterByPairId: ReadonlyMap<string, string>
+): NumberlinkRecord[] {
   const records: NumberlinkRecord[] = [];
   if (board.bridges?.length)
     records.push({ kind: 'bridge', cells: board.bridges });
   if (board.coverage === 'pairs')
     records.push({ kind: 'cover', value: 'pairs' });
+  if (board.gates?.length) records.push({ kind: 'gate', gates: board.gates });
   if (board.hex) records.push({ kind: 'hex' });
   if (board.holes?.length) records.push({ kind: 'holes', cells: board.holes });
+  if (board.locks?.length)
+    records.push({
+      kind: 'lock',
+      locks: board.locks.map((lock) => ({
+        cell: lock.cell,
+        pairId: letterByPairId.get(lock.pairId) ?? lock.pairId,
+      })),
+    });
   if (board.portals?.length)
     records.push({ kind: 'teleport', links: board.portals });
   if (board.walls?.length) records.push({ kind: 'walls', links: board.walls });
@@ -116,20 +132,30 @@ export function notationOfDefinition(
         },
       ],
     };
-  const pairs: NotationPair[] = definition.pairs
-    .map((pair) => [...pair.endpoints].sort(readingOrder))
-    .sort((a, b) => readingOrder(present(a[0], 'a[0]'), present(b[0], 'b[0]')))
-    .map((ends, index) => ({
-      letter: present(PAIR_LETTERS[index], 'PAIR_LETTERS[index]'),
+  const ordered = definition.pairs
+    .map((pair) => ({
+      id: pair.id,
+      ends: [...pair.endpoints].sort(readingOrder),
+    }))
+    .sort((a, b) =>
+      readingOrder(present(a.ends[0], 'a[0]'), present(b.ends[0], 'b[0]'))
+    );
+  const letterByPairId = new Map<string, string>();
+  const pairs: NotationPair[] = ordered.map(({ id, ends }, index) => {
+    const letter = present(PAIR_LETTERS[index], 'PAIR_LETTERS[index]');
+    letterByPairId.set(id, letter);
+    return {
+      letter,
       endpoints: [present(ends[0], 'ends[0]'), present(ends[1], 'ends[1]')],
-    }));
+    };
+  });
   return {
     valid: true,
     value: {
       width: definition.width,
       height: definition.height,
       pairs,
-      records: terrainRecords(definition),
+      records: terrainRecords(definition, letterByPairId),
     },
   };
 }

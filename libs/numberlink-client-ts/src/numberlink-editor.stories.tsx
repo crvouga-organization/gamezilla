@@ -99,6 +99,7 @@ export const SelectedSecondEndpoint: Story = {
 
 /** An empty draft accepts new pairs on the board. */
 export const NoPairs: Story = {
+  ...EditEndpoints,
   args: { definition: JSON.stringify({ ...FIVE_BY_FIVE, pairs: [] }) },
 };
 

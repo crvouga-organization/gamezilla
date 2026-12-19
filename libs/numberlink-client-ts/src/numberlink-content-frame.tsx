@@ -5,6 +5,7 @@ export const numberlinkContentFrame: PuzzleContentFrame = {
   stats: {
     connectedPairs: () => t`Connected pairs`,
     coveredCells: () => t`Covered cells`,
+    fillPercent: () => t`Fill (%)`,
   },
   statTotals: {
     connectedPairs: 'totalPairs',

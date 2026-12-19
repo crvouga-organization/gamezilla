@@ -76,7 +76,14 @@ function planStraightStroke(
 ) {
   if (move || !stroke.native || action?.cells.length !== 1) return [];
   const board = ports.definition();
-  if (board.hex || board.wrap || board.portals?.length || board.bridges?.length)
+  if (
+    board.hex ||
+    board.wrap ||
+    board.portals?.length ||
+    board.bridges?.length ||
+    board.locks?.length ||
+    board.gates?.length
+  )
     return [];
   return straightCells(board, ports.state(), action);
 }

@@ -1,5 +1,9 @@
 import type { PuzzleEditorProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
 import { decodeNumberlinkDraft } from '@libs/numberlink-shared-ts/numberlink-definition';
+import {
+  canGenerate,
+  generateNumberlink,
+} from '@libs/numberlink-shared-ts/numberlink-generate';
 import type {
   Cell,
   EndpointPair,
@@ -49,13 +53,15 @@ function createEndpointRemoval(
           {
             ...current,
             pairs: current.pairs.filter((entry) => entry.id !== id),
+            locks: current.locks?.filter((lock) => lock.pairId !== id),
           },
           ''
         );
     },
     clear(): void {
       const current = board();
-      if (current !== null) change({ ...current, pairs: [] }, '');
+      if (current !== null)
+        change({ ...current, pairs: [], locks: undefined }, '');
     },
   };
 }
@@ -168,18 +174,25 @@ export function useNumberlinkEditor(props: NumberlinkEditorInputs) {
   };
   const placement = createEndpointPlacement(board, change, selection);
   const [removing, setRemoving] = createSignal<string | null>(null);
-  const tools = createTerrainTools(
+  const tools = createTerrainTools({
     board,
+    selectedPair: selection.pair,
     change,
-    placement.place,
-    createAddition(board, props, selection, change)
-  );
+    placePair: placement.place,
+    add: createAddition(board, props, selection, change),
+  });
   return {
     board,
     pair: selection.pair,
     endpoint: selection.endpoint,
     error,
     editPair,
+    generate(random: () => number) {
+      const current = board();
+      if (!current || props.disabled || !canGenerate(current)) return;
+      change(generateNumberlink(current, random).definition, '');
+      tools.select('pair');
+    },
     ...createBoardSizing(board, change),
     removing,
     setRemoving,

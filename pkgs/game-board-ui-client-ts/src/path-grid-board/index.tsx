@@ -35,7 +35,7 @@ import {
 } from './geometry';
 import { createStrokeRef } from './live-stroke';
 import styles from './path-grid-board.module.css';
-import { PortalMark, TerrainMarks } from './terrain';
+import { LockMark, PortalMark, TerrainMarks } from './terrain';
 import { TraceSurface } from './trace-surface';
 import { wrappedArrowKey } from './wrap';
 
@@ -120,6 +120,7 @@ function PathCell(props: {
       }}
     >
       <PortalMark board={props.board} cell={props.index} />
+      <LockMark board={props.board} cell={props.index} />
       <Show when={endpoint()}>
         {(value) => <EndpointGlyph endpoint={value()} />}
       </Show>
