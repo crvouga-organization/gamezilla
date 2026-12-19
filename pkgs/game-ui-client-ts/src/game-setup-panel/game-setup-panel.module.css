@@ -59,6 +59,7 @@
 }
 
 .choices {
+  container-type: inline-size;
   border: 0;
   padding: 0;
   min-width: 0;
@@ -146,5 +147,22 @@
 @media (prefers-reduced-motion: reduce) {
   .choice {
     transition: none;
+  }
+}
+@container (max-width: 21rem) {
+  .choice {
+    padding-inline: var(--ui-space-2);
+    align-items: center;
+    text-align: center;
+  }
+}
+@container (max-width: 18rem) {
+  .choiceGrid:has(> :nth-child(3):last-child) {
+    grid-template-columns: 1fr;
+  }
+  .choiceGrid:has(> :nth-child(3):last-child) .choice {
+    flex-direction: row;
+    justify-content: space-between;
+    min-height: 3rem;
   }
 }

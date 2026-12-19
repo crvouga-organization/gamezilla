@@ -181,6 +181,7 @@
 
 .details {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: var(--ui-space-3);
   width: 100%;
@@ -195,6 +196,6 @@
   margin-inline-start: auto;
   color: var(--ui-color-text-secondary);
 }
-.details[aria-expanded="true"] > svg {
+.details[aria-expanded="true"] > [data-component="Icon"] {
   transform: rotate(90deg);
 }
