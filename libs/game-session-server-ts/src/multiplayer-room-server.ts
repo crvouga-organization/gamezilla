@@ -1,4 +1,3 @@
-import { MULTIPLAYER_GAME_COLUMNS } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   matchIdForSearch,
   rematchIdForGame,
@@ -18,7 +17,7 @@ import {
   type OutboxConsumerRegistry,
 } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import sql, { idents } from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 
 export async function multiplayerRoomGrants(
   ctx: RoomGrantsCtx
@@ -69,22 +68,16 @@ export function registerMatchRoomConsumers(
     defineOutboxPassOn({
       id: 'chess.match-room-state',
       on: MultiplayerGameChanged,
-      passOn: async (ctx, game) => {
-        const rows = await ctx.db.query(sql<
-          typeof game
-        >`SELECT ${idents(MULTIPLAYER_GAME_COLUMNS)}
-          FROM chess_multiplayer_games WHERE id = ${game.id} AND deleted_at IS NULL`);
-        const current = rows[0];
-        if (current === undefined) return;
+      passOn: async (_ctx, game) => {
         const receipt = await rooms.send(
           matchRoomTopic(game.id),
-          `match:${ctx.createId()}`,
-          MultiplayerGameChanged(current)
+          `match:${game.id}:${String(game.revision)}`,
+          MultiplayerGameChanged(game)
         );
         if (!receipt.ok)
           throw new Error('matched room refused its SQL projection');
-        if (!current.rematch_offer_by) return;
-        const offered = rematchIdForGame(current.id);
+        if (!game.rematch_offer_by) return;
+        const offered = rematchIdForGame(game.id);
         return { afterCommit: () => openMatchRooms(rooms, [offered]) };
       },
     })

@@ -1,4 +1,3 @@
-import { opponentRestrictions } from '@libs/friends-shared-ts/opponent-restrictions';
 import {
   OPPONENT_SEARCH_RADIUS,
   OPPONENT_TIME_CONTROL_KEY,
@@ -75,6 +74,15 @@ function colours(
   return firstIsWhite ? [first, second] : [second, first];
 }
 
+type AcceptanceFacts = Awaited<ReturnType<typeof readAcceptanceFacts>>;
+
+type AcceptancePorts = {
+  readonly nowMs: number;
+  readonly serverNow?: () => Date;
+  readonly tieBreak: ColourTieBreak;
+  readonly createId?: () => string;
+};
+
 async function readAcceptanceFacts(
   tx: SqlTx,
   fact: MatchFormation,
@@ -94,36 +102,56 @@ async function readAcceptanceFacts(
   return { ownerIds, prior, players, preloadedRatings };
 }
 
-export async function acceptGameMatch(
+function partitionOpponentBlocks(
   tx: SqlTx,
-  fact: MatchFormation,
-  ports: {
-    readonly nowMs: number;
-    readonly serverNow?: () => Date;
-    readonly tieBreak: ColourTieBreak;
-    readonly createId?: () => string;
-  },
-  rules: TurnGames
-): Promise<void> {
+  partitionSignature: string,
+  groupSize: number
+): Promise<readonly (readonly [string, string])[]> {
+  return tx
+    .query(sql<{ blocker_id: string; blocked_id: string }>`
+      SELECT b.blocker_id, b.blocked_id
+        FROM friends_blocks AS b
+        JOIN matchmaking_waiting AS blocker ON blocker.owner_id = b.blocker_id
+        JOIN matchmaking_waiting AS blocked ON blocked.owner_id = b.blocked_id
+        JOIN matchmaking_owners AS blocker_owner ON blocker_owner.id = blocker.owner_id
+        JOIN matchmaking_owners AS blocked_owner ON blocked_owner.id = blocked.owner_id
+       WHERE b.deleted_at IS NULL
+         AND blocker.deleted_at IS NULL
+         AND blocked.deleted_at IS NULL
+         AND blocker.partition_signature = ${partitionSignature}
+         AND blocker.group_size = ${groupSize}
+         AND blocked.partition_signature = ${partitionSignature}
+         AND blocked.group_size = ${groupSize}
+         AND blocker_owner.available = ${true}
+         AND blocker_owner.current_id = blocker.id
+         AND blocked_owner.available = ${true}
+         AND blocked_owner.current_id = blocked.id`)
+    .then((rows) =>
+      rows.map((row) => [row.blocker_id, row.blocked_id] as const)
+    );
+}
+
+async function writeAcceptedMatch(args: {
+  readonly tx: SqlTx;
+  readonly fact: MatchFormation;
+  readonly facts: AcceptanceFacts;
+  readonly ports: AcceptancePorts;
+  readonly rules: TurnGames;
+}): Promise<void> {
+  const { tx, fact, facts, ports, rules } = args;
+  if (facts.prior.length > 0) return;
   const timeControl = timeControlOf(fact);
   const seats = gameSides(rules.forControl(timeControl));
-  assert.ok(
-    fact.participants.length === seats.length,
-    'a game match fills every declared seat'
-  );
-  const { ownerIds, prior, players, preloadedRatings } =
-    await readAcceptanceFacts(tx, fact, timeControl);
-  if (prior.length > 0) return;
   for (const person of fact.participants)
     assert.ok(
-      players.get(person.ownerId)?.unfinished === 0,
+      facts.players.get(person.ownerId)?.unfinished === 0,
       'an unfinished game makes its person unavailable'
     );
   const owners = multiplayerSeatOwners(
     seats,
     seats.length === 2
-      ? colours(fact.participants, players, ports.tieBreak)
-      : ownerIds
+      ? colours(fact.participants, facts.players, ports.tieBreak)
+      : facts.ownerIds
   );
   const writes: Promise<unknown>[] = [
     createMultiplayerGame(
@@ -137,7 +165,7 @@ export async function acceptGameMatch(
         ...(ports.serverNow === undefined
           ? {}
           : { serverNow: ports.serverNow }),
-        preloadedRatings,
+        preloadedRatings: facts.preloadedRatings,
         ...(ports.createId === undefined ? {} : { createId: ports.createId }),
       },
       rules
@@ -153,54 +181,146 @@ export async function acceptGameMatch(
   await Promise.all(writes);
 }
 
-export async function formGameMatches(
+export async function acceptGameMatch(
   tx: SqlTx,
-  ports: {
-    readonly nowMs: number;
-    readonly serverNow?: () => Date;
-    readonly createId: () => string;
-    readonly tieBreak?: ColourTieBreak;
-  },
+  fact: MatchFormation,
+  ports: AcceptancePorts,
   rules: TurnGames
-): Promise<readonly string[]> {
-  const owners: string[] = [];
-  const sizes = [
+): Promise<void> {
+  const timeControl = timeControlOf(fact);
+  const seats = gameSides(rules.forControl(timeControl));
+  assert.ok(
+    fact.participants.length === seats.length,
+    'a game match fills every declared seat'
+  );
+  await writeAcceptedMatch({
+    tx,
+    fact,
+    facts: await readAcceptanceFacts(tx, fact, timeControl),
+    ports,
+    rules,
+  });
+}
+
+type FormationPorts = {
+  readonly nowMs: number;
+  readonly serverNow?: () => Date;
+  readonly createId: () => string;
+  readonly tieBreak?: ColourTieBreak;
+  readonly duringWrites?: (tx: SqlTx) => Promise<unknown>;
+};
+
+function acceptancePorts(ports: FormationPorts): AcceptancePorts {
+  return {
+    nowMs: ports.nowMs,
+    ...(ports.serverNow === undefined ? {} : { serverNow: ports.serverNow }),
+    tieBreak: ports.tieBreak ?? (() => coinFromId(ports.createId())),
+    createId: ports.createId,
+  };
+}
+
+function matchmakingSizes(rules: TurnGames): number[] {
+  return [
     ...new Set(
       rules.games
         .filter((game) => game.capabilities.matchmaking !== undefined)
         .map((game) => gameSides(game.rules).length)
     ),
   ];
-  const waiting = await waitingPartitions(tx, sizes);
+}
+
+async function rememberAcceptance(
+  tx: SqlTx,
+  fact: MatchFormation,
+  rules: TurnGames,
+  prepared: Map<string, AcceptanceFacts>
+): Promise<void> {
+  const timeControl = timeControlOf(fact);
+  const seats = gameSides(rules.forControl(timeControl));
+  assert.ok(
+    fact.participants.length === seats.length,
+    'a game match fills every declared seat'
+  );
+  prepared.set(fact.matchId, await readAcceptanceFacts(tx, fact, timeControl));
+}
+
+async function finishFormedMatch(
+  tx: SqlTx,
+  fact: MatchFormation,
+  run: {
+    readonly prepared: Map<string, AcceptanceFacts>;
+    readonly acceptance: AcceptancePorts;
+    readonly rules: TurnGames;
+    readonly duringWrites?: (tx: SqlTx) => Promise<unknown>;
+    readonly owners: string[];
+  }
+): Promise<void> {
+  const facts = present(run.prepared.get(fact.matchId), 'prepared acceptance');
+  const writes = [
+    writeAcceptedMatch({
+      tx,
+      fact,
+      facts,
+      ports: run.acceptance,
+      rules: run.rules,
+    }),
+    run.duringWrites?.(tx) ?? Promise.resolve(),
+  ];
+  await Promise.allSettled(writes);
+  await Promise.all(writes);
+  run.owners.push(...fact.participants.map((person) => person.ownerId));
+}
+
+async function formOfferedPool(
+  run: {
+    readonly tx: SqlTx;
+    readonly ports: FormationPorts;
+    readonly rules: TurnGames;
+    readonly prepared: Map<string, AcceptanceFacts>;
+    readonly owners: string[];
+  },
+  controlId: string
+): Promise<void> {
+  const signature = opponentPoolSignature(controlId, run.rules);
+  const groupSize = gameSides(run.rules.forControl(controlId)).length;
+  const acceptance = acceptancePorts(run.ports);
+  await formMatches(run.tx, {
+    nowMs: run.ports.nowMs,
+    createId: run.ports.createId,
+    matchIdFor,
+    partitionSignature: signature,
+    groupSize,
+    maxPairsPerPass: 500,
+    radius: OPPONENT_SEARCH_RADIUS,
+    restrictionScan: (transaction) =>
+      partitionOpponentBlocks(transaction, signature, groupSize),
+    prepare: (transaction, fact) =>
+      rememberAcceptance(transaction, fact, run.rules, run.prepared),
+    onFormed: (transaction, fact) =>
+      finishFormedMatch(transaction, fact, {
+        prepared: run.prepared,
+        acceptance,
+        rules: run.rules,
+        ...(run.ports.duringWrites === undefined
+          ? {}
+          : { duringWrites: run.ports.duringWrites }),
+        owners: run.owners,
+      }),
+  });
+}
+
+export async function formGameMatches(
+  tx: SqlTx,
+  ports: FormationPorts,
+  rules: TurnGames
+): Promise<readonly string[]> {
+  const owners: string[] = [];
+  const prepared = new Map<string, AcceptanceFacts>();
+  const waiting = await waitingPartitions(tx, matchmakingSizes(rules));
   for (const control of offeredMatchChoices(rules)) {
     const signature = opponentPoolSignature(control.id, rules);
     if (!waiting.has(signature)) continue;
-    await formMatches(tx, {
-      nowMs: ports.nowMs,
-      createId: ports.createId,
-      matchIdFor,
-      partitionSignature: signature,
-      groupSize: gameSides(rules.forControl(control.id)).length,
-      maxPairsPerPass: 500,
-      radius: OPPONENT_SEARCH_RADIUS,
-      restrictionsFor: opponentRestrictions,
-      onFormed: async (transaction, fact) => {
-        await acceptGameMatch(
-          transaction,
-          fact,
-          {
-            nowMs: ports.nowMs,
-            ...(ports.serverNow === undefined
-              ? {}
-              : { serverNow: ports.serverNow }),
-            tieBreak: ports.tieBreak ?? (() => coinFromId(ports.createId())),
-            createId: ports.createId,
-          },
-          rules
-        );
-        owners.push(...fact.participants.map((person) => person.ownerId));
-      },
-    });
+    await formOfferedPool({ tx, ports, rules, prepared, owners }, control.id);
   }
   return owners;
 }

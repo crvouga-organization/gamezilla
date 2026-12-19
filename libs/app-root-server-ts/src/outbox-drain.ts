@@ -16,6 +16,7 @@ import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import {
   type DrainOutboxDeps,
   drainOutbox,
+  kickRememberedPassOns,
   type ObserveDelivery,
 } from '@pkgs/outbox-shared-ts/drain';
 import { hasDueOutboxWork } from '@pkgs/outbox-shared-ts/due-work';
@@ -315,6 +316,19 @@ function withComposedTopicMap(
 ): DrainAndNotifyArgs {
   const topicMap = args.topicMap ?? topicMaps.get(consumers);
   return topicMap === undefined ? args : { ...args, topicMap };
+}
+
+export function kickRequestPassOns(args: {
+  readonly db: SqlClient;
+  readonly clock: Clock;
+  readonly createId: CreateId;
+  readonly objectStore: ObjectStore;
+  readonly registry: OutboxConsumerRegistry;
+}): void {
+  kickRememberedPassOns({
+    ...args,
+    measureDelivery: measureDeliveryFor(args.clock, args.registry),
+  });
 }
 
 function measureDeliveryFor(
