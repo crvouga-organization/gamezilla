@@ -18,7 +18,6 @@ import { createSignal, merge } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PARITY_SETUP } from './connect-four-challenges';
-import { OnDevice } from './connect-four-device.example';
 import {
   ConnectFourGameBoard,
   connectFourPresentation,
@@ -166,23 +165,19 @@ export const SeriesPractice: Story = {
 export const RetryPop: Story = {
   parameters: { liveAudio: true },
   render: () => (
-    <OnDevice saved={{}}>
-      <ConnectFourRematch
-        position="c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6"
-        onExit={() => undefined}
-      />
-    </OnDevice>
+    <ConnectFourRematch
+      position="c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6"
+      onExit={() => undefined}
+    />
   ),
 };
 
 export const ParityPractice: Story = {
   parameters: { liveAudio: true },
   render: () => (
-    <OnDevice saved={{}}>
-      <ConnectFourRematch
-        position={'c4:1:' + PARITY_SETUP}
-        onExit={() => undefined}
-      />
-    </OnDevice>
+    <ConnectFourRematch
+      position={'c4:1:' + PARITY_SETUP}
+      onExit={() => undefined}
+    />
   ),
 };
