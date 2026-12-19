@@ -8,7 +8,8 @@ import {
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { For, Show } from 'solid-js';
+import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import type { tournamentResults } from './weekly-standings';
 export function Names(props: { players: readonly string[] }) {
   return (
@@ -36,6 +37,7 @@ function Result(props: { game: GameSession }) {
   );
 }
 type Scores = ReturnType<typeof tournamentResults>;
+type Player = Scores['players'][number];
 type TableProps = {
   scores: Scores;
   closed: boolean;
@@ -44,7 +46,7 @@ type TableProps = {
   me: string;
 };
 export function TournamentTable(props: TableProps) {
-  const remaining = () => props.scores.fixtures.filter((f) => !f.game);
+  const completed = () => props.scores.fixtures.filter((f) => f.game).length;
   return (
     <>
       <RoundProgress scores={props.scores} />
@@ -55,30 +57,127 @@ export function TournamentTable(props: TableProps) {
             ? t`Ended early`
             : t`In progress`}
         {' · '}
-        {props.scores.fixtures.length - remaining().length}/{props.scores.total}
+        {completed()}/{props.scores.total}
       </Narrative>
       <Rankings table={props} />
-      <Upcoming table={props} />
-      <Show when={props.scores.fixtures.length > remaining().length}>
-        <Collection scope="topic" title={t`Review results`}>
-          <For each={props.scores.fixtures}>
-            {(fixture) => (
-              <Show when={fixture.game}>
-                {(game) => (
-                  <Entry
-                    behavior="open"
-                    title={<Names players={fixture.people} />}
-                    description={<Result game={game()} />}
-                    dataSet={{ testid: 'tournament-fixture' }}
-                    run={() => props.open(game())}
-                  />
-                )}
-              </Show>
-            )}
-          </For>
-        </Collection>
-      </Show>
+      <Fixtures table={props} />
     </>
+  );
+}
+
+function Overview(props: {
+  player: Player;
+  pending: number;
+  closed: boolean;
+  scores: Scores;
+}) {
+  const progress = () => {
+    if (props.scores.byes.includes(props.player.person))
+      return t`Bye this round (+3)`;
+    if (props.closed) return t`${props.pending} unplayed`;
+    if (props.scores.round) return t`${props.pending} to play this round`;
+    return t`${props.pending} to play`;
+  };
+  return (
+    <Narrative purpose="metadata" update="event" testId="tournament-my-summary">
+      <Plural value={props.player.points} one="# point" other="# points" />
+      {' · '}
+      <Trans>{props.player.results.length} played</Trans>
+      {' · '}
+      {progress()}
+    </Narrative>
+  );
+}
+
+function Fixtures(page: { table: TableProps }) {
+  const props = page.table;
+  const [filter, setFilter] = createSignal<string>();
+  const entrant = createMemo(() =>
+    props.scores.players.find((p) => p.person === props.me)
+  );
+  const canFilter = () => props.scores.fixtures.length > 1 && !!entrant();
+  const mine = () =>
+    canFilter() && filter() === props.me ? entrant() : undefined;
+  const fixtures = createMemo(() =>
+    mine()
+      ? props.scores.fixtures.filter((f) => f.people.includes(props.me))
+      : props.scores.fixtures
+  );
+  const pending = createMemo(() => fixtures().filter((f) => !f.game));
+  const games = createMemo(() => fixtures().flatMap((f) => f.game ?? []));
+  return (
+    <>
+      <Show when={canFilter()}>
+        <Choice
+          purpose="mode"
+          accessibleName={t`Tournament games`}
+          value={mine() ? 'mine' : 'all'}
+          change={(key) => setFilter(key === 'mine' ? props.me : undefined)}
+          options={[
+            { key: 'all', label: t`All games`, testid: 'tournament-all-games' },
+            { key: 'mine', label: t`My games`, testid: 'tournament-my-games' },
+          ]}
+        />
+      </Show>
+      <Show when={mine()}>
+        {(player) => (
+          <Overview
+            player={player()}
+            pending={pending().length}
+            closed={props.closed}
+            scores={props.scores}
+          />
+        )}
+      </Show>
+      <Upcoming table={props} remaining={pending()} personal={!!mine()} />
+      <Completed games={games()} player={mine()} open={props.open} />
+    </>
+  );
+}
+
+function Completed(props: {
+  games: GameSession[];
+  player: Player | undefined;
+  open: TableProps['open'];
+}) {
+  return (
+    <Show when={props.games.length}>
+      <Collection scope="topic" title={t`Review results`}>
+        <For each={props.games}>
+          {(game) => (
+            <Entry
+              behavior="open"
+              title={
+                <Names players={game.sides.map((side) => game[side].person)} />
+              }
+              description={<Result game={game} />}
+              valueKind="details"
+              value={<GamePoints player={props.player} game={game} />}
+              dataSet={{ testid: 'tournament-fixture' }}
+              run={() => props.open(game)}
+            />
+          )}
+        </For>
+      </Collection>
+    </Show>
+  );
+}
+
+function GamePoints(props: { player: Player | undefined; game: GameSession }) {
+  const seat = () =>
+    props.game.sides.findIndex(
+      (side) => props.game[side].person === props.player?.person
+    ) + 1;
+  return (
+    <Show when={props.player?.results.find((r) => r.game === props.game)}>
+      {(result) => (
+        <>
+          <Trans>Seat {seat()}</Trans>
+          {' · '}
+          <Plural value={result().points} one="# point" other="# points" />
+        </>
+      )}
+    </Show>
   );
 }
 
@@ -96,16 +195,24 @@ function RoundProgress(props: { scores: Scores }) {
   );
 }
 
-function Upcoming(page: { table: TableProps }) {
+function Upcoming(page: {
+  table: TableProps;
+  remaining: Scores['fixtures'];
+  personal: boolean;
+}) {
   const props = page.table;
-  const remaining = () => props.scores.fixtures.filter((f) => !f.game);
+  const seat = (people: string[]) => {
+    const n = people.indexOf(props.me) + 1;
+    if (!page.personal) return undefined;
+    return props.scores.round ? t`Seat ${n}` : t`Listed seat ${n}`;
+  };
   return (
-    <Show when={remaining().length}>
+    <Show when={page.remaining.length}>
       <Collection
         scope="topic"
         title={props.closed ? t`Unplayed` : t`Still to play`}
       >
-        <For each={remaining()}>
+        <For each={page.remaining}>
           {(fixture) => (
             <Show
               when={props.pair}
@@ -113,6 +220,7 @@ function Upcoming(page: { table: TableProps }) {
                 <Entry
                   behavior="read"
                   title={<Names players={fixture.people} />}
+                  value={seat(fixture.people)}
                   dataSet={{ testid: 'tournament-pairing' }}
                 />
               }
@@ -120,6 +228,7 @@ function Upcoming(page: { table: TableProps }) {
               <Entry
                 behavior="open"
                 title={<Names players={fixture.people} />}
+                value={seat(fixture.people)}
                 description={<Trans>Invite players and set up game</Trans>}
                 dataSet={{ testid: 'tournament-pairing' }}
                 run={() => props.pair?.(fixture.people)}
