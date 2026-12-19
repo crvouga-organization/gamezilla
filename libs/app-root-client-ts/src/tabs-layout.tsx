@@ -1,6 +1,5 @@
 import { useLocalDbReady } from '@libs/app-env-client-ts/local-db-ready-context';
 import type { SubRoute } from '@libs/sub-client-ts/client';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import {
   normalizePath,
@@ -36,11 +35,7 @@ import {
   monotonicPerfNow,
   scheduleTabSwitchFrameCheck,
 } from './perf-assertions';
-
-const SettingsScreen = deferredComponent(
-  () => import('./settings-screen'),
-  'SettingsScreen'
-);
+import { SettingsScreen } from './settings-screen';
 
 const PersistentTabDeckContext = createContext<boolean>(false);
 

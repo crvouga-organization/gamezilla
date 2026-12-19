@@ -236,13 +236,17 @@
   }
 }
 
-.loadingReveal [role="status"] {
+.loadingContent [role="status"] {
   font-family: var(--ui-font-system);
 }
 
 .loadingReveal {
   animation: ui-loading-reveal var(--ui-duration-fast) var(--ui-easing-standard)
     var(--ui-duration-normal) both;
+}
+
+.loadingContent .loadingReveal {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
