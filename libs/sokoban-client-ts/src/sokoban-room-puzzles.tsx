@@ -76,7 +76,25 @@ function useShifts(props: RelayProps) {
         t`Through freight`,
         t`Send each sliding crate through its portal. Momentum carries it to the goal.`,
       ],
+      ...useRoomTitles(),
     ] as const;
+}
+function useRoomTitles() {
+  const { t } = useLingui();
+  return [
+    [
+      t`Carry inside`,
+      t`Push through the open side. The room on the right shows the inside of the small square.`,
+    ],
+    [
+      t`Lower the lift`,
+      t`Push the room down into the lower lane. Switch movers and send the crate through.`,
+    ],
+    [
+      t`Double hull`,
+      t`The amber room holds a mint room. Push through both interiors to reach the outer goal.`,
+    ],
+  ] as const;
 }
 
 function puzzleActivities(

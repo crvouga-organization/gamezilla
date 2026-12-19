@@ -1,5 +1,10 @@
 import type { Frame } from '@libs/sokoban-mechanics-shared-ts/relay-frame';
 import {
+  moverStep,
+  roomStep,
+  roomsValid,
+} from '@libs/sokoban-mechanics-shared-ts/relay-rooms';
+import {
   allowsEntry,
   latched,
   matchesGoal,
@@ -20,11 +25,21 @@ export function readDepot(rows: readonly string[]) {
   const plates = [...floor].flatMap((symbol, index) =>
     symbol === '!' ? [index] : []
   );
-  return { floor, width: rows[0]?.length ?? 0, cargo, plates };
+  const centers = ['o', 'p']
+    .map((mark) => floor.indexOf(mark))
+    .filter((at) => at >= 0);
+  return { centers, floor, width: rows[0]?.length ?? 0, cargo, plates };
 }
 
 export function startFrame(board: Depot): Frame {
   return {
+    ...(board.centers.length
+      ? {
+          rooms: ['O', 'P']
+            .map((mark) => board.floor.indexOf(mark))
+            .filter((at) => at >= 0),
+        }
+      : {}),
     bots: [board.floor.indexOf('1'), board.floor.indexOf('2')],
     boxes: board.cargo.map((item) => item.index),
     used: [],
@@ -100,7 +115,12 @@ function slide(
   let at = start;
   const exits = new Set<number>();
   for (let step = 0; step < board.floor.length; step++) {
-    const cell = adjacent(board.width, at, direction);
+    const cell = roomStep(
+      board,
+      frame,
+      at,
+      adjacent(board.width, at, direction)
+    );
     if (!allowsEntry(board.floor[cell], direction)) break;
     const target = landing(board, frame, cell, motion.cargo);
     if (target < 0) break;
@@ -180,11 +200,19 @@ export function stepRelay(
   if (delivered(board, before) === before.boxes.length) return null;
   const frame: Frame = {
     ...before,
+    ...(before.rooms ? { rooms: [...before.rooms] } : {}),
     bots: [...before.bots],
     boxes: [...before.boxes],
     used: [...before.used],
   };
-  const cell = adjacent(board.width, frame.bots[seat], direction);
+  const from = frame.bots[seat];
+  const cell = moverStep(
+    board,
+    frame,
+    from,
+    adjacent(board.width, from, direction)
+  );
+  if (cell < 0) return null;
   const box = frame.boxes.indexOf(cell);
   const pushed = box >= 0 ? push(board, frame, seat, { direction, box }) : null;
   if (box >= 0 && pushed === null) return null;
@@ -210,61 +238,10 @@ function finishMove(board: Depot, before: Frame, frame: Frame) {
   return updateTerrain(board.floor, before, frame) ? frame : null;
 }
 
-export const shifts = [
-  ['#######', '#1 $ .#', '#######', '#2 $ .#', '#######'],
-  ['########', '#1 $| .#', '########', '#2!    #', '########'],
-  ['#########', '#1D $  .#', '#########', '#2 k    #', '#########'],
-  ['###########', '#1$0##2 0.#', '###########'],
-  ['##########', '#1 ~    .#', '#        #', '#2 ~   . #', '##########'],
-  ['########', '#2 1H .#', '########'],
-  [
-    '############',
-    '#1|D ~    .#',
-    '############',
-    '#2k! $0#####',
-    '#####   0. #',
-    '############',
-  ],
-  [
-    '#########',
-    '#  .#   #',
-    '# $ #   #',
-    '#  1| $ #',
-    '#2 !#  .#',
-    '#########',
-  ],
-  [
-    '##########',
-    '#2  #  . #',
-    '# ! #  $ #',
-    '#   | 0  #',
-    '# # #    #',
-    '#1$0#  . #',
-    '##########',
-  ],
-  [
-    '###########',
-    '#   k #  .#',
-    '# 2 #   $ #',
-    '# # # #   #',
-    '#   # #####',
-    '# 1 H D  .#',
-    '#   #     #',
-    '###########',
-  ],
-  ['###########', '#1%>R==r  #', '###########', '#2T GB  b #', '###########'],
-  [
-    '############',
-    '#1~0## 0  .#',
-    '############',
-    '#2~9## 9  .#',
-    '############',
-  ],
-] as const;
-
 export {
   type RelaySymbol,
   relaySymbols,
+  shifts,
 } from '@libs/sokoban-mechanics-shared-ts/relay-terrain';
 
 function sizeIssue(rows: readonly string[]) {
@@ -295,6 +272,7 @@ export function relayIssue(rows: readonly string[]) {
     count('B') !== count('b')
   )
     return 'cargo';
+  if (!roomsValid(rows)) return 'room';
   return mechanismIssue(count);
 }
 function mechanismIssue(count: (symbol: string) => number) {
@@ -347,6 +325,7 @@ function trace(end: Node) {
 
 function key(frame: Frame) {
   return [
+    frame.rooms?.join(',') ?? '',
     frame.bots.join(','),
     frame.boxes.join(','),
     [...frame.used].sort((a, b) => a - b).join(','),

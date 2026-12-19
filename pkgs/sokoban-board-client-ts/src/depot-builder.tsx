@@ -34,7 +34,11 @@ type Symbol =
   | 'r'
   | 'b'
   | 'T'
-  | 'G';
+  | 'G'
+  | 'O'
+  | 'o'
+  | 'P'
+  | 'p';
 type Plan = {
   rows: readonly string[];
   allowed: readonly Symbol[];

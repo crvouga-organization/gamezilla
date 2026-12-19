@@ -1,5 +1,6 @@
 import { sokobanSymbols } from '@pkgs/game-ui-client-ts/game-tile/puzzle-art';
 import { symbol, warehouseArt } from './piece';
+import { centerArt, roomArt } from './room-piece';
 
 const mint = 'var(--ui-color-game-sokoban-two)';
 const ink = 'var(--ui-color-game-sokoban-ink)';
@@ -101,6 +102,10 @@ function terrain(path: string, color: string) {
   ));
 }
 export const relayArt = {
+  O: roomArt(0),
+  o: centerArt(0),
+  P: roomArt(1),
+  p: centerArt(1),
   '>': arrow(0),
   '<': arrow(180),
   '^': arrow(270),

@@ -32,6 +32,9 @@ const solutions = [
   'RURRDRRRDRULLLLDDDRLUUUULLDDDDRRRRR',
   'rrrRRRRRR',
   'rR',
+  'rrrrr',
+  'dRRR',
+  'rrrrrrr',
 ];
 const directions: Record<string, SokobanDirection> = {
   r: 'right',
@@ -245,4 +248,27 @@ test('tap routing follows the ice landing without overshooting the target', () =
   const frame = startFrame(board);
   expect(relayWalk(board, frame, 0, 3)?.moves).toBe(1);
   expect(relayWalk(board, frame, 0, 2)).toBeNull();
+});
+
+test('moving an occupied room preserves its occupants and changes its exit', () => {
+  const board = readDepot([
+    '###########',
+    '###1###   #',
+    '###O### o2#',
+    '#    .# $ #',
+    '###########',
+  ]);
+  const initial = startFrame(board);
+  const moved = stepRelay(board, initial, 0, 'down');
+  if (!moved) throw new Error('room did not move');
+  expect(initial.rooms).toEqual([25]);
+  expect(moved.rooms).toEqual([36]);
+  expect(moved.bots[1]).toBe(initial.bots[1]);
+  expect(stepRelay(board, moved, 1, 'right')?.bots[1]).toBe(37);
+});
+test('rejects a room containing itself and an unpaired entrance', () => {
+  expect(relayIssue(['#####', '#1$2#', '#Oo.#', '#   #', '#####'])).toBe(
+    'room'
+  );
+  expect(relayIssue(['1$O.', '2   '])).toBe('room');
 });

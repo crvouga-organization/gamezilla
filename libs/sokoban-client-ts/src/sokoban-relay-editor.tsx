@@ -133,6 +133,7 @@ function useValidation(draft: ReturnType<typeof createDraft>) {
       symbol: t`Unknown tile.`,
       workers: t`Place both robots.`,
       cargo: t`Match each crate with one goal. Include at least one crate.`,
+      room: t`Pair each room with a center inside a 3 × 3 area surrounded by walls. Start with amber. Only mint can nest inside amber.`,
       portal: t`Place two ends for each portal.`,
       switch: t`Use switches and gates together.`,
       key: t`Place one key per lock.`,

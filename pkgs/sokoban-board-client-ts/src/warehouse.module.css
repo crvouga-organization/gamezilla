@@ -364,3 +364,17 @@
   > [data-piece-token] {
   animation: none;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .roomCenter {
+    transform-origin: center;
+    animation: focusRoom var(--ui-duration-fast) var(--ui-easing-standard);
+  }
+
+  @keyframes focusRoom {
+    from {
+      transform: scale(0.6);
+      opacity: 0.3;
+    }
+  }
+}

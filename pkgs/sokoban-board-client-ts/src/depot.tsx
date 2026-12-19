@@ -8,6 +8,7 @@ import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { createEffect, createMemo } from 'solid-js';
 import { useWarehouseGestures } from './gestures';
 import { relayArt } from './relay';
+import { roomArt } from './room-piece';
 import { type Target, WarehouseTargets } from './view-tools';
 
 type Depot = {
@@ -16,6 +17,7 @@ type Depot = {
   cargo: readonly { symbol: string }[];
 };
 type Frame = {
+  rooms?: readonly number[] | undefined;
   boxes: readonly number[];
   bots: readonly number[];
   used: readonly number[];
@@ -39,6 +41,10 @@ type Relay = {
 export function useLegend() {
   const { t } = useLingui();
   return (): Record<string, string> => ({
+    O: t`Amber room`,
+    o: t`Amber room center`,
+    P: t`Mint room`,
+    p: t`Mint room center`,
     '1': t`Robot 1`,
     '2': t`Robot 2`,
     ' ': t`Floor`,
@@ -93,6 +99,10 @@ function pieces(board: Depot, frame: Frame, seat: number): TileBoardPiece[] {
     art: artOf(key),
   });
   return [
+    ...(frame.rooms ?? []).map((at, i) => ({
+      ...piece('room' + String(i), at, i ? 'P' : 'O', 'object'),
+      art: roomArt(i, board, frame),
+    })),
     ...frame.boxes.map((at, i) =>
       piece(
         'crate' + String(i),
@@ -122,7 +132,7 @@ function pieces(board: Depot, frame: Frame, seat: number): TileBoardPiece[] {
 function floorAt(tile: string, used: boolean, on: boolean) {
   if (used && tile === '%') return 'pit';
   if (used && tile === 'T') return 'active';
-  if (used || '12$~HRB'.includes(tile)) return ' ';
+  if (used || '12$~HRBOP'.includes(tile)) return ' ';
   return (tile === '|' || tile === 'G') && on ? 'open' : tile;
 }
 
@@ -135,6 +145,7 @@ function tiles(
   const occupants = new Map(
     frame.boxes.map((at, i) => [at, board.cargo[i]?.symbol])
   );
+  frame.rooms?.forEach((at, i) => occupants.set(at, i ? 'P' : 'O'));
   frame.bots.forEach((at, i) => occupants.set(at, String(i + 1)));
   const used = new Set(frame.used);
   const latched =

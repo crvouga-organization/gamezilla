@@ -251,3 +251,15 @@ terms:
       shared warehouse. A search that reaches its limit leaves solvability
       unknown. Only exhausting all reachable positions proves that no
       solution exists.
+
+  - term: movable room
+    definition: >-
+      A square in a relay warehouse whose interior is shown both on the
+      square and in a separate three-by-three chamber enclosed by walls.
+      O and o mark the amber room and its center. P and p mark the mint
+      room and its center. Enter from either side or push a crate through
+      the opening. Leave from the middle of the left or right edge to
+      emerge beside the room's current position. Push from above or below
+      to move the room with its contents. Only the mint room may be nested
+      inside the amber room. A room cannot contain itself.
+    forms: [movable rooms]

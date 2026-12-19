@@ -176,3 +176,33 @@ export const ThroughFreight: StoryObj<typeof meta> = {
     />
   ),
 };
+export const CarryInside: StoryObj<typeof meta> = {
+  render: () => (
+    <RelayEditor
+      initial={[...shifts[12]]}
+      disabled={false}
+      cancel={fn()}
+      save={fn()}
+    />
+  ),
+};
+export const LowerTheLift: StoryObj<typeof meta> = {
+  render: () => (
+    <RelayEditor
+      initial={[...shifts[13]]}
+      disabled={false}
+      cancel={fn()}
+      save={fn()}
+    />
+  ),
+};
+export const DoubleHull: StoryObj<typeof meta> = {
+  render: () => (
+    <RelayEditor
+      initial={[...shifts[14]]}
+      disabled={false}
+      cancel={fn()}
+      save={fn()}
+    />
+  ),
+};
