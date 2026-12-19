@@ -12,6 +12,7 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.SystemClock;
 import android.util.Log;
+import android.view.Choreographer;
 import android.view.FrameMetrics;
 import android.view.InputDevice;
 import android.view.MotionEvent;
@@ -262,9 +263,15 @@ public class NumberlinkDragTest {
         HandlerThread thread = new HandlerThread("NumberlinkFrames");
         thread.start();
         try {
-            scenario.onActivity(activity -> activity.getWindow().addOnFrameMetricsAvailableListener(
-                frames, new Handler(thread.getLooper())));
-            return stroke(x, y, pitch, 162);
+            Handler handler = new Handler(thread.getLooper());
+            scenario.onActivity(activity -> activity.getWindow().addOnFrameMetricsAvailableListener(frames, handler));
+            // Use a display clock independent of the app's main thread. A 17 ms sleep
+            // drifts through every vsync phase and adds scheduler delay on each move.
+            ArrayBlockingQueue<Choreographer> clocks = new ArrayBlockingQueue<>(1);
+            handler.post(() -> clocks.offer(Choreographer.getInstance()));
+            Choreographer clock = clocks.poll(5, TimeUnit.SECONDS);
+            if (clock == null) throw new AssertionError("No display clock for touch injection");
+            return stroke(clock, x, y, pitch, 162);
         } finally {
             scenario.onActivity(activity -> activity.getWindow().removeOnFrameMetricsAvailableListener(frames));
             thread.quitSafely();
@@ -273,21 +280,24 @@ public class NumberlinkDragTest {
         }
     }
 
-    private long stroke(float x, float y, float pitch, int moves) {
+    private long stroke(Choreographer clock, float x, float y, float pitch, int moves)
+            throws InterruptedException {
+        ArrayBlockingQueue<Boolean> ticks = new ArrayBlockingQueue<>(1);
+        Choreographer.FrameCallback tick = frameTime -> ticks.offer(true);
         samples.clear();
         long start = SystemClock.uptimeMillis();
         touch(start, MotionEvent.ACTION_DOWN, x, y);
-        long previous = SystemClock.uptimeMillis();
-        long first = previous;
+        long first = SystemClock.uptimeMillis();
         // Repeated reversals exercise extension and backtracking without auto-finishing.
         for (int i = 1; i <= moves; i++) {
             int column = 18 - Math.abs(i % 36 - 18);
-            long delay = previous + Math.round(FRAME_MS) - SystemClock.uptimeMillis();
-            if (delay > 0) SystemClock.sleep(delay);
-            previous = SystemClock.uptimeMillis();
+            clock.postFrameCallback(tick);
+            if (ticks.poll(1, TimeUnit.SECONDS) == null) throw new AssertionError("Display clock stalled");
             touch(start, MotionEvent.ACTION_MOVE, x + pitch * column, y);
         }
-        Log.i("NumberlinkDrag", "Injected " + moves + " moves in " + (previous - first) + " ms");
+        long elapsed = SystemClock.uptimeMillis() - first;
+        Log.i("NumberlinkDrag", "Injected " + moves + " moves in " + elapsed + " ms");
+        assertTrue("Touch injection fell below dense stroke cadence", elapsed <= moves * FRAME_MS * 1.2);
         SystemClock.sleep(200);
         return start;
     }
