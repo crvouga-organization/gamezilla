@@ -19,6 +19,8 @@ const BattleshipSetupBoard = deferredComponent(
 export const battleshipPresentation: GameClientPresentation = {
   canFlip: false,
   companionTip: battleshipCompanionTip,
+  companion: async () =>
+    (await import('./battleship-companion')).battleshipCompanion,
   cues: battleshipCues,
   name: () => t`Battleship`,
   ruleReminder: () =>

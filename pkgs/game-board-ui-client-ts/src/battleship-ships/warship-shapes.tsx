@@ -85,7 +85,20 @@ export function WarshipArtwork(props: {
           <Match when={props.ship === 'submarine'}>
             <EscortArt ship="submarine" paint={paint()} />
           </Match>
-          <Match when={props.ship === 'destroyer'}>
+          <Match when={length() === 1}>
+            <g opacity={paint().opacity}>
+              <path
+                d="M12 18 H57 Q79 25 93 50 Q79 75 57 82 H12 L6 50Z"
+                fill={paint().hull}
+                stroke={paint().stroke}
+                stroke-width="5"
+                stroke-dasharray={paint().dash}
+              />
+              <path d="M21 31H52L70 50 52 69H21Z" fill={paint().deck} />
+              <path d="M33 37V63" stroke={paint().mark} stroke-width="8" />
+            </g>
+          </Match>
+          <Match when={length() === 2}>
             <EscortArt ship="destroyer" paint={paint()} />
           </Match>
         </Switch>
