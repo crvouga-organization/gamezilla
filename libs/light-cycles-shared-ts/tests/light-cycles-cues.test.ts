@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { lightCyclesCues } from '@libs/light-cycles-shared-ts/light-cycles-cues';
-import { retireLightCyclesRider } from '@libs/light-cycles-shared-ts/light-cycles-retire';
+import { retireLightCyclesRider } from '@libs/light-cycles-shared-ts/light-cycles-round';
 import type {
   GameCueMover,
   TableCue,
