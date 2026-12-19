@@ -8,6 +8,7 @@ import type { GameSetupBoardProps } from '@pkgs/turn-game-shared-ts/game-present
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { shipName } from './battleship-copy';
+import { FormationTools } from './battleship-formations';
 import { createSetupController } from './battleship-setup-controller';
 
 /**
@@ -23,6 +24,14 @@ export function BattleshipSetupBoard(props: GameSetupBoardProps): JSX.Element {
     <Deployment
       locked={props.locked}
       testId={props.testId}
+      tools={
+        <FormationTools
+          setup={props.setup}
+          position={props.position}
+          locked={props.locked}
+          onChange={props.onChange}
+        />
+      }
       begin={(report) => createPlacement(props, report)}
     />
   );

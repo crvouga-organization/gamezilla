@@ -15,3 +15,7 @@
 4. Add a once-per-match 3×3 scan with clipped edges and contact count. Record the public count for replay, keep locations private and exclude zero-contact cells. Test interactions with streaks and Salvo.
 5. Add optional density shading using only the viewer's shot history. Measure bot shot counts across paired seeded fleets. Extend the move history with shot-level review, hits per shot and shots beyond the fleet size. Gate both-fleet reveal on a terminal result and authorized setup delivery.
 6. Verify dual grids on narrow and wide screens, keyboard labels, reduced motion, muted sound and distinct miss, hit and sink feedback. Record each shipped change in Storybook before review.
+
+### Formation controls
+
+On an unlocked board the preset button cycles through Perimeter, Scattered, Fortress and Ambush. Mirror and Flip reflect the occupied cells, including partial fleets. Clear returns every hull to port. Undo layout exchanges the current and previous layout. Save fleet stores one completed formation on the device. Load fleet checks the current spacing rule before restoring it.
