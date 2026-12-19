@@ -9,6 +9,7 @@ import {
   lightCyclesQuadShared,
   lightCyclesTrioShared,
 } from '@libs/light-cycles-shared-ts/light-cycles-game';
+import { arenaSizeOf } from '@libs/light-cycles-shared-ts/light-cycles-spawns';
 import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
@@ -166,6 +167,62 @@ function edgesOption(readPosition: PositionReader) {
   };
 }
 
+function speedOption(readPosition: PositionReader) {
+  return {
+    kind: 'choice' as const,
+    id: 'speed',
+    label: () => t`Speed`,
+    default: 'classic',
+    options: [
+      { value: 'chill', label: () => t`Chill · tactical pace` },
+      { value: 'classic', label: () => t`Classic · 10 steps/s` },
+      { value: 'hyper', label: () => t`Hyper · 15 steps/s` },
+    ],
+    read: (position: string) => readPosition(position)?.speed ?? 'classic',
+    encode: String,
+  };
+}
+
+function trailsOption(readPosition: PositionReader) {
+  return {
+    kind: 'choice' as const,
+    id: 'trails',
+    label: () => t`Trails`,
+    default: 'infinite',
+    options: [
+      { value: 'infinite', label: () => t`Infinite · classic walls` },
+      { value: 'finite', label: () => t`Decaying · 24-cell tails` },
+    ],
+    read: (position: string) =>
+      readPosition(position)?.trailLimit === undefined ? 'infinite' : 'finite',
+    encode: String,
+  };
+}
+
+function sizeOption(readPosition: PositionReader) {
+  return {
+    kind: 'choice' as const,
+    id: 'size',
+    label: () => t`Arena size`,
+    default: 'standard-size',
+    options: [
+      { value: 'compact', label: () => t`Compact · 28×20` },
+      { value: 'standard-size', label: () => t`Standard · 40×28` },
+      { value: 'grand', label: () => t`Grand · 52×36` },
+    ],
+    read: (position: string) => {
+      const state = readPosition(position);
+      const size = state === null ? null : arenaSizeOf(state);
+      return size === 'compact'
+        ? 'compact'
+        : size === 'grand'
+          ? 'grand'
+          : 'standard-size';
+    },
+    encode: String,
+  };
+}
+
 function lightCyclesOptions(
   readPosition: PositionReader
 ): GameFrame<JSX.Element>['options'] {
@@ -196,6 +253,9 @@ function lightCyclesOptions(
     },
     arenaOption(readPosition),
     edgesOption(readPosition),
+    speedOption(readPosition),
+    trailsOption(readPosition),
+    sizeOption(readPosition),
   ];
 }
 

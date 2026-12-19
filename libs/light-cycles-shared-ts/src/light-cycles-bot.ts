@@ -1,6 +1,9 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SimulationContext } from '@pkgs/turn-game-shared-ts/simulation';
-import type { LightCyclesConfig } from './light-cycles-config';
+import {
+  type LightCyclesConfig,
+  movementTicksFor,
+} from './light-cycles-config';
 import {
   speedPadHeading,
   stepDestination,
@@ -94,9 +97,9 @@ export function lightCyclesBotInput(config: LightCyclesConfig) {
     const rider = state.riders.find((item) => item.seat === seat);
     if (rider === undefined) throw new Error(`no Light Cycles rider ${seat}`);
     const keep = { round: state.round, heading: plannedHeading(rider) };
+    const cadence = movementTicksFor(state.speed, config.movementTicks);
     const deciding =
-      state.phase === 'running' &&
-      (state.phaseTick + 1) % config.movementTicks === 0;
+      state.phase === 'running' && (state.phaseTick + 1) % cadence === 0;
     if (!rider.alive || !deciding || rider.turns.length > 0) return keep;
     const level = LEVELS[difficulty];
     if (level.inattention > 0 && context.random() < level.inattention)

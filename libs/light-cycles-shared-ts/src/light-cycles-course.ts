@@ -1,9 +1,13 @@
-import { LIGHT_CYCLES_CONFIG } from './light-cycles-config';
+import {
+  LIGHT_CYCLES_CONFIG,
+  type LightCyclesSpeed,
+} from './light-cycles-config';
 import {
   type LightCyclesCell,
   type LightCyclesHeading,
   stepCell,
 } from './light-cycles-heading';
+import { arenaGates, arenaSizeOf } from './light-cycles-spawns';
 
 export type ArenaPreset =
   | 'labyrinth'
@@ -18,6 +22,8 @@ export type Course = {
   readonly gates?: true | undefined;
   readonly torus?: true | undefined;
   readonly overtime?: true | undefined;
+  readonly speed?: LightCyclesSpeed | undefined;
+  readonly trailLimit?: number | undefined;
 };
 
 type Arena = Course & {
@@ -74,10 +80,12 @@ export type StormSnapshot = {
   readonly warning: boolean;
 };
 
-const { width, height } = LIGHT_CYCLES_CONFIG;
+const BASE_W = LIGHT_CYCLES_CONFIG.width;
+const BASE_H = LIGHT_CYCLES_CONFIG.height;
 const STORM_GRACE_TICKS = 60;
 const STORM_STEP_TICKS = 45;
 const STORM_WARNING_TICKS = 15;
+const FINITE_TRAIL_LIMIT = 24;
 const PRESETS: readonly ArenaPreset[] = [
   'labyrinth',
   'portals',
@@ -86,51 +94,69 @@ const PRESETS: readonly ArenaPreset[] = [
   'tour',
 ];
 
-export const GATES = {
-  column: width / 2 - 4,
-  row: height / 2 - 4,
-  length: 8,
-} as const;
+export const GATES = arenaGates(LIGHT_CYCLES_CONFIG);
 
-function mirrored(x: number, y: number, w: number, h: number): CourseBlock[] {
-  return [x, width - x - w].flatMap((left) =>
-    [y, height - y - h].map((top) => ({ x: left, y: top, width: w, height: h }))
+function scaleX(value: number, w: number): number {
+  return w === BASE_W ? value : Math.round((value * w) / BASE_W);
+}
+
+function scaleY(value: number, h: number): number {
+  return h === BASE_H ? value : Math.round((value * h) / BASE_H);
+}
+
+function mirrored(
+  w: number,
+  h: number,
+  [x, y, bw, bh]: readonly [number, number, number, number]
+): CourseBlock[] {
+  const sx = scaleX(x, w);
+  const sy = scaleY(y, h);
+  const sw = Math.max(1, scaleX(bw, w));
+  const sh = Math.max(1, scaleY(bh, h));
+  return [sx, w - sx - sw].flatMap((left) =>
+    [sy, h - sy - sh].map((top) => ({ x: left, y: top, width: sw, height: sh }))
   );
 }
 
-function solidCells(blocks: readonly CourseBlock[]): ReadonlySet<number> {
+function solidCells(
+  blocks: readonly CourseBlock[],
+  w: number
+): ReadonlySet<number> {
   const solid = new Set<number>();
   for (const block of blocks)
     for (let y = block.y; y < block.y + block.height; y++)
       for (let x = block.x; x < block.x + block.width; x++)
-        solid.add(y * width + x);
+        solid.add(y * w + x);
   return solid;
 }
 
 function portalExitMap(
-  portals: readonly PortalPair[]
+  portals: readonly PortalPair[],
+  w: number
 ): ReadonlyMap<number, LightCyclesCell> {
   const exits = new Map<number, LightCyclesCell>();
   for (const pair of portals) {
-    exits.set(pair.a.y * width + pair.a.x, pair.b);
-    exits.set(pair.b.y * width + pair.b.x, pair.a);
+    exits.set(pair.a.y * w + pair.a.x, pair.b);
+    exits.set(pair.b.y * w + pair.b.x, pair.a);
   }
   return exits;
 }
 
 function speedCellMap(
-  pads: readonly SpeedPad[]
+  pads: readonly SpeedPad[],
+  w: number
 ): ReadonlyMap<number, LightCyclesHeading> {
   const cells = new Map<number, LightCyclesHeading>();
   for (const pad of pads)
     for (let y = pad.y; y < pad.y + pad.height; y++)
       for (let x = pad.x; x < pad.x + pad.width; x++)
-        cells.set(y * width + x, pad.heading);
+        cells.set(y * w + x, pad.heading);
   return cells;
 }
 
-function layout(
+function buildLayout(
   name: CourseLayoutName,
+  w: number,
   options: {
     readonly blocks?: readonly CourseBlock[];
     readonly portals?: readonly PortalPair[];
@@ -144,83 +170,154 @@ function layout(
   return {
     name,
     blocks,
-    solid: solidCells(blocks),
+    solid: solidCells(blocks, w),
     portals,
-    portalExits: portalExitMap(portals),
+    portalExits: portalExitMap(portals, w),
     speedPads,
-    speedCells: speedCellMap(speedPads),
+    speedCells: speedCellMap(speedPads, w),
     storm: options.storm === true,
   };
 }
 
-const islands = layout('islands', {
-  blocks: [...mirrored(12, 8, 4, 3), ...mirrored(4, 4, 2, 2)],
-});
-const switchbacks = layout('switchbacks', {
-  blocks: [...mirrored(11, 10, 6, 2), ...mirrored(18, 7, 1, 5)],
-});
-const vault = layout('vault', {
-  blocks: [
-    ...mirrored(13, 8, 5, 2),
-    ...mirrored(13, 10, 2, 2),
-    ...mirrored(5, 12, 3, 1),
-  ],
-});
-const labyrinth = layout('labyrinth', {
-  blocks: [
-    ...mirrored(15, 11, 3, 1),
-    ...mirrored(13, 10, 1, 3),
-    ...mirrored(4, 3, 4, 1),
-    ...mirrored(4, 8, 2, 4),
-    ...mirrored(11, 2, 1, 3),
-  ],
-});
-const portals = layout('portals', {
-  blocks: mirrored(15, 10, 2, 2),
-  portals: [
-    { id: 'A', a: { x: 6, y: 13 }, b: { x: 33, y: 14 } },
-    { id: 'B', a: { x: 19, y: 4 }, b: { x: 20, y: 23 } },
-  ],
-});
-const speedway = layout('speedway', {
-  blocks: mirrored(12, 12, 2, 1),
-  speedPads: [
-    { x: 16, y: 3, width: 8, height: 1, heading: 'right' },
-    { x: 16, y: 24, width: 8, height: 1, heading: 'left' },
-    { x: 35, y: 10, width: 1, height: 8, heading: 'down' },
-    { x: 4, y: 10, width: 1, height: 8, heading: 'up' },
-    { x: 17, y: 11, width: 6, height: 1, heading: 'left' },
-    { x: 17, y: 16, width: 6, height: 1, heading: 'right' },
-  ],
-});
-const storm = layout('storm', {
-  blocks: mirrored(14, 10, 2, 1),
-  storm: true,
-});
+function portalPair(
+  id: 'A' | 'B',
+  w: number,
+  h: number,
+  [x, y]: readonly [number, number]
+): PortalPair {
+  const ax = scaleX(x, w);
+  const ay = scaleY(y, h);
+  return { id, a: { x: ax, y: ay }, b: { x: w - 1 - ax, y: h - 1 - ay } };
+}
 
-const FIXED_LAYOUTS: Readonly<Partial<Record<ArenaPreset, CourseLayout>>> = {
-  labyrinth,
-  portals,
-  speedway,
-  storm,
-};
+function speedwayPads(w: number, h: number): readonly SpeedPad[] {
+  const hLen = Math.max(4, scaleX(8, w));
+  const hLeft = Math.floor((w - hLen) / 2);
+  const vLen = Math.max(4, scaleY(8, h));
+  const vTop = Math.floor((h - vLen) / 2);
+  const innerLen = Math.max(4, scaleX(6, w));
+  const innerLeft = Math.floor((w - innerLen) / 2);
+  const topY = scaleY(3, h);
+  const sideX = scaleX(4, w);
+  const innerY = scaleY(11, h);
+  return [
+    { x: hLeft, y: topY, width: hLen, height: 1, heading: 'right' },
+    { x: hLeft, y: h - 1 - topY, width: hLen, height: 1, heading: 'left' },
+    { x: w - 1 - sideX, y: vTop, width: 1, height: vLen, heading: 'down' },
+    { x: sideX, y: vTop, width: 1, height: vLen, heading: 'up' },
+    { x: innerLeft, y: innerY, width: innerLen, height: 1, heading: 'left' },
+    {
+      x: innerLeft,
+      y: h - 1 - innerY,
+      width: innerLen,
+      height: 1,
+      heading: 'right',
+    },
+  ];
+}
 
-const CIRCUIT_ROTATION: readonly CourseLayout[] = [vault, islands, switchbacks];
-const TOUR_ROTATION: readonly CourseLayout[] = [
-  islands,
-  labyrinth,
-  portals,
-  speedway,
-  storm,
-  vault,
+function createNamedLayout(
+  name: CourseLayoutName,
+  w: number,
+  h: number
+): CourseLayout {
+  switch (name) {
+    case 'islands':
+      return buildLayout(name, w, {
+        blocks: [
+          ...mirrored(w, h, [12, 8, 4, 3]),
+          ...mirrored(w, h, [4, 4, 2, 2]),
+        ],
+      });
+    case 'switchbacks':
+      return buildLayout(name, w, {
+        blocks: [
+          ...mirrored(w, h, [11, 10, 6, 2]),
+          ...mirrored(w, h, [18, 7, 1, 5]),
+        ],
+      });
+    case 'vault':
+      return buildLayout(name, w, {
+        blocks: [
+          ...mirrored(w, h, [13, 8, 5, 2]),
+          ...mirrored(w, h, [13, 10, 2, 2]),
+          ...mirrored(w, h, [5, 12, 3, 1]),
+        ],
+      });
+    case 'labyrinth':
+      return buildLayout(name, w, {
+        blocks: [
+          ...mirrored(w, h, [15, 11, 3, 1]),
+          ...mirrored(w, h, [13, 10, 1, 3]),
+          ...mirrored(w, h, [4, 3, 4, 1]),
+          ...mirrored(w, h, [4, 8, 2, 4]),
+          ...mirrored(w, h, [11, 2, 1, 3]),
+        ],
+      });
+    case 'portals':
+      return buildLayout(name, w, {
+        blocks: mirrored(w, h, [15, 10, 2, 2]),
+        portals: [
+          portalPair('A', w, h, [6, 13]),
+          portalPair('B', w, h, [19, 4]),
+        ],
+      });
+    case 'speedway':
+      return buildLayout(name, w, {
+        blocks: mirrored(w, h, [12, 12, 2, 1]),
+        speedPads: speedwayPads(w, h),
+      });
+    case 'storm':
+      return buildLayout(name, w, {
+        blocks: mirrored(w, h, [14, 10, 2, 1]),
+        storm: true,
+      });
+  }
+}
+
+const LAYOUT_CACHE = new Map<string, CourseLayout>();
+
+function cachedLayout(
+  name: CourseLayoutName,
+  w: number,
+  h: number
+): CourseLayout {
+  const key = `${w}x${h}:${name}`;
+  let found = LAYOUT_CACHE.get(key);
+  if (found === undefined) {
+    found = createNamedLayout(name, w, h);
+    LAYOUT_CACHE.set(key, found);
+  }
+  return found;
+}
+
+const CIRCUIT_NAMES: readonly CourseLayoutName[] = [
+  'vault',
+  'islands',
+  'switchbacks',
+];
+const TOUR_NAMES: readonly CourseLayoutName[] = [
+  'islands',
+  'labyrinth',
+  'portals',
+  'speedway',
+  'storm',
+  'vault',
 ];
 
-export function courseLayout(arena: Arena): CourseLayout | undefined {
+function layoutNameFor(arena: Arena): CourseLayoutName | undefined {
   if (arena.arena === 'tour')
-    return TOUR_ROTATION[((arena.round ?? 1) - 1) % TOUR_ROTATION.length];
-  if (arena.arena !== undefined) return FIXED_LAYOUTS[arena.arena];
+    return TOUR_NAMES[((arena.round ?? 1) - 1) % TOUR_NAMES.length];
+  if (arena.arena !== undefined) return arena.arena;
   if (!arena.circuit) return undefined;
-  return CIRCUIT_ROTATION[(arena.round ?? 1) % CIRCUIT_ROTATION.length];
+  return CIRCUIT_NAMES[(arena.round ?? 1) % CIRCUIT_NAMES.length];
+}
+
+export function courseLayout(arena: Arena): CourseLayout | undefined {
+  const name = layoutNameFor(arena);
+  return name === undefined
+    ? undefined
+    : cachedLayout(name, arena.width, arena.height);
 }
 
 function stormLimit(arena: {
@@ -251,12 +348,18 @@ function stormTicksWarning(
 export function stormSnapshot(
   arena: Arena & { readonly phase?: string; readonly phaseTick?: number }
 ): StormSnapshot {
-  const active = courseLayout(arena)?.storm === true;
-  const maxInset = stormLimit(arena);
+  const stormCourse = courseLayout(arena)?.storm === true;
+  const finite = arena.trailLimit !== undefined;
+  const active = stormCourse || finite;
+  const maxInset = finite
+    ? Math.ceil(Math.min(arena.width, arena.height) / 2)
+    : stormLimit(arena);
   const inset = arena.storm ?? 0;
   if (!active || arena.phase !== 'running')
     return { active, inset, maxInset, expectedInset: 0, warning: false };
-  const tick = arena.phaseTick ?? 0;
+  const tick =
+    (arena.phaseTick ?? 0) -
+    (stormCourse ? 0 : 60 * LIGHT_CYCLES_CONFIG.tickRate - STORM_GRACE_TICKS);
   const expectedInset =
     tick < STORM_GRACE_TICKS
       ? 0
@@ -291,15 +394,22 @@ function layoutCellsEmpty(current: CourseLayout, trails: string): boolean {
   return true;
 }
 
-function hasStandardSize(arena: Arena): boolean {
-  return arena.width === width && arena.height === height;
-}
-
-export function validCourse(arena: Arena & { trails: string }): boolean {
+function validFlags(arena: Arena): boolean {
   if (arena.circuit && arena.arena) return false;
   if (arena.gates && arena.torus) return false;
+  if (
+    arena.trailLimit !== undefined &&
+    (!Number.isSafeInteger(arena.trailLimit) ||
+      arena.trailLimit < 6 ||
+      arena.trailLimit > 80)
+  )
+    return false;
+  return true;
+}
+export function validCourse(arena: Arena & { trails: string }): boolean {
+  if (!validFlags(arena)) return false;
   if (!(arena.circuit || arena.arena || arena.gates)) return true;
-  if (!hasStandardSize(arena)) return false;
+  if (arenaSizeOf(arena) === null) return false;
   const current = courseLayout(arena);
   return current === undefined || layoutCellsEmpty(current, arena.trails);
 }
@@ -309,12 +419,13 @@ function wrapCoordinate(value: number, limit: number): number {
 }
 
 function wrapGate(arena: Arena, cell: LightCyclesCell): LightCyclesCell {
+  const gates = arenaGates(arena);
   const { x, y } = cell;
-  if (y >= GATES.row && y < GATES.row + GATES.length) {
+  if (y >= gates.row && y < gates.row + gates.length) {
     if (x === -1) return { x: arena.width - 1, y };
     if (x === arena.width) return { x: 0, y };
   }
-  if (x >= GATES.column && x < GATES.column + GATES.length) {
+  if (x >= gates.column && x < gates.column + gates.length) {
     if (y === -1) return { x, y: arena.height - 1 };
     if (y === arena.height) return { x, y: 0 };
   }
@@ -366,11 +477,34 @@ export function courseOf(state: Course): Course {
     ...(state.gates ? { gates: true } : {}),
     ...(state.torus ? { torus: true } : {}),
     ...(state.overtime ? { overtime: true } : {}),
+    ...(state.speed ? { speed: state.speed } : {}),
+    ...(state.trailLimit !== undefined ? { trailLimit: state.trailLimit } : {}),
   };
 }
 
 function isArenaPreset(value: string): value is ArenaPreset {
   return PRESETS.some((preset) => preset === value);
+}
+
+function paceOrTrailChoice(flags: Course, choice: string): Course | null {
+  switch (choice) {
+    case 'chill':
+      return courseOf({ ...flags, speed: 'chill' });
+    case 'classic':
+      return courseOf({ ...flags, speed: undefined });
+    case 'hyper':
+      return courseOf({ ...flags, speed: 'hyper' });
+    case 'finite':
+      return courseOf({ ...flags, trailLimit: FINITE_TRAIL_LIMIT });
+    case 'infinite':
+      return courseOf({ ...flags, trailLimit: undefined });
+    case 'compact':
+    case 'standard-size':
+    case 'grand':
+      return flags;
+    default:
+      return /^[1-9]$/.test(choice) ? flags : null;
+  }
 }
 
 export function courseChoice(state: Course, choice: string): Course | null {
@@ -393,6 +527,6 @@ export function courseChoice(state: Course, choice: string): Course | null {
     case 'standard':
       return courseOf({ ...flags, overtime: undefined });
     default:
-      return /^[1-9]$/.test(choice) ? flags : null;
+      return paceOrTrailChoice(flags, choice);
   }
 }

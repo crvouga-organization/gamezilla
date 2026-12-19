@@ -449,6 +449,9 @@ test('Circuit and Gates render the authoritative board and explain the openings'
     'overtime',
     'circuit',
     'gates',
+    'classic',
+    'infinite',
+    'standard-size',
   ]);
   expect(frame.target?.(position)).toContain('lead by two');
   view.set(lightCyclesStart(3, 3));

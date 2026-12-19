@@ -2,16 +2,17 @@ import {
   LIGHT_CYCLES_CONFIG,
   LIGHT_CYCLES_RIDERS,
   lightCyclesConfig,
+  movementTicksFor,
 } from '@libs/light-cycles-shared-ts/light-cycles-config';
 import {
   courseLayout,
-  GATES,
   stormSnapshot,
 } from '@libs/light-cycles-shared-ts/light-cycles-course';
 import {
   isReversal,
   type LightCyclesHeading,
 } from '@libs/light-cycles-shared-ts/light-cycles-heading';
+import { arenaGates } from '@libs/light-cycles-shared-ts/light-cycles-spawns';
 import type {
   LightCyclesRider,
   LightCyclesState,
@@ -211,6 +212,32 @@ function useArenaCues(
   );
 }
 
+function fadingTailCells(state: LightCyclesState) {
+  const limit = state.trailLimit;
+  const tails = state.tails;
+  if (limit === undefined || tails === undefined) return undefined;
+  const fading: {
+    readonly x: number;
+    readonly y: number;
+    readonly stage: 0 | 1 | 2;
+  }[] = [];
+  for (let i = 0; i < tails.length; i++) {
+    const history = tails[i];
+    if (!state.riders[i]?.alive || !history || history.length < limit - 2)
+      continue;
+    for (const stage of [0, 1, 2] as const) {
+      const cell = history[stage];
+      if (cell === undefined) continue;
+      fading.push({
+        x: cell % state.width,
+        y: Math.floor(cell / state.width),
+        stage,
+      });
+    }
+  }
+  return fading;
+}
+
 function arenaStorm(state: LightCyclesState) {
   const current = stormSnapshot(state);
   return current.active
@@ -222,11 +249,9 @@ function arenaStorm(state: LightCyclesState) {
     : undefined;
 }
 
-function Arena(props: ArenaProps): JSX.Element {
-  const cues = useGameCuePort();
-  const feel: TurnFeel = { cues, asked: new Map() };
+function racePreferences() {
   const view = arenaPreferences();
-  const preferences = {
+  return {
     get camera() {
       return view.camera();
     },
@@ -237,6 +262,11 @@ function Arena(props: ArenaProps): JSX.Element {
       return view.riderSize();
     },
   };
+}
+function Arena(props: ArenaProps): JSX.Element {
+  const cues = useGameCuePort();
+  const feel: TurnFeel = { cues, asked: new Map() };
+  const preferences = racePreferences();
   const controlled = () => props.board.simulation?.sides ?? [];
   const activity = () =>
     steeringOf(
@@ -250,7 +280,10 @@ function Arena(props: ArenaProps): JSX.Element {
     <TrailRace
       state={{
         ...props.state,
-        glide: lightCyclesGlide(props.state, config.movementTicks),
+        glide: lightCyclesGlide(
+          props.state,
+          movementTicksFor(props.state.speed, config.movementTicks)
+        ),
       }}
       names={LIGHT_CYCLES_RIDERS}
       controls={controlled()}
@@ -269,11 +302,12 @@ function Arena(props: ArenaProps): JSX.Element {
       }
       onSteer={(slot, heading) => steerSlot(props, slot, heading, feel)}
       barriers={layout()?.blocks}
-      gates={props.state.gates ? GATES : undefined}
+      gates={props.state.gates ? arenaGates(props.state) : undefined}
       torus={props.state.torus}
       portals={layout()?.portals}
       speedPads={layout()?.speedPads}
       storm={arenaStorm(props.state)}
+      fadingCells={fadingTailCells(props.state)}
       preferences={preferences}
       testId={props.board.testId}
     />

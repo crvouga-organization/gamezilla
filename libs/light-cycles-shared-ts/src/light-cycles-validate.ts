@@ -122,7 +122,12 @@ function validScores(state: LightCyclesState): boolean {
 }
 
 function validCountdown(state: LightCyclesState, config: LightCyclesConfig) {
-  const start = lightCyclesRoundStart(state.seats, config, state.round);
+  const start = lightCyclesRoundStart(
+    state.seats,
+    { width: state.width, height: state.height },
+    state.round,
+    state.trailLimit
+  );
   return (
     state.phaseTick < config.countdownTicks &&
     state.trails === start.trails &&
@@ -189,16 +194,55 @@ function validStorm(state: LightCyclesState): boolean {
   return state.phase !== 'running' || state.storm === storm.expectedInset;
 }
 
+function validRiderTail(
+  state: LightCyclesState,
+  history: readonly number[],
+  index: number,
+  limit: number
+): boolean {
+  if (history.length < 1 || history.length > limit) return false;
+  const rider = present(state.riders[index], 'state.riders[index]');
+  const mark = trailMark(rider.seat);
+  const head = rider.y * state.width + rider.x;
+  if (history.at(-1) !== head) return false;
+  const seen = new Set<number>();
+  for (const cell of history) {
+    if (!count(cell, 0, state.trails.length - 1)) return false;
+    if (seen.has(cell) || state.trails[cell] !== mark) return false;
+    seen.add(cell);
+  }
+  return true;
+}
+
+function validTails(state: LightCyclesState): boolean {
+  if (state.trailLimit === undefined) return state.tails === undefined;
+  if (state.tails === undefined || state.tails.length !== state.seats.length)
+    return false;
+  let total = 0;
+  for (let index = 0; index < state.tails.length; index++) {
+    const history = present(state.tails[index], 'state.tails[index]');
+    if (!validRiderTail(state, history, index, state.trailLimit)) return false;
+    total += history.length;
+  }
+  let painted = 0;
+  for (const cell of state.trails) if (cell !== '.') painted++;
+  return total === painted;
+}
+
+function validGlide({ glide }: LightCyclesState) {
+  return glide === undefined || (glide >= 0 && glide <= 1);
+}
 export function isValidLightCyclesState(
   state: LightCyclesState,
   config: LightCyclesConfig
 ): boolean {
   return (
-    (state.glide === undefined || (state.glide >= 0 && state.glide <= 1)) &&
+    validGlide(state) &&
     validShape(state, config) &&
     validCourse(state) &&
     validStorm(state) &&
     validRiders(state, config) &&
+    validTails(state) &&
     validCrashes(state) &&
     validScores(state) &&
     validPhase(state, config)

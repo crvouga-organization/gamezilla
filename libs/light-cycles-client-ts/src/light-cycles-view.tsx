@@ -5,12 +5,12 @@ import {
 import {
   type CourseLayoutName,
   courseLayout,
-  GATES,
   stepDestination,
   stormSnapshot,
 } from '@libs/light-cycles-shared-ts/light-cycles-course';
 import type { LightCyclesHeading } from '@libs/light-cycles-shared-ts/light-cycles-heading';
 import { openCellIndex } from '@libs/light-cycles-shared-ts/light-cycles-space';
+import { arenaGates } from '@libs/light-cycles-shared-ts/light-cycles-spawns';
 import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { t } from '@lingui/core/macro';
 
@@ -76,6 +76,9 @@ export function roundLabel(state: LightCyclesState) {
     parts.push(t`Overtime`);
   if (state.torus) parts.push(t`Torus`);
   else if (state.gates) parts.push(t`Gates`);
+  if (state.speed === 'hyper') parts.push(t`Hyper`);
+  else if (state.speed === 'chill') parts.push(t`Chill`);
+  if (state.trailLimit !== undefined) parts.push(t`Decaying`);
   return parts.join(' · ');
 }
 
@@ -135,9 +138,15 @@ function boundaryDetails(state: LightCyclesState): string[] {
     );
   if (state.torus)
     details.push(t`Every edge wraps straight around to the opposite side.`);
-  else if (state.gates)
+  else if (state.gates) {
+    const gates = arenaGates(state);
     details.push(
-      t`Gates connect opposite edges in rows ${GATES.row + 1} to ${GATES.row + GATES.length} and columns ${GATES.column + 1} to ${GATES.column + GATES.length}.`
+      t`Gates connect opposite edges in rows ${gates.row + 1} to ${gates.row + gates.length} and columns ${gates.column + 1} to ${gates.column + gates.length}.`
+    );
+  }
+  if (state.trailLimit !== undefined)
+    details.push(
+      t`Trails decay after ${state.trailLimit} cells, opening space behind moving riders. The perimeter starts closing within one minute.`
     );
   return details;
 }

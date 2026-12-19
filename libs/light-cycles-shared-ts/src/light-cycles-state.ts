@@ -43,6 +43,7 @@ export type LightCyclesState = Course & {
   readonly phaseTick: number;
   readonly round: number;
   readonly trails: string;
+  readonly tails?: readonly (readonly number[])[] | undefined;
   readonly riders: readonly LightCyclesRider[];
   readonly scores: readonly number[];
   readonly targetScore: number;
@@ -71,13 +72,16 @@ export function cellIndex(
 export function lightCyclesRoundStart(
   seats: readonly LightCyclesSeat[],
   config: Pick<LightCyclesConfig, 'width' | 'height'>,
-  round: number
-): Pick<LightCyclesState, 'riders' | 'trails'> {
+  round: number,
+  trailLimit?: number
+): Pick<LightCyclesState, 'riders' | 'trails' | 'tails'> {
   let trails = EMPTY_CELL.repeat(config.width * config.height);
+  const tails: number[][] = [];
   const riders = seats.map((seat, index): LightCyclesRider => {
     const spawn = lightCyclesSpawn(config, seats.length, index, round);
     const at = cellIndex(config, spawn.x, spawn.y);
     trails = trails.slice(0, at) + trailMark(seat) + trails.slice(at + 1);
+    tails.push([at]);
     return {
       seat,
       x: spawn.x,
@@ -87,7 +91,9 @@ export function lightCyclesRoundStart(
       turns: [],
     };
   });
-  return { riders, trails };
+  return trailLimit === undefined
+    ? { riders, trails }
+    : { riders, trails, tails };
 }
 
 export function initialLightCyclesState(

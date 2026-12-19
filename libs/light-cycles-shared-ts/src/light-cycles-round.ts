@@ -64,7 +64,7 @@ export function finishLightCyclesRound(
 
 export function startNextLightCyclesRound(
   state: LightCyclesState,
-  config: Pick<LightCyclesConfig, 'width' | 'height'>
+  _config: Pick<LightCyclesConfig, 'width' | 'height'>
 ): LightCyclesState {
   const round = state.round + 1;
   const { storm: _storm, ...base } = state;
@@ -73,7 +73,12 @@ export function startNextLightCyclesRound(
     phase: 'countdown',
     phaseTick: 0,
     round,
-    ...lightCyclesRoundStart(state.seats, config, round),
+    ...lightCyclesRoundStart(
+      state.seats,
+      { width: state.width, height: state.height },
+      round,
+      state.trailLimit
+    ),
     crashes: [],
   };
 }

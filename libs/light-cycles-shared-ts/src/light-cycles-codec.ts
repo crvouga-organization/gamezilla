@@ -5,6 +5,7 @@ import {
   LIGHT_CYCLES_SEATS,
   type LightCyclesConfig,
   type LightCyclesSeat,
+  type LightCyclesSpeed,
 } from './light-cycles-config';
 import type { ArenaPreset, Course } from './light-cycles-course';
 import type { LightCyclesHeading } from './light-cycles-heading';
@@ -40,10 +41,23 @@ const ARENA_TOKENS: Readonly<Record<ArenaPreset, string>> = {
 
 const TOKEN_ARENAS = invert(ARENA_TOKENS);
 
+const SPEED_TOKENS: Readonly<Record<LightCyclesSpeed, string>> = {
+  chill: 'c',
+  hyper: 'h',
+};
+
+const TOKEN_SPEEDS = invert(SPEED_TOKENS);
+
 type CourseHeader = Course & { readonly storm?: number | undefined };
 
 function hasExtendedCourse(state: CourseHeader): boolean {
-  return Boolean(state.arena || state.torus || (state.storm ?? 0) > 0);
+  return Boolean(
+    state.arena ||
+      state.torus ||
+      state.speed ||
+      state.trailLimit !== undefined ||
+      (state.storm ?? 0) > 0
+  );
 }
 
 function encodeLegacyVersion(state: Course): string {
@@ -65,6 +79,8 @@ function encodeExtendedVersion(state: CourseHeader): string {
   if (state.gates) parts.push('G');
   else if (state.torus) parts.push('W');
   if (state.overtime) parts.push('O');
+  if (state.speed) parts.push(`S${SPEED_TOKENS[state.speed]}`);
+  if (state.trailLimit !== undefined) parts.push(`T${state.trailLimit}`);
   if (state.storm !== undefined && state.storm > 0)
     parts.push(`Z${state.storm}`);
   return parts.join('');
@@ -76,7 +92,7 @@ function encodeVersion(state: CourseHeader): string {
     : encodeLegacyVersion(state);
 }
 
-function parsedStorm(token: string | undefined): number | null | undefined {
+function parsedCount(token: string | undefined): number | null | undefined {
   if (token === undefined) return undefined;
   const value = Number(token);
   return Number.isSafeInteger(value) ? value : null;
@@ -100,14 +116,33 @@ function decodeEdgeHeader(
   return {};
 }
 
+function decodePaceHeader(
+  speedToken: string | undefined,
+  limitToken: string | undefined
+): Pick<Course, 'speed' | 'trailLimit'> | null {
+  const trailLimit = parsedCount(limitToken);
+  if (trailLimit === null) return null;
+  const speed =
+    speedToken === undefined ? undefined : TOKEN_SPEEDS.get(speedToken);
+  return {
+    ...(speed ? { speed } : {}),
+    ...(trailLimit !== undefined ? { trailLimit } : {}),
+  };
+}
+
 function decodeExtendedVersion(token: string): CourseHeader | null {
-  const match = /^L3(C|A([lpsbt]))?([GW])?(O)?(?:Z([1-9][0-9]*))?$/.exec(token);
+  const match =
+    /^L3(C|A([lpsbt]))?([GW])?(O)?(?:S([ch]))?(?:T([1-9][0-9]*))?(?:Z([1-9][0-9]*))?$/.exec(
+      token
+    );
   if (match === null) return null;
-  const storm = parsedStorm(match[5]);
-  if (storm === null) return null;
+  const storm = parsedCount(match[7]);
+  const pace = decodePaceHeader(match[5], match[6]);
+  if (storm === null || pace === null) return null;
   const parsed: CourseHeader = {
     ...decodeArenaHeader(match[1], match[2]),
     ...decodeEdgeHeader(match[3]),
+    ...pace,
     ...(match[4] === 'O' ? { overtime: true } : {}),
     ...(storm !== undefined ? { storm } : {}),
   };
@@ -173,6 +208,10 @@ function encodeCrash(crash: LightCyclesCrash): string {
   return `${seatToken(crash.seat)},${crash.x},${crash.y},${CAUSES[crash.cause]}`;
 }
 
+function encodeTails(tails: readonly (readonly number[])[]): string {
+  return tails.map((history) => history.join(',')).join('/');
+}
+
 function encodeState(state: LightCyclesState): string {
   const result =
     state.result === null
@@ -194,6 +233,7 @@ function encodeState(state: LightCyclesState): string {
     state.riders.map(encodeRider).join('/'),
     state.crashes.map(encodeCrash).join('/'),
     encodeTrailRuns(state.trails),
+    ...(state.tails === undefined ? [] : [encodeTails(state.tails)]),
     ...(state.glide === undefined
       ? []
       : [Math.round(state.glide * GLIDE_STEPS)]),
@@ -367,6 +407,20 @@ function decodeBoard(
   return { riders, crashes, scores, roundWinner, result, trails, phase };
 }
 
+function decodeTails(token: string | undefined): number[][] | null {
+  if (token === undefined || token === '') return null;
+  return decodeList(token, (item) => {
+    if (item === '') return null;
+    const cells: number[] = [];
+    for (const part of item.split(',')) {
+      const cell = natural(part);
+      if (cell === null) return null;
+      cells.push(cell);
+    }
+    return cells;
+  });
+}
+
 function decodeFields(
   fields: readonly string[],
   config: LightCyclesConfig
@@ -375,11 +429,34 @@ function decodeFields(
   const numbers = decodeNumbers(fields);
   const course = decodeVersion(fields[0] ?? '');
   if (course === null || numbers === null || seats.length === 0) return null;
+  return decodePayload(fields, config, seats, { ...course, ...numbers });
+}
+function decodePayload(
+  fields: readonly string[],
+  config: LightCyclesConfig,
+  seats: readonly LightCyclesSeat[],
+  course: CourseHeader & NonNullable<ReturnType<typeof decodeNumbers>>
+): LightCyclesState | null {
+  const baseFields = course.trailLimit === undefined ? FIELDS : FIELDS + 1;
+  if (fields.length !== baseFields && fields.length !== baseFields + 1)
+    return null;
   const board = decodeBoard(fields, seats, config);
   if (board === null) return null;
-  const state = { seats, ...course, ...numbers, ...board };
-  if (fields.length === FIELDS) return state;
-  const glide = natural(fields[FIELDS]);
+  const tails =
+    course.trailLimit === undefined ? undefined : decodeTails(fields[FIELDS]);
+  if (course.trailLimit !== undefined && tails === null) return null;
+  const state: LightCyclesState = {
+    seats,
+    ...course,
+
+    ...board,
+    ...(tails ? { tails } : {}),
+  };
+  return withGlide(state, fields[baseFields]);
+}
+function withGlide(state: LightCyclesState, token: string | undefined) {
+  if (token === undefined) return state;
+  const glide = natural(token);
   return glide === null || glide > GLIDE_STEPS
     ? null
     : { ...state, glide: glide / GLIDE_STEPS };
@@ -396,7 +473,7 @@ export function lightCyclesCodec(
     },
     decode: (encoded) => {
       const fields = encoded.split(';');
-      if (fields.length !== FIELDS && fields.length !== FIELDS + 1) return null;
+      if (fields.length < FIELDS || fields.length > FIELDS + 2) return null;
       const state = decodeFields(fields, config);
       return state !== null && isValidLightCyclesState(state, config)
         ? state

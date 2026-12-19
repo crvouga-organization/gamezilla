@@ -54,6 +54,12 @@ export type TrailStorm = {
   readonly maxInset: number;
 };
 
+export type TrailFadeCell = {
+  readonly x: number;
+  readonly y: number;
+  readonly stage: 0 | 1 | 2;
+};
+
 export type TrailArenaProps = TrailControls & {
   /** Round identity lets the follow camera cut directly to the next start. */
   readonly round?: number | undefined;
@@ -83,6 +89,7 @@ export type TrailArenaProps = TrailControls & {
   readonly portals?: readonly TrailPortal[] | undefined;
   readonly speedPads?: readonly TrailSpeedPad[] | undefined;
   readonly storm?: TrailStorm | undefined;
+  readonly fadingCells?: readonly TrailFadeCell[] | undefined;
   readonly crashes: readonly TrailCrash[];
   readonly overlay?: TrailOverlay | undefined;
   /** The game is away (reconnecting): the drawing dims, so it never looks live. */

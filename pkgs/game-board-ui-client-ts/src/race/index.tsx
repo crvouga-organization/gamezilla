@@ -208,7 +208,7 @@ export function TrailRace(props: TrailRaceProps): JSX.Element {
     props.controls.map((side) => ({ side, name: props.names[side].name }))
   );
   const steerable = (driver: Driver) => props.canSteer(driver.side);
-  const away = () => props.activity === 'away';
+
   return (
     <Section purpose="workflow" testId={props.testId}>
       <RaceDescription
@@ -228,17 +228,15 @@ export function TrailRace(props: TrailRaceProps): JSX.Element {
         portals={props.portals}
         speedPads={props.speedPads}
         storm={props.storm}
-        riders={trailRiders(
-          props.state,
-          props.controls,
-          props.names,
-          props.preferences.turnPreview
-        )}
+        fadingCells={props.fadingCells}
+        riders={raceRiders(props)}
         crashes={trailCrashes(props.state)}
         overlay={
-          away() || props.state.phase === 'countdown' ? props.report : undefined
+          props.activity === 'away' || props.state.phase === 'countdown'
+            ? props.report
+            : undefined
         }
-        dimmed={away()}
+        dimmed={props.activity === 'away'}
         enabled={canSteerHere()}
         onDirection={(heading, slot) => props.onSteer(slot, heading)}
         label={t`Light Cycles arena`}
@@ -309,5 +307,14 @@ function RaceDescription(props: {
       </Supplement>
       <ArenaStatus id={props.status} race={props.race} />
     </>
+  );
+}
+
+function raceRiders(race: TrailRaceProps) {
+  return trailRiders(
+    race.state,
+    race.controls,
+    race.names,
+    race.preferences.turnPreview
   );
 }
