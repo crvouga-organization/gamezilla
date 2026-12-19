@@ -339,7 +339,7 @@ jobs:
 
   ui-quality-comment:
     name: ui-quality:comment
-    needs: ui-quality-report
+    needs: [ui-quality-prepare, ui-quality-report]
     if: >-
       always() && !cancelled() && needs.ui-quality-report.result != 'skipped' &&
       ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
@@ -352,17 +352,15 @@ jobs:
       issues: write # post or update the UI report comment on the PR
     env:
       UICLIP_PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
-    defaults:
-      run:
-        shell: bash
+      SHARED_STARTED: ${{ needs.ui-quality-prepare.outputs.started }}
     steps:
+      - *budget
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ui-quality-report-${{ github.run_id }}
           path: report
       - name: Publish comparison PNGs to an isolated evidence branch
         id: images
-        continue-on-error: true
         run: |
           set -euo pipefail
           [[ "$UICLIP_PR_NUMBER" =~ ^[0-9]+$ ]]
@@ -389,6 +387,7 @@ jobs:
           git push origin "$sha:$ref"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - name: Post UI quality report comment on PR
+        if: "!cancelled() && (steps.images.outcome == 'success' || steps.images.outcome == 'failure')"
         env:
           IMAGE_SHA: ${{ steps.images.outputs.sha }}
         run: |
