@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { traverse } from './agent-graph';
 import { options, render, run } from './agent-output';
+import { query } from './agent-query';
 import { compareKnip } from './verify-knip';
 
 test('bounded UTF8 pages preserve rows and expose the next offset', () => {
@@ -92,8 +93,14 @@ test('local language service resolves aliases and invalidates edits, config and 
   const cache = join(import.meta.dir, '../../../.cache');
   mkdirSync(cache, { recursive: true });
   const root = mkdtempSync(join(cache, 'agent-'));
+  const cwd = process.cwd();
   try {
-    const ask = fixture(root);
+    fixture(root);
+    process.chdir(root);
+    const ask = (...args: string[]) => {
+      const o = options(args);
+      return render(query(o), o);
+    };
     expect(ask('stats')).toContain('3 parsed');
     expect(ask('stats')).toContain('0 parsed');
     expect(ask('signature', 'size')).toContain('n: number');
@@ -115,6 +122,7 @@ test('local language service resolves aliases and invalidates edits, config and 
     writeFileSync(join(root, '.cache/agent-imports.json'), '{');
     expect(ask('stats')).toContain('3 parsed');
   } finally {
+    process.chdir(cwd);
     removeTree(root, { whenLocked: 'leave' });
   }
 }, 20000);
