@@ -34,7 +34,7 @@ import { createOriginAwareFetch } from '@pkgs/http-client-shared-ts/origin-aware
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import { KvImplWeb } from '@pkgs/kv-web-client-ts/impl-kv-web';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { createBrowserObjectStore } from '@pkgs/object-store-opfs-client-ts/wall-browser-fs';
+import { lazyObjectStore } from '@pkgs/object-store-root-shared-ts/lazy-object-store';
 import { measureApiRequests } from '@pkgs/observability-root-client-ts/experience-requests';
 import { createInMemoryPubSub } from '@pkgs/pubsub-root-shared-ts/in-memory';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
@@ -68,6 +68,9 @@ export {
 
 const OBJECT_STORE_BASE_DIR = 'object-store';
 
+const BROWSER_OBJECT_STORE = deferredModule(
+  () => import('@pkgs/object-store-opfs-client-ts/wall-browser-fs')
+);
 const WEB_AUDIO_PLAYBACK_PORT = deferredModule(
   () => import('@pkgs/sounds-shared-ts/web-audio-playback-port')
 );
@@ -386,7 +389,10 @@ export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
     devMenu: createNoopDevMenuPort(),
     objectStore:
       args.objectStore ??
-      createBrowserObjectStore({ baseDir: OBJECT_STORE_BASE_DIR }),
+      lazyObjectStore(async () => {
+        const { createBrowserObjectStore } = await BROWSER_OBJECT_STORE.load();
+        return createBrowserObjectStore({ baseDir: OBJECT_STORE_BASE_DIR });
+      }),
     serverUrl,
     origin,
     hardReload: openAppAt,

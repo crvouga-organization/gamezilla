@@ -1,9 +1,9 @@
+import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import {
   type RewardProvider,
   RewardProviderRoot,
 } from '@pkgs/device-client-ts/solid';
-import { webRewards } from '@pkgs/device-client-ts/wall-h5-reward';
 import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
 import { HouseIcon } from '@pkgs/ui-root-client-ts/icons-opening';
 import {
@@ -454,6 +454,22 @@ export function OpeningWorkspace<T extends OpeningRoute>(
   );
 }
 
+const webPlayer = deferredModule(
+  () => import('@pkgs/device-client-ts/wall-h5-reward')
+);
+
+function browserRewards(): RewardProvider {
+  let player: RewardProvider | undefined;
+  return {
+    platform: 'web',
+    async play(placement, ticket) {
+      const { webRewards } = await webPlayer.load();
+      player ??= webRewards(() => document.createElement('script'));
+      return player.play(placement, ticket);
+    },
+  };
+}
+
 export function ApplicationRewards(
   props: ParentProps<{
     readonly platform:
@@ -461,9 +477,7 @@ export function ApplicationRewards(
       | undefined;
   }>
 ) {
-  const player = props.platform
-    ? props.platform.rewards
-    : webRewards(() => document.createElement('script'));
+  const player = props.platform ? props.platform.rewards : browserRewards();
   return (
     <RewardProviderRoot value={player}>{props.children}</RewardProviderRoot>
   );

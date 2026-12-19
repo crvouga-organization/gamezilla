@@ -19,6 +19,7 @@ import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transpo
 import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import {
   AfterReveal,
+  ApplicationRewards,
   useBrowserOpening,
 } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
@@ -144,7 +145,9 @@ export function FullBrowserApp(props: FullBrowserAppProps): JSX.Element {
           />
         )}
       </Show>
-      <client.App />
+      <ApplicationRewards platform={undefined}>
+        <client.App />
+      </ApplicationRewards>
     </>
   );
 }
