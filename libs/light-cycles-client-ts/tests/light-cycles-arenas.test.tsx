@@ -2,13 +2,15 @@ import { afterEach, expect, test } from 'bun:test';
 import { LightCyclesBoardView } from '@libs/light-cycles-client-ts/light-cycles-board-view';
 import { lightCyclesCompanionTip } from '@libs/light-cycles-client-ts/light-cycles-companion';
 import { lightCyclesFrame } from '@libs/light-cycles-client-ts/light-cycles-frame';
+import { lightCyclesConfig } from '@libs/light-cycles-shared-ts/light-cycles-config';
 import {
   lightCyclesPositionCodec,
   lightCyclesStart,
 } from '@libs/light-cycles-shared-ts/light-cycles-position';
 import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
+import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-import { cleanup } from '@solidjs/testing-library';
+import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderInDevice } from './render-in-device';
 
@@ -134,4 +136,35 @@ test('arcade controls and pickups appear only for an enabled match', () => {
   expect(view.getByRole('button', { name: 'Boost' })).toBeDefined();
   expect(view.getByRole('button', { name: 'Brake' })).toBeDefined();
   expect(view.container.querySelectorAll('[data-pickup]')).toHaveLength(6);
+});
+
+test('round replay seeks locally and clears when play resumes', () => {
+  const start = { ...lightCyclesStart(3, 3), phase: 'running' as const };
+  const view = renderArena(start);
+  const position = () => view.getByTestId('arena-arena-rider-0').dataset['x'];
+  const first = position();
+  const step = createLightCyclesStep(lightCyclesConfig());
+  let over: LightCyclesState = start;
+  for (let tick = 1; tick <= 150 && over.phase === 'running'; tick++)
+    over = step(over, [], {
+      tick,
+      deltaMs: 1000 / 30,
+      elapsedMs: (tick * 1000) / 30,
+      random: () => 0,
+    });
+  view.set(over);
+  const last = position();
+  expect(last).not.toBe(first);
+  const slider = view.getByRole('slider', { name: 'Round replay' });
+  fireEvent.input(slider, { target: { value: '0' } });
+  flush();
+  expect(position()).toBe(first);
+  expect(view.getByTestId('arena-status').dataset['steering']).toBe(
+    'round-over'
+  );
+  fireEvent.input(slider, { target: { value: '1' } });
+  flush();
+  expect(position()).toBe(last);
+  view.set(lightCyclesStart(3, 3));
+  expect(view.queryByRole('slider', { name: 'Round replay' })).toBeNull();
 });

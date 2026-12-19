@@ -387,3 +387,9 @@ terms:
       seconds, and an away person's time away grows. Once a game is finished
       or called off, time passing changes nothing.
     forms: [second passes, seconds have passed]
+
+  - term: round replay
+    definition: >-
+      After a round, a rider or spectator can review up to 150 recent positions
+      seen on this device. The final score stays visible. Seeking never sends
+      steering input or delays the next countdown, which clears the replay.

@@ -242,6 +242,7 @@ export function TrailRace(props: TrailRaceProps): JSX.Element {
         instructionsId={`${canSteerHere() ? instructionsId : statusId} ${descriptionId}`}
         testId={`${props.testId}-arena`}
       />
+      <ReplaySlider replay={props.replay} />
       <RaceInstructions
         controlled={controlled()}
         showKeys={plan().showKeys}
@@ -320,4 +321,30 @@ function raceOverlay(race: TrailRaceProps) {
   return race.activity === 'away' || race.state.phase === 'countdown'
     ? race.report
     : undefined;
+}
+
+function ReplaySlider(props: Pick<TrailRaceProps, 'replay'>) {
+  return (
+    <Show when={props.replay}>
+      {(review) => (
+        <label class={styles['review']}>
+          <Trans>Round replay</Trans>
+          <input
+            type="range"
+            min={0}
+            max={review().max}
+            value={review().value}
+            aria-valuetext={
+              review().value === review().max
+                ? t`Final position`
+                : t`Frame ${review().value + 1} of ${review().max}`
+            }
+            onInput={(event) =>
+              review().seek(event.currentTarget.valueAsNumber)
+            }
+          />
+        </label>
+      )}
+    </Show>
+  );
 }

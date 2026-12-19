@@ -46,6 +46,13 @@ export type RaceSummary = {
   readonly detail?: string | undefined;
 };
 export type TrailRaceProps = {
+  readonly replay?:
+    | {
+        readonly max: number;
+        readonly value: number;
+        readonly seek: (at: number) => void;
+      }
+    | undefined;
   readonly state: Race;
   readonly names: Names;
   readonly barriers:

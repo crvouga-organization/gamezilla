@@ -44,7 +44,13 @@ import {
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, Show, untrack } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Show,
+  untrack,
+} from 'solid-js';
 import { decodeLightCycles } from './light-cycles-decode';
 import {
   lightCyclesCameraPreference,
@@ -269,6 +275,37 @@ function racePreferences() {
     },
   };
 }
+function roundReview(props: ArenaProps) {
+  const frames: LightCyclesState[] = [];
+  const [cursor, seek] = createSignal<LightCyclesState | undefined>(undefined);
+  const history = createMemo(() => {
+    const live = props.state;
+    if (live.phase === 'countdown' || frames[0]?.round !== live.round)
+      frames.length = 0;
+    if (live.phase !== 'running') return frames.slice();
+    const correction = frames.findIndex(
+      (frame) => frame.phaseTick >= live.phaseTick
+    );
+    if (correction >= 0) frames.length = correction;
+    frames.push(live);
+    if (frames.length > 5 * config.tickRate) frames.shift();
+    return undefined;
+  });
+  const replay = createMemo(() => {
+    const past = history();
+    if (!past?.length) return undefined;
+    const frame = cursor();
+    const index = frame ? past.indexOf(frame) : -1;
+    return {
+      max: past.length,
+      value: index < 0 ? past.length : index,
+      seek: (at: number) => seek(history()?.[at]),
+    };
+  });
+  const shown = () => history()?.[replay()?.value ?? -1] ?? props.state;
+  return { shown, replay };
+}
+
 function Arena(props: ArenaProps): JSX.Element {
   const cues = useGameCuePort();
   const feel: TurnFeel = { cues, asked: new Map() };
@@ -281,10 +318,16 @@ function Arena(props: ArenaProps): JSX.Element {
       primarySide(props.board.simulation, controlled())
     );
   useArenaCues(props, controlled, cues);
+  const { shown, replay } = roundReview(props);
   const layout = () => courseLayout(props.state);
   return (
     <TrailRace
-      state={displayState(props.state)}
+      state={{
+        ...displayState(shown()),
+        scores: props.state.scores,
+        phase: props.state.phase,
+      }}
+      replay={replay()}
       names={LIGHT_CYCLES_RIDERS}
       controls={controlled()}
       activity={activity()}
@@ -293,7 +336,7 @@ function Arena(props: ArenaProps): JSX.Element {
         props.board.simulation,
         controlled()
       )}
-      description={spokenArena(props.state, controlled())}
+      description={spokenArena(shown(), controlled())}
       report={
         isAway(props.board.simulation) ? awayReport() : roundReport(props.state)
       }
@@ -306,9 +349,12 @@ function Arena(props: ArenaProps): JSX.Element {
       torus={props.state.torus}
       portals={layout()?.portals}
       speedPads={layout()?.speedPads}
-      storm={arenaStorm(props.state)}
-      arcade={arcadePanel(props.state, props.board.simulation)}
-      fadingCells={fadingTailCells(props.state)}
+      storm={arenaStorm(shown())}
+      arcade={arcadePanel(
+        shown(),
+        shown() === props.state ? props.board.simulation : undefined
+      )}
+      fadingCells={fadingTailCells(shown())}
       preferences={preferences}
       testId={props.board.testId}
     />
