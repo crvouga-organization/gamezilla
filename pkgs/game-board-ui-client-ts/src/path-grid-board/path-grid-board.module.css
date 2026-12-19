@@ -292,6 +292,64 @@
   stroke-width: 9;
   stroke-linecap: round;
 }
+.warp-seam {
+  fill: none;
+  stroke: var(--warp-seam-ink, var(--ui-color-tint));
+  stroke-width: 8;
+  stroke-linecap: round;
+  opacity: 0.42;
+}
+.warp-seam[data-active="true"] {
+  stroke-width: 11;
+  opacity: 0.95;
+}
+.gate-frame {
+  fill: var(--path-canvas);
+  stroke: var(--gate-ink, var(--ui-color-text-secondary));
+  stroke-width: 5;
+  opacity: 0.92;
+}
+.gate-arrow {
+  fill: none;
+  stroke: var(--gate-ink, var(--ui-color-text));
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-gate][data-active="true"] .gate-frame {
+  fill: var(--gate-ink);
+  stroke: var(--path-canvas);
+  opacity: 0.96;
+}
+[data-gate][data-active="true"] .gate-arrow {
+  stroke: var(--path-canvas);
+}
+.lock {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 54%;
+  aspect-ratio: 1;
+  transform: rotate(45deg);
+  border: calc(100cqw / var(--path-columns) * 0.06) solid var(--lock-ink);
+  border-radius: 20%;
+  background: var(--path-canvas);
+  color: var(--lock-ink);
+  pointer-events: none;
+}
+.lock[data-filled="true"] {
+  background: var(--lock-ink);
+  color: var(--path-canvas);
+  box-shadow: var(--ui-elev-bevel);
+}
+.lock-label {
+  transform: rotate(-45deg);
+  font-size: calc(100cqw / var(--path-columns) * 0.3);
+  font-weight: var(--ui-font-weight-bold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
 .crossing {
   fill: var(--path-canvas);
   stroke: var(--ui-color-text-secondary);

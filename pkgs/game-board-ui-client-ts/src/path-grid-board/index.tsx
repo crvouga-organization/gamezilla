@@ -23,7 +23,7 @@ import type {
   PathGridEndpoint,
   PathGridLine,
 } from '../path-grid-pointer';
-import { createPathGridPointer, TraceSurface } from '../path-grid-pointer';
+import { createPathGridPointer } from '../path-grid-pointer';
 import { EndpointGlyph } from './endpoint';
 import {
   announceDrawingBoard,
@@ -35,7 +35,9 @@ import {
 } from './geometry';
 import { createStrokeRef } from './live-stroke';
 import styles from './path-grid-board.module.css';
-import { PortalMark, TerrainMarks } from './terrain';
+import { LockMark, PortalMark, TerrainMarks } from './terrain';
+import { TraceSurface } from './trace-surface';
+import { wrappedArrowKey } from './wrap';
 
 export type {
   PathGridBoardProps,
@@ -118,6 +120,7 @@ function PathCell(props: {
       }}
     >
       <PortalMark board={props.board} cell={props.index} />
+      <LockMark board={props.board} cell={props.index} />
       <Show when={endpoint()}>
         {(value) => <EndpointGlyph endpoint={value()} />}
       </Show>
@@ -328,9 +331,13 @@ function gridKey(
   event: KeyboardEvent,
   index: number
 ): number | null {
-  if (props.terrain?.hex && !event.ctrlKey && !event.metaKey && !event.altKey) {
-    const diagonal = hexKey(props, index, event.key.toLowerCase());
-    if (diagonal !== null) return diagonal;
+  if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+    if (props.terrain?.hex) {
+      const diagonal = hexKey(props, index, event.key.toLowerCase());
+      if (diagonal !== null) return diagonal;
+    }
+    const wrapped = wrappedArrowKey(props, event.key, index);
+    if (wrapped !== null) return wrapped;
   }
   return cellGridStep(event, index, props);
 }
@@ -481,6 +488,7 @@ export function PathGridBoard(props: PathGridBoardProps): JSX.Element {
       data-input={surface.input()}
       {...dataAttrs({ component: 'PathGridBoard' })}
       data-hex={props.terrain?.hex ? '' : undefined}
+      data-wrap={props.terrain?.wrap}
       style={pathGridStyle(extent(props))}
       onPointerDown={(event) => {
         surface.setInput('pointer');

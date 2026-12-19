@@ -58,3 +58,11 @@ Feature: Complete and edit Numberlink drawings
       When Alice clears the Numberlink board
       Then every Numberlink path is removed
       And the Numberlink endpoints and coverage are unchanged
+
+  Rule: Follow the arrow and visit each matching waypoint
+
+    Scenario: A westbound path and a matching waypoint complete the board
+      Given Alice has the Numberlink puzzle "Westbound"
+      And Alice has drawn Numberlink pair "1" through "C1 B1 A1"
+      When Alice draws Numberlink pair "2" through "A2 B2 C2"
+      Then Numberlink is complete

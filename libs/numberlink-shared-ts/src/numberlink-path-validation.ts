@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { waypointAllows } from './numberlink-special-tiles';
 import { allowsStep, forcedExit, hasCell, track } from './numberlink-terrain';
 import {
   cellKey,
@@ -78,7 +79,20 @@ function invalidCell(
     return {
       code: 'path_gap',
       message:
-        'Follow open edges, cross bridges straight and use paired portals.',
+        'Follow open edges, one-way gates, straight bridges and paired portals.',
+    };
+  if (
+    ctx.definition.locks?.length &&
+    !waypointAllows(
+      ctx.definition,
+      path.pairId,
+      path.cells.slice(0, index),
+      cell
+    )
+  )
+    return {
+      code: 'locked_cell',
+      message: 'Follow the matching numbered waypoints in order.',
     };
   return endpointIssue(ctx.endpoints.get(cellKey(cell)), path, index);
 }
