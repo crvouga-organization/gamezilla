@@ -12,12 +12,21 @@ import {
 } from './word-tiles-rules';
 import { WORD_TILES_STARTER } from './word-tiles-starter';
 
+function matchmaking(rules: (typeof WORD_TILES_RULES)[2]) {
+  return {
+    namespace: `${rules.id}/`,
+    clockChoices: true as const,
+    notice: NOTICE,
+  };
+}
+
 function definition(rules: (typeof WORD_TILES_RULES)[2]) {
   return defineGame({
     rules,
     capabilities: {
       'vs-human': {},
       'vs-bot': { bots: wordTilesBots },
+      matchmaking: matchmaking(rules),
       history: { record: wordTilesRecord },
     },
     turnAutomation: wordTilesAutomation,
@@ -48,11 +57,7 @@ export const wordTilesGameShared = defineGame({
   capabilities: {
     'vs-human': {},
     'vs-bot': { bots: wordTilesBots },
-    matchmaking: {
-      namespace: 'word-tiles/',
-      clockChoices: true as const,
-      notice: NOTICE,
-    },
+    matchmaking: matchmaking(WORD_TILES_RULES[2]),
     history: { record: wordTilesRecord },
   },
   turnAutomation: wordTilesAutomation,
