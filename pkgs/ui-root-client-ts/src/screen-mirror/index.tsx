@@ -40,10 +40,14 @@ function mirroredDocument(styles: string, html: string): string {
   return `<!doctype html><html><head><meta charset="utf-8">${styles}<style>html{visibility:hidden}html,body{height:100%;margin:0;pointer-events:none;overflow:hidden}body{display:flex;flex-direction:column}</style></head>${html}</html>`;
 }
 
+function fontsReady(picture: Partial<Pick<Document, 'fonts'>>) {
+  return Promise.resolve(picture.fonts?.ready);
+}
+
 function showWhenSet(frame: HTMLIFrameElement): void {
   const picture = frame.contentDocument;
   if (picture === null) return;
-  void Promise.resolve(picture.fonts?.ready).then(() => {
+  void fontsReady(picture).then(() => {
     picture.documentElement.style.visibility = 'visible';
   });
 }
