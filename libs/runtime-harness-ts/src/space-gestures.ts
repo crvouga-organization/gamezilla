@@ -24,6 +24,9 @@ export async function expectGamesOffered(ui: Driver): Promise<void> {
 export async function startChessPuzzle(ui: Driver): Promise<void> {
   await tap(ui, Handles.gameMenu('chess'));
   await tap(ui, Handles.gameChoice('puzzle'));
+  await ui
+    .get(Handles.chessPuzzleStart)
+    .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
   await tap(ui, Handles.chessPuzzleStart);
   await expectVisible(ui, Handles.chessPuzzlePlayScreen);
 }

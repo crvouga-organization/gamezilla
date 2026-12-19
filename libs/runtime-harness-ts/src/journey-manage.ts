@@ -11,6 +11,7 @@ import {
   devicesShown,
   openDevices,
 } from '@libs/profile-harness-ts/account-devices';
+import { ageUsername } from '@libs/profile-harness-ts/age-username';
 import {
   APP_VERSION_INSTALLED,
   openAbout,
@@ -35,6 +36,7 @@ export async function refused(w: AppWorld): Promise<Path> {
   const bob = await device(w, 'bob');
   const d = await device(w);
   await w.s.apply(signInWithGoogle, d.id);
+  await w.s.apply(ageUsername, d.id);
   return {
     steps: [
       via('Opens Profile', 'App: Profile', async () => {
