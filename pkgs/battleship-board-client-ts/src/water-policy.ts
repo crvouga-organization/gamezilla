@@ -15,6 +15,7 @@ export type Water = {
   readonly report: Report;
   readonly recent?: boolean;
   readonly selected?: boolean;
+  readonly density?: number;
   readonly cleared?: boolean;
   readonly salvoOrder?: number | undefined;
   readonly edges?: readonly Boundary[] | undefined;
@@ -58,6 +59,17 @@ function plan(cell: Water) {
       glyph: marks[proposal],
       tone: 'open',
       emphasis: 'preview',
+    } as const;
+  return waterMark(cell);
+}
+
+function waterMark(cell: Water) {
+  const report = cell.report;
+  const mark = reportMarks[report];
+  if (cell.density !== undefined)
+    return {
+      glyph: ['', '∙', '•', '●', '⬤'][cell.density] ?? '',
+      tone: 'open',
     } as const;
   if (cell.cleared) return { glyph: '·', tone: 'quiet' } as const;
   if (cell.recent) return { ...mark, emphasis: 'recent' } as const;

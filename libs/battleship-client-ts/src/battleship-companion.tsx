@@ -8,10 +8,17 @@ import {
   type ShotIntel,
   shotIntel,
 } from '@libs/battleship-shared-ts/battleship-intel';
-import { readBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
+import {
+  type BattleshipPosition,
+  readBattleshipPosition,
+} from '@libs/battleship-shared-ts/battleship-position';
 import { t } from '@lingui/core/macro';
+import type { Water } from '@pkgs/battleship-board-client-ts/waters';
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { createMemo, createSignal, Show } from 'solid-js';
 import { shipName } from './battleship-copy';
 
 function investigate(intel: ShotIntel): GameCompanionTip | null {
@@ -93,5 +100,65 @@ export function battleshipCompanionTip(
     mood: 'thinking',
     quiet: true,
     message: search(intel),
+  };
+}
+
+export function densityGrid(
+  battle: BattleshipPosition,
+  cells: readonly Water[]
+) {
+  const scores = shotDensity(shotIntel(battle));
+  const peak = Math.max(1, ...scores.values());
+  return cells.map((cell) => {
+    if (
+      !cell.enabled ||
+      cell.report !== 'water' ||
+      cell.proposal ||
+      cell.salvoOrder !== undefined
+    )
+      return cell;
+    const score = scores.get(cell.id) ?? 0;
+    const level = Math.ceil(4 * (score / peak) ** 2);
+    const label = cell.label;
+    return {
+      ...cell,
+      density: level,
+      label: t`${label}, relative ship density ${level} of 4`,
+    };
+  });
+}
+
+export function useDensityGuide(
+  battle: () => BattleshipPosition,
+  interactive: () => boolean
+) {
+  const [shown, setShown] = createSignal(false);
+  const active = createMemo(() => interactive() && shown());
+  const hint = createMemo(() =>
+    active() && shotIntel(battle()).unresolved.length > 0
+      ? t`Follow the line of hits. Larger dots favor placements that cover unresolved hits.`
+      : t`Search alternating squares. Each ship spans both colors. Larger dots fit more possible placements.`
+  );
+  const controls = () => (
+    <Show when={interactive()}>
+      <Action
+        purpose="alternative"
+        label={shown() ? t`Hide density` : t`Show density`}
+        run={() => {
+          setShown(!shown());
+        }}
+      />
+
+      <Show when={active()}>
+        <Narrative purpose="guidance" update="event">
+          {hint()}
+        </Narrative>
+      </Show>
+    </Show>
+  );
+  return {
+    controls,
+    decorate: (cells: readonly Water[]) =>
+      active() ? densityGrid(battle(), cells) : cells,
   };
 }

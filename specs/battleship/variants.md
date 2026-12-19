@@ -19,3 +19,7 @@
 ### Formation controls
 
 On an unlocked board the preset button cycles through Perimeter, Scattered, Fortress and Ambush. Mirror and Flip reflect the occupied cells, including partial fleets. Clear returns every hull to port. Undo layout exchanges the current and previous layout. Save fleet stores one completed formation on the device. Load fleet checks the current spacing rule before restoring it.
+
+### Density guide
+
+The guide starts off and uses only public shots. On the firing turn, Show density marks open cells in four relative tiers. The label reports the tier out of four. No compatible placements means no dot. Wrecks, inferred water, existing results and staged targets take precedence. A hit changes the explanation from alternating squares to extending unresolved hits.

@@ -27,7 +27,6 @@ import {
   useClock,
   useTimers,
 } from '@pkgs/clock-client-ts/solid';
-
 import {
   useGameAmbience,
   useGameCuePort,
@@ -43,6 +42,7 @@ import {
   onCleanup,
   untrack,
 } from 'solid-js';
+import { useDensityGuide } from './battleship-companion';
 import { panelLabels, sideName } from './battleship-copy';
 import {
   enemyFleetRoster,
@@ -397,6 +397,7 @@ function createPlayGrids(
   const animate = shotAnimation.use();
   const targetShips = createMemo(() => sunkTargetShipOverlays(outgoing()));
   const targetRoster = createMemo(() => enemyFleetRoster(outgoing()));
+  const guide = useDensityGuide(battle, interactive);
   const targetCells = useShotHistory(
     () =>
       shotGridCells({
@@ -420,9 +421,11 @@ function createPlayGrids(
         targeting.round()
       )
     );
-    return targeting.salvo.active()
-      ? markSalvo(base, targeting.salvo.staged(), targeting.salvo.needed())
-      : base;
+    return guide.decorate(
+      targeting.salvo.active()
+        ? markSalvo(base, targeting.salvo.staged(), targeting.salvo.needed())
+        : base
+    );
   });
   return {
     ...createOwnGrids(fleet, incoming, animate),
@@ -430,6 +433,7 @@ function createPlayGrids(
     targetShips,
     targetRoster,
     aimCells,
+    guide,
   };
 }
 
@@ -449,6 +453,7 @@ function playBoard(props: BattleshipBoardProps): JSX.Element {
   const preferences = useBoardAids();
   return (
     <FleetEncounter
+      guide={grids.guide.controls()}
       preferences={preferences()}
       interactive={interactive()}
       won={battle().winner === props.orientation}

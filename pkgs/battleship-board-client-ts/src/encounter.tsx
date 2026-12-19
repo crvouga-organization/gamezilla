@@ -291,6 +291,7 @@ function SalvoControls(props: {
 }
 
 type PanelProps = {
+  guide?: JSX.Element;
   testId: string;
   labels: Record<BoardView, string>;
   preferences: Aids;
@@ -401,6 +402,9 @@ export function FleetEncounter(props: PanelProps): JSX.Element {
         }
         second={<RivalWaters battle={props} view={view} />}
       />
+      <Show when={props.interactive && view() === 'target'}>
+        <GameActions sizing="content">{props.guide}</GameActions>
+      </Show>
       <Show when={props.interactive && !props.finished && props.salvo}>
         {(salvo) => <SalvoControls salvo={salvo()} testId={props.testId} />}
       </Show>
