@@ -34,7 +34,12 @@ export const Reading: Story = { args: { report: true, read: 6 } };
 export const Start: Story = { args: { ply: 0 } };
 
 /** A book move, named by its opening. */
-export const BookMove: Story = { args: { ply: 2 } };
+export const BookMove: Story = {
+  args: { ply: 4 },
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByText(/C41 ·/)).toBeVisible();
+  },
+};
 
 /** A slip, with what was better. */
 export const Slip: Story = { args: { ply: 10 } };

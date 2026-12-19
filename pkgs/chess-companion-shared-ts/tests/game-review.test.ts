@@ -9,7 +9,7 @@ import {
   faultsOf,
   gainfulCapture,
 } from '@pkgs/chess-companion-shared-ts/move-facts';
-import { openingName } from '@pkgs/chess-companion-shared-ts/openings';
+import { ecoAt, openingName } from '@pkgs/chess-companion-shared-ts/openings';
 import { Chess } from 'chess.js';
 
 function review(pgn: string): ReadonlyMap<string, ChessVerdict> {
@@ -174,4 +174,28 @@ test('thinking in slices reaches the verdict it would have reached at once', () 
   expect(slices).toBeGreaterThan(moves.length * 2);
   expect(sliced.think()).toBe(true);
   expect(sliced.next()).toBeNull();
+});
+
+test('review recognizes the Italian Game after a bishop-first transposition', () => {
+  const direct = review('1. e4 e5 2. Nf3 Nc6 3. Bc4');
+  const transposed = review('1. e4 e5 2. Bc4 Nc6 3. Nf3');
+  for (const result of [direct.get('white Bc4'), transposed.get('white Nf3')]) {
+    expect(result).toMatchObject({
+      eco: 'C50',
+      opening: 'Italian Game',
+      grade: 'book',
+    });
+  }
+});
+
+test('opening positions ignore move counters but preserve turn and castling rights', () => {
+  const board = new Chess();
+  board.loadPgn('1. e4 e5 2. Nf3 d6');
+  const key = board.fen().split(' ', 4).join(' ');
+  expect(ecoAt(key + ' 12 9')).toEqual({
+    code: 'C41',
+    name: 'Philidor Defense',
+  });
+  expect(ecoAt(key.replace('KQkq', 'KQ'))).toBeNull();
+  expect(ecoAt(key.replace(' w ', ' b '))).toBeNull();
 });
