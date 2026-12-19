@@ -66,18 +66,17 @@ function defend(attack: ConnectFour, moves: 1 | 2) {
   return { position: defense, refutation: null };
 }
 
-function avoidsImmediateLoss(
-  game: ConnectFour,
-  step: ConnectFourStep
-): boolean {
+export function defenseTrial(game: ConnectFour, step: ConnectFourStep) {
   const next = playStep(game, step);
-  if (!next) return false;
-  if (next.result !== 0) return next.result === game.turn || next.result === 3;
-  if (next.round !== game.round) {
-    const opponent = game.turn === 1 ? 1 : 0;
-    return next.scores[opponent] === game.scores[opponent];
-  }
-  return winningSteps(next).length === 0;
+  if (!next) return null;
+  const opponent = game.turn === 1 ? 2 : 1;
+  const seat = opponent === 1 ? 0 : 1;
+  const lost =
+    next.result === opponent ||
+    (next.result === 0 && next.scores[seat] > game.scores[seat]);
+  const replies =
+    next.result === 0 && next.round === game.round ? winningSteps(next) : [];
+  return { next, replies, safe: !lost && replies.length === 0 };
 }
 
 export function directDefense(game: ConnectFour) {
@@ -87,9 +86,7 @@ export function directDefense(game: ConnectFour) {
   return {
     first,
     second: threats[1],
-    defenses: legalSteps(game).filter((step) =>
-      avoidsImmediateLoss(game, step)
-    ),
+    defenses: legalSteps(game).filter((step) => defenseTrial(game, step)?.safe),
   };
 }
 
@@ -114,7 +111,7 @@ function missedChance(game: ConnectFour, positions: readonly ConnectFour[]) {
     const lost = after.result !== 0 && after.result !== 3 && !won;
     if (
       (lost || winningSteps(after).length > 0) &&
-      legalSteps(position).some((step) => avoidsImmediateLoss(position, step))
+      legalSteps(position).some((step) => defenseTrial(position, step)?.safe)
     )
       return position;
     after = position;

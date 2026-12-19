@@ -10,6 +10,7 @@ import {
 } from '../src/connect-four';
 import {
   defendingColumn,
+  defenseTrial,
   directDefense,
   forceWin,
   practiceStart,
@@ -302,4 +303,16 @@ test('the move limit can save a round, and a final round draw is never a winning
   );
   expect(final.round).toBe(8);
   expect(directDefense(final)).toBeNull();
+});
+
+test('a losing pop that starts a new round has no opponent reply', () => {
+  const game = decodeConnectFour('c4:2:p72:0,3,1,6,2,6,3');
+  expect(game.turn).toBe(2);
+  expect(defenseTrial(game, { kind: 'pop', column: 0 })).toBeNull();
+  const loss = present(defenseTrial(game, { kind: 'pop', column: 3 }), 'pop');
+  expect(loss.next.result).toBe(0);
+  expect(loss.next.round).toBe(2);
+  expect(loss.next.scores).toEqual([1, 0]);
+  expect(loss.safe).toBe(false);
+  expect(loss.replies).toEqual([]);
 });

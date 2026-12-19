@@ -188,3 +188,53 @@ test('an extra match decider allows hints and retries without recording any cour
     view.unmount();
   }
 });
+
+test('switching defenses clears the hint, feedback and answer without changing course progress', async () => {
+  const { view, syncKey, complete } = await mountChallenge('connect-five-gap');
+  const press = async (id: string) => {
+    view.getByTestId(id).click();
+    await settled();
+  };
+  const prompt = () => view.getByTestId('series-prompt').textContent;
+  const dialog = () => view.getByRole('dialog').textContent;
+  try {
+    await press('practice-series');
+    await press('series-help');
+    await press('series-next');
+    expect(dialog()).toContain('Classic · 8×7');
+    expect(view.queryByTestId('series-board-pop')).toBeNull();
+    expect(prompt()).toContain('Red to play');
+    await press('series-board-column-8');
+    expect(prompt()).toContain('drop in column 7');
+    await press('series-help');
+    expect(view.getByTestId('series-board-column-7')).toHaveAccessibleName(
+      /Suggested move.*Drop in column 7/
+    );
+    await press('series-board-column-7');
+    expect(prompt()).toContain('broke the diagonal');
+    await press('series-next');
+    expect(dialog()).toContain('Pop Out · 9×7');
+    expect(dialog()).toContain('Best of five · Round 5 · Red 2–2 Yellow');
+    expect(prompt()).toContain('connecting five');
+    await press('series-board-column-1');
+    expect(prompt()).toContain('drop in column 8');
+    expect(prompt()).toContain('pop column 7');
+    await press('series-board-column-8');
+    expect(prompt()).not.toContain('drop in column 8');
+    expect(prompt()).toContain('pop column 7');
+    await press('series-board-pop');
+    await press('series-board-column-9');
+    expect(prompt()).toContain('stopped the diagonal drop');
+    await press('series-help');
+    await press('series-board-pop');
+    await press('series-board-column-6');
+    expect(prompt()).toContain('stopped the diagonal drop');
+    await press('series-previous');
+    expect(prompt()).toContain('Red to play');
+    await press('series-close');
+    expect(complete()).toBe(false);
+    expect(syncKey()).toBe(0);
+  } finally {
+    view.unmount();
+  }
+});

@@ -18,7 +18,8 @@ function SeriesAttempt(props: {
   const complete = () => position() !== null;
   const message = () => {
     if (complete()) return props.drill.success();
-    if (hint()) return props.drill.prompt();
+    if (hint())
+      return [mistake(), props.drill.prompt()].filter(Boolean).join(' ');
     return mistake() ?? props.drill.challenge?.();
   };
   const play = (action: string) => {
@@ -34,7 +35,11 @@ function SeriesAttempt(props: {
   return (
     <Section purpose="description">
       <Narrative purpose="metadata">{props.drill.objective()}</Narrative>
-      <Narrative purpose="instruction" dataSet={{ testid: 'series-prompt' }}>
+      <Narrative
+        purpose="instruction"
+        update="event"
+        dataSet={{ testid: 'series-prompt' }}
+      >
         {message()}
       </Narrative>
       <props.drill.Board
@@ -59,23 +64,77 @@ function SeriesAttempt(props: {
   );
 }
 
+type Attempt = { index: number; drill: LessonStep };
+
+function SeriesDialog(props: {
+  attempt: Attempt | null;
+  total: number;
+  open: (index: number) => void;
+  close: () => void;
+}) {
+  const index = () => props.attempt?.index ?? 0;
+  return (
+    <Surface
+      purpose="review"
+      visible={props.attempt !== null}
+      onClose={props.close}
+      closeDataSet={{ testid: 'series-close' }}
+      title={t`${index() + 1} of ${props.total} · ${props.attempt?.drill.title() ?? ''}`}
+    >
+      <Show when={props.attempt} keyed>
+        {(current) => (
+          <SeriesAttempt
+            drill={current.drill}
+            close={props.close}
+            restart={() => props.open(current.index)}
+          />
+        )}
+      </Show>
+      <Section purpose="pair">
+        <Action
+          scope="item"
+          task="previous"
+          purpose="alternative"
+          label={t`Previous defense`}
+          disabled={index() === 0}
+          run={() => props.open(index() - 1)}
+          dataSet={{ testid: 'series-previous' }}
+        />
+        <Action
+          scope="item"
+          task="next"
+          purpose="alternative"
+          label={t`Next defense`}
+          disabled={index() === props.total - 1}
+          run={() => props.open(index() + 1)}
+          dataSet={{ testid: 'series-next' }}
+        />
+      </Section>
+    </Surface>
+  );
+}
+
 export function withSeriesPractice(
   lesson: LessonStep,
-  drill: LessonStep
+  drills: readonly [LessonStep, ...LessonStep[]]
 ): LessonStep {
   return {
     ...lesson,
     Board: (props) => {
-      const [run, setRun] = createSignal(0);
+      const [attempt, setAttempt] = createSignal<Attempt | null>(null);
+      const open = (index: number) => {
+        const drill = drills[index];
+        if (drill) setAttempt({ index, drill });
+      };
       const visible = () => !props.readOnly && !props.complete;
-      const close = () => setRun(0);
+      const close = () => setAttempt(null);
       return (
         <>
           <lesson.Board
             position={props.position}
             moveCount={props.moveCount}
             complete={props.complete}
-            readOnly={props.readOnly || run() > 0}
+            readOnly={props.readOnly || attempt() !== null}
             showGuide={props.showGuide}
             syncKey={props.syncKey}
             onAction={props.onAction}
@@ -87,27 +146,16 @@ export function withSeriesPractice(
               purpose="alternative"
               task="play"
               opens="dialog"
-              label={t`Extra practice · 8×7 series`}
-              run={() => setRun(1)}
+              label={t`Extra practice · ${drills.length} defenses`}
+              run={() => open(0)}
               dataSet={{ testid: 'practice-series' }}
             />
-            <Surface
-              purpose="review"
-              visible={run() > 0}
-              onClose={close}
-              closeDataSet={{ testid: 'series-close' }}
-              title={drill.title()}
-            >
-              <Show when={run()} keyed>
-                {(current) => (
-                  <SeriesAttempt
-                    drill={drill}
-                    close={close}
-                    restart={() => setRun(current + 1)}
-                  />
-                )}
-              </Show>
-            </Surface>
+            <SeriesDialog
+              attempt={attempt()}
+              total={drills.length}
+              open={open}
+              close={close}
+            />
           </Show>
         </>
       );
