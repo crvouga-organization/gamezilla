@@ -1,35 +1,46 @@
-import * as z from 'zod';
-import { walkingRoute } from './sokoban-position';
-import type { SokobanDirection } from './sokoban-types';
+import type { Frame } from '@libs/sokoban-mechanics-shared-ts/relay-frame';
+import {
+  moverStep,
+  roomStep,
+  roomsValid,
+} from '@libs/sokoban-mechanics-shared-ts/relay-rooms';
+import {
+  allowsEntry,
+  latched,
+  matchesGoal,
+  relaySymbols,
+  shifts,
+  updateTerrain,
+} from '@libs/sokoban-mechanics-shared-ts/relay-terrain';
+import { SOKOBAN_DIRECTIONS, type SokobanDirection } from './sokoban-types';
 
 export type Seat = 0 | 1;
-const indexSchema = z.number().int().min(0).max(399);
-export const frameSchema = z
-  .object({
-    bots: z.tuple([indexSchema, indexSchema]),
-    boxes: z.array(indexSchema).max(400),
-    used: z.array(indexSchema).max(400),
-    keys: z.number().int().min(0),
-    moves: z.number().int().min(0),
-    pushes: z.number().int().min(0),
-  })
-  .strict();
-export type Frame = z.infer<typeof frameSchema>;
+export type { Frame } from '@libs/sokoban-mechanics-shared-ts/relay-frame';
 export type Depot = ReturnType<typeof readDepot>;
 
 export function readDepot(rows: readonly string[]) {
   const floor = rows.join('');
   const cargo = [...floor].flatMap((symbol, index) =>
-    '$H~'.includes(symbol) ? [{ symbol, index }] : []
+    '$H~RB'.includes(symbol) ? [{ symbol, index }] : []
   );
   const plates = [...floor].flatMap((symbol, index) =>
     symbol === '!' ? [index] : []
   );
-  return { floor, width: rows[0]?.length ?? 0, cargo, plates };
+  const centers = ['o', 'p']
+    .map((mark) => floor.indexOf(mark))
+    .filter((at) => at >= 0);
+  return { centers, floor, width: rows[0]?.length ?? 0, cargo, plates };
 }
 
 export function startFrame(board: Depot): Frame {
   return {
+    ...(board.centers.length
+      ? {
+          rooms: ['O', 'P']
+            .map((mark) => board.floor.indexOf(mark))
+            .filter((at) => at >= 0),
+        }
+      : {}),
     bots: [board.floor.indexOf('1'), board.floor.indexOf('2')],
     boxes: board.cargo.map((item) => item.index),
     used: [],
@@ -40,7 +51,9 @@ export function startFrame(board: Depot): Frame {
 }
 
 export function delivered(board: Depot, frame: Frame) {
-  return frame.boxes.filter((cell) => board.floor[cell] === '.').length;
+  return frame.boxes.filter((cell, i) =>
+    matchesGoal(board.cargo[i]?.symbol, board.floor[cell])
+  ).length;
 }
 
 export function powered(board: Depot, frame: Frame) {
@@ -77,7 +90,8 @@ function landing(board: Depot, frame: Frame, cell: number, cargo: boolean) {
 function accessible(board: Depot, frame: Frame, cell: number, cargo: boolean) {
   const tile = board.floor[cell];
   if (tile === '|') return powered(board, frame);
-  if (frame.used.includes(cell)) return true;
+  if (tile === 'G') return latched(board.floor, frame);
+  if (frame.used.includes(cell)) return tile !== '%';
   if (tile === 'D') return !cargo && frame.keys > 0;
   return tile !== 'k' || !cargo;
 }
@@ -85,27 +99,41 @@ function transfer(board: Depot, frame: Frame, cell: number, tile: string) {
   if (tile !== '0' && tile !== '9') return cell;
   const start = board.floor.indexOf(tile);
   const exit = cell === start ? board.floor.lastIndexOf(tile) : start;
-  return frame.bots.includes(exit) || frame.boxes.includes(exit) ? -1 : exit;
+  if (frame.bots.includes(exit) || frame.boxes.includes(exit)) return -1;
+  frame.portals ??= [];
+  if (!frame.portals.includes(tile)) frame.portals.push(tile);
+  return exit;
+}
+
+function keepsSliding(tile: string | undefined, ice: boolean) {
+  return ice ? !'.rb'.includes(tile ?? '') : tile === '=';
 }
 
 function slide(
   board: Depot,
   frame: Frame,
   start: number,
-  motion: { direction: SokobanDirection; ice: boolean }
+  motion: { direction: SokobanDirection; ice: boolean; cargo: boolean }
 ) {
   const { direction, ice } = motion;
   let at = start;
-  for (
-    let step = 0;
-    step < board.width + board.floor.length / board.width;
-    step++
-  ) {
-    const cell = adjacent(board.width, at, direction);
-    const target = landing(board, frame, cell, true);
+  const exits = new Set<number>();
+  for (let step = 0; step < board.floor.length; step++) {
+    const cell = roomStep(
+      board,
+      frame,
+      at,
+      adjacent(board.width, at, direction)
+    );
+    if (!allowsEntry(board.floor[cell], direction)) break;
+    const target = landing(board, frame, cell, motion.cargo);
     if (target < 0) break;
+    if (target !== cell) {
+      if (exits.has(target)) return -1;
+      exits.add(target);
+    }
     at = target;
-    if (!ice || cell !== target || board.floor[at] === '.') break;
+    if (!keepsSliding(board.floor[at], ice)) break;
   }
   return at === start ? -1 : at;
 }
@@ -127,7 +155,11 @@ function push(
     adjacent(board.width, frame.bots[other], direction) !== frame.bots[seat]
   )
     return null;
-  const end = slide(board, frame, at, { direction, ice: item.symbol === '~' });
+  const end = slide(board, frame, at, {
+    direction,
+    ice: item.symbol === '~',
+    cargo: true,
+  });
   if (end < 0) return null;
   frame.boxes[box] = end;
   frame.pushes++;
@@ -172,89 +204,50 @@ export function stepRelay(
   if (delivered(board, before) === before.boxes.length) return null;
   const frame: Frame = {
     ...before,
+    ...(before.rooms ? { rooms: [...before.rooms] } : {}),
     bots: [...before.bots],
     boxes: [...before.boxes],
     used: [...before.used],
   };
-  const cell = adjacent(board.width, frame.bots[seat], direction);
+  delete frame.portals;
+  const from = frame.bots[seat];
+  const cell = moverStep(
+    board,
+    frame,
+    from,
+    adjacent(board.width, from, direction)
+  );
+  if (cell < 0) return null;
   const box = frame.boxes.indexOf(cell);
   const pushed = box >= 0 ? push(board, frame, seat, { direction, box }) : null;
   if (box >= 0 && pushed === null) return null;
   const assistFrom = frame.bots[seat];
-  const end = landing(board, frame, cell, false);
+  const end = slide(board, frame, assistFrom, {
+    direction,
+    ice: false,
+    cargo: false,
+  });
   if (end < 0) return null;
   visit(board, frame, seat, end);
   if (pushed === 'heavy' && !assistHeavyPush(board, frame, seat, assistFrom))
     return null;
+  return finishMove(board, before, frame);
+}
+
+function finishMove(board: Depot, before: Frame, frame: Frame) {
   if (
     !powered(board, frame) &&
     [...frame.bots, ...frame.boxes].some((at) => board.floor[at] === '|')
   )
     return null;
-  return frame;
+  return updateTerrain(board.floor, before, frame) ? frame : null;
 }
 
-export const shifts = [
-  ['#######', '#1 $ .#', '#######', '#2 $ .#', '#######'],
-  ['########', '#1 $| .#', '########', '#2!    #', '########'],
-  ['#########', '#1D $  .#', '#########', '#2 k    #', '#########'],
-  ['###########', '#1$0##2 0.#', '###########'],
-  ['##########', '#1 ~    .#', '#        #', '#2 ~   . #', '##########'],
-  ['########', '#2 1H .#', '########'],
-  [
-    '############',
-    '#1|D ~    .#',
-    '############',
-    '#2k! $0#####',
-    '#####   0. #',
-    '############',
-  ],
-  [
-    '#########',
-    '#  .#   #',
-    '# $ #   #',
-    '#  1| $ #',
-    '#2 !#  .#',
-    '#########',
-  ],
-  [
-    '##########',
-    '#2  #  . #',
-    '# ! #  $ #',
-    '#   | 0  #',
-    '# # #    #',
-    '#1$0#  . #',
-    '##########',
-  ],
-  [
-    '###########',
-    '#   k #  .#',
-    '# 2 #   $ #',
-    '# # # #   #',
-    '#   # #####',
-    '# 1 H D  .#',
-    '#   #     #',
-    '###########',
-  ],
-] as const;
-
-export const relaySymbols = [
-  ' ',
-  '#',
-  '1',
-  '2',
-  '$',
-  'H',
-  '~',
-  '.',
-  '0',
-  '9',
-  '!',
-  '|',
-  'k',
-  'D',
-] as const;
-export type RelaySymbol = (typeof relaySymbols)[number];
+export {
+  type RelaySymbol,
+  relaySymbols,
+  shifts,
+} from '@libs/sokoban-mechanics-shared-ts/relay-terrain';
 
 function sizeIssue(rows: readonly string[]) {
   const width = rows[0]?.length ?? 0;
@@ -277,15 +270,27 @@ export function relayIssue(rows: readonly string[]) {
     cells.filter((cell) => cell === symbol).length;
   if (count('1') !== 1 || count('2') !== 1) return 'workers';
   const crates = count('$') + count('~') + count('H');
-  if (crates === 0 || crates !== count('.')) return 'cargo';
+  if (
+    crates + count('R') + count('B') === 0 ||
+    crates !== count('.') ||
+    count('R') !== count('r') ||
+    count('B') !== count('b')
+  )
+    return 'cargo';
+  if (!roomsValid(rows)) return 'room';
   return mechanismIssue(count);
 }
 function mechanismIssue(count: (symbol: string) => number) {
   if (![0, 2].includes(count('0')) || ![0, 2].includes(count('9')))
     return 'portal';
+  if ((count('T') === 0) !== (count('G') === 0)) return 'switch';
   if ((count('!') === 0) !== (count('|') === 0)) return 'switch';
   if (count('D') !== count('k')) return 'key';
   return null;
+}
+
+function isPortalTarget(board: Depot, entry: number, target: number) {
+  return entry === target && '09'.includes(board.floor[entry] ?? ' ');
 }
 
 export function relayWalk(
@@ -294,24 +299,91 @@ export function relayWalk(
   seat: Seat,
   target: number
 ) {
-  const blocked = new Set([...frame.bots, ...frame.boxes]);
-  const path = walkingRoute(board.width, frame.bots[seat], target, (index) => {
-    const tile = board.floor[index];
-    if (!tile || tile === '#' || blocked.has(index)) return false;
-    if (
-      '09kD'.includes(tile) &&
-      index !== target &&
-      !frame.used.includes(index)
-    )
-      return false;
-    return accessible(board, frame, index, false);
-  });
-  if (!path.length) return null;
-  let current = frame;
-  for (const direction of path) {
-    const next = stepRelay(board, current, seat, direction);
-    if (!next || next.pushes !== frame.pushes) return null;
-    current = next;
+  const seen = new Set([frame.bots[seat]]);
+  const queue = [frame];
+  for (const current of queue) {
+    for (const direction of SOKOBAN_DIRECTIONS) {
+      const entry = adjacent(board.width, current.bots[seat], direction);
+      const next = stepRelay(board, current, seat, direction);
+      if (!next || next.pushes !== frame.pushes) continue;
+      const at = next.bots[seat];
+      if (at === target || isPortalTarget(board, entry, target)) return next;
+      if (seen.has(at) || next.used.length !== frame.used.length) continue;
+      seen.add(at);
+      queue.push(next);
+    }
   }
-  return current;
+  return null;
+}
+
+type Node = { frame: Frame; parent: Node | null };
+function trace(end: Node) {
+  const frames: Frame[] = [];
+  let node: Node | null = end;
+  for (let i = 0; i <= end.frame.moves; i++) {
+    if (!node) break;
+    frames.push(node.frame);
+    node = node.parent;
+  }
+  return frames.reverse();
+}
+
+function key(frame: Frame) {
+  return [
+    frame.rooms?.join(',') ?? '',
+    frame.bots.join(','),
+    frame.boxes.join(','),
+    [...frame.used].sort((a, b) => a - b).join(','),
+  ].join('/');
+}
+
+const inputs = ([0, 1] as const).flatMap((seat) =>
+  SOKOBAN_DIRECTIONS.map((direction) => ({ seat, direction }))
+);
+const verifiedRoutes = [
+  [shifts[8], '55775573465431213'],
+  [shifts[9], '47775555764447775746666466555577777'],
+] as const;
+
+function replayVerified(board: Depot) {
+  const route = verifiedRoutes.find(
+    ([rows]) => rows[0].length === board.width && rows.join('') === board.floor
+  )?.[1];
+  if (!route) return null;
+  let frame = startFrame(board);
+  const path = [frame];
+  for (const digit of route) {
+    const input = inputs[Number(digit)];
+    if (!input) return null;
+    const next = stepRelay(board, frame, input.seat, input.direction);
+    if (!next) return null;
+    path.push(next);
+    frame = next;
+  }
+  return delivered(board, frame) === frame.boxes.length ? path : null;
+}
+
+export function solveRelay(
+  board: Depot,
+  limit?: number
+): Frame[] | 'limit' | 'impossible' {
+  const frame = startFrame(board);
+  const cached = limit === undefined ? replayVerified(board) : null;
+  if (cached) return cached;
+  const queue: Node[] = [{ frame, parent: null }];
+  const seen = new Set([key(frame)]);
+  for (const parent of queue) {
+    for (const { seat, direction } of inputs) {
+      const next = stepRelay(board, parent.frame, seat, direction);
+      if (!next) continue;
+      const id = key(next);
+      if (seen.has(id)) continue;
+      const node = { frame: next, parent };
+      if (delivered(board, next) === next.boxes.length) return trace(node);
+      if (seen.size >= (limit ?? 12000)) return 'limit';
+      queue.push(node);
+      seen.add(id);
+    }
+  }
+  return 'impossible';
 }

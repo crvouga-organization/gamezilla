@@ -1,0 +1,106 @@
+import {
+  type RelayAction,
+  type RelayRun,
+  relayRows,
+} from '@libs/sokoban-shared-ts/relay-room';
+import { powered, readDepot } from '@libs/sokoban-shared-ts/relay-rules';
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { RelayFloor } from '@pkgs/sokoban-board-client-ts/warehouse';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { createMemo, createSignal, Show } from 'solid-js';
+import { ReplayControls } from './relay-replay';
+
+type Options = {
+  run: RelayRun;
+  identity: string;
+  send: (action: RelayAction) => void;
+  close: () => void;
+};
+export function RelayControls(props: Options) {
+  const { t } = useLingui();
+  const turn = () => props.run.frame.turn;
+  const send = (action: RelayAction) => {
+    props.send(action);
+    props.close();
+  };
+  const [preview, setPreview] = createSignal(-1);
+  return (
+    <Show
+      when={preview() === props.run.revision}
+      fallback={
+        <Section purpose="responses">
+          <Action
+            label={turn() === undefined ? t`Take turns` : t`Play freely`}
+            run={() => send({ type: 'turns' })}
+          />
+          <Show when={turn() === props.run.players.indexOf(props.identity)}>
+            <Action label={t`Pass turn`} run={() => send({ type: 'pass' })} />
+          </Show>
+          <Action
+            label={t`Set checkpoint`}
+            run={() => send({ type: 'checkpoint' })}
+          />
+          <Action
+            label={t`Restore checkpoint`}
+            disabled={!props.run.checkpoint}
+            run={() => send({ type: 'restore' })}
+          />
+          <Action
+            label={t`Rewind`}
+            disabled={!props.run.history.length}
+            run={() => setPreview(props.run.revision)}
+          />
+        </Section>
+      }
+    >
+      <History
+        run={props.run}
+        restore={(index) => send({ type: 'rewind', index })}
+        cancel={() => setPreview(-1)}
+      />
+    </Show>
+  );
+}
+function History(props: {
+  run: RelayRun;
+  restore: (index: number) => void;
+  cancel: () => void;
+}) {
+  const { t } = useLingui();
+  const board = createMemo(() => readDepot(relayRows(props.run)));
+  const last = () => props.run.history.length;
+  const [index, setIndex] = createSignal(last());
+  const frame = () => props.run.history[index()] ?? props.run.frame;
+  return (
+    <Section purpose="play">
+      <RelayFloor
+        board={board()}
+        frame={frame()}
+        revision={index()}
+        powered={powered(board(), frame())}
+        players={[null, null]}
+        identity=""
+        disabled
+        solved={false}
+        walkEnabled={false}
+        onDirection={() => undefined}
+        onSquare={() => undefined}
+      />
+      <Narrative
+        purpose="body"
+        update="event"
+      >{t`Move ${frame().moves} · Pushes ${frame().pushes}`}</Narrative>
+      <ReplayControls index={index()} end={last()} seek={setIndex} />
+      <Section purpose="responses">
+        <Action
+          label={t`Resume here`}
+          disabled={index() === last()}
+          run={() => props.restore(index())}
+        />
+        <Action label={t`Cancel rewind`} run={props.cancel} />
+      </Section>
+    </Section>
+  );
+}
