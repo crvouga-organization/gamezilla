@@ -1,7 +1,10 @@
+import { paddleSize } from '@libs/pong-shared-ts/pong-arcade';
+import { pongArenaGeometry } from '@libs/pong-shared-ts/pong-arena';
 import { pongConfig } from '@libs/pong-shared-ts/pong-config';
 import type { PongSide, PongState } from '@libs/pong-shared-ts/pong-state';
+import { effectivePongConfig } from '@libs/pong-shared-ts/pong-variant';
 import { t } from '@lingui/core/macro';
-import { PaddlePlay } from '@pkgs/game-board-ui-client-ts/rally';
+import { ArcadeEffects, PaddlePlay } from '@pkgs/game-board-ui-client-ts/rally';
 import {
   countdownCue,
   useGameCuePort,
@@ -233,6 +236,7 @@ function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
         Number(paddlesText) - Number(beforePaddlesText)
       );
       if (delta === 0) return;
+      untrack(() => cues.feel?.('bounce-paddle'));
       const nextHits = rallyHits + delta;
       if (Math.floor(nextHits / 4) > Math.floor(rallyHits / 4))
         untrack(() => cues.play('combo'));
@@ -261,14 +265,40 @@ function PongScene(props: PongSceneProps): JSX.Element {
   const status = useCourtStatus(props);
   const names = courtNames.use();
   const sensitivity = dragSensitivity.use();
+  const rules = createMemo(() => {
+    const rules = effectivePongConfig(config, props.state.variant);
+    const a = props.state.variant?.arcade;
+    return {
+      ...rules,
+      heights: {
+        left: paddleSize(rules.paddleHeight, a, 'left'),
+        right: paddleSize(rules.paddleHeight, a, 'right'),
+      },
+    };
+  });
+  const obstacles = createMemo(() => {
+    const arena = props.state.variant?.arena;
+    if (arena === undefined || arena === 'classic') return undefined;
+    return pongArenaGeometry(
+      arena,
+      rules(),
+      props.state.variant?.arenaTick ?? 0
+    );
+  });
   return (
     <PaddlePlay
-      rules={config}
+      rules={rules()}
       state={props.state}
       board={session}
       enabled={enabled()}
       serve={serve()}
       stakes={stakes()}
+      effects={<ArcadeEffects state={props.state} />}
+      dimBall={
+        props.state.variant?.arcade?.active === 'ghost' &&
+        props.state.variant.arcade.remaining % 36 < 15
+      }
+      obstacles={obstacles()}
       identifyPlayers={names()}
       sensitivity={sensitivity()}
       situation={status()}
