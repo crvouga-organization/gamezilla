@@ -161,7 +161,9 @@ function FrameClockSection(props: {
         onSave={save}
         timed={props.clock.minutes > 0}
       />
-      <SidesSection choices={choices} onChoose={props.onChoose} />
+      <Show when={!props.clock.fixedSeats}>
+        <SidesSection choices={choices} onChoose={props.onChoose} />
+      </Show>
     </Section>
   );
 }

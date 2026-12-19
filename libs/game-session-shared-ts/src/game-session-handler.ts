@@ -235,6 +235,8 @@ export function prepareTournamentGame(
     return refuseGameSession('game unavailable');
   if (!applyTournamentSettings(created, event, rules))
     return refuseGameSession('tournament options unavailable');
+  created.tournamentPairing = event.id;
+  created.tournamentSeats = [...choice.players];
   fillTournamentSeats(created, choice.players);
   return changedGameSessions(
     {
@@ -244,6 +246,13 @@ export function prepareTournamentGame(
     ctx,
     rules
   );
+}
+
+function startedGame(state: RoomState, game: GameSession, rules: TurnGames) {
+  const started = tournamentStart(state, game, rules);
+  if (game.tournamentPairing && started.tournamentId !== game.tournamentPairing)
+    return null;
+  return started;
 }
 
 function playChoiceResult(
@@ -257,11 +266,15 @@ function playChoiceResult(
   }
 ): HandleResult {
   const { games, rules } = context;
+  if (!context.game) return refuseGameSession('no Game Session');
   const game =
-    context.game && choice.operation === 'start'
-      ? tournamentStart(state, context.game, rules)
+    choice.operation === 'start'
+      ? startedGame(state, context.game, rules)
       : context.game;
-  if (game === null) return refuseGameSession('no Game Session');
+  if (!game)
+    return refuseGameSession(
+      'check the tournament pairing and competitive settings'
+    );
   const decision = { state, ctx, game, rules };
   const privately =
     privateSetupChoice(decision, choice) ??

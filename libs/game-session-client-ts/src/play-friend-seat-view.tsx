@@ -138,45 +138,47 @@ function HolderRows(
       scope="topic"
       title={<Trans>Who plays {props.seat.sideLabel}</Trans>}
     >
-      <FrameChoiceRow
-        choices={props.choices}
-        id={`game-session-${side()}-take`}
-        leading={<EntryOperation operation="claimSeat" />}
-        subject="account"
-        title={<Trans>Me</Trans>}
-        selected={props.seat.own && kind() === 'person'}
-        operation={seatChoice(props, 'take')}
-      />
-      <Show when={props.offered.localPlayers}>
+      <Show when={!props.seat.reserved}>
         <FrameChoiceRow
           choices={props.choices}
-          id={`game-session-${side()}-local`}
-          leading={<EntryOperation operation="localPlayer" />}
-          subject="help"
-          title={<Trans>A player on this device</Trans>}
-          selected={kind() === 'local'}
-          operation={seatChoice(props, 'local')}
+          id={`game-session-${side()}-take`}
+          leading={<EntryOperation operation="claimSeat" />}
+          subject="account"
+          title={<Trans>Me</Trans>}
+          selected={props.seat.own && kind() === 'person'}
+          operation={seatChoice(props, 'take')}
+        />
+        <Show when={props.offered.localPlayers}>
+          <FrameChoiceRow
+            choices={props.choices}
+            id={`game-session-${side()}-local`}
+            leading={<EntryOperation operation="localPlayer" />}
+            subject="help"
+            title={<Trans>A player on this device</Trans>}
+            selected={kind() === 'local'}
+            operation={seatChoice(props, 'local')}
+          />
+        </Show>
+        <FrameChoiceRow
+          choices={props.choices}
+          id={`game-session-${side()}-open`}
+          leading={<EntryOperation operation="openSeat" />}
+          subject="risk"
+          title={<Trans>Open seat</Trans>}
+          caption={<Trans>Anyone in this space may sit</Trans>}
+          selected={kind() === 'open'}
+          operation={seatChoice(props, 'open')}
+        />
+        <FrameChoiceRow
+          choices={props.choices}
+          id={`game-session-${side()}-close`}
+          leading={<EntryOperation operation="closeSeat" />}
+          title={<Trans>Closed seat</Trans>}
+          caption={<Trans>Nobody may sit until you choose</Trans>}
+          selected={kind() === 'closed'}
+          operation={seatChoice(props, 'close')}
         />
       </Show>
-      <FrameChoiceRow
-        choices={props.choices}
-        id={`game-session-${side()}-open`}
-        leading={<EntryOperation operation="openSeat" />}
-        subject="risk"
-        title={<Trans>Open seat</Trans>}
-        caption={<Trans>Anyone in this space may sit</Trans>}
-        selected={kind() === 'open'}
-        operation={seatChoice(props, 'open')}
-      />
-      <FrameChoiceRow
-        choices={props.choices}
-        id={`game-session-${side()}-close`}
-        leading={<EntryOperation operation="closeSeat" />}
-        title={<Trans>Closed seat</Trans>}
-        caption={<Trans>Nobody may sit until you choose</Trans>}
-        selected={kind() === 'closed'}
-        operation={seatChoice(props, 'close')}
-      />
       <InviteeRows session={props} />
     </Collection>
   );

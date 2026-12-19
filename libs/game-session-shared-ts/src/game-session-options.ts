@@ -58,6 +58,29 @@ function optionRefusal(
   return undefined;
 }
 
+function reservedSeatRefusal(
+  game: GameSession,
+  choice: GameSessionChoice,
+  actor: string
+) {
+  const seats = game.tournamentSeats;
+  if (!seats) return undefined;
+  if (['swap', 'local', 'close'].includes(choice.operation))
+    return 'tournament seats are fixed';
+  if (!('side' in choice)) return undefined;
+  const assigned = seats[game.sides.indexOf(choice.side)];
+  if (choice.operation === 'invite')
+    return choice.person === assigned
+      ? undefined
+      : 'invite the assigned player';
+  if (
+    ['take', 'accept', 'claim'].includes(choice.operation) &&
+    actor !== assigned
+  )
+    return 'seat reserved for a tournament player';
+  return undefined;
+}
+
 export function configuredGameSession(
   game: GameSession,
   choice: GameSessionChoice,
@@ -66,6 +89,7 @@ export function configuredGameSession(
 ): { readonly game: GameSession; readonly reason: string } {
   const definition = rules.forPosition(game.fen);
   const refusal =
+    reservedSeatRefusal(game, choice, actor) ??
     modeRefusal(game, choice) ??
     optionRefusal(game, choice, rules, definition.id);
   if (refusal !== undefined) return { game, reason: refusal };

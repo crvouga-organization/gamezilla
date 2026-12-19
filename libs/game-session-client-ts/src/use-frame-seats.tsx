@@ -26,6 +26,7 @@ import type {
   FrameSetupSeat,
   FrameTable,
 } from './game-frame-view-types';
+import { frameOpenSides, frameReservedSeats } from './game-frame-viewer';
 import { useBotLevel } from './game-session-person';
 import { sideRecord } from './game-session-side-record';
 import {
@@ -202,6 +203,40 @@ export function useFrameTable(
   });
 }
 
+export function frameReservedChoices(
+  game: GameSession,
+  side: GameSessionSide,
+  model: {
+    readonly myId: Accessor<string>;
+    readonly canInvite: Accessor<boolean>;
+    readonly members: Accessor<readonly string[]>;
+    readonly inviteeNames: Accessor<ReadonlyMap<string, string>>;
+  }
+): FrameSeatChoices | null {
+  const person = game.tournamentSeats?.[game.sides.indexOf(side)];
+  if (
+    game[side].kind !== 'open' ||
+    !person ||
+    person === model.myId() ||
+    !model.canInvite() ||
+    !model.members().includes(person)
+  )
+    return null;
+  return {
+    localPlayers: false,
+    bots: false,
+    difficulties: [],
+    difficulty: undefined,
+    invitees: [
+      {
+        person,
+        plainName: model.inviteeNames().get(person) ?? '',
+        disabled: false,
+      },
+    ],
+  };
+}
+
 function useSeatChoices(model: GameSessionScreenModel) {
   const rules = useTurnGames();
   return (
@@ -209,6 +244,8 @@ function useSeatChoices(model: GameSessionScreenModel) {
     side: GameSessionSide
   ): FrameSeatChoices | null => {
     if (!model.canConfigure()) return null;
+    if (frameReservedSeats(game))
+      return frameReservedChoices(game, side, model);
     const id = rules.forPosition(game.fen).id;
     const bot = model.canBot() && game[side].kind === 'bot';
     return {
@@ -263,12 +300,14 @@ export function useFrameSetupSeats(
   const inviterName = usePersonName(() => model.current()?.creator ?? '');
   const setupSeat = (
     game: GameSession,
-    side: GameSessionSide
+    side: GameSessionSide,
+    openSides: readonly GameSessionSide[]
   ): FrameSetupSeat => {
     const holder = game[side];
     const mine = holder.person === model.myId();
     return {
       ...seat(game, side),
+      reserved: frameReservedSeats(game),
       host: holder.kind === 'person' && holder.person === game.creator,
       visiting: model.mySide() === side && !model.canConfigure(),
       own: model.mySide() === side,
@@ -286,13 +325,15 @@ export function useFrameSetupSeats(
               canRevoke: model.canInvite(),
             }
           : null,
-      canSit: holder.kind === 'open' && model.canJoin(),
+      canSit: openSides.includes(side),
       canLeave: holder.kind === 'person' && mine && model.canJoin(),
       choices: choices(game, side),
     };
   };
   return createMemo(() => {
     const game = model.current();
-    return game === null ? [] : game.sides.map((side) => setupSeat(game, side));
+    if (game === null) return [];
+    const openSides = model.canJoin() ? frameOpenSides(game, model.myId()) : [];
+    return game.sides.map((side) => setupSeat(game, side, openSides));
   });
 }

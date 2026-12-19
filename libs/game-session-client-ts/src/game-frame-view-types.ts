@@ -93,6 +93,7 @@ export type FrameInvitation = {
 };
 
 export type FrameSetupSeat = FrameSeat & {
+  readonly reserved?: boolean;
   readonly host: boolean;
   readonly visiting: boolean;
   readonly own: boolean;
@@ -113,6 +114,7 @@ export type FrameOptions = {
   readonly position: string;
   readonly editable: boolean;
   readonly clock: {
+    readonly fixedSeats?: boolean;
     readonly minutes: number;
     readonly increment: number;
   } | null;

@@ -326,6 +326,11 @@ export function tournamentStart(
     !people.every((p) => entry.players.includes(p))
   )
     return game;
+  if (
+    game.tournamentSeats &&
+    people.some((person, i) => person !== game.tournamentSeats?.[i])
+  )
+    return game;
   if (!availablePairing(state, entry, people, rules)) return game;
   return { ...game, tournamentId: entry.id };
 }

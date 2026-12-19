@@ -113,6 +113,9 @@ function SeatState(props: { readonly seat: FrameSetupSeat }): JSX.Element {
           dataSet={{ testid: `game-session-${props.seat.side}-invited` }}
         />
       </Match>
+      <Match when={kind() === 'open' && props.seat.reserved}>
+        <Status meaning="neutral" label={<Trans>Reserved</Trans>} />
+      </Match>
       <Match when={kind() === 'open'}>
         <Status meaning="available" label={<Trans>Open</Trans>} />
       </Match>
@@ -128,7 +131,7 @@ function seatOpens(seat: FrameSetupSeat): boolean {
     seat.choices !== null ||
     seat.canSit ||
     seat.canLeave ||
-    seat.invitation?.canAnswer === true ||
+    (!seat.reserved && seat.invitation?.canAnswer === true) ||
     seat.invitation?.canRevoke === true
   );
 }
@@ -141,11 +144,23 @@ function SeatIdentity(props: {
   return (
     <Section purpose="seat">
       <Phrase purpose="name" testId={`game-session-${side()}-person`}>
-        <FrameHolderName
-          holder={props.seat.holder}
-          plainName={props.seat.plainName}
-          people={props.session.people}
-        />
+        <Show
+          when={props.seat.reserved && props.seat.holder.kind === 'open'}
+          fallback={
+            <FrameHolderName
+              holder={props.seat.holder}
+              plainName={props.seat.plainName}
+              people={props.session.people}
+            />
+          }
+        >
+          <Show
+            when={props.seat.canSit}
+            fallback={<Trans>Tournament seat</Trans>}
+          >
+            <Trans>Your tournament seat</Trans>
+          </Show>
+        </Show>
       </Phrase>
       <Section purpose="heading">
         <SeatTags seat={props.seat} />
@@ -364,7 +379,9 @@ function FriendSeatsSection(props: {
         when={
           props.session.onShare &&
           props.session.play.canCancel &&
-          props.session.setup.seats.some((seat) => seat.holder.kind === 'open')
+          props.session.setup.seats.some(
+            (seat) => !seat.reserved && seat.holder.kind === 'open'
+          )
         }
       >
         <Entry

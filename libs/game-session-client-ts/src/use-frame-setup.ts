@@ -38,7 +38,11 @@ function useFrameOptions(
       position: game.fen,
       editable: !game.tournamentRules && model.canConfigure(),
       clock: clock
-        ? { minutes: game.minutes, increment: game.increment }
+        ? {
+            minutes: game.minutes,
+            increment: game.increment,
+            fixedSeats: game.tournamentPairing !== undefined,
+          }
         : null,
     };
   });
@@ -48,12 +52,17 @@ function useFrameStart(
   model: GameSessionScreenModel,
   role: ReturnType<typeof useFrameViewer>['role']
 ): Accessor<FrameStart | null> {
+  const games = useTurnGames();
   return createMemo(() => {
     const game = model.current();
     if (game === null) return null;
     const side = model.mySide();
     return {
-      reason: frameStartReason(game),
+      reason:
+        game.tournamentPairing &&
+        games.forPosition(game.fen).cooperative?.(game.fen)
+          ? { kind: 'competitive-variant' }
+          : frameStartReason(game),
       hostStarts: role() === 'seated' && !model.canStart(),
       readiness:
         side !== null && model.canJoin()
@@ -83,7 +92,11 @@ export function useFrameSetup(
     const side = model.mySide();
     const ready = side !== null && game.ready.includes(side);
     return {
-      viewerNotice: frameViewerNotice(viewer.role(), viewer.openSides().length),
+      viewerNotice: frameViewerNotice(
+        viewer.role(),
+        viewer.openSides().length,
+        !!game.tournamentSeats
+      ),
       takeSeat:
         viewer.role() === 'member' ? (viewer.openSides()[0] ?? null) : null,
       seats: seats(),
