@@ -8,7 +8,9 @@ import {
   winningDrops,
 } from '@libs/connect-four-shared-ts/connect-four';
 import { chooseConnectFourStep } from '@libs/connect-four-shared-ts/connect-four-bot';
+import { isDefaultConfig } from '@libs/connect-four-shared-ts/connect-four-config';
 import { connectFourCues } from '@libs/connect-four-shared-ts/connect-four-cues';
+import { analyzeThreats } from '@libs/connect-four-shared-ts/connect-four-parity';
 import { practiceStart } from '@libs/connect-four-shared-ts/connect-four-practice';
 import {
   type ConnectFourStep,
@@ -20,6 +22,7 @@ import {
 } from '@libs/connect-four-shared-ts/connect-four-variants';
 import { t } from '@lingui/core/macro';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { ColumnRatings } from '@pkgs/game-board-ui-client-ts/four-in-line';
 import {
   GameActivity,
   Playfield,
@@ -31,10 +34,10 @@ import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameStudyProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 import { ConnectFourBoard } from './connect-four-board';
+import { columnRatings } from './connect-four-review';
 
 function useBotReply(
   pending: () => ConnectFour | null,
@@ -142,6 +145,18 @@ function status(model: ReturnType<typeof usePractice>): string {
   if (!model.canPlay()) return t`Bot is thinking…`;
   return hintText(game, model.hint());
 }
+function parityHint(game: ConnectFour, hint: number) {
+  if (!isDefaultConfig(game.config)) return null;
+  const threat = analyzeThreats(game).ownParityThreats.find(
+    (square) => square.column === hint
+  );
+  if (!threat) return null;
+  const row = threat.row + 1;
+  const column = hint + 1;
+  return row % 2 === 1
+    ? t`Try column ${column}. Count from the bottom. Odd row ${row} could complete your line.`
+    : t`Try column ${column}. Count from the bottom. Even row ${row} could complete your line.`;
+}
 function hintText(game: ConnectFour, step: ConnectFourStep | null): string {
   if (step?.kind === 'pop')
     return t`Pop the bottom disc in column ${step.column + 1}.`;
@@ -153,7 +168,7 @@ function hintText(game: ConnectFour, step: ConnectFourStep | null): string {
         : t`Connect four in column ${hint + 1}.`;
     if (winningDrops(game, game.turn === 1 ? 2 : 1).includes(hint))
       return t`Block the threat in column ${hint + 1}.`;
-    return t`Try column ${hint + 1}.`;
+    return parityHint(game, hint) ?? t`Try column ${hint + 1}.`;
   }
   return game.turn === 1
     ? t`Your turn · Red circle`
@@ -243,14 +258,18 @@ function PracticeActions(props: { model: ReturnType<typeof usePractice> }) {
 
 function PracticeStatus(props: { model: ReturnType<typeof usePractice> }) {
   return (
-    <Section purpose="turn">
-      <Side
-        player={{
-          gameId: CONNECT_FOUR_ID,
-          side: props.model.start().turn === 1 ? 'white' : 'black',
-        }}
-      />
-      <Narrative purpose="instruction">{status(props.model)}</Narrative>
-    </Section>
+    <ColumnRatings
+      choices={props.model.hint() ? columnRatings(props.model.game()) : []}
+    >
+      <Section purpose="turn">
+        <Side
+          player={{
+            gameId: CONNECT_FOUR_ID,
+            side: props.model.start().turn === 1 ? 'white' : 'black',
+          }}
+        />
+        <Narrative purpose="instruction">{status(props.model)}</Narrative>
+      </Section>
+    </ColumnRatings>
   );
 }

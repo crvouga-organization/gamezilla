@@ -270,3 +270,26 @@ export function chooseVariantStep(
   }
   return selected;
 }
+
+export function evaluateVariantSteps(game: ConnectFour) {
+  return orderedSteps(game)
+    .map((step) => {
+      const next = present(playStep(game, step), 'legal variant action');
+      const immediate = stepResultScore(game, next, 2);
+      const score =
+        immediate ?? -searchVariant(next, 1, { nodes: 0, maxNodes: 100 });
+      const forced =
+        score >= WIN_SCORE
+          ? ('win' as const)
+          : score <= -WIN_SCORE
+            ? ('loss' as const)
+            : null;
+      return {
+        ...step,
+        score,
+        forced,
+        mateInPlies: forced === null ? null : immediate === null ? 2 : 1,
+      };
+    })
+    .sort((a, b) => b.score - a.score);
+}

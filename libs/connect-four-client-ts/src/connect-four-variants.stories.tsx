@@ -13,14 +13,19 @@ import {
   type GameTableStory,
   renderGameTable,
 } from '@libs/game-session-client-ts/game-frame-table.example';
+import { GameHowToPlayView } from '@libs/how-to-play-client-ts/tour';
 import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
 import { createSignal, merge } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { PARITY_SETUP } from './connect-four-challenges';
+import { OnDevice } from './connect-four-device.example';
+import { connectFourLesson } from './connect-four-lesson';
 import {
   ConnectFourGameBoard,
   connectFourPresentation,
 } from './connect-four-presentation';
+import { ConnectFourRematch } from './connect-four-rematch';
 
 const variantRender: NonNullable<
   Meta<typeof ConnectFourGameBoard>['render']
@@ -158,4 +163,43 @@ export const PopOutPractice: Story = { args: { ...PopOutWin.args } };
 export const FivePractice: Story = { args: { ...ConnectFive9x7.args } };
 export const SeriesPractice: Story = {
   args: { position: 'c4:2:c72:0,1,0,1,0,1' },
+};
+
+export const RetryPop: Story = {
+  parameters: { liveAudio: true },
+  render: () => (
+    <OnDevice saved={{}}>
+      <ConnectFourRematch
+        position="c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6"
+        onExit={() => undefined}
+      />
+    </OnDevice>
+  ),
+};
+
+export const ParityPractice: Story = {
+  parameters: { liveAudio: true },
+  render: () => (
+    <OnDevice saved={{}}>
+      <ConnectFourRematch
+        position={'c4:1:' + PARITY_SETUP}
+        onExit={() => undefined}
+      />
+    </OnDevice>
+  ),
+};
+
+export const ParityLesson: Story = {
+  render: () => (
+    <OnDevice saved={{}}>
+      <GameHowToPlayView
+        title="Connect Four"
+        gameId="connect-four"
+        lesson={connectFourLesson}
+        activeId="odd-row"
+        onOpen={() => undefined}
+        onSyllabus={() => undefined}
+      />
+    </OnDevice>
+  ),
 };

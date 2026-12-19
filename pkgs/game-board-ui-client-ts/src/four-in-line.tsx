@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import type { JSX } from '@solidjs/web';
-import { createSignal } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
+import ratings from './column-ratings.module.css';
 import { DiscDropBoard } from './disc-drop-board';
 
 const DEFAULT_COLUMNS = 7;
@@ -265,5 +266,48 @@ export function FourInLine(props: TurnProps): JSX.Element {
       onRefuseDrop={props.onRefuseDrop}
       onDrop={choice.drop}
     />
+  );
+}
+
+export function ColumnRatings(props: {
+  children: JSX.Element;
+  choices: readonly {
+    label: string;
+    short: string;
+    value: number;
+    result: string;
+  }[];
+}): JSX.Element {
+  return (
+    <div class={ratings['panel']}>
+      {props.children}
+      <Show when={props.choices.length > 0}>
+        <div
+          class={ratings['chart']}
+          aria-label={t`Move estimates`}
+          role="group"
+        >
+          <For each={props.choices}>
+            {(choice) => (
+              <div
+                class={ratings['choice']}
+                title={choice.label + ' · ' + choice.result}
+              >
+                <meter
+                  min={0}
+                  max={100}
+                  value={choice.value}
+                  aria-label={choice.label}
+                  aria-valuetext={
+                    choice.result + ' · ' + String(choice.value) + '/100'
+                  }
+                />
+                <span>{choice.short}</span>
+              </div>
+            )}
+          </For>
+        </div>
+      </Show>
+    </div>
   );
 }
