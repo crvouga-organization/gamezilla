@@ -59,7 +59,6 @@ test.each([
     }
 
     for (const [ply, move] of moves.entries()) {
-      // makeGameSessionMove falls back to a command when board input is disabled.
       expect(view.gates['move']).toBe(true);
       await s.apply(makeGameSessionMove, 'alice', id, move);
       view = await s.read(gameSessionView, 'alice');

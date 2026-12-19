@@ -26,8 +26,7 @@ test('one-device Chess rejoins on local Black’s turn with the clock still runn
   await ui.get('game-session-board').expect.visible();
 
   const view = () => s.read(gameSessionView, 'alice');
-  const play = async (move: string) => {
-    // Only play through the board, since disabled input falls back to a command.
+  const playOnBoard = async (move: string) => {
     const ready = await view();
     expect(ready.gates['move']).toBe(true);
     await s.apply(makeGameSessionMove, 'alice', 'chess', move);
@@ -37,7 +36,7 @@ test('one-device Chess rejoins on local Black’s turn with the clock still runn
     return present(played.current, 'game after ' + move);
   };
   await s.advanceTime(5_000);
-  const before = await play('e2e4');
+  const before = await playOnBoard('e2e4');
   expect(before).toMatchObject({
     status: 'active',
     white: { kind: 'person', person: before.creator },
@@ -63,12 +62,12 @@ test('one-device Chess rejoins on local Black’s turn with the clock still runn
   expect(await s.read(readGameSessionSeconds, 'alice', 'white')).toBe(177);
   expect(await s.read(readGameSessionSeconds, 'alice', 'black')).toBe(173);
 
-  const reply = await play('c7c5');
+  const reply = await playOnBoard('c7c5');
   expect(reply.id).toBe(before.id);
   expect(reply.turn).toBe('white');
   expect(await s.read(readGameSessionSeconds, 'alice', 'black')).toBe(175);
   await s.advanceTime(6_000);
-  const next = await play('g1f3');
+  const next = await playOnBoard('g1f3');
   expect(next.id).toBe(before.id);
   expect(next.turn).toBe('black');
   expect(next.moves.map((move) => move.uci)).toEqual(['e2e4', 'c7c5', 'g1f3']);

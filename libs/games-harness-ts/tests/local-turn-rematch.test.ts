@@ -9,8 +9,9 @@ import { startSpace } from '@libs/spaces-harness-ts/space-actions';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 
-test('one-device Chess lets Black resign and open the timed rematch as White', async () => {
-  await using s = await openConformanceHarness();
+async function openSharedChess(
+  s: Awaited<ReturnType<typeof openConformanceHarness>>
+) {
   await s.apply(signInWithGoogle, 'alice');
   await s.apply(startSpace, 'alice');
   await s.apply(openGameSessions, 'alice', 'chess');
@@ -21,22 +22,26 @@ test('one-device Chess lets Black resign and open the timed rematch as White', a
   await ui.get('game-session-board').expect.visible();
 
   const view = () => s.read(gameSessionView, 'alice');
-  const play = async (move: string) => {
-    // The board can appear before Start settles. Wait for board input so
-    // makeGameSessionMove cannot fall back to a direct command.
+  const playOnBoard = async (move: string) => {
     await s.until((world) => gameSessionView(world, 'alice'), {
       pred: (probe) => probe.gates['move'] === true,
     });
     await s.apply(makeGameSessionMove, 'alice', 'chess', move);
   };
+  return { ui, view, playOnBoard };
+}
+
+test('one-device Chess lets Black resign and open the timed rematch as White', async () => {
+  await using s = await openConformanceHarness();
+  const { ui, view, playOnBoard } = await openSharedChess(s);
   const first = await view();
   const game = present(first.current, 'one-device game');
   expect(game.white).toEqual({ kind: 'person', person: first.myId });
   expect(game.black).toEqual({ kind: 'local', person: '' });
   expect(await s.read(readGameSessionSeconds, 'alice', 'black')).toBe(180);
-  await play('e2e4');
-  await play('c7c5');
-  await play('g1f3');
+  await playOnBoard('e2e4');
+  await playOnBoard('c7c5');
+  await playOnBoard('g1f3');
   const before = present((await view()).current, 'Black to move');
   expect(before.turn).toBe('black');
   expect(before.increment).toBe(2);
@@ -80,8 +85,8 @@ test('one-device Chess lets Black resign and open the timed rematch as White', a
     fen: game.fen,
     remaining: { white: 180_000, black: 180_000 },
   });
-  await play('d2d4');
-  await play('d7d5');
+  await playOnBoard('d2d4');
+  await playOnBoard('d7d5');
   const opening = present((await view()).current, 'rematch opening');
   expect(opening.id).toBe(rematch.id);
   expect(opening.moves.map((move) => move.uci)).toEqual(['d2d4', 'd7d5']);
