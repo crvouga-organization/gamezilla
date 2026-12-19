@@ -1,8 +1,10 @@
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import {
+  defineMutation,
+  rememberRead,
+} from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { rememberRead } from '@pkgs/sync-engine-shared-ts/remember-read';
-import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/save-confirm-wave';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import * as z from 'zod';
 import {
   readContentDraftPair,

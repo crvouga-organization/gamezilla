@@ -4,7 +4,7 @@ import { getRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-c
 import {
   bindSaveWaveSeal,
   saveWaveTables,
-} from '@pkgs/sync-engine-shared-ts/save-confirm-wave';
+} from '@pkgs/sync-engine-shared-ts/predicted-write';
 import type {
   TopicMap,
   TopicMapCtx,

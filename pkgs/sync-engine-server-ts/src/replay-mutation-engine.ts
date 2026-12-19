@@ -1,6 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { forgetReads } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import {
   isMutationError,
   mutationErrorToFailure,
@@ -16,7 +17,6 @@ import type {
   MutationRegistry,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { isServerMutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { forgetReads } from '@pkgs/sync-engine-shared-ts/remember-read';
 import {
   parseStandardSchema,
   schemaIssuesToFailures,

@@ -10,11 +10,13 @@ import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-
 import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import {
+  defineMutation,
+  rememberRead,
+} from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
-import { rememberRead } from '@pkgs/sync-engine-shared-ts/remember-read';
-import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/save-confirm-wave';
 import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
 import { defineTopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
 import {

@@ -15,8 +15,11 @@ import {
 import { injectInsert, injectUpdate } from './managed-columns';
 import type { MutationDb, MutationEnv } from './mutations-types';
 import { MutationError } from './mutations-types';
-import { changesOf, settlePredictedQuery } from './predicted-write';
-import { noteSaveWaveTable } from './save-confirm-wave';
+import {
+  changesOf,
+  noteSaveWaveTable,
+  settlePredictedQuery,
+} from './predicted-write';
 import type { QueryRow } from './v2';
 
 export type WriteCaptureBag = {
@@ -273,16 +276,14 @@ function matchInsert(
 
 function matchUpdate(stripped: string): FastMutationStatement | null {
   const match = UPDATE_RE.exec(stripped);
-  if (match === null) return null;
-  const table = match[1] ?? match[2];
+  const table = match?.[1] ?? match?.[2];
   if (table === undefined) return null;
   return { kind: 'write', table, op: 'update', setCols: [] };
 }
 
 function matchDelete(stripped: string): FastMutationStatement | null {
   const match = DELETE_RE.exec(stripped);
-  if (match === null) return null;
-  const table = match[1] ?? match[2];
+  const table = match?.[1] ?? match?.[2];
   if (table === undefined) return null;
   return { kind: 'delete', table };
 }
