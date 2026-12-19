@@ -53,14 +53,16 @@ function ready(
   if (game.ready.includes(side)) {
     const confirmed = ownGameSessionSetup(state, game, ctx.identity);
     const offered =
-      choice.setup === undefined ? confirmed : setup.accept(choice.setup);
+      choice.setup === undefined
+        ? confirmed
+        : setup.accept(choice.setup, game.fen);
     return offered !== null && offered === confirmed
       ? changed(decision, configureGameSession(game, choice, ctx.identity), [])
       : refuseGameSession('withdraw readiness to change the setup');
   }
   if (choice.setup === undefined)
     return refuseGameSession('choose a setup first');
-  const accepted = setup.accept(choice.setup);
+  const accepted = setup.accept(choice.setup, game.fen);
   if (accepted === null) return refuseGameSession('the setup is not complete');
   return changed(decision, configureGameSession(game, choice, ctx.identity), [
     gameSessionSetupChosen(game, side, accepted),
@@ -94,7 +96,7 @@ function start(
     game.sides
       .filter((side) => game[side].kind === 'bot')
       .map((side) =>
-        gameSessionSetupChosen(game, side, setup.random(ctx.random))
+        gameSessionSetupChosen(game, side, setup.random(ctx.random, game.fen))
       )
   );
 }

@@ -14,6 +14,7 @@ import {
   type Power,
   type Round,
 } from './battleship-rounds';
+import { isNoTouch } from './battleship-spacing';
 
 export type BattleshipSide = 'white' | 'black';
 
@@ -112,7 +113,13 @@ export function parseRound(
   const [, round, body, ...extra] = action.split('/');
   if (!body || extra.length || !round || !isRoundName(round)) return null;
   const shots = parseCompoundShots(body);
-  return shots === null ? null : { round, shots };
+  if (!shots) return null;
+  if (isNoTouch(mode) && shots.some(missingWreck)) return null;
+  return { round, shots };
+}
+
+function missingWreck(shot: Shot): boolean {
+  return shot.outcome === 'sunk' && shot.cells === undefined;
 }
 
 function splitShotTokens(body: string): readonly string[] | null {

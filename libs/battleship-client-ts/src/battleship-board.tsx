@@ -8,8 +8,10 @@ import {
 } from '@libs/battleship-shared-ts/battleship-position';
 import {
   hasPowers,
+  isSalvo,
   roundProposal,
 } from '@libs/battleship-shared-ts/battleship-rounds';
+import { clearedHaloForShots } from '@libs/battleship-shared-ts/position-helpers';
 import { t } from '@lingui/core/macro';
 import {
   FleetEncounter,
@@ -244,6 +246,7 @@ function createShotQueue(
   const queueable = createMemo(
     () =>
       props.setup !== null &&
+      !isSalvo(battle().mode) &&
       !interactive() &&
       battle().winner === null &&
       battle().turn !== requireTwoPlayerSide(props.orientation)
@@ -398,6 +401,7 @@ function createPlayGrids(
     () =>
       shotGridCells({
         shots: outgoing(),
+        cleared: clearedHaloForShots(outgoing(), battle().mode),
         interactive:
           (interactive() || targeting.queueable()) &&
           targeting.aim.aiming() === null,

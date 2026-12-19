@@ -69,7 +69,8 @@ function runEnds(
 }
 function targetCells(intel: ShotIntel): readonly string[] {
   const hits = new Set(intel.unresolved);
-  const open = (cell: string) => !intel.targeted.has(cell);
+  const open = (cell: string) =>
+    !intel.targeted.has(cell) && !intel.cleared.has(cell);
   const extensions = intel.unresolved.flatMap((cell) =>
     AXES.filter((axis) => {
       const next = offsetCell(cell, axis);
@@ -134,7 +135,7 @@ function chooseSalvo(
   difficulty: BotDifficulty,
   random: () => number
 ): string | null {
-  const count = salvoShotCount(battle);
+  const count = salvoShotCount(battle, intel.legal.length);
   if (count <= 0) return null;
   if (hasPowers(battle.mode) && count <= 2) {
     const anchor =
@@ -192,7 +193,8 @@ function chooseRound(
     : 'pulse';
   const round = available.includes(preferred) ? preferred : available[0];
   if (!round) return cell;
-  const area = roundCells(round, cell, intel.targeted);
+  const blocked = new Set([...intel.targeted, ...intel.cleared]);
+  const area = roundCells(round, cell, blocked);
   return area.length > 1 && (aligned || area.length >= 3)
     ? roundProposal(round, cell)
     : cell;

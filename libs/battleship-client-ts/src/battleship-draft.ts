@@ -13,8 +13,15 @@ import {
   placementCells,
 } from '@libs/battleship-shared-ts/battleship-fleet';
 
-export type Draft = ReadonlyMap<ShipId, PlacedShip>;
+import {
+  isNoTouchPosition,
+  shipHalo,
+} from '@libs/battleship-shared-ts/battleship-spacing';
+export type Draft = ReadonlyMap<ShipId, PlacedShip> & {
+  readonly noTouch?: boolean;
+};
 export type PlacementRefusal =
+  | { readonly kind: 'touching'; readonly other: ShipId }
   | { readonly kind: 'off-board' }
   | { readonly kind: 'overlap'; readonly other: ShipId };
 export type PlacementOutcome =
@@ -39,8 +46,10 @@ function parseEntry(entry: string): PlacedShip | null {
   const cells = placementCells(placement, length);
   return cells === null ? null : { ship, length, ...placement, cells };
 }
-export function parseDraft(setup: string): Draft {
-  const draft = new Map<ShipId, PlacedShip>();
+export function parseDraft(setup: string, position?: string): Draft {
+  const draft = Object.assign(new Map<ShipId, PlacedShip>(), {
+    noTouch: isNoTouchPosition(position),
+  });
   if (!setup.startsWith(FLEET_PREFIX)) return draft;
   const occupied = new Set<string>();
   for (const entry of setup.slice(FLEET_PREFIX.length).split(';')) {
@@ -87,12 +96,21 @@ export function placeInDraft(
   if (cells === null) return { ok: false, refusal: { kind: 'off-board' } };
   const other = overlapping(draft, ship, cells);
   if (other !== null) return { ok: false, refusal: { kind: 'overlap', other } };
-  const next = new Map(draft);
+  if (draft.noTouch) {
+    const adjacent = overlapping(draft, ship, [...shipHalo(cells)]);
+    if (adjacent !== null)
+      return { ok: false, refusal: { kind: 'touching', other: adjacent } };
+  }
+  const next = Object.assign(new Map(draft), {
+    noTouch: draft.noTouch ?? false,
+  });
   next.set(ship, { ship, length, ...placement, cells });
   return { ok: true, draft: next };
 }
 export function removeFromDraft(draft: Draft, ship: ShipId): Draft {
-  const next = new Map(draft);
+  const next = Object.assign(new Map(draft), {
+    noTouch: draft.noTouch ?? false,
+  });
   next.delete(ship);
   return next;
 }
@@ -111,6 +129,6 @@ export function previewPlacement(
     ship,
     orientation: placement.orientation,
     cells,
-    valid: cells.length === length && overlapping(draft, ship, cells) === null,
+    valid: placeInDraft(draft, ship, placement).ok,
   };
 }

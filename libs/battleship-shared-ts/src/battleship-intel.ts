@@ -11,10 +11,12 @@ import {
   type Shot,
   untargetedCells,
 } from './battleship-position';
+import { isNoTouch, sunkHaloCells } from './battleship-spacing';
 
 export type ShotIntel = {
   readonly legal: readonly string[];
   readonly targeted: ReadonlySet<string>;
+  readonly cleared: ReadonlySet<string>;
   readonly misses: ReadonlySet<string>;
   readonly attributed: ReadonlySet<string>;
   readonly unresolved: readonly string[];
@@ -63,9 +65,14 @@ export function shotIntel(battle: BattleshipPosition): ShotIntel {
   const shots = battle.shots[battle.turn];
   const sunk = sunkShipCells(shots);
   const attributed = new Set([...sunk.values()].flat());
+  const targeted = new Set(shots.map((shot) => shot.cell));
+  const cleared = isNoTouch(battle.mode)
+    ? sunkHaloCells(sunk, targeted)
+    : new Set<string>();
   return {
     legal: untargetedCells(battle),
-    targeted: new Set(shots.map((shot) => shot.cell)),
+    targeted,
+    cleared,
     misses: new Set(
       shots.filter((shot) => shot.outcome === 'miss').map((shot) => shot.cell)
     ),

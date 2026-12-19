@@ -8,6 +8,11 @@ import {
   type ShipId,
   shipLength,
 } from './battleship-board';
+import {
+  fleetHasTouchingShips,
+  isNoTouchPosition,
+  shipHalo,
+} from './battleship-spacing';
 
 export const FLEET_PREFIX = 'fleet:';
 const MAX_SETUP_LENGTH = 200;
@@ -127,9 +132,11 @@ export function encodeFleet(fleet: Fleet): string {
     fleet.map((ship) => `${ship.ship}@${ship.bow}${ship.orientation}`).join(';')
   );
 }
-export function acceptFleet(setup: string): string | null {
+export function acceptFleet(setup: string, position?: string): string | null {
   const fleet = parseFleet(setup);
-  return fleet === null ? null : encodeFleet(fleet);
+  if (fleet === null) return null;
+  if (isNoTouchPosition(position) && fleetHasTouchingShips(fleet)) return null;
+  return encodeFleet(fleet);
 }
 export function fleetCells(fleet: Fleet): readonly string[] {
   return fleet.flatMap((ship) => ship.cells);
@@ -142,7 +149,7 @@ export function drawIndex(random: () => number, count: number): number {
   if (!(value > 0)) return 0;
   return Math.min(count - 1, Math.floor(value * count));
 }
-export function randomFleet(random: () => number): string {
+function tryRandomFleet(random: () => number, noTouch: boolean): Fleet | null {
   const occupied = new Set<string>();
   const fleet: PlacedShip[] = [];
   for (const { id, length } of SHIPS) {
@@ -152,13 +159,25 @@ export function randomFleet(random: () => number): string {
     ).filter((placement) =>
       placement.cells.every((cell) => !occupied.has(cell))
     );
-    if (open.length === 0) throw new Error(`No placement left for ${id}`);
+    if (open.length === 0) return null;
     const chosen = present(
       open[drawIndex(random, open.length)],
       'open[drawIndex(random, open.length)]'
     );
     for (const cell of chosen.cells) occupied.add(cell);
+    if (noTouch) {
+      for (const cell of shipHalo(chosen.cells)) occupied.add(cell);
+    }
     fleet.push({ ship: id, length, ...chosen });
   }
-  return encodeFleet(fleet);
+  return fleet;
+}
+export function randomFleet(random: () => number, position?: string): string {
+  const noTouch = isNoTouchPosition(position);
+  const attempts = noTouch ? 32 : 1;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const fleet = tryRandomFleet(random, noTouch);
+    if (fleet !== null) return encodeFleet(fleet);
+  }
+  throw new Error('Could not generate random fleet within attempt limit');
 }

@@ -38,6 +38,8 @@ import {
   roundProposal,
 } from './battleship-rounds';
 import { salvoProposal, salvoShotCount } from './battleship-salvo';
+import { isNoTouch } from './battleship-spacing';
+import { blockedTargetCells, clearedHaloForShots } from './position-helpers';
 
 export const BATTLESHIP_ID = 'battleship';
 
@@ -51,17 +53,17 @@ function proposedCells(
   const request = parseProposal(proposal);
   if (!request || battle.winner !== null) return null;
   if (!availableRound(battle, request.round)) return null;
-  const targeted = new Set(battle.shots[battle.turn].map((s) => s.cell));
+  const blocked = blockedTargetCells(battle.shots[battle.turn], battle.mode);
   if (request.round === 'salvo') {
-    const needed = salvoShotCount(battle);
+    const needed = salvoShotCount(battle, untargetedCells(battle).length);
     if (
       request.cells.length !== needed ||
-      request.cells.some((cell) => targeted.has(cell))
+      request.cells.some((cell) => blocked.has(cell))
     )
       return null;
     return { round: 'salvo', cells: request.cells };
   }
-  const cells = roundCells(request.round, request.cell, targeted);
+  const cells = roundCells(request.round, request.cell, blocked);
   return cells.length > 0 ? { round: request.round, cells } : null;
 }
 
@@ -85,7 +87,8 @@ export function resolveBattleshipShot(
   const mode = battle.mode ?? 'classic';
   const fleet = parseFleet(setups[otherSide(battle.turn)]);
   if (!fleet) return null;
-  const revealSunkCells = mode === 'classic' || isSalvo(mode);
+  const revealSunkCells =
+    mode === 'classic' || isSalvo(mode) || isNoTouch(mode);
   const body = roundOutcomes(
     fleet,
     planned.cells,
@@ -122,6 +125,38 @@ function roundOutcomes(
   }
   return results.join('+');
 }
+function singleRejection(
+  board: BattleshipPosition,
+  cell: string,
+  prior: ReadonlySet<string>,
+  cleared: ReadonlySet<string>
+): string | undefined {
+  if (prior.has(cell)) return 'already chosen: ' + cell.toUpperCase();
+  if (cleared.has(cell))
+    return 'already cleared beside a sunk ship: ' + cell.toUpperCase();
+  const needed = salvoShotCount(board, untargetedCells(board).length);
+  if (isSalvo(board.mode) && needed > 1)
+    return `choose ${needed} cells for your salvo`;
+  return undefined;
+}
+
+function salvoRejection(
+  board: BattleshipPosition,
+  cells: readonly string[],
+  prior: ReadonlySet<string>,
+  cleared: ReadonlySet<string>
+): string | undefined {
+  const repeated = cells.find((cell) => prior.has(cell));
+  if (repeated !== undefined)
+    return 'already chosen: ' + repeated.toUpperCase();
+  const inHalo = cells.find((cell) => cleared.has(cell));
+  if (inHalo !== undefined)
+    return 'already cleared beside a sunk ship: ' + inHalo.toUpperCase();
+  const needed = salvoShotCount(board, untargetedCells(board).length);
+  if (cells.length !== needed) return `choose ${needed} cells for your salvo`;
+  return undefined;
+}
+
 export const battleshipSetupRules: PrivateSetupRules = {
   accept: acceptFleet,
   random: randomFleet,
@@ -131,22 +166,13 @@ export const battleshipSetupRules: PrivateSetupRules = {
     const board = readBattleshipPosition(position);
     const choice = parseProposal(proposal);
     if (!board || !choice) return undefined;
-    const prior = new Set(board.shots[board.turn].map((entry) => entry.cell));
-    if (choice.round === 'single') {
-      if (prior.has(choice.cell))
-        return 'already chosen: ' + choice.cell.toUpperCase();
-      if (isSalvo(board.mode) && salvoShotCount(board) > 1)
-        return `choose ${salvoShotCount(board)} cells for your salvo`;
-      return undefined;
-    }
-    if (choice.round === 'salvo') {
-      const repeated = choice.cells.find((cell) => prior.has(cell));
-      if (repeated !== undefined)
-        return 'already chosen: ' + repeated.toUpperCase();
-      const needed = salvoShotCount(board);
-      if (choice.cells.length !== needed)
-        return `choose ${needed} cells for your salvo`;
-    }
+    const shots = board.shots[board.turn];
+    const prior = new Set(shots.map((entry) => entry.cell));
+    const cleared = clearedHaloForShots(shots, board.mode);
+    if (choice.round === 'single')
+      return singleRejection(board, choice.cell, prior, cleared);
+    if (choice.round === 'salvo')
+      return salvoRejection(board, choice.cells, prior, cleared);
     return undefined;
   },
 };
@@ -218,7 +244,7 @@ export const battleshipRules: GameRules = {
         ).flatMap((round) => cells.map((cell) => roundProposal(round, cell)))
       : [];
     if (isSalvo(battle.mode)) {
-      const count = salvoShotCount(battle);
+      const count = salvoShotCount(battle, cells.length);
       if (count <= 1) return [...cells, ...powerProposals];
       return [salvoProposal(cells.slice(0, count)), ...powerProposals];
     }

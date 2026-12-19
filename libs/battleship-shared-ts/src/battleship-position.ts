@@ -18,6 +18,7 @@ import {
 } from './battleship-rounds';
 import { salvoShotCount } from './battleship-salvo';
 import {
+  blockedTargetCells,
   positionMode,
   positionPrefix,
   sunkCellsConsistent,
@@ -205,6 +206,9 @@ function expectedCellsForRound(
   return roundCells(round, anchorCell, targeted);
 }
 
+function exceedsBudget(round: Round, shots: readonly Shot[], budget: number) {
+  return round === 'salvo' && shots.length > budget;
+}
 function applyReplayTurn(args: {
   readonly state: ReplaySideState;
   readonly opponentSunk: number;
@@ -212,7 +216,8 @@ function applyReplayTurn(args: {
   readonly mode: BattleMode;
 }): { readonly won: boolean; readonly hit: boolean } | null {
   const { state, opponentSunk, action, mode } = args;
-  const remaining = CELLS.length - state.shotCells.size;
+  const blocked = blockedTargetCells(state.shots, mode);
+  const remaining = CELLS.length - blocked.size;
   const expectedSalvo = Math.min(
     Math.max(1, SHIP_IDS.length - opponentSunk),
     remaining
@@ -220,11 +225,13 @@ function applyReplayTurn(args: {
   const turn = parseReplayTurn({ state, action, mode, expectedSalvo });
   if (turn === null) return null;
   const { round, shots } = turn.parsed;
+  if (shots.some((shot) => blocked.has(shot.cell))) return null;
+  if (exceedsBudget(round, shots, expectedSalvo)) return null;
   const expected = expectedCellsForRound(
     round,
     shots,
     turn.anchor.cell,
-    state.shotCells
+    blocked
   );
   const outcome = recordReplayShots(state, shots, expected);
   if (outcome === null) return null;
@@ -345,7 +352,10 @@ export function availableRound(
 ): boolean {
   if (round === 'salvo') return isSalvo(battle.mode);
   if (round === 'single')
-    return !isSalvo(battle.mode) || salvoShotCount(battle) === 1;
+    return (
+      !isSalvo(battle.mode) ||
+      salvoShotCount(battle, untargetedCells(battle).length) === 1
+    );
   return hasPowers(battle.mode) && !battle.spent?.[battle.turn].includes(round);
 }
 
@@ -355,22 +365,17 @@ function validateRound(prev: BattleshipPosition, action: string) {
   if (!parsed || !anchor || !availableRound(prev, parsed.round)) return null;
   const prior = prev.shots[prev.turn];
   const { round, shots } = parsed;
-  const expected =
-    round === 'salvo'
-      ? shots.map((shot) => shot.cell)
-      : round === 'single'
-        ? [anchor.cell]
-        : roundCells(
-            round,
-            anchor.cell,
-            new Set(prior.map((shot) => shot.cell))
-          );
+  const blocked = blockedTargetCells(prior, prev.mode);
+  if (shots.some((shot) => blocked.has(shot.cell))) return null;
+  const budget = salvoShotCount(prev, CELLS.length - blocked.size);
+  if (exceedsBudget(round, shots, budget)) return null;
+  const expected = expectedCellsForRound(round, shots, anchor.cell, blocked);
   const resolved = resolveVolley(prior, expected, shots, round);
   if (
     resolved !== null &&
     round === 'salvo' &&
     !resolved.won &&
-    shots.length !== salvoShotCount(prev)
+    shots.length !== budget
   )
     return null;
   return resolved;
@@ -494,6 +499,6 @@ export function encodeBattleshipPosition(
 }
 export function untargetedCells(battle: BattleshipPosition): readonly string[] {
   if (battle.winner !== null) return [];
-  const targeted = new Set(battle.shots[battle.turn].map((shot) => shot.cell));
+  const targeted = blockedTargetCells(battle.shots[battle.turn], battle.mode);
   return CELLS.filter((cell) => !targeted.has(cell));
 }

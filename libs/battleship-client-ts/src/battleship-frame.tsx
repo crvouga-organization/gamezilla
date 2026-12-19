@@ -9,6 +9,7 @@ import {
 } from '@libs/battleship-shared-ts/battleship-position';
 import { hasPowers } from '@libs/battleship-shared-ts/battleship-rounds';
 import { turnRuleOf } from '@libs/battleship-shared-ts/battleship-salvo';
+import { isNoTouch } from '@libs/battleship-shared-ts/battleship-spacing';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import {
@@ -64,6 +65,22 @@ export const battleshipFrame: GameFrame<JSX.Element> = {
       ],
       read: (position) =>
         hasPowers(battle(position).mode) ? 'powers-on' : 'powers-off',
+      encode: (value) => value,
+    },
+    {
+      kind: 'choice',
+      id: 'spacing',
+      label: () => t`Ship spacing`,
+      default: 'touching',
+      options: [
+        { value: 'touching', label: () => t`Ships may touch` },
+        {
+          value: 'no-touch',
+          label: () => t`Leave one cell between ships, including diagonals`,
+        },
+      ],
+      read: (position) =>
+        isNoTouch(battle(position).mode) ? 'no-touch' : 'touching',
       encode: (value) => value,
     },
   ],

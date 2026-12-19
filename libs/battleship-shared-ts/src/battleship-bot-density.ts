@@ -53,6 +53,7 @@ function densityScores(intel: ShotIntel): Float64Array {
   const flags = new Uint8Array(CELLS.length);
   markBit(flags, intel.misses, BIT_BLOCKED);
   markBit(flags, intel.attributed, BIT_BLOCKED);
+  markBit(flags, intel.cleared, BIT_BLOCKED | BIT_TARGETED);
   markBit(flags, intel.unresolved, BIT_UNRESOLVED);
   markBit(flags, intel.targeted, BIT_TARGETED);
   const density = new Float64Array(CELLS.length);

@@ -17,6 +17,7 @@ import { shipName } from './battleship-copy';
 import { hullEdges } from './battleship-fleet-art';
 
 export type ShotGrid = {
+  readonly cleared?: ReadonlySet<string>;
   readonly shots: readonly Shot[];
   readonly interactive: boolean;
   readonly aiming: string | null;
@@ -66,6 +67,14 @@ function openCellLabel(label: string, grid: ShotGrid): string {
 }
 function openCell(cell: string, grid: ShotGrid): Water {
   const label = cellLabel(cell);
+  if (grid.cleared?.has(cell))
+    return {
+      id: cell,
+      report: 'miss',
+      cleared: true,
+      enabled: false,
+      label: t`${label}: clear water beside a sunk ship`,
+    };
   if (grid.aiming === cell)
     return {
       id: cell,

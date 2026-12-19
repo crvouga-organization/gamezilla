@@ -15,6 +15,7 @@ export type Water = {
   readonly report: Report;
   readonly recent?: boolean;
   readonly selected?: boolean;
+  readonly cleared?: boolean;
   readonly salvoOrder?: number | undefined;
   readonly edges?: readonly Boundary[] | undefined;
   readonly previewEdges?: readonly Boundary[] | undefined;
@@ -58,6 +59,7 @@ function plan(cell: Water) {
       tone: 'open',
       emphasis: 'preview',
     } as const;
+  if (cell.cleared) return { glyph: '·', tone: 'quiet' } as const;
   if (cell.recent) return { ...mark, emphasis: 'recent' } as const;
   if (report === 'pending') return { ...mark, emphasis: 'pending' } as const;
   return mark;

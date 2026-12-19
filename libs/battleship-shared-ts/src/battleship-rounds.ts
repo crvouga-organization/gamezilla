@@ -1,18 +1,17 @@
 import { isCell, offsetCell, orthogonalNeighbours } from './battleship-board';
+import type { BattleMode } from './battleship-salvo';
 import {
+  formatBattleMode,
   isSalvo,
+  isValidBattleMode,
+  modeBase,
   parseSalvoCells,
   type TurnRule,
   turnRuleOf,
 } from './battleship-salvo';
+import { isNoTouch } from './battleship-spacing';
 
-export type BattleMode =
-  | 'classic'
-  | 'streak'
-  | 'arcade'
-  | 'combo'
-  | 'salvo'
-  | 'salvo-arcade';
+export type { BattleMode };
 export const POWERS = ['row', 'column', 'pulse'] as const;
 export type Power = (typeof POWERS)[number];
 export type Round = 'single' | 'salvo' | Power;
@@ -20,44 +19,44 @@ export function isPower(value: string): value is Power {
   return value === 'row' || value === 'column' || value === 'pulse';
 }
 export function hasPowers(mode: BattleMode = 'classic'): boolean {
-  return mode === 'arcade' || mode === 'combo' || mode === 'salvo-arcade';
+  const base = modeBase(mode);
+  return base === 'arcade' || base === 'combo' || base === 'salvo-arcade';
 }
 export function keepsTurn(mode: BattleMode = 'classic'): boolean {
-  return mode === 'streak' || mode === 'combo';
-}
-function modeFor(turns: TurnRule, powers: boolean): BattleMode {
-  if (turns === 'salvo') return powers ? 'salvo-arcade' : 'salvo';
-  if (turns === 'streak') return powers ? 'combo' : 'streak';
-  return powers ? 'arcade' : 'classic';
+  const base = modeBase(mode);
+  return base === 'streak' || base === 'combo';
 }
 export function changeMode(
   mode: BattleMode,
   choice: string
 ): BattleMode | null {
+  const current = {
+    turns: turnRuleOf(mode),
+    powers: hasPowers(mode),
+    noTouch: isNoTouch(mode),
+  };
   switch (choice) {
     case 'alternate':
-      return modeFor('alternate', hasPowers(mode));
+      return formatBattleMode({ ...current, turns: 'alternate' });
     case 'streak':
-      return modeFor('streak', hasPowers(mode));
+      return formatBattleMode({ ...current, turns: 'streak' });
     case 'salvo':
-      return modeFor('salvo', hasPowers(mode));
+      return formatBattleMode({ ...current, turns: 'salvo' });
     case 'powers-off':
-      return modeFor(turnRuleOf(mode), false);
+      return formatBattleMode({ ...current, powers: false });
     case 'powers-on':
-      return modeFor(turnRuleOf(mode), true);
+      return formatBattleMode({ ...current, powers: true });
+    case 'touching':
+      return formatBattleMode({ ...current, noTouch: false });
+    case 'no-touch':
+      return formatBattleMode({ ...current, noTouch: true });
     default:
       return null;
   }
 }
 export function actionMode(action: string): BattleMode {
-  const tag = action.split('/', 1)[0];
-  return tag === 'streak' ||
-    tag === 'combo' ||
-    tag === 'arcade' ||
-    tag === 'salvo' ||
-    tag === 'salvo-arcade'
-    ? tag
-    : 'classic';
+  const tag = action.split('/', 1)[0] ?? '';
+  return tag !== 'classic' && isValidBattleMode(tag) ? tag : 'classic';
 }
 export function roundProposal(round: Round, cell: string): string {
   return round === 'single' ? cell : `${round}/${cell}`;

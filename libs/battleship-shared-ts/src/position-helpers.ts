@@ -1,6 +1,8 @@
 import { shipLength } from './battleship-board';
 import { ORIENTATIONS, placementCells } from './battleship-fleet';
 import type { BattleMode } from './battleship-rounds';
+import { isValidBattleMode } from './battleship-salvo';
+import { isNoTouch, shipHalo } from './battleship-spacing';
 import { BATTLESHIP_PREFIX, type Shot } from './shot-codec';
 
 export function sunkCellsConsistentFromHits(
@@ -33,21 +35,48 @@ export function sunkCellsConsistent(
   return sunkCellsConsistentFromHits(hits, shot);
 }
 
+const LEGACY_V2_MODES = new Set<string>(['streak', 'arcade', 'combo']);
+
 export function positionPrefix(mode: BattleMode): string {
   if (mode === 'classic') return BATTLESHIP_PREFIX;
-  if (mode === 'salvo' || mode === 'salvo-arcade') return `bs:3:${mode}:`;
-  return `bs:2:${mode}:`;
+  if (LEGACY_V2_MODES.has(mode)) return `bs:2:${mode}:`;
+  return `bs:3:${mode}:`;
 }
 
 export function positionMode(position: string): BattleMode | null {
   if (position.startsWith(BATTLESHIP_PREFIX)) return 'classic';
-  for (const mode of [
-    'streak',
-    'arcade',
-    'combo',
-    'salvo',
-    'salvo-arcade',
-  ] as const)
-    if (position.startsWith(positionPrefix(mode))) return mode;
-  return null;
+  const end = position.indexOf(':', 5);
+  const mode = end > 5 ? position.slice(5, end) : '';
+  return isValidBattleMode(mode) && position.startsWith(positionPrefix(mode))
+    ? mode
+    : null;
+}
+
+export function clearedHaloForShots(
+  shots: readonly Shot[],
+  mode?: string
+): ReadonlySet<string> {
+  if (!isNoTouch(mode)) return new Set();
+  const targeted = new Set(shots.map((shot) => shot.cell));
+  const cleared = new Set<string>();
+  for (const shot of shots) {
+    if (shot.outcome !== 'sunk' || shot.cells === undefined) continue;
+    for (const cell of shipHalo(shot.cells)) {
+      if (!targeted.has(cell)) cleared.add(cell);
+    }
+  }
+  return cleared;
+}
+
+export function blockedTargetCells(
+  shots: readonly Shot[],
+  mode?: string
+): ReadonlySet<string> {
+  const blocked = new Set(shots.map((shot) => shot.cell));
+  if (!isNoTouch(mode)) return blocked;
+  for (const shot of shots) {
+    if (shot.outcome !== 'sunk' || shot.cells === undefined) continue;
+    for (const cell of shipHalo(shot.cells)) blocked.add(cell);
+  }
+  return blocked;
 }

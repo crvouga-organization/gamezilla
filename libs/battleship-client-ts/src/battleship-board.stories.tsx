@@ -474,3 +474,8 @@ export const Arcade: Story = {
     );
   },
 };
+
+export const NoTouch: Story = {
+  ...Salvo,
+  args: { position: encodeBattleshipPosition([], 'salvo-notouch') },
+};

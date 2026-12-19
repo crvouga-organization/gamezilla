@@ -1,5 +1,8 @@
 import { cellCoordinates } from '@libs/battleship-shared-ts/battleship-board';
-import type { BattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
+import {
+  type BattleshipPosition,
+  untargetedCells,
+} from '@libs/battleship-shared-ts/battleship-position';
 import {
   isSalvo,
   POWERS,
@@ -185,7 +188,7 @@ export function createSalvoStaging(
   const needed = createMemo(() => {
     const game = battle();
     return isSalvo(game.mode) && game.winner === null
-      ? salvoShotCount(game)
+      ? salvoShotCount(game, untargetedCells(game).length)
       : 0;
   });
   const active = createMemo(
