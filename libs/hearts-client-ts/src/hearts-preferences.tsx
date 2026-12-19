@@ -4,6 +4,16 @@ import { t } from '@lingui/core/macro';
 const hearts = gamePreferences('hearts');
 
 export const heartsPreferences = {
+  guide: hearts.toggle('guide', {
+    title: () => t`Table guide`,
+    caption: () => t`Review your pass, count hearts and track missing suits.`,
+    default: false,
+  }),
+  forced: hearts.toggle('forced', {
+    title: () => t`Play forced cards automatically`,
+    caption: () => t`Play the only legal card unless confirmation is on.`,
+    default: false,
+  }),
   penaltyMarks: hearts.toggle('penalty-marks', {
     title: () => t`Penalty points on cards`,
     caption: () => t`Mark each heart and the queen of spades with its points.`,

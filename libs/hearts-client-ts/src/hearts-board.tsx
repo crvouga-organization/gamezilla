@@ -11,7 +11,11 @@ import {
   positionRules,
   seatOfSide,
 } from '@libs/hearts-shared-ts/hearts-position';
-import { moonShot } from '@libs/hearts-shared-ts/hearts-tricks';
+import {
+  canClaimRemainingTricks,
+  legalCards,
+  moonShot,
+} from '@libs/hearts-shared-ts/hearts-tricks';
 import { t } from '@lingui/core/macro';
 import { useParticipant } from '@pkgs/game-ui-client-ts/participants';
 import {
@@ -28,15 +32,17 @@ import {
   type GameSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal } from 'solid-js';
+import { createEffect, createMemo, createSignal } from 'solid-js';
 import {
   cardName,
   passActionTo,
   passHeadingTo,
   passWaiting,
 } from './hearts-copy';
+import { guideNotes } from './hearts-guide';
 import { heartsPreferences } from './hearts-preferences';
 import { useTrickReview } from './hearts-review';
+import { scorebook } from './hearts-scorebook';
 import {
   type HandView,
   handCards,
@@ -170,6 +176,7 @@ function handInstruction(
   if (isPassing(props.position))
     return props.commitment === null ? undefined : passWaiting();
   if (!props.interactive || props.hand === null) return undefined;
+  if (decodeHearts(props.position)?.phase !== 'play') return undefined;
   return confirming
     ? t`Your turn. Pick a card, then tap its place on the table.`
     : t`Your turn. Play any card.`;
@@ -296,12 +303,16 @@ function useHandCards(
 }
 
 function useHeartsViews() {
+  const guide = heartsPreferences.guide.use();
+  const forced = heartsPreferences.forced.use();
   const penaltyMarks = heartsPreferences.penaltyMarks.use();
   const dealPoints = heartsPreferences.dealPoints.use();
   const playableFirst = heartsPreferences.playableFirst.use();
   const confirmPlay = heartsPreferences.confirmPlay.use();
   return {
     confirmPlay,
+    guide,
+    forced,
     table: (): TableView => ({ dealPoints: dealPoints() }),
     hand: (): HandView => ({
       penaltyMarks: penaltyMarks(),
@@ -311,6 +322,42 @@ function useHeartsViews() {
   };
 }
 
+function useForcedPlay(props: GameBoardProps, enabled: () => boolean) {
+  const forced = createMemo(() => {
+    if (!enabled() || !props.interactive || props.hand === null) return null;
+    const game = decodeHearts(props.position);
+    if (game?.phase !== 'play') return null;
+    const legal = legalCards(
+      game,
+      seatOfSide(props.orientation),
+      parseCards(props.hand) ?? []
+    );
+    return legal.length === 1 ? legal[0] : null;
+  });
+  createEffect(forced, (card) => {
+    if (card) props.onAction(card);
+  });
+}
+function claimControl(board: GameBoardProps): DealAction | undefined {
+  if (!board.interactive || !board.hand) return undefined;
+  const game = decodeHearts(board.position);
+  if (
+    !game ||
+    !canClaimRemainingTricks(
+      game,
+      seatOfSide(board.orientation),
+      parseCards(board.hand) ?? []
+    )
+  )
+    return undefined;
+  return {
+    label: t`Claim remaining tricks`,
+    status: t`You can win every remaining trick and take all remaining points.`,
+    enabled: true,
+    testId: board.testId + '-claim',
+    onActivate: () => board.onAction('claim'),
+  };
+}
 function useTable(props: GameBoardProps) {
   const view = useHeartsViews();
   const { chosen, choose, sending, setSending, picked, playPicked } =
@@ -379,8 +426,16 @@ function useTable(props: GameBoardProps) {
 export function HeartsBoard(props: GameBoardProps): JSX.Element {
   const table = useTable(props);
   const { review, view, nameOf, players } = table;
+  const action = () =>
+    review.reviewing() ? undefined : (table.action() ?? claimControl(props));
+  useForcedPlay(
+    props,
+    () => view.forced() && !view.confirmPlay() && !review.reviewing()
+  );
   return (
     <HeartsDeal
+      book={scorebook(props.replayMoves, props.orientation)}
+      guide={tableGuide(table, props.hand)}
       revision={props.position}
       removeLabel={(name) => t`Remove ${name} from pass`}
       confirm={review.reviewing() ? undefined : table.confirmAction()}
@@ -412,8 +467,22 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
         review.reviewing() ? undefined : heartsWaiting(props, nameOf)
       }
       onCard={review.reviewing() ? review.inspect : table.choose}
-      action={table.action()}
+      action={action()}
       moonChoice={review.reviewing() ? undefined : moonPrompt(props)}
     />
   );
+}
+
+function tableGuide(table: ReturnType<typeof useTable>, hand: string | null) {
+  return table.view.guide()
+    ? {
+        label: t`Table guide`,
+        notes: guideNotes(
+          table.review.shown(),
+          parseCards(hand ?? '') ?? [],
+          table.chosen(),
+          table.nameOf
+        ),
+      }
+    : undefined;
 }

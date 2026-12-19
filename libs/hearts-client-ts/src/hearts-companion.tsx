@@ -70,7 +70,7 @@ function leading(game: HeartsPosition): GameCompanionTip {
     mood: 'thinking',
     quiet: true,
     message:
-      game.plays.length === 0
+      game.plays.length === 0 && !positionRules(game).rotateLead
         ? t`Lead the two of clubs and watch who runs short.`
         : t`A low lead gives someone else a chance to take the trick.`,
   };
@@ -124,7 +124,7 @@ export function heartsCompanionTip(
   viewer: GameSide
 ): GameCompanionTip | null {
   const game = decodeHearts(position);
-  if (!game || game.phase === 'done') return null;
+  if (!game || game.phase === 'done' || game.phase === 'moon') return null;
   if (game.phase === 'pass')
     return {
       topic: 'heartsPass',

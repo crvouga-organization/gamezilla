@@ -1,0 +1,250 @@
+import {
+  BOARD_CONTROLS_EXCLUDE,
+  boardArgs,
+} from '@libs/game-session-client-ts/game-frame-table.example';
+import { heartsBots } from '@libs/hearts-shared-ts/hearts-bot';
+import {
+  type Card,
+  RANKS,
+  SUITS,
+  writeCards,
+} from '@libs/hearts-shared-ts/hearts-cards';
+import {
+  encodeHearts,
+  INITIAL_HEARTS,
+} from '@libs/hearts-shared-ts/hearts-position';
+import { heartsHands, heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
+import { createSignal } from 'solid-js';
+import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { HeartsBoard } from './hearts-board';
+import { DEAL, heldBy } from './hearts-deal.example';
+import { withPreferences } from './hearts-saved-preferences';
+import { renderHeartsTable } from './hearts-table.example';
+
+const SOUTH_HAND = writeCards(heldBy(DEAL.hands, 0));
+
+const meta = {
+  id: 'screens-games-hearts-variants',
+  title: 'Screens/Space/Boards/Hearts/Variants',
+  component: HeartsBoard,
+  tags: ['autodocs'],
+  render: (args, context) => renderHeartsTable(args, context),
+  parameters: {
+    appRouter: true,
+    controls: { exclude: [...BOARD_CONTROLS_EXCLUDE] },
+  },
+  args: boardArgs(encodeHearts(INITIAL_HEARTS), {
+    interactive: true,
+    hand: SOUTH_HAND,
+  }),
+} satisfies Meta<typeof HeartsBoard>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const HouseRules: Story = {
+  args: {
+    position: encodeHearts({
+      ...INITIAL_HEARTS,
+      phase: 'play',
+      lead: 0,
+      rules: {
+        format: 'quick',
+        passing: 'none',
+        moon: 'choice',
+        jackOfDiamonds: true,
+        shootTheSun: true,
+        breaking: 'open',
+        rotateLead: true,
+      },
+    }),
+    hand: '3C6CAC2D7DJDKD2SQSAS4H5HKH',
+  },
+};
+
+function sweepStory(sun: boolean): Story {
+  const position = encodeHearts({
+    ...INITIAL_HEARTS,
+    phase: 'moon',
+    lead: 0,
+    rules: {
+      format: 'single',
+      passing: 'none',
+      moon: 'choice',
+      jackOfDiamonds: false,
+      shootTheSun: sun,
+      breaking: 'open',
+    },
+    plays: RANKS.flatMap((rank) => SUITS.map((suit): Card => `${rank}${suit}`)),
+  });
+  return {
+    args: { position, hand: '' },
+    render: (args, context) => {
+      const [state, setState] = createSignal(position);
+      return renderHeartsTable(
+        {
+          ...args,
+          get position() {
+            return state();
+          },
+          get interactive() {
+            return state() === position;
+          },
+          onAction: (action) => {
+            const result = heartsRules.play(state(), action, '', []);
+            if (result) setState(result.position);
+          },
+        },
+        context
+      );
+    },
+  };
+}
+export const MoonDecision = sweepStory(false);
+export const SunDecision = sweepStory(true);
+
+export const TableGuide: Story = {
+  args: {
+    position: 'hearts:1:play:0,0,0,0:0:2C3C4C5C2D3D4D2H:-',
+    hand: '6C7C8C9DAD2SQSAS3H4HKH',
+  },
+  render: (args, context) =>
+    withPreferences({ guide: true }, () => renderHeartsTable(args, context)),
+};
+export const PassingGuide: Story = {
+  render: (args, context) =>
+    withPreferences({ guide: true }, () => renderHeartsTable(args, context)),
+};
+export const GuaranteedClaim: Story = {
+  render: (args, context) => {
+    const start = encodeHearts({
+      ...INITIAL_HEARTS,
+      phase: 'play',
+      lead: 0,
+      rules: {
+        format: 'single',
+        passing: 'none',
+        moon: 'choice',
+        jackOfDiamonds: false,
+        shootTheSun: true,
+        breaking: 'open',
+      },
+      plays: RANKS.slice(0, 11).flatMap((rank) =>
+        SUITS.map((suit): Card => `${rank}${suit}`)
+      ),
+    });
+    const [state, setState] = createSignal(start);
+    return renderHeartsTable(
+      {
+        ...args,
+        get position() {
+          return state();
+        },
+        get hand() {
+          return state() === start ? 'KCAC' : '';
+        },
+        onAction: (action) => {
+          const result = heartsHands.resolve(
+            state(),
+            action,
+            state() === start ? '1.2.3.4|KCAC|KDAD|KSAS|KHAH' : '1.2.3.4||||'
+          );
+          if ('action' in result) {
+            const next = heartsRules.play(state(), result.action, '', []);
+            if (next) setState(next.position);
+          }
+        },
+      },
+      context
+    );
+  },
+};
+
+export const ScoreProgression: Story = {
+  args: {
+    position: 'hearts:4:play:26,20,8,24:0::0,6,2,18',
+    interactive: false,
+    hand: null,
+    replayMoves: [
+      {
+        label: '1',
+        before: 'hearts:1:pass:0,0,0,0:-::-',
+        after: 'hearts:2:pass:13,4,6,3:-::13,4,6,3',
+      },
+      {
+        label: '2',
+        before: 'hearts:2:pass:13,4,6,3:-::13,4,6,3',
+        after: 'hearts:3:pass:26,14,6,6:-::13,10,0,3',
+      },
+      {
+        label: '3',
+        before: 'hearts:3:pass:26,14,6,6:-::13,10,0,3',
+        after: 'hearts:4:play:26,20,8,24:0::0,6,2,18',
+      },
+    ],
+  },
+};
+
+export const ForcedLead: Story = {
+  render: (args, context) =>
+    withPreferences({ forced: true }, () => {
+      const start = 'hearts:1:play:0,0,0,0:0::-';
+      const [state, setState] = createSignal(start);
+      return renderHeartsTable(
+        {
+          ...args,
+          get position() {
+            return state();
+          },
+          get hand() {
+            return state() === start
+              ? '2C' + SOUTH_HAND.slice(2)
+              : SOUTH_HAND.slice(2);
+          },
+          get interactive() {
+            return state() === start;
+          },
+          onAction: (card) => {
+            const next = heartsRules.play(state(), card, '', []);
+            if (next) setState(next.position);
+          },
+        },
+        context
+      );
+    }),
+};
+
+export const MoonDefense: Story = {
+  render: (args, context) => {
+    const start = 'hearts:1:play:0,0,0,0:0:2C3C4CACASQS2S3S7H3H:-';
+    const [state, setState] = createSignal(start);
+    return renderHeartsTable(
+      {
+        ...args,
+        get position() {
+          return state();
+        },
+        orientation: 'black',
+        get hand() {
+          return state() === start ? '4H5H' : '5H';
+        },
+        get interactive() {
+          return state() === start;
+        },
+        onAction: (card) => {
+          const next = heartsRules.play(start, card, '', []);
+          if (!next) return;
+          const reply = heartsBots.choose(
+            next.position,
+            'hard',
+            () => 0,
+            '2H8HAH'
+          );
+          if (!reply) return;
+          const end = heartsRules.play(next.position, reply, '', []);
+          if (end) setState(end.position);
+        },
+      },
+      context
+    );
+  },
+};

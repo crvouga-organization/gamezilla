@@ -41,7 +41,7 @@ function extraRuleLabels(
   rules: NonNullable<ReturnType<typeof rulesOf>>
 ): string[] {
   const moonLabel: Readonly<Record<string, () => string>> = {
-    sub: () => t`Moon −26 self`,
+    sub: () => t`Moon · Subtract from self`,
     choice: () => t`Moon choice`,
   };
   const breakingLabel: Readonly<Record<string, () => string>> = {
@@ -51,6 +51,7 @@ function extraRuleLabels(
   };
   const extras: string[] = [];
   if (rules.jackOfDiamonds) extras.push(t`Jack of diamonds −10`);
+  if (rules.rotateLead) extras.push(t`Rotating lead`);
   const moon = moonLabel[rules.moon];
   if (moon) extras.push(moon());
   if (rules.shootTheSun) extras.push(t`Shoot the sun`);
@@ -105,8 +106,8 @@ export const heartsFrame: GameFrame<JSX.Element> = {
       label: () => t`Shoot the moon`,
       default: 'add',
       options: [
-        { value: 'add', label: () => t`Opponents +26` },
-        { value: 'sub', label: () => t`Self −26` },
+        { value: 'add', label: () => t`Add to opponents` },
+        { value: 'sub', label: () => t`Subtract from self` },
         { value: 'choice', label: () => t`Shooter’s choice` },
       ],
       read: (position) => rulesOf(position)?.moon ?? 'add',
@@ -119,7 +120,7 @@ export const heartsFrame: GameFrame<JSX.Element> = {
       default: 'off',
       options: [
         { value: 'off', label: () => t`Off` },
-        { value: 'on', label: () => t`All 13 tricks · 52` },
+        { value: 'on', label: () => t`All 13 tricks · Double` },
       ],
       read: (position) => (rulesOf(position)?.shootTheSun ? 'on' : 'off'),
       encode: (value) => `sun:${value}`,
@@ -149,6 +150,18 @@ export const heartsFrame: GameFrame<JSX.Element> = {
       ],
       read: (position) => rulesOf(position)?.breaking ?? 'standard',
       encode: (value) => `rules:${value}`,
+    },
+    {
+      kind: 'choice',
+      id: 'lead',
+      label: () => t`Opening lead`,
+      default: 'clubs',
+      options: [
+        { value: 'clubs', label: () => t`Two of clubs` },
+        { value: 'rotate', label: () => t`Rotate each deal` },
+      ],
+      read: (position) => (rulesOf(position)?.rotateLead ? 'rotate' : 'clubs'),
+      encode: (value) => 'lead:' + value,
     },
   ],
   target: targetSummary,

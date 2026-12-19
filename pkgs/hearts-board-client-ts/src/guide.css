@@ -1,0 +1,43 @@
+[data-hearts-guide] {
+  padding: var(--ui-space-2);
+  font-size: var(--ui-font-size-sm);
+  border-radius: var(--ui-radius-card);
+  background: var(--ui-color-surface-elevated);
+}
+[data-hearts-guide] summary {
+  cursor: pointer;
+  font-weight: var(--ui-font-weight-semibold);
+}
+[data-hearts-guide] div {
+  max-height: 7rem;
+  overflow: auto;
+}
+[data-hearts-guide] p {
+  margin: var(--ui-space-1) 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-hearts-moon-header] strong {
+    animation: hearts-sweep var(--ui-duration-slow) var(--ui-easing-spring);
+  }
+  @keyframes hearts-sweep {
+    from {
+      transform: scale(0.85);
+      opacity: 0;
+    }
+    65% {
+      transform: scale(1.06);
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+}
+[data-hearts-guide] table {
+  width: 100%;
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+[data-hearts-guide] meter {
+  width: clamp(1rem, 5vw, 5rem);
+}

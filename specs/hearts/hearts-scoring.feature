@@ -1,6 +1,7 @@
 @domain:hearts
 Feature: Score deals and decide who wins Hearts
   When a deal's 13 tricks are taken, every player wants the penalty points counted the same way for everyone and the Hearts game to be over at the agreed score, so the lowest score fairly wins.
+  These examples use classic scoring. The diamond jack bonus applies after any moon or sun adjustment, and a pending scoring choice belongs only to the shooter.
 
   Background:
     Given Alice, Bob, Carol and Dave are playing Hearts as South, West, North and East

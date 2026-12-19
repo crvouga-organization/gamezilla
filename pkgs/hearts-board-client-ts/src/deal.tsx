@@ -8,7 +8,8 @@ import {
   type CardTableProps,
   type CardTableSeat,
 } from '@pkgs/game-board-ui-client-ts/card-table';
-import { createMemo, Show } from 'solid-js';
+import './guide.css';
+import { createMemo, For, Show } from 'solid-js';
 import { createHeartsInput } from './input';
 
 export type { CardSuit };
@@ -50,6 +51,10 @@ type Deal = Pick<
   | 'onCard'
   | 'action'
 > & {
+  readonly guide?:
+    | { readonly label: string; readonly notes: readonly string[] }
+    | undefined;
+  readonly book?: Scorebook | undefined;
   readonly revision: string;
   readonly seats: readonly Participant[];
   readonly hand: readonly HandCard[];
@@ -164,9 +169,83 @@ export function HeartsDeal(props: Deal) {
         action={props.action}
         dataSet={{ position: props.revision }}
       />
+      <Show when={props.book}>{(book) => <Progress book={book()} />}</Show>
+      <Guide guide={props.guide} />
       <Show when={props.moonChoice}>
         {(prompt) => <MoonChoiceCard testId={props.testId} prompt={prompt()} />}
       </Show>
     </div>
+  );
+}
+
+function Guide(props: Pick<Deal, 'guide'>) {
+  return (
+    <Show when={props.guide?.notes.length}>
+      <details data-hearts-guide="">
+        <summary>{props.guide?.label}</summary>
+        <div>
+          <For each={props.guide?.notes}>{(note) => <p>{note}</p>}</For>
+        </div>
+      </details>
+    </Show>
+  );
+}
+
+type Scorebook = {
+  readonly label: string;
+  readonly names: readonly string[];
+  readonly rows: readonly {
+    readonly label: string;
+    readonly scores: readonly number[];
+    readonly note: string;
+  }[];
+};
+function Progress(props: { readonly book: Scorebook }) {
+  const values = () => props.book.rows.flatMap((row) => row.scores);
+  const low = () => Math.min(0, ...values());
+  const high = () => Math.max(1, ...values());
+  return (
+    <details data-hearts-guide="">
+      <summary>{props.book.label}</summary>
+      <div>
+        <table>
+          <thead>
+            <tr>
+              <th>{props.book.label}</th>
+              <For each={props.book.names}>{(name) => <th>{name}</th>}</For>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={props.book.rows}>
+              {(row) => (
+                <>
+                  <tr>
+                    <th scope="row">{row.label}</th>
+                    <For each={row.scores}>
+                      {(score) => (
+                        <td>
+                          <meter
+                            min={low()}
+                            max={high()}
+                            value={score}
+                            aria-hidden="true"
+                          />{' '}
+                          {score}
+                        </td>
+                      )}
+                    </For>
+                  </tr>
+                  <Show when={row.note}>
+                    <tr>
+                      <td colspan={5}>{row.note}</td>
+                    </tr>
+                  </Show>
+                </>
+              )}
+            </For>
+          </tbody>
+        </table>
+      </div>
+    </details>
   );
 }

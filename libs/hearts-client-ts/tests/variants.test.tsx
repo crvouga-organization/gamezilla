@@ -114,7 +114,7 @@ test('Shooter Choice renders interactive add and subtract controls for the moon 
   expect(actions).toEqual(['moon:sub', 'moon:add']);
 });
 
-test('heartsFrame exposes all six house-rule option groups and summarizes them in target', () => {
+test('heartsFrame exposes all seven house-rule option groups and summarizes them in target', () => {
   expect(heartsFrame.options.map((option) => option.id)).toEqual([
     'format',
     'jack',
@@ -122,6 +122,7 @@ test('heartsFrame exposes all six house-rule option groups and summarizes them i
     'sun',
     'passing',
     'breaking',
+    'lead',
   ]);
   const summary = heartsFrame.target?.(
     encodeHearts({
