@@ -5,7 +5,10 @@ import {
   type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
-import { installSyncPerformance } from '@pkgs/observability-root-shared-ts/metric-contract';
+import {
+  installSyncPerformance,
+  type MeasurementTimers,
+} from '@pkgs/observability-root-shared-ts/metric-contract';
 import {
   observeSync,
   observeSyncNow,
@@ -83,6 +86,105 @@ test('missing and reversed clocks cannot report successful latency', () => {
         .filter((p) => p.name === 'sync.work.target')
         .map((p) => p.attributes['app.outcome'])
     ).toEqual(['unknown', 'unknown']);
+  } finally {
+    uninstall();
+  }
+});
+
+function databaseTailOutcomes(points: readonly Point[]): string[] {
+  return points
+    .filter((point) => point.attributes['app.sync.target'] === 'database-tail')
+    .map((point) => String(point.attributes['app.outcome']));
+}
+
+function manualTimers(): {
+  readonly fire: () => void;
+  readonly timers: MeasurementTimers;
+} {
+  let timeout: (() => void) | undefined;
+  return {
+    fire: () => timeout?.(),
+    timers: {
+      setTimeout: (run) => {
+        timeout = run;
+        return 1;
+      },
+      clearTimeout: () => {
+        timeout = undefined;
+      },
+    },
+  };
+}
+
+test('an early deadline timer does not fail a database read that then finishes inside 50 ms', async () => {
+  const points = measurements();
+  let now = 0;
+  const timers = manualTimers();
+  const uninstall = installSyncPerformance(() => now, {
+    cohort: () => 'server',
+    timers: timers.timers,
+  });
+  try {
+    let release: (value: string) => void = () => {};
+    const pending = new Promise<string>((resolve) => {
+      release = resolve;
+    });
+    const operation = observeSync('database', () => pending);
+    timers.fire();
+    expect(points).toHaveLength(0);
+    now = 10;
+    release('ok');
+    await operation;
+    expect(databaseTailOutcomes(points)).toEqual(['good']);
+  } finally {
+    uninstall();
+  }
+});
+
+test('an early deadline timer still counts a database read that finishes after 50 ms', async () => {
+  const points = measurements();
+  let now = 0;
+  const timers = manualTimers();
+  const uninstall = installSyncPerformance(() => now, {
+    cohort: () => 'server',
+    timers: timers.timers,
+  });
+  try {
+    let release: (value: string) => void = () => {};
+    const pending = new Promise<string>((resolve) => {
+      release = resolve;
+    });
+    const operation = observeSync('database', () => pending);
+    timers.fire();
+    expect(points).toHaveLength(0);
+    now = 60;
+    release('late');
+    await operation;
+    expect(databaseTailOutcomes(points)).toEqual(['bad']);
+  } finally {
+    uninstall();
+  }
+});
+
+test('a deadline timer that runs inside setTimeout does not fail a fast database read', async () => {
+  const points = measurements();
+  let now = 0;
+  const uninstall = installSyncPerformance(() => now, {
+    cohort: () => 'server',
+    timers: {
+      setTimeout: (run) => {
+        run();
+        return 1;
+      },
+      clearTimeout: () => undefined,
+    },
+  });
+  try {
+    observeSyncNow('database', () => {
+      now += 10;
+      return 'ok';
+    });
+    expect(databaseTailOutcomes(points)).toEqual(['good']);
   } finally {
     uninstall();
   }
