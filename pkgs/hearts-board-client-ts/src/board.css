@@ -506,7 +506,7 @@
   padding: var(--ui-space-2) var(--ui-space-3);
   border-radius: var(--ui-radius-control);
   border: 1px solid var(--ui-color-tint);
-  background: var(--ui-color-tint);
+  background: var(--ui-color-primary-deep);
   color: var(--ui-color-on-primary);
   font-size: var(--ui-font-size-sm);
   font-weight: var(--ui-font-weight-semibold);

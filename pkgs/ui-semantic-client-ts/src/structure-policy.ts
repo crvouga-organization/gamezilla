@@ -405,6 +405,7 @@ const regions = {
   preparation: { grow: true, paddingX: 'lg', paddingY: 'sm' },
   commands: { grow: true, padding: 'md', gap: 'md' },
   inspection: { grow: true, padding: 'md', gap: 'lg' },
+  boardEditor: { grow: true, kind: 'canvas', gap: 'sm' },
   log: { grow: true, kind: 'canvas', paddingX: 'sm' },
   topics: { grow: true, padding: 'md' },
   results: { maxHeight: 'md' },

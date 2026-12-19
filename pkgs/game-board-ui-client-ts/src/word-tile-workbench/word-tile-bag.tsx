@@ -198,7 +198,7 @@ function BagWordsSection(props: {
   );
 }
 
-/** Lists the remaining tiles and counts supplied by the word game. */
+/** Shows the remaining tile counts, letter distribution and any supplied move history. */
 export function WordTileBagContent(
   props: WordTileBagContentProps
 ): JSX.Element {

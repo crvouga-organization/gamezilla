@@ -537,7 +537,7 @@ export const SocialStatsTabPrivate: Story = {
   ),
 };
 
-/** The header's More menu on a friend: Remove friend, then Block. */
+/** The header's More menu on a friend: Remove friend, Block and each report reason. */
 export const FriendMenu: Story = {
   args: { status: 'friends' },
   play: async ({ canvasElement }) => {
@@ -546,5 +546,12 @@ export const FriendMenu: Story = {
     const body = within(canvasElement.ownerDocument.body);
     await expect(await body.findByText('Remove friend')).toBeVisible();
     await expect(await body.findByText('Block')).toBeVisible();
+    for (const label of [
+      'Report offensive content and block',
+      'Report harassment and block',
+      'Report spam and block',
+    ]) {
+      await expect(await body.findByText(label)).toBeVisible();
+    }
   },
 };

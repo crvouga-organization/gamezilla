@@ -325,15 +325,17 @@ function demo(
     ),
   };
 }
-export const PinballArena = { ...demo(['arena=bumpers', 'returns=spin']) };
-export const PortalArena = { ...demo(['arena=portals', 'pace=turbo']) };
-export const MovingBarriersArena = {
+export const PinballArena: Story = {
+  ...demo(['arena=bumpers', 'returns=spin']),
+};
+export const PortalArena: Story = { ...demo(['arena=portals', 'pace=turbo']) };
+export const MovingBarriersArena: Story = {
   ...demo(['arena=barriers', 'returns=hyper']),
 };
-export const VortexSurvivalArena = {
+export const VortexSurvivalArena: Story = {
   ...demo(['arena=vortex', 'scoring=survival', 'paddle=large']),
 };
-export const ArcadeMayhem = {
+export const ArcadeMayhem: Story = {
   ...demo(['powers=mayhem', 'pace=turbo', 'acceleration=fast']),
 };
 export const ArcadeRecap: Story = {
@@ -349,7 +351,7 @@ export const ArcadeRecap: Story = {
     await expect(recap).toHaveTextContent('Peak 480');
   },
 };
-export const SmashRally = {
+export const SmashRally: Story = {
   ...demo([
     'training=unbeatable',
     'returns=hyper',

@@ -5,6 +5,8 @@
   background: var(--ui-color-surface-elevated);
 }
 [data-hearts-guide] summary {
+  min-height: var(--ui-space-8);
+  line-height: var(--ui-space-8);
   cursor: pointer;
   font-weight: var(--ui-font-weight-semibold);
 }
@@ -70,4 +72,15 @@
 [data-reduced-motion="true"] [data-hearts-sweep],
 [data-reduced-motion="true"] [data-hearts-moon-header] strong {
   animation: none;
+}
+
+[data-hearts-shell]:has(> [data-hearts-guide]) {
+  display: block;
+  min-height: 0;
+  max-height: 100%;
+  overflow: auto;
+}
+
+[data-hearts-guide]:not([open]) > div {
+  display: none;
 }

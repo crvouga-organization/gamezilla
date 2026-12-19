@@ -464,11 +464,19 @@
   gap: var(--ui-space-2);
 }
 
+.bag-word-chip:not([open]) > :not(summary) {
+  display: none;
+}
+
 .bag-word-chip summary {
+  min-height: var(--ui-space-6);
   cursor: pointer;
 }
 
 .bag-word-chip a {
+  display: inline-flex;
+  min-height: var(--ui-space-6);
+  align-items: center;
   color: inherit;
   text-decoration: underline;
 }

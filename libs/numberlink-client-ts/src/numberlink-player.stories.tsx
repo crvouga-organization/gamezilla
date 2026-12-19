@@ -3,6 +3,14 @@ import {
   type StoryPackPuzzle,
 } from '@libs/game-puzzle-client-ts/content-attempt-story.example';
 import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
+import {
+  honeycomb,
+  overpasses,
+  portals,
+  seams,
+  signals,
+  silhouettes,
+} from '@libs/numberlink-shared-ts/numberlink-routes';
 import type { JSX } from '@solidjs/web';
 import { createSignal, untrack } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -245,6 +253,14 @@ function DrawPathsAttempt(props: {
   return (
     <StoryPackAttempt
       puzzle={props.puzzle}
+      moveTarget={numberlinkPuzzleContent.moveTarget?.(
+        props.args.definition,
+        state()
+      )}
+      complete={numberlinkPuzzleContent.rules.complete(
+        props.args.definition,
+        state()
+      )}
       figures={figures(props.args.definition, state())}
       player={
         <NumberlinkPlayer
@@ -365,4 +381,85 @@ export const RecoverWithPointer: Story = {
 export const CutThroughWithPointer: Story = {
   ...CompleteWithKeyboard,
   play: async ({ canvasElement }) => cutThroughWithPointer(canvasElement),
+};
+
+const TORUS_WARPS_PUZZLE: StoryPackPuzzle = {
+  ...PUZZLE,
+  title: 'Torus Drift',
+  difficulty: 'Medium',
+  description:
+    'Paths wrap across opposite left/right and top/bottom edges. Connect every pair and fill the board.',
+  pack: { title: 'Warps', position: 1, total: 16 },
+};
+
+/** Wrap-around torus board where paths exit one edge and re-enter the opposite edge. */
+export const WarpsTorus: Story = {
+  render: (args) => (
+    <DrawPathsAttempt puzzle={TORUS_WARPS_PUZZLE} args={args} />
+  ),
+  args: {
+    definition: 'NL1:1AB2/5/C3C/2D1D/1AB2;wrap=xy',
+  },
+};
+
+function routeLesson(pack: typeof signals, index: number) {
+  const entry = pack.puzzles[index];
+  if (!entry) throw new Error('Missing route lesson');
+  const puzzle = {
+    title: entry.title,
+    difficulty: entry.difficulty,
+    description: entry.description,
+    pack: {
+      title: pack.title,
+      position: index + 1,
+      total: pack.puzzles.length,
+    },
+  };
+  return { definition: entry.definition, puzzle };
+}
+
+const westbound = routeLesson(signals, 0);
+export const Westbound: Story = {
+  args: { definition: westbound.definition },
+  render: (args) => <DrawPathsAttempt puzzle={westbound.puzzle} args={args} />,
+};
+
+const threeDiamonds = routeLesson(signals, 1);
+export const ThreeDiamonds: Story = {
+  args: { definition: threeDiamonds.definition },
+  render: (args) => (
+    <DrawPathsAttempt puzzle={threeDiamonds.puzzle} args={args} />
+  ),
+};
+
+const doubleJump = routeLesson(seams, 3);
+export const DoubleJump: Story = {
+  args: { definition: doubleJump.definition },
+  render: (args) => <DrawPathsAttempt puzzle={doubleJump.puzzle} args={args} />,
+};
+
+const twoLanes = routeLesson(overpasses, 0);
+export const TwoLanes: Story = {
+  args: { definition: twoLanes.definition },
+  render: (args) => <DrawPathsAttempt puzzle={twoLanes.puzzle} args={args} />,
+};
+
+const firstSlant = routeLesson(honeycomb, 0);
+export const FirstSlant: Story = {
+  args: { definition: firstSlant.definition },
+  render: (args) => <DrawPathsAttempt puzzle={firstSlant.puzzle} args={args} />,
+};
+
+const hourglass = routeLesson(silhouettes, 3);
+export const Hourglass: Story = {
+  args: { definition: hourglass.definition },
+  render: (args) => <DrawPathsAttempt puzzle={hourglass.puzzle} args={args} />,
+};
+
+const doubleTransfer = routeLesson(portals, 3);
+export const DoubleTransfer: Story = {
+  args: { definition: doubleTransfer.definition },
+  render: (args) => (
+    <DrawPathsAttempt puzzle={doubleTransfer.puzzle} args={args} />
+  ),
 };

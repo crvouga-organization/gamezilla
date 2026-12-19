@@ -186,7 +186,7 @@ function BarriersLayer(props: {
   );
 }
 
-/** Draws the optional arena obstacles in court coordinates at the supplied height. */
+/** Draws the current obstacle layout in court coordinates. */
 export function CourtObstaclesLayer(props: {
   readonly obstacles?: CourtObstacles | undefined;
   readonly height: number;

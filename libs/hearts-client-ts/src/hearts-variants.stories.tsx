@@ -16,6 +16,7 @@ import {
   INITIAL_HEARTS,
 } from '@libs/hearts-shared-ts/hearts-position';
 import { heartsHands, heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
+import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createSignal } from 'solid-js';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { HeartsBoard } from './hearts-board';
@@ -102,8 +103,8 @@ function sweepStory(sun: boolean): Story {
     },
   };
 }
-export const MoonDecision = { ...sweepStory(false) };
-export const SunDecision = { ...sweepStory(true) };
+export const MoonDecision: Story = { ...sweepStory(false) };
+export const SunDecision: Story = { ...sweepStory(true) };
 
 export const TableGuide: Story = {
   args: {
@@ -285,17 +286,19 @@ export const PrivateRules: Story = {
   render: () => {
     const [position, setPosition] = createSignal(heartsRules.initial());
     return (
-      <GameFrameOptions
-        options={heartsFrame.options}
-        position={position()}
-        editable={true}
-        apply={(choice) => {
-          const next = heartsRules.configuration?.apply(position(), choice);
-          if (!next) throw new Error('Invalid table option');
-          setPosition(next);
-          return Promise.resolve();
-        }}
-      />
+      <Region purpose="preparation">
+        <GameFrameOptions
+          options={heartsFrame.options}
+          position={position()}
+          editable={true}
+          apply={(choice) => {
+            const next = heartsRules.configuration?.apply(position(), choice);
+            if (!next) throw new Error('Invalid table option');
+            setPosition(next);
+            return Promise.resolve();
+          }}
+        />
+      </Region>
     );
   },
 };

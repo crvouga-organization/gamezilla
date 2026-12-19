@@ -69,8 +69,8 @@ const REVIEW_GAME = {
 };
 
 const meta = {
-  id: 'screens-games-word-tiles-review',
   component: WordTilesBoardView,
+  id: 'screens-games-word-tiles-review',
   title: 'Screens/Space/Boards/Word Tiles/Review',
   parameters: { appRouter: true },
   loaders: [

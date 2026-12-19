@@ -40,7 +40,7 @@ type EffectProps = {
       | undefined;
   };
 };
-/** Renders the active arcade effects from the current paddle court state. */
+/** Displays transient rally effects for the current Pong frame. */
 export function ArcadeEffects(props: EffectProps): JSX.Element {
   const arcade = () => props.state.variant?.arcade;
   return (

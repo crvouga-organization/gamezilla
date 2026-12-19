@@ -7,7 +7,7 @@ import styles from './trail-arena.module.css';
 import type { TrailArenaProps } from './types';
 
 type Props = { board: TrailArenaProps };
-/** Shows the occupied trail cells at a reduced scale using the board dimensions. */
+/** Shows player positions relative to the full arena while the camera follows a rider. */
 export function Radar(props: Props) {
   const shapes = createMemo(() =>
     trailShapes(props.board.cells, props.board.width, props.board.height)
@@ -42,7 +42,7 @@ export function Radar(props: Props) {
     </g>
   );
 }
-/** Places markers for the current arcade items and pads over the trail arena. */
+/** Projects arcade pickups and hazards onto the arena grid. */
 export function ArcadeMarkers(props: Props) {
   return (
     <>
@@ -73,7 +73,7 @@ export function ArcadeMarkers(props: Props) {
     </>
   );
 }
-/** Maps pointer and keyboard input to the driving actions of each arcade rider. */
+/** Exposes the active rider’s arcade controls on touch devices. */
 export function DriveControls(props: Props) {
   const cue = useUiCue();
   return (

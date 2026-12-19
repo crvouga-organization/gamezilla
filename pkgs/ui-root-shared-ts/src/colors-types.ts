@@ -16,7 +16,7 @@ export const OPENING_FONT_PRELOAD_PATTERN =
 
 export const DOCUMENT_BACKGROUND_COLORS: Readonly<Record<ColorScheme, string>> =
   {
-    dark: '#1b1a1f',
+    dark: '#101119',
     light: '#f0eff3',
   };
 

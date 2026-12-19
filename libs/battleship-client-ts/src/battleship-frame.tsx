@@ -123,7 +123,7 @@ export const battleshipFrame: GameFrame<JSX.Element> = {
         { value: 'touching', label: () => t`Ships may touch` },
         {
           value: 'no-touch',
-          label: () => t`Leave one cell between ships, including diagonals`,
+          label: () => t`1-cell gap, even diagonally`,
         },
       ],
       read: (position) =>
