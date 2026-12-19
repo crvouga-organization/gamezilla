@@ -379,9 +379,11 @@ public class NumberlinkDragTest {
             JSONObject baseline = control(scenario, trace, x, y, pitch, "raw");
             nativeControl(scenario, x, y, pitch);
             JSONObject input = control(scenario, trace, x, y, pitch, "input");
-            JSONObject inputRepeat = control(scenario, trace, x, y, pitch, "input");
             nativeControl(scenario, x, y, pitch);
             JSONObject rawRepeat = control(scenario, trace, x, y, pitch, "raw");
+            // Separate the SVG workload from the final board measurement. The
+            // input-only control still measures dispatch while queued draws drain.
+            JSONObject inputRepeat = control(scenario, trace, x, y, pitch, "input");
             JSONObject after = boardStroke(scenario, trace, x, y, pitch, "After controls ");
             scenario.onActivity(activity -> activity.getBridge().getWebView().setOnTouchListener(null));
             for (JSONObject sample : new JSONObject[]{baseline, rawRepeat, input, inputRepeat}) {
