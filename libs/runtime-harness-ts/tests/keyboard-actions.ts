@@ -51,10 +51,13 @@ export const openTabAs = scenarioAction({
     const handle = TAB_HANDLES[tab];
     if (!usesKeyboard(s, actorId)) {
       await Promise.resolve(openTab.act(s, actorId, handle));
-      return;
+    } else {
+      await tabTo(s, actorId, handle);
+      await pressKey(s, actorId, 'enter');
     }
-    await tabTo(s, actorId, handle);
-    await pressKey(s, actorId, 'enter');
+    const ui = await actorUi(s, actorId);
+    await ui.get(handle).expect.visible({ timeoutMs: WAIT_MS });
+    await ui.get(Handles.bootLoading).expect.hidden({ timeoutMs: WAIT_MS });
   },
 });
 
