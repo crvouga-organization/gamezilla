@@ -406,7 +406,7 @@ export function FleetEncounter(props: PanelProps): JSX.Element {
       <Show when={props.finished}>
         <GameActions sizing="content">{props.review}</GameActions>
       </Show>
-      <Show when={props.interactive && view() === 'target'}>
+      <Show when={!props.finished && view() === 'target'}>
         <GameActions sizing="content">{props.guide}</GameActions>
       </Show>
       <Show when={props.interactive && !props.finished && props.salvo}>

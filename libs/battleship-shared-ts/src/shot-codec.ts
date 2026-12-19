@@ -14,7 +14,7 @@ import {
   type Power,
   type Round,
 } from './battleship-rounds';
-import { isNoTouch } from './battleship-spacing';
+import { isNoTouch, radarArea } from './battleship-spacing';
 
 export type BattleshipSide = 'white' | 'black';
 
@@ -28,6 +28,7 @@ export type Shot = {
   readonly ship?: ShipId;
   readonly cells?: readonly string[];
   readonly roundSize?: number;
+  readonly contacts?: number;
 };
 
 const SHOTS = new Map<string, Shot>(
@@ -117,12 +118,30 @@ function parsePublicRound(
   }
   const [, round, body, ...extra] = action.split('/');
   if (!body || extra.length || !round || !isRoundName(round)) return null;
-  const shots = parseCompoundShots(body);
+  const shots = parseRoundBody(round, body);
   if (!shots) return null;
   if (isNoTouch(mode) && shots.some(missingWreck)) return null;
   return { round, shots };
 }
 
+function parseRoundBody(round: Round, body: string) {
+  return round === 'radar' ? parseRadar(body) : parseCompoundShots(body);
+}
+function parseRadar(body: string): readonly Shot[] | null {
+  const match = /^([^@]+)@([0-9])$/.exec(body);
+  if (!match) return null;
+  const shot = parseShotAction(match[1] ?? '');
+  if (!shot) return null;
+  const contacts = Number(match[2]);
+  const area = radarArea(shot.cell).length;
+  if (
+    shot.outcome === 'miss'
+      ? contacts >= area
+      : contacts === 0 || contacts > area
+  )
+    return null;
+  return [{ ...shot, contacts }];
+}
 function missingWreck(shot: Shot): boolean {
   return shot.outcome === 'sunk' && shot.cells === undefined;
 }
@@ -146,6 +165,7 @@ function splitShotTokens(body: string): readonly string[] | null {
 export function roundLabel(action: string): string {
   const { round, shots } = present(parseRound(action), 'resolved round');
   const label = shots.map(shotLabel).join(' · ');
+  if (round === 'radar') return `radar · ${label} · ${shots[0]?.contacts}`;
   return round === 'single' ? label : `${round} · ${label}`;
 }
 

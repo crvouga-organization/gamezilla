@@ -2,7 +2,7 @@ import type { CellGridCell } from '@pkgs/game-board-ui-client-ts/cell-grid-board
 import { type Accessor, createMemo } from 'solid-js';
 
 export type Boundary = 'top' | 'bottom' | 'left' | 'right';
-type Round = 'single' | 'row' | 'column' | 'pulse';
+type Round = 'single' | 'row' | 'column' | 'pulse' | 'radar';
 type Report = 'water' | 'miss' | 'hit' | 'sunk' | 'ship' | 'pending';
 export type PlacementCommand = 'select' | 'rotate' | 'remove';
 
@@ -23,7 +23,7 @@ export type Water = {
   readonly proposal?: Round | 'valid' | 'invalid';
 };
 
-const marks = { single: '◎', row: '↔', column: '↕', pulse: '✚' };
+const marks = { single: '◎', row: '↔', column: '↕', pulse: '✚', radar: '◉' };
 
 export function roundInstruction(round: Round, instruction: string) {
   return marks[round] + ' ' + instruction;

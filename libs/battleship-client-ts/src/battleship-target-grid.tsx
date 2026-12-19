@@ -4,6 +4,7 @@ import {
   untargetedCells,
 } from '@libs/battleship-shared-ts/battleship-position';
 import {
+  hasPowers,
   isSalvo,
   POWERS,
   type Power,
@@ -15,12 +16,16 @@ import {
   salvoProposal,
   salvoShotCount,
 } from '@libs/battleship-shared-ts/battleship-salvo';
+import { radarArea } from '@libs/battleship-shared-ts/battleship-spacing';
 import { t } from '@lingui/core/macro';
 import type { SalvoState } from '@pkgs/battleship-board-client-ts/encounter';
 import type { Water } from '@pkgs/battleship-board-client-ts/waters';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { createMemo, createSignal } from 'solid-js';
+import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 
 export type AimRound = Exclude<Round, 'salvo'>;
 
@@ -37,11 +42,23 @@ function direction(anchor: string, cell: string): AimRound | null {
 }
 
 function label(round: AimRound) {
-  return { single: t`Single`, row: t`Row`, column: t`Column`, pulse: t`Pulse` }[
-    round
-  ];
+  return {
+    single: t`Single`,
+    row: t`Row`,
+    column: t`Column`,
+    pulse: t`Pulse`,
+    radar: t`Radar 3×3`,
+  }[round];
 }
 
+function patternChoices(spent: readonly Power[]) {
+  return POWERS.filter((p) => p !== 'radar')
+    .filter((power) => !spent.includes(power))
+    .map((power) => ({
+      id: power,
+      name: label(power),
+    }));
+}
 export function createRoundAim(input: {
   enabled: () => boolean;
   spent: () => readonly Power[];
@@ -54,7 +71,8 @@ export function createRoundAim(input: {
     return null;
   });
   const available = () =>
-    input.enabled() && input.spent().length < POWERS.length;
+    input.enabled() &&
+    POWERS.some((p) => p !== 'radar' && !input.spent().includes(p));
   const choice = (origin: string, cell: string) => {
     const round = direction(origin, cell);
     return round && round !== 'single' && input.spent().includes(round)
@@ -94,11 +112,7 @@ export function createRoundAim(input: {
       };
     });
   };
-  const choices = () =>
-    POWERS.filter((power) => !input.spent().includes(power)).map((power) => ({
-      id: power,
-      name: label(power),
-    }));
+  const choices = () => patternChoices(input.spent());
   return { anchor, aim, cancel, decorate, available, choices };
 }
 
@@ -108,15 +122,18 @@ export function markAim(
   round: AimRound
 ): readonly Water[] {
   if (target === null) return cells;
-  const footprint = roundCells(
-    round,
-    target,
-    new Set(
-      cells
-        .filter((c) => c.report !== 'water' && c.report !== 'pending')
-        .map((c) => c.id)
-    )
-  );
+  const footprint =
+    round === 'radar'
+      ? radarArea(target)
+      : roundCells(
+          round,
+          target,
+          new Set(
+            cells
+              .filter((c) => c.report !== 'water' && c.report !== 'pending')
+              .map((c) => c.id)
+          )
+        );
   return cells.map((cell) =>
     footprint.includes(cell.id) ? { ...cell, proposal: 'single' } : cell
   );
@@ -259,4 +276,80 @@ export function createAim(props: GameBoardProps, round: () => AimRound) {
       props.onAction(roundProposal(round(), cell));
     },
   };
+}
+export function createRoundSelection(
+  props: GameBoardProps,
+  battle: () => BattleshipPosition
+) {
+  const [selected, setSelected] = createSignal<AimRound>('single');
+  const spent = createMemo(
+    () => battle().spent?.[requireTwoPlayerSide(props.orientation)] ?? []
+  );
+  const round = (): AimRound => {
+    const picked = selected();
+    return picked !== 'single' &&
+      hasPowers(battle().mode) &&
+      !spent().includes(picked)
+      ? picked
+      : 'single';
+  };
+  return { round, spent, setSelected };
+}
+
+export function createTactics(
+  props: GameBoardProps,
+  battle: () => BattleshipPosition,
+  interactive: () => boolean,
+  spent: () => readonly Power[]
+) {
+  const [armed, setArmed] = createSignal<Power | null>(() => {
+    void props.position;
+    void props.syncKey;
+    void props.orientation;
+    return null;
+  });
+  const scan = createMemo(() =>
+    battle().shots[requireTwoPlayerSide(props.orientation)].find(
+      (shot) => shot.contacts !== undefined
+    )
+  );
+  const controls = (reset: () => void, clear: () => void, busy: boolean) => (
+    <>
+      <Show when={hasPowers(battle().mode) && interactive()}>
+        <For each={POWERS.filter((power) => !spent().includes(power))}>
+          {(power) => (
+            <Action
+              purpose="alternative"
+              label={
+                armed() === power ? t`Cancel ${label(power)}` : label(power)
+              }
+              disabled={busy}
+              dataSet={{ testid: `${props.testId}-power-${power}` }}
+              run={() => {
+                reset();
+                clear();
+                setArmed(armed() === power ? null : power);
+              }}
+            />
+          )}
+        </For>
+        <Show when={armed() === 'radar'}>
+          <Narrative
+            purpose="guidance"
+            update="event"
+          >{t`Fire once and count occupied cells in a 3×3 area. This uses your turn.`}</Narrative>
+        </Show>
+      </Show>
+      <Show when={!battle().winner && scan()}>
+        {(shot) => (
+          <Narrative
+            purpose="guidance"
+            update="event"
+            liveValue
+          >{t`Radar at ${shot().cell.toUpperCase()} · Occupied cells ${shot().contacts} of ${radarArea(shot().cell).length}`}</Narrative>
+        )}
+      </Show>
+    </>
+  );
+  return { armed, controls };
 }

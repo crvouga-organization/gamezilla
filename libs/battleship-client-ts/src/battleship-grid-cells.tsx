@@ -73,7 +73,9 @@ function openCell(cell: string, grid: ShotGrid): Water {
       report: 'miss',
       cleared: true,
       enabled: false,
-      label: t`${label}: clear water beside a sunk ship`,
+      label: grid.shots.some((shot) => shot.contacts === 0)
+        ? t`${label}: confirmed clear water`
+        : t`${label}: clear water beside a sunk ship`,
     };
   if (grid.aiming === cell)
     return {
@@ -187,10 +189,10 @@ export function reviewFleetCells(
     const at = cellLabel(cell.id);
     const label =
       cell.report === 'sunk'
-        ? t`${at}: ${name} sunk`
+        ? t`${at}: hit, sunk ${name}`
         : cell.report === 'hit'
           ? t`${at}: ${name} hit`
           : t`${at}: ${name} afloat`;
-    return { ...cell, label };
+    return withRecent({ ...cell, label }, cell.recent === true);
   });
 }

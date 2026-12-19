@@ -11,7 +11,7 @@ import {
   type Shot,
   untargetedCells,
 } from './battleship-position';
-import { isNoTouch, sunkHaloCells } from './battleship-spacing';
+import { clearedHaloForShots } from './position-helpers';
 
 export type ShotIntel = {
   readonly legal: readonly string[];
@@ -66,9 +66,7 @@ export function shotIntel(battle: BattleshipPosition): ShotIntel {
   const sunk = sunkShipCells(shots);
   const attributed = new Set([...sunk.values()].flat());
   const targeted = new Set(shots.map((shot) => shot.cell));
-  const cleared = isNoTouch(battle.mode)
-    ? sunkHaloCells(sunk, targeted)
-    : new Set<string>();
+  const cleared = clearedHaloForShots(shots, battle.mode);
   return {
     legal: untargetedCells(battle),
     targeted,

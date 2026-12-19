@@ -57,10 +57,11 @@ import {
 import { shotAnimation, useBoardAids } from './battleship-preferences';
 import { useBattleReview } from './battleship-status';
 import {
-  type AimRound,
   createAim,
   createRoundAim,
+  createRoundSelection,
   createSalvoStaging,
+  createTactics,
   markAim,
   markSalvo,
 } from './battleship-target-grid';
@@ -265,20 +266,8 @@ function createShotQueue(
   };
 }
 
-function createRoundSelection(props: GameBoardProps, battle: () => PlayBattle) {
-  const [selected, setSelected] = createSignal<AimRound>('single');
-  const spent = createMemo(
-    () => battle().spent?.[requireTwoPlayerSide(props.orientation)] ?? []
-  );
-  const round = (): AimRound => {
-    const picked = selected();
-    return picked !== 'single' &&
-      hasPowers(battle().mode) &&
-      !spent().includes(picked)
-      ? picked
-      : 'single';
-  };
-  return { round, spent, setSelected };
+function targetingKey(props: GameBoardProps, interactive: boolean) {
+  return [props.position, props.syncKey, props.orientation, interactive];
 }
 
 function createPlayTargeting(
@@ -287,7 +276,12 @@ function createPlayTargeting(
   interactive: () => boolean
 ) {
   const { round, spent, setSelected } = createRoundSelection(props, battle);
-  const salvo = createSalvoStaging(props, battle, interactive);
+  const tactics = createTactics(props, battle, interactive, spent);
+  const salvo = createSalvoStaging(
+    props,
+    battle,
+    () => interactive() && !tactics.armed()
+  );
   const aim = createAim(props, round);
   const lock = createLockOn(
     props,
@@ -296,25 +290,29 @@ function createPlayTargeting(
   );
   const queue = createShotQueue(props, battle, interactive, lock);
   const patterns = createRoundAim({
-    enabled: () => hasPowers(battle().mode) && !salvo.active(),
+    enabled: () =>
+      hasPowers(battle().mode) && !salvo.active() && !tactics.armed(),
     spent,
-    sync: () => {
-      return [props.position, props.syncKey, props.orientation, interactive()];
-    },
+    sync: () => targetingKey(props, interactive()),
     reset: () => {
       lock.release();
       queue.clear();
     },
     start: (cell, next) => {
-      setSelected(next);
+      setSelected(tactics.armed() ?? next);
       if (queue.queueable()) queue.toggle(cell);
       else lock.toggle(cell);
     },
   });
   return {
     aim,
+    controls: () =>
+      tactics.controls(
+        patterns.cancel,
+        salvo.clear,
+        aim.aiming() !== null || salvo.firing()
+      ),
     round,
-    spent,
     salvo,
     patterns,
     locked: lock.locked,
@@ -456,7 +454,12 @@ function playBoard(props: BattleshipBoardProps): JSX.Element {
   return (
     <FleetEncounter
       review={review.controls()}
-      guide={grids.guide.controls()}
+      guide={
+        <>
+          {targeting.controls()}
+          {grids.guide.controls()}
+        </>
+      }
       preferences={preferences()}
       interactive={interactive()}
       won={battle().winner === props.orientation}

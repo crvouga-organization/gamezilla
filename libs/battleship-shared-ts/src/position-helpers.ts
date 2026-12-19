@@ -2,7 +2,7 @@ import { shipLength } from './battleship-board';
 import { ORIENTATIONS, placementCells } from './battleship-fleet';
 import type { BattleMode } from './battleship-rounds';
 import { isValidBattleMode } from './battleship-salvo';
-import { isNoTouch, shipHalo } from './battleship-spacing';
+import { chebyshevNeighbours, isNoTouch, shipHalo } from './battleship-spacing';
 import { BATTLESHIP_PREFIX, type Shot } from './shot-codec';
 
 export function sunkCellsConsistentFromHits(
@@ -56,16 +56,22 @@ export function clearedHaloForShots(
   shots: readonly Shot[],
   mode?: string
 ): ReadonlySet<string> {
-  if (!isNoTouch(mode)) return new Set();
+  if (!mode || mode === 'classic') return new Set();
   const targeted = new Set(shots.map((shot) => shot.cell));
   const cleared = new Set<string>();
   for (const shot of shots) {
-    if (shot.outcome !== 'sunk' || shot.cells === undefined) continue;
-    for (const cell of shipHalo(shot.cells)) {
+    for (const cell of inferredWater(shot, mode)) {
       if (!targeted.has(cell)) cleared.add(cell);
     }
   }
   return cleared;
+}
+
+function inferredWater(shot: Shot, mode?: string): Iterable<string> {
+  if (shot.contacts === 0) return chebyshevNeighbours(shot.cell);
+  if (isNoTouch(mode) && shot.outcome === 'sunk' && shot.cells)
+    return shipHalo(shot.cells);
+  return [];
 }
 
 export function blockedTargetCells(
@@ -73,10 +79,9 @@ export function blockedTargetCells(
   mode?: string
 ): ReadonlySet<string> {
   const blocked = new Set(shots.map((shot) => shot.cell));
-  if (!isNoTouch(mode)) return blocked;
+  if (!mode || mode === 'classic') return blocked;
   for (const shot of shots) {
-    if (shot.outcome !== 'sunk' || shot.cells === undefined) continue;
-    for (const cell of shipHalo(shot.cells)) blocked.add(cell);
+    for (const cell of inferredWater(shot, mode)) blocked.add(cell);
   }
   return blocked;
 }

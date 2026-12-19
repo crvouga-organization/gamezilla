@@ -1,6 +1,10 @@
 import { SHIP_IDS } from './battleship-board';
 import { type Fleet, parseFleet, shipAt } from './battleship-fleet';
-import { fleetHasTouchingShips, isNoTouch } from './battleship-spacing';
+import {
+  fleetHasTouchingShips,
+  isNoTouch,
+  radarContacts,
+} from './battleship-spacing';
 import type { BattleshipPosition, Shot } from './shot-codec';
 
 function pack(fleet: Fleet) {
@@ -29,6 +33,11 @@ export function revealOnVictory(
 }
 
 function agrees(fleet: Fleet, shots: readonly Shot[]) {
+  const scan = shots.find((shot) => shot.contacts !== undefined);
+  if (scan && radarContacts(fleet, scan.cell) !== scan.contacts) return false;
+  return matchesOutcomes(fleet, shots);
+}
+function matchesOutcomes(fleet: Fleet, shots: readonly Shot[]) {
   const hits = new Set<string>();
   for (const shot of shots) {
     const ship = shipAt(fleet, shot.cell);

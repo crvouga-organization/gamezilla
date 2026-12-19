@@ -55,15 +55,15 @@ export function fleetHasTouchingShips(
   return false;
 }
 
-export function sunkHaloCells(
-  sunk: ReadonlyMap<string, readonly string[]>,
-  targeted: ReadonlySet<string>
-): ReadonlySet<string> {
-  const cleared = new Set<string>();
-  for (const cells of sunk.values()) {
-    for (const cell of shipHalo(cells)) {
-      if (!targeted.has(cell)) cleared.add(cell);
-    }
-  }
-  return cleared;
+export function radarArea(cell: string) {
+  return [cell, ...chebyshevNeighbours(cell)];
+}
+
+export function radarContacts(
+  fleet: readonly { readonly cells: readonly string[] }[],
+  cell: string
+) {
+  return radarArea(cell).filter((at) =>
+    fleet.some((ship) => ship.cells.includes(at))
+  ).length;
 }

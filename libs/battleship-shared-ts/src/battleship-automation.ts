@@ -1,5 +1,5 @@
 import type { TurnGame } from '@libs/game-session-shared-ts/game-definition';
-import { offsetCell, SHIPS } from './battleship-board';
+import { SHIPS } from './battleship-board';
 import { battleshipBots } from './battleship-bot';
 import { parseFleet } from './battleship-fleet';
 import { parseProposal } from './battleship-rounds';
@@ -40,16 +40,14 @@ export const battleshipAutomation: TurnGame['turnAutomation'] = {
     const action = request.cell;
     const target = ui.get(`${board}-target-${action}`);
     await target.wait('enabled');
+    if (request.round !== 'single')
+      await ui.get(`${board}-power-${request.round}`).tap();
     await target.key('enter');
-    if (await ui.get(`${board}-patterns`).isVisible()) {
-      const dc = request.round === 'row' || request.round === 'pulse' ? 1 : 0;
-      const dr =
-        request.round === 'column' || request.round === 'pulse' ? 1 : 0;
-      const at = offsetCell(action, {
-        dc: action[0] === 'j' ? -dc : dc,
-        dr: action.endsWith('10') ? -dr : dr,
-      });
-      await ui.get(`${board}-target-${at}`).key('enter');
+    if (
+      request.round === 'single' &&
+      (await ui.get(`${board}-patterns`).isVisible())
+    ) {
+      await target.key('enter');
     }
     const lock = ui.get(`${board}-lock-on`);
     await lock.wait('visible');

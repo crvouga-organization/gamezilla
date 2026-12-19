@@ -204,3 +204,11 @@ terms:
       After the final sinking, both formations are visible. Players can step
       through individual shots and see each fleet's hits, misses, sinkings
       and hit percentage. Downloaded records omit surviving formations.
+
+  - term: Radar
+    definition: >-
+      A once-per-player tactical shot. In place of a normal shot or salvo,
+      fire at one cell and count occupied cells in the surrounding three by
+      three square, including the center. Edges clip the square. Zero marks
+      the remaining cells as clear water. Only the center shot can earn a
+      bonus turn.

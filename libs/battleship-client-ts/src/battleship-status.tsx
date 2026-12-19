@@ -99,6 +99,8 @@ function launchText(events: readonly Launch[], cursor: number) {
   if (!entry) return t`Before the first shot`;
   const count = events.length;
   const result = shotSentence(entry.shot, sideName(entry.side));
+  if (entry.shot.contacts !== undefined)
+    return t`Shot ${cursor} of ${count} · ${result} Radar · Occupied cells ${entry.shot.contacts}`;
   return t`Shot ${cursor} of ${count} · ${result}`;
 }
 

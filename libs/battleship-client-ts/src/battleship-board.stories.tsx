@@ -480,3 +480,21 @@ export const NoTouch: Story = {
   ...Salvo,
   args: { position: encodeBattleshipPosition([], 'salvo-notouch') },
 };
+
+export const Radar: Story = {
+  ...Arcade,
+  async play({ canvasElement }) {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Radar 3×3' })
+    );
+    await userEvent.click(canvas.getByTestId('game-session-board-target-g2'));
+    advanceStoryTime(canvasElement, 1050);
+    await expect(
+      await canvas.findByText(/Radar at G2 · Occupied cells 3 of 9/)
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole('button', { name: 'Radar 3×3' })
+    ).toBeNull();
+  },
+};

@@ -39,7 +39,7 @@ import {
   roundProposal,
 } from './battleship-rounds';
 import { salvoProposal, salvoShotCount } from './battleship-salvo';
-import { isNoTouch } from './battleship-spacing';
+import { isNoTouch, radarContacts } from './battleship-spacing';
 import { blockedTargetCells, clearedHaloForShots } from './position-helpers';
 
 export const BATTLESHIP_ID = 'battleship';
@@ -91,12 +91,16 @@ export function resolveBattleshipShot(
   if (!fleet) return null;
   const revealSunkCells =
     mode === 'classic' || isSalvo(mode) || isNoTouch(mode);
-  const body = roundOutcomes(
+  const outcomes = roundOutcomes(
     fleet,
     planned.cells,
     battle.shots[battle.turn],
     revealSunkCells
   );
+  const body =
+    planned.round === 'radar'
+      ? outcomes + '@' + radarContacts(fleet, proposal.slice('radar/'.length))
+      : outcomes;
   const action = mode === 'classic' ? body : `${mode}/${planned.round}/${body}`;
   return review ? resolveReview(action, battle, setups) : action;
 }
@@ -147,8 +151,7 @@ function singleRejection(
   cleared: ReadonlySet<string>
 ): string | undefined {
   if (prior.has(cell)) return 'already chosen: ' + cell.toUpperCase();
-  if (cleared.has(cell))
-    return 'already cleared beside a sunk ship: ' + cell.toUpperCase();
+  if (cleared.has(cell)) return 'already cleared: ' + cell.toUpperCase();
   const needed = salvoShotCount(board, untargetedCells(board).length);
   if (isSalvo(board.mode) && needed > 1)
     return `choose ${needed} cells for your salvo`;
@@ -165,8 +168,7 @@ function salvoRejection(
   if (repeated !== undefined)
     return 'already chosen: ' + repeated.toUpperCase();
   const inHalo = cells.find((cell) => cleared.has(cell));
-  if (inHalo !== undefined)
-    return 'already cleared beside a sunk ship: ' + inHalo.toUpperCase();
+  if (inHalo !== undefined) return 'already cleared: ' + inHalo.toUpperCase();
   const needed = salvoShotCount(board, untargetedCells(board).length);
   if (cells.length !== needed) return `choose ${needed} cells for your salvo`;
   return undefined;

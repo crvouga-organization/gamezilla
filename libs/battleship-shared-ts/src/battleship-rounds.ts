@@ -12,11 +12,16 @@ import {
 import { isNoTouch } from './battleship-spacing';
 
 export type { BattleMode };
-export const POWERS = ['row', 'column', 'pulse'] as const;
+export const POWERS = ['row', 'column', 'pulse', 'radar'] as const;
 export type Power = (typeof POWERS)[number];
 export type Round = 'single' | 'salvo' | Power;
 export function isPower(value: string): value is Power {
-  return value === 'row' || value === 'column' || value === 'pulse';
+  return (
+    value === 'row' ||
+    value === 'column' ||
+    value === 'pulse' ||
+    value === 'radar'
+  );
 }
 export function hasPowers(mode: BattleMode = 'classic'): boolean {
   const base = modeBase(mode);
@@ -93,7 +98,7 @@ export function roundCells(
   targeted: ReadonlySet<string>
 ): readonly string[] {
   if (!isCell(cell) || targeted.has(cell)) return [];
-  if (round === 'single') return [cell];
+  if (round === 'single' || round === 'radar') return [cell];
   const axis = round === 'row' ? { dc: 1, dr: 0 } : { dc: 0, dr: 1 };
   const nearby =
     round === 'pulse'
