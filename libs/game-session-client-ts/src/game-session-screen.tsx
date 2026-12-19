@@ -13,12 +13,10 @@ import {
   DefineBackButton,
   useGameChoicesName,
 } from '@libs/spaces-client-ts/spaces-nav-context';
-import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
 import type { CompanionFacts } from '@pkgs/game-companion-shared-ts/companion-session';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, dynamicComponent, Show } from 'solid-js';
+import { createMemo, dynamicComponent, Show } from 'solid-js';
 import {
   FrameBoardMount,
   useBoardLineStatus,
@@ -38,6 +36,7 @@ import { PlayFriendScreenView } from './play-friend-screen-view';
 import { sessionCompanionFacts } from './session-companion-facts';
 import { framePlays, SessionDenial } from './session-screen-view';
 import { createLossAfterFirstConnection } from './settled-connection-loss';
+import { useBotDraft } from './use-bot-draft';
 import {
   useFrameBoardState,
   useFrameNext,
@@ -54,7 +53,6 @@ import {
   useGameSessionScreen,
 } from './use-game-session-screen';
 import { useLiveCompanion } from './use-live-companion';
-import { useMenuStart } from './use-menu-start';
 import { useSessionCues } from './use-session-cues';
 
 const views = {
@@ -230,7 +228,8 @@ function useFrameState(props: FrameProps) {
   );
   const refusal = useRefusalText();
   const status = useStageStatus(model, board);
-  const setup = useFrameSetup(model);
+  const draft = useBotDraft(model, props.mode);
+  const setup = useFrameSetup(draft.model);
   const opponents = useFrameOpponents(model);
   const table = useFrameTable(model, board);
   const play = useFramePlay(model, board);
@@ -251,6 +250,7 @@ function useFrameState(props: FrameProps) {
     heard,
     live,
     ...useFrameCompanion(model, review, heard),
+    draft,
     reviewed,
     board,
     refusal,
@@ -285,17 +285,31 @@ function shuffleSetup(model: GameSessionScreenModel): Promise<void> {
   return Promise.resolve();
 }
 
+function frameTitle(frame: FrameState, title: JSX.Element) {
+  return frame.model.otherGame() ||
+    framePlays(frame.model.current()?.status ?? 'none')
+    ? (frame.shown.name() ?? title)
+    : title;
+}
+
+function framePhase(model: GameSessionScreenModel) {
+  const status = model.current()?.status ?? 'none';
+  return model.startingFromEntry() && status === 'configuring'
+    ? 'none'
+    : status;
+}
+
 function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
   const chrome = useSpaceScreenChrome();
   const frame = props.frame;
   const model = frame.model;
   return (
     <frame.Screen
-      title={frame.shown.name() ?? props.title}
+      title={frameTitle(frame, props.title)}
       goal={frame.shown.goal()}
       ruleReminder={frame.shown.ruleReminder()}
       otherGame={frame.other.notice()}
-      phase={model.current()?.status ?? 'none'}
+      phase={framePhase(model)}
       confirm={frame.confirm}
       viewerSide={model.mySide()}
       watchers={frame.heard.watchers()}
@@ -329,10 +343,10 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       directBoard={frame.shown.directBoard()}
       canFlip={frame.shown.canFlip()}
       people={PEOPLE}
-      onChoose={model.choose}
+      onChoose={frame.draft.choose}
       onReady={model.ready}
       onStartTable={model.startTable()}
-      onStartBots={model.startBots}
+      onStartBots={frame.draft.start}
       onChallenge={model.challenge}
       onRandomSetup={() => shuffleSetup(model)}
       onBack={frame.leave.back}
@@ -347,27 +361,11 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
 
 function GameSessionFrame(props: FrameProps): JSX.Element {
   const frame = useFrameState(props);
-  const opening = useMenuStart(props);
-  const visit = useModeVisit();
-  createEffect(
-    () => !opening() && !framePlays(frame.model.current()?.status ?? 'none'),
-    (setup) => {
-      if (setup) visit.showSetup();
-    }
-  );
   const screen = () => <FrameScreenView frame={frame} title={props.title} />;
   return (
     <>
       {frame.other.title()}
-      <ModeScreens
-        navigation={frame.leave}
-        setup={() => (
-          <Show when={!opening()} fallback={<Loading scope="page" />}>
-            {screen()}
-          </Show>
-        )}
-        play={screen}
-      />
+      <ModeScreens navigation={frame.leave} setup={screen} play={screen} />
       <FrameConfirmDialog
         confirm={frame.confirm}
         onChoose={frame.model.choose}
