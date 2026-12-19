@@ -1,4 +1,9 @@
-import { chessPositionDraw } from '@libs/chess-game-shared-ts/chess-game';
+import {
+  capturedPiecesText,
+  chessPositionDraw,
+  materialAdvantageLabel,
+  materialBalance,
+} from '@libs/chess-game-shared-ts/chess-game';
 import {
   CLASSROOM_LOOK,
   useChessBoardLook,
@@ -13,7 +18,6 @@ import {
 import {
   boardOnly,
   fixedPlayers,
-  standardSeats,
   standingsFromWinner,
 } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
@@ -73,6 +77,7 @@ export function ChessGameBoard(
     | 'lastAction'
     | 'orientation'
     | 'interactive'
+    | 'livePlayer'
     | 'sound'
     | 'syncKey'
     | 'onAction'
@@ -92,6 +97,11 @@ export function ChessGameBoard(
     <MatchPosition
       activity={props.classroom ? 'lesson' : 'match'}
       preferences={props.classroom ? CLASSROOM_LOOK : saved}
+      player={
+        props.livePlayer === 'white' || props.livePlayer === 'black'
+          ? props.livePlayer
+          : undefined
+      }
       silent={props.sound === false}
       fen={props.position}
       fenSyncKey={props.syncKey}
@@ -103,6 +113,7 @@ export function ChessGameBoard(
       onSelectionChange={props.onSelectionChange}
       guide={props.guide ?? chessMoveSquares(props.suggested)}
       onMove={(move) =>
+        props.interactive &&
         props.onAction(move.from + move.to + (move.promotion ?? ''))
       }
       testId={props.testId}
@@ -127,7 +138,27 @@ export const chessPresentation: GameClientPresentation = {
     playfield: 'square-grid',
     players: fixedPlayers(2),
     options: [],
-    seats: standardSeats(),
+    seats: {
+      stat: (position, side) => {
+        if (side !== 'white' && side !== 'black') return null;
+        const advantage = materialAdvantageLabel(
+          materialBalance(position),
+          side
+        );
+        return advantage === null
+          ? null
+          : { label: t`Material`, value: advantage };
+      },
+      facts: (position, side) => {
+        if (side !== 'white' && side !== 'black') return [];
+        const balance = materialBalance(position);
+        const captured =
+          side === 'white' ? balance.capturedByWhite : balance.capturedByBlack;
+        if (captured.length === 0) return [];
+        return [capturedPiecesText(captured, side)];
+      },
+      out: () => false,
+    },
     createBoard: boardOnly(ChessGameBoard),
     turnStatus: () => null,
     result: (_position, winner) => ({

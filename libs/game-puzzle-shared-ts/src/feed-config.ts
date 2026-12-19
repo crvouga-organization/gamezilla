@@ -90,7 +90,11 @@ function readFeedThemes(value: unknown): readonly string[] {
   const out: string[] = [];
   const seen = new Set<string>();
   for (const item of value) {
-    if (typeof item !== 'string' || !KEY_PATTERN.test(item)) continue;
+    if (
+      typeof item !== 'string' ||
+      !(KEY_PATTERN.test(item) || /^tag:[A-Za-z0-9_-]{1,48}$/.test(item))
+    )
+      continue;
     if (seen.has(item)) continue;
     seen.add(item);
     out.push(item);
