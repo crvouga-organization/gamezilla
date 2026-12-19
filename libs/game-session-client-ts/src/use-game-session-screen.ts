@@ -229,7 +229,8 @@ type GameSessionPermissions = ReturnType<typeof useGameSessionPermissions>;
 
 function useGameSessionPermissions(
   scope: Accessor<string>,
-  current: Accessor<GameSession | null>
+  current: Accessor<GameSession | null>,
+  myId: Accessor<string>
 ) {
   const can = (permission: AppPermission) =>
     useGameSessionCan(scope, current, permission);
@@ -237,6 +238,11 @@ function useGameSessionPermissions(
     canCreate: can(PERMISSION.gameSessionCreate),
     canConfigure: can(PERMISSION.gameSessionConfigure),
     canInvite: can(PERMISSION.gameSessionInvite),
+    canInviteAtNewTable: useGameSessionCan(
+      scope,
+      () => ({ creator: myId() }),
+      PERMISSION.gameSessionInvite
+    ),
     canBot: can(PERMISSION.gameSessionBot),
     canStart: can(PERMISSION.gameSessionStart),
     canCancel: can(PERMISSION.gameSessionCancel),
@@ -347,7 +353,7 @@ export function useGameSessionScreen(
   );
   const presence = useGameSessionPresence(current);
   const { away, connected } = presence;
-  const permissions = useGameSessionPermissions(scope, current);
+  const permissions = useGameSessionPermissions(scope, current, myId);
   const canSubmit = useCanSubmit(connected, permissions, current);
   const { simulation, command, privateSetup, choices } = useGameSessionWorkflow(
     {

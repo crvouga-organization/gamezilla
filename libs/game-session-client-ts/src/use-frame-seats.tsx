@@ -233,7 +233,7 @@ export function useFrameOpponents(
   model: GameSessionScreenModel
 ): Accessor<readonly FrameInvitee[] | null> {
   return createMemo(() => {
-    if (!model.canCreate() || !model.canInvite()) return null;
+    if (!model.canCreate() || !model.canInviteAtNewTable()) return null;
     const me = model.myId();
     return model
       .members()
