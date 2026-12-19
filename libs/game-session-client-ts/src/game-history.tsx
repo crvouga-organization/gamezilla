@@ -155,6 +155,7 @@ function useRecordCompanion(
 ) {
   const reading = useCompanionReading(() => ({
     id: record().id,
+    owner: shown.myId(),
     position: record().position,
     moves: record().moves,
     viewer:

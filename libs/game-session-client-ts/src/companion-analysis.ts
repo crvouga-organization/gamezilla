@@ -15,6 +15,9 @@ import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 
 export type AnalysisSource = {
+  readonly notebook?:
+    | { readonly owner: string; readonly record: string }
+    | undefined;
   readonly bots?: GameBotChoices | undefined;
   readonly moves: readonly RecordedMove[];
   readonly viewer: GameSide | null;
@@ -122,7 +125,85 @@ function createTraversal() {
     setVariation(selectVariation(path(), branch, longestLine));
     visit([...path(), branch]);
   }
-  return { path, variation, seek, suggestion, setSuggestion, advance };
+  function restore(next: readonly Branch[]) {
+    longestLine = Math.max(longestLine, next.length);
+    setVariation(next);
+    visit(next);
+  }
+  return { path, variation, seek, suggestion, setSuggestion, advance, restore };
+}
+
+function replayVariation(
+  source: AnalysisSource,
+  index: number,
+  actions: readonly string[]
+): readonly Branch[] | null {
+  const recorded = source.moves[index];
+  if (!recorded || !actions.length || actions.length > 128) return null;
+  const prefix = [...replayPrefix(source, index)];
+  const line: Branch[] = [];
+  try {
+    for (const action of actions) {
+      const last = line.at(-1)?.played;
+      if (last?.winner) return null;
+      const played = source.rules.play(
+        last?.position ?? recorded.before,
+        action,
+        last?.history ?? '',
+        prefix
+      );
+      if (!played) return null;
+      line.push({ action, played, children: new Map() });
+      prefix.push(action);
+    }
+  } catch {
+    return null;
+  }
+  return line;
+}
+
+function restoreBranches(
+  source: AnalysisSource,
+  index: number,
+  roots: Map<string, Branch>,
+  restore: (path: readonly Branch[]) => void
+) {
+  return (actions: readonly string[]) => {
+    const checked = replayVariation(source, index, actions);
+    if (!checked) return false;
+    const path: Branch[] = [];
+    let replies = roots;
+    for (const move of checked) {
+      const branch = replies.get(move.action) ?? move;
+      const parent = path.at(-1);
+      if (parent) parent.selected = branch;
+      replies.set(move.action, branch);
+      path.push(branch);
+      replies = branch.children;
+    }
+    const last = path.at(-1);
+    if (last) delete last.selected;
+    restore(path);
+    return true;
+  };
+}
+
+export const PREVIEW_MOVES = 6;
+
+export function variationPreview(
+  source: AnalysisSource,
+  index: number,
+  actions: readonly string[],
+  full = false
+) {
+  const preview = replayVariation(
+    source,
+    index,
+    full ? actions : actions.slice(0, PREVIEW_MOVES)
+  );
+  if (!preview) return null;
+  const labels = preview.map((move) => move.played.label).join(' · ');
+  return preview.length < actions.length ? labels + ' …' : labels;
 }
 
 export function createAnalysisLine(
@@ -135,7 +216,7 @@ export function createAnalysisLine(
   if (!recorded) return null;
   const actions = replayPrefix(source, index);
   const roots = new Map<string, Branch>();
-  const { path, variation, seek, suggestion, setSuggestion, advance } =
+  const { path, variation, seek, suggestion, setSuggestion, advance, restore } =
     createTraversal();
   const last = () => path().at(-1);
   const position = () => last()?.played.position ?? recorded.before;
@@ -164,6 +245,7 @@ export function createAnalysisLine(
   }
   return {
     source,
+    restore: restoreBranches(source, index, roots, restore),
     recorded,
     continuation,
     initialSide: previousTurn(source, index, actions),

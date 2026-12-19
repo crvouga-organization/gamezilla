@@ -165,3 +165,85 @@ test('rehearsal snapshots the restored branch without changing the selected vari
     'e8',
   ]);
 });
+
+test('a saved selection preserves tried continuations and an invalid suffix never adds a branch', () => {
+  const { original, add } = analysis({
+    e2: 'black',
+    a4: 'red',
+    e8: 'blue',
+    i4: 'white',
+    a3: 'red',
+  });
+  add('e2', 'a4', 'e8', 'i4');
+  const before = original.position();
+  expect(original.restore(['e2', 'a3', 'invalid'])).toBe(false);
+  flush();
+  expect(original.position()).toBe(before);
+  original.seek(1);
+  flush();
+  expect(original.replies().map((item) => item.action)).toEqual(['a4']);
+  expect(original.restore(['e2', 'a3'])).toBe(true);
+  flush();
+  expect(original.variation().map((item) => item.action)).toEqual(['e2', 'a3']);
+  original.seek(1);
+  flush();
+  expect(original.replies().map((item) => item.action)).toEqual(['a4', 'a3']);
+  add('a4');
+  expect(original.variation().map((item) => item.action)).toEqual([
+    'e2',
+    'a4',
+    'e8',
+    'i4',
+  ]);
+  expect(original.restore(['e2'])).toBe(true);
+  flush();
+  expect(original.variation().map((item) => item.action)).toEqual(['e2']);
+  expect(original.replies()).toHaveLength(2);
+});
+
+test('saved analysis validates history from the correct starting move before applying any decision', () => {
+  const { original } = analysis({});
+  const source = original.source;
+  const history: string[] = [];
+  const recorded = [
+    { before: 'start', action: 'a', after: 'A', label: 'a' },
+    { before: 'A', action: 'b', after: 'AB', label: 'b' },
+  ];
+  const line = createAnalysisLine(
+    {
+      ...source,
+      moves: recorded,
+      rules: {
+        ...source.rules,
+        initial: () => 'start',
+        play: (position, action, record, prefix) => {
+          if (action === 'throws') throw new Error('Bad move');
+          history.push([position, action, record, prefix.join('')].join('|'));
+          return {
+            position: action === 'a' ? 'A' : position + action,
+            history: record + action,
+            label: action,
+            turn: 'black',
+            winner: action === 'end' ? 'draw' : null,
+            reason: null,
+          };
+        },
+      },
+    },
+    1,
+    () => null
+  );
+  if (!line) throw new Error('Expected second recorded move');
+  history.length = 0;
+  expect(line.restore(['b', 'end', 'c'])).toBe(false);
+  expect(history).toEqual(['A|b||a', 'Ab|end|b|ab']);
+  expect(line.restore(['b', 'throws'])).toBe(false);
+  expect(line.restore(Array.from({ length: 129 }, () => 'b'))).toBe(false);
+  flush();
+  expect(line.replies()).toHaveLength(0);
+  expect(line.position()).toBe('A');
+  expect(line.restore(['b', 'end'])).toBe(true);
+  flush();
+  expect(line.canPlay()).toBe(false);
+  expect(line.position()).toBe('Abend');
+});

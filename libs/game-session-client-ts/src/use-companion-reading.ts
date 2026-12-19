@@ -24,6 +24,7 @@ import {
 import type { AnalysisSource } from './companion-analysis';
 
 export type ReviewedGame = {
+  readonly owner?: string;
   readonly id: string;
   readonly position: string;
   readonly moves: readonly RecordedMove[];
@@ -98,6 +99,7 @@ function sameGame(a: ReviewedGame | null, b: ReviewedGame | null): boolean {
   if (!a || !b) return a === b;
   return (
     a.id === b.id &&
+    a.owner === b.owner &&
     a.viewer === b.viewer &&
     a.outcome === b.outcome &&
     a.position === b.position &&
@@ -121,6 +123,12 @@ function useLineSource(
     if (!rules || rules.hands || rules.setup) return undefined;
     return {
       rules,
+      notebook: reviewed.owner
+        ? {
+            owner: reviewed.owner,
+            record: JSON.stringify([rules.id, reviewed.id]),
+          }
+        : undefined,
       game: presentation(reviewed.position),
       bots: games.capability(rules.id, 'vs-bot')?.bots,
       moves: reviewed.moves,

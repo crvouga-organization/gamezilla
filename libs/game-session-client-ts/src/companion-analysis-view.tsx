@@ -11,6 +11,8 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
+import type { SavedVariation } from './analysis-notebook';
+import { AnalysisNotebook } from './analysis-notebook-view';
 import {
   type AnalysisLine,
   type AnalysisSource,
@@ -282,8 +284,7 @@ function useAnalysisLines(props: AnalysisProps) {
     index: number;
     line: AnalysisLine;
   } | null>(null);
-  const open = () => {
-    const index = Math.min(props.ply, props.source.moves.length - 1);
+  const show = (index: number, saved?: SavedVariation) => {
     const line =
       lines.get(index) ??
       createAnalysisLine(
@@ -291,14 +292,25 @@ function useAnalysisLines(props: AnalysisProps) {
         index,
         () => props.review.verdicts[index]?.better ?? null
       );
-    if (!line) return;
+    if (!line) return false;
+    if (
+      saved &&
+      (saved.before !== line.recorded.before || !line.restore(saved.actions))
+    )
+      return false;
     lines.set(index, line);
     setOpened({ index, line });
+    return true;
   };
-  return { open, opened, setOpened, flipped, setFlipped };
+  const open = () => {
+    show(Math.min(props.ply, props.source.moves.length - 1));
+  };
+  const restore = (entry: SavedVariation) => show(entry.index, entry);
+  return { open, restore, opened, setOpened, flipped, setFlipped };
 }
 
 type PracticeProps = {
+  restore: (entry: SavedVariation) => boolean;
   index: number;
   original: AnalysisLine;
   rootSide: GameSide | undefined;
@@ -314,6 +326,7 @@ function PracticeBoard(props: PracticeProps) {
       keyed
       fallback={
         <ExploreBoard
+          restore={props.restore}
           index={props.index}
           original={props.original}
           rootSide={props.rootSide}
@@ -372,6 +385,11 @@ function ExploreBoard(
           />
         )}
       </Show>
+      <AnalysisNotebook
+        index={props.index}
+        line={line}
+        restore={props.restore}
+      />
       <Show when={original.source.bots} keyed>
         {(bots) => (
           <Show when={bots.choose && original.canPlay()}>
@@ -388,7 +406,7 @@ function ExploreBoard(
 }
 
 export function CompanionAnalysis(props: AnalysisProps): JSX.Element {
-  const { open, opened, setOpened, flipped, setFlipped } =
+  const { open, restore, opened, setOpened, flipped, setFlipped } =
     useAnalysisLines(props);
   return (
     <>
@@ -412,6 +430,7 @@ export function CompanionAnalysis(props: AnalysisProps): JSX.Element {
               <Section purpose="workflow">
                 <PracticeBoard
                   index={index}
+                  restore={restore}
                   original={line}
                   rootSide={
                     props.review.verdicts[index]?.side ?? line.initialSide
