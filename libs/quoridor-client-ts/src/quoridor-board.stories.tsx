@@ -488,3 +488,16 @@ function hardOpponent(opening: string): Story {
 
 export const HardDefense = hardOpponent('e2 e8 e3 e7 e4');
 export const HardReserve = hardOpponent('e4v e8 e2 e7 e3');
+
+export const TiedRace: Story = {
+  args: { position: encodeQuoridor(trialStart('classic', 'parity')) },
+  render: renderClassicJourney,
+};
+export const CorridorTrap: Story = {
+  args: { position: encodeQuoridor(trialStart('classic', 'trap')) },
+  render: renderClassicJourney,
+};
+export const RouteHistory: Story = {
+  args: { position: classic(MID_GAME) },
+  render: renderClassicJourney,
+};

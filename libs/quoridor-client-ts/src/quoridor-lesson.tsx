@@ -294,5 +294,7 @@ export function quoridorLesson(modeOrHill: QuoridorMode | boolean): GameLesson {
     routeTrial(mode, 'defense'),
     routeTrial(mode, 'race'),
     routeTrial(mode, 'finish'),
+    routeTrial(mode, 'parity'),
+    ...(mode === 'hill' ? [] : [routeTrial(mode, 'trap')]),
   ];
 }

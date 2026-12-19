@@ -9,6 +9,7 @@ export type Square = {
   readonly id: string;
   readonly mode: Mode;
   readonly player: number | null;
+  readonly recent?: string | undefined;
   readonly goal: boolean;
   readonly goalDirection?: GoalDirection | undefined;
   readonly enabled: boolean;
@@ -74,7 +75,8 @@ export function squareDescription(square: Square) {
     moving: square.move !== 'none',
     edges: square.edges,
   });
-  const label = jumpLabel(square, base);
+  const move = square.recent;
+  const label = jumpLabel(square, move ? t`${base}, last move ${move}` : base);
   if (!square.route) return label;
   const { name: player, distance } = square.route;
   return t`${label}, shortest route for ${player}, ${distance} steps remaining`;
@@ -112,6 +114,7 @@ function token(square: Square) {
 function emphasis(square: Square) {
   if (square.proposal)
     return square.proposal === 'refused' ? 'refused' : 'none';
+  if (square.recent) return 'recent';
   return square.move === 'assisted' ? 'preview' : 'none';
 }
 

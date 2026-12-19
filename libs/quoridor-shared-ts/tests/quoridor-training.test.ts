@@ -8,6 +8,7 @@ import {
   quoridorDistance,
 } from '../src/quoridor';
 import {
+  routeMargins,
   routePreview,
   routeSquares,
   trialAction,
@@ -88,3 +89,48 @@ for (const mode of ['classic', 'four', 'hill'] as const) {
     );
   }
 }
+
+for (const mode of ['classic', 'four', 'hill'] as const) {
+  test(mode + ' wins the tied race only by finishing within two turns', () => {
+    const start = trialStart(mode, 'parity');
+    expect(quoridorDistance(start, 0)).toBe(2);
+    expect(quoridorDistance(start, mode === 'classic' ? 1 : 2)).toBe(2);
+    const second = present(
+      trialAction(
+        start,
+        'parity',
+        encodeQuoridor(start),
+        mode === 'hill' ? 'e4' : 'd8'
+      ),
+      'advance'
+    );
+    expect(
+      trialAction(start, 'parity', second, mode === 'hill' ? 'e3' : 'd7')
+    ).toBeNull();
+    const end = present(
+      trialAction(start, 'parity', second, mode === 'hill' ? 'e5' : 'd9'),
+      'finish'
+    );
+    expect(decodeQuoridor(end).winner).toBe(0);
+  });
+  if (mode !== 'hill')
+    test(mode + ' corridor forces North back three steps', () => {
+      const start = trialStart(mode, 'trap');
+      const solve = (move: string) =>
+        trialAction(start, 'trap', encodeQuoridor(start), move);
+      expect(solve('a1h')).toBeNull();
+      expect(solve('e5h')).not.toBeNull();
+    });
+}
+
+test('route history measures South against the closest opponent', () => {
+  for (const mode of ['classic', 'four', 'hill'] as const) {
+    const start = newQuoridor(mode, { size: 5, walls: 2 });
+    const south = present(playQuoridor(start, 'c2'), 'South');
+    const rival = present(
+      playQuoridor(south, mode === 'classic' ? 'c4' : 'b3'),
+      'rival'
+    );
+    expect(routeMargins(rival)).toEqual([0, 1, 0]);
+  }
+});

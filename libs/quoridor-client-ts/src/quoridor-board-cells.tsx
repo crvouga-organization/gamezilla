@@ -147,6 +147,8 @@ function boardCell(
     mode: game.mode,
     player: player >= 0 ? player : null,
     id,
+    recent:
+      game.actions.at(-1)?.slice(0, 2) === id ? game.actions.at(-1) : undefined,
     goal,
     goalDirection: goal
       ? quoridorGoalDirection(game.mode, activeSeat)

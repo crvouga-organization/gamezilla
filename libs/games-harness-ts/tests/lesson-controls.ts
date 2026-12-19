@@ -252,6 +252,8 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     routePlan('e1h d8 d9'),
     routePlan('e2 e3 e4 d1h e6 e7 e8 e9'),
     board('action-e9'),
+    routePlan('d8 d9'),
+    routePlan('e5h'),
   ],
   'quoridor-four': [
     board('action-e2'),
@@ -264,6 +266,8 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     routePlan('e1h d8 d9'),
     routePlan('e2 e3 e4 e5 e7 e8 e9'),
     board('action-e9'),
+    routePlan('d8 d9'),
+    routePlan('e5h'),
   ],
   'quoridor-hill': [
     board('action-e2'),
@@ -276,6 +280,7 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     routePlan('d5v e4 e5'),
     routePlan('e2 e3 d3 d4 e5'),
     board('action-e5'),
+    routePlan('e4 e5'),
   ],
   sokoban: [
     sokobanMoves(['r']),

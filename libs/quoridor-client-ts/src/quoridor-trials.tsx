@@ -72,6 +72,19 @@ function finishCopy(mode: QuoridorMode) {
 
 function raceCopy(mode: QuoridorMode, trial: RouteTrial) {
   if (trial === 'finish') return finishCopy(mode);
+  if (trial === 'parity')
+    return {
+      title: () => t`Win the tie`,
+      objective: () => t`Reach the goal in two turns.`,
+      challenge: () =>
+        t`Your nearest rival is also two steps away. Make the first move count.`,
+      prompt: () => t`Compare routes before spending a wall.`,
+      explanation: () =>
+        t`With equal distances, moving first wins the race if neither runner gets a jump.`,
+      mistakePrompt: () =>
+        t`Keep moving toward your goal. Undo the round if you lost a turn.`,
+      success: () => t`You won by a single turn.`,
+    };
   const defense = trial === 'defense';
   const limit = raceLimit(mode, trial);
   return {
@@ -104,10 +117,24 @@ function raceCopy(mode: QuoridorMode, trial: RouteTrial) {
 
 export function routeTrial(mode: QuoridorMode, trial: RouteTrial): LessonStep {
   const start = trialStart(mode, trial);
-  const detour = trial === 'detour';
+  const detour = trial === 'detour' || trial === 'trap';
   return {
     id: 'route-' + trial,
-    ...(detour ? detourCopy(mode) : raceCopy(mode, trial)),
+    ...(trial === 'trap'
+      ? {
+          ...detourCopy(mode),
+          title: () => t`Close the corridor`,
+          objective: () =>
+            t`Add three steps to North’s path without slowing anyone else.`,
+          challenge: () =>
+            t`Force North to backtrack while leaving every pawn a way out.`,
+          prompt: () => t`Find the gap between the two parallel walls.`,
+          explanation: () =>
+            t`Closing the near end forces North to walk back through the far end and around a side wall.`,
+        }
+      : detour
+        ? detourCopy(mode)
+        : raceCopy(mode, trial)),
     initial: () => encodeQuoridor(start),
     play: (position, action) => trialAction(start, trial, position, action),
     reachedGoal: (position) => detour || decodeQuoridor(position).winner === 0,

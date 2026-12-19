@@ -456,3 +456,9 @@
     }
   }
 }
+
+.board[data-board-theme="quoridor"] [data-cell][data-emphasis="recent"] {
+  box-shadow:
+    inset 0 0 0 3px var(--quoridor-guide),
+    var(--ui-elev-bevel);
+}

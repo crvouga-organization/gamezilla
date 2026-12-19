@@ -132,3 +132,13 @@ test('frame exposes board size and wall count options and summarizes target', ()
     '9×9 · 5 walls each · Reach the opposite edge'
   );
 });
+
+test('only the last pawn landing or wall anchor stays marked on replay', () => {
+  const marked = (actions: string[]) =>
+    quoridorBoardCells(replayQuoridor('classic', actions), 'move', false)
+      .filter((cell) => cell.recent)
+      .map((cell) => [cell.id, cell.recent]);
+  expect(marked([])).toEqual([]);
+  expect(marked(['e2'])).toEqual([['e2', 'e2']]);
+  expect(marked(['e2', 'd6h'])).toEqual([['d6', 'd6h']]);
+});
