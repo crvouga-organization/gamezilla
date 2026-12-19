@@ -85,7 +85,7 @@ export function spawnTool(
   }
   writeLine(`[infra] ${label}: exited ${result.exitCode}`);
   return {
-    status: result.exitCode,
+    status: result.exitCode ?? 1,
     stdout,
     stderr: safe(stderr),
   };

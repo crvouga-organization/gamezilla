@@ -1,3 +1,4 @@
+import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
 import type { Network } from '@pkgs/harness-root-shared-ts/network-state';
 import type { Scheduler as VirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
 
@@ -106,6 +107,7 @@ export async function waitUntil(
   const steps = Math.max(1, Math.ceil(withinMs / stepMs));
   for (let i = 0; i < steps; i += 1) {
     await scheduler.runFor(stepMs);
+    await waitQuiescence();
     if (await watch.ready()) {
       await watch.settle();
       return harnessClock.now();

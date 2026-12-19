@@ -41,7 +41,7 @@ for (const strength of ['easy', 'medium', 'hard'] as const) {
             'target',
             'target',
           ]
-        : Array.from({ length: 9 }, () => 'target')
+        : Array.from({ length: 9 }, (): 'target' => 'target')
     );
   });
 }
