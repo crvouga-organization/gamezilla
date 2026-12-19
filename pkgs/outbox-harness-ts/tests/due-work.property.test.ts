@@ -74,8 +74,7 @@ test('a negative scoped witness leaves no delivery attempt, cleanup or retry for
               }
             );
         }
-        if (input.events.every((event) => event.delivery?.deleted !== true))
-          expect(due).toBe(result.processed > 0);
+        expect(due).toBe(result.processed > 0);
       } finally {
         await h.db.disconnect();
       }

@@ -17,18 +17,12 @@ export class Outbox {
     const nowIso = (this.ctx.env.serverNow ?? this.ctx.env.now)().toISOString();
     const payloadJson = JSON.stringify(input.message.payload);
     const availableIso = stampedAt.toISOString();
-    rememberOutboxEvent({
-      id: input.id,
-      type: input.message.type,
-      payload: input.message.payload,
-      availableAtMs: stampedAt.getTime(),
-    });
     const type = input.message.type;
     const prefix = `${input.id.length}:${input.id}:`;
     const local = localConsumers(this.ctx.tx, type).map(
       (id) => sql`SELECT ${id} AS consumer`
     );
-    await Promise.all([
+    const [inserted, deliveries] = await Promise.all([
       this.ctx.tx.run(sql`
         INSERT INTO outbox_events (
           id, type, payload, created_at, updated_at, deleted_at, available_at, causation_id
@@ -45,7 +39,7 @@ export class Outbox {
         )
         ON CONFLICT (id) DO NOTHING
       `),
-      this.ctx.tx.run(sql`
+      this.ctx.tx.query(sql<{ id: string }>`
         INSERT INTO outbox_deliveries (
           id, event_id, consumer_id, attempts, available_at, created_at, updated_at
         )
@@ -58,9 +52,48 @@ export class Outbox {
                ${availableIso}, ${nowIso}, ${nowIso}
           FROM consumers s
          WHERE s.consumer IS NOT NULL
-        ON CONFLICT (event_id, consumer_id) DO NOTHING
+        ON CONFLICT (event_id, consumer_id) DO NOTHING RETURNING id
       `),
     ]);
+    if (inserted.changes === 0) {
+      return reconcileDuplicate(this.ctx.tx, input, nowIso, deliveries);
+    }
+    rememberOutboxEvent({
+      id: input.id,
+      type: input.message.type,
+      payload: input.message.payload,
+      availableAtMs: stampedAt.getTime(),
+    });
+  }
+}
+
+async function reconcileDuplicate(
+  tx: SqlTx,
+  input: OutboxSendInput,
+  nowIso: string,
+  deliveries: readonly { readonly id: string }[]
+): Promise<void> {
+  if (deliveries.length === 0) return;
+  const ids = deliveries.map((row) => row.id);
+  const eventId = input.id;
+  const [stored] = await tx.query(sql<{
+    type: string;
+    available_at: string | null;
+  }>`
+    SELECT type, available_at
+      FROM outbox_events
+     WHERE id = ${eventId} AND deleted_at IS NULL
+  `);
+  const added = sql`event_id = ${eventId} AND id IN (${join(ids)})
+      AND processed_at IS NULL AND claimed_until IS NULL AND attempts = 0`;
+  if (stored?.type !== input.message.type) {
+    await tx.run(
+      sql`UPDATE outbox_deliveries SET deleted_at = ${nowIso} WHERE ${added}`
+    );
+  } else if (stored.available_at !== null) {
+    await tx.run(
+      sql`UPDATE outbox_deliveries SET available_at = ${stored.available_at} WHERE ${added}`
+    );
   }
 }
 
