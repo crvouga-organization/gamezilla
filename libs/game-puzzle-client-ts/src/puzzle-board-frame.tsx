@@ -1,7 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { PuzzleFinish } from '@pkgs/game-companion-client-ts/puzzle-tasks';
 import { Attempt } from '@pkgs/game-companion-client-ts/review';
 import { useResultReveal } from '@pkgs/game-ui-client-ts/game-activity';
-import { PuzzleFinish } from '@pkgs/game-ui-client-ts/game-result/completion';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { JSX } from '@solidjs/web';
 import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';

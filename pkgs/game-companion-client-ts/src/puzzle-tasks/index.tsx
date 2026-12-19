@@ -20,6 +20,8 @@ import {
   PuzzleSkipButton,
 } from './commands';
 
+export { PuzzleFinish } from '../puzzle-finish';
+
 type Review = {
   status: ActionBarSolveStatus;
   failed: boolean;

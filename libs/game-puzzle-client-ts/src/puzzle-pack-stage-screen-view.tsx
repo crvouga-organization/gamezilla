@@ -6,16 +6,14 @@ import {
   type CompanionPrompt,
   Guidance,
 } from '@pkgs/game-companion-client-ts/guidance';
+import { PuzzleFinish } from '@pkgs/game-companion-client-ts/puzzle-tasks';
 import {
   GameActivity,
   Playfield,
   PlaySession,
   useResultReveal,
 } from '@pkgs/game-ui-client-ts/game-activity';
-import {
-  Achievement,
-  PuzzleFinish,
-} from '@pkgs/game-ui-client-ts/game-result/completion';
+import { Achievement } from '@pkgs/game-ui-client-ts/game-result/completion';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { PuzzleMoveTarget } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';

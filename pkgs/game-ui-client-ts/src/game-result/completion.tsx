@@ -324,17 +324,3 @@ export function WinRanking(props: {
     </Section>
   );
 }
-
-export function PuzzleFinish(props: {
-  flashing: boolean;
-  children: JSX.Element;
-}): JSX.Element {
-  return (
-    <div
-      class={styles['puzzle']}
-      data-puzzle-flash={props.flashing ? 'true' : undefined}
-    >
-      {props.children}
-    </div>
-  );
-}
