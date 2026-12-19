@@ -43,6 +43,11 @@ export type PuzzleStatistics = Readonly<
   Record<string, number | string | boolean>
 >;
 
+export type PuzzleMoveTarget = {
+  readonly moves: number;
+  readonly optimalMoves: number;
+};
+
 export const PUZZLE_EVIDENCE_ACTION_LIMIT = 10_000;
 
 export type PuzzleEvidence = {
@@ -107,6 +112,10 @@ export type PuzzleContent = {
     evidence?: PuzzleEvidence
   ) => PuzzleValidation;
   readonly statistics?: (definition: string, state: string) => PuzzleStatistics;
+  readonly moveTarget?: (
+    definition: string,
+    state: string
+  ) => PuzzleMoveTarget | null;
 
   readonly starterPacks?: readonly BundledPuzzlePack[];
   readonly starter?: BundledPuzzlePack;
@@ -160,6 +169,7 @@ function registeredMethods(
     hint: content.hint,
     validatePublication: content.validatePublication,
     statistics: content.statistics,
+    moveTarget: content.moveTarget,
   };
   return {
     'rules.validateDefinition': content.rules?.validateDefinition,

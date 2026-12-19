@@ -2,6 +2,7 @@ import type {
   PuzzleChange,
   PuzzleContent,
   PuzzleEvidence,
+  PuzzleMoveTarget,
   PuzzleValidation,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { validateSokobanDefinition } from './sokoban-definition';
@@ -14,6 +15,10 @@ import {
   sokobanComplete,
 } from './sokoban-position';
 import { solveSokobanByPushes } from './sokoban-push-solver';
+import {
+  shippedSokobanParMoves,
+  solveSokobanOptimalMoves,
+} from './sokoban-solver';
 import { sokobanStarterPack } from './sokoban-starter-pack';
 import type {
   SokobanBoard,
@@ -259,6 +264,44 @@ function statisticsOf(
     : {};
 }
 
+const PAR_MAX_EXPANSIONS = 5_000;
+const PAR_MAX_CRATES = 8;
+const PAR_CACHE_LIMIT = 64;
+
+function optimalMovesOf(
+  cache: Map<string, number | null>,
+  definition: string,
+  board: SokobanBoard
+): number | null {
+  const shipped = shippedSokobanParMoves(definition);
+  if (shipped !== null) return shipped;
+  if (cache.has(definition)) return cache.get(definition) ?? null;
+  const solved =
+    board.crates.length > PAR_MAX_CRATES
+      ? null
+      : solveSokobanOptimalMoves(board, { maxExpansions: PAR_MAX_EXPANSIONS });
+  if (cache.size >= PAR_CACHE_LIMIT) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) cache.delete(oldest);
+  }
+  cache.set(definition, solved);
+  return solved;
+}
+
+function moveTargetOf(
+  reader: Reader,
+  parCache: Map<string, number | null>,
+  definition: string,
+  state: string
+): PuzzleMoveTarget | null {
+  const read = reader.position(definition, state);
+  if (!read.valid) return null;
+  const optimalMoves = optimalMovesOf(parCache, definition, read.value.board);
+  return optimalMoves === null
+    ? null
+    : { moves: read.value.position.moves, optimalMoves };
+}
+
 function createSokobanPuzzleContent(): PuzzleContent {
   const reader = readersFor();
   let cachedWitnesses:
@@ -267,6 +310,7 @@ function createSokobanPuzzleContent(): PuzzleContent {
   const starterWitnesses = () =>
     (cachedWitnesses ??= buildStarterWitnesses(reader));
   const memo: { line: HintLine | null } = { line: null };
+  const parCache = new Map<string, number | null>();
   return {
     rulesVersion: 1,
     starterPacks: [sokobanStarterPack],
@@ -277,6 +321,8 @@ function createSokobanPuzzleContent(): PuzzleContent {
     validatePublication: (definition, evidence) =>
       validatePublication(reader, definition, evidence),
     statistics: (definition, state) => statisticsOf(reader, definition, state),
+    moveTarget: (definition, state) =>
+      moveTargetOf(reader, parCache, definition, state),
   };
 }
 

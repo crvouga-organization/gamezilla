@@ -38,6 +38,7 @@ import {
 } from './content-attempt-restart';
 import {
   attemptFigures,
+  attemptMoveTarget,
   readable,
   savedCompletion,
   summaryOf,
@@ -144,6 +145,9 @@ function useAttemptStanding(props: {
   const figures = createMemo(() =>
     attemptFigures(game, props.source.definition, progress()?.state)
   );
+  const moveTarget = createMemo(() =>
+    attemptMoveTarget(game, props.source.definition, progress()?.state)
+  );
   const next = useNextPuzzle(
     () => props.attempt,
     () => progress()?.complete ?? false
@@ -160,6 +164,7 @@ function useAttemptStanding(props: {
     positionId: () => shown().positionId,
     read,
     figures,
+    moveTarget,
     next,
     packComplete,
   };
@@ -382,6 +387,7 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
       onOpen={nav.open}
       figures={standing.figures()}
       hintsUsed={standing.progress()?.hintsUsed}
+      moveTarget={standing.moveTarget()}
       figuresPlacement={game.client.frame.figuresPlacement}
       attempt={heading.attempt}
       pack={heading.pack}

@@ -1,4 +1,7 @@
-import { solveStars } from '@libs/game-puzzle-shared-ts/puzzle-stars';
+import {
+  solveStars,
+  twoStarMoveLimit,
+} from '@libs/game-puzzle-shared-ts/puzzle-stars';
 import { ContentDifficultyChip } from '@libs/puzzle-publication-client-ts/content-chips';
 import { PuzzleScore } from '@pkgs/game-board-ui-client-ts/composition';
 import { GameInformation } from '@pkgs/game-ui-client-ts/game-activity';
@@ -160,9 +163,91 @@ function SolvedBeforeNote(props: {
   );
 }
 
+function useMoveTargetCompletionMessage() {
+  const { t } = useLingui();
+  return (
+    target: NonNullable<PuzzlePackStageScreenViewProps['moveTarget']>,
+    hints: number
+  ): string => {
+    const overPar = target.moves > target.optimalMoves;
+    if (overPar && hints > 0)
+      return t`Solve in ${target.optimalMoves} moves or fewer without hints for all three stars.`;
+    if (overPar)
+      return t`Solved in ${target.moves} moves. Solve in ${target.optimalMoves} moves or fewer for three stars.`;
+    return hints > 0
+      ? t`Solve without hints to earn all three stars.`
+      : t`Three stars! You solved it in optimal moves.`;
+  };
+}
+
+export function useSolvedMessage(props: {
+  readonly attempt: Pick<
+    PuzzlePackStageScreenViewProps,
+    'packComplete' | 'pack' | 'playtest' | 'hintsUsed' | 'moveTarget'
+  >;
+}): () => string {
+  const { t } = useLingui();
+  const moveTargetMessage = useMoveTargetCompletionMessage();
+  return () => {
+    const { attempt } = props;
+    if (attempt.packComplete && attempt.pack)
+      return t`You finished every puzzle in ${attempt.pack.title}.`;
+    if (attempt.playtest) return t`You found it.`;
+    const hints = attempt.hintsUsed ?? 0;
+    if (attempt.moveTarget) return moveTargetMessage(attempt.moveTarget, hints);
+    return hints > 0
+      ? t`Solve without hints to earn all three stars.`
+      : t`Three stars! You solved it without hints.`;
+  };
+}
+
+function useMoveTargetProgressMessage() {
+  const { t } = useLingui();
+  return (
+    complete: boolean,
+    target: NonNullable<PuzzlePackStageScreenViewProps['moveTarget']>,
+    hints: number
+  ): string => {
+    if (!complete) {
+      const twoStar = twoStarMoveLimit(target.optimalMoves);
+      return t`Solve in ${target.optimalMoves} moves or fewer without hints for three stars, or within ${twoStar} moves for two.`;
+    }
+    const overPar = target.moves > target.optimalMoves;
+    if (overPar && hints > 0)
+      return t`Replay in ${target.optimalMoves} moves or fewer without hints to earn three stars.`;
+    if (overPar)
+      return t`Replay in ${target.optimalMoves} moves or fewer to earn three stars.`;
+    return hints > 0
+      ? t`Replay without hints to earn three stars.`
+      : t`Solved in optimal moves without hints`;
+  };
+}
+
+function useStarsDescription(props: {
+  readonly attempt: Pick<
+    PuzzlePackStageScreenViewProps,
+    'complete' | 'hintsUsed' | 'moveTarget'
+  >;
+}): () => string {
+  const { t } = useLingui();
+  const moveTargetMessage = useMoveTargetProgressMessage();
+  return () => {
+    const { attempt } = props;
+    const hints = attempt.hintsUsed ?? 0;
+    if (attempt.moveTarget)
+      return moveTargetMessage(attempt.complete, attempt.moveTarget, hints);
+    if (!attempt.complete)
+      return t`Solve without hints for three stars. One hint earns two stars, and more hints earn one.`;
+    return hints > 0
+      ? t`Replay without hints to earn three stars.`
+      : t`Solved without hints`;
+  };
+}
+
 function AttemptStars(props: {
   readonly attempt: PuzzlePackStageScreenViewProps;
 }): JSX.Element {
+  const description = useStarsDescription(props);
   return (
     <Show
       when={
@@ -172,22 +257,15 @@ function AttemptStars(props: {
       }
     >
       <Section purpose="indication">
-        <PuzzleScore stars={solveStars(props.attempt.hintsUsed ?? 0)} compact />
-        <Narrative purpose="metadata">
-          {props.attempt.complete ? (
-            <Show
-              when={props.attempt.hintsUsed}
-              fallback={<Trans>Solved without hints</Trans>}
-            >
-              <Trans>Replay without hints to earn three stars.</Trans>
-            </Show>
-          ) : (
-            <Trans>
-              Solve without hints for three stars. One hint earns two stars, and
-              more hints earn one.
-            </Trans>
+        <PuzzleScore
+          stars={solveStars(
+            props.attempt.hintsUsed ?? 0,
+            false,
+            props.attempt.moveTarget
           )}
-        </Narrative>
+          compact
+        />
+        <Narrative purpose="metadata">{description()}</Narrative>
       </Section>
     </Show>
   );
