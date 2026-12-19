@@ -62,6 +62,23 @@ export function sharedScreens(
     ...(game.puzzles === undefined
       ? []
       : puzzleScreens(historyHub(game, offers), toHub, takePuzzleStart)),
+    ...(offers('history') && offers('vs-human')
+      ? [
+          {
+            screen: SHARED_GAME_SCREEN.tournaments,
+            Screen: () => (
+              <GameHistory
+                tournaments
+                gameId={game.shared.id}
+                onPlayFriends={() =>
+                  navigation.show(SHARED_GAME_SCREEN.vsHuman)
+                }
+                onBack={navigation.showChoices}
+              />
+            ),
+          },
+        ]
+      : []),
     ...historyScreens(game, offers, navigation),
     ...settingsScreen(game, back),
     ...classroomScreen(game, navigation),
@@ -398,6 +415,17 @@ function playChoices(game: GameClient, offers: Offers): GameChoiceItem[] {
         ]
       : []),
     ...matchmakingChoice(game, offers),
+    ...(offers('history') && offers('vs-human')
+      ? [
+          {
+            screen: SHARED_GAME_SCREEN.tournaments,
+            title: () => <Trans>Tournaments</Trans>,
+            caption: () => (
+              <Trans>Play a round robin or Swiss in this space</Trans>
+            ),
+          },
+        ]
+      : []),
   ];
 }
 

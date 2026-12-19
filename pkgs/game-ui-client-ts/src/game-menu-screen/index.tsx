@@ -29,6 +29,7 @@ const destinations = {
   puzzles: 'puzzle',
   statistics: 'stats',
   study: 'theme',
+  tournaments: 'tournaments',
   history: 'history',
   sharedPlay: 'friends',
   practiceBot: 'automation',

@@ -17,7 +17,6 @@ import {
   useGamePresentation,
   useTurnGames,
 } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { rulesChooseTurn } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
 import {
   createMemo,
@@ -34,7 +33,6 @@ import {
 } from './game-history-screen-view';
 import { recordOutcome } from './game-record-label';
 import {
-  type GameReplayMove,
   type GameReplayPlayer,
   GameReplayScreenView,
   type GameReplayScreenViewProps,
@@ -49,6 +47,7 @@ import { replayNotation } from './replay-notation';
 import { useReplayPace } from './replay-pace';
 import { retryLines } from './retry-lines';
 import { reviewPublicActions } from './review-public-actions';
+import { TournamentHome } from './tournament-home';
 import {
   type ReviewedGame,
   useCompanionReading,
@@ -58,35 +57,13 @@ import { type GameHistoryRecord, useGameRecords } from './use-game-records';
 import { useHistoryNames } from './use-history-names';
 import { historyPlayer, useHistoryRows } from './use-history-rows';
 import { countOutcomes } from './use-history-search';
+import { useReplayMoves } from './use-replay-moves';
 import { WeeklyRoute } from './weekly-route';
 import type { WeeklyView } from './weekly-standings-view';
 
 const PEOPLE: FramePeople = {
   name: (person) => <UserUsername profileId={person} withAt={false} />,
 };
-
-function useReplayMoves() {
-  const rules = useTurnGames();
-  const presentation = useGamePresentation();
-  return (record: GameHistoryRecord): readonly GameReplayMove[] => {
-    const turns = rules.turnsForPosition(record.position);
-    const game = presentation(record.position);
-    if (
-      turns === undefined ||
-      rulesChooseTurn(turns, record.position) ||
-      turns.hands !== undefined
-    )
-      return record.moves.map((move) => ({ label: move.label }));
-    const seats = record.participants.map((participant) => ({
-      sideLabel: game.sideLabel(participant.side),
-      participant: { gameId: game.id, side: participant.side },
-    }));
-    return record.moves.map((move, index) => ({
-      label: move.label,
-      ...seats[index % seats.length],
-    }));
-  };
-}
 
 type GamePresentationAt = ReturnType<ReturnType<typeof useGamePresentation>>;
 
@@ -342,6 +319,7 @@ function RecordStudy(props: {
   );
 }
 type HistoryProps = {
+  tournaments?: boolean;
   onPlayFriends?: (() => void) | undefined;
   modeControl?: (() => JSX.Element) | undefined;
   gameId: string;
@@ -487,9 +465,13 @@ function AllowedGameHistory(props: HistoryProps): JSX.Element {
 export function GameHistory(props: HistoryProps): JSX.Element {
   const space = useSpaceRoomSessionId();
   const owner = useMyId();
-  const mode = useHistoryMode(() => props.gameId);
+  const mode = useHistoryMode(() => props.gameId, props.tournaments);
   const scope = createMemo(() =>
-    JSON.stringify([owner(), space(), mode.gameId()])
+    JSON.stringify([
+      owner(),
+      space(),
+      props.tournaments ? props.gameId : mode.gameId(),
+    ])
   );
   const decision = useSpaceDecision(
     () => space() ?? '',
@@ -511,13 +493,26 @@ export function GameHistory(props: HistoryProps): JSX.Element {
     >
       <Show when={scope()} keyed>
         {(_scope) => (
-          <AllowedGameHistory
-            onPlayFriends={props.onPlayFriends}
-            gameId={mode.gameId()}
-            modeControl={mode.control}
-            onBack={props.onBack}
-            backLabel={props.backLabel}
-          />
+          <Show
+            when={props.tournaments}
+            fallback={
+              <AllowedGameHistory
+                onPlayFriends={props.onPlayFriends}
+                gameId={mode.gameId()}
+                modeControl={mode.control}
+                onBack={props.onBack}
+                backLabel={props.backLabel}
+              />
+            }
+          >
+            <TournamentHome
+              modeControl={mode.control}
+              gameId={mode.gameId()}
+              onBack={props.onBack}
+              onPlayFriends={props.onPlayFriends}
+              review={RecordReview}
+            />
+          </Show>
         )}
       </Show>
     </DecisionGate>

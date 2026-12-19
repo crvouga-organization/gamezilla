@@ -422,6 +422,31 @@ function Feedback(props: { actions: Actions }) {
   );
 }
 
+function LiveFixture(page: {
+  route: StandingsProps;
+  model: Model;
+  actions: Actions;
+}) {
+  const { route: props, model, actions } = page;
+  return (
+    <Show
+      when={
+        actions.fixture() &&
+        actions.fixture() === model.entry()?.id &&
+        props.onPlayFriends
+      }
+    >
+      <Action
+        purpose="support"
+        scope="item"
+        label={t`Open live game`}
+        dataSet={{ testid: 'tournament-watch' }}
+        run={() => props.onPlayFriends?.()}
+      />
+    </Show>
+  );
+}
+
 export function TournamentRoute(page: { route: StandingsProps }) {
   const props = page.route;
   const model = useTournament(props);
@@ -430,7 +455,11 @@ export function TournamentRoute(page: { route: StandingsProps }) {
     <>
       <DefineSpaceTitle title={t`Tournaments`} />
       <DefineBackButton
-        label={props.view.tournament ? t`Tournaments` : t`Game history`}
+        label={
+          props.view.tournament
+            ? t`Tournaments`
+            : (props.backLabel ?? t`Game history`)
+        }
         onPress={() =>
           props.choose(props.view.tournament ? { tournament: '' } : null)
         }
@@ -451,6 +480,7 @@ export function TournamentRoute(page: { route: StandingsProps }) {
         }
       >
         <Show when={!model.entry() && actions.host() && model.available()}>
+          {props.modeControl?.()}
           <FormatChoice format={model.format()} change={model.setFormat} />
         </Show>
         <TournamentRules
@@ -460,21 +490,7 @@ export function TournamentRoute(page: { route: StandingsProps }) {
           timed={model.timed()}
         />
         <Feedback actions={actions} />
-        <Show
-          when={
-            actions.fixture() &&
-            actions.fixture() === model.entry()?.id &&
-            props.onPlayFriends
-          }
-        >
-          <Action
-            purpose="support"
-            scope="item"
-            label={t`Open live game`}
-            dataSet={{ testid: 'tournament-watch' }}
-            run={() => props.onPlayFriends?.()}
-          />
-        </Show>
+        <LiveFixture route={props} model={model} actions={actions} />
         <Competition model={model} actions={actions} me={props.myId} />
         <History model={model} route={props} />
       </Activity>

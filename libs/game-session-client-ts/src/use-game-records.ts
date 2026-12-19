@@ -187,14 +187,41 @@ function useFinishedSessions() {
   });
 }
 
-export function useGameRecords(gameId: () => string) {
+function useSpaceRecords(gameId: () => string) {
   const myId = useMyId();
   const rules = useTurnGames();
-  const finishedLocal = useFinishedSessions();
+  const spaceGames = useFinishedSessions();
   const localSetups = useSpaceRoomSelector(GameSessionSetupsAttr.from);
   const localHands = useSpaceRoomSelector(GameSessionHandsAttr.from);
-  const { ownSetups, ownHands } = usePrivateMatchData(myId);
   const bookmarks = useArchiveBookmarks(myId, gameId);
+  const localRecords = (sessions: GameSessions, gameRules: GamePositionRules) =>
+    customRecords(sessions, {
+      setups: localSetups(),
+      hands: localHands(),
+      gameRules,
+      myId: myId(),
+    });
+  const spaceRecord = (game: GameSession) =>
+    localRecords(
+      { current: game, history: [] },
+      rules.forPosition(game.fen)
+    )[0];
+  return {
+    myId,
+    rules,
+    localRecords,
+    space: { bookmarks, spaceGames, spaceRecord },
+  };
+}
+
+export function useTournamentRecords(gameId: () => string) {
+  return useSpaceRecords(gameId).space;
+}
+
+export function useGameRecords(gameId: () => string) {
+  const { myId, rules, localRecords, space } = useSpaceRecords(gameId);
+  const { bookmarks } = space;
+  const { ownSetups, ownHands } = usePrivateMatchData(myId);
   const matches = createFinishedMatches(
     myId,
     gameId,
@@ -206,12 +233,7 @@ export function useGameRecords(gameId: () => string) {
   );
   const records = createMemo(() => {
     const gameRules = rules.byId(gameId());
-    const owned = customRecords(finishedLocal(), {
-      setups: localSetups(),
-      hands: localHands(),
-      gameRules,
-      myId: myId(),
-    });
+    const owned = localRecords(space.spaceGames(), gameRules);
     const remote = matchedRecords(matches.rows(), {
       gameRules,
       setups: ownSetups.rows(),
@@ -225,18 +247,7 @@ export function useGameRecords(gameId: () => string) {
   );
   return {
     records,
-    bookmarks,
-    spaceGames: finishedLocal,
-    spaceRecord: (game: GameSession) =>
-      customRecords(
-        { current: game, history: [] },
-        {
-          setups: localSetups(),
-          hands: localHands(),
-          gameRules: rules.forPosition(game.fen),
-          myId: myId(),
-        }
-      )[0],
+    ...space,
     isLoading,
     hasMore: matches.hasMore,
     loadMore: matches.loadMore,

@@ -8,6 +8,7 @@ import {
   useGamePresentation,
   useTurnGames,
 } from '@pkgs/turn-game-client-ts/turn-games-context';
+import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { TournamentRoute } from './tournament-route';
 import type { GameHistoryRecord, useGameRecords } from './use-game-records';
@@ -17,8 +18,10 @@ import { WeeklyStandings, type WeeklyView } from './weekly-standings-view';
 export type StandingsProps = {
   onPlayFriends?: (() => void) | undefined;
   gameId: string;
+  modeControl?: (() => JSX.Element) | undefined;
   view: WeeklyView;
-  model: ReturnType<typeof useGameRecords>;
+  model: Pick<ReturnType<typeof useGameRecords>, 'spaceGames' | 'spaceRecord'>;
+  backLabel?: string | undefined;
   myId: string;
   choose: (view: WeeklyView | null) => void;
   select: (record: GameHistoryRecord) => void;
