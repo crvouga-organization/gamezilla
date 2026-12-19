@@ -11,7 +11,13 @@ export type BattleshipShipClass =
   | 'battleship'
   | 'cruiser'
   | 'submarine'
-  | 'destroyer';
+  | 'destroyer'
+  | 'escort'
+  | 'frigate'
+  | 'patrol'
+  | 'scout'
+  | 'cutter'
+  | 'launch';
 
 export type WarshipState = 'afloat' | 'sunk' | 'preview' | 'refused';
 
@@ -21,6 +27,12 @@ export const SHIP_LENGTHS: Readonly<Record<BattleshipShipClass, number>> = {
   cruiser: 3,
   submarine: 3,
   destroyer: 2,
+  escort: 2,
+  frigate: 2,
+  patrol: 1,
+  scout: 1,
+  cutter: 1,
+  launch: 1,
 };
 
 export function paintFor(state: WarshipState): ShipPaint {

@@ -1,5 +1,5 @@
 import {
-  SHIPS,
+  boardFor,
   type ShipId,
 } from '@libs/battleship-shared-ts/battleship-board';
 import type {
@@ -133,11 +133,9 @@ export function ownFleetRoster(
   const hits = new Set(
     shots.filter((shot) => shot.outcome !== 'miss').map((shot) => shot.cell)
   );
-  return SHIPS.map(({ id, length }) => {
-    const placed = fleet.find((ship) => ship.ship === id);
-    const hitCount = placed
-      ? placed.cells.filter((cell) => hits.has(cell)).length
-      : 0;
+  return fleet.map((placed) => {
+    const { ship: id, length } = placed;
+    const hitCount = placed.cells.filter((cell) => hits.has(cell)).length;
     return {
       id,
       name: shipName(id),
@@ -149,10 +147,11 @@ export function ownFleetRoster(
 }
 
 export function enemyFleetRoster(
-  shots: readonly Shot[]
+  shots: readonly Shot[],
+  mode?: string
 ): readonly FleetRosterShip[] {
   const sunk = sunkShipCells(shots);
-  return SHIPS.map(({ id, length }) => {
+  return boardFor(mode).ships.map(({ id, length }) => {
     const isSunk = sunk.has(id);
     return {
       id,
