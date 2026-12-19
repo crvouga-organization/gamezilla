@@ -134,6 +134,7 @@ jobs:
         timeout-minutes: ${{ fromJSON(steps.budget.outputs.minutes) }}
         with:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
           tools: bun node gh
           generate: runtime
       - name: Restore cached UIClip vision ONNX
@@ -309,10 +310,15 @@ jobs:
         env:
           EXPECTED: ${{ needs.ui-quality-prepare.outputs.scenarios }}
         run: |
+          report=pkgs/ui-quality-harness-ts/.cache/uiclip/report/report.json
+          jq '{totalScreens, errorCount, totalViolations, totalFixtureWarnings,
+            unique: ([.results[].key] | unique | length),
+            violations: ([.results[] | .key as $key | .violations[] | {key: $key, rule, detail}]
+              | group_by(.rule) | map({count: length, examples: .[:3]}))}' "$report"
           jq -e --argjson expected "$EXPECTED" '
             .errorCount == 0 and .totalViolations == 0 and .totalScreens == $expected and
             ([.results[].key] | unique | length) == $expected
-          ' pkgs/ui-quality-harness-ts/.cache/uiclip/report/report.json
+          ' "$report"
       - name: Update main baseline cache
         if: success() && github.ref == 'refs/heads/main' && env.UICLIP_PATTERN == '' && needs.ui-quality-shard.result == 'success'
         run: |
@@ -349,6 +355,7 @@ jobs:
     permissions:
       actions: read # download the UI report artifact for this run
       contents: write # publish comparison PNGs on the PR evidence branch
+      pull-requests: read # identify existing report comments on pull requests
       issues: write # post or update the UI report comment on the PR
     env:
       UICLIP_PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
@@ -411,9 +418,20 @@ jobs:
             head -c 54000 "$comment_file"
             printf '\n\n_CI Run: %s/%s/actions/runs/%s_\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
           } > "$body_file"
-          existing_id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$UICLIP_PR_NUMBER/comments?per_page=100" --jq "first(.[] | select(.user.login == \"github-actions[bot]\" and ((.body // \"\") | contains(\"$marker\"))) | .id) // empty")
+          cat "$body_file" >> "$GITHUB_STEP_SUMMARY"
+          comment_api() {
+            local errors="$RUNNER_TEMP/comment-errors"
+            gh api "$@" 2>"$errors" && return 0
+            cat "$errors" >&2
+            if grep -Fq 'Resource not accessible by integration (HTTP 403)' "$errors"; then
+              echo "::warning::GitHub denied PR comments. The UI report is in the job summary and report artifact." >&2
+              return 2
+            fi
+            return 1
+          }
+          existing_id=$(comment_api "repos/$GITHUB_REPOSITORY/issues/$UICLIP_PR_NUMBER/comments?per_page=100" --jq "first(.[] | select(.user.login == \"github-actions[bot]\" and ((.body // \"\") | contains(\"$marker\"))) | .id) // empty") || { [[ $? == 2 ]] && exit 0; exit 1; }
           if [[ -n "$existing_id" ]]; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existing_id" -F "body=@$body_file" > /dev/null
+            comment_api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existing_id" -F "body=@$body_file" > /dev/null || [[ $? == 2 ]]
           else
-            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$UICLIP_PR_NUMBER/comments" -F "body=@$body_file" > /dev/null
+            comment_api -X POST "repos/$GITHUB_REPOSITORY/issues/$UICLIP_PR_NUMBER/comments" -F "body=@$body_file" > /dev/null || [[ $? == 2 ]]
           fi
