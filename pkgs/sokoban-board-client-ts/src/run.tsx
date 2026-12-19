@@ -30,6 +30,7 @@ type Props = {
   readonly preference?: 'closer' | 'whole' | undefined;
   readonly feedback?: JSX.Element;
   readonly tapEnabled?: boolean;
+  readonly deadlockedCrates?: ReadonlySet<number> | undefined;
   readonly onDirection: (
     direction: TileBoardDirection,
     repeated?: boolean
@@ -71,14 +72,16 @@ function framedPiece(
 ): TileBoardPiece {
   const column = piece.column - frame.left;
   const row = piece.row - frame.top;
+  const art = piece.art ?? warehouseArt[piece.tone];
   if (
     prior?.id === piece.id &&
     prior.tone === piece.tone &&
+    prior.art === art &&
     prior.column === column &&
     prior.row === row
   )
     return prior;
-  return { ...piece, art: warehouseArt[piece.tone], column, row };
+  return { ...piece, art, column, row };
 }
 
 function hiddenGoalCount(layout: SokobanBoard, shown: BoardWindow): number {
@@ -123,8 +126,8 @@ function createView(props: Props, closer: () => boolean) {
   const tiles = createMemo(() => placePieces()(props.pieces));
   const pieces = createMemo<readonly TileBoardPiece[]>((previous) => {
     const shown = frame();
-    return sokobanPieces(board(), props.pieces).map((piece, index) =>
-      framedPiece(piece, shown, previous?.[index])
+    return sokobanPieces(board(), props.pieces, props.deadlockedCrates).map(
+      (piece, index) => framedPiece(piece, shown, previous?.[index])
     );
   });
   const hiddenGoals = createMemo(() => hiddenGoalCount(board(), frame()));

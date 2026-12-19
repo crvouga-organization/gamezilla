@@ -1,6 +1,10 @@
 import type { PuzzleEditorProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
 import { sokobanCorrections } from '@libs/sokoban-shared-ts/sokoban-definition';
 import {
+  checkSokobanBoardSolvability,
+  type SokobanBoardSolvability,
+} from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
+import {
   type SokobanBoard,
   squareName,
 } from '@libs/sokoban-shared-ts/sokoban-types';
@@ -21,10 +25,59 @@ import { useSokobanWords } from './use-sokoban-words';
 
 type Editor = ReturnType<typeof useSokobanEditor>;
 
+function SolvabilityNotice(props: {
+  solvability: SokobanBoardSolvability;
+}): JSX.Element {
+  const { t } = useLingui();
+  const detail = (): { severity: 'neutral' | 'warning'; text: string } => {
+    const result = props.solvability;
+    if (result.status === 'solvable') {
+      return {
+        severity: 'neutral',
+        text:
+          result.optimalMoves !== null
+            ? t`Solvable! Optimal: ${result.optimalMoves} moves (${result.pushes} pushes). Playtest the board to prove it.`
+            : t`Solvable in ${result.moves} moves (${result.pushes} pushes). Playtest the board to prove it.`,
+      };
+    }
+    if (result.status === 'unsolvable') {
+      const trapped =
+        result.deadlock?.crates.map((c) => squareName(c.cell)).join(', ') ?? '';
+      return {
+        severity: 'warning',
+        text:
+          trapped !== ''
+            ? t`Unsolvable: crate trapped at ${trapped}. Move it or add a goal.`
+            : t`Unsolvable: crates cannot reach every goal from this layout.`,
+      };
+    }
+    return {
+      severity: 'neutral',
+      text: t`Nothing to correct. Playtest the board to prove it.`,
+    };
+  };
+  return (
+    <Alert
+      severity={detail().severity}
+      dataSet={{
+        testid: 'sokoban-ready',
+        state: props.solvability.status,
+      }}
+    >
+      {detail().text}
+    </Alert>
+  );
+}
+
 function Feedback(props: { editor: Editor; board: SokobanBoard }) {
   const { t } = useLingui();
   const words = useSokobanWords();
   const corrections = createMemo(() => sokobanCorrections(props.board));
+  const solvability = createMemo(() =>
+    corrections().length === 0
+      ? checkSokobanBoardSolvability(props.board, { maxExpansions: 2_000 })
+      : null
+  );
   const removed = () =>
     props.editor
       .removed()
@@ -52,9 +105,9 @@ function Feedback(props: { editor: Editor; board: SokobanBoard }) {
       <Show
         when={corrections().length > 0}
         fallback={
-          <Alert severity="neutral" dataSet={{ testid: 'sokoban-ready' }}>
-            <Trans>Nothing to correct. Playtest the board to prove it.</Trans>
-          </Alert>
+          <Show when={solvability()}>
+            {(result) => <SolvabilityNotice solvability={result()} />}
+          </Show>
         }
       >
         <Alert severity="warning" dataSet={{ testid: 'sokoban-corrections' }}>

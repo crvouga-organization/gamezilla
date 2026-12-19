@@ -3,6 +3,7 @@ import {
   type PuzzlePreviewProps,
   usePuzzleLibraryNavigation,
 } from '@libs/game-puzzle-client-ts/puzzle-content-client';
+import { analyzeSokobanDeadlock } from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
 import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
 import {
   decodeSokobanPosition,
@@ -25,6 +26,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
 import { createSokobanSteering } from './create-sokoban-steering';
 import {
+  SokobanDeadlockAlert,
   type SokobanFeedback,
   SokobanLive,
   SokobanRefusal,
@@ -44,12 +46,29 @@ function steeringFeedback(
   return null;
 }
 
+function useDeadlock(props: {
+  tour: boolean;
+  board: SokobanBoard;
+  position: SokobanPosition;
+}) {
+  const report = createMemo(() =>
+    props.tour
+      ? { deadlocked: false, crates: [], kind: null }
+      : analyzeSokobanDeadlock(props.board, props.position)
+  );
+  const crates = createMemo(
+    () => new Set(report().crates.map((crate) => crate.crateIndex))
+  );
+  return { report, crates };
+}
+
 function Steering(props: {
   tour: boolean;
   board: SokobanBoard;
   position: SokobanPosition;
   disabled: boolean;
   onAction: (action: string) => void;
+  onUndo?: (() => void) | undefined;
 }): JSX.Element {
   const device = useSpaceSessionStatus();
   const active = createMemo(() => !props.tour && !device?.readOnly);
@@ -60,6 +79,7 @@ function Steering(props: {
     disabled: () => props.disabled,
     onAction: (action) => props.onAction(action),
   });
+  const deadlock = useDeadlock(props);
   const hold = holdToRepeat.use();
   const steerKey = (
     direction: Parameters<typeof steering.steer>[0],
@@ -80,6 +100,7 @@ function Steering(props: {
         words={words}
         board={props.board}
         pieces={props.position}
+        deadlockedCrates={deadlock.crates()}
         onDirection={steerKey}
         preference={boardView()}
         active={active()}
@@ -92,6 +113,11 @@ function Steering(props: {
         onTile={(index) => {
           if (stepOnTap()) steering.tap(index);
         }}
+      />
+      <SokobanDeadlockAlert
+        report={deadlock.report()}
+        disabled={props.disabled || !!device?.readOnly}
+        onUndo={props.onUndo}
       />
     </>
   );
@@ -106,6 +132,7 @@ export function SokobanPlayer(props: PuzzlePlayerProps): JSX.Element {
       state={props.state}
       disabled={props.disabled}
       onAction={props.onAction}
+      onUndo={props.onUndo}
       pathPreview={props.pathPreview}
       context={props.context}
       onReturnToLibrary={openLibrary}
@@ -182,6 +209,7 @@ export function SokobanPlayerView(
           position={value().position}
           disabled={props.disabled}
           onAction={props.onAction}
+          onUndo={props.onUndo}
         />
       )}
     </Show>
