@@ -23,21 +23,16 @@ const clients = {
 
 type Source = 'local' | 'matched' | 'missing';
 
+function settledActions(seats: WordTilesSeatCount, plays: string[]) {
+  const end = Array.from({ length: seats }, () => 9).join(',');
+  return [...plays, 'pass', 'pass', 'pass', 'pass', 'pass', `pass;end:${end}`];
+}
+
 function historyRecord(
   seats: WordTilesSeatCount,
-  plays: string[],
+  actions: string[],
   source: Source
 ) {
-  const end = Array.from({ length: seats }, () => 9).join(',');
-  const actions = [
-    ...plays,
-    'pass',
-    'pass',
-    'pass',
-    'pass',
-    'pass',
-    `pass;end:${end}`,
-  ];
   const rules = WORD_TILES_RULES[seats];
   const position = rules.replay(actions, actions.length);
   if (source === 'matched') {
@@ -60,18 +55,27 @@ function historyRecord(
 async function board(
   seats: WordTilesSeatCount,
   plays: string[],
-  source: Source = 'local'
+  source: Source = 'local',
+  ending: 'settled' | 'external' = 'settled'
 ) {
-  const record = historyRecord(seats, plays, source);
+  const settled = ending === 'settled';
+  const record = historyRecord(
+    seats,
+    settled ? settledActions(seats, plays) : plays,
+    source
+  );
   const { moves, position } = record;
   const [ply, seek] = createSignal(moves.length);
+  const [completed, setCompleted] = createSignal<boolean>();
+  const [interactive, setInteractive] = createSignal(false);
   const presentation = clients[seats].presentation;
   const Board = presentation.Board;
   const actions = record.matched
     ? moves.map((move) => present(move.action, 'resolved public action'))
     : record.actions;
+  const [history, setHistory] = createSignal(actions);
   const log = presentation.reviewPublicActions
-    ? () => actions?.slice(0, ply()) ?? []
+    ? () => history()?.slice(0, ply()) ?? []
     : undefined;
   const current = () => moves[ply() - 1];
   const sent: string[] = [];
@@ -84,9 +88,10 @@ async function board(
             <Board
               position={current()?.after ?? moves[0]?.before ?? position}
               publicActions={log}
+              completedReplay={completed() && ply() === moves.length}
               lastAction={current()?.action ?? null}
               orientation="white"
-              interactive={false}
+              interactive={interactive()}
               syncKey={0}
               testId="wt"
               setup={null}
@@ -100,9 +105,86 @@ async function board(
       </IdProvider>
     </ClockProvider>
   ));
-  await view.findByText('Final scoring');
-  return { view, sent, seek, log };
+  if (settled) await view.findByText('Final scoring');
+  else await view.findByTestId('wt-cell-h8');
+  return { view, sent, seek, log, setCompleted, setHistory, setInteractive };
 }
+
+for (const seats of [2, 3, 4] as const)
+  test(`${seats} seats review only public plays at the last move after a resignation or timeout`, async () => {
+    const plays = ['play:g8C.h8A.i8T', 'play:h9X.i9I'];
+    const replay = await board(
+      seats,
+      plays,
+      seats === 3 ? 'local' : 'matched',
+      'external'
+    );
+    const { view, seek, setCompleted, setInteractive, sent } = replay;
+    const review = () => view.queryByTestId('wt-review-scoring');
+    expect(review()).toBeNull();
+    setCompleted(false);
+    flush();
+    expect(review()).toBeNull();
+    setCompleted(true);
+    setInteractive(true);
+    flush();
+    expect(review()).toBeNull();
+    setInteractive(false);
+    flush();
+    expect(view.queryByText('Final scoring')).toBeNull();
+    expect(view.queryByTestId('wt-rack')).toBeNull();
+    fireEvent.click(view.getByTestId('wt-review-scoring'));
+    flush();
+    expect(view.getByRole('dialog').textContent).toContain(
+      'Turn 2 · Teal · 22 points'
+    );
+    expect(view.queryByTestId('wt-review-rack')).toBeNull();
+    seek(1);
+    flush();
+    expect(replay.log?.()).toEqual(plays.slice(0, 1));
+    expect(view.queryByRole('dialog')).toBeNull();
+    expect(review()).toBeNull();
+    expect(view.queryByTestId('wt-rack')).toBeNull();
+    expect(view.getByTestId('wt-cell-i9').getAttribute('data-state')).toBe(
+      'empty'
+    );
+    seek(2);
+    flush();
+    expect(review()).toBeVisible();
+    expect(view.queryByRole('dialog')).toBeNull();
+    expect(sent).toEqual([]);
+  });
+
+test('an external ending needs complete, matching public actions even on the final board', async () => {
+  const plays = ['play:g8C.h8A.i8T', 'play:h9X.i9I'];
+  const { view, setHistory, setCompleted } = await board(
+    3,
+    plays,
+    'missing',
+    'external'
+  );
+  setCompleted(true);
+  for (const log of [
+    undefined,
+    [],
+    plays.slice(0, 1),
+    ['play:g8C.h8A.i8T', 'pass'],
+    ['swap:11.0', 'pass'],
+  ]) {
+    setHistory(log);
+    flush();
+    expect(view.queryByTestId('wt-review-scoring')).toBeNull();
+    expect(view.queryByText('Final scoring')).toBeNull();
+    expect(view.queryByTestId('wt-rack')).toBeNull();
+  }
+  setHistory(plays);
+  flush();
+  fireEvent.click(view.getByTestId('wt-review-scoring'));
+  setHistory([]);
+  flush();
+  expect(view.queryByRole('dialog')).toBeNull();
+  expect(view.queryByTestId('wt-review-scoring')).toBeNull();
+});
 
 test('matched PGN alone supplies public scoring plays through the displayed turn', async () => {
   const { view, seek, log } = await board(

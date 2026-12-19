@@ -58,3 +58,27 @@ test('no review for a live board, incomplete, private, invalid or mismatched log
     ).toEqual([]);
   }
 });
+
+test('a completed replay without rack settlement requires every public action to match', () => {
+  const actions = ['play:g8C.h8A.i8T', 'play:h9X.i9I'];
+  const final = position(actions);
+  expect(final.ended).toBeNull();
+  expect(scoringPlays(final, actions)).toEqual([]);
+  expect(
+    scoringPlays(final, actions, true).map(({ ply, score }) => [
+      ply,
+      score.total,
+    ])
+  ).toEqual([
+    [2, 22],
+    [1, 10],
+  ]);
+  for (const log of [
+    [],
+    actions.slice(0, 1),
+    [...actions, 'pass'],
+    ['play:g8=11.h8=0.i8=82', 'play:h9X.i9I'],
+  ]) {
+    expect(scoringPlays(final, log, true)).toEqual([]);
+  }
+});

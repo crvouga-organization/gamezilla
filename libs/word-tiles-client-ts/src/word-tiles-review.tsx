@@ -167,12 +167,19 @@ function PlayExplorer(props: {
 }
 
 export function ScoringReview(
-  props: Pick<GameBoardProps, 'publicActions' | 'testId'> & {
+  props: Pick<
+    GameBoardProps,
+    'publicActions' | 'testId' | 'completedReplay'
+  > & {
     final: WordTilesPosition;
   }
 ) {
   const plays = createMemo(() =>
-    scoringPlays(props.final, props.publicActions?.() ?? [])
+    scoringPlays(
+      props.final,
+      props.publicActions?.() ?? [],
+      props.completedReplay
+    )
   );
   return (
     <Show when={plays().length ? plays() : null} keyed>

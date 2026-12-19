@@ -122,7 +122,7 @@ function SeatBoard(props: {
         points={points()}
         bonuses={bonuses()}
         scoring={<FinalScoring game={props} />}
-        finished={props.position.ended !== null}
+        finished={props.position.ended !== null || completedReplay(props.draft)}
         turn={turn()}
       />
     </>
@@ -345,6 +345,10 @@ function LocalActions(props: {
   );
 }
 
+function completedReplay(draft: WordTilesDraft) {
+  return draft.props.completedReplay === true && !draft.props.interactive;
+}
+
 function FinalScoring(props: {
   readonly game: { position: WordTilesPosition; draft: WordTilesDraft };
 }) {
@@ -352,7 +356,11 @@ function FinalScoring(props: {
     finalScoring(props.game.position, props.game.draft.props.lastAction)
   );
   return (
-    <Show when={props.game.position.ended}>
+    <Show
+      when={
+        props.game.position.ended !== null || completedReplay(props.game.draft)
+      }
+    >
       <Section purpose="playDetails">
         <Section purpose="scoreDetails">
           <Show when={scores().length}>
@@ -374,6 +382,7 @@ function FinalScoring(props: {
           </Show>
           <ScoringReview
             final={props.game.position}
+            completedReplay={completedReplay(props.game.draft)}
             publicActions={props.game.draft.props.publicActions}
             testId={props.game.draft.props.testId}
           />

@@ -44,6 +44,7 @@ export function WordTilesBoard(props: GameBoardProps): JSX.Element {
       simulation={props.simulation}
       position={props.position}
       publicActions={props.publicActions}
+      completedReplay={props.completedReplay}
       lastAction={props.lastAction}
       orientation={props.orientation}
       interactive={props.interactive}

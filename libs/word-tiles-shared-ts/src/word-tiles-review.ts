@@ -17,9 +17,10 @@ export type ScoringPlay = {
 
 export function scoringPlays(
   final: WordTilesPosition,
-  actions: readonly string[]
+  actions: readonly string[],
+  completedReplay = false
 ): readonly ScoringPlay[] {
-  if (!final.ended) return [];
+  if (!final.ended && !completedReplay) return [];
   let before = newPosition(final.seats, final.lexicon);
   const plays: ScoringPlay[] = [];
   for (const [index, text] of actions.entries()) {
