@@ -219,7 +219,7 @@ function event(
   };
 }
 
-export const EVENTS: readonly SyntheticPopulationEventView[] = [
+const EVENTS: readonly SyntheticPopulationEventView[] = [
   event(1, 'JoinedSpace', { spaceId: SPACE_ID }),
   event(2, 'GameStarted', { game: 'Connect Four', opponent: 'MayaK' }),
   event(3, 'DecisionSelected', { activity: 'playing', decisions: 42 }),
