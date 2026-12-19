@@ -17,7 +17,7 @@ const meta = {
   component: Restriction,
   tags: ['autodocs'],
   decorators: [withScreen],
-  parameters: { controls: { exclude: ['denial'] } },
+  parameters: { appRouter: true, controls: { exclude: ['denial'] } },
 } satisfies Meta<typeof Restriction>;
 export default meta;
 type Story = StoryObj<typeof meta>;
