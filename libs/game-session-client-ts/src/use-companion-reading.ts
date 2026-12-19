@@ -1,5 +1,8 @@
 import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
+import {
+  useGamePresentation,
+  useTurnGames,
+} from '@pkgs/turn-game-client-ts/turn-games-context';
 import type {
   CompanionWords,
   GameCompanion,
@@ -18,6 +21,7 @@ import {
   createSignal,
   untrack,
 } from 'solid-js';
+import type { AnalysisSource } from './companion-analysis';
 
 export type ReviewedGame = {
   readonly id: string;
@@ -28,6 +32,7 @@ export type ReviewedGame = {
 };
 
 export type CompanionReading = {
+  readonly analysis?: AnalysisSource | undefined;
   readonly total: number;
   readonly verdicts: readonly MoveVerdict[];
   readonly summary: CompanionWords;
@@ -75,6 +80,28 @@ function sameGame(a: ReviewedGame | null, b: ReviewedGame | null): boolean {
   return a?.id === b?.id && a?.moves.length === b?.moves.length;
 }
 
+function useLineSource(
+  subject: Accessor<ReviewedGame | null>,
+  companion: Accessor<GameCompanion | null>
+) {
+  const presentation = useGamePresentation();
+  const games = useTurnGames();
+  return createMemo((): AnalysisSource | undefined => {
+    const reviewed = subject();
+    const loaded = companion();
+    if (!reviewed || !loaded) return undefined;
+    const rules = games.turnsForPosition(reviewed.position);
+    if (!rules || rules.hands || rules.setup) return undefined;
+    return {
+      rules,
+      game: presentation(reviewed.position),
+      moves: reviewed.moves,
+      viewer: reviewed.viewer,
+      suggest: loaded.suggest,
+    };
+  });
+}
+
 export function useCompanionReading(
   game: Accessor<ReviewedGame | null>,
   startAfterMs: Accessor<number> = () => 0
@@ -112,6 +139,7 @@ export function useCompanionReading(
       stop();
     };
   });
+  const analysis = useLineSource(subject, companion);
   return createMemo(() => {
     const found = wanted();
     const loaded = companion();
@@ -119,6 +147,7 @@ export function useCompanionReading(
     const { id, moves, viewer, outcome } = found.reviewed;
     const read = verdicts();
     return {
+      analysis: analysis(),
       total: moves.length,
       verdicts: read,
       summary:

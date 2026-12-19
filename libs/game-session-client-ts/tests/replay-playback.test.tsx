@@ -1,9 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import {
-  GameReplayScreenView,
-  type GameReplayScreenViewProps,
-} from '@libs/game-session-client-ts/game-replay-screen-view';
-import { useCompanionReview } from '@libs/game-session-client-ts/use-companion-review';
+import { GameReplayScreenView } from '@libs/game-session-client-ts/game-replay-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -13,6 +9,7 @@ import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import * as clocks from './replay-clock-fixture';
+import { mountScreen } from './replay-review-fixture';
 
 afterEach(cleanup);
 
@@ -183,84 +180,6 @@ test('Home at the starting position pauses playback', () => {
   expect(screen.getByRole('button', { name: 'Play replay' })).toBeDefined();
 });
 
-function useFixtureReview(seek: (ply: number) => void) {
-  return useCompanionReview(
-    () => ({
-      total: 3,
-      summary: { message: 'Review', mood: 'calm' },
-      verdicts: [
-        {
-          ply: 1,
-          side: 'white',
-          label: 'A',
-          grade: 'mistake',
-          firstSeatShare: 0.25,
-          score: '-1',
-          accuracy: 60,
-          message: 'Try B.',
-          mood: 'calm',
-          remarks: [],
-          better: { action: 'B', label: 'B', reason: 'Block the threat.' },
-        },
-      ],
-    }),
-    () => 'fixture',
-    () => [
-      { side: 'white', name: 'Alice', you: true },
-      { side: 'black', name: 'Bob', you: false },
-    ],
-    seek
-  );
-}
-
-function mountScreen(
-  options: {
-    withReview?: boolean;
-    onExplore?: () => void;
-    players?: GameReplayScreenViewProps['players'];
-  } = {}
-) {
-  const [bookmark, setBookmark] =
-    createSignal<GameReplayScreenViewProps['bookmark']>(undefined);
-  const [time, replaceClock] = createSignal(createHarnessClock());
-  const [endedAt, end] = createSignal<string | null>(null);
-  const [ply, seek] = createSignal(0);
-  renderWithI18n(() => {
-    const companion = useFixtureReview(seek);
-    return (
-      <ClockProvider clock={time().clock} timers={time().timers}>
-        <TaskContext scope="task" viewport={{ width: 375, height: 667 }}>
-          <GameReplayScreenView
-            bookmark={bookmark()}
-            onExplore={options.onExplore}
-            reportOpen={false}
-            review={options.withReview ? companion.review() : null}
-            players={options.players ?? []}
-            outcome={null}
-            endedAt={endedAt()}
-            ply={ply()}
-            moves={[{ label: 'A' }, { label: 'B' }, { label: 'C' }]}
-            moveHeading=""
-            position={`fixture:${ply()}`}
-            board={null}
-            onSeek={seek}
-            onBack={() => undefined}
-          />
-        </TaskContext>
-      </ClockProvider>
-    );
-  });
-  const click = (id: string) => {
-    fireEvent.click(screen.getByTestId(id));
-    flush();
-  };
-  const tick = () => {
-    time().clock.advance(1200);
-    flush();
-  };
-  return { click, tick, ply, replaceClock, end, setBookmark };
-}
-
 test.each([2, 3, 4])(
   'only the final position shows the recorded clocks for %i seats',
   (count) => {
@@ -325,6 +244,32 @@ test('finding the displayed position keeps the replay paused', () => {
   expect(ply()).toBe(1);
 });
 
+test('analyzing a line pauses playback and keeps replay keys out of the dialog', () => {
+  const { click, tick, ply } = mountScreen({ withReview: true });
+  click('game-history-review-play');
+  tick();
+  expect(ply()).toBe(1);
+  click('companion-analysis-open');
+  expect(screen.getByText('fixture:1')).toBeDefined();
+  expect(screen.getByText('white perspective')).toBeDefined();
+  click('companion-analysis-flip');
+  expect(screen.getByText('black perspective')).toBeDefined();
+  tick();
+  expect(ply()).toBe(1);
+  fireEvent.keyDown(document, { key: 'ArrowRight' });
+  fireEvent.keyDown(document, { key: ' ' });
+  flush();
+  tick();
+  expect(ply()).toBe(1);
+  click('companion-analysis-close');
+  expect(screen.queryByText('fixture:1')).toBeNull();
+  tick();
+  expect(ply()).toBe(1);
+  click('game-history-review-play');
+  tick();
+  expect(ply()).toBe(2);
+});
+
 test('inspecting a better move stops replay on the suggested position', () => {
   const { click, tick, ply } = mountScreen({ withReview: true });
   click('game-history-review-play');
@@ -335,6 +280,12 @@ test('inspecting a better move stops replay on the suggested position', () => {
   tick();
   expect(ply()).toBe(0);
   expect(screen.getByRole('button', { name: 'Play replay' })).toBeDefined();
+  click('companion-review-best');
+  tick();
+  expect(ply()).toBe(1);
+  click('game-history-review-play');
+  tick();
+  expect(ply()).toBe(2);
 });
 
 test('changing the clock moves playback to the new timer and a shorter record cancels it', () => {
