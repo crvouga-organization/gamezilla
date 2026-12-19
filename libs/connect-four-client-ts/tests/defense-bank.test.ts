@@ -4,7 +4,10 @@ import {
   decodeConnectFour,
 } from '@libs/connect-four-shared-ts/connect-four';
 import { encodeConfigTag } from '@libs/connect-four-shared-ts/connect-four-config';
-import { connectFourRules as rules } from '@libs/connect-four-shared-ts/connect-four-rules';
+import {
+  connectFourBots,
+  connectFourRules as rules,
+} from '@libs/connect-four-shared-ts/connect-four-rules';
 import { defenseBank } from '../src/connect-four-defenses';
 
 const exercises = [
@@ -114,5 +117,32 @@ test.each(exercises)(
       solutions.map((token) => (tag === 'c71' ? token : tag + ':' + token))
     );
     expect(drill.play(start, 'p99:p9', 0)).toBeNull();
+  }
+);
+
+test.each(exercises)(
+  '%s computer replies after a safe defense preserve the selected board and series',
+  (tag, scores, solutions) => {
+    const drill = defenseBank.find(
+      (d) => encodeConfigTag(decodeConnectFour(d.initial()).config) === tag
+    );
+    if (!drill) throw new Error('Missing exercise ' + tag);
+    for (const token of solutions) {
+      const action = tag === 'c71' ? token : tag + ':' + token;
+      const position = drill.play(drill.initial(), action, 0);
+      if (!position) throw new Error('Missing safe alternative ' + action);
+      const legal = rules.legal(position);
+      for (const level of connectFourBots.difficulties) {
+        const reply = connectFourBots.choose(position, level, () => 0.5, null);
+        if (!reply) throw new Error('Missing response to ' + action);
+        expect(legal).toContain(reply);
+        const move = rules.play(position, reply, '', []);
+        if (!move) throw new Error('Invalid response ' + reply);
+        const after = decodeConnectFour(move.position);
+        expect(encodeConfigTag(after.config)).toBe(tag);
+        expect(after.scores).toEqual([...scores]);
+        expect(move.turn).toBe('white');
+      }
+    }
   }
 );
