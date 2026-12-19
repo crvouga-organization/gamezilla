@@ -79,6 +79,8 @@ export async function placeShipOnSetupBoard(
     const placed = !!(await rotate.attribute('data-bow'));
     await turn();
     rotatedPlacedShip = placed && !(await refusal.isVisible());
+    if (rotatedPlacedShip)
+      await chooseSetupShip(ui, board, placement.ship, keyboard);
   }
   await placeSetupBow(ui, board, placement.cell, keyboard);
   if (rotatedPlacedShip && (await refusal.isVisible())) await turn();
