@@ -17,6 +17,7 @@
     "@libs/game-menu-client-ts": "workspace:*",
     "@libs/game-puzzle-client-ts": "workspace:*",
     "@libs/how-to-play-client-ts": "workspace:*",
+    "@libs/sokoban-mechanics-shared-ts": "workspace:*",
     "@libs/sokoban-shared-ts": "workspace:*",
     "@libs/spaces-client-ts": "workspace:*",
     "@lingui/core": "catalog:",
