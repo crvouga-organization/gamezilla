@@ -16,6 +16,12 @@ const FINAL_SCORES = new Map([
 
 for (const [game, scores] of FINAL_SCORES)
   describe(game.label, () => {
+    test('the clock queue is isolated by player count', () => {
+      const capability = game.shared.capabilities.matchmaking;
+      expect(capability?.namespace).toBe(game.shared.id + '/');
+      expect(capability?.clockChoices).toBe(true);
+      expect(game.shared.turnGame.rules.sides?.length).toBe(scores.length);
+    });
     test('the known victory ends with the hand-worked scores', () => {
       const rules = game.shared.turnGame.rules;
       let position = rules.initial();

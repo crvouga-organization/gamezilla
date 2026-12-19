@@ -1,5 +1,10 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { type PublicAction, parseAction } from './word-tiles-action';
+import {
+  actionLayout,
+  formatAction,
+  type PublicAction,
+  parseAction,
+} from './word-tiles-action';
 import { cellName } from './word-tiles-board';
 import { evaluatePlacement, type PlacementScore } from './word-tiles-placement';
 import {
@@ -10,6 +15,7 @@ import {
   type WordTilesPosition,
 } from './word-tiles-position';
 import { RULESET } from './word-tiles-ruleset';
+import { challengeMode } from './word-tiles-settings';
 
 export type PlayedAction = {
   readonly position: WordTilesPosition;
@@ -98,14 +104,90 @@ function finishTurn(turn: Turn): PlayedAction | null {
   };
 }
 
-function placementLabel(score: PlacementScore, first: number): string {
+function placementLabel(
+  score: PlacementScore,
+  first: number,
+  size: number
+): string {
   const words = score.words.map((w) => w.word).join(' ');
-  return `${words} ${cellName(first)} ${score.total}`;
+  return `${words} ${cellName(first, size)} ${score.total}`;
+}
+
+type Play = Extract<PublicAction, { kind: 'place' }>;
+function proposed(
+  position: WordTilesPosition,
+  action: Play
+): PlayedAction | null {
+  if (
+    action.end !== null ||
+    action.placed.length > present(position.racks[position.turn], 'rack')
+  )
+    return null;
+  const evaluation = evaluatePlacement(
+    position.board,
+    action.placed,
+    position.ruleset
+  );
+  if (!evaluation.ok) return null;
+  const words = evaluation.score.words.map((w) => w.word).join(' ');
+  return {
+    label: words + ' ?',
+    score: null,
+    position: {
+      ...position,
+      pending: formatAction(action, position.ruleset),
+      turn: (position.turn + 1) % position.seats,
+    },
+  };
+}
+
+function adjudicate(
+  position: WordTilesPosition,
+  action: Extract<PublicAction, { kind: 'decision' }>
+): PlayedAction | null {
+  const { pending, ...base } = position;
+  const offer = parseAction(pending ?? '');
+  if (offer?.kind !== 'place') return null;
+  const turn = (position.turn + position.seats - 1) % position.seats;
+  const original = { ...base, turn };
+  if (action.decision === 'upheld') {
+    const rejected = commitTurn(original, { kind: 'pass', end: action.end });
+    return rejected ? { ...rejected, label: 'challenge upheld' } : null;
+  }
+  const played = commitTurn(original, { ...offer, end: action.end });
+  if (!played || action.decision === 'accept') return played;
+  const mode = challengeMode(position.ruleset);
+  const next = played.position;
+  const skip = mode === 'double' && next.ended === null;
+  const scores = next.scores.map((score, i) =>
+    mode === 'five' && i === turn ? score + 5 : score
+  );
+  return {
+    ...played,
+    label: played.label + ' · challenge failed',
+    position: {
+      ...next,
+      scores,
+      turn: skip ? (next.turn + 1) % next.seats : next.turn,
+    },
+  };
 }
 
 export function playAction(
   position: WordTilesPosition,
   action: PublicAction
+): PlayedAction | null {
+  if (position.ended) return null;
+  if (action.kind === 'decision') return adjudicate(position, action);
+  if (position.pending) return null;
+  if (action.kind === 'place' && challengeMode(position.ruleset) !== 'strict')
+    return proposed(position, action);
+  return commitTurn(position, action);
+}
+
+function commitTurn(
+  position: WordTilesPosition,
+  action: Exclude<PublicAction, { kind: 'decision' }>
 ): PlayedAction | null {
   if (position.ended !== null) return null;
   const mover = position.turn;
@@ -131,7 +213,11 @@ export function playAction(
     });
   }
   if (action.placed.length > rack) return null;
-  const evaluation = evaluatePlacement(position.board, action.placed);
+  const evaluation = evaluatePlacement(
+    position.board,
+    action.placed,
+    position.ruleset
+  );
   if (!evaluation.ok) return null;
   const drawn = Math.min(action.placed.length, position.bag);
   return finishTurn({
@@ -145,7 +231,8 @@ export function playAction(
     bag: position.bag - drawn,
     label: placementLabel(
       evaluation.score,
-      present(action.placed[0], 'action.placed[0]').cell
+      present(action.placed[0], 'action.placed[0]').cell,
+      Math.sqrt(position.board.length)
     ),
   });
 }
@@ -156,7 +243,12 @@ export function playEncoded(
 ): { readonly position: string; readonly played: PlayedAction } | null {
   const position = decodePosition(positionText);
   const action = parseAction(actionText);
-  if (position === null || action === null) return null;
+  if (
+    position === null ||
+    action === null ||
+    actionLayout(actionText) !== position.ruleset
+  )
+    return null;
   const played = playAction(position, action);
   return played === null
     ? null

@@ -32,3 +32,10 @@ export const confirmMoves = preferences.choice('confirm-moves', {
     { key: 'all', label: () => t`Words and passing` },
   ],
 });
+
+export const wordStrength = preferences.toggle('word-strength', {
+  title: () => t`Word strength meter`,
+  caption: () =>
+    t`Compare your candidate word against the highest score found in a quick rack search.`,
+  default: false,
+});

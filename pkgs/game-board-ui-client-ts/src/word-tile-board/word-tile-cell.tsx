@@ -117,6 +117,12 @@ function BoardCell(props: BoardCellProps): JSX.Element {
   const arrived = createBoardArrival(
     () => cell()?.state === 'committed' || cell()?.state === 'recent'
   );
+  const cursorDirection = () => {
+    const cursor = props.board.cursor;
+    return cursor !== undefined && cursor !== null && cursor.cell === cell()?.id
+      ? cursor.direction
+      : undefined;
+  };
   return (
     <span class={styles['tile']}>
       <button
@@ -130,6 +136,7 @@ function BoardCell(props: BoardCellProps): JSX.Element {
         data-arrived={arrived() || undefined}
         data-state={cell()?.state ?? 'empty'}
         data-square={cell()?.square ?? 'none'}
+        data-cursor={cursorDirection()}
         aria-label={cell()?.label}
         aria-disabled={
           !props.board.readOnly && current()?.enabled ? 'false' : 'true'

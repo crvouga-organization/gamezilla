@@ -1,9 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { PlacedLetter } from './word-tiles-action';
 import {
-  BOARD_SIZE,
   bonusSquareAt,
-  CENTER_CELL,
   cellAt,
   cellColumn,
   cellRow,
@@ -66,23 +64,30 @@ export function wordCells(
   cell: number,
   direction: Direction
 ): readonly number[] {
+  const size = Math.sqrt(board.length);
   const [dr, dc] = STEP[direction];
   const at = (n: number): number | null => {
-    const c = cellAt(cellRow(cell) + dr * n, cellColumn(cell) + dc * n);
+    const c = cellAt(
+      cellRow(cell, size) + dr * n,
+      cellColumn(cell, size) + dc * n,
+      size
+    );
     return c !== null && isOccupied(board, c) ? c : null;
   };
   let start = 0;
-  for (let step = 0; step < BOARD_SIZE && at(start - 1) !== null; step++)
-    start--;
+  for (let step = 0; step < size && at(start - 1) !== null; step++) start--;
   const cells: number[] = [];
-  for (let n = start; n < start + BOARD_SIZE && at(n) !== null; n++)
+  for (let n = start; n < start + size && at(n) !== null; n++)
     cells.push(present(at(n), 'at(n)'));
   return cells;
 }
 
-function lineOf(placed: readonly PlacedLetter[]): Direction | null {
-  const rows = new Set(placed.map((p) => cellRow(p.cell)));
-  const columns = new Set(placed.map((p) => cellColumn(p.cell)));
+function lineOf(
+  size: number,
+  placed: readonly PlacedLetter[]
+): Direction | null {
+  const rows = new Set(placed.map((p) => cellRow(p.cell, size)));
+  const columns = new Set(placed.map((p) => cellColumn(p.cell, size)));
   if (rows.size === 1) return 'across';
   return columns.size === 1 ? 'down' : null;
 }
@@ -108,10 +113,10 @@ function spanIsContiguous(
 }
 
 function scoreWord(
-  board: string,
+  { board, direction }: { board: string; direction: Direction },
   cells: readonly number[],
-  direction: Direction,
-  fresh: ReadonlySet<number>
+  fresh: ReadonlySet<number>,
+  ruleset: string
 ): ScoredWord {
   let letters = 0;
   let multiplier = 1;
@@ -120,7 +125,9 @@ function scoreWord(
     const shown = present(board[cell], 'board[cell]');
     const letter = shown.toUpperCase();
     const value = shown === letter ? letterPoints(letter) : 0;
-    const square = fresh.has(cell) ? bonusSquareAt(cell) : null;
+    const square = fresh.has(cell)
+      ? bonusSquareAt(cell, Math.sqrt(board.length), ruleset)
+      : null;
     letters += value * letterMultiplier(square);
     multiplier *= wordMultiplier(square);
     word += letter;
@@ -170,7 +177,7 @@ function geometryOf(board: string, placed: readonly PlacedLetter[]): Geometry {
   if (cells.size !== placed.length) return { refusal: 'cell taken' };
   if (placed.some((p) => isOccupied(board, p.cell)))
     return { refusal: 'cell taken' };
-  const line = lineOf(placed);
+  const line = lineOf(Math.sqrt(board.length), placed);
   if (line === null) return { refusal: 'not in one line' };
   const next = withPlaced(
     board,
@@ -179,44 +186,49 @@ function geometryOf(board: string, placed: readonly PlacedLetter[]): Geometry {
   if (!spanIsContiguous(next, placed, line))
     return { refusal: 'gap in the word' };
   if (boardIsEmpty(board)) {
-    if (!placed.some((p) => p.cell === CENTER_CELL))
+    if (!placed.some((p) => p.cell === Math.floor(board.length / 2)))
       return { refusal: 'must cover the centre' };
     return placed.length < 2
       ? { refusal: 'too short' }
       : { refusal: null, line, next };
   }
   const touches = placed.some((p) =>
-    neighbours(p.cell).some((n) => isOccupied(board, n))
+    neighbours(p.cell, Math.sqrt(board.length)).some((n) =>
+      isOccupied(board, n)
+    )
   );
   return touches ? { refusal: null, line, next } : { refusal: 'not connected' };
 }
 
 export function evaluatePlacement(
   board: string,
-  placed: readonly PlacedLetter[]
+  placed: readonly PlacedLetter[],
+  ruleset = 'r1'
 ): Evaluation {
   const geometry = geometryOf(board, placed);
   if (geometry.refusal !== null)
     return { ok: false, refusal: geometry.refusal };
-  return scoreOnBoard(geometry.next, placed, geometry.line);
+  return scoreOnBoard(geometry.next, placed, geometry.line, ruleset);
 }
 
 export function scoreGeneratedLine(
   board: string,
   placed: readonly PlacedLetter[],
-  line: Direction
+  line: Direction,
+  ruleset = 'r1'
 ): Evaluation {
-  return scoreOnBoard(withPlaced(board, placed), placed, line);
+  return scoreOnBoard(withPlaced(board, placed), placed, line, ruleset);
 }
 
 function scoreOnBoard(
   next: string,
   placed: readonly PlacedLetter[],
-  line: Direction
+  line: Direction,
+  ruleset = 'r1'
 ): Evaluation {
   const fresh = new Set(placed.map((p) => p.cell));
   const words = formedWords(next, placed, line).map(([cells, direction]) =>
-    scoreWord(next, cells, direction, fresh)
+    scoreWord({ board: next, direction }, cells, fresh, ruleset)
   );
   if (words.length === 0) return { ok: false, refusal: 'too short' };
   const bonus = placed.length === RULESET.rackSize ? RULESET.sevenTileBonus : 0;
