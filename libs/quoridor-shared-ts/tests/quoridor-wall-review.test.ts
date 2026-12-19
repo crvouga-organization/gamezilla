@@ -69,3 +69,35 @@ test('walls that leave all route lengths unchanged do not create a review', () =
   expect(game.winner).toBe(1);
   expect(wallChanges(game, line)).toEqual([]);
 });
+
+for (const [mode, line] of [
+  ['classic', classic],
+  ['hill', hill],
+] as const) {
+  test(
+    mode +
+      ' allows a recorded ending outside board play only with a complete legal log',
+    () => {
+      const actions = line.slice(0, 4);
+      const position = replayQuoridor(mode, actions);
+      expect(position.winner).toBeNull();
+      expect(wallChanges(position, actions)).toEqual([]);
+      expect(wallChanges(position, actions, true)).toEqual(
+        wallChanges(replayQuoridor(mode, line), line)
+      );
+      for (const log of [
+        undefined,
+        [],
+        line,
+        actions.slice(1),
+        [...actions].reverse(),
+      ]) {
+        expect(wallChanges(position, log, true)).toEqual([]);
+      }
+      const illegal = [actions[0] ?? '', 'z9'];
+      expect(
+        wallChanges({ ...position, actions: illegal }, illegal, true)
+      ).toEqual([]);
+    }
+  );
+}

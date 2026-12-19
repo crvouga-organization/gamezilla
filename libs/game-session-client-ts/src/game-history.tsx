@@ -136,6 +136,11 @@ function RecordBoard(props: {
       }
       position={position()}
       suggested={props.suggested}
+      completedReplay={
+        props.record.result !== 'aborted' &&
+        props.ply === props.record.moves.length &&
+        position() === props.record.position
+      }
       publicActions={reviewPublicActions(
         () => presentation(position()).reviewPublicActions,
         () => historyPublicLog(props.record),

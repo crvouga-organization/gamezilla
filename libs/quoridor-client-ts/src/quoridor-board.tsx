@@ -203,7 +203,7 @@ function BoardFooter(props: BoardControls & { precise: boolean }): JSX.Element {
     >
       <Match
         when={
-          game().winner !== null &&
+          (game().winner !== null || props.board.completedReplay) &&
           !props.board.interactive &&
           !props.board.training
         }
@@ -211,6 +211,7 @@ function BoardFooter(props: BoardControls & { precise: boolean }): JSX.Element {
         <WallReview
           game={game()}
           publicActions={props.board.publicActions}
+          completedReplay={props.board.completedReplay}
           testId={props.board.testId}
         />
       </Match>
@@ -414,6 +415,7 @@ export function createQuoridorBoard(
         testId={props.testId}
         training={props.training}
         publicActions={props.publicActions}
+        completedReplay={props.completedReplay}
         state={state}
       />
     ),

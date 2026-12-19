@@ -23,6 +23,7 @@ export type GameBoardProps = {
   readonly position: string;
   /** Recorded public actions through the displayed ply, only for boards that opt in. */
   readonly publicActions?: (() => readonly string[]) | undefined;
+  readonly completedReplay?: boolean | undefined;
   /**
    * The action that reached `position`, as the game writes it, so a board
    * can mark the last move even when it opens part-way through a game;

@@ -66,6 +66,7 @@ export type BoardViewProps = Pick<
   | 'training'
   | 'testId'
   | 'publicActions'
+  | 'completedReplay'
 > & { readonly state: BoardState };
 
 function refusalReason(props: BoardViewProps, wall: string | null): string {

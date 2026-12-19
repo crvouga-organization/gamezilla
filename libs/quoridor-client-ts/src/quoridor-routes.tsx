@@ -389,10 +389,15 @@ function WallExplorer(props: {
 }
 
 export function WallReview(
-  props: Pick<GameBoardProps, 'publicActions' | 'testId'> & { game: Quoridor }
+  props: Pick<
+    GameBoardProps,
+    'publicActions' | 'testId' | 'completedReplay'
+  > & {
+    game: Quoridor;
+  }
 ) {
   const changes = createMemo(() =>
-    wallChanges(props.game, props.publicActions?.())
+    wallChanges(props.game, props.publicActions?.(), props.completedReplay)
   );
   return (
     <Show when={changes().length ? changes() : null} keyed>

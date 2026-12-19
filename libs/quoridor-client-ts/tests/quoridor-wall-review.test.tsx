@@ -18,7 +18,12 @@ import {
 
 function mount(
   mode: 'classic' | 'hill',
-  source: 'local' | 'matched' | 'missing'
+  source: 'local' | 'matched' | 'missing',
+  options: {
+    completedPly?: number;
+    interactive?: boolean;
+    log?: readonly string[];
+  } = {}
 ) {
   const hill = mode === 'hill';
   const client = hill ? quoridorHillGameClient : quoridorGameClient;
@@ -27,7 +32,9 @@ function mount(
     hill
       ? 'd5v e5h e8 h5 e2 b5 e7 g5 e3 c5 e6 f5 e4 c6 e7 g5 e5'
       : 'd4h e6h f1 d9 g1 c9 g2 b9 g3 a9 g4 b9 g5 a9 g6 b9 g7 a9 g8 b9 g9'
-  ).split(' ');
+  )
+    .split(' ')
+    .slice(0, options.completedPly);
   const position = rules.replay(actions, actions.length);
   const moves = rules.moves(position, '', []);
   const [ply, seek] = createSignal(moves.length);
@@ -37,7 +44,7 @@ function mount(
       : actions;
   const log =
     client.presentation.reviewPublicActions && source !== 'missing'
-      ? () => history.slice(0, ply())
+      ? () => options.log ?? history.slice(0, ply())
       : undefined;
   const { clock, timers } = createHarnessClock();
   const sent: string[] = [];
@@ -47,8 +54,9 @@ function mount(
         <QuoridorBoard
           position={moves[ply() - 1]?.after ?? rules.initial()}
           publicActions={log}
+          completedReplay={ply() === options.completedPly}
           orientation="white"
-          interactive={false}
+          interactive={options.interactive ?? false}
           syncKey={0}
           testId="race"
           setup={null}
@@ -123,4 +131,47 @@ test('a finished board without public history offers no wall inspection', () => 
   const { view } = mount('classic', 'missing');
   expect(view.queryByTestId('race-review-walls')).toBeNull();
   view.unmount();
+});
+
+for (const [mode, source, wall] of [
+  ['classic', 'local', 'Wall starts above d4'],
+  ['hill', 'matched', 'Wall starts to the right of d5'],
+] as const) {
+  test(
+    mode + ' reviews a race ended before the goal only at the last replay move',
+    () => {
+      const { view, click, seek, sent } = mount(mode, source, {
+        completedPly: 3,
+      });
+      click('Review wall detours');
+      expect(view.getByRole('dialog').textContent).toContain(wall);
+      seek(2);
+      flush();
+      expect(view.queryByRole('dialog')).toBeNull();
+      expect(view.queryByTestId('race-review-walls')).toBeNull();
+      seek(3);
+      flush();
+      expect(view.getByTestId('race-review-walls')).toBeTruthy();
+      expect(sent).toEqual([]);
+      view.unmount();
+    }
+  );
+}
+
+test('live and waiting boards hide detours even with a valid wall history', () => {
+  for (const interactive of [true, false]) {
+    const { view, seek } = mount('classic', 'matched', { interactive });
+    seek(3);
+    flush();
+    expect(view.queryByTestId('race-review-walls')).toBeNull();
+    view.unmount();
+  }
+});
+
+test('an early ending requires a complete public log matching the position', () => {
+  for (const log of [[], ['d4h'], ['d4h', 'bad'], ['d4h', 'd9']]) {
+    const { view } = mount('classic', 'local', { completedPly: 2, log });
+    expect(view.queryByTestId('race-review-walls')).toBeNull();
+    view.unmount();
+  }
 });

@@ -19,10 +19,11 @@ export type WallChange = {
 
 export function wallChanges(
   final: Quoridor,
-  actions: readonly string[] | undefined
+  actions: readonly string[] | undefined,
+  completedReplay = false
 ): readonly WallChange[] {
   if (
-    final.winner === null ||
+    (final.winner === null && !completedReplay) ||
     actions?.length !== final.actions.length ||
     final.actions.some((action, index) => actions[index] !== action)
   )
