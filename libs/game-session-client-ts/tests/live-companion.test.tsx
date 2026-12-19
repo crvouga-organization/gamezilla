@@ -1,6 +1,4 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import type { FrameCompanion } from '@libs/game-session-client-ts/game-frame-view-types';
-import type { GameSessionFrameModel } from '@libs/game-session-client-ts/use-game-session-screen';
 import { useLiveCompanion } from '@libs/game-session-client-ts/use-live-companion';
 import {
   type GameSession,
@@ -10,6 +8,9 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
+import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type {
   CompanionRemark,
@@ -25,7 +26,7 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createSignal, flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -166,9 +167,13 @@ function botGame(moves: readonly string[]): GameSession {
   };
 }
 
+function rewound(revision: number, ...moves: string[]): GameSession {
+  return { ...botGame(moves), rewound: true, revision };
+}
+
 type CompanionLoad = 'loaded' | 'still loading' | 'failed to load' | 'none';
 
-function paintedScreen() {
+async function paintedScreen(game = botGame(['a', 'b'])) {
   const waiting = new Map<number, (at: number) => void>();
   let requested = 0;
   const port: FramePort = {
@@ -183,7 +188,7 @@ function paintedScreen() {
     },
   };
   return {
-    port,
+    live: await accompanied(game, {}, 'loaded', port),
     paint: (): void => {
       const due = [...waiting.values()];
       waiting.clear();
@@ -211,25 +216,28 @@ function presentationLoading(
   return presentationWith(companion);
 }
 
+function companionStorage() {
+  const storage = new KvImplInMemory();
+  const memory = async () =>
+    (await storage.get(asKeyword('companion/memory')))?.[
+      asKeyword('companion/value')
+    ];
+  return { storage, memory };
+}
+
 async function accompanied(
   initial: GameSession,
   opinions: Opinions = {},
   load: CompanionLoad = 'loaded',
   screen?: FramePort
 ) {
-  const { companion, asked, searched } = companionFixture(opinions);
+  const { companion: guide, asked, searched } = companionFixture(opinions);
   const harness = createHarnessClock();
+  const { storage, memory } = companionStorage();
   const [current, setCurrent] = createSignal(initial);
-  const model: Pick<GameSessionFrameModel, 'current' | 'mySide'> = {
-    current,
-    mySide: () => 'white',
-  };
-  let shown: Accessor<FrameCompanion | null> = () => null;
-  let pointed = (): string | null => null;
+  let live: ReturnType<typeof useLiveCompanion> | undefined;
   function Probe(): JSX.Element {
-    const live = useLiveCompanion(model);
-    shown = live.companion;
-    pointed = live.pointed;
+    live = useLiveCompanion({ current, mySide: () => 'white' });
     return null;
   }
   const games = createTurnGames([{ rules, capabilities: {} }]);
@@ -237,40 +245,117 @@ async function accompanied(
     <ClockProvider clock={harness.clock} timers={harness.timers} frame={screen}>
       <TurnGamesProvider
         rules={games}
-        presentations={[presentationLoading(companion, load)]}
+        presentations={[presentationLoading(guide, load)]}
       >
-        <Probe />
+        <KvProvider value={storage}>
+          <Probe />
+        </KvProvider>
       </TurnGamesProvider>
     </ClockProvider>
   ));
   flush();
-  for (let tick = 0; tick < 8; tick += 1) await Promise.resolve();
+  await memory();
   flush();
+  const { companion: shown, pointed } = present(live, 'live companion');
+  const companion = () => present(shown(), 'the companion');
+  const to = (game: GameSession) => {
+    setCurrent(game);
+    flush();
+  };
+  const settle = () => {
+    for (const ms of [1000, 10, 10, 10]) harness.clock.advance(ms);
+    flush();
+  };
   return {
+    memory,
+    shown,
+    pointed,
+    companion,
+    to,
+    settle,
     asked: () => asked,
     searched: () => searched,
-    line: () => present(present(shown(), 'the companion').line, 'what it says'),
-    companion: () => present(shown(), 'the companion'),
-    shown: () => shown(),
-    pointed: () => pointed(),
+    line: () => present(companion().line, 'what it says'),
     play: (...moves: readonly string[]) => {
-      setCurrent(botGame(moves));
-      flush();
-      for (const ms of [1000, 10, 10, 10]) harness.clock.advance(ms);
-      flush();
-    },
-    to: (game: GameSession) => {
-      setCurrent(game);
-      flush();
-    },
-    settle: () => {
-      for (const ms of [1000, 10, 10, 10]) harness.clock.advance(ms);
-      flush();
+      to(botGame(moves));
+      settle();
     },
   };
 }
 
 const QUIET = 'bring your pieces out';
+
+describe('taking back a turn against a bot', () => {
+  test('a revealed move stays hidden when another line reaches the same ply', async () => {
+    const live = await accompanied(botGame(['a', 'b']));
+    for (const _step of [1, 2, 3]) {
+      live.companion().onHint();
+      flush();
+    }
+    expect(live.pointed()).toBe('best');
+    live.to(rewound(1));
+    live.to(rewound(1, 'c', 'd'));
+    expect(live.pointed()).toBeNull();
+    expect(live.companion().canHint).toBe(true);
+    expect(live.line().message).toBe(QUIET);
+    live.companion().onHint();
+    flush();
+    expect(live.line().message).toBe('look for it');
+  });
+
+  test('a partial hint earns no credit for a move on another line', async () => {
+    const live = await accompanied(botGame(['a', 'b']));
+    live.companion().onHint();
+    flush();
+    live.to(rewound(1, 'c', 'd', 'best'));
+    live.settle();
+    expect(live.line().message).toBe(QUIET);
+  });
+});
+
+describe('commentary after taking back a turn', () => {
+  test('clears speech immediately and reviews the replacement at the same ply', async () => {
+    const live = await accompanied(botGame(['a', 'b']), {
+      remarks: { A: [slip('old', { cells: ['a1'] })], C: [slip('new')] },
+    });
+    live.settle();
+    expect(live.line().message).toBe('old');
+    live.to(rewound(1, 'c', 'd'));
+    expect(live.line()).toMatchObject({ message: QUIET, hushed: true });
+    expect(live.line().prompt?.focus).toBeUndefined();
+    live.settle();
+    expect(live.line()).toMatchObject({ message: 'new', move: { label: 'C' } });
+    const learned = await live.memory();
+    expect(learned).toMatchObject({
+      game: 'g1',
+      habits: { old: 1, new: 1 },
+    });
+    live.to(rewound(2, 'a', 'b'));
+    live.settle();
+    expect(live.line().message).toBe(QUIET);
+    expect(await live.memory()).toEqual(learned);
+  });
+
+  test('keeps learned habits without greeting again or recounting retained moves', async () => {
+    const live = await accompanied(botGame([]), {
+      remarks: { A: [slip('first')], C: [slip('second')] },
+    });
+    live.play('a', 'b');
+    live.play('a', 'b', 'c', 'd');
+    const learned = await live.memory();
+    expect(learned).toMatchObject({ habits: { first: 1, second: 1 } });
+    live.to(rewound(1, 'a', 'b'));
+    live.settle();
+    expect(live.line().message).toBe(QUIET);
+    live.to(rewound(1, 'a', 'b', 'e'));
+    live.settle();
+    expect(live.line().message).toBe(QUIET);
+    live.to(rewound(2, 'a', 'b'));
+    live.to(rewound(3));
+    live.settle();
+    expect(await live.memory()).toEqual(learned);
+  });
+});
 
 describe('the companion in a game against a bot', () => {
   test('greets, then settles into what to aim for, shown without being announced', async () => {
@@ -395,15 +480,20 @@ describe('asking the companion in a game against a bot', () => {
 });
 
 describe('the first tap on the hint', () => {
+  test('a pending hint cannot finish across another undo at the same position', async () => {
+    const { live, paint } = await paintedScreen(rewound(1, 'a', 'b'));
+    live.companion().onHint();
+    flush();
+    live.to(rewound(2, 'c', 'd'));
+    paint();
+    live.settle();
+    expect(live.searched()).toEqual([]);
+    expect(live.line().message).toBe(QUIET);
+  });
+
   // regression: hint-searched-before-the-tap-showed
   test('a tap on the hint is shown before the move is searched for', async () => {
-    const screen = paintedScreen();
-    const live = await accompanied(
-      botGame(['a', 'b']),
-      {},
-      'loaded',
-      screen.port
-    );
+    const { live, paint } = await paintedScreen();
     live.settle();
     live.companion().onHint();
     flush();
@@ -411,24 +501,18 @@ describe('the first tap on the hint', () => {
     live.companion().onHint();
     flush();
     expect(live.searched()).toEqual([]);
-    screen.paint();
+    paint();
     live.settle();
     expect(live.searched()).toEqual(['fixture:2']);
     expect(live.line().message).toBe('look for it');
   });
 
   test('gives up a search when the position moves on before it starts', async () => {
-    const screen = paintedScreen();
-    const live = await accompanied(
-      botGame(['a', 'b']),
-      {},
-      'loaded',
-      screen.port
-    );
+    const { live, paint } = await paintedScreen();
     live.companion().onHint();
     flush();
     live.to(botGame(['a', 'b', 'c']));
-    screen.paint();
+    paint();
     live.settle();
     expect(live.searched()).toEqual([]);
     expect(live.pointed()).toBeNull();
