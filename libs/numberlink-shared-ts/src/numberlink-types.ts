@@ -22,6 +22,18 @@ export type CellLink = readonly [Cell, Cell];
 export const WRAP_MODES = ['x', 'y', 'xy'] as const;
 export type WrapMode = (typeof WRAP_MODES)[number];
 
+export type GateDirection = 'n' | 'e' | 's' | 'w';
+
+export type CellLock = {
+  readonly cell: Cell;
+  readonly pairId: string;
+};
+
+export type DirectionalGate = {
+  readonly cell: Cell;
+  readonly direction: GateDirection;
+};
+
 export type NumberlinkDefinition = {
   readonly hex?: boolean | undefined;
   readonly wrap?: WrapMode | undefined;
@@ -29,6 +41,8 @@ export type NumberlinkDefinition = {
   readonly bridges?: readonly Cell[] | undefined;
   readonly portals?: readonly CellLink[] | undefined;
   readonly walls?: readonly CellLink[] | undefined;
+  readonly locks?: readonly CellLock[] | undefined;
+  readonly gates?: readonly DirectionalGate[] | undefined;
   readonly format: 1;
   readonly width: number;
   readonly height: number;
@@ -40,7 +54,10 @@ export type NumberlinkPath = {
   readonly pairId: string;
   readonly cells: readonly Cell[];
 };
-export type NumberlinkState = { readonly paths: readonly NumberlinkPath[] };
+export type NumberlinkState = {
+  readonly moves?: number | undefined;
+  readonly paths: readonly NumberlinkPath[];
+};
 
 export type NumberlinkAction = {
   readonly pairId: string;

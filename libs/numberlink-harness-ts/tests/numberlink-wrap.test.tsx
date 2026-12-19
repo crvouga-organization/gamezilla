@@ -150,3 +150,24 @@ test('editor lets authors toggle wrap-around edges cleanly', () => {
     view.unmount();
   }
 });
+
+test('gates announce direction and waypoints announce pair and sequence', () => {
+  const f = playWrap('NL1:A3A/B3B;gate=B1:w;lock=B@B2,B@C2,B@D2');
+  try {
+    expect(f.cell(1).getAttribute('aria-label')).toContain(
+      'One-way gate pointing west'
+    );
+    expect(f.cell(7).getAttribute('aria-label')).toContain(
+      'Waypoint 2 for pair 2'
+    );
+    expect(f.board.querySelectorAll('[data-lock]').length).toBe(3);
+    fireEvent.click(f.cell(4), { detail: 0 });
+    flush();
+    for (const i of [4, 3, 2, 1]) f.key(i, 'ArrowLeft');
+    expect(
+      f.board.querySelector('[data-gate="w"]')?.getAttribute('data-active')
+    ).toBe('true');
+  } finally {
+    f.view.unmount();
+  }
+});

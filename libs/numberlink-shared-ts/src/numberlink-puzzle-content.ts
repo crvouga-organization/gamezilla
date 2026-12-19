@@ -8,6 +8,7 @@ import type {
 import { parseNumberlinkAction } from './numberlink-action';
 import { crossroads } from './numberlink-crossroads';
 import { decodeNumberlinkDefinition } from './numberlink-definition';
+import { seams, signals } from './numberlink-routes';
 import { solveNumberlink } from './numberlink-solver';
 import { findNumberlinkSolution } from './numberlink-solver-fast';
 import {
@@ -97,12 +98,17 @@ function apply(
   const progress = memo.progress(board.value, state);
   if (!progress.valid) return { accepted: false, issues: progress.issues };
   const played = parseNumberlinkAction(action);
-  if (played !== null)
-    return stateChange(
-      memo,
-      board.value,
-      applyNumberlinkAction(board.value, progress.value, played)
-    );
+  if (played !== null) {
+    const result = applyNumberlinkAction(board.value, progress.value, played);
+    if (!result.valid) return stateChange(memo, board.value, result);
+    const moves = (progress.value.moves ?? progress.value.paths.length) + 1;
+    if (moves === result.value.paths.length)
+      return stateChange(memo, board.value, result);
+    return stateChange(memo, board.value, {
+      valid: true,
+      value: { ...result.value, moves },
+    });
+  }
   return {
     accepted: false,
     issues: [
@@ -173,7 +179,9 @@ function buildBundledWitnesses(): ReadonlyMap<
   readonly NumberlinkPath[]
 > {
   const bundled = new Map<string, readonly NumberlinkPath[]>();
-  for (const puzzle of crossroads.puzzles) {
+  for (const puzzle of [crossroads, signals, seams].flatMap(
+    (pack) => pack.puzzles
+  )) {
     if (!puzzle.witness?.length) continue;
     const paths = puzzle.witness
       .map(parseBundledPath)
@@ -300,14 +308,17 @@ function statistics(
   if (!board.valid) return {};
   const progress = memo.progress(board.value, state);
   if (!progress.valid) return {};
+  const coveredCells = progress.value.paths.reduce(
+    (total, path) => total + path.cells.length,
+    0
+  );
+  const totalCells = slots(board.value);
   return {
+    fillPercent: Math.floor((100 * coveredCells) / totalCells),
     connectedPairs: connectedPairs(board.value, progress.value).length,
     totalPairs: board.value.pairs.length,
-    coveredCells: progress.value.paths.reduce(
-      (total, path) => total + path.cells.length,
-      0
-    ),
-    totalCells: slots(board.value),
+    coveredCells,
+    totalCells,
   };
 }
 
@@ -316,8 +327,18 @@ function createNumberlinkPuzzleContent(): PuzzleContent {
   const witnesses = createWitnessStore();
   return {
     rulesVersion: 1,
-    starterPacks: [crossroads],
+    starterPacks: [crossroads, signals, seams],
     history: 'snapshots',
+    moveTarget: (definition, state) => {
+      const board = memo.board(definition);
+      if (!board.valid) return null;
+      const saved = memo.progress(board.value, state);
+      if (!saved.valid) return null;
+      return {
+        moves: Math.max(saved.value.moves ?? 0, saved.value.paths.length),
+        optimalMoves: board.value.pairs.length,
+      };
+    },
     rules: {
       validateDefinition: (definition) => validation(memo.board(definition)),
       initial: (definition) => {

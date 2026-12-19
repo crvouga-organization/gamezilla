@@ -1,4 +1,5 @@
 import type { PuzzleEditorProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
+import { canGenerate } from '@libs/numberlink-shared-ts/numberlink-generate';
 import type {
   EndpointPair,
   NumberlinkDefinition,
@@ -13,7 +14,7 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { Confirmation } from '@pkgs/ui-semantic-client-ts/semantic-surface';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+import { useCreateId, useRandom } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { NumberlinkPlacementTarget } from './numberlink-placement-target';
@@ -126,8 +127,17 @@ function BoardSettings(props: {
   disabled: boolean;
 }): JSX.Element {
   const { t } = useLingui();
+  const random = useRandom();
   return (
     <>
+      <Show when={canGenerate(props.board)}>
+        <Action
+          purpose="alternative"
+          label={t`Generate random puzzle`}
+          disabled={props.disabled}
+          run={() => props.editor.generate(random)}
+        />
+      </Show>
       <Quantity
         meaning="count"
         label={t`Columns`}
@@ -246,6 +256,7 @@ function EditorTools(props: {
       <TerrainTools
         controls={props.editor.tools}
         board={props.board}
+        selectedLabel={props.editor.pair()?.label}
         disabled={props.disabled}
       />
       <Show when={props.editor.tools.tool() === 'pair'}>

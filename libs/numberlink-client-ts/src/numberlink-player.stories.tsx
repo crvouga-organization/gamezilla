@@ -3,6 +3,7 @@ import {
   type StoryPackPuzzle,
 } from '@libs/game-puzzle-client-ts/content-attempt-story.example';
 import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
+import { seams, signals } from '@libs/numberlink-shared-ts/numberlink-routes';
 import type { JSX } from '@solidjs/web';
 import { createSignal, untrack } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -245,6 +246,14 @@ function DrawPathsAttempt(props: {
   return (
     <StoryPackAttempt
       puzzle={props.puzzle}
+      moveTarget={numberlinkPuzzleContent.moveTarget?.(
+        props.args.definition,
+        state()
+      )}
+      complete={numberlinkPuzzleContent.rules.complete(
+        props.args.definition,
+        state()
+      )}
       figures={figures(props.args.definition, state())}
       player={
         <NumberlinkPlayer
@@ -385,3 +394,25 @@ export const WarpsTorus: Story = {
     definition: 'NL1:1AB2/5/C3C/2D1D/1AB2;wrap=xy',
   },
 };
+
+function routeStory(pack: typeof signals, index: number): Story {
+  const entry = pack.puzzles[index];
+  if (!entry) throw new Error('Missing route lesson');
+  const puzzle = {
+    title: entry.title,
+    difficulty: entry.difficulty,
+    description: entry.description,
+    pack: {
+      title: pack.title,
+      position: index + 1,
+      total: pack.puzzles.length,
+    },
+  };
+  return {
+    args: { definition: entry.definition },
+    render: (args) => <DrawPathsAttempt puzzle={puzzle} args={args} />,
+  };
+}
+export const Westbound: Story = routeStory(signals, 0);
+export const ThreeDiamonds: Story = routeStory(signals, 1);
+export const DoubleJump: Story = routeStory(seams, 3);

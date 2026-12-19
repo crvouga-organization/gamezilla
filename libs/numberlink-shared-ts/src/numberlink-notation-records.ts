@@ -1,6 +1,9 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type {
   Cell,
+  CellLock,
+  DirectionalGate,
+  GateDirection,
   NumberlinkIssue,
   Validation,
   WrapMode,
@@ -17,6 +20,8 @@ export type NumberlinkRecord =
       readonly links: readonly (readonly [Cell, Cell])[];
     }
   | { readonly kind: 'bridge'; readonly cells: readonly Cell[] }
+  | { readonly kind: 'lock'; readonly locks: readonly CellLock[] }
+  | { readonly kind: 'gate'; readonly gates: readonly DirectionalGate[] }
   | { readonly kind: 'cover'; readonly value: 'pairs' }
   | { readonly kind: 'item'; readonly items: readonly NotationItem[] }
   | { readonly kind: 'players'; readonly count: number }
@@ -169,6 +174,67 @@ function parseWalls(
   return { valid: true, value: { kind: 'walls', links } };
 }
 
+const PAIR_LETTER_TOKEN = /^[A-Za-z]$/;
+
+function parseGateDirection(value: string): GateDirection | null {
+  if (value === 'n' || value === 'e' || value === 's' || value === 'w')
+    return value;
+  return null;
+}
+
+function parseLocks(
+  value: string,
+  board: RecordBoard
+): Validation<NumberlinkRecord> {
+  const entries = value.split(',').map((entry) => entry.split('@'));
+  if (
+    entries.some(
+      (entry) =>
+        entry.length !== 2 ||
+        !PAIR_LETTER_TOKEN.test(present(entry[0], 'entry[0]'))
+    )
+  )
+    return refuse('lock: write each waypoint as pair@cell, such as A@B2.');
+  const cells = freeCells(
+    'lock',
+    entries.map((entry) => present(entry[1], 'entry[1]')),
+    board
+  );
+  if (!cells.valid) return cells;
+  const locks = cells.value.map((cell, index) => ({
+    cell,
+    pairId: present(present(entries[index], 'entries[index]')[0], 'pairId'),
+  }));
+  return { valid: true, value: { kind: 'lock', locks } };
+}
+
+function parseGates(
+  value: string,
+  board: RecordBoard
+): Validation<NumberlinkRecord> {
+  const entries = value.split(',').map((entry) => entry.split(':'));
+  const directions = entries.map((entry) =>
+    entry.length === 2
+      ? parseGateDirection(present(entry[1], 'entry[1]'))
+      : null
+  );
+  if (directions.some((dir) => dir === null))
+    return refuse(
+      'gate: write each gate as cell:dir (n, e, s or w), such as B2:e.'
+    );
+  const cells = freeCells(
+    'gate',
+    entries.map((entry) => present(entry[0], 'entry[0]')),
+    board
+  );
+  if (!cells.valid) return cells;
+  const gates = cells.value.map((cell, index) => ({
+    cell,
+    direction: present(directions[index], 'direction'),
+  }));
+  return { valid: true, value: { kind: 'gate', gates } };
+}
+
 function parseWrap(value: string): Validation<NumberlinkRecord> {
   if (value === 'x' || value === 'y' || value === 'xy')
     return { valid: true, value: { kind: 'wrap', value } };
@@ -207,6 +273,8 @@ const RECORD_PARSERS: ReadonlyMap<string, RecordParser> = new Map<
   ['item', parseItems],
   ['teleport', parseTeleports],
   ['bridge', parseBridge],
+  ['lock', parseLocks],
+  ['gate', parseGates],
 ]);
 
 function parseRecord(
@@ -259,6 +327,19 @@ function recordValue(record: NumberlinkRecord): string {
     return record.cells.map(formatNotationCell).join(',');
   if (record.kind === 'teleport')
     return record.links.flat().map(formatNotationCell).join(',');
+  return markerValue(record);
+}
+function markerValue(
+  record: Extract<NumberlinkRecord, { kind: 'lock' | 'gate' | 'item' }>
+): string {
+  if (record.kind === 'lock')
+    return record.locks
+      .map((lock) => `${lock.pairId}@${formatNotationCell(lock.cell)}`)
+      .join(',');
+  if (record.kind === 'gate')
+    return record.gates
+      .map((gate) => `${formatNotationCell(gate.cell)}:${gate.direction}`)
+      .join(',');
   return record.items
     .map((item) => `${item.kind}@${formatNotationCell(item.cell)}`)
     .join(',');

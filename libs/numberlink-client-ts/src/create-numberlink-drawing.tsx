@@ -76,7 +76,14 @@ function planStraightStroke(
 ) {
   if (move || !stroke.native || action?.cells.length !== 1) return [];
   const board = ports.definition();
-  if (board.hex || board.wrap || board.portals?.length || board.bridges?.length)
+  if (
+    board.hex ||
+    board.wrap ||
+    board.portals?.length ||
+    board.bridges?.length ||
+    board.locks?.length ||
+    board.gates?.length
+  )
     return [];
   return straightCells(board, ports.state(), action);
 }
@@ -205,7 +212,7 @@ function commitIfChanged(ports: DrawingPorts, action: NumberlinkAction): void {
   const next = applyNumberlinkAction(ports.definition(), ports.state(), action);
   if (
     next.valid &&
-    JSON.stringify(next.value) !== JSON.stringify(ports.state())
+    JSON.stringify(next.value.paths) !== JSON.stringify(ports.state().paths)
   )
     ports.onAction(action);
 }

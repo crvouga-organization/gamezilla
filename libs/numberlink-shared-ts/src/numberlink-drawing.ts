@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { waypointAllows } from './numberlink-special-tiles';
 import {
   allowsStep,
   forcedExit,
@@ -98,6 +99,13 @@ export function reachedEndPlace(
   return drawing.cells.some((cell) => sameCell(cell, at)) ? 'stroke' : 'beyond';
 }
 
+function validTarget(
+  board: NumberlinkDefinition,
+  last: Cell | undefined,
+  to: Cell
+): last is Cell {
+  return last !== undefined && inBounds(board, to) && !sameCell(last, to);
+}
 function extendOneCell(
   definition: NumberlinkDefinition,
   drawing: NumberlinkAction,
@@ -105,8 +113,7 @@ function extendOneCell(
 ): DrawingMove {
   const unchanged: DrawingMove = { drawing, outcome: 'unchanged' };
   const last = drawing.cells.at(-1);
-  if (last === undefined || !inBounds(definition, to) || sameCell(last, to))
-    return unchanged;
+  if (!validTarget(definition, last, to)) return unchanged;
   const visited = drawing.cells.findIndex((cell) => sameCell(cell, to));
   if (visited >= 0)
     return {
@@ -118,6 +125,8 @@ function extendOneCell(
     };
   if (!touching(definition, last, to)) return unchanged;
   if (!allowsStep(definition, drawing.cells.at(-2), last, to))
+    return { drawing, outcome: 'blocked' };
+  if (!waypointAllows(definition, drawing.pairId, drawing.cells, to))
     return { drawing, outcome: 'blocked' };
   if (
     definition.pairs.some(
