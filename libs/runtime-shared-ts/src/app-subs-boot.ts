@@ -108,6 +108,7 @@ export const SURFACED_MUTATION_NAMES: readonly string[] = [
   'playMultiplayerMove',
   'requestPersonalDataExport',
   'resignMultiplayer',
+  'reviewReport',
   'sendFriendRequest',
   'settleMultiplayerClock',
   'startPuzzleImport',
