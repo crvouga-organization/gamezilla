@@ -10,7 +10,7 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
 import type { MultiplayerGame } from './game-state';
-import { matchChoiceOf } from './match-choice';
+import { matchChoiceOf, matchPresetPosition } from './match-choice';
 import { scheduleMultiplayerDeadline } from './multiplayer-deadline';
 import { dealMultiplayerHands } from './multiplayer-hands';
 import { scheduleMultiplayerNotices } from './multiplayer-notices';
@@ -74,12 +74,9 @@ function startingPosition(
   gameRules: GamePositionRules,
   simulation: RegisteredSimulation | undefined
 ): string {
-  return (
-    input.initialPosition ??
-    (simulation === undefined
-      ? gameRules.initial()
-      : simulation.codec.encode(simulation.initialize(input.id)))
-  );
+  return simulation === undefined
+    ? gameRules.initial()
+    : simulation.codec.encode(simulation.initialize(input.id));
 }
 
 function requireRecognizedPosition(
@@ -137,7 +134,10 @@ function buildInitialMultiplayerGame(
   const turns = rules.turnsForPosition(gameRules.initial()) !== undefined;
   const timed = turns && timeControlOf(input.timeControl) !== null;
   const ms = timed ? startingMs(input.timeControl) : null;
-  const position = startingPosition(input, gameRules, simulation);
+  const position =
+    input.initialPosition ??
+    matchPresetPosition(rules, input.timeControl) ??
+    startingPosition(input, gameRules, simulation);
   requireRecognizedPosition(position, gameRules, simulation);
   return {
     id: input.id,

@@ -1,6 +1,8 @@
 @domain:battleship
 Feature: Sink ships and win Battleship
   When Alice hits Bob's ships, she wants each ship to sink on its last cell and the fifth sinking to win, so the game is over exactly when Bob's fleet is gone.
+  With no touching enabled, a sunk hull clears adjacent water including diagonals.
+  These deductions are not shots. Targets already queued in the same Salvo still resolve.
 
   Background:
     Given Alice and Bob have started Battleship
