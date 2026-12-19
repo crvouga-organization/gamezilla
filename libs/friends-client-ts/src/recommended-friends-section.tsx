@@ -5,14 +5,17 @@ import {
 } from '@libs/friends-shared-ts/recommended-friends-query';
 import { sendFriendRequestMutation } from '@libs/friends-shared-ts/send-friend-request-mutation';
 import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { placeText, usernameLabel } from '@libs/moderation-shared-ts/display';
+import { usernameLabel } from '@libs/moderation-shared-ts/display';
 import { DeviceAvatar } from '@libs/profile-client-ts/device-avatar';
 import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { queryRegion } from '@pkgs/sync-engine-client-ts/query-region';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Action,
+  useOutcome,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
   Collection,
   Entry,
@@ -25,16 +28,11 @@ import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { FriendRequestSentTag } from './friend-action-status-renderers';
+import { useOutgoingFriendRequests } from './use-friend-requests';
 
 function useReasonLabel(): (reason: FriendRecommendationReason) => string {
   const { t } = useLingui();
-  const moderation = useModeration();
   return (r) => {
-    const place = () => placeText(moderation(), r.label, r.code);
-    const inPlace = (fallback: string) => {
-      const name = place();
-      return name === null ? fallback : t`In ${name}`;
-    };
     const map: Record<FriendRecommendationReason['code'], () => string> = {
       mutual_friends: () =>
         (r.count ?? 1) === 1
@@ -42,10 +40,10 @@ function useReasonLabel(): (reason: FriendRecommendationReason) => string {
           : t`${String(r.count ?? 1)} mutual friends`,
       played_together: () => t`Played together`,
       shared_space: () => t`Shared a space`,
-      nearby: () => t`${String(r.count ?? 0)} km away`,
-      same_city: () => inPlace(t`Same city`),
-      same_region: () => inPlace(t`Same region`),
-      same_country: () => inPlace(t`Same country`),
+      nearby: () => '',
+      same_city: () => '',
+      same_region: () => '',
+      same_country: () => '',
       same_play_style: () => t`Similar play style`,
     };
     return map[r.code]();
@@ -64,7 +62,8 @@ export function RecommendedFriendCard(props: {
   const moderation = useModeration();
   const name = () =>
     usernameLabel(moderation(), props.person.username, props.person.userId);
-  const why = (): string => props.person.reasons.map(label).join(' · ');
+  const why = (): string =>
+    props.person.reasons.map(label).filter(Boolean).join(' · ');
   return (
     <Entry
       behavior="perform"
@@ -143,20 +142,45 @@ export function RecommendedFriendsSection(): JSX.Element {
   const query = createQuery(recommendedFriends, () => ({ limit: 8 }));
   const region = createMemo(() => queryRegion(query(), (val) => val));
   const mutations = useMutationClient();
+  const outcome = useOutcome();
+  const { t } = useLingui();
   const createId = useCreateId();
-  const [sentIds, setSentIds] = createSignal<ReadonlySet<string>>(new Set());
+  const outgoing = useOutgoingFriendRequests();
+  const [sending, setSending] = createSignal<ReadonlySet<string>>(new Set());
+  const sentIds = createMemo(
+    () => new Set([...sending(), ...outgoing.requests().map((r) => r.toUserId)])
+  );
 
   const items = (): readonly RecommendedFriend[] => {
     const r = region();
     return r.kind === 'ready' ? r.values.recommendations : [];
   };
 
-  const onAdd = (userId: string) => {
-    setSentIds((prev) => new Set([...prev, userId]));
-    void mutations.mutate(sendFriendRequestMutation, {
-      requestId: createId(),
-      toUserId: userId,
+  const showRequestFailure = () => {
+    outcome({
+      result: 'failed',
+      message: t`Couldn't send that friend request. Try again later.`,
     });
+  };
+
+  const onAdd = async (userId: string) => {
+    if (sentIds().has(userId)) return;
+    setSending((prev) => new Set([...prev, userId]));
+    try {
+      const result = await mutations.mutate(sendFriendRequestMutation, {
+        requestId: createId(),
+        toUserId: userId,
+      });
+      if (!result.ok) showRequestFailure();
+    } catch {
+      showRequestFailure();
+    } finally {
+      setSending((prev) => {
+        const next = new Set(prev);
+        next.delete(userId);
+        return next;
+      });
+    }
   };
 
   return (
@@ -164,7 +188,7 @@ export function RecommendedFriendsSection(): JSX.Element {
       people={items()}
       sentIds={sentIds()}
       onOpen={(userId) => router.push(`/profile/user/${userId}`)}
-      onAdd={onAdd}
+      onAdd={(userId) => void onAdd(userId)}
     />
   );
 }

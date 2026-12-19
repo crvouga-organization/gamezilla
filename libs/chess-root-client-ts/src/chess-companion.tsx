@@ -73,6 +73,8 @@ function reviewChess(request: ReviewRequest): GameReviewer {
         firstSeatShare: verdict.whiteShare,
         score: verdict.score,
         accuracy: verdict.accuracy,
+        phase: verdict.phase,
+        centipawnLoss: verdict.centipawnLoss,
         better: betterThan(verdict),
         message: words.comment(verdict),
         mood: words.mood(verdict),

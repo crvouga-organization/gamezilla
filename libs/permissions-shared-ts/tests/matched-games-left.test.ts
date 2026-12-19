@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { matchedGamesLeftShown } from '@libs/permissions-shared-ts/matched-game-allowance';
+import {
+  decideMatchedGameAllowance,
+  matchedGamesLeftShown,
+} from '@libs/permissions-shared-ts/matched-game-allowance';
 import {
   DEFAULT_PERMISSION_POLICY,
   GUEST_MATCHED_GAMES_PER_DAY,
@@ -17,7 +20,7 @@ const POLICY = policyAt(DEFAULT_PERMISSION_POLICY, NOW);
 const GUEST = resolveSubject(POLICY, { auth: 'anonymous', membership: 'none' });
 const ACCOUNT = resolveSubject(POLICY, {
   auth: 'verified',
-  membership: 'none',
+  membership: 'active',
 });
 
 function begun(today: number, earlier: number): readonly string[] {
@@ -55,9 +58,9 @@ describe('matched games left today', () => {
     );
   });
 
-  test('an account is never told how many matched games are left', () => {
+  test('a Plus member is never told how many matched games are left', () => {
     assertProperty(
-      'an account is never told how many matched games are left',
+      'a Plus member is never told how many matched games are left',
       fc.property(counts, ({ today, earlier }) => {
         expect(
           matchedGamesLeftShown(POLICY, ACCOUNT, {
@@ -68,4 +71,23 @@ describe('matched games left today', () => {
       })
     );
   });
+});
+
+test('a verified reward extends only the free daily allowance by exactly three games', () => {
+  const free = resolveSubject(POLICY, { auth: 'verified', membership: 'none' });
+  const rewards = [
+    { amount: 3, consumed_at: MIDNIGHT },
+    { amount: 3, consumed_at: MIDNIGHT - 1 },
+  ];
+  for (const today of [14, 15, 16, 17, 18, 19]) {
+    const at = { startedAt: begun(today, 7), nowMs: NOW, rewards };
+    expect(decideMatchedGameAllowance(POLICY, free, at).allowed).toBe(
+      today < 18
+    );
+    expect(decideMatchedGameAllowance(POLICY, GUEST, at).allowed).toBe(false);
+    expect(decideMatchedGameAllowance(POLICY, ACCOUNT, at).allowed).toBe(true);
+    expect(matchedGamesLeftShown(POLICY, free, at)?.left ?? 0).toBe(
+      today >= 15 && today < 18 ? 18 - today : 0
+    );
+  }
 });

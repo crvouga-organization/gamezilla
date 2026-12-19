@@ -4,6 +4,7 @@ import {
   type Quoridor,
   quoridorCell,
   quoridorCellName,
+  quoridorCenter,
   quoridorDistance,
   quoridorGoal,
   quoridorWall,
@@ -69,9 +70,10 @@ function describeWall(game: Quoridor, choice: QuoridorEvaluation): string {
   );
   const delay = Math.max(...delays);
   if (delay === 0)
-    return t`This wall leaves every rival’s shortest path unchanged.`;
+    return t`This wall spent a reserve without lengthening any rival’s shortest path.`;
   const pawn = quoridorCellName(
-    present(game.pawns[delays.indexOf(delay)], 'slowed pawn')
+    present(game.pawns[delays.indexOf(delay)], 'slowed pawn'),
+    game.size
   );
   const own =
     present(choice.routes[game.turn], 'own route') -
@@ -84,10 +86,14 @@ function describeWall(game: Quoridor, choice: QuoridorEvaluation): string {
 function explain(game: Quoridor, choice: QuoridorEvaluation): string {
   if (choice.action === 'pass')
     return t`No pawn move or wall is legal. Passing is the only option.`;
-  if (choice.win)
+  if (choice.win) {
+    const hillCell = quoridorCellName(quoridorCenter(game.size), game.size);
     return game.mode === 'hill'
-      ? t`That takes the hill on e5.`
-      : t`That reaches the far row and wins the race.`;
+      ? t`That takes the hill on ${hillCell}.`
+      : game.mode === 'four'
+        ? t`That reaches the opposite edge and wins the race.`
+        : t`That reaches the far row and wins the race.`;
+  }
   const reply = choice.winningReply;
   if (reply) return t`The next player can win immediately on ${reply}.`;
   const next = (game.turn + 1) % game.pawns.length;
@@ -95,21 +101,34 @@ function explain(game: Quoridor, choice: QuoridorEvaluation): string {
     quoridorGoal(game, next, cell)
   );
   if (danger !== undefined) {
-    const cell = quoridorCellName(danger);
-    return t`That closes the winning route to ${cell}.`;
+    const cell = quoridorCellName(danger, game.size);
+    return t`That blocks the immediate win on ${cell}.`;
   }
-  const cell = quoridorCell(choice.action);
+  const cell = quoridorCell(choice.action, game.size);
   if (cell === null) return describeWall(game, choice);
   const start = present(game.pawns[game.turn], 'starting pawn');
   const remaining = present(choice.routes[game.turn], 'own route');
-  if (!quoridorConnected(game.walls, start, cell))
+  if (!quoridorConnected(game.walls, start, cell, game.size))
     return t`The jump gets past the neighboring pawn. Count the steps left before spending a wall.`;
   if (remaining === 1)
     return t`Only one step remains if the route stays clear.`;
   return t`The shortest route from here takes ${remaining} steps before jumps.`;
 }
 
-function verdict(
+function routeScore(choice: QuoridorEvaluation) {
+  const [south, ...rivals] = choice.routes;
+  const margin = Math.min(...rivals) - present(south, 'South route');
+  const delta = margin > 0 ? '+' + String(margin) : String(margin);
+  return Math.abs(margin) === 1
+    ? t`South ${delta} step`
+    : t`South ${delta} steps`;
+}
+
+function reviewMood(regret: boolean, played: QuoridorEvaluation) {
+  return regret ? 'concerned' : played.win ? 'delighted' : 'pleased';
+}
+
+export function quoridorVerdict(
   game: Quoridor,
   action: string,
   ply: number
@@ -121,15 +140,18 @@ function verdict(
   const loss = best.score - played.score;
   const grade = choices.length === 1 ? 'forced' : classify(best, played, loss);
   const regret = isRegretted(grade);
-  const message = explain(game, played);
-  const mood = regret ? 'concerned' : played.win ? 'delighted' : 'pleased';
+  const message =
+    grade === 'miss'
+      ? t`Missed win on ${best.action}. ${explain(game, played)}`
+      : explain(game, played);
+  const mood = reviewMood(regret, played);
   return {
     ply,
     side: present(QUORIDOR_SIDES[game.turn], 'side'),
     label: label(action),
     grade,
     firstSeatShare: firstSeatShare(game, played),
-    score: '',
+    score: routeScore(played),
     accuracy: Math.round(100 * Math.exp(-loss / 5)),
     better: regret
       ? {
@@ -179,7 +201,7 @@ export const quoridorCompanion: GameCompanion = {
         const move = moves[ply];
         if (!move) return null;
         ply++;
-        return verdict(
+        return quoridorVerdict(
           decodeQuoridor(move.before),
           move.action ?? move.label,
           ply

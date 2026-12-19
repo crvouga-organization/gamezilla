@@ -18,6 +18,11 @@ function definition(rules: (typeof WORD_TILES_RULES)[2]) {
     capabilities: {
       'vs-human': {},
       'vs-bot': { bots: wordTilesBots },
+      matchmaking: {
+        namespace: rules.id + '/',
+        clockChoices: true as const,
+        notice: NOTICE,
+      },
       history: { record: wordTilesRecord },
     },
     turnAutomation: wordTilesAutomation,

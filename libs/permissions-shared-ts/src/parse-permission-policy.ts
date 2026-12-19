@@ -33,12 +33,16 @@ function coerceJsonValue(value: unknown): unknown {
   }
 }
 
-export function parsePermissionPolicy(
-  raw: unknown
-): PermissionPolicy<AppPolicyKey, AppLimit> {
-  const result = parsePolicy(coerceJsonValue(raw), {
+export function validatePermissionPolicy(raw: unknown) {
+  return parsePolicy(coerceJsonValue(raw), {
     isPermission: isPolicyKey,
     isLimit: isAppLimit,
   });
+}
+
+export function parsePermissionPolicy(
+  raw: unknown
+): PermissionPolicy<AppPolicyKey, AppLimit> {
+  const result = validatePermissionPolicy(raw);
   return result.ok ? result.policy : DEFAULT_PERMISSION_POLICY;
 }

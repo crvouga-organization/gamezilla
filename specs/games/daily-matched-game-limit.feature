@@ -1,6 +1,6 @@
 @domain:games
-Feature: The daily matched game allowance for guests
-  When a guest wants another opponent, they want to play freely and know
+Feature: The daily matched game allowance
+  When a person wants another opponent, they want to play freely and know
   before the limit how to keep playing, so the limit never costs them a game
   they began. The limit is one matched game allowance for every game offering matched
   games, so its rule about another game applies when at least two games offer
@@ -58,7 +58,7 @@ Feature: The daily matched game allowance for guests
       When Alice opens finding an opponent
       Then Alice keeps her matched game with Bob
 
-  Rule: A guest is shown how many matched games remain today only when 3 or fewer do
+  Rule: A person is shown how many matched games remain today only when 3 or fewer do
 
     Scenario: A guest with 3 matched games left today is shown them
       Given Alice is a guest who has started 7 matched games today
@@ -78,10 +78,41 @@ Feature: The daily matched game allowance for guests
       When Alice seeks an opponent for the game
       Then Alice can stop seeking an opponent
 
-  Rule: Accounts have no daily matched game limit
-    No counter-example: a guest past today's matched game allowance is the first rule's refusal.
+  Rule: Free accounts get 15 matched games each UTC day before ad rewards
+
+    Scenario: A free account at the daily limit cannot start another search
+      Given Alice has a free account that started 15 matched games today
+      When Alice seeks an opponent for the game
+      Then Alice is told no new matched game can start because today's matched game allowance is used
+      And Alice is not waiting for an opponent
 
     Scenario: A free account seeks an opponent after many matched games today
-      Given Alice has a free account that started 10 matched games today
+      Given Alice has a free account that started 14 matched games today
       When Alice seeks an opponent for the game
       Then Alice can stop seeking an opponent
+
+  Rule: Each ad reward adds three matched games until midnight UTC
+    A free account can choose another ad whenever the last start is used.
+    Every device shares the same allowance across all games. The day of
+    the original offer and the confirmed completion must be the same.
+    An ad reward never changes puzzle starts or the unfinished game limit.
+
+    Scenario: One ad reward covers the eighteenth matched game
+      Given Alice has a free account that started 17 matched games today
+      And Alice earned an ad reward today
+      When Alice seeks an opponent for the game
+      Then Alice can stop seeking an opponent
+
+    Scenario: A second ad reward is needed after eighteen matched games
+      Given Alice has a free account that started 18 matched games today
+      And Alice earned an ad reward today
+      When Alice seeks an opponent for the game
+      Then Alice is told no new matched game can start because today's matched game allowance is used
+      And Alice is not waiting for an opponent
+
+    Scenario: Unused ad rewards expire at midnight
+      Given Alice has a free account that started 15 matched games today
+      And Alice earned an ad reward just before today
+      When Alice seeks an opponent for the game
+      Then Alice is told no new matched game can start because today's matched game allowance is used
+      And Alice is not waiting for an opponent

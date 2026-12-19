@@ -5,32 +5,35 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
   quoridorBots,
+  quoridorFourRules,
   quoridorHillRules,
   quoridorRecord,
   quoridorRules,
 } from './quoridor-rules';
 
-export function quoridorSideLabel(side: GameSide, hill = false): string {
+export function quoridorSideLabel(side: GameSide, fourPlayer = false): string {
   if (side === 'white') return 'South circle';
-  if (side === 'black') return hill ? 'West diamond' : 'North diamond';
+  if (side === 'black') return fourPlayer ? 'West diamond' : 'North diamond';
   return side === 'red' ? 'North triangle' : 'East square';
 }
 
-function notices(hill: boolean) {
+function notices(fourPlayer: boolean) {
   return {
-    side: (side: GameSide) => quoridorSideLabel(side, hill),
+    side: (side: GameSide) => quoridorSideLabel(side, fourPlayer),
     timeoutDraw: (side: GameSide) =>
-      `${quoridorSideLabel(side, hill)} ran out of time. The game is a draw.`,
+      `${quoridorSideLabel(side, fourPlayer)} ran out of time. The game is a draw.`,
     ending: (reason: string) =>
       reason === 'hill reached'
         ? 'The central hill was reached.'
-        : reason === 'opposite row reached'
-          ? 'The opposite home row was reached.'
-          : undefined,
+        : reason === 'opposite edge reached'
+          ? 'The opposite home edge was reached.'
+          : reason === 'opposite row reached'
+            ? 'The opposite home row was reached.'
+            : undefined,
   } satisfies GameNoticeText;
 }
 
-function definition(rules: typeof quoridorRules, hill: boolean) {
+function definition(rules: typeof quoridorRules, fourPlayer: boolean) {
   return defineGame({
     rules,
     capabilities: {
@@ -39,7 +42,7 @@ function definition(rules: typeof quoridorRules, hill: boolean) {
       matchmaking: {
         clockChoices: true as const,
         namespace: `${rules.id}/`,
-        notice: notices(hill),
+        notice: notices(fourPlayer),
       },
       history: { record: quoridorRecord },
     },
@@ -68,4 +71,5 @@ function definition(rules: typeof quoridorRules, hill: boolean) {
 }
 
 export const quoridorGameShared = definition(quoridorRules, false);
+export const quoridorFourGameShared = definition(quoridorFourRules, true);
 export const quoridorHillGameShared = definition(quoridorHillRules, true);

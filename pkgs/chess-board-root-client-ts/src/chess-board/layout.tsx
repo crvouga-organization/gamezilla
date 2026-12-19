@@ -34,3 +34,25 @@ export function ChessBoardLayout(props: {
     </Show>
   );
 }
+
+export function ChessEvaluation(props: {
+  readonly label: string;
+  readonly score: number;
+  readonly mate: number | null;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const share = () =>
+    props.mate === null
+      ? 50 + 50 * Math.tanh(props.score / 400)
+      : props.mate > 0
+        ? 100
+        : 0;
+  return (
+    <div class={styles['analysis']} data-component="ChessEvaluation">
+      <div class={styles['scale']} role="img" aria-label={props.label}>
+        <div class={styles['white']} style={{ height: `${share()}%` }} />
+      </div>
+      <Section purpose="actions">{props.children}</Section>
+    </div>
+  );
+}

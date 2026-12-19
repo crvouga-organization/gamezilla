@@ -514,6 +514,134 @@
       ]
     },
     {
+      "id": "two-letter-power-plays",
+      "title": "Two-letter power plays",
+      "description": "Build parallel words and score both crossings with a single pair of letters.",
+      "difficulty": "Easy",
+      "puzzles": [
+        {
+          "id": "two-letter-refusal",
+          "title": "Refusal",
+          "description": "Play just below AT to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................AT................................................................................................................",
+          "rack": "ORNS",
+          "target": 8,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-preposition",
+          "title": "Preposition",
+          "description": "Play just below BE to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................BE................................................................................................................",
+          "rack": "TRAS",
+          "target": 10,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-inside",
+          "title": "Inside",
+          "description": "Play just below HE to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................HE................................................................................................................",
+          "rack": "NRIS",
+          "target": 11,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-higher",
+          "title": "Higher",
+          "description": "Play just below NO to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................NO................................................................................................................",
+          "rack": "PRUS",
+          "target": 12,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-start-moving",
+          "title": "Start moving",
+          "description": "Play just below AM to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................AM................................................................................................................",
+          "rack": "ORGS",
+          "target": 14,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-belonging",
+          "title": "Belonging",
+          "description": "Play just below BE to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................BE................................................................................................................",
+          "rack": "FROS",
+          "target": 16,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-together",
+          "title": "Together",
+          "description": "Play just below AN to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................AN................................................................................................................",
+          "rack": "ERWS",
+          "target": 20,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-former-partner",
+          "title": "Former partner",
+          "description": "Play just below DO to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................DO................................................................................................................",
+          "rack": "XRES",
+          "target": 23,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-draft-animal",
+          "title": "Draft animal",
+          "description": "Play just below GO to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................GO................................................................................................................",
+          "rack": "XROS",
+          "target": 23,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-beside",
+          "title": "Beside",
+          "description": "Play just below AM to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................AM................................................................................................................",
+          "rack": "YRBS",
+          "target": 24,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-chopping-tool",
+          "title": "Chopping tool",
+          "description": "Play just below BE to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................BE................................................................................................................",
+          "rack": "XRAS",
+          "target": 24,
+          "witness": ["play:g9=2.h9=0"]
+        },
+        {
+          "id": "two-letter-possession",
+          "title": "Possession",
+          "description": "Play just below HO to score three words using two tiles.",
+          "difficulty": "Easy",
+          "board": "...............................................................................................................HO................................................................................................................",
+          "rack": "YRMS",
+          "target": 25,
+          "witness": ["play:g9=2.h9=0"]
+        }
+      ]
+    },
+    {
       "id": "high-value-letters",
       "title": "High-value letters",
       "description": "Deploy J, Q, X, Z, and K cleanly without leaving them stranded on your rack.",
@@ -1210,6 +1338,134 @@
           "rack": "AIOPAXY",
           "target": 99,
           "witness": ["play:a11=3.b11=1.c11=5.d11=6"]
+        }
+      ]
+    },
+    {
+      "id": "through-the-middle",
+      "title": "Through the middle",
+      "description": "Turn seven rack tiles into eight-letter words using one letter already on the board.",
+      "difficulty": "Expert",
+      "puzzles": [
+        {
+          "id": "through-new-recruits",
+          "title": "New recruits",
+          "description": "Use all seven tiles through the middle letter of ONE.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................O..............N..............E.................................................................................................",
+          "rack": "AERSTEI",
+          "target": 62,
+          "witness": ["play:d8=4.e8=2.f8=0.g8=6.i8=5.j8=1.k8=3"]
+        },
+        {
+          "id": "through-studio-crew",
+          "title": "Studio crew",
+          "description": "Use all seven tiles through the middle letter of INK.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................I..............N..............K.................................................................................................",
+          "rack": "IRASPET",
+          "target": 64,
+          "witness": ["play:e8=4.f8=2.g8=0.i8=6.j8=5.k8=1.l8=3"]
+        },
+        {
+          "id": "through-diamond-season",
+          "title": "Diamond season",
+          "description": "Use all seven tiles through the middle letter of CAT.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................C..............A..............T.................................................................................................",
+          "rack": "ELSLBAB",
+          "target": 64,
+          "witness": ["play:g8=4.i8=2.j8=0.k8=6.l8=5.m8=1.n8=3"]
+        },
+        {
+          "id": "through-fragrant-bloom",
+          "title": "Fragrant bloom",
+          "description": "Use all seven tiles through the middle letter of RED.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................R..............E..............D.................................................................................................",
+          "rack": "RIAAGND",
+          "target": 64,
+          "witness": ["play:d8=4.e8=2.f8=0.g8=6.i8=5.j8=1.k8=3"]
+        },
+        {
+          "id": "through-high-country",
+          "title": "High country",
+          "description": "Use all seven tiles through the middle letter of ANT.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................A..............N..............T.................................................................................................",
+          "rack": "UIONMAT",
+          "target": 64,
+          "witness": ["play:e8=4.f8=2.g8=0.i8=6.j8=5.k8=1.l8=3"]
+        },
+        {
+          "id": "through-class-reunion",
+          "title": "Class reunion",
+          "description": "Use all seven tiles through the middle letter of ICE.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................I..............C..............E.................................................................................................",
+          "rack": "ARESTEH",
+          "target": 67,
+          "witness": ["play:e8=4.f8=2.g8=0.i8=6.j8=5.k8=1.l8=3"]
+        },
+        {
+          "id": "through-winter-weather",
+          "title": "Winter weather",
+          "description": "Use all seven tiles through the middle letter of OWL.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................O..............W..............L.................................................................................................",
+          "rack": "OLNLSAF",
+          "target": 68,
+          "witness": ["play:e8=4.f8=2.g8=0.i8=6.j8=5.k8=1.l8=3"]
+        },
+        {
+          "id": "through-emergency-room",
+          "title": "Emergency room",
+          "description": "Use all seven tiles through the middle letter of TOP.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................T..............O..............P.................................................................................................",
+          "rack": "PASLHTI",
+          "target": 69,
+          "witness": ["play:g8=4.i8=2.j8=0.k8=6.l8=5.m8=1.n8=3"]
+        },
+        {
+          "id": "through-heavy-steps",
+          "title": "Heavy steps",
+          "description": "Use all seven tiles through the middle letter of SEA.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................S..............E..............A.................................................................................................",
+          "rack": "PNLTEAH",
+          "target": 73,
+          "witness": ["play:f8=4.g8=2.i8=0.j8=6.k8=5.l8=1.m8=3"]
+        },
+        {
+          "id": "through-make-a-wish",
+          "title": "Make a wish",
+          "description": "Use all seven tiles through the middle letter of ATE.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................A..............T..............E.................................................................................................",
+          "rack": "RAIYBDH",
+          "target": 73,
+          "witness": ["play:e8=4.f8=2.g8=0.i8=6.j8=5.k8=1.l8=3"]
+        },
+        {
+          "id": "through-tide-pool",
+          "title": "Tide pool",
+          "description": "Use all seven tiles through the middle letter of CAR.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................C..............A..............R.................................................................................................",
+          "rack": "RSTHSIF",
+          "target": 74,
+          "witness": ["play:f8=4.g8=2.i8=0.j8=6.k8=5.l8=1.m8=3"]
+        },
+        {
+          "id": "through-at-your-fingertips",
+          "title": "At your fingertips",
+          "description": "Use all seven tiles through the middle letter of TOY.",
+          "difficulty": "Expert",
+          "board": ".................................................................................................T..............O..............Y.................................................................................................",
+          "rack": "YREDKAB",
+          "target": 78,
+          "witness": ["play:d8=4.e8=2.f8=0.g8=6.i8=5.j8=1.k8=3"]
         }
       ]
     }

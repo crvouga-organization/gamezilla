@@ -12,6 +12,7 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "capacitor-ios", path: "../../../node_modules/@capacitor/ios"),
+        .package(name: "CapacitorCommunityAdmob", path: "../../../../../node_modules/.bun/@capacitor-community+admob@9.1.0+cd3b4ff926ffd1db/node_modules/@capacitor-community/admob"),
         .package(name: "CapacitorApp", path: "../../../../../node_modules/.bun/@capacitor+app@9.0.2+cd3b4ff926ffd1db/node_modules/@capacitor/app"),
         .package(name: "CapacitorBrowser", path: "../../../../../node_modules/.bun/@capacitor+browser@9.0.2+cd3b4ff926ffd1db/node_modules/@capacitor/browser"),
         .package(name: "CapacitorHaptics", path: "../../../../../node_modules/.bun/@capacitor+haptics@9.0.0+cd3b4ff926ffd1db/node_modules/@capacitor/haptics"),
@@ -25,6 +26,7 @@ let package = Package(
             name: "CapApp-SPM",
             dependencies: [
                 .product(name: "Capacitor", package: "capacitor-ios"),
+                .product(name: "CapacitorCommunityAdmob", package: "CapacitorCommunityAdmob"),
                 .product(name: "CapacitorApp", package: "CapacitorApp"),
                 .product(name: "CapacitorBrowser", package: "CapacitorBrowser"),
                 .product(name: "CapacitorHaptics", package: "CapacitorHaptics"),

@@ -30,7 +30,7 @@ import {
   SYNC_PROTOCOL_VERSION,
 } from '@pkgs/sync-engine-shared-ts/v2';
 
-test('recommendedFriendsRunner scopes mutual_counts and shared_space_counts to candidate_profiles and pipelines independent reads', async () => {
+test('recommendedFriendsRunner limits profile reads to connections and pipelines independent reads', async () => {
   let inFlight = 0;
   let maxInFlight = 0;
   const sqlStatements: string[] = [];
@@ -73,9 +73,10 @@ test('recommendedFriendsRunner scopes mutual_counts and shared_space_counts to c
     candidateSql
       ?.split('shared_space_counts AS (')[1]
       ?.split('GROUP BY su2.user_id')[0] ?? '';
-  expect(edgeSection).toContain('candidate_profiles');
+  expect(edgeSection).toContain('INNER JOIN viewer_friends');
   expect(mutualSection).toContain('FROM mutual_edges');
-  expect(sharedSection).toContain('candidate_profiles');
+  expect(sharedSection).toContain('su1.user_id =');
+  expect(candidateSql).toContain('FROM connected AS c INNER JOIN profile AS p');
 });
 
 test('userActivityFeedRunner pipelines visibility checks concurrently for non-self views', async () => {
@@ -331,7 +332,7 @@ test('social result queries execute in parallel with zero snapshot transactions,
       arrayOf(resultValueOf(responses[3])['recommendations']).map(
         (r) => recordOf(r)['userId']
       )
-    ).toEqual(['bob']);
+    ).toEqual([]);
     expect(
       fixture.statements.filter((s) => s.includes('client_config'))
     ).toHaveLength(1);

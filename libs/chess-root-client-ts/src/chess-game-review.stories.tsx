@@ -4,6 +4,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { withChessBoardContext } from './chess-board-story.example';
 import {
+  ChessPhaseStory,
   ChessResultStory,
   ChessReviewStory,
 } from './chess-companion-demo.example';
@@ -34,7 +35,12 @@ export const Reading: Story = { args: { report: true, read: 6 } };
 export const Start: Story = { args: { ply: 0 } };
 
 /** A book move, named by its opening. */
-export const BookMove: Story = { args: { ply: 2 } };
+export const BookMove: Story = {
+  args: { ply: 4 },
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByText(/C41 ·/)).toBeVisible();
+  },
+};
 
 /** A slip, with what was better. */
 export const Slip: Story = { args: { ply: 10 } };
@@ -60,4 +66,13 @@ export const BetterMove: Story = {
 /** The game has just ended: the companion's word on it is on the result card. */
 export const Result: Story = {
   render: () => <ChessResultStory />,
+};
+
+export const Phases: Story = {
+  render: () => <ChessPhaseStory />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    await expect(await canvas.findByText('Middlegame')).toBeVisible();
+    await expect(await canvas.findByText('Avg. centipawn loss')).toBeVisible();
+  },
 };

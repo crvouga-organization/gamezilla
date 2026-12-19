@@ -9,6 +9,12 @@ import { chooseChessBotMove } from './chess-bots';
 import { chessMoves, playChess, replayChess } from './chess-line';
 import { chessRecord } from './chess-record';
 
+export {
+  capturedPiecesText,
+  type MaterialBalance,
+  materialAdvantageLabel,
+  materialBalance,
+} from '@pkgs/chess-rules-shared-ts/material';
 export { chessMoveInput } from './chess-line';
 
 export function chessPositionDraw(position: string): string | null {

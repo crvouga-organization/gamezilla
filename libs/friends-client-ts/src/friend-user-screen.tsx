@@ -55,7 +55,15 @@ function useFriendUserDanger(userId: () => string) {
   const blockUser = useBlockUser();
   const handlers = {
     onRemove: () => removeFriend(userId()),
-    onBlock: () => blockUser(userId()),
+    onBlock: () => {
+      const choice = confirming();
+      return blockUser(
+        userId(),
+        choice === 'block' || choice === 'remove' || choice === null
+          ? undefined
+          : choice
+      );
+    },
   };
   return { confirming, setConfirming, handlers };
 }
@@ -141,7 +149,7 @@ function FriendUserScreenBody(props: { userId: string }): JSX.Element {
       onRetry={userProfile.refreshProfile}
       onChanged={userProfile.refreshProfile}
       onRequestRemove={() => danger.setConfirming('remove')}
-      onRequestBlock={() => danger.setConfirming('block')}
+      onRequestBlock={(reason) => danger.setConfirming(reason ?? 'block')}
       onCancelConfirm={() => danger.setConfirming(null)}
       onRemove={danger.handlers.onRemove}
       onBlock={danger.handlers.onBlock}

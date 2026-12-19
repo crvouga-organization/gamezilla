@@ -10,6 +10,7 @@ import {
 } from '@libs/light-cycles-harness-ts/light-cycles-harness-game';
 import { PONG_HARNESS_GAME } from '@libs/pong-harness-ts/pong-harness-game';
 import {
+  QUORIDOR_FOUR_HARNESS_GAME,
   QUORIDOR_HARNESS_GAME,
   QUORIDOR_HILL_HARNESS_GAME,
 } from '@libs/quoridor-harness-ts/quoridor-harness-game';
@@ -24,6 +25,7 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
   CONNECT_FOUR_HARNESS_GAME,
   BATTLESHIP_HARNESS_GAME,
   QUORIDOR_HARNESS_GAME,
+  QUORIDOR_FOUR_HARNESS_GAME,
   QUORIDOR_HILL_HARNESS_GAME,
   WORD_TILES_HARNESS_GAME,
   WORD_TILES_3_HARNESS_GAME,

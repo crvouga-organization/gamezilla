@@ -44,7 +44,7 @@ export const seekGameOpponent = scenarioAction({
     const ui = await actorUi(s, actor);
     await ui.get(gameTile(s, gameId)).tap();
     await ui.get(Handles.gameChoices).expect.visible();
-    await ui.get(Handles.gameChoiceSettings('multiplayer')).tap();
+    await ui.get(Handles.gameChoice('multiplayer')).tap();
     if (gameFamilyOf(s, gameId) !== gameId) {
       await ui.get(Handles.gameMode(gameId)).expect.visible();
       await setUpGameMode(s, ui, gameId);
@@ -101,7 +101,7 @@ const NOWHERE_TO_FIND = [Handles.spaceStopped, Handles.spaceNotFound] as const;
 
 export function findingAnOpponentHandles(gameId: string): readonly string[] {
   return [
-    Handles.gameChoiceSettings('multiplayer'),
+    Handles.gameChoice('multiplayer'),
     Handles.gameMenu(gameId),
     Handles.navBack,
     Handles.spaceJoin,
@@ -124,7 +124,7 @@ function wayBackIn(
 ): string | null {
   return (
     [
-      Handles.gameChoiceSettings('multiplayer'),
+      Handles.gameChoice('multiplayer'),
       Handles.gameMenu(gameId),
       Handles.navBack,
     ].find((way) => visible.has(way)) ?? null

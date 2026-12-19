@@ -16,6 +16,7 @@ import {
 import { numberlinkGameShared } from '@libs/numberlink-shared-ts/numberlink-game';
 import { pongGameShared } from '@libs/pong-shared-ts/pong-game';
 import {
+  quoridorFourGameShared,
   quoridorGameShared,
   quoridorHillGameShared,
 } from '@libs/quoridor-shared-ts/quoridor-game';
@@ -35,6 +36,7 @@ export const GAME_DEFINITIONS = [
   numberlinkGameShared,
   sokobanGameShared,
   quoridorGameShared,
+  quoridorFourGameShared,
   quoridorHillGameShared,
   wordTilesGameShared,
   wordTiles3GameShared,

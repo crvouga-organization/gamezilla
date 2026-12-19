@@ -74,7 +74,7 @@ function loneKing(chess: Chess, color: Color): boolean {
   );
 }
 
-function endgame({ chess }: View): boolean {
+export function isEndgame(chess: Chess): boolean {
   return (
     piecesWorth(chess, 'w') <= ENDGAME_WORTH &&
     piecesWorth(chess, 'b') <= ENDGAME_WORTH
@@ -85,7 +85,7 @@ function endgamePlan(view: View): GamePlan | null {
   const { chess, side, foe } = view;
   if (loneKing(chess, foe) && piecesWorth(chess, side) >= 5)
     return { kind: 'mate lone king' };
-  if (!endgame(view)) return null;
+  if (!isEndgame(view.chess)) return null;
   const [theirs] = passedPawns(chess, foe);
   if (theirs !== undefined && rankFor(foe, theirs) >= 5)
     return { kind: 'stop passed pawn', square: theirs };
@@ -128,7 +128,7 @@ export function planFor(fen: string, side: Color): GamePlan {
   const ending = endgamePlan(view);
   if (ending?.kind === 'mate lone king') return ending;
   const lead = materialOf(chess, side) - materialOf(chess, view.foe);
-  if (lead >= CLEAR_LEAD && !endgame(view)) return { kind: 'simplify' };
+  if (lead >= CLEAR_LEAD && !isEndgame(view.chess)) return { kind: 'simplify' };
   if (lead <= -CLEAR_LEAD) return { kind: 'resist' };
   return ending ?? middlegamePlan(view);
 }

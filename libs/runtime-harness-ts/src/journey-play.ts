@@ -23,6 +23,7 @@ export function openPuzzles(d: Device): Transition {
     ['App: Puzzles'],
     async () => {
       await d.hit(H.gameChoice('puzzle'));
+      await d.hit(H.chessPuzzleStart);
       await d.see(H.chessPuzzlePlayScreen);
     },
   ];

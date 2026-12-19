@@ -49,3 +49,12 @@ test('clock ownership comes from the assigned participant, never position syntax
   };
   expect(sideToMove(firstTurn)).toBe('white');
 });
+
+test('a custom increment is credited once after elapsed time and survives serialization', () => {
+  const played = spendMultiplayerClock({ ...game, time_control: '5+7' }, 4000);
+  expect(played.black_ms).toBe(64000);
+  expect(played.white_ms).toBe(90000);
+  const restored = { ...structuredClone(played), turn: game.white_id };
+  expect(multiplayerDeadlineMs(restored)).toBe(94000);
+  expect(clockLeftMs(restored, 'black', 11000)).toBe(64000);
+});

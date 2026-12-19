@@ -1,7 +1,9 @@
 import { type Point, wallAtPoint } from './wall-at-point';
 
 export type BoardInput = {
+  readonly canRotate?: boolean;
   readonly interactive: boolean;
+  readonly dimension?: number | undefined;
   readonly tool: 'h' | 'v' | 'move';
   readonly pawn: string;
   readonly direct: boolean;
@@ -31,7 +33,29 @@ type Release = {
 export class BoardContacts {
   private readonly points = new Set<number>();
   private grip: Grip | null = null;
+  private hovering = false;
   suppressClick = false;
+
+  leave(): void {
+    if (this.hovering) this.input.onWallPreview(null);
+    this.hovering = false;
+  }
+
+  private hover(e: PointerEvent): void {
+    if (
+      this.input.canRotate ||
+      e.pointerType !== 'mouse' ||
+      e.buttons ||
+      !this.input.direct ||
+      !this.input.interactive
+    )
+      return;
+    const wall = wallAtPoint(this.board, point(e), this.input.dimension ?? 9);
+    if (!wall) return this.leave();
+    this.hovering = true;
+    this.input.onWallPreview(wall);
+  }
+
   constructor(
     private readonly board: HTMLElement,
     private readonly input: BoardInput
@@ -40,12 +64,13 @@ export class BoardContacts {
   down(e: PointerEvent): void {
     if (e.button !== 0 || !(e.target instanceof Element)) return;
     const cell = e.target.closest<HTMLElement>('[data-cell]');
+    this.leave();
     this.points.add(e.pointerId);
     if (this.points.size === 1) {
       this.suppressClick = false;
       const wall =
         this.input.interactive && this.input.direct
-          ? wallAtPoint(this.board, point(e))
+          ? wallAtPoint(this.board, point(e), this.input.dimension ?? 9)
           : null;
       this.grip = {
         origin: point(e),
@@ -70,6 +95,7 @@ export class BoardContacts {
   }
 
   move(e: PointerEvent): void {
+    if (!this.points.size) return this.hover(e);
     if (!this.points.has(e.pointerId) || !this.grip) return;
     const next = point(e);
     if (!this.grip.dragged && distance(next, this.grip.origin) < 8) return;
@@ -83,7 +109,7 @@ export class BoardContacts {
     grip.dragged = true;
     if (!this.input.interactive) return;
     if (grip.wall) {
-      const preview = wallAtPoint(this.board, p);
+      const preview = wallAtPoint(this.board, p, this.input.dimension ?? 9);
       if (grip.wall.preview === preview) return;
       grip.wall.preview = preview;
       this.input.onWallPreview(preview);
@@ -159,6 +185,7 @@ export class BoardContacts {
   }
 
   cancel(): void {
+    this.leave();
     if (this.points.size) this.suppressClick = true;
     this.points.clear();
     this.clearGrip();

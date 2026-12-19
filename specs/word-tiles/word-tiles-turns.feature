@@ -53,3 +53,24 @@ Feature: Take turns at Word Tiles
       When Bob passes
       Then Bob is told it is not his turn
       And it is Alice's turn
+
+  Rule: Each layout doubles a first word through its own centre
+    No counter-example: every layout has one double-word centre.
+
+    Scenario: A quick game opens through f6
+      Given Alice and Bob have started Word Tiles on the mini board with Alice holding C, A, T, D, O, G and S
+      When Alice places CAT from e6 to g6
+      Then Alice scores 10 points
+      And it is Bob's turn
+
+    Scenario: A Super opening combines the centre and a letter bonus
+      Given Alice and Bob have started Word Tiles on the super board with Alice holding C, A, T, D, O, G and S
+      When Alice places CATS from j11 to m11
+      Then Alice scores 14 points
+      And it is Bob's turn
+
+    Scenario: A Modern opening crosses the centre
+      Given Alice and Bob have started Word Tiles on the modern board with Alice holding C, A, T, D, O, G and S
+      When Alice places CATS from g8 to j8
+      Then Alice scores 12 points
+      And it is Bob's turn

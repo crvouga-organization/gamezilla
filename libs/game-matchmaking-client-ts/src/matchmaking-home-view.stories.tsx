@@ -132,7 +132,7 @@ export const GuestAllowanceUsed: Story = {
     commandDenial: {
       subject: 'quota',
       title: "You've used today's free games",
-      body: 'Sign in to keep playing: accounts play unlimited matched games and keep their rating. Or come back after midnight UTC for new free games.',
+      body: 'Sign in for 15 daily games and keep your rating, or come back at midnight UTC.',
       action: { label: 'Sign in', onPress: fn() },
       dataSet: {
         testid: 'multiplayer-command-denial',
@@ -259,6 +259,36 @@ export const FindAndPlay: Story = {
   render: (args) => <MatchmakingStartExample match={args} />,
 };
 
+export const ChessIncrement: Story = {
+  parameters: {
+    storyRoute: {
+      pathname: '/space/story-room',
+      tab: false,
+      spaceBody: 'shell',
+      spaceTitle: 'Chess',
+    },
+  },
+  render: (args) => renderStory({ gameId: games.chess })(args),
+  args: {
+    ...TIMED,
+    title: 'Chess',
+    goal: 'Checkmate the opposing king.',
+    find: { ...TIMED.find, customIncrement: true },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', {
+        name: 'Increase Seconds added per move',
+      })
+    );
+    await expect(await canvas.findByText('5 min + 1 sec')).toBeVisible();
+    await userEvent.click(canvas.getByTestId('multiplayer-time-control-1d'));
+    await expect(canvas.queryByTestId('chess-increment')).toBeNull();
+    await userEvent.click(canvas.getByTestId('multiplayer-time-control-5-0'));
+  },
+};
+
 export const FleetPresets: Story = {
   args: {
     ...TIMED,
@@ -284,3 +314,24 @@ export const FleetPresets: Story = {
     await expect(args.onFind).toHaveBeenCalledWith('salvo/5+3');
   },
 };
+
+function wordTilesSearch(players: 3 | 4): Story {
+  return {
+    render: (args) =>
+      renderStory({ gameId: games.wordTiles + '-' + players })(args),
+    args: {
+      title: players === 3 ? 'Word Tiles for three' : 'Word Tiles for four',
+      goal: 'Build words on the board. The highest score wins.',
+      find: { players, timed: true, timeControl: '5+0' },
+      ratings: SPEED_RATINGS,
+    },
+    play: async ({ canvasElement }) => {
+      const canvas = within(canvasElement);
+      const rapid = await canvas.findByTestId('multiplayer-time-control-10-5');
+      await userEvent.click(rapid);
+      await expect(rapid).toHaveAttribute('aria-pressed', 'true');
+    },
+  };
+}
+export const WordTilesThree: Story = wordTilesSearch(3);
+export const WordTilesFour: Story = wordTilesSearch(4);

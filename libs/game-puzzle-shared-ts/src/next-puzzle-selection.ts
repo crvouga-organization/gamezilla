@@ -115,10 +115,18 @@ function buildHistoryCondition(
 
 function buildThemeCondition(themes: readonly string[]): SqlFragment | null {
   if (themes.length === 0) return null;
-  const matches = themes.map(
-    (theme) => sql<void>`instr(themes, ${`"${theme}"`}) > 0`
-  );
-  return sql<void>`(${join(matches, ' OR ')})`;
+  const motifs = themes
+    .filter((theme) => !theme.startsWith('tag:'))
+    .map((theme) => sql<void>`instr(themes, ${JSON.stringify(theme)}) > 0`);
+  const tags = themes
+    .filter((theme) => theme.startsWith('tag:'))
+    .map(
+      (theme) =>
+        sql<void>`instr(opening_tags, ${JSON.stringify(theme.slice(4))}) > 0`
+    );
+  if (!tags.length) return sql<void>`(${join(motifs, ' OR ')})`;
+  if (!motifs.length) return sql<void>`(${join(tags, ' OR ')})`;
+  return sql<void>`((${join(motifs, ' OR ')}) AND (${join(tags, ' OR ')}))`;
 }
 
 function qualityConditions(): SqlFragment[] {
@@ -153,11 +161,8 @@ export function buildPuzzleFilterConditions(
 }
 
 function themeAnd(themes: readonly string[]) {
-  if (themes.length === 0) return empty;
-  return sql`AND (${join(
-    themes.map((theme) => sql`instr(themes, ${`"${theme}"`}) > 0`),
-    ' OR '
-  )})`;
+  const condition = buildThemeCondition(themes);
+  return condition ? sql`AND ${condition}` : empty;
 }
 
 function historyAnd(ownerId: string, historyFilter: PuzzleFeedHistoryFilter) {

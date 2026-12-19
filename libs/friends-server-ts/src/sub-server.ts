@@ -1,7 +1,6 @@
 import { registerNotificationActionHandler } from '@libs/notifications-server-ts/action-registry';
 import { NotificationsError } from '@libs/notifications-shared-ts/notifications-errors';
 import { defineSubServer } from '@libs/sub-shared-ts/server';
-
 import {
   friendRequestAcceptedNotifyConsumer,
   friendRequestClosedNotifyConsumer,
@@ -9,6 +8,7 @@ import {
 } from './friends-outbox-consumers';
 import { HandleFriendsNotificationsActionUseCase } from './handle-friends-notifications-action-use-case';
 import { recommendedFriendsRunner } from './recommended-friends-runner';
+import { reportQueueRunner } from './report-queue-runner';
 import {
   userActivityFeedRunner,
   userFriendsListRunner,
@@ -43,6 +43,7 @@ function registerFriendsInboxActions(): void {
 export const FRIENDS_SERVER = defineSubServer({
   name: 'friends',
   queryRunners: [
+    reportQueueRunner,
     userProfileViewRunner,
     userActivityFeedRunner,
     userFriendsListRunner,

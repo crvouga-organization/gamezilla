@@ -3,7 +3,10 @@ import {
   decodePuzzle,
   wordTilesPuzzleContent,
 } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import { wordTilesSeedPacks } from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
+import {
+  dailyWordTiles,
+  wordTilesSeedPacks,
+} from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
 import { WORD_TILES_STARTER } from '@libs/word-tiles-shared-ts/word-tiles-starter';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
@@ -80,7 +83,7 @@ beforeAll(async () => {
   await lexicon();
 });
 
-test('all 10 Word Tiles packs (120 puzzles) and starter pack pass validation, replay, and monotonic ordering', () => {
+test('all 12 Word Tiles packs (144 puzzles) and starter pack pass validation, replay, and monotonic ordering', () => {
   expect(() =>
     assertPuzzleContent(
       'word-tiles',
@@ -89,9 +92,9 @@ test('all 10 Word Tiles packs (120 puzzles) and starter pack pass validation, re
     )
   ).not.toThrow();
 
-  expect(wordTilesSeedPacks).toHaveLength(10);
+  expect(wordTilesSeedPacks).toHaveLength(12);
   const allPackPuzzles = wordTilesSeedPacks.flatMap((pack) => pack.puzzles);
-  expect(allPackPuzzles).toHaveLength(120);
+  expect(allPackPuzzles).toHaveLength(144);
 
   const packRanks = wordTilesSeedPacks.map((pack) =>
     difficultyRank(present(pack.puzzles[0], 'pack.puzzles[0]').difficulty)
@@ -110,4 +113,18 @@ test('all 10 Word Tiles packs (120 puzzles) and starter pack pass validation, re
   );
   expect(starterRanks).toEqual(starterRanks.toSorted((a, b) => a - b));
   expect(problems).toEqual([]);
+});
+
+test('the UTC daily rotation visits every seeded challenge before repeating', () => {
+  const count = wordTilesSeedPacks.flatMap((pack) => pack.puzzles).length;
+  const day = 86400000;
+  const rotation = Array.from({ length: count }, (_, index) =>
+    dailyWordTiles(index * day)
+  );
+  expect(new Set(rotation).size).toBe(count);
+  expect(dailyWordTiles(day - 1)).toBe(present(rotation[0], 'daily puzzle'));
+  expect(dailyWordTiles(day)).toBe(present(rotation[1], 'daily puzzle'));
+  expect(dailyWordTiles(day * count)).toBe(
+    present(rotation[0], 'daily puzzle')
+  );
 });

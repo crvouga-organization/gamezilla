@@ -20,6 +20,7 @@ import {
 } from 'solid-js';
 
 export type ReviewedGame = {
+  readonly privateHand?: string | null;
   readonly id: string;
   readonly position: string;
   readonly moves: readonly RecordedMove[];
@@ -72,7 +73,12 @@ export function readAfter(
 }
 
 function sameGame(a: ReviewedGame | null, b: ReviewedGame | null): boolean {
-  return a?.id === b?.id && a?.moves.length === b?.moves.length;
+  return (
+    a?.id === b?.id &&
+    a?.viewer === b?.viewer &&
+    a?.privateHand === b?.privateHand &&
+    a?.moves.length === b?.moves.length
+  );
 }
 
 export function useCompanionReading(

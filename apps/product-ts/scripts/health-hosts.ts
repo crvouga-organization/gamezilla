@@ -34,6 +34,12 @@ export const HOST_LIMITS: readonly HostLimit[] = [
     why: 'only production takes real payments',
   },
   {
+    feature: 'specs/billing/payments.feature',
+    scenario: 'The rewarded ad player is ready in production',
+    needs: 'production',
+    why: 'only production has a registered video player and signed callbacks',
+  },
+  {
     feature: 'specs/runtime/request-records.feature',
     needs: 'observability',
     why: 'with OBSERVABILITY_ENABLED=0 the environment keeps no request records',

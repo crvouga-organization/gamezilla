@@ -8,7 +8,7 @@ test('every provider notification the API mounts goes through the notification p
   expect(audit.violations).toEqual([]);
 });
 
-test('each notification the API receives names its reconcile entry point and an authority it can be read from', () => {
+test('each notification names its reconcile entry point and source capabilities', () => {
   expect(
     audit.declared.map(({ method, path, declaration }) => ({
       method,
@@ -18,6 +18,12 @@ test('each notification the API receives names its reconcile entry point and an 
         declaration.kind === 'notification' ? declaration.source.kind : null,
     }))
   ).toEqual([
+    {
+      method: 'GET',
+      path: '/api/rewards/callback',
+      kind: 'notification',
+      source: 'push-only',
+    },
     {
       method: 'POST',
       path: '/api/billing/callback/:provider',

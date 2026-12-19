@@ -1,8 +1,5 @@
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
-import {
-  PlayConditions,
-  SetupDecision,
-} from '@pkgs/game-ui-client-ts/game-subject';
+import { SetupDecision } from '@pkgs/game-ui-client-ts/game-subject';
 import { Side } from '@pkgs/game-ui-client-ts/participants';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -28,9 +25,7 @@ import {
   FrameHolderName,
   FramePersonName,
 } from './game-frame-people';
-import { FrameLobbyPage } from './game-frame-shell';
 import { FrameStartView } from './game-frame-start-line-view';
-import { setupTimeControl } from './game-frame-status-view';
 import type { FrameSetup, FrameSetupSeat } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 import { FrameSeatSection, ViewerNotice } from './play-friend-seat-view';
@@ -271,23 +266,6 @@ function seatedCount(seats: readonly FrameSetupSeat[]): number {
   }).length;
 }
 
-function LobbyMode(props: {
-  readonly session: Pick<
-    Props & { readonly setup: FrameSetup },
-    'setup' | 'status' | 'title' | 'goal'
-  >;
-}): JSX.Element {
-  return (
-    <PlayConditions
-      play="friends"
-      phase="setup"
-      name={props.session.title}
-      goal={props.session.goal}
-      clock={setupTimeControl(props.session.setup, props.session.status)}
-    />
-  );
-}
-
 function FriendTakeSeat(props: {
   readonly session: FriendSetupProps;
 }): JSX.Element {
@@ -310,7 +288,7 @@ function FriendTakeSeat(props: {
   );
 }
 
-function FriendStartDock(props: {
+export function FriendStartDock(props: {
   readonly session: FriendSetupProps;
 }): JSX.Element {
   return (
@@ -381,16 +359,7 @@ export function PlayFriendSetupPlace(props: {
   readonly session: FriendSetupProps;
 }): JSX.Element {
   return (
-    <FrameLobbyPage
-      status={props.session.status}
-      error={props.session.error}
-      phase={props.session.phase}
-      connection={props.session.connection}
-      screenId="vs-human-setup"
-      dock={<FriendStartDock session={props.session} />}
-    >
-      {props.session.otherGame}
-      <LobbyMode session={props.session} />
+    <>
       <FramePlacement session={props.session} />
       <FriendSeatsSection session={props.session} />
       <FrameAgreedSections
@@ -408,6 +377,6 @@ export function PlayFriendSetupPlace(props: {
         {(seat) => <OwnInvitation session={props.session} seat={seat} />}
       </For>
       <ViewerNotice setup={props.session.setup} />
-    </FrameLobbyPage>
+    </>
   );
 }

@@ -3,20 +3,13 @@ import { PUZZLE_REPLY_WINDOW_MS } from '@libs/game-puzzle-shared-ts/opponent-sta
 import { lineActions } from '@libs/game-puzzle-shared-ts/step';
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
 import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
-import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
 import { t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { AttemptPosition } from '@pkgs/game-companion-client-ts/review';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  dynamicComponent,
-  Show,
-  untrack,
-} from 'solid-js';
+import { type Accessor, dynamicComponent, Show } from 'solid-js';
 import { PuzzleFeedRefusedChangeNotice } from './puzzle-feed-refused-change-notice';
 import { usePuzzleGame } from './puzzle-game-context';
 import { usePuzzlePrompt } from './puzzle-prompt';
@@ -253,7 +246,6 @@ function PuzzleSetup(props: {
   probe: JSX.Element;
 }): JSX.Element {
   const allowance = usePuzzleAllowance();
-  const visit = useModeVisit();
   const feed = usePuzzleFeedSettings();
   const denial = useDeniedView({
     get decision() {
@@ -267,10 +259,7 @@ function PuzzleSetup(props: {
       feed={feed()}
       allowanceLabel={allowance.label()}
       denial={denial()}
-      onStart={() => {
-        visit.showSetup();
-        props.state.start();
-      }}
+      onStart={props.state.start}
       onIncludeAllPuzzles={props.state.includeAllPuzzles}
       notices={<PuzzleFeedRefusedChangeNotice />}
       probe={props.probe}
@@ -278,33 +267,8 @@ function PuzzleSetup(props: {
   );
 }
 
-/**
- * The puzzle feed's mode in a space: Setup (what the feed serves, and
- * Start) until a puzzle is placed, then Play (the board, the line and the
- * result). Quick play returns directly to the menu. Configured play
- * returns to setup with an unfinished puzzle available to resume.
- */
-export function PuzzlePlayScreen(
-  props: { takeStart?: () => boolean } = {}
-): JSX.Element {
+export function PuzzlePlayScreen(): JSX.Element {
   const state = usePuzzlePlayScreenState();
-  let requested = props.takeStart?.() === true;
-  createEffect(
-    () =>
-      [state.activePuzzleId(), state.attemptSeed(), state.pickState()] as const,
-    ([active, seed, stage]) => {
-      if (!requested) return;
-      if (active !== null || seed > 0) {
-        requested = false;
-        return;
-      }
-
-      if (stage === 'loading' || stage === 'offline' || stage === 'waiting')
-        return;
-      requested = false;
-      if (stage === 'ready') untrack(state.start);
-    }
-  );
   const timing = usePuzzleReadinessTiming();
   const moveOn = (): void => {
     const from = state.activePuzzleId();
@@ -321,9 +285,7 @@ export function PuzzlePlayScreen(
     <>
       <ModeScreens
         navigation={state.navigation}
-        playBackLabel={
-          state.navigation.origin() === 'menu' ? undefined : t`Puzzles`
-        }
+        playBackLabel={t`Puzzles`}
         setup={() => <PuzzleSetup state={state} probe={probe} />}
         play={() => (
           <PuzzlePlayer

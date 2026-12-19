@@ -144,3 +144,45 @@ test('a product name with digits in it is reserved in every spelling', () => {
   for (const name of ['chess_fan', 'BraveTiger482'])
     expect(isReserved(name)).toBe(false);
 });
+
+test('all public text kinds refuse contact solicitation, including compatibility characters', () => {
+  for (const kind of [
+    'username',
+    'placeName',
+    'spaceTitle',
+    'puzzleTitle',
+    'puzzleDescription',
+  ] as const) {
+    for (const value of [
+      'ＤＭ me',
+      'call +1 (555) 123-4567',
+      'join＠chat',
+      'example dot com',
+      'ｗｗｗ．example.com',
+    ]) {
+      expect(moderation.checkWrite(kind, value).allowed).toBe(false);
+    }
+  }
+});
+
+test('targeted threats and coercion are refused at write and masked on display', () => {
+  for (const kind of [
+    'username',
+    'puzzleTitle',
+    'puzzleDescription',
+    'spaceTitle',
+    'placeName',
+  ] as const) {
+    for (const value of [
+      'k.y.s',
+      'kill_yourself',
+      'send nudes',
+      'I will dox you',
+    ]) {
+      expect(moderation.checkWrite(kind, value).allowed).toBe(false);
+      expect(moderation.display(kind, value, { id: 'subject' }).masked).toBe(
+        true
+      );
+    }
+  }
+});

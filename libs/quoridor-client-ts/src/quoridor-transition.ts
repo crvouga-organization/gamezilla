@@ -24,7 +24,7 @@ function nextMove(
   const from = before.pawns[before.turn];
   return from === undefined
     ? null
-    : { kind: 'pawn', from: quoridorCellName(from), to: action };
+    : { kind: 'pawn', from: quoridorCellName(from, before.size), to: action };
 }
 
 export function createQuoridorTransition(

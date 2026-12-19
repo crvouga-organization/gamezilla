@@ -6,7 +6,6 @@ import {
 import type { ClientConfigDbRow } from '@libs/app-config-shared-ts/parse-client-config';
 import { parseClientConfigRows } from '@libs/app-config-shared-ts/parse-client-config';
 import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { PERMISSION_POLICY_VERSION } from '@libs/permissions-shared-ts/permission-policy';
 import { openSignInOptions } from '@libs/runtime-harness-ts/anonymous-gestures';
 import {
   expectVisible,
@@ -15,6 +14,7 @@ import {
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { checkPlanPolicy } from './check-plan-policy';
 import { eventually, Then, WARMUP_MS } from './define';
 import type { LiveWorld } from './live-world';
 import { requireSecret } from './live-world';
@@ -68,14 +68,7 @@ Then(
     const raw = rows.find(
       (row) => row.id === ClientConfigKey.permissionPolicy
     )?.value;
-    const policy: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    const version =
-      policy && typeof policy === 'object' && 'version' in policy
-        ? policy.version
-        : null;
-    expect(version, 'deployed permission policy version').toBe(
-      PERMISSION_POLICY_VERSION
-    );
+    checkPlanPolicy(raw, wallWait.now());
   }
 );
 

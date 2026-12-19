@@ -26,6 +26,7 @@ export type FriendsListScreenViewProps = {
   /** Set when the person may not use friends; replaces the whole list. */
   readonly denial?: DenialView | undefined;
   /** Inline notice for a refused friend change, above the list. */
+  readonly suggestions?: JSX.Element;
   readonly notice?: JSX.Element;
   /** What the friend is doing, under their name (the room they host or are in). */
   readonly friendStatus?: ((friend: Friend) => JSX.Element) | undefined;
@@ -300,6 +301,7 @@ export function FriendsListScreenView(
               describe={(item) => renderFriendsListItem(props, item)}
             />
           </Show>
+          <Show when={props.status === 'ready'}>{props.suggestions}</Show>
         </Directory>
       }
     >
