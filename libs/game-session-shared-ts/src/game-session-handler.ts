@@ -53,8 +53,10 @@ import {
   newGameSession,
 } from './game-session-state';
 import {
+  type Tournament,
   type TournamentRequest,
   tournamentForPairing,
+  tournamentPosition,
   tournamentStart,
 } from './space-tournament';
 
@@ -179,6 +181,26 @@ function previousGameChanged(
   );
 }
 
+function applyTournamentSettings(
+  created: GameSession,
+  event: Tournament,
+  rules: TurnGames
+) {
+  if (event.options) {
+    const fen = tournamentPosition(
+      rules.byId(event.game),
+      created.fen,
+      event.options
+    );
+    if (!fen) return false;
+    created.fen = fen;
+    created.tournamentRules = event.id;
+  }
+  if (event.clock)
+    Object.assign(created, event.clock, { tournamentClock: true });
+  return true;
+}
+
 export function prepareTournamentGame(
   state: RoomState,
   ctx: GameCommandContext,
@@ -211,8 +233,8 @@ export function prepareTournamentGame(
   );
   if (!created || created.sides.length !== choice.players.length)
     return refuseGameSession('game unavailable');
-  if (event.clock)
-    Object.assign(created, event.clock, { tournamentClock: true });
+  if (!applyTournamentSettings(created, event, rules))
+    return refuseGameSession('tournament options unavailable');
   fillTournamentSeats(created, choice.players);
   return changedGameSessions(
     {

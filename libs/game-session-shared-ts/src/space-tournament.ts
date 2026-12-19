@@ -7,6 +7,7 @@ import {
 import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
 import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
 import {
+  type GamePositionRules,
   gameSides,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -24,7 +25,7 @@ import {
   gameSessionTerminal,
 } from './game-session-state';
 
-export const MAX_ENTRANTS = 6;
+const MAX_ENTRANTS = 6;
 export function tournamentSize(seats: number, format?: 'swiss') {
   return format === 'swiss'
     ? { min: seats * 2, max: 8 }
@@ -32,6 +33,7 @@ export function tournamentSize(seats: number, format?: 'swiss') {
 }
 const format = z.literal('swiss').optional();
 const id = z.string().min(1);
+const tournamentOptions = z.array(z.string().min(1).max(128)).max(32);
 const tournamentClock = z
   .object({
     minutes: z.number().int().min(0).max(180),
@@ -46,6 +48,7 @@ const request = z.union([
       operation: z.literal('create'),
       game: id,
       format,
+      options: tournamentOptions.optional(),
       clock: tournamentClock,
       delayMinutes: z.number().int().min(1).max(10_080).optional(),
     })
@@ -70,6 +73,7 @@ const tournament = z
     id,
     game: id,
     format,
+    options: tournamentOptions.optional(),
     players: z.array(id).max(8),
     clock: tournamentClock,
     seats: z.number().int().min(2).max(4),
@@ -168,6 +172,28 @@ function fence(
   return changed({ ...current, first: next });
 }
 
+export function tournamentPosition(
+  definition: GamePositionRules,
+  initial: string,
+  options: readonly string[]
+): string | null {
+  const configuration = definition.configuration;
+  if (!configuration || !tournamentOptions.safeParse(options).success)
+    return null;
+  try {
+    if (!definition.recognizes(initial)) return null;
+    let position = initial;
+    for (const option of options) {
+      const next = configuration.apply(position, option);
+      if (next === null || !definition.recognizes(next)) return null;
+      position = next;
+    }
+    return definition.cooperative?.(position) ? null : position;
+  } catch {
+    return null;
+  }
+}
+
 function createTournament(
   ctx: GameCommandContext,
   choice: Extract<TournamentRequest, { operation: 'create' }>,
@@ -176,10 +202,17 @@ function createTournament(
   const definition = rules.byId(choice.game);
   if (choice.clock && !rules.turnsForPosition(definition.initial()))
     return refuseGameSession('this game has no turn clock');
+  if (
+    choice.options !== undefined &&
+    tournamentPosition(definition, definition.initial(), choice.options) ===
+      null
+  )
+    return refuseGameSession('invalid tournament options');
   return changed({
     id: ctx.commandId,
     ...(choice.format ? { format: choice.format } : {}),
     ...(choice.clock ? { clock: choice.clock } : {}),
+    ...(choice.options !== undefined ? { options: [...choice.options] } : {}),
     players: [ctx.identity],
     game: choice.game,
     seats: gameSides(definition).length,
@@ -266,6 +299,15 @@ function availablePairing(
   );
 }
 
+function matchesTournamentSettings(entry: Tournament, game: GameSession) {
+  return (
+    game.mode === 'vs-human' &&
+    entry.seats === game.sides.length &&
+    matchesClock(entry, game) &&
+    (entry.options === undefined || game.tournamentRules === entry.id)
+  );
+}
+
 export function tournamentStart(
   state: RoomState,
   game: GameSession,
@@ -274,9 +316,7 @@ export function tournamentStart(
   const entry = TournamentsAttr.from(state).find(
     (e) => e.first !== null && e.limit === null
   );
-  if (!entry || game.mode !== 'vs-human' || entry.seats !== game.sides.length)
-    return game;
-  if (!matchesClock(entry, game)) return game;
+  if (!entry || !matchesTournamentSettings(entry, game)) return game;
   const definition = rules.forPosition(game.fen);
   if (entry.game !== definition.id || definition.cooperative?.(game.fen))
     return game;

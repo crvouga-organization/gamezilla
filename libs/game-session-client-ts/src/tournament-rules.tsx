@@ -5,6 +5,7 @@ import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { createSignal, Show } from 'solid-js';
+import { TournamentVariant } from './tournament-options';
 
 function ClockLabel(props: { timed: boolean; entry?: Tournament | undefined }) {
   return (
@@ -67,6 +68,9 @@ export function TournamentRules(props: {
   return (
     <>
       <ClockLabel timed={props.timed} entry={props.entry} />
+      <Show keyed when={props.entry}>
+        {(entry) => <TournamentVariant entry={entry} />}
+      </Show>
       <FormatRules seats={props.seats} swiss={props.swiss} />
       <Action
         purpose="support"
@@ -83,9 +87,10 @@ export function TournamentRules(props: {
         </Narrative>
         <Narrative purpose="metadata">
           <Trans>
-            The host can invite a group from the list or set up a game with
-            friends. Any competitive variant counts. Once play begins, you can
-            resign but cannot cancel.
+            For fixed variants, the host must invite a group from the
+            tournament. Otherwise, games with friends using any competitive
+            variant can count. Once play begins, you can resign but cannot
+            cancel.
           </Trans>
         </Narrative>
         <Narrative purpose="metadata">

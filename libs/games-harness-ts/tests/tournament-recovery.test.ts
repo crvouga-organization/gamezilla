@@ -7,7 +7,7 @@ import {
   playRemainingGameSessionMoves,
 } from '@libs/game-session-harness-ts/game-session-lineup';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { MAX_ENTRANTS } from '@libs/game-session-shared-ts/space-tournament';
+import { tournamentSize } from '@libs/game-session-shared-ts/space-tournament';
 import { restartApp, restoreNetwork } from '@libs/harness-ts/actions';
 import { actorPage } from '@libs/harness-ts/actor-page';
 import { actorUi } from '@libs/harness-ts/actor-ui';
@@ -126,7 +126,7 @@ test('a Chess entrant recovers registration and a single archived result across 
   const registered = await restartEntrant(s, link);
   await registered
     .get('tournament-registration')
-    .expect.text(`3/${MAX_ENTRANTS}`, { exact: false });
+    .expect.text(`3/${tournamentSize(2).max}`, { exact: false });
   await registered.get('tournament-leave').expect.visible();
   await registered.get('tournament-join').expect.hidden();
 

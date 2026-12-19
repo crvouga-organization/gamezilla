@@ -234,6 +234,8 @@ function scoreGame(
   scores: { fixtures: Fixture[]; table: Map<string, Player> },
   identify: (fen: string) => string | undefined
 ) {
+  if (tournament.options && game.tournamentRules !== tournament.id)
+    return false;
   if (game.tournamentId !== tournament.id || !matchesClock(tournament, game))
     return false;
   const { fixtures, table } = scores;

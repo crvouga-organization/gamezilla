@@ -36,7 +36,7 @@ function useFrameOptions(
         : null,
       groups: frame.options,
       position: game.fen,
-      editable: model.canConfigure(),
+      editable: !game.tournamentRules && model.canConfigure(),
       clock: clock
         ? { minutes: game.minutes, increment: game.increment }
         : null,

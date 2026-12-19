@@ -38,6 +38,10 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import { ClockChoice, createClockChoice } from './clock-choice';
+import {
+  createTournamentOptions,
+  TournamentOptions,
+} from './tournament-options';
 import { FormatChoice, TournamentRules } from './tournament-rules';
 import {
   createStartDelay,
@@ -305,13 +309,16 @@ function CreateTournament(props: { model: Model; actions: Actions }) {
   const model = props.model;
   const choice = createClockChoice(true);
   const start = createStartDelay();
+  const rules = createTournamentOptions(model.game);
   const clock = () => (model.timed() ? choice.selection() : undefined);
   const create = () => {
     const time = clock();
     const delayMinutes = start.delay();
-    if (time !== null && delayMinutes !== null)
+    const options = rules.selection();
+    if (time !== null && delayMinutes !== null && options !== null)
       void props.actions.send({
         operation: 'create',
+        ...(options ? { options } : {}),
         ...(delayMinutes ? { delayMinutes } : {}),
         ...(model.swiss() ? { format: 'swiss' } : {}),
         game: model.game(),
@@ -329,6 +336,7 @@ function CreateTournament(props: { model: Model; actions: Actions }) {
         </Narrative>
       }
     >
+      <TournamentOptions choice={rules} />
       <StartDelay choice={start} />
       <Show when={model.timed()}>
         <ClockChoice choices={choice} />
@@ -339,7 +347,10 @@ function CreateTournament(props: { model: Model; actions: Actions }) {
         label={t`Create tournament`}
         dataSet={{ testid: 'tournament-create' }}
         disabled={
-          props.actions.disabled() || clock() === null || start.delay() === null
+          props.actions.disabled() ||
+          clock() === null ||
+          start.delay() === null ||
+          rules.selection() === null
         }
         run={create}
       />

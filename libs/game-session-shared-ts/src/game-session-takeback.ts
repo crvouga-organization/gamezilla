@@ -19,6 +19,7 @@ function casualGame(game: GameSession): boolean {
     game.increment === 0 &&
     game.tournamentId === undefined &&
     !game.tournamentClock &&
+    !game.tournamentRules &&
     !game.hadStandIn &&
     game.standIns.length === 0
   );

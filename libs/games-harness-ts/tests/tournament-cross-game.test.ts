@@ -65,6 +65,24 @@ async function pair(
   await alice.get('game-session-board').expect.visible();
 }
 
+async function startSecondTournament(s: OpenHarness) {
+  await s.apply(attemptGoBackToGameChoice, 'alice', 'connect-four');
+  await s.apply(pickGame, 'alice', 'connect-four');
+  const alice = await tournaments(s, 'alice');
+  await alice.get('tournament-close').tap();
+  await alice.get('tournament-confirm').tap();
+  await alice.get('tournament-create').tap();
+  await pair(s, alice);
+  const second = await s.read(gameSessionView, 'alice');
+  const discs = turnConformanceGameOf(
+    { id: 'connect-four' },
+    'next tournament'
+  );
+  expect(second.displayFen).toBe(discs.shared.turnGame.rules.initial());
+  expect(second.current?.tournamentId).toBeDefined();
+  return second;
+}
+
 test('the Connect Four menu opens the space’s Chess tournament for registration, live viewing and archived replay', async () => {
   await using s = await openConformanceHarness({ mode: 'fast' });
   const chess = turnConformanceGameOf({ id: 'chess' }, 'cross-game tournament');
@@ -89,20 +107,7 @@ test('the Connect Four menu opens the space’s Chess tournament for registratio
   await s.apply(playRemainingGameSessionMoves, 'alice', 'bob', line.slice(1));
   expect((await s.read(gameSessionView, 'carol')).displayFen).toBe(at(4));
 
-  await s.apply(attemptGoBackToGameChoice, 'alice', 'connect-four');
-  await s.apply(pickGame, 'alice', 'connect-four');
-  const alice = await tournaments(s, 'alice');
-  await alice.get('tournament-close').tap();
-  await alice.get('tournament-confirm').tap();
-  await alice.get('tournament-create').tap();
-  await pair(s, alice);
-  const second = await s.read(gameSessionView, 'alice');
-  const discs = turnConformanceGameOf(
-    { id: 'connect-four' },
-    'next tournament'
-  );
-  expect(second.displayFen).toBe(discs.shared.turnGame.rules.initial());
-  expect(second.current?.tournamentId).toBeDefined();
+  const second = await startSecondTournament(s);
   expect(second.current?.tournamentId).not.toBe(watching.current?.tournamentId);
   await s.apply(goBackInGame, 'carol');
   await tournaments(s, 'carol');

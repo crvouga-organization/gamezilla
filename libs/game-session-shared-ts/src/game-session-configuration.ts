@@ -156,7 +156,6 @@ function inheritSide(
     return participant;
   if (participant.kind === 'person') {
     if (members.includes(participant.person)) return participant;
-    // Bot games have no seat-claim operation for a replacement player.
     if (next.mode === 'vs-bot' && members.includes(next.creator))
       return { kind: 'person', person: next.creator };
   }
