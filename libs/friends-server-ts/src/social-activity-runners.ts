@@ -377,7 +377,15 @@ async function activityAccess(
 ) {
   const nowMs = ctx.env.now().getTime();
   const [person, decide] = await Promise.all([
-    readPersonScope(ctx.db, { viewerId: ctx.env.actorId, targetId: userId }),
+    ctx.env.actorId === userId
+      ? Promise.resolve<PersonScope>({
+          relation: 'self',
+          friendInCommon: false,
+        })
+      : readPersonScope(ctx.db, {
+          viewerId: ctx.env.actorId,
+          targetId: userId,
+        }),
     scopedDeciderForActor(ctx.db, {
       identity: ctx.env,
       nowMs,

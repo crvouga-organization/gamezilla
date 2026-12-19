@@ -3,6 +3,7 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import {
   getRequestReadScope,
+  requestReadSharing,
   withScopedRequestCache,
 } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -317,6 +318,61 @@ test('runQuery preserves RequestReadScope inside entity, singleStatement, and sn
     for (const [, scope] of seen) {
       expect(scope).toBe(rootScope);
     }
+  } finally {
+    await rawDb.disconnect();
+  }
+});
+
+test('POST /query passes the request-scoped SqlClient and batch query names to resolveAuth', async () => {
+  const rawDb = await openGamesDb();
+  let authScope: object | undefined;
+  let queryScope: object | undefined;
+  let batchNamesAtAuth: ReadonlySet<string> | undefined;
+  try {
+    const scopeProbeQuery = defineQuery({
+      name: 'scopeProbe',
+      async run(ctx) {
+        queryScope = getRequestReadScope(ctx.db);
+        return { games: await ctx.db.query(sql`SELECT id FROM games`) };
+      },
+    });
+    const time = createHarnessClock({ startMs: Date.UTC(2026, 0, 1) });
+    const app = createSyncApp({
+      resolveAuth: async (_request, sqlClient) => {
+        authScope =
+          sqlClient === undefined ? undefined : getRequestReadScope(sqlClient);
+        batchNamesAtAuth =
+          sqlClient === undefined
+            ? undefined
+            : requestReadSharing.getBatchQueryNames(sqlClient);
+        return {
+          actorId: 'alice',
+          deviceId: 'dev-1',
+          accountId: 'alice',
+          isAnon: false,
+        };
+      },
+      getSql: () => rawDb,
+      queries: queryRegistry([scopeProbeQuery]),
+      mutations: mutationRegistry([]),
+      now: time.clock.now,
+      createId: () => 'id',
+      nextCheckpoint: () => '1',
+    });
+    const res = await app.request('http://test/query', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
+      },
+      body: JSON.stringify({
+        queries: [{ name: 'scopeProbe', params: {} }],
+      }),
+    });
+    expect(res.status).toBe(200);
+    expect(authScope).toBeDefined();
+    expect(queryScope).toBe(authScope);
+    expect(batchNamesAtAuth?.has('scopeProbe')).toBe(true);
   } finally {
     await rawDb.disconnect();
   }

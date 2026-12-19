@@ -6,8 +6,8 @@ import sql, { join, raw, retypeSql } from '@pkgs/sql-root-shared-ts/sql';
 const DEFAULT_READ_LANES = 5;
 const DEFAULT_MAX_PER_STATEMENT = 12;
 const MAX_COMBINED_VALUES = 2_000;
-const QUIET_MICROTASK_TICKS = 4;
-const MAX_SETTLE_TICKS = 10;
+const QUIET_MICROTASK_TICKS = 8;
+const MAX_SETTLE_TICKS = 24;
 
 const READ_HEAD = /^\s*(?:select|with)\b/i;
 const UNSAFE_READ_CLAUSES =
