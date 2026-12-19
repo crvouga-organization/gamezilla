@@ -35,12 +35,10 @@ const enterTwice = scenarioAction({
     observer.observe(page, { childList: true, subtree: true });
     try {
       for (let entry = 0; entry < 2; entry++) {
-        await ui.get(Handles.gameChoiceSettings('multiplayer')).tap();
+        await ui.get(Handles.gameChoice('multiplayer')).tap();
         await ui.get('multiplayer-find').expect.visible();
         await ui.get(Handles.navBack).tap();
-        await ui
-          .get(Handles.gameChoiceSettings('multiplayer'))
-          .expect.visible();
+        await ui.get(Handles.gameChoice('multiplayer')).expect.visible();
       }
       expect(refusals).toEqual([]);
     } finally {

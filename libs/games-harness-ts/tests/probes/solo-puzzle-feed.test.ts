@@ -67,7 +67,7 @@ test('the shared themed-pool precondition completes an already served solo puzzl
   expect(await s.read(readFeedHistoryLabel, 'alice')).toBe('Any');
 }, 120_000);
 
-test('Solve puzzles places the first puzzle directly and Back asks before returning to the game menu', async () => {
+test('Solve puzzles opens setup and Back asks before returning from play to setup', async () => {
   await using s = await openConformanceHarness();
   const id = SOLO_COUNT_GAME.shared.id;
   const puzzle = 'solo-count/two-twos';
@@ -77,13 +77,19 @@ test('Solve puzzles places the first puzzle directly and Back asks before return
   await s.apply(startSpace, 'alice');
   await s.apply(pickGame, 'alice', id);
   await s.apply(openGameChoice, 'alice', 'puzzle');
+  expect(await s.read(isPuzzleSetupShown, 'alice')).toBe(true);
+  expect(await s.read(readPuzzleOnBoard, 'alice')).toBeNull();
+  const ui = await s.read((world) => actorUi(world, 'alice'));
+  await ui.get(Handles.chessPuzzleStart).tap();
   await s.until(
     async (world) => (await readPuzzleOnBoard(world, 'alice')) === puzzle,
     { maxMs: 10_000 }
   );
   await s.apply(goBackInGame, 'alice');
-  const ui = await s.read((world) => actorUi(world, 'alice'));
   await ui.get('game-back-confirm').tap();
+  await ui.get(Handles.chessPuzzleSetup).expect.visible();
+  expect(await s.read(readPuzzleOnBoard, 'alice')).toBeNull();
+  await s.apply(goBackInGame, 'alice');
   await ui.get(Handles.gameChoices).expect.visible();
   expect(await s.read(isPuzzleSetupShown, 'alice')).toBe(false);
   expect(await s.read(readPuzzleOnBoard, 'alice')).toBeNull();
