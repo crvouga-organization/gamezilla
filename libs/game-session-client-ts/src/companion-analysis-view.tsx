@@ -16,7 +16,9 @@ import {
   type AnalysisSource,
   createAnalysisLine,
 } from './companion-analysis';
+import { LineMoves } from './companion-line-moves';
 import { ComputerReplies, usePracticeLine } from './companion-opponent';
+import { RehearsalBoard } from './companion-rehearsal-view';
 import type { CompanionReview } from './companion-review-view';
 
 type LineProps = { readonly line: AnalysisLine };
@@ -173,57 +175,6 @@ function LineNavigation(
   );
 }
 
-const MOVES_PER_BATCH = 12;
-
-function LineMoves(props: LineProps): JSX.Element {
-  const [choices, setChoices] = createSignal<readonly string[] | null>(null);
-  const [limit, setLimit] = createSignal(MOVES_PER_BATCH);
-  const rules = untrack(() => props.line.source.rules);
-  const toggle = () => {
-    setLimit(MOVES_PER_BATCH);
-    setChoices(choices() ? null : rules.legal(props.line.position()));
-  };
-  const label = (action: string) =>
-    rules.play(props.line.position(), action, '', [])?.label ?? action;
-  return (
-    <Show when={props.line.canPlay()}>
-      <Action
-        scope="command"
-        purpose="alternative"
-        label={<Trans>Legal moves</Trans>}
-        expanded={choices() !== null}
-        run={toggle}
-        dataSet={{ testid: 'companion-analysis-legal' }}
-      />
-      <Show when={choices()}>
-        <Section purpose="commands">
-          <For each={choices()?.slice(0, limit())}>
-            {(action) => (
-              <Action
-                scope="command"
-                purpose="alternative"
-                label={label(action)}
-                run={() => {
-                  props.line.play(action);
-                }}
-                dataSet={{ testid: 'companion-analysis-choice' }}
-              />
-            )}
-          </For>
-          <Show when={(choices()?.length ?? 0) > limit()}>
-            <Action
-              scope="command"
-              purpose="alternative"
-              label={<Trans>More moves</Trans>}
-              run={() => setLimit((count) => count + MOVES_PER_BATCH)}
-            />
-          </Show>
-        </Section>
-      </Show>
-    </Show>
-  );
-}
-
 type HistoryProps = LineProps & { readonly rootSide: GameSide | undefined };
 
 function VariationMoves(props: HistoryProps): JSX.Element {
@@ -347,17 +298,56 @@ function useAnalysisLines(props: AnalysisProps) {
   return { open, opened, setOpened, flipped, setFlipped };
 }
 
-function PracticeBoard(props: {
+type PracticeProps = {
+  index: number;
   original: AnalysisLine;
   rootSide: GameSide | undefined;
   flipped: boolean;
   onFlip: () => void;
-}) {
+};
+
+function PracticeBoard(props: PracticeProps) {
+  const [rehearsing, start] = createSignal<GameSide>();
+  return (
+    <Show
+      when={rehearsing()}
+      keyed
+      fallback={
+        <ExploreBoard
+          index={props.index}
+          original={props.original}
+          rootSide={props.rootSide}
+          flipped={props.flipped}
+          onFlip={props.onFlip}
+          rehearse={start}
+        />
+      }
+    >
+      {(root) => (
+        <RehearsalBoard
+          original={props.original}
+          root={root}
+          exit={() => start(undefined)}
+        />
+      )}
+    </Show>
+  );
+}
+
+function ExploreBoard(
+  props: PracticeProps & { rehearse: (side: GameSide) => void }
+) {
   const original = untrack(() => props.original);
   const practice = usePracticeLine(original, () => props.rootSide);
   const line = practice.line;
+  const side = () => (line.variation().length > 0 ? props.rootSide : undefined);
   return (
     <>
+      <Narrative purpose="metadata">
+        <Trans>
+          Before move {props.index + 1} · Recorded {line.recorded.label}
+        </Trans>
+      </Narrative>
       <LineBoard line={line} flipped={props.flipped} />
       <LineHistory line={line} rootSide={props.rootSide} />
       <LineNavigation
@@ -365,6 +355,23 @@ function PracticeBoard(props: {
         flipped={props.flipped}
         onFlip={props.onFlip}
       />
+      <Show when={side()} keyed>
+        {(player) => (
+          <Action
+            purpose="alternative"
+            label={
+              <Trans>
+                Rehearse line as {line.source.game.sideLabel(player)}
+              </Trans>
+            }
+            run={() => {
+              practice.stop();
+              props.rehearse(player);
+            }}
+            dataSet={{ testid: 'companion-rehearse-start' }}
+          />
+        )}
+      </Show>
       <Show when={original.source.bots} keyed>
         {(bots) => (
           <Show when={bots.choose && original.canPlay()}>
@@ -403,12 +410,8 @@ export function CompanionAnalysis(props: AnalysisProps): JSX.Element {
               closeDataSet={{ testid: 'companion-analysis-close' }}
             >
               <Section purpose="workflow">
-                <Narrative purpose="metadata">
-                  <Trans>
-                    Before move {index + 1} · Recorded {line.recorded.label}
-                  </Trans>
-                </Narrative>
                 <PracticeBoard
+                  index={index}
                   original={line}
                   rootSide={
                     props.review.verdicts[index]?.side ?? line.initialSide
