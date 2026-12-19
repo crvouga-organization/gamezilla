@@ -1,6 +1,10 @@
-import type { MoveGrade } from '@pkgs/turn-game-shared-ts/game-companion';
+import type {
+  MoveGrade,
+  ReviewPhase,
+} from '@pkgs/turn-game-shared-ts/game-companion';
 import { Chess } from 'chess.js';
 import { ChessReader, type Reading, shareOf } from './chess-reader';
+import { isEndgame } from './game-plan';
 import {
   faultsOf,
   type JudgedMove,
@@ -19,6 +23,8 @@ export type ChessReviewMove = {
 };
 
 export type ChessVerdict = {
+  readonly phase?: ReviewPhase;
+  readonly centipawnLoss?: number | undefined;
   readonly side: 'white' | 'black';
   readonly grade: MoveGrade;
   readonly whiteShare: number;
@@ -175,6 +181,19 @@ function judged(weighed: Weighed): JudgedMove {
   };
 }
 
+export function reviewPhase(position: string): ReviewPhase {
+  const board = new Chess(position);
+  if (isEndgame(board)) return 'endgame';
+  return board.moveNumber() <= 10 ? 'opening' : 'middlegame';
+}
+
+function centipawnLoss({ before, after, move }: Weighed) {
+  if (before.mate !== null || after.mate !== null) return undefined;
+  if (Math.abs(after.score) > 20000 || Math.abs(before.score) > 20000)
+    return undefined;
+  return before.best === move.uci ? 0 : Math.max(0, before.score + after.score);
+}
+
 function verdictOf(judgement: Judgement, weighed: Weighed): ChessVerdict {
   const { move, after } = weighed;
   const white = move.before.split(' ')[1] === 'w';
@@ -183,6 +202,8 @@ function verdictOf(judgement: Judgement, weighed: Weighed): ChessVerdict {
   return {
     side: white ? 'white' : 'black',
     grade: gradeOf(judgement),
+    phase: reviewPhase(move.before),
+    centipawnLoss: centipawnLoss(weighed),
     whiteShare,
     shareBefore: judgement.shareBefore,
     shareAfter: judgement.shareAfter,
