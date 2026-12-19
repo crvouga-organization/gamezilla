@@ -44,7 +44,8 @@ export class SessionAuth {
 
   async resolveAuthContext(
     sql: SqlClient,
-    request: Request
+    request: Request,
+    prefetch = false
   ): Promise<Readonly<Record<string, unknown>>> {
     const header = request.headers.get('Authorization');
     const anonRaw = request.headers.get(ANON_ID_HEADER)?.trim() ?? '';
@@ -61,7 +62,11 @@ export class SessionAuth {
     if (anonRaw.length === 0 || !isUuid(anonRaw)) {
       return UNAUTH_CLIENT_CONTEXT;
     }
-    return this.resolveBearerContext(sql, request, token, anonRaw);
+    return this.resolveBearerContext(sql, request, {
+      token,
+      deviceId: anonRaw,
+      prefetch,
+    });
   }
 
   private async resolveAnonymousContext(
@@ -78,23 +83,26 @@ export class SessionAuth {
   private async resolveBearerContext(
     sql: SqlClient,
     request: Request,
-    token: string,
-    anonRaw: string
+    session: {
+      readonly token: string;
+      readonly deviceId: string;
+      readonly prefetch: boolean;
+    }
   ): Promise<Readonly<Record<string, unknown>>> {
     const ctx = await new BearerAuthResolver(
       sql,
       this.authServer,
       this.time
-    ).buildAppAuthContext(token, anonRaw);
+    ).buildAppAuthContext(session.token, session.deviceId, session.prefetch);
     if (ctx !== null) {
       const decoded = appAuth(ctx);
       if (decoded !== null) await this.admit?.(sql, decoded);
       return ctx;
     }
-    if (await isAccountDeletedRequest(sql, request, anonRaw)) {
+    if (await isAccountDeletedRequest(sql, request, session.deviceId)) {
       return { accountDeleted: true };
     }
-    return this.resolveAnonymousContext(sql, anonRaw);
+    return this.resolveAnonymousContext(sql, session.deviceId);
   }
 }
 

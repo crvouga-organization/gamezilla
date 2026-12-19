@@ -282,13 +282,17 @@ export class BearerAuthResolver {
 
   async buildAppAuthContext(
     bearerToken: string,
-    deviceId: string
+    deviceId: string,
+    prefetch = false
   ): Promise<AppAuthContext | null> {
     assertUuid(deviceId, 'deviceId must be a valid UUID');
     const trimmed = bearerToken.trim();
     if (trimmed.length === 0) return null;
 
-    const session = await this.authServer.verifySessionToken(trimmed);
+    const session = await this.authServer.verifySessionToken(
+      trimmed,
+      prefetch ? this.sql : undefined
+    );
     if (session === null) return null;
 
     const resolved = await this.resolveOrProvision(session, deviceId, true);

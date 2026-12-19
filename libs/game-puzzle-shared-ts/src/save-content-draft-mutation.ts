@@ -1,6 +1,13 @@
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import {
+  defineMutation,
+  rememberRead,
+} from '@pkgs/sync-engine-shared-ts/define-mutation';
+import {
+  type MutationCtx,
+  MutationError,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import * as z from 'zod';
 import {
   readContentDraftPair,
@@ -8,7 +15,11 @@ import {
   scopedMutationDecider,
 } from './content-author-access';
 import { readContentDocument, requireDraftOf } from './content-store';
-import type { ContentBody, ContentDraft } from './content-types';
+import type {
+  ContentBody,
+  ContentDocument,
+  ContentDraft,
+} from './content-types';
 import { contentBody, contentBodySchema, contentId } from './content-types';
 
 function assertExistingDraftMatches(
@@ -31,8 +42,79 @@ function assertExistingDraftMatches(
   }
 }
 
+function isContentDocument(value: unknown): value is ContentDocument | null {
+  return (
+    value === null ||
+    (typeof value === 'object' &&
+      value !== null &&
+      'id' in value &&
+      'owner_id' in value)
+  );
+}
+
+function isDraftPair(
+  value: unknown
+): value is ReadonlyMap<string, ContentDraft> {
+  return value instanceof Map;
+}
+
+function documentKey(id: string): string {
+  return `puzzle-content-document:${id}`;
+}
+
+function draftPairKey(parentId: string, draftId: string): string {
+  return `puzzle-content-draft-pair:${parentId}:${draftId}`;
+}
+
+function queueDraftSaveWrites(input: {
+  readonly ctx: MutationCtx;
+  readonly draftId: string;
+  readonly parentId: string;
+  readonly doc: { readonly id: string; readonly owner_id: string };
+  readonly body: ContentBody;
+  readonly evidence: string | null;
+  readonly insert: boolean;
+}): Promise<unknown>[] {
+  const { ctx, draftId, parentId, doc, body, evidence, insert } = input;
+  const writes: Promise<unknown>[] = [];
+  if (insert) {
+    writes.push(
+      ctx.tx.run(sql`
+      INSERT INTO puzzle_content_drafts
+        (id, document_id, owner_id, parent_id, title, description, difficulty, definition, conflicted,
+          validation_status, validation_issues, validation_solution)
+      VALUES (${draftId}, ${doc.id}, ${doc.owner_id}, ${parentId},
+        ${body.title}, ${body.description}, ${body.difficulty}, ${body.definition}, ${false},
+        ${'unchecked'}, ${'[]'}, ${evidence})
+    `)
+    );
+  }
+  writes.push(
+    ctx.tx.run(sql`
+      UPDATE puzzle_content_documents SET working_draft_id = ${draftId}
+      WHERE id = ${doc.id} AND working_draft_id = ${parentId} AND deleted_at IS NULL
+    `)
+  );
+  if (insert) {
+    writes.push(
+      ctx.tx.run(sql`
+      UPDATE puzzle_content_drafts SET conflicted = ${true}
+      WHERE id = ${draftId}
+        AND NOT EXISTS (
+          SELECT 1 FROM puzzle_content_documents
+          WHERE id = ${doc.id}
+            AND working_draft_id = ${draftId}
+            AND deleted_at IS NULL
+        )
+    `)
+    );
+  }
+  return writes;
+}
+
 export const savePuzzleContentDraftMutation = defineMutation({
   name: 'savePuzzleContentDraft',
+  sealsAtWrite: true,
   args: z
     .object({
       documentId: contentId,
@@ -41,10 +123,34 @@ export const savePuzzleContentDraftMutation = defineMutation({
       body: contentBodySchema,
     })
     .strict(),
+  readAhead(tx, args) {
+    void rememberRead(
+      tx,
+      documentKey(args.documentId),
+      () => readContentDocument(tx, args.documentId),
+      isContentDocument
+    );
+    void rememberRead(
+      tx,
+      draftPairKey(args.parentId, args.draftId),
+      () => readContentDraftPair(tx, args.parentId, args.draftId),
+      isDraftPair
+    );
+  },
   async run(ctx, args) {
     const [rawDoc, drafts, decider] = await Promise.all([
-      readContentDocument(ctx.tx, args.documentId),
-      readContentDraftPair(ctx.tx, args.parentId, args.draftId),
+      rememberRead(
+        ctx.tx,
+        documentKey(args.documentId),
+        () => readContentDocument(ctx.tx, args.documentId),
+        isContentDocument
+      ),
+      rememberRead(
+        ctx.tx,
+        draftPairKey(args.parentId, args.draftId),
+        () => readContentDraftPair(ctx.tx, args.parentId, args.draftId),
+        isDraftPair
+      ),
       scopedMutationDecider(ctx),
     ]);
     const doc = await requireAuthorOfDocument(ctx, rawDoc, undefined, decider);
@@ -60,25 +166,19 @@ export const savePuzzleContentDraftMutation = defineMutation({
     const body = args.body;
     const evidence =
       parent.definition === body.definition ? parent.validation_solution : null;
-    const [, changed] = await Promise.all([
-      existing === null
-        ? ctx.tx.run(sql`
-      INSERT INTO puzzle_content_drafts
-        (id, document_id, owner_id, parent_id, title, description, difficulty, definition, conflicted,
-          validation_status, validation_issues, validation_solution)
-      VALUES (${args.draftId}, ${doc.id}, ${doc.owner_id}, ${args.parentId},
-        ${body.title}, ${body.description}, ${body.difficulty}, ${body.definition}, ${false},
-        ${'unchecked'}, ${'[]'}, ${evidence})
-    `)
-        : Promise.resolve(),
-      ctx.tx.run(sql`
-      UPDATE puzzle_content_documents SET working_draft_id = ${args.draftId}
-      WHERE id = ${doc.id} AND working_draft_id = ${args.parentId} AND deleted_at IS NULL
-    `),
-    ]);
-    if (changed.changes === 0 && existing === null)
-      await ctx.tx.run(sql`
-      UPDATE puzzle_content_drafts SET conflicted = ${true} WHERE id = ${args.draftId}
-    `);
+    await finishWriteWave(
+      ctx.tx,
+      Promise.all(
+        queueDraftSaveWrites({
+          ctx,
+          draftId: args.draftId,
+          parentId: args.parentId,
+          doc,
+          body,
+          evidence,
+          insert: existing === null,
+        })
+      )
+    );
   },
 });

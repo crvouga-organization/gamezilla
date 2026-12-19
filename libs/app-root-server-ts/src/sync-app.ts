@@ -1,4 +1,3 @@
-import { resolveSessionReplayAuth } from '@libs/app-root-shared-ts/query-auth';
 import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
 import type { ModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { authorizeAppMutation } from '@libs/permissions-shared-ts/authorize-app-mutation';
@@ -37,6 +36,7 @@ import {
   requestOutboxRegistry,
 } from './outbox-drain';
 import { countTruncatedQuery } from './query-truncation';
+import { resolveSaveAuth } from './resolve-save-auth';
 import type { ServerHosts } from './server-hosts';
 
 function openRequestSqlClient(): SqlClient {
@@ -211,7 +211,7 @@ function syncEngineRequestSettings(
   );
   return {
     blobs: requestBlobStore,
-    resolveAuth: resolveSessionReplayAuth,
+    resolveAuth: resolveSaveAuth,
     getSql: openRequestSqlClient,
     queries: deps.app.queries,
     ...(deps.queryRunners === undefined

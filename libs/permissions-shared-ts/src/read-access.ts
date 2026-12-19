@@ -139,7 +139,7 @@ async function queryAccessConfig(
   );
 }
 
-async function readAccessConfig(
+export async function readAccessConfig(
   db: AccessReader
 ): Promise<readonly ClientConfigDbRow[]> {
   const scope = getRequestReadScope(db);
@@ -222,6 +222,33 @@ function subscriptionBucketFor(
   const fresh: SubscriptionCacheEntry = { version, byAccount: new Map() };
   subscriptionReadCaches.set(scope, fresh);
   return fresh.byAccount;
+}
+
+export function rememberAccountSubscriptionRows(
+  db: object,
+  accountId: string,
+  promise: Promise<readonly Row[]>
+): void {
+  const scope = getRequestReadScope(db);
+  if (scope === undefined) return;
+  const byAccount = subscriptionBucketFor(
+    scope,
+    requestReadVersion(scope, ACCESS_CACHE_KEY)
+  );
+  if (byAccount.has(accountId)) return;
+  byAccount.set(accountId, {
+    limit: ACCOUNT_SUBSCRIPTIONS_CACHE_LIMIT,
+    promise,
+  });
+}
+
+export function rememberSignedInAccountSubscriptions(
+  db: object,
+  identity: { readonly isAnon: boolean; readonly accountId: string | null },
+  promise: Promise<readonly Row[]>
+): void {
+  if (identity.isAnon || identity.accountId === null) return;
+  rememberAccountSubscriptionRows(db, identity.accountId, promise);
 }
 
 export function shareAccountSubscriptionsRead(

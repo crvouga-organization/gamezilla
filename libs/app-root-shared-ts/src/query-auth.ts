@@ -2,6 +2,7 @@ import type { SyncActor } from '@libs/auth-shared-ts/auth-context';
 import { appAuth, syncActorOf } from '@libs/auth-shared-ts/auth-context';
 import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { AuthErrorBody } from '@pkgs/sync-engine-shared-ts/v2';
 import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 
@@ -10,7 +11,8 @@ import { apiRequestAsyncLocalStorage } from './request-scope';
 export type SessionReplayAuth = SyncActor;
 
 export async function resolveSessionReplayAuth(
-  request: Request
+  request: Request,
+  sql?: SqlClient
 ): Promise<SessionReplayAuth | AuthErrorBody> {
   const requestStore = apiRequestAsyncLocalStorage.getStore();
   assert.defined(requestStore, 'query/mutations: request store missing');
@@ -23,8 +25,9 @@ export async function resolveSessionReplayAuth(
   )
     return { error: 'auth', reason: 'expired' };
   const ctx = await requestStore.sessionAuth.resolveAuthContext(
-    requestStore.sqlClient,
-    request
+    sql ?? requestStore.sqlClient,
+    request,
+    sql !== undefined
   );
   if (ctx['accountDeleted'] === true)
     return {

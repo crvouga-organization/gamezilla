@@ -109,9 +109,10 @@ type ClientConfigLatch = { done: boolean };
 class ObservedSessionAuth extends SessionAuth {
   override async resolveAuthContext(
     db: SqlClient,
-    request: Request
+    request: Request,
+    prefetch = false
   ): Promise<Readonly<Record<string, unknown>>> {
-    const context = await super.resolveAuthContext(db, request);
+    const context = await super.resolveAuthContext(db, request, prefetch);
     const auth = appAuth(context);
     if (auth !== null) {
       bindIdentity({

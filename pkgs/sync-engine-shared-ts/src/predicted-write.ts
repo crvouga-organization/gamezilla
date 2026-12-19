@@ -1,4 +1,5 @@
 import type { RunResult } from '@pkgs/sql-client-root-shared-ts/interface';
+import { getRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type { QueryRow } from './v2';
 
@@ -424,4 +425,38 @@ function extractWrittenIds(query: Sql<unknown>): QueryRow[] | null {
   if (/^INSERT\b/i.test(text)) return extractInsertIds(query);
   if (/^(?:UPDATE|DELETE)\b/i.test(text)) return extractWhereId(query);
   return null;
+}
+
+type Seal = (tx: object) => void;
+
+const SEALS = new WeakMap<object, Seal>();
+const TABLES = new WeakMap<object, Set<string>>();
+
+export function bindSaveWaveSeal(tx: object, seal: Seal): void {
+  const scope = getRequestReadScope(tx);
+  if (scope === undefined) return;
+  SEALS.set(scope, seal);
+}
+
+export function noteSaveWaveTable(tx: object, table: string): void {
+  const scope = getRequestReadScope(tx);
+  if (scope === undefined) return;
+  const existing = TABLES.get(scope);
+  if (existing === undefined) TABLES.set(scope, new Set([table]));
+  else existing.add(table);
+}
+
+export function saveWaveTables(tx: object): readonly string[] {
+  const scope = getRequestReadScope(tx);
+  if (scope === undefined) return [];
+  return [...(TABLES.get(scope) ?? [])];
+}
+
+export function finishWriteWave<T>(
+  tx: object,
+  pending: Promise<T>
+): Promise<T> {
+  const scope = getRequestReadScope(tx);
+  if (scope !== undefined) SEALS.get(scope)?.(tx);
+  return pending;
 }

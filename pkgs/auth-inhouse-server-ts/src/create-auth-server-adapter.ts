@@ -11,6 +11,10 @@ import {
 import { hashAuthSecret } from '@pkgs/auth-inhouse-shared-ts/token-hash';
 import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
 import type { AuthUser } from '@pkgs/auth-root-shared-ts/auth-user';
+import {
+  LINKED_SESSION_SUBSCRIPTION_LIMIT,
+  stashLinkedSubscriptionRead,
+} from '@pkgs/auth-root-shared-ts/linked-subscription-prefetch';
 import type {
   LinkedSessionAccount,
   VerifiedSession,
@@ -77,12 +81,43 @@ function linkedAccountFrom(row: LinkedSessionRow): LinkedSessionAccount | null {
   return { accountId, deleted: false, populationAddress };
 }
 
+function startLinkedSubscriptionPrefetch(
+  tx: Pick<SqlClient, 'query'>,
+  tokenHash: string
+): void {
+  const subscriptions = tx.query(sql<Record<string, unknown>>`
+    SELECT b.*
+    FROM billing_subscriptions b
+    WHERE b.account_id = (
+      SELECT ea.user_id
+      FROM idp_sessions s
+      INNER JOIN idp_users u ON u.id = s.user_id
+      LEFT JOIN auth_external_accounts ea
+        ON ea.provider = ${IDP_PROVIDER_LABEL}
+       AND ea.external_id = s.user_id
+      LEFT JOIN auth_users au ON au.id = ea.user_id
+      WHERE s.token_hash = ${tokenHash}
+        AND s.deleted_at IS NULL
+        AND u.deleted_at IS NULL
+      ORDER BY s.id, ea.id, au.id
+      LIMIT 1
+    )
+    ORDER BY b.updated_at DESC NULLS LAST, b.id ASC
+    LIMIT ${LINKED_SESSION_SUBSCRIPTION_LIMIT}
+  `);
+  void subscriptions.catch(() => undefined);
+  stashLinkedSubscriptionRead(tx, subscriptions);
+}
+
 async function verifyLinkedSession(
   deps: CreateAuthServerAdapterDeps,
-  token: string
+  token: string,
+  tx?: Pick<SqlClient, 'query'>
 ): Promise<VerifiedSession | null> {
   const tokenHash = hashAuthSecret(deps.secret, token);
-  const rows = await deps.getSql().query(sql<LinkedSessionRow>`
+  const db = tx ?? deps.getSql();
+  if (tx !== undefined) startLinkedSubscriptionPrefetch(tx, tokenHash);
+  const rows = await db.query(sql<LinkedSessionRow>`
     SELECT s.created_at, s.user_id, s.expires_at, u.email,
            ea.user_id AS account_id,
            au.deleted_at AS account_deleted_at,
@@ -124,10 +159,11 @@ function repository(
 
 async function verifySessionToken(
   deps: CreateAuthServerAdapterDeps,
-  token: string
+  token: string,
+  tx?: Pick<SqlClient, 'query'>
 ): Promise<VerifiedSession | null> {
   if (token.length === 0) return null;
-  if (deps.linkAppAccount === true) return verifyLinkedSession(deps, token);
+  if (deps.linkAppAccount === true) return verifyLinkedSession(deps, token, tx);
   const found = await repository(deps).findSessionByToken(token);
   if (found === null) return null;
   return {
@@ -167,7 +203,7 @@ export function createAuthServerAdapter(
   return {
     provider: IDP_PROVIDER_LABEL,
     erasableTables: ERASED_WITH_AN_ACCOUNT,
-    verifySessionToken: (token) => verifySessionToken(deps, token),
+    verifySessionToken: (token, tx) => verifySessionToken(deps, token, tx),
     getUser: (externalUserId, tx) => getUser(deps, externalUserId, tx),
     ...(deps.syntheticMonitor === undefined
       ? {}
