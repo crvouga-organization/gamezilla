@@ -9,6 +9,7 @@ import {
   fallbackFleet,
   randomFleet,
 } from '@libs/battleship-shared-ts/battleship-fleet';
+import { battleshipGameShared } from '@libs/battleship-shared-ts/battleship-game';
 import {
   decodeBattleshipPosition,
   replayBattleship,
@@ -95,3 +96,12 @@ for (const key of [
     expect(replayBattleship(end.actions, end.mode)).toEqual(end);
   });
 }
+
+test('each public queue starts at a recognized position with a legal private fleet', () => {
+  for (const preset of battleshipGameShared.capabilities.matchmaking.presets) {
+    const position = preset.position;
+    expect(rules.recognizes(position)).toBe(true);
+    const setup = randomFleet(() => 0.55, position);
+    expect(acceptFleet(setup, position)).toBe(setup);
+  }
+});

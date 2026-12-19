@@ -85,7 +85,9 @@ function changeRule(mode: BattleMode, choice: string) {
   }
 }
 export function actionMode(action: string): BattleMode {
-  const tag = action.split('/', 1)[0] ?? '';
+  const separator = action.indexOf('/');
+  if (separator < 0) return 'classic';
+  const tag = action.slice(0, separator);
   return tag !== 'classic' && isValidBattleMode(tag) ? tag : 'classic';
 }
 export function roundProposal(round: Round, cell: string): string {

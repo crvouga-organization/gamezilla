@@ -26,7 +26,7 @@ type BaseMode = (typeof MODES)[number];
 export type BattleMode = BaseMode | `${string}!${BaseMode}`;
 const VALID_MODES = new Set<string>(MODES);
 export function isValidBattleMode(mode: string): mode is BattleMode {
-  if (VALID_MODES.has(mode)) return true;
+  if (!mode.includes('!')) return VALID_MODES.has(mode);
   const [key, base, ...extra] = mode.split('!');
   return (
     !!key &&

@@ -1,6 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { PuzzlesCapability } from './game-puzzles';
 import type { RegisteredSimulation } from './game-simulation';
+import type { MatchPreset } from './match-preset';
 
 export const GAME_SIDES = ['white', 'black', 'red', 'blue'] as const;
 export type GameSide = (typeof GAME_SIDES)[number];
@@ -221,6 +222,7 @@ export type MatchmakingCapability = {
   | { readonly clockChoices?: never }
   | {
       readonly clockChoices: true;
+      readonly presets?: readonly MatchPreset[];
       readonly notice: GameNoticeText & {
         readonly timeoutDraw: (flagged: GameSide) => string;
       };
