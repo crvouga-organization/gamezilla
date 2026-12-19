@@ -125,7 +125,8 @@ function useCommands(
   const send = async <A>(mutation: Mutation<A>, args: A): Promise<void> => {
     if (session?.readOnly)
       throw new Error('Use this device before changing the game.');
-    await refusals.accept(await client.mutate(mutation, captureControl(args)));
+    const captured = await captureControl(args, sync.status().online);
+    await refusals.accept(await client.mutate(mutation, captured));
   };
   return {
     send,
