@@ -155,6 +155,7 @@ function useRecordCompanion(
     id: record().id,
     position: record().position,
     moves: record().moves,
+    privateHand: record().hand,
     viewer:
       record().participants.find(({ person }) => person === shown.myId())
         ?.side ?? null,

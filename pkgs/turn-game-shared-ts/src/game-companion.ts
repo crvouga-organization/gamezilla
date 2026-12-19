@@ -98,6 +98,7 @@ export type CompanionSuggestion = BetterMove & {
 };
 
 export type ReviewRequest = {
+  readonly privateHand?: string | null;
   readonly moves: readonly RecordedMove[];
   readonly viewer: GameSide | null;
   readonly from?: number;

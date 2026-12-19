@@ -34,6 +34,7 @@ import {
 import { createDraftCells, rackTiles } from './word-tiles-cells';
 import { useMoveConfirmation } from './word-tiles-confirmation';
 import { createWordTilesDraft, type WordTilesDraft } from './word-tiles-draft';
+import { suggestedPlacement, WordTilesDrill } from './word-tiles-drill';
 import { seatName, WordTilesPreviewPanel } from './word-tiles-panels';
 import {
   bonusLabels,
@@ -137,14 +138,66 @@ function SeatBoard(props: {
   position: WordTilesPosition;
   random: () => number;
 }): JSX.Element {
+  const suggestion = createMemo(() =>
+    props.draft.props.suggested && !props.draft.props.interactive
+      ? suggestedPlacement(props.position, props.draft.props.suggested)
+      : null
+  );
+  const [drill, setDrill] =
+    createSignal<ReturnType<typeof suggestedPlacement>>(null);
+  return (
+    <Show
+      when={drill() && drill() === suggestion() ? drill() : null}
+      fallback={
+        <>
+          <Show when={suggestion()?.bingo}>
+            <Section purpose="navigation">
+              <Action
+                purpose="alternative"
+                label={t`Replay seven-tile bonus`}
+                run={() => setDrill(suggestion())}
+              />
+            </Section>
+          </Show>
+          <ShownBoard
+            position={props.position}
+            draft={props.draft}
+            random={props.random}
+            suggestion={suggestion()}
+          />
+        </>
+      }
+    >
+      {(active) => (
+        <WordTilesDrill
+          definition={active().definition}
+          lexicon={props.position.lexicon}
+          close={() => setDrill(null)}
+        />
+      )}
+    </Show>
+  );
+}
+
+function ShownBoard(props: {
+  draft: WordTilesDraft;
+  position: WordTilesPosition;
+  random: () => number;
+  suggestion: ReturnType<typeof suggestedPlacement>;
+}): JSX.Element {
   const recent = lastMove.use();
   const points = tilePoints.use();
   const bonuses = bonusLabels.use();
   const cells = createDraftCells(
-    () => props.position,
+    () =>
+      props.suggestion
+        ? { ...props.position, board: props.suggestion.board }
+        : props.position,
     () => props.draft.candidate(),
     () => props.draft.editable(),
-    () => (recent() ? props.draft.props.lastAction : null)
+    () =>
+      props.draft.props.suggested ??
+      (recent() ? props.draft.props.lastAction : null)
   );
   const turn = seatTurn(props, cells);
   return (

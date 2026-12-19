@@ -40,6 +40,7 @@ import {
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { RecordedMove } from '@pkgs/turn-game-shared-ts/game-rules';
 import { wordTilesCompanionTip } from './word-tiles-companion';
+import { rackComparison, reviewRacks } from './word-tiles-rack-review';
 
 function firstSeatShare(position: WordTilesPosition): number {
   const first = position.scores[0] ?? 0;
@@ -245,7 +246,74 @@ function nonPlacementVerdict(args: {
   };
 }
 
+function privateSummary(
+  analysis: NonNullable<ReturnType<typeof rackComparison>>,
+  points: number,
+  loss: number
+) {
+  const {
+    best: { score: target },
+    delta,
+    complete,
+    bingo,
+  } = analysis;
+  const strength = complete
+    ? t`Best score: ${target}.`
+    : t`Best score found: ${target}.`;
+  const change = delta > 0 ? `+${delta}` : String(delta);
+  const lead = bingo ? t`Missed seven-tile bonus.` : t`You scored ${points}.`;
+  return `${lead} ${strength} ${t`Points missed: ${loss}. Estimated equity change: ${change}.`}`;
+}
+
+function comparePrivateTurn(
+  verdict: MoveVerdict,
+  before: WordTilesPosition,
+  rack: string,
+  placed: readonly PlacedLetter[]
+): MoveVerdict {
+  const scored = placed.length ? evaluatePlacement(before.board, placed) : null;
+  const points = scored?.ok ? scored.score.total : 0;
+  const analysis = rackComparison(before, rack, placed, points);
+  if (!analysis) return verdict;
+  const { best } = analysis;
+  const loss = Math.max(0, best.score - points);
+  const message = privateSummary(analysis, points, loss);
+  const better =
+    loss > 0
+      ? { ...describeBetter(before.board, best), reason: message }
+      : null;
+  const grade = loss > 0 ? gradeLoss(loss, 0, points) : verdict.grade;
+  return {
+    ...verdict,
+    grade,
+    message,
+    better,
+    remarks: [],
+    mood: isRegretted(grade) ? 'concerned' : 'pleased',
+    accuracy: Math.round(100 * Math.exp(-loss / 18)),
+  };
+}
+
 function verdictForMove(
+  move: RecordedMove,
+  ply: number,
+  quick: boolean,
+  rack: string | undefined
+): MoveVerdict | null {
+  const verdict = publicVerdict(move, ply, quick);
+  if (!verdict || !rack) return verdict;
+  const before = decodePosition(move.before);
+  const parsed = parseAction(move.action ?? '');
+  if (!before || !parsed || parsed.kind === 'exchange') return verdict;
+  return comparePrivateTurn(
+    verdict,
+    before,
+    rack,
+    parsed.kind === 'place' ? parsed.placed : []
+  );
+}
+
+function publicVerdict(
   move: RecordedMove,
   ply: number,
   quick: boolean
@@ -297,7 +365,9 @@ function guide(tip?: GameCompanionTip | null): CompanionRemark {
 }
 
 export const wordTilesCompanion: GameCompanion = {
-  review: ({ moves, from = 0, quick = false }) => {
+  review: (request) => {
+    const { moves, from = 0, quick = false } = request;
+    const racks = reviewRacks(request);
     let ply = from;
     return {
       total: moves.length,
@@ -306,7 +376,7 @@ export const wordTilesCompanion: GameCompanion = {
         const move = moves[ply];
         if (!move) return null;
         ply++;
-        return verdictForMove(move, ply, quick);
+        return verdictForMove(move, ply, quick, racks.get(ply));
       },
     };
   },
@@ -334,7 +404,7 @@ export const wordTilesCompanion: GameCompanion = {
       const turn = missed.ply;
       return {
         mood: 'curious',
-        message: t`Revisit turn ${turn}: those same tiles had a higher-scoring placement on the board.`,
+        message: t`Revisit turn ${turn}: explore another placement and compare its score.`,
       };
     }
     if (bingos > 0) {

@@ -11,8 +11,11 @@ import {
   decodeHidden,
   encodeHidden,
   type HiddenState,
+  handOf,
   nextRandom,
+  privateRacks,
   type RandomState,
+  recordRack,
   shuffled,
 } from '../src/word-tiles-hidden';
 import { decodePosition } from '../src/word-tiles-position';
@@ -209,4 +212,41 @@ describe('hidden information', () => {
       { numRuns: 30 }
     );
   }, 60_000);
+});
+
+test('accepted turns archive only the acting seat’s pre-turn letters within the private hand limit', () => {
+  const position = WORD_TILES_RULES[4].initial();
+  const hidden = wordTilesHands.deal(position, seeded(29));
+  const original = wordTilesHands.hand(hidden, 'white');
+  const result = wordTilesHands.resolve(position, 'pass', hidden);
+  if ('refusal' in result) throw new Error(result.refusal);
+  const letters = original
+    .split(',')
+    .map((id) => TILES[Number(id)]?.symbol)
+    .join('');
+  expect(wordTilesHands.hand(result.hidden, 'white')).toBe(
+    original + '|0|' + letters
+  );
+  expect(wordTilesHands.hand(result.hidden, 'red')).toBe(
+    wordTilesHands.hand(hidden, 'red')
+  );
+  expect(result.action).toBe('pass');
+});
+
+test('four full private histories stay bounded and seat-specific after reconnect', () => {
+  const initial = WORD_TILES_RULES[4].initial();
+  let state = present(
+    decodeHidden(wordTilesHands.deal(initial, seeded(5)), 4),
+    'deal'
+  );
+  for (let turn = 0; turn < 248; turn++) state = recordRack(state, turn % 4);
+  const encoded = encodeHidden(state);
+  expect(encoded.length).toBeLessThanOrEqual(4096);
+  const recovered = present(decodeHidden(encoded, 4), 'archive');
+  for (let seat = 0; seat < 4; seat++) {
+    const hand = handOf(recovered, seat);
+    expect(hand.length).toBeLessThanOrEqual(512);
+    expect(privateRacks(hand, seat)).toHaveLength(60);
+    expect(privateRacks(hand, (seat + 1) % 4)).toEqual([]);
+  }
 });

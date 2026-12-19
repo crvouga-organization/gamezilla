@@ -12,6 +12,7 @@ import {
   encodeHidden,
   exchangeTiles,
   type HiddenState,
+  recordRack,
   takeFromRack,
 } from './word-tiles-hidden';
 import type { Lexicon } from './word-tiles-lexicon';
@@ -150,5 +151,10 @@ export function resolveProposal(
   if (position.ended !== null) return refuse('the game is over');
   const proposal = parseProposal(proposalText);
   if (proposal === null) return refuse('not a move');
-  return resolveMove(position, proposal, hidden, lexicon);
+  return resolveMove(
+    position,
+    proposal,
+    recordRack(hidden, position.turn),
+    lexicon
+  );
 }

@@ -102,3 +102,21 @@ describe('live word strength meter', () => {
     expect(preview.message).toContain('7-tile bonus available');
   });
 });
+
+test('only the owner can see a missed bingo from their private rack', () => {
+  const rules = WORD_TILES_RULES[3];
+  const actions = ['play:g8R.h8A.i8T', 'pass', 'pass'];
+  const moves = rules.moves(rules.initial(), '', actions);
+  const request = { moves, privateHand: '1,2|0|RETAINS' };
+  const first = wordTilesCompanion
+    .review({ ...request, viewer: 'white' })
+    .next();
+  expect(first?.message).toContain('Missed seven-tile');
+  expect(first?.message).toContain('equity change');
+  expect(first?.better?.action.split('.')).toHaveLength(7);
+  for (const viewer of ['black', 'red', null] as const) {
+    expect(
+      wordTilesCompanion.review({ ...request, viewer }).next()?.better
+    ).toBeNull();
+  }
+});

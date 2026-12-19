@@ -187,3 +187,26 @@ export const HardBotExchange: StoryObj = {
     ).toBeEnabled();
   },
 };
+
+export const MissedBingo: StoryObj<CompanionReviewStoryArgs> = {
+  args: { ply: 1, report: false },
+  render: (args) =>
+    renderCompanionReview(
+      {
+        ...REVIEW_GAME,
+        companion: {
+          ...wordTilesCompanion,
+          review: (request) =>
+            wordTilesCompanion.review({
+              ...request,
+              privateHand: '1,2|0|RETAINS',
+            }),
+        },
+        moves: WORD_TILES_RULES[2].moves(START_POSITION, '', [
+          'play:g8R.h8A.i8T',
+          'pass',
+        ]),
+      },
+      args
+    ),
+};
