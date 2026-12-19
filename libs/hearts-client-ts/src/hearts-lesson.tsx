@@ -1,239 +1,184 @@
-import { decodeHearts } from '@libs/hearts-shared-ts/hearts-position';
+import { type Card, parseCards } from '@libs/hearts-shared-ts/hearts-cards';
+import {
+  decodeHearts,
+  type HeartsSide,
+} from '@libs/hearts-shared-ts/hearts-position';
 import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
 import {
   type GameLesson,
   practiceBoard,
-  turnLessonSequence,
   turnLessonStep,
 } from '@libs/how-to-play-client-ts/lesson';
 import { t } from '@lingui/core/macro';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import { practiceTactic } from './hearts-tactics';
 
 const HeartsBoard = deferredComponent(
   () => import('./hearts-board'),
   'HeartsBoard'
 );
 
-function remaining(hand: readonly string[]) {
-  return (position: string) =>
-    hand
-      .filter(
-        (card) =>
-          !decodeHearts(position)?.plays.some((played) => played === card)
-      )
-      .join('');
+function practiceHand(side: HeartsSide, hand: readonly Card[]) {
+  return practiceBoard(HeartsBoard, {
+    side,
+    hand(position) {
+      const played = decodeHearts(position)?.plays ?? [];
+      return hand.filter((card) => !played.includes(card)).join('');
+    },
+  });
 }
-const south = [
-  '2C',
-  '7C',
-  'KC',
-  '2D',
-  '3D',
-  '7D',
-  '9D',
-  'AS',
-  'QS',
-  '4S',
-  '3H',
-  '8H',
-  'QH',
-];
-const west = [
-  '4C',
-  '6C',
-  'AC',
-  '4D',
-  '5D',
-  'JD',
-  'KD',
-  '2S',
-  '8S',
-  'TS',
-  '5H',
-  '9H',
-  'AH',
-];
-const southDuck = ['2C', '7C', 'AD', '3D', '9D', '4S', '3H', '8H'];
-const southVoidDiamonds = ['2C', '7C', 'AS', 'QS', '4S', '3H', '8H', 'QH'];
-const northAvoidHearts = ['KC', 'AD', '4D', '8S', '2S', '7H'];
-const westDuckHearts = ['4C', '6C', '5D', '2S', 'AH', '5H'];
+
+function tactic(options: {
+  readonly before: readonly string[];
+  readonly side: HeartsSide;
+  readonly cards: string;
+  readonly goal: 'duck' | 'shed';
+  readonly reply?: Card;
+}) {
+  const { before, side, cards } = options;
+  const hand = present(parseCards(cards), 'the practice hand');
+  return {
+    Board: practiceHand(side, hand),
+    initial: () => heartsRules.replay(before, before.length),
+    ...practiceTactic({ ...options, hand }),
+  };
+}
+
+function spotHint() {
+  return t`You have no diamonds. Discard the ace of hearts for 14 points.`;
+}
+
+const south = present(parseCards('2C7CKC2D3D7D9D4SQSAS3H8HQH'), 'South');
+const west = present(parseCards('4C6CAC4D5DJDKD2S8STS5H9HAH'), 'West');
 
 const trickOne = ['pass:white', '2C', '4C', 'KC', 'AC'] as const;
 
 export const heartsLesson: GameLesson = [
-  turnLessonStep(
-    heartsRules,
-    practiceBoard(HeartsBoard, { hand: remaining(south) }),
-    {
-      before: ['pass:white'],
-      action: '2C',
-      id: 'lead-the-trick',
-      objective: () => t`Start a hand with the opening lead.`,
-      title: () => t`Lead the trick`,
-      explanation: () =>
-        t`In Hearts, whoever holds the two of clubs always plays it to open the first trick. Points are bad in Hearts—your goal is to finish with the lowest score.`,
-      prompt: () =>
-        t`After the pass, the two of clubs leads the first trick. Play it from your hand.`,
-      success: () =>
-        t`Clubs led the trick. The next player must follow clubs if they have one.`,
-    }
-  ),
-  turnLessonStep(
-    heartsRules,
-    practiceBoard(HeartsBoard, { side: 'black', hand: remaining(west) }),
-    {
-      before: ['pass:white', '2C'],
-      action: '4C',
-      id: 'follow-suit',
-      objective: () => t`Choose a legal card when another player leads.`,
-      title: () => t`Follow suit`,
-      explanation: () =>
-        t`You must play a card of the led suit whenever you have one, and the highest card of that suit wins the trick and leads next.`,
-      prompt: () =>
-        t`Try the next seat. Follow suit with your lowest club, the four of clubs.`,
-      success: () =>
-        t`The highest club takes this trick. In Hearts you try to avoid hearts and the queen of spades.`,
-    }
-  ),
-  turnLessonStep(
-    heartsRules,
-    practiceBoard(HeartsBoard, { hand: remaining(southDuck) }),
-    {
+  turnLessonStep(heartsRules, practiceHand('white', south), {
+    before: ['pass:white'],
+    action: '2C',
+    id: 'lead-the-trick',
+    objective: () => t`Start a hand with the opening lead.`,
+    title: () => t`Lead the trick`,
+    explanation: () =>
+      t`In Hearts, whoever holds the two of clubs always plays it to open the first trick. Points are bad in Hearts—your goal is to finish with the lowest score.`,
+    prompt: () =>
+      t`After the pass, the two of clubs leads the first trick. Play it from your hand.`,
+    success: () =>
+      t`Clubs led the trick. The next player must follow clubs if they have one.`,
+  }),
+  turnLessonStep(heartsRules, practiceHand('black', west), {
+    before: ['pass:white', '2C'],
+    action: '4C',
+    id: 'follow-suit',
+    objective: () => t`Choose a legal card when another player leads.`,
+    title: () => t`Follow suit`,
+    explanation: () =>
+      t`You must play a card of the led suit whenever you have one, and the highest card of that suit wins the trick and leads next.`,
+    prompt: () =>
+      t`Try the next seat. Follow suit with your lowest club, the four of clubs.`,
+    success: () =>
+      t`The highest club takes this trick. In Hearts you try to avoid hearts and the queen of spades.`,
+  }),
+  {
+    ...tactic({
       before: [...trickOne, 'KD'],
-      action: '3D',
-      id: 'duck-under-a-high-card',
-      objective: () =>
-        t`Play a lower card to let another player win the trick.`,
-      title: () => t`Duck under a high card`,
-      explanation: () =>
-        t`Playing a card lower than the current winning card lets you duck the trick, keeping yourself out of the lead and away from penalty points.`,
-      prompt: () =>
-        t`East led the king of diamonds. Play the three of diamonds to duck safely underneath it.`,
-      mistakePrompt: (card) =>
-        card === 'AD'
-          ? t`Try again. The ace of diamonds wins the trick. Play the three of diamonds to stay low.`
-          : null,
-      success: () =>
-        t`Ducking keeps you out of the lead and helps avoid taking penalty points.`,
-    }
-  ),
-  turnLessonStep(
-    heartsRules,
-    practiceBoard(HeartsBoard, { hand: remaining(southVoidDiamonds) }),
-    {
-      before: [...trickOne, 'AD'],
-      action: 'QS',
-      id: 'dump-the-queen',
-      objective: () =>
-        t`Discard the queen of spades when void in the led suit.`,
-      title: () => t`Dump the queen`,
-      explanation: () =>
-        t`When you hold no cards in the led suit, you may discard any card—an ideal moment to unload high penalty cards like the queen of spades onto whoever wins the trick.`,
-      prompt: () =>
-        t`You have no diamonds, so you may play any card. Discard the queen of spades onto East’s ace.`,
-      success: () =>
-        t`In classic Hearts the queen of spades is worth 13 penalty points. Being void in a suit lets you pass danger onto someone else.`,
-    }
-  ),
-  turnLessonStep(
-    heartsRules,
-    practiceBoard(HeartsBoard, {
-      side: 'red',
-      hand: remaining(northAvoidHearts),
+      side: 'white',
+      cards: '2C7CJC3D9DAD4S7SJSKS3H8HJH',
+      goal: 'duck',
     }),
-    {
+    id: 'duck-under-a-high-card',
+    objective: () => t`Let another player win the trick.`,
+    title: () => t`Duck under a high card`,
+    explanation: () =>
+      t`When you follow suit below the winning card, you cannot win the trick. Two players still have a chance to add points.`,
+    challenge: () =>
+      t`East led the king of diamonds. Follow suit without taking the lead.`,
+    prompt: () =>
+      t`Both the three and the nine of diamonds stay under the king. Try either one.`,
+    success: () =>
+      t`You ducked the king. Playing the nine also lets you keep the three for a lower lead later.`,
+  },
+  {
+    ...tactic({
+      before: ['pass:white', '2C', 'AC', '4C', '5C', '3D', '2H', 'AD'],
+      side: 'white',
+      cards: '2C6C8CJCKC4S7SQSAS3H8HJHAH',
+      goal: 'shed',
+    }),
+    id: 'dump-the-queen',
+    objective: () => t`Discard the most points when you cannot follow suit.`,
+    title: () => t`Dump the queen`,
+    explanation: () =>
+      t`In Classic Hearts each heart costs one point and the queen of spades costs 13. After the first trick, you may discard either if you have none of the suit led.`,
+    challenge: () =>
+      t`Classic Hearts. You play last and have no diamonds. Give East the most penalty points you can.`,
+    prompt: () =>
+      t`Only diamonds can win. Discard the queen of spades onto East’s ace.`,
+    success: () =>
+      t`East takes 14 points. The queen of spades adds 13 to the one point from the two of hearts.`,
+  },
+  {
+    ...tactic({
       before: [...trickOne, '6D', 'KD', 'QH'],
-      action: '4D',
-      id: 'avoid-taking-hearts',
-      objective: () =>
-        t`Follow suit without winning a trick that holds points.`,
-      title: () => t`Avoid taking hearts`,
-      explanation: () =>
-        t`Every heart taken in a trick adds one penalty point to your score. When a heart has already been discarded into the trick, staying under the winning card avoids those points.`,
-      challenge: () =>
-        t`West discarded a heart into this diamond trick. Follow diamonds without taking the penalty point.`,
-      prompt: () =>
-        t`Play the four of diamonds to stay under the king instead of winning with the ace.`,
-      mistakePrompt: (card) =>
-        card === 'AD'
-          ? t`Try again. The ace of diamonds wins the trick and gives you that penalty heart. Play a lower diamond.`
-          : null,
-      success: () =>
-        t`Safe! Staying under the king leaves the penalty heart with South.`,
-    }
-  ),
-  turnLessonStep(
-    heartsRules,
-    practiceBoard(HeartsBoard, {
-      side: 'black',
-      hand: remaining(westDuckHearts),
+      side: 'red',
+      cards: '3C5C8CKC4D8DAD2S8STS3H7HJH',
+      goal: 'duck',
     }),
-    {
-      before: [...trickOne, '6D', 'KD', 'QH', '4D', '9H'],
-      action: '5H',
-      id: 'duck-a-heart-lead',
-      objective: () => t`Stay low after hearts have been broken.`,
-      title: () => t`Duck a heart lead`,
-      explanation: () =>
-        t`Hearts cannot be led until a heart has been discarded on an earlier trick. Once hearts are broken, low hearts let you follow suit safely without winning the trick.`,
-      challenge: () =>
-        t`Hearts are broken and South led the nine of hearts. Follow suit without taking the trick.`,
-      prompt: () =>
-        t`Play the five of hearts so you stay under the nine instead of winning with the ace.`,
-      mistakePrompt: (card) =>
-        card === 'AH'
-          ? t`Try again. The ace of hearts takes the trick and every heart in it. Play your lower heart.`
-          : null,
-      success: () =>
-        t`Well played. Once a heart is discarded, hearts are broken and anyone may lead them—keep low hearts ready to duck.`,
-    }
-  ),
-  turnLessonSequence(
-    heartsRules,
-    practiceBoard(HeartsBoard, {
-      hand: remaining([
-        '2C',
-        '6C',
-        '8C',
-        'JC',
-        'KC',
-        '4S',
-        '7S',
-        'TS',
-        'KS',
-        '3H',
-        '8H',
-        'JH',
-        'AH',
-      ]),
+    id: 'avoid-taking-hearts',
+    objective: () => t`Follow suit without winning a trick that holds points.`,
+    title: () => t`Avoid taking hearts`,
+    explanation: () =>
+      t`West discarded a heart. As the last player, you can tell exactly who will take that point. Only a diamond can beat South’s king.`,
+    challenge: () => t`Follow diamonds and leave the penalty heart with South.`,
+    prompt: () =>
+      t`Both the four and the eight of diamonds stay below the king. Save the ace.`,
+    success: () =>
+      t`South takes one point for the queen of hearts. The ace of diamonds would have given you that point.`,
+  },
+  {
+    ...tactic({
+      before: [...trickOne, '6D', 'KD', 'QH', '4D', '9H', 'QS', '8H'],
+      side: 'blue',
+      cards: '3C6CTCAC2D6DJD3S7STS5HJHAH',
+      goal: 'duck',
     }),
-    {
-      id: 'spot-hearts',
-      title: () => t`Spot Hearts`,
-      objective: () => t`Discard the most points, then duck the next lead.`,
-      explanation: () =>
-        t`In Spot Hearts, hearts score from 2 to 14 and the queen of spades scores 25. Taking all 129 points gives them to each opponent. The match ends at 500.`,
-      before: ['pass:white:spot', '2C', 'AC', '4C', '5C', '3D', '2H', 'AD'],
-      prompt: () =>
-        t`East is winning with the ace of diamonds. You have no diamonds. Discard your costliest card.`,
-      turns: [
-        {
-          action: 'AH',
-          reply: '9H',
-          mistakePrompt: () => t`The ace of hearts costs 14. Let East take it.`,
-        },
-        {
-          action: '8H',
-          prompt: () =>
-            t`East leads the nine of hearts. Play the highest heart that stays under it.`,
-          mistakePrompt: (action) =>
-            action === '3H'
-              ? t`Keep the three for later. You can safely shed more points.`
-              : t`The jack would take the lead. Stay below nine.`,
-        },
-      ],
-      success: () =>
-        t`You discarded 14 points and played another eight without taking the lead.`,
-    }
-  ),
+    id: 'duck-a-heart-lead',
+    objective: () => t`Avoid the queen of spades after hearts break.`,
+    title: () => t`Duck a heart lead`,
+    explanation: () =>
+      t`West’s earlier discard broke hearts, so South could lead one. The queen of spades adds 13 points but cannot win a heart trick.`,
+    challenge: () =>
+      t`Classic Hearts. You play last. Follow hearts without taking the queen of spades.`,
+    prompt: () =>
+      t`Play the five of hearts under South’s nine. The jack and ace would both win.`,
+    success: () =>
+      t`South takes 16 points. Three hearts cost one each and the queen of spades costs 13.`,
+  },
+  {
+    ...tactic({
+      before: ['pass:white:spot', '2C', 'AC', '4C', '5C', '3D', 'QS', 'AD'],
+      side: 'white',
+      cards: '2C6C8CJCKC4S7STSKS3H8HJHAH',
+      goal: 'shed',
+      reply: '9H',
+    }),
+    id: 'spot-hearts',
+    title: () => t`Spot Hearts`,
+    objective: () => t`Discard the most points, then duck the next lead.`,
+    explanation: () =>
+      t`In Spot Hearts, hearts score from 2 to 14 and the queen of spades scores 25. Taking all 129 points gives them to each opponent. The match ends at 500.`,
+    challenge: () =>
+      t`Spot Hearts. East’s ace of diamonds is taking the queen of spades. Add as many points as you can.`,
+    prompt: spotHint,
+    nextPrompt: (_, count, showHint) => {
+      if (count === 0) return spotHint();
+      return showHint
+        ? t`East took 39 points and led the nine of hearts. Play the eight of hearts to shed eight points and stay below the nine.`
+        : t`East took 39 points and led the nine of hearts. Shed the most points you can without taking the lead.`;
+    },
+    success: () =>
+      t`East took 25 for the queen and 14 for the ace. Your eight stays under the nine and saves the three for later.`,
+  },
 ];

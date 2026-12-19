@@ -393,3 +393,93 @@ test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
   },
   45_000
 );
+
+test('connect-four lets players solve every extra defense without finishing the course lesson', async () => {
+  const game = present(
+    GAME_CLIENT_DEFINITIONS.find((client) => client.id === 'connect-four'),
+    'connect-four'
+  );
+  const store = memoryProgress();
+  const ui = mountMenu(game, {
+    progress: store.progress,
+    viewport: { width: 390, height: 844 },
+  });
+  const moves = [
+    'p6',
+    '7',
+    'p9',
+    '3',
+    'p5',
+    '5',
+    '6',
+    '4',
+    'p4',
+    '5',
+    'p6',
+    '7',
+    'p6',
+    '3',
+    '4',
+    '3',
+    'p7',
+    '2',
+  ];
+  try {
+    await ui.launch();
+    await ui.get('game-choice-how-to-play').tap();
+    await ui.get('practice-lesson-12').tap();
+    await ui.get('practice-series').tap();
+    await ui.get('series-board-column-4').tap();
+    await ui
+      .get('series-prompt')
+      .expect.text('drop in column 8', { exact: false });
+    for (const [index, move] of moves.entries()) {
+      if (index > 0) await ui.get('series-next').tap();
+      await ui.get('series-help').expect.text('Show hint');
+      if (move.startsWith('p')) await ui.get('series-board-pop').tap();
+      await ui.get('series-board-column-' + move.slice(-1)).tap();
+      await ui.get('series-help').expect.text('Try again');
+    }
+    await ui.get('series-close').tap();
+    expect(store.saved.size).toBe(0);
+    await ui.get('practice-board-column-4').tap();
+    await ui.get('practice-complete-dialog').wait('visible');
+    expect([...store.saved]).toEqual(['connect-five-gap']);
+  } finally {
+    await ui.close();
+  }
+});
+
+test('hearts Spot practice explains a lower discard and guides the second decision', async () => {
+  const game = present(
+    GAME_CLIENT_DEFINITIONS.find((client) => client.id === 'hearts'),
+    'hearts'
+  );
+  const store = memoryProgress();
+  const ui = mountMenu(game, {
+    progress: store.progress,
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    await ui.launch();
+    await ui.get('game-choice-how-to-play').tap();
+    await ui.get('practice-lesson-7').tap();
+    const prompt = ui.get('practice-prompt');
+    await ui.get('practice-board-card-JH').tap();
+    await prompt.expect.text('11 points', { exact: false });
+    await prompt.expect.text('14 points', { exact: false });
+    await ui.get('practice-board-card-AH').tap();
+    await prompt.expect.text('39 points', { exact: false });
+    expect(store.saved.size).toBe(0);
+    expect(await prompt.text()).not.toContain('eight of hearts');
+    await ui.get('practice-hint').tap();
+    await prompt.expect.text('Play the eight of hearts', { exact: false });
+    await ui.get('practice-board-card-3H').tap();
+    await prompt.expect.text('8♥', { exact: false });
+    await ui.get('practice-board-card-8H').tap();
+    await ui.get('practice-complete-dialog').wait('visible');
+    expect(store.progress.reviewStatus?.('spot-hearts')).toBe('assisted');
+  } finally {
+    await ui.close();
+  }
+});

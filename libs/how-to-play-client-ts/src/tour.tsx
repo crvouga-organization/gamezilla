@@ -171,8 +171,12 @@ function lessonPrompt(
   count: number,
   challenge: string | undefined
 ): string {
-  if (count > 0 && step.nextPrompt) return step.nextPrompt(position, count);
-  return challenge ?? step.nextPrompt?.(position, count) ?? step.prompt();
+  if (count === 0 && challenge !== undefined) return challenge;
+  return (
+    step.nextPrompt?.(position, count, challenge === undefined) ??
+    challenge ??
+    step.prompt()
+  );
 }
 
 type LessonGuidance = {

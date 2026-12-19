@@ -176,14 +176,13 @@ for (const format of ['classic', 'spot'] as const) {
   });
 }
 
-// Resolved public cards from a bot deal. Passes reveal only the opening seat.
-const recorded =
+const recordedBotPlays =
   '2C QC AS JS 2D QD QS AH 2S TS KH AC 2H QH KC AD 3C JD KS JH 4C TD KD TH 5C 9D 9S 9H 6C 8D 8S 8H 7C 7D 7S 7H 8C 6D 6S 6H 9C 5D 5S 5H TC 4D 4S 4H JC 3D 3S'.split(
     ' '
   );
 
 test('review the last trick during the next pass and return to the live choices', () => {
-  const actions = ['pass:white', ...recorded, '3H+deal'];
+  const actions = ['pass:white', ...recordedBotPlays, '3H+deal'];
   const [moves, setMoves] = createSignal(actions);
   const sent: string[] = [];
   const view = renderBoard(() => (
@@ -232,7 +231,7 @@ test('completed Spot matches expose the last deal only for verified public recor
   for (let deal = 1; deal <= 7; deal++) {
     if (deal % 4 !== 0) actions.push('pass:white:spot');
     actions.push(
-      ...recorded,
+      ...recordedBotPlays,
       deal === 7 ? '3H' : deal % 4 === 3 ? '3H+deal:white' : '3H+deal'
     );
   }

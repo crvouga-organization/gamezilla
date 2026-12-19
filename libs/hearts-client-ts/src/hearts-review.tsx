@@ -29,9 +29,7 @@ import { createMemo, createSignal } from 'solid-js';
 import { cardName, heartsSeatName, suitName } from './hearts-copy';
 import { tableCard } from './hearts-table-view';
 
-// The last card scores the deal and clears its plays. Recover only a verified
-// public prefix. The complete deal is a display model, never a saved position.
-function previousDeal(
+function verifiedPreviousDeal(
   board: Pick<GameBoardProps, 'position' | 'publicActions'>,
   live: HeartsPosition | null
 ): HeartsPosition | null {
@@ -65,13 +63,30 @@ function useReviewDeal(
   board: Pick<GameBoardProps, 'position' | 'publicActions'>
 ) {
   const live = createMemo(() => decodeHearts(board.position));
-  const previous = createMemo(() => previousDeal(board, live()));
+  const previous = createMemo(() => verifiedPreviousDeal(board, live()));
   const deal = () => previous() ?? live();
   const label = () => {
     const number = previous()?.deal;
     return number ? t`Review deal ${number}` : t`Review tricks`;
   };
   return { live, deal, label };
+}
+
+function reviewPosition(
+  source: HeartsPosition | null,
+  cursor: number
+): HeartsPosition | null {
+  if (!source || cursor === source.plays.length) return source;
+  const scores =
+    source.phase === 'done'
+      ? source.scores.map((score, i) => score - (source.last?.[i] ?? 0))
+      : source.scores;
+  return {
+    ...source,
+    phase: 'play',
+    plays: source.plays.slice(0, cursor),
+    scores,
+  };
 }
 
 export function useTrickReview(
@@ -88,21 +103,9 @@ export function useTrickReview(
   const trickVisible = () =>
     reviewing() || live()?.phase === 'play' || !!live()?.plays.length;
   const index = () => Math.ceil(cursor() / 4);
-  const shown = createMemo((): HeartsPosition | null => {
-    if (!reviewing()) return live();
-    const source = deal();
-    if (!source || cursor() === source.plays.length) return source;
-    const scores =
-      source.phase === 'done'
-        ? source.scores.map((score, i) => score - (source.last?.[i] ?? 0))
-        : source.scores;
-    return {
-      ...source,
-      phase: 'play',
-      plays: source.plays.slice(0, cursor()),
-      scores,
-    };
-  });
+  const shown = createMemo(() =>
+    reviewing() ? reviewPosition(deal(), cursor()) : live()
+  );
   const winners = createMemo(() =>
     reviewing() ? winningCards(deal(), index(), stepLabel()) : []
   );

@@ -67,17 +67,23 @@ function isPassing(position: string): boolean {
 
 function passShown(
   props: GameBoardProps,
-  chosen: readonly Card[],
-  recipient: string | null
+  table: ReturnType<typeof useTable>
 ): Passing | undefined {
-  if (props.hand === null) return undefined;
+  if (
+    table.review.reviewing() ||
+    !isPassing(props.position) ||
+    props.hand === null
+  )
+    return undefined;
   const cards =
-    props.commitment === null ? chosen : (parseCards(props.commitment) ?? []);
+    props.commitment === null
+      ? table.chosen()
+      : (parseCards(props.commitment) ?? []);
   return {
     label: passHeadingTo(
       directionOf(props.position),
       props.commitment !== null,
-      recipient
+      recipientOf(props, table.players)
     ),
     cards: cards.map((card) => tableCard(card)),
   };
@@ -349,7 +355,7 @@ function useTable(props: GameBoardProps) {
  */
 export function HeartsBoard(props: GameBoardProps): JSX.Element {
   const table = useTable(props);
-  const { review, view, nameOf, players } = table;
+  const { review, view, nameOf } = table;
   return (
     <HeartsDeal
       revision={props.position}
@@ -367,11 +373,7 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
       }
       awaitingHand={!review.reviewing() && table.awaitingHand()}
       playingTricks={review.trickVisible()}
-      pass={
-        !review.reviewing() && isPassing(props.position)
-          ? passShown(props, table.chosen(), recipientOf(props, players))
-          : undefined
-      }
+      pass={passShown(props, table)}
       hand={review.reviewing() ? review.winners() : table.hand()}
       handLabel={review.reviewing() ? t`Winning cards by trick` : t`Your hand`}
       handInstruction={
