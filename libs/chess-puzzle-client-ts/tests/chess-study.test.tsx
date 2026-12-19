@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { startRun } from '@libs/chess-puzzle-shared-ts/study-run';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -181,4 +182,27 @@ test('rewind and choose between variations without losing either line', async ()
   move('d5e7');
   expect(s.choices().map((m) => m.san)).toEqual(['Kh8']);
   close();
+});
+
+test('challenge records persist independently of practice mastery and lower scores', async () => {
+  const kv = chessSavedKv({});
+  const first = await session(kv);
+  const record = first.book.runs.record;
+  record({ ...startRun('timed', 0), correct: 3, streak: 2 });
+  record({ ...startRun('timed', 0), correct: 1, streak: 1 });
+  record({ ...startRun('survival', 0), correct: 4, streak: 4 });
+  record({ ...startRun('daily', 86400000), correct: 1, streak: 1 });
+  flush();
+  first.close();
+  const again = await session(kv);
+  await waitFor(() =>
+    expect(again.book.runs.best()).toEqual({
+      timed: 3,
+      survival: 4,
+      daily: 1,
+      streak: 4,
+    })
+  );
+  expect(again.book.entries()).toHaveLength(0);
+  again.close();
 });

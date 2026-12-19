@@ -192,3 +192,26 @@ export const StudyAnalysis: Story = {
     });
   },
 };
+
+export const TimedPractice: Story = {
+  decorators: [withChessPreferences({})],
+  render: () => <ChessStudy position={START} onExit={() => undefined} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await canvas.findByTestId('study-lines'));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Three-minute rush' })
+    );
+    const knight = await canvas.findByRole('button', {
+      name: /^d5, White knight/,
+    });
+    knight.focus();
+    await userEvent.keyboard('{Enter}{ArrowUp}{ArrowUp}{ArrowRight}{Enter}');
+    await expect(await canvas.findByText(/Opponent replying/)).toBeVisible();
+    canvasElement.dispatchEvent(
+      new CustomEvent('advance-story-time', { detail: 180000 })
+    );
+    await expect(await canvas.findByText('Time’s up')).toBeVisible();
+    await expect(canvas.getByText(/Solved 0 · Streak 0/)).toBeVisible();
+  },
+};

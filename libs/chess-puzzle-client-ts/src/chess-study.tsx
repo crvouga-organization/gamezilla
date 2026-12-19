@@ -23,6 +23,7 @@ import {
   sameLine,
   useStudyBook,
 } from './study-book';
+import { Challenge, Challenges } from './study-challenge';
 import { START, squares, tactics, trace } from './study-lines';
 import {
   type Session,
@@ -46,7 +47,10 @@ function analysis(position: string, actions: readonly string[] = []): Session {
   };
 }
 
-function StudyBoard(props: { state: StudyState }): JSX.Element {
+function StudyBoard(props: {
+  state: StudyState;
+  locked?: () => boolean;
+}): JSX.Element {
   const s = props.state;
   const look = useChessBoardLook();
   const candidates = createMemo(() => {
@@ -62,11 +66,13 @@ function StudyBoard(props: { state: StudyState }): JSX.Element {
       fen={s.fen()}
       fenSyncKey={s.revision()}
       orientation={s.flipped() ? 'black' : 'white'}
-      interactive={s.interactive()}
-      onBrowse={s.waiting() ? undefined : s.browse}
+      interactive={!props.locked?.() && s.interactive()}
+      onBrowse={props.locked || s.waiting() ? undefined : s.browse}
       candidates={candidates()}
       lastMove={squares(s.moves().at(-1)?.uci ?? '')}
-      onMove={(move) => s.attempt(formatUci(move))}
+      onMove={(move) => {
+        if (!props.locked?.()) s.attempt(formatUci(move));
+      }}
       testId={'chess-study-board'}
     />
   );
@@ -302,6 +308,7 @@ function Library(props: { readonly puzzle: StudyProps }): JSX.Element {
   const [count, setCount] = createSignal(4);
   return (
     <Section purpose="actions">
+      <Challenges options={props.puzzle} />
       <PracticeSet puzzle={props.puzzle} />{' '}
       <Show when={saved().length}>
         <Action
@@ -367,6 +374,17 @@ function StudyAside(props: ActiveProps): JSX.Element {
 function Workspace(
   props: StudyProps & { session: Session; onExit: () => void }
 ): JSX.Element {
+  const run = props.session.run;
+  if (run)
+    return (
+      <Challenge
+        options={props}
+        session={props.session}
+        run={run}
+        exit={props.onExit}
+        board={(state, locked) => <StudyBoard state={state} locked={locked} />}
+      />
+    );
   const s = useStudySession(props.session, props.book);
   return (
     <GameActivity activity="study" name={s.line.title} finish={props.onExit}>

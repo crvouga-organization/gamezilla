@@ -1,3 +1,4 @@
+import type { Run } from '@libs/chess-puzzle-shared-ts/study-run';
 import { t } from '@lingui/core/macro';
 import {
   isDrawnPosition,
@@ -11,6 +12,7 @@ import { continuations, MAX_PLIES, type StudyBook } from './study-book';
 import { play, type StudyMove, squares, trace } from './study-lines';
 
 export type Session = {
+  readonly run?: Run;
   readonly line: PracticeLine;
   readonly practice: boolean;
   readonly resume?: boolean;

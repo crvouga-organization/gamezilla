@@ -1,3 +1,4 @@
+import type { Run } from '@libs/chess-puzzle-shared-ts/study-run';
 import { parseFen } from '@pkgs/chess-rules-shared-ts/fen';
 import { parseUci } from '@pkgs/chess-rules-shared-ts/uci';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
@@ -108,6 +109,7 @@ export function useStudyBook() {
     onHydrated: () => setReady(true),
   });
   return {
+    runs: useRunRecords(),
     entries,
     ready,
     persistent,
@@ -124,3 +126,42 @@ export function useStudyBook() {
   };
 }
 export type StudyBook = ReturnType<typeof useStudyBook>;
+
+type Records = {
+  timed: number;
+  survival: number;
+  daily: number;
+  streak: number;
+};
+function valid(value: unknown): value is Records {
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    !('timed' in value) ||
+    !('survival' in value) ||
+    !('daily' in value) ||
+    !('streak' in value)
+  )
+    return false;
+  return [value.timed, value.survival, value.daily, value.streak].every(
+    (n) => typeof n === 'number' && Number.isSafeInteger(n) && n >= -1
+  );
+}
+function useRunRecords() {
+  const [best, write] = createKvState<Records>({
+    key: asKeyword('chess.study/run-records-v1'),
+    default: { timed: 0, survival: 0, daily: -1, streak: 0 },
+    codec: jsonKvCodec(asKeyword('chess.study/records'), valid),
+  });
+  const record = (run: Run) => {
+    if (run.correct === 0) return;
+    const key = run.mode;
+    const score = key === 'daily' ? run.day : run.correct;
+    write((old) => ({
+      ...old,
+      [key]: Math.max(score, old[key]),
+      streak: Math.max(run.streak, old.streak),
+    }));
+  };
+  return { best, record };
+}
