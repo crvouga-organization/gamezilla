@@ -67,12 +67,18 @@ function useRelayCues(props: RelayProps, board: () => Depot) {
   );
 }
 
+function activeSeat(run: RelayRun, identity: string) {
+  const seat = run.players.indexOf(identity);
+  const turn = run.frame.turn;
+  return turn === undefined || seat === turn ? seat : -1;
+}
+
 function useRelayInput(
   props: RelayProps & { onBlocked: (revision: number) => void }
 ) {
   const cue = useGameCuePort();
   const seat = () =>
-    props.disabled ? -1 : props.run.players.indexOf(props.identity);
+    props.disabled ? -1 : activeSeat(props.run, props.identity);
   const rows = createMemo(() => relayRows(props.run).join('\n'));
   const board = createMemo(() => readDepot(rows().split('\n')));
   const setRefused = (revision: number) => props.onBlocked(revision);

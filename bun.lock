@@ -4231,6 +4231,7 @@
         "@libs/game-menu-client-ts": "workspace:*",
         "@libs/game-puzzle-client-ts": "workspace:*",
         "@libs/how-to-play-client-ts": "workspace:*",
+        "@libs/sokoban-mechanics-shared-ts": "workspace:*",
         "@libs/sokoban-shared-ts": "workspace:*",
         "@libs/spaces-client-ts": "workspace:*",
         "@lingui/core": "catalog:",
@@ -4283,11 +4284,25 @@
         "typescript": "catalog:",
       },
     },
+    "libs/sokoban-mechanics-shared-ts": {
+      "name": "@libs/sokoban-mechanics-shared-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "libs/sokoban-shared-ts": {
       "name": "@libs/sokoban-shared-ts",
       "version": "0.0.0",
       "dependencies": {
         "@libs/game-session-shared-ts": "workspace:*",
+        "@libs/sokoban-mechanics-shared-ts": "workspace:*",
         "@libs/spaces-shared-ts": "workspace:*",
         "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/attribute-shared-ts": "workspace:*",
@@ -9862,6 +9877,8 @@
     "@libs/sokoban-client-ts": ["@libs/sokoban-client-ts@workspace:libs/sokoban-client-ts"],
 
     "@libs/sokoban-harness-ts": ["@libs/sokoban-harness-ts@workspace:libs/sokoban-harness-ts"],
+
+    "@libs/sokoban-mechanics-shared-ts": ["@libs/sokoban-mechanics-shared-ts@workspace:libs/sokoban-mechanics-shared-ts"],
 
     "@libs/sokoban-shared-ts": ["@libs/sokoban-shared-ts@workspace:libs/sokoban-shared-ts"],
 

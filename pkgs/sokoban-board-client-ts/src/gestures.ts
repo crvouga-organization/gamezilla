@@ -10,6 +10,7 @@ type Play = {
   columns: () => number;
   rows: () => number;
   step: (direction: TileBoardDirection) => void;
+  drag?: (from: number, to: number) => boolean;
   tap: (index: number) => void;
 };
 
@@ -32,15 +33,30 @@ function pressedSquare(event: PointerEvent): number | null {
   return square === undefined || square === null ? null : Number(square);
 }
 
-function tapSquare(board: HTMLElement, play: Play, event: PointerEvent) {
+function squareUnder(
+  board: HTMLElement,
+  play: Play,
+  point: { clientX: number; clientY: number }
+) {
   const box = board.getBoundingClientRect();
-  const x = (event.clientX - box.left) / box.width;
-  const y = (event.clientY - box.top) / box.height;
-  if (x >= 0 && x < 1 && y >= 0 && y < 1)
-    play.tap(
-      Math.floor(y * play.rows()) * play.columns() +
-        Math.floor(x * play.columns())
-    );
+  const x = (point.clientX - box.left) / box.width;
+  const y = (point.clientY - box.top) / box.height;
+  if (!(x >= 0 && x < 1 && y >= 0 && y < 1)) return null;
+  return (
+    Math.floor(y * play.rows()) * play.columns() +
+    Math.floor(x * play.columns())
+  );
+}
+function draggedCrate(
+  start: Contact,
+  event: PointerEvent,
+  board: HTMLElement,
+  play: Play
+) {
+  if (!play.drag || !start.insideBoard) return false;
+  const from = squareUnder(board, play, { clientX: start.x, clientY: start.y });
+  const to = squareUnder(board, play, event);
+  return from !== null && to !== null && from !== to && play.drag(from, to);
 }
 
 function isEmptyInfoAboveBoard(
@@ -108,10 +124,11 @@ function finishGesture(
   const dx = event.clientX - start.x;
   const dy = event.clientY - start.y;
   const direction = tileBoardSwipe(dx, dy);
+  if (direction && draggedCrate(start, event, board, play)) return;
   if (direction) return play.step(direction);
   if (!start.insideBoard || start.dragged || Math.hypot(dx, dy) >= 8) return;
-  if (start.square === null) tapSquare(board, play, event);
-  else play.tap(start.square);
+  const at = start.square ?? squareUnder(board, play, event);
+  if (at !== null) play.tap(at);
 }
 
 function bindInput(host: GestureSurface, play: Play) {

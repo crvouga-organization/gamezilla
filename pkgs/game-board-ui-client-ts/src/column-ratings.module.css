@@ -1,0 +1,20 @@
+.panel {
+  display: grid;
+  gap: var(--ui-space-3);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.chart {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(3rem, 1fr));
+  gap: var(--ui-space-2);
+}
+.choice {
+  display: grid;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.choice meter {
+  inline-size: 100%;
+  min-inline-size: 0;
+}

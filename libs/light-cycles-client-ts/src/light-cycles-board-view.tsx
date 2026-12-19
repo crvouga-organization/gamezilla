@@ -1,21 +1,29 @@
 import {
+  grinding,
+  initialDrive,
+  pickups,
+} from '@libs/light-cycles-shared-ts/light-cycles-arcade';
+import {
   LIGHT_CYCLES_CONFIG,
   LIGHT_CYCLES_RIDERS,
   lightCyclesConfig,
+  movementTicksFor,
 } from '@libs/light-cycles-shared-ts/light-cycles-config';
 import {
   courseLayout,
-  GATES,
+  stormSnapshot,
 } from '@libs/light-cycles-shared-ts/light-cycles-course';
 import {
   isReversal,
   type LightCyclesHeading,
 } from '@libs/light-cycles-shared-ts/light-cycles-heading';
+import { arenaGates } from '@libs/light-cycles-shared-ts/light-cycles-spawns';
 import type {
   LightCyclesRider,
   LightCyclesState,
 } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { lightCyclesGlide } from '@libs/light-cycles-shared-ts/light-cycles-step';
+import { t } from '@lingui/core/macro';
 import { TrailRace } from '@pkgs/game-board-ui-client-ts/race';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -36,7 +44,13 @@ import {
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, Show, untrack } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Show,
+  untrack,
+} from 'solid-js';
 import { decodeLightCycles } from './light-cycles-decode';
 import {
   lightCyclesCameraPreference,
@@ -210,11 +224,46 @@ function useArenaCues(
   );
 }
 
-function Arena(props: ArenaProps): JSX.Element {
-  const cues = useGameCuePort();
-  const feel: TurnFeel = { cues, asked: new Map() };
+function fadingTailCells(state: LightCyclesState) {
+  const limit = state.trailLimit;
+  const tails = state.tails;
+  if (limit === undefined || tails === undefined) return undefined;
+  const fading: {
+    readonly x: number;
+    readonly y: number;
+    readonly stage: 0 | 1 | 2;
+  }[] = [];
+  for (let i = 0; i < tails.length; i++) {
+    const history = tails[i];
+    if (!state.riders[i]?.alive || !history || history.length < limit - 2)
+      continue;
+    for (const stage of [0, 1, 2] as const) {
+      const cell = history[stage];
+      if (cell === undefined) continue;
+      fading.push({
+        x: cell % state.width,
+        y: Math.floor(cell / state.width),
+        stage,
+      });
+    }
+  }
+  return fading;
+}
+
+function arenaStorm(state: LightCyclesState) {
+  const current = stormSnapshot(state);
+  return current.active
+    ? {
+        inset: current.inset,
+        warning: current.warning,
+        maxInset: current.maxInset,
+      }
+    : undefined;
+}
+
+function racePreferences() {
   const view = arenaPreferences();
-  const preferences = {
+  return {
     get camera() {
       return view.camera();
     },
@@ -225,6 +274,42 @@ function Arena(props: ArenaProps): JSX.Element {
       return view.riderSize();
     },
   };
+}
+function roundReview(props: ArenaProps) {
+  const frames: LightCyclesState[] = [];
+  const [cursor, seek] = createSignal<LightCyclesState | undefined>(undefined);
+  const history = createMemo(() => {
+    const live = props.state;
+    if (live.phase === 'countdown' || frames[0]?.round !== live.round)
+      frames.length = 0;
+    if (live.phase !== 'running') return frames.slice();
+    const correction = frames.findIndex(
+      (frame) => frame.phaseTick >= live.phaseTick
+    );
+    if (correction >= 0) frames.length = correction;
+    frames.push(live);
+    if (frames.length > 5 * config.tickRate) frames.shift();
+    return undefined;
+  });
+  const replay = createMemo(() => {
+    const past = history();
+    if (!past?.length) return undefined;
+    const frame = cursor();
+    const index = frame ? past.indexOf(frame) : -1;
+    return {
+      max: past.length,
+      value: index < 0 ? past.length : index,
+      seek: (at: number) => seek(history()?.[at]),
+    };
+  });
+  const shown = () => history()?.[replay()?.value ?? -1] ?? props.state;
+  return { shown, replay };
+}
+
+function Arena(props: ArenaProps): JSX.Element {
+  const cues = useGameCuePort();
+  const feel: TurnFeel = { cues, asked: new Map() };
+  const preferences = racePreferences();
   const controlled = () => props.board.simulation?.sides ?? [];
   const activity = () =>
     steeringOf(
@@ -233,12 +318,16 @@ function Arena(props: ArenaProps): JSX.Element {
       primarySide(props.board.simulation, controlled())
     );
   useArenaCues(props, controlled, cues);
+  const { shown, replay } = roundReview(props);
+  const layout = () => courseLayout(props.state);
   return (
     <TrailRace
       state={{
-        ...props.state,
-        glide: lightCyclesGlide(props.state, config.movementTicks),
+        ...displayState(shown()),
+        scores: props.state.scores,
+        phase: props.state.phase,
       }}
+      replay={replay()}
       names={LIGHT_CYCLES_RIDERS}
       controls={controlled()}
       activity={activity()}
@@ -247,7 +336,7 @@ function Arena(props: ArenaProps): JSX.Element {
         props.board.simulation,
         controlled()
       )}
-      description={arenaDescription(props.state, controlled())}
+      description={spokenArena(shown(), controlled())}
       report={
         isAway(props.board.simulation) ? awayReport() : roundReport(props.state)
       }
@@ -255,8 +344,17 @@ function Arena(props: ArenaProps): JSX.Element {
         isSteerable(props.state, props.board.simulation, side)
       }
       onSteer={(slot, heading) => steerSlot(props, slot, heading, feel)}
-      barriers={courseLayout(props.state)?.blocks}
-      gates={props.state.gates ? GATES : undefined}
+      barriers={layout()?.blocks}
+      gates={props.state.gates ? arenaGates(props.state) : undefined}
+      torus={props.state.torus}
+      portals={layout()?.portals}
+      speedPads={layout()?.speedPads}
+      storm={arenaStorm(shown())}
+      arcade={arcadePanel(
+        shown(),
+        shown() === props.state ? props.board.simulation : undefined
+      )}
+      fadingCells={fadingTailCells(shown())}
       preferences={preferences}
       testId={props.board.testId}
     />
@@ -301,4 +399,66 @@ export function LightCyclesBoardView(props: GameBoardProps): JSX.Element {
       {(game) => <Arena state={game()} board={props} />}
     </Show>
   );
+}
+
+function displayState(state: LightCyclesState) {
+  return {
+    ...state,
+    glide: lightCyclesGlide(
+      state,
+      movementTicksFor(state.speed, config.movementTicks)
+    ),
+  };
+}
+function arcadePanel(
+  state: LightCyclesState,
+  simulation: GameSimulationControls | undefined
+) {
+  if (!state.powers) return undefined;
+  const icons = {
+    phase: ['↷', t`Phase`],
+    cut: ['✂', t`Cut`],
+    shield: ['⬡', t`Shield`],
+    ghost: ['◌', t`Ghost`],
+    emp: ['ϟ', t`EMP`],
+    overdrive: ['»', t`Overdrive`],
+    none: ['', ''],
+  } as const;
+  const drivers = state.riders
+    .filter((r) => simulation?.sides.includes(r.seat))
+    .map((r) => {
+      const d = r.drive ?? initialDrive;
+      const effect = d.slow ? t`Slowed` : icons[d.power][1];
+      return {
+        label: LIGHT_CYCLES_RIDERS[r.seat].name + ' ' + effect,
+        energy: d.energy,
+        enabled: isSteerable(state, simulation, r.seat),
+        activate: (drive: 'boost' | 'brake') =>
+          simulation?.onInput(r.seat, {
+            round: state.round,
+            heading: r.heading,
+            drive,
+          }),
+      };
+    });
+  const pads = pickups(state).map((p) => ({
+    ...p,
+    symbol: icons[p.power][0],
+    label: icons[p.power][1],
+  }));
+  return {
+    drivers,
+    pads,
+    sparks: state.riders.filter((r) => r.alive && grinding(state, r)),
+  };
+}
+
+function spokenArena(state: LightCyclesState, sides: readonly GameSide[]) {
+  const description = arenaDescription(state, sides);
+  const panel = arcadePanel(state, undefined);
+  if (!panel) return description;
+  const locations = panel.pads.map(
+    (p) => t`${p.label} at column ${p.x + 1}, row ${p.y + 1}.`
+  );
+  return [description, ...locations].join(' ');
 }
