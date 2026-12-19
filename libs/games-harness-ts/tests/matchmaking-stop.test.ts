@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
+import { sendMultiplayerCommand } from '@libs/game-matchmaking-harness-ts/multiplayer-commands';
 import { givenOpponentSearch } from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
 import {
   multiplayerView,
+  storedMultiplayerSnapshot,
   waitingSearchCount,
 } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
 import {
@@ -143,4 +145,44 @@ test('Stop after a clock change ends the new search when its Find reply is delay
   await s.apply(restoreNetwork);
   await ui.get('multiplayer-find').expect.visible();
   await waitForSearch(s, '3+0', 'ended');
+}, 60_000);
+
+test('a late Stop reaching the server after pairing leaves the same game open', async () => {
+  await using s = await openConformanceHarness();
+  await s.apply(signInWithGoogle, 'bob');
+  await s.apply(givenGameSpace, 'bob');
+  const ui = await startSearch(s);
+  await waitForSearch(s, '5+0', 'waiting');
+  const board = ui.get('multiplayer-game');
+  const net = await s.read((world) => world.harness.net);
+  const held = net.holdHttp(actor, mutations, { admitted: true });
+  let id: string;
+  try {
+    await ui.get('multiplayer-stop').tap();
+    await s.until(async () => held.requestsStarted() > 0, { maxMs: 5000 });
+    expect(await s.read(waitingSearchCount)).toBe(1);
+    await s.apply(sendMultiplayerCommand, 'bob', {
+      name: 'findChessOpponent',
+      args: { requestId: 'late-stop-match', timeControl: '5+0' },
+    });
+    const { games } = await s.read(storedMultiplayerSnapshot);
+    const match = games[0];
+    if (!match)
+      throw new Error('Expected a committed match before releasing Stop');
+    id = match.id;
+    await board.expect.visible();
+    expect(await board.attribute('data-game-id')).toBe(id);
+  } finally {
+    net.releaseHttp(actor, mutations);
+  }
+  await s.advanceTime(5_000);
+  await board.expect.visible();
+  expect(await board.attribute('data-game-id')).toBe(id);
+  await ui.get('multiplayer-stop').expect.hidden();
+  expect(await s.read(waitingSearchCount)).toBe(0);
+  const { games, current } = await s.read(storedMultiplayerSnapshot);
+  expect(games.map((game) => [game.id, game.outcome])).toEqual([
+    [id, 'ongoing'],
+  ]);
+  expect(current.map((row) => row.game_id)).toEqual([id, id]);
 }, 60_000);
