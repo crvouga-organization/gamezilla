@@ -208,7 +208,7 @@ export function TrailRace(props: TrailRaceProps): JSX.Element {
     props.controls.map((side) => ({ side, name: props.names[side].name }))
   );
   const steerable = (driver: Driver) => props.canSteer(driver.side);
-  const away = () => props.activity === 'away';
+
   return (
     <Section purpose="workflow" testId={props.testId}>
       <RaceDescription
@@ -224,17 +224,16 @@ export function TrailRace(props: TrailRaceProps): JSX.Element {
         cells={props.state.trails}
         barriers={props.barriers}
         gates={props.gates}
-        riders={trailRiders(
-          props.state,
-          props.controls,
-          props.names,
-          props.preferences.turnPreview
-        )}
+        torus={props.torus}
+        portals={props.portals}
+        speedPads={props.speedPads}
+        storm={props.storm}
+        arcade={props.arcade}
+        fadingCells={props.fadingCells}
+        riders={raceRiders(props)}
         crashes={trailCrashes(props.state)}
-        overlay={
-          away() || props.state.phase === 'countdown' ? props.report : undefined
-        }
-        dimmed={away()}
+        overlay={raceOverlay(props)}
+        dimmed={props.activity === 'away'}
         enabled={canSteerHere()}
         onDirection={(heading, slot) => props.onSteer(slot, heading)}
         label={t`Light Cycles arena`}
@@ -243,6 +242,7 @@ export function TrailRace(props: TrailRaceProps): JSX.Element {
         instructionsId={`${canSteerHere() ? instructionsId : statusId} ${descriptionId}`}
         testId={`${props.testId}-arena`}
       />
+      <ReplaySlider replay={props.replay} />
       <RaceInstructions
         controlled={controlled()}
         showKeys={plan().showKeys}
@@ -305,5 +305,46 @@ function RaceDescription(props: {
       </Supplement>
       <ArenaStatus id={props.status} race={props.race} />
     </>
+  );
+}
+
+function raceRiders(race: TrailRaceProps) {
+  return trailRiders(
+    race.state,
+    race.controls,
+    race.names,
+    race.preferences.turnPreview
+  );
+}
+
+function raceOverlay(race: TrailRaceProps) {
+  return race.activity === 'away' || race.state.phase === 'countdown'
+    ? race.report
+    : undefined;
+}
+
+function ReplaySlider(props: Pick<TrailRaceProps, 'replay'>) {
+  return (
+    <Show when={props.replay}>
+      {(review) => (
+        <label class={styles['review']}>
+          <Trans>Round replay</Trans>
+          <input
+            type="range"
+            min={0}
+            max={review().max}
+            value={review().value}
+            aria-valuetext={
+              review().value === review().max
+                ? t`Final position`
+                : t`Frame ${review().value + 1} of ${review().max}`
+            }
+            onInput={(event) =>
+              review().seek(event.currentTarget.valueAsNumber)
+            }
+          />
+        </label>
+      )}
+    </Show>
   );
 }

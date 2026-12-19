@@ -4,6 +4,7 @@ import {
   BattleshipShipDock,
 } from '@pkgs/game-board-ui-client-ts/battleship-ship-dock';
 import { BattleshipWholeBoard } from '@pkgs/game-board-ui-client-ts/battleship-target-layout';
+import { GameActions } from '@pkgs/game-ui-client-ts/game-section';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
@@ -192,6 +193,7 @@ function SetupLockedNotice(props: {
 export function Deployment(props: {
   locked: boolean;
   testId: string;
+  tools?: JSX.Element;
   begin: (report: PlacementFeedback) => SetupController;
 }): JSX.Element {
   const report = usePlacementFeedback();
@@ -222,6 +224,7 @@ export function Deployment(props: {
             locked={props.locked}
             testId={props.testId}
           />
+          <GameActions sizing="content">{props.tools}</GameActions>
           <SetupFeedback
             setup={setup}
             locked={props.locked}

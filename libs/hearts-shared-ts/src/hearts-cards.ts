@@ -1,5 +1,9 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { HeartsFormat } from './hearts-position';
+import {
+  type HeartsFormat,
+  type HeartsRulesConfig,
+  JACK_OF_DIAMONDS_BONUS,
+} from './hearts-variants';
 export const SUITS = ['C', 'D', 'S', 'H'] as const;
 export type Suit = (typeof SUITS)[number];
 export const RANKS = [
@@ -25,6 +29,7 @@ export const DECK: readonly Card[] = SUITS.flatMap((suit) =>
 );
 export const TWO_OF_CLUBS: Card = '2C';
 export const QUEEN_OF_SPADES: Card = 'QS';
+export const JACK_OF_DIAMONDS: Card = 'JD';
 export const DEAL_POINTS = 26;
 
 const CODES = 128;
@@ -69,14 +74,20 @@ function deckIndex(card: Card): number {
   return suitAt(card) * RANKS.length + rankAt(card);
 }
 
-export function dealPoints(format: HeartsFormat = 'classic'): number {
+export function dealPoints(
+  rulesOrFormat: HeartsFormat | HeartsRulesConfig = 'classic'
+): number {
+  const format =
+    typeof rulesOrFormat === 'string' ? rulesOrFormat : rulesOrFormat.format;
   return format === 'spot' ? 129 : DEAL_POINTS;
 }
 
-export function cardPoints(
+export function cardPenaltyPoints(
   card: Card,
-  format: HeartsFormat = 'classic'
+  rulesOrFormat: HeartsFormat | HeartsRulesConfig = 'classic'
 ): number {
+  const format =
+    typeof rulesOrFormat === 'string' ? rulesOrFormat : rulesOrFormat.format;
   if (format === 'spot')
     return card === QUEEN_OF_SPADES
       ? 25
@@ -85,6 +96,19 @@ export function cardPoints(
         : 0;
   if (card === QUEEN_OF_SPADES) return 13;
   return suitOf(card) === 'H' ? 1 : 0;
+}
+
+export function cardPoints(
+  card: Card,
+  rulesOrFormat: HeartsFormat | HeartsRulesConfig = 'classic'
+): number {
+  if (
+    typeof rulesOrFormat !== 'string' &&
+    rulesOrFormat.jackOfDiamonds &&
+    card === JACK_OF_DIAMONDS
+  )
+    return JACK_OF_DIAMONDS_BONUS;
+  return cardPenaltyPoints(card, rulesOrFormat);
 }
 
 function inDeckOrder(cards: readonly Card[]): boolean {

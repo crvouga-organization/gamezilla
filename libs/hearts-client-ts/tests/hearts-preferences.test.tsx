@@ -191,3 +191,28 @@ test('confirmation never changes how cards are passed', async () => {
   fireEvent.click(byTestId('hearts-pass'));
   expect(played).toEqual(['QCKCAC']);
 });
+
+test('forced cards play once unless confirmation takes priority', async () => {
+  const actions: string[] = [];
+  await board({ forced: true }, { position: LEADING }, actions);
+  expect(actions).toEqual(['2C']);
+  await board(
+    { forced: true, confirmPlay: true },
+    { position: LEADING },
+    actions
+  );
+  expect(actions).toEqual(['2C']);
+});
+test('guide reads only played cards for remaining hearts and voids', async () => {
+  const view = await board(
+    { guide: true },
+    { position: 'hearts:1:play:0,0,0,0:0:2C3C4C5C2D3D4D2H:-', hand: 'QS' }
+  );
+  expect(view.container.textContent).toContain('12 remaining');
+  expect(view.container.textContent).toContain('North is out of diamonds');
+});
+
+test('high cards first keeps suits together and sorts each suit', async () => {
+  await board({ highFirst: true }, { hand: '2CACKSAS' });
+  expect(handOrder()).toEqual(['AC', '2C', 'AS', 'KS']);
+});

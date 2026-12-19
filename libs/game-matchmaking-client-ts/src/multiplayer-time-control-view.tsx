@@ -10,7 +10,7 @@ import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Related } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Pace } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
 import { SpeedName } from './speed-name';
 import { timeControlChoiceText, timeControlWords } from './time-control-name';
 
@@ -55,18 +55,49 @@ function SpeedSection(props: {
  * control, grouped by its speed, the chosen one marked.
  */
 export function MultiplayerTimeControlView(props: {
+  readonly presets?: readonly { id: string; name: string }[] | undefined;
   readonly timeControl: string;
   readonly onChoose: (timeControl: string) => void;
 }): JSX.Element {
   return (
-    <For each={MULTIPLAYER_SPEEDS}>
-      {(speed) => (
-        <SpeedSection
-          speed={speed}
-          timeControl={props.timeControl}
-          onChoose={props.onChoose}
-        />
-      )}
-    </For>
+    <>
+      <Show when={props.presets?.length}>
+        <Collection
+          scope="topic"
+          title={<Trans>Game presets</Trans>}
+          note={
+            <Trans>
+              Each preset has its own queue. Choose a clock below for standard
+              rules.
+            </Trans>
+          }
+        >
+          <Related relationship="statistics">
+            <For each={props.presets}>
+              {(preset) => (
+                <Action
+                  label={`${preset.name} · ${timeControlChoiceText(preset.id)}`}
+                  name={`${preset.name} · ${timeControlWords(preset.id)}`}
+                  selected={props.timeControl === preset.id}
+                  run={() => props.onChoose(preset.id)}
+                  dataSet={{
+                    testid: `multiplayer-preset-${preset.id.split('/')[0]}`,
+                  }}
+                />
+              )}
+            </For>
+          </Related>
+        </Collection>
+      </Show>
+      <For each={MULTIPLAYER_SPEEDS}>
+        {(speed) => (
+          <SpeedSection
+            speed={speed}
+            timeControl={props.timeControl}
+            onChoose={props.onChoose}
+          />
+        )}
+      </For>
+    </>
   );
 }

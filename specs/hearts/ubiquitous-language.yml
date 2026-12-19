@@ -10,8 +10,8 @@ terms:
       A card game for four players with one standard deck of 52 cards. A
       Hearts game is played over several deals. In each deal the players may
       pass cards, then play 13 tricks, each trying to take as few penalty
-      points as possible. Once a deal is scored with any score at 100 or
-      more, the Hearts game is over and the lowest score wins.
+      points as possible. The lowest score wins after one deal or when a player
+      reaches the agreed target of 50, 100 or 500 points.
     published: true
 
   - term: player
@@ -116,7 +116,8 @@ terms:
     definition: >-
       Play the first card of a trick. The player holding the two of clubs
       leads it to the first trick, and the winner of each trick leads the
-      next.
+      next. With a rotating lead, South opens the first deal and the
+      opening seat moves clockwise each deal instead.
     forms: [leads, led, leading, suit led]
 
   - term: follow suit
@@ -139,7 +140,7 @@ terms:
     definition: >-
       Hearts are broken in a deal once a heart has been played in it. Until
       then nobody may lead a heart, unless they hold only hearts. Playing the
-      queen of spades does not break hearts.
+      queen of spades breaks hearts only when the table selects that rule.
     forms: [break, breaks, hearts are broken, hearts are not broken]
 
   - term: penalty point
@@ -152,7 +153,10 @@ terms:
     definition: >-
       Take every heart and the queen of spades in one deal, all 26 penalty
       points. The player who does scores 0 for that deal, and each other
-      player scores 26.
+      player scores 26 by default. Tables may instead subtract the points
+      from the shooter or let the shooter choose. Spot uses 129 points.
+      Winning every trick doubles the swing when shooting the sun is on.
+      The optional jack of diamonds subtracts ten from its taker separately.
     forms: [shoots the moon, shot the moon, shooting the moon]
 
   - term: score
@@ -172,8 +176,8 @@ terms:
 
   - term: over
     definition: >-
-      A Hearts game once a deal is scored with any cumulative score at 100
-      or more. It takes no more passes or cards, and everyone sees the final
+      A Hearts game after its single deal or when any cumulative score
+      reaches the agreed target. It takes no more passes or cards, and everyone sees the final
       scores and the winners.
     forms: [is over]
 

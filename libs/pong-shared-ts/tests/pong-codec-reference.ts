@@ -1,3 +1,4 @@
+import { statsSchema } from '@libs/pong-shared-ts/pong-arcade';
 import type { PongConfig } from '@libs/pong-shared-ts/pong-config';
 import type { PongState } from '@libs/pong-shared-ts/pong-state';
 import type { SimulationCodec } from '@pkgs/turn-game-shared-ts/simulation';
@@ -139,6 +140,7 @@ function stateSchema(config: PongConfig) {
       score: scoreSchema,
       winner: z.enum(['left', 'right']).nullable(),
       feedback: feedbackSchema,
+      stats: statsSchema.optional(),
     })
     .strict()
     .refine(

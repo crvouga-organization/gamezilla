@@ -5,6 +5,7 @@ import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import type { GameCommitments } from '@pkgs/turn-game-shared-ts/game-rules';
 import * as z from 'zod';
 import { gameSessionEvtNs } from './game-session-commands';
+import { rememberPrivateChoice } from './game-session-hands';
 import { creatorAloneInGameSession } from './game-session-solo';
 import type {
   GameSession,
@@ -77,7 +78,7 @@ export function reduceGameSessionCommitment(
   const phase = commitments[event.gameId];
   const sides = phase?.ply === event.ply ? phase.sides : {};
   return {
-    ...state,
+    ...rememberPrivateChoice(state, event),
     ...GameSessionCommitmentsAttr({
       ...commitments,
       [event.gameId]: {

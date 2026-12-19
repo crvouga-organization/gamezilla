@@ -9,6 +9,7 @@ import {
   controlledSlots,
   trailArenaInput,
 } from '../trail-arena-input';
+import { ArcadeMarkers, DriveControls, Radar } from './arcade';
 import {
   FOLLOW_ZOOM,
   followAxis,
@@ -23,6 +24,7 @@ import {
   CourseMarkers,
   CrashMarker,
   RiderHead,
+  StormOverlay,
   TrailPath,
   TrailTip,
 } from './parts';
@@ -193,7 +195,11 @@ function Drawing(props: {
             toggle={props.input.toggle}
           />
         </g>
+        <Show when={props.origin()}>
+          <Radar board={props.board} />
+        </Show>
       </svg>
+      <DriveControls board={props.board} />
       <Show when={props.board.round !== undefined}>
         <VisuallyHidden id={`${props.arenaId}-help`}>
           {t`Tap a rider or press Enter on it to toggle follow.`}
@@ -295,6 +301,33 @@ type FocusProps = {
   toggle: (index: TrailRiderIndex) => void;
 };
 type FieldProps = FocusProps & { board: TrailArenaProps; arenaId: string };
+function ArenaDeck(props: {
+  arenaId: string;
+  board: TrailArenaProps;
+  ground: number;
+}) {
+  return (
+    <>
+      <rect
+        class={styles['ground']}
+        fill={`url(#${props.arenaId}-deck)`}
+        x={-props.ground}
+        y={-props.ground}
+        width={props.board.width + 2 * props.ground}
+        height={props.board.height + 2 * props.ground}
+        rx="0.5"
+      />
+      <rect
+        class={styles['floor']}
+        width={props.board.width}
+        height={props.board.height}
+        rx="0.5"
+        fill={`url(#${props.arenaId}-grid)`}
+      />
+    </>
+  );
+}
+
 function ArenaField(props: FieldProps) {
   const ground = () => groundRoom(props.board);
   const cells = createMemo(() =>
@@ -308,23 +341,13 @@ function ArenaField(props: FieldProps) {
   return (
     <>
       <ArenaPatterns arenaId={props.arenaId} indices={TRAIL_RIDER_INDICES} />
-      <rect
-        class={styles['ground']}
-        fill={`url(#${props.arenaId}-deck)`}
-        x={-ground()}
-        y={-ground()}
-        width={props.board.width + 2 * ground()}
-        height={props.board.height + 2 * ground()}
-        rx="0.5"
-      />
-      <rect
-        class={styles['floor']}
-        width={props.board.width}
-        height={props.board.height}
-        rx="0.5"
-        fill={`url(#${props.arenaId}-grid)`}
+      <ArenaDeck
+        arenaId={props.arenaId}
+        board={props.board}
+        ground={ground()}
       />
       <CourseMarkers arenaId={props.arenaId} board={props.board} />
+      <ArcadeMarkers board={props.board} />
       <TouchDivider board={props.board} ground={ground()} />
       <RiderTrails
         arenaId={props.arenaId}
@@ -332,6 +355,7 @@ function ArenaField(props: FieldProps) {
         shapes={shapes()}
         tipped={tipped}
       />
+      <StormOverlay arenaId={props.arenaId} board={props.board} />
       <rect
         class={styles['wall']}
         stroke={`url(#${props.arenaId}-rim)`}
@@ -353,6 +377,29 @@ function ArenaField(props: FieldProps) {
         testId={props.board.testId}
       />
     </>
+  );
+}
+
+function FadingTailMask(props: {
+  cells: TrailArenaProps['fadingCells'];
+}): JSX.Element {
+  return (
+    <Show when={props.cells && props.cells.length > 0}>
+      <g class={styles['tailFade']} data-tail-fade="">
+        <For each={props.cells}>
+          {(cell) => (
+            <rect
+              data-fade-stage={cell.stage}
+              class={styles['tailFadeCell']}
+              x={cell.x}
+              y={cell.y}
+              width="1"
+              height="1"
+            />
+          )}
+        </For>
+      </g>
+    </Show>
   );
 }
 
@@ -379,6 +426,7 @@ function RiderTrails(props: {
           />
         )}
       </For>
+      <FadingTailMask cells={props.board.fadingCells} />
       <For keyed={false} each={props.board.riders}>
         {(rider) => <TrailTip arenaId={props.arenaId} rider={rider()} />}
       </For>

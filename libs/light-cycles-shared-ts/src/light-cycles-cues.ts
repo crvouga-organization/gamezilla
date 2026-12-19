@@ -23,6 +23,7 @@ function cuesWithinRound(
   after: LightCyclesState
 ): readonly TableCue[] {
   const cues: TableCue[] = [];
+  if (collected(before, after)) cues.push('promote');
   if (turned(before, after)) cues.push('steer');
   if (collisions(after) > collisions(before)) cues.push('crash');
   if (total(after.scores) > total(before.scores)) cues.push('point');
@@ -40,4 +41,11 @@ export function lightCyclesCues(
   if (before === null || after === null || before.round !== after.round)
     return [];
   return cuesWithinRound(before, after);
+}
+
+function collected(before: LightCyclesState, after: LightCyclesState) {
+  return after.riders.some(
+    (rider, index) =>
+      (rider.drive?.used ?? 0) > (before.riders[index]?.drive?.used ?? 0)
+  );
 }

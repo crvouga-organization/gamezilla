@@ -5,24 +5,27 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { BOT_DIFFICULTIES } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
-  BOARD_SIZE,
   cellCoordinates,
+  MAX_SIZE,
   offsetCell,
   orthogonalNeighbours,
 } from './battleship-board';
-import { densestCell } from './battleship-bot-density';
+import { densestCell, densestSalvo } from './battleship-bot-density';
 import { drawIndex } from './battleship-fleet';
 import { type ShotIntel, shotIntel } from './battleship-intel';
 import {
   type BattleshipPosition,
   readBattleshipPosition,
+  untargetedCells,
 } from './battleship-position';
 import {
   hasPowers,
+  isSalvo,
   POWERS,
   roundCells,
   roundProposal,
 } from './battleship-rounds';
+import { salvoProposal, salvoShotCount } from './battleship-salvo';
 
 const AXES = [
   { dc: 1, dr: 0 },
@@ -47,7 +50,7 @@ function runEnd(
   direction: number,
   hits: ReadonlySet<string>
 ): string | null {
-  for (let step = 1; step <= BOARD_SIZE; step++) {
+  for (let step = 1; step <= MAX_SIZE; step++) {
     const next = offsetCell(cell, axis, direction * step);
     if (next === null || !hits.has(next)) return next;
   }
@@ -67,7 +70,7 @@ function runEnds(
 }
 function targetCells(intel: ShotIntel): readonly string[] {
   const hits = new Set(intel.unresolved);
-  const open = (cell: string) => !intel.targeted.has(cell);
+  const open = (cell: string) => intel.legal.includes(cell);
   const extensions = intel.unresolved.flatMap((cell) =>
     AXES.filter((axis) => {
       const next = offsetCell(cell, axis);
@@ -79,6 +82,7 @@ function targetCells(intel: ShotIntel): readonly string[] {
   return distinct(intel.unresolved.flatMap(orthogonalNeighbours).filter(open));
 }
 function huntCells(intel: ShotIntel): readonly string[] {
+  if (intel.afloat.some((ship) => ship.length === 1)) return intel.legal;
   const parity = intel.legal.filter((cell) => {
     const at = present(cellCoordinates(cell), 'cellCoordinates(cell)');
     return (at.column + at.row) % 2 === 0;
@@ -89,6 +93,69 @@ function huntAndTarget(intel: ShotIntel, random: () => number): string | null {
   const targets = targetCells(intel);
   return pick(targets.length > 0 ? targets : huntCells(intel), random);
 }
+function pickMany(
+  cells: readonly string[],
+  count: number,
+  random: () => number
+): readonly string[] {
+  const pool = [...cells];
+  const chosen: string[] = [];
+  const limit = Math.min(count, pool.length);
+  for (let i = 0; i < limit; i += 1) {
+    const idx = drawIndex(random, pool.length);
+    const cell = present(pool[idx], 'pool[idx]');
+    chosen.push(cell);
+    pool.splice(idx, 1);
+  }
+  return chosen;
+}
+function huntAndTargetSalvo(
+  intel: ShotIntel,
+  count: number,
+  random: () => number
+): readonly string[] {
+  const chosen: string[] = [];
+  const picked = new Set<string>();
+  const addFrom = (pool: readonly string[]) => {
+    const open = pool.filter((cell) => !picked.has(cell));
+    const needed = count - chosen.length;
+    if (needed <= 0 || open.length === 0) return;
+    for (const cell of pickMany(open, needed, random)) {
+      chosen.push(cell);
+      picked.add(cell);
+    }
+  };
+  addFrom(targetCells(intel));
+  addFrom(huntCells(intel));
+  addFrom(intel.legal);
+  return chosen;
+}
+function chooseSalvo(
+  battle: BattleshipPosition,
+  intel: ShotIntel,
+  difficulty: BotDifficulty,
+  random: () => number
+): string | null {
+  const count = salvoShotCount(battle, intel.legal.length);
+  if (count <= 0) return null;
+  if (hasPowers(battle.mode) && count <= 2) {
+    const anchor =
+      difficulty === 'hard'
+        ? densestCell(intel, random)
+        : huntAndTarget(intel, random);
+    if (anchor !== null) {
+      const power = chooseRound(battle, intel, anchor);
+      if (power !== anchor) return power;
+    }
+  }
+  const cells =
+    difficulty === 'easy'
+      ? pickMany(intel.legal, count, random)
+      : difficulty === 'medium'
+        ? huntAndTargetSalvo(intel, count, random)
+        : densestSalvo(intel, count, random);
+  return cells.length === 0 ? null : salvoProposal(cells);
+}
 export function chooseBattleshipShot(
   position: string,
   difficulty: BotDifficulty,
@@ -96,8 +163,12 @@ export function chooseBattleshipShot(
 ): string | null {
   const battle = readBattleshipPosition(position);
   if (battle === null) return null;
+  if (difficulty === 'easy' && !battle.mode)
+    return pick(untargetedCells(battle), random);
   const intel = shotIntel(battle);
   if (intel.legal.length === 0) return null;
+  if (isSalvo(battle.mode))
+    return chooseSalvo(battle, intel, difficulty, random);
   const cell =
     difficulty === 'easy'
       ? pick(intel.legal, random)
@@ -125,7 +196,8 @@ function chooseRound(
     : 'pulse';
   const round = available.includes(preferred) ? preferred : available[0];
   if (!round) return cell;
-  const area = roundCells(round, cell, intel.targeted);
+  const blocked = new Set([...intel.targeted, ...intel.cleared]);
+  const area = roundCells(round, cell, blocked, battle.mode);
   return area.length > 1 && (aligned || area.length >= 3)
     ? roundProposal(round, cell)
     : cell;

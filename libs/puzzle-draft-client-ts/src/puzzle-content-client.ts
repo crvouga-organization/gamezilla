@@ -21,6 +21,7 @@ export type PuzzlePlayerProps = {
   readonly state: string;
   readonly disabled: boolean;
   readonly onAction: (action: string) => void;
+  readonly onUndo?: (() => void) | undefined;
   readonly pathPreview?:
     | {
         readonly action: string | null;
