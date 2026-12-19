@@ -1,6 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
+import { PuzzleCheckmark } from '@pkgs/game-ui-client-ts/board-fit';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import {
   filledCommands,
   mountPlay,
@@ -11,6 +13,30 @@ import {
 } from './puzzle-play-view-fixture';
 
 afterEach(cleanup);
+
+test('the chess board flashes only for a newly solved line', () => {
+  const [status, setStatus] = createSignal(VIEW.status);
+  mountPlay({
+    get status() {
+      return status();
+    },
+    board: () => (
+      <Observation testId="board">
+        <PuzzleCheckmark />
+      </Observation>
+    ),
+  });
+  const board = screen.getByTestId('board');
+  expect(board.querySelector('svg')).toBeNull();
+  setStatus('revealed');
+  flush();
+  expect(board.querySelector('svg')).toBeNull();
+  setStatus('solving');
+  flush();
+  setStatus('solved');
+  flush();
+  expect(board.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+});
 
 // regression: chess-puzzle-reveal-headline-failed
 test('once the solution is shown it says so, never Failed, and keeps retry and next', () => {

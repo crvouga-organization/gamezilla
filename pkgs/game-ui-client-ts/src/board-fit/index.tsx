@@ -4,7 +4,13 @@ import { createMeasure } from '@pkgs/ui-root-client-ts/measure';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, Show } from 'solid-js';
+import {
+  type Accessor,
+  createContext,
+  createMemo,
+  Show,
+  useContext,
+} from 'solid-js';
 import styles from './board-fit.module.css';
 
 export type PointerHandlers = {
@@ -117,5 +123,19 @@ export function BoardWait(): JSX.Element {
     >
       <LoadingState size="lg" />
     </div>
+  );
+}
+
+/** Only the live puzzle supplies a flash, so previews and matches stay quiet. */
+export const PuzzleFinish = createContext<Accessor<boolean>>(() => false);
+
+export function PuzzleCheckmark(): JSX.Element {
+  const flashing = useContext(PuzzleFinish);
+  return (
+    <Show when={flashing()}>
+      <svg aria-hidden="true" class={styles['checkmark']} viewBox="0 0 100 100">
+        <path fill="currentColor" d="M8 49 18 39 42 64 80 14 92 24 42 86Z" />
+      </svg>
+    </Show>
   );
 }

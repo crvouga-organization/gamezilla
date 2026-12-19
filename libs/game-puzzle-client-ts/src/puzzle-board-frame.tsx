@@ -1,5 +1,9 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Attempt } from '@pkgs/game-companion-client-ts/review';
+import {
+  PuzzleFinish,
+  useResultReveal,
+} from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { JSX } from '@solidjs/web';
 import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
@@ -20,6 +24,9 @@ export type PuzzleBoardFrameProps = {
 };
 
 export function PuzzleBoardFrame(props: PuzzleBoardFrameProps): JSX.Element {
+  // Loading an already solved line must not start a new celebration.
+  const settled = useResultReveal(() => props.view.status !== 'solving');
+  const flashing = () => props.view.status === 'solved' && !settled();
   return (
     <Attempt
       route={props.screenId}
@@ -32,7 +39,11 @@ export function PuzzleBoardFrame(props: PuzzleBoardFrameProps): JSX.Element {
             : 'attempt'
       }
       testId={Handles.chessPuzzleBoardFrame}
-      board={props.view.board}
+      board={(available) => (
+        <PuzzleFinish value={flashing}>
+          {props.view.board?.(available)}
+        </PuzzleFinish>
+      )}
       title={<Trans>Puzzles</Trans>}
       context={
         <>
