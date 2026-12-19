@@ -17,11 +17,11 @@ test('starts an isolated Postgres wire server without native binaries', async ()
     expect(a.port).not.toBe(b.port);
     const sqlClient = new SQL({ url: a.url, max: 1 });
     try {
-      expect(
-        await sqlClient.unsafe<{ answer: number }[]>(
+      expect([
+        ...(await sqlClient.unsafe<{ answer: number }[]>(
           'SELECT 42::int4 AS answer'
-        )
-      ).toEqual([{ answer: 42 }]);
+        )),
+      ]).toEqual([{ answer: 42 }]);
     } finally {
       await sqlClient.close();
     }
@@ -46,7 +46,7 @@ test('restores committed state on the next start and discards open transactions'
       const rows = await reopened.unsafe<{ schema_name: string }[]>(
         `SELECT schema_name FROM information_schema.schemata WHERE schema_name IN ('saved', 'abandoned') ORDER BY schema_name`
       );
-      expect(rows).toEqual([{ schema_name: 'saved' }]);
+      expect([...rows]).toEqual([{ schema_name: 'saved' }]);
     } finally {
       await reopened.close();
     }

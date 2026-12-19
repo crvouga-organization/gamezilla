@@ -81,7 +81,10 @@ const runVersion: RunVersion = (argv, env) => {
     stderr: 'ignore',
     ...(env === undefined ? {} : { env }),
   });
-  return { exitCode: result.exitCode, stdout: result.stdout.toString() };
+  return {
+    exitCode: result.exitCode ?? 1,
+    stdout: result.stdout.toString(),
+  };
 };
 
 const WINDOWS_VERSION_COMMAND =
