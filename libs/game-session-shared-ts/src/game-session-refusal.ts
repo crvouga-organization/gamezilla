@@ -212,7 +212,24 @@ function relationshipRefusal(
   ]);
 }
 
-function startRefusal(game: GameSession, choice: GameSessionChoice): string {
+function restrictedPlayers(game: GameSession, room: GameSessionRoom): boolean {
+  const people = new Set([game.creator]);
+  for (const side of game.sides) {
+    const seat = game[side];
+    if (seat.kind !== 'person' || people.has(seat.person)) continue;
+    for (const other of people) {
+      if (room.restricted(other, seat.person)) return true;
+    }
+    people.add(seat.person);
+  }
+  return false;
+}
+
+function startRefusal(
+  game: GameSession,
+  choice: GameSessionChoice,
+  room: GameSessionRoom
+): string {
   if (choice.operation !== 'start' || game.status !== 'configuring') return '';
   if (
     !game.sides.every(
@@ -225,7 +242,8 @@ function startRefusal(game: GameSession, choice: GameSessionChoice): string {
     return game.sides.length === 2
       ? 'both sides need participants'
       : 'every side needs a participant';
-  return gameSessionStartable(game) ? '' : 'every person must be ready';
+  if (!gameSessionStartable(game)) return 'every person must be ready';
+  return restrictedPlayers(game, room) ? 'choices changed' : '';
 }
 
 export function gameSessionCancelRefusal(
@@ -337,7 +355,7 @@ function playRefusal(
     () => declinedOfferRefusal(game, choice, actor),
     () => cancelOrWinClaimRefusal(game, choice, actor, room),
     () => drawAnswerRefusal(game, choice, actor),
-    () => startRefusal(game, choice),
+    () => startRefusal(game, choice, room),
     () => turnRefusal(game, choice, actor),
   ]);
 }
