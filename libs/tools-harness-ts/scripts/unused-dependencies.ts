@@ -73,7 +73,11 @@ export function unusedWorkspaceDependencies(
     ...Object.keys(manifest.dependencies ?? {}),
     ...Object.keys(manifest.devDependencies ?? {}),
   ].filter((name) => WORKSPACE_SCOPE.test(name));
-  return declared.filter(
-    (name) => !new RegExp(`${escapeRegExp(name)}['"\`/]`).test(corpus)
-  );
+  return declared.filter((name) => {
+    const unscoped = name.slice(name.indexOf('/') + 1);
+    const pattern = new RegExp(
+      `(?:${escapeRegExp(name)}|bunx --no-install ${escapeRegExp(unscoped)})['"\`/\\s]`
+    );
+    return !pattern.test(corpus);
+  });
 }

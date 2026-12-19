@@ -14,7 +14,7 @@
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
     "mobile:sync": "vite build --mode mobile && bun run ../../libs/tools-harness-ts/scripts/prepare-mobile-assets.ts && cap sync",
     "pwa:generate": "bun run ../../libs/tools-harness-ts/scripts/generate-brand-artifacts.ts",
-    "setup": "bunx --no-install @libs/web-dev-env-server-ts",
+    "setup": "bunx --no-install web-dev-env-server-ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p tsconfig.json",
     "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload",
     "verify:live-dist": "bun run scripts/live-bundle-guard-cli.ts verify-dist",
