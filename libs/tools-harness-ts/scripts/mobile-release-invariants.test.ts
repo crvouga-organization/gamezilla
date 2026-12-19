@@ -240,10 +240,19 @@ test('iOS preserves phase diagnostics when simulator work times out', () => {
   expect(valueAt(simulator, 'timeout-minutes')).toBe(
     '${{ fromJSON(steps.ios_budget.outputs.minutes) }}'
   );
-  const upload = steps.find(
+  const preparation = steps.filter((step: unknown) =>
+    ['ios_prepare', 'ios_cache'].includes(String(valueAt(step, 'id')))
+  );
+  expect(preparation).toHaveLength(2);
+  for (const step of preparation) {
+    expect(valueAt(step, 'timeout-minutes')).toBeGreaterThan(0);
+  }
+  const [phases, upload] = steps.filter(
     (step: unknown) => valueAt(step, 'if') === 'always()'
   );
-  expect(valueAt(upload, 'with', 'path')).toContain('ios-phases.log');
+  expect(valueAt(phases, 'with', 'path')).toBe(
+    '${{ runner.temp }}/ios-phases.log'
+  );
   expect(valueAt(upload, 'with', 'path')).toContain('mobile.xcresult');
   expect(valueAt(upload, 'with', 'path')).toContain('oauth.xcresult');
 });

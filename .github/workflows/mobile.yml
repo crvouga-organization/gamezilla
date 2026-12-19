@@ -106,14 +106,20 @@ jobs:
         id: ios_start
         run: |
           echo "epoch=$(date +%s)" >> "$GITHUB_OUTPUT"
-          date -u '+%FT%TZ checkout and native preparation' > "$RUNNER_TEMP/ios-phases.log"
+          date -u '+%FT%TZ checkout' > "$RUNNER_TEMP/ios-phases.log"
       - *checkout
+      - run: date -u '+%FT%TZ native preparation' >> "$RUNNER_TEMP/ios-phases.log"
       - uses: ./.github/actions/mobile-prepare
+        id: ios_prepare
+        timeout-minutes: 12
         with:
           tools: bun node
           identity: ${{ vars.PRODUCT_IDENTITY_JSON }}
           api-origin: https://127.0.0.1:18443
+      - run: date -u '+%FT%TZ restore derived data' >> "$RUNNER_TEMP/ios-phases.log"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: ios_cache
+        timeout-minutes: 5
         with:
           path: ~/Library/Caches/mobile-ios-derived
           key: ios-derived-v2-${{ runner.os }}-${{ hashFiles('apps/product-client-ts/ios/App/CapApp-SPM/Package.swift', 'apps/product-client-ts/ios/App/App.xcodeproj/project.pbxproj', 'bun.lock') }}
@@ -124,6 +130,7 @@ jobs:
         env:
           STARTED: ${{ steps.ios_start.outputs.epoch }}
         run: |
+          date -u '+%FT%TZ preparation complete' >> "$RUNNER_TEMP/ios-phases.log"
           # Leave two minutes of the 25-minute job for diagnostics and cleanup.
           minutes=$(( (23 * 60 - ($(date +%s) - STARTED)) / 60 ))
           if (( minutes < 1 )); then
@@ -201,9 +208,17 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: ios-phases-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ios-phases.log
+          if-no-files-found: ignore
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 3
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
           name: ios-tests-${{ github.sha }}-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/ios-phases.log
             ${{ runner.temp }}/mobile.xcresult
             ${{ runner.temp }}/oauth.xcresult
           if-no-files-found: ignore
