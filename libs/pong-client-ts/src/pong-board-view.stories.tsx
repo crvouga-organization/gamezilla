@@ -289,6 +289,138 @@ export const LiveRally = {
   ),
 } satisfies Story;
 
+/** A rally in Pinball arena with live glowing bumpers and hard bot opponent. */
+export const PinballArena = {
+  render: (
+    args: GameBoardProps,
+    context: Parameters<typeof renderGameTable>[3]
+  ) => (
+    <PongLiveRally
+      sides={['white']}
+      choices={['arena=bumpers', 'returns=spin']}
+      botSides={['left', 'right']}
+      autoStart
+    >
+      {(position, simulation, checkpoint) =>
+        renderGameTable(
+          { gameId: 'pong', presentation: presentation },
+          TWO_PLAYER_SIDES,
+          {
+            ...args,
+            simulation,
+            get position() {
+              return checkpoint();
+            },
+            get livePosition() {
+              return position();
+            },
+          },
+          context
+        )
+      }
+    </PongLiveRally>
+  ),
+} satisfies Story;
+
+/** Warp Portals arena with linked cyan and violet portals carrying shots across mid-court. */
+export const PortalArena = {
+  render: (
+    args: GameBoardProps,
+    context: Parameters<typeof renderGameTable>[3]
+  ) => (
+    <PongLiveRally
+      sides={['white']}
+      choices={['arena=portals', 'pace=turbo']}
+      botSides={['left', 'right']}
+      autoStart
+    >
+      {(position, simulation, checkpoint) =>
+        renderGameTable(
+          { gameId: 'pong', presentation: presentation },
+          TWO_PLAYER_SIDES,
+          {
+            ...args,
+            simulation,
+            get position() {
+              return checkpoint();
+            },
+            get livePosition() {
+              return position();
+            },
+          },
+          context
+        )
+      }
+    </PongLiveRally>
+  ),
+} satisfies Story;
+
+/** Moving split walls arena with oscillating center barriers and super-spin returns. */
+export const MovingBarriersArena = {
+  render: (
+    args: GameBoardProps,
+    context: Parameters<typeof renderGameTable>[3]
+  ) => (
+    <PongLiveRally
+      sides={['white']}
+      choices={['arena=barriers', 'returns=hyper']}
+      botSides={['left', 'right']}
+      autoStart
+    >
+      {(position, simulation, checkpoint) =>
+        renderGameTable(
+          { gameId: 'pong', presentation: presentation },
+          TWO_PLAYER_SIDES,
+          {
+            ...args,
+            simulation,
+            get position() {
+              return checkpoint();
+            },
+            get livePosition() {
+              return position();
+            },
+          },
+          context
+        )
+      }
+    </PongLiveRally>
+  ),
+} satisfies Story;
+
+/** Vortex Spin Arena with Endless Rally survival scoring and escalating speed. */
+export const VortexSurvivalArena = {
+  render: (
+    args: GameBoardProps,
+    context: Parameters<typeof renderGameTable>[3]
+  ) => (
+    <PongLiveRally
+      sides={['white']}
+      choices={['arena=vortex', 'scoring=survival', 'paddle=large']}
+      botSides={['left', 'right']}
+      autoStart
+    >
+      {(position, simulation, checkpoint) =>
+        renderGameTable(
+          { gameId: 'pong', presentation: presentation },
+          TWO_PLAYER_SIDES,
+          {
+            ...args,
+            simulation,
+            get position() {
+              return checkpoint();
+            },
+            get livePosition() {
+              return position();
+            },
+          },
+          context
+        )
+      }
+    </PongLiveRally>
+  ),
+} satisfies Story;
+
 /** Return, interruption, restored input and a point, all using real fixed-step rules. */
 export const ReturnScoreAndReconnect: Story = {
   render: (args, context) => (

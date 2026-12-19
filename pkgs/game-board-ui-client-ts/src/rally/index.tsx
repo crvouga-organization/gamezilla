@@ -12,6 +12,7 @@ import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createUniqueId, Match, Show, Switch } from 'solid-js';
 import {
+  type CourtObstacles,
   type CourtSide,
   PaddleCourt,
   type PaddleCourtProps,
@@ -70,6 +71,7 @@ type Round = {
   readonly stakes:
     | { readonly label: () => string; readonly detail: () => string }
     | undefined;
+  readonly obstacles?: CourtObstacles | undefined;
 };
 const seat = (side: CourtSide) =>
   side === 'first' ? ('white' as const) : ('black' as const);
@@ -450,6 +452,7 @@ export function PaddlePlay(props: Round): JSX.Element {
         instructionsId={instructionsId}
         paddles={paddles}
         ball={ball}
+        obstacles={props.obstacles}
         controlled={controlled()}
         enabled={enabled()}
         onDirection={input.onDirection}

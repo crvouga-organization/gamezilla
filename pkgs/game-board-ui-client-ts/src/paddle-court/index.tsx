@@ -18,9 +18,11 @@ import {
   useCourtInputLifecycle,
 } from '../paddle-court-input';
 import { suppressPointerClick } from './contact';
+import { type CourtObstacles, CourtObstaclesLayer } from './obstacles';
 import styles from './paddle-court.module.css';
 
 export type { CourtSide } from '../paddle-court-input';
+export type { CourtObstacles } from './obstacles';
 
 export type PaddleCourtProps = CourtControls & {
   /** A non-playing state placed where the player watches, without taking input. */
@@ -54,6 +56,7 @@ export type PaddleCourtProps = CourtControls & {
     readonly vx?: number;
     readonly vy?: number;
   };
+  readonly obstacles?: CourtObstacles | undefined;
   readonly label: string;
   readonly instructionsId: string;
   readonly testId: string;
@@ -274,6 +277,11 @@ function CourtDrawing(props: PaddleCourtProps): JSX.Element {
     >
       <CourtLines />
       <DragLanes {...props} />
+      <CourtObstaclesLayer
+        obstacles={props.obstacles}
+        height={props.height}
+        testId={props.testId}
+      />
       <For keyed={false} each={props.paddles}>
         {(paddle) => (
           <CourtPaddle

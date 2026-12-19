@@ -23,7 +23,11 @@ export function pongCues(transition: GameCueTransition): readonly TableCue[] {
   const before = pongPositionCodec.decode(transition.before);
   const after = pongPositionCodec.decode(transition.after);
   if (before === null || after === null) return [];
-  return FEEDBACK_CUES.filter(([key]) =>
+  const cues: TableCue[] = FEEDBACK_CUES.filter(([key]) =>
     grew(before.feedback, after.feedback, key)
   ).map(([, cue]) => cue);
+  if ((after.variant?.obstacles ?? 0) > (before.variant?.obstacles ?? 0)) {
+    cues.push(after.variant?.arena === 'portals' ? 'pair-connected' : 'hit');
+  }
+  return cues;
 }

@@ -15,10 +15,11 @@ import {
   type PongSide,
   type PongState,
 } from './pong-state';
-
 import {
   afterReturns,
   curveFlight,
+  effectivePongConfig,
+  effectiveSpinEnabled,
   pointValue,
   winsPointTarget,
 } from './pong-variant';
@@ -90,10 +91,16 @@ function scorePoint(
     [side]: state.score[side] + pointValue(state),
   };
   const winner = winsPointTarget(state, side, score[side]) ? side : null;
+  const resetVariant = state.variant
+    ? (() => {
+        const { warpCooldown: _oldCooldown, ...rest } = state.variant;
+        return { ...rest, curve: 0 };
+      })()
+    : undefined;
   return {
     ...state,
     score,
-    ...(state.variant && { variant: { ...state.variant, curve: 0 } }),
+    ...(resetVariant && { variant: resetVariant }),
     winner,
     phase: winner === null ? 'countdown' : 'completed',
     countdown: winner === null ? config.serveTicks : 0,
@@ -118,6 +125,54 @@ function requestedServe(
   );
 }
 
+function advancePlaying(
+  state: PongState,
+  paddles: PongState['paddles'],
+  effective: PongConfig,
+  deltaMs: number
+): PongState {
+  const variant = state.variant;
+  const arenaTick =
+    variant?.arena === 'barriers' ? (variant.arenaTick ?? 0) + 1 : 0;
+  const preCooldown =
+    variant?.arena === 'portals'
+      ? Math.max(0, (variant.warpCooldown ?? 0) - 1)
+      : 0;
+  const motion = movePongBall(
+    curveFlight(state.ball, variant?.curve ?? 0, effective, variant),
+    effective,
+    {
+      before: state.paddles,
+      after: paddles,
+      curve: effectiveSpinEnabled(variant) ? (variant?.curve ?? 0) : undefined,
+      arena: variant?.arena,
+      arenaTick,
+      warpCooldown: preCooldown,
+    },
+    deltaMs / 1000
+  );
+  const updated: PongState = {
+    ...state,
+    paddles,
+    ball: motion.ball,
+    ...(variant && {
+      variant: afterReturns(variant, motion.paddles, motion.curve, {
+        obstacles: motion.obstacles,
+        arenaTick,
+        warpCooldown: motion.warpCooldown,
+      }),
+    }),
+    feedback: {
+      ...state.feedback,
+      walls: state.feedback.walls + motion.walls,
+      paddles: state.feedback.paddles + motion.paddles,
+    },
+  };
+  return motion.scorer === null
+    ? updated
+    : scorePoint(updated, motion.scorer, effective);
+}
+
 export function createPongStep(
   config: PongConfig
 ): SimulationStep<PongState, PongInput> {
@@ -125,7 +180,8 @@ export function createPongStep(
     if (state.phase === 'completed') return state;
     if (Math.abs(context.deltaMs - 1000 / config.tickRate) > 1e-9)
       throw new Error('Pong requires its configured fixed timestep');
-    const paddles = movePaddles(state, inputs, config, context);
+    const effective = effectivePongConfig(config, state.variant);
+    const paddles = movePaddles(state, inputs, effective, context);
     if (state.phase === 'countdown') {
       const waiting = {
         ...state,
@@ -133,34 +189,9 @@ export function createPongStep(
         countdown: Math.max(0, state.countdown - 1),
       };
       return waiting.countdown === 0 || requestedServe(state, inputs)
-        ? serve(waiting, config, context)
+        ? serve(waiting, effective, context)
         : waiting;
     }
-    const motion = movePongBall(
-      curveFlight(state.ball, state.variant?.curve ?? 0, config),
-      config,
-      {
-        before: state.paddles,
-        after: paddles,
-        curve: state.variant?.spin ? state.variant.curve : undefined,
-      },
-      context.deltaMs / 1000
-    );
-    const updated = {
-      ...state,
-      paddles,
-      ball: motion.ball,
-      ...(state.variant && {
-        variant: afterReturns(state.variant, motion.paddles, motion.curve),
-      }),
-      feedback: {
-        ...state.feedback,
-        walls: state.feedback.walls + motion.walls,
-        paddles: state.feedback.paddles + motion.paddles,
-      },
-    };
-    return motion.scorer === null
-      ? updated
-      : scorePoint(updated, motion.scorer, config);
+    return advancePlaying(state, paddles, effective, context.deltaMs);
   };
 }

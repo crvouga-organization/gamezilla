@@ -1,12 +1,36 @@
 import type { SimulationContext } from '@pkgs/turn-game-shared-ts/simulation';
+import { movePongBall } from './pong-collisions';
 import type { PongConfig } from './pong-config';
-import type { PongInput, PongSide, PongState } from './pong-state';
+import type { PongBall, PongInput, PongSide, PongState } from './pong-state';
+import {
+  curveFlight,
+  effectivePongConfig,
+  effectiveSpinEnabled,
+} from './pong-variant';
 
 export type PongDifficulty = 'easy' | 'medium' | 'hard';
 const LEVELS = {
-  easy: { reactionMs: 260, error: 120, anticipation: 0 },
-  medium: { reactionMs: 160, error: 56, anticipation: 0.65 },
-  hard: { reactionMs: 80, error: 16, anticipation: 1 },
+  easy: {
+    reactionMs: 260,
+    error: 112,
+    anticipation: 0.25,
+    lookaheadTicks: 0,
+    edgeBias: 0,
+  },
+  medium: {
+    reactionMs: 160,
+    error: 46,
+    anticipation: 0.72,
+    lookaheadTicks: 24,
+    edgeBias: 0.15,
+  },
+  hard: {
+    reactionMs: 80,
+    error: 10,
+    anticipation: 1,
+    lookaheadTicks: 54,
+    edgeBias: 0.34,
+  },
 } as const;
 
 function reflectedY(y: number, config: PongConfig): number {
@@ -14,6 +38,126 @@ function reflectedY(y: number, config: PongConfig): number {
   const wrapped =
     (((y - config.ballRadius) % (2 * span)) + 2 * span) % (2 * span);
   return config.ballRadius + (wrapped <= span ? wrapped : 2 * span - wrapped);
+}
+
+function baselineCrossY(
+  before: PongBall,
+  after: PongBall,
+  side: PongSide,
+  face: number
+): number | null {
+  const crossed =
+    side === 'left'
+      ? after.x <= face && before.vx < 0
+      : after.x >= face && before.vx > 0;
+  if (!crossed) return null;
+  const span = after.x - before.x;
+  const frac = Math.abs(span) > 1e-6 ? (face - before.x) / span : 1;
+  return before.y + (after.y - before.y) * Math.max(0, Math.min(1, frac));
+}
+
+function stepPrediction(
+  probe: {
+    readonly ball: PongBall;
+    readonly curve: number;
+    readonly arenaTick: number;
+    readonly warpCooldown: number;
+  },
+  state: PongState,
+  effective: PongConfig,
+  parked: PongState['paddles']
+) {
+  const spinOn = effectiveSpinEnabled(state.variant);
+  return movePongBall(
+    curveFlight(probe.ball, probe.curve, effective, state.variant),
+    effective,
+    {
+      before: parked,
+      after: parked,
+      curve: spinOn ? probe.curve : undefined,
+      arena: state.variant?.arena,
+      arenaTick: probe.arenaTick,
+      warpCooldown: probe.warpCooldown,
+    },
+    1 / effective.tickRate
+  );
+}
+
+function initialProbe(state: PongState) {
+  return {
+    ball: state.ball,
+    curve: state.variant?.curve ?? 0,
+    warpCooldown: state.variant?.warpCooldown ?? 0,
+    arenaTick: state.variant?.arenaTick ?? 0,
+  };
+}
+
+function predictImpactY(
+  state: PongState,
+  side: PongSide,
+  effective: PongConfig,
+  lookaheadTicks: number
+): number | null {
+  if (lookaheadTicks <= 0 || state.phase !== 'playing') return null;
+  const offset = effective.paddleWidth / 2 + effective.ballRadius;
+  const face =
+    side === 'left'
+      ? effective.paddleInset + offset
+      : effective.width - effective.paddleInset - offset;
+  let probe = initialProbe(state);
+  const parked = {
+    left: { ...state.paddles.left, y: -effective.height },
+    right: { ...state.paddles.right, y: -effective.height },
+  };
+  const tickStep = state.variant?.arena === 'barriers' ? 1 : 0;
+  for (let i = 0; i < lookaheadTicks; i++) {
+    const stepped = {
+      ...probe,
+      arenaTick: probe.arenaTick + tickStep,
+      warpCooldown: Math.max(0, probe.warpCooldown - 1),
+    };
+    const next = stepPrediction(stepped, state, effective, parked);
+    const hit = baselineCrossY(probe.ball, next.ball, side, face);
+    if (hit !== null) return hit;
+    if (next.scorer !== null) return next.ball.y;
+    probe = {
+      ball: next.ball,
+      curve: next.curve,
+      arenaTick: stepped.arenaTick,
+      warpCooldown: next.warpCooldown,
+    };
+  }
+  return null;
+}
+
+function aimDestination(
+  state: PongState,
+  side: PongSide,
+  effective: PongConfig,
+  level: (typeof LEVELS)[PongDifficulty]
+): number {
+  const toward = side === 'left' ? state.ball.vx < 0 : state.ball.vx > 0;
+  if (!toward) return effective.height / 2;
+  const complexFlight =
+    state.variant?.arena !== undefined || effectiveSpinEnabled(state.variant);
+  const simulated = complexFlight
+    ? predictImpactY(state, side, effective, level.lookaheadTicks)
+    : null;
+  const face =
+    side === 'left'
+      ? effective.paddleInset
+      : effective.width - effective.paddleInset;
+  const time = Math.max(0, (face - state.ball.x) / state.ball.vx);
+  const linear = reflectedY(
+    state.ball.y + state.ball.vy * time * level.anticipation,
+    effective
+  );
+  const opponentY = state.paddles[side === 'left' ? 'right' : 'left'].y;
+  const attackSign = opponentY < effective.height / 2 ? -1 : 1;
+  return (
+    (simulated ?? linear) +
+    attackSign * (effective.paddleHeight / 2) * level.edgeBias
+  );
 }
 
 export function pongReactionTicks(
@@ -36,23 +180,14 @@ export function pongBot(
   return (state: PongState, context: SimulationContext): PongInput => {
     if ((context.tick - 1) % reactionTicks !== 0)
       return state.paddles[side].input;
-    const toward = side === 'left' ? state.ball.vx < 0 : state.ball.vx > 0;
-    const face =
-      side === 'left' ? config.paddleInset : config.width - config.paddleInset;
-    const time = toward
-      ? Math.max(0, (face - state.ball.x) / state.ball.vx)
-      : 0;
-    const destination = toward
-      ? reflectedY(
-          state.ball.y + state.ball.vy * time * level.anticipation,
-          config
-        )
-      : config.height / 2;
+    const effective = effectivePongConfig(config, state.variant);
+    const destination = aimDestination(state, side, effective, level);
     const target = Math.max(
       0,
       Math.min(
         1,
-        (destination + (context.random() * 2 - 1) * level.error) / config.height
+        (destination + (context.random() * 2 - 1) * level.error) /
+          effective.height
       )
     );
     return { kind: 'target', target };

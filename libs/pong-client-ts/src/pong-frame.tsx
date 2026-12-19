@@ -79,15 +79,34 @@ export const pongFrame: GameFrame<JSX.Element> = {
     },
     {
       kind: 'choice',
+      id: 'arena',
+      label: () => t`Court`,
+      default: 'classic',
+      options: [
+        { value: 'classic', label: () => t`Open` },
+        { value: 'bumpers', label: () => t`Pinball` },
+        { value: 'portals', label: () => t`Portals` },
+        { value: 'barriers', label: () => t`Moving walls` },
+        { value: 'vortex', label: () => t`Spin arena` },
+      ],
+      read: (position) => readPosition(position)?.variant?.arena ?? 'classic',
+      encode: (value) => `arena=${value}`,
+    },
+    {
+      kind: 'choice',
       id: 'returns',
       label: () => t`Returns`,
       default: 'classic',
       options: [
         { value: 'classic', label: () => t`Classic` },
         { value: 'spin', label: () => t`Spin` },
+        { value: 'hyper', label: () => t`Super spin` },
       ],
-      read: (position) =>
-        readPosition(position)?.variant?.spin ? 'spin' : 'classic',
+      read: (position) => {
+        const variant = readPosition(position)?.variant;
+        if (variant?.superSpin) return 'hyper';
+        return variant?.spin ? 'spin' : 'classic';
+      },
       encode: (value) => `returns=${value}`,
     },
     {
@@ -99,9 +118,36 @@ export const pongFrame: GameFrame<JSX.Element> = {
         { value: 'classic', label: () => t`Straight` },
         { value: 'deuce', label: () => t`Win by two` },
         { value: 'rally', label: () => t`Rally bonus` },
+        { value: 'survival', label: () => t`Endless rally` },
       ],
       read: (position) => readPosition(position)?.variant?.scoring ?? 'classic',
       encode: (value) => `scoring=${value}`,
+    },
+    {
+      kind: 'choice',
+      id: 'pace',
+      label: () => t`Speed`,
+      default: 'classic',
+      options: [
+        { value: 'classic', label: () => t`Standard` },
+        { value: 'chill', label: () => t`Chill` },
+        { value: 'turbo', label: () => t`Turbo` },
+      ],
+      read: (position) => readPosition(position)?.variant?.pace ?? 'classic',
+      encode: (value) => `pace=${value}`,
+    },
+    {
+      kind: 'choice',
+      id: 'paddle',
+      label: () => t`Paddles`,
+      default: 'classic',
+      options: [
+        { value: 'classic', label: () => t`Standard` },
+        { value: 'large', label: () => t`Large` },
+        { value: 'small', label: () => t`Pro` },
+      ],
+      read: (position) => readPosition(position)?.variant?.paddle ?? 'classic',
+      encode: (value) => `paddle=${value}`,
     },
   ],
   target: (position) => {

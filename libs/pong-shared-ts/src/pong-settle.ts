@@ -1,5 +1,6 @@
 import type { PongConfig } from './pong-config';
 import type { PongState } from './pong-state';
+import { effectivePongConfig } from './pong-variant';
 
 function samePlay(a: PongState, b: PongState): boolean {
   return (
@@ -20,7 +21,6 @@ const within = (value: number, low: number, high: number) =>
   Math.max(low, Math.min(high, value));
 
 export function createPongSettle(config: PongConfig) {
-  const half = config.paddleHeight / 2;
   const r = config.ballRadius;
   return (
     state: PongState,
@@ -28,6 +28,7 @@ export function createPongSettle(config: PongConfig) {
     corrected: PongState,
     weight: number
   ): PongState => {
+    const half = effectivePongConfig(config, state.variant).paddleHeight / 2;
     const shift = (now: number, before: number, after: number) =>
       eased(now, before, after, weight);
     const paddle = (side: 'left' | 'right') => ({
