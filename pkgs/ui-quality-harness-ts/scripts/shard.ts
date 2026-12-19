@@ -106,6 +106,19 @@ function logShardProgress(
   );
 }
 
+function logViolations(record: ScreenScoreRecord) {
+  const first = record.violations[0];
+  if (first) {
+    const detail = [first.rule, first.target, first.detail]
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .slice(0, 300);
+    process.stderr.write(
+      `[ui-quality] ${record.key} (${String(record.violations.length)} violations) ${detail}\n`
+    );
+  }
+}
+
 async function scoreCapturedFrame(options: {
   readonly ctx: WorkerContext;
   readonly scenario: ManifestScenario;
@@ -152,16 +165,7 @@ async function scoreCapturedFrame(options: {
       },
     });
     ctx.accumulator.results.push(outcome.record);
-    const first = outcome.record.violations[0];
-    if (first) {
-      const detail = [first.rule, first.target, first.detail]
-        .join(' ')
-        .replace(/\s+/g, ' ')
-        .slice(0, 300);
-      process.stderr.write(
-        `[ui-quality] ${scenario.key} (${String(outcome.record.violations.length)} violations) ${detail}\n`
-      );
-    }
+    logViolations(outcome.record);
     recordHighlight(
       ctx.accumulator.highlights,
       outcome.highlight,

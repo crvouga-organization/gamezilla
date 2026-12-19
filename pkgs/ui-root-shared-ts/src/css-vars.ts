@@ -473,14 +473,17 @@ function themeScaleLines(): readonly string[] {
   ];
 }
 
-export function renderThemeCss(): string {
-  const colors = COLOR_TOKEN_NAMES.map((name) => {
+function themeColorLines(): string[] {
+  return COLOR_TOKEN_NAMES.map((name) => {
     const cssName = kebab(name);
     const single = `  --color-${cssName}: var(--ui-color-${cssName});`;
     return single.length > 80
       ? `  --color-${cssName}: var(\n    --ui-color-${cssName}\n  );`
       : single;
   });
+}
+
+export function renderThemeCss(): string {
   const body = [
     ...THEME_RESETS.map((line) => `  ${line}`),
     '',
@@ -489,9 +492,9 @@ export function renderThemeCss(): string {
     ...themeScaleLines(),
     '',
     ...THEME_SYSTEM_COLORS.map((line) => `  ${line}`),
-    ...colors,
+    ...themeColorLines(),
   ].join('\n');
-  return `@theme {\n${body}\n}\n\n:where([data-theme], [data-game-surface]) {\n${colors.join('\n')}\n}\n`;
+  return `@theme {\n${body}\n}\n`;
 }
 
 export function renderTokensCss(): string {
@@ -504,5 +507,6 @@ export function renderTokensCss(): string {
     accentBlock(),
     gameSurfaceFinishBlock(),
     ...GAME_SURFACE_NAMES.map(gameSurfaceBlock),
+    `:where([data-theme], [data-game-surface]) {\n${themeColorLines().join('\n')}\n}`,
   ].join('\n\n')}\n`;
 }

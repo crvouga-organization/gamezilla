@@ -351,7 +351,7 @@ export function formatPrComment(summary: UiQualitySummary): string {
     );
   }
   lines.push(
-    '<details><summary>Visual scores and fixture warnings</summary>',
+    '## Visual scores and fixture warnings',
     '',
     `### Worst ${String(topWorst.length)} Screens (Worst → Best)`,
     '',
@@ -361,7 +361,6 @@ export function formatPrComment(summary: UiQualitySummary): string {
     ...fixtureWarningsSection(summary),
     ...vlmCritiquesSection(summary),
     ...recurringDefectsSection(summary),
-    '</details>',
     '',
     'The UI quality artifact includes all scenarios, timing details and thumbnails.',
     ''

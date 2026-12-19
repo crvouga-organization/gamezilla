@@ -302,54 +302,59 @@ describe('UIClip defect words and element highlighting', () => {
   });
 });
 
+function reportFixture() {
+  const good = fixtureScore({
+    key: 'screens-home--default-1440',
+    width: 1440,
+    crops: 2,
+    score: 0.88,
+    rawScore: 28,
+    poorScore: 26,
+    margin: 2,
+  });
+  const bad = fixtureScore({
+    score: 0.42,
+    violations: [
+      {
+        category: 'layout',
+        rule: 'controls-overlap',
+        target: 'Play Now',
+        detail: 'overlaps Banner',
+      },
+    ],
+  });
+  const shardA = parseShardOutput(
+    JSON.stringify(fixtureShard('1/2', 12_000, good))
+  );
+  const shardB = parseShardOutput(
+    JSON.stringify(fixtureShard('2/2', 14_000, bad))
+  );
+  const baseline = parseBaselineSnapshot(
+    JSON.stringify(
+      buildBaselineSnapshot(
+        [
+          { ...bad, score: 0.65 },
+          { ...good, score: 0.87 },
+        ],
+        {
+          generatedAt: '2026-12-15T00:00:00Z',
+          modelId: 'biglab/uiclip',
+          revision: '505d4731',
+        }
+      )
+    )
+  );
+  const summary = summarizeShards({
+    shards: [shardA, shardB],
+    ...(baseline ? { baseline } : {}),
+    generatedAt: '2026-12-16T00:00:00Z',
+  });
+  return { summary, bad, good };
+}
+
 describe('worst-to-best report and profiling', () => {
   test('orders screens worst-to-best with feedback, highlights, and profiling', () => {
-    const good = fixtureScore({
-      key: 'screens-home--default-1440',
-      width: 1440,
-      crops: 2,
-      score: 0.88,
-      rawScore: 28,
-      poorScore: 26,
-      margin: 2,
-    });
-    const bad = fixtureScore({
-      score: 0.42,
-      violations: [
-        {
-          category: 'layout',
-          rule: 'controls-overlap',
-          target: 'Play Now',
-          detail: 'overlaps Banner',
-        },
-      ],
-    });
-    const shardA = parseShardOutput(
-      JSON.stringify(fixtureShard('1/2', 12_000, good))
-    );
-    const shardB = parseShardOutput(
-      JSON.stringify(fixtureShard('2/2', 14_000, bad))
-    );
-    const baseline = parseBaselineSnapshot(
-      JSON.stringify(
-        buildBaselineSnapshot(
-          [
-            { ...bad, score: 0.65 },
-            { ...good, score: 0.87 },
-          ],
-          {
-            generatedAt: '2026-12-15T00:00:00Z',
-            modelId: 'biglab/uiclip',
-            revision: '505d4731',
-          }
-        )
-      )
-    );
-    const summary = summarizeShards({
-      shards: [shardA, shardB],
-      ...(baseline ? { baseline } : {}),
-      generatedAt: '2026-12-16T00:00:00Z',
-    });
+    const { summary, bad, good } = reportFixture();
     expect(summary.results.map((r) => r.key)).toEqual([bad.key, good.key]);
     expect(summary.passingScreens).toBe(1);
     expect(summary.screensWithViolations).toBe(1);
@@ -359,7 +364,7 @@ describe('worst-to-best report and profiling', () => {
     expect(comment).toContain('Worst 2 Screens');
     expect(comment).toContain("--pattern '^(screens-home--default)$'");
     expect(comment.indexOf('controls-overlap')).toBeLessThan(
-      comment.indexOf('<details>')
+      comment.indexOf('## Visual scores and fixture warnings')
     );
     const failed = formatPrComment({
       ...summary,

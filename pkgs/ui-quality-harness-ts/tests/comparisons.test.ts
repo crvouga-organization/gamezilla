@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import sharp from 'sharp';
-import { stageComparisons } from '../scripts/comparisons';
+import { stageComparisons } from '../scripts/report-cli';
 
 test('pairs changed captures at equal dimensions, deduplicates stories and includes a regression', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ui-pairs-'));

@@ -218,7 +218,7 @@ describe('Stage 1 orchestrator & presets', () => {
   });
 });
 
-describe('presets', () => {
+describe('changed story selection', () => {
   test('story edits avoid scoring unrelated siblings', () => {
     const matched = matchChangedStoryIds(
       ['libs/auth-client-ts/src/account.stories.tsx'],
@@ -234,14 +234,6 @@ describe('presets', () => {
       ]
     );
     expect([...matched]).toEqual(['account']);
-  });
-
-  test('desktop-only controls always have a capture', () => {
-    const scenarios = expandVisualScenarios({
-      id: 'components-tools--dock',
-      tags: ['viewport-desktop'],
-    });
-    expect(scenarios.map((scenario) => scenario.width)).toEqual([1440]);
   });
 
   test('matches real Storybook paths relative to the harness', () => {
@@ -268,11 +260,7 @@ describe('presets', () => {
     expect([...matched]).toEqual(['account', 'button']);
   });
 
-  test('presets and changed-story matcher map modified source paths to stories', () => {
-    expect(resolvePresetConfig('pr').scope).toBe('all');
-    expect(resolvePresetConfig('full').scope).toBe('all');
-    expect(resolvePresetConfig('pr').useChangedFiles).toBe(true);
-    expect(resolvePresetConfig('full').useChangedFiles).toBe(false);
+  test('maps modified component paths to example stories', () => {
     const matched = matchChangedStoryIds(
       ['pkgs/ui-root-client-ts/src/modal-parts/index.tsx'],
       [
@@ -288,5 +276,22 @@ describe('presets', () => {
       ]
     );
     expect([...matched]).toEqual(['screens-modal--default']);
+  });
+});
+
+describe('capture presets', () => {
+  test('desktop-only controls always have a capture', () => {
+    const scenarios = expandVisualScenarios({
+      id: 'components-tools--dock',
+      tags: ['viewport-desktop'],
+    });
+    expect(scenarios.map((scenario) => scenario.width)).toEqual([1440]);
+  });
+
+  test('only PR runs filter the full catalog by changed files', () => {
+    expect(resolvePresetConfig('pr').scope).toBe('all');
+    expect(resolvePresetConfig('full').scope).toBe('all');
+    expect(resolvePresetConfig('pr').useChangedFiles).toBe(true);
+    expect(resolvePresetConfig('full').useChangedFiles).toBe(false);
   });
 });

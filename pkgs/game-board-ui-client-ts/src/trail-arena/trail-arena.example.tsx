@@ -4,7 +4,7 @@ import { ExampleSection } from '@pkgs/ui-root-client-ts/fixtures/example-section
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { P } from '@pkgs/ui-root-client-ts/text';
 import type { JSX } from '@solidjs/web';
-import { createSignal } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import {
   type ExampleRound,
   paintCells,
@@ -171,9 +171,15 @@ function WatchQuadResult(): JSX.Element {
 function WatchedArenas(props: { scene?: Scene | undefined }): JSX.Element {
   return (
     <>
-      {(!props.scene || props.scene === 'spectator') && <WatchTrio />}
-      {(!props.scene || props.scene === 'countdown') && <WatchQuadCountdown />}
-      {(!props.scene || props.scene === 'result') && <WatchQuadResult />}
+      <Show when={!props.scene || props.scene === 'spectator'}>
+        <WatchTrio />
+      </Show>
+      <Show when={!props.scene || props.scene === 'countdown'}>
+        <WatchQuadCountdown />
+      </Show>
+      <Show when={!props.scene || props.scene === 'result'}>
+        <WatchQuadResult />
+      </Show>
     </>
   );
 }
@@ -186,7 +192,7 @@ export default function TrailArenaExample(props: {
   return (
     <ExampleRoot>
       <StackVertical gap="xl" width="full" maxWidth="space" self="center">
-        {!props.scene && (
+        <Show when={!props.scene}>
           <ExampleSection title="Duel, steered here">
             <SteeredArena
               initialRound={freshDuel(1)}
@@ -196,8 +202,8 @@ export default function TrailArenaExample(props: {
               testId="trail-arena-duel"
             />
           </ExampleSection>
-        )}
-        {(!props.scene || props.scene === 'shared') && (
+        </Show>
+        <Show when={!props.scene || props.scene === 'shared'}>
           <ExampleSection title="Duel, two riders on one keyboard">
             <SteeredArena
               initialRound={freshDuel(2)}
@@ -207,13 +213,13 @@ export default function TrailArenaExample(props: {
               testId="trail-arena-shared"
             />
           </ExampleSection>
-        )}
-        {props.scene !== 'shared' && (
+        </Show>
+        <Show when={props.scene !== 'shared'}>
           <P id="trail-arena-example-watch" tone="secondary">
             These arenas are read-only: nothing here is steered from this
             device.
           </P>
-        )}
+        </Show>
         <WatchedArenas scene={props.scene} />
       </StackVertical>
     </ExampleRoot>
