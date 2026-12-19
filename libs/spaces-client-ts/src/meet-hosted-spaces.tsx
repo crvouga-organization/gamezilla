@@ -1,5 +1,5 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useLimitDecision } from '@libs/permissions-client-ts/use-can';
+import { useLimitRead } from '@libs/permissions-client-ts/use-can';
 import { LIMIT } from '@libs/permissions-shared-ts/permission-catalog';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -147,9 +147,9 @@ export function MeetHostedSpaces(): JSX.Element {
         invited: invited.decision() !== null,
       })
   );
-  const decision = useLimitDecision(LIMIT.hostedSpaces, () => (over() ? 1 : 0));
+  const limit = useLimitRead(LIMIT.hostedSpaces, () => (over() ? 1 : 0));
   createEffect(
-    () => (over() ? decision() : null),
+    () => (over() && !limit.isLoading() ? limit.decision() : null),
     (answer) => {
       if (answer !== null && !answer.allowed) invited.note(answer);
     }
