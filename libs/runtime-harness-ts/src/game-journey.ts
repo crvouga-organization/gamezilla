@@ -191,7 +191,9 @@ export async function observeGameJourney(
   const { setups, firstSideVictory: victory } = game.fixtures;
   const rules = game.shared.turnGame.rules;
   const finished = (
-    setups === undefined ? rules : playedRules(rules, setups)
+    setups === undefined
+      ? rules
+      : playedRules(rules, setups, 'reveal-on-victory')
   ).replay(victory, victory.length);
   const sameGame = async (ui: Driver) => {
     check(
