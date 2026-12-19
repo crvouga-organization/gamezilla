@@ -8,8 +8,8 @@ terms:
     definition: >-
       A game for two players. Each places a fleet of five ships on their
       own board of 10 columns and 10 rows, which stays private until a fleet is sunk.
-      Once both are ready, they take turns making one shot at a cell of the
-      other's board. Sinking all five of the other player's ships wins;
+      Once both are ready, players take turns firing at the opposing board.
+      Classic play allows one shot per turn. Sinking all five of the other player's ships wins;
       Battleship has no draw.
     published: true
 
@@ -58,7 +58,7 @@ terms:
     definition: >-
       One of a fleet's five. It lies in a straight line of cells,
       horizontally along a row or vertically along a column, entirely inside
-      the board, and never on a cell of another ship; ships may touch side by
+      the board, and never on a cell of another ship; in classic play ships may touch side by
       side or corner to corner. A ship stays afloat until every one of its
       cells is hit.
     forms: [ships, carrier, battleship, cruiser, submarine, destroyer, afloat, horizontal, horizontally, vertical, vertically]
@@ -186,3 +186,21 @@ terms:
   - term: listen to the app
     from: runtime
     forms: [is listening to the app, listening to the app, listens to the app, hears]
+
+  - term: Salvo
+    definition: >-
+      One simultaneous round of distinct targets, one per surviving ship
+      in the firing fleet, limited by open cells. Results appear only after
+      confirmation. The last sinking ends the game immediately.
+
+  - term: No touching
+    definition: >-
+      A placement rule requiring one empty cell between ships, even at
+      corners. After a sinking, unshot cells around the wreck are marked
+      as water and excluded from future shots without counting as misses.
+
+  - term: Fleet review
+    definition: >-
+      After the final sinking, both formations are visible. Players can step
+      through individual shots and see each fleet's hits, misses, sinkings
+      and hit percentage. Downloaded records omit surviving formations.
