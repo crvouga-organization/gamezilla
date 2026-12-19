@@ -73,6 +73,7 @@ export async function configureUsername(
   await driver.get(Handles.profileUsernameSave).tap();
   await driver.get(Handles.profileUsernameSaved).expect.text('Saved');
   await driver.get(Handles.profileUsernameCancel).tap();
+  await driver.get(Handles.profileEditAvatar).wait('visible', SIGN_IN_WAIT);
 }
 function avatarChoice(avatar: string): {
   readonly style: string;
@@ -119,7 +120,12 @@ export async function configureProfile(
   if (!(await driver.get(Handles.profileEditAvatar).isVisible()))
     await driver.get(Handles.profileEdit).tap();
   await configureAvatar(driver, profile.avatar);
+  await driver.get(Handles.profileEditAvatar).wait('visible', SIGN_IN_WAIT);
 }
+export async function waitForSpacesTab(driver: Driver): Promise<void> {
+  await driver.get(Handles.tabSpaces).wait('visible', SIGN_IN_WAIT);
+}
+
 const GAME_RESULT_CLOSE = 'game-result-close';
 
 async function closeGameResult(driver: Driver): Promise<void> {

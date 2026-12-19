@@ -2,6 +2,7 @@ import {
   authenticateThroughUi,
   configureProfile,
   type SyntheticSignIn,
+  waitForSpacesTab,
 } from '@libs/synthetic-population-behavior-shared-ts/application-actions';
 import { redactDiagnostic } from '@pkgs/ui-testing-root-shared-ts/dom-sanitizer';
 import { createApplicationHost } from './application-host';
@@ -35,6 +36,7 @@ export async function createApplicationInstance(
         activation ??= (async () => {
           await configureProfile(host.driver, input);
           host.history.set({ value: input.route, replace: true });
+          if (input.route === '/') await waitForSpacesTab(host.driver);
         })();
         return activation;
       },
