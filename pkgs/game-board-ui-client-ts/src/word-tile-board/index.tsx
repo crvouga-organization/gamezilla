@@ -78,6 +78,11 @@ function createStableCells(
   );
 }
 
+export type WordTileCursor = {
+  readonly cell: string;
+  readonly direction: 'across' | 'down';
+};
+
 export type WordTileBoardProps = {
   readonly onMoveTile?: (source: string, destination: string | null) => void;
   readonly dropBoardId?: string | undefined;
@@ -95,6 +100,10 @@ export type WordTileBoardProps = {
   readonly onActivate?: ((id: string) => void) | undefined;
   /** Whether pressing a square changes anything; a press that does nothing makes no sound. */
   readonly canActivate?: ((id: string) => boolean) | undefined;
+  readonly cursor?: WordTileCursor | null | undefined;
+  readonly onBoardKey?:
+    | ((event: KeyboardEvent, id: string) => boolean)
+    | undefined;
   readonly describedBy?: string | undefined;
   /** A board nobody here can play on opens fitted on phones, so it never becomes a scroll area with nothing to focus. */
   readonly readOnly?: boolean | undefined;
@@ -117,6 +126,15 @@ function boardKeyboard(
   onFocus: (index: number) => void
 ): (event: KeyboardEvent, index: number) => void {
   return (event, index) => {
+    const cellId = board.cells[index]?.id;
+    if (
+      !board.readOnly &&
+      cellId !== undefined &&
+      board.onBoardKey?.(event, cellId) === true
+    ) {
+      event.preventDefault();
+      return;
+    }
     const next = cellGridStep(event, index, {
       columns: board.columnLabels.length,
       rows: board.rowLabels.length,
@@ -229,6 +247,17 @@ function createBoardView(props: WordTileBoardProps) {
     );
   });
   createPrecisionCenter(viewport, root, enlarged, focusIndex);
+  createEffect(
+    () => props.cursor?.cell,
+    (cursorCell) => {
+      if (cursorCell === undefined || !element) return;
+      const index = cells().findIndex((entry) => entry.id === cursorCell);
+      if (index < 0) return;
+      setFocusIndex(index);
+      if (element.contains(element.ownerDocument.activeElement))
+        focusCell(element, index);
+    }
+  );
   const view = {
     enlarged,
     cells,

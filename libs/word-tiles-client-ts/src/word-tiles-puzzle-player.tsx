@@ -18,6 +18,7 @@ import { createMemo, Show } from 'solid-js';
 import { useWordTilesLexicon } from './use-word-tiles-lexicon';
 import { newCandidate } from './word-tiles-candidate';
 import { boardCells } from './word-tiles-cells';
+import { DailyPractice } from './word-tiles-daily';
 import {
   framePosition,
   WordTilesPuzzlePlayerView,
@@ -32,17 +33,22 @@ export function WordTilesPuzzlePlayer(props: PuzzlePlayerProps): JSX.Element {
     return read.valid ? read.value.lexicon : '';
   });
   return (
-    <WordTilesPuzzlePlayerView
-      definition={props.definition}
-      state={props.state}
-      disabled={props.disabled}
-      onAction={props.onAction}
-      pathPreview={props.pathPreview}
-      context={props.context}
-      onReturnToLibrary={openLibrary}
-      lexicon={lexicon.state()}
-      onRetryLexicon={lexicon.retry}
-    />
+    <DailyPractice
+      disabled={props.disabled || props.context?.kind === 'playtest'}
+      library={openLibrary}
+    >
+      <WordTilesPuzzlePlayerView
+        definition={props.definition}
+        state={props.state}
+        disabled={props.disabled}
+        onAction={props.onAction}
+        pathPreview={props.pathPreview}
+        context={props.context}
+        onReturnToLibrary={openLibrary}
+        lexicon={lexicon.state()}
+        onRetryLexicon={lexicon.retry}
+      />
+    </DailyPractice>
   );
 }
 

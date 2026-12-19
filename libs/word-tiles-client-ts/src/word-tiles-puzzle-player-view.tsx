@@ -59,7 +59,10 @@ import { RelayStatus } from './word-tiles-relay-status';
 import { letterRules } from './word-tiles-turn';
 
 export function framePosition(puzzle: WordTilesPuzzle): WordTilesPosition {
-  return { ...newPosition(2, puzzle.lexicon), board: puzzle.board };
+  return {
+    ...newPosition(2, puzzle.lexicon, puzzle.ruleset),
+    board: puzzle.board,
+  };
 }
 
 export function puzzleAction(
@@ -71,7 +74,7 @@ export function puzzleAction(
     .slice(5)
     .split('.')
     .map((entry) => {
-      const match = /^([a-o]\d{1,2})=(\d+)([A-Z]?)$/.exec(entry);
+      const match = /^([a-u]\d{1,2})=(\d+)([A-Z]?)$/.exec(entry);
       const index = match === null ? -1 : ids.indexOf(Number(match[2]));
       return match === null || index < 0
         ? null
@@ -150,14 +153,8 @@ function submitPuzzleCandidate(
 
 function createPuzzleBoard(props: PuzzleBoardProps) {
   const recent = lastMove.use();
-  const { relay, current } = createPuzzleFrame(props);
-  const ids = createMemo(() => rackTileIds(current().rack));
-  const hand = () => ids().join(',');
-  const base = () => encodePosition(framePosition(current()));
-  const [candidate, setCandidate] = createSignal<Candidate>(() => {
-    void props.state;
-    return newCandidate(base(), hand());
-  });
+  const { relay, current, ids, candidate, setCandidate } =
+    createPuzzleDraft(props);
   const preview = createMemo(() =>
     previewCandidate(framePosition(current()), candidate(), props.lexicon)
   );
@@ -181,9 +178,12 @@ function createPuzzleBoard(props: PuzzleBoardProps) {
   });
   const cells = createDraftCells(shownPosition, candidate, editable, () => {
     const last = relay()?.moves.at(-1);
-    return last && recent()
-      ? formatAction({ kind: 'place', placed: last.placed, end: null })
-      : null;
+    if (!last || !recent()) return null;
+    const { placed } = last;
+    return formatAction(
+      { kind: 'place', placed, end: null },
+      props.puzzle.ruleset
+    );
   });
   const tiles = createMemo(() => rackTiles(candidate(), editable()));
   const submit = () =>
@@ -307,7 +307,8 @@ function PuzzleFeedback(props: {
           .cells()
           .find(
             (cell) =>
-              parseCell(cell.id) === props.state.candidate().placed.at(-1)?.cell
+              parseCell(cell.id, Math.sqrt(props.state.cells().length)) ===
+              props.state.candidate().placed.at(-1)?.cell
           )}
       />
     </Section>
@@ -436,4 +437,16 @@ export function WordTilesPuzzlePlayerView(
       )}
     </Show>
   );
+}
+
+function createPuzzleDraft(props: PuzzleBoardProps) {
+  const { relay, current } = createPuzzleFrame(props);
+  const ids = createMemo(() => rackTileIds(current().rack));
+  const hand = () => ids().join(',');
+  const base = () => encodePosition(framePosition(current()));
+  const [candidate, setCandidate] = createSignal<Candidate>(() => {
+    void props.state;
+    return newCandidate(base(), hand());
+  });
+  return { relay, current, ids, candidate, setCandidate };
 }

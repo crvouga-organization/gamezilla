@@ -60,6 +60,8 @@ function sharedLead(position: string): string | undefined {
 const presentation = (seats: WordTilesSeatCount): GameClientPresentation => ({
   canFlip: false,
   companionTip: wordTilesCompanionTip,
+  companion: async () =>
+    (await import('./word-tiles-review')).loadWordTilesCompanion(),
   cues: wordTilesCues,
   name: () => t`Word Tiles`,
   ruleReminder: () =>

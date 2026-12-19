@@ -47,3 +47,27 @@ Feature: Place words on the board
       When Alice places C on g7 and A on h8
       Then Alice is told her tiles must lie in one line
       And the board is still empty
+
+  Rule: On a challenge table the next player can dispute every word in a play
+
+    Scenario: An invalid word is removed before any replacements are drawn
+      Given Alice and Bob use single challenges with Alice holding Z, Q, J, X, K, V and W
+      When Alice places ZQ from h8 to i8
+      And Bob challenges the play
+      Then the board is still empty
+      And Alice still holds Z, Q, J, X, K, V and W
+      And it is Bob's turn
+
+    Scenario: A failed double challenge costs the challenger a turn
+      Given Alice and Bob use double challenges with Alice holding C, A, T, D, O, G and S
+      When Alice places CAT from g8 to i8
+      And Bob challenges the play
+      Then the board shows CAT from g8 to i8
+      And it is Alice's turn
+
+    Scenario: A failed five-point challenge rewards the player
+      Given Alice and Bob use five challenges with Alice holding C, A, T, D, O, G and S
+      When Alice places CAT from g8 to i8
+      And Bob challenges the play
+      Then Alice has 15 points and Bob has 0 points
+      And it is Bob's turn

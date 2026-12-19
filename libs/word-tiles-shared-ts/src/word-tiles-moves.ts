@@ -1,6 +1,6 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { PlacedLetter, ProposedTile } from './word-tiles-action';
-import { BOARD_SIZE, CENTER_CELL, cellAt } from './word-tiles-board';
+import { cellAt, neighbours } from './word-tiles-board';
 import {
   boardIsEmpty,
   type Direction,
@@ -37,6 +37,7 @@ type Use = { readonly tile: number; readonly blank: boolean };
 type Spent = { readonly letter: number; readonly use: Use };
 
 type Search = {
+  readonly ruleset?: string;
   readonly board: string;
   readonly trie: WordTrie;
   readonly rack: RackTiles;
@@ -131,12 +132,17 @@ function crossCheck(
   step: readonly [number, number]
 ): ReadonlySet<number> | null {
   const { board, trie } = search;
-  const row = Math.floor(cell / BOARD_SIZE);
-  const column = cell % BOARD_SIZE;
+  const size = Math.sqrt(board.length);
+  const row = Math.floor(cell / size);
+  const column = cell % size;
   const run = (sign: number): number[] => {
     const cells: number[] = [];
-    for (let n = 1; n < BOARD_SIZE; n++) {
-      const c = cellAt(row + step[0] * n * sign, column + step[1] * n * sign);
+    for (let n = 1; n < size; n++) {
+      const c = cellAt(
+        row + step[0] * n * sign,
+        column + step[1] * n * sign,
+        size
+      );
       if (c === null || !isOccupied(board, c)) break;
       cells.push(c);
     }
@@ -156,17 +162,20 @@ function crossCheck(
   return allowed;
 }
 
-const BOARD_LINES = (['across', 'down'] as const).flatMap((direction) =>
-  Array.from({ length: BOARD_SIZE }, (_, line) => ({
-    direction,
-    cells: Array.from({ length: BOARD_SIZE }, (_, i) =>
-      direction === 'across' ? line * BOARD_SIZE + i : i * BOARD_SIZE + line
-    ),
-  }))
-);
+const boardLines = (size: number) =>
+  (['across', 'down'] as const).flatMap((direction) =>
+    Array.from({ length: size }, (_, line) => ({
+      direction,
+      cells: Array.from({ length: size }, (_, i) =>
+        direction === 'across' ? line * size + i : i * size + line
+      ),
+    }))
+  );
 
 function searchLines(search: Search): void {
-  for (const { direction, cells } of BOARD_LINES) {
+  for (const { direction, cells } of boardLines(
+    Math.sqrt(search.board.length)
+  )) {
     if (search.remainingSteps <= 0) return;
     if (!cells.some((cell) => search.anchors.has(cell))) continue;
     const perpendicular: readonly [number, number] =
@@ -189,14 +198,9 @@ function searchLines(search: Search): void {
 
 function isAnchor(board: string, cell: number): boolean {
   if (isOccupied(board, cell)) return false;
-  const row = Math.floor(cell / BOARD_SIZE);
-  const column = cell % BOARD_SIZE;
-  return [
-    cellAt(row - 1, column),
-    cellAt(row + 1, column),
-    cellAt(row, column - 1),
-    cellAt(row, column + 1),
-  ].some((c) => c !== null && isOccupied(board, c));
+  return neighbours(cell, Math.sqrt(board.length)).some((c) =>
+    isOccupied(board, c)
+  );
 }
 
 function record(search: Search, path: Path): void {
@@ -215,7 +219,8 @@ function record(search: Search, path: Path): void {
   const evaluation = scoreGeneratedLine(
     search.board,
     placed,
-    path.line.direction
+    path.line.direction,
+    search.ruleset
   );
   if (!evaluation.ok) return;
   search.found.set(key, {
@@ -449,6 +454,7 @@ function searchAnchor(search: Search, line: Line, anchor: number): void {
 }
 
 export function generateMoves(input: {
+  readonly ruleset?: string;
   readonly board: string;
   readonly rack: readonly number[];
   readonly trie: WordTrie;
@@ -460,11 +466,12 @@ export function generateMoves(input: {
     return { moves: [], complete: false };
   const search: Search = {
     board: input.board,
+    ruleset: input.ruleset ?? 'r1',
     trie: input.trie,
     rack: rackTiles(input.rack),
     anchors: new Set(
       boardIsEmpty(input.board)
-        ? [CENTER_CELL]
+        ? [Math.floor(input.board.length / 2)]
         : Array.from({ length: input.board.length }, (_, cell) => cell).filter(
             (cell) => isAnchor(input.board, cell)
           )
