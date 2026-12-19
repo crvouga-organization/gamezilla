@@ -60,6 +60,7 @@ Feature: Sign out everywhere
 
     Scenario: Changes made offline before signing out everywhere elsewhere are named as not kept
       Given Alice is signed in with Google
+      And Alice's username is @alice_one
       And Alice is also signed in on another device
       And Alice is offline
       And Alice has renamed themselves to @alice_two
