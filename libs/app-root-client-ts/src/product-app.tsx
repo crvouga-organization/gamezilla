@@ -24,6 +24,7 @@ import {
   OpeningContent,
   OpeningStage,
   OpeningStep,
+  useBrowserOpening,
   useOpening,
 } from '@pkgs/ui-shell-client-ts/opening';
 import { useNavigate } from '@solidjs/router';
@@ -161,7 +162,18 @@ function useOriginAvailabilityLifecycle(
 }
 
 function StagedMount(props: { readonly children: JSX.Element }): JSX.Element {
-  return <OpeningStep>{props.children}</OpeningStep>;
+  const revealed = useBrowserOpening()?.queryTimers() === null;
+  const [due, setDue] = createSignal(!revealed);
+  if (revealed) {
+    const { timers } = useClientEnv();
+    const handle = timers.setTimeout(() => setDue(true), 0);
+    onCleanup(() => timers.clearTimeout(handle));
+  }
+  return (
+    <Show when={due()}>
+      <OpeningStep>{props.children}</OpeningStep>
+    </Show>
+  );
 }
 
 function ProductAppBody(props: {
