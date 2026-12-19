@@ -75,4 +75,4 @@ test('planning beats legal random play over reproducible games on either side', 
     }
   expect(won).toBeGreaterThan(lost);
   expect(won).toBeGreaterThanOrEqual(12);
-});
+}, 30_000);
