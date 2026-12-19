@@ -28,8 +28,9 @@ import {
 export type StudyPath = Pick<PracticeLine, 'position' | 'actions'>;
 export type TrainingSide = 'white' | 'black';
 type Outcome = 'mastered' | 'review';
+type Training = Readonly<Partial<Record<TrainingSide, Outcome>>>;
 export type Entry = StudyPath & {
-  readonly training?: Readonly<Partial<Record<TrainingSide, Outcome>>>;
+  readonly training?: Training;
   readonly schedule?: Schedule;
   readonly notes?: Notes;
   readonly lineName?: string;
@@ -87,18 +88,26 @@ function validReview(value: unknown) {
   );
 }
 
-function validSchedule(
-  schedule: unknown,
-  training: NonNullable<Entry['training']>
-) {
+function storedSchedule(schedule: unknown, training: Training) {
   if (!schedule || typeof schedule !== 'object' || Array.isArray(schedule))
     return false;
   return Object.entries(schedule).every(
     ([side, review]) =>
       (side === 'white' || side === 'black') &&
-      training[side] === 'mastered' &&
+      training[side] !== undefined &&
       validReview(review)
   );
+}
+
+function normalizeSchedule(line: Entry): Entry {
+  const white = line.schedule?.white && line.training?.white === 'review';
+  const black = line.schedule?.black && line.training?.black === 'review';
+  if (!white && !black) return line;
+  const { schedule, ...rest } = line;
+  const kept = { ...schedule };
+  if (white) delete kept.white;
+  if (black) delete kept.black;
+  return kept.white || kept.black ? { ...rest, schedule: kept } : rest;
 }
 
 function trainLine(
@@ -107,32 +116,22 @@ function trainLine(
   status: Outcome,
   now: number
 ): Entry {
-  const { schedule, ...rest } = line;
   const training = { ...line.training, [side]: status };
   if (status === 'review') {
     if (line.training?.[side] === status) return line;
-    const remaining = { ...schedule };
-    delete remaining[side];
-    return Object.keys(remaining).length
-      ? { ...rest, training, schedule: remaining }
-      : { ...rest, training };
+    return normalizeSchedule({ ...line, training });
   }
-  const prior = schedule?.[side];
+  const prior = line.schedule?.[side];
   if (prior && now < prior.due) return line;
   const days = prior
     ? (INTERVALS[INTERVALS.indexOf(prior.days) + 1] ?? prior.days)
     : 1;
   const due = Math.floor(now) + days * DAY;
-  return {
-    ...rest,
-    training,
-    schedule: { ...schedule, [side]: { due, days } },
-  };
+  const schedule = { ...line.schedule, [side]: { due, days } };
+  return { ...line, training, schedule };
 }
 
-function validTraining(
-  value: unknown
-): value is NonNullable<Entry['training']> {
+function validTraining(value: unknown): value is Training {
   return (
     !!value &&
     typeof value === 'object' &&
@@ -149,7 +148,7 @@ function validHistory(value: object, result: unknown) {
   if (!('training' in value)) return !('schedule' in value);
   if (result !== 'branch' || !validTraining(value.training)) return false;
   return (
-    !('schedule' in value) || validSchedule(value.schedule, value.training)
+    !('schedule' in value) || storedSchedule(value.schedule, value.training)
   );
 }
 
@@ -187,8 +186,15 @@ function validActions(actions: unknown): actions is string[] {
   );
 }
 
-export function isBook(value: unknown): value is readonly Entry[] {
+function isStoredBook(value: unknown): value is readonly Entry[] {
   return Array.isArray(value) && value.length <= LIMIT && value.every(isEntry);
+}
+
+export function isBook(value: unknown): value is readonly Entry[] {
+  return (
+    isStoredBook(value) &&
+    value.every((line) => normalizeSchedule(line) === line)
+  );
 }
 
 function sharedNotes(book: readonly Entry[], mode: 'store' | 'restore') {
@@ -202,7 +208,8 @@ function sharedNotes(book: readonly Entry[], mode: 'store' | 'restore') {
   );
 }
 
-const entriesCodec = jsonKvCodec(asKeyword('chess.study/entries'), isBook);
+const entriesKey = asKeyword('chess.study/entries');
+const entriesCodec = jsonKvCodec(entriesKey, isStoredBook);
 const sharedNoteKey = asKeyword('chess.study/shared-notes');
 const LEGACY_LINE_LIMIT = 64;
 const studyCodec: KvStateCodec<readonly Entry[]> = {
@@ -218,7 +225,7 @@ const studyCodec: KvStateCodec<readonly Entry[]> = {
     };
   },
   decode(record) {
-    const book = entriesCodec.decode(record);
+    const book = entriesCodec.decode(record)?.map(normalizeSchedule);
     return book && record[sharedNoteKey] === true
       ? sharedNotes(book, 'restore')
       : book;

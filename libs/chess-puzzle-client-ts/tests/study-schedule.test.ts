@@ -65,6 +65,52 @@ const previous: Entry = {
   training: { white: 'mastered', black: 'review' },
 };
 
+test('older clients marking misses keep the book readable and reset only missed sides', async () => {
+  const kv = chessSavedKv({});
+  const attr = asKeyword('chess.study/entries');
+  const white = { days: 30, due: 30 * day } as const;
+  const black = { days: 14, due: 14 * day } as const;
+  const named = {
+    ...previous,
+    lineName: 'Sicilian',
+    notes: { 1: note('Centre') },
+  };
+  const missed: Entry = {
+    ...branch('d2d4', 'd7d5'),
+    training: { white: 'review', black: 'review' },
+  };
+  const untouched = branch('c2c4');
+  const original = [
+    { ...named, schedule: { white, black } },
+    { ...missed, schedule: { white, black } },
+    untouched,
+  ];
+  await kv.put(key, { [attr]: original });
+  const { book, close } = await session(kv);
+  try {
+    expect(book.entries()).toEqual([
+      { ...named, schedule: { white } },
+      missed,
+      untouched,
+    ]);
+    expect(isBook(book.entries())).toBe(true);
+    expect((await kv.get(key))?.[attr]).toEqual(original);
+    book.train(line, 'black', 'mastered');
+    flush();
+    expect((await kv.get(key))?.[attr]).toEqual([
+      {
+        ...named,
+        training: { white: 'mastered', black: 'mastered' },
+        schedule: { white, black: { days: 1, due: day } },
+      },
+      missed,
+      untouched,
+    ]);
+  } finally {
+    close();
+  }
+});
+
 test('legacy mastery remains visible and enters the queue without a fabricated date', async () => {
   const kv = chessSavedKv({});
   await kv.put(key, { [asKeyword('chess.study/entries')]: [previous] });

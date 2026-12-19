@@ -329,6 +329,42 @@ function useVariation(state: LineState, book: StudyBook, practice: boolean) {
   return { variation, jump, branch };
 }
 
+function lineTraining(state: LineState, book: StudyBook) {
+  const playable = createMemo(() => {
+    const moves = state.moves();
+    return (
+      moves.length > 0 &&
+      !isDrawnPosition(state.line.position) &&
+      !moves.some(
+        (move, i) => i + 1 < moves.length && isDrawnPosition(move.fen)
+      )
+    );
+  });
+  const practiceLine = (replies: boolean): Session => {
+    const path = state.path();
+    const saved = book
+      .entries()
+      .find((entry) => entry.result === 'branch' && sameLine(entry, path));
+    if (saved)
+      return {
+        practice: true,
+        line: { ...path, title: saved.lineName ?? t`My line`, explanation: '' },
+        rehearsal: { replies, remaining: [saved], total: 1 },
+      };
+    const line = {
+      position: replies
+        ? (state.moves()[0]?.fen ?? path.position)
+        : path.position,
+      actions: replies ? path.actions.slice(1) : path.actions,
+      title: t`My line`,
+      explanation: t`You reproduced your variation.`,
+    };
+    book.save({ ...line, result: 'retry' });
+    return { line, practice: true };
+  };
+  return { playable, practiceLine };
+}
+
 export function useStudySession(session: Session, book: StudyBook) {
   const state = useLineState(session, book);
   const drill = useDrill(state, book, session.practice);
@@ -339,6 +375,7 @@ export function useStudySession(session: Session, book: StudyBook) {
   );
   return {
     ...state,
+    ...lineTraining(state, book),
     variation,
     jump,
     branch,

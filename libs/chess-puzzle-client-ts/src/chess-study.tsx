@@ -194,23 +194,13 @@ function DrillControls(props: ActiveProps): JSX.Element {
 
 function BranchControls(props: ActiveProps): JSX.Element {
   const s = props.state;
-  const train = (reply: boolean) => {
-    const path = s.path();
-    const line = {
-      position: reply ? (s.moves()[0]?.fen ?? path.position) : path.position,
-      actions: reply ? path.actions.slice(1) : path.actions,
-      title: t`My line`,
-      explanation: t`You reproduced your variation.`,
-    };
-    props.book.save({ ...line, result: 'retry' });
-    props.open({ line, practice: true });
-  };
+  const train = (replies: boolean) => props.open(s.practiceLine(replies));
   return (
     <>
       <Action
         scope="item"
         label={t`Practice line`}
-        disabled={!s.moves().length}
+        disabled={!s.playable()}
         run={() => train(false)}
       />
       <StudyEditor fen={s.fen()} analyze={(fen) => props.open(analysis(fen))} />
@@ -219,6 +209,7 @@ function BranchControls(props: ActiveProps): JSX.Element {
           scope="item"
           purpose="alternative"
           label={t`Practice replies`}
+          disabled={!s.playable()}
           run={() => train(true)}
         />
       </Show>

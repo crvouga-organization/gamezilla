@@ -416,3 +416,38 @@ test('only a completed line returns when due, including after reload and early p
     restored.close();
   }
 });
+
+test('practice a single saved variation and its replies on separate review schedules without duplicating it', async () => {
+  const { kv, view, move, reply, click } = controls();
+  try {
+    await view.findByTestId('study-lines');
+    move('e2e4');
+    move('e7e5');
+    click('Practice line');
+    move('e2e4');
+    reply();
+    expect(view.getByText('All variations complete!')).toBeTruthy();
+    click('Analyze');
+    click('Practice replies');
+    expect(view.getByText('Black to move')).toBeTruthy();
+    click('Hint');
+    move('e7e5');
+    expect(view.getByText('Retry line')).toBeTruthy();
+  } finally {
+    view.unmount();
+  }
+  const restored = await session(kv);
+  try {
+    expect(restored.book.entries()).toEqual([
+      {
+        position: START,
+        actions: ['e2e4', 'e7e5'],
+        result: 'branch',
+        training: { white: 'mastered', black: 'review' },
+        schedule: { white: { days: 1, due: expect.any(Number) } },
+      },
+    ]);
+  } finally {
+    restored.close();
+  }
+});
