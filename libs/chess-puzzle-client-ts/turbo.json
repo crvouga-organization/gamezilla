@@ -107,6 +107,7 @@
         "@libs/test-ids-shared-ts#src",
         "@pkgs/async-root-client-ts#src",
         "@pkgs/chess-board-root-client-ts#src",
+        "@pkgs/chess-companion-shared-ts#src",
         "@pkgs/chess-rules-shared-ts#src",
         "@pkgs/clock-client-ts#src",
         "@pkgs/game-ui-client-ts#src",

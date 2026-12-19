@@ -391,3 +391,38 @@ export const OfflineMobile: Story = {
     table: { turn: 'white', moves: ['d4', 'd6'], connection: 'offline-local' },
   },
 };
+
+export const WaitingReply: Story = {
+  args: {
+    position: START,
+    orientation: 'white',
+    livePlayer: 'black',
+    interactive: false,
+  },
+  parameters: { table: { turn: 'white', viewer: 'black' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const white = await canvas.findByRole('button', { name: 'e2, White pawn' });
+    white.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(white).toHaveAttribute('aria-pressed', 'false');
+    const black = canvas.getByRole('button', { name: 'e7, Black pawn' });
+    black.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(black).toHaveAttribute('aria-pressed', 'true');
+  },
+};
+
+export const MaterialLead: Story = {
+  args: {
+    position: 'rnbqkbnr/ppp1pppp/8/3P4/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2',
+    lastAction: 'e4d5',
+    interactive: false,
+  },
+  parameters: {
+    table: { viewer: 'black', turn: 'black', moves: ['e4', 'd5', 'exd5'] },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByText('+1')).toBeVisible();
+  },
+};

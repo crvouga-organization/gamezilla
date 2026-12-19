@@ -1,20 +1,40 @@
+import type { Run } from '@libs/chess-puzzle-shared-ts/study-run';
 import { t } from '@lingui/core/macro';
+import { studyVariations } from '@pkgs/chess-companion-shared-ts/chess-reader';
+import { repertoireMove } from '@pkgs/chess-companion-shared-ts/openings';
+import { board960, line960 } from '@pkgs/chess-rules-shared-ts/chess960';
 import {
   isDrawnPosition,
+  legalMoves,
   positionStatus,
 } from '@pkgs/chess-rules-shared-ts/moves';
+import { type Variant, variantLine } from '@pkgs/chess-rules-shared-ts/variant';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { createMemo, createSignal, onCleanup } from 'solid-js';
+import { createMemo, createSignal, onCleanup, untrack } from 'solid-js';
 import { continuations, MAX_PLIES, type StudyBook } from './study-book';
-import { play, type StudyMove, squares, trace } from './study-lines';
+import { play, START, type StudyMove, squares, trace } from './study-lines';
 
 export type Session = {
+  readonly run?: Run;
+  readonly bot?: boolean | undefined;
+  readonly variant?: Variant | undefined;
   readonly line: PracticeLine;
   readonly practice: boolean;
   readonly resume?: boolean;
 };
+
+export function analysis(
+  position: string,
+  actions: readonly string[] = []
+): Session {
+  return {
+    practice: false,
+    resume: true,
+    line: { position, actions, title: t`Analysis board`, explanation: '' },
+  };
+}
 
 function situation(fen: string) {
   const check = positionStatus(fen);
@@ -26,20 +46,32 @@ function situation(fen: string) {
   return '';
 }
 
+function initialMoves(session: Session) {
+  const { line } = session;
+  if (!session.resume) return [];
+  if (session.variant === 'Chess960')
+    return line960(line.position, line.actions)?.moves ?? [];
+  return trace(line.position, line.actions);
+}
+
 function useLineState(session: Session, book: StudyBook) {
   const { line } = session;
   const [moves, setMoves] = createSignal<readonly StudyMove[]>(
-    session.resume ? trace(line.position, line.actions) : []
+    initialMoves(session)
   );
   const [revision, setRevision] = createSignal(0);
   const flipped = () => line.position.split(' ')[1] === 'b';
-  const fen = () => moves().at(-1)?.fen ?? line.position;
+  const initial =
+    session.variant === 'Chess960' ? board960(line.position) : line.position;
+  const fen = () => moves().at(-1)?.fen ?? initial;
   const path = () => ({
     position: line.position,
     actions: moves().map((m) => m.uci),
   });
   const choices = createMemo(() =>
-    session.practice ? [] : continuations(book.entries(), path(), fen())
+    session.practice || session.variant || session.bot
+      ? []
+      : continuations(book.entries(), path(), fen())
   );
   const replace = (next: readonly StudyMove[]) => {
     setMoves(next);
@@ -48,7 +80,7 @@ function useLineState(session: Session, book: StudyBook) {
   const append = (move: StudyMove) => {
     const next = [...moves(), move];
     setMoves(next);
-    if (!session.practice)
+    if (!session.practice && !session.variant)
       book.save({
         position: line.position,
         actions: next.map((m) => m.uci),
@@ -100,7 +132,7 @@ function useFeedback(state: LineState, book: StudyBook) {
   const [done, setDone] = createSignal(false);
   const answer = () => state.line.actions[state.moves().length];
   const record = (solved: boolean) =>
-    book.save({ ...state.line, result: solved ? 'solved' : 'retry' });
+    book.recordAttempt({ ...state.line, result: solved ? 'solved' : 'retry' });
   const finish = () => {
     setDone(true);
     setFeedback(
@@ -109,11 +141,11 @@ function useFeedback(state: LineState, book: StudyBook) {
         : t`Solved without help.`
     );
     cues.play('puzzle-solved');
-    record(!assisted());
+    if (!assisted()) record(true);
   };
   const assist = () => {
+    if (!assisted()) record(false);
     setAssisted(true);
-    record(false);
   };
   const reset = () => {
     state.replace([]);
@@ -182,11 +214,12 @@ function useDrill(state: LineState, book: StudyBook, practice: boolean) {
   const interactive = () =>
     !reply.waiting() && !feedback.done() && state.moves().length < MAX_PLIES;
   const attempt = (action: string) => {
-    if (!interactive()) return;
+    if (!interactive()) return false;
     const move = play(state.fen(), action);
-    if (!move) return;
+    if (!move) return false;
     if (!practice) state.append(move);
     else attemptPractice({ state, feedback, reply, cues, move });
+    return true;
   };
   return {
     attempt,
@@ -202,15 +235,185 @@ function useDrill(state: LineState, book: StudyBook, practice: boolean) {
     reveal: feedback.reveal,
   };
 }
+type Outcome = ReturnType<typeof variantLine>;
+function chooseReply(fen: string, outcome: Outcome, bookMove?: string) {
+  const moves = legalMoves(fen);
+  const mate = moves.find((move) => move.san.endsWith('#'));
+  const known = mate ?? moves.find((move) => move.san === bookMove);
+  if (known) return known.uci;
+  if (outcome?.variant === 'Three-check') {
+    const check = moves.find((move) => move.san.endsWith('+'));
+    if (check) return check.uci;
+  }
+  if (outcome?.variant === 'King of the Hill') {
+    const kings = moves
+      .filter((move) => move.san.startsWith('K'))
+      .sort((a, b) => distance(a.to) - distance(b.to));
+    if (kings[0] && distance(kings[0].to) < distance(kings[0].from))
+      return kings[0].uci;
+  }
+  if (outcome?.variant === 'Chess960' && outcome.castles[0])
+    return outcome.castles[0].uci;
+  return engineReply(fen, moves);
+}
+
+function engineReply(fen: string, moves: ReturnType<typeof legalMoves>) {
+  const first = studyVariations(fen)[0]?.actions[0];
+  return moves.find((move) => move.uci === first)?.uci ?? moves[0]?.uci;
+}
+
+function distance(square: string) {
+  return (
+    Math.abs(square.charCodeAt(0) - 100.5) + Math.abs(Number(square[1]) - 4.5)
+  );
+}
+
+function repeated(state: LineState) {
+  const key = state.fen().split(' ', 4).join(' ');
+  const positions = [
+    state.line.position,
+    ...state.moves().map((move) => move.fen),
+  ];
+  return (
+    positions.filter((fen) => fen.split(' ', 4).join(' ') === key).length >= 3
+  );
+}
+
+function useRepertoire(state: LineState, outcome: () => Outcome) {
+  const [counter, setCounter] = createSignal(false);
+  const repertoire = () => state.line.position === START && !outcome();
+  const next = () =>
+    repertoire()
+      ? repertoireMove(
+          state.moves().map((move) => move.san),
+          counter() ? 'counterplay' : 'classical'
+        )
+      : undefined;
+  return {
+    repertoire,
+    counter,
+    next,
+    switchStyle: () => setCounter((old) => !old),
+  };
+}
+
+function useSparring(
+  state: LineState,
+  outcome: () => Outcome,
+  playMove: (action: string) => boolean
+) {
+  const timers = useTimers();
+  const [waiting, setWaiting] = createSignal(false);
+  const initial = untrack(state.moves);
+  const style = useRepertoire(state, outcome);
+  const [turns, setTurns] = createSignal<readonly number[]>([]);
+  let handle: unknown;
+  function cancel() {
+    if (handle !== undefined) timers.clearTimeout(handle);
+    handle = undefined;
+    setWaiting(false);
+  }
+  onCleanup(cancel);
+  function reply() {
+    cancel();
+    if (finished()) return;
+    const move = chooseReply(state.fen(), outcome(), style.next());
+    if (move) playMove(move);
+  }
+  function play(action: string) {
+    const before = state.moves().length;
+    if (!playMove(action)) return;
+    setTurns((old) => [...old, before]);
+    setWaiting(true);
+    handle = timers.setTimeout(reply, 480);
+  }
+  function undo(all: boolean) {
+    cancel();
+    const previous = turns().at(-1);
+    if (previous === undefined) return;
+    state.replace(all ? initial : state.moves().slice(0, previous));
+    setTurns((old) => (all ? [] : old.slice(0, -1)));
+  }
+  function finished() {
+    if (state.moves().length >= MAX_PLIES) return true;
+    const line = outcome();
+    if (line) return !!line.result;
+    return (
+      repeated(state) ||
+      isDrawnPosition(state.fen()) ||
+      positionStatus(state.fen())?.isCheckmate === true
+    );
+  }
+  return {
+    waiting: () => waiting() && !finished(),
+    finished,
+    play,
+    undo,
+    canUndo: () => turns().length > 0,
+    ...style,
+  };
+}
+
+function studyPlayer(
+  session: Session,
+  state: LineState,
+  drill: ReturnType<typeof useDrill>
+) {
+  return (action: string) => {
+    if (session.variant !== 'Chess960') return drill.attempt(action);
+    const next = line960(session.line.position, [
+      ...state.path().actions,
+      action,
+    ]);
+    if (next) state.replace(next.moves);
+    return !!next;
+  };
+}
+
 export function useStudySession(session: Session, book: StudyBook) {
   const state = useLineState(session, book);
   const drill = useDrill(state, book, session.practice);
+  const variant = session.variant;
+  const outcome = createMemo(() =>
+    variant
+      ? variantLine(session.line.position, state.path().actions, variant)
+      : null
+  );
+  const playMove = studyPlayer(session, state, drill);
+  const bot = session.bot ? useSparring(state, outcome, playMove) : null;
+  const interactive = () =>
+    drill.interactive() &&
+    !outcome()?.result &&
+    !bot?.waiting() &&
+    !bot?.finished();
+  const attempt = (action: string) => {
+    if (!interactive()) return;
+    if (bot) bot.play(action);
+    else playMove(action);
+  };
   return {
     ...state,
-    status: createMemo(() => situation(state.fen())),
+    variant,
+    outcome,
+    status: createMemo(() =>
+      variant
+        ? variantStatus(outcome()?.result)
+        : bot && repeated(state)
+          ? t`Draw by repetition`
+          : situation(state.fen())
+    ),
     ...drill,
+    bot,
+    waiting: bot?.waiting ?? drill.waiting,
+    interactive,
+    attempt,
     practice: session.practice,
     browse: (direction: 'back' | 'start' | 'forward' | 'end') => {
+      if (bot) {
+        if (direction === 'start' || direction === 'back')
+          bot.undo(direction === 'start');
+        return;
+      }
       if (direction === 'start' || (direction === 'back' && session.practice)) {
         drill.reset();
         return;
@@ -221,9 +424,15 @@ export function useStudySession(session: Session, book: StudyBook) {
         return;
       }
       const next = state.choices()[0];
-      if (next) drill.attempt(next.uci);
+      if (next) attempt(next.uci);
     },
   };
 }
 
 export type StudyState = ReturnType<typeof useStudySession>;
+
+function variantStatus(result: 'w' | 'b' | 'draw' | null | undefined) {
+  if (result === 'w') return t`White wins`;
+  if (result === 'b') return t`Black wins`;
+  return result === 'draw' ? t`Draw` : '';
+}

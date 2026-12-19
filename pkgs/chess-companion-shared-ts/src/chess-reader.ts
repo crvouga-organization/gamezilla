@@ -54,3 +54,22 @@ export class ChessReader {
     };
   }
 }
+
+export function studyVariations(fen: string) {
+  const board = new Chess(fen);
+  if (board.isGameOver()) return [];
+  const engine = new EngineSearch(fen);
+  const sign = board.turn() === 'w' ? 1 : -1;
+  const lines = [];
+  let without = 0;
+  for (let rank = 0; rank < 2; rank++) {
+    const found = engine.best({ depth: 8, nodes: 6000, without });
+    if (!found?.move) break;
+    without = found.move;
+    const actions = engine.line(found.move, 5);
+    if (!actions.length) break;
+    const score = found.score * sign;
+    lines.push({ actions, score, mate: mateDistance(score) });
+  }
+  return lines;
+}
