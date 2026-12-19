@@ -395,3 +395,26 @@ test('a public blank can be reassigned for a different play worth the same score
   expect(view.getByRole('dialog').textContent).toContain('CAT across');
   expect(sent).toEqual([]);
 });
+
+test('an invalid crossing in the original record cannot become a practice target', async () => {
+  await WORD_TILES_RULES[2].prepare?.();
+  const { view } = await board(
+    2,
+    ['play:g8C.h8A.i8T', 'play:g9X.h9I'],
+    'matched'
+  );
+  fireEvent.click(view.getByTestId('wt-review-scoring'));
+  flush();
+  expect(view.getByRole('dialog').textContent).toContain('CX down');
+  expect(view.queryByText('Try another play')).toBeNull();
+});
+
+test('a broken history entry disables review without losing final scoring', async () => {
+  const { view, setHistory } = await board(3, ['play:g8C.h8A.i8T']);
+  await practice(view);
+  setHistory(Array<string>(7));
+  flush();
+  expect(view.queryByRole('dialog')).toBeNull();
+  expect(view.queryByTestId('wt-review-scoring')).toBeNull();
+  expect(view.getByText('Final scoring')).toBeDefined();
+});

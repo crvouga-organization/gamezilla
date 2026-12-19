@@ -1,3 +1,4 @@
+import { unknownWords } from '@libs/word-tiles-shared-ts/word-tiles-placement';
 import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
 import {
   type ScoringPlay,
@@ -13,6 +14,7 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { createMemo, createSignal, For, Show } from 'solid-js';
+import { useWordTilesLexicon } from './use-word-tiles-lexicon';
 import { boardCells } from './word-tiles-cells';
 import { seatName } from './word-tiles-panels';
 import { PracticePlay, practiceTiles } from './word-tiles-practice';
@@ -125,6 +127,24 @@ function ReviewBoard(props: {
   );
 }
 
+function usePracticeTiles(
+  plays: () => readonly ScoringPlay[],
+  play: () => ScoringPlay
+) {
+  const lexicon = useWordTilesLexicon(() => play().before.lexicon);
+  const validWords = createMemo(() => {
+    const state = lexicon.state();
+    return (
+      state.status !== 'ready' ||
+      plays().every(
+        ({ score }) => unknownWords(score, state.lexicon.has).length === 0
+      )
+    );
+  });
+  const tiles = createMemo(() => (validWords() ? practiceTiles(play()) : null));
+  return { lexicon, tiles };
+}
+
 function PlayExplorer(props: {
   plays: readonly ScoringPlay[];
   testId: string;
@@ -133,7 +153,7 @@ function PlayExplorer(props: {
   const [before, setBefore] = createSignal(false);
   const [practice, setPractice] = createSignal(false);
   const play = () => present(props.plays[index()], 'selected play');
-  const tiles = createMemo(() => practiceTiles(play()));
+  const { lexicon, tiles } = usePracticeTiles(() => props.plays, play);
   function select(next: number) {
     setIndex(next);
     setBefore(false);
@@ -173,6 +193,7 @@ function PlayExplorer(props: {
         {(ids) => (
           <PracticePlay
             play={play()}
+            lexicon={lexicon}
             tiles={ids}
             testId={`${props.testId}-practice`}
             back={() => setPractice(false)}

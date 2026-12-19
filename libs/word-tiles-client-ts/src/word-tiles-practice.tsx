@@ -12,7 +12,7 @@ import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
-import { useWordTilesLexicon } from './use-word-tiles-lexicon';
+import type { useWordTilesLexicon } from './use-word-tiles-lexicon';
 import {
   assignBlank,
   newCandidate,
@@ -42,6 +42,7 @@ export function practiceTiles(play: ScoringPlay) {
 
 type PracticeProps = {
   readonly play: ScoringPlay;
+  readonly lexicon: ReturnType<typeof useWordTilesLexicon>;
   readonly tiles: readonly number[];
   readonly testId: string;
   readonly back: () => void;
@@ -123,14 +124,13 @@ function WordListStatus(props: { unavailable: boolean; retry: () => void }) {
 
 function createPractice(props: PracticeProps) {
   const before = () => props.play.before;
-  const lexicon = useWordTilesLexicon(() => before().lexicon);
   const [candidate, setCandidate] = createSignal(
     untrack(() => newCandidate(encodePosition(before()), props.tiles.join(',')))
   );
   const editable = () => true;
   const cells = createDraftCells(before, candidate, editable);
   const preview = createMemo(() =>
-    previewCandidate(before(), candidate(), lexicon.state())
+    previewCandidate(before(), candidate(), props.lexicon.state())
   );
   const rules = createMemo(() =>
     letterRules(candidate, editable, setCandidate)
@@ -155,11 +155,11 @@ function createPractice(props: PracticeProps) {
       get response() {
         return (
           <Show
-            when={lexicon.state().status === 'ready'}
+            when={props.lexicon.state().status === 'ready'}
             fallback={
               <WordListStatus
-                unavailable={lexicon.state().status === 'unavailable'}
-                retry={lexicon.retry}
+                unavailable={props.lexicon.state().status === 'unavailable'}
+                retry={props.lexicon.retry}
               />
             }
           >

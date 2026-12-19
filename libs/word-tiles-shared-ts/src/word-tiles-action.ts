@@ -125,7 +125,8 @@ function parseBody(body: string): PublicAction | null {
   return { kind: 'place', placed: letters, end: null };
 }
 
-export function parseAction(text: string): PublicAction | null {
+export function parseAction(text: unknown): PublicAction | null {
+  if (typeof text !== 'string') return null;
   const [body, end, ...rest] = text.split(';');
   if (body === undefined || rest.length > 0) return null;
   const parsed = parseBody(body);
