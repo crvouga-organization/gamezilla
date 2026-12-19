@@ -3,6 +3,7 @@ import { t } from '@lingui/core/macro';
 import { PuzzleThemes } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Subset } from '@pkgs/ui-semantic-client-ts/semantic-selection';
@@ -98,6 +99,14 @@ export function PuzzleFeedThemesView(props: {
   return (
     <PuzzleThemes selected={chosen().length}>
       <Section purpose="topics">
+        <Show when={themes().choices.some((key) => key.startsWith('tag:'))}>
+          <Narrative purpose="metadata">
+            <Trans>
+              Search for an opening or a theme. Choose both to practise that
+              theme in those openings.
+            </Trans>
+          </Narrative>
+        </Show>
         <Field
           meaning="search"
           value={query()}

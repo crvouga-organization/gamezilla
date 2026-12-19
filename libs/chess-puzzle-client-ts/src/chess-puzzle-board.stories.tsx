@@ -4,6 +4,7 @@ import {
   type PuzzlePlayStoryArgs,
   renderPuzzlePlayScene,
   STORY_LINE,
+  StoryFeedThemes,
   withScreenFrame,
 } from '@libs/game-puzzle-client-ts/puzzle-screen-story.example';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -24,6 +25,7 @@ import {
   withChessPreferences,
   withChessPuzzleBoardContext,
 } from './chess-puzzle-story.example';
+import { chessFeedThemes } from './chess-puzzles-client';
 import { ChessStudy } from './chess-study';
 import { puzzleRectangle } from './puzzle-rectangle.example';
 import { START } from './study-lines';
@@ -274,5 +276,23 @@ export const StudyBot: Story = {
     await expect(
       await canvas.findByRole('button', { name: /^e2, White pawn/ })
     ).toBeVisible();
+  },
+};
+
+export const OpeningDrills: Story = {
+  render: () => <StoryFeedThemes themes={chessFeedThemes} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByText('Any theme'));
+    const field = await canvas.findByPlaceholderText('Search themes…');
+    await userEvent.type(field, 'Sicilian');
+    await userEvent.click(
+      await canvas.findByText('Opening · Sicilian Defense')
+    );
+    await userEvent.clear(field);
+    await userEvent.type(field, 'fork');
+    await userEvent.click(await canvas.findByText('Fork'));
+    await expect(await canvas.findByText('2 chosen')).toBeInTheDocument();
+    await userEvent.clear(field);
   },
 };

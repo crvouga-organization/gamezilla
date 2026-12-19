@@ -34,3 +34,14 @@ describe('notation in the stored feed choices', () => {
     }
   });
 });
+
+test('opening tags survive a stored feed without widening the notation grammar', () => {
+  const key = 'tag:Caro-Kann_Defense';
+  const saved = readPuzzleFeedConfig({
+    ...DEFAULT_PUZZLE_FEED_CONFIG,
+    themes: ['fork', key, key, 'tag:', 'tag:invalid tag'],
+    notation: key,
+  });
+  expect(saved?.themes).toEqual(['fork', key]);
+  expect(saved?.notation).toBe('');
+});
