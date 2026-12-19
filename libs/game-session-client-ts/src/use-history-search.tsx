@@ -83,7 +83,7 @@ export function useHistorySearch(
   type?: { active: () => boolean; accepts: (row: GameHistoryRow) => boolean }
 ) {
   const term = createMemo(() =>
-    query().trim().replace(/\s+/g, ' ').normalize('NFC').toLowerCase()
+    query().trim().replace(/\s+/g, ' ').normalize('NFC')
   );
   const date = createMemo(() => dateFilter(term()));
   const remaining = createMemo(() =>
@@ -103,7 +103,8 @@ export function useHistorySearch(
         : props.records;
     const period = date();
     const playerOnly = remaining().startsWith('@');
-    const text = remaining().replace(/^@/, '');
+    const text = remaining().replace(/^@/, '').toLowerCase();
+    const needle = { text, original: remaining() };
     const filter = playerOnly
       ? (_row: GameHistoryRow, i: number) => index()[i]?.includes(text)
       : ratingRange(text);
@@ -112,7 +113,12 @@ export function useHistorySearch(
       if (period && !period.matches(localDay(row))) return [];
       if (!text) return [row];
       if (filter) return filter(row, i) ? [row] : [];
-      return matchRecord(row, text, index()[i] ?? '', moves(row.notation));
+      return matchRecord(
+        row,
+        needle,
+        index()[i] ?? '',
+        moves(row.notation, row.numbered)
+      );
     });
   });
   const totals = createMemo(() => {
@@ -124,11 +130,14 @@ export function useHistorySearch(
 
 function matchRecord(
   row: GameHistoryRow,
-  text: string,
+  needle: { text: string; original: string },
   players: string,
   find: ReturnType<typeof historyNotation> | undefined
 ): GameHistoryRow[] {
-  const matchingPly = find?.(text);
+  const { text, original } = needle;
+  const matchingPly = find?.(
+    row.numbered && text.includes('.') ? original : text
+  );
   if (matchingPly !== undefined) return [{ ...row, matchingPly }];
   const ending = row.label.normalize('NFC').toLowerCase();
   return players.includes(text) ||

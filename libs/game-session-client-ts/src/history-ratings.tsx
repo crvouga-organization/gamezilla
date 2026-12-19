@@ -33,7 +33,7 @@ export type RatingSample = {
   delta: number;
 };
 
-function validDelta(value: number | null | undefined): value is number {
+export function validDelta(value: number | null | undefined): value is number {
   return (
     value != null &&
     Number.isSafeInteger(value) &&

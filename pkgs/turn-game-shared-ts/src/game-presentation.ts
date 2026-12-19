@@ -124,6 +124,7 @@ export type GamePresentation<View = unknown> = {
   readonly timeoutDrawDescription?: (flagged: GameSide) => string;
   readonly endingLabel: (reason: string) => string;
   readonly refusalDescription?: (reason: string) => string | undefined;
+  readonly historyNumberedMoves?: boolean;
   readonly historyPositionKey?: (position: string) => string | undefined;
   readonly historyVariant?: (position: string) => string;
   readonly moveHeading?: () => string;

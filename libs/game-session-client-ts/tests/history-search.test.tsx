@@ -39,13 +39,14 @@ test('merged history honors time zones and keeps undated games last', () => {
   ).toEqual([3, 1, 2, 0]);
 });
 
-function mountHistory(width: number, bookmarks?: SavedGames) {
+function mountHistory(width: number, bookmarks?: SavedGames, numbered = false) {
   const clock = createHarnessClock();
   const opened: string[] = [];
   const records: GameHistoryRow[] = (
     ['won', 'lost', 'draw', 'cancelled', null, 'won'] as const
   ).map((outcome, id) => ({
     id: String(id),
+    numbered,
     outcome,
     endedAt: id === 1 ? new Date(2026, 1, 12, 13).toISOString() : null,
     variant: id === 1 ? 'Pop Out' : undefined,
@@ -297,4 +298,26 @@ test('retrying a failed bookmark read leaves the search intact until the player 
   flush();
   expect(active()).toBe(true);
   expect(screen.getByText('Show all games')).toBeTruthy();
+});
+
+test('show chess-specific search help and open the last ply of a dated PGN fragment', () => {
+  const { opened, search } = mountHistory(320, undefined, true);
+  search('2026-02 1... e5 2.Nf3');
+  fireEvent.click(screen.getByTestId('history-search-tips'));
+  flush();
+  expect(screen.getByText(/Include move numbers/).textContent).toContain(
+    '1... e5'
+  );
+  fireEvent.click(screen.getByText('Hide search tips'));
+  flush();
+  expect(screen.queryByText(/Include move numbers/)).toBeNull();
+  fireEvent.click(screen.getByTestId('game-history-record'));
+  expect(opened).toEqual(['1@3']);
+});
+test('other game archives explain move search without offering chess notation', () => {
+  mountHistory(320);
+  fireEvent.click(screen.getByTestId('history-search-tips'));
+  flush();
+  expect(screen.getByText(/Enter consecutive moves/)).toBeTruthy();
+  expect(screen.queryByText(/Include move numbers/)).toBeNull();
 });

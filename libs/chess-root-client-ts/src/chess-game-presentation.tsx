@@ -110,6 +110,7 @@ export function ChessGameBoard(
   );
 }
 export const chessPresentation: GameClientPresentation = {
+  historyNumberedMoves: true,
   historyPositionKey(position) {
     const fields = position.split(' ');
     return fields.length === 6 ? fields.slice(0, 4).join(' ') : undefined;

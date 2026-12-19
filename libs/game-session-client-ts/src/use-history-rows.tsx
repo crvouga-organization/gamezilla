@@ -41,6 +41,7 @@ function historyRow(
   const unclaimedWin = outcome === null && record.result === 'won';
   return {
     id: record.id,
+    numbered: game.historyNumberedMoves === true,
     matched: record.matched,
     players: record.participants
       .filter(

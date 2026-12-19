@@ -40,7 +40,7 @@ import {
 } from './history-explorer';
 import { type GameType, useGameType } from './history-game-type';
 import { Performance, type PerformanceView } from './history-performance';
-import { type RatingSample, ratingText } from './history-ratings';
+import { type RatingSample, ratingText, validDelta } from './history-ratings';
 import { useHistorySearch } from './use-history-search';
 
 export type GameHistoryPlayer = {
@@ -54,6 +54,7 @@ export type GameHistoryPlayer = {
 export type GameHistoryOutcome = 'won' | 'lost' | 'draw' | 'cancelled' | 'team';
 
 export type GameHistoryRow = {
+  readonly numbered?: boolean;
   readonly matched?: boolean;
   readonly team?: boolean | undefined;
   readonly saved?: boolean;
@@ -153,7 +154,7 @@ function RecordCaption(props: {
         {SEPARATOR}
         {props.record.clock}
       </Show>
-      <Show when={props.record.ratingChange != null}>
+      <Show when={validDelta(props.record.ratingChange)}>
         {SEPARATOR}
         {ratingText(props.record)}
       </Show>
@@ -329,47 +330,69 @@ function HistorySearch(props: {
   query: string;
   edit: (value: string) => void;
 }): JSX.Element {
+  const [help, setHelp] = createSignal(false);
   return (
-    <>
-      <Show when={props.history.records.length > 0 || props.query}>
-        <Field
-          meaning="search"
-          name="game-history-search"
-          accessibleName={t`Search game history`}
-          placeholder={
-            props.history.records.some((row) => row.clock)
-              ? t`Player, moves, clock or ending`
-              : t`Player, move sequence or ending`
-          }
-          value={props.query}
-          onEdit={props.edit}
-          dataSet={{ testid: 'game-history-search', sensitive: 'true' }}
-        />
+    <Show when={props.history.records.length > 0 || props.query}>
+      <Field
+        meaning="search"
+        name="game-history-search"
+        accessibleName={t`Search game history`}
+        placeholder={
+          props.history.records.some((row) => row.clock)
+            ? t`Player, moves, clock or ending`
+            : t`Player, move sequence or ending`
+        }
+        value={props.query}
+        onEdit={props.edit}
+        dataSet={{ testid: 'game-history-search', sensitive: 'true' }}
+      />
+      <Action
+        scope="item"
+        purpose="support"
+        label={help() ? t`Hide search tips` : t`Search tips`}
+        run={() => setHelp((shown) => !shown)}
+        dataSet={{ testid: 'history-search-tips' }}
+      />
+      <Show when={help()}>
+        <HistorySearchTips records={props.history.records} />
+      </Show>
+    </Show>
+  );
+}
+
+function HistorySearchTips(props: { records: readonly GameHistoryRow[] }) {
+  return (
+    <Narrative purpose="metadata" update="event">
+      <Trans>Use @ before a name to search players only.</Trans>{' '}
+      <Show when={props.records.some((row) => row.endedAt)}>
+        <Trans>
+          Start with a local date (YYYY-MM-DD), month (YYYY-MM) or range
+          (2026-01..2026-03).
+        </Trans>{' '}
       </Show>
       <Show
-        when={props.history.records.some(
+        when={props.records.some(
           (row) =>
             row.outcome !== null && row.players.some((player) => player.rating)
         )}
       >
-        <Narrative purpose="metadata">
-          <Trans>
-            Find opponents rated 1600 or higher with 1600+, or 1600 or lower
-            with 1600-.
-          </Trans>
-        </Narrative>
+        <Trans>
+          Find opponents rated 1600 or higher with 1600+, or 1600 or lower with
+          1600-.
+        </Trans>{' '}
       </Show>
-      <Show
-        when={props.query && props.history.records.some((row) => row.endedAt)}
-      >
-        <Narrative purpose="metadata">
+      <Show when={props.records.some((row) => row.notation?.length)}>
+        <Trans>
+          Enter consecutive moves to open the replay at the last matching move.
+        </Trans>{' '}
+        <Show when={props.records.some((row) => row.numbered)}>
           <Trans>
-            Start with a local date (YYYY-MM-DD), month (YYYY-MM) or range
-            (2026-01..2026-03).
+            Include move numbers to match a specific turn, as in 1. e4 e5 2.Nf3
+            or 1... e5.
           </Trans>
-        </Narrative>
+        </Show>
       </Show>
-    </>
+    </Narrative>
   );
 }
 

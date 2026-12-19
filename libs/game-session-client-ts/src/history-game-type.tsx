@@ -5,11 +5,12 @@ import type {
   GameHistoryRow,
   GameHistoryScreenViewProps,
 } from './game-history-screen-view';
+import { validDelta } from './history-ratings';
 
 const byType = {
   rated: (row: GameHistoryRow) =>
     row.matched === true &&
-    row.ratingChange != null &&
+    validDelta(row.ratingChange) &&
     row.outcome !== 'cancelled',
   human: (row: GameHistoryRow) =>
     row.players.length > 0 && row.players.every((player) => !player.bot),
