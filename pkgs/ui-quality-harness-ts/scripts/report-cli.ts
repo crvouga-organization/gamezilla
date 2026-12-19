@@ -199,7 +199,7 @@ function copyRetainedHighlights(
   outDir: string
 ): void {
   const retainedNames = new Set(
-    [...summary.lowest, ...summary.regressions]
+    summary.results
       .map((item) => item.thumbnail)
       .filter((item): item is string => typeof item === 'string')
       .map((item) => basename(item))

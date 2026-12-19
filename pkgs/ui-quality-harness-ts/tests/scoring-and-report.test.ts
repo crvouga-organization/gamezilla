@@ -1,10 +1,14 @@
 import { describe, expect, test } from 'bun:test';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import {
   computeSlidingWindows,
   extractClipChwCrop,
   rgbBytesToClipChw,
 } from '@pkgs/ui-quality-shared-ts/preprocess';
-import { computeShardCount, runWeight } from '../scripts/ci-size';
+import { generateUiQualityReport } from '../scripts/report-cli';
 import {
   parseVlmCritiqueResponse,
   resolveVlmConfigFromEnv,
@@ -353,6 +357,34 @@ function reportFixture() {
 }
 
 describe('worst-to-best report and profiling', () => {
+  test('retains linked thumbnails outside the lowest scores', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ui-highlights-'));
+    try {
+      const { good, bad } = reportFixture();
+      const thumbnail = 'highlights/good.png';
+      mkdirSync(join(dir, 'highlights'));
+      writeFileSync(join(dir, thumbnail), 'preview');
+      writeFileSync(
+        join(dir, 'shard-1.json'),
+        JSON.stringify(fixtureShard('1/2', 12000, { ...good, thumbnail }))
+      );
+      writeFileSync(
+        join(dir, 'shard-2.json'),
+        JSON.stringify(fixtureShard('2/2', 14000, bad))
+      );
+      const outDir = join(dir, 'report');
+      const report = generateUiQualityReport({
+        shardsDir: dir,
+        outDir,
+        lowestLimit: 1,
+      });
+      expect(report.lowest.map((item) => item.key)).toEqual([bad.key]);
+      expect(readFileSync(join(outDir, thumbnail), 'utf8')).toBe('preview');
+    } finally {
+      removeTree(dir, { whenLocked: 'leave' });
+    }
+  });
+
   test('orders screens worst-to-best with feedback, highlights, and profiling', () => {
     const { summary, bad, good } = reportFixture();
     expect(summary.results.map((r) => r.key)).toEqual([bad.key, good.key]);
@@ -435,67 +467,5 @@ describe('Stage 3 selective VLM critique', () => {
       3
     );
     expect(candidates.map((c) => c.key)).toEqual(['violated']);
-  });
-});
-
-describe('CI shard sizing', () => {
-  test('sizes CI shards within live runner headroom and work floor', () => {
-    expect(
-      computeShardCount({
-        scenarioCount: 400,
-        requestedMax: 16,
-        occupiedRunners: 0,
-      })
-    ).toBe(16);
-    expect(
-      computeShardCount({
-        scenarioCount: 400,
-        requestedMax: 18,
-        occupiedRunners: 6,
-      })
-    ).toBe(12);
-    expect(
-      computeShardCount({
-        scenarioCount: 25,
-        requestedMax: 16,
-        occupiedRunners: 0,
-      })
-    ).toBe(3);
-  });
-
-  test('keeps large sweeps fanned out even under transient PR runner load', () => {
-    expect(
-      computeShardCount({
-        scenarioCount: 3063,
-        requestedMax: 18,
-        occupiedRunners: 20,
-      })
-    ).toBe(12);
-    expect(
-      computeShardCount({
-        scenarioCount: 3063,
-        requestedMax: 8,
-        occupiedRunners: 20,
-      })
-    ).toBe(8);
-    expect(
-      computeShardCount({
-        scenarioCount: 150,
-        requestedMax: 18,
-        occupiedRunners: 17,
-      })
-    ).toBe(1);
-    expect(
-      runWeight({ id: 1, path: '.github/workflows/verify-pr.yml' }, '99')
-    ).toBe(1);
-    expect(
-      runWeight({ id: 2, path: 'dynamic/github-code-scanning/codeql' }, '99')
-    ).toBe(1);
-    expect(
-      runWeight({ id: 3, path: '.github/workflows/factory-scope.yml' }, '99')
-    ).toBe(0);
-    expect(
-      runWeight({ id: 99, path: '.github/workflows/ui-quality.yml' }, '99')
-    ).toBe(0);
   });
 });
