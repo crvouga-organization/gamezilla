@@ -34,6 +34,7 @@ function search(id: string, query: string) {
 
 function mountEntry() {
   const [count, setCount] = createSignal(5);
+  const [profiles, setProfiles] = createSignal(opponents);
   const sent: (string | undefined)[] = [];
   mountFrame(() =>
     frameProps({
@@ -42,13 +43,13 @@ function mountEntry() {
       viewerSide: null,
       play: FRAME_NO_PLAY,
       record: null,
-      opponents: opponents.slice(0, count()),
+      opponents: profiles().slice(0, count()),
       onChallenge: async (person) => {
         sent.push(person);
       },
     })
   );
-  return { sent, setCount };
+  return { sent, setCount, setProfiles };
 }
 
 function mountSeat() {
@@ -110,6 +111,27 @@ test('Play a Friend filters profile names and sends the selected invitation to i
   expect(sent).toEqual([]);
   fireEvent.click(result);
   expect(sent).toEqual(['user-3']);
+});
+
+test('refreshing an unrelated profile preserves keyboard focus on the selected opponent', () => {
+  const { sent, setProfiles } = mountEntry();
+  search(entrySearch, '@Ni');
+  const match = screen.getByTestId(challenge);
+  expect(match.textContent).toContain('Nico');
+  match.focus();
+  expect(match).toHaveFocus();
+  setProfiles(
+    opponents.map((player) => ({
+      ...player,
+      plainName: player.person === 'user-1' ? 'Morgan123' : player.plainName,
+    }))
+  );
+  flush();
+  const refreshed = screen.getByTestId(challenge);
+  expect(refreshed).toHaveFocus();
+  expect(refreshed.textContent).toContain('Nico');
+  fireEvent.click(refreshed);
+  expect(sent).toEqual(['user-2']);
 });
 
 test('seat search keeps seated players disabled and sends the selected user to the requested side', () => {

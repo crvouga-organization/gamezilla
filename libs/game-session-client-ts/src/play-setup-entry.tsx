@@ -90,13 +90,13 @@ function Opponents(
               choices={choices}
               id="play-friend-challenge"
               invitee={
-                props.settings ? invitee : { ...invitee, disabled: true }
+                props.settings ? invitee() : { ...invitee(), disabled: true }
               }
               people={props.session.people}
               caption={<Trans>Invite to play</Trans>}
               operation={() =>
                 props.settings
-                  ? props.session.onChallenge(invitee.person, props.settings)
+                  ? props.session.onChallenge(invitee().person, props.settings)
                   : Promise.resolve()
               }
             />

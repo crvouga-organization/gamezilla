@@ -102,14 +102,14 @@ function InviteeRows(props: {
         <PlayFriendPersonRow
           choices={props.session.choices}
           id={
-            invitee.disabled
+            invitee().disabled
               ? `game-session-${side()}-seated`
               : `game-session-${side()}-invitable`
           }
-          invitee={invitee}
+          invitee={invitee()}
           people={props.session.people}
           caption={
-            invitee.disabled ? (
+            invitee().disabled ? (
               <Trans>Already seated</Trans>
             ) : (
               <Trans>Invite to play {props.session.seat.sideLabel}</Trans>
@@ -119,7 +119,7 @@ function InviteeRows(props: {
             props.session.onChoose({
               operation: 'invite',
               side: side(),
-              person: invitee.person,
+              person: invitee().person,
             })
           }
         />

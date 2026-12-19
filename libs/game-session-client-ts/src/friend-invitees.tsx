@@ -3,13 +3,20 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  Show,
+} from 'solid-js';
 import type { FrameInvitee } from './game-frame-view-types';
 
 type InviteeListProps = {
   listed: readonly FrameInvitee[];
   testId: string;
-  children: (person: FrameInvitee) => JSX.Element;
+  children: (person: Accessor<FrameInvitee>) => JSX.Element;
 };
 
 function folded(value: string) {
@@ -18,21 +25,12 @@ function folded(value: string) {
 
 export function FriendInvitees(props: InviteeListProps) {
   const searchable = () => props.listed.length >= 5;
-  return (
-    <Show
-      when={searchable()}
-      fallback={<For each={props.listed}>{props.children}</For>}
-    >
-      <SearchInvitees listed={props.listed} testId={props.testId}>
-        {props.children}
-      </SearchInvitees>
-    </Show>
-  );
-}
-
-function SearchInvitees(props: InviteeListProps) {
   const [query, setQuery] = createSignal('');
+  createEffect(searchable, (enabled) => {
+    if (!enabled) setQuery('');
+  });
   const results = createMemo(() => {
+    if (!searchable()) return props.listed;
     const needle = folded(query()).replace(/^@/, '');
     if (!needle) return props.listed;
     return props.listed.filter((person) =>
@@ -41,20 +39,25 @@ function SearchInvitees(props: InviteeListProps) {
   });
   return (
     <>
-      <Field
-        meaning="search"
-        accessibleName={t`Find a player`}
-        placeholder={t`Find a player`}
-        value={query()}
-        onEdit={setQuery}
-        dataSet={{ testid: props.testId, sensitive: 'true' }}
-      />
+      <Show when={searchable()}>
+        <Field
+          meaning="search"
+          accessibleName={t`Find a player`}
+          placeholder={t`Find a player`}
+          value={query()}
+          onEdit={setQuery}
+          dataSet={{ testid: props.testId, sensitive: 'true' }}
+        />
+      </Show>
       <For
         each={results()}
+        keyed={(person) => person.person}
         fallback={
-          <Narrative purpose="metadata" update="event">
-            <Trans>No matching players</Trans>
-          </Narrative>
+          <Show when={searchable()}>
+            <Narrative purpose="metadata" update="event">
+              <Trans>No matching players</Trans>
+            </Narrative>
+          </Show>
         }
       >
         {props.children}
