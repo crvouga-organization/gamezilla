@@ -17,7 +17,11 @@ import {
   useStudyBook,
 } from '../src/study-book';
 import { play, START, tactics, trace } from '../src/study-lines';
-import { type StudyState, useStudySession } from '../src/study-session';
+import {
+  type Session,
+  type StudyState,
+  useStudySession,
+} from '../src/study-session';
 
 const branch = (...actions: string[]): Entry => ({
   position: START,
@@ -88,7 +92,11 @@ test('revisiting a branch or its prefix does not consume a saved slot', () => {
   expect(remember(book, branch('e2e4', 'e7e5'))).toHaveLength(3);
 });
 
-async function session(kv = chessSavedKv({}), practice = true) {
+async function session(
+  kv = chessSavedKv({}),
+  practice = true,
+  custom?: Session
+) {
   const { clock, timers } = createHarnessClock();
   let state: StudyState | undefined;
   let book: StudyBook | undefined;
@@ -96,7 +104,7 @@ async function session(kv = chessSavedKv({}), practice = true) {
     const line = tactics()[0];
     if (!line) throw new Error('missing fork');
     book = useStudyBook();
-    state = useStudySession({ line, practice }, book);
+    state = useStudySession(custom ?? { line, practice }, book);
     return null;
   }
   const view = renderWithI18n(() => (
@@ -212,4 +220,100 @@ test('challenge records persist independently of practice mastery and lower scor
   );
   expect(again.book.entries()).toHaveLength(0);
   again.close();
+});
+
+function spar(position: string, variant?: Session['variant']) {
+  return session(chessSavedKv({}), false, {
+    line: { position, actions: [], title: 'Bot', explanation: '' },
+    practice: false,
+    bot: true,
+    variant,
+  });
+}
+test('takebacks cancel pending replies and rewind one completed turn', async () => {
+  const { s, clock, move, close } = await spar(
+    'bqnnrkrb/pppppppp/8/8/8/8/PPPPPPPP/BQNNRKRB w GEge - 0 1',
+    'Chess960'
+  );
+  move('f1g1');
+  expect(s.waiting()).toBe(true);
+  move('a7a6');
+  s.browse('back');
+  clock.advance(600);
+  flush();
+  expect(s.moves()).toHaveLength(0);
+  move('f1g1');
+  clock.advance(480);
+  flush();
+  expect(s.path().actions).toEqual(['f1g1', 'f8g8']);
+  s.browse('back');
+  flush();
+  expect(s.moves()).toHaveLength(0);
+  expect(s.bot?.canUndo()).toBe(false);
+  close();
+});
+
+test('the hill bot enters the center with bare kings and stops at a win', async () => {
+  const { s, clock, move, close } = await spar(
+    '8/8/4k3/8/8/8/8/K7 w - - 0 1',
+    'King of the Hill'
+  );
+  move('a1a2');
+  clock.advance(480);
+  flush();
+  expect(s.outcome()?.result).toBe('b');
+  expect(s.interactive()).toBe(false);
+  s.browse('back');
+  flush();
+  expect(s.outcome()?.result).toBeNull();
+  close();
+});
+
+test('three-check bot prioritizes a checking continuation', async () => {
+  const { s, clock, move, close } = await spar(
+    '7k/8/8/8/8/8/6r1/K7 w - - 0 1',
+    'Three-check'
+  );
+  move('a1b1');
+  clock.advance(480);
+  flush();
+  expect(s.outcome()?.checks.b).toBe(1);
+  close();
+});
+
+test('standard sparring replies are legal and leave the player on move', async () => {
+  const { s, clock, move, close } = await spar(
+    'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+  );
+  move('e2e4');
+  clock.advance(480);
+  flush();
+  expect(s.moves()).toHaveLength(2);
+  expect(s.fen()).toContain(' w ');
+  close();
+});
+
+test('a bot invited mid-line keeps the entry position on rewind and respects repetition', async () => {
+  const line = {
+    position: START,
+    actions: ['g1f3', 'g8f6', 'f3g1', 'f6g8', 'g1f3', 'g8f6', 'f3g1'],
+    title: 'Knights',
+    explanation: '',
+  };
+  const { s, clock, move, close } = await session(chessSavedKv({}), false, {
+    line,
+    practice: false,
+    resume: true,
+    bot: true,
+  });
+  move('f6g8');
+  expect(s.status()).toBe('Draw by repetition');
+  clock.advance(600);
+  flush();
+  expect(s.moves()).toHaveLength(8);
+  s.browse('start');
+  flush();
+  expect(s.path().actions).toEqual(line.actions);
+  expect(s.interactive()).toBe(true);
+  close();
 });

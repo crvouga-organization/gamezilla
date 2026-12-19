@@ -18,7 +18,10 @@ import { MAX_PLIES } from './study-book';
 import { trace } from './study-lines';
 import type { StudyState } from './study-session';
 
-type Tools = { state: StudyState; load: (line: ChessLine) => void };
+type Tools = {
+  state: StudyState;
+  load: (line: ChessLine, bot?: boolean) => void;
+};
 
 function exportPosition(state: StudyState) {
   const line = state.outcome();
@@ -157,6 +160,20 @@ export function StudyTools(props: Tools) {
           run={() => toggleExchange((v) => !v)}
         />
       </Section>
+      <Action
+        purpose="alternative"
+        label={props.state.bot ? t`Play both sides` : t`Play bot from here`}
+        disabled={
+          props.state.waiting() ||
+          (!props.state.bot && !props.state.interactive())
+        }
+        run={() =>
+          props.load(
+            { ...props.state.path(), variant: props.state.variant },
+            !props.state.bot
+          )
+        }
+      />
       <Show when={!props.state.variant && opening()}>
         {(entry) => (
           <Narrative purpose="label">
@@ -291,13 +308,17 @@ export function VariantControls(props: {
         )}
       </For>
       <Action
-        label={t`Undo move`}
-        disabled={!props.state.moves().length}
+        label={props.state.bot ? t`Take back turn` : t`Undo move`}
+        disabled={
+          props.state.bot
+            ? !props.state.bot.canUndo()
+            : !props.state.moves().length
+        }
         run={() => props.state.browse('back')}
       />
       <Action
         purpose="alternative"
-        label={t`Standard study`}
+        label={props.state.variant ? t`Standard study` : t`Stop bot`}
         run={props.leave}
       />
     </>

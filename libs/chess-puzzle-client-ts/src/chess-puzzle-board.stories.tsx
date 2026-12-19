@@ -252,3 +252,27 @@ export const TacticResults: Story = {
     ).toBeVisible();
   },
 };
+
+export const StudyBot: Story = {
+  decorators: [withChessPreferences({})],
+  render: () => <ChessStudy position={START} onExit={() => undefined} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    const press = async (name: string) =>
+      userEvent.click(await canvas.findByRole('button', { name }));
+    await userEvent.click(await canvas.findByTestId('study-lines'));
+    await press('Play bot from here');
+    const pawn = await canvas.findByRole('button', { name: /^e2, White pawn/ });
+    pawn.focus();
+    await userEvent.keyboard('{Enter}{ArrowUp}{ArrowUp}{Enter}');
+    await expect(await canvas.findByText(/Opponent replying/)).toBeVisible();
+    canvasElement.dispatchEvent(
+      new CustomEvent('advance-story-time', { detail: 500 })
+    );
+    await expect(await canvas.findByText('White to move')).toBeVisible();
+    await press('Take back turn');
+    await expect(
+      await canvas.findByRole('button', { name: /^e2, White pawn/ })
+    ).toBeVisible();
+  },
+};

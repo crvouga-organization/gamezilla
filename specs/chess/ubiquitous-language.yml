@@ -107,6 +107,12 @@ terms:
       Completing a Study tactic without a hint or a wrong move. Each attempt
       counts once. Starting over begins a new attempt. The tactic results list
       orders attempted exercises by the fraction solved on the first try.
+  - term: take back turn
+    definition: >-
+      In Study against a local bot, restore the position just before the
+      person's last move, including the castling rights and check counts.
+      Cancel a pending reply or undo the completed reply along with that move.
+      The line played before the bot joined stays intact.
   - term: Study
     definition: >-
       A local board where one person can play both sides, try a variation,

@@ -26,6 +26,7 @@ import {
 import { Challenge, Challenges } from './study-challenge';
 import { START, squares, tactics, trace } from './study-lines';
 import {
+  analysis,
   type Session,
   type StudyState,
   useStudySession,
@@ -43,14 +44,6 @@ type StudyProps = {
   readonly deck: readonly PracticeLine[];
   readonly root: string;
 };
-
-function analysis(position: string, actions: readonly string[] = []): Session {
-  return {
-    practice: false,
-    resume: true,
-    line: { position, actions, title: t`Analysis board`, explanation: '' },
-  };
-}
 
 function StudyBoard(props: {
   state: StudyState;
@@ -99,6 +92,9 @@ function StudyStatus(props: { state: StudyState }): JSX.Element {
   return (
     <Section purpose="announcement">
       <Narrative purpose="instruction">{message()}</Narrative>
+      <Show when={s.bot}>
+        <Narrative purpose="label">{t`Local bot · Take back turn undoes both moves.`}</Narrative>
+      </Show>
       <VariantStatus state={s} />
       <Narrative purpose="metadata">
         {s.practice
@@ -155,9 +151,18 @@ function DrillControls(props: ActiveProps): JSX.Element {
 
 function BranchControls(props: ActiveProps): JSX.Element {
   const s = props.state;
-  if (s.variant)
+  if (s.variant || s.bot)
     return (
-      <VariantControls state={s} leave={() => props.open(analysis(s.fen()))} />
+      <VariantControls
+        state={s}
+        leave={() =>
+          props.open(
+            s.variant
+              ? analysis(s.fen())
+              : analysis(s.line.position, s.path().actions)
+          )
+        }
+      />
     );
   const train = (reply: boolean) => {
     const path = s.path();
@@ -362,12 +367,13 @@ function StudyAside(props: ActiveProps): JSX.Element {
         <BranchHistory state={s} />
         <StudyTools
           state={s}
-          load={(line) => {
+          load={(line, bot) => {
             if (!line.variant && line.actions.length)
               props.book.save({ ...line, result: 'branch' });
             props.open({
               ...analysis(line.position, line.actions),
               variant: line.variant,
+              bot,
             });
           }}
         />
