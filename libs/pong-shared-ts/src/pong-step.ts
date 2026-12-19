@@ -282,7 +282,7 @@ function finishFlight(
   const scorer = resolved.scorer ?? second?.scorer ?? null;
   const tracked = recordFlight(
     resolved.state,
-    { hit: hits, collected: resolved.collected, scorer },
+    { hit: hits, collected: resolved.collected, scorer, second },
     effective
   );
   return scorer

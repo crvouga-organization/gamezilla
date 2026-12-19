@@ -213,13 +213,32 @@ export function aimHeld(state: PongState, c: PongConfig): PongState {
   };
 }
 
+type ExtraFlight = { ball: PongBall; paddles: number } | null;
+function flightFeedback(ball: PongBall, hit: number, second: ExtraFlight) {
+  const primarySpeed = Math.hypot(ball.vx, ball.vy);
+  const secondSpeed = second ? Math.hypot(second.ball.vx, second.ball.vy) : 0;
+  const peak = Math.round(Math.max(primarySpeed, secondSpeed));
+  const primaryHit = hit > (second?.paddles ?? 0);
+  const contact =
+    second?.paddles && (!primaryHit || secondSpeed > primarySpeed)
+      ? second.ball
+      : ball;
+  return { peak, contact };
+}
+
 export function recordFlight(
   state: PongState,
   {
     hit,
     collected,
     scorer,
-  }: { hit: number; collected: boolean; scorer: PongSide | null },
+    second,
+  }: {
+    hit: number;
+    collected: boolean;
+    scorer: PongSide | null;
+    second: ExtraFlight;
+  },
   c: PongConfig
 ) {
   const prev = state.stats ?? {
@@ -232,9 +251,10 @@ export function recordFlight(
     x: 0,
     y: 0,
   };
-  const peak = Math.round(Math.hypot(state.ball.vx, state.ball.vy));
+  const { peak, contact } = flightFeedback(state.ball, hit, second);
   const rally = prev.rally + hit;
-  const smash = hit > 0 && peak >= c.maxBallSpeed * 0.85;
+  const smash =
+    hit > 0 && Math.hypot(contact.vx, contact.vy) >= c.maxBallSpeed * 0.85;
   return {
     ...state,
     stats: {
@@ -247,8 +267,8 @@ export function recordFlight(
         Number(scorer !== null && scorer !== state.servingToward),
       freeze: smash && !scorer ? 2 : 0,
       impact: hit ? 12 : Math.max(0, prev.impact - 1),
-      x: hit ? state.ball.x : prev.x,
-      y: hit ? state.ball.y : prev.y,
+      x: hit ? contact.x : prev.x,
+      y: hit ? contact.y : prev.y,
     },
   };
 }

@@ -96,3 +96,18 @@ test('codec rejects inconsistent pickups, impossible timers and invalid telemetr
     codec.decode(`pong:${JSON.stringify({ ...play({}), stats: { peak: -1 } })}`)
   ).toBeNull();
 });
+
+test('a split return reports its own impact position and peak even as the split expires', () => {
+  const start = play({
+    active: 'split',
+    remaining: 1,
+    extra: { x: 85, y: 400, vx: -config.maxBallSpeed, vy: 0, cooldown: 0 },
+  });
+  const next = step(start, [], ctx);
+  expect(next.stats?.rally).toBe(1);
+  expect(next.stats?.peak).toBe(config.maxBallSpeed);
+  expect(next.stats?.x).toBeLessThan(110);
+  expect(next.stats?.freeze).toBe(2);
+  expect(next.variant?.arcade?.extra).toBeNull();
+  expect(codec.decode(codec.encode(next))).toEqual(next);
+});
