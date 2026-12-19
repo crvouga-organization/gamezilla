@@ -105,7 +105,7 @@ export async function runPostCommitObservers(
   }
 }
 
-async function parkClaimInTx(args: {
+export async function parkPreparedFailure(args: {
   readonly db: SqlClient;
   readonly clock: Clock;
   readonly claim: ClaimRow;
@@ -164,7 +164,7 @@ async function loadValidatedPreparedEvent(args: {
     const error = !parsed.ok
       ? parsed.error
       : `invalid payload for ${event.type}`;
-    const exhausted = await parkClaimInTx({
+    const exhausted = await parkPreparedFailure({
       db,
       clock,
       claim,
@@ -208,7 +208,7 @@ async function runPrepareStep(args: {
   } catch (error) {
     if (isTransientConflict(error)) throw error;
     const message = error instanceof Error ? error.message : String(error);
-    const exhausted = await parkClaimInTx({
+    const exhausted = await parkPreparedFailure({
       db,
       clock,
       claim,

@@ -18,6 +18,12 @@ import {
 } from './delivery-claim';
 import { materializeClaims } from './ensure-deliveries';
 import {
+  finishEarlyPassOn,
+  kickRememberedPassOns,
+  rememberedPassOn,
+  settleRememberedPassOns,
+} from './remembered-pass-on';
+import {
   EXHAUSTED_DELIVERY_RETRY_INTERVAL_MS,
   loadOutboxEvent,
   lockAndLoadClaim,
@@ -96,6 +102,7 @@ export async function drainOutbox(
 ): Promise<DrainOutboxResult> {
   const observe: ObserveOutboxPhase =
     deps.observePhase ?? ((_phase, run) => run());
+  kickRememberedPassOns(deps);
   const claims = await claimDeliveries(deps, observe);
   const log = createLogger({
     name: 'outbox-drain',
@@ -127,6 +134,7 @@ export async function drainOutbox(
     }
     delivered += together.length;
   }
+  await settleRememberedPassOns();
 
   return { processed, exhausted, notifyUserIds: [...notifyUserIds].sort() };
 }
@@ -284,6 +292,14 @@ async function commitPreparedClaim(
   args: ClaimCommitArgs,
   consumer: OutboxConsumerDef
 ): Promise<{ processed: number; exhausted: number }> {
+  const early = rememberedPassOn(args.claim.event_id, consumer.id);
+  if (early !== undefined)
+    return finishEarlyPassOn(
+      args,
+      consumer,
+      await early,
+      completePassedOnClaim
+    );
   const { deps, claim, log } = args;
   let finish = (_success: boolean): void => undefined;
   try {
@@ -478,4 +494,4 @@ function deliveryInfo(
   };
 }
 
-export { EXHAUSTED_DELIVERY_RETRY_INTERVAL_MS };
+export { EXHAUSTED_DELIVERY_RETRY_INTERVAL_MS, kickRememberedPassOns };

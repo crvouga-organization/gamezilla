@@ -48,6 +48,10 @@ export type FormationPorts = {
     tx: SqlTx,
     owners: readonly string[]
   ) => Promise<readonly (readonly [string, string])[]>;
+  readonly restrictionScan?: (
+    tx: SqlTx
+  ) => Promise<readonly (readonly [string, string])[]>;
+  readonly prepare?: (tx: SqlTx, formation: MatchFormation) => Promise<void>;
   readonly onFormed?: (tx: SqlTx, formation: MatchFormation) => Promise<void>;
 };
 
@@ -76,24 +80,23 @@ async function waitingRows(
     ORDER BY w.accepted_order ASC`);
 }
 
-async function restrictedPairs(
-  tx: SqlTx,
-  args: FormationPorts,
-  owners: readonly string[]
-): Promise<Set<string>> {
-  const [rows, facts] = await Promise.all([
-    tx.query(sql<{ owner_a: string; owner_b: string }>`
-      SELECT r.owner_a, r.owner_b FROM matchmaking_restrictions AS r
-      JOIN matchmaking_waiting AS a ON a.owner_id = r.owner_a AND a.deleted_at IS NULL
-      JOIN matchmaking_waiting AS b ON b.owner_id = r.owner_b AND b.deleted_at IS NULL
-      WHERE r.restricted = ${true} AND r.deleted_at IS NULL
-        AND a.partition_signature = ${args.partitionSignature} AND a.group_size = ${args.groupSize}
-        AND b.partition_signature = ${args.partitionSignature} AND b.group_size = ${args.groupSize}`),
-    args.restrictionsFor?.(tx, owners) ?? Promise.resolve([]),
-  ]);
+function partitionRestrictionRows(tx: SqlTx, args: FormationPorts) {
+  return tx.query(sql<{ owner_a: string; owner_b: string }>`
+    SELECT r.owner_a, r.owner_b FROM matchmaking_restrictions AS r
+    JOIN matchmaking_waiting AS a ON a.owner_id = r.owner_a AND a.deleted_at IS NULL
+    JOIN matchmaking_waiting AS b ON b.owner_id = r.owner_b AND b.deleted_at IS NULL
+    WHERE r.restricted = ${true} AND r.deleted_at IS NULL
+      AND a.partition_signature = ${args.partitionSignature} AND a.group_size = ${args.groupSize}
+      AND b.partition_signature = ${args.partitionSignature} AND b.group_size = ${args.groupSize}`);
+}
+
+function restrictionSet(
+  rows: readonly { readonly owner_a: string; readonly owner_b: string }[],
+  facts: readonly (readonly [string, string])[]
+): Set<string> {
   return new Set(
-    [...rows.map((r) => [r.owner_a, r.owner_b]), ...facts].map((pair) =>
-      JSON.stringify([...pair].sort())
+    [...rows.map((row) => [row.owner_a, row.owner_b] as const), ...facts].map(
+      (pair) => JSON.stringify([...pair].sort())
     )
   );
 }
@@ -104,17 +107,22 @@ async function commitGroup(
   group: readonly WaitingSnapshot[]
 ): Promise<void> {
   const nowIso = new Date(args.nowMs).toISOString();
-  const claimed = await tx.query(
+  const matchId = args.matchIdFor?.(group) ?? args.createId();
+  const formation: MatchFormation = { matchId, participants: group };
+  const deleting = tx.query(
     deleteWaitingIdsQuery({
-      ids: group.map((p) => p.id),
+      ids: group.map((person) => person.id),
       nowIso,
       nowMs: args.nowMs,
     })
   );
+  const preparing = args.prepare?.(tx, formation) ?? Promise.resolve();
+  await Promise.allSettled([deleting, preparing]);
+  const claimed = await deleting;
   if (claimed.length !== group.length)
     throw new StaleMatchCandidates('Search ended during match formation');
-  const matchId = args.matchIdFor?.(group) ?? args.createId();
-  await tx.run(
+  await preparing;
+  const inserting = tx.run(
     insertMatchedRowsQuery(
       group.map((member) => ({
         id: member.id,
@@ -129,26 +137,38 @@ async function commitGroup(
       }))
     )
   );
-  await args.onFormed?.(tx, { matchId, participants: group });
+  const formed = args.onFormed?.(tx, formation) ?? Promise.resolve();
+  await Promise.allSettled([inserting, formed]);
+  await Promise.all([inserting, formed]);
 }
 
 export async function formMatches(
   tx: SqlTx,
   args: FormationPorts
 ): Promise<number> {
-  await lockPartition(tx, {
+  const locked = lockPartition(tx, {
     signature: args.partitionSignature,
     groupSize: args.groupSize,
     nowMs: args.nowMs,
   });
-  const candidates = await waitingRows(tx, args);
+  const candidatesPromise = waitingRows(tx, args);
+  const restrictionsPromise = partitionRestrictionRows(tx, args);
+  const scanPromise = args.restrictionScan?.(tx);
+  const [candidates, , rows, scanned] = await Promise.all([
+    candidatesPromise,
+    locked,
+    restrictionsPromise,
+    scanPromise ?? Promise.resolve(undefined),
+  ]);
   if (candidates.length < args.groupSize) return 0;
   const snapshot = candidates.map(toWaitingSnapshot);
-  const restricted = await restrictedPairs(
-    tx,
-    args,
-    snapshot.map((r) => r.ownerId)
-  );
+  const facts =
+    scanned ??
+    (await (args.restrictionsFor?.(
+      tx,
+      snapshot.map((row) => row.ownerId)
+    ) ?? Promise.resolve([])));
+  const restricted = restrictionSet(rows, facts);
   const groups = planGroups({
     candidates: snapshot,
     groupSize: args.groupSize,

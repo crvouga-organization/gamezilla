@@ -19,6 +19,7 @@ import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import { bindIdentity } from '@pkgs/observability-root-shared-ts/identity-scope';
 import { withSpan } from '@pkgs/observability-root-shared-ts/span';
+import { withRememberedOutboxEvents } from '@pkgs/outbox-shared-ts/remembered-events';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';
 import {
@@ -295,23 +296,25 @@ async function attachRequestDatabase(
     ...(options.pubsub === undefined ? {} : { pubsub: options.pubsub }),
     ...(waitUntil === undefined ? {} : { afterResponse: followOns.start }),
   };
-  return await apiRequestAsyncLocalStorage.run(store, async () => {
-    c.set('sqlClient', sqlClient);
-    c.set('sessionAuth', sessionAuth);
-    c.set('authServer', authServer);
-    try {
-      if (!isReadinessProbe) {
-        await materializeClientConfigIfNeeded(
-          sqlClient,
-          options,
-          clientConfigLatch
-        );
+  return await withRememberedOutboxEvents(() =>
+    apiRequestAsyncLocalStorage.run(store, async () => {
+      c.set('sqlClient', sqlClient);
+      c.set('sessionAuth', sessionAuth);
+      c.set('authServer', authServer);
+      try {
+        if (!isReadinessProbe) {
+          await materializeClientConfigIfNeeded(
+            sqlClient,
+            options,
+            clientConfigLatch
+          );
+        }
+        return await next();
+      } finally {
+        await releaseRequestSqlClient(waitUntil, sqlClient, followOns);
       }
-      return await next();
-    } finally {
-      await releaseRequestSqlClient(waitUntil, sqlClient, followOns);
-    }
-  });
+    })
+  );
 }
 
 export function createRequestDbMiddleware(

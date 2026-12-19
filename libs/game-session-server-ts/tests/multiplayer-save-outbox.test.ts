@@ -40,6 +40,18 @@ const stubRules: GameRules = {
 
 const GAMES = createTurnGames([{ rules: stubRules, capabilities: {} }]);
 
+function unreadSqlClient(): SqlClient {
+  const reject = (): Promise<never> => Promise.reject(new Error('reread'));
+  return {
+    connect: reject,
+    disconnect: reject,
+    query: reject,
+    run: reject,
+    transaction: reject,
+    prepare: () => ({ query: reject, run: reject }),
+  };
+}
+
 function testRooms(sent: string[]): RoomServicePort {
   return {
     send: async (topic) => {
@@ -62,6 +74,44 @@ test('an elapsed deadline cannot run a second projection on the rematch request'
       .consumersForType(MultiplayerDeadline.type)
       .map((consumer) => consumer.delivery)
   ).toEqual(['background']);
+});
+
+test('match room state tells the room the saved game without reading it again', async () => {
+  const sent: Array<{
+    topic: string;
+    commandId: string;
+    payload: Parameters<RoomServicePort['send']>[2];
+  }> = [];
+  const registry = new OutboxConsumerRegistry();
+  registerMatchRoomConsumers(registry, {
+    ...testRooms([]),
+    send: async (topic, commandId, payload) => {
+      sent.push({ topic, commandId, payload });
+      return { ok: true, state: {} };
+    },
+  });
+  const consumer = registry.consumersForType(MultiplayerGameChanged.type)[0];
+  const prepare = consumer?.prepareAndBind;
+  expect(prepare).toBeDefined();
+  const db = unreadSqlClient();
+  const bound = await prepare?.(
+    { db, clock: { now: () => 0 }, createId: () => 'fresh-command' },
+    DAILY_GAME_ROW
+  );
+  expect(sent).toEqual([
+    {
+      topic: 'chess-match:game-1',
+      commandId: 'match:game-1:1',
+      payload: MultiplayerGameChanged(DAILY_GAME_ROW),
+    },
+  ]);
+  expect(
+    await bound?.({
+      tx: db,
+      clock: { now: () => 0 },
+      createId: () => 'fresh-command',
+    })
+  ).toBeUndefined();
 });
 
 test('match-room-state consumer prepares room delivery outside any SQL transaction', async () => {
