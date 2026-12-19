@@ -1,5 +1,6 @@
 import { encodePuzzle } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
 import { RULESET } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
+import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
@@ -25,6 +26,13 @@ const meta = {
   },
   render: (args) => (
     <Section purpose="inspector">
+      <Section purpose="unit">
+        <Heading purpose="topic">Through the middle</Heading>
+        <Phrase purpose="description">
+          Connect the two words on the board to score at least 20 points in one
+          turn.
+        </Phrase>
+      </Section>
       <WordTilesPuzzlePreview definition={args.definition} />
     </Section>
   ),
