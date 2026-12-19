@@ -345,6 +345,11 @@ async function resetWallLocalStorage(
   });
 }
 
+async function loadBrowserObjectStore() {
+  const { createBrowserObjectStore } = await BROWSER_OBJECT_STORE.load();
+  return createBrowserObjectStore({ baseDir: OBJECT_STORE_BASE_DIR });
+}
+
 export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
   const serverUrl = args.serverUrl ?? getServerBaseUrl();
   const innerFetch = measuredApiFetch(args, serverUrl);
@@ -387,12 +392,7 @@ export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
     kv,
     room: args.room,
     devMenu: createNoopDevMenuPort(),
-    objectStore:
-      args.objectStore ??
-      lazyObjectStore(async () => {
-        const { createBrowserObjectStore } = await BROWSER_OBJECT_STORE.load();
-        return createBrowserObjectStore({ baseDir: OBJECT_STORE_BASE_DIR });
-      }),
+    objectStore: args.objectStore ?? lazyObjectStore(loadBrowserObjectStore),
     serverUrl,
     origin,
     hardReload: openAppAt,
