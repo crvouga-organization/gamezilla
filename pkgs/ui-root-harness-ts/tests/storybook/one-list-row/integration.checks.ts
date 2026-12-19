@@ -44,67 +44,66 @@ type RowLook = {
   inset: number;
 };
 
+const personRowSelector =
+  '[data-component="MenuRow"]:has([data-component="Avatar"]), [data-component="List"] > li:has([data-component="ParticipantColorRing"] [data-component="Avatar"])';
+
 async function personRows(page: Page): Promise<RowLook[]> {
-  return page
-    .locator(
-      '[data-component="MenuRow"]:has([data-component="Avatar"]), [data-component="List"] > li:has([data-component="ParticipantColorRing"] [data-component="Avatar"])'
-    )
-    .evaluateAll((rows) =>
-      rows
-        .map((row) => ({
-          row,
-          avatar:
-            row.querySelector('[data-component="ParticipantColorRing"]') ??
-            [...row.querySelectorAll('[data-component="Avatar"]')].find(
-              (face) => !face.closest('[data-component="AvatarGroup"]')
-            ),
-        }))
-        .filter(
-          ({ row, avatar }) =>
-            avatar !== undefined && row.getBoundingClientRect().height > 0
-        )
-        .map(({ row, avatar }) => {
-          const insetOf = (lead: Element): number => {
-            let panel = lead.parentElement;
-            for (
-              let depth = 0;
-              depth < 16 &&
-              panel &&
-              getComputedStyle(panel).backgroundColor === 'rgba(0, 0, 0, 0)';
-              depth += 1
-            ) {
-              panel = panel.parentElement;
-            }
-            return Math.round(
-              lead.getBoundingClientRect().left -
-                (panel?.getBoundingClientRect().left ?? 0)
-            );
-          };
-          const lineEnd = (box: Element): number => {
-            const holder = box.parentElement;
-            if (!holder) return 0;
-            const style = getComputedStyle(holder);
-            return (
-              holder.getBoundingClientRect().right -
-              Number.parseFloat(style.paddingRight) -
-              Number.parseFloat(style.borderRightWidth)
-            );
-          };
-          const title = row.querySelector('.textRowTitle');
-          const style = title ? getComputedStyle(title) : undefined;
-          return {
-            avatar: Math.round(avatar?.getBoundingClientRect().width ?? 0),
-            title: style
-              ? `${style.fontFamily} ${style.fontSize} ${style.fontWeight}`
-              : 'none',
-            height: Math.round(row.getBoundingClientRect().height),
-            shortOfLine: Math.round(
-              lineEnd(row) - row.getBoundingClientRect().right
-            ),
-            inset: avatar ? insetOf(avatar) : -1,
-          };
-        })
-    );
+  return page.locator(personRowSelector).evaluateAll((rows) =>
+    rows
+      .map((row) => ({
+        row,
+        avatar:
+          row.querySelector('[data-component="ParticipantColorRing"]') ??
+          [...row.querySelectorAll('[data-component="Avatar"]')].find(
+            (face) => !face.closest('[data-component="AvatarGroup"]')
+          ),
+      }))
+      .filter(
+        ({ row, avatar }) =>
+          avatar !== undefined && row.getBoundingClientRect().height > 0
+      )
+      .map(({ row, avatar }) => {
+        const insetOf = (lead: Element): number => {
+          let panel = lead.parentElement;
+          for (
+            let depth = 0;
+            depth < 16 &&
+            panel &&
+            getComputedStyle(panel).backgroundColor === 'rgba(0, 0, 0, 0)';
+            depth += 1
+          ) {
+            panel = panel.parentElement;
+          }
+          return Math.round(
+            lead.getBoundingClientRect().left -
+              (panel?.getBoundingClientRect().left ?? 0)
+          );
+        };
+        const lineEnd = (box: Element): number => {
+          const holder = box.parentElement;
+          if (!holder) return 0;
+          const style = getComputedStyle(holder);
+          return (
+            holder.getBoundingClientRect().right -
+            Number.parseFloat(style.paddingRight) -
+            Number.parseFloat(style.borderRightWidth)
+          );
+        };
+        const title = row.querySelector('.textRowTitle');
+        const style = title ? getComputedStyle(title) : undefined;
+        return {
+          avatar: Math.round(avatar?.getBoundingClientRect().width ?? 0),
+          title: style
+            ? `${style.fontFamily} ${style.fontSize} ${style.fontWeight}`
+            : 'none',
+          height: Math.round(row.getBoundingClientRect().height),
+          shortOfLine: Math.round(
+            lineEnd(row) - row.getBoundingClientRect().right
+          ),
+          inset: avatar ? insetOf(avatar) : -1,
+        };
+      })
+  );
 }
 
 async function settingsRow(
