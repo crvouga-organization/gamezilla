@@ -259,7 +259,14 @@ export function MultiplayerResultView(props: ResultProps): JSX.Element {
         outcome={<MultiplayerResultCard result={props.result} />}
         next={<ResultPrimaryAction match={props} />}
         commands={
-          <TurnActions scope="result" name={t`What next`}>
+          <TurnActions
+            scope="result"
+            name={t`What next`}
+            dataSet={{
+              action: props.game.newOpponent ? 'find-opponent' : 'none',
+              offer: props.game.rematch,
+            }}
+          >
             <RematchSecondary match={props} />
             <Review match={props} />
             <Flip match={props} />
