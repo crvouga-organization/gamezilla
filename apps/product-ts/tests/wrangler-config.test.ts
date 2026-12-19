@@ -269,7 +269,7 @@ describe('wrangler.toml', () => {
     for (const env of Object.values(ENV_FILES)) {
       const rendered = renderWranglerConfig(base, env);
       expect(rendered['name']).toBe(workerName(env));
-      expect(rendered['main']).toBe('../src/worker.ts');
+      expect(rendered['main']).toBe('../.cache/worker-modules/worker.js');
       expect(rendered['assets']).toEqual({
         directory: '../dist',
         binding: 'ASSETS',

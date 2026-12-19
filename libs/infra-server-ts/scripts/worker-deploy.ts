@@ -68,6 +68,19 @@ function writeConfig(
   return path;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function withBuildDirectory(
+  config: WranglerConfig,
+  appDir: string
+): WranglerConfig {
+  const build = config['build'];
+  if (!isRecord(build) || typeof build['command'] !== 'string') return config;
+  return { ...config, build: { ...build, cwd: appDir } };
+}
+
 function writeRenderedWranglerConfig(
   appDir: string,
   resources: WorkerResources = {}
@@ -76,7 +89,10 @@ function writeRenderedWranglerConfig(
   return writeConfig(
     appDir,
     env.env,
-    renderWranglerConfig(readBaseConfig(appDir), env, resources)
+    withBuildDirectory(
+      renderWranglerConfig(readBaseConfig(appDir), env, resources),
+      appDir
+    )
   );
 }
 
