@@ -164,3 +164,61 @@ test('the last allowed round can draw the series even with four in a row', () =>
   review.next();
   expect(review.next()?.message).toContain('draw at the round limit');
 });
+
+test('only full review of a finished record reports exact choices', () => {
+  const draw = '611523561222603364514146102042630440033555';
+  const moves = history(draw);
+  const review = (length: number, quick = false) =>
+    connectFourCompanion.review({
+      moves: moves.slice(0, length),
+      viewer: null,
+      from: 36,
+      quick,
+    });
+  expect(review(37).next()?.message).not.toContain('With best play');
+  expect(review(42, true).next()?.message).not.toContain('With best play');
+  const full = review(42);
+  expect(full.next()).toMatchObject({
+    score: 'Draw',
+    grade: 'miss',
+    firstSeatShare: 0.5,
+    better: { action: '5', reason: 'This move forces a win.' },
+  });
+  expect(full.next()).toMatchObject({
+    score: 'Forced loss',
+    grade: 'blunder',
+    firstSeatShare: 1,
+    better: { action: '5', reason: 'This move secures a draw with best play.' },
+  });
+});
+
+test('an exact Pop Out recommendation keeps the action distinct from the drop', () => {
+  const record =
+    'c4:2:p71:' + '0,1,p0,p1,'.repeat(17) + '2,0,0,1,1,4,3,3,3,5,2,6,6,6,3,1';
+  const moves = connectFourRules.moves(record, '', []);
+  const verdict = connectFourCompanion
+    .review({ moves, viewer: null, from: 82 })
+    .next();
+  expect(verdict?.message).toContain('Win Pop 4');
+  expect(verdict?.better).toMatchObject({
+    action: 'p71:p3',
+    label: 'Pop column 4',
+  });
+});
+
+test('review proves a five-turn win and gives full credit when every reply loses', () => {
+  const moves = history('20460260146065235014555522264436134101133');
+  const review = connectFourCompanion.review({ moves, viewer: null, from: 36 });
+  expect(review.next()).toMatchObject({
+    score: 'Forced win',
+    grade: 'great',
+    message: 'With best play · Win 1 · Loss 2, 4',
+    firstSeatShare: 1,
+  });
+  expect(review.next()).toMatchObject({
+    score: 'Forced loss',
+    accuracy: 100,
+    better: null,
+    firstSeatShare: 1,
+  });
+});

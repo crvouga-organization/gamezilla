@@ -272,3 +272,27 @@ test('each Pop Out board marks only an explicit legal recommendation and clears 
     view.unmount();
   }
 });
+
+test('finished replay compares all outcomes and previews the proven win without playing it', async () => {
+  const { view, actions, ply } = replay(
+    'c4:1:611523561222603364514146102042630440033555'
+  );
+  try {
+    await view.findByTestId('rack');
+    for (let i = 0; i < 3; i++) key('ArrowLeft');
+    await settled();
+    expect(ply()).toBe(37);
+    expect(view.getByTestId('companion-review-line')).toHaveTextContent(
+      'With best play · Win 6 · Draw 1 · Loss 4'
+    );
+    view.getByTestId('companion-review-best').click();
+    await settled();
+    expect(ply()).toBe(36);
+    expect(view.getByTestId('rack-column-6')).toHaveAccessibleName(
+      /Suggested move/
+    );
+    expect(actions).toEqual([]);
+  } finally {
+    view.unmount();
+  }
+});

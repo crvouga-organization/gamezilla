@@ -11,6 +11,10 @@ import {
 } from '@libs/connect-four-shared-ts/connect-four-bot';
 import { isDefaultConfig } from '@libs/connect-four-shared-ts/connect-four-config';
 import {
+  type EndgameChoice,
+  exactEndgame,
+} from '@libs/connect-four-shared-ts/connect-four-endgame';
+import {
   type ConnectFourStep,
   formatRulesAction,
 } from '@libs/connect-four-shared-ts/connect-four-steps';
@@ -27,7 +31,8 @@ import {
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { connectFourCompanionTip } from './connect-four-companion';
 
-type Choice = DropEvaluation & { readonly kind: 'pop' | 'drop' };
+type Choice = DropEvaluation & ConnectFourStep;
+type ReviewedChoice = Choice | EndgameChoice;
 function choicesFor(game: ConnectFour, quick: boolean): Choice[] {
   if (!isDefaultConfig(game.config)) return evaluateVariantSteps(game);
   return evaluateDrops(game, quick ? 3 : 5).map((drop) => ({
@@ -39,7 +44,14 @@ function choiceLabel(choice: ConnectFourStep) {
   const column = choice.column + 1;
   return choice.kind === 'pop' ? t`Pop column ${column}` : t`Column ${column}`;
 }
-function advantage(drop: DropEvaluation): number {
+function shortLabel(choice: ConnectFourStep) {
+  return choice.kind === 'pop'
+    ? t`Pop ${choice.column + 1}`
+    : String(choice.column + 1);
+}
+
+function advantage(drop: ReviewedChoice): number {
+  if (drop.forced === 'draw') return 0.5;
   if (drop.forced !== null) return drop.forced === 'win' ? 1 : 0;
   return 0.5 + 0.4 * Math.tanh(drop.score / 160);
 }
@@ -49,10 +61,7 @@ export function columnRatings(game: ConnectFour) {
     .sort((a, b) => a.column - b.column)
     .map((choice) => ({
       label: choiceLabel(choice),
-      short:
-        choice.kind === 'pop'
-          ? t`Pop ${choice.column + 1}`
-          : String(choice.column + 1),
+      short: shortLabel(choice),
       value: Math.round(100 * advantage(choice)),
       result:
         choice.forced === 'win'
@@ -64,9 +73,9 @@ export function columnRatings(game: ConnectFour) {
 }
 
 function classify(
-  choices: readonly DropEvaluation[],
-  best: DropEvaluation,
-  played: DropEvaluation,
+  choices: readonly ReviewedChoice[],
+  best: ReviewedChoice,
+  played: ReviewedChoice,
   loss: number
 ): MoveGrade {
   if (choices.length === 1) return 'forced';
@@ -132,7 +141,13 @@ function explainVariant(game: ConnectFour, drop: Choice): string {
     : t`This drop leaves no immediate winning reply.`;
 }
 
-function explain(game: ConnectFour, drop: Choice): string {
+function explain(game: ConnectFour, drop: ReviewedChoice): string {
+  if (!('mateInPlies' in drop)) {
+    if (drop.forced === 'win') return t`This move forces a win.`;
+    if (drop.forced === 'draw')
+      return t`This move secures a draw with best play.`;
+    return t`The opponent can force a win from here.`;
+  }
   if (!isDefaultConfig(game.config)) return explainVariant(game, drop);
   const next = dropDisc(game, drop.column);
   if (!next) return '';
@@ -176,13 +191,45 @@ function explainThreats(
   return t`Trace the diagonals through column ${column} and check which gaps can be filled next.`;
 }
 
+function exactChoices(choices: readonly EndgameChoice[]) {
+  const labels = (result: EndgameChoice['forced']) =>
+    choices
+      .filter((choice) => choice.forced === result)
+      .map(shortLabel)
+      .join(', ');
+  const wins = labels('win');
+  const draws = labels('draw');
+  const losses = labels('loss');
+  return [
+    t`With best play`,
+    wins && t`Win ${wins}`,
+    draws && t`Draw ${draws}`,
+    losses && t`Loss ${losses}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+function reviewScore(played: ReviewedChoice) {
+  if (!('mateInPlies' in played)) {
+    if (played.forced === 'win') return t`Forced win`;
+    if (played.forced === 'draw') return t`Draw`;
+    return t`Forced loss`;
+  }
+  if (played.mateInPlies === null) return '';
+  return played.forced === 'win'
+    ? t`Winning line · ${played.mateInPlies} turns`
+    : t`Losing line · ${played.mateInPlies} turns`;
+}
+
 function verdictFor(
   game: ConnectFour,
   action: string,
   ply: number,
-  quick: boolean
+  mode: 'quick' | 'standard' | 'finished'
 ): MoveVerdict | null {
-  const choices = choicesFor(game, quick);
+  const exact = mode === 'finished' ? exactEndgame(game) : null;
+  const choices = exact ?? choicesFor(game, mode === 'quick');
   const best = choices[0];
   const played = choices.find(
     (drop) => formatRulesAction(game.config, drop) === action
@@ -200,12 +247,7 @@ function verdictFor(
     label: choiceLabel(played),
     grade,
     firstSeatShare: game.turn === 1 ? share : 1 - share,
-    score:
-      played.mateInPlies === null
-        ? ''
-        : played.forced === 'win'
-          ? t`Winning line · ${played.mateInPlies} turns`
-          : t`Losing line · ${played.mateInPlies} turns`,
+    score: reviewScore(played),
     accuracy: Math.round(100 * (1 - loss)),
     better: regret
       ? {
@@ -215,13 +257,12 @@ function verdictFor(
           reason: explain(game, best),
         }
       : null,
-    ...feedback(game, played, grade),
+    ...feedback(exact ? exactChoices(exact) : explain(game, played), grade),
   };
 }
 
 function feedback(
-  game: ConnectFour,
-  played: Choice,
+  message: string,
   grade: MoveGrade
 ): Pick<MoveVerdict, 'message' | 'mood' | 'remarks'> {
   const regret = isRegretted(grade);
@@ -230,7 +271,6 @@ function feedback(
     : grade === 'great'
       ? 'delighted'
       : 'pleased';
-  const message = explain(game, played);
   return {
     message,
     mood,
@@ -254,6 +294,12 @@ const review: GameCompanion['review'] = ({
   from = 0,
   quick = false,
 }) => {
+  const last = moves.at(-1);
+  const mode = quick
+    ? 'quick'
+    : last && decodeConnectFour(last.after).result !== 0
+      ? 'finished'
+      : 'standard';
   let ply = from;
   return {
     total: moves.length,
@@ -263,7 +309,7 @@ const review: GameCompanion['review'] = ({
       if (!move) return null;
       ply++;
       const action = move.action ?? String(Number(move.label) - 1);
-      return verdictFor(decodeConnectFour(move.before), action, ply, quick);
+      return verdictFor(decodeConnectFour(move.before), action, ply, mode);
     },
   };
 };

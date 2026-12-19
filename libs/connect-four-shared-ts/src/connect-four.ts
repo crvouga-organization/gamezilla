@@ -281,7 +281,7 @@ function finalizeStep(
   };
 }
 
-function maxMovesPerRound(game: ConnectFour): number {
+export function maxMovesPerRound(game: ConnectFour): number {
   const cells = game.columns * game.rows;
   return game.config.mode === 'pop-out' ? cells * 2 : cells;
 }
