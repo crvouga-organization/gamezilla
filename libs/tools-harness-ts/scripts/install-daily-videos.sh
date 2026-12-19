@@ -10,8 +10,8 @@ units="$HOME/.config/systemd/user"
 mkdir -p "$app" "$units"
 bun_path=$(bun -e 'process.stdout.write(process.execPath)')
 sharp=$(bun -e 'import pkg from "./libs/games-harness-ts/package.json"; process.stdout.write(pkg.devDependencies.sharp)')
-cp libs/games-harness-ts/src/marketing.svg "$app/"
-bun build libs/games-harness-ts/src/marketing.ts --target=bun --external sharp --outfile "$app/render.mjs"
+cp libs/games-harness-ts/scripts/marketing.svg "$app/"
+bun build libs/games-harness-ts/scripts/marketing.ts --target=bun --external sharp --outfile "$app/render.mjs"
 (cd "$app" && "$bun_path" add --ignore-scripts "sharp@$sharp")
 
 cat >"$units/$unit.service" <<UNIT

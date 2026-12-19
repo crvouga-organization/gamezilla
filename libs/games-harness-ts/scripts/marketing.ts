@@ -1,25 +1,29 @@
 // @io-wall-ok filesystem process
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
+import { videoPalette as palette } from '@libs/ui-identity-harness-ts/artwork';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 import sharp from 'sharp';
-import { packageFamilyProblems } from './conformance-enrollment';
+import { packageFamilyProblems } from '../src/conformance-enrollment';
+import {
+  numberlinkReplay,
+  videoPuzzles as puzzles,
+} from '../src/puzzle-replays';
 import { brand, daily, day, folder } from './marketing-config';
 import { type Clip, challenges } from './marketing-games';
-import { numberlinkReplay, videoPuzzles as puzzles } from './puzzle-replays';
 
 const colors = [
-  '#ff5983',
-  '#54eaff',
-  '#ffda54',
-  '#a886ff',
-  '#83f68b',
-  '#ff944c',
+  palette.pink,
+  palette.blue,
+  palette.gold,
+  palette.purple,
+  palette.green,
+  palette.orange,
 ];
 mkdirSync(folder, { recursive: true });
-function label(y: number, size: number, value: string, color = '#ffffff') {
-  return `<text x="540" y="${y}" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="bold" font-size="${size}" fill="${color}">${value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</text>`;
+function label(y: number, size: number, value: string, color = palette.white) {
+  return `<text x="540" y="${y}" text-anchor="middle" font-family="${palette.font},sans-serif" font-weight="bold" font-size="${size}" fill="${color}">${value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</text>`;
 }
 
 const template = readFileSync(
@@ -30,6 +34,7 @@ function strip(y: number, height: number, content: string) {
   const svg = template
     .replaceAll('{height}', String(height))
     .replaceAll('{y}', String(y))
+    .replace('{background}', palette.ink)
     .replace('<!--content-->', () => content);
   return sharp(Buffer.from(svg)).removeAlpha().raw().toBuffer();
 }
@@ -50,7 +55,7 @@ function numberlink(puzzle: (typeof puzzles)[number]): Clip {
   const grid = Array.from(
     { length: size * size },
     (_, i) =>
-      `<rect x="${4 + (i % size) * 130}" y="${4 + Math.floor(i / size) * 130}" width="122" height="122" rx="23" fill="#242741"/>`
+      `<rect x="${4 + (i % size) * 130}" y="${4 + Math.floor(i / size) * 130}" width="122" height="122" rx="23" fill="${palette.tile}"/>`
   ).join('');
 
   return {
@@ -73,7 +78,7 @@ function numberlink(puzzle: (typeof puzzles)[number]): Clip {
             `<g transform="translate(${point})">
        ${i === last ? `<circle r="${51 + 6 * Math.sin(t * 2 * Math.PI)}" fill="${color}" opacity=".28"/>` : ''}
        <circle r="38" fill="${color}"/>
-       ${t >= end && t < 9.5 ? '<polyline points="-15,0 -5,11 15,-11" fill="none" stroke="#15142a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' : '<circle r="12" fill="#15142a"/>'}
+       ${t >= end && t < 9.5 ? `<polyline points="-15,0 -5,11 15,-11" fill="none" stroke="${palette.marker}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>` : `<circle r="12" fill="${palette.marker}"/>`}
       </g>`
         )
       );
@@ -156,9 +161,9 @@ async function render(clip: Clip, output: string) {
     0,
     480,
     `
-    ${label(220, 36, brand ? brand + '   /   ' + clip.name.toUpperCase() : clip.name.toUpperCase(), '#b6b8da')}
-    ${label(340, 83, clip.hook, '#ff719b')}
-    ${label(422, 44, clip.hint, '#eeeefa')}`
+    ${label(220, 36, brand ? brand + '   /   ' + clip.name.toUpperCase() : clip.name.toUpperCase(), palette.muted)}
+    ${label(340, 83, clip.hook, palette.headline)}
+    ${label(422, 44, clip.hint, palette.hint)}`
   );
   const reveal = clip.name === 'Sokoban' ? 3 : 6;
   function footer(t: number) {
@@ -171,7 +176,7 @@ async function render(clip: Clip, output: string) {
     return strip(
       1400,
       520,
-      label(1480, 58, caption, t >= 8 ? '#83f68b' : '#ffffff')
+      label(1480, 58, caption, t >= 8 ? palette.green : palette.white)
     );
   }
   function frame(t: number) {
@@ -179,10 +184,10 @@ async function render(clip: Clip, output: string) {
       480,
       920,
       `
-    <rect x="107" y="495" width="820" height="820" rx="46" fill="#090a1c"/>
+    <rect x="107" y="495" width="820" height="820" rx="46" fill="${palette.board}"/>
     <g transform="translate(117 505) scale(${Math.min(1, 0.92 + t * 0.25)})">${clip.draw(t)}</g>
-    <rect x="167" y="1375" width="700" height="14" rx="7" fill="#353551"/>
-    <rect x="167" y="1375" width="${700 * (t < reveal ? 1 - t / reveal : Math.min(1, (t - reveal) / (8 - reveal)))}" height="14" rx="7" fill="${t >= 8 ? '#83f68b' : '#ff5983'}"/>`
+    <rect x="167" y="1375" width="700" height="14" rx="7" fill="${palette.track}"/>
+    <rect x="167" y="1375" width="${700 * (t < reveal ? 1 - t / reveal : Math.min(1, (t - reveal) / (8 - reveal)))}" height="14" rx="7" fill="${t >= 8 ? palette.green : palette.pink}"/>`
     );
   }
 

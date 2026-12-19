@@ -132,7 +132,7 @@
     "task:install-system": "bun run libs/tools-harness-ts/scripts/install-system.ts",
     "task:kill": "bun run libs/tools-harness-ts/scripts/kill-dev-stack.ts",
     "task:lint:naming": "bun run libs/tools-harness-ts/scripts/verify-naming.ts",
-    "task:marketing": "bun run libs/games-harness-ts/src/marketing.ts",
+    "task:marketing": "bun run libs/games-harness-ts/scripts/marketing.ts",
     "task:mobile:status": "bun run libs/tools-harness-ts/scripts/mobile-release-status.ts",
     "task:naming:fix": "bun run libs/tools-harness-ts/scripts/fix-naming.ts",
     "task:p10:coverage": "bun run libs/tools-harness-ts/scripts/p10-coverage.ts --measure",

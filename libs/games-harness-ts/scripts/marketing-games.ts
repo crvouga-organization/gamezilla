@@ -1,5 +1,6 @@
+import { videoPalette as palette } from '@libs/ui-identity-harness-ts/artwork';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { warehouseReplay } from './puzzle-replays';
+import { warehouseReplay } from '../src/puzzle-replays';
 
 export type Clip = {
   name: string;
@@ -9,11 +10,7 @@ export type Clip = {
   draw: (t: number) => string;
   beats?: number[];
 };
-const pink = '#ff5983',
-  blue = '#54eaff',
-  gold = '#ffda54',
-  green = '#83f68b',
-  ink = '#111227';
+const { pink, blue, gold, green, ink } = palette;
 const pick = <T>(a: readonly T[], i: number) =>
   present(a[i % a.length], 'selection');
 const list = (n: number, fn: (i: number) => string) =>
@@ -30,16 +27,18 @@ const text = (
   [x, y]: readonly [number, number],
   s: string,
   size = 60,
-  c = 'white'
+  c = palette.white
 ) =>
-  `<text x="${x}" y="${y + size * 0.34}" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="${size}" fill="${c}">${s}</text>`;
+  `<text x="${x}" y="${y + size * 0.34}" text-anchor="middle" font-family="${palette.font}" font-weight="bold" font-size="${size}" fill="${c}">${s}</text>`;
 const grid = (n: number) =>
   list(n * n, (i) =>
     box(
       [((i % n) * 800) / n + 3, (Math.floor(i / n) * 800) / n + 3],
       800 / n - 6,
       800 / n - 6,
-      ((i % n) + Math.floor(i / n)) % 2 ? '#303757' : '#222845'
+      ((i % n) + Math.floor(i / n)) % 2
+        ? palette.lightSquare
+        : palette.darkSquare
     )
   );
 const progress = (t: number) => Math.min(1, Math.max(0, (t - 6) / 2));
@@ -57,7 +56,7 @@ function warehouse(day: number): Clip {
             [(i % width) * 100 + 2, Math.floor(i / width) * 100 + 2],
             96,
             96,
-            s === 'wall' ? '#515878' : '#242741'
+            s === 'wall' ? palette.wall : palette.tile
           ) +
           (s === 'goal'
             ? dot(
@@ -127,7 +126,7 @@ function knight(rand: RandomIndex, day: number): Clip {
   };
 }
 function discColor(red: boolean, yellow: boolean) {
-  return red ? pink : yellow ? gold : '#303757';
+  return red ? pink : yellow ? gold : palette.lightSquare;
 }
 function connect(rand: RandomIndex, day: number): Clip {
   const col = rand(4),
@@ -161,7 +160,7 @@ function connect(rand: RandomIndex, day: number): Clip {
           ? dot(58 + (col + gap) * 114, 120 + 610 * progress(t) ** 2, 51, pink)
           : '') +
         (t >= 8
-          ? list(4, (i) => dot(58 + (col + i) * 114, 730, 14, 'white'))
+          ? list(4, (i) => dot(58 + (col + i) * 114, 730, 14, palette.white))
           : '')
       );
     },
@@ -188,7 +187,7 @@ function fleet(rand: RandomIndex): Clip {
       return (
         grid(8) +
         list(3, (i) => text(cell(i), '×', 85, pink)) +
-        (start ? dot(...cell(-1), 13, 'white') : '') +
+        (start ? dot(...cell(-1), 13, palette.white) : '') +
         list(
           8,
           (i) =>
@@ -217,11 +216,16 @@ function cards(rand: RandomIndex): Clip {
             ? lead
             : (lead + 1) % 4;
         const rank = pick(ranks, (i - winner + 7) % 4);
-        const color = suit < 2 ? '#c72d55' : ink;
+        const color = suit < 2 ? palette.red : ink;
         const left = 92 + (i % 2) * 330,
           top = 35 + Math.floor(i / 2) * 380;
         return (
-          box([left, top], 286, 330, t >= 6 && i === winner ? green : 'white') +
+          box(
+            [left, top],
+            286,
+            330,
+            t >= 6 && i === winner ? green : palette.white
+          ) +
           text(
             [left + 53, top + 56],
             String(rank < 11 ? rank : pick(['J', 'Q', 'K', 'A'], rank - 11)),
@@ -316,8 +320,8 @@ function rally(rand: RandomIndex): Clip {
       const p = t < 6 ? Math.min(t / 4, 0.32) : 0.32 + 0.68 * progress(t);
       const h = 22 + Math.abs(328 - slope * p);
       return (
-        box([0, 0], 800, 800, '#202943') +
-        list(16, (i) => box([394, i * 50], 12, 24, '#424d74')) +
+        box([0, 0], 800, 800, palette.court) +
+        list(16, (i) => box([394, i * 50], 12, 24, palette.divider)) +
         box([5, 270], 22, 160, blue) +
         box(
           [
