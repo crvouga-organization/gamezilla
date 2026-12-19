@@ -9,7 +9,11 @@ import {
   drawRegion,
   type QueryRegion,
 } from '@pkgs/sync-engine-client-ts/query-region';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
@@ -122,12 +126,88 @@ type RankingProps = {
   readonly onFindMatch?: (() => void) | undefined;
 };
 
+const INITIAL_LEADERS = 3;
+
+function playerComparison(board: Places, viewer: string) {
+  const leader = board.entries[0];
+  if (!viewer || !leader) return null;
+  if (board.outsideLeaders?.person === viewer) {
+    const player = board.outsideLeaders;
+    return { player, gap: leader.wins - player.wins, rows: [leader, player] };
+  }
+  const index = board.entries.findIndex((row) => row.person === viewer);
+  const player = board.entries[index];
+  if (!player || index < INITIAL_LEADERS) return null;
+  const start = Math.min(index - 1, board.entries.length - INITIAL_LEADERS);
+  return {
+    player,
+    gap: leader.wins - player.wins,
+    rows: board.entries.slice(start, start + INITIAL_LEADERS),
+  };
+}
+
+function RankedPlayers(props: { profile: RankingProps; board: Places }) {
+  const { t } = useLingui();
+  const [focused, focus] = createSignal(false);
+  const comparison = createMemo(() =>
+    playerComparison(props.board, props.profile.myId)
+  );
+  return (
+    <>
+      <BoardCaption
+        board={props.board}
+        owner={props.profile.ownerId ?? props.profile.myId}
+        viewer={props.profile.myId}
+        name={props.profile.name}
+      />
+      <Show when={props.board.entries.length < (props.board.total ?? 0)}>
+        <Phrase purpose="metadata">
+          <Trans>
+            The leaders list includes the first {props.board.entries.length} of{' '}
+            {props.board.total} players.
+          </Trans>
+        </Phrase>
+      </Show>
+      <Show when={comparison()}>
+        {(place) => (
+          <>
+            <Action
+              scope="item"
+              purpose="alternative"
+              label={focused() ? t`Show leaders` : t`Find my place`}
+              run={() => focus((active) => !active)}
+            />
+            <Narrative purpose="metadata" update="event">
+              <Show when={focused()} fallback={<Trans>Showing leaders</Trans>}>
+                <Trans>You’re #{place().player.rank}</Trans>
+                {' · '}
+                <Plural
+                  value={place().gap}
+                  _0="Tied for first place"
+                  one="# win behind first place"
+                  other="# wins behind first place"
+                />
+              </Show>
+            </Narrative>
+          </>
+        )}
+      </Show>
+      <WinRanking
+        entries={(focused() && comparison()?.rows) || props.board.entries}
+        myId={props.profile.myId}
+        name={props.profile.name}
+      />
+    </>
+  );
+}
+
 function Ranking(props: { profile: RankingProps; board: Places }) {
   const own = () =>
     !props.profile.ownerId || props.profile.ownerId === props.profile.myId;
   return (
     <Show
-      when={props.board.entries.length}
+      when={props.board.entries.length ? props.board : null}
+      keyed
       fallback={
         <EmptyStandings
           own={own()}
@@ -135,17 +215,7 @@ function Ranking(props: { profile: RankingProps; board: Places }) {
         />
       }
     >
-      <BoardCaption
-        board={props.board}
-        owner={props.profile.ownerId ?? props.profile.myId}
-        viewer={props.profile.myId}
-        name={props.profile.name}
-      />
-      <WinRanking
-        entries={props.board.entries}
-        myId={props.profile.myId}
-        name={props.profile.name}
-      />
+      {(board) => <RankedPlayers profile={props.profile} board={board} />}
     </Show>
   );
 }
