@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import {
-  ContentDailyChallenge,
+  ContentPackChallenges,
   LibraryPlayerProvider,
 } from '@libs/game-puzzle-client-ts/content-daily-challenge';
 import type { ContentPlay } from '@libs/game-puzzle-client-ts/use-content-play';
@@ -85,8 +85,8 @@ function mountDaily(
         <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
           <ContentGameProvider value={context}>
             <ContentLibraryProvider value={data}>
-              <LibraryPlayerProvider value={player}>
-                <ContentDailyChallenge
+              <LibraryPlayerProvider value={{ ...player, owner: () => 'me' }}>
+                <ContentPackChallenges
                   renderPreview={(definition) => (
                     <Observation testId="preview">{definition}</Observation>
                   )}
@@ -283,4 +283,89 @@ test('the daily announces unfinished attempts and retained credit separately fro
   expect(status.textContent).toBe('Two · Not started');
   expect(card.textContent).toContain('Next puzzle in 24 h · 00:00 UTC');
   expect(button.textContent).toBe('Play daily challenge');
+});
+
+function practiceHistory(state: string, stars: number): AttemptLibrary {
+  const saved = savedBoard(state);
+  return {
+    ...saved,
+    attempts: saved.attempts.map((row) => ({
+      ...row,
+      updated_at: '1970-01-01T10:00:00.000Z',
+    })),
+    completions: earlierCredit().map((row) => ({
+      ...row,
+      statistics: JSON.stringify({ stars }),
+    })),
+  };
+}
+
+test('practice opens a lower scoring puzzle in its pack, resumes a replay and updates as the daily changes', () => {
+  const [pack, one] = editions.revisions;
+  if (!pack || !one) throw new Error('missing puzzle');
+  const [play, update] = createSignal(practiceHistory('done', 1));
+  const [starting, setStarting] = createSignal<string | null>(null);
+  const opened: unknown[] = [];
+  const clock = mountDaily(
+    {
+      allowed: () => true,
+      starting,
+      failure: () => null,
+      retry: () => undefined,
+      play: (puzzle, packId) => opened.push([puzzle, packId]),
+    },
+    play
+  );
+  const card = () => screen.queryByTestId('content-pack-practice');
+  expect(card()).toBeNull();
+  clock.advance(1);
+  flush();
+  expect(card()?.textContent).toContain('One · Numbers');
+  expect(card()?.textContent).toContain('Your best is 1 of 3 stars');
+  fireEvent.click(screen.getByRole('button', { name: 'Practice now' }));
+  update(practiceHistory('start', 2));
+  flush();
+  expect(card()?.textContent).toContain('Replay in progress');
+  expect(card()?.textContent).toContain('2 of 3 stars on scored puzzles');
+  const resume = screen.getByRole('button', { name: 'Continue practice' });
+  setStarting(one.id);
+  flush();
+  expect(resume.hasAttribute('disabled')).toBe(true);
+  setStarting(null);
+  flush();
+  fireEvent.click(resume);
+  expect(opened).toEqual([
+    [one.id, pack.id],
+    [one.id, pack.id],
+  ]);
+  update(practiceHistory('done', 3));
+  flush();
+  expect(card()).toBeNull();
+});
+
+test('a perfect score comes back for review after a week, only when allowed and visible', () => {
+  const [allowed, setAllowed] = createSignal(true);
+  const visibility = dailyVisibility();
+  const clock = mountDaily(
+    {
+      allowed,
+      starting: () => null,
+      failure: () => null,
+      retry: () => undefined,
+      play: () => undefined,
+    },
+    () => practiceHistory('done', 3),
+    visibility,
+    86_400_000 * 5
+  );
+  const card = () => screen.queryByTestId('content-pack-practice');
+  expect(card()).toBeNull();
+  visibility.set(false);
+  clock.reset(86_400_000 * 7);
+  expect(card()).toBeNull();
+  visibility.set(true);
+  expect(card()?.textContent).toContain('Last played 7 days ago');
+  setAllowed(false);
+  flush();
+  expect(card()).toBeNull();
 });

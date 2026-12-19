@@ -16,15 +16,13 @@ export type DailyPuzzle = {
   readonly puzzle: ContentRevision;
 };
 
-function dailyPackItem(content: ContentLibrary, gameId: string, now: number) {
-  const choices = shippedPacks(content, gameId).flatMap((pack) => {
+export function shippedPackItems(content: ContentLibrary, gameId: string) {
+  return shippedPacks(content, gameId).flatMap((pack) => {
     if (pack.owner_id !== BUNDLED_OWNER_ID || pack.game_id !== gameId)
       return [];
     const items = decodePackDefinition(pack.definition)?.items ?? [];
     return items.map((item) => ({ pack, item }));
   });
-  if (choices.length === 0) return null;
-  return choices[Math.floor(now / DAY_MS) % choices.length];
 }
 
 export function dailyPackPuzzle(
@@ -33,22 +31,32 @@ export function dailyPackPuzzle(
   game: PuzzleContent,
   now: number
 ): DailyPuzzle | null {
-  const choice = dailyPackItem(content, gameId, now);
+  const choices = shippedPackItems(content, gameId);
+  const choice = choices[Math.floor(now / DAY_MS) % choices.length];
   if (!choice) return null;
   const { pack, item } = choice;
   const puzzle = content.revisions.find((row) => row.id === item.revisionId);
-  if (
-    !puzzle ||
-    puzzle.kind !== 'puzzle' ||
-    puzzle.document_id !== item.puzzleId ||
-    puzzle.game_id !== gameId ||
-    puzzle.owner_id !== BUNDLED_OWNER_ID ||
-    puzzle.deleted_at !== null ||
-    puzzle.rules_version !== game.rulesVersion ||
-    !game.rules.validateDefinition(puzzle.definition).valid
-  )
-    return null;
-  return { pack, puzzle };
+  return matchesPackItem(choice, puzzle, game) &&
+    game.rules.validateDefinition(puzzle.definition).valid
+    ? { pack, puzzle }
+    : null;
+}
+
+export function matchesPackItem(
+  choice: ReturnType<typeof shippedPackItems>[number],
+  puzzle: ContentRevision | undefined,
+  game: PuzzleContent
+): puzzle is ContentRevision {
+  const { pack, item } = choice;
+  return (
+    puzzle !== undefined &&
+    puzzle.kind === 'puzzle' &&
+    puzzle.document_id === item.puzzleId &&
+    puzzle.game_id === pack.game_id &&
+    puzzle.owner_id === BUNDLED_OWNER_ID &&
+    puzzle.deleted_at === null &&
+    puzzle.rules_version === game.rulesVersion
+  );
 }
 
 export function dailyPackProgress(

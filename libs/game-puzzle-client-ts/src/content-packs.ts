@@ -80,7 +80,7 @@ function belongsToPack(
   );
 }
 
-function currentAttempt(
+export function currentAttempt(
   attempt: AttemptLibrary['attempts'][number],
   owner: string,
   game: PuzzleContent

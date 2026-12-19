@@ -19,11 +19,14 @@ import {
   dailyPackProgress,
   dailyPackPuzzle,
 } from './content-daily-puzzle';
+import { ContentPackPractice } from './content-pack-practice-view';
 import type { PuzzlePacksHomeScreenViewProps } from './puzzle-packs-home-screen-view';
 import type { ContentPlay } from './use-content-play';
 import { useDailyCountdown } from './use-visible-utc-day';
 
-const LibraryPlayer = defineContext<ContentPlay>('LibraryPlayer');
+const LibraryPlayer = defineContext<ContentPlay & { owner: () => string }>(
+  'LibraryPlayer'
+);
 export const LibraryPlayerProvider = LibraryPlayer.Provider;
 
 type Preview = Pick<PuzzlePacksHomeScreenViewProps, 'renderPreview'>;
@@ -67,43 +70,57 @@ function useDailyRules(allowed: () => boolean) {
   };
 }
 
-export function ContentDailyChallenge(props: Preview): JSX.Element {
+export function ContentPackChallenges(
+  props: Preview & { children?: JSX.Element }
+): JSX.Element {
   const player = LibraryPlayer.useOptional();
-  if (!player) return null;
+  if (!player) return props.children;
   const { t } = useLingui();
   const game = useContentGame();
   const data = useContentLibraryState();
   const { day, minutesLeft } = useDailyCountdown();
   const rules = useDailyRules(() => day() !== null && player.allowed());
+  const readyDay = createMemo(() =>
+    player.allowed() && rules.status() === 'ready' ? day() : null
+  );
   const daily = createMemo(() => {
-    const today = day();
-    return today !== null && player.allowed() && rules.status() === 'ready'
+    const today = readyDay();
+    return today !== null
       ? dailyPackPuzzle(data.content(), game.id, game.content, today * DAY_MS)
       : null;
   });
   return (
-    <Show
-      when={daily()}
-      fallback={
-        <Show when={rules.status() === 'failed'}>
-          <Failure
-            scope="section"
-            title={t`Daily challenge unavailable`}
-            body={t`The game could not finish loading. Try again.`}
-            retry={{ onClick: rules.retry }}
+    <>
+      <Show
+        when={daily()}
+        fallback={
+          <Show when={rules.status() === 'failed'}>
+            <Failure
+              scope="section"
+              title={t`Daily challenge unavailable`}
+              body={t`The game could not finish loading. Try again.`}
+              retry={{ onClick: rules.retry }}
+            />
+          </Show>
+        }
+      >
+        {(pick) => (
+          <DailyCard
+            pick={pick()}
+            minutesLeft={minutesLeft()}
+            player={player}
+            renderPreview={props.renderPreview}
           />
-        </Show>
-      }
-    >
-      {(pick) => (
-        <DailyCard
-          pick={pick()}
-          minutesLeft={minutesLeft()}
-          player={player}
-          renderPreview={props.renderPreview}
-        />
-      )}
-    </Show>
+        )}
+      </Show>
+      {props.children}
+      <ContentPackPractice
+        player={player}
+        day={readyDay()}
+        dailyId={daily()?.puzzle.id}
+        renderPreview={props.renderPreview}
+      />
+    </>
   );
 }
 

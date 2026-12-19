@@ -4,6 +4,7 @@ import {
   packToContinue,
 } from '@libs/game-puzzle-client-ts/content-library-hub-view';
 import { useLibraryLists } from '@libs/game-puzzle-client-ts/content-library-screen';
+import { packPractice } from '@libs/game-puzzle-client-ts/content-pack-practice';
 import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
 import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
 import { platformEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
@@ -191,4 +192,132 @@ test('credited replays, older duplicates, finished boards, wrong games and playt
   expect(current?.resume?.revisionId).toBe(row('A3').id);
   expect(current?.progress?.completed).toBe(1);
   expect(current?.progress?.segments).toEqual(['open', 'done', 'current']);
+});
+
+function scored(title: string, stars: number) {
+  return { ...completion(row(title)), statistics: JSON.stringify({ stars }) };
+}
+
+function reviewed(title: string, daysAgo: number, state = 'done') {
+  const pack = title.startsWith('A') ? a : b;
+  const current = {
+    ...attempt(pack, title, 100 - daysAgo),
+    id: 'attempt-' + title,
+    current_position_id: 'position-' + title,
+    updated_at: new Date((100 - daysAgo) * 86_400_000).toISOString(),
+  };
+  const position = {
+    id: current.current_position_id,
+    attempt_id: current.id,
+    owner_id: 'me',
+    parent_id: null,
+    conflicted: false,
+    deleted_at: null,
+    history: JSON.stringify({ entries: [{ action: null, state }], cursor: 0 }),
+  };
+  return { current, position };
+}
+
+function review(
+  completions: AttemptLibrary['completions'],
+  attempts: readonly ReturnType<typeof reviewed>[]
+) {
+  return packPractice({
+    owner: 'me',
+    gameId,
+    game,
+    content,
+    play: {
+      attempts: attempts.map((entry) => entry.current),
+      positions: attempts.map((entry) => entry.position),
+      completions,
+    },
+    day: 100,
+    dailyId: row('B3').id,
+  });
+}
+
+test('practice prioritizes unfinished replays, then due scores and older ties across packs', () => {
+  const scores = [
+    scored('A1', 1),
+    scored('A2', 2),
+    scored('B1', 2),
+    scored('B2', 3),
+  ];
+  const fresh = reviewed('A1', 0);
+  const due = reviewed('A2', 3);
+  const older = reviewed('B1', 5);
+  const week = reviewed('B2', 7);
+  const next = (...attempts: ReturnType<typeof reviewed>[]) =>
+    review(scores, attempts)?.next;
+  const active = next(reviewed('B2', 0, 'start'), fresh, due, older);
+  expect(active?.puzzle.id).toBe(row('B2').id);
+  expect(active?.resume).toBe(true);
+  expect(next(fresh, due, older, week)?.puzzle.id).toBe(row('B1').id);
+  expect(next(fresh, due, week)?.puzzle.id).toBe(row('A2').id);
+  expect(next(fresh, reviewed('A2', 2), week)?.puzzle.id).toBe(row('B2').id);
+  expect(next(reviewed('A1', 1), due, week)?.puzzle.id).toBe(row('A1').id);
+});
+
+test('practice counts only distinct scored puzzles of the player, including the daily without suggesting it', () => {
+  const scores = [
+    scored('B3', 1),
+    scored('A1', 2),
+    scored('A1', 2),
+    { ...scored('A2', 1), owner_id: 'other' },
+    { ...scored('B1', 1), deleted_at: 'removed' },
+    scored('A3', 5),
+    completion(row('B2')),
+  ];
+  expect(review(scores, [])).toBeNull();
+  const practice = review(scores, [reviewed('A1', 2)]);
+  expect(practice?.next.puzzle.id).toBe(row('A1').id);
+  expect(practice?.next.pack.id).toBe(a.id);
+  expect(practice?.earned).toBe(3);
+  expect(practice?.total).toBe(6);
+  expect(practice?.next.daysSince).toBe(2);
+  expect(review([scored('A1', 3)], [])).toBeNull();
+  expect(review([], [reviewed('A1', 0, 'start')])).toBeNull();
+});
+
+test('practice waits for the latest replay position even when the original solve is loaded', () => {
+  const replay = reviewed('A1', 1, 'start');
+  const solve = reviewed('A1', 14);
+  const credit = {
+    ...scored('A1', 1),
+    attempt_id: 'original',
+    position_id: 'original-position',
+  };
+  const original = {
+    current: {
+      ...solve.current,
+      id: credit.attempt_id,
+      current_position_id: credit.position_id,
+    },
+    position: {
+      ...solve.position,
+      attempt_id: credit.attempt_id,
+      id: credit.position_id,
+    },
+  };
+  expect(
+    review([credit], [{ ...replay, position: original.position }, original])
+  ).toBeNull();
+  expect(review([credit], [replay, original])?.next.resume).toBe(true);
+});
+
+test('the weekly review follows the most recent replay across UTC midnight', () => {
+  const score = [scored('A1', 3)];
+  const played = reviewed('A1', 7);
+  const at = (updated_at: string) =>
+    review(score, [
+      {
+        ...played,
+        current: { ...played.current, updated_at },
+      },
+    ]);
+  // Day 100 is April 11 UTC. Both timestamps are April 5 locally.
+  expect(at('1970-04-05T00:59:59.999+01:00')?.next.daysSince).toBe(7);
+  expect(at('1970-04-05T01:00:00.000+01:00')).toBeNull();
+  expect(at('invalid')).toBeNull();
 });

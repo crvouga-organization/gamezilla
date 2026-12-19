@@ -349,7 +349,7 @@ export function ContentLibraryScreen(
   const model = useLibraryHome(props);
   const first = usePackShortcut(model, props.takeStart);
   return (
-    <LibraryPlayerProvider value={model.player}>
+    <LibraryPlayerProvider value={{ ...model.player, owner: model.myId }}>
       <PuzzlePacksHomeScreenView
         gameId={model.game.id}
         status={
@@ -428,6 +428,7 @@ function useLibraryHome(props: ContentLibraryScreenProps) {
   const { openEdition, player, resume } = usePackActions(props, lists.bundled);
   return {
     game,
+    myId,
     nav,
     data,
     personalDenial,
